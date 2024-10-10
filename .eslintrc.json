@@ -1,0 +1,13 @@
+{
+  "root": true,
+  "settings": {
+    "next": {
+      "rootDir": [
+        "apps/*/"
+      ]
+    }
+  },
+  "ignorePatterns": [
+    "**/*.json"
+  ]
+}

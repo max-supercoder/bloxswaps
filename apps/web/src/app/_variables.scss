@@ -1,0 +1,63 @@
+// Colors and backgrounds
+$main-color: #10101a; // primary color
+$secondary-color: #141418; // secondary color
+$main-dark-color: #151423;
+$alt-color: #22203c;
+$alt-background: #1c1a30;
+
+$secondary-alt-color: #1f1d36;
+$secondary-modal: #1b1a31;
+$main-blue: #2f3fde;
+$gradient: linear-gradient(
+    to bottom left,
+    $main-color,
+    $secondary-color
+); // main gradient
+$text-main: #7c79a0;
+$text-secondary: #a9aaad;
+$text-alternate: #a6a3d7;
+$text-disabled: #464460;
+$text-white: #fff;
+
+// Hovering and other states
+$fade: all ease-in-out 300ms; // fade effect on hovers, eg buttons, Apply to transition property
+
+// Buttons
+$button-shadow: 5px 5px 20px black; // button shadow color, size, apply to box-shadow
+$button-main: #1b1b2f;
+
+// Radiuses, Apply to border-radius property
+$small-radius: 0.125rem;
+$medium-radius: 0.375rem;
+$large-radius: 0.5rem;
+$xl-radius: 0.75rem;
+$xxl-radius: 1rem;
+
+// Padding
+$xs-padding: 0.25rem;
+$small-padding: 0.5rem;
+$medium-padding: 1rem;
+$large-padding: 2rem;
+
+// Font weights
+$base-font: 200;
+$semibold-font: 500;
+$bold-font: 700;
+$extraBold-font: 900;
+
+// media queries
+$small-breakpoint: 640px;
+$medium-breakpoint: 768px;
+$large-breakpoint: 1024px;
+$xl-breakpoint: 1280px;
+
+// Shadows, apply to filter property
+$shadow-primary: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.3));
+
+// Header height. Many divs are required to prevent the header from overlapping content by default
+$header-height: 5rem;
+
+$header-height: 5rem;
+@media only screen and (max-width: $small-breakpoint) {
+    $header-height: 2rem;
+}
