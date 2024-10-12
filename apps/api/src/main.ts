@@ -15,7 +15,7 @@ async function bootstrap() {
     const app = await NestFactory.create(AppModule, { rawBody: true });
 
     // CORS
-    const dnsWhiteList = ['http://localhost:3000', 'http://localhost:3002', 'https://dev.bloxboom.com', 'https://bloxboom.com'];
+    const dnsWhiteList = ['http://localhost:3000', 'http://localhost:3002'];
     const corsOptions: CorsOptions = {
         credentials: true,
         origin: (origin, callback) => {

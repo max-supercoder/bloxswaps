@@ -1,0 +1,41 @@
+{
+  "PAGES": {
+    "SEO": {
+      "DEFAULT": {
+        "TITLE": "BLOXSWAPS",
+        "DESC": "ROBLOX TRADING PLACE"
+      }
+    }
+  },
+  "FAQ": {
+    "Q1": "How does BLOXSWAPS work?",
+    "A1": "BLOXSWAPS allows you to trade your on-site inventory with our extensive stock instantly. Simply deposit your items, browse our available inventory, and initiate a trade. The process is quick, easy, and secure.",
+    "Q2": "Is there a fee for trading?",
+    "A2": "Yes, a small trading fee is applied for each transaction. The fee covers operational costs and helps maintain the platform's security and efficiency. The exact fee will be displayed before you confirm your trade.",
+    "Q3": "What items can I trade on BLOXSWAPS?",
+    "A3": "You can trade any items that are available in your on-site inventory and match the types of items we stock. Our inventory is constantly updated to offer a wide variety of choices for your trades.",
+    "Q4": "How long does it take to complete a trade?",
+    "A4": "Trades on BLOXSWAPS are processed instantly. Once you select the items you want to trade and confirm, the trade is completed automatically within seconds.",
+    "Q5": "Is my inventory safe on BLOXSWAPS?",
+    "A5": "Absolutely! We prioritize the safety and security of your inventory. BLOXSWAPS uses advanced encryption and safety measures to ensure your items are protected at all times."
+  },
+  "FOOTER": {
+    "LABEL_2": "Resources",
+    "LABEL_3": "Support",
+    "LABEL_4": "Social Media",
+    "LABEL_5": "Payment Options",
+    "PLACEHOLDER_9": "Blog",
+    "AFFILIATE": "Affiliate",
+    "PLACEHOLDER_17": "FAQ",
+    "SITE_STATUS": "Site Status",
+    "HOT_LINKS": {
+      "TERMS_OF_USER": "Terms of Service",
+      "PRIVACY_POLICY": "Privacy Policy",
+      "REFUND_POLICY": "Refund Policy"
+    },
+    "INSTAGRAM": "Instagram",
+    "TIKTOK": "TikTok",
+    "TWITTER": "X/Twitter",
+    "Discord": "Discord"
+  }
+}

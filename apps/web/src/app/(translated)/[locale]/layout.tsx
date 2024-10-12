@@ -1,6 +1,7 @@
 import LocaleParams from '@web/src/@types/locale-params';
-import ToastClient from '@web/src/app/(translated)/[locale]/toastClient';
 import Analytics from '@web/src/components/analytics';
+import Footer from '@web/src/components/footer/index';
+import Header from '@web/src/components/header';
 import Providers from '@web/src/components/providers';
 import ToastWrapper from '@web/src/components/toasts';
 import { Locale, locales } from '@web/src/i18n';
@@ -55,8 +56,16 @@ function LayoutSync({ locale, children }: LayoutSyncProps) {
 
     return (
         <Providers locale={locale} messages={messages}>
-            <ToastClient />
-            {children}
+            <div className='bg-brand-background/70 relative min-h-screen w-full'>
+                <div className='relative h-full w-full'>
+                    <Header />
+                    <div id='bodyContainer' className='h-full w-full pt-[40px] md:pt-[60px] relative z-10'>
+                        {children}
+                    </div>
+                    <Footer />
+                    <ToastWrapper />
+                </div>
+            </div>
         </Providers>
     );
 }
