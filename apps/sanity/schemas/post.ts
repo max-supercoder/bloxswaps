@@ -42,7 +42,7 @@ export default defineType({
         }),
         defineField({
             name: 'short',
-            title: 'Short descroption',
+            title: 'Short description',
             type: 'string',
         }),
         defineField({

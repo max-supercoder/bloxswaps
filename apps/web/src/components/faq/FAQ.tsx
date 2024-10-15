@@ -21,11 +21,7 @@ export default function FAQ() {
     {
       question: t('FAQ.Q4'),
       answer: t('FAQ.A4')
-    },
-    {
-      question: t('FAQ.Q5'),
-      answer: t('FAQ.A5')
-    },
+    }
   ];
 
   return (
@@ -47,8 +43,8 @@ export default function FAQ() {
             <p
               itemProp='text'
               className='text-white/70 text-lg whitespace-pre-line'
+              dangerouslySetInnerHTML={{ __html: t.raw(c.answer as any) }}
             >
-              {c.answer}
             </p>
           </AccordionItem>
         ))}

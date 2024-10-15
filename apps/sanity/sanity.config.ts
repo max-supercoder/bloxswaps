@@ -8,8 +8,8 @@ import schemaTypes from './schemas';
 export default defineConfig({
     name: 'default',
     title: 'Bloxswaps',
-    projectId: '26g8tft3', //todo: create sanity project
-    dataset: 'prod',
+    projectId: 'sppayy1m', //todo: create sanity project
+    dataset: 'production',
     plugins: [deskTool(), visionTool(), media()],
     document: {
         // prev is the result from previous plugins and thus can be composed

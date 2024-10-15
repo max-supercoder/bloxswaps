@@ -80,7 +80,7 @@ const Hero = () => {
           <Image
             width={640}
             height={644}
-            src='/images/hero-unicorn.png'
+            src='/images/bloxswaps-mascot.png'
             alt='RoboticCharacter'
             className='select-none'
             draggable={false}
