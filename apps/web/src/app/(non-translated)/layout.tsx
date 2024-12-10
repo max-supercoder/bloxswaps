@@ -11,10 +11,16 @@ import '@web/src/styles/globals.css';
 import 'tippy.js/dist/tippy.css';
 
 import ClientComponent from './layoutClient';
-
+import { Rubik } from 'next/font/google'
+import clsx from 'clsx';
 interface Props {
     children?: ReactNode;
 }
+
+const rubik = Rubik({
+    subsets: ['latin'],
+    display: 'swap',
+})
 
 export async function generateMetadata(): Promise<Metadata> {
     const t = await getTranslations({ locale: 'en' });
@@ -30,7 +36,7 @@ export default async function GlobalLayout({ children }: Props) {
     const messages = await getMessages();
 
     return (
-        <html lang='en'>
+        <html lang='en' className={clsx(rubik.className, 'font-sans')}>
             <ClientComponent messages={messages}>{children}</ClientComponent>
         </html>
     );

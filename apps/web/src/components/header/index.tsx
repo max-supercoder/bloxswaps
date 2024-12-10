@@ -1,78 +1,56 @@
+/* eslint-disable @next/next/no-img-element */
 'use client';
 
-import { Button } from '@nextui-org/react';
+import { Button, useDisclosure } from '@nextui-org/react';
 import { Header as Navigation } from '@web/data/Navigation';
-import { Link as LocaleLink, usePathname, useRouter } from '@web/navigation';
+import { Link, Link as LocaleLink } from '@web/navigation';
+import Balance from '@web/src/components/header/Balance';
 import HeaderLink from '@web/src/components/header/HeaderLink';
-// import BannerIcon from '@web/images/icon/bannerIcon.svg';
-// import LogoGlow from '@web/images/backgrounds/logoGlow.svg';
+// import LanguageDropdown from '@web/src/components/header/LanguageDropdown';
+import HamburgerMenu from '@web/src/components/icons/svgs/menu.svg'
+import RobloxIcon from '@web/src/components/icons/svgs/roblox.svg';
+import ModalContainer from '@web/src/components/modal/ModalContainer';
+import { useAuthContext } from '@web/src/hooks/auth';
 import { joinClasses } from '@web/src/utls/joinClasses';
+import { deleteCookie } from 'cookies-next';
 import { motion } from 'framer-motion';
-import { Menu, X } from 'lucide-react';
+import { LogOut, XIcon } from 'lucide-react';
 import Image from 'next/image';
-import { useTranslations } from 'next-intl';
-import { useState } from 'react';
 
 export default function Header(): JSX.Element {
-  const router = useRouter();
-  const path = usePathname();
-  const t = useTranslations();
-  // const [mounted, setMounted] = useState(false);
-  const isLoggedIn = 0;
-  const [isDrawerOpened, setIsDrawerOpened] = useState(false);
+  const { refreshAuthContext, currentUser, isLoggedIn } = useAuthContext();
+  const { isOpen, onOpen, onClose } = useDisclosure();
 
-  const handleToggleNavbar = () => {
-    setIsDrawerOpened(s => !s);
-  };
-
-  // useEffect(() => {
-  //     setMounted(true);
-  // }, []);
+  const handleLogout = () => {
+    deleteCookie('bloxswaps');
+    refreshAuthContext!();
+    window.location.reload();
+  }
 
   return (
-    <>
-      <div className='h-auto fixed top-0 font-display z-40 w-full backdrop-blur-md bg-red-800/10 border-b-1 border-red-800/50'>
+    <div className='h-12'>
+      <div className='h-auto fixed top-0 font-rubik z-40 w-full backdrop-blur-md bg-black/90 '>
 
         <div
-          className={joinClasses(
-            'w-full max-md:h-16 py-3 flex lg:space-x-0 items-center justify-between mx-auto',
-            'lg:grid min-[1680px]:grid-cols-3 grid-cols-[1fr_auto_1fr] gap-2 px-2.5 sm:px-4 lg:px-5 max-w-full'
-          )}
+          className='w-full max-md:h-16 p-4 flex lg:space-x-0 items-center mx-auto justify-between gap-2 min-[912px]:px-4 lg:px-5 max-w-full'
           style={{ transition: 'max-width .2s ease-in-out' }}
         >
-          <div className='flex h-full items-center justify-start gap-1.5 md:gap-4'>
+          <div className='flex h-full items-center justify-start gap-[50px]'>
             {/* LOGO */}
-            <div>
-              <div className='flex'>
-                <div className={joinClasses('flex items-center', 'sm:hidden')}>
-                  <div
-                    onClick={handleToggleNavbar}
-                    aria-label='open-menu'
-                    className='flex cursor-pointer justify-center items-center w-6 h-6 mr-2.5'
-                  >
-                    <Menu className='text-white/80' />
-                  </div>
-                </div>
-                <LocaleLink href='/' className='w-[150px] sm:w-28 h-auto rtl:pr-2'>
-                  <Image
-                    src="/svg/Logo.svg"
-                    priority
-                    width={110}
-                    height={26}
-                    alt='general-site-name'
-                    className='object-cover h-full w-full'
-                  />
-                </LocaleLink>
-              </div>
-            </div>
 
-            {/* DIVIDER */}
-            <div className='border-l-1 h-8 border-white-12 hidden 2xl:block' />
-
-
+            <LocaleLink href='/' className='w-[150px] min-[912px]:w-28 h-auto rtl:pr-2'>
+              <Image
+                src="/svg/Logo.svg"
+                priority
+                width={110}
+                height={26}
+                alt='general-site-name'
+                className='object-cover h-full w-full'
+              />
+            </LocaleLink>
             <div
               className="
-                hidden h-full items-center gap-4 text-sm font-medium leading-5 tracking-wider text-white sm:flex"
+                hidden h-full items-center gap-9 text-sm font-medium leading-5 tracking-wider text-white min-[912px]:flex"
 
             >
               {Navigation().map((item: any, index: any) => (
@@ -86,64 +64,118 @@ export default function Header(): JSX.Element {
                     transition: { duration: 0.2 * index }
                   }}
                 >
-                  <HeaderLink item={item} key={index} setIsDrawerOpened={setIsDrawerOpened} />
+                  <HeaderLink item={item} key={index} setIsDrawerOpened={() => {
+                    //set
+                  }} />
                 </motion.div>
               ))}
             </div>
           </div>
-
+          {/* right part of navbar */}
+          <div className='flex gap-2.5 items-center justify-center'>
+            <Balance balance={currentUser?.balance ?? 2304} />
+            {/* <LanguageDropdown /> */}
+            {isLoggedIn !== 1 && <Link href={`${process.env.NEXT_PUBLIC_API_BASE_URI}/auth/login`}
+              className='min-[786px]:block hidden'
+            >
+              <Button
+                aria-label='start-trade'
+                className='px-[18px] py-[11px] bg-btn-grad rounded-md shadow justify-center items-center gap-[9px] inline-flex'
+              >
+                <Image src={RobloxIcon} width={18} height={18} alt='roblox-logo' />
+                <p className='text-white text-sm font-semibold font-rubik'>Start Trading</p>
+              </Button>
+            </Link>
+            }
+            {currentUser &&
+              <div className="w-fit flex items-center justify-center gap-6">
+                <div className="hidden min-[512px]:flex items-center justify-center gap-2">
+                  {currentUser.avatar && <img alt="user-avatar" src={currentUser.avatar} className='object-fit h-full w-[30px] rounded-full' />}
+                  {currentUser.robloxName && <p className='text-white text-[13px] font-semibold font-rubik'>{currentUser.robloxName}</p>}
+                </div>
+                <Button
+                  aria-label='logout'
+                  onClick={handleLogout}
+                  className='hidden min-[512px]:block !min-w-0 w-fit h-fit p-0'
+                >
+                  <LogOut color='#EA384D' className=' w-[16.67px] h-[16.67px]' />
+                </Button>
+              </div>
+            }
+            <Button onClick={onOpen} className='!min-w-0 w-fit h-fit p-0 min-[912px]:hidden block'>
+              <Image src={HamburgerMenu} className='object-cover min-h-6 min-w-6' alt='mob-menu-icon' />
+            </Button>
+          </div>
 
         </div>
       </div>
-      <div
-        className={joinClasses(
-          'fixed bg-brand-mainBackground/40 top-0 z-[100] border-r-1 border-white-12 p-4 duration-300 h-[100dvh] backdrop-blur-lg flex flex-col overflow-hidden',
-          isDrawerOpened ? 'w-full max-w-56' : 'hidden'
-        )}
-      >
-        <div className='flex flex-col space-y-4'>
-          <div className='flex w-full justify-end'>
-            <X
-              className='text-white-80 w-[26px] h-[26px] rounded-full border-1 border-white-40 p-1 cursor-pointer'
-              onClick={handleToggleNavbar}
-              aria-label={isDrawerOpened ? 'Close Menu' : 'Open Menu'}
+
+      {/* mobile modal menu */}
+      <ModalContainer isDrawerOpened={isOpen} onOpenChange={onOpen} onClose={onClose} classes='m-auto mt-0 bg-black'>
+
+        <div className='flex w-full justify-between items-center p-4 border-b-1 border-[#161A26]'>
+          <LocaleLink href='/' className='w-[150px] rtl:pr-2 flex items-center'>
+            <Image
+              src="/svg/Logo.svg"
+              priority
+              width={110}
+              height={26}
+              alt='general-site-name'
+              className='object-cover h-full w-full'
             />
-          </div>
-          <div className='flex flex-col'>
-            {Navigation().map((item: any, index: any) => (
-              <div key={index}>
-                <HeaderLink item={item} setIsDrawerOpened={setIsDrawerOpened} />
-              </div>
-            ))}
+          </LocaleLink>
+          <div className="flex items-center justify-center gap-4">
+            <Balance balance={currentUser?.balance ?? 2304} />
+            <Button
+              onClick={onClose}
+              aria-label={isOpen ? 'Close Menu' : 'Open Menu'}
+              className='min-w-0 w-fit h-fit p-0'>
+              <XIcon
+                color='#FFFFFF'
+                className='h-6 w-6'
+              />
+            </Button>
           </div>
         </div>
-        {isLoggedIn === 0 && (
-          <div className=' w-full absolute left-0 bottom-4'>
-            <div className='flex gap-2 justify-center items-center w-full flex-col'>
-              <div className='w-full flex gap-2 justify-center'>
-                <LocaleLink href='/login'>
-                  <Button
-                    onClick={handleToggleNavbar}
-                    aria-label='sign-in'
-                    className='px-4 py-2.5 bg-white-12 border-1 border-white border-opacity-10 rounded-md justify-center items-center inline-flex'
-                  >
-                    <p className='text-white/80 text-sm font-semibold leading-tight'>sign in</p>
-                  </Button>
-                </LocaleLink>
-                <LocaleLink href='/register'>
-                  <Button
-                    aria-label='register'
-                    onClick={handleToggleNavbar}
-                    className='px-4 py-2.5 bg-brand-primary rounded-md border-1 border-white border-opacity-25 justify-center items-center gap-2.5 inline-flex'
-                  >
-                    <div className='text-white/80 text-sm font-semibold leading-tight'>register</div>
-                  </Button>
-                </LocaleLink>
-              </div>
+        <div className='flex flex-col gap-4 p-4'>
+          {isLoggedIn === 0 && <Link href={`${process.env.NEXT_PUBLIC_API_BASE_URI}/auth/login`} className='pb-4'>
+            <Button
+              aria-label="sign in via roblox"
+              className="w-full py-[16px] bg-btn-grad rounded-md shadow justify-center items-center flex"
+              variant='bordered'
+            >
+              <Image src={RobloxIcon} width={18} height={18} alt='roblox-logo' />
+              <div className="text-white text-[13px] leading-4 font-semibold font-rubik">Sign In via Roblox</div>
+            </Button>
+          </Link>
+          }
+          {isLoggedIn === 1 && currentUser && (<div className="flex justify-between items-center pb-4">
+            <div className="flex items-center justify-center gap-2">
+              {currentUser.avatar && <img alt="user-avatar" src={currentUser.avatar} className='object-fit h-full w-[30px] rounded-full' />}
+              {currentUser.robloxName && <p className='text-white text-[13px] font-semibold font-rubik'>{currentUser.robloxName}</p>}
             </div>
-          </div>
-        )}
-      </div>
-    </>
+            <Button
+              aria-label='logout'
+              onClick={handleLogout}
+              className='w-fit h-fit p-0'
+            >
+              <LogOut color='#EA384D' className=' w-[16.67px] h-[16.67px]' />
+            </Button>
+          </div>)
+          }
+          {Navigation().map((item: any, index: any) => (
+            <div key={index} className='flex-col min-[912px]:flex-row flex gap-0 min-[912px]:gap-9 items-start min-[912px]:items-center justify-center'>
+              <HeaderLink item={item} setIsDrawerOpened={() => {
+                //set
+              }} />
+              {index !== Navigation().length - 1 && <div className='block min-[912px]:hidden mt-4 w-full h-[1px] bg-[#323951]' />}
+            </div>
+          ))}
+          {/* <LanguageDropdown /> */}
+
+        </div>
+      </ModalContainer>
+
+    </div >
   );
 }

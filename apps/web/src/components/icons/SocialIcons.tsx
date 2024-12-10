@@ -69,36 +69,22 @@ function TwitterIcon({ size = 24, width, height, ...props }: IconSvgProps) {
     );
 }
 
-function GithubIcon({ size = 24, width, height, ...props }: IconSvgProps) {
-    return (
-        <svg height={size || height} viewBox='0 0 24 24' width={size || width} {...props}>
+const YoutubeIcon = ({ size = 24, width, height, ...props }: IconSvgProps) => (
+    <svg
+        xmlns="http://www.w3.org/2000/svg"
+        xmlSpace="preserve"
+        viewBox="0 0 16 16"
+        height={size || height} width={size || width} {...props}
+    >
+        <g fillRule="evenodd" clipRule="evenodd">
             <path
-                clipRule='evenodd'
-                d='M12.026 2c-5.509 0-9.974 4.465-9.974 9.974 0 4.406 2.857 8.145 6.821 9.465.499.09.679-.217.679-.481 0-.237-.008-.865-.011-1.696-2.775.602-3.361-1.338-3.361-1.338-.452-1.152-1.107-1.459-1.107-1.459-.905-.619.069-.605.069-.605 1.002.07 1.527 1.028 1.527 1.028.89 1.524 2.336 1.084 2.902.829.091-.645.351-1.085.635-1.334-2.214-.251-4.542-1.107-4.542-4.93 0-1.087.389-1.979 1.024-2.675-.101-.253-.446-1.268.099-2.64 0 0 .837-.269 2.742 1.021a9.582 9.582 0 0 1 2.496-.336 9.554 9.554 0 0 1 2.496.336c1.906-1.291 2.742-1.021 2.742-1.021.545 1.372.203 2.387.099 2.64.64.696 1.024 1.587 1.024 2.675 0 3.833-2.33 4.675-4.552 4.922.355.308.675.916.675 1.846 0 1.334-.012 2.41-.012 2.737 0 .267.178.577.687.479C19.146 20.115 22 16.379 22 11.974 22 6.465 17.535 2 12.026 2z'
-                fill='currentColor'
-                fillRule='evenodd'
+                fill="#ffffff"
+                d="M15.32 4.06c-.434-.772-.905-.914-1.864-.968C12.498 3.027 10.089 3 8.002 3c-2.091 0-4.501.027-5.458.091-.957.055-1.429.196-1.867.969C.23 4.831 0 6.159 0 8.497v.008c0 2.328.23 3.666.677 4.429.438.772.909.912 1.866.977.958.056 3.368.089 5.459.089 2.087 0 4.496-.033 5.455-.088.959-.065 1.43-.205 1.864-.977.451-.763.679-2.101.679-4.429v-.008c0-2.339-.228-3.667-.68-4.438z"
             />
-        </svg>
-    );
-}
+            <path fill="#414141" d="M6 11.5v-6l5 3z" />
+        </g>
+    </svg>
+)
+export default YoutubeIcon;
 
-export function AdobeIcon({ width = '1em', height = '1em', ...props }) {
-    return (
-        <svg
-            aria-hidden='true'
-            aria-label='Adobe'
-            fill='currentColor'
-            focusable='false'
-            height={height}
-            viewBox='0 0 30 26'
-            width={width}
-            {...props}
-        >
-            <polygon points='19,0 30,0 30,26' />
-            <polygon points='11.1,0 0,0 0,26' />
-            <polygon points='15,9.6 22.1,26 17.5,26 15.4,20.8 10.2,20.8' />
-        </svg>
-    );
-}
-
-export { DiscordIcon, GithubIcon, InstagramIcon, TikTokIcon, TwitterIcon };
+export { DiscordIcon, InstagramIcon, TikTokIcon, TwitterIcon, YoutubeIcon };

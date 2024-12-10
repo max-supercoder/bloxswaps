@@ -9,7 +9,7 @@ import session from 'express-session';
 import { AppModule } from './app.module';
 import { ClassSerializerInterceptor, ValidationPipe } from '@nestjs/common';
 import { TrpcRouter } from '@api/src/trpc/trpc.router';
-import { createTRPCContext } from '@api/src/trpc/trpc-context';
+import { TRPCContext } from '@api/src/trpc/trpc-context';
 
 async function bootstrap() {
     const app = await NestFactory.create(AppModule, { rawBody: true });
@@ -37,7 +37,7 @@ async function bootstrap() {
         '/rest',
         createOpenApiExpressMiddleware({
             router: trpc.appRouter,
-            createContext: createTRPCContext
+            createContext: TRPCContext.createTRPCContext
         })
     );
 

@@ -10,6 +10,6 @@ export default createMiddleware({
 
 export const config = {
     matcher: [
-        '/((?!_next)(?=[^.]*$)(?!sw)(?!en)(?!fr)(?!es)(?!de)(?!ru)(?!pt)(?!ar)(?!sitemap)(?!robot)(?!api)(?!about)(?!blog)(?!login-redirect)(?!reset-password)(?!verify-email)(?!legal)(?!stripe)(?!admin)(?!monitoring).*)',
+        '/((?!_next)(?=[^.]*$)(?!favicon.ico)(?!favicon.png)(?!sw)(?!en)(?!fr)(?!es)(?!de)(?!ru)(?!pt)(?!ar)(?!sitemap)(?!robot)(?!api)(?!about)(?!blog)(?!login-redirect)(?!reset-password)(?!verify-email)(?!legal)(?!stripe)(?!admin)(?!monitoring).*)',
     ],
 };

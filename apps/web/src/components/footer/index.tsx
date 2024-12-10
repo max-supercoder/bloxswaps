@@ -12,14 +12,14 @@ export default function Footer() {
   const t = useTranslations();
   const pathname = usePathname();
 
-  const description = 'description';
+  const description = 'The ultimate Murder Mystery 2 (MM2) trading platform';
 
   // Hide footer on store and order-confirmation page
-  if (pathname.split('/').includes('store') || pathname.split('/').includes('order-confirmation')) return null;
+  if (pathname.split('/').includes('trade')) return null;
 
   return (
     <footer>
-      <div className='text-white/80 relative'>
+      <div className='text-white/80 relative w-full'>
         <div className='flex w-full items-center justify-center h-max flex-col layout max-w-[1400px] mx-auto px-6'>
           <div className='w-full flex justify-between gap-[5.6rem] py-16 flex-wrap lg:flex-nowrap'>
             {/* Flex container with negative margin to handle child padding */}

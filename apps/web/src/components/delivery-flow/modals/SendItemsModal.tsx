@@ -1,0 +1,127 @@
+import React, { useState } from 'react'
+
+import ModalContainer from '@web/src/components/modal/ModalContainer';
+import Image from 'next/image';
+import JoinLobbyIcon from '@web/src/components/icons/svgs/join-lobby.svg';
+import AddRobloxIcon from '@web/src/components/icons/svgs/add-roblox.svg';
+import { Button, cn } from '@nextui-org/react';
+import { ArrowRight, XIcon } from 'lucide-react';
+
+interface ISendItemsModal {
+  isDrawerOpened: boolean;
+  onOpenChange: () => void;
+  onClose: () => void;
+
+}
+
+const BorderedCard = ({ title, description, icon, onSelect, isSelected }: { title: string, description: string, icon: string; onSelect?: () => void; isSelected?: boolean }) => {
+  return (
+    <Button onClick={onSelect} aria-label={title} className="w-full p-4 bg-white/5 rounded-md border border-zinc-500 h-fit">
+      <div className="grid grid-cols-[40px_1fr_16px] items-center justify-center gap-2 w-full">
+        <div className="w-10 h-10 bg-white/5 rounded-md justify-center items-center gap-[13.33px] inline-flex">
+          <Image src={icon} alt={title} className="object-cover w-5 h-5" />
+        </div>
+        <div className="flex-col justify-start items-start gap-1.5 flex">
+          <p className="text-white text-sm font-semibold font-rubik">{title}</p>
+          <p className=" text-white/70 text-xs font-light font-rubik">{description}</p>
+        </div>
+        {isSelected ? (<div className="w-4 h-4 px-[4.27px] py-[5.33px] bg-red-500 rounded-[19.20px] shadow-inner flex-col justify-center items-center gap-[10.67px] inline-flex">
+          <div className="w-1.5 h-1.5 relative bg-white rounded-3xl" />
+        </div>) :
+          <div className="w-4 h-4 px-[4.27px] py-[5.33px] rounded-[19.20px] border border-red-500" />
+        }
+      </div>
+    </Button>
+
+  )
+}
+
+const ChooseLobby = ({ selectedIndex, setSelectedIndex }: { selectedIndex: number, setSelectedIndex: (value: number) => void }) => {
+  const [localSelectedIndex, setLocalSelectedIndex] = useState<number>(selectedIndex);
+  return (
+    <div className="w-full flex flex-col items-center justify-start gap-8">
+      <div className="w-full flex gap-4 items-start flex-col">
+        <BorderedCard title='Join Private Lobby' description='Recommended for 13+ Players' icon={JoinLobbyIcon} isSelected={localSelectedIndex === 0} onSelect={() => setLocalSelectedIndex(0)} />
+        <BorderedCard title='Add Roblox BOT into Friends' description='Recommended for Under 13 Players' icon={AddRobloxIcon} isSelected={localSelectedIndex === 1} onSelect={() => setLocalSelectedIndex(1)} />
+      </div>
+
+      <Button aria-label='Next' className={
+        cn(localSelectedIndex !== -1 ? 'bg-btn-grad' : 'bg-gradient-to-r from-neutral-400 to-zinc-500 ', "w-full h-10 px-[18px] py-[11px] rounded-md shadow justify-center items-center flex")}
+        onClick={() => setSelectedIndex(localSelectedIndex)}
+      >
+        <p className={
+          cn(localSelectedIndex !== -1 ? 'text-white' : 'text-white/70', " text-[13px] font-semibold font-rubik")}>
+          Next
+        </p>
+      </Button>
+    </div>
+  );
+}
+
+interface IJoinOrAdd {
+  onBack: () => void;
+  onJoin: () => void;
+  selectedIndex: number
+}
+
+const JoinOrAdd = ({ onBack, onJoin, selectedIndex }: IJoinOrAdd) => {
+  return (
+    <div className="w-full flex flex-col items-start justify-center gap-4">
+      <p className="text-white text-sm font-semibold font-rubik"> {selectedIndex === 0 ? 'Join Private Lobby' : 'Add Roblox BOT into Friends'}</p>
+      <div className="w-full p-4 bg-white/5 rounded-md border border-zinc-500 flex-col justify-start items-start gap-6 inline-flex">
+        <div className="w-full flex-col justify-start items-start gap-1.5 flex">
+          <p className="text-white text-sm font-semibold font-rubik ">How it works</p>
+          <ol type='1' className=" pl-4 list-decimal text-white/70 text-xs font-light font-rubik leading-[17px]">
+            <li> Click “Roblox Bot” </li>
+            <li> Send Friend Request </li>
+            <li> Return to this page and click “I’ve sent Friend Request”</li>
+          </ol>
+          {selectedIndex === 1 && (
+            <div className="w-full mt-2 flex flex-col justify-center items-start gap-[6px]">
+              <div className="px-2 py-[11px] justify-center items-center gap-2 grid grid-cols-[24px_1fr_16px] bg-btn-grad w-full rounded-lg">
+                <img className="w-6 h-6 rounded-full object-cover" src="https://via.placeholder.com/40x36" />
+                <p className="text-white text-[13px] font-semibold font-rubik">BLOXSWAP_BOT</p>
+                <ArrowRight height={16} width={16} />
+              </div>
+              <p className="text-white/70 text-xs font-light font-rubik leading-[17px]">
+                Ensure you are trading with our bots
+              </p>
+
+            </div>
+          )}
+        </div>
+
+      </div>
+      <div className="w-full grid items-center justify-stretch min-[786px]:justify-center mt-4 gap-4 grid-cols-none grid-rows-2 min-[786px]:grid-cols-[1fr_2fr] min-[786px]:grid-rows-none">
+        <Button aria-label='Back' className="order-1 min-[786px]:order-0 w-full px-[18px] h-10 justify-center items-center flex rounded-md shadow border border-white" onClick={onBack}>
+          <p className=" text-white text-sm font-semibold font-rubik">Try another version</p>
+        </Button>
+        <Button aria-label='Join' className="order-0 min-[786px]:order-1 w-full px-[18px] h-10 bg-btn-grad rounded-md shadow justify-center items-center flex" onClick={onJoin}>
+          <p className="text-white text-sm font-semibold font-rubik">I've sent Friend Request</p>
+        </Button>
+      </div>
+    </div>
+  )
+}
+
+export default function SendItemsModal({ isDrawerOpened, onOpenChange, onClose }: ISendItemsModal) {
+  const [selectedIndex, setSelectedIndex] = useState<number>(-1);
+  return (
+    <ModalContainer isDrawerOpened={isDrawerOpened} onClose={onClose} onOpenChange={onOpenChange} classes='flex justify-end min-[786px]:justify-center items-center relative'>
+
+      <div className="w-full max-w-auto min-[786px]:max-w-[570px] h-fit p-4 min-[786px]:p-6 bg-gray-900 rounded-lg flex-col justify-center items-start gap-8 flex">
+        <div className="w-full grid justify-center items-start grid-cols-[1fr_22px] gap-4 min-[786px]:gap-16">
+          <div className="flex-col justify-start items-start gap-3 flex">
+            <p className=" text-white text-lg font-bold font-rubik">Send Items</p>
+            <p className="text-white/70 text-sm font-normal font-rubik">We suggest 2 option to deposit your. If one of the option doesn’t work, try another one</p>
+          </div>
+          <Button aria-label='Close' className="w-[22px] h-[22px] p-0 min-w-[22px]" onClick={onClose}>
+            <XIcon height={22} width={22} color='#ffffff' />
+          </Button>
+        </div>
+        {selectedIndex === -1 && <ChooseLobby selectedIndex={selectedIndex} setSelectedIndex={(s) => setSelectedIndex(s)} />}
+        {(selectedIndex === 0 || selectedIndex === 1) && <JoinOrAdd selectedIndex={selectedIndex} onBack={() => setSelectedIndex(-1)} onJoin={() => { onClose(); setSelectedIndex(-1) }} />}
+      </div>
+    </ModalContainer >
+  )
+}

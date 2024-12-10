@@ -4,37 +4,42 @@
 
 :root {
     /* #region  /**=========== Primary Color =========== */
-    /* !STARTERCONF Customize these variable, copy and paste from /styles/colors.css for list of colors */
-    --tw-color-primary-50: 240 249 255;
-    --tw-color-primary-100: 224 242 254;
-    --tw-color-primary-200: 186 230 253;
-    --tw-color-primary-300: 125 211 252;
-    --tw-color-primary-400: 56 189 248;
-    --tw-color-primary-500: 14 165 233;
-    --tw-color-primary-600: 2 132 199;
-    --tw-color-primary-700: 3 105 161;
-    --tw-color-primary-800: 7 89 133;
-    --tw-color-primary-900: 12 74 110;
-    --color-primary-50: rgb(var(--tw-color-primary-50)); /* #f0f9ff */
-    --color-primary-100: rgb(var(--tw-color-primary-100)); /* #e0f2fe */
-    --color-primary-200: rgb(var(--tw-color-primary-200)); /* #bae6fd */
-    --color-primary-300: rgb(var(--tw-color-primary-300)); /* #7dd3fc */
-    --color-primary-400: rgb(var(--tw-color-primary-400)); /* #38bdf8 */
-    --color-primary-500: rgb(var(--tw-color-primary-500)); /* #0ea5e9 */
-    --color-primary-600: rgb(var(--tw-color-primary-600)); /* #0284c7 */
-    --color-primary-700: rgb(var(--tw-color-primary-700)); /* #0369a1 */
-    --color-primary-800: rgb(var(--tw-color-primary-800)); /* #075985 */
-    --color-primary-900: rgb(var(--tw-color-primary-900)); /* #0c4a6e */
+    --tw-color-primary-50: 255 237 240;
+    --tw-color-primary-100: 255 219 225;
+    --tw-color-primary-200: 255 179 192;
+    --tw-color-primary-300: 255 138 155;
+    --tw-color-primary-400: 247 94 115;
+    --tw-color-primary-500: 234 56 77;
+    --tw-color-primary-600: 207 51 69;
+    --tw-color-primary-700: 171 42 56;
+    --tw-color-primary-800: 136 34 45;
+    --tw-color-primary-900: 110 28 37;
+    
+    --color-primary-50: rgb(var(--tw-color-primary-50)); /* #ffedf0 */
+    --color-primary-100: rgb(var(--tw-color-primary-100)); /* #ffdbf1 */
+    --color-primary-200: rgb(var(--tw-color-primary-200)); /* #ffb3c0 */
+    --color-primary-300: rgb(var(--tw-color-primary-300)); /* #ff8a9b */
+    --color-primary-400: rgb(var(--tw-color-primary-400)); /* #f75e73 */
+    --color-primary-500: rgb(var(--tw-color-primary-500)); /* #ea384d */
+    --color-primary-600: rgb(var(--tw-color-primary-600)); /* #cf3345 */
+    --color-primary-700: rgb(var(--tw-color-primary-700)); /* #ab2a38 */
+    --color-primary-800: rgb(var(--tw-color-primary-800)); /* #88222d */
+    --color-primary-900: rgb(var(--tw-color-primary-900)); /* #6e1c25 */
+    
     /* #endregion  /**======== Primary Color =========== */
 }
 
 @layer base {
+
+    html {
+        scroll-behavior: smooth;
+      }
     /* inter var - latin */
     @font-face {
         font-family: 'Inter';
         font-style: normal;
         font-weight: 100 900;
-        font-display: optional;
+        font-rubik: optional;
         src: url('/fonts/inter-var-latin.woff2') format('woff2');
         unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6,
             U+02DA, U+02DC, U+2000-206F, U+2074, U+20AC, U+2122, U+2191, U+2193,
@@ -116,3 +121,154 @@
         background-size: 0 2px, 100% 2px;
     }
 }
+
+ /* Set the width of the scrollbar */
+ ::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+}
+
+/* Track */
+::-webkit-scrollbar-track {
+    background: #ea384d; /* Color of the track */
+}
+
+/* Handle */
+::-webkit-scrollbar-thumb {
+    border-radius: 4px;
+    background: #ea384d; /* Color of the handle */
+}
+
+/* Handle on hover */
+::-webkit-scrollbar-thumb:hover {
+    background: #ea384d; /* Color of the handle when hovered */
+}
+body {
+    overflow-y: overlay;
+}
+
+input {
+    --tw-ring-shadow: 0 0 transparent !important;
+}
+
+input::-webkit-outer-spin-button,
+input::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+/* Firefox */
+input[type=number] {
+    -moz-appearance: textfield;
+  }
+/* Set the width of the scrollbar */
+*::-webkit-scrollbar {
+    width: 4px;
+}
+
+/* Track */
+*::-webkit-scrollbar-track {
+    background: #23283A; /* Color of the track */
+    width: 2px;
+}
+
+/* Handle */
+*::-webkit-scrollbar-thumb {
+    background: #ea384d; /* Color of the handle */
+    border: 0px solid transparent;
+    border-left-width: 12px;
+    border-radius: 50px;
+}
+
+body::-webkit-scrollbar-thumb {
+    background: #ea384d; /* Color of the handle */
+    border-radius: 40px;
+}
+
+/* Handle on hover */
+::-webkit-scrollbar-thumb:hover {
+    background: #ea384d; /* Color of the handle when hovered */
+    border: 0px solid transparent;
+    background-clip: content-box;
+    border-left-width: 12px;
+    border-radius: 50px;
+}
+
+/* Set the width of the scrollbar */
+body::-webkit-scrollbar {
+    width: 6px;
+}
+
+body::-webkit-scrollbar-thumb:hover {
+    background: #565a60; /* Color of the handle when hovered */
+}
+
+.scrollbar-overlay {
+    overflow-y: overlay;
+}
+
+.no-overlay *::-webkit-scrollbar {
+    width: 0px !important;
+}
+
+[type='input']:focus:not(:focus-visible) {
+    @apply focus:ring-0 focus:ring-offset-0;
+}
+
+[type='text']:focus{
+    @apply focus:ring-0 focus:ring-offset-0;
+}
+
+[type='number']:focus{
+    @apply focus:ring-0 focus:ring-offset-0;
+}
+
+[type='checkbox']:focus { 
+    @apply focus:ring-0 focus:ring-offset-0;
+}
+
+[type='input']:focus-visible {
+    @apply ring-0 ring-offset-0 focus:ring-0 focus:ring-offset-0;
+}
+
+.bg-content1 {
+ padding-left: 0 !important;
+ padding-right: 0 !important;
+ background-color: transparent !important;
+ box-shadow: none;
+}
+
+[type='text']:focus,
+    input:where(:not([type])):focus,
+    [type='email']:focus,
+    [type='url']:focus,
+    [type='password']:focus,
+    [type='number']:focus,
+    [type='date']:focus,
+    [type='datetime-local']:focus,
+    [type='month']:focus,
+    [type='search']:focus,
+    [type='tel']:focus,
+    [type='time']:focus,
+    [type='week']:focus,
+    [multiple]:focus,
+    textarea:focus,
+    li:focus,
+    button:focus,
+    select:focus {
+        outline: none !important;
+        outline-offset: 0px !important;
+        --tw-ring-inset: var(--tw-empty, /*!*/ /*!*/) !important;
+        --tw-ring-offset-width: 0px !important;
+        --tw-ring-offset-color: transparent !important;
+        --tw-ring-color: transparent !important;
+        --tw-ring-offset-shadow: var(--tw-ring-inset) 0 0 0 !important;
+        --tw-ring-shadow: var(--tw-ring-inset) 0 0 0;
+        box-shadow: none !important;
+        /* border: none !important; */
+    }
+
+    .custom-virtuoso-wrapper > [data-virtuoso-scroller="true"]{
+       height: 100% !important;
+    }
+

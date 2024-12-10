@@ -28,10 +28,10 @@ export default function FAQ() {
 
     <div className='my-3'>
       {/* <div style={{ marginTop: '-100px', paddingTop: '100px' }} /> */}
-      <Accordion className='p-0' isCompact={true} showDivider={false} defaultSelectedKeys={['0']}>
+      <Accordion className='p-0' showDivider={false}>
         {content.map((c, index) => (
           <AccordionItem
-            key={index}
+            key={`accordion-item-${index}`}
             className='py-2 px-6 mb-2 bg-white/5 rounded-lg border-1 border-white/5'
             aria-label={c.question}
             title={

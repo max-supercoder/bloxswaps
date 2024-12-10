@@ -20,7 +20,7 @@ export default function HeaderLink({ item, setIsDrawerOpened }: Props) {
 
     // if (item.name === t('HEADER.NAVIGATION.ORDER_STATUS')) {
     //     return (
-    //         <div className='font-display font-medium'>
+    //         <div className='font-rubik font-medium'>
     //             <OrderStatusDropdown isActive={item.isActive} />
     //         </div>
     //     );
@@ -30,22 +30,22 @@ export default function HeaderLink({ item, setIsDrawerOpened }: Props) {
         return (
             <div
                 className={joinClasses(
-                    'px-1 2xl:pb-6 font-display cursor-pointer group inline-flex items-center justify-center gap-1.5 text-white/80 text-lg md:text-sm font-medium 2xl:hover:border-b-3 2xl:hover:border-brand-primary/60',
-                    item.isActive && '2xl:border-b-3 border-brand-primary'
+                    'cursor-pointer group inline-flex items-center justify-center gap-1.5',
+                    item.isActive && '2xl:border-b-3 border-accent'
                 )}
             >
                 <div
                     className={joinClasses(
-                        'group-hover:text-brand-primary transition-all',
-                        item.isActive ? 'text-brand-primary' : 'text-white/80'
+                        'group-hover:text-accent transition-all h-[15px] w-[15px]',
+                        item.isActive ? '!fill-accent' : '!fill-white'
                     )}
                 >
                     {item.icon}
                 </div>
                 <p
                     className={joinClasses(
-                        'text-end transition group-hover:text-brand-primary whitespace-nowrap',
-                        item.isActive ? 'text-brand-primary' : 'text-white/80'
+                        'text-sm font-bold text-end transition group-hover:text-accent whitespace-nowrap',
+                        item.isActive ? 'text-accent' : 'text-white'
                     )}
                 >
                     {item.name}
@@ -57,10 +57,7 @@ export default function HeaderLink({ item, setIsDrawerOpened }: Props) {
     return (
         <Link
             className={joinClasses(
-                'px-1 2xl:pb-6 font-display group inline-flex items-center justify-center gap-1.5 text-white/80 text-lg md:text-sm font-medium 2xl:hover:border-b-3 2xl:hover:border-brand-primary/75',
-                item.isActive && '2xl:border-b-3 border-brand-primary',
-                item.icon === null && '!text-base',
-                item.name === 'Shop Anime Defenders' && 'mb-2'
+                'group inline-flex items-center justify-start min-[456px]:justify-center gap-1.5 w-full',
             )}
             href={item.path}
             onClick={() => {
@@ -69,16 +66,16 @@ export default function HeaderLink({ item, setIsDrawerOpened }: Props) {
         >
             <div
                 className={joinClasses(
-                    'group-hover:text-brand-primary/75 transition-all',
-                    item.isActive ? 'text-brand-primary' : 'text-white/80'
+                    'group-hover:text-accent/75 transition-all',
+                    item.isActive ? 'text-accent' : 'text-white'
                 )}
             >
                 {item.icon}
             </div>
             <p
                 className={joinClasses(
-                    'text-end transition group-hover:text-brand-primary/75 whitespace-nowrap',
-                    item.isActive ? 'text-brand-primary' : 'text-white/80'
+                    'text-end transition group-hover:text-accent/75 whitespace-nowrap',
+                    item.isActive ? 'text-accent' : 'text-white'
                 )}
             >
                 {item.name}

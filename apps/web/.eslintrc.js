@@ -13,6 +13,7 @@ module.exports = {
         'prettier',
     ],
     rules: {
+        '@next/next/no-html-link-for-pages': ['error', 'client/pages'],
         'no-unused-vars': 'off',
         'no-console': 'warn',
         '@typescript-eslint/explicit-module-boundary-types': 'off',
@@ -53,7 +54,7 @@ module.exports = {
                     // static data
                     ['^@/data'],
                     // components
-                    ['^@/components', '^@/container'],
+                    ['^@/components', '^@/container', '^@/src/components'],
                     // zustand store
                     ['^@/store'],
                     // Other imports

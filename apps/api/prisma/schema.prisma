@@ -4,6 +4,7 @@
 generator client {
   provider = "prisma-client-js"
   output   = "../node_modules/.prisma/client"
+  previewFeatures = ["strictUndefinedChecks"]
 }
 
 datasource db {
@@ -12,7 +13,82 @@ datasource db {
 }
 
 model User {
-  id    Int     @id @default(autoincrement())
-  email String  @unique
-  name  String?
+  id             String      @id @unique @default(dbgenerated("(uuid())")) @db.VarChar(45)
+  createdAt      DateTime    @default(now())
+  updatedAt      DateTime    @updatedAt      
+  name           String
+  robloxId       String      @unique
+  rank           Int         @default(0)
+  balanceRecords BalanceRecord[]   @relation("userBalanceRecord")
+  balance        Float       @default(0)
+  trade          Trade[]     @relation("userTrade")
+  inventory      Inventory?  @relation("userInventory")
+  avatar         String?
+
+  @@map("user")
+}
+
+model BalanceRecord{
+  id             String      @id @unique @default(dbgenerated("(uuid())")) @db.VarChar(45)
+  createdAt      DateTime    @default(now())
+  updatedAt      DateTime    @updatedAt
+  isCredit       Boolean     
+  amount         Float
+  trade          Trade?       @relation("tradeBalance", fields: [tradeId], references: [id])
+  tradeId        String?      @unique
+  user           User?       @relation("userBalanceRecord", fields: [userId], references: [id])
+  userId         String?     
+
+  @@map("balance")
+
+}
+
+model Trade{
+  id             String      @id @unique @default(dbgenerated("(uuid())")) @db.VarChar(45)
+  createdAt      DateTime    @default(now())
+  updatedAt      DateTime    @updatedAt
+  botId          String
+  isDeposit      Boolean
+  status         String
+  user           User?       @relation("userTrade", fields: [userId], references: [id])
+  userId         String?     
+  items          Item[]       @relation("tradeItems")
+  balance        BalanceRecord?     @relation("tradeBalance")
+
+  @@map("trade")
+}
+
+model Inventory{
+  id             String      @id @unique @default(dbgenerated("(uuid())")) @db.VarChar(45)
+  createdAt      DateTime    @default(now())
+  updatedAt      DateTime    @updatedAt
+  botId          String
+  user           User?       @relation("userInventory", fields: [userId], references: [id])
+  userId         String?     @unique
+  items          Item[]      @relation("inventoryItems")
+
+  @@map("inventory")
+}
+
+model Item{
+  id             String      @id @unique @default(dbgenerated("(uuid())")) @db.VarChar(45)
+  createdAt      DateTime    @default(now())
+  updatedAt      DateTime    @updatedAt
+  assetId        String
+  displayName    String
+  inGameName     String
+  rarityId       String
+  type           String
+  year           Int
+  event          String
+  chroma         Boolean
+  season         Int?
+  image          String
+  obtainable     Boolean
+  tradeId        String
+  trade          Trade      @relation("tradeItems", fields: [tradeId], references: [id])
+  inventory      Inventory? @relation("inventoryItems", fields: [inventoryId], references: [id])
+  inventoryId    String?
+  isSent         Boolean
+  @@map("item")
 }
