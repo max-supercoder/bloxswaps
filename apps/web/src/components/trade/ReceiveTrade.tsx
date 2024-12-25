@@ -1,36 +1,76 @@
 /* eslint-disable @typescript-eslint/no-non-null-assertion */
-import { data, getBorderColor, getGradient, Item } from '@web/src/app/(translated)/[locale]/trade/client'
-import ItemCard from '@web/src/components/item/ItemCard'
-import OfferTradeCard from '@web/src/components/trade/OfferTradeCard'
-import { useProductsContext } from '@web/src/hooks/products'
-import React from 'react'
+import { data, Item } from '@web/src/app/(translated)/[locale]/trade/client';
+import ItemCard from '@web/src/components/item/ItemCard';
+import OfferTradeCard from '@web/src/components/trade/OfferTradeCard';
+import { useProductsContext } from '@web/src/hooks/products';
+import { motion } from 'framer-motion';
+import { VirtuosoGrid } from 'react-virtuoso';
 
 export default function ReceiveTrade() {
-  const { selectedReceiveItems, setSelectedReceiveItems } = useProductsContext();
+    const { selectedReceiveItems, setSelectedReceiveItems } =
+        useProductsContext();
 
-  const handleUpdateReceiveItems = (item: Item) => {
-    setSelectedReceiveItems([...selectedReceiveItems, item])
-  }
-  return (
-    <div className='h-full'>
-      <OfferTradeCard
-        title="Your Receive"
-        subtitle="Choose the items you want to receive from our inventory."
-        body="Pick your dream MM2 items from the right to complete the trade."
-        isRight={true}
-      />
-      <div
-        className='mt-0 min-[912px]:mt-2 p-4 rounded-md w-full grid grid-cols-[repeat(auto-fill,minmax(100px,_1fr))] min-[912px]:grid-cols-[repeat(auto-fill,minmax(118.6px,_1fr))] items-center gap-2 justify-center bg-dark overflow-y-scroll max-h-[calc(100dvh-274px)] min-[912px]:max-h-[calc(100dvh-391px)]'
-      >
-        {data.map(
-          (_item, index: number) =>
-            <ItemCard onClick={(item) => handleUpdateReceiveItems(item)} key={index} item={data[index].item} gradient={getGradient(data[index].variant)!} borderColor={getBorderColor(data[index].variant)!} color={data[index].color} isRight={true} />
-        )
+    const handleUpdateReceiveItems = (item: Item) => {
+        setSelectedReceiveItems([...selectedReceiveItems, item]);
+    };
 
-        }
-
-      </div>
-    </div>
-
-  )
+    return (
+        <div className='h-full'>
+            <OfferTradeCard
+                title='Your Receive'
+                subtitle='Choose the items you want to receive from our inventory.'
+                body='Pick your dream MM2 items from the right to complete the trade.'
+                isRight={true}
+            />
+            <div className='p-2'>
+                {/* TODO: make the grid more dynamic */}
+                <VirtuosoGrid
+                    className='min-h-[calc(100dvh-295px)] md:min-h-[calc(100dvh-395px)]'
+                    totalCount={data.length}
+                    itemContent={(index) =>
+                        index <= 14 ? (
+                            <motion.div
+                                initial={{ opacity: 0, scale: 0.8 }}
+                                animate={{ opacity: 1, scale: 1 }}
+                                key={`${data[index].item.title}-${index}`}
+                                transition={{
+                                    duration: 0.3,
+                                    ease: 'easeOut',
+                                }}
+                                className='h-full w-full'
+                            >
+                                <ItemCard
+                                    onClick={(item) =>
+                                        handleUpdateReceiveItems(item)
+                                    }
+                                    item={data[index].item}
+                                    isRight={true}
+                                    key={`${data[index].item.title}-${index}`}
+                                />
+                            </motion.div>
+                        ) : (
+                            <div className='h-full w-full'>
+                                <ItemCard
+                                    onClick={(item) =>
+                                        handleUpdateReceiveItems(item)
+                                    }
+                                    key={index}
+                                    item={data[index].item}
+                                    isRight={true}
+                                />
+                            </div>
+                        )
+                    }
+                    listClassName='
+    grid
+    grid-cols-[repeat(auto-fill,minmax(130px,1fr))]
+    [grid-auto-rows:200px]
+    gap-2
+    place-items-start
+  '
+                    itemClassName='shadow-md h-full w-full'
+                />
+            </div>
+        </div>
+    );
 }
