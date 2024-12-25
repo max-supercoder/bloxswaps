@@ -12,7 +12,7 @@ export default {
         extend: {
             fontFamily: {
                 primary: ['Inter', ...defaultTheme.fontFamily.sans],
-                rubik: ['var(--font-rubik)'],
+                rubik: ['var(--font-rubik)', 'sans-serif'], // Add your font variable here
             },
             colors: {
                 primary: {
@@ -28,7 +28,7 @@ export default {
                     800: 'rgb(var(--tw-color-primary-800) / <alpha-value>)',
                     900: 'rgb(var(--tw-color-primary-900) / <alpha-value>)',
                     950: 'rgb(var(--tw-color-primary-950) / <alpha-value>)',
-                    DEFAULT: 'rgb(234, 56, 77)'
+                    DEFAULT: 'rgb(6, 8, 13)'
                 },
                 black: '#06080D',
                 dark: '#0F121C',

@@ -1,13 +1,12 @@
 import LocaleParams from '@web/src/@types/locale-params';
 import Providers from '@web/src/app/(translated)/[locale]/providers';
 import Analytics from '@web/src/components/analytics';
-import Footer from '@web/src/components/footer/index';
 import Header from '@web/src/components/header';
 import { Locale, locales } from '@web/src/i18n';
 import generateSEO from '@web/src/utls/seo';
 import clsx from 'clsx';
 import { Metadata } from 'next';
-import { Rubik } from 'next/font/google'
+import { Rubik } from 'next/font/google';
 import { useMessages } from 'next-intl';
 import { getTranslations, unstable_setRequestLocale } from 'next-intl/server';
 import { ReactNode, Suspense } from 'react';
@@ -54,8 +53,9 @@ interface LayoutSyncProps {
 
 const rubik = Rubik({
     subsets: ['latin'],
+    variable: '--font-rubik', // Define a CSS variable for the font
     display: 'swap',
-})
+});
 function LayoutSync({ locale, children }: LayoutSyncProps) {
     const messages = useMessages();
 
@@ -64,7 +64,10 @@ function LayoutSync({ locale, children }: LayoutSyncProps) {
             <div className='bg-brand-background/70 relative min-h-screen w-full'>
                 <div className='relative h-full w-full'>
                     <Header />
-                    <div id='bodyContainer' className='h-[calc(100dvh-48px)] w-full relative z-10'>
+                    <div
+                        id='bodyContainer'
+                        className='h-[calc(100dvh-48px)] w-full relative z-10'
+                    >
                         {children}
                     </div>
                 </div>
@@ -83,7 +86,7 @@ export default async function GlobalLayout({
 
     try {
         return (
-            <html lang={locale} className={clsx(rubik.className, 'font-sans')}>
+            <html lang={locale} className={clsx(rubik.variable)}>
                 <head>
                     <Analytics />
                     <meta charSet='utf-8' />
