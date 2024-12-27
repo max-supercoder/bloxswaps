@@ -24,8 +24,10 @@ export default function ItemCard({
     isInOffer,
     isRight,
 }: IItemCard) {
-    const { gradient, borderColor, radialGradient, typeColor, glowColors } =
+    const { gradient, radialGradient, typeColor, glowColors } =
         getItemCardStylings(item.rarity);
+
+    const mirrorClass = isRight ? '-scale-x-100' : 'scale-x-100';
 
     const {
         selectedReceiveItems,
@@ -67,57 +69,55 @@ export default function ItemCard({
             key={`${item.title}-${item.rarity}`}
             isPressable
             classNames={{
-                base: `relative group h-full w-full rounded-2xl transition-all duration-200 ease-in-out flex justify-start items-start py-[1.01px] pl-[1.01px] ${gradient} `,
+                base: `relative group h-full w-full rounded-2xl transition-all duration-200 ease-in-out flex justify-start items-start py-[1.01px]  ${isRight ? 'pl-[1.01]' : 'pr-[1.01px] '}`,
             }}
             onClick={() => {
                 if (onClick) onClick(item);
             }}
         >
-            {/* That linear gradient represents the gradient border */}
+            <div className={`h-full w-full ${gradient} absolute inset-0 ${mirrorClass}`} />
+            <div className='relative rounded-2xl p-2 transition-all duration-200 ease-in-out h-full w-full bg-black '>
+                <div
+                    className={`absolute inset-0 rounded-2xl opacity-50 transition-all group-hover:opacity-0 ${radialGradient} ${mirrorClass}`}
+                />
+                <div
+                    className={`absolute inset-0 rounded-2xl opacity-65 transition-all duration-300 ease-in-out ${gradient} ${mirrorClass}`}
+                />
 
-                <div className='relative rounded-2xl p-2 transition-all duration-200 ease-in-out h-full w-full bg-black '>
-                    {/* Radial gradient background */}
-                    <div
-                        className={`absolute inset-0 rounded-2xl opacity-50 transition-all group-hover:opacity-0 ${radialGradient}`}
-                    />
-                    {/* Bottom-left to top-right gradient (blinks on hover) */}
-                    <div
-                        className={`absolute inset-0 rounded-2xl opacity-65 transition-all duration-300 ease-in-out ${gradient}`}
-                    />
-
-                    <div className='relative z-10 flex flex-col h-full w-full'>
-                        <div className='relative w-34 h-full'>
-                            <Image
-                                src={item.image}
-                                alt={item.title}
-                                width={150}
-                                height={150}
-                                className='transition-transform duration-300 ease-in-out group-hover:scale-110 group-hover:rotate-[360deg] object-cover absolute'
-                                priority
-                            />
-                        </div>
-                        <div className='grid gap-0.5 p-2  place-items-start text-start'>
-                            <p className={`text-sm font-medium ${typeColor} drop-shadow-[0_1px_1px_rgba(0,0,0,0.8)]`}>
-                                {item.type}
-                            </p>
-                            <h3 className={`font-semibold text-white drop-shadow-[0_1px_1px_rgba(0,0,0,0.8)] ${item.title.length > 12 ? 'text-xs': 'text-base'}`}>
-                                {item.title}
-                            </h3>
-                            <p className='font-medium text-white text-base drop-shadow-[0_1px_1px_rgba(0,0,0,0.8)]'>
-                                ${item.price.toFixed(2)}
-                            </p>
-                        </div>
-                    </div>
-                    <div className='absolute inset-0 transition-all duration-300 ease-in-out opacity-10 group-hover:opacity-50 group-hover:skew-x-6 group-hover:rotate-180 group-hover:scale-150 group-hover:blur-md group-hover:animate-pulse'>
-                        <ItemGlow 
-                            key={`${item.title}-${item.rarity}`}
-                            startColor={glowColors[0]}
-                            midColor={glowColors[1]}
-                            endColor={glowColors[2]}
+                <div className='relative z-10 flex flex-col h-full w-full'>
+                    <div className='relative w-34 h-full'>
+                        <Image
+                            src={item.image}
+                            alt={item.title}
+                            width={150}
+                            height={150}
+                            className={`transition-transform duration-300 ease-in-out group-hover:scale-110 ${isRight ? 'group-hover:rotate-[-360deg]' : 'group-hover:rotate-[360deg]'
+                                } object-cover absolute`}
+                            priority
                         />
-                        <div className='absolute inset-0 transition-all duration-300 ease-in-out opacity-0 group-hover:opacity-100' />
+                    </div>
+                    <div className='grid gap-0.5 p-2  place-items-start text-start'>
+                        <p className={`text-sm font-medium ${typeColor} drop-shadow-[0_1px_1px_rgba(0,0,0,0.8)]`}>
+                            {item.type}
+                        </p>
+                        <h3 className={`font-semibold text-white drop-shadow-[0_1px_1px_rgba(0,0,0,0.8)] ${item.title.length > 12 ? 'text-xs' : 'text-base'}`}>
+                            {item.title}
+                        </h3>
+                        <p className='font-medium text-white text-base drop-shadow-[0_1px_1px_rgba(0,0,0,0.8)]'>
+                            ${item.price.toFixed(2)}
+                        </p>
                     </div>
                 </div>
+                <div className={`absolute inset-0 transition-all duration-300 ease-in-out opacity-10 group-hover:opacity-50 ${isRight ? 'group-hover:-rotate-[180deg]' : 'group-hover:rotate-180'} group-hover:blur-md ${mirrorClass}`}>
+                    <ItemGlow
+                        key={`${item.title}-${item.rarity}`}
+                        startColor={glowColors[0]}
+                        midColor={glowColors[1]}
+                        endColor={glowColors[2]}
+                    />
+                    <div className='absolute inset-0 transition-all duration-300 ease-in-out opacity-0 group-hover:opacity-100' />
+                </div>
+            </div>
             {!onClick && (
                 <div className='absolute right-2 top-2'>
                     <div className='flex gap-1 items-center justify-center'>
