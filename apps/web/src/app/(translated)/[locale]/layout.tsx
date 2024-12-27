@@ -2,13 +2,15 @@ import LocaleParams from '@web/src/@types/locale-params';
 import Providers from '@web/src/app/(translated)/[locale]/providers';
 import Analytics from '@web/src/components/analytics';
 import Header from '@web/src/components/header';
+import LayoutContent from '@web/src/components/LayoutSync';
+import TransitionLayout from '@web/src/components/TransitionLayout';
 import { Locale, locales } from '@web/src/i18n';
 import generateSEO from '@web/src/utls/seo';
 import clsx from 'clsx';
 import { Metadata } from 'next';
-import { Rubik } from 'next/font/google';
 import { useMessages } from 'next-intl';
 import { getTranslations, unstable_setRequestLocale } from 'next-intl/server';
+import { Rubik } from 'next/font/google';
 import { ReactNode, Suspense } from 'react';
 
 import '@web/src/styles/globals.css';
@@ -61,15 +63,10 @@ function LayoutSync({ locale, children }: LayoutSyncProps) {
 
     return (
         <Providers locale={locale} messages={messages}>
-            <div className='bg-brand-background/70 relative min-h-screen w-full'>
+            <div className='bg-black/90 relative min-h-screen w-full'>
                 <div className='relative h-full w-full'>
                     <Header />
-                    <div
-                        id='bodyContainer'
-                        className='h-[calc(100dvh-48px)] w-full relative z-10'
-                    >
-                        {children}
-                    </div>
+                    <LayoutContent>{children}</LayoutContent>
                 </div>
             </div>
         </Providers>
@@ -112,7 +109,9 @@ export default async function GlobalLayout({
                     <meta name='theme-color' content='#000000' />
                 </head>
                 <body dir={dir}>
-                    <LayoutSync locale={locale}>{children}</LayoutSync>
+                    <LayoutSync locale={locale}>
+                        <TransitionLayout>{children}</TransitionLayout>
+                    </LayoutSync>
                     <div className='absolute inset-0 h-screen w-full pointer-events-none overflow-auto no-scrollbar'>
                         <div
                             id='portal-root'

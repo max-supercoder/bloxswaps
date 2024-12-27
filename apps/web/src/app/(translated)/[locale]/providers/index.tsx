@@ -2,14 +2,15 @@
 
 import { NextUIProvider } from '@nextui-org/react';
 import { AuthProvider } from '@web/src/hooks/auth';
-import { ProductsProvider } from '@web/src/hooks/products';
 import { Locale } from '@web/src/i18n';
 import { hydrate } from '@web/src/utls/hydrate';
-import dynamic from 'next/dynamic';
-import { useRouter } from 'next/navigation';
+import { AnimatePresence } from 'framer-motion';
 import { AbstractIntlMessages, NextIntlClientProvider } from 'next-intl';
 import { ThemeProvider as NextThemesProvider } from 'next-themes';
+import dynamic from 'next/dynamic';
+import { usePathname, useRouter } from 'next/navigation';
 import { useEffect } from 'react';
+
 export interface ProvidersProps {
     children: React.ReactNode;
     locale: Locale;
@@ -34,9 +35,12 @@ export default function Providers({
     messages,
 }: ProvidersProps) {
     const router = useRouter();
+    const pathname = usePathname();
+
     useEffect(() => {
         hydrate();
     }, []);
+
     return (
         <>
             <NextIntlClientProvider
@@ -46,16 +50,18 @@ export default function Providers({
             >
                 <NextUIProvider navigate={router.push}>
                     <AuthProvider>
-                        <ProductsProvider>
-                            <NextThemesProvider
-                                attribute='class'
-                                defaultTheme='system'
-                                enableSystem
-                                disableTransitionOnChange
-                            >
-                                {children}
-                            </NextThemesProvider>
-                        </ProductsProvider>
+                        <NextThemesProvider
+                            attribute='class'
+                            defaultTheme='system'
+                            enableSystem
+                            disableTransitionOnChange
+                        >
+                            <AnimatePresence mode="wait">
+                                <div key={pathname}>
+                                    {children}
+                                </div>
+                            </AnimatePresence>
+                        </NextThemesProvider>
                     </AuthProvider>
                 </NextUIProvider>
             </NextIntlClientProvider>

@@ -1,24 +1,28 @@
+import TransitionLayout from '@web/src/components/TransitionLayout';
 import generateSEO from '@web/src/utls/seo';
+import clsx from 'clsx';
+import { AnimatePresence } from 'framer-motion';
 import { Metadata } from 'next';
 import {
     getMessages,
     getTranslations,
     unstable_setRequestLocale,
 } from 'next-intl/server';
+import { Rubik } from 'next/font/google';
 import { ReactNode } from 'react';
 
 import '@web/src/styles/globals.css';
 import 'tippy.js/dist/tippy.css';
 
 import ClientComponent from './layoutClient';
-import { Rubik } from 'next/font/google'
-import clsx from 'clsx';
+
 interface Props {
     children?: ReactNode;
 }
 
 const rubik = Rubik({
     subsets: ['latin'],
+    variable: '--font-rubik', // Define a CSS variable for the font
     display: 'swap',
 })
 
@@ -32,12 +36,17 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export default async function GlobalLayout({ children }: Props) {
     unstable_setRequestLocale('en');
-
     const messages = await getMessages();
 
     return (
-        <html lang='en' className={clsx(rubik.className, 'font-sans')}>
-            <ClientComponent messages={messages}>{children}</ClientComponent>
+        <html lang='en' className={clsx(rubik.variable, 'font-sans')}>
+            <ClientComponent messages={messages}>
+                <AnimatePresence mode="wait">
+                    <TransitionLayout>
+                        {children}
+                    </TransitionLayout>
+                </AnimatePresence>
+            </ClientComponent>
         </html>
     );
 }
