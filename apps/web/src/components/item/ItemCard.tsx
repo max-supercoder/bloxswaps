@@ -1,13 +1,15 @@
 'use client';
 
-import { Button } from '@nextui-org/react';
+import { Card, cn } from '@nextui-org/react';
 import { Item } from '@web/src/app/(translated)/[locale]/trade/client';
 import ItemGlow from '@web/src/components/item/itemGlow';
 import ProductsContext from '@web/src/hooks/products';
-import { LayersIcon, TrashIcon } from 'lucide-react';
+import { getItemCardStylings } from '@web/src/utils/itemStyles';
+import { LayersIcon } from 'lucide-react';
 import Image from 'next/image';
 import { useContext } from 'react';
 
+import ItemActions from './ItemActions';
 
 interface IItemCard {
     item: Item;
@@ -15,92 +17,6 @@ interface IItemCard {
     isInOffer?: boolean;
     isRight?: boolean;
 }
-
-
-const getItemCardStylings = (rarity: string) => {
-    switch (rarity) {
-        case 'Godly':
-            return {
-                typeColor: 'text-[#7F41EB]',
-                glowColors: ['#7F41EB00', '#7F41EB', '#7F41EB00'],
-                gradient:
-                    'bg-gradient-to-tr from-[#7F41EB]/15 via-[#7F41EB]/5 to-[#7F41EB]/0',
-                borderColor: 'border-[#7F41EB]',
-                radialGradient:
-                    'bg-[radial-gradient(circle,theme(colors.purple.500/0.15),transparent)]',
-            };
-        case 'Ancient':
-            return {
-                typeColor: 'text-[#00FF00]',
-                glowColors: ['#00FF0000', '#00FF00', '#00FF0000'],
-                gradient:
-                    'bg-gradient-to-tr from-[#00FF00]/15 via-[#00FF00]/5 to-[#00FF00]/0',
-                borderColor: 'border-[#00FF00]',
-                radialGradient:
-                    'bg-[radial-gradient(circle,theme(colors.green.500/0.15),transparent)]',
-            };
-        case 'Legendary':
-            return {
-                typeColor: 'text-[#FFD700]',
-                glowColors: ['#FFD70000', '#FFD700', '#FFD70000'],
-                gradient:
-                    'bg-gradient-to-tr from-[#FFD700]/15 via-[#FFD700]/5 to-[#FFD700]/0',
-                borderColor: 'border-[#FFD700]',
-                radialGradient:
-                    'bg-[radial-gradient(circle,theme(colors.yellow.500/0.15),transparent)]',
-            };
-        case 'Rare':
-            return {
-                typeColor: 'text-[#0000FF]',
-                glowColors: ['#0000FF00', '#0000FF', '#0000FF00'],
-                gradient:
-                    'bg-gradient-to-tr from-[#0000FF]/15 via-[#0000FF]/5 to-[#0000FF]/0',
-                borderColor: 'border-[#0000FF]',
-                radialGradient:
-                    'bg-[radial-gradient(circle,theme(colors.blue.500/0.15),transparent)]',
-            };
-        case 'Uncommon':
-            return {
-                typeColor: 'text-[#808080]',
-                glowColors: ['#80808000', '#808080', '#80808000'],
-                gradient:
-                    'bg-gradient-to-tr from-[#808080]/15 via-[#808080]/5 to-[#808080]/0',
-                borderColor: 'border-[#808080]',
-                radialGradient:
-                    'bg-[radial-gradient(circle,theme(colors.gray.500/0.15),transparent)]',
-            };
-        case 'Common':
-            return {
-                typeColor: 'text-[#FF0000]',
-                glowColors: ['#FF000000', '#FF0000', '#FF000000'],
-                gradient:
-                    'bg-gradient-to-tr from-[#FF0000]/15 via-[#FF0000]/5 to-[#FF0000]/0',
-                borderColor: 'border-[#FF0000]',
-                radialGradient:
-                    'bg-[radial-gradient(circle,theme(colors.red.500/0.15),transparent)]',
-            };
-        case 'Unique':
-            return {
-                typeColor: 'text-[#F09535]',
-                glowColors: ['#F0953500', '#F09535', '#F0953500'],
-                gradient:
-                    'bg-gradient-to-tr from-[#F09535]/15 via-[#F09535]/5 to-[#F09535]/0',
-                borderColor: 'border-gray-500',
-                radialGradient:
-                    'bg-[radial-gradient(circle,theme(colors.yellow.500/0.15),transparent)]',
-            };
-        default:
-            return {
-                typeColor: 'text-[#A9A9A9]',
-                glowColors: ['#0F121C00', '#A9A9A9', '#0F121C00'],
-                gradient:
-                    'bg-gradient-to-tr from-[#A9A9A9]/15 via-[#A9A9A9]/5 to-[#A9A9A9]/0',
-                borderColor: 'border-[#A9A9A9]',
-                radialGradient:
-                    'bg-[radial-gradient(circle,theme(colors.gray.400/0.15),transparent)]',
-            };
-    }
-};
 
 export default function ItemCard({
     item,
@@ -138,46 +54,23 @@ export default function ItemCard({
         }
     };
 
-    const ItemActions = () => {
-        return (
-            <div className='absolute bottom-0 right-2 z-1'>
-                <div className='flex flex-col max-w-[28px] w-full items-center justify-center gap-1'>
-                    <div className='w-full rounded-md border-1 shadow-input flex flex-col items-center justify-center bg-[#191D29] border-grey'>
-                        <Button
-                            className='w-fit h-fit px-0 min-w-full'
-                            onClick={() => {
-                                isRight
-                                    ? increaseReceiveItemQuantity(item)
-                                    : increaseSendItemQuantity(item);
-                            }}
-                        >
-                            <p>+</p>
-                        </Button>
-                        <p className='text-white text-[10px] font-semibold font-rubik'>
-                            {item.quantity}
-                        </p>
-                        <Button
-                            className='w-fit h-fit px-0 min-w-full'
-                            onClick={handleReduceQty}
-                        >
-                            <p>-</p>
-                        </Button>
-                    </div>
-                    <Button
-                        className='bg-[#EA384D] p-1.5 rounded-none rounded-tr-md rounded-tl-md w-[28px] h-fit min-w-full'
-                        onClick={handleRemoveItem}
-                    >
-                        <TrashIcon className='w-[10px] object-contain h-[11px]' />
-                    </Button>
-                </div>
-            </div>
-        );
+    const handleIncreaseQty = () => {
+        if (isRight) {
+            increaseReceiveItemQuantity(item);
+        } else {
+            increaseSendItemQuantity(item);
+        }
     };
 
     return (
-        <div
+        <Card
             key={`${item.title}-${item.rarity}`}
-            className={`relative group transition-all duration-200 ease-in-out rounded-2xl ${gradient} ${borderColor} h-full w-full`}
+            isPressable
+            className={cn(
+                "relative group h-full w-full rounded-2xl transition-all duration-200 ease-in-out flex justify-start items-start",
+                gradient,
+                borderColor
+            )}
             onClick={() => {
                 if (onClick) onClick(item);
             }}
@@ -200,7 +93,7 @@ export default function ItemCard({
                     {/* New top-left glow gradient */}
                     <div className='absolute inset-0 rounded-2xl bg-gradient-to-tl from-transparent via-[#7F41EB]/0 to-[#7F41EB]/0 group-hover:via-[#7F41EB]/50 group-hover:to-[#7F41EB]/50 transition-all duration-300 ease-in-out opacity-0 group-hover:opacity-5' />
 
-                    <div className='relative z-10 flex flex-col h-full '>
+                    <div className='relative z-10 flex flex-col h-full w-full'>
                         <div className='relative w-34 h-full'>
                             <Image
                                 src={item.image}
@@ -211,14 +104,14 @@ export default function ItemCard({
                                 priority
                             />
                         </div>
-                        <div className='grid gap-0.5 p-2'>
-                            <p className={`text-sm font-medium ${typeColor}`}>
+                        <div className='grid gap-0.5 p-2  place-items-start text-start'>
+                            <p className={`text-sm font-medium ${typeColor} drop-shadow-[0_1px_1px_rgba(0,0,0,0.8)]`}>
                                 {item.type}
                             </p>
-                            <h3 className={`font-semibold text-white ${item.title.length > 12 ? 'text-xs': 'text-base'}`}>
+                            <h3 className={`font-semibold text-white drop-shadow-[0_1px_1px_rgba(0,0,0,0.8)] ${item.title.length > 12 ? 'text-xs': 'text-base'}`}>
                                 {item.title}
                             </h3>
-                            <p className='font-medium text-white text-base'>
+                            <p className='font-medium text-white text-base drop-shadow-[0_1px_1px_rgba(0,0,0,0.8)]'>
                                 ${item.price.toFixed(2)}
                             </p>
                         </div>
@@ -249,12 +142,28 @@ export default function ItemCard({
             ) : isRight ? (
                 selectedReceiveItems.find(
                     (items) => items.title === item.title
-                ) && <ItemActions />
+                ) && (
+                    <ItemActions
+                        item={item}
+                        isRight={isRight ?? false}
+                        onIncrease={handleIncreaseQty}
+                        onDecrease={handleReduceQty}
+                        onRemove={handleRemoveItem}
+                    />
+                )
             ) : (
                 selectedSendItems.find(
                     (items) => items.title === item.title
-                ) && <ItemActions />
+                ) && (
+                    <ItemActions
+                        item={item}
+                        isRight={isRight ?? false}
+                        onIncrease={handleIncreaseQty}
+                        onDecrease={handleReduceQty}
+                        onRemove={handleRemoveItem}
+                    />
+                )
             )}
-        </div>
+        </Card>
     );
 }
