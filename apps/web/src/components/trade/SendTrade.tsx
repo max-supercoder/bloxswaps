@@ -1,17 +1,17 @@
 /* eslint-disable @typescript-eslint/no-non-null-assertion */
 import { Button, Link } from '@nextui-org/react';
-import { data, getBorderColor, getGradient, Item } from '@web/src/app/(translated)/[locale]/trade/client';
+import { data, Item } from '@web/src/app/(translated)/[locale]/trade/client';
 import RobloxIcon from '@web/src/components/icons/svgs/roblox.svg';
 import ItemCard from '@web/src/components/item/ItemCard';
 import ImportCard from '@web/src/components/trade/ImportCard';
-import OfferTradeCard from '@web/src/components/trade/OfferTradeCard'
+import OfferTradeCard from '@web/src/components/trade/OfferTradeCard';
 import TrustPilotBadge from '@web/src/components/trustpilot/TrustPilotBadge';
-import { useAuthContext } from '@web/src/hooks/auth'
+import { useAuthContext } from '@web/src/hooks/auth';
 import { useProductsContext } from '@web/src/hooks/products';
 import renderErrors from '@web/src/utls/toast/renderError';
 import axios from 'axios';
 import Image from 'next/image';
-import React, { useEffect, useState } from 'react'
+import { useEffect, useState } from 'react';
 
 export default function SendTrade() {
   const { isLoggedIn } = useAuthContext();
@@ -82,12 +82,12 @@ export default function SendTrade() {
           className='mt-0 min-[912px]:mt-2 p-4 rounded-md w-full grid grid-cols-[repeat(auto-fill,minmax(100px,_1fr))] min-[912px]:grid-cols-[repeat(auto-fill,minmax(118.6px,_1fr))] items-center gap-2 justify-center bg-dark overflow-y-scroll max-h-[calc(100dvh-310px)] min-[912px]:max-h-[calc(100dvh-427px)] min-[1216px]:max-h-[calc(100dvh-391px)]'
         >
           {data.map(
-            (_item, index: number) => {
+            (itemData, index: number) => {
               return ((index === 0) ? <ImportCard onClick={() => {
                 //set
               }} />
                 :
-                <ItemCard onClick={(item) => handleUpdateSentItems(item)} key={index - 1} item={data[index - 1].item} gradient={getGradient(data[index - 1].variant)!} borderColor={getBorderColor(data[index - 1].variant)!} color={data[index - 1].color} />
+                <ItemCard onClick={(item) => handleUpdateSentItems(item)} key={index - 1} item={itemData.item}  />
               )
             }
           )}
