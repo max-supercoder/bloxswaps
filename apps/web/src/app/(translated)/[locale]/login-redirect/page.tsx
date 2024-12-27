@@ -4,7 +4,6 @@ import { useRouter } from '@web/navigation';
 import renderErrors from '@web/src/utls/toast/renderError';
 import trpc from '@web/src/utls/trpc/trpc';
 import { setCookie } from 'cookies-next';
-import { useTranslations } from 'next-intl';
 import { useEffect } from 'react';
 
 interface LoginRedirectProps {
@@ -19,7 +18,7 @@ interface LoginRedirectProps {
 
 export default function LoginRedirect({ searchParams }: LoginRedirectProps) {
     const router = useRouter();
-    const t = useTranslations();
+    // const t = useTranslations();
 
     useEffect(() => {
         const handleUserLogin = async () => {
@@ -33,8 +32,8 @@ export default function LoginRedirect({ searchParams }: LoginRedirectProps) {
                 const user = await trpc.user.me.query({});
                 setCookie('bloxswaps', { accessToken: searchParams.at, user });
                 router.push('/trade');
-            } catch (error: any) {
-                renderErrors('Error handling user login', error?.message)
+            } catch (error) {
+                renderErrors('Error handling user login', (error as Error).message);
             }
         };
         handleUserLogin();
