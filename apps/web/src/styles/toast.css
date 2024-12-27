@@ -1,0 +1,28 @@
+.Toastify__toast-container {
+  width: auto !important;
+  padding: 0 !important;
+  z-index: 9999;
+}
+
+.Toastify__toast {
+  background: transparent !important;
+  box-shadow: none !important;
+  margin: 0.75rem 0 !important;
+  padding: 0 !important;
+  overflow: visible !important;
+  min-height: 0 !important;
+}
+
+.Toastify__toast-body {
+  padding: 0 !important;
+  margin: 0 !important;
+}
+
+.Toastify__toast-container--top-center {
+  top: 1rem !important;
+}
+
+.Toastify__toast-container--bottom-right {
+  bottom: 1rem !important;
+  right: 1rem !important;
+} 
