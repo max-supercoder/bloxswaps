@@ -2,7 +2,7 @@ import { nextui } from '@nextui-org/react';
 import type { Config } from 'tailwindcss';
 import defaultTheme from 'tailwindcss/defaultTheme';
 
-export default {
+const config: Config = {
     content: [
         './src/**/*.{js,jsx,ts,tsx}',
         "../../node_modules/@nextui-org/theme/dist/**/*.{js,ts,jsx,tsx}",
@@ -12,11 +12,10 @@ export default {
         extend: {
             fontFamily: {
                 primary: ['Inter', ...defaultTheme.fontFamily.sans],
-                rubik: ['var(--font-rubik)', 'sans-serif'], // Add your font variable here
+                rubik: ['var(--font-rubik)', 'sans-serif'],
             },
             colors: {
                 primary: {
-                    // Customize it on globals.css :root
                     50: 'rgb(var(--tw-color-primary-50) / <alpha-value>)',
                     100: 'rgb(var(--tw-color-primary-100) / <alpha-value>)',
                     200: 'rgb(var(--tw-color-primary-200) / <alpha-value>)',
@@ -50,7 +49,6 @@ export default {
                 'bs-gray': '#878787',
                 'bs-orange': '#F09535',
                 'grey': '#323A51'
-
             },
             keyframes: {
                 flicker: {
@@ -79,28 +77,13 @@ export default {
             backgroundImage: {
                 'custom-radial': 'radial-gradient(47.97% 135.63% at 82.56% 100%, rgba(234, 56, 77, 0.15) 0%, rgba(10, 11, 18, 0.00) 100%)',
                 'yellow-grad': 'linear-gradient(-60deg, #0F121C00 0%, #E5C8001A 50%, #0F121C00 100%)',
-                // Gradient 1
                 'purple-grad': 'linear-gradient(-60deg, #0F121C00 0%, #7F41EB1A 100%, #0F121C00 0%)',
-
-                // Gradient 2
                 'orange-grad': 'linear-gradient(-60deg, #0F121C00 0%, #F095351A 100%, #0F121C00 0%)',
-
-                // Gradient 3
                 'multi-color-grad': 'linear-gradient(-60deg, #0F121C00 0%, #D900001A 100%, #E0DA321A 100%, #01D8031A 100%, #00D0DA1A 100%, #3E0FD61A 100%, #DC06E01A 100%, #0F121C001A 100%, #0F121C00 0%)',
-
-                // Gradient 4
                 'pink-grad': 'linear-gradient(-60deg, #0F121C00 0%, #FE02D31A 100%, #0F121C00 0%)',
-
-                // Gradient 5
                 'red-grad': 'linear-gradient(-60deg, #0F121C00 0%, #D703081A 100%, #0F121C00 0%)',
-
-                // Gradient 6
                 'green-grad': 'linear-gradient(-60deg, #00CB00421A 26%, #0F121C00 0%)',
-
-                // Gradient 7
                 'aqua-grad': 'linear-gradient(-60deg, #0F121C00 0%, #75FBFC1A 100%, #0F121C00 0%)',
-
-                // Gradient 8
                 'gray-grad': 'linear-gradient(-60deg, #0F121C00 0%, #8787871A 100%, #0F121C00 0%)',
                 'solid-grad': 'linear-gradient(to left, transparent, #323951 100%)',
                 'trade': 'url("/images/shadowed-bg.png")',
@@ -118,16 +101,14 @@ export default {
                 'custom-light': '0px 8px 13.1px 0px rgba(0, 0, 0, 0.10)',
                 'input': '0px 8px 25px -5px rgba(0, 0, 0, 0.10), 0px 10px 10px -5px rgba(0, 0, 0, 0.04), 0px 2px 0px 0px #323A51 inset',
             },
-
         },
     },
     plugins: [
         require('@tailwindcss/forms'),
         nextui({
-            prefix: 'nextui', // prefix for themes variables
-            addCommonColors: false, // override common colors (e.g. "blue", "green", "pink").
-
-            layout: {}, // common layout tokens (applied to all themes)
+            prefix: 'nextui',
+            addCommonColors: false,
+            layout: {},
             themes: {
                 dark: {
                     layout: {},
@@ -135,7 +116,6 @@ export default {
                         background: '#202020',
                         divider: '#303030',
                         primary: '#20CE70',
-                        // default: '#303030',
                         default: 'transparent'
                     },
                 },
@@ -148,7 +128,6 @@ export default {
                         default: 'transparent'
                     }
                 }
-
             }
         }),
     ],
@@ -156,3 +135,5 @@ export default {
         hoverOnlyWhenSupported: true
     }
 } satisfies Config;
+
+export default config;

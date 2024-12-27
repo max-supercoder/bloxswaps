@@ -21,6 +21,8 @@
         "@next/bundle-analyzer": "^14.2.15",
         "@next/mdx": "^14.2.15",
         "@nextui-org/react": "^2.4.8",
+        "@nextui-org/system": "^2.4.5",
+        "@nextui-org/theme": "^2.4.4",
         "@sanity/block-content-to-react": "^3.0.0",
         "@sanity/client": "^6.22.1",
         "@sanity/image-url": "^1.0.2",
@@ -51,6 +53,7 @@
         "react-toastify": "^10.0.6",
         "swr": "^2.2.5",
         "tailwind-merge": "^1.14.0",
+        "tailwindcss-animate": "^1.0.7",
         "tippy.js": "^6.3.7",
         "zod": "^3.23.8"
     },

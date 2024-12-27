@@ -24,6 +24,7 @@
             "@api/*": [
                 "../../apps/api/*"
             ]
-        }
+        },
+        "types": ["@nextui-org/react"]
     }
 }
