@@ -24,6 +24,7 @@ export default function ItemCard({
     isInOffer,
     isRight,
 }: IItemCard) {
+    isRight = false
     const { gradient, radialGradient, typeColor, glowColors } =
         getItemCardStylings(item.rarity);
 
@@ -78,10 +79,19 @@ export default function ItemCard({
             <div className={`h-full w-full ${gradient} absolute inset-0 ${mirrorClass}`} />
             <div className='relative rounded-2xl p-2 transition-all duration-200 ease-in-out h-full w-full bg-black '>
                 <div
-                    className={`absolute inset-0 rounded-2xl opacity-50 transition-all group-hover:opacity-0 ${radialGradient} ${mirrorClass}`}
+                    className={`absolute inset-0 rounded-2xl opacity-50 group-hover:opacity-100 transition-all ${radialGradient} ${mirrorClass} h-full w-full`}
                 />
+
                 <div
-                    className={`absolute inset-0 rounded-2xl opacity-65 transition-all duration-300 ease-in-out ${gradient} ${mirrorClass}`}
+                    className={`absolute left-0 top-0 rounded-2xl opacity-0 group-hover:opacity-100 transition-all bg-gradient-to-bl ${gradient} ${mirrorClass} h-full w-full`}
+                />
+
+                <div
+                    className={`absolute left-0 top-0 rounded-2xl opacity-0 group-hover:opacity-100 transition-all bg-gradient-to-tl ${gradient} ${mirrorClass} h-full w-full`}
+                />
+
+                <div
+                    className={`absolute inset-0 rounded-2xl opacity-65 group-hover:opacity-100 transition-all duration-300 ease-in-out ${gradient} ${mirrorClass}`}
                 />
 
                 <div className='relative z-10 flex flex-col h-full w-full'>
@@ -91,7 +101,7 @@ export default function ItemCard({
                             alt={item.title}
                             width={150}
                             height={150}
-                            className={`transition-transform duration-300 ease-in-out group-hover:scale-110 ${isRight ? 'group-hover:rotate-[-360deg]' : 'group-hover:rotate-[360deg]'
+                            className={`transition-transform duration-300 ease-in-out group-hover:scale-110 ${isRight ? 'group-hover:-rotate-12' : 'group-hover:rotate-12'
                                 } object-cover absolute`}
                             priority
                         />
