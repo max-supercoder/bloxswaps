@@ -1,0 +1,9 @@
+{
+  "devDependencies": {
+    "eslint": "^8.38.0",
+    "eslint-config-custom": "workspace:*"
+  },
+  "scripts": {
+    "lint": "eslint . --ext .ts,.tsx,.js,.jsx"
+  }
+}
