@@ -1,6 +1,6 @@
 'use client';
 
-import { Card, cn } from '@nextui-org/react';
+import { Card } from '@nextui-org/react';
 import { Item } from '@web/src/app/(translated)/[locale]/trade/client';
 import ItemGlow from '@web/src/components/item/itemGlow';
 import ProductsContext from '@web/src/hooks/products';
@@ -66,32 +66,24 @@ export default function ItemCard({
         <Card
             key={`${item.title}-${item.rarity}`}
             isPressable
-            className={cn(
-                "relative group h-full w-full rounded-2xl transition-all duration-200 ease-in-out flex justify-start items-start",
-                gradient,
-                borderColor
-            )}
+            classNames={{
+                base: `relative group h-full w-full rounded-2xl transition-all duration-200 ease-in-out flex justify-start items-start py-[1.01px] pl-[1.01px] ${gradient} `,
+            }}
             onClick={() => {
                 if (onClick) onClick(item);
             }}
         >
             {/* That linear gradient represents the gradient border */}
-            <div
-                className={`relative overflow-hidden rounded-2xl py-[1.5px] pl-[1.5px] ${gradient} transition-all duration-200 ease-in-out h-full w-full`}
-            >
-                <div className='relative bg-[#0F121C] rounded-2xl p-2 transition-all duration-200 ease-in-out h-full'>
+
+                <div className='relative rounded-2xl p-2 transition-all duration-200 ease-in-out h-full w-full bg-black '>
                     {/* Radial gradient background */}
                     <div
-                        className={`absolute inset-0 rounded-2xl opacity-0 group-hover:opacity-5 ${radialGradient}`}
+                        className={`absolute inset-0 rounded-2xl opacity-50 transition-all group-hover:opacity-0 ${radialGradient}`}
                     />
                     {/* Bottom-left to top-right gradient (blinks on hover) */}
                     <div
-                        className={`absolute inset-0 rounded-2xl transition-all duration-300 ease-in-out ${gradient}`}
+                        className={`absolute inset-0 rounded-2xl opacity-65 transition-all duration-300 ease-in-out ${gradient}`}
                     />
-                    {/* New bottom-left glow gradient */}
-                    <div className='absolute inset-0 rounded-2xl bg-gradient-to-bl from-transparent via-[#7F41EB]/0 to-[#7F41EB]/0 group-hover:via-[#7F41EB]/50 group-hover:to-[#7F41EB]/50 transition-all duration-300 ease-in-out opacity-0 group-hover:opacity-5' />
-                    {/* New top-left glow gradient */}
-                    <div className='absolute inset-0 rounded-2xl bg-gradient-to-tl from-transparent via-[#7F41EB]/0 to-[#7F41EB]/0 group-hover:via-[#7F41EB]/50 group-hover:to-[#7F41EB]/50 transition-all duration-300 ease-in-out opacity-0 group-hover:opacity-5' />
 
                     <div className='relative z-10 flex flex-col h-full w-full'>
                         <div className='relative w-34 h-full'>
@@ -100,7 +92,7 @@ export default function ItemCard({
                                 alt={item.title}
                                 width={150}
                                 height={150}
-                                className='transition-transform duration-300 ease-in-out group-hover:scale-110 object-cover absolute'
+                                className='transition-transform duration-300 ease-in-out group-hover:scale-110 group-hover:rotate-[360deg] object-cover absolute'
                                 priority
                             />
                         </div>
@@ -116,7 +108,7 @@ export default function ItemCard({
                             </p>
                         </div>
                     </div>
-                    <div className='absolute inset-0 transition-all duration-300 ease-in-out opacity-50 group-hover:opacity-70 group-hover:skew-x-6 group-hover:rotate-180 group-hover:scale-150 group-hover:blur-md'>
+                    <div className='absolute inset-0 transition-all duration-300 ease-in-out opacity-10 group-hover:opacity-50 group-hover:skew-x-6 group-hover:rotate-180 group-hover:scale-150 group-hover:blur-md group-hover:animate-pulse'>
                         <ItemGlow 
                             key={`${item.title}-${item.rarity}`}
                             startColor={glowColors[0]}
@@ -126,7 +118,6 @@ export default function ItemCard({
                         <div className='absolute inset-0 transition-all duration-300 ease-in-out opacity-0 group-hover:opacity-100' />
                     </div>
                 </div>
-            </div>
             {!onClick && (
                 <div className='absolute right-2 top-2'>
                     <div className='flex gap-1 items-center justify-center'>

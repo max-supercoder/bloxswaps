@@ -12,7 +12,7 @@ export const getItemCardStylings = (rarity: string): ItemStyling => {
             return {
                 typeColor: 'text-[#7F41EB]',
                 glowColors: ['#7F41EB00', '#7F41EB', '#7F41EB00'],
-                gradient: 'bg-gradient-to-tr from-[#7F41EB]/15 via-[#7F41EB]/5 to-[#7F41EB]/0',
+                gradient: 'bg-gradient-to-tr from-[#7F41EB90] via-[#0F121C] to-[#0F121C]',
                 borderColor: 'border-[#7F41EB]',
                 radialGradient: 'bg-[radial-gradient(circle,theme(colors.purple.500/0.15),theme(colors.purple.900/0.05))]',
             };
@@ -20,7 +20,7 @@ export const getItemCardStylings = (rarity: string): ItemStyling => {
             return {
                 typeColor: 'text-[#FF0000]',
                 glowColors: ['#FF000000', '#FF0000', '#FF000000'],
-                gradient: 'bg-gradient-to-tr from-[#FF0000]/15 via-[#FF0000]/5 to-[#FF0000]/0',
+                gradient: 'bg-gradient-to-tr from-[#FF000030] via-[#0F121C] to-[#0F121C]',
                 borderColor: 'border-[#FF0000]',
                 radialGradient: 'bg-[radial-gradient(circle,theme(colors.red.500/0.15),theme(colors.red.900/0.05))]',
             };
@@ -28,7 +28,7 @@ export const getItemCardStylings = (rarity: string): ItemStyling => {
             return {
                 typeColor: 'text-[#7B2CBF]',
                 glowColors: ['#7B2CBF00', '#7B2CBF', '#7B2CBF00'],
-                gradient: 'bg-gradient-to-tr from-[#7B2CBF]/15 via-[#7B2CBF]/5 to-[#7B2CBF]/0',
+                gradient: 'bg-gradient-to-tr from-[#7B2CBF90] via-[#0F121C] to-[#0F121C]',
                 borderColor: 'border-[#7B2CBF]',
                 radialGradient: 'bg-[radial-gradient(circle,theme(colors.purple.700/0.15),theme(colors.purple.950/0.05))]',
             };
@@ -36,7 +36,7 @@ export const getItemCardStylings = (rarity: string): ItemStyling => {
             return {
                 typeColor: 'text-[#FFD700]',
                 glowColors: ['#FFD70000', '#FFD700', '#FFD70000'],
-                gradient: 'bg-gradient-to-tr from-[#FFD700]/15 via-[#FFD700]/5 to-[#FFD700]/0',
+                gradient: 'bg-gradient-to-tr from-[#FFD70090] via-[#0F121C] to-[#0F121C]',
                 borderColor: 'border-[#FFD700]',
                 radialGradient: 'bg-[radial-gradient(circle,theme(colors.yellow.400/0.15),theme(colors.yellow.900/0.05))]',
             };
@@ -44,7 +44,7 @@ export const getItemCardStylings = (rarity: string): ItemStyling => {
             return {
                 typeColor: 'text-[#4169E1]',
                 glowColors: ['#4169E100', '#4169E1', '#4169E100'],
-                gradient: 'bg-gradient-to-tr from-[#4169E1]/15 via-[#4169E1]/5 to-[#4169E1]/0',
+                gradient: 'bg-gradient-to-tr from-[#4169E190] via-[#0F121C] to-[#0F121C]',
                 borderColor: 'border-[#4169E1]',
                 radialGradient: 'bg-[radial-gradient(circle,theme(colors.blue.500/0.15),theme(colors.blue.900/0.05))]',
             };
@@ -52,7 +52,7 @@ export const getItemCardStylings = (rarity: string): ItemStyling => {
             return {
                 typeColor: 'text-[#32CD32]',
                 glowColors: ['#32CD3200', '#32CD32', '#32CD3200'],
-                gradient: 'bg-gradient-to-tr from-[#32CD32]/15 via-[#32CD32]/5 to-[#32CD32]/0',
+                gradient: 'bg-gradient-to-tr from-[#32CD3290] via-[#0F121C] to-[#0F121C]',
                 borderColor: 'border-[#32CD32]',
                 radialGradient: 'bg-[radial-gradient(circle,theme(colors.green.500/0.15),theme(colors.green.900/0.05))]',
             };
@@ -60,7 +60,7 @@ export const getItemCardStylings = (rarity: string): ItemStyling => {
             return {
                 typeColor: 'text-[#808080]',
                 glowColors: ['#80808000', '#808080', '#80808000'],
-                gradient: 'bg-gradient-to-tr from-[#808080]/15 via-[#808080]/5 to-[#808080]/0',
+                gradient: 'bg-gradient-to-tr from-[#80808090] via-[#0F121C] to-[#0F121C]',
                 borderColor: 'border-[#808080]',
                 radialGradient: 'bg-[radial-gradient(circle,theme(colors.gray.500/0.15),theme(colors.gray.900/0.05))]',
             };
