@@ -16,6 +16,7 @@ import { useEffect, useState } from 'react';
 export default function SendTrade() {
   const { isLoggedIn } = useAuthContext();
   const { selectedSendItems, setSelectedSendItems } = useProductsContext();
+  const [isAccordionExpanded, setIsAccordionExpanded] = useState(true);
 
   const handleUpdateSentItems = (item: Item) => {
     setSelectedSendItems([...selectedSendItems, item])
@@ -38,10 +39,10 @@ export default function SendTrade() {
     };
 
     useEffect(() => {
-      getTrustpilotBadgeData();
+      // getTrustpilotBadgeData();
     }, [])
 
-    return <div className="w-full h-full flex items-center max-h-auto min-[912px]:max-h-[calc(100dvh-395px)] bg-login bg-cover min-[912px]:py-0 py-5">
+    return <div className="w-full h-full flex items-center max-h-auto bg-login bg-cover min-[912px]:py-0 py-5">
 
       <div className="w-[75%] m-auto flex flex-col gap-3.5 items-center justify-center">
         <Image
@@ -71,30 +72,31 @@ export default function SendTrade() {
   }
 
   return (
-    <div className='h-full'>
-      <OfferTradeCard
-        title="You Offer"
-        subtitle="Add the items you want to trade from your inventory."
-        body="Browse your items on the left to start building your offer."
-      />
+    <div className='h-full flex flex-col'>
+      <div className='flex-shrink-0'>
+        <OfferTradeCard
+          title="You Offer"
+          subtitle="Add the items you want to trade from your inventory."
+          body="Browse your items on the left to start building your offer."
+          onExpandedChange={setIsAccordionExpanded}
+        />
+      </div>
       {isLoggedIn !== 1 ? <LogInView /> :
-        <div
-          className='mt-0 min-[912px]:mt-2 p-4 rounded-md w-full grid grid-cols-[repeat(auto-fill,minmax(100px,_1fr))] min-[912px]:grid-cols-[repeat(auto-fill,minmax(118.6px,_1fr))] items-center gap-2 justify-center bg-dark overflow-y-scroll max-h-[calc(100dvh-310px)] min-[912px]:max-h-[calc(100dvh-427px)] min-[1216px]:max-h-[calc(100dvh-391px)]'
-        >
-          {data.map(
-            (itemData, index: number) => {
-              return ((index === 0) ? <ImportCard onClick={() => {
-                //set
-              }} />
-                :
-                <ItemCard onClick={(item) => handleUpdateSentItems(item)} key={index - 1} item={itemData.item}  />
-              )
-            }
-          )}
-
+        <div className='flex-1 p-4 overflow-y-auto bg-dark'>
+          <div className="grid grid-cols-[repeat(auto-fill,minmax(100px,_1fr))] min-[912px]:grid-cols-[repeat(auto-fill,minmax(118.6px,_1fr))] items-start gap-2">
+            {data.map(
+              (itemData, index: number) => {
+                return ((index === 0) ? <ImportCard onClick={() => {
+                  //set
+                }} />
+                  :
+                  <ItemCard onClick={(item) => handleUpdateSentItems(item)} key={index - 1} item={itemData.item} />
+                )
+              }
+            )}
+          </div>
         </div>
       }
     </div>
-
   )
 }

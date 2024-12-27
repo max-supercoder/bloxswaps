@@ -12,7 +12,7 @@ export default function MidFilters() {
     <div className='min-[912px]:block hidden w-full h-[calc(100dvh-85px)] min-[912px]:h-[calc(100dvh-95px)] relative py-6 bg-[#0C0E15] rounded-md'>
       <div className='absolute bg-custom-radial h-20 w-20 top-0 left-[30%] rounded-full transform rotate-90'></div>
 
-      <div className='max-h-[calc(100%-370px)] min-[912px]:max-h-[calc(100%-235px)] overflow-y-scroll px-5'>
+      <div className='max-h-[calc(100%-350px)] min-[912px]:max-h-[calc(100%-200px)] px-5'>
         <div className='w-full flex-col justify-start items-start gap-2.5 flex'>
           <Button
             aria-label='start trade'
@@ -66,9 +66,12 @@ export default function MidFilters() {
 
         <PriceSelector highestPrice={100} />
 
-        <RarityFilters />
+        <div className='scrollbar-hide overflow-y-scroll w-full h-[calc(100%-450px)]'>
+          <RarityFilters />
+
+        </div>
       </div>
-      <div className='absolute bottom-0 left-0 w-full max-h-52'>
+      <div className='absolute bottom-0 left-0 w-full max-h-52 bg-transparent'>
         <Image
           src='/svg/Logo.svg'
           priority

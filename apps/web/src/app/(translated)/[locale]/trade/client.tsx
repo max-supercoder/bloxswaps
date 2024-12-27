@@ -376,7 +376,7 @@ export default function Client() {
     const { selectedSendItems, selectedReceiveItems } = useProductsContext();
 
     return (
-        <div className='w-full h-full relative pt-5 min-[912px]:p-5 overflow-hidden bg-[#06080DCC] bg-trade bg-cover'>
+        <div className='w-full relative overflow-hidden bg-[#06080DCC] bg-trade bg-cover h-[calc(100dvh-4rem)]'>
             <div className='h-full grid grid-rows-[68px_1fr] min-[912px]:hidden relative'>
                 <Tabs
                     aria-label='Options'
@@ -425,7 +425,7 @@ export default function Client() {
                     onOpenChange={onOpen}
                 />
             </div>
-            <div className='hidden min-[912px]:grid min-[912px]:grid-cols-[1fr_260px_1fr] gap-5 justify-center'>
+            <div className='hidden min-[912px]:grid min-[912px]:grid-cols-[1fr_260px_1fr] gap-5 justify-center h-full'>
                 <SendTrade />
                 <MidFilters />
                 <ReceiveTrade />

@@ -4,38 +4,41 @@ import ItemCard from '@web/src/components/item/ItemCard';
 import OfferTradeCard from '@web/src/components/trade/OfferTradeCard';
 import { useProductsContext } from '@web/src/hooks/products';
 import { motion } from 'framer-motion';
+import { useState } from 'react';
 import { VirtuosoGrid } from 'react-virtuoso';
 
 export default function ReceiveTrade() {
-    const { selectedReceiveItems, setSelectedReceiveItems } =
-        useProductsContext();
+    const { selectedReceiveItems, setSelectedReceiveItems } = useProductsContext();
+    const [isAccordionExpanded, setIsAccordionExpanded] = useState(true);
 
     const handleUpdateReceiveItems = (item: Item) => {
         setSelectedReceiveItems([...selectedReceiveItems, item]);
     };
 
     return (
-        <div className='h-full'>
-            <OfferTradeCard
-                title='Your Receive'
-                subtitle='Choose the items you want to receive from our inventory.'
-                body='Pick your dream MM2 items from the right to complete the trade.'
-                isRight={true}
-            />
-            <div className='p-2'>
-                {/* TODO: make the grid more dynamic */}
+        <div className='h-full flex flex-col'>
+            <div className='flex-shrink-0'>
+                <OfferTradeCard
+                    title='Your Receive'
+                    subtitle='Choose the items you want to receive from our inventory.'
+                    body='Pick your dream MM2 items from the right to complete the trade.'
+                    isRight={true}
+                    onExpandedChange={setIsAccordionExpanded}
+                />
+            </div>
+            <div className='flex-1 p-2 overflow-hidden'>
                 <VirtuosoGrid
-                    className='min-h-[calc(100dvh-295px)] md:min-h-[calc(100dvh-395px)]'
+                    className='h-full'
                     totalCount={data.length}
                     itemContent={(index) =>
                         index <= 14 ? (
                             <motion.div
-                                initial={{ opacity: 0, scale: 0.8 }}
+                                initial={{ opacity: 0, scale: 0.3 }}
                                 animate={{ opacity: 1, scale: 1 }}
                                 key={`${data[index].item.title}-${index}`}
                                 transition={{
-                                    duration: 0.3,
-                                    ease: 'easeOut',
+                                    duration: index * 0.05,
+                                    ease: 'easeIn',
                                 }}
                                 className='h-full w-full'
                             >
