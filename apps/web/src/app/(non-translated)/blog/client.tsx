@@ -20,7 +20,7 @@ interface IBlogClient {
     topics: TopicInterface[];
 }
 
-const Client = ({ featuredPost, posts, topics, topic }: IBlogClient) => {
+const Client = ({ featuredPost, posts }: IBlogClient) => {
     if (!featuredPost) return notFound();
 
     return (
