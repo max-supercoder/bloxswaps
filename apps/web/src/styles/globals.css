@@ -231,12 +231,6 @@ body::-webkit-scrollbar-thumb:hover {
     @apply ring-0 ring-offset-0 focus:ring-0 focus:ring-offset-0;
 }
 
-.bg-content1 {
- padding-left: 0 !important;
- padding-right: 0 !important;
- background-color: transparent !important;
- box-shadow: none;
-}
 
 [type='text']:focus,
     input:where(:not([type])):focus,
