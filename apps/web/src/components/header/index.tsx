@@ -3,11 +3,11 @@
 
 import { Button, useDisclosure } from '@nextui-org/react';
 import { Header as Navigation } from '@web/data/Navigation';
-import { Link, Link as LocaleLink } from '@web/navigation';
+import { Link, Link as LocaleLink, usePathname } from '@web/navigation';
 import Balance from '@web/src/components/header/Balance';
 import HeaderLink from '@web/src/components/header/HeaderLink';
 // import LanguageDropdown from '@web/src/components/header/LanguageDropdown';
-import HamburgerMenu from '@web/src/components/icons/svgs/menu.svg'
+import HamburgerMenu from '@web/src/components/icons/svgs/menu.svg';
 import RobloxIcon from '@web/src/components/icons/svgs/roblox.svg';
 import ModalContainer from '@web/src/components/modal/ModalContainer';
 import { useAuthContext } from '@web/src/hooks/auth';
@@ -20,6 +20,8 @@ import Image from 'next/image';
 export default function Header(): JSX.Element {
   const { refreshAuthContext, currentUser, isLoggedIn } = useAuthContext();
   const { isOpen, onOpen, onClose } = useDisclosure();
+  const pathname = usePathname();
+  const isTradeRoute = pathname.includes('trade');
 
   const handleLogout = () => {
     deleteCookie('bloxswaps');
@@ -28,8 +30,20 @@ export default function Header(): JSX.Element {
   }
 
   return (
-    <div className='h-12'>
-      <div className='h-auto fixed top-0 font-rubik z-40 w-full backdrop-blur-md bg-black/90 '>
+    <motion.header
+      className="w-full backdrop-blur-md fixed top-0 left-0 z-50"
+      animate={{
+        width: isTradeRoute ? '70%' : '100%',
+        left: isTradeRoute ? '15%' : '0',
+        backgroundColor: isTradeRoute ? 'rgba(0, 0, 0, 0)' : 'rgba(0, 0, 0, 0.7)',
+      }}
+      transition={{
+        type: "spring",
+        stiffness: 260,
+        damping: 20
+      }}
+    >
+      <div className={`h-16 fixed top-0 font-rubik z-40 w-full backdrop-blur-md ${isTradeRoute ? 'bg-black/90' : 'bg-black/90'}`}>
 
         <div
           className='w-full max-md:h-16 p-4 flex lg:space-x-0 items-center mx-auto justify-between gap-2 min-[912px]:px-4 lg:px-5 max-w-full'
@@ -176,6 +190,6 @@ export default function Header(): JSX.Element {
         </div>
       </ModalContainer>
 
-    </div >
+    </motion.header>
   );
 }
