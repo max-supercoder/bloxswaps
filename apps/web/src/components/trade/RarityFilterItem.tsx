@@ -1,19 +1,28 @@
-import { cn } from '@nextui-org/react';
-import React, { useState } from 'react'
+import { Checkbox } from '@nextui-org/react';
 
-export default function RarityFilterItem({ name, count, isLast }: { name: string, count: number, isSelected: boolean, isLast?: boolean }) {
-  const [isSelected, setIsSelected] = useState(false);
+export default function RarityFilterItem({ 
+  name, 
+  count, 
+  isLast 
+}: { 
+  name: string, 
+  count: number, 
+  isLast?: boolean 
+}) {
   return (
-    <div className="w-full rounded-md">
-      <label className={cn("flex justify-between items-center text-xs font-medium cursor-pointer py-2", isSelected ? 'text-white' : 'text-slate-500')} >
-        {name}({count})
-        <input
-          onClick={() => setIsSelected((s) => !s)}
-          type="checkbox"
-          className="w-2.5 h-2.5 rounded-sm shadow-inner border-red-500 border-1 bg-transparent focus-visible:outline-none focus:bg-red-500 checked:bg-red-500 focus:ring-0 cursor-pointer"
-        />
-      </label>
+    <>
+        <Checkbox
+          value={name}
+          classNames={{
+            base: "m-0 group-data-[selected=true] w-full min-w-full flex-row-reverse justify-between",
+            wrapper: "bg-transparent ring-[#EA384D] ring-1 group-data-[selected=true]:ring-[#EA384D]/70 data-[selected=true]:ring-transparent ring-offset-0 rounded-[3px] h-3 w-3 p-0 group-data-[selected=true]:bg-[#EA384D] transition-all after:rounded-[3px] after:absolute after:w-full after:h-full after:bg-transparent",
+            label: 'text-xs font-medium text-slate-500 group-data-[selected=true]:text-white',
+            icon: "w-2 h-2 text-white",
+          }}
+        >
+          {name}({count})
+        </Checkbox>
       {!isLast && <div className="w-full h-[1px] bg-solid-grad"></div>}
-    </div >
+    </>
   )
 }

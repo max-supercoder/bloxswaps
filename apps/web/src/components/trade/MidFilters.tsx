@@ -1,12 +1,11 @@
 import { Button, Divider, useDisclosure } from '@nextui-org/react'
+import Logo3D from '@web/public/images/tradeArrows.png'
 import SendItemsModal from '@web/src/components/delivery-flow/modals/SendItemsModal'
 import Logo from '@web/src/components/icons/Logo'
-import Logo3D from '@web/src/components/icons/svgs/logo-3d.svg'
 import PriceSelector from '@web/src/components/trade/PriceSelector'
 import RarityFilters from '@web/src/components/trade/RarityFilters'
 import { HelpCircle } from 'lucide-react'
 import Image from 'next/image'
-import React from 'react'
 export default function MidFilters() {
   const { isOpen, onClose, onOpen } = useDisclosure();
   return (
