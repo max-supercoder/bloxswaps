@@ -3,12 +3,12 @@ import generateSEO from '@web/src/utls/seo';
 import clsx from 'clsx';
 import { AnimatePresence } from 'framer-motion';
 import { Metadata } from 'next';
+import { Rubik } from 'next/font/google';
 import {
     getMessages,
     getTranslations,
     unstable_setRequestLocale,
 } from 'next-intl/server';
-import { Rubik } from 'next/font/google';
 import { ReactNode } from 'react';
 
 import '@web/src/styles/globals.css';

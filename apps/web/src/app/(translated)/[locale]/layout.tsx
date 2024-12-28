@@ -8,9 +8,9 @@ import { Locale, locales } from '@web/src/i18n';
 import generateSEO from '@web/src/utls/seo';
 import clsx from 'clsx';
 import { Metadata } from 'next';
+import { Rubik } from 'next/font/google';
 import { useMessages } from 'next-intl';
 import { getTranslations, unstable_setRequestLocale } from 'next-intl/server';
-import { Rubik } from 'next/font/google';
 import { ReactNode, Suspense } from 'react';
 
 import '@web/src/styles/globals.css';

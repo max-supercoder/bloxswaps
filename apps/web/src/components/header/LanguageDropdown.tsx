@@ -4,14 +4,13 @@ import flags from '@web/src/data/Flags';
 import { Locale } from '@web/src/i18n';
 import { ChevronDown } from 'lucide-react';
 import Image from 'next/image';
-import { useLocale, useTranslations } from 'next-intl';
+import { useLocale } from 'next-intl';
 
 export default function LanguageDropdown() {
-    const t = useTranslations();
     const pathname = usePathname();
     const router = useRouter();
     const currentLocale = useLocale();
-    const currentFlag = flags.find(flag => flag.locale === currentLocale)!;
+    const currentFlag = flags.find(flag => flag.locale === currentLocale);
 
     function changeLocale(locale: Locale) {
         document.cookie = `NEXT_LOCALE=${locale}; path=/; max-age=31536000`;
@@ -28,8 +27,14 @@ export default function LanguageDropdown() {
                     aria-label="language-selector"
                     className='w-fit flex p-[11px] bg-grad-1 shadow-custom-light rounded-md cursor-pointer items-center justify-center'
                 >
-                    <Image src={currentFlag.flag} className='h-full w-full max-h-[18px] max-w-[18px]' alt={currentFlag.locale} />
-                    <span className='text-white text-sm font-semibold font-rubik'>{currentFlag.name.substring(0, 3).toUpperCase()}</span>
+                    <Image 
+                        src={currentFlag?.flag} 
+                        className='h-full w-full max-h-[18px] max-w-[18px]' 
+                        alt={currentFlag?.locale || ''} 
+                    />
+                    <span className='text-white text-sm font-semibold font-rubik'>
+                        {currentFlag?.name.substring(0, 3).toUpperCase()}
+                    </span>
                     <span><ChevronDown height={10} width={10} /></span>
                 </Button>
             </DropdownTrigger>

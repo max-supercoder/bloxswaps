@@ -2,7 +2,7 @@
     "css.validate": false,
     "editor.tabSize": 2,
     "editor.codeActionsOnSave": {
-        "source.fixAll": "explicit"
+        "source.fixAll.eslint": "explicit"
     },
     // Tailwind CSS Autocomplete, add more if used in projects
     "tailwindCSS.classAttributes": [
@@ -12,9 +12,19 @@
         "containerClassName"
     ],
     "typescript.preferences.importModuleSpecifier": "non-relative",
-    "i18n-ally.localesPaths": [
-        "src/i18n"
-    ],
+    "i18n-ally.localesPaths": ["src/i18n"],
     "eslint.run": "onSave",
     "editor.formatOnSave": true,
+    "editor.defaultFormatter": "dbaeumer.vscode-eslint",
+    "editor.formatOnPaste": true,
+    "editor.formatOnType": true,
+    "editor.fontLigatures": false,
+    "[typescript]": {
+        "editor.formatOnSave": true,
+        "editor.defaultFormatter": "dbaeumer.vscode-eslint"
+    },
+    "[typescriptreact]": {
+        "editor.formatOnSave": true,
+        "editor.defaultFormatter": "dbaeumer.vscode-eslint"
+    }
 }

@@ -1,31 +1,41 @@
 module.exports = {
+    root: true,
+    extends: [
+        'eslint:recommended',
+        'next/core-web-vitals',
+        'plugin:@typescript-eslint/recommended',
+    ],
+    parser: '@typescript-eslint/parser',
+    parserOptions: {
+        ecmaVersion: 2021,
+        sourceType: 'module',
+    },
+    plugins: ['@typescript-eslint', 'simple-import-sort', 'unused-imports'],
+    settings: {
+        next: {
+            rootDir: 'apps/web',
+        },
+    },
     env: {
         browser: true,
         es2021: true,
         node: true,
     },
-    plugins: ['@typescript-eslint', 'simple-import-sort', 'unused-imports'],
-    extends: [
-        'eslint:recommended',
-        'next',
-        'next/core-web-vitals',
-        'plugin:@typescript-eslint/recommended',
-        'prettier',
-    ],
     rules: {
-        '@next/next/no-html-link-for-pages': ['error', 'client/pages'],
+        '@next/next/no-html-link-for-pages': ['error', 'apps/web/src/pages'],
         'no-unused-vars': 'off',
         'no-console': 'warn',
         '@typescript-eslint/explicit-module-boundary-types': 'off',
-        'react/no-unescaped-entities': 'off',
 
+        // React specific rules
+        'react/no-unescaped-entities': 'off',
         'react/display-name': 'off',
         'react/jsx-curly-brace-presence': [
             'warn',
             { props: 'never', children: 'never' },
         ],
 
-        //#region  //*=========== Unused Import ===========
+        // Unused imports handling
         '@typescript-eslint/no-unused-vars': 'off',
         'unused-imports/no-unused-imports': 'warn',
         'unused-imports/no-unused-vars': [
@@ -37,9 +47,8 @@ module.exports = {
                 argsIgnorePattern: '^_',
             },
         ],
-        //#endregion  //*======== Unused Import ===========
 
-        //#region  //*=========== Import Sort ===========
+        // Import sorting
         'simple-import-sort/exports': 'warn',
         'simple-import-sort/imports': [
             'warn',
@@ -54,9 +63,7 @@ module.exports = {
                     // static data
                     ['^@/data'],
                     // components
-                    ['^@/components', '^@/container', '^@/src/components'],
-                    // zustand store
-                    ['^@/store'],
+                    ['^@/components', '^@/container'],
                     // Other imports
                     ['^@/'],
                     // relative paths up until 3 level
@@ -76,7 +83,6 @@ module.exports = {
                 ],
             },
         ],
-        //#endregion  //*======== Import Sort ===========
     },
     globals: {
         React: true,

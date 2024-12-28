@@ -3,10 +3,8 @@ import { usePathname } from '@web/navigation';
 import FAQIcon from '@web/src/components/icons/FaqIcon';
 import LiveSupportIcon from '@web/src/components/icons/LiveSupportIcon';
 import TradeIcon from '@web/src/components/icons/TradeIcon';
-import { useTranslations } from 'next-intl';
 
 export const Header = () => {
-    const t = useTranslations();
     const path = usePathname();
 
     return [
