@@ -15,7 +15,7 @@
     "NEXT_PUBLIC_API_HOST",
     "NEXT_PUBLIC_API_URL"
   ],
-  "pipeline": {
+  "tasks": {
     "build": {
       "dependsOn": [
         "^build",
