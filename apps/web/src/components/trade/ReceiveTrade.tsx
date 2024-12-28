@@ -7,6 +7,8 @@ import { motion } from 'framer-motion';
 import { useState } from 'react';
 import { VirtuosoGrid } from 'react-virtuoso';
 
+import { CustomScroller } from './CustomScroller';
+
 export default function ReceiveTrade() {
     const { selectedReceiveItems, setSelectedReceiveItems } = useProductsContext();
     const [isAccordionExpanded, setIsAccordionExpanded] = useState(true);
@@ -16,7 +18,7 @@ export default function ReceiveTrade() {
     };
 
     return (
-        <div className='h-full flex flex-col'>
+        <div className='h-full flex flex-col overflow-hidden'>
             <div className='flex-shrink-0'>
                 <OfferTradeCard
                     title='Your Receive'
@@ -26,10 +28,11 @@ export default function ReceiveTrade() {
                     onExpandedChange={setIsAccordionExpanded}
                 />
             </div>
-            <div className='flex-1 p-2 overflow-hidden'>
+            <div className="flex-1 pt-2">
                 <VirtuosoGrid
                     className='h-full'
                     totalCount={data.length}
+                    components={{ Scroller: CustomScroller }}
                     itemContent={(index) =>
                         index <= 14 ? (
                             <motion.div
@@ -64,13 +67,7 @@ export default function ReceiveTrade() {
                             </div>
                         )
                     }
-                    listClassName='
-    grid
-    grid-cols-[repeat(auto-fill,minmax(130px,1fr))]
-    [grid-auto-rows:200px]
-    gap-2
-    place-items-start
-  '
+                    listClassName='grid grid-cols-[repeat(auto-fill,minmax(130px,1fr))] [grid-auto-rows:200px] gap-2 place-items-start'
                     itemClassName='shadow-md h-full w-full'
                 />
             </div>

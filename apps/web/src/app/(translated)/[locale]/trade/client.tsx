@@ -425,7 +425,7 @@ export default function Client() {
                     onOpenChange={onOpen}
                 />
             </div>
-            <div className='hidden min-[912px]:grid min-[912px]:grid-cols-[1fr_260px_1fr] gap-5 justify-center h-full'>
+            <div className='hidden min-[912px]:grid min-[912px]:grid-cols-[1fr_260px_1fr] gap-5 justify-center h-full p-4'>
                 <SendTrade />
                 <MidFilters />
                 <ReceiveTrade />

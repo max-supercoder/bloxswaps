@@ -17,6 +17,17 @@ import { motion } from 'framer-motion';
 import { LogOut, XIcon } from 'lucide-react';
 import Image from 'next/image';
 
+const headerVariants = {
+  trade: {
+    maxWidth: '70%',
+    backgroundColor: 'rgba(0, 0, 0, 0)',
+  },
+  default: {
+    maxWidth: '100%',
+    backgroundColor: 'rgba(0, 0, 0, 0.7)',
+  }
+};
+
 export default function Header(): JSX.Element {
   const { refreshAuthContext, currentUser, isLoggedIn } = useAuthContext();
   const { isOpen, onOpen, onClose } = useDisclosure();
@@ -31,19 +42,18 @@ export default function Header(): JSX.Element {
 
   return (
     <motion.header
-      className="w-full backdrop-blur-md fixed top-0 left-0 z-50"
-      animate={{
-        width: isTradeRoute ? '70%' : '100%',
-        left: isTradeRoute ? '15%' : '0',
-        backgroundColor: isTradeRoute ? 'rgba(0, 0, 0, 0)' : 'rgba(0, 0, 0, 0.7)',
-      }}
+      className="w-full fixed top-0 left-0 z-50"
+      initial={{ width: '0px' }}
+      animate={isTradeRoute ? 'trade' : 'default'}
+      variants={headerVariants}
       transition={{
         type: "spring",
-        stiffness: 260,
-        damping: 20
+        stiffness: 100,
+        damping: 30,
+        duration: 0.8
       }}
     >
-      <div className={`h-16 fixed top-0 font-rubik z-40 w-full backdrop-blur-md ${isTradeRoute ? 'bg-black/90' : 'bg-black/90'}`}>
+      <div className="h-16 fixed top-0 font-rubik z-40 w-full backdrop-blur-md bg-black/90">
 
         <div
           className='w-full max-md:h-16 p-4 flex lg:space-x-0 items-center mx-auto justify-between gap-2 min-[912px]:px-4 lg:px-5 max-w-full'

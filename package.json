@@ -6,7 +6,8 @@
     "packages/*"
   ],
   "scripts": {
-    "build": "turbo run build",
+    "build": "next build",
+    "analyze": "ANALYZE=true next build",
     "dev": "turbo run dev --parallel",
     "lint": "turbo run lint",
     "start": "turbo run start",
@@ -40,6 +41,7 @@
     "node": ">=18.0.0"
   },
   "dependencies": {
-    "lint-staged": "^12.5.0"
+    "lint-staged": "^12.5.0",
+    "@next/bundle-analyzer": "^latest"
   }
 }

@@ -47,10 +47,12 @@ export default function OfferTradeCard({
     <div className='w-full overflow-hidden'>
       <div className="bg-black w-full pt-2 px-4 min-[912px]:px-0">
         <Accordion
+          className="px-0"
           defaultExpandedKeys={["1"]}
           onExpandedChange={(keys) => {
             onExpandedChange?.(keys.has("1"));
           }}
+          style={{ paddingLeft: 0, paddingRight: 0 }}
         >
           <AccordionItem
             key="1"
@@ -62,9 +64,9 @@ export default function OfferTradeCard({
               </div>
             }
             classNames={{
-              base: "bg-dark rounded-b-md rounded-t-md min-[912px]:rounded-bl-0 min-[912px]:rounded-b-none min-[912px]:rounded-t-md",
+              base: "bg-dark rounded-b-md rounded-t-md min-[912px]:rounded-bl-0 min-[912px]:rounded-b-none min-[912px]:rounded-t-md px-0",
               title: "px-0",
-              trigger: "px-4 py-0 h-[50px]",
+              trigger: "px-2 py-0 h-[50px]",
               content: "p-0"
             }}
           >

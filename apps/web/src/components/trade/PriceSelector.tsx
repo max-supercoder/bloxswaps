@@ -33,7 +33,7 @@ export default function PriceSelector({ highestPrice }: { highestPrice: number }
           indicator: 'data-[open=true]:-rotate-90 transition',
           content: 'py-0 text-foreground-foreground text-left flex flex-col gap-2.5',
           title: 'text-white text-[14px] font-semibold font-rubik',
-          base: 'p-2.5 mt-5 w-full !bg-dark-blue-two !shadow-custom-light rounded-md'
+          base: 'py-2.5 mt-5 w-full !bg-dark-blue-two !shadow-custom-light rounded-md px-4'
         }}
       >
         <div className='mt-2.5 flex gap-2 items-center w-full justify-between max-w-full'>

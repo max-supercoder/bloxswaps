@@ -1,16 +1,15 @@
 import { Button, cn } from '@nextui-org/react';
+import AnimatedImage from '@web/src/components/common/AnimatedImage';
 import AddRobloxIcon from '@web/src/components/icons/svgs/add-roblox.svg';
 import JoinLobbyIcon from '@web/src/components/icons/svgs/join-lobby.svg';
 import ModalContainer from '@web/src/components/modal/ModalContainer';
-import { ArrowRight, XIcon } from 'lucide-react';
-import Image from 'next/image';
-import { useState } from 'react';
+import { ArrowRight } from 'lucide-react';
+import { memo, useCallback, useState } from 'react';
 
 interface ISendItemsModal {
   isDrawerOpened: boolean;
   onOpenChange: () => void;
   onClose: () => void;
-
 }
 
 const BorderedCard = ({ title, description, icon, onSelect, isSelected }: { title: string, description: string, icon: string; onSelect?: () => void; isSelected?: boolean }) => {
@@ -18,7 +17,14 @@ const BorderedCard = ({ title, description, icon, onSelect, isSelected }: { titl
     <Button onClick={onSelect} aria-label={title} className="w-full p-4 bg-white/5 rounded-md border border-zinc-500 h-fit">
       <div className="grid grid-cols-[40px_1fr_16px] items-center justify-center gap-2 w-full">
         <div className="w-10 h-10 bg-white/5 rounded-md justify-center items-center gap-[13.33px] inline-flex">
-          <Image src={icon} alt={title} className="object-cover w-5 h-5" />
+          <AnimatedImage
+            src={icon}
+            alt={title}
+            width={20}
+            height={20}
+            className="object-cover w-5 h-5"
+            animation="fade"
+          />
         </div>
         <div className="flex-col justify-start items-start gap-1.5 flex">
           <p className="text-white text-sm font-semibold font-rubik">{title}</p>
@@ -103,24 +109,73 @@ const JoinOrAdd = ({ onBack, onJoin, selectedIndex }: IJoinOrAdd) => {
   )
 }
 
-export default function SendItemsModal({ isDrawerOpened, onOpenChange, onClose }: ISendItemsModal) {
+const SendItemsModal = memo(({ isDrawerOpened, onOpenChange, onClose }: ISendItemsModal) => {
   const [selectedIndex, setSelectedIndex] = useState<number>(-1);
-  return (
-    <ModalContainer isDrawerOpened={isDrawerOpened} onClose={onClose} onOpenChange={onOpenChange} classes='flex justify-end min-[786px]:justify-center items-center relative'>
 
+  const handleJoin = useCallback(() => {
+    onClose();
+    setSelectedIndex(-1);
+  }, [onClose]);
+
+  const handleBack = useCallback(() => {
+    setSelectedIndex(-1);
+  }, []);
+
+  const container = {
+    hidden: { opacity: 0 },
+    show: {
+      opacity: 1,
+      transition: {
+        staggerChildren: 0.1
+      }
+    }
+  };
+
+  const item = {
+    hidden: { opacity: 0, y: 20 },
+    show: { opacity: 1, y: 0 }
+  };
+
+  return (
+    <ModalContainer 
+      isDrawerOpened={isDrawerOpened} 
+      onClose={onClose} 
+      onOpenChange={onOpenChange} 
+      classes='flex justify-end min-[786px]:justify-center items-center relative'
+    >
       <div className="w-full max-w-auto min-[786px]:max-w-[570px] h-fit p-4 min-[786px]:p-6 bg-gray-900 rounded-lg flex-col justify-center items-start gap-8 flex">
         <div className="w-full grid justify-center items-start grid-cols-[1fr_22px] gap-4 min-[786px]:gap-16">
           <div className="flex-col justify-start items-start gap-3 flex">
-            <p className=" text-white text-lg font-bold font-rubik">Send Items</p>
-            <p className="text-white/70 text-sm font-normal font-rubik">We suggest 2 option to deposit your. If one of the option doesn’t work, try another one</p>
+            <p className="text-white text-lg font-bold font-rubik">Send Items</p>
+            <p className="text-white/70 text-sm font-normal font-rubik">
+              We suggest 2 options to deposit. If one option doesn't work, try another one
+            </p>
           </div>
-          <Button aria-label='Close' className="w-[22px] h-[22px] p-0 min-w-[22px]" onClick={onClose}>
-            <XIcon height={22} width={22} color='#ffffff' />
+          <Button 
+            aria-label='Close' 
+            className="w-[22px] h-[22px] p-0 min-w-[22px]" 
+            onClick={onClose}
+          >
+            <ArrowRight height={22} width={22} color='#ffffff' />
           </Button>
         </div>
-        {selectedIndex === -1 && <ChooseLobby selectedIndex={selectedIndex} setSelectedIndex={(s) => setSelectedIndex(s)} />}
-        {(selectedIndex === 0 || selectedIndex === 1) && <JoinOrAdd selectedIndex={selectedIndex} onBack={() => setSelectedIndex(-1)} onJoin={() => { onClose(); setSelectedIndex(-1) }} />}
+        {selectedIndex === -1 ? (
+          <ChooseLobby 
+            selectedIndex={selectedIndex} 
+            setSelectedIndex={setSelectedIndex} 
+          />
+        ) : (
+          <JoinOrAdd 
+            selectedIndex={selectedIndex} 
+            onBack={handleBack}
+            onJoin={handleJoin} 
+          />
+        )}
       </div>
-    </ModalContainer >
-  )
-}
+    </ModalContainer>
+  );
+});
+
+SendItemsModal.displayName = 'SendItemsModal';
+
+export default SendItemsModal;
