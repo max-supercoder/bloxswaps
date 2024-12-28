@@ -1,11 +1,10 @@
-import React, { useState } from 'react'
-
-import ModalContainer from '@web/src/components/modal/ModalContainer';
-import Image from 'next/image';
-import JoinLobbyIcon from '@web/src/components/icons/svgs/join-lobby.svg';
-import AddRobloxIcon from '@web/src/components/icons/svgs/add-roblox.svg';
 import { Button, cn } from '@nextui-org/react';
+import AddRobloxIcon from '@web/src/components/icons/svgs/add-roblox.svg';
+import JoinLobbyIcon from '@web/src/components/icons/svgs/join-lobby.svg';
+import ModalContainer from '@web/src/components/modal/ModalContainer';
 import { ArrowRight, XIcon } from 'lucide-react';
+import Image from 'next/image';
+import { useState } from 'react';
 
 interface ISendItemsModal {
   isDrawerOpened: boolean;
