@@ -14,7 +14,8 @@
         "test": "jest",
         "format": "prettier -w .",
         "format:check": "prettier -c .",
-        "postbuild": "next-sitemap --config next-sitemap.config.js"
+        "postbuild": "next-sitemap --config next-sitemap.config.js",
+        "scan": "next dev & npx react-scan@latest localhost:3000"
     },
     "dependencies": {
         "@mdx-js/loader": "^3.0.1",
@@ -51,6 +52,7 @@
         "react-i18next": "^13.5.0",
         "react-icons": "^4.12.0",
         "react-toastify": "^10.0.6",
+        "socket.io-client": "^4.7.4",
         "swr": "^2.2.5",
         "tailwind-merge": "^1.14.0",
         "tailwindcss-animate": "^1.0.7",
@@ -87,6 +89,7 @@
         "postcss": "^8.4.47",
         "prettier": "^2.8.8",
         "prettier-plugin-tailwindcss": "^0.1.13",
+        "react-scan": "^0.0.54",
         "react-virtuoso": "^4.12.0",
         "sass": "^1.83.0",
         "tailwindcss": "^3.4.14",
