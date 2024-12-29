@@ -77,7 +77,7 @@ export default async function GlobalLayout({
     children,
     params: { locale },
 }: Props) {
-    unstable_setRequestLocale(locale);
+    unstable_setRequestLocale(locale || 'en');
 
     const dir = locale === 'ar' ? 'rtl' : 'ltr';
 

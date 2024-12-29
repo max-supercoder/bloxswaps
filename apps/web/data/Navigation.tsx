@@ -1,12 +1,9 @@
 // import { CartIcon } from '@web/components/icons';
-import { usePathname } from '@web/navigation';
 import FAQIcon from '@web/src/components/icons/FaqIcon';
 import LiveSupportIcon from '@web/src/components/icons/LiveSupportIcon';
 import TradeIcon from '@web/src/components/icons/TradeIcon';
 
-export const Header = () => {
-    const path = usePathname();
-
+export const Header = (path: string) => {
     return [
         {
             name: "Trade",
