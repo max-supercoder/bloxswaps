@@ -14,6 +14,7 @@
     "prepare": "husky install",
     "build:web": "turbo build --filter=web",
     "dev:web": "turbo dev --filter=web",
+    "dev:api": "turbo dev --filter=api",
     "start:web": "turbo start --filter=web"
   },
   "devDependencies": {
@@ -41,7 +42,6 @@
     "node": ">=18.0.0"
   },
   "dependencies": {
-    "lint-staged": "^12.5.0",
-    "@next/bundle-analyzer": "^latest"
+    "lint-staged": "^12.5.0"
   }
 }

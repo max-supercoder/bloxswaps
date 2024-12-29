@@ -1,15 +1,18 @@
+import { TRPCContext } from '@api/src/trpc/trpc-context';
+import { TrpcRouter } from '@api/src/trpc/trpc.router';
+import { ClassSerializerInterceptor, ValidationPipe } from '@nestjs/common';
 import { NestFactory, Reflector } from '@nestjs/core';
-import { createOpenApiExpressMiddleware, generateOpenApiDocument } from 'trpc-openapi';
+import cookieParser from 'cookie-parser';
 import cors, { CorsOptions } from 'cors';
 import express from 'express';
-import swaggerUi from 'swagger-ui-express';
-import cookieParser from 'cookie-parser';
-import passport from 'passport';
 import session from 'express-session';
+import passport from 'passport';
+import swaggerUi from 'swagger-ui-express';
+import { createOpenApiExpressMiddleware, generateOpenApiDocument } from 'trpc-openapi';
 import { AppModule } from './app.module';
-import { ClassSerializerInterceptor, ValidationPipe } from '@nestjs/common';
-import { TrpcRouter } from '@api/src/trpc/trpc.router';
-import { TRPCContext } from '@api/src/trpc/trpc-context';
+
+import 'dotenv/config';
+
 
 async function bootstrap() {
     const app = await NestFactory.create(AppModule, { rawBody: true });
@@ -45,9 +48,13 @@ async function bootstrap() {
     app.use(passport.initialize());
     app.use(
         session({
-            secret: process.env.AUTH_COOKIE_SECRET!,
+            secret: process.env.SESSION_SECRET!,
             resave: false,
-            saveUninitialized: false
+            saveUninitialized: false,
+            cookie: {
+                secure: process.env.NODE_ENV === 'production',
+                maxAge: 24 * 60 * 60 * 1000
+            }
         })
     );
 
@@ -71,4 +78,4 @@ async function bootstrap() {
         console.log(`API docs started on http://localhost:${process.env.SWAGGER_PORT}/api-docs`);
     });
 }
-bootstrap();
+bootstrap()

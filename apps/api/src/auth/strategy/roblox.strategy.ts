@@ -1,7 +1,7 @@
+import { Injectable, UnauthorizedException } from '@nestjs/common';
 import { PassportStrategy } from '@nestjs/passport';
-import { Inject, Injectable, UnauthorizedException } from '@nestjs/common';
-import Strategy = require('passport-roblox');
 import axios from 'axios';
+import Strategy = require('passport-roblox');
 
 @Injectable()
 export class RobloxStrategy extends PassportStrategy(Strategy, 'roblox') {
@@ -12,7 +12,7 @@ export class RobloxStrategy extends PassportStrategy(Strategy, 'roblox') {
             authorizationURL: 'https://authorize.roblox.com/',
             clientID: process.env.ROBLOX_CLIENT_ID,
             clientSecret: process.env.ROBLOX_CLIENT_SECRET,
-            callbackURL: process.env.ROBLOX_RETURN_URI,
+            callbackURL: process.env.ROBLOX_CALLBACK_URL,
             response_types: ['code'],
             scope: 'openid profile',
             id_token_signed_response_alg: 'ES256',
