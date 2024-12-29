@@ -16,6 +16,7 @@ interface AnimatedImageProps {
   containerClassName?: string;
   animation?: 'fade' | 'scale' | 'slideUp';
   prefetch?: boolean;
+  shouldAnimate?: boolean;
 }
 
 const animations = {
@@ -47,7 +48,8 @@ const AnimatedImage = memo(({
   className = '',
   containerClassName = '',
   animation = 'fade',
-  prefetch = false
+  prefetch = false,
+  shouldAnimate = true
 }: AnimatedImageProps) => {
   // Prefetch high quality version
   useEffect(() => {
@@ -76,8 +78,9 @@ const AnimatedImage = memo(({
 
   return (
     <motion.div
+      key={`${src}-${shouldAnimate}`}
       className={`relative ${containerClassName}`}
-      {...animations[animation]}
+      {...(shouldAnimate ? animations[animation] : { animate: { opacity: 1 } })}
     >
       <Image
         src={src}

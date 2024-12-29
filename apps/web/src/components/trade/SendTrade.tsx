@@ -2,7 +2,6 @@
 import { Button, Link } from '@nextui-org/react';
 import { data, Item } from '@web/src/app/(translated)/[locale]/trade/client';
 import RobloxIcon from '@web/src/components/icons/svgs/roblox.svg';
-import ItemCard from '@web/src/components/item/ItemCard';
 import ImportCard from '@web/src/components/trade/ImportCard';
 import OfferTradeCard from '@web/src/components/trade/OfferTradeCard';
 import TrustPilotBadge from '@web/src/components/trustpilot/TrustPilotBadge';
@@ -13,10 +12,11 @@ import axios from 'axios';
 import Image from 'next/image';
 import { useEffect, useState } from 'react';
 
+import TradeGrid from './TradeGrid';
+
 export default function SendTrade() {
   const { isLoggedIn } = useAuthContext();
   const { selectedSendItems, setSelectedSendItems } = useProductsContext();
-  const [isAccordionExpanded, setIsAccordionExpanded] = useState(true);
 
   const handleUpdateSentItems = (item: Item) => {
     setSelectedSendItems([...selectedSendItems, item]);
@@ -109,32 +109,23 @@ export default function SendTrade() {
           title='You Offer'
           subtitle='Add the items you want to trade from your inventory.'
           body='Browse your items on the left to start building your offer.'
-          onExpandedChange={setIsAccordionExpanded}
         />
       </div>
       {isLoggedIn !== 1 ? (
         <LogInView />
       ) : (
         <div className='flex-1 p-4 overflow-y-auto bg-dark'>
-          <div className='grid grid-cols-[repeat(auto-fill,minmax(100px,_1fr))] min-[912px]:grid-cols-[repeat(auto-fill,minmax(118.6px,_1fr))] items-start gap-2'>
-            {data.map((itemData, index: number) => {
-              return index === 0 ? (
-                <ImportCard
-                  onClick={() => {
-                    //set
-                  }}
-                />
-              ) : (
-                <ItemCard
-                  onClick={(item) =>
-                    handleUpdateSentItems(item)
-                  }
-                  key={index - 1}
-                  item={itemData.item}
-                />
-              );
-            })}
-          </div>
+          <TradeGrid
+            data={data}
+            onItemClick={handleUpdateSentItems}
+            customFirstItem={
+              <ImportCard
+                onClick={() => {
+                  //set
+                }}
+              />
+            }
+          />
         </div>
       )}
     </div>

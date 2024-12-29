@@ -1,6 +1,5 @@
 'use client';
 
-import { Card } from '@nextui-org/react';
 import { Item } from '@web/src/app/(translated)/[locale]/trade/client';
 import AnimatedImage from '@web/src/components/common/AnimatedImage';
 import ItemGlow from '@web/src/components/item/itemGlow';
@@ -32,14 +31,13 @@ export default memo(function ItemCard({
     isInOffer,
     isRight = false,
 }: IItemCard) {
-    isRight = false
     const { gradient, radialGradient, typeColor, glowColors } = useMemo(() => 
         getItemCardStylings(item.rarity),
         [item.rarity]
     );
 
     const mirrorClass = useMemo(() => 
-        isRight ? '-scale-x-100' : 'scale-x-100',
+        isRight ? 'scale-x-100' : '-scale-x-100',
         [isRight]
     );
 
@@ -85,26 +83,26 @@ export default memo(function ItemCard({
 
     // Memoize computed classes
     const cardClassName = useMemo(() => {
-        return `${baseCardStyles.base} ${isRight ? baseCardStyles.right : baseCardStyles.left}`;
+        return `${baseCardStyles.base} ${isRight ? baseCardStyles.left : baseCardStyles.right}`;
     }, [isRight]);
 
     const imageClassName = useMemo(() => 
         `transition-transform duration-300 ease-in-out group-hover:scale-110 ${
-            isRight ? 'group-hover:-rotate-12' : 'group-hover:rotate-12'
+            isRight ? 'group-hover:rotate-12' : 'group-hover:-rotate-12'
         } object-cover absolute`,
         [isRight]
     );
 
     const titleClassName = useMemo(() => 
-        `font-semibold text-white drop-shadow-[0_1px_1px_rgba(0,0,0,0.8)] ${
-            item.title.length > 12 ? 'text-xs' : 'text-base'
+        `font-semibold text-white ${
+            item.title.length > 12 ? 'text-xs' : 'text-sm'
         }`,
         [item.title.length]
     );
 
     const glowClassName = useMemo(() => 
         `absolute inset-0 transition-all duration-300 ease-in-out opacity-10 group-hover:opacity-50 ${
-            isRight ? 'group-hover:-rotate-[180deg]' : 'group-hover:rotate-180'
+            isRight ? 'group-hover:rotate-[180deg]' : 'group-hover:-rotate-180'
         } group-hover:blur-md ${mirrorClass}`,
         [isRight, mirrorClass]
     );
@@ -116,27 +114,21 @@ export default memo(function ItemCard({
     }, [isInOffer, onClick, item.quantity]);
 
     return (
-        <Card
+        <div
             key={`${item.title}-${item.rarity}`}
-            isPressable
-            classNames={{
-                base: cardClassName
-            }}
+            className={`${cardClassName} rounded-md overflow-hidden hover:cursor-pointer`}
             onClick={handleClick}
         >
             <div className={`h-full w-full ${gradient} absolute inset-0 ${mirrorClass}`} />
             <div className='relative rounded-md p-2 transition-all duration-200 ease-in-out h-full w-full bg-black'>
                 <div
-                    className={`absolute inset-0 rounded-md opacity-50 group-hover:opacity-100 transition-all ${radialGradient} ${mirrorClass} h-full w-full`}
+                    className={`absolute inset-0 rounded-md opacity-50 group-hover:opacity-100 will-change-[opacity] ${radialGradient} ${mirrorClass} h-full w-full`}
                 />
                 <div
-                    className={`absolute left-0 top-0 rounded-md opacity-0 group-hover:opacity-100 transition-all bg-gradient-to-bl ${gradient} ${mirrorClass} h-full w-full`}
+                    className={`absolute inset-0 rounded-md opacity-0 group-hover:opacity-100 will-change-[opacity] bg-gradient-to-bl ${gradient} ${mirrorClass} h-full w-full`}
                 />
                 <div
-                    className={`absolute left-0 top-0 rounded-md opacity-0 group-hover:opacity-100 transition-all bg-gradient-to-tl ${gradient} ${mirrorClass} h-full w-full`}
-                />
-                <div
-                    className={`absolute inset-0 rounded-md opacity-65 group-hover:opacity-100 transition-all duration-300 ease-in-out ${gradient} ${mirrorClass}`}
+                    className={`absolute inset-0 rounded-md opacity-65 group-hover:opacity-100 will-change-[opacity] ${gradient} ${mirrorClass} h-full w-full`}
                 />
 
                 <div className='relative z-10 flex flex-col h-full w-full'>
@@ -152,16 +144,17 @@ export default memo(function ItemCard({
                             animation="scale"
                             prefetch={shouldPrioritize}
                             containerClassName="h-full"
+                            shouldAnimate={!isInOffer}
                         />
                     </div>
-                    <div className='grid gap-0.5 p-2 place-items-start text-start'>
-                        <p className={`text-sm font-medium ${typeColor} drop-shadow-[0_1px_1px_rgba(0,0,0,0.8)]`}>
+                    <div className='grid gap-0.5 p-2 place-items-start text-start text-ellipsis opacity-70'>
+                        <p className={`text-sm font-medium ${typeColor}`}>
                             {item.type}
                         </p>
                         <h3 className={titleClassName}>
                             {item.title}
                         </h3>
-                        <p className='font-medium text-white text-base drop-shadow-[0_1px_1px_rgba(0,0,0,0.8)]'>
+                        <p className='font-medium text-white text-sm'>
                             ${item.price.toFixed(2)}
                         </p>
                     </div>
@@ -173,19 +166,18 @@ export default memo(function ItemCard({
                         midColor={glowColors[1]}
                         endColor={glowColors[2]}
                     />
-                    <div className='absolute inset-0 transition-all duration-300 ease-in-out opacity-0 group-hover:opacity-100' />
                 </div>
             </div>
-            {!onClick && (
+            
                 <div className='absolute right-2 top-2'>
                     <div className='flex gap-1 items-center justify-center'>
                         <LayersIcon className='object-cover h-4 w-4 text-slate-500' />
-                        <p className='text-right text-slate-500 text-[8px] font-bold font-rubik'>
+                        <p className='text-right text-slate-500 text-[12px] font-bold font-rubik'>
                             {item.quantity}
                         </p>
                     </div>
                 </div>
-            )}
+        
             {isInOffer ? null : (
                 (isRight ? selectedReceiveItems : selectedSendItems).find(
                     (items) => items.title === item.title
@@ -199,6 +191,6 @@ export default memo(function ItemCard({
                     />
                 )
             )}
-        </Card>
+        </div>
     );
 });

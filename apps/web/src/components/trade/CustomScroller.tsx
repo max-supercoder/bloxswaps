@@ -1,13 +1,15 @@
 import { forwardRef, useEffect, useRef, useState } from 'react';
-import { Components } from 'react-virtuoso';
 
-export const CustomScroller: Components['Scroller'] = forwardRef<
-    HTMLDivElement,
-    React.HTMLProps<HTMLDivElement>
->(({ style, children, ...props }, ref) => {
+type ScrollerProps = React.ComponentPropsWithRef<'div'> & {
+    isRight?: boolean;
+    'data-virtuoso-scroller'?: boolean;
+};
+
+const CustomScroller = forwardRef<HTMLDivElement, ScrollerProps>((props, ref) => {
     const [showTopShadow, setShowTopShadow] = useState(false);
     const [showBottomShadow, setShowBottomShadow] = useState(false);
     const scrollRef = useRef<HTMLDivElement>(null);
+    const { isRight = false, ...restProps } = props;
 
     const handleScroll = () => {
         const element = scrollRef.current;
@@ -30,10 +32,12 @@ export const CustomScroller: Components['Scroller'] = forwardRef<
         };
     }, []);
 
+    const gradientColor = isRight ? '#020E15' : '#0A0A0A';
+
     return (
         <div className="relative w-full h-full">
             <div
-                {...props}
+                {...restProps}
                 ref={(node) => {
                     if (typeof ref === 'function') {
                         ref(node);
@@ -43,21 +47,30 @@ export const CustomScroller: Components['Scroller'] = forwardRef<
                     Object.assign(scrollRef, { current: node });
                 }}
                 style={{
-                    ...style,
+                    ...restProps.style,
                     scrollbarWidth: 'thin',
-                    scrollbarColor: '#EA384D50 transparent',
+                    scrollbarColor: '#EA384D80 transparent',
                     overflow: 'auto',
+                    direction: isRight ? 'ltr' : 'rtl'
                 }}
                 className="custom-scroller transition-all h-full w-full"
             >
-                {children}
+                <div style={{ direction: 'ltr' }}>
+                    {restProps.children}
+                </div>
             </div>
             <div className="absolute inset-0 pointer-events-none">
                 <div 
-                    className={`absolute top-0 left-0 right-0 h-16 transition-opacity bg-gradient-to-b from-[#020E15] to-transparent ${showTopShadow ? 'opacity-100' : 'opacity-0'}`}
+                    className={`absolute top-0 left-0 right-0 h-16 transition-opacity ${showTopShadow ? 'opacity-100' : 'opacity-0'}`}
+                    style={{
+                        background: `linear-gradient(to bottom, ${gradientColor}, transparent)`
+                    }}
                 />
                 <div 
-                    className={`absolute bottom-0 left-0 right-0 h-16 transition-opacity bg-gradient-to-t from-[#020E15] to-transparent ${showBottomShadow ? 'opacity-100' : 'opacity-0'}`}
+                    className={`absolute bottom-0 left-0 right-0 h-16 transition-opacity ${showBottomShadow ? 'opacity-100' : 'opacity-0'}`}
+                    style={{
+                        background: `linear-gradient(to top, ${gradientColor}, transparent)`
+                    }}
                 />
             </div>
         </div>
@@ -65,3 +78,5 @@ export const CustomScroller: Components['Scroller'] = forwardRef<
 });
 
 CustomScroller.displayName = 'CustomScroller';
+
+export default CustomScroller;

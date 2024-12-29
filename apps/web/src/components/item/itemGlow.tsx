@@ -1,17 +1,21 @@
+import { memo } from 'react';
+
 interface ItemGlowProps {
     startColor: string;
     midColor: string;
     endColor: string;
+    scale?: number;
 }
 
-export default function ItemGlow({ startColor, midColor, endColor }: ItemGlowProps) {
-    // Generate a unique ID for this ItemCard's gradient and filter
+const ItemGlow = memo(function ItemGlow({ startColor, midColor, endColor, scale = 1 }: ItemGlowProps) {
+    // Generate IDs once during initial render
     const uniqueId = Math.random().toString(36).substring(2, 11);
     const filterId = `filter-${uniqueId}`;
     const gradientId = `gradient-${uniqueId}`;
 
     return (
         <svg
+            style={{ transform: `scale(${scale})` }}
             width='100%'
             height='100%'
             viewBox='0 0 120 148'
@@ -65,4 +69,6 @@ export default function ItemGlow({ startColor, midColor, endColor }: ItemGlowPro
             </defs>
         </svg>
     );
-}
+});
+
+export default ItemGlow;

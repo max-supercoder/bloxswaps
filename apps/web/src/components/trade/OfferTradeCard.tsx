@@ -15,14 +15,12 @@ export default function OfferTradeCard({
   title,
   subtitle,
   isRight,
-  body,
-  onExpandedChange
+  body
 }: {
   title: string,
   subtitle: string,
   body: string,
-  isRight?: boolean,
-  onExpandedChange?: (isExpanded: boolean) => void
+  isRight?: boolean
 }) {
   const { selectedSendItems, selectedReceiveItems } = useContext(ProductsContext);
   const [activeTab, setActiveTab] = useState(0);
@@ -49,9 +47,6 @@ export default function OfferTradeCard({
         <Accordion
           className="px-0"
           defaultExpandedKeys={["1"]}
-          onExpandedChange={(keys) => {
-            onExpandedChange?.(keys.has("1"));
-          }}
           style={{ paddingLeft: 0, paddingRight: 0 }}
         >
           <AccordionItem
