@@ -35,8 +35,7 @@ export default function MidFilters() {
                 <div className='flex flex-col gap-2.5 px-4 '>
                     <Button
                         aria-label='start trade'
-                        className='w-full py-[16px] bg-btn-grad rounded-md shadow justify-center items-center flex'
-                        variant='bordered'
+                        className='w-full bg-gradient-to-r from-[#EA384D] to-[#D31027] rounded-md shadow justify-center items-center flex border-[#fa4257] border-1'
                         onClick={onOpen}
                     >
                         <Logo />
