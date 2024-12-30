@@ -1,0 +1,36 @@
+'use client';
+
+import { Header as NavigationData } from '@web/data/Navigation';
+import { usePathname } from '@web/navigation';
+import HeaderLink from '@web/src/components/header/HeaderLink';
+import { joinClasses } from '@web/src/utls/joinClasses';
+import { motion } from 'framer-motion';
+import { useMemo } from 'react';
+
+interface Props {
+  onDrawerClose: () => void;
+}
+
+export default function Navigation({ onDrawerClose }: Props) {
+  const pathname = usePathname();
+  const navigationItems = useMemo(() => NavigationData(pathname), [pathname]);
+
+  return (
+    <div className="hidden h-full items-center gap-9 text-sm font-medium leading-5 tracking-wider text-white min-[912px]:flex">
+      {navigationItems.map((item: any, index: number) => (
+        <motion.div
+          key={index}
+          initial={{ opacity: 0, x: -20 }}
+          animate={{ opacity: 1, x: 0 }}
+          transition={{ duration: 0.3, delay: index * 0.1 }}
+          className={joinClasses(
+            'relative h-6 space-x-10',
+            item.icon === null ? 'inline-flex md:hidden' : 'flex justify-center items-center'
+          )}
+        >
+          <HeaderLink item={item} setIsDrawerOpened={onDrawerClose} />
+        </motion.div>
+      ))}
+    </div>
+  );
+}

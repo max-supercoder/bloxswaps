@@ -1,9 +1,8 @@
 'use client';
 
-// import { useTranslations } from 'next-intl';
 import { joinClasses } from '@web/src/utls/joinClasses';
 import Link from 'next/link';
-// import OrderStatusDropdown from './OrderStatusDropdown';
+import { memo } from 'react';
 
 interface Props {
     item: {
@@ -16,16 +15,10 @@ interface Props {
     setIsDrawerOpened: (value: boolean) => void;
 }
 
-export default function HeaderLink({ item, setIsDrawerOpened }: Props) {
-
-    // if (item.name === t('HEADER.NAVIGATION.ORDER_STATUS')) {
-    //     return (
-    //         <div className='font-rubik font-medium'>
-    //             <OrderStatusDropdown isActive={item.isActive} />
-    //         </div>
-    //     );
-    // }
-
+const HeaderLink = memo(function HeaderLink({
+    item,
+    setIsDrawerOpened,
+}: Props) {
     if (item.path === '#support') {
         return (
             <div
@@ -45,7 +38,9 @@ export default function HeaderLink({ item, setIsDrawerOpened }: Props) {
                 <p
                     className={joinClasses(
                         'text-sm font-bold text-end transition group-hover:text-accent whitespace-nowrap',
-                        item.isActive ? 'text-accent' : 'text-white'
+                        item.isActive
+                            ? 'shadow-lg shadow-white text-white'
+                            : 'text-white'
                     )}
                 >
                     {item.name}
@@ -57,7 +52,7 @@ export default function HeaderLink({ item, setIsDrawerOpened }: Props) {
     return (
         <Link
             className={joinClasses(
-                'group inline-flex items-center justify-start min-[456px]:justify-center gap-1.5 w-full',
+                'group inline-flex items-center justify-start min-[456px]:justify-center gap-1.5 w-full'
             )}
             href={item.path}
             onClick={() => {
@@ -66,20 +61,31 @@ export default function HeaderLink({ item, setIsDrawerOpened }: Props) {
         >
             <div
                 className={joinClasses(
-                    'group-hover:text-accent/75 transition-all',
+                    'group-hover:text-accent transition-all relative', 
                     item.isActive ? 'text-accent' : 'text-white'
                 )}
             >
+                <div className={joinClasses(
+                    'absolute inset-0 blur-[2px] opacity-75',
+                    'group-hover:blur-[4px] group-hover:opacity-100',
+                    item.isActive ? 'text-accent' : 'text-transparent',
+                    'group-hover:text-accent transition-all'
+                )}>
+                    {item.icon}
+                </div>
                 {item.icon}
             </div>
             <p
                 className={joinClasses(
-                    'text-end transition group-hover:text-accent/75 whitespace-nowrap',
-                    item.isActive ? 'text-accent' : 'text-white'
+                    'text-end transition group-hover:text-accent/75 whitespace-nowrap text-white'
                 )}
             >
                 {item.name}
             </p>
         </Link>
     );
-}
+});
+
+HeaderLink.displayName = 'HeaderLink';
+
+export default HeaderLink;
