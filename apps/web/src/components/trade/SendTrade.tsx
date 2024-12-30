@@ -76,8 +76,7 @@ export default function SendTrade() {
             >
               <Button
                 aria-label='sign in via roblox'
-                className='w-full py-[16px] bg-btn-grad rounded-md shadow justify-center items-center flex'
-                variant='bordered'
+                className='w-full py-[16px] bg-btn-grad border-[#fa4257] border-1 rounded-md shadow justify-center items-center flex'
               >
                 <Image
                   src={RobloxIcon}
@@ -114,7 +113,7 @@ export default function SendTrade() {
       {isLoggedIn !== 1 ? (
         <LogInView />
       ) : (
-        <div className='flex-1 p-4 overflow-y-auto bg-dark'>
+        <div className='flex-1 pt-2'>
           <TradeGrid
             data={data}
             onItemClick={handleUpdateSentItems}
