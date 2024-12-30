@@ -1,13 +1,12 @@
-import { Button, Dropdown, DropdownItem, DropdownMenu, DropdownTrigger, Input, useDisclosure } from '@nextui-org/react'
+import { Button, Dropdown, DropdownItem, DropdownMenu, DropdownTrigger, Input, useDisclosure } from '@nextui-org/react';
 import Reload from '@web/src/components/icons/Reload';
 import FilterIcon from '@web/src/components/icons/svgs/filter.svg';
 import MobileFilter from '@web/src/components/trade/modals/MobileFilter';
 import SortModal from '@web/src/components/trade/modals/SortModal';
 import ToggleBar from '@web/src/components/trade/ToggleBar';
-import { ArrowUpNarrowWideIcon, ChevronDown, Search } from 'lucide-react'
-import Image
-  from 'next/image';
-import React, { useState } from 'react'
+import { ArrowUpNarrowWideIcon, ChevronDown, Search } from 'lucide-react';
+import Image from 'next/image';
+import { useState } from 'react';
 
 interface Props {
   isRight: boolean;
@@ -22,16 +21,16 @@ export default function SearchCard({ isRight, tabs, activeTab, onTabChange }: Pr
   const { isOpen: isOpen2, onOpenChange: onOpenChange2, onOpen: onOpen2, onClose: onClose2 } = useDisclosure();
 
   return (
-    <div className="mt-2 h-[69px] w-full p-4 bg-dark rounded-md justify-center items-center gap-2 min-[912px]:gap-3.5 flex">
+    <div className="mt-2 w-full h-full px-4 py-2 bg-dark rounded-md justify-center items-center gap-1 flex">
       <Input
         value={inputValue}
         classNames={{
           base:
-            'w-full h-full bg-[#111827] rounded-md justify-start items-center gap-2.5 flex overflow-hidden'
+            'h-full w-full max-h-full bg-[#111827] rounded-l-md rounded-r-none justify-start items-center gap-2.5 flex overflow-hidden'
           ,
-          mainWrapper: 'w-full',
+          mainWrapper: 'h-full w-full',
           inputWrapper: 'h-full w-full rounded-md p-0',
-          input: 'text-[11px] placeholder:text-[11px] px-1 placeholder:leading-3 leading-3 !outline-none! border-transparent !focus:border-transparent !focus:ring-0 !border-0 placeholder:text-white'
+          input: 'h-full text-[11px] placeholder:text-[11px] px-1 placeholder:leading-3 leading-3 !outline-none! border-transparent !focus:border-transparent !focus:ring-0 !border-0 placeholder:text-white'
         }}
         className='!border-transparent !focus:border-transparent !focus:ring-0'
         onChange={e => { setInputValue(e.target.value); }}
@@ -43,8 +42,7 @@ export default function SearchCard({ isRight, tabs, activeTab, onTabChange }: Pr
         }
       />
 
-
-      <div className="justify-start items-center flex gap-2 h-full">
+      <div className="justify-center items-center flex gap-1 h-full">
         <Button
           aria-label="filter"
           className='block min-[912px]:hidden max-w-[12rem] min-w-[36px] min-h-[36px] h-full w-fit p-2 bg-gray-900 rounded-md'
@@ -53,7 +51,7 @@ export default function SearchCard({ isRight, tabs, activeTab, onTabChange }: Pr
           onClick={() => onOpen()}
         ></Button>
         <MobileFilter onOpen={onOpen} isDrawerOpened={isOpen} onClose={onClose} />
-        {!isRight && <div className="w-full h-full hidden min-[1216px]:block">
+        {!isRight && <div className="w-full h-full hidden min-[1216px]:flex">
           <ToggleBar tabs={tabs} activeTab={activeTab} onTabChange={onTabChange} />
         </div>}
         {/* non-mobile sort */}
@@ -67,7 +65,7 @@ export default function SearchCard({ isRight, tabs, activeTab, onTabChange }: Pr
           <DropdownTrigger className='hidden min-[912px]:flex'>
             <Button
               aria-label="sort"
-              className='max-w-[12rem] min-w-[36px] min-h-[36px] min-[912px]:min-h-[40px] min-[1476px]:min-w-[170px] h-full w-fit p-2 bg-gray-900 rounded-md'
+              className='max-w-[12rem] min-w-[36px] min-h-[36px] min-[912px]:min-h-[40px] min-[1476px]:min-w-[170px] h-full w-fit p-2 bg-gray-900 rounded-none'
               startContent={<ArrowUpNarrowWideIcon height={15} width={15} />}
               endContent={<ChevronDown className='min-[1476px]:block hidden' height={15} width={15} />}
             >
@@ -131,7 +129,7 @@ export default function SearchCard({ isRight, tabs, activeTab, onTabChange }: Pr
         <SortModal onOpenChange={onOpenChange2} isDrawerOpened={isOpen2} onClose={onClose2} />
         <Button
           aria-label="refresh"
-          className='min-w-[37px] h-full min-h-full p-0 bg-gray-900 rounded-md justify-center items-center flex'
+          className='min-w-[37px] h-full min-h-[40px] p-0 bg-gray-900 rounded-l-md justify-center items-center flex'
         >
           <Reload />
         </Button>

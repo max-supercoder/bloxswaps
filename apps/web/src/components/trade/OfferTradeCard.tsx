@@ -27,14 +27,13 @@ export default function OfferTradeCard({
 
   const headerContent = (
     <div className={clsx("flex items-center justify-center gap-[10px]", isRight ? 'flex-row-reverse' : 'flex-row')}>
-      <div className="p-[5px] min-w-6 flex items-center justify-center rounded-[5px] bg-accent">
+      <div className=" h-5 w-5 flex items-center justify-center rounded-full bg-accent">
         <p className="text-center text-white text-xs font-bold font-rubik flex items-center gap-1">
-          0
-          <span className="text-white text-xs font-bold font-rubik min-[912px]:block hidden"> Items</span>
+          2
         </p>
       </div>
 
-      <div className="gap-[5px] flex items-center justify-center">
+      <div className={clsx("gap-[5px] flex items-center justify-center", isRight ? 'flex-row' : 'flex-row-reverse')}>
         <ShoppingBag />
         <div className="text-right text-white text-sm font-semibold font-rubik">$0.00</div>
       </div>
@@ -47,6 +46,7 @@ export default function OfferTradeCard({
         <Accordion
           className="px-0"
           defaultExpandedKeys={["1"]}
+          isCompact
           style={{ paddingLeft: 0, paddingRight: 0 }}
         >
           <AccordionItem
@@ -61,7 +61,7 @@ export default function OfferTradeCard({
             classNames={{
               base: "bg-dark rounded-b-md rounded-t-md min-[912px]:rounded-bl-0 min-[912px]:rounded-b-none min-[912px]:rounded-t-md px-0",
               title: "px-0",
-              trigger: "px-2 py-0 h-[50px]",
+              trigger: clsx("px-2 py-0 h-[50px] shadow-lg shadow-black/70", isRight ? 'flex-row' : 'flex-row-reverse'),
               content: "p-0"
             }}
           >
@@ -94,10 +94,11 @@ export default function OfferTradeCard({
               </div>
             }
           </AccordionItem>
+
         </Accordion>
       </div>
 
-      <SearchCard isRight={isRight !== null} tabs={['Your skins', 'All skins']} activeTab={activeTab} onTabChange={(index) => { setActiveTab(index) }} />
+      <SearchCard isRight={isRight} tabs={['Your skins', 'All skins']} activeTab={activeTab} onTabChange={(index) => { setActiveTab(index) }} />
       {!isRight && <div className="px-4 w-full block min-[1216px]:hidden bg-dark">
         <ToggleBar tabs={['My skins', 'All skins']} activeTab={activeTab} onTabChange={(index) => { setActiveTab(index) }} />
       </div>}
