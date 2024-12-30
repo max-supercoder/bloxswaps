@@ -93,7 +93,7 @@ export const AuthProvider = ({ children }: AuthProviderProps) => {
     refreshAuthContext,
     handleGetCurrentUser
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }), [isLoggedIn]);
+  }), [isLoggedIn, currentUser]);
 
   return <AuthContext.Provider value={contextValue}>{children}</AuthContext.Provider>;
 
