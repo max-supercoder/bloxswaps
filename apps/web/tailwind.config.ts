@@ -90,7 +90,7 @@ const config: Config = {
                 'grad-1': 'linear-gradient(101deg, #161720 0.08%, rgba(22, 23, 32, 0.55) 50%, #161720 99.92%)',
                 'dark-red': 'linear-gradient(95deg, rgba(234, 56, 77, 0.15) 0.03%, rgba(211, 16, 39, 0.15) 99.97%)',
                 'bright-red': 'linear-gradient(270deg, #EA384D 0%, rgba(9, 11, 18, 0.00) 67%)',
-                'btn-grad': 'linear-gradient(95deg, #EA384D 0.03%, #D31027 99.97%)',
+                'btn-grad': 'linear-gradient(to right, #EA384D, #D31027)',
                 'bs-multi-color': 'linear-gradient(-60deg, #0F121C00 0%, #D900001A 100%, #E0DA321A 100%, #01D8031A 100%, #00D0DA1A 100%, #3E0FD61A 100%, #DC06E01A 100%, #0F121C001A 100%, #0F121C00 0%)',
                 'login': 'url("/images/trade-login-bg.png")',
                 'inventory': 'url("/images/import-inventory.png")',
