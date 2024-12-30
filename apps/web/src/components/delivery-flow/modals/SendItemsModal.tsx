@@ -121,27 +121,13 @@ const SendItemsModal = memo(({ isDrawerOpened, onOpenChange, onClose }: ISendIte
     setSelectedIndex(-1);
   }, []);
 
-  const container = {
-    hidden: { opacity: 0 },
-    show: {
-      opacity: 1,
-      transition: {
-        staggerChildren: 0.1
-      }
-    }
-  };
-
-  const item = {
-    hidden: { opacity: 0, y: 20 },
-    show: { opacity: 1, y: 0 }
-  };
 
   return (
     <ModalContainer 
       isDrawerOpened={isDrawerOpened} 
       onClose={onClose} 
       onOpenChange={onOpenChange} 
-      classes='flex justify-end min-[786px]:justify-center items-center relative'
+      classes='flex justify-end min-[786px]:justify-center items-center relative max-w-max'
     >
       <div className="w-full max-w-auto min-[786px]:max-w-[570px] h-fit p-4 min-[786px]:p-6 bg-gray-900 rounded-lg flex-col justify-center items-start gap-8 flex">
         <div className="w-full grid justify-center items-start grid-cols-[1fr_22px] gap-4 min-[786px]:gap-16">
