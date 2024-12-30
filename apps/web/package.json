@@ -15,7 +15,7 @@
         "format": "prettier -w .",
         "format:check": "prettier -c .",
         "postbuild": "next-sitemap --config next-sitemap.config.js",
-        "scan": "next dev & npx react-scan@latest localhost:3000"
+        "scan": "cross-env NEXT_PUBLIC_REACT_SCAN=true next dev & npx react-scan@latest localhost:3000"
     },
     "dependencies": {
         "@mdx-js/loader": "^3.0.1",
@@ -94,7 +94,8 @@
         "sass": "^1.83.0",
         "tailwindcss": "^3.4.14",
         "tsconfig": "workspace:*",
-        "typescript": "^5.6.3"
+        "typescript": "^5.6.3",
+        "cross-env": "^7.0.3"
     },
     "lint-staged": {
         "**/*.{js,jsx,ts,tsx}": [

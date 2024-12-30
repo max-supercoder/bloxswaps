@@ -1,6 +1,7 @@
 'use client';
 
 import { NextUIProvider } from '@nextui-org/react';
+import { ReactScanInit } from '@web/src/components/ReactScanInit';
 import { AuthProvider } from '@web/src/hooks/auth';
 import { Locale } from '@web/src/i18n';
 import { hydrate } from '@web/src/utls/hydrate';
@@ -43,6 +44,7 @@ export default function Providers({
 
     return (
         <>
+            <ReactScanInit />
             <NextIntlClientProvider
                 locale={locale}
                 messages={messages}

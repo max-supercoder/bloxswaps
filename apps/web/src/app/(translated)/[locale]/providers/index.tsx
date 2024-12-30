@@ -1,14 +1,15 @@
 'use client';
 
 import { NextUIProvider } from '@nextui-org/react';
+import { ReactScanInit } from '@web/src/components/ReactScanInit';
 import { AuthProvider } from '@web/src/hooks/auth';
 import { Locale } from '@web/src/i18n';
 import { hydrate } from '@web/src/utls/hydrate';
 import { AnimatePresence } from 'framer-motion';
-import { AbstractIntlMessages, NextIntlClientProvider } from 'next-intl';
-import { ThemeProvider as NextThemesProvider } from 'next-themes';
 import dynamic from 'next/dynamic';
 import { usePathname, useRouter } from 'next/navigation';
+import { AbstractIntlMessages, NextIntlClientProvider } from 'next-intl';
+import { ThemeProvider as NextThemesProvider } from 'next-themes';
 import { useEffect } from 'react';
 
 export interface ProvidersProps {
@@ -43,6 +44,7 @@ export default function Providers({
 
     return (
         <>
+            <ReactScanInit />
             <NextIntlClientProvider
                 locale={locale}
                 messages={messages}
