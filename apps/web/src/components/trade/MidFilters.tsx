@@ -1,4 +1,4 @@
-import { Button, Divider, useDisclosure } from '@nextui-org/react';
+import { Button, Divider, ScrollShadow, useDisclosure } from '@nextui-org/react';
 import Logo3D from '@web/public/images/tradeArrows.png';
 import SendItemsModal from '@web/src/components/delivery-flow/modals/SendItemsModal';
 import Logo from '@web/src/components/icons/Logo';
@@ -35,7 +35,7 @@ export default function MidFilters() {
                 <div className='flex flex-col gap-2.5 px-4 '>
                     <Button
                         aria-label='start trade'
-                        className='w-full bg-gradient-to-r from-[#EA384D] to-[#D31027] rounded-md shadow justify-center items-center flex border-[#fa4257] border-1'
+                        className='w-full bg-btn-grad rounded-md justify-center items-center flex border-[#fa4257] border-1 shadow-lg hover:shadow-[#D31027] transition-all'
                         onClick={onOpen}
                     >
                         <Logo />
@@ -79,52 +79,45 @@ export default function MidFilters() {
                             Reset
                         </p>
                     </Button>
-                    
                 </div>
 
                 <div className='w-full px-4'>
-                                        <Divider className='mt-2.5 w-full border-[#161A26] h-[0.5px] rounded-md' />
-
+                    <Divider className='mt-2.5 w-full border-[#161A26] h-[0.5px] rounded-md' />
                 </div>
 
+                <div className='w-full px-3             mt-4'>
+                    <PriceSelector highestPrice={100} />
+                </div>
 
                 {/* SCROLLABLE AREA for the Rarity Filters */}
-                <div
-                    className='
-            flex-1
-            min-h-0      
-            mt-4
-            overflow-y-auto
-            scrollbar-hide
-            px-3 
-          '
-                >                {/* Price Selector */}
-                <PriceSelector highestPrice={100} />
+                <ScrollShadow
+                    className="flex-1 min-h-0 px-3 pb-1"
+                    hideScrollBar
+                >
                     <RarityFilters />
-                </div>
+                </ScrollShadow>
 
                 <div className='mt-auto bg-transparent w-full relative bg-gradient-to-t from-[#D7030852] to-transparent'>
                     <div className='h-full w-full'>
-                    
-                    <Image
-                        src='/svg/Logo.svg'
-                        priority
-                        width={110}
-                        height={26}
-                        alt='bloxswaps-logo'
-                        className='object-cover w-[50%] min-[912px]:max-h-28 min-[912px]:w-[80%] m-auto'
-                    />
-                    <div className='overflow-clip w-full h-full'>
                         <Image
-                            src='/images/bloxswaps-mascot.png'
+                            src='/svg/Logo.svg'
                             priority
-                            width={260}
-                            height={250}
-                            alt='bloxswaps-mascot'
-                            className='object-cover scale-x-[-1]'
+                            width={110}
+                            height={26}
+                            alt='bloxswaps-logo'
+                            className='object-cover w-[50%] min-[912px]:max-h-28 min-[912px]:w-[80%] m-auto'
                         />
+                        <div className='overflow-clip w-full h-full'>
+                            <Image
+                                src='/images/bloxswaps-mascot.png'
+                                priority
+                                width={260}
+                                height={250}
+                                alt='bloxswaps-mascot'
+                                className='object-cover scale-x-[-1]'
+                            />
                         </div>
-                        </div>
+                    </div>
                 </div>
             </div>
         </div>
