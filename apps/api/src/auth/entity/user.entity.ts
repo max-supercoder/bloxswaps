@@ -1,30 +1,30 @@
 import { ApiProperty } from '@nestjs/swagger';
 
 export class UserEntity {
-    @ApiProperty()
-    id: string;
+  @ApiProperty()
+  id: string;
 
-    @ApiProperty()
-    createdAt: Date;
+  @ApiProperty()
+  createdAt: Date;
 
-    @ApiProperty()
-    updatedAt: Date;
+  @ApiProperty()
+  updatedAt: Date;
 
-    @ApiProperty()
-    name?: string | null;
+  @ApiProperty()
+  name?: string | null;
 
-    @ApiProperty()
-    isEmailMarketingAllowed: boolean | null;
+  @ApiProperty()
+  isEmailMarketingAllowed: boolean | null;
 
-    @ApiProperty()
-    email: string;
+  @ApiProperty()
+  email: string;
 
-    @ApiProperty()
-    password?: string | null;
+  @ApiProperty()
+  password?: string | null;
 
-    @ApiProperty()
-    wheelDiscountValue: number | null;
+  @ApiProperty()
+  wheelDiscountValue: number | null;
 
-    @ApiProperty()
-    latestSpinDate?: Date | null;
+  @ApiProperty()
+  latestSpinDate?: Date | null;
 }

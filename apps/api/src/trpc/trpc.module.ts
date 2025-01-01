@@ -5,10 +5,8 @@ import { UserModule } from '@api/src/user/user.module';
 import { TRPCContext } from '@api/src/trpc/trpc-context';
 
 @Module({
-    imports: [
-        UserModule
-    ],
-    controllers: [],
-    providers: [TrpcRouter, TrpcService, TRPCContext]
+  imports: [UserModule],
+  controllers: [],
+  providers: [TrpcRouter, TrpcService, TRPCContext],
 })
-export class TrpcModule { }
+export class TrpcModule {}

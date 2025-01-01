@@ -1,6 +1,12 @@
-import * as React from "react"
+import * as React from 'react';
 const MultiColorPattern = ({ className }: { className?: string }) => (
-  <svg xmlns="http://www.w3.org/2000/svg" width={119} height={148} fill="none" className={className}>
+  <svg
+    xmlns="http://www.w3.org/2000/svg"
+    width={119}
+    height={148}
+    fill="none"
+    className={className}
+  >
     <g filter="url(#a)" opacity={0.1}>
       <path
         fill="url(#b)"
@@ -38,12 +44,9 @@ const MultiColorPattern = ({ className }: { className?: string }) => (
       >
         <feFlood floodOpacity={0} result="BackgroundImageFix" />
         <feBlend in="SourceGraphic" in2="BackgroundImageFix" result="shape" />
-        <feGaussianBlur
-          result="effect1_foregroundBlur_136_1643"
-          stdDeviation={2.027}
-        />
+        <feGaussianBlur result="effect1_foregroundBlur_136_1643" stdDeviation={2.027} />
       </filter>
     </defs>
   </svg>
-)
-export default MultiColorPattern
+);
+export default MultiColorPattern;

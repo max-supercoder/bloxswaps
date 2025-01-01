@@ -10,9 +10,7 @@ import {
 
 @Injectable()
 export class AuthGuard implements CanActivate {
-  constructor(
-    private localJwtService: LocalJwtService,
-  ) { }
+  constructor(private localJwtService: LocalJwtService) {}
 
   async canActivate(context: ExecutionContext): Promise<boolean> {
     // const data = context.switchToRpc().getData();
@@ -35,10 +33,7 @@ export class AuthGuard implements CanActivate {
         } catch (e) {
           // check if route includes /user, try verifying with VERIFY_EMAIL_TOKEN, the user might be requesting user data from the email verification page
           if (data.route.path === '/user') {
-            payload = await this.localJwtService.verify(
-              token,
-              'JWT_REFRESH_TOKEN_SECRET'
-            );
+            payload = await this.localJwtService.verify(token, 'JWT_REFRESH_TOKEN_SECRET');
           } else {
             throw new UnauthorizedException();
           }
@@ -53,11 +48,7 @@ export class AuthGuard implements CanActivate {
       data['user'] = payload.data;
     } catch (e: any) {
       if (e instanceof UnauthorizedException) {
-        throw new HttpException(
-          'Unauthorized',
-          HttpStatus.UNAUTHORIZED,
-          e
-        );
+        throw new HttpException('Unauthorized', HttpStatus.UNAUTHORIZED, e);
       } else if (e instanceof HttpException) {
         throw e;
       } else {

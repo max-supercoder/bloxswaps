@@ -20,44 +20,51 @@ export default function Header(): JSX.Element {
 
   return (
     <>
-      <header 
+      <header
         className="w-full fixed top-0 left-0 z-50"
         style={{
-          transition: 'max-width 0.3s ease-in-out'
+          transition: 'max-width 0.3s ease-in-out',
         }}
       >
-        <div 
-          className="h-16 fixed top-0 font-rubik z-40 w-full backdrop-blur-md flex items-center"
+        <div
+          className="h-16 fixed top-0 font-rubik z-40 w-full flex items-center border-b border-[#EA384D]/10 backdrop-blur-md"
           style={{
-            transition: 'background-color 0.3s ease-in-out'
+            transition: 'background-color 0.3s ease-in-out',
           }}
         >
-          <div className='w-full max-md:h-16 p-4 flex lg:space-x-0 items-center mx-auto justify-between gap-2 min-[912px]:px-4 lg:px-5 max-w-full'>
-            <div className='flex h-full items-center justify-start gap-[50px]'>
+          <div className="w-full max-md:h-16 p-4 flex lg:space-x-0 items-center mx-auto justify-between gap-2 min-[912px]:px-4 lg:px-5 max-w-full">
+            <div className="flex h-full items-center justify-start gap-[50px]">
               <Logo />
               <Navigation onDrawerClose={handleDrawerClose} />
             </div>
-            <div className='flex items-center gap-4'>
+            <div className="flex items-center gap-4">
               <UserSection />
-              <button onClick={onOpen} className='!min-w-0 w-fit h-fit p-0 min-[912px]:hidden block'>
-                <Image src={HamburgerMenu} className='object-cover min-h-6 min-w-6' alt='mob-menu-icon' />
+              <button
+                onClick={onOpen}
+                className="!min-w-0 w-fit h-fit p-0 min-[912px]:hidden block"
+              >
+                <Image
+                  src={HamburgerMenu}
+                  className="object-cover min-h-6 min-w-6"
+                  alt="mob-menu-icon"
+                />
               </button>
             </div>
           </div>
         </div>
       </header>
 
-      <ModalContainer 
-        isDrawerOpened={isOpen} 
-        onOpenChange={onOpen} 
-        onClose={onClose} 
-        classes='m-auto mt-0 bg-black'
+      <ModalContainer
+        isDrawerOpened={isOpen}
+        onOpenChange={onOpen}
+        onClose={onClose}
+        classes="m-auto mt-0 bg-black"
       >
-        <div className='flex w-full justify-between items-center p-4 border-b-1 border-[#161A26]'>
+        <div className="flex w-full justify-between items-center p-4 border-b-1 border-[#161A26]">
           <Logo />
           <UserSection />
         </div>
-        <div className='flex flex-col gap-4 p-4'>
+        <div className="flex flex-col gap-4 p-4">
           <Navigation onDrawerClose={handleDrawerClose} />
         </div>
       </ModalContainer>

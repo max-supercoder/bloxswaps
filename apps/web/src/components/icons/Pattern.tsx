@@ -1,6 +1,12 @@
-import * as React from "react"
-const Pattern = ({ color, className }: { color: string, className?: string }) => (
-  <svg xmlns="http://www.w3.org/2000/svg" width={120} height={148} fill="none" className={className}>
+import * as React from 'react';
+const Pattern = ({ color, className }: { color: string; className?: string }) => (
+  <svg
+    xmlns="http://www.w3.org/2000/svg"
+    width={120}
+    height={148}
+    fill="none"
+    className={className}
+  >
     <g filter={`url(#a${color})`} opacity={0.1}>
       <path
         fill={`url(#b${color})`}
@@ -33,12 +39,9 @@ const Pattern = ({ color, className }: { color: string, className?: string }) =>
       >
         <feFlood floodOpacity={0} result="BackgroundImageFix" />
         <feBlend in="SourceGraphic" in2="BackgroundImageFix" result="shape" />
-        <feGaussianBlur
-          result="effect1_foregroundBlur_1_65"
-          stdDeviation={2.027}
-        />
+        <feGaussianBlur result="effect1_foregroundBlur_1_65" stdDeviation={2.027} />
       </filter>
     </defs>
   </svg>
-)
-export default Pattern
+);
+export default Pattern;

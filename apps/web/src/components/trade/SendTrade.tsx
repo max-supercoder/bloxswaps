@@ -32,7 +32,7 @@ export default function SendTrade() {
       try {
         const res = await axios(
           // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
-          process.env.NEXT_PUBLIC_API_BASE_URI! + '/trustpilot',
+          process.env.NEXT_PUBLIC_API_BASE_URI! + '/trustpilot'
         );
         setTrustpilotData({
           numberOfReviews: res.data.numberOfReviews,
@@ -40,10 +40,7 @@ export default function SendTrade() {
         });
         // eslint-disable-next-line @typescript-eslint/no-explicit-any
       } catch (e: any) {
-        renderErrors(
-          'Error while fetching trustpilot badge data',
-          e?.message,
-        );
+        renderErrors('Error while fetching trustpilot badge data', e?.message);
       }
     };
 
@@ -52,47 +49,39 @@ export default function SendTrade() {
     }, []);
 
     return (
-      <div className='w-full h-full pt-2'>
-        <div className='w-full h-full flex items-center max-h-auto bg-login bg-cover min-[912px]:py-0 py-5'>
-          <div className='w-[75%] m-auto flex flex-col gap-3.5 items-center justify-center'>
+      <div className="w-full h-full pt-2">
+        <div className="w-full h-full flex items-center max-h-auto bg-login bg-cover min-[912px]:py-0 py-5">
+          <div className="w-[75%] m-auto flex flex-col gap-3.5 items-center justify-center">
             <Image
-              src='/svg/Logo.svg'
-              alt='bloxswaps-logo'
+              alt="bloxswaps-logo"
+              className="object-cover h-[20px] w-[117px]"
               height={117}
+              src="/svg/Logo.svg"
               width={20}
-              className='object-cover h-[20px] w-[117px]'
             />
-            <p className='text-center text-white text-[22px] font-bold font-rubik capitalize'>
+            <p className="text-center text-white text-[22px] font-bold font-rubik capitalize">
               Trade Your MM2 Weapons Instantly
             </p>
-            <p className='text-center text-white/70 text-sm font-normal font-rubik'>
-              Login to view your MM2 inventory. Select weapons
-              that you want to trade for your dream MM2 items.
-              Choose from thousands of items to receive instantly
-              from our bots inventory.{' '}
+            <p className="text-center text-white/70 text-sm font-normal font-rubik">
+              Login to view your MM2 inventory. Select weapons that you want to trade for your dream
+              MM2 items. Choose from thousands of items to receive instantly from our bots
+              inventory.{' '}
             </p>
-            <Link
-              href={`${process.env.NEXT_PUBLIC_API_BASE_URI}/auth/login`}
-            >
+            <Link href={`${process.env.NEXT_PUBLIC_API_BASE_URI}/auth/login`}>
               <Button
-                aria-label='sign in via roblox'
-                className='w-full py-[16px] bg-btn-grad border-[#fa4257] border-1 rounded-md shadow justify-center items-center flex'
+                aria-label="sign in via roblox"
+                className="w-full py-[16px] bg-btn-grad border-[#fa4257] border-1 rounded-md shadow justify-center items-center flex"
               >
-                <Image
-                  src={RobloxIcon}
-                  width={18}
-                  height={18}
-                  alt='roblox-logo'
-                />
-                <div className='text-white text-[13px] leading-4 font-semibold font-rubik'>
+                <Image alt="roblox-logo" height={18} src={RobloxIcon} width={18} />
+                <div className="text-white text-[13px] leading-4 font-semibold font-rubik">
                   Sign In via Roblox
                 </div>
               </Button>
             </Link>
-            <div className='flex items-center justify-center w-[75%]'>
+            <div className="flex items-center justify-center w-[75%]">
               <TrustPilotBadge
-                stars={trustpilotData.stars}
                 numberOfReviews={trustpilotData.numberOfReviews}
+                stars={trustpilotData.stars}
               />
             </div>
           </div>
@@ -102,21 +91,19 @@ export default function SendTrade() {
   };
 
   return (
-    <div className='h-full flex flex-col'>
-      <div className='flex-shrink-0'>
+    <div className="h-full flex flex-col">
+      <div className="flex-shrink-0">
         <OfferTradeCard
-          title='You Offer'
-          subtitle='Add the items you want to trade from your inventory.'
-          body='Browse your items on the left to start building your offer.'
+          body="Browse your items on the left to start building your offer."
+          subtitle="Add the items you want to trade from your inventory."
+          title="You Offer"
         />
       </div>
       {isLoggedIn !== 1 ? (
         <LogInView />
       ) : (
-        <div className='flex-1 pt-2'>
+        <div className="flex-1 pt-2">
           <TradeGrid
-            data={data}
-            onItemClick={handleUpdateSentItems}
             customFirstItem={
               <ImportCard
                 onClick={() => {
@@ -124,6 +111,8 @@ export default function SendTrade() {
                 }}
               />
             }
+            data={data}
+            onItemClick={handleUpdateSentItems}
           />
         </div>
       )}

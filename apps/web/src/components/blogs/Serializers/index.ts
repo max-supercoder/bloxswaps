@@ -7,18 +7,18 @@ import NextLink from './NextLink';
 import { SanityTable, SanityTableRow } from './Table';
 
 const serializers = {
-    types: {
-        image: Image,
-        block: Block,
-        table: SanityTable,
-        tableRow: SanityTableRow
-    },
-    marks: {
-        link: Link,
-        nextlink: NextLink
-    },
-    list: List,
-    listItem: ListItem
+  types: {
+    image: Image,
+    block: Block,
+    table: SanityTable,
+    tableRow: SanityTableRow,
+  },
+  marks: {
+    link: Link,
+    nextlink: NextLink,
+  },
+  list: List,
+  listItem: ListItem,
 };
 
 export default serializers;

@@ -1,5 +1,5 @@
-import { Item } from "@web/src/app/(translated)/[locale]/trade/client";
-import { createContext, ReactNode, useContext, useMemo, useState } from "react";
+import { Item } from '@web/src/app/(translated)/[locale]/trade/client';
+import { createContext, ReactNode, useContext, useMemo, useState } from 'react';
 
 type ProductsContextType = {
   selectedSendItems: Item[];
@@ -40,7 +40,7 @@ const ProductsContext = createContext<ProductsContextType>({
   },
   increaseSendItemQuantity: () => {
     //set
-  }
+  },
 });
 
 interface ProductsProviderProps {
@@ -52,16 +52,12 @@ export const ProductsProvider = ({ children }: ProductsProviderProps) => {
   const [selectedReceiveItems, setSelectedReceiveItems] = useState<Item[]>([]);
 
   const removeItemFromSendItems = (item: Item) => {
-    setSelectedSendItems(
-      () => selectedSendItems.filter((it) => it.title !== item.title)
-    );
-  }
+    setSelectedSendItems(() => selectedSendItems.filter((it) => it.title !== item.title));
+  };
 
   const removeItemFromReceiveItems = (item: Item) => {
-    setSelectedReceiveItems(
-      () => selectedReceiveItems.filter((it) => it.title !== item.title)
-    )
-  }
+    setSelectedReceiveItems(() => selectedReceiveItems.filter((it) => it.title !== item.title));
+  };
 
   const reduceSendItemQuantity = (item: Item) => {
     const localSelectedSendItems = [...selectedSendItems];
@@ -72,7 +68,7 @@ export const ProductsProvider = ({ children }: ProductsProviderProps) => {
       localSelectedSendItems.splice(index, 1);
     }
     setSelectedSendItems(localSelectedSendItems);
-  }
+  };
 
   const reduceReceiveItemQuantity = (item: Item) => {
     const localSelectedReceiveItems = [...selectedReceiveItems];
@@ -83,39 +79,41 @@ export const ProductsProvider = ({ children }: ProductsProviderProps) => {
       localSelectedReceiveItems.splice(index, 1);
     }
     setSelectedReceiveItems(localSelectedReceiveItems);
-  }
+  };
 
   const increaseSendItemQuantity = (item: Item) => {
     const localSelectedSendItems = [...selectedSendItems];
     const index = localSelectedSendItems.indexOf(item as Item);
     localSelectedSendItems[index].quantity = localSelectedSendItems[index].quantity + 1;
     setSelectedSendItems(localSelectedSendItems);
-  }
+  };
 
   const increaseReceiveItemQuantity = (item: Item) => {
     const localSelectedReceiveItems = [...selectedReceiveItems];
     const index = localSelectedReceiveItems.indexOf(item as Item);
     localSelectedReceiveItems[index].quantity = localSelectedReceiveItems[index].quantity + 1;
     setSelectedReceiveItems(localSelectedReceiveItems);
-  }
+  };
 
-  const contextValue: ProductsContextType = useMemo(() => ({
-    selectedSendItems,
-    setSelectedSendItems,
-    selectedReceiveItems,
-    setSelectedReceiveItems,
-    removeItemFromSendItems,
-    removeItemFromReceiveItems,
-    reduceSendItemQuantity,
-    reduceReceiveItemQuantity,
-    increaseReceiveItemQuantity,
-    increaseSendItemQuantity
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }), [selectedSendItems, selectedReceiveItems]);
+  const contextValue: ProductsContextType = useMemo(
+    () => ({
+      selectedSendItems,
+      setSelectedSendItems,
+      selectedReceiveItems,
+      setSelectedReceiveItems,
+      removeItemFromSendItems,
+      removeItemFromReceiveItems,
+      reduceSendItemQuantity,
+      reduceReceiveItemQuantity,
+      increaseReceiveItemQuantity,
+      increaseSendItemQuantity,
+      // eslint-disable-next-line react-hooks/exhaustive-deps
+    }),
+    [selectedSendItems, selectedReceiveItems]
+  );
 
   return <ProductsContext.Provider value={contextValue}>{children}</ProductsContext.Provider>;
-
-}
+};
 
 export const useProductsContext = () => {
   const context = useContext(ProductsContext);

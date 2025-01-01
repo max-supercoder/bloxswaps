@@ -5,11 +5,10 @@ const sanity = createClient({
   projectId: '2x9reaue',
   dataset: 'production',
   useCdn: true,
-  apiVersion: '2022-03-07'
+  apiVersion: '2022-03-07',
 });
 
 export default sanity;
-
 
 export async function getBlogList() {
   const blogs: { items: BlogInterface[]; total: number } = await sanity.fetch(

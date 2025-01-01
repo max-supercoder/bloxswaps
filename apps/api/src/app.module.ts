@@ -10,8 +10,8 @@ import { TradeModule } from './trade/trade.module';
 import { JWTRModule } from '@api/src/jwtr/jwtr.module';
 
 @Module({
-    imports: [JWTRModule, PrismaModule, TrpcModule, AuthModule, UserModule, TradeModule],
-    controllers: [AppController],
-    providers: [AppService, RobloxStrategy],
+  imports: [JWTRModule, PrismaModule, TrpcModule, AuthModule, UserModule, TradeModule],
+  controllers: [AppController],
+  providers: [AppService, RobloxStrategy],
 })
-export class AppModule { }
+export class AppModule {}

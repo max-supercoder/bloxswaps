@@ -1,33 +1,33 @@
 /* eslint-disable @typescript-eslint/no-empty-function */
-import { usePathname } from "@web/navigation";
-import renderErrors from "@web/src/utls/toast/renderError";
-import trpc from "@web/src/utls/trpc/trpc";
-import { deleteCookie, getCookie, setCookie } from "cookies-next";
-import { createContext, ReactNode, useContext, useEffect, useMemo, useState } from "react";
+import { usePathname } from '@web/navigation';
+import renderErrors from '@web/src/utls/toast/renderError';
+import trpc from '@web/src/utls/trpc/trpc';
+import { deleteCookie, getCookie, setCookie } from 'cookies-next';
+import { createContext, ReactNode, useContext, useEffect, useMemo, useState } from 'react';
 
 interface CurrentUser {
   robloxId: string;
   rank: string;
   robloxName: string;
   avatar: string;
-  name: string,
-  id: string,
-  robloxRank: string,
-  balance: number,
-  bannedOnRoblox?: boolean
+  name: string;
+  id: string;
+  robloxRank: string;
+  balance: number;
+  bannedOnRoblox?: boolean;
 }
 
 type AuthContextType = {
   currentUser?: CurrentUser | null;
   isLoggedIn: number;
   setLoggedIn: (loggedIn: number) => void;
-  refreshAuthContext?: () => void,
-  handleGetCurrentUser?: () => void
+  refreshAuthContext?: () => void;
+  handleGetCurrentUser?: () => void;
 };
 
 const AuthContext = createContext<AuthContextType>({
   isLoggedIn: -1,
-  setLoggedIn: () => { }
+  setLoggedIn: () => {},
 });
 
 interface AuthProviderProps {
@@ -40,7 +40,7 @@ export const AuthProvider = ({ children }: AuthProviderProps) => {
   const path = usePathname();
   const setLoggedIn = (value: number) => {
     setIsLoggedIn(value);
-  }
+  };
 
   const handleGetCurrentUser = async () => {
     try {
@@ -75,7 +75,6 @@ export const AuthProvider = ({ children }: AuthProviderProps) => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [path]);
 
-
   useEffect(() => {
     if (isLoggedIn === 0) {
       setCurrentUser(null);
@@ -85,19 +84,20 @@ export const AuthProvider = ({ children }: AuthProviderProps) => {
     }
   }, [isLoggedIn]);
 
-
-  const contextValue: AuthContextType = useMemo(() => ({
-    isLoggedIn,
-    setLoggedIn,
-    currentUser,
-    refreshAuthContext,
-    handleGetCurrentUser
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }), [isLoggedIn, currentUser]);
+  const contextValue: AuthContextType = useMemo(
+    () => ({
+      isLoggedIn,
+      setLoggedIn,
+      currentUser,
+      refreshAuthContext,
+      handleGetCurrentUser,
+      // eslint-disable-next-line react-hooks/exhaustive-deps
+    }),
+    [isLoggedIn, currentUser]
+  );
 
   return <AuthContext.Provider value={contextValue}>{children}</AuthContext.Provider>;
-
-}
+};
 
 export const useAuthContext = () => {
   const context = useContext(AuthContext);

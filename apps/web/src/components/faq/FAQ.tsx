@@ -8,44 +8,42 @@ export default function FAQ() {
   const content = [
     {
       question: t('FAQ.Q1'),
-      answer: t('FAQ.A1')
+      answer: t('FAQ.A1'),
     },
     {
       question: t('FAQ.Q2'),
-      answer: t('FAQ.A2')
+      answer: t('FAQ.A2'),
     },
     {
       question: t('FAQ.Q3'),
-      answer: t('FAQ.A3')
+      answer: t('FAQ.A3'),
     },
     {
       question: t('FAQ.Q4'),
-      answer: t('FAQ.A4')
-    }
+      answer: t('FAQ.A4'),
+    },
   ];
 
   return (
-
-    <div className='my-3'>
+    <div className="my-3">
       {/* <div style={{ marginTop: '-100px', paddingTop: '100px' }} /> */}
-      <Accordion className='p-0' showDivider={false}>
+      <Accordion className="p-0" showDivider={false}>
         {content.map((c, index) => (
           <AccordionItem
             key={`accordion-item-${index}`}
-            className='py-2 px-6 mb-2 bg-white/5 rounded-lg border-1 border-white/5'
+            className="py-2 px-6 mb-2 bg-white/5 rounded-lg border-1 border-white/5"
             aria-label={c.question}
             title={
-              <p itemProp='name' className='text-white/90 text-xl font-medium'>
+              <p itemProp="name" className="text-white/90 text-xl font-medium">
                 {c.question}
               </p>
             }
           >
             <p
-              itemProp='text'
-              className='text-white/70 text-lg whitespace-pre-line'
+              itemProp="text"
+              className="text-white/70 text-lg whitespace-pre-line"
               dangerouslySetInnerHTML={{ __html: t.raw(c.answer as any) }}
-            >
-            </p>
+            ></p>
           </AccordionItem>
         ))}
       </Accordion>

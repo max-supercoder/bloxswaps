@@ -19,8 +19,8 @@ const config = new ConfigService();
         return jwtr;
       },
     },
-    LocalJwtService
+    LocalJwtService,
   ],
   exports: ['JWTR', LocalJwtService],
 })
-export class JWTRModule { }
+export class JWTRModule {}

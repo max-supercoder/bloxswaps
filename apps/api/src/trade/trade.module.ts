@@ -4,6 +4,6 @@ import { TradeController } from './trade.controller';
 
 @Module({
   providers: [TradeService],
-  controllers: [TradeController]
+  controllers: [TradeController],
 })
 export class TradeModule {}

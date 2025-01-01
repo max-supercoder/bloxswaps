@@ -16,4 +16,4 @@ if (
 
 export function ReactScanInit(): React.ReactNode {
   return null;
-} 
+}

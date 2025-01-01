@@ -3,12 +3,12 @@
 import { hydrate } from '@web/src/utls/hydrate';
 import { useEffect } from 'react';
 
-const ToastClient = () => {
-    useEffect(() => {
-        hydrate();
-    }, []);
+const ToastClient = (): JSX.Element => {
+  useEffect(() => {
+    hydrate();
+  }, []);
 
-    return null;
+  return null;
 };
 
 export default ToastClient;

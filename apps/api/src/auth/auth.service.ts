@@ -9,13 +9,17 @@ export class AuthService {
   constructor(
     // private readonly jwtService: JwtService
     private readonly localJWTService: LocalJwtService
-  ) { }
+  ) {}
 
-  public async handleCreateRobloxOAuthAccessToken(robloxId: string, robloxUsername: string, rank: string): Promise<string | TokenResponse> {
+  public async handleCreateRobloxOAuthAccessToken(
+    robloxId: string,
+    robloxUsername: string,
+    rank: string
+  ): Promise<string | TokenResponse> {
     const payload: { robloxId: string; robloxUsername: string; rank: string } = {
       robloxId: robloxId.toString(),
       robloxUsername,
-      rank
+      rank,
     };
 
     const token: { code: number; data: string } = await this.localJWTService.sign(payload, '60m');
@@ -25,5 +29,4 @@ export class AuthService {
     }
     return token.data;
   }
-
 }

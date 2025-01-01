@@ -1,18 +1,18 @@
 import { InvalidatePayloadDTO } from '@api/src/dtos/auth/invalidate_payload.dto';
 import { SignJwtDTO } from '@api/src/dtos/auth/sign_jwt.dto';
 import { TokenPayloadDTO } from '@api/src/dtos/auth/token_payload.dto';
-import { handleSendError, handleSendFallbackError, handleSendWrittenData } from '@api/src/helper/responder';
-import { Inject, Injectable } from '@nestjs/common';
-import { UnauthorizedException } from '@nestjs/common';
-
+import {
+  handleSendError,
+  handleSendFallbackError,
+  handleSendWrittenData,
+} from '@api/src/helper/responder';
+import { Inject, Injectable, UnauthorizedException } from '@nestjs/common';
 
 @Injectable()
 export class LocalJwtService {
   private secret: string;
 
-  constructor(
-    @Inject('JWTR') private readonly jwtr: any,
-  ) {
+  constructor(@Inject('JWTR') private readonly jwtr: any) {
     this.secret = process.env.JWT_ACCESS_TOKEN_SECRET!;
   }
 
@@ -37,11 +37,7 @@ export class LocalJwtService {
     } catch (e: any) {
       if (e.expiredAt) {
         // destroy expired token
-        return await handleSendError(
-          { message: 'Expired' },
-          'Expired',
-          401
-        );
+        return await handleSendError({ message: 'Expired' }, 'Expired', 401);
       } else {
         throw new UnauthorizedException();
       }

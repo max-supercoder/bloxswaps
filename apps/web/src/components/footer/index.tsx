@@ -19,19 +19,21 @@ export default function Footer() {
 
   return (
     <footer>
-      <div className='text-white/80 relative w-full'>
-        <div className='flex w-full items-center justify-center h-max flex-col layout max-w-[1400px] mx-auto px-6'>
-          <div className='w-full flex justify-between gap-[5.6rem] py-16 flex-wrap lg:flex-nowrap'>
+      <div className="text-white/80 relative w-full">
+        <div className="flex w-full items-center justify-center h-max flex-col layout max-w-[1400px] mx-auto px-6">
+          <div className="w-full flex justify-between gap-[5.6rem] py-16 flex-wrap lg:flex-nowrap">
             {/* Flex container with negative margin to handle child padding */}
-            <div className='w-full md:max-w-[380px]'>
+            <div className="w-full md:max-w-[380px]">
               <div>
-                <Link href='/'>
-                  <Image src='/svg/logo.svg' alt="bloxswaps" width={135} height={56} />
+                <Link href="/">
+                  <Image src="/svg/logo.svg" alt="bloxswaps" width={135} height={56} />
                 </Link>
-                <p className='mt-[.625rem] text-base -tracking-[0.01rem] font-medium'>{description}</p>
+                <p className="mt-[.625rem] text-base -tracking-[0.01rem] font-medium">
+                  {description}
+                </p>
               </div>
             </div>
-            <div className='w-full flex justify-between flex-wrap xl:flex-nowrap gap-4 2xl:gap-20'>
+            <div className="w-full flex justify-between flex-wrap xl:flex-nowrap gap-4 2xl:gap-20">
               {/* Assuming FooterItems takes up 2 columns on large screens */}
               <FooterItems />
             </div>

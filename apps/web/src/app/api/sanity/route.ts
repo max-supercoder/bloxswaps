@@ -29,6 +29,10 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
   } catch (err) {
     // Could not revalidate. The stale page will continue to be shown until
     // this issue is fixed.
-    return NextResponse.json({ status: 500, revalidated: false, message: 'Error while revalidating' });
+    return NextResponse.json({
+      status: 500,
+      revalidated: false,
+      message: 'Error while revalidating',
+    });
   }
 }

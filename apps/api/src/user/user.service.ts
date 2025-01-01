@@ -1,39 +1,44 @@
 import { AuthService } from '@api/src/auth/auth.service';
 import { User } from '@api/src/entities/user.entity';
-import { handleSendData, handleSendFallbackError, handleSendNotFound, handleSendWrittenData } from '@api/src/helper/responder';
+import {
+  handleSendData,
+  handleSendFallbackError,
+  handleSendNotFound,
+  handleSendWrittenData,
+} from '@api/src/helper/responder';
 import { PrismaService } from '@api/src/prisma/prisma.service';
 import { Injectable } from '@nestjs/common';
 
 type RobloxResponse = {
-  needSetup: string
-  accessToken: string,
-  robloxUsername: string
-}
+  needSetup: string;
+  accessToken: string;
+  robloxUsername: string;
+};
 
 export type TokenResponse = {
   code: number;
   data: string;
-}
+};
 @Injectable()
 export class UserService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly authService: AuthService
-  ) { }
+  ) {}
 
   async handleRobloxOAuth({
     robloxUserId,
     robloxUsername,
-    avatar
-    // metadata //todo: user metadata -> browser and ip 
+    avatar,
+    // metadata //todo: user metadata -> browser and ip
   }: {
     robloxUserId: number;
     robloxUsername: string;
-    avatar?: string
+    avatar?: string;
     // metadata: UserMetadata;
   }) {
     const user = await this.prisma.user.findFirst({
-      where: { robloxId: robloxUserId.toString() }
+      where: { robloxId: robloxUserId.toString() },
     });
 
     if (!user) {
@@ -42,26 +47,34 @@ export class UserService {
           robloxId: robloxUserId.toString(),
           name: robloxUsername,
           rank: 0,
-          avatar
-        }
+          avatar,
+        },
       });
-      const accessToken: string | TokenResponse = await this.authService.handleCreateRobloxOAuthAccessToken(robloxUserId.toString(), robloxUsername, '0');
-      if (typeof (accessToken) !== 'string' && accessToken.code) {
+      const accessToken: string | TokenResponse =
+        await this.authService.handleCreateRobloxOAuthAccessToken(
+          robloxUserId.toString(),
+          robloxUsername,
+          '0'
+        );
+      if (typeof accessToken !== 'string' && accessToken.code) {
         return accessToken;
       }
 
       //@ts-ignore
       return await handleSendData('Success', { needSetup: 'true', accessToken, robloxUsername });
-    }
-    else if (user.avatar !== avatar) {
+    } else if (user.avatar !== avatar) {
       await this.prisma.user.update({
         where: { robloxId: robloxUserId.toString() },
-        data: { avatar }
-      })
+        data: { avatar },
+      });
     }
-    const accessToken = await this.authService.handleCreateRobloxOAuthAccessToken(user.robloxId, user.name, user.rank.toString());
+    const accessToken = await this.authService.handleCreateRobloxOAuthAccessToken(
+      user.robloxId,
+      user.name,
+      user.rank.toString()
+    );
     //if this is not a successful response
-    if (typeof (accessToken) !== 'string' && accessToken.code) {
+    if (typeof accessToken !== 'string' && accessToken.code) {
       return accessToken;
     }
 
@@ -69,14 +82,14 @@ export class UserService {
     return await handleSendData('Success', {
       needSetup: 'false',
       accessToken,
-      robloxUsername: user.name
+      robloxUsername: user.name,
     });
   }
 
   async handleGetBalance(user: User) {
     try {
       const userRecord = await this.prisma.user.findFirst({
-        where: { robloxId: user.robloxId }
+        where: { robloxId: user.robloxId },
       });
       if (!userRecord) {
         return await handleSendNotFound('User not found');
@@ -90,15 +103,15 @@ export class UserService {
   async handleCreateOrUpdateBalance(balance: number, user: User) {
     try {
       const userRecord = await this.prisma.user.findFirst({
-        where: { robloxId: user.robloxId }
+        where: { robloxId: user.robloxId },
       });
       if (!userRecord) {
         return await handleSendNotFound('User not found');
       }
       const updatedUser = await this.prisma.user.update({
         where: { robloxId: user.robloxId },
-        data: { balance }
-      })
+        data: { balance },
+      });
       return await handleSendWrittenData('Balance updated', updatedUser);
     } catch (e) {
       console.log('Error updating balance', e);
@@ -109,7 +122,7 @@ export class UserService {
   async findOne(id: string) {
     try {
       const user = await this.prisma.user.findFirst({
-        where: { robloxId: id }
+        where: { robloxId: id },
       });
       if (!user) {
         return await handleSendNotFound('User not found');

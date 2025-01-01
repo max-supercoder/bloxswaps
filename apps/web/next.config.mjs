@@ -16,47 +16,43 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
  */
 const bundleAnalyzerEnabled = env.ANALYZE === 'true';
 const config = withPlugins(
-    [
-        [withBundleAnalyzer({ enabled: bundleAnalyzerEnabled })],
-        withNextIntl(),
-        withMDX(),
-    ],
-    {
-        reactStrictMode: true,
-        experimental: { instrumentationHook: true, webpackBuildWorker: true },
-        images: {
-            remotePatterns: [{ protocol: 'https', hostname: 'cdn.sanity.io' }],
-        },
+  [[withBundleAnalyzer({ enabled: bundleAnalyzerEnabled })], withNextIntl(), withMDX()],
+  {
+    reactStrictMode: true,
+    experimental: { instrumentationHook: true, webpackBuildWorker: true },
+    images: {
+      remotePatterns: [{ protocol: 'https', hostname: 'cdn.sanity.io' }],
+    },
 
-        pageExtensions: ['js', 'jsx', 'mdx', 'ts', 'tsx'],
-        webpack: (webpackConfig, options) => {
-            if (options.isServer) webpackConfig.devtool = 'source-map';
-            webpackConfig.resolve.extensions.push(
-                '.mjs',
-                '.js',
-                '.jsx',
-                '.ts',
-                '.tsx',
-                '.cjs',
-                '.md',
-                '.mdx',
-                '.json'
-            );
-            webpackConfig.resolve.alias['@'] = path.resolve(__dirname, '.'); // If you've set an alias
-            webpackConfig.infrastructureLogging = {
-                level: 'error',
-            };
-            return webpackConfig;
-        },
-        async rewrites() {
-            return [
-                { source: '/healthz', destination: '/api/health' },
-                { source: '/api/healthz', destination: '/api/health' },
-                { source: '/health', destination: '/api/health' },
-                { source: '/ping', destination: '/api/health' },
-            ];
-        },
-    }
+    pageExtensions: ['js', 'jsx', 'mdx', 'ts', 'tsx'],
+    webpack: (webpackConfig, options) => {
+      if (options.isServer) webpackConfig.devtool = 'source-map';
+      webpackConfig.resolve.extensions.push(
+        '.mjs',
+        '.js',
+        '.jsx',
+        '.ts',
+        '.tsx',
+        '.cjs',
+        '.md',
+        '.mdx',
+        '.json'
+      );
+      webpackConfig.resolve.alias['@'] = path.resolve(__dirname, '.'); // If you've set an alias
+      webpackConfig.infrastructureLogging = {
+        level: 'error',
+      };
+      return webpackConfig;
+    },
+    async rewrites() {
+      return [
+        { source: '/healthz', destination: '/api/health' },
+        { source: '/api/healthz', destination: '/api/health' },
+        { source: '/health', destination: '/api/health' },
+        { source: '/ping', destination: '/api/health' },
+      ];
+    },
+  }
 );
 
 export default config;

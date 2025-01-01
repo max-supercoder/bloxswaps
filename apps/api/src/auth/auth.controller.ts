@@ -5,10 +5,7 @@ import { Response as ExpressResponse } from 'express';
 
 @Controller('auth')
 export class AuthController {
-
-  constructor(
-    private readonly userService: UserService
-  ) { }
+  constructor(private readonly userService: UserService) {}
 
   @UseGuards(RobloxAuthGuard)
   @Get('/login')
@@ -23,7 +20,7 @@ export class AuthController {
     const user = await this.userService.handleRobloxOAuth({
       robloxUserId: req.user.userId,
       robloxUsername: req.user.username,
-      avatar: req.user.picture
+      avatar: req.user.picture,
     });
 
     if (user.code !== 200) {
@@ -36,9 +33,9 @@ export class AuthController {
       );
     } catch (error) {
       console.error('Auth error:', error);
-      return res.redirect(`${process.env.LOGIN_REDIRECT}/en/login-redirect?error=Authentication failed`);
+      return res.redirect(
+        `${process.env.LOGIN_REDIRECT}/en/login-redirect?error=Authentication failed`
+      );
     }
   }
-
-
 }

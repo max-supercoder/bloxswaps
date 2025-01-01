@@ -10,7 +10,6 @@ import { JWTRModule } from '@api/src/jwtr/jwtr.module';
   imports: [JWTRModule, JwtModule, forwardRef(() => UserModule)],
   providers: [AuthService, JwtService],
   controllers: [AuthController],
-  exports: [AuthService]
-
+  exports: [AuthService],
 })
-export class AuthModule { }
+export class AuthModule {}

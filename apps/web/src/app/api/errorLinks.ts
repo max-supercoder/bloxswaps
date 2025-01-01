@@ -1,6 +1,6 @@
 export interface ErrorLink {
-    text: string;
-    link: string;
+  text: string;
+  link: string;
 }
 
 const links: Record<string, ErrorLink> = {};

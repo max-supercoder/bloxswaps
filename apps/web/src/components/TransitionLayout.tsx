@@ -1,6 +1,5 @@
 'use client';
 
-import PageTransition from '@web/src/components/PageTransition';
 import { usePathname } from 'next/navigation';
 import { ReactNode, useEffect, useState } from 'react';
 
@@ -18,9 +17,5 @@ export default function TransitionLayout({ children }: TransitionLayoutProps) {
     return () => clearTimeout(timer);
   }, [pathname]);
 
-  return (
-    <PageTransition key={pathname} isPresent={isPresent}>
-      {children}
-    </PageTransition>
-  );
-} 
+  return <>{children}</>;
+}

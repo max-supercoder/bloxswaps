@@ -1,4 +1,4 @@
-import * as React from "react"
+import * as React from 'react';
 const SortIcon = () => (
   <svg xmlns="http://www.w3.org/2000/svg" width={16} height={13} fill="none">
     <path
@@ -8,5 +8,5 @@ const SortIcon = () => (
       clipRule="evenodd"
     />
   </svg>
-)
-export default SortIcon
+);
+export default SortIcon;

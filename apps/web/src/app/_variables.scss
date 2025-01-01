@@ -8,11 +8,7 @@ $alt-background: #1c1a30;
 $secondary-alt-color: #1f1d36;
 $secondary-modal: #1b1a31;
 $main-blue: #2f3fde;
-$gradient: linear-gradient(
-    to bottom left,
-    $main-color,
-    $secondary-color
-); // main gradient
+$gradient: linear-gradient(to bottom left, $main-color, $secondary-color); // main gradient
 $text-main: #7c79a0;
 $text-secondary: #a9aaad;
 $text-alternate: #a6a3d7;
@@ -59,5 +55,5 @@ $header-height: 5rem;
 
 $header-height: 5rem;
 @media only screen and (max-width: $small-breakpoint) {
-    $header-height: 2rem;
+  $header-height: 2rem;
 }

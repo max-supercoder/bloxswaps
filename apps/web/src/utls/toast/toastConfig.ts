@@ -40,5 +40,5 @@ export const BloxswapsToastConfig: ToastOptions = {
     maxWidth: '420px',
     width: '100%',
     margin: '0px',
-  }
+  },
 };

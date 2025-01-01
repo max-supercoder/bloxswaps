@@ -1,46 +1,43 @@
 import { Accordion, AccordionItem, cn, Divider, Input, Slider } from '@nextui-org/react';
 import { ChangeEvent, useState } from 'react';
 
-
 export default function PriceSelector({ highestPrice }: { highestPrice: number }) {
   const [value, setValue] = useState<number[]>([0, highestPrice]);
 
   const handleChange = (newValue: number | number[]) => {
     if (!Array.isArray(newValue)) return;
-    
+
     setValue(newValue);
   };
 
   const handleInputChange = (type: 'min' | 'max') => (event: ChangeEvent<HTMLInputElement>) => {
     const newValue = parseFloat(event.target.value) || 0;
-    const updatedValue = type === 'min' 
-      ? [newValue, value[1]] 
-      : [value[0], newValue];
-    
+    const updatedValue = type === 'min' ? [newValue, value[1]] : [value[0], newValue];
+
     setValue(updatedValue);
   };
 
   return (
-    <Accordion defaultExpandedKeys={["1"]} className='!px-0 bg-transparent'>
-      <AccordionItem 
-        key="1" 
-        aria-label="Price" 
+    <Accordion defaultExpandedKeys={['1']} className="!px-0 bg-transparent">
+      <AccordionItem
+        key="1"
+        aria-label="Price"
         title="Price:"
-        className='mt-5 rounded-lg !shadow-none'
+        className="mt-5 rounded-lg !shadow-none"
         classNames={{
           heading: 'font-semibold text-xs leading-4',
           trigger: '!py-0 pb-2 justify-between data-[focus-visible=true]:outline-none',
           indicator: 'data-[open=true]:-rotate-90 transition',
           content: 'py-0 text-foreground-foreground text-left flex flex-col gap-2.5',
           title: 'text-white text-[14px] font-semibold font-rubik',
-          base: 'py-2.5 mt-5 w-full !bg-dark-blue-two !shadow-custom-light rounded-md px-4'
+          base: 'py-2.5 mt-5 w-full !bg-dark-blue-two !shadow-custom-light rounded-md px-4',
         }}
       >
-        <div className='mt-2.5 flex gap-2 items-center w-full justify-between max-w-full'>
+        <div className="mt-2.5 flex gap-2 items-center w-full justify-between max-w-full">
           <Input
-            id='min-input'
-            type='number'
-            placeholder='0'
+            id="min-input"
+            type="number"
+            placeholder="0"
             onChange={handleInputChange('min')}
             value={Math.round(value[0]).toString()}
             min={0}
@@ -48,21 +45,22 @@ export default function PriceSelector({ highestPrice }: { highestPrice: number }
             max={highestPrice}
             classNames={{
               base: 'bg-custom-gray rounded-md border border-grey text-white/80 font-rubik h-7 shadow-md',
-              input: '!outline-none border-transparent !focus:border-transparent !focus:ring-0 !border-0 placeholder:text-white h-7 !px-[0.5rem] text-sm',
+              input:
+                '!outline-none border-transparent !focus:border-transparent !focus:ring-0 !border-0 placeholder:text-white h-7 !px-[0.5rem] text-sm',
               innerWrapper: 'h-full',
-              inputWrapper: 'h-full min-h-7 pr-0'
+              inputWrapper: 'h-full min-h-7 pr-0',
             }}
             startContent={
-              <div className='pointer-events-none flex h-full items-center'>
-                <span className='text-white/80 text-sm font-rubik'>$</span>
+              <div className="pointer-events-none flex h-full items-center">
+                <span className="text-white/80 text-sm font-rubik">$</span>
               </div>
             }
           />
-          <Divider className='bg-white w-full max-w-2 h-[2px]' />
+          <Divider className="bg-white w-full max-w-2 h-[2px]" />
           <Input
-            id='max-input'
-            type='number'
-            placeholder='0'
+            id="max-input"
+            type="number"
+            placeholder="0"
             onChange={handleInputChange('max')}
             value={Math.round(value[1]).toString()}
             min={0}
@@ -70,13 +68,15 @@ export default function PriceSelector({ highestPrice }: { highestPrice: number }
             max={highestPrice}
             classNames={{
               base: 'bg-gray-900/40 rounded-md border border-slate-700 text-white/80 font-rubik h-7 shadow-md',
-              input: '!outline-none border-transparent !focus:border-transparent !focus:ring-0 !border-0 placeholder:text-white h-7 text-sm',
+              input:
+                '!outline-none border-transparent !focus:border-transparent !focus:ring-0 !border-0 placeholder:text-white h-7 text-sm',
               innerWrapper: 'h-full',
-              inputWrapper: 'h-full rounded-md min-h-7 pr-0 w-full border-1 border-[#FFFFFF05] shadow-input bg-[#191D2973]'
+              inputWrapper:
+                'h-full rounded-md min-h-7 pr-0 w-full border-1 border-[#FFFFFF05] shadow-input bg-[#191D2973]',
             }}
             startContent={
-              <div className='pointer-events-none flex h-full items-center'>
-                <span className='text-white/80 text-sm font-rubik'>$</span>
+              <div className="pointer-events-none flex h-full items-center">
+                <span className="text-white/80 text-sm font-rubik">$</span>
               </div>
             }
           />
@@ -89,15 +89,15 @@ export default function PriceSelector({ highestPrice }: { highestPrice: number }
           step={1}
           value={value}
           onChange={handleChange}
-          className='w-full transition-all'
+          className="w-full transition-all"
           showTooltip={true}
-          tooltipValueFormatOptions={{ style: "currency", currency: "USD" }}
+          tooltipValueFormatOptions={{ style: 'currency', currency: 'USD' }}
           classNames={{
             trackWrapper: 'w-full p-0',
             track: 'w-full px-0 bg-deep-blue/60 h-[6px] bg-[#323951] rounded-md border-x-0',
             filler: 'w-full bg-[#ea384d] transition-transform',
           }}
-          renderThumb={({index, ...props}) => (
+          renderThumb={({ index, ...props }) => (
             <div
               {...props}
               className="group relative p-1 top-1/2 bg-[#191D29] border-[#323951] shadow-xl rounded-full cursor-grab data-[dragging=true]:cursor-grabbing"
@@ -108,10 +108,10 @@ export default function PriceSelector({ highestPrice }: { highestPrice: number }
               <div className="absolute -inset-0.5 rounded-full bg-gradient-to-r from-[#EA384D] to-[#952f3b] opacity-15" />
               <span
                 className={cn(
-                  "transition-transform shadow-xl rounded-full w-2 h-2 block group-data-[dragging=true]:scale-[1.8] relative z-10 opacity-50",
+                  'transition-transform shadow-xl rounded-full w-2 h-2 block group-data-[dragging=true]:scale-[1.8] relative z-10 opacity-50',
                   index === 0
-                    ? "bg-gradient-to-br from-[#EA384D] to-[#952f3b] shadow-[0_0_25px_rgba(234,56,77,0.2)]" 
-                    : "bg-gradient-to-br from-[#952f3b] to-[#EA384D] shadow-[0_0_25px_rgba(234,56,77,0.2)]"
+                    ? 'bg-gradient-to-br from-[#EA384D] to-[#952f3b] shadow-[0_0_25px_rgba(234,56,77,0.2)]'
+                    : 'bg-gradient-to-br from-[#952f3b] to-[#EA384D] shadow-[0_0_25px_rgba(234,56,77,0.2)]'
                 )}
               />
             </div>
@@ -119,5 +119,5 @@ export default function PriceSelector({ highestPrice }: { highestPrice: number }
         />
       </AccordionItem>
     </Accordion>
-  )
+  );
 }

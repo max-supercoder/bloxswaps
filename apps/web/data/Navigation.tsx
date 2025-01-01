@@ -4,27 +4,27 @@ import LiveSupportIcon from '@web/src/components/icons/LiveSupportIcon';
 import TradeIcon from '@web/src/components/icons/TradeIcon';
 
 export const Header = (path: string) => {
-    return [
-        {
-            name: "Trade",
-            path: '/trade',
-            icon: <TradeIcon />,
-            isActive: path.includes('trade') ?? false,
-            perms: 0
-        },
-        {
-            name: "Live support",
-            path: '/',
-            icon: <LiveSupportIcon />,
-            isActive: path.includes('store') ?? false,
-            perms: 0
-        },
-        {
-            name: "FAQ",
-            path: '/#faq',
-            icon: <FAQIcon />,
-            isActive: path.includes('store') ?? false,
-            perms: 0
-        },
-    ];
+  return [
+    {
+      name: 'Trade',
+      path: '/trade',
+      icon: <TradeIcon />,
+      isActive: path.includes('trade') ?? false,
+      perms: 0,
+    },
+    {
+      name: 'Live support',
+      path: '/',
+      icon: <LiveSupportIcon />,
+      isActive: path.includes('store') ?? false,
+      perms: 0,
+    },
+    {
+      name: 'FAQ',
+      path: '/#faq',
+      icon: <FAQIcon />,
+      isActive: path.includes('store') ?? false,
+      perms: 0,
+    },
+  ];
 };

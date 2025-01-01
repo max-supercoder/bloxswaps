@@ -1,4 +1,4 @@
-import * as React from "react"
+import * as React from 'react';
 const ShoppingBag = () => (
   <svg xmlns="http://www.w3.org/2000/svg" width={15} height={16} fill="none">
     <path
@@ -8,5 +8,5 @@ const ShoppingBag = () => (
       clipRule="evenodd"
     />
   </svg>
-)
-export default ShoppingBag
+);
+export default ShoppingBag;

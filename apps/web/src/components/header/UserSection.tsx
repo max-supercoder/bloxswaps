@@ -22,7 +22,7 @@ export default function UserSection() {
   }, [refreshAuthContext]);
 
   return (
-    <div className='flex gap-2.5 items-center justify-center'>
+    <div className="flex gap-2.5 items-center justify-center">
       {currentUser && isLoggedIn === 1 && (
         <motion.div
           initial={{ opacity: 0, x: -20 }}
@@ -33,16 +33,16 @@ export default function UserSection() {
         </motion.div>
       )}
       {isLoggedIn === 0 && (
-        <Link 
+        <Link
           href={`${process.env.NEXT_PUBLIC_API_BASE_URI}/auth/login`}
-          className='min-[786px]:block hidden'
+          className="min-[786px]:block hidden"
         >
           <Button
-            aria-label='start-trade'
-            className='px-[18px] py-[11px] bg-btn-grad border-[#fa4257] border-1 rounded-md shadow justify-center items-center gap-[9px] inline-flex'
+            aria-label="start-trade"
+            className="px-[18px] py-[11px] bg-btn-grad border-[#fa4257] border-1 rounded-md shadow justify-center items-center gap-[9px] inline-flex"
           >
-            <Image src={RobloxIcon} width={18} height={18} alt='roblox-logo' />
-            <p className='text-white text-sm font-semibold font-rubik'>Start Trading</p>
+            <Image src={RobloxIcon} width={18} height={18} alt="roblox-logo" />
+            <p className="text-white text-sm font-semibold font-rubik">Start Trading</p>
           </Button>
         </Link>
       )}
@@ -64,14 +64,10 @@ export default function UserSection() {
         <div className="w-fit flex items-center justify-center gap-2">
           <div className="hidden min-[512px]:flex items-center justify-center gap-2">
             {currentUser?.avatar && (
-              <Avatar
-                src={currentUser.avatar}
-                size='md'
-                className='rounded-full'
-              />
+              <Avatar src={currentUser.avatar} size="md" className="rounded-full" />
             )}
             {currentUser?.robloxName && (
-              <p className='text-white text-[13px] font-semibold font-rubik'>
+              <p className="text-white text-[13px] font-semibold font-rubik">
                 {currentUser.robloxName}
               </p>
             )}
@@ -79,19 +75,21 @@ export default function UserSection() {
           <Popover placement="bottom">
             <PopoverTrigger>
               <Button
-                aria-label='logout'
+                aria-label="logout"
                 isIconOnly
-                className='hidden min-[512px]:block !min-w-0 w-fit h-fit p-2'
+                className="hidden min-[512px]:block !min-w-0 w-fit h-fit p-2"
               >
-                <LogOut color='#EA384D' className='w-[16.67px] h-[16.67px]' />
+                <LogOut color="#EA384D" className="w-[16.67px] h-[16.67px]" />
               </Button>
             </PopoverTrigger>
-            <PopoverContent className='bg-gradient-to-bl from-dark/40 to-black/5 backdrop-blur-sm'>
+            <PopoverContent className="bg-gradient-to-bl from-dark/40 to-black/5 backdrop-blur-sm">
               <div className="px-4 py-3">
-                <p className="text-sm font-medium text-foreground mb-2">Are you sure you want to logout?</p>
+                <p className="text-sm font-medium text-foreground mb-2">
+                  Are you sure you want to logout?
+                </p>
                 <div className="flex gap-2 justify-end">
-                  <Button 
-                    size="sm" 
+                  <Button
+                    size="sm"
                     className="bg-btn-grad border-[#fa4257] border-1"
                     onClick={handleLogout}
                   >
@@ -105,4 +103,4 @@ export default function UserSection() {
       )}
     </div>
   );
-} 
+}

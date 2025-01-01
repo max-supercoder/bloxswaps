@@ -13,7 +13,6 @@ import { TrpcService } from '@api/src/trpc/trpc.service';
   imports: [JWTRModule, PrismaModule, forwardRef(() => AuthModule), JwtModule],
   providers: [PrismaService, JwtService, TrpcService, UserService, UserRouter],
   exports: [UserService, UserRouter],
-  controllers: [UserController]
-
+  controllers: [UserController],
 })
-export class UserModule { }
+export class UserModule {}

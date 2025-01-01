@@ -11,186 +11,172 @@ import { memo, useCallback, useContext, useMemo } from 'react';
 import ItemActions from './ItemActions';
 
 interface IItemCard {
-    item: Item;
-    onClick?: (item: Item) => void;
-    isInOffer?: boolean;
-    isRight?: boolean;
+  item: Item;
+  onClick?: (item: Item) => void;
+  isInOffer?: boolean;
+  isRight?: boolean;
 }
 
 // Memoize static styles
 const baseCardStyles = {
-    base: 'relative group h-full w-full rounded-md transition-all duration-200 ease-in-out flex justify-start items-start py-[1.25px]',
-    right: 'pr-[1.25px]',
-    left: 'pl-[1.25px]'
+  base: 'relative group h-full w-full rounded-md transition-all duration-200 ease-in-out flex justify-start items-start py-[1.25px]',
+  right: 'pr-[1.25px]',
+  left: 'pl-[1.25px]',
 } as const;
 
 // Memoize the component
-export default memo(function ItemCard({
-    item,
-    onClick,
-    isInOffer,
-    isRight = false,
-}: IItemCard) {
-    const { gradient, radialGradient, typeColor, glowColors } = useMemo(() => 
-        getItemCardStylings(item.rarity),
-        [item.rarity]
-    );
+export default memo(function ItemCard({ item, onClick, isInOffer, isRight = false }: IItemCard) {
+  const { gradient, radialGradient, typeColor, glowColors } = useMemo(
+    () => getItemCardStylings(item.rarity),
+    [item.rarity]
+  );
 
-    const mirrorClass = useMemo(() => 
-        isRight ? 'scale-x-100' : '-scale-x-100',
-        [isRight]
-    );
+  const mirrorClass = useMemo(() => (isRight ? 'scale-x-100' : '-scale-x-100'), [isRight]);
 
-    const {
-        selectedReceiveItems,
-        selectedSendItems,
-        removeItemFromSendItems,
-        removeItemFromReceiveItems,
-        reduceSendItemQuantity,
-        reduceReceiveItemQuantity,
-        increaseReceiveItemQuantity,
-        increaseSendItemQuantity,
-    } = useContext(ProductsContext);
+  const {
+    selectedReceiveItems,
+    selectedSendItems,
+    removeItemFromSendItems,
+    removeItemFromReceiveItems,
+    reduceSendItemQuantity,
+    reduceReceiveItemQuantity,
+    increaseReceiveItemQuantity,
+    increaseSendItemQuantity,
+  } = useContext(ProductsContext);
 
-    // Memoize handlers
-    const handleRemoveItem = useCallback(() => {
-        if (isRight) {
-            removeItemFromReceiveItems(item);
-        } else {
-            removeItemFromSendItems(item);
-        }
-    }, [isRight, item, removeItemFromReceiveItems, removeItemFromSendItems]);
+  // Memoize handlers
+  const handleRemoveItem = useCallback(() => {
+    if (isRight) {
+      removeItemFromReceiveItems(item);
+    } else {
+      removeItemFromSendItems(item);
+    }
+  }, [isRight, item, removeItemFromReceiveItems, removeItemFromSendItems]);
 
-    const handleReduceQty = useCallback(() => {
-        if (isRight) {
-            reduceReceiveItemQuantity(item);
-        } else {
-            reduceSendItemQuantity(item);
-        }
-    }, [isRight, item, reduceReceiveItemQuantity, reduceSendItemQuantity]);
+  const handleReduceQty = useCallback(() => {
+    if (isRight) {
+      reduceReceiveItemQuantity(item);
+    } else {
+      reduceSendItemQuantity(item);
+    }
+  }, [isRight, item, reduceReceiveItemQuantity, reduceSendItemQuantity]);
 
-    const handleIncreaseQty = useCallback(() => {
-        if (isRight) {
-            increaseReceiveItemQuantity(item);
-        } else {
-            increaseSendItemQuantity(item);
-        }
-    }, [isRight, item, increaseReceiveItemQuantity, increaseSendItemQuantity]);
+  const handleIncreaseQty = useCallback(() => {
+    if (isRight) {
+      increaseReceiveItemQuantity(item);
+    } else {
+      increaseSendItemQuantity(item);
+    }
+  }, [isRight, item, increaseReceiveItemQuantity, increaseSendItemQuantity]);
 
-    const handleClick = useCallback(() => {
-        onClick?.(item);
-    }, [onClick, item]);
+  const handleClick = useCallback(() => {
+    onClick?.(item);
+  }, [onClick, item]);
 
-    // Memoize computed classes
-    const cardClassName = useMemo(() => {
-        return `${baseCardStyles.base} ${isRight ? baseCardStyles.left : baseCardStyles.right}`;
-    }, [isRight]);
+  // Memoize computed classes
+  const cardClassName = useMemo(() => {
+    return `${baseCardStyles.base} ${isRight ? baseCardStyles.left : baseCardStyles.right}`;
+  }, [isRight]);
 
-    const imageClassName = useMemo(() => 
-        `transition-transform duration-300 ease-in-out group-hover:scale-110 ${
-            isRight ? 'group-hover:rotate-12' : 'group-hover:-rotate-12'
-        } object-cover absolute`,
-        [isRight]
-    );
+  const imageClassName = useMemo(
+    () =>
+      `transition-transform duration-300 ease-in-out group-hover:scale-110 ${
+        isRight ? 'group-hover:rotate-12' : 'group-hover:-rotate-12'
+      } object-cover absolute`,
+    [isRight]
+  );
 
-    const titleClassName = useMemo(() => 
-        `font-semibold text-white ${
-            item.title.length > 12 ? 'text-xs' : 'text-sm'
-        }`,
-        [item.title.length]
-    );
+  const titleClassName = useMemo(
+    () => `font-semibold text-white ${item.title.length > 12 ? 'text-xs' : 'text-sm'}`,
+    [item.title.length]
+  );
 
-    const glowClassName = useMemo(() => 
-        `absolute inset-0 transition-all duration-300 ease-in-out opacity-10 group-hover:opacity-50 ${
-            isRight ? 'group-hover:rotate-[180deg]' : 'group-hover:-rotate-180'
-        } group-hover:blur-md ${mirrorClass}`,
-        [isRight, mirrorClass]
-    );
+  const glowClassName = useMemo(
+    () =>
+      `absolute inset-0 transition-all duration-300 ease-in-out opacity-10 group-hover:opacity-50 ${
+        isRight ? 'group-hover:rotate-[180deg]' : 'group-hover:-rotate-180'
+      } group-hover:blur-md ${mirrorClass}`,
+    [isRight, mirrorClass]
+  );
 
-    // Determine if this card should be eagerly loaded
-    const shouldPrioritize = useMemo(() => {
-        // Prioritize first few items or items in view
-        return isInOffer || (!onClick && item.quantity > 0);
-    }, [isInOffer, onClick, item.quantity]);
+  // Determine if this card should be eagerly loaded
+  const shouldPrioritize = useMemo(() => {
+    // Prioritize first few items or items in view
+    return isInOffer || (!onClick && item.quantity > 0);
+  }, [isInOffer, onClick, item.quantity]);
 
-    return (
+  return (
+    <div
+      key={`${item.title}-${item.rarity}`}
+      className={`${cardClassName} rounded-md overflow-hidden hover:cursor-pointer`}
+      onClick={handleClick}
+    >
+      <div className={`h-full w-full ${gradient} absolute inset-0 ${mirrorClass}`} />
+      <div className="relative rounded-md p-2 transition-all duration-200 ease-in-out h-full w-full bg-black">
         <div
-            key={`${item.title}-${item.rarity}`}
-            className={`${cardClassName} rounded-md overflow-hidden hover:cursor-pointer`}
-            onClick={handleClick}
-        >
-            <div className={`h-full w-full ${gradient} absolute inset-0 ${mirrorClass}`} />
-            <div className='relative rounded-md p-2 transition-all duration-200 ease-in-out h-full w-full bg-black'>
-                <div
-                    className={`absolute inset-0 rounded-md opacity-50 group-hover:opacity-100 will-change-[opacity] ${radialGradient} ${mirrorClass} h-full w-full`}
-                />
-                <div
-                    className={`absolute inset-0 rounded-md opacity-0 group-hover:opacity-100 will-change-[opacity] bg-gradient-to-bl ${gradient} ${mirrorClass} h-full w-full`}
-                />
-                <div
-                    className={`absolute inset-0 rounded-md opacity-65 group-hover:opacity-100 will-change-[opacity] ${gradient} ${mirrorClass} h-full w-full`}
-                />
+          className={`absolute inset-0 rounded-md opacity-50 group-hover:opacity-100 will-change-[opacity] ${radialGradient} ${mirrorClass} h-full w-full`}
+        />
+        <div
+          className={`absolute inset-0 rounded-md opacity-0 group-hover:opacity-100 will-change-[opacity] bg-gradient-to-bl ${gradient} ${mirrorClass} h-full w-full`}
+        />
+        <div
+          className={`absolute inset-0 rounded-md opacity-65 group-hover:opacity-100 will-change-[opacity] ${gradient} ${mirrorClass} h-full w-full`}
+        />
 
-                <div className='relative z-10 flex flex-col h-full w-full'>
-                    <div className='relative w-34 h-full'>
-                        <AnimatedImage
-                            src={item.image}
-                            alt={item.title}
-                            width={150}
-                            height={150}
-                            className={imageClassName}
-                            priority={shouldPrioritize}
-                            quality={65}
-                            animation="scale"
-                            prefetch={shouldPrioritize}
-                            containerClassName="h-full"
-                            shouldAnimate={!isInOffer}
-                        />
-                    </div>
-                    <div className='grid gap-0.5 p-2 place-items-start text-start text-ellipsis opacity-70'>
-                        <p className={`text-sm font-medium ${typeColor}`}>
-                            {item.type}
-                        </p>
-                        <h3 className={titleClassName}>
-                            {item.title}
-                        </h3>
-                        <p className='font-medium text-white text-sm'>
-                            ${item.price.toFixed(2)}
-                        </p>
-                    </div>
-                </div>
-                <div className={glowClassName}>
-                    <ItemGlow
-                        key={`${item.title}-${item.rarity}`}
-                        startColor={glowColors[0]}
-                        midColor={glowColors[1]}
-                        endColor={glowColors[2]}
-                    />
-                </div>
-            </div>
-            
-                <div className='absolute right-2 top-2'>
-                    <div className='flex gap-1 items-center justify-center'>
-                        <LayersIcon className='object-cover h-4 w-4 text-slate-500' />
-                        <p className='text-right text-slate-500 text-[12px] font-bold font-rubik'>
-                            {item.quantity}
-                        </p>
-                    </div>
-                </div>
-        
-            {isInOffer ? null : (
-                (isRight ? selectedReceiveItems : selectedSendItems).find(
-                    (items) => items.title === item.title
-                ) && (
-                    <ItemActions
-                        item={item}
-                        isRight={isRight}
-                        onIncrease={handleIncreaseQty}
-                        onDecrease={handleReduceQty}
-                        onRemove={handleRemoveItem}
-                    />
-                )
-            )}
+        <div className="relative z-10 flex flex-col h-full w-full">
+          <div className="relative w-34 h-full">
+            <AnimatedImage
+              src={item.image}
+              alt={item.title}
+              width={150}
+              height={150}
+              className={imageClassName}
+              priority={shouldPrioritize}
+              quality={65}
+              animation="scale"
+              prefetch={shouldPrioritize}
+              containerClassName="h-full"
+              shouldAnimate={!isInOffer}
+            />
+          </div>
+          <div className="grid gap-0.5 p-2 place-items-start text-start text-ellipsis opacity-70">
+            <p className={`text-sm font-medium ${typeColor}`}>{item.type}</p>
+            <h3 className={titleClassName}>{item.title}</h3>
+            <p className="font-medium text-white text-sm">${item.price.toFixed(2)}</p>
+          </div>
         </div>
-    );
+        <div className={glowClassName}>
+          <ItemGlow
+            key={`${item.title}-${item.rarity}`}
+            startColor={glowColors[0]}
+            midColor={glowColors[1]}
+            endColor={glowColors[2]}
+          />
+        </div>
+      </div>
+
+      <div className="absolute right-2 top-2">
+        <div className="flex gap-1 items-center justify-center">
+          <LayersIcon className="object-cover h-4 w-4 text-slate-500" />
+          <p className="text-right text-slate-500 text-[12px] font-bold font-rubik">
+            {item.quantity}
+          </p>
+        </div>
+      </div>
+
+      {isInOffer
+        ? null
+        : (isRight ? selectedReceiveItems : selectedSendItems).find(
+            (items) => items.title === item.title
+          ) && (
+            <ItemActions
+              item={item}
+              isRight={isRight}
+              onIncrease={handleIncreaseQty}
+              onDecrease={handleReduceQty}
+              onRemove={handleRemoveItem}
+            />
+          )}
+    </div>
+  );
 });
