@@ -37,40 +37,40 @@ export const getImageName = (game: string) => {
 
 const BlogCard = (blog: BlogInterface) => {
   return (
-    <Link href={`/blog/${blog.slug}`} className="block">
+    <Link className="block" href={`/blog/${blog.slug}`}>
       <Card
         disableRipple
-        as="div"
         isPressable
-        shadow="none"
+        as="div"
         classNames={{
           base: 'p-4 w-full bg-background-foreground gap-3 rounded-xl group h-[100%]',
           header: 'p-0 rounded-lg relative',
           body: 'p-0 flex flex-col gap-3',
           footer: 'p-0',
         }}
+        shadow="none"
       >
         <CardHeader>
           {blog.image ? (
             <div className="relative h-[222px] w-full flex items-center rounded-xl">
               <Image
+                alt={blog.title}
+                className="max-h-[222px] w-full object-cover rounded-xl absolute"
+                height={110}
+                quality={100}
                 src={urlFor(blog.image).url()}
                 width={110}
-                height={110}
-                className="max-h-[222px] w-full object-cover rounded-xl absolute"
-                quality={100}
-                alt={blog.title}
               />
             </div>
           ) : (
             <div className="h-[222px] bg-red-800/40 w-full flex items-center justify-center rounded-xl">
               <Image
-                width={100}
-                height={100}
-                src="/images/bloxswaps-mascot.png"
                 alt="bloxswaps-mascot"
                 className="h-full w-full object-cover absolute rounded-xl"
                 draggable={false}
+                height={100}
+                src="/images/bloxswaps-mascot.png"
+                width={100}
               />
             </div>
           )}

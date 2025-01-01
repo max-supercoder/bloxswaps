@@ -42,8 +42,6 @@ const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
     return (
       <button
         ref={ref}
-        type="button"
-        disabled={disabled}
         className={cn(
           'inline-flex items-center rounded font-medium',
           'focus-visible:ring-primary-500 focus:outline-none focus-visible:ring',
@@ -94,6 +92,8 @@ const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
             'relative text-transparent transition-none hover:text-transparent disabled:cursor-wait',
           className
         )}
+        disabled={disabled}
+        type="button"
         {...rest}
       >
         {isLoading && (
@@ -110,11 +110,11 @@ const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
         {LeftIcon && (
           <div className={cn([size === 'base' && 'mr-1', size === 'sm' && 'mr-1.5'])}>
             <LeftIcon
-              size="1em"
               className={cn(
                 [size === 'base' && 'md:text-md text-md', size === 'sm' && 'md:text-md text-sm'],
                 classNames?.leftIcon
               )}
+              size="1em"
             />
           </div>
         )}
@@ -122,11 +122,11 @@ const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
         {RightIcon && (
           <div className={cn([size === 'base' && 'ml-1', size === 'sm' && 'ml-1.5'])}>
             <RightIcon
-              size="1em"
               className={cn(
                 [size === 'base' && 'text-md md:text-md', size === 'sm' && 'md:text-md text-sm'],
                 classNames?.rightIcon
               )}
+              size="1em"
             />
           </div>
         )}

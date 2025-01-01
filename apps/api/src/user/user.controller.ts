@@ -1,15 +1,6 @@
-import {
-  Controller,
-  Get,
-  UseGuards,
-  Request,
-  Response,
-  Injectable,
-  Post,
-  Body,
-} from '@nestjs/common';
 import { AuthGuard as LocalAuthGuard } from '@api/src/auth/guard/auth.guard';
 import { UserService } from '@api/src/user/user.service';
+import { Body, Controller, Get, Post, Request, UseGuards } from '@nestjs/common';
 import { ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
 
 @Controller('user')

@@ -35,8 +35,6 @@ const IconButton = React.forwardRef<HTMLButtonElement, IconButtonProps>(
     return (
       <button
         ref={ref}
-        type="button"
-        disabled={disabled}
         className={cn(
           'inline-flex items-center justify-center rounded font-medium',
           'focus-visible:ring-primary-500 focus:outline-none focus-visible:ring',
@@ -82,6 +80,8 @@ const IconButton = React.forwardRef<HTMLButtonElement, IconButtonProps>(
             'relative text-transparent transition-none hover:text-transparent disabled:cursor-wait',
           className
         )}
+        disabled={disabled}
+        type="button"
         {...rest}
       >
         {isLoading && (
@@ -95,7 +95,7 @@ const IconButton = React.forwardRef<HTMLButtonElement, IconButtonProps>(
             <ImSpinner2 className="animate-spin" />
           </div>
         )}
-        {Icon && <Icon size="1em" className={cn(classNames?.icon)} />}
+        {Icon && <Icon className={cn(classNames?.icon)} size="1em" />}
       </button>
     );
   }

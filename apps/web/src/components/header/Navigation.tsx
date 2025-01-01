@@ -20,13 +20,13 @@ export default function Navigation({ onDrawerClose }: Props) {
       {navigationItems.map((item: any, index: number) => (
         <motion.div
           key={index}
-          initial={{ opacity: 0, x: -20 }}
           animate={{ opacity: 1, x: 0 }}
-          transition={{ duration: 0.3, delay: index * 0.1 }}
           className={joinClasses(
             'relative h-6 space-x-10',
             item.icon === null ? 'inline-flex md:hidden' : 'flex justify-center items-center'
           )}
+          initial={{ opacity: 0, x: -20 }}
+          transition={{ duration: 0.3, delay: index * 0.1 }}
         >
           <HeaderLink item={item} setIsDrawerOpened={onDrawerClose} />
         </motion.div>

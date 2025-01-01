@@ -84,17 +84,17 @@ const AnimatedImage = memo(
         {...(shouldAnimate ? animations[animation] : { animate: { opacity: 1 } })}
       >
         <Image
-          src={src}
           alt={alt}
-          width={width}
-          height={height}
+          className={className}
+          decoding={priority ? 'sync' : 'async'}
           fill={fill}
+          height={height}
+          loading={priority ? 'eager' : 'lazy'}
           priority={priority}
           quality={quality}
-          loading={priority ? 'eager' : 'lazy'}
-          decoding={priority ? 'sync' : 'async'}
-          className={className}
           sizes={`(max-width: 768px) ${width}px, ${width * 1.5}px`}
+          src={src}
+          width={width}
         />
       </motion.div>
     );

@@ -20,16 +20,16 @@ const textAnimation = {
 export default function Logo() {
   return (
     <LocaleLink
-      href="/"
       className="w-[150px] min-w-max min-[912px]:w-16 h-auto rtl:pr-2 flex items-center"
+      href="/"
     >
       <motion.div className="flex items-center gap-2">
         <motion.div {...logoAnimation}>
           <Image
-            src={Logo3D}
             priority
             alt="general-site-name"
             className="object-cover h-full w-full max-w-[30px]"
+            src={Logo3D}
           />
         </motion.div>
         <motion.div {...textAnimation} className="text-white font-bold text-xl">

@@ -24,19 +24,19 @@ const Features = () => {
       </p>
       <div className="mt-5 md:mt-8 grid grid-cols-1 md:grid-cols-3 gap-5">
         <FeatureItemCard
+          body={t('PAGES.LOOK_OUT.CONTENT_DESCRIPTION1')}
           index={1}
           title={t('PAGES.LOOK_OUT.CONTENT_HEADING1')}
-          body={t('PAGES.LOOK_OUT.CONTENT_DESCRIPTION1')}
         />
         <FeatureItemCard
+          body={t('PAGES.LOOK_OUT.CONTENT_DESCRIPTION2')}
           index={2}
           title={t('PAGES.LOOK_OUT.CONTENT_HEADING2')}
-          body={t('PAGES.LOOK_OUT.CONTENT_DESCRIPTION2')}
         />
         <FeatureItemCard
+          body={t('PAGES.LOOK_OUT.CONTENT_DESCRIPTION1')}
           index={3}
           title={t('PAGES.LOOK_OUT.CONTENT_HEADING3')}
-          body={t('PAGES.LOOK_OUT.CONTENT_DESCRIPTION1')}
         />
       </div>
       <p className="mt-5 text-center text-white/80 text-xl font-semibold font-rubik">

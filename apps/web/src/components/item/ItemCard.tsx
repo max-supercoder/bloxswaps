@@ -104,12 +104,17 @@ export default memo(function ItemCard({ item, onClick, isInOffer, isRight = fals
     // Prioritize first few items or items in view
     return isInOffer || (!onClick && item.quantity > 0);
   }, [isInOffer, onClick, item.quantity]);
-
   return (
-    <div
+    <button
       key={`${item.title}-${item.rarity}`}
       className={`${cardClassName} rounded-md overflow-hidden hover:cursor-pointer`}
+      tabIndex={0}
       onClick={handleClick}
+      onKeyDown={(e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          handleClick();
+        }
+      }}
     >
       <div className={`h-full w-full ${gradient} absolute inset-0 ${mirrorClass}`} />
       <div className="relative rounded-md p-2 transition-all duration-200 ease-in-out h-full w-full bg-black">
@@ -126,17 +131,17 @@ export default memo(function ItemCard({ item, onClick, isInOffer, isRight = fals
         <div className="relative z-10 flex flex-col h-full w-full">
           <div className="relative w-34 h-full">
             <AnimatedImage
-              src={item.image}
               alt={item.title}
-              width={150}
-              height={150}
+              animation="scale"
               className={imageClassName}
+              containerClassName="h-full"
+              height={150}
+              prefetch={shouldPrioritize}
               priority={shouldPrioritize}
               quality={65}
-              animation="scale"
-              prefetch={shouldPrioritize}
-              containerClassName="h-full"
               shouldAnimate={!isInOffer}
+              src={item.image}
+              width={150}
             />
           </div>
           <div className="grid gap-0.5 p-2 place-items-start text-start text-ellipsis opacity-70">
@@ -148,9 +153,9 @@ export default memo(function ItemCard({ item, onClick, isInOffer, isRight = fals
         <div className={glowClassName}>
           <ItemGlow
             key={`${item.title}-${item.rarity}`}
-            startColor={glowColors[0]}
-            midColor={glowColors[1]}
             endColor={glowColors[2]}
+            midColor={glowColors[1]}
+            startColor={glowColors[0]}
           />
         </div>
       </div>
@@ -170,13 +175,13 @@ export default memo(function ItemCard({ item, onClick, isInOffer, isRight = fals
             (items) => items.title === item.title
           ) && (
             <ItemActions
-              item={item}
               isRight={isRight}
-              onIncrease={handleIncreaseQty}
+              item={item}
               onDecrease={handleReduceQty}
+              onIncrease={handleIncreaseQty}
               onRemove={handleRemoveItem}
             />
           )}
-    </div>
+    </button>
   );
 });

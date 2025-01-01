@@ -31,19 +31,19 @@ export default function FAQ() {
         {content.map((c, index) => (
           <AccordionItem
             key={`accordion-item-${index}`}
-            className="py-2 px-6 mb-2 bg-white/5 rounded-lg border-1 border-white/5"
             aria-label={c.question}
+            className="py-2 px-6 mb-2 bg-white/5 rounded-lg border-1 border-white/5"
             title={
-              <p itemProp="name" className="text-white/90 text-xl font-medium">
+              <p className="text-white/90 text-xl font-medium" itemProp="name">
                 {c.question}
               </p>
             }
           >
             <p
-              itemProp="text"
               className="text-white/70 text-lg whitespace-pre-line"
               dangerouslySetInnerHTML={{ __html: t.raw(c.answer as any) }}
-            ></p>
+              itemProp="text"
+            />
           </AccordionItem>
         ))}
       </Accordion>

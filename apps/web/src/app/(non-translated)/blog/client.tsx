@@ -33,10 +33,10 @@ const Client = ({ featuredPost, posts }: IBlogClient) => {
             priority
             unoptimized
             alt="bg-hero"
-            height={100}
-            width={100}
-            src="/images/bloxswaps-bg.png"
             className="object-cover h-[98%] w-[100dvw] z-0"
+            height={100}
+            src="/images/bloxswaps-bg.png"
+            width={100}
           />
         </div>
       </div>
@@ -72,12 +72,12 @@ const HeroBlog = ({ blog }: { blog: BlogInterface }) => {
       {blog.image ? (
         <div className="relative h-[374px] w-full flex items-center rounded-xl">
           <Image
+            alt={blog.title}
+            className="h-[374px] w-full object-cover absolute rounded-xl"
+            height={210}
+            quality={100}
             src={urlFor(blog.image).url()}
             width={210}
-            height={210}
-            className="h-[374px] w-full object-cover absolute rounded-xl"
-            quality={100}
-            alt={blog.title}
           />
         </div>
       ) : (
@@ -115,7 +115,7 @@ const HeroBlog = ({ blog }: { blog: BlogInterface }) => {
           <h2 className="h2 gradient-text bg-redG line-clamp-3 text-ellipsis">{blog.title}</h2>
           <p className="subtitle text-foreground-foreground mt-2">{blog.short}</p>
         </div>
-        <Link href={`/blog/${blog.slug}`} passHref>
+        <Link passHref href={`/blog/${blog.slug}`}>
           <Button>Read article</Button>
         </Link>
       </div>

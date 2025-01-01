@@ -1,6 +1,6 @@
 import { Controller, Get } from '@nestjs/common';
-import { AppService } from './app.service';
 import * as cheerio from 'cheerio';
+import { AppService } from './app.service';
 
 @Controller()
 export class AppController {

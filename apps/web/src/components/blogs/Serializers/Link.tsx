@@ -5,10 +5,10 @@ export default function Link(props: SerializerProps) {
 
   return (
     <a
+      className="underline text-white"
       href={props.mark.href}
       rel={props.mark.nofollow ? 'nofollow noopener noreferrer' : 'noopener noreferrer'}
       target="_blank"
-      className="underline text-white"
     >
       {props.children}
     </a>

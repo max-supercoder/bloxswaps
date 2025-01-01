@@ -31,10 +31,10 @@ const Hero = () => {
             priority
             unoptimized
             alt="bg-hero"
-            height={100}
-            width={100}
-            src="/images/bloxswaps-bg.png"
             className="object-cover h-[98%] w-[100dvw] z-0"
+            height={100}
+            src="/images/bloxswaps-bg.png"
+            width={100}
           />
         </div>
       </div>
@@ -71,19 +71,19 @@ const Hero = () => {
             className="max-w-[600px] text-white/80 text-lg min-[912px]:text-xl font-medium mt-4 max-md:text-center font-sans z-50"
           >
             At BLOXSWAPS, we make trading fast, easy, and secure. Swap your on-site inventory with
-            our extensive stock instantly, hassle-free. Whether you're looking to upgrade, exchange,
-            or cash out, our platform offers seamless trades to ensure you get what you want, when
-            you want it. Start trading today!
+            our extensive stock instantly, hassle-free. Whether you&apos;re looking to upgrade,
+            exchange, or cash out, our platform offers seamless trades to ensure you get what you
+            want, when you want it. Start trading today!
           </motion.div>
         </div>
         <div className="w-full hidden min-[1180px]:block">
           <Image
-            width={640}
-            height={644}
-            src="/images/bloxswaps-mascot.png"
             alt="RoboticCharacter"
             className="select-none"
             draggable={false}
+            height={644}
+            src="/images/bloxswaps-mascot.png"
+            width={640}
           />
         </div>
       </div>

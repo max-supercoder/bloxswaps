@@ -20,15 +20,15 @@ export default function ItemImageWrapper({ itemImage, width, height, alt }: Prop
 
   return (
     <Image
-      src={imgSrc}
-      className="m-auto z-0 object-cover"
-      onError={() => setImgSrc(FallbackImage)}
-      alt={alt}
-      width={width}
-      height={height}
       priority
       unoptimized
+      alt={alt}
+      className="m-auto z-0 object-cover"
       draggable={false}
+      height={height}
+      src={imgSrc}
+      width={width}
+      onError={() => setImgSrc(FallbackImage)}
     />
   );
 }

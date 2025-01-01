@@ -40,13 +40,13 @@ export default function Header(): JSX.Element {
             <div className="flex items-center gap-4">
               <UserSection />
               <button
-                onClick={onOpen}
                 className="!min-w-0 w-fit h-fit p-0 min-[912px]:hidden block"
+                onClick={onOpen}
               >
                 <Image
-                  src={HamburgerMenu}
-                  className="object-cover min-h-6 min-w-6"
                   alt="mob-menu-icon"
+                  className="object-cover min-h-6 min-w-6"
+                  src={HamburgerMenu}
                 />
               </button>
             </div>
@@ -55,10 +55,10 @@ export default function Header(): JSX.Element {
       </header>
 
       <ModalContainer
-        isDrawerOpened={isOpen}
-        onOpenChange={onOpen}
-        onClose={onClose}
         classes="m-auto mt-0 bg-black"
+        isDrawerOpened={isOpen}
+        onClose={onClose}
+        onOpenChange={onOpen}
       >
         <div className="flex w-full justify-between items-center p-4 border-b-1 border-[#161A26]">
           <Logo />

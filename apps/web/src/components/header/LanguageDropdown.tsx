@@ -3,8 +3,8 @@ import { usePathname, useRouter } from '@web/navigation';
 import flags from '@web/src/data/Flags';
 import { Locale } from '@web/src/i18n';
 import { ChevronDown } from 'lucide-react';
-import Image from 'next/image';
 import { useLocale } from 'next-intl';
+import Image from 'next/image';
 
 export default function LanguageDropdown() {
   const pathname = usePathname();
@@ -28,9 +28,9 @@ export default function LanguageDropdown() {
           className="w-fit flex p-[11px] bg-grad-1 shadow-custom-light rounded-md cursor-pointer items-center justify-center"
         >
           <Image
-            src={currentFlag?.flag}
-            className="h-full w-full max-h-[18px] max-w-[18px]"
             alt={currentFlag?.locale || ''}
+            className="h-full w-full max-h-[18px] max-w-[18px]"
+            src={currentFlag?.flag}
           />
           <span className="text-white text-sm font-semibold font-rubik">
             {currentFlag?.name.substring(0, 3).toUpperCase()}
@@ -41,25 +41,25 @@ export default function LanguageDropdown() {
         </Button>
       </DropdownTrigger>
       <DropdownMenu
+        disallowEmptySelection
         aria-label="language-selector"
         className="overflow-auto max-h-96 bg-[#212c46] text-white border-1 border-white-12 rounded-lg"
-        disallowEmptySelection
         selectionMode="single"
         variant="flat"
       >
         {flags.map((locale) => (
           <DropdownItem
-            textValue={locale.name}
             key={locale.locale}
-            className="hover:bg-white/15"
             aria-label={locale.name}
+            className="hover:bg-white/15"
+            textValue={locale.name}
             onPress={() => changeLocale(locale.locale)}
           >
             <div className="flex items-center gap-2 my-0.5 md:my-1 w-full">
               <Image
-                src={locale.flag}
-                className="max-w-4 max-h-4 md:max-w-5 md:max-h-5"
                 alt={locale.locale}
+                className="max-w-4 max-h-4 md:max-w-5 md:max-h-5"
+                src={locale.flag}
               />
               <p className="text-white text-xs md:text-sm font-semibold leading-tight">
                 {locale.name}

@@ -2,8 +2,8 @@
 
 import { Link, usePathname } from '@web/navigation';
 import FooterItems from '@web/src/components/footer/FooterItems';
-import Image from 'next/image';
 import { useTranslations } from 'next-intl';
+import Image from 'next/image';
 
 // import Logo from '/svg/logo.svg';
 
@@ -26,7 +26,7 @@ export default function Footer() {
             <div className="w-full md:max-w-[380px]">
               <div>
                 <Link href="/">
-                  <Image src="/svg/logo.svg" alt="bloxswaps" width={135} height={56} />
+                  <Image alt="bloxswaps" height={56} src="/svg/logo.svg" width={135} />
                 </Link>
                 <p className="mt-[.625rem] text-base -tracking-[0.01rem] font-medium">
                   {description}

@@ -12,8 +12,6 @@ const TextButton = React.forwardRef<HTMLButtonElement, TextButtonProps>(
     return (
       <button
         ref={ref}
-        type="button"
-        disabled={buttonDisabled}
         className={cn(
           'button inline-flex items-center justify-center font-semibold',
           'focus-visible:ring-primary-500 focus:outline-none focus-visible:ring',
@@ -31,6 +29,8 @@ const TextButton = React.forwardRef<HTMLButtonElement, TextButtonProps>(
           'disabled:cursor-not-allowed disabled:brightness-105 disabled:hover:underline',
           className
         )}
+        disabled={buttonDisabled}
+        type="button"
         {...rest}
       >
         {children}
@@ -38,5 +38,7 @@ const TextButton = React.forwardRef<HTMLButtonElement, TextButtonProps>(
     );
   }
 );
+
+TextButton.displayName = 'TextButton';
 
 export default TextButton;

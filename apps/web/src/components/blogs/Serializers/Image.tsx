@@ -2,8 +2,8 @@
 
 import { SanityImageSource } from '@sanity/image-url/lib/types/types';
 import sanity from '@web/lib/sanity';
-import NextImage, { ImageProps } from 'next/image';
 import { useNextSanityImage } from 'next-sanity-image';
+import NextImage, { ImageProps } from 'next/image';
 
 import styles from '@web/src/styles/components/BlogComponents.module.scss';
 
@@ -29,15 +29,15 @@ export default function Image(props: ImageSerializerProps) {
         {imageProps && imageProps.src ? (
           <NextImage
             {...imageProps}
-            loader={undefined}
+            unoptimized
             alt={alt}
-            sizes="100vw"
+            loader={undefined}
             priority={props.priority}
+            sizes="100vw"
             style={{
               width: '100%',
               height: 'auto',
             }}
-            unoptimized
           />
         ) : (
           <p>Image Not Available</p>

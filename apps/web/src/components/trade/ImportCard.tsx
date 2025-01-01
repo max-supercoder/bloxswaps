@@ -13,13 +13,15 @@ export default function ImportCard({ onClick }: IImportCard) {
   const gradient = 'bg-gradient-to-tr from-bs-red/90 to-transparent';
   const radialGradient = 'bg-radial-gradient-red/10';
   const glowColors = ['#FF0000', '#D70308', '#AA0000'];
-
   return (
     <div
       className={clsx(
-        'w-full h-full min-h-[147.99px] relative overflow-hidden rounded-md cursor-pointer group py-[1.2px] pr-[1.2px]'
+        'w-full h-full min-h-[147.99px] relative overflow-hidden rounded-md group py-[1.2px] pr-[1.2px]'
       )}
+      role="button"
+      tabIndex={0}
       onClick={onClick}
+      onKeyDown={onClick}
     >
       <div className={`h-full w-full ${gradient} absolute inset-0`} />
 
@@ -43,26 +45,26 @@ export default function ImportCard({ onClick }: IImportCard) {
 
         <div className="w-full h-full relative z-10 flex flex-col m-auto items-center justify-center gap-2">
           <Image
-            src={RobloxImport}
             alt="roblox-import"
             className="object-contain h-12 w-12 transition-transform duration-300 ease-in-out group-hover:scale-110 group-hover:-rotate-45"
+            src={RobloxImport}
           />
           <p className="text-white text-xl leading-5 font-medium font-rubik text-center">
             Import Inventory
           </p>
         </div>
         <Image
-          src={RightTradeMascot}
           alt="right-trade-mascot"
           className="h-full w-full object-cover absolute inset-0 opacity-15"
+          src={RightTradeMascot}
         />
 
         <div className="absolute inset-0 transition-all duration-300 ease-in-out opacity-5 group-hover:opacity-30 group-hover:-rotate-180 group-hover:blur-md -scale-x-100">
           <ItemGlow
-            startColor={glowColors[0]}
-            midColor={glowColors[1]}
             endColor={glowColors[2]}
+            midColor={glowColors[1]}
             scale={0.8}
+            startColor={glowColors[0]}
           />
         </div>
       </div>

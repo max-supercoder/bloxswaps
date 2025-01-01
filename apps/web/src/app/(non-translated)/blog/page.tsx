@@ -25,8 +25,8 @@ const Index = async ({ searchParams }: { searchParams: { topic: string } }) => {
     <Client
       featuredPost={featuredPost}
       posts={initialPosts}
-      topics={topics !== undefined ? topics : []}
       topic={searchParams.topic}
+      topics={topics !== undefined ? topics : []}
     />
   );
 };

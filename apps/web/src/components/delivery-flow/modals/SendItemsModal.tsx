@@ -27,19 +27,19 @@ const BorderedCard = ({
 }) => {
   return (
     <Button
-      onClick={onSelect}
       aria-label={title}
       className="w-full p-4 bg-white/5 rounded-md border border-zinc-500 h-fit"
+      onClick={onSelect}
     >
       <div className="grid grid-cols-[40px_1fr_16px] items-center justify-center gap-2 w-full">
         <div className="w-10 h-10 bg-white/5 rounded-md justify-center items-center gap-[13.33px] inline-flex">
           <AnimatedImage
-            src={icon}
             alt={title}
-            width={20}
-            height={20}
-            className="object-cover w-5 h-5"
             animation="fade"
+            className="object-cover w-5 h-5"
+            height={20}
+            src={icon}
+            width={20}
           />
         </div>
         <div className="flex-col justify-start items-start gap-1.5 flex">
@@ -70,17 +70,17 @@ const ChooseLobby = ({
     <div className="w-full flex flex-col items-center justify-start gap-8">
       <div className="w-full flex gap-4 items-start flex-col">
         <BorderedCard
-          title="Join Private Lobby"
           description="Recommended for 13+ Players"
           icon={JoinLobbyIcon}
           isSelected={localSelectedIndex === 0}
+          title="Join Private Lobby"
           onSelect={() => setLocalSelectedIndex(0)}
         />
         <BorderedCard
-          title="Add Roblox BOT into Friends"
           description="Recommended for Under 13 Players"
           icon={AddRobloxIcon}
           isSelected={localSelectedIndex === 1}
+          title="Add Roblox BOT into Friends"
           onSelect={() => setLocalSelectedIndex(1)}
         />
       </div>
@@ -125,8 +125,8 @@ const JoinOrAdd = ({ onBack, onJoin, selectedIndex }: IJoinOrAdd) => {
         <div className="w-full flex-col justify-start items-start gap-1.5 flex">
           <p className="text-white text-sm font-semibold font-rubik ">How it works</p>
           <ol
-            type="1"
             className=" pl-4 list-decimal text-white/70 text-xs font-light font-rubik leading-[17px]"
+            type="1"
           >
             <li> Click “Roblox Bot” </li>
             <li> Send Friend Request </li>
@@ -135,10 +135,14 @@ const JoinOrAdd = ({ onBack, onJoin, selectedIndex }: IJoinOrAdd) => {
           {selectedIndex === 1 && (
             <div className="w-full mt-2 flex flex-col justify-center items-start gap-[6px]">
               <div className="px-2 py-[11px] justify-center items-center gap-2 grid grid-cols-[24px_1fr_16px] bg-btn-grad w-full rounded-lg">
-                <img
-                  className="w-6 h-6 rounded-full object-cover"
-                  src="https://via.placeholder.com/40x36"
-                />
+                {
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img
+                    alt="Bot avatar"
+                    className="w-6 h-6 rounded-full object-cover"
+                    src="https://via.placeholder.com/40x36"
+                  />
+                }
                 <p className="text-white text-[13px] font-semibold font-rubik">BLOXSWAP_BOT</p>
                 <ArrowRight height={16} width={16} />
               </div>
@@ -162,7 +166,9 @@ const JoinOrAdd = ({ onBack, onJoin, selectedIndex }: IJoinOrAdd) => {
           className="order-0 min-[786px]:order-1 w-full px-[18px] h-10 bg-btn-grad rounded-md shadow justify-center items-center flex"
           onClick={onJoin}
         >
-          <p className="text-white text-sm font-semibold font-rubik">I've sent Friend Request</p>
+          <p className="text-white text-sm font-semibold font-rubik">
+            I&apos;ve sent Friend Request
+          </p>
         </Button>
       </div>
     </div>
@@ -183,17 +189,17 @@ const SendItemsModal = memo(({ isDrawerOpened, onOpenChange, onClose }: ISendIte
 
   return (
     <ModalContainer
+      classes="flex justify-end min-[786px]:justify-center items-center relative max-w-max"
       isDrawerOpened={isDrawerOpened}
       onClose={onClose}
       onOpenChange={onOpenChange}
-      classes="flex justify-end min-[786px]:justify-center items-center relative max-w-max"
     >
       <div className="w-full max-w-auto min-[786px]:max-w-[570px] h-fit p-4 min-[786px]:p-6 bg-gray-900 rounded-lg flex-col justify-center items-start gap-8 flex">
         <div className="w-full grid justify-center items-start grid-cols-[1fr_22px] gap-4 min-[786px]:gap-16">
           <div className="flex-col justify-start items-start gap-3 flex">
             <p className="text-white text-lg font-bold font-rubik">Send Items</p>
             <p className="text-white/70 text-sm font-normal font-rubik">
-              We suggest 2 options to deposit. If one option doesn't work, try another one
+              We suggest 2 options to deposit. If one option doesn&apos;t work, try another one
             </p>
           </div>
           <Button
@@ -201,7 +207,7 @@ const SendItemsModal = memo(({ isDrawerOpened, onOpenChange, onClose }: ISendIte
             className="w-[22px] h-[22px] p-0 min-w-[22px]"
             onClick={onClose}
           >
-            <ArrowRight height={22} width={22} color="#ffffff" />
+            <ArrowRight color="#ffffff" height={22} width={22} />
           </Button>
         </div>
         {selectedIndex === -1 ? (

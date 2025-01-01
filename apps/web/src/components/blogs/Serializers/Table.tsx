@@ -2,7 +2,7 @@
 export const SanityTableRow = ({ row }: { row: { cells: string[] } }) => (
   <tr>
     {row.cells.map((cell: string, key: number) => (
-      <td className="border border-slate-700 px-[8px] text-sm text-[#a9aaad]" key={key}>
+      <td key={key} className="border border-slate-700 px-[8px] text-sm text-[#a9aaad]">
         {cell}
       </td>
     ))}
@@ -13,7 +13,7 @@ export const SanityTable = (props: any) => {
   const t = props.node.table;
   return (
     <table className="table-fixed w-full border-collapse border border-slate-500 my-2 over:border-spacing-2">
-      {t?.rows.map((row: any, key: number) => <SanityTableRow row={row} key={key} />)}
+      {t?.rows.map((row: any, key: number) => <SanityTableRow key={key} row={row} />)}
     </table>
   );
 };

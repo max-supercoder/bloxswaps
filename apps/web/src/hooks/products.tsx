@@ -107,8 +107,8 @@ export const ProductsProvider = ({ children }: ProductsProviderProps) => {
       reduceReceiveItemQuantity,
       increaseReceiveItemQuantity,
       increaseSendItemQuantity,
-      // eslint-disable-next-line react-hooks/exhaustive-deps
     }),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
     [selectedSendItems, selectedReceiveItems]
   );
 

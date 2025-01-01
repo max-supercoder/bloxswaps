@@ -1,5 +1,3 @@
-import React from 'react';
-
 interface WrappedTranslationProps {
   message: string;
   renderComponent: (messagePart: string) => JSX.Element;

@@ -26,7 +26,7 @@ module.exports = {
     '@typescript-eslint/no-explicit-any': 'off',
 
     // Example for 4-space indentation in server code:
-    indent: ['error', 4, { ignoredNodes: ['PropertyDefinition'], SwitchCase: 1 }],
+    // indent: ['error', 4, { ignoredNodes: ['PropertyDefinition'], SwitchCase: 1 }],
     // or remove the "indent" rule entirely if you prefer to let Prettier handle it
   },
 };

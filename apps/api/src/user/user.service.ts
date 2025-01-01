@@ -60,7 +60,6 @@ export class UserService {
         return accessToken;
       }
 
-      //@ts-ignore
       return await handleSendData('Success', { needSetup: 'true', accessToken, robloxUsername });
     } else if (user.avatar !== avatar) {
       await this.prisma.user.update({
@@ -78,7 +77,6 @@ export class UserService {
       return accessToken;
     }
 
-    //@ts-ignore
     return await handleSendData('Success', {
       needSetup: 'false',
       accessToken,

@@ -1,8 +1,7 @@
-import { Button, Divider, Modal, ModalContent, useDisclosure } from '@nextui-org/react';
+import { Button, Divider, Modal, ModalContent } from '@nextui-org/react';
 import PriceSelector from '@web/src/components/trade/PriceSelector';
 import RarityFilters from '@web/src/components/trade/RarityFilters';
 import { XIcon } from 'lucide-react';
-import React from 'react';
 
 interface Props {
   onOpen: () => void;
@@ -18,11 +17,11 @@ export default function MobileFilter({ onOpen, isDrawerOpened, onClose }: Props)
           <div className="w-full flex justify-between items-center p-4 border-b-1 border-[#161A26]">
             <p className="text-white text-lg font-bold font-rubik">Filters</p>
             <Button
-              onClick={onClose}
               aria-label={isDrawerOpened ? 'Close Menu' : 'Open Menu'}
               className="min-w-0 w-fit h-fit p-0"
+              onClick={onClose}
             >
-              <XIcon color="#FFFFFF" className="h-6 w-6" />
+              <XIcon className="h-6 w-6" color="#FFFFFF" />
             </Button>
           </div>
           <div className="flex flex-col items-center mt-4  w-full p-4">

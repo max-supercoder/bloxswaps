@@ -18,11 +18,10 @@ export default function PriceSelector({ highestPrice }: { highestPrice: number }
   };
 
   return (
-    <Accordion defaultExpandedKeys={['1']} className="!px-0 bg-transparent">
+    <Accordion className="!px-0 bg-transparent" defaultExpandedKeys={['1']}>
       <AccordionItem
         key="1"
         aria-label="Price"
-        title="Price:"
         className="mt-5 rounded-lg !shadow-none"
         classNames={{
           heading: 'font-semibold text-xs leading-4',
@@ -32,17 +31,10 @@ export default function PriceSelector({ highestPrice }: { highestPrice: number }
           title: 'text-white text-[14px] font-semibold font-rubik',
           base: 'py-2.5 mt-5 w-full !bg-dark-blue-two !shadow-custom-light rounded-md px-4',
         }}
+        title="Price:"
       >
         <div className="mt-2.5 flex gap-2 items-center w-full justify-between max-w-full">
           <Input
-            id="min-input"
-            type="number"
-            placeholder="0"
-            onChange={handleInputChange('min')}
-            value={Math.round(value[0]).toString()}
-            min={0}
-            step={1}
-            max={highestPrice}
             classNames={{
               base: 'bg-custom-gray rounded-md border border-grey text-white/80 font-rubik h-7 shadow-md',
               input:
@@ -50,22 +42,22 @@ export default function PriceSelector({ highestPrice }: { highestPrice: number }
               innerWrapper: 'h-full',
               inputWrapper: 'h-full min-h-7 pr-0',
             }}
+            id="min-input"
+            max={highestPrice}
+            min={0}
+            placeholder="0"
             startContent={
               <div className="pointer-events-none flex h-full items-center">
                 <span className="text-white/80 text-sm font-rubik">$</span>
               </div>
             }
+            step={1}
+            type="number"
+            value={Math.round(value[0]).toString()}
+            onChange={handleInputChange('min')}
           />
           <Divider className="bg-white w-full max-w-2 h-[2px]" />
           <Input
-            id="max-input"
-            type="number"
-            placeholder="0"
-            onChange={handleInputChange('max')}
-            value={Math.round(value[1]).toString()}
-            min={0}
-            step={1}
-            max={highestPrice}
             classNames={{
               base: 'bg-gray-900/40 rounded-md border border-slate-700 text-white/80 font-rubik h-7 shadow-md',
               input:
@@ -74,29 +66,32 @@ export default function PriceSelector({ highestPrice }: { highestPrice: number }
               inputWrapper:
                 'h-full rounded-md min-h-7 pr-0 w-full border-1 border-[#FFFFFF05] shadow-input bg-[#191D2973]',
             }}
+            id="max-input"
+            max={highestPrice}
+            min={0}
+            placeholder="0"
             startContent={
               <div className="pointer-events-none flex h-full items-center">
                 <span className="text-white/80 text-sm font-rubik">$</span>
               </div>
             }
+            step={1}
+            type="number"
+            value={Math.round(value[1]).toString()}
+            onChange={handleInputChange('max')}
           />
         </div>
 
         <Slider
-          isDisabled={highestPrice === 0}
-          minValue={0}
-          maxValue={highestPrice}
-          step={1}
-          value={value}
-          onChange={handleChange}
           className="w-full transition-all"
-          showTooltip={true}
-          tooltipValueFormatOptions={{ style: 'currency', currency: 'USD' }}
           classNames={{
             trackWrapper: 'w-full p-0',
             track: 'w-full px-0 bg-deep-blue/60 h-[6px] bg-[#323951] rounded-md border-x-0',
             filler: 'w-full bg-[#ea384d] transition-transform',
           }}
+          isDisabled={highestPrice === 0}
+          maxValue={highestPrice}
+          minValue={0}
           renderThumb={({ index, ...props }) => (
             <div
               {...props}
@@ -116,6 +111,11 @@ export default function PriceSelector({ highestPrice }: { highestPrice: number }
               />
             </div>
           )}
+          showTooltip={true}
+          step={1}
+          tooltipValueFormatOptions={{ style: 'currency', currency: 'USD' }}
+          value={value}
+          onChange={handleChange}
         />
       </AccordionItem>
     </Accordion>

@@ -20,7 +20,6 @@ const IconLink = React.forwardRef<HTMLAnchorElement, IconLinkProps>(
     return (
       <UnstyledLink
         ref={ref}
-        type="button"
         className={cn(
           'inline-flex items-center justify-center rounded font-medium',
           'focus-visible:ring-primary-500 focus:outline-none focus-visible:ring',
@@ -64,12 +63,15 @@ const IconLink = React.forwardRef<HTMLAnchorElement, IconLinkProps>(
           'disabled:cursor-not-allowed',
           className
         )}
+        type="button"
         {...rest}
       >
-        {Icon && <Icon size="1em" className={cn(classNames?.icon)} />}
+        {Icon && <Icon className={cn(classNames?.icon)} size="1em" />}
       </UnstyledLink>
     );
   }
 );
+
+IconLink.displayName = 'IconLink';
 
 export default IconLink;

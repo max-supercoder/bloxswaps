@@ -1,4 +1,4 @@
-import FAQ from '@web/src/components/faq/FAQ';
+import Faq from '@web/src/components/faq/FAQ';
 import { useTranslations } from 'next-intl';
 
 const FrequentlyQuestions = () => {
@@ -6,8 +6,8 @@ const FrequentlyQuestions = () => {
 
   return (
     <section
-      id="faq"
       className="mt-2 max-w-[1400px] px-10 md:px-4 mx-auto font-rubik overflow-hidden"
+      id="faq"
     >
       {/* <div className='pb-12 md:pb-20 max-w-[1400px] mx-auto'> */}
       <div className="flex flex-col">
@@ -16,7 +16,7 @@ const FrequentlyQuestions = () => {
             <h1 className="h2 mb-4 md:mb-1 text-white/80 font-rubik text-[40px] leading-normal font-extrabold">
               {t('FAQ.TITLE')}
             </h1>
-            <FAQ />
+            <Faq />
           </div>
         </main>
       </div>

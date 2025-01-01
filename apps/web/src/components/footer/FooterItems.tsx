@@ -5,8 +5,8 @@ import {
   TwitterIcon,
   YoutubeIcon,
 } from '@web/src/components/icons/SocialIcons';
-import Link from 'next/link';
 import { useTranslations } from 'next-intl';
+import Link from 'next/link';
 
 interface MenuItem {
   href: string;
@@ -84,7 +84,7 @@ export default function FooterItems() {
       {menuItems.map((menu, index) => {
         if (index !== 2) {
           return (
-            <div className={index === 1 ? 'pr-[30px] min-[912px]:pr-0' : ''} key={index}>
+            <div key={index} className={index === 1 ? 'pr-[30px] min-[912px]:pr-0' : ''}>
               <div className={`widget widget-menu w-max style-${index + 1}`}>
                 <h5 className="text-white text-xl font-semibold mb-5">
                   {index === 0
@@ -119,7 +119,7 @@ export default function FooterItems() {
           );
         }
         return (
-          <div className="w-full min-[912px]:w-max" key={index}>
+          <div key={index} className="w-full min-[912px]:w-max">
             <div
               className={`widget widget-menu w-full style-${index + 1} flex justify-between flex-row min-[912px]:flex-col gap-5 min-[912px]:gap-0`}
             >
@@ -127,7 +127,7 @@ export default function FooterItems() {
                 <h5 className="text-white text-xl font-semibold mb-5">{t('FOOTER.LABEL_4')}</h5>
                 <div className="flex items-center gap-2 md:gap-3 w-max max-w-[208px] flex-wrap">
                   {socialHandles.map((item, idx) => (
-                    <Link key={idx} href={item.link} className="group">
+                    <Link key={idx} className="group" href={item.link}>
                       <div className="w-10 h-10 bg-white/15 group-hover:bg-white/5 group-hover:shadow-2xl group-hover:drop-shadow-lg rounded-full flex items-center justify-center group-hover:-translate-y-0.5 transition-all border-1 border-transparent group-hover:border-brand-primary font-rubik">
                         {item.icon}
                       </div>

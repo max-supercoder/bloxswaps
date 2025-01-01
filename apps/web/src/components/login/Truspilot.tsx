@@ -1,5 +1,4 @@
 import { Star, StarHalf, StarIcon } from 'lucide-react';
-import React from 'react';
 
 interface ITrustPilot {
   level: string;
@@ -14,9 +13,9 @@ export default function Trustpilot({ level, stars, totalReviews }: ITrustPilot) 
         <p className="text-center text-white text-sm font-normal font-Rubik">{level} </p>
         {[1, 5].map((i) =>
           i < stars + 1 ? (
-            <StarIcon height={14} width={14} key={i} />
+            <StarIcon key={i} height={14} width={14} />
           ) : (
-            <StarHalf height={14} width={14} key={i} />
+            <StarHalf key={i} height={14} width={14} />
           )
         )}
       </div>
@@ -24,7 +23,7 @@ export default function Trustpilot({ level, stars, totalReviews }: ITrustPilot) 
         <p className="text-center text-white/50 text-[11px] font-normal font-rubik">
           {totalReviews} reviews on
         </p>
-        <Star height={12} width={12} className="mx-1" />
+        <Star className="mx-1" height={12} width={12} />
         <p className="text-center text-white/50 text-[11px] font-normal font-rubik">Trustpilot</p>
       </div>
     </div>

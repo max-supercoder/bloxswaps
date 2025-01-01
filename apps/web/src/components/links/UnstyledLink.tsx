@@ -19,7 +19,7 @@ const UnstyledLink = React.forwardRef<HTMLAnchorElement, UnstyledLinkProps>(
 
     if (!isNewTab) {
       return (
-        <Link href={href} ref={ref} className={className} {...rest} {...nextLinkProps}>
+        <Link ref={ref} className={className} href={href} {...rest} {...nextLinkProps}>
           {children}
         </Link>
       );
@@ -28,9 +28,9 @@ const UnstyledLink = React.forwardRef<HTMLAnchorElement, UnstyledLinkProps>(
     return (
       <a
         ref={ref}
-        target="_blank"
-        rel="noopener noreferrer"
         href={href}
+        rel="noopener noreferrer"
+        target="_blank"
         {...rest}
         className={cn('cursor-newtab', className)}
       >
@@ -39,5 +39,7 @@ const UnstyledLink = React.forwardRef<HTMLAnchorElement, UnstyledLinkProps>(
     );
   }
 );
+
+UnstyledLink.displayName = 'UnstyledLink';
 
 export default UnstyledLink;

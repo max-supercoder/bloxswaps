@@ -1,5 +1,4 @@
 import { Modal, ModalContent } from '@nextui-org/react';
-import React from 'react';
 
 interface ISendItemsModal {
   isDrawerOpened: boolean;
@@ -18,15 +17,15 @@ export default function ModalContainer({
 }: ISendItemsModal) {
   return (
     <Modal
-      isOpen={isDrawerOpened}
-      onOpenChange={onOpenChange}
-      onClose={onClose}
-      hideCloseButton={true}
+      backdrop="blur"
       classNames={{
         base: 'w-full max-w-full border-transparent outline-none',
         wrapper: 'w-full overflow-y-hidden',
       }}
-      backdrop="blur"
+      hideCloseButton={true}
+      isOpen={isDrawerOpened}
+      onClose={onClose}
+      onOpenChange={onOpenChange}
     >
       <ModalContent className={classes}>{children}</ModalContent>
     </Modal>
