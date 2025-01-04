@@ -8,7 +8,7 @@ const ToastClient = (): JSX.Element => {
     hydrate();
   }, []);
 
-  return null;
+  return <></>;
 };
 
 export default ToastClient;

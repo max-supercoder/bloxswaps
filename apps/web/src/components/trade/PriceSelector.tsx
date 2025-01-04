@@ -11,8 +11,9 @@ export default function PriceSelector({ highestPrice }: { highestPrice: number }
   };
 
   const handleInputChange = (type: 'min' | 'max') => (event: ChangeEvent<HTMLInputElement>) => {
-    const newValue = parseFloat(event.target.value) || 0;
-    const updatedValue = type === 'min' ? [newValue, value[1]] : [value[0], newValue];
+    const newValue = isNaN(parseFloat(event.target.value)) ? 0 : parseFloat(event.target.value);
+    const updatedValue =
+      type === 'min' ? [newValue ?? 0, value[1] ?? 0] : [value[0] ?? 0, newValue ?? 0];
 
     setValue(updatedValue);
   };
@@ -53,7 +54,7 @@ export default function PriceSelector({ highestPrice }: { highestPrice: number }
             }
             step={1}
             type="number"
-            value={Math.round(value[0]).toString()}
+            value={Math.round(value[0] ?? 0).toString()}
             onChange={handleInputChange('min')}
           />
           <Divider className="bg-white w-full max-w-2 h-[2px]" />
@@ -77,7 +78,7 @@ export default function PriceSelector({ highestPrice }: { highestPrice: number }
             }
             step={1}
             type="number"
-            value={Math.round(value[1]).toString()}
+            value={Math.round(value[1] ?? 0).toString()}
             onChange={handleInputChange('max')}
           />
         </div>

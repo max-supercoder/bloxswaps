@@ -6,8 +6,7 @@
     "packages/*"
   ],
   "scripts": {
-    "build": "next build",
-    "analyze": "ANALYZE=true next build",
+    "build": "turbo build",
     "dev": "turbo run dev --parallel",
     "lint": "turbo run lint",
     "start": "turbo run start",

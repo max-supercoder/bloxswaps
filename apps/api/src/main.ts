@@ -1,7 +1,8 @@
 /* eslint-disable turbo/no-undeclared-env-vars */
 import { NestFactory } from '@nestjs/core';
-import cookieParser from 'cookie-parser';
+import * as cookieParser from 'cookie-parser';
 import { config } from 'dotenv';
+import * as session from 'express-session';
 import { AppModule } from './app.module';
 config();
 
@@ -13,6 +14,15 @@ async function bootstrap() {
   });
 
   app.use(cookieParser());
+
+  app.use(
+    session({
+      secret: process.env.SESSION_SECRET || 'default_secret',
+      resave: false,
+      saveUninitialized: true,
+      cookie: { secure: process.env.NODE_ENV === 'production' },
+    })
+  );
 
   await app.listen(process.env.PORT || 3000);
 }

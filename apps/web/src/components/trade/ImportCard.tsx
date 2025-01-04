@@ -61,10 +61,10 @@ export default function ImportCard({ onClick }: IImportCard) {
 
         <div className="absolute inset-0 transition-all duration-300 ease-in-out opacity-5 group-hover:opacity-30 group-hover:-rotate-180 group-hover:blur-md -scale-x-100">
           <ItemGlow
-            endColor={glowColors[2]}
-            midColor={glowColors[1]}
+            endColor={glowColors[2] ?? ''}
+            midColor={glowColors[1] ?? ''}
             scale={0.8}
-            startColor={glowColors[0]}
+            startColor={glowColors[0] ?? ''}
           />
         </div>
       </div>

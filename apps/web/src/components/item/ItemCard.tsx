@@ -153,9 +153,9 @@ export default memo(function ItemCard({ item, onClick, isInOffer, isRight = fals
         <div className={glowClassName}>
           <ItemGlow
             key={`${item.title}-${item.rarity}`}
-            endColor={glowColors[2]}
-            midColor={glowColors[1]}
-            startColor={glowColors[0]}
+            endColor={glowColors[2] ?? ''}
+            midColor={glowColors[1] ?? ''}
+            startColor={glowColors[0] ?? ''}
           />
         </div>
       </div>

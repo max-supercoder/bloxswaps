@@ -10,7 +10,7 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 
 interface IBlogClient {
-  featuredPost: BlogInterface;
+  featuredPost: BlogInterface | undefined;
   posts: BlogInterface[];
   topic?: string;
   topics: TopicInterface[];

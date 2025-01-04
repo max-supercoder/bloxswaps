@@ -17,7 +17,7 @@ export default function UserSection() {
 
   const handleLogout = useCallback(() => {
     deleteCookie('bloxswaps');
-    refreshAuthContext();
+    refreshAuthContext!();
     window.location.reload();
   }, [refreshAuthContext]);
 

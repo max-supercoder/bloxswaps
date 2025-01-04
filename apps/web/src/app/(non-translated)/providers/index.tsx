@@ -4,6 +4,7 @@ import { NextUIProvider } from '@nextui-org/react';
 import { ReactScanInit } from '@web/src/components/ReactScanInit';
 import { AuthProvider } from '@web/src/hooks/auth';
 import { Locale } from '@web/src/i18n';
+import { queryClient, trpc, trpcClient } from '@web/src/lib/trpc';
 import { hydrate } from '@web/src/utls/hydrate';
 import { AnimatePresence } from 'framer-motion';
 import { AbstractIntlMessages, NextIntlClientProvider } from 'next-intl';
@@ -39,26 +40,28 @@ export default function Providers({ children, locale, messages }: ProvidersProps
   return (
     <>
       <ReactScanInit />
-      <NextIntlClientProvider
-        locale={locale}
-        messages={messages}
-        timeZone={Intl.DateTimeFormat().resolvedOptions().timeZone}
-      >
-        <NextUIProvider navigate={router.push}>
-          <AuthProvider>
-            <NextThemesProvider
-              disableTransitionOnChange
-              enableSystem
-              attribute="class"
-              defaultTheme="system"
-            >
-              <AnimatePresence mode="wait">
-                <div key={pathname}>{children}</div>
-              </AnimatePresence>
-            </NextThemesProvider>
-          </AuthProvider>
-        </NextUIProvider>
-      </NextIntlClientProvider>
+      <trpc.Provider client={trpcClient} queryClient={queryClient}>
+        <NextIntlClientProvider
+          locale={locale}
+          messages={messages}
+          timeZone={Intl.DateTimeFormat().resolvedOptions().timeZone}
+        >
+          <NextUIProvider navigate={router.push}>
+            <AuthProvider>
+              <NextThemesProvider
+                disableTransitionOnChange
+                enableSystem
+                attribute="class"
+                defaultTheme="system"
+              >
+                <AnimatePresence mode="wait">
+                  <div key={pathname}>{children}</div>
+                </AnimatePresence>
+              </NextThemesProvider>
+            </AuthProvider>
+          </NextUIProvider>
+        </NextIntlClientProvider>
+      </trpc.Provider>
       <ToastContainerNoSSR
         closeOnClick
         draggable

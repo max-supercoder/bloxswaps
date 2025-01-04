@@ -35,7 +35,7 @@ const TradeGrid = memo(function TradeGrid({
     }
 
     const dataIndex = customFirstItem ? index - 1 : index;
-    if (dataIndex >= data.length) return null;
+    if (dataIndex >= data.length || !data[dataIndex]) return null;
 
     const itemData = data[dataIndex];
 

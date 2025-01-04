@@ -62,10 +62,12 @@ export const ProductsProvider = ({ children }: ProductsProviderProps) => {
   const reduceSendItemQuantity = (item: Item) => {
     const localSelectedSendItems = [...selectedSendItems];
     const index = localSelectedSendItems.indexOf(item as Item);
-    if (localSelectedSendItems[index].quantity > 1)
-      localSelectedSendItems[index].quantity = localSelectedSendItems[index].quantity - 1;
-    else {
-      localSelectedSendItems.splice(index, 1);
+    if (index !== -1 && localSelectedSendItems[index]?.quantity !== undefined) {
+      if (localSelectedSendItems[index].quantity > 1) {
+        localSelectedSendItems[index].quantity -= 1;
+      } else {
+        localSelectedSendItems.splice(index, 1);
+      }
     }
     setSelectedSendItems(localSelectedSendItems);
   };
@@ -73,10 +75,12 @@ export const ProductsProvider = ({ children }: ProductsProviderProps) => {
   const reduceReceiveItemQuantity = (item: Item) => {
     const localSelectedReceiveItems = [...selectedReceiveItems];
     const index = localSelectedReceiveItems.indexOf(item as Item);
-    if (localSelectedReceiveItems[index].quantity > 1)
-      localSelectedReceiveItems[index].quantity = localSelectedReceiveItems[index].quantity - 1;
-    else {
-      localSelectedReceiveItems.splice(index, 1);
+    if (index !== -1 && localSelectedReceiveItems[index]?.quantity !== undefined) {
+      if (localSelectedReceiveItems[index].quantity > 1) {
+        localSelectedReceiveItems[index].quantity -= 1;
+      } else {
+        localSelectedReceiveItems.splice(index, 1);
+      }
     }
     setSelectedReceiveItems(localSelectedReceiveItems);
   };
@@ -84,14 +88,18 @@ export const ProductsProvider = ({ children }: ProductsProviderProps) => {
   const increaseSendItemQuantity = (item: Item) => {
     const localSelectedSendItems = [...selectedSendItems];
     const index = localSelectedSendItems.indexOf(item as Item);
-    localSelectedSendItems[index].quantity = localSelectedSendItems[index].quantity + 1;
+    if (index !== -1 && localSelectedSendItems[index]) {
+      localSelectedSendItems[index].quantity = localSelectedSendItems[index].quantity + 1;
+    }
     setSelectedSendItems(localSelectedSendItems);
   };
 
   const increaseReceiveItemQuantity = (item: Item) => {
     const localSelectedReceiveItems = [...selectedReceiveItems];
     const index = localSelectedReceiveItems.indexOf(item as Item);
-    localSelectedReceiveItems[index].quantity = localSelectedReceiveItems[index].quantity + 1;
+    if (index !== -1 && localSelectedReceiveItems[index]) {
+      localSelectedReceiveItems[index].quantity = localSelectedReceiveItems[index].quantity + 1;
+    }
     setSelectedReceiveItems(localSelectedReceiveItems);
   };
 

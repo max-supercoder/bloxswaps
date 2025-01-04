@@ -3,7 +3,6 @@ import Providers from '@web/src/app/(translated)/[locale]/providers';
 import Analytics from '@web/src/components/analytics';
 import Header from '@web/src/components/header';
 import LayoutContent from '@web/src/components/LayoutSync';
-import TransitionLayout from '@web/src/components/TransitionLayout';
 import { Locale, locales } from '@web/src/i18n';
 import generateSEO from '@web/src/utls/seo';
 import clsx from 'clsx';
@@ -89,9 +88,7 @@ export default async function GlobalLayout({ children, params: { locale } }: Pro
           <meta content="#000000" name="theme-color" />
         </head>
         <body dir={dir}>
-          <LayoutSync locale={locale}>
-            <TransitionLayout>{children}</TransitionLayout>
-          </LayoutSync>
+          <LayoutSync locale={locale}>{children}</LayoutSync>
           <div className="absolute inset-0 h-screen w-full pointer-events-none overflow-auto no-scrollbar">
             <div className="absolute inset-0 h-fit w-fit" id="portal-root" />
           </div>

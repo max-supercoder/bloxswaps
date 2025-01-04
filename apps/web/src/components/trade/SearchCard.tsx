@@ -17,7 +17,7 @@ import Image from 'next/image';
 import { useState } from 'react';
 
 interface Props {
-  isRight: boolean;
+  isRight: boolean | undefined;
   tabs: string[];
   activeTab: number;
   onTabChange: (tab: number) => void;

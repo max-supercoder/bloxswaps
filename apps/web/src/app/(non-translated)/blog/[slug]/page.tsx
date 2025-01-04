@@ -38,7 +38,8 @@ export async function generateMetadata({ params: { slug } }: BlogPostProps): Pro
       description: post?.short,
       images: `/api/blog/${post?.slug}/og.png?title=${encodeURIComponent(
         post?.title ?? ''
-      )}&image=${encodeURIComponent(post?.image ?? '')}&game=${post?.game}&tag=${post?.tags?.[0].title}&topic=${post?.topic}`,
+        // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
+      )}&image=${encodeURIComponent(post?.image ?? '')}&game=${post?.game}&tag=${post?.tags?.[0]!.title}&topic=${post?.topic}`,
     },
   });
 }

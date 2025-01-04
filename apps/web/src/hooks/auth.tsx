@@ -3,7 +3,7 @@ import { usePathname } from '@web/navigation';
 import renderErrors from '@web/src/utls/toast/renderError';
 import { deleteCookie, getCookie, setCookie } from 'cookies-next';
 import { createContext, ReactNode, useContext, useEffect, useMemo, useState } from 'react';
-import { trpcClient } from '../utls/trpc/trpc';
+import { trpc } from '../lib/trpc';
 
 interface CurrentUser {
   robloxId: string;
@@ -46,7 +46,18 @@ export const AuthProvider = ({ children }: AuthProviderProps) => {
     try {
       const bloxswaps = getCookie('bloxswaps');
       const json = JSON.parse(bloxswaps?.toString() ?? '{}');
-      const loggedInUser = await trpcClient.user.me.query();
+      const { data: loggedInUser, isError, isLoading } = trpc.user.getCurrentUser.useQuery();
+
+      if (isError) {
+        renderErrors('Error fetching user', 'Something went wrong while fetching user');
+        setLoggedIn(0);
+        return;
+      }
+
+      if (isLoading) {
+        setLoggedIn(-1);
+      }
+
       setCookie('bloxswaps', { ...json, user: loggedInUser }, { maxAge: 2592000 });
     } catch (err) {
       renderErrors('Error fetching user', 'Something went wrong while fetching user');

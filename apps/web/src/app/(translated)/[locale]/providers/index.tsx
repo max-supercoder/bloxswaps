@@ -4,6 +4,7 @@ import { NextUIProvider } from '@nextui-org/react';
 import { ReactScanInit } from '@web/src/components/ReactScanInit';
 import { AuthProvider } from '@web/src/hooks/auth';
 import { Locale } from '@web/src/i18n';
+import { queryClient, trpc, trpcClient } from '@web/src/lib/trpc';
 import { hydrate } from '@web/src/utls/hydrate';
 import { AnimatePresence } from 'framer-motion';
 import { AbstractIntlMessages, NextIntlClientProvider } from 'next-intl';
@@ -18,11 +19,9 @@ export interface ProvidersProps {
   messages: AbstractIntlMessages;
 }
 
-//importing toast dynamically to reduce bundle size
+// Dynamically import toast components to reduce bundle size
 const ToastContainerNoSSR = dynamic(
-  () => {
-    return import('react-toastify').then((toastify) => toastify.ToastContainer);
-  },
+  () => import('react-toastify').then((toastify) => toastify.ToastContainer),
   { ssr: false }
 );
 
@@ -33,47 +32,49 @@ export default function Providers({ children, locale, messages }: ProvidersProps
   const pathname = usePathname();
 
   useEffect(() => {
-    hydrate();
+    hydrate(); // Ensure hydrate is correctly implemented
   }, []);
 
   return (
     <>
       <ReactScanInit />
 
-      <NextIntlClientProvider
-        locale={locale}
-        messages={messages}
-        timeZone={Intl.DateTimeFormat().resolvedOptions().timeZone}
-      >
-        <NextUIProvider navigate={router.push}>
-          <AuthProvider>
-            <NextThemesProvider
-              disableTransitionOnChange
-              enableSystem
-              attribute="class"
-              defaultTheme="system"
-            >
-              <AnimatePresence mode="wait">
-                <div key={pathname}>{children}</div>
-              </AnimatePresence>
-            </NextThemesProvider>
-          </AuthProvider>
-        </NextUIProvider>
-      </NextIntlClientProvider>
+      <trpc.Provider client={trpcClient} queryClient={queryClient}>
+        <NextIntlClientProvider
+          locale={locale}
+          messages={messages}
+          timeZone={Intl.DateTimeFormat().resolvedOptions().timeZone}
+        >
+          <NextUIProvider navigate={router.push}>
+            <AuthProvider>
+              <NextThemesProvider
+                disableTransitionOnChange
+                enableSystem
+                attribute="class"
+                defaultTheme="system"
+              >
+                <AnimatePresence mode="wait">
+                  <div key={pathname}>{children}</div>
+                </AnimatePresence>
+              </NextThemesProvider>
+            </AuthProvider>
+          </NextUIProvider>
+        </NextIntlClientProvider>
 
-      <ToastContainerNoSSR
-        closeOnClick
-        draggable
-        pauseOnFocusLoss
-        pauseOnHover
-        autoClose={5000}
-        hideProgressBar={false}
-        newestOnTop={false}
-        position="bottom-right"
-        rtl={false}
-        theme="light"
-        transition={bounce}
-      />
+        <ToastContainerNoSSR
+          closeOnClick
+          draggable
+          pauseOnFocusLoss
+          pauseOnHover
+          autoClose={5000}
+          hideProgressBar={false}
+          newestOnTop={false}
+          position="bottom-right"
+          rtl={false}
+          theme="light"
+          transition={bounce}
+        />
+      </trpc.Provider>
     </>
   );
 }

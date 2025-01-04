@@ -4,13 +4,13 @@ interface WrappedTranslationProps {
 }
 
 export default function WrappedTranslation({ message, renderComponent }: WrappedTranslationProps) {
-  const [prefix, infix, postfix] = message.split('<>') as string[];
+  const [prefix, infix, postfix] = message.split('<>') as [string, string, string];
 
   return (
     <>
-      {prefix}
-      {renderComponent(infix)}
-      {postfix}
+      {prefix ?? ''}
+      {renderComponent(infix ?? '')}
+      {postfix ?? ''}
     </>
   );
 }
