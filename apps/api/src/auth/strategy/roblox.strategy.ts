@@ -4,6 +4,9 @@ import axios from 'axios';
 import * as passport from 'passport';
 import Strategy = require('passport-roblox');
 
+const MAX_RETRIES = 3;
+const RETRY_DELAY = 1000;
+
 @Injectable()
 export class RobloxStrategy extends PassportStrategy(Strategy, 'roblox') {
   private readonly logger = new Logger(RobloxStrategy.name);
@@ -25,32 +28,37 @@ export class RobloxStrategy extends PassportStrategy(Strategy, 'roblox') {
       customHeaders: {
         'User-Agent': 'BloxSwaps/1.0',
       },
-      timeout: 10000, // 10 second timeout
-      proxy: false, // Disable proxy to prevent connection issues
-      stateStore: {
-        store: (req: any, state: string, callback: (error: Error | null) => void) => {
-          this.logger.debug('Storing state in session:', state);
-          if (!req.session) {
-            return callback(new Error('No session available'));
+      timeout: 10000,
+      proxy: false,
+      async getOAuthAccessToken(code, params, callback) {
+        let retries = 0;
+        const attempt = async () => {
+          try {
+            const response = await axios.post(
+              this.tokenURL,
+              {
+                grant_type: 'authorization_code',
+                code,
+                redirect_uri: this.callbackURL,
+                client_id: this.clientID,
+                client_secret: this.clientSecret,
+              },
+              {
+                timeout: 10000,
+                headers: { 'User-Agent': 'BloxSwaps/1.0' },
+              }
+            );
+            callback(null, response.data.access_token, response.data.refresh_token, response.data);
+          } catch (error) {
+            if (error.code === 'ETIMEDOUT' && retries < MAX_RETRIES) {
+              retries++;
+              await new Promise((resolve) => setTimeout(resolve, RETRY_DELAY));
+              return attempt();
+            }
+            callback(error);
           }
-          req.session.oauth2state = state;
-          callback(null);
-        },
-        verify: (
-          req: any,
-          providedState: string,
-          callback: (error: Error | null, valid: boolean) => void
-        ) => {
-          this.logger.debug('Verifying state from session:', {
-            provided: providedState,
-            stored: req.session?.oauth2state,
-          });
-          if (!req.session?.oauth2state) {
-            return callback(new Error('No state in session'), false);
-          }
-          const valid = req.session.oauth2state === providedState;
-          callback(null, valid);
-        },
+        };
+        await attempt();
       },
     });
 

@@ -39,9 +39,17 @@ export const AuthProvider = ({ children }: AuthProviderProps) => {
   const [currentUser, setCurrentUser] = useState<CurrentUser | null>(null);
   const path = usePathname();
 
+  const bloxswapsCookie = getCookie('bloxswaps');
+
+  useEffect(() => {
+    if (!bloxswapsCookie) {
+      setIsLoggedIn(0);
+    }
+  }, [bloxswapsCookie]);
+
   const { isLoading } = trpc.user.getCurrentUser.useQuery(undefined, {
     retry: false,
-    enabled: path.split('/').pop() !== 'login-redirect',
+    enabled: !!bloxswapsCookie && path.split('/').pop() !== 'login-redirect',
     onError: (err) => {
       renderErrors('Error fetching user', err.message);
       setIsLoggedIn(0);
@@ -74,10 +82,10 @@ export const AuthProvider = ({ children }: AuthProviderProps) => {
   };
 
   useEffect(() => {
-    if (isLoading) {
+    if (isLoading && bloxswapsCookie) {
       setIsLoggedIn(-1);
     }
-  }, [isLoading]);
+  }, [isLoading, bloxswapsCookie]);
 
   useEffect(() => {
     if (isLoggedIn === 0) {
