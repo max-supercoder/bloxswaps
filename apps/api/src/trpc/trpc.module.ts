@@ -1,12 +1,17 @@
 import { Module } from '@nestjs/common';
-import { TrpcService } from './trpc.service';
-import { TrpcRouter } from './trpc.router';
-import { UserModule } from '@api/src/user/user.module';
-import { TRPCContext } from '@api/src/trpc/trpc-context';
+import { TRPCModule } from 'nestjs-trpc';
+import { AppContext } from './context/app.context';
+import { LoggerMiddleware } from './middleware/logger.midleware';
+import { TrpcPanelController } from './trpc-panel.controller';
 
 @Module({
-  imports: [UserModule],
-  controllers: [],
-  providers: [TrpcRouter, TrpcService, TRPCContext],
+  imports: [
+    TRPCModule.forRoot({
+      autoSchemaFile: '../../packages/trpc/src',
+      context: AppContext,
+    }),
+  ],
+  controllers: [TrpcPanelController],
+  providers: [LoggerMiddleware, AppContext],
 })
 export class TrpcModule {}
