@@ -1,6 +1,6 @@
 import { z } from 'zod';
 
-export const CurrentUserOutput = z.object({
+export const CurrentUserOutputSchema = z.object({
   id: z.string(),
   name: z.string(),
   avatar: z.string().nullable(),

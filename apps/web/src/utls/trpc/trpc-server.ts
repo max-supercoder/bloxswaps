@@ -1,4 +1,4 @@
-import { AppRouter } from '@api/src/trpc/trpc.router';
+import { AppRouter } from '@api/src/trpc/@generated/server';
 import { createTRPCProxyClient, httpBatchLink } from '@trpc/client';
 import { cookies } from 'next/headers';
 
