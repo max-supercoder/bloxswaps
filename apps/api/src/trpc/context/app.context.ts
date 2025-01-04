@@ -7,6 +7,7 @@ export class AppContext implements TRPCContext {
     return {
       req: opt.req,
       res: opt.res,
+      user: opt.req.user,
     };
   }
 }

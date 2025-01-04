@@ -10,7 +10,7 @@ import { TradeModule } from './trade/trade.module';
 import { UserModule } from './user/user.module';
 
 @Module({
-  imports: [JWTRModule, PrismaModule, TrpcModule, AuthModule, UserModule, TradeModule],
+  imports: [PrismaModule, JWTRModule, UserModule, AuthModule, TrpcModule, TradeModule],
   controllers: [AppController],
   providers: [AppService, RobloxStrategy],
 })

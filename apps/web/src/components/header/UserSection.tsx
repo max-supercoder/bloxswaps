@@ -15,6 +15,11 @@ import Balance from './Balance';
 export default function UserSection() {
   const { refreshAuthContext, currentUser, isLoggedIn } = useAuthContext();
 
+  console.log({
+    currentUser,
+    isLoggedIn,
+  });
+
   const handleLogout = useCallback(() => {
     deleteCookie('bloxswaps');
     refreshAuthContext!();

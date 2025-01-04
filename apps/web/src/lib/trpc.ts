@@ -7,14 +7,7 @@ import { getCookie } from 'cookies-next';
 
 export const trpc: CreateTRPCReact<AppRouter, unknown, null> = createTRPCReact<AppRouter>();
 
-export const queryClient = new QueryClient({
-  defaultOptions: {
-    queries: {
-      retry: 1,
-      refetchOnWindowFocus: false,
-    },
-  },
-});
+export const queryClient = new QueryClient();
 
 export const trpcClient = trpc.createClient({
   links: [
@@ -22,11 +15,20 @@ export const trpcClient = trpc.createClient({
       url: `${process.env.NEXT_PUBLIC_API_URL}/trpc`,
       headers() {
         const bloxswaps = getCookie('bloxswaps');
-        if (!bloxswaps) return {};
-        const json = JSON.parse(bloxswaps.toString());
-        return {
-          Authorization: `Bearer ${json?.accessToken ?? ''}`,
-        };
+
+        if (!bloxswaps) {
+          return {};
+        }
+
+        try {
+          const json = JSON.parse(bloxswaps.toString());
+          const headers = {
+            Authorization: `Bearer ${json?.accessToken ?? ''}`,
+          };
+          return headers;
+        } catch (e) {
+          return {};
+        }
       },
     }),
   ],

@@ -6,15 +6,15 @@ import { createContext, ReactNode, useContext, useEffect, useMemo, useState } fr
 import { trpc } from '../lib/trpc';
 
 interface CurrentUser {
-  robloxId: string;
+  robloxId: string | null;
   rank: string;
-  robloxName: string;
-  avatar: string;
+  robloxName: string | null;
+  avatar: string | null;
   name: string;
   id: string;
-  robloxRank: string;
+  robloxRank: string | null;
   balance: number;
-  bannedOnRoblox?: boolean;
+  bannedOnRoblox: boolean;
 }
 
 type AuthContextType = {
@@ -38,32 +38,27 @@ export const AuthProvider = ({ children }: AuthProviderProps) => {
   const [isLoggedIn, setIsLoggedIn] = useState<number>(-1);
   const [currentUser, setCurrentUser] = useState<CurrentUser | null>(null);
   const path = usePathname();
-  const setLoggedIn = (value: number) => {
-    setIsLoggedIn(value);
-  };
 
-  const handleGetCurrentUser = async () => {
-    try {
+  const { isLoading } = trpc.user.getCurrentUser.useQuery(undefined, {
+    retry: false,
+    enabled: path.split('/').pop() !== 'login-redirect',
+    onError: (err) => {
+      renderErrors('Error fetching user', err.message);
+      setIsLoggedIn(0);
+      setCurrentUser(null);
+      deleteCookie('bloxswaps');
+    },
+    onSuccess: (data) => {
       const bloxswaps = getCookie('bloxswaps');
       const json = JSON.parse(bloxswaps?.toString() ?? '{}');
-      const { data: loggedInUser, isError, isLoading } = trpc.user.getCurrentUser.useQuery();
+      setCookie('bloxswaps', { ...json, user: data }, { maxAge: 2592000 });
+      setCurrentUser(data);
+      setIsLoggedIn(1);
+    },
+  });
 
-      if (isError) {
-        renderErrors('Error fetching user', 'Something went wrong while fetching user');
-        setLoggedIn(0);
-        return;
-      }
-
-      if (isLoading) {
-        setLoggedIn(-1);
-      }
-
-      setCookie('bloxswaps', { ...json, user: loggedInUser }, { maxAge: 2592000 });
-    } catch (err) {
-      renderErrors('Error fetching user', 'Something went wrong while fetching user');
-      setLoggedIn(0);
-    }
-    refreshAuthContext();
+  const setLoggedIn = (value: number) => {
+    setIsLoggedIn(value);
   };
 
   const refreshAuthContext = () => {
@@ -79,12 +74,10 @@ export const AuthProvider = ({ children }: AuthProviderProps) => {
   };
 
   useEffect(() => {
-    if (path.split('/').pop() === 'login-redirect') {
-      return;
+    if (isLoading) {
+      setIsLoggedIn(-1);
     }
-    handleGetCurrentUser();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [path]);
+  }, [isLoading]);
 
   useEffect(() => {
     if (isLoggedIn === 0) {
@@ -101,8 +94,6 @@ export const AuthProvider = ({ children }: AuthProviderProps) => {
       setLoggedIn,
       currentUser,
       refreshAuthContext,
-      handleGetCurrentUser,
-      // eslint-disable-next-line react-hooks/exhaustive-deps
     }),
     [isLoggedIn, currentUser]
   );
