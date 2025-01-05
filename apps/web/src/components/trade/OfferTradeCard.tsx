@@ -149,7 +149,7 @@ export default function OfferTradeCard({
         }}
       />
       {!isRight && (
-        <div className="px-4 w-full block min-[1216px]:hidden bg-dark">
+        <div className="px-4 w-full block min-[1216px]:hidden bg-dark pb-2">
           <ToggleBar
             activeTab={activeTab}
             tabs={['My skins', 'All skins']}
