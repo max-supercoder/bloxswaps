@@ -21,13 +21,14 @@ type AuthContextType = {
   currentUser?: CurrentUser | null;
   isLoggedIn: number;
   setLoggedIn: (loggedIn: number) => void;
-  refreshAuthContext?: () => void;
+  refreshAuthContext: () => void;
   handleGetCurrentUser?: () => void;
 };
 
 const AuthContext = createContext<AuthContextType>({
   isLoggedIn: -1,
   setLoggedIn: () => {},
+  refreshAuthContext: () => {},
 });
 
 interface AuthProviderProps {
