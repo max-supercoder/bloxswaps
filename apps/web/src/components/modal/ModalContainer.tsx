@@ -1,4 +1,4 @@
-import { Modal, ModalContent } from '@nextui-org/react';
+import { cn, Modal, ModalContent, ModalSlots, SlotsToClasses } from '@nextui-org/react';
 
 interface ISendItemsModal {
   isDrawerOpened: boolean;
@@ -14,13 +14,16 @@ export default function ModalContainer({
   onOpenChange,
   onClose,
   children,
-}: ISendItemsModal) {
+  classNames,
+}: ISendItemsModal & {
+  classNames?: SlotsToClasses<ModalSlots>;
+}) {
   return (
     <Modal
       backdrop="blur"
       classNames={{
-        base: 'w-full max-w-full border-transparent outline-none',
-        wrapper: 'w-full overflow-y-hidden',
+        base: cn('w-full max-w-full border-transparent outline-none', classNames?.base),
+        wrapper: cn('w-full overflow-y-hidden', classNames?.wrapper),
       }}
       hideCloseButton={true}
       isOpen={isDrawerOpened}

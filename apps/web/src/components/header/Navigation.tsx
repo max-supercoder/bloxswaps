@@ -16,14 +16,16 @@ export default function Navigation({ onDrawerClose }: Props) {
   const navigationItems = useMemo(() => NavigationData(pathname), [pathname]);
 
   return (
-    <div className="hidden h-full items-center gap-9 text-sm font-medium leading-5 tracking-wider text-white min-[912px]:flex">
+    <div className="flex flex-col h-full items-start gap-4 lg:gap-9 text-sm font-medium leading-5 tracking-wider text-white lg:flex-row">
       {navigationItems.map((item: any, index: number) => (
         <motion.div
           key={index}
           animate={{ opacity: 1, x: 0 }}
           className={joinClasses(
             'relative h-6 space-x-10',
-            item.icon === null ? 'inline-flex md:hidden' : 'flex justify-center items-center'
+            item.icon === null
+              ? 'inline-flex md:hidden'
+              : 'flex items-start justify-start lg:justify-center lg:items-center'
           )}
           initial={{ opacity: 0, x: -20 }}
           transition={{ duration: 0.3, delay: index * 0.1 }}

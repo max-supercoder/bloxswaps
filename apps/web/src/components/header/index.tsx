@@ -33,12 +33,16 @@ export default function Header(): JSX.Element {
           }}
         >
           <div className="w-full max-md:h-16 p-4 flex lg:space-x-0 items-center mx-auto justify-between gap-2 min-[912px]:px-4 lg:px-5 max-w-full">
-            <div className="flex h-full items-center justify-start gap-[50px]">
+            <div className="h-full items-center justify-start gap-[50px] flex">
               <Logo />
-              <Navigation onDrawerClose={handleDrawerClose} />
+              <div className="hidden lg:flex items-center justify-start">
+                <Navigation onDrawerClose={handleDrawerClose} />
+              </div>
             </div>
             <div className="flex items-center gap-4">
-              <UserSection />
+              <div className="hidden lg:flex">
+                <UserSection />
+              </div>
               <button
                 className="!min-w-0 w-fit h-fit p-0 min-[912px]:hidden block"
                 onClick={onOpen}
@@ -55,16 +59,20 @@ export default function Header(): JSX.Element {
       </header>
 
       <ModalContainer
-        classes="m-auto mt-0 bg-black"
+        classNames={{
+          base: '!my-0 !mx-0 bg-gradient rounded-t-none rounded-b-2xl bg-gradient-to-b from-black to-black/70',
+          wrapper: 'items-start',
+          body: ' ',
+        }}
         isDrawerOpened={isOpen}
         onClose={onClose}
         onOpenChange={onOpen}
       >
-        <div className="flex w-full justify-between items-center p-4 border-b-1 border-[#161A26]">
+        <div className="flex w-full justify-between items-center p-4 border-b-1 border-[#161A26] ">
           <Logo />
           <UserSection />
         </div>
-        <div className="flex flex-col gap-4 p-4">
+        <div className="flex flex-col items-start justify-start gap-4 p-4 lg:hidden">
           <Navigation onDrawerClose={handleDrawerClose} />
         </div>
       </ModalContainer>
