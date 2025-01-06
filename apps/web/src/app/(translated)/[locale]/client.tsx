@@ -20,14 +20,18 @@ import {
   Users2,
 } from 'lucide-react';
 import Image from 'next/image';
+import batWingImage from 'public/images/batwing.png';
+import darkbringerImage from 'public/images/darkbringer.png';
+import vampiresAxe from 'public/images/vampiresAxe.png';
+import vampireGun from 'public/images/vampiresGun.png';
 
 const Client = () => {
   return (
     <div className="min-h-screen bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-[#EA384D]/20 via-[#0F121C] to-[#0F121C] relative -mt-16">
       <div className="relative z-10">
         {/* Hero Section */}
-        <section className="container mx-auto min-h-screen lg:min-h-max px-4 py-8 sm:py-12 md:py-16 lg:py-24">
-          <div className="flex min-h-[100dvh] lg:min-h-max justify-center lg:grid lg:grid-cols-2 gap-6 md:gap-8 items-center h-full">
+        <section className="container mx-auto lg:min-h-max px-36 py-8 sm:py-12 md:py-16 lg:pt-24 lg:pb-0">
+          <div className="flex lg:min-h-max justify-center lg:grid lg:grid-cols-2 gap-6 md:gap-8 items-center h-full max-h-[650px]">
             <motion.div
               animate={{ opacity: 1, x: 0 }}
               className="space-y-4 sm:space-y-6"
@@ -66,28 +70,193 @@ const Client = () => {
 
             <motion.div
               animate={{ opacity: 1, scale: 1 }}
-              className="relative hidden  lg:block h-0 lg:h-[700px]"
+              className="relative hidden lg:block h-0 lg:h-[700px]"
               initial={{ opacity: 0, scale: 0.9 }}
-              transition={{ duration: 0.5 }}
+              transition={{ duration: 0.8, ease: 'easeOut' }}
             >
               <div className="absolute inset-0 bg-[linear-gradient(270deg,_#EA384D_0%,_rgba(9,_11,_18,_0.00)_67%)] opacity-20 blur-3xl rounded-full" />
+              <motion.div
+                animate={{
+                  y: [-10, 10],
+                  rotate: [40, 50],
+                  scale: [1, 1.05, 1],
+                }}
+                className="absolute top-1/4 right-[60%]"
+                initial={{ y: 0, rotate: 45, scale: 1 }}
+                transition={{
+                  y: {
+                    duration: 4,
+                    repeat: Infinity,
+                    repeatType: 'reverse',
+                    ease: 'easeInOut',
+                  },
+                  rotate: {
+                    duration: 6,
+                    repeat: Infinity,
+                    repeatType: 'reverse',
+                    ease: 'easeInOut',
+                  },
+                  scale: {
+                    duration: 8,
+                    repeat: Infinity,
+                    repeatType: 'reverse',
+                    ease: 'easeInOut',
+                  },
+                }}
+              >
+                <div className="relative">
+                  <div className="absolute inset-0 bg-[#EA384D]/10 blur-xl rounded-full animate-pulse" />
+                  <Image
+                    alt="Batwing"
+                    className="w-48 h-48 object-contain relative z-10 drop-shadow-[0_0_15px_rgba(234,173,56,0.46)]"
+                    src={batWingImage}
+                  />
+                </div>
+              </motion.div>
+              <motion.div
+                animate={{
+                  y: [10, -10],
+                  rotate: [35, 25],
+                  scale: [1, 1.05, 1],
+                }}
+                className="absolute top-[45%] right-[12%]"
+                initial={{ y: 0, rotate: -130, scaleX: -1 }}
+                transition={{
+                  y: {
+                    duration: 4.5,
+                    repeat: Infinity,
+                    repeatType: 'reverse',
+                    ease: 'easeInOut',
+                  },
+                  rotate: {
+                    duration: 7,
+                    repeat: Infinity,
+                    repeatType: 'reverse',
+                    ease: 'easeInOut',
+                  },
+                  scale: {
+                    duration: 9,
+                    repeat: Infinity,
+                    repeatType: 'reverse',
+                    ease: 'easeInOut',
+                  },
+                }}
+              >
+                <div className="relative">
+                  <div className="absolute inset-0 bg-[#EA384D]/10 blur-xl rounded-full animate-pulse " />
+                  <Image
+                    alt="Darkbringer"
+                    className="w-48 h-48 object-contain relative z-10 drop-shadow-[0_0_15px_rgba(234,173,56,0.46)]"
+                    src={darkbringerImage}
+                  />
+                </div>
+              </motion.div>
+              <motion.div
+                animate={{
+                  y: [-10, 10],
+                  rotate: [0, -15],
+                  scale: [1, 1.05, 1],
+                }}
+                className="absolute top-1/4 right-1/4 translate-x-16"
+                initial={{ y: 0, rotate: -40, scaleX: -1 }}
+                transition={{
+                  y: {
+                    duration: 5,
+                    repeat: Infinity,
+                    repeatType: 'reverse',
+                    ease: 'easeInOut',
+                  },
+                  rotate: {
+                    duration: 8,
+                    repeat: Infinity,
+                    repeatType: 'reverse',
+                    ease: 'easeInOut',
+                  },
+                  scale: {
+                    duration: 10,
+                    repeat: Infinity,
+                    repeatType: 'reverse',
+                    ease: 'easeInOut',
+                  },
+                }}
+              >
+                <div className="relative">
+                  <div className="absolute inset-0 bg-[#EA384D]/10 blur-xl rounded-full animate-pulse" />
+                  <Image
+                    alt="Vampires Axe"
+                    className="w-48 h-48 object-contain relative z-10 drop-shadow-[0_0_15px_rgba(234,173,56,0.46)]"
+                    src={vampiresAxe}
+                  />
+                </div>
+              </motion.div>
+              <motion.div
+                animate={{
+                  y: [-10, 10],
+                  rotate: [-40, -60],
+                  scale: [1, 1.05, 1],
+                }}
+                className="absolute top-1/2 right-[50%]"
+                initial={{ y: 0, rotate: 40, scale: 1 }}
+                transition={{
+                  y: {
+                    duration: 4.8,
+                    repeat: Infinity,
+                    repeatType: 'reverse',
+                    ease: 'easeInOut',
+                  },
+                  rotate: {
+                    duration: 7.5,
+                    repeat: Infinity,
+                    repeatType: 'reverse',
+                    ease: 'easeInOut',
+                  },
+                  scale: {
+                    duration: 9.5,
+                    repeat: Infinity,
+                    repeatType: 'reverse',
+                    ease: 'easeInOut',
+                  },
+                }}
+              >
+                <div className="relative">
+                  <div className="absolute inset-0 bg-[#EA384D]/10 blur-xl rounded-full animate-pulse" />
+                  <Image
+                    alt="Vampire Gun"
+                    className="w-48 h-48 object-contain relative z-10 drop-shadow-[0_0_15px_rgba(234,173,56,0.46)]"
+                    src={vampireGun}
+                  />
+                </div>
+              </motion.div>
             </motion.div>
           </div>
         </section>
 
         {/* Stats Section */}
         <section className="border-y border-[#EA384D]/10 bg-[#0F121C]/70 backdrop-blur-md">
-          <div className="container mx-auto px-4 py-8 sm:py-12">
-            <div className="grid grid-cols-1 xs:grid-cols-2 md:grid-cols-4 gap-4 sm:gap-6 md:gap-8">
-              <StatisticCard icon={HeadphonesIcon} label="Live Support" value="24/7" />
-              <StatisticCard delay={0.1} icon={Package} label="Available Items" value={50000} />
+          <div className="container mx-auto px-4 py-6 sm:py-8">
+            <div className="grid grid-cols-1 xs:grid-cols-2 md:grid-cols-4 gap-3 sm:gap-4">
+              <StatisticCard compact icon={HeadphonesIcon} label="Live Support" value="24/7" />
               <StatisticCard
+                compact
+                delay={0.1}
+                icon={Package}
+                label="Available Items"
+                value={50000}
+              />
+              <StatisticCard
+                compact
                 delay={0.2}
                 icon={BarChart3}
                 label="Completed Trades"
                 value={2000000}
               />
-              <StatisticCard delay={0.3} icon={Users2} label="Active Users" value={200000} />
+              <StatisticCard
+                compact
+                delay={0.3}
+                icon={Users2}
+                label="Active Users"
+                value={200000}
+              />
             </div>
           </div>
         </section>
