@@ -1,6 +1,7 @@
 'use client';
 
 import { NextUIProvider } from '@nextui-org/react';
+import { QueryClientProvider } from '@tanstack/react-query';
 import { ReactScanInit } from '@web/src/components/ReactScanInit';
 import { AuthProvider } from '@web/src/hooks/auth';
 import { Locale } from '@web/src/i18n';
@@ -41,26 +42,28 @@ export default function Providers({ children, locale, messages }: ProvidersProps
     <>
       <ReactScanInit />
       <trpc.Provider client={trpcClient} queryClient={queryClient}>
-        <NextIntlClientProvider
-          locale={locale}
-          messages={messages}
-          timeZone={Intl.DateTimeFormat().resolvedOptions().timeZone}
-        >
-          <NextUIProvider navigate={router.push}>
-            <AuthProvider>
-              <NextThemesProvider
-                disableTransitionOnChange
-                enableSystem
-                attribute="class"
-                defaultTheme="system"
-              >
-                <AnimatePresence mode="wait">
-                  <div key={pathname}>{children}</div>
-                </AnimatePresence>
-              </NextThemesProvider>
-            </AuthProvider>
-          </NextUIProvider>
-        </NextIntlClientProvider>
+        <QueryClientProvider client={queryClient}>
+          <NextIntlClientProvider
+            locale={locale}
+            messages={messages}
+            timeZone={Intl.DateTimeFormat().resolvedOptions().timeZone}
+          >
+            <NextUIProvider navigate={router.push}>
+              <AuthProvider>
+                <NextThemesProvider
+                  disableTransitionOnChange
+                  enableSystem
+                  attribute="class"
+                  defaultTheme="system"
+                >
+                  <AnimatePresence mode="wait">
+                    <div key={pathname}>{children}</div>
+                  </AnimatePresence>
+                </NextThemesProvider>
+              </AuthProvider>
+            </NextUIProvider>
+          </NextIntlClientProvider>
+        </QueryClientProvider>
       </trpc.Provider>
       <ToastContainerNoSSR
         closeOnClick
