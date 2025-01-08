@@ -12,9 +12,19 @@ export default getRequestConfig(async ({ locale }) => {
     messages: (await import(`./i18n/${locale}.json`)).default,
     defaultTranslationValues: {
       b: (chunks) => <b>{chunks}</b>,
-      link: (chunks) => (
+      strong: (chunks) => <strong>{chunks}</strong>,
+      i: (chunks) => <i>{chunks}</i>,
+      em: (chunks) => <em>{chunks}</em>,
+      u: (chunks) => <u>{chunks}</u>,
+      del: (chunks) => <del>{chunks}</del>,
+      mark: (chunks) => <mark>{chunks}</mark>,
+      code: (chunks) => <code>{chunks}</code>,
+      pre: (chunks) => <pre>{chunks}</pre>,
+      sub: (chunks) => <sub>{chunks}</sub>,
+      sup: (chunks) => <sup>{chunks}</sup>,
+      a: (chunks) => (
         <a
-          className="underline text-white"
+          className="underline text-blue-600 hover:text-blue-800"
           href={chunks as string}
           rel="noopener noreferrer"
           target="_blank"
@@ -22,6 +32,21 @@ export default getRequestConfig(async ({ locale }) => {
           {chunks}
         </a>
       ),
+      p: (chunks) => <p>{chunks}</p>,
+      span: (chunks) => <span>{chunks}</span>,
+      h1: (chunks) => <h1>{chunks}</h1>,
+      h2: (chunks) => <h2>{chunks}</h2>,
+      h3: (chunks) => <h3>{chunks}</h3>,
+      h4: (chunks) => <h4>{chunks}</h4>,
+      h5: (chunks) => <h5>{chunks}</h5>,
+      h6: (chunks) => <h6>{chunks}</h6>,
+      small: (chunks) => <small>{chunks}</small>,
+      blockquote: (chunks) => <blockquote>{chunks}</blockquote>,
+      ul: (chunks) => <ul>{chunks}</ul>,
+      ol: (chunks) => <ol>{chunks}</ol>,
+      li: (chunks) => <li>{chunks}</li>,
+      br: () => <br />,
+      hr: () => <hr />,
     },
   };
 });

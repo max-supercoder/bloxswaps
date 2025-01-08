@@ -8,19 +8,19 @@ export default function FAQ() {
   const content = [
     {
       question: t('FAQ.Q1'),
-      answer: t('FAQ.A1'),
+      answer: t.rich('FAQ.A1'),
     },
     {
       question: t('FAQ.Q2'),
-      answer: t('FAQ.A2'),
+      answer: t.rich('FAQ.A2'),
     },
     {
       question: t('FAQ.Q3'),
-      answer: t('FAQ.A3'),
+      answer: t.rich('FAQ.A3'),
     },
     {
       question: t('FAQ.Q4'),
-      answer: t('FAQ.A4'),
+      answer: t.rich('FAQ.A4'),
     },
   ];
 
