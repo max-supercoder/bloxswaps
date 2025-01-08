@@ -7,7 +7,7 @@ const config: Config = {
     './src/**/*.{js,jsx,ts,tsx}',
     '../../node_modules/@nextui-org/theme/dist/**/*.{js,ts,jsx,tsx}',
   ],
-  darkMode: 'class',
+  darkMode: ['class', 'media'],
   theme: {
     extend: {
       fontFamily: {
@@ -130,8 +130,8 @@ const config: Config = {
         light: {
           layout: {},
           colors: {
-            background: '#fefefe',
-            divider: '#dedede',
+            background: '#202020',
+            divider: '#303030',
             primary: '#20CE70',
             default: 'transparent',
           },
