@@ -1,17 +1,10 @@
 /* eslint-disable @typescript-eslint/no-non-null-assertion */
-import { data, Item } from '@web/src/app/(translated)/[locale]/trade/client';
 import OfferTradeCard from '@web/src/components/trade/OfferTradeCard';
-import { useProductsContext } from '@web/src/hooks/products';
+import { data } from '@web/src/data/mockData';
 
 import TradeGrid from './TradeGrid';
 
 export default function ReceiveTrade() {
-  const { selectedReceiveItems, setSelectedReceiveItems } = useProductsContext();
-
-  const handleUpdateReceiveItems = (item: Item) => {
-    setSelectedReceiveItems([...selectedReceiveItems, item]);
-  };
-
   return (
     <div className="h-full flex flex-col overflow-hidden">
       <div className="flex-shrink-0">
@@ -23,12 +16,7 @@ export default function ReceiveTrade() {
         />
       </div>
       <div className="flex-1 pt-2">
-        <TradeGrid
-          animateItems={true}
-          data={data}
-          isRight={true}
-          onItemClick={handleUpdateReceiveItems}
-        />
+        <TradeGrid animateItems={true} data={data} isRight={true} />
       </div>
     </div>
   );

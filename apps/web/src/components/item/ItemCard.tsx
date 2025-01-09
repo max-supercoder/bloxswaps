@@ -1,14 +1,12 @@
 'use client';
 
-import { Item } from '@web/src/app/(translated)/[locale]/trade/client';
 import AnimatedImage from '@web/src/components/common/AnimatedImage';
 import ItemGlow from '@web/src/components/item/itemGlow';
-import ProductsContext from '@web/src/hooks/products';
+import { Item } from '@web/src/data/mockData';
+import { useProductsStore } from '@web/src/hooks/products';
 import { getItemCardStylings } from '@web/src/utils/itemStyles';
 import { LayersIcon } from 'lucide-react';
-import { memo, useCallback, useContext, useMemo } from 'react';
-
-import ItemActions from './ItemActions';
+import { memo, useCallback, useMemo } from 'react';
 
 interface IItemCard {
   item: Item;
@@ -42,7 +40,9 @@ export default memo(function ItemCard({ item, onClick, isInOffer, isRight = fals
     reduceReceiveItemQuantity,
     increaseReceiveItemQuantity,
     increaseSendItemQuantity,
-  } = useContext(ProductsContext);
+    addSendItem,
+    addReceiveItem,
+  } = useProductsStore();
 
   // Memoize handlers
   const handleRemoveItem = useCallback(() => {
@@ -70,8 +70,26 @@ export default memo(function ItemCard({ item, onClick, isInOffer, isRight = fals
   }, [isRight, item, increaseReceiveItemQuantity, increaseSendItemQuantity]);
 
   const handleClick = useCallback(() => {
-    onClick?.(item);
-  }, [onClick, item]);
+    if (isRight && !isInOffer) {
+      addReceiveItem(item);
+    } else if (!isRight && !isInOffer) {
+      addSendItem(item);
+    }
+
+    if (isRight && isInOffer) {
+      removeItemFromReceiveItems(item);
+    } else if (!isRight && isInOffer) {
+      removeItemFromSendItems(item);
+    }
+  }, [
+    isRight,
+    isInOffer,
+    addReceiveItem,
+    item,
+    addSendItem,
+    removeItemFromReceiveItems,
+    removeItemFromSendItems,
+  ]);
 
   // Memoize computed classes
   const cardClassName = useMemo(() => {
@@ -145,7 +163,7 @@ export default memo(function ItemCard({ item, onClick, isInOffer, isRight = fals
             />
           </div>
           <div className="grid gap-0.5 p-2 place-items-start text-start text-ellipsis opacity-70">
-            <p className={`text-sm font-medium ${typeColor}`}>{item.type}</p>
+            {!isInOffer ? <p className={`text-sm font-medium ${typeColor}`}>{item.type}</p> : null}
             <h3 className={titleClassName}>{item.title}</h3>
             <p className="font-medium text-white text-sm">${item.price.toFixed(2)}</p>
           </div>
@@ -160,16 +178,17 @@ export default memo(function ItemCard({ item, onClick, isInOffer, isRight = fals
         </div>
       </div>
 
-      <div className="absolute right-2 top-2">
-        <div className="flex gap-1 items-center justify-center">
-          <LayersIcon className="object-cover h-4 w-4 text-slate-500" />
-          <p className="text-right text-slate-500 text-[12px] font-bold font-rubik">
-            {item.quantity}
-          </p>
+      {!isInOffer ? (
+        <div className="absolute right-2 top-2">
+          <div className="flex gap-1 items-center justify-center">
+            <LayersIcon className="object-cover h-4 w-4 text-slate-500" />
+            <p className="text-right text-slate-500 text-[12px] font-bold font-rubik">
+              {item.quantity}
+            </p>
+          </div>
         </div>
-      </div>
-
-      {isInOffer
+      ) : null}
+      {/* {isInOffer
         ? null
         : (isRight ? selectedReceiveItems : selectedSendItems).find(
             (items) => items.title === item.title
@@ -181,7 +200,7 @@ export default memo(function ItemCard({ item, onClick, isInOffer, isRight = fals
               onIncrease={handleIncreaseQty}
               onRemove={handleRemoveItem}
             />
-          )}
+          )} */}
     </button>
   );
 });

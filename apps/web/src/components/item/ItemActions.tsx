@@ -1,5 +1,5 @@
 import { Button } from '@nextui-org/react';
-import { Item } from '@web/src/app/(translated)/[locale]/trade/client';
+import { Item } from '@web/src/data/mockData';
 import { TrashIcon } from 'lucide-react';
 
 interface ItemActionsProps {
