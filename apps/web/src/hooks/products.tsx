@@ -1,10 +1,10 @@
-import { Item } from '@web/src/app/(translated)/[locale]/trade/client';
-import { createContext, ReactNode, useContext, useMemo, useState } from 'react';
+import { Item } from '@web/src/data/mockData';
+import { create } from 'zustand';
 
-type ProductsContextType = {
+type ProductsState = {
   selectedSendItems: Item[];
-  setSelectedSendItems: (items: Item[]) => void;
   selectedReceiveItems: Item[];
+  setSelectedSendItems: (items: Item[]) => void;
   setSelectedReceiveItems: (items: Item[]) => void;
   removeItemFromSendItems: (item: Item) => void;
   removeItemFromReceiveItems: (item: Item) => void;
@@ -12,123 +12,104 @@ type ProductsContextType = {
   reduceReceiveItemQuantity: (item: Item) => void;
   increaseReceiveItemQuantity: (item: Item) => void;
   increaseSendItemQuantity: (item: Item) => void;
+  addSendItem: (item: Item) => void;
+  addReceiveItem: (item: Item) => void;
 };
 
-const ProductsContext = createContext<ProductsContextType>({
+export const useProductsStore = create<ProductsState>((set) => ({
   selectedSendItems: [],
-  setSelectedSendItems: () => {
-    //set
-  },
   selectedReceiveItems: [],
-  setSelectedReceiveItems: () => {
-    //set
-  },
-  removeItemFromSendItems: () => {
-    //set
-  },
-  removeItemFromReceiveItems: () => {
-    //set
-  },
-  reduceSendItemQuantity: () => {
-    //set
-  },
-  reduceReceiveItemQuantity: () => {
-    //set
-  },
-  increaseReceiveItemQuantity: () => {
-    //set
-  },
-  increaseSendItemQuantity: () => {
-    //set
-  },
-});
 
-interface ProductsProviderProps {
-  children: ReactNode;
-}
+  setSelectedSendItems: (items) => set(() => ({ selectedSendItems: items })),
+  setSelectedReceiveItems: (items) => set(() => ({ selectedReceiveItems: items })),
 
-export const ProductsProvider = ({ children }: ProductsProviderProps) => {
-  const [selectedSendItems, setSelectedSendItems] = useState<Item[]>([]);
-  const [selectedReceiveItems, setSelectedReceiveItems] = useState<Item[]>([]);
+  removeItemFromSendItems: (item) =>
+    set((state) => ({
+      selectedSendItems: state.selectedSendItems.filter((it) => it.title !== item.title),
+    })),
 
-  const removeItemFromSendItems = (item: Item) => {
-    setSelectedSendItems(() => selectedSendItems.filter((it) => it.title !== item.title));
-  };
+  removeItemFromReceiveItems: (item) =>
+    set((state) => ({
+      selectedReceiveItems: state.selectedReceiveItems.filter((it) => it.title !== item.title),
+    })),
 
-  const removeItemFromReceiveItems = (item: Item) => {
-    setSelectedReceiveItems(() => selectedReceiveItems.filter((it) => it.title !== item.title));
-  };
+  reduceSendItemQuantity: (item) =>
+    set((state) => {
+      const index = state.selectedSendItems.indexOf(item);
+      const existingItem = state.selectedSendItems[index];
+      if (index === -1 || !existingItem) return state;
 
-  const reduceSendItemQuantity = (item: Item) => {
-    const localSelectedSendItems = [...selectedSendItems];
-    const index = localSelectedSendItems.indexOf(item as Item);
-    if (index !== -1 && localSelectedSendItems[index]?.quantity !== undefined) {
-      if (localSelectedSendItems[index].quantity > 1) {
-        localSelectedSendItems[index].quantity -= 1;
-      } else {
-        localSelectedSendItems.splice(index, 1);
+      if (existingItem.quantity > 1) {
+        const newItems = [...state.selectedSendItems];
+        newItems[index] = {
+          ...item,
+          quantity: existingItem.quantity - 1,
+        };
+        return { selectedSendItems: newItems };
       }
-    }
-    setSelectedSendItems(localSelectedSendItems);
-  };
-
-  const reduceReceiveItemQuantity = (item: Item) => {
-    const localSelectedReceiveItems = [...selectedReceiveItems];
-    const index = localSelectedReceiveItems.indexOf(item as Item);
-    if (index !== -1 && localSelectedReceiveItems[index]?.quantity !== undefined) {
-      if (localSelectedReceiveItems[index].quantity > 1) {
-        localSelectedReceiveItems[index].quantity -= 1;
-      } else {
-        localSelectedReceiveItems.splice(index, 1);
-      }
-    }
-    setSelectedReceiveItems(localSelectedReceiveItems);
-  };
-
-  const increaseSendItemQuantity = (item: Item) => {
-    const localSelectedSendItems = [...selectedSendItems];
-    const index = localSelectedSendItems.indexOf(item as Item);
-    if (index !== -1 && localSelectedSendItems[index]) {
-      localSelectedSendItems[index].quantity = localSelectedSendItems[index].quantity + 1;
-    }
-    setSelectedSendItems(localSelectedSendItems);
-  };
-
-  const increaseReceiveItemQuantity = (item: Item) => {
-    const localSelectedReceiveItems = [...selectedReceiveItems];
-    const index = localSelectedReceiveItems.indexOf(item as Item);
-    if (index !== -1 && localSelectedReceiveItems[index]) {
-      localSelectedReceiveItems[index].quantity = localSelectedReceiveItems[index].quantity + 1;
-    }
-    setSelectedReceiveItems(localSelectedReceiveItems);
-  };
-
-  const contextValue: ProductsContextType = useMemo(
-    () => ({
-      selectedSendItems,
-      setSelectedSendItems,
-      selectedReceiveItems,
-      setSelectedReceiveItems,
-      removeItemFromSendItems,
-      removeItemFromReceiveItems,
-      reduceSendItemQuantity,
-      reduceReceiveItemQuantity,
-      increaseReceiveItemQuantity,
-      increaseSendItemQuantity,
+      return {
+        selectedSendItems: state.selectedSendItems.filter((_, i) => i !== index),
+      };
     }),
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    [selectedSendItems, selectedReceiveItems]
-  );
 
-  return <ProductsContext.Provider value={contextValue}>{children}</ProductsContext.Provider>;
-};
+  reduceReceiveItemQuantity: (item) =>
+    set((state) => {
+      const index = state.selectedReceiveItems.indexOf(item);
+      const existingItem = state.selectedReceiveItems[index];
+      if (index === -1 || !existingItem) return state;
 
-export const useProductsContext = () => {
-  const context = useContext(ProductsContext);
-  if (!context) {
-    throw new Error('useProductContext must be used within a ProductProvider');
-  }
-  return context;
-};
+      if (existingItem.quantity > 1) {
+        const newItems = [...state.selectedReceiveItems];
+        newItems[index] = {
+          ...item,
+          quantity: existingItem.quantity - 1,
+        };
+        return { selectedReceiveItems: newItems };
+      }
+      return {
+        selectedReceiveItems: state.selectedReceiveItems.filter((_, i) => i !== index),
+      };
+    }),
 
-export default ProductsContext;
+  increaseSendItemQuantity: (item) =>
+    set((state) => {
+      const index = state.selectedSendItems.indexOf(item);
+      const existingItem = state.selectedSendItems[index];
+      if (index === -1 || !existingItem) return state;
+
+      const newItems = [...state.selectedSendItems];
+      newItems[index] = {
+        ...item,
+        quantity: existingItem.quantity + 1,
+      };
+      return { selectedSendItems: newItems };
+    }),
+
+  increaseReceiveItemQuantity: (item) =>
+    set((state) => {
+      const index = state.selectedReceiveItems.indexOf(item);
+      const existingItem = state.selectedReceiveItems[index];
+      if (index === -1 || !existingItem) return state;
+
+      const newItems = [...state.selectedReceiveItems];
+      newItems[index] = {
+        ...item,
+        quantity: existingItem.quantity + 1,
+      };
+      return { selectedReceiveItems: newItems };
+    }),
+
+  addSendItem: (item) =>
+    set((state) => {
+      const exists = state.selectedSendItems.some((it) => it.title === item.title);
+      if (exists) return state;
+      return { selectedSendItems: [...state.selectedSendItems, item] };
+    }),
+
+  addReceiveItem: (item) =>
+    set((state) => {
+      const exists = state.selectedReceiveItems.some((it) => it.title === item.title);
+      if (exists) return state;
+      return { selectedReceiveItems: [...state.selectedReceiveItems, item] };
+    }),
+}));

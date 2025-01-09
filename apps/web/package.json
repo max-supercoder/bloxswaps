@@ -24,13 +24,13 @@
     "@nextui-org/react": "^2.4.8",
     "@nextui-org/system": "^2.4.5",
     "@nextui-org/theme": "^2.4.4",
+    "@repo/trpc": "workspace:*",
     "@sanity/block-content-to-react": "^3.0.0",
     "@sanity/client": "^6.22.1",
     "@sanity/image-url": "^1.0.2",
     "@sanity/webhook": "^4.0.4",
     "@sentry/nextjs": "^7.119.2",
     "@t3-oss/env-nextjs": "^0.9.2",
-    "@repo/trpc": "workspace:*",
     "@tanstack/react-query": "4",
     "@trpc/client": "^10.45.2",
     "@trpc/react-query": "^10.45.2",
@@ -58,7 +58,8 @@
     "tailwind-merge": "^1.14.0",
     "tailwindcss-animate": "^1.0.7",
     "tippy.js": "^6.3.7",
-    "zod": "^3.23.8"
+    "zod": "^3.23.8",
+    "zustand": "^5.0.3"
   },
   "devDependencies": {
     "@commitlint/cli": "^16.3.0",
@@ -74,6 +75,7 @@
     "@typescript-eslint/eslint-plugin": "^5.62.0",
     "@typescript-eslint/parser": "^5.62.0",
     "autoprefixer": "^10.4.20",
+    "cross-env": "^7.0.3",
     "eslint": "^8.38.0",
     "eslint-config-custom": "workspace:*",
     "eslint-config-next": "^14.2.15",
@@ -95,8 +97,7 @@
     "sass": "^1.83.0",
     "tailwindcss": "^3.4.14",
     "tsconfig": "workspace:*",
-    "typescript": "^5.6.3",
-    "cross-env": "^7.0.3"
+    "typescript": "^5.6.3"
   },
   "lint-staged": {
     "**/*.{js,jsx,ts,tsx}": [
