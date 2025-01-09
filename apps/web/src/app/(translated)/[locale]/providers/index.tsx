@@ -4,7 +4,6 @@ import { NextUIProvider } from '@nextui-org/react';
 import { QueryClientProvider } from '@tanstack/react-query';
 import { ReactScanInit } from '@web/src/components/ReactScanInit';
 import { AuthProvider } from '@web/src/hooks/auth';
-import { ProductsProvider } from '@web/src/hooks/products';
 import { Locale } from '@web/src/i18n';
 import { queryClient, trpc, trpcClient } from '@web/src/lib/trpc';
 import { hydrate } from '@web/src/utls/hydrate';
@@ -57,11 +56,9 @@ export default function Providers({ children, locale, messages }: ProvidersProps
                   defaultTheme="dark"
                 >
                   <AnimatePresence mode="wait">
-                    <ProductsProvider>
-                      <main key={pathname} className="dark">
-                        {children}
-                      </main>
-                    </ProductsProvider>
+                    <main key={pathname} className="dark">
+                      {children}
+                    </main>
                   </AnimatePresence>
                 </NextThemesProvider>
               </AuthProvider>

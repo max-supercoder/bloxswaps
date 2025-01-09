@@ -1,5 +1,5 @@
-import { Item } from '@web/src/app/(translated)/[locale]/trade/client';
 import ItemCard from '@web/src/components/item/ItemCard';
+import { Item } from '@web/src/data/mockData';
 import { forwardRef, memo, useRef } from 'react';
 import { VirtuosoGrid } from 'react-virtuoso';
 
@@ -7,7 +7,6 @@ import CustomScroller from './CustomScroller';
 
 interface TradeGridProps {
   data: Array<{ item: Item }>;
-  onItemClick: (item: Item) => void;
   isRight?: boolean;
   animateItems?: boolean;
   className?: string;
@@ -16,7 +15,6 @@ interface TradeGridProps {
 
 const TradeGrid = memo(function TradeGrid({
   data,
-  onItemClick,
   isRight = false,
   animateItems = false,
   className = '',
@@ -46,7 +44,6 @@ const TradeGrid = memo(function TradeGrid({
             key={`${itemData.item.title}-${index}`}
             isRight={isRight}
             item={itemData.item}
-            onClick={() => onItemClick(itemData.item)}
           />
         </div>
       );
@@ -54,12 +51,7 @@ const TradeGrid = memo(function TradeGrid({
 
     return (
       <div className="h-full w-full">
-        <ItemCard
-          key={index}
-          isRight={isRight}
-          item={itemData.item}
-          onClick={() => onItemClick(itemData.item)}
-        />
+        <ItemCard key={index} isRight={isRight} item={itemData.item} />
       </div>
     );
   };

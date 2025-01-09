@@ -1,26 +1,18 @@
 /* eslint-disable @typescript-eslint/no-non-null-assertion */
 import { Button, Link } from '@nextui-org/react';
-import { data, Item } from '@web/src/app/(translated)/[locale]/trade/client';
 import RobloxIcon from '@web/src/components/icons/svgs/roblox.svg';
 import ImportCard from '@web/src/components/trade/ImportCard';
 import OfferTradeCard from '@web/src/components/trade/OfferTradeCard';
 import TrustPilotBadge from '@web/src/components/trustpilot/TrustPilotBadge';
+import { data } from '@web/src/data/mockData';
 import { useAuthContext } from '@web/src/hooks/auth';
-import { useProductsContext } from '@web/src/hooks/products';
-import renderErrors from '@web/src/utls/toast/renderError';
-import axios from 'axios';
 import Image from 'next/image';
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 
 import TradeGrid from './TradeGrid';
 
 export default function SendTrade() {
   const { isLoggedIn } = useAuthContext();
-  const { selectedSendItems, setSelectedSendItems } = useProductsContext();
-
-  const handleUpdateSentItems = (item: Item) => {
-    setSelectedSendItems([...selectedSendItems, item]);
-  };
 
   const LogInView = () => {
     const [trustpilotData, setTrustpilotData] = useState({
@@ -28,25 +20,21 @@ export default function SendTrade() {
       stars: 0,
     });
 
-    const getTrustpilotBadgeData = async () => {
-      try {
-        const res = await axios(
-          // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
-          process.env.NEXT_PUBLIC_API_BASE_URI! + '/trustpilot'
-        );
-        setTrustpilotData({
-          numberOfReviews: res.data.numberOfReviews,
-          stars: res.data.stars,
-        });
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      } catch (e: any) {
-        renderErrors('Error while fetching trustpilot badge data', e?.message);
-      }
-    };
-
-    useEffect(() => {
-      // getTrustpilotBadgeData();
-    }, []);
+    // const getTrustpilotBadgeData = async () => {
+    //   try {
+    //     const res = await axios(
+    //       // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
+    //       process.env.NEXT_PUBLIC_API_BASE_URI! + '/trustpilot'
+    //     );
+    //     setTrustpilotData({
+    //       numberOfReviews: res.data.numberOfReviews,
+    //       stars: res.data.stars,
+    //     });
+    //     // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    //   } catch (e: any) {
+    //     renderErrors('Error while fetching trustpilot badge data', e?.message);
+    //   }
+    // };
 
     return (
       <div className="w-full h-full pt-2">
@@ -112,7 +100,6 @@ export default function SendTrade() {
               />
             }
             data={data}
-            onItemClick={handleUpdateSentItems}
           />
         </div>
       )}
