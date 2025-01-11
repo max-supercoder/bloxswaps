@@ -5,6 +5,7 @@ interface ClientData {
 }
 
 export interface Item {
+  id: string;
   title: string;
   type: string;
   price: number;
@@ -17,6 +18,7 @@ export const data: ClientData[] = [
     variant: 'yellow',
     color: '#E5C800',
     item: {
+      id: 'icebreaker',
       title: 'Icebreaker',
       type: 'Knife',
       price: 2.25,
@@ -29,6 +31,7 @@ export const data: ClientData[] = [
     variant: 'red',
     color: '#D70308',
     item: {
+      id: 'elderwood-scythe',
       title: 'Elderwood Scythe',
       type: 'Knife',
       price: 3.5,
@@ -41,6 +44,7 @@ export const data: ClientData[] = [
     variant: 'purple',
     color: '#7F41EB',
     item: {
+      id: 'chroma-darkbringer',
       title: 'Chroma Darkbringer',
       type: 'Knife',
       price: 4.75,
@@ -53,6 +57,7 @@ export const data: ClientData[] = [
     variant: 'orange',
     color: '#F09535',
     item: {
+      id: 'frostbite',
       title: 'Frostbite',
       type: 'Gun',
       price: 1.75,
@@ -66,6 +71,7 @@ export const data: ClientData[] = [
     color:
       'linear-gradient(-60deg, #0F121C00 0%, #D900001A 100%, #E0DA321A 100%, #01D8031A 100%, #00D0DA1A 100%, #3E0FD61A 100%, #DC06E01A 100%, #0F121C001A 100%, #0F121C00 0%)',
     item: {
+      id: 'bioblade',
       title: 'Bioblade',
       type: 'Knife',
       price: 0.75,
@@ -78,6 +84,7 @@ export const data: ClientData[] = [
     variant: 'pink',
     color: '#FE02D3',
     item: {
+      id: 'eternal-iv',
       title: 'Eternal IV',
       type: 'Knife',
       price: 5.25,
@@ -90,6 +97,7 @@ export const data: ClientData[] = [
     variant: 'green',
     color: '#00CB00',
     item: {
+      id: 'batwing',
       title: 'Batwing',
       type: 'Knife',
       price: 3.25,
@@ -102,6 +110,7 @@ export const data: ClientData[] = [
     variant: 'aqua',
     color: '#75FBFC',
     item: {
+      id: 'luger',
       title: 'Luger',
       type: 'Gun',
       price: 2.0,
@@ -114,6 +123,7 @@ export const data: ClientData[] = [
     variant: 'gray',
     color: '#878787',
     item: {
+      id: 'deathshard',
       title: 'Deathshard',
       type: 'Knife',
       price: 1.5,
@@ -126,6 +136,7 @@ export const data: ClientData[] = [
     variant: 'yellow',
     color: '#E5C800',
     item: {
+      id: 'prismatic',
       title: 'Prismatic',
       type: 'Knife',
       price: 0.5,
@@ -138,6 +149,7 @@ export const data: ClientData[] = [
     variant: 'red',
     color: '#D70308',
     item: {
+      id: 'chroma-laser',
       title: 'Chroma Laser',
       type: 'Gun',
       price: 4.25,
@@ -150,6 +162,7 @@ export const data: ClientData[] = [
     variant: 'purple',
     color: '#7F41EB',
     item: {
+      id: 'log-chopper',
       title: 'Log Chopper',
       type: 'Knife',
       price: 3.75,
@@ -162,6 +175,7 @@ export const data: ClientData[] = [
     variant: 'orange',
     color: '#F09535',
     item: {
+      id: 'tides',
       title: 'Tides',
       type: 'Knife',
       price: 2.5,
@@ -175,6 +189,7 @@ export const data: ClientData[] = [
     color:
       'linear-gradient(0deg, rgba(15, 18, 28, 0.00) 8.05%, #D90000 24.95%, #E0DA32 35.74%, #01D803 44.55%, #00D0DA 54.2%, #3E0FD6 66.36%, #DC06E0 74.81%, rgba(15, 18, 28, 0.00) 91.95%)',
     item: {
+      id: 'shark',
       title: 'Shark',
       type: 'Gun',
       price: 1.25,
@@ -187,6 +202,7 @@ export const data: ClientData[] = [
     variant: 'pink',
     color: '#FE02D3',
     item: {
+      id: 'seer',
       title: 'Seer',
       type: 'Knife',
       price: 0.25,
@@ -199,6 +215,7 @@ export const data: ClientData[] = [
     variant: 'green',
     color: '#00CB00',
     item: {
+      id: 'chroma-gemstone',
       title: 'Chroma Gemstone',
       type: 'Gun',
       price: 4.5,
@@ -211,6 +228,7 @@ export const data: ClientData[] = [
     variant: 'aqua',
     color: '#75FBFC',
     item: {
+      id: 'hallowscythe',
       title: 'Hallowscythe',
       type: 'Knife',
       price: 3.0,
@@ -223,6 +241,7 @@ export const data: ClientData[] = [
     variant: 'gray',
     color: '#878787',
     item: {
+      id: 'heat',
       title: 'Heat',
       type: 'Gun',
       price: 2.75,

@@ -103,13 +103,13 @@ export const useProductsStore = create<ProductsState>((set) => ({
     set((state) => {
       const exists = state.selectedSendItems.some((it) => it.title === item.title);
       if (exists) return state;
-      return { selectedSendItems: [...state.selectedSendItems, item] };
+      return { selectedSendItems: [...state.selectedSendItems, { ...item, quantity: 1 }] };
     }),
 
   addReceiveItem: (item) =>
     set((state) => {
       const exists = state.selectedReceiveItems.some((it) => it.title === item.title);
       if (exists) return state;
-      return { selectedReceiveItems: [...state.selectedReceiveItems, item] };
+      return { selectedReceiveItems: [...state.selectedReceiveItems, { ...item, quantity: 1 }] };
     }),
 }));
