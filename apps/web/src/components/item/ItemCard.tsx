@@ -47,7 +47,6 @@ export default memo(function ItemCard({ item, onClick, isInOffer, isRight = fals
     addReceiveItem,
   } = useProductsStore();
 
-  // Memoize handlers
   const handleRemoveItem = useCallback(() => {
     if (isRight) {
       removeItemFromReceiveItems(item);
@@ -94,7 +93,6 @@ export default memo(function ItemCard({ item, onClick, isInOffer, isRight = fals
     removeItemFromSendItems,
   ]);
 
-  // Memoize computed classes
   const cardClassName = useMemo(() => {
     return `${baseCardStyles.base} ${isRight ? baseCardStyles.left : baseCardStyles.right}`;
   }, [isRight]);
@@ -153,6 +151,7 @@ export default memo(function ItemCard({ item, onClick, isInOffer, isRight = fals
           <div className="relative z-10 flex flex-col h-full w-full">
             <div className="relative w-34 h-full">
               <AnimatedImage
+                shouldAnimate
                 alt={item.title}
                 animation="scale"
                 className={imageClassName}
@@ -161,22 +160,23 @@ export default memo(function ItemCard({ item, onClick, isInOffer, isRight = fals
                 prefetch={shouldPrioritize}
                 priority={shouldPrioritize}
                 quality={65}
-                shouldAnimate={!isInOffer}
                 src={item.image}
                 width={150}
               />
             </div>
-            <div className="grid gap-0.5 p-2 place-items-start text-start">
+            <div className="grid gap-0.5 p-1 place-items-start text-start">
               {!isInOffer ? (
-                <p
-                  className={`text-sm font-medium text-transparent bg-clip-text ${typeColor} text-ellipsis overflow-hidden`}
-                >
-                  {item.type}
-                </p>
+                <>
+                  <p
+                    className={`text-sm font-medium text-transparent bg-clip-text ${typeColor} text-ellipsis overflow-hidden`}
+                  >
+                    {item.type}
+                  </p>
+                  <h3 className={titleClassName}>{item.title}</h3>
+                </>
               ) : null}
-              <h3 className={titleClassName}>{item.title}</h3>
               <p className="font-medium text-white text-sm inline-flex items-center gap-1">
-                <AnimatedImage alt="coin" height={16} src={Coin} width={16} />
+                <AnimatedImage alt="coin" height={14} src={Coin} width={14} />
                 {item.price.toFixed(2)}
               </p>
             </div>
@@ -191,16 +191,14 @@ export default memo(function ItemCard({ item, onClick, isInOffer, isRight = fals
           </div>
         </div>
 
-        {!isInOffer ? (
-          <div className="absolute right-2 top-2">
-            <div className="flex gap-1 items-center justify-center">
-              <LayersIcon className="object-cover h-4 w-4 text-slate-500" />
-              <p className="text-right text-slate-500 text-[12px] font-bold font-rubik">
-                {item.quantity}
-              </p>
-            </div>
+        <div className="absolute right-2 top-2">
+          <div className="flex gap-1 items-center justify-center">
+            <LayersIcon className="object-cover h-4 w-4 text-slate-500" />
+            <p className="text-right text-slate-500 text-[12px] font-bold font-rubik">
+              {item.quantity}x
+            </p>
           </div>
-        ) : null}
+        </div>
       </button>
       <AnimatePresence>
         {isInOffer
