@@ -56,9 +56,7 @@ export default function Providers({ children, locale, messages }: ProvidersProps
                   defaultTheme="dark"
                 >
                   <AnimatePresence mode="wait">
-                    <main key={pathname} className="dark">
-                      {children}
-                    </main>
+                    <main key={pathname}>{children}</main>
                   </AnimatePresence>
                 </NextThemesProvider>
               </AuthProvider>
