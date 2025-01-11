@@ -8,11 +8,68 @@ import SearchCard from '@web/src/components/trade/SearchCard';
 import ToggleBar from '@web/src/components/trade/ToggleBar';
 import { useProductsStore } from '@web/src/hooks/products';
 import clsx from 'clsx';
-import { animate, motion } from 'framer-motion';
+import { animate, AnimatePresence, motion } from 'framer-motion';
 import Image from 'next/image';
-import { useEffect, useRef, useState } from 'react';
+import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
-function Counter({ value, isRight }: { value: number; isRight?: boolean }) {
+const itemVariants = {
+  hidden: { opacity: 0, scale: 0.8, y: 20 },
+  visible: {
+    opacity: 1,
+    scale: 1,
+    y: 0,
+    transition: {
+      type: 'spring',
+      stiffness: 300,
+      damping: 24,
+    },
+  },
+  exit: {
+    opacity: 0,
+    scale: 0.8,
+    y: -20,
+    transition: {
+      duration: 0.2,
+    },
+  },
+};
+
+const emptyStateVariants = {
+  hidden: {
+    opacity: 0,
+    scale: 0.95,
+    transition: { duration: 0.2 },
+  },
+  visible: {
+    opacity: 1,
+    scale: 1,
+    transition: {
+      duration: 0.3,
+      staggerChildren: 0.1,
+    },
+  },
+  exit: {
+    opacity: 0,
+    scale: 0.95,
+    transition: { duration: 0.2 },
+  },
+};
+
+const emptyStateChildVariants = {
+  hidden: { opacity: 0, y: 20 },
+  visible: {
+    opacity: 1,
+    y: 0,
+    transition: {
+      type: 'spring',
+      stiffness: 300,
+      damping: 30,
+    },
+  },
+  exit: { opacity: 0, y: -20 },
+};
+
+const Counter = memo(function Counter({ value, isRight }: { value: number; isRight?: boolean }) {
   const nodeRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -37,9 +94,135 @@ function Counter({ value, isRight }: { value: number; isRight?: boolean }) {
       0.00
     </div>
   );
-}
+});
 
-export default function OfferTradeCard({
+const ItemCardWrapper = memo(function ItemCardWrapper({
+  item,
+  isRight,
+}: {
+  item: any;
+  isRight?: boolean;
+}) {
+  return (
+    <motion.div
+      key={`${item.title}-${item.rarity}`}
+      layout
+      animate="visible"
+      className="h-full w-full"
+      exit="exit"
+      initial="hidden"
+      variants={itemVariants}
+    >
+      <ItemCard isInOffer={true} isRight={isRight} item={item} />
+    </motion.div>
+  );
+});
+
+const EmptyState = memo(function EmptyState({
+  title,
+  subtitle,
+  body,
+  isRight,
+}: {
+  title: string;
+  subtitle: string;
+  body: string;
+  isRight?: boolean;
+}) {
+  return (
+    <motion.div
+      animate="visible"
+      className={clsx(
+        'min-[912px]:flex hidden h-full z-10 relative w-full justify-center flex-col overflow-hidden px-7',
+        isRight ? 'items-end' : 'items-start'
+      )}
+      exit="exit"
+      initial="hidden"
+      variants={emptyStateVariants}
+    >
+      <motion.div
+        className="text-white text-lg font-bold text-center font-rubik"
+        variants={emptyStateChildVariants}
+      >
+        {title}
+      </motion.div>
+      <motion.div
+        className="text-slate-500 text-xs font-medium font-rubik"
+        variants={emptyStateChildVariants}
+      >
+        {subtitle}
+      </motion.div>
+      <motion.div
+        className="text-slate-500/60 text-xs font-normal font-rubik"
+        variants={emptyStateChildVariants}
+      >
+        {body}
+      </motion.div>
+
+      <motion.div
+        animate={{ opacity: 1 }}
+        className={clsx(
+          'bg-custom-radial absolute bottom-0 h-full w-[274px] opacity-100',
+          isRight ? 'left-0 transform-gpu rotate-180' : 'right-0'
+        )}
+        exit={{ opacity: 0 }}
+        initial={{ opacity: 0 }}
+        transition={{ duration: 0.3 }}
+      />
+
+      <motion.div
+        animate={{
+          x: 0,
+          opacity: 0.3,
+          scale: 1,
+          transition: {
+            type: 'spring',
+            stiffness: 200,
+            damping: 20,
+            delay: 0.2,
+          },
+        }}
+        className="absolute bottom-[-85px] z-10"
+        exit={{
+          x: isRight ? -50 : 50,
+          opacity: 0,
+          scale: 0.8,
+          transition: { duration: 0.2 },
+        }}
+        initial={{
+          x: isRight ? 50 : -50,
+          opacity: 0,
+          scale: 0.8,
+        }}
+        style={{
+          right: !isRight ? '-16px' : 'auto',
+          left: isRight ? '-16px' : 'auto',
+        }}
+      >
+        <Image
+          alt="trade-mascot"
+          className="h-[261px] w-[268px] mix-blend-color-dodge object-cover rounded-xl"
+          height={261}
+          src={isRight ? RightTradeMascot : LeftTradeMascot}
+          width={268}
+        />
+      </motion.div>
+
+      <motion.div
+        animate={{ scaleX: 1 }}
+        className={clsx(
+          'w-full h-[3px] bg-bright-red absolute bottom-0 left-0',
+          !isRight ? 'rotate-0 rounded-b-md' : 'rotate-180 rounded-t-md'
+        )}
+        exit={{ scaleX: 0 }}
+        initial={{ scaleX: 0 }}
+        transition={{ duration: 0.3 }}
+      />
+    </motion.div>
+  );
+});
+
+export default memo(function OfferTradeCard({
   title,
   subtitle,
   isRight,
@@ -53,52 +236,70 @@ export default function OfferTradeCard({
   const { selectedSendItems, selectedReceiveItems } = useProductsStore();
   const [activeTab, setActiveTab] = useState(0);
 
-  const headerContent = (
-    <div
-      className={clsx(
-        'flex items-center justify-center gap-[10px]',
-        isRight ? 'flex-row-reverse' : 'flex-row'
-      )}
-    >
-      <div className=" h-5 w-5 flex items-center justify-center rounded-full bg-accent">
-        <p className="text-center text-white text-xs font-bold font-rubik flex items-center gap-1">
-          {isRight ? selectedReceiveItems.length : selectedSendItems.length}
-        </p>
-      </div>
+  const handleTabChange = useCallback((index: number) => {
+    setActiveTab(index);
+  }, []);
 
+  const totalValue = useMemo(() => {
+    const items = isRight ? selectedReceiveItems : selectedSendItems;
+    return items.reduce((acc, item) => acc + item.price * item.quantity, 0);
+  }, [isRight, selectedReceiveItems, selectedSendItems]);
+
+  const headerContent = useMemo(
+    () => (
       <div
         className={clsx(
-          'gap-[5px] flex items-center justify-center',
-          isRight ? 'flex-row' : 'flex-row-reverse'
+          'flex items-center justify-center gap-[10px]',
+          isRight ? 'flex-row-reverse' : 'flex-row'
         )}
       >
-        <ShoppingBag />
+        {isRight
+          ? selectedReceiveItems.length > 0 && (
+              <div className="h-5 w-5 flex items-center justify-center rounded-full bg-accent">
+                <p className="text-center text-white text-xs font-bold font-rubik flex items-center gap-1">
+                  {selectedReceiveItems.length}
+                </p>
+              </div>
+            )
+          : selectedSendItems.length > 0 && (
+              <div className="h-5 w-5 flex items-center justify-center rounded-full bg-accent">
+                <p className="text-center text-white text-xs font-bold font-rubik flex items-center gap-1">
+                  {selectedSendItems.length}
+                </p>
+              </div>
+            )}
+
         <div
-          className={cn(
-            'text-right text-white text-sm font-semibold font-rubik inline-flex items-center justify-center gap-1',
-            isRight ? 'flex-row-reverse' : 'flex-row'
+          className={clsx(
+            'gap-[5px] flex items-center justify-center',
+            isRight ? 'flex-row' : 'flex-row-reverse'
           )}
         >
-          <Image alt="coin" className="w-4 h-4" src={Coin} />
-          <motion.div
+          <ShoppingBag />
+          <div
             className={cn(
-              'text-white text-sm font-semibold font-rubik',
-              isRight ? 'text-right' : 'text-left'
+              'text-right text-white text-sm font-semibold font-rubik inline-flex items-center justify-center gap-1',
+              isRight ? 'flex-row-reverse' : 'flex-row'
             )}
           >
-            <Counter
-              isRight={isRight}
-              value={
-                isRight
-                  ? selectedReceiveItems.reduce((acc, item) => acc + item.price * item.quantity, 0)
-                  : selectedSendItems.reduce((acc, item) => acc + item.price * item.quantity, 0)
-              }
-            />
-          </motion.div>
+            <Image alt="coin" className="w-4 h-4" src={Coin} />
+            <motion.div
+              className={cn(
+                'text-white text-sm font-semibold font-rubik',
+                isRight ? 'text-right' : 'text-left'
+              )}
+            >
+              <Counter isRight={isRight} value={totalValue} />
+            </motion.div>
+          </div>
         </div>
       </div>
-    </div>
+    ),
+    [isRight, selectedReceiveItems.length, selectedSendItems.length, totalValue]
   );
+
+  const items = isRight ? selectedReceiveItems : selectedSendItems;
+  const isEmpty = items.length === 0;
 
   return (
     <div className="w-full overflow-hidden">
@@ -141,61 +342,23 @@ export default function OfferTradeCard({
             }
           >
             <ScrollShadow hideScrollBar className="h-[168px]" offset={10} size={20}>
-              {(isRight ? selectedReceiveItems : selectedSendItems).length === 0 ? (
-                <div
-                  className={clsx(
-                    'min-[912px]:flex hidden h-full z-10 relative w-full justify-center flex-col overflow-hidden px-7',
-                    isRight ? 'items-end' : 'items-start'
-                  )}
-                >
-                  <div className="text-white text-lg font-bold text-center font-rubik">{title}</div>
-                  <div className="text-slate-500 text-xs font-medium font-rubik">{subtitle}</div>
-                  <div className="text-slate-500/60 text-xs font-normal font-rubik">{body}</div>
-
-                  <div
-                    className={clsx(
-                      'bg-custom-radial  absolute bottom-0 h-full w-[274px]',
-                      isRight ? 'left-0 transform-gpu rotate-180' : 'right-0'
-                    )}
-                  />
-
-                  <Image
-                    alt="trade-mascot"
-                    className={clsx(
-                      'h-[261px] w-[268px] mix-blend-color-dodge object-cover rounded-xl opacity-30 absolute bottom-[-85px] z-10',
-                      !isRight ? 'right-[-16px]' : 'left-[-16px]'
-                    )}
-                    height={261}
-                    src={isRight ? RightTradeMascot : LeftTradeMascot}
-                    width={268}
-                  />
-                  <div
-                    className={clsx(
-                      'w-full h-[3px] bg-bright-red absolute bottom-0 left-0',
-                      !isRight ? 'rotate-0 rounded-b-md' : 'rotate-180 rounded-t-md'
-                    )}
-                  />
-                </div>
-              ) : (
-                <div className="h-full w-full grid grid-cols-[repeat(auto-fill,minmax(6rem,_1fr))] [grid-auto-rows:8rem] items-center gap-1 justify-center p-2">
-                  {isRight
-                    ? selectedReceiveItems.map((item, _index) => (
-                        <ItemCard
+              <AnimatePresence mode="wait">
+                {isEmpty ? (
+                  <EmptyState body={body} isRight={isRight} subtitle={subtitle} title={title} />
+                ) : (
+                  <div className="h-full w-full grid grid-cols-[repeat(auto-fill,minmax(6rem,_1fr))] [grid-auto-rows:8rem] items-center gap-1 justify-center p-2">
+                    <AnimatePresence mode="popLayout">
+                      {items.map((item) => (
+                        <ItemCardWrapper
                           key={`${item.title}-${item.rarity}`}
-                          isInOffer={true}
-                          isRight={true}
-                          item={item}
-                        />
-                      ))
-                    : selectedSendItems.map((item, _index) => (
-                        <ItemCard
-                          key={`${item.title}-${item.rarity}`}
-                          isInOffer={true}
+                          isRight={isRight}
                           item={item}
                         />
                       ))}
-                </div>
-              )}
+                    </AnimatePresence>
+                  </div>
+                )}
+              </AnimatePresence>
             </ScrollShadow>
           </AccordionItem>
         </Accordion>
@@ -205,21 +368,17 @@ export default function OfferTradeCard({
         activeTab={activeTab}
         isRight={isRight}
         tabs={['Your skins', 'All skins']}
-        onTabChange={(index) => {
-          setActiveTab(index);
-        }}
+        onTabChange={handleTabChange}
       />
       {!isRight && (
         <div className="px-4 w-full block min-[1216px]:hidden bg-dark pb-2">
           <ToggleBar
             activeTab={activeTab}
             tabs={['My skins', 'All skins']}
-            onTabChange={(index) => {
-              setActiveTab(index);
-            }}
+            onTabChange={handleTabChange}
           />
         </div>
       )}
     </div>
   );
-}
+});
