@@ -18,9 +18,9 @@ const FLOATING_ITEMS = [
       scale: [1, 1.05, 1],
     },
     transition: {
-      y: { duration: 4 },
-      rotate: { duration: 6 },
-      scale: { duration: 8 },
+      y: { duration: 4, repeat: Infinity, repeatType: 'reverse', ease: 'easeInOut' },
+      rotate: { duration: 6, repeat: Infinity, repeatType: 'reverse', ease: 'easeInOut' },
+      scale: { duration: 8, repeat: Infinity, repeatType: 'reverse', ease: 'easeInOut' },
     },
   },
   {
@@ -34,9 +34,9 @@ const FLOATING_ITEMS = [
       scale: [1, 1.05, 1],
     },
     transition: {
-      y: { duration: 4.5 },
-      rotate: { duration: 7 },
-      scale: { duration: 9 },
+      y: { duration: 4.5, repeat: Infinity, repeatType: 'reverse', ease: 'easeInOut' },
+      rotate: { duration: 7, repeat: Infinity, repeatType: 'reverse', ease: 'easeInOut' },
+      scale: { duration: 9, repeat: Infinity, repeatType: 'reverse', ease: 'easeInOut' },
     },
   },
   {
@@ -50,9 +50,9 @@ const FLOATING_ITEMS = [
       scale: [1, 1.05, 1],
     },
     transition: {
-      y: { duration: 5 },
-      rotate: { duration: 8 },
-      scale: { duration: 10 },
+      y: { duration: 5, repeat: Infinity, repeatType: 'reverse', ease: 'easeInOut' },
+      rotate: { duration: 8, repeat: Infinity, repeatType: 'reverse', ease: 'easeInOut' },
+      scale: { duration: 10, repeat: Infinity, repeatType: 'reverse', ease: 'easeInOut' },
     },
   },
   {
@@ -66,9 +66,9 @@ const FLOATING_ITEMS = [
       scale: [1, 1.05, 1],
     },
     transition: {
-      y: { duration: 4.8 },
-      rotate: { duration: 7.5 },
-      scale: { duration: 9.5 },
+      y: { duration: 4.8, repeat: Infinity, repeatType: 'reverse', ease: 'easeInOut' },
+      rotate: { duration: 7.5, repeat: Infinity, repeatType: 'reverse', ease: 'easeInOut' },
+      scale: { duration: 9.5, repeat: Infinity, repeatType: 'reverse', ease: 'easeInOut' },
     },
   },
 ];
@@ -122,18 +122,13 @@ export const HeroSection = () => {
         >
           <div className="absolute inset-0 bg-[linear-gradient(270deg,_#EA384D_0%,_rgba(9,_11,_18,_0.00)_67%)] opacity-20 blur-3xl rounded-full" />
 
-          {FLOATING_ITEMS.map((item) => (
+          {FLOATING_ITEMS.map((item, _index) => (
             <motion.div
               key={item.alt}
               animate={item.animate}
               className={`absolute ${item.position}`}
               initial={item.initial}
-              transition={{
-                ...item.transition,
-                repeat: Infinity,
-                repeatType: 'reverse',
-                ease: 'easeInOut',
-              }}
+              transition={item.transition}
             >
               <div className="relative">
                 <div className="absolute inset-0 bg-[#EA384D]/10 blur-xl rounded-full animate-pulse" />
