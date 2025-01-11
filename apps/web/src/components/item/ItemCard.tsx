@@ -12,6 +12,88 @@ import { memo, useCallback, useMemo } from 'react';
 import { MdRemoveShoppingCart } from 'react-icons/md';
 import ItemActions from './ItemActions';
 
+const baseCardStyles = {
+  base: 'relative group h-full w-full rounded-md transition-all duration-200 ease-in-out flex justify-start items-start py-[1.25px]',
+  right: 'pr-[1.25px]',
+  left: 'pl-[1.25px]',
+} as const;
+
+const ItemRemoveButton = memo(function ItemRemoveButton({ onClick }: { onClick: () => void }) {
+  return (
+    <button
+      className="absolute inset-0 bg-black/50 rounded-md z-50 h-full w-full opacity-0 hover:opacity-100 will-change-[opacity] transition-all duration-200 ease-in-out backdrop-blur-sm flex flex-col justify-center items-center cursor-pointer"
+      onClick={onClick}
+      onKeyDown={(e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          onClick();
+        }
+      }}
+    >
+      <MdRemoveShoppingCart className="text-red-500 text-2xl" />
+      <p className="text-red-500 text-sm">Remove</p>
+    </button>
+  );
+});
+
+const ItemQuantity = memo(function ItemQuantity({ quantity }: { quantity: number }) {
+  return (
+    <div className="absolute right-2 top-2">
+      <div className="flex gap-1 items-center justify-center">
+        <LayersIcon className="object-cover h-4 w-4 text-slate-500" />
+        <p className="text-right text-slate-500 text-[12px] font-bold font-rubik">{quantity}x</p>
+      </div>
+    </div>
+  );
+});
+
+const ItemPrice = memo(function ItemPrice({ price }: { price: number }) {
+  return (
+    <p className="font-medium text-white text-sm inline-flex items-center gap-1">
+      <AnimatedImage alt="coin" height={14} src={Coin} width={14} />
+      {price.toFixed(2)}
+    </p>
+  );
+});
+
+const OfferPrice = memo(function OfferPrice({ price }: { price: number }) {
+  return (
+    <div className="grid gap-0.5 p-1 place-items-start text-start">
+      <ItemPrice price={price} />
+    </div>
+  );
+});
+
+const ItemDetails = memo(function ItemDetails({
+  type,
+  title,
+  price,
+  typeColor,
+  titleLength,
+}: {
+  type: string;
+  title: string;
+  price: number;
+  typeColor: string;
+  titleLength: number;
+}) {
+  const titleClassName = useMemo(
+    () => `font-semibold text-white ${titleLength > 12 ? 'text-xs' : 'text-sm'}`,
+    [titleLength]
+  );
+
+  return (
+    <div className="grid gap-0.5 p-1 place-items-start text-start">
+      <p
+        className={`text-sm font-medium text-transparent bg-clip-text ${typeColor} text-ellipsis overflow-hidden`}
+      >
+        {type}
+      </p>
+      <h3 className={titleClassName}>{title}</h3>
+      <ItemPrice price={price} />
+    </div>
+  );
+});
+
 interface IItemCard {
   item: Item;
   onClick?: (item: Item) => void;
@@ -19,14 +101,6 @@ interface IItemCard {
   isRight?: boolean;
 }
 
-// Memoize static styles
-const baseCardStyles = {
-  base: 'relative group h-full w-full rounded-md transition-all duration-200 ease-in-out flex justify-start items-start py-[1.25px]',
-  right: 'pr-[1.25px]',
-  left: 'pl-[1.25px]',
-} as const;
-
-// Memoize the component
 export default memo(function ItemCard({ item, onClick, isInOffer, isRight = false }: IItemCard) {
   const { gradient, radialGradient, typeColor, glowColors } = useMemo(
     () => getItemCardStylings(item.rarity),
@@ -106,11 +180,6 @@ export default memo(function ItemCard({ item, onClick, isInOffer, isRight = fals
     [isRight]
   );
 
-  const titleClassName = useMemo(
-    () => `font-semibold text-white ${item.title.length > 12 ? 'text-xs' : 'text-sm'}`,
-    [item.title.length]
-  );
-
   const glowClassName = useMemo(
     () =>
       `absolute inset-0 transition-all duration-300 ease-in-out opacity-10 group-hover:opacity-50 ${
@@ -119,27 +188,18 @@ export default memo(function ItemCard({ item, onClick, isInOffer, isRight = fals
     [isRight, mirrorClass]
   );
 
-  // Determine if this card should be eagerly loaded
   const shouldPrioritize = useMemo(() => {
-    // Prioritize first few items or items in view
     return isInOffer || (!onClick && item.quantity > 0);
   }, [isInOffer, onClick, item.quantity]);
+
+  const isSelected = useMemo(() => {
+    const selectedItems = isRight ? selectedReceiveItems : selectedSendItems;
+    return selectedItems.some((items) => items.title === item.title);
+  }, [isRight, item.title, selectedReceiveItems, selectedSendItems]);
+
   return (
     <div className="relative h-full w-full">
-      {isInOffer ? (
-        <button
-          className="absolute inset-0 bg-black/50 rounded-md z-50 h-full w-full opacity-0 hover:opacity-100 will-change-[opacity] transition-all duration-200 ease-in-out backdrop-blur-sm flex flex-col justify-center items-center cursor-pointer"
-          onClick={handleRemoveItem}
-          onKeyDown={(e) => {
-            if (e.key === 'Enter' || e.key === ' ') {
-              handleRemoveItem();
-            }
-          }}
-        >
-          <MdRemoveShoppingCart className="text-red-500 text-2xl" />
-          <p className="text-red-500 text-sm">Remove</p>
-        </button>
-      ) : null}
+      {isInOffer && <ItemRemoveButton onClick={handleRemoveItem} />}
       <button
         key={`${item.title}-${item.rarity}`}
         className={`${cardClassName} rounded-md overflow-hidden hover:cursor-pointer`}
@@ -179,22 +239,17 @@ export default memo(function ItemCard({ item, onClick, isInOffer, isRight = fals
                 width={150}
               />
             </div>
-            <div className="grid gap-0.5 p-1 place-items-start text-start">
-              {!isInOffer ? (
-                <>
-                  <p
-                    className={`text-sm font-medium text-transparent bg-clip-text ${typeColor} text-ellipsis overflow-hidden`}
-                  >
-                    {item.type}
-                  </p>
-                  <h3 className={titleClassName}>{item.title}</h3>
-                </>
-              ) : null}
-              <p className="font-medium text-white text-sm inline-flex items-center gap-1">
-                <AnimatedImage alt="coin" height={14} src={Coin} width={14} />
-                {item.price.toFixed(2)}
-              </p>
-            </div>
+            {isInOffer ? (
+              <OfferPrice price={item.price} />
+            ) : (
+              <ItemDetails
+                price={item.price}
+                title={item.title}
+                titleLength={item.title.length}
+                type={item.type}
+                typeColor={typeColor}
+              />
+            )}
           </div>
           <div className={glowClassName}>
             <ItemGlow
@@ -206,29 +261,18 @@ export default memo(function ItemCard({ item, onClick, isInOffer, isRight = fals
           </div>
         </div>
 
-        <div className="absolute right-2 top-2">
-          <div className="flex gap-1 items-center justify-center">
-            <LayersIcon className="object-cover h-4 w-4 text-slate-500" />
-            <p className="text-right text-slate-500 text-[12px] font-bold font-rubik">
-              {item.quantity}x
-            </p>
-          </div>
-        </div>
+        <ItemQuantity quantity={item.quantity} />
       </button>
       <AnimatePresence>
-        {isInOffer
-          ? null
-          : (isRight ? selectedReceiveItems : selectedSendItems).find(
-              (items) => items.title === item.title
-            ) && (
-              <ItemActions
-                isRight={isRight}
-                item={item}
-                onDecrease={handleReduceQty}
-                onIncrease={handleIncreaseQty}
-                onRemove={handleRemoveItem}
-              />
-            )}
+        {!isInOffer && isSelected && (
+          <ItemActions
+            isRight={isRight}
+            item={item}
+            onDecrease={handleReduceQty}
+            onIncrease={handleIncreaseQty}
+            onRemove={handleRemoveItem}
+          />
+        )}
       </AnimatePresence>
     </div>
   );
