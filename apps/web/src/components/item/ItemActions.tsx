@@ -70,9 +70,9 @@ const QuantityControls = memo(function QuantityControls({
         isIconOnly
         className="w-full h-full min-w-0 pointer-events-auto p-2 rounded-l-md rounded-r-none"
         variant="light"
-        onClick={onIncrease}
+        onClick={onDecrease}
       >
-        <PlusIcon className="h-4 w-4" />
+        <MinusIcon className="h-4 w-4" />
       </Button>
       <motion.p
         animate="animate"
@@ -86,9 +86,9 @@ const QuantityControls = memo(function QuantityControls({
         isIconOnly
         className="w-full h-full min-w-0 pointer-events-auto p-2 rounded-l-none rounded-r-md"
         variant="light"
-        onClick={onDecrease}
+        onClick={onIncrease}
       >
-        <MinusIcon className="h-4 w-4" />
+        <PlusIcon className="h-4 w-4" />
       </Button>
     </div>
   );
