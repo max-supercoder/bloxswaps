@@ -3,6 +3,96 @@ import { Item } from '@web/src/data/mockData';
 import { useProductsStore } from '@web/src/hooks/products';
 import { motion } from 'framer-motion';
 import { MinusIcon, PlusIcon, TrashIcon } from 'lucide-react';
+import { memo, useMemo } from 'react';
+
+const containerVariants = {
+  initial: { opacity: 0, x: -20 },
+  animate: {
+    opacity: 1,
+    x: 0,
+    transition: {
+      type: 'tween',
+      duration: 0.2,
+      ease: [0.16, 1, 0.3, 1],
+    },
+  },
+  exit: {
+    opacity: 0,
+    x: 20,
+    transition: {
+      type: 'tween',
+      duration: 0.2,
+      ease: [0.16, 1, 0.3, 1],
+    },
+  },
+};
+
+const quantityVariants = {
+  initial: { opacity: 0, y: -5 },
+  animate: {
+    opacity: 1,
+    y: 0,
+    transition: {
+      duration: 0.15,
+      delay: 0.1,
+      ease: 'easeOut',
+    },
+  },
+};
+
+const trashButtonVariants = {
+  initial: { opacity: 0, y: 10 },
+  animate: {
+    opacity: 1,
+    y: 0,
+    transition: {
+      type: 'tween',
+      duration: 0.2,
+      ease: [0.16, 1, 0.3, 1],
+      delay: 0.05,
+    },
+  },
+  exit: { opacity: 0, y: 5 },
+};
+
+const QuantityControls = memo(function QuantityControls({
+  quantity,
+  onIncrease,
+  onDecrease,
+}: {
+  quantity: number;
+  onIncrease: () => void;
+  onDecrease: () => void;
+}) {
+  return (
+    <div className="w-full rounded-md flex items-center justify-between bg-gradient-to-r from-[#191D29] to-[#323A51] outline outline-offset-[0px] outline-[1px] outline-[#323A51] pointer-events-auto h-9">
+      <Button
+        isIconOnly
+        className="w-full h-full min-w-0 pointer-events-auto p-2 rounded-l-md rounded-r-none"
+        variant="light"
+        onClick={onIncrease}
+      >
+        <PlusIcon className="h-4 w-4" />
+      </Button>
+      <motion.p
+        animate="animate"
+        className="text-white text-lg font-semibold font-rubik pointer-events-auto px-4 bg-gradient-to-r from-white to-gray-400 text-transparent bg-clip-text"
+        initial="initial"
+        variants={quantityVariants}
+      >
+        {quantity}
+      </motion.p>
+      <Button
+        isIconOnly
+        className="w-full h-full min-w-0 pointer-events-auto p-2 rounded-l-none rounded-r-md"
+        variant="light"
+        onClick={onDecrease}
+      >
+        <MinusIcon className="h-4 w-4" />
+      </Button>
+    </div>
+  );
+});
 
 interface ItemActionsProps {
   item: Item;
@@ -12,7 +102,7 @@ interface ItemActionsProps {
   onRemove: () => void;
 }
 
-export default function ItemActions({
+export default memo(function ItemActions({
   item,
   isRight,
   onIncrease,
@@ -20,65 +110,37 @@ export default function ItemActions({
   onRemove,
 }: ItemActionsProps) {
   const { selectedReceiveItems, selectedSendItems } = useProductsStore();
-  const selectedItems = isRight ? selectedReceiveItems : selectedSendItems;
-  const selectedItem = selectedItems.find((itm) => itm.id === item.id);
+
+  const selectedItem = useMemo(() => {
+    const selectedItems = isRight ? selectedReceiveItems : selectedSendItems;
+    return selectedItems.find((itm) => itm.id === item.id);
+  }, [isRight, item.id, selectedReceiveItems, selectedSendItems]);
+
+  if (!selectedItem) return null;
+
   return (
     <>
       <motion.div
-        animate={{ opacity: 1, x: 0 }}
+        animate="animate"
         className="absolute top-1/4 left-0 right-0 mx-auto z-20 w-full pointer-events-none"
-        exit={{ opacity: 0, x: 20 }}
-        initial={{ opacity: 0, x: -20 }}
-        transition={{
-          type: 'tween',
-          duration: 0.2,
-          ease: [0.16, 1, 0.3, 1], // custom bezier curve for a nice swoosh effect
-        }}
+        exit="exit"
+        initial="initial"
+        variants={containerVariants}
       >
         <div className="flex flex-col w-full items-center justify-center px-5">
-          <div className="w-full rounded-md flex items-center justify-between bg-gradient-to-r from-[#191D29] to-[#323A51] outline outline-offset-[0px] outline-[1px] outline-[#323A51] pointer-events-auto h-9">
-            <Button
-              isIconOnly
-              className="w-full h-full min-w-0 pointer-events-auto p-2 rounded-l-md rounded-r-none"
-              variant="light"
-              onClick={onIncrease}
-            >
-              <PlusIcon className="h-4 w-4" />
-            </Button>
-            <motion.p
-              animate={{ opacity: 1, y: 0 }}
-              className="text-white text-lg font-semibold font-rubik pointer-events-auto px-4 bg-gradient-to-r from-white to-gray-400 text-transparent bg-clip-text"
-              initial={{ opacity: 0, y: -5 }}
-              transition={{
-                duration: 0.15,
-                delay: 0.1,
-                ease: 'easeOut',
-              }}
-            >
-              {selectedItem?.quantity ?? 0}
-            </motion.p>
-            <Button
-              isIconOnly
-              className="w-full h-full min-w-0 pointer-events-auto p-2 rounded-l-none rounded-r-md"
-              variant="light"
-              onClick={onDecrease}
-            >
-              <MinusIcon className="h-4 w-4" />
-            </Button>
-          </div>
+          <QuantityControls
+            quantity={selectedItem.quantity}
+            onDecrease={onDecrease}
+            onIncrease={onIncrease}
+          />
         </div>
       </motion.div>
       <motion.div
-        animate={{ opacity: 1, y: 0 }}
+        animate="animate"
         className="absolute bottom-0 left-3/4 w-fit z-20 pointer-events-none"
-        exit={{ opacity: 0, y: 5 }}
-        initial={{ opacity: 0, y: 10 }}
-        transition={{
-          type: 'tween',
-          duration: 0.2,
-          ease: [0.16, 1, 0.3, 1],
-          delay: 0.05,
-        }}
+        exit="exit"
+        initial="initial"
+        variants={trashButtonVariants}
       >
         <div className="flex flex-col items-center justify-center gap-1 w-fit">
           <Button
@@ -91,4 +153,4 @@ export default function ItemActions({
       </motion.div>
     </>
   );
-}
+});
