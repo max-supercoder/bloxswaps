@@ -1,12 +1,15 @@
 'use client';
 
 import AnimatedImage from '@web/src/components/common/AnimatedImage';
+import Coin from '@web/src/components/icons/svgs/coin.svg';
 import ItemGlow from '@web/src/components/item/itemGlow';
 import { Item } from '@web/src/data/mockData';
 import { useProductsStore } from '@web/src/hooks/products';
 import { getItemCardStylings } from '@web/src/utils/itemStyles';
+import { AnimatePresence } from 'framer-motion';
 import { LayersIcon } from 'lucide-react';
 import { memo, useCallback, useMemo } from 'react';
+import ItemActions from './ItemActions';
 
 interface IItemCard {
   item: Item;
@@ -123,84 +126,97 @@ export default memo(function ItemCard({ item, onClick, isInOffer, isRight = fals
     return isInOffer || (!onClick && item.quantity > 0);
   }, [isInOffer, onClick, item.quantity]);
   return (
-    <button
-      key={`${item.title}-${item.rarity}`}
-      className={`${cardClassName} rounded-md overflow-hidden hover:cursor-pointer`}
-      tabIndex={0}
-      onClick={handleClick}
-      onKeyDown={(e) => {
-        if (e.key === 'Enter' || e.key === ' ') {
-          handleClick();
-        }
-      }}
-    >
-      <div className={`h-full w-full ${gradient} absolute inset-0 ${mirrorClass}`} />
-      <div className="relative rounded-md p-2 transition-all duration-200 ease-in-out h-full w-full bg-black">
-        <div
-          className={`absolute inset-0 rounded-md opacity-50 group-hover:opacity-100 will-change-[opacity] ${radialGradient} ${mirrorClass} h-full w-full`}
-        />
-        <div
-          className={`absolute inset-0 rounded-md opacity-0 group-hover:opacity-100 will-change-[opacity] bg-gradient-to-bl ${gradient} ${mirrorClass} h-full w-full`}
-        />
-        <div
-          className={`absolute inset-0 rounded-md opacity-65 group-hover:opacity-100 will-change-[opacity] ${gradient} ${mirrorClass} h-full w-full`}
-        />
-
-        <div className="relative z-10 flex flex-col h-full w-full">
-          <div className="relative w-34 h-full">
-            <AnimatedImage
-              alt={item.title}
-              animation="scale"
-              className={imageClassName}
-              containerClassName="h-full"
-              height={150}
-              prefetch={shouldPrioritize}
-              priority={shouldPrioritize}
-              quality={65}
-              shouldAnimate={!isInOffer}
-              src={item.image}
-              width={150}
-            />
-          </div>
-          <div className="grid gap-0.5 p-2 place-items-start text-start text-ellipsis opacity-70">
-            {!isInOffer ? <p className={`text-sm font-medium ${typeColor}`}>{item.type}</p> : null}
-            <h3 className={titleClassName}>{item.title}</h3>
-            <p className="font-medium text-white text-sm">${item.price.toFixed(2)}</p>
-          </div>
-        </div>
-        <div className={glowClassName}>
-          <ItemGlow
-            key={`${item.title}-${item.rarity}`}
-            endColor={glowColors[2] ?? ''}
-            midColor={glowColors[1] ?? ''}
-            startColor={glowColors[0] ?? ''}
+    <div className="relative h-full w-full">
+      <button
+        key={`${item.title}-${item.rarity}`}
+        className={`${cardClassName} rounded-md overflow-hidden hover:cursor-pointer`}
+        tabIndex={0}
+        onClick={handleClick}
+        onKeyDown={(e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            handleClick();
+          }
+        }}
+      >
+        <div className={`h-full w-full ${gradient} absolute inset-0 ${mirrorClass}`} />
+        <div className="relative rounded-md p-2 transition-all duration-200 ease-in-out h-full w-full bg-black">
+          <div
+            className={`absolute inset-0 rounded-md opacity-50 group-hover:opacity-100 will-change-[opacity] ${radialGradient} ${mirrorClass} h-full w-full`}
           />
-        </div>
-      </div>
+          <div
+            className={`absolute inset-0 rounded-md opacity-0 group-hover:opacity-100 will-change-[opacity] bg-gradient-to-bl ${gradient} ${mirrorClass} h-full w-full`}
+          />
+          <div
+            className={`absolute inset-0 rounded-md opacity-65 group-hover:opacity-100 will-change-[opacity] ${gradient} ${mirrorClass} h-full w-full`}
+          />
 
-      {!isInOffer ? (
-        <div className="absolute right-2 top-2">
-          <div className="flex gap-1 items-center justify-center">
-            <LayersIcon className="object-cover h-4 w-4 text-slate-500" />
-            <p className="text-right text-slate-500 text-[12px] font-bold font-rubik">
-              {item.quantity}
-            </p>
+          <div className="relative z-10 flex flex-col h-full w-full">
+            <div className="relative w-34 h-full">
+              <AnimatedImage
+                alt={item.title}
+                animation="scale"
+                className={imageClassName}
+                containerClassName="h-full"
+                height={150}
+                prefetch={shouldPrioritize}
+                priority={shouldPrioritize}
+                quality={65}
+                shouldAnimate={!isInOffer}
+                src={item.image}
+                width={150}
+              />
+            </div>
+            <div className="grid gap-0.5 p-2 place-items-start text-start">
+              {!isInOffer ? (
+                <p
+                  className={`text-sm font-medium text-transparent bg-clip-text ${typeColor} text-ellipsis overflow-hidden`}
+                >
+                  {item.type}
+                </p>
+              ) : null}
+              <h3 className={titleClassName}>{item.title}</h3>
+              <p className="font-medium text-white text-sm inline-flex items-center gap-1">
+                <AnimatedImage alt="coin" height={16} src={Coin} width={16} />
+                {item.price.toFixed(2)}
+              </p>
+            </div>
+          </div>
+          <div className={glowClassName}>
+            <ItemGlow
+              key={`${item.title}-${item.rarity}`}
+              endColor={glowColors[2] ?? ''}
+              midColor={glowColors[1] ?? ''}
+              startColor={glowColors[0] ?? ''}
+            />
           </div>
         </div>
-      ) : null}
-      {/* {isInOffer
-        ? null
-        : (isRight ? selectedReceiveItems : selectedSendItems).find(
-            (items) => items.title === item.title
-          ) && (
-            <ItemActions
-              isRight={isRight}
-              item={item}
-              onDecrease={handleReduceQty}
-              onIncrease={handleIncreaseQty}
-              onRemove={handleRemoveItem}
-            />
-          )} */}
-    </button>
+
+        {!isInOffer ? (
+          <div className="absolute right-2 top-2">
+            <div className="flex gap-1 items-center justify-center">
+              <LayersIcon className="object-cover h-4 w-4 text-slate-500" />
+              <p className="text-right text-slate-500 text-[12px] font-bold font-rubik">
+                {item.quantity}
+              </p>
+            </div>
+          </div>
+        ) : null}
+      </button>
+      <AnimatePresence>
+        {isInOffer
+          ? null
+          : (isRight ? selectedReceiveItems : selectedSendItems).find(
+              (items) => items.title === item.title
+            ) && (
+              <ItemActions
+                isRight={isRight}
+                item={item}
+                onDecrease={handleReduceQty}
+                onIncrease={handleIncreaseQty}
+                onRemove={handleRemoveItem}
+              />
+            )}
+      </AnimatePresence>
+    </div>
   );
 });

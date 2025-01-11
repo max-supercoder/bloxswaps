@@ -1,6 +1,8 @@
 import { Button } from '@nextui-org/react';
 import { Item } from '@web/src/data/mockData';
-import { TrashIcon } from 'lucide-react';
+import { useProductsStore } from '@web/src/hooks/products';
+import { motion } from 'framer-motion';
+import { MinusIcon, PlusIcon, TrashIcon } from 'lucide-react';
 
 interface ItemActionsProps {
   item: Item;
@@ -17,25 +19,76 @@ export default function ItemActions({
   onDecrease,
   onRemove,
 }: ItemActionsProps) {
+  const { selectedReceiveItems, selectedSendItems } = useProductsStore();
+  const selectedItems = isRight ? selectedReceiveItems : selectedSendItems;
+  const selectedItem = selectedItems.find((itm) => itm.id === item.id);
   return (
-    <div className="absolute bottom-0 right-2 z-1">
-      <div className="flex flex-col max-w-[28px] w-full items-center justify-center gap-1">
-        <div className="w-full rounded-md border-1 shadow-input flex flex-col items-center justify-center bg-[#191D29] border-grey">
-          <Button className="w-fit h-fit px-0 min-w-full" onClick={onIncrease}>
-            <p>+</p>
-          </Button>
-          <p className="text-white text-[10px] font-semibold font-rubik">{item.quantity}</p>
-          <Button className="w-fit h-fit px-0 min-w-full" onClick={onDecrease}>
-            <p>-</p>
+    <>
+      <motion.div
+        animate={{ opacity: 1, x: 0 }}
+        className="absolute top-1/4 left-0 right-0 mx-auto z-20 w-full pointer-events-none"
+        exit={{ opacity: 0, x: 20 }}
+        initial={{ opacity: 0, x: -20 }}
+        transition={{
+          type: 'tween',
+          duration: 0.2,
+          ease: [0.16, 1, 0.3, 1], // custom bezier curve for a nice swoosh effect
+        }}
+      >
+        <div className="flex flex-col w-full items-center justify-center gap-1 px-5">
+          <div className="w-full rounded-md flex items-center justify-between bg-gradient-to-r from-[#191D29] to-[#323A51] outline outline-offset-[0px] outline-[1px] outline-[#323A51] pointer-events-auto py-2 px-3">
+            <Button
+              isIconOnly
+              className="w-5 h-5 min-w-0 pointer-events-auto"
+              variant="light"
+              onClick={onIncrease}
+            >
+              <PlusIcon className="h-4 w-4" />
+            </Button>
+            <motion.p
+              animate={{ opacity: 1, y: 0 }}
+              className="text-white text-lg font-semibold font-rubik pointer-events-auto px-2 bg-gradient-to-r from-white to-gray-400 text-transparent bg-clip-text"
+              initial={{ opacity: 0, y: -5 }}
+              transition={{
+                duration: 0.15,
+                delay: 0.1,
+                ease: 'easeOut',
+              }}
+            >
+              {selectedItem?.quantity ?? 0}
+            </motion.p>
+            <Button
+              isIconOnly
+              className="w-5 h-5 min-w-0 pointer-events-auto"
+              variant="light"
+              onClick={onDecrease}
+            >
+              <MinusIcon className="h-4 w-4" />
+            </Button>
+          </div>
+        </div>
+      </motion.div>
+      <motion.div
+        animate={{ opacity: 1, y: 0 }}
+        className="absolute bottom-0 right-1/4 w-fit z-20 pointer-events-none"
+        exit={{ opacity: 0, y: 5 }}
+        initial={{ opacity: 0, y: 10 }}
+        transition={{
+          type: 'tween',
+          duration: 0.2,
+          ease: [0.16, 1, 0.3, 1],
+          delay: 0.05,
+        }}
+      >
+        <div className="flex flex-col items-center justify-center gap-1 w-fit">
+          <Button
+            className="bg-[#EA384D] p-1.5 rounded-none rounded-tr-md rounded-tl-md h-fit pointer-events-auto min-w-fit"
+            onClick={onRemove}
+          >
+            <TrashIcon className="w-4 object-contain h-4" />
           </Button>
         </div>
-        <Button
-          className="bg-[#EA384D] p-1.5 rounded-none rounded-tr-md rounded-tl-md w-[28px] h-fit min-w-full"
-          onClick={onRemove}
-        >
-          <TrashIcon className="w-[10px] object-contain h-[11px]" />
-        </Button>
-      </div>
-    </div>
+      </motion.div>
+    </>
   );
 }
