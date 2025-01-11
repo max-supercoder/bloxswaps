@@ -90,8 +90,8 @@ export default function OfferTradeCard({
               isRight={isRight}
               value={
                 isRight
-                  ? selectedReceiveItems.reduce((acc, item) => acc + item.price, 0)
-                  : selectedSendItems.reduce((acc, item) => acc + item.price, 0)
+                  ? selectedReceiveItems.reduce((acc, item) => acc + item.price * item.quantity, 0)
+                  : selectedSendItems.reduce((acc, item) => acc + item.price * item.quantity, 0)
               }
             />
           </motion.div>
@@ -177,13 +177,22 @@ export default function OfferTradeCard({
                   />
                 </div>
               ) : (
-                <div className="h-full w-full grid grid-cols-[repeat(auto-fill,minmax(6rem,_1fr))] [grid-auto-rows:9rem] items-center gap-1 justify-center p-2">
+                <div className="h-full w-full grid grid-cols-[repeat(auto-fill,minmax(6rem,_1fr))] [grid-auto-rows:8rem] items-center gap-1 justify-center p-2">
                   {isRight
-                    ? selectedReceiveItems.map((item, index) => (
-                        <ItemCard key={index} isInOffer={true} isRight={true} item={item} />
+                    ? selectedReceiveItems.map((item, _index) => (
+                        <ItemCard
+                          key={`${item.title}-${item.rarity}`}
+                          isInOffer={true}
+                          isRight={true}
+                          item={item}
+                        />
                       ))
-                    : selectedSendItems.map((item, index) => (
-                        <ItemCard key={index} isInOffer={true} item={item} />
+                    : selectedSendItems.map((item, _index) => (
+                        <ItemCard
+                          key={`${item.title}-${item.rarity}`}
+                          isInOffer={true}
+                          item={item}
+                        />
                       ))}
                 </div>
               )}
