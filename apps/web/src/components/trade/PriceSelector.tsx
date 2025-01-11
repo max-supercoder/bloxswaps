@@ -1,5 +1,7 @@
 import { Accordion, AccordionItem, cn, Divider, Input, Slider } from '@nextui-org/react';
+import Coin from '@web/src/components/icons/svgs/coin.svg';
 import { ChangeEvent, useState } from 'react';
+import AnimatedImage from '../common/AnimatedImage';
 
 export default function PriceSelector({ highestPrice }: { highestPrice: number }) {
   const [value, setValue] = useState<number[]>([0, highestPrice]);
@@ -39,9 +41,9 @@ export default function PriceSelector({ highestPrice }: { highestPrice: number }
             classNames={{
               base: 'bg-custom-gray rounded-md border border-grey text-white/80 font-rubik h-7 shadow-md',
               input:
-                '!outline-none border-transparent !focus:border-transparent !focus:ring-0 !border-0 placeholder:text-white h-7 !px-[0.5rem] text-sm',
+                '!outline-none border-transparent !focus:border-transparent !focus:ring-0 !border-0 placeholder:text-white h-7 !px-[0.25rem] text-sm',
               innerWrapper: 'h-full',
-              inputWrapper: 'h-full min-h-7 pr-0',
+              inputWrapper: 'h-full min-h-7 pl-2 pr-0',
             }}
             id="min-input"
             max={highestPrice}
@@ -49,7 +51,7 @@ export default function PriceSelector({ highestPrice }: { highestPrice: number }
             placeholder="0"
             startContent={
               <div className="pointer-events-none flex h-full items-center">
-                <span className="text-white/80 text-sm font-rubik">$</span>
+                <AnimatedImage alt="coin" height={20} src={Coin} width={20} />
               </div>
             }
             step={1}
@@ -62,10 +64,10 @@ export default function PriceSelector({ highestPrice }: { highestPrice: number }
             classNames={{
               base: 'bg-gray-900/40 rounded-md border border-slate-700 text-white/80 font-rubik h-7 shadow-md',
               input:
-                '!outline-none border-transparent !focus:border-transparent !focus:ring-0 !border-0 placeholder:text-white h-7 text-sm',
+                '!outline-none border-transparent !focus:border-transparent !focus:ring-0 !border-0 placeholder:text-white h-7 !px-[0.25rem] text-sm',
               innerWrapper: 'h-full',
               inputWrapper:
-                'h-full rounded-md min-h-7 pr-0 w-full border-1 border-[#FFFFFF05] shadow-input bg-[#191D2973]',
+                'h-full rounded-md min-h-7 pl-2 pr-0 w-full border-1 border-[#FFFFFF05] shadow-input bg-[#191D2973]',
             }}
             id="max-input"
             max={highestPrice}
@@ -73,7 +75,7 @@ export default function PriceSelector({ highestPrice }: { highestPrice: number }
             placeholder="0"
             startContent={
               <div className="pointer-events-none flex h-full items-center">
-                <span className="text-white/80 text-sm font-rubik">$</span>
+                <AnimatedImage alt="coin" height={14} src={Coin} width={14} />
               </div>
             }
             step={1}
