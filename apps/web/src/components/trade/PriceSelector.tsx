@@ -75,7 +75,7 @@ export default function PriceSelector({ highestPrice }: { highestPrice: number }
             placeholder="0"
             startContent={
               <div className="pointer-events-none flex h-full items-center">
-                <AnimatedImage alt="coin" height={14} src={Coin} width={14} />
+                <AnimatedImage alt="coin" height={20} src={Coin} width={20} />
               </div>
             }
             step={1}
