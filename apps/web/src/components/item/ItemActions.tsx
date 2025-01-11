@@ -35,11 +35,11 @@ export default function ItemActions({
           ease: [0.16, 1, 0.3, 1], // custom bezier curve for a nice swoosh effect
         }}
       >
-        <div className="flex flex-col w-full items-center justify-center gap-1 px-5">
-          <div className="w-full rounded-md flex items-center justify-between bg-gradient-to-r from-[#191D29] to-[#323A51] outline outline-offset-[0px] outline-[1px] outline-[#323A51] pointer-events-auto py-2 px-3">
+        <div className="flex flex-col w-full items-center justify-center px-5">
+          <div className="w-full rounded-md flex items-center justify-between bg-gradient-to-r from-[#191D29] to-[#323A51] outline outline-offset-[0px] outline-[1px] outline-[#323A51] pointer-events-auto">
             <Button
               isIconOnly
-              className="w-5 h-5 min-w-0 pointer-events-auto"
+              className="w-full h-full min-w-0 pointer-events-auto p-2 rounded-l-md rounded-r-none"
               variant="light"
               onClick={onIncrease}
             >
@@ -47,7 +47,7 @@ export default function ItemActions({
             </Button>
             <motion.p
               animate={{ opacity: 1, y: 0 }}
-              className="text-white text-lg font-semibold font-rubik pointer-events-auto px-2 bg-gradient-to-r from-white to-gray-400 text-transparent bg-clip-text"
+              className="text-white text-lg font-semibold font-rubik pointer-events-auto px-4 bg-gradient-to-r from-white to-gray-400 text-transparent bg-clip-text"
               initial={{ opacity: 0, y: -5 }}
               transition={{
                 duration: 0.15,
@@ -59,7 +59,7 @@ export default function ItemActions({
             </motion.p>
             <Button
               isIconOnly
-              className="w-5 h-5 min-w-0 pointer-events-auto"
+              className="w-full h-full min-w-0 pointer-events-auto p-2 rounded-l-none rounded-r-md"
               variant="light"
               onClick={onDecrease}
             >
@@ -70,7 +70,7 @@ export default function ItemActions({
       </motion.div>
       <motion.div
         animate={{ opacity: 1, y: 0 }}
-        className="absolute bottom-0 right-1/4 w-fit z-20 pointer-events-none"
+        className="absolute bottom-0 left-3/4 w-fit z-20 pointer-events-none"
         exit={{ opacity: 0, y: 5 }}
         initial={{ opacity: 0, y: 10 }}
         transition={{
