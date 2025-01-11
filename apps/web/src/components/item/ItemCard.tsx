@@ -9,6 +9,7 @@ import { getItemCardStylings } from '@web/src/utils/itemStyles';
 import { AnimatePresence } from 'framer-motion';
 import { LayersIcon } from 'lucide-react';
 import { memo, useCallback, useMemo } from 'react';
+import { MdRemoveShoppingCart } from 'react-icons/md';
 import ItemActions from './ItemActions';
 
 interface IItemCard {
@@ -125,6 +126,20 @@ export default memo(function ItemCard({ item, onClick, isInOffer, isRight = fals
   }, [isInOffer, onClick, item.quantity]);
   return (
     <div className="relative h-full w-full">
+      {isInOffer ? (
+        <button
+          className="absolute inset-0 bg-black/50 rounded-md z-50 h-full w-full opacity-0 hover:opacity-100 will-change-[opacity] transition-all duration-200 ease-in-out backdrop-blur-sm flex flex-col justify-center items-center cursor-pointer"
+          onClick={handleRemoveItem}
+          onKeyDown={(e) => {
+            if (e.key === 'Enter' || e.key === ' ') {
+              handleRemoveItem();
+            }
+          }}
+        >
+          <MdRemoveShoppingCart className="text-red-500 text-2xl" />
+          <p className="text-red-500 text-sm">Remove</p>
+        </button>
+      ) : null}
       <button
         key={`${item.title}-${item.rarity}`}
         className={`${cardClassName} rounded-md overflow-hidden hover:cursor-pointer`}
