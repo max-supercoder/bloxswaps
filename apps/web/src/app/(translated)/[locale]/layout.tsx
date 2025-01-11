@@ -51,7 +51,7 @@ interface LayoutSyncProps {
 
 const rubik = Rubik({
   subsets: ['latin'],
-  variable: '--font-rubik', // Define a CSS variable for the font
+  variable: '--font-rubik',
   display: 'swap',
 });
 function LayoutSync({ locale, children }: LayoutSyncProps) {
@@ -76,7 +76,7 @@ export default async function GlobalLayout({ children, params: { locale } }: Pro
 
   try {
     return (
-      <html className={clsx(rubik.variable)} lang={locale}>
+      <html className={clsx(rubik.variable, '!font-rubik', 'dark')} lang={locale}>
         <head>
           <Analytics />
           <meta charSet="utf-8" />

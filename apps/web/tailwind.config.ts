@@ -11,6 +11,7 @@ const config: Config = {
   theme: {
     extend: {
       fontFamily: {
+        sans: ['var(--font-rubik)', ...defaultTheme.fontFamily.sans],
         primary: ['Inter', ...defaultTheme.fontFamily.sans],
         rubik: ['var(--font-rubik)', 'sans-serif'],
       },
