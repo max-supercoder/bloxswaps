@@ -36,7 +36,7 @@ export default function ItemActions({
         }}
       >
         <div className="flex flex-col w-full items-center justify-center px-5">
-          <div className="w-full rounded-md flex items-center justify-between bg-gradient-to-r from-[#191D29] to-[#323A51] outline outline-offset-[0px] outline-[1px] outline-[#323A51] pointer-events-auto">
+          <div className="w-full rounded-md flex items-center justify-between bg-gradient-to-r from-[#191D29] to-[#323A51] outline outline-offset-[0px] outline-[1px] outline-[#323A51] pointer-events-auto h-9">
             <Button
               isIconOnly
               className="w-full h-full min-w-0 pointer-events-auto p-2 rounded-l-md rounded-r-none"
