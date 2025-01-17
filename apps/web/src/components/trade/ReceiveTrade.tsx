@@ -7,7 +7,7 @@ import TradeGrid from './TradeGrid';
 export default function ReceiveTrade() {
   return (
     <div className="h-full flex flex-col overflow-hidden">
-      <div className="flex-shrink-0">
+      <div className="flex-shrink-0 hidden lg:flex">
         <OfferTradeCard
           body="Pick your dream MM2 items from the right to complete the trade."
           isRight={true}

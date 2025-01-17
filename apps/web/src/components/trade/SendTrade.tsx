@@ -80,7 +80,7 @@ export default function SendTrade() {
 
   return (
     <div className="h-full flex flex-col">
-      <div className="flex-shrink-0">
+      <div className="flex-shrink-0 hidden lg:flex">
         <OfferTradeCard
           body="Browse your items on the left to start building your offer."
           subtitle="Add the items you want to trade from your inventory."
