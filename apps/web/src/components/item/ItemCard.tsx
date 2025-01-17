@@ -21,7 +21,7 @@ const baseCardStyles = {
 const ItemRemoveButton = memo(function ItemRemoveButton({ onClick }: { onClick: () => void }) {
   return (
     <button
-      className="absolute inset-0 bg-black/50 rounded-md z-50 h-full w-full opacity-0 hover:opacity-100 will-change-[opacity] transition-all duration-200 ease-in-out backdrop-blur-sm flex flex-col justify-center items-center cursor-pointer"
+      className="absolute inset-0 bg-black/50 rounded-md z-50 h-full w-full opacity-0 hover:opacity-100 will-change-[opacity] transition-all duration-200 ease-in-out backdrop-blur-sm flex flex-col justify-center items-center cursor-pointer pointer-events-none hover:pointer-events-auto"
       onClick={onClick}
       onKeyDown={(e) => {
         if (e.key === 'Enter' || e.key === ' ') {
@@ -35,11 +35,17 @@ const ItemRemoveButton = memo(function ItemRemoveButton({ onClick }: { onClick: 
   );
 });
 
-const ItemQuantity = memo(function ItemQuantity({ quantity }: { quantity: number }) {
+const ItemQuantity = memo(function ItemQuantity({
+  quantity,
+  isInOffer,
+}: {
+  quantity: number;
+  isInOffer: boolean;
+}) {
   return (
     <div className="absolute right-2 top-2">
       <div className="flex gap-1 items-center justify-center">
-        <LayersIcon className="object-cover h-4 w-4 text-slate-500" />
+        {!isInOffer ? <LayersIcon className="object-cover h-4 w-4 text-slate-500" /> : null}
         <p className="text-right text-slate-500 text-[12px] font-bold font-rubik">{quantity}x</p>
       </div>
     </div>
@@ -147,18 +153,23 @@ export default memo(function ItemCard({ item, onClick, isInOffer, isRight = fals
   }, [isRight, item, increaseReceiveItemQuantity, increaseSendItemQuantity]);
 
   const handleClick = useCallback(() => {
-    if (isRight && !isInOffer) {
-      addReceiveItem(item);
-    } else if (!isRight && !isInOffer) {
-      addSendItem(item);
-    }
+    if (!onClick) {
+      if (isRight && !isInOffer) {
+        addReceiveItem(item);
+      } else if (!isRight && !isInOffer) {
+        addSendItem(item);
+      }
 
-    if (isRight && isInOffer) {
-      removeItemFromReceiveItems(item);
-    } else if (!isRight && isInOffer) {
-      removeItemFromSendItems(item);
+      if (isRight && isInOffer) {
+        removeItemFromReceiveItems(item);
+      } else if (!isRight && isInOffer) {
+        removeItemFromSendItems(item);
+      }
+    } else {
+      onClick?.(item);
     }
   }, [
+    onClick,
     isRight,
     isInOffer,
     addReceiveItem,
@@ -261,7 +272,7 @@ export default memo(function ItemCard({ item, onClick, isInOffer, isRight = fals
           </div>
         </div>
 
-        <ItemQuantity quantity={item.quantity} />
+        <ItemQuantity isInOffer={isInOffer ?? false} quantity={item.quantity} />
       </button>
       <AnimatePresence>
         {!isInOffer && isSelected && (
