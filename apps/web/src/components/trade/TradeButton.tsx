@@ -1,10 +1,10 @@
 import { Button, cn } from '@nextui-org/react';
 import Coin from '@web/src/components/icons/svgs/coin.svg';
 import { useProductsStore } from '@web/src/hooks/products';
-import { animate } from 'framer-motion';
+import { animate, motion } from 'framer-motion';
 import Image from 'next/image';
 import { memo, useEffect, useRef } from 'react';
-import { HiMiniArrowsRightLeft } from 'react-icons/hi2';
+import Logo from '../icons/Logo';
 
 const Counter = memo(function Counter({
   value,
@@ -60,7 +60,7 @@ const TradeButton: React.FC<TradeButtonProps> = ({ onPress }) => {
   return (
     <div className="flex justify-center items-center bg-transparent p-2 fixed bottom-0 left-0 w-full z-50">
       <Button
-        className="mb-2 bg-dark/95 backdrop-blur-sm w-full shadow-md shadow-black/50 rounded-md h-11"
+        className="mb-2 bg-btn-grad backdrop-blur-sm w-full shadow-md shadow-black/50 rounded-md h-11 overflow-visible relative"
         onPress={onPress}
       >
         <div className="flex justify-between items-center w-full h-full font-[inherit] py-2">
@@ -76,7 +76,8 @@ const TradeButton: React.FC<TradeButtonProps> = ({ onPress }) => {
               </div>
             </div>
           </div>
-          <HiMiniArrowsRightLeft className="w-6 h-6 mx-auto text-gray-500" />
+          <Logo className="text-white" />
+
           <div className="flex flex-col items-end text-xs">
             <p>You will receive</p>
             <div className="flex items-center gap-1">
@@ -90,6 +91,11 @@ const TradeButton: React.FC<TradeButtonProps> = ({ onPress }) => {
             </div>
           </div>
         </div>
+        <motion.div
+          animate={{ opacity: [0, 1, 0] }}
+          className="h-full w-full outline-offset-0 outline outline-red-500/50 rounded-md absolute"
+          transition={{ duration: 2, repeat: Infinity, repeatType: 'reverse' }}
+        />
       </Button>
     </div>
   );
