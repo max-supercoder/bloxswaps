@@ -34,7 +34,7 @@ export default function SearchCard({ isRight, tabs, activeTab, onTabChange }: Pr
 
   return (
     <>
-      <div className="mt-2 w-full h-full px-4 py-2 bg-dark rounded-md justify-center items-center gap-1 flex">
+      <div className="mt-2 w-full p-2 bg-dark rounded-md justify-center items-center gap-1 flex h-14">
         <Input
           className="!border-transparent !focus:border-transparent !focus:ring-0"
           classNames={{
@@ -59,7 +59,7 @@ export default function SearchCard({ isRight, tabs, activeTab, onTabChange }: Pr
         <div className="justify-center items-center flex gap-1 h-full">
           <Button
             aria-label="filter"
-            className="block min-[912px]:hidden max-w-[12rem] min-w-[36px] h-full w-fit p-2 bg-gray-900 rounded-none min-h-[40px]"
+            className="block min-[912px]:hidden max-w-[12rem] min-w-[36px] h-full w-fit p-2 bg-gray-900 rounded-none"
             endContent={<ChevronDown className="min-[912px]:block hidden h-4 w-4" />}
             startContent={
               <Image
@@ -87,7 +87,7 @@ export default function SearchCard({ isRight, tabs, activeTab, onTabChange }: Pr
             <DropdownTrigger className="hidden min-[912px]:flex">
               <Button
                 aria-label="sort"
-                className="max-w-[12rem] min-w-[36px] min-h-[36px] min-[912px]:min-h-[40px] min-[1476px]:min-w-[170px] h-full w-fit p-2 bg-gray-900 rounded-none"
+                className="max-w-[12rem] min-w-[36px] min-[1476px]:min-w-[170px] h-full w-fit p-2 bg-gray-900 rounded-none"
                 endContent={
                   <ChevronDown className="min-[1476px]:block hidden" height={15} width={15} />
                 }
@@ -142,7 +142,7 @@ export default function SearchCard({ isRight, tabs, activeTab, onTabChange }: Pr
           {/* mobile sort button */}
           <Button
             aria-label="sort"
-            className="block min-[912px]:hidden max-w-[12rem] min-w-[36px] min-[1476px]:min-w-[170px] h-full w-fit p-2 bg-gray-900 rounded-none min-h-[40px]"
+            className="block min-[912px]:hidden max-w-[12rem] min-w-[36px] min-[1476px]:min-w-[170px] h-full w-fit p-2 bg-gray-900 rounded-none"
             endContent={
               <ChevronDown className="min-[1476px]:block hidden" height={15} width={15} />
             }
@@ -155,7 +155,7 @@ export default function SearchCard({ isRight, tabs, activeTab, onTabChange }: Pr
           </Button>
           <Button
             aria-label="refresh"
-            className="min-w-[37px] h-full min-h-[40px] p-0 bg-gray-900 rounded-r-md rounded-l-none justify-center items-center flex"
+            className="min-w-[37px] h-full p-0 bg-gray-900 rounded-r-md rounded-l-none justify-center items-center flex"
           >
             <RefreshCcwIcon className="h-4 w-4" />
           </Button>

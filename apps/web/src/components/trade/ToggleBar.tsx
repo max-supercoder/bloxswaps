@@ -9,7 +9,7 @@ interface Props {
 export default function ToggleBar({ tabs, activeTab, onTabChange }: Props) {
   return (
     <div className="h-full w-full bg-[#111827] rounded-md lg:rounded-none flex items-center">
-      <div className="flex h-full w-full items-center justify-center p-1 gap-0.5">
+      <div className="flex h-full w-full items-center justify-center p-0.5 gap-0.5">
         {tabs.map((tab, index) => (
           <div key={tab} className="h-full w-full cursor-pointer flex items-center">
             <Button
