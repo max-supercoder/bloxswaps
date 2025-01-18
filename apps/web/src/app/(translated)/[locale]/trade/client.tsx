@@ -45,13 +45,14 @@ export default function Client() {
           isOpen={isCartModalOpen}
           onClose={onCartModalClose}
           onOpenChange={onCartModalOpen}
+          onStartTrade={onSendItemsModalOpen}
         />
 
         <TradeButton onPress={onCartModalOpen} />
       </div>
       <div className="hidden min-[912px]:grid min-[912px]:grid-cols-[1fr_260px_1fr] gap-5 justify-center h-full p-4">
         <SendTrade />
-        <MidFilters />
+        <MidFilters onStartTrade={onSendItemsModalOpen} />
         <ReceiveTrade />
       </div>
     </div>

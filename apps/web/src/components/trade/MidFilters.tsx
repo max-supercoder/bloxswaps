@@ -1,15 +1,12 @@
-import { Button, Divider, ScrollShadow, useDisclosure } from '@nextui-org/react';
+import { Button, Divider, ScrollShadow } from '@nextui-org/react';
 import Logo3D from '@web/public/images/tradeArrows.png';
-import SendItemsModal from '@web/src/components/delivery-flow/modals/SendItemsModal';
 import Logo from '@web/src/components/icons/Logo';
 import PriceSelector from '@web/src/components/trade/PriceSelector';
 import RarityFilters from '@web/src/components/trade/RarityFilters';
 import { HelpCircle } from 'lucide-react';
 import Image from 'next/image';
 
-export default function MidFilters() {
-  const { isOpen, onClose, onOpen } = useDisclosure();
-
+export default function MidFilters({ onStartTrade }: { onStartTrade: () => void }) {
   return (
     <div
       className="
@@ -36,14 +33,13 @@ export default function MidFilters() {
           <Button
             aria-label="start trade"
             className="w-full bg-btn-grad rounded-md justify-center items-center flex border-[#fa4257] border-1 shadow-lg hover:shadow-[#D31027] transition-all"
-            onClick={onOpen}
+            onClick={onStartTrade}
           >
             <Logo />
             <div className="text-white text-[13px] leading-4 font-semibold font-rubik">
               Start Trade
             </div>
           </Button>
-          <SendItemsModal isDrawerOpened={isOpen} onClose={onClose} onOpenChange={onOpen} />
           <div className="w-full px-[15px] py-2.5 bg-grad-1 shadow-custom rounded-md justify-between items-center flex">
             <div className="flex-col justify-start items-start inline-flex gap-0.5">
               <p className="text-white text-[15px] leading-4 font-bold font-rubik">$0.00</p>
