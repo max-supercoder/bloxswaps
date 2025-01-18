@@ -54,7 +54,7 @@ const ItemQuantity = memo(function ItemQuantity({
 
 const ItemPrice = memo(function ItemPrice({ price }: { price: number }) {
   return (
-    <p className="font-medium text-white text-sm inline-flex items-center gap-1">
+    <p className="font-medium text-white text-xs md:text-sm inline-flex items-center gap-0.5 font-rubik">
       <AnimatedImage alt="coin" height={14} src={Coin} width={14} />
       {price.toFixed(2)}
     </p>
