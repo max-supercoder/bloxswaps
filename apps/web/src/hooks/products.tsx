@@ -12,6 +12,8 @@ type ProductsState = {
   setSelectedReceiveItems: (items: ItemWithMaxQuantity[]) => void;
   removeItemFromSendItems: (item: Item) => void;
   removeItemFromReceiveItems: (item: Item) => void;
+  clearSelectedSendItems: () => void;
+  clearSelectedReceiveItems: () => void;
   reduceSendItemQuantity: (item: Item) => void;
   reduceReceiveItemQuantity: (item: Item) => void;
   increaseReceiveItemQuantity: (item: Item) => void;
@@ -36,6 +38,9 @@ export const useProductsStore = create<ProductsState>((set) => ({
     set((state) => ({
       selectedReceiveItems: state.selectedReceiveItems.filter((it) => it.title !== item.title),
     })),
+
+  clearSelectedSendItems: () => set(() => ({ selectedSendItems: [] })),
+  clearSelectedReceiveItems: () => set(() => ({ selectedReceiveItems: [] })),
 
   reduceSendItemQuantity: (item) =>
     set((state) => {
