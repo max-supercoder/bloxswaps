@@ -1,4 +1,4 @@
-import { Accordion, AccordionItem, cn, ScrollShadow } from '@nextui-org/react';
+import { Accordion, AccordionItem, Button, cn, ScrollShadow } from '@nextui-org/react';
 import LeftTradeMascot from '@web/public/images/offer-trade-bg.png';
 import RightTradeMascot from '@web/public/images/receive-trade-bg.png';
 import ShoppingBag from '@web/src/components/icons/ShoppingBag';
@@ -11,6 +11,7 @@ import clsx from 'clsx';
 import { animate, AnimatePresence, motion } from 'framer-motion';
 import Image from 'next/image';
 import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { FaTrash } from 'react-icons/fa';
 
 const itemVariants = {
   hidden: { opacity: 0, scale: 0.8, y: 20 },
@@ -233,7 +234,12 @@ export default memo(function OfferTradeCard({
   body: string;
   isRight?: boolean;
 }) {
-  const { selectedSendItems, selectedReceiveItems } = useProductsStore();
+  const {
+    selectedSendItems,
+    selectedReceiveItems,
+    clearSelectedReceiveItems,
+    clearSelectedSendItems,
+  } = useProductsStore();
   const [activeTab, setActiveTab] = useState(0);
 
   const handleTabChange = useCallback((index: number) => {
@@ -314,7 +320,7 @@ export default memo(function OfferTradeCard({
             key="1"
             aria-label={title}
             classNames={{
-              base: 'bg-dark rounded-b-md rounded-t-md min-[912px]:rounded-bl-0 min-[912px]:rounded-b-none min-[912px]:rounded-t-md px-0',
+              base: 'bg-dark rounded-b-md rounded-t-md min-[912px]:rounded-bl-0 min-[912px]:rounded-b-none min-[912px]:rounded-t-md px-0 relative',
               title: 'px-0',
               trigger: clsx(
                 'px-2 py-0 h-[50px] !shadow-lg !shadow-black/70',
@@ -360,6 +366,21 @@ export default memo(function OfferTradeCard({
                 )}
               </AnimatePresence>
             </ScrollShadow>
+            {items.length > 0 ? (
+              <Button
+                className="absolute bottom-0 right-0 w-fit h-7 bg-btn-grad rounded-tl-md rounded-tr-none rounded-bl-none rounded-br-md justify-center items-center flex border-[#fa4257] border-1 shadow-lg hover:shadow-[#D31027] transition-all saturate-0"
+                onPress={() => {
+                  if (isRight) {
+                    clearSelectedReceiveItems();
+                  } else {
+                    clearSelectedSendItems();
+                  }
+                }}
+              >
+                <FaTrash className="text-sm" />
+                Clear Cart
+              </Button>
+            ) : null}
           </AccordionItem>
         </Accordion>
       </div>
@@ -371,7 +392,7 @@ export default memo(function OfferTradeCard({
         onTabChange={handleTabChange}
       />
       {!isRight && (
-        <div className="px-4 w-full block min-[1216px]:hidden bg-dark pb-2">
+        <div className="px-4 w-full block min-[1216px]:hidden bg-dark pb-2 h-fit">
           <ToggleBar
             activeTab={activeTab}
             tabs={['My skins', 'All skins']}
