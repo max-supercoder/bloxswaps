@@ -189,6 +189,7 @@ const SendItemsModal = memo(({ isDrawerOpened, onOpenChange, onClose }: ISendIte
 
   return (
     <ModalContainer
+      hideCloseButton
       classes="flex justify-end min-[786px]:justify-center items-center relative max-w-max"
       isDrawerOpened={isDrawerOpened}
       onClose={onClose}
