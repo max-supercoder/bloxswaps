@@ -1,12 +1,22 @@
-import { Tab, Tabs } from '@nextui-org/react';
-import ReceiveTrade from '@web/src/components/trade/ReceiveTrade';
-import SendTrade from '@web/src/components/trade/SendTrade';
+import { Selection, Tab, Tabs } from '@nextui-org/react';
+import { memo } from 'react';
 
-const TradeTabs = () => {
+interface TradeTabsProps {
+  activeTab: Selection;
+  onTabChange: (key: Selection) => void;
+  onTabHover: (key: string) => void;
+}
+
+const TradeTabs = memo(function TradeTabs({ activeTab, onTabChange, onTabHover }: TradeTabsProps) {
+  const handleSelectionChange = (key: string | number) => {
+    onTabChange(new Set([key.toString()]));
+  };
+
   return (
     <Tabs
-      aria-label="Options"
-      className="w-full "
+      disableAnimation
+      aria-label="Trade options"
+      className="w-full"
       classNames={{
         base: 'w-full max-h-[68px] h-full !p-4 bg-dark',
         tabList: 'w-full h-full min-h-7 bg-inputColor !py-2 gap-0 rounded-md',
@@ -16,16 +26,14 @@ const TradeTabs = () => {
         tabContent:
           'text-center group-data-[selected=true]:text-white text-[#636F9B] text-xs font-medium font-rubik leading-tight',
       }}
+      selectedKey={Array.from(activeTab)[0]}
       size="lg"
+      onSelectionChange={handleSelectionChange}
     >
-      <Tab key="you-offer" title="You Offer">
-        <SendTrade />
-      </Tab>
-      <Tab key="you-receive" title="You Receive">
-        <ReceiveTrade />
-      </Tab>
+      <Tab key="send" title="You Offer" onMouseEnter={() => onTabHover('receive')} />
+      <Tab key="receive" title="You Receive" onMouseEnter={() => onTabHover('send')} />
     </Tabs>
   );
-};
+});
 
 export default TradeTabs;
