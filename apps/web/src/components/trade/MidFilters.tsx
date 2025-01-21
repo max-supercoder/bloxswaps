@@ -1,4 +1,4 @@
-import { Button, Divider, ScrollShadow } from '@nextui-org/react';
+import { Button, Divider, ScrollShadow } from '@heroui/react';
 import Logo3D from '@web/public/images/tradeArrows.png';
 import Logo from '@web/src/components/icons/Logo';
 import PriceSelector from '@web/src/components/trade/PriceSelector';

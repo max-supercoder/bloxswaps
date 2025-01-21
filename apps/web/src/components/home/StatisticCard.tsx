@@ -1,4 +1,4 @@
-import { Card } from '@nextui-org/react';
+import { Card } from '@heroui/react';
 import { useCountAnimation } from '@web/src/hooks/useCountAnimation';
 import { motion } from 'framer-motion';
 

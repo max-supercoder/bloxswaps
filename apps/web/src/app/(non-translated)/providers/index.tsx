@@ -1,6 +1,6 @@
 'use client';
 
-import { NextUIProvider } from '@nextui-org/react';
+import { HeroUIProvider } from '@heroui/react';
 import { QueryClientProvider } from '@tanstack/react-query';
 import { ReactScanInit } from '@web/src/components/ReactScanInit';
 import { AuthProvider } from '@web/src/hooks/auth';
@@ -48,7 +48,7 @@ export default function Providers({ children, locale, messages }: ProvidersProps
             messages={messages}
             timeZone={Intl.DateTimeFormat().resolvedOptions().timeZone}
           >
-            <NextUIProvider navigate={router.push}>
+            <HeroUIProvider navigate={router.push}>
               <AuthProvider>
                 <NextThemesProvider
                   disableTransitionOnChange
@@ -61,7 +61,7 @@ export default function Providers({ children, locale, messages }: ProvidersProps
                   </AnimatePresence>
                 </NextThemesProvider>
               </AuthProvider>
-            </NextUIProvider>
+            </HeroUIProvider>
           </NextIntlClientProvider>
         </QueryClientProvider>
       </trpc.Provider>

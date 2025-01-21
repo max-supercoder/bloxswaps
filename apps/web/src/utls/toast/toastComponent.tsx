@@ -1,4 +1,4 @@
-import { Card, CardBody, Chip } from '@nextui-org/react';
+import { Card, CardBody, Chip } from '@heroui/react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { AlertTriangle, CheckIcon, InfoIcon, XIcon } from 'lucide-react';
 

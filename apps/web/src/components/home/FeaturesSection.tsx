@@ -1,4 +1,4 @@
-import { Chip } from '@nextui-org/react';
+import { Chip } from '@heroui/react';
 import { CheckCircle2, Clock, Gift, Users } from 'lucide-react';
 import { FeatureCard } from './FeatureCard';
 

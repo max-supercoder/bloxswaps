@@ -1,6 +1,6 @@
 'use client';
 
-import { Chip } from '@nextui-org/react';
+import { Chip } from '@heroui/react';
 import BlockContent from '@sanity/block-content-to-react';
 import sanity from '@web/lib/sanity';
 import urlFor from '@web/lib/sanity/image-url';

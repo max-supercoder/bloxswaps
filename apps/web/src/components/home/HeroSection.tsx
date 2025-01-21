@@ -1,4 +1,4 @@
-import { Button, Chip } from '@nextui-org/react';
+import { Button, Chip } from '@heroui/react';
 import { motion } from 'framer-motion';
 import Image from 'next/image';
 import batWingImage from 'public/images/batwing.png';

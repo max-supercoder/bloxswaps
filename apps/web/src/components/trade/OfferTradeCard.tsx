@@ -1,4 +1,4 @@
-import { Accordion, AccordionItem, Button, cn, ScrollShadow } from '@nextui-org/react';
+import { Accordion, AccordionItem, Button, cn, ScrollShadow } from '@heroui/react';
 import LeftTradeMascot from '@web/public/images/offer-trade-bg.png';
 import RightTradeMascot from '@web/public/images/receive-trade-bg.png';
 import ShoppingBag from '@web/src/components/icons/ShoppingBag';

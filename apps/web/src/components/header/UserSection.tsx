@@ -1,6 +1,6 @@
 'use client';
 
-import { Avatar, Button, Popover, PopoverContent, PopoverTrigger } from '@nextui-org/react';
+import { Avatar, Button, Popover, PopoverContent, PopoverTrigger } from '@heroui/react';
 import { Link } from '@web/navigation';
 import RobloxIcon from '@web/src/components/icons/svgs/roblox.svg';
 import { useAuthContext } from '@web/src/hooks/auth';
@@ -22,10 +22,12 @@ export default function UserSection() {
   }, [refreshAuthContext]);
 
   return (
-    <div className="flex gap-2.5 items-center justify-center">
+    <div className="flex gap-2.5 items-center justify-center w-full lg:w-auto">
+      {/* Balance for desktop */}
       {currentUser && isLoggedIn === 1 && (
         <motion.div
           animate={{ opacity: 1, x: 0 }}
+          className="hidden lg:block"
           initial={{ opacity: 0, x: -20 }}
           transition={{ duration: 0.3 }}
         >
@@ -58,7 +60,7 @@ export default function UserSection() {
         </motion.div>
       )}
       {currentUser && (
-        <div className="w-fit flex items-center justify-center gap-2">
+        <div className="w-full lg:w-fit flex items-center justify-between lg:items-center lg:justify-center">
           <div className="flex items-center justify-center gap-2">
             {currentUser?.avatar && (
               <Avatar className="rounded-full" size="md" src={currentUser.avatar} />

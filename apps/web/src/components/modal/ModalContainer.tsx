@@ -1,4 +1,4 @@
-import { cn, Modal, ModalContent, ModalProps, ModalSlots, SlotsToClasses } from '@nextui-org/react';
+import { cn, Modal, ModalContent, ModalProps, ModalSlots, SlotsToClasses } from '@heroui/react';
 
 interface ISendItemsModal extends ModalProps {
   isDrawerOpened: boolean;

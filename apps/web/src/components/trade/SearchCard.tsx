@@ -6,7 +6,7 @@ import {
   DropdownTrigger,
   Input,
   useDisclosure,
-} from '@nextui-org/react';
+} from '@heroui/react';
 import FilterIcon from '@web/src/components/icons/svgs/filter.svg';
 import MobileFilter from '@web/src/components/trade/modals/MobileFilter';
 import SortModal from '@web/src/components/trade/modals/SortModal';

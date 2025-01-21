@@ -1,6 +1,6 @@
 'use client';
 
-import { Button, Chip, Spinner } from '@nextui-org/react';
+import { Button, Chip, Spinner } from '@heroui/react';
 import urlFor from '@web/lib/sanity/image-url';
 import BlogCard from '@web/src/components/blogs/BlogCard';
 import { BlogInterface, TopicInterface } from '@web/src/types/sanity';

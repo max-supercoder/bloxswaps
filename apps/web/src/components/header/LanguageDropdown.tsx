@@ -1,4 +1,4 @@
-import { Button, Dropdown, DropdownItem, DropdownMenu, DropdownTrigger } from '@nextui-org/react';
+import { Button, Dropdown, DropdownItem, DropdownMenu, DropdownTrigger } from '@heroui/react';
 import { usePathname, useRouter } from '@web/navigation';
 import flags from '@web/src/data/Flags';
 import { Locale } from '@web/src/i18n';

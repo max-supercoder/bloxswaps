@@ -1,4 +1,4 @@
-import { Button, Modal, ModalBody, ModalContent, ModalHeader, Tab, Tabs } from '@nextui-org/react';
+import { Button, Modal, ModalBody, ModalContent, ModalHeader, Tab, Tabs } from '@heroui/react';
 import ItemCard from '@web/src/components/item/ItemCard';
 import { Item } from '@web/src/data/mockData';
 import { useProductsStore } from '@web/src/hooks/products';

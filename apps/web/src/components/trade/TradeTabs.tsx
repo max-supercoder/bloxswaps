@@ -1,4 +1,4 @@
-import { Tab, Tabs } from '@nextui-org/react';
+import { Tab, Tabs } from '@heroui/react';
 import ReceiveTrade from '@web/src/components/trade/ReceiveTrade';
 import SendTrade from '@web/src/components/trade/SendTrade';
 

@@ -1,4 +1,4 @@
-import { Button, cn } from '@nextui-org/react';
+import { Button, cn } from '@heroui/react';
 
 interface Props {
   tabs: string[];

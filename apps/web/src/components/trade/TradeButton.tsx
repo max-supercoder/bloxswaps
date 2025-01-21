@@ -1,4 +1,4 @@
-import { Button, cn } from '@nextui-org/react';
+import { Button, cn } from '@heroui/react';
 import Coin from '@web/src/components/icons/svgs/coin.svg';
 import { useProductsStore } from '@web/src/hooks/products';
 import { animate, motion } from 'framer-motion';

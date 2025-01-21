@@ -1,4 +1,4 @@
-import { Accordion, AccordionItem, CheckboxGroup } from '@nextui-org/react';
+import { Accordion, AccordionItem, CheckboxGroup } from '@heroui/react';
 import RarityFilterItem from '@web/src/components/trade/RarityFilterItem';
 import { useState } from 'react';
 

@@ -1,4 +1,4 @@
-import { Button } from '@nextui-org/react';
+import { Button } from '@heroui/react';
 import Logo from '@web/src/components/header/Logo';
 import React from 'react';
 

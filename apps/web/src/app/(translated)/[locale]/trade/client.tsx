@@ -1,5 +1,5 @@
 'use client';
-import { useDisclosure } from '@nextui-org/react';
+import { useDisclosure } from '@heroui/react';
 import SendItemsModal from '@web/src/components/delivery-flow/modals/SendItemsModal';
 import CartModal from '@web/src/components/trade/CartModal';
 import MidFilters from '@web/src/components/trade/MidFilters';

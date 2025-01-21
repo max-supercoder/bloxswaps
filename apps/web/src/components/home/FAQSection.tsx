@@ -1,4 +1,4 @@
-import { Chip } from '@nextui-org/react';
+import { Chip } from '@heroui/react';
 import FrequentlyQuestions from '@web/src/components/faq';
 
 export const FAQSection = () => {

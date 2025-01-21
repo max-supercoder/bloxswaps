@@ -1,4 +1,4 @@
-import { Card, CardBody, CardHeader, Chip } from '@nextui-org/react';
+import { Card, CardBody, CardHeader, Chip } from '@heroui/react';
 import urlFor from '@web/lib/sanity/image-url';
 import { BlogInterface } from '@web/src/types/sanity';
 import dayjs from 'dayjs';

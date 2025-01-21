@@ -1,4 +1,4 @@
-import { Button, Divider } from '@nextui-org/react';
+import { Button, Divider } from '@heroui/react';
 import { ArrowUpNarrowWideIcon } from 'lucide-react';
 import React from 'react';
 

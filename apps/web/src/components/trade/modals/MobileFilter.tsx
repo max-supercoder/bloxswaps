@@ -1,4 +1,4 @@
-import { Button, Divider, Modal, ModalContent } from '@nextui-org/react';
+import { Button, Divider, Modal, ModalContent } from '@heroui/react';
 import PriceSelector from '@web/src/components/trade/PriceSelector';
 import RarityFilters from '@web/src/components/trade/RarityFilters';
 import { XIcon } from 'lucide-react';

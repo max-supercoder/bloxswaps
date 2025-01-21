@@ -1,18 +1,16 @@
 'use client';
 
-import { NextUIProvider } from '@nextui-org/react';
+import { HeroUIProvider } from '@heroui/react';
 import { QueryClientProvider } from '@tanstack/react-query';
 import { ReactScanInit } from '@web/src/components/ReactScanInit';
 import { AuthProvider } from '@web/src/hooks/auth';
 import { Locale } from '@web/src/i18n';
 import { queryClient, trpc, trpcClient } from '@web/src/lib/trpc';
-import { hydrate } from '@web/src/utls/hydrate';
 import { AnimatePresence } from 'framer-motion';
 import { AbstractIntlMessages, NextIntlClientProvider } from 'next-intl';
 import { ThemeProvider as NextThemesProvider } from 'next-themes';
 import dynamic from 'next/dynamic';
 import { usePathname, useRouter } from 'next/navigation';
-import { useEffect } from 'react';
 
 export interface ProvidersProps {
   children: React.ReactNode;
@@ -32,9 +30,9 @@ export default function Providers({ children, locale, messages }: ProvidersProps
   const router = useRouter();
   const pathname = usePathname();
 
-  useEffect(() => {
-    hydrate(); // Ensure hydrate is correctly implemented
-  }, []);
+  // useEffect(() => {
+  //   hydrate(); // Ensure hydrate is correctly implemented
+  // }, []);
 
   return (
     <>
@@ -47,7 +45,7 @@ export default function Providers({ children, locale, messages }: ProvidersProps
             messages={messages}
             timeZone={Intl.DateTimeFormat().resolvedOptions().timeZone}
           >
-            <NextUIProvider navigate={router.push}>
+            <HeroUIProvider navigate={router.push}>
               <AuthProvider>
                 <NextThemesProvider
                   disableTransitionOnChange
@@ -60,7 +58,7 @@ export default function Providers({ children, locale, messages }: ProvidersProps
                   </AnimatePresence>
                 </NextThemesProvider>
               </AuthProvider>
-            </NextUIProvider>
+            </HeroUIProvider>
           </NextIntlClientProvider>
 
           <ToastContainerNoSSR

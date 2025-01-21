@@ -1,4 +1,4 @@
-import { Accordion, AccordionItem, cn, Divider, Input, Slider } from '@nextui-org/react';
+import { Accordion, AccordionItem, cn, Divider, Input, Slider } from '@heroui/react';
 import Coin from '@web/src/components/icons/svgs/coin.svg';
 import { ChangeEvent, useState } from 'react';
 import AnimatedImage from '../common/AnimatedImage';

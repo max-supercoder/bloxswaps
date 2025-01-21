@@ -1,4 +1,4 @@
-import { Button, cn } from '@nextui-org/react';
+import { Button, cn } from '@heroui/react';
 import AnimatedImage from '@web/src/components/common/AnimatedImage';
 import AddRobloxIcon from '@web/src/components/icons/svgs/add-roblox.svg';
 import JoinLobbyIcon from '@web/src/components/icons/svgs/join-lobby.svg';

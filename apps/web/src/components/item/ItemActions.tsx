@@ -1,4 +1,4 @@
-import { Button } from '@nextui-org/react';
+import { Button } from '@heroui/react';
 import { Item } from '@web/src/data/mockData';
 import { useProductsStore } from '@web/src/hooks/products';
 import { motion } from 'framer-motion';

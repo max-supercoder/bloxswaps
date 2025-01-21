@@ -1,5 +1,5 @@
 /* eslint-disable @typescript-eslint/no-non-null-assertion */
-import { Button, Link } from '@nextui-org/react';
+import { Button, Link } from '@heroui/react';
 import RobloxIcon from '@web/src/components/icons/svgs/roblox.svg';
 import ImportCard from '@web/src/components/trade/ImportCard';
 import OfferTradeCard from '@web/src/components/trade/OfferTradeCard';
