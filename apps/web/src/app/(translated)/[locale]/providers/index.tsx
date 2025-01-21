@@ -45,7 +45,7 @@ export default function Providers({ children, locale, messages }: ProvidersProps
             messages={messages}
             timeZone={Intl.DateTimeFormat().resolvedOptions().timeZone}
           >
-            <HeroUIProvider navigate={router.push}>
+            <HeroUIProvider navigate={router.push} reducedMotion="user">
               <AuthProvider>
                 <NextThemesProvider
                   disableTransitionOnChange
