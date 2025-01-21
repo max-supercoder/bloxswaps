@@ -35,10 +35,10 @@ export default function UserSection() {
         </motion.div>
       )}
       {isLoggedIn === 0 && (
-        <Link className="" href={`${process.env.NEXT_PUBLIC_API_BASE_URI}/auth/login`}>
+        <Link className="w-full" href={`${process.env.NEXT_PUBLIC_API_BASE_URI}/auth/login`}>
           <Button
             aria-label="start-trade"
-            className="px-[18px] py-[11px] bg-btn-grad border-[#fa4257] border-1 rounded-md shadow justify-center items-center gap-[9px] inline-flex"
+            className="px-[18px] w-full py-[11px] bg-btn-grad border-[#fa4257] border-1 rounded-md shadow justify-center items-center gap-[9px] inline-flex"
           >
             <Image alt="roblox-logo" height={18} src={RobloxIcon} width={18} />
             <p className="text-white text-sm font-semibold font-rubik">Start Trading</p>
