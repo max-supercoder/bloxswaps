@@ -76,7 +76,10 @@ const TradeButton: React.FC<TradeButtonProps> = ({ onPress }) => {
               </div>
             </div>
           </div>
-          <Logo className="text-white" />
+          <div className="flex flex-col items-center justify-center">
+            <Logo className="text-white" />
+            <p className="text-white text-xs font-rubik">Start Trade</p>
+          </div>
 
           <div className="flex flex-col items-end text-xs">
             <p>You will receive</p>
