@@ -10,6 +10,7 @@ import TradeButton from '@web/src/components/trade/TradeButton';
 import TradeTabs from '@web/src/components/trade/TradeTabs';
 import { useAuthContext } from '@web/src/hooks/auth';
 import { useProductsStore } from '@web/src/hooks/products';
+import { useState } from 'react';
 
 export default function Client() {
   const {
@@ -26,10 +27,15 @@ export default function Client() {
 
   const { isLoggedIn } = useAuthContext();
   const { selectedSendItems, selectedReceiveItems } = useProductsStore();
+  const [activeTab, setActiveTab] = useState(0);
+
+  const handleTabChange = (index: number) => {
+    setActiveTab(index);
+  };
 
   return (
-    <div className="w-full relative overflow-hidden bg-[#06080DCC] bg-cover h-[calc(100dvh-4rem)]">
-      <div className="h-full grid grid-rows-[68px_1fr] min-[912px]:hidden relative">
+    <div className="w-full relative overflow-hidden bg-[#06080DCC] bg-cover h-[calc(100dvh-2rem)] ">
+      <div className="h-full flex lg:hidden flex-col gap-2 relative">
         <TradeTabs />
         {isLoggedIn === 1 && selectedSendItems.length > 0 && selectedReceiveItems.length > 0 && (
           <MobileStartTradeButton onClick={onSendItemsModalOpen} />
