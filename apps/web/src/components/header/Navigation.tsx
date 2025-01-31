@@ -1,12 +1,14 @@
 'use client';
 
-import { Divider } from '@heroui/react';
+import { Chip, Divider, useDisclosure } from '@heroui/react';
 import { Header as NavigationData } from '@web/data/Navigation';
 import { usePathname } from '@web/navigation';
 import HeaderLink from '@web/src/components/header/HeaderLink';
 import { joinClasses } from '@web/src/utls/joinClasses';
 import { motion } from 'framer-motion';
-import { useMemo } from 'react';
+import { Sparkles } from 'lucide-react';
+import { useMemo, useState } from 'react';
+import CodeRedemptionModal from '../modals/CodeRedemptionModal';
 
 interface Props {
   onDrawerClose: () => void;
@@ -14,7 +16,17 @@ interface Props {
 
 export default function Navigation({ onDrawerClose }: Props) {
   const pathname = usePathname();
+  const [code, setCode] = useState('');
   const navigationItems = useMemo(() => NavigationData(pathname), [pathname]);
+  const {
+    isOpen: isCodeModalOpen,
+    onOpen: _onCodeModalOpen,
+    onClose: onCodeModalClose,
+  } = useDisclosure();
+
+  const handleRedeemCode = () => {
+    console.log('redeeming code', code);
+  };
 
   return (
     <div className="flex flex-col h-full w-full items-start gap-3 lg:gap-9 text-sm font-medium leading-5 tracking-wider text-white lg:flex-row">
@@ -37,6 +49,24 @@ export default function Navigation({ onDrawerClose }: Props) {
           {index !== navigationItems.length - 1 && <Divider className="w-full lg:hidden" />}
         </>
       ))}
+      <Divider className="w-full lg:hidden" />
+      <Chip
+        classNames={{
+          base: 'flex items-center justify-center text-[#EA384D] uppercase font-bold w-full p-0',
+          content: 'flex w-full p-0',
+        }}
+        onClick={_onCodeModalOpen}
+      >
+        <Sparkles className="mr-1 h-4 w-4 " />
+        Free Godly
+      </Chip>
+      <CodeRedemptionModal
+        code={code}
+        isOpen={isCodeModalOpen}
+        onClose={onCodeModalClose}
+        onCodeChange={setCode}
+        onSubmit={handleRedeemCode}
+      />
     </div>
   );
 }
