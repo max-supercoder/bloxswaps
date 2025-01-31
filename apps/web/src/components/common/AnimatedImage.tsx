@@ -17,6 +17,7 @@ interface AnimatedImageProps {
   animation?: 'fade' | 'scale' | 'slideUp';
   prefetch?: boolean;
   shouldAnimate?: boolean;
+  unoptimized?: boolean;
 }
 
 const animations = {
@@ -51,6 +52,7 @@ const AnimatedImage = memo(
     animation = 'fade',
     prefetch = false,
     shouldAnimate = true,
+    unoptimized = false,
   }: AnimatedImageProps) => {
     // Prefetch high quality version
     useEffect(() => {
@@ -94,6 +96,7 @@ const AnimatedImage = memo(
           quality={quality}
           sizes={`(max-width: 768px) ${width}px, ${width * 1.5}px`}
           src={src}
+          unoptimized={unoptimized}
           width={width}
         />
       </motion.div>
