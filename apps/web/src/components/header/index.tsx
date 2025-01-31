@@ -4,8 +4,9 @@
 import { Button, Chip, useDisclosure } from '@heroui/react';
 import HamburgerMenu from '@web/src/components/icons/svgs/menu.svg';
 import ModalContainer from '@web/src/components/modal/ModalContainer';
+import CodeRedemptionModal from '@web/src/components/modals/CodeRedemptionModal';
 import Image from 'next/image';
-import { useCallback } from 'react';
+import { useCallback, useState } from 'react';
 
 import { useAuthContext } from '@web/src/hooks/auth';
 import { Sparkles, X } from 'lucide-react';
@@ -17,11 +18,24 @@ import UserSection from './UserSection';
 
 export default function Header(): JSX.Element {
   const { isOpen, onOpen, onClose } = useDisclosure();
+  const {
+    isOpen: isCodeModalOpen,
+    onOpen: onCodeModalOpen,
+    onClose: onCodeModalClose,
+  } = useDisclosure();
   const { isLoggedIn, currentUser } = useAuthContext();
+  const [code, setCode] = useState('');
 
   const handleDrawerClose = useCallback(() => {
     onClose();
   }, [onClose]);
+
+  const handleRedeemCode = () => {
+    // TODO: Implement code redemption logic here
+    console.log('Redeeming code:', code);
+    setCode('');
+    onCodeModalClose();
+  };
 
   return (
     <>
@@ -48,9 +62,10 @@ export default function Header(): JSX.Element {
               <div className="hidden lg:flex items-center gap-2">
                 <Chip
                   classNames={{
-                    base: 'relative before:absolute before:inset-0 before:p-[1px] before:rounded-full before:bg-gradient-to-b before:from-[#EA384D]/50 before:via-[#EA384D]/25 to-[#EA384D]/15 before:-z-10 after:absolute after:inset-[1px] after:rounded-full after:bg-black/90 after:-z-[5] bg-[#EA384D]/15 text-[#EA384D] hover:before:opacity-75 transition-all p-2 flex items-center justify-center',
+                    base: 'relative before:absolute before:inset-0 before:p-[1px] before:rounded-full before:bg-gradient-to-b before:from-[#EA384D]/50 before:via-[#EA384D]/25 to-[#EA384D]/15 before:-z-10 after:absolute after:inset-[1px] after:rounded-full after:bg-black/90 after:-z-[5] bg-[#EA384D]/15 text-[#EA384D] hover:before:opacity-75 transition-all p-2 flex items-center justify-center cursor-pointer',
                     content: 'flex items-center justify-center uppercase font-bold text-xs',
                   }}
+                  onClick={onCodeModalOpen}
                 >
                   <Sparkles className="mr-1 h-4 w-4" />
                   Free Godly
@@ -108,11 +123,19 @@ export default function Header(): JSX.Element {
           </div>
 
           <Navigation onDrawerClose={handleDrawerClose} />
-          <div className="w-full flex items-center justify-start mt-2">
+          <div className="w-full flex items-center justify-start mt-2 ">
             <LanguageDropdown />
           </div>
         </div>
       </ModalContainer>
+
+      <CodeRedemptionModal
+        code={code}
+        isOpen={isCodeModalOpen}
+        onClose={onCodeModalClose}
+        onCodeChange={setCode}
+        onSubmit={handleRedeemCode}
+      />
     </>
   );
 }
