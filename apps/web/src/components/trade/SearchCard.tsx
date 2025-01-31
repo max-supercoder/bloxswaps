@@ -34,7 +34,7 @@ export default function SearchCard({ isRight, tabs, activeTab, onTabChange }: Pr
 
   return (
     <>
-      <div className="mt-2 w-full p-2 bg-dark rounded-md justify-center items-center gap-1 flex h-14">
+      <div className="lg:mt-2 w-full px-4 py-2 lg:p-2 lg:bg-dark rounded-md justify-center items-center gap-1 flex h-14">
         <Input
           className="!border-transparent !focus:border-transparent !focus:ring-0"
           classNames={{
