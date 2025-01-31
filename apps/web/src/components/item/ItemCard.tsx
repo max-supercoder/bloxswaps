@@ -1,8 +1,6 @@
 'use client';
 
-import AnimatedImage from '@web/src/components/common/AnimatedImage';
 import Coin from '@web/src/components/icons/svgs/coin.svg';
-import ItemGlow from '@web/src/components/item/itemGlow';
 import { Item } from '@web/src/data/mockData';
 import { useProductsStore } from '@web/src/hooks/products';
 import { getItemCardStylings } from '@web/src/utils/itemStyles';
@@ -10,7 +8,10 @@ import { AnimatePresence } from 'framer-motion';
 import { LayersIcon } from 'lucide-react';
 import { memo, useCallback, useMemo } from 'react';
 import { MdRemoveShoppingCart } from 'react-icons/md';
+import AnimatedImage from '../common/AnimatedImage';
+import NextImage from '../NextImage';
 import ItemActions from './ItemActions';
+import ItemGlow from './itemGlow';
 
 const baseCardStyles = {
   base: 'relative group h-full w-full rounded-md transition-all duration-200 ease-in-out flex justify-start items-start py-[1.25px]',
@@ -21,7 +22,7 @@ const baseCardStyles = {
 const ItemRemoveButton = memo(function ItemRemoveButton({ onClick }: { onClick: () => void }) {
   return (
     <button
-      className="absolute inset-0 bg-black/50 rounded-md z-50 h-full w-full opacity-0 hover:opacity-100 will-change-[opacity] transition-all duration-200 ease-in-out backdrop-blur-sm flex flex-col justify-center items-center cursor-pointer pointer-events-none hover:pointer-events-auto"
+      className="absolute inset-0 bg-black/50 rounded-md z-50 h-full w-full opacity-0 hover:opacity-100 will-change-[opacity] transition-all duration-200 ease-in-out backdrop-blur-sm flex flex-col justify-center items-center cursor-pointer"
       onClick={onClick}
       onKeyDown={(e) => {
         if (e.key === 'Enter' || e.key === ' ') {
@@ -52,10 +53,24 @@ const ItemQuantity = memo(function ItemQuantity({
   );
 });
 
+const CoinIcon = memo(function CoinIcon() {
+  return (
+    <NextImage
+      alt="coin"
+      height={14}
+      loading="eager"
+      priority={true}
+      src={Coin}
+      unoptimized={true}
+      width={14}
+    />
+  );
+});
+
 const ItemPrice = memo(function ItemPrice({ price }: { price: number }) {
   return (
     <p className="font-medium text-white text-xs md:text-sm inline-flex items-center gap-0.5 font-rubik">
-      <AnimatedImage alt="coin" height={14} src={Coin} width={14} />
+      <CoinIcon />
       {price.toFixed(2)}
     </p>
   );
@@ -235,19 +250,14 @@ export default memo(function ItemCard({ item, onClick, isInOffer, isRight = fals
           />
 
           <div className="relative z-10 flex flex-col h-full w-full">
-            <div className="relative w-34 h-full">
+            <div className="relative w-full h-full">
               <AnimatedImage
-                shouldAnimate
                 alt={item.title}
-                animation="scale"
                 className={imageClassName}
-                containerClassName="h-full"
-                height={150}
-                prefetch={shouldPrioritize}
                 priority={shouldPrioritize}
                 quality={65}
                 src={item.image}
-                width={150}
+                unoptimized={true}
               />
             </div>
             {isInOffer ? (
