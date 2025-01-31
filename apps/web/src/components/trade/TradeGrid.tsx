@@ -1,6 +1,6 @@
 import ItemCard from '@web/src/components/item/ItemCard';
 import { Item } from '@web/src/data/mockData';
-import { forwardRef, memo, useRef } from 'react';
+import { forwardRef, memo, useEffect, useRef } from 'react';
 import { VirtuosoGrid } from 'react-virtuoso';
 
 import CustomScroller from './CustomScroller';
@@ -12,6 +12,8 @@ interface TradeGridProps {
   className?: string;
   customFirstItem?: React.ReactNode;
 }
+
+const OVERSCAN = 20;
 
 const TradeGrid = memo(function TradeGrid({
   data,
@@ -25,6 +27,23 @@ const TradeGrid = memo(function TradeGrid({
   if (animateItems && !hasAnimated.current) {
     hasAnimated.current = true;
   }
+
+  // Preload images for visible and nearby items
+  useEffect(() => {
+    const preloadImages = () => {
+      const startIndex = Math.max(0, 0);
+      const endIndex = Math.min(data.length, OVERSCAN * 2);
+
+      data.slice(startIndex, endIndex).forEach(({ item }) => {
+        if (item.image) {
+          const img = new Image();
+          img.src = item.image;
+        }
+      });
+    };
+
+    preloadImages();
+  }, [data]);
 
   const renderItem = (index: number) => {
     // If there's a custom first item and this is the first index
@@ -41,7 +60,7 @@ const TradeGrid = memo(function TradeGrid({
       return (
         <div className="h-full w-full">
           <ItemCard
-            key={`${itemData.item.title}-${index}`}
+            key={`${itemData.item.title}-${itemData.item.rarity}-${isRight}`}
             isRight={isRight}
             item={itemData.item}
           />
@@ -51,7 +70,11 @@ const TradeGrid = memo(function TradeGrid({
 
     return (
       <div className="h-full w-full">
-        <ItemCard key={index} isRight={isRight} item={itemData.item} />
+        <ItemCard
+          key={`${itemData.item.title}-${itemData.item.rarity}-${isRight}`}
+          isRight={isRight}
+          item={itemData.item}
+        />
       </div>
     );
   };
@@ -69,6 +92,7 @@ const TradeGrid = memo(function TradeGrid({
       itemClassName="shadow-md h-full w-full"
       itemContent={renderItem}
       listClassName="grid grid-cols-[repeat(auto-fill,minmax(6.125rem,1fr))] [grid-auto-rows:9.875rem] md:grid-cols-[repeat(auto-fill,minmax(8.125rem,1fr))] md:[grid-auto-rows:11.875rem] gap-0.5 place-items-start px-4 lg:px-0"
+      overscan={OVERSCAN}
       totalCount={customFirstItem ? data.length + 1 : data.length}
     />
   );
