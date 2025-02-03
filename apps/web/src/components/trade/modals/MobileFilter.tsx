@@ -19,7 +19,7 @@ export default function MobileFilter({ onOpen, isDrawerOpened, onClose }: Props)
             <Button
               aria-label={isDrawerOpened ? 'Close Menu' : 'Open Menu'}
               className="min-w-0 w-fit h-fit p-0"
-              onClick={onClose}
+              onPress={onClose}
             >
               <XIcon className="h-6 w-6" color="#FFFFFF" />
             </Button>

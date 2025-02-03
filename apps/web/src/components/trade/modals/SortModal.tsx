@@ -31,7 +31,7 @@ export default function SortModal({ onOpenChange, isDrawerOpened, onClose }: Pro
         </div>
         <Button
           className="gap-1.5 flex justify-center items-center p-4 mt-2 bg-zinc-950 w-full rounded-lg"
-          onClick={onClose}
+          onPress={onClose}
         >
           <p className="text-white text-sm font-medium  ">Cancel</p>
         </Button>

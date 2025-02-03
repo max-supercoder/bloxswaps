@@ -68,7 +68,7 @@ export default function SearchCard({ isRight, tabs, activeTab, onTabChange }: Pr
                 src={FilterIcon}
               />
             }
-            onClick={() => onOpen()}
+            onPress={() => onOpen()}
           />
           <MobileFilter isDrawerOpened={isOpen} onClose={onClose} onOpen={onOpen} />
           {!isRight && (
