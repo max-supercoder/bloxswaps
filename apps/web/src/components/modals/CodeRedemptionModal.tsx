@@ -24,7 +24,7 @@ export default function CodeRedemptionModal({
       classNames={{
         base: 'bg-dark border border-dark/50 h-[20.3125rem] max-w-full lg:max-w-[40.625rem] flex justify-center items-center relative overflow-visible m-0 rounded-b-none rounded-t-md sm:rounded-b-md',
         header: 'border-b border-dark/50',
-        body: 'h-full w-full lg:w-[60%] flex flex-col gap-6 items-center justify-center py-4 px-6 font-rubik ',
+        body: 'h-full w-full lg:w-[60%] flex flex-col gap-6 items-center justify-center py-4 px-6  ',
         footer: 'border-t border-[#EA384D]/20',
         closeButton: 'text-white text-2xl font-bold top-4 right-4',
       }}

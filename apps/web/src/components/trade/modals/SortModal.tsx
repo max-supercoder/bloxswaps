@@ -13,9 +13,9 @@ export default function SortModal({ onOpenChange, isDrawerOpened, onClose }: Pro
     <Modal
       backdrop="blur"
       classNames={{
-        base: 'w-full  max-w-full',
+        base: 'w-full  max-w-full ',
         wrapper:
-          'w-full p-2 overflow-y-hidden flex min-[912px]:hidden h-screen !items-end justify-center',
+          'w-full p-2 overflow-y-hidden flex min-[912px]:hidden h-[100dvh] !items-end justify-center',
       }}
       hideCloseButton={true}
       isOpen={isDrawerOpened}
@@ -33,7 +33,7 @@ export default function SortModal({ onOpenChange, isDrawerOpened, onClose }: Pro
           className="gap-1.5 flex justify-center items-center p-4 mt-2 bg-zinc-950 w-full rounded-lg"
           onClick={onClose}
         >
-          <p className="text-white text-sm font-medium font-rubik ">Cancel</p>
+          <p className="text-white text-sm font-medium  ">Cancel</p>
         </Button>
         {/* </div> */}
       </ModalContent>

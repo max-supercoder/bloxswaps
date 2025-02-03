@@ -1,7 +1,7 @@
 'use client';
 
 import { HeroUIProvider } from '@heroui/react';
-import { QueryClientProvider } from '@tanstack/react-query';
+import { hydrate, QueryClientProvider } from '@tanstack/react-query';
 import { ReactScanInit } from '@web/src/components/ReactScanInit';
 import { AuthProvider } from '@web/src/hooks/auth';
 import { Locale } from '@web/src/i18n';
@@ -11,6 +11,7 @@ import { AbstractIntlMessages, NextIntlClientProvider } from 'next-intl';
 import { ThemeProvider as NextThemesProvider } from 'next-themes';
 import dynamic from 'next/dynamic';
 import { usePathname, useRouter } from 'next/navigation';
+import { useEffect } from 'react';
 
 export interface ProvidersProps {
   children: React.ReactNode;
@@ -30,9 +31,13 @@ export default function Providers({ children, locale, messages }: ProvidersProps
   const router = useRouter();
   const pathname = usePathname();
 
-  // useEffect(() => {
-  //   hydrate(); // Ensure hydrate is correctly implemented
-  // }, []);
+  useEffect(() => {
+    hydrate(queryClient, {
+      onSuccess: () => {
+        console.log('hydrated');
+      },
+    });
+  }, []);
 
   return (
     <>

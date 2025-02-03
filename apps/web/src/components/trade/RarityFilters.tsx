@@ -53,7 +53,7 @@ export default function RarityFilters() {
           trigger: '!py-0 pb-2 justify-between data-[focus-visible=true]:outline-none',
           indicator: 'data-[open=true]:-rotate-90 transition',
           content: 'py-0 text-foreground-foreground text-left flex flex-col gap-2.5',
-          title: 'text-white text-[14px] font-semibold font-rubik',
+          title: 'text-white text-[14px] font-semibold ',
           base: 'p-2.5 mt-5 w-full !bg-dark-blue-two !shadow-custom-light rounded-md',
         }}
         title="Rarity:"

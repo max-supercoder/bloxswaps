@@ -76,7 +76,7 @@ const QuantityControls = memo(function QuantityControls({
       </Button>
       <motion.p
         animate="animate"
-        className="text-white text-lg font-semibold font-rubik pointer-events-auto px-4 bg-gradient-to-r from-white to-gray-400 text-transparent bg-clip-text"
+        className="text-white text-lg font-semibold  pointer-events-auto px-4 bg-gradient-to-r from-white to-gray-400 text-transparent bg-clip-text"
         initial="initial"
         variants={quantityVariants}
       >

@@ -17,8 +17,8 @@ const EmptyState = memo(function EmptyState({ message }: { message: string }) {
   return (
     <div className="h-full w-full flex flex-col items-center justify-center space-y-4">
       <FaBoxOpen className="text-6xl text-gray-400" />
-      <p className="text-white text-xl font-semibold font-rubik leading-tight">No Items Selected</p>
-      <p className="text-gray-400 text-sm font-medium font-rubik leading-tight text-center max-w-xs">
+      <p className="text-white text-xl font-semibold  leading-tight">No Items Selected</p>
+      <p className="text-gray-400 text-sm font-medium  leading-tight text-center max-w-xs">
         {message}
       </p>
     </div>
@@ -82,7 +82,7 @@ const CartModal = memo(function CartModal({
       tab: 'w-full h-full min-h-7 p-1',
       cursor: 'bg-btn-grad rounded !text-white',
       tabContent:
-        'text-center group-data-[selected=true]:text-white text-[#636F9B] text-xs font-medium font-rubik leading-tight',
+        'text-center group-data-[selected=true]:text-white text-[#636F9B] text-xs font-medium  leading-tight',
     }),
     []
   );

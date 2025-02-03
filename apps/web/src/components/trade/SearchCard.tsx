@@ -93,7 +93,7 @@ export default function SearchCard({ isRight, tabs, activeTab, onTabChange }: Pr
                 }
                 startContent={<ArrowUpNarrowWideIcon height={15} width={15} />}
               >
-                <p className="min-[1476px]:block hidden text-[11px] leading-3 font-rubik">
+                <p className="min-[1476px]:block hidden text-[11px] leading-3 ">
                   Price: Highest First
                 </p>
               </Button>
@@ -112,7 +112,7 @@ export default function SearchCard({ isRight, tabs, activeTab, onTabChange }: Pr
               >
                 <div className="flex items-center justify-center gap-2">
                   <ArrowUpNarrowWideIcon height={15} width={15} />
-                  <p className="text-white text-sm font-medium font-rubik">Price: Highest First</p>
+                  <p className="text-white text-sm font-medium ">Price: Highest First</p>
                 </div>
               </DropdownItem>
               <DropdownItem
@@ -123,7 +123,7 @@ export default function SearchCard({ isRight, tabs, activeTab, onTabChange }: Pr
               >
                 <div className="flex items-center justify-center gap-2">
                   <ArrowUpNarrowWideIcon height={15} width={15} />
-                  <p className="text-white text-sm font-medium font-rubik">Price: Lowest First</p>
+                  <p className="text-white text-sm font-medium ">Price: Lowest First</p>
                 </div>
               </DropdownItem>
               <DropdownItem
@@ -134,7 +134,7 @@ export default function SearchCard({ isRight, tabs, activeTab, onTabChange }: Pr
               >
                 <div className="flex items-center justify-center gap-2">
                   <ArrowUpNarrowWideIcon height={15} width={15} />
-                  <p className="text-white text-sm font-medium font-rubik">Price: Highest First</p>
+                  <p className="text-white text-sm font-medium ">Price: Highest First</p>
                 </div>
               </DropdownItem>
             </DropdownMenu>
@@ -149,7 +149,7 @@ export default function SearchCard({ isRight, tabs, activeTab, onTabChange }: Pr
             startContent={<ArrowUpNarrowWideIcon className="h-4 w-4" />}
             onClick={onOpen2}
           >
-            <p className="min-[1476px]:block hidden text-[11px] leading-3 font-rubik">
+            <p className="min-[1476px]:block hidden text-[11px] leading-3 ">
               Price: Highest First
             </p>
           </Button>

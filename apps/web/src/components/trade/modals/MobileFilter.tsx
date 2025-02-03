@@ -15,7 +15,7 @@ export default function MobileFilter({ onOpen, isDrawerOpened, onClose }: Props)
       <ModalContent className="border-transparent outline-none">
         <div className="fixed top-0 left-0 z-50 bg-dark w-full h-full pb-[48px]">
           <div className="w-full flex justify-between items-center p-4 border-b-1 border-[#161A26]">
-            <p className="text-white text-lg font-bold font-rubik">Filters</p>
+            <p className="text-white text-lg font-bold ">Filters</p>
             <Button
               aria-label={isDrawerOpened ? 'Close Menu' : 'Open Menu'}
               className="min-w-0 w-fit h-fit p-0"
@@ -26,9 +26,9 @@ export default function MobileFilter({ onOpen, isDrawerOpened, onClose }: Props)
           </div>
           <div className="flex flex-col items-center mt-4  w-full p-4">
             <div className="flex w-full justify-between items-center">
-              <p className="text-white text-xs font-bold font-rubik">Filter Items</p>
+              <p className="text-white text-xs font-bold ">Filter Items</p>
               <Button className="h-fit min-w-[46px] bg-dark-red py-1 px-2.5 rounded-md">
-                <p className="text-white text-[10px] leading-3 font-semibold font-rubik">Reset</p>
+                <p className="text-white text-[10px] leading-3 font-semibold ">Reset</p>
               </Button>
             </div>
             <Divider className="mt-2.5 w-full border-[#323951]" />

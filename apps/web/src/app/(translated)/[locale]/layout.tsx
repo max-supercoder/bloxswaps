@@ -76,7 +76,7 @@ export default async function GlobalLayout({ children, params: { locale } }: Pro
 
   try {
     return (
-      <html className={clsx(rubik.variable, '!font-rubik', 'dark')} lang={locale}>
+      <html className={clsx(rubik.variable, 'font-sans', 'dark')} lang={locale}>
         <head>
           <Analytics />
           <meta charSet="utf-8" />

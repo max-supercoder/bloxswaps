@@ -1,9 +1,9 @@
 /* eslint-disable no-nested-ternary */
 import {
-  InstagramIcon,
-  TikTokIcon,
-  TwitterIcon,
-  YoutubeIcon,
+    InstagramIcon,
+    TikTokIcon,
+    TwitterIcon,
+    YoutubeIcon,
 } from '@web/src/components/icons/SocialIcons';
 import { useTranslations } from 'next-intl';
 import Link from 'next/link';
@@ -100,7 +100,7 @@ export default function FooterItems() {
                     return (
                       <li
                         key={href}
-                        className="group pb-4 text-white/70 text-base font-medium leading-normal relative w-fit font-rubik"
+                        className="group pb-4 text-white/70 text-base font-medium leading-normal relative w-fit "
                       >
                         <Link
                           href={href}
@@ -128,7 +128,7 @@ export default function FooterItems() {
                 <div className="flex items-center gap-2 md:gap-3 w-max max-w-[208px] flex-wrap">
                   {socialHandles.map((item, idx) => (
                     <Link key={idx} className="group" href={item.link}>
-                      <div className="w-10 h-10 bg-white/15 group-hover:bg-white/5 group-hover:shadow-2xl group-hover:drop-shadow-lg rounded-full flex items-center justify-center group-hover:-translate-y-0.5 transition-all border-1 border-transparent group-hover:border-brand-primary font-rubik">
+                      <div className="w-10 h-10 bg-white/15 group-hover:bg-white/5 group-hover:shadow-2xl group-hover:drop-shadow-lg rounded-full flex items-center justify-center group-hover:-translate-y-0.5 transition-all border-1 border-transparent group-hover:border-brand-primary ">
                         {item.icon}
                       </div>
                     </Link>

@@ -18,7 +18,7 @@ const Hero = () => {
   }, []);
 
   return (
-    <section className="mt-2 max-w-[1400px] px-0 md:px-4 mx-auto font-rubik overflow-hidden">
+    <section className="mt-2 max-w-[1400px] px-0 md:px-4 mx-auto  overflow-hidden">
       <div className="absolute h-[100vh] w-full flex justify-center overflow-hidden top-0 left-0 -z-0">
         <div
           className="flex justify-center min-w-[120dvw] h-[94dvh] rounded-b-[700px] relative"

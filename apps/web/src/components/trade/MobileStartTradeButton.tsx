@@ -16,7 +16,7 @@ const MobileStartTradeButton: React.FC<MobileStartTradeButtonProps> = ({ onClick
         onPress={onClick}
       >
         <Logo />
-        <div className="text-white text-[13px] leading-4 font-semibold font-rubik">Start Trade</div>
+        <div className="text-white text-[13px] leading-4 font-semibold ">Start Trade</div>
       </Button>
     </div>
   );

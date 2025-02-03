@@ -31,7 +31,7 @@ export default function PriceSelector({ highestPrice }: { highestPrice: number }
           trigger: '!py-0 pb-2 justify-between data-[focus-visible=true]:outline-none',
           indicator: 'data-[open=true]:-rotate-90 transition',
           content: 'py-0 text-foreground-foreground text-left flex flex-col gap-2.5',
-          title: 'text-white text-[14px] font-semibold font-rubik',
+          title: 'text-white text-[14px] font-semibold ',
           base: 'py-2.5 mt-5 w-full !bg-dark-blue-two !shadow-custom-light rounded-md px-4',
         }}
         title="Price:"
@@ -39,7 +39,7 @@ export default function PriceSelector({ highestPrice }: { highestPrice: number }
         <div className="mt-2.5 flex gap-2 items-center w-full justify-between max-w-full">
           <Input
             classNames={{
-              base: 'bg-custom-gray rounded-md border border-grey text-white/80 font-rubik h-7 shadow-md',
+              base: 'bg-custom-gray rounded-md border border-grey text-white/80  h-7 shadow-md',
               input:
                 '!outline-none border-transparent !focus:border-transparent !focus:ring-0 !border-0 placeholder:text-white h-7 !px-[0.25rem] text-sm',
               innerWrapper: 'h-full',
@@ -62,7 +62,7 @@ export default function PriceSelector({ highestPrice }: { highestPrice: number }
           <Divider className="bg-white w-full max-w-2 h-[2px]" />
           <Input
             classNames={{
-              base: 'bg-gray-900/40 rounded-md border border-slate-700 text-white/80 font-rubik h-7 shadow-md',
+              base: 'bg-gray-900/40 rounded-md border border-slate-700 text-white/80  h-7 shadow-md',
               input:
                 '!outline-none border-transparent !focus:border-transparent !focus:ring-0 !border-0 placeholder:text-white h-7 !px-[0.25rem] text-sm',
               innerWrapper: 'h-full',

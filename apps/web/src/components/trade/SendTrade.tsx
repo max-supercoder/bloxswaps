@@ -19,7 +19,7 @@ const LoginButton = memo(function LoginButton() {
         className="w-full py-[16px] bg-btn-grad border-[#fa4257] border-1 rounded-md shadow justify-center items-center flex"
       >
         <Image alt="roblox-logo" height={18} src={RobloxIcon} width={18} />
-        <div className="text-white text-[13px] leading-4 font-semibold font-rubik">
+        <div className="text-white text-[13px] leading-4 font-semibold ">
           Sign In via Roblox
         </div>
       </Button>
@@ -44,10 +44,10 @@ const LogInView = memo(function LogInView() {
             src="/svg/Logo.svg"
             width={20}
           />
-          <p className="text-center text-white text-[22px] font-bold font-rubik capitalize">
+          <p className="text-center text-white text-[22px] font-bold  capitalize">
             Trade Your MM2 Weapons Instantly
           </p>
-          <p className="text-center text-white/70 text-sm font-normal font-rubik">
+          <p className="text-center text-white/70 text-sm font-normal ">
             Login to view your MM2 inventory. Select weapons that you want to trade for your dream
             MM2 items. Choose from thousands of items to receive instantly from our bots inventory.
           </p>

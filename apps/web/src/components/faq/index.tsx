@@ -6,7 +6,7 @@ const FrequentlyQuestions = () => {
 
   return (
     <section
-      className="mt-2 max-w-[1400px] px-10 md:px-4 mx-auto font-rubik overflow-hidden"
+      className="mt-2 max-w-[1400px] px-10 md:px-4 mx-auto  overflow-hidden"
       id="faq"
     >
       {/* <div className='pb-12 md:pb-20 max-w-[1400px] mx-auto'> */}

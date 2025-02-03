@@ -4,7 +4,7 @@ export default function Balance({ balance }: { balance: number }) {
   return (
     <div className="relative h-10 p-[11px] bg-yellow-shine shadow-custom rounded-md transition-all duration-500 ease-in-out justify-center items-center gap-1.5 flex">
       <Image alt="coin" className="w-4 h-4" src={Coin} />
-      <p className="text-white text-sm font-semibold font-rubik">{balance}</p>
+      <p className="text-white text-sm font-semibold ">{balance}</p>
     </div>
   );
 }

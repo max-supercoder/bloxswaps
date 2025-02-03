@@ -20,7 +20,9 @@ export default function LanguageDropdown() {
   return (
     <Dropdown
       aria-labelledby="language-selector"
-      className="overflow-auto max-h-full p-0 bg-grad-1 shadow-custom-light rounded-md transition-all duration-500 ease-in-out"
+      onOpenChange={(isOpen) => {
+        console.log(`isOpen: ${isOpen}`);
+      }}
     >
       <DropdownTrigger>
         <Button
@@ -32,7 +34,7 @@ export default function LanguageDropdown() {
             className="h-full w-full max-h-[18px] max-w-[18px]"
             src={currentFlag?.flag}
           />
-          <span className="text-white text-sm font-semibold font-rubik">
+          <span className="text-white text-sm font-semibold ">
             {currentFlag?.name.substring(0, 3).toUpperCase()}
           </span>
           <span>

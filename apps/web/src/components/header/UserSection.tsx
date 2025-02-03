@@ -41,7 +41,7 @@ export default function UserSection() {
             className="px-[18px] w-full py-[11px] bg-btn-grad border-[#fa4257] border-1 rounded-md shadow justify-center items-center gap-[9px] inline-flex"
           >
             <Image alt="roblox-logo" height={18} src={RobloxIcon} width={18} />
-            <p className="text-white text-sm font-semibold font-rubik">Start Trading</p>
+            <p className="text-white text-sm font-semibold ">Start Trading</p>
           </Button>
         </Link>
       )}
@@ -66,7 +66,7 @@ export default function UserSection() {
               <Avatar className="rounded-full" size="md" src={currentUser.avatar} />
             )}
             {currentUser?.robloxName && (
-              <p className="text-white text-[13px] font-semibold font-rubik">
+              <p className="text-white text-[13px] font-semibold ">
                 {currentUser.robloxName}
               </p>
             )}

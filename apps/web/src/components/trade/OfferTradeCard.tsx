@@ -142,19 +142,19 @@ const EmptyState = memo(function EmptyState({
       variants={emptyStateVariants}
     >
       <motion.div
-        className="text-white text-lg font-bold text-center font-rubik"
+        className="text-white text-lg font-bold text-center "
         variants={emptyStateChildVariants}
       >
         {title}
       </motion.div>
       <motion.div
-        className="text-slate-500 text-xs font-medium font-rubik"
+        className="text-slate-500 text-xs font-medium "
         variants={emptyStateChildVariants}
       >
         {subtitle}
       </motion.div>
       <motion.div
-        className="text-slate-500/60 text-xs font-normal font-rubik"
+        className="text-slate-500/60 text-xs font-normal "
         variants={emptyStateChildVariants}
       >
         {body}
@@ -262,14 +262,14 @@ export default memo(function OfferTradeCard({
         {isRight
           ? selectedReceiveItems.length > 0 && (
               <div className="h-5 w-5 flex items-center justify-center rounded-full bg-accent">
-                <p className="text-center text-white text-xs font-bold font-rubik flex items-center gap-1">
+                <p className="text-center text-white text-xs font-bold  flex items-center gap-1">
                   {selectedReceiveItems.length}
                 </p>
               </div>
             )
           : selectedSendItems.length > 0 && (
               <div className="h-5 w-5 flex items-center justify-center rounded-full bg-accent">
-                <p className="text-center text-white text-xs font-bold font-rubik flex items-center gap-1">
+                <p className="text-center text-white text-xs font-bold  flex items-center gap-1">
                   {selectedSendItems.length}
                 </p>
               </div>
@@ -284,14 +284,14 @@ export default memo(function OfferTradeCard({
           <ShoppingBag />
           <div
             className={cn(
-              'text-right text-white text-sm font-semibold font-rubik inline-flex items-center justify-center gap-1',
+              'text-right text-white text-sm font-semibold  inline-flex items-center justify-center gap-1',
               isRight ? 'flex-row-reverse' : 'flex-row'
             )}
           >
             <Image alt="coin" className="w-4 h-4" src={Coin} />
             <motion.div
               className={cn(
-                'text-white text-sm font-semibold font-rubik',
+                'text-white text-sm font-semibold ',
                 isRight ? 'text-right' : 'text-left'
               )}
             >
@@ -337,7 +337,7 @@ export default memo(function OfferTradeCard({
               >
                 <div
                   className={clsx(
-                    'text-white text-sm font-semibold font-rubik',
+                    'text-white text-sm font-semibold ',
                     isRight ? 'flex-row-reverse' : 'flex-row'
                   )}
                 >

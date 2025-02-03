@@ -47,7 +47,7 @@ const ItemQuantity = memo(function ItemQuantity({
     <div className="absolute right-2 top-2">
       <div className="flex gap-1 items-center justify-center">
         {!isInOffer ? <LayersIcon className="object-cover h-4 w-4 text-slate-500" /> : null}
-        <p className="text-right text-slate-500 text-[12px] font-bold font-rubik">{quantity}x</p>
+        <p className="text-right text-slate-500 text-[12px] font-bold ">{quantity}x</p>
       </div>
     </div>
   );
@@ -69,7 +69,7 @@ const CoinIcon = memo(function CoinIcon() {
 
 const ItemPrice = memo(function ItemPrice({ price }: { price: number }) {
   return (
-    <p className="font-medium text-white text-xs md:text-sm inline-flex items-center gap-0.5 font-rubik">
+    <p className="font-medium text-white text-xs md:text-sm inline-flex items-center gap-0.5 ">
       <CoinIcon />
       {price.toFixed(2)}
     </p>

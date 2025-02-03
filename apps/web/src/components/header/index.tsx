@@ -46,7 +46,7 @@ export default function Header(): JSX.Element {
         }}
       >
         <div
-          className="h-16 fixed top-0 font-rubik z-40 w-full flex items-center border-b border-[#EA384D]/10 backdrop-blur-md"
+          className="h-16 fixed top-0 z-40 w-full flex items-center border-b border-[#EA384D]/10 backdrop-blur-md"
           style={{
             transition: 'background-color 0.3s ease-in-out',
           }}

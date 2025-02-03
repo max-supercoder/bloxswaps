@@ -43,8 +43,8 @@ const BorderedCard = ({
           />
         </div>
         <div className="flex-col justify-start items-start gap-1.5 flex">
-          <p className="text-white text-sm font-semibold font-rubik">{title}</p>
-          <p className=" text-white/70 text-xs font-light font-rubik">{description}</p>
+          <p className="text-white text-sm font-semibold font">{title}</p>
+          <p className=" text-white/70 text-xs font-light ">{description}</p>
         </div>
         {isSelected ? (
           <div className="w-4 h-4 px-[4.27px] py-[5.33px] bg-red-500 rounded-[19.20px] shadow-inner flex-col justify-center items-center gap-[10.67px] inline-flex">
@@ -98,7 +98,7 @@ const ChooseLobby = ({
         <p
           className={cn(
             localSelectedIndex !== -1 ? 'text-white' : 'text-white/70',
-            ' text-[13px] font-semibold font-rubik'
+            ' text-[13px] font-semibold '
           )}
         >
           Next
@@ -117,15 +117,15 @@ interface IJoinOrAdd {
 const JoinOrAdd = ({ onBack, onJoin, selectedIndex }: IJoinOrAdd) => {
   return (
     <div className="w-full flex flex-col items-start justify-center gap-4">
-      <p className="text-white text-sm font-semibold font-rubik">
+      <p className="text-white text-sm font-semibold ">
         {' '}
         {selectedIndex === 0 ? 'Join Private Lobby' : 'Add Roblox BOT into Friends'}
       </p>
       <div className="w-full p-4 bg-white/5 rounded-md border border-zinc-500 flex-col justify-start items-start gap-6 inline-flex">
         <div className="w-full flex-col justify-start items-start gap-1.5 flex">
-          <p className="text-white text-sm font-semibold font-rubik ">How it works</p>
+          <p className="text-white text-sm font-semibold  ">How it works</p>
           <ol
-            className=" pl-4 list-decimal text-white/70 text-xs font-light font-rubik leading-[17px]"
+            className=" pl-4 list-decimal text-white/70 text-xs font-light  leading-[17px]"
             type="1"
           >
             <li> Click “Roblox Bot” </li>
@@ -143,10 +143,10 @@ const JoinOrAdd = ({ onBack, onJoin, selectedIndex }: IJoinOrAdd) => {
                     src="https://via.placeholder.com/40x36"
                   />
                 }
-                <p className="text-white text-[13px] font-semibold font-rubik">BLOXSWAP_BOT</p>
+                <p className="text-white text-[13px] font-semibold ">BLOXSWAP_BOT</p>
                 <ArrowRight height={16} width={16} />
               </div>
-              <p className="text-white/70 text-xs font-light font-rubik leading-[17px]">
+              <p className="text-white/70 text-xs font-light  leading-[17px]">
                 Ensure you are trading with our bots
               </p>
             </div>
@@ -159,14 +159,14 @@ const JoinOrAdd = ({ onBack, onJoin, selectedIndex }: IJoinOrAdd) => {
           className="order-1 min-[786px]:order-0 w-full px-[18px] h-10 justify-center items-center flex rounded-md shadow border border-white"
           onClick={onBack}
         >
-          <p className=" text-white text-sm font-semibold font-rubik">Try another version</p>
+          <p className=" text-white text-sm font-semibold ">Try another version</p>
         </Button>
         <Button
           aria-label="Join"
           className="order-0 min-[786px]:order-1 w-full px-[18px] h-10 bg-btn-grad rounded-md shadow justify-center items-center flex"
           onClick={onJoin}
         >
-          <p className="text-white text-sm font-semibold font-rubik">
+          <p className="text-white text-sm font-semibold ">
             I&apos;ve sent Friend Request
           </p>
         </Button>
@@ -198,8 +198,8 @@ const SendItemsModal = memo(({ isDrawerOpened, onOpenChange, onClose }: ISendIte
       <div className="w-full max-w-auto min-[786px]:max-w-[570px] h-fit p-4 min-[786px]:p-6 bg-gray-900 rounded-lg flex-col justify-center items-start gap-8 flex">
         <div className="w-full grid justify-center items-start grid-cols-[1fr_22px] gap-4 min-[786px]:gap-16">
           <div className="flex-col justify-start items-start gap-3 flex">
-            <p className="text-white text-lg font-bold font-rubik">Send Items</p>
-            <p className="text-white/70 text-sm font-normal font-rubik">
+            <p className="text-white text-lg font-bold ">Send Items</p>
+            <p className="text-white/70 text-sm font-normal ">
               We suggest 2 options to deposit. If one option doesn&apos;t work, try another one
             </p>
           </div>

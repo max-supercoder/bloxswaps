@@ -36,15 +36,15 @@ export default function MidFilters({ onStartTrade }: { onStartTrade: () => void 
             onClick={onStartTrade}
           >
             <Logo />
-            <div className="text-white text-[13px] leading-4 font-semibold font-rubik">
+            <div className="text-white text-[13px] leading-4 font-semibold ">
               Start Trade
             </div>
           </Button>
           <div className="w-full px-[15px] py-2.5 bg-grad-1 shadow-custom rounded-md justify-between items-center flex">
             <div className="flex-col justify-start items-start inline-flex gap-0.5">
-              <p className="text-white text-[15px] leading-4 font-bold font-rubik">$0.00</p>
+              <p className="text-white text-[15px] leading-4 font-bold ">$0.00</p>
               <div className="justify-center items-center gap-1.5 inline-flex">
-                <p className="text-white text-xs leading-3 font-medium font-rubik">
+                <p className="text-white text-xs leading-3 font-medium ">
                   Needed for trade
                 </p>
                 <HelpCircle height={12.6} width={12.6} />
@@ -56,9 +56,9 @@ export default function MidFilters({ onStartTrade }: { onStartTrade: () => void 
 
         {/* Filters Heading + Divider */}
         <div className="mt-5 flex items-center justify-between px-4 ">
-          <p className="text-white text-xs font-bold font-rubik">Filter Items</p>
+          <p className="text-white text-xs font-bold ">Filter Items</p>
           <Button className="px-[5px] py-[5px] min-w-[46px] h-fit bg-dark-red rounded-[3px] flex gap-1.5 justify-center items-center">
-            <p className="text-white text-[10px] leading-3 font-semibold font-rubik">Reset</p>
+            <p className="text-white text-[10px] leading-3 font-semibold ">Reset</p>
           </Button>
         </div>
 

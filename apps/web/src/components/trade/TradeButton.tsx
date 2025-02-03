@@ -70,7 +70,7 @@ const TradeButton: React.FC<TradeButtonProps> = ({ onPress }) => {
               <Image alt="coin" className="w-4 h-4" src={Coin} />
               <Counter value={totalSendValue} />
               <div className="h-3 w-3 flex items-center justify-center rounded-full bg-gray-700">
-                <p className="text-center text-white text-[10px] font-bold font-rubik flex items-center gap-1">
+                <p className="text-center text-white text-[10px] font-bold  flex items-center gap-1">
                   {selectedSendItems.length}
                 </p>
               </div>
@@ -78,14 +78,14 @@ const TradeButton: React.FC<TradeButtonProps> = ({ onPress }) => {
           </div>
           <div className="flex flex-col items-center justify-center">
             <Logo className="text-white" />
-            <p className="text-white text-xs font-rubik">Start Trade</p>
+            <p className="text-white text-xs ">Start Trade</p>
           </div>
 
           <div className="flex flex-col items-end text-xs">
             <p>You will receive</p>
             <div className="flex items-center gap-1">
               <div className="h-3 w-3 flex items-center justify-center rounded-full bg-gray-700">
-                <p className="text-center text-white text-[10px] font-bold font-rubik flex items-center gap-1">
+                <p className="text-center text-white text-[10px] font-bold  flex items-center gap-1">
                   {selectedReceiveItems.length}
                 </p>
               </div>

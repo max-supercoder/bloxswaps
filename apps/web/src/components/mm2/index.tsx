@@ -4,7 +4,7 @@ function MM2Place() {
   const t = useTranslations();
 
   return (
-    <section className="my-8 lg:mt-20 layout max-w-[1400px] p-4 mx-auto font-rubik">
+    <section className="my-8 lg:mt-20 layout max-w-[1400px] p-4 mx-auto ">
       <p className="text-white/80 text-lg min-[912px]:text-xl font-medium mt-4 max-md:text-center font-sans z-50">
         {t('PAGES.MM2_PLACE.TITLE')}
       </p>
