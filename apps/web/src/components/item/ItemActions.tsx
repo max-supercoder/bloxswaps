@@ -65,7 +65,7 @@ const QuantityControls = memo(function QuantityControls({
   onDecrease: () => void;
 }) {
   return (
-    <div className="w-full max-w-[160px] rounded-md flex items-stretch bg-gradient-to-r from-[#191D29] to-[#323A51] outline outline-offset-[0px] outline-[1px] outline-[#323A51] pointer-events-auto h-8">
+    <div className="w-full max-w-[130px] rounded-md flex items-stretch bg-gradient-to-r from-[#191D29] to-[#323A51] outline outline-offset-[0px] outline-[1px] outline-[#323A51] pointer-events-auto h-8">
       <Button
         isIconOnly
         className="h-full aspect-square pointer-events-auto rounded-l-md rounded-r-none flex items-center justify-center min-w-0"
@@ -137,15 +137,15 @@ export default memo(function ItemActions({
       </motion.div>
       <motion.div
         animate="animate"
-        className="absolute bottom-1 right-1 z-20 pointer-events-none"
+        className="absolute bottom-0 right-1 z-20 pointer-events-none"
         exit="exit"
         initial="initial"
         variants={trashButtonVariants}
       >
         <Button
           isIconOnly
-          className="bg-[#EA384D] hover:bg-[#ff3b52] p-1.5 rounded-md pointer-events-auto min-w-0 h-8 w-8 flex items-center justify-center"
-          onClick={onRemove}
+          className="bg-[#EA384D] hover:bg-[#ff3b52] p-1.5 rounded-t-md rounded-b-none pointer-events-auto min-w-0 h-8 w-8 flex items-center justify-center"
+          onPress={onRemove}
         >
           <TrashIcon className="w-4 h-4" />
         </Button>
