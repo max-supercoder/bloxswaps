@@ -28,14 +28,16 @@ const EmptyState = memo(function EmptyState({ message }: { message: string }) {
 const ItemGrid = memo(function ItemGrid({
   items,
   onItemClick,
+  isRight,
 }: {
   items: Item[];
   onItemClick: (item: Item) => void;
-}) {
+  isRight: boolean;
+  }) {
   return (
     <div className="h-full w-full grid grid-cols-[repeat(auto-fill,minmax(6rem,_1fr))] [grid-auto-rows:8rem] items-center gap-1 justify-center p-2">
       {items.map((item) => (
-        <ItemCard key={item.id} isInOffer={true} item={item} onClick={() => onItemClick(item)} />
+        <ItemCard key={item.id} isInOffer={true} item={item} onClick={() => onItemClick(item)} isRight={isRight} />
       ))}
     </div>
   );
@@ -120,14 +122,14 @@ const CartModal = memo(function CartModal({
           >
             <Tab key="you-offer" title="You Offer">
               {selectedSendItems.length > 0 ? (
-                <ItemGrid items={selectedSendItems} onItemClick={removeItemFromSendItems} />
+                <ItemGrid items={selectedSendItems} onItemClick={removeItemFromSendItems} isRight={false} />
               ) : (
                 <EmptyState message="Add some items to your offer to start trading!" />
               )}
             </Tab>
             <Tab key="you-receive" title="You receive">
               {selectedReceiveItems.length > 0 ? (
-                <ItemGrid items={selectedReceiveItems} onItemClick={removeItemFromReceiveItems} />
+                <ItemGrid items={selectedReceiveItems} onItemClick={removeItemFromReceiveItems} isRight={true} />
               ) : (
                 <EmptyState message="Choose the items you want to receive from us!" />
               )}
