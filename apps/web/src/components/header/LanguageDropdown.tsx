@@ -12,21 +12,17 @@ export default function LanguageDropdown() {
   const currentLocale = useLocale();
   const currentFlag = flags.find((flag) => flag.locale === currentLocale);
 
-  function changeLocale(locale: Locale) {
+  const onAction = (key: React.Key) => {
+    const locale = key as Locale;
     document.cookie = `NEXT_LOCALE=${locale}; path=/; max-age=31536000`;
     router.push(pathname, { locale });
-  }
+  };
 
   return (
-    <Dropdown
-      aria-labelledby="language-selector"
-      onOpenChange={(isOpen) => {
-        console.log(`isOpen: ${isOpen}`);
-      }}
-    >
+    <Dropdown>
       <DropdownTrigger>
         <Button
-          aria-label="language-selector"
+          aria-label="Select language"
           className="w-fit flex p-[11px] bg-grad-1 shadow-custom-light rounded-md cursor-pointer items-center justify-center"
         >
           <Image
@@ -37,38 +33,35 @@ export default function LanguageDropdown() {
           <span className="text-white text-sm font-semibold ">
             {currentFlag?.name.substring(0, 3).toUpperCase()}
           </span>
-          <span>
-            <ChevronDown height={10} width={10} />
-          </span>
+          <ChevronDown className="h-3 w-3" />
         </Button>
       </DropdownTrigger>
       <DropdownMenu
-        disallowEmptySelection
-        aria-label="language-selector"
-        className="overflow-auto max-h-96 bg-[#212c46] text-white border-1 border-white-12 rounded-lg"
+        aria-label="Language selection"
         selectionMode="single"
+        selectedKeys={[currentLocale]}
+        onAction={onAction}
+        items={flags}
+        className="overflow-auto max-h-96 text-white rounded-lg"
         variant="flat"
       >
-        {flags.map((locale) => (
+        {(item) => (
           <DropdownItem
-            key={locale.locale}
-            aria-label={locale.name}
-            className="hover:bg-white/15"
-            textValue={locale.name}
-            onPress={() => changeLocale(locale.locale)}
-          >
-            <div className="flex items-center gap-2 my-0.5 md:my-1 w-full">
+            key={item.locale}
+            startContent={
               <Image
-                alt={locale.locale}
+                alt={item.locale}
                 className="max-w-4 max-h-4 md:max-w-5 md:max-h-5"
-                src={locale.flag}
+                src={item.flag}
               />
-              <p className="text-white text-xs md:text-sm font-semibold leading-tight">
-                {locale.name}
-              </p>
-            </div>
+            }
+            textValue={item.name}
+          >
+            <span className="text-white text-xs md:text-sm font-semibold leading-tight">
+              {item.name}
+            </span>
           </DropdownItem>
-        ))}
+        )}
       </DropdownMenu>
     </Dropdown>
   );
