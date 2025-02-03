@@ -8,7 +8,6 @@ interface Props {
 }
 
 export default function SortModal({ onOpenChange, isDrawerOpened, onClose }: Props) {
-  console.log(isDrawerOpened);
   return (
     <Modal
       backdrop="blur"
@@ -17,6 +16,7 @@ export default function SortModal({ onOpenChange, isDrawerOpened, onClose }: Pro
         wrapper:
           'w-full p-2 overflow-y-hidden flex min-[912px]:hidden h-[100dvh] !items-end justify-center',
       }}
+      size="lg"
       hideCloseButton={true}
       isOpen={isDrawerOpened}
       onClose={onClose}
