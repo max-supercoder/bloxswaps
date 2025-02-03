@@ -65,18 +65,18 @@ const QuantityControls = memo(function QuantityControls({
   onDecrease: () => void;
 }) {
   return (
-    <div className="w-full rounded-md flex items-center justify-between bg-gradient-to-r from-[#191D29] to-[#323A51] outline outline-offset-[0px] outline-[1px] outline-[#323A51] pointer-events-auto h-9">
+    <div className="w-full max-w-[160px] rounded-md flex items-stretch bg-gradient-to-r from-[#191D29] to-[#323A51] outline outline-offset-[0px] outline-[1px] outline-[#323A51] pointer-events-auto h-8">
       <Button
         isIconOnly
-        className="w-full h-full min-w-0 pointer-events-auto p-2 rounded-l-md rounded-r-none"
+        className="h-full aspect-square pointer-events-auto rounded-l-md rounded-r-none flex items-center justify-center min-w-0"
         variant="light"
-        onClick={onDecrease}
+        onPress={onDecrease}
       >
         <MinusIcon className="h-4 w-4" />
       </Button>
       <motion.p
         animate="animate"
-        className="text-white text-lg font-semibold  pointer-events-auto px-4 bg-gradient-to-r from-white to-gray-400 text-transparent bg-clip-text"
+        className="flex-1 flex items-center justify-center text-white text-sm font-semibold pointer-events-auto px-2 bg-gradient-to-r from-white to-gray-400 text-transparent bg-clip-text"
         initial="initial"
         variants={quantityVariants}
       >
@@ -84,9 +84,9 @@ const QuantityControls = memo(function QuantityControls({
       </motion.p>
       <Button
         isIconOnly
-        className="w-full h-full min-w-0 pointer-events-auto p-2 rounded-l-none rounded-r-md"
+        className="h-full aspect-square pointer-events-auto rounded-l-none rounded-r-md flex items-center justify-center min-w-0"
         variant="light"
-        onClick={onIncrease}
+        onPress={onIncrease}
       >
         <PlusIcon className="h-4 w-4" />
       </Button>
@@ -122,12 +122,12 @@ export default memo(function ItemActions({
     <>
       <motion.div
         animate="animate"
-        className="absolute top-1/4 left-0 right-0 mx-auto z-20 w-full pointer-events-none"
+        className="absolute top-[40%] left-0 right-0 z-20 w-full pointer-events-none px-2"
         exit="exit"
         initial="initial"
         variants={containerVariants}
       >
-        <div className="flex flex-col w-full items-center justify-center px-5">
+        <div className="flex flex-col w-full items-center justify-center">
           <QuantityControls
             quantity={selectedItem.quantity}
             onDecrease={onDecrease}
@@ -137,19 +137,18 @@ export default memo(function ItemActions({
       </motion.div>
       <motion.div
         animate="animate"
-        className="absolute bottom-0 left-3/4 w-fit z-20 pointer-events-none"
+        className="absolute bottom-1 right-1 z-20 pointer-events-none"
         exit="exit"
         initial="initial"
         variants={trashButtonVariants}
       >
-        <div className="flex flex-col items-center justify-center gap-1 w-fit">
-          <Button
-            className="bg-[#EA384D] p-1.5 rounded-none rounded-tr-md rounded-tl-md h-fit pointer-events-auto min-w-fit"
-            onClick={onRemove}
-          >
-            <TrashIcon className="w-4 object-contain h-4" />
-          </Button>
-        </div>
+        <Button
+          isIconOnly
+          className="bg-[#EA384D] hover:bg-[#ff3b52] p-1.5 rounded-md pointer-events-auto min-w-0 h-8 w-8 flex items-center justify-center"
+          onClick={onRemove}
+        >
+          <TrashIcon className="w-4 h-4" />
+        </Button>
       </motion.div>
     </>
   );
