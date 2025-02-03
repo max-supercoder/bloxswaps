@@ -23,16 +23,14 @@ const TradeTabs = () => {
     [selectedTab]
   );
 
-  // Keep both components mounted but hide one
   return (
     <div className="w-full h-full flex flex-col gap-0 relative">
-      <div className="w-full px-4 -mb-2">
-        <div className="w-full h-14 flex items-center justify-around relative">
+      <div className="w-full px-4 mt-2">
+        <div className="w-full h-10 rounded-md p-2 flex items-center justify-around relative bg-gray-900">
           <div
-            className="absolute h-8 w-[calc(50%-1rem)] bg-btn-grad rounded-md transition-all duration-150 ease-in-out z-0 left-0"
+            className="absolute h-8 w-[calc(50%-0.5rem)] bg-btn-grad rounded-md transition-all duration-150 ease-in-out z-0 left-2"
             style={{
               transform: `translateX(${selectedTab === 'you-offer' ? '0' : '100%'})`,
-              width: '50%',
             }}
           />
           <Button
