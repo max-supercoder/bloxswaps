@@ -52,7 +52,7 @@ export default function Navigation({ onDrawerClose }: Props) {
       <Divider className="w-full lg:hidden" />
       <Chip
         classNames={{
-          base: 'flex md:hidden items-center justify-center text-[#EA384D] uppercase font-bold w-full p-0 ',
+          base: 'flex lg:hidden items-center justify-center text-[#EA384D] uppercase font-bold w-full p-0',
           content: 'flex w-full p-0',
         }}
         onClick={_onCodeModalOpen}
