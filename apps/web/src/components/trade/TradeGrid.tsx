@@ -83,11 +83,12 @@ const TradeGrid = memo(function TradeGrid({
     <VirtuosoGrid
       className={`h-full ${className}`}
       components={{
-        Scroller: forwardRef<HTMLDivElement>(
-          function TradeGridScroller(scrollerProps, scrollerRef) {
-            return <CustomScroller {...scrollerProps} ref={scrollerRef} isRight={isRight} />;
-          }
-        ),
+        Scroller: forwardRef<HTMLDivElement>(function TradeGridScroller(
+          scrollerProps,
+          scrollerRef
+        ) {
+          return <CustomScroller {...scrollerProps} ref={scrollerRef} isRight={isRight} />;
+        }),
       }}
       itemClassName="shadow-md h-full w-full"
       itemContent={renderItem}

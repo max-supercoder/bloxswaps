@@ -19,9 +19,7 @@ const LoginButton = memo(function LoginButton() {
         className="w-full py-[16px] bg-btn-grad border-[#fa4257] border-1 rounded-md shadow justify-center items-center flex"
       >
         <Image alt="roblox-logo" height={18} src={RobloxIcon} width={18} />
-        <div className="text-white text-[13px] leading-4 font-semibold ">
-          Sign In via Roblox
-        </div>
+        <div className="text-white text-[13px] leading-4 font-semibold ">Sign In via Roblox</div>
       </Button>
     </Link>
   );

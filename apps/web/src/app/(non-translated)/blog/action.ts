@@ -9,11 +9,15 @@ export default async function getBlogList({ start = 0, limit = 1000, game = '', 
     const query =
       game.length === 0
         ? `{
-                        "items": *[_type == "post" && slug != null] | order(_createdAt desc) [${start}...${start + limit}]{_createdAt,"image": image.asset->url,title, "topic": topic->title, "slug": slug.current,game,short,tags[]->, author->},
+                        "items": *[_type == "post" && slug != null] | order(_createdAt desc) [${start}...${
+            start + limit
+          }]{_createdAt,"image": image.asset->url,title, "topic": topic->title, "slug": slug.current,game,short,tags[]->, author->},
                         "total": count(*[_type == "post" && slug != null])
                     }`
         : `{
-                        "items": *[_type == "post" && slug != null && game == "${game}" && topic->title match "${topic}"] | order(_createdAt desc) [${start}...${start + limit}]{_createdAt,"image": image.asset->url,title,"topic": topic->title, "slug": slug.current, game, short, tags[]->, author->},
+                        "items": *[_type == "post" && slug != null && game == "${game}" && topic->title match "${topic}"] | order(_createdAt desc) [${start}...${
+            start + limit
+          }]{_createdAt,"image": image.asset->url,title,"topic": topic->title, "slug": slug.current, game, short, tags[]->, author->},
                         "total": count(*[_type == "post" && slug != null && game == "${game}"])
                 }`;
     const blogs: { items: BlogInterface[]; total: number } = await sanity.fetch(

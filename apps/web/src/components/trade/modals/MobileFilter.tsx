@@ -11,7 +11,7 @@ interface Props {
 
 export default function MobileFilter({ onOpen, isDrawerOpened, onClose }: Props) {
   return (
-    <Modal size='full' isOpen={isDrawerOpened} onClose={onClose}>
+    <Modal isOpen={isDrawerOpened} size="full" onClose={onClose}>
       <ModalContent className="border-transparent outline-none">
         <div className=" z-50 bg-dark w-full h-full pb-[48px]">
           <div className="w-full flex justify-between items-center p-4 border-b-1 border-[#161A26]">

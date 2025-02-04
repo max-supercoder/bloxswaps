@@ -28,7 +28,9 @@ export const StatisticCard = ({
       whileInView={{ opacity: 1, y: 0 }}
     >
       <Card
-        className={`${compact ? 'p-3' : 'p-6'} bg-[#0F121C]/50 backdrop-blur-sm border-[#EA384D]/20 hover:border-[#EA384D]/40 transition-all duration-300`}
+        className={`${
+          compact ? 'p-3' : 'p-6'
+        } bg-[#0F121C]/50 backdrop-blur-sm border-[#EA384D]/20 hover:border-[#EA384D]/40 transition-all duration-300`}
       >
         <div className="flex flex-col items-center text-center gap-2">
           <div className={`${compact ? 'p-2' : 'p-3'} rounded-full bg-[#EA384D]/10`}>

@@ -1,9 +1,9 @@
 /* eslint-disable no-nested-ternary */
 import {
-    InstagramIcon,
-    TikTokIcon,
-    TwitterIcon,
-    YoutubeIcon,
+  InstagramIcon,
+  TikTokIcon,
+  TwitterIcon,
+  YoutubeIcon,
 } from '@web/src/components/icons/SocialIcons';
 import { useTranslations } from 'next-intl';
 import Link from 'next/link';
@@ -90,10 +90,10 @@ export default function FooterItems() {
                   {index === 0
                     ? t('FOOTER.LABEL_2')
                     : index === 1
-                      ? t('FOOTER.LABEL_3')
-                      : index === 2
-                        ? t('FOOTER.LABEL_4')
-                        : t('FOOTER.LABEL_4')}
+                    ? t('FOOTER.LABEL_3')
+                    : index === 2
+                    ? t('FOOTER.LABEL_4')
+                    : t('FOOTER.LABEL_4')}
                 </h5>
                 <ul>
                   {menu.map(({ href, label }) => {
@@ -121,7 +121,9 @@ export default function FooterItems() {
         return (
           <div key={index} className="w-full min-[912px]:w-max">
             <div
-              className={`widget widget-menu w-full style-${index + 1} flex justify-between flex-row min-[912px]:flex-col gap-5 min-[912px]:gap-0`}
+              className={`widget widget-menu w-full style-${
+                index + 1
+              } flex justify-between flex-row min-[912px]:flex-col gap-5 min-[912px]:gap-0`}
             >
               <div>
                 <h5 className="text-white text-xl font-semibold mb-5">{t('FOOTER.LABEL_4')}</h5>

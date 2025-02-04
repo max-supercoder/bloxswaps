@@ -24,9 +24,7 @@ export default function ToggleBar({ tabs, activeTab, onTabChange }: Props) {
                 onTabChange(index);
               }}
             >
-              <p className="text-center text-white text-xs font-medium  leading-tight">
-                {tab}
-              </p>
+              <p className="text-center text-white text-xs font-medium  leading-tight">{tab}</p>
             </Button>
           </div>
         ))}

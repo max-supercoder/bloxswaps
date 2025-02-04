@@ -166,9 +166,7 @@ const JoinOrAdd = ({ onBack, onJoin, selectedIndex }: IJoinOrAdd) => {
           className="order-0 min-[786px]:order-1 w-full px-[18px] h-10 bg-btn-grad rounded-md shadow justify-center items-center flex"
           onPress={onJoin}
         >
-          <p className="text-white text-sm font-semibold ">
-            I&apos;ve sent Friend Request
-          </p>
+          <p className="text-white text-sm font-semibold ">I&apos;ve sent Friend Request</p>
         </Button>
       </div>
     </div>

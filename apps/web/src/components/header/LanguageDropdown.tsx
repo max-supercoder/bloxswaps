@@ -38,12 +38,12 @@ export default function LanguageDropdown() {
       </DropdownTrigger>
       <DropdownMenu
         aria-label="Language selection"
-        selectionMode="single"
-        selectedKeys={[currentLocale]}
-        onAction={onAction}
-        items={flags}
         className="overflow-auto max-h-96 text-white rounded-lg"
+        items={flags}
+        selectedKeys={[currentLocale]}
+        selectionMode="single"
         variant="flat"
+        onAction={onAction}
       >
         {(item) => (
           <DropdownItem

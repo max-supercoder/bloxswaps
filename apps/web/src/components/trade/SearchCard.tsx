@@ -149,9 +149,7 @@ export default function SearchCard({ isRight, tabs, activeTab, onTabChange }: Pr
             startContent={<ArrowUpNarrowWideIcon className="h-4 w-4" />}
             onPress={onOpen2}
           >
-            <p className="min-[1476px]:block hidden text-[11px] leading-3 ">
-              Price: Highest First
-            </p>
+            <p className="min-[1476px]:block hidden text-[11px] leading-3 ">Price: Highest First</p>
           </Button>
           <Button
             aria-label="refresh"

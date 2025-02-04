@@ -36,17 +36,13 @@ export default function MidFilters({ onStartTrade }: { onStartTrade: () => void 
             onPress={onStartTrade}
           >
             <Logo />
-            <div className="text-white text-[13px] leading-4 font-semibold ">
-              Start Trade
-            </div>
+            <div className="text-white text-[13px] leading-4 font-semibold ">Start Trade</div>
           </Button>
           <div className="w-full px-[15px] py-2.5 bg-grad-1 shadow-custom rounded-md justify-between items-center flex">
             <div className="flex-col justify-start items-start inline-flex gap-0.5">
               <p className="text-white text-[15px] leading-4 font-bold ">$0.00</p>
               <div className="justify-center items-center gap-1.5 inline-flex">
-                <p className="text-white text-xs leading-3 font-medium ">
-                  Needed for trade
-                </p>
+                <p className="text-white text-xs leading-3 font-medium ">Needed for trade</p>
                 <HelpCircle height={12.6} width={12.6} />
               </div>
             </div>

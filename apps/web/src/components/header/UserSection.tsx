@@ -66,9 +66,7 @@ export default function UserSection() {
               <Avatar className="rounded-full" size="md" src={currentUser.avatar} />
             )}
             {currentUser?.robloxName && (
-              <p className="text-white text-[13px] font-semibold ">
-                {currentUser.robloxName}
-              </p>
+              <p className="text-white text-[13px] font-semibold ">{currentUser.robloxName}</p>
             )}
           </div>
           <Popover placement="bottom">
