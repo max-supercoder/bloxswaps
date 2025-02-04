@@ -33,7 +33,7 @@ export default function MidFilters({ onStartTrade }: { onStartTrade: () => void 
           <Button
             aria-label="start trade"
             className="w-full bg-btn-grad rounded-md justify-center items-center flex border-[#fa4257] border-1 shadow-lg hover:shadow-[#D31027] transition-all"
-            onClick={onStartTrade}
+            onPress={onStartTrade}
           >
             <Logo />
             <div className="text-white text-[13px] leading-4 font-semibold ">

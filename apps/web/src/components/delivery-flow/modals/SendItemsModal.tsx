@@ -29,7 +29,7 @@ const BorderedCard = ({
     <Button
       aria-label={title}
       className="w-full p-4 bg-white/5 rounded-md border border-zinc-500 h-fit"
-      onClick={onSelect}
+      onPress={onSelect}
     >
       <div className="grid grid-cols-[40px_1fr_16px] items-center justify-center gap-2 w-full">
         <div className="w-10 h-10 bg-white/5 rounded-md justify-center items-center gap-[13.33px] inline-flex">
@@ -93,7 +93,7 @@ const ChooseLobby = ({
             : 'bg-gradient-to-r from-neutral-400 to-zinc-500 ',
           'w-full h-10 px-[18px] py-[11px] rounded-md shadow justify-center items-center flex'
         )}
-        onClick={() => setSelectedIndex(localSelectedIndex)}
+        onPress={() => setSelectedIndex(localSelectedIndex)}
       >
         <p
           className={cn(
@@ -157,14 +157,14 @@ const JoinOrAdd = ({ onBack, onJoin, selectedIndex }: IJoinOrAdd) => {
         <Button
           aria-label="Back"
           className="order-1 min-[786px]:order-0 w-full px-[18px] h-10 justify-center items-center flex rounded-md shadow border border-white"
-          onClick={onBack}
+          onPress={onBack}
         >
           <p className=" text-white text-sm font-semibold ">Try another version</p>
         </Button>
         <Button
           aria-label="Join"
           className="order-0 min-[786px]:order-1 w-full px-[18px] h-10 bg-btn-grad rounded-md shadow justify-center items-center flex"
-          onClick={onJoin}
+          onPress={onJoin}
         >
           <p className="text-white text-sm font-semibold ">
             I&apos;ve sent Friend Request
@@ -206,7 +206,7 @@ const SendItemsModal = memo(({ isDrawerOpened, onOpenChange, onClose }: ISendIte
           <Button
             aria-label="Close"
             className="w-[22px] h-[22px] p-0 min-w-[22px]"
-            onClick={onClose}
+            onPress={onClose}
           >
             <ArrowRight color="#ffffff" height={22} width={22} />
           </Button>

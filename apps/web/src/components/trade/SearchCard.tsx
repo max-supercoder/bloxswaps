@@ -147,7 +147,7 @@ export default function SearchCard({ isRight, tabs, activeTab, onTabChange }: Pr
               <ChevronDown className="min-[1476px]:block hidden" height={15} width={15} />
             }
             startContent={<ArrowUpNarrowWideIcon className="h-4 w-4" />}
-            onClick={onOpen2}
+            onPress={onOpen2}
           >
             <p className="min-[1476px]:block hidden text-[11px] leading-3 ">
               Price: Highest First

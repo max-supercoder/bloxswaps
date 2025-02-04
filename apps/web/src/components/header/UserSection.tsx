@@ -86,7 +86,7 @@ export default function UserSection() {
                   <Button
                     className="bg-btn-grad border-[#fa4257] border-1"
                     size="sm"
-                    onClick={handleLogout}
+                    onPress={handleLogout}
                   >
                     Logout
                   </Button>

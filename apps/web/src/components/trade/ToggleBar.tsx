@@ -20,7 +20,7 @@ export default function ToggleBar({ tabs, activeTab, onTabChange }: Props) {
                   : 'text-[#636F9B]',
                 `h-full min-h-[32px] p-0 py-1 transition duration-500 w-full flex items-center justify-center min-w-[67px]`
               )}
-              onClick={() => {
+              onPress={() => {
                 onTabChange(index);
               }}
             >

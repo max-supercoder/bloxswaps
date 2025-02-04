@@ -13,7 +13,7 @@ function AboutPageClient() {
   return (
     <div className="flex justify-center flex-col max-w-[300px] mx-auto h-screen">
       <h4 className="text-center">A non translated about page</h4>
-      <Button className="mt-2" onClick={handleThemeToggle}>
+      <Button className="mt-2" onPress={handleThemeToggle}>
         Toggle theme
       </Button>
     </div>
