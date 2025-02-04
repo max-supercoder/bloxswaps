@@ -1,3 +1,4 @@
+import { IntlConfig } from 'next-intl';
 import { getRequestConfig } from 'next-intl/server';
 import { notFound } from 'next/navigation';
 import {
@@ -73,12 +74,15 @@ export const defaultTranslationValues = {
   hr: () => <hr />,
 };
 
-export default getRequestConfig(async ({ locale }) => {
-  if (!locales.includes(locale as any)) notFound();
+export default getRequestConfig(async ({ locale }: { locale: string }): Promise<IntlConfig> => {
+  if (!locales.includes(locale as Locale)) {
+    notFound();
+  }
 
   return {
     timeZone: 'US/Central',
     messages: (await import(`./i18n/${locale}.json`)).default,
     defaultTranslationValues,
+    locale: locale as Locale,
   };
 });
