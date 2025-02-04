@@ -74,15 +74,12 @@ export const defaultTranslationValues = {
   hr: () => <hr />,
 };
 
-export default getRequestConfig(async ({ locale }: { locale: string }): Promise<IntlConfig> => {
-  if (!locales.includes(locale as Locale)) {
-    notFound();
-  }
+export default getRequestConfig(async ({ locale }: { locale: string }) => {
+  if (!locales.includes(locale as any)) notFound();
 
   return {
     timeZone: 'US/Central',
     messages: (await import(`./i18n/${locale}.json`)).default,
     defaultTranslationValues,
-    locale: locale as Locale,
   };
-});
+}) as unknown as IntlConfig;
