@@ -75,7 +75,7 @@ const FLOATING_ITEMS = [
 
 export const HeroSection = () => {
   return (
-    <section className="container mx-auto lg:min-h-max px-36 py-8 sm:py-12 md:py-16 lg:pt-24 lg:pb-0">
+    <section className="container flex items-center justify-center mx-auto min-h-[calc(100dvh-4rem)] lg:min-h-max px-16 md:px-36 py-8 sm:py-12 md:py-16 lg:pt-24 lg:pb-0">
       <div className="flex lg:min-h-max justify-center lg:grid lg:grid-cols-2 gap-6 md:gap-8 items-center h-full max-h-[650px]">
         <motion.div
           animate={{ opacity: 1, x: 0 }}
