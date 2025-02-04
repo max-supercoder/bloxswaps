@@ -122,7 +122,7 @@ export default memo(function ItemActions({
     <>
       <motion.div
         animate="animate"
-        className="absolute top-[40%] left-0 right-0 z-20 w-full pointer-events-none px-2"
+        className="absolute top-[20%] left-0 right-0 z-20 w-full pointer-events-none px-2"
         exit="exit"
         initial="initial"
         variants={containerVariants}
