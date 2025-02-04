@@ -34,7 +34,7 @@ export default function Client() {
   };
 
   return (
-    <div className="w-full relative overflow-hidden bg-[#06080DCC] bg-cover h-[calc(100dvh-2rem)] ">
+    <div className="w-full relative overflow-hidden bg-[#06080DCC] bg-cover h-[calc(100dvh-4rem)] lg:h-full md:min-h-[calc(100dvh-4rem)] scroll-pt-36 ">
       <div className="h-full flex lg:hidden flex-col gap-2 relative">
         <TradeTabs />
         {isLoggedIn === 1 && selectedSendItems.length > 0 && selectedReceiveItems.length > 0 && (
@@ -56,7 +56,7 @@ export default function Client() {
 
         <TradeButton onPress={onCartModalOpen} />
       </div>
-      <div className="hidden min-[912px]:grid min-[912px]:grid-cols-[1fr_260px_1fr] gap-5 justify-center h-full p-4">
+      <div className="hidden min-[912px]:grid min-[912px]:grid-cols-[1fr_260px_1fr] gap-5 justify-center h-full px-4 ">
         <SendTrade />
         <MidFilters onStartTrade={onSendItemsModalOpen} />
         <ReceiveTrade />
