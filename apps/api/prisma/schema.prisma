@@ -14,8 +14,18 @@ datasource db {
 }
 
 model User {
-  id           String @id @default(cuid())
-  robloxUserId Int    @unique @map("roblox_user_id")
+  id           String      @id @default(cuid())
+  robloxUserId Int         @unique @map("roblox_user_id")
+  Passphrase   Passphrase?
 
   @@map("user")
+}
+
+model Passphrase {
+  userId     String   @id @unique @map("user_id")
+  user       User     @relation(fields: [userId], references: [id])
+  createdAt  DateTime @default(now()) @map("created_at")
+  passphrase String
+
+  @@map("passphrase")
 }
