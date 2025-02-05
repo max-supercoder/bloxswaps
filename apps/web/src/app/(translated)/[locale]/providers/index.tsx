@@ -4,7 +4,7 @@ import { HeroUIProvider } from '@heroui/react';
 import { hydrate, QueryClientProvider } from '@tanstack/react-query';
 import { ReactScanInit } from '@web/src/components/ReactScanInit';
 import { AuthProvider } from '@web/src/hooks/auth';
-import { Locale } from '@web/src/i18n';
+import { Locale } from '@web/src/i18n/request';
 import { queryClient, trpc, trpcClient } from '@web/src/lib/trpc';
 import { AnimatePresence } from 'framer-motion';
 import { AbstractIntlMessages, NextIntlClientProvider } from 'next-intl';

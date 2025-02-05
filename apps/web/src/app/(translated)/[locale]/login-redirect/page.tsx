@@ -1,6 +1,6 @@
 'use client';
 
-import { useRouter } from '@web/navigation';
+import { useRouter } from '@web/src/i18n/routing';
 import { trpc } from '@web/src/lib/trpc';
 import renderErrors from '@web/src/utls/toast/renderError';
 import { getCookie, setCookie } from 'cookies-next';

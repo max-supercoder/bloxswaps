@@ -1,5 +1,5 @@
 /* eslint-disable @typescript-eslint/no-empty-function */
-import { usePathname } from '@web/navigation';
+import { usePathname } from '@web/src/i18n/routing';
 import renderErrors from '@web/src/utls/toast/renderError';
 import { deleteCookie, getCookie, setCookie } from 'cookies-next';
 import { createContext, ReactNode, useContext, useEffect, useMemo, useState } from 'react';

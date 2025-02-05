@@ -1,26 +1,27 @@
 'use client';
 
 import { Accordion, AccordionItem } from '@heroui/react';
+import parse from 'html-react-parser';
 import { useTranslations } from 'next-intl';
 
 export default function FAQ() {
-  const t = useTranslations();
+  const t = useTranslations('FAQ');
   const content = [
     {
-      question: t('FAQ.Q1'),
-      answer: t.rich('FAQ.A1'),
+      question: t('Q1'),
+      answer: t.raw('A1'),
     },
     {
-      question: t('FAQ.Q2'),
-      answer: t.rich('FAQ.A2'),
+      question: t('Q2'),
+      answer: t.raw('A2'),
     },
     {
-      question: t('FAQ.Q3'),
-      answer: t.rich('FAQ.A3'),
+      question: t('Q3'),
+      answer: t.raw('A3'),
     },
     {
-      question: t('FAQ.Q4'),
-      answer: t.rich('FAQ.A4'),
+      question: t('Q4'),
+      answer: t.raw('A4'),
     },
   ];
 
@@ -39,11 +40,7 @@ export default function FAQ() {
               </p>
             }
           >
-            <p
-              className="text-white/70 text-lg whitespace-pre-line"
-              dangerouslySetInnerHTML={{ __html: t.raw(c.answer as any) }}
-              itemProp="text"
-            />
+            <div className="faq-answer text-white/70 text-lg">{parse(c.answer)}</div>
           </AccordionItem>
         ))}
       </Accordion>

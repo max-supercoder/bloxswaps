@@ -1,13 +1,7 @@
 import createMiddleware from 'next-intl/middleware';
-import { locales } from './i18n';
+import { routing } from './i18n/routing';
 
-export default createMiddleware({
-  // List of all locales that are supported
-  locales: locales,
-  defaultLocale: 'en',
-  // Don't prefix the default locale
-  localePrefix: 'as-needed',
-});
+export default createMiddleware(routing);
 
 export const config = {
   // Match all pathnames except for

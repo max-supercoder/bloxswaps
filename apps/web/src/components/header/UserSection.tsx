@@ -1,9 +1,9 @@
 'use client';
 
 import { Avatar, Button, Popover, PopoverContent, PopoverTrigger } from '@heroui/react';
-import { Link } from '@web/navigation';
 import RobloxIcon from '@web/src/components/icons/svgs/roblox.svg';
 import { useAuthContext } from '@web/src/hooks/auth';
+import { Link } from '@web/src/i18n/routing';
 import { deleteCookie } from 'cookies-next';
 import { motion } from 'framer-motion';
 import { LogOut } from 'lucide-react';

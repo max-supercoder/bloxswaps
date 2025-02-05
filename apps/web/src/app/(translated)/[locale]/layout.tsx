@@ -3,7 +3,7 @@ import Providers from '@web/src/app/(translated)/[locale]/providers';
 import Analytics from '@web/src/components/analytics';
 import Header from '@web/src/components/header';
 import LayoutContent from '@web/src/components/LayoutSync';
-import { Locale, locales } from '@web/src/i18n';
+import { routing } from '@web/src/i18n/routing';
 import generateSEO from '@web/src/utls/seo';
 import clsx from 'clsx';
 import { Metadata } from 'next';
@@ -27,10 +27,11 @@ export async function generateMetadata({ params: { locale } }: LocaleParams): Pr
   });
 }
 
-export const generateStaticParams = async () => locales.map((locale) => ({ locale }));
-
+export function generateStaticParams() {
+  return routing.locales.map((locale: any) => ({ locale }));
+}
 interface ErrorLayoutSyncProps {
-  locale: Locale;
+  locale: any;
   error?: Error & { digest?: string };
 }
 
@@ -45,7 +46,7 @@ function ErrorLayoutSync({ locale, error }: ErrorLayoutSyncProps) {
 }
 
 interface LayoutSyncProps {
-  locale: Locale;
+  locale: any;
   children: ReactNode;
 }
 
@@ -76,7 +77,11 @@ export default async function GlobalLayout({ children, params: { locale } }: Pro
 
   try {
     return (
-      <html className={clsx(rubik.variable, 'font-sans', 'dark')} lang={locale}>
+      <html
+        suppressHydrationWarning
+        className={clsx(rubik.variable, 'font-sans', 'dark')}
+        lang={locale}
+      >
         <head>
           <Analytics />
           <meta charSet="utf-8" />

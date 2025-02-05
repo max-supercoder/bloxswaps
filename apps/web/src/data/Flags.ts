@@ -5,7 +5,7 @@ import PortugalFlag from '@web/public/svg/countries/portugal.svg';
 import RussiaFlag from '@web/public/svg/countries/russia.svg';
 import SpainFlag from '@web/public/svg/countries/spain.svg';
 import USFlag from '@web/public/svg/countries/usa.svg';
-import { Locale } from '@web/src/i18n';
+import { Locale } from '@web/src/i18n/request';
 
 export interface Flag {
   locale: Locale;

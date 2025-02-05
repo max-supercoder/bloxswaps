@@ -1,7 +1,7 @@
 'use client';
 
-import { Link, usePathname } from '@web/navigation';
 import FooterItems from '@web/src/components/footer/FooterItems';
+import { Link, usePathname } from '@web/src/i18n/routing';
 import { useTranslations } from 'next-intl';
 import Image from 'next/image';
 
