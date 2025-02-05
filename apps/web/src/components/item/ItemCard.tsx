@@ -6,10 +6,10 @@ import { useProductsStore } from '@web/src/hooks/products';
 import { getItemCardStylings } from '@web/src/utils/itemStyles';
 import { AnimatePresence } from 'framer-motion';
 import { LayersIcon } from 'lucide-react';
+import NextImage from 'next/image';
 import { memo, useCallback, useMemo } from 'react';
 import { MdRemoveShoppingCart } from 'react-icons/md';
 import AnimatedImage from '../common/AnimatedImage';
-import NextImage from '../NextImage';
 import ItemActions from './ItemActions';
 import ItemGlow from './itemGlow';
 
