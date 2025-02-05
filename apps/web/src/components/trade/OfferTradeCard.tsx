@@ -10,7 +10,7 @@ import { useProductsStore } from '@web/src/hooks/products';
 import clsx from 'clsx';
 import { animate, AnimatePresence, motion } from 'framer-motion';
 import Image from 'next/image';
-import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { forwardRef, memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { FaTrash } from 'react-icons/fa';
 
 const itemVariants = {
@@ -97,27 +97,27 @@ const Counter = memo(function Counter({ value, isRight }: { value: number; isRig
   );
 });
 
-const ItemCardWrapper = memo(function ItemCardWrapper({
-  item,
-  isRight,
-}: {
-  item: any;
-  isRight?: boolean;
-}) {
-  return (
-    <motion.div
-      key={`${item.title}-${item.rarity}`}
-      layout
-      animate="visible"
-      className="h-full w-full"
-      exit="exit"
-      initial="hidden"
-      variants={itemVariants}
-    >
-      <ItemCard isInOffer={true} isRight={isRight} item={item} />
-    </motion.div>
-  );
-});
+const ItemCardWrapper = memo(
+  forwardRef(function ItemCardWrapper(
+    { item, isRight }: { item: any; isRight?: boolean },
+    ref: React.Ref<HTMLDivElement>
+  ) {
+    return (
+      <motion.div
+        key={`${item.title}-${item.rarity}`}
+        ref={ref}
+        layout
+        animate="visible"
+        className="h-full w-full"
+        exit="exit"
+        initial="hidden"
+        variants={itemVariants}
+      >
+        <ItemCard isInOffer={true} isRight={isRight} item={item} />
+      </motion.div>
+    );
+  })
+);
 
 const EmptyState = memo(function EmptyState({
   title,
