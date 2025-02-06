@@ -1,13 +1,13 @@
-import { Controller, Post } from '@nestjs/common';
-import { UserService } from '../user/user.service';
+import { Body, Controller, Post, ValidationPipe } from '@nestjs/common';
 import { AuthService } from './auth.service';
+import { CreatePassphraseDto } from './dto/create-passphrase.dto';
 
 @Controller('auth')
 export class AuthController {
   constructor(private authService: AuthService) {}
 
   @Post('passphrase')
-  createPassphrase() {
-    return this.authService.createPassphrase();
+  createPassphrase(@Body(new ValidationPipe()) args: CreatePassphraseDto) {
+    return this.authService.createPassphrase(args);
   }
 }
