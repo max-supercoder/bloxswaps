@@ -1,18 +1,25 @@
 import { Injectable, InternalServerErrorException } from '@nestjs/common';
 import { PASSPHRASE_LENGTH, PASSPHRASE_WORDS } from 'src/constants/auth.constants';
 import { PrismaService } from '../prisma/prisma.service';
-import { CreatePassphraseDto } from './dto/create-passphrase.dto';
+import { UsernameDto } from './dto/username.dto';
 
 @Injectable()
 export class AuthService {
   constructor(private prisma: PrismaService) {}
 
-  async createPassphrase({ username }: CreatePassphraseDto) {
+  async createPassphrase({ username }: UsernameDto) {
     try {
       const passphrase = this.generatePassphrase();
 
-      await this.prisma.passphrase.create({
-        data: {
+      await this.prisma.passphrase.upsert({
+        where: {
+          username,
+        },
+        update: {
+          passphrase,
+          createdAt: new Date(),
+        },
+        create: {
           username,
           passphrase,
         },
@@ -40,4 +47,6 @@ export class AuthService {
 
     return shuffled.slice(0, count).join(' ');
   }
+
+  login({ username }: UsernameDto) {}
 }
