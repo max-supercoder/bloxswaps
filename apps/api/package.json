@@ -25,6 +25,8 @@
   "devDependencies": {
     "@nestjs/cli": "^11.0.2",
     "@nestjs/schematics": "^11.0.0",
+    "@types/express": "^5.0.0",
+    "@types/express-session": "^1.18.1",
     "@types/node": "^22.13.0",
     "prisma": "^6.3.0",
     "typescript": "^5"

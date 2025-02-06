@@ -1,6 +1,6 @@
 import { IsNotEmpty, IsString } from 'class-validator';
 
-export class CreatePassphraseDto {
+export class UsernameDto {
   @IsString()
   @IsNotEmpty()
   username: string;

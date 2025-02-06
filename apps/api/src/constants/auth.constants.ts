@@ -1,3 +1,9 @@
+// Session length in ms - set to 400 days as this is the max cookie length in chrome
+export const SESSION_LENGTH = 400 * 24 * 60 * 60 * 1000;
+
+// How often to check for expired sessions and remove them - set to once per day
+export const SESSION_CHECK_LENGTH = 24 * 60 * 60 * 1000;
+
 // The length in words of the passphrase
 export const PASSPHRASE_LENGTH = 15;
 

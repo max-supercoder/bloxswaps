@@ -33,6 +33,8 @@ export class AuthService {
     }
   }
 
+  login({ username }: UsernameDto) {}
+
   // Generate a sequence of random words to use for login verification
   private generatePassphrase(
     words: string[] = PASSPHRASE_WORDS,
@@ -47,6 +49,4 @@ export class AuthService {
 
     return shuffled.slice(0, count).join(' ');
   }
-
-  login({ username }: UsernameDto) {}
 }
