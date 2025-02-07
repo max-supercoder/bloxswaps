@@ -1,7 +1,7 @@
 // import { CartIcon } from '@web/components/icons';
 import FAQIcon from '@web/src/components/icons/FaqIcon';
-import LiveSupportIcon from '@web/src/components/icons/LiveSupportIcon';
 import TradeIcon from '@web/src/components/icons/TradeIcon';
+import { FaDiscord } from 'react-icons/fa';
 
 export const Header = (path: string) => {
   return [
@@ -13,9 +13,9 @@ export const Header = (path: string) => {
       perms: 0,
     },
     {
-      name: 'Live support',
-      path: '/',
-      icon: <LiveSupportIcon />,
+      name: 'Discord',
+      path: '/discord',
+      icon: <FaDiscord />,
       isActive: path.includes('store') ?? false,
       perms: 0,
     },
