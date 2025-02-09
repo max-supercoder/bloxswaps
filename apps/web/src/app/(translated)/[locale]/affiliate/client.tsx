@@ -163,10 +163,10 @@ export default function Client() {
   };
 
   return (
-    <div className="w-full h-screen mx-auto px-4 py-8 bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-[#EA384D]/20 via-[#0F121C] to-[#0F121C] flex items-center justify-center -mt-16 pt-20">
+    <div className="w-full min-h-screen mx-auto px-2 sm:px-4 py-8 bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-[#EA384D]/20 via-[#0F121C] to-[#0F121C] flex items-center justify-center -mt-16 pt-20">
       <motion.div
         animate="show"
-        className="p-4 flex flex-col gap-3 w-full max-w-5xl h-full"
+        className="p-2 sm:p-4 flex flex-col gap-3 w-full max-w-5xl h-full"
         initial="hidden"
         variants={pageVariants}
       >
@@ -177,7 +177,10 @@ export default function Client() {
           </p>
         </motion.div>
 
-        <motion.div className="grid grid-cols-3 gap-3" variants={containerVariants}>
+        <motion.div
+          className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3"
+          variants={containerVariants}
+        >
           <motion.div variants={cardVariants}>
             <Card className="p-5 bg-[#1F2937]/40 backdrop-blur-sm rounded-xl border-t border-white/5">
               <div className="flex flex-col">
@@ -246,17 +249,19 @@ export default function Client() {
         </motion.div>
 
         <motion.div variants={itemVariants}>
-          <Card className="flex-1 p-5 bg-[#1F2937]/40 backdrop-blur-sm rounded-xl border-t border-white/5">
+          <Card className="flex-1 p-3 sm:p-5 bg-[#1F2937]/40 backdrop-blur-sm rounded-xl border-t border-white/5">
             <div className="flex flex-col">
               <motion.div
-                className="flex items-center justify-between mb-4"
+                className="flex flex-col sm:flex-row items-start sm:items-center justify-between mb-4 gap-3"
                 variants={itemVariants}
               >
                 <h2 className="text-lg font-medium text-white">Statistics</h2>
                 <Pagination
+                  aria-label="Statistics Period"
                   classNames={{
-                    wrapper: 'gap-1 h-9 bg-black/20 backdrop-blur-sm rounded-xl px-2 py-1.5',
-                    item: `w-14 h-6 text-xs font-medium rounded-lg transition-all 
+                    wrapper:
+                      'gap-1 h-9 bg-black/20 backdrop-blur-sm rounded-xl px-2 py-1.5 w-full sm:w-auto',
+                    item: `w-full sm:w-14 h-6 text-xs font-medium rounded-lg transition-all 
                       hover:bg-[#EA384D]/20 hover:text-white
                       data-[active=true]:bg-[#EA384D] data-[active=true]:text-white 
                       data-[active=true]:shadow-[0_0_12px_rgba(234,56,77,0.4)]
@@ -264,22 +269,23 @@ export default function Client() {
                     cursor: 'hidden',
                   }}
                   initialPage={1}
-                  renderItem={(props) => {
-                    const period = PERIODS[(props.value as number) - 1];
-                    const isActive = selectedPeriod === period;
+                  renderItem={({ ref, key, value, className }) => {
+                    // Skip rendering next/prev/dots buttons
+                    if (typeof value !== 'number') return null;
+
+                    const period = PERIODS[value - 1];
+                    const isPeriodActive = selectedPeriod === period;
+
                     return (
-                      <div
-                        data-active={isActive}
-                        role="button"
-                        tabIndex={0}
-                        onClick={() => handlePeriodChange(props.value as number)}
-                        onKeyDown={(e) =>
-                          e.key === 'Enter' && handlePeriodChange(props.value as number)
-                        }
-                        {...props}
+                      <button
+                        key={key}
+                        ref={ref}
+                        className={className}
+                        data-active={isPeriodActive}
+                        onClick={() => handlePeriodChange(value)}
                       >
                         {period}
-                      </div>
+                      </button>
                     );
                   }}
                   showControls={false}
@@ -291,7 +297,7 @@ export default function Client() {
 
               <motion.div
                 animate="show"
-                className="overflow-hidden"
+                className="overflow-hidden h-[200px] sm:h-[300px]"
                 initial="hidden"
                 variants={chartVariants}
               >
@@ -328,7 +334,7 @@ export default function Client() {
         </motion.div>
 
         <motion.div variants={itemVariants}>
-          <Card className="p-5 bg-[#1F2937]/40 backdrop-blur-sm rounded-xl border-t border-white/5">
+          <Card className="p-3 sm:p-5 bg-[#1F2937]/40 backdrop-blur-sm rounded-xl border-t border-white/5">
             <motion.div
               animate={{ opacity: 1 }}
               className="flex flex-col gap-3"
@@ -357,7 +363,7 @@ export default function Client() {
                       backdrop-blur-xl
                       `,
                     innerWrapper: 'focus:outline-none',
-                    input: `text-sm font-mono text-white/90 
+                    input: `text-xs sm:text-sm font-mono text-white/90 
                       placeholder:text-gray-500
                       group-data-[disabled=true]:text-white/50
                       outline-none
@@ -367,8 +373,8 @@ export default function Client() {
                   }}
                   endContent={
                     <div className="text-xs text-gray-500 pr-3 border-r border-white/5 flex items-center gap-1">
-                      {referralCode.length}/16
-                      <Divider className="mx-2 h-4" orientation="vertical" />
+                      <span className="hidden sm:inline">{referralCode.length}/16</span>
+                      <Divider className="mx-2 h-4 hidden sm:block" orientation="vertical" />
                       <motion.div
                         animate={{ opacity: 1, x: 0 }}
                         className="flex items-center gap-1"
@@ -442,7 +448,7 @@ export default function Client() {
                   radius="lg"
                   spellCheck={false}
                   startContent={
-                    <div className="flex-none pl-3 pr-2 text-gray-500 font-mono text-sm border-r border-white/5 py-1.5">
+                    <div className="flex-none pl-2 sm:pl-3 pr-2 text-gray-500 font-mono text-xs sm:text-sm border-r border-white/5 py-1.5">
                       bloxswaps.com/r/
                     </div>
                   }
@@ -453,7 +459,7 @@ export default function Client() {
               </div>
               <motion.div
                 animate={{ opacity: 1 }}
-                className="flex items-center gap-2 text-xs text-gray-500"
+                className="flex flex-col sm:flex-row items-start sm:items-center gap-2 text-xs text-gray-500"
                 initial={{ opacity: 0 }}
                 transition={{ delay: 0.6 }}
               >
