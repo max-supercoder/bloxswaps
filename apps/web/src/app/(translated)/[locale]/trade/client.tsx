@@ -10,7 +10,6 @@ import TradeButton from '@web/src/components/trade/TradeButton';
 import TradeTabs from '@web/src/components/trade/TradeTabs';
 import { useAuthContext } from '@web/src/hooks/auth';
 import { useProductsStore } from '@web/src/hooks/products';
-import { useState } from 'react';
 
 export default function Client() {
   const {
@@ -27,11 +26,6 @@ export default function Client() {
 
   const { isLoggedIn } = useAuthContext();
   const { selectedSendItems, selectedReceiveItems } = useProductsStore();
-  const [activeTab, setActiveTab] = useState(0);
-
-  const handleTabChange = (index: number) => {
-    setActiveTab(index);
-  };
 
   return (
     <div className="w-full h-full relative overflow-hidden bg-[#06080DCC] bg-cover scroll-pt-36 ">
