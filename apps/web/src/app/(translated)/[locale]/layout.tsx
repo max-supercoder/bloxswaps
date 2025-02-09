@@ -60,7 +60,7 @@ function LayoutSync({ locale, children }: LayoutSyncProps) {
 
   return (
     <Providers locale={locale} messages={messages}>
-      <div className="bg-black/90 relative min-h-screen w-full">
+      <div className="bg-black/90 relative h-screen w-full">
         <div className="relative h-full w-full">
           <Header />
           <LayoutContent>{children}</LayoutContent>
