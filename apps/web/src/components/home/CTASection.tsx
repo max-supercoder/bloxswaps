@@ -5,7 +5,7 @@ import Image from 'next/image';
 
 export const CTASection = () => {
   return (
-    <section className="container mx-auto px-4 py-8 sm:py-12 md:py-16 lg:py-24">
+    <section className="container mx-auto px-4 py-8 sm:py-12 md:py-16 lg:py-24 max-w-6xl relative">
       <Card className="p-6 sm:p-8 md:p-12 bg-gradient-to-r from-[#EA384D] to-[#D31027] border-none overflow-hidden">
         <div className="grid md:grid-cols-2 gap-6 sm:gap-8 items-center">
           <div className="text-left relative z-10">
@@ -26,7 +26,7 @@ export const CTASection = () => {
           </div>
           <div className="flex items-center justify-center min-h-full">
             <motion.div
-              className="w-full h-full"
+              className="w-full h-full "
               initial={{ opacity: 0 }}
               transition={{
                 duration: 0.8,
@@ -37,7 +37,7 @@ export const CTASection = () => {
               <Image
                 priority
                 alt="BloxSwaps Mascot"
-                className="object-none absolute bottom-0 right-0 min-h-full"
+                className="object-cover absolute bottom-0 right-0 min-h-full"
                 height={400}
                 src="/images/bloxswaps-mascot.png"
                 width={400}
