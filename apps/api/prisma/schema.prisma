@@ -24,7 +24,7 @@ model Session {
 
 model User {
   id           String @id @default(cuid())
-  robloxUserId Int    @unique @map("roblox_user_id")
+  robloxUserId String @unique @map("roblox_user_id")
 
   @@map("user")
 }

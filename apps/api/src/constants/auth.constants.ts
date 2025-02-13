@@ -1,11 +1,14 @@
 // Session length in ms - set to 400 days as this is the max cookie length in chrome
-export const SESSION_LENGTH = 400 * 24 * 60 * 60 * 1000;
+export const SESSION_TTL = 400 * 24 * 60 * 60 * 1000;
 
 // How often to check for expired sessions and remove them - set to once per day
-export const SESSION_CHECK_LENGTH = 24 * 60 * 60 * 1000;
+export const SESSION_CHECK_PERIOD = 24 * 60 * 60 * 1000;
 
 // The length in words of the passphrase
 export const PASSPHRASE_LENGTH = 15;
+
+// The TTL of a passphrase in ms. How long they have to use a passphrase to log in before it expires - set to 5 minutes
+export const PASSPHRASE_TTL = 5 * 60 * 1000;
 
 // Words to choose from to create passphrase
 export const PASSPHRASE_WORDS = [

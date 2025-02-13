@@ -1,5 +1,8 @@
 import { Injectable, InternalServerErrorException } from '@nestjs/common';
-import { ROBLOX_USERNAME_LOOKUP_ENDPOINT } from 'src/constants/endpoints';
+import {
+  ROBLOX_USER_ID_LOOKUP_ENDPOINT,
+  ROBLOX_USERNAME_LOOKUP_ENDPOINT,
+} from 'src/constants/endpoints';
 
 @Injectable()
 export class UserService {
@@ -28,7 +31,7 @@ export class UserService {
   }
 
   async getRobloxUserByUserId(robloxId: number): Promise<RobloxApi.GetUserResponse> {
-    const response = await fetch(ROBLOX_USERNAME_LOOKUP_ENDPOINT + robloxId);
+    const response = await fetch(ROBLOX_USER_ID_LOOKUP_ENDPOINT + robloxId);
 
     this.checkForUserFetchError(response);
 

@@ -5,7 +5,7 @@ namespace RobloxApi {
     isBanned: boolean;
     externalAppDisplayName: string;
     hasVerifiedBadge: boolean;
-    id: number;
+    id: bigint;
     name: string;
     displayName: string;
   }

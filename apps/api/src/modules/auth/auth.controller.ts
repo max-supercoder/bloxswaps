@@ -13,7 +13,17 @@ export class AuthController {
   }
 
   @Post('login')
-  login(@Body(new ValidationPipe()) args: UsernameDto, @Session() session: Request['session']) {
-    return this.authService.login(args);
+  async login(
+    @Body(new ValidationPipe()) args: UsernameDto,
+    @Session() session: Request['session']
+  ) {
+    // If the user already has a valid session, just return that don't create another.
+    if (session.user) return session;
+
+    // Otherwise, create a new session and return it.
+    const user = await this.authService.verifyLogin(args);
+    session.user = user;
+    session.expires = session.cookie.expires!;
+    return session;
   }
 }
