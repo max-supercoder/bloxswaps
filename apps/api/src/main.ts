@@ -1,13 +1,21 @@
-import { NestFactory } from '@nestjs/core';
+import { NestFactory, Reflector } from '@nestjs/core';
 import type { NestExpressApplication } from '@nestjs/platform-express';
 import { AppModule } from './app.module';
 import * as session from 'express-session';
 import { SESSION_CHECK_PERIOD, SESSION_TTL } from './constants/auth.constants';
 import { PrismaSessionStore } from '@quixo3/prisma-session-store';
 import { PrismaService } from './modules/prisma/prisma.service';
+import { ClassSerializerInterceptor } from '@nestjs/common';
 
 async function bootstrap() {
   const app = await NestFactory.create<NestExpressApplication>(AppModule);
+
+  // Avoids applying this annotation to every endpoint
+  app.useGlobalInterceptors(
+    new ClassSerializerInterceptor(app.get(Reflector), {
+      excludeExtraneousValues: true,
+    })
+  );
 
   app.use(
     session({

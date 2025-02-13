@@ -3,6 +3,7 @@ import { AuthService } from './auth.service';
 import { UsernameDto } from './dto/username.dto';
 import { Request } from 'express';
 import { Public } from './public.decorator';
+import { SessionResponseDto } from './dto/session-response.dto';
 
 @Controller('auth')
 export class AuthController {
@@ -19,14 +20,14 @@ export class AuthController {
   async login(
     @Body(new ValidationPipe()) args: UsernameDto,
     @Session() session: Request['session']
-  ) {
+  ): Promise<SessionResponseDto> {
     // If the user already has a valid session, just return that don't create another.
-    if (session.user) return session;
+    if (session.user) return new SessionResponseDto(session);
 
     // Otherwise, create a new session and return it.
     const user = await this.authService.verifyLogin(args);
     session.user = user;
     session.expires = session.cookie.expires || undefined;
-    return session;
+    return new SessionResponseDto(session);
   }
 }
