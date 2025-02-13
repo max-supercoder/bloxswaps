@@ -1,4 +1,4 @@
-import { Body, Controller, Post, Session, ValidationPipe } from '@nestjs/common';
+import { Body, Controller, Get, Post, Session, ValidationPipe } from '@nestjs/common';
 import { AuthService } from './auth.service';
 import { UsernameDto } from './dto/username.dto';
 import { Request } from 'express';
@@ -28,6 +28,11 @@ export class AuthController {
     const user = await this.authService.verifyLogin(args);
     session.user = user;
     session.expires = session.cookie.expires || undefined;
+    return new SessionResponseDto(session);
+  }
+
+  @Get('session')
+  getSession(@Session() session: Request['session']) {
     return new SessionResponseDto(session);
   }
 }
