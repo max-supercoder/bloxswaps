@@ -1,4 +1,12 @@
-import { Body, Controller, Get, Post, Session, ValidationPipe } from '@nestjs/common';
+import {
+  BadRequestException,
+  Body,
+  Controller,
+  Get,
+  Post,
+  Session,
+  ValidationPipe,
+} from '@nestjs/common';
 import { AuthService } from './auth.service';
 import { UsernameDto } from './dto/username.dto';
 import { Request } from 'express';
@@ -29,6 +37,13 @@ export class AuthController {
     session.user = user;
     session.expires = session.cookie.expires || undefined;
     return new SessionResponseDto(session);
+  }
+
+  @Post('logout')
+  logout(@Session() session: Request['session']) {
+    session.destroy(() => {
+      throw new BadRequestException();
+    });
   }
 
   @Get('session')
