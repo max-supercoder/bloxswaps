@@ -12,3 +12,27 @@ datasource db {
   provider = "postgresql"
   url      = env("DATABASE_URL")
 }
+
+model Session {
+  id        String   @id
+  sid       String   @unique
+  data      String
+  expiresAt DateTime @map("expires_at")
+
+  @@map("session")
+}
+
+model User {
+  id           String @id @default(cuid())
+  robloxUserId String @unique @map("roblox_user_id")
+
+  @@map("user")
+}
+
+model Passphrase {
+  username   String   @id @unique()
+  createdAt  DateTime @default(now()) @map("created_at")
+  passphrase String
+
+  @@map("passphrase")
+}
