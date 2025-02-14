@@ -23,9 +23,11 @@ model Session {
 }
 
 model User {
-  id           String @id @default(cuid())
-  robloxUserId String @unique @map("roblox_user_id")
-  roles        Role[] @default([])
+  id                String @id @default(cuid())
+  robloxUserId      String @unique @map("roblox_user_id")
+  robloxUsername    String @map("roblox_username")
+  robloxDisplayName String @map("roblox_display_name")
+  roles             Role[] @default([])
 
   @@map("user")
 }
