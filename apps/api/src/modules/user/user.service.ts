@@ -2,7 +2,7 @@ import { Injectable, InternalServerErrorException } from '@nestjs/common';
 import {
   ROBLOX_USER_ID_LOOKUP_ENDPOINT,
   ROBLOX_USERNAME_LOOKUP_ENDPOINT,
-} from 'src/constants/endpoints';
+} from 'src/constants/endpoints.constants';
 
 @Injectable()
 export class UserService {
