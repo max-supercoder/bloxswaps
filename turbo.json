@@ -18,18 +18,14 @@
   "globalEnv": [
     "NODE_ENV",
     "SANITY_WEBHOOK_SECRET",
-    "JWT_ACCESS_TOKEN_SECRET"
+    "JWT_ACCESS_TOKEN_SECRET",
+    "PORT",
+    "SESSION_SECRET"
   ],
   "tasks": {
     "build": {
-      "dependsOn": [
-        "^build",
-        "^db:generate"
-      ],
-      "outputs": [
-        ".next/**",
-        "!.next/cache/**"
-      ]
+      "dependsOn": ["^build", "^db:generate"],
+      "outputs": [".next/**", "!.next/cache/**"]
     },
     "lint": {
       "outputs": []

@@ -57,9 +57,14 @@ export class AuthService {
       where: {
         robloxUserId: robloxUser.id.toString(),
       },
-      update: {},
+      update: {
+        robloxUsername: robloxUser.name,
+        robloxDisplayName: robloxUser.displayName,
+      },
       create: {
         robloxUserId: robloxUser.id.toString(),
+        robloxUsername: robloxUser.name,
+        robloxDisplayName: robloxUser.displayName,
       },
     });
 

@@ -1,9 +1,19 @@
-import { Body, Controller, Get, Post, Session, ValidationPipe } from '@nestjs/common';
+import {
+  BadRequestException,
+  Body,
+  Controller,
+  Get,
+  Post,
+  Session,
+  Res,
+  ValidationPipe,
+} from '@nestjs/common';
 import { AuthService } from './auth.service';
 import { UsernameDto } from './dto/username.dto';
-import { Request } from 'express';
 import { Public } from './public.decorator';
 import { SessionResponseDto } from './dto/session-response.dto';
+import type { Request, Response } from 'express';
+import { SESSION_COOKIE_NAME } from 'src/constants/auth.constants';
 
 @Controller('auth')
 export class AuthController {
@@ -29,6 +39,22 @@ export class AuthController {
     session.user = user;
     session.expires = session.cookie.expires || undefined;
     return new SessionResponseDto(session);
+  }
+
+  @Post('logout')
+  async logout(
+    @Res({ passthrough: true }) response: Response,
+    @Session() session: Request['session']
+  ) {
+    await new Promise<void>((resolve, reject) => {
+      session.destroy((err) => {
+        if (err) reject(new BadRequestException('Logout failed'));
+        else {
+          response.clearCookie(SESSION_COOKIE_NAME);
+          resolve();
+        }
+      });
+    });
   }
 
   @Get('session')

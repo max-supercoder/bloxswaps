@@ -10,6 +10,9 @@ export const PASSPHRASE_LENGTH = 15;
 // The TTL of a passphrase in ms. How long they have to use a passphrase to log in before it expires - set to 5 minutes
 export const PASSPHRASE_TTL = 5 * 60 * 1000;
 
+// The name of the cookie used for the session id
+export const SESSION_COOKIE_NAME = 'bloxswaps.sid';
+
 // Words to choose from to create passphrase
 export const PASSPHRASE_WORDS = [
   'time',
