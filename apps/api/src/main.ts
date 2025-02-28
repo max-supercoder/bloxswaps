@@ -1,14 +1,22 @@
+import { ClassSerializerInterceptor } from '@nestjs/common';
 import { NestFactory, Reflector } from '@nestjs/core';
 import type { NestExpressApplication } from '@nestjs/platform-express';
-import { AppModule } from './app.module';
-import * as session from 'express-session';
-import { SESSION_CHECK_PERIOD, SESSION_COOKIE_NAME, SESSION_TTL } from './constants/auth.constants';
 import { PrismaSessionStore } from '@quixo3/prisma-session-store';
+import * as session from 'express-session';
+import { AppModule } from './app.module';
+import { SESSION_CHECK_PERIOD, SESSION_COOKIE_NAME, SESSION_TTL } from './constants/auth.constants';
 import { PrismaService } from './modules/prisma/prisma.service';
-import { ClassSerializerInterceptor } from '@nestjs/common';
 
 async function bootstrap() {
   const app = await NestFactory.create<NestExpressApplication>(AppModule);
+
+  // Enable CORS for the frontend
+  app.enableCors({
+    origin: process.env.NODE_ENV === 'production' ? 'https://bloxswaps.com' : true,
+    credentials: true, // Important for cookies/authentication
+    methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
+    allowedHeaders: ['Content-Type', 'Authorization'],
+  });
 
   // Avoids applying this annotation to every endpoint
   app.useGlobalInterceptors(
@@ -26,6 +34,8 @@ async function bootstrap() {
       cookie: {
         secure: process.env.NODE_ENV == 'production',
         maxAge: SESSION_TTL,
+        sameSite: process.env.NODE_ENV === 'production' ? 'none' : 'lax',
+        httpOnly: true,
       },
       store: new PrismaSessionStore(app.get(PrismaService), {
         dbRecordIdIsSessionId: true,
