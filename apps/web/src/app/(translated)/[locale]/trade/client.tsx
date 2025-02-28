@@ -8,8 +8,8 @@ import ReceiveTrade from '@web/src/components/trade/ReceiveTrade';
 import SendTrade from '@web/src/components/trade/SendTrade';
 import TradeButton from '@web/src/components/trade/TradeButton';
 import TradeTabs from '@web/src/components/trade/TradeTabs';
-import { useAuthContext } from '@web/src/hooks/auth';
 import { useProductsStore } from '@web/src/hooks/products';
+import { useAuthStore } from '@web/src/stores/auth';
 
 export default function Client() {
   const {
@@ -24,14 +24,14 @@ export default function Client() {
     onClose: onCartModalClose,
   } = useDisclosure();
 
-  const { isLoggedIn } = useAuthContext();
+  const { isAuthenticated } = useAuthStore();
   const { selectedSendItems, selectedReceiveItems } = useProductsStore();
 
   return (
     <div className="w-full h-full relative overflow-hidden bg-[#06080DCC] bg-cover scroll-pt-36 ">
       <div className="h-full flex lg:hidden flex-col gap-2 relative">
         <TradeTabs />
-        {isLoggedIn === 1 && selectedSendItems.length > 0 && selectedReceiveItems.length > 0 && (
+        {isAuthenticated && selectedSendItems.length > 0 && selectedReceiveItems.length > 0 && (
           <MobileStartTradeButton onClick={onSendItemsModalOpen} />
         )}
 

@@ -8,7 +8,7 @@ import CodeRedemptionModal from '@web/src/components/modals/CodeRedemptionModal'
 import Image from 'next/image';
 import { useCallback, useState } from 'react';
 
-import { useAuthContext } from '@web/src/hooks/auth';
+import { useAuthStore } from '@web/src/stores/auth';
 import { Sparkles, X } from 'lucide-react';
 import Balance from './Balance';
 import LanguageDropdown from './LanguageDropdown';
@@ -23,7 +23,7 @@ export default function Header(): JSX.Element {
     onOpen: onCodeModalOpen,
     onClose: onCodeModalClose,
   } = useDisclosure();
-  const { isLoggedIn, currentUser } = useAuthContext();
+  const { isAuthenticated, user } = useAuthStore();
   const [code, setCode] = useState('');
 
   const handleDrawerClose = useCallback(() => {
@@ -75,7 +75,7 @@ export default function Header(): JSX.Element {
               </div>
 
               <div className="flex lg:hidden items-center justify-center">
-                {isLoggedIn === 1 && <Balance balance={currentUser?.balance ?? 0} />}
+                {isAuthenticated && <Balance balance={0} />}
               </div>
               <button
                 className="!min-w-0 w-fit h-fit p-0 min-[912px]:hidden block"
@@ -106,7 +106,7 @@ export default function Header(): JSX.Element {
           <Logo />
 
           <div className="flex items-center justify-center gap-3">
-            {isLoggedIn === 1 && <Balance balance={currentUser?.balance ?? 0} />}
+            {isAuthenticated && <Balance balance={0} />}
             <Button
               isIconOnly
               aria-label="close"

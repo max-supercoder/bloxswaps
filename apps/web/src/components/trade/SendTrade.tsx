@@ -5,7 +5,7 @@ import ImportCard from '@web/src/components/trade/ImportCard';
 import OfferTradeCard from '@web/src/components/trade/OfferTradeCard';
 import TrustPilotBadge from '@web/src/components/trustpilot/TrustPilotBadge';
 import { data } from '@web/src/data/mockData';
-import { useAuthContext } from '@web/src/hooks/auth';
+import { useAuthStore } from '@web/src/stores/auth';
 import Image from 'next/image';
 import { memo, useCallback, useMemo, useState } from 'react';
 
@@ -75,7 +75,7 @@ const TradeView = memo(function TradeView() {
 });
 
 export default memo(function SendTrade() {
-  const { isLoggedIn } = useAuthContext();
+  const { isAuthenticated } = useAuthStore();
 
   const offerCardProps = useMemo(
     () => ({
@@ -91,7 +91,7 @@ export default memo(function SendTrade() {
       <div className="flex-shrink-0 hidden lg:flex">
         <OfferTradeCard {...offerCardProps} />
       </div>
-      {isLoggedIn !== 1 ? <LogInView /> : <TradeView />}
+      {isAuthenticated ? <TradeView /> : <LogInView />}
     </div>
   );
 });
