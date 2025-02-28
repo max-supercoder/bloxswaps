@@ -1,11 +1,10 @@
 'use client';
 
 import { HeroUIProvider } from '@heroui/react';
-import { hydrate, QueryClientProvider } from '@tanstack/react-query';
+import { hydrate, QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { ReactScanInit } from '@web/src/components/ReactScanInit';
-import { AuthProvider } from '@web/src/hooks/auth';
 import { Locale } from '@web/src/i18n/request';
-import { queryClient, trpc, trpcClient } from '@web/src/lib/trpc';
+import { AuthMiddleware } from '@web/src/middleware/auth';
 import { AnimatePresence } from 'framer-motion';
 import { AbstractIntlMessages, NextIntlClientProvider } from 'next-intl';
 import { ThemeProvider as NextThemesProvider } from 'next-themes';
@@ -27,6 +26,8 @@ const ToastContainerNoSSR = dynamic(
 
 const bounce = dynamic(() => import('react-toastify').then((toastify) => toastify.Bounce));
 
+const queryClient = new QueryClient();
+
 export default function Providers({ children, locale, messages }: ProvidersProps) {
   const router = useRouter();
   const pathname = usePathname();
@@ -42,45 +43,42 @@ export default function Providers({ children, locale, messages }: ProvidersProps
   return (
     <>
       <ReactScanInit />
+      <QueryClientProvider client={queryClient}>
+        <NextIntlClientProvider
+          locale={locale}
+          messages={messages}
+          timeZone={Intl.DateTimeFormat().resolvedOptions().timeZone}
+        >
+          <HeroUIProvider navigate={router.push} reducedMotion="user">
+            <AuthMiddleware>
+              <NextThemesProvider
+                disableTransitionOnChange
+                enableSystem
+                attribute="class"
+                defaultTheme="dark"
+              >
+                <AnimatePresence mode="wait">
+                  <main key={pathname}>{children}</main>
+                </AnimatePresence>
+              </NextThemesProvider>
+            </AuthMiddleware>
+          </HeroUIProvider>
+        </NextIntlClientProvider>
 
-      <trpc.Provider client={trpcClient} queryClient={queryClient}>
-        <QueryClientProvider client={queryClient}>
-          <NextIntlClientProvider
-            locale={locale}
-            messages={messages}
-            timeZone={Intl.DateTimeFormat().resolvedOptions().timeZone}
-          >
-            <HeroUIProvider navigate={router.push} reducedMotion="user">
-              <AuthProvider>
-                <NextThemesProvider
-                  disableTransitionOnChange
-                  enableSystem
-                  attribute="class"
-                  defaultTheme="dark"
-                >
-                  <AnimatePresence mode="wait">
-                    <main key={pathname}>{children}</main>
-                  </AnimatePresence>
-                </NextThemesProvider>
-              </AuthProvider>
-            </HeroUIProvider>
-          </NextIntlClientProvider>
-
-          <ToastContainerNoSSR
-            closeOnClick
-            draggable
-            pauseOnFocusLoss
-            pauseOnHover
-            autoClose={5000}
-            hideProgressBar={false}
-            newestOnTop={false}
-            position="bottom-right"
-            rtl={false}
-            theme="light"
-            transition={bounce}
-          />
-        </QueryClientProvider>
-      </trpc.Provider>
+        <ToastContainerNoSSR
+          closeOnClick
+          draggable
+          pauseOnFocusLoss
+          pauseOnHover
+          autoClose={5000}
+          hideProgressBar={false}
+          newestOnTop={false}
+          position="bottom-right"
+          rtl={false}
+          theme="light"
+          transition={bounce}
+        />
+      </QueryClientProvider>
     </>
   );
 }

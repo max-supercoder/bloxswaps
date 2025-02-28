@@ -79,7 +79,7 @@ export default async function GlobalLayout({ children, params: { locale } }: Pro
     return (
       <html
         suppressHydrationWarning
-        className={clsx(rubik.variable, 'font-sans', 'dark')}
+        className={clsx(rubik.variable, 'font-sans', 'dark', 'subpixel-antialiased')}
         lang={locale}
       >
         <head>
