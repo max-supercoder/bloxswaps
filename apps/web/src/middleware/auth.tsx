@@ -1,0 +1,77 @@
+'use client';
+
+import api from '@web/src/lib/api';
+import { useAuthStore } from '@web/src/stores/auth';
+import { useEffect, useRef, useState } from 'react';
+
+export function AuthMiddleware({ children }: { children: React.ReactNode }) {
+  const { setUser, clearUser, user: currentUser, setLoading } = useAuthStore();
+  const sessionCheckedRef = useRef(false);
+  const [isCheckingSession, setIsCheckingSession] = useState(false);
+
+  useEffect(() => {
+    setLoading(true);
+    
+    const timer = setTimeout(() => {
+      if (!sessionCheckedRef.current && !isCheckingSession) {
+        checkSession();
+      }
+    }, 100);
+
+    return () => clearTimeout(timer);
+  }, []);
+
+  const checkSession = async () => {
+    if (sessionCheckedRef.current || isCheckingSession) return;
+    
+    setIsCheckingSession(true);
+    sessionCheckedRef.current = true;
+    
+    try {
+      const response = await api.get('/auth/session');
+      
+      const userData = response.data.data?.user || response.data.user;
+      
+      if (userData && userData.id) {
+        if (userData.robloxUsername && userData.robloxDisplayName && userData.robloxUserId) {
+          setUser({
+            id: userData.id,
+            robloxUsername: userData.robloxUsername,
+            robloxDisplayName: userData.robloxDisplayName,
+            robloxUserId: userData.robloxUserId,
+            roles: userData.roles || [],
+          });
+        } 
+        else if (currentUser && currentUser.robloxUsername) {
+          setUser({
+            id: userData.id,
+            robloxUsername: currentUser.robloxUsername,
+            robloxDisplayName: currentUser.robloxDisplayName,
+            robloxUserId: currentUser.robloxUserId,
+            roles: userData.roles || currentUser.roles || [],
+          });
+        } 
+        else {
+          setUser({
+            id: userData.id,
+            robloxUsername: userData.id,
+            robloxDisplayName: userData.id,
+            robloxUserId: userData.robloxUserId,
+            roles: userData.roles || [],
+          });
+        }
+      } else {
+        clearUser();
+      }
+    } catch (error) {
+      clearUser();
+    } finally {
+      setIsCheckingSession(false);
+      setTimeout(() => {
+        setLoading(false);
+      }, 300);
+    }
+  };
+
+  return children;
+}
