@@ -9,10 +9,23 @@
     "moduleResolution": "bundler",
     "baseUrl": ".",
     "paths": {
-      "next-intl/*": ["./node_modules/next-intl/*"],
-      "@web/*": ["*"],
-    }
+      "next-intl/*": [
+        "./node_modules/next-intl/*"
+      ],
+      "@web/*": [
+        "*"
+      ]
+    },
+    "strictNullChecks": true
   },
-  "include": ["**/*.ts", "**/*.tsx", "next-env.d.ts", "next.config.js", ".next/types/**/*.ts"],
-  "exclude": ["node_modules"]
+  "include": [
+    "**/*.ts",
+    "**/*.tsx",
+    "next-env.d.ts",
+    "next.config.js",
+    ".next/types/**/*.ts"
+  ],
+  "exclude": [
+    "node_modules"
+  ]
 }

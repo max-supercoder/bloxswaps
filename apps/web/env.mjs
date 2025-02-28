@@ -14,6 +14,7 @@ export const env = createEnv({
     NEXT_PUBLIC_SITE_DESCRIPTION: z.string(),
     NEXT_PUBLIC_SITE_DOMAIN: z.string(),
     NEXT_PUBLIC_SITE_TWITTER: z.string(),
+    NEXT_PUBLIC_API_URL: z.string(),
   },
   runtimeEnv: {
     SENTRY_AUTH_TOKEN: process.env.SENTRY_AUTH_TOKEN,
@@ -25,6 +26,7 @@ export const env = createEnv({
     NEXT_PUBLIC_SITE_DESCRIPTION: process.env.NEXT_PUBLIC_SITE_DESCRIPTION,
     NEXT_PUBLIC_SITE_DOMAIN: process.env.NEXT_PUBLIC_SITE_DOMAIN,
     NEXT_PUBLIC_SITE_TWITTER: process.env.NEXT_PUBLIC_SITE_TWITTER,
+    NEXT_PUBLIC_API_URL: process.env.NEXT_PUBLIC_API_URL,
   },
 });
 
