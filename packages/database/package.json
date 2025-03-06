@@ -5,6 +5,7 @@
   "main": "dist/index.js",
   "types": "dist/index.d.ts",
   "scripts": {
+    "prepare": "pnpm db:build",
     "db:build": "pnpm db:generate && tsc",
     "db:generate": "prisma generate --no-engine",
     "db:migrate": "prisma migrate dev",
