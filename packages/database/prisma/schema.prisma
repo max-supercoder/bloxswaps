@@ -11,7 +11,7 @@ generator client {
 
 datasource db {
   provider = "postgresql"
-  url      = "postgresql://ben@localhost:5432/postgres?schema=public"
+  url      = env("DATABASE_URL")
 }
 
 model Session {
