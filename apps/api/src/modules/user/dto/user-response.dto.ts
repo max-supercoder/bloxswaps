@@ -1,6 +1,5 @@
-import { User } from '@prisma/client';
+import { User, Role } from '@bloxswaps/database';
 import { Expose } from 'class-transformer';
-import { Role } from '@prisma/client';
 
 @Expose()
 export class UserResponseDto implements Partial<User> {
