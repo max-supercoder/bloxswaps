@@ -7,7 +7,7 @@
   "scripts": {
     "prepare": "pnpm db:build",
     "db:build": "pnpm db:generate && tsc",
-    "db:generate": "prisma generate --no-engine",
+    "db:generate": "prisma generate",
     "db:migrate": "prisma migrate dev",
     "db:deploy": "prisma migrate deploy",
     "db:studio": "prisma studio"
