@@ -3,7 +3,6 @@
 import { HeroUIProvider } from '@heroui/react';
 import { QueryClientProvider } from '@tanstack/react-query';
 import { ReactScanInit } from '@web/src/components/ReactScanInit';
-import { AuthProvider } from '@web/src/hooks/auth';
 import { Locale } from '@web/src/i18n/request';
 import { queryClient, trpc, trpcClient } from '@web/src/lib/trpc';
 import { hydrate } from '@web/src/utls/hydrate';
@@ -49,18 +48,16 @@ export default function Providers({ children, locale, messages }: ProvidersProps
             timeZone={Intl.DateTimeFormat().resolvedOptions().timeZone}
           >
             <HeroUIProvider navigate={router.push}>
-              <AuthProvider>
-                <NextThemesProvider
-                  disableTransitionOnChange
-                  enableSystem
-                  attribute="class"
-                  defaultTheme="system"
-                >
-                  <AnimatePresence mode="wait">
-                    <div key={pathname}>{children}</div>
-                  </AnimatePresence>
-                </NextThemesProvider>
-              </AuthProvider>
+              <NextThemesProvider
+                disableTransitionOnChange
+                enableSystem
+                attribute="class"
+                defaultTheme="system"
+              >
+                <AnimatePresence mode="wait">
+                  <div key={pathname}>{children}</div>
+                </AnimatePresence>
+              </NextThemesProvider>
             </HeroUIProvider>
           </NextIntlClientProvider>
         </QueryClientProvider>
