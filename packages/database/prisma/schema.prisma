@@ -111,7 +111,7 @@ model Passphrase {
 
 model ItemDetails {
   id                String         @id @default(cuid())
-  inGameName        String         @unique
+  inGameName        String         @unique @map("in_game_name")
   displayName       String?        @map("display_name")
   rarity            String?
   category          ItemCategory
