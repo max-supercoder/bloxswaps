@@ -28,18 +28,18 @@ export default function MidFilters({ onStartTrade }: { onStartTrade: () => void 
   }, [allReceiveItems]);
 
   const handleResetFilters = () => {
+    // Get current filters to preserve the send side
+    const currentFilters = useProductsStore.getState().filters;
+
     setFilters({
-      send: {
-        rarity: [],
-        price: { min: 0, max: 100 },
-        searchQuery: '',
-        sortBy: DEFAULT_SORT_OPTION || { id: '', label: '', sortFn: () => 0 },
-      },
+      // Preserve send filters as we only want to reset receive side
+      send: currentFilters.send,
+      // Reset receive filters with proper maxPrice
       receive: {
         rarity: [],
-        price: { min: 0, max: 100 },
+        price: { min: 0, max: maxPrice },
         searchQuery: '',
-        sortBy: DEFAULT_SORT_OPTION || { id: '', label: '', sortFn: () => 0 },
+        sortBy: DEFAULT_SORT_OPTION,
       },
     });
   };

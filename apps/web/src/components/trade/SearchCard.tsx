@@ -14,7 +14,7 @@ import ToggleBar from '@web/src/components/trade/ToggleBar';
 import { SORT_OPTIONS, SortOption, useProductsStore } from '@web/src/stores/products';
 import { ArrowUpNarrowWideIcon, ChevronDown, RefreshCcwIcon, Search } from 'lucide-react';
 import Image from 'next/image';
-import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { memo, useCallback, useEffect, useRef, useState } from 'react';
 
 interface Props {
   isRight: boolean | undefined;
@@ -37,10 +37,9 @@ function SearchCard({ isRight, tabs, activeTab, onTabChange }: Props) {
   } = useDisclosure();
 
   // Get the current sort option from store
-  const sortBy = useMemo(() => {
-    const filters = useProductsStore.getState().filters;
-    return isRight ? filters.receive.sortBy : filters.send.sortBy;
-  }, [isRight]);
+  const sortBy = useProductsStore((state) =>
+    isRight ? state.filters.receive.sortBy : state.filters.send.sortBy
+  );
 
   // We don't need to subscribe to filters anymore since we use getState()
   const { setFilters } = useProductsStore();

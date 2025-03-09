@@ -8,24 +8,22 @@ interface RarityFiltersProps {
 }
 
 export default function RarityFilters({ isRight = false }: RarityFiltersProps) {
-  const [selected, setSelected] = useState<string[]>([]);
+  // Subscribe to the relevant filters directly from the store
+  const rarityFilters = useProductsStore((state) =>
+    isRight ? state.filters.receive.rarity : state.filters.send.rarity
+  );
+
+  // Local state for selected values
+  const [selected, setSelected] = useState<string[]>(rarityFilters);
 
   // Reference to prevent circular updates
   const isUpdatingRef = useRef(false);
 
-  // Get filters directly from store when needed
-  const getFilters = useCallback(() => {
-    const storeState = useProductsStore.getState();
-    return isRight ? storeState.filters.receive : storeState.filters.send;
-  }, [isRight]);
-
-  // Initialize selected state from store
+  // Update local state when store changes
   useEffect(() => {
     if (isUpdatingRef.current) return;
-
-    const currentFilter = getFilters();
-    setSelected(currentFilter.rarity);
-  }, [getFilters]);
+    setSelected(rarityFilters);
+  }, [rarityFilters]);
 
   const handleRarityChange = useCallback(
     (rarity: string[]) => {
