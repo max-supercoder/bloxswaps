@@ -6,7 +6,7 @@ import Coin from '@web/src/components/icons/svgs/coin.svg';
 import ItemCard from '@web/src/components/item/ItemCard';
 import SearchCard from '@web/src/components/trade/SearchCard';
 import ToggleBar from '@web/src/components/trade/ToggleBar';
-import { useProductsStore } from '@web/src/hooks/products';
+import { useProductsStore } from '@web/src/stores/products';
 import clsx from 'clsx';
 import { animate, AnimatePresence, motion } from 'framer-motion';
 import Image from 'next/image';

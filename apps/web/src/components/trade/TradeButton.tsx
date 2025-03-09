@@ -1,6 +1,6 @@
 import { Button, cn } from '@heroui/react';
 import Coin from '@web/src/components/icons/svgs/coin.svg';
-import { useProductsStore } from '@web/src/hooks/products';
+import { useProductsStore } from '@web/src/stores/products';
 import { animate, motion } from 'framer-motion';
 import Image from 'next/image';
 import { memo, useEffect, useRef } from 'react';

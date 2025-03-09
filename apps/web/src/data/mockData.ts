@@ -1,4 +1,4 @@
-interface ClientData {
+export interface ClientData {
   variant: string;
   color: string;
   item: Item;
