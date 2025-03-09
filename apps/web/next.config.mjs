@@ -19,7 +19,8 @@ const config = withPlugins(
   [[withBundleAnalyzer({ enabled: bundleAnalyzerEnabled })], withNextIntl(), withMDX()],
   {
     reactStrictMode: true,
-    experimental: { instrumentationHook: true, webpackBuildWorker: true },
+    experimental: { instrumentationHook: true, webpackBuildWorker: true, externalDir: true },
+    transpilePackages: ['@packages/database'],
     images: {
       remotePatterns: [{ protocol: 'https', hostname: 'cdn.sanity.io' }],
     },

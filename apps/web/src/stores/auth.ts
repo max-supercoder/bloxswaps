@@ -1,4 +1,4 @@
-import { Role } from '@prisma/client';
+import { Role } from '@packages/database/index';
 import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
 import api from '../lib/api';
