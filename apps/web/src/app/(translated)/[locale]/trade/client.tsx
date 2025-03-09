@@ -30,9 +30,6 @@ export default function Client() {
       onSendItemsModalOpen();
     } else {
       renderToast('Unauthorized', 'Please login to start a trade', 'error');
-      renderToast('Unauthorized', 'Please login to start a trade', 'info');
-      renderToast('Unauthorized', 'Please login to start a trade', 'warning');
-      renderToast('Unauthorized', 'Please login to start a trade', 'success');
     }
   };
 
