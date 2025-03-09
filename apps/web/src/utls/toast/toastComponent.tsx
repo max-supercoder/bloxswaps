@@ -35,10 +35,10 @@ export default function ToastComponent({ heading, description, type = 'info' }: 
               type === 'success'
                 ? 'from-success-300 via-success-400'
                 : type === 'error'
-                ? 'from-danger-300 via-danger-400'
-                : type === 'warning'
-                ? 'from-warning-300 via-warning-400'
-                : 'from-primary-300 via-primary-400'
+                  ? 'from-danger-300 via-danger-400'
+                  : type === 'warning'
+                    ? 'from-warning-300 via-warning-400'
+                    : 'from-sky-600 via-sky-700'
             } to-transparent`}
             initial={{ opacity: 0 }}
           />
@@ -56,10 +56,10 @@ export default function ToastComponent({ heading, description, type = 'info' }: 
                       type === 'success'
                         ? 'bg-gradient-to-br from-success-300 to-success-500'
                         : type === 'error'
-                        ? 'bg-gradient-to-br from-danger-300 to-danger-500'
-                        : type === 'warning'
-                        ? 'bg-gradient-to-br from-warning-300 to-warning-500'
-                        : 'bg-gradient-to-br from-primary-300 to-primary-500'
+                          ? 'bg-gradient-to-br from-danger-300 to-danger-500'
+                          : type === 'warning'
+                            ? 'bg-gradient-to-br from-warning-300 to-warning-500'
+                            : 'bg-gradient-to-br from-sky-600 to-sky-700'
                     }`,
                     content: `text-black p-0`,
                   }}
