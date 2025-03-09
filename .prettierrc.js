@@ -7,4 +7,18 @@ module.exports = {
   bracketSpacing: true,
   arrowParens: 'always',
   endOfLine: 'lf',
-};
+  overrides: [
+    {
+      files: '*.{ts,tsx}',
+      options: {
+        parser: 'typescript',
+      },
+    },
+    {
+      files: '*.{js,jsx}',
+      options: {
+        parser: 'babel',
+      },
+    },
+  ],
+}; 
