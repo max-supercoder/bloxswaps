@@ -90,10 +90,10 @@ export default function FooterItems() {
                   {index === 0
                     ? t('FOOTER.LABEL_2')
                     : index === 1
-                    ? t('FOOTER.LABEL_3')
-                    : index === 2
-                    ? t('FOOTER.LABEL_4')
-                    : t('FOOTER.LABEL_4')}
+                      ? t('FOOTER.LABEL_3')
+                      : index === 2
+                        ? t('FOOTER.LABEL_4')
+                        : t('FOOTER.LABEL_4')}
                 </h5>
                 <ul>
                   {menu.map(({ href, label }) => {

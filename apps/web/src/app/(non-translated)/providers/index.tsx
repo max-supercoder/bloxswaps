@@ -1,10 +1,8 @@
 'use client';
 
 import { HeroUIProvider } from '@heroui/react';
-import { QueryClientProvider } from '@tanstack/react-query';
 import { ReactScanInit } from '@web/src/components/ReactScanInit';
 import { Locale } from '@web/src/i18n/request';
-import { queryClient, trpc, trpcClient } from '@web/src/lib/trpc';
 import { hydrate } from '@web/src/utls/hydrate';
 import { AnimatePresence } from 'framer-motion';
 import { AbstractIntlMessages, NextIntlClientProvider } from 'next-intl';
@@ -40,28 +38,24 @@ export default function Providers({ children, locale, messages }: ProvidersProps
   return (
     <>
       <ReactScanInit />
-      <trpc.Provider client={trpcClient} queryClient={queryClient}>
-        <QueryClientProvider client={queryClient}>
-          <NextIntlClientProvider
-            locale={locale}
-            messages={messages}
-            timeZone={Intl.DateTimeFormat().resolvedOptions().timeZone}
+      <NextIntlClientProvider
+        locale={locale}
+        messages={messages}
+        timeZone={Intl.DateTimeFormat().resolvedOptions().timeZone}
+      >
+        <HeroUIProvider navigate={router.push}>
+          <NextThemesProvider
+            disableTransitionOnChange
+            enableSystem
+            attribute="class"
+            defaultTheme="system"
           >
-            <HeroUIProvider navigate={router.push}>
-              <NextThemesProvider
-                disableTransitionOnChange
-                enableSystem
-                attribute="class"
-                defaultTheme="system"
-              >
-                <AnimatePresence mode="wait">
-                  <div key={pathname}>{children}</div>
-                </AnimatePresence>
-              </NextThemesProvider>
-            </HeroUIProvider>
-          </NextIntlClientProvider>
-        </QueryClientProvider>
-      </trpc.Provider>
+            <AnimatePresence mode="wait">
+              <div key={pathname}>{children}</div>
+            </AnimatePresence>
+          </NextThemesProvider>
+        </HeroUIProvider>
+      </NextIntlClientProvider>
       <ToastContainerNoSSR
         closeOnClick
         draggable

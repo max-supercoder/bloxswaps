@@ -1,7 +1,7 @@
 import { Button, Divider, Modal, ModalContent } from '@heroui/react';
 import PriceSelector from '@web/src/components/trade/PriceSelector';
 import RarityFilters from '@web/src/components/trade/RarityFilters';
-import { useProductsStore } from '@web/src/stores/products';
+import { DEFAULT_SORT_OPTION, useProductsStore } from '@web/src/stores/products';
 import { XIcon } from 'lucide-react';
 
 interface Props {
@@ -21,11 +21,13 @@ export default function MobileFilter({ onOpen, isDrawerOpened, onClose, isRight 
         rarity: [],
         price: { min: 0, max: 100 },
         searchQuery: '',
+        sortBy: DEFAULT_SORT_OPTION,
       },
       receive: {
         rarity: [],
         price: { min: 0, max: 100 },
         searchQuery: '',
+        sortBy: DEFAULT_SORT_OPTION,
       },
     });
   };
