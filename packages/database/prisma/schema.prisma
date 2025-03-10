@@ -49,6 +49,8 @@ model Trade {
   status    TradeStatus
   items     TradeItem[]
   createdAt DateTime    @default(now()) @map("created_at") // When the trade was created from the front-end
+
+  @@map("trade")
 }
 
 model TradeItem {
@@ -71,6 +73,8 @@ model Price {
   buyPrice    Decimal     @map("buy_price") @db.Decimal(1000, 2) // Keep buy price as separate field for manual override
   sellPrice   Decimal     @map("sell_price") @db.Decimal(1000, 2) // Keep sell price as separate field for manual override
   tradeItems  TradeItem[]
+
+  @@map("price")
 }
 
 // =========================================
@@ -120,6 +124,8 @@ model ItemDetails {
   availableQuantity Int            @default(0) @map("available_quantity") // Total currently tradeable items (items that are not currently being traded by other users)
   botInventories    BotInventory[]
   tradeItem         TradeItem[]
+
+  @@map("item_details")
 }
 
 // =========================================
@@ -146,6 +152,8 @@ model Bot {
   accessCode  String?        @map("access_code")
   port        Int?
   cookie      BotCookie[]
+
+  @@map("bot")
 }
 
 model BotCookie {
