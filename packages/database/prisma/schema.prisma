@@ -55,6 +55,7 @@ model Trade {
 
 model TradeItem {
   id            Int         @id @default(autoincrement())
+  quantity      Int
   tradeRole     TradeRole   @map("trade_role")
   itemDetailsId String      @map("item_details_id")
   itemDetails   ItemDetails @relation(fields: [itemDetailsId], references: [id])
