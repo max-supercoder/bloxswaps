@@ -12,7 +12,9 @@
   "author": "",
   "license": "ISC",
   "dependencies": {
+    "@bloxswaps/database": "workspace:^",
     "@nestjs/common": "^11.0.7",
+    "@nestjs/config": "^4.0.1",
     "@nestjs/core": "^11.0.7",
     "@nestjs/platform-express": "^11.0.7",
     "@prisma/client": "6.3.0",
