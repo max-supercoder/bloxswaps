@@ -336,7 +336,7 @@ export const inventoryService = {
       // First, find or create the user inventory
       const userInventory = await prisma.userInventory.upsert({
         where: { id: userId },
-        create: { id: userId, userId, user: { connect: { id: userId } } },
+        create: { id: userId, user: { connect: { id: userId } } },
         update: {}
       });
 

@@ -74,13 +74,6 @@ export const inventoryHandler = {
     } catch (error) {
       console.error('Failed to update item details', { error });
     }
-  },
-
-  getImportRequest: async (data: any) => {
-    try {
-      const validatedData = ImportRequestSchema.parse(data);
-    }
   }
 };
 
-// Helper function is no longer needed since we're using array format directly

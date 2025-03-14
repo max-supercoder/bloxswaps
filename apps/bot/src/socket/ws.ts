@@ -123,10 +123,6 @@ export class WSManager {
                             await inventoryHandler.storeItemDetails(message);
                             break;
 
-                        case 'get_import_request':
-                            await inventoryHandler.getImportRequest(message);
-                            break;
-
                         case 'update_trade_status':
                             await tradeHandler.updateTradeStatus(message);
                             break;
