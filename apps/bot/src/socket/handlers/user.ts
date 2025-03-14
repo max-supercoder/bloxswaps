@@ -1,6 +1,7 @@
+/*
 import { BotWebSocket } from '../../types/connection.types.js';
 import { blacklistService } from '../services/user.js';
-import { sendResponse } from '../utils/websocket.utils.js';
+import { sendMessage } from '../utils/websocket.utils.js';
 
 
 export const userHandler = {
@@ -20,7 +21,7 @@ export const userHandler = {
         }
 
         await blacklistService.addToBlacklist(userId, userName);
-        sendResponse(ws, 'blacklist_success', { message: 'USER_BLACKLISTED' });
+        sendMessage(ws.id, 'blacklist_success', { message: 'USER_BLACKLISTED' });
       } catch (error) {
         console.error('Blacklist error:', error);
       }
@@ -33,7 +34,7 @@ export const userHandler = {
           console.error('User is not blacklisted');
           return;
         }
-        sendResponse(ws, 'blacklist_success', { message: 'USER_BLACKLISTED' });
+        sendMessage(ws.id, 'blacklist_success', { message: 'USER_BLACKLISTED' });
       } catch (error) {
         console.error('Blacklist error:', error);
       }
@@ -46,9 +47,10 @@ export const userHandler = {
           return;
         }
         await blacklistService.removeUserFromBlacklist(userId);
-        sendResponse(ws, 'blacklist_success', { message: 'USER_REMOVED_FROM_BLACKLIST' });
+        sendMessage(ws.id, 'blacklist_success', { message: 'USER_REMOVED_FROM_BLACKLIST' });
       } catch (error) {
         console.error('Remove blacklist error:', error);
       }
   }
 }; 
+*/

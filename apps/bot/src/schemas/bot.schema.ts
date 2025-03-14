@@ -5,13 +5,12 @@ import { z } from 'zod';
  */
 export const BotConnectionSchema = z.object({
   id: z.string().nonempty({ message: "Bot ID is required" }),
-  port: z.number({ 
-    required_error: "Port is required", 
-    invalid_type_error: "Port must be a number" 
+  adbPort: z.number({
+    required_error: "ADB Port is required",
+    invalid_type_error: "ADB Port must be a number"
   }),
-  game: z.string().nonempty({ message: "Game is required" }),
   placeId: z.string().nonempty({ message: "Place ID is required" }),
-  accessCode: z.string().nonempty({ message: "Access code is required" }),
+  linkCode: z.string().nonempty({ message: "Link code is required" }),
 });
 
 /**
@@ -47,17 +46,17 @@ export type ValidationResult = ValidationSuccessResult | ValidationErrorResult;
  */
 export function validateBotConnection(botData: any): ValidationResult {
   const result = BotConnectionSchema.safeParse(botData);
-  
+
   if (!result.success) {
     const formattedErrors = result.error.format();
-    return { 
-      success: false, 
-      errors: formattedErrors 
+    return {
+      success: false,
+      errors: formattedErrors
     };
   }
-  
-  return { 
-    success: true, 
-    data: result.data 
+
+  return {
+    success: true,
+    data: result.data
   };
 } 

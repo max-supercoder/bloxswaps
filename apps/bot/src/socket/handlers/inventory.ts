@@ -1,73 +1,58 @@
-import { 
-  UserInventorySchema, 
-  CategoryInventoryMapSchema, 
+import {
+  UserInventorySchema,
   BotInventorySchema,
-  ItemDetailsArraySchema 
+  ItemDetailsArraySchema
 } from '../../schemas/index.js';
-import redisClient from '../../db/redis.js';
 import { inventoryService } from '../services/inventory.js';
 import { manager } from '../../server.js';
-import { sendResponse } from '../utils/websocket.utils.js';
-import { BotWebSocket } from '../../types/connection.types.js';
-import { BotManager } from '../../bot-management/bot.manager.js';
+import { wsManager, sendMessage } from '../utils/websocket.utils.js';
+
 
 export const inventoryHandler = {
-  setUserInventory: async (ws: BotWebSocket, data: any) => {
+  getUserInventory: async (userId: string, game: string) => {
     try {
-      // Ignore inventory updates from the bot itself
-      if (data.userId === ws.id) {
-        return;
+      // Use the centralized method to find and send to an available bot
+      const availableBot = await wsManager.getAvailableBot(game);
+
+      if (availableBot) {
+        sendMessage(availableBot.botId, 'get_user_inventory', { userId });
+      } else {
+        console.warn(`No active ${game} bot found for inventory request`);
       }
-
-      // Normalize the inventory data structure before validation
-      // This ensures we always have objects for categories, not arrays
-      const normalizedData = {
-        ...data,
-        inventory: {
-          Weapons: ensureCategoryIsObject(data.inventory?.Weapons),
-          Pets: ensureCategoryIsObject(data.inventory?.Pets)
-        }
-      };
-
-      // Now validate with schema after normalization
-      const validatedData = UserInventorySchema.parse(normalizedData);
-      const { userId, inventory } = validatedData;
-
-      await redisClient.set(`inventory:${userId}`, JSON.stringify(inventory));
     } catch (error) {
-      console.error('Failed to update inventory', { error });
+      console.error('Failed to get user inventory', { error });
     }
   },
 
+  // setUserInventory: async (data: any) => {
+  //   try {
+  //     // Validate the user inventory data - now expecting an array format
+  //     const validatedData = UserInventorySchema.parse(data);
+  //     await inventoryService.setUserInventory(validatedData.userId, validatedData.inventory);
 
-  getUserInventory: async (userId: string) => {
-    try {
-      const inventory = await redisClient.get(`inventory:${userId}`);
-      
-      return inventory;
-    } catch (error) {
-      console.error('Failed to get inventory', { error });
-    }
-  },
+  //     console.log(`Received and forwarded inventory for user ${validatedData.userId}`);
+  //   } catch (error) {
+  //     console.error('Failed to process user inventory', { error });
+  //   }
+  // },
 
   syncBotInventory: async (data: any) => {
     try {
       const validatedData = BotInventorySchema.parse(data);
-      
+
       // Always update total quantities
       await inventoryService.updateBotInventory([validatedData], true);
-      
-      manager.io.emit('item_details_updated_result', { success: true });
+      manager.io.emit('bot_inventory_updated', { success: true });
     } catch (error) {
       console.error('Failed to sync bot inventory', { error });
     }
-  },  
+  },
 
   storeItemDetails: async (data: any) => {
     try {
       // Directly use Zod schema validation
       const validatedData = ItemDetailsArraySchema.parse(data.items);
-      
+
       // Always update total quantities
       await inventoryService.bulkUpsertItemDetails(validatedData, false); // Don't update total quantities
       manager.io.emit('item_details_updated', { success: true });
@@ -76,43 +61,19 @@ export const inventoryHandler = {
     }
   },
 
-  updateItemDetails: async () => {
+  updateItemDetails: async (game: string) => {
     try {
-      // Get all bots from the database
-      const activeBots = manager.getActiveBots();
+      // Use the centralized method to find and send to an available bot
+      const availableBot = await wsManager.getAvailableBot(game);
 
-      const mm2Bots = await BotManager.dbService.getMM2Bots();
-      
-      const mm2BotIds = mm2Bots.map(bot => bot.id);      
-      // Send to first available MM2 bot
-      const mm2Bot = Array.from(activeBots.values()).find(botWs => mm2BotIds.includes(botWs.id));
-      if (mm2Bot) {
-        sendResponse(mm2Bot, 'item_details_update', {});
+      if (availableBot) {
+        sendMessage(availableBot.botId, 'item_details_update', {});
+      } else {
+        console.warn(`No active ${game} bot found for item details update`);
       }
     } catch (error) {
       console.error('Failed to update item details', { error });
     }
-  },
+  }
 };
 
-// Helper function to ensure category is an object mapping names to quantities
-function ensureCategoryIsObject(category: any): Record<string, number> {
-  // If it's already an object (not array), return it or an empty object
-  if (!Array.isArray(category)) {
-    return category || {};
-  }
-  
-  // If it's an array, convert it to the expected object format
-  const result: Record<string, number> = {};
-  
-  // Try to convert from array format if possible
-  if (Array.isArray(category)) {
-    category.forEach(item => {
-      if (item && typeof item.inGameName === 'string' && typeof item.quantity === 'number') {
-        result[item.inGameName] = item.quantity;
-      }
-    });
-  }
-  
-  return result;
-}

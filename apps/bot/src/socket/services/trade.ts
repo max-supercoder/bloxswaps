@@ -1,12 +1,9 @@
-import { prisma } from '../../db/prisma.js';
-import { 
-  TradeRequest, 
-  TradeItems, 
-  TradeResponse,
-  CategoryInventoryMap 
+import {
+  TradeRequest,
+  TradeItems,
+  CategoryInventoryMap,
 } from '../../types/structure.types.js';
-import { TradeType, TradeStatus, ItemCategory } from '@prisma/client';
-import { Prisma } from '@prisma/client';
+import { TradeStatus, ItemCategory, TradeRole, prisma } from '@bloxswaps/database';
 
 export const tradeService = {
   utils: {
@@ -15,27 +12,15 @@ export const tradeService = {
       const categories = Object.fromEntries(
         Object.values(ItemCategory).map(category => [category, {}])
       ) as CategoryInventoryMap;
-      
+
       return categories;
     },
 
     createEmptyTradeItems(): TradeItems {
-      // Create separate empty category maps for GIVE and RECEIVE
       return {
-        [TradeType.GIVE]: this.createEmptyItemsByCategory(),
-        [TradeType.RECEIVE]: this.createEmptyItemsByCategory()
+        giveItems: this.createEmptyItemsByCategory(),
+        receiveItems: this.createEmptyItemsByCategory()
       };
-    },
-
-    createTradeItems(
-      items: Record<string, number> | undefined,
-      category: ItemCategory,
-      tradeType: TradeType
-    ): Prisma.TradeItemsCreateWithoutTradeInput[] {
-      if (!items) return [];
-      return Object.entries(items).map(([inGameName, quantity]) => ({
-        ...{ inGameName, displayName: inGameName, quantity, category, tradeType, assetId: inGameName }
-      }));
     }
   },
 
@@ -44,34 +29,113 @@ export const tradeService = {
    */
   async addToQueue(request: TradeRequest) {
     try {
-      return await prisma.$transaction(async (tx) => {
-        const { userDetails, giveItems, receiveItems } = request;
-        
-        const trade = await tx.tradeQueue.create({
-          data: {
-            userId: userDetails.userId,
-            userName: userDetails.userName,
-            items: {
-              create: [
-                ...Object.entries(giveItems)
-                  .flatMap(([category, items]) => 
-                    this.utils.createTradeItems(items, category as ItemCategory, TradeType.GIVE)
-                  ),
-                ...Object.entries(receiveItems)
-                  .flatMap(([category, items]) => 
-                    this.utils.createTradeItems(items, category as ItemCategory, TradeType.RECEIVE)
-                  )
-              ].filter(item => item.quantity > 0)
-            }
-          },
-          include: {
-            items: true
+      const { userId, giveItems, receiveItems } = request;
+
+      // Step 1: Collect all item names that need to be looked up
+      const itemNamesToLookup = [];
+
+      // Collect item names from giveItems
+      for (const [categoryKey, items] of Object.entries(giveItems)) {
+        for (const [itemName, quantity] of Object.entries(items)) {
+          if (quantity > 0) {
+            itemNamesToLookup.push(itemName);
           }
-        });
-        
-        console.info(`Created new trade for user ${userDetails.userId}`);
-        return trade;
+        }
+      }
+
+      // Collect item names from receiveItems
+      for (const [categoryKey, items] of Object.entries(receiveItems)) {
+        for (const [itemName, quantity] of Object.entries(items)) {
+          if (quantity > 0) {
+            itemNamesToLookup.push(itemName);
+          }
+        }
+      }
+
+      // Step 2: Make a single batch query to get all items at once
+      const allItemDetails = await prisma.itemDetails.findMany({
+        where: { inGameName: { in: itemNamesToLookup } }
       });
+
+      // Step 3: Create a map for fast lookups
+      const itemDetailsMap: Record<string, any> = {};
+      allItemDetails.forEach(item => {
+        itemDetailsMap[item.inGameName] = item;
+      });
+
+      // Step 4: Get the latest global price to use (this is a temporary solution)
+      // In a production environment, each item would have its own price or price category
+      const latestPrice = await prisma.price.findFirst({
+        orderBy: { createdAt: 'desc' }
+      });
+
+      if (!latestPrice) {
+        throw new Error('No price records found in the system');
+      }
+
+      // Step 5: Create the trade items
+      const tradeItems = [];
+
+      // Process giveItems
+      for (const [categoryKey, items] of Object.entries(giveItems)) {
+        for (const [itemName, quantity] of Object.entries(items)) {
+          if (quantity > 0) {
+            const itemDetails = itemDetailsMap[itemName];
+
+            if (itemDetails) {
+              tradeItems.push({
+                quantity,
+                tradeRole: TradeRole.GIVE,
+                itemDetailsId: itemDetails.id,
+                priceId: latestPrice.id // Reference the existing price
+              });
+            } else {
+              console.warn(`Item ${itemName} not found in database`);
+            }
+          }
+        }
+      }
+
+      // Process receiveItems
+      for (const [categoryKey, items] of Object.entries(receiveItems)) {
+        for (const [itemName, quantity] of Object.entries(items)) {
+          if (quantity > 0) {
+            const itemDetails = itemDetailsMap[itemName];
+
+            if (itemDetails) {
+              tradeItems.push({
+                quantity,
+                tradeRole: TradeRole.RECEIVE,
+                itemDetailsId: itemDetails.id,
+                priceId: latestPrice.id // Reference the existing price
+              });
+            } else {
+              console.warn(`Item ${itemName} not found in database`);
+            }
+          }
+        }
+      }
+
+      // Step 6: Create the Trade record with all trade items
+      const trade = await prisma.trade.create({
+        data: {
+          userId: userId,
+          status: TradeStatus.IN_PROGRESS,
+          items: {
+            create: tradeItems
+          }
+        },
+        include: {
+          items: {
+            include: {
+              itemDetails: true
+            }
+          }
+        }
+      });
+
+      console.info(`Created new trade for user ${userId}`);
+      return trade;
     } catch (error) {
       console.error('Failed to add trade to queue:', error);
       throw error;
@@ -81,23 +145,30 @@ export const tradeService = {
   /**
    * Get trade details for a specific user
    */
-  async getUserTrade(userId: string): Promise<TradeResponse | null> {
+  async getUserTrade(userId: string): Promise<any | false> {
     try {
-      const trade = await prisma.tradeQueue.findFirst({
-        where: { userId },
-        include: { items: true }
+      const trade = await prisma.trade.findFirst({
+        where: {
+          userId,
+          status: TradeStatus.IN_PROGRESS
+        },
+        include: {
+          items: {
+            include: {
+              itemDetails: true
+            }
+          }
+        }
       });
 
       if (!trade) {
         console.debug(`No active trade found for user ${userId}`);
-        return null;
+        return false;
       }
 
       return {
-        tradeId: trade.tradeId,
-        position: trade.position,
+        tradeId: String(trade.id),
         userId: trade.userId,
-        userName: trade.userName,
         items: this.formatTradeItems(trade.items)
       };
     } catch (error) {
@@ -107,24 +178,22 @@ export const tradeService = {
   },
 
   /**
-   * Format raw trade items into categorized structure
-   * Simplifies the raw database items into a structured format
+   * Format trade items from the TradeItem model into the categorized structure
    */
-  formatTradeItems(items: any[]): TradeItems {
+  formatTradeItems(tradeItems: any[]): TradeItems {
     const result = this.utils.createEmptyTradeItems();
 
-    // Group items by trade type and category
-    items.forEach(item => {
-      // Make sure we're only adding each item to its correct trade type
-      if (
-        'tradeType' in item && 
-        'category' in item && 
-        'inGameName' in item && 
-        'quantity' in item
-      ) {
-        const tradeType = item.tradeType as TradeType;
-        const category = item.category as ItemCategory;
-        result[tradeType][category][item.inGameName] = item.quantity;
+    // Group items by trade role (GIVE or RECEIVE)
+    tradeItems.forEach(item => {
+      if (item.itemDetails && item.itemDetails.category) {
+        const category = item.itemDetails.category as ItemCategory;
+        const itemName = item.itemDetails.inGameName;
+
+        if (item.tradeRole === TradeRole.GIVE) {
+          result.giveItems[category][itemName] = item.quantity;
+        } else if (item.tradeRole === TradeRole.RECEIVE) {
+          result.receiveItems[category][itemName] = item.quantity;
+        }
       }
     });
 
@@ -134,42 +203,42 @@ export const tradeService = {
   /**
    * Check if a bot has all the required items for a trade
    * @param botId The ID of the bot to check
-   * @param items The items required for the trade
+   * @param tradeItems The items required for the trade
    * @returns True if the bot has all required items, false otherwise
    */
-  async botHasRequiredItems(botId: string, items: any[]): Promise<boolean> {
+  async botHasRequiredItems(botId: string, tradeItems: any[]): Promise<boolean> {
     try {
-      // Filter for only GIVE items (items the bot needs to have)
-      const requiredItems = items.filter(item => item.tradeType === TradeType.GIVE);
-      
-      if (requiredItems.length === 0) {
+      // Filter only GIVE items
+      const giveItems = tradeItems.filter(item => item.tradeRole === TradeRole.GIVE);
+
+      if (giveItems.length === 0) {
         return true; // No items required
       }
 
-      // Get the bot's inventory
+      // Get the bot's inventory with related item details
       const botInventory = await prisma.botInventory.findMany({
         where: { botId },
-        include: { item: true }
+        include: { itemDetails: true }
       });
 
       // Create a map of the bot's inventory for easy lookup
       const inventoryMap = new Map();
       botInventory.forEach(inv => {
-        if (inv.item && inv.item.inGameName) {
-          inventoryMap.set(inv.item.inGameName, inv.quantity);
+        if (inv.itemDetails && inv.itemDetails.inGameName) {
+          inventoryMap.set(inv.itemDetails.inGameName, inv.quantity);
         }
       });
 
       // Check if the bot has all required items in sufficient quantities
-      for (const item of requiredItems) {
-        if (!item.inGameName) {
-          console.warn(`Item missing inGameName property: ${JSON.stringify(item)}`);
+      for (const item of giveItems) {
+        if (!item.itemDetails || !item.itemDetails.inGameName) {
+          console.warn(`Item missing itemDetails or inGameName property: ${JSON.stringify(item)}`);
           continue;
         }
-        
-        const botQuantity = inventoryMap.get(item.inGameName) || 0;
+
+        const botQuantity = inventoryMap.get(item.itemDetails.inGameName) || 0;
         if (botQuantity < item.quantity) {
-          console.log(`Bot ${botId} does not have enough ${item.inGameName}: has ${botQuantity}, needs ${item.quantity}`);
+          console.log(`Bot ${botId} does not have enough ${item.itemDetails.inGameName}: has ${botQuantity}, needs ${item.quantity}`);
           return false;
         }
       }
@@ -182,110 +251,74 @@ export const tradeService = {
   },
 
   /**
-   * Get the next trade in queue by position
+   * Get the next trade in queue by createdAt timestamp
    * @param botId The ID of the bot requesting the trade
    */
-  async getNextTrade(botId?: string): Promise<TradeResponse | null> {
-    try {
-      // Get all trades in the queue ordered by position
-      const trades = await prisma.tradeQueue.findMany({
-        orderBy: { position: 'asc' },
-        include: { items: true }
-      });
-
-      if (!trades || trades.length === 0) {
-        return null;
-      }
-
-      // If no botId provided, just return the first trade
-      if (!botId) {
-        const firstTrade = trades[0];
-        return {
-          tradeId: firstTrade.tradeId,
-          position: firstTrade.position,
-          userId: firstTrade.userId,
-          userName: firstTrade.userName,
-          items: this.formatTradeItems(firstTrade.items)
-        };
-      }
-
-      // Find the first trade that the bot can fulfill
-      for (const trade of trades) {
-        const canFulfill = await this.botHasRequiredItems(botId, trade.items);
-        
-        if (canFulfill) {
-          console.log(`Bot ${botId} can fulfill trade ${trade.tradeId}`);
-          return {
-            tradeId: trade.tradeId,
-            position: trade.position,
-            userId: trade.userId,
-            userName: trade.userName,
-            items: this.formatTradeItems(trade.items)
-          };
-        } else {
-          console.log(`Bot ${botId} cannot fulfill trade ${trade.tradeId}, checking next trade`);
-        }
-      }
-
-      // No suitable trade found for this bot
-      console.log(`No suitable trade found for bot ${botId}`);
-      return null;
-    } catch (error) {
-      console.error('Failed to get next trade:', error);
-      throw error;
-    }
-  },
-
-  /**
-   * Update trade status by moving it to history and removing from queue
-   */
-  async updateTradeStatus(tradeId: string, status: TradeStatus, reason?: string) {
-    try {
-      return await prisma.$transaction(async (tx) => {
-        const trade = await tx.tradeQueue.findUnique({
-          where: { tradeId },
-          include: { items: true }
-        });
-
-        if (!trade) {
-          console.error(`Trade not found: ${tradeId}`);
-          throw new Error('Trade not found');
-        }
-
-        // Create history record
-        await tx.tradeHistory.create({
-          data: {
-            tradeId: trade.tradeId,
-            userId: trade.userId,
-            userName: trade.userName,
-            status,
-            reason,
+  /** 
+    async getNextTrade(botId: string): Promise<TradeResponse | null> {
+      try {
+        // Get all IN_PROGRESS trades ordered by createdAt
+        const trades = await prisma.trade.findMany({
+          where: {
+            status: TradeStatus.IN_PROGRESS
+          },
+          orderBy: { createdAt: 'asc' },
+          include: {
             items: {
-              createMany: {
-                data: trade.items.map(item => ({
-                  tradeType: item.tradeType,
-                  inGameName: item.inGameName,
-                  displayName: item.displayName,
-                  quantity: item.quantity,
-                  category: item.category,
-                  assetId: item.assetId,
-                  status
-                }))
+              include: {
+                itemDetails: true
               }
             }
           }
         });
+  
+        if (!trades || trades.length === 0) {
+          return null;
+        }
+  
+        // Find the first trade that the bot can fulfill
+        for (const trade of trades) {
+          // Check if the bot has all required items for the trade's items
+          const canFulfill = await this.botHasRequiredItems(botId, trade.items);
+  
+          if (canFulfill) {
+            console.log(`Bot ${botId} can fulfill trade ${trade.id}`);
+  
+            // Format the trade for the response
+            return {
+              tradeId: String(trade.id), // Convert number to string for API consistency
+              userId: trade.userId,
+              items: this.formatTradeItems(trade.items),
+              game: "default" // Default game value for backward compatibility
+            };
+          }
+        }
+        // No suitable trade found for this bot
+        console.log(`No suitable trade found for bot ${botId}`);
+        return null;
+      } catch (error) {
+        console.error('Failed to get next trade:', error);
+        throw error;
+      }
+    }, 
+*/
 
-        // Remove from queue
-        await tx.tradeQueue.delete({
-          where: { tradeId }
-        });
-
-        return { success: true };
+  /**
+   * Update trade status 
+   */
+  async updateTradeStatus(tradeId: number, status: TradeStatus) {
+    try {
+      // Simply update the status of the trade
+      await prisma.trade.update({
+        where: { id: tradeId },
+        data: { status }
       });
+
+      console.log(`Updated trade ${tradeId} status to ${status}`);
     } catch (error) {
-      console.error(`Failed to complete trade ${tradeId}:`, error);
+      console.error(`Failed to update trade ${tradeId} status:`, error);
       throw error;
     }
   }
 };
+

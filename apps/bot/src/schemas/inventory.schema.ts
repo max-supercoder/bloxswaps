@@ -1,25 +1,34 @@
 import { z } from 'zod';
-import { ItemCategory } from '@prisma/client';
-import { BaseItemSchema, CategoryInventoryMapSchema } from './common.schema.js';
+import { ItemCategory } from '@bloxswaps/database';
+import { BaseItemSchema, CategoryInventoryMapSchema, BotInventoryDataSchema } from './common.schema.js';
 
 export const UserInventorySchema = z.object({
   userId: z.string(),
-  inventory: CategoryInventoryMapSchema
+  inventory: z.array(BaseItemSchema)
 });
 
-// This schema should match the BotInventoryItem and BotInventory interfaces in structure.types.ts
-const BotInventoryItemSchema = z.object({
+// This schema represents a simplified inventory item for the bot
+export const BotInventoryItemSchema = z.object({
   inGameName: z.string(),
   category: z.nativeEnum(ItemCategory),
-  rarity: z.string(),
   quantity: z.number().int().min(0)
 });
 
+// This schema is for the API/socket interface, not the database model
 export const BotInventorySchema = z.object({
   id: z.string(),
-  name: z.string().optional(),
-  game: z.string(),
+  name: z.string(),
   inventory: z.array(BotInventoryItemSchema)
+});
+
+// This schema matches the Bot interface in structure.types.ts
+export const BotSchema = z.object({
+  id: z.string(),
+  inventories: z.array(BotInventoryDataSchema).optional(),
+  createdAt: z.date(),
+  placeId: z.string().nullable().optional(),
+  accessCode: z.string().nullable().optional(),
+  port: z.number().nullable().optional(),
 });
 
 export const ItemDetailsArraySchema = z.array(BaseItemSchema);

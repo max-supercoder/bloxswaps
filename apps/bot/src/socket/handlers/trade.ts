@@ -1,136 +1,121 @@
-import { BotWebSocket } from '../../types/connection.types.js';
-import { Socket } from 'socket.io';
 import { tradeService } from '../services/trade.js';
-import { TradeComplete, TradeRequest, TradeResponse} from '../../types/structure.types.js';
-import { sendResponse } from '../utils/websocket.utils.js';
-import { prisma } from '../../db/prisma.js';
-
-type TradeAcknowledgement = (response: { 
-  success: boolean; 
-  error?: string; 
-  trade?: TradeResponse 
+import { inventoryService } from '../services/inventory.js';
+import { TradeComplete, TradeRequest, TradeResponse } from '../../types/structure.types.js';
+import { sendMessage } from '../utils/websocket.utils.js';
+import { TradeStatus } from '@bloxswaps/database';
+type TradeAcknowledgement = (response: {
+  success: boolean;
+  error?: string;
+  trade?: TradeResponse
 }) => void;
 
-// Cache for next trade
-let nextTradeCache: TradeResponse | null = null;
-let lastCacheTime = 0;
-const CACHE_DURATION = 5000; // 5 seconds
-
 export const tradeHandler = {
-  createTrade: (socket: Socket) => {
-    socket.on('create_trade', async (userDetails, giveItems, receiveItems, ack: TradeAcknowledgement) => {
-      try {
-        if (!userDetails?.userId || !userDetails?.userName) {
-          if (ack) ack({ success: false, error: 'MISSING_REQUIRED_FIELDS' });
-          return;
-        }
-
-        if (!giveItems || !receiveItems) {
-          if (ack) ack({ success: false, error: 'MISSING_ITEMS' });
-          return;
-        }
-
-        console.log('Creating trade:', userDetails, giveItems, receiveItems);
-
-        const request: TradeRequest = {
-          userDetails,
-          giveItems,
-          receiveItems
-        };
-
-        await tradeService.addToQueue(request);
-        if (ack) ack({ success: true });
-      } catch (error) {
-        console.error('Trade creation error:', error);
-        if (ack) ack({ success: false, error: 'SERVER_ERROR' });
-      }
-    });
-  },
-
-  nextTrade: async (ws: BotWebSocket, data: any) => {
+  /**
+   * Create a trade
+   */
+  createTrade: async (userId: string, giveItems: any, receiveItems: any, ack: TradeAcknowledgement) => {
     try {
-      // Extract the requestId from the incoming request
-      const requestId = data.requestId;
-      
-      // Get the bot ID from the WebSocket connection
-      const botId = ws.id;
-      
-      if (!botId) {
-        console.warn('Bot ID not found in WebSocket connection');
-        sendResponse(ws, 'next_trade_response', { 
-          error: 'BOT_NOT_IDENTIFIED',
-          requestId: requestId
-        });
+      if (!userId) {
+        if (ack) ack({ success: false, error: 'MISSING_REQUIRED_FIELDS' });
         return;
       }
-      
-      // Use cached trade if available and fresh
-      const now = Date.now();
-      if (nextTradeCache && (now - lastCacheTime) < CACHE_DURATION) {
-        try {
-          // We need to get the raw items from the database for this trade
-          const tradeItems = await prisma.tradeItems.findMany({
-            where: { tradeId: nextTradeCache.tradeId }
-          });
-          
-          if (tradeItems.length > 0) {
-            const canFulfill = await tradeService.botHasRequiredItems(botId, tradeItems);
-            
-            if (canFulfill) {
-              sendResponse(ws, 'next_trade_response', { 
-                trade: nextTradeCache,
-                requestId: requestId // Include the original requestId
-              });
-              return;
-            }
-            // If bot can't fulfill the cached trade, continue to fetch a new one
-          } else {
-            // If no items found, the trade might have been completed already
-            console.log(`No items found for cached trade ${nextTradeCache.tradeId}, invalidating cache`);
-            nextTradeCache = null;
-          }
-        } catch (error) {
-          console.error(`Error verifying cached trade for bot ${botId}:`, error);
-          // Invalidate cache on error
-          nextTradeCache = null;
-        }
+
+      if (!giveItems || !receiveItems) {
+        if (ack) ack({ success: false, error: 'MISSING_ITEMS' });
+        return;
       }
 
-      // Fetch new trade with bot ID
-      const nextTrade = await tradeService.getNextTrade(botId);
-      
-      // Update cache if a trade was found
-      if (nextTrade) {
-        nextTradeCache = nextTrade;
-        lastCacheTime = now;
-      }
-      
-      sendResponse(ws, 'next_trade_response', { 
-        trade: nextTrade,
-        requestId: requestId // Include the original requestId
-      });
+      console.log('Creating trade:', userId, giveItems, receiveItems);
+
+      const request: TradeRequest = {
+        userId,
+        giveItems,
+        receiveItems,
+      };
+
+      const trade = await tradeService.addToQueue(request);
+      await inventoryService.updateItemAvailability(trade.id, 'reserve');
+      if (ack) ack({ success: true });
     } catch (error) {
-      console.error('Next trade error:', error);
-      // Include requestId even in error responses
-      if (data && data.requestId) {
-        sendResponse(ws, 'next_trade_response', { 
-          error: 'SERVER_ERROR',
-          requestId: data.requestId
-        });
-      }
+      console.error('Trade creation error:', error);
+      if (ack) ack({ success: false, error: 'SERVER_ERROR' });
     }
   },
-  
-  updateTradeStatus: async (ws: BotWebSocket, data: TradeComplete) => {
+
+  /**
+   * Get the user's trade
+   */
+  userTrade: async (userId: string) => {
+    const userTrade = await tradeService.getUserTrade(userId);
+    if (userTrade) {
+      sendMessage(userId, 'user_trade_response', { success: true, trade: userTrade });
+    }
+    else {
+      sendMessage(userId, 'user_trade_response', { success: false });
+    }
+  },
+
+  // nextTrade: async (botId: string, game: string, data: any) => {
+  //   try {
+  //     // Extract the requestId from the incoming request
+  //     const requestId = data.requestId;
+  //     if (!botId) {
+  //       console.warn('Bot ID not provided');
+  //       sendMessage(botId, 'next_trade_response', {
+  //         error: 'BOT_NOT_IDENTIFIED',
+  //         requestId: requestId
+  //       });
+  //       return;
+  //     }
+
+  //     // Get the next suitable trade (already filtered by the service)
+  //     const trade = await tradeService.getNextTrade(botId);
+
+  //     // If no suitable trade found, return null
+  //     if (!trade) {
+  //       console.log('No suitable trade found');
+  //       sendMessage(botId, 'next_trade_response', {
+  //         trade: null,
+  //         requestId: requestId
+  //       });
+  //       return;
+  //     }
+
+  //     // Send the trade to the bot
+  //     sendMessage(botId, 'next_trade_response', {
+  //       trade: trade,
+  //       requestId: requestId
+  //     });
+  //   } catch (error) {
+  //     console.error('Next trade error:', error);
+  //     // Include requestId even in error responses
+  //     if (data && data.requestId) {
+  //       sendMessage(botId, 'next_trade_response', {
+  //         error: 'SERVER_ERROR',
+  //         requestId: data.requestId
+  //       });
+  //     }
+  //   }
+  // },
+
+  updateTradeStatus: async (data: TradeComplete) => {
     try {
-      const { tradeId, status, reason } = data;
+      const { tradeId, status } = data;
+
       console.log('Trade status update:', data);
-      await tradeService.updateTradeStatus(tradeId, status, reason);
-      
-      // Invalidate cache when trade completes
-      nextTradeCache = null;
-      
-      sendResponse(ws, 'trade_status_updated', {success: true});
+
+      await tradeService.updateTradeStatus(tradeId, status);
+
+      // If trade is cancelled, restore available quantities
+      // If completed, keep quantities decreased (items are gone)
+      if (status === TradeStatus.CANCELLED) {
+        await inventoryService.updateItemAvailability(tradeId, 'cancel');
+      } else if (status === TradeStatus.COMPLETED) {
+        // Optional: you could call with 'complete' if you want to log the completion
+        // but no quantity changes are needed
+        // await inventoryService.updateItemAvailability(tradeId, 'complete');
+      }
+
     } catch (error) {
       console.error('Trade status update error:', error);
     }
