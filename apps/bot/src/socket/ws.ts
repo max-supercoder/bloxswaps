@@ -1,12 +1,13 @@
-import { WebSocketServer } from 'ws';
+import { WebSocketServer, WebSocket } from 'ws';
 import { BotWebSocket } from '../types/connection.types.js';
 import { inventoryHandler } from './handlers/inventory.js';
 import { tradeHandler } from './handlers/trade.js';
-import { validateMessage, sendResponse, sendErrorResponse } from './utils/websocket.utils.js';
-import { attemptReconnect, handleSuccessfulConnection } from '../bot-management/bot.manager.js';
+import { validateMessage, wsManager, sendMessage } from './utils/websocket.utils.js';
+import { handleSuccessfulConnection, getBotManager } from '../bot-management/bot.manager.js';
+import { botConfig } from '../config/index.js';
 
 export class WSManager {
-    constructor(wss: WebSocketServer, private activeBots: Map<string, BotWebSocket>) {
+    constructor(wss: WebSocketServer) {
         this.initializeConnections(wss);
     }
 
@@ -30,25 +31,36 @@ export class WSManager {
         }
 
         // Cleanup existing connection if same ID
-        const existingBot = this.activeBots.get(botId);
-        if (existingBot) {
-            existingBot.close(4009, 'Duplicate connection');
-            this.activeBots.delete(botId);
+        const existingWs = wsManager.getConnection(botId);
+        if (existingWs) {
+            try {
+                (existingWs as WebSocket).close(4009, 'Duplicate connection');
+            } catch (err) {
+                console.error(`Error closing existing connection for bot ${botId}:`, err);
+            }
+            wsManager.removeConnection(botId);
         }
 
         ws.id = botId;
-        this.activeBots.set(botId, ws);
-        
+
+        // Register the connection with the WebSocketManager
+        wsManager.registerConnection(botId, ws);
+
         // Send confirmation to the bot with list of active bots
-        sendResponse(ws, 'bot_registration', {
-            success: true,
-            activeBots: Array.from(this.activeBots.keys())
+        getBotManager().db.getAllBots().then(bots => {
+            sendMessage(botId, 'bot_registration', {
+                success: true,
+                activeBots: bots.map(bot => bot.id)
+            });
+
+            // Notify the bot manager of successful connection
+            handleSuccessfulConnection(botId, ws);
+
+            console.log(`Bot ${botId} registered successfully (total active: ${bots.length})`);
+        }).catch(error => {
+            console.error(`Error fetching active bots:`, error);
         });
-        
-        // Notify the bot manager of successful connection
-        handleSuccessfulConnection(botId);
-        
-        console.log(`Bot ${botId} registered successfully (total active: ${this.activeBots.size})`);
+
         return true;
     }
 
@@ -56,7 +68,7 @@ export class WSManager {
         let isAuthenticated = false;
 
         ws.on('message', async (rawData: any) => {
-            try {                
+            try {
                 let message;
                 try {
                     message = validateMessage(ws, rawData);
@@ -69,18 +81,18 @@ export class WSManager {
 
                 // Handle set_bot/authentication first
                 if (message.type === 'set_bot') {
-                    if (!message.authToken || message.authToken !== process.env.BOT_AUTH_TOKEN) {
-                        sendErrorResponse(ws, 'AUTH_FAILED', 'Authentication token is invalid or missing');
+                    if (!message.authToken || message.authToken !== botConfig.botAuthToken) {
+                        console.error('AUTH_FAILED', 'Authentication token is invalid or missing');
                         return ws.close(4003, 'Authentication failed');
                     }
 
                     isAuthenticated = true;
-                    
+
                     if (ws.id) {
-                        sendErrorResponse(ws, 'BOT_ALREADY_REGISTERED', 'Bot ID already set for this connection');
+                        console.error('BOT_ALREADY_REGISTERED', 'Bot ID already set for this connection');
                         return;
                     }
-
+                    console.log(`[BOT] Registering bot ${message.id}`);
                     // Register the bot
                     this.registerBot(ws, message.id);
                     return;
@@ -88,15 +100,19 @@ export class WSManager {
 
                 // Require authentication for all other messages
                 if (!isAuthenticated) {
-                    sendErrorResponse(ws, 'NOT_AUTHENTICATED', 'Authentication required before sending other messages');
+                    console.error('NOT_AUTHENTICATED', 'Authentication required before sending other messages');
                     return ws.close(4003, 'Not authenticated');
                 }
 
                 // Handle other message types
                 try {
                     switch (message.type) {
+                        case 'get_user_trade':
+                            await tradeHandler.userTrade(message.userId);
+                            break;
+
                         case 'set_user_inventory':
-                            await inventoryHandler.setUserInventory(ws,message);
+                            await inventoryHandler.setUserInventory(message);
                             break;
 
                         case 'sync_bot_inventory':
@@ -107,65 +123,59 @@ export class WSManager {
                             await inventoryHandler.storeItemDetails(message);
                             break;
 
-                        case 'get_next_trade':
-                            await tradeHandler.nextTrade(ws, message);
+                        case 'get_import_request':
+                            await inventoryHandler.getImportRequest(message);
                             break;
 
                         case 'update_trade_status':
-                            await tradeHandler.updateTradeStatus(ws, message);
+                            await tradeHandler.updateTradeStatus(message);
                             break;
 
                         case 'trade_log':
                             console.log(`[TRADE_LOG] ${ws.id || 'unknown'}: ${message.message}`);
                             break;
-                        
+
                         default:
                             console.warn(`Unhandled message type: ${message.type}`);
-                            sendErrorResponse(ws, 'UNKNOWN_MESSAGE_TYPE', `Message type '${message.type}' is not supported`);
+                            sendMessage(ws.id || 'unknown', 'error', {
+                                code: 'UNKNOWN_MESSAGE_TYPE',
+                                message: `Message type '${message.type}' is not supported`
+                            });
                             break;
                     }
                 } catch (handlerError: any) {
                     console.error(`Handler error for ${message.type}:`, handlerError);
-                    sendErrorResponse(ws, 'HANDLER_ERROR', 
-                        `Error processing ${message.type}: ${handlerError.message || 'Unknown error'}`,
-                        { type: message.type }
-                    );
+                    sendMessage(ws.id || 'unknown', 'error', {
+                        code: 'HANDLER_ERROR',
+                        message: `Error processing ${message.type}: ${handlerError.message || 'Unknown error'}`,
+                        type: message.type
+                    });
                 }
             } catch (error: any) {
                 console.error('Message handling error:', error);
                 // Send a general error response if WebSocket is still open
                 if (ws.readyState === WebSocket.OPEN) {
-                    sendErrorResponse(ws, 'INTERNAL_ERROR', 
-                        `Internal server error: ${error.message || 'Unknown error'}`
-                    );
+                    console.error('INTERNAL_ERROR', `Internal server error: ${error.message || 'Unknown error'}`);
                 }
             }
         });
 
         // Update BotWebSocket interface to include authentication state
         ws.isAuthenticated = false;
-        
+
         // Handle connection close
         ws.on('close', async (code: number, reason: string) => {
             if (ws.id) {
-                console.info(`Bot ${ws.id} disconnected with code ${code}: ${reason || 'No reason provided'}`);
-                try {
-                    this.activeBots.delete(ws.id);
-                    // Use the bot manager to handle disconnection
-                    await attemptReconnect(ws.id);
-                } catch (error) {
-                    console.error(`Error reconnecting bot ${ws.id}:`, error);
-                }
-            } else {
-                console.info(`Unidentified connection closed with code ${code}: ${reason || 'No reason provided'}`);
-            }
-        });
+                console.log(`Bot ${ws.id} disconnected with code ${code}: ${reason}`);
 
-        // Handle errors
-        ws.on('error', async (error: any) => {
-            console.error(`WebSocket error ${ws.id ? `for bot ${ws.id}` : ''}:`, error);
-            if (ws.id) {
-                this.activeBots.delete(ws.id);
+                // Remove the connection from the WebSocketManager
+                wsManager.removeConnection(ws.id);
+
+                // Notify the BotManager of disconnection
+                getBotManager().handleDisconnection(ws.id);
+
+            } else {
+                console.log(`Unidentified connection closed with code ${code}: ${reason}`);
             }
         });
     }

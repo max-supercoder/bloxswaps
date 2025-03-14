@@ -1,11 +1,9 @@
-import { PrismaClient } from '@prisma/client';
 import { Server as SocketIOServer } from 'socket.io';
 import { WebSocketServer } from 'ws';
 import { BotWebSocket } from '../types/connection.types.js';
 import { server } from '../server.js';
 import { WSManager } from './ws.js';
 import { IOManager } from './io.js';
-
 
 export class ConnectionManager {
     public readonly wss: WebSocketServer;
@@ -14,10 +12,10 @@ export class ConnectionManager {
     private wsManager: WSManager;
     private ioManager: IOManager;
 
-    constructor(prisma: PrismaClient) {
+    constructor() {
         // WebSocket server configuration with performance optimizations
-        this.wss = new WebSocketServer({ 
-            server, 
+        this.wss = new WebSocketServer({
+            server,
             path: '/bot',
             perMessageDeflate: {
                 zlibDeflateOptions: {
@@ -29,9 +27,9 @@ export class ConnectionManager {
             clientTracking: true,
             maxPayload: 1024 * 1024, // 1MB limit
         });
-        
+
         // Socket.IO configuration with performance optimizations
-        this.io = new SocketIOServer(server, { 
+        this.io = new SocketIOServer(server, {
             cors: {
                 origin: "*",
                 methods: ["GET", "POST"],
@@ -46,7 +44,7 @@ export class ConnectionManager {
             httpCompression: true
         });
 
-        this.wsManager = new WSManager(this.wss, this.activeBots);
+        this.wsManager = new WSManager(this.wss);
         this.ioManager = new IOManager(this.io);
 
         // Efficient error handling
@@ -59,7 +57,7 @@ export class ConnectionManager {
         });
     }
 
-    public getBotById(botId: string): BotWebSocket | undefined {
+    public getActiveBotById(botId: string): BotWebSocket | undefined {
         const bot = this.activeBots.get(botId);
         if (!bot) {
             console.debug(`Bot not found: ${botId}`);

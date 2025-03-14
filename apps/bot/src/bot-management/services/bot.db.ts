@@ -1,8 +1,8 @@
-import { PrismaClient } from '@prisma/client';
-import { Bot } from '../types/structure.types.js';
+import { PrismaClient } from '@bloxswaps/database';
+import { Bot, BotCookie } from '../../types/structure.types.js';
 
 /**
- * Service for handling database operations related to bots
+ * Service for database operations related to bot management
  */
 export class BotDatabaseService {
   private prisma: PrismaClient;
@@ -14,14 +14,14 @@ export class BotDatabaseService {
   /**
    * Get bot details by ID
    * @param botId The ID of the bot
-   * @returns Bot details including placeId and port
+   * @returns Bot details including placeId and adbPort
    */
   async getBotById(botId: string): Promise<Bot | null> {
     try {
       const bot = await this.prisma.bot.findUnique({
         where: { id: botId }
       });
-      
+
       return bot as Bot | null;
     } catch (error) {
       console.error(`Error fetching bot ${botId}:`, error);
@@ -44,37 +44,40 @@ export class BotDatabaseService {
   }
 
   /**
+   * Get all bots that are lobby owners
+   * @returns List of lobby owner bots
+   */
+  async getLobbyOwner(): Promise<string[]> {
+    try {
+      const bots = await this.prisma.bot.findMany({
+        where: { lobbyOwner: true }
+      });
+      return bots.map(bot => bot.id);
+    } catch (error) {
+      console.error('Error fetching lobby owner:', error);
+      throw error;
+    }
+  }
+
+  /**
    * Get all cookies for a specific bot
    * @param botId The ID of the bot
    * @returns Array of cookies associated with the bot
    */
-  async getBotCookies(botId: string): Promise<{ id: string, cookie: string }[]> {
+  async getBotCookies(botId: string): Promise<BotCookie[]> {
     try {
-      const cookies = await this.prisma.cookies.findMany({
+      const cookies = await this.prisma.botCookie.findMany({
         where: { botId },
         select: {
           id: true,
-          cookie: true
+          cookie: true,
+          botId: true
         }
       });
-      
-      return cookies;
+      return cookies as BotCookie[];
     } catch (error) {
-      console.error(`Error retrieving cookies for bot ${botId}:`, error);
+      console.error(`Error fetching cookies for bot ${botId}:`, error);
       throw error;
     }
   }
-  async getMM2Bots(): Promise<Bot[]> {
-    try {
-      const bots = await this.prisma.bot.findMany({
-        where: { game: 'MM2' },
-        select: { id: true }
-      });
-      return bots as Bot[];
-    } catch (error) {
-      console.error('Error fetching MM2 bots:', error);
-      throw error;
-    }
-  }
-  
 } 
