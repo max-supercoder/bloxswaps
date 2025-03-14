@@ -2,7 +2,7 @@ import { tradeService } from '../services/trade.js';
 import { inventoryService } from '../services/inventory.js';
 import { TradeComplete, TradeRequest, TradeResponse } from '../../types/structure.types.js';
 import { sendMessage } from '../utils/websocket.utils.js';
-import { Status } from '@bloxswaps/database';
+import { TradeStatus } from '@bloxswaps/database';
 type TradeAcknowledgement = (response: {
   success: boolean;
   error?: string;
@@ -108,9 +108,9 @@ export const tradeHandler = {
 
       // If trade is cancelled, restore available quantities
       // If completed, keep quantities decreased (items are gone)
-      if (status === Status.CANCELLED) {
+      if (status === TradeStatus.CANCELLED) {
         await inventoryService.updateItemAvailability(tradeId, 'cancel');
-      } else if (status === Status.COMPLETED) {
+      } else if (status === TradeStatus.COMPLETED) {
         // Optional: you could call with 'complete' if you want to log the completion
         // but no quantity changes are needed
         // await inventoryService.updateItemAvailability(tradeId, 'complete');

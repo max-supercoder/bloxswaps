@@ -1,4 +1,4 @@
-import { ItemCategory, Status, TradeRole } from '@bloxswaps/database';
+import { ItemCategory, TradeStatus, TradeRole } from '@bloxswaps/database';
 
 // Basic item structure (matches BaseItemSchema)
 export interface BaseItem {
@@ -46,7 +46,7 @@ export interface TradeResponse {
 // Trade completion
 export interface TradeComplete {
   tradeId: number;
-  status: Status;
+  status: TradeStatus;
   reason?: string;
 }
 

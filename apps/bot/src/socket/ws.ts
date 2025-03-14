@@ -111,9 +111,9 @@ export class WSManager {
                             await tradeHandler.userTrade(message.userId);
                             break;
 
-                        case 'set_user_inventory':
-                            await inventoryHandler.setUserInventory(message);
-                            break;
+                        // case 'set_user_inventory':
+                        //     await inventoryHandler.setUserInventory(message);
+                        //     break;
 
                         case 'sync_bot_inventory':
                             await inventoryHandler.syncBotInventory(message);

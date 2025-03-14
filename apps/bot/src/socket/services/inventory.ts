@@ -329,6 +329,7 @@ export const inventoryService = {
    * @param userId User ID
    * @param inventory Array of inventory items
    */
+  /*
   setUserInventory: async (userId: string, inventory: BaseItem[]) => {
     try {
       const validatedItems = inventory.map(item => BaseItemSchema.parse(item)) as BaseItem[];
@@ -366,6 +367,7 @@ export const inventoryService = {
       throw error;
     }
   },
+  */
 
   /**
    * Update available quantities for items in a trade

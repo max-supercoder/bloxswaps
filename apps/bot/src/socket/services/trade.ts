@@ -1,11 +1,9 @@
 import {
   TradeRequest,
   TradeItems,
-  TradeResponse,
   CategoryInventoryMap,
-  ItemDetails
 } from '../../types/structure.types.js';
-import { Status, ItemCategory, TradeRole, prisma } from '@bloxswaps/database';
+import { TradeStatus, ItemCategory, TradeRole, prisma } from '@bloxswaps/database';
 
 export const tradeService = {
   utils: {
@@ -122,7 +120,7 @@ export const tradeService = {
       const trade = await prisma.trade.create({
         data: {
           userId: userId,
-          status: Status.IN_PROGRESS,
+          status: TradeStatus.IN_PROGRESS,
           items: {
             create: tradeItems
           }
@@ -152,7 +150,7 @@ export const tradeService = {
       const trade = await prisma.trade.findFirst({
         where: {
           userId,
-          status: Status.IN_PROGRESS
+          status: TradeStatus.IN_PROGRESS
         },
         include: {
           items: {
@@ -308,7 +306,7 @@ export const tradeService = {
   /**
    * Update trade status 
    */
-  async updateTradeStatus(tradeId: number, status: Status) {
+  async updateTradeStatus(tradeId: number, status: TradeStatus) {
     try {
       // Simply update the status of the trade
       await prisma.trade.update({

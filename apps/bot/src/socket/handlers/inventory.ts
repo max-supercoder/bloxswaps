@@ -24,17 +24,17 @@ export const inventoryHandler = {
     }
   },
 
-  setUserInventory: async (data: any) => {
-    try {
-      // Validate the user inventory data - now expecting an array format
-      const validatedData = UserInventorySchema.parse(data);
-      await inventoryService.setUserInventory(validatedData.userId, validatedData.inventory);
+  // setUserInventory: async (data: any) => {
+  //   try {
+  //     // Validate the user inventory data - now expecting an array format
+  //     const validatedData = UserInventorySchema.parse(data);
+  //     await inventoryService.setUserInventory(validatedData.userId, validatedData.inventory);
 
-      console.log(`Received and forwarded inventory for user ${validatedData.userId}`);
-    } catch (error) {
-      console.error('Failed to process user inventory', { error });
-    }
-  },
+  //     console.log(`Received and forwarded inventory for user ${validatedData.userId}`);
+  //   } catch (error) {
+  //     console.error('Failed to process user inventory', { error });
+  //   }
+  // },
 
   syncBotInventory: async (data: any) => {
     try {
