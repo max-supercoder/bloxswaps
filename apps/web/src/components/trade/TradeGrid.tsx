@@ -91,7 +91,7 @@ const TradeGrid = memo(function TradeGrid({
       }}
       itemClassName="shadow-md h-full w-full"
       itemContent={renderItem}
-      listClassName="grid grid-cols-[repeat(auto-fill,minmax(6.125rem,1fr))] [grid-auto-rows:9.875rem] md:grid-cols-[repeat(auto-fill,minmax(8.125rem,1fr))] md:[grid-auto-rows:11.875rem] gap-0.5 place-items-start px-4 lg:px-0"
+      listClassName="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-4 lg:grid-cols-4 xl:grid-cols-5 2xl:grid-cols-6 [grid-auto-rows:9.875rem] md:[grid-auto-rows:11.875rem] gap-0.5 place-items-start px-4 lg:px-0"
       overscan={OVERSCAN}
       totalCount={customFirstItem ? data.length + 1 : data.length}
     />
