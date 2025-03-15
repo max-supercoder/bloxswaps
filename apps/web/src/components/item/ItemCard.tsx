@@ -35,7 +35,6 @@ const ItemRemoveButton = memo(function ItemRemoveButton({ onClick }: { onClick: 
     </button>
   );
 });
-
 const ItemQuantity = memo(function ItemQuantity({
   quantity,
   isInOffer,
@@ -44,8 +43,8 @@ const ItemQuantity = memo(function ItemQuantity({
   isInOffer: boolean;
 }) {
   return (
-    <div className="absolute right-2 top-2">
-      <div className="flex gap-1 items-center justify-center">
+    <div className="absolute right-2 top-2 z-50">
+      <div className="flex gap-1 items-center justify-center drop-shadow-[0_2px_2px_rgba(0,0,0,0.5)]">
         {!isInOffer ? <LayersIcon className="object-cover h-4 w-4 text-slate-500" /> : null}
         <p className="text-right text-slate-500 text-[12px] font-bold">{quantity}x</p>
       </div>
