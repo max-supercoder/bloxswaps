@@ -318,7 +318,7 @@ export default memo(function OfferTradeCard({
         <Accordion
           isCompact
           className="px-0"
-          defaultExpandedKeys={['1']}
+          defaultExpandedKeys={[`${title}-${isRight}`]}
           style={{ paddingLeft: 0, paddingRight: 0 }}
         >
           <AccordionItem
