@@ -13,6 +13,9 @@ export default function RarityFilters({ isRight = false }: RarityFiltersProps) {
     isRight ? state.filters.receive.rarity : state.filters.send.rarity
   );
 
+  // Get items from the store based on which side we're on
+  const items = useProductsStore((state) => (isRight ? state.allReceiveItems : state.allSendItems));
+
   // Local state for selected values
   const [selected, setSelected] = useState<string[]>(rarityFilters);
 
@@ -62,40 +65,49 @@ export default function RarityFilters({ isRight = false }: RarityFiltersProps) {
     [isRight]
   );
 
+  // Generate counts dynamically from the store items
+  const counts: Record<string, number> = items.reduce((acc: Record<string, number>, item) => {
+    const rarity = item.item.rarity;
+    acc[rarity] = (acc[rarity] || 0) + 1;
+    return acc;
+  }, {});
+
   const filterData = [
     {
       name: 'Unique',
-      count: 25,
+      count: counts['Unique'] || 0,
+    },
+    {
+      name: 'Chroma',
+      count: counts['Chroma'] || 0,
     },
     {
       name: 'Vintage',
-      count: 37,
+      count: counts['Vintage'] || 0,
     },
-
     {
       name: 'Ancient',
-      count: 346,
+      count: counts['Ancient'] || 0,
     },
     {
       name: 'Godly',
-      count: 25,
+      count: counts['Godly'] || 0,
     },
     {
       name: 'Legendary',
-      count: 125,
+      count: counts['Legendary'] || 0,
     },
     {
       name: 'Rare',
-      count: 45,
+      count: counts['Rare'] || 0,
     },
-
     {
       name: 'Uncommon',
-      count: 15,
+      count: counts['Uncommon'] || 0,
     },
     {
       name: 'Common',
-      count: 140,
+      count: counts['Common'] || 0,
     },
   ];
 
