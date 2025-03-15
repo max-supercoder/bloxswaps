@@ -22,7 +22,10 @@ const config = withPlugins(
     experimental: { instrumentationHook: true, webpackBuildWorker: true, externalDir: true },
     transpilePackages: ['@packages/database'],
     images: {
-      remotePatterns: [{ protocol: 'https', hostname: 'cdn.sanity.io' }],
+      remotePatterns: [
+        { protocol: 'https', hostname: 'cdn.sanity.io' },
+        { protocol: 'https', hostname: 'tr.rbxcdn.com' },
+      ],
     },
 
     pageExtensions: ['js', 'jsx', 'mdx', 'ts', 'tsx'],

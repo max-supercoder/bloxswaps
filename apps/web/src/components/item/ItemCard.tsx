@@ -9,7 +9,6 @@ import { LayersIcon } from 'lucide-react';
 import NextImage from 'next/image';
 import { memo, useCallback, useMemo } from 'react';
 import { MdRemoveShoppingCart } from 'react-icons/md';
-import AnimatedImage from '../common/AnimatedImage';
 import ItemActions from './ItemActions';
 import ItemGlow from './itemGlow';
 
@@ -252,15 +251,13 @@ export default memo(function ItemCard({ item, onClick, isInOffer, isRight = fals
 
           <div className="relative z-10 flex flex-col h-full w-full">
             <div className="relative w-full h-full">
-              <AnimatedImage
+              <NextImage
                 alt={item.title}
                 className={imageClassName}
-                containerClassName="w-full h-full flex items-center justify-center"
                 height={125}
                 priority={shouldPrioritize}
                 quality={65}
                 src={item.image}
-                unoptimized={true}
                 width={125}
               />
             </div>
@@ -270,7 +267,6 @@ export default memo(function ItemCard({ item, onClick, isInOffer, isRight = fals
               <ItemDetails
                 price={item.price}
                 title={item.title}
-                titleLength={item.title.length}
                 type={item.type}
                 typeColor={typeColor}
               />
