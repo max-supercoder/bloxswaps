@@ -13,6 +13,7 @@ export interface Item {
   quantity: number;
   rarity: string;
 }
+
 export const data: ClientData[] = [
   {
     variant: 'yellow',
@@ -50,7 +51,7 @@ export const data: ClientData[] = [
       price: 4.75,
       image: '/images/knife.png',
       quantity: 92,
-      rarity: 'Legendary',
+      rarity: 'Chroma',
     },
   },
   {
@@ -84,26 +85,26 @@ export const data: ClientData[] = [
     variant: 'pink',
     color: '#FE02D3',
     item: {
-      id: 'eternal-iv',
-      title: 'Eternal IV',
+      id: 'corrupt',
+      title: 'Corrupt',
       type: 'Knife',
       price: 5.25,
       image: '/images/knife.png',
       quantity: 45,
-      rarity: 'Godly',
+      rarity: 'Corrupt',
     },
   },
   {
     variant: 'green',
     color: '#00CB00',
     item: {
-      id: 'batwing',
-      title: 'Batwing',
-      type: 'Knife',
+      id: 'america',
+      title: 'America',
+      type: 'Gun',
       price: 3.25,
       image: '/images/knife.png',
       quantity: 28,
-      rarity: 'Ancient',
+      rarity: 'Vintage',
     },
   },
   {
@@ -155,20 +156,20 @@ export const data: ClientData[] = [
       price: 4.25,
       image: '/images/knife.png',
       quantity: 12,
-      rarity: 'Godly',
+      rarity: 'Chroma',
     },
   },
   {
     variant: 'purple',
     color: '#7F41EB',
     item: {
-      id: 'log-chopper',
-      title: 'Log Chopper',
-      type: 'Knife',
+      id: 'ghost',
+      title: 'Ghost',
+      type: 'Gun',
       price: 3.75,
       image: '/images/knife.png',
       quantity: 67,
-      rarity: 'Ancient',
+      rarity: 'Unique',
     },
   },
   {
@@ -181,7 +182,7 @@ export const data: ClientData[] = [
       price: 2.5,
       image: '/images/knife.png',
       quantity: 39,
-      rarity: 'Legendary',
+      rarity: 'Vintage',
     },
   },
   {
@@ -221,7 +222,7 @@ export const data: ClientData[] = [
       price: 4.5,
       image: '/images/knife.png',
       quantity: 23,
-      rarity: 'Godly',
+      rarity: 'Chroma',
     },
   },
   {

@@ -4,29 +4,58 @@ export interface ItemStyling {
   gradient: string;
   borderColor: string;
   radialGradient: string;
+  primaryColor: string;
+  primaryBg: string;
 }
 
 export const getItemCardStylings = (rarity: string): ItemStyling => {
   switch (rarity) {
+    case 'Chroma':
+      return {
+        typeColor:
+          'bg-gradient-to-r text-transparent bg-clip-text from-red-600 via-red-500 to-red-700',
+        glowColors: [
+          '#D900008C',
+          '#E0DA328C',
+          '#01D8038C',
+          '#00D0DA8C',
+          '#3E0FD68C',
+          '#DC06E08C',
+          '#DC06E026',
+        ],
+        primaryColor: '#FE02D3',
+        gradient: 'bg-gradient-to-tr from-[#D9000010] via-[#01D80310] to-[#3E0FD610]',
+        borderColor: '',
+        radialGradient:
+          'bg-[radial-gradient(circle,rgba(254,2,211,0.1)_40%,rgba(15,18,28,0.5)_100%)]',
+        primaryBg:
+          'bg-[radial-gradient(circle,rgba(15,18,28,1)_0%,rgba(15,18,28,1)_50%,rgba(220,6,224,0.05)_100%)]',
+      };
     case 'Godly':
       return {
         typeColor:
-          'bg-gradient-to-r text-transparent bg-clip-text from-[#9F6EFF] via-[#7F41EB] to-[#6833C9]',
-        glowColors: ['#7F41EB00', '#7F41EB', '#7F41EB00'],
-        gradient: 'bg-gradient-to-tr from-[#7F41EB90] via-[#0F121C] to-[#0F121C]',
-        borderColor: 'border-[#7F41EB]',
+          'bg-gradient-to-r text-transparent bg-clip-text from-[#6a4aab] via-[#7952c2] to-[#5d4195]',
+        glowColors: ['#5d3bb000', '#5d3bb0', '#5d3bb000'],
+        gradient: 'bg-gradient-to-tr from-[#5d3bb090] via-[#5d3bb020] to-[#0a0c14]',
+        borderColor: 'border-[#5d3bb0]',
+        primaryColor: '',
         radialGradient:
-          'bg-[radial-gradient(circle,theme(colors.purple.500/0.15),theme(colors.purple.900/0.05))]',
+          'bg-[radial-gradient(circle,rgba(10,12,20,1)_0%,rgba(10,12,20,1)_50%,rgba(165,4,168,0.05)_100%)]',
+        primaryBg:
+          'bg-[radial-gradient(circle,rgba(10,12,20,1)_0%,rgba(10,12,20,1)_50%,rgba(165,4,168,0.05)_100%)]',
       };
     case 'Ancient':
       return {
         typeColor:
-          'bg-gradient-to-r text-transparent bg-clip-text from-[#FF6B6B] via-[#FF0000] to-[#CC0000]',
-        glowColors: ['#FF000000', '#FF0000', '#FF000000'],
-        gradient: 'bg-gradient-to-tr from-[#FF000030] via-[#0F121C] to-[#0F121C]',
-        borderColor: 'border-[#FF0000]',
+          'bg-gradient-to-r text-transparent bg-clip-text from-[#8b1515] via-[#912626] to-[#912626]',
+        glowColors: ['#99000000', '#990000', '#99000000'],
+        gradient: 'bg-gradient-to-tr from-[#99000080] via-[#99000010] to-[#0A0C1450]',
+        borderColor: 'border-[#990000]',
         radialGradient:
-          'bg-[radial-gradient(circle,theme(colors.red.500/0.15),theme(colors.red.900/0.05))]',
+          'bg-[radial-gradient(circle,rgba(10,12,20,1)_0%,rgba(10,12,20,1)_50%,rgba(153,0,0,0.05)_100%)]',
+        primaryColor: '#990000',
+        primaryBg:
+          'bg-[radial-gradient(circle,rgba(10,12,20,1)_0%,rgba(10,12,20,1)_50%,rgba(153,0,0,0.05)_100%)]',
       };
     case 'Vintage':
       return {
@@ -36,6 +65,9 @@ export const getItemCardStylings = (rarity: string): ItemStyling => {
         gradient: 'bg-gradient-to-tr from-[#7B2CBF90] via-[#0F121C] to-[#0F121C]',
         borderColor: 'border-[#7B2CBF]',
         radialGradient:
+          'bg-[radial-gradient(circle,theme(colors.purple.700/0.15),theme(colors.purple.950/0.05))]',
+        primaryColor: '#7B2CBF',
+        primaryBg:
           'bg-[radial-gradient(circle,theme(colors.purple.700/0.15),theme(colors.purple.950/0.05))]',
       };
     case 'Legendary':
@@ -47,6 +79,9 @@ export const getItemCardStylings = (rarity: string): ItemStyling => {
         borderColor: 'border-[#FFD700]',
         radialGradient:
           'bg-[radial-gradient(circle,theme(colors.yellow.400/0.15),theme(colors.yellow.900/0.05))]',
+        primaryColor: '#FFD700',
+        primaryBg:
+          'bg-[radial-gradient(circle,theme(colors.yellow.400/0.15),theme(colors.yellow.900/0.05))]',
       };
     case 'Rare':
       return {
@@ -56,6 +91,9 @@ export const getItemCardStylings = (rarity: string): ItemStyling => {
         gradient: 'bg-gradient-to-tr from-[#4169E190] via-[#0F121C] to-[#0F121C]',
         borderColor: 'border-[#4169E1]',
         radialGradient:
+          'bg-[radial-gradient(circle,_theme(colors.sky.500/0.15),_theme(colors.sky.900/0.05))]',
+        primaryColor: '#4169E1',
+        primaryBg:
           'bg-[radial-gradient(circle,_theme(colors.sky.500/0.15),_theme(colors.sky.900/0.05))]',
       };
     case 'Uncommon':
@@ -67,6 +105,9 @@ export const getItemCardStylings = (rarity: string): ItemStyling => {
         borderColor: 'border-[#32CD32]',
         radialGradient:
           'bg-[radial-gradient(circle,theme(colors.green.500/0.15),theme(colors.green.900/0.05))]',
+        primaryColor: '#32CD32',
+        primaryBg:
+          'bg-[radial-gradient(circle,theme(colors.green.500/0.15),theme(colors.green.900/0.05))]',
       };
     case 'Common':
       return {
@@ -77,6 +118,9 @@ export const getItemCardStylings = (rarity: string): ItemStyling => {
         borderColor: 'border-[#808080]',
         radialGradient:
           'bg-[radial-gradient(circle,theme(colors.gray.500/0.15),theme(colors.gray.900/0.05))]',
+        primaryColor: '#808080',
+        primaryBg:
+          'bg-[radial-gradient(circle,theme(colors.gray.500/0.15),theme(colors.gray.900/0.05))]',
       };
     default:
       return {
@@ -86,6 +130,9 @@ export const getItemCardStylings = (rarity: string): ItemStyling => {
         gradient: 'bg-gradient-to-tr from-[#A9A9A9]/15 via-[#A9A9A9]/5 to-[#A9A9A9]/0',
         borderColor: 'border-[#A9A9A9]',
         radialGradient:
+          'bg-[radial-gradient(circle,theme(colors.gray.400/0.15),theme(colors.gray.800/0.05))]',
+        primaryColor: '#A9A9A9',
+        primaryBg:
           'bg-[radial-gradient(circle,theme(colors.gray.400/0.15),theme(colors.gray.800/0.05))]',
       };
   }
