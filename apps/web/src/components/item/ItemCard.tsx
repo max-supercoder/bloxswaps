@@ -88,27 +88,24 @@ const ItemDetails = memo(function ItemDetails({
   title,
   price,
   typeColor,
-  titleLength,
 }: {
   type: string;
   title: string;
   price: number;
   typeColor: string;
-  titleLength: number;
 }) {
-  const titleClassName = useMemo(
-    () => `font-semibold text-white ${titleLength > 12 ? 'text-xs' : 'text-sm'}`,
-    [titleLength]
-  );
+  const titleClassName = useMemo(() => `font-semibold text-white text-xs truncate`, []);
 
   return (
-    <div className="grid gap-0.5 p-1 place-items-start text-start">
+    <div className="grid gap-0.5 p-1 place-items-start text-start z-50">
       <p
         className={`text-sm font-medium text-transparent bg-clip-text ${typeColor} text-ellipsis overflow-hidden`}
       >
         {type}
       </p>
-      <h3 className={titleClassName}>{title}</h3>
+      <h3 className={titleClassName} title={title}>
+        {title}
+      </h3>
       <ItemPrice price={price} />
     </div>
   );
@@ -205,7 +202,7 @@ export default memo(function ItemCard({ item, onClick, isInOffer, isRight = fals
     () =>
       `transition-transform duration-300 ease-in-out group-hover:scale-110 ${
         isRight ? 'group-hover:rotate-12' : 'group-hover:-rotate-12'
-      } object-cover absolute`,
+      } object-cover absolute max-h-[100px] max-w-[100px]`,
     [isRight]
   );
 
@@ -258,10 +255,13 @@ export default memo(function ItemCard({ item, onClick, isInOffer, isRight = fals
               <AnimatedImage
                 alt={item.title}
                 className={imageClassName}
+                containerClassName="w-full h-full flex items-center justify-center"
+                height={125}
                 priority={shouldPrioritize}
                 quality={65}
                 src={item.image}
                 unoptimized={true}
+                width={125}
               />
             </div>
             {isInOffer ? (
