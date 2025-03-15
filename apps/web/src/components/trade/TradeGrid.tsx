@@ -7,7 +7,6 @@ import CustomScroller from './CustomScroller';
 
 interface TradeGridProps {
   data: Array<{ item: Item }>;
-  isRight?: boolean;
   animateItems?: boolean;
   className?: string;
   customFirstItem?: React.ReactNode;
@@ -17,7 +16,6 @@ const OVERSCAN = 20;
 
 const TradeGrid = memo(function TradeGrid({
   data,
-  isRight = false,
   animateItems = false,
   className = '',
   customFirstItem,
@@ -59,22 +57,14 @@ const TradeGrid = memo(function TradeGrid({
     if (animateItems && !hasAnimated.current && index <= 14) {
       return (
         <div className="h-full w-full">
-          <ItemCard
-            key={`${itemData.item.title}-${itemData.item.rarity}-${isRight}`}
-            isRight={isRight}
-            item={itemData.item}
-          />
+          <ItemCard key={`${itemData.item.title}-${itemData.item.rarity}`} item={itemData.item} />
         </div>
       );
     }
 
     return (
       <div className="h-full w-full">
-        <ItemCard
-          key={`${itemData.item.title}-${itemData.item.rarity}-${isRight}`}
-          isRight={isRight}
-          item={itemData.item}
-        />
+        <ItemCard key={`${itemData.item.title}-${itemData.item.rarity}`} item={itemData.item} />
       </div>
     );
   };
@@ -85,7 +75,7 @@ const TradeGrid = memo(function TradeGrid({
       components={{
         Scroller: forwardRef<HTMLDivElement>(
           function TradeGridScroller(scrollerProps, scrollerRef) {
-            return <CustomScroller {...scrollerProps} ref={scrollerRef} isRight={isRight} />;
+            return <CustomScroller {...scrollerProps} ref={scrollerRef} />;
           }
         ),
       }}
