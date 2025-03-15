@@ -1,10 +1,15 @@
 import { Injectable } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
 import { Cron, CronExpression } from '@nestjs/schedule';
+import * as cheerio from 'cheerio';
 
 @Injectable()
 export class ScraperService {
   constructor(private prisma: PrismaService) {}
+
+  private getPage() {
+    cheerio.
+  }
 
   @Cron(CronExpression.EVERY_DAY_AT_MIDNIGHT)
   scrapePrices() {
