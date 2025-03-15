@@ -10,6 +10,27 @@ export interface ItemStyling {
 
 export const getItemCardStylings = (rarity: string): ItemStyling => {
   switch (rarity) {
+    case 'Unique':
+      return {
+        typeColor:
+          'bg-gradient-to-r text-transparent bg-clip-text from-[#A57C00] via-[#D4AF37] via-[#CFB53B] via-[#9A7D0A] to-[#B8860B]',
+        glowColors: [
+          '#A57C0000',
+          '#A57C00',
+          '#D4AF37',
+          '#B8860B',
+          '#CFB53B',
+          '#9A7D0A',
+          '#A57C0000',
+        ],
+        gradient: 'bg-gradient-to-tr from-[#A57C0090] via-[#D4AF3750] via-[#B8860B30] to-[#0A0C14]',
+        borderColor: 'border-[#A57C00]',
+        radialGradient:
+          'bg-[radial-gradient(circle,rgba(10,12,20,1)_0%,rgba(10,12,20,1)_40%,rgba(165,124,0,0.25)_100%)]',
+        primaryColor: '#A57C00',
+        primaryBg:
+          'bg-[radial-gradient(circle,rgba(165,124,0,0.05)_0%,rgba(10,12,20,1)_30%,rgba(10,12,20,1)_60%,rgba(165,124,0,0.2)_100%)]',
+      };
     case 'Chroma':
       return {
         typeColor:
