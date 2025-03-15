@@ -1,3 +1,5 @@
+import items from './items.json';
+
 export interface ClientData {
   variant: string;
   color: string;
@@ -14,241 +16,158 @@ export interface Item {
   rarity: string;
 }
 
-export const data: ClientData[] = [
-  {
-    variant: 'yellow',
-    color: '#E5C800',
+interface JsonItem {
+  id: string;
+  assetID: string;
+  displayName: string;
+  inGameName: string;
+  rarityId: string;
+  type: string;
+  year: number | null;
+  event: string | null;
+  chroma: boolean;
+  season: number | null;
+  image: string;
+  obtainable: boolean;
+}
+
+// Rarity mapping to use for identifying items by rarity
+const rarityMappings: Record<string, string> = {
+  '72df167b-8966-4220-a697-b8ac6f1b6a15': 'Ancient',
+  '7a2bbadd-b8cd-4826-bbab-b3a05f97d582': 'Christmas',
+  'a61e9e38-e6cf-4674-9dd0-794fd2a9af0e': 'Classic',
+  '10d6c050-8138-462e-bf80-f9c8477c063d': 'Common',
+  '92748ec5-729b-4f96-8fca-f868c14f9036': 'Godly',
+  '28e48f69-aa6a-474e-8240-194a5a5e1976': 'Halloween',
+  'ab521e09-ed47-4d57-af47-78614579c850': 'Legendary',
+  'a362fc4b-d267-417c-b85d-819c03e74acc': 'Rare',
+  'ffc388e1-b387-416e-84db-d278fcaaf5ab': 'Uncommon',
+  '33c890f4-0bf0-47ca-b8bd-68c4885d24b8': 'Unique',
+};
+
+// Color mapping for each rarity
+const colorMap: Record<string, { variant: string; color: string }> = {
+  Ancient: { variant: 'purple', color: '#9932CC' },
+  Christmas: { variant: 'red', color: '#D22730' },
+  Classic: { variant: 'gold', color: '#A57C00' },
+  Common: { variant: 'gray', color: '#C0C0C0' },
+  Godly: { variant: 'purple', color: '#5d3bb0' },
+  Halloween: { variant: 'orange', color: '#FF8C00' },
+  Legendary: { variant: 'red', color: '#8B0000' },
+  Rare: { variant: 'blue', color: '#4169E1' },
+  Uncommon: { variant: 'green', color: '#00FF7F' },
+  Unique: { variant: 'gold', color: '#A57C00' },
+  Vintage: { variant: 'gold', color: '#FFD700' },
+  Chroma: { variant: 'rainbow', color: '#FE02D3' },
+};
+
+// Define how many Vintage items we'll need
+const VINTAGE_COUNT = 10;
+// Number of items to include per rarity category
+const ITEMS_PER_RARITY = 15;
+
+// Helper to get client data from an item
+const createClientData = (item: JsonItem, forceRarity?: string): ClientData => {
+  // Determine rarity - check for Chroma items first
+  let rarityName: string;
+  if (forceRarity) {
+    rarityName = forceRarity;
+  } else if (item.chroma === true) {
+    rarityName = 'Chroma';
+  } else {
+    rarityName = rarityMappings[item.rarityId] || 'Common';
+  }
+
+  const { variant, color } = colorMap[rarityName] || colorMap.Common;
+
+  return {
+    variant,
+    color,
     item: {
-      id: 'icebreaker',
-      title: 'Icebreaker',
-      type: 'Knife',
-      price: 2.25,
-      image: '/images/knife.png',
-      quantity: 87,
-      rarity: 'Godly',
+      id: item.inGameName.toLowerCase().replace(/[^a-z0-9]/g, '-'),
+      title: item.displayName,
+      type: item.type,
+      price: parseFloat((Math.random() * 5 + 0.25).toFixed(2)),
+      image: item.image || '',
+      quantity: Math.floor(Math.random() * 100) + 10,
+      rarity: rarityName,
     },
-  },
-  {
-    variant: 'red',
-    color: '#D70308',
-    item: {
-      id: 'elderwood-scythe',
-      title: 'Elderwood Scythe',
-      type: 'Knife',
-      price: 3.5,
-      image: '/images/knife.png',
-      quantity: 34,
-      rarity: 'Ancient',
-    },
-  },
-  {
-    variant: 'purple',
-    color: '#7F41EB',
-    item: {
-      id: 'chroma-darkbringer',
-      title: 'Chroma Darkbringer',
-      type: 'Knife',
-      price: 4.75,
-      image: '/images/knife.png',
-      quantity: 92,
-      rarity: 'Chroma',
-    },
-  },
-  {
-    variant: 'orange',
-    color: '#F09535',
-    item: {
-      id: 'frostbite',
-      title: 'Frostbite',
-      type: 'Gun',
-      price: 1.75,
-      image: '/images/knife.png',
-      quantity: 15,
-      rarity: 'Rare',
-    },
-  },
-  {
-    variant: 'multi-color',
-    color:
-      'linear-gradient(-60deg, #0F121C00 0%, #D900001A 100%, #E0DA321A 100%, #01D8031A 100%, #00D0DA1A 100%, #3E0FD61A 100%, #DC06E01A 100%, #0F121C001A 100%, #0F121C00 0%)',
-    item: {
-      id: 'bioblade',
-      title: 'Bioblade',
-      type: 'Knife',
-      price: 0.75,
-      image: '/images/knife.png',
-      quantity: 73,
-      rarity: 'Common',
-    },
-  },
-  {
-    variant: 'pink',
-    color: '#FE02D3',
-    item: {
-      id: 'corrupt',
-      title: 'Corrupt',
-      type: 'Knife',
-      price: 5.25,
-      image: '/images/knife.png',
-      quantity: 45,
-      rarity: 'Corrupt',
-    },
-  },
-  {
-    variant: 'green',
-    color: '#00CB00',
-    item: {
-      id: 'america',
-      title: 'America',
-      type: 'Gun',
-      price: 3.25,
-      image: '/images/knife.png',
-      quantity: 28,
-      rarity: 'Vintage',
-    },
-  },
-  {
-    variant: 'aqua',
-    color: '#75FBFC',
-    item: {
-      id: 'luger',
-      title: 'Luger',
-      type: 'Gun',
-      price: 2.0,
-      image: '/images/knife.png',
-      quantity: 96,
-      rarity: 'Legendary',
-    },
-  },
-  {
-    variant: 'gray',
-    color: '#878787',
-    item: {
-      id: 'deathshard',
-      title: 'Deathshard',
-      type: 'Knife',
-      price: 1.5,
-      image: '/images/knife.png',
-      quantity: 61,
-      rarity: 'Rare',
-    },
-  },
-  {
-    variant: 'yellow',
-    color: '#E5C800',
-    item: {
-      id: 'prismatic',
-      title: 'Prismatic',
-      type: 'Knife',
-      price: 0.5,
-      image: '/images/knife.png',
-      quantity: 83,
-      rarity: 'Common',
-    },
-  },
-  {
-    variant: 'red',
-    color: '#D70308',
-    item: {
-      id: 'chroma-laser',
-      title: 'Chroma Laser',
-      type: 'Gun',
-      price: 4.25,
-      image: '/images/knife.png',
-      quantity: 12,
-      rarity: 'Chroma',
-    },
-  },
-  {
-    variant: 'purple',
-    color: '#7F41EB',
-    item: {
-      id: 'ghost',
-      title: 'Ghost',
-      type: 'Gun',
-      price: 3.75,
-      image: '/images/knife.png',
-      quantity: 67,
-      rarity: 'Unique',
-    },
-  },
-  {
-    variant: 'orange',
-    color: '#F09535',
-    item: {
-      id: 'tides',
-      title: 'Tides',
-      type: 'Knife',
-      price: 2.5,
-      image: '/images/knife.png',
-      quantity: 39,
-      rarity: 'Vintage',
-    },
-  },
-  {
-    variant: 'multi-color',
-    color:
-      'linear-gradient(0deg, rgba(15, 18, 28, 0.00) 8.05%, #D90000 24.95%, #E0DA32 35.74%, #01D803 44.55%, #00D0DA 54.2%, #3E0FD6 66.36%, #DC06E0 74.81%, rgba(15, 18, 28, 0.00) 91.95%)',
-    item: {
-      id: 'shark',
-      title: 'Shark',
-      type: 'Gun',
-      price: 1.25,
-      image: '/images/knife.png',
-      quantity: 54,
-      rarity: 'Rare',
-    },
-  },
-  {
-    variant: 'pink',
-    color: '#FE02D3',
-    item: {
-      id: 'seer',
-      title: 'Seer',
-      type: 'Knife',
-      price: 0.25,
-      image: '/images/knife.png',
-      quantity: 91,
-      rarity: 'Common',
-    },
-  },
-  {
-    variant: 'green',
-    color: '#00CB00',
-    item: {
-      id: 'chroma-gemstone',
-      title: 'Chroma Gemstone',
-      type: 'Gun',
-      price: 4.5,
-      image: '/images/knife.png',
-      quantity: 23,
-      rarity: 'Chroma',
-    },
-  },
-  {
-    variant: 'aqua',
-    color: '#75FBFC',
-    item: {
-      id: 'hallowscythe',
-      title: 'Hallowscythe',
-      type: 'Knife',
-      price: 3.0,
-      image: '/images/knife.png',
-      quantity: 76,
-      rarity: 'Ancient',
-    },
-  },
-  {
-    variant: 'gray',
-    color: '#878787',
-    item: {
-      id: 'heat',
-      title: 'Heat',
-      type: 'Gun',
-      price: 2.75,
-      image: '/images/knife.png',
-      quantity: 48,
-      rarity: 'Legendary',
-    },
-  },
+  };
+};
+
+// Filter to weapons only with images
+const filteredItems = (items as JsonItem[])
+  .filter((item) => item.type === 'Knife' || item.type === 'Gun')
+  .filter((item) => item.image && item.image.length > 0);
+
+// Group items by rarities
+const groupedItems: Record<string, JsonItem[]> = {};
+
+// Initialize arrays for each rarity
+const requiredRarities = [
+  'Unique',
+  'Godly',
+  'Ancient',
+  'Legendary',
+  'Rare',
+  'Uncommon',
+  'Common',
+  'Chroma',
 ];
+
+requiredRarities.forEach((rarity) => {
+  groupedItems[rarity] = [];
+});
+
+// Sort items into rarity groups
+filteredItems.forEach((item) => {
+  if (item.chroma) {
+    groupedItems['Chroma'].push(item);
+  } else {
+    const rarity = rarityMappings[item.rarityId] || 'Common';
+    if (groupedItems[rarity]) {
+      groupedItems[rarity].push(item);
+    }
+  }
+});
+
+// Create a collection for Vintage items (from Rare)
+const rareItems = groupedItems['Rare'];
+// Sort Rare items to find ones that can be Vintage
+groupedItems['Vintage'] = [];
+
+if (rareItems && rareItems.length > VINTAGE_COUNT) {
+  // Use some Rare items as Vintage (up to VINTAGE_COUNT)
+  groupedItems['Vintage'] = rareItems.slice(0, VINTAGE_COUNT);
+  // Remove those items from Rare
+  groupedItems['Rare'] = rareItems.slice(VINTAGE_COUNT);
+}
+
+// Create the final mock items array
+const mockItems: ClientData[] = [];
+
+// Add items for each rarity, limiting to ITEMS_PER_RARITY
+Object.entries(groupedItems).forEach(([rarity, items]) => {
+  // Limit items to ITEMS_PER_RARITY per category
+  const itemsToAdd = items.slice(0, ITEMS_PER_RARITY);
+
+  // If we don't have enough items, repeat some to reach the desired count
+  if (itemsToAdd.length < ITEMS_PER_RARITY && itemsToAdd.length > 0) {
+    const extraNeeded = ITEMS_PER_RARITY - itemsToAdd.length;
+    // Cycle through existing items until we reach the desired count
+    for (let i = 0; i < extraNeeded; i++) {
+      itemsToAdd.push(itemsToAdd[i % itemsToAdd.length]);
+    }
+  }
+
+  // Add items to the mock data
+  if (rarity === 'Vintage') {
+    // Special handling for Vintage items
+    mockItems.push(...itemsToAdd.map((item) => createClientData(item, 'Vintage')));
+  } else {
+    mockItems.push(...itemsToAdd.map((item) => createClientData(item)));
+  }
+});
+
+// Export the resulting data
+export const data: ClientData[] = mockItems;
