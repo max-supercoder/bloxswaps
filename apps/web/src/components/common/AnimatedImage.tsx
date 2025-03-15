@@ -51,7 +51,7 @@ const AnimatedImage = memo(
     containerClassName = '',
     animation = 'fade',
     prefetch = false,
-    shouldAnimate = true,
+    shouldAnimate = false,
     unoptimized = false,
   }: AnimatedImageProps) => {
     // Prefetch high quality version

@@ -13,9 +13,7 @@ export const SanityTable = (props: any) => {
   const t = props.node.table;
   return (
     <table className="table-fixed w-full border-collapse border border-slate-500 my-2 over:border-spacing-2">
-      {t?.rows.map((row: any, key: number) => (
-        <SanityTableRow key={key} row={row} />
-      ))}
+      {t?.rows.map((row: any, key: number) => <SanityTableRow key={key} row={row} />)}
     </table>
   );
 };

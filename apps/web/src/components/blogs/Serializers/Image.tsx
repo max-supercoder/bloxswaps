@@ -19,7 +19,7 @@ export default function Image(props: ImageSerializerProps) {
     sanity,
     'node' in props ? props.node : props
   ) as unknown as ImageProps;
-  const alt: string = 'node' in props ? props.node.alt ?? props.alt : props.alt;
+  const alt: string = 'node' in props ? (props.node.alt ?? props.alt) : props.alt;
   const caption: string = 'node' in props ? props.node.caption : '';
   const link: string = 'node' in props ? props.node.imageLink : '';
 

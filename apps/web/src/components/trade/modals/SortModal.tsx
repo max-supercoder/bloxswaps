@@ -1,13 +1,26 @@
 import { Button, Modal, ModalContent } from '@heroui/react';
 import SortModalItem from '@web/src/components/trade/modals/SortModalItem';
+import { SortOption } from '@web/src/stores/products';
 
 interface Props {
   onOpenChange: () => void;
   isDrawerOpened: boolean;
   onClose: () => void;
+  isRight: boolean | undefined;
+  sortOptions: SortOption[];
+  selectedSortId: string;
+  onSortChange: (option: SortOption) => void;
 }
 
-export default function SortModal({ onOpenChange, isDrawerOpened, onClose }: Props) {
+export default function SortModal({
+  onOpenChange,
+  isDrawerOpened,
+  onClose,
+  isRight,
+  sortOptions,
+  selectedSortId,
+  onSortChange,
+}: Props) {
   return (
     <Modal
       backdrop="blur"
@@ -25,9 +38,18 @@ export default function SortModal({ onOpenChange, isDrawerOpened, onClose }: Pro
       <ModalContent className="border-transparent outline-none !m-0 shadow-none bg-transparent">
         {/* <div className="w-full p-2 flex min-[912px]:hidden rounded-lg flex-col bg-neutral-900/75 h-screen items-center justify-end"> */}
         <div className="bg-zinc-950 h-fit w-full self-stretch flex-col justify-center items-center flex rounded-lg">
-          <SortModalItem title="Price: Highest First" />
-          <SortModalItem title="Price: Lowest First" />
-          <SortModalItem hideDivider={true} title="Price: Highest First" />
+          {sortOptions.map((option, index) => (
+            <SortModalItem
+              key={option.id}
+              hideDivider={index === sortOptions.length - 1}
+              isSelected={option.id === selectedSortId}
+              title={option.label}
+              onPress={() => {
+                onSortChange(option);
+                onClose();
+              }}
+            />
+          ))}
         </div>
         <Button
           className="gap-1.5 flex justify-center items-center p-4 mt-2 bg-zinc-950 w-full rounded-lg"

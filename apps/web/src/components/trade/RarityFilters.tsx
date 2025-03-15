@@ -1,9 +1,66 @@
 import { Accordion, AccordionItem, CheckboxGroup } from '@heroui/react';
 import RarityFilterItem from '@web/src/components/trade/RarityFilterItem';
-import { useState } from 'react';
+import { useProductsStore } from '@web/src/stores/products';
+import { useCallback, useEffect, useRef, useState } from 'react';
 
-export default function RarityFilters() {
-  const [selected, setSelected] = useState<string[]>([]);
+interface RarityFiltersProps {
+  isRight?: boolean;
+}
+
+export default function RarityFilters({ isRight = false }: RarityFiltersProps) {
+  // Subscribe to the relevant filters directly from the store
+  const rarityFilters = useProductsStore((state) =>
+    isRight ? state.filters.receive.rarity : state.filters.send.rarity
+  );
+
+  // Local state for selected values
+  const [selected, setSelected] = useState<string[]>(rarityFilters);
+
+  // Reference to prevent circular updates
+  const isUpdatingRef = useRef(false);
+
+  // Update local state when store changes
+  useEffect(() => {
+    if (isUpdatingRef.current) return;
+    setSelected(rarityFilters);
+  }, [rarityFilters]);
+
+  const handleRarityChange = useCallback(
+    (rarity: string[]) => {
+      // Set flag to prevent circular updates
+      isUpdatingRef.current = true;
+
+      // Update local state
+      setSelected(rarity);
+
+      // Get current filters
+      const currentFilters = useProductsStore.getState().filters;
+
+      // Create new filters object that only updates the relevant side
+      const newFilters = { ...currentFilters };
+
+      if (isRight) {
+        newFilters.receive = {
+          ...newFilters.receive,
+          rarity: rarity,
+        };
+      } else {
+        newFilters.send = {
+          ...newFilters.send,
+          rarity: rarity,
+        };
+      }
+
+      // Update store
+      useProductsStore.setState({ filters: newFilters });
+
+      // Reset flag
+      setTimeout(() => {
+        isUpdatingRef.current = false;
+      }, 0);
+    },
+    [isRight]
+  );
 
   const filterData = [
     {
@@ -65,7 +122,7 @@ export default function RarityFilters() {
               wrapper: 'flex flex-col gap-0',
             }}
             value={selected}
-            onValueChange={setSelected}
+            onValueChange={handleRarityChange}
           >
             {filterData.map((item, index) => (
               <RarityFilterItem

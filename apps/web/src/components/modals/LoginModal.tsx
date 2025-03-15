@@ -1,6 +1,14 @@
 'use client';
 
-import { Avatar, Button, Modal, ModalBody, ModalContent, ModalFooter, ModalHeader } from '@heroui/react';
+import {
+  Avatar,
+  Button,
+  Modal,
+  ModalBody,
+  ModalContent,
+  ModalFooter,
+  ModalHeader,
+} from '@heroui/react';
 import { useAuthStore } from '@web/src/stores/auth';
 import { motion } from 'framer-motion';
 import { ArrowRight, Copy, ExternalLink, LogOut, User, X } from 'lucide-react';
@@ -35,15 +43,15 @@ export default function LoginModal({ isOpen, onClose }: LoginModalProps) {
 
   const handleUsernameSubmit = async () => {
     if (!username.trim()) return;
-    
+
     try {
       // Set local loading state to show we're fetching
       setFetchingIdentity(true);
-      
+
       // Fetch the Roblox identity for confirmation
       const identity = await fetchRobloxIdentity(username);
       setUserIdentity(identity);
-      
+
       // Move to identity confirmation step instead of directly to verification
       setStep('confirm-identity');
     } catch (error) {
@@ -63,33 +71,33 @@ export default function LoginModal({ isOpen, onClose }: LoginModalProps) {
           username: data.username || username,
           displayName: data.displayName || username,
           avatarUrl: data.avatarUrl || '',
-          userId: data.userId || ''
+          userId: data.userId || '',
         };
       }
     } catch (error) {
       console.error('Error fetching Roblox identity:', error);
     }
-    
+
     // Return default values if API call fails
     return {
       username,
       displayName: username,
       avatarUrl: '',
-      userId: ''
+      userId: '',
     };
   }, []);
 
   // Once identity is confirmed, proceed to verification step
   const handleConfirmIdentity = async () => {
     if (!userIdentity) return;
-    
+
     try {
       // Get the passphrase now that user confirmed their identity
       await getPassphrase(userIdentity.username);
-      
+
       // Store the confirmed identity for later
       // We'll use it when logging in after verification
-      
+
       // Move to verification step
       setStep('verification');
     } catch (error) {
@@ -99,18 +107,18 @@ export default function LoginModal({ isOpen, onClose }: LoginModalProps) {
 
   const handleVerifyLogin = async () => {
     if (!userIdentity) return;
-    
+
     try {
       // First verify the passphrase on the profile
       const verification = await verifyLogin(userIdentity.username);
-      
+
       if (verification) {
         // Now complete the login with the full identity info
         const success = await setIdentity({
           username: userIdentity.username,
           displayName: userIdentity.displayName,
           userId: userIdentity.userId,
-          avatarUrl: userIdentity.avatarUrl
+          avatarUrl: userIdentity.avatarUrl,
         });
 
         if (success) {
@@ -153,21 +161,21 @@ export default function LoginModal({ isOpen, onClose }: LoginModalProps) {
   const passphraseWords = passphrase ? passphrase.split(' ') : [];
 
   return (
-    <Modal 
-      isOpen={isOpen} 
-      onClose={resetAndClose}
-      backdrop="blur"
-      placement="center"
+    <Modal
       hideCloseButton
+      backdrop="blur"
+      classNames={{
+        backdrop: 'bg-black/60 backdrop-blur-sm',
+        base: 'bg-gradient-to-bl from-black to-dark border border-slate-800 shadow-xl',
+        body: 'p-6',
+        header: 'border-b border-slate-700',
+        footer: 'border-t border-slate-700',
+      }}
       isDismissable={false}
       isKeyboardDismissDisabled={true}
-      classNames={{
-        backdrop: "bg-black/60 backdrop-blur-sm",
-        base: "bg-gradient-to-bl from-black to-dark border border-slate-800 shadow-xl",
-        body: "p-6",
-        header: "border-b border-slate-700",
-        footer: "border-t border-slate-700"
-      }}
+      isOpen={isOpen}
+      placement="center"
+      onClose={resetAndClose}
     >
       <ModalContent>
         <ModalHeader className="flex justify-between items-center">
@@ -175,30 +183,28 @@ export default function LoginModal({ isOpen, onClose }: LoginModalProps) {
             <SiRoblox className="h-6 w-6 text-[#fa4257]" />
             <span className="text-white font-bold text-lg">Login with Roblox</span>
           </div>
-          <Button 
-            isIconOnly 
-            variant="light" 
-            className="text-slate-400 hover:text-white" 
-            onPress={resetAndClose}
+          <Button
+            isIconOnly
             aria-label="Close"
+            className="text-slate-400 hover:text-white"
+            variant="light"
+            onPress={resetAndClose}
           >
             <X size={18} />
           </Button>
         </ModalHeader>
-        
+
         <ModalBody>
           {step === 'username' && (
-            <motion.div 
-              initial={{ opacity: 0, y: 10 }} 
+            <motion.div
               animate={{ opacity: 1, y: 0 }}
               className="flex flex-col gap-6"
+              initial={{ opacity: 0, y: 10 }}
             >
-              <p className="text-slate-300 text-sm">
-                Enter your Roblox username to continue
-              </p>
-              
+              <p className="text-slate-300 text-sm">Enter your Roblox username to continue</p>
+
               <div className="flex flex-col gap-2">
-                <label htmlFor="roblox-username" className="text-sm font-medium text-slate-300">
+                <label className="text-sm font-medium text-slate-300" htmlFor="roblox-username">
                   Roblox Username
                 </label>
                 <div className="relative">
@@ -206,14 +212,13 @@ export default function LoginModal({ isOpen, onClose }: LoginModalProps) {
                     <SiRoblox className="h-5 w-5" />
                   </div>
                   <input
-                    id="roblox-username"
-                    type="text"
+                    autoComplete="off"
                     className="w-full bg-black/30 border border-slate-700 rounded-lg py-3 pl-10 pr-4 text-white placeholder:text-slate-500 focus:border-[#fa4257] focus:outline-none focus:ring-1 focus:ring-[#fa4257]"
+                    id="roblox-username"
                     placeholder="Enter your username"
+                    type="text"
                     value={username}
                     onChange={(e) => setUsername(e.target.value)}
-                    autoComplete="off"
-                    autoFocus
                   />
                 </div>
               </div>
@@ -221,21 +226,18 @@ export default function LoginModal({ isOpen, onClose }: LoginModalProps) {
           )}
 
           {step === 'confirm-identity' && userIdentity && (
-            <motion.div 
-              initial={{ opacity: 0, y: 10 }} 
+            <motion.div
               animate={{ opacity: 1, y: 0 }}
               className="flex flex-col gap-6"
+              initial={{ opacity: 0, y: 10 }}
             >
               <div className="flex flex-col items-center gap-4">
-                <p className="text-slate-300 text-sm text-center">
-                  Is this your Roblox account?
-                </p>
-                
+                <p className="text-slate-300 text-sm text-center">Is this your Roblox account?</p>
+
                 <div className="flex flex-col items-center gap-4 bg-slate-800/30 p-6 rounded-lg border border-slate-700">
                   {/* User avatar */}
                   <div className="relative">
                     <Avatar
-                      src={userIdentity.avatarUrl}
                       alt={userIdentity.displayName || userIdentity.username}
                       className="w-24 h-24 border-4 border-[#fa4257]/20"
                       fallback={
@@ -243,9 +245,10 @@ export default function LoginModal({ isOpen, onClose }: LoginModalProps) {
                           <SiRoblox className="h-12 w-12 text-[#fa4257]" />
                         </div>
                       }
+                      src={userIdentity.avatarUrl}
                     />
                   </div>
-                  
+
                   {/* User info */}
                   <div className="flex flex-col items-center gap-1">
                     <h3 className="text-white font-bold text-lg">{userIdentity.displayName}</h3>
@@ -254,7 +257,7 @@ export default function LoginModal({ isOpen, onClose }: LoginModalProps) {
                       <p className="text-slate-500 text-xs">ID: {userIdentity.userId}</p>
                     )}
                   </div>
-                  
+
                   {/* View profile button */}
                   <Button
                     className="mt-2 bg-transparent border border-slate-700 text-slate-300 hover:bg-slate-800/50"
@@ -266,36 +269,43 @@ export default function LoginModal({ isOpen, onClose }: LoginModalProps) {
                 </div>
 
                 <p className="text-slate-300 text-sm text-center mt-2">
-                  Click "Yes, it's me" to continue or "No, try again" to enter a different username.
+                  Click &quot;Yes, it&apos;s me&quot; to continue or &quot;No, try again&quot; to
+                  enter a different username.
                 </p>
               </div>
             </motion.div>
           )}
 
           {step === 'verification' && (
-            <motion.div 
-              initial={{ opacity: 0, y: 10 }} 
+            <motion.div
               animate={{ opacity: 1, y: 0 }}
               className="flex flex-col gap-6"
+              initial={{ opacity: 0, y: 10 }}
             >
               <div className="flex flex-col gap-3">
                 <p className="text-slate-300 text-sm">
-                  To verify your account, please add the following passphrase to your Roblox profile:
+                  To verify your account, please add the following passphrase to your Roblox
+                  profile:
                 </p>
-                
+
                 <div className="relative">
-                  <div 
+                  <div
                     className="p-4 bg-slate-800/50 border border-slate-700 rounded-md flex flex-wrap gap-2 cursor-pointer"
+                    role="button"
+                    tabIndex={0}
                     onClick={copyPassphraseToClipboard}
+                    onKeyUp={() => {
+                      return false;
+                    }}
                   >
                     {passphraseWords.length > 0 ? (
                       passphraseWords.map((word, index) => (
                         <motion.span
                           key={index}
-                          initial={{ opacity: 0, scale: 0.8 }}
                           animate={{ opacity: 1, scale: 1 }}
-                          transition={{ delay: index * 0.05 }}
                           className="bg-gradient-to-r from-[#fa4257]/30 to-[#fa4257]/10 text-[#fa4257] px-2.5 py-1 rounded-md text-sm font-medium border border-[#fa4257]/20 shadow-sm"
+                          initial={{ opacity: 0, scale: 0.8 }}
+                          transition={{ delay: index * 0.05 }}
                         >
                           {word}
                         </motion.span>
@@ -303,21 +313,21 @@ export default function LoginModal({ isOpen, onClose }: LoginModalProps) {
                     ) : (
                       <div className="w-full flex gap-2 flex-wrap">
                         {[...Array(12)].map((_, index) => (
-                          <div 
+                          <div
                             key={index}
-                            className="h-8 bg-slate-700/30 animate-pulse rounded-md w-16" 
+                            className="h-8 bg-slate-700/30 animate-pulse rounded-md w-16"
                           />
                         ))}
                       </div>
                     )}
                   </div>
-                  
+
                   <Button
                     isIconOnly
+                    aria-label="Copy passphrase"
+                    className="absolute -top-2 -right-2 bg-[#fa4257] text-white shadow-md hover:bg-[#fa4257]/90 p-1.5 rounded-full"
                     variant="light"
                     onPress={copyPassphraseToClipboard}
-                    className="absolute -top-2 -right-2 bg-[#fa4257] text-white shadow-md hover:bg-[#fa4257]/90 p-1.5 rounded-full"
-                    aria-label="Copy passphrase"
                   >
                     {copiedToClipboard ? (
                       <span className="text-xs font-semibold">✓</span>
@@ -327,18 +337,16 @@ export default function LoginModal({ isOpen, onClose }: LoginModalProps) {
                   </Button>
                 </div>
               </div>
-              
+
               <div className="flex flex-col gap-3">
-                <p className="text-slate-300 text-sm font-medium">
-                  Instructions:
-                </p>
+                <p className="text-slate-300 text-sm font-medium">Instructions:</p>
                 <ol className="list-decimal list-inside text-slate-300 text-sm space-y-2 ml-1">
                   <li>Copy the passphrase above</li>
                   <li>Go to your Roblox profile</li>
                   <li>Paste it in your About section</li>
                   <li>Click verify below when complete</li>
                 </ol>
-                
+
                 <Button
                   className="mt-2 bg-transparent border border-slate-700 text-slate-300 hover:bg-slate-800/50"
                   endContent={<ExternalLink size={14} />}
@@ -349,39 +357,37 @@ export default function LoginModal({ isOpen, onClose }: LoginModalProps) {
               </div>
             </motion.div>
           )}
-          
-          {error && (
-            <p className="text-[#fa4257] text-sm mt-2">{error}</p>
-          )}
+
+          {error && <p className="text-[#fa4257] text-sm mt-2">{error}</p>}
         </ModalBody>
-        
+
         <ModalFooter>
           {step === 'username' && (
             <Button
+              fullWidth
               className="bg-btn-grad border-[#fa4257] border-1 text-white font-semibold"
+              endContent={<ArrowRight size={16} />}
               isLoading={isLoading || fetchingIdentity}
               onPress={handleUsernameSubmit}
-              endContent={<ArrowRight size={16} />}
-              fullWidth
             >
               Continue
             </Button>
           )}
-          
+
           {step === 'confirm-identity' && (
             <div className="w-full flex flex-col gap-2">
               <Button
+                fullWidth
                 className="bg-btn-grad border-[#fa4257] border-1 text-white font-semibold"
                 isLoading={isLoading}
                 onPress={handleConfirmIdentity}
-                fullWidth
               >
-                Yes, it's me
+                Yes, it&apos;s me
               </Button>
               <Button
-                variant="light"
                 className="text-slate-300"
                 endContent={<LogOut size={14} />}
+                variant="light"
                 onPress={() => {
                   setStep('username');
                   setUserIdentity(null);
@@ -395,17 +401,17 @@ export default function LoginModal({ isOpen, onClose }: LoginModalProps) {
           {step === 'verification' && (
             <div className="w-full flex flex-col gap-2">
               <Button
+                fullWidth
                 className="bg-btn-grad border-[#fa4257] border-1 text-white font-semibold"
                 isLoading={isLoading}
                 onPress={handleVerifyLogin}
-                fullWidth
               >
                 Verify Login
               </Button>
               <Button
+                className="text-slate-300"
                 variant="light"
                 onPress={() => setStep('confirm-identity')}
-                className="text-slate-300"
               >
                 Go Back
               </Button>
@@ -415,4 +421,4 @@ export default function LoginModal({ isOpen, onClose }: LoginModalProps) {
       </ModalContent>
     </Modal>
   );
-} 
+}

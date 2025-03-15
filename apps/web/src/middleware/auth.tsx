@@ -11,7 +11,7 @@ export function AuthMiddleware({ children }: { children: React.ReactNode }) {
 
   useEffect(() => {
     setLoading(true);
-    
+
     const timer = setTimeout(() => {
       if (!sessionCheckedRef.current && !isCheckingSession) {
         checkSession();
@@ -23,15 +23,15 @@ export function AuthMiddleware({ children }: { children: React.ReactNode }) {
 
   const checkSession = async () => {
     if (sessionCheckedRef.current || isCheckingSession) return;
-    
+
     setIsCheckingSession(true);
     sessionCheckedRef.current = true;
-    
+
     try {
       const response = await api.get('/auth/session');
-      
+
       const userData = response.data.data?.user || response.data.user;
-      
+
       if (userData && userData.id) {
         if (userData.robloxUsername && userData.robloxDisplayName && userData.robloxUserId) {
           setUser({
@@ -41,8 +41,7 @@ export function AuthMiddleware({ children }: { children: React.ReactNode }) {
             robloxUserId: userData.robloxUserId,
             roles: userData.roles || [],
           });
-        } 
-        else if (currentUser && currentUser.robloxUsername) {
+        } else if (currentUser && currentUser.robloxUsername) {
           setUser({
             id: userData.id,
             robloxUsername: currentUser.robloxUsername,
@@ -50,8 +49,7 @@ export function AuthMiddleware({ children }: { children: React.ReactNode }) {
             robloxUserId: currentUser.robloxUserId,
             roles: userData.roles || currentUser.roles || [],
           });
-        } 
-        else {
+        } else {
           setUser({
             id: userData.id,
             robloxUsername: userData.id,

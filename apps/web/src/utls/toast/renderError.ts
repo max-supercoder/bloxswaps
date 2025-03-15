@@ -19,6 +19,7 @@ export const renderToast = (
   toastFn(ToastComponent({ heading, description, type }), {
     ...BloxswapsToastConfig,
     toastId: `${type}-${Date.now()}`,
+    progressClassName: `Toastify__progress-bar--${type}`,
   });
 };
 

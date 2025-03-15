@@ -1,7 +1,8 @@
 import { Button, Modal, ModalBody, ModalContent, ModalHeader, Tab, Tabs } from '@heroui/react';
 import ItemCard from '@web/src/components/item/ItemCard';
 import { Item } from '@web/src/data/mockData';
-import { useProductsStore } from '@web/src/hooks/products';
+import { useAuthStore } from '@web/src/stores/auth';
+import { useProductsStore } from '@web/src/stores/products';
 import { TrendingUp } from 'lucide-react';
 import React, { Key, memo, useCallback, useMemo } from 'react';
 import { FaBoxOpen, FaTrash } from 'react-icons/fa';
@@ -58,11 +59,13 @@ const CartModal = memo(function CartModal({
   const {
     selectedSendItems,
     selectedReceiveItems,
-    removeItemFromReceiveItems,
-    removeItemFromSendItems,
+    removeItemFromSelectedSendItems,
+    removeItemFromSelectedReceiveItems,
     clearSelectedSendItems,
     clearSelectedReceiveItems,
   } = useProductsStore();
+
+  const { isAuthenticated } = useAuthStore();
 
   const [selectedTab, setSelectedTab] = React.useState<string | null>(null);
 
@@ -131,7 +134,7 @@ const CartModal = memo(function CartModal({
                 <ItemGrid
                   isRight={false}
                   items={selectedSendItems}
-                  onItemClick={removeItemFromSendItems}
+                  onItemClick={removeItemFromSelectedSendItems}
                 />
               ) : (
                 <EmptyState message="Add some items to your offer to start trading!" />
@@ -142,7 +145,7 @@ const CartModal = memo(function CartModal({
                 <ItemGrid
                   isRight={true}
                   items={selectedReceiveItems}
-                  onItemClick={removeItemFromReceiveItems}
+                  onItemClick={removeItemFromSelectedReceiveItems}
                 />
               ) : (
                 <EmptyState message="Choose the items you want to receive from us!" />
@@ -159,7 +162,9 @@ const CartModal = memo(function CartModal({
               Clear
             </Button>
             <Button
-              className="w-full bg-btn-grad text-white col-span-2 rounded-md"
+              className={`w-full bg-btn-grad text-white col-span-2 rounded-md ${
+                isAuthenticated ? 'bg-btn-grad' : 'bg-gray-500'
+              }`}
               onPress={onStartTrade}
             >
               <TrendingUp className="text-sm" />

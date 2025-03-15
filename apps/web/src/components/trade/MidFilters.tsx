@@ -3,10 +3,47 @@ import Logo3D from '@web/public/images/tradeArrows.png';
 import Logo from '@web/src/components/icons/Logo';
 import PriceSelector from '@web/src/components/trade/PriceSelector';
 import RarityFilters from '@web/src/components/trade/RarityFilters';
+import { DEFAULT_SORT_OPTION, useProductsStore } from '@web/src/stores/products';
 import { HelpCircle } from 'lucide-react';
 import Image from 'next/image';
+import { useMemo } from 'react';
 
 export default function MidFilters({ onStartTrade }: { onStartTrade: () => void }) {
+  const { setFilters, allReceiveItems } = useProductsStore();
+
+  // Calculate the highest price from receive items
+  const maxPrice = useMemo(() => {
+    if (!allReceiveItems || allReceiveItems.length === 0) {
+      return 100; // Default if no items
+    }
+
+    // Find the highest price
+    const highestPrice = allReceiveItems.reduce((max, item) => {
+      const price = item.item.price || 0;
+      return price > max ? price : max;
+    }, 0);
+
+    // Round up to nearest 1 and add a 20% buffer
+    return Math.ceil(highestPrice * 1.2);
+  }, [allReceiveItems]);
+
+  const handleResetFilters = () => {
+    // Get current filters to preserve the send side
+    const currentFilters = useProductsStore.getState().filters;
+
+    setFilters({
+      // Preserve send filters as we only want to reset receive side
+      send: currentFilters.send,
+      // Reset receive filters with proper maxPrice
+      receive: {
+        rarity: [],
+        price: { min: 0, max: maxPrice },
+        searchQuery: '',
+        sortBy: DEFAULT_SORT_OPTION,
+      },
+    });
+  };
+
   return (
     <div
       className="
@@ -53,7 +90,10 @@ export default function MidFilters({ onStartTrade }: { onStartTrade: () => void 
         {/* Filters Heading + Divider */}
         <div className="mt-5 flex items-center justify-between px-4 ">
           <p className="text-white text-xs font-bold ">Filter Items</p>
-          <Button className="px-[5px] py-[5px] min-w-[46px] h-fit bg-dark-red rounded-[3px] flex gap-1.5 justify-center items-center">
+          <Button
+            className="px-[5px] py-[5px] min-w-[46px] h-fit bg-dark-red rounded-[3px] flex gap-1.5 justify-center items-center"
+            onPress={handleResetFilters}
+          >
             <p className="text-white text-[10px] leading-3 font-semibold ">Reset</p>
           </Button>
         </div>
@@ -63,14 +103,15 @@ export default function MidFilters({ onStartTrade }: { onStartTrade: () => void 
         </div>
 
         <div className="w-full px-3             mt-4">
-          <PriceSelector highestPrice={100} />
+          <PriceSelector highestPrice={maxPrice} isRight={true} />
         </div>
 
         {/* SCROLLABLE AREA for the Rarity Filters */}
         <ScrollShadow hideScrollBar className="flex-1 min-h-0 px-3 pb-1">
-          <RarityFilters />
+          <RarityFilters isRight={true} />
         </ScrollShadow>
 
+        {/* 
         <div className="mt-auto bg-transparent w-full relative bg-gradient-to-t from-[#D7030852] to-transparent">
           <div className="h-full w-full">
             <Image
@@ -92,7 +133,7 @@ export default function MidFilters({ onStartTrade }: { onStartTrade: () => void 
               />
             </div>
           </div>
-        </div>
+        </div> */}
       </div>
     </div>
   );

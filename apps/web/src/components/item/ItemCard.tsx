@@ -2,7 +2,7 @@
 
 import Coin from '@web/src/components/icons/svgs/coin.svg';
 import { Item } from '@web/src/data/mockData';
-import { useProductsStore } from '@web/src/hooks/products';
+import { useProductsStore } from '@web/src/stores/products';
 import { getItemCardStylings } from '@web/src/utils/itemStyles';
 import { AnimatePresence } from 'framer-motion';
 import { LayersIcon } from 'lucide-react';
@@ -15,7 +15,7 @@ import ItemGlow from './itemGlow';
 
 const baseCardStyles = {
   base: 'relative group h-full w-full rounded-md transition-all duration-200 ease-in-out flex justify-start items-start py-[1.25px]',
-  right: 'pr-[1.25px]',
+  right: 'pr-[1.3px]',
   left: 'pl-[1.25px]',
 } as const;
 
@@ -133,8 +133,8 @@ export default memo(function ItemCard({ item, onClick, isInOffer, isRight = fals
   const {
     selectedReceiveItems,
     selectedSendItems,
-    removeItemFromSendItems,
-    removeItemFromReceiveItems,
+    removeItemFromSelectedSendItems,
+    removeItemFromSelectedReceiveItems,
     reduceSendItemQuantity,
     reduceReceiveItemQuantity,
     increaseReceiveItemQuantity,
@@ -145,11 +145,11 @@ export default memo(function ItemCard({ item, onClick, isInOffer, isRight = fals
 
   const handleRemoveItem = useCallback(() => {
     if (isRight) {
-      removeItemFromReceiveItems(item);
+      removeItemFromSelectedReceiveItems(item);
     } else {
-      removeItemFromSendItems(item);
+      removeItemFromSelectedSendItems(item);
     }
-  }, [isRight, item, removeItemFromReceiveItems, removeItemFromSendItems]);
+  }, [isRight, item, removeItemFromSelectedReceiveItems, removeItemFromSelectedSendItems]);
 
   const handleReduceQty = useCallback(() => {
     if (isRight) {
@@ -176,9 +176,9 @@ export default memo(function ItemCard({ item, onClick, isInOffer, isRight = fals
       }
 
       if (isRight && isInOffer) {
-        removeItemFromReceiveItems(item);
+        removeItemFromSelectedReceiveItems(item);
       } else if (!isRight && isInOffer) {
-        removeItemFromSendItems(item);
+        removeItemFromSelectedSendItems(item);
       }
     } else {
       onClick?.(item);
@@ -190,8 +190,8 @@ export default memo(function ItemCard({ item, onClick, isInOffer, isRight = fals
     addReceiveItem,
     item,
     addSendItem,
-    removeItemFromReceiveItems,
-    removeItemFromSendItems,
+    removeItemFromSelectedReceiveItems,
+    removeItemFromSelectedSendItems,
   ]);
 
   const cardClassName = useMemo(() => {

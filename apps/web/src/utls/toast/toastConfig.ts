@@ -12,7 +12,7 @@ export const BloxswapsToastConfig: ToastOptions = {
       : 'bottom-right',
   autoClose: 60000,
   theme: 'dark',
-  hideProgressBar: true,
+  hideProgressBar: false,
   closeOnClick: true,
   pauseOnHover: true,
   draggable: true,

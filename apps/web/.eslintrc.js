@@ -9,15 +9,16 @@ module.exports = {
     'plugin:react/recommended',
     'next/core-web-vitals',
 
-    // 4) Accessibility recommended rules
+    // 3) Accessibility recommended rules
     'plugin:jsx-a11y/recommended',
 
-    // 5) Prettier recommended to avoid conflicts with ESLint
-    'plugin:prettier/recommended',
+    // 4) Prettier should be last in the extends array
+    'prettier'
   ],
   plugins: [
     'react',
     'jsx-a11y',
+    'prettier',
     // If you want to automatically remove unused imports:
     // 'unused-imports',
   ],
@@ -25,21 +26,21 @@ module.exports = {
     // If you want typed linting for just this package, uncomment and customize:
     // project: './tsconfig.json',
     // tsconfigRootDir: __dirname,
-
     ecmaFeatures: {
       jsx: true,
     },
   },
   rules: {
+    // Add prettier rule
+    'prettier/prettier': ['error'],
+    
     // Next.js rule – disable if you don't have a /pages dir
     '@next/next/no-html-link-for-pages': 'off',
 
     // Next.js doesn't need React in scope for JSX
     'react/react-in-jsx-scope': 'off',
 
-    // **JSX Formatting & Style** (Prettier-friendly)
-    // Make sure you don't enable ESLint rules that Prettier already handles
-
+    // JSX Formatting & Style
     'react/jsx-sort-props': [
       'error',
       {
@@ -69,16 +70,11 @@ module.exports = {
     'react/jsx-curly-brace-presence': ['error', { props: 'never', children: 'never' }],
     'react/jsx-pascal-case': 'error',
 
-    // **React Hooks** correctness
+    // React Hooks correctness
     'react-hooks/rules-of-hooks': 'error',
     'react-hooks/exhaustive-deps': 'warn',
 
-    // **Accessibility** (jsx-a11y)
-    // Already enabled by 'plugin:jsx-a11y/recommended', but you can override:
-    // 'jsx-a11y/alt-text': 'error',
-    // 'jsx-a11y/anchor-is-valid': ['error', { ... }],
-
-    // **Optional**: If you want to enforce a max line length
+    // Max line length
     'max-len': [
       'error',
       {
@@ -89,9 +85,5 @@ module.exports = {
         ignoreRegExpLiterals: true,
       },
     ],
-
-    // **Unused Imports** if you installed 'unused-imports' plugin:
-    // 'unused-imports/no-unused-imports': 'error',
-    // 'unused-imports/no-unused-vars': ['warn', { argsIgnorePattern: '^_' }],
   },
-};
+}; 

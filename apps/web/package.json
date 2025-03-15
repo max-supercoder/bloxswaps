@@ -4,7 +4,8 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
-    "build": "next build",
+    "postinstall": "cd ../../packages/database && pnpm run db:generate",
+    "build": "cd ../../packages/database && pnpm run db:generate && cd ../../apps/web && next build",
     "start": "next start",
     "lint": "next lint",
     "lint:fix": "next lint --fix",

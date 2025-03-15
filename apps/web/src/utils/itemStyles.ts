@@ -56,7 +56,7 @@ export const getItemCardStylings = (rarity: string): ItemStyling => {
         gradient: 'bg-gradient-to-tr from-[#4169E190] via-[#0F121C] to-[#0F121C]',
         borderColor: 'border-[#4169E1]',
         radialGradient:
-          'bg-[radial-gradient(circle,_theme(colors.blue.500/0.15),_theme(colors.blue.900/0.05))]',
+          'bg-[radial-gradient(circle,_theme(colors.sky.500/0.15),_theme(colors.sky.900/0.05))]',
       };
     case 'Uncommon':
       return {

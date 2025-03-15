@@ -1,6 +1,6 @@
 import { Button } from '@heroui/react';
 import { Item } from '@web/src/data/mockData';
-import { useProductsStore } from '@web/src/hooks/products';
+import { useProductsStore } from '@web/src/stores/products';
 import { motion } from 'framer-motion';
 import { MinusIcon, PlusIcon, TrashIcon } from 'lucide-react';
 import { memo, useMemo } from 'react';
