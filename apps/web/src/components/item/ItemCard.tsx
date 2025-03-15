@@ -13,9 +13,7 @@ import ItemActions from './ItemActions';
 import ItemGlow from './itemGlow';
 
 const baseCardStyles = {
-  base: 'relative group h-full w-full rounded-md transition-all duration-200 ease-in-out flex justify-start items-start py-[1.25px]',
-  right: 'pr-[1.25px]',
-  left: 'pl-[1.25px]',
+  base: 'relative group h-full w-full rounded-md transition-all duration-200 ease-in-out flex justify-start items-start py-[1.25px] px-[1.25px]',
 } as const;
 
 const ItemRemoveButton = memo(function ItemRemoveButton({ onClick }: { onClick: () => void }) {
@@ -123,8 +121,6 @@ export default memo(function ItemCard({ item, onClick, isInOffer, isRight = fals
     [item.rarity]
   );
 
-  const mirrorClass = useMemo(() => (isRight ? 'scale-x-100' : '-scale-x-100'), [isRight]);
-
   const {
     selectedReceiveItems,
     selectedSendItems,
@@ -190,27 +186,23 @@ export default memo(function ItemCard({ item, onClick, isInOffer, isRight = fals
   ]);
 
   const cardClassName = useMemo(() => {
-    const baseClass = `${baseCardStyles.base} ${isRight ? baseCardStyles.left : baseCardStyles.right}`;
+    const baseClass = baseCardStyles.base;
     if (item.rarity === 'Chroma') {
       return `${baseClass} bg-[linear-gradient(to_top_right,#D900008C_0%,#E0DA328C_5%,#01D8038C_10%,#00D0DA8C_20%,#3E0FD68C_30%,#DC06E08C_60%,#DC06E026_100%)] rounded-md overflow-hidden hover:cursor-pointer`;
     }
     return `${baseClass} ${gradient} rounded-md overflow-hidden hover:cursor-pointer`;
-  }, [isRight, item.rarity, gradient]);
+  }, [item.rarity, gradient]);
 
   const imageClassName = useMemo(
     () =>
-      `transition-transform duration-300 ease-in-out group-hover:scale-110 ${
-        isRight ? 'group-hover:rotate-12' : 'group-hover:-rotate-12'
-      } object-cover absolute max-h-[100px] max-w-[100px]`,
-    [isRight]
+      `transition-transform duration-300 ease-in-out group-hover:scale-110 object-cover absolute max-h-[100px] max-w-[100px]`,
+    []
   );
 
   const glowClassName = useMemo(
     () =>
-      `absolute inset-0 transition-all duration-300 ease-in-out opacity-20 saturate-150 group-hover:opacity-50 ${radialGradient} ${
-        isRight ? 'group-hover:rotate-[180deg]' : 'group-hover:-rotate-180'
-      } group-hover:blur-md ${mirrorClass}`,
-    [isRight, mirrorClass, radialGradient]
+      `absolute inset-0 transition-all duration-300 ease-in-out opacity-20 saturate-150 group-hover:opacity-50 ${radialGradient} group-hover:blur-md group-hover:rotate-180`,
+    [radialGradient]
   );
 
   const shouldPrioritize = useMemo(() => {
@@ -240,13 +232,13 @@ export default memo(function ItemCard({ item, onClick, isInOffer, isRight = fals
           className={`relative rounded-md p-2 transition-all duration-200 ease-in-out h-full w-full ${primaryBg}`}
         >
           <div
-            className={`absolute inset-0 rounded-md opacity-50 group-hover:opacity-100 will-change-[opacity] ${radialGradient} ${mirrorClass} h-full w-full`}
+            className={`absolute inset-0 rounded-md opacity-50 group-hover:opacity-100 will-change-[opacity] ${radialGradient} h-full w-full`}
           />
           <div
-            className={`absolute inset-0 rounded-md opacity-0 group-hover:opacity-100 will-change-[opacity] bg-gradient-to-bl ${gradient} ${mirrorClass} h-full w-full`}
+            className={`absolute inset-0 rounded-md opacity-0 group-hover:opacity-100 will-change-[opacity] bg-gradient-to-bl ${gradient} h-full w-full`}
           />
           <div
-            className={`absolute inset-0 rounded-md opacity-65 group-hover:opacity-100 will-change-[opacity] ${gradient} ${mirrorClass} h-full w-full`}
+            className={`absolute inset-0 rounded-md opacity-65 group-hover:opacity-100 will-change-[opacity] ${gradient} h-full w-full`}
           />
 
           <div className="relative z-10 flex flex-col h-full w-full">
