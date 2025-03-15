@@ -78,7 +78,9 @@ const createClientData = (item: JsonItem, forceRarity?: string): ClientData => {
     rarityName = rarityMappings[item.rarityId] || 'Common';
   }
 
-  const { variant, color } = colorMap[rarityName] || colorMap.Common;
+  // Ensure we have a valid color mapping
+  const style = (colorMap[rarityName] || colorMap['Common']) as { variant: string; color: string };
+  const { variant, color } = style;
 
   return {
     variant,
@@ -122,7 +124,9 @@ requiredRarities.forEach((rarity) => {
 // Sort items into rarity groups
 filteredItems.forEach((item) => {
   if (item.chroma) {
-    groupedItems['Chroma'].push(item);
+    if (groupedItems['Chroma']) {
+      groupedItems['Chroma'].push(item);
+    }
   } else {
     const rarity = rarityMappings[item.rarityId] || 'Common';
     if (groupedItems[rarity]) {
@@ -156,7 +160,11 @@ Object.entries(groupedItems).forEach(([rarity, items]) => {
     const extraNeeded = ITEMS_PER_RARITY - itemsToAdd.length;
     // Cycle through existing items until we reach the desired count
     for (let i = 0; i < extraNeeded; i++) {
-      itemsToAdd.push(itemsToAdd[i % itemsToAdd.length]);
+      const indexToAdd = i % itemsToAdd.length;
+      const itemToAdd = itemsToAdd[indexToAdd];
+      if (itemToAdd) {
+        itemsToAdd.push(itemToAdd);
+      }
     }
   }
 
