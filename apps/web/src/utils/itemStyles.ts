@@ -52,7 +52,7 @@ export const getItemCardStylings = (rarity: string): ItemStyling => {
         primaryBg:
           'bg-[radial-gradient(circle,rgba(15,18,28,1)_0%,rgba(15,18,28,1)_50%,rgba(220,6,224,0.05)_100%)]',
       };
-    case 'Godly':
+    case 'Ancient':
       return {
         typeColor:
           'bg-gradient-to-r text-transparent bg-clip-text from-[#6a4aab] via-[#7952c2] to-[#5d4195]',
@@ -65,7 +65,7 @@ export const getItemCardStylings = (rarity: string): ItemStyling => {
         primaryBg:
           'bg-[radial-gradient(circle,rgba(10,12,20,1)_0%,rgba(10,12,20,1)_50%,rgba(93,59,176,0.15)_100%)]',
       };
-    case 'Ancient':
+    case 'Godly':
       return {
         typeColor:
           'bg-gradient-to-r text-transparent bg-clip-text from-[#800080] via-[#9932CC] to-[#9400D3]',
