@@ -18,7 +18,7 @@ const containerVariants = {
   },
   exit: {
     opacity: 0,
-    x: 20,
+    x: -20,
     transition: {
       type: 'tween',
       duration: 0.2,
@@ -96,7 +96,7 @@ const QuantityControls = memo(function QuantityControls({
 
 interface ItemActionsProps {
   item: Item;
-  isRight: boolean;
+  isRight?: boolean;
   onIncrease: () => void;
   onDecrease: () => void;
   onRemove: () => void;
@@ -104,7 +104,7 @@ interface ItemActionsProps {
 
 export default memo(function ItemActions({
   item,
-  isRight,
+  isRight = false,
   onIncrease,
   onDecrease,
   onRemove,
