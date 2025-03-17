@@ -161,8 +161,7 @@ export default memo(function SendTrade() {
       <div className="flex-shrink-0 hidden lg:flex">
         <OfferTradeCard {...offerCardProps} />
       </div>
-      <TradeView />
-      {/* {isAuthenticated ? <TradeView /> : <LogInView />} */}
+      {isAuthenticated ? <TradeView /> : <LogInView />}
     </div>
   );
 });
