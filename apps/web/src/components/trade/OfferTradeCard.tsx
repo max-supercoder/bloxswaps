@@ -251,6 +251,11 @@ export default memo(function OfferTradeCard({
     return items.reduce((acc, item) => acc + item.price * item.quantity, 0);
   }, [isRight, selectedReceiveItems, selectedSendItems]);
 
+  const totalQuantity = useMemo(() => {
+    const items = isRight ? selectedReceiveItems : selectedSendItems;
+    return items.reduce((acc, item) => acc + item.quantity, 0);
+  }, [isRight, selectedReceiveItems, selectedSendItems]);
+
   const headerContent = useMemo(
     () => (
       <div
@@ -263,14 +268,14 @@ export default memo(function OfferTradeCard({
           ? selectedReceiveItems.length > 0 && (
               <div className="h-5 w-5 flex items-center justify-center rounded-full bg-accent">
                 <p className="text-center text-white text-xs font-bold  flex items-center gap-1">
-                  {selectedReceiveItems.length}
+                  {totalQuantity}
                 </p>
               </div>
             )
           : selectedSendItems.length > 0 && (
               <div className="h-5 w-5 flex items-center justify-center rounded-full bg-accent">
                 <p className="text-center text-white text-xs font-bold  flex items-center gap-1">
-                  {selectedSendItems.length}
+                  {totalQuantity}
                 </p>
               </div>
             )}
@@ -313,11 +318,11 @@ export default memo(function OfferTradeCard({
         <Accordion
           isCompact
           className="px-0"
-          defaultExpandedKeys={['1']}
+          defaultExpandedKeys={[`${title}-${isRight}`]}
           style={{ paddingLeft: 0, paddingRight: 0 }}
         >
           <AccordionItem
-            key="1"
+            key={`${title}-${isRight}`}
             aria-label={title}
             classNames={{
               base: 'bg-dark rounded-b-md rounded-t-md min-[912px]:rounded-bl-0 min-[912px]:rounded-b-none min-[912px]:rounded-t-md px-0 relative',

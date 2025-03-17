@@ -16,18 +16,49 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
  */
 const bundleAnalyzerEnabled = env.ANALYZE === 'true';
 const config = withPlugins(
-  [[withBundleAnalyzer({ enabled: bundleAnalyzerEnabled })], withNextIntl(), withMDX()],
+  [withNextIntl(), withMDX(), [withBundleAnalyzer, { enabled: bundleAnalyzerEnabled }]],
   {
     reactStrictMode: true,
     experimental: { instrumentationHook: true, webpackBuildWorker: true, externalDir: true },
     transpilePackages: ['@packages/database'],
     images: {
-      remotePatterns: [{ protocol: 'https', hostname: 'cdn.sanity.io' }],
+      remotePatterns: [
+        { protocol: 'https', hostname: 'cdn.sanity.io' },
+        { protocol: 'https', hostname: 'tr.rbxcdn.com' },
+      ],
     },
 
     pageExtensions: ['js', 'jsx', 'mdx', 'ts', 'tsx'],
-    webpack: (webpackConfig, options) => {
-      if (options.isServer) webpackConfig.devtool = 'source-map';
+    webpack(webpackConfig) {
+      // Find and modify the SVG rule
+      const fileLoaderRule = webpackConfig.module.rules.find((rule) => rule.test?.test?.('.svg'));
+
+      if (fileLoaderRule) {
+        webpackConfig.module.rules.push(
+          // Use file loader for SVGs imported with ?url query
+          {
+            ...fileLoaderRule,
+            test: /\.svg$/i,
+            resourceQuery: /url/,
+          },
+          // Convert all other SVGs to React components
+          {
+            test: /\.svg$/i,
+            issuer: fileLoaderRule.issuer,
+            resourceQuery: { not: [/url/] },
+            use: [
+              {
+                loader: '@svgr/webpack',
+                options: { typescript: true, icon: true },
+              },
+            ],
+          }
+        );
+
+        // Modify the file loader rule to ignore SVGs
+        fileLoaderRule.exclude = /\.svg$/i;
+      }
+
       webpackConfig.resolve.extensions.push(
         '.mjs',
         '.js',
@@ -39,7 +70,7 @@ const config = withPlugins(
         '.mdx',
         '.json'
       );
-      webpackConfig.resolve.alias['@'] = path.resolve(__dirname, '.'); // If you've set an alias
+      webpackConfig.resolve.alias['@'] = path.resolve(__dirname, '.');
       webpackConfig.infrastructureLogging = {
         level: 'error',
       };

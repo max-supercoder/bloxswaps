@@ -1,22 +1,32 @@
 import { memo } from 'react';
 
 interface ItemGlowProps {
-  startColor: string;
-  midColor: string;
-  endColor: string;
+  colors: string[];
   scale?: number;
 }
 
-const ItemGlow = memo(function ItemGlow({
-  startColor,
-  midColor,
-  endColor,
-  scale = 1,
-}: ItemGlowProps) {
+const ItemGlow = memo(function ItemGlow({ colors, scale = 1 }: ItemGlowProps) {
   // Generate IDs once during initial render
   const uniqueId = Math.random().toString(36).substring(2, 11);
   const filterId = `filter-${uniqueId}`;
   const gradientId = `gradient-${uniqueId}`;
+
+  // Calculate stop positions for each color
+  const getGradientStops = () => {
+    return colors.map((color, index) => {
+      const offset = index / (colors.length - 1);
+      // First and last colors should be transparent
+      const isEndPoint = index === 0 || index === colors.length - 1;
+      return (
+        <stop
+          key={`${color}-${index}`}
+          offset={offset}
+          stopColor={color}
+          stopOpacity={isEndPoint ? '0' : '1'}
+        />
+      );
+    });
+  };
 
   return (
     <svg
@@ -59,9 +69,7 @@ const ItemGlow = memo(function ItemGlow({
           y1="-14.1909"
           y2="162.182"
         >
-          <stop stopColor={startColor} stopOpacity="0" />
-          <stop offset="0.505" stopColor={midColor} />
-          <stop offset="1" stopColor={endColor} stopOpacity="0" />
+          {getGradientStops()}
         </linearGradient>
       </defs>
     </svg>

@@ -21,7 +21,7 @@ export default function RarityFilterItem({
         }}
         value={name}
       >
-        {name}({count})
+        {name} ({count})
       </Checkbox>
       {!isLast && <div className="w-full h-[1px] bg-solid-grad" />}
     </>

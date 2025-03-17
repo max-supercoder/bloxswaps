@@ -10,13 +10,13 @@ interface IImportCard {
 }
 
 export default function ImportCard({ onClick }: IImportCard) {
-  const gradient = 'bg-gradient-to-tr from-bs-red/90 to-transparent';
+  const gradient = 'bg-gradient-to-tr from-bs-red/90 via-transparent to-black';
   const radialGradient = 'bg-radial-gradient-red/10';
   const glowColors = ['#FF0000', '#D70308', '#AA0000'];
   return (
     <div
       className={clsx(
-        'w-full h-full min-h-[147.99px] relative overflow-hidden rounded-md group py-[1.2px] pr-[1.2px]'
+        'w-full h-full min-h-[147.99px] relative overflow-hidden rounded-md group py-[1.25px] pl-[1.25px]'
       )}
       role="button"
       tabIndex={0}
@@ -58,12 +58,7 @@ export default function ImportCard({ onClick }: IImportCard) {
         />
 
         <div className="absolute inset-0 transition-all duration-300 ease-in-out opacity-5 group-hover:opacity-30 group-hover:-rotate-180 group-hover:blur-md -scale-x-100">
-          <ItemGlow
-            endColor={glowColors[2] ?? ''}
-            midColor={glowColors[1] ?? ''}
-            scale={0.8}
-            startColor={glowColors[0] ?? ''}
-          />
+          <ItemGlow colors={glowColors} scale={0.8} />
         </div>
       </div>
     </div>
