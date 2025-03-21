@@ -25,6 +25,13 @@ interface Item {
   RadioAngles?: ItemAngles;
 }
 
+function getItemRarity(item: Item): ItemRarity {
+  if (item.Rarity === 'Classic') {
+    return ItemRarity.VINTAGE;
+  }
+  return (item.Rarity.toUpperCase() as ItemRarity) || undefined;
+}
+
 async function main() {
   // Read JSON file
   const rawData = fs.readFileSync(
@@ -49,7 +56,7 @@ async function main() {
             !item.Image ||
             !item.ItemType ||
             !item.Rarity ||
-            !Object.values(ItemRarity).includes(item.Rarity.toUpperCase() as ItemRarity)
+            !getItemRarity(item)
           )
         )
     )
@@ -57,7 +64,7 @@ async function main() {
       return {
         inGameName: inGameName,
         displayName: item.ItemName,
-        rarity: item.Rarity.toUpperCase() as ItemRarity,
+        rarity: getItemRarity(item),
         assetId: item.ItemID.toString(),
         totalQuantity: 0, // Default value
         availableQuantity: 0, // Default value
