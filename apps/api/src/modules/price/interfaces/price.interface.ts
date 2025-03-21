@@ -1,5 +1,9 @@
+import { ItemRarity } from '@bloxswaps/database';
+
 export interface ScrapedPrice {
-  inGameName?: string;
-  itemType?: string;
+  displayName?: string;
+  type?: string;
   marketPrice?: number;
+  year?: number;
+  rarity: ItemRarity;
 }

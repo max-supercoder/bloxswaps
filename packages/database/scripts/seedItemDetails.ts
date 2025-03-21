@@ -38,9 +38,9 @@ async function main() {
   // const pets: Pet[] = jsonData.data.Pets;
 
   // Transform items data to match Prisma schema
-  const itemDetails = Object.values(items)
+  const itemDetails = Object.entries(items)
     .filter(
-      (item) =>
+      ([_, item]) =>
         !(
           !item.ItemName ||
           !item.ItemID ||
@@ -50,9 +50,9 @@ async function main() {
           !item.Year
         )
     )
-    .map((item) => {
+    .map(([inGameName, item]) => {
       return {
-        inGameName: item.ItemName,
+        inGameName: inGameName,
         displayName: item.ItemName,
         rarity: item.Rarity.toUpperCase() as ItemRarity,
         assetId: item.ItemID.toString(),
