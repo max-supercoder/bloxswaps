@@ -5,5 +5,6 @@ export interface ScrapedPrice {
   type?: string;
   marketPrice?: number;
   year?: number;
-  rarity: ItemRarity;
+  rarity?: ItemRarity;
+  chroma: boolean;
 }

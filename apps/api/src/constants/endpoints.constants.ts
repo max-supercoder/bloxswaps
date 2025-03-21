@@ -11,21 +11,56 @@ export const ROBLOX_USER_ID_LOOKUP_ENDPOINT = ROBLOX_USER_API_ROOT_ENDPOINT + 'u
 export const UNIQUES_ITEM_ENDPOINT = 'https://supremevaluelist.com/mm2/uniques.html';
 export const ANCIENTS_ITEM_ENDPOINT = 'https://supremevaluelist.com/mm2/ancients.html';
 export const VINTAGES_ITEM_ENDPOINT = 'https://supremevaluelist.com/mm2/vintages.html';
-export const CHROMAS_ITEM_ENDPOINT = 'https://supremevaluelist.com/mm2/chromas.html';
 export const GODLIES_ITEM_ENDPOINT = 'https://supremevaluelist.com/mm2/godlies.html';
 export const LEGENDARIES_ITEM_ENDPOINT = 'https://supremevaluelist.com/mm2/legendaries.html';
 export const RARES_ITEM_ENDPOINT = 'https://supremevaluelist.com/mm2/rares.html';
 export const UNCOMMONS_ITEM_ENDPOINT = 'https://supremevaluelist.com/mm2/uncommons.html';
 export const COMMONS_ITEM_ENDPOINT = 'https://supremevaluelist.com/mm2/commons.html';
+export const CHROMAS_ITEM_ENDPOINT = 'https://supremevaluelist.com/mm2/chromas.html';
 
-export const ITEM_ENDPOINTS_BY_RARITY = {
-  [ItemRarity.UNIQUE]: UNIQUES_ITEM_ENDPOINT,
-  [ItemRarity.ANCIENT]: ANCIENTS_ITEM_ENDPOINT,
-  [ItemRarity.VINTAGE]: VINTAGES_ITEM_ENDPOINT,
-  [ItemRarity.CHROMA]: CHROMAS_ITEM_ENDPOINT,
-  [ItemRarity.GODLY]: GODLIES_ITEM_ENDPOINT,
-  [ItemRarity.LEGENDARY]: LEGENDARIES_ITEM_ENDPOINT,
-  [ItemRarity.RARE]: RARES_ITEM_ENDPOINT,
-  [ItemRarity.UNCOMMON]: UNCOMMONS_ITEM_ENDPOINT,
-  [ItemRarity.COMMON]: COMMONS_ITEM_ENDPOINT,
-};
+export const ITEM_ENDPOINT_DETAILS = [
+  {
+    endpoint: UNIQUES_ITEM_ENDPOINT,
+    rarity: ItemRarity.UNIQUE,
+    chroma: false,
+  },
+  {
+    endpoint: ANCIENTS_ITEM_ENDPOINT,
+    rarity: ItemRarity.ANCIENT,
+    chroma: false,
+  },
+  {
+    endpoint: VINTAGES_ITEM_ENDPOINT,
+    rarity: ItemRarity.VINTAGE,
+    chroma: false,
+  },
+  {
+    endpoint: GODLIES_ITEM_ENDPOINT,
+    rarity: ItemRarity.GODLY,
+    chroma: false,
+  },
+  {
+    endpoint: LEGENDARIES_ITEM_ENDPOINT,
+    rarity: ItemRarity.LEGENDARY,
+    chroma: false,
+  },
+  {
+    endpoint: RARES_ITEM_ENDPOINT,
+    rarity: ItemRarity.RARE,
+    chroma: false,
+  },
+  {
+    endpoint: UNCOMMONS_ITEM_ENDPOINT,
+    rarity: ItemRarity.UNCOMMON,
+    chroma: false,
+  },
+  {
+    endpoint: COMMONS_ITEM_ENDPOINT,
+    rarity: ItemRarity.COMMON,
+    chroma: false,
+  },
+  {
+    endpoint: CHROMAS_ITEM_ENDPOINT,
+    chroma: true,
+  },
+];

@@ -2,7 +2,7 @@ import { Injectable } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
 import { Cron, CronExpression } from '@nestjs/schedule';
 import { ScrapedPrice } from './interfaces/price.interface';
-import { ITEM_ENDPOINTS_BY_RARITY } from 'src/constants/endpoints.constants';
+import { ITEM_ENDPOINT_DETAILS } from 'src/constants/endpoints.constants';
 import { PRICE_RANGES } from 'src/constants/price.constants';
 import { ItemRarity } from '@bloxswaps/database';
 import { Decimal } from '@bloxswaps/database/generated/client/runtime/library';
@@ -12,8 +12,16 @@ import * as cheerio from 'cheerio';
 export class ScraperService {
   constructor(private prisma: PrismaService) {}
 
-  private async getScrapedPrices([rarity, url]: [ItemRarity, string]): Promise<ScrapedPrice[]> {
-    const $ = await cheerio.fromURL(url);
+  private async getScrapedPrices({
+    endpoint,
+    rarity,
+    chroma,
+  }: {
+    endpoint: string;
+    rarity?: ItemRarity;
+    chroma: boolean;
+  }): Promise<ScrapedPrice[]> {
+    const $ = await cheerio.fromURL(endpoint);
 
     // Get all prices from items
     const { prices }: { prices: Partial<ScrapedPrice>[] } = $.extract({
@@ -27,6 +35,8 @@ export class ScraperService {
                 $(el)
                   .text()
                   .replace(/\(.*\)/, '') // Remove type if in brackets
+                  .replace(/\d{4}/, '') // Remove year if given
+                  .replace(/Chroma\s|(C\.)/, '') // Remove chroma indicators to get just the display name
                   .trim(), // Remove trailing whitespace
             },
             type: {
@@ -36,7 +46,7 @@ export class ScraperService {
                   .text()
                   .match(/\((.*?)\)/);
 
-                return (match && match[1]) ?? undefined;
+                return (match && match[1]) || undefined;
               },
             },
             marketPrice: {
@@ -58,7 +68,7 @@ export class ScraperService {
       ],
     });
 
-    return prices.map((price) => ({ ...price, rarity }));
+    return prices.map((price) => ({ ...price, rarity, chroma }));
   }
 
   private getPrices(marketPrice: number) {
@@ -78,16 +88,14 @@ export class ScraperService {
     // Get each page of scraped prices by rarity
     const scrapedPrices = (
       await Promise.all(
-        Object.entries(ITEM_ENDPOINTS_BY_RARITY).map((entry: [ItemRarity, string]) =>
-          this.getScrapedPrices(entry)
-        )
+        ITEM_ENDPOINT_DETAILS.map((endpointDetails) => this.getScrapedPrices(endpointDetails))
       )
     ).flat();
 
     // Match items in db with items in page
     await Promise.all(
       scrapedPrices.map(async (scrapedPrice) => {
-        const { displayName, marketPrice, type, year, rarity } = scrapedPrice;
+        const { displayName, marketPrice, type, year, rarity, chroma } = scrapedPrice;
 
         if (!marketPrice || !displayName) {
           console.log('Could not scrape the price for ' + displayName);
@@ -100,8 +108,14 @@ export class ScraperService {
             where: {
               displayName,
               type,
-              year,
               rarity,
+              chroma,
+              OR: [
+                {
+                  year: null,
+                },
+                { year },
+              ],
             },
             include: {
               prices: {
@@ -119,10 +133,12 @@ export class ScraperService {
               `Could not find matching item details record for scraped price ${JSON.stringify(scrapedPrice)}`
             );
           // If we find multiple items with matching details, raise an error
-          else if (matchingItems.length > 1)
+          else if (matchingItems.length > 1) {
+            console.log(matchingItems);
             throw new Error(
               `Found multiple matching item details for scraped price ${JSON.stringify(scrapedPrice)}. These are: ${matchingItems}`
             );
+          }
 
           // Otherwise, get the new proposed prices for this item
           const newPrices = this.getPrices(marketPrice);
