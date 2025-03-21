@@ -135,7 +135,7 @@ model ItemDetails {
   availableQuantity Int            @default(0) @map("available_quantity") // Total currently tradeable items (items that are not currently being traded by other users)
   type              String
   image             String
-  year              Int
+  year              Int?
   botInventories    BotInventory[]
   tradeItems        TradeItem[]
   prices            Price[]
