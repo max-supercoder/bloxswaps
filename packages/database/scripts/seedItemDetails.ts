@@ -42,12 +42,15 @@ async function main() {
     .filter(
       ([_, item]) =>
         !(
-          !item.ItemName ||
-          !item.ItemID ||
-          !item.Image ||
-          !item.ItemType ||
-          !item.Rarity ||
-          !item.Year
+          // Year can be undefined so don't check for this
+          (
+            !item.ItemName ||
+            !item.ItemID ||
+            !item.Image ||
+            !item.ItemType ||
+            !item.Rarity ||
+            !Object.values(ItemRarity).includes(item.Rarity.toUpperCase() as ItemRarity)
+          )
         )
     )
     .map(([inGameName, item]) => {
@@ -60,7 +63,8 @@ async function main() {
         availableQuantity: 0, // Default value
         type: item.ItemType,
         image: item.Image,
-        year: Number(item.Year),
+        year: Number(item.Year) || null,
+        chroma: item.Chroma,
       };
     });
 
