@@ -37,7 +37,6 @@ enum ItemRarity {
   UNIQUE
   ANCIENT
   VINTAGE
-  CHROMA
   GODLY
   LEGENDARY
   RARE
@@ -135,6 +134,7 @@ model ItemDetails {
   availableQuantity Int            @default(0) @map("available_quantity") // Total currently tradeable items (items that are not currently being traded by other users)
   type              String
   image             String
+  chroma            Boolean        @default(false)
   year              Int?
   botInventories    BotInventory[]
   tradeItems        TradeItem[]
