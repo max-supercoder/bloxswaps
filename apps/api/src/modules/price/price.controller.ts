@@ -10,6 +10,6 @@ export class PriceController {
   @Post('rescrape')
   @Roles(Role.ADMIN)
   private rescrape() {
-    this.scraperService.scrapePrices();
+    this.scraperService.scrapeAndUpdatePrices();
   }
 }

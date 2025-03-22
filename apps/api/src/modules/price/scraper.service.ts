@@ -1,17 +1,20 @@
 import { Injectable } from '@nestjs/common';
-import { PrismaService } from '../prisma/prisma.service';
 import { Cron, CronExpression } from '@nestjs/schedule';
-import { ScrapedPrice } from './interfaces/price.interface';
+import * as cheerio from 'cheerio';
+import { Decimal } from '@bloxswaps/database/generated/client/runtime/library';
+import { ItemRarity } from '@bloxswaps/database';
+import { PrismaService } from '../prisma/prisma.service';
 import { ITEM_ENDPOINT_DETAILS } from 'src/constants/endpoints.constants';
 import { PRICE_RANGES } from 'src/constants/price.constants';
-import { ItemRarity } from '@bloxswaps/database';
-import { Decimal } from '@bloxswaps/database/generated/client/runtime/library';
-import * as cheerio from 'cheerio';
+import { ScrapedPrice } from './interfaces/price.interface';
 
 @Injectable()
 export class ScraperService {
   constructor(private prisma: PrismaService) {}
 
+  /**
+   * Fetches and extracts item prices from a given webpage endpoint.
+   */
   private async getScrapedPrices({
     endpoint,
     rarity,
@@ -23,7 +26,6 @@ export class ScraperService {
   }): Promise<ScrapedPrice[]> {
     const $ = await cheerio.fromURL(endpoint);
 
-    // Get all prices from items
     const { prices }: { prices: Partial<ScrapedPrice>[] } = $.extract({
       prices: [
         {
@@ -44,14 +46,16 @@ export class ScraperService {
               value: (el) => {
                 const match = $(el)
                   .text()
-                  .match(/\((.*?)\)/);
-
-                return (match && match[1]) || undefined;
+                  .match(/\((.*?)\)/); // Get type from brackets
+                return match ? match[1] : undefined;
               },
             },
             marketPrice: {
               selector: '.itemvalue',
-              value: (el) => Number($(el).text().replaceAll(',', '')) || undefined, // Remove commas then parse to number, sometimes is NaN, in that case make undefined
+              value: (el) => {
+                const price = Number($(el).text().replaceAll(',', '')); // Remove commas then parse to number, is sometimes NaN
+                return isNaN(price) ? undefined : price;
+              },
             },
             year: {
               selector: '.itemorigin',
@@ -59,8 +63,7 @@ export class ScraperService {
                 const match = $(el)
                   .text()
                   .match(/(\d{4})/);
-
-                return (match && Number(match[1])) || undefined;
+                return match ? Number(match[1]) : undefined;
               },
             },
           },
@@ -71,9 +74,11 @@ export class ScraperService {
     return prices.map((price) => ({ ...price, rarity, chroma }));
   }
 
+  /**
+   * Calculates buy and sell prices based on market price.
+   */
   private getPrices(marketPrice: number) {
     const range = PRICE_RANGES.find(({ min, max }) => marketPrice >= min && marketPrice <= max);
-    // Fix prices here to 2 decimal places to avoid Postgres banker's rounding
     return range
       ? {
           buyPrice: new Decimal(marketPrice * range.buyMultiplier).toDP(2),
@@ -83,95 +88,86 @@ export class ScraperService {
       : undefined;
   }
 
+  /**
+   * Fetches matching item details from the database and the associated most recent prices.
+   */
+  private async getMatchAndPrices(scrapedPrice: ScrapedPrice) {
+    const { displayName, type, year, rarity, chroma } = scrapedPrice;
+
+    const matchingItems = await this.prisma.itemDetails.findMany({
+      where: {
+        displayName,
+        type,
+        rarity,
+        chroma,
+        OR: [{ year: null }, { year }],
+      },
+      include: {
+        prices: {
+          orderBy: { createdAt: 'desc' },
+          take: 1,
+        },
+      },
+    });
+
+    if (matchingItems.length === 0) {
+      throw new Error(`No matching item details found for: ${JSON.stringify(scrapedPrice)}`);
+    }
+    if (matchingItems.length > 1) {
+      console.log(matchingItems);
+      throw new Error(`Multiple matching items found: ${JSON.stringify(matchingItems)}`);
+    }
+
+    return { matchingItemDetails: matchingItems[0], mostRecentPrices: matchingItems[0].prices[0] };
+  }
+
+  /**
+   * Updates database prices based on scraped data.
+   */
+  private async updateFromScrapedPrice(scrapedPrice: ScrapedPrice) {
+    if (!scrapedPrice.marketPrice || !scrapedPrice.displayName) {
+      console.log(`Could not scrape price for: ${scrapedPrice.displayName}`);
+      return;
+    }
+
+    try {
+      const { matchingItemDetails, mostRecentPrices } = await this.getMatchAndPrices(scrapedPrice);
+      const newPrices = this.getPrices(scrapedPrice.marketPrice);
+
+      if (
+        newPrices &&
+        (!mostRecentPrices ||
+          !mostRecentPrices.marketPrice.equals(newPrices.marketPrice) ||
+          !mostRecentPrices.buyPrice.equals(newPrices.buyPrice) ||
+          !mostRecentPrices.sellPrice.equals(newPrices.sellPrice))
+      ) {
+        console.log(
+          `Updating price for ${JSON.stringify(scrapedPrice)}: Old - ${JSON.stringify(mostRecentPrices)}, New - ${JSON.stringify(newPrices)}`
+        );
+        await this.prisma.price.create({
+          data: { itemDetails: { connect: { id: matchingItemDetails.id } }, ...newPrices },
+        });
+      } else {
+        console.log(`Price unchanged for: ${JSON.stringify(scrapedPrice)}.`);
+      }
+    } catch (error) {
+      console.log(error);
+    }
+  }
+
+  /**
+   * Scrapes and updates prices every day at midnight or if triggered manually
+   */
   @Cron(CronExpression.EVERY_DAY_AT_MIDNIGHT)
-  async scrapePrices() {
-    // Get each page of scraped prices by rarity
+  async scrapeAndUpdatePrices() {
     const scrapedPrices = (
       await Promise.all(
         ITEM_ENDPOINT_DETAILS.map((endpointDetails) => this.getScrapedPrices(endpointDetails))
       )
     ).flat();
 
-    // Match items in db with items in page
     await Promise.all(
-      scrapedPrices.map(async (scrapedPrice) => {
-        const { displayName, marketPrice, type, year, rarity, chroma } = scrapedPrice;
-
-        if (!marketPrice || !displayName) {
-          console.log('Could not scrape the price for ' + displayName);
-          return;
-        }
-
-        try {
-          // Get the item from our database with matching details
-          const matchingItems = await this.prisma.itemDetails.findMany({
-            where: {
-              displayName,
-              type,
-              rarity,
-              chroma,
-              OR: [
-                {
-                  year: null,
-                },
-                { year },
-              ],
-            },
-            include: {
-              prices: {
-                orderBy: {
-                  createdAt: 'desc',
-                },
-                take: 1,
-              },
-            },
-          });
-
-          // If we can't find an item in our db with matching details, raise an error
-          if (!matchingItems.length)
-            throw new Error(
-              `Could not find matching item details record for scraped price ${JSON.stringify(scrapedPrice)}`
-            );
-          // If we find multiple items with matching details, raise an error
-          else if (matchingItems.length > 1) {
-            console.log(matchingItems);
-            throw new Error(
-              `Found multiple matching item details for scraped price ${JSON.stringify(scrapedPrice)}. These are: ${matchingItems}`
-            );
-          }
-
-          // Otherwise, get the new proposed prices for this item
-          const newPrices = this.getPrices(marketPrice);
-          const match = matchingItems[0];
-          const matchPrices = match.prices[0];
-
-          // Check if the new price is the same as the most price for the matched item details in the db
-          // If it is, add a new price, otherwise just use current price
-          if (
-            newPrices &&
-            (!matchPrices ||
-              !matchPrices.marketPrice.equals(newPrices.marketPrice) ||
-              !matchPrices.buyPrice.equals(newPrices.buyPrice) ||
-              !matchPrices.sellPrice.equals(newPrices.sellPrice))
-          ) {
-            console.log(
-              `Old price: ${JSON.stringify(matchPrices)}, new price: ${JSON.stringify(newPrices)}`
-            );
-            return await this.prisma.price.create({
-              data: {
-                itemDetailsId: match.id,
-                ...newPrices,
-              },
-            });
-          } else {
-            console.log(
-              `Price for ${JSON.stringify(scrapedPrice)} has not changed. Not adding new price.`
-            );
-          }
-        } catch (e) {
-          console.log(e);
-        }
-      })
+      scrapedPrices.map((scrapedPrice) => this.updateFromScrapedPrice(scrapedPrice))
     );
   }
 }
