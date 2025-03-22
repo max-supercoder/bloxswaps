@@ -33,9 +33,17 @@ enum TradeRole {
   RECEIVE
 }
 
-enum ItemCategory {
-  WEAPON
-  PET
+enum ItemRarity {
+  UNIQUE
+  ANCIENT
+  VINTAGE
+  GODLY
+  LEGENDARY
+  RARE
+  UNCOMMON
+  COMMON
+  CHRISTMAS
+  HALLOWEEN
 }
 
 // =========================================
@@ -68,12 +76,14 @@ model TradeItem {
 }
 
 model Price {
-  id          Int         @id @default(autoincrement())
-  createdAt   DateTime    @default(now()) @map("created_at")
-  marketPrice Decimal     @map("market_price") @db.Decimal(1000, 2)
-  buyPrice    Decimal     @map("buy_price") @db.Decimal(1000, 2) // Keep buy price as separate field for manual override
-  sellPrice   Decimal     @map("sell_price") @db.Decimal(1000, 2) // Keep sell price as separate field for manual override
-  tradeItems  TradeItem[]
+  id            Int         @id @default(autoincrement())
+  createdAt     DateTime    @default(now()) @map("created_at")
+  marketPrice   Decimal     @map("market_price") @db.Decimal(1000, 2)
+  buyPrice      Decimal     @map("buy_price") @db.Decimal(1000, 2) // Keep buy price as separate field for manual override
+  sellPrice     Decimal     @map("sell_price") @db.Decimal(1000, 2) // Keep sell price as separate field for manual override
+  itemDetailsId String      @map("item_details_id")
+  itemDetails   ItemDetails @relation(fields: [itemDetailsId], references: [id])
+  tradeItems    TradeItem[]
 
   @@map("price")
 }
@@ -117,14 +127,18 @@ model Passphrase {
 model ItemDetails {
   id                String         @id @default(cuid())
   inGameName        String         @unique @map("in_game_name")
-  displayName       String?        @map("display_name")
-  rarity            String?
-  category          ItemCategory
+  displayName       String         @map("display_name")
+  rarity            ItemRarity
   assetId           String         @map("asset_id")
   totalQuantity     Int            @default(0) @map("total_quantity") // Total quantity across all bots
   availableQuantity Int            @default(0) @map("available_quantity") // Total currently tradeable items (items that are not currently being traded by other users)
+  type              String
+  image             String
+  chroma            Boolean        @default(false)
+  year              Int?
   botInventories    BotInventory[]
-  tradeItem         TradeItem[]
+  tradeItems        TradeItem[]
+  prices            Price[]
 
   @@map("item_details")
 }
