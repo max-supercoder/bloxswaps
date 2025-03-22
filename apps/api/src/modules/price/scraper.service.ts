@@ -117,7 +117,6 @@ export class ScraperService {
       throw new Error(`No matching item details found for: ${JSON.stringify(scrapedPrice)}`);
     }
     if (matchingItems.length > 1) {
-      console.log(matchingItems);
       throw new Error(`Multiple matching items found: ${JSON.stringify(matchingItems)}`);
     }
 
