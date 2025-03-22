@@ -79,6 +79,8 @@ export class ScraperService {
    */
   private getPrices(marketPrice: number) {
     const range = PRICE_RANGES.find(({ min, max }) => marketPrice >= min && marketPrice <= max);
+
+    // Do DP conversion here to avoid Postgres Banker's rounding
     return range
       ? {
           buyPrice: new Decimal(marketPrice * range.buyMultiplier).toDP(2),
@@ -100,6 +102,7 @@ export class ScraperService {
         type,
         rarity,
         chroma,
+        // Year can sometimes be null for items grabbed from the API, so include this in db query
         OR: [{ year: null }, { year }],
       },
       include: {
@@ -134,6 +137,8 @@ export class ScraperService {
       const { matchingItemDetails, mostRecentPrices } = await this.getMatchAndPrices(scrapedPrice);
       const newPrices = this.getPrices(scrapedPrice.marketPrice);
 
+      // To update the price we must have new prices, and there must be either no existing prices
+      // or the existing prices must not be equal to the new prices.
       if (
         newPrices &&
         (!mostRecentPrices ||
