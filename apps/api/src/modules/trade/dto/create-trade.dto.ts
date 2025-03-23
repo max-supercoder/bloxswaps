@@ -15,6 +15,7 @@ export class TradeItemDto {
 }
 
 export class CreateTradeDto {
+  //The items the user gives us
   @Expose()
   @Type(() => TradeItemDto)
   @MaxLength(4, {
@@ -22,6 +23,8 @@ export class CreateTradeDto {
     message: 'Can only give a maximum of 4 items to trade',
   })
   giveItems: TradeItemDto[];
+
+  // The items the user receives
   @Expose()
   @Type(() => TradeItemDto)
   @MaxLength(4, {

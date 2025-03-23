@@ -1,9 +1,14 @@
 import { BadRequestException, Injectable } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
 import { CreateTradeDto, TradeItemDto } from './dto/create-trade.dto';
-import { ItemDetails } from '@bloxswaps/database';
+import { Prisma } from '@bloxswaps/database';
+import { Decimal } from '@bloxswaps/database/generated/client/runtime/library';
 
-type TradeMapEntry = TradeItemDto & { itemDetails: ItemDetails };
+type PricedItemDetails = Prisma.ItemDetailsGetPayload<{ include: { prices: true } }>;
+
+type TradeMapEntry = TradeItemDto & {
+  itemDetails: PricedItemDetails;
+};
 
 @Injectable()
 export class TradeService {
@@ -30,7 +35,10 @@ export class TradeService {
     return tradeItemDetails;
   }
 
-  private mapTradeItems(tradeItems: TradeItemDto[], itemDetails: ItemDetails[]): TradeMapEntry[] {
+  private mapTradeItems(
+    tradeItems: TradeItemDto[],
+    itemDetails: PricedItemDetails[]
+  ): TradeMapEntry[] {
     return tradeItems.map((tradeItem) => {
       const details = itemDetails.find((details) => details.id === tradeItem.id);
       if (!details) {
@@ -40,10 +48,7 @@ export class TradeService {
     });
   }
 
-  private checkAvailability({
-    quantity,
-    itemDetails,
-  }: TradeItemDto & { itemDetails: ItemDetails }) {
+  private checkAvailability({ quantity, itemDetails }: TradeMapEntry) {
     if (quantity > itemDetails.availableQuantity) {
       throw new BadRequestException(
         `An insufficient quantity of ${itemDetails.displayName} are available to fulfill your trade. There are currently ${itemDetails.availableQuantity} available`
@@ -51,12 +56,20 @@ export class TradeService {
     }
   }
 
-  private checkStockLimit({ quantity, itemDetails }: TradeItemDto & { itemDetails: ItemDetails }) {
+  private checkStockLimit({ quantity, itemDetails }: TradeMapEntry) {
     if (quantity + itemDetails.totalQuantity > itemDetails.stockLimit) {
       throw new BadRequestException(
         `Stock limit exceeded. A maximum of ${itemDetails.stockLimit - itemDetails.totalQuantity} ${itemDetails.displayName} are currently being accepted in trades`
       );
     }
+  }
+
+  private getPositionValue(items: TradeMapEntry[], price: 'buyPrice' | 'sellPrice') {
+    return items.reduce<Decimal>(
+      (accumulator, { quantity, itemDetails }) =>
+        accumulator.plus(quantity * itemDetails.prices[price]),
+      new Decimal(0)
+    );
   }
 
   async createTrade(createTradeDto: CreateTradeDto) {
@@ -87,6 +100,11 @@ export class TradeService {
     // Check that giving items would not exceed stock limits
     tradeMap.giveItems.forEach((receiveItem) => this.checkStockLimit(receiveItem));
 
-    return tradeMap;
+    // The items they give us, they give to us at our buy price
+    const giveItemsValue = this.getPositionValue(tradeMap.giveItems, 'buyPrice');
+    // The items we give them, we give them at our sell price
+    const receiveItemsValue = this.getPositionValue(tradeMap.receiveItems, 'sellPrice');
+
+    const netTradeValue = giveItemsValue.minus(receiveItemsValue);
   }
 }
