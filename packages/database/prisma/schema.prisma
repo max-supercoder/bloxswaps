@@ -106,7 +106,7 @@ model User {
   robloxUserId      String  @unique @map("roblox_user_id")
   robloxUsername    String  @map("roblox_username")
   robloxDisplayName String  @map("roblox_display_name")
-  siteBalance       Decimal @map("site_balance") @db.Decimal(1000, 2)
+  siteBalance       Decimal @default(0) @map("site_balance") @db.Decimal(1000, 2)
   roles             Role[]  @default([])
   Trade             Trade[]
 
