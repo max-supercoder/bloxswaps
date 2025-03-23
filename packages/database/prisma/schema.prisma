@@ -71,6 +71,7 @@ model TradeItem {
   Trade         Trade       @relation(fields: [tradeId], references: [id])
   priceId       Int         @map("price_id")
   price         Price       @relation(fields: [priceId], references: [id]) // Will be set when the trade item is created
+  stockLimit    Int?
 
   @@map("trade_item")
 }
