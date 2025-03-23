@@ -79,8 +79,8 @@ model Price {
   id            Int         @id @default(autoincrement())
   createdAt     DateTime    @default(now()) @map("created_at")
   marketPrice   Decimal     @map("market_price") @db.Decimal(1000, 2)
-  buyPrice      Decimal     @map("buy_price") @db.Decimal(1000, 2) // Keep buy price as separate field for manual override
-  sellPrice     Decimal     @map("sell_price") @db.Decimal(1000, 2) // Keep sell price as separate field for manual override
+  buyPrice      Decimal     @map("buy_price") @db.Decimal(1000, 2) // The price we buy the item from the user at. Keep buy price as separate field for manual override
+  sellPrice     Decimal     @map("sell_price") @db.Decimal(1000, 2) // The price we sell the item to the user at. Keep sell price as separate field for manual override
   itemDetailsId String      @map("item_details_id")
   itemDetails   ItemDetails @relation(fields: [itemDetailsId], references: [id])
   tradeItems    TradeItem[]
@@ -106,6 +106,7 @@ model User {
   robloxUserId      String  @unique @map("roblox_user_id")
   robloxUsername    String  @map("roblox_username")
   robloxDisplayName String  @map("roblox_display_name")
+  siteBalance       Decimal @map("site_balance") @db.Decimal(1000, 2)
   roles             Role[]  @default([])
   Trade             Trade[]
 
