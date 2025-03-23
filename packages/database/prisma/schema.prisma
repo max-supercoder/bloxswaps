@@ -71,7 +71,6 @@ model TradeItem {
   Trade         Trade       @relation(fields: [tradeId], references: [id])
   priceId       Int         @map("price_id")
   price         Price       @relation(fields: [priceId], references: [id]) // Will be set when the trade item is created
-  stockLimit    Int?
 
   @@map("trade_item")
 }
@@ -137,6 +136,7 @@ model ItemDetails {
   image             String
   chroma            Boolean        @default(false)
   year              Int?
+  stockLimit        Int            @map("stock_limit")
   botInventories    BotInventory[]
   tradeItems        TradeItem[]
   prices            Price[]
