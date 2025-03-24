@@ -19,7 +19,11 @@ const config = withPlugins(
   [withNextIntl(), withMDX(), [withBundleAnalyzer, { enabled: bundleAnalyzerEnabled }]],
   {
     reactStrictMode: true,
-    experimental: { webpackBuildWorker: true, externalDir: true },
+    experimental: {
+      webpackBuildWorker: true,
+      externalDir: true,
+      optimizeCss: true,
+    },
     transpilePackages: ['@packages/database'],
     images: {
       remotePatterns: [

@@ -54,6 +54,7 @@ const rubik = Rubik({
   subsets: ['latin'],
   variable: '--font-rubik',
   display: 'swap',
+  preload: true,
 });
 
 function LayoutSync({ locale, children }: LayoutSyncProps) {

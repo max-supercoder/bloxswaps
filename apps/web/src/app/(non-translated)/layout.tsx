@@ -13,8 +13,9 @@ import ClientComponent from './layoutClient';
 
 const rubik = Rubik({
   subsets: ['latin'],
-  variable: '--font-rubik', // Define a CSS variable for the font
+  variable: '--font-rubik',
   display: 'swap',
+  preload: true,
 });
 
 export async function generateMetadata(): Promise<Metadata> {
