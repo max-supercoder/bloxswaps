@@ -1,8 +1,10 @@
 import { BadRequestException, Injectable, InternalServerErrorException } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
 import { CreateTradeDto, TradeItemDto } from './dto/create-trade.dto';
-import { Prisma, TradeRole, User } from '@bloxswaps/database';
+import { Prisma, TradeRole, TradeStatus, User } from '@bloxswaps/database';
 import { Decimal } from '@bloxswaps/database/generated/client/runtime/library';
+import { subSeconds } from 'date-fns';
+import { TRADE_VALIDITY_TIMEOUT } from 'src/constants/trade.constants';
 
 type PricedItemDetails = Prisma.ItemDetailsGetPayload<{ include: { prices: true } }>;
 
@@ -143,7 +145,28 @@ export class TradeService {
     ]);
   }
 
+  private async userHasExistingTrade(user: User) {
+    const trade = await this.prisma.trade.findFirst({
+      where: {
+        userId: user.id,
+        status: TradeStatus.IN_PROGRESS,
+        createdAt: {
+          gt: subSeconds(new Date(), TRADE_VALIDITY_TIMEOUT),
+        },
+      },
+    });
+
+    return !!trade;
+  }
+
   async createTrade(args: CreateTradeDto, user: User) {
+    // Check that the user doesn't already have a trade ongoing
+    if (await this.userHasExistingTrade(user)) {
+      throw new BadRequestException(
+        'There is already a trade in progress. Cancel it to create a new trade'
+      );
+    }
+
     const giveItemIds = args.giveItems.map((item) => item.id);
     const receiveItemIds = args.receiveItems.map((item) => item.id);
 
