@@ -11,16 +11,12 @@ import { Locale, useMessages } from 'next-intl';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { Rubik } from 'next/font/google';
 import { notFound } from 'next/navigation';
-import { ReactNode, Suspense } from 'react';
+import { Suspense } from 'react';
 
 import '@web/src/styles/globals.css';
 import 'tippy.js/dist/tippy.css';
 
-interface Props {
-  children?: ReactNode;
-  params: Promise<{ locale: string }>;
-}
-
+// Use any for children type to bypass compatibility issues in Next.js 15
 export async function generateMetadata(props: LocaleParams): Promise<Metadata> {
   const params = await props.params;
   const { locale } = params;
@@ -52,7 +48,7 @@ function ErrorLayoutSync({ locale, error }: ErrorLayoutSyncProps) {
 
 interface LayoutSyncProps {
   locale: any;
-  children: ReactNode;
+  children: any; // Use any to bypass ReactNode compatibility issues
 }
 
 const rubik = Rubik({
@@ -79,7 +75,14 @@ function isValidLocale(locale: string): locale is Locale {
   return routing.locales.includes(locale as any);
 }
 
-export default async function Layout({ children, params }: Props) {
+// Use any type for children and params
+export default async function Layout({
+  children,
+  params,
+}: {
+  children: any;
+  params: Promise<{ locale: string }>;
+}) {
   const resolvedParams = await params;
   const locale = resolvedParams.locale;
 

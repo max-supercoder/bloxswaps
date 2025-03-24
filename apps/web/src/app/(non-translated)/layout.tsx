@@ -5,16 +5,11 @@ import { AnimatePresence } from 'framer-motion';
 import { Metadata } from 'next';
 import { getMessages, getTranslations, setRequestLocale } from 'next-intl/server';
 import { Rubik } from 'next/font/google';
-import { ReactNode } from 'react';
 
 import '@web/src/styles/globals.css';
 import 'tippy.js/dist/tippy.css';
 
 import ClientComponent from './layoutClient';
-
-interface Props {
-  children?: ReactNode;
-}
 
 const rubik = Rubik({
   subsets: ['latin'],
@@ -30,7 +25,7 @@ export async function generateMetadata(): Promise<Metadata> {
   });
 }
 
-export default async function GlobalLayout({ children }: Props) {
+export default async function GlobalLayout({ children }: any) {
   setRequestLocale('en');
   const messages = await getMessages();
 

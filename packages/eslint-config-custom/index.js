@@ -25,7 +25,6 @@ module.exports = {
     '@next/next/no-img-element': 'warn',
     'jsx-a11y/alt-text': 'warn',
     '@typescript-eslint/no-empty-interface': 'warn',
-    'turbo/no-undeclared-env-vars': 'warn',
     '@next/next/no-html-link-for-pages': 'off',
   },
   parser: '@typescript-eslint/parser',
