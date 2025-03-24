@@ -37,6 +37,16 @@ export class TradeService {
     return tradeItemDetails;
   }
 
+  private checkPricesExist(itemDetails: PricedItemDetails[]) {
+    itemDetails.forEach((itemDetail) => {
+      if (!itemDetail.prices.length) {
+        throw new BadRequestException(
+          `Could not fulfill trade because a price does not exist for ${itemDetail.displayName} (${itemDetail.type})`
+        );
+      }
+    });
+  }
+
   private mapTradeItems(
     tradeItems: TradeItemDto[],
     itemDetails: PricedItemDetails[]
@@ -53,7 +63,7 @@ export class TradeService {
   private checkAvailability({ quantity, itemDetails }: TradeMapEntry) {
     if (quantity > itemDetails.availableQuantity) {
       throw new BadRequestException(
-        `An insufficient quantity of ${itemDetails.displayName} are available to fulfill your trade. There are currently ${itemDetails.availableQuantity} available`
+        `An insufficient quantity of ${itemDetails.displayName} (${itemDetails.type}) are available to fulfill your trade. There are currently ${itemDetails.availableQuantity} available`
       );
     }
   }
@@ -61,7 +71,7 @@ export class TradeService {
   private checkStockLimit({ quantity, itemDetails }: TradeMapEntry) {
     if (quantity + itemDetails.totalQuantity > itemDetails.stockLimit) {
       throw new BadRequestException(
-        `Stock limit exceeded. A maximum of ${itemDetails.stockLimit - itemDetails.totalQuantity} ${itemDetails.displayName} are currently being accepted in trades`
+        `Stock limit exceeded. A maximum of ${itemDetails.stockLimit - itemDetails.totalQuantity} ${itemDetails.displayName} (${itemDetails.type}) are currently being accepted in trades`
       );
     }
   }
@@ -69,7 +79,7 @@ export class TradeService {
   private getPositionValue(items: TradeMapEntry[], price: 'buyPrice' | 'sellPrice') {
     return items.reduce<Decimal>(
       (accumulator, { quantity, itemDetails }) =>
-        accumulator.plus(quantity * itemDetails.prices[price]),
+        accumulator.plus(itemDetails.prices[0][price].times(quantity)),
       new Decimal(0)
     );
   }
@@ -156,6 +166,9 @@ export class TradeService {
       this.getItemDetails(receiveItemIds),
     ]);
 
+    this.checkPricesExist(giveTradeDetails);
+    this.checkPricesExist(receiveTradeDetails);
+
     // Map trade items with their details
     const tradeMap: TradeMap = {
       giveItems: this.mapTradeItems(args.giveItems, giveTradeDetails),
@@ -181,6 +194,8 @@ export class TradeService {
 
     // Get the users site balance if the trade executed
     const siteBalanceAfterTrade = siteBalance.plus(netTradeValue);
+
+    console.log(siteBalanceAfterTrade, netTradeValue, giveItemsValue, receiveItemsValue);
 
     // If they can't pay for the trade
     if (siteBalanceAfterTrade.lessThan(0)) {

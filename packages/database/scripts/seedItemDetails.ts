@@ -72,6 +72,7 @@ async function main() {
         image: item.Image,
         year: Number(item.Year) || null,
         chroma: item.Chroma,
+        stockLimit: 10,
       };
     });
 
