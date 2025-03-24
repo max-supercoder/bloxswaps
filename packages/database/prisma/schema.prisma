@@ -54,7 +54,7 @@ model Trade {
   id        Int         @id @default(autoincrement())
   userId    String
   user      User        @relation(fields: [userId], references: [id])
-  status    TradeStatus
+  status    TradeStatus @default(IN_PROGRESS)
   items     TradeItem[]
   createdAt DateTime    @default(now()) @map("created_at") // When the trade was created from the front-end
 
