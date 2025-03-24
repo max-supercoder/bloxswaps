@@ -8,7 +8,7 @@ import generateSEO from '@web/src/utls/seo';
 import clsx from 'clsx';
 import { Metadata } from 'next';
 import { useMessages } from 'next-intl';
-import { getTranslations, unstable_setRequestLocale } from 'next-intl/server';
+import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { Rubik } from 'next/font/google';
 import { ReactNode, Suspense } from 'react';
 
@@ -19,7 +19,13 @@ interface Props extends LocaleParams {
   children?: ReactNode;
 }
 
-export async function generateMetadata({ params: { locale } }: LocaleParams): Promise<Metadata> {
+export async function generateMetadata(props: LocaleParams): Promise<Metadata> {
+  const params = await props.params;
+
+  const {
+    locale
+  } = params;
+
   const t = await getTranslations({ locale });
   return generateSEO({
     title: t('PAGES.SEO.DEFAULT.TITLE'),
@@ -70,8 +76,18 @@ function LayoutSync({ locale, children }: LayoutSyncProps) {
   );
 }
 
-export default async function GlobalLayout({ children, params: { locale } }: Props) {
-  unstable_setRequestLocale(locale);
+export default async function GlobalLayout(props: Props) {
+  const params = await props.params;
+
+  const {
+    locale
+  } = params;
+
+  const {
+    children
+  } = props;
+
+  setRequestLocale(locale);
 
   const dir = locale === 'ar' ? 'rtl' : 'ltr';
 

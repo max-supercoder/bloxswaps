@@ -4,7 +4,6 @@ import { routing } from './i18n/routing';
 export default createMiddleware(routing);
 
 export const config = {
-  // Match all pathnames except for
-  // - /api, /_next, /_vercel, /favicon.ico, etc.
-  matcher: ['/((?!api|_next|_vercel|.*\\..*).*)'],
+  // This pattern has better compatibility with Next.js 15
+  matcher: ['/((?!api|_next|_vercel\\..*).*)']
 };

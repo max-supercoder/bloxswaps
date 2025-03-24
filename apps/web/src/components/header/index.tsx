@@ -6,7 +6,7 @@ import HamburgerMenu from '@web/src/components/icons/svgs/menu.svg';
 import ModalContainer from '@web/src/components/modal/ModalContainer';
 import CodeRedemptionModal from '@web/src/components/modals/CodeRedemptionModal';
 import Image from 'next/image';
-import { useCallback, useState } from 'react';
+import { useCallback, useState, type JSX } from 'react';
 
 import { useAuthStore } from '@web/src/stores/auth';
 import { Sparkles, X } from 'lucide-react';

@@ -2,7 +2,7 @@
 
 import { joinClasses } from '@web/src/utls/joinClasses';
 import Link from 'next/link';
-import { memo } from 'react';
+import { memo, type JSX } from 'react';
 
 interface Props {
   item: {

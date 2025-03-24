@@ -12,7 +12,8 @@ export async function generateMetadata(): Promise<Metadata> {
   });
 }
 
-const Index = async ({ searchParams }: { searchParams: { topic: string } }) => {
+const Index = async (props: { searchParams: Promise<{ topic: string }> }) => {
+  const searchParams = await props.searchParams;
   unstable_setRequestLocale('en');
   const topics = await getTopics();
   const list = await getBlogList({
