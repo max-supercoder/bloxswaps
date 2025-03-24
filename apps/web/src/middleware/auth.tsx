@@ -22,6 +22,7 @@ export function AuthMiddleware({ children }: { children: React.ReactNode }) {
   }, []);
 
   const checkSession = async () => {
+    if (!currentUser) return setLoading(false);
     if (sessionCheckedRef.current || isCheckingSession) return;
 
     setIsCheckingSession(true);
