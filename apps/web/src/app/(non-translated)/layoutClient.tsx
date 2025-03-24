@@ -4,12 +4,11 @@ import Providers from '@web/src/app/(non-translated)/providers';
 import Analytics from '@web/src/components/analytics';
 import Header from '@web/src/components/header';
 import { AbstractIntlMessages } from 'next-intl';
-import { ReactNode } from 'react';
 import { SWRConfig } from 'swr';
 
 interface Props {
   messages: AbstractIntlMessages;
-  children: ReactNode;
+  children: any;
 }
 
 export default function RootLayout({ children, messages }: Props) {

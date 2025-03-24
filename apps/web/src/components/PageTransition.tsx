@@ -1,10 +1,9 @@
 'use client';
 
 import { AnimatePresence, motion } from 'framer-motion';
-import { ReactNode } from 'react';
 
 interface PageTransitionProps {
-  children: ReactNode;
+  children: any;
   isPresent?: boolean;
 }
 

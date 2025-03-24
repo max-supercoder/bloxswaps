@@ -1,7 +1,7 @@
 'use client';
 
-import { hydrate } from '@web/src/utls/hydrate';
-import { useEffect } from 'react';
+import { hydrate } from '@web/src/utils/hydrate';
+import { useEffect, type JSX } from 'react';
 
 const ToastClient = (): JSX.Element => {
   useEffect(() => {

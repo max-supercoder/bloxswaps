@@ -2,18 +2,8 @@
 module.exports = {
   // Do NOT set root: true here if you're extending a root monorepo config
   extends: [
-    // 1) Inherit from your root config
-    '../../.eslintrc.js',
-
-    // 2) React + Next.js recommended rules
-    'plugin:react/recommended',
-    'next/core-web-vitals',
-
-    // 3) Accessibility recommended rules
-    'plugin:jsx-a11y/recommended',
-
-    // 4) Prettier should be last in the extends array
-    'prettier'
+    // 1) Inherit from custom ESLint config
+    'eslint-config-custom',
   ],
   plugins: [
     'react',
@@ -33,7 +23,7 @@ module.exports = {
   rules: {
     // Add prettier rule
     'prettier/prettier': ['error'],
-    
+
     // Next.js rule – disable if you don't have a /pages dir
     '@next/next/no-html-link-for-pages': 'off',
 
@@ -86,4 +76,4 @@ module.exports = {
       },
     ],
   },
-}; 
+};

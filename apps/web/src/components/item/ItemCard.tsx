@@ -7,7 +7,7 @@ import { getItemCardStylings } from '@web/src/utils/itemStyles';
 import { AnimatePresence } from 'framer-motion';
 import { LayersIcon } from 'lucide-react';
 import NextImage from 'next/image';
-import { memo, useCallback, useMemo } from 'react';
+import { useCallback, useMemo } from 'react';
 import { MdRemoveShoppingCart } from 'react-icons/md';
 import ItemActions from './ItemActions';
 import ItemGlow from './itemGlow';
@@ -16,7 +16,7 @@ const baseCardStyles = {
   base: 'relative group h-full w-full rounded-md transition-all duration-200 ease-in-out flex justify-start items-start py-[1.25px] pr-[1.25px]',
 } as const;
 
-const ItemRemoveButton = memo(function ItemRemoveButton({ onClick }: { onClick: () => void }) {
+const ItemRemoveButton = function ItemRemoveButton({ onClick }: { onClick: () => void }) {
   return (
     <button
       className="absolute inset-0 rounded-md z-50 h-full w-full opacity-0 hover:opacity-100 will-change-[opacity] transition-all duration-200 ease-in-out backdrop-blur-sm flex flex-col justify-center items-center cursor-pointer"
@@ -31,8 +31,9 @@ const ItemRemoveButton = memo(function ItemRemoveButton({ onClick }: { onClick: 
       <p className="text-red-500 text-sm">Remove</p>
     </button>
   );
-});
-const ItemQuantity = memo(function ItemQuantity({
+};
+
+const ItemQuantity = function ItemQuantity({
   quantity,
   isInOffer,
 }: {
@@ -47,9 +48,9 @@ const ItemQuantity = memo(function ItemQuantity({
       </div>
     </div>
   );
-});
+};
 
-const CoinIcon = memo(function CoinIcon() {
+const CoinIcon = function CoinIcon() {
   return (
     <NextImage
       alt="coin"
@@ -61,26 +62,26 @@ const CoinIcon = memo(function CoinIcon() {
       width={14}
     />
   );
-});
+};
 
-const ItemPrice = memo(function ItemPrice({ price }: { price: number }) {
+const ItemPrice = function ItemPrice({ price }: { price: number }) {
   return (
     <p className="font-medium text-white text-xs md:text-sm inline-flex items-center gap-0.5 ">
       <CoinIcon />
       {price.toFixed(2)}
     </p>
   );
-});
+};
 
-const OfferPrice = memo(function OfferPrice({ price }: { price: number }) {
+const OfferPrice = function OfferPrice({ price }: { price: number }) {
   return (
     <div className="grid gap-0.5 p-1 place-items-start text-start">
       <ItemPrice price={price} />
     </div>
   );
-});
+};
 
-const ItemDetails = memo(function ItemDetails({
+const ItemDetails = function ItemDetails({
   type,
   title,
   price,
@@ -106,7 +107,7 @@ const ItemDetails = memo(function ItemDetails({
       <ItemPrice price={price} />
     </div>
   );
-});
+};
 
 interface IItemCard {
   item: Item;
@@ -115,7 +116,7 @@ interface IItemCard {
   isRight?: boolean;
 }
 
-export default memo(function ItemCard({ item, onClick, isInOffer, isRight = false }: IItemCard) {
+export default function ItemCard({ item, onClick, isInOffer, isRight = false }: IItemCard) {
   const { gradient, radialGradient, typeColor, glowColors, primaryBg } = useMemo(
     () => getItemCardStylings(item.rarity),
     [item.rarity]
@@ -299,4 +300,4 @@ export default memo(function ItemCard({ item, onClick, isInOffer, isRight = fals
       </AnimatePresence>
     </div>
   );
-});
+}

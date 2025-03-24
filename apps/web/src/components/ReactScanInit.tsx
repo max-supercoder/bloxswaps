@@ -1,6 +1,5 @@
 'use client';
 
-import React from 'react';
 import { scan } from 'react-scan';
 
 if (
@@ -14,6 +13,6 @@ if (
   });
 }
 
-export function ReactScanInit(): React.ReactNode {
+export function ReactScanInit(): JSX.Element | null {
   return null;
 }

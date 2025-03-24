@@ -1,5 +1,3 @@
-import { ReactNode } from 'react';
-
-export default function RootLayout(props: { children: ReactNode }) {
+export default function RootLayout(props: { children: any }) {
   return props.children;
 }

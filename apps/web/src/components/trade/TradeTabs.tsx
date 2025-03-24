@@ -1,13 +1,10 @@
 import { Button } from '@heroui/react';
 import ReceiveTrade from '@web/src/components/trade/ReceiveTrade';
 import SendTrade from '@web/src/components/trade/SendTrade';
-import { Key, memo, useMemo, useState } from 'react';
+import { Key, useMemo, useState } from 'react';
 import SearchCard from './SearchCard';
 
-const MemoizedSearchCard = memo(SearchCard);
-const MemoizedSendTrade = memo(SendTrade);
-const MemoizedReceiveTrade = memo(ReceiveTrade);
-
+// Use the components directly - React 19 has issues with double memoization
 const TradeTabs = () => {
   const [selectedTab, setSelectedTab] = useState<Key>('you-offer');
 
@@ -52,7 +49,7 @@ const TradeTabs = () => {
         </div>
       </div>
 
-      <MemoizedSearchCard
+      <SearchCard
         activeTab={selectedTab === 'you-offer' ? 0 : 1}
         isRight={selectedTab === 'you-receive'}
         tabs={['My skins', 'All skins']}
@@ -61,14 +58,14 @@ const TradeTabs = () => {
 
       <div className="relative flex-1">
         <div className={`absolute inset-0 ${selectedTab === 'you-offer' ? 'block' : 'hidden'}`}>
-          <MemoizedSendTrade />
+          <SendTrade />
         </div>
         <div className={`absolute inset-0 ${selectedTab === 'you-receive' ? 'block' : 'hidden'}`}>
-          <MemoizedReceiveTrade />
+          <ReceiveTrade />
         </div>
       </div>
     </div>
   );
 };
 
-export default memo(TradeTabs);
+export default TradeTabs;

@@ -1,7 +1,7 @@
 import sanity from '@web/lib/sanity';
 import Client from '@web/src/app/(non-translated)/blog/[slug]/client';
 import { BlogInterface } from '@web/src/types/sanity';
-import generateSEO from '@web/src/utls/seo';
+import generateSEO from '@web/src/utils/seo';
 import { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 
@@ -25,10 +25,14 @@ export const generateStaticParams = async () => {
 };
 
 interface BlogPostProps {
-  params: { slug: string };
+  params: Promise<{ slug: string }>;
 }
 
-export async function generateMetadata({ params: { slug } }: BlogPostProps): Promise<Metadata> {
+export async function generateMetadata(props: BlogPostProps): Promise<Metadata> {
+  const params = await props.params;
+
+  const { slug } = params;
+
   const post: BlogInterface | undefined = await getBlogPost(slug);
   return generateSEO({
     title: post?.title,
@@ -54,7 +58,11 @@ async function getSimilarBlogs(slug: string, game: string): Promise<BlogInterfac
   );
 }
 
-const Index = async ({ params: { slug } }: BlogPostProps) => {
+const Index = async (props: BlogPostProps) => {
+  const params = await props.params;
+
+  const { slug } = params;
+
   const blog = await getBlogPost(slug);
 
   if (!blog) notFound();

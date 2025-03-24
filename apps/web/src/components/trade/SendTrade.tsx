@@ -8,11 +8,11 @@ import { data } from '@web/src/data/mockData';
 import { useAuthStore } from '@web/src/stores/auth';
 import { useProductsStore } from '@web/src/stores/products';
 import Image from 'next/image';
-import { memo, useCallback, useMemo, useState } from 'react';
+import { useCallback, useMemo, useState } from 'react';
 
 import TradeGrid from './TradeGrid';
 
-const LoginButton = memo(function LoginButton() {
+const LoginButton = function LoginButton() {
   return (
     <Link href={`${process.env.NEXT_PUBLIC_API_BASE_URI}/auth/login`}>
       <Button
@@ -24,9 +24,9 @@ const LoginButton = memo(function LoginButton() {
       </Button>
     </Link>
   );
-});
+};
 
-const LogInView = memo(function LogInView() {
+const LogInView = function LogInView() {
   const [trustpilotData] = useState({
     numberOfReviews: 0,
     stars: 0,
@@ -61,9 +61,9 @@ const LogInView = memo(function LogInView() {
       </div>
     </div>
   );
-});
+};
 
-const TradeView = memo(function TradeView() {
+const TradeView = function TradeView() {
   const handleImportClick = useCallback(() => {
     // set
   }, []);
@@ -142,9 +142,9 @@ const TradeView = memo(function TradeView() {
       <TradeGrid customFirstItem={<ImportCard onClick={handleImportClick} />} data={filteredData} />
     </div>
   );
-});
+};
 
-export default memo(function SendTrade() {
+export default function SendTrade() {
   const { isAuthenticated } = useAuthStore();
 
   const offerCardProps = useMemo(
@@ -164,4 +164,4 @@ export default memo(function SendTrade() {
       {isAuthenticated ? <TradeView /> : <LogInView />}
     </div>
   );
-});
+}

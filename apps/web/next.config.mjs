@@ -19,7 +19,7 @@ const config = withPlugins(
   [withNextIntl(), withMDX(), [withBundleAnalyzer, { enabled: bundleAnalyzerEnabled }]],
   {
     reactStrictMode: true,
-    experimental: { instrumentationHook: true, webpackBuildWorker: true, externalDir: true },
+    experimental: { webpackBuildWorker: true, externalDir: true },
     transpilePackages: ['@packages/database'],
     images: {
       remotePatterns: [
@@ -84,6 +84,7 @@ const config = withPlugins(
         { source: '/ping', destination: '/api/health' },
       ];
     },
+    eslint: {},
   }
 );
 

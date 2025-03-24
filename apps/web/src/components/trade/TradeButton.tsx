@@ -3,10 +3,10 @@ import Coin from '@web/src/components/icons/svgs/coin.svg';
 import { useProductsStore } from '@web/src/stores/products';
 import { animate, motion } from 'framer-motion';
 import Image from 'next/image';
-import { memo, useEffect, useRef } from 'react';
+import { useEffect, useRef } from 'react';
 import Logo from '../icons/Logo';
 
-const Counter = memo(function Counter({
+const Counter = function Counter({
   value,
   isRight,
   isItemCount,
@@ -39,7 +39,7 @@ const Counter = memo(function Counter({
       {isItemCount ? 0 : 0.0}
     </div>
   );
-});
+};
 
 interface TradeButtonProps {
   onPress: () => void;

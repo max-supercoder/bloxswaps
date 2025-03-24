@@ -10,7 +10,7 @@ import { useProductsStore } from '@web/src/stores/products';
 import clsx from 'clsx';
 import { animate, AnimatePresence, motion } from 'framer-motion';
 import Image from 'next/image';
-import { forwardRef, memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { FaTrash } from 'react-icons/fa';
 
 const itemVariants = {
@@ -70,7 +70,7 @@ const emptyStateChildVariants = {
   exit: { opacity: 0, y: -20 },
 };
 
-const Counter = memo(function Counter({ value, isRight }: { value: number; isRight?: boolean }) {
+const Counter = function Counter({ value, isRight }: { value: number; isRight?: boolean }) {
   const nodeRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -95,31 +95,25 @@ const Counter = memo(function Counter({ value, isRight }: { value: number; isRig
       0.00
     </div>
   );
-});
+};
 
-const ItemCardWrapper = memo(
-  forwardRef(function ItemCardWrapper(
-    { item, isRight }: { item: any; isRight?: boolean },
-    ref: React.Ref<HTMLDivElement>
-  ) {
-    return (
-      <motion.div
-        key={`${item.title}-${item.rarity}`}
-        ref={ref}
-        layout
-        animate="visible"
-        className="h-full w-full"
-        exit="exit"
-        initial="hidden"
-        variants={itemVariants}
-      >
-        <ItemCard isInOffer={true} isRight={isRight} item={item} />
-      </motion.div>
-    );
-  })
-);
+const ItemCardWrapper = ({ item, isRight }: { item: any; isRight?: boolean }) => {
+  return (
+    <motion.div
+      key={`${item.title}-${item.rarity}`}
+      layout
+      animate="visible"
+      className="h-full w-full"
+      exit="exit"
+      initial="hidden"
+      variants={itemVariants}
+    >
+      <ItemCard isInOffer={true} isRight={isRight} item={item} />
+    </motion.div>
+  );
+};
 
-const EmptyState = memo(function EmptyState({
+const EmptyState = function EmptyState({
   title,
   subtitle,
   body,
@@ -221,9 +215,9 @@ const EmptyState = memo(function EmptyState({
       />
     </motion.div>
   );
-});
+};
 
-export default memo(function OfferTradeCard({
+export default function OfferTradeCard({
   title,
   subtitle,
   isRight,
@@ -407,4 +401,4 @@ export default memo(function OfferTradeCard({
       )}
     </div>
   );
-});
+}

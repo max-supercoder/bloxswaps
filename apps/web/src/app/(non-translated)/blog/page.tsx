@@ -1,7 +1,7 @@
 import Client from '@web/src/app/(non-translated)/blog/client';
-import generateSEO from '@web/src/utls/seo';
+import generateSEO from '@web/src/utils/seo';
 import { Metadata } from 'next';
-import { unstable_setRequestLocale } from 'next-intl/server';
+import { setRequestLocale } from 'next-intl/server';
 
 import getBlogList, { getTopics } from './action';
 
@@ -12,8 +12,9 @@ export async function generateMetadata(): Promise<Metadata> {
   });
 }
 
-const Index = async ({ searchParams }: { searchParams: { topic: string } }) => {
-  unstable_setRequestLocale('en');
+const Index = async (props: { searchParams: Promise<{ topic: string }> }) => {
+  const searchParams = await props.searchParams;
+  setRequestLocale('en');
   const topics = await getTopics();
   const list = await getBlogList({
     game: '',

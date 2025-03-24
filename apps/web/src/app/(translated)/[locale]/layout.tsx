@@ -3,23 +3,23 @@ import Providers from '@web/src/app/(translated)/[locale]/providers';
 import Analytics from '@web/src/components/analytics';
 import Header from '@web/src/components/header';
 import LayoutContent from '@web/src/components/LayoutSync';
+import { Locale } from '@web/src/i18n/request';
 import { routing } from '@web/src/i18n/routing';
-import generateSEO from '@web/src/utls/seo';
+import generateSEO from '@web/src/utils/seo';
 import clsx from 'clsx';
 import { Metadata } from 'next';
 import { useMessages } from 'next-intl';
-import { getTranslations, unstable_setRequestLocale } from 'next-intl/server';
+import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { Rubik } from 'next/font/google';
-import { ReactNode, Suspense } from 'react';
+import { notFound } from 'next/navigation';
 
 import '@web/src/styles/globals.css';
 import 'tippy.js/dist/tippy.css';
 
-interface Props extends LocaleParams {
-  children?: ReactNode;
-}
+export async function generateMetadata(props: LocaleParams): Promise<Metadata> {
+  const params = await props.params;
+  const { locale } = params;
 
-export async function generateMetadata({ params: { locale } }: LocaleParams): Promise<Metadata> {
   const t = await getTranslations({ locale });
   return generateSEO({
     title: t('PAGES.SEO.DEFAULT.TITLE'),
@@ -28,10 +28,10 @@ export async function generateMetadata({ params: { locale } }: LocaleParams): Pr
 }
 
 export function generateStaticParams() {
-  return routing.locales.map((locale: any) => ({ locale }));
+  return routing.locales.map((locale: Locale) => ({ locale }));
 }
 interface ErrorLayoutSyncProps {
-  locale: any;
+  locale: Locale;
   error?: Error & { digest?: string };
 }
 
@@ -39,15 +39,15 @@ function ErrorLayoutSync({ locale, error }: ErrorLayoutSyncProps) {
   const messages = useMessages();
 
   return (
-    <Providers locale={locale} messages={messages}>
+    <Providers locale={locale as Locale} messages={messages}>
       <p>{error?.message}</p>
     </Providers>
   );
 }
 
 interface LayoutSyncProps {
-  locale: any;
-  children: ReactNode;
+  locale: Locale;
+  children: any;
 }
 
 const rubik = Rubik({
@@ -55,11 +55,11 @@ const rubik = Rubik({
   variable: '--font-rubik',
   display: 'swap',
 });
+
 function LayoutSync({ locale, children }: LayoutSyncProps) {
   const messages = useMessages();
-
   return (
-    <Providers locale={locale} messages={messages}>
+    <Providers locale={locale as Locale} messages={messages}>
       <div className="bg-black/90 relative h-screen w-full">
         <div className="relative h-full w-full">
           <Header />
@@ -70,8 +70,25 @@ function LayoutSync({ locale, children }: LayoutSyncProps) {
   );
 }
 
-export default async function GlobalLayout({ children, params: { locale } }: Props) {
-  unstable_setRequestLocale(locale);
+function isValidLocale(locale: string): locale is Locale {
+  return routing.locales.includes(locale as any);
+}
+
+export default async function Layout({
+  children,
+  params,
+}: {
+  children: any;
+  params: Promise<{ locale: string }>;
+}) {
+  const resolvedParams = await params;
+  const locale = resolvedParams.locale;
+
+  if (!isValidLocale(locale)) {
+    notFound();
+  }
+
+  setRequestLocale(locale);
 
   const dir = locale === 'ar' ? 'rtl' : 'ltr';
 
@@ -103,7 +120,7 @@ export default async function GlobalLayout({ children, params: { locale } }: Pro
   } catch (e) {
     return (
       <html lang={locale}>
-        <Suspense>
+        <body>
           <ErrorLayoutSync
             error={{
               name: 'Something went wrong',
@@ -111,7 +128,7 @@ export default async function GlobalLayout({ children, params: { locale } }: Pro
             }}
             locale={locale}
           />
-        </Suspense>
+        </body>
       </html>
     );
   }
