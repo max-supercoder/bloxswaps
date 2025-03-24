@@ -8,7 +8,7 @@ import SendTrade from '@web/src/components/trade/SendTrade';
 import TradeButton from '@web/src/components/trade/TradeButton';
 import TradeTabs from '@web/src/components/trade/TradeTabs';
 import { useAuthStore } from '@web/src/stores/auth';
-import { renderToast } from '@web/src/utls/toast/renderError';
+import { renderToast } from '@web/src/utils/toast/renderError';
 
 export default function Client() {
   const {

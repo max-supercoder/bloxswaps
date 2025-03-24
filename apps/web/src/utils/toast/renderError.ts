@@ -1,5 +1,5 @@
-import ToastComponent from '@web/src/utls/toast/toastComponent';
-import { BloxswapsToastConfig } from '@web/src/utls/toast/toastConfig';
+import ToastComponent from '@web/src/utils/toast/toastComponent';
+import { BloxswapsToastConfig } from '@web/src/utils/toast/toastConfig';
 import { toast } from 'react-toastify';
 
 export const renderToast = (

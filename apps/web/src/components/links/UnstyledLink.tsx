@@ -8,8 +8,9 @@ export type UnstyledLinkProps = {
   openNewTab?: boolean;
   className?: string;
   nextLinkProps?: Omit<LinkProps, 'href'>;
-} & React.ComponentPropsWithRef<'a'>;
+} & Omit<React.ComponentPropsWithoutRef<'a'>, 'href' | 'ref'>;
 
+// This is a workaround for React 19's stricter type checking
 const UnstyledLink = React.forwardRef<HTMLAnchorElement, UnstyledLinkProps>(
   ({ children, href, openNewTab, className, nextLinkProps, ...rest }, ref) => {
     const isNewTab =
@@ -18,11 +19,14 @@ const UnstyledLink = React.forwardRef<HTMLAnchorElement, UnstyledLinkProps>(
         : href && !href.startsWith('/') && !href.startsWith('#');
 
     if (!isNewTab) {
-      return (
-        <Link ref={ref} className={className} href={href} {...rest} {...nextLinkProps}>
-          {children}
-        </Link>
-      );
+      const linkProps = {
+        ...nextLinkProps,
+        className,
+        href,
+      };
+
+      // Using the Link component directly with type assertion
+      return React.createElement(Link, { ...linkProps, ref } as any, children);
     }
 
     return (

@@ -50,7 +50,7 @@ const ItemGrid = memo(function ItemGrid({
   );
 });
 
-const CartModal = memo(function CartModal({
+const CartModal = function CartModal({
   isOpen,
   onClose,
   onOpenChange,
@@ -175,6 +175,6 @@ const CartModal = memo(function CartModal({
       </ModalContent>
     </Modal>
   );
-});
+};
 
 export default CartModal;

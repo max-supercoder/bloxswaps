@@ -3,7 +3,7 @@ import { Item } from '@web/src/data/mockData';
 import { useProductsStore } from '@web/src/stores/products';
 import { motion } from 'framer-motion';
 import { MinusIcon, PlusIcon, TrashIcon } from 'lucide-react';
-import { memo, useMemo } from 'react';
+import { useMemo } from 'react';
 
 const containerVariants = {
   initial: { opacity: 0, x: -20 },
@@ -55,7 +55,7 @@ const trashButtonVariants = {
   exit: { opacity: 0, y: 5 },
 };
 
-const QuantityControls = memo(function QuantityControls({
+const QuantityControls = function QuantityControls({
   quantity,
   onIncrease,
   onDecrease,
@@ -92,7 +92,7 @@ const QuantityControls = memo(function QuantityControls({
       </Button>
     </div>
   );
-});
+};
 
 interface ItemActionsProps {
   item: Item;
@@ -102,7 +102,7 @@ interface ItemActionsProps {
   onRemove: () => void;
 }
 
-export default memo(function ItemActions({
+export default function ItemActions({
   item,
   isRight = false,
   onIncrease,
@@ -152,4 +152,4 @@ export default memo(function ItemActions({
       </motion.div>
     </>
   );
-});
+}

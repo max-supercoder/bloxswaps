@@ -1,5 +1,5 @@
 import TransitionLayout from '@web/src/components/TransitionLayout';
-import generateSEO from '@web/src/utls/seo';
+import generateSEO from '@web/src/utils/seo';
 import clsx from 'clsx';
 import { AnimatePresence } from 'framer-motion';
 import { Metadata } from 'next';

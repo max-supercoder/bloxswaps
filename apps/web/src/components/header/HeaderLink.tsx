@@ -1,8 +1,8 @@
 'use client';
 
-import { joinClasses } from '@web/src/utls/joinClasses';
+import { joinClasses } from '@web/src/utils/joinClasses';
 import Link from 'next/link';
-import { memo, type JSX } from 'react';
+import { type JSX } from 'react';
 
 interface Props {
   item: {
@@ -15,7 +15,7 @@ interface Props {
   setIsDrawerOpened: (value: boolean) => void;
 }
 
-const HeaderLink = memo(function HeaderLink({ item, setIsDrawerOpened }: Props) {
+const HeaderLink = function HeaderLink({ item, setIsDrawerOpened }: Props) {
   if (item.path === '#support') {
     return (
       <div
@@ -81,7 +81,7 @@ const HeaderLink = memo(function HeaderLink({ item, setIsDrawerOpened }: Props) 
       </p>
     </Link>
   );
-});
+};
 
 HeaderLink.displayName = 'HeaderLink';
 

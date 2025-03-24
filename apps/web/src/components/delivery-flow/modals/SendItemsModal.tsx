@@ -4,7 +4,7 @@ import AddRobloxIcon from '@web/src/components/icons/svgs/add-roblox.svg';
 import JoinLobbyIcon from '@web/src/components/icons/svgs/join-lobby.svg';
 import ModalContainer from '@web/src/components/modal/ModalContainer';
 import { ArrowRight } from 'lucide-react';
-import { memo, useCallback, useState } from 'react';
+import { useCallback, useState } from 'react';
 
 interface ISendItemsModal {
   isDrawerOpened: boolean;
@@ -173,7 +173,11 @@ const JoinOrAdd = ({ onBack, onJoin, selectedIndex }: IJoinOrAdd) => {
   );
 };
 
-const SendItemsModal = memo(({ isDrawerOpened, onOpenChange, onClose }: ISendItemsModal) => {
+const SendItemsModal = function SendItemsModal({
+  isDrawerOpened,
+  onOpenChange,
+  onClose,
+}: ISendItemsModal) {
   const [selectedIndex, setSelectedIndex] = useState<number>(-1);
 
   const handleJoin = useCallback(() => {
@@ -217,8 +221,6 @@ const SendItemsModal = memo(({ isDrawerOpened, onOpenChange, onClose }: ISendIte
       </div>
     </ModalContainer>
   );
-});
-
-SendItemsModal.displayName = 'SendItemsModal';
+};
 
 export default SendItemsModal;

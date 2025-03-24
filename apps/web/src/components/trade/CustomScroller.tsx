@@ -1,11 +1,11 @@
-import { forwardRef, useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
 type ScrollerProps = React.ComponentPropsWithRef<'div'> & {
   isRight?: boolean;
   'data-virtuoso-scroller'?: boolean;
 };
 
-const CustomScroller = forwardRef<HTMLDivElement, ScrollerProps>((props, ref) => {
+const CustomScroller = (props: ScrollerProps, ref: React.Ref<HTMLDivElement>) => {
   const [showTopShadow, setShowTopShadow] = useState(false);
   const [showBottomShadow, setShowBottomShadow] = useState(false);
   const scrollRef = useRef<HTMLDivElement>(null);
@@ -77,7 +77,7 @@ const CustomScroller = forwardRef<HTMLDivElement, ScrollerProps>((props, ref) =>
       </div>
     </div>
   );
-});
+};
 
 CustomScroller.displayName = 'CustomScroller';
 

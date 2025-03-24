@@ -107,10 +107,5 @@
     "**/*.{json,css,scss,md,webmanifest}": [
       "prettier -w"
     ]
-  },
-  "pnpm": {
-    "overrides": {
-      "@types/react": "19.0.12"
-    }
   }
 }

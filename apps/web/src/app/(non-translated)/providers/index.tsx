@@ -3,7 +3,7 @@
 import { HeroUIProvider } from '@heroui/react';
 import { ReactScanInit } from '@web/src/components/ReactScanInit';
 import { Locale } from '@web/src/i18n/request';
-import { hydrate } from '@web/src/utls/hydrate';
+import { hydrate } from '@web/src/utils/hydrate';
 import { AnimatePresence } from 'framer-motion';
 import { AbstractIntlMessages, NextIntlClientProvider } from 'next-intl';
 import { ThemeProvider as NextThemesProvider } from 'next-themes';

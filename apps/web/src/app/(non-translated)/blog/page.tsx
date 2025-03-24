@@ -1,5 +1,5 @@
 import Client from '@web/src/app/(non-translated)/blog/client';
-import generateSEO from '@web/src/utls/seo';
+import generateSEO from '@web/src/utils/seo';
 import { Metadata } from 'next';
 import { setRequestLocale } from 'next-intl/server';
 

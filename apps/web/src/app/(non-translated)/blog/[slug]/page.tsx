@@ -1,7 +1,7 @@
 import sanity from '@web/lib/sanity';
 import Client from '@web/src/app/(non-translated)/blog/[slug]/client';
 import { BlogInterface } from '@web/src/types/sanity';
-import generateSEO from '@web/src/utls/seo';
+import generateSEO from '@web/src/utils/seo';
 import { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 

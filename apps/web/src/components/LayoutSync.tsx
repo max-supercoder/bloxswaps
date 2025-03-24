@@ -1,10 +1,15 @@
 'use client';
 
 import { usePathname } from 'next/navigation';
+import * as React from 'react';
 
 import TransitionLayout from './TransitionLayout';
 
-export default function LayoutContent({ children }: { children: React.ReactNode }) {
+interface LayoutContentProps {
+  children: React.ReactNode;
+}
+
+export default function LayoutContent({ children }: LayoutContentProps) {
   const pathname = usePathname();
 
   return (
