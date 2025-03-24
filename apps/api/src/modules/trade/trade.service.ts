@@ -1,12 +1,12 @@
 import { BadRequestException, Injectable, InternalServerErrorException } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
 import { CreateTradeDto, TradeItemDto } from './dto/create-trade.dto';
-import { Trade, TradeRole, TradeStatus, User } from '@bloxswaps/database';
+import { Bot, Trade, TradeRole, TradeStatus, User } from '@bloxswaps/database';
 import { Decimal } from '@bloxswaps/database/generated/client/runtime/library';
 import { subSeconds } from 'date-fns';
 import { TRADE_VALIDITY_TIMEOUT } from 'src/constants/trade.constants';
 import { PricedItemDetails, TradeMap, TradeMapEntry } from 'src/common/types/trade.types';
-import { TradeResponseDto } from './dto/trade-response.dto';
+import { TradeResponseDto } from './dto/create-trade-response.dto';
 
 @Injectable()
 export class TradeService {
@@ -133,43 +133,51 @@ export class TradeService {
    * Updates item available quantities, creates a new trade object
    */
   private async trade(tradeMap: TradeMap, user: User) {
-    const transactionResults = await this.prisma.$transaction([
-      // Reduce the available quantity of the items that the user is receiving from us
-      // Can't yet update the total quantities of any items, or increase the available quantities
-      // of the items we are receiving, because we don't have them in our inventory yet
-      // This is reversed if the trade is cancelled.
-      // We keep available quantity separate from actual quantity because we don't want to accept
-      // trades that would put our actual quantity over the stock limit because of lower available quantity
-      ...tradeMap.receiveItems.map((item) =>
-        this.prisma.itemDetails.update({
-          where: { id: item.id },
-          data: { availableQuantity: { decrement: item.quantity } },
-        })
-      ),
+    try {
+      const transactionResults = await this.prisma.$transaction([
+        // Reduce the available quantity of the items that the user is receiving from us
+        // Can't yet update the total quantities of any items, or increase the available quantities
+        // of the items we are receiving, because we don't have them in our inventory yet
+        // This is reversed if the trade is cancelled.
+        // We keep available quantity separate from actual quantity because we don't want to accept
+        // trades that would put our actual quantity over the stock limit because of lower available quantity
+        ...tradeMap.receiveItems.map((item) =>
+          this.prisma.itemDetails.update({
+            where: { id: item.id },
+            data: { availableQuantity: { decrement: item.quantity } },
+          })
+        ),
 
-      // Create the new trade object
-      this.prisma.trade.create({
-        data: {
-          user: {
-            connect: {
-              id: user.id,
+        // Create the new trade object
+        this.prisma.trade.create({
+          data: {
+            user: {
+              connect: {
+                id: user.id,
+              },
+            },
+            items: {
+              createMany: {
+                data: [
+                  ...tradeMap.giveItems.map(this.mapTradeMapEntryToTradeItem),
+                  ...tradeMap.receiveItems.map(this.mapTradeMapEntryToTradeItem),
+                ],
+              },
             },
           },
-          items: {
-            createMany: {
-              data: [
-                ...tradeMap.giveItems.map(this.mapTradeMapEntryToTradeItem),
-                ...tradeMap.receiveItems.map(this.mapTradeMapEntryToTradeItem),
-              ],
-            },
-          },
-        },
-      }),
-    ]);
+        }),
 
-    console.log(transactionResults);
+        // Get the bot for the user to trade with
+        this.prisma.bot.findFirstOrThrow(),
+      ]);
 
-    return transactionResults.at(-1) as Trade;
+      return {
+        trade: transactionResults.at(-2) as Trade,
+        tradeBot: transactionResults.at(-1) as Bot,
+      };
+    } catch {
+      throw new InternalServerErrorException('No bots available to trade with');
+    }
   }
 
   /**
@@ -245,8 +253,8 @@ export class TradeService {
     }
 
     // Otherwise, they can pay for the trade - we're on
-    const trade = await this.trade(tradeMap, user);
+    const { trade, tradeBot } = await this.trade(tradeMap, user);
 
-    return new TradeResponseDto(trade);
+    return new TradeResponseDto(trade.createdAt, tradeBot.linkCode, tradeBot.id);
   }
 }
