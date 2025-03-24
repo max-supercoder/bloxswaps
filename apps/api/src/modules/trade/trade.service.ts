@@ -71,7 +71,7 @@ export class TradeService {
   private checkStockLimit({ quantity, itemDetails }: TradeMapEntry) {
     if (quantity + itemDetails.totalQuantity > itemDetails.stockLimit) {
       throw new BadRequestException(
-        `Stock limit exceeded. A maximum of ${itemDetails.stockLimit - itemDetails.totalQuantity} ${itemDetails.displayName} (${itemDetails.type}) are currently being accepted in trades`
+        `Stock limit exceeded. A maximum of ${Math.max(0, itemDetails.stockLimit - itemDetails.totalQuantity)} ${itemDetails.displayName} (${itemDetails.type}) are currently being accepted in trades`
       );
     }
   }
@@ -112,22 +112,15 @@ export class TradeService {
       // Reduce the available quantity of the items that the user is receiving from us
       // Can't yet update the total quantities of any items, or increase the available quantities
       // of the items we are receiving, because we don't have them in our inventory yet
-      // This is reversed if the trade is cancelled
+      // This is reversed if the trade is cancelled.
+      // We keep available quantity separate from actual quantity because we don't want to accept
+      // trades that would put our actual quantity over the stock limit because of lower available quantity
       ...tradeMap.receiveItems.map((item) =>
         this.prisma.itemDetails.update({
           where: { id: item.id },
           data: { availableQuantity: { decrement: item.quantity } },
         })
       ),
-      // Update the user's site balance - this is reversed if the trade is cancelled
-      this.prisma.user.update({
-        where: {
-          id: user.id,
-        },
-        data: {
-          siteBalance: siteBalanceAfterTrade,
-        },
-      }),
 
       // Create the new trade object
       this.prisma.trade.create({
@@ -195,8 +188,6 @@ export class TradeService {
     // Get the users site balance if the trade executed
     const siteBalanceAfterTrade = siteBalance.plus(netTradeValue);
 
-    console.log(siteBalanceAfterTrade, netTradeValue, giveItemsValue, receiveItemsValue);
-
     // If they can't pay for the trade
     if (siteBalanceAfterTrade.lessThan(0)) {
       throw new BadRequestException(
@@ -205,6 +196,9 @@ export class TradeService {
     } else {
       // Otherwise, they can pay for the trade - we're on
       await this.trade(tradeMap, siteBalanceAfterTrade, user);
+      console.log(
+        `Traded ${JSON.stringify(tradeMap)} with a total net trade value of ${netTradeValue}. Users' balance after the clears will be ${siteBalanceAfterTrade}`
+      );
       return;
     }
   }
