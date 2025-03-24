@@ -446,7 +446,7 @@ export default function Client() {
                   pattern="[a-zA-Z0-9-]+"
                   placeholder="your-custom-code"
                   radius="lg"
-                  spellCheck={false}
+                  spellCheck="false"
                   startContent={
                     <div className="flex-none pl-2 sm:pl-3 pr-2 text-gray-500 font-mono text-xs sm:text-sm border-r border-white/5 py-1.5">
                       bloxswaps.com/r/

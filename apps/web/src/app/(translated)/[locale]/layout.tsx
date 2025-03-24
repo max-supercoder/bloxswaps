@@ -7,24 +7,23 @@ import { routing } from '@web/src/i18n/routing';
 import generateSEO from '@web/src/utls/seo';
 import clsx from 'clsx';
 import { Metadata } from 'next';
-import { useMessages } from 'next-intl';
+import { Locale, useMessages } from 'next-intl';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { Rubik } from 'next/font/google';
+import { notFound } from 'next/navigation';
 import { ReactNode, Suspense } from 'react';
 
 import '@web/src/styles/globals.css';
 import 'tippy.js/dist/tippy.css';
 
-interface Props extends LocaleParams {
+interface Props {
   children?: ReactNode;
+  params: Promise<{ locale: string }>;
 }
 
 export async function generateMetadata(props: LocaleParams): Promise<Metadata> {
   const params = await props.params;
-
-  const {
-    locale
-  } = params;
+  const { locale } = params;
 
   const t = await getTranslations({ locale });
   return generateSEO({
@@ -34,7 +33,7 @@ export async function generateMetadata(props: LocaleParams): Promise<Metadata> {
 }
 
 export function generateStaticParams() {
-  return routing.locales.map((locale: any) => ({ locale }));
+  return routing.locales.map((locale: Locale) => ({ locale }));
 }
 interface ErrorLayoutSyncProps {
   locale: any;
@@ -76,16 +75,17 @@ function LayoutSync({ locale, children }: LayoutSyncProps) {
   );
 }
 
-export default async function GlobalLayout(props: Props) {
-  const params = await props.params;
+function isValidLocale(locale: string): locale is Locale {
+  return routing.locales.includes(locale as any);
+}
 
-  const {
-    locale
-  } = params;
+export default async function Layout({ children, params }: Props) {
+  const resolvedParams = await params;
+  const locale = resolvedParams.locale;
 
-  const {
-    children
-  } = props;
+  if (!isValidLocale(locale)) {
+    notFound();
+  }
 
   setRequestLocale(locale);
 

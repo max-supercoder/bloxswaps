@@ -1,4 +1,4 @@
-import type { JSX } from "react";
+import type { JSX } from 'react';
 /* eslint-disable @typescript-eslint/no-explicit-any */
 declare module '@sanity/block-content-to-react' {
   export interface BlockContentProps {

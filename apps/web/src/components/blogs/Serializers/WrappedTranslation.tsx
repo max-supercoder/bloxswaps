@@ -1,4 +1,4 @@
-import type { JSX } from "react";
+import type { JSX } from 'react';
 interface WrappedTranslationProps {
   message: string;
   renderComponent: (messagePart: string) => JSX.Element;

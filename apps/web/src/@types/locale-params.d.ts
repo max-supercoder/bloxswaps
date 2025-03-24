@@ -1,3 +1,3 @@
 export default interface LocaleParams {
-  params: { locale: Locale };
+  params: Promise<{ locale: Locale }>;
 }

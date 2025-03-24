@@ -31,9 +31,7 @@ interface BlogPostProps {
 export async function generateMetadata(props: BlogPostProps): Promise<Metadata> {
   const params = await props.params;
 
-  const {
-    slug
-  } = params;
+  const { slug } = params;
 
   const post: BlogInterface | undefined = await getBlogPost(slug);
   return generateSEO({
@@ -63,9 +61,7 @@ async function getSimilarBlogs(slug: string, game: string): Promise<BlogInterfac
 const Index = async (props: BlogPostProps) => {
   const params = await props.params;
 
-  const {
-    slug
-  } = params;
+  const { slug } = params;
 
   const blog = await getBlogPost(slug);
 

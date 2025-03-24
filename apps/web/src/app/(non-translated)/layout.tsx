@@ -3,7 +3,7 @@ import generateSEO from '@web/src/utls/seo';
 import clsx from 'clsx';
 import { AnimatePresence } from 'framer-motion';
 import { Metadata } from 'next';
-import { getMessages, getTranslations, unstable_setRequestLocale } from 'next-intl/server';
+import { getMessages, getTranslations, setRequestLocale } from 'next-intl/server';
 import { Rubik } from 'next/font/google';
 import { ReactNode } from 'react';
 
@@ -31,7 +31,7 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function GlobalLayout({ children }: Props) {
-  unstable_setRequestLocale('en');
+  setRequestLocale('en');
   const messages = await getMessages();
 
   return (
