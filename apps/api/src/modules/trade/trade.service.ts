@@ -1,23 +1,20 @@
 import { BadRequestException, Injectable, InternalServerErrorException } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
 import { CreateTradeDto, TradeItemDto } from './dto/create-trade.dto';
-import { Prisma, TradeRole, TradeStatus, User } from '@bloxswaps/database';
+import { Trade, TradeRole, TradeStatus, User } from '@bloxswaps/database';
 import { Decimal } from '@bloxswaps/database/generated/client/runtime/library';
 import { subSeconds } from 'date-fns';
 import { TRADE_VALIDITY_TIMEOUT } from 'src/constants/trade.constants';
-
-type PricedItemDetails = Prisma.ItemDetailsGetPayload<{ include: { prices: true } }>;
-
-type TradeMapEntry = TradeItemDto & {
-  itemDetails: PricedItemDetails;
-};
-
-type TradeMap = { giveItems: TradeMapEntry[]; receiveItems: TradeMapEntry[] };
+import { PricedItemDetails, TradeMap, TradeMapEntry } from 'src/common/types/trade.types';
+import { TradeResponseDto } from './dto/trade-response.dto';
 
 @Injectable()
 export class TradeService {
   constructor(private prisma: PrismaService) {}
 
+  /**
+   * Get the item details and most recent price for the given item ids
+   */
   private async getItemDetails(itemIds: string[]) {
     const tradeItemDetails = await this.prisma.itemDetails.findMany({
       where: {
@@ -39,6 +36,9 @@ export class TradeService {
     return tradeItemDetails;
   }
 
+  /**
+   * Check that we have a price for a given item
+   */
   private checkPricesExist(itemDetails: PricedItemDetails[]) {
     itemDetails.forEach((itemDetail) => {
       if (!itemDetail.prices.length) {
@@ -49,6 +49,10 @@ export class TradeService {
     });
   }
 
+  /**
+   * Map a trade item given to us in a request to the same object with
+   * its item details attached
+   */
   private mapTradeItems(
     tradeItems: TradeItemDto[],
     itemDetails: PricedItemDetails[]
@@ -62,6 +66,9 @@ export class TradeService {
     });
   }
 
+  /**
+   * Check that there is enough of a desired item to give it to a user
+   */
   private checkAvailability({ quantity, itemDetails }: TradeMapEntry) {
     if (quantity > itemDetails.availableQuantity) {
       throw new BadRequestException(
@@ -70,6 +77,10 @@ export class TradeService {
     }
   }
 
+  /**
+   * Check that receiving a certain quantity of items from a user in a trade would not
+   * cause us to exceed our overstock limit
+   */
   private checkStockLimit({ quantity, itemDetails }: TradeMapEntry) {
     if (quantity + itemDetails.totalQuantity > itemDetails.stockLimit) {
       throw new BadRequestException(
@@ -78,6 +89,9 @@ export class TradeService {
     }
   }
 
+  /**
+   * Get the total buy or sell side trade value for a set of items and their quantities
+   */
   private getPositionValue(items: TradeMapEntry[], price: 'buyPrice' | 'sellPrice') {
     return items.reduce<Decimal>(
       (accumulator, { quantity, itemDetails }) =>
@@ -86,6 +100,9 @@ export class TradeService {
     );
   }
 
+  /**
+   * Get a user's site balance
+   */
   private async getUserSiteBalance(userId: string) {
     try {
       const user = await this.prisma.user.findUniqueOrThrow({
@@ -100,6 +117,9 @@ export class TradeService {
     }
   }
 
+  /**
+   * Map a trade map entry to a trade item input for database creation
+   */
   private mapTradeMapEntryToTradeItem({ quantity, itemDetails }: TradeMapEntry) {
     return {
       quantity,
@@ -109,8 +129,11 @@ export class TradeService {
     };
   }
 
-  private async trade(tradeMap: TradeMap, siteBalanceAfterTrade: Decimal, user: User) {
-    return await this.prisma.$transaction([
+  /**
+   * Updates item available quantities, creates a new trade object
+   */
+  private async trade(tradeMap: TradeMap, user: User) {
+    const transactionResults = await this.prisma.$transaction([
       // Reduce the available quantity of the items that the user is receiving from us
       // Can't yet update the total quantities of any items, or increase the available quantities
       // of the items we are receiving, because we don't have them in our inventory yet
@@ -143,9 +166,16 @@ export class TradeService {
         },
       }),
     ]);
+
+    console.log(transactionResults);
+
+    return transactionResults.at(-1) as Trade;
   }
 
-  private async userHasExistingTrade(user: User) {
+  /**
+   * Checks whether a user has an ongoing trade
+   */
+  private async hasOngoingTrade(user: User) {
     const trade = await this.prisma.trade.findFirst({
       where: {
         userId: user.id,
@@ -161,7 +191,7 @@ export class TradeService {
 
   async createTrade(args: CreateTradeDto, user: User) {
     // Check that the user doesn't already have a trade ongoing
-    if (await this.userHasExistingTrade(user)) {
+    if (await this.hasOngoingTrade(user)) {
       throw new BadRequestException(
         'There is already a trade in progress. Cancel it to create a new trade'
       );
@@ -193,7 +223,6 @@ export class TradeService {
 
     // Check that receiving items doesn't exceed the available quantity
     tradeMap.receiveItems.forEach((giveItem) => this.checkAvailability(giveItem));
-
     // Check that giving items would not exceed stock limits
     tradeMap.giveItems.forEach((receiveItem) => this.checkStockLimit(receiveItem));
 
@@ -201,14 +230,11 @@ export class TradeService {
     const giveItemsValue = this.getPositionValue(tradeMap.giveItems, 'buyPrice');
     // The items we give them, we give them at our sell price
     const receiveItemsValue = this.getPositionValue(tradeMap.receiveItems, 'sellPrice');
-
     // Positive if the items they give us are worth more than we give them, and vice versa
     const netTradeValue = giveItemsValue.minus(receiveItemsValue);
 
     // Get the user's site balance
     const siteBalance = await this.getUserSiteBalance(user.id);
-
-    // Get the users site balance if the trade executed
     const siteBalanceAfterTrade = siteBalance.plus(netTradeValue);
 
     // If they can't pay for the trade
@@ -216,13 +242,11 @@ export class TradeService {
       throw new BadRequestException(
         `Insufficient site balance to complete trade. You need ${siteBalanceAfterTrade.absoluteValue()} more balance`
       );
-    } else {
-      // Otherwise, they can pay for the trade - we're on
-      await this.trade(tradeMap, siteBalanceAfterTrade, user);
-      console.log(
-        `Traded ${JSON.stringify(tradeMap)} with a total net trade value of ${netTradeValue}. Users' balance after the clears will be ${siteBalanceAfterTrade}`
-      );
-      return;
     }
+
+    // Otherwise, they can pay for the trade - we're on
+    const trade = await this.trade(tradeMap, user);
+
+    return new TradeResponseDto(trade);
   }
 }
