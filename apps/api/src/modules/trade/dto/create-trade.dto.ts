@@ -1,10 +1,23 @@
 import { Expose, Type } from 'class-transformer';
-import { IsInt, IsPositive, MaxLength } from 'class-validator';
+import {
+  ArrayMaxSize,
+  IsArray,
+  IsDefined,
+  IsInt,
+  IsNotEmpty,
+  IsPositive,
+  ValidateIf,
+  ValidateNested,
+} from 'class-validator';
 
+@Expose()
 export class TradeItemDto {
   @Expose()
+  @IsDefined()
+  @IsNotEmpty()
   id: string;
   @Expose()
+  @IsDefined()
   @IsInt({
     message: 'Quantity of item must be an integer',
   })
@@ -14,22 +27,29 @@ export class TradeItemDto {
   quantity: number;
 }
 
+@Expose()
 export class CreateTradeDto {
+  @ValidateIf((o) => !o.giveItems?.length && !o.receiveItems?.length)
+  @IsDefined({ message: 'At least one item is required in a trade' })
+  protected readonly hasOneItem: undefined;
+
   //The items the user gives us
   @Expose()
+  @IsArray()
   @Type(() => TradeItemDto)
-  @MaxLength(4, {
-    each: true,
-    message: 'Can only give a maximum of 4 items to trade',
+  @ArrayMaxSize(4, {
+    message: 'A maximum of 4 items can be given in a trade',
   })
+  @ValidateNested({ each: true })
   giveItems: TradeItemDto[];
 
   // The items the user receives
   @Expose()
+  @IsArray()
   @Type(() => TradeItemDto)
-  @MaxLength(4, {
-    each: true,
-    message: 'Can only give a maximum of 4 items to trade',
+  @ArrayMaxSize(4, {
+    message: 'A maximum of 4 items can be received in a trade',
   })
+  @ValidateNested({ each: true })
   receiveItems: TradeItemDto[];
 }

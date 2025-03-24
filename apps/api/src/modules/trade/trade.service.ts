@@ -1,7 +1,7 @@
-import { BadRequestException, Injectable } from '@nestjs/common';
+import { BadRequestException, Injectable, InternalServerErrorException } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
 import { CreateTradeDto, TradeItemDto } from './dto/create-trade.dto';
-import { Prisma } from '@bloxswaps/database';
+import { Prisma, TradeRole, User } from '@bloxswaps/database';
 import { Decimal } from '@bloxswaps/database/generated/client/runtime/library';
 
 type PricedItemDetails = Prisma.ItemDetailsGetPayload<{ include: { prices: true } }>;
@@ -9,6 +9,8 @@ type PricedItemDetails = Prisma.ItemDetailsGetPayload<{ include: { prices: true 
 type TradeMapEntry = TradeItemDto & {
   itemDetails: PricedItemDetails;
 };
+
+type TradeMap = { giveItems: TradeMapEntry[]; receiveItems: TradeMapEntry[] };
 
 @Injectable()
 export class TradeService {
@@ -72,9 +74,75 @@ export class TradeService {
     );
   }
 
-  async createTrade(createTradeDto: CreateTradeDto) {
-    const giveItemIds = createTradeDto.giveItems.map((item) => item.id);
-    const receiveItemIds = createTradeDto.receiveItems.map((item) => item.id);
+  private async getUserSiteBalance(userId: string) {
+    try {
+      const user = await this.prisma.user.findUniqueOrThrow({
+        where: {
+          id: userId,
+        },
+      });
+
+      return user.siteBalance;
+    } catch (e) {
+      throw new InternalServerErrorException('Could not get user site balance');
+    }
+  }
+
+  private mapTradeMapEntryToTradeItem({ quantity, itemDetails }: TradeMapEntry) {
+    return {
+      quantity,
+      tradeRole: TradeRole.GIVE,
+      itemDetailsId: itemDetails.id,
+      priceId: itemDetails.prices[0].id,
+    };
+  }
+
+  private async trade(tradeMap: TradeMap, siteBalanceAfterTrade: Decimal, user: User) {
+    return await this.prisma.$transaction([
+      // Reduce the available quantity of the items that the user is receiving from us
+      // Can't yet update the total quantities of any items, or increase the available quantities
+      // of the items we are receiving, because we don't have them in our inventory yet
+      // This is reversed if the trade is cancelled
+      ...tradeMap.receiveItems.map((item) =>
+        this.prisma.itemDetails.update({
+          where: { id: item.id },
+          data: { availableQuantity: { decrement: item.quantity } },
+        })
+      ),
+      // Update the user's site balance - this is reversed if the trade is cancelled
+      this.prisma.user.update({
+        where: {
+          id: user.id,
+        },
+        data: {
+          siteBalance: siteBalanceAfterTrade,
+        },
+      }),
+
+      // Create the new trade object
+      this.prisma.trade.create({
+        data: {
+          user: {
+            connect: {
+              id: user.id,
+            },
+          },
+          items: {
+            createMany: {
+              data: [
+                ...tradeMap.giveItems.map(this.mapTradeMapEntryToTradeItem),
+                ...tradeMap.receiveItems.map(this.mapTradeMapEntryToTradeItem),
+              ],
+            },
+          },
+        },
+      }),
+    ]);
+  }
+
+  async createTrade(args: CreateTradeDto, user: User) {
+    const giveItemIds = args.giveItems.map((item) => item.id);
+    const receiveItemIds = args.receiveItems.map((item) => item.id);
 
     // Ensure no item is both given and received
     const uniqueItems = new Set([...giveItemIds, ...receiveItemIds]);
@@ -89,9 +157,9 @@ export class TradeService {
     ]);
 
     // Map trade items with their details
-    const tradeMap = {
-      giveItems: this.mapTradeItems(createTradeDto.giveItems, giveTradeDetails),
-      receiveItems: this.mapTradeItems(createTradeDto.receiveItems, receiveTradeDetails),
+    const tradeMap: TradeMap = {
+      giveItems: this.mapTradeItems(args.giveItems, giveTradeDetails),
+      receiveItems: this.mapTradeItems(args.receiveItems, receiveTradeDetails),
     };
 
     // Check that receiving items doesn't exceed the available quantity
@@ -105,6 +173,24 @@ export class TradeService {
     // The items we give them, we give them at our sell price
     const receiveItemsValue = this.getPositionValue(tradeMap.receiveItems, 'sellPrice');
 
+    // Positive if the items they give us are worth more than we give them, and vice versa
     const netTradeValue = giveItemsValue.minus(receiveItemsValue);
+
+    // Get the user's site balance
+    const siteBalance = await this.getUserSiteBalance(user.id);
+
+    // Get the users site balance if the trade executed
+    const siteBalanceAfterTrade = siteBalance.plus(netTradeValue);
+
+    // If they can't pay for the trade
+    if (siteBalanceAfterTrade.lessThan(0)) {
+      throw new BadRequestException(
+        `Insufficient site balance to complete trade. You need ${siteBalanceAfterTrade.absoluteValue()} more balance`
+      );
+    } else {
+      // Otherwise, they can pay for the trade - we're on
+      await this.trade(tradeMap, siteBalanceAfterTrade, user);
+      return;
+    }
   }
 }
