@@ -79,13 +79,16 @@ const TradeGrid = function TradeGrid({
     );
   };
 
+  // Use a simple div for the scroller
+  const ScrollerComponent = (props: any) => {
+    return <CustomScroller className="scrollbar-default" {...props} isRight={isRight} />;
+  };
+
   return (
     <VirtuosoGrid
       className={`h-full ${className}`}
       components={{
-        Scroller: function TradeGridScroller(scrollerProps, scrollerRef) {
-          return <CustomScroller {...scrollerProps} ref={scrollerRef} isRight={isRight} />;
-        },
+        Scroller: ScrollerComponent,
       }}
       itemClassName="shadow-md h-full w-full"
       itemContent={renderItem}
