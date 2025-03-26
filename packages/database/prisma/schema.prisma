@@ -102,12 +102,14 @@ model Session {
 }
 
 model User {
-  id                String  @id @default(cuid())
-  robloxUserId      String  @unique @map("roblox_user_id")
-  robloxUsername    String  @map("roblox_username")
-  robloxDisplayName String  @map("roblox_display_name")
-  roles             Role[]  @default([])
+  id                String             @id @default(cuid())
+  robloxUserId      String             @unique @map("roblox_user_id")
+  robloxUsername    String             @map("roblox_username")
+  robloxDisplayName String             @map("roblox_display_name")
+  roles             Role[]             @default([])
   Trade             Trade[]
+  UserInventory     UserInventory[]
+  InventoryRequest  InventoryRequest[]
 
   @@map("user")
 }
@@ -120,25 +122,46 @@ model Passphrase {
   @@map("passphrase")
 }
 
+model UserInventory {
+  id            String      @id @default(cuid())
+  itemDetailsId String      @map("item_details_id")
+  item          ItemDetails @relation(fields: [itemDetailsId], references: [id])
+  quantity      Int
+  User          User        @relation(fields: [userId], references: [id])
+  userId        String
+
+  @@map("user_inventory")
+}
+
+model InventoryRequest {
+  id        String   @id @default(cuid())
+  requestId String   @map("request_id")
+  user      User     @relation(fields: [requestId], references: [id])
+  createdAt DateTime @default(now()) @map("created_at")
+
+  @@map("inventory_request")
+}
+
 // =========================================
 // Item Catalog Models
 // =========================================
 
 model ItemDetails {
-  id                String         @id @default(cuid())
-  inGameName        String         @unique @map("in_game_name")
-  displayName       String         @map("display_name")
+  id                String          @id @default(cuid())
+  inGameName        String          @unique @map("in_game_name")
+  displayName       String          @map("display_name")
   rarity            ItemRarity
-  assetId           String         @map("asset_id")
-  totalQuantity     Int            @default(0) @map("total_quantity") // Total quantity across all bots
-  availableQuantity Int            @default(0) @map("available_quantity") // Total currently tradeable items (items that are not currently being traded by other users)
+  assetId           String          @map("asset_id")
+  totalQuantity     Int             @default(0) @map("total_quantity") // Total quantity across all bots
+  availableQuantity Int             @default(0) @map("available_quantity") // Total currently tradeable items (items that are not currently being traded by other users)
   type              String
   image             String
-  chroma            Boolean        @default(false)
+  chroma            Boolean         @default(false)
   year              Int?
   botInventories    BotInventory[]
   tradeItems        TradeItem[]
   prices            Price[]
+  UserInventory     UserInventory[]
 
   @@map("item_details")
 }
@@ -155,6 +178,7 @@ model BotInventory {
   itemDetails   ItemDetails @relation(fields: [itemDetailsId], references: [id])
   quantity      Int // Individual bot's quantity
 
+  @@unique([botId, itemDetailsId], name: "botId_itemDetailsId")
   @@map("bot_inventory")
 }
 

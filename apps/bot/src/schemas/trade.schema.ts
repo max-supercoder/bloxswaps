@@ -1,10 +1,8 @@
 import { z } from 'zod';
 import { TradeStatus, TradeRole } from '@bloxswaps/database';
-import { BaseItemSchema, CategoryInventoryMapSchema, ItemDetailsSchema } from './common.schema.js';
+import { CategoryInventoryMapSchema, ItemDetailsSchema } from './common.schema.js';
 
-export const TradeItemSchema = BaseItemSchema.extend({
-  assetId: z.string(),
-});
+
 
 export const TradeItemsSchema = z.object({
   giveItems: CategoryInventoryMapSchema,
@@ -17,7 +15,7 @@ export const TradeRequestSchema = z.object({
     userName: z.string()
   }),
   giveItems: CategoryInventoryMapSchema,
-  receiveItems: CategoryInventoryMapSchema
+  eiveItems: CategoryInventoryMapSchema
 });
 
 export const TradeResponseSchema = z.object({
@@ -36,7 +34,7 @@ export const TradeCompleteSchema = z.object({
 // Database schema representations
 export const RawTradeItemSchema = z.object({
   id: z.number(),
-  quantity: z.number().int().min(1),
+  quantity: z.number().int().min(0),
   tradeRole: z.nativeEnum(TradeRole),
   itemDetailsId: z.string(),
   tradeId: z.number(),

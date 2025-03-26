@@ -72,22 +72,6 @@ class CookieRotator {
         this.ownerCookies.set(owner, cookies);
     }
     /**
-     * Get the next cookie for an owner using round-robin rotation
-     */
-    getNextCookie(owner: string): { id: string; cookie: string } | null {
-        const cookies = this.ownerCookies.get(owner);
-        if (!cookies || cookies.length === 0) return null;
-
-        const currentIndex = this.currentIndexes.get(owner) || 0;
-        const cookie = cookies[currentIndex];
-
-        // Update index for next time
-        this.currentIndexes.set(owner, (currentIndex + 1) % cookies.length);
-
-        return cookie;
-    }
-
-    /**
      * Remove a failed cookie from rotation
      * @returns true if the cookie was found and removed
      */
@@ -184,19 +168,18 @@ async function testCookie(cookie: string): Promise<boolean> {
 /**
  * Get a valid cookie for a specific owner
  * @param owner Bot owner ID
- * @returns Array of valid cookies
+ * @returns A valid cookie object or null if none available
  */
-async function getValidCookie(lobbyOwnerId: string): Promise<{ id: string, cookie: string }[]> {
+async function getValidCookie(lobbyOwnerId: string): Promise<{ id: string, cookie: string } | null> {
     // Check cache first
     if (validCookieCache.has(lobbyOwnerId)) {
         const cachedCookie = validCookieCache.get(lobbyOwnerId);
-        // Since we checked with has() first, we know cachedCookie exists
-        return cachedCookie ? [cachedCookie] : [];
+        return cachedCookie || null;
     }
 
     // Get all cookies from database
     const cookies = await getDb().getBotCookies(lobbyOwnerId);
-    // Test each cookie and return valid ones
+    // Test each cookie and find valid ones
     const validCookies: { id: string, cookie: string }[] = [];
 
     for (const cookie of cookies) {
@@ -213,9 +196,11 @@ async function getValidCookie(lobbyOwnerId: string): Promise<{ id: string, cooki
     // Add valid cookies to the rotator
     if (validCookies.length > 0) {
         cookieRotator.addCookies(lobbyOwnerId, validCookies);
+        return validCookieCache.get(lobbyOwnerId) || validCookies[0];
     }
 
-    return validCookies;
+    console.error(`No valid cookies found for ${lobbyOwnerId}`);
+    return null;
 }
 
 /**
@@ -228,9 +213,9 @@ async function setupFriendRequestListener(lobbyOwnerId: string): Promise<void> {
         return;
     }
 
-    const validCookies = await getValidCookie(lobbyOwnerId);
+    const cookie = await getValidCookie(lobbyOwnerId);
 
-    if (validCookies.length === 0) {
+    if (!cookie) {
         console.error(`No valid cookies found for ${lobbyOwnerId}`);
         await sendDiscordNotification(`⚠️ No valid cookies found for bot ${lobbyOwnerId}`);
 
@@ -239,13 +224,9 @@ async function setupFriendRequestListener(lobbyOwnerId: string): Promise<void> {
         return;
     }
 
-    // Get a cookie using rotation
-    const cookie = cookieRotator.getNextCookie(lobbyOwnerId);
-    if (!cookie) return;
-
     try {
         // Set up friend request event listener
-        const friendRequestEvent = noblox.onFriendRequest();
+        const friendRequestEvent = noblox.onFriendRequest({ session: cookie.cookie });
 
         // Store the event in our map
         activeFriendRequestListeners.set(lobbyOwnerId, friendRequestEvent);
@@ -253,7 +234,7 @@ async function setupFriendRequestListener(lobbyOwnerId: string): Promise<void> {
         // Handle new friend requests
         friendRequestEvent.on("data", async function (userId: number) {
             if (userId) {
-                await noblox.acceptFriendRequest(userId);
+                await noblox.acceptFriendRequest(userId, { session: cookie.cookie });
             } else {
                 console.error("Could not determine requester ID from data:", userId);
             }
@@ -282,8 +263,7 @@ async function setupFriendRequestListener(lobbyOwnerId: string): Promise<void> {
             setupFriendRequestListener(lobbyOwnerId);
         });
 
-        // Cache the working cookie
-        validCookieCache.set(lobbyOwnerId, cookie);
+        // Cache already happens in getValidCookie
     } catch (error) {
         // Remove the failed cookie
         cookieRotator.removeCookie(lobbyOwnerId, cookie.id);
@@ -328,108 +308,60 @@ async function setupAllFriendRequestListeners(): Promise<void> {
 function startListenerRefreshInterval(): void {
     // Check and refresh all listeners every hour
     setInterval(async () => {
-        console.log('🔄 Refreshing friend request listeners...');
         await setupAllFriendRequestListeners();
     }, 3600000); // 1 hour
 }
 
 /**
- * Clean all friends for all owners or a specific owner
- * @param specificOwner Optional owner ID to clean friends for. If not provided, cleans all owners.
- * @returns Number of friends removed
+ * Clean all friends for all owners
  */
-async function cleanFriends(specificOwner?: string): Promise<number> {
+async function cleanFriends(): Promise<void> {
     try {
-        // If a specific owner is provided, clean just that owner
-        if (specificOwner) {
-            // Check if we already have a valid cookie in cache
-            if (!validCookieCache.has(specificOwner)) {
-                const validCookies = await getValidCookie(specificOwner);
-                if (validCookies.length === 0) {
-                    console.error(`No valid cookies found for ${specificOwner} to clean friends`);
-                    return 0;
-                }
-            }
+        const lobbyOwnersIds = await getLobbyOwners();
 
-            // Get the cached cookie or a new one if needed
-            const cookie = validCookieCache.get(specificOwner);
-            if (!cookie) {
-                console.error(`No valid cookie found in cache for ${specificOwner}`);
-                return 0;
-            }
+        // Clean all owners with controlled concurrency
+        await concurrencyManager.processBatch(
+            lobbyOwnersIds,
+            async (ownerId) => {
+                // Get a valid cookie
+                const cookie = await getValidCookie(ownerId);
+                if (!cookie) return; // No valid cookie found
 
-            try {
-                // Get all friends
-                const friends = await noblox.getFriends(Number(specificOwner));
+                try {
+                    // Get all friends
+                    const friends = await noblox.getFriends(Number(ownerId), { session: cookie.cookie });
 
-                if (!friends.data || friends.data.length === 0) {
-                    return 0;
-                }
+                    if (!friends.data || friends.data.length === 0) {
+                        return;
+                    }
 
-                // Remove each friend
-                let removedCount = 0;
-                for (const friend of friends.data) {
-                    try {
-                        await noblox.removeFriend(friend.id);
-                        removedCount++;
-                    } catch (error) {
-                        console.error(`Failed to remove friend ${friend.id} from ${specificOwner}:`, error);
+                    // Remove each friend
+                    let removedCount = 0;
+                    for (const friend of friends.data) {
+                        try {
+                            await noblox.removeFriend(friend.id, { session: cookie.cookie });
+                            removedCount++;
+                        } catch (error) {
+                            console.error(`Failed to remove friend ${friend.id} from ${ownerId}:`, error);
+                        }
+                    }
+
+                } catch (error) {
+                    // Remove the failed cookie
+                    cookieRotator.removeCookie(ownerId, cookie.id);
+                    console.error(`Failed to clean friends for ${ownerId}:`, error);
+                    await sendDiscordNotification(`❌ Failed to clean friends for ${ownerId}: ${error instanceof Error ? error.message : 'Unknown error'}`);
+
+                    // Remove from cache
+                    if (validCookieCache.get(ownerId)?.id === cookie.id) {
+                        validCookieCache.delete(ownerId);
                     }
                 }
-
-                return removedCount;
-            } catch (error) {
-                // Remove the failed cookie
-                cookieRotator.removeCookie(specificOwner, cookie.id);
-                console.error(`Failed to clean friends for ${specificOwner}:`, error);
-                await sendDiscordNotification(`❌ Failed to clean friends for ${specificOwner}: ${error instanceof Error ? error.message : 'Unknown error'}`);
-
-                // Remove from cache
-                if (validCookieCache.get(specificOwner)?.id === cookie.id) {
-                    validCookieCache.delete(specificOwner);
-                }
-
-                return 0;
             }
-        }
-        // Otherwise, clean all owners
-        else {
-            console.log(`🧹 Starting friend cleanup for all owners...`);
-            const lobbyOwnersIds = await getLobbyOwners();
-
-            // Clean all owners with controlled concurrency
-            const results = await concurrencyManager.processBatch(
-                lobbyOwnersIds,
-                async (ownerId) => {
-                    try {
-                        return await cleanFriends(ownerId); // Recursive call with specific owner
-                    } catch (ownerError) {
-                        // Log error but continue with other owners
-                        console.error(`Error cleaning friends for ${ownerId}:`, ownerError);
-                        return 0;
-                    }
-                }
-            );
-
-            // Count total removed friends
-            const totalRemoved = results.reduce((sum, count) => sum + count, 0);
-
-            // Count owners with successful cleanups
-            const successfulOwners = results.filter(count => count > 0).length;
-
-            console.log(`✅ Friend cleanup complete. Removed ${totalRemoved} friends across ${successfulOwners}/${lobbyOwnersIds.length} bots.`);
-
-            // Only send notification if we actually removed friends
-            if (totalRemoved > 0) {
-                await sendDiscordNotification(`🧹 Friend cleanup complete. Removed ${totalRemoved} friends across ${successfulOwners}/${lobbyOwnersIds.length} bots.`);
-            }
-
-            return totalRemoved;
-        }
+        );
     } catch (error) {
         console.error('❌ Error cleaning friends:', error);
         await sendDiscordNotification(`❌ Error during friend cleanup: ${error instanceof Error ? error.message : 'Unknown error'}`);
-        return 0;
     }
 }
 
@@ -474,27 +406,17 @@ export function initializeSocials(): void {
 /**
  * Send a friend request to a specific bot
  * @param botId Bot ID to send friend request to
+ * @param targetUserId User ID to send friend request to
+ * @returns Boolean indicating if friend request was sent
  */
 async function sendFriendRequest(botId: string, targetUserId: string): Promise<boolean> {
-    // Check if we already have a valid cookie in cache
-    if (!validCookieCache.has(botId)) {
-        const validCookies = await getValidCookie(botId);
-        if (validCookies.length === 0) {
-            console.error(`No valid cookies found for ${botId}`);
-            return false;
-        }
-    }
-
-    // Get the cached cookie or a new one if needed
-    const cookie = validCookieCache.get(botId);
-    if (!cookie) {
-        console.error(`No valid cookie found in cache for ${botId}`);
-        return false;
-    }
+    // Get a valid cookie
+    const cookie = await getValidCookie(botId);
+    if (!cookie) return false; // No valid cookie found
 
     try {
         // Send friend request using noblox.js
-        await noblox.sendFriendRequest(Number(targetUserId));
+        await noblox.sendFriendRequest(Number(targetUserId), { session: cookie.cookie });
         return true;
     } catch (error) {
         // Remove the failed cookie
@@ -511,10 +433,49 @@ async function sendFriendRequest(botId: string, targetUserId: string): Promise<b
     return false;
 }
 
+/**
+ * Get blocked users for a specific bot
+ * @param botId Bot ID to get blocked users for
+ * @returns Array of blocked user IDs
+ */
+/*async function getBlockedUsers(botId: string): Promise<number[]> {
+    const cookie = validCookieCache.get(botId);
+    if (!cookie) {
+        console.error(`No valid cookie found in cache for ${botId}`);
+        return [];
+    }
+
+    const blockedUsers = await noblox.getBlockedUsers();
+    return blockedUsers.data.blockedUserIds;
+}
+*/
+
+/**
+ * Kick a player from the game
+ * @param botId Bot ID to kick the player from
+ * @param targetUserId User ID to kick
+ */
+async function kickPlayer(botId: string, targetUserId: string): Promise<boolean> {
+    try {
+        // Get a valid cookie
+        const cookie = await getValidCookie(botId);
+        if (!cookie) return false; // No valid cookie found
+
+        // Kick the player using block and immediate unblock
+        await noblox.block(Number(targetUserId), { session: cookie.cookie });
+        await noblox.unblock(Number(targetUserId), { session: cookie.cookie });
+        return true;
+    } catch (error) {
+        console.error(`Failed to kick player ${targetUserId} from ${botId}:`, error);
+        return false;
+    }
+}
+
 // Export functions for testing and initialization
 export {
     setupFriendRequestListener,
     sendFriendRequest,
     cleanFriends,
-    getLobbyOwners
+    getLobbyOwners,
+    kickPlayer
 };

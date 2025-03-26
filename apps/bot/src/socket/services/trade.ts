@@ -1,29 +1,10 @@
 import {
   TradeRequest,
   TradeItems,
-  CategoryInventoryMap,
 } from '../../types/structure.types.js';
-import { TradeStatus, ItemCategory, TradeRole, prisma } from '@bloxswaps/database';
+import { TradeStatus, TradeRole, prisma } from '@bloxswaps/database';
 
 export const tradeService = {
-  utils: {
-    createEmptyItemsByCategory(): CategoryInventoryMap {
-      // Create an object with all ItemCategory enum values as keys
-      const categories = Object.fromEntries(
-        Object.values(ItemCategory).map(category => [category, {}])
-      ) as CategoryInventoryMap;
-
-      return categories;
-    },
-
-    createEmptyTradeItems(): TradeItems {
-      return {
-        giveItems: this.createEmptyItemsByCategory(),
-        receiveItems: this.createEmptyItemsByCategory()
-      };
-    }
-  },
-
   /**
    * Add a new trade to the queue
    */
@@ -35,7 +16,7 @@ export const tradeService = {
       const itemNamesToLookup = [];
 
       // Collect item names from giveItems
-      for (const [categoryKey, items] of Object.entries(giveItems)) {
+      for (const [, items] of Object.entries(giveItems)) {
         for (const [itemName, quantity] of Object.entries(items)) {
           if (quantity > 0) {
             itemNamesToLookup.push(itemName);
@@ -44,7 +25,7 @@ export const tradeService = {
       }
 
       // Collect item names from receiveItems
-      for (const [categoryKey, items] of Object.entries(receiveItems)) {
+      for (const [, items] of Object.entries(receiveItems)) {
         for (const [itemName, quantity] of Object.entries(items)) {
           if (quantity > 0) {
             itemNamesToLookup.push(itemName);
@@ -73,50 +54,34 @@ export const tradeService = {
         throw new Error('No price records found in the system');
       }
 
-      // Step 5: Create the trade items
+
+
+      const processTradeItems = (items: Record<string, Record<string, number>>, role: TradeRole) => {
+        const results: Array<{ quantity: number; tradeRole: TradeRole; itemDetailsId: string; priceId: number }> = [];
+        for (const categoryItems of Object.values(items)) {
+          for (const [itemName, quantity] of Object.entries(categoryItems)) {
+            if (quantity > 0) {
+              const itemDetails = itemDetailsMap[itemName];
+              if (itemDetails) {
+                results.push({
+                  quantity,
+                  tradeRole: role,
+                  itemDetailsId: itemDetails.id,
+                  priceId: latestPrice.id
+                });
+              } else {
+                console.warn(`Item ${itemName} not found in database`);
+              }
+            }
+          }
+        }
+        return results;
+      };
+
       const tradeItems = [];
+      tradeItems.push(...processTradeItems(giveItems, TradeRole.GIVE));
+      tradeItems.push(...processTradeItems(receiveItems, TradeRole.RECEIVE));
 
-      // Process giveItems
-      for (const [categoryKey, items] of Object.entries(giveItems)) {
-        for (const [itemName, quantity] of Object.entries(items)) {
-          if (quantity > 0) {
-            const itemDetails = itemDetailsMap[itemName];
-
-            if (itemDetails) {
-              tradeItems.push({
-                quantity,
-                tradeRole: TradeRole.GIVE,
-                itemDetailsId: itemDetails.id,
-                priceId: latestPrice.id // Reference the existing price
-              });
-            } else {
-              console.warn(`Item ${itemName} not found in database`);
-            }
-          }
-        }
-      }
-
-      // Process receiveItems
-      for (const [categoryKey, items] of Object.entries(receiveItems)) {
-        for (const [itemName, quantity] of Object.entries(items)) {
-          if (quantity > 0) {
-            const itemDetails = itemDetailsMap[itemName];
-
-            if (itemDetails) {
-              tradeItems.push({
-                quantity,
-                tradeRole: TradeRole.RECEIVE,
-                itemDetailsId: itemDetails.id,
-                priceId: latestPrice.id // Reference the existing price
-              });
-            } else {
-              console.warn(`Item ${itemName} not found in database`);
-            }
-          }
-        }
-      }
-
-      // Step 6: Create the Trade record with all trade items
       const trade = await prisma.trade.create({
         data: {
           userId: userId,
@@ -181,23 +146,26 @@ export const tradeService = {
    * Format trade items from the TradeItem model into the categorized structure
    */
   formatTradeItems(tradeItems: any[]): TradeItems {
-    const result = this.utils.createEmptyTradeItems();
+    // Create simple object with give/receive items
+    const result = {
+      giveItems: {} as Record<string, number>,
+      receiveItems: {} as Record<string, number>
+    };
 
-    // Group items by trade role (GIVE or RECEIVE)
+    // Simply group by trade role without category layer
     tradeItems.forEach(item => {
-      if (item.itemDetails && item.itemDetails.category) {
-        const category = item.itemDetails.category as ItemCategory;
+      if (item.itemDetails) {
         const itemName = item.itemDetails.inGameName;
 
         if (item.tradeRole === TradeRole.GIVE) {
-          result.giveItems[category][itemName] = item.quantity;
+          result.giveItems[itemName] = item.quantity;
         } else if (item.tradeRole === TradeRole.RECEIVE) {
-          result.receiveItems[category][itemName] = item.quantity;
+          result.receiveItems[itemName] = item.quantity;
         }
       }
     });
 
-    return result;
+    return result as unknown as TradeItems;
   },
 
   /**

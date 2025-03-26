@@ -16,12 +16,10 @@ export const manager = new ConnectionManager();
 BotManager.init(prisma, manager.getActiveBots());
 
 // 4. Start server
-const PORT = serverConfig.port;
-server.listen(PORT, () => {
-  console.log(`Server running on port ${PORT}`);
-});
+server.listen(serverConfig.port);
 
 // Optional: Add Express routes
 app.get('/', (req, res) => {
   res.send('Server is running');
-}); 
+});
+
