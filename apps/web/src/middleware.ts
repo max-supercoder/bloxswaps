@@ -9,6 +9,6 @@ export const config = {
     // - /api, /_next, /_vercel (system routes)
     // - all files in public directory
     // - routes in (non-translated) directory
-    '/((?!api|_next|_vercel|.*\\..*|.png|_next/static|_next/image|assets|favicon|about|blog).*)',
+    '/((?!api|_next|_vercel|assets|about|blog|favicon|images|svg).*)',
   ],
 };
