@@ -79,7 +79,7 @@ export default async function Layout({
   children,
   params,
 }: {
-  children: any;
+  children: React.ReactNode;
   params: Promise<{ locale: string }>;
 }) {
   const resolvedParams = await params;

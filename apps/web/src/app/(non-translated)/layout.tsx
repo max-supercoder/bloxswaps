@@ -26,7 +26,7 @@ export async function generateMetadata(): Promise<Metadata> {
   });
 }
 
-export default async function GlobalLayout({ children }: any) {
+export default async function GlobalLayout({ children }: { children: React.ReactNode }) {
   setRequestLocale('en');
   const messages = await getMessages();
 
