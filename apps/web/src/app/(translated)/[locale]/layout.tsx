@@ -47,7 +47,7 @@ function ErrorLayoutSync({ locale, error }: ErrorLayoutSyncProps) {
 
 interface LayoutSyncProps {
   locale: Locale;
-  children: any;
+  children: React.ReactNode;
 }
 
 const rubik = Rubik({
