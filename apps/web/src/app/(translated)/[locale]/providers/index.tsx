@@ -6,7 +6,6 @@ import { ReactScanInit } from '@web/src/components/ReactScanInit';
 import { Locale } from '@web/src/i18n/request';
 import { AuthMiddleware } from '@web/src/middleware/auth';
 import '@web/src/styles/toast.css';
-import { AnimatePresence } from 'framer-motion';
 import { AbstractIntlMessages, NextIntlClientProvider } from 'next-intl';
 import { ThemeProvider as NextThemesProvider } from 'next-themes';
 import dynamic from 'next/dynamic';
@@ -55,9 +54,7 @@ export default function Providers({ children, locale, messages }: ProvidersProps
                 attribute="class"
                 defaultTheme="dark"
               >
-                <AnimatePresence mode="wait">
-                  <main key={pathname}>{children}</main>
-                </AnimatePresence>
+                {children}
               </NextThemesProvider>
             </AuthMiddleware>
           </HeroUIProvider>

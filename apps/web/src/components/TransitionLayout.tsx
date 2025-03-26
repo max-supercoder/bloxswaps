@@ -1,21 +1,9 @@
 'use client';
 
-import { usePathname } from 'next/navigation';
-import { ReactNode, useEffect, useState } from 'react';
-
 interface TransitionLayoutProps {
-  children: ReactNode;
+  children: React.ReactNode;
 }
 
 export default function TransitionLayout({ children }: TransitionLayoutProps) {
-  const pathname = usePathname();
-  const [isPresent, setIsPresent] = useState(true);
-
-  useEffect(() => {
-    setIsPresent(false);
-    const timer = setTimeout(() => setIsPresent(true), 50);
-    return () => clearTimeout(timer);
-  }, [pathname]);
-
   return <>{children}</>;
 }
