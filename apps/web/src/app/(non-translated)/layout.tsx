@@ -1,7 +1,5 @@
-import TransitionLayout from '@web/src/components/TransitionLayout';
 import generateSEO from '@web/src/utils/seo';
 import clsx from 'clsx';
-import { AnimatePresence } from 'framer-motion';
 import { Metadata } from 'next';
 import { getMessages, getTranslations, setRequestLocale } from 'next-intl/server';
 import { Rubik } from 'next/font/google';
@@ -32,11 +30,7 @@ export default async function GlobalLayout({ children }: { children: React.React
 
   return (
     <html className={clsx(rubik.variable, 'font-sans')} lang="en">
-      <ClientComponent messages={messages}>
-        <AnimatePresence mode="wait">
-          <TransitionLayout>{children}</TransitionLayout>
-        </AnimatePresence>
-      </ClientComponent>
+      <ClientComponent messages={messages}>{children}</ClientComponent>
     </html>
   );
 }

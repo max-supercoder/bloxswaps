@@ -2,7 +2,7 @@ import LocaleParams from '@web/src/@types/locale-params';
 import Providers from '@web/src/app/(translated)/[locale]/providers';
 import Analytics from '@web/src/components/analytics';
 import Header from '@web/src/components/header';
-import LayoutContent from '@web/src/components/LayoutSync';
+import PageTransition from '@web/src/components/PageTransition';
 import { Locale } from '@web/src/i18n/request';
 import { routing } from '@web/src/i18n/routing';
 import generateSEO from '@web/src/utils/seo';
@@ -59,12 +59,13 @@ const rubik = Rubik({
 
 function LayoutSync({ locale, children }: LayoutSyncProps) {
   const messages = useMessages();
+
   return (
     <Providers locale={locale as Locale} messages={messages}>
       <div className="bg-black/90 relative h-screen w-full">
         <div className="relative h-full w-full">
           <Header />
-          <LayoutContent>{children}</LayoutContent>
+          <PageTransition>{children}</PageTransition>
         </div>
       </div>
     </Providers>

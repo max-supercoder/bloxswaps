@@ -3,6 +3,7 @@
 import Providers from '@web/src/app/(non-translated)/providers';
 import Analytics from '@web/src/components/analytics';
 import Header from '@web/src/components/header';
+import PageTransition from '@web/src/components/PageTransition';
 import { AbstractIntlMessages } from 'next-intl';
 import { SWRConfig } from 'swr';
 
@@ -27,7 +28,7 @@ export default function RootLayout({ children, messages }: Props) {
       <body dir="ltr">
         <Providers locale="en" messages={messages}>
           <Header />
-          <div>{children}</div>
+          <PageTransition>{children}</PageTransition>
           <div className="absolute inset-0 h-screen w-full pointer-events-none overflow-auto no-scrollbar">
             <div className="absolute inset-0 h-fit w-fit" id="portal-root" />
           </div>
