@@ -7,20 +7,15 @@ export const renderToast = (
   description?: string,
   type: 'success' | 'error' | 'warning' | 'info' = 'info'
 ) => {
-  const toastFn = {
-    success: toast.success,
-    error: toast.error,
-    warning: toast.warning,
-    info: toast.info,
-  }[type];
-
-  if (!toastFn) return;
-
-  toastFn(ToastComponent({ heading, description, type }), {
-    ...BloxswapsToastConfig,
-    toastId: `${type}-${Date.now()}`,
-    progressClassName: `Toastify__progress-bar--${type}`,
-  });
+  try {
+    toast(ToastComponent({ heading, description, type }), {
+      ...BloxswapsToastConfig,
+      type,
+      toastId: `${type}-${Date.now()}`,
+    });
+  } catch (error) {
+    console.error('Error rendering toast:', error);
+  }
 };
 
 export const renderError = (heading: string, description?: string) =>
