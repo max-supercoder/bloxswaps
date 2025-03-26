@@ -1,3 +1,5 @@
+'use client';
+
 import ToastComponent from '@web/src/utils/toast/toastComponent';
 import { BloxswapsToastConfig } from '@web/src/utils/toast/toastConfig';
 import { toast } from 'react-toastify';

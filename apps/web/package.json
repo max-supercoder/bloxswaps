@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
-    "dev": "next dev --turbopack",
+    "dev": "next dev",
     "postinstall": "cd ../../packages/database && pnpm run db:generate",
     "build": "cd ../../packages/database && pnpm run db:generate && cd ../../apps/web && next build",
     "start": "next start",
