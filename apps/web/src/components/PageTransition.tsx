@@ -2,12 +2,22 @@
 
 import { AnimatePresence, motion } from 'framer-motion';
 import { usePathname } from 'next/navigation';
+import { useEffect, useTransition } from 'react';
 
 export default function PageTransition({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
+  const [, startTransition] = useTransition();
+
+  useEffect(() => {
+    startTransition(() => {
+      document.startViewTransition(() => {
+        window.scrollTo(0, 0);
+      });
+    });
+  }, [pathname]);
 
   return (
-    <AnimatePresence mode="popLayout">
+    <AnimatePresence initial={false} mode="wait">
       <motion.main
         key={pathname}
         animate={{

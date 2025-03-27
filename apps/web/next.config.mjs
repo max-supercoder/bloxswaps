@@ -23,6 +23,7 @@ const config = withPlugins(
       webpackBuildWorker: true,
       externalDir: true,
       optimizeCss: true,
+      viewTransition: true,
     },
     transpilePackages: ['@packages/database'],
     images: {
