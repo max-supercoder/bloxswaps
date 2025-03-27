@@ -1,4 +1,4 @@
-import { Body, Controller, Post, ValidationPipe } from '@nestjs/common';
+import { Body, Controller, Delete, Post, ValidationPipe } from '@nestjs/common';
 import { TradeService } from './trade.service';
 import { CreateTradeDto } from './dto/create-trade.dto';
 import { Session } from '@nestjs/common';
@@ -15,5 +15,10 @@ export class TradeController {
     @Session() session: AuthenticatedSession
   ): Promise<TradeResponseDto> {
     return await this.tradeService.createTrade(args, session.user);
+  }
+
+  @Delete()
+  async cancelOngoingTrades(@Session() session: AuthenticatedSession) {
+    return await this.tradeService.cancelOngoingTrades(session.user.id);
   }
 }

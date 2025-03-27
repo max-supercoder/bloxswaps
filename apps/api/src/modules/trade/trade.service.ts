@@ -1,7 +1,7 @@
 import { BadRequestException, Injectable, InternalServerErrorException } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
 import { CreateTradeDto, TradeItemDto } from './dto/create-trade.dto';
-import { Bot, Trade, TradeRole, TradeStatus, User } from '@bloxswaps/database';
+import { Bot, ItemDetails, Trade, TradeRole, TradeStatus, User } from '@bloxswaps/database';
 import { Decimal } from '@bloxswaps/database/generated/client/runtime/library';
 import { subSeconds } from 'date-fns';
 import { TRADE_VALIDITY_TIMEOUT } from 'src/constants/trade.constants';
@@ -15,7 +15,7 @@ export class TradeService {
   /**
    * Get the item details and most recent price for the given item ids
    */
-  private async getItemDetails(itemIds: string[]) {
+  private async getItemDetails(itemIds: ItemDetails['id'][]) {
     const tradeItemDetails = await this.prisma.itemDetails.findMany({
       where: {
         id: {
@@ -109,10 +109,13 @@ export class TradeService {
         where: {
           id: userId,
         },
+        select: {
+          siteBalance: true,
+        },
       });
 
       return user.siteBalance;
-    } catch (e) {
+    } catch {
       throw new InternalServerErrorException('Could not get user site balance');
     }
   }
@@ -132,7 +135,7 @@ export class TradeService {
   /**
    * Updates item available quantities, creates a new trade object
    */
-  private async trade(tradeMap: TradeMap, user: User) {
+  private async trade(tradeMap: TradeMap, userId: User['id']) {
     try {
       const transactionResults = await this.prisma.$transaction([
         // Reduce the available quantity of the items that the user is receiving from us
@@ -153,7 +156,7 @@ export class TradeService {
           data: {
             user: {
               connect: {
-                id: user.id,
+                id: userId,
               },
             },
             items: {
@@ -183,10 +186,10 @@ export class TradeService {
   /**
    * Checks whether a user has an ongoing trade
    */
-  private async hasOngoingTrade(user: User) {
+  private async hasOngoingTrade(userId: User['id']) {
     const trade = await this.prisma.trade.findFirst({
       where: {
-        userId: user.id,
+        userId: userId,
         status: TradeStatus.IN_PROGRESS,
         createdAt: {
           gt: subSeconds(new Date(), TRADE_VALIDITY_TIMEOUT),
@@ -199,7 +202,7 @@ export class TradeService {
 
   async createTrade(args: CreateTradeDto, user: User) {
     // Check that the user doesn't already have a trade ongoing
-    if (await this.hasOngoingTrade(user)) {
+    if (await this.hasOngoingTrade(user.id)) {
       throw new BadRequestException(
         'There is already a trade in progress. Cancel it to create a new trade'
       );
@@ -253,8 +256,24 @@ export class TradeService {
     }
 
     // Otherwise, they can pay for the trade - we're on
-    const { trade, tradeBot } = await this.trade(tradeMap, user);
+    const { trade, tradeBot } = await this.trade(tradeMap, user.id);
 
     return new TradeResponseDto(trade.createdAt, tradeBot.linkCode, tradeBot.id);
+  }
+
+  async cancelOngoingTrades(userId: User['id']) {
+    // Cancel all ongoing trades, should only be one but cancel all to be safe
+    await this.prisma.trade.updateMany({
+      where: {
+        userId: userId,
+        status: TradeStatus.IN_PROGRESS,
+        createdAt: {
+          gt: subSeconds(new Date(), TRADE_VALIDITY_TIMEOUT),
+        },
+      },
+      data: {
+        status: TradeStatus.CANCELLED,
+      },
+    });
   }
 }
