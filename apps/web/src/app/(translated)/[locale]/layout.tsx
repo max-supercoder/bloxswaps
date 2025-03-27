@@ -2,7 +2,6 @@ import LocaleParams from '@web/src/@types/locale-params';
 import Providers from '@web/src/app/(translated)/[locale]/providers';
 import Analytics from '@web/src/components/analytics';
 import Header from '@web/src/components/header';
-import PageTransition from '@web/src/components/PageTransition';
 import { Locale } from '@web/src/i18n/request';
 import { routing } from '@web/src/i18n/routing';
 import generateSEO from '@web/src/utils/seo';
@@ -65,7 +64,7 @@ function LayoutSync({ locale, children }: LayoutSyncProps) {
       <div className="bg-black/90 relative h-screen w-full">
         <div className="relative h-full w-full">
           <Header />
-          <PageTransition>{children}</PageTransition>
+          {children}
         </div>
       </div>
     </Providers>
