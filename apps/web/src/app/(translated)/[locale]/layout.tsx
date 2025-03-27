@@ -64,7 +64,7 @@ function LayoutSync({ locale, children }: LayoutSyncProps) {
       <div className="bg-black/90 relative h-screen w-full">
         <div className="relative h-full w-full">
           <Header />
-          {children}
+          <main className="h-[calc(100dvh-4rem)]">{children}</main>
         </div>
       </div>
     </Providers>

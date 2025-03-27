@@ -27,7 +27,7 @@ export default function RootLayout({ children, messages }: Props) {
       <body dir="ltr">
         <Providers locale="en" messages={messages}>
           <Header />
-          {children}
+          <main className="h-[calc(100dvh-4rem)]">{children}</main>
           <div className="absolute inset-0 h-screen w-full pointer-events-none overflow-auto no-scrollbar">
             <div className="absolute inset-0 h-fit w-fit" id="portal-root" />
           </div>
