@@ -1,3 +1,4 @@
+import { ItemDetails, TradeItem } from '@bloxswaps/database';
 import { Expose, Type } from 'class-transformer';
 import {
   ArrayMaxSize,
@@ -15,7 +16,7 @@ export class TradeItemDto {
   @Expose()
   @IsDefined()
   @IsNotEmpty()
-  id: string;
+  id: ItemDetails['id'];
   @Expose()
   @IsDefined()
   @IsInt({
