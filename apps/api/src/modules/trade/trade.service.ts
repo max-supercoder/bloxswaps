@@ -258,9 +258,12 @@ export class TradeService {
     // Otherwise, they can pay for the trade - we're on
     const { trade, tradeBot } = await this.trade(tradeMap, user.id);
 
-    return new TradeResponseDto(trade.createdAt, tradeBot.linkCode, tradeBot.id);
+    return new TradeResponseDto(trade, tradeBot);
   }
 
+  /**
+   * Cancel all ongoing trades for a given user
+   */
   async cancelOngoingTrades(userId: User['id']) {
     // Cancel all ongoing trades, should only be one but cancel all to be safe
     await this.prisma.trade.updateMany({

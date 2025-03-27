@@ -12,6 +12,10 @@ import { subSeconds } from 'date-fns';
 export class TradeCleanupService {
   constructor(private prisma: PrismaService) {}
 
+  /**
+   * For all trades which are still ongoing but older than the given timeout,
+   * set their status to cancelled. Run periodically.
+   */
   @Cron(CLEANUP_INTERVAL_CRON_EXPRESSION)
   async cleanupExpiredTrades() {
     await this.prisma.trade.updateMany({
