@@ -200,9 +200,9 @@ export class TradeService {
     return !!trade;
   }
 
-  async createTrade(args: CreateTradeDto, user: User) {
+  async createTrade(args: CreateTradeDto, userId: User['id']) {
     // Check that the user doesn't already have a trade ongoing
-    if (await this.hasOngoingTrade(user.id)) {
+    if (await this.hasOngoingTrade(userId)) {
       throw new BadRequestException(
         'There is already a trade in progress. Cancel it to create a new trade'
       );
@@ -245,7 +245,7 @@ export class TradeService {
     const netTradeValue = giveItemsValue.minus(receiveItemsValue);
 
     // Get the user's site balance
-    const siteBalance = await this.getUserSiteBalance(user.id);
+    const siteBalance = await this.getUserSiteBalance(userId);
     const siteBalanceAfterTrade = siteBalance.plus(netTradeValue);
 
     // If they can't pay for the trade
@@ -256,7 +256,7 @@ export class TradeService {
     }
 
     // Otherwise, they can pay for the trade - we're on
-    const { trade, tradeBot } = await this.trade(tradeMap, user.id);
+    const { trade, tradeBot } = await this.trade(tradeMap, userId);
 
     return new TradeResponseDto(trade, tradeBot);
   }
@@ -278,5 +278,24 @@ export class TradeService {
         status: TradeStatus.CANCELLED,
       },
     });
+  }
+
+  /**
+   * Get a user's trade. A user can only access their own trades.
+   */
+  async getUserTrade(tradeId: Trade['id'], userId: User['id']) {
+    try {
+      return await this.prisma.trade.findFirstOrThrow({
+        where: {
+          id: tradeId,
+          userId,
+        },
+        include: {
+          items: true,
+        },
+      });
+    } catch (e) {
+      throw new BadRequestException('Could not get trade details');
+    }
   }
 }
