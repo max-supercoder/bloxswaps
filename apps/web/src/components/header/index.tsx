@@ -23,7 +23,7 @@ export default function Header(): JSX.Element {
     onOpen: onCodeModalOpen,
     onClose: onCodeModalClose,
   } = useDisclosure();
-  const { isAuthenticated, user } = useAuthStore();
+  const { isAuthenticated } = useAuthStore();
   const [code, setCode] = useState('');
 
   const handleDrawerClose = useCallback(() => {

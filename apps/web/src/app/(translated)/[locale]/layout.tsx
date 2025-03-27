@@ -2,7 +2,6 @@ import LocaleParams from '@web/src/@types/locale-params';
 import Providers from '@web/src/app/(translated)/[locale]/providers';
 import Analytics from '@web/src/components/analytics';
 import Header from '@web/src/components/header';
-import LayoutContent from '@web/src/components/LayoutSync';
 import { Locale } from '@web/src/i18n/request';
 import { routing } from '@web/src/i18n/routing';
 import generateSEO from '@web/src/utils/seo';
@@ -47,23 +46,27 @@ function ErrorLayoutSync({ locale, error }: ErrorLayoutSyncProps) {
 
 interface LayoutSyncProps {
   locale: Locale;
-  children: any;
+  children: React.ReactNode;
 }
 
 const rubik = Rubik({
   subsets: ['latin'],
   variable: '--font-rubik',
   display: 'swap',
+  preload: true,
 });
 
 function LayoutSync({ locale, children }: LayoutSyncProps) {
   const messages = useMessages();
+
   return (
     <Providers locale={locale as Locale} messages={messages}>
       <div className="bg-black/90 relative h-screen w-full">
         <div className="relative h-full w-full">
           <Header />
-          <LayoutContent>{children}</LayoutContent>
+          <main className="h-[calc(100dvh-4rem)] lg:h-full md:min-h-[calc(100dvh-4rem)] w-full relative z-10 pt-16">
+            {children}
+          </main>
         </div>
       </div>
     </Providers>
@@ -78,7 +81,7 @@ export default async function Layout({
   children,
   params,
 }: {
-  children: any;
+  children: React.ReactNode;
   params: Promise<{ locale: string }>;
 }) {
   const resolvedParams = await params;
