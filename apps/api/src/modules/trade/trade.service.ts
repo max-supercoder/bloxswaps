@@ -1,7 +1,7 @@
 import { BadRequestException, Injectable, InternalServerErrorException } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
 import { CreateTradeDto, TradeItemDto } from './dto/create-trade.dto';
-import { Bot, ItemDetails, Trade, TradeRole, TradeStatus, User } from '@bloxswaps/database';
+import { Bot, ItemDetails, Prisma, Trade, TradeRole, TradeStatus, User } from '@bloxswaps/database';
 import { Decimal } from '@bloxswaps/database/generated/client/runtime/library';
 import { subSeconds } from 'date-fns';
 import { TRADE_VALIDITY_TIMEOUT } from 'src/constants/trade.constants';
@@ -123,10 +123,13 @@ export class TradeService {
   /**
    * Map a trade map entry to a trade item input for database creation
    */
-  private mapTradeMapEntryToTradeItem({ quantity, itemDetails }: TradeMapEntry) {
+  private mapTradeMapEntryToTradeItem(
+    { quantity, itemDetails }: TradeMapEntry,
+    tradeRole: TradeRole
+  ) {
     return {
       quantity,
-      tradeRole: TradeRole.GIVE,
+      tradeRole,
       itemDetailsId: itemDetails.id,
       priceId: itemDetails.prices[0].id,
     };
@@ -138,12 +141,12 @@ export class TradeService {
   private async trade(tradeMap: TradeMap, userId: User['id']) {
     try {
       const transactionResults = await this.prisma.$transaction([
-        // Reduce the available quantity of the items that the user is receiving from us
-        // Can't yet update the total quantities of any items, or increase the available quantities
-        // of the items we are receiving, because we don't have them in our inventory yet
-        // This is reversed if the trade is cancelled.
-        // We keep available quantity separate from actual quantity because we don't want to accept
-        // trades that would put our actual quantity over the stock limit because of lower available quantity
+        /* Reduce the available quantity of the items that the user is receiving from us
+         Can't yet update the total quantities of any items, or increase the available quantities
+         of the items we are receiving, because we don't have them in our inventory yet
+         This is reversed if the trade is cancelled.
+         We keep available quantity separate from actual quantity because we don't want to accept
+         trades that would put our actual quantity over the stock limit because of lower available quantity */
         ...tradeMap.receiveItems.map((item) =>
           this.prisma.itemDetails.update({
             where: { id: item.id },
@@ -162,8 +165,12 @@ export class TradeService {
             items: {
               createMany: {
                 data: [
-                  ...tradeMap.giveItems.map(this.mapTradeMapEntryToTradeItem),
-                  ...tradeMap.receiveItems.map(this.mapTradeMapEntryToTradeItem),
+                  ...tradeMap.giveItems.map((item) =>
+                    this.mapTradeMapEntryToTradeItem(item, TradeRole.GIVE)
+                  ),
+                  ...tradeMap.receiveItems.map((item) =>
+                    this.mapTradeMapEntryToTradeItem(item, TradeRole.RECEIVE)
+                  ),
                 ],
               },
             },
@@ -262,11 +269,55 @@ export class TradeService {
   }
 
   /**
+   * For the given trade items and quantities, increment each items available quantity,
+   * returning them to the available trading pool
+   */
+  async freeItemAvailibility(tradeItems: Pick<TradeMapEntry, 'id' | 'quantity'>[]) {
+    // Increment up the available quantities
+    await Promise.all(
+      tradeItems.map(({ id, quantity }) =>
+        this.prisma.itemDetails.update({
+          where: {
+            id,
+          },
+          data: {
+            availableQuantity: {
+              increment: quantity,
+            },
+          },
+        })
+      )
+    );
+  }
+
+  async cancelTrades(trades: Prisma.TradeGetPayload<{ include: { items: true } }>[]) {
+    // Cancel trades
+    await this.prisma.trade.updateManyAndReturn({
+      where: {
+        id: {
+          in: trades.map((trade) => trade.id),
+        },
+      },
+      data: {
+        status: TradeStatus.CANCELLED,
+      },
+    });
+
+    // Return items back to the available pool
+    this.freeItemAvailibility(
+      trades.flatMap((trade) =>
+        trade.items
+          .filter((item) => item.tradeRole === TradeRole.RECEIVE)
+          .map((item) => ({ id: item.itemDetailsId, quantity: item.quantity }))
+      )
+    );
+  }
+
+  /**
    * Cancel all ongoing trades for a given user
    */
   async cancelOngoingTrades(userId: User['id']) {
-    // Cancel all ongoing trades, should only be one but cancel all to be safe
-    await this.prisma.trade.updateMany({
+    const ongoingTrades = await this.prisma.trade.findMany({
       where: {
         userId: userId,
         status: TradeStatus.IN_PROGRESS,
@@ -274,10 +325,13 @@ export class TradeService {
           gt: subSeconds(new Date(), TRADE_VALIDITY_TIMEOUT),
         },
       },
-      data: {
-        status: TradeStatus.CANCELLED,
+      include: {
+        items: true,
       },
     });
+
+    // Cancel all ongoing trades, should only be one but cancel all to be safe
+    this.cancelTrades(ongoingTrades);
   }
 
   /**
