@@ -4,7 +4,6 @@ import { CreateTradeDto } from './dto/create-trade.dto';
 import { Session } from '@nestjs/common';
 import { AuthenticatedSession } from 'src/common/types/session.types';
 import { TradeResponseDto } from './dto/create-trade-response.dto';
-import { Trade } from '@bloxswaps/database';
 
 @Controller('trades')
 export class TradeController {

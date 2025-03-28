@@ -5,7 +5,7 @@ import {
   CLEANUP_INTERVAL_CRON_EXPRESSION,
   TRADE_VALIDITY_TIMEOUT,
 } from 'src/constants/trade.constants';
-import { TradeRole, TradeStatus } from '@bloxswaps/database';
+import { TradeStatus } from '@bloxswaps/database';
 import { subSeconds } from 'date-fns';
 import { TradeService } from './trade.service';
 

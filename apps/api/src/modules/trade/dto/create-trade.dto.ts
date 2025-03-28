@@ -1,4 +1,4 @@
-import { ItemDetails, TradeItem } from '@bloxswaps/database';
+import { ItemDetails } from '@bloxswaps/database';
 import { Expose, Type } from 'class-transformer';
 import {
   ArrayMaxSize,
