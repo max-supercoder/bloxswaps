@@ -4,7 +4,11 @@ import { routing } from './i18n/routing';
 export default createMiddleware(routing);
 
 export const config = {
-  // Match all pathnames except for
-  // - /api, /_next, /_vercel, /favicon.ico, etc.
-  matcher: ['/((?!api|_next|_vercel|.*\\..*).*)'],
+  matcher: [
+    // Match all pathnames except for
+    // - /api, /_next, /_vercel (system routes)
+    // - all files in public directory
+    // - routes in (non-translated) directory
+    '/((?!api|_next|_vercel|assets|about|blog|favicon|images|svg).*)',
+  ],
 };

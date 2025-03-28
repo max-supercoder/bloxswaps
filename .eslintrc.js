@@ -13,8 +13,14 @@ module.exports = {
     // project: ['./tsconfig.json'],
     // tsconfigRootDir: __dirname,
   },
-  plugins: ['@typescript-eslint', 'turbo'],
-  extends: ['eslint:recommended', 'plugin:@typescript-eslint/recommended', 'prettier', 'turbo'],
+  plugins: ['@typescript-eslint'],
+  extends: [
+    'eslint:recommended',
+    'plugin:@typescript-eslint/recommended',
+    'prettier',
+    // Use turbo.eslintrc.js for Turbo-specific rules
+    './turbo.eslintrc.js',
+  ],
   ignorePatterns: [
     'node_modules',
     'dist',

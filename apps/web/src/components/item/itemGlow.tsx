@@ -1,11 +1,9 @@
-import { memo } from 'react';
-
 interface ItemGlowProps {
   colors: string[];
   scale?: number;
 }
 
-const ItemGlow = memo(function ItemGlow({ colors, scale = 1 }: ItemGlowProps) {
+const ItemGlow = function ItemGlow({ colors, scale = 1 }: ItemGlowProps) {
   // Generate IDs once during initial render
   const uniqueId = Math.random().toString(36).substring(2, 11);
   const filterId = `filter-${uniqueId}`;
@@ -74,6 +72,6 @@ const ItemGlow = memo(function ItemGlow({ colors, scale = 1 }: ItemGlowProps) {
       </defs>
     </svg>
   );
-});
+};
 
 export default ItemGlow;

@@ -1,3 +1,5 @@
+'use client';
+
 import { Card, CardBody, Chip } from '@heroui/react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { AlertTriangle, CheckIcon, InfoIcon, XIcon } from 'lucide-react';

@@ -2,7 +2,7 @@
 
 import sanity from '@web/lib/sanity';
 import { BlogInterface, TopicInterface } from '@web/src/types/sanity';
-import renderErrors from '@web/src/utls/toast/renderError';
+import renderErrors from '@web/src/utils/toast/renderError';
 
 export default async function getBlogList({ start = 0, limit = 1000, game = '', topic = '*' }) {
   try {
