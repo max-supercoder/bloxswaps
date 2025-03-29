@@ -117,7 +117,7 @@ export const inventoryHandler = {
     try {
       const hasPendingRequest = await inventoryService.recentInventoryRequest(userId);
 
-      return { hasPendingRequest: hasPendingRequest };
+      return { hasPendingRequest: hasPendingRequest, userId: userId };
     } catch (error: any) {
       console.error('Failed to check pending inventory request', { error });
       return {

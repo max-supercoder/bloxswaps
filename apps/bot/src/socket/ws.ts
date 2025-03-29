@@ -107,7 +107,6 @@ export class WSManager {
 
                 // Handle other message types
                 try {
-                    let result;
                     const senderId = ws.id || 'unknown';
 
                     switch (message.type) {
@@ -115,34 +114,39 @@ export class WSManager {
                             const userActiveTrade = await tradeHandler.userActiveTrade(senderId, message.userId);
                             const userPendingInventory = await inventoryHandler.checkPendingInventoryRequest(senderId, message.userId);
                             sendMessage(senderId, 'user_status_response', { ...userActiveTrade, ...userPendingInventory });
-                            if (userActiveTrade.success && !userPendingInventory.hasPendingRequest) {
+                            if (!userActiveTrade.success && !userPendingInventory.hasPendingRequest) {
                                 await kickPlayer(senderId, message.userId);
                             }
                             break;
                         }
 
-                        case 'set_user_inventory':
-                            await inventoryHandler.setUserInventory(senderId, message);
+                        case 'set_user_inventory': {
+                            console.log('set_user_inventory', message);
+                            const result = await inventoryHandler.setUserInventory(senderId, message);
+                            if (result.success) {
+                                await kickPlayer(senderId, message.userId);
+                            }
                             break;
+                        }
 
-                        case 'sync_bot_inventory':
-                            result = await inventoryHandler.syncBotInventory(message);
-                            //sendMessage(senderId, 'sync_bot_inventory_response', result);
+                        case 'sync_bot_inventory': {
+                            const result = await inventoryHandler.syncBotInventory(message);
                             if (result.success) {
                                 manager.io.emit('bot_inventory_updated', { success: true });
                             }
                             break;
+                        }
 
-                        case 'update_item_details':
-                            result = await inventoryHandler.storeItemDetails(message);
-                            if (result.success) {
-                                manager.io.emit('item_details_updated', { success: true });
-                            }
+                        case 'update_item_details': {
+                            await inventoryHandler.storeItemDetails(message);
                             break;
+                        }
 
-                        case 'update_trade_status':
-                            await tradeHandler.updateTradeStatus(senderId, message.userId, message.data);
+                        case 'update_trade_status': {
+                            await tradeHandler.updateTradeStatus(message.data);
+                            await kickPlayer(senderId, message.userId);
                             break;
+                        }
 
                         case 'bot_log':
                             console.log(`[BOT_LOG] ${message.botName}: ${message.message} at ${message.timestamp}`);
@@ -192,4 +196,4 @@ export class WSManager {
             }
         });
     }
-} 
+}

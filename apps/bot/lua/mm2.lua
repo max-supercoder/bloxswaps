@@ -806,7 +806,7 @@ Players.PlayerAdded:Connect(function(player)
         if not player.Character then
             player.CharacterAdded:Wait()
         end
-        sendWSMessage("has_inventory_request", { userId = tostring(player.UserId) })
+        sendWSMessage("user_status", { userId = tostring(player.UserId) })
     end)
 end)
 
@@ -1169,34 +1169,31 @@ local WebSocketHandlers = {
     user_status_response = function(msgData)
         local hasTrade = msgData.hasTrade or false
         local trade = msgData.trade
-        local userId = msgData.userId
+        local player = Players:GetPlayerByUserId(tonumber(msgData.userId))
         local hasInventoryRequest = msgData.hasPendingRequest or false
-        
-        printLogs("[STATUS] Response received, has trade: " .. tostring(hasTrade) .. ", has inventory request: " .. tostring(hasInventoryRequest))
-        
-        if hasTrade and trade and userId then
-            printLogs("[TRADE] Found trade for user: " .. tostring(userId))
+                
+        if hasTrade and trade and player then
+            printLogs("[TRADE] Found trade for user: " .. tostring(player.UserId))
             
             -- If we're not in an active trade, try to find the player and initiate
             if not TradeManager.state.Active then
-                local player = Players:GetPlayerByUserId(tonumber(userId))
                 if player then
                     printLogs("[TRADE] Starting trade with player: " .. player.Name)
                     initiateTradeRequest(player, trade)
                 else
-                    printLogs("[TRADE] Player not found in game: " .. tostring(userId))
+                    printLogs("[TRADE] Player not found in game: " .. tostring(player.Name))
                 end
             else
-                printLogs("[TRADE] Already in active trade, can't process new trade for: " .. tostring(userId))
+                printLogs("[TRADE] Already in active trade, can't process new trade for: " .. tostring(player.Name))
             end
         else
-            printLogs("[TRADE] No trade found for user: " .. tostring(userId or "unknown"))
+            printLogs("[TRADE] No trade found for user: " .. tostring(player.Name or "unknown"))
         end
         
         if hasInventoryRequest then
-            syncInventory(userId)
+            syncInventory(player.Name)
         else
-            printLogs("[INVENTORY] No pending inventory request for: " .. tostring(userId or "unknown"))
+            printLogs("[INVENTORY] No pending inventory request for: " .. tostring(player.Name or "unknown"))
         end
         
         return hasTrade and trade

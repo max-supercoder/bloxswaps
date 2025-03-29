@@ -2,7 +2,6 @@ import { tradeService } from '../services/trade.js';
 import { inventoryService } from '../services/inventory.js';
 import { TradeComplete, TradeRequest, TradeResponse } from '../../types/structure.types.js';
 import { TradeStatus } from '@bloxswaps/database';
-import { kickPlayer } from '../../bot-management/socials.js';
 
 type TradeAcknowledgement = (response: {
   success: boolean;
@@ -53,7 +52,6 @@ export const tradeHandler = {
     try {
       const userTrade = await tradeService.getUserTrade(userId);
       if (!userTrade) {
-        await kickPlayer(botId, userId);
         return { success: false, message: 'No trade found for this user' };
       } else {
         return { success: true, trade: userTrade };
@@ -107,7 +105,7 @@ export const tradeHandler = {
   //   }
   // },
 
-  updateTradeStatus: async (botId: string, userId: string, data: TradeComplete) => {
+  updateTradeStatus: async (data: TradeComplete) => {
     try {
       const { tradeId, status } = data;
 
@@ -115,13 +113,15 @@ export const tradeHandler = {
 
       await tradeService.updateTradeStatus(Number(tradeId), status);
 
-      await kickPlayer(botId, userId);
       // If trade is cancelled, restore available quantities
       if (status === TradeStatus.CANCELLED) {
         await inventoryService.updateItemAvailability(Number(tradeId), 'cancel');
       }
+      return { success: true };
+
     } catch (error: any) {
       console.error('Trade status update error:', error);
+      return { success: false, error: error.message };
     }
   }
 };  
