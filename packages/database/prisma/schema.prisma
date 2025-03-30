@@ -127,17 +127,18 @@ model UserInventory {
   itemDetailsId String      @map("item_details_id")
   item          ItemDetails @relation(fields: [itemDetailsId], references: [id])
   quantity      Int
-  User          User        @relation(fields: [userId], references: [id])
+  User          User        @relation(fields: [userId], references: [robloxUserId])
   userId        String
 
   @@map("user_inventory")
 }
 
 model InventoryRequest {
-  id        String   @id @default(cuid())
-  requestId String   @map("request_id")
-  user      User     @relation(fields: [requestId], references: [id])
-  createdAt DateTime @default(now()) @map("created_at")
+  id          String    @id @default(cuid())
+  userId      String    @map("user_id")
+  User        User      @relation(fields: [userId], references: [robloxUserId])
+  createdAt   DateTime  @default(now()) @map("created_at")
+  completedAt DateTime? @map("completed_at")
 
   @@map("inventory_request")
 }

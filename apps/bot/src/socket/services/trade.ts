@@ -8,104 +8,104 @@ export const tradeService = {
   /**
    * Add a new trade to the queue
    */
-  async addToQueue(request: TradeRequest) {
-    try {
-      const { userId, giveItems, receiveItems } = request;
 
-      // Step 1: Collect all item names that need to be looked up
-      const itemNamesToLookup = [];
+  // async addToQueue(request: TradeRequest) {
+  //   try {
+  //     const { userId, giveItems, receiveItems } = request;
 
-      // Collect item names from giveItems
-      for (const [, items] of Object.entries(giveItems)) {
-        for (const [itemName, quantity] of Object.entries(items)) {
-          if (quantity > 0) {
-            itemNamesToLookup.push(itemName);
-          }
-        }
-      }
+  //     // Step 1: Collect all item names that need to be looked up
+  //     const itemNamesToLookup = [];
 
-      // Collect item names from receiveItems
-      for (const [, items] of Object.entries(receiveItems)) {
-        for (const [itemName, quantity] of Object.entries(items)) {
-          if (quantity > 0) {
-            itemNamesToLookup.push(itemName);
-          }
-        }
-      }
+  //     // Collect item names from giveItems
+  //     for (const [, items] of Object.entries(giveItems)) {
+  //       for (const [itemName, quantity] of Object.entries(items)) {
+  //         if (quantity > 0) {
+  //           itemNamesToLookup.push(itemName);
+  //         }
+  //       }
+  //     }
 
-      // Step 2: Make a single batch query to get all items at once
-      const allItemDetails = await prisma.itemDetails.findMany({
-        where: { inGameName: { in: itemNamesToLookup } }
-      });
+  //     // Collect item names from receiveItems
+  //     for (const [, items] of Object.entries(receiveItems)) {
+  //       for (const [itemName, quantity] of Object.entries(items)) {
+  //         if (quantity > 0) {
+  //           itemNamesToLookup.push(itemName);
+  //         }
+  //       }
+  //     }
 
-      // Step 3: Create a map for fast lookups
-      const itemDetailsMap: Record<string, any> = {};
-      allItemDetails.forEach(item => {
-        itemDetailsMap[item.inGameName] = item;
-      });
+  //     // Step 2: Make a single batch query to get all items at once
+  //     const allItemDetails = await prisma.itemDetails.findMany({
+  //       where: { inGameName: { in: itemNamesToLookup } }
+  //     });
 
-      // Step 4: Get the latest global price to use (this is a temporary solution)
-      // In a production environment, each item would have its own price or price category
-      const latestPrice = await prisma.price.findFirst({
-        orderBy: { createdAt: 'desc' }
-      });
+  //     // Step 3: Create a map for fast lookups
+  //     const itemDetailsMap: Record<string, any> = {};
+  //     allItemDetails.forEach(item => {
+  //       itemDetailsMap[item.inGameName] = item;
+  //     });
 
-      if (!latestPrice) {
-        throw new Error('No price records found in the system');
-      }
+  //     // Step 4: Get the latest global price to use (this is a temporary solution)
+  //     // In a production environment, each item would have its own price or price category
+  //     const latestPrice = await prisma.price.findFirst({
+  //       orderBy: { createdAt: 'desc' }
+  //     });
 
+  //     if (!latestPrice) {
+  //       throw new Error('No price records found in the system');
+  //     }
 
+  //     const processTradeItems = (items: Record<string, Record<string, number>>, role: TradeRole) => {
+  //       const results: Array<{ quantity: number; tradeRole: TradeRole; itemDetailsId: string; priceId: number }> = [];
+  //       for (const categoryItems of Object.values(items)) {
+  //         for (const [itemName, quantity] of Object.entries(categoryItems)) {
+  //           if (quantity > 0) {
+  //             const itemDetails = itemDetailsMap[itemName];
+  //             if (itemDetails) {
+  //               results.push({
+  //                 quantity,
+  //                 tradeRole: role,
+  //                 itemDetailsId: itemDetails.id,
+  //                 priceId: latestPrice.id
+  //               });
+  //             } else {
+  //               console.warn(`Item ${itemName} not found in database`);
+  //             }
+  //           }
+  //         }
+  //       }
+  //       return results;
+  //     };
 
-      const processTradeItems = (items: Record<string, Record<string, number>>, role: TradeRole) => {
-        const results: Array<{ quantity: number; tradeRole: TradeRole; itemDetailsId: string; priceId: number }> = [];
-        for (const categoryItems of Object.values(items)) {
-          for (const [itemName, quantity] of Object.entries(categoryItems)) {
-            if (quantity > 0) {
-              const itemDetails = itemDetailsMap[itemName];
-              if (itemDetails) {
-                results.push({
-                  quantity,
-                  tradeRole: role,
-                  itemDetailsId: itemDetails.id,
-                  priceId: latestPrice.id
-                });
-              } else {
-                console.warn(`Item ${itemName} not found in database`);
-              }
-            }
-          }
-        }
-        return results;
-      };
+  //     const tradeItems = [];
+  //     tradeItems.push(...processTradeItems(giveItems, TradeRole.GIVE));
+  //     tradeItems.push(...processTradeItems(receiveItems, TradeRole.RECEIVE));
 
-      const tradeItems = [];
-      tradeItems.push(...processTradeItems(giveItems, TradeRole.GIVE));
-      tradeItems.push(...processTradeItems(receiveItems, TradeRole.RECEIVE));
+  //     const trade = await prisma.trade.create({
+  //       data: {
+  //         userId: userId,
+  //         status: TradeStatus.IN_PROGRESS,
+  //         items: {
+  //           create: tradeItems
+  //         }
+  //       },
+  //       include: {
+  //         items: {
+  //           include: {
+  //             itemDetails: true
+  //           }
+  //         }
+  //       }
+  //     });
 
-      const trade = await prisma.trade.create({
-        data: {
-          userId: userId,
-          status: TradeStatus.IN_PROGRESS,
-          items: {
-            create: tradeItems
-          }
-        },
-        include: {
-          items: {
-            include: {
-              itemDetails: true
-            }
-          }
-        }
-      });
+  //     console.info(`Created new trade for user ${userId}`);
+  //     return trade;
+  //   } catch (error) {
+  //     console.error('Failed to add trade to queue:', error);
+  //     throw error;
+  //   }
+  // },
 
-      console.info(`Created new trade for user ${userId}`);
-      return trade;
-    } catch (error) {
-      console.error('Failed to add trade to queue:', error);
-      throw error;
-    }
-  },
 
   /**
    * Get trade details for a specific user
