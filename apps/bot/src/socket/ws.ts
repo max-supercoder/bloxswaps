@@ -5,6 +5,8 @@ import { tradeHandler } from './handlers/trade.js';
 import { validateMessage, wsManager, sendMessage } from './utils/websocket.utils.js';
 import { handleSuccessfulConnection, getBotManager } from '../bot-management/bot.manager.js';
 import { botConfig } from '../config/index.js';
+import { manager } from '../server.js';
+import { kickPlayer } from '../bot-management/socials.js';
 
 export class WSManager {
     constructor(wss: WebSocketServer) {
@@ -13,7 +15,6 @@ export class WSManager {
 
     private initializeConnections(wss: WebSocketServer) {
         wss.on('connection', async (ws: BotWebSocket, request: any) => {
-            console.log('New WebSocket connection established');
             // Bot registration and message handling
             this.setupMessageHandling(ws, wss);
         });
@@ -106,29 +107,49 @@ export class WSManager {
 
                 // Handle other message types
                 try {
+                    const senderId = ws.id || 'unknown';
+
                     switch (message.type) {
-                        case 'get_user_trade':
-                            await tradeHandler.userTrade(message.userId);
+                        case 'user_status': {
+                            const userActiveTrade = await tradeHandler.userActiveTrade(message.userId);
+                            const userPendingInventory = await inventoryHandler.checkPendingInventoryRequest(message.userId);
+                            sendMessage(senderId, 'user_status_response', { ...userActiveTrade, ...userPendingInventory });
+                            if (!userActiveTrade.success && !userPendingInventory.hasPendingRequest) {
+                                await kickPlayer(senderId, message.userId);
+                            }
                             break;
+                        }
 
-                        // case 'set_user_inventory':
-                        //     await inventoryHandler.setUserInventory(message);
-                        //     break;
-
-                        case 'sync_bot_inventory':
-                            await inventoryHandler.syncBotInventory(message);
+                        case 'set_user_inventory': {
+                            console.log('set_user_inventory', message);
+                            const result = await inventoryHandler.setUserInventory(message);
+                            if (result.success) {
+                                await kickPlayer(senderId, message.userId);
+                            }
                             break;
+                        }
 
-                        case 'update_item_details':
+                        case 'sync_bot_inventory': {
+                            const result = await inventoryHandler.syncBotInventory(message);
+                            if (result.success) {
+                                manager.io.emit('bot_inventory_updated', { success: true });
+                            }
+                            break;
+                        }
+
+                        case 'update_item_details': {
                             await inventoryHandler.storeItemDetails(message);
                             break;
+                        }
 
-                        case 'update_trade_status':
-                            await tradeHandler.updateTradeStatus(message);
+                        case 'update_trade_status': {
+                            await tradeHandler.updateTradeStatus(message.data);
+                            await kickPlayer(senderId, message.userId);
                             break;
+                        }
 
-                        case 'trade_log':
-                            console.log(`[TRADE_LOG] ${ws.id || 'unknown'}: ${message.message}`);
+                        case 'bot_log':
+                            console.log(`[BOT_LOG] ${message.botName}: ${message.message} at ${message.timestamp}`);
                             break;
 
                         default:
@@ -175,4 +196,4 @@ export class WSManager {
             }
         });
     }
-} 
+}

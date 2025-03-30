@@ -3,6 +3,8 @@ import { tradeHandler } from './handlers/trade.js';
 import { inventoryHandler } from './handlers/inventory.js';
 import { attemptReconnect } from '../bot-management/bot.manager.js';
 import { socketConfig } from '../config/index.js';
+import { sendMessage } from './utils/websocket.utils.js'
+
 
 // Define a generic acknowledgment type
 type Acknowledgement<T = any> = (response: {
@@ -42,13 +44,6 @@ export class IOManager {
 
         // Connection handler
         io.on('connection', (socket) => {
-            console.log('Backend client connected:', socket.id);
-
-
-            // Debug all incoming events
-            socket.onAny((eventName, ...args) => {
-                console.log('Received event:', eventName, args);
-            });
 
             // Debug all outgoing events
             const emit = socket.emit;
@@ -58,9 +53,9 @@ export class IOManager {
             };
 
             // Register Socket.IO handlers with acknowledgment support
-            socket.on('create_trade', async (userDetails, giveItems, receiveItems, ack: TradeAcknowledgement) => {
-                tradeHandler.createTrade(userDetails, giveItems, receiveItems, ack);
-            });
+            // socket.on('create_trade', async (userId: string, giveItems: object, receiveItems: object, ack: TradeAcknowledgement) => {
+            //     tradeHandler.createTrade(userId, giveItems, receiveItems, ack);
+            // });
 
             socket.on('reconnect_bot', async (botId: string, ack?: Acknowledgement) => {
                 try {
@@ -73,15 +68,18 @@ export class IOManager {
             });
 
             // Register item details handlers without acknowledgment
-            socket.on('update_item_details', async (game: string) => {
-                await inventoryHandler.updateItemDetails(game);
+            socket.on('update_item_details', async () => {
+                await inventoryHandler.updateItemDetails();
             });
 
-            socket.on('get_user_inventory', async (userId: string, game: string) => {
-                await inventoryHandler.getUserInventory(userId, game);
+            socket.on('inventory_request', async (userId: string) => {
+                await inventoryHandler.inventoryRequest(userId);
             });
 
 
+            socket.on('update_bot_inventory', async (botId: string) => {
+                await sendMessage(botId, "update_bot_inventory", { botId })
+            });
             socket.on('disconnect', () => {
                 console.log('Backend client disconnected:', socket.id);
             });

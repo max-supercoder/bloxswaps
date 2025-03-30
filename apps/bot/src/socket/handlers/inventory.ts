@@ -1,79 +1,130 @@
 import {
   UserInventorySchema,
   BotInventorySchema,
-  ItemDetailsArraySchema
 } from '../../schemas/index.js';
 import { inventoryService } from '../services/inventory.js';
-import { manager } from '../../server.js';
-import { wsManager, sendMessage } from '../utils/websocket.utils.js';
-
+import { sendMessage, wsManager } from '../utils/websocket.utils.js';
 
 export const inventoryHandler = {
-  getUserInventory: async (userId: string, game: string) => {
+  /**
+   * Set user inventory
+   * @param botId Bot ID
+   * @param data Inventory data
+   */
+  setUserInventory: async (data: any) => {
     try {
-      // Use the centralized method to find and send to an available bot
-      const availableBot = await wsManager.getAvailableBot(game);
+      // Directly use Zod schema validation
+      const validatedData = UserInventorySchema.parse(data);
 
-      if (availableBot) {
-        sendMessage(availableBot.botId, 'get_user_inventory', { userId });
-      } else {
-        console.warn(`No active ${game} bot found for inventory request`);
-      }
-    } catch (error) {
-      console.error('Failed to get user inventory', { error });
+      // Pass inventory data to update method
+      const result = await inventoryService.updateUserInventory(validatedData.userId, validatedData.inventory);
+
+      return { success: result.success, message: result.message };
+    } catch (error: any) {
+      console.error('Failed to process user inventory', { error });
+      return { success: false, error: error.message };
     }
   },
-
-  // setUserInventory: async (data: any) => {
-  //   try {
-  //     // Validate the user inventory data - now expecting an array format
-  //     const validatedData = UserInventorySchema.parse(data);
-  //     await inventoryService.setUserInventory(validatedData.userId, validatedData.inventory);
-
-  //     console.log(`Received and forwarded inventory for user ${validatedData.userId}`);
-  //   } catch (error) {
-  //     console.error('Failed to process user inventory', { error });
-  //   }
-  // },
 
   syncBotInventory: async (data: any) => {
     try {
       const validatedData = BotInventorySchema.parse(data);
 
-      // Always update total quantities
-      await inventoryService.updateBotInventory([validatedData], true);
-      manager.io.emit('bot_inventory_updated', { success: true });
-    } catch (error) {
+      // Convert data to use inGameName directly, since inGameName is unique in ItemDetails
+      const formattedInventory = Object.entries(validatedData.inventory).map(([inGameName, details]) => ({
+        botId: validatedData.id,
+        inGameName: inGameName, // Use inGameName instead of itemDetailsId
+        quantity: details.quantity
+      }));
+
+      // Process each inventory item
+      for (const item of formattedInventory) {
+        await inventoryService.updateBotInventory(item, false); // Use new method that accepts inGameName
+      }
+
+      // Update total quantities once at the end
+      await inventoryService.updateTotalQuantities();
+
+      return { success: true };
+    } catch (error: any) {
       console.error('Failed to sync bot inventory', { error });
+      return { success: false, error: error.message };
     }
   },
 
-  storeItemDetails: async (data: any) => {
+  storeItemDetails: async (data: { items: Record<string, object> }) => {
     try {
-      // Directly use Zod schema validation
-      const validatedData = ItemDetailsArraySchema.parse(data.items);
-
-      // Always update total quantities
-      await inventoryService.bulkUpsertItemDetails(validatedData, false); // Don't update total quantities
-      manager.io.emit('item_details_updated', { success: true });
-    } catch (error) {
-      console.error('Failed to sync item details', { error });
+      // Process items directly
+      if (data.items) {
+        await inventoryService.bulkUpsertItemDetails(data.items);
+        return { success: true };
+      } else {
+        throw new Error('Invalid items format - no items provided');
+      }
+    } catch (error: any) {
+      console.error('Failed to sync item details', { error, data });
+      return { success: false, error: error.message };
     }
   },
 
-  updateItemDetails: async (game: string) => {
+  updateItemDetails: async () => {
     try {
       // Use the centralized method to find and send to an available bot
-      const availableBot = await wsManager.getAvailableBot(game);
+      const availableBot = await wsManager.getAvailableBot();
 
       if (availableBot) {
-        sendMessage(availableBot.botId, 'item_details_update', {});
+
+        sendMessage(availableBot.botId, 'get_item_details', {});
+
+        return {
+          success: true,
+          message: `Found available bot`
+        };
       } else {
-        console.warn(`No active ${game} bot found for item details update`);
+        console.warn(`No active bot found for item details update`);
+        return {
+          success: false,
+          message: `No active bot found for item details update`
+        };
       }
-    } catch (error) {
+    } catch (error: any) {
       console.error('Failed to update item details', { error });
+      return { success: false, error: error.message };
+    }
+  },
+  /**
+   * Create inventory request for a user
+   * @param userId User ID
+   */
+
+  inventoryRequest: async (userId: string) => {
+    try {
+      await inventoryService.createInventoryRequest(userId);
+    } catch (error: any) {
+      console.error('Failed to create inventory request', { error });
+    }
+  },
+
+  // getUserInventory: async (userId: string) => {
+  //   try {
+  //     const inventory = await inventoryService.getUserInventory(userId);
+  //     return inventory;
+  //   } catch (error: any) {
+  //     console.error('Failed to get user inventory', { error });
+  //   }
+  // },
+
+  checkPendingInventoryRequest: async (userId: string) => {
+    try {
+      const hasPendingRequest = await inventoryService.recentInventoryRequest(userId);
+
+      return { hasPendingRequest: hasPendingRequest.success, userId: userId };
+    } catch (error: any) {
+      console.error('Failed to check pending inventory request', { error });
+      return {
+        hasPendingRequest: false,
+        error: error.message
+      };
     }
   }
 };
-

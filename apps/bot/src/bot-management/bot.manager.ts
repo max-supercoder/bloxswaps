@@ -59,8 +59,6 @@ export class BotManager {
     if (BotManager.instance) return;
 
     BotManager.instance = new BotManager(prisma, activeBots);
-    console.log('Bot manager initialized');
-
     // Now that BotManager is initialized, we can initialize the socials module
     initializeSocials();
   }
@@ -110,8 +108,6 @@ export class BotManager {
       // we need to wait for the WebSocket connection to be established
       console.log(`Bot ${botId} connection reported but WebSocket not yet available`);
     }
-
-    console.log(`Bot ${botId} successfully connected (Total active: ${this.activeBots.size})`);
   }
 
   /**
@@ -157,8 +153,6 @@ export class BotManager {
     BotManager.checkInterval = setInterval(() => {
       this.checkBots();
     }, this.checkInterval);
-
-    console.log(`Starting periodic bot check every ${this.checkInterval / 1000} seconds`);
   }
 
   /**
@@ -191,12 +185,6 @@ export class BotManager {
     if (this.reconnecting.has(botId)) {
       console.log(`Bot ${botId} is already reconnecting`);
       return false;
-    }
-
-    // Don't attempt if already connected
-    if (this.activeBots.has(botId)) {
-      console.log(`Bot ${botId} is already connected`);
-      return true;
     }
 
     // Check reconnect attempts

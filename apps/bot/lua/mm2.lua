@@ -6,14 +6,11 @@ local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local TextChatService = game:GetService("TextChatService")
 local HttpService = game:GetService("HttpService")
+
 -- Trade System Components
 local Trade = ReplicatedStorage:WaitForChild("Trade")
-local inventoryRemote = ReplicatedStorage.Remotes.Extras.GetFullInventory
+local InventoryRemote = ReplicatedStorage.Remotes.Extras.GetFullInventory
 
-
--- Trade Network Handler
-
---Requests
 local AcceptRequest = Trade:WaitForChild("AcceptRequest")
 local SendRequest = Trade:WaitForChild("SendRequest")
 local DeclineRequest = Trade:WaitForChild("DeclineRequest")
@@ -41,7 +38,6 @@ local Lighting = game:GetService("Lighting")
 local UpdateServerSetting = ReplicatedStorage.Remotes.Extras.ChangeServerSetting
 local InventoryDataChanged = ReplicatedStorage.Remotes.Inventory.InventoryDataChanged
 
--- Cross-Platform Compatibility
 
 -- UI Hierarchy References
 local ReceivingRequest = LocalPlayer.PlayerGui:WaitForChild("MainGUI")
@@ -62,9 +58,8 @@ local PlayerTwoId = 285646582
 local checkLobbyPlayers
 local initiateTradeRequest
 local checkPlayerStatus
-local kickPlayer
+local sendWSMessage
 
-local PendingInventoryRequests = {}
 -- WebSocket Configuration
 local SocketConfig = {
     url = "ws://10.0.2.2:3000/bot",
@@ -99,6 +94,7 @@ local BotConfig = {
     }
 }
 
+
 -- Performance Monitoring
 local Ping = math.round(GameStats.PerformanceStats.Ping:GetValue())
 local HighPing = 0
@@ -124,7 +120,7 @@ local printLogs = function(message)
     
     -- Only try to send WebSocket message if connected
     if SocketConfig and SocketConfig.isConnected and SocketConfig.ws then
-        sendWSMessage("trade_log", {
+        sendWSMessage("bot_log", {
             botName = botName,
             message = message,
             timestamp = os.time()
@@ -160,7 +156,6 @@ local BotIdentification = {
         
         -- Add to list
         table.insert(self.knownBotIds, botIdToAdd)
-        printLogs("[BOTS] Added bot ID " .. botIdToAdd .. " to known bots list")
     end,
     
     -- Check if a player is a bot
@@ -206,35 +201,22 @@ local function handleInventory(username, formattedInventory)
     end
     
     if username == botName then
-        -- Bot inventory format
+        -- Bot inventory format - using dictionary
         data = {
             id = tostring(botId),
             name = botName,
             game = "MM2",
-            inventory = formattedInventory -- Keep as array for bot inventory
+            inventory = formattedInventory -- Dictionary format
         }
     else
-        -- User inventory format - also keep as array
+        -- User inventory format - also using dictionary
         data = {
             userId = tostring(userId),
-            inventory = formattedInventory -- Keep as array for user inventory too
+            inventory = formattedInventory -- Dictionary format
         }
     end
-    
     -- Send the inventory data
     local sendSuccess = sendWSMessage(messageType, data)
-    
-    -- If successful send and player is not a bot, kick them
-    if sendSuccess and player and player.UserId ~= botId and not BotIdentification:isBot(player) then
-        -- Give a short delay to ensure data is processed
-        task.wait(2)
-        
-        -- Kick the player
-        kickPlayer(player.UserId)
-        
-        printLogs("[INVENTORY] Kicked player after inventory sync: " .. username)
-    end
-    
     return sendSuccess
 end
 
@@ -277,134 +259,94 @@ end
 ----------------------------------------------------------------------------------------------------
 
 local function syncInventory(playerName)
-        if not playerName then
-            warn("[SYNC] Invalid username provided")
-            return false
-        end
+    if not playerName then
+        warn("[SYNC] Invalid username provided")
+        return false
+    end
 
-        local success, inventory = pcall(function()
-            return inventoryRemote:InvokeServer(playerName)
-        end)
-        
-        if not success or not inventory then
-            warn("[SYNC] Failed to get inventory for", playerName, "Error:", inventory)
-            return false
-        end
-        
-        if type(inventory) ~= "table" then
-            warn("[SYNC] Invalid inventory format for", playerName)
-            return false
-        end
+    local success, inventory = pcall(function()
+        return InventoryRemote:InvokeServer(playerName)
+    end)
+    
+    if not success or not inventory then
+        warn("[SYNC] Failed to get inventory for", playerName, "Error:", inventory)
+        return false
+    end
+    
+    if type(inventory) ~= "table" then
+        warn("[SYNC] Invalid inventory format for", playerName)
+        return false
+    end
 
-        printLogs("[SYNC] Processing inventory for:", playerName)
-        local formattedInventory = {}
-        
-        -- Process categories
-        for category, items in pairs(inventory) do
-            if (category == "Weapons" or category == "Pets") and 
-               type(items) == "table" and 
-               items.Owned then
-                for item, quantity in pairs(items.Owned) do
-                    table.insert(formattedInventory, {
-                        inGameName = item,
-                        category = category,
-                        quantity = quantity
-                    })
-                end
+    printLogs("[SYNC] Processing inventory for: " .. playerName)
+    
+    -- Use dictionary format
+    local formattedInventory = {}
+    
+    -- Process categories - only include weapons (exclude pets)
+    for category, items in pairs(inventory) do
+        if category == "Weapons" and 
+           type(items) == "table" and 
+           items.Owned then
+            
+            for item, quantity in pairs(items.Owned) do
+                -- Dictionary format: key is the item's inGameName
+                formattedInventory[item] = {
+                    category = "WEAPON",
+                    quantity = quantity
+                }
             end
         end
-        
-        -- Immediately call handler for this player
-        return handleInventory(playerName, formattedInventory)
+    end
+    
+    -- Immediately call handler for this player
+    return handleInventory(playerName, formattedInventory)
 end
 
 
--- Setup Item Sync
+-- Setup Item Sync with dictionary
 local function setupItemDetails()
-            -- We're authenticated, proceed with item sync
-            printLogs("[SYNC] Running item sync")
-            
-            local formattedItems = {}
-            
-            -- Get data from Database.Sync.Item (weapons)
-            local success, itemData = pcall(function()
-                local itemModule = ReplicatedStorage.Database.Sync.Item
-                if itemModule:IsA("ModuleScript") then
-                    return require(itemModule)
-                else
-                    return nil
-                end
-            end)
-             
-            if success and itemData then
-                -- Process weapons data
-                for itemInGameName, itemInfo in pairs(itemData) do
-                    local category = "Weapons"
-                    if itemInfo.ItemType == "Knife" or itemInfo.ItemType == "Gun" then
-                        local itemDetails = {
-                            inGameName = itemInGameName,
-                            displayName = itemInfo.ItemName,
-                            assetId = tostring(itemInfo.ItemID),
-                            category = category,
-                            quantity = 0,
-                            rarity = itemInfo.Rarity
-                        }
-                        table.insert(formattedItems, itemDetails)
-                    end 
-                end
-            else
-                printLogs("[ERROR] Failed to get weapon data from Database.Sync.Item: " .. tostring(itemData))
-            end
-            
-            -- Get data from Database.Sync.Pets
-            local success, petData = pcall(function()
-                local petModule = ReplicatedStorage.Database.Sync.Pets
-                if petModule:IsA("ModuleScript") then
-                    return require(petModule)
-                else
-                    return nil
-                end
-            end)
-            
-            if success and petData then
-                
-                -- Process pets data
-                local petItems = {}
-                for petInGameName, petInfo in pairs(petData) do
-                    local category = "Pets"
-                    local itemDetails = {
-                        inGameName = petInGameName,
-                        displayName = petInfo.Name,
-                        assetId = tostring(petInfo.TorsoID),
-                        category = category,
-                        quantity = 0,
-                        rarity = petInfo.Rarity
-                    }
-                    table.insert(formattedItems, itemDetails)
-                    table.insert(petItems, {
-                        name = petInGameName,
-                        displayName = petInfo.Name,
-                        id = petInfo.TorsoID
-                    })
-                end
-                
-                -- Print summary of pet items found
-                printLogs("[PETS] Found " .. #petItems .. " pet items")
-            else
-                printLogs("[ERROR] Failed to get pet data from Database.Sync.Pets: " .. tostring(petData))
-            end
-            
-            if #formattedItems > 0 then
-                local success = sendWSMessage("update_item_details", {items = formattedItems})
-                if success then
-                    printLogs("Successfully synced " .. #formattedItems .. " items to database")
-                else
-                    warn("Failed to sync items to database")
-                end
-            else
+    -- Dictionary format for items
+    local formattedItems = {}
+    
+    -- Get data from Database.Sync.Item (weapons)
+    local success, itemData = pcall(function()
+        local itemModule = ReplicatedStorage.Database.Sync.Item
+        if itemModule:IsA("ModuleScript") then
+            return require(itemModule)
+        else
+            return nil
+        end
+    end)
+     
+    if success and itemData then
+        -- Process weapons data using dictionary format
+        for itemInGameName, itemInfo in pairs(itemData) do
+            if itemInfo.ItemType == "Knife" or itemInfo.ItemType == "Gun" then
+                -- Dictionary format: key is the item's inGameName
+                formattedItems[itemInGameName] = {
+                    displayName = itemInfo.ItemName,
+                    assetId = tostring(itemInfo.ItemID),
+                    category = "WEAPON",
+                    rarity = itemInfo.Rarity == "Classic" and "VINTAGE" or itemInfo.Rarity:upper(),
+                    type = itemInfo.ItemType,
+                    year = tonumber(itemInfo.Year),
+                    chroma = itemInfo.Chroma == true
+                }
+            end 
+        end
+    else
+        printLogs("[ERROR] Failed to get weapon data from Database.Sync.Item: " .. tostring(itemData))
+    end
+    
+    -- Send the dictionary of items
+    if next(formattedItems) then
+        sendWSMessage("update_item_details", {items = formattedItems})
+    else
         printLogs("[WARNING] No items found to sync")
     end
 end
+
 ----------------------------------------------------------------------------------------------------
 -- Trade Management Functions
 ----------------------------------------------------------------------------------------------------
@@ -508,6 +450,7 @@ local TradeManager = {
         local success = sendWSMessage("update_trade_status", {
             status = status,
             tradeId = self.state.TradeId,
+            userId = self.state.UserId
         })
         
         if success then
@@ -599,7 +542,7 @@ local TradeManager = {
         
         -- Check lobby for players with pending trades instead of initiating next trade
         self:createTimeout("checkLobbyAfterCancel", 3, function()
-            checkLobbyPlayers()
+            self:initiateNextTradeFromLobby()
         end)
     end,
     
@@ -617,7 +560,7 @@ local TradeManager = {
         
         -- Check lobby for players with pending trades instead of initiating next trade
         self:createTimeout("checkLobbyAfterComplete", 3, function()
-            checkLobbyPlayers()
+            self:initiateNextTradeFromLobby()
         end)
     end,
     
@@ -627,30 +570,24 @@ local TradeManager = {
             printLogs("[TRADE] Cannot initiate lobby trade - already in active trade")
             return
         end
-        
-        printLogs("[TRADE] Looking for players with pending trades in lobby")
-        
+                
         for _, player in pairs(Players:GetPlayers()) do
             -- Skip self and bots
             if player.UserId == botId or BotIdentification:isBot(player) then
-                -- Skip to next iteration
-                -- In Lua, we use if/then pattern instead of continue
             else
                 -- Check if player has a valid trade status
-                local shouldStay, reason, tradeDetails = checkPlayerStatus(player)
+                local _,tradeDetails = sendWSMessage("user_status", { userId = tostring(player.UserId) })
                 
                 -- If they have a pending trade, process it
-                if shouldStay and reason == "pending trade" and tradeDetails then
+                if tradeDetails.hasTrade then
                     -- Use the shared function to initiate the trade request
-                    if initiateTradeRequest(player, tradeDetails) then
+                    if initiateTradeRequest(player, tradeDetails.trade) then
                         -- Return after sending trade request to the first valid player
                         return
                     end
                 end
             end
-        end
-        
-        printLogs("[TRADE] No players with pending trades found in lobby")
+        end        
     end
 }
 
@@ -676,8 +613,7 @@ local function verifyTradeItems(expectedItems, actualItemsList)
     
     -- Convert actual items from array format to nested object format
     local actualItems = {
-        Weapons = {},
-        Pets = {}
+        Weapons = {}
     }
     
     -- Process the array format into the nested object format
@@ -696,11 +632,10 @@ local function verifyTradeItems(expectedItems, actualItemsList)
     printLogs("[TRADE] Actual processed: " .. HttpService:JSONEncode(actualItems))
     
     local missingItems = {}
-    local tradeTypes = {"Weapons", "Pets"}
+    local tradeTypes = {"Weapons"}
     
     -- Get item data from modules
     local weaponData = {}
-    local petData = {}
     
     -- Get weapon data
     local weaponSuccess, weaponModule = pcall(function()
@@ -715,21 +650,6 @@ local function verifyTradeItems(expectedItems, actualItemsList)
         weaponData = weaponModule
     else
         printLogs("[TRADE] Warning: Could not load weapon data module")
-    end
-    
-    -- Get pet data
-    local petSuccess, petModule = pcall(function()
-        local module = ReplicatedStorage.Database.Sync.Pets
-        if module:IsA("ModuleScript") then
-            return require(module)
-        end
-        return nil
-    end)
-    
-    if petSuccess and petModule then
-        petData = petModule
-    else
-        printLogs("[TRADE] Warning: Could not load pet data module")
     end
     
     -- Now compare in the same format
@@ -752,8 +672,6 @@ local function verifyTradeItems(expectedItems, actualItemsList)
                     -- Try to get item data from the appropriate module
                     if itemType == "Weapons" and weaponData[itemName] and weaponData[itemName].ItemName then
                         displayName = weaponData[itemName].ItemName
-                    elseif itemType == "Pets" and petData[itemName] and petData[itemName].Name then
-                        displayName = petData[itemName].Name
                     end
                     
                     local missingQty = expectedQty - actualQty
@@ -793,115 +711,7 @@ local function createMissingItemsMessage(missingItems)
     return message .. table.concat(itemMessages, ", ")
 end
 
--- Function to check if a player has a valid trade or inventory request
-checkPlayerStatus = function(player)
-    if not player or not player.UserId then
-        warn("[ERROR] Invalid player in checkPlayerTradeStatus")
-        return false, "Invalid player"
-    end
-    
-    local userId = player.UserId
-    local userIdStr = tostring(userId)
-    
-    -- Skip checking for bots
-    if userId == botId or BotIdentification:isBot(player) then
-        return true, "bot"
-    end
-    
-    -- Check 1: Is this player part of a pending inventory request?
-    local hasPendingRequest = PendingInventoryRequests[userIdStr] ~= nil
-    
-    -- Check 2: Is this player part of an active trade?
-    local isInActiveTrade = false
-    if TradeManager.state.Active and TradeManager.state.UserId == userIdStr then
-        isInActiveTrade = true
-    end
-    
-    -- Check 3: Send API request to check if user has a trade in queue
-    local hasPendingTrade = false
-    local tradeDetails = nil
-    local success, tradeResponse = sendWSMessage("get_user_trade", {
-        userId = userIdStr
-    })
-    
-    if success and tradeResponse and tradeResponse.trade then
-        hasPendingTrade = true
-        tradeDetails = tradeResponse.trade
-        printLogs("[TRADE] User has pending trade: " .. player.Name)
-        
-        -- Log some details about the trade
-        if tradeDetails then
-            local tradeId = tradeDetails.tradeId or "unknown"
-            printLogs("[TRADE] Trade ID: " .. tradeId)
-            
-            -- Log items the bot will give
-            local giveItems = {}
-            if tradeDetails.items and tradeDetails.items.GIVE then
-                for category, items in pairs(tradeDetails.items.GIVE) do
-                    for itemName, quantity in pairs(items) do
-                        table.insert(giveItems, quantity .. "x " .. itemName)
-                    end
-                end
-            end
-            
-            -- Log items the bot will receive
-            local receiveItems = {}
-            if tradeDetails.items and tradeDetails.items.RECEIVE then
-                for category, items in pairs(tradeDetails.items.RECEIVE) do
-                    for itemName, quantity in pairs(items) do
-                        table.insert(receiveItems, quantity .. "x " .. itemName)
-                    end
-                end
-            end
-            
-            if #giveItems > 0 then
-                printLogs("[TRADE] Bot gives: " .. table.concat(giveItems, ", "))
-            end
-            
-            if #receiveItems > 0 then
-                printLogs("[TRADE] Bot receives: " .. table.concat(receiveItems, ", "))
-            end
-        end
-    end
-    
-    -- Determine if player should stay
-    if hasPendingRequest then
-        return true, "pending inventory request"
-    elseif isInActiveTrade then
-        return true, "active trade"
-    elseif hasPendingTrade then
-        return true, "pending trade", tradeDetails
-    end
-    
-    return false, "no trade or inventory request"
-end
 
--- Function to check all players in the lobby
-checkLobbyPlayers = function()
-    printLogs("[LOBBY] Checking all players in lobby")
-    
-    for _, player in pairs(Players:GetPlayers()) do
-        -- Skip self
-        if player.UserId == botId or BotIdentification:isBot(player) then
-            -- Skip to next iteration
-            -- In Lua, we use if/then pattern instead of continue
-        else
-            local shouldStay, reason = checkPlayerStatus(player)
-            
-            if shouldStay then
-                printLogs("[LOBBY] Player " .. player.Name .. " allowed to stay - Reason: " .. reason)
-            else
-                printLogs("[LOBBY] Player " .. player.Name .. " does not have a valid reason to stay - Kicking")
-                kickPlayer(player.UserId)
-            end
-        end
-    end
-    
-    -- After checking all players, initiate a trade if not already in one
-    if not TradeManager.state.Active then
-        TradeManager:initiateNextTradeFromLobby()
-    end
-end
 -- Function to initiate a trade request with a player
 initiateTradeRequest = function(player, tradeDetails)
     -- Skip if already in an active trade
@@ -953,6 +763,7 @@ initiateTradeRequest = function(player, tradeDetails)
                         sendWSMessage("update_trade_status", {
                             status = "CANCELLED",
                             tradeId = TradeManager.state.TradeId,
+                            userId = TradeManager.state.UserId,
                             reason = "Request not accepted after multiple attempts"
                         })
                     end
@@ -964,7 +775,7 @@ initiateTradeRequest = function(player, tradeDetails)
                     
                     -- Check lobby again after a delay
                     TradeManager:createTimeout("checkLobbyAfterFailure", 3, function()
-                        checkLobbyPlayers()
+                        TradeManager:initiateNextTradeFromLobby()
                     end)
                 end
             end
@@ -988,9 +799,6 @@ Players.PlayerAdded:Connect(function(player)
         -- Skip processing the bot itself
         if player.UserId == botId then
             printLogs("[PLAYER] Bot joined game")
-            
-            -- Check all players in the lobby after the bot joins
-            checkLobbyPlayers()
             return
         end
 
@@ -998,70 +806,8 @@ Players.PlayerAdded:Connect(function(player)
         if not player.Character then
             player.CharacterAdded:Wait()
         end
-        
-        -- Check if player should stay
-        local shouldStay, reason, tradeDetails = checkPlayerStatus(player)
-        
-        printLogs("[PLAYER] Processing player join: " .. player.Name .. " - Status: " .. tostring(shouldStay) .. " - Reason: " .. reason)
-        
-        if shouldStay then
-            printLogs("[PLAYER] Keeping player in game due to " .. reason)
-            
-            -- Process inventory request if applicable
-            if reason == "pending inventory request" then
-                local syncSuccess = syncInventory(player.Name)
-                if syncSuccess then
-                    printLogs("[SYNC] Successfully synced inventory for " .. player.Name)
-                    -- Clear the pending request
-                    PendingInventoryRequests[tostring(player.UserId)] = nil
-                else
-                    printLogs("[SYNC] Failed to sync inventory for " .. player.Name)
-                end
-            elseif reason == "pending trade" and tradeDetails and not TradeManager.state.Active then
-                -- If there's no active trade and this player has a pending trade, initiate it
-                printLogs("[TRADE] Player joined with pending trade - Initiating trade directly")
-                
-                -- Initialize trade directly with the player's trade details
-                if initiateTradeRequest(player, tradeDetails) then
-                    return
-                end
-            end
-            
-            return
-        end
-        
-        -- Otherwise, kick them
-        printLogs("[PLAYER] No valid reason to stay, kicking player: " .. player.Name)
-        
-        -- Kick the player
-        kickPlayer(player.UserId)
-        
-        printLogs("[PLAYER] Kicked player: " .. player.Name)
+        sendWSMessage("user_status", { userId = tostring(player.UserId) })
     end)
-end)
-
--- Cleanup task for stale pending requests
-task.spawn(function()
-    while true do
-        task.wait(300) -- Check every 5 minutes
-        
-        local now = tick()
-        local staleCutoff = now - 3600 -- 1 hour expiration
-        local staleCount = 0
-        
-        -- Remove expired requests
-        for userId, request in pairs(PendingInventoryRequests) do
-            if request.requestTime < staleCutoff then
-                PendingInventoryRequests[userId] = nil
-                staleCount = staleCount + 1
-            end
-        end
-        
-        -- Only log if we actually removed something
-        if staleCount > 0 then
-            printLogs("[INVENTORY] Removed " .. staleCount .. " stale inventory requests")
-        end
-    end
 end)
 
 ----------------------------------------------------------------------------------------------------
@@ -1102,7 +848,7 @@ Trade.SendRequest.OnClientInvoke = function(player)
         TradeManager:resetState()
 
         -- Get user trade data
-        local success, tradeResponse = sendWSMessage("get_user_trade", {
+        local success, tradeResponse = sendWSMessage("user_status", {
             userId = userId
         })
         
@@ -1297,25 +1043,9 @@ UpdateTrade.OnClientEvent:Connect(function(data)
 
     local success, error = pcall(handleTradeUpdate)
     if not success then
-        printLogs("[ERROR] Update handler: " .. tostring(error))
+        printLogs("[ERROR] Update handler error: " .. tostring(error))
     end
 end)
-
--- Add the kickPlayer function before the AcceptTrade handler
--- Function to kick a player by userId
-kickPlayer = function(userId)
-    if not userId then
-        warn("[ERROR] kickPlayer called with nil userId")
-        return
-    end
-    
-    local player = Players:GetPlayerByUserId(userId)
-    if player then
-        printLogs("[PLAYER] Kicking player after trade: " .. player.Name)
-        
-        printLogs("[PLAYER] Player not found for kicking: " .. tostring(userId))
-    end
-end
 
 -- Update the AcceptTrade handler to check the lobby after trade completion
 AcceptTrade.OnClientEvent:Connect(function(complete)
@@ -1330,12 +1060,11 @@ AcceptTrade.OnClientEvent:Connect(function(complete)
         if complete then
             printLogs("[TRADE] Trade completed with " .. TradeManager.state.UserId)
             -- Keep the kick function since it's used to kick the player after trade completion
-            kickPlayer(TradeManager.state.UserId)
             TradeManager:completeTrade()
             
             -- Check lobby after a brief delay to see if there are more players with trades
             task.delay(5, function()
-                checkLobbyPlayers()
+                TradeManager:initiateNextTradeFromLobby()
             end)
         else
             printLogs("[TRADE] Verifying final trade state before accepting")
@@ -1347,7 +1076,6 @@ AcceptTrade.OnClientEvent:Connect(function(complete)
     if not success then
         printLogs("[ERROR] Accept handler error: " .. tostring(error))
         sendPersonalMessage("Error: Try again later", TradeManager.state.UserId)
-        printLogs("[ERROR] Accept handler: " .. tostring(error))
     end
 end)
 
@@ -1414,6 +1142,100 @@ end)
 ----------------------------------------------------------------------------------------------------
 -- WEBSOCKET FUNCTIONS
 ----------------------------------------------------------------------------------------------------
+-- WebSocket message handlers
+local WebSocketHandlers = {
+    -- Handle authentication response
+    bot_registration = function(msgData)
+        if msgData.success then
+            SocketConfig.isAuthenticated = true
+            -- Always add our own ID to the bot list
+            BotIdentification:addBot(botId)
+            
+            -- Check if server provided a list of active bots
+            if msgData.activeBots and type(msgData.activeBots) == "table" then
+                for _, botIdFromServer in ipairs(msgData.activeBots) do
+                    BotIdentification:addBot(botIdFromServer)
+                end
+            end
+            task.spawn(function ()
+                TradeManager:initiateNextTradeFromLobby()
+            end)
+        else
+            print("[WS] Authentication failed")
+        end
+    end,
+
+    -- Handle user status response
+    user_status_response = function(msgData)
+        local hasTrade = msgData.hasTrade or false
+        local trade = msgData.trade
+        local player = Players:GetPlayerByUserId(tonumber(msgData.userId))
+        local hasInventoryRequest = msgData.hasPendingRequest or false
+                
+        if hasTrade and trade and player then
+            printLogs("[TRADE] Found trade for user: " .. tostring(player.UserId))
+            
+            -- If we're not in an active trade, try to find the player and initiate
+            if not TradeManager.state.Active then
+                if player then
+                    printLogs("[TRADE] Starting trade with player: " .. player.Name)
+                    initiateTradeRequest(player, trade)
+                else
+                    printLogs("[TRADE] Player not found in game: " .. tostring(player.Name))
+                end
+            else
+                printLogs("[TRADE] Already in active trade, can't process new trade for: " .. tostring(player.Name))
+            end
+        else
+            printLogs("[TRADE] No trade found for user: " .. tostring(player.Name or "unknown"))
+        end
+        
+        if hasInventoryRequest then
+            syncInventory(player.Name)
+        else
+            printLogs("[INVENTORY] No pending inventory request for: " .. tostring(player.Name or "unknown"))
+        end
+        
+        return hasTrade and trade
+    end,
+
+    -- Handle request to get item details
+    get_item_details = function(msgData)
+        setupItemDetails()
+    end,
+
+    update_bot_inventory =function (msgData)
+        syncInventory(botName)
+    end,
+
+    -- Default handler for unknown message types
+    default = function(msgData)
+        printLogs("[WS] Received unknown message type: " .. (msgData.type or "undefined"))
+    end
+}
+
+-- Function to process WebSocket messages
+local function handleWebSocketMessage(msg)
+    local success, msgData = pcall(function() return HttpService:JSONDecode(msg) end)
+    if not success then
+        printLogs("[WS] Failed to decode message: " .. tostring(msg))
+        return
+    end
+
+    -- Get message type
+    local msgType = msgData.type
+    if not msgType then
+        printLogs("[WS] Received message with no type")
+        return
+    end
+
+    -- Call appropriate handler for the message type
+    if WebSocketHandlers[msgType] then
+        return WebSocketHandlers[msgType](msgData)
+    else
+        return WebSocketHandlers.default(msgData)
+    end
+end
 
 task.spawn(function()
     local function connectWebSocket()
@@ -1444,37 +1266,7 @@ task.spawn(function()
         
         -- Set up message handler
         ws.OnMessage:Connect(function(msg)
-            local success, msgData = pcall(function() return HttpService:JSONDecode(msg) end)
-            if not success then return end
-            
-            -- Handle authentication response
-            if msgData.type == "bot_registration" then
-                if msgData.success then
-                    SocketConfig.isAuthenticated = true
-                    print("[WS] Connected and authenticated successfully")
-                    
-                    -- Always add our own ID to the bot list
-                    BotIdentification:addBot(botId)
-                    
-                    -- Check if server provided a list of active bots
-                    if msgData.activeBots and type(msgData.activeBots) == "table" then
-                        for _, botIdFromServer in ipairs(msgData.activeBots) do
-                            BotIdentification:addBot(botIdFromServer)
-                        end
-                        printLogs("[BOTS] Received " .. #msgData.activeBots .. " bot IDs from server")
-                    end
-                    
-                    -- Check the lobby for players with trades instead of initiating next trade
-                    task.spawn(function()
-                        printLogs("[INIT] Bot connected successfully, checking lobby for players with trades")
-                        -- Wait a moment to ensure everything is loaded
-                        task.wait(3)
-                        checkLobbyPlayers()
-                    end)
-                else
-                    print("[WS] Authentication failed")
-                end
-            end
+            handleWebSocketMessage(msg)
         end)
         
         -- Set up close handler
@@ -1491,8 +1283,7 @@ task.spawn(function()
         local authMessage = {
             type = "set_bot",
             id = tostring(botId),
-            authToken = SocketConfig.authToken,
-            game = "mm2"
+            authToken = SocketConfig.authToken
         }
         ws:Send(HttpService:JSONEncode(authMessage))
     end
@@ -1500,81 +1291,17 @@ task.spawn(function()
     connectWebSocket()
 end)
 
--- Send WebSocket message function
+-- Send WebSocket message function - only handles sending
 sendWSMessage = function(messageType, data) 
     -- Check connection status
     if not SocketConfig.isConnected or not SocketConfig.ws then
         return false, { message = "Not connected" }
     end
     
-    -- For messages that require waiting for a response
-    if messageType == "get_user_trade" then
-        local success, response = false, nil
-        local responseReceived = false
-        
-        local connection = SocketConfig.ws.OnMessage:Connect(function(msg)
-            local msgData = HttpService:JSONDecode(msg)
-            if msgData.type == "user_trade_response" then
-                success = true
-                response = msgData.trade
-                responseReceived = true
-            end
-        end)
-        if messageType == "update_item_details" then
-            setupItemDetails()
-        else
-            data.type = messageType
-        end
-    
-        if messageType == "get_user_inventory" then
-            -- When we receive get_user_inventory message, process the inventory request
-            if not data or not data.userId then
-                printLogs("[INVENTORY] Invalid request - missing userId")
-                return
-            end
-            
-            local userId = data.userId
-            printLogs("[INVENTORY] Processing inventory request for: " .. userId)
-            
-            -- Try to get username from userId
-            local username
-            pcall(function() 
-                username = Players:GetNameFromUserIdAsync(userId) 
-            end)
-            
-            if not username then
-                printLogs("[INVENTORY] Could not resolve username for userId: " .. userId)
-                return
-            end
-            
-            -- Check if player is in game
-            local playerInGame = Players:GetPlayerByUserId(userId) ~= nil
-            
-            if playerInGame then
-                printLogs("[INVENTORY] Player in game, syncing now")
-                syncInventory(username)
-            else
-                printLogs("[INVENTORY] Player not in game, queuing request")
-                PendingInventoryRequests[tostring(userId)] = {
-                    userId = userId,
-                    username = username,
-                    requestTime = tick()
-                }
-            end
-        end
-        SocketConfig.ws:Send(HttpService:JSONEncode(data))
-        
-        local startTime = tick()
-        while not responseReceived and tick() - startTime < 10 do
-            task.wait(0.1)
-        end
-        
-        connection:Disconnect()
-        return responseReceived and success, response
-    end
-    
-    -- All other messages - just send
+    -- Add message type to data
     data.type = messageType
+    
+    -- Send the message and return the result
     return pcall(function() 
         SocketConfig.ws:Send(HttpService:JSONEncode(data)) 
     end)

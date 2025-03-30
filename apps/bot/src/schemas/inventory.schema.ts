@@ -1,34 +1,36 @@
 import { z } from 'zod';
-import { ItemCategory } from '@bloxswaps/database';
-import { BaseItemSchema, CategoryInventoryMapSchema, BotInventoryDataSchema } from './common.schema.js';
 
+// Base dictionary schema for item details - reused across different schemas
+const ItemDetailsDictBase = z.object({
+  displayName: z.string().optional(),
+  category: z.string(),
+  quantity: z.number().int().min(0),
+  rarity: z.string().optional(),
+  assetId: z.string().optional(),
+  totalQuantity: z.number().int().min(0).optional()
+});
+
+// Item details as dictionary (key is inGameName)
+export const ItemDetailsDictSchema = z.record(
+  z.string(), // inGameName as key
+  ItemDetailsDictBase
+);
+
+// Updated UserInventorySchema to use the same dictionary base
 export const UserInventorySchema = z.object({
   userId: z.string(),
-  inventory: z.array(BaseItemSchema)
+  inventory: z.record(z.string(), ItemDetailsDictBase)
 });
 
-// This schema represents a simplified inventory item for the bot
-export const BotInventoryItemSchema = z.object({
-  inGameName: z.string(),
-  category: z.nativeEnum(ItemCategory),
-  quantity: z.number().int().min(0)
-});
-
-// This schema is for the API/socket interface, not the database model
+// Update the BotInventorySchema to match the actual data structure
 export const BotInventorySchema = z.object({
+  inventory: z.record(z.string(), z.object({
+    category: z.string(),
+    quantity: z.number().int().min(0)
+  })),
   id: z.string(),
   name: z.string(),
-  inventory: z.array(BotInventoryItemSchema)
+  type: z.string().optional(),
+  game: z.string().optional()
 });
 
-// This schema matches the Bot interface in structure.types.ts
-export const BotSchema = z.object({
-  id: z.string(),
-  inventories: z.array(BotInventoryDataSchema).optional(),
-  createdAt: z.date(),
-  placeId: z.string().nullable().optional(),
-  accessCode: z.string().nullable().optional(),
-  port: z.number().nullable().optional(),
-});
-
-export const ItemDetailsArraySchema = z.array(BaseItemSchema);

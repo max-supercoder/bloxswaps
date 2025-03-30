@@ -66,7 +66,6 @@ export class ConnectionManager {
     }
 
     public getActiveBots(): Map<string, BotWebSocket> {
-        console.debug(`Active bots count: ${this.activeBots.size}`);
         return this.activeBots;
     }
 

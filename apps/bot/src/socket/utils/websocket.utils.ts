@@ -1,4 +1,4 @@
-import { WebSocket, RawData } from 'ws';
+import { WebSocket, type RawData } from 'ws';
 import { BotWebSocket } from '../../types/connection.types.js';
 import { BotManager } from '../../bot-management/bot.manager.js';
 import { Bot } from '../../types/structure.types.js';
@@ -28,7 +28,6 @@ export class WebSocketManager {
   // Register a new WebSocket connection
   registerConnection(botId: string, ws: WebSocket | BotWebSocket) {
     this.connections.set(botId, ws);
-    console.log(`Registered WebSocket connection for bot: ${botId}`);
     return this;
   }
 
@@ -52,7 +51,7 @@ export class WebSocketManager {
   }
 
   // Get available bot - eliminates repetitive code pattern in handlers
-  async getAvailableBot(game: string): Promise<{ botId: string, connection: WebSocket | BotWebSocket } | null> {
+  async getAvailableBot(): Promise<{ botId: string, connection: WebSocket | BotWebSocket } | null> {
     try {
       // Get all MM2 bots from the database
       const bots = await this.botManager.db.getAllBots();
@@ -67,10 +66,10 @@ export class WebSocketManager {
         return { botId, connection };
       }
 
-      console.warn(`No active ${game} bot found`);
+      console.warn(`No active bot found`);
       return null;
     } catch (error) {
-      console.error(`Error finding available ${game} bot:`, error);
+      console.error(`Error finding available bot:`, error);
       return null;
     }
   }
@@ -110,8 +109,6 @@ export const wsManager = WebSocketManager.getInstance();
 export const sendMessage = (botId: string, type: string, data: Record<string, unknown> = {}) => {
   return wsManager.sendMessage(botId, type, data);
 };
-
-
 
 export const validateMessage = (ws: WebSocket | BotWebSocket, rawData: RawData) => {
   try {
