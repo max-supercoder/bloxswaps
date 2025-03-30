@@ -53,9 +53,9 @@ export class IOManager {
             };
 
             // Register Socket.IO handlers with acknowledgment support
-            socket.on('create_trade', async (userId: string, giveItems: object, receiveItems: object, ack: TradeAcknowledgement) => {
-                tradeHandler.createTrade(userId, giveItems, receiveItems, ack);
-            });
+            // socket.on('create_trade', async (userId: string, giveItems: object, receiveItems: object, ack: TradeAcknowledgement) => {
+            //     tradeHandler.createTrade(userId, giveItems, receiveItems, ack);
+            // });
 
             socket.on('reconnect_bot', async (botId: string, ack?: Acknowledgement) => {
                 try {

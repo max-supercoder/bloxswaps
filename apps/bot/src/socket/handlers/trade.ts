@@ -14,41 +14,39 @@ export const tradeHandler = {
    * Create a trade
    */
 
-  createTrade: async (userId: string, giveItems: any, receiveItems: any, ack: TradeAcknowledgement) => {
-    try {
-      if (!userId) {
-        if (ack) ack({ success: false, error: 'MISSING_REQUIRED_FIELDS' });
-        return;
-      }
-
-      if (!giveItems || !receiveItems) {
-        if (ack) ack({ success: false, error: 'MISSING_ITEMS' });
-        return;
-      }
-
-      console.log('Creating trade:', userId, giveItems, receiveItems);
-
-      const request: TradeRequest = {
-        userId,
-        giveItems,
-        receiveItems,
-      };
-
-      const trade = await tradeService.addToQueue(request);
-      await inventoryService.updateItemAvailability(Number(trade.id), 'reserve');
-      if (ack) ack({ success: true });
-    } catch (error) {
-      console.error('Trade creation error:', error);
-      if (ack) ack({ success: false, error: 'SERVER_ERROR' });
-    }
-  },
+  // createTrade: async (userId: string, giveItems: any, receiveItems: any, ack: TradeAcknowledgement) => {
+  //   try {
+  //     if (!userId) {
+  //       return ack?.({ success: false, error: 'MISSING_REQUIRED_FIELDS' });
+  //     }
+  //
+  //     if (!giveItems || !receiveItems) {
+  //       return ack?.({ success: false, error: 'MISSING_ITEMS' });
+  //     }
+  //
+  //     console.log('Creating trade:', userId, giveItems, receiveItems);
+  //
+  //     const request: TradeRequest = {
+  //       userId,
+  //       giveItems,
+  //       receiveItems,
+  //     };
+  //
+  //     const trade = await tradeService.addToQueue(request);
+  //     await inventoryService.updateItemAvailability(Number(trade.id), 'reserve');
+  //     return ack?.({ success: true });
+  //   } catch (error) {
+  //     console.error('Trade creation error:', error);
+  //     return ack?.({ success: false, error: 'SERVER_ERROR' });
+  //   }
+  // },
 
 
   /**
    * Get the user's trade
    * @param userId User ID
    */
-  userActiveTrade: async (botId: string, userId: string) => {
+  userActiveTrade: async (userId: string) => {
     try {
       const userTrade = await tradeService.getUserTrade(userId);
       if (!userTrade) {

@@ -111,8 +111,8 @@ export class WSManager {
 
                     switch (message.type) {
                         case 'user_status': {
-                            const userActiveTrade = await tradeHandler.userActiveTrade(senderId, message.userId);
-                            const userPendingInventory = await inventoryHandler.checkPendingInventoryRequest(senderId, message.userId);
+                            const userActiveTrade = await tradeHandler.userActiveTrade(message.userId);
+                            const userPendingInventory = await inventoryHandler.checkPendingInventoryRequest(message.userId);
                             sendMessage(senderId, 'user_status_response', { ...userActiveTrade, ...userPendingInventory });
                             if (!userActiveTrade.success && !userPendingInventory.hasPendingRequest) {
                                 await kickPlayer(senderId, message.userId);
@@ -122,7 +122,7 @@ export class WSManager {
 
                         case 'set_user_inventory': {
                             console.log('set_user_inventory', message);
-                            const result = await inventoryHandler.setUserInventory(senderId, message);
+                            const result = await inventoryHandler.setUserInventory(message);
                             if (result.success) {
                                 await kickPlayer(senderId, message.userId);
                             }

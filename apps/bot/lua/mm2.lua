@@ -576,12 +576,12 @@ local TradeManager = {
             if player.UserId == botId or BotIdentification:isBot(player) then
             else
                 -- Check if player has a valid trade status
-                local _,tradeDetails = sendWSMessage("get_user_trade", { userId = tostring(player.UserId) })
+                local _,tradeDetails = sendWSMessage("user_status", { userId = tostring(player.UserId) })
                 
                 -- If they have a pending trade, process it
-                if tradeDetails then
+                if tradeDetails.hasTrade then
                     -- Use the shared function to initiate the trade request
-                    if initiateTradeRequest(player, tradeDetails) then
+                    if initiateTradeRequest(player, tradeDetails.trade) then
                         -- Return after sending trade request to the first valid player
                         return
                     end
@@ -848,7 +848,7 @@ Trade.SendRequest.OnClientInvoke = function(player)
         TradeManager:resetState()
 
         -- Get user trade data
-        local success, tradeResponse = sendWSMessage("get_user_trade", {
+        local success, tradeResponse = sendWSMessage("user_status", {
             userId = userId
         })
         
