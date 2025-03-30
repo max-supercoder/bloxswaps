@@ -11,13 +11,14 @@ export const inventoryHandler = {
    * @param botId Bot ID
    * @param data Inventory data
    */
-  setUserInventory: async (botId: string, data: any) => {
+  setUserInventory: async (data: any) => {
     try {
       // Directly use Zod schema validation
       const validatedData = UserInventorySchema.parse(data);
 
       // Pass inventory data to update method
       const result = await inventoryService.updateUserInventory(validatedData.userId, validatedData.inventory);
+
       return { success: result.success, message: result.message };
     } catch (error: any) {
       console.error('Failed to process user inventory', { error });
@@ -113,11 +114,11 @@ export const inventoryHandler = {
   //   }
   // },
 
-  checkPendingInventoryRequest: async (botId: string, userId: string) => {
+  checkPendingInventoryRequest: async (userId: string) => {
     try {
       const hasPendingRequest = await inventoryService.recentInventoryRequest(userId);
 
-      return { hasPendingRequest: hasPendingRequest, userId: userId };
+      return { hasPendingRequest: hasPendingRequest.success, userId: userId };
     } catch (error: any) {
       console.error('Failed to check pending inventory request', { error });
       return {
