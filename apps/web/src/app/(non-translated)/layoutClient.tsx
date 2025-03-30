@@ -4,12 +4,11 @@ import Providers from '@web/src/app/(non-translated)/providers';
 import Analytics from '@web/src/components/analytics';
 import Header from '@web/src/components/header';
 import { AbstractIntlMessages } from 'next-intl';
-import { ReactNode } from 'react';
 import { SWRConfig } from 'swr';
 
 interface Props {
   messages: AbstractIntlMessages;
-  children: ReactNode;
+  children: any;
 }
 
 export default function RootLayout({ children, messages }: Props) {
@@ -28,7 +27,9 @@ export default function RootLayout({ children, messages }: Props) {
       <body dir="ltr">
         <Providers locale="en" messages={messages}>
           <Header />
-          <div>{children}</div>
+          <main className="h-[calc(100dvh-4rem)] lg:h-full md:min-h-[calc(100dvh-4rem)] w-full relative z-10 pt-16">
+            {children}
+          </main>
           <div className="absolute inset-0 h-screen w-full pointer-events-none overflow-auto no-scrollbar">
             <div className="absolute inset-0 h-fit w-fit" id="portal-root" />
           </div>

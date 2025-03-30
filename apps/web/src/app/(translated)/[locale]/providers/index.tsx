@@ -5,12 +5,13 @@ import { hydrate, QueryClient, QueryClientProvider } from '@tanstack/react-query
 import { ReactScanInit } from '@web/src/components/ReactScanInit';
 import { Locale } from '@web/src/i18n/request';
 import { AuthMiddleware } from '@web/src/middleware/auth';
-import { AnimatePresence } from 'framer-motion';
+import '@web/src/styles/toast.css';
 import { AbstractIntlMessages, NextIntlClientProvider } from 'next-intl';
 import { ThemeProvider as NextThemesProvider } from 'next-themes';
 import dynamic from 'next/dynamic';
 import { usePathname, useRouter } from 'next/navigation';
 import { useEffect } from 'react';
+import 'react-toastify/dist/ReactToastify.css';
 
 export interface ProvidersProps {
   children: React.ReactNode;
@@ -18,13 +19,9 @@ export interface ProvidersProps {
   messages: AbstractIntlMessages;
 }
 
-// Dynamically import toast components to reduce bundle size
-const ToastContainerNoSSR = dynamic(
-  () => import('react-toastify').then((toastify) => toastify.ToastContainer),
-  { ssr: false }
-);
-
-const bounce = dynamic(() => import('react-toastify').then((toastify) => toastify.Bounce));
+const ToastContainer = dynamic(() => import('react-toastify').then((mod) => mod.ToastContainer), {
+  ssr: false,
+});
 
 const queryClient = new QueryClient();
 
@@ -57,28 +54,24 @@ export default function Providers({ children, locale, messages }: ProvidersProps
                 attribute="class"
                 defaultTheme="dark"
               >
-                <AnimatePresence mode="wait">
-                  <main key={pathname}>{children}</main>
-                </AnimatePresence>
+                {children}
               </NextThemesProvider>
             </AuthMiddleware>
           </HeroUIProvider>
         </NextIntlClientProvider>
-
-        <ToastContainerNoSSR
-          closeOnClick
-          draggable
-          pauseOnFocusLoss
-          pauseOnHover
-          autoClose={5000}
-          hideProgressBar={false}
-          newestOnTop={false}
-          position="bottom-right"
-          rtl={false}
-          theme="light"
-          transition={bounce}
-        />
       </QueryClientProvider>
+      <ToastContainer
+        closeOnClick
+        draggable
+        pauseOnFocusLoss
+        pauseOnHover
+        autoClose={5000}
+        hideProgressBar={false}
+        newestOnTop={false}
+        position="bottom-right"
+        rtl={locale === 'ar'}
+        theme="dark"
+      />
     </>
   );
 }

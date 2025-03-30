@@ -4,10 +4,10 @@ import { Chip, Divider, useDisclosure } from '@heroui/react';
 import { Header as NavigationData } from '@web/data/Navigation';
 import HeaderLink from '@web/src/components/header/HeaderLink';
 import { usePathname } from '@web/src/i18n/routing';
-import { joinClasses } from '@web/src/utls/joinClasses';
+import { joinClasses } from '@web/src/utils/joinClasses';
 import { motion } from 'framer-motion';
 import { Sparkles } from 'lucide-react';
-import { Fragment, useMemo, useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import CodeRedemptionModal from '../modals/CodeRedemptionModal';
 
 interface Props {
@@ -31,7 +31,7 @@ export default function Navigation({ onDrawerClose }: Props) {
   return (
     <div className="flex flex-col h-full w-full items-start gap-3 lg:gap-9 text-sm font-medium leading-5 tracking-wider text-white lg:flex-row">
       {navigationItems.map((item: any, index: number) => (
-        <Fragment key={`Fragment-${index}-${item.path}`}>
+        <React.Fragment key={`Fragment-${index}-${item.path}`}>
           <motion.div
             key={`Link-${index}-${item.path}`}
             animate={{ opacity: 1, x: 0 }}
@@ -49,7 +49,7 @@ export default function Navigation({ onDrawerClose }: Props) {
           {index !== navigationItems.length - 1 && (
             <Divider key={`Divider-${index}-${item.path}`} className="w-full lg:hidden" />
           )}
-        </Fragment>
+        </React.Fragment>
       ))}
       <Divider className="w-full lg:hidden" />
       <Chip

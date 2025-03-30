@@ -4,13 +4,13 @@ import { Expose } from 'class-transformer';
 @Expose()
 export class UserResponseDto implements Partial<User> {
   @Expose()
-  id: string;
+  id: User['id'];
   @Expose()
-  robloxUsername: string;
+  robloxUsername: User['robloxUsername'];
   @Expose()
-  robloxDisplayName: string;
+  robloxDisplayName: User['robloxDisplayName'];
   @Expose()
-  robloxUserId: string;
+  robloxUserId: User['robloxUserId'];
   @Expose()
   roles: Role[];
 

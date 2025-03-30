@@ -12,8 +12,9 @@ import { AuthService } from './auth.service';
 import { UsernameDto } from './dto/username.dto';
 import { Public } from './public.decorator';
 import { SessionResponseDto } from './dto/session-response.dto';
-import type { Request, Response } from 'express';
+import type { Response } from 'express';
 import { SESSION_COOKIE_NAME } from 'src/constants/auth.constants';
+import { PartialSession } from 'src/common/types/session.types';
 
 @Controller('auth')
 export class AuthController {
@@ -29,7 +30,7 @@ export class AuthController {
   @Public()
   async login(
     @Body(new ValidationPipe()) args: UsernameDto,
-    @Session() session: Request['session']
+    @Session() session: PartialSession
   ): Promise<SessionResponseDto> {
     // If the user already has a valid session, just return that don't create another.
     if (session.user) return new SessionResponseDto(session);
@@ -42,10 +43,7 @@ export class AuthController {
   }
 
   @Post('logout')
-  async logout(
-    @Res({ passthrough: true }) response: Response,
-    @Session() session: Request['session']
-  ) {
+  async logout(@Res({ passthrough: true }) response: Response, @Session() session: PartialSession) {
     await new Promise<void>((resolve, reject) => {
       session.destroy((err) => {
         if (err) reject(new BadRequestException('Logout failed'));
@@ -58,7 +56,7 @@ export class AuthController {
   }
 
   @Get('session')
-  getSession(@Session() session: Request['session']) {
+  getSession(@Session() session: PartialSession) {
     return new SessionResponseDto(session);
   }
 }

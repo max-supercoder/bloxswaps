@@ -4,6 +4,8 @@ import Corrupt from '@web/public/images/knife.png';
 import AnimatedImage from '@web/src/components/common/AnimatedImage';
 import { Sparkles } from 'lucide-react';
 
+import type { JSX } from 'react';
+
 interface CodeRedemptionModalProps {
   isOpen: boolean;
   onClose: () => void;

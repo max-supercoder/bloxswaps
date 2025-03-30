@@ -3,6 +3,7 @@
 import api from '@web/src/lib/api';
 import { useAuthStore } from '@web/src/stores/auth';
 import { useEffect, useRef, useState } from 'react';
+import { renderToast } from '../utils/toast/renderError';
 
 export function AuthMiddleware({ children }: { children: React.ReactNode }) {
   const { setUser, clearUser, user: currentUser, setLoading } = useAuthStore();
@@ -12,16 +13,14 @@ export function AuthMiddleware({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     setLoading(true);
 
-    const timer = setTimeout(() => {
-      if (!sessionCheckedRef.current && !isCheckingSession) {
-        checkSession();
-      }
-    }, 100);
-
-    return () => clearTimeout(timer);
+    if (!sessionCheckedRef.current && !isCheckingSession) {
+      checkSession();
+    }
   }, []);
 
   const checkSession = async () => {
+    const localUser = localStorage.getItem('bloxswaps-auth');
+    if (!localUser) return setLoading(false);
     if (sessionCheckedRef.current || isCheckingSession) return;
 
     setIsCheckingSession(true);
@@ -63,6 +62,11 @@ export function AuthMiddleware({ children }: { children: React.ReactNode }) {
       }
     } catch (error) {
       clearUser();
+      renderToast(
+        'Authentication Error',
+        'Unable to verify your session. Please try logging in again.',
+        'error'
+      );
     } finally {
       setIsCheckingSession(false);
       setTimeout(() => {

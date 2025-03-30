@@ -1,6 +1,6 @@
 import ItemCard from '@web/src/components/item/ItemCard';
 import { Item } from '@web/src/data/mockData';
-import { forwardRef, memo, useEffect, useRef } from 'react';
+import { useEffect, useRef } from 'react';
 import { VirtuosoGrid } from 'react-virtuoso';
 
 import CustomScroller from './CustomScroller';
@@ -15,7 +15,7 @@ interface TradeGridProps {
 
 const OVERSCAN = 20;
 
-const TradeGrid = memo(function TradeGrid({
+const TradeGrid = function TradeGrid({
   data,
   isRight = false,
   animateItems = false,
@@ -79,15 +79,16 @@ const TradeGrid = memo(function TradeGrid({
     );
   };
 
+  // Use a simple div for the scroller
+  const ScrollerComponent = (props: any) => {
+    return <CustomScroller className="scrollbar-default" {...props} isRight={isRight} />;
+  };
+
   return (
     <VirtuosoGrid
       className={`h-full ${className}`}
       components={{
-        Scroller: forwardRef<HTMLDivElement>(
-          function TradeGridScroller(scrollerProps, scrollerRef) {
-            return <CustomScroller {...scrollerProps} ref={scrollerRef} isRight={isRight} />;
-          }
-        ),
+        Scroller: ScrollerComponent,
       }}
       itemClassName="shadow-md h-full w-full"
       itemContent={renderItem}
@@ -96,6 +97,6 @@ const TradeGrid = memo(function TradeGrid({
       totalCount={customFirstItem ? data.length + 1 : data.length}
     />
   );
-});
+};
 
 export default TradeGrid;

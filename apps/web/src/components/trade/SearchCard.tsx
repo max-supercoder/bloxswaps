@@ -14,7 +14,7 @@ import ToggleBar from '@web/src/components/trade/ToggleBar';
 import { SORT_OPTIONS, SortOption, useProductsStore } from '@web/src/stores/products';
 import { ArrowUpNarrowWideIcon, ChevronDown, RefreshCcwIcon, Search } from 'lucide-react';
 import Image from 'next/image';
-import { memo, useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 
 interface Props {
   isRight: boolean | undefined;
@@ -263,5 +263,4 @@ function SearchCard({ isRight, tabs, activeTab, onTabChange }: Props) {
   );
 }
 
-// Prevent unnecessary re-renders by memoizing the component
-export default memo(SearchCard);
+export default SearchCard;

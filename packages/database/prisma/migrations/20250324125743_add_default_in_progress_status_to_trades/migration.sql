@@ -1,0 +1,2 @@
+-- AlterTable
+ALTER TABLE "trade" ALTER COLUMN "status" SET DEFAULT 'IN_PROGRESS';

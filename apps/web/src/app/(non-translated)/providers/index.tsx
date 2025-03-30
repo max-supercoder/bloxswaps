@@ -3,8 +3,7 @@
 import { HeroUIProvider } from '@heroui/react';
 import { ReactScanInit } from '@web/src/components/ReactScanInit';
 import { Locale } from '@web/src/i18n/request';
-import { hydrate } from '@web/src/utls/hydrate';
-import { AnimatePresence } from 'framer-motion';
+import { hydrate } from '@web/src/utils/hydrate';
 import { AbstractIntlMessages, NextIntlClientProvider } from 'next-intl';
 import { ThemeProvider as NextThemesProvider } from 'next-themes';
 import dynamic from 'next/dynamic';
@@ -50,9 +49,7 @@ export default function Providers({ children, locale, messages }: ProvidersProps
             attribute="class"
             defaultTheme="system"
           >
-            <AnimatePresence mode="wait">
-              <div key={pathname}>{children}</div>
-            </AnimatePresence>
+            {children}
           </NextThemesProvider>
         </HeroUIProvider>
       </NextIntlClientProvider>
