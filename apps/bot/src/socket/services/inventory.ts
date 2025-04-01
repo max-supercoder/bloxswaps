@@ -1,9 +1,7 @@
 import { prisma } from '@bloxswaps/database';
-import {
-  ItemDetailsSchema
-} from '../../schemas/index.js';
+import { ItemDetailsSchema } from '../../schemas/index.js';
 import { BotInventoryData } from '../../types/structure.types.js';
-
+import { userService } from './user.js';
 
 export const inventoryService = {
   /**
@@ -121,7 +119,8 @@ export const inventoryService = {
                 image: '',
                 assetId: validItem.assetId,
                 rarity: validItem.rarity,
-                chroma: validItem.chroma
+                chroma: validItem.chroma,
+                stockLimit: 189
               }
             });
 
@@ -239,19 +238,11 @@ export const inventoryService = {
   createInventoryRequest: async (userId: string) => {
     try {
       // First find the user
-      const user = await prisma.user.findUnique({
-        where: { robloxUserId: userId }
-      });
-
-      if (!user) {
-        console.error(`User with robloxUserId ${userId} not found`);
-        return false;
-      }
-
+      const user = await userService.getUser(userId);
       // Create a new inventory request
       await prisma.inventoryRequest.create({
         data: {
-          userId: user.robloxUserId
+          userId: user.id
         }
       });
 
@@ -271,20 +262,21 @@ export const inventoryService = {
    */
   updateUserInventory: async (userId: string, inventory: object) => {
     try {
-      // First find the user
-      const user = await prisma.user.findUnique({
-        where: { robloxUserId: userId }
-      });
+      console.log(`[INVENTORY] Processing inventory update for user ${userId}`);
 
-      if (!user) {
-        console.warn(`User with robloxUserId ${userId} not found`);
-        return { success: false, message: "User not found" };
-      }
+      // First find the user
+      const user = await userService.getUser(userId);
 
       // Find the most recent pending inventory request
-      const { recentRequest } = await inventoryService.recentInventoryRequest(userId);
+      const { recentRequest, hasPendingRequest } = await inventoryService.recentInventoryRequest(userId);
 
-      // Update only that specific request if it exists
+      // If there's no pending request, don't update the inventory
+      if (!hasPendingRequest) {
+        console.error(`[INVENTORY] No pending inventory request for user ${userId}`);
+        return { success: false, message: "No pending inventory request" };
+      }
+
+      // Update the inventory request to mark it as completed
       if (recentRequest) {
         await prisma.inventoryRequest.update({
           where: {
@@ -316,7 +308,7 @@ export const inventoryService = {
       // Delete all existing user inventory items for this user
       await prisma.userInventory.deleteMany({
         where: {
-          userId: user.robloxUserId
+          userId: user.id
         }
       });
 
@@ -334,7 +326,7 @@ export const inventoryService = {
         // Create new user inventory entry
         userInventoryCreate.push({
           itemDetailsId: itemDetails.id,
-          userId: user.robloxUserId,
+          userId: user.id,
           quantity: (details as any).quantity
         });
       }
@@ -345,8 +337,6 @@ export const inventoryService = {
           data: userInventoryCreate
         });
       }
-
-      console.log(`Updated inventory for user ${userId} with ${userInventoryCreate.length} items`);
       return { success: true, message: "Inventory updated successfully" };
     } catch (error) {
       console.error('Failed to update user inventory', { error });
@@ -354,29 +344,13 @@ export const inventoryService = {
     }
   },
 
-  // getUserInventory: async (userId: string) => {
-  //   try {
-  //     const userInventory = await prisma.userInventory.findMany({
-  //       where: { userId: userId },
-  //       include: {
-  //         item: true,
-  //       }
-  //     });
-  //
-  //     return userInventory;
-  //   } catch (error) {
-  //     console.error('Failed to get user inventory', { error });
-  //     throw error;
-  //   }
-  // },
-
   /**
    * Update available quantities for items in a trade
    * @param tradeId The ID of the trade
    * @param action The action being performed: 'cancel' (return to available)
    * @returns Object with success status and message
    */
-  updateItemAvailability: async (tradeId: number, action: 'cancel') => {
+  updateItemAvailability: async (tradeId: number) => {
     try {
       // Get the trade with its items
       const trade = await prisma.trade.findUnique({
@@ -415,7 +389,7 @@ export const inventoryService = {
         success: true
       };
     } catch (error) {
-      console.error(`Error ${action} item availability:`, error);
+      console.error(`Error updating item availability:`, error);
       throw error;
     }
   },
@@ -428,14 +402,22 @@ export const inventoryService = {
   recentInventoryRequest: async (userId: string) => {
     try {
       // Check for the most recent request using the Prisma client
+      const user = await userService.getUser(userId);
       const recentRequest = await prisma.inventoryRequest.findFirst({
-        where: { userId: userId, completedAt: null },
+        where: { userId: user.id, completedAt: null },
         orderBy: { createdAt: 'desc' }
       });
-      return { success: true, recentRequest: recentRequest };
+
+      // Only return true if we found a request AND it's not completed
+      const hasPendingRequest = recentRequest !== null && recentRequest.completedAt === null;
+
+      return {
+        recentRequest: recentRequest,
+        hasPendingRequest
+      };
     } catch (error) {
       console.error('Failed to check inventory request status', { error, userId });
-      return { success: false, recentRequest: null };
+      return { recentRequest: null, hasPendingRequest: false };
     }
   },
 };
