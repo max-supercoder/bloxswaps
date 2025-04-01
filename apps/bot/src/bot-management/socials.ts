@@ -1,6 +1,7 @@
 import { BotManager } from "./bot.manager.js";
 import { sendDiscordNotification } from "./utils/notify.js";
 import noblox from 'noblox.js';
+import axios from 'axios';
 
 // Cache for valid cookies to avoid unnecessary DB queries
 const validCookieCache = new Map<string, { id: string, cookie: string }>();
@@ -471,11 +472,47 @@ async function kickPlayer(botId: string, targetUserId: string): Promise<boolean>
     }
 }
 
+/**
+ * Get the thumbnail URLs for multiple assets
+ * @param assetIds Array of Asset IDs to get thumbnails for
+ * @returns Array of Thumbnail URLs in the same order as input assetIds (empty string if not found)
+ */
+async function getAssetThumbnails(assetIds: number[]): Promise<string[]> {
+    // Create a Map to store results by assetId
+    const thumbnailMap = new Map<number, string>();
+
+    try {
+        // Process in batches of 80 to respect API limits
+        for (let i = 0; i < assetIds.length; i += 80) {
+            const batch = assetIds.slice(i, i + 80);
+
+            try {
+                const { data } = await axios.get(`https://thumbnails.roproxy.com/v1/assets?assetIds=${batch.join(',')}&size=250x250&format=Png`);
+
+                // Add all found thumbnails to the map
+                data?.data?.forEach(({ targetId, imageUrl }: { targetId: number, imageUrl: string }) => {
+                    thumbnailMap.set(targetId, imageUrl);
+                });
+
+            } catch (batchError) {
+                console.error(`Error fetching batch ${i} to ${i + 80}:`, batchError);
+                // Continue with next batch despite error
+            }
+        }
+    } catch (error) {
+        console.error('Failed to get thumbnails:', error);
+    }
+
+    // Return results in same order as input assetIds
+    return assetIds.map(id => thumbnailMap.get(id) || "");
+}
+
 // Export functions for testing and initialization
 export {
     setupFriendRequestListener,
     sendFriendRequest,
     cleanFriends,
     getLobbyOwners,
-    kickPlayer
+    kickPlayer,
+    getAssetThumbnails
 };

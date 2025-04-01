@@ -11,14 +11,12 @@ export const inventoryService = {
    */
   updateTotalQuantities: async (itemIds?: string[]) => {
     try {
-      // Use a more efficient approach to avoid deadlocks
       if (itemIds && itemIds.length > 0) {
-        // Process items in batches to reduce lock contention
         const batchSize = 10;
         for (let i = 0; i < itemIds.length; i += batchSize) {
           const batch = itemIds.slice(i, i + batchSize);
 
-          // Get the sum of quantities for each item in this batch
+          // Get both total and available quantities
           const itemQuantities = await prisma.botInventory.groupBy({
             by: ['itemDetailsId'],
             where: {
@@ -31,59 +29,70 @@ export const inventoryService = {
             }
           });
 
-          // Update each item with its total quantity
+          // Update each item with both quantities
           for (const item of itemQuantities) {
             await prisma.itemDetails.update({
               where: { id: item.itemDetailsId },
-              data: { totalQuantity: item._sum?.quantity || 0 }
+              data: {
+                totalQuantity: item._sum?.quantity || 0,
+                availableQuantity: item._sum?.quantity || 0
+              }
             });
           }
 
-          // Handle items that might not have any inventory entries
+          // Handle items with no inventory entries
           const processedIds = itemQuantities.map(item => item.itemDetailsId);
           const missingIds = batch.filter(id => !processedIds.includes(id));
 
           if (missingIds.length > 0) {
             await prisma.itemDetails.updateMany({
               where: { id: { in: missingIds } },
-              data: { totalQuantity: 0 }
+              data: {
+                totalQuantity: 0,
+                availableQuantity: 0
+              }
             });
           }
         }
       } else {
-        // If no specific items are provided, update all items
-        // Get all unique item IDs from inventory
+        // Update all items
         const itemIds = await prisma.botInventory.groupBy({
           by: ['itemDetailsId'],
         });
 
-        // Update each item's total quantity
         for (const { itemDetailsId } of itemIds) {
-          const total = await prisma.botInventory.aggregate({
+          const totals = await prisma.botInventory.aggregate({
             where: { itemDetailsId },
-            _sum: { quantity: true }
+            _sum: {
+              quantity: true
+            }
           });
 
           await prisma.itemDetails.update({
             where: { id: itemDetailsId },
-            data: { totalQuantity: total._sum?.quantity || 0 }
+            data: {
+              totalQuantity: totals._sum?.quantity || 0,
+              availableQuantity: totals._sum?.quantity || 0
+            }
           });
         }
 
-        // Set totalQuantity to 0 for any items that don't have inventory entries
+        // Reset quantities for items without inventory
         const allItemDetailsIds = itemIds.map(item => item.itemDetailsId);
-
         await prisma.itemDetails.updateMany({
           where: {
             id: { notIn: allItemDetailsIds as string[] }
           },
-          data: { totalQuantity: 0 }
+          data: {
+            totalQuantity: 0,
+            availableQuantity: 0
+          }
         });
       }
 
-      return { success: true, message: "Total quantities updated successfully" };
+      return { success: true, message: "Total and available quantities updated successfully" };
     } catch (error) {
-      console.error('Failed to update total quantities:', error);
+      console.error('Failed to update quantities:', error);
       throw error;
     }
   },
@@ -104,19 +113,25 @@ export const inventoryService = {
       const validatedItems = itemsArray.map(item => ItemDetailsSchema.parse(item));
       const updatedItemIds: string[] = [];
 
-      // Process all items - create new items only
-      const createPromises = validatedItems
+      // Process all items with proper upsert operation
+      const upsertPromises = validatedItems
         .filter(item => !!item.inGameName)
         .map(async (validItem) => {
           try {
-            // Create new item
-            const newItem = await prisma.itemDetails.create({
-              data: {
+            // Use upsert to handle both create and update cases
+            const item = await prisma.itemDetails.upsert({
+              where: {
+                inGameName: validItem.inGameName
+              },
+              update: {
+                image: validItem.image
+              },
+              create: {
                 inGameName: validItem.inGameName,
                 displayName: validItem.displayName,
                 type: validItem.type,
                 year: validItem.year,
-                image: '',
+                image: validItem.image,
                 assetId: validItem.assetId,
                 rarity: validItem.rarity,
                 chroma: validItem.chroma,
@@ -124,15 +139,15 @@ export const inventoryService = {
               }
             });
 
-            updatedItemIds.push(newItem.id);
-            return newItem;
+            updatedItemIds.push(item.id);
+            return item;
           } catch (error) {
-            console.error(`Failed to create item ${validItem.inGameName}:`, error);
+            console.error(`Failed to upsert item ${validItem.inGameName}:`, error);
             throw error;
           }
         });
 
-      await Promise.all(createPromises);
+      await Promise.all(upsertPromises);
       return updatedItemIds;
     } catch (error) {
       console.error('Failed to update item details:', error);

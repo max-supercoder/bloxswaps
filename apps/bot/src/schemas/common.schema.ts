@@ -8,7 +8,8 @@ export const ItemDetailsSchema = z.object({
     type: z.string(),
     assetId: z.string(),
     year: z.number().int().optional(),
-    chroma: z.boolean()
+    chroma: z.boolean(),
+    image: z.string()
 });
 
 export const ItemsMapSchema = z.record(z.string(), z.object({

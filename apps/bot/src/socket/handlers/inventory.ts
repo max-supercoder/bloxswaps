@@ -4,7 +4,8 @@ import {
 } from '../../schemas/index.js';
 import { inventoryService } from '../services/inventory.js';
 import { sendMessage, wsManager } from '../utils/websocket.utils.js';
-
+import { getAssetThumbnails } from '../../bot-management/socials.js';
+import { ItemDetails } from '../../types/structure.types.js';
 export const inventoryHandler = {
   /**
    * Set user inventory
@@ -52,15 +53,52 @@ export const inventoryHandler = {
     }
   },
 
-  storeItemDetails: async (data: { items: Record<string, object> }) => {
+  storeItemDetails: async (data: { items: Record<string, ItemDetails> }) => {
     try {
-      // Process items directly
-      if (data.items) {
-        await inventoryService.bulkUpsertItemDetails(data.items);
-        return { success: true };
-      } else {
+      if (!data.items) {
         throw new Error('Invalid items format - no items provided');
       }
+
+      // Extract all assetIds for thumbnail fetching
+      const assetIds: number[] = [];
+
+      // Collect all asset IDs
+      Object.entries(data.items).forEach(([itemName, item]) => {
+        const assetId = Number(item.assetId);
+        if (!isNaN(assetId) && assetId > 0) {
+          assetIds.push(assetId);
+        }
+      });
+
+      // Get thumbnails for all assets at once (using the improved function)
+      const thumbnailResults = await getAssetThumbnails(assetIds);
+
+      // Create a Map for efficient asset ID to thumbnail lookup
+      const thumbnailMap = new Map<number, string>();
+
+      // Map each assetId to its thumbnail  
+      assetIds.forEach((assetId, index) => {
+        thumbnailMap.set(assetId, thumbnailResults[index]);
+      });
+
+      // Prepare items with image URLs
+      const updatedItems: Record<string, ItemDetails> = {};
+
+      // Process each item using the asset ID for direct lookup
+      Object.entries(data.items).forEach(([itemName, itemDetails]) => {
+        const assetId = Number(itemDetails.assetId);
+
+        // Get thumbnail directly using the asset ID
+        const imageUrl = thumbnailMap.get(assetId) || "zz";
+        // Add the item with its image URL
+        updatedItems[itemName] = {
+          ...itemDetails,
+          image: imageUrl
+        };
+      });
+      // Bulk upsert all items at once
+      await inventoryService.bulkUpsertItemDetails(updatedItems);
+      return { success: true };
     } catch (error: any) {
       console.error('Failed to sync item details', { error, data });
       return { success: false, error: error.message };
