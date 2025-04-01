@@ -277,7 +277,6 @@ export class BotManager {
         return false;
       }
 
-      console.log(`Successfully started bot ${bot.name}`);
       return true;
     } catch (error) {
       console.error(`Error reconnecting bot ${bot.name}:`, error);

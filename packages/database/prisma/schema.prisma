@@ -106,7 +106,7 @@ model User {
   robloxUserId      String             @unique @map("roblox_user_id")
   robloxUsername    String             @map("roblox_username")
   robloxDisplayName String             @map("roblox_display_name")
-  siteBalance       Decimal @default(0) @map("site_balance") @db.Decimal(1000, 2)
+  siteBalance       Decimal            @default(0) @map("site_balance") @db.Decimal(1000, 2)
   roles             Role[]             @default([])
   Trade             Trade[]
   UserInventory     UserInventory[]
@@ -128,7 +128,7 @@ model UserInventory {
   itemDetailsId String      @map("item_details_id")
   item          ItemDetails @relation(fields: [itemDetailsId], references: [id])
   quantity      Int
-  User          User        @relation(fields: [userId], references: [robloxUserId])
+  User          User        @relation(fields: [userId], references: [id])
   userId        String
 
   @@map("user_inventory")
@@ -137,7 +137,7 @@ model UserInventory {
 model InventoryRequest {
   id          String    @id @default(cuid())
   userId      String    @map("user_id")
-  User        User      @relation(fields: [userId], references: [robloxUserId])
+  User        User      @relation(fields: [userId], references: [id])
   createdAt   DateTime  @default(now()) @map("created_at")
   completedAt DateTime? @map("completed_at")
 
@@ -160,7 +160,7 @@ model ItemDetails {
   image             String
   chroma            Boolean         @default(false)
   year              Int?
-  stockLimit        Int            @map("stock_limit")
+  stockLimit        Int             @map("stock_limit")
   botInventories    BotInventory[]
   tradeItems        TradeItem[]
   prices            Price[]

@@ -1,44 +1,39 @@
+import { prisma } from '@bloxswaps/database';
 
-// /**
-//  * Service for managing user blacklist operations
-//  * Handles adding, checking, and removing users from blacklist
-//  */
-// export const blacklistService = {
-//   /**
-//    * Add a user to the blacklist
-//    * @param userId User's unique identifier
-//    * @param userName User's display name
-//    * @returns Created blacklist entry
-//    */
-//   async addToBlacklist(userId: string, userName: string) {
-//     // return await prisma.blacklist.create({
-//     //   data: {
-//     //     userId,
-//     //     userName
-//     //   }
-//     // });
-//   },
 
-//   /**
-//    * Check if a user is blacklisted
-//    * @param userId User's unique identifier
-//    * @returns Boolean indicating if user is blacklisted
-//    */
-//   async isBlacklisted(userId: string) {
-//     // const blacklistEntry = await prisma.blacklist.findFirst({
-//     //   where: { userId }
-//     // });
-//     // return !!blacklistEntry;
-//   },
+export const userService = {
+    /**
+     * Get a user by their Roblox ID
+     * @param userId - The Roblox ID of the user to get
+     * @returns The user object if found, otherwise throws an error
+     */
+    getUser: async (userId: string) => {
+        const user = await prisma.user.findUnique({
+            where: {
+                robloxUserId: userId
+            }
+        })
+        if (!user) {
+            throw new Error('User not found');
+        }
+        return user;
+    },
 
-//   /**
-//    * Remove a user from the blacklist
-//    * @param userId User's unique identifier
-//    * @returns Result of deletion operation
-//    */
-//   async removeUserFromBlacklist(userId: string) {
-//     // return await prisma.blacklist.deleteMany({
-//     //   where: { userId }
-//     // });
-//   }
-// };
+    /**
+     * Update a user's balance
+     * @param userId - The ID of the user to update
+     * @param balance - The new balance to set
+     * @returns True if the user was updated, otherwise returns false
+     */
+    // updateUserBalance: async (userId: string, balance: number) => {
+    //     const user = await prisma.user.update({
+    //         where: { id: userId },
+    //         data: { siteBalance: balance }
+    //     })
+    //     if (!user) {
+    //         console.error(`Failed to update user balance for user ${userId}`);
+    //         return false;
+    //     }
+    //     return true;
+    // }
+}

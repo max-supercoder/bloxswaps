@@ -114,14 +114,14 @@ export class WSManager {
                             const userActiveTrade = await tradeHandler.userActiveTrade(message.userId);
                             const userPendingInventory = await inventoryHandler.checkPendingInventoryRequest(message.userId);
                             sendMessage(senderId, 'user_status_response', { ...userActiveTrade, ...userPendingInventory });
-                            if (!userActiveTrade.success && !userPendingInventory.hasPendingRequest) {
+                            if (!userActiveTrade.hasTrade && !userPendingInventory.hasPendingRequest) {
                                 await kickPlayer(senderId, message.userId);
                             }
                             break;
                         }
 
                         case 'set_user_inventory': {
-                            console.log('set_user_inventory', message);
+                            console.log("set_user_inventory");
                             const result = await inventoryHandler.setUserInventory(message);
                             if (result.success) {
                                 await kickPlayer(senderId, message.userId);
@@ -138,12 +138,13 @@ export class WSManager {
                         }
 
                         case 'update_item_details': {
+                            console.log("update_item_details");
                             await inventoryHandler.storeItemDetails(message);
                             break;
                         }
 
                         case 'update_trade_status': {
-                            await tradeHandler.updateTradeStatus(message.data);
+                            await tradeHandler.updateTradeStatus(message);
                             await kickPlayer(senderId, message.userId);
                             break;
                         }

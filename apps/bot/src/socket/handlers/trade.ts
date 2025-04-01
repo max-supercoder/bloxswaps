@@ -1,46 +1,10 @@
 import { tradeService } from '../services/trade.js';
 import { inventoryService } from '../services/inventory.js';
-import { TradeComplete, TradeRequest, TradeResponse } from '../../types/structure.types.js';
-import { TradeStatus } from '@bloxswaps/database';
+import { TradeComplete } from '../../types/structure.types.js';
+import { TradeCompleteSchema } from '../../schemas/trade.schema.js';
 
-type TradeAcknowledgement = (response: {
-  success: boolean;
-  error?: string;
-  trade?: TradeResponse
-}) => void;
 
 export const tradeHandler = {
-  /**
-   * Create a trade
-   */
-
-  // createTrade: async (userId: string, giveItems: any, receiveItems: any, ack: TradeAcknowledgement) => {
-  //   try {
-  //     if (!userId) {
-  //       return ack?.({ success: false, error: 'MISSING_REQUIRED_FIELDS' });
-  //     }
-  //
-  //     if (!giveItems || !receiveItems) {
-  //       return ack?.({ success: false, error: 'MISSING_ITEMS' });
-  //     }
-  //
-  //     console.log('Creating trade:', userId, giveItems, receiveItems);
-  //
-  //     const request: TradeRequest = {
-  //       userId,
-  //       giveItems,
-  //       receiveItems,
-  //     };
-  //
-  //     const trade = await tradeService.addToQueue(request);
-  //     await inventoryService.updateItemAvailability(Number(trade.id), 'reserve');
-  //     return ack?.({ success: true });
-  //   } catch (error) {
-  //     console.error('Trade creation error:', error);
-  //     return ack?.({ success: false, error: 'SERVER_ERROR' });
-  //   }
-  // },
-
 
   /**
    * Get the user's trade
@@ -50,70 +14,34 @@ export const tradeHandler = {
     try {
       const userTrade = await tradeService.getUserTrade(userId);
       if (!userTrade) {
-        return { success: false, message: 'No trade found for this user' };
+        return {
+          hasTrade: false,
+          trade: null
+        };
       } else {
-        return { success: true, trade: userTrade };
+        return {
+          hasTrade: true,
+          trade: userTrade
+        };
       }
     } catch (error: any) {
-      console.error('Error fetching user trade:', error);
+      console.error(`[TRADE] Error fetching user trade for ${userId}:`, error);
       return { success: false, error: error.message };
     }
   },
 
-  // nextTrade: async (botId: string, game: string, data: any) => {
-  //   try {
-  //     // Extract the requestId from the incoming request
-  //     const requestId = data.requestId;
-  //     if (!botId) {
-  //       console.warn('Bot ID not provided');
-  //       sendMessage(botId, 'next_trade_response', {
-  //         error: 'BOT_NOT_IDENTIFIED',
-  //         requestId: requestId
-  //       });
-  //       return;
-  //     }
-
-  //     // Get the next suitable trade (already filtered by the service)
-  //     const trade = await tradeService.getNextTrade(botId);
-
-  //     // If no suitable trade found, return null
-  //     if (!trade) {
-  //       console.log('No suitable trade found');
-  //       sendMessage(botId, 'next_trade_response', {
-  //         trade: null,
-  //         requestId: requestId
-  //       });
-  //       return;
-  //     }
-
-  //     // Send the trade to the bot
-  //     sendMessage(botId, 'next_trade_response', {
-  //       trade: trade,
-  //       requestId: requestId
-  //     });
-  //   } catch (error) {
-  //     console.error('Next trade error:', error);
-  //     // Include requestId even in error responses
-  //     if (data && data.requestId) {
-  //       sendMessage(botId, 'next_trade_response', {
-  //         error: 'SERVER_ERROR',
-  //         requestId: data.requestId
-  //       });
-  //     }
-  //   }
-  // },
-
+  /**
+   * Update the status of a trade
+   */
   updateTradeStatus: async (data: TradeComplete) => {
     try {
-      const { tradeId, status } = data;
-
-      console.log('Trade status update:', data);
+      const { tradeId, status } = TradeCompleteSchema.parse(data);
 
       await tradeService.updateTradeStatus(Number(tradeId), status);
 
       // If trade is cancelled, restore available quantities
-      if (status === TradeStatus.CANCELLED) {
-        await inventoryService.updateItemAvailability(Number(tradeId), 'cancel');
+      if (status === "CANCELLED") {
+        await inventoryService.updateItemAvailability(Number(tradeId));
       }
       return { success: true };
 
