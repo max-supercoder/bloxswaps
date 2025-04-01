@@ -320,7 +320,7 @@ local function setupItemDetails()
                 -- Dictionary format: key is the item's inGameName
                 formattedItems[itemInGameName] = {
                     displayName = itemInfo.ItemName,
-                    assetId = tostring(itemInfo.ItemID),
+                    assetId = string.match(tostring(itemInfo.Image), "%d+$"),
                     rarity = itemInfo.Rarity == "Classic" and "VINTAGE" or itemInfo.Rarity:upper(),
                     type = itemInfo.ItemType,
                     year = tonumber(itemInfo.Year),

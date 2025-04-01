@@ -124,6 +124,7 @@ export const inventoryService = {
                 inGameName: validItem.inGameName
               },
               update: {
+                assetId: validItem.assetId,
                 image: validItem.image
               },
               create: {
