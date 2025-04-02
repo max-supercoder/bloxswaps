@@ -234,10 +234,14 @@ async function setupFriendRequestListener(lobbyOwnerId: string): Promise<void> {
 
         // Handle new friend requests
         friendRequestEvent.on("data", async function (userId: number) {
-            if (userId) {
-                await noblox.acceptFriendRequest(userId, { session: cookie.cookie });
-            } else {
-                console.error("Could not determine requester ID from data:", userId);
+            try {
+                if (userId) {
+                    await noblox.acceptFriendRequest(userId, { session: cookie.cookie });
+                } else {
+                    console.error("Could not determine requester ID from data:", userId);
+                }
+            } catch (error) {
+                console.error(`Failed to accept friend request for ${lobbyOwnerId}:`, error);
             }
         });
 

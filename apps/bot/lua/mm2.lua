@@ -879,15 +879,25 @@ StartTrade.OnClientEvent:Connect(function(data)
 
     task.spawn(function()
         -- Add bot items
+        local itemsAdded = false
+        
         for category, items in pairs(TradeManager.state.TradeDetails.items.giveItems) do
             for itemName, quantity in pairs(items) do
                 -- Add the item quantity times
                 for i = 1, quantity do
                     OfferItem:FireServer(itemName, category)
+                    itemsAdded = true
                 end
             end
         end
-        TradeManager.state.BotItemsAdded = true
+        
+        -- Only set BotItemsAdded to true if items were actually added
+        TradeManager.state.BotItemsAdded = itemsAdded
+        
+        if not itemsAdded then
+            printLogs("[TRADE] No items to add from bot side")
+            return false
+        end
         
         -- Start the TimeToInteract timer after bot adds items
         TradeManager.state.LastInteractionTime = tick()
@@ -901,6 +911,8 @@ StartTrade.OnClientEvent:Connect(function(data)
                 TradeManager:cancelTrade("Interaction Timeout")
             end
         end)
+        
+        return true
     end)
 end)
 
@@ -971,7 +983,7 @@ AcceptTrade.OnClientEvent:Connect(function(complete)
     printLogs("[TRADE] Trade accepted event received, complete:".. tostring(complete))
 
     local function handleTradeAccept()
-        if TradeManager.state.ValidationPassed then
+        if TradeManager.state.ValidationPassed and TradeManager.state.BotItemsAdded then
             AcceptTrade:FireServer(PlayerTwoId) 
         end-- Only handle completion here
         if complete then
