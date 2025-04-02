@@ -1,18 +1,19 @@
 import OfferTradeCard from '@web/src/components/trade/OfferTradeCard';
-import { data } from '@web/src/data/mockData';
 import { useProductsStore } from '@web/src/stores/products';
 import { useMemo } from 'react';
 
+import React from 'react';
 import TradeGrid from './TradeGrid';
 
 export default function ReceiveTrade() {
   // Selectively subscribe to only the receive filters
+  const { allReceiveItems } = useProductsStore();
   const receiveFilters = useProductsStore((state) => state.filters.receive);
 
   // Filtering logic
   const filteredData = useMemo(() => {
     // For safety, check if data exists
-    if (!data || data.length === 0) {
+    if (!allReceiveItems || allReceiveItems.length === 0) {
       return [];
     }
 
@@ -26,16 +27,16 @@ export default function ReceiveTrade() {
     const hasPriceFilter = price && (price.min > 0 || (price.max < 100 && price.max > 0));
 
     // Filter items
-    let result = data;
+    let result = allReceiveItems;
 
     // If filters are applied, filter the data
     if (hasRarityFilter || hasSearchFilter || hasPriceFilter) {
-      result = data.filter((item) => {
+      result = allReceiveItems.filter((item) => {
         // Skip items without proper data
-        if (!item || !item.item) return false;
+        if (!item || !item.itemDetails) return false;
 
         // Apply rarity filter if active
-        if (hasRarityFilter && !rarity.includes(item.item.rarity)) {
+        if (hasRarityFilter && !rarity.includes(item.itemDetails.rarity)) {
           return false;
         }
 
@@ -43,9 +44,9 @@ export default function ReceiveTrade() {
         if (hasSearchFilter) {
           // Safely access and normalize search fields
           const query = searchQuery.toLowerCase().trim();
-          const title = (item.item.title || '').toLowerCase();
-          const type = (item.item.type || '').toLowerCase();
-          const rarity = (item.item.rarity || '').toLowerCase();
+          const title = (item.itemDetails.displayName || '').toLowerCase();
+          const type = (item.itemDetails.type || '').toLowerCase();
+          const rarity = (item.itemDetails.rarity || '').toLowerCase();
 
           // Check if any field contains the search query
           if (!title.includes(query) && !type.includes(query) && !rarity.includes(query)) {
@@ -54,8 +55,8 @@ export default function ReceiveTrade() {
         }
 
         // Apply price filter if active
-        if (hasPriceFilter && typeof item.item.price === 'number') {
-          const itemPrice = item.item.price;
+        if (hasPriceFilter && typeof item.itemDetails.prices[0]?.sellPrice === 'number') {
+          const itemPrice = item.itemDetails.prices[0]?.sellPrice;
           // Filter out items outside the price range
           if (itemPrice < price.min || (price.max > 0 && itemPrice > price.max)) {
             return false;
@@ -69,11 +70,13 @@ export default function ReceiveTrade() {
 
     // Apply sorting if sortBy is provided
     if (sortBy && sortBy.sortFn) {
+      console.log('sorting receive', sortBy.sortFn, sortBy.label, sortBy.id);
       result = [...result].sort(sortBy.sortFn);
+      console.log('result', result);
     }
 
     return result;
-  }, [receiveFilters, data]);
+  }, [receiveFilters, allReceiveItems]);
 
   return (
     <div className="h-full flex flex-col overflow-hidden">
@@ -86,7 +89,11 @@ export default function ReceiveTrade() {
         />
       </div>
       <div className="flex-1 pt-2">
-        <TradeGrid animateItems={true} data={filteredData} isRight={true} />
+        {React.createElement(TradeGrid as any, {
+          animateItems: true,
+          data: filteredData,
+          isRight: true,
+        })}
       </div>
     </div>
   );

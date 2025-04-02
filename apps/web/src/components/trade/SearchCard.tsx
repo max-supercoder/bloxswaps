@@ -51,26 +51,22 @@ function SearchCard({ isRight, tabs, activeTab, onTabChange }: Props) {
         // Get the current filters
         const currentFilters = useProductsStore.getState().filters;
         // Update only the receive side
-        useProductsStore.setState({
-          filters: {
-            ...currentFilters,
-            receive: {
-              ...currentFilters.receive,
-              searchQuery: value,
-            },
+        setFilters({
+          ...currentFilters,
+          receive: {
+            ...currentFilters.receive,
+            searchQuery: value,
           },
         });
       } else {
         // Get the current filters
         const currentFilters = useProductsStore.getState().filters;
         // Update only the send side
-        useProductsStore.setState({
-          filters: {
-            ...currentFilters,
-            send: {
-              ...currentFilters.send,
-              searchQuery: value,
-            },
+        setFilters({
+          ...currentFilters,
+          send: {
+            ...currentFilters.send,
+            searchQuery: value,
           },
         });
       }
@@ -85,26 +81,22 @@ function SearchCard({ isRight, tabs, activeTab, onTabChange }: Props) {
         // Get the current filters
         const currentFilters = useProductsStore.getState().filters;
         // Update only the receive side
-        useProductsStore.setState({
-          filters: {
-            ...currentFilters,
-            receive: {
-              ...currentFilters.receive,
-              sortBy: option,
-            },
+        setFilters({
+          ...currentFilters,
+          receive: {
+            ...currentFilters.receive,
+            sortBy: option,
           },
         });
       } else {
         // Get the current filters
         const currentFilters = useProductsStore.getState().filters;
         // Update only the send side
-        useProductsStore.setState({
-          filters: {
-            ...currentFilters,
-            send: {
-              ...currentFilters.send,
-              sortBy: option,
-            },
+        setFilters({
+          ...currentFilters,
+          send: {
+            ...currentFilters.send,
+            sortBy: option,
           },
         });
       }

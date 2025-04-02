@@ -4,15 +4,13 @@ import RobloxIcon from '@web/src/components/icons/svgs/roblox.svg';
 import ImportCard from '@web/src/components/trade/ImportCard';
 import OfferTradeCard from '@web/src/components/trade/OfferTradeCard';
 import TrustPilotBadge from '@web/src/components/trustpilot/TrustPilotBadge';
-import { data } from '@web/src/data/mockData';
 import { useAuthStore } from '@web/src/stores/auth';
 import { useProductsStore } from '@web/src/stores/products';
 import Image from 'next/image';
-import { useCallback, useMemo, useState } from 'react';
-
+import React, { useCallback, useMemo, useState } from 'react';
 import TradeGrid from './TradeGrid';
 
-const LoginButton = function LoginButton() {
+const LoginButton = React.memo(function LoginButton() {
   return (
     <Link href={`${process.env.NEXT_PUBLIC_API_BASE_URI}/auth/login`}>
       <Button
@@ -24,9 +22,9 @@ const LoginButton = function LoginButton() {
       </Button>
     </Link>
   );
-};
+});
 
-const LogInView = function LogInView() {
+const LogInView = React.memo(function LogInView() {
   const [trustpilotData] = useState({
     numberOfReviews: 0,
     stars: 0,
@@ -61,20 +59,34 @@ const LogInView = function LogInView() {
       </div>
     </div>
   );
-};
+});
 
-const TradeView = function TradeView() {
+// Memoize the ImportCard wrapper to prevent re-creation on render
+const MemoizedImportCard = React.memo(({ onClick }: { onClick: () => void }) => (
+  <ImportCard onClick={onClick} />
+));
+MemoizedImportCard.displayName = 'MemoizedImportCard';
+
+const TradeView = React.memo(function TradeView() {
+  // Use more selective store selectors
+  const allSendItems = useProductsStore((state) => state.allSendItems);
+  const sendFilters = useProductsStore((state) => state.filters.send);
+
+  // Memoize callbacks
   const handleImportClick = useCallback(() => {
     // set
   }, []);
 
-  // Selectively subscribe to only the send filters
-  const sendFilters = useProductsStore((state) => state.filters.send);
+  // Memoize the custom first item
+  const customFirstItem = useMemo(
+    () => <MemoizedImportCard onClick={handleImportClick} />,
+    [handleImportClick]
+  );
 
   // Filtering logic
   const filteredData = useMemo(() => {
     // For safety, check if data exists
-    if (!data || data.length === 0) {
+    if (!allSendItems || allSendItems.length === 0) {
       return [];
     }
 
@@ -88,16 +100,16 @@ const TradeView = function TradeView() {
     const hasPriceFilter = price && (price.min > 0 || (price.max < 100 && price.max > 0));
 
     // Filter items
-    let result = data;
+    let result = allSendItems;
 
     // If filters are applied, filter the data
     if (hasRarityFilter || hasSearchFilter || hasPriceFilter) {
-      result = data.filter((item) => {
+      result = allSendItems.filter((item) => {
         // Skip items without proper data
-        if (!item || !item.item) return false;
+        if (!item || !item.itemDetails) return false;
 
         // Apply rarity filter if active
-        if (hasRarityFilter && !rarity.includes(item.item.rarity)) {
+        if (hasRarityFilter && !rarity.includes(item.itemDetails.rarity)) {
           return false;
         }
 
@@ -105,9 +117,9 @@ const TradeView = function TradeView() {
         if (hasSearchFilter) {
           // Safely access and normalize search fields
           const query = searchQuery.toLowerCase().trim();
-          const title = (item.item.title || '').toLowerCase();
-          const type = (item.item.type || '').toLowerCase();
-          const rarity = (item.item.rarity || '').toLowerCase();
+          const title = (item.itemDetails.displayName || '').toLowerCase();
+          const type = (item.itemDetails.type || '').toLowerCase();
+          const rarity = (item.itemDetails.rarity || '').toLowerCase();
 
           // Check if any field contains the search query
           if (!title.includes(query) && !type.includes(query) && !rarity.includes(query)) {
@@ -116,8 +128,8 @@ const TradeView = function TradeView() {
         }
 
         // Apply price filter if active
-        if (hasPriceFilter && typeof item.item.price === 'number') {
-          const itemPrice = item.item.price;
+        if (hasPriceFilter && typeof item.itemDetails.prices[0]?.sellPrice === 'number') {
+          const itemPrice = item.itemDetails.prices[0]?.sellPrice;
           // Filter out items outside the price range
           if (itemPrice < price.min || (price.max > 0 && itemPrice > price.max)) {
             return false;
@@ -131,21 +143,29 @@ const TradeView = function TradeView() {
 
     // Apply sorting if sortBy is provided
     if (sortBy && sortBy.sortFn) {
+      console.log('sorting', sortBy.sortFn);
       result = [...result].sort(sortBy.sortFn);
     }
 
     return result;
-  }, [sendFilters, data]);
+  }, [sendFilters, allSendItems]);
+
+  console.log('TradeView rendering with filtered data length:', filteredData.length);
 
   return (
     <div className="flex-1 pt-2">
-      <TradeGrid customFirstItem={<ImportCard onClick={handleImportClick} />} data={filteredData} />
+      {React.createElement(TradeGrid as any, {
+        customFirstItem,
+        data: filteredData,
+      })}
     </div>
   );
-};
+});
 
-export default function SendTrade() {
-  const { isAuthenticated } = useAuthStore();
+const SendTrade = function SendTrade() {
+  // Use more selective store selector
+
+  const isAuthenticated = useAuthStore((state) => state.isAuthenticated);
 
   const offerCardProps = useMemo(
     () => ({
@@ -164,4 +184,6 @@ export default function SendTrade() {
       {isAuthenticated ? <TradeView /> : <LogInView />}
     </div>
   );
-}
+};
+
+export default SendTrade;

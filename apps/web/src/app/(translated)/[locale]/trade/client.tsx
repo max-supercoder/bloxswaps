@@ -1,5 +1,6 @@
 'use client';
 import { useDisclosure } from '@heroui/react';
+import { InventoryItem } from '@web/src/app/action.types';
 import SendItemsModal from '@web/src/components/delivery-flow/modals/SendItemsModal';
 import CartModal from '@web/src/components/trade/CartModal';
 import MidFilters from '@web/src/components/trade/MidFilters';
@@ -7,10 +8,26 @@ import ReceiveTrade from '@web/src/components/trade/ReceiveTrade';
 import SendTrade from '@web/src/components/trade/SendTrade';
 import TradeButton from '@web/src/components/trade/TradeButton';
 import TradeTabs from '@web/src/components/trade/TradeTabs';
+import { useCreateTrade } from '@web/src/hooks/useTrade';
 import { useAuthStore } from '@web/src/stores/auth';
+import { useProductsStore } from '@web/src/stores/products';
 import { renderToast } from '@web/src/utils/toast/renderError';
+import { isAxiosError } from 'axios';
+import React, { useEffect } from 'react';
 
-export default function Client() {
+interface ClientProps {
+  inventory: InventoryItem[];
+}
+
+export default function Client(props: ClientProps) {
+  const { inventory } = props;
+
+  const { setAllReceiveItems } = useProductsStore();
+
+  useEffect(() => {
+    setAllReceiveItems(inventory);
+  }, [inventory]);
+
   const {
     isOpen: isSendItemsModalOpen,
     onOpen: onSendItemsModalOpen,
@@ -24,10 +41,55 @@ export default function Client() {
   } = useDisclosure();
 
   const { isAuthenticated } = useAuthStore();
+  const { selectedReceiveItems, selectedSendItems } = useProductsStore();
+
+  const { mutate: createTrade, isLoading } = useCreateTrade(
+    () => {
+      // On success
+      renderToast(
+        'Trade created successfully',
+        'Your trade has been created successfully',
+        'success'
+      );
+      onSendItemsModalOpen();
+    },
+    (error) => {
+      // On error
+      console.log(error);
+
+      if (isAxiosError(error)) {
+        const errorMessage = Array.isArray(error.response?.data.message)
+          ? error.response?.data.message.join('\n')
+          : error.response?.data.message;
+        renderToast('Trade creation failed', errorMessage, 'error');
+      } else {
+        renderToast('Trade creation failed', error.message, 'error');
+      }
+    }
+  );
 
   const onStartTrade = () => {
     if (isAuthenticated) {
-      onSendItemsModalOpen();
+      console.log({
+        giveItems: selectedSendItems.map((item) => ({
+          id: item.itemDetails.id,
+          quantity: item.quantity,
+        })),
+        receiveItems: selectedReceiveItems.map((item) => ({
+          id: item.itemDetails.id,
+          quantity: item.quantity,
+        })),
+      });
+      createTrade({
+        giveItems: selectedSendItems.map((item) => ({
+          id: item.itemDetails.id,
+          quantity: item.quantity,
+        })),
+        receiveItems: selectedReceiveItems.map((item) => ({
+          id: item.itemDetails.id,
+          quantity: item.quantity,
+        })),
+      });
     } else {
       renderToast('Unauthorized', 'Please login to start a trade', 'error');
     }
@@ -55,7 +117,10 @@ export default function Client() {
       </div>
       <div className="hidden min-[912px]:grid min-[912px]:grid-cols-[1fr_260px_1fr] gap-5 justify-center h-full px-4 ">
         <SendTrade />
-        <MidFilters onStartTrade={onStartTrade} />
+        {React.createElement(MidFilters, {
+          onStartTrade: onStartTrade,
+          startTradeLoading: isLoading,
+        })}
         <ReceiveTrade />
       </div>
     </div>

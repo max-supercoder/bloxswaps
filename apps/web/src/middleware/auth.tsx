@@ -38,6 +38,7 @@ export function AuthMiddleware({ children }: { children: React.ReactNode }) {
             robloxUsername: userData.robloxUsername,
             robloxDisplayName: userData.robloxDisplayName,
             robloxUserId: userData.robloxUserId,
+            siteBalance: userData.siteBalance || 0,
             roles: userData.roles || [],
           });
         } else if (currentUser && currentUser.robloxUsername) {
@@ -46,6 +47,7 @@ export function AuthMiddleware({ children }: { children: React.ReactNode }) {
             robloxUsername: currentUser.robloxUsername,
             robloxDisplayName: currentUser.robloxDisplayName,
             robloxUserId: currentUser.robloxUserId,
+            siteBalance: currentUser.siteBalance || 0,
             roles: userData.roles || currentUser.roles || [],
           });
         } else {
@@ -55,6 +57,7 @@ export function AuthMiddleware({ children }: { children: React.ReactNode }) {
             robloxDisplayName: userData.id,
             robloxUserId: userData.robloxUserId,
             roles: userData.roles || [],
+            siteBalance: userData.siteBalance || 0,
           });
         }
       } else {

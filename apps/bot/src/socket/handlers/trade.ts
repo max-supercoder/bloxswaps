@@ -1,10 +1,28 @@
-import { tradeService } from '../services/trade.js';
-import { inventoryService } from '../services/inventory.js';
-import { TradeComplete } from '../../types/structure.types.js';
+import { prisma } from '@bloxswaps/database';
 import { TradeCompleteSchema } from '../../schemas/trade.schema.js';
-
+import { TradeComplete } from '../../types/structure.types.js';
+import { inventoryService } from '../services/inventory.js';
+import { tradeService } from '../services/trade.js';
 
 export const tradeHandler = {
+  /**
+   * Get a trade by id
+   * @param tradeId Trade ID
+   */
+  getTradeById: async (tradeId: string) => {
+    const trade = await prisma.trade.findUnique({
+      where: { id: Number(tradeId) },
+      include: {
+        items: {
+          include: {
+            itemDetails: true,
+            price: true
+          }
+        }
+      }
+    });
+    return trade;
+  },
 
   /**
    * Get the user's trade

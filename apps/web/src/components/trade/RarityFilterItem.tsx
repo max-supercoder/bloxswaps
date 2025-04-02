@@ -1,11 +1,14 @@
 import { Checkbox } from '@heroui/react';
+import { ItemRarity } from '@web/src/app/action.types';
 
 export default function RarityFilterItem({
   name,
   count,
+  value,
   isLast,
 }: {
   name: string;
+  value: ItemRarity;
   count: number;
   isLast?: boolean;
 }) {
@@ -19,7 +22,7 @@ export default function RarityFilterItem({
           label: 'text-xs font-medium text-slate-500 group-data-[selected=true]:text-white',
           icon: 'w-2 h-2 text-white',
         }}
-        value={name}
+        value={value}
       >
         {name} ({count})
       </Checkbox>

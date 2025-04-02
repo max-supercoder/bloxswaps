@@ -1,5 +1,5 @@
 import { Button } from '@heroui/react';
-import { Item } from '@web/src/data/mockData';
+import { InventoryItem } from '@web/src/app/action.types';
 import { useProductsStore } from '@web/src/stores/products';
 import { motion } from 'framer-motion';
 import { MinusIcon, PlusIcon, TrashIcon } from 'lucide-react';
@@ -95,7 +95,7 @@ const QuantityControls = function QuantityControls({
 };
 
 interface ItemActionsProps {
-  item: Item;
+  item: InventoryItem;
   isRight?: boolean;
   onIncrease: () => void;
   onDecrease: () => void;
@@ -113,8 +113,10 @@ export default function ItemActions({
 
   const selectedItem = useMemo(() => {
     const selectedItems = isRight ? selectedReceiveItems : selectedSendItems;
-    return selectedItems.find((itm) => itm.id === item.id);
-  }, [isRight, item.id, selectedReceiveItems, selectedSendItems]);
+    return selectedItems.find(
+      (itm) => itm.itemDetails.displayName === item.itemDetails.displayName
+    );
+  }, [isRight, item.itemDetails.displayName, selectedReceiveItems, selectedSendItems]);
 
   if (!selectedItem) return null;
 

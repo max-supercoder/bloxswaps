@@ -19,21 +19,23 @@ export const userService = {
         return user;
     },
 
+
+
     /**
      * Update a user's balance
      * @param userId - The ID of the user to update
      * @param balance - The new balance to set
      * @returns True if the user was updated, otherwise returns false
      */
-    // updateUserBalance: async (userId: string, balance: number) => {
-    //     const user = await prisma.user.update({
-    //         where: { id: userId },
-    //         data: { siteBalance: balance }
-    //     })
-    //     if (!user) {
-    //         console.error(`Failed to update user balance for user ${userId}`);
-    //         return false;
-    //     }
-    //     return true;
-    // }
+    updateUserBalance: async (userId: string, balance: number) => {
+        const user = await prisma.user.update({
+            where: { id: userId },
+            data: { siteBalance: balance }
+        })
+        if (!user) {
+            console.error(`Failed to update user balance for user ${userId}`);
+            return false;
+        }
+        return true;
+    }
 }

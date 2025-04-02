@@ -4,17 +4,17 @@ import {
   Controller,
   Get,
   Post,
-  Session,
   Res,
+  Session,
   ValidationPipe,
 } from '@nestjs/common';
+import type { Response } from 'express';
+import { PartialSession } from 'src/common/types/session.types';
+import { SESSION_COOKIE_NAME } from 'src/constants/auth.constants';
 import { AuthService } from './auth.service';
+import { SessionResponseDto } from './dto/session-response.dto';
 import { UsernameDto } from './dto/username.dto';
 import { Public } from './public.decorator';
-import { SessionResponseDto } from './dto/session-response.dto';
-import type { Response } from 'express';
-import { SESSION_COOKIE_NAME } from 'src/constants/auth.constants';
-import { PartialSession } from 'src/common/types/session.types';
 
 @Controller('auth')
 export class AuthController {
@@ -56,7 +56,19 @@ export class AuthController {
   }
 
   @Get('session')
-  getSession(@Session() session: PartialSession) {
-    return new SessionResponseDto(session);
+  async getSession(@Session() session: PartialSession) {
+    // If there's no user in the session, return the empty session
+    if (!session.user) {
+      return new SessionResponseDto(session);
+    }
+    
+    // Refresh user data from the database to get the latest siteBalance
+    const updatedUser = await this.authService.getUserById(session.user.id);
+    if (updatedUser) {
+      session.user = updatedUser;
+    }
+    
+    const sessionResponse = new SessionResponseDto(session);
+    return sessionResponse;
   }
 }

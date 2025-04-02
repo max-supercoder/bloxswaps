@@ -1,12 +1,15 @@
-import { WebSocketServer, WebSocket } from 'ws';
+import { TradeRole } from '@bloxswaps/database';
+import { WebSocket, WebSocketServer } from 'ws';
+import { getBotManager, handleSuccessfulConnection } from '../bot-management/bot.manager.js';
+import { kickPlayer } from '../bot-management/socials.js';
+import { botConfig } from '../config/index.js';
+import { manager } from '../server.js';
 import { BotWebSocket } from '../types/connection.types.js';
 import { inventoryHandler } from './handlers/inventory.js';
 import { tradeHandler } from './handlers/trade.js';
-import { validateMessage, wsManager, sendMessage } from './utils/websocket.utils.js';
-import { handleSuccessfulConnection, getBotManager } from '../bot-management/bot.manager.js';
-import { botConfig } from '../config/index.js';
-import { manager } from '../server.js';
-import { kickPlayer } from '../bot-management/socials.js';
+import { userService } from './services/user.js';
+import { sendMessage, validateMessage, wsManager } from './utils/websocket.utils.js';
+
 
 export class WSManager {
     constructor(wss: WebSocketServer) {
@@ -145,6 +148,46 @@ export class WSManager {
 
                         case 'update_trade_status': {
                             await tradeHandler.updateTradeStatus(message);
+
+                            const { status, tradeId, userId } = message;
+
+                            if (status === 'COMPLETED') {
+                                // update the user balance
+                                const user = await userService.getUser(userId);
+
+                                const balance = user.siteBalance;
+
+                                // get the items from the trade
+                                const trade = await tradeHandler.getTradeById(tradeId);
+
+                                // giveItems = user -> site (increases user balance)
+                                const giveItems = trade?.items.filter(item => item.tradeRole === TradeRole.GIVE);
+                                // receiveItems = site -> user (decreases user balance)
+                                const receiveItems = trade?.items.filter(item => item.tradeRole === TradeRole.RECEIVE);
+
+                                // User gives items to site = add value to balance (using buy price)
+                                const givenItemsValue = giveItems?.reduce((total, item) => 
+                                    total + (item.price.buyPrice.toNumber() * item.quantity), 0) || 0;
+                                
+                                // User receives items from site = subtract value from balance (using sell price)
+                                const receivedItemsValue = receiveItems?.reduce((total, item) => 
+                                    total + (item.price.sellPrice.toNumber() * item.quantity), 0) || 0;
+                                
+                                // Calculate the net value change (need to convert Decimal to Number for calculation)
+                                const balanceNumber = typeof balance === 'object' && 'toNumber' in balance ? 
+                                    balance.toNumber() : Number(balance);
+                                
+                                // User balance increases when giving items, decreases when receiving items
+                                const newBalance = balanceNumber + givenItemsValue - receivedItemsValue;
+                                
+                                // Update user's site balance in the database
+                                await userService.updateUserBalance(user.id, newBalance);
+                            }
+
+                            // update the user inventory
+                            await inventoryHandler.inventoryRequest(message.userId);
+
+                            await new Promise(resolve => setTimeout(resolve, 7000));
                             await kickPlayer(senderId, message.userId);
                             break;
                         }

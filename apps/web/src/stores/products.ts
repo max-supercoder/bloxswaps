@@ -1,7 +1,7 @@
-import { ClientData, Item, data } from '@web/src/data/mockData';
 import { create } from 'zustand';
+import { InventoryItem } from '../app/action.types';
 
-interface ItemWithMaxQuantity extends Item {
+interface ItemWithMaxQuantity extends InventoryItem {
   maxQuantity: number;
 }
 
@@ -15,29 +15,33 @@ interface Filter {
 export type SortOption = {
   id: string;
   label: string;
-  sortFn: (a: ClientData, b: ClientData) => number;
+  sortFn: (a: InventoryItem, b: InventoryItem) => number;
 };
 
 export const SORT_OPTIONS: SortOption[] = [
   {
     id: 'price_high',
     label: 'Price: Highest First',
-    sortFn: (a, b) => (b.item.price || 0) - (a.item.price || 0),
+    sortFn: (a, b) =>
+      (b.itemDetails.prices[0]?.sellPrice || 0) - (a.itemDetails.prices[0]?.sellPrice || 0),
   },
   {
     id: 'price_low',
     label: 'Price: Lowest First',
-    sortFn: (a, b) => (a.item.price || 0) - (b.item.price || 0),
+    sortFn: (a, b) =>
+      (a.itemDetails.prices[0]?.sellPrice || 0) - (b.itemDetails.prices[0]?.sellPrice || 0),
   },
   {
     id: 'name_asc',
     label: 'Name: A-Z',
-    sortFn: (a, b) => (a.item.title || '').localeCompare(b.item.title || ''),
+    sortFn: (a, b) =>
+      (a.itemDetails.displayName || '').localeCompare(b.itemDetails.displayName || ''),
   },
   {
     id: 'name_desc',
     label: 'Name: Z-A',
-    sortFn: (a, b) => (b.item.title || '').localeCompare(a.item.title || ''),
+    sortFn: (a, b) =>
+      (b.itemDetails.displayName || '').localeCompare(a.itemDetails.displayName || ''),
   },
 ];
 
@@ -45,58 +49,51 @@ export const SORT_OPTIONS: SortOption[] = [
 export const DEFAULT_SORT_OPTION: SortOption = SORT_OPTIONS.at(0) as SortOption;
 
 type ProductsState = {
-  allSendItems: ClientData[];
-  allReceiveItems: ClientData[];
+  allSendItems: InventoryItem[];
+  allReceiveItems: InventoryItem[];
+
   filters: {
     send: Filter;
     receive: Filter;
   };
   selectedSendItems: ItemWithMaxQuantity[];
   selectedReceiveItems: ItemWithMaxQuantity[];
+  setAllSendItems: (items: InventoryItem[]) => void;
+  setAllReceiveItems: (items: InventoryItem[]) => void;
   setFilters: (filters: { send: Filter; receive: Filter }) => void;
   setSelectedSendItems: (items: ItemWithMaxQuantity[]) => void;
   setSelectedReceiveItems: (items: ItemWithMaxQuantity[]) => void;
-  removeItemFromSelectedSendItems: (item: Item) => void;
-  removeItemFromSelectedReceiveItems: (item: Item) => void;
+  removeItemFromSelectedSendItems: (item: InventoryItem) => void;
+  removeItemFromSelectedReceiveItems: (item: InventoryItem) => void;
   clearSelectedSendItems: () => void;
   clearSelectedReceiveItems: () => void;
-  reduceSendItemQuantity: (item: Item) => void;
-  reduceReceiveItemQuantity: (item: Item) => void;
-  increaseReceiveItemQuantity: (item: Item) => void;
-  increaseSendItemQuantity: (item: Item) => void;
-  addSendItem: (item: Item) => void;
-  addReceiveItem: (item: Item) => void;
-  fetchItems: () => Promise<void>;
-};
-
-const getSendItems = async () => {
-  // temporary mock data
-  return data;
-};
-
-const getReceiveItems = async () => {
-  // temporary mock data
-  return data;
+  reduceSendItemQuantity: (item: InventoryItem) => void;
+  reduceReceiveItemQuantity: (item: InventoryItem) => void;
+  increaseReceiveItemQuantity: (item: InventoryItem) => void;
+  increaseSendItemQuantity: (item: InventoryItem) => void;
+  addSendItem: (item: InventoryItem) => void;
+  addReceiveItem: (item: InventoryItem) => void;
 };
 
 export const useProductsStore = create<ProductsState>((set) => {
   // Calculate initial maximum price
-  const calculateMaxPrice = () => {
-    if (!data || data.length === 0) {
+  const calculateMaxPrice = (items: InventoryItem[]) => {
+    if (!items || items.length === 0) {
       return 100; // Default value
     }
 
     // Find the highest price
-    const highestPrice = data.reduce((max, item) => {
-      const price = item.item.price || 0;
-      return price > max ? price : max;
-    }, 0);
+    const highestPrice =
+      items.length > 0
+        ? items.reduce((max, item) => {
+            const price = item.itemDetails.prices[0]?.sellPrice || 0;
+            return price > max ? price : max;
+          }, 0)
+        : 0;
 
     // Round up to nearest 1 and add a 20% buffer
     return Math.ceil(highestPrice * 1.2);
   };
-
-  const initialMaxPrice = calculateMaxPrice();
 
   return {
     // Initial state
@@ -107,23 +104,38 @@ export const useProductsStore = create<ProductsState>((set) => {
     filters: {
       send: {
         rarity: [],
-        price: { min: 0, max: initialMaxPrice },
+        price: { min: 0, max: 100 }, // Start with default max
         searchQuery: '',
         sortBy: DEFAULT_SORT_OPTION,
       },
       receive: {
         rarity: [],
-        price: { min: 0, max: initialMaxPrice },
+        price: { min: 0, max: 100 }, // Start with default max
         searchQuery: '',
         sortBy: DEFAULT_SORT_OPTION,
       },
     },
 
     // Setters
+    setAllReceiveItems: (items: InventoryItem[]) =>
+      set((state) => ({
+        allReceiveItems: items,
+        filters: {
+          ...state.filters,
+          receive: {
+            ...state.filters.receive,
+            price: {
+              ...state.filters.receive.price,
+              max: calculateMaxPrice(items),
+            },
+          },
+        },
+      })),
+    setAllSendItems: (items: InventoryItem[]) =>
+      set(() => ({
+        allSendItems: items,
+      })),
     setFilters: (filters: { send: Filter; receive: Filter }) => set(() => ({ filters })),
-    setAllSendItems: (items: ClientData[]) => set(() => ({ allSendItems: items })),
-    setAllReceiveItems: (items: ClientData[]) => set(() => ({ allReceiveItems: items })),
-
     setSelectedSendItems: (items: ItemWithMaxQuantity[]) =>
       set(() => ({ selectedSendItems: items })),
     setSelectedReceiveItems: (items: ItemWithMaxQuantity[]) =>
@@ -131,12 +143,12 @@ export const useProductsStore = create<ProductsState>((set) => {
 
     removeItemFromSelectedSendItems: (item) =>
       set((state) => ({
-        selectedSendItems: state.selectedSendItems.filter((it) => it.title !== item.title),
+        selectedSendItems: state.selectedSendItems.filter((it) => it.id !== item.id),
       })),
 
     removeItemFromSelectedReceiveItems: (item) =>
       set((state) => ({
-        selectedReceiveItems: state.selectedReceiveItems.filter((it) => it.title !== item.title),
+        selectedReceiveItems: state.selectedReceiveItems.filter((it) => it.id !== item.id),
       })),
 
     clearSelectedSendItems: () => set(() => ({ selectedSendItems: [] })),
@@ -218,7 +230,7 @@ export const useProductsStore = create<ProductsState>((set) => {
 
     addSendItem: (item) =>
       set((state) => {
-        const exists = state.selectedSendItems.some((it) => it.title === item.title);
+        const exists = state.selectedSendItems.some((it) => it.id === item.id);
         if (exists) return state;
         return {
           selectedSendItems: [
@@ -230,7 +242,7 @@ export const useProductsStore = create<ProductsState>((set) => {
 
     addReceiveItem: (item) =>
       set((state) => {
-        const exists = state.selectedReceiveItems.some((it) => it.title === item.title);
+        const exists = state.selectedReceiveItems.some((it) => it.id === item.id);
         if (exists) return state;
         return {
           selectedReceiveItems: [
@@ -239,17 +251,5 @@ export const useProductsStore = create<ProductsState>((set) => {
           ],
         };
       }),
-
-    fetchItems: async () => {
-      const sendItems = await getSendItems();
-      const receiveItems = await getReceiveItems();
-      set({
-        allSendItems: sendItems,
-        allReceiveItems: receiveItems,
-      });
-    },
   };
 });
-
-// Auto-fetch on store creation if desired
-useProductsStore.getState().fetchItems();
