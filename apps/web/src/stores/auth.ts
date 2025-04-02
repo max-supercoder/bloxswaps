@@ -2,17 +2,16 @@ import { Role } from '@packages/database/index';
 import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
 import api from '../lib/api';
-
 interface User {
   id: string;
   robloxUsername?: string;
   robloxDisplayName?: string;
   robloxUserId?: string;
+  siteBalance: number;
   roles?: Role[];
 }
 
 interface IUser extends User {
-  balance: number;
   avatar: string;
 }
 
@@ -85,7 +84,7 @@ export const useAuthStore = create<AuthState>()(
             ...user,
             robloxUsername: robloxUsername,
             robloxDisplayName: user.robloxDisplayName || robloxUsername,
-            balance: 0,
+            siteBalance: user.siteBalance,
             avatar: avatarUrl,
           };
 
@@ -136,7 +135,7 @@ export const useAuthStore = create<AuthState>()(
             robloxDisplayName: username,
             robloxUserId: userData.robloxUserId || '',
             roles: userData.roles || [],
-            balance: 0,
+            siteBalance: userData.siteBalance || 0,
             avatar: '',
           };
 

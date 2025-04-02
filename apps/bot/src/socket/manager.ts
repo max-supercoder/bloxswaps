@@ -1,12 +1,18 @@
+import { createRequire } from 'module';
 import { Server as SocketIOServer } from 'socket.io';
-import { WebSocketServer } from 'ws';
-import { BotWebSocket } from '../types/connection.types.js';
+import type { Server as WebSocketServerType } from 'ws';
 import { server } from '../server.js';
-import { WSManager } from './ws.js';
+import { BotWebSocket } from '../types/connection.types.js';
 import { IOManager } from './io.js';
+import { WSManager } from './ws.js';
+
+// Use createRequire for CommonJS modules in ESM
+const require = createRequire(import.meta.url);
+const WS = require('ws');
+const WebSocketServer = WS.Server;
 
 export class ConnectionManager {
-    public readonly wss: WebSocketServer;
+    public readonly wss: WebSocketServerType;
     public readonly io: SocketIOServer;
     private activeBots: Map<string, BotWebSocket> = new Map();
     private wsManager: WSManager;

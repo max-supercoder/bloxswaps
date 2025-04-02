@@ -1,3 +1,5 @@
+import { ItemRarity } from '@web/src/app/action.types';
+
 export interface ItemStyling {
   typeColor: string;
   glowColors: string[];
@@ -10,7 +12,7 @@ export interface ItemStyling {
 
 export const getItemCardStylings = (rarity: string): ItemStyling => {
   switch (rarity) {
-    case 'Unique':
+    case ItemRarity.UNIQUE:
       return {
         typeColor:
           'bg-gradient-to-r text-transparent bg-clip-text from-[#A57C00] via-[#D4AF37] via-[#CFB53B] via-[#9A7D0A] to-[#B8860B]',
@@ -31,7 +33,7 @@ export const getItemCardStylings = (rarity: string): ItemStyling => {
         primaryBg:
           'bg-[radial-gradient(circle,rgba(165,124,0,0.05)_0%,rgba(10,12,20,1)_30%,rgba(10,12,20,1)_60%,rgba(165,124,0,0.2)_100%)]',
       };
-    case 'Chroma':
+    case ItemRarity.CHROMA:
       return {
         typeColor:
           'bg-gradient-to-r text-transparent bg-clip-text from-red-600 via-red-500 to-red-700',
@@ -52,7 +54,7 @@ export const getItemCardStylings = (rarity: string): ItemStyling => {
         primaryBg:
           'bg-[radial-gradient(circle,rgba(15,18,28,1)_0%,rgba(15,18,28,1)_50%,rgba(220,6,224,0.05)_100%)]',
       };
-    case 'Ancient':
+    case ItemRarity.ANCIENT:
       return {
         typeColor:
           'bg-gradient-to-r text-transparent bg-clip-text from-[#6a4aab] via-[#7952c2] to-[#5d4195]',
@@ -65,7 +67,7 @@ export const getItemCardStylings = (rarity: string): ItemStyling => {
         primaryBg:
           'bg-[radial-gradient(circle,rgba(10,12,20,1)_0%,rgba(10,12,20,1)_50%,rgba(93,59,176,0.15)_100%)]',
       };
-    case 'Godly':
+    case ItemRarity.GODLY:
       return {
         typeColor:
           'bg-gradient-to-r text-transparent bg-clip-text from-[#800080] via-[#9932CC] to-[#9400D3]',
@@ -78,7 +80,7 @@ export const getItemCardStylings = (rarity: string): ItemStyling => {
         primaryBg:
           'bg-[radial-gradient(circle,rgba(10,12,20,1)_0%,rgba(10,12,20,1)_50%,rgba(153,50,204,0.15)_100%)]',
       };
-    case 'Vintage':
+    case ItemRarity.VINTAGE:
       return {
         typeColor:
           'bg-gradient-to-r text-transparent bg-clip-text from-[#FFD700] via-[#FFDF00] to-[#F0E68C]',
@@ -91,7 +93,7 @@ export const getItemCardStylings = (rarity: string): ItemStyling => {
         primaryBg:
           'bg-[radial-gradient(circle,rgba(10,12,20,1)_0%,rgba(10,12,20,1)_50%,rgba(255,215,0,0.15)_100%)]',
       };
-    case 'Legendary':
+    case ItemRarity.LEGENDARY:
       return {
         typeColor:
           'bg-gradient-to-r text-transparent bg-clip-text from-[#B71717] via-[#B22222] to-[#B93A3A]',
@@ -104,7 +106,7 @@ export const getItemCardStylings = (rarity: string): ItemStyling => {
         primaryBg:
           'bg-[radial-gradient(circle,rgba(10,12,20,1)_0%,rgba(10,12,20,1)_50%,rgba(139,0,0,0.15)_100%)]',
       };
-    case 'Rare':
+    case ItemRarity.RARE:
       return {
         typeColor:
           'bg-gradient-to-r text-transparent bg-clip-text from-[#1E90FF] via-[#4169E1] to-[#9090F9]',
@@ -117,7 +119,7 @@ export const getItemCardStylings = (rarity: string): ItemStyling => {
         primaryBg:
           'bg-[radial-gradient(circle,rgba(10,12,20,1)_0%,rgba(10,12,20,1)_50%,rgba(65,105,225,0.15)_100%)]',
       };
-    case 'Uncommon':
+    case ItemRarity.UNCOMMON:
       return {
         typeColor:
           'bg-gradient-to-r text-transparent bg-clip-text from-[#2E8B57] via-[#3CB371] to-[#98FB98]',
@@ -130,7 +132,7 @@ export const getItemCardStylings = (rarity: string): ItemStyling => {
         primaryBg:
           'bg-[radial-gradient(circle,rgba(10,12,20,1)_0%,rgba(10,12,20,1)_50%,rgba(46,139,87,0.15)_100%)]',
       };
-    case 'Common':
+    case ItemRarity.COMMON:
       return {
         typeColor:
           'bg-gradient-to-r text-transparent bg-clip-text from-[#808080] via-[#A9A9A9] to-[#C0C0C0]',

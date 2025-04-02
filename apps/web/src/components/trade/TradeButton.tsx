@@ -49,11 +49,11 @@ const TradeButton: React.FC<TradeButtonProps> = ({ onPress }) => {
   const { selectedSendItems, selectedReceiveItems } = useProductsStore();
 
   const totalSendValue = selectedSendItems.reduce(
-    (acc, item) => acc + item.price * item.quantity,
+    (acc, item) => acc + (item.itemDetails.prices[0]?.sellPrice || 0) * item.quantity,
     0
   );
   const totalReceiveValue = selectedReceiveItems.reduce(
-    (acc, item) => acc + item.price * item.quantity,
+    (acc, item) => acc + (item.itemDetails.prices[0]?.sellPrice || 0) * item.quantity,
     0
   );
 

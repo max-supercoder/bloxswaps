@@ -203,4 +203,4 @@ Object.entries(groupedItems).forEach(([rarity, items]) => {
 });
 
 // Export the resulting data
-export const data: ClientData[] = mockItems;
+// export const data: ClientData[] = mockItems;

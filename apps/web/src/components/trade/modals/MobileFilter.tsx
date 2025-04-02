@@ -24,10 +24,13 @@ export default function MobileFilter({ onOpen, isDrawerOpened, onClose, isRight 
     }
 
     // Find the highest price
-    const highestPrice = items.reduce((max, item) => {
-      const price = item.item.price || 0;
-      return price > max ? price : max;
-    }, 0);
+    const highestPrice =
+      items.length > 0
+        ? items.reduce((max, item) => {
+            const price = item.itemDetails.prices[0]?.sellPrice || 0;
+            return price > max ? price : max;
+          }, 0)
+        : 0;
 
     // Round up to nearest 1 and add a 20% buffer
     return Math.ceil(highestPrice * 1.2);

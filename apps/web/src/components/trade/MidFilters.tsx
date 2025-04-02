@@ -4,11 +4,16 @@ import Logo from '@web/src/components/icons/Logo';
 import PriceSelector from '@web/src/components/trade/PriceSelector';
 import RarityFilters from '@web/src/components/trade/RarityFilters';
 import { DEFAULT_SORT_OPTION, useProductsStore } from '@web/src/stores/products';
-import { HelpCircle } from 'lucide-react';
+import { HelpCircle, Loader2 } from 'lucide-react';
 import Image from 'next/image';
-import { useMemo } from 'react';
+import { memo, useMemo } from 'react';
 
-export default function MidFilters({ onStartTrade }: { onStartTrade: () => void }) {
+interface IMidFilters {
+  startTradeLoading: boolean;
+  onStartTrade: () => void;
+}
+
+function MidFilters({ onStartTrade, startTradeLoading }: IMidFilters) {
   const { setFilters, allReceiveItems } = useProductsStore();
 
   // Calculate the highest price from receive items
@@ -18,10 +23,13 @@ export default function MidFilters({ onStartTrade }: { onStartTrade: () => void 
     }
 
     // Find the highest price
-    const highestPrice = allReceiveItems.reduce((max, item) => {
-      const price = item.item.price || 0;
-      return price > max ? price : max;
-    }, 0);
+    const highestPrice =
+      allReceiveItems.length > 0
+        ? allReceiveItems.reduce((max, item) => {
+            const price = item.itemDetails.prices[0]?.sellPrice || 0;
+            return price > max ? price : max;
+          }, 0)
+        : 0;
 
     // Round up to nearest 1 and add a 20% buffer
     return Math.ceil(highestPrice * 1.2);
@@ -70,10 +78,17 @@ export default function MidFilters({ onStartTrade }: { onStartTrade: () => void 
           <Button
             aria-label="start trade"
             className="w-full bg-btn-grad rounded-md justify-center items-center flex border-[#fa4257] border-1 shadow-lg hover:shadow-[#D31027] transition-all"
+            isLoading={startTradeLoading}
             onPress={onStartTrade}
           >
-            <Logo />
-            <div className="text-white text-[13px] leading-4 font-semibold ">Start Trade</div>
+            {startTradeLoading ? (
+              <Loader2 className="w-4 h-4 animate-spin" />
+            ) : (
+              <>
+                <Logo />
+                <div className="text-white text-[13px] leading-4 font-semibold ">Start Trade</div>
+              </>
+            )}
           </Button>
           <div className="w-full px-[15px] py-2.5 bg-grad-1 shadow-custom rounded-md justify-between items-center flex">
             <div className="flex-col justify-start items-start inline-flex gap-0.5">
@@ -138,3 +153,5 @@ export default function MidFilters({ onStartTrade }: { onStartTrade: () => void 
     </div>
   );
 }
+
+export default memo(MidFilters);

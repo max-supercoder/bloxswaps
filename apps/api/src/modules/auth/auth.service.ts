@@ -1,9 +1,10 @@
+import { User } from '@bloxswaps/database';
 import { Injectable, InternalServerErrorException, UnauthorizedException } from '@nestjs/common';
+import { addMilliseconds } from 'date-fns';
 import { PASSPHRASE_LENGTH, PASSPHRASE_TTL, PASSPHRASE_WORDS } from 'src/constants/auth.constants';
 import { PrismaService } from '../prisma/prisma.service';
-import { UsernameDto } from './dto/username.dto';
 import { UserService } from '../user/user.service';
-import { addMilliseconds } from 'date-fns';
+import { UsernameDto } from './dto/username.dto';
 
 @Injectable()
 export class AuthService {
@@ -74,6 +75,15 @@ export class AuthService {
     } else {
       throw new UnauthorizedException('Login failed. Check that the passphrase is in your bio');
     }
+  }
+
+  // Get the latest user data from the database
+  async getUserById(userId: string): Promise<User | null> {
+    return this.prisma.user.findUnique({
+      where: {
+        id: userId,
+      }
+    });
   }
 
   // Generate a sequence of random words to use for login verification

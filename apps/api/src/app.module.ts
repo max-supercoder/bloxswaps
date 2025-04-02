@@ -1,11 +1,12 @@
 import { ClassSerializerInterceptor, Module } from '@nestjs/common';
-import { PrismaModule } from './modules/prisma/prisma.module';
-import { AuthModule } from './modules/auth/auth.module';
-import { APP_INTERCEPTOR } from '@nestjs/core';
-import { ResponseInterceptor } from './common/interceptors/response.interceptor';
 import { ConfigModule } from '@nestjs/config';
+import { APP_INTERCEPTOR } from '@nestjs/core';
 import { ScheduleModule } from '@nestjs/schedule';
+import { ResponseInterceptor } from './common/interceptors/response.interceptor';
+import { AuthModule } from './modules/auth/auth.module';
+import { InventoryModule } from './modules/inventory/inventory.module';
 import { PriceModule } from './modules/price/price.module';
+import { PrismaModule } from './modules/prisma/prisma.module';
 import { TradeModule } from './modules/trade/trade.module';
 
 @Module({
@@ -16,6 +17,7 @@ import { TradeModule } from './modules/trade/trade.module';
     AuthModule,
     PriceModule,
     TradeModule,
+    InventoryModule,
   ],
   providers: [
     { provide: APP_INTERCEPTOR, useClass: ClassSerializerInterceptor },

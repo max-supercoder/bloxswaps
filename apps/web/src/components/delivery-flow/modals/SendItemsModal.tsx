@@ -128,9 +128,9 @@ const JoinOrAdd = ({ onBack, onJoin, selectedIndex }: IJoinOrAdd) => {
             className=" pl-4 list-decimal text-white/70 text-xs font-light  leading-[17px]"
             type="1"
           >
-            <li> Click “Roblox Bot” </li>
+            <li> Click "Roblox Bot" </li>
             <li> Send Friend Request </li>
-            <li> Return to this page and click “I’ve sent Friend Request”</li>
+            <li> Return to this page and click "I've sent Friend Request"</li>
           </ol>
           {selectedIndex === 1 && (
             <div className="w-full mt-2 flex flex-col justify-center items-start gap-[6px]">
@@ -177,12 +177,17 @@ const SendItemsModal = function SendItemsModal({
   isDrawerOpened,
   onOpenChange,
   onClose,
-}: ISendItemsModal) {
+  tradeItems,
+}: ISendItemsModal & {
+  tradeItems?: {
+    giveItems: Array<{ itemId: string; quantity: number }>;
+    receiveItems: Array<{ itemId: string; quantity: number }>;
+  };
+}) {
   const [selectedIndex, setSelectedIndex] = useState<number>(-1);
 
   const handleJoin = useCallback(() => {
-    onClose();
-    setSelectedIndex(-1);
+    // If trade items are provided, create the trade
   }, [onClose]);
 
   const handleBack = useCallback(() => {

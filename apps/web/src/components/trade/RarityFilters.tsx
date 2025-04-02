@@ -1,4 +1,5 @@
 import { Accordion, AccordionItem, CheckboxGroup } from '@heroui/react';
+import { ItemRarity } from '@web/src/app/action.types';
 import RarityFilterItem from '@web/src/components/trade/RarityFilterItem';
 import { useProductsStore } from '@web/src/stores/products';
 import { useCallback, useEffect, useRef, useState } from 'react';
@@ -66,48 +67,60 @@ export default function RarityFilters({ isRight = false }: RarityFiltersProps) {
   );
 
   // Generate counts dynamically from the store items
-  const counts: Record<string, number> = items.reduce((acc: Record<string, number>, item) => {
-    const rarity = item.item.rarity;
-    acc[rarity] = (acc[rarity] || 0) + 1;
-    return acc;
-  }, {});
+  const counts: Record<string, number> =
+    items.length > 0
+      ? items.reduce((acc: Record<string, number>, item) => {
+          const rarity = item.itemDetails.rarity;
+          acc[rarity] = (acc[rarity] || 0) + 1;
+          return acc;
+        }, {})
+      : {};
 
   const filterData = [
     {
       name: 'Unique',
-      count: counts['Unique'] || 0,
+      value: ItemRarity.UNIQUE,
+      count: counts[ItemRarity.UNIQUE] || 0,
     },
     {
       name: 'Chroma',
-      count: counts['Chroma'] || 0,
+      value: ItemRarity.CHROMA,
+      count: counts[ItemRarity.CHROMA] || 0,
     },
     {
       name: 'Vintage',
-      count: counts['Vintage'] || 0,
+      value: ItemRarity.VINTAGE,
+      count: counts[ItemRarity.VINTAGE] || 0,
     },
     {
       name: 'Ancient',
-      count: counts['Ancient'] || 0,
+      value: ItemRarity.ANCIENT,
+      count: counts[ItemRarity.ANCIENT] || 0,
     },
     {
       name: 'Godly',
-      count: counts['Godly'] || 0,
+      value: ItemRarity.GODLY,
+      count: counts[ItemRarity.GODLY] || 0,
     },
     {
       name: 'Legendary',
-      count: counts['Legendary'] || 0,
+      value: ItemRarity.LEGENDARY,
+      count: counts[ItemRarity.LEGENDARY] || 0,
     },
     {
       name: 'Rare',
-      count: counts['Rare'] || 0,
+      value: ItemRarity.RARE,
+      count: counts[ItemRarity.RARE] || 0,
     },
     {
       name: 'Uncommon',
-      count: counts['Uncommon'] || 0,
+      value: ItemRarity.UNCOMMON,
+      count: counts[ItemRarity.UNCOMMON] || 0,
     },
     {
       name: 'Common',
-      count: counts['Common'] || 0,
+      value: ItemRarity.COMMON,
+      count: counts[ItemRarity.COMMON] || 0,
     },
   ];
 
@@ -142,6 +155,7 @@ export default function RarityFilters({ isRight = false }: RarityFiltersProps) {
                 count={item.count}
                 isLast={index === filterData.length - 1}
                 name={item.name}
+                value={item.value}
               />
             ))}
           </CheckboxGroup>
