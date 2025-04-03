@@ -12,7 +12,7 @@ import { cookies } from 'next/headers';
 
 // Create an API client specifically for server actions
 const serverApi = axios.create({
-  baseURL: 'https://426b02044643.ngrok.app',
+  baseURL: process.env.NEXT_PUBLIC_API_URL,
   withCredentials: true,
 });
 
