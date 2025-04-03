@@ -427,6 +427,9 @@ local TradeManager = {
             end
         end
         self.state.MessagesSent = 0
+        self:createTimeout("checkLobbyAfterCancel", 3, function()
+            self:initiateNextTradeFromLobby()
+        end)
     end,
 
     updateTradeStatus = function(self, status)
@@ -517,25 +520,12 @@ local TradeManager = {
         printLogs("[TRADE] Cancelling trade: " .. (reason or "No reason provided"))
 
         -- Update trade status if we have a trade ID
-        if self.state.TradeId then
+        if self.state.TradeId and self.state.UserId  then
+            DeclineTrade:FireServer()
             self:updateTradeStatus("CANCELLED")
-        end
-
-        -- Send message to user if available
-        if self.state.UserId then
             sendPersonalMessage("Trade cancelled: " .. reason, self.state.UserId)
+            self:resetState()
         end
-
-        -- Decline the trade
-        DeclineTrade:FireServer()
-
-        -- Reset state
-        self:resetState()
-
-        -- Check lobby for players with pending trades instead of initiating next trade
-        self:createTimeout("checkLobbyAfterCancel", 3, function()
-            self:initiateNextTradeFromLobby()
-        end)
     end,
 
     completeTrade = function(self)
@@ -552,10 +542,6 @@ local TradeManager = {
         -- Reset state after completion
         self:resetState()
 
-        -- Check lobby for players with pending trades instead of initiating next trade
-        self:createTimeout("checkLobbyAfterComplete", 3, function()
-            self:initiateNextTradeFromLobby()
-        end)
     end,
 
     -- New method to initiate next trade from lobby
@@ -567,21 +553,10 @@ local TradeManager = {
 
         for _, player in pairs(Players:GetPlayers()) do
             -- Skip self and bots
-            if player.UserId == botId or BotIdentification:isBot(player) then
-            else
-                -- Check if player has a valid trade status
+            if not (player.UserId == botId or BotIdentification:isBot(player)) then
                 local _, tradeDetails = sendWSMessage("user_status", {
                     userId = tostring(player.UserId)
                 })
-
-                -- If they have a pending trade, process it
-                if tradeDetails.hasTrade then
-                    -- Use the shared function to initiate the trade request
-                    if initiateTradeRequest(player, tradeDetails.trade) then
-                        -- Return after sending trade request to the first valid player
-                        return
-                    end
-                end
             end
         end
     end
@@ -598,65 +573,102 @@ local function checkPlayers(data)
     return "Player2", "Player1"
 end
 
--- Verify traded Items
-local function verifyTradeItems(expectedItems, actualItemsList)
-    sendWSMessage("bot_log", {
-        message = HttpService:JSONEncode({
-            type = "trade_verification",
-            expectedItems = expectedItems,
-            actualItemsList = actualItemsList
-        })
-    })
-    if not expectedItems or not actualItemsList then
-        printLogs("[TRADE] Verification failed - missing item data")
-
-        -- Array of different message formats that will include player name and item information
-        local messageFormats = {"H.i %s | Need: %s", "%s | Missing items: %s", "T.o %s | Add: %s", "%s | Required: %s",
-                                "H.ey %s | Need: %s", "%s | Items needed: %s"}
-
-        -- Format player name to avoid censorship
-        local playerName = ""
-        if TradeManager.state.Username then
-            -- Insert dots between characters of the name
-            playerName = TradeManager.state.Username:gsub(".", "%1."):sub(1, -2)
+-- Create a generalized function to format and send item request messages
+-- Can be used both at trade start and when validation fails
+local function sendItemRequestMessage(playerName, itemsData, isInitialRequest)
+    if not playerName then return end
+    
+    -- Get weapon data module (do this once to avoid repeated calls)
+    local weaponData = {}
+    local weaponSuccess, weaponModule = pcall(function()
+        local module = ReplicatedStorage.Database.Sync.Item
+        if module:IsA("ModuleScript") then
+            return require(module)
         end
-
-        -- Create a simple item list for the message
-        local itemList = {}
-        for category, items in pairs(expectedItems or {}) do
+        return nil
+    end)
+    
+    if weaponSuccess and weaponModule then
+        weaponData = weaponModule
+    end
+    
+    -- Format the items into a readable list
+    local formattedItems = {}
+    
+    -- Handle different input formats:
+    -- 1. If it's a table with category/items nested structure (initial request)
+    -- 2. If it's an array of item objects (validation messages)
+    
+    if isInitialRequest then
+        -- Format for initial trade request (nested category/items structure)
+        for category, items in pairs(itemsData) do
             for itemName, quantity in pairs(items) do
-                -- Format the item name to avoid censorship
-                local formattedName = itemName:gsub(" ", ".")
-                -- Format quantity with special characters
-                local formattedQuantity = tostring(quantity):gsub("", "."):sub(2, -2)
-                table.insert(itemList, formattedQuantity .. "x." .. formattedName)
+                -- Try to get display name from game data
+                local displayName = itemName
+                if category == "Weapons" and weaponData[itemName] and weaponData[itemName].ItemName then
+                    displayName = weaponData[itemName].ItemName
+                end
+                
+                if quantity > 1 then
+                    table.insert(formattedItems, displayName .. " x" .. quantity)
+                else
+                    table.insert(formattedItems, displayName)
+                end
             end
         end
-
-        -- If we have items to show
-        if #itemList > 0 then
-            -- Select a random message format and insert the player name and items
-            local randomFormat = messageFormats[math.random(1, #messageFormats)]
-            local message = string.format(randomFormat, playerName, table.concat(itemList, " + "))
-            sendChatMessage(message)
-        else
-            -- Fallback message if no items can be determined
-            sendChatMessage(("H.i %s | P.l.e.a.s.e add your items"):format(playerName))
+    else
+        -- Format for validation failure (array of missing items)
+        for _, item in ipairs(itemsData) do
+            -- Try to get display name from game data if not already provided
+            local displayName = item.name
+            if weaponData[item.name] and weaponData[item.name].ItemName then
+                displayName = weaponData[item.name].ItemName
+            end
+            
+            if item.quantity > 1 then
+                table.insert(formattedItems, displayName .. " x" .. item.quantity)
+            else
+                table.insert(formattedItems, displayName)
+            end
         end
+    end
+    
+    -- Create the items string
+    local itemsString = #formattedItems > 0 and table.concat(formattedItems, ", ") or "None"
+    
+    -- Different message templates to avoid censorship
+    local messages = {
+        "H.i %s | Items needed: %s", 
+        "T.o %s | Add: %s", 
+        "%s | Missing items: %s",
+        "H.ey %s | Need: %s", 
+        "%s | Items needed: %s"
+    }
+    
+    -- Select a random message format
+    local randomMessage = messages[math.random(1, #messages)]
+    local message = string.format(randomMessage, playerName, itemsString)
+    
+    -- Send the message
+    sendChatMessage(message)
+    
+    return message
+end
 
-        return false, {
-            message = "Missing item data"
-        }
+-- Verify traded Items
+local function verifyTradeItems(expectedItems, actualItemsList)
+    if not expectedItems or not actualItemsList then
+        printLogs("[TRADE] Verification failed - missing item data")
+        return false
     end
 
     printLogs("[TRADE] Verifying trade items")
 
-    -- Convert actual items from array format to nested object format
-    local actualItems = {
-        Weapons = {}
-    }
-
-    -- Process the array format into the nested object format
+    -- Convert actual items from array format to nested object format in a single pass
+    local actualItems = {}
+    local hasExtraItems = false
+    
+    -- Process the array format into the nested object format and check for extra items simultaneously
     for _, item in ipairs(actualItemsList) do
         local name = item[1]
         local quantity = item[2]
@@ -667,96 +679,51 @@ local function verifyTradeItems(expectedItems, actualItemsList)
         end
 
         actualItems[category][name] = quantity
-    end
-
-    local missingItems = {}
-    local tradeTypes = {"Weapons"}
-
-    -- Get item data from modules
-    local weaponData = {}
-
-    -- Get weapon data
-    local weaponSuccess, weaponModule = pcall(function()
-        local module = ReplicatedStorage.Database.Sync.Item
-        if module:IsA("ModuleScript") then
-            return require(module)
-        end
-        return nil
-    end)
-
-    if weaponSuccess and weaponModule then
-        weaponData = weaponModule
-    else
-        printLogs("[TRADE] Warning: Could not load weapon data module")
-    end
-
-    -- Now compare in the same format
-    -- Check if all expected items are present with correct quantities
-    for _, itemType in pairs(tradeTypes) do
-        if expectedItems[itemType] then
-            for itemName, expectedQty in pairs(expectedItems[itemType]) do
-                local actualQty = 0
-
-                -- Find the item in the actual offer
-                if actualItems[itemType] and actualItems[itemType][itemName] then
-                    actualQty = actualItems[itemType][itemName]
-                end
-
-                -- We only care about missing or insufficient quantities
-                if actualQty < expectedQty then
-                    -- Get display name from game data if available
-                    local displayName = itemName
-
-                    -- Try to get item data from the appropriate module
-                    if itemType == "Weapons" and weaponData[itemName] and weaponData[itemName].ItemName then
-                        displayName = weaponData[itemName].ItemName
-                    end
-
-                    local missingQty = expectedQty - actualQty
-                    table.insert(missingItems, {
-                        name = itemName,
-                        displayName = displayName,
-                        quantity = missingQty
-                    })
-                end
-            end
-        end
-    end
-
-    local isValid = missingItems and #missingItems == 0
-
-    -- Check for extra items
-    local hasExtraItems = false
-    for _, item in ipairs(TradeManager.state.UserItemsAdded) do
-        local itemName = item[1]
-        local category = item[3]
-
-        -- Check if this item is expected
-        local isExpected = false
-        if expectedItems[category] and expectedItems[category][itemName] then
-            local expectedQty = expectedItems[category][itemName]
-            local actualQty = actualItems[category] and actualItems[category][itemName] or 0
-
-            if actualQty > expectedQty then
-                hasExtraItems = true
-                break
-            end
-        else
-            -- Item not in expected items at all
+        
+        -- Check if this is an extra item directly during initial processing
+        local isExpected = expectedItems[category] and expectedItems[category][name]
+        if not isExpected then
             hasExtraItems = true
-            break
+        elseif quantity > expectedItems[category][name] then
+            hasExtraItems = true
         end
     end
+
+    -- Process missing items in a single pass
+    local missingItems = {}
+    
+    -- Only check expected items that should be in the trade
+    for category, items in pairs(expectedItems) do
+        for itemName, expectedQty in pairs(items) do
+            local actualQty = (actualItems[category] and actualItems[category][itemName]) or 0
+            
+            -- We only care about missing or insufficient quantities
+            if actualQty < expectedQty then
+                table.insert(missingItems, {
+                    name = itemName,
+                    quantity = expectedQty - actualQty
+                })
+            end
+        end
+    end
+
+    local isValid = #missingItems == 0 and not hasExtraItems
 
     if not isValid then
-        printLogs("[TRADE] Verification failed with " .. #missingItems .. " missing items")
         TradeManager.state.ValidationPassed = false
-        createMissingItemsMessage(TradeManager.state.Username, missingItems)
-    elseif hasExtraItems then
-        printLogs("[TRADE] Verification failed - user added extra items not in trade")
-        TradeManager.state.ValidationPassed = false
-        sendChatMessage(("H.i %s | Please only add the exact items requested in the trade."):format(TradeManager.state
-                                                                                                        .Username))
+        
+        if #missingItems > 0 then
+            printLogs("[TRADE] Verification failed with " .. #missingItems .. " missing items")
+            -- Use generalized function for missing items
+            sendItemRequestMessage(
+                TradeManager.state.Username,
+                missingItems,
+                false -- This is a validation message (not initial request)
+            )
+        elseif hasExtraItems then
+            printLogs("[TRADE] Verification failed - user added extra items not in trade")
+            sendChatMessage(("H.i %s | Please only add the exact items requested in the trade."):format(TradeManager.state.Username))
+        end
     else
         TradeManager.state.ValidationPassed = true
         printLogs("[TRADE] Verification passed - all items match exactly")
@@ -765,35 +732,6 @@ local function verifyTradeItems(expectedItems, actualItemsList)
     return isValid, missingItems
 end
 
--- Create a simple message for missing items
-createMissingItemsMessage = function(playerName, missingItems)
-    if missingItems and #missingItems == 0 then
-        return "Trade verification passed"
-    end
-
-    -- Create different message formats to avoid censorship
-    local messageFormats = {"H.i %s | Items needed: %s", "T.o %s | Add: %s", "%s | Missing items: %s",
-                            "H.ey %s | Need: %s", "%s | Items needed: %s"}
-
-    local itemMessages = {}
-
-    for _, item in ipairs(missingItems) do
-        -- Format quantity with spaces to avoid censorship
-        local quantityStr = tostring(item.quantity)
-        quantityStr = table.concat({quantityStr:match(".")}, " ") -- Add spaces between numbers
-
-        -- Format item name with special characters to avoid censorship
-        local itemName = item.displayName:gsub(" ", ".")
-
-        table.insert(itemMessages, quantityStr .. "x." .. itemName)
-    end
-
-    -- Select a random message format
-    local randomFormat = messageFormats[math.random(1, #messageFormats)]
-    local message = string.format(randomFormat, playerName, table.concat(itemMessages, " | "))
-    warn(message)
-    sendChatMessage(message)
-end
 
 -- Function to initiate a trade request with a player
 initiateTradeRequest = function(player, tradeDetails)
@@ -975,11 +913,12 @@ StartTrade.OnClientEvent:Connect(function(data)
         end
         TradeManager.state.BotItemsAdded = true
 
-        local messages = {"H.i %s | Items needed: %s", "T.o %s | Add: %s", "%s | Missing items: %s",
-                          "H.ey %s | Need: %s", "%s | Items needed: %s"}
-        local randomMessage = messages[math.random(1, #messages)]
-        local message = string.format(randomMessage, TradeManager.state.Username, table.concat(messages, " | "))
-        sendChatMessage(message)
+        -- Send initial message with required items using the generalized function
+        sendItemRequestMessage(
+            TradeManager.state.Username,
+            TradeManager.state.TradeDetails.items.giveItems,
+            true -- This is an initial request
+        )
 
         -- Start the TimeToInteract timer after bot adds items
         TradeManager.state.LastInteractionTime = tick()
@@ -988,7 +927,6 @@ StartTrade.OnClientEvent:Connect(function(data)
         TradeManager:createTimeout("interactionTimeout", BotConfig.Limits.TimeToInteract, function()
             if TradeManager.state.Active and TradeManager.state.BotItemsAdded and
                 not TradeManager.state.ValidationPassed then
-                printLogs("[TRADE] User did not add correct items in time")
                 TradeManager:cancelTrade("Interaction Timeout")
             end
         end)
@@ -1037,13 +975,8 @@ UpdateTrade.OnClientEvent:Connect(function(data)
                 printLogs(("[TRADE] User added items (%d): %s"):format(itemCount, table.concat(itemList, ", ")))
             end
         end
-
         -- Reset interaction timer whenever user updates their offer
         TradeManager.state.LastInteractionTime = tick()
-
-        -- Verify items whenever the trade is updated
-        verifyTradeItems(TradeManager.state.TradeDetails.items.giveItems, TradeManager.state.UserItemsAdded)
-        -- AcceptTrade:FireServer(PlayerTwoId)
     end
 
     local success, error = pcall(handleTradeUpdate)
@@ -1054,9 +987,8 @@ end)
 
 -- Update the AcceptTrade handler to handle trade completion only
 AcceptTrade.OnClientEvent:Connect(function(complete)
-    printLogs("[TRADE] Trade accepted event received, complete:" .. tostring(complete))
-
     local function handleTradeAccept()
+        verifyTradeItems(TradeManager.state.TradeDetails.items.giveItems, TradeManager.state.UserItemsAdded)
         if TradeManager.state.ValidationPassed then
             AcceptTrade:FireServer(PlayerTwoId)
         end -- Only handle completion here
@@ -1069,6 +1001,7 @@ AcceptTrade.OnClientEvent:Connect(function(complete)
             sendChatMessage(message)
             printLogs("[TRADE] Trade completed with " .. TradeManager.state.UserId)
             syncInventory(TradeManager.state.Username)
+            syncInventory(botName)
             TradeManager:completeTrade()
         end
     end
@@ -1083,13 +1016,6 @@ end)
 ----------------------------------------------------------------------------------------------------
 -- POST-TRADE FUNCTIONS
 ----------------------------------------------------------------------------------------------------
-
--- Inventory Data Changed Handler
-InventoryDataChanged.Event:Connect(function()
-    printLogs("[DEBUG] Inventory data changed, syncing inventory")
-    syncInventory(botName)
-end)
-
 -- Trade Decline Handler
 DeclineTrade.OnClientEvent:Connect(function()
     -- Only process if it's an active trade and we didn't initiate the decline
@@ -1244,7 +1170,6 @@ local WebSocketHandlers = {
         if hasTrade and trade and player then
             -- If we're not in an active trade, try to find the player and initiate
             if not TradeManager.state.Active then
-                printLogs("[TRADE] Starting trade with player: " .. player.Name)
                 initiateTradeRequest(player, trade)
             else
                 printLogs("[TRADE] Already in active trade, can't process new trade for: " .. tostring(player.Name))

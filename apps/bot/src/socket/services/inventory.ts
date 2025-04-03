@@ -278,19 +278,17 @@ export const inventoryService = {
    */
   updateUserInventory: async (userId: string, inventory: object) => {
     try {
-      console.log(`[INVENTORY] Processing inventory update for user ${userId}`);
-
       // First find the user
       const user = await userService.getUser(userId);
 
       // Find the most recent pending inventory request
       const { recentRequest, hasPendingRequest } = await inventoryService.recentInventoryRequest(userId);
 
-      // If there's no pending request, don't update the inventory
-      if (!hasPendingRequest) {
-        console.error(`[INVENTORY] No pending inventory request for user ${userId}`);
-        return { success: false, message: "No pending inventory request" };
-      }
+      // // If there's no pending request, don't update the inventory
+      // if (!hasPendingRequest) {
+      //   console.error(`[INVENTORY] No pending inventory request for user ${userId}`);
+      //   return { success: false, message: "No pending inventory request" };
+      // }
 
       // Update the inventory request to mark it as completed
       if (recentRequest) {
