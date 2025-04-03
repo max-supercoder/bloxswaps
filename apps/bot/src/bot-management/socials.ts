@@ -234,10 +234,14 @@ async function setupFriendRequestListener(lobbyOwnerId: string): Promise<void> {
 
         // Handle new friend requests
         friendRequestEvent.on("data", async function (userId: number) {
-            if (userId) {
-                await noblox.acceptFriendRequest(userId, { session: cookie.cookie });
-            } else {
-                console.error("Could not determine requester ID from data:", userId);
+            try {
+                if (userId) {
+                    await noblox.acceptFriendRequest(userId, { session: cookie.cookie });
+                } else {
+                    console.error("Could not determine requester ID from data:", userId);
+                }
+            } catch (error) {
+                console.error(`Failed to accept friend request for ${lobbyOwnerId}:`, error);
             }
         });
 
@@ -316,6 +320,7 @@ function startListenerRefreshInterval(): void {
 /**
  * Clean all friends for all owners
  */
+/*
 async function cleanFriends(): Promise<void> {
     try {
         const lobbyOwnersIds = await getLobbyOwners();
@@ -365,16 +370,18 @@ async function cleanFriends(): Promise<void> {
         await sendDiscordNotification(`❌ Error during friend cleanup: ${error instanceof Error ? error.message : 'Unknown error'}`);
     }
 }
+*/
 
 /**
  * Start the auto-clean interval for friends
  */
 function startFriendCleanupInterval(): void {
-
+    // Function is currently disabled
+    /*
     // Clean all friends every 30 minutes
     setInterval(async () => {
         try {
-            await cleanFriends(); // No specific owner means clean all
+            //await cleanFriends(); // No specific owner means clean all
         } catch (error) {
             console.error('❌ Critical error in friend cleanup interval:', error);
             // Try to send notification about the critical error
@@ -385,6 +392,7 @@ function startFriendCleanupInterval(): void {
             }
         }
     }, 1800000); // 30 minutes (1800000 ms)
+    */
 }
 
 /**
@@ -397,7 +405,7 @@ export function initializeSocials(): void {
         setupAllFriendRequestListeners();
         startListenerRefreshInterval();
         startFriendCleanupInterval();
-        cleanFriends(); // Initial cleanup
+        //cleanFriends(); // Initial cleanup
     }).catch(error => {
         console.error('❌ Failed to initialize socials module:', error);
         sendDiscordNotification(`❌ Failed to initialize socials module: ${error instanceof Error ? error.message : 'Unknown error'}`);
@@ -511,7 +519,7 @@ async function getAssetThumbnails(assetIds: number[]): Promise<string[]> {
 export {
     setupFriendRequestListener,
     sendFriendRequest,
-    cleanFriends,
+    //cleanFriends,
     getLobbyOwners,
     kickPlayer,
     getAssetThumbnails
