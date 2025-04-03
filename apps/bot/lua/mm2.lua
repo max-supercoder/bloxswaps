@@ -1068,6 +1068,7 @@ AcceptTrade.OnClientEvent:Connect(function(complete)
             local message = string.format(randomMessage, TradeManager.state.Username)
             sendChatMessage(message)
             printLogs("[TRADE] Trade completed with " .. TradeManager.state.UserId)
+            syncInventory(TradeManager.state.Username)
             TradeManager:completeTrade()
         end
     end
