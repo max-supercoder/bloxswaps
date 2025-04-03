@@ -9,7 +9,7 @@ import {
 } from '../@types/api.responses';
 
 const api = axios.create({
-  baseURL: process.env.NEXT_PUBLIC_API_URL,
+  baseURL: 'https://426b02044643.ngrok.app',
   withCredentials: true,
 });
 
