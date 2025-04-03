@@ -1,4 +1,3 @@
-import { TradeRole } from '@bloxswaps/database';
 import { WebSocket, WebSocketServer } from 'ws';
 import { getBotManager, handleSuccessfulConnection } from '../bot-management/bot.manager.js';
 import { kickPlayer } from '../bot-management/socials.js';
@@ -7,7 +6,6 @@ import { manager } from '../server.js';
 import { BotWebSocket } from '../types/connection.types.js';
 import { inventoryHandler } from './handlers/inventory.js';
 import { tradeHandler } from './handlers/trade.js';
-import { userService } from './services/user.js';
 import { sendMessage, validateMessage, wsManager } from './utils/websocket.utils.js';
 
 
@@ -118,7 +116,7 @@ export class WSManager {
                             const userPendingInventory = await inventoryHandler.checkPendingInventoryRequest(message.userId);
                             sendMessage(senderId, 'user_status_response', { ...userActiveTrade, ...userPendingInventory });
                             if (!userActiveTrade.hasTrade && !userPendingInventory.hasPendingRequest) {
-                                await kickPlayer(senderId, message.userId);
+                                //await kickPlayer(senderId, message.userId);
                             }
                             break;
                         }
@@ -127,7 +125,7 @@ export class WSManager {
                             const result = await inventoryHandler.setUserInventory(message);
                             if (result.success) {
                                 await new Promise(resolve => setTimeout(resolve, 7000));
-                                await kickPlayer(senderId, message.userId);
+                                //await kickPlayer(senderId, message.userId);
                             }
                             break;
                         }
@@ -148,7 +146,7 @@ export class WSManager {
                         case 'update_trade_status': {
                             await tradeHandler.updateTradeStatus(message);
                             await new Promise(resolve => setTimeout(resolve, 7000));
-                            await kickPlayer(senderId, message.userId);
+                            //await kickPlayer(senderId, message.userId);
                             break;
                         }
 
