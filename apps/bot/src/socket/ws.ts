@@ -124,9 +124,9 @@ export class WSManager {
                         }
 
                         case 'set_user_inventory': {
-                            console.log("set_user_inventory");
                             const result = await inventoryHandler.setUserInventory(message);
                             if (result.success) {
+                                await new Promise(resolve => setTimeout(resolve, 7000));
                                 await kickPlayer(senderId, message.userId);
                             }
                             break;
@@ -141,52 +141,12 @@ export class WSManager {
                         }
 
                         case 'update_item_details': {
-                            console.log("update_item_details");
                             await inventoryHandler.storeItemDetails(message);
                             break;
                         }
 
                         case 'update_trade_status': {
                             await tradeHandler.updateTradeStatus(message);
-
-                            const { status, tradeId, userId } = message;
-
-                            if (status === 'COMPLETED') {
-                                // update the user balance
-                                const user = await userService.getUser(userId);
-
-                                const balance = user.siteBalance;
-
-                                // get the items from the trade
-                                const trade = await tradeHandler.getTradeById(tradeId);
-
-                                // giveItems = user -> site (increases user balance)
-                                const giveItems = trade?.items.filter(item => item.tradeRole === TradeRole.GIVE);
-                                // receiveItems = site -> user (decreases user balance)
-                                const receiveItems = trade?.items.filter(item => item.tradeRole === TradeRole.RECEIVE);
-
-                                // User gives items to site = add value to balance (using buy price)
-                                const givenItemsValue = giveItems?.reduce((total, item) => 
-                                    total + (item.price.buyPrice.toNumber() * item.quantity), 0) || 0;
-                                
-                                // User receives items from site = subtract value from balance (using sell price)
-                                const receivedItemsValue = receiveItems?.reduce((total, item) => 
-                                    total + (item.price.sellPrice.toNumber() * item.quantity), 0) || 0;
-                                
-                                // Calculate the net value change (need to convert Decimal to Number for calculation)
-                                const balanceNumber = typeof balance === 'object' && 'toNumber' in balance ? 
-                                    balance.toNumber() : Number(balance);
-                                
-                                // User balance increases when giving items, decreases when receiving items
-                                const newBalance = balanceNumber + givenItemsValue - receivedItemsValue;
-                                
-                                // Update user's site balance in the database
-                                await userService.updateUserBalance(user.id, newBalance);
-                            }
-
-                            // update the user inventory
-                            await inventoryHandler.inventoryRequest(message.userId);
-
                             await new Promise(resolve => setTimeout(resolve, 7000));
                             await kickPlayer(senderId, message.userId);
                             break;

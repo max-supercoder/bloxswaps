@@ -12,5 +12,6 @@ export const TradeItemsSchema = z.object({
 
 export const TradeCompleteSchema = z.object({
   tradeId: z.string(),
-  status: z.nativeEnum(TradeStatus)
+  status: z.nativeEnum(TradeStatus),
+  userId: z.string()
 });

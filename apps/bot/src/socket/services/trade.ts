@@ -7,6 +7,24 @@ import { userService } from './user.js';
 export const tradeService = {
 
   /**
+   * Get a trade by id
+   * @param tradeId Trade ID
+   */
+  getTradeById: async (tradeId: string) => {
+    const trade = await prisma.trade.findUnique({
+      where: { id: Number(tradeId) },
+      include: {
+        items: {
+          include: {
+            itemDetails: true,
+            price: true
+          }
+        }
+      }
+    });
+    return trade;
+  },
+  /**
    * Get trade details for a specific user
    * @param userId - The Roblox ID of the user to get the trade for
    * @returns The trade details if found, otherwise false
