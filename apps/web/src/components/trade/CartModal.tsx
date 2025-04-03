@@ -1,8 +1,9 @@
 import { Button, Modal, ModalBody, ModalContent, ModalHeader, Tab, Tabs } from '@heroui/react';
+import { InventoryItem } from '@web/src/@types/api.responses';
 import ItemCard from '@web/src/components/item/ItemCard';
-import { Item } from '@web/src/data/mockData';
 import { useAuthStore } from '@web/src/stores/auth';
 import { useProductsStore } from '@web/src/stores/products';
+import { useTradeStore } from '@web/src/stores/trade';
 import { TrendingUp } from 'lucide-react';
 import React, { Key, memo, useCallback, useMemo } from 'react';
 import { FaBoxOpen, FaTrash } from 'react-icons/fa';
@@ -31,8 +32,8 @@ const ItemGrid = memo(function ItemGrid({
   onItemClick,
   isRight,
 }: {
-  items: Item[];
-  onItemClick: (item: Item) => void;
+  items: InventoryItem[];
+  onItemClick: (item: InventoryItem) => void;
   isRight: boolean;
 }) {
   return (
@@ -66,16 +67,20 @@ const CartModal = function CartModal({
   } = useProductsStore();
 
   const { isAuthenticated } = useAuthStore();
+  const { activeTrade } = useTradeStore();
+  const hasActiveTrade = !!activeTrade;
 
   const [selectedTab, setSelectedTab] = React.useState<string | null>(null);
 
   const clearSelectedItems = useCallback(() => {
+    if (hasActiveTrade) return; // Don't allow clearing items during an active trade
+
     if (selectedTab === 'you-offer') {
       clearSelectedSendItems();
     } else if (selectedTab === 'you-receive') {
       clearSelectedReceiveItems();
     }
-  }, [selectedTab, clearSelectedSendItems, clearSelectedReceiveItems]);
+  }, [selectedTab, clearSelectedSendItems, clearSelectedReceiveItems, hasActiveTrade]);
 
   const modalClassNames = useMemo(
     () => ({
@@ -100,10 +105,11 @@ const CartModal = function CartModal({
 
   const isClearButtonDisabled = useMemo(
     () =>
-      selectedTab === 'you-offer'
+      hasActiveTrade || // Disable if there's an active trade
+      (selectedTab === 'you-offer'
         ? selectedSendItems.length === 0
-        : selectedReceiveItems.length === 0,
-    [selectedTab, selectedSendItems.length, selectedReceiveItems.length]
+        : selectedReceiveItems.length === 0),
+    [selectedTab, selectedSendItems.length, selectedReceiveItems.length, hasActiveTrade]
   );
 
   const handleSelectionChange = useCallback((key: Key) => {
@@ -154,7 +160,7 @@ const CartModal = function CartModal({
           </Tabs>
           <div className="w-full grid grid-cols-3 gap-1">
             <Button
-              className="w-full bg-btn-grad saturate-0 text-white rounded-md"
+              className={`w-full bg-btn-grad saturate-0 text-white rounded-md ${hasActiveTrade ? 'opacity-50 cursor-not-allowed' : ''}`}
               isDisabled={isClearButtonDisabled}
               onPress={clearSelectedItems}
             >

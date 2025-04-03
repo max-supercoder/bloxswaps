@@ -20,10 +20,57 @@ export class TradeController {
   async cancelOngoingTrades(@Session() session: AuthenticatedSession) {
     return await this.tradeService.cancelOngoingTrades(session.user.id);
   }
+
+  @Get()
+  async getActiveTrade(@Session() session: AuthenticatedSession) {
+    const trade = await this.tradeService.getActiveTrade(session.user.id);
+    if (!trade) {
+      return null;
+    }
+    
+    // Get a bot for the trade
+    const bot = await this.tradeService.getBotForTrade();
+    
+    return {
+      trade,
+      bot: {
+        name: bot.name,
+        id: bot.id,
+        linkCode: bot.linkCode
+      }
+    };
+  }
   
   @Get(':tradeId')
   async getUserTrade(@Param('tradeId') tradeId: string, @Session() session: AuthenticatedSession) {
-    return await this.tradeService.getUserTrade(Number(tradeId), session.user.id);
+    const trade = await this.tradeService.getUserTrade(Number(tradeId), session.user.id);
+    if (!trade) {
+      return null;
+    }
+    
+    // Get a bot for the trade
+    const bot = await this.tradeService.getBotForTrade();
+    
+    return {
+      trade: {
+        ...trade,
+        items: trade.items.map((item) => ({
+          ...item,
+          itemDetails: {
+            ...item.itemDetails,
+            prices: item.itemDetails.prices.map((price) => ({
+              ...price,
+              buyPrice: price.buyPrice.toNumber(),
+              sellPrice: price.sellPrice.toNumber(),
+            })),
+          },
+        })),
+      },
+      bot: {
+        id: bot.id,
+        linkCode: bot.linkCode
+      }
+    };
   }
 }
 

@@ -15,6 +15,9 @@ export class TradeResponseBotDto {
 
   @Expose()
   linkCode: Bot['linkCode'];
+
+  @Expose()
+  name: Bot['name'];
 }
 
 export class TradeResponseDto {

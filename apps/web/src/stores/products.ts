@@ -1,5 +1,5 @@
+import { InventoryItem } from '@web/src/@types/api.responses';
 import { create } from 'zustand';
-import { InventoryItem } from '../app/action.types';
 
 interface ItemWithMaxQuantity extends InventoryItem {
   maxQuantity: number;

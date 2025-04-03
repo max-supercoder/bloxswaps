@@ -1,11 +1,11 @@
-import { Button, cn } from '@heroui/react';
-import AnimatedImage from '@web/src/components/common/AnimatedImage';
-import AddRobloxIcon from '@web/src/components/icons/svgs/add-roblox.svg';
+import { Avatar, Button, cn } from '@heroui/react';
+import Mascot from '@web/public/images/fallbackItemImage.png';
 import JoinLobbyIcon from '@web/src/components/icons/svgs/join-lobby.svg';
 import ModalContainer from '@web/src/components/modal/ModalContainer';
+import { useTradeStore } from '@web/src/stores/trade';
 import { ArrowRight } from 'lucide-react';
-import { useCallback, useState } from 'react';
-
+import Image from 'next/image';
+import { useCallback, useMemo, useState } from 'react';
 interface ISendItemsModal {
   isDrawerOpened: boolean;
   onOpenChange: () => void;
@@ -33,14 +33,7 @@ const BorderedCard = ({
     >
       <div className="grid grid-cols-[40px_1fr_16px] items-center justify-center gap-2 w-full">
         <div className="w-10 h-10 bg-white/5 rounded-md justify-center items-center gap-[13.33px] inline-flex">
-          <AnimatedImage
-            alt={title}
-            animation="fade"
-            className="object-cover w-5 h-5"
-            height={20}
-            src={icon}
-            width={20}
-          />
+          <Image alt={title} className="object-cover w-7 h-7" height={150} src={icon} width={150} />
         </div>
         <div className="flex-col justify-start items-start gap-1.5 flex">
           <p className="text-white text-sm font-semibold font">{title}</p>
@@ -66,6 +59,41 @@ const ChooseLobby = ({
   setSelectedIndex: (value: number) => void;
 }) => {
   const [localSelectedIndex, setLocalSelectedIndex] = useState<number>(selectedIndex);
+  const { activeBot } = useTradeStore();
+
+  const botName = useMemo(() => {
+    return activeBot?.name || 'BLOXSWAP_BOT';
+  }, [activeBot]);
+
+  const botAvatar = useMemo(() => {
+    return activeBot?.avatar || '';
+  }, [activeBot]);
+
+  const linkCode = useMemo(() => {
+    if (!activeBot) return false;
+    return `https://www.roblox.com/games/142823291/Murder-Mystery-2?privateServerLinkCode=${activeBot.linkCode}#!/game-instances`;
+  }, [activeBot]);
+
+  const handleJoinLobby = useCallback(() => {
+    if (linkCode) {
+      window.open(linkCode, '_blank');
+    }
+  }, [linkCode]);
+
+  const handleAddBot = useCallback(() => {
+    if (activeBot) {
+      window.open(`https://www.roblox.com/users/${activeBot.id}/profile`, '_blank');
+    }
+  }, [activeBot]);
+
+  const handleNextButton = useCallback(() => {
+    if (localSelectedIndex === 0) {
+      handleJoinLobby();
+    } else {
+      handleAddBot();
+    }
+  }, [localSelectedIndex, handleJoinLobby, handleAddBot]);
+
   return (
     <div className="w-full flex flex-col items-center justify-start gap-8">
       <div className="w-full flex gap-4 items-start flex-col">
@@ -77,10 +105,10 @@ const ChooseLobby = ({
           onSelect={() => setLocalSelectedIndex(0)}
         />
         <BorderedCard
-          description="Recommended for Under 13 Players"
-          icon={AddRobloxIcon}
+          description="Join through the profile or private servers (Recommended for -13 Players)"
+          icon={botAvatar || Mascot.src}
           isSelected={localSelectedIndex === 1}
-          title="Add Roblox BOT into Friends"
+          title={`Add ${botName} into Friends`}
           onSelect={() => setLocalSelectedIndex(1)}
         />
       </div>
@@ -93,7 +121,7 @@ const ChooseLobby = ({
             : 'bg-gradient-to-r from-neutral-400 to-zinc-500 ',
           'w-full h-10 px-[18px] py-[11px] rounded-md shadow justify-center items-center flex'
         )}
-        onPress={() => setSelectedIndex(localSelectedIndex)}
+        onPress={handleNextButton}
       >
         <p
           className={cn(
@@ -115,10 +143,10 @@ interface IJoinOrAdd {
 }
 
 const JoinOrAdd = ({ onBack, onJoin, selectedIndex }: IJoinOrAdd) => {
+  const { activeBot } = useTradeStore();
   return (
     <div className="w-full flex flex-col items-start justify-center gap-4">
       <p className="text-white text-sm font-semibold ">
-        {' '}
         {selectedIndex === 0 ? 'Join Private Lobby' : 'Add Roblox BOT into Friends'}
       </p>
       <div className="w-full p-4 bg-white/5 rounded-md border border-zinc-500 flex-col justify-start items-start gap-6 inline-flex">
@@ -128,22 +156,21 @@ const JoinOrAdd = ({ onBack, onJoin, selectedIndex }: IJoinOrAdd) => {
             className=" pl-4 list-decimal text-white/70 text-xs font-light  leading-[17px]"
             type="1"
           >
-            <li> Click "Roblox Bot" </li>
+            <li> Click {activeBot?.name || 'BLOXSWAP_BOT'} </li>
             <li> Send Friend Request </li>
             <li> Return to this page and click "I've sent Friend Request"</li>
           </ol>
           {selectedIndex === 1 && (
             <div className="w-full mt-2 flex flex-col justify-center items-start gap-[6px]">
               <div className="px-2 py-[11px] justify-center items-center gap-2 grid grid-cols-[24px_1fr_16px] bg-btn-grad w-full rounded-lg">
-                {
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img
-                    alt="Bot avatar"
-                    className="w-6 h-6 rounded-full object-cover"
-                    src="https://via.placeholder.com/40x36"
-                  />
-                }
-                <p className="text-white text-[13px] font-semibold ">BLOXSWAP_BOT</p>
+                <Avatar
+                  alt={activeBot?.name || 'BLOXSWAP_BOT'}
+                  className="w-7 h-7 object-cover"
+                  src={activeBot?.avatar || ''}
+                />
+                <p className="text-white text-[13px] font-semibold ">
+                  {activeBot?.name || 'BLOXSWAP_BOT'}
+                </p>
                 <ArrowRight height={16} width={16} />
               </div>
               <p className="text-white/70 text-xs font-light  leading-[17px]">
@@ -173,25 +200,25 @@ const JoinOrAdd = ({ onBack, onJoin, selectedIndex }: IJoinOrAdd) => {
   );
 };
 
+enum selectTab {
+  SELECT_TAB = -1,
+  JOIN_LOBBY = 0,
+  ADD_BOT = 1,
+}
+
 const SendItemsModal = function SendItemsModal({
   isDrawerOpened,
   onOpenChange,
   onClose,
-  tradeItems,
-}: ISendItemsModal & {
-  tradeItems?: {
-    giveItems: Array<{ itemId: string; quantity: number }>;
-    receiveItems: Array<{ itemId: string; quantity: number }>;
-  };
-}) {
-  const [selectedIndex, setSelectedIndex] = useState<number>(-1);
+}: ISendItemsModal) {
+  const [selectedTab, setSelectedTab] = useState<selectTab>(selectTab.SELECT_TAB);
 
   const handleJoin = useCallback(() => {
     // If trade items are provided, create the trade
   }, [onClose]);
 
   const handleBack = useCallback(() => {
-    setSelectedIndex(-1);
+    setSelectedTab(selectTab.SELECT_TAB);
   }, []);
 
   return (
@@ -218,10 +245,10 @@ const SendItemsModal = function SendItemsModal({
             <ArrowRight color="#ffffff" height={22} width={22} />
           </Button>
         </div>
-        {selectedIndex === -1 ? (
-          <ChooseLobby selectedIndex={selectedIndex} setSelectedIndex={setSelectedIndex} />
+        {selectedTab === selectTab.SELECT_TAB ? (
+          <ChooseLobby selectedIndex={selectedTab} setSelectedIndex={setSelectedTab} />
         ) : (
-          <JoinOrAdd selectedIndex={selectedIndex} onBack={handleBack} onJoin={handleJoin} />
+          <JoinOrAdd selectedIndex={selectedTab} onBack={handleBack} onJoin={handleJoin} />
         )}
       </div>
     </ModalContainer>

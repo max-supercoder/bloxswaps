@@ -1,21 +1,13 @@
 import Client from '@web/src/app/(translated)/[locale]/trade/client';
-import { InventoryItem } from '@web/src/app/action.types';
-import { getInventory } from '@web/src/app/actions';
+import { getInventory, getUserInventory } from '@web/src/app/actions';
 import { redirect } from 'next/navigation';
 
 const Index = async () => {
   try {
-    const { data, error } = await getInventory();
+    const siteInventory = await getInventory();
+    const userInventory = await getUserInventory();
 
-    if (data && data.success) {
-      console.log(data);
-    }
-
-    if (error) {
-      console.error('Error fetching inventory:', error);
-    }
-
-    return <Client inventory={(data?.data as InventoryItem[]) || []} />;
+    return <Client inventory={siteInventory || []} userInventory={userInventory || []} />;
   } catch (error) {
     console.error('Unexpected error:', error);
     return redirect('/error');

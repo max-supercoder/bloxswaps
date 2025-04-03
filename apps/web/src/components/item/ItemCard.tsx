@@ -1,9 +1,10 @@
 'use client';
 
 import fallbackImage from '@web/public/images/fallbackItemImage.png';
-import { InventoryItem } from '@web/src/app/action.types';
+import { InventoryItem } from '@web/src/@types/api.responses';
 import Coin from '@web/src/components/icons/svgs/coin.svg';
 import { useProductsStore } from '@web/src/stores/products';
+import { useTradeStore } from '@web/src/stores/trade';
 import { getItemCardStylings } from '@web/src/utils/itemStyles';
 import { AnimatePresence } from 'framer-motion';
 import { LayersIcon } from 'lucide-react';
@@ -12,6 +13,7 @@ import { memo, useCallback, useMemo } from 'react';
 import { MdRemoveShoppingCart } from 'react-icons/md';
 import ItemActions from './ItemActions';
 import ItemGlow from './itemGlow';
+
 const baseCardStyles = {
   base: 'relative group h-full w-full rounded-md transition-all duration-200 ease-in-out flex justify-start items-start py-[1.25px] pr-[1.25px]',
 } as const;
@@ -119,9 +121,16 @@ interface IItemCard {
   onClick?: (item: InventoryItem) => void;
   isInOffer?: boolean;
   isRight?: boolean;
+  disabled?: boolean;
 }
 
-function ItemCard({ item, onClick, isInOffer, isRight = false }: IItemCard) {
+const ItemCard = memo(function ItemCard({
+  item,
+  onClick,
+  isInOffer,
+  isRight = false,
+  disabled = false,
+}: IItemCard) {
   const { gradient, radialGradient, typeColor, glowColors, primaryBg } = useMemo(
     () => getItemCardStylings(item.itemDetails.rarity),
     [item.itemDetails.rarity]
@@ -140,31 +149,56 @@ function ItemCard({ item, onClick, isInOffer, isRight = false }: IItemCard) {
     addReceiveItem,
   } = useProductsStore();
 
+  const { activeTrade } = useTradeStore();
+  const hasActiveTrade = !!activeTrade;
+
   const handleRemoveItem = useCallback(() => {
+    if (hasActiveTrade || disabled) return;
+
     if (isRight) {
       removeItemFromSelectedReceiveItems(item);
     } else {
       removeItemFromSelectedSendItems(item);
     }
-  }, [isRight, item, removeItemFromSelectedReceiveItems, removeItemFromSelectedSendItems]);
+  }, [
+    isRight,
+    item,
+    removeItemFromSelectedReceiveItems,
+    removeItemFromSelectedSendItems,
+    hasActiveTrade,
+    disabled,
+  ]);
 
   const handleReduceQty = useCallback(() => {
+    if (hasActiveTrade || disabled) return;
+
     if (isRight) {
       reduceReceiveItemQuantity(item);
     } else {
       reduceSendItemQuantity(item);
     }
-  }, [isRight, item, reduceReceiveItemQuantity, reduceSendItemQuantity]);
+  }, [isRight, item, reduceReceiveItemQuantity, reduceSendItemQuantity, hasActiveTrade, disabled]);
 
   const handleIncreaseQty = useCallback(() => {
+    if (hasActiveTrade || disabled) return;
+
     if (isRight) {
       increaseReceiveItemQuantity(item);
     } else {
       increaseSendItemQuantity(item);
     }
-  }, [isRight, item, increaseReceiveItemQuantity, increaseSendItemQuantity]);
+  }, [
+    isRight,
+    item,
+    increaseReceiveItemQuantity,
+    increaseSendItemQuantity,
+    hasActiveTrade,
+    disabled,
+  ]);
 
   const handleClick = useCallback(() => {
+    if (hasActiveTrade || disabled) return;
+
     if (!onClick) {
       if (isRight && !isInOffer) {
         addReceiveItem(item);
@@ -189,6 +223,8 @@ function ItemCard({ item, onClick, isInOffer, isRight = false }: IItemCard) {
     addSendItem,
     removeItemFromSelectedReceiveItems,
     removeItemFromSelectedSendItems,
+    hasActiveTrade,
+    disabled,
   ]);
 
   const cardClassName = useMemo(() => {
@@ -236,6 +272,7 @@ function ItemCard({ item, onClick, isInOffer, isRight = false }: IItemCard) {
       <button
         key={`${item.id}-${item.itemDetails.rarity}`}
         className={cardClassName}
+        disabled={disabled}
         tabIndex={0}
         onClick={handleClick}
         onKeyDown={(e) => {
@@ -303,7 +340,7 @@ function ItemCard({ item, onClick, isInOffer, isRight = false }: IItemCard) {
 
         <ItemQuantity isInOffer={isInOffer ?? false} quantity={item.quantity} />
       </button>
-      <AnimatePresence>
+      <AnimatePresence mode="wait">
         {!isInOffer && isSelected && (
           <ItemActions
             isRight={isRight}
@@ -316,6 +353,6 @@ function ItemCard({ item, onClick, isInOffer, isRight = false }: IItemCard) {
       </AnimatePresence>
     </div>
   );
-}
+});
 
-export default memo(ItemCard);
+export default ItemCard;

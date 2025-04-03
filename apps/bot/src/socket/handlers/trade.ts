@@ -73,6 +73,11 @@ export const tradeHandler = {
         // Update user's site balance in the database
         await userService.updateUserBalance(user.id, newBalance);
       }
+
+      inventoryService.createInventoryRequest(userId);
+      
+
+
       // If trade is cancelled, restore available quantities
       if (status === "CANCELLED") {
         await inventoryService.updateItemAvailability(Number(tradeId));

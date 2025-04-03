@@ -143,14 +143,11 @@ const TradeView = React.memo(function TradeView() {
 
     // Apply sorting if sortBy is provided
     if (sortBy && sortBy.sortFn) {
-      console.log('sorting', sortBy.sortFn);
       result = [...result].sort(sortBy.sortFn);
     }
 
     return result;
   }, [sendFilters, allSendItems]);
-
-  console.log('TradeView rendering with filtered data length:', filteredData.length);
 
   return (
     <div className="flex-1 pt-2">

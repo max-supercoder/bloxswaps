@@ -14,9 +14,10 @@ const CustomScroller = (props: ScrollerProps) => {
         style={{
           ...restProps.style,
           scrollbarWidth: 'thin',
-          scrollbarColor: '#EA384D80 transparent',
+          scrollbarColor: isRight ? '#EA384D80 transparent' : '#EA384D80 transparent',
           overflow: 'auto',
           direction: isRight ? 'ltr' : 'rtl',
+          paddingLeft: isRight ? '0' : '6px',
         }}
       >
         <div style={{ direction: 'ltr' }}>{restProps.children}</div>

@@ -2,11 +2,12 @@ import { Role } from '@packages/database/index';
 import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
 import api from '../lib/api';
+import { fetchRobloxAvatar } from '../utils/roblox';
 interface User {
   id: string;
   robloxUsername?: string;
   robloxDisplayName?: string;
-  robloxUserId?: string;
+  robloxUserId: string;
   siteBalance: number;
   roles?: Role[];
 }
@@ -36,23 +37,6 @@ interface AuthState {
   }) => Promise<boolean>;
 }
 
-const fetchRobloxAvatar = async (userId: string): Promise<string> => {
-  if (!userId) return '';
-
-  try {
-    const response = await fetch(`/api/roblox/avatar/${userId}`);
-
-    if (response.ok) {
-      const data = await response.json();
-      return data.imageUrl || '';
-    }
-  } catch (error) {
-    return '';
-  }
-
-  return '';
-};
-
 export const useAuthStore = create<AuthState>()(
   persist(
     (set, get) => ({
@@ -69,12 +53,7 @@ export const useAuthStore = create<AuthState>()(
 
           if (user.robloxUserId) {
             try {
-              const response = await fetch(`/api/roblox/avatar/${user.robloxUserId}`);
-
-              if (response.ok) {
-                const data = await response.json();
-                avatarUrl = data.imageUrl || '';
-              }
+              avatarUrl = await fetchRobloxAvatar(user.robloxUserId);
             } catch (error) {
               // Silent fail
             }
@@ -130,10 +109,10 @@ export const useAuthStore = create<AuthState>()(
 
           const userData = response.data.data.user || {};
           const user: IUser = {
-            id: userData.id || `user_${Date.now()}`,
+            id: userData.id,
             robloxUsername: username,
             robloxDisplayName: username,
-            robloxUserId: userData.robloxUserId || '',
+            robloxUserId: userData.robloxUserId,
             roles: userData.roles || [],
             siteBalance: userData.siteBalance || 0,
             avatar: '',

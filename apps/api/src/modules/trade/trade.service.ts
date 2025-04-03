@@ -345,11 +345,58 @@ export class TradeService {
           userId,
         },
         include: {
-          items: true,
+          items: {
+            include: {
+              itemDetails: {
+                include: {
+                  prices: true,
+                },
+              },
+            },
+          },
         },
       });
     } catch (e) {
       throw new BadRequestException('Could not get trade details');
+    }
+  }
+
+  /**
+   * Get active trade for a given user
+   */
+  async getActiveTrade(userId: User['id']) {
+    return await this.prisma.trade.findFirst({
+      where: {
+        userId,
+        status: TradeStatus.IN_PROGRESS,
+        createdAt: {
+          gt: subSeconds(new Date(), TRADE_VALIDITY_TIMEOUT),
+        },
+      },
+      include: {
+        items: {
+          include: {
+            itemDetails: true,
+          },
+        },
+      },
+    });
+  }
+
+  /**
+   * Get a bot for a trade
+   */
+  async getBotForTrade() {
+    try {
+      return await this.prisma.bot.findFirstOrThrow({
+        select: {
+          name: true,
+          id: true,
+          linkCode: true
+        }
+      });
+    } catch (e) {
+      throw new InternalServerErrorException('No bots available to trade with');
     }
   }
 }

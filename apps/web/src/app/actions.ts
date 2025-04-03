@@ -1,9 +1,14 @@
 // Server actions file for authenticated API requests
 'use server';
 
-import axios, { AxiosError } from 'axios';
+import {
+  SiteInventoryApiResponse,
+  SiteInventoryResponse,
+  UserInventoryApiResponse,
+  UserInventoryResponse,
+} from '@web/src/@types/api.responses';
+import axios from 'axios';
 import { cookies } from 'next/headers';
-import { SiteInventoryResponse, UserInventoryResponse } from './action.types';
 
 // Create an API client specifically for server actions
 const serverApi = axios.create({
@@ -20,34 +25,33 @@ const getAuthCookies = async () => {
     return allCookies.toString();
   } catch (error) {
     console.error('Error getting cookies:', error);
-    return '';
+    throw error;
   }
 };
 
 // Server actions for API requests
-export async function getInventory(): Promise<{
-  data?: SiteInventoryResponse | null;
-  error?: AxiosError | null;
-}> {
+export async function getInventory(): Promise<SiteInventoryResponse> {
   try {
-    const { data } = await serverApi.get('inventory');
-    return { data: data as SiteInventoryResponse };
+    const { data } = await serverApi.get<SiteInventoryApiResponse>('inventory');
+    return data.data;
   } catch (error) {
     console.error('Error fetching inventory:', error);
-    return { error: error as AxiosError };
+    throw error;
   }
 }
 
-export async function getUserInventory(): Promise<{
-  data?: UserInventoryResponse | null;
-  error?: AxiosError | null;
-}> {
+export async function getUserInventory(): Promise<UserInventoryResponse> {
   try {
-    const { data } = await serverApi.get('inventory/user');
-    return { data: data as UserInventoryResponse };
+    const cookieString = await getAuthCookies();
+    const { data } = await serverApi.get<UserInventoryApiResponse>('inventory/user', {
+      headers: {
+        Cookie: cookieString,
+      },
+    });
+    return data.data;
   } catch (error) {
     console.error('Error fetching user inventory:', error);
-    return { error: error as AxiosError };
+    throw error;
   }
 }
 
@@ -65,7 +69,7 @@ export async function serverFetch(url: string) {
     return { data };
   } catch (error) {
     console.error(`Error fetching ${url}:`, error);
-    return { error };
+    throw error;
   }
 }
 
@@ -82,6 +86,6 @@ export async function serverPost(url: string, postData: any) {
     return { data };
   } catch (error) {
     console.error(`Error posting to ${url}:`, error);
-    return { error };
+    throw error;
   }
 }

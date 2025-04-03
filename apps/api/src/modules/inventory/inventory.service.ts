@@ -122,4 +122,21 @@ export class InventoryService {
       throw new BadRequestException('Could not get user inventory');
     }
   }
+
+  /**
+   * Make an inventory request to fetch a user's inventory
+   */
+  async makeInventoryRequest(userId: User['id'],) {
+    if (await this.prisma.inventoryRequest.findFirst({ where: { userId, completedAt: null } })) {
+      throw new BadRequestException('You already have a pending inventory request.');
+    }
+
+    const request = await this.prisma.inventoryRequest.create({
+      data: {
+        userId,
+      },
+    });
+
+    return !!request;
+  }
 } 

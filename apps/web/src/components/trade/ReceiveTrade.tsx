@@ -70,9 +70,7 @@ export default function ReceiveTrade() {
 
     // Apply sorting if sortBy is provided
     if (sortBy && sortBy.sortFn) {
-      console.log('sorting receive', sortBy.sortFn, sortBy.label, sortBy.id);
       result = [...result].sort(sortBy.sortFn);
-      console.log('result', result);
     }
 
     return result;

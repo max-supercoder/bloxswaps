@@ -12,7 +12,7 @@ export async function GET(request: NextRequest, props: { params: Promise<{ userI
     const { userId } = params;
 
     const response = await fetch(
-      `https://thumbnails.roblox.com/v1/users/avatar-headshot?userIds=${userId}&size=150x150&format=Png&isCircular=false`,
+      `https://thumbnails.roproxy.com/v1/users/avatar-headshot?userIds=${userId}&size=150x150&format=Png&isCircular=false`,
       {
         headers: {
           Accept: 'application/json',

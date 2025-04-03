@@ -1,6 +1,7 @@
 import { Button } from '@heroui/react';
-import { InventoryItem } from '@web/src/app/action.types';
+import { InventoryItem } from '@web/src/@types/api.responses';
 import { useProductsStore } from '@web/src/stores/products';
+import { useTradeStore } from '@web/src/stores/trade';
 import { motion } from 'framer-motion';
 import { MinusIcon, PlusIcon, TrashIcon } from 'lucide-react';
 import { useMemo } from 'react';
@@ -55,20 +56,25 @@ const trashButtonVariants = {
   exit: { opacity: 0, y: 5 },
 };
 
-const QuantityControls = function QuantityControls({
+function QuantityControls({
   quantity,
   onIncrease,
   onDecrease,
+  disabled,
 }: {
   quantity: number;
   onIncrease: () => void;
   onDecrease: () => void;
+  disabled?: boolean;
 }) {
   return (
-    <div className="w-full max-w-[130px] rounded-md flex items-stretch bg-gradient-to-r from-[#191D29] to-[#323A51] outline outline-offset-[0px] outline-[1px] outline-[#323A51] pointer-events-auto h-8">
+    <div
+      className={`w-full max-w-[130px] rounded-md flex items-stretch bg-gradient-to-r from-[#191D29] to-[#323A51] outline outline-offset-[0px] outline-[1px] outline-[#323A51] pointer-events-auto h-8 ${disabled ? 'opacity-50 cursor-not-allowed' : ''}`}
+    >
       <Button
         isIconOnly
         className="h-full aspect-square pointer-events-auto rounded-l-md rounded-r-none flex items-center justify-center min-w-0"
+        isDisabled={disabled}
         variant="light"
         onPress={onDecrease}
       >
@@ -85,6 +91,7 @@ const QuantityControls = function QuantityControls({
       <Button
         isIconOnly
         className="h-full aspect-square pointer-events-auto rounded-l-none rounded-r-md flex items-center justify-center min-w-0"
+        isDisabled={disabled}
         variant="light"
         onPress={onIncrease}
       >
@@ -92,7 +99,7 @@ const QuantityControls = function QuantityControls({
       </Button>
     </div>
   );
-};
+}
 
 interface ItemActionsProps {
   item: InventoryItem;
@@ -102,7 +109,7 @@ interface ItemActionsProps {
   onRemove: () => void;
 }
 
-export default function ItemActions({
+function ItemActions({
   item,
   isRight = false,
   onIncrease,
@@ -110,6 +117,8 @@ export default function ItemActions({
   onRemove,
 }: ItemActionsProps) {
   const { selectedReceiveItems, selectedSendItems } = useProductsStore();
+  const { activeTrade } = useTradeStore();
+  const hasActiveTrade = !!activeTrade;
 
   const selectedItem = useMemo(() => {
     const selectedItems = isRight ? selectedReceiveItems : selectedSendItems;
@@ -131,6 +140,7 @@ export default function ItemActions({
       >
         <div className="flex flex-col w-full items-center justify-center">
           <QuantityControls
+            disabled={hasActiveTrade}
             quantity={selectedItem.quantity}
             onDecrease={onDecrease}
             onIncrease={onIncrease}
@@ -146,7 +156,8 @@ export default function ItemActions({
       >
         <Button
           isIconOnly
-          className="bg-[#EA384D] hover:bg-[#ff3b52] p-1.5 rounded-t-md rounded-b-none pointer-events-auto min-w-0 h-8 w-8 flex items-center justify-center"
+          className={`bg-[#EA384D] hover:bg-[#ff3b52] p-1.5 rounded-t-md rounded-b-none pointer-events-auto min-w-0 h-8 w-8 flex items-center justify-center ${hasActiveTrade ? 'opacity-50 cursor-not-allowed' : ''}`}
+          isDisabled={hasActiveTrade}
           onPress={onRemove}
         >
           <TrashIcon className="w-4 h-4" />
@@ -155,3 +166,5 @@ export default function ItemActions({
     </>
   );
 }
+
+export default ItemActions;

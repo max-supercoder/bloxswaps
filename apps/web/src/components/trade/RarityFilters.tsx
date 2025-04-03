@@ -1,5 +1,5 @@
 import { Accordion, AccordionItem, CheckboxGroup } from '@heroui/react';
-import { ItemRarity } from '@web/src/app/action.types';
+import { ItemRarity } from '@web/src/@types/api.responses';
 import RarityFilterItem from '@web/src/components/trade/RarityFilterItem';
 import { useProductsStore } from '@web/src/stores/products';
 import { useCallback, useEffect, useRef, useState } from 'react';

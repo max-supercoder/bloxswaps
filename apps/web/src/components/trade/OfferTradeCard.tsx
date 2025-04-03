@@ -1,13 +1,14 @@
 import { Accordion, AccordionItem, Button, cn, ScrollShadow } from '@heroui/react';
 import LeftTradeMascot from '@web/public/images/offer-trade-bg.png';
 import RightTradeMascot from '@web/public/images/receive-trade-bg.png';
-import { InventoryItem } from '@web/src/app/action.types';
+import { InventoryItem } from '@web/src/@types/api.responses';
 import ShoppingBag from '@web/src/components/icons/ShoppingBag';
 import Coin from '@web/src/components/icons/svgs/coin.svg';
 import ItemCard from '@web/src/components/item/ItemCard';
 import SearchCard from '@web/src/components/trade/SearchCard';
-import { useSiteInventory, useUserInventory } from '@web/src/hooks/useInventory';
+import { useInventoryStore } from '@web/src/stores/inventory';
 import { useProductsStore } from '@web/src/stores/products';
+import { useTradeStore } from '@web/src/stores/trade';
 import clsx from 'clsx';
 import { animate, AnimatePresence, motion } from 'framer-motion';
 import Image from 'next/image';
@@ -140,21 +141,23 @@ const Counter = React.memo(function Counter({
   );
 });
 
-const ItemCardWrapper = React.memo(({ item, isRight }: { item: CartItem; isRight?: boolean }) => {
-  return (
-    <motion.div
-      key={`${item.itemDetails.displayName}-${item.itemDetails.rarity}`}
-      layout
-      animate="visible"
-      className="h-full w-full"
-      exit="exit"
-      initial="hidden"
-      variants={itemVariants}
-    >
-      <ItemCard isInOffer={true} isRight={isRight} item={item} />
-    </motion.div>
-  );
-});
+const ItemCardWrapper = React.memo(
+  ({ item, isRight, disabled }: { item: CartItem; isRight?: boolean; disabled?: boolean }) => {
+    return (
+      <motion.div
+        key={`${item.itemDetails.displayName}-${item.itemDetails.rarity}`}
+        layout
+        animate="visible"
+        className="h-full w-full"
+        exit="exit"
+        initial="hidden"
+        variants={itemVariants}
+      >
+        <ItemCard disabled={disabled} isInOffer={true} isRight={isRight} item={item} />
+      </motion.div>
+    );
+  }
+);
 ItemCardWrapper.displayName = 'ItemCardWrapper';
 
 const EmptyState = React.memo(function EmptyState({
@@ -261,21 +264,29 @@ const EmptyState = React.memo(function EmptyState({
   );
 });
 
-const ItemsGrid = React.memo(({ items, isRight }: { items: CartItem[]; isRight?: boolean }) => {
-  return (
-    <div className="h-full w-full grid grid-cols-[repeat(auto-fill,minmax(6rem,_1fr))] [grid-auto-rows:8rem] items-center gap-1 justify-center p-2">
-      <AnimatePresence mode="popLayout">
-        {items.map((item) => (
-          <ItemCardWrapper
-            key={`${item.id}-${item.itemDetails.rarity}-cart`}
-            isRight={isRight}
-            item={item}
-          />
-        ))}
-      </AnimatePresence>
-    </div>
-  );
-});
+const ItemsGrid = React.memo(
+  ({ items, isRight, disabled }: { items: CartItem[]; isRight?: boolean; disabled?: boolean }) => {
+    return (
+      <div
+        className={clsx(
+          'h-full w-full grid grid-cols-[repeat(auto-fill,minmax(6rem,_1fr))] [grid-auto-rows:8rem] items-center gap-1 justify-center p-2',
+          disabled && 'opacity-50 cursor-not-allowed pointer-events-none'
+        )}
+      >
+        <AnimatePresence mode="popLayout">
+          {items.map((item) => (
+            <ItemCardWrapper
+              key={`${item.id}-${item.itemDetails.rarity}-cart`}
+              disabled={disabled}
+              isRight={isRight}
+              item={item}
+            />
+          ))}
+        </AnimatePresence>
+      </div>
+    );
+  }
+);
 ItemsGrid.displayName = 'ItemsGrid';
 
 const CartHeader = React.memo(
@@ -351,25 +362,20 @@ export default function OfferTradeCard({
 }) {
   const [activeTab, setActiveTab] = useState(ViewMode.SITE);
 
-  const { data: userInventoryData, isLoading: isLoadingUserInventory } = useUserInventory();
-  const { data: siteInventoryData, isLoading: isLoadingSiteInventory } = useSiteInventory();
-
+  const { activeTrade, fetchActiveTrade } = useTradeStore();
+  const { siteInventory, userInventory } = useInventoryStore();
   const { setAllSendItems, setAllReceiveItems } = useProductsStore();
 
+  // Check if there's an active trade
+  const hasActiveTrade = !!activeTrade;
+
   useEffect(() => {
-    if (!isRight && activeTab === ViewMode.SITE && siteInventoryData) {
-      setAllSendItems(siteInventoryData);
-    } else if (!isRight && activeTab === ViewMode.USER && userInventoryData) {
-      setAllSendItems(userInventoryData);
+    if (!isRight && activeTab === ViewMode.SITE && siteInventory) {
+      setAllSendItems(siteInventory);
+    } else if (!isRight && activeTab === ViewMode.USER && userInventory) {
+      setAllSendItems(userInventory);
     }
-  }, [
-    isRight,
-    activeTab,
-    setAllSendItems,
-    setAllReceiveItems,
-    userInventoryData,
-    siteInventoryData,
-  ]);
+  }, [isRight, activeTab, setAllSendItems, setAllReceiveItems, siteInventory, userInventory]);
 
   const items = useCartItems(!!isRight);
   const clearCart = useClearCart(!!isRight);
@@ -381,8 +387,9 @@ export default function OfferTradeCard({
   }, []);
 
   const handleClearCart = useCallback(() => {
+    if (hasActiveTrade) return; // Don't allow clearing cart during an active trade
     clearCart();
-  }, [clearCart]);
+  }, [clearCart, hasActiveTrade]);
 
   const isEmpty = items.length === 0;
 
@@ -390,11 +397,6 @@ export default function OfferTradeCard({
     () => <CartHeader isRight={isRight} totalQuantity={totalQuantity} totalValue={totalValue} />,
     [totalValue, totalQuantity, isRight]
   );
-
-  const isLoading =
-    (!isRight && activeTab === ViewMode.USER && isLoadingUserInventory) ||
-    (!isRight && activeTab === ViewMode.SITE && isLoadingSiteInventory) ||
-    (isRight && isLoadingUserInventory);
 
   return (
     <div className="w-full overflow-hidden">
@@ -438,20 +440,17 @@ export default function OfferTradeCard({
           >
             <ScrollShadow hideScrollBar className="h-[168px]" offset={10} size={20}>
               <AnimatePresence mode="wait">
-                {isLoading ? (
-                  <div className="flex items-center justify-center h-full w-full">
-                    <div className="animate-pulse text-white">Loading inventory...</div>
-                  </div>
-                ) : isEmpty ? (
+                {isEmpty ? (
                   <EmptyState body={body} isRight={isRight} subtitle={subtitle} title={title} />
                 ) : (
-                  <ItemsGrid isRight={isRight} items={items} />
+                  <ItemsGrid disabled={hasActiveTrade} isRight={isRight} items={items} />
                 )}
               </AnimatePresence>
             </ScrollShadow>
             {items.length > 0 ? (
               <Button
-                className="absolute bottom-0 right-0 w-fit h-7 bg-btn-grad rounded-tl-md rounded-tr-none rounded-bl-none rounded-br-md justify-center items-center flex border-[#fa4257] border-1 shadow-lg hover:shadow-[#D31027] transition-all saturate-0"
+                className={`absolute bottom-0 right-0 w-fit h-7 bg-btn-grad rounded-tl-md rounded-tr-none rounded-bl-none rounded-br-md justify-center items-center flex border-[#fa4257] border-1 shadow-lg hover:shadow-[#D31027] transition-all saturate-0 ${hasActiveTrade ? 'opacity-50 cursor-not-allowed' : ''}`}
+                isDisabled={hasActiveTrade}
                 onPress={handleClearCart}
               >
                 <FaTrash className="text-sm" />

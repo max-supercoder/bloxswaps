@@ -10,7 +10,7 @@ export const BloxswapsToastConfig: ToastOptions = {
         ? 'top-center'
         : 'bottom-right'
       : 'bottom-right',
-  autoClose: 60000,
+  autoClose: 5000,
   theme: 'dark',
   hideProgressBar: false,
   closeOnClick: true,

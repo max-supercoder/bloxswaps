@@ -4,12 +4,12 @@ import { HeroUIProvider } from '@heroui/react';
 import { hydrate, QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { ReactScanInit } from '@web/src/components/ReactScanInit';
 import { Locale } from '@web/src/i18n/request';
-import { AuthMiddleware } from '@web/src/middleware/auth';
+import { AuthMiddleware } from '@web/src/middleware/auth.middleware';
 import '@web/src/styles/toast.css';
 import { AbstractIntlMessages, NextIntlClientProvider } from 'next-intl';
 import { ThemeProvider as NextThemesProvider } from 'next-themes';
 import dynamic from 'next/dynamic';
-import { usePathname, useRouter } from 'next/navigation';
+import { useRouter } from 'next/navigation';
 import { useEffect } from 'react';
 import 'react-toastify/dist/ReactToastify.css';
 
@@ -27,7 +27,6 @@ const queryClient = new QueryClient();
 
 export default function Providers({ children, locale, messages }: ProvidersProps) {
   const router = useRouter();
-  const pathname = usePathname();
 
   useEffect(() => {
     hydrate(queryClient, {

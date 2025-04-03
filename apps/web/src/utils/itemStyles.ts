@@ -1,4 +1,4 @@
-import { ItemRarity } from '@web/src/app/action.types';
+import { ItemRarity } from '@web/src/@types/api.responses';
 
 export interface ItemStyling {
   typeColor: string;
