@@ -6,6 +6,8 @@ import { inventoryService } from '../services/inventory.js';
 import { sendMessage, wsManager } from '../utils/websocket.utils.js';
 import { getAssetThumbnails } from '../../bot-management/socials.js';
 import { ItemDetails } from '../../types/structure.types.js';
+
+
 export const inventoryHandler = {
   /**
    * Set user inventory
@@ -31,22 +33,20 @@ export const inventoryHandler = {
     try {
       const validatedData = BotInventorySchema.parse(data);
 
-      // Convert data to use inGameName directly, since inGameName is unique in ItemDetails
+      // Format the inventory items here in the handler
       const formattedInventory = Object.entries(validatedData.inventory).map(([inGameName, details]) => ({
-        botId: validatedData.id,
-        inGameName: inGameName, // Use inGameName instead of itemDetailsId
+        inGameName,
         quantity: details.quantity
       }));
 
-      // Process each inventory item
-      for (const item of formattedInventory) {
-        await inventoryService.updateBotInventory(item, false); // Use new method that accepts inGameName
-      }
+      // Pass formatted items to service for syncing
+      const result = await inventoryService.syncBotInventory(validatedData.id, formattedInventory);
 
-      // Update total quantities once at the end
-      await inventoryService.updateTotalQuantities();
-
-      return { success: true };
+      return {
+        success: true,
+        updated: result.updated,
+        deleted: result.deleted
+      };
     } catch (error: any) {
       console.error('Failed to sync bot inventory', { error });
       return { success: false, error: error.message };

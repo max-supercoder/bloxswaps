@@ -132,10 +132,10 @@ export class WSManager {
                         }
 
                         case 'sync_bot_inventory': {
-                            const result = await inventoryHandler.syncBotInventory(message);
-                            if (result.success) {
-                                manager.io.emit('bot_inventory_updated', { success: true });
-                            }
+                            await inventoryHandler.syncBotInventory(message);
+                            //if (result.success) {
+                            //    manager.io.emit('bot_inventory_updated', { success: true });
+                            //}
                             break;
                         }
 

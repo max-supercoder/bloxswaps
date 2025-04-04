@@ -155,62 +155,6 @@ export const inventoryService = {
       throw error;
     }
   },
-  /**
-   * Sync bot inventory quantities by inGameName instead of itemDetailsId
-   * @param data Bot inventory data with botId, inGameName, and quantity
-   * @param updateTotals Whether to update total quantities after syncing (defaults to true)
-   * @returns Updated inventory item
-   */
-  updateBotInventory: async (data: BotInventoryData, updateTotals = true) => {
-    try {
-      const updatedItemIds = new Set<string>();
-
-      // First, find the item details by inGameName
-      const itemDetails = await prisma.itemDetails.findUnique({
-        where: { inGameName: data.inGameName },
-        select: { id: true }
-      });
-
-      // If item doesn't exist, log and skip
-      if (!itemDetails) {
-        console.warn(`Item with inGameName ${data.inGameName} not found in database`);
-        return null;
-      }
-
-      // Add the current item's details ID to the updated IDs set
-      updatedItemIds.add(itemDetails.id);
-
-      const result = await prisma.$transaction(async (tx) => {
-        // Use a single upsert operation with the named unique constraint
-        return await tx.botInventory.upsert({
-          where: {
-            botId_itemDetailsId: {
-              botId: data.botId,
-              itemDetailsId: itemDetails.id
-            }
-          },
-          update: {
-            quantity: data.quantity
-          },
-          create: {
-            botId: data.botId,
-            itemDetailsId: itemDetails.id,
-            quantity: data.quantity
-          }
-        });
-      });
-
-      // Update total quantities for the updated item
-      if (updateTotals && updatedItemIds.size > 0) {
-        await inventoryService.updateTotalQuantities(Array.from(updatedItemIds));
-      }
-
-      return result;
-    } catch (error) {
-      console.error('Failed to update bot inventory by inGameName:', error);
-      throw error;
-    }
-  },
 
   /**
    * Get all bots with their inventory details
@@ -282,13 +226,7 @@ export const inventoryService = {
       const user = await userService.getUser(userId);
 
       // Find the most recent pending inventory request
-      const { recentRequest, hasPendingRequest } = await inventoryService.recentInventoryRequest(userId);
-
-      // // If there's no pending request, don't update the inventory
-      // if (!hasPendingRequest) {
-      //   console.error(`[INVENTORY] No pending inventory request for user ${userId}`);
-      //   return { success: false, message: "No pending inventory request" };
-      // }
+      const { recentRequest } = await inventoryService.recentInventoryRequest(userId);
 
       // Update the inventory request to mark it as completed
       if (recentRequest) {
@@ -331,7 +269,7 @@ export const inventoryService = {
       for (const [inGameName, details] of Object.entries(inventory || {})) {
         // Skip if item doesn't exist
         if (!existingItemsMap.has(inGameName)) {
-          console.log(`Skipping non-existent item in user inventory: ${inGameName}`);
+          console.log(`Skipping non-existent item please update item details: ${inGameName}`);
           continue;
         }
 
@@ -432,6 +370,119 @@ export const inventoryService = {
     } catch (error) {
       console.error('Failed to check inventory request status', { error, userId });
       return { recentRequest: null, hasPendingRequest: false };
+    }
+  },
+
+  /**
+   * Sync bot inventory - gets current items, compares with received items, deletes missing items, and updates/creates remaining items
+   * @param botId The bot ID
+   * @param formattedInventory Array of formatted inventory items with botId, inGameName, quantity
+   * @returns Object with counts of updated and deleted items
+   */
+  syncBotInventory: async (botId: string, formattedInventory: BotInventoryData[]) => {
+    try {
+      // Get all current items for this bot
+      const currentBotItems = await prisma.botInventory.findMany({
+        where: { botId },
+        include: {
+          itemDetails: {
+            select: {
+              id: true,
+              inGameName: true
+            }
+          }
+        }
+      });
+
+      // Map to a simpler structure for comparison
+      const mappedItems = currentBotItems.map(item => ({
+        inGameName: item.itemDetails.inGameName,
+        id: item.id,
+        itemDetailsId: item.itemDetailsId,
+        quantity: item.quantity
+      }));
+
+      // Create a set of inGameNames from the received inventory for efficient lookup
+      const receivedItemNames = new Set(formattedInventory.map(item => item.inGameName));
+
+      // Find items that exist in DB but are not in the received inventory
+      const missingItems = mappedItems.filter(item => !receivedItemNames.has(item.inGameName));
+
+      let deletedCount = 0;
+      if (missingItems.length > 0) {
+        // Convert IDs to numbers for Prisma
+        const idsToDelete = missingItems.map(item => Number(item.id));
+
+        // Delete items that are no longer in the inventory
+        if (idsToDelete.length > 0) {
+          const result = await prisma.botInventory.deleteMany({
+            where: {
+              botId,
+              id: {
+                in: idsToDelete
+              }
+            }
+          });
+          deletedCount = result.count;
+          console.log(`Deleted ${deletedCount} items from bot ${botId}`);
+        }
+      }
+
+      // Process all received items - update or create as needed
+      let updatedCount = 0;
+      const updatedItemIds = new Set<string>();
+
+      for (const item of formattedInventory) {
+        // Find the item details by inGameName
+        const itemDetails = await prisma.itemDetails.findUnique({
+          where: { inGameName: item.inGameName },
+          select: { id: true }
+        });
+
+        // If item doesn't exist in ItemDetails, log and skip
+        if (!itemDetails) {
+          console.warn(`Item with inGameName ${item.inGameName} not found in database`);
+          continue;
+        }
+
+        // Add the item's details ID to the updated IDs set
+        updatedItemIds.add(itemDetails.id);
+
+        // Use a single upsert operation to update or create
+        const result = await prisma.botInventory.upsert({
+          where: {
+            botId_itemDetailsId: {
+              botId: botId,
+              itemDetailsId: itemDetails.id
+            }
+          },
+          update: {
+            quantity: item.quantity
+          },
+          create: {
+            botId: botId,
+            itemDetailsId: itemDetails.id,
+            quantity: item.quantity
+          }
+        });
+
+        if (result) updatedCount++;
+      }
+
+      // Update total quantities for all affected items at once
+      if (updatedItemIds.size > 0) {
+        console.log(`Updating total quantities for ${updatedItemIds.size} different items`);
+        await inventoryService.updateTotalQuantities(Array.from(updatedItemIds));
+      }
+
+      console.log(`Inventory sync complete: ${updatedCount} items updated, ${deletedCount} items deleted`);
+      return {
+        updated: updatedCount,
+        deleted: deletedCount
+      };
+    } catch (error) {
+      console.error('Failed to sync bot inventory:', error);
+      throw error;
     }
   },
 };

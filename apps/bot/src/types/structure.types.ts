@@ -69,7 +69,6 @@ export interface Bot {
 
 // Bot inventory database structure (matches Prisma BotInventory model)
 export interface BotInventoryData {
-  botId: string;
   inGameName: string;
   quantity: number;
 }
