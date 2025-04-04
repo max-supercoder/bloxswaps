@@ -106,7 +106,7 @@ model User {
   robloxUserId      String             @unique @map("roblox_user_id")
   robloxUsername    String             @map("roblox_username")
   robloxDisplayName String             @map("roblox_display_name")
-  siteBalance       Decimal @default(0) @map("site_balance") @db.Decimal(1000, 2)
+  siteBalance       Decimal            @default(0) @map("site_balance") @db.Decimal(1000, 2)
   roles             Role[]             @default([])
   Trade             Trade[]
   UserInventory     UserInventory[]
@@ -160,7 +160,7 @@ model ItemDetails {
   image             String
   chroma            Boolean         @default(false)
   year              Int?
-  stockLimit        Int            @map("stock_limit")
+  stockLimit        Int             @map("stock_limit")
   botInventories    BotInventory[]
   tradeItems        TradeItem[]
   prices            Price[]
