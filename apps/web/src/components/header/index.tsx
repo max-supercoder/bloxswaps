@@ -23,7 +23,7 @@ export default function Header(): JSX.Element {
     onOpen: onCodeModalOpen,
     onClose: onCodeModalClose,
   } = useDisclosure();
-  const { isAuthenticated } = useAuthStore();
+  const { user, isAuthenticated } = useAuthStore();
   const [code, setCode] = useState('');
 
   const handleDrawerClose = useCallback(() => {
@@ -75,7 +75,7 @@ export default function Header(): JSX.Element {
               </div>
 
               <div className="flex lg:hidden items-center justify-center">
-                {isAuthenticated && <Balance balance={0} />}
+                {isAuthenticated && <Balance balance={user?.siteBalance || '0'} />}
               </div>
               <button
                 className="!min-w-0 w-fit h-fit p-0 min-[912px]:hidden block"
@@ -106,7 +106,7 @@ export default function Header(): JSX.Element {
           <Logo />
 
           <div className="flex items-center justify-center gap-3">
-            {isAuthenticated && <Balance balance={0} />}
+            {isAuthenticated && <Balance balance={user?.siteBalance || '0'} />}
             <Button
               isIconOnly
               aria-label="close"

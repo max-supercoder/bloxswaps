@@ -15,7 +15,6 @@ import { AnimatePresence, motion } from 'framer-motion';
 import { LogOut, User } from 'lucide-react';
 import { useCallback, useEffect, useMemo } from 'react';
 import { SiRoblox } from 'react-icons/si';
-
 import Balance from './Balance';
 
 // Animation variants
@@ -49,11 +48,12 @@ export default function UserSection() {
   const { isOpen: isLogoutOpen, onOpen: openLogout, onClose: closeLogout } = useDisclosure();
   const { isOpen: isUserMenuOpen, onOpen: openUserMenu, onClose: closeUserMenu } = useDisclosure();
 
-  // Only show the username if it's different from the ID
   const showRealUsername = useMemo(() => {
     if (!user) return false;
     return user.robloxUsername && !user.robloxUsername.startsWith('user_');
   }, [user]);
+
+  console.log(user?.siteBalance);
 
   const handleLogout = useCallback(async () => {
     try {

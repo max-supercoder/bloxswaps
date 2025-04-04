@@ -8,7 +8,7 @@ interface User {
   robloxUsername?: string;
   robloxDisplayName?: string;
   robloxUserId: string;
-  siteBalance: number;
+  siteBalance: string;
   roles?: Role[];
 }
 
@@ -108,6 +108,7 @@ export const useAuthStore = create<AuthState>()(
           const response = await api.post('/auth/login', { username });
 
           const userData = response.data.data.user || {};
+
           const user: IUser = {
             id: userData.id,
             robloxUsername: username,
