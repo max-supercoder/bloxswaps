@@ -7,7 +7,7 @@ import { ConfigModule } from '@nestjs/config';
 import { ScheduleModule } from '@nestjs/schedule';
 import { PriceModule } from './modules/price/price.module';
 import { TradeModule } from './modules/trade/trade.module';
-import { ItemsModule } from './modules/items/items.module';
+import { ItemsModule } from './modules/item/items.module';
 
 @Module({
   imports: [
@@ -20,8 +20,8 @@ import { ItemsModule } from './modules/items/items.module';
     ItemsModule,
   ],
   providers: [
-    { provide: APP_INTERCEPTOR, useClass: ClassSerializerInterceptor },
     { provide: APP_INTERCEPTOR, useClass: ResponseInterceptor },
+    { provide: APP_INTERCEPTOR, useClass: ClassSerializerInterceptor },
   ],
 })
 export class AppModule {}
