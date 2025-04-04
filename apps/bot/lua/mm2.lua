@@ -275,7 +275,7 @@ local function syncInventory(playerName)
 
     -- Process categories - only include weapons (exclude pets)
     for category, items in pairs(inventory) do
-        if category == "Weapons" and type(items) == "table" and items.Owned and items.item ~= "Default Gun" and items.item ~= "Default Knife" then
+        if category == "Weapons" and type(items) == "table" and items.Owned and items.item ~= "DefaultGun" and items.item ~= "DefaultKnife" then
             for item, quantity in pairs(items.Owned) do
                 -- Dictionary format: key is the item's inGameName
                 formattedInventory[item] = {
