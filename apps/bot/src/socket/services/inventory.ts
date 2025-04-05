@@ -302,7 +302,7 @@ export const inventoryService = {
    * @param action The action being performed: 'cancel' (return to available)
    * @returns Object with success status and message
    */
-  updateItemAvailability: async (tradeId: number) => {
+  updateItemAvailability: async (tradeId: string) => {
     try {
       // Get the trade with its items
       const trade = await prisma.trade.findUnique({

@@ -38,7 +38,7 @@ export const tradeHandler = {
     try {
       const { tradeId, status, userId } = TradeCompleteSchema.parse(data);
 
-      await tradeService.updateTradeStatus(Number(tradeId), status);
+      await tradeService.updateTradeStatus(tradeId, status);
 
 
       if (status === 'COMPLETED') {
@@ -75,12 +75,12 @@ export const tradeHandler = {
       }
 
       inventoryService.createInventoryRequest(userId);
-      
+
 
 
       // If trade is cancelled, restore available quantities
       if (status === "CANCELLED") {
-        await inventoryService.updateItemAvailability(Number(tradeId));
+        await inventoryService.updateItemAvailability(tradeId);
       }
       return { success: true };
 
