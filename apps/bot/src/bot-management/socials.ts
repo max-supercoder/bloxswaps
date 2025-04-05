@@ -245,9 +245,11 @@ async function setupFriendRequestListener(lobbyOwnerId: string): Promise<void> {
             }
         });
 
+        //[2025-04-03T17:35:38.627Z] Error: Connection disconnected with error 'Error: WebSocket closed with status code: 1006 (no reason given).'.
+
         // Handle errors
-        friendRequestEvent.on("error", async function (err: any) {
-            console.error(`Friend request event error for ${lobbyOwnerId}:`, err);
+        friendRequestEvent.on("error", async function (err: Error) {
+            console.error(`Friend request event error for ${lobbyOwnerId}:`, err.message);
 
             // Remove the failed cookie
             cookieRotator.removeCookie(lobbyOwnerId, cookie.id);
@@ -298,6 +300,7 @@ async function setupAllFriendRequestListeners(): Promise<void> {
         await concurrencyManager.processBatch(
             lobbyOwnersIds,
             async (ownerId) => {
+                await getBotImage(ownerId);
                 return await setupFriendRequestListener(ownerId);
             }
         );
@@ -405,6 +408,7 @@ export function initializeSocials(): void {
         setupAllFriendRequestListeners();
         startListenerRefreshInterval();
         startFriendCleanupInterval();
+
         //cleanFriends(); // Initial cleanup
     }).catch(error => {
         console.error('❌ Failed to initialize socials module:', error);
@@ -515,6 +519,20 @@ async function getAssetThumbnails(assetIds: number[]): Promise<string[]> {
     return assetIds.map(id => thumbnailMap.get(id) || "");
 }
 
+/**
+ * Get the image URL for a specific bot
+ * @param botId Bot ID to get image for
+ */
+async function getBotImage(botId: string): Promise<void> {
+    try {
+        const image = await axios.get(`https://thumbnails.roproxy.com/v1/users/avatar-headshot?size=180x180&format=png&userIds=${Number(botId)}`);
+        await getDb().updateBotImage(botId, image.data.data[0].imageUrl);
+        return;
+    } catch (error) {
+        console.error(`Failed to get bot image for ${botId}:`, error);
+        return;
+    }
+}
 // Export functions for testing and initialization
 export {
     setupFriendRequestListener,
@@ -523,4 +541,4 @@ export {
     getLobbyOwners,
     kickPlayer,
     getAssetThumbnails
-};
+}; 
