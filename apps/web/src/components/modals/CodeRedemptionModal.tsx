@@ -31,6 +31,7 @@ export default function CodeRedemptionModal({
         closeButton: 'text-white text-2xl font-bold top-4 right-4',
       }}
       isOpen={isOpen}
+      shouldBlockScroll={false}
       onClose={onClose}
     >
       <ModalContent>
