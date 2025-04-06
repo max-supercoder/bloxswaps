@@ -5,11 +5,11 @@ import { DecimalTransform } from 'src/common/decorators/decimalTransform.decorat
 export class PriceResponseDto {
   @Expose()
   @DecimalTransform()
-  sellPrice?: Decimal;
+  sellPrice: Decimal;
   @Expose()
   @DecimalTransform()
-  marketPrice?: Decimal;
+  marketPrice: Decimal;
   @Expose()
   @DecimalTransform()
-  buyPrice?: Decimal;
+  buyPrice: Decimal;
 }

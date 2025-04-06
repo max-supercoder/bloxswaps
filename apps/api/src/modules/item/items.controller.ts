@@ -9,10 +9,8 @@ export class ItemsController {
 
   @Get()
   @Public()
-  @SerializeOptions({ type: ItemResponseDto })
+  @SerializeOptions({ type: ItemResponseDto, ignoreDecorators: true })
   async getItemsWithCurrentPrice() {
-    const results = await this.itemsService.getItemsWithPrices();
-    console.log(results.map((result) => result.prices));
-    return results;
+    return await this.itemsService.getItemsWithPrices();
   }
 }

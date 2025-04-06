@@ -4,19 +4,8 @@ import Decimal from 'decimal.js';
 
 export const DecimalTransform = () => {
   return applyDecorators(
-    Type(() => Decimal),
-    Transform(
-      ({ value }: { value: Decimal }) => {
-        console.log(value);
-        return value.toString();
-      },
-      { toPlainOnly: true }
-    ),
-    Transform(
-      ({ value }) => {
-        return value ? new Decimal(value) : null;
-      },
-      { toClassOnly: true }
-    )
+    Type(() => String),
+    Transform(({ value }: { value: Decimal }) => value.toString(), { toPlainOnly: true }),
+    Transform(({ value }) => (value ? new Decimal(value) : null), { toClassOnly: true })
   );
 };
