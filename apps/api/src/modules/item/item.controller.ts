@@ -1,7 +1,8 @@
-import { ItemsService } from './items.service';
+import { ItemsService } from './item.service';
 import { Public } from '../auth/public.decorator';
 import { ItemResponseDto } from './dto/item-response.dto';
 import { Controller, Get, SerializeOptions } from '@nestjs/common';
+import { plainToInstance, classToPlain } from 'class-transformer';
 
 @Controller('items')
 export class ItemsController {
@@ -9,7 +10,7 @@ export class ItemsController {
 
   @Get()
   @Public()
-  @SerializeOptions({ type: ItemResponseDto, ignoreDecorators: true })
+  @SerializeOptions({ type: ItemResponseDto })
   async getItemsWithCurrentPrice() {
     return await this.itemsService.getItemsWithPrices();
   }

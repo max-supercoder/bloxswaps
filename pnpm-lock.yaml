@@ -151,7 +151,7 @@ importers:
         specifier: ^1.18.1
         version: 1.18.1
       reflect-metadata:
-        specifier: '0.2'
+        specifier: ~0.2.2
         version: 0.2.2
     devDependencies:
       '@nestjs/cli':

@@ -7,7 +7,7 @@ import { ConfigModule } from '@nestjs/config';
 import { ScheduleModule } from '@nestjs/schedule';
 import { PriceModule } from './modules/price/price.module';
 import { TradeModule } from './modules/trade/trade.module';
-import { ItemsModule } from './modules/item/items.module';
+import { ItemsModule } from './modules/item/item.module';
 
 @Module({
   imports: [
