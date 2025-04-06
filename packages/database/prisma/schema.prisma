@@ -126,7 +126,7 @@ model Passphrase {
 model UserInventory {
   id            String      @id @default(cuid())
   itemDetailsId String      @map("item_details_id")
-  item          ItemDetails @relation(fields: [itemDetailsId], references: [id])
+  itemDetails   ItemDetails @relation(fields: [itemDetailsId], references: [id])
   quantity      Int
   User          User        @relation(fields: [userId], references: [robloxUserId])
   userId        String
