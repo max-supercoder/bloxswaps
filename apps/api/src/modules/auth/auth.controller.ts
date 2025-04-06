@@ -7,6 +7,7 @@ import {
   Session,
   Res,
   ValidationPipe,
+  SerializeOptions,
 } from '@nestjs/common';
 import { AuthService } from './auth.service';
 import { UsernameDto } from './dto/username.dto';
@@ -28,18 +29,16 @@ export class AuthController {
 
   @Post('login')
   @Public()
-  async login(
-    @Body(new ValidationPipe()) args: UsernameDto,
-    @Session() session: PartialSession
-  ): Promise<SessionResponseDto> {
+  @SerializeOptions({ type: SessionResponseDto })
+  async login(@Body(new ValidationPipe()) args: UsernameDto, @Session() session: PartialSession) {
     // If the user already has a valid session, just return that don't create another.
-    if (session.user) return new SessionResponseDto(session);
+    if (session.user) return session;
 
     // Otherwise, create a new session and return it.
     const user = await this.authService.verifyLogin(args);
     session.user = user;
     session.expires = session.cookie.expires || undefined;
-    return new SessionResponseDto(session);
+    return session;
   }
 
   @Post('logout')
@@ -56,7 +55,8 @@ export class AuthController {
   }
 
   @Get('session')
+  @SerializeOptions({ type: SessionResponseDto })
   getSession(@Session() session: PartialSession) {
-    return new SessionResponseDto(session);
+    return session;
   }
 }
