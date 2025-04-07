@@ -1,7 +1,7 @@
 import { Bot, ItemDetails, Prisma, Trade, TradeRole, TradeStatus, User } from '@bloxswaps/database';
-import { Decimal } from '@bloxswaps/database/generated/client/runtime/library';
 import { BadRequestException, Injectable, InternalServerErrorException } from '@nestjs/common';
 import { subSeconds } from 'date-fns';
+import Decimal from 'decimal.js';
 import { PricedItemDetails, TradeMap, TradeMapEntry } from 'src/common/types/trade.types';
 import { TRADE_VALIDITY_TIMEOUT } from 'src/constants/trade.constants';
 import { PrismaService } from '../prisma/prisma.service';

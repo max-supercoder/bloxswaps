@@ -144,11 +144,14 @@ importers:
       date-fns:
         specifier: ^4.1.0
         version: 4.1.0
+      decimal.js:
+        specifier: ^10.5.0
+        version: 10.5.0
       express-session:
         specifier: ^1.18.1
         version: 1.18.1
       reflect-metadata:
-        specifier: '0.2'
+        specifier: ~0.2.2
         version: 0.2.2
     devDependencies:
       '@nestjs/cli':

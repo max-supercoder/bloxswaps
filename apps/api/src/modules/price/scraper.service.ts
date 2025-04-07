@@ -1,7 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { Cron, CronExpression } from '@nestjs/schedule';
 import * as cheerio from 'cheerio';
-import { Decimal } from '@bloxswaps/database/generated/client/runtime/library';
+import Decimal from 'decimal.js';
 import { ItemRarity } from '@bloxswaps/database';
 import { PrismaService } from '../prisma/prisma.service';
 import { ITEM_ENDPOINT_DETAILS } from 'src/constants/endpoints.constants';

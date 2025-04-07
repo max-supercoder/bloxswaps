@@ -1,26 +1,20 @@
-import { /*ClassSerializerInterceptor,*/ Controller, Get, Post, Session /*, UseInterceptors*/ } from '@nestjs/common';
+import { Controller, Get, Post, SerializeOptions, Session } from '@nestjs/common';
 import { AuthenticatedSession } from 'src/common/types/session.types';
-import { Public } from '../auth/public.decorator';
-import { InventoryItemDto } from './dto/inventory-item.dto';
+import { InventoryResponseDto } from './dto/inventory-response.dto';
 import { InventoryService } from './inventory.service';
 
 @Controller('inventory')
 export class InventoryController {
-  constructor(private inventoryService: InventoryService) {}
+  constructor(private userInventoryService: InventoryService) {}
 
-  @Public()
+  @Post()
+  async createInventoryRequest(@Session() session: AuthenticatedSession) {
+    await this.userInventoryService.createInventoryRequest(session.user.id);
+  }
+
   @Get()
-  async getSiteInventory(): Promise<InventoryItemDto[]> {
-    return await this.inventoryService.getSiteInventory();
+  @SerializeOptions({ type: InventoryResponseDto })
+  async getUserInventory(@Session() session: AuthenticatedSession) {
+    return await this.userInventoryService.getUserInventory(session.user.id);
   }
-
-  @Get('user')
-  async getUserInventory(@Session() session: AuthenticatedSession): Promise<InventoryItemDto[]> {
-    return await this.inventoryService.getUserInventory(session.user.id);
-  }
-
-  @Post('request')
-  async makeInventoryRequest(@Session() session: AuthenticatedSession): Promise<{ success: boolean }> {
-    return await this.inventoryService.makeInventoryRequest(session.user.id);
-  }
-} 
+}

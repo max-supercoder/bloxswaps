@@ -1,4 +1,14 @@
-import { Body, Controller, Delete, Get, Param, Post, Session, ValidationPipe } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  Delete,
+  Get,
+  Param,
+  Post,
+  SerializeOptions,
+  Session,
+  ValidationPipe,
+} from '@nestjs/common';
 import { AuthenticatedSession } from 'src/common/types/session.types';
 import { TradeResponseDto } from './dto/create-trade-response.dto';
 import { CreateTradeDto } from './dto/create-trade.dto';
@@ -9,10 +19,11 @@ export class TradeController {
   constructor(private tradeService: TradeService) {}
 
   @Post()
+  @SerializeOptions({ type: TradeResponseDto })
   async createTrade(
     @Body(new ValidationPipe()) args: CreateTradeDto,
     @Session() session: AuthenticatedSession
-  ): Promise<TradeResponseDto> {
+  ) {
     return await this.tradeService.createTrade(args, session.user.id);
   }
 
