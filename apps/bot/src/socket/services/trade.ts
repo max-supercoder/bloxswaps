@@ -10,7 +10,7 @@ export const tradeService = {
    * Get a trade by id
    * @param tradeId Trade ID
    */
-  getTradeById: async (tradeId: string) => {
+  getTradeById: async (tradeId: number) => {
     const trade = await prisma.trade.findUnique({
       where: { id: tradeId },
       include: {
@@ -149,7 +149,7 @@ export const tradeService = {
    * @param tradeId - The ID of the trade to update
    * @param status - The new status to set
    */
-  async updateTradeStatus(tradeId: string, status: TradeStatus) {
+  async updateTradeStatus(tradeId: number, status: TradeStatus) {
     try {
       // Simply update the status of the trade
       await prisma.trade.update({
