@@ -122,10 +122,8 @@ function ItemActions({
 
   const selectedItem = useMemo(() => {
     const selectedItems = isRight ? selectedReceiveItems : selectedSendItems;
-    return selectedItems.find(
-      (itm) => itm.itemDetails.displayName === item.itemDetails.displayName
-    );
-  }, [isRight, item.itemDetails.displayName, selectedReceiveItems, selectedSendItems]);
+    return selectedItems.find((itm) => itm.displayName === item.displayName);
+  }, [isRight, item.displayName, selectedReceiveItems, selectedSendItems]);
 
   if (!selectedItem) return null;
 
@@ -141,7 +139,7 @@ function ItemActions({
         <div className="flex flex-col w-full items-center justify-center">
           <QuantityControls
             disabled={hasActiveTrade}
-            quantity={selectedItem.quantity}
+            quantity={selectedItem.selectedQuantity}
             onDecrease={onDecrease}
             onIncrease={onIncrease}
           />
