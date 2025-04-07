@@ -35,9 +35,9 @@ function TradeGridBase(props: TradeGridProps): JSX.Element {
       const endIndex = Math.min(data.length, OVERSCAN * 2);
 
       data.slice(startIndex, endIndex).forEach((item) => {
-        if (item.itemDetails.image) {
+        if (item.image) {
           const img = new Image();
-          img.src = item.itemDetails.image;
+          img.src = item.image;
         }
       });
     };
@@ -62,7 +62,7 @@ function TradeGridBase(props: TradeGridProps): JSX.Element {
         return (
           <div className="h-full w-full">
             <ItemCard
-              key={`${itemData.id}-${itemData.itemDetails.rarity}-${isRight}-grid`}
+              key={`${itemData.id}-${itemData.rarity}-${isRight}-grid`}
               disabled={isLocked}
               isRight={isRight}
               item={itemData}
@@ -74,7 +74,7 @@ function TradeGridBase(props: TradeGridProps): JSX.Element {
       return (
         <div className="h-full w-full">
           <ItemCard
-            key={`${itemData.id}-${itemData.itemDetails.rarity}-${isRight}-grid`}
+            key={`${itemData.id}-${itemData.rarity}-${isRight}-grid`}
             disabled={isLocked}
             isRight={isRight}
             item={itemData}
