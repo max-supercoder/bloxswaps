@@ -38,7 +38,7 @@ export const tradeHandler = {
     try {
       const { tradeId, status, userId } = TradeCompleteSchema.parse(data);
 
-      await tradeService.updateTradeStatus(Number(tradeId), status);
+      await tradeService.updateTradeStatus(tradeId, status);
 
 
       if (status === 'COMPLETED') {
@@ -48,7 +48,7 @@ export const tradeHandler = {
         const balance = user.siteBalance;
 
         // get the items from the trade
-        const trade = await tradeService.getTradeById(Number(tradeId));
+        const trade = await tradeService.getTradeById(tradeId);
 
         // giveItems = user -> site (increases user balance)
         const giveItems = trade?.items.filter(item => item.tradeRole === TradeRole.GIVE);
@@ -80,7 +80,7 @@ export const tradeHandler = {
 
       // If trade is cancelled, restore available quantities
       if (status === "CANCELLED") {
-        await inventoryService.updateItemAvailability(Number(tradeId));
+        await inventoryService.updateItemAvailability(tradeId);
       }
       return { success: true };
 

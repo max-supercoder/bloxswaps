@@ -51,7 +51,7 @@ enum ItemRarity {
 // =========================================
 
 model Trade {
-  id        Int         @id @default(autoincrement())
+  id        String      @id @default(cuid())
   userId    String      @map("user_id")
   user      User        @relation(fields: [userId], references: [id])
   status    TradeStatus @default(IN_PROGRESS)
@@ -67,7 +67,7 @@ model TradeItem {
   tradeRole     TradeRole   @map("trade_role")
   itemDetailsId String      @map("item_details_id")
   itemDetails   ItemDetails @relation(fields: [itemDetailsId], references: [id])
-  tradeId       Int         @map("trade_id")
+  tradeId       String      @map("trade_id")
   Trade         Trade       @relation(fields: [tradeId], references: [id])
   priceId       Int         @map("price_id")
   price         Price       @relation(fields: [priceId], references: [id]) // Will be set when the trade item is created
