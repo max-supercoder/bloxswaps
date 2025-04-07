@@ -27,7 +27,7 @@ export default function MobileFilter({ onOpen, isDrawerOpened, onClose, isRight 
     const highestPrice =
       items.length > 0
         ? items.reduce((max, item) => {
-            const price = item.itemDetails.prices[0]?.sellPrice || 0;
+            const price = item.currentPrices.sellPrice || 0;
             return price > max ? price : max;
           }, 0)
         : 0;

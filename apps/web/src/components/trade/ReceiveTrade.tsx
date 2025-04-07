@@ -33,10 +33,10 @@ export default function ReceiveTrade() {
     if (hasRarityFilter || hasSearchFilter || hasPriceFilter) {
       result = allReceiveItems.filter((item) => {
         // Skip items without proper data
-        if (!item || !item.itemDetails) return false;
+        if (!item) return false;
 
         // Apply rarity filter if active
-        if (hasRarityFilter && !rarity.includes(item.itemDetails.rarity)) {
+        if (hasRarityFilter && !rarity.includes(item.rarity)) {
           return false;
         }
 
@@ -44,9 +44,9 @@ export default function ReceiveTrade() {
         if (hasSearchFilter) {
           // Safely access and normalize search fields
           const query = searchQuery.toLowerCase().trim();
-          const title = (item.itemDetails.displayName || '').toLowerCase();
-          const type = (item.itemDetails.type || '').toLowerCase();
-          const rarity = (item.itemDetails.rarity || '').toLowerCase();
+          const title = (item.displayName || '').toLowerCase();
+          const type = (item.type || '').toLowerCase();
+          const rarity = (item.rarity || '').toLowerCase();
 
           // Check if any field contains the search query
           if (!title.includes(query) && !type.includes(query) && !rarity.includes(query)) {
@@ -55,8 +55,8 @@ export default function ReceiveTrade() {
         }
 
         // Apply price filter if active
-        if (hasPriceFilter && typeof item.itemDetails.prices[0]?.sellPrice === 'number') {
-          const itemPrice = item.itemDetails.prices[0]?.sellPrice;
+        if (hasPriceFilter && typeof item.currentPrices.sellPrice === 'number') {
+          const itemPrice = item.currentPrices.sellPrice;
           // Filter out items outside the price range
           if (itemPrice < price.min || (price.max > 0 && itemPrice > price.max)) {
             return false;
