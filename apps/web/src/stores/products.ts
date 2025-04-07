@@ -2,8 +2,9 @@ import { InventoryItem } from '@web/src/@types/api.responses';
 import Decimal from 'decimal.js';
 import { create } from 'zustand';
 
-interface ItemWithMaxQuantity extends InventoryItem {
+export interface SelectableItem extends InventoryItem {
   maxQuantity: number;
+  selectedQuantity: number;
 }
 
 interface Filter {
@@ -19,13 +20,14 @@ export type SortOption = {
   sortFn: (a: InventoryItem, b: InventoryItem) => number;
 };
 
-export const SORT_OPTIONS: SortOption[] = [
+export const createSortOptions = (isBuyingSide = false): SortOption[] => [
   {
     id: 'price_high',
     label: 'Price: Highest First',
     sortFn: (a, b) => {
-      const priceA = new Decimal(a.itemDetails.prices[0]?.sellPrice ?? 0);
-      const priceB = new Decimal(b.itemDetails.prices[0]?.sellPrice ?? 0);
+      const priceField = isBuyingSide ? 'buyPrice' : 'sellPrice';
+      const priceA = new Decimal(a.currentPrices[priceField] ?? 0);
+      const priceB = new Decimal(b.currentPrices[priceField] ?? 0);
       return priceB.comparedTo(priceA);
     },
   },
@@ -33,29 +35,45 @@ export const SORT_OPTIONS: SortOption[] = [
     id: 'price_low',
     label: 'Price: Lowest First',
     sortFn: (a, b) => {
-      const priceA = new Decimal(a.itemDetails.prices[0]?.sellPrice ?? 0);
-      const priceB = new Decimal(b.itemDetails.prices[0]?.sellPrice ?? 0);
+      const priceField = isBuyingSide ? 'buyPrice' : 'sellPrice';
+      const priceA = new Decimal(a.currentPrices[priceField] ?? 0);
+      const priceB = new Decimal(b.currentPrices[priceField] ?? 0);
       return priceA.comparedTo(priceB);
     },
   },
   {
     id: 'name_asc',
     label: 'Name: A-Z',
-    sortFn: (a, b) =>
-      (a.itemDetails.displayName || '').localeCompare(b.itemDetails.displayName || ''),
+    sortFn: (a, b) => a.displayName.localeCompare(b.displayName),
   },
   {
     id: 'name_desc',
     label: 'Name: Z-A',
-    sortFn: (a, b) =>
-      (b.itemDetails.displayName || '').localeCompare(a.itemDetails.displayName || ''),
+    sortFn: (a, b) => b.displayName.localeCompare(a.displayName),
+  },
+  {
+    id: 'rarity',
+    label: 'Rarity',
+    sortFn: (a, b) => {
+      // You can define a rarity order here if needed
+      return a.rarity.localeCompare(b.rarity);
+    },
+  },
+  {
+    id: 'quantity',
+    label: 'Quantity',
+    sortFn: (a, b) => a.availableQuantity - b.availableQuantity,
   },
 ];
+
+// Default sort options
+export const SORT_OPTIONS = createSortOptions();
 
 // Default sort option
 export const DEFAULT_SORT_OPTION: SortOption = SORT_OPTIONS.at(0) as SortOption;
 
 type ProductsState = {
+  allItems: InventoryItem[];
   allSendItems: InventoryItem[];
   allReceiveItems: InventoryItem[];
 
@@ -63,13 +81,15 @@ type ProductsState = {
     send: Filter;
     receive: Filter;
   };
-  selectedSendItems: ItemWithMaxQuantity[];
-  selectedReceiveItems: ItemWithMaxQuantity[];
+  selectedSendItems: SelectableItem[];
+  selectedReceiveItems: SelectableItem[];
+
+  setAllItems: (items: InventoryItem[]) => void;
   setAllSendItems: (items: InventoryItem[]) => void;
   setAllReceiveItems: (items: InventoryItem[]) => void;
   setFilters: (filters: { send: Filter; receive: Filter }) => void;
-  setSelectedSendItems: (items: ItemWithMaxQuantity[]) => void;
-  setSelectedReceiveItems: (items: ItemWithMaxQuantity[]) => void;
+  setSelectedSendItems: (items: SelectableItem[]) => void;
+  setSelectedReceiveItems: (items: SelectableItem[]) => void;
   removeItemFromSelectedSendItems: (item: InventoryItem) => void;
   removeItemFromSelectedReceiveItems: (item: InventoryItem) => void;
   clearSelectedSendItems: () => void;
@@ -92,7 +112,7 @@ export const useProductsStore = create<ProductsState>((set) => {
     // Find the highest price using Decimal for comparison, then convert to number
     const highestPriceDecimal = items.reduce(
       (maxDecimal, item) => {
-        const currentPriceDecimal = new Decimal(item.itemDetails.prices[0]?.sellPrice ?? 0);
+        const currentPriceDecimal = new Decimal(item.currentPrices.sellPrice ?? 0);
         // Compare Decimals
         return currentPriceDecimal.greaterThan(maxDecimal) ? currentPriceDecimal : maxDecimal;
       },
@@ -107,6 +127,7 @@ export const useProductsStore = create<ProductsState>((set) => {
 
   return {
     // Initial state
+    allItems: [],
     allSendItems: [],
     allReceiveItems: [],
     selectedSendItems: [],
@@ -127,6 +148,7 @@ export const useProductsStore = create<ProductsState>((set) => {
     },
 
     // Setters
+    setAllItems: (items: InventoryItem[]) => set(() => ({ allItems: items })),
     setAllReceiveItems: (items: InventoryItem[]) =>
       set((state) => ({
         allReceiveItems: items,
@@ -146,9 +168,8 @@ export const useProductsStore = create<ProductsState>((set) => {
         allSendItems: items,
       })),
     setFilters: (filters: { send: Filter; receive: Filter }) => set(() => ({ filters })),
-    setSelectedSendItems: (items: ItemWithMaxQuantity[]) =>
-      set(() => ({ selectedSendItems: items })),
-    setSelectedReceiveItems: (items: ItemWithMaxQuantity[]) =>
+    setSelectedSendItems: (items: SelectableItem[]) => set(() => ({ selectedSendItems: items })),
+    setSelectedReceiveItems: (items: SelectableItem[]) =>
       set(() => ({ selectedReceiveItems: items })),
 
     removeItemFromSelectedSendItems: (item) =>
@@ -170,12 +191,12 @@ export const useProductsStore = create<ProductsState>((set) => {
         const existingItem = state.selectedSendItems[index];
         if (index === -1 || !existingItem) return state;
 
-        if (existingItem.quantity > 1) {
+        if (existingItem.availableQuantity > 1) {
           const newItems = [...state.selectedSendItems];
           newItems[index] = {
             ...item,
-            quantity: existingItem.quantity - 1,
-            maxQuantity: item.quantity,
+            maxQuantity: item.availableQuantity,
+            selectedQuantity: existingItem.selectedQuantity - 1,
           };
           return { selectedSendItems: newItems };
         }
@@ -191,12 +212,12 @@ export const useProductsStore = create<ProductsState>((set) => {
         const existingItem = state.selectedReceiveItems[index];
         if (index === -1 || !existingItem) return state;
 
-        if (existingItem.quantity > 1) {
+        if (existingItem.availableQuantity > 1) {
           const newItems = [...state.selectedReceiveItems];
           newItems[index] = {
             ...item,
-            quantity: existingItem.quantity - 1,
-            maxQuantity: item.quantity,
+            selectedQuantity: existingItem.selectedQuantity - 1,
+            maxQuantity: item.availableQuantity,
           };
           return { selectedReceiveItems: newItems };
         }
@@ -210,33 +231,39 @@ export const useProductsStore = create<ProductsState>((set) => {
       set((state) => {
         const index = state.selectedSendItems.findIndex((itm) => itm.id === item.id);
         const existingItem = state.selectedSendItems[index];
-        if (index === -1 || !existingItem || existingItem.quantity >= existingItem.maxQuantity)
-          return state;
+        // No max quantity check for send items, but should there be an overstock limit?
+        if (index === -1 || !existingItem) return state;
 
         const newItems = [...state.selectedSendItems];
         newItems[index] = {
           ...item,
-          maxQuantity: item.quantity,
-          quantity: existingItem.quantity + 1,
+          selectedQuantity: existingItem.selectedQuantity + 1,
+          maxQuantity: item.availableQuantity,
         };
         return { selectedSendItems: newItems };
       }),
 
-    increaseReceiveItemQuantity: (item) =>
+    increaseReceiveItemQuantity: (item) => {
       set((state) => {
         const index = state.selectedReceiveItems.findIndex((itm) => itm.id === item.id);
         const existingItem = state.selectedReceiveItems[index];
-        if (index === -1 || !existingItem || existingItem.quantity >= existingItem.maxQuantity)
+
+        if (
+          index === -1 ||
+          !existingItem ||
+          existingItem.selectedQuantity >= existingItem.maxQuantity
+        )
           return state;
 
         const newItems = [...state.selectedReceiveItems];
         newItems[index] = {
           ...item,
-          maxQuantity: item.quantity,
-          quantity: existingItem.quantity + 1,
+          maxQuantity: item.availableQuantity,
+          selectedQuantity: existingItem.selectedQuantity + 1,
         };
         return { selectedReceiveItems: newItems };
-      }),
+      });
+    },
 
     addSendItem: (item) =>
       set((state) => {
@@ -245,7 +272,7 @@ export const useProductsStore = create<ProductsState>((set) => {
         return {
           selectedSendItems: [
             ...state.selectedSendItems,
-            { ...item, maxQuantity: item.quantity, quantity: 1 },
+            { ...item, maxQuantity: item.availableQuantity, selectedQuantity: 1 },
           ],
         };
       }),
@@ -257,7 +284,7 @@ export const useProductsStore = create<ProductsState>((set) => {
         return {
           selectedReceiveItems: [
             ...state.selectedReceiveItems,
-            { ...item, maxQuantity: item.quantity, quantity: 1 },
+            { ...item, maxQuantity: item.availableQuantity, selectedQuantity: 1 },
           ],
         };
       }),

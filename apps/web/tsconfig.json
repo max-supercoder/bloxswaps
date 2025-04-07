@@ -17,6 +17,9 @@
       ],
       "@packages/database/*": [
         "../../packages/database/src/*"
+      ],
+      "@api/*": [
+        "../../apps/api/src/*"
       ]
     },
     "strictNullChecks": true

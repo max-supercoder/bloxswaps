@@ -1,17 +1,10 @@
-import { UserInventoryResponse } from '@web/src/@types/api.responses';
 import Client from '@web/src/app/(translated)/[locale]/trade/client';
-import { getInventory, getUserInventory } from '@web/src/app/actions';
+import { getItems } from '@web/src/app/actions';
 const Index = async () => {
   try {
-    const siteInventory = await getInventory();
-    let userInventory: UserInventoryResponse = [];
-    try {
-      userInventory = await getUserInventory();
-    } catch (error) {
-      console.error('Error fetching user inventory:', error);
-    }
+    const items = await getItems();
 
-    return <Client inventory={siteInventory || []} userInventory={userInventory || []} />;
+    return <Client inventory={items} />;
   } catch (error) {
     return (
       <div>

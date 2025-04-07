@@ -15,7 +15,7 @@ export const useTradePolling = ({ tradeId, enabled = true }: UseTradePollingProp
   const pollingIntervalRef = useRef<NodeJS.Timeout | null>(null);
   const { setUserInventory } = useInventoryStore();
   const { clearSelectedSendItems, clearSelectedReceiveItems } = useProductsStore();
-  const { setActiveTrade, setActiveBot } = useTradeStore();
+  const { setActiveTrade, setActiveBot, parseTradeItems } = useTradeStore();
   const { setUser } = useAuthStore();
 
   // Function to fetch user inventory
@@ -112,7 +112,11 @@ export const useTradePolling = ({ tradeId, enabled = true }: UseTradePollingProp
       }
       // If trade is still in progress, update the active trade
       else {
-        setActiveTrade(tradeData);
+        const parsedItems = parseTradeItems(tradeData);
+        setActiveTrade({
+          ...tradeData.trade,
+          items: parsedItems,
+        });
         setActiveBot(tradeData.bot);
       }
     } catch (error) {
@@ -126,6 +130,7 @@ export const useTradePolling = ({ tradeId, enabled = true }: UseTradePollingProp
     updateUserBalance,
     setActiveTrade,
     setActiveBot,
+    parseTradeItems,
   ]);
 
   // Start polling when tradeId is available and enabled is true

@@ -2,6 +2,8 @@
 'use server';
 
 import {
+  InventoryItem,
+  ItemResponseApiResponse,
   SiteInventoryApiResponse,
   SiteInventoryResponse,
   UserInventoryApiResponse,
@@ -32,10 +34,20 @@ const getAuthCookies = async () => {
 // Server actions for API requests
 export async function getInventory(): Promise<SiteInventoryResponse> {
   try {
-    const { data } = await serverApi.get<SiteInventoryApiResponse>('inventory');
+    const { data } = await serverApi.get<SiteInventoryApiResponse>('items');
     return data.data;
   } catch (error) {
     console.error('Error fetching inventory:', error);
+    throw error;
+  }
+}
+
+export async function getItems(): Promise<InventoryItem[]> {
+  try {
+    const { data } = await serverApi.get<ItemResponseApiResponse>('items');
+    return data.data;
+  } catch (error) {
+    console.error('Error fetching items:', error);
     throw error;
   }
 }
@@ -53,10 +65,6 @@ export async function getUserInventory(): Promise<UserInventoryResponse> {
 
     // Construct the Cookie header manually
     const cookieHeader = `${sessionCookieName}=${sessionCookieValue}`;
-
-    console.log({
-      cookieHeaderSent: cookieHeader, // Log the exact header being sent
-    });
 
     const { data } = await serverApi.get<UserInventoryApiResponse>('inventory/user', {
       headers: {

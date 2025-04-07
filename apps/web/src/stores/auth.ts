@@ -1,18 +1,10 @@
-import { Role } from '@packages/database/index';
+import { UserResponseDto } from '@api/modules/user/dto/user-response.dto';
 import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
 import api from '../lib/api';
 import { fetchRobloxAvatar } from '../utils/roblox';
-interface User {
-  id: string;
-  robloxUsername?: string;
-  robloxDisplayName?: string;
-  robloxUserId: string;
-  siteBalance: string;
-  roles?: Role[];
-}
 
-interface IUser extends User {
+interface IUser extends UserResponseDto {
   avatar: string;
 }
 
@@ -25,7 +17,7 @@ interface AuthState {
   getPassphrase: (username: string) => Promise<string>;
   verifyLogin: (username: string) => Promise<boolean>;
   logout: () => Promise<void>;
-  setUser: (user: User | null) => void;
+  setUser: (user: UserResponseDto | null) => void;
   clearUser: () => void;
   fetchAvatar: () => Promise<void>;
   setLoading: (isLoading: boolean) => void;

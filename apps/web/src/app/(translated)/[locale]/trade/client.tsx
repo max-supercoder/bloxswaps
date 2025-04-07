@@ -20,23 +20,31 @@ import React, { useEffect, useState } from 'react';
 
 interface ClientProps {
   inventory: InventoryItem[];
-  userInventory: InventoryItem[];
 }
 
 export default function Client(props: ClientProps) {
-  const { inventory, userInventory } = props;
+  const { inventory } = props;
 
-  const { setSiteInventory, setUserInventory } = useInventoryStore();
+  const { setSiteInventory } = useInventoryStore();
   useEffect(() => {
     setSiteInventory(inventory);
-    setUserInventory(userInventory);
-  }, [inventory, userInventory, setSiteInventory, setUserInventory]);
+  }, [inventory, setSiteInventory]);
 
-  const { setAllReceiveItems } = useProductsStore();
+  const { setAllReceiveItems, setAllSendItems, setAllItems } = useProductsStore();
 
   useEffect(() => {
-    setAllReceiveItems(inventory);
-  }, [inventory, setAllReceiveItems]);
+    setAllItems(inventory);
+    setAllReceiveItems(
+      inventory
+        .filter((item) => item.availableQuantity > 0)
+        .filter((item) => item.currentPrices.sellPrice)
+    );
+    setAllSendItems(
+      inventory
+        .filter((item) => item.availableQuantity > 0)
+        .filter((item) => item.currentPrices.buyPrice)
+    );
+  }, [inventory, setAllReceiveItems, setAllSendItems, setAllItems]);
 
   const {
     isOpen: isSendItemsModalOpen,
@@ -115,24 +123,14 @@ export default function Client(props: ClientProps) {
 
   const onStartTrade = () => {
     if (isAuthenticated) {
-      console.log({
-        giveItems: selectedSendItems.map((item) => ({
-          id: item.itemDetails.id,
-          quantity: item.quantity,
-        })),
-        receiveItems: selectedReceiveItems.map((item) => ({
-          id: item.itemDetails.id,
-          quantity: item.quantity,
-        })),
-      });
       createTrade({
         giveItems: selectedSendItems.map((item) => ({
-          id: item.itemDetails.id,
-          quantity: item.quantity,
+          id: item.id,
+          quantity: item.selectedQuantity,
         })),
         receiveItems: selectedReceiveItems.map((item) => ({
-          id: item.itemDetails.id,
-          quantity: item.quantity,
+          id: item.id,
+          quantity: item.selectedQuantity,
         })),
       });
     } else {

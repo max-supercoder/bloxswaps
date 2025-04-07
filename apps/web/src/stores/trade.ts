@@ -1,80 +1,88 @@
 import { TradeRole } from '@packages/database/index';
 import { create } from 'zustand';
-import { BotResponse, TradeWithBotResponse, TradeWithItems } from '../@types/api.responses';
+import { BotResponse, TradeResponse, TradeWithItems } from '../@types/api.responses';
 import { getActiveTrade } from '../lib/api';
-import { fetchRobloxAvatar } from '../utils/roblox';
 import { useAuthStore } from './auth';
-import { useProductsStore } from './products';
+import { SelectableItem, useProductsStore } from './products';
+
+interface ActiveTradeItem extends SelectableItem {
+  tradeRole: TradeRole;
+}
 
 interface TradeStore {
   activeTrade: TradeWithItems | null;
   activeBot: BotResponse | null;
   fetchActiveTrade: () => Promise<void>;
-  setActiveTrade: (trade: TradeWithBotResponse | null) => void;
+  setActiveTrade: (trade: TradeWithItems | null) => void;
   setActiveBot: (bot: BotResponse | null) => Promise<void>;
+  parseTradeItems: (trade: TradeResponse) => ActiveTradeItem[];
 }
 
-export const useTradeStore = create<TradeStore>((set) => ({
+export const useTradeStore = create<TradeStore>((set, get) => ({
   // initial state
   activeTrade: null,
   activeBot: null,
   // actions
   setActiveTrade: (trade) => {
-    console.log({ trade });
-    const receiveItems = trade?.trade?.items
-      .filter((item) => item.tradeRole === TradeRole.RECEIVE)
-      .map((item) => ({
-        ...item,
-        maxQuantity: item.quantity,
-        itemDetails: item.itemDetails,
-        id: String(item.id),
-      }));
-    const sendItems = trade?.trade?.items
-      .filter((item) => item.tradeRole === TradeRole.GIVE)
-      .map((item) => ({
-        ...item,
-        maxQuantity: item.quantity,
-        id: String(item.id),
-      }));
-
-    const productsStore = useProductsStore.getState();
-    productsStore.setSelectedReceiveItems(receiveItems || []);
-    productsStore.setSelectedSendItems(sendItems || []);
-
-    set({ activeTrade: trade?.trade, activeBot: trade?.bot });
+    // The 'trade' object already contains items as ItemResponseDto[] (via InventoryItem alias).
+    // The previous mapping logic was redundant and incorrect.
+    set({ activeTrade: trade }); // Only set the active trade
   },
   setActiveBot: async (bot) => {
-    // Ensure we have the bot data including username and avatar
-    if (bot && !bot.avatar) {
-      // Just set it for now, avatar will be populated asynchronously
+    if (bot) {
       set({ activeBot: bot });
-
-      // Fetch avatar asynchronously with try/catch
-      try {
-        const avatar = await fetchRobloxAvatar(bot.id);
-
-        set((state) => ({
-          activeBot: state.activeBot
-            ? {
-                ...state.activeBot,
-                avatar,
-              }
-            : null,
-        }));
-      } catch (error) {
-        console.error('Failed to fetch avatar', error);
-      }
     } else {
       set({ activeBot: bot });
     }
+  },
+  parseTradeItems: (trade: TradeResponse): ActiveTradeItem[] => {
+    if (!trade.trade.items) return [];
+    const { allItems } = useProductsStore.getState();
+
+    const items = trade.trade.items;
+
+    // Map trade items to SelectableItem structure
+    const selectableItems = items
+      .map((item) => {
+        const itemDetails = allItems.find((i) => i.id === item.itemDetailsId);
+        if (!itemDetails) {
+          return undefined; // Skip if base item details not found
+        }
+        // Create SelectableItem: spread base details, add trade-specific quantities
+        return {
+          ...itemDetails, // Spread properties from ItemResponseDto
+          selectedQuantity: item.quantity, // Quantity from the trade
+          maxQuantity: itemDetails.availableQuantity, // Max quantity in this trade context
+          tradeRole: item.tradeRole,
+        };
+      })
+      .filter((item): item is ActiveTradeItem => !!item); // Filter out undefined items
+
+    return selectableItems;
   },
   fetchActiveTrade: async () => {
     try {
       if (useAuthStore.getState().isAuthenticated) {
         const response = await getActiveTrade();
         if (response) {
+          const tradeItems = get().parseTradeItems(response);
+          const activeTrade = {
+            ...response.trade,
+            items: tradeItems,
+          };
+
+          // set the cart items
+          useProductsStore
+            .getState()
+            .setSelectedSendItems(tradeItems.filter((item) => item.tradeRole === TradeRole.GIVE));
+          useProductsStore
+            .getState()
+            .setSelectedReceiveItems(
+              tradeItems.filter((item) => item.tradeRole === TradeRole.RECEIVE)
+            );
+
           set({
-            activeTrade: response.trade,
+            activeTrade,
             activeBot: response.bot,
           });
         } else {
