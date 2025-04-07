@@ -1,13 +1,12 @@
 import { Accordion, AccordionItem, Button, cn, ScrollShadow } from '@heroui/react';
 import LeftTradeMascot from '@web/public/images/offer-trade-bg.png';
 import RightTradeMascot from '@web/public/images/receive-trade-bg.png';
-import { InventoryItem } from '@web/src/@types/api.responses';
 import ShoppingBag from '@web/src/components/icons/ShoppingBag';
 import Coin from '@web/src/components/icons/svgs/coin.svg';
 import ItemCard from '@web/src/components/item/ItemCard';
 import SearchCard from '@web/src/components/trade/SearchCard';
 import { useInventoryStore } from '@web/src/stores/inventory';
-import { useProductsStore } from '@web/src/stores/products';
+import { SelectableItem, useProductsStore } from '@web/src/stores/products';
 import { useTradeStore } from '@web/src/stores/trade';
 import clsx from 'clsx';
 import { animate, AnimatePresence, motion } from 'framer-motion';
@@ -84,16 +83,14 @@ const useClearCart = (isRight: boolean) => {
   );
 };
 
-interface CartItem extends InventoryItem {
-  maxQuantity: number;
-}
+type CartItem = SelectableItem;
 
 const useCartCalculations = (items: CartItem[]) => {
   const totalValue = useMemo(() => {
     return items.length > 0
       ? items.reduce(
           (acc: number, item: CartItem) =>
-            acc + (item.itemDetails.prices[0]?.sellPrice || 0) * item.quantity,
+            acc + (item.currentPrices.sellPrice || 0) * item.selectedQuantity,
           0
         )
       : 0;
@@ -101,7 +98,7 @@ const useCartCalculations = (items: CartItem[]) => {
 
   const totalQuantity = useMemo(() => {
     return items.length > 0
-      ? items.reduce((acc: number, item: CartItem) => acc + item.quantity, 0)
+      ? items.reduce((acc: number, item: CartItem) => acc + item.selectedQuantity, 0)
       : 0;
   }, [items]);
 
@@ -134,7 +131,7 @@ const Counter = React.memo(function Counter({
   return (
     <div
       ref={nodeRef}
-      className={cn('max-w-[60px] min-w-10', isRight ? 'text-right' : 'text-left')}
+      className={cn('max-w-[70px] min-w-10', isRight ? 'text-right' : 'text-left')}
     >
       0.00
     </div>
@@ -145,7 +142,7 @@ const ItemCardWrapper = React.memo(
   ({ item, isRight, disabled }: { item: CartItem; isRight?: boolean; disabled?: boolean }) => {
     return (
       <motion.div
-        key={`${item.itemDetails.displayName}-${item.itemDetails.rarity}`}
+        key={`${item.displayName}-${item.rarity}`}
         layout
         animate="visible"
         className="h-full w-full"
@@ -276,7 +273,7 @@ const ItemsGrid = React.memo(
         <AnimatePresence mode="popLayout">
           {items.map((item) => (
             <ItemCardWrapper
-              key={`${item.id}-${item.itemDetails.rarity}-cart`}
+              key={`${item.id}-${item.rarity}-cart`}
               disabled={disabled}
               isRight={isRight}
               item={item}
