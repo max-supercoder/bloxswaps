@@ -4,10 +4,11 @@ import Logo from '@web/src/components/icons/Logo';
 import PriceSelector from '@web/src/components/trade/PriceSelector';
 import RarityFilters from '@web/src/components/trade/RarityFilters';
 import { DEFAULT_SORT_OPTION, useProductsStore } from '@web/src/stores/products';
-import { HelpCircle, Loader2 } from 'lucide-react';
+import { useTradeStore } from '@web/src/stores/trade';
+import { AnimatePresence } from 'framer-motion';
+import { HelpCircle } from 'lucide-react';
 import Image from 'next/image';
 import { memo, useMemo } from 'react';
-
 interface IMidFilters {
   startTradeLoading: boolean;
   onStartTrade: () => void;
@@ -15,6 +16,7 @@ interface IMidFilters {
 
 function MidFilters({ onStartTrade, startTradeLoading }: IMidFilters) {
   const { setFilters, allReceiveItems } = useProductsStore();
+  const { activeTrade } = useTradeStore();
 
   // Calculate the highest price from receive items
   const maxPrice = useMemo(() => {
@@ -26,7 +28,7 @@ function MidFilters({ onStartTrade, startTradeLoading }: IMidFilters) {
     const highestPrice =
       allReceiveItems.length > 0
         ? allReceiveItems.reduce((max, item) => {
-            const price = item.itemDetails.prices[0]?.sellPrice || 0;
+            const price = item.currentPrices.sellPrice || 0;
             return price > max ? price : max;
           }, 0)
         : 0;
@@ -68,28 +70,34 @@ function MidFilters({ onStartTrade, startTradeLoading }: IMidFilters) {
         overflow-hidden /* Prevents the container from growing; child can scroll */
       "
     >
-      {/* Decorative radial background */}
-      <div className="absolute bg-custom-radial h-20 w-20 top-0 left-[30%] rounded-full transform rotate-90" />
-
       {/* Inner wrapper: also a flex column, uses full height */}
       <div className="flex flex-col h-full min-h-0">
         {/* Top Section */}
         <div className="flex flex-col gap-2.5 px-4 ">
-          <Button
-            aria-label="start trade"
-            className="w-full bg-btn-grad rounded-md justify-center items-center flex border-[#fa4257] border-1 shadow-lg hover:shadow-[#D31027] transition-all"
-            isLoading={startTradeLoading}
-            onPress={onStartTrade}
-          >
-            {startTradeLoading ? (
-              <Loader2 className="w-4 h-4 animate-spin" />
-            ) : (
-              <>
-                <Logo />
-                <div className="text-white text-[13px] leading-4 font-semibold ">Start Trade</div>
-              </>
-            )}
-          </Button>
+          {!activeTrade ? (
+            <Button
+              aria-label="start trade"
+              className="w-full bg-btn-grad rounded-md justify-center items-center flex border-[#fa4257] border-1 shadow-lg hover:shadow-[#D31027] transition-all"
+              isLoading={startTradeLoading}
+              onPress={onStartTrade}
+            >
+              <AnimatePresence mode="wait">
+                {startTradeLoading ? (
+                  <></>
+                ) : (
+                  <>
+                    <Logo />
+                    <div className="text-white text-[13px] leading-4 font-semibold ">
+                      Start Trade
+                    </div>
+                  </>
+                )}
+              </AnimatePresence>
+            </Button>
+          ) : (
+            <></>
+          )}
+
           <div className="w-full px-[15px] py-2.5 bg-grad-1 shadow-custom rounded-md justify-between items-center flex">
             <div className="flex-col justify-start items-start inline-flex gap-0.5">
               <p className="text-white text-[15px] leading-4 font-bold ">$0.00</p>
