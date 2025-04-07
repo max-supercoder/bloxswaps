@@ -6,6 +6,7 @@ import Coin from '@web/src/components/icons/svgs/coin.svg';
 import { useProductsStore } from '@web/src/stores/products';
 import { useTradeStore } from '@web/src/stores/trade';
 import { getItemCardStylings } from '@web/src/utils/itemStyles';
+import Decimal from 'decimal.js';
 import { AnimatePresence } from 'framer-motion';
 import { LayersIcon } from 'lucide-react';
 import NextImage from 'next/image';
@@ -66,21 +67,28 @@ const CoinIcon = function CoinIcon() {
   );
 };
 
-const ItemPrice = function ItemPrice({ price }: { price: number }) {
+const ItemPrice = function ItemPrice({ price }: { price: string }) {
+  const displayPrice = useMemo(() => {
+    const decimaledPrice = new Decimal(price);
+    if (decimaledPrice.gte(10)) {
+      return decimaledPrice.toFixed(2);
+    } else {
+      return decimaledPrice.toFixed(0);
+    }
+  }, [price]);
+
   return (
     <p className="font-medium text-white text-xs md:text-sm inline-flex items-center gap-0.5 ">
       <CoinIcon />
-      {price.toFixed(2)}
+      {displayPrice}
     </p>
   );
 };
 
-const OfferPrice = function OfferPrice({ price, isRight }: { price: number; isRight: boolean }) {
-  const displayPrice = isRight ? price || 0 : price || 0;
-
+const OfferPrice = function OfferPrice({ price }: { price: string; isRight: boolean }) {
   return (
     <div className="grid gap-0.5 p-1 place-items-start text-start">
-      <ItemPrice price={displayPrice} />
+      <ItemPrice price={price} />
     </div>
   );
 };
@@ -94,12 +102,11 @@ const ItemDetails = function ItemDetails({
 }: {
   type: string;
   title: string;
-  price: number;
+  price: string;
   typeColor: string;
   isRight: boolean;
 }) {
   const titleClassName = useMemo(() => `font-semibold text-white text-xs truncate`, []);
-  const displayPrice = isRight ? price || 0 : price || 0;
 
   return (
     <div className="grid gap-0.5 p-1 place-items-start text-start z-50">
@@ -111,7 +118,7 @@ const ItemDetails = function ItemDetails({
       <h3 className={titleClassName} title={title}>
         {title}
       </h3>
-      <ItemPrice price={displayPrice} />
+      <ItemPrice price={price} />
     </div>
   );
 };
@@ -132,8 +139,8 @@ const ItemCard = memo(function ItemCard({
   disabled = false,
 }: IItemCard) {
   const { gradient, radialGradient, typeColor, glowColors, primaryBg } = useMemo(
-    () => getItemCardStylings(item.itemDetails.rarity),
-    [item.itemDetails.rarity]
+    () => getItemCardStylings(item.rarity),
+    [item.rarity]
   );
 
   const {
@@ -229,11 +236,11 @@ const ItemCard = memo(function ItemCard({
 
   const cardClassName = useMemo(() => {
     const baseClass = `${baseCardStyles.base}`;
-    if (item.itemDetails.chroma) {
+    if (item.chroma) {
       return `${baseClass} bg-[linear-gradient(to_top_right,#D900008C_0%,#E0DA328C_5%,#01D8038C_10%,#00D0DA8C_20%,#3E0FD68C_30%,#DC06E08C_60%,#DC06E026_100%)] rounded-md overflow-hidden hover:cursor-pointer`;
     }
     return `${baseClass} ${gradient} rounded-md overflow-hidden hover:cursor-pointer`;
-  }, [item.itemDetails.chroma, gradient]);
+  }, [item.chroma, gradient]);
 
   const imageClassName = useMemo(
     () =>
@@ -248,29 +255,27 @@ const ItemCard = memo(function ItemCard({
   );
 
   const shouldPrioritize = useMemo(() => {
-    return isInOffer || (!onClick && item.quantity > 0);
-  }, [isInOffer, onClick, item.quantity]);
+    return isInOffer || (!onClick && item.availableQuantity > 0);
+  }, [isInOffer, onClick, item.availableQuantity]);
 
   const isSelected = useMemo(() => {
     const selectedItems = isRight ? selectedReceiveItems : selectedSendItems;
-    return selectedItems.some(
-      (items) => items.itemDetails.displayName === item.itemDetails.displayName
-    );
-  }, [isRight, item.itemDetails.displayName, selectedReceiveItems, selectedSendItems]);
+    return selectedItems.some((items) => items.displayName === item.displayName);
+  }, [isRight, item.displayName, selectedReceiveItems, selectedSendItems]);
 
   const itemPrice = useMemo(() => {
     if (isRight) {
-      return item.itemDetails.prices[0]?.sellPrice || 0;
+      return item.currentPrices.sellPrice || '0';
     } else {
-      return item.itemDetails.prices[0]?.buyPrice || 0;
+      return item.currentPrices.buyPrice || '0';
     }
-  }, [isRight, item.itemDetails.prices]);
+  }, [isRight, item.currentPrices]);
 
   return (
     <div className="relative h-full w-full">
       {isInOffer && <ItemRemoveButton onClick={handleRemoveItem} />}
       <button
-        key={`${item.id}-${item.itemDetails.rarity}`}
+        key={`${item.id}-${item.rarity}`}
         className={cardClassName}
         disabled={disabled}
         tabIndex={0}
@@ -297,12 +302,12 @@ const ItemCard = memo(function ItemCard({
           <div className="relative z-10 flex flex-col h-full w-full">
             <div className="relative w-full h-full flex items-center justify-center">
               <NextImage
-                alt={item.itemDetails.displayName}
+                alt={item.displayName}
                 className={imageClassName}
                 height={100}
                 priority={shouldPrioritize}
                 quality={65}
-                src={item.itemDetails.image.length > 0 ? item.itemDetails.image : fallbackImage}
+                src={item.image.length > 0 ? item.image : fallbackImage}
                 width={100}
               />
             </div>
@@ -312,17 +317,17 @@ const ItemCard = memo(function ItemCard({
               <ItemDetails
                 isRight={isRight}
                 price={itemPrice}
-                title={item.itemDetails.displayName}
-                type={item.itemDetails.type}
+                title={item.displayName}
+                type={item.type}
                 typeColor={typeColor}
               />
             )}
           </div>
           <div className={glowClassName}>
             <ItemGlow
-              key={`${item.itemDetails.displayName}-${item.itemDetails.rarity}`}
+              key={`${item.displayName}-${item.rarity}`}
               colors={
-                item.itemDetails.chroma
+                item.chroma
                   ? [
                       '#D900008C',
                       '#E0DA328C',
@@ -338,7 +343,9 @@ const ItemCard = memo(function ItemCard({
           </div>
         </div>
 
-        <ItemQuantity isInOffer={isInOffer ?? false} quantity={item.quantity} />
+        {isRight ? (
+          <ItemQuantity isInOffer={isInOffer ?? false} quantity={item.availableQuantity} />
+        ) : null}
       </button>
       <AnimatePresence mode="wait">
         {!isInOffer && isSelected && (
