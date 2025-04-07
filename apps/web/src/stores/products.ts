@@ -1,4 +1,5 @@
 import { InventoryItem } from '@web/src/@types/api.responses';
+import Decimal from 'decimal.js';
 import { create } from 'zustand';
 
 interface ItemWithMaxQuantity extends InventoryItem {
@@ -22,14 +23,20 @@ export const SORT_OPTIONS: SortOption[] = [
   {
     id: 'price_high',
     label: 'Price: Highest First',
-    sortFn: (a, b) =>
-      (b.itemDetails.prices[0]?.sellPrice || 0) - (a.itemDetails.prices[0]?.sellPrice || 0),
+    sortFn: (a, b) => {
+      const priceA = new Decimal(a.itemDetails.prices[0]?.sellPrice ?? 0);
+      const priceB = new Decimal(b.itemDetails.prices[0]?.sellPrice ?? 0);
+      return priceB.comparedTo(priceA);
+    },
   },
   {
     id: 'price_low',
     label: 'Price: Lowest First',
-    sortFn: (a, b) =>
-      (a.itemDetails.prices[0]?.sellPrice || 0) - (b.itemDetails.prices[0]?.sellPrice || 0),
+    sortFn: (a, b) => {
+      const priceA = new Decimal(a.itemDetails.prices[0]?.sellPrice ?? 0);
+      const priceB = new Decimal(b.itemDetails.prices[0]?.sellPrice ?? 0);
+      return priceA.comparedTo(priceB);
+    },
   },
   {
     id: 'name_asc',
@@ -82,17 +89,20 @@ export const useProductsStore = create<ProductsState>((set) => {
       return 100; // Default value
     }
 
-    // Find the highest price
-    const highestPrice =
-      items.length > 0
-        ? items.reduce((max, item) => {
-            const price = item.itemDetails.prices[0]?.sellPrice || 0;
-            return price > max ? price : max;
-          }, 0)
-        : 0;
+    // Find the highest price using Decimal for comparison, then convert to number
+    const highestPriceDecimal = items.reduce(
+      (maxDecimal, item) => {
+        const currentPriceDecimal = new Decimal(item.itemDetails.prices[0]?.sellPrice ?? 0);
+        // Compare Decimals
+        return currentPriceDecimal.greaterThan(maxDecimal) ? currentPriceDecimal : maxDecimal;
+      },
+      new Decimal(0) // Initial value as Decimal
+    );
 
-    // Round up to nearest 1 and add a 20% buffer
-    return Math.ceil(highestPrice * 1.2);
+    const highestPriceNumber = highestPriceDecimal.toNumber(); // Convert final Decimal to number
+
+    // Round up to nearest 1 and add a 20% buffer using standard numbers
+    return Math.ceil(highestPriceNumber * 1.2);
   };
 
   return {

@@ -1,4 +1,5 @@
 import { Bot, Trade, TradeItem, TradeRole, User } from '@packages/database/index';
+import { Decimal } from 'decimal.js';
 
 export enum ItemRarity {
   UNIQUE = 'UNIQUE',
@@ -15,9 +16,9 @@ export enum ItemRarity {
 }
 
 export interface Price {
-  buyPrice: number;
-  sellPrice: number;
-  marketPrice: number;
+  buyPrice: Decimal;
+  sellPrice: Decimal;
+  marketPrice: Decimal;
 }
 
 export interface ItemDetails {
@@ -65,7 +66,7 @@ export interface TradeWithBotResponse {
 export type ActiveTradeResponse = TradeWithBotResponse | null;
 
 export type SessionResponse = {
-  user: Omit<User, 'siteBalance'> & { siteBalance: number };
+  user: Omit<User, 'siteBalance'> & { siteBalance: Decimal };
   expires: string; // Convertable to Date
 };
 export type UserInventoryResponse = InventoryItem[];

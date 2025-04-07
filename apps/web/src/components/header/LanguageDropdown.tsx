@@ -19,7 +19,7 @@ export default function LanguageDropdown() {
   };
 
   return (
-    <Dropdown>
+    <Dropdown shouldBlockScroll={false}>
       <DropdownTrigger>
         <Button
           aria-label="Select language"

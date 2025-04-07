@@ -4,7 +4,6 @@ import { useAuthStore } from '@web/src/stores/auth';
 import { useEffect, useRef, useState } from 'react';
 import { getSession } from '../lib/api';
 import { renderToast } from '../utils/toast/renderError';
-
 export function AuthMiddleware({ children }: { children: React.ReactNode }) {
   const { setUser, clearUser, user: currentUser, setLoading } = useAuthStore();
   const sessionCheckedRef = useRef(false);
