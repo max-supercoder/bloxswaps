@@ -54,9 +54,11 @@ const BorderedCard = ({
 const ChooseLobby = ({
   selectedIndex,
   setSelectedIndex,
+  onClose,
 }: {
   selectedIndex: number;
   setSelectedIndex: (value: number) => void;
+  onClose: () => void;
 }) => {
   const [localSelectedIndex, setLocalSelectedIndex] = useState<number>(selectedIndex);
   const { activeBot } = useTradeStore();
@@ -66,7 +68,7 @@ const ChooseLobby = ({
   }, [activeBot]);
 
   const botAvatar = useMemo(() => {
-    return activeBot?.avatar || '';
+    return activeBot?.image || '';
   }, [activeBot]);
 
   const linkCode = useMemo(() => {
@@ -92,6 +94,7 @@ const ChooseLobby = ({
     } else {
       handleAddBot();
     }
+    onClose();
   }, [localSelectedIndex, handleJoinLobby, handleAddBot]);
 
   return (
@@ -105,7 +108,7 @@ const ChooseLobby = ({
           onSelect={() => setLocalSelectedIndex(0)}
         />
         <BorderedCard
-          description="Join through the profile or private servers (Recommended for -13 Players)"
+          description="Join through the profile or private servers"
           icon={botAvatar || Mascot.src}
           isSelected={localSelectedIndex === 1}
           title={`Add ${botName} into Friends`}
@@ -166,7 +169,7 @@ const JoinOrAdd = ({ onBack, onJoin, selectedIndex }: IJoinOrAdd) => {
                 <Avatar
                   alt={activeBot?.name || 'BLOXSWAP_BOT'}
                   className="w-7 h-7 object-cover"
-                  src={activeBot?.avatar || ''}
+                  src={activeBot?.image || ''}
                 />
                 <p className="text-white text-[13px] font-semibold ">
                   {activeBot?.name || 'BLOXSWAP_BOT'}
@@ -246,7 +249,11 @@ const SendItemsModal = function SendItemsModal({
           </Button>
         </div>
         {selectedTab === selectTab.SELECT_TAB ? (
-          <ChooseLobby selectedIndex={selectedTab} setSelectedIndex={setSelectedTab} />
+          <ChooseLobby
+            selectedIndex={selectedTab}
+            setSelectedIndex={setSelectedTab}
+            onClose={onClose}
+          />
         ) : (
           <JoinOrAdd selectedIndex={selectedTab} onBack={handleBack} onJoin={handleJoin} />
         )}
