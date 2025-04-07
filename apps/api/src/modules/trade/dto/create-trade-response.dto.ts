@@ -18,6 +18,9 @@ export class TradeResponseBotDto {
 
   @Expose()
   name: Bot['name'];
+
+  @Expose()
+  image: Bot['image'];
 }
 
 export class TradeResponseDto {

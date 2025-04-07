@@ -7,6 +7,7 @@ import { TRADE_VALIDITY_TIMEOUT } from 'src/constants/trade.constants';
 import { PrismaService } from '../prisma/prisma.service';
 import { TradeResponseDto } from './dto/create-trade-response.dto';
 import { CreateTradeDto, TradeItemDto } from './dto/create-trade.dto';
+import { BaseTradeResponseDto } from './dto/get-trade-response.dto';
 
 @Injectable()
 export class TradeService {
@@ -339,25 +340,21 @@ export class TradeService {
    */
   async getUserTrade(tradeId: Trade['id'], userId: User['id']) {
     try {
-      return await this.prisma.trade.findFirstOrThrow({
+      const trade = await this.prisma.trade.findFirstOrThrow({
         where: {
           id: tradeId,
           userId,
         },
         include: {
-          items: {
-            include: {
-              itemDetails: {
-                include: {
-                  prices: true,
-                },
-              },
-            },
-          },
+          items: true,
         },
       });
+      const tradeBot = await this.getBotForTrade();
+
+      return new BaseTradeResponseDto(trade, tradeBot);
     } catch (e) {
-      throw new BadRequestException('Could not get trade details');
+      console.log({ e });
+      throw new BadRequestException('Could not get trade detail');
     }
   }
 
@@ -365,7 +362,7 @@ export class TradeService {
    * Get active trade for a given user
    */
   async getActiveTrade(userId: User['id']) {
-    return await this.prisma.trade.findFirst({
+    const trade = await this.prisma.trade.findFirst({
       where: {
         userId,
         status: TradeStatus.IN_PROGRESS,
@@ -374,13 +371,12 @@ export class TradeService {
         },
       },
       include: {
-        items: {
-          include: {
-            itemDetails: true,
-          },
-        },
+        items: true,
       },
     });
+    const tradeBot = await this.getBotForTrade();
+
+    return new BaseTradeResponseDto(trade, tradeBot);
   }
 
   /**
@@ -392,7 +388,8 @@ export class TradeService {
         select: {
           name: true,
           id: true,
-          linkCode: true
+          linkCode: true,
+          image: true,
         }
       });
     } catch (e) {
