@@ -5,6 +5,7 @@ import ShoppingBag from '@web/src/components/icons/ShoppingBag';
 import Coin from '@web/src/components/icons/svgs/coin.svg';
 import ItemCard from '@web/src/components/item/ItemCard';
 import SearchCard from '@web/src/components/trade/SearchCard';
+import { InventoryViewMode, useSendInventorySync } from '@web/src/hooks/useSendInventorySync';
 import { useInventoryStore } from '@web/src/stores/inventory';
 import { SelectableItem, useProductsStore } from '@web/src/stores/products';
 import { useTradeStore } from '@web/src/stores/trade';
@@ -85,16 +86,18 @@ const useClearCart = (isRight: boolean) => {
 
 type CartItem = SelectableItem;
 
-const useCartCalculations = (items: CartItem[]) => {
+const useCartCalculations = (items: CartItem[], isRight: boolean) => {
   const totalValue = useMemo(() => {
     return items.length > 0
       ? items.reduce(
           (acc: number, item: CartItem) =>
-            acc + (item.currentPrices.sellPrice || 0) * item.selectedQuantity,
+            isRight
+              ? acc + (item.currentPrices.sellPrice || 0) * item.selectedQuantity
+              : acc + (item.currentPrices.buyPrice || 0) * item.selectedQuantity,
           0
         )
       : 0;
-  }, [items]);
+  }, [items, isRight]);
 
   const totalQuantity = useMemo(() => {
     return items.length > 0
@@ -341,11 +344,6 @@ const CartHeader = React.memo(
 );
 CartHeader.displayName = 'CartHeader';
 
-enum ViewMode {
-  USER = 0,
-  SITE = 1,
-}
-
 export default function OfferTradeCard({
   title,
   subtitle,
@@ -357,27 +355,22 @@ export default function OfferTradeCard({
   body: string;
   isRight?: boolean;
 }) {
-  const [activeTab, setActiveTab] = useState(ViewMode.SITE);
+  const [activeTab, setActiveTab] = useState(InventoryViewMode.SITE);
 
-  const { activeTrade, fetchActiveTrade } = useTradeStore();
+  const { activeTrade } = useTradeStore();
   const { siteInventory, userInventory } = useInventoryStore();
-  const { setAllSendItems, setAllReceiveItems } = useProductsStore();
 
   // Check if there's an active trade
   const hasActiveTrade = !!activeTrade;
 
-  useEffect(() => {
-    if (!isRight && activeTab === ViewMode.SITE && siteInventory) {
-      setAllSendItems(siteInventory);
-    } else if (!isRight && activeTab === ViewMode.USER && userInventory) {
-      setAllSendItems(userInventory);
-    }
-  }, [isRight, activeTab, setAllSendItems, setAllReceiveItems, siteInventory, userInventory]);
+  // Call the custom hook to handle send inventory sync
+  // Pass the necessary props (ensure these are available in scope)
+  useSendInventorySync({ activeTab, siteInventory, userInventory });
 
   const items = useCartItems(!!isRight);
   const clearCart = useClearCart(!!isRight);
 
-  const { totalValue, totalQuantity } = useCartCalculations(items);
+  const { totalValue, totalQuantity } = useCartCalculations(items, isRight);
 
   const handleTabChange = useCallback((index: number) => {
     setActiveTab(index);
