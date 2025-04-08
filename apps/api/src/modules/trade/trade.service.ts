@@ -1,5 +1,5 @@
 import { Bot, ItemDetails, Prisma, Trade, TradeRole, TradeStatus, User } from '@bloxswaps/database';
-import { BadRequestException, Injectable, InternalServerErrorException } from '@nestjs/common';
+import { BadRequestException, Injectable, InternalServerErrorException, NotFoundException } from '@nestjs/common';
 import { subSeconds } from 'date-fns';
 import Decimal from 'decimal.js';
 import { PricedItemDetails, TradeMap, TradeMapEntry } from 'src/common/types/trade.types';
@@ -7,7 +7,7 @@ import { TRADE_VALIDITY_TIMEOUT } from 'src/constants/trade.constants';
 import { PrismaService } from '../prisma/prisma.service';
 import { TradeResponseDto } from './dto/create-trade-response.dto';
 import { CreateTradeDto, TradeItemDto } from './dto/create-trade.dto';
-import { BaseTradeResponseDto } from './dto/get-trade-response.dto';
+import { DetailedTradeResponseDto } from './dto/get-trade-response.dto';
 
 @Injectable()
 export class TradeService {
@@ -351,7 +351,11 @@ export class TradeService {
       });
       const tradeBot = await this.getBotForTrade();
 
-      return new BaseTradeResponseDto(trade, tradeBot);
+      if (!trade) {
+        throw new NotFoundException('Invalid trade');
+      }
+
+      return new DetailedTradeResponseDto(trade, tradeBot);
     } catch (e) {
       console.log({ e });
       throw new BadRequestException('Could not get trade detail');
@@ -376,7 +380,10 @@ export class TradeService {
     });
     const tradeBot = await this.getBotForTrade();
 
-    return new BaseTradeResponseDto(trade, tradeBot);
+    if (!trade) {
+      throw new NotFoundException('Invalid trade');
+    }
+    return new DetailedTradeResponseDto(trade, tradeBot);
   }
 
   /**
