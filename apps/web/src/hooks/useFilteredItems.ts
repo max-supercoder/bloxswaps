@@ -1,4 +1,4 @@
-import { InventoryItem } from '@web/src/@types/api.responses';
+import { InventoryItem, ItemRarity } from '@web/src/@types/api.responses';
 import { SortOption } from '@web/src/stores/products';
 import { useMemo } from 'react';
 
@@ -49,8 +49,14 @@ export function useFilteredItems(
         if (!item) return false;
 
         // Apply rarity filter
-        if (hasRarityFilter && item.rarity && !rarity.includes(item.rarity)) {
-          return false;
+        if (hasRarityFilter && item.rarity) {
+          if (item.chroma) {
+            if (!rarity.includes(ItemRarity.CHROMA)) {
+              return false;
+            }
+          } else {
+            return false;
+          }
         }
         // Apply search filter
         if (hasSearchFilter) {

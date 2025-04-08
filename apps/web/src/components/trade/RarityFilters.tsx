@@ -70,8 +70,13 @@ export default function RarityFilters({ isRight = false }: RarityFiltersProps) {
   const counts: Record<string, number> =
     items.length > 0
       ? items.reduce((acc: Record<string, number>, item) => {
-          const rarity = item.rarity;
-          acc[rarity] = (acc[rarity] || 0) + 1;
+          if (item.chroma) {
+            const rarity = ItemRarity.CHROMA;
+            acc[rarity] = (acc[rarity] || 0) + 1;
+          } else {
+            const rarity = item.rarity;
+            acc[rarity] = (acc[rarity] || 0) + 1;
+          }
           return acc;
         }, {})
       : {};
