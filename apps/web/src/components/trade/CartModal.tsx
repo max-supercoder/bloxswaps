@@ -13,6 +13,7 @@ interface CartModalProps {
   onClose: () => void;
   onOpenChange: () => void;
   onStartTrade: () => void;
+  onCancelTrade: () => void;
 }
 
 const EmptyState = memo(function EmptyState({ message }: { message: string }) {
@@ -56,6 +57,7 @@ const CartModal = function CartModal({
   onClose,
   onOpenChange,
   onStartTrade,
+  onCancelTrade,
 }: CartModalProps) {
   const {
     selectedSendItems,

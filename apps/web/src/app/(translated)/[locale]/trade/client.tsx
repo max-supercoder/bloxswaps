@@ -8,7 +8,7 @@ import ReceiveTrade from '@web/src/components/trade/ReceiveTrade';
 import SendTrade from '@web/src/components/trade/SendTrade';
 import TradeButton from '@web/src/components/trade/TradeButton';
 import TradeTabs from '@web/src/components/trade/TradeTabs';
-import { useCreateTrade } from '@web/src/hooks/useTrade';
+import { useCancelTrade, useCreateTrade } from '@web/src/hooks/useTrade';
 import { useTradePolling } from '@web/src/hooks/useTradePolling';
 import { useAuthStore } from '@web/src/stores/auth';
 import { useInventoryStore } from '@web/src/stores/inventory';
@@ -60,7 +60,7 @@ export default function Client(props: ClientProps) {
 
   const { isAuthenticated } = useAuthStore();
   const { selectedReceiveItems, selectedSendItems } = useProductsStore();
-  const { setActiveBot, activeTrade, fetchActiveTrade } = useTradeStore();
+  const { setActiveBot, activeTrade, fetchActiveTrade, setActiveTrade } = useTradeStore();
 
   // State to track the current trade ID for polling
   const [currentTradeId, setCurrentTradeId] = useState<string | null>(null);
@@ -91,18 +91,18 @@ export default function Client(props: ClientProps) {
     enabled: !!currentTradeId,
   });
 
-  const { mutate: createTrade, isLoading } = useCreateTrade(
-    async (data) => {
+  const { mutate: createTrade, isLoading: isCreateTradeLoading } = useCreateTrade(
+    async (responseData) => {
       // On success
       renderToast(
         'Trade created successfully',
         'Your trade has been created successfully',
         'success'
       );
-      setActiveBot(data.data.bot);
+      setActiveBot(responseData.bot);
 
       // Set the current trade ID for polling
-      setCurrentTradeId(String(data.data.trade.id));
+      setCurrentTradeId(String(responseData.trade.id));
 
       onSendItemsModalOpen();
     },
@@ -121,6 +121,15 @@ export default function Client(props: ClientProps) {
     }
   );
 
+  const { mutate: cancelTrade, isLoading: isCancelTradeLoading } = useCancelTrade(
+    () => {
+      setActiveTrade(null);
+      renderToast('Trade cancelled', 'Your trade has been cancelled', 'success');
+    },
+    (error) => {
+      console.log(error);
+    }
+  );
   const onStartTrade = () => {
     if (isAuthenticated) {
       createTrade({
@@ -138,6 +147,12 @@ export default function Client(props: ClientProps) {
     }
   };
 
+  const onCancelTrade = () => {
+    if (activeTrade) {
+      cancelTrade();
+    }
+  };
+
   return (
     <div className="w-full h-full relative overflow-hidden bg-[#06080DCC] bg-cover scroll-pt-36 ">
       <div className="h-full flex lg:hidden flex-col gap-2 relative">
@@ -151,6 +166,7 @@ export default function Client(props: ClientProps) {
 
         <CartModal
           isOpen={isCartModalOpen}
+          onCancelTrade={onCancelTrade}
           onClose={onCartModalClose}
           onOpenChange={onCartModalOpen}
           onStartTrade={onStartTrade}
@@ -162,7 +178,9 @@ export default function Client(props: ClientProps) {
         <SendTrade />
         {React.createElement(MidFilters, {
           onStartTrade: onStartTrade,
-          startTradeLoading: isLoading,
+          startTradeLoading: isCreateTradeLoading,
+          onCancelTrade: onCancelTrade,
+          cancelTradeLoading: isCancelTradeLoading,
         })}
         <ReceiveTrade />
       </div>
