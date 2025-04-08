@@ -3,7 +3,6 @@
 import {
   Avatar,
   Button,
-  Divider,
   Popover,
   PopoverContent,
   PopoverTrigger,
@@ -164,11 +163,38 @@ export default function UserSection() {
                 variants={containerVariants}
               >
                 <Popover
+                  backdrop="blur"
                   classNames={{
                     content:
-                      'bg-black/10 border border-[#fa4257]/20 shadow-xl rounded-xl z-50 overflow-hidden backdrop-blur-sm p-2',
+                      'bg-black/10 border border-[#fa4257]/20 shadow-xl rounded-xl z-50 overflow-hidden p-2',
+                    backdrop: 'bg-black/50',
                   }}
                   isOpen={isUserMenuOpen}
+                  motionProps={{
+                    variants: {
+                      enter: {
+                        y: 0,
+                        opacity: 1,
+                        scale: 1,
+                        transition: {
+                          duration: 0.2,
+                          ease: 'easeOut',
+                        },
+                      },
+                      exit: {
+                        y: -5,
+                        opacity: 0,
+                        scale: 0.97,
+                        transition: {
+                          duration: 0.15,
+                          ease: 'easeIn',
+                        },
+                      },
+                    },
+                    initial: 'exit',
+                    animate: 'enter',
+                    exit: 'exit',
+                  }}
                   placement="bottom-end"
                   onOpenChange={(open) => (open ? openUserMenu() : closeUserMenu())}
                 >
@@ -245,7 +271,7 @@ export default function UserSection() {
                       {/* Logout option */}
                       <button
                         className="flex items-center gap-2 text-[#fa4257] hover:text-[#fa4257]/80 text-xs py-1.5 transition-colors"
-                        onClick={openLogout}
+                        onClick={handleLogout}
                       >
                         <LogOut className="h-3.5 w-3.5" />
                         <span>Logout</span>
@@ -254,61 +280,8 @@ export default function UserSection() {
                   </PopoverContent>
                 </Popover>
 
-                <motion.div className="flex items-center h-full px-1.5" variants={itemVariants}>
-                  <Divider className="h-4" orientation="vertical" />
-                </motion.div>
-
                 {/* Logout Button with Confirmation */}
-                <motion.div variants={itemVariants}>
-                  <Popover
-                    classNames={{
-                      content:
-                        'bg-black/10 border border-[#fa4257]/20 shadow-xl rounded-xl z-50 overflow-hidden bg-dark/90 p-2',
-                    }}
-                    isOpen={isLogoutOpen}
-                    placement="bottom-end"
-                    onOpenChange={(open) => (open ? openLogout() : closeLogout())}
-                  >
-                    <PopoverTrigger>
-                      <Button
-                        className="min-w-5 w-7 h-7 p-0 flex items-center justify-center text-white hover:opacity-80"
-                        variant="ghost"
-                      >
-                        <LogOut className="h-4 w-4" />
-                      </Button>
-                    </PopoverTrigger>
-                    <PopoverContent>
-                      <motion.div
-                        animate={{ opacity: 1, scale: 1 }}
-                        className="flex flex-col gap-3 relative z-10 px-4 py-3"
-                        initial={{ opacity: 0, scale: 0.95 }}
-                        transition={{ type: 'spring', duration: 0.3 }}
-                      >
-                        <div className="flex items-center gap-2">
-                          <LogOut className="h-3.5 w-3.5 text-[#fa4257]" />
-                          <p className="text-white text-xs font-medium">Confirm Logout</p>
-                        </div>
-
-                        <p className="text-slate-300 text-xs">Are you sure you want to log out?</p>
-
-                        <div className="flex items-center justify-evenly gap-2 mt-0.5">
-                          <Button
-                            className="bg-transparent h-auto text-slate-300 text-xs py-1 px-2 font-medium hover:bg-slate-800 hover:text-white rounded-lg ring-1 ring-[#EA384D]/20"
-                            onPress={closeLogout}
-                          >
-                            Cancel
-                          </Button>
-                          <Button
-                            className="bg-btn-grad hover:opacity-90 text-white text-xs font-medium rounded-lg px-3 py-1 h-auto shadow-sm border-0"
-                            onPress={handleLogout}
-                          >
-                            Logout
-                          </Button>
-                        </div>
-                      </motion.div>
-                    </PopoverContent>
-                  </Popover>
-                </motion.div>
+                <motion.div variants={itemVariants} />
               </motion.div>
             ) : (
               <motion.div
