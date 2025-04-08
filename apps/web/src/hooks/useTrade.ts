@@ -1,20 +1,32 @@
+import { TradeResponseDto } from '@api/modules/trade/dto/create-trade-response.dto';
+import { CreateTradeDto } from '@api/modules/trade/dto/create-trade.dto';
 import { useMutation } from '@tanstack/react-query';
-import api from '../lib/api';
+import { cancelTrade, createTrade } from '../lib/api';
 
-interface TradeItem {
-  id: string;
-  quantity: number;
-}
+export type CreateTradeRequest = InstanceType<typeof CreateTradeDto>;
 
-interface CreateTradeDto {
-  giveItems: TradeItem[];
-  receiveItems: TradeItem[];
-}
-
-export function useCreateTrade(onSuccess: (data: any) => void, onError: (error: Error) => void) {
+export function useCreateTrade(
+  onSuccess: (data: TradeResponseDto) => void,
+  onError: (error: Error) => void
+) {
   return useMutation({
-    mutationFn: async (trade: CreateTradeDto) => {
-      const { data } = await api.post('trades', trade);
+    mutationFn: async (trade: CreateTradeRequest) => {
+      const data = await createTrade(trade);
+      return data;
+    },
+    onSuccess: (data) => {
+      onSuccess(data);
+    },
+    onError: (error) => {
+      onError(error as Error);
+    },
+  });
+}
+
+export function useCancelTrade(onSuccess: (data: any) => void, onError: (error: Error) => void) {
+  return useMutation({
+    mutationFn: async () => {
+      const data = await cancelTrade();
       return data;
     },
     onSuccess: (data) => {

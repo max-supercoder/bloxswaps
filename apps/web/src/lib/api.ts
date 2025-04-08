@@ -7,6 +7,7 @@ import {
   TradeApiResponse,
   UserInventoryApiResponse,
 } from '../@types/api.responses';
+import { CreateTradeRequest } from '../hooks/useTrade';
 
 const api = axios.create({
   baseURL: process.env.NEXT_PUBLIC_API_URL,
@@ -68,6 +69,23 @@ export const makeInventoryRequest = async () => {
       throw new Error(error.response?.data.message || 'Failed to make inventory request');
     }
     throw new Error((error as Error).message || 'Failed to make inventory request');
+  }
+};
+
+export const createTrade = async (trade: CreateTradeRequest) => {
+  try {
+    const response = await api.post<TradeApiResponse>('/trades', trade);
+    return response.data.data;
+  } catch (error) {
+    throw new Error((error as Error).message || 'Failed to create trade');
+  }
+};
+export const cancelTrade = async () => {
+  try {
+    const response = await api.delete(`/trades`);
+    return response.data.data;
+  } catch (error) {
+    throw new Error((error as Error).message || 'Failed to cancel trade');
   }
 };
 
