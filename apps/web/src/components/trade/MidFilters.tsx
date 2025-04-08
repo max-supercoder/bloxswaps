@@ -8,46 +8,26 @@ import { useTradeStore } from '@web/src/stores/trade';
 import { AnimatePresence } from 'framer-motion';
 import { HelpCircle } from 'lucide-react';
 import Image from 'next/image';
-import { memo, useMemo } from 'react';
+import { memo } from 'react';
+
 interface IMidFilters {
   startTradeLoading: boolean;
   onStartTrade: () => void;
 }
 
 function MidFilters({ onStartTrade, startTradeLoading }: IMidFilters) {
-  const { setFilters, allReceiveItems } = useProductsStore();
+  const { setFilters } = useProductsStore();
   const { activeTrade } = useTradeStore();
-
-  // Calculate the highest price from receive items
-  const maxPrice = useMemo(() => {
-    if (!allReceiveItems || allReceiveItems.length === 0) {
-      return 100; // Default if no items
-    }
-
-    // Find the highest price
-    const highestPrice =
-      allReceiveItems.length > 0
-        ? allReceiveItems.reduce((max, item) => {
-            const price = item.currentPrices.sellPrice || 0;
-            return price > max ? price : max;
-          }, 0)
-        : 0;
-
-    // Round up to nearest 1 and add a 20% buffer
-    return Math.ceil(highestPrice * 1.2);
-  }, [allReceiveItems]);
+  const receiveHighestPrice = useProductsStore((state) => state.receiveHighestPrice);
 
   const handleResetFilters = () => {
-    // Get current filters to preserve the send side
     const currentFilters = useProductsStore.getState().filters;
 
     setFilters({
-      // Preserve send filters as we only want to reset receive side
       send: currentFilters.send,
-      // Reset receive filters with proper maxPrice
       receive: {
         rarity: [],
-        price: { min: 0, max: maxPrice },
+        price: { min: 0, max: receiveHighestPrice },
         searchQuery: '',
         sortBy: DEFAULT_SORT_OPTION,
       },
@@ -126,7 +106,7 @@ function MidFilters({ onStartTrade, startTradeLoading }: IMidFilters) {
         </div>
 
         <div className="w-full px-3             mt-4">
-          <PriceSelector highestPrice={maxPrice} isRight={true} />
+          <PriceSelector highestPrice={receiveHighestPrice} isRight={true} />
         </div>
 
         {/* SCROLLABLE AREA for the Rarity Filters */}

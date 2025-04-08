@@ -17,7 +17,7 @@ interface TradeGridProps {
 const OVERSCAN = 20;
 
 // Base component before memoization
-function TradeGridBase(props: TradeGridProps): JSX.Element {
+function TradeGrid(props: TradeGridProps): JSX.Element {
   const { data, isRight = false, animateItems = false, className = '', customFirstItem } = props;
   const { activeTrade } = useTradeStore();
   const isLocked = !!activeTrade; // Lock the grid if there's an active trade
@@ -121,32 +121,7 @@ function TradeGridBase(props: TradeGridProps): JSX.Element {
   );
 }
 
-// Apply memo to prevent unnecessary re-renders
-const TradeGrid = memo(TradeGridBase, (prevProps, nextProps) => {
-  // Deep compare data arrays by length and first few items
-  if (prevProps.data.length !== nextProps.data.length) {
-    return false; // Different lengths mean different data
-  }
-
-  // Compare customFirstItem by reference - this is fine since it should be memoized by parent
-  if (prevProps.customFirstItem !== nextProps.customFirstItem) {
-    return false;
-  }
-
-  // Other props should rarely change, but check them anyway
-  if (
-    prevProps.isRight !== nextProps.isRight ||
-    prevProps.animateItems !== nextProps.animateItems ||
-    prevProps.className !== nextProps.className
-  ) {
-    return false;
-  }
-
-  // If we got here, consider props equal and skip re-render
-  return true;
-});
-
 // Set displayName for debugging
 TradeGrid.displayName = 'TradeGrid';
 
-export default TradeGrid;
+export default memo(TradeGrid);

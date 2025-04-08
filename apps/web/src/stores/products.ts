@@ -1,5 +1,14 @@
 import { InventoryItem } from '@web/src/@types/api.responses';
 import Decimal from 'decimal.js';
+import type { LucideIcon } from 'lucide-react';
+import {
+  ArrowDownAZ,
+  ArrowDownNarrowWide,
+  ArrowUpAZ,
+  ArrowUpNarrowWide,
+  Gem,
+  Package,
+} from 'lucide-react';
 import { create } from 'zustand';
 
 export interface SelectableItem extends InventoryItem {
@@ -18,12 +27,14 @@ export type SortOption = {
   id: string;
   label: string;
   sortFn: (a: InventoryItem, b: InventoryItem) => number;
+  icon?: LucideIcon;
 };
 
 export const createSortOptions = (isBuyingSide = false): SortOption[] => [
   {
     id: 'price_high',
     label: 'Price: Highest First',
+    icon: ArrowUpNarrowWide,
     sortFn: (a, b) => {
       const priceField = isBuyingSide ? 'buyPrice' : 'sellPrice';
       const priceA = new Decimal(a.currentPrices[priceField] ?? 0);
@@ -34,6 +45,7 @@ export const createSortOptions = (isBuyingSide = false): SortOption[] => [
   {
     id: 'price_low',
     label: 'Price: Lowest First',
+    icon: ArrowDownNarrowWide,
     sortFn: (a, b) => {
       const priceField = isBuyingSide ? 'buyPrice' : 'sellPrice';
       const priceA = new Decimal(a.currentPrices[priceField] ?? 0);
@@ -44,24 +56,27 @@ export const createSortOptions = (isBuyingSide = false): SortOption[] => [
   {
     id: 'name_asc',
     label: 'Name: A-Z',
+    icon: ArrowDownAZ,
     sortFn: (a, b) => a.displayName.localeCompare(b.displayName),
   },
   {
     id: 'name_desc',
     label: 'Name: Z-A',
+    icon: ArrowUpAZ,
     sortFn: (a, b) => b.displayName.localeCompare(a.displayName),
   },
   {
     id: 'rarity',
     label: 'Rarity',
+    icon: Gem,
     sortFn: (a, b) => {
-      // You can define a rarity order here if needed
       return a.rarity.localeCompare(b.rarity);
     },
   },
   {
     id: 'quantity',
     label: 'Quantity',
+    icon: Package,
     sortFn: (a, b) => a.availableQuantity - b.availableQuantity,
   },
 ];
@@ -76,6 +91,8 @@ type ProductsState = {
   allItems: InventoryItem[];
   allSendItems: InventoryItem[];
   allReceiveItems: InventoryItem[];
+  sendHighestPrice: number;
+  receiveHighestPrice: number;
 
   filters: {
     send: Filter;
@@ -102,46 +119,41 @@ type ProductsState = {
   addReceiveItem: (item: InventoryItem) => void;
 };
 
+// Define calculateMaxPrice outside the store creation to be reusable
+const calculateMaxPrice = (items: InventoryItem[]) => {
+  if (!items || items.length === 0) {
+    return 100; // Default value
+  }
+  const highestPriceDecimal = items.reduce((maxDecimal, item) => {
+    // Assuming sellPrice determines max, adjust if buyPrice is needed for send side max
+    const currentPriceDecimal = new Decimal(item.currentPrices.sellPrice ?? 0);
+    return currentPriceDecimal.greaterThan(maxDecimal) ? currentPriceDecimal : maxDecimal;
+  }, new Decimal(0));
+  const highestPriceNumber = highestPriceDecimal.toNumber();
+  // Use Math.max with 1 to ensure max price is at least 1 if items exist but prices are 0 or less
+  return Math.max(1, Math.ceil(highestPriceNumber));
+};
+
 export const useProductsStore = create<ProductsState>((set) => {
-  // Calculate initial maximum price
-  const calculateMaxPrice = (items: InventoryItem[]) => {
-    if (!items || items.length === 0) {
-      return 100; // Default value
-    }
-
-    // Find the highest price using Decimal for comparison, then convert to number
-    const highestPriceDecimal = items.reduce(
-      (maxDecimal, item) => {
-        const currentPriceDecimal = new Decimal(item.currentPrices.sellPrice ?? 0);
-        // Compare Decimals
-        return currentPriceDecimal.greaterThan(maxDecimal) ? currentPriceDecimal : maxDecimal;
-      },
-      new Decimal(0) // Initial value as Decimal
-    );
-
-    const highestPriceNumber = highestPriceDecimal.toNumber(); // Convert final Decimal to number
-
-    // Round up to nearest 1 and add a 20% buffer using standard numbers
-    return Math.ceil(highestPriceNumber * 1.2);
-  };
-
   return {
     // Initial state
     allItems: [],
     allSendItems: [],
     allReceiveItems: [],
+    sendHighestPrice: 100, // Initial default
+    receiveHighestPrice: 100, // Initial default
     selectedSendItems: [],
     selectedReceiveItems: [],
     filters: {
       send: {
         rarity: [],
-        price: { min: 0, max: 100 }, // Start with default max
+        price: { min: 0, max: 100 }, // Initialize with default highest
         searchQuery: '',
         sortBy: DEFAULT_SORT_OPTION,
       },
       receive: {
         rarity: [],
-        price: { min: 0, max: 100 }, // Start with default max
+        price: { min: 0, max: 100 }, // Initialize with default highest
         searchQuery: '',
         sortBy: DEFAULT_SORT_OPTION,
       },
@@ -150,23 +162,41 @@ export const useProductsStore = create<ProductsState>((set) => {
     // Setters
     setAllItems: (items: InventoryItem[]) => set(() => ({ allItems: items })),
     setAllReceiveItems: (items: InventoryItem[]) =>
-      set((state) => ({
-        allReceiveItems: items,
-        filters: {
-          ...state.filters,
-          receive: {
-            ...state.filters.receive,
-            price: {
-              ...state.filters.receive.price,
-              max: calculateMaxPrice(items),
+      set((state) => {
+        const newHighestPrice = calculateMaxPrice(items);
+        return {
+          allReceiveItems: items,
+          receiveHighestPrice: newHighestPrice, // Store the calculated highest price
+          filters: {
+            ...state.filters,
+            receive: {
+              ...state.filters.receive,
+              price: {
+                ...state.filters.receive.price,
+                max: newHighestPrice, // Set initial filter max to overall highest
+              },
             },
           },
-        },
-      })),
+        };
+      }),
     setAllSendItems: (items: InventoryItem[]) =>
-      set(() => ({
-        allSendItems: items,
-      })),
+      set((state) => {
+        const newHighestPrice = calculateMaxPrice(items);
+        return {
+          allSendItems: items,
+          sendHighestPrice: newHighestPrice, // Store the calculated highest price
+          filters: {
+            ...state.filters,
+            send: {
+              ...state.filters.send,
+              price: {
+                ...state.filters.send.price,
+                max: newHighestPrice, // Set initial filter max to overall highest
+              },
+            },
+          },
+        };
+      }),
     setFilters: (filters: { send: Filter; receive: Filter }) => set(() => ({ filters })),
     setSelectedSendItems: (items: SelectableItem[]) => set(() => ({ selectedSendItems: items })),
     setSelectedReceiveItems: (items: SelectableItem[]) =>

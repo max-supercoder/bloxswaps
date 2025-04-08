@@ -40,6 +40,8 @@ function SearchCard({ isRight, tabs, activeTab, onTabChange }: Props) {
   const sortBy = useProductsStore((state) =>
     isRight ? state.filters.receive.sortBy : state.filters.send.sortBy
   );
+  // Get the selected icon using PascalCase for JSX
+  const SelectedIcon = sortBy.icon ?? ArrowUpNarrowWideIcon;
 
   // We don't need to subscribe to filters anymore since we use getState()
   const { setFilters } = useProductsStore();
@@ -123,10 +125,15 @@ function SearchCard({ isRight, tabs, activeTab, onTabChange }: Props) {
   );
 
   // Clear search and reset
-  const handleClearSearch = useCallback(() => {
+  const handleResetSide = useCallback(() => {
     setSearchText('');
     updateStoreSearch('');
-  }, [updateStoreSearch]);
+    // default sort
+    const defaultSort = SORT_OPTIONS.find((option) => option.id === 'price_high');
+    if (defaultSort) {
+      updateSortOption(defaultSort);
+    }
+  }, [updateStoreSearch, updateSortOption]);
 
   // Cleanup on unmount
   useEffect(() => {
@@ -195,11 +202,11 @@ function SearchCard({ isRight, tabs, activeTab, onTabChange }: Props) {
             <DropdownTrigger className="hidden min-[912px]:flex">
               <Button
                 aria-label="sort"
-                className="max-w-[12rem] min-w-[36px] min-[1476px]:min-w-[170px] h-full w-fit p-2 bg-gray-900 rounded-none"
+                className="max-w-[12rem] min-w-[36px] min-[1476px]:min-w-[170px] h-full w-fit p-2 bg-gray-900 rounded-none flex items-center gap-2"
                 endContent={
                   <ChevronDown className="min-[1476px]:block hidden" height={15} width={15} />
                 }
-                startContent={<ArrowUpNarrowWideIcon height={15} width={15} />}
+                startContent={<SelectedIcon size={15} />}
               >
                 <p className="min-[1476px]:block hidden text-[11px] leading-3 ">{sortBy.label}</p>
               </Button>
@@ -211,32 +218,33 @@ function SearchCard({ isRight, tabs, activeTab, onTabChange }: Props) {
               selectionMode="single"
               variant="flat"
             >
-              {SORT_OPTIONS.map((option) => (
-                <DropdownItem key={option.id} onPress={() => updateSortOption(option)}>
-                  <div className="flex items-center justify-center gap-2">
-                    <ArrowUpNarrowWideIcon height={15} width={15} />
-                    <p className="text-white text-sm font-medium ">{option.label}</p>
-                  </div>
-                </DropdownItem>
-              ))}
+              {SORT_OPTIONS.map((option) => {
+                // Get icon for item using PascalCase
+                const ItemIcon = option.icon ?? ArrowUpNarrowWideIcon;
+                return (
+                  <DropdownItem key={option.id} onPress={() => updateSortOption(option)}>
+                    <div className="flex items-center justify-start gap-2">
+                      {/* Render item icon using PascalCase */}
+                      <ItemIcon size={15} />
+                      <p className="text-white text-sm font-medium ">{option.label}</p>
+                    </div>
+                  </DropdownItem>
+                );
+              })}
             </DropdownMenu>
           </Dropdown>
           {/* mobile sort button */}
           <Button
             aria-label="sort"
-            className="block min-[912px]:hidden max-w-[12rem] min-w-[36px] min-[1476px]:min-w-[170px] h-full w-fit p-2 bg-gray-900 rounded-none"
-            endContent={
-              <ChevronDown className="min-[1476px]:block hidden" height={15} width={15} />
-            }
-            startContent={<ArrowUpNarrowWideIcon className="h-4 w-4" />}
+            className="min-[912px]:hidden max-w-[12rem] min-w-[36px] h-full w-fit p-2 bg-gray-900 rounded-none flex items-center gap-2"
+            endContent={null}
+            startContent={<SelectedIcon size={15} />}
             onPress={onOpen2}
-          >
-            <p className="min-[1476px]:block hidden text-[11px] leading-3 ">{sortBy.label}</p>
-          </Button>
+          />
           <Button
             aria-label="refresh"
             className="min-w-[37px] h-full p-0 bg-gray-900 rounded-r-md rounded-l-none justify-center items-center flex"
-            onPress={handleClearSearch}
+            onPress={handleResetSide}
           >
             <RefreshCcwIcon className="h-4 w-4" />
           </Button>
