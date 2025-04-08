@@ -260,8 +260,8 @@ const ItemCard = memo(function ItemCard({
 
   const isSelected = useMemo(() => {
     const selectedItems = isRight ? selectedReceiveItems : selectedSendItems;
-    return selectedItems.some((items) => items.displayName === item.displayName);
-  }, [isRight, item.displayName, selectedReceiveItems, selectedSendItems]);
+    return selectedItems.some((items) => items.id === item.id);
+  }, [isRight, item.id, selectedReceiveItems, selectedSendItems]);
 
   const itemPrice = useMemo(() => {
     if (isRight) {
@@ -275,7 +275,7 @@ const ItemCard = memo(function ItemCard({
     <div className="relative h-full w-full">
       {isInOffer && <ItemRemoveButton onClick={handleRemoveItem} />}
       <button
-        key={`${item.id}-${item.rarity}`}
+        key={`${item.id}-${item.rarity}-${item.chroma ? 'chroma' : ''}`}
         className={cardClassName}
         disabled={disabled}
         tabIndex={0}
@@ -325,7 +325,7 @@ const ItemCard = memo(function ItemCard({
           </div>
           <div className={glowClassName}>
             <ItemGlow
-              key={`${item.displayName}-${item.rarity}`}
+              key={`${item.id}-${item.rarity}-${item.chroma ? 'chroma' : ''}`}
               colors={
                 item.chroma
                   ? [
