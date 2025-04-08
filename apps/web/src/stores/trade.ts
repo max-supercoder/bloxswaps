@@ -90,7 +90,8 @@ export const useTradeStore = create<TradeStore>((set, get) => ({
         }
       }
     } catch (error) {
-      console.error('Failed to fetch active trade', error);
+      // Silently failure
+      // console.error('Failed to fetch active trade', error);
     }
   },
 }));
