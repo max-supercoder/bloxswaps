@@ -7,13 +7,13 @@ import {
   Input,
   useDisclosure,
 } from '@heroui/react';
-import FilterIcon from '@web/src/components/icons/svgs/filter.svg';
 import MobileFilter from '@web/src/components/trade/modals/MobileFilter';
 import SortModal from '@web/src/components/trade/modals/SortModal';
 import ToggleBar from '@web/src/components/trade/ToggleBar';
+import { InventoryViewMode, useSendInventorySync } from '@web/src/hooks/useSendInventorySync';
+import { useInventoryStore } from '@web/src/stores/inventory';
 import { SORT_OPTIONS, SortOption, useProductsStore } from '@web/src/stores/products';
 import { ArrowUpNarrowWideIcon, ChevronDown, RefreshCcwIcon, Search } from 'lucide-react';
-import Image from 'next/image';
 import { useCallback, useEffect, useRef, useState } from 'react';
 
 interface Props {
@@ -28,13 +28,23 @@ function SearchCard({ isRight, tabs, activeTab, onTabChange }: Props) {
   const [searchText, setSearchText] = useState('');
   const debounceTimerRef = useRef<NodeJS.Timeout | null>(null);
 
-  const { isOpen, onOpen, onClose } = useDisclosure();
+  const { siteInventory, userInventory } = useInventoryStore();
+
+  const { isOpen: isOpenFilter, onOpen: onOpenFilter, onClose: onCloseFilter } = useDisclosure();
   const {
-    isOpen: isOpen2,
-    onOpenChange: onOpenChange2,
-    onOpen: onOpen2,
-    onClose: onClose2,
+    isOpen: isOpenSort,
+    onOpenChange: onOpenChangeSort,
+    onOpen: onOpenSort,
+    onClose: onCloseSort,
   } = useDisclosure();
+
+  const [view, setView] = useState(InventoryViewMode.SITE);
+
+  useSendInventorySync({ activeTab: view, siteInventory, userInventory });
+
+  const handleTabChange = useCallback((index: number) => {
+    setView(index);
+  }, []);
 
   // Get the current sort option from store
   const sortBy = useProductsStore((state) =>
@@ -167,42 +177,30 @@ function SearchCard({ isRight, tabs, activeTab, onTabChange }: Props) {
         />
 
         <div className="justify-center items-center flex gap-1 h-full">
-          <Button
-            aria-label="filter"
-            className="block min-[912px]:hidden max-w-[12rem] min-w-[36px] h-full w-fit p-2 bg-gray-900 rounded-none"
-            endContent={<ChevronDown className="min-[912px]:block hidden h-4 w-4" />}
-            startContent={
-              <Image
-                alt="filter-icon"
-                className="h-[15px] w-[15px] object-cover m-auto"
-                src={FilterIcon}
-              />
-            }
-            onPress={onOpen}
-          />
           <MobileFilter
-            isDrawerOpened={isOpen}
+            isDrawerOpened={isOpenFilter}
             isRight={isRight}
-            onClose={onClose}
-            onOpen={onOpen}
+            onClose={onCloseFilter}
+            onOpen={onOpenFilter}
           />
           {!isRight && (
-            <div className="w-full h-full hidden min-[1216px]:flex">
-              <ToggleBar activeTab={activeTab} tabs={tabs} onTabChange={onTabChange} />
+            <div className="w-full h-full hidden min-[912px]:flex">
+              <ToggleBar activeTab={view} tabs={tabs} onTabChange={handleTabChange} />
             </div>
           )}
           {/* non-mobile sort */}
           <Dropdown
             classNames={{
-              base: 'hidden min-[912px]:block before:bg-gray-900 ', // change arrow background
+              base: 'min-[912px]:block before:bg-gray-900 ', // change arrow background
               content:
                 'p-1 border border-[hsl(240,5%,26%)] rounded-lg bg-gray-900 w-full  min-w-[150px]',
+              trigger: 'hidden min-[912px]:flex',
             }}
           >
             <DropdownTrigger className="hidden min-[912px]:flex">
               <Button
                 aria-label="sort"
-                className="max-w-[12rem] min-w-[36px] min-[1476px]:min-w-[170px] h-full w-fit p-2 bg-gray-900 rounded-none flex items-center gap-2"
+                className="max-w-[12rem] min-w-[36px] min-[1476px]:min-w-[170px] h-full w-fit p-2 bg-gray-900 rounded-none items-center gap-2"
                 endContent={
                   <ChevronDown className="min-[1476px]:block hidden" height={15} width={15} />
                 }
@@ -233,13 +231,22 @@ function SearchCard({ isRight, tabs, activeTab, onTabChange }: Props) {
               })}
             </DropdownMenu>
           </Dropdown>
+          {/* mobile toggle button */}
+          {!isRight ? (
+            <ToggleBar
+              activeTab={view}
+              className="flex min-[912px]:hidden"
+              tabs={tabs}
+              onTabChange={handleTabChange}
+            />
+          ) : null}
           {/* mobile sort button */}
           <Button
             aria-label="sort"
             className="min-[912px]:hidden max-w-[12rem] min-w-[36px] h-full w-fit p-2 bg-gray-900 rounded-none flex items-center gap-2"
             endContent={null}
             startContent={<SelectedIcon size={15} />}
-            onPress={onOpen2}
+            onPress={onOpenSort}
           />
           <Button
             aria-label="refresh"
@@ -251,12 +258,12 @@ function SearchCard({ isRight, tabs, activeTab, onTabChange }: Props) {
         </div>
       </div>
       <SortModal
-        isDrawerOpened={isOpen2}
+        isDrawerOpened={isOpenSort}
         isRight={isRight}
         selectedSortId={sortBy.id}
         sortOptions={SORT_OPTIONS}
-        onClose={onClose2}
-        onOpenChange={onOpenChange2}
+        onClose={onCloseSort}
+        onOpenChange={onOpenChangeSort}
         onSortChange={updateSortOption}
       />
     </>
