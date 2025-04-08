@@ -3,6 +3,7 @@
 import fallbackImage from '@web/public/images/fallbackItemImage.png';
 import { InventoryItem } from '@web/src/@types/api.responses';
 import Coin from '@web/src/components/icons/svgs/coin.svg';
+import { abbreviatePrice } from '@web/src/lib/utils';
 import { useProductsStore } from '@web/src/stores/products';
 import { useTradeStore } from '@web/src/stores/trade';
 import { getItemCardStylings } from '@web/src/utils/itemStyles';
@@ -55,25 +56,19 @@ const ItemQuantity = function ItemQuantity({
 
 const CoinIcon = function CoinIcon() {
   return (
-    <NextImage
-      alt="coin"
-      height={14}
-      loading="eager"
-      priority={true}
-      src={Coin}
-      unoptimized={true}
-      width={14}
-    />
+    <NextImage alt="coin" height={14} priority={false} src={Coin} unoptimized={true} width={14} />
   );
 };
 
 const ItemPrice = function ItemPrice({ price }: { price: string }) {
   const displayPrice = useMemo(() => {
-    const decimaledPrice = new Decimal(price);
-    if (decimaledPrice.gte(10)) {
-      return decimaledPrice.toFixed(2);
+    const decimalPrice = new Decimal(price);
+    if (decimalPrice.gte(1000)) {
+      return abbreviatePrice(price);
+    } else if (decimalPrice.gte(1)) {
+      return decimalPrice.toFixed(1);
     } else {
-      return decimaledPrice.toFixed(0);
+      return decimalPrice.toFixed(0);
     }
   }, [price]);
 
