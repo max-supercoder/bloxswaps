@@ -32,7 +32,7 @@ export class TradeItemDto {
 export class CreateTradeDto {
   @ValidateIf((o) => !o.giveItems?.length && !o.receiveItems?.length)
   @IsDefined({ message: 'At least one item is required in a trade' })
-  protected readonly hasOneItem: undefined;
+  protected readonly hasOneItem?: undefined;
 
   //The items the user gives us
   @Expose()
