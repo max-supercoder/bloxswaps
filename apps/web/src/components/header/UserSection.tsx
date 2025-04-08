@@ -53,8 +53,6 @@ export default function UserSection() {
     return user.robloxUsername && !user.robloxUsername.startsWith('user_');
   }, [user]);
 
-  console.log(user?.siteBalance);
-
   const handleLogout = useCallback(async () => {
     try {
       await logout();
@@ -154,7 +152,7 @@ export default function UserSection() {
                 initial={{ opacity: 0, x: 20 }}
                 transition={{ type: 'spring', stiffness: 300, damping: 25 }}
               >
-                <Balance balance={user.siteBalance} />
+                <Balance balance={user.siteBalance.toString()} />
               </motion.div>
             )}
 
