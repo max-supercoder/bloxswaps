@@ -1,5 +1,5 @@
 import { ItemResponseDto } from '@api/modules/item/dto/item-response.dto';
-import { BaseTradeResponseDto } from '@api/modules/trade/dto/get-trade-response.dto';
+import { DetailedTradeResponseDto } from '@api/modules/trade/dto/get-trade-response.dto';
 import { Bot, Trade, User } from '@packages/database/index';
 import { Decimal } from 'decimal.js';
 
@@ -59,7 +59,7 @@ export type UserInventoryResponse = InventoryItem[];
 
 export type SiteInventoryResponse = InventoryItem[];
 
-export type TradeResponse = BaseTradeResponseDto;
+export type TradeResponse = DetailedTradeResponseDto;
 
 export type InventoryRequestResponse = {
   success: boolean;
