@@ -42,9 +42,10 @@ const SearchInput = ({ searchText, handleSearchChange }: SearchInputProps) => (
   <Input
     className="!border-transparent !focus:border-transparent !focus:ring-0"
     classNames={{
-      base: 'h-full w-full max-h-full bg-[#111827] rounded-l-md rounded-r-none justify-start items-center gap-2.5 flex overflow-hidden',
+      base: 'h-full w-full max-h-full bg-[#111827] rounded-l-md rounded-r-none justify-start items-center gap-2.5 flex overflow-visible',
       mainWrapper: 'h-full w-full',
-      inputWrapper: 'h-full w-full rounded-md p-0',
+      inputWrapper:
+        'h-full w-full rounded-md p-0 data-[focus]:ring-1 data-[focus]:ring-[#ea384d]/50 ring-offset-2 ring-offset-[#111827]',
       input:
         'h-full text-[11px] placeholder:text-[11px] px-1 placeholder:leading-3 leading-3 !outline-none! border-transparent !focus:border-transparent !focus:ring-0 !border-0 placeholder:text-white',
     }}
