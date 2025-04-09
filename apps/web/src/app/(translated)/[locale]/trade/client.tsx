@@ -8,6 +8,7 @@ import ReceiveTrade from '@web/src/components/trade/ReceiveTrade';
 import SendTrade from '@web/src/components/trade/SendTrade';
 import TradeButton from '@web/src/components/trade/TradeButton';
 import TradeTabs from '@web/src/components/trade/TradeTabs';
+import { useFetchUserInventory } from '@web/src/hooks/useInventory';
 import { useCancelTrade, useCreateTrade } from '@web/src/hooks/useTrade';
 import { useTradePolling } from '@web/src/hooks/useTradePolling';
 import { useAuthStore } from '@web/src/stores/auth';
@@ -25,7 +26,7 @@ interface ClientProps {
 export default function Client(props: ClientProps) {
   const { inventory } = props;
 
-  const { setSiteInventory } = useInventoryStore();
+  const { setSiteInventory, setUserInventory } = useInventoryStore();
   useEffect(() => {
     setSiteInventory(inventory);
   }, [inventory, setSiteInventory]);
@@ -64,6 +65,14 @@ export default function Client(props: ClientProps) {
 
   // State to track the current trade ID for polling
   const [currentTradeId, setCurrentTradeId] = useState<string | null>(null);
+
+  //Fetch the user inventory on component mount
+  const { data: userInventory } = useFetchUserInventory();
+  useEffect(() => {
+    if (userInventory) {
+      setUserInventory(userInventory);
+    }
+  }, [userInventory, setUserInventory]);
 
   // Fetch active trade on component mount
   useEffect(() => {

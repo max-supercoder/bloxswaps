@@ -1,9 +1,8 @@
 import axios, { isAxiosError } from 'axios';
 import {
   ActiveTradeApiResponse,
-  InventoryRequestResponse,
+  InventoryRequestApiResponse,
   SessionApiResponse,
-  SiteInventoryApiResponse,
   TradeApiResponse,
   UserInventoryApiResponse,
 } from '../@types/api.responses';
@@ -43,19 +42,10 @@ export const getSession = async () => {
 
 export const getUserInventory = async () => {
   try {
-    const response = await api.get<UserInventoryApiResponse>('/inventory/user');
+    const response = await api.get<UserInventoryApiResponse>('/inventory');
     return response.data.data;
   } catch (error) {
     throw handleError(error, 'Failed to fetch user inventory');
-  }
-};
-
-export const getSiteInventory = async () => {
-  try {
-    const response = await api.get<SiteInventoryApiResponse>('/inventory');
-    return response.data.data;
-  } catch (error) {
-    throw handleError(error, 'Failed to fetch site inventory');
   }
 };
 
@@ -70,7 +60,7 @@ export const getTrade = async (tradeId: string) => {
 
 export const makeInventoryRequest = async () => {
   try {
-    const response = await api.post<InventoryRequestResponse>('/inventory/request');
+    const response = await api.post<InventoryRequestApiResponse>('/inventory');
     return response.data.data;
   } catch (error) {
     throw handleError(error, 'Failed to make inventory request');

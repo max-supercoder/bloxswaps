@@ -1,22 +1,40 @@
+import { InventoryRequestResponseDto } from '@api/modules/inventory/dto/inventory-request-response.dto';
 import { useMutation, useQuery } from '@tanstack/react-query';
-import { getSiteInventory, getUserInventory, makeInventoryRequest } from '../lib/api';
+import { getUserInventory, makeInventoryRequest } from '../lib/api';
 import { useAuthStore } from '../stores/auth';
-
+import { useProductsStore } from '../stores/products';
 export function useFetchUserInventory() {
   return useQuery({
     queryKey: ['userInventory'],
     queryFn: async () => {
       const authStore = useAuthStore.getState();
+      const { allItems } = useProductsStore.getState();
+
       const { isAuthenticated, isLoading } = authStore;
       console.log(`Calling useUserInventory`);
       try {
         if (!isAuthenticated || isLoading) {
           return [];
         }
-        const userInventory = await getUserInventory();
-        if (!userInventory) {
+        const fetchedUserInventory = await getUserInventory();
+        if (!fetchedUserInventory) {
           throw new Error('Failed to fetch user inventory');
         }
+        const userInventory = fetchedUserInventory
+          .map((item) => {
+            const itemData = allItems.find((i) => i.id === item.itemDetails.id);
+            if (!itemData) return null;
+
+            console.log({
+              ...item,
+              ...itemData,
+            });
+            return {
+              ...item,
+              ...itemData,
+            };
+          })
+          .filter((item) => item !== null);
         return userInventory;
       } catch (error) {
         throw new Error((error as Error).message || 'Failed to fetch user inventory');
@@ -27,28 +45,8 @@ export function useFetchUserInventory() {
   });
 }
 
-export function useFetchSiteInventory() {
-  return useQuery({
-    queryKey: ['siteInventory'],
-    queryFn: async () => {
-      try {
-        const siteInventory = await getSiteInventory();
-
-        if (!siteInventory) {
-          throw new Error('Failed to fetch site inventory');
-        }
-        return siteInventory;
-      } catch (error) {
-        throw new Error('Failed to fetch site inventory');
-      }
-    },
-    retry: 1,
-    refetchOnWindowFocus: false,
-  });
-}
-
 export function useMakeInventoryRequest(
-  onSuccess: (data: any) => void,
+  onSuccess: (data: InventoryRequestResponseDto) => void,
   onError: (error: Error) => void
 ) {
   return useMutation({
