@@ -1,36 +1,58 @@
-import { Button, Modal, ModalBody, ModalContent, ModalFooter, ModalHeader } from '@heroui/react';
-import { useTradeStore } from '@web/src/stores/trade';
+import { InventoryRequestResponseDto } from '@api/modules/inventory/dto/inventory-request-response.dto';
+import {
+  Avatar,
+  Button,
+  Modal,
+  ModalBody,
+  ModalContent,
+  ModalFooter,
+  ModalHeader,
+} from '@heroui/react';
 import { motion } from 'framer-motion';
-import { ArrowRight, ExternalLink, RefreshCw } from 'lucide-react';
+import { ExternalLink, RefreshCw } from 'lucide-react';
 import { useCallback, useMemo } from 'react';
 import { SiRoblox } from 'react-icons/si';
 
 interface InventoryRequestModalProps {
+  botInfo: InventoryRequestResponseDto | null;
   isOpen: boolean;
   onClose: () => void;
 }
 
-export default function InventoryRequestModal({ isOpen, onClose }: InventoryRequestModalProps) {
-  const { activeBot } = useTradeStore();
-
+export default function InventoryRequestModal({
+  isOpen,
+  onClose,
+  botInfo,
+}: InventoryRequestModalProps) {
   const botName = useMemo(() => {
-    return activeBot?.name || 'BLOXSWAP_BOT';
-  }, [activeBot]);
+    return botInfo?.bot?.name || 'BLOXSWAP_BOT';
+  }, [botInfo]);
 
   const botAvatar = useMemo(() => {
-    return activeBot?.avatar || '';
-  }, [activeBot]);
+    return botInfo?.bot?.image || '';
+  }, [botInfo]);
+
+  const botProfileLink = useMemo(() => {
+    if (!botInfo) return false;
+    return `https://www.roblox.com/users/${botInfo.bot.id}/profile`;
+  }, [botInfo]);
 
   const linkCode = useMemo(() => {
-    if (!activeBot) return false;
-    return `https://www.roblox.com/games/142823291/Murder-Mystery-2?privateServerLinkCode=${activeBot.linkCode}#!/game-instances`;
-  }, [activeBot]);
+    if (!botInfo) return false;
+    return `https://www.roblox.com/games/142823291/Murder-Mystery-2?privateServerLinkCode=${botInfo.bot.linkCode}#!/game-instances`;
+  }, [botInfo]);
 
   const handleJoinLobby = useCallback(() => {
     if (linkCode) {
       window.open(linkCode, '_blank');
     }
   }, [linkCode]);
+
+  const handleViewBotProfile = useCallback(() => {
+    if (botProfileLink) {
+      window.open(botProfileLink, '_blank');
+    }
+  }, [botProfileLink]);
 
   const handleRefreshPage = useCallback(() => {
     window.location.reload();
@@ -66,9 +88,36 @@ export default function InventoryRequestModal({ isOpen, onClose }: InventoryRequ
           >
             <div className="flex flex-col gap-4">
               <div className="bg-slate-800/30 p-4 rounded-lg border border-slate-700">
-                <h3 className="text-white font-semibold mb-2">Step 1: Join the Private Lobby</h3>
+                <h3 className="text-white font-semibold mb-3">Step 1: Find & Join Our Bot</h3>
                 <p className="text-slate-300 text-sm mb-4">
-                  Click the button below to join our private Roblox lobby where our bot is waiting.
+                  Join our bot in Murder Mystery 2 so we can scan your inventory.
+                </p>
+                <div
+                  className="flex items-center gap-4 bg-slate-900/50 p-3 rounded-lg border border-slate-600 mb-4 hover:cursor-pointer"
+                  onClick={handleViewBotProfile}
+                >
+                  <Avatar
+                    className="h-12 w-12 ring-2 ring-[#fa4257] ring-offset-2 ring-offset-slate-900"
+                    src={botAvatar}
+                  />
+                  <div className="flex-1">
+                    <h4 className="text-white font-bold">{botName}</h4>
+                    <p className="text-slate-300 text-xs">Trading Bot</p>
+                  </div>
+                  {botProfileLink && (
+                    <Button
+                      isIconOnly
+                      aria-label="View Bot Profile on Roblox"
+                      className="bg-gradient-to-r from-[#fa4257] to-[#d70308] border-none text-white"
+                      size="sm"
+                    >
+                      <ExternalLink size={16} />
+                    </Button>
+                  )}
+                </div>
+                <p className="text-slate-300 text-sm mb-3">
+                  Use the button below for a direct link, or find the bot via its profile and join
+                  manually.
                 </p>
                 <Button
                   className="bg-btn-grad border-[#fa4257] border-1 text-white font-semibold"
@@ -80,28 +129,20 @@ export default function InventoryRequestModal({ isOpen, onClose }: InventoryRequ
               </div>
 
               <div className="bg-slate-800/30 p-4 rounded-lg border border-slate-700">
-                <h3 className="text-white font-semibold mb-2">Step 2: Send Trade Request</h3>
-                <p className="text-slate-300 text-sm mb-2">
-                  Once in the lobby, find our bot named{' '}
-                  <span className="font-semibold">{botName}</span> and send a trade request.
+                <h3 className="text-white font-semibold mb-2">Step 2: Automatic Scan & Return</h3>
+                <p className="text-slate-300 text-sm mb-3">
+                  Once you join, the bot automatically scans your inventory and disconnects you (no
+                  trade needed). Return here afterwards.
                 </p>
-                <p className="text-slate-300 text-sm">
-                  The bot will automatically accept your trade request and load your inventory.
-                </p>
-              </div>
-
-              <div className="bg-slate-800/30 p-4 rounded-lg border border-slate-700">
-                <h3 className="text-white font-semibold mb-2">Step 3: Return to Website</h3>
                 <p className="text-slate-300 text-sm mb-4">
-                  After the trade is initiated, leave the game and return to this website. Your
-                  inventory will be automatically loaded.
+                  Your inventory should load automatically. If not, click refresh.
                 </p>
                 <Button
                   className="bg-btn-grad border-[#fa4257] border-1 text-white font-semibold"
                   endContent={<RefreshCw size={16} />}
                   onPress={handleRefreshPage}
                 >
-                  Refresh Page
+                  Refresh Inventory
                 </Button>
               </div>
             </div>
@@ -112,10 +153,9 @@ export default function InventoryRequestModal({ isOpen, onClose }: InventoryRequ
           <Button
             fullWidth
             className="bg-btn-grad border-[#fa4257] border-1 text-white font-semibold"
-            endContent={<ArrowRight size={16} />}
             onPress={onClose}
           >
-            Got it
+            Close
           </Button>
         </ModalFooter>
       </ModalContent>

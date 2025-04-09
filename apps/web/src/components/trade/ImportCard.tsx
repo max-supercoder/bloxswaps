@@ -1,3 +1,4 @@
+import { InventoryRequestResponseDto } from '@api/modules/inventory/dto/inventory-request-response.dto';
 import RightTradeMascot from '@web/public/images/receive-trade-bg.png';
 import Pattern from '@web/src/components/icons/Pattern';
 import RobloxImport from '@web/src/components/icons/svgs/import.svg';
@@ -16,14 +17,16 @@ interface IImportCard {
 
 export default function ImportCard({ onClick }: IImportCard) {
   const [isModalOpen, setIsModalOpen] = useState(false);
+  const [botInfo, setBotInfo] = useState<InventoryRequestResponseDto | null>(null);
   const gradient = 'bg-gradient-to-tr from-bs-red/90 via-transparent to-black';
   const radialGradient = 'bg-radial-gradient-red/10';
   const glowColors = ['#FF0000', '#D70308', '#AA0000'];
 
   const { mutate: makeInventoryRequest, isLoading } = useMakeInventoryRequest(
-    () => {
+    (data) => {
       // On success, show the modal
       setIsModalOpen(true);
+      setBotInfo(data);
     },
     (error) => {
       console.error('Failed to make inventory request:', error);
@@ -103,7 +106,7 @@ export default function ImportCard({ onClick }: IImportCard) {
         </div>
       </div>
 
-      <InventoryRequestModal isOpen={isModalOpen} onClose={handleCloseModal} />
+      <InventoryRequestModal botInfo={botInfo} isOpen={isModalOpen} onClose={handleCloseModal} />
     </>
   );
 }
