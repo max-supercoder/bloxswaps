@@ -21,7 +21,7 @@ import {
   RefreshCcwIcon,
   Search,
 } from 'lucide-react';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { ChangeEvent, useCallback, useEffect, useRef, useState } from 'react';
 import SearchModal from './modals/SearchModal';
 import ViewModal from './modals/ViewModal';
 
@@ -32,10 +32,38 @@ interface Props {
   onTabChange: (tab: number) => void;
 }
 
+// Define SearchInput outside SearchCard
+interface SearchInputProps {
+  searchText: string;
+  handleSearchChange: (value: string) => void;
+}
+
+const SearchInput = ({ searchText, handleSearchChange }: SearchInputProps) => (
+  <Input
+    className="!border-transparent !focus:border-transparent !focus:ring-0"
+    classNames={{
+      base: 'h-full w-full max-h-full bg-[#111827] rounded-l-md rounded-r-none justify-start items-center gap-2.5 flex overflow-hidden',
+      mainWrapper: 'h-full w-full',
+      inputWrapper: 'h-full w-full rounded-md p-0',
+      input:
+        'h-full text-[11px] placeholder:text-[11px] px-1 placeholder:leading-3 leading-3 !outline-none! border-transparent !focus:border-transparent !focus:ring-0 !border-0 placeholder:text-white',
+    }}
+    placeholder="Search for your items..."
+    startContent={
+      <div className="h-7 w-7 ml-1 flex items-center justify-center">
+        <Search height={15} width={15} />
+      </div>
+    }
+    value={searchText}
+    onChange={(e: ChangeEvent<HTMLInputElement>) => {
+      handleSearchChange(e.target.value);
+    }}
+  />
+);
+
 function SearchCard({ isRight, tabs, activeTab, onTabChange }: Props) {
   // Local state for input value - completely decoupled from store initially
   const [searchText, setSearchText] = useState('');
-  const [isInputFocused, setIsInputFocused] = useState(false);
   const debounceTimerRef = useRef<NodeJS.Timeout | null>(null);
 
   const { siteInventory, userInventory } = useInventoryStore();
@@ -178,30 +206,6 @@ function SearchCard({ isRight, tabs, activeTab, onTabChange }: Props) {
     };
   }, []);
 
-  // Search input component reused in both desktop and mobile modal
-  const SearchInput = () => (
-    <Input
-      className="!border-transparent !focus:border-transparent !focus:ring-0"
-      classNames={{
-        base: 'h-full w-full max-h-full bg-[#111827] rounded-l-md rounded-r-none justify-start items-center gap-2.5 flex overflow-hidden',
-        mainWrapper: 'h-full w-full',
-        inputWrapper: 'h-full w-full rounded-md p-0',
-        input:
-          'h-full text-[11px] placeholder:text-[11px] px-1 placeholder:leading-3 leading-3 !outline-none! border-transparent !focus:border-transparent !focus:ring-0 !border-0 placeholder:text-white',
-      }}
-      placeholder="Search for your items..."
-      startContent={
-        <div className="h-7 w-7 ml-1 flex items-center justify-center">
-          <Search height={15} width={15} />
-        </div>
-      }
-      value={searchText}
-      onBlur={() => setIsInputFocused(false)}
-      onChange={(e) => handleSearchChange(e.target.value)}
-      onFocus={() => setIsInputFocused(true)}
-    />
-  );
-
   return (
     <>
       <div className="lg:mt-2 w-full px-4 py-2 lg:p-2 lg:bg-dark rounded-md justify-between min-[912px]:justify-between items-center gap-1 flex h-14">
@@ -226,7 +230,7 @@ function SearchCard({ isRight, tabs, activeTab, onTabChange }: Props) {
         </div>
         {/* Desktop Search - Hidden on Mobile */}
         <div className="hidden md:flex justify-start items-center h-full flex-1 w-full">
-          <SearchInput />
+          <SearchInput handleSearchChange={handleSearchChange} searchText={searchText} />
         </div>
 
         <motion.div
