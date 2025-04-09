@@ -1,14 +1,7 @@
 import { InventoryItem } from '@web/src/@types/api.responses';
 import Decimal from 'decimal.js';
 import type { LucideIcon } from 'lucide-react';
-import {
-  ArrowDownAZ,
-  ArrowDownNarrowWide,
-  ArrowUpAZ,
-  ArrowUpNarrowWide,
-  Gem,
-  Package,
-} from 'lucide-react';
+import { ArrowDownAZ, ArrowDownNarrowWide, ArrowUpAZ, ArrowUpNarrowWide } from 'lucide-react';
 import { create } from 'zustand';
 
 export interface SelectableItem extends InventoryItem {
@@ -29,11 +22,10 @@ export type SortOption = {
   sortFn: (a: InventoryItem, b: InventoryItem) => number;
   icon?: LucideIcon;
 };
-
 export const createSortOptions = (isBuyingSide = false): SortOption[] => [
   {
     id: 'price_high',
-    label: 'Price: Highest First',
+    label: 'Price: High',
     icon: ArrowUpNarrowWide,
     sortFn: (a, b) => {
       const priceField = isBuyingSide ? 'buyPrice' : 'sellPrice';
@@ -44,7 +36,7 @@ export const createSortOptions = (isBuyingSide = false): SortOption[] => [
   },
   {
     id: 'price_low',
-    label: 'Price: Lowest First',
+    label: 'Price: Low',
     icon: ArrowDownNarrowWide,
     sortFn: (a, b) => {
       const priceField = isBuyingSide ? 'buyPrice' : 'sellPrice';
@@ -64,20 +56,6 @@ export const createSortOptions = (isBuyingSide = false): SortOption[] => [
     label: 'Name: Z-A',
     icon: ArrowUpAZ,
     sortFn: (a, b) => b.displayName.localeCompare(a.displayName),
-  },
-  {
-    id: 'rarity',
-    label: 'Rarity',
-    icon: Gem,
-    sortFn: (a, b) => {
-      return a.rarity.localeCompare(b.rarity);
-    },
-  },
-  {
-    id: 'quantity',
-    label: 'Quantity',
-    icon: Package,
-    sortFn: (a, b) => a.availableQuantity - b.availableQuantity,
   },
 ];
 

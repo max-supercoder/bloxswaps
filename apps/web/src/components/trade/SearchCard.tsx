@@ -9,12 +9,21 @@ import {
 } from '@heroui/react';
 import MobileFilter from '@web/src/components/trade/modals/MobileFilter';
 import SortModal from '@web/src/components/trade/modals/SortModal';
-import ToggleBar from '@web/src/components/trade/ToggleBar';
 import { InventoryViewMode, useSendInventorySync } from '@web/src/hooks/useSendInventorySync';
 import { useInventoryStore } from '@web/src/stores/inventory';
 import { SORT_OPTIONS, SortOption, useProductsStore } from '@web/src/stores/products';
-import { ArrowUpNarrowWideIcon, ChevronDown, RefreshCcwIcon, Search } from 'lucide-react';
+import { motion } from 'framer-motion';
+import {
+  ArrowUpNarrowWideIcon,
+  ChevronDown,
+  EyeIcon,
+  Filter,
+  RefreshCcwIcon,
+  Search,
+} from 'lucide-react';
 import { useCallback, useEffect, useRef, useState } from 'react';
+import SearchModal from './modals/SearchModal';
+import ViewModal from './modals/ViewModal';
 
 interface Props {
   isRight: boolean | undefined;
@@ -26,6 +35,7 @@ interface Props {
 function SearchCard({ isRight, tabs, activeTab, onTabChange }: Props) {
   // Local state for input value - completely decoupled from store initially
   const [searchText, setSearchText] = useState('');
+  const [isInputFocused, setIsInputFocused] = useState(false);
   const debounceTimerRef = useRef<NodeJS.Timeout | null>(null);
 
   const { siteInventory, userInventory } = useInventoryStore();
@@ -36,6 +46,20 @@ function SearchCard({ isRight, tabs, activeTab, onTabChange }: Props) {
     onOpenChange: onOpenChangeSort,
     onOpen: onOpenSort,
     onClose: onCloseSort,
+  } = useDisclosure();
+
+  const {
+    isOpen: isOpenView,
+    onOpenChange: onOpenChangeView,
+    onOpen: onOpenView,
+    onClose: onCloseView,
+  } = useDisclosure();
+
+  // Search modal for mobile
+  const {
+    isOpen: isSearchModalOpen,
+    onOpen: onOpenSearchModal,
+    onClose: onCloseSearchModal,
   } = useDisclosure();
 
   const [view, setView] = useState(InventoryViewMode.SITE);
@@ -154,53 +178,118 @@ function SearchCard({ isRight, tabs, activeTab, onTabChange }: Props) {
     };
   }, []);
 
+  // Search input component reused in both desktop and mobile modal
+  const SearchInput = () => (
+    <Input
+      className="!border-transparent !focus:border-transparent !focus:ring-0"
+      classNames={{
+        base: 'h-full w-full max-h-full bg-[#111827] rounded-l-md rounded-r-none justify-start items-center gap-2.5 flex overflow-hidden',
+        mainWrapper: 'h-full w-full',
+        inputWrapper: 'h-full w-full rounded-md p-0',
+        input:
+          'h-full text-[11px] placeholder:text-[11px] px-1 placeholder:leading-3 leading-3 !outline-none! border-transparent !focus:border-transparent !focus:ring-0 !border-0 placeholder:text-white',
+      }}
+      placeholder="Search for your items..."
+      startContent={
+        <div className="h-7 w-7 ml-1 flex items-center justify-center">
+          <Search height={15} width={15} />
+        </div>
+      }
+      value={searchText}
+      onBlur={() => setIsInputFocused(false)}
+      onChange={(e) => handleSearchChange(e.target.value)}
+      onFocus={() => setIsInputFocused(true)}
+    />
+  );
+
   return (
     <>
-      <div className="lg:mt-2 w-full px-4 py-2 lg:p-2 lg:bg-dark rounded-md justify-center items-center gap-1 flex h-14">
-        <Input
-          className="!border-transparent !focus:border-transparent !focus:ring-0"
-          classNames={{
-            base: 'h-full w-full max-h-full bg-[#111827] rounded-l-md rounded-r-none justify-start items-center gap-2.5 flex overflow-hidden',
-            mainWrapper: 'h-full w-full',
-            inputWrapper: 'h-full w-full rounded-md p-0',
-            input:
-              'h-full text-[11px] placeholder:text-[11px] px-1 placeholder:leading-3 leading-3 !outline-none! border-transparent !focus:border-transparent !focus:ring-0 !border-0 placeholder:text-white',
-          }}
-          placeholder="Search for your items..."
-          startContent={
-            <div className="h-7 w-7 ml-1 flex items-center justify-center">
-              <Search height={15} width={15} />
-            </div>
-          }
-          value={searchText}
-          onChange={(e) => handleSearchChange(e.target.value)}
-        />
+      <div className="lg:mt-2 w-full px-4 py-2 lg:p-2 lg:bg-dark rounded-md justify-between min-[912px]:justify-between items-center gap-1 flex h-14">
+        {/* mobile sort button */}
+        <div className="min-[912px]:hidden flex justify-center items-center gap-1 h-full">
+          <Button
+            aria-label="refresh"
+            className="min-w-[37px] h-full p-0 rounded-md justify-center items-center flex"
+            onPress={handleResetSide}
+          >
+            <RefreshCcwIcon className="h-4 w-4" />
+          </Button>
+          <Button
+            aria-label="sort"
+            className="max-w-[12rem] min-w-[36px] h-full w-[7rem] p-2 rounded-none flex justify-between items-center gap-2 flex-shrink-0"
+            endContent={<ChevronDown className="block" size={15} />}
+            startContent={<SelectedIcon size={15} />}
+            onPress={onOpenSort}
+          >
+            <p className="block text-[11px] leading-3 ">{sortBy.label}</p>
+          </Button>
+        </div>
+        {/* Desktop Search - Hidden on Mobile */}
+        <div className="hidden md:flex justify-start items-center h-full flex-1 w-full">
+          <SearchInput />
+        </div>
 
-        <div className="justify-center items-center flex gap-1 h-full">
+        <motion.div
+          className="justify-end items-center flex gap-1 h-full"
+          transition={{ duration: 0.3, ease: 'easeInOut' }}
+        >
           <MobileFilter
             isDrawerOpened={isOpenFilter}
             isRight={isRight}
             onClose={onCloseFilter}
             onOpen={onOpenFilter}
           />
+
           {!isRight && (
-            <div className="w-full h-full hidden min-[912px]:flex">
-              <ToggleBar activeTab={view} tabs={tabs} onTabChange={handleTabChange} />
+            <div className="min-[912px]:flex hidden justify-center items-center h-full">
+              <Dropdown
+                classNames={{
+                  trigger:
+                    'w-40 h-full aflex flex-shrink-0 flex-grow-0 h-full justify-center items-center gap-2 bg-gray-900 rounded-none',
+                  content: 'bg-gray-900',
+                }}
+              >
+                <DropdownTrigger>
+                  <Button className="flex justify-between items-center gap-2">
+                    <EyeIcon className="" size={15} />
+                    <p>{tabs[view]}</p>
+                    <ChevronDown className="block" size={15} />
+                  </Button>
+                </DropdownTrigger>
+                <DropdownMenu>
+                  {tabs.map((tab, index) => (
+                    <DropdownItem key={tab} onPress={() => handleTabChange(index)}>
+                      {tab}
+                    </DropdownItem>
+                  ))}
+                </DropdownMenu>
+              </Dropdown>
             </div>
           )}
+          {!isRight && (
+            <Button
+              className="w-24 h-full min-w-fit flex min-[912px]:hidden flex-shrink-0"
+              onPress={onOpenView}
+            >
+              <EyeIcon className="" size={15} />
+              <p>{tabs[view]}</p>
+              <ChevronDown className="block" size={15} />
+            </Button>
+          )}
+
           {/* non-mobile sort */}
           <Dropdown
             classNames={{
               base: 'min-[912px]:block before:bg-gray-900 ', // change arrow background
               content:
                 'p-1 border border-[hsl(240,5%,26%)] rounded-lg bg-gray-900 w-full  min-w-[150px]',
-              trigger: 'hidden min-[912px]:flex',
+              trigger: 'hidden min-[912px]:flex justify-between items-center',
             }}
           >
-            <DropdownTrigger className="hidden min-[912px]:flex">
+            <DropdownTrigger>
               <Button
                 aria-label="sort"
-                className="max-w-[12rem] min-w-[36px] min-[1476px]:min-w-[170px] h-full w-fit p-2 bg-gray-900 rounded-none items-center gap-2"
+                className="max-w-[12rem] min-w-[36px] min-[1476px]:min-w-[140px] h-full w-fit p-2 bg-gray-900 rounded-none items-center gap-2"
                 endContent={
                   <ChevronDown className="min-[1476px]:block hidden" height={15} width={15} />
                 }
@@ -231,32 +320,49 @@ function SearchCard({ isRight, tabs, activeTab, onTabChange }: Props) {
               })}
             </DropdownMenu>
           </Dropdown>
-          {/* mobile toggle button */}
-          {!isRight ? (
-            <ToggleBar
-              activeTab={view}
-              className="flex min-[912px]:hidden"
-              tabs={tabs}
-              onTabChange={handleTabChange}
-            />
-          ) : null}
-          {/* mobile sort button */}
+
+          {/* desktop reset button  */}
           <Button
-            aria-label="sort"
-            className="min-[912px]:hidden max-w-[12rem] min-w-[36px] h-full w-fit p-2 bg-gray-900 rounded-none flex items-center gap-2"
-            endContent={null}
-            startContent={<SelectedIcon size={15} />}
-            onPress={onOpenSort}
-          />
-          <Button
-            aria-label="refresh"
-            className="min-w-[37px] h-full p-0 bg-gray-900 rounded-r-md rounded-l-none justify-center items-center flex"
+            isIconOnly
+            aria-label="reset"
+            className="min-[912px]:flex hidden bg-gray-900 rounded-l-none rounded-r-md"
             onPress={handleResetSide}
           >
             <RefreshCcwIcon className="h-4 w-4" />
           </Button>
+        </motion.div>
+        {/* Mobile Filter Button - Hidden on Desktop */}
+        <div className="flex items-center gap-1">
+          <Button
+            isIconOnly
+            aria-label="filter"
+            className="md:hidden h-full items-center justify-start px-3 gap-2"
+            onPress={onOpenFilter}
+          >
+            <Filter size={15} />
+          </Button>
+
+          {/* Mobile Search Button - Hidden on Desktop */}
+          <Button
+            isIconOnly
+            aria-label="search"
+            className="md:hidden h-full items-center justify-start px-3 gap-2"
+            onPress={onOpenSearchModal}
+          >
+            <Search size={15} />
+          </Button>
         </div>
       </div>
+
+      {/* Mobile Search Modal */}
+      <SearchModal
+        isOpen={isSearchModalOpen}
+        search={searchText}
+        setSearch={handleSearchChange}
+        onClose={onCloseSearchModal}
+        onOpenChange={onOpenSearchModal}
+      />
+
       <SortModal
         isDrawerOpened={isOpenSort}
         isRight={isRight}
@@ -265,6 +371,13 @@ function SearchCard({ isRight, tabs, activeTab, onTabChange }: Props) {
         onClose={onCloseSort}
         onOpenChange={onOpenChangeSort}
         onSortChange={updateSortOption}
+      />
+      <ViewModal
+        isOpen={isOpenView}
+        views={tabs}
+        onClose={onCloseView}
+        onOpenChange={onOpenChangeView}
+        onViewChange={handleTabChange}
       />
     </>
   );
