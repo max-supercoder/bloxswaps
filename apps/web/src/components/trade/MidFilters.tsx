@@ -6,16 +6,15 @@ import {
   PopoverTrigger,
   ScrollShadow,
 } from '@heroui/react';
-import Logo3D from '@web/public/images/tradeArrows.png';
 import Logo from '@web/src/components/icons/Logo';
 import PriceSelector from '@web/src/components/trade/PriceSelector';
 import RarityFilters from '@web/src/components/trade/RarityFilters';
 import { DEFAULT_SORT_OPTION, useProductsStore } from '@web/src/stores/products';
 import { useTradeStore } from '@web/src/stores/trade';
-import { AnimatePresence } from 'framer-motion';
-import { AlertTriangle, HelpCircle, X } from 'lucide-react';
-import Image from 'next/image';
-import { memo, useState } from 'react';
+import { AnimatePresence, motion } from 'framer-motion';
+import { AlertTriangle, X, XCircle } from 'lucide-react';
+import { memo, useMemo, useState } from 'react';
+import { TradeCalculations } from './TradeCalculations';
 
 interface IMidFilters {
   startTradeLoading: boolean;
@@ -30,10 +29,17 @@ function MidFilters({
   onCancelTrade,
   cancelTradeLoading,
 }: IMidFilters) {
-  const { setFilters } = useProductsStore();
+  const { setFilters, selectedReceiveItems, selectedSendItems, clearSelectedReceiveItems, clearSelectedSendItems } = useProductsStore();
   const { activeTrade } = useTradeStore();
   const receiveHighestPrice = useProductsStore((state) => state.receiveHighestPrice);
   const [isCancelPopoverOpen, setIsCancelPopoverOpen] = useState(false);
+
+  const shouldShowTradeCalculations = useMemo(() => {
+    return (
+      // if there is no active trade and the user has selected items
+      !activeTrade && (selectedReceiveItems.length > 0 || selectedSendItems.length > 0)
+    );
+  }, [activeTrade, selectedReceiveItems, selectedSendItems]);
 
   const handleResetFilters = () => {
     const currentFilters = useProductsStore.getState().filters;
@@ -136,16 +142,10 @@ function MidFilters({
                 <Button
                   aria-label="cancel trade"
                   className="w-full saturate-0 bg-btn-grad rounded-md justify-center items-center flex border-[#fa4257] border-1 shadow-lg hover:shadow-[#D31027] transition-all"
+                  isLoading={cancelTradeLoading}
                 >
-                  <AnimatePresence mode="wait">
-                    {cancelTradeLoading ? (
-                      <></>
-                    ) : (
-                      <div className="text-white text-[13px] leading-4 font-semibold ">
-                        Cancel Trade
-                      </div>
-                    )}
-                  </AnimatePresence>
+                  <XCircle size={14} />
+                  Cancel Trade
                 </Button>
               </PopoverTrigger>
               <PopoverContent className="bg-black/70">
@@ -195,6 +195,8 @@ function MidFilters({
                       onPress={() => {
                         onCancelTrade();
                         setIsCancelPopoverOpen(false);
+                        clearSelectedReceiveItems();
+                        clearSelectedSendItems();
                       }}
                     >
                       Cancel Trade
@@ -204,41 +206,54 @@ function MidFilters({
               </PopoverContent>
             </Popover>
           )}
-          <div className="w-full px-[15px] py-2.5 bg-grad-1 shadow-custom rounded-md justify-between items-center flex">
-            <div className="flex-col justify-start items-start inline-flex gap-0.5">
-              <p className="text-white text-[15px] leading-4 font-bold ">$0.00</p>
-              <div className="justify-center items-center gap-1.5 inline-flex">
-                <p className="text-white text-xs leading-3 font-medium ">Needed for trade</p>
-                <HelpCircle height={12.6} width={12.6} />
-              </div>
-            </div>
-            <Image alt="logo-3d" height={40} src={Logo3D} width={40} />
+        </div>
+
+        {/* Trade Calculations */}
+        <AnimatePresence mode="popLayout">
+          {shouldShowTradeCalculations ? (
+            <motion.div
+              layout
+              animate={{ opacity: 1, y: 0 }}
+              className="w-full h-16 px-4 mt-2"
+              exit={{ opacity: 0, y: -10, transition: { duration: 0.2 } }}
+              initial={{ opacity: 0, y: -20 }}
+              transition={{
+                type: 'spring',
+                stiffness: 300,
+                damping: 20,
+              }}
+            >
+              <TradeCalculations />
+            </motion.div>
+          ) : null}
+        </AnimatePresence>
+
+        {/* Wrap filters in motion.div with layout prop */}
+        <motion.div layout className="flex flex-col flex-1 min-h-0">
+          {/* Filters Heading + Divider */}
+          <div className="mt-5 flex items-center justify-between px-4 ">
+            <p className="text-white text-xs font-bold ">Filter Items</p>
+            <Button
+              className="px-[5px] py-[5px] min-w-[46px] h-fit bg-dark-red rounded-[3px] flex gap-1.5 justify-center items-center"
+              onPress={handleResetFilters}
+            >
+              <p className="text-white text-[10px] leading-3 font-semibold ">Reset</p>
+            </Button>
           </div>
-        </div>
 
-        {/* Filters Heading + Divider */}
-        <div className="mt-5 flex items-center justify-between px-4 ">
-          <p className="text-white text-xs font-bold ">Filter Items</p>
-          <Button
-            className="px-[5px] py-[5px] min-w-[46px] h-fit bg-dark-red rounded-[3px] flex gap-1.5 justify-center items-center"
-            onPress={handleResetFilters}
-          >
-            <p className="text-white text-[10px] leading-3 font-semibold ">Reset</p>
-          </Button>
-        </div>
+          <div className="w-full px-4">
+            <Divider className="mt-2.5 w-full border-[#161A26] h-[0.5px] rounded-md" />
+          </div>
 
-        <div className="w-full px-4">
-          <Divider className="mt-2.5 w-full border-[#161A26] h-[0.5px] rounded-md" />
-        </div>
+          <div className="w-full px-3 mt-4">
+            <PriceSelector highestPrice={receiveHighestPrice} isRight={true} />
+          </div>
 
-        <div className="w-full px-3             mt-4">
-          <PriceSelector highestPrice={receiveHighestPrice} isRight={true} />
-        </div>
-
-        {/* SCROLLABLE AREA for the Rarity Filters */}
-        <ScrollShadow hideScrollBar className="flex-1 min-h-0 px-3 pb-1">
-          <RarityFilters isRight={true} />
-        </ScrollShadow>
+          {/* SCROLLABLE AREA for the Rarity Filters */}
+          <ScrollShadow hideScrollBar className="flex-1 min-h-0 px-3 pb-1">
+            <RarityFilters isRight={true} />
+          </ScrollShadow>
+        </motion.div>
 
         {/* 
         <div className="mt-auto bg-transparent w-full relative bg-gradient-to-t from-[#D7030852] to-transparent">
