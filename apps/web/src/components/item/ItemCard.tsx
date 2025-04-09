@@ -2,7 +2,6 @@
 
 import fallbackImage from '@web/public/images/fallbackItemImage.png';
 import { InventoryItem } from '@web/src/@types/api.responses';
-import Coin from '@web/src/components/icons/svgs/coin.svg';
 import { abbreviatePrice } from '@web/src/lib/utils';
 import { useProductsStore } from '@web/src/stores/products';
 import { useTradeStore } from '@web/src/stores/trade';
@@ -13,6 +12,7 @@ import { LayersIcon } from 'lucide-react';
 import NextImage from 'next/image';
 import { memo, useCallback, useMemo } from 'react';
 import { MdRemoveShoppingCart } from 'react-icons/md';
+import CoinIcon from './CoinIcon';
 import ItemActions from './ItemActions';
 import ItemGlow from './itemGlow';
 
@@ -51,12 +51,6 @@ const ItemQuantity = function ItemQuantity({
         <p className="text-right text-slate-500 text-[12px] font-bold">{quantity}x</p>
       </div>
     </div>
-  );
-};
-
-const CoinIcon = function CoinIcon() {
-  return (
-    <NextImage alt="coin" height={14} priority={false} src={Coin} unoptimized={true} width={14} />
   );
 };
 
