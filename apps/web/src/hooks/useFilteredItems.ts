@@ -55,7 +55,9 @@ export function useFilteredItems(
               return false;
             }
           } else {
-            return false;
+            if (!rarity.includes(item.rarity)) {
+              return false;
+            }
           }
         }
         // Apply search filter
