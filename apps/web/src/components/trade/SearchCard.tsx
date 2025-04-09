@@ -263,7 +263,7 @@ function SearchCard({ isRight, tabs, activeTab, onTabChange }: Props) {
                 </DropdownTrigger>
                 <DropdownMenu>
                   {tabs.map((tab, index) => (
-                    <DropdownItem key={tab} onPress={() => handleTabChange(index)}>
+                    <DropdownItem key={tab} aria-label={tab} onPress={() => handleTabChange(index)}>
                       {tab}
                     </DropdownItem>
                   ))}
@@ -314,7 +314,11 @@ function SearchCard({ isRight, tabs, activeTab, onTabChange }: Props) {
                 // Get icon for item using PascalCase
                 const ItemIcon = option.icon ?? ArrowUpNarrowWideIcon;
                 return (
-                  <DropdownItem key={option.id} onPress={() => updateSortOption(option)}>
+                  <DropdownItem
+                    key={option.id}
+                    aria-label={option.label}
+                    onPress={() => updateSortOption(option)}
+                  >
                     <div className="flex items-center justify-start gap-2">
                       {/* Render item icon using PascalCase */}
                       <ItemIcon size={15} />
