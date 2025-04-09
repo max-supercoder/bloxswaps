@@ -4,6 +4,7 @@ import { VirtuosoGrid } from 'react-virtuoso';
 
 import { InventoryItem } from '@web/src/@types/api.responses';
 import { useTradeStore } from '@web/src/stores/trade';
+import { AlertOctagonIcon } from 'lucide-react';
 import CustomScroller from './CustomScroller';
 
 interface TradeGridProps {
@@ -95,18 +96,29 @@ function TradeGrid(props: TradeGridProps): JSX.Element {
 
   return (
     <div className="relative h-full">
-      <VirtuosoGrid
-        className={`h-full ${className} ${isLocked ? 'pointer-events-none opacity-70' : ''}`}
-        components={{
-          Scroller: ScrollerComponent,
-        }}
-        itemClassName={`h-full w-full ${isLocked ? 'pointer-events-none opacity-70' : ''}`}
-        // Use type assertion to bypass type checking
-        itemContent={renderItem as any}
-        listClassName="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5 3xl:grid-cols-6 4xl:grid-cols-7 5xl:grid-cols-8 [grid-auto-rows:9.875rem] md:[grid-auto-rows:11.875rem] gap-0.5 place-items-start px-4 lg:px-0"
-        overscan={OVERSCAN}
-        totalCount={customFirstItem ? data.length + 1 : data.length}
-      />
+      {data.length === 0 && (
+        <div className="h-full w-full flex flex-col items-center justify-center bg-dark-blue-two/30 rounded-md">
+          <div className="p-6 text-center flex flex-col items-center justify-center">
+            <AlertOctagonIcon className="h-10 w-10 text-yellow-500 mb-2" />
+            <h3 className="text-lg font-semibold text-white/90 mb-2">No Items Found</h3>
+            <p className="text-white/60 text-sm">Try adjusting your filters or search criteria</p>
+          </div>
+        </div>
+      )}
+      {data.length > 0 && (
+        <VirtuosoGrid
+          className={`h-full ${className} ${isLocked ? 'pointer-events-none opacity-70' : ''}`}
+          components={{
+            Scroller: ScrollerComponent,
+          }}
+          itemClassName={`h-full w-full ${isLocked ? 'pointer-events-none opacity-70' : ''}`}
+          // Use type assertion to bypass type checking
+          itemContent={renderItem as any}
+          listClassName="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5 3xl:grid-cols-6 4xl:grid-cols-7 5xl:grid-cols-8 [grid-auto-rows:9.875rem] md:[grid-auto-rows:11.875rem] gap-0.5 place-items-start px-4 lg:px-0"
+          overscan={OVERSCAN}
+          totalCount={customFirstItem ? data.length + 1 : data.length}
+        />
+      )}
       {isLocked && (
         <div className="absolute inset-0 flex items-center justify-center backdrop-blur-sm bg-black/30">
           <div className="bg-white/10 backdrop-blur-md p-6 rounded-lg text-center">
