@@ -13,28 +13,11 @@ interface Props {
 }
 
 export default function MobileFilter({ onOpen, isDrawerOpened, onClose, isRight = false }: Props) {
-  const { setFilters, allReceiveItems, allSendItems } = useProductsStore();
+  const { setFilters, receiveHighestPrice, sendHighestPrice } = useProductsStore();
 
-  // Calculate the highest price based on the items for the relevant side
-  const maxPrice = useMemo(() => {
-    const items = isRight ? allReceiveItems : allSendItems;
-
-    if (!items || items.length === 0) {
-      return 100; // Default if no items
-    }
-
-    // Find the highest price
-    const highestPrice =
-      items.length > 0
-        ? items.reduce((max, item) => {
-            const price = item.currentPrices.sellPrice || 0;
-            return price > max ? price : max;
-          }, 0)
-        : 0;
-
-    // Round up to nearest 1 and add a 20% buffer
-    return Math.ceil(highestPrice * 1.2);
-  }, [isRight, allReceiveItems, allSendItems]);
+  const highestPrice = useMemo(() => {
+    return isRight ? receiveHighestPrice : sendHighestPrice;
+  }, [isRight, receiveHighestPrice, sendHighestPrice]);
 
   const handleResetFilters = () => {
     // Get current filters to preserve the non-reset side
@@ -46,7 +29,7 @@ export default function MobileFilter({ onOpen, isDrawerOpened, onClose, isRight 
         send: currentFilters.send,
         receive: {
           rarity: [],
-          price: { min: 0, max: maxPrice },
+          price: { min: 0, max: receiveHighestPrice },
           searchQuery: '',
           sortBy: DEFAULT_SORT_OPTION,
         },
@@ -56,7 +39,7 @@ export default function MobileFilter({ onOpen, isDrawerOpened, onClose, isRight 
       setFilters({
         send: {
           rarity: [],
-          price: { min: 0, max: maxPrice },
+          price: { min: 0, max: sendHighestPrice },
           searchQuery: '',
           sortBy: DEFAULT_SORT_OPTION,
         },
@@ -92,7 +75,7 @@ export default function MobileFilter({ onOpen, isDrawerOpened, onClose, isRight 
               </Button>
             </div>
             <Divider className="mt-2.5 w-full border-[#323951]" />
-            <PriceSelector highestPrice={maxPrice} isRight={isRight} />
+            <PriceSelector highestPrice={highestPrice} isRight={isRight} />
             <RarityFilters isRight={isRight} />
           </div>
         </div>
