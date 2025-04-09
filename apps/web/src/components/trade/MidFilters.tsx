@@ -29,7 +29,13 @@ function MidFilters({
   onCancelTrade,
   cancelTradeLoading,
 }: IMidFilters) {
-  const { setFilters, selectedReceiveItems, selectedSendItems, clearSelectedReceiveItems, clearSelectedSendItems } = useProductsStore();
+  const {
+    setFilters,
+    selectedReceiveItems,
+    selectedSendItems,
+    clearSelectedReceiveItems,
+    clearSelectedSendItems,
+  } = useProductsStore();
   const { activeTrade } = useTradeStore();
   const receiveHighestPrice = useProductsStore((state) => state.receiveHighestPrice);
   const [isCancelPopoverOpen, setIsCancelPopoverOpen] = useState(false);
