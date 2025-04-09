@@ -1,4 +1,6 @@
 import { SessionResponseDto } from '@api/modules/auth/dto/session-response.dto';
+import { InventoryRequestResponseDto } from '@api/modules/inventory/dto/inventory-request-response.dto';
+import { InventoryResponseDto } from '@api/modules/inventory/dto/inventory-response.dto';
 import { ItemResponseDto } from '@api/modules/item/dto/item-response.dto';
 import { TradeResponseBotDto } from '@api/modules/trade/dto/create-trade-response.dto';
 import { DetailedTradeResponseDto } from '@api/modules/trade/dto/get-trade-response.dto';
@@ -28,17 +30,11 @@ export interface ApiResponse<T> {
 export type BotResponse = TradeResponseBotDto;
 
 export type SessionResponse = SessionResponseDto;
-export type UserInventoryResponse = InventoryItem[];
+export type UserInventoryResponse = InventoryResponseDto[];
 
 export type SiteInventoryResponse = InventoryItem[];
 
 export type TradeResponse = DetailedTradeResponseDto;
-
-export type InventoryRequestResponse = {
-  success: boolean;
-  message?: string;
-  data: boolean;
-};
 
 export type ItemResponseApiResponse = ApiResponse<InventoryItem[]>;
 
@@ -47,4 +43,4 @@ export type SessionApiResponse = ApiResponse<SessionResponse>;
 export type UserInventoryApiResponse = ApiResponse<UserInventoryResponse>;
 export type SiteInventoryApiResponse = ApiResponse<SiteInventoryResponse>;
 export type TradeApiResponse = ApiResponse<TradeResponse>;
-export type InventoryRequestApiResponse = ApiResponse<InventoryRequestResponse>;
+export type InventoryRequestApiResponse = ApiResponse<InventoryRequestResponseDto>;
