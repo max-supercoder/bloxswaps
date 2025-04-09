@@ -229,16 +229,8 @@ export default function PriceSelector({ highestPrice, isRight = false }: PriceSe
               />
             </div>
           )}
-          showTooltip={true}
+          showTooltip={false}
           step={1}
-          tooltipProps={{
-            shouldCloseOnInteractOutside: (element) => {
-              console.log(element);
-              return true;
-            },
-            showArrow: true,
-          }}
-          tooltipValueFormatOptions={{ style: 'currency', currency: 'USD' }}
           value={value}
           onChange={handleChange}
         />
