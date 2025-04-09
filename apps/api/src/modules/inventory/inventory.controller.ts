@@ -1,5 +1,6 @@
 import { Controller, Get, Post, SerializeOptions, Session } from '@nestjs/common';
 import { AuthenticatedSession } from 'src/common/types/session.types';
+import { InventoryRequestResponseDto } from './dto/inventory-request-response.dto';
 import { InventoryResponseDto } from './dto/inventory-response.dto';
 import { InventoryService } from './inventory.service';
 
@@ -8,8 +9,9 @@ export class InventoryController {
   constructor(private userInventoryService: InventoryService) {}
 
   @Post()
+  @SerializeOptions({ type: InventoryRequestResponseDto })
   async createInventoryRequest(@Session() session: AuthenticatedSession) {
-    await this.userInventoryService.createInventoryRequest(session.user.id);
+    return await this.userInventoryService.createInventoryRequest(session.user.id);
   }
 
   @Get()
