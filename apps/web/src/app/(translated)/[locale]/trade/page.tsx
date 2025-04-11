@@ -1,5 +1,6 @@
 import Client from '@web/src/app/(translated)/[locale]/trade/client';
 import { getItems } from '@web/src/app/actions';
+export const dynamic = 'force-dynamic';
 const Index = async () => {
   try {
     const items = await getItems();
