@@ -3,6 +3,7 @@ import { NestFactory, Reflector } from '@nestjs/core';
 import type { NestExpressApplication } from '@nestjs/platform-express';
 import { PrismaSessionStore } from '@quixo3/prisma-session-store';
 import * as session from 'express-session';
+import 'reflect-metadata';
 import { AppModule } from './app.module';
 import { SESSION_CHECK_PERIOD, SESSION_COOKIE_NAME, SESSION_TTL } from './constants/auth.constants';
 import { PrismaService } from './modules/prisma/prisma.service';

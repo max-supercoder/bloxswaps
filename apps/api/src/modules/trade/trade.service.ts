@@ -1,9 +1,14 @@
+import { PricedItemDetails, TradeMap, TradeMapEntry } from '@api/src/common/types/trade.types';
+import { TRADE_VALIDITY_TIMEOUT } from '@api/src/constants/trade.constants';
 import { Bot, ItemDetails, Prisma, Trade, TradeRole, TradeStatus, User } from '@bloxswaps/database';
-import { BadRequestException, Injectable, InternalServerErrorException, NotFoundException } from '@nestjs/common';
+import {
+  BadRequestException,
+  Injectable,
+  InternalServerErrorException,
+  NotFoundException,
+} from '@nestjs/common';
 import { subSeconds } from 'date-fns';
 import Decimal from 'decimal.js';
-import { PricedItemDetails, TradeMap, TradeMapEntry } from 'src/common/types/trade.types';
-import { TRADE_VALIDITY_TIMEOUT } from 'src/constants/trade.constants';
 import { PrismaService } from '../prisma/prisma.service';
 import { TradeResponseDto } from './dto/create-trade-response.dto';
 import { CreateTradeDto, TradeItemDto } from './dto/create-trade.dto';
@@ -397,7 +402,7 @@ export class TradeService {
           id: true,
           linkCode: true,
           image: true,
-        }
+        },
       });
     } catch (e) {
       throw new InternalServerErrorException('No bots available to trade with');

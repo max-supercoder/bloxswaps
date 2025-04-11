@@ -1,8 +1,8 @@
-import { Injectable, InternalServerErrorException } from '@nestjs/common';
 import {
   ROBLOX_USER_ID_LOOKUP_ENDPOINT,
   ROBLOX_USERNAME_LOOKUP_ENDPOINT,
-} from 'src/constants/endpoints.constants';
+} from '@api/src/constants/endpoints.constants';
+import { Injectable, InternalServerErrorException } from '@nestjs/common';
 
 @Injectable()
 export class UserService {

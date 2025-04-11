@@ -17,10 +17,6 @@ export default function InventoryRequestModal({ isOpen, onClose }: InventoryRequ
     return activeBot?.name || 'BLOXSWAP_BOT';
   }, [activeBot]);
 
-  const botAvatar = useMemo(() => {
-    return activeBot?.avatar || '';
-  }, [activeBot]);
-
   const linkCode = useMemo(() => {
     if (!activeBot) return false;
     return `https://www.roblox.com/games/142823291/Murder-Mystery-2?privateServerLinkCode=${activeBot.linkCode}#!/game-instances`;

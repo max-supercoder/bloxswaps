@@ -1,4 +1,4 @@
-import { InventoryRequestResponseDto } from '@api/modules/inventory/dto/inventory-request-response.dto';
+import { InventoryRequestResponseDto } from '@api/src/modules/inventory/dto/inventory-request-response.dto';
 import {
   Avatar,
   Button,

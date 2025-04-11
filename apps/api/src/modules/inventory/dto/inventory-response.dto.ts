@@ -1,6 +1,6 @@
+import { ItemResponseDto } from '@api/src/modules/item/dto/item-response.dto';
 import { UserInventory } from '@bloxswaps/database';
 import { Expose, Type } from 'class-transformer';
-import { ItemResponseDto } from 'src/modules/item/dto/item-response.dto';
 
 export class InventoryResponseDto implements Partial<UserInventory> {
   @Expose()

@@ -1,4 +1,4 @@
-import { InventoryRequestResponseDto } from '@api/modules/inventory/dto/inventory-request-response.dto';
+import { InventoryRequestResponseDto } from '@api/src/modules/inventory/dto/inventory-request-response.dto';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { getUserInventory, makeInventoryRequest } from '../lib/api';
 import { useAuthStore } from '../stores/auth';
@@ -24,11 +24,6 @@ export function useFetchUserInventory() {
           .map((item) => {
             const itemData = allItems.find((i) => i.id === item.itemDetails.id);
             if (!itemData) return null;
-
-            console.log({
-              ...item,
-              ...itemData,
-            });
             return {
               ...item,
               ...itemData,

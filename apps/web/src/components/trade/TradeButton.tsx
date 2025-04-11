@@ -1,6 +1,7 @@
 import { Button, cn } from '@heroui/react';
 import Coin from '@web/src/components/icons/svgs/coin.svg';
 import { useProductsStore } from '@web/src/stores/products';
+import Decimal from 'decimal.js';
 import { animate, motion } from 'framer-motion';
 import Image from 'next/image';
 import { useEffect, useRef } from 'react';
@@ -49,11 +50,15 @@ const TradeButton: React.FC<TradeButtonProps> = ({ onPress }) => {
   const { selectedSendItems, selectedReceiveItems } = useProductsStore();
 
   const totalSendValue = selectedSendItems.reduce(
-    (acc, item) => acc + (item.currentPrices.sellPrice || 0) * item.selectedQuantity,
+    (acc, item) =>
+      acc +
+      (new Decimal(item.currentPrices.sellPrice || 0).toNumber() || 0) * item.selectedQuantity,
     0
   );
   const totalReceiveValue = selectedReceiveItems.reduce(
-    (acc, item) => acc + (item.currentPrices.sellPrice || 0) * item.selectedQuantity,
+    (acc, item) =>
+      acc +
+      (new Decimal(item.currentPrices.sellPrice || 0).toNumber() || 0) * item.selectedQuantity,
     0
   );
 

@@ -1,4 +1,4 @@
-import { InventoryRequestResponseDto } from '@api/modules/inventory/dto/inventory-request-response.dto';
+import { InventoryRequestResponseDto } from '@api/src/modules/inventory/dto/inventory-request-response.dto';
 import RightTradeMascot from '@web/public/images/receive-trade-bg.png';
 import Pattern from '@web/src/components/icons/Pattern';
 import RobloxImport from '@web/src/components/icons/svgs/import.svg';

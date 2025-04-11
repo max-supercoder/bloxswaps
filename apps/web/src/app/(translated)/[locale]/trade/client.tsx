@@ -88,7 +88,7 @@ export default function Client(props: ClientProps) {
   // Set current trade ID when active trade changes
   useEffect(() => {
     if (activeTrade) {
-      setCurrentTradeId(String(activeTrade.id));
+      setCurrentTradeId(String(activeTrade.trade.id));
     } else {
       setCurrentTradeId(null);
     }

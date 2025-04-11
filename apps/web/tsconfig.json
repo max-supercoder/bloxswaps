@@ -19,10 +19,11 @@
         "../../packages/database/src/*"
       ],
       "@api/*": [
-        "../../apps/api/src/*"
+        "../../apps/api/*"
       ]
     },
-    "strictNullChecks": true
+    "strictNullChecks": true,
+    "skipLibCheck": true
   },
   "include": [
     "**/*.ts",

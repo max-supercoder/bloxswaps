@@ -254,9 +254,9 @@ const ItemCard = memo(function ItemCard({
 
   const itemPrice = useMemo(() => {
     if (isRight) {
-      return item.currentPrices.sellPrice || '0';
+      return item.currentPrices.sellPrice.toString();
     } else {
-      return item.currentPrices.buyPrice || '0';
+      return item.currentPrices.buyPrice.toString();
     }
   }, [isRight, item.currentPrices]);
 
@@ -296,7 +296,7 @@ const ItemCard = memo(function ItemCard({
                 height={100}
                 priority={shouldPrioritize}
                 quality={65}
-                src={item.image.length > 0 ? item.image : fallbackImage}
+                src={item.image || fallbackImage}
                 width={100}
               />
             </div>

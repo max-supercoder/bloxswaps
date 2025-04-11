@@ -1,9 +1,9 @@
-import { SessionResponseDto } from '@api/modules/auth/dto/session-response.dto';
-import { InventoryRequestResponseDto } from '@api/modules/inventory/dto/inventory-request-response.dto';
-import { InventoryResponseDto } from '@api/modules/inventory/dto/inventory-response.dto';
-import { ItemResponseDto } from '@api/modules/item/dto/item-response.dto';
-import { TradeResponseBotDto } from '@api/modules/trade/dto/create-trade-response.dto';
-import { DetailedTradeResponseDto } from '@api/modules/trade/dto/get-trade-response.dto';
+import { SessionResponseDto } from '@api/src/modules/auth/dto/session-response.dto';
+import { InventoryRequestResponseDto } from '@api/src/modules/inventory/dto/inventory-request-response.dto';
+import { InventoryResponseDto } from '@api/src/modules/inventory/dto/inventory-response.dto';
+import { ItemResponseDto } from '@api/src/modules/item/dto/item-response.dto';
+import { TradeResponseBotDto } from '@api/src/modules/trade/dto/create-trade-response.dto';
+import { DetailedTradeResponseDto } from '@api/src/modules/trade/dto/get-trade-response.dto';
 
 export enum ItemRarity {
   UNIQUE = 'UNIQUE',

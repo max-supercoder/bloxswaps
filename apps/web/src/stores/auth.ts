@@ -1,4 +1,4 @@
-import { UserResponseDto } from '@api/modules/user/dto/user-response.dto';
+import { UserResponseDto } from '@api/src/modules/user/dto/user-response.dto';
 import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
 import api from '../lib/api';

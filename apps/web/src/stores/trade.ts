@@ -1,12 +1,16 @@
 import { TradeRole } from '@packages/database/index';
 import { create } from 'zustand';
-import { BotResponse, TradeResponse, TradeWithItems } from '../@types/api.responses';
+import { BotResponse, TradeResponse } from '../@types/api.responses';
 import { getActiveTrade } from '../lib/api';
 import { useAuthStore } from './auth';
 import { SelectableItem, useProductsStore } from './products';
 
 interface ActiveTradeItem extends SelectableItem {
   tradeRole: TradeRole;
+}
+
+interface TradeWithItems extends TradeResponse {
+  items: ActiveTradeItem[];
 }
 
 interface TradeStore {
@@ -80,9 +84,12 @@ export const useTradeStore = create<TradeStore>((set, get) => ({
             .setSelectedReceiveItems(
               tradeItems.filter((item) => item.tradeRole === TradeRole.RECEIVE)
             );
-
           set({
-            activeTrade,
+            activeTrade: {
+              trade: response.trade,
+              bot: response.bot,
+              items: tradeItems,
+            },
             activeBot: response.bot,
           });
         } else {

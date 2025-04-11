@@ -1,3 +1,5 @@
+import { PartialSession } from '@api/src/common/types/session.types';
+import { SESSION_COOKIE_NAME } from '@api/src/constants/auth.constants';
 import {
   BadRequestException,
   Body,
@@ -10,8 +12,6 @@ import {
   ValidationPipe,
 } from '@nestjs/common';
 import type { Response } from 'express';
-import { PartialSession } from 'src/common/types/session.types';
-import { SESSION_COOKIE_NAME } from 'src/constants/auth.constants';
 import { AuthService } from './auth.service';
 import { SessionResponseDto } from './dto/session-response.dto';
 import { UsernameDto } from './dto/username.dto';

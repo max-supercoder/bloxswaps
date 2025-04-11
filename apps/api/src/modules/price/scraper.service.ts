@@ -1,11 +1,11 @@
+import { ITEM_ENDPOINT_DETAILS } from '@api/src/constants/endpoints.constants';
+import { PRICE_RANGES } from '@api/src/constants/price.constants';
+import { ItemRarity } from '@bloxswaps/database';
 import { Injectable } from '@nestjs/common';
 import { Cron, CronExpression } from '@nestjs/schedule';
 import * as cheerio from 'cheerio';
 import Decimal from 'decimal.js';
-import { ItemRarity } from '@bloxswaps/database';
 import { PrismaService } from '../prisma/prisma.service';
-import { ITEM_ENDPOINT_DETAILS } from 'src/constants/endpoints.constants';
-import { PRICE_RANGES } from 'src/constants/price.constants';
 import { ScrapedPrice } from './interfaces/price.interface';
 
 @Injectable()

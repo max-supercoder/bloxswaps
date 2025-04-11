@@ -1,3 +1,4 @@
+import { AuthenticatedSession } from '@api/src/common/types/session.types';
 import {
   Body,
   Controller,
@@ -7,9 +8,8 @@ import {
   Post,
   SerializeOptions,
   Session,
-  ValidationPipe
+  ValidationPipe,
 } from '@nestjs/common';
-import { AuthenticatedSession } from 'src/common/types/session.types';
 import { TradeResponseDto } from './dto/create-trade-response.dto';
 import { CreateTradeDto } from './dto/create-trade.dto';
 import { DetailedTradeResponseDto } from './dto/get-trade-response.dto';
@@ -35,7 +35,9 @@ export class TradeController {
 
   @Get()
   @SerializeOptions({ type: DetailedTradeResponseDto })
-  async getActiveTrade(@Session() session: AuthenticatedSession): Promise<DetailedTradeResponseDto> {
+  async getActiveTrade(
+    @Session() session: AuthenticatedSession
+  ): Promise<DetailedTradeResponseDto> {
     return await this.tradeService.getActiveTrade(session.user.id);
   }
 
@@ -48,5 +50,3 @@ export class TradeController {
     return await this.tradeService.getUserTrade(tradeId, session.user.id);
   }
 }
-
-

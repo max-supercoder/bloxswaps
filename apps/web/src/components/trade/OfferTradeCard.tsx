@@ -10,6 +10,7 @@ import { useInventoryStore } from '@web/src/stores/inventory';
 import { SelectableItem, useProductsStore } from '@web/src/stores/products';
 import { useTradeStore } from '@web/src/stores/trade';
 import clsx from 'clsx';
+import Decimal from 'decimal.js';
 import { animate, AnimatePresence, motion } from 'framer-motion';
 import Image from 'next/image';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
@@ -92,8 +93,12 @@ const useCartCalculations = (items: CartItem[], isRight: boolean) => {
       ? items.reduce(
           (acc: number, item: CartItem) =>
             isRight
-              ? acc + (item.currentPrices.sellPrice || 0) * item.selectedQuantity
-              : acc + (item.currentPrices.buyPrice || 0) * item.selectedQuantity,
+              ? acc +
+                (new Decimal(item.currentPrices.sellPrice || 0).toNumber() || 0) *
+                  item.selectedQuantity
+              : acc +
+                (new Decimal(item.currentPrices.buyPrice || 0).toNumber() || 0) *
+                  item.selectedQuantity,
           0
         )
       : 0;

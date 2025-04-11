@@ -29,7 +29,7 @@ const config = withPlugins(
     images: {
       remotePatterns: [
         { protocol: 'https', hostname: 'cdn.sanity.io' },
-        { protocol: 'https', hostname: 'tr.rbxcdn.com' },
+        { protocol: 'https', hostname: '*.rbxcdn.com' },
       ],
     },
 
