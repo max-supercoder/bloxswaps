@@ -410,21 +410,63 @@ export const inventoryService = {
 
       let deletedCount = 0;
       if (missingItems.length > 0) {
-        // Convert IDs to numbers for Prisma
-        const idsToDelete = missingItems.map(item => Number(item.id));
+        // Get list of itemDetailsIds to check and update
+        const itemDetailsIds = missingItems.map(item => item.itemDetailsId);
 
-        // Delete items that are no longer in the inventory
-        if (idsToDelete.length > 0) {
+        // Delete the items from this bot's inventory first
+        const botInventoryIdsToDelete = missingItems.map(item => Number(item.id));
+        if (botInventoryIdsToDelete.length > 0) {
           const result = await prisma.botInventory.deleteMany({
             where: {
               botId,
               id: {
-                in: idsToDelete
+                in: botInventoryIdsToDelete
               }
             }
           });
           deletedCount = result.count;
           console.log(`Deleted ${deletedCount} items from bot ${botId}`);
+        }
+
+        // For each removed item, check if it exists in any other bot's inventory
+        // This is more efficient than updating all items and then recounting
+        if (itemDetailsIds.length > 0) {
+          // Check which items still exist in other bots' inventories
+          const itemsStillInInventory = await prisma.botInventory.groupBy({
+            by: ['itemDetailsId'],
+            where: {
+              itemDetailsId: { in: itemDetailsIds },
+              botId: { not: botId } // Check other bots, not this one
+            },
+            _sum: {
+              quantity: true
+            }
+          });
+
+          // Create maps for quick lookups
+          const remainingQuantities = new Map(
+            itemsStillInInventory.map(item => [
+              item.itemDetailsId,
+              item._sum?.quantity || 0
+            ])
+          );
+
+          // Update each item's quantities based on whether it exists elsewhere
+          for (const itemDetailsId of itemDetailsIds) {
+            const remainingQty = remainingQuantities.get(itemDetailsId) || 0;
+
+            // If the item exists in other bots' inventories, update with remaining quantity
+            // Otherwise, set quantities to zero
+            await prisma.itemDetails.update({
+              where: { id: itemDetailsId },
+              data: {
+                totalQuantity: remainingQty,
+                availableQuantity: remainingQty
+              }
+            });
+          }
+
+          console.log(`Updated quantities for ${itemDetailsIds.length} removed items`);
         }
       }
 
