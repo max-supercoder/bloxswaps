@@ -9,7 +9,7 @@ export class UserResponseDto implements Partial<User> {
   @Expose()
   robloxUsername: User['robloxUsername'];
   @Expose()
-    @Transform(({ value }) => new Decimal(value).toString())
+  @Transform(({ value }) => new Decimal(value).toString())
   siteBalance: User['siteBalance'];
   @Expose()
   robloxDisplayName: User['robloxDisplayName'];
@@ -18,8 +18,8 @@ export class UserResponseDto implements Partial<User> {
   @Expose()
   roles: Role[];
 
-
   constructor(partial: Partial<UserResponseDto>) {
+    console.log(partial);
     Object.assign(this, partial);
   }
 }
