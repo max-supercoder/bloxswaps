@@ -137,7 +137,7 @@ const CartModal = function CartModal({
             size="lg"
             onSelectionChange={handleSelectionChange}
           >
-            <Tab key="you-offer" title="You Offer">
+            <Tab key="you-offer" title="Your Offer">
               {selectedSendItems.length > 0 ? (
                 <ItemGrid
                   isRight={false}
@@ -148,7 +148,7 @@ const CartModal = function CartModal({
                 <EmptyState message="Add some items to your offer to start trading!" />
               )}
             </Tab>
-            <Tab key="you-receive" title="You receive">
+            <Tab key="you-receive" title="You Receive">
               {selectedReceiveItems.length > 0 ? (
                 <ItemGrid
                   isRight={true}

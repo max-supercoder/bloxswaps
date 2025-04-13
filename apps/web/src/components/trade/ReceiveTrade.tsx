@@ -20,7 +20,7 @@ export default function ReceiveTrade() {
           body="Pick your dream MM2 items from the right to complete the trade."
           isRight={true}
           subtitle="Choose the items you want to receive from our inventory."
-          title="Your Receive"
+          title="You Receive"
         />
       </div>
       <div className="flex-1 pt-2">

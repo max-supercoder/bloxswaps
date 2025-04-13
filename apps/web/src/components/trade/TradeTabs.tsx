@@ -36,7 +36,7 @@ const TradeTabs = () => {
             variant="light"
             onPress={() => handleTabChange('you-offer')}
           >
-            You Offer
+            Your Offer
           </Button>
           <Button
             className={`w-full ${buttonStyles.receive}`}

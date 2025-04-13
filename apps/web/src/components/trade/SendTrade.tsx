@@ -106,7 +106,7 @@ const SendTrade = function SendTrade() {
     () => ({
       body: 'Browse your items on the left to start building your offer.',
       subtitle: 'Add the items you want to trade from your inventory.',
-      title: 'You Offer',
+      title: 'Your Offer',
     }),
     []
   );
