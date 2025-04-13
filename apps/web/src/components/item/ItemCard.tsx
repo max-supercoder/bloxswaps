@@ -3,7 +3,7 @@
 import fallbackImage from '@web/public/images/fallbackItemImage.png';
 import { InventoryItem } from '@web/src/@types/api.responses';
 import { abbreviatePrice } from '@web/src/lib/utils';
-import { useProductsStore } from '@web/src/stores/products';
+import { SelectableItem, useProductsStore } from '@web/src/stores/products';
 import { useTradeStore } from '@web/src/stores/trade';
 import { getItemCardStylings } from '@web/src/utils/itemStyles';
 import Decimal from 'decimal.js';
@@ -113,11 +113,12 @@ const ItemDetails = function ItemDetails({
 };
 
 interface IItemCard {
-  item: InventoryItem;
-  onClick?: (item: InventoryItem) => void;
+  item: InventoryItem | SelectableItem;
+  onClick?: (item: InventoryItem | SelectableItem) => void;
   isInOffer?: boolean;
   isRight?: boolean;
   disabled?: boolean;
+  quantity?: number;
 }
 
 const ItemCard = memo(function ItemCard({
@@ -126,6 +127,7 @@ const ItemCard = memo(function ItemCard({
   isInOffer,
   isRight = false,
   disabled = false,
+  quantity,
 }: IItemCard) {
   const { gradient, radialGradient, typeColor, glowColors, primaryBg } = useMemo(
     () => getItemCardStylings(item.rarity),
@@ -332,9 +334,7 @@ const ItemCard = memo(function ItemCard({
           </div>
         </div>
 
-        {isRight ? (
-          <ItemQuantity isInOffer={isInOffer ?? false} quantity={item.availableQuantity} />
-        ) : null}
+        {quantity ? <ItemQuantity isInOffer={isInOffer ?? false} quantity={quantity} /> : null}
       </button>
       <AnimatePresence mode="wait">
         {!isInOffer && isSelected && (
