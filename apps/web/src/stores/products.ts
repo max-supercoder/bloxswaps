@@ -199,7 +199,7 @@ export const useProductsStore = create<ProductsState>((set) => {
         const existingItem = state.selectedSendItems[index];
         if (index === -1 || !existingItem) return state;
 
-        if (existingItem.availableQuantity > 1) {
+        if (existingItem.selectedQuantity > 1) {
           const newItems = [...state.selectedSendItems];
           newItems[index] = {
             ...item,
@@ -220,7 +220,7 @@ export const useProductsStore = create<ProductsState>((set) => {
         const existingItem = state.selectedReceiveItems[index];
         if (index === -1 || !existingItem) return state;
 
-        if (existingItem.availableQuantity > 1) {
+        if (existingItem.selectedQuantity > 1) {
           const newItems = [...state.selectedReceiveItems];
           newItems[index] = {
             ...item,
