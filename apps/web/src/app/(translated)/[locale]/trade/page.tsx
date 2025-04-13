@@ -5,7 +5,7 @@ const Index = async () => {
   try {
     const items = await getItems();
 
-    return <Client inventory={items} />;
+    return <Client items={items} />;
   } catch (error) {
     return (
       <div>
