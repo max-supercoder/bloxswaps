@@ -180,9 +180,11 @@ export function AnimatedNumber({
           <motion.span
             animate="animate"
             className={cn(
-              'absolute left-1/2 -translate-x-1/2 whitespace-nowrap rounded-md px-1.5 py-0.5',
-              'text-xl font-extrabold z-10 bg-gray-900/10 dark:bg-white/10',
-              changeInfo.direction === 'increase' ? 'text-green-500' : 'text-red-500'
+              'absolute left-1/2 -translate-x-1/2 whitespace-nowrap px-2 py-0.5 z-[1000]',
+              'text-xl font-black z-10',
+              changeInfo.direction === 'increase'
+                ? 'text-emerald-400 drop-shadow-[0_0_8px_rgba(52,211,153,0.7)]'
+                : 'text-rose-400 drop-shadow-[0_0_8px_rgba(251,113,133,0.7)]'
             )}
             exit="exit"
             initial="initial"
