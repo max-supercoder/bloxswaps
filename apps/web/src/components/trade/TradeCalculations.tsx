@@ -132,13 +132,13 @@ export function TradeCalculations() {
       <div className="w-full h-full px-[15px] py-2.5 bg-grad-1 shadow-custom rounded-md justify-between items-center flex">
         <div className="flex-col justify-start items-start inline-flex gap-0.5">
           <div className="flex items-center gap-2">
-            <p className="text-white text-[15px] leading-4 font-bold flex text-center gap-2">
+            <div className="text-white text-[15px] leading-4 font-bold flex text-center gap-2">
               <AnimatedNumber
                 className="flex gap-2"
                 prefix={<CoinIcon />}
                 value={displayValue.toNumber()}
               />
-            </p>
+            </div>
           </div>
           <div className="justify-center items-center gap-1.5 inline-flex">
             <p className="text-white text-xs leading-3 font-medium ">{labelText}</p>
