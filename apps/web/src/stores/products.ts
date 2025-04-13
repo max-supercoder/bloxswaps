@@ -276,7 +276,8 @@ export const useProductsStore = create<ProductsState>((set) => {
     addSendItem: (item) =>
       set((state) => {
         const exists = state.selectedSendItems.some((it) => it.id === item.id);
-        if (exists) return state;
+        // Prevent adding if item already exists or if the limit of 4 items is reached
+        if (exists || state.selectedSendItems.length >= 4) return state;
         return {
           selectedSendItems: [
             ...state.selectedSendItems,
@@ -288,7 +289,8 @@ export const useProductsStore = create<ProductsState>((set) => {
     addReceiveItem: (item) =>
       set((state) => {
         const exists = state.selectedReceiveItems.some((it) => it.id === item.id);
-        if (exists) return state;
+        // Prevent adding if item already exists or if the limit of 4 items is reached
+        if (exists || state.selectedReceiveItems.length >= 4) return state;
         return {
           selectedReceiveItems: [
             ...state.selectedReceiveItems,
