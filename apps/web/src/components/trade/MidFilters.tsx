@@ -9,7 +9,7 @@ import {
 import Logo from '@web/src/components/icons/Logo';
 import PriceSelector from '@web/src/components/trade/PriceSelector';
 import RarityFilters from '@web/src/components/trade/RarityFilters';
-import { DEFAULT_SORT_OPTION, useProductsStore } from '@web/src/stores/products';
+import { useProductsStore } from '@web/src/stores/products';
 import { useTradeStore } from '@web/src/stores/trade';
 import { AnimatePresence, motion } from 'framer-motion';
 import { AlertTriangle, X, XCircle } from 'lucide-react';
@@ -35,9 +35,9 @@ function MidFilters({
     selectedSendItems,
     clearSelectedReceiveItems,
     clearSelectedSendItems,
+    resetFilters,
   } = useProductsStore();
   const { activeTrade } = useTradeStore();
-  const receiveHighestPrice = useProductsStore((state) => state.receiveHighestPrice);
   const [isCancelPopoverOpen, setIsCancelPopoverOpen] = useState(false);
 
   const shouldShowTradeCalculations = useMemo(() => {
@@ -48,17 +48,7 @@ function MidFilters({
   }, [activeTrade, selectedReceiveItems, selectedSendItems]);
 
   const handleResetFilters = () => {
-    const currentFilters = useProductsStore.getState().filters;
-
-    setFilters({
-      send: currentFilters.send,
-      receive: {
-        rarity: [],
-        price: { min: 0, max: receiveHighestPrice },
-        searchQuery: '',
-        sortBy: DEFAULT_SORT_OPTION,
-      },
-    });
+    resetFilters();
   };
 
   return (
@@ -252,7 +242,10 @@ function MidFilters({
           </div>
 
           <div className="w-full px-3 mt-4">
-            <PriceSelector highestPrice={receiveHighestPrice} isRight={true} />
+            <PriceSelector
+              highestPrice={useProductsStore((state) => state.receiveHighestPrice)}
+              isRight={true}
+            />
           </div>
 
           {/* SCROLLABLE AREA for the Rarity Filters */}

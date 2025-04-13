@@ -10,93 +10,115 @@ interface PriceSelectorProps {
 }
 
 export default function PriceSelector({ highestPrice, isRight = false }: PriceSelectorProps) {
-  // Local state - Initialize with incoming highestPrice
+  // Local state for UI control, initialized simply
   const [value, setValue] = useState<number[]>([0, highestPrice]);
 
   // Ref for debounce timer
   const debounceTimerRef = useRef<NodeJS.Timeout | null>(null);
 
-  // Store access
+  // Store access: select the specific filter price object and the setter
   const setFilters = useProductsStore((state) => state.setFilters);
-  const getFilters = useCallback(() => {
-    const storeState = useProductsStore.getState();
-    return isRight ? storeState.filters.receive : storeState.filters.send;
-  }, [isRight]);
+  const storePriceFilter = useProductsStore(
+    useCallback(
+      (state) => (isRight ? state.filters.receive.price : state.filters.send.price),
+      [isRight]
+    )
+  );
 
-  // Define updateStore BEFORE the useEffect that uses it
+  // --- State Synchronization Effects ---
+
+  // Effect 1: Initialize local state FROM store ONCE on mount/side change
+  useEffect(() => {
+    const initialMin = storePriceFilter.min ?? 0;
+    // Clamp initial max against the highestPrice prop passed during initialization
+    const initialMax = Math.min(storePriceFilter.max ?? highestPrice, highestPrice);
+    // Ensure min <= max
+    const clampedInitialMin = Math.min(initialMin, initialMax);
+    // Ensure value is not negative
+    const finalInitialMin = Math.max(0, clampedInitialMin);
+    const finalInitialMax = Math.max(0, initialMax);
+
+    setValue([finalInitialMin, finalInitialMax]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isRight]); // Run only when the side changes
+
+  // Effect 2: Sync local state FROM store changes (e.g., after resetFilters) OR when highestPrice changes
+  useEffect(() => {
+    const storeMin = storePriceFilter.min ?? 0;
+    // Clamp store max against the current highestPrice prop
+    const storeMax = Math.min(storePriceFilter.max ?? highestPrice, highestPrice);
+    // Ensure min <= max and >= 0
+    const clampedStoreMin = Math.max(0, Math.min(storeMin, storeMax));
+    const clampedStoreMax = Math.max(0, storeMax); // Ensure max is not negative
+
+    // Update local state ONLY if it differs from the (clamped) store state
+    // Prevents loops and unnecessary re-renders
+    if (value[0] !== clampedStoreMin || value[1] !== clampedStoreMax) {
+      setValue([clampedStoreMin, clampedStoreMax]);
+    }
+    // Intentionally not depending on `value` here, as this effect syncs FROM store/props TO local state
+  }, [storePriceFilter, highestPrice]);
+
+  // --- Store Update Logic ---
+
+  // Debounced function to update the Zustand store
   const updateStore = useCallback(
     (newValue: number[]) => {
-      // Ensure values are numbers
-      const min = newValue[0] ?? 0;
-      const maxVal = newValue[1] ?? highestPrice;
-
-      // Clamp max to the current highestPrice before sending to store
-      const max = Math.min(maxVal, highestPrice);
+      // Ensure values are numbers and properly ordered/clamped before sending
+      const min = Math.max(0, newValue[0] ?? 0);
+      const max = Math.max(0, newValue[1] ?? highestPrice);
+      const clampedMin = Math.min(min, max);
+      const clampedMax = Math.min(Math.max(min, max), highestPrice); // Ensure max <= highestPrice
 
       const currentFilters = useProductsStore.getState().filters;
-      const newFilters = { ...currentFilters };
+      const targetFilter = isRight ? currentFilters.receive : currentFilters.send;
 
-      if (isRight) {
-        newFilters.receive = { ...newFilters.receive, price: { min, max } };
-      } else {
-        newFilters.send = { ...newFilters.send, price: { min, max } };
+      // Update store only if values actually changed
+      if (targetFilter.price.min !== clampedMin || targetFilter.price.max !== clampedMax) {
+        const newFilters = { ...currentFilters };
+        if (isRight) {
+          newFilters.receive = {
+            ...newFilters.receive,
+            price: { min: clampedMin, max: clampedMax },
+          };
+        } else {
+          newFilters.send = { ...newFilters.send, price: { min: clampedMin, max: clampedMax } };
+        }
+        setFilters(newFilters);
       }
-      setFilters(newFilters);
     },
-    [isRight, setFilters, highestPrice] // highestPrice needed for clamping
+    [isRight, setFilters, highestPrice]
   );
 
-  // Initialize/Sync with store filters ONCE on mount or when side/highestPrice changes
-  useEffect(() => {
-    const currentFilter = getFilters();
-    const initialMin = currentFilter.price.min ?? 0;
-    // Use stored max if available and valid, otherwise use highestPrice
-    const initialMax =
-      currentFilter.price.max > 0 && currentFilter.price.max <= highestPrice
-        ? currentFilter.price.max
-        : highestPrice;
+  // --- User Input Handlers ---
 
-    // Set state, ensuring min is not greater than max
-    setValue([Math.min(initialMin, initialMax), initialMax]);
-
-    // No store update needed here, just setting initial UI state
-  }, [isRight, highestPrice, getFilters]); // Depend on highestPrice too
-
-  // Effect to adjust selected max if highestPrice decreases below it
-  useEffect(() => {
-    const currentMax = value[1] ?? highestPrice; // Use fallback for safety
-    if (currentMax > highestPrice) {
-      const currentMin = value[0] ?? 0; // Use fallback
-      // Clamp max to highestPrice, ensure min <= max
-      const newMaxValue = highestPrice;
-      const newMinValue = Math.min(currentMin, newMaxValue);
-      const newValue = [newMinValue, newMaxValue];
-
-      setValue(newValue);
-      // Update store immediately if max needs clamping
-      updateStore(newValue);
-    }
-    // We only care about highestPrice changes here
-  }, [highestPrice, value, updateStore]); // Keep `value` dependency here to react to external changes correctly
-
-  // Handle slider changes
+  // Handle slider changes -> Update local state immediately, debounce store update
   const handleChange = useCallback(
-    (newValue: number | number[]) => {
-      if (!Array.isArray(newValue)) return;
-      setValue(newValue);
+    (sliderValue: number | number[]) => {
+      if (!Array.isArray(sliderValue)) return;
 
+      // Clamp incoming slider values, providing defaults
+      const newMin = Math.max(0, sliderValue[0] ?? 0);
+      const newMax = Math.min(sliderValue[1] ?? highestPrice, highestPrice);
+      // Ensure min <= max
+      const finalValue = [Math.min(newMin, newMax), newMax];
+
+      setValue(finalValue);
+
+      // Debounce store update
       if (debounceTimerRef.current) clearTimeout(debounceTimerRef.current);
       debounceTimerRef.current = setTimeout(() => {
-        updateStore(newValue);
-      }, 150); // Slightly longer debounce for slider
+        updateStore(finalValue);
+      }, 150); // Debounce for slider
     },
-    [updateStore] // updateStore dependency is enough
+    [updateStore, highestPrice] // Depend on highestPrice for clamping
   );
 
-  // Handle input changes
+  // Handle input changes -> Update local state immediately, debounce store update
   const handleInputChange = useCallback(
     (type: 'min' | 'max') => (event: ChangeEvent<HTMLInputElement>) => {
       const inputVal = isNaN(parseFloat(event.target.value)) ? 0 : parseFloat(event.target.value);
+      // Use current LOCAL state for comparison/clamping, providing defaults
       const currentMin = value[0] ?? 0;
       const currentMax = value[1] ?? highestPrice;
 
@@ -104,29 +126,29 @@ export default function PriceSelector({ highestPrice, isRight = false }: PriceSe
       let newMax = currentMax;
 
       if (type === 'min') {
-        // Set new min, ensuring it's not > current max or > highestPrice
-        newMin = Math.min(inputVal, currentMax, highestPrice);
-        // Ensure min is not negative
-        newMin = Math.max(0, newMin);
+        // Clamp new min: >= 0, <= currentMax, <= highestPrice
+        newMin = Math.max(0, Math.min(inputVal, currentMax, highestPrice));
       } else {
         // type === 'max'
-        // Set new max, ensuring it's not < current min and not > highestPrice
-        newMax = Math.max(inputVal, currentMin);
-        newMax = Math.min(newMax, highestPrice);
+        // Clamp new max: >= currentMin, <= highestPrice
+        newMax = Math.min(highestPrice, Math.max(inputVal, currentMin));
       }
 
-      const updatedValue = [newMin, newMax];
+      // Ensure the updatedValue array contains numbers
+      const updatedValue: number[] = [newMin, newMax];
       setValue(updatedValue);
 
+      // Debounce store update
       if (debounceTimerRef.current) clearTimeout(debounceTimerRef.current);
       debounceTimerRef.current = setTimeout(() => {
+        // Pass the guaranteed number array
         updateStore(updatedValue);
-      }, 300);
+      }, 300); // Longer debounce for inputs
     },
-    [value, updateStore, highestPrice] // Need highestPrice for clamping
+    [value, updateStore, highestPrice]
   );
 
-  // Clean up debounce timer
+  // Clean up debounce timer on unmount
   useEffect(() => {
     return () => {
       if (debounceTimerRef.current) {
@@ -135,6 +157,7 @@ export default function PriceSelector({ highestPrice, isRight = false }: PriceSe
     };
   }, []);
 
+  // --- Render ---
   return (
     <Accordion className="!px-0 bg-transparent" defaultExpandedKeys={['1']}>
       <AccordionItem
