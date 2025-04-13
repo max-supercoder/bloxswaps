@@ -1,8 +1,7 @@
 import { Button, Modal, ModalBody, ModalContent, ModalHeader, Tab, Tabs } from '@heroui/react';
-import { InventoryItem } from '@web/src/@types/api.responses';
 import ItemCard from '@web/src/components/item/ItemCard';
 import { useAuthStore } from '@web/src/stores/auth';
-import { useProductsStore } from '@web/src/stores/products';
+import { SelectableItem, useProductsStore } from '@web/src/stores/products';
 import { useTradeStore } from '@web/src/stores/trade';
 import { TrendingUp } from 'lucide-react';
 import React, { Key, memo, useCallback, useMemo } from 'react';
@@ -33,8 +32,8 @@ const ItemGrid = memo(function ItemGrid({
   onItemClick,
   isRight,
 }: {
-  items: InventoryItem[];
-  onItemClick: (item: InventoryItem) => void;
+  items: SelectableItem[];
+  onItemClick: (item: SelectableItem) => void;
   isRight: boolean;
 }) {
   return (
@@ -45,6 +44,7 @@ const ItemGrid = memo(function ItemGrid({
           isInOffer={true}
           isRight={isRight}
           item={item}
+          quantity={item.selectedQuantity}
           onClick={() => onItemClick(item)}
         />
       ))}
@@ -137,7 +137,7 @@ const CartModal = function CartModal({
             size="lg"
             onSelectionChange={handleSelectionChange}
           >
-            <Tab key="you-offer" title="You Offer">
+            <Tab key="you-offer" title="Your Offer">
               {selectedSendItems.length > 0 ? (
                 <ItemGrid
                   isRight={false}
@@ -148,7 +148,7 @@ const CartModal = function CartModal({
                 <EmptyState message="Add some items to your offer to start trading!" />
               )}
             </Tab>
-            <Tab key="you-receive" title="You receive">
+            <Tab key="you-receive" title="You Receive">
               {selectedReceiveItems.length > 0 ? (
                 <ItemGrid
                   isRight={true}

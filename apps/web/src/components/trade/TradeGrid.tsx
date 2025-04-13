@@ -2,7 +2,7 @@ import ItemCard from '@web/src/components/item/ItemCard';
 import React, { memo, useCallback, useEffect, useRef } from 'react';
 import { VirtuosoGrid } from 'react-virtuoso';
 
-import { InventoryItem } from '@web/src/@types/api.responses';
+import { InventoryItem, UserInventoryItem } from '@web/src/@types/api.responses';
 import { useTradeStore } from '@web/src/stores/trade';
 import { AlertOctagonIcon } from 'lucide-react';
 import CustomScroller from './CustomScroller';
@@ -67,6 +67,11 @@ function TradeGrid(props: TradeGridProps): JSX.Element {
               disabled={isLocked}
               isRight={isRight}
               item={itemData}
+              quantity={
+                isRight
+                  ? itemData.availableQuantity
+                  : (itemData as unknown as UserInventoryItem).quantity || 0
+              }
             />
           </div>
         );
@@ -79,6 +84,11 @@ function TradeGrid(props: TradeGridProps): JSX.Element {
             disabled={isLocked}
             isRight={isRight}
             item={itemData}
+            quantity={
+              isRight
+                ? itemData.availableQuantity
+                : (itemData as unknown as UserInventoryItem).quantity || 0
+            }
           />
         </div>
       );

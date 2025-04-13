@@ -65,6 +65,14 @@ export const SORT_OPTIONS = createSortOptions();
 // Default sort option
 export const DEFAULT_SORT_OPTION: SortOption = SORT_OPTIONS.at(0) as SortOption;
 
+// Default filter state (base)
+const DEFAULT_FILTER: Omit<Filter, 'price'> & { price: { min: number } } = {
+  rarity: [],
+  price: { min: 0 }, // Max is set dynamically based on items
+  searchQuery: '',
+  sortBy: DEFAULT_SORT_OPTION,
+};
+
 type ProductsState = {
   allItems: InventoryItem[];
   allSendItems: InventoryItem[];
@@ -95,6 +103,7 @@ type ProductsState = {
   increaseSendItemQuantity: (item: InventoryItem) => void;
   addSendItem: (item: InventoryItem) => void;
   addReceiveItem: (item: InventoryItem) => void;
+  resetFilters: () => void;
 };
 
 // Define calculateMaxPrice outside the store creation to be reusable
@@ -124,16 +133,12 @@ export const useProductsStore = create<ProductsState>((set) => {
     selectedReceiveItems: [],
     filters: {
       send: {
-        rarity: [],
-        price: { min: 0, max: 100 }, // Initialize with default highest
-        searchQuery: '',
-        sortBy: DEFAULT_SORT_OPTION,
+        ...DEFAULT_FILTER,
+        price: { ...DEFAULT_FILTER.price, max: 100 }, // Initial max
       },
       receive: {
-        rarity: [],
-        price: { min: 0, max: 100 }, // Initialize with default highest
-        searchQuery: '',
-        sortBy: DEFAULT_SORT_OPTION,
+        ...DEFAULT_FILTER,
+        price: { ...DEFAULT_FILTER.price, max: 100 }, // Initial max
       },
     },
 
@@ -199,7 +204,7 @@ export const useProductsStore = create<ProductsState>((set) => {
         const existingItem = state.selectedSendItems[index];
         if (index === -1 || !existingItem) return state;
 
-        if (existingItem.availableQuantity > 1) {
+        if (existingItem.selectedQuantity > 1) {
           const newItems = [...state.selectedSendItems];
           newItems[index] = {
             ...item,
@@ -220,7 +225,7 @@ export const useProductsStore = create<ProductsState>((set) => {
         const existingItem = state.selectedReceiveItems[index];
         if (index === -1 || !existingItem) return state;
 
-        if (existingItem.availableQuantity > 1) {
+        if (existingItem.selectedQuantity > 1) {
           const newItems = [...state.selectedReceiveItems];
           newItems[index] = {
             ...item,
@@ -276,7 +281,8 @@ export const useProductsStore = create<ProductsState>((set) => {
     addSendItem: (item) =>
       set((state) => {
         const exists = state.selectedSendItems.some((it) => it.id === item.id);
-        if (exists) return state;
+        // Prevent adding if item already exists or if the limit of 4 items is reached
+        if (exists || state.selectedSendItems.length >= 4) return state;
         return {
           selectedSendItems: [
             ...state.selectedSendItems,
@@ -288,7 +294,8 @@ export const useProductsStore = create<ProductsState>((set) => {
     addReceiveItem: (item) =>
       set((state) => {
         const exists = state.selectedReceiveItems.some((it) => it.id === item.id);
-        if (exists) return state;
+        // Prevent adding if item already exists or if the limit of 4 items is reached
+        if (exists || state.selectedReceiveItems.length >= 4) return state;
         return {
           selectedReceiveItems: [
             ...state.selectedReceiveItems,
@@ -296,5 +303,25 @@ export const useProductsStore = create<ProductsState>((set) => {
           ],
         };
       }),
+
+    resetFilters: () =>
+      set((state) => ({
+        filters: {
+          send: {
+            ...DEFAULT_FILTER,
+            price: {
+              min: 0,
+              max: state.sendHighestPrice, // Reset max based on current highest price
+            },
+          },
+          receive: {
+            ...DEFAULT_FILTER,
+            price: {
+              min: 0,
+              max: state.receiveHighestPrice, // Reset max based on current highest price
+            },
+          },
+        },
+      })),
   };
 });

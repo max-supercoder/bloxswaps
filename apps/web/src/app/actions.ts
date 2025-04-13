@@ -7,7 +7,7 @@ import {
   SiteInventoryApiResponse,
   SiteInventoryResponse,
   UserInventoryApiResponse,
-  UserInventoryResponse,
+  UserInventoryItem,
 } from '@web/src/@types/api.responses';
 import axios, { isAxiosError } from 'axios';
 import { cookies } from 'next/headers';
@@ -52,7 +52,7 @@ export async function getItems(): Promise<InventoryItem[]> {
   }
 }
 
-export async function getUserInventory(): Promise<UserInventoryResponse> {
+export async function getUserInventory(): Promise<UserInventoryItem[]> {
   try {
     // Get the specific session cookie
     const sessionCookie = await cookies();

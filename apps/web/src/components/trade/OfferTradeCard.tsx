@@ -158,7 +158,13 @@ const ItemCardWrapper = React.memo(
         initial="hidden"
         variants={itemVariants}
       >
-        <ItemCard disabled={disabled} isInOffer={true} isRight={isRight} item={item} />
+        <ItemCard
+          disabled={disabled}
+          isInOffer={true}
+          isRight={isRight}
+          item={item}
+          quantity={item.selectedQuantity}
+        />
       </motion.div>
     );
   }

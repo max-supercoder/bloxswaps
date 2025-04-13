@@ -30,7 +30,7 @@ export interface ApiResponse<T> {
 export type BotResponse = TradeResponseBotDto;
 
 export type SessionResponse = SessionResponseDto;
-export type UserInventoryResponse = InventoryResponseDto[];
+export type UserInventoryItem = InventoryResponseDto;
 
 export type SiteInventoryResponse = InventoryItem[];
 
@@ -40,7 +40,7 @@ export type ItemResponseApiResponse = ApiResponse<InventoryItem[]>;
 
 export type ActiveTradeApiResponse = ApiResponse<TradeResponse>;
 export type SessionApiResponse = ApiResponse<SessionResponse>;
-export type UserInventoryApiResponse = ApiResponse<UserInventoryResponse>;
+export type UserInventoryApiResponse = ApiResponse<UserInventoryItem[]>;
 export type SiteInventoryApiResponse = ApiResponse<SiteInventoryResponse>;
 export type TradeApiResponse = ApiResponse<TradeResponse>;
 export type InventoryRequestApiResponse = ApiResponse<InventoryRequestResponseDto>;
