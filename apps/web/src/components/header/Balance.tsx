@@ -1,11 +1,17 @@
-import Coin from '@web/src/components/icons/svgs/coin.svg';
-import Image from 'next/image';
+import { AnimatedNumber } from '../common/AnimatedNumber';
+import CoinIcon from '../item/CoinIcon';
 
-export default function Balance({ balance }: { balance: string }) {
+export default function Balance({ balance }: { balance: number }) {
   return (
     <div className="relative h-10 p-[11px] bg-yellow-shine shadow-custom rounded-md transition-all duration-500 ease-in-out justify-center items-center gap-1.5 flex">
-      <Image alt="coin" className="w-4 h-4" src={Coin} />
-      <p className="text-white text-sm font-semibold ">{balance}</p>
+      <AnimatedNumber
+        scaleUpOnChange
+        showChangeIndicator
+        className="flex gap-2 text-white text-xs font-semibold"
+        indicatorDirection="down"
+        prefix={<CoinIcon />}
+        value={balance}
+      />
     </div>
   );
 }

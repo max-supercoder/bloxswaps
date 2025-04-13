@@ -10,6 +10,7 @@ import {
 } from '@heroui/react';
 import LoginModal from '@web/src/components/modals/LoginModal';
 import { useAuthStore } from '@web/src/stores/auth';
+import Decimal from 'decimal.js';
 import { AnimatePresence, motion } from 'framer-motion';
 import { LogOut, User } from 'lucide-react';
 import { useCallback, useEffect, useMemo } from 'react';
@@ -151,7 +152,7 @@ export default function UserSection() {
                 initial={{ opacity: 0, x: 20 }}
                 transition={{ type: 'spring', stiffness: 300, damping: 25 }}
               >
-                <Balance balance={user.siteBalance.toString()} />
+                <Balance balance={new Decimal(user.siteBalance || 0).toNumber()} />
               </motion.div>
             )}
 

@@ -9,6 +9,7 @@ import Image from 'next/image';
 import { useCallback, useState, type JSX } from 'react';
 
 import { useAuthStore } from '@web/src/stores/auth';
+import Decimal from 'decimal.js';
 import { Sparkles, X } from 'lucide-react';
 import Balance from './Balance';
 import LanguageDropdown from './LanguageDropdown';
@@ -75,7 +76,9 @@ export default function Header(): JSX.Element {
               </div>
 
               <div className="flex lg:hidden items-center justify-center">
-                {isAuthenticated && <Balance balance={user?.siteBalance?.toString() || '0'} />}
+                {isAuthenticated && (
+                  <Balance balance={new Decimal(user?.siteBalance || 0).toNumber()} />
+                )}
               </div>
               <button
                 className="!min-w-0 w-fit h-fit p-0 min-[912px]:hidden block"
@@ -106,7 +109,9 @@ export default function Header(): JSX.Element {
           <Logo />
 
           <div className="flex items-center justify-center gap-3">
-            {isAuthenticated && <Balance balance={user?.siteBalance?.toString() || '0'} />}
+            {isAuthenticated && (
+              <Balance balance={new Decimal(user?.siteBalance || 0).toNumber()} />
+            )}
             <Button
               isIconOnly
               aria-label="close"

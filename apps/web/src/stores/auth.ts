@@ -4,8 +4,9 @@ import { createJSONStorage, persist } from 'zustand/middleware';
 import api from '../lib/api';
 import { fetchRobloxAvatar } from '../utils/roblox';
 
-interface IUser extends UserResponseDto {
+interface IUser extends Omit<UserResponseDto, 'siteBalance'> {
   avatar: string;
+  siteBalance: string;
 }
 
 interface AuthState {
@@ -55,7 +56,7 @@ export const useAuthStore = create<AuthState>()(
             ...user,
             robloxUsername: robloxUsername,
             robloxDisplayName: user.robloxDisplayName || robloxUsername,
-            siteBalance: user.siteBalance,
+            siteBalance: user.siteBalance.toString(),
             avatar: avatarUrl,
           };
 
@@ -107,7 +108,7 @@ export const useAuthStore = create<AuthState>()(
             robloxDisplayName: username,
             robloxUserId: userData.robloxUserId,
             roles: userData.roles || [],
-            siteBalance: userData.siteBalance || 0,
+            siteBalance: (userData.siteBalance ?? 0).toString(),
             avatar: '',
           };
 
