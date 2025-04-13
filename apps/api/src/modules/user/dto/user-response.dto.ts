@@ -1,6 +1,6 @@
+import { DecimalTransform } from '@api/src/common/decorators/decimal-transform.decorator';
 import { Role, User } from '@bloxswaps/database';
-import { Decimal } from '@bloxswaps/database/generated/client/runtime/library';
-import { Expose, Transform } from 'class-transformer';
+import { Expose } from 'class-transformer';
 
 @Expose()
 export class UserResponseDto implements Partial<User> {
@@ -9,7 +9,7 @@ export class UserResponseDto implements Partial<User> {
   @Expose()
   robloxUsername: User['robloxUsername'];
   @Expose()
-  @Transform(({ value }) => new Decimal(value).toString())
+  @DecimalTransform()
   siteBalance: User['siteBalance'];
   @Expose()
   robloxDisplayName: User['robloxDisplayName'];
@@ -19,7 +19,12 @@ export class UserResponseDto implements Partial<User> {
   roles: Role[];
 
   constructor(partial: Partial<UserResponseDto>) {
-    console.log(partial);
-    Object.assign(this, partial);
+    if (!partial) return;
+
+    Object.assign(this, {
+      ...partial,
+      siteBalance: partial.siteBalance,
+      roles: partial.roles ?? [],
+    });
   }
 }

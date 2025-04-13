@@ -12,6 +12,7 @@ import {
   ValidationPipe,
 } from '@nestjs/common';
 import type { Response } from 'express';
+import { UserService } from '../user/user.service';
 import { AuthService } from './auth.service';
 import { SessionResponseDto } from './dto/session-response.dto';
 import { UsernameDto } from './dto/username.dto';
@@ -19,7 +20,10 @@ import { Public } from './public.decorator';
 
 @Controller('auth')
 export class AuthController {
-  constructor(private authService: AuthService) {}
+  constructor(
+    private authService: AuthService,
+    private userService: UserService
+  ) {}
 
   @Post('passphrase')
   @Public()
@@ -56,7 +60,14 @@ export class AuthController {
 
   @Get('session')
   @SerializeOptions({ type: SessionResponseDto })
-  getSession(@Session() session: PartialSession) {
+  async getSession(@Session() session: PartialSession) {
+    if (session.user) {
+      // Fetch the latest balance
+      const currentBalance = await this.userService.getUserBalance(session.user.id);
+
+      // Update the session with the latest balance
+      session.user.siteBalance = currentBalance;
+    }
     return session;
   }
 }
