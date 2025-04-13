@@ -9,7 +9,7 @@ import {
 } from '@heroui/react';
 import MobileFilter from '@web/src/components/trade/modals/MobileFilter';
 import SortModal from '@web/src/components/trade/modals/SortModal';
-import { InventoryViewMode, useSendInventorySync } from '@web/src/hooks/useSendInventorySync';
+import { useSendInventorySync } from '@web/src/hooks/useSendInventorySync';
 import { useInventoryStore } from '@web/src/stores/inventory';
 import { SORT_OPTIONS, SortOption, useProductsStore } from '@web/src/stores/products';
 import { motion } from 'framer-motion';
@@ -91,13 +91,14 @@ function SearchCard({ isRight, tabs, activeTab, onTabChange }: Props) {
     onClose: onCloseSearchModal,
   } = useDisclosure();
 
-  const [view, setView] = useState(InventoryViewMode.SITE);
+  useSendInventorySync({ activeTab: activeTab, siteInventory, userInventory });
 
-  useSendInventorySync({ activeTab: view, siteInventory, userInventory });
-
-  const handleTabChange = useCallback((index: number) => {
-    setView(index);
-  }, []);
+  const handleTabChange = useCallback(
+    (index: number) => {
+      onTabChange(index);
+    },
+    [onTabChange]
+  );
 
   // Get the current sort option from store
   const sortBy = useProductsStore((state) =>
@@ -257,7 +258,7 @@ function SearchCard({ isRight, tabs, activeTab, onTabChange }: Props) {
                 <DropdownTrigger>
                   <Button className="flex justify-between items-center gap-2">
                     <EyeIcon className="" size={15} />
-                    <p>{tabs[view]}</p>
+                    <p>{tabs[activeTab]}</p>
                     <ChevronDown className="block" size={15} />
                   </Button>
                 </DropdownTrigger>
@@ -277,7 +278,7 @@ function SearchCard({ isRight, tabs, activeTab, onTabChange }: Props) {
               onPress={onOpenView}
             >
               <EyeIcon className="" size={15} />
-              <p>{tabs[view]}</p>
+              <p>{tabs[activeTab]}</p>
               <ChevronDown className="block" size={15} />
             </Button>
           )}

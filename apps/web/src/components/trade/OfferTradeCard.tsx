@@ -5,7 +5,7 @@ import ShoppingBag from '@web/src/components/icons/ShoppingBag';
 import Coin from '@web/src/components/icons/svgs/coin.svg';
 import ItemCard from '@web/src/components/item/ItemCard';
 import SearchCard from '@web/src/components/trade/SearchCard';
-import { InventoryViewMode, useSendInventorySync } from '@web/src/hooks/useSendInventorySync';
+import { useSendInventorySync } from '@web/src/hooks/useSendInventorySync';
 import { useInventoryStore } from '@web/src/stores/inventory';
 import { SelectableItem, useProductsStore } from '@web/src/stores/products';
 import { useTradeStore } from '@web/src/stores/trade';
@@ -13,7 +13,7 @@ import clsx from 'clsx';
 import Decimal from 'decimal.js';
 import { animate, AnimatePresence, motion } from 'framer-motion';
 import Image from 'next/image';
-import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef } from 'react';
 import { FaTrash } from 'react-icons/fa';
 
 const itemVariants = {
@@ -366,7 +366,7 @@ export default function OfferTradeCard({
   body: string;
   isRight?: boolean;
 }) {
-  const [activeTab, setActiveTab] = useState(InventoryViewMode.SITE);
+  const { sendTradeActiveTab, setSendTradeActiveTab } = useInventoryStore();
 
   const { activeTrade } = useTradeStore();
   const { siteInventory, userInventory } = useInventoryStore();
@@ -376,7 +376,7 @@ export default function OfferTradeCard({
 
   // Call the custom hook to handle send inventory sync
   // Pass the necessary props (ensure these are available in scope)
-  useSendInventorySync({ activeTab, siteInventory, userInventory });
+  useSendInventorySync({ activeTab: sendTradeActiveTab, siteInventory, userInventory });
 
   const items = useCartItems(!!isRight);
   const clearCart = useClearCart(!!isRight);
@@ -384,7 +384,7 @@ export default function OfferTradeCard({
   const { totalValue, totalQuantity } = useCartCalculations(items, isRight);
 
   const handleTabChange = useCallback((index: number) => {
-    setActiveTab(index);
+    setSendTradeActiveTab(index);
   }, []);
 
   const handleClearCart = useCallback(() => {
@@ -463,7 +463,7 @@ export default function OfferTradeCard({
       </div>
 
       <SearchCard
-        activeTab={activeTab}
+        activeTab={sendTradeActiveTab}
         isRight={isRight}
         tabs={['Your skins', 'All skins']}
         onTabChange={handleTabChange}
