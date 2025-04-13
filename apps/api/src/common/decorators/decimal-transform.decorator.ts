@@ -5,6 +5,18 @@ import Decimal from 'decimal.js';
 export const DecimalTransform = () => {
   return applyDecorators(
     Type(() => String),
-    Transform(({ value }) => (value ? new Decimal(value) : null), { toClassOnly: true })
+    Transform(
+      ({ value }) => {
+        if (value === null || value === undefined) {
+          return null;
+        }
+        try {
+          return new Decimal(value);
+        } catch {
+          return null; // or throw new Error('Invalid decimal value')
+        }
+      },
+      { toClassOnly: true }
+    )
   );
 };
