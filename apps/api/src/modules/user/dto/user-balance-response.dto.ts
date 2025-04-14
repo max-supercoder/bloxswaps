@@ -3,11 +3,12 @@ import { Expose } from 'class-transformer';
 import Decimal from 'decimal.js';
 
 @Expose()
-export class UserBalanceDto {
+export class UserBalanceResponseDto {
   @DecimalTransform()
+  @Expose()
   siteBalance: Decimal;
 
-  constructor(balance: Decimal) {
-    Object.assign(this, { balance });
+  constructor(siteBalance: Decimal) {
+    Object.assign(this, { siteBalance });
   }
 }
