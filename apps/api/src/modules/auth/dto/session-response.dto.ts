@@ -11,10 +11,5 @@ export class SessionResponseDto {
 
   constructor(partial: Partial<SessionResponseDto>) {
     Object.assign(this, partial);
-
-    // Ensure user is properly instantiated as UserResponseDto
-    if (partial?.user && !(partial.user instanceof UserResponseDto)) {
-      this.user = new UserResponseDto(partial.user);
-    }
   }
 }

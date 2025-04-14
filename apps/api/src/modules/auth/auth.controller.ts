@@ -60,14 +60,7 @@ export class AuthController {
 
   @Get('session')
   @SerializeOptions({ type: SessionResponseDto })
-  async getSession(@Session() session: PartialSession) {
-    if (session.user) {
-      // Fetch the latest balance
-      const currentBalance = await this.userService.getUserBalance(session.user.id);
-
-      // Update the session with the latest balance
-      session.user.siteBalance = currentBalance;
-    }
+  getSession(@Session() session: PartialSession) {
     return session;
   }
 }
