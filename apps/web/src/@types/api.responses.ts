@@ -4,6 +4,7 @@ import { InventoryResponseDto } from '@api/src/modules/inventory/dto/inventory-r
 import { ItemResponseDto } from '@api/src/modules/item/dto/item-response.dto';
 import { TradeResponseBotDto } from '@api/src/modules/trade/dto/create-trade-response.dto';
 import { DetailedTradeResponseDto } from '@api/src/modules/trade/dto/get-trade-response.dto';
+import { UserBalanceDto } from '@api/src/modules/user/dto/user-balance.dto';
 
 export enum ItemRarity {
   UNIQUE = 'UNIQUE',
@@ -44,3 +45,4 @@ export type UserInventoryApiResponse = ApiResponse<UserInventoryItem[]>;
 export type SiteInventoryApiResponse = ApiResponse<SiteInventoryResponse>;
 export type TradeApiResponse = ApiResponse<TradeResponse>;
 export type InventoryRequestApiResponse = ApiResponse<InventoryRequestResponseDto>;
+export type UserBalanceApiResponse = ApiResponse<UserBalanceDto>;

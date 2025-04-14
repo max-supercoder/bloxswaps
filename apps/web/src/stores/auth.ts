@@ -1,12 +1,17 @@
-import { UserResponseDto } from '@api/src/modules/user/dto/user-response.dto';
+import { Decimal } from 'decimal.js';
 import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
 import api from '../lib/api';
 import { fetchRobloxAvatar } from '../utils/roblox';
 
-interface IUser extends Omit<UserResponseDto, 'siteBalance'> {
+interface IUser {
+  id: string;
+  robloxUsername: string;
+  robloxDisplayName: string;
+  robloxUserId: string;
+  roles: string[];
   avatar: string;
-  siteBalance: string;
+  siteBalance: Decimal;
 }
 
 interface AuthState {
@@ -18,7 +23,7 @@ interface AuthState {
   getPassphrase: (username: string) => Promise<string>;
   verifyLogin: (username: string) => Promise<boolean>;
   logout: () => Promise<void>;
-  setUser: (user: UserResponseDto | null) => void;
+  setUser: (user: Omit<IUser, 'avatar'> | null) => void;
   clearUser: () => void;
   fetchAvatar: () => Promise<void>;
   setLoading: (isLoading: boolean) => void;
@@ -56,7 +61,7 @@ export const useAuthStore = create<AuthState>()(
             ...user,
             robloxUsername: robloxUsername,
             robloxDisplayName: user.robloxDisplayName || robloxUsername,
-            siteBalance: user.siteBalance.toString(),
+            siteBalance: user.siteBalance,
             avatar: avatarUrl,
           };
 

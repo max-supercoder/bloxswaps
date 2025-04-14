@@ -1,8 +1,9 @@
 'use client';
 
 import { useAuthStore } from '@web/src/stores/auth';
+import { Decimal } from 'decimal.js';
 import { useEffect, useRef, useState } from 'react';
-import { getSession } from '../lib/api';
+import { getSession, getUserBalance } from '../lib/api';
 import { renderToast } from '../utils/toast/renderError';
 export function AuthMiddleware({ children }: { children: React.ReactNode }) {
   const { setUser, clearUser, user: currentUser, setLoading } = useAuthStore();
@@ -37,6 +38,7 @@ export function AuthMiddleware({ children }: { children: React.ReactNode }) {
 
     try {
       const session = await getSession();
+      const balance = await getUserBalance();
 
       if (session?.user) {
         const { user } = session;
@@ -54,7 +56,7 @@ export function AuthMiddleware({ children }: { children: React.ReactNode }) {
           robloxDisplayName:
             user.robloxDisplayName || currentUser?.robloxDisplayName || user.id || '',
           robloxUserId: user.robloxUserId || currentUser?.robloxUserId || '',
-          siteBalance: user.siteBalance || currentUser?.siteBalance || 0,
+          siteBalance: balance || currentUser?.siteBalance || new Decimal(0),
           roles: user.roles || currentUser?.roles || [],
         };
 

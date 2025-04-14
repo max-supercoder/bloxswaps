@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef } from 'react';
-import { getSession, getTrade, getUserInventory } from '../lib/api';
+import { getSession, getTrade, getUserBalance, getUserInventory } from '../lib/api';
 import { useAuthStore } from '../stores/auth';
 import { useInventoryStore } from '../stores/inventory';
 import { useProductsStore } from '../stores/products';
@@ -43,6 +43,7 @@ export const useTradePolling = ({ tradeId, enabled = true }: UseTradePollingProp
     try {
       // Get the current session to fetch updated user data including balance
       const sessionData = await getSession();
+      const userBalance = await getUserBalance();
 
       if (sessionData?.user) {
         // Update the user in the auth store with the new balance
@@ -51,7 +52,7 @@ export const useTradePolling = ({ tradeId, enabled = true }: UseTradePollingProp
           robloxUsername: sessionData.user.robloxUsername,
           robloxDisplayName: sessionData.user.robloxDisplayName,
           robloxUserId: sessionData.user.robloxUserId,
-          siteBalance: sessionData.user.siteBalance,
+          siteBalance: userBalance,
           roles: sessionData.user.roles,
         });
       }
