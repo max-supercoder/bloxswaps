@@ -28,6 +28,7 @@ export default function ReceiveTrade() {
           animateItems: true,
           data: filteredData,
           isRight: true,
+          key: 'receive-trade-desktop',
         })}
       </div>
     </div>

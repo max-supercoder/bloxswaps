@@ -9,7 +9,6 @@ import SendTrade from '@web/src/components/trade/SendTrade';
 import TradeButton from '@web/src/components/trade/TradeButton';
 import TradeTabs from '@web/src/components/trade/TradeTabs';
 import { useFetchUserInventory } from '@web/src/hooks/useInventory';
-import { InventoryViewMode } from '@web/src/hooks/useSendInventorySync';
 import { useCancelTrade, useCreateTrade } from '@web/src/hooks/useTrade';
 import { useTradePolling } from '@web/src/hooks/useTradePolling';
 import { useAuthStore } from '@web/src/stores/auth';
@@ -27,28 +26,26 @@ interface ClientProps {
 export default function Client(props: ClientProps) {
   const { items } = props;
 
-  const { setSiteInventory, setUserInventory, sendTradeActiveTab } = useInventoryStore();
+  const { setSiteInventory, setUserInventory } = useInventoryStore();
   useEffect(() => {
     setSiteInventory(items);
   }, [items, setSiteInventory]);
 
-  const { setAllReceiveItems, setAllSendItems, setAllItems } = useProductsStore();
+  const { setAllReceiveItems, setAllItems } = useProductsStore();
 
   useEffect(() => {
+    // Always update the primary item list
     setAllItems(items);
+
+    // Always update the source list for the RECEIVE side (based on sellPrice)
     setAllReceiveItems(
       items
         .filter((item) => item.availableQuantity > 0)
         .filter((item) => item.currentPrices.sellPrice)
     );
-    if (sendTradeActiveTab === InventoryViewMode.SITE) {
-      setAllSendItems(
-        items
-          .filter((item) => item.availableQuantity > 0)
-          .filter((item) => item.currentPrices.buyPrice)
-      );
-    }
-  }, [items, setAllReceiveItems, setAllSendItems, setAllItems, sendTradeActiveTab]);
+
+    // Only depends on items changing now for receive/all items
+  }, [items, setAllReceiveItems, setAllItems]);
 
   const {
     isOpen: isSendItemsModalOpen,
@@ -73,16 +70,11 @@ export default function Client(props: ClientProps) {
   const { data: userInventory } = useFetchUserInventory();
   useEffect(() => {
     if (userInventory) {
+      console.log('userInventory in client', userInventory);
       setUserInventory(userInventory);
-      if (sendTradeActiveTab === InventoryViewMode.USER) {
-        setAllSendItems(
-          userInventory
-            .filter((item) => item.availableQuantity > 0)
-            .filter((item) => item.currentPrices.buyPrice)
-        );
-      }
     }
-  }, [userInventory, setUserInventory, setAllSendItems, sendTradeActiveTab]);
+    // Only depends on userInventory and setter now
+  }, [userInventory, setUserInventory]);
 
   // Fetch active trade on component mount
   useEffect(() => {

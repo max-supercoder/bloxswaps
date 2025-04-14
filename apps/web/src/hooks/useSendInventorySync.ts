@@ -32,7 +32,6 @@ export function useSendInventorySync({
     } else if (activeTab === InventoryViewMode.USER && userInventory) {
       setAllSendItems(userInventory);
     }
-    // Only include dependencies directly used in this effect's logic
   }, [activeTab, setAllSendItems, siteInventory, userInventory]);
 
   // This hook performs an effect and doesn't return anything.

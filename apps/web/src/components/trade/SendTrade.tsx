@@ -69,16 +69,17 @@ const MemoizedImportCard = React.memo(({ onClick }: { onClick: () => void }) => 
 MemoizedImportCard.displayName = 'MemoizedImportCard';
 
 const TradeView = React.memo(function TradeView() {
-  // Use more selective store selectors
+  // Use allSendItems directly, which is synced by useSendInventorySync
   const allSendItems = useProductsStore((state) => state.allSendItems);
   const sendFilters = useProductsStore((state) => state.filters.send);
 
-  // Use the centralized hook for filtering - Now returns array directly
+  // Use the centralized hook for filtering the synchronized allSendItems
   const filteredData = useFilteredItems(allSendItems, sendFilters);
 
   // Memoize callbacks
+  // this could be on top of the existing modal open function
   const handleImportClick = useCallback(() => {
-    // set
+    // TODO: Implement import logic if needed
   }, []);
 
   // Memoize the custom first item
@@ -92,6 +93,7 @@ const TradeView = React.memo(function TradeView() {
       {React.createElement(TradeGrid as any, {
         customFirstItem,
         data: filteredData,
+        key: 'send-trade-desktop',
       })}
     </div>
   );

@@ -13,13 +13,21 @@ interface TradeGridProps {
   animateItems?: boolean;
   className?: string;
   customFirstItem?: React.ReactNode;
+  key?: string;
 }
 
 const OVERSCAN = 20;
 
 // Base component before memoization
 function TradeGrid(props: TradeGridProps): JSX.Element {
-  const { data, isRight = false, animateItems = false, className = '', customFirstItem } = props;
+  const {
+    data,
+    isRight = false,
+    animateItems = false,
+    className = '',
+    customFirstItem,
+    key = '',
+  } = props;
   const { activeTrade } = useTradeStore();
   const isLocked = !!activeTrade; // Lock the grid if there's an active trade
 
@@ -28,6 +36,7 @@ function TradeGrid(props: TradeGridProps): JSX.Element {
   if (animateItems && !hasAnimated.current) {
     hasAnimated.current = true;
   }
+  console.log('data in TradeGrid', data);
 
   // Preload images for visible and nearby items
   useEffect(() => {
@@ -105,7 +114,7 @@ function TradeGrid(props: TradeGridProps): JSX.Element {
   );
 
   return (
-    <div className="relative h-full">
+    <div key={`trade-grid-${key.length > 0 ? key : 'default'}`} className="relative h-full">
       {data.length === 0 && (
         <div className="h-full w-full flex flex-col items-center justify-center bg-dark-blue-two/30 rounded-md">
           <div className="p-6 text-center flex flex-col items-center justify-center">

@@ -36,7 +36,7 @@ export const useTradePolling = ({ tradeId, enabled = true }: UseTradePollingProp
     } catch (error) {
       console.error('Failed to fetch user inventory:', error);
     }
-  }, [setUserInventory]);
+  }, [setUserInventory, allItems]);
 
   // Function to update user balance
   const updateUserBalance = useCallback(async () => {
