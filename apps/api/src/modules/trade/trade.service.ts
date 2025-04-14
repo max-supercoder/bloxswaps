@@ -10,13 +10,16 @@ import {
 import { subSeconds } from 'date-fns';
 import Decimal from 'decimal.js';
 import { PrismaService } from '../prisma/prisma.service';
+import { UserService } from '../user/user.service';
 import { TradeResponseDto } from './dto/create-trade-response.dto';
 import { CreateTradeDto, TradeItemDto } from './dto/create-trade.dto';
 import { DetailedTradeResponseDto } from './dto/get-trade-response.dto';
-
 @Injectable()
 export class TradeService {
-  constructor(private prisma: PrismaService) {}
+  constructor(
+    private prisma: PrismaService,
+    private userService: UserService
+  ) {}
 
   /**
    * Get the item details and most recent price for the given item ids
@@ -104,26 +107,6 @@ export class TradeService {
         accumulator.plus(itemDetails.prices[0][price].times(quantity)),
       new Decimal(0)
     );
-  }
-
-  /**
-   * Get a user's site balance
-   */
-  private async getUserSiteBalance(userId: string) {
-    try {
-      const user = await this.prisma.user.findUniqueOrThrow({
-        where: {
-          id: userId,
-        },
-        select: {
-          siteBalance: true,
-        },
-      });
-
-      return user.siteBalance;
-    } catch {
-      throw new InternalServerErrorException('Could not get user site balance');
-    }
   }
 
   /**
@@ -258,7 +241,7 @@ export class TradeService {
     const netTradeValue = giveItemsValue.minus(receiveItemsValue);
 
     // Get the user's site balance
-    const siteBalance = await this.getUserSiteBalance(userId);
+    const siteBalance = await this.userService.getUserSiteBalance(userId);
     const siteBalanceAfterTrade = siteBalance.plus(netTradeValue);
 
     // If they can't pay for the trade
