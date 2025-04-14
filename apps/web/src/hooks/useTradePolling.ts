@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef } from 'react';
+import { getItems } from '../app/actions';
 import { getSession, getTrade, getUserBalance, getUserInventory } from '../lib/api';
 import { useAuthStore } from '../stores/auth';
 import { useInventoryStore } from '../stores/inventory';
@@ -14,7 +15,13 @@ interface UseTradePollingProps {
 export const useTradePolling = ({ tradeId, enabled = true }: UseTradePollingProps) => {
   const pollingIntervalRef = useRef<NodeJS.Timeout | null>(null);
   const { setUserInventory } = useInventoryStore();
-  const { clearSelectedSendItems, clearSelectedReceiveItems, allItems } = useProductsStore();
+  const {
+    clearSelectedSendItems,
+    clearSelectedReceiveItems,
+    allItems,
+    setAllReceiveItems,
+    setAllItems,
+  } = useProductsStore();
   const { setActiveTrade, setActiveBot, parseTradeItems } = useTradeStore();
   const { setUser } = useAuthStore();
 
@@ -37,6 +44,20 @@ export const useTradePolling = ({ tradeId, enabled = true }: UseTradePollingProp
       console.error('Failed to fetch user inventory:', error);
     }
   }, [setUserInventory, allItems]);
+
+  const fetchSiteInventory = useCallback(async () => {
+    try {
+      const siteInventoryResponse = await getItems();
+      setAllItems(siteInventoryResponse);
+      setAllReceiveItems(
+        siteInventoryResponse
+          .filter((item) => item.availableQuantity > 0)
+          .filter((item) => item.currentPrices.sellPrice)
+      );
+    } catch (error) {
+      console.error('Failed to fetch site inventory:', error);
+    }
+  }, [setAllItems, setAllReceiveItems]);
 
   // Function to update user balance
   const updateUserBalance = useCallback(async () => {
@@ -86,6 +107,9 @@ export const useTradePolling = ({ tradeId, enabled = true }: UseTradePollingProp
         // Update user balance
         await updateUserBalance();
 
+        // Update site inventory
+        await fetchSiteInventory();
+
         // Clear active trade
         setActiveTrade(null);
         setActiveBot(null);
@@ -107,6 +131,9 @@ export const useTradePolling = ({ tradeId, enabled = true }: UseTradePollingProp
 
         // Update user inventory
         await fetchUserInventory();
+
+        // Update site inventory
+        await fetchSiteInventory();
 
         // Clear active trade
         setActiveTrade(null);

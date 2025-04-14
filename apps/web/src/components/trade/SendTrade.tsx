@@ -5,7 +5,9 @@ import ImportCard from '@web/src/components/trade/ImportCard';
 import OfferTradeCard from '@web/src/components/trade/OfferTradeCard';
 import TrustPilotBadge from '@web/src/components/trustpilot/TrustPilotBadge';
 import { useFilteredItems } from '@web/src/hooks/useFilteredItems';
+import { InventoryViewMode } from '@web/src/hooks/useSendInventorySync';
 import { useAuthStore } from '@web/src/stores/auth';
+import { useInventoryStore } from '@web/src/stores/inventory';
 import { useProductsStore } from '@web/src/stores/products';
 import Image from 'next/image';
 import React, { useCallback, useMemo, useState } from 'react';
@@ -69,15 +71,21 @@ const MemoizedImportCard = React.memo(({ onClick }: { onClick: () => void }) => 
 MemoizedImportCard.displayName = 'MemoizedImportCard';
 
 const TradeView = React.memo(function TradeView() {
-  // Use allSendItems directly, which is synced by useSendInventorySync
-  const allSendItems = useProductsStore((state) => state.allSendItems);
-  const sendFilters = useProductsStore((state) => state.filters.send);
+  // Select the raw source inventories and filters
+  const siteInventory = useProductsStore((state) => state.allSendItems); // Assuming this is the source for SITE
+  const userInventory = useInventoryStore((state) => state.userInventory); // Corrected: Use userInventory
+  const { filters } = useProductsStore();
+  const { sendTradeActiveTab } = useInventoryStore();
 
-  // Use the centralized hook for filtering the synchronized allSendItems
-  const filteredData = useFilteredItems(allSendItems, sendFilters);
+  // Determine the correct source data based on the active tab
+  const sourceInventory = useMemo(() => {
+    return sendTradeActiveTab === InventoryViewMode.SITE ? siteInventory : userInventory;
+  }, [sendTradeActiveTab, siteInventory, userInventory]);
+
+  // Use the centralized hook for filtering the selected source data
+  const filteredData = useFilteredItems(sourceInventory, filters.send);
 
   // Memoize callbacks
-  // this could be on top of the existing modal open function
   const handleImportClick = useCallback(() => {
     // TODO: Implement import logic if needed
   }, []);

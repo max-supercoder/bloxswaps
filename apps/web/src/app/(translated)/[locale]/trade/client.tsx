@@ -70,7 +70,6 @@ export default function Client(props: ClientProps) {
   const { data: userInventory } = useFetchUserInventory();
   useEffect(() => {
     if (userInventory) {
-      console.log('userInventory in client', userInventory);
       setUserInventory(userInventory);
     }
     // Only depends on userInventory and setter now
