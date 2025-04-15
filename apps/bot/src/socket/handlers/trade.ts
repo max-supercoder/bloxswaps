@@ -74,7 +74,7 @@ export const tradeHandler = {
         await userService.updateUserBalance(user.id, newBalance);
       }
 
-      inventoryService.createInventoryRequest(userId);
+      //inventoryService.createInventoryRequest(userId);
 
 
 

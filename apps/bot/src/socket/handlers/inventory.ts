@@ -29,6 +29,10 @@ export const inventoryHandler = {
     }
   },
 
+  /**
+   * Sync bot inventory
+   * @param data Bot inventory data
+   */
   syncBotInventory: async (data: any) => {
     try {
       const validatedData = BotInventorySchema.parse(data);
@@ -53,6 +57,10 @@ export const inventoryHandler = {
     }
   },
 
+  /**
+   * Store item details
+   * @param data Item details data
+   */
   storeItemDetails: async (data: { items: Record<string, ItemDetails> }) => {
     try {
       if (!data.items) {
@@ -152,6 +160,10 @@ export const inventoryHandler = {
   //   }
   // },
 
+  /**
+   * Check if a user has a pending inventory request
+   * @param userId User ID
+   */
   checkPendingInventoryRequest: async (userId: string) => {
     try {
       const recentRequest = await inventoryService.recentInventoryRequest(userId);
