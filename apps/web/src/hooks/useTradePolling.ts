@@ -15,13 +15,8 @@ interface UseTradePollingProps {
 export const useTradePolling = ({ tradeId, enabled = true }: UseTradePollingProps) => {
   const pollingIntervalRef = useRef<NodeJS.Timeout | null>(null);
   const { setUserInventory } = useInventoryStore();
-  const {
-    clearSelectedSendItems,
-    clearSelectedReceiveItems,
-    allItems,
-    setAllReceiveItems,
-    setAllItems,
-  } = useProductsStore();
+  const { clearSelectedSendItems, clearSelectedReceiveItems, setAllReceiveItems, setAllItems } =
+    useProductsStore();
   const { setActiveTrade, setActiveBot, parseTradeItems } = useTradeStore();
   const { setUser } = useAuthStore();
 
@@ -29,21 +24,11 @@ export const useTradePolling = ({ tradeId, enabled = true }: UseTradePollingProp
   const fetchUserInventory = useCallback(async () => {
     try {
       const userInventoryResponse = await getUserInventory();
-      const userInventory = userInventoryResponse
-        .map((item) => {
-          const itemData = allItems.find((i) => i.id === item.itemDetails.id);
-          if (!itemData) return null;
-          return {
-            ...item,
-            ...itemData,
-          };
-        })
-        .filter((item) => item !== null);
-      setUserInventory(userInventory);
+      setUserInventory(userInventoryResponse);
     } catch (error) {
       console.error('Failed to fetch user inventory:', error);
     }
-  }, [setUserInventory, allItems]);
+  }, [setUserInventory]);
 
   const fetchSiteInventory = useCallback(async () => {
     try {
