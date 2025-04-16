@@ -41,20 +41,16 @@ export class UserService {
   }
 
   async getUserSiteBalance(userId: string) {
-    try {
-      const user = await this.prisma.user.findUniqueOrThrow({
-        where: {
-          id: userId,
-        },
-        select: {
-          siteBalance: true,
-        },
-      });
+    const user = await this.prisma.user.findUniqueOrThrow({
+      where: {
+        id: userId,
+      },
+      select: {
+        siteBalance: true,
+      },
+    });
 
-      return user.siteBalance;
-    } catch {
-      throw new InternalServerErrorException('Could not get user site balance');
-    }
+    return user.siteBalance;
   }
 
   private checkForUserFetchError(response: Response) {
