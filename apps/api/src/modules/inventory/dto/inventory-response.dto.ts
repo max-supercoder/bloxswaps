@@ -1,11 +1,8 @@
 import { ItemResponseDto } from '@api/src/modules/item/dto/item-response.dto';
 import { UserInventory } from '@bloxswaps/database';
-import { Expose, Type } from 'class-transformer';
+import { Expose } from 'class-transformer';
 
-export class InventoryResponseDto implements Partial<UserInventory> {
+export class InventoryResponseDto extends ItemResponseDto implements Partial<UserInventory> {
   @Expose()
   quantity: UserInventory['quantity'];
-  @Expose()
-  @Type(() => ItemResponseDto)
-  itemDetails: ItemResponseDto;
 }
