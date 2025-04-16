@@ -24,11 +24,11 @@ export default function ReceiveTrade() {
         />
       </div>
       <div className="flex-1 pt-2">
-        {React.createElement(TradeGrid as any, {
+        {React.createElement(TradeGrid, {
           animateItems: true,
           data: filteredData,
           isRight: true,
-          key: 'receive-trade-desktop',
+          usedKey: 'receive-trade-desktop',
         })}
       </div>
     </div>
