@@ -1,5 +1,5 @@
 import type { Prisma } from '@bloxswaps/database';
-import { TradeItemDto } from 'src/modules/trade/dto/create-trade.dto';
+import { TradeItemDto } from '@bloxswaps/dto';
 
 export type PricedItemDetails = Prisma.ItemDetailsGetPayload<{ include: { prices: true } }>;
 

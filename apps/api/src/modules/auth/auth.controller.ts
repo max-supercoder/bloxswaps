@@ -10,9 +10,9 @@ import {
   SerializeOptions,
 } from '@nestjs/common';
 import { AuthService } from './auth.service';
-import { UsernameDto } from './dto/username.dto';
+import { UsernameDto } from '@bloxswaps/dto/src/dtos/auth/username.dto';
 import { Public } from './public.decorator';
-import { SessionResponseDto } from './dto/session-response.dto';
+import { SessionResponseDto } from '@bloxswaps/dto/src/dtos/auth/session-response.dto';
 import type { Response } from 'express';
 import { SESSION_COOKIE_NAME } from 'src/constants/auth.constants';
 import { PartialSession } from 'src/common/types/session.types';
