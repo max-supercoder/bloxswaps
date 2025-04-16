@@ -10,12 +10,11 @@ import {
   SerializeOptions,
 } from '@nestjs/common';
 import { AuthService } from './auth.service';
-import { UsernameDto } from './dto/username.dto';
 import { Public } from './public.decorator';
-import { SessionResponseDto } from './dto/session-response.dto';
 import type { Response } from 'express';
 import { SESSION_COOKIE_NAME } from 'src/constants/auth.constants';
 import { PartialSession } from 'src/common/types/session.types';
+import { UsernameDto, SessionResponseDto } from '@bloxswaps/dto';
 
 @Controller('auth')
 export class AuthController {

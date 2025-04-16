@@ -1,7 +1,7 @@
 import { Controller, Get, Post, SerializeOptions, Session } from '@nestjs/common';
 import { AuthenticatedSession } from 'src/common/types/session.types';
 import { InventoryService } from './inventory.service';
-import { InventoryResponseDto } from './dto/inventory-response.dto';
+import { InventoryResponseDto } from '@bloxswaps/dto';
 
 @Controller('inventory')
 export class InventoryController {

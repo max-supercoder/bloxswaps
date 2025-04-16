@@ -1,13 +1,16 @@
 import { Injectable, InternalServerErrorException, UnauthorizedException } from '@nestjs/common';
 import { PASSPHRASE_LENGTH, PASSPHRASE_TTL, PASSPHRASE_WORDS } from 'src/constants/auth.constants';
 import { PrismaService } from '../prisma/prisma.service';
-import { UsernameDto } from './dto/username.dto';
+import { UsernameDto } from '@bloxswaps/dto';
 import { UserService } from '../user/user.service';
 import { addMilliseconds } from 'date-fns';
 
 @Injectable()
 export class AuthService {
-  constructor(private prisma: PrismaService, private userService: UserService) {}
+  constructor(
+    private prisma: PrismaService,
+    private userService: UserService
+  ) {}
 
   async createPassphrase({ username }: UsernameDto) {
     try {
