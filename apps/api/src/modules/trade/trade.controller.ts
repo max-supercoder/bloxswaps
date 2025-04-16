@@ -9,7 +9,7 @@ import {
   ValidationPipe,
 } from '@nestjs/common';
 import { TradeService } from './trade.service';
-import { TradeResponseDto, CreateTradeDto } from '@bloxswaps/dto/dtos';
+import { TradeResponseDto, CreateTradeDto } from '@bloxswaps/dto';
 import { Session } from '@nestjs/common';
 import { AuthenticatedSession } from 'src/common/types/session.types';
 

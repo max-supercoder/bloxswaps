@@ -8,17 +8,6 @@
     "prepare": "pnpm dto:build",
     "dto:build": "pnpm tsc"
   },
-  "exports": {
-    ".": "./dist/index.js",
-    "./dtos": "./dist/dtos/index.js"
-  },
-  "typesVersions": {
-    "*": {
-      "dtos": [
-        "dist/dtos/index.d.ts"
-      ]
-    }
-  },
   "keywords": [],
   "athor": "",
   "license": "ISC",
