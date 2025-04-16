@@ -1,4 +1,4 @@
-import { InventoryItem } from '@web/src/@types/api.responses';
+import { InventoryItem, UserInventoryItem } from '@web/src/@types/api.responses';
 import Decimal from 'decimal.js';
 import type { LucideIcon } from 'lucide-react';
 import { ArrowDownAZ, ArrowDownNarrowWide, ArrowUpAZ, ArrowUpNarrowWide } from 'lucide-react';
@@ -271,7 +271,8 @@ export const useProductsStore = create<ProductsState>((set) => {
         const newItems = [...state.selectedReceiveItems];
         newItems[index] = {
           ...item,
-          maxQuantity: item.availableQuantity,
+          // in case the item is a user inventory item, we need to use the quantity from the user inventory
+          maxQuantity: (item as UserInventoryItem).quantity || item.availableQuantity,
           selectedQuantity: existingItem.selectedQuantity + 1,
         };
         return { selectedReceiveItems: newItems };
