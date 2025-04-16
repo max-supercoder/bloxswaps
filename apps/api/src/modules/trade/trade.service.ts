@@ -6,7 +6,7 @@ import Decimal from 'decimal.js';
 import { subSeconds } from 'date-fns';
 import { TRADE_VALIDITY_TIMEOUT } from 'src/constants/trade.constants';
 import { PricedItemDetails, TradeMap, TradeMapEntry } from 'src/common/types/trade.types';
-import { TradeResponseDto } from './dto/create-trade-response.dto';
+import { TradeResponseDto } from '../../../../../packages/dto/src/trade/create-trade-response.dto';
 
 @Injectable()
 export class TradeService {

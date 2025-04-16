@@ -1,7 +1,11 @@
-export function applyDecorators(...decorators: MethodDecorator[]): MethodDecorator {
-  return (target, propertyKey, descriptor) => {
+export function applyDecorators(...decorators: PropertyDecorator[]): PropertyDecorator {
+  return function (
+    target: object,
+    propertyKey: string | symbol,
+    _?: TypedPropertyDescriptor<any>
+  ): void {
     for (const decorator of decorators) {
-      decorator(target, propertyKey, descriptor);
+      decorator(target, propertyKey);
     }
   };
 }

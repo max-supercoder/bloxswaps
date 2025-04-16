@@ -1,6 +1,6 @@
 import { ItemsService } from './item.service';
 import { Public } from '../auth/public.decorator';
-import { ItemResponseDto } from './dto/item-response.dto';
+import { ItemResponseDto } from '@bloxswaps/dto';
 import { Controller, Get, SerializeOptions } from '@nestjs/common';
 
 @Controller('items')

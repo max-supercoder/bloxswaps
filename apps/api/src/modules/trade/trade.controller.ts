@@ -12,7 +12,7 @@ import { TradeService } from './trade.service';
 import { CreateTradeDto } from './dto/create-trade.dto';
 import { Session } from '@nestjs/common';
 import { AuthenticatedSession } from 'src/common/types/session.types';
-import { TradeResponseDto } from './dto/create-trade-response.dto';
+import { TradeResponseDto } from '../../../../../packages/dto/src/trade/create-trade-response.dto';
 
 @Controller('trades')
 export class TradeController {

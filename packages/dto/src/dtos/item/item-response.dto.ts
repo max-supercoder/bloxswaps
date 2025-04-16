@@ -1,6 +1,6 @@
 import { ItemDetails, Price } from '@bloxswaps/database';
 import { Expose, Transform, Type } from 'class-transformer';
-import { PriceResponseDto } from 'src/modules/price/dto/price-response.dto';
+import { PriceResponseDto } from '../price/price-response.dto';
 
 export class ItemResponseDto implements Partial<ItemDetails> {
   @Type(() => PriceResponseDto)
