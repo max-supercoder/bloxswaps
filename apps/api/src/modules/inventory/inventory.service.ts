@@ -17,11 +17,9 @@ export class InventoryService {
 
     const bot = await this.prisma.bot.findFirstOrThrow();
 
-    if (oldRequest) {
-      return new InventoryRequestResponseDto(oldRequest, bot);
-    }
+    if (oldRequest) return new InventoryRequestResponseDto(oldRequest, bot);
 
-    const inventoryRequest = await this.prisma.inventoryRequest.create({
+    const newRequest = await this.prisma.inventoryRequest.create({
       data: {
         user: {
           connect: {
@@ -30,7 +28,8 @@ export class InventoryService {
         },
       },
     });
-    return new InventoryRequestResponseDto(inventoryRequest, bot);
+
+    return new InventoryRequestResponseDto(newRequest, bot);
   }
 
   async getUserInventory(userId: User['id']) {

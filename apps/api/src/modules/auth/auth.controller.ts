@@ -12,17 +12,13 @@ import {
   ValidationPipe,
 } from '@nestjs/common';
 import type { Response } from 'express';
-import { UserService } from '../user/user.service';
 import { AuthService } from './auth.service';
 import { Public } from './public.decorator';
 import { UsernameDto, SessionResponseDto } from '@bloxswaps/dto';
 
 @Controller('auth')
 export class AuthController {
-  constructor(
-    private authService: AuthService,
-    private userService: UserService
-  ) {}
+  constructor(private authService: AuthService) {}
 
   @Post('passphrase')
   @Public()
