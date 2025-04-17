@@ -1,6 +1,6 @@
 import { Expose, Type } from 'class-transformer';
 import { InventoryRequestDto } from './inventory-request.dto';
-import { TradeResponseBotDto } from '../trade/create-trade-response.dto';
+import { BotResponseDto } from '../bot/bot-response.dto';
 
 export class InventoryRequestResponseDto {
   @Expose()
@@ -8,10 +8,10 @@ export class InventoryRequestResponseDto {
   inventoryRequest: InventoryRequestDto;
 
   @Expose()
-  @Type(() => TradeResponseBotDto)
-  bot: TradeResponseBotDto;
+  @Type(() => BotResponseDto)
+  bot: BotResponseDto;
 
-  constructor(inventoryRequest: InventoryRequestDto, bot: TradeResponseBotDto) {
+  constructor(inventoryRequest: InventoryRequestDto, bot: BotResponseDto) {
     this.inventoryRequest = inventoryRequest;
     this.bot = bot;
   }

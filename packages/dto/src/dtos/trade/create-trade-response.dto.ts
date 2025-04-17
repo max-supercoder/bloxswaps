@@ -1,5 +1,6 @@
-import { Bot, Trade } from '@bloxswaps/database';
+import { Trade } from '@bloxswaps/database';
 import { Expose, Type } from 'class-transformer';
+import { BotResponseDto } from '../bot/bot-response.dto';
 
 export class TradeResponseTradeDto {
   @Expose()
@@ -9,30 +10,16 @@ export class TradeResponseTradeDto {
   createdAt: Trade['createdAt'];
 }
 
-export class TradeResponseBotDto {
-  @Expose()
-  id: Bot['id'];
-
-  @Expose()
-  linkCode: Bot['linkCode'];
-
-  @Expose()
-  name: Bot['name'];
-
-  @Expose()
-  image: Bot['image'];
-}
-
 export class TradeResponseDto {
   @Expose()
   @Type(() => TradeResponseTradeDto)
   trade: TradeResponseTradeDto;
 
   @Expose()
-  @Type(() => TradeResponseBotDto)
-  bot: TradeResponseBotDto;
+  @Type(() => BotResponseDto)
+  bot: BotResponseDto;
 
-  constructor(trade: TradeResponseTradeDto, bot: TradeResponseBotDto) {
+  constructor(trade: TradeResponseTradeDto, bot: BotResponseDto) {
     this.trade = trade;
     this.bot = bot;
   }

@@ -1,7 +1,7 @@
 import { User } from '@bloxswaps/database';
 import { Injectable } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
-import { InventoryRequestResponseDto } from './dto/inventory-request-response.dto';
+import { InventoryRequestResponseDto } from '@bloxswaps/dto';
 
 @Injectable()
 export class InventoryService {
