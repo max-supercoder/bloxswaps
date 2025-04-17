@@ -98,10 +98,10 @@ const TradeView = React.memo(function TradeView() {
 
   return (
     <div className="flex-1 pt-2">
-      {React.createElement(TradeGrid as any, {
+      {React.createElement(TradeGrid, {
         customFirstItem,
         data: filteredData,
-        key: 'send-trade-desktop',
+        usedKey: 'send-trade-desktop',
       })}
     </div>
   );
