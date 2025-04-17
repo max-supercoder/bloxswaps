@@ -1,6 +1,6 @@
-import { TradeResponseBotDto } from '@api/src/modules/trade/dto/create-trade-response.dto';
 import { Expose, Type } from 'class-transformer';
 import { InventoryRequestDto } from './inventory-request.dto';
+import { TradeResponseBotDto } from '../trade/create-trade-response.dto';
 
 export class InventoryRequestResponseDto {
   @Expose()

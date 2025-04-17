@@ -4,10 +4,10 @@ import {
   PASSPHRASE_WORDS,
 } from '@api/src/constants/auth.constants';
 import { Injectable, InternalServerErrorException, UnauthorizedException } from '@nestjs/common';
-import { addMilliseconds } from 'date-fns';
 import { PrismaService } from '../prisma/prisma.service';
+import { UsernameDto } from '@bloxswaps/dto';
 import { UserService } from '../user/user.service';
-import { UsernameDto } from './dto/username.dto';
+import { addMilliseconds } from 'date-fns';
 
 @Injectable()
 export class AuthService {

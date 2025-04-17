@@ -1,13 +1,12 @@
-import { UserResponseDto } from '@api/src/modules/user/dto/user-response.dto';
 import { Expose, Type } from 'class-transformer';
-import { Cookie } from 'express-session';
+import { UserResponseDto } from '../';
 
 export class SessionResponseDto {
   @Expose()
   @Type(() => UserResponseDto)
   user: UserResponseDto;
   @Expose()
-  expires: Cookie['expires'];
+  expires: Date;
 
   constructor(partial: Partial<SessionResponseDto>) {
     Object.assign(this, partial);

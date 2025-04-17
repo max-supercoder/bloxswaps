@@ -10,10 +10,8 @@ import {
   Session,
   ValidationPipe,
 } from '@nestjs/common';
-import { TradeResponseDto } from './dto/create-trade-response.dto';
-import { CreateTradeDto } from './dto/create-trade.dto';
-import { DetailedTradeResponseDto } from './dto/get-trade-response.dto';
 import { TradeService } from './trade.service';
+import { TradeResponseDto, CreateTradeDto } from '@bloxswaps/dto';
 
 @Controller('trades')
 export class TradeController {
@@ -34,19 +32,17 @@ export class TradeController {
   }
 
   @Get()
-  @SerializeOptions({ type: DetailedTradeResponseDto })
-  async getActiveTrade(
-    @Session() session: AuthenticatedSession
-  ): Promise<DetailedTradeResponseDto> {
+  @SerializeOptions({ type: TradeResponseDto })
+  async getActiveTrade(@Session() session: AuthenticatedSession): Promise<TradeResponseDto> {
     return await this.tradeService.getActiveTrade(session.user.id);
   }
 
   @Get(':tradeId')
-  @SerializeOptions({ type: DetailedTradeResponseDto })
+  @SerializeOptions({ type: TradeResponseDto })
   async getUserTrade(
     @Param('tradeId') tradeId: string,
     @Session() session: AuthenticatedSession
-  ): Promise<DetailedTradeResponseDto> {
+  ): Promise<TradeResponseDto> {
     return await this.tradeService.getUserTrade(tradeId, session.user.id);
   }
 }

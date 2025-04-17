@@ -1,6 +1,6 @@
-import { DecimalTransform } from '@api/src/common/decorators/decimal-transform.decorator';
 import { Expose } from 'class-transformer';
 import Decimal from 'decimal.js';
+import { DecimalTransform } from '../../decorators/decimal-transform.decorator';
 
 export class PriceResponseDto {
   @Expose()

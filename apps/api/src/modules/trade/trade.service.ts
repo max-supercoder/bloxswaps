@@ -1,5 +1,5 @@
-import { PricedItemDetails, TradeMap, TradeMapEntry } from '@api/src/common/types/trade.types';
-import { TRADE_VALIDITY_TIMEOUT } from '@api/src/constants/trade.constants';
+import { PrismaService } from '../prisma/prisma.service';
+import { CreateTradeDto, TradeItemDto, TradeResponseDto } from '@bloxswaps/dto';
 import { Bot, ItemDetails, Prisma, Trade, TradeRole, TradeStatus, User } from '@bloxswaps/database';
 import {
   BadRequestException,
@@ -8,12 +8,11 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import { subSeconds } from 'date-fns';
-import Decimal from 'decimal.js';
-import { PrismaService } from '../prisma/prisma.service';
+import { TRADE_VALIDITY_TIMEOUT } from 'src/constants/trade.constants';
+import { PricedItemDetails, TradeMap, TradeMapEntry } from 'src/common/types/trade.types';
 import { UserService } from '../user/user.service';
-import { TradeResponseDto } from './dto/create-trade-response.dto';
-import { CreateTradeDto, TradeItemDto } from './dto/create-trade.dto';
-import { DetailedTradeResponseDto } from './dto/get-trade-response.dto';
+import { Decimal } from 'decimal.js';
+
 @Injectable()
 export class TradeService {
   constructor(
@@ -343,7 +342,7 @@ export class TradeService {
         throw new NotFoundException('Invalid trade');
       }
 
-      return new DetailedTradeResponseDto(trade, tradeBot);
+      return new TradeResponseDto(trade, tradeBot);
     } catch (e) {
       console.log({ e });
       throw new BadRequestException('Could not get trade detail');
@@ -371,7 +370,7 @@ export class TradeService {
     if (!trade) {
       throw new NotFoundException('Invalid trade');
     }
-    return new DetailedTradeResponseDto(trade, tradeBot);
+    return new TradeResponseDto(trade, tradeBot);
   }
 
   /**

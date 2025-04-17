@@ -14,9 +14,8 @@ import {
 import type { Response } from 'express';
 import { UserService } from '../user/user.service';
 import { AuthService } from './auth.service';
-import { SessionResponseDto } from './dto/session-response.dto';
-import { UsernameDto } from './dto/username.dto';
 import { Public } from './public.decorator';
+import { UsernameDto, SessionResponseDto } from '@bloxswaps/dto';
 
 @Controller('auth')
 export class AuthController {
