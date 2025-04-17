@@ -1,7 +1,7 @@
 import { User } from '@bloxswaps/database';
 import { Injectable } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
-import { InventoryRequestResponseDto } from '@bloxswaps/dto';
+import { InventoryItemDetailsResponseDto, InventoryRequestResponseDto } from '@bloxswaps/dto';
 
 @Injectable()
 export class InventoryService {
@@ -33,7 +33,7 @@ export class InventoryService {
   }
 
   async getUserInventory(userId: User['id']) {
-    return await this.prisma.userInventory.findMany({
+    const userInventories = await this.prisma.userInventory.findMany({
       where: {
         userId,
       },
@@ -45,5 +45,10 @@ export class InventoryService {
         },
       },
     });
+
+    return userInventories.map(({ quantity: userQuantity, itemDetails }) => ({
+      userQuantity,
+      ...itemDetails,
+    }));
   }
 }

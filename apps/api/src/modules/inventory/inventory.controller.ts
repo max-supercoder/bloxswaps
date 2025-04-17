@@ -14,12 +14,8 @@ export class InventoryController {
   }
 
   @Get()
-  @SerializeOptions({ type: InventoryItemDetailsResponseDto, enableImplicitConversion: true })
+  @SerializeOptions({ type: InventoryItemDetailsResponseDto })
   async getUserInventory(@Session() session: AuthenticatedSession) {
-    const userInventories = await this.userInventoryService.getUserInventory(session.user.id);
-    return userInventories.map(({ quantity: userQuantity, itemDetails }) => ({
-      userQuantity,
-      ...itemDetails,
-    }));
+    return await this.userInventoryService.getUserInventory(session.user.id);
   }
 }
