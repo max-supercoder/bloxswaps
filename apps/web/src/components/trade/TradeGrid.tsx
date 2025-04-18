@@ -75,35 +75,25 @@ function TradeGrid(props: TradeGridProps): JSX.Element {
           ? true
           : new Decimal(itemData.currentPrices.buyPrice).equals(0);
 
-      console.log({
-        isOverstock,
-        availableQuantity: itemData.availableQuantity,
-        stockLimit: itemData.stockLimit,
-        currentPrices: itemData.currentPrices,
-      });
-
+      const shownQuantity = isRight
+        ? itemData.availableQuantity
+        : sendTradeActiveTab === InventoryViewMode.USER
+          ? itemData.userQuantity
+          : 0;
       return (
         <div className="h-full w-full">
           <ItemCard
             key={`${itemData.id}-${itemData.rarity}-${isRight}-grid`}
             disabled={isLocked}
-            isOverstock={
-              itemData.availableQuantity > itemData.stockLimit || !itemData.currentPrices
-                ? true
-                : new Decimal(itemData.currentPrices.buyPrice).gte(0)
-            }
+            isOverstock={isOverstock}
             isRight={isRight}
             item={itemData}
-            quantity={
-              isRight && sendTradeActiveTab === InventoryViewMode.SITE
-                ? itemData.availableQuantity
-                : itemData.userQuantity
-            }
+            quantity={shownQuantity}
           />
         </div>
       );
     },
-    [animateItems, customFirstItem, data, isLocked, isRight, sendTradeActiveTab]
+    [customFirstItem, data, isLocked, isRight, sendTradeActiveTab]
   );
 
   // Use a simple div for the scroller
