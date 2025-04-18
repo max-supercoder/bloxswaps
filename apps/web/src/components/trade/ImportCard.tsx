@@ -6,6 +6,7 @@ import RobloxImport from '@web/src/components/icons/svgs/import.svg';
 import ItemGlow from '@web/src/components/item/itemGlow';
 import InventoryRequestModal from '@web/src/components/modals/InventoryRequestModal';
 import { useMakeInventoryRequest } from '@web/src/hooks/useInventory';
+import { useRouter } from '@web/src/i18n/routing';
 import { renderToast } from '@web/src/utils/toast/renderError';
 import { isAxiosError } from 'axios';
 import clsx from 'clsx';
@@ -22,7 +23,7 @@ export default function ImportCard({ onClick }: IImportCard) {
   const gradient = 'bg-gradient-to-tr from-bs-red/90 via-transparent to-black';
   const radialGradient = 'bg-radial-gradient-red/10';
   const glowColors = ['#FF0000', '#D70308', '#AA0000'];
-
+  const router = useRouter();
   const { mutate: makeInventoryRequest, isLoading } = useMakeInventoryRequest(
     (data) => {
       // On success, show the modal
@@ -49,8 +50,11 @@ export default function ImportCard({ onClick }: IImportCard) {
     }
   };
 
-  const handleCloseModal = () => {
+  const handleCloseModal = (isRefresh?: boolean) => {
     setIsModalOpen(false);
+    if (isRefresh) {
+      window.location.reload();
+    }
   };
 
   return (

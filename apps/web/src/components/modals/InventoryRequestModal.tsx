@@ -8,7 +8,6 @@ import {
   ModalHeader,
 } from '@heroui/react';
 import { InventoryRequestResponseDto } from '@packages/dto/dtos/inventory/inventory-request-response.dto';
-import { useRouter } from '@web/src/i18n/routing';
 import { motion } from 'framer-motion';
 import { ExternalLink, RefreshCw } from 'lucide-react';
 import { useCallback, useMemo } from 'react';
@@ -17,7 +16,7 @@ import { SiRoblox } from 'react-icons/si';
 interface InventoryRequestModalProps {
   botInfo: InventoryRequestResponseDto | null;
   isOpen: boolean;
-  onClose: () => void;
+  onClose: (isRefresh?: boolean) => void;
 }
 
 export default function InventoryRequestModal({
@@ -43,8 +42,6 @@ export default function InventoryRequestModal({
     return `https://www.roblox.com/games/142823291/Murder-Mystery-2?privateServerLinkCode=${botInfo.bot.linkCode}#!/game-instances`;
   }, [botInfo]);
 
-  const router = useRouter();
-
   const handleJoinLobby = useCallback(() => {
     if (linkCode) {
       window.open(linkCode, '_blank');
@@ -58,9 +55,8 @@ export default function InventoryRequestModal({
   }, [botProfileLink]);
 
   const handleRefreshPage = useCallback(() => {
-    onClose();
-    router.refresh();
-  }, [router, onClose]);
+    onClose(true);
+  }, [onClose]);
 
   return (
     <Modal
@@ -157,7 +153,7 @@ export default function InventoryRequestModal({
           <Button
             fullWidth
             className="bg-btn-grad border-[#fa4257] border-1 text-white font-semibold"
-            onPress={onClose}
+            onPress={() => onClose(false)}
           >
             Close
           </Button>

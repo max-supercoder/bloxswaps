@@ -11,6 +11,7 @@ export const routing = defineRouting({
 
   pathnames: {
     '/': '/',
+    '/trade': '/trade',
   },
 });
 
