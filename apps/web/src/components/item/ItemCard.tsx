@@ -60,7 +60,7 @@ const OverstockOverlay = function OverstockOverlay() {
   return (
     <div className="absolute inset-0 rounded-md z-50 h-full w-full pointer-events-none flex items-center justify-center">
       <div className="absolute inset-0 bg-black/55 rounded-md" />
-      <p className="text-white/60 text-lg font-bold tracking-[0.15em] select-none uppercase opacity-15">
+      <p className="text-white/60 text-medium font-bold tracking-[0.15em] select-none uppercase opacity-15">
         Overstock
       </p>
     </div>
