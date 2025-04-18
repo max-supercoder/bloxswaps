@@ -75,7 +75,7 @@ function TradeGrid(props: TradeGridProps): JSX.Element {
               disabled={isLocked}
               isRight={isRight}
               item={itemData}
-              quantity={itemData.availableQuantity}
+              quantity={itemData.userQuantity || itemData.availableQuantity}
             />
           </div>
         );
@@ -88,7 +88,7 @@ function TradeGrid(props: TradeGridProps): JSX.Element {
             disabled={isLocked}
             isRight={isRight}
             item={itemData}
-            quantity={itemData.availableQuantity}
+            quantity={itemData.userQuantity || itemData.availableQuantity}
           />
         </div>
       );
