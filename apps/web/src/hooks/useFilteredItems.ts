@@ -74,10 +74,14 @@ export function useFilteredItems(
         // Apply price filter if active
         if (hasPriceFilter) {
           let itemPrice: number | undefined;
-          if (typeof item.currentPrices.sellPrice === 'string') {
-            itemPrice = parseFloat(item.currentPrices.sellPrice);
-          } else if (typeof item.currentPrices.sellPrice === 'number') {
-            itemPrice = item.currentPrices.sellPrice;
+          if (item.currentPrices) {
+            if (typeof item.currentPrices.sellPrice === 'string') {
+              itemPrice = parseFloat(item.currentPrices.sellPrice);
+            } else if (typeof item.currentPrices.sellPrice === 'number') {
+              itemPrice = item.currentPrices.sellPrice;
+            }
+          } else {
+            itemPrice = 0;
           }
 
           if (typeof itemPrice === 'number' && !isNaN(itemPrice)) {

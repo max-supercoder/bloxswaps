@@ -256,9 +256,9 @@ const ItemCard = memo(function ItemCard({
 
   const itemPrice = useMemo(() => {
     if (isRight) {
-      return item.currentPrices.sellPrice.toString();
+      return item.currentPrices?.sellPrice?.toString() || '0';
     } else {
-      return item.currentPrices.buyPrice.toString();
+      return item.currentPrices?.buyPrice?.toString() || '0';
     }
   }, [isRight, item.currentPrices]);
 

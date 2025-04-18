@@ -29,6 +29,9 @@ export const createSortOptions = (isBuyingSide = false): SortOption[] => [
     icon: ArrowUpNarrowWide,
     sortFn: (a, b) => {
       const priceField = isBuyingSide ? 'buyPrice' : 'sellPrice';
+      if (!a.currentPrices || !b.currentPrices) {
+        return 0;
+      }
       const priceA = new Decimal(a.currentPrices[priceField] ?? 0);
       const priceB = new Decimal(b.currentPrices[priceField] ?? 0);
       return priceB.comparedTo(priceA);
@@ -40,6 +43,9 @@ export const createSortOptions = (isBuyingSide = false): SortOption[] => [
     icon: ArrowDownNarrowWide,
     sortFn: (a, b) => {
       const priceField = isBuyingSide ? 'buyPrice' : 'sellPrice';
+      if (!a.currentPrices || !b.currentPrices) {
+        return 0;
+      }
       const priceA = new Decimal(a.currentPrices[priceField] ?? 0);
       const priceB = new Decimal(b.currentPrices[priceField] ?? 0);
       return priceA.comparedTo(priceB);
@@ -113,7 +119,7 @@ const calculateMaxPrice = (items: InventoryItem[]) => {
   }
   const highestPriceDecimal = items.reduce((maxDecimal, item) => {
     // Assuming sellPrice determines max, adjust if buyPrice is needed for send side max
-    const currentPriceDecimal = new Decimal(item.currentPrices.sellPrice ?? 0);
+    const currentPriceDecimal = new Decimal(item.currentPrices ? item.currentPrices.sellPrice : 0);
     return currentPriceDecimal.greaterThan(maxDecimal) ? currentPriceDecimal : maxDecimal;
   }, new Decimal(0));
   const highestPriceNumber = highestPriceDecimal.toNumber();
