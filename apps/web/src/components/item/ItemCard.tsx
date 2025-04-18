@@ -56,6 +56,17 @@ const ItemQuantity = function ItemQuantity({
   );
 };
 
+const OverstockOverlay = function OverstockOverlay() {
+  return (
+    <div className="absolute inset-0 rounded-md z-50 h-full w-full flex flex-col justify-center items-center pointer-events-none">
+      <div className="absolute inset-0 bg-black/30 rounded-md" />
+      <div className="px-3 py-1 bg-red-500/80 rounded-md rotate-[-10deg] transform shadow-lg mb-auto mt-10">
+        <p className="text-white text-lg font-bold drop-shadow-md">OVERSTOCK</p>
+      </div>
+    </div>
+  );
+};
+
 const ItemPrice = function ItemPrice({ price }: { price: string }) {
   const displayPrice = useMemo(() => {
     const decimalPrice = new Decimal(price);
@@ -121,6 +132,7 @@ interface IItemCard {
   isRight?: boolean;
   disabled?: boolean;
   quantity?: number;
+  isOverstock?: boolean;
 }
 
 const ItemCard = memo(function ItemCard({
@@ -130,6 +142,7 @@ const ItemCard = memo(function ItemCard({
   isRight = false,
   disabled = false,
   quantity,
+  isOverstock = false,
 }: IItemCard) {
   const { gradient, radialGradient, typeColor, glowColors, primaryBg } = useMemo(
     () => getItemCardStylings(item.rarity),
@@ -198,7 +211,7 @@ const ItemCard = memo(function ItemCard({
   ]);
 
   const handleClick = useCallback(() => {
-    if (hasActiveTrade || disabled) return;
+    if (hasActiveTrade || disabled || isOverstock) return;
 
     if (!onClick) {
       if (isRight && !isInOffer) {
@@ -226,15 +239,18 @@ const ItemCard = memo(function ItemCard({
     removeItemFromSelectedSendItems,
     hasActiveTrade,
     disabled,
+    isOverstock,
   ]);
 
   const cardClassName = useMemo(() => {
     const baseClass = `${baseCardStyles.base}`;
+    const cursorClass = isOverstock ? 'cursor-not-allowed' : 'hover:cursor-pointer';
+
     if (item.chroma) {
-      return `${baseClass} bg-[linear-gradient(to_top_right,#D900008C_0%,#E0DA328C_5%,#01D8038C_10%,#00D0DA8C_20%,#3E0FD68C_30%,#DC06E08C_60%,#DC06E026_100%)] rounded-md overflow-hidden hover:cursor-pointer`;
+      return `${baseClass} bg-[linear-gradient(to_top_right,#D900008C_0%,#E0DA328C_5%,#01D8038C_10%,#00D0DA8C_20%,#3E0FD68C_30%,#DC06E08C_60%,#DC06E026_100%)] rounded-md overflow-hidden ${cursorClass}`;
     }
-    return `${baseClass} ${gradient} rounded-md overflow-hidden hover:cursor-pointer`;
-  }, [item.chroma, gradient]);
+    return `${baseClass} ${gradient} rounded-md overflow-hidden ${cursorClass}`;
+  }, [item.chroma, gradient, isOverstock]);
 
   const imageClassName = useMemo(
     () =>
@@ -270,15 +286,15 @@ const ItemCard = memo(function ItemCard({
 
   return (
     <div className="relative h-full w-full">
-      {isInOffer && <ItemRemoveButton onClick={handleRemoveItem} />}
+      {isInOffer && !isOverstock && <ItemRemoveButton onClick={handleRemoveItem} />}
       <button
         key={`${item.id}-${item.rarity}-${item.chroma ? 'chroma' : ''}`}
         className={cardClassName}
-        disabled={disabled}
-        tabIndex={0}
+        disabled={disabled || isOverstock}
+        tabIndex={isOverstock ? -1 : 0}
         onClick={handleClick}
         onKeyDown={(e) => {
-          if (e.key === 'Enter' || e.key === ' ') {
+          if ((e.key === 'Enter' || e.key === ' ') && !isOverstock) {
             handleClick();
           }
         }}
@@ -341,9 +357,10 @@ const ItemCard = memo(function ItemCard({
         </div>
 
         {quantity ? <ItemQuantity isInOffer={isInOffer ?? false} quantity={quantity} /> : null}
+        {isOverstock && <OverstockOverlay />}
       </button>
       <AnimatePresence mode="wait">
-        {!isInOffer && isSelected && (
+        {!isInOffer && isSelected && !isOverstock && (
           <ItemActions
             isRight={isRight}
             item={item}

@@ -6,9 +6,9 @@ import { InventoryItem } from '@web/src/@types/api.responses';
 import { InventoryViewMode } from '@web/src/hooks/useSendInventorySync';
 import { useInventoryStore } from '@web/src/stores/inventory';
 import { useTradeStore } from '@web/src/stores/trade';
+import { Decimal } from 'decimal.js';
 import { AlertOctagonIcon } from 'lucide-react';
 import CustomScroller from './CustomScroller';
-
 interface TradeGridProps {
   data: InventoryItem[];
   isRight?: boolean;
@@ -70,29 +70,28 @@ function TradeGrid(props: TradeGridProps): JSX.Element {
 
       const itemData = data[dataIndex];
 
-      if (animateItems && !hasAnimated.current && index <= 14) {
-        return (
-          <div className="h-full w-full">
-            <ItemCard
-              key={`${itemData.id}-${itemData.rarity}-${isRight}-grid`}
-              disabled={isLocked}
-              isRight={isRight}
-              item={itemData}
-              quantity={
-                isRight && sendTradeActiveTab === InventoryViewMode.SITE
-                  ? itemData.availableQuantity
-                  : itemData.userQuantity
-              }
-            />
-          </div>
-        );
-      }
+      const isOverstock =
+        itemData.availableQuantity > itemData.stockLimit || !itemData.currentPrices
+          ? true
+          : new Decimal(itemData.currentPrices.buyPrice).gte(0);
+
+      console.log({
+        isOverstock,
+        availableQuantity: itemData.availableQuantity,
+        stockLimit: itemData.stockLimit,
+        currentPrices: itemData.currentPrices,
+      });
 
       return (
         <div className="h-full w-full">
           <ItemCard
             key={`${itemData.id}-${itemData.rarity}-${isRight}-grid`}
             disabled={isLocked}
+            isOverstock={
+              itemData.availableQuantity > itemData.stockLimit || !itemData.currentPrices
+                ? true
+                : new Decimal(itemData.currentPrices.buyPrice).gte(0)
+            }
             isRight={isRight}
             item={itemData}
             quantity={
