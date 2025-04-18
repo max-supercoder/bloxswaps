@@ -8,9 +8,9 @@ import {
   ModalHeader,
 } from '@heroui/react';
 import { InventoryRequestResponseDto } from '@packages/dto/dtos/inventory/inventory-request-response.dto';
+import { useRouter } from '@web/src/i18n/routing';
 import { motion } from 'framer-motion';
 import { ExternalLink, RefreshCw } from 'lucide-react';
-import { useRouter } from 'next/navigation';
 import { useCallback, useMemo } from 'react';
 import { SiRoblox } from 'react-icons/si';
 
@@ -58,8 +58,9 @@ export default function InventoryRequestModal({
   }, [botProfileLink]);
 
   const handleRefreshPage = useCallback(() => {
+    onClose();
     router.refresh();
-  }, [router]);
+  }, [router, onClose]);
 
   return (
     <Modal
