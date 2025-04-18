@@ -73,7 +73,7 @@ function TradeGrid(props: TradeGridProps): JSX.Element {
       const isOverstock =
         itemData.availableQuantity > itemData.stockLimit || !itemData.currentPrices
           ? true
-          : new Decimal(itemData.currentPrices.buyPrice).gte(0);
+          : new Decimal(itemData.currentPrices.buyPrice).equals(0);
 
       console.log({
         isOverstock,
