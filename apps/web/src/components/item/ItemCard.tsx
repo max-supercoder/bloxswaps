@@ -58,11 +58,11 @@ const ItemQuantity = function ItemQuantity({
 
 const OverstockOverlay = function OverstockOverlay() {
   return (
-    <div className="absolute inset-0 rounded-md z-50 h-full w-full flex flex-col justify-center items-center pointer-events-none">
-      <div className="absolute inset-0 bg-black/30 rounded-md" />
-      <div className="px-3 py-1 bg-red-500/80 rounded-md rotate-[-10deg] transform shadow-lg mb-auto mt-10">
-        <p className="text-white text-lg font-bold drop-shadow-md">OVERSTOCK</p>
-      </div>
+    <div className="absolute inset-0 rounded-md z-50 h-full w-full pointer-events-none flex items-center justify-center">
+      <div className="absolute inset-0 bg-black/55 rounded-md" />
+      <p className="text-white/60 text-lg font-bold tracking-[0.15em] select-none uppercase opacity-15">
+        Overstock
+      </p>
     </div>
   );
 };
@@ -254,14 +254,14 @@ const ItemCard = memo(function ItemCard({
 
   const imageClassName = useMemo(
     () =>
-      `transition-transform duration-300 ease-in-out group-hover:scale-110 h-full w-full group-hover:rotate-12  object-contain absolute`,
-    []
+      `transition-transform duration-300 ease-in-out  h-full w-full ${isOverstock ? '' : 'group-hover:rotate-12 group-hover:scale-110'} object-contain absolute`,
+    [isOverstock]
   );
 
   const glowClassName = useMemo(
     () =>
-      `absolute inset-0 transition-all duration-300 ease-in-out opacity-20 saturate-150 group-hover:opacity-50 ${radialGradient} group-hover:blur-md group-hover:rotate-[180deg]`,
-    [radialGradient]
+      `absolute inset-0 transition-all duration-300 ease-in-out opacity-20 saturate-150 ${radialGradient} ${isOverstock ? 'blur-md rotate-[180deg]' : ''}`,
+    [radialGradient, isOverstock]
   );
 
   const shouldPrioritize = useMemo(() => {
