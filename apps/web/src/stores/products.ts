@@ -29,11 +29,8 @@ export const createSortOptions = (isBuyingSide = false): SortOption[] => [
     icon: ArrowUpNarrowWide,
     sortFn: (a, b) => {
       const priceField = isBuyingSide ? 'buyPrice' : 'sellPrice';
-      if (!a.currentPrices || !b.currentPrices) {
-        return 0;
-      }
-      const priceA = new Decimal(a.currentPrices[priceField] ?? 0);
-      const priceB = new Decimal(b.currentPrices[priceField] ?? 0);
+      const priceA = new Decimal(a.currentPrices ? a.currentPrices[priceField] : 0);
+      const priceB = new Decimal(b.currentPrices ? b.currentPrices[priceField] : 0);
       return priceB.comparedTo(priceA);
     },
   },
@@ -43,11 +40,8 @@ export const createSortOptions = (isBuyingSide = false): SortOption[] => [
     icon: ArrowDownNarrowWide,
     sortFn: (a, b) => {
       const priceField = isBuyingSide ? 'buyPrice' : 'sellPrice';
-      if (!a.currentPrices || !b.currentPrices) {
-        return 0;
-      }
-      const priceA = new Decimal(a.currentPrices[priceField] ?? 0);
-      const priceB = new Decimal(b.currentPrices[priceField] ?? 0);
+      const priceA = new Decimal(a.currentPrices ? a.currentPrices[priceField] : 0);
+      const priceB = new Decimal(b.currentPrices ? b.currentPrices[priceField] : 0);
       return priceA.comparedTo(priceB);
     },
   },

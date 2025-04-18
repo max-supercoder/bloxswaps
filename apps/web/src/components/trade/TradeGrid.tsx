@@ -3,6 +3,8 @@ import React, { memo, useCallback, useEffect, useRef } from 'react';
 import { VirtuosoGrid } from 'react-virtuoso';
 
 import { InventoryItem } from '@web/src/@types/api.responses';
+import { InventoryViewMode } from '@web/src/hooks/useSendInventorySync';
+import { useInventoryStore } from '@web/src/stores/inventory';
 import { useTradeStore } from '@web/src/stores/trade';
 import { AlertOctagonIcon } from 'lucide-react';
 import CustomScroller from './CustomScroller';
@@ -29,6 +31,7 @@ function TradeGrid(props: TradeGridProps): JSX.Element {
     usedKey = '',
   } = props;
   const { activeTrade } = useTradeStore();
+  const { sendTradeActiveTab } = useInventoryStore();
   const isLocked = !!activeTrade; // Lock the grid if there's an active trade
 
   // Use ref to ensure animation only happens on initial mount
@@ -75,7 +78,11 @@ function TradeGrid(props: TradeGridProps): JSX.Element {
               disabled={isLocked}
               isRight={isRight}
               item={itemData}
-              quantity={itemData.userQuantity || itemData.availableQuantity}
+              quantity={
+                isRight && sendTradeActiveTab === InventoryViewMode.SITE
+                  ? itemData.availableQuantity
+                  : itemData.userQuantity
+              }
             />
           </div>
         );
@@ -88,12 +95,16 @@ function TradeGrid(props: TradeGridProps): JSX.Element {
             disabled={isLocked}
             isRight={isRight}
             item={itemData}
-            quantity={itemData.userQuantity || itemData.availableQuantity}
+            quantity={
+              isRight && sendTradeActiveTab === InventoryViewMode.SITE
+                ? itemData.availableQuantity
+                : itemData.userQuantity
+            }
           />
         </div>
       );
     },
-    [animateItems, customFirstItem, data, isLocked, isRight]
+    [animateItems, customFirstItem, data, isLocked, isRight, sendTradeActiveTab]
   );
 
   // Use a simple div for the scroller

@@ -2,7 +2,9 @@
 
 import fallbackImage from '@web/public/images/fallbackItemImage.png';
 import { InventoryItem } from '@web/src/@types/api.responses';
+import { InventoryViewMode } from '@web/src/hooks/useSendInventorySync';
 import { abbreviatePrice } from '@web/src/lib/utils';
+import { useInventoryStore } from '@web/src/stores/inventory';
 import { SelectableItem, useProductsStore } from '@web/src/stores/products';
 import { useTradeStore } from '@web/src/stores/trade';
 import { getItemCardStylings } from '@web/src/utils/itemStyles';
@@ -148,6 +150,7 @@ const ItemCard = memo(function ItemCard({
   } = useProductsStore();
 
   const { activeTrade } = useTradeStore();
+  const { sendTradeActiveTab } = useInventoryStore();
   const hasActiveTrade = !!activeTrade;
 
   const handleRemoveItem = useCallback(() => {
@@ -246,11 +249,11 @@ const ItemCard = memo(function ItemCard({
   );
 
   const shouldPrioritize = useMemo(() => {
-    if (item.userQuantity) {
+    if (sendTradeActiveTab === InventoryViewMode.USER && item.userQuantity) {
       return isInOffer || (!onClick && item.userQuantity > 0);
     }
     return isInOffer || (!onClick && item.availableQuantity > 0);
-  }, [isInOffer, onClick, item.availableQuantity, item.userQuantity]);
+  }, [isInOffer, onClick, item.availableQuantity, item.userQuantity, sendTradeActiveTab]);
 
   const isSelected = useMemo(() => {
     const selectedItems = isRight ? selectedReceiveItems : selectedSendItems;
