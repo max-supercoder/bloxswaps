@@ -28,6 +28,9 @@ export class ItemDetailsResponseDto implements Partial<ItemDetails> {
   type: ItemDetails['type'];
 
   @Expose()
+  stockLimit: ItemDetails['stockLimit'];
+
+  @Expose()
   @Type(() => PriceResponseDto)
   // This way because in classToPlain call in interceptor price has value
   // from previous plainToClass call
