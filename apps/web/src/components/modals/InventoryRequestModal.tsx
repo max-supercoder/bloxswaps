@@ -1,4 +1,3 @@
-import { InventoryRequestResponseDto } from '@api/src/modules/inventory/dto/inventory-request-response.dto';
 import {
   Avatar,
   Button,
@@ -8,6 +7,7 @@ import {
   ModalFooter,
   ModalHeader,
 } from '@heroui/react';
+import { InventoryRequestResponseDto } from '@packages/dto/dtos/inventory/inventory-request-response.dto';
 import { motion } from 'framer-motion';
 import { ExternalLink, RefreshCw } from 'lucide-react';
 import { useCallback, useMemo } from 'react';

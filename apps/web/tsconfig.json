@@ -20,6 +20,9 @@
       ],
       "@api/*": [
         "../../apps/api/*"
+      ],
+      "@packages/dto/*": [
+        "../../packages/dto/src/*"
       ]
     },
     "strictNullChecks": true,

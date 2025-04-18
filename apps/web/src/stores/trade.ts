@@ -48,7 +48,7 @@ export const useTradeStore = create<TradeStore>((set, get) => ({
     // Map trade items to SelectableItem structure
     const selectableItems = items
       .map((item) => {
-        const itemDetails = allItems.find((i) => i.id === item.itemDetailsId);
+        const itemDetails = allItems.find((i) => i.id === item.id);
         if (!itemDetails) {
           return undefined; // Skip if base item details not found
         }
@@ -70,10 +70,6 @@ export const useTradeStore = create<TradeStore>((set, get) => ({
         const response = await getActiveTrade();
         if (response) {
           const tradeItems = get().parseTradeItems(response);
-          const activeTrade = {
-            ...response.trade,
-            items: tradeItems,
-          };
 
           // set the cart items
           useProductsStore

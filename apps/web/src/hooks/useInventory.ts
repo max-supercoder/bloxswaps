@@ -1,4 +1,4 @@
-import { InventoryRequestResponseDto } from '@api/src/modules/inventory/dto/inventory-request-response.dto';
+import { InventoryRequestResponseDto } from '@packages/dto/dtos/inventory/inventory-request-response.dto';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { getUserInventory, makeInventoryRequest } from '../lib/api';
 import { useAuthStore } from '../stores/auth';

@@ -1,10 +1,8 @@
-import { SessionResponseDto } from '@api/src/modules/auth/dto/session-response.dto';
-import { InventoryRequestResponseDto } from '@api/src/modules/inventory/dto/inventory-request-response.dto';
-import { InventoryResponseDto } from '@api/src/modules/inventory/dto/inventory-response.dto';
-import { ItemResponseDto } from '@api/src/modules/item/dto/item-response.dto';
-import { TradeResponseBotDto } from '@api/src/modules/trade/dto/create-trade-response.dto';
-import { DetailedTradeResponseDto } from '@api/src/modules/trade/dto/get-trade-response.dto';
-import { UserBalanceResponseDto } from '@api/src/modules/user/dto/user-balance-response.dto';
+import { SessionResponseDto } from '@packages/dto/dtos/auth/session-response.dto';
+import { InventoryItemDetailsResponseDto } from '@packages/dto/dtos/inventory/inventory-item-details-response.dto';
+import { InventoryRequestResponseDto } from '@packages/dto/dtos/inventory/inventory-request-response.dto';
+import { TradeResponseDto } from '@packages/dto/dtos/trade/trade-response.dto';
+import { UserBalanceResponseDto } from '@packages/dto/dtos/user/user-balance-response.dto';
 
 export enum ItemRarity {
   UNIQUE = 'UNIQUE',
@@ -20,7 +18,7 @@ export enum ItemRarity {
   HALLOWEEN = 'HALLOWEEN',
 }
 
-export type InventoryItem = ItemResponseDto;
+export type InventoryItem = InventoryItemDetailsResponseDto;
 
 export interface ApiResponse<T> {
   success: boolean;
@@ -28,14 +26,14 @@ export interface ApiResponse<T> {
   data: T;
 }
 
-export type BotResponse = TradeResponseBotDto;
+export type BotResponse = TradeResponseDto['bot'];
 
 export type SessionResponse = SessionResponseDto;
-export type UserInventoryItem = InventoryResponseDto;
+export type UserInventoryItem = InventoryItemDetailsResponseDto;
 
 export type SiteInventoryResponse = InventoryItem[];
 
-export type TradeResponse = DetailedTradeResponseDto;
+export type TradeResponse = TradeResponseDto;
 
 export type ItemResponseApiResponse = ApiResponse<InventoryItem[]>;
 
