@@ -10,6 +10,7 @@ import {
 import { InventoryRequestResponseDto } from '@packages/dto/dtos/inventory/inventory-request-response.dto';
 import { motion } from 'framer-motion';
 import { ExternalLink, RefreshCw } from 'lucide-react';
+import { useRouter } from 'next/navigation';
 import { useCallback, useMemo } from 'react';
 import { SiRoblox } from 'react-icons/si';
 
@@ -42,6 +43,8 @@ export default function InventoryRequestModal({
     return `https://www.roblox.com/games/142823291/Murder-Mystery-2?privateServerLinkCode=${botInfo.bot.linkCode}#!/game-instances`;
   }, [botInfo]);
 
+  const router = useRouter();
+
   const handleJoinLobby = useCallback(() => {
     if (linkCode) {
       window.open(linkCode, '_blank');
@@ -55,8 +58,8 @@ export default function InventoryRequestModal({
   }, [botProfileLink]);
 
   const handleRefreshPage = useCallback(() => {
-    window.location.reload();
-  }, []);
+    router.refresh();
+  }, [router]);
 
   return (
     <Modal
