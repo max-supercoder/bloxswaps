@@ -247,6 +247,8 @@ export const useProductsStore = create<ProductsState>((set) => {
         // No max quantity check for send items, but should there be an overstock limit?
         if (index === -1 || !existingItem) return state;
 
+        if (existingItem.selectedQuantity >= existingItem.maxQuantity) return state;
+
         const newItems = [...state.selectedSendItems];
         newItems[index] = {
           ...item,
