@@ -246,8 +246,11 @@ const ItemCard = memo(function ItemCard({
   );
 
   const shouldPrioritize = useMemo(() => {
+    if (item.userQuantity) {
+      return isInOffer || (!onClick && item.userQuantity > 0);
+    }
     return isInOffer || (!onClick && item.availableQuantity > 0);
-  }, [isInOffer, onClick, item.availableQuantity]);
+  }, [isInOffer, onClick, item.availableQuantity, item.userQuantity]);
 
   const isSelected = useMemo(() => {
     const selectedItems = isRight ? selectedReceiveItems : selectedSendItems;

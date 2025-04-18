@@ -214,7 +214,7 @@ export const useProductsStore = create<ProductsState>((set) => {
           const newItems = [...state.selectedSendItems];
           newItems[index] = {
             ...item,
-            maxQuantity: item.availableQuantity,
+            maxQuantity: item.userQuantity,
             selectedQuantity: existingItem.selectedQuantity - 1,
           };
           return { selectedSendItems: newItems };
@@ -257,7 +257,7 @@ export const useProductsStore = create<ProductsState>((set) => {
         newItems[index] = {
           ...item,
           selectedQuantity: existingItem.selectedQuantity + 1,
-          maxQuantity: item.availableQuantity,
+          maxQuantity: item.userQuantity,
         };
         return { selectedSendItems: newItems };
       }),
@@ -293,7 +293,7 @@ export const useProductsStore = create<ProductsState>((set) => {
         return {
           selectedSendItems: [
             ...state.selectedSendItems,
-            { ...item, maxQuantity: item.availableQuantity, selectedQuantity: 1 },
+            { ...item, maxQuantity: item.userQuantity, selectedQuantity: 1 },
           ],
         };
       }),

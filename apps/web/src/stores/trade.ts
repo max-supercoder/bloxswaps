@@ -56,7 +56,7 @@ export const useTradeStore = create<TradeStore>((set, get) => ({
         return {
           ...itemDetails, // Spread properties from ItemResponseDto
           selectedQuantity: item.quantity, // Quantity from the trade
-          maxQuantity: itemDetails.availableQuantity, // Max quantity in this trade context
+          maxQuantity: itemDetails.userQuantity || itemDetails.availableQuantity, // Max quantity in this trade context
           tradeRole: item.tradeRole,
         };
       })
