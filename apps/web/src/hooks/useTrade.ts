@@ -1,5 +1,5 @@
+import { TradeResponseDto } from '@packages/dto/dtos/trade/create-trade-response.dto';
 import { CreateTradeDto } from '@packages/dto/dtos/trade/create-trade.dto';
-import { TradeResponseDto } from '@packages/dto/dtos/trade/trade-response.dto';
 import { useMutation } from '@tanstack/react-query';
 import { cancelTrade, createTrade } from '../lib/api';
 
