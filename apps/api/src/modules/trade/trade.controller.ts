@@ -1,4 +1,5 @@
 import { AuthenticatedSession } from '@api/src/common/types/session.types';
+import { CreateTradeDto, TradeResponseDto } from '@bloxswaps/dto';
 import {
   Body,
   Controller,
@@ -11,7 +12,6 @@ import {
   ValidationPipe,
 } from '@nestjs/common';
 import { TradeService } from './trade.service';
-import { TradeResponseDto, CreateTradeDto } from '@bloxswaps/dto';
 
 @Controller('trades')
 export class TradeController {

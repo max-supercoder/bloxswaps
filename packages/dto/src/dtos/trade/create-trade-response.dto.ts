@@ -8,6 +8,9 @@ export class TradeResponseTradeDto {
 
   @Expose()
   createdAt: Trade['createdAt'];
+
+  @Expose()
+  status: Trade['status'];
 }
 
 export class TradeResponseDto {
