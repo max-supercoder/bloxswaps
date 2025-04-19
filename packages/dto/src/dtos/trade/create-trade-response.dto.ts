@@ -1,7 +1,6 @@
-import { Trade } from '@bloxswaps/database';
+import { Trade, TradeItem } from '@bloxswaps/database';
 import { Expose, Type } from 'class-transformer';
 import { BotResponseDto } from '../bot/bot-response.dto';
-
 export class TradeResponseTradeDto {
   @Expose()
   id: Trade['id'];
@@ -11,6 +10,9 @@ export class TradeResponseTradeDto {
 
   @Expose()
   status: Trade['status'];
+
+  @Expose()
+  items: TradeItem[];
 }
 
 export class TradeResponseDto {
