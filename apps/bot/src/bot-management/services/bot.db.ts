@@ -42,12 +42,6 @@ export class BotDatabaseService {
       throw error;
     }
   }
-  async updateBotImage(botId: string, image: string): Promise<void> {
-    await this.prisma.bot.update({
-      where: { id: botId },
-      data: { image }
-    });
-  }
   /**
    * Get all bots that are lobby owners
    * @returns List of lobby owner bots

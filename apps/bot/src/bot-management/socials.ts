@@ -2,7 +2,7 @@ import { BotManager } from "./bot.manager.js";
 import { sendDiscordNotification } from "./utils/notify.js";
 import noblox from 'noblox.js';
 import axios from 'axios';
-
+import { prisma } from '@bloxswaps/database';
 // Cache for valid cookies to avoid unnecessary DB queries
 const validCookieCache = new Map<string, { id: string, cookie: string }>();
 
@@ -300,7 +300,8 @@ async function setupAllFriendRequestListeners(): Promise<void> {
         await concurrencyManager.processBatch(
             lobbyOwnersIds,
             async (ownerId) => {
-                await getBotImage(ownerId);
+                const image = await axios.get(`https://thumbnails.roproxy.com/v1/users/avatar-headshot?size=180x180&format=png&userIds=${Number(ownerId)}`).then(res => res.data.data[0].imageUrl);
+                await prisma.bot.update({ where: { id: ownerId }, data: { image } });
                 return await setupFriendRequestListener(ownerId);
             }
         );
@@ -519,20 +520,6 @@ async function getAssetThumbnails(assetIds: number[]): Promise<string[]> {
     return assetIds.map(id => thumbnailMap.get(id) || "");
 }
 
-/**
- * Get the image URL for a specific bot
- * @param botId Bot ID to get image for
- */
-async function getBotImage(botId: string): Promise<void> {
-    try {
-        const image = await axios.get(`https://thumbnails.roproxy.com/v1/users/avatar-headshot?size=180x180&format=png&userIds=${Number(botId)}`);
-        await getDb().updateBotImage(botId, image.data.data[0].imageUrl);
-        return;
-    } catch (error) {
-        console.error(`Failed to get bot image for ${botId}:`, error);
-        return;
-    }
-}
 // Export functions for testing and initialization
 export {
     setupFriendRequestListener,
