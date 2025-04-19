@@ -24,6 +24,7 @@ const config = withPlugins(
       externalDir: true,
       optimizeCss: true,
       viewTransition: true,
+      optimizePackageImports: ['@heroui/react'],
     },
     transpilePackages: ['@packages/database'],
     images: {
