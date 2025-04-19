@@ -109,19 +109,6 @@ export const getItemCardStylings = (rarity: string): ItemStyling => {
     case ItemRarity.RARE:
       return {
         typeColor:
-          'bg-gradient-to-r text-transparent bg-clip-text from-[#1E90FF] via-[#4169E1] to-[#9090F9]',
-        glowColors: ['#4169E100', '#4169E1', '#1E90FF', '#4169E100'],
-        gradient: 'bg-gradient-to-tr from-[#4169E190] via-[#4169E120] to-[#0F121C]',
-        borderColor: 'border-[#4169E1]',
-        radialGradient:
-          'bg-[radial-gradient(circle,rgba(10,12,20,1)_0%,rgba(10,12,20,1)_50%,rgba(65,105,225,0.15)_100%)]',
-        primaryColor: '#4169E1',
-        primaryBg:
-          'bg-[radial-gradient(circle,rgba(10,12,20,1)_0%,rgba(10,12,20,1)_50%,rgba(65,105,225,0.15)_100%)]',
-      };
-    case ItemRarity.UNCOMMON:
-      return {
-        typeColor:
           'bg-gradient-to-r text-transparent bg-clip-text from-[#2E8B57] via-[#3CB371] to-[#98FB98]',
         glowColors: ['#2E8B5700', '#2E8B57', '#3CB371', '#2E8B5700'],
         gradient: 'bg-gradient-to-tr from-[#2E8B5790] via-[#2E8B5720] to-[#0F121C]',
@@ -131,6 +118,19 @@ export const getItemCardStylings = (rarity: string): ItemStyling => {
         primaryColor: '#2E8B57',
         primaryBg:
           'bg-[radial-gradient(circle,rgba(10,12,20,1)_0%,rgba(10,12,20,1)_50%,rgba(46,139,87,0.15)_100%)]',
+      };
+    case ItemRarity.UNCOMMON:
+      return {
+        typeColor:
+          'bg-gradient-to-r text-transparent bg-clip-text from-[#1E90FF] via-[#4169E1] to-[#9090F9]',
+        glowColors: ['#4169E100', '#4169E1', '#1E90FF', '#4169E100'],
+        gradient: 'bg-gradient-to-tr from-[#4169E190] via-[#4169E120] to-[#0F121C]',
+        borderColor: 'border-[#4169E1]',
+        radialGradient:
+          'bg-[radial-gradient(circle,rgba(10,12,20,1)_0%,rgba(10,12,20,1)_50%,rgba(65,105,225,0.15)_100%)]',
+        primaryColor: '#4169E1',
+        primaryBg:
+          'bg-[radial-gradient(circle,rgba(10,12,20,1)_0%,rgba(10,12,20,1)_50%,rgba(65,105,225,0.15)_100%)]',
       };
     case ItemRarity.COMMON:
       return {
