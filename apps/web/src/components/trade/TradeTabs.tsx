@@ -1,15 +1,22 @@
 import { Button } from '@heroui/react';
 import ReceiveTrade from '@web/src/components/trade/ReceiveTrade';
 import SendTrade from '@web/src/components/trade/SendTrade';
+import { InventoryViewMode } from '@web/src/hooks/useSendInventorySync';
+import { useInventoryStore } from '@web/src/stores/inventory';
 import { Key, useMemo, useState } from 'react';
 import SearchCard from './SearchCard';
 
 // Use the components directly - React 19 has issues with double memoization
 const TradeTabs = () => {
   const [selectedTab, setSelectedTab] = useState<Key>('you-offer');
+  const { setSendTradeActiveTab, sendTradeActiveTab } = useInventoryStore();
 
   const handleTabChange = (tab: Key) => {
     setSelectedTab(tab);
+  };
+
+  const handleViewChange = (view: InventoryViewMode) => {
+    setSendTradeActiveTab(view);
   };
 
   const buttonStyles = useMemo(
@@ -50,10 +57,12 @@ const TradeTabs = () => {
       </div>
 
       <SearchCard
-        activeTab={selectedTab === 'you-offer' ? 0 : 1}
+        activeTab={sendTradeActiveTab}
         isRight={selectedTab === 'you-receive'}
         tabs={['My skins', 'All skins']}
-        onTabChange={(index) => handleTabChange(index === 0 ? 'you-offer' : 'you-receive')}
+        onTabChange={(index: number) => {
+          handleViewChange(index);
+        }}
       />
 
       <div className="relative flex-1">
