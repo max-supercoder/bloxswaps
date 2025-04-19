@@ -1,7 +1,7 @@
 import { Decimal } from 'decimal.js';
 import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
-import api from '../lib/api';
+import api, { getUserBalance } from '../lib/api';
 import { fetchRobloxAvatar } from '../utils/roblox';
 
 interface IUser {
@@ -20,6 +20,7 @@ interface AuthState {
   isAuthenticated: boolean;
   error: string | null;
   passphrase: string | null;
+  isPassphraseLoading: boolean;
   getPassphrase: (username: string) => Promise<string>;
   verifyLogin: (username: string) => Promise<boolean>;
   logout: () => Promise<void>;
@@ -43,7 +44,7 @@ export const useAuthStore = create<AuthState>()(
       isAuthenticated: false,
       error: null,
       passphrase: null,
-
+      isPassphraseLoading: false,
       setUser: async (user) => {
         if (user) {
           let avatarUrl = '';
@@ -81,7 +82,7 @@ export const useAuthStore = create<AuthState>()(
 
       getPassphrase: async (username: string) => {
         try {
-          set({ isLoading: true, error: null, passphrase: null });
+          set({ isPassphraseLoading: true, error: null, passphrase: null });
           const response = await api.post('/auth/passphrase', { username });
 
           const passphraseValue = response.data.data?.passphrase || response.data.passphrase;
@@ -90,13 +91,13 @@ export const useAuthStore = create<AuthState>()(
             throw new Error('No passphrase received from server');
           }
 
-          set({ passphrase: passphraseValue });
+          set({ isPassphraseLoading: false, passphrase: passphraseValue });
           return passphraseValue;
         } catch (error: any) {
           set({ error: error.response?.data?.message || 'Failed to get passphrase' });
           throw error;
         } finally {
-          set({ isLoading: false });
+          set({ isPassphraseLoading: false });
         }
       },
 
@@ -104,6 +105,7 @@ export const useAuthStore = create<AuthState>()(
         try {
           set({ isLoading: true, error: null });
           const response = await api.post('/auth/login', { username });
+          const balance = await getUserBalance();
 
           const userData = response.data.data.user || {};
 
@@ -113,7 +115,7 @@ export const useAuthStore = create<AuthState>()(
             robloxDisplayName: username,
             robloxUserId: userData.robloxUserId,
             roles: userData.roles || [],
-            siteBalance: (userData.siteBalance ?? 0).toString(),
+            siteBalance: balance ?? new Decimal(0),
             avatar: '',
           };
 

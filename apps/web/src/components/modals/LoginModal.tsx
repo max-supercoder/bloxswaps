@@ -14,6 +14,7 @@ import { motion } from 'framer-motion';
 import { ArrowRight, Copy, ExternalLink, LogOut, User, X } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { useCallback, useState } from 'react';
+import { ImCheckmark } from 'react-icons/im';
 import { SiRoblox } from 'react-icons/si';
 
 interface LoginModalProps {
@@ -33,7 +34,15 @@ interface UserIdentity {
 }
 
 export default function LoginModal({ isOpen, onClose }: LoginModalProps) {
-  const { getPassphrase, verifyLogin, isLoading, error, passphrase, setIdentity } = useAuthStore();
+  const {
+    getPassphrase,
+    verifyLogin,
+    isLoading,
+    error,
+    passphrase,
+    setIdentity,
+    isPassphraseLoading,
+  } = useAuthStore();
   const [username, setUsername] = useState('');
   const [step, setStep] = useState<LoginStep>('username');
   const [copiedToClipboard, setCopiedToClipboard] = useState(false);
@@ -124,6 +133,8 @@ export default function LoginModal({ isOpen, onClose }: LoginModalProps) {
         if (success) {
           // Complete the login process
           onClose();
+          // Reset the step to the username step
+          setStep('username');
           // Redirect to trade page after successful login
           router.push('/trade');
         }
@@ -330,7 +341,9 @@ export default function LoginModal({ isOpen, onClose }: LoginModalProps) {
                     onPress={copyPassphraseToClipboard}
                   >
                     {copiedToClipboard ? (
-                      <span className="text-xs font-semibold">✓</span>
+                      <span className="text-xs font-semibold">
+                        <ImCheckmark size={14} />
+                      </span>
                     ) : (
                       <Copy size={14} />
                     )}
@@ -379,7 +392,7 @@ export default function LoginModal({ isOpen, onClose }: LoginModalProps) {
               <Button
                 fullWidth
                 className="bg-btn-grad border-[#fa4257] border-1 text-white font-semibold"
-                isLoading={isLoading}
+                isLoading={isPassphraseLoading}
                 onPress={handleConfirmIdentity}
               >
                 Yes, it&apos;s me

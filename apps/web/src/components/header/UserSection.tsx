@@ -3,6 +3,7 @@
 import {
   Avatar,
   Button,
+  Divider,
   Popover,
   PopoverContent,
   PopoverTrigger,
@@ -12,7 +13,7 @@ import LoginModal from '@web/src/components/modals/LoginModal';
 import { useAuthStore } from '@web/src/stores/auth';
 import Decimal from 'decimal.js';
 import { AnimatePresence, motion } from 'framer-motion';
-import { LogOut, User } from 'lucide-react';
+import { ChevronDown, LogOut, User } from 'lucide-react';
 import { useCallback, useEffect, useMemo } from 'react';
 import { SiRoblox } from 'react-icons/si';
 import Balance from './Balance';
@@ -164,10 +165,9 @@ export default function UserSection() {
                 variants={containerVariants}
               >
                 <Popover
-                  backdrop="blur"
                   classNames={{
                     content:
-                      'bg-black/10 border border-[#fa4257]/20 shadow-xl rounded-xl z-50 overflow-hidden p-2',
+                      'bg-darkBlue border border-[#fa4257]/20 shadow-xl rounded-xl z-50 overflow-hidden p-2',
                     backdrop: 'bg-black/50',
                   }}
                   isOpen={isUserMenuOpen}
@@ -201,7 +201,7 @@ export default function UserSection() {
                 >
                   <PopoverTrigger>
                     <motion.div
-                      className="flex items-center gap-1.5 h-full cursor-pointer hover:opacity-90"
+                      className="flex items-center h-full cursor-pointer hover:opacity-90"
                       variants={itemVariants}
                     >
                       <Avatar
@@ -228,16 +228,17 @@ export default function UserSection() {
                           {user.robloxUsername}
                         </motion.span>
                       )}
+                      <ChevronDown className="h-4 w-4" />
                     </motion.div>
                   </PopoverTrigger>
                   <PopoverContent>
                     <motion.div
                       animate={{ opacity: 1, scale: 1 }}
-                      className="flex flex-col gap-3 relative z-10 px-4 py-3"
+                      className="flex flex-col items-center relative z-10 p-1 w-full"
                       initial={{ opacity: 0, scale: 0.95 }}
                       transition={{ type: 'spring', duration: 0.3 }}
                     >
-                      <div className="flex items-center gap-3 pb-2 border-b border-slate-700/30">
+                      <div className="flex items-center justify-start gap-3 pb-2 w-full">
                         <Avatar
                           alt={user?.robloxUsername || 'User avatar'}
                           className="w-10 h-10"
@@ -260,23 +261,27 @@ export default function UserSection() {
                         </div>
                       </div>
 
-                      {/* Profile option */}
-                      <button
-                        className="flex items-center gap-2 text-slate-300 hover:text-white text-xs py-1.5 transition-colors"
-                        onClick={openRobloxProfile}
-                      >
-                        <User className="h-3.5 w-3.5" />
-                        <span>View Roblox Profile</span>
-                      </button>
+                      <Divider className="w-full" />
 
-                      {/* Logout option */}
-                      <button
-                        className="flex items-center gap-2 text-[#fa4257] hover:text-[#fa4257]/80 text-xs py-1.5 transition-colors"
-                        onClick={handleLogout}
-                      >
-                        <LogOut className="h-3.5 w-3.5" />
-                        <span>Logout</span>
-                      </button>
+                      <div className="flex flex-col gap-1 mt-1">
+                        {/* Profile option */}
+                        <Button
+                          className="flex items-center justify-start gap-2 text-slate-300 hover:text-white text-xs py-1.5 transition-colors hover:bg-gray-800 w-full"
+                          onPress={openRobloxProfile}
+                        >
+                          <User className="h-3.5 w-3.5" />
+                          <span>View Roblox Profile</span>
+                        </Button>
+
+                        {/* Logout option */}
+                        <Button
+                          className="flex items-center justify-start gap-2 text-[#fa4257] hover:text-[#fa4257]/80 text-xs py-1.5 transition-colors hover:bg-gray-800 w-full"
+                          onPress={handleLogout}
+                        >
+                          <LogOut className="h-3.5 w-3.5" />
+                          <span>Logout</span>
+                        </Button>
+                      </div>
                     </motion.div>
                   </PopoverContent>
                 </Popover>
