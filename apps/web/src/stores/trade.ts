@@ -1,4 +1,4 @@
-import { TradeRole } from '@packages/database/index';
+import { TradeRole } from '@bloxswaps/database';
 import { create } from 'zustand';
 import { BotResponse, TradeResponse } from '../@types/api.responses';
 import { getActiveTrade } from '../lib/api';

@@ -26,7 +26,7 @@ const config = withPlugins(
       viewTransition: true,
       optimizePackageImports: ['@heroui/react'],
     },
-    transpilePackages: ['@packages/database'],
+    transpilePackages: ['@bloxswaps/database', '@bloxswaps/dto'],
     images: {
       remotePatterns: [
         { protocol: 'https', hostname: 'cdn.sanity.io' },
