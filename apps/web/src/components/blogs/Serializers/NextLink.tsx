@@ -1,4 +1,4 @@
-import { Link } from '@web/src/i18n/routing';
+import { Link } from '@web/src/i18n/navigation';
 import SerializerProps from '@web/src/types/sanity/Blog';
 
 export default function NextLink(props: SerializerProps) {
