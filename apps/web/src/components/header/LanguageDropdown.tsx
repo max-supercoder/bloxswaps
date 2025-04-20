@@ -1,7 +1,7 @@
 import { Button, Dropdown, DropdownItem, DropdownMenu, DropdownTrigger } from '@heroui/react';
 import flags from '@web/src/data/Flags';
+import { usePathname, useRouter } from '@web/src/i18n/navigation';
 import { Locale } from '@web/src/i18n/request';
-import { usePathname, useRouter } from '@web/src/i18n/routing';
 import { ChevronDown } from 'lucide-react';
 import { useLocale } from 'next-intl';
 import Image from 'next/image';
