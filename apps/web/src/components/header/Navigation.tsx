@@ -3,7 +3,7 @@
 import { Chip, Divider, useDisclosure } from '@heroui/react';
 import { Header as NavigationData } from '@web/data/Navigation';
 import HeaderLink from '@web/src/components/header/HeaderLink';
-import { usePathname } from '@web/src/i18n/routing';
+import { usePathname } from '@web/src/i18n/navigation';
 import { joinClasses } from '@web/src/utils/joinClasses';
 import { motion } from 'framer-motion';
 import { Sparkles } from 'lucide-react';
