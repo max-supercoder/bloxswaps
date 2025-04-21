@@ -1,7 +1,7 @@
 import { Controller, Get, Post, SerializeOptions, Session } from '@nestjs/common';
 import { AuthenticatedSession } from 'src/common/types/session.types';
 import { InventoryService } from './inventory.service';
-import { InventoryResponseDto } from '@bloxswaps/dto';
+import { InventoryRequestResponseDto, InventoryResponseDto } from '@bloxswaps/dto';
 
 @Controller('inventory')
 export class InventoryController {
@@ -13,8 +13,9 @@ export class InventoryController {
   }
 
   @Get('request')
+  @SerializeOptions({ type: InventoryRequestResponseDto })
   async getActiveInventoryRequest(@Session() session: AuthenticatedSession) {
-    await this.userInventoryService.getActiveInventoryRequest(session.user.id);
+    return await this.userInventoryService.getActiveInventoryRequest(session.user.id);
   }
 
   @Get()

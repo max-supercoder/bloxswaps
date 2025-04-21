@@ -46,7 +46,7 @@ export class InventoryService {
         },
       });
     } catch (e) {
-      return new NotFoundException('Active inventory request does not exist');
+      throw new NotFoundException('Active inventory request does not exist');
     }
   }
 }
