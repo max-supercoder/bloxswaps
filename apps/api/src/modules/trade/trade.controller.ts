@@ -1,5 +1,5 @@
 import { AuthenticatedSession } from '@api/src/common/types/session.types';
-import { CreateTradeDto, TradeResponseDto } from '@bloxswaps/dto';
+import { CreateTradeDto, TradeBotResponseDto, TradeResponseDto } from '@bloxswaps/dto';
 import {
   Body,
   Controller,
@@ -18,11 +18,11 @@ export class TradeController {
   constructor(private tradeService: TradeService) {}
 
   @Post()
-  @SerializeOptions({ type: TradeResponseDto })
+  @SerializeOptions({ type: TradeBotResponseDto })
   async createTrade(
     @Body(new ValidationPipe()) args: CreateTradeDto,
     @Session() session: AuthenticatedSession
-  ): Promise<TradeResponseDto> {
+  ): Promise<TradeBotResponseDto> {
     return await this.tradeService.createTrade(args, session.user.id);
   }
 
@@ -32,8 +32,8 @@ export class TradeController {
   }
 
   @Get()
-  @SerializeOptions({ type: TradeResponseDto })
-  async getActiveTrade(@Session() session: AuthenticatedSession): Promise<TradeResponseDto> {
+  @SerializeOptions({ type: TradeBotResponseDto })
+  async getActiveTrade(@Session() session: AuthenticatedSession): Promise<TradeBotResponseDto> {
     return await this.tradeService.getActiveTrade(session.user.id);
   }
 

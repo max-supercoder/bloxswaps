@@ -1,7 +1,7 @@
 import { Expose } from 'class-transformer';
 import { TradeItem } from '@bloxswaps/database';
 
-export class TradeItemDto {
+export class TradeItemResponseDto {
   @Expose()
   id: TradeItem['id'];
 

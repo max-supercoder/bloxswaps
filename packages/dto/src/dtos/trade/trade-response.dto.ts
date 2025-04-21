@@ -1,18 +1,21 @@
+import { Trade } from '@bloxswaps/database';
 import { Expose, Type } from 'class-transformer';
-import { BotResponseDto } from '../bot/bot-response.dto';
-import { TradeDto } from './trade.dto';
+import { TradeItemResponseDto } from './trade-item-response.dto';
 
-export class TradeResponseDto {
+export class TradeResponseDto implements Partial<Trade> {
   @Expose()
-  @Type(() => TradeDto)
-  trade: TradeDto;
+  id: Trade['id'];
 
   @Expose()
-  @Type(() => BotResponseDto)
-  bot: BotResponseDto;
+  userId: Trade['userId'];
 
-  constructor(trade: TradeDto, bot: BotResponseDto) {
-    this.trade = trade;
-    this.bot = bot;
-  }
+  @Expose()
+  status: Trade['status'];
+
+  @Expose()
+  createdAt: Trade['createdAt'];
+
+  @Expose()
+  @Type(() => TradeItemResponseDto)
+  items: TradeItemResponseDto[];
 }

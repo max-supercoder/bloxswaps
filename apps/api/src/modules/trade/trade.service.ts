@@ -1,5 +1,5 @@
 import { PrismaService } from '../prisma/prisma.service';
-import { CreateTradeDto, TradeItemRequestDto, TradeResponseDto } from '@bloxswaps/dto';
+import { CreateTradeDto, TradeBotResponseDto, TradeItemRequestDto } from '@bloxswaps/dto';
 import { Bot, ItemDetails, Prisma, Trade, TradeRole, TradeStatus, User } from '@bloxswaps/database';
 import {
   BadRequestException,
@@ -256,7 +256,7 @@ export class TradeService {
     // Otherwise, they can pay for the trade - we're on
     const { trade, tradeBot } = await this.trade(tradeMap, userId);
 
-    return new TradeResponseDto(trade, tradeBot);
+    return new TradeBotResponseDto(trade, tradeBot);
   }
 
   /**
@@ -330,7 +330,7 @@ export class TradeService {
    */
   async getUserTrade(tradeId: Trade['id'], userId: User['id']) {
     try {
-      const trade = await this.prisma.trade.findFirstOrThrow({
+      return await this.prisma.trade.findFirstOrThrow({
         where: {
           id: tradeId,
           userId,
@@ -339,16 +339,9 @@ export class TradeService {
           items: true,
         },
       });
-      const tradeBot = await this.getBotForTrade();
-
-      if (!trade) {
-        throw new NotFoundException('Invalid trade');
-      }
-
-      return new TradeResponseDto(trade, tradeBot);
     } catch (e) {
       console.log({ e });
-      throw new BadRequestException('Could not get trade detail');
+      throw new BadRequestException('Could not find trade');
     }
   }
 
@@ -368,12 +361,13 @@ export class TradeService {
         items: true,
       },
     });
-    const tradeBot = await this.getBotForTrade();
-
     if (!trade) {
       throw new NotFoundException('Invalid trade');
     }
-    return new TradeResponseDto(trade, tradeBot);
+
+    const tradeBot = await this.getBotForTrade();
+
+    return new TradeBotResponseDto(trade, tradeBot);
   }
 
   /**

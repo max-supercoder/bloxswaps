@@ -1,11 +1,6 @@
 import { ItemDetails } from '@bloxswaps/database';
 import { Expose } from 'class-transformer';
-import {
-  IsDefined,
-  IsInt,
-  IsNotEmpty,
-  IsPositive,
-} from 'class-validator/types/decorator/decorators';
+import { IsDefined, IsInt, IsNotEmpty, IsPositive } from 'class-validator';
 
 export class TradeItemRequestDto {
   @Expose()
