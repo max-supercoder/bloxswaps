@@ -1,9 +1,9 @@
-import {
-  TradeItems,
-  CategoryInventoryMap
-} from '../../types/structure.types.js';
-import { TradeStatus, TradeRole, prisma } from '@bloxswaps/database';
+import { TradeStatus, TradeRole, prisma, Trade } from '@bloxswaps/database';
 import { userService } from './user.js';
+import { TradeItems } from '../../types/structure.types.js';
+import { inventoryService } from './inventory.js';
+import { TradeCompleteSchema } from '../../schemas/trade.schema.js';
+
 export const tradeService = {
 
   /**
@@ -24,12 +24,15 @@ export const tradeService = {
     });
     return trade;
   },
+
+
   /**
    * Get trade details for a specific user
    * @param userId - The Roblox ID of the user to get the trade for
    * @returns The trade details if found, otherwise false
    */
   async getUserTrade(userId: string): Promise<any | false> {
+
     try {
       const user = await userService.getUser(userId);
       const trade = await prisma.trade.findFirst({
@@ -46,14 +49,20 @@ export const tradeService = {
         }
       });
 
-      if (!trade) {
-        return false;
+      if (!trade || !user) {
+        return {
+          hasTrade: false,
+          trade: null
+        };
       }
 
       return {
-        tradeId: String(trade.id),
-        userId: trade.userId,
-        items: this.formatTradeItems(trade.items)
+        hasTrade: true,
+        trade: {
+          tradeId: String(trade.id),
+          userId: trade.userId,
+          items: this.formatTradeItems(trade.items)
+        }
       };
     } catch (error) {
       console.error(`Failed to get trade for user ${userId}:`, error);
@@ -63,31 +72,47 @@ export const tradeService = {
 
   /**
    * Format trade items from the TradeItem model into the categorized structure
+   * @param tradeItems - Array of trade items including their itemDetails relation
+   * @returns Formatted trade items categorized by direction (give/receive)
    */
-  formatTradeItems(tradeItems: any[]): TradeItems {
+  formatTradeItems(tradeItems: {
+    itemDetails?: { inGameName: string },
+    tradeRole: TradeRole,
+    quantity: number
+  }[]): TradeItems {
     // Create the expected format with giveItems and receiveItems categories
-    const result = {
-      giveItems: {
-        Weapons: {} // Initialize Weapons object
-      } as CategoryInventoryMap,
-      receiveItems: {
-        Weapons: {} // Initialize Weapons object
-      } as CategoryInventoryMap
+    const result: TradeItems = {
+      giveItems: { Weapons: {} },
+      receiveItems: { Weapons: {} }
     };
 
-    // Process items into the expected format
-    tradeItems.forEach(item => {
-      if (item.itemDetails) {
-        const itemName = item.itemDetails.inGameName;
+    // Skip processing if no items
+    if (!tradeItems?.length) {
+      return result;
+    }
 
-        // For MM2, all items are weapons
-        if (item.tradeRole === TradeRole.GIVE) {
-          result.giveItems.Weapons[itemName] = item.quantity;
-        } else if (item.tradeRole === TradeRole.RECEIVE) {
-          result.receiveItems.Weapons[itemName] = item.quantity;
-        }
+    // Filter out items with missing details first
+    const validItems = tradeItems.filter(item => item.itemDetails?.inGameName);
+
+    // Log any invalid items
+    const invalidCount = tradeItems.length - validItems.length;
+    if (invalidCount > 0) {
+      console.warn(`Skipping ${invalidCount} trade items with missing details`);
+    }
+
+    // Process valid items more efficiently
+    for (const item of validItems) {
+      const { itemDetails, tradeRole, quantity } = item;
+      const itemName = itemDetails!.inGameName;
+
+      if (tradeRole === TradeRole.GIVE) {
+        result.giveItems.Weapons[itemName] = quantity;
+      } else if (tradeRole === TradeRole.RECEIVE) {
+        result.receiveItems.Weapons[itemName] = quantity;
+      } else {
+        console.warn(`Unknown trade role for item: ${itemName}`, tradeRole);
       }
-    });
+    }
 
     return result;
   },
@@ -142,23 +167,64 @@ export const tradeService = {
   //     return false;
   //   }
   // },
-
-
   /**
-   * Update trade status in the database
-   * @param tradeId - The ID of the trade to update
-   * @param status - The new status to set
+   * Update the status of a trade
    */
-  async updateTradeStatus(tradeId: string, status: TradeStatus) {
+  updateTradeStatus: async (data: Trade) => {
     try {
-      // Simply update the status of the trade
+      const { tradeId, status, userId } = TradeCompleteSchema.parse(data);
+
+      // update the trade status
       await prisma.trade.update({
         where: { id: tradeId },
         data: { status }
       });
-    } catch (error) {
-      console.error(`Failed to update trade ${tradeId} status:`, error);
-      throw error;
+
+      // get the items from the trade
+      const trade = await tradeService.getTradeById(tradeId);
+
+      // giveItems = user -> site (increases user balance)
+      const giveItems = trade?.items.filter(item => item.tradeRole === TradeRole.GIVE);
+      // receiveItems = site -> user (decreases user balance)
+      const receiveItems = trade?.items.filter(item => item.tradeRole === TradeRole.RECEIVE);
+
+      const receiveItemsqty = receiveItems?.map(item => ({ itemDetailsId: item.itemDetailsId, quantity: item.quantity }));
+
+      if (status === TradeStatus.COMPLETED) {
+        // update the user balance
+        const user = await userService.getUser(userId);
+
+        const balance = user.siteBalance;
+        // User gives items to site = add value to balance (using buy price)
+        const givenItemsValue = giveItems?.reduce((total, item) =>
+          total + (item.price.buyPrice.toNumber() * item.quantity), 0) || 0;
+
+        // User receives items from site = subtract value from balance (using sell price)
+        const receivedItemsValue = receiveItems?.reduce((total, item) =>
+          total + (item.price.sellPrice.toNumber() * item.quantity), 0) || 0;
+
+        // Calculate the net value change (need to convert Decimal to Number for calculation)
+        const balanceNumber = typeof balance === 'object' && 'toNumber' in balance ?
+          balance.toNumber() : Number(balance);
+
+        // User balance increases when giving items, decreases when receiving items
+        const newBalance = balanceNumber + givenItemsValue - receivedItemsValue;
+
+        // Update user's site balance in the database
+        await userService.updateUserBalance(user.id, newBalance);
+      }
+
+
+      // If trade is cancelled, restore available quantities
+      if (status === TradeStatus.CANCELLED) {
+        // Provide an empty array if receiveItemsqty is undefined
+        await inventoryService.updateItemAvailability(receiveItemsqty || []);
+      }
+      return { success: true };
+
+    } catch (error: any) {
+      console.error('Trade status update error:', error);
+      return { success: false, error: error.message };
     }
   }
 };
