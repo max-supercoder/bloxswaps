@@ -1,6 +1,6 @@
 'use client';
 
-import clsx from 'clsx';
+import { cn } from '@heroui/theme';
 import Image from 'next/image';
 import Link from 'next/link';
 
@@ -18,7 +18,7 @@ const TrustPilotBadge = ({ stars, numberOfReviews }: TrustPilotBadgeProps) => {
       <div className="flex items-center max-md:mt-6 flex-col gap-2 w-fit">
         <div className="flex items-center justify-center">
           <span className="title font-semibold text-left max-md:w-full">Excellent</span>
-          <div className={clsx('flex flex-wrap items-center', stars > 0 && 'md:ml-2')}>
+          <div className={cn('flex flex-wrap items-center', stars > 0 && 'md:ml-2')}>
             <TrustPilotRenderStars number={stars} />
           </div>
         </div>

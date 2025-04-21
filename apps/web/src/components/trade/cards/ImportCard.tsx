@@ -1,4 +1,5 @@
 import { InventoryRequestResponseDto } from '@bloxswaps/dto';
+import { cn } from '@heroui/theme';
 import RightTradeMascot from '@web/public/images/receive-trade-bg.png';
 import ItemGlow from '@web/src/components/trade/cards/ItemCard/itemGlow';
 import InventoryRequestModal from '@web/src/components/trade/modals/InventoryRequestModal';
@@ -7,7 +8,6 @@ import RobloxImport from '@web/src/components/ui/icons/svgs/import.svg';
 import { useMakeInventoryRequest } from '@web/src/hooks/useInventory';
 import { renderToast } from '@web/src/utils/toast/renderError';
 import { isAxiosError } from 'axios';
-import clsx from 'clsx';
 import { useTranslations } from 'next-intl';
 import Image from 'next/image';
 import { useState } from 'react';
@@ -68,7 +68,7 @@ export default function ImportCard({ onClick }: IImportCard) {
   return (
     <>
       <div
-        className={clsx(
+        className={cn(
           'w-full h-full min-h-[147.99px] relative overflow-hidden rounded-md group py-[1.25px] pl-[1.25px]',
           isLoading && 'opacity-70 cursor-wait'
         )}
