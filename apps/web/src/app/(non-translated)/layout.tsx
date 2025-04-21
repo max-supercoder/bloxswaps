@@ -1,5 +1,5 @@
+import { cn } from '@heroui/theme';
 import generateSEO from '@web/src/utils/seo';
-import clsx from 'clsx';
 import { Metadata } from 'next';
 import { getMessages, getTranslations, setRequestLocale } from 'next-intl/server';
 import { Rubik } from 'next/font/google';
@@ -29,7 +29,7 @@ export default async function GlobalLayout({ children }: { children: React.React
   const messages = await getMessages();
 
   return (
-    <html className={clsx(rubik.variable, 'font-sans')} lang="en">
+    <html className={cn(rubik.variable, 'font-sans')} lang="en">
       <ClientComponent messages={messages}>{children}</ClientComponent>
     </html>
   );

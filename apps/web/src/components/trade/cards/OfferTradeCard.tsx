@@ -8,13 +8,12 @@ import { useSendInventorySync } from '@web/src/hooks/useSendInventorySync';
 import { useInventoryStore } from '@web/src/stores/inventory';
 import { SelectableItem, useProductsStore } from '@web/src/stores/products';
 import { useTradeStore } from '@web/src/stores/trade';
-import clsx from 'clsx';
 import Decimal from 'decimal.js';
 import { animate, AnimatePresence, motion } from 'framer-motion';
-import { ShoppingBag } from 'lucide-react';
 import Image from 'next/image';
 import React, { useCallback, useEffect, useMemo, useRef } from 'react';
 import { FaTrash } from 'react-icons/fa';
+import { IoMdCart } from 'react-icons/io';
 
 const itemVariants = {
   hidden: { opacity: 0, scale: 0.8, y: 20 },
@@ -185,7 +184,7 @@ const EmptyState = React.memo(function EmptyState({
   return (
     <motion.div
       animate="visible"
-      className={clsx(
+      className={cn(
         'min-[912px]:flex hidden h-full z-10 relative w-full justify-center flex-col overflow-hidden px-7',
         isRight ? 'items-end' : 'items-start'
       )}
@@ -214,7 +213,7 @@ const EmptyState = React.memo(function EmptyState({
 
       <motion.div
         animate={{ opacity: 1 }}
-        className={clsx(
+        className={cn(
           'bg-custom-radial absolute bottom-0 h-full w-[274px] opacity-100',
           isRight ? 'left-0 transform-gpu rotate-180' : 'right-0'
         )}
@@ -263,7 +262,7 @@ const EmptyState = React.memo(function EmptyState({
 
       <motion.div
         animate={{ scaleX: 1 }}
-        className={clsx(
+        className={cn(
           'w-full h-[3px] bg-bright-red absolute bottom-0 left-0',
           !isRight ? 'rotate-0 rounded-b-md' : 'rotate-180 rounded-t-md'
         )}
@@ -279,7 +278,7 @@ const CartItemsGrid = React.memo(
   ({ items, isRight, disabled }: { items: CartItem[]; isRight?: boolean; disabled?: boolean }) => {
     return (
       <div
-        className={clsx(
+        className={cn(
           'h-full w-full grid grid-cols-[repeat(auto-fill,minmax(6rem,_1fr))] [grid-auto-rows:8rem] items-center gap-1 justify-center p-2',
           disabled && 'opacity-50 cursor-not-allowed pointer-events-none'
         )}
@@ -312,7 +311,7 @@ const CartHeader = React.memo(
   }) => {
     return (
       <div
-        className={clsx(
+        className={cn(
           'flex items-center justify-center gap-[10px]',
           isRight ? 'flex-row-reverse' : 'flex-row'
         )}
@@ -331,7 +330,7 @@ const CartHeader = React.memo(
             isRight ? 'flex-row' : 'flex-row-reverse'
           )}
         >
-          <ShoppingBag />
+          <IoMdCart className={cn(isRight ? 'scale-x-[-1]' : '')} size={18} />
           <div
             className={cn(
               'text-right text-white text-sm font-semibold inline-flex items-center justify-center gap-1',
@@ -414,7 +413,7 @@ export default function OfferTradeCard({
             classNames={{
               base: 'bg-dark rounded-b-md rounded-t-md min-[912px]:rounded-bl-0 min-[912px]:rounded-b-none min-[912px]:rounded-t-md px-0 relative',
               title: 'px-0',
-              trigger: clsx(
+              trigger: cn(
                 'px-2 py-0 h-[50px] !shadow-lg !shadow-black/70',
                 isRight ? 'flex-row' : 'flex-row-reverse'
               ),
@@ -422,13 +421,13 @@ export default function OfferTradeCard({
             }}
             title={
               <div
-                className={clsx(
+                className={cn(
                   'w-full flex justify-between items-center',
                   isRight ? 'flex-row-reverse' : 'flex-row'
                 )}
               >
                 <div
-                  className={clsx(
+                  className={cn(
                     'text-white text-sm font-semibold ',
                     isRight ? 'flex-row-reverse' : 'flex-row'
                   )}

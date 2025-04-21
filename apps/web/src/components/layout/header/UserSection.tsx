@@ -9,7 +9,6 @@ import {
   PopoverTrigger,
   useDisclosure,
 } from '@heroui/react';
-import LoginModal from '@web/src/components/ui/modals/LoginModal';
 import { useAuthStore } from '@web/src/stores/auth';
 import Decimal from 'decimal.js';
 import { AnimatePresence, motion } from 'framer-motion';
@@ -40,12 +39,7 @@ const itemVariants = {
 };
 
 export default function UserSection() {
-  const { user, isAuthenticated, logout, isLoading, fetchAvatar } = useAuthStore();
-  const {
-    isOpen: isLoginModalOpen,
-    onOpen: openLoginModal,
-    onClose: closeLoginModal,
-  } = useDisclosure();
+  const { user, isAuthenticated, logout, isLoading, fetchAvatar, openLoginModal } = useAuthStore();
   const { isOpen: isLogoutOpen, onOpen: openLogout, onClose: closeLogout } = useDisclosure();
   const { isOpen: isUserMenuOpen, onOpen: openUserMenu, onClose: closeUserMenu } = useDisclosure();
 
@@ -309,9 +303,6 @@ export default function UserSection() {
           </motion.div>
         )}
       </AnimatePresence>
-
-      {/* Login Modal */}
-      <LoginModal isOpen={isLoginModalOpen} onClose={closeLoginModal} />
     </div>
   );
 }
