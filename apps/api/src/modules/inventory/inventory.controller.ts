@@ -7,9 +7,14 @@ import { InventoryResponseDto } from '@bloxswaps/dto';
 export class InventoryController {
   constructor(private userInventoryService: InventoryService) {}
 
-  @Post()
+  @Post('request')
   async createInventoryRequest(@Session() session: AuthenticatedSession) {
     await this.userInventoryService.createInventoryRequest(session.user.id);
+  }
+
+  @Get('request')
+  async getActiveInventoryRequest(@Session() session: AuthenticatedSession) {
+    await this.userInventoryService.getActiveInventoryRequest(session.user.id);
   }
 
   @Get()
