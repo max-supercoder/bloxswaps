@@ -1,4 +1,4 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, NotFoundException } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
 import { User } from '@bloxswaps/database';
 
@@ -31,5 +31,22 @@ export class InventoryService {
         },
       },
     });
+  }
+
+  async getActiveInventoryRequest(userId: User['id']) {
+    try {
+      // Get the newest request for the user which has not yet been completed
+      return await this.prisma.inventoryRequest.findFirstOrThrow({
+        where: {
+          userId,
+          completedAt: null,
+        },
+        orderBy: {
+          createdAt: 'desc', // Not strictly necessary but for safety
+        },
+      });
+    } catch (e) {
+      throw new NotFoundException('Active inventory request does not exist');
+    }
   }
 }
