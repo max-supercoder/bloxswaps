@@ -1,19 +1,22 @@
 import { Button, cn, Modal, ModalContent } from '@heroui/react';
 import { CheckCircle2Icon } from 'lucide-react';
 import { useState } from 'react';
+
+interface ViewModalProps {
+  isOpen: boolean;
+  onOpenChange: (isOpen: boolean) => void;
+  onClose: () => void;
+  views: string[];
+  onViewChange: (view: number) => void;
+}
+
 export default function ViewModal({
   isOpen,
   onOpenChange,
   onClose,
   views,
   onViewChange,
-}: {
-  isOpen: boolean;
-  onOpenChange: (isOpen: boolean) => void;
-  onClose: () => void;
-  views: string[];
-  onViewChange: (view: number) => void;
-}) {
+}: ViewModalProps) {
   const [selectedView, setSelectedView] = useState(views[0]);
 
   return (

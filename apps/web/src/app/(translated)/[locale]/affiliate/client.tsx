@@ -1,8 +1,8 @@
 'use client';
 
 import { Button, Card, Divider, Input, Pagination } from '@heroui/react';
-import { AnimatedNumber } from '@web/src/components/common/AnimatedNumber';
-import Coin from '@web/src/components/icons/svgs/coin.svg';
+import AnimatedNumber from '@web/src/components/ui/common/AnimatedNumber';
+import Coin from '@web/src/components/ui/icons/svgs/coin.svg';
 import { AnimatePresence, motion } from 'framer-motion';
 import { Check, Copy, Edit } from 'lucide-react';
 import Image from 'next/image';

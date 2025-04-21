@@ -2,7 +2,9 @@
 
 import { HeroUIProvider } from '@heroui/react';
 import { hydrate, QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { ReactScanInit } from '@web/src/components/ReactScanInit';
+import { ReactScanInit } from '@web/src/components/core/ReactScanInit';
+import { GoogleAnalytics } from 'nextjs-google-analytics';
+
 import { Locale } from '@web/src/i18n/request';
 import { AuthMiddleware } from '@web/src/middleware/auth.middleware';
 import '@web/src/styles/toast.css';
@@ -39,6 +41,7 @@ export default function Providers({ children, locale, messages }: ProvidersProps
   return (
     <>
       <ReactScanInit />
+      <GoogleAnalytics trackPageViews gaMeasurementId="G-XXXX" strategy="lazyOnload" />
       <QueryClientProvider client={queryClient}>
         <NextIntlClientProvider
           locale={locale}

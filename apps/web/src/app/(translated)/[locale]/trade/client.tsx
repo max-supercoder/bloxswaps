@@ -1,13 +1,13 @@
 'use client';
 import { useDisclosure } from '@heroui/react';
 import { InventoryItem } from '@web/src/@types/api.responses';
-import SendItemsModal from '@web/src/components/delivery-flow/modals/SendItemsModal';
-import CartModal from '@web/src/components/trade/CartModal';
-import MidFilters from '@web/src/components/trade/MidFilters';
-import ReceiveTrade from '@web/src/components/trade/ReceiveTrade';
-import SendTrade from '@web/src/components/trade/SendTrade';
-import TradeButton from '@web/src/components/trade/TradeButton';
-import TradeTabs from '@web/src/components/trade/TradeTabs';
+import MidFilters from '@web/src/components/trade/filters/MidFilters';
+import ReceiveTrade from '@web/src/components/trade/grids/ReceiveTrade';
+import SendTrade from '@web/src/components/trade/grids/SendTrade';
+import TradeTabs from '@web/src/components/trade/MobileTradeTabs';
+import CartModal from '@web/src/components/trade/modals/CartModal';
+import SendItemsModal from '@web/src/components/trade/modals/StartTradeModal';
+import StartTradeButton from '@web/src/components/trade/StartTradeButton';
 import { useFetchUserInventory } from '@web/src/hooks/useInventory';
 import { useCancelTrade, useCreateTrade } from '@web/src/hooks/useTrade';
 import { useTradePolling } from '@web/src/hooks/useTradePolling';
@@ -182,7 +182,7 @@ export default function Client(props: ClientProps) {
           onStartTrade={onStartTrade}
         />
 
-        <TradeButton onPress={onCartModalOpen} />
+        <StartTradeButton onPress={onCartModalOpen} />
       </div>
       <div className="hidden min-[912px]:grid min-[912px]:grid-cols-[1fr_260px_1fr] gap-5 justify-center h-full px-4 ">
         <SendTrade />

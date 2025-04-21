@@ -1,6 +1,6 @@
 /* eslint-disable no-console */
 
-import { showLogger } from '@web/src/constant/env';
+import { showLogger } from '@web/src/constants/env';
 
 /**
  * A logger function that will only logs on development

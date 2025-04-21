@@ -1,6 +1,5 @@
-// import { CartIcon } from '@web/components/icons';
-import FAQIcon from '@web/src/components/icons/FaqIcon';
-import TradeIcon from '@web/src/components/icons/TradeIcon';
+import FAQIcon from '@web/src/components/ui/icons/FaqIcon';
+import TradeIcon from '@web/src/components/ui/icons/TradeIcon';
 import { FaDiscord } from 'react-icons/fa';
 
 export const Header = (path: string) => {
