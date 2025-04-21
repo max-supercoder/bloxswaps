@@ -1,5 +1,5 @@
 import { Chip } from '@heroui/react';
-import FrequentlyQuestions from '@web/src/components/faq';
+import FrequentlyQuestions from '@web/src/components/home/faq';
 
 export const FAQSection = () => {
   return (

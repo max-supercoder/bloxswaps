@@ -1,4 +1,4 @@
-import TrustPilotStar from '@web/src/components/icons/TrustPilotStar';
+import TrustPilotStar from '@web/src/components/ui/icons/TrustPilotStar';
 
 const TrustPilotRenderStars = ({ number }: { number: number }) => {
   const gradientPercent = +(number - Math.floor(number)).toFixed(1) * 100;
