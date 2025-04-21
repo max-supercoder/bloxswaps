@@ -1,7 +1,7 @@
 'use client';
 
 import Logo3D from '@web/public/images/tradeArrows.png';
-import { Link as LocaleLink } from '@web/src/i18n/routing';
+import { Link as LocaleLink } from '@web/src/i18n/navigation';
 import { motion } from 'framer-motion';
 import Image from 'next/image';
 

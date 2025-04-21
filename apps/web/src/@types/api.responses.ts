@@ -1,8 +1,10 @@
-import { SessionResponseDto } from '@packages/dto/dtos/auth/session-response.dto';
-import { InventoryItemDetailsResponseDto } from '@packages/dto/dtos/inventory/inventory-item-details-response.dto';
-import { InventoryRequestResponseDto } from '@packages/dto/dtos/inventory/inventory-request-response.dto';
-import { TradeResponseDto } from '@packages/dto/dtos/trade/create-trade-response.dto';
-import { UserBalanceResponseDto } from '@packages/dto/dtos/user/user-balance-response.dto';
+import {
+  InventoryItemDetailsResponseDto,
+  InventoryRequestResponseDto,
+  SessionResponseDto,
+  TradeResponseDto,
+  UserBalanceResponseDto,
+} from '@bloxswaps/dto';
 
 export enum ItemRarity {
   UNIQUE = 'UNIQUE',

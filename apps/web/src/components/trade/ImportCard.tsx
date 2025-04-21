@@ -1,15 +1,14 @@
-import { InventoryRequestResponseDto } from '@packages/dto/dtos/inventory/inventory-request-response.dto';
-
+import { InventoryRequestResponseDto } from '@bloxswaps/dto';
 import RightTradeMascot from '@web/public/images/receive-trade-bg.png';
 import Pattern from '@web/src/components/icons/Pattern';
 import RobloxImport from '@web/src/components/icons/svgs/import.svg';
 import ItemGlow from '@web/src/components/item/itemGlow';
 import InventoryRequestModal from '@web/src/components/modals/InventoryRequestModal';
 import { useMakeInventoryRequest } from '@web/src/hooks/useInventory';
-import { useRouter } from '@web/src/i18n/routing';
 import { renderToast } from '@web/src/utils/toast/renderError';
 import { isAxiosError } from 'axios';
 import clsx from 'clsx';
+import { useTranslations } from 'next-intl';
 import Image from 'next/image';
 import { useState } from 'react';
 
@@ -18,12 +17,12 @@ interface IImportCard {
 }
 
 export default function ImportCard({ onClick }: IImportCard) {
+  const t = useTranslations('trade.importCard');
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [botInfo, setBotInfo] = useState<InventoryRequestResponseDto | null>(null);
   const gradient = 'bg-gradient-to-tr from-bs-red/90 via-transparent to-black';
   const radialGradient = 'bg-radial-gradient-red/10';
   const glowColors = ['#FF0000', '#D70308', '#AA0000'];
-  const router = useRouter();
   const { mutate: makeInventoryRequest, isLoading } = useMakeInventoryRequest(
     (data) => {
       // On success, show the modal
@@ -33,7 +32,7 @@ export default function ImportCard({ onClick }: IImportCard) {
     (error) => {
       console.error('Failed to make inventory request:', error);
       renderToast(
-        'Failed to make inventory request',
+        t('failedToMakeInventoryRequest'),
         isAxiosError(error) ? error.response?.data.message : error.message,
         'error'
       );
@@ -96,7 +95,7 @@ export default function ImportCard({ onClick }: IImportCard) {
               src={RobloxImport}
             />
             <p className="text-white text-xl leading-5 font-medium  text-center">
-              Import Inventory
+              {t('importInventory')}
             </p>
           </div>
           <Image
