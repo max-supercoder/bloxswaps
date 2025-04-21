@@ -15,6 +15,9 @@ interface IUser {
 }
 
 interface AuthState {
+  isLoginModalOpen: boolean;
+  openLoginModal: () => void;
+  closeLoginModal: () => void;
   user: IUser | null;
   isLoading: boolean;
   isAuthenticated: boolean;
@@ -39,6 +42,9 @@ interface AuthState {
 export const useAuthStore = create<AuthState>()(
   persist(
     (set, get) => ({
+      isLoginModalOpen: false,
+      openLoginModal: () => set({ isLoginModalOpen: true }),
+      closeLoginModal: () => set({ isLoginModalOpen: false }),
       user: null,
       isLoading: true,
       isAuthenticated: false,

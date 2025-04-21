@@ -57,7 +57,6 @@ const rubik = Rubik({
 
 function LayoutSync({ locale, children }: LayoutSyncProps) {
   const messages = useMessages();
-
   return (
     <Providers locale={locale as Locale} messages={messages}>
       <div className="bg-black/90 relative min-h-[calc(100dvh-4rem)] w-full">

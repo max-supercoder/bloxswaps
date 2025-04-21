@@ -1,5 +1,5 @@
 /* eslint-disable @typescript-eslint/no-non-null-assertion */
-import { Button, Link } from '@heroui/react';
+import { Button } from '@heroui/react';
 import ImportCard from '@web/src/components/trade/cards/ImportCard';
 import OfferTradeCard from '@web/src/components/trade/cards/OfferTradeCard';
 import TradeGrid from '@web/src/components/trade/grids/TradeGrid';
@@ -14,16 +14,16 @@ import Image from 'next/image';
 import React, { useCallback, useMemo, useState } from 'react';
 
 const LoginButton = React.memo(function LoginButton() {
+  const { openLoginModal } = useAuthStore();
   return (
-    <Link href={`${process.env.NEXT_PUBLIC_API_BASE_URI}/auth/login`}>
-      <Button
-        aria-label="sign in via roblox"
-        className="w-full py-[16px] bg-btn-grad border-[#fa4257] border-1 rounded-md shadow justify-center items-center flex"
-      >
-        <Image alt="roblox-logo" height={18} src={RobloxIcon} width={18} />
-        <div className="text-white text-[13px] leading-4 font-semibold ">Sign In via Roblox</div>
-      </Button>
-    </Link>
+    <Button
+      aria-label="sign in via roblox"
+      className="w-full py-[16px] bg-btn-grad border-[#fa4257] border-1 rounded-md shadow justify-center items-center flex"
+      onPress={openLoginModal}
+    >
+      <Image alt="roblox-logo" height={18} src={RobloxIcon} width={18} />
+      <div className="text-white text-[13px] leading-4 font-semibold ">Sign In via Roblox</div>
+    </Button>
   );
 });
 
