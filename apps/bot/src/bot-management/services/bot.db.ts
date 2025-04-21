@@ -1,15 +1,9 @@
-import { PrismaClient } from '@bloxswaps/database';
-import { Bot, BotCookie } from '../../types/structure.types.js';
+import { prisma, Bot, BotCookie } from '@bloxswaps/database';
 
 /**
  * Service for database operations related to bot management
  */
 export class BotDatabaseService {
-  private prisma: PrismaClient;
-
-  constructor(prisma: PrismaClient) {
-    this.prisma = prisma;
-  }
 
   /**
    * Get bot details by ID
@@ -18,11 +12,11 @@ export class BotDatabaseService {
    */
   async getBotById(botId: string): Promise<Bot | null> {
     try {
-      const bot = await this.prisma.bot.findUnique({
+      const bot = await prisma.bot.findUnique({
         where: { id: botId }
       });
 
-      return bot as Bot | null;
+      return bot;
     } catch (error) {
       console.error(`Error fetching bot ${botId}:`, error);
       throw error;
@@ -35,8 +29,8 @@ export class BotDatabaseService {
    */
   async getAllBots(): Promise<Bot[]> {
     try {
-      const bots = await this.prisma.bot.findMany();
-      return bots as Bot[];
+      const bots = await prisma.bot.findMany();
+      return bots;
     } catch (error) {
       console.error('Error fetching all bots:', error);
       throw error;
@@ -48,7 +42,7 @@ export class BotDatabaseService {
    */
   async getLobbyOwner(): Promise<string[]> {
     try {
-      const bots = await this.prisma.bot.findMany({
+      const bots = await prisma.bot.findMany({
         where: { lobbyOwner: true }
       });
       return bots.map(bot => bot.id);
@@ -65,7 +59,7 @@ export class BotDatabaseService {
    */
   async getBotCookies(botId: string): Promise<BotCookie[]> {
     try {
-      const cookies = await this.prisma.botCookie.findMany({
+      const cookies = await prisma.botCookie.findMany({
         where: { botId },
         select: {
           id: true,
@@ -73,7 +67,7 @@ export class BotDatabaseService {
           botId: true
         }
       });
-      return cookies as BotCookie[];
+      return cookies;
     } catch (error) {
       console.error(`Error fetching cookies for bot ${botId}:`, error);
       throw error;

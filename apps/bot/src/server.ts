@@ -1,6 +1,5 @@
 /* eslint-disable turbo/no-undeclared-env-vars */
 import { createServer } from 'http';
-import { prisma } from '@bloxswaps/database';
 import { ConnectionManager } from './socket/manager.js';
 import { BotManager } from './bot-management/bot.manager.js';
 import app from './app.js';
@@ -13,7 +12,7 @@ export const server = createServer(app);
 export const manager = new ConnectionManager();
 
 // 3. Initialize bot manager
-BotManager.init(prisma, manager.getActiveBots());
+BotManager.init(manager.getActiveBots());
 
 // 4. Start server
 server.listen(serverConfig.port);
