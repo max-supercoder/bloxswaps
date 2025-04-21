@@ -1,11 +1,11 @@
-import { CreateTradeDto, TradeResponseDto } from '@bloxswaps/dto';
+import { CreateTradeDto } from '@bloxswaps/dto';
 import { useMutation } from '@tanstack/react-query';
+import { TradeResponse } from '../@types/api.responses';
 import { cancelTrade, createTrade } from '../lib/api';
-
 export type CreateTradeRequest = InstanceType<typeof CreateTradeDto>;
 
 export function useCreateTrade(
-  onSuccess: (data: TradeResponseDto) => void,
+  onSuccess: (data: TradeResponse) => void,
   onError: (error: Error) => void
 ) {
   return useMutation({
