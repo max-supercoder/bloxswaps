@@ -1,5 +1,5 @@
 import { PrismaService } from '../prisma/prisma.service';
-import { CreateTradeDto, TradeItemDto, TradeResponseDto } from '@bloxswaps/dto';
+import { CreateTradeDto, TradeItemRequestDto, TradeResponseDto } from '@bloxswaps/dto';
 import { Bot, ItemDetails, Prisma, Trade, TradeRole, TradeStatus, User } from '@bloxswaps/database';
 import {
   BadRequestException,
@@ -62,7 +62,7 @@ export class TradeService {
    * its item details attached
    */
   private mapTradeItems(
-    tradeItems: TradeItemDto[],
+    tradeItems: TradeItemRequestDto[],
     itemDetails: PricedItemDetails[]
   ): TradeMapEntry[] {
     return tradeItems.map((tradeItem) => {
@@ -163,6 +163,9 @@ export class TradeService {
               },
             },
           },
+          include: {
+            items: true,
+          },
         }),
 
         // Get the bot for the user to trade with
@@ -170,7 +173,7 @@ export class TradeService {
       ]);
 
       return {
-        trade: transactionResults.at(-2) as Trade,
+        trade: transactionResults.at(-2) as Prisma.TradeGetPayload<{ include: { items: true } }>,
         tradeBot: transactionResults.at(-1) as Bot,
       };
     } catch {

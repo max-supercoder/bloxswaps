@@ -1,11 +1,6 @@
-import { Trade, TradeRole } from '@bloxswaps/database';
+import { Trade } from '@bloxswaps/database';
 import { Expose, Type } from 'class-transformer';
-import { TradeItemDto } from './create-trade.dto';
-
-export class TradeItemWithRoleDto extends TradeItemDto {
-  @Expose()
-  tradeRole: TradeRole;
-}
+import { TradeItemDto } from './trade-item.dto';
 
 export class TradeDto implements Partial<Trade> {
   @Expose()
@@ -21,6 +16,6 @@ export class TradeDto implements Partial<Trade> {
   createdAt: Trade['createdAt'];
 
   @Expose()
-  @Type(() => TradeItemWithRoleDto)
-  items: TradeItemWithRoleDto[];
+  @Type(() => TradeItemDto)
+  items: TradeItemDto[];
 }

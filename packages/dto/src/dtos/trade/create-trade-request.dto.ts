@@ -1,32 +1,6 @@
-import { ItemDetails } from '@bloxswaps/database';
 import { Expose, Type } from 'class-transformer';
-import {
-  ArrayMaxSize,
-  IsArray,
-  IsDefined,
-  IsInt,
-  IsNotEmpty,
-  IsPositive,
-  ValidateIf,
-  ValidateNested,
-} from 'class-validator';
-
-@Expose()
-export class TradeItemDto {
-  @Expose()
-  @IsDefined()
-  @IsNotEmpty()
-  id: ItemDetails['id'];
-  @Expose()
-  @IsDefined()
-  @IsInt({
-    message: 'Quantity of item must be an integer',
-  })
-  @IsPositive({
-    message: 'Quantity of item must be positive',
-  })
-  quantity: number;
-}
+import { ArrayMaxSize, IsArray, IsDefined, ValidateIf, ValidateNested } from 'class-validator';
+import { TradeItemRequestDto } from './trade-item-request.dto';
 
 @Expose()
 export class CreateTradeDto {
@@ -37,20 +11,20 @@ export class CreateTradeDto {
   //The items the user gives us
   @Expose()
   @IsArray()
-  @Type(() => TradeItemDto)
+  @Type(() => TradeItemRequestDto)
   @ArrayMaxSize(4, {
     message: 'A maximum of 4 items can be given in a trade',
   })
   @ValidateNested({ each: true })
-  giveItems: TradeItemDto[];
+  giveItems: TradeItemRequestDto[];
 
   // The items the user receives
   @Expose()
   @IsArray()
-  @Type(() => TradeItemDto)
+  @Type(() => TradeItemRequestDto)
   @ArrayMaxSize(4, {
     message: 'A maximum of 4 items can be received in a trade',
   })
   @ValidateNested({ each: true })
-  receiveItems: TradeItemDto[];
+  receiveItems: TradeItemRequestDto[];
 }
