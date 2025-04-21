@@ -1,18 +1,13 @@
-import { Expose, Type } from 'class-transformer';
-import { InventoryRequestDto } from './inventory-request.dto';
-import { BotResponseDto } from '../bot/bot-response.dto';
+import { Expose } from 'class-transformer';
 
+@Expose()
 export class InventoryRequestResponseDto {
   @Expose()
-  @Type(() => InventoryRequestDto)
-  inventoryRequest: InventoryRequestDto;
+  id: string;
 
   @Expose()
-  @Type(() => BotResponseDto)
-  bot: BotResponseDto;
+  createdAt: Date;
 
-  constructor(inventoryRequest: InventoryRequestDto, bot: BotResponseDto) {
-    this.inventoryRequest = inventoryRequest;
-    this.bot = bot;
-  }
+  @Expose()
+  completedAt: Date | null;
 }

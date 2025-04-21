@@ -1,7 +1,7 @@
-import { User } from '@bloxswaps/database';
-import { Injectable } from '@nestjs/common';
+import { Injectable, NotFoundException } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
-import { InventoryRequestResponseDto } from '@bloxswaps/dto';
+import { InventoryRequestBotResponseDto } from '@bloxswaps/dto';
+import { User } from '@bloxswaps/database';
 
 @Injectable()
 export class InventoryService {
@@ -17,7 +17,7 @@ export class InventoryService {
 
     const bot = await this.prisma.bot.findFirstOrThrow();
 
-    if (oldRequest) return new InventoryRequestResponseDto(oldRequest, bot);
+    if (oldRequest) return new InventoryRequestBotResponseDto(oldRequest, bot);
 
     const newRequest = await this.prisma.inventoryRequest.create({
       data: {
@@ -29,7 +29,7 @@ export class InventoryService {
       },
     });
 
-    return new InventoryRequestResponseDto(newRequest, bot);
+    return new InventoryRequestBotResponseDto(newRequest, bot);
   }
 
   async getUserInventory(userId: User['id']) {
@@ -50,5 +50,22 @@ export class InventoryService {
       userQuantity,
       ...itemDetails,
     }));
+  }
+
+  async getActiveInventoryRequest(userId: User['id']) {
+    try {
+      // Get the newest request for the user which has not yet been completed
+      return await this.prisma.inventoryRequest.findFirstOrThrow({
+        where: {
+          userId,
+          completedAt: null,
+        },
+        orderBy: {
+          createdAt: 'desc', // Not strictly necessary but for safety
+        },
+      });
+    } catch (e) {
+      throw new NotFoundException('Active inventory request does not exist');
+    }
   }
 }
