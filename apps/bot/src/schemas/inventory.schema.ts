@@ -1,5 +1,7 @@
 import { z } from 'zod';
 import { ItemsMapSchema } from './common.schema.js';
+
+
 // Updated UserInventorySchema to use the same dictionary base
 export const UserInventorySchema = z.object({
   userId: z.string(),

@@ -2,13 +2,11 @@ import { WebSocket, WebSocketServer } from 'ws';
 import { getBotManager, handleSuccessfulConnection } from '../bot-management/bot.manager.js';
 import { kickPlayer } from '../bot-management/socials.js';
 import { botConfig } from '../config/index.js';
-import { manager } from '../server.js';
 import { BotWebSocket } from '../types/connection.types.js';
 import { inventoryHandler } from './handlers/inventory.js';
-import { tradeHandler } from './handlers/trade.js';
 import { sendMessage, validateMessage, wsManager } from './utils/websocket.utils.js';
-
-
+import { inventoryService } from './services/inventory.js';
+import { tradeService } from './services/trade.js';
 
 export class WSManager {
     constructor(wss: WebSocketServer) {
@@ -16,9 +14,9 @@ export class WSManager {
     }
 
     private initializeConnections(wss: WebSocketServer) {
-        wss.on('connection', async (ws: BotWebSocket, request: any) => {
+        wss.on('connection', async (ws: BotWebSocket) => {
             // Bot registration and message handling
-            this.setupMessageHandling(ws, wss);
+            this.setupMessageHandling(ws);
         });
     }
 
@@ -67,7 +65,7 @@ export class WSManager {
         return true;
     }
 
-    private setupMessageHandling(ws: BotWebSocket, wss: WebSocketServer) {
+    private setupMessageHandling(ws: BotWebSocket) {
         let isAuthenticated = false;
 
         ws.on('message', async (rawData: any) => {
@@ -75,10 +73,8 @@ export class WSManager {
                 let message;
                 try {
                     message = validateMessage(ws, rawData);
-                    // validateMessage already logs the message, no need to duplicate
-                } catch (error) {
-                    // validateMessage already sends proper error responses
-                    // No need to send additional error response here
+                } catch (error: any) {
+                    console.error('INVALID_MESSAGE', error);
                     return;
                 }
 
@@ -113,8 +109,8 @@ export class WSManager {
 
                     switch (message.type) {
                         case 'user_status': {
-                            const userActiveTrade = await tradeHandler.userActiveTrade(message.userId);
-                            const userPendingInventory = await inventoryHandler.checkPendingInventoryRequest(message.userId);
+                            const userActiveTrade = await tradeService.getUserTrade(message.userId);
+                            const userPendingInventory = await inventoryService.recentInventoryRequest(message.userId);
                             sendMessage(senderId, 'user_status_response', { ...userActiveTrade, ...userPendingInventory });
                             if (!userActiveTrade.hasTrade && !userPendingInventory.hasPendingRequest) {
                                 //await kickPlayer(senderId, message.userId);
@@ -123,7 +119,7 @@ export class WSManager {
                         }
 
                         case 'set_user_inventory': {
-                            const result = await inventoryHandler.setUserInventory(message);
+                            const result = await inventoryService.updateUserInventory(message);
                             if (result.success) {
                                 await new Promise(resolve => setTimeout(resolve, 7000));
                                 //await kickPlayer(senderId, message.userId);
@@ -132,10 +128,7 @@ export class WSManager {
                         }
 
                         case 'sync_bot_inventory': {
-                            await inventoryHandler.syncBotInventory(message);
-                            //if (result.success) {
-                            //    manager.io.emit('bot_inventory_updated', { success: true });
-                            //}
+                            await inventoryService.syncBotInventory(message);
                             break;
                         }
 
@@ -145,7 +138,7 @@ export class WSManager {
                         }
 
                         case 'update_trade_status': {
-                            await tradeHandler.updateTradeStatus(message);
+                            await tradeService.updateTradeStatus(message);
                             await new Promise(resolve => setTimeout(resolve, 7000));
                             //await kickPlayer(senderId, message.userId);
                             break;

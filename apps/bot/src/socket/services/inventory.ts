@@ -1,8 +1,7 @@
-import { prisma } from '@bloxswaps/database';
-import { ItemDetailsSchema } from '../../schemas/index.js';
-import { BotInventoryData } from '../../types/structure.types.js';
+import { prisma, BotInventory } from '@bloxswaps/database';
+import { BotInventorySchema, ItemDetailsSchema, UserInventorySchema } from '../../schemas/index.js';
 import { userService } from './user.js';
-
+import { z } from 'zod';
 export const inventoryService = {
 
   /**
@@ -128,19 +127,22 @@ export const inventoryService = {
    * @param userId User ID
    * @param inventory Dictionary of inventory items
    */
-  updateUserInventory: async (userId: string, inventory: object) => {
+  updateUserInventory: async (data: z.infer<typeof UserInventorySchema>) => {
     try {
+      // Directly use Zod schema validation
+      const validatedData = UserInventorySchema.parse(data);
+
       // First find the user
-      const user = await userService.getUser(userId);
+      const user = await userService.getUser(validatedData.userId);
 
       // Find the most recent pending inventory request
-      const { recentRequest } = await inventoryService.recentInventoryRequest(userId);
+      const { recentRequestId } = await inventoryService.recentInventoryRequest(validatedData.userId);
 
       // Update the inventory request to mark it as completed
-      if (recentRequest) {
+      if (recentRequestId) {
         await prisma.inventoryRequest.update({
           where: {
-            id: recentRequest.id
+            id: recentRequestId
           },
           data: {
             completedAt: new Date()
@@ -149,7 +151,7 @@ export const inventoryService = {
       }
 
       // Track item names in the new inventory for later comparison
-      const newInventoryItemNames = new Set(Object.keys(inventory || {}));
+      const newInventoryItemNames = new Set(Object.keys(validatedData.inventory || {}));
 
       // Get all existing items that are in the inventory
       const existingItems = await prisma.itemDetails.findMany({
@@ -174,7 +176,7 @@ export const inventoryService = {
 
       // Create new inventory entries for each item
       const userInventoryCreate = [];
-      for (const [inGameName, details] of Object.entries(inventory || {})) {
+      for (const [inGameName, details] of Object.entries(validatedData.inventory || {})) {
         // Skip if item doesn't exist
         if (!existingItemsMap.has(inGameName)) {
           console.log(`Skipping non-existent item please update item details: ${inGameName}`);
@@ -205,38 +207,20 @@ export const inventoryService = {
   },
 
   /**
-   * Update available quantities for items in a trade
-   * @param tradeId The ID of the trade
-   * @param action The action being performed: 'cancel' (return to available)
+   * Update available quantities for items whose availability needs restoring (e.g., cancelled trade).
+   * @param itemsToUpdate Array of objects containing itemDetailsId and quantity to increment.
    * @returns Object with success status and message
    */
-  updateItemAvailability: async (tradeId: string) => {
+  updateItemAvailability: async (itemsToUpdate: Array<{ itemDetailsId: string, quantity: number }>) => {
     try {
-      // Get the trade with its items
-      const trade = await prisma.trade.findUnique({
-        where: { id: tradeId },
-        include: {
-          items: {
-            include: {
-              itemDetails: true
-            }
-          }
-        }
-      });
+      // For each item needing an update
+      for (const item of itemsToUpdate) {
+        // Increment available quantity by the specified amount
+        const quantityChange = item.quantity;
 
-      if (!trade) {
-        console.error(`Trade ${tradeId} not found`);
-        return { success: false, message: "Trade not found" };
-      }
-
-      // For each item in the trade
-      for (const tradeItem of trade.items) {
-        // When cancelling a trade, increase available quantity (return items)
-        const quantityChange = tradeItem.quantity;
-
-        // Update the available quantity
+        // Update the available quantity in ItemDetails
         await prisma.itemDetails.update({
-          where: { id: tradeItem.itemDetailsId },
+          where: { id: item.itemDetailsId },
           data: {
             availableQuantity: {
               increment: quantityChange
@@ -246,11 +230,12 @@ export const inventoryService = {
       }
 
       return {
-        success: true
+        success: true,
+        message: `Updated availability for ${itemsToUpdate.length} items.`
       };
     } catch (error) {
       console.error(`Error updating item availability:`, error);
-      throw error;
+      throw error; // Re-throw the error for centralized handling
     }
   },
 
@@ -272,26 +257,34 @@ export const inventoryService = {
       const hasPendingRequest = recentRequest !== null && recentRequest.completedAt === null;
 
       return {
-        recentRequest: recentRequest,
-        hasPendingRequest
+        recentRequestId: recentRequest?.id,
+        hasPendingRequest,
+        userId
       };
     } catch (error) {
       console.error('Failed to check inventory request status', { error, userId });
-      return { recentRequest: null, hasPendingRequest: false };
+      return { recentRequestId: null, hasPendingRequest: false, userId };
     }
   },
 
   /**
    * Sync bot inventory - gets current items, compares with received items, deletes missing items, and updates/creates remaining items
-   * @param botId The bot ID
-   * @param formattedInventory Array of formatted inventory items with botId, inGameName, quantity
+   * @param data Bot inventory data
    * @returns Object with counts of updated and deleted items
    */
-  syncBotInventory: async (botId: string, formattedInventory: BotInventoryData[]) => {
+  syncBotInventory: async (data: BotInventory[]) => {
     try {
+      const validatedData = BotInventorySchema.parse(data);
+
+      // Format the inventory items here in the handler
+      const formattedInventory = Object.entries(validatedData.inventory).map(([inGameName, details]) => ({
+        inGameName,
+        quantity: details.quantity
+      }));
+
       // Get all current items for this bot
       const currentBotItems = await prisma.botInventory.findMany({
-        where: { botId },
+        where: { botId: validatedData.id },
         include: {
           itemDetails: {
             select: {
@@ -329,14 +322,14 @@ export const inventoryService = {
         if (botInventoryIdsToDelete.length > 0) {
           const result = await prisma.botInventory.deleteMany({
             where: {
-              botId,
+              botId: validatedData.id,
               id: {
                 in: botInventoryIdsToDelete
               }
             }
           });
           deletedCount = result.count;
-          console.log(`Deleted ${deletedCount} items from bot ${botId}`);
+          console.log(`Deleted ${deletedCount} items from bot ${validatedData.id}`);
         }
 
         // For each removed item, check if it exists in any other bot's inventory
@@ -346,7 +339,7 @@ export const inventoryService = {
             by: ['itemDetailsId'],
             where: {
               itemDetailsId: { in: itemDetailsIds },
-              botId: { not: botId } // Check other bots, not this one
+              botId: { not: validatedData.id } // Check other bots, not this one
             },
             _sum: {
               quantity: true
@@ -368,8 +361,7 @@ export const inventoryService = {
             await prisma.itemDetails.update({
               where: { id: itemDetailsId },
               data: {
-                totalQuantity: remainingQty,
-                availableQuantity: remainingQty
+                totalQuantity: remainingQty
               }
             });
           }
@@ -402,7 +394,7 @@ export const inventoryService = {
         const result = await prisma.botInventory.upsert({
           where: {
             botId_itemDetailsId: {
-              botId: botId,
+              botId: validatedData.id,
               itemDetailsId: itemDetails.id
             }
           },
@@ -410,7 +402,7 @@ export const inventoryService = {
             quantity: item.quantity
           },
           create: {
-            botId: botId,
+            botId: validatedData.id,
             itemDetailsId: itemDetails.id,
             quantity: item.quantity
           }
@@ -448,8 +440,7 @@ export const inventoryService = {
           await prisma.itemDetails.update({
             where: { id: itemId },
             data: {
-              totalQuantity: totalQty,
-              availableQuantity: totalQty
+              totalQuantity: totalQty
             }
           });
         }

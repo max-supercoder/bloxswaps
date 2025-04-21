@@ -1,61 +1,9 @@
-import {
-  UserInventorySchema,
-  BotInventorySchema,
-} from '../../schemas/index.js';
 import { inventoryService } from '../services/inventory.js';
 import { sendMessage, wsManager } from '../utils/websocket.utils.js';
 import { getAssetThumbnails } from '../../bot-management/socials.js';
-import { ItemDetails } from '../../types/structure.types.js';
-
+import { ItemDetails } from '@bloxswaps/database';
 
 export const inventoryHandler = {
-  /**
-   * Set user inventory
-   * @param botId Bot ID
-   * @param data Inventory data
-   */
-  setUserInventory: async (data: any) => {
-    try {
-      // Directly use Zod schema validation
-      const validatedData = UserInventorySchema.parse(data);
-
-      // Pass inventory data to update method
-      const result = await inventoryService.updateUserInventory(validatedData.userId, validatedData.inventory);
-
-      return { success: result.success, message: result.message };
-    } catch (error: any) {
-      console.error('Failed to process user inventory', { error });
-      return { success: false, error: error.message };
-    }
-  },
-
-  /**
-   * Sync bot inventory
-   * @param data Bot inventory data
-   */
-  syncBotInventory: async (data: any) => {
-    try {
-      const validatedData = BotInventorySchema.parse(data);
-
-      // Format the inventory items here in the handler
-      const formattedInventory = Object.entries(validatedData.inventory).map(([inGameName, details]) => ({
-        inGameName,
-        quantity: details.quantity
-      }));
-
-      // Pass formatted items to service for syncing
-      const result = await inventoryService.syncBotInventory(validatedData.id, formattedInventory);
-
-      return {
-        success: true,
-        updated: result.updated,
-        deleted: result.deleted
-      };
-    } catch (error: any) {
-      console.error('Failed to sync bot inventory', { error });
-      return { success: false, error: error.message };
-    }
-  },
 
   /**
    * Store item details
@@ -71,7 +19,7 @@ export const inventoryHandler = {
       const assetIds: number[] = [];
 
       // Collect all asset IDs
-      Object.entries(data.items).forEach(([itemName, item]) => {
+      Object.entries(data.items).forEach(([_, item]) => {
         const assetId = Number(item.assetId);
         if (!isNaN(assetId) && assetId > 0) {
           assetIds.push(assetId);
@@ -138,18 +86,19 @@ export const inventoryHandler = {
       return { success: false, error: error.message };
     }
   },
+
+
   /**
    * Create inventory request for a user
    * @param userId User ID
    */
-
-  inventoryRequest: async (userId: string) => {
-    try {
-      await inventoryService.createInventoryRequest(userId);
-    } catch (error: any) {
-      console.error('Failed to create inventory request', { error });
-    }
-  },
+  // inventoryRequest: async (userId: string) => {
+  //   try {
+  //     await inventoryService.createInventoryRequest(userId);
+  //   } catch (error: any) {
+  //     console.error('Failed to create inventory request', { error });
+  //   }
+  // },
 
   // getUserInventory: async (userId: string) => {
   //   try {
@@ -159,22 +108,4 @@ export const inventoryHandler = {
   //     console.error('Failed to get user inventory', { error });
   //   }
   // },
-
-  /**
-   * Check if a user has a pending inventory request
-   * @param userId User ID
-   */
-  checkPendingInventoryRequest: async (userId: string) => {
-    try {
-      const recentRequest = await inventoryService.recentInventoryRequest(userId);
-
-      return { hasPendingRequest: recentRequest.hasPendingRequest, userId: userId };
-    } catch (error: any) {
-      console.error('Failed to check pending inventory request', { error });
-      return {
-        hasPendingRequest: false,
-        error: error.message
-      };
-    }
-  }
 };
