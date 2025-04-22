@@ -177,7 +177,7 @@ export default function LoginModal({ isOpen, onClose }: LoginModalProps) {
     try {
       setRefreshingPassphrase(true);
       // Request a new passphrase from the auth store
-      await getPassphrase(userIdentity.username, true); // Added a "force refresh" parameter
+      await getPassphrase(userIdentity.username);
     } catch (error) {
       console.error('Error refreshing passphrase:', error);
     } finally {
