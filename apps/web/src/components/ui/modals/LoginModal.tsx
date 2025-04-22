@@ -3,6 +3,7 @@
 import {
   Avatar,
   Button,
+  Kbd,
   Modal,
   ModalBody,
   ModalContent,
@@ -13,7 +14,7 @@ import { useAuthStore } from '@web/src/stores/auth';
 import { motion } from 'framer-motion';
 import { ArrowRight, Copy, ExternalLink, LogOut, User, X } from 'lucide-react';
 import { useRouter } from 'next/navigation';
-import { useCallback, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { ImCheckmark } from 'react-icons/im';
 import { SiRoblox } from 'react-icons/si';
 
@@ -168,6 +169,44 @@ export default function LoginModal({ isOpen, onClose }: LoginModalProps) {
     onClose();
   };
 
+  // Handle keyboard events
+  const handleKeyDown = useCallback(
+    (e: KeyboardEvent) => {
+      // If Enter key is pressed
+      if (e.key === 'Enter') {
+        e.preventDefault();
+
+        if (step === 'username' && username.trim()) {
+          handleUsernameSubmit();
+        } else if (step === 'confirm-identity' && userIdentity) {
+          handleConfirmIdentity();
+        } else if (step === 'verification' && userIdentity) {
+          handleVerifyLogin();
+        }
+      }
+    },
+    [step, username, userIdentity]
+  );
+
+  // Set up keyboard listener when modal is open
+  useEffect(() => {
+    if (isOpen) {
+      document.addEventListener('keydown', handleKeyDown);
+    }
+
+    return () => {
+      document.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [isOpen, handleKeyDown]);
+
+  // Handle Enter key for the username input
+  const handleInputKeyDown = (e: React.KeyboardEvent) => {
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      handleUsernameSubmit();
+    }
+  };
+
   // Split passphrase into individual words
   const passphraseWords = passphrase ? passphrase.split(' ') : [];
 
@@ -230,7 +269,15 @@ export default function LoginModal({ isOpen, onClose }: LoginModalProps) {
                     type="text"
                     value={username}
                     onChange={(e) => setUsername(e.target.value)}
+                    onKeyDown={handleInputKeyDown}
                   />
+                </div>
+                <div className="flex justify-end mt-1">
+                  <div className="flex items-center gap-1 text-xs text-slate-400">
+                    Press
+                    <Kbd className="bg-slate-800/60 border-slate-700 text-[#fa4257]" keys="enter" />
+                    to continue
+                  </div>
                 </div>
               </div>
             </motion.div>
@@ -283,6 +330,14 @@ export default function LoginModal({ isOpen, onClose }: LoginModalProps) {
                   Click &quot;Yes, it&apos;s me&quot; to continue or &quot;No, try again&quot; to
                   enter a different username.
                 </p>
+
+                <div className="flex justify-center mt-1">
+                  <div className="flex items-center gap-1 text-xs text-slate-400">
+                    Press
+                    <Kbd className="bg-slate-800/60 border-slate-700 text-[#fa4257]" keys="enter" />
+                    to confirm
+                  </div>
+                </div>
               </div>
             </motion.div>
           )}
@@ -367,6 +422,14 @@ export default function LoginModal({ isOpen, onClose }: LoginModalProps) {
                 >
                   Open Roblox Profile
                 </Button>
+
+                <div className="flex justify-center mt-3">
+                  <div className="flex items-center gap-1 text-xs text-slate-400">
+                    Press
+                    <Kbd className="bg-slate-800/60 border-slate-700 text-[#fa4257]" keys="enter" />
+                    to verify once complete
+                  </div>
+                </div>
               </div>
             </motion.div>
           )}
