@@ -12,7 +12,7 @@ import {
 } from '@heroui/react';
 import { useAuthStore } from '@web/src/stores/auth';
 import { motion } from 'framer-motion';
-import { ArrowRight, Copy, ExternalLink, LogOut, User, X } from 'lucide-react';
+import { ArrowRight, Copy, ExternalLink, LogOut, RefreshCw, User, X } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { useCallback, useEffect, useState } from 'react';
 import { ImCheckmark } from 'react-icons/im';
@@ -49,6 +49,7 @@ export default function LoginModal({ isOpen, onClose }: LoginModalProps) {
   const [copiedToClipboard, setCopiedToClipboard] = useState(false);
   const [userIdentity, setUserIdentity] = useState<UserIdentity | null>(null);
   const [fetchingIdentity, setFetchingIdentity] = useState(false);
+  const [refreshingPassphrase, setRefreshingPassphrase] = useState(false);
   const router = useRouter();
 
   const handleUsernameSubmit = async () => {
@@ -167,6 +168,21 @@ export default function LoginModal({ isOpen, onClose }: LoginModalProps) {
     setUsername('');
     setUserIdentity(null);
     onClose();
+  };
+
+  // Refresh passphrase
+  const refreshPassphrase = async () => {
+    if (!userIdentity || refreshingPassphrase) return;
+
+    try {
+      setRefreshingPassphrase(true);
+      // Request a new passphrase from the auth store
+      await getPassphrase(userIdentity.username, true); // Added a "force refresh" parameter
+    } catch (error) {
+      console.error('Error refreshing passphrase:', error);
+    } finally {
+      setRefreshingPassphrase(false);
+    }
   };
 
   // Handle keyboard events
@@ -349,10 +365,12 @@ export default function LoginModal({ isOpen, onClose }: LoginModalProps) {
               initial={{ opacity: 0, y: 10 }}
             >
               <div className="flex flex-col gap-3">
-                <p className="text-slate-300 text-sm">
-                  To verify your account, please add the following passphrase to your Roblox
-                  profile:
-                </p>
+                <div className="flex justify-between items-center">
+                  <p className="text-slate-300 text-sm">
+                    To verify your account, please add the following passphrase to your Roblox
+                    profile:
+                  </p>
+                </div>
 
                 <div className="relative">
                   <div
@@ -367,7 +385,7 @@ export default function LoginModal({ isOpen, onClose }: LoginModalProps) {
                     {passphraseWords.length > 0 ? (
                       passphraseWords.map((word, index) => (
                         <motion.span
-                          key={index}
+                          key={`${word}-${index}`}
                           animate={{ opacity: 1, scale: 1 }}
                           className="bg-gradient-to-r from-[#fa4257]/30 to-[#fa4257]/10 text-[#fa4257] px-2.5 py-1 rounded-md text-sm font-medium border border-[#fa4257]/20 shadow-sm"
                           initial={{ opacity: 0, scale: 0.8 }}
@@ -401,6 +419,22 @@ export default function LoginModal({ isOpen, onClose }: LoginModalProps) {
                       </span>
                     ) : (
                       <Copy size={14} />
+                    )}
+                  </Button>
+                </div>
+
+                <div className="flex justify-center mt-1">
+                  <Button
+                    className="bg-transparent border border-slate-700 text-slate-300 hover:bg-slate-800/50 gap-2 py-1"
+                    isLoading={refreshingPassphrase}
+                    size="sm"
+                    onPress={refreshPassphrase}
+                  >
+                    {!refreshingPassphrase && (
+                      <>
+                        <RefreshCw size={14} />
+                        Get new passphrase
+                      </>
                     )}
                   </Button>
                 </div>
