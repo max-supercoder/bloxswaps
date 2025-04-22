@@ -25,8 +25,7 @@ export function AuthMiddleware({ children }: { children: React.ReactNode }) {
   }, []);
 
   const checkSession = async () => {
-    const localUser = localStorage.getItem('bloxswaps-auth');
-    if (!localUser) {
+    if (!currentUser) {
       setLoading(false);
       return;
     }
