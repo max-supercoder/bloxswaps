@@ -1,12 +1,18 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
 import { InventoryRequestBotResponseDto } from '@bloxswaps/dto';
-import { User } from '@bloxswaps/database';
+import { InventoryRequest, User } from '@bloxswaps/database';
 
 @Injectable()
 export class InventoryService {
   constructor(private prisma: PrismaService) {}
 
+  /**
+   * Create an inventory request. These are not time sensitive, so we don't
+   * have to manage their lifecycle in the same way we do for trades (as trades
+   * take items off the market for other users). Inventory requests may live on indefinitely
+   * in an unfufilled state.
+   */
   async createInventoryRequest(userId: User['id']) {
     const oldRequest = await this.prisma.inventoryRequest.findFirst({
       where: {
@@ -32,6 +38,9 @@ export class InventoryService {
     return new InventoryRequestBotResponseDto(newRequest, bot);
   }
 
+  /**
+   * Get the user's inventory
+   */
   async getUserInventory(userId: User['id']) {
     const userInventories = await this.prisma.userInventory.findMany({
       where: {
@@ -52,10 +61,13 @@ export class InventoryService {
     }));
   }
 
+  /**
+   * Get the newest inventory unfulfilled inventory request for a user
+   */
   async getActiveInventoryRequest(userId: User['id']) {
     try {
       // Get the newest request for the user which has not yet been completed
-      return await this.prisma.inventoryRequest.findFirstOrThrow({
+      const inventoryRequest = await this.prisma.inventoryRequest.findFirstOrThrow({
         where: {
           userId,
           completedAt: null,
@@ -64,8 +76,29 @@ export class InventoryService {
           createdAt: 'desc', // Not strictly necessary but for safety
         },
       });
+
+      const bot = await this.prisma.bot.findFirstOrThrow();
+
+      return new InventoryRequestBotResponseDto(inventoryRequest, bot);
     } catch (e) {
       throw new NotFoundException('Active inventory request does not exist');
+    }
+  }
+
+  /**
+   * Get one of a user's own inventory requests.
+   * A user can only access their own inventory requests.
+   */
+  async getUserInventoryRequest(requestId: InventoryRequest['id'], userId: User['id']) {
+    try {
+      return await this.prisma.inventoryRequest.findUniqueOrThrow({
+        where: {
+          id: requestId,
+          userId,
+        },
+      });
+    } catch {
+      throw new NotFoundException('Inventory request not found');
     }
   }
 }
