@@ -14,7 +14,7 @@ import { useTradeStore } from '@web/src/stores/trade';
 import { AnimatePresence, motion } from 'framer-motion';
 import { AlertTriangle, X, XCircle } from 'lucide-react';
 import { memo, useMemo, useState } from 'react';
-import { TradeCalculations } from '../MidTradeCalculations';
+import MidTradeCalculation from '../MidTradeCalculations';
 
 interface IMidFilters {
   startTradeLoading: boolean;
@@ -219,7 +219,7 @@ function MidFilters({
                 damping: 20,
               }}
             >
-              <TradeCalculations />
+              <MidTradeCalculation />
             </motion.div>
           ) : null}
         </AnimatePresence>
