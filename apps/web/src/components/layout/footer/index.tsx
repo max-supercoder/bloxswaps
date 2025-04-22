@@ -1,6 +1,7 @@
 import { useTranslations } from 'next-intl';
 import Image from 'next/image';
 import Link from 'next/link';
+import Logo from '@web/public/svg/Logo.svg';
 import FooterItems from './FooterItems';
 
 // import Logo from '/svg/logo.svg';
@@ -25,9 +26,9 @@ export default function Footer() {
                   <Image
                     priority
                     alt="bloxswaps"
-                    className="transition-transform duration-300 group-hover:scale-105 w-auto h-auto"
+                    className="w-auto h-auto"
                     height={70}
-                    src="/svg/logo.svg"
+                    src={Logo}
                     width={170}
                   />
                 </Link>
