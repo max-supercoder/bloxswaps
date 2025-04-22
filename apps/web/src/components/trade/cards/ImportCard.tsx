@@ -7,7 +7,6 @@ import RobloxImport from '@web/src/components/ui/icons/svgs/import.svg';
 import { useMakeInventoryRequest } from '@web/src/hooks/useInventory';
 import { renderToast } from '@web/src/utils/toast/renderError';
 import { isAxiosError } from 'axios';
-import { useTranslations } from 'next-intl';
 import Image from 'next/image';
 import { useState } from 'react';
 // eslint-disable-next-line unused-imports/no-unused-imports
@@ -26,7 +25,6 @@ interface IImportCard {
  * @returns ImportCard component
  */
 export default function ImportCard({ onClick }: IImportCard) {
-  const t = useTranslations('trade.importCard');
   const [isModalOpen, setIsModalOpen] = useState(false);
   const { setInventoryRequest } = useInventoryStore();
   const [botInfo, setBotInfo] = useState<BotResponseDto | null>(null);
@@ -45,7 +43,7 @@ export default function ImportCard({ onClick }: IImportCard) {
     (error) => {
       console.error('Failed to make inventory request:', error);
       renderToast(
-        t('failedToMakeInventoryRequest'),
+        'Failed to make inventory request',
         isAxiosError(error) ? error.response?.data.message : error.message,
         'error'
       );
@@ -108,7 +106,7 @@ export default function ImportCard({ onClick }: IImportCard) {
               src={RobloxImport}
             />
             <p className="text-white text-xl leading-5 font-medium  text-center">
-              {t('importInventory')}
+              Import Inventory
             </p>
           </div>
           <Image
