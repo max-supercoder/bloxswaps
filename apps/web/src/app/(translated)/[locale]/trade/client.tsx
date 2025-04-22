@@ -9,6 +9,7 @@ import CartModal from '@web/src/components/trade/modals/CartModal';
 import SendItemsModal from '@web/src/components/trade/modals/StartTradeModal';
 import StartTradeButton from '@web/src/components/trade/StartTradeButton';
 import { useFetchUserInventory } from '@web/src/hooks/useInventory';
+import { useInventoryRequestPolling } from '@web/src/hooks/useInventoryRequestPolling';
 import { useCancelTrade, useCreateTrade } from '@web/src/hooks/useTrade';
 import { useTradePolling } from '@web/src/hooks/useTradePolling';
 import { useAuthStore } from '@web/src/stores/auth';
@@ -60,8 +61,10 @@ export default function Client(props: ClientProps) {
   } = useDisclosure();
 
   const { isAuthenticated } = useAuthStore();
+  const { startPolling } = useInventoryRequestPolling();
   const { selectedReceiveItems, selectedSendItems } = useProductsStore();
-  const { setActiveBot, activeTrade, fetchActiveTrade, setActiveTrade } = useTradeStore();
+  const { setActiveBot, activeTrade, fetchActiveTrade, setActiveTrade, parseTradeItems } =
+    useTradeStore();
 
   // State to track the current trade ID for polling
   const [currentTradeId, setCurrentTradeId] = useState<string | null>(null);
@@ -80,11 +83,12 @@ export default function Client(props: ClientProps) {
     const initializeActiveTrade = async () => {
       if (isAuthenticated) {
         await fetchActiveTrade();
+        startPolling();
       }
     };
 
     initializeActiveTrade();
-  }, [isAuthenticated, fetchActiveTrade]);
+  }, [isAuthenticated, fetchActiveTrade, startPolling]);
 
   // Set current trade ID when active trade changes
   useEffect(() => {
@@ -109,6 +113,10 @@ export default function Client(props: ClientProps) {
         'Your trade has been created successfully',
         'success'
       );
+      setActiveTrade({
+        ...responseData,
+        items: parseTradeItems(responseData.trade.items),
+      });
       setActiveBot(responseData.bot);
 
       // Set the current trade ID for polling

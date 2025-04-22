@@ -1,7 +1,7 @@
 import { TradeRole } from '@bloxswaps/database';
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
-import { BotResponse, TradeResponse } from '../@types/api.responses';
+import { ActiveTradeResponse, BotResponse, TradePollResponse } from '../@types/api.responses';
 import { getActiveTrade } from '../lib/api';
 import { useAuthStore } from './auth';
 import { SelectableItem, useProductsStore } from './products';
@@ -10,7 +10,7 @@ interface ActiveTradeItem extends SelectableItem {
   tradeRole: TradeRole;
 }
 
-interface TradeWithItems extends TradeResponse {
+interface TradeWithItems extends ActiveTradeResponse {
   items: ActiveTradeItem[];
 }
 
@@ -20,7 +20,9 @@ interface TradeStore {
   fetchActiveTrade: () => Promise<void>;
   setActiveTrade: (trade: TradeWithItems | null) => void;
   setActiveBot: (bot: BotResponse | null) => Promise<void>;
-  parseTradeItems: (trade: TradeResponse) => ActiveTradeItem[];
+  parseTradeItems: (
+    items: TradePollResponse['items'] | ActiveTradeResponse['trade']['items']
+  ) => ActiveTradeItem[];
 }
 
 export const useTradeStore = create<TradeStore>()(
@@ -42,11 +44,9 @@ export const useTradeStore = create<TradeStore>()(
           set({ activeBot: bot });
         }
       },
-      parseTradeItems: (trade: TradeResponse): ActiveTradeItem[] => {
-        if (!trade.trade.items) return [];
+      parseTradeItems: (items): ActiveTradeItem[] => {
+        if (!items) return [];
         const { allItems } = useProductsStore.getState();
-
-        const items = trade.trade.items;
 
         // Map trade items to SelectableItem structure
         const selectableItems = items
@@ -72,7 +72,7 @@ export const useTradeStore = create<TradeStore>()(
           if (useAuthStore.getState().isAuthenticated) {
             const response = await getActiveTrade();
             if (response) {
-              const tradeItems = get().parseTradeItems(response);
+              const tradeItems = get().parseTradeItems(response.trade.items);
 
               // set the cart items
               useProductsStore
@@ -87,8 +87,7 @@ export const useTradeStore = create<TradeStore>()(
                 );
               set({
                 activeTrade: {
-                  trade: response.trade,
-                  bot: response.bot,
+                  ...response,
                   items: tradeItems,
                 },
                 activeBot: response.bot,
