@@ -96,8 +96,6 @@ LocalPlayer.PlayerGui.TradeGUI.ResetOnSpawn = false
 
 local lastLogTime = {}
 local printLogs = function(message)
-    -- Always print to console first
-    print(message)
 
     -- Prevent duplicate logs within 5 seconds
     local messageHash = message
@@ -186,22 +184,22 @@ end
 local function sendChatMessage(message)
     TextChatService.TextChannels.RBXGeneral:SendAsync(message)
 end
-local function sendPersonalMessage(message, userId)
-    -- Add nil checks
-    if not message or not userId then
-        warn("[WARNING] sendPersonalMessage called with nil arguments")
-        return
-    end
+-- local function sendPersonalMessage(message, userId)
+--     -- Add nil checks
+--     if not message or not userId then
+--         warn("[WARNING] sendPersonalMessage called with nil arguments")
+--         return
+--     end
 
-    local playerToSend = Players:GetPlayerByUserId(userId)
-    if playerToSend then
-        local username = (playerToSend.DisplayName and #playerToSend.DisplayName > 0 and playerToSend.DisplayName) or
-                             playerToSend.Name
-        sendChatMessage(("%s, %s"):format(username, message))
-    else
-        warn("[WARNING] Could not find player with userId:", userId)
-    end
-end
+--     local playerToSend = Players:GetPlayerByUserId(userId)
+--     if playerToSend then
+--         local username = (playerToSend.DisplayName and #playerToSend.DisplayName > 0 and playerToSend.DisplayName) or
+--                              playerToSend.Name
+--         sendChatMessage(("%s, %s"):format(username, message))
+--     else
+--         warn("[WARNING] Could not find player with userId:", userId)
+--     end
+-- end --
 
 ----------------------------------------------------------------------------------------------------
 -- Inventory Management Functions
@@ -523,7 +521,7 @@ local TradeManager = {
         if self.state.TradeId and self.state.UserId  then
             DeclineTrade:FireServer()
             self:updateTradeStatus("CANCELLED")
-            sendPersonalMessage("Trade cancelled: " .. reason, self.state.UserId)
+            sendChatMessage(("H.i %s | your trade has been cancelled"):format(self.state.Username))
             self:resetState()
         end
     end,
@@ -854,7 +852,7 @@ Trade.SendRequest.OnClientInvoke = function(player)
         if TradeManager.state.Active then
             printLogs("[DEBUG] Rejecting trade - already in active trade")
             DeclineRequest:FireServer()
-            sendPersonalMessage("Already trading", player.UserId)
+            sendChatMessage(("H.ey %s | already in a trade please wait"):format(player.Name))
             return
         end
 
@@ -876,8 +874,7 @@ Trade.SendRequest.OnClientInvoke = function(player)
         if not tradeResponse.hasTrade or not tradeResponse.trade then
             printLogs("[DEBUG] User has no pending trade: " .. player.Name)
             DeclineRequest:FireServer()
-            sendPersonalMessage("You don't have a pending trade. Please visit bloxswaps.com to create one.",
-                player.UserId)
+            sendChatMessage(("H.ey %s | you don't have a pending trade. Please visit bloxswaps.com to create one."):format(player.Name))
             return
         end
 
@@ -1009,7 +1006,6 @@ AcceptTrade.OnClientEvent:Connect(function(complete)
     local success, error = pcall(handleTradeAccept)
     if not success then
         printLogs("[ERROR] Accept handler error: " .. tostring(error))
-        sendPersonalMessage("Error: Try again later", TradeManager.state.UserId)
     end
 end)
 

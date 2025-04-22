@@ -1,4 +1,3 @@
-import { PrismaClient } from '@bloxswaps/database';
 import { BotDatabaseService } from './services/bot.db.js';
 import { AdbService } from './services/adb.js';
 import { BotWebSocket } from '../types/connection.types.js';
@@ -30,8 +29,8 @@ export class BotManager {
   private reconnectDelay = 30000; // 30 seconds between reconnect attempts
   private checkInterval = 30000;  // 30 seconds between periodic checks
 
-  private constructor(prisma: PrismaClient, activeBots: Map<string, BotWebSocket>) {
-    this.dbService = new BotDatabaseService(prisma);
+  private constructor(activeBots: Map<string, BotWebSocket>) {
+    this.dbService = new BotDatabaseService();
     this.adbService = new AdbService();
     this.activeBots = activeBots;
 
@@ -55,10 +54,10 @@ export class BotManager {
   /**
    * Initialize the BotManager
    */
-  public static init(prisma: PrismaClient, activeBots: Map<string, BotWebSocket>): void {
+  public static init(activeBots: Map<string, BotWebSocket>): void {
     if (BotManager.instance) return;
 
-    BotManager.instance = new BotManager(prisma, activeBots);
+    BotManager.instance = new BotManager(activeBots);
     // Now that BotManager is initialized, we can initialize the socials module
     initializeSocials();
   }
