@@ -14,7 +14,7 @@ import { cookies } from 'next/headers';
 
 // Create an API client specifically for server actions
 const serverApi = axios.create({
-  baseURL: process.env.NEXT_PUBLIC_API_URL,
+  baseURL: process.env.NEXT_PUBLIC_API_BASE_URI,
   withCredentials: true,
 });
 
