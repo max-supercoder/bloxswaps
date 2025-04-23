@@ -28,7 +28,7 @@ export default function Navigation({ onDrawerClose }: Props) {
   };
 
   return (
-    <div className="flex flex-col h-full w-full items-start gap-3 lg:gap-9 text-sm font-medium leading-5 tracking-wider text-white lg:flex-row">
+    <div className="flex flex-col h-full w-full items-start gap-3 text-sm font-medium leading-5 tracking-wider text-white lg:flex-row">
       {navigationItems.map((item: any, index: number) => (
         <React.Fragment key={`Fragment-${index}-${item.path}`}>
           <motion.div
