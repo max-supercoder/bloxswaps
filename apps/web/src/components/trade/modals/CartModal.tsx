@@ -430,7 +430,10 @@ const CartModal = function CartModal({
               className={`w-full py-3 bg-btn-grad flex justify-center items-center gap-2 text-white col-span-2 rounded-md ${
                 isAuthenticated ? 'bg-btn-grad' : 'bg-gray-500'
               }`}
-              onClick={onStartTrade}
+              onClick={() => {
+                onClose();
+                onStartTrade();
+              }}
             >
               <TrendingUp className="text-sm" />
               Start Trade
