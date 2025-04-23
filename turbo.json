@@ -4,7 +4,7 @@
     "**/.env.*local",
     ".env*",
     "SANITY_WEBHOOK_SECRET",
-    "NEXT_PUBLIC_API_BASE_URI",
+    "API_URL",
     "NODE_ENV",
     "NEXT_PUBLIC_SHOW_LOGGER",
     "NEXT_PUBLIC_SITE_DOMAIN",
@@ -24,8 +24,14 @@
   ],
   "tasks": {
     "build": {
-      "dependsOn": ["^build", "^db:generate"],
-      "outputs": [".next/**", "!.next/cache/**"]
+      "dependsOn": [
+        "^build",
+        "^db:generate"
+      ],
+      "outputs": [
+        ".next/**",
+        "!.next/cache/**"
+      ]
     },
     "lint": {
       "outputs": []
