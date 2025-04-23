@@ -183,15 +183,54 @@ export const tradeService = {
 
       // Get the trade with its items
       const trade = await tradeService.getTradeById(tradeId);
+      const giveItems = trade?.items.filter((item: any) => item.tradeRole === TradeRole.GIVE);
+      const receiveItems = trade?.items.filter((item: any) => item.tradeRole === TradeRole.RECEIVE);
       if (!trade) {
         throw new Error(`Trade with ID ${tradeId} not found`);
       }
 
       // Process trade based on status
       if (status === TradeStatus.COMPLETED) {
-        await tradeService.processCompletedTrade(trade, userId);
+        // Get the user
+        const user = await userService.getUser(userId);
+
+        // Calculate value changes
+        const givenItemsValue = giveItems?.reduce((total, item) =>
+          total + (item.price.buyPrice.toNumber() * item.quantity), 0) || 0;
+
+        const receivedItemsValue = receiveItems?.reduce((total, item) =>
+          total + (item.price.sellPrice.toNumber() * item.quantity), 0) || 0;
+
+        // Convert balance to number for calculation
+        const currentBalance = typeof user.siteBalance === 'object' && 'toNumber' in user.siteBalance
+          ? user.siteBalance.toNumber()
+          : Number(user.siteBalance);
+
+        // Calculate new balance
+        const newBalance = currentBalance + givenItemsValue - receivedItemsValue;
+
+        // Update the user's balance
+        await userService.updateUserBalance(user.id, newBalance);
+
+        // Map items for inventory update
+        const giveItemsForInventory = giveItems?.map((item: any) => ({
+          itemDetailsId: item.itemDetailsId,
+          quantity: item.quantity
+        }));
+
+        // Update item availability for given items
+        await inventoryService.updateItemAvailability(giveItemsForInventory || []);
+
       } else if (status === TradeStatus.CANCELLED) {
-        await tradeService.processCancelledTrade(trade);
+
+        // Map items for inventory restoration
+        const receiveItemsForInventory = receiveItems?.map((item: any) => ({
+          itemDetailsId: item.itemDetailsId,
+          quantity: item.quantity
+        }));
+
+        // Restore item availability
+        await inventoryService.updateItemAvailability(receiveItemsForInventory || []);
       }
 
       return { success: true };
@@ -200,89 +239,5 @@ export const tradeService = {
       return { success: false, error: error.message };
     }
   },
-
-  /**
-   * Process a completed trade - update balances and item availability
-   * @param trade The trade that was completed
-   * @param userId The user ID associated with the trade
-   */
-  processCompletedTrade: async (trade: any, userId: string) => {
-    try {
-      // Separate items by role
-      const giveItems = trade.items.filter((item: any) => item.tradeRole === TradeRole.GIVE);
-      const receiveItems = trade.items.filter((item: any) => item.tradeRole === TradeRole.RECEIVE);
-
-      // Map items for inventory update
-      const giveItemsForInventory = giveItems.map((item: any) => ({
-        itemDetailsId: item.itemDetailsId,
-        quantity: item.quantity
-      }));
-
-      // Update user balance
-      await tradeService.updateUserBalanceForTrade(userId, giveItems, receiveItems);
-
-      // Update item availability for given items
-      await inventoryService.updateItemAvailability(giveItemsForInventory);
-    } catch (error) {
-      console.error('Error processing completed trade:', error);
-      throw error;
-    }
-  },
-
-  /**
-   * Process a cancelled trade - restore item availability
-   * @param trade The trade that was cancelled
-   */
-  processCancelledTrade: async (trade: any) => {
-    try {
-      // Get receive items (site -> user) to restore inventory
-      const receiveItems = trade.items.filter((item: any) => item.tradeRole === TradeRole.RECEIVE);
-
-      // Map items for inventory restoration
-      const receiveItemsForInventory = receiveItems.map((item: any) => ({
-        itemDetailsId: item.itemDetailsId,
-        quantity: item.quantity
-      }));
-
-      // Restore item availability
-      await inventoryService.updateItemAvailability(receiveItemsForInventory);
-    } catch (error) {
-      console.error('Error processing cancelled trade:', error);
-      throw error;
-    }
-  },
-
-  /**
-   * Update user balance based on trade items
-   * @param userId The user ID
-   * @param giveItems Items the user gave (increases balance)
-   * @param receiveItems Items the user received (decreases balance)
-   */
-  updateUserBalanceForTrade: async (userId: string, giveItems: any[], receiveItems: any[]) => {
-    try {
-      const user = await userService.getUser(userId);
-
-      // Calculate value changes
-      const givenItemsValue = giveItems?.reduce((total, item) =>
-        total + (item.price.buyPrice.toNumber() * item.quantity), 0) || 0;
-
-      const receivedItemsValue = receiveItems?.reduce((total, item) =>
-        total + (item.price.sellPrice.toNumber() * item.quantity), 0) || 0;
-
-      // Convert balance to number for calculation
-      const currentBalance = typeof user.siteBalance === 'object' && 'toNumber' in user.siteBalance
-        ? user.siteBalance.toNumber()
-        : Number(user.siteBalance);
-
-      // Calculate new balance
-      const newBalance = currentBalance + givenItemsValue - receivedItemsValue;
-
-      // Update the user's balance
-      await userService.updateUserBalance(user.id, newBalance);
-    } catch (error) {
-      console.error('Error updating user balance for trade:', error);
-      throw error;
-    }
-  }
 };
 
