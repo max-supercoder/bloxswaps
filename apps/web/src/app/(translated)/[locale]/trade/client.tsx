@@ -1,15 +1,9 @@
 'use client';
 import { useDisclosure } from '@heroui/react';
 import { InventoryItem } from '@web/src/@types/api.responses';
-import MidFilters from '@web/src/components/trade/filters/MidFilters';
-import ReceiveTrade from '@web/src/components/trade/grids/ReceiveTrade';
-import SendTrade from '@web/src/components/trade/grids/SendTrade';
-import MobileStartTradeButton from '@web/src/components/trade/MobileStartTradeButton';
-import TradeTabs from '@web/src/components/trade/MobileTradeTabs';
-import CartModal from '@web/src/components/trade/modals/CartModal';
-import SendItemsModal from '@web/src/components/trade/modals/StartTradeModal';
 import { useFetchUserInventory } from '@web/src/hooks/useInventory';
 import { useInventoryRequestPolling } from '@web/src/hooks/useInventoryRequestPolling';
+import { useIsMobile } from '@web/src/hooks/useIsMobile';
 import { useCancelTrade, useCreateTrade } from '@web/src/hooks/useTrade';
 import { useTradePolling } from '@web/src/hooks/useTradePolling';
 import { useAuthStore } from '@web/src/stores/auth';
@@ -18,16 +12,27 @@ import { useProductsStore } from '@web/src/stores/products';
 import { useTradeStore } from '@web/src/stores/trade';
 import { renderToast } from '@web/src/utils/toast/renderError';
 import { isAxiosError } from 'axios';
-import React, { useEffect, useState } from 'react';
+import React, { Suspense, lazy, useCallback, useEffect } from 'react';
 
 interface ClientProps {
   items: InventoryItem[];
 }
 
+const SendTrade = lazy(() => import('@web/src/components/trade/grids/SendTrade'));
+const ReceiveTrade = lazy(() => import('@web/src/components/trade/grids/ReceiveTrade'));
+const MidFilters = lazy(() => import('@web/src/components/trade/filters/MidFilters'));
+const TradeTabs = lazy(() => import('@web/src/components/trade/MobileTradeTabs'));
+const MobileStartTradeButton = lazy(
+  () => import('@web/src/components/trade/MobileStartTradeButton')
+);
+const StartTradeModal = lazy(() => import('@web/src/components/trade/modals/StartTradeModal'));
+const CartModal = lazy(() => import('@web/src/components/trade/modals/CartModal'));
+
 export default function Client(props: ClientProps) {
   const { items } = props;
 
   const { setSiteInventory, setUserInventory } = useInventoryStore();
+  const { startPolling: startTradePolling } = useTradePolling();
   useEffect(() => {
     setSiteInventory(items);
   }, [items, setSiteInventory]);
@@ -66,8 +71,7 @@ export default function Client(props: ClientProps) {
   const { setActiveBot, activeTrade, fetchActiveTrade, setActiveTrade, parseTradeItems } =
     useTradeStore();
 
-  // State to track the current trade ID for polling
-  const [currentTradeId, setCurrentTradeId] = useState<string | null>(null);
+  const isMobile = useIsMobile();
 
   //Fetch the user inventory on component mount
   const { data: userInventory } = useFetchUserInventory();
@@ -76,34 +80,24 @@ export default function Client(props: ClientProps) {
       setUserInventory(userInventory);
     }
     // Only depends on userInventory and setter now
-  }, [userInventory, setUserInventory]);
+  }, [userInventory]);
 
+  const initializePolling = useCallback(async () => {
+    await fetchActiveTrade();
+    startPolling();
+    startTradePolling();
+  }, [fetchActiveTrade, startPolling, startTradePolling]);
   // Fetch active trade on component mount
   useEffect(() => {
-    const initializeActiveTrade = async () => {
+    const initializeActiveTrade = () => {
       if (isAuthenticated) {
-        await fetchActiveTrade();
-        startPolling();
+        initializePolling();
       }
     };
 
     initializeActiveTrade();
-  }, [isAuthenticated, fetchActiveTrade, startPolling]);
-
-  // Set current trade ID when active trade changes
-  useEffect(() => {
-    if (activeTrade) {
-      setCurrentTradeId(String(activeTrade.trade.id));
-    } else {
-      setCurrentTradeId(null);
-    }
-  }, [activeTrade]);
-
-  // Use the trade polling hook
-  useTradePolling({
-    tradeId: currentTradeId,
-    enabled: !!currentTradeId,
-  });
+    // adding the initializeActiveTrade function to the dependency array causes an infinite loop therefore it is not included
+  }, [isAuthenticated]);
 
   const { mutate: createTrade, isLoading: isCreateTradeLoading } = useCreateTrade(
     async (responseData) => {
@@ -118,9 +112,6 @@ export default function Client(props: ClientProps) {
         items: parseTradeItems(responseData.trade.items),
       });
       setActiveBot(responseData.bot);
-
-      // Set the current trade ID for polling
-      setCurrentTradeId(String(responseData.trade.id));
 
       onSendItemsModalOpen();
     },
@@ -173,37 +164,52 @@ export default function Client(props: ClientProps) {
 
   return (
     <div className="w-full h-[calc(100dvh-4rem)] relative overflow-hidden bg-[#06080DCC] bg-cover scroll-pt-36 ">
+      {/* Mobile View */}
       <div className="h-full flex lg:hidden flex-col gap-2 relative">
-        <TradeTabs />
-
-        <SendItemsModal
-          isDrawerOpened={isSendItemsModalOpen}
-          onClose={onSendItemsModalClose}
-          onOpenChange={onSendItemsModalOpen}
-        />
-
-        {isCartModalOpen && (
-          <CartModal
-            isOpen={isCartModalOpen}
-            onCancelTrade={onCancelTrade}
-            onClose={onCartModalClose}
-            onOpenChange={onCartModalOpen}
-            onStartTrade={onStartTrade}
-          />
+        <Suspense fallback={<div>Loading Mobile UI...</div>}>
+          {/* Add a loading indicator */}
+          <TradeTabs />
+          {/* Render modals if needed */}
+          <MobileStartTradeButton onPress={onCartModalOpen} />
+        </Suspense>
+        {isMobile && (
+          <>
+            {/* Keep modals outside Suspense if they need to be ready immediately, or lazy load them too */}
+            <StartTradeModal
+              isDrawerOpened={isSendItemsModalOpen}
+              onClose={onSendItemsModalClose}
+              onOpenChange={onSendItemsModalOpen}
+            />
+            {isCartModalOpen && (
+              <CartModal
+                isOpen={isCartModalOpen}
+                onCancelTrade={onCancelTrade}
+                onClose={onCartModalClose}
+                onOpenChange={onCartModalOpen}
+                onStartTrade={onStartTrade}
+              />
+            )}
+          </>
         )}
+      </div>
 
-        <MobileStartTradeButton onPress={onCartModalOpen} />
-      </div>
-      <div className="hidden min-[912px]:grid min-[912px]:grid-cols-[1fr_260px_1fr] gap-5 justify-center h-full px-4 ">
-        <SendTrade />
-        {React.createElement(MidFilters, {
-          onStartTrade: onStartTrade,
-          startTradeLoading: isCreateTradeLoading,
-          onCancelTrade: onCancelTrade,
-          cancelTradeLoading: isCancelTradeLoading,
-        })}
-        <ReceiveTrade />
-      </div>
+      {/* Desktop View */}
+      {isMobile && (
+        <div className="hidden min-[912px]:grid min-[912px]:grid-cols-[1fr_260px_1fr] gap-5 justify-center h-full px-4 ">
+          <Suspense fallback={<div>Loading Desktop UI...</div>}>
+            {' '}
+            {/* Add a loading indicator */}
+            <SendTrade />
+            {React.createElement(MidFilters, {
+              onStartTrade: onStartTrade,
+              startTradeLoading: isCreateTradeLoading,
+              onCancelTrade: onCancelTrade,
+              cancelTradeLoading: isCancelTradeLoading,
+            })}
+            <ReceiveTrade />
+          </Suspense>
+        </div>
+      )}
     </div>
   );
 }

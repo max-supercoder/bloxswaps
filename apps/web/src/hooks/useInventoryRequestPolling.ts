@@ -12,21 +12,6 @@ export const useInventoryRequestPolling = () => {
 
   const pollingIntervalRef = useRef<NodeJS.Timeout | null>(null);
 
-  const startPolling = () => {
-    if (pollingIntervalRef.current) {
-      clearInterval(pollingIntervalRef.current);
-      pollingIntervalRef.current = null;
-    }
-    pollingIntervalRef.current = setInterval(pollInventoryRequest, 5000);
-  };
-
-  const stopPolling = () => {
-    if (pollingIntervalRef.current) {
-      clearInterval(pollingIntervalRef.current);
-      pollingIntervalRef.current = null;
-    }
-  };
-
   const pollInventoryRequest = useCallback(async () => {
     if (!inventoryRequest) return;
 
@@ -34,7 +19,11 @@ export const useInventoryRequestPolling = () => {
       const response = await getInventoryRequestById(inventoryRequest.inventoryRequest.id);
 
       if (response.completedAt) {
-        stopPolling();
+        if (pollingIntervalRef.current) {
+          clearInterval(pollingIntervalRef.current);
+          pollingIntervalRef.current = null;
+        }
+
         renderToast(
           'Inventory request completed',
           'Your inventory request has been completed',
@@ -51,6 +40,18 @@ export const useInventoryRequestPolling = () => {
       console.error('Failed to poll inventory request:', error);
     }
   }, [inventoryRequest, setSendTradeActiveTab, refetch, setUserInventory, setInventoryRequest]);
+
+  const startPolling = useCallback(() => {
+    stopPolling();
+    pollingIntervalRef.current = setInterval(pollInventoryRequest, 15000);
+  }, [pollInventoryRequest]);
+
+  const stopPolling = useCallback(() => {
+    if (pollingIntervalRef.current) {
+      clearInterval(pollingIntervalRef.current);
+      pollingIntervalRef.current = null;
+    }
+  }, []);
 
   return { startPolling, stopPolling };
 };

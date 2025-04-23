@@ -31,12 +31,14 @@ const MobileTradeTabs = () => {
       <div className="w-full px-4 mt-2">
         <div className="w-full h-10 rounded-md p-2 flex items-center justify-around relative bg-gray-900">
           <div
-            className="absolute h-8 w-[calc(50%-0.5rem)] bg-btn-grad rounded-md transition-all duration-150 ease-in-out z-0 left-2"
+            className="absolute h-8 w-[calc(50%-0.5rem)] bg-btn-grad rounded-md z-0 left-2"
             style={{
               transform: `translateX(${selectedTab === 'you-offer' ? '0' : '100%'})`,
             }}
           />
           <Button
+            disableAnimation
+            disableRipple
             className={`w-full ${buttonStyles.offer}`}
             size="sm"
             variant="light"
@@ -45,6 +47,8 @@ const MobileTradeTabs = () => {
             Your Offer
           </Button>
           <Button
+            disableAnimation
+            disableRipple
             className={`w-full ${buttonStyles.receive}`}
             size="sm"
             variant="light"
@@ -64,13 +68,9 @@ const MobileTradeTabs = () => {
         }}
       />
 
-      <div className="relative flex-1">
-        <div className={`absolute inset-0 ${selectedTab === 'you-offer' ? 'block' : 'hidden'}`}>
-          <SendTrade />
-        </div>
-        <div className={`absolute inset-0 ${selectedTab === 'you-receive' ? 'block' : 'hidden'}`}>
-          <ReceiveTrade />
-        </div>
+      <div className="relative flex-1 overflow-auto">
+        {selectedTab === 'you-offer' && <SendTrade />}
+        {selectedTab === 'you-receive' && <ReceiveTrade />}
       </div>
     </div>
   );

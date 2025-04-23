@@ -45,21 +45,26 @@ export const useTradeStore = create<TradeStore>()(
         }
       },
       parseTradeItems: (items): ActiveTradeItem[] => {
-        if (!items) return [];
+        if (!items || items.length === 0) return [];
         const { allItems } = useProductsStore.getState();
 
-        // Map trade items to SelectableItem structure
+        // Optimize lookup: Create a Map of all items indexed by their ID
+        const allItemsMap = new Map(allItems.map((item) => [item.id, item]));
+
+        // Map trade items to SelectableItem structure using the Map for O(1) lookup
         const selectableItems = items
           .map((item) => {
-            const itemDetails = allItems.find((i) => i.id === item.itemDetailsId);
+            // Find the full item details in the Map
+            const itemDetails = allItemsMap.get(item.itemDetailsId); // <<< O(1) lookup
             if (!itemDetails) {
+              console.warn(`Item details not found in allItemsMap for ID: ${item.itemDetailsId}`);
               return undefined; // Skip if base item details not found
             }
             // Create SelectableItem: spread base details, add trade-specific quantities
             return {
               ...itemDetails, // Spread properties from ItemResponseDto
               selectedQuantity: item.quantity, // Quantity from the trade
-              maxQuantity: itemDetails.userQuantity || itemDetails.availableQuantity, // Max quantity in this trade context
+              maxQuantity: itemDetails.userQuantity ?? itemDetails.availableQuantity ?? 0, // Max quantity in this trade context
               tradeRole: item.tradeRole,
             };
           })
