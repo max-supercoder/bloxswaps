@@ -58,15 +58,10 @@ const MobileTradeButton: React.FC<MobileTradeButtonProps> = ({ onPress }) => {
     );
   }, [selectedReceiveItems]);
 
-  const hasItems = selectedSendItems.length > 0 || selectedReceiveItems.length > 0;
-
   return (
     <div className="flex justify-center items-center bg-transparent p-2 absolute bottom-0 left-0 w-full z-50">
       <Button
-        className={cn(
-          'mb-2 bg-btn-grad backdrop-blur-sm w-full shadow-md shadow-black/50 rounded-md h-14 overflow-visible relative',
-          !hasItems && 'opacity-80'
-        )}
+        className="mb-2 bg-btn-grad w-full shadow-md shadow-black/50 rounded-md h-14 overflow-visible relative"
         onPress={onPress}
       >
         <div className="flex justify-between items-center w-full h-full font-[inherit] py-1 px-2">
