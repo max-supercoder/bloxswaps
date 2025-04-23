@@ -14,6 +14,10 @@ import { Sparkles, X } from 'lucide-react';
 import Balance from './Balance';
 import LanguageDropdown from './LanguageDropdown';
 import Logo from './Logo';
+import MobileLanguageDropdown from './mobile/MobileLanguageDropdown';
+import MobileLogo from './mobile/MobileLogo';
+import MobileNav from './mobile/MobileNav';
+import MobileUserSection from './mobile/MobileUserSection';
 import Navigation from './Navigation';
 import UserSection from './UserSection';
 
@@ -55,10 +59,19 @@ export default function Header(): JSX.Element {
           <div className="w-full max-md:h-16 p-4 flex lg:space-x-0 items-center mx-auto justify-between gap-2 min-[912px]:px-4 lg:px-5 max-w-full">
             <div className="h-full items-center justify-start gap-[50px] flex">
               <Logo />
+              <MobileLogo showSiteName={false} />
               <div className="hidden lg:flex items-center justify-start">
                 <Navigation onDrawerClose={handleDrawerClose} />
               </div>
             </div>
+
+            {/* Center balance for mobile view */}
+            <div className="flex-1 flex lg:hidden items-center justify-center">
+              {isAuthenticated && (
+                <Balance balance={new Decimal(user?.siteBalance || 0).toNumber()} />
+              )}
+            </div>
+
             <div className="flex items-center gap-4">
               <div className="hidden lg:flex items-center gap-2">
                 <Chip
@@ -75,11 +88,6 @@ export default function Header(): JSX.Element {
                 <UserSection />
               </div>
 
-              <div className="flex lg:hidden items-center justify-center">
-                {isAuthenticated && (
-                  <Balance balance={new Decimal(user?.siteBalance || 0).toNumber()} />
-                )}
-              </div>
               <button
                 className="!min-w-0 w-fit h-fit p-0 min-[912px]:hidden block"
                 onClick={onOpen}
@@ -96,8 +104,9 @@ export default function Header(): JSX.Element {
       </header>
 
       <ModalContainer
+        backdrop="opaque"
         classNames={{
-          base: '!my-0 !mx-0 bg-gradient rounded-t-none rounded-b-2xl bg-gradient-to-b from-black to-black/70',
+          base: '!my-0 !mx-0 bg-gradient rounded-t-none rounded-b-2xl bg-gradient-to-b from-black to-black',
           wrapper: 'items-start sm:items-start',
         }}
         hideCloseButton={true}
@@ -106,7 +115,7 @@ export default function Header(): JSX.Element {
         onOpenChange={onOpen}
       >
         <div className="flex w-full justify-between items-center p-4 border-b-1 border-[#161A26] ">
-          <Logo />
+          <MobileLogo />
 
           <div className="flex items-center justify-center gap-3">
             {isAuthenticated && (
@@ -122,15 +131,10 @@ export default function Header(): JSX.Element {
             </Button>
           </div>
         </div>
-        <div className="flex flex-col items-start justify-start gap-4 p-4 lg:hidden">
-          <div className="flex items-start gap-4 lg:hidden w-full">
-            <UserSection />
-          </div>
-
-          <Navigation onDrawerClose={handleDrawerClose} />
-          <div className="w-full flex items-center justify-start mt-2 ">
-            <LanguageDropdown />
-          </div>
+        <div className="flex flex-col items-start justify-start gap-3 p-3 lg:hidden">
+          <MobileUserSection />
+          <MobileNav onDrawerClose={handleDrawerClose} />
+          <MobileLanguageDropdown />
         </div>
       </ModalContainer>
 

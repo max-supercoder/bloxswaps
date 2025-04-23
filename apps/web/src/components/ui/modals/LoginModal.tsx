@@ -288,7 +288,7 @@ export default function LoginModal({ isOpen, onClose }: LoginModalProps) {
                     onKeyDown={handleInputKeyDown}
                   />
                 </div>
-                <div className="flex justify-end mt-1">
+                <div className="hidden lg:flex justify-end mt-1">
                   <div className="flex items-center gap-1 text-xs text-slate-400">
                     Press
                     <Kbd className="bg-slate-800/60 border-slate-700 text-[#fa4257]" keys="enter" />
@@ -347,7 +347,7 @@ export default function LoginModal({ isOpen, onClose }: LoginModalProps) {
                   enter a different username.
                 </p>
 
-                <div className="flex justify-center mt-1">
+                <div className="hidden lg:flex justify-center mt-1">
                   <div className="flex items-center gap-1 text-xs text-slate-400">
                     Press
                     <Kbd className="bg-slate-800/60 border-slate-700 text-[#fa4257]" keys="enter" />
@@ -423,7 +423,7 @@ export default function LoginModal({ isOpen, onClose }: LoginModalProps) {
                   </Button>
                 </div>
 
-                <div className="flex justify-center mt-1">
+                <div className="hidden lg:flex justify-center mt-1">
                   <Button
                     className="bg-transparent border border-slate-700 text-slate-300 hover:bg-slate-800/50 gap-2 py-1"
                     isLoading={refreshingPassphrase}
@@ -457,7 +457,7 @@ export default function LoginModal({ isOpen, onClose }: LoginModalProps) {
                   Open Roblox Profile
                 </Button>
 
-                <div className="flex justify-center mt-3">
+                <div className="hidden lg:flex justify-center mt-3">
                   <div className="flex items-center gap-1 text-xs text-slate-400">
                     Press
                     <Kbd className="bg-slate-800/60 border-slate-700 text-[#fa4257]" keys="enter" />

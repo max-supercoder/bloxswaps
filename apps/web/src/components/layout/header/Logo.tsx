@@ -20,7 +20,7 @@ const textAnimation = {
 export default function Logo() {
   return (
     <LocaleLink
-      className="w-[150px] min-w-max min-[912px]:w-16 h-auto rtl:pr-2 flex items-center"
+      className="w-auto h-auto rtl:pr-2  lg:flex hidden items-center justify-center"
       href="/"
     >
       <motion.div className="flex items-center gap-2">
