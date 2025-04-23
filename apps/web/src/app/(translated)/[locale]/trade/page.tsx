@@ -8,15 +8,24 @@ const Index = async () => {
     const items = await getItems();
 
     return <Client items={items} />;
-  } catch (error) {
-    console.error(error);
+  } catch (error: any) {
+    // Catch error as 'any' or 'unknown' for inspection
+    console.error('Error fetching items:', error); // Log the full error server-side
+
+    // Pass only serializable data to the client component
+    const errorMessage = error instanceof Error ? error.message : String(error);
+    const errorDetails =
+      process.env.NODE_ENV === 'development' && error instanceof Error ? error.stack : undefined; // Optionally pass stack in dev
+
     return (
       <ErrorDisplay
-        showDetails
-        error={error}
-        message="We encountered an error while loading trade items. Please try again later."
+        message={
+          errorMessage ||
+          'We encountered an error while loading trade items. Please try again later.'
+        }
         returnLink="/"
         returnText="Return to Home"
+        showDetails={!!errorDetails}
         title="Trade Loading Error"
       />
     );
