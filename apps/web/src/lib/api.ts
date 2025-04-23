@@ -1,9 +1,11 @@
 import axios, { isAxiosError } from 'axios';
 import {
   ActiveTradeApiResponse,
+  CreateTradeApiResponse,
   InventoryRequestApiResponse,
+  InventoryRequestPollApiResponse,
   SessionApiResponse,
-  TradeApiResponse,
+  TradePollApiResponse,
   UserBalanceApiResponse,
   UserInventoryApiResponse,
 } from '../@types/api.responses';
@@ -61,7 +63,7 @@ export const getUserBalance = async () => {
 
 export const getTrade = async (tradeId: string) => {
   try {
-    const response = await api.get<TradeApiResponse>(`/trades/${tradeId}`);
+    const response = await api.get<TradePollApiResponse>(`/trades/${tradeId}`);
     return response.data.data;
   } catch (error) {
     throw handleError(error, 'Failed to fetch trade');
@@ -70,16 +72,36 @@ export const getTrade = async (tradeId: string) => {
 
 export const makeInventoryRequest = async () => {
   try {
-    const response = await api.post<InventoryRequestApiResponse>('/inventory');
+    const response = await api.post<InventoryRequestApiResponse>('/inventory/request');
     return response.data.data;
   } catch (error) {
     throw handleError(error, 'Failed to make inventory request');
   }
 };
 
+export const getInventoryRequest = async () => {
+  try {
+    const response = await api.get<InventoryRequestApiResponse>('/inventory/request');
+    return response.data.data;
+  } catch (error) {
+    throw handleError(error, 'Failed to get inventory request');
+  }
+};
+
+export const getInventoryRequestById = async (requestId: string) => {
+  try {
+    const response = await api.get<InventoryRequestPollApiResponse>(
+      `/inventory/request/${requestId}`
+    );
+    return response.data.data;
+  } catch (error) {
+    throw handleError(error, 'Failed to get inventory request by id');
+  }
+};
+
 export const createTrade = async (trade: CreateTradeRequest) => {
   try {
-    const response = await api.post<TradeApiResponse>('/trades', trade);
+    const response = await api.post<CreateTradeApiResponse>('/trades', trade);
     return response.data.data;
   } catch (error) {
     throw handleError(error, 'Failed to create trade');

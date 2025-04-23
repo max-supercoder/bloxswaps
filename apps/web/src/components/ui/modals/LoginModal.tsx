@@ -3,6 +3,7 @@
 import {
   Avatar,
   Button,
+  Kbd,
   Modal,
   ModalBody,
   ModalContent,
@@ -11,9 +12,9 @@ import {
 } from '@heroui/react';
 import { useAuthStore } from '@web/src/stores/auth';
 import { motion } from 'framer-motion';
-import { ArrowRight, Copy, ExternalLink, LogOut, User, X } from 'lucide-react';
+import { ArrowRight, Copy, ExternalLink, LogOut, RefreshCw, User, X } from 'lucide-react';
 import { useRouter } from 'next/navigation';
-import { useCallback, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { ImCheckmark } from 'react-icons/im';
 import { SiRoblox } from 'react-icons/si';
 
@@ -48,6 +49,7 @@ export default function LoginModal({ isOpen, onClose }: LoginModalProps) {
   const [copiedToClipboard, setCopiedToClipboard] = useState(false);
   const [userIdentity, setUserIdentity] = useState<UserIdentity | null>(null);
   const [fetchingIdentity, setFetchingIdentity] = useState(false);
+  const [refreshingPassphrase, setRefreshingPassphrase] = useState(false);
   const router = useRouter();
 
   const handleUsernameSubmit = async () => {
@@ -168,6 +170,59 @@ export default function LoginModal({ isOpen, onClose }: LoginModalProps) {
     onClose();
   };
 
+  // Refresh passphrase
+  const refreshPassphrase = async () => {
+    if (!userIdentity || refreshingPassphrase) return;
+
+    try {
+      setRefreshingPassphrase(true);
+      // Request a new passphrase from the auth store
+      await getPassphrase(userIdentity.username);
+    } catch (error) {
+      console.error('Error refreshing passphrase:', error);
+    } finally {
+      setRefreshingPassphrase(false);
+    }
+  };
+
+  // Handle keyboard events
+  const handleKeyDown = useCallback(
+    (e: KeyboardEvent) => {
+      // If Enter key is pressed
+      if (e.key === 'Enter') {
+        e.preventDefault();
+
+        if (step === 'username' && username.trim()) {
+          handleUsernameSubmit();
+        } else if (step === 'confirm-identity' && userIdentity) {
+          handleConfirmIdentity();
+        } else if (step === 'verification' && userIdentity) {
+          handleVerifyLogin();
+        }
+      }
+    },
+    [step, username, userIdentity]
+  );
+
+  // Set up keyboard listener when modal is open
+  useEffect(() => {
+    if (isOpen) {
+      document.addEventListener('keydown', handleKeyDown);
+    }
+
+    return () => {
+      document.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [isOpen, handleKeyDown]);
+
+  // Handle Enter key for the username input
+  const handleInputKeyDown = (e: React.KeyboardEvent) => {
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      handleUsernameSubmit();
+    }
+  };
+
   // Split passphrase into individual words
   const passphraseWords = passphrase ? passphrase.split(' ') : [];
 
@@ -230,7 +285,15 @@ export default function LoginModal({ isOpen, onClose }: LoginModalProps) {
                     type="text"
                     value={username}
                     onChange={(e) => setUsername(e.target.value)}
+                    onKeyDown={handleInputKeyDown}
                   />
+                </div>
+                <div className="flex justify-end mt-1">
+                  <div className="flex items-center gap-1 text-xs text-slate-400">
+                    Press
+                    <Kbd className="bg-slate-800/60 border-slate-700 text-[#fa4257]" keys="enter" />
+                    to continue
+                  </div>
                 </div>
               </div>
             </motion.div>
@@ -283,6 +346,14 @@ export default function LoginModal({ isOpen, onClose }: LoginModalProps) {
                   Click &quot;Yes, it&apos;s me&quot; to continue or &quot;No, try again&quot; to
                   enter a different username.
                 </p>
+
+                <div className="flex justify-center mt-1">
+                  <div className="flex items-center gap-1 text-xs text-slate-400">
+                    Press
+                    <Kbd className="bg-slate-800/60 border-slate-700 text-[#fa4257]" keys="enter" />
+                    to confirm
+                  </div>
+                </div>
               </div>
             </motion.div>
           )}
@@ -294,10 +365,12 @@ export default function LoginModal({ isOpen, onClose }: LoginModalProps) {
               initial={{ opacity: 0, y: 10 }}
             >
               <div className="flex flex-col gap-3">
-                <p className="text-slate-300 text-sm">
-                  To verify your account, please add the following passphrase to your Roblox
-                  profile:
-                </p>
+                <div className="flex justify-between items-center">
+                  <p className="text-slate-300 text-sm">
+                    To verify your account, please add the following passphrase to your Roblox
+                    profile:
+                  </p>
+                </div>
 
                 <div className="relative">
                   <div
@@ -312,7 +385,7 @@ export default function LoginModal({ isOpen, onClose }: LoginModalProps) {
                     {passphraseWords.length > 0 ? (
                       passphraseWords.map((word, index) => (
                         <motion.span
-                          key={index}
+                          key={`${word}-${index}`}
                           animate={{ opacity: 1, scale: 1 }}
                           className="bg-gradient-to-r from-[#fa4257]/30 to-[#fa4257]/10 text-[#fa4257] px-2.5 py-1 rounded-md text-sm font-medium border border-[#fa4257]/20 shadow-sm"
                           initial={{ opacity: 0, scale: 0.8 }}
@@ -349,6 +422,22 @@ export default function LoginModal({ isOpen, onClose }: LoginModalProps) {
                     )}
                   </Button>
                 </div>
+
+                <div className="flex justify-center mt-1">
+                  <Button
+                    className="bg-transparent border border-slate-700 text-slate-300 hover:bg-slate-800/50 gap-2 py-1"
+                    isLoading={refreshingPassphrase}
+                    size="sm"
+                    onPress={refreshPassphrase}
+                  >
+                    {!refreshingPassphrase && (
+                      <>
+                        <RefreshCw size={14} />
+                        Get new passphrase
+                      </>
+                    )}
+                  </Button>
+                </div>
               </div>
 
               <div className="flex flex-col gap-3">
@@ -367,6 +456,14 @@ export default function LoginModal({ isOpen, onClose }: LoginModalProps) {
                 >
                   Open Roblox Profile
                 </Button>
+
+                <div className="flex justify-center mt-3">
+                  <div className="flex items-center gap-1 text-xs text-slate-400">
+                    Press
+                    <Kbd className="bg-slate-800/60 border-slate-700 text-[#fa4257]" keys="enter" />
+                    to verify once complete
+                  </div>
+                </div>
               </div>
             </motion.div>
           )}

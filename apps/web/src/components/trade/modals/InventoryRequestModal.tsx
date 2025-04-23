@@ -1,4 +1,4 @@
-import { InventoryRequestResponseDto } from '@bloxswaps/dto';
+import { BotResponseDto } from '@bloxswaps/dto/dist/dtos/bot/bot-response.dto';
 import {
   Avatar,
   Button,
@@ -12,9 +12,8 @@ import { motion } from 'framer-motion';
 import { ExternalLink, RefreshCw } from 'lucide-react';
 import { useCallback, useMemo } from 'react';
 import { SiRoblox } from 'react-icons/si';
-
 interface InventoryRequestModalProps {
-  botInfo: InventoryRequestResponseDto | null;
+  botInfo: BotResponseDto | null;
   isOpen: boolean;
   onClose: (isRefresh?: boolean) => void;
 }
@@ -25,21 +24,21 @@ export default function InventoryRequestModal({
   botInfo,
 }: InventoryRequestModalProps) {
   const botName = useMemo(() => {
-    return botInfo?.bot?.name || 'BLOXSWAP_BOT';
+    return botInfo?.name || 'BLOXSWAP_BOT';
   }, [botInfo]);
 
   const botAvatar = useMemo(() => {
-    return botInfo?.bot?.image || '';
+    return botInfo?.image || '';
   }, [botInfo]);
 
   const botProfileLink = useMemo(() => {
     if (!botInfo) return false;
-    return `https://www.roblox.com/users/${botInfo.bot.id}/profile`;
+    return `https://www.roblox.com/users/${botInfo.id}/profile`;
   }, [botInfo]);
 
   const linkCode = useMemo(() => {
     if (!botInfo) return false;
-    return `https://www.roblox.com/games/142823291/Murder-Mystery-2?privateServerLinkCode=${botInfo.bot.linkCode}#!/game-instances`;
+    return `https://www.roblox.com/games/142823291/Murder-Mystery-2?privateServerLinkCode=${botInfo.linkCode}#!/game-instances`;
   }, [botInfo]);
 
   const handleJoinLobby = useCallback(() => {

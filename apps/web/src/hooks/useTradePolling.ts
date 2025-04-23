@@ -1,11 +1,12 @@
 import { useCallback, useEffect, useRef } from 'react';
 import { getItems } from '../app/actions';
-import { getSession, getTrade, getUserBalance, getUserInventory } from '../lib/api';
+import { getSession, getTrade, getUserBalance } from '../lib/api';
 import { useAuthStore } from '../stores/auth';
 import { useInventoryStore } from '../stores/inventory';
 import { useProductsStore } from '../stores/products';
 import { useTradeStore } from '../stores/trade';
 import { renderToast } from '../utils/toast/renderError';
+import { useFetchUserInventory } from './useInventory';
 
 interface UseTradePollingProps {
   tradeId: string | null;
@@ -17,18 +18,21 @@ export const useTradePolling = ({ tradeId, enabled = true }: UseTradePollingProp
   const { setUserInventory } = useInventoryStore();
   const { clearSelectedSendItems, clearSelectedReceiveItems, setAllReceiveItems, setAllItems } =
     useProductsStore();
-  const { setActiveTrade, setActiveBot, parseTradeItems } = useTradeStore();
+  const { refetch } = useFetchUserInventory();
+  const { setActiveTrade, setActiveBot } = useTradeStore();
   const { setUser } = useAuthStore();
 
   // Function to fetch user inventory
   const fetchUserInventory = useCallback(async () => {
     try {
-      const userInventoryResponse = await getUserInventory();
-      setUserInventory(userInventoryResponse);
+      const userInventoryResponse = await refetch();
+      if (userInventoryResponse.data) {
+        setUserInventory(userInventoryResponse.data);
+      }
     } catch (error) {
       console.error('Failed to fetch user inventory:', error);
     }
-  }, [setUserInventory]);
+  }, [setUserInventory, refetch]);
 
   const fetchSiteInventory = useCallback(async () => {
     try {
@@ -75,13 +79,13 @@ export const useTradePolling = ({ tradeId, enabled = true }: UseTradePollingProp
       const tradeData = await getTrade(tradeId);
 
       // Check if trade data exists
-      if (!tradeData || !tradeData.trade) {
+      if (!tradeData) {
         console.error('Trade data is null or missing trade property');
         return;
       }
 
       // If trade is completed
-      if (tradeData.trade.status === 'COMPLETED') {
+      if (tradeData.status === 'COMPLETED') {
         // Clear selected items
         clearSelectedSendItems();
         clearSelectedReceiveItems();
@@ -109,7 +113,7 @@ export const useTradePolling = ({ tradeId, enabled = true }: UseTradePollingProp
         }
       }
       // If trade is cancelled
-      else if (tradeData.trade.status === 'CANCELLED') {
+      else if (tradeData.status === 'CANCELLED') {
         // Clear selected items
         clearSelectedSendItems();
         clearSelectedReceiveItems();
@@ -133,17 +137,6 @@ export const useTradePolling = ({ tradeId, enabled = true }: UseTradePollingProp
           pollingIntervalRef.current = null;
         }
       }
-      // If trade is still in progress, update the active trade
-      else {
-        const parsedItems = parseTradeItems(tradeData);
-        setActiveTrade({
-          ...tradeData.trade,
-          items: parsedItems,
-          trade: tradeData.trade,
-          bot: tradeData.bot,
-        });
-        setActiveBot(tradeData.bot);
-      }
     } catch (error) {
       console.error('Failed to poll trade status:', error);
     }
@@ -152,10 +145,10 @@ export const useTradePolling = ({ tradeId, enabled = true }: UseTradePollingProp
     clearSelectedSendItems,
     clearSelectedReceiveItems,
     fetchUserInventory,
+    fetchSiteInventory,
     updateUserBalance,
     setActiveTrade,
     setActiveBot,
-    parseTradeItems,
   ]);
 
   // Start polling when tradeId is available and enabled is true

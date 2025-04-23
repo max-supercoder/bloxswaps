@@ -157,11 +157,7 @@ export const useAuthStore = create<AuthState>()(
         try {
           set({ isLoading: true, error: null });
           await api.post('/auth/logout');
-          set({
-            user: null,
-            isAuthenticated: false,
-            passphrase: null,
-          });
+          get().clearUser();
         } catch (error: any) {
           set({ error: error.response?.data?.message || 'Logout failed' });
         } finally {

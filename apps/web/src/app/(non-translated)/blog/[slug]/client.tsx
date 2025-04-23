@@ -1,13 +1,12 @@
 'use client';
 
-import { Chip } from '@heroui/react';
+import { Chip, cn } from '@heroui/react';
 import BlockContent from '@sanity/block-content-to-react';
 import sanity from '@web/lib/sanity';
 import urlFor from '@web/lib/sanity/image-url';
 // eslint-disable-next-line @typescript-eslint/ban-ts-comment
 // @ts-ignore
 import serializers from '@web/src/components/blogs/Serializers';
-import { cn } from '@web/src/lib/utils';
 import { BlogInterface } from '@web/src/types/sanity';
 import dayjs from 'dayjs';
 import Image from 'next/image';

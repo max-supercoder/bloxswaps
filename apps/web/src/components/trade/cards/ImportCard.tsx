@@ -1,4 +1,3 @@
-import { InventoryRequestResponseDto } from '@bloxswaps/dto';
 import { cn } from '@heroui/theme';
 import RightTradeMascot from '@web/public/images/receive-trade-bg.png';
 import ItemGlow from '@web/src/components/trade/cards/ItemCard/itemGlow';
@@ -8,12 +7,12 @@ import RobloxImport from '@web/src/components/ui/icons/svgs/import.svg';
 import { useMakeInventoryRequest } from '@web/src/hooks/useInventory';
 import { renderToast } from '@web/src/utils/toast/renderError';
 import { isAxiosError } from 'axios';
-import { useTranslations } from 'next-intl';
 import Image from 'next/image';
 import { useState } from 'react';
 // eslint-disable-next-line unused-imports/no-unused-imports
-import SendTrade from '@web/src/components/trade/grids/SendTrade';
-
+import { BotResponseDto } from '@bloxswaps/dto/dist/dtos/bot/bot-response.dto';
+import { useInventoryRequestPolling } from '@web/src/hooks/useInventoryRequestPolling';
+import { useInventoryStore } from '@web/src/stores/inventory';
 interface IImportCard {
   onClick?: () => void;
 }
@@ -26,9 +25,10 @@ interface IImportCard {
  * @returns ImportCard component
  */
 export default function ImportCard({ onClick }: IImportCard) {
-  const t = useTranslations('trade.importCard');
   const [isModalOpen, setIsModalOpen] = useState(false);
-  const [botInfo, setBotInfo] = useState<InventoryRequestResponseDto | null>(null);
+  const { setInventoryRequest } = useInventoryStore();
+  const [botInfo, setBotInfo] = useState<BotResponseDto | null>(null);
+  const { startPolling } = useInventoryRequestPolling();
   const gradient = 'bg-gradient-to-tr from-bs-red/90 via-transparent to-black';
   const radialGradient = 'bg-radial-gradient-red/10';
   const glowColors = ['#FF0000', '#D70308', '#AA0000'];
@@ -36,12 +36,14 @@ export default function ImportCard({ onClick }: IImportCard) {
     (data) => {
       // On success, show the modal
       setIsModalOpen(true);
-      setBotInfo(data);
+      setBotInfo(data.bot);
+      setInventoryRequest(data);
+      startPolling();
     },
     (error) => {
       console.error('Failed to make inventory request:', error);
       renderToast(
-        t('failedToMakeInventoryRequest'),
+        'Failed to make inventory request',
         isAxiosError(error) ? error.response?.data.message : error.message,
         'error'
       );
@@ -104,7 +106,7 @@ export default function ImportCard({ onClick }: IImportCard) {
               src={RobloxImport}
             />
             <p className="text-white text-xl leading-5 font-medium  text-center">
-              {t('importInventory')}
+              Import Inventory
             </p>
           </div>
           <Image

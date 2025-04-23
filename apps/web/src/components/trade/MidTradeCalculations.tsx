@@ -1,6 +1,6 @@
 import { Tooltip } from '@heroui/react';
 import Logo3D from '@web/public/images/tradeArrows.png';
-import CoinIcon from '@web/src/components/ui/icons/svgs/coin.svg';
+import CoinIcon from '@web/src/components/ui/icons/CoinIcon';
 import { useTradeCalculations } from '@web/src/hooks/useTradeCalculations';
 import Decimal from 'decimal.js';
 import { HelpCircle } from 'lucide-react';
@@ -94,7 +94,7 @@ const TooltipContent = ({
   );
 };
 
-export function TradeCalculations() {
+export default function MidTradeCalculation() {
   const {
     siteBalance,
     giveItemsValue,
