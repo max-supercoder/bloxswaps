@@ -8,7 +8,6 @@ import { useAuthStore } from '@web/src/stores/auth';
 import { SelectableItem, useProductsStore } from '@web/src/stores/products';
 import { useTradeStore } from '@web/src/stores/trade';
 import Decimal from 'decimal.js';
-import { AnimatePresence, motion } from 'framer-motion';
 import { TrendingUp } from 'lucide-react';
 import Image from 'next/image';
 import React, { Key, memo, useCallback, useMemo, useState } from 'react';
@@ -26,47 +25,16 @@ interface CartModalProps {
 const EmptyState = memo(function EmptyState({ message }: { message: string }) {
   return (
     <div className="h-full w-full flex flex-col items-center justify-center space-y-2">
-      <motion.div
-        animate={{ scale: 1, opacity: 1 }}
-        initial={{ scale: 0.8, opacity: 0 }}
-        transition={{ type: 'spring', stiffness: 300, damping: 25 }}
-      >
+      <div>
         <FaBoxOpen className="text-6xl text-gray-400" />
-      </motion.div>
-      <motion.p
-        animate={{ y: 0, opacity: 1 }}
-        className="text-white text-xl font-semibold leading-tight"
-        initial={{ y: 20, opacity: 0 }}
-        transition={{ delay: 0.1 }}
-      >
-        No Items Selected
-      </motion.p>
-      <motion.p
-        animate={{ y: 0, opacity: 1 }}
-        className="text-gray-400 text-sm font-medium leading-tight text-center max-w-xs"
-        initial={{ y: 20, opacity: 0 }}
-        transition={{ delay: 0.2 }}
-      >
+      </div>
+      <p className="text-white text-xl font-semibold leading-tight">No Items Selected</p>
+      <p className="text-gray-400 text-sm font-medium leading-tight text-center max-w-xs">
         {message}
-      </motion.p>
+      </p>
     </div>
   );
 });
-
-const itemVariants = {
-  hidden: { scale: 0.8, opacity: 0 },
-  visible: (i: number) => ({
-    scale: 1,
-    opacity: 1,
-    transition: {
-      delay: i * 0.05,
-      type: 'spring',
-      stiffness: 300,
-      damping: 25,
-    },
-  }),
-  exit: { scale: 0.8, opacity: 0, transition: { duration: 0.2 } },
-};
 
 const ItemGrid = memo(function ItemGrid({
   items,
@@ -79,28 +47,17 @@ const ItemGrid = memo(function ItemGrid({
 }) {
   return (
     <div className="h-full w-full grid grid-cols-[repeat(auto-fill,minmax(6rem,_1fr))] [grid-auto-rows:8rem] items-center gap-1 justify-center p-2">
-      <AnimatePresence>
-        {items.map((item, i) => (
-          <motion.div
-            key={item.id}
-            layout
-            animate="visible"
-            className="h-full"
-            custom={i}
-            exit="exit"
-            initial="hidden"
-            variants={itemVariants}
-          >
-            <ItemCard
-              isInOffer={true}
-              isRight={isRight}
-              item={item}
-              quantity={item.selectedQuantity}
-              onClick={() => onItemClick(item)}
-            />
-          </motion.div>
-        ))}
-      </AnimatePresence>
+      {items.map((item) => (
+        <div key={item.id} className="h-full">
+          <ItemCard
+            isInOffer={true}
+            isRight={isRight}
+            item={item}
+            quantity={item.selectedQuantity}
+            onClick={() => onItemClick(item)}
+          />
+        </div>
+      ))}
     </div>
   );
 });
@@ -262,7 +219,7 @@ const CartModal = function CartModal({
     return isTradeEligible ? 'Balance after trade' : 'Needed for trade';
   }, [isTradeEligible]);
 
-  const [selectedTab, setSelectedTab] = React.useState<string | null>(null);
+  const [selectedTab, setSelectedTab] = React.useState<string | null>('you-offer');
 
   const yourOfferTab = useMemo(
     () => (
@@ -289,7 +246,7 @@ const CartModal = function CartModal({
   );
 
   const clearSelectedItems = useCallback(() => {
-    if (hasActiveTrade) return; // Don't allow clearing items during an active trade
+    if (hasActiveTrade) return;
 
     if (selectedTab === 'you-offer') {
       clearSelectedSendItems();
@@ -321,7 +278,7 @@ const CartModal = function CartModal({
 
   const isClearButtonDisabled = useMemo(
     () =>
-      hasActiveTrade || // Disable if there's an active trade
+      hasActiveTrade ||
       (selectedTab === 'you-offer'
         ? selectedSendItems.length === 0
         : selectedReceiveItems.length === 0),
@@ -346,11 +303,7 @@ const CartModal = function CartModal({
     >
       <ModalContent className="h-full w-full bg-dark">
         <ModalHeader>
-          <motion.div
-            animate={{ opacity: 1 }}
-            className="flex justify-between items-center"
-            initial={{ opacity: 0 }}
-          >
+          <div className="flex justify-between items-center">
             <span>Cart</span>
             {hasItems && (
               <div className="flex items-center gap-2 ml-4">
@@ -366,13 +319,14 @@ const CartModal = function CartModal({
                 </div>
               </div>
             )}
-          </motion.div>
+          </div>
         </ModalHeader>
         <ModalBody className="h-full w-full flex flex-col">
           <div className="flex-grow overflow-auto">
             <Tabs
               aria-label="Cart"
               classNames={tabsClassNames}
+              selectedKey={selectedTab}
               size="lg"
               onSelectionChange={handleSelectionChange}
             >
@@ -404,95 +358,58 @@ const CartModal = function CartModal({
           <div className="h-px bg-gray-800 my-1" />
 
           {hasItems && (
-            <>
-              <motion.div
-                animate={{ opacity: 1, y: 0 }}
-                className="w-full h-[60px] px-[15px] py-2.5 bg-grad-1 shadow-custom rounded-md mb-2 justify-between items-center flex cursor-pointer relative overflow-hidden hover:shadow-lg transition-shadow duration-300"
-                initial={{ opacity: 0, y: 10 }}
-                transition={{ type: 'spring', stiffness: 300, damping: 25 }}
-                whileHover={{ scale: 1.01 }}
-                whileTap={{ scale: 0.99 }}
-                onClick={() => setShowDetailsModal(true)}
-              >
-                {/* Animated pulse effect */}
-                <motion.div
-                  animate={{
-                    scale: [1, 1.03, 1],
-                    opacity: [0, 0.2, 0],
-                  }}
-                  className="absolute inset-0 bg-blue-500/10 rounded-md"
-                  transition={{
-                    duration: 2,
-                    repeat: Infinity,
-                    repeatType: 'loop',
-                  }}
-                />
-
-                <div className="flex-col justify-start items-start inline-flex gap-0.5">
-                  <div className="flex items-center gap-2">
-                    <div className="text-white text-[15px] leading-4 font-bold flex text-center gap-2">
-                      <AnimatedNumber
-                        className="flex gap-2"
-                        prefix={<CoinIcon />}
-                        value={displayValue.toNumber()}
-                      />
-                    </div>
-                  </div>
-                  <div className="justify-center items-center gap-1.5 inline-flex">
-                    <p className="text-white text-xs leading-3 font-medium">{labelText}</p>
-                    <motion.div
-                      animate={{
-                        scale: [1, 1.2, 1],
-                        rotate: [0, 0, 0],
-                      }}
-                      className="text-blue-400"
-                      transition={{
-                        duration: 1.5,
-                        repeat: Infinity,
-                        repeatType: 'loop',
-                      }}
-                    >
-                      <PiHandTapDuotone className="animate-pulse text-blue-300" size={14} />
-                    </motion.div>
+            <div
+              className="w-full h-[60px] px-[15px] py-2.5 bg-grad-1 shadow-custom rounded-md mb-2 justify-between items-center flex cursor-pointer relative overflow-hidden"
+              onClick={() => setShowDetailsModal(true)}
+            >
+              <div className="flex-col justify-start items-start inline-flex gap-0.5">
+                <div className="flex items-center gap-2">
+                  <div className="text-white text-[15px] leading-4 font-bold flex text-center gap-2">
+                    <AnimatedNumber
+                      className="flex gap-2"
+                      prefix={<CoinIcon />}
+                      value={displayValue.toNumber()}
+                    />
                   </div>
                 </div>
-                <Image alt="logo-3d" height={40} src={Logo3D} width={40} />
-              </motion.div>
-
-              <Modal
-                backdrop="opaque"
-                classNames={{
-                  base: 'bg-dark/80 rounded-lg',
-                  body: 'p-4',
-                }}
-                isOpen={showDetailsModal}
-                placement="center"
-                size="xs"
-                onOpenChange={() => setShowDetailsModal(false)}
-              >
-                <ModalContent className="py-3">
-                  <ModalBody>
-                    <TooltipContent
-                      amountNeeded={amountNeeded}
-                      giveItemsValue={giveItemsValue}
-                      netTradeValue={netTradeValue}
-                      receiveItemsValue={receiveItemsValue}
-                      siteBalance={siteBalance}
-                      siteBalanceAfterTrade={siteBalanceAfterTrade}
-                      onClose={() => setShowDetailsModal(false)}
-                    />
-                  </ModalBody>
-                </ModalContent>
-              </Modal>
-            </>
+                <div className="justify-center items-center gap-1.5 inline-flex">
+                  <p className="text-white text-xs leading-3 font-medium">{labelText}</p>
+                  <PiHandTapDuotone className="text-blue-300" size={14} />
+                </div>
+              </div>
+              <Image alt="logo-3d" height={40} src={Logo3D} width={40} />
+            </div>
           )}
 
-          <motion.div
-            animate={{ opacity: 1, y: 0 }}
-            className="w-full grid grid-cols-3 gap-1"
-            initial={{ opacity: 0, y: 20 }}
-            transition={{ delay: 0.2 }}
-          >
+          {hasItems && (
+            <Modal
+              backdrop="opaque"
+              classNames={{
+                base: 'bg-dark/80 rounded-lg',
+                body: 'p-4',
+              }}
+              isOpen={showDetailsModal}
+              placement="center"
+              size="xs"
+              onOpenChange={() => setShowDetailsModal(false)}
+            >
+              <ModalContent className="py-3">
+                <ModalBody>
+                  <TooltipContent
+                    amountNeeded={amountNeeded}
+                    giveItemsValue={giveItemsValue}
+                    netTradeValue={netTradeValue}
+                    receiveItemsValue={receiveItemsValue}
+                    siteBalance={siteBalance}
+                    siteBalanceAfterTrade={siteBalanceAfterTrade}
+                    onClose={() => setShowDetailsModal(false)}
+                  />
+                </ModalBody>
+              </ModalContent>
+            </Modal>
+          )}
+
+          <div className="w-full grid grid-cols-3 gap-1">
             <Button
               className={`w-full bg-btn-grad saturate-0 text-white rounded-md ${hasActiveTrade ? 'opacity-50 cursor-not-allowed' : ''}`}
               isDisabled={isClearButtonDisabled}
@@ -510,7 +427,7 @@ const CartModal = function CartModal({
               <TrendingUp className="text-sm" />
               Start Trade
             </Button>
-          </motion.div>
+          </div>
         </ModalBody>
       </ModalContent>
     </Modal>

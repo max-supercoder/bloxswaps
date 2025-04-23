@@ -44,7 +44,7 @@ export default function MobileUserSection() {
     if (isAuthenticated && user?.robloxUserId) {
       fetchAvatar();
     }
-  }, [isAuthenticated, user?.robloxUserId, fetchAvatar]);
+  }, [isAuthenticated, fetchAvatar]);
 
   if (!isAuthenticated) {
     return (

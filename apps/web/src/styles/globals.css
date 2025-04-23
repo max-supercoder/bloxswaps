@@ -111,6 +111,17 @@
       0 2px,
       100% 2px;
   }
+
+  /* Disable underline animation on mobile */
+  @media (max-width: 768px) {
+    .animated-underline {
+      transition: none !important;
+    }
+    .animated-underline:hover,
+    .animated-underline:focus-visible {
+      background-size: 100% 2px, 0 2px !important; /* Keep the initial state */
+    }
+  }
 }
 
 /* Set the width of the scrollbar */
@@ -134,6 +145,7 @@
 ::-webkit-scrollbar-thumb:hover {
   background: #f3374d; /* Color of the handle when hovered */
 }
+
 body {
   overflow-y: overlay;
 }

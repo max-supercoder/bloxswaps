@@ -14,7 +14,7 @@ import { AbstractIntlMessages, NextIntlClientProvider } from 'next-intl';
 import { ThemeProvider as NextThemesProvider } from 'next-themes';
 import dynamic from 'next/dynamic';
 import { useRouter } from 'next/navigation';
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import 'react-toastify/dist/ReactToastify.css';
 
 export interface ProvidersProps {
@@ -32,6 +32,17 @@ const queryClient = new QueryClient();
 export default function Providers({ children, locale, messages }: ProvidersProps) {
   const router = useRouter();
   const { isLoginModalOpen, closeLoginModal } = useAuthStore();
+  const [isMobile, setIsMobile] = useState(false);
+
+  useEffect(() => {
+    const checkMobile = () => setIsMobile(window.innerWidth < 768);
+    checkMobile();
+
+    window.addEventListener('resize', checkMobile);
+
+    return () => window.removeEventListener('resize', checkMobile);
+  }, []);
+
   useEffect(() => {
     hydrate(queryClient, {
       onSuccess: () => {
@@ -50,7 +61,7 @@ export default function Providers({ children, locale, messages }: ProvidersProps
           messages={messages}
           timeZone={Intl.DateTimeFormat().resolvedOptions().timeZone}
         >
-          <HeroUIProvider navigate={router.push} reducedMotion="user">
+          <HeroUIProvider navigate={router.push} reducedMotion={isMobile ? 'always' : 'user'}>
             <AuthMiddleware>
               <NextThemesProvider
                 disableTransitionOnChange

@@ -1,5 +1,6 @@
 import { InventoryItem } from '@web/src/@types/api.responses';
 import ItemCard from '@web/src/components/trade/cards/ItemCard';
+import { useIsMobile } from '@web/src/hooks/useIsMobile';
 import { InventoryViewMode } from '@web/src/hooks/useSendInventorySync';
 import { useInventoryStore } from '@web/src/stores/inventory';
 import { useTradeStore } from '@web/src/stores/trade';
@@ -8,6 +9,7 @@ import { AlertOctagonIcon } from 'lucide-react';
 import React, { memo, useCallback, useEffect, useRef } from 'react';
 import { VirtuosoGrid } from 'react-virtuoso';
 import CustomScroller from './CustomScroller';
+
 interface TradeGridProps {
   data: InventoryItem[];
   isRight?: boolean;
@@ -17,7 +19,8 @@ interface TradeGridProps {
   usedKey?: string;
 }
 
-const OVERSCAN = 20;
+const DESKTOP_OVERSCAN = 20;
+const MOBILE_OVERSCAN = 14;
 
 /**
  * Trade Grid
@@ -37,6 +40,7 @@ function TradeGrid(props: TradeGridProps): JSX.Element {
   } = props;
   const { activeTrade } = useTradeStore();
   const { sendTradeActiveTab } = useInventoryStore();
+  const isMobile = useIsMobile();
   const isLocked = !!activeTrade; // Lock the grid if there's an active trade
 
   // Use ref to ensure animation only happens on initial mount
@@ -45,13 +49,15 @@ function TradeGrid(props: TradeGridProps): JSX.Element {
     hasAnimated.current = true;
   }
 
+  const overscanCount = isMobile ? MOBILE_OVERSCAN : DESKTOP_OVERSCAN;
+
   // Preload images for visible and nearby items
   useEffect(() => {
     const preloadImages = () => {
-      const startIndex = Math.max(0, 0);
-      const endIndex = Math.min(data.length, OVERSCAN * 2);
+      const itemsToPreload = overscanCount * 2;
+      const endIndex = Math.min(data.length, itemsToPreload);
 
-      data.slice(startIndex, endIndex).forEach((item) => {
+      data.slice(0, endIndex).forEach((item) => {
         if (item.image) {
           const img = new Image();
           img.src = item.image;
@@ -59,8 +65,9 @@ function TradeGrid(props: TradeGridProps): JSX.Element {
       });
     };
 
-    preloadImages();
-  }, [data]);
+    const timer = setTimeout(preloadImages, 0);
+    return () => clearTimeout(timer);
+  }, [data, overscanCount]);
 
   // Memoize the renderItem function to prevent re-renders
   const renderItem = useCallback(
@@ -127,10 +134,9 @@ function TradeGrid(props: TradeGridProps): JSX.Element {
             Scroller: ScrollerComponent,
           }}
           itemClassName={`h-full w-full ${isLocked ? 'pointer-events-none opacity-70' : ''}`}
-          // Use type assertion to bypass type checking
           itemContent={renderItem as any}
           listClassName="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5 3xl:grid-cols-6 4xl:grid-cols-7 5xl:grid-cols-8 [grid-auto-rows:9.875rem] md:[grid-auto-rows:11.875rem] gap-0.5 place-items-start px-4 lg:px-0"
-          overscan={OVERSCAN}
+          overscan={overscanCount}
           totalCount={customFirstItem ? data.length + 1 : data.length}
         />
       )}

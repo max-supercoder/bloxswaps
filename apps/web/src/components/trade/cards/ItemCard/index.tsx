@@ -3,6 +3,7 @@
 import fallbackImage from '@web/public/images/fallbackItemImage.png';
 import { InventoryItem } from '@web/src/@types/api.responses';
 import CoinIcon from '@web/src/components/ui/icons/CoinIcon';
+import { useIsMobile } from '@web/src/hooks/useIsMobile';
 import { InventoryViewMode } from '@web/src/hooks/useSendInventorySync';
 import { abbreviatePrice } from '@web/src/lib/utils';
 import { useInventoryStore } from '@web/src/stores/inventory';
@@ -87,7 +88,7 @@ const ItemPrice = function ItemPrice({ price }: { price: string }) {
   );
 };
 
-const OfferPrice = function OfferPrice({ price }: { price: string; isRight: boolean }) {
+const OfferPrice = function OfferPrice({ price, isRight }: { price: string; isRight: boolean }) {
   return (
     <div className="grid gap-0.5 p-1 place-items-start text-start">
       <ItemPrice price={price} />
@@ -144,6 +145,7 @@ const ItemCard = memo(function ItemCard({
   quantity,
   isOverstock = false,
 }: IItemCard) {
+  const isMobile = useIsMobile();
   const { gradient, radialGradient, typeColor, glowColors, primaryBg } = useMemo(
     () => getItemCardStylings(item.rarity),
     [item.rarity]
@@ -284,6 +286,30 @@ const ItemCard = memo(function ItemCard({
     }
   }, [isRight, item.currentPrices]);
 
+  const itemActionsContent = useMemo(() => {
+    if (!isInOffer && isSelected && !isOverstock) {
+      return (
+        <ItemActions
+          isRight={isRight}
+          item={item}
+          onDecrease={handleReduceQty}
+          onIncrease={handleIncreaseQty}
+          onRemove={handleRemoveItem}
+        />
+      );
+    }
+    return null;
+  }, [
+    isInOffer,
+    isSelected,
+    isOverstock,
+    isRight,
+    item,
+    handleReduceQty,
+    handleIncreaseQty,
+    handleRemoveItem,
+  ]);
+
   return (
     <div className="relative h-full w-full">
       {isInOffer && !isOverstock && <ItemRemoveButton onClick={handleRemoveItem} />}
@@ -359,17 +385,12 @@ const ItemCard = memo(function ItemCard({
         {quantity ? <ItemQuantity isInOffer={isInOffer ?? false} quantity={quantity} /> : null}
         {isOverstock && <OverstockOverlay />}
       </button>
-      <AnimatePresence mode="wait">
-        {!isInOffer && isSelected && !isOverstock && (
-          <ItemActions
-            isRight={isRight}
-            item={item}
-            onDecrease={handleReduceQty}
-            onIncrease={handleIncreaseQty}
-            onRemove={handleRemoveItem}
-          />
-        )}
-      </AnimatePresence>
+
+      {isMobile ? (
+        itemActionsContent
+      ) : (
+        <AnimatePresence mode="wait">{itemActionsContent}</AnimatePresence>
+      )}
     </div>
   );
 });
