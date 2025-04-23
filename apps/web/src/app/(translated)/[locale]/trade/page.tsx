@@ -1,5 +1,7 @@
 import Client from '@web/src/app/(translated)/[locale]/trade/client';
 import { getItems } from '@web/src/app/actions';
+import ErrorDisplay from '@web/src/components/ui/common/ErrorDisplay';
+
 export const dynamic = 'force-dynamic';
 const Index = async () => {
   try {
@@ -8,13 +10,15 @@ const Index = async () => {
     return <Client items={items} />;
   } catch (error) {
     return (
-      <div>
-        Error
-        <pre>{JSON.stringify(error, null, 2)}</pre>
-      </div>
+      <ErrorDisplay
+        error={error}
+        message="We encountered an error while loading trade items. Please try again later."
+        returnLink="/"
+        returnText="Return to Home"
+        showDetails={process.env.NODE_ENV === 'development'}
+        title="Trade Loading Error"
+      />
     );
-    // renderToast('Unexpected error', error as string, 'error');
-    //return redirect('/error');
   }
 };
 
