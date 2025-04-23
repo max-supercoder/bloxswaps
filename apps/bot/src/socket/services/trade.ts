@@ -219,6 +219,7 @@ export const tradeService = {
       if (status === TradeStatus.CANCELLED) {
         // Provide an empty array if receiveItemsqty is undefined
         await inventoryService.updateItemAvailability(receiveItemsqty || []);
+        console.log('receiveItemsqty', receiveItemsqty);
       }
       return { success: true };
 

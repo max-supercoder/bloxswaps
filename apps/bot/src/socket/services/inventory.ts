@@ -212,11 +212,14 @@ export const inventoryService = {
    * @returns Object with success status and message
    */
   updateItemAvailability: async (itemsToUpdate: Array<{ itemDetailsId: string, quantity: number }>) => {
+    console.log(`Starting updateItemAvailability for ${itemsToUpdate.length} items:`, itemsToUpdate);
     try {
       // For each item needing an update
       for (const item of itemsToUpdate) {
         // Increment available quantity by the specified amount
         const quantityChange = item.quantity;
+
+        console.log(`Updating item ${item.itemDetailsId}, incrementing available quantity by ${quantityChange}`);
 
         // Update the available quantity in ItemDetails
         await prisma.itemDetails.update({
@@ -227,14 +230,17 @@ export const inventoryService = {
             }
           }
         });
+        console.log(`Successfully updated item ${item.itemDetailsId}`);
       }
 
+      const successMessage = `Updated availability for ${itemsToUpdate.length} items.`;
+      console.log(successMessage);
       return {
         success: true,
-        message: `Updated availability for ${itemsToUpdate.length} items.`
+        message: successMessage
       };
     } catch (error) {
-      console.error(`Error updating item availability:`, error);
+      console.error(`Error updating item availability:`, { error, itemsToUpdate });
       throw error; // Re-throw the error for centralized handling
     }
   },
@@ -270,7 +276,6 @@ export const inventoryService = {
   /**
    * Sync bot inventory - gets current items, compares with received items, deletes missing items, and updates/creates remaining items
    * @param data Bot inventory data
-   * @returns Object with counts of updated and deleted items
    */
   syncBotInventory: async (data: BotInventory[]) => {
     try {
@@ -449,10 +454,6 @@ export const inventoryService = {
       }
 
       console.log(`Inventory sync complete: ${updatedCount} items updated, ${deletedCount} items deleted`);
-      return {
-        updated: updatedCount,
-        deleted: deletedCount
-      };
     } catch (error) {
       console.error('Failed to sync bot inventory:', error);
       throw error;
