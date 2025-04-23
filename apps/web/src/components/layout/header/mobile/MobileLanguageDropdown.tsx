@@ -1,0 +1,98 @@
+'use client';
+
+import { Button, Dropdown, DropdownItem, DropdownMenu, DropdownTrigger } from '@heroui/react';
+import flags from '@web/src/constants/flags';
+import { usePathname, useRouter } from '@web/src/i18n/navigation';
+import { Locale } from '@web/src/i18n/request';
+import { AnimatePresence, motion } from 'framer-motion';
+import { Globe } from 'lucide-react';
+import { useLocale } from 'next-intl';
+import Image from 'next/image';
+import { useCallback, useMemo } from 'react';
+
+export default function MobileLanguageDropdown() {
+  const locale = useLocale() as Locale;
+  const router = useRouter();
+  const pathname = usePathname();
+
+  const currentLanguage = useMemo(() => {
+    return flags.find((l) => l.locale === locale);
+  }, [locale]);
+
+  const changeLanguage = useCallback(
+    (locale: string) => {
+      document.cookie = `NEXT_LOCALE=${locale}; path=/; max-age=31536000`;
+      router.push(pathname, { locale: locale as Locale });
+    },
+    [pathname, router]
+  );
+
+  return (
+    <div className="w-full">
+      <div className="mb-4">
+        <h2 className="text-white font-semibold text-lg">Language</h2>
+      </div>
+
+      <div className="bg-gradient-to-r from-[#1A1D26]/70 to-[#1A1D26]/20 rounded-xl backdrop-blur-sm border border-accent/10 p-3">
+        <Dropdown placement="bottom-start">
+          <DropdownTrigger>
+            <Button
+              className="flex items-center justify-between w-full bg-[#1A1D26]/80 hover:bg-[#1A1D26] text-white/90 hover:text-white p-3 rounded-lg border border-white/5 hover:border-accent/20 transition-all duration-300"
+              variant="flat"
+            >
+              <div className="flex items-center gap-2">
+                {currentLanguage?.flag ? (
+                  <Image
+                    alt={currentLanguage.name}
+                    className="w-full h-full object-cover"
+                    src={currentLanguage.flag}
+                  />
+                ) : (
+                  <Globe className="h-5 w-5" />
+                )}
+                <span className="text-sm font-medium">{currentLanguage?.name || 'English'}</span>
+              </div>
+              <span className="text-xs text-white/60">Change</span>
+            </Button>
+          </DropdownTrigger>
+          <DropdownMenu
+            aria-label="Language options"
+            className="bg-black/90 backdrop-blur-md border border-accent/20 shadow-lg shadow-accent/5 rounded-xl min-w-44"
+          >
+            {flags.map((item) => (
+              <DropdownItem
+                key={item.locale}
+                className={`
+                  flex items-center gap-2 px-3 py-2 text-white/80 hover:text-white hover:bg-accent/10 rounded-lg transition-all duration-300
+                  ${locale === item.locale ? 'bg-accent/10 text-accent' : ''}
+                `}
+                textValue={item.name}
+                onPress={() => changeLanguage(item.locale)}
+              >
+                <AnimatePresence initial={false} mode="wait">
+                  <motion.div
+                    key={item.locale}
+                    animate={{ opacity: 1, y: 0 }}
+                    className="flex items-center gap-2 w-full"
+                    exit={{ opacity: 0, y: 5 }}
+                    initial={{ opacity: 0, y: -5 }}
+                    transition={{ duration: 0.2 }}
+                  >
+                    <div className="relative w-6 h-6 overflow-hidden rounded-full border border-gray-700/30">
+                      <Image
+                        alt={item.name}
+                        className="w-full h-full object-cover"
+                        src={item.flag}
+                      />
+                    </div>
+                    <span className="text-sm font-medium">{item.name}</span>
+                  </motion.div>
+                </AnimatePresence>
+              </DropdownItem>
+            ))}
+          </DropdownMenu>
+        </Dropdown>
+      </div>
+    </div>
+  );
+}
