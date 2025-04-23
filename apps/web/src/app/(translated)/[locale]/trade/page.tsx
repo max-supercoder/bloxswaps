@@ -11,11 +11,11 @@ const Index = async () => {
   } catch (error) {
     return (
       <ErrorDisplay
+        showDetails
         error={error}
         message="We encountered an error while loading trade items. Please try again later."
         returnLink="/"
         returnText="Return to Home"
-        showDetails={process.env.NODE_ENV === 'development'}
         title="Trade Loading Error"
       />
     );
