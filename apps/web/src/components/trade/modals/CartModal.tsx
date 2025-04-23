@@ -1,4 +1,4 @@
-import { Button, Modal, ModalBody, ModalContent, ModalHeader, Tab, Tabs } from '@heroui/react';
+import { Button, Modal, ModalBody, ModalContent, ModalHeader } from '@heroui/react';
 import Logo3D from '@web/public/images/tradeArrows.png';
 import ItemCard from '@web/src/components/trade/cards/ItemCard';
 import AnimatedNumber from '@web/src/components/ui/common/AnimatedNumber';
@@ -10,7 +10,7 @@ import { useTradeStore } from '@web/src/stores/trade';
 import Decimal from 'decimal.js';
 import { TrendingUp } from 'lucide-react';
 import Image from 'next/image';
-import React, { Key, memo, useCallback, useMemo, useState } from 'react';
+import React, { memo, useCallback, useMemo, useState } from 'react';
 import { FaBoxOpen, FaTrash } from 'react-icons/fa';
 import { PiHandTapDuotone } from 'react-icons/pi';
 
@@ -219,12 +219,12 @@ const CartModal = function CartModal({
     return isTradeEligible ? 'Balance after trade' : 'Needed for trade';
   }, [isTradeEligible]);
 
-  const [selectedTab, setSelectedTab] = React.useState<string | null>('you-offer');
+  const [selectedTab, setSelectedTab] = React.useState<string>('you-offer');
 
-  const yourOfferTab = useMemo(
+  const yourOfferTabTitle = useMemo(
     () => (
       <TabValue
-        color="bg-blue-600 text-white"
+        color=""
         count={selectedSendItems.length}
         title="Your Offer"
         value={giveItemsValue}
@@ -233,10 +233,10 @@ const CartModal = function CartModal({
     [giveItemsValue, selectedSendItems.length]
   );
 
-  const youReceiveTab = useMemo(
+  const youReceiveTabTitle = useMemo(
     () => (
       <TabValue
-        color="bg-purple-600 text-white"
+        color=""
         count={selectedReceiveItems.length}
         title="You Receive"
         value={receiveItemsValue}
@@ -263,19 +263,6 @@ const CartModal = function CartModal({
     []
   );
 
-  const tabsClassNames = useMemo(
-    () => ({
-      base: 'w-full h-auto !p-0 bg-dark rounded-md',
-      tabList: 'w-full min-h-7 bg-inputColor gap-0 rounded-md',
-      panel: 'p-0 flex-1',
-      tab: 'w-full h-full min-h-7 p-1',
-      cursor: 'bg-btn-grad rounded !text-white',
-      tabContent:
-        'text-center group-data-[selected=true]:text-white text-[#636F9B] text-[10px] font-medium leading-tight',
-    }),
-    []
-  );
-
   const isClearButtonDisabled = useMemo(
     () =>
       hasActiveTrade ||
@@ -285,14 +272,11 @@ const CartModal = function CartModal({
     [selectedTab, selectedSendItems.length, selectedReceiveItems.length, hasActiveTrade]
   );
 
-  const handleSelectionChange = useCallback((key: Key) => {
-    setSelectedTab(key as string);
-  }, []);
-
   const [showDetailsModal, setShowDetailsModal] = useState(false);
 
   return (
     <Modal
+      disableAnimation
       backdrop="transparent"
       classNames={modalClassNames}
       isDismissable={false}
@@ -322,37 +306,60 @@ const CartModal = function CartModal({
           </div>
         </ModalHeader>
         <ModalBody className="h-full w-full flex flex-col">
-          <div className="flex-grow overflow-auto">
-            <Tabs
-              aria-label="Cart"
-              classNames={tabsClassNames}
-              selectedKey={selectedTab}
-              size="lg"
-              onSelectionChange={handleSelectionChange}
-            >
-              <Tab key="you-offer" title={yourOfferTab}>
-                {selectedSendItems.length > 0 ? (
-                  <ItemGrid
-                    isRight={false}
-                    items={selectedSendItems}
-                    onItemClick={removeItemFromSelectedSendItems}
-                  />
-                ) : (
-                  <EmptyState message="Add some items to your offer to start trading!" />
+          <div className="flex-grow flex flex-col overflow-hidden">
+            <div className="w-full min-h-7 flex bg-inputColor rounded-md mb-1">
+              <button
+                className={`flex-1 h-full min-h-7 p-1 rounded transition-colors duration-150 ease-in-out relative ${selectedTab === 'you-offer' ? 'text-white' : 'text-[#636F9B]'}`}
+                onClick={() => setSelectedTab('you-offer')}
+              >
+                {selectedTab === 'you-offer' && (
+                  <div className="absolute inset-0 bg-btn-grad rounded z-0" />
                 )}
-              </Tab>
-              <Tab key="you-receive" title={youReceiveTab}>
-                {selectedReceiveItems.length > 0 ? (
-                  <ItemGrid
-                    isRight={true}
-                    items={selectedReceiveItems}
-                    onItemClick={removeItemFromSelectedReceiveItems}
-                  />
-                ) : (
-                  <EmptyState message="Choose the items you want to receive from us!" />
+                <div className="relative z-10 text-[10px] font-medium leading-tight">
+                  {yourOfferTabTitle}
+                </div>
+              </button>
+              <button
+                className={`flex-1 h-full min-h-7 p-1 rounded transition-colors duration-150 ease-in-out relative ${selectedTab === 'you-receive' ? 'text-white' : 'text-[#636F9B]'}`}
+                onClick={() => setSelectedTab('you-receive')}
+              >
+                {selectedTab === 'you-receive' && (
+                  <div className="absolute inset-0 bg-btn-grad rounded z-0" />
                 )}
-              </Tab>
-            </Tabs>
+                <div className="relative z-10 text-[10px] font-medium leading-tight">
+                  {youReceiveTabTitle}
+                </div>
+              </button>
+            </div>
+
+            <div className="flex-grow overflow-auto p-0">
+              {selectedTab === 'you-offer' && (
+                <>
+                  {selectedSendItems.length > 0 ? (
+                    <ItemGrid
+                      isRight={false}
+                      items={selectedSendItems}
+                      onItemClick={removeItemFromSelectedSendItems}
+                    />
+                  ) : (
+                    <EmptyState message="Add some items to your offer to start trading!" />
+                  )}
+                </>
+              )}
+              {selectedTab === 'you-receive' && (
+                <>
+                  {selectedReceiveItems.length > 0 ? (
+                    <ItemGrid
+                      isRight={true}
+                      items={selectedReceiveItems}
+                      onItemClick={removeItemFromSelectedReceiveItems}
+                    />
+                  ) : (
+                    <EmptyState message="Choose the items you want to receive from us!" />
+                  )}
+                </>
+              )}
+            </div>
           </div>
 
           <div className="h-px bg-gray-800 my-1" />
@@ -383,6 +390,7 @@ const CartModal = function CartModal({
 
           {hasItems && (
             <Modal
+              disableAnimation
               backdrop="opaque"
               classNames={{
                 base: 'bg-dark/80 rounded-lg',
@@ -410,23 +418,23 @@ const CartModal = function CartModal({
           )}
 
           <div className="w-full grid grid-cols-3 gap-1">
-            <Button
-              className={`w-full bg-btn-grad saturate-0 text-white rounded-md ${hasActiveTrade ? 'opacity-50 cursor-not-allowed' : ''}`}
-              isDisabled={isClearButtonDisabled}
-              onPress={clearSelectedItems}
+            <button
+              className={`w-full py-3 bg-btn-grad saturate-0 flex justify-center items-center gap-2 text-white rounded-md ${hasActiveTrade ? 'opacity-50 cursor-not-allowed' : ''}`}
+              disabled={isClearButtonDisabled}
+              onClick={clearSelectedItems}
             >
               <FaTrash className="text-md" />
               Clear
-            </Button>
-            <Button
-              className={`w-full bg-btn-grad text-white col-span-2 rounded-md ${
+            </button>
+            <button
+              className={`w-full py-3 bg-btn-grad flex justify-center items-center gap-2 text-white col-span-2 rounded-md ${
                 isAuthenticated ? 'bg-btn-grad' : 'bg-gray-500'
               }`}
-              onPress={onStartTrade}
+              onClick={onStartTrade}
             >
               <TrendingUp className="text-sm" />
               Start Trade
-            </Button>
+            </button>
           </div>
         </ModalBody>
       </ModalContent>

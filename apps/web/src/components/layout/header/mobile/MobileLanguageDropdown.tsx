@@ -57,7 +57,7 @@ export default function MobileLanguageDropdown() {
           </DropdownTrigger>
           <DropdownMenu
             aria-label="Language options"
-            className="bg-black/90 backdrop-blur-md border border-accent/20 shadow-lg shadow-accent/5 rounded-xl min-w-44"
+            className="bg-black/90 backdrop-blur-md border border-accent/20 shadow-lg shadow-accent/5 rounded-xl min-w-44 z-50"
           >
             {flags.map((item) => (
               <DropdownItem

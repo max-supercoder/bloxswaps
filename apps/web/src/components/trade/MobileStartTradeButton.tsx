@@ -1,9 +1,8 @@
-import { Button, cn } from '@heroui/react';
+import { cn } from '@heroui/react';
 import CoinIcon from '@web/src/components/ui/icons/CoinIcon';
 import Logo from '@web/src/components/ui/icons/Logo';
 import { useProductsStore } from '@web/src/stores/products';
-import { animate, motion } from 'framer-motion';
-import { useEffect, useMemo, useRef } from 'react';
+import { memo, useMemo } from 'react';
 
 const Counter = function Counter({
   value,
@@ -14,25 +13,11 @@ const Counter = function Counter({
   isRight?: boolean;
   isItemCount?: boolean;
 }) {
-  const nodeRef = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    const node = nodeRef.current;
-    if (!node) return;
-
-    const animation = animate(Number(node.textContent || 0), value, {
-      duration: 0.3,
-      onUpdate: (latest) => {
-        node.textContent = isItemCount ? latest.toFixed(0) : latest.toFixed(2);
-      },
-    });
-
-    return () => animation.stop();
-  }, [value, isItemCount]);
+  const formattedValue = isItemCount ? value.toFixed(0) : value.toFixed(2);
 
   return (
-    <div ref={nodeRef} className={cn('max-w-[40px] min-w-8', isRight ? 'text-right' : 'text-left')}>
-      {isItemCount ? 0 : 0.0}
+    <div className={cn('max-w-[50px] min-w-8', isRight ? 'text-right' : 'text-left')}>
+      {formattedValue}
     </div>
   );
 };
@@ -58,11 +43,20 @@ const MobileTradeButton: React.FC<MobileTradeButtonProps> = ({ onPress }) => {
     );
   }, [selectedReceiveItems]);
 
+  const totalSendItemCount = useMemo(() => {
+    return selectedSendItems.reduce((acc, item) => acc + item.selectedQuantity, 0);
+  }, [selectedSendItems]);
+
+  const totalReceiveItemCount = useMemo(() => {
+    return selectedReceiveItems.reduce((acc, item) => acc + item.selectedQuantity, 0);
+  }, [selectedReceiveItems]);
+
   return (
     <div className="flex justify-center items-center bg-transparent p-2 absolute bottom-0 left-0 w-full z-50">
-      <Button
+      <button
         className="mb-2 bg-btn-grad w-full shadow-md shadow-black/50 rounded-md h-14 overflow-visible relative"
-        onPress={onPress}
+        type="button"
+        onClick={onPress}
       >
         <div className="flex justify-between items-center w-full h-full font-[inherit] py-1 px-2">
           <div className="flex flex-col items-start text-xs">
@@ -71,9 +65,7 @@ const MobileTradeButton: React.FC<MobileTradeButtonProps> = ({ onPress }) => {
               <CoinIcon height={12} width={12} />
               <Counter value={totalSendValue} />
               <div className="h-5 w-5 flex items-center justify-center rounded-full bg-gray-700">
-                <p className="text-center text-white text-xs font-bold">
-                  {selectedSendItems.length}
-                </p>
+                <p className="text-center text-white text-xs font-bold">{totalSendItemCount}</p>
               </div>
             </div>
           </div>
@@ -87,23 +79,16 @@ const MobileTradeButton: React.FC<MobileTradeButtonProps> = ({ onPress }) => {
             <p className="text-gray-300">You receive</p>
             <div className="flex items-center gap-1">
               <div className="h-5 w-5 flex items-center justify-center rounded-full bg-gray-700">
-                <p className="text-center text-white text-xs font-bold">
-                  {selectedReceiveItems.length}
-                </p>
+                <p className="text-center text-white text-xs font-bold">{totalReceiveItemCount}</p>
               </div>
               <Counter isRight value={totalReceiveValue} />
               <CoinIcon height={12} width={12} />
             </div>
           </div>
         </div>
-        <motion.div
-          animate={{ opacity: [0, 1, 0] }}
-          className="h-full w-full outline-offset-0 outline outline-red-500/50 rounded-md absolute"
-          transition={{ duration: 2, repeat: Infinity, repeatType: 'reverse' }}
-        />
-      </Button>
+      </button>
     </div>
   );
 };
 
-export default MobileTradeButton;
+export default memo(MobileTradeButton);

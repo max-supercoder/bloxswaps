@@ -229,8 +229,10 @@ function SearchCard({ isRight, tabs, activeTab, onTabChange }: Props) {
             <RefreshCcwIcon className="h-4 w-4" />
           </Button>
           <Button
+            disableAnimation
+            disableRipple
             aria-label="sort"
-            className="max-w-[12rem] min-w-[36px] h-full w-[7rem] p-2 rounded-none flex justify-between items-center gap-2 flex-shrink-0"
+            className="max-w-[12rem] min-w-[36px] h-full w-[7rem] px-1 rounded-none flex justify-between items-center gap-2 flex-shrink-0"
             endContent={<ChevronDown className="block" size={15} />}
             startContent={<SelectedIcon size={15} />}
             onPress={onOpenSort}
@@ -282,7 +284,9 @@ function SearchCard({ isRight, tabs, activeTab, onTabChange }: Props) {
           )}
           {!isRight && (
             <Button
-              className="w-24 h-full min-w-fit flex min-[912px]:hidden flex-shrink-0"
+              disableAnimation
+              disableRipple
+              className="w-24 h-full min-w-fit flex min-[912px]:hidden flex-shrink-0 px-1"
               onPress={onOpenView}
             >
               <EyeIcon className="" size={15} />

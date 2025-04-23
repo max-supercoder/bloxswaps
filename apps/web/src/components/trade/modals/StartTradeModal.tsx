@@ -91,7 +91,7 @@ const ChooseLobby = ({
   const handleNextButton = useCallback(() => {
     if (localSelectedIndex === 0) {
       handleJoinLobby();
-    } else {
+    } else if (localSelectedIndex === 1) {
       handleAddBot();
     }
     onClose();
@@ -124,6 +124,7 @@ const ChooseLobby = ({
             : 'bg-gradient-to-r from-neutral-400 to-zinc-500 ',
           'w-full h-10 px-[18px] py-[11px] rounded-md shadow justify-center items-center flex'
         )}
+        disabled={localSelectedIndex === -1}
         onPress={handleNextButton}
       >
         <p
@@ -226,8 +227,10 @@ const StartTradeModal = function StartTradeModal({
 
   return (
     <ModalContainer
+      disableAnimation
       hideCloseButton
       classes="flex justify-end min-[786px]:justify-center items-center relative max-w-max"
+      isDismissable={false}
       isDrawerOpened={isDrawerOpened}
       onClose={onClose}
       onOpenChange={onOpenChange}

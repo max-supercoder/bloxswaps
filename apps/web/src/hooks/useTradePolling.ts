@@ -153,12 +153,15 @@ export const useTradePolling = ({ tradeId, enabled = true }: UseTradePollingProp
 
   // Start polling when tradeId is available and enabled is true
   useEffect(() => {
+    const isMobile = typeof window !== 'undefined' && window.innerWidth < 768;
+    const pollingInterval = isMobile ? 15000 : 5000; // 15 seconds for mobile, 5 for desktop
+
     if (tradeId && enabled) {
       // Initial poll
       pollTradeStatus();
 
-      // Set up polling interval (every 5 seconds)
-      pollingIntervalRef.current = setInterval(pollTradeStatus, 5000);
+      // Set up polling interval
+      pollingIntervalRef.current = setInterval(pollTradeStatus, pollingInterval);
 
       // Cleanup function
       return () => {
@@ -168,6 +171,9 @@ export const useTradePolling = ({ tradeId, enabled = true }: UseTradePollingProp
         }
       };
     }
+    // Add window resize listener to potentially update interval if needed,
+    // though this simple version only checks on mount.
+    // A more complex implementation could dynamically change interval on resize.
   }, [tradeId, enabled, pollTradeStatus]);
 
   return {

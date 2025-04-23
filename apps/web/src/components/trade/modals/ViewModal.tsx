@@ -1,4 +1,5 @@
 import { Button, cn, Modal, ModalContent } from '@heroui/react';
+import { InventoryViewMode } from '@web/src/hooks/useSendInventorySync';
 import { CheckCircle2Icon } from 'lucide-react';
 import { useState } from 'react';
 
@@ -17,7 +18,7 @@ export default function ViewModal({
   views,
   onViewChange,
 }: ViewModalProps) {
-  const [selectedView, setSelectedView] = useState(views[0]);
+  const [selectedView, setSelectedView] = useState(InventoryViewMode.SITE);
 
   return (
     <Modal
@@ -38,17 +39,17 @@ export default function ViewModal({
                 key={view}
                 className={cn(
                   'flex justify-between items-center border-b border-zinc-800',
-                  selectedView === view && 'bg-zinc-800',
+                  selectedView === index && 'bg-zinc-800',
                   views.length - 1 === index ? 'rounded-b-lg rounded-t-none' : 'rounded-none'
                 )}
                 onPress={() => {
-                  setSelectedView(view);
+                  setSelectedView(index);
                   onClose();
                   onViewChange(index);
                 }}
               >
                 {view}
-                {selectedView === view && <CheckCircle2Icon className="h-5 w-5 text-ellipsis" />}
+                {selectedView === index && <CheckCircle2Icon className="h-5 w-5 text-ellipsis" />}
               </Button>
             ))}
           </div>
