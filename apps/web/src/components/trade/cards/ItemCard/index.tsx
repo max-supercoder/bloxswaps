@@ -262,7 +262,7 @@ const ItemCard = memo(function ItemCard({
 
   const glowClassName = useMemo(
     () =>
-      `absolute inset-0 transition-all duration-300 ease-in-out opacity-20 lg:saturate-150 ${radialGradient} ${isOverstock ? 'blur-md rotate-[180deg]' : ''}`,
+      `absolute inset-0 transition-all duration-300 ease-in-out opacity-20 lg:saturate-150 hidden lg:block ${radialGradient} ${isOverstock ? 'blur-md rotate-[180deg]' : ''}`,
     [radialGradient, isOverstock]
   );
 
