@@ -1,5 +1,4 @@
 import axios, { isAxiosError } from 'axios';
-import Decimal from 'decimal.js';
 import {
   ActiveTradeApiResponse,
   CreateTradeApiResponse,
@@ -58,7 +57,7 @@ export const getUserBalance = async () => {
     const response = await api.get<UserBalanceApiResponse>('/user/balance');
     return response.data.data.siteBalance;
   } catch (error) {
-    return new Decimal(0);
+    throw handleError(error, 'Failed to fetch user balance');
   }
 };
 
