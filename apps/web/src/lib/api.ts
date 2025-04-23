@@ -12,7 +12,7 @@ import {
 import { CreateTradeRequest } from '../hooks/useTrade';
 
 const api = axios.create({
-  baseURL: process.env.API_URL,
+  baseURL: process.env.NEXT_PUBLIC_API_BASE_URI,
   withCredentials: true,
 });
 

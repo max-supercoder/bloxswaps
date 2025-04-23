@@ -4,7 +4,7 @@
     "**/.env.*local",
     ".env*",
     "SANITY_WEBHOOK_SECRET",
-    "API_URL",
+    "NEXT_PUBLIC_API_BASE_URI",
     "NODE_ENV",
     "NEXT_PUBLIC_SHOW_LOGGER",
     "NEXT_PUBLIC_SITE_DOMAIN",
