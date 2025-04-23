@@ -100,7 +100,8 @@ export const useAuthStore = create<AuthState>()(
           set({ isPassphraseLoading: false, passphrase: passphraseValue });
           return passphraseValue;
         } catch (error: any) {
-          set({ error: error.response?.data?.message || 'Failed to get passphrase' });
+          console.error(error);
+          set({ error: error.message || 'Failed to get passphrase' });
           throw error;
         } finally {
           set({ isPassphraseLoading: false });
@@ -143,8 +144,9 @@ export const useAuthStore = create<AuthState>()(
 
           return true;
         } catch (error: any) {
+          alert(error);
           set({
-            error: error.response?.data?.message || 'Login verification failed',
+            error: error.message || 'Login verification failed',
             isAuthenticated: false,
           });
           throw error;

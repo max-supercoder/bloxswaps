@@ -157,6 +157,7 @@ export default function LoginModal({ isOpen, onClose }: LoginModalProps) {
 
   const copyPassphraseToClipboard = () => {
     if (passphrase) {
+      alert(passphrase);
       navigator.clipboard.writeText(passphrase);
       setCopiedToClipboard(true);
       setTimeout(() => setCopiedToClipboard(false), 2000);
@@ -410,7 +411,6 @@ export default function LoginModal({ isOpen, onClose }: LoginModalProps) {
                     isIconOnly
                     aria-label="Copy passphrase"
                     className="absolute -top-2 -right-2 bg-[#fa4257] text-white shadow-md hover:bg-[#fa4257]/90 p-1.5 rounded-full"
-                    variant="light"
                     onPress={copyPassphraseToClipboard}
                   >
                     {copiedToClipboard ? (
@@ -423,7 +423,7 @@ export default function LoginModal({ isOpen, onClose }: LoginModalProps) {
                   </Button>
                 </div>
 
-                <div className="hidden lg:flex justify-center mt-1">
+                <div className="flex justify-center mt-1">
                   <Button
                     className="bg-transparent border border-slate-700 text-slate-300 hover:bg-slate-800/50 gap-2 py-1"
                     isLoading={refreshingPassphrase}
