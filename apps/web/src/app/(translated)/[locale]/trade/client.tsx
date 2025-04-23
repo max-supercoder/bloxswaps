@@ -4,10 +4,10 @@ import { InventoryItem } from '@web/src/@types/api.responses';
 import MidFilters from '@web/src/components/trade/filters/MidFilters';
 import ReceiveTrade from '@web/src/components/trade/grids/ReceiveTrade';
 import SendTrade from '@web/src/components/trade/grids/SendTrade';
+import MobileStartTradeButton from '@web/src/components/trade/MobileStartTradeButton';
 import TradeTabs from '@web/src/components/trade/MobileTradeTabs';
 import CartModal from '@web/src/components/trade/modals/CartModal';
 import SendItemsModal from '@web/src/components/trade/modals/StartTradeModal';
-import StartTradeButton from '@web/src/components/trade/StartTradeButton';
 import { useFetchUserInventory } from '@web/src/hooks/useInventory';
 import { useInventoryRequestPolling } from '@web/src/hooks/useInventoryRequestPolling';
 import { useCancelTrade, useCreateTrade } from '@web/src/hooks/useTrade';
@@ -172,7 +172,7 @@ export default function Client(props: ClientProps) {
   };
 
   return (
-    <div className="w-full h-full relative overflow-hidden bg-[#06080DCC] bg-cover scroll-pt-36 ">
+    <div className="w-full h-[calc(100dvh-4rem)] relative overflow-hidden bg-[#06080DCC] bg-cover scroll-pt-36 ">
       <div className="h-full flex lg:hidden flex-col gap-2 relative">
         <TradeTabs />
 
@@ -182,15 +182,17 @@ export default function Client(props: ClientProps) {
           onOpenChange={onSendItemsModalOpen}
         />
 
-        <CartModal
-          isOpen={isCartModalOpen}
-          onCancelTrade={onCancelTrade}
-          onClose={onCartModalClose}
-          onOpenChange={onCartModalOpen}
-          onStartTrade={onStartTrade}
-        />
+        {isCartModalOpen && (
+          <CartModal
+            isOpen={isCartModalOpen}
+            onCancelTrade={onCancelTrade}
+            onClose={onCartModalClose}
+            onOpenChange={onCartModalOpen}
+            onStartTrade={onStartTrade}
+          />
+        )}
 
-        <StartTradeButton onPress={onCartModalOpen} />
+        <MobileStartTradeButton onPress={onCartModalOpen} />
       </div>
       <div className="hidden min-[912px]:grid min-[912px]:grid-cols-[1fr_260px_1fr] gap-5 justify-center h-full px-4 ">
         <SendTrade />

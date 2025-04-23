@@ -1,11 +1,9 @@
 import { Button, cn } from '@heroui/react';
+import CoinIcon from '@web/src/components/ui/icons/CoinIcon';
 import Logo from '@web/src/components/ui/icons/Logo';
-import Coin from '@web/src/components/ui/icons/svgs/coin.svg';
 import { useProductsStore } from '@web/src/stores/products';
-import Decimal from 'decimal.js';
 import { animate, motion } from 'framer-motion';
-import Image from 'next/image';
-import { useEffect, useRef } from 'react';
+import { useEffect, useMemo, useRef } from 'react';
 
 const Counter = function Counter({
   value,
@@ -33,10 +31,7 @@ const Counter = function Counter({
   }, [value, isItemCount]);
 
   return (
-    <div
-      ref={nodeRef}
-      className={cn('max-w-[60px] min-w-10', isRight ? 'text-right' : 'text-left')}
-    >
+    <div ref={nodeRef} className={cn('max-w-[40px] min-w-8', isRight ? 'text-right' : 'text-left')}>
       {isItemCount ? 0 : 0.0}
     </div>
   );
@@ -49,53 +44,60 @@ interface MobileTradeButtonProps {
 const MobileTradeButton: React.FC<MobileTradeButtonProps> = ({ onPress }) => {
   const { selectedSendItems, selectedReceiveItems } = useProductsStore();
 
-  const totalSendValue = selectedSendItems.reduce(
-    (acc, item) =>
-      acc +
-      (new Decimal(item.currentPrices.sellPrice || 0).toNumber() || 0) * item.selectedQuantity,
-    0
-  );
-  const totalReceiveValue = selectedReceiveItems.reduce(
-    (acc, item) =>
-      acc +
-      (new Decimal(item.currentPrices.sellPrice || 0).toNumber() || 0) * item.selectedQuantity,
-    0
-  );
+  const totalSendValue = useMemo(() => {
+    return selectedSendItems.reduce(
+      (acc, item) => acc + (Number(item.currentPrices.buyPrice) || 0) * item.selectedQuantity,
+      0
+    );
+  }, [selectedSendItems]);
+
+  const totalReceiveValue = useMemo(() => {
+    return selectedReceiveItems.reduce(
+      (acc, item) => acc + (Number(item.currentPrices.sellPrice) || 0) * item.selectedQuantity,
+      0
+    );
+  }, [selectedReceiveItems]);
+
+  const hasItems = selectedSendItems.length > 0 || selectedReceiveItems.length > 0;
 
   return (
-    <div className="flex justify-center items-center bg-transparent p-2 fixed bottom-0 left-0 w-full z-50">
+    <div className="flex justify-center items-center bg-transparent p-2 absolute bottom-0 left-0 w-full z-50">
       <Button
-        className="mb-2 bg-btn-grad backdrop-blur-sm w-full shadow-md shadow-black/50 rounded-md h-11 overflow-visible relative"
+        className={cn(
+          'mb-2 bg-btn-grad backdrop-blur-sm w-full shadow-md shadow-black/50 rounded-md h-14 overflow-visible relative',
+          !hasItems && 'opacity-80'
+        )}
         onPress={onPress}
       >
-        <div className="flex justify-between items-center w-full h-full font-[inherit] py-2">
+        <div className="flex justify-between items-center w-full h-full font-[inherit] py-1 px-2">
           <div className="flex flex-col items-start text-xs">
-            <p>You will provide</p>
+            <p className="text-gray-300">You provide</p>
             <div className="flex items-center gap-1">
-              <Image alt="coin" className="w-4 h-4" src={Coin} />
+              <CoinIcon height={12} width={12} />
               <Counter value={totalSendValue} />
-              <div className="h-3 w-3 flex items-center justify-center rounded-full bg-gray-700">
-                <p className="text-center text-white text-[10px] font-bold  flex items-center gap-1">
+              <div className="h-5 w-5 flex items-center justify-center rounded-full bg-gray-700">
+                <p className="text-center text-white text-xs font-bold">
                   {selectedSendItems.length}
                 </p>
               </div>
             </div>
           </div>
+
           <div className="flex flex-col items-center justify-center">
             <Logo className="text-white" />
-            <p className="text-white text-xs ">Start Trade</p>
+            <p className="text-white text-xs font-medium">Start Trade</p>
           </div>
 
           <div className="flex flex-col items-end text-xs">
-            <p>You will receive</p>
+            <p className="text-gray-300">You receive</p>
             <div className="flex items-center gap-1">
-              <div className="h-3 w-3 flex items-center justify-center rounded-full bg-gray-700">
-                <p className="text-center text-white text-[10px] font-bold  flex items-center gap-1">
+              <div className="h-5 w-5 flex items-center justify-center rounded-full bg-gray-700">
+                <p className="text-center text-white text-xs font-bold">
                   {selectedReceiveItems.length}
                 </p>
               </div>
               <Counter isRight value={totalReceiveValue} />
-              <Image alt="coin" className="w-4 h-4" src={Coin} />
+              <CoinIcon height={12} width={12} />
             </div>
           </div>
         </div>
