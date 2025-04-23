@@ -197,7 +197,6 @@ export default function Client(props: ClientProps) {
       {!isMobile && (
         <div className="hidden min-[912px]:grid min-[912px]:grid-cols-[1fr_260px_1fr] gap-5 justify-center h-full px-4 ">
           <Suspense fallback={<div>Loading Desktop UI...</div>}>
-            {' '}
             {/* Add a loading indicator */}
             <SendTrade />
             {React.createElement(MidFilters, {

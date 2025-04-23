@@ -14,7 +14,7 @@ export default function ReceiveTrade() {
   const filteredData = useFilteredItems(allReceiveItems, receiveFilters);
 
   return (
-    <div className="h-full flex flex-col overflow-hidden">
+    <div className="h-full flex-shrink-0 w-full flex flex-col overflow-hidden">
       <div className="flex-shrink-0 hidden lg:flex">
         <OfferTradeCard
           body="Pick your dream MM2 items from the right to complete the trade."
