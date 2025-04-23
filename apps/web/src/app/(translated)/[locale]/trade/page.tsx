@@ -9,18 +9,16 @@ const Index = async () => {
 
     return <Client items={items} />;
   } catch (error) {
+    console.error(error);
     return (
-      <>
-        <div className="flex justify-center items-center h-full">{JSON.stringify(error)}</div>
-        <ErrorDisplay
-          showDetails
-          error={error}
-          message="We encountered an error while loading trade items. Please try again later."
-          returnLink="/"
-          returnText="Return to Home"
-          title="Trade Loading Error"
-        />
-      </>
+      <ErrorDisplay
+        showDetails
+        error={error}
+        message="We encountered an error while loading trade items. Please try again later."
+        returnLink="/"
+        returnText="Return to Home"
+        title="Trade Loading Error"
+      />
     );
   }
 };
