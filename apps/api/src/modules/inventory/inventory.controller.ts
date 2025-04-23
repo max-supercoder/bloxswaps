@@ -1,25 +1,39 @@
-import { Controller, Get, Post, SerializeOptions, Session } from '@nestjs/common';
-import { AuthenticatedSession } from 'src/common/types/session.types';
+import { AuthenticatedSession } from '@api/src/common/types/session.types';
+import { Controller, Get, Param, Post, SerializeOptions, Session } from '@nestjs/common';
 import { InventoryService } from './inventory.service';
-import { InventoryRequestResponseDto, InventoryResponseDto } from '@bloxswaps/dto';
+import {
+  InventoryItemDetailsResponseDto,
+  InventoryRequestBotResponseDto,
+  InventoryRequestResponseDto,
+} from '@bloxswaps/dto';
 
 @Controller('inventory')
 export class InventoryController {
   constructor(private userInventoryService: InventoryService) {}
 
   @Post('request')
+  @SerializeOptions({ type: InventoryRequestBotResponseDto })
   async createInventoryRequest(@Session() session: AuthenticatedSession) {
-    await this.userInventoryService.createInventoryRequest(session.user.id);
+    return await this.userInventoryService.createInventoryRequest(session.user.id);
   }
 
   @Get('request')
-  @SerializeOptions({ type: InventoryRequestResponseDto })
+  @SerializeOptions({ type: InventoryRequestBotResponseDto })
   async getActiveInventoryRequest(@Session() session: AuthenticatedSession) {
     return await this.userInventoryService.getActiveInventoryRequest(session.user.id);
   }
 
+  @Get('request/:requestId')
+  @SerializeOptions({ type: InventoryRequestResponseDto })
+  async getUserInventoryRequest(
+    @Param('requestId') requestId: string,
+    @Session() session: AuthenticatedSession
+  ) {
+    return await this.userInventoryService.getUserInventoryRequest(requestId, session.user.id);
+  }
+
   @Get()
-  @SerializeOptions({ type: InventoryResponseDto })
+  @SerializeOptions({ type: InventoryItemDetailsResponseDto })
   async getUserInventory(@Session() session: AuthenticatedSession) {
     return await this.userInventoryService.getUserInventory(session.user.id);
   }

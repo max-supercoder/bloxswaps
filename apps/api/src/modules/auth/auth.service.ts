@@ -1,5 +1,9 @@
+import {
+  PASSPHRASE_LENGTH,
+  PASSPHRASE_TTL,
+  PASSPHRASE_WORDS,
+} from '@api/src/constants/auth.constants';
 import { Injectable, InternalServerErrorException, UnauthorizedException } from '@nestjs/common';
-import { PASSPHRASE_LENGTH, PASSPHRASE_TTL, PASSPHRASE_WORDS } from 'src/constants/auth.constants';
 import { PrismaService } from '../prisma/prisma.service';
 import { UsernameDto } from '@bloxswaps/dto';
 import { UserService } from '../user/user.service';

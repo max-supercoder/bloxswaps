@@ -1,5 +1,5 @@
+import { cn } from '@heroui/theme';
 import SerializerProps from '@web/src/types/sanity/Blog';
-import clsx from 'clsx';
 
 import styles from '@web/src/styles/components/BlogComponents.module.scss';
 
@@ -9,7 +9,7 @@ export default function Block(props: SerializerProps) {
       return <table>{props.children}</table>;
     case 'h1':
       return (
-        <h1 className={clsx(styles.headTag, 'gradient-text bg-greenG mb-3 !text-transparent')}>
+        <h1 className={cn(styles.headTag, 'gradient-text bg-greenG mb-3 !text-transparent')}>
           {props.children}
         </h1>
       );

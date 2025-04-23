@@ -1,11 +1,13 @@
-import { Injectable, InternalServerErrorException } from '@nestjs/common';
 import {
   ROBLOX_USER_ID_LOOKUP_ENDPOINT,
   ROBLOX_USERNAME_LOOKUP_ENDPOINT,
-} from 'src/constants/endpoints.constants';
+} from '@api/src/constants/endpoints.constants';
+import { Injectable, InternalServerErrorException } from '@nestjs/common';
+import { PrismaService } from '../prisma/prisma.service';
 
 @Injectable()
 export class UserService {
+  constructor(private prisma: PrismaService) {}
   async getRobloxUserByUsername(username: string): Promise<RobloxApi.GetUserResponse> {
     // Have to do double calls because the first endpoint does not return all user details (description, created,  etc.)
     const partialUser = await this.getPartialRobloxUserByUsername(username);
@@ -36,6 +38,19 @@ export class UserService {
     this.checkForUserFetchError(response);
 
     return await response.json();
+  }
+
+  async getUserSiteBalance(userId: string) {
+    const user = await this.prisma.user.findUniqueOrThrow({
+      where: {
+        id: userId,
+      },
+      select: {
+        siteBalance: true,
+      },
+    });
+
+    return user.siteBalance;
   }
 
   private checkForUserFetchError(response: Response) {

@@ -1,7 +1,6 @@
-import { User, Role } from '@bloxswaps/database';
+import { Role, User } from '@bloxswaps/database';
 import { Expose } from 'class-transformer';
 
-@Expose()
 export class UserResponseDto implements Partial<User> {
   @Expose()
   id: User['id'];
@@ -13,8 +12,4 @@ export class UserResponseDto implements Partial<User> {
   robloxUserId: User['robloxUserId'];
   @Expose()
   roles: Role[];
-
-  constructor(partial: Partial<UserResponseDto>) {
-    Object.assign(this, partial);
-  }
 }

@@ -1,6 +1,5 @@
 'use client';
 
-import Footer from '@web/src/components/Footer';
 import { CTASection } from '@web/src/components/home/CTASection';
 import { FAQSection } from '@web/src/components/home/FAQSection';
 import { FeaturesSection } from '@web/src/components/home/FeaturesSection';
@@ -20,7 +19,6 @@ const Client = () => {
         <TestimonialsSection />
         <FAQSection />
         <CTASection />
-        <Footer />
       </div>
     </div>
   );

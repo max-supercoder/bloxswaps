@@ -4,15 +4,14 @@ import { z } from 'zod';
 export const ItemDetailsSchema = z.object({
     inGameName: z.string(),
     displayName: z.string(),
-    category: z.string(),
     rarity: z.nativeEnum(ItemRarity),
     type: z.string(),
     assetId: z.string(),
     year: z.number().int().optional(),
-    chroma: z.boolean()
+    chroma: z.boolean(),
+    image: z.string()
 });
 
-export const CategoryInventoryMapSchema = z.record(z.string(), z.object({
-    category: z.string(),
+export const ItemsMapSchema = z.record(z.string(), z.object({
     quantity: z.number().int().min(0)
 }));

@@ -1,15 +1,24 @@
-import { BadRequestException, Injectable, InternalServerErrorException } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
-import { CreateTradeDto, TradeItemDto, TradeResponseDto } from '@bloxswaps/dto';
+import { CreateTradeDto, TradeBotResponseDto, TradeItemRequestDto } from '@bloxswaps/dto';
 import { Bot, ItemDetails, Prisma, Trade, TradeRole, TradeStatus, User } from '@bloxswaps/database';
-import Decimal from 'decimal.js';
+import {
+  BadRequestException,
+  Injectable,
+  InternalServerErrorException,
+  NotFoundException,
+} from '@nestjs/common';
 import { subSeconds } from 'date-fns';
 import { TRADE_VALIDITY_TIMEOUT } from 'src/constants/trade.constants';
 import { PricedItemDetails, TradeMap, TradeMapEntry } from 'src/common/types/trade.types';
+import { UserService } from '../user/user.service';
+import { Decimal } from 'decimal.js';
 
 @Injectable()
 export class TradeService {
-  constructor(private prisma: PrismaService) {}
+  constructor(
+    private prisma: PrismaService,
+    private userService: UserService
+  ) {}
 
   /**
    * Get the item details and most recent price for the given item ids
@@ -53,7 +62,7 @@ export class TradeService {
    * its item details attached
    */
   private mapTradeItems(
-    tradeItems: TradeItemDto[],
+    tradeItems: TradeItemRequestDto[],
     itemDetails: PricedItemDetails[]
   ): TradeMapEntry[] {
     return tradeItems.map((tradeItem) => {
@@ -97,26 +106,6 @@ export class TradeService {
         accumulator.plus(itemDetails.prices[0][price].times(quantity)),
       new Decimal(0)
     );
-  }
-
-  /**
-   * Get a user's site balance
-   */
-  private async getUserSiteBalance(userId: string) {
-    try {
-      const user = await this.prisma.user.findUniqueOrThrow({
-        where: {
-          id: userId,
-        },
-        select: {
-          siteBalance: true,
-        },
-      });
-
-      return user.siteBalance;
-    } catch {
-      throw new InternalServerErrorException('Could not get user site balance');
-    }
   }
 
   /**
@@ -174,6 +163,9 @@ export class TradeService {
               },
             },
           },
+          include: {
+            items: true,
+          },
         }),
 
         // Get the bot for the user to trade with
@@ -181,7 +173,7 @@ export class TradeService {
       ]);
 
       return {
-        trade: transactionResults.at(-2) as Trade,
+        trade: transactionResults.at(-2) as Prisma.TradeGetPayload<{ include: { items: true } }>,
         tradeBot: transactionResults.at(-1) as Bot,
       };
     } catch {
@@ -251,7 +243,7 @@ export class TradeService {
     const netTradeValue = giveItemsValue.minus(receiveItemsValue);
 
     // Get the user's site balance
-    const siteBalance = await this.getUserSiteBalance(userId);
+    const siteBalance = await this.userService.getUserSiteBalance(userId);
     const siteBalanceAfterTrade = siteBalance.plus(netTradeValue);
 
     // If they can't pay for the trade
@@ -264,7 +256,7 @@ export class TradeService {
     // Otherwise, they can pay for the trade - we're on
     const { trade, tradeBot } = await this.trade(tradeMap, userId);
 
-    return new TradeResponseDto(trade, tradeBot);
+    return new TradeBotResponseDto(trade, tradeBot);
   }
 
   /**
@@ -348,7 +340,51 @@ export class TradeService {
         },
       });
     } catch (e) {
-      throw new BadRequestException('Could not get trade details');
+      console.log({ e });
+      throw new BadRequestException('Could not find trade');
+    }
+  }
+
+  /**
+   * Get active trade for a given user
+   */
+  async getActiveTrade(userId: User['id']) {
+    const trade = await this.prisma.trade.findFirst({
+      where: {
+        userId,
+        status: TradeStatus.IN_PROGRESS,
+        createdAt: {
+          gt: subSeconds(new Date(), TRADE_VALIDITY_TIMEOUT),
+        },
+      },
+      include: {
+        items: true,
+      },
+    });
+    if (!trade) {
+      throw new NotFoundException('Invalid trade');
+    }
+
+    const tradeBot = await this.getBotForTrade();
+
+    return new TradeBotResponseDto(trade, tradeBot);
+  }
+
+  /**
+   * Get a bot for a trade
+   */
+  async getBotForTrade() {
+    try {
+      return await this.prisma.bot.findFirstOrThrow({
+        select: {
+          name: true,
+          id: true,
+          linkCode: true,
+          image: true,
+        },
+      });
+    } catch (e) {
+      throw new InternalServerErrorException('No bots available to trade with');
     }
   }
 }

@@ -14,12 +14,10 @@
       ],
       "@web/*": [
         "*"
-      ],
-      "@packages/database/*": [
-        "../../packages/database/src/*"
       ]
     },
-    "strictNullChecks": true
+    "strictNullChecks": true,
+    "skipLibCheck": true
   },
   "include": [
     "**/*.ts",

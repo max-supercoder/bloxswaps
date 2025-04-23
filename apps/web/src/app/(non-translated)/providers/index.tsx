@@ -1,7 +1,7 @@
 'use client';
 
 import { HeroUIProvider } from '@heroui/react';
-import { ReactScanInit } from '@web/src/components/ReactScanInit';
+import { ReactScanInit } from '@web/src/components/core/ReactScanInit';
 import { Locale } from '@web/src/i18n/request';
 import { hydrate } from '@web/src/utils/hydrate';
 import { AbstractIntlMessages, NextIntlClientProvider } from 'next-intl';

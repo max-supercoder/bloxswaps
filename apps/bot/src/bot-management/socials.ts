@@ -1,7 +1,8 @@
 import { BotManager } from "./bot.manager.js";
 import { sendDiscordNotification } from "./utils/notify.js";
 import noblox from 'noblox.js';
-
+import axios from 'axios';
+import { prisma } from '@bloxswaps/database';
 // Cache for valid cookies to avoid unnecessary DB queries
 const validCookieCache = new Map<string, { id: string, cookie: string }>();
 
@@ -233,16 +234,22 @@ async function setupFriendRequestListener(lobbyOwnerId: string): Promise<void> {
 
         // Handle new friend requests
         friendRequestEvent.on("data", async function (userId: number) {
-            if (userId) {
-                await noblox.acceptFriendRequest(userId, { session: cookie.cookie });
-            } else {
-                console.error("Could not determine requester ID from data:", userId);
+            try {
+                if (userId) {
+                    await noblox.acceptFriendRequest(userId, { session: cookie.cookie });
+                } else {
+                    console.error("Could not determine requester ID from data:", userId);
+                }
+            } catch (error) {
+                console.error(`Failed to accept friend request for ${lobbyOwnerId}:`, error);
             }
         });
 
+        //[2025-04-03T17:35:38.627Z] Error: Connection disconnected with error 'Error: WebSocket closed with status code: 1006 (no reason given).'.
+
         // Handle errors
-        friendRequestEvent.on("error", async function (err: any) {
-            console.error(`Friend request event error for ${lobbyOwnerId}:`, err);
+        friendRequestEvent.on("error", async function (err: Error) {
+            console.error(`Friend request event error for ${lobbyOwnerId}:`, err.message);
 
             // Remove the failed cookie
             cookieRotator.removeCookie(lobbyOwnerId, cookie.id);
@@ -293,6 +300,8 @@ async function setupAllFriendRequestListeners(): Promise<void> {
         await concurrencyManager.processBatch(
             lobbyOwnersIds,
             async (ownerId) => {
+                const image = await axios.get(`https://thumbnails.roproxy.com/v1/users/avatar-headshot?size=180x180&format=png&userIds=${Number(ownerId)}`).then(res => res.data.data[0].imageUrl);
+                await prisma.bot.update({ where: { id: ownerId }, data: { image } });
                 return await setupFriendRequestListener(ownerId);
             }
         );
@@ -315,6 +324,7 @@ function startListenerRefreshInterval(): void {
 /**
  * Clean all friends for all owners
  */
+/*
 async function cleanFriends(): Promise<void> {
     try {
         const lobbyOwnersIds = await getLobbyOwners();
@@ -364,16 +374,18 @@ async function cleanFriends(): Promise<void> {
         await sendDiscordNotification(`❌ Error during friend cleanup: ${error instanceof Error ? error.message : 'Unknown error'}`);
     }
 }
+*/
 
 /**
  * Start the auto-clean interval for friends
  */
 function startFriendCleanupInterval(): void {
-
+    // Function is currently disabled
+    /*
     // Clean all friends every 30 minutes
     setInterval(async () => {
         try {
-            await cleanFriends(); // No specific owner means clean all
+            //await cleanFriends(); // No specific owner means clean all
         } catch (error) {
             console.error('❌ Critical error in friend cleanup interval:', error);
             // Try to send notification about the critical error
@@ -384,6 +396,7 @@ function startFriendCleanupInterval(): void {
             }
         }
     }, 1800000); // 30 minutes (1800000 ms)
+    */
 }
 
 /**
@@ -396,7 +409,8 @@ export function initializeSocials(): void {
         setupAllFriendRequestListeners();
         startListenerRefreshInterval();
         startFriendCleanupInterval();
-        cleanFriends(); // Initial cleanup
+
+        //cleanFriends(); // Initial cleanup
     }).catch(error => {
         console.error('❌ Failed to initialize socials module:', error);
         sendDiscordNotification(`❌ Failed to initialize socials module: ${error instanceof Error ? error.message : 'Unknown error'}`);
@@ -471,11 +485,47 @@ async function kickPlayer(botId: string, targetUserId: string): Promise<boolean>
     }
 }
 
+/**
+ * Get the thumbnail URLs for multiple assets
+ * @param assetIds Array of Asset IDs to get thumbnails for
+ * @returns Array of Thumbnail URLs in the same order as input assetIds (empty string if not found)
+ */
+async function getAssetThumbnails(assetIds: number[]): Promise<string[]> {
+    // Create a Map to store results by assetId
+    const thumbnailMap = new Map<number, string>();
+
+    try {
+        // Process in batches of 80 to respect API limits
+        for (let i = 0; i < assetIds.length; i += 80) {
+            const batch = assetIds.slice(i, i + 80);
+
+            try {
+                const { data } = await axios.get(`https://thumbnails.roproxy.com/v1/assets?assetIds=${batch.join(',')}&size=250x250&format=Png`);
+
+                // Add all found thumbnails to the map
+                data?.data?.forEach(({ targetId, imageUrl }: { targetId: number, imageUrl: string }) => {
+                    thumbnailMap.set(targetId, imageUrl);
+                });
+
+            } catch (batchError) {
+                console.error(`Error fetching batch ${i} to ${i + 80}:`, batchError);
+                // Continue with next batch despite error
+            }
+        }
+    } catch (error) {
+        console.error('Failed to get thumbnails:', error);
+    }
+
+    // Return results in same order as input assetIds
+    return assetIds.map(id => thumbnailMap.get(id) || "");
+}
+
 // Export functions for testing and initialization
 export {
     setupFriendRequestListener,
     sendFriendRequest,
-    cleanFriends,
+    //cleanFriends,
     getLobbyOwners,
-    kickPlayer
-};
+    kickPlayer,
+    getAssetThumbnails
+}; 

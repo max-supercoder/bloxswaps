@@ -1,6 +1,6 @@
 'use client';
 
-import { Chip } from '@heroui/react';
+import { Chip, cn } from '@heroui/react';
 import BlockContent from '@sanity/block-content-to-react';
 import sanity from '@web/lib/sanity';
 import urlFor from '@web/lib/sanity/image-url';
@@ -8,7 +8,6 @@ import urlFor from '@web/lib/sanity/image-url';
 // @ts-ignore
 import serializers from '@web/src/components/blogs/Serializers';
 import { BlogInterface } from '@web/src/types/sanity';
-import clsx from 'clsx';
 import dayjs from 'dayjs';
 import Image from 'next/image';
 
@@ -42,7 +41,7 @@ const Client = ({ blog }: { blog: BlogInterface; similarPosts: BlogInterface[] }
           )}
           <div className="flex h-full flex-col">
             <h1 className="h0 max-md:h2 gradient-text bg-redG text-ellipsis">{blog.title}</h1>
-            <p className={clsx('p text-foreground mt-4', 'text-[18px]')}>{blog.short}</p>
+            <p className={cn('p text-foreground mt-4', 'text-[18px]')}>{blog.short}</p>
             <div className="mt-auto flex flex-wrap items-center justify-between gap-2 pt-4">
               <div className="flex gap-2">
                 {blog.tags?.map((tag, key) => (

@@ -1,9 +1,9 @@
 'use client';
 
 import Providers from '@web/src/app/(non-translated)/providers';
-import Analytics from '@web/src/components/analytics';
-import Header from '@web/src/components/header';
+import Header from '@web/src/components/layout/header';
 import { AbstractIntlMessages } from 'next-intl';
+import { GoogleAnalytics } from 'nextjs-google-analytics';
 import { SWRConfig } from 'swr';
 
 interface Props {
@@ -15,7 +15,7 @@ export default function RootLayout({ children, messages }: Props) {
   return (
     <SWRConfig value={{ errorRetryCount: 3 }}>
       <head>
-        <Analytics />
+        <GoogleAnalytics trackPageViews gaMeasurementId="G-XXXX" strategy="lazyOnload" />;
         <meta charSet="utf-8" />
         <meta content="width=device-width" name="viewport" />
         <link href="/favicon/apple-touch-icon.png" rel="apple-touch-icon" sizes="180x180" />

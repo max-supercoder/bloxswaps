@@ -1,3 +1,5 @@
+import { AuthenticatedSession } from '@api/src/common/types/session.types';
+import { CreateTradeDto, TradeBotResponseDto, TradeResponseDto } from '@bloxswaps/dto';
 import {
   Body,
   Controller,
@@ -6,23 +8,21 @@ import {
   Param,
   Post,
   SerializeOptions,
+  Session,
   ValidationPipe,
 } from '@nestjs/common';
 import { TradeService } from './trade.service';
-import { TradeResponseDto, CreateTradeDto } from '@bloxswaps/dto';
-import { Session } from '@nestjs/common';
-import { AuthenticatedSession } from 'src/common/types/session.types';
 
 @Controller('trades')
 export class TradeController {
   constructor(private tradeService: TradeService) {}
 
   @Post()
-  @SerializeOptions({ type: TradeResponseDto })
+  @SerializeOptions({ type: TradeBotResponseDto })
   async createTrade(
     @Body(new ValidationPipe()) args: CreateTradeDto,
     @Session() session: AuthenticatedSession
-  ) {
+  ): Promise<TradeBotResponseDto> {
     return await this.tradeService.createTrade(args, session.user.id);
   }
 
@@ -31,8 +31,18 @@ export class TradeController {
     return await this.tradeService.cancelOngoingTrades(session.user.id);
   }
 
+  @Get()
+  @SerializeOptions({ type: TradeBotResponseDto })
+  async getActiveTrade(@Session() session: AuthenticatedSession): Promise<TradeBotResponseDto> {
+    return await this.tradeService.getActiveTrade(session.user.id);
+  }
+
   @Get(':tradeId')
-  async getUserTrade(@Param('tradeId') tradeId: string, @Session() session: AuthenticatedSession) {
-    return await this.tradeService.getUserTrade(Number(tradeId), session.user.id);
+  @SerializeOptions({ type: TradeResponseDto })
+  async getUserTrade(
+    @Param('tradeId') tradeId: string,
+    @Session() session: AuthenticatedSession
+  ): Promise<TradeResponseDto> {
+    return await this.tradeService.getUserTrade(tradeId, session.user.id);
   }
 }

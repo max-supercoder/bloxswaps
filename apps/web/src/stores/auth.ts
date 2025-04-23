@@ -1,31 +1,33 @@
-import { Role } from '@packages/database/index';
+import { Decimal } from 'decimal.js';
 import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
-import api from '../lib/api';
+import api, { getUserBalance } from '../lib/api';
+import { fetchRobloxAvatar } from '../utils/roblox';
 
-interface User {
+interface IUser {
   id: string;
-  robloxUsername?: string;
-  robloxDisplayName?: string;
-  robloxUserId?: string;
-  roles?: Role[];
-}
-
-interface IUser extends User {
-  balance: number;
+  robloxUsername: string;
+  robloxDisplayName: string;
+  robloxUserId: string;
+  roles: string[];
   avatar: string;
+  siteBalance: Decimal;
 }
 
 interface AuthState {
+  isLoginModalOpen: boolean;
+  openLoginModal: () => void;
+  closeLoginModal: () => void;
   user: IUser | null;
   isLoading: boolean;
   isAuthenticated: boolean;
   error: string | null;
   passphrase: string | null;
+  isPassphraseLoading: boolean;
   getPassphrase: (username: string) => Promise<string>;
   verifyLogin: (username: string) => Promise<boolean>;
   logout: () => Promise<void>;
-  setUser: (user: User | null) => void;
+  setUser: (user: Omit<IUser, 'avatar'> | null) => void;
   clearUser: () => void;
   fetchAvatar: () => Promise<void>;
   setLoading: (isLoading: boolean) => void;
@@ -37,32 +39,18 @@ interface AuthState {
   }) => Promise<boolean>;
 }
 
-const fetchRobloxAvatar = async (userId: string): Promise<string> => {
-  if (!userId) return '';
-
-  try {
-    const response = await fetch(`/api/roblox/avatar/${userId}`);
-
-    if (response.ok) {
-      const data = await response.json();
-      return data.imageUrl || '';
-    }
-  } catch (error) {
-    return '';
-  }
-
-  return '';
-};
-
 export const useAuthStore = create<AuthState>()(
   persist(
     (set, get) => ({
+      isLoginModalOpen: false,
+      openLoginModal: () => set({ isLoginModalOpen: true }),
+      closeLoginModal: () => set({ isLoginModalOpen: false }),
       user: null,
       isLoading: true,
       isAuthenticated: false,
       error: null,
       passphrase: null,
-
+      isPassphraseLoading: false,
       setUser: async (user) => {
         if (user) {
           let avatarUrl = '';
@@ -70,12 +58,7 @@ export const useAuthStore = create<AuthState>()(
 
           if (user.robloxUserId) {
             try {
-              const response = await fetch(`/api/roblox/avatar/${user.robloxUserId}`);
-
-              if (response.ok) {
-                const data = await response.json();
-                avatarUrl = data.imageUrl || '';
-              }
+              avatarUrl = await fetchRobloxAvatar(user.robloxUserId);
             } catch (error) {
               // Silent fail
             }
@@ -85,7 +68,7 @@ export const useAuthStore = create<AuthState>()(
             ...user,
             robloxUsername: robloxUsername,
             robloxDisplayName: user.robloxDisplayName || robloxUsername,
-            balance: 0,
+            siteBalance: user.siteBalance,
             avatar: avatarUrl,
           };
 
@@ -105,7 +88,7 @@ export const useAuthStore = create<AuthState>()(
 
       getPassphrase: async (username: string) => {
         try {
-          set({ isLoading: true, error: null, passphrase: null });
+          set({ isPassphraseLoading: true, error: null, passphrase: null });
           const response = await api.post('/auth/passphrase', { username });
 
           const passphraseValue = response.data.data?.passphrase || response.data.passphrase;
@@ -114,13 +97,13 @@ export const useAuthStore = create<AuthState>()(
             throw new Error('No passphrase received from server');
           }
 
-          set({ passphrase: passphraseValue });
+          set({ isPassphraseLoading: false, passphrase: passphraseValue });
           return passphraseValue;
         } catch (error: any) {
           set({ error: error.response?.data?.message || 'Failed to get passphrase' });
           throw error;
         } finally {
-          set({ isLoading: false });
+          set({ isPassphraseLoading: false });
         }
       },
 
@@ -128,15 +111,17 @@ export const useAuthStore = create<AuthState>()(
         try {
           set({ isLoading: true, error: null });
           const response = await api.post('/auth/login', { username });
+          const balance = await getUserBalance();
 
           const userData = response.data.data.user || {};
+
           const user: IUser = {
-            id: userData.id || `user_${Date.now()}`,
+            id: userData.id,
             robloxUsername: username,
             robloxDisplayName: username,
-            robloxUserId: userData.robloxUserId || '',
+            robloxUserId: userData.robloxUserId,
             roles: userData.roles || [],
-            balance: 0,
+            siteBalance: balance ?? new Decimal(0),
             avatar: '',
           };
 
@@ -172,11 +157,7 @@ export const useAuthStore = create<AuthState>()(
         try {
           set({ isLoading: true, error: null });
           await api.post('/auth/logout');
-          set({
-            user: null,
-            isAuthenticated: false,
-            passphrase: null,
-          });
+          get().clearUser();
         } catch (error: any) {
           set({ error: error.response?.data?.message || 'Logout failed' });
         } finally {

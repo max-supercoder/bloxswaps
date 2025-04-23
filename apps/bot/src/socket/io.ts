@@ -71,10 +71,9 @@ export class IOManager {
             socket.on('update_item_details', async () => {
                 await inventoryHandler.updateItemDetails();
             });
-
-            socket.on('inventory_request', async (userId: string) => {
-                await inventoryHandler.inventoryRequest(userId);
-            });
+            // socket.on('inventory_request', async (userId: string) => {
+            //     await inventoryHandler.inventoryRequest(userId);
+            // });
 
 
             socket.on('update_bot_inventory', async (botId: string) => {

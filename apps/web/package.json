@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
-    "dev": "next dev",
+    "dev": "next dev  --turbopack",
     "postinstall": "cd ../../packages/database && pnpm run db:generate",
     "build": "cd ../../packages/database && pnpm run db:generate && cd ../../apps/web && next build",
     "start": "next start",
@@ -19,6 +19,8 @@
     "scan": "cross-env NEXT_PUBLIC_REACT_SCAN=true next dev & npx react-scan@latest localhost:3000"
   },
   "dependencies": {
+    "@bloxswaps/database": "workspace:^",
+    "@bloxswaps/dto": "workspace:^",
     "@heroui/react": "2.7.5",
     "@heroui/system": "2.4.12",
     "@heroui/theme": "2.4.12",
@@ -33,9 +35,9 @@
     "@t3-oss/env-nextjs": "^0.9.2",
     "@tanstack/react-query": "4",
     "axios": "^1.7.7",
-    "clsx": "^1.2.1",
     "cookies-next": "^4.3.0",
     "dayjs": "^1.11.13",
+    "decimal.js": "^10.5.0",
     "framer-motion": "^11.11.9",
     "lucide-react": "^0.260.0",
     "next": "15.2.4",
@@ -54,7 +56,6 @@
     "recharts": "^2.15.1",
     "socket.io-client": "^4.7.4",
     "swr": "^2.2.5",
-    "tailwind-merge": "^1.14.0",
     "tailwindcss-animate": "^1.0.7",
     "tippy.js": "^6.3.7",
     "zod": "^3.23.8",

@@ -1,11 +1,13 @@
-import { InventoryRequest } from '@bloxswaps/database';
 import { Expose } from 'class-transformer';
 
-export class InventoryRequestResponseDto implements Partial<InventoryRequest> {
+@Expose()
+export class InventoryRequestResponseDto {
   @Expose()
-  id: InventoryRequest['id'];
+  id: string;
+
   @Expose()
-  createdAt: InventoryRequest['createdAt'];
+  createdAt: Date;
+
   @Expose()
-  completedAt: InventoryRequest['completedAt'];
+  completedAt: Date | null;
 }

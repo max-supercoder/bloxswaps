@@ -1,12 +1,12 @@
-import { Injectable } from '@nestjs/common';
-import { PrismaService } from '../prisma/prisma.service';
-import { Cron } from '@nestjs/schedule';
 import {
   CLEANUP_INTERVAL_CRON_EXPRESSION,
   TRADE_VALIDITY_TIMEOUT,
-} from 'src/constants/trade.constants';
+} from '@api/src/constants/trade.constants';
 import { TradeStatus } from '@bloxswaps/database';
+import { Injectable } from '@nestjs/common';
+import { Cron } from '@nestjs/schedule';
 import { subSeconds } from 'date-fns';
+import { PrismaService } from '../prisma/prisma.service';
 import { TradeService } from './trade.service';
 
 @Injectable()

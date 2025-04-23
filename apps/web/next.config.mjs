@@ -24,12 +24,13 @@ const config = withPlugins(
       externalDir: true,
       optimizeCss: true,
       viewTransition: true,
+      optimizePackageImports: ['@heroui/react'],
     },
-    transpilePackages: ['@packages/database'],
+    transpilePackages: ['@bloxswaps/database', '@bloxswaps/dto'],
     images: {
       remotePatterns: [
         { protocol: 'https', hostname: 'cdn.sanity.io' },
-        { protocol: 'https', hostname: 'tr.rbxcdn.com' },
+        { protocol: 'https', hostname: '*.rbxcdn.com' },
       ],
     },
 

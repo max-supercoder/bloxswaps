@@ -1,20 +1,19 @@
 import LocaleParams from '@web/src/@types/locale-params';
 import Providers from '@web/src/app/(translated)/[locale]/providers';
-import Analytics from '@web/src/components/analytics';
-import Header from '@web/src/components/header';
+import Header from '@web/src/components/layout/header';
 import { Locale } from '@web/src/i18n/request';
 import { routing } from '@web/src/i18n/routing';
 import generateSEO from '@web/src/utils/seo';
-import clsx from 'clsx';
 import { Metadata } from 'next';
 import { useMessages } from 'next-intl';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { Rubik } from 'next/font/google';
 import { notFound } from 'next/navigation';
 
+import { cn } from '@heroui/theme';
+import Footer from '@web/src/components/layout/footer';
 import '@web/src/styles/globals.css';
 import 'tippy.js/dist/tippy.css';
-
 export async function generateMetadata(props: LocaleParams): Promise<Metadata> {
   const params = await props.params;
   const { locale } = params;
@@ -58,15 +57,13 @@ const rubik = Rubik({
 
 function LayoutSync({ locale, children }: LayoutSyncProps) {
   const messages = useMessages();
-
   return (
     <Providers locale={locale as Locale} messages={messages}>
-      <div className="bg-black/90 relative h-screen w-full">
+      <div className="bg-black/90 relative min-h-[calc(100dvh-4rem)] w-full">
         <div className="relative h-full w-full">
           <Header />
-          <main className="h-[calc(100dvh-4rem)] lg:h-full md:min-h-[calc(100dvh-4rem)] w-full relative z-10 pt-16">
-            {children}
-          </main>
+          <main className="h-full w-full relative z-10 pt-16">{children}</main>
+          <Footer />
         </div>
       </div>
     </Providers>
@@ -99,11 +96,10 @@ export default async function Layout({
     return (
       <html
         suppressHydrationWarning
-        className={clsx(rubik.variable, 'font-sans', 'dark', 'subpixel-antialiased')}
+        className={cn(rubik.variable, 'font-sans', 'dark', 'subpixel-antialiased')}
         lang={locale}
       >
         <head>
-          <Analytics />
           <meta charSet="utf-8" />
           <meta content="width=device-width" name="viewport" />
           <link href="/favicon/apple-touch-icon.png" rel="apple-touch-icon" sizes="180x180" />

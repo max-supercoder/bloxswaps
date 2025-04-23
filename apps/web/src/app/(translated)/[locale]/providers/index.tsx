@@ -2,14 +2,18 @@
 
 import { HeroUIProvider } from '@heroui/react';
 import { hydrate, QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { ReactScanInit } from '@web/src/components/ReactScanInit';
+import { ReactScanInit } from '@web/src/components/core/ReactScanInit';
+import { GoogleAnalytics } from 'nextjs-google-analytics';
+
+import LoginModal from '@web/src/components/ui/modals/LoginModal';
 import { Locale } from '@web/src/i18n/request';
-import { AuthMiddleware } from '@web/src/middleware/auth';
+import { AuthMiddleware } from '@web/src/middleware/auth.middleware';
+import { useAuthStore } from '@web/src/stores/auth';
 import '@web/src/styles/toast.css';
 import { AbstractIntlMessages, NextIntlClientProvider } from 'next-intl';
 import { ThemeProvider as NextThemesProvider } from 'next-themes';
 import dynamic from 'next/dynamic';
-import { usePathname, useRouter } from 'next/navigation';
+import { useRouter } from 'next/navigation';
 import { useEffect } from 'react';
 import 'react-toastify/dist/ReactToastify.css';
 
@@ -27,8 +31,7 @@ const queryClient = new QueryClient();
 
 export default function Providers({ children, locale, messages }: ProvidersProps) {
   const router = useRouter();
-  const pathname = usePathname();
-
+  const { isLoginModalOpen, closeLoginModal } = useAuthStore();
   useEffect(() => {
     hydrate(queryClient, {
       onSuccess: () => {
@@ -40,6 +43,7 @@ export default function Providers({ children, locale, messages }: ProvidersProps
   return (
     <>
       <ReactScanInit />
+      <GoogleAnalytics trackPageViews gaMeasurementId="G-XXXX" strategy="lazyOnload" />
       <QueryClientProvider client={queryClient}>
         <NextIntlClientProvider
           locale={locale}
@@ -60,6 +64,9 @@ export default function Providers({ children, locale, messages }: ProvidersProps
           </HeroUIProvider>
         </NextIntlClientProvider>
       </QueryClientProvider>
+      {/* Login Modal */}
+      <LoginModal isOpen={isLoginModalOpen} onClose={closeLoginModal} />
+
       <ToastContainer
         closeOnClick
         draggable

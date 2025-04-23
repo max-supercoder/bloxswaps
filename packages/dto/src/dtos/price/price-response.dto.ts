@@ -6,9 +6,11 @@ export class PriceResponseDto {
   @Expose()
   @DecimalTransform()
   sellPrice: Decimal;
+
   @Expose()
   @DecimalTransform()
   marketPrice: Decimal;
+
   @Expose()
   @DecimalTransform()
   buyPrice: Decimal;

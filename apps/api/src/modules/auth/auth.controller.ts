@@ -1,19 +1,19 @@
+import { PartialSession } from '@api/src/common/types/session.types';
+import { SESSION_COOKIE_NAME } from '@api/src/constants/auth.constants';
 import {
   BadRequestException,
   Body,
   Controller,
   Get,
   Post,
-  Session,
   Res,
-  ValidationPipe,
   SerializeOptions,
+  Session,
+  ValidationPipe,
 } from '@nestjs/common';
+import type { Response } from 'express';
 import { AuthService } from './auth.service';
 import { Public } from './public.decorator';
-import type { Response } from 'express';
-import { SESSION_COOKIE_NAME } from 'src/constants/auth.constants';
-import { PartialSession } from 'src/common/types/session.types';
 import { UsernameDto, SessionResponseDto } from '@bloxswaps/dto';
 
 @Controller('auth')

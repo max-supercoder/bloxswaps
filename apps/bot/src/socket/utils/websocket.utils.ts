@@ -1,7 +1,7 @@
-import { WebSocket, type RawData } from 'ws';
-import { BotWebSocket } from '../../types/connection.types.js';
+import * as WebSocket from 'ws';
 import { BotManager } from '../../bot-management/bot.manager.js';
-import { Bot } from '../../types/structure.types.js';
+import { BotWebSocket } from '../../types/connection.types.js';
+import { Bot } from '@bloxswaps/database';
 
 // WebSocket connection manager to avoid repetitive parameter passing
 export class WebSocketManager {
@@ -83,7 +83,7 @@ export class WebSocketManager {
     }
 
     try {
-      if (ws.readyState === WebSocket.OPEN) {
+      if (ws.readyState === WebSocket.WebSocket.OPEN) {
         const message = {
           type,
           timestamp: Date.now(),
@@ -110,7 +110,7 @@ export const sendMessage = (botId: string, type: string, data: Record<string, un
   return wsManager.sendMessage(botId, type, data);
 };
 
-export const validateMessage = (ws: WebSocket | BotWebSocket, rawData: RawData) => {
+export const validateMessage = (ws: WebSocket | BotWebSocket, rawData: WebSocket.RawData) => {
   try {
     // Parse the message
     const messageStr = Buffer.from(rawData.toString()).toString('utf-8');
