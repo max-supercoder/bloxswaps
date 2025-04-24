@@ -175,20 +175,10 @@ export const tradeService = {
     try {
       const { tradeId, status, userId } = TradeCompleteSchema.parse(data);
 
-      // Update the trade status
-      await prisma.trade.update({
-        where: { id: tradeId },
-        data: { status }
-      });
-
       // Get the trade with its items
       const trade = await tradeService.getTradeById(tradeId);
       const giveItems = trade?.items.filter((item: any) => item.tradeRole === TradeRole.GIVE);
       const receiveItems = trade?.items.filter((item: any) => item.tradeRole === TradeRole.RECEIVE);
-      if (!trade) {
-        throw new Error(`Trade with ID ${tradeId} not found`);
-      }
-
       // Process trade based on status
       if (status === TradeStatus.COMPLETED) {
         // Get the user
@@ -212,25 +202,23 @@ export const tradeService = {
         // Update the user's balance
         await userService.updateUserBalance(user.id, newBalance);
 
-        // Map items for inventory update
-        const giveItemsForInventory = giveItems?.map((item: any) => ({
-          itemDetailsId: item.itemDetailsId,
-          quantity: item.quantity
-        }));
-
-        // Update item availability for given items
-        await inventoryService.updateItemAvailability(giveItemsForInventory || []);
-
-      } else if (status === TradeStatus.CANCELLED) {
-
         // Map items for inventory restoration
         const receiveItemsForInventory = receiveItems?.map((item: any) => ({
           itemDetailsId: item.itemDetailsId,
           quantity: item.quantity
         }));
+        // Update item availability for given items
+        await inventoryService.updateItemAvailability(tradeId, status, receiveItemsForInventory || []);
 
+      } else if (status === TradeStatus.CANCELLED) {
+
+        // Map items for inventory update
+        const giveItemsForInventory = giveItems?.map((item: any) => ({
+          itemDetailsId: item.itemDetailsId,
+          quantity: item.quantity
+        }));
         // Restore item availability
-        await inventoryService.updateItemAvailability(receiveItemsForInventory || []);
+        await inventoryService.updateItemAvailability(tradeId, status, giveItemsForInventory || []);
       }
 
       return { success: true };
