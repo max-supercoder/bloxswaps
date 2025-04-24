@@ -5,9 +5,11 @@ import MidFilters from '@web/src/components/trade/filters/MidFilters';
 import ReceiveTrade from '@web/src/components/trade/grids/ReceiveTrade';
 import SendTrade from '@web/src/components/trade/grids/SendTrade';
 import MobileStartTradeButton from '@web/src/components/trade/MobileStartTradeButton';
+import MobileTradeBottomNav from '@web/src/components/trade/MobileTradeBottomNav';
 import TradeTabs from '@web/src/components/trade/MobileTradeTabs';
 import CartModal from '@web/src/components/trade/modals/CartModal';
-import StartTradeModal from '@web/src/components/trade/modals/StartTradeModal';
+import JoinTradeLobbyModal from '@web/src/components/trade/modals/JoinTradeLobbyModal';
+import ViewTradeModal from '@web/src/components/trade/modals/ViewTradeModal';
 import { useFetchUserInventory } from '@web/src/hooks/useInventory';
 import { useInventoryRequestPolling } from '@web/src/hooks/useInventoryRequestPolling';
 import { useIsMobile } from '@web/src/hooks/useIsMobile';
@@ -19,7 +21,7 @@ import { useProductsStore } from '@web/src/stores/products';
 import { useTradeStore } from '@web/src/stores/trade';
 import { renderToast } from '@web/src/utils/toast/renderError';
 import { isAxiosError } from 'axios';
-import React, { Suspense, useCallback, useEffect } from 'react';
+import React, { useCallback, useEffect } from 'react';
 
 interface ClientProps {
   items: InventoryItem[];
@@ -51,15 +53,21 @@ export default function Client(props: ClientProps) {
   }, [items, setAllReceiveItems, setAllItems]);
 
   const {
-    isOpen: isSendItemsModalOpen,
-    onOpen: onSendItemsModalOpen,
-    onClose: onSendItemsModalClose,
+    isOpen: isJoinTradeLobbyModalOpen,
+    onOpen: onJoinTradeLobbyModalOpen,
+    onClose: onJoinTradeLobbyModalClose,
   } = useDisclosure();
 
   const {
     isOpen: isCartModalOpen,
     onOpen: onCartModalOpen,
     onClose: onCartModalClose,
+  } = useDisclosure();
+
+  const {
+    isOpen: isViewTradeModalOpen,
+    onOpen: onViewTradeModalOpen,
+    onClose: onViewTradeModalClose,
   } = useDisclosure();
 
   const { isAuthenticated } = useAuthStore();
@@ -110,7 +118,7 @@ export default function Client(props: ClientProps) {
       });
       setActiveBot(responseData.bot);
 
-      onSendItemsModalOpen();
+      onJoinTradeLobbyModalOpen();
     },
     (error) => {
       // On error
@@ -166,15 +174,10 @@ export default function Client(props: ClientProps) {
         {/* Add a loading indicator */}
         <TradeTabs />
         {/* Render modals if needed */}
-        <MobileStartTradeButton onPress={onCartModalOpen} />
+        {!activeTrade && <MobileStartTradeButton openCartModal={onCartModalOpen} />}
+
         {isMobile && (
           <>
-            {/* Keep modals outside Suspense if they need to be ready immediately, or lazy load them too */}
-            <StartTradeModal
-              isDrawerOpened={isSendItemsModalOpen}
-              onClose={onSendItemsModalClose}
-              onOpenChange={onSendItemsModalOpen}
-            />
             {isCartModalOpen && (
               <CartModal
                 isOpen={isCartModalOpen}
@@ -184,26 +187,49 @@ export default function Client(props: ClientProps) {
                 onStartTrade={onStartTrade}
               />
             )}
+            {isViewTradeModalOpen && (
+              <ViewTradeModal
+                isOpen={isViewTradeModalOpen}
+                receiveItems={selectedReceiveItems}
+                sendItems={selectedSendItems}
+                onClose={onViewTradeModalClose}
+              />
+            )}
           </>
+        )}
+        {/* Active Trade Bottom Navigation for Mobile */}
+        {activeTrade && (
+          <MobileTradeBottomNav
+            isCancelLoading={isCancelTradeLoading}
+            itemCount={selectedReceiveItems.length + selectedSendItems.length}
+            onCancelTrade={onCancelTrade}
+            onJoinTrade={onJoinTradeLobbyModalOpen}
+            onViewTrade={onViewTradeModalOpen}
+          />
         )}
       </div>
 
       {/* Desktop View */}
       {!isMobile && (
         <div className="hidden min-[912px]:grid min-[912px]:grid-cols-[1fr_260px_1fr] gap-5 justify-center h-full px-4 ">
-          <Suspense fallback={<div>Loading Desktop UI...</div>}>
-            {/* Add a loading indicator */}
-            <SendTrade />
-            {React.createElement(MidFilters, {
-              onStartTrade: onStartTrade,
-              startTradeLoading: isCreateTradeLoading,
-              onCancelTrade: onCancelTrade,
-              cancelTradeLoading: isCancelTradeLoading,
-            })}
-            <ReceiveTrade />
-          </Suspense>
+          {/* Add a loading indicator */}
+          <SendTrade />
+          {React.createElement(MidFilters, {
+            onJoinTradeLobbyModalOpen: onJoinTradeLobbyModalOpen,
+            onStartTrade: onStartTrade,
+            startTradeLoading: isCreateTradeLoading,
+            onCancelTrade: onCancelTrade,
+            cancelTradeLoading: isCancelTradeLoading,
+          })}
+          <ReceiveTrade />
         </div>
       )}
+      {/* Render JoinTradeLobbyModal outside conditional rendering so it's available for both mobile and desktop */}
+      <JoinTradeLobbyModal
+        isDrawerOpened={isJoinTradeLobbyModalOpen}
+        onClose={onJoinTradeLobbyModalClose}
+        onOpenChange={onJoinTradeLobbyModalOpen}
+      />
     </div>
   );
 }

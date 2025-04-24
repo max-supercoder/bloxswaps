@@ -16,17 +16,17 @@ const Counter = function Counter({
   const formattedValue = isItemCount ? value.toFixed(0) : value.toFixed(2);
 
   return (
-    <div className={cn('max-w-[50px] min-w-8', isRight ? 'text-right' : 'text-left')}>
+    <div className={cn('max-w-[60px] min-w-8', isRight ? 'text-right' : 'text-left')}>
       {formattedValue}
     </div>
   );
 };
 
 interface MobileTradeButtonProps {
-  onPress: () => void;
+  openCartModal: () => void;
 }
 
-const MobileTradeButton: React.FC<MobileTradeButtonProps> = ({ onPress }) => {
+const MobileTradeButton: React.FC<MobileTradeButtonProps> = ({ openCartModal }) => {
   const { selectedSendItems, selectedReceiveItems } = useProductsStore();
 
   const totalSendValue = useMemo(() => {
@@ -56,7 +56,7 @@ const MobileTradeButton: React.FC<MobileTradeButtonProps> = ({ onPress }) => {
       <button
         className="mb-2 bg-btn-grad w-full shadow-md shadow-black/50 rounded-md h-14 overflow-visible relative"
         type="button"
-        onClick={onPress}
+        onClick={openCartModal}
       >
         <div className="flex justify-between items-center w-full h-full font-[inherit] py-1 px-2">
           <div className="flex flex-col items-start text-xs">

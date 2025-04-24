@@ -1,0 +1,350 @@
+import { Modal, ModalBody, ModalContent, ModalHeader } from '@heroui/react';
+import { useTradeCalculations } from '@web/src/hooks/useTradeCalculations';
+import { SelectableItem } from '@web/src/stores/products';
+import { useTradeStore } from '@web/src/stores/trade';
+import { getItemCardStylings } from '@web/src/utils/itemStyles';
+import Image from 'next/image';
+import { useEffect, useState } from 'react';
+import { IoArrowDown, IoArrowUp, IoChevronDown, IoChevronUp, IoClose } from 'react-icons/io5';
+import CoinIcon from '../../ui/icons/CoinIcon';
+
+interface ViewTradeModalProps {
+  isOpen: boolean;
+  onClose: () => void;
+  sendItems: SelectableItem[];
+  receiveItems: SelectableItem[];
+}
+
+const ViewTradeModal = ({ isOpen, onClose, sendItems, receiveItems }: ViewTradeModalProps) => {
+  const { activeTrade } = useTradeStore();
+  const [showSendItems, setShowSendItems] = useState(false);
+  const [showReceiveItems, setShowReceiveItems] = useState(false);
+
+  const {
+    siteBalance,
+    giveItemsValue,
+    receiveItemsValue,
+    netTradeValue,
+    siteBalanceAfterTrade,
+    amountNeeded,
+  } = useTradeCalculations();
+
+  useEffect(() => {
+    if (!activeTrade) {
+      onClose();
+    }
+  }, [activeTrade, onClose]);
+
+  // Sort items by value for preview
+  const sortedSendItems = [...sendItems].sort((a, b) => {
+    const aValue = Number(a.currentPrices?.buyPrice || 0);
+    const bValue = Number(b.currentPrices?.buyPrice || 0);
+    return bValue - aValue;
+  });
+
+  const sortedReceiveItems = [...receiveItems].sort((a, b) => {
+    const aValue = Number(a.currentPrices?.sellPrice || 0);
+    const bValue = Number(b.currentPrices?.sellPrice || 0);
+    return bValue - aValue;
+  });
+
+  return (
+    <Modal
+      hideCloseButton
+      backdrop="opaque"
+      isOpen={isOpen}
+      scrollBehavior="inside"
+      size="md"
+      onOpenChange={onClose}
+    >
+      <ModalContent className="bg-[#0C0E15] border border-[#EA384D]/20 text-white max-w-md w-full rounded-xl overflow-hidden shadow-2xl mx-auto">
+        <ModalHeader className="flex items-center justify-between border-b border-[#323951] pb-2">
+          <h3 className="text-xl font-bold text-white flex items-center gap-2">Trade Overview</h3>
+          <button
+            className="p-1.5 rounded-full hover:bg-[#1A1D26] transition-colors"
+            onClick={onClose}
+          >
+            <IoClose className="text-white/80" size={20} />
+          </button>
+        </ModalHeader>
+
+        <ModalBody className="p-0 w-full overflow-x-hidden pb-1">
+          {/* Main Stats Card */}
+          <div className="bg-gradient-to-r from-[#161A26]/90 to-[#1A1D26]/80 px-4 py-4 border-b border-[#323951]/50">
+            <div className="flex justify-between items-center mb-4">
+              <div className="flex flex-col">
+                <span className="text-xs text-gray-400">Current Balance</span>
+                <div className="flex items-center mt-1 gap-1">
+                  <CoinIcon />
+                  <span className="font-medium">{String(siteBalance)}</span>
+                </div>
+              </div>
+
+              <div className="flex flex-col items-end">
+                <span className="text-xs text-gray-400">After Trade</span>
+                <div className="flex items-center mt-1 gap-1">
+                  <CoinIcon />
+                  <span
+                    className={`font-medium ${Number(siteBalanceAfterTrade) >= Number(siteBalance) ? 'text-emerald-500' : 'text-white'}`}
+                  >
+                    {String(siteBalanceAfterTrade)}
+                  </span>
+                </div>
+              </div>
+            </div>
+
+            <div className="grid grid-cols-3 bg-[#0C0E15]/50 rounded-lg p-3 gap-2">
+              <div className="flex flex-col items-center">
+                <span className="text-xs text-emerald-500 font-medium">Send</span>
+                <div className="flex items-center mt-1">
+                  <CoinIcon />
+                  <span className="ml-1">{String(giveItemsValue)}</span>
+                </div>
+              </div>
+
+              <div className="flex flex-col items-center border-x border-[#323951]">
+                <span className="text-xs text-white font-medium">Net Value</span>
+                <div className="flex items-center mt-1">
+                  <CoinIcon />
+                  <span className="ml-1 font-bold">{String(netTradeValue)}</span>
+                  {Number(netTradeValue) >= 0 ? (
+                    <IoArrowUp className="text-emerald-500 ml-0.5" size={14} />
+                  ) : (
+                    <IoArrowDown className="text-[#EA384D] ml-0.5" size={14} />
+                  )}
+                </div>
+              </div>
+
+              <div className="flex flex-col items-center">
+                <span className="text-xs text-[#EA384D] font-medium">Receive</span>
+                <div className="flex items-center mt-1">
+                  <CoinIcon />
+                  <span className="ml-1">{String(receiveItemsValue)}</span>
+                </div>
+              </div>
+            </div>
+
+            {Number(amountNeeded) > 0 && (
+              <div className="mt-3 px-3 py-2 bg-[#EA384D]/10 border border-[#EA384D]/20 rounded-md flex items-center justify-between">
+                <span className="text-sm text-[#EA384D]">Additional coins needed:</span>
+                <div className="flex items-center">
+                  <CoinIcon />
+                  <span className="ml-1 text-white font-medium">{String(amountNeeded)}</span>
+                </div>
+              </div>
+            )}
+          </div>
+
+          {/* Items Sections */}
+          <div className="px-4 py-3">
+            {/* Send Items Section */}
+            <div className="mb-3 bg-[#161A26]/50 rounded-lg overflow-hidden">
+              <div
+                className="flex items-center justify-between p-2 border-b border-[#323951]/50 cursor-pointer"
+                onClick={() => setShowSendItems(!showSendItems)}
+              >
+                <div className="flex items-center">
+                  <h4 className="text-emerald-500 font-medium text-sm">YOU SEND</h4>
+                  <span className="ml-2 text-xs text-gray-400 px-1.5 py-0.5 rounded-full bg-[#0C0E15]/70">
+                    {sendItems.reduce((acc, item) => acc + item.selectedQuantity, 0)} items
+                  </span>
+                </div>
+                {showSendItems ? (
+                  <IoChevronUp className="text-gray-400" />
+                ) : (
+                  <IoChevronDown className="text-gray-400" />
+                )}
+              </div>
+
+              {!showSendItems ? (
+                <div className="p-2 flex overflow-x-auto gap-2 scrollbar-hide">
+                  {sortedSendItems.length > 0 ? (
+                    sortedSendItems
+                      .slice(0, 5)
+                      .map((item, idx) => (
+                        <ItemPreview key={`send-preview-${item.id}-${idx}`} item={item} />
+                      ))
+                  ) : (
+                    <div className="text-center py-2 text-gray-400 italic text-xs w-full">
+                      No items selected
+                    </div>
+                  )}
+                  {sortedSendItems.length > 5 && (
+                    <div className="min-w-[40px] flex items-center justify-center text-gray-400 font-medium rounded-md bg-[#0C0E15]/70">
+                      +{sortedSendItems.length - 5}
+                    </div>
+                  )}
+                </div>
+              ) : (
+                <div className="max-h-[200px] overflow-y-auto p-2 space-y-2">
+                  {sortedSendItems.length > 0 ? (
+                    sortedSendItems.map((item, idx) => (
+                      <TradeItemCard key={`send-${item.id}-${idx}`} item={item} type="send" />
+                    ))
+                  ) : (
+                    <div className="text-center py-4 text-gray-400 italic">No items selected</div>
+                  )}
+                </div>
+              )}
+            </div>
+
+            {/* Receive Items Section */}
+            <div className="mb-3 bg-[#161A26]/50 rounded-lg overflow-hidden">
+              <div
+                className="flex items-center justify-between p-2 border-b border-[#323951]/50 cursor-pointer"
+                onClick={() => setShowReceiveItems(!showReceiveItems)}
+              >
+                <div className="flex items-center">
+                  <h4 className="text-[#EA384D] font-medium text-sm">YOU RECEIVE</h4>
+                  <span className="ml-2 text-xs text-gray-400 px-1.5 py-0.5 rounded-full bg-[#0C0E15]/70">
+                    {receiveItems.reduce((acc, item) => acc + item.selectedQuantity, 0)} items
+                  </span>
+                </div>
+                {showReceiveItems ? (
+                  <IoChevronUp className="text-gray-400" />
+                ) : (
+                  <IoChevronDown className="text-gray-400" />
+                )}
+              </div>
+
+              {!showReceiveItems ? (
+                <div className="p-2 flex overflow-x-auto gap-2 scrollbar-hide">
+                  {sortedReceiveItems.length > 0 ? (
+                    sortedReceiveItems
+                      .slice(0, 5)
+                      .map((item, idx) => (
+                        <ItemPreview key={`receive-preview-${item.id}-${idx}`} item={item} />
+                      ))
+                  ) : (
+                    <div className="text-center py-2 text-gray-400 italic text-xs w-full">
+                      No items selected
+                    </div>
+                  )}
+                  {sortedReceiveItems.length > 5 && (
+                    <div className="min-w-[40px] flex items-center justify-center text-gray-400 font-medium rounded-md bg-[#0C0E15]/70">
+                      +{sortedReceiveItems.length - 5}
+                    </div>
+                  )}
+                </div>
+              ) : (
+                <div className="max-h-[200px] overflow-y-auto p-2 space-y-2">
+                  {sortedReceiveItems.length > 0 ? (
+                    sortedReceiveItems.map((item, idx) => (
+                      <TradeItemCard key={`receive-${item.id}-${idx}`} item={item} type="receive" />
+                    ))
+                  ) : (
+                    <div className="text-center py-4 text-gray-400 italic">No items selected</div>
+                  )}
+                </div>
+              )}
+            </div>
+
+            {/* Trade Info */}
+            <div className="text-xs text-gray-400 text-center p-1">
+              Click on a section to view all items
+            </div>
+          </div>
+        </ModalBody>
+      </ModalContent>
+    </Modal>
+  );
+};
+
+// Compact preview for items
+const ItemPreview = ({ item }: { item: SelectableItem }) => {
+  const { typeColor } = getItemCardStylings(item.chroma ? 'CHROMA' : item.rarity);
+
+  return (
+    <div className="min-w-[40px] w-10 h-10 bg-[#0C0E15] rounded-md overflow-hidden flex flex-col items-center justify-center relative">
+      {item.image ? (
+        <Image
+          alt={item.displayName || 'Item'}
+          className="w-full h-full object-cover"
+          height={40}
+          src={item.image}
+          width={40}
+        />
+      ) : (
+        <div className="w-full h-full bg-gradient-to-br from-[#1A1D26] to-[#323951] flex items-center justify-center text-[#EA384D] text-xs">
+          {item.displayName?.charAt(0) || '?'}
+        </div>
+      )}
+      {item.selectedQuantity && item.selectedQuantity > 1 && (
+        <span className="absolute bottom-0 right-0 bg-[#0C0E15]/80 text-[10px] px-1 rounded-tl text-white">
+          {item.selectedQuantity}
+        </span>
+      )}
+      <div className={`absolute w-full h-1 bottom-0 ${typeColor}`} />
+    </div>
+  );
+};
+
+interface TradeItemCardProps {
+  item: SelectableItem;
+  type: 'send' | 'receive';
+}
+
+const TradeItemCard = ({ item, type }: TradeItemCardProps) => {
+  // Helper function to get color class based on rarity
+  const { typeColor } = getItemCardStylings(item.chroma ? 'CHROMA' : item.rarity);
+
+  return (
+    <div className="flex items-center p-2 rounded-lg bg-[#1A1D26]/80 hover:bg-[#1A1D26] border border-[#323951]/50 transition-all">
+      {/* Item Image */}
+      <div className="w-10 h-10 bg-[#0C0E15] rounded-md overflow-hidden flex items-center justify-center">
+        {item.image ? (
+          <Image
+            alt={item.displayName || 'Item'}
+            className="w-full h-full object-cover"
+            height={40}
+            src={item.image}
+            width={40}
+          />
+        ) : (
+          <div className="w-full h-full bg-gradient-to-br from-[#1A1D26] to-[#323951] flex items-center justify-center text-[#EA384D]">
+            {item.displayName?.charAt(0) || '?'}
+          </div>
+        )}
+      </div>
+
+      {/* Item Details */}
+      <div className="ml-2 flex-1 min-w-0">
+        <p className="font-medium text-white truncate text-sm">
+          {item.displayName || 'Unnamed Item'}
+        </p>
+        <div className="flex items-center text-xs text-gray-400">
+          {item.rarity && (
+            <span className={`mr-2 font-medium ${typeColor} text-[10px]`}>
+              {item.chroma ? 'CHROMA' : item.rarity}
+            </span>
+          )}
+          {item.selectedQuantity && item.selectedQuantity > 1 && (
+            <span className="text-white/70 text-[10px]">Qty: {item.selectedQuantity}</span>
+          )}
+        </div>
+      </div>
+
+      {/* Item Price */}
+      <div className="text-right ml-2">
+        <p
+          className={`font-bold text-xs ${type === 'send' ? 'text-emerald-500' : 'text-[#EA384D]'}`}
+        >
+          {type === 'send' && item.currentPrices?.buyPrice && (
+            <span className="flex items-center gap-1">
+              <CoinIcon />
+              {String(item.currentPrices.buyPrice)}
+            </span>
+          )}
+          {type === 'receive' && item.currentPrices?.sellPrice && (
+            <span className="flex items-center gap-1">
+              <CoinIcon />
+              {String(item.currentPrices.sellPrice)}
+            </span>
+          )}
+        </p>
+      </div>
+    </div>
+  );
+};
+
+export default ViewTradeModal;

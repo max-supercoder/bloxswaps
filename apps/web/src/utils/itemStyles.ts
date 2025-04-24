@@ -36,7 +36,7 @@ export const getItemCardStylings = (rarity: string): ItemStyling => {
     case ItemRarity.CHROMA:
       return {
         typeColor:
-          'bg-gradient-to-r text-transparent bg-clip-text from-red-600 via-red-500 to-red-700',
+          'bg-gradient-to-r bg-clip-text from-[#D90000] via-[#E0DA32] via-[#01D803] via-[#00D0DA] via-[#3E0FD6] to-[#DC06E0]',
         glowColors: [
           '#D900008C',
           '#E0DA328C',
@@ -48,7 +48,7 @@ export const getItemCardStylings = (rarity: string): ItemStyling => {
         ],
         primaryColor: '#FE02D3',
         gradient: 'bg-gradient-to-tr from-[#D9000010] via-[#01D80310] to-[#3E0FD610]',
-        borderColor: '',
+        borderColor: '', // Chroma might not need a single border color, or it could be dynamic/animated later
         radialGradient:
           'bg-[radial-gradient(circle,rgba(254,2,211,0.1)_40%,rgba(15,18,28,0.5)_100%)]',
         primaryBg:

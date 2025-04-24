@@ -14,6 +14,7 @@ import { useTradeStore } from '@web/src/stores/trade';
 import { AnimatePresence, motion } from 'framer-motion';
 import { AlertTriangle, X, XCircle } from 'lucide-react';
 import { memo, useMemo, useState } from 'react';
+import { ImEnter } from 'react-icons/im';
 import MidTradeCalculation from '../MidTradeCalculations';
 
 interface IMidFilters {
@@ -21,6 +22,7 @@ interface IMidFilters {
   onStartTrade: () => void;
   cancelTradeLoading: boolean;
   onCancelTrade: () => void;
+  onJoinTradeLobbyModalOpen: () => void;
 }
 
 function MidFilters({
@@ -28,6 +30,7 @@ function MidFilters({
   startTradeLoading,
   onCancelTrade,
   cancelTradeLoading,
+  onJoinTradeLobbyModalOpen,
 }: IMidFilters) {
   const {
     setFilters,
@@ -201,6 +204,18 @@ function MidFilters({
                 </div>
               </PopoverContent>
             </Popover>
+          )}
+
+          {/* Join Trade Lobby Button */}
+          {activeTrade && (
+            <Button
+              aria-label="join trade lobby"
+              className="w-full bg-gradient-to-r from-emerald-600 to-green-500 rounded-md justify-center items-center flex border-emerald-400 border-1 shadow-lg hover:shadow-emerald-600/50 transition-all"
+              onPress={onJoinTradeLobbyModalOpen}
+            >
+              <ImEnter className="text-white mr-1" size={14} />
+              <div className="text-white text-[13px] leading-4 font-semibold">Join Lobby</div>
+            </Button>
           )}
         </div>
 

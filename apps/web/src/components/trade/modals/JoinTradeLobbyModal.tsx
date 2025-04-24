@@ -210,7 +210,7 @@ enum selectTab {
   ADD_BOT = 1,
 }
 
-const StartTradeModal = function StartTradeModal({
+const JoinTradeLobbyModal = function JoinTradeLobbyModal({
   isDrawerOpened,
   onOpenChange,
   onClose,
@@ -227,8 +227,8 @@ const StartTradeModal = function StartTradeModal({
 
   return (
     <ModalContainer
-      disableAnimation
       hideCloseButton
+      backdrop="opaque"
       classes="flex justify-end min-[786px]:justify-center items-center relative max-w-max"
       isDismissable={false}
       isDrawerOpened={isDrawerOpened}
@@ -265,4 +265,4 @@ const StartTradeModal = function StartTradeModal({
   );
 };
 
-export default memo(StartTradeModal);
+export default memo(JoinTradeLobbyModal);
