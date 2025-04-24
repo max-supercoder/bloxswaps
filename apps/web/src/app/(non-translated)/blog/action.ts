@@ -1,8 +1,8 @@
 'use server';
 
+import { addToast } from '@heroui/react';
 import sanity from '@web/lib/sanity';
 import { BlogInterface, TopicInterface } from '@web/src/types/sanity';
-import renderErrors from '@web/src/utils/toast/renderError';
 
 export default async function getBlogList({ start = 0, limit = 1000, game = '', topic = '*' }) {
   try {
@@ -27,7 +27,11 @@ export default async function getBlogList({ start = 0, limit = 1000, game = '', 
     );
     return blogs;
   } catch (e) {
-    renderErrors('Something went wrong while fetching blog posts');
+    addToast({
+      title: 'Error',
+      description: 'Something went wrong while fetching blog posts',
+      color: 'danger',
+    });
     throw new Error('Something went wrong while fetching blog posts');
   }
 }
@@ -41,6 +45,10 @@ export async function getTopics() {
     return topics;
   } catch (e) {
     // eslint-disable-next-line no-console
-    renderErrors('Error fetching topics', 'Something went wrong while fetching blog posts topics');
+    addToast({
+      title: 'Error',
+      description: 'Something went wrong while fetching blog posts topics',
+      color: 'danger',
+    });
   }
 }
