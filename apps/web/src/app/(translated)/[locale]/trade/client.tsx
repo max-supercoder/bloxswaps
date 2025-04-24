@@ -1,5 +1,5 @@
 'use client';
-import { useDisclosure } from '@heroui/react';
+import { addToast, useDisclosure } from '@heroui/react';
 import { InventoryItem } from '@web/src/@types/api.responses';
 import MidFilters from '@web/src/components/trade/filters/MidFilters';
 import ReceiveTrade from '@web/src/components/trade/grids/ReceiveTrade';
@@ -19,7 +19,6 @@ import { useAuthStore } from '@web/src/stores/auth';
 import { useInventoryStore } from '@web/src/stores/inventory';
 import { useProductsStore } from '@web/src/stores/products';
 import { useTradeStore } from '@web/src/stores/trade';
-import { renderToast } from '@web/src/utils/toast/renderError';
 import { isAxiosError } from 'axios';
 import React, { useCallback, useEffect } from 'react';
 
@@ -107,11 +106,11 @@ export default function Client(props: ClientProps) {
   const { mutate: createTrade, isLoading: isCreateTradeLoading } = useCreateTrade(
     async (responseData) => {
       // On success
-      renderToast(
-        'Trade created successfully',
-        'Your trade has been created successfully',
-        'success'
-      );
+      addToast({
+        title: 'Trade created successfully',
+        description: 'Your trade has been created successfully',
+        color: 'success',
+      });
       setActiveTrade({
         ...responseData,
         items: parseTradeItems(responseData.trade.items),
@@ -128,9 +127,17 @@ export default function Client(props: ClientProps) {
         const errorMessage = Array.isArray(error.response?.data.message)
           ? error.response?.data.message.join('\n')
           : error.response?.data.message;
-        renderToast('Trade creation failed', errorMessage, 'error');
+        addToast({
+          title: 'Trade creation failed',
+          description: errorMessage,
+          color: 'danger',
+        });
       } else {
-        renderToast('Trade creation failed', error.message, 'error');
+        addToast({
+          title: 'Trade creation failed',
+          description: error.message,
+          color: 'danger',
+        });
       }
     }
   );
@@ -138,7 +145,11 @@ export default function Client(props: ClientProps) {
   const { mutate: cancelTrade, isLoading: isCancelTradeLoading } = useCancelTrade(
     () => {
       setActiveTrade(null);
-      renderToast('Trade cancelled', 'Your trade has been cancelled', 'success');
+      addToast({
+        title: 'Trade cancelled',
+        description: 'Your trade has been cancelled',
+        color: 'foreground',
+      });
     },
     (error) => {
       console.log(error);
@@ -157,7 +168,11 @@ export default function Client(props: ClientProps) {
         })),
       });
     } else {
-      renderToast('Unauthorized', 'Please login to start a trade', 'error');
+      addToast({
+        title: 'Unauthorized',
+        description: 'Please login to start a trade',
+        color: 'danger',
+      });
     }
   };
 

@@ -1,10 +1,10 @@
 'use client';
 
+import { addToast } from '@heroui/react';
 import { useAuthStore } from '@web/src/stores/auth';
 import { Decimal } from 'decimal.js';
 import { useEffect, useRef, useState } from 'react';
 import { getSession, getUserBalance } from '../lib/api';
-import { renderToast } from '../utils/toast/renderError';
 export function AuthMiddleware({ children }: { children: React.ReactNode }) {
   const { setUser, clearUser, user: currentUser, setLoading } = useAuthStore();
   const sessionCheckedRef = useRef(false);
@@ -66,11 +66,11 @@ export function AuthMiddleware({ children }: { children: React.ReactNode }) {
       }
     } catch (error) {
       clearUser();
-      renderToast(
-        'Authentication Error',
-        'Unable to verify your session. Please try logging in again.',
-        'error'
-      );
+      addToast({
+        title: 'Authentication Error',
+        description: 'Unable to verify your session. Please try logging in again.',
+        color: 'danger',
+      });
     } finally {
       setIsCheckingSession(false);
       setTimeout(() => {

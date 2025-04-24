@@ -1,13 +1,12 @@
 'use client';
 
 import { HeroUIProvider } from '@heroui/react';
+import { ToastProvider } from '@heroui/toast';
 import { ReactScanInit } from '@web/src/components/core/ReactScanInit';
 import { Locale } from '@web/src/i18n/request';
 import { hydrate } from '@web/src/utils/hydrate';
 import { AbstractIntlMessages, NextIntlClientProvider } from 'next-intl';
 import { ThemeProvider as NextThemesProvider } from 'next-themes';
-import dynamic from 'next/dynamic';
-import { usePathname, useRouter } from 'next/navigation';
 import { useEffect } from 'react';
 
 export interface ProvidersProps {
@@ -16,20 +15,7 @@ export interface ProvidersProps {
   messages: AbstractIntlMessages;
 }
 
-//importing toast dynamically to reduce bundle size
-const ToastContainerNoSSR = dynamic(
-  () => {
-    return import('react-toastify').then((toastify) => toastify.ToastContainer);
-  },
-  { ssr: false }
-);
-
-const bounce = dynamic(() => import('react-toastify').then((toastify) => toastify.Bounce));
-
 export default function Providers({ children, locale, messages }: ProvidersProps) {
-  const router = useRouter();
-  const pathname = usePathname();
-
   useEffect(() => {
     hydrate();
   }, []);
@@ -42,7 +28,12 @@ export default function Providers({ children, locale, messages }: ProvidersProps
         messages={messages}
         timeZone={Intl.DateTimeFormat().resolvedOptions().timeZone}
       >
-        <HeroUIProvider navigate={router.push}>
+        <HeroUIProvider>
+          <ToastProvider
+            toastProps={{
+              shouldShowTimeoutProgress: true,
+            }}
+          />
           <NextThemesProvider
             disableTransitionOnChange
             enableSystem
@@ -53,19 +44,6 @@ export default function Providers({ children, locale, messages }: ProvidersProps
           </NextThemesProvider>
         </HeroUIProvider>
       </NextIntlClientProvider>
-      <ToastContainerNoSSR
-        closeOnClick
-        draggable
-        pauseOnFocusLoss
-        pauseOnHover
-        autoClose={5000}
-        hideProgressBar={false}
-        newestOnTop={false}
-        position="top-right"
-        rtl={false}
-        theme="light"
-        transition={bounce}
-      />
     </>
   );
 }

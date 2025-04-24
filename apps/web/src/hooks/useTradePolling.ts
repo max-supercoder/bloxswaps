@@ -6,11 +6,11 @@ import { useAuthStore } from '../stores/auth';
 import { useInventoryStore } from '../stores/inventory';
 import { useProductsStore } from '../stores/products';
 import { useTradeStore } from '../stores/trade';
-import { renderToast } from '../utils/toast/renderError';
 import { useFetchUserInventory } from './useInventory';
 
+import { addToast } from '@heroui/react';
 // Helper type for cleaner toast messages
-type ToastType = 'success' | 'info' | 'error' | 'warning';
+type ToastType = 'success' | 'foreground' | 'danger' | 'warning';
 
 export const useTradePolling = () => {
   const pollingIntervalRef = useRef<NodeJS.Timeout | null>(null);
@@ -58,7 +58,6 @@ export const useTradePolling = () => {
       );
     } catch (error) {
       console.error('Failed to update inventories:', error);
-      // Optionally: renderToast('Update Error', 'Failed to update inventories.', 'error');
     }
   }, [refetchUserInventory, setUserInventory, setAllItems, setAllReceiveItems]);
 
@@ -79,7 +78,6 @@ export const useTradePolling = () => {
       }
     } catch (error) {
       console.error('Failed to update user balance:', error);
-      // Optionally: renderToast('Update Error', 'Failed to update user balance.', 'error');
     }
   }, [setUser]);
 
@@ -88,7 +86,11 @@ export const useTradePolling = () => {
     async (message: string, details: string, type: ToastType) => {
       // console.log(`Handling trade end: ${message}`); // Uncomment for debugging
       stopPolling();
-      renderToast(message, details, type);
+      addToast({
+        title: message,
+        description: details,
+        color: type,
+      });
 
       // Clear selections - potential state updates
       clearSelectedSendItems();
@@ -110,7 +112,11 @@ export const useTradePolling = () => {
         // console.log('Inventories and balance updated after trade end.'); // Uncomment for debugging
       } catch (error) {
         console.error('Error during post-trade updates:', error);
-        renderToast('Update Error', 'Failed to update inventory or balance after trade.', 'error');
+        addToast({
+          title: 'Update Error',
+          description: 'Failed to update inventory or balance after trade.',
+          color: 'danger',
+        });
       }
     },
     [
@@ -153,7 +159,7 @@ export const useTradePolling = () => {
             `Your trade has ${
               tradeData.status === TradeStatus.COMPLETED ? 'completed successfully' : 'ended'
             }.`,
-            tradeData.status === TradeStatus.COMPLETED ? 'success' : 'info'
+            tradeData.status === TradeStatus.COMPLETED ? 'success' : 'foreground'
           );
           break;
         // Intentionally omit IN_PROGRESS/PENDING etc - they mean continue polling
@@ -166,9 +172,6 @@ export const useTradePolling = () => {
       }
     } catch (error) {
       console.error(`Failed to poll trade status for ${activeTrade.trade.id}:`, error);
-      // Optional: renderToast('Polling Error', 'Could not check trade status.', 'error');
-      // Consider stopping polling on error
-      // stopPolling();
     }
   }, [activeTrade, handleTradeEnd, stopPolling]); // Depends on activeTrade state and memoized callbacks
 

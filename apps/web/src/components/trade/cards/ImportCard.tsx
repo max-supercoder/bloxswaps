@@ -5,12 +5,12 @@ import InventoryRequestModal from '@web/src/components/trade/modals/InventoryReq
 import Pattern from '@web/src/components/ui/icons/Pattern';
 import RobloxImport from '@web/src/components/ui/icons/svgs/import.svg';
 import { useMakeInventoryRequest } from '@web/src/hooks/useInventory';
-import { renderToast } from '@web/src/utils/toast/renderError';
 import { isAxiosError } from 'axios';
 import Image from 'next/image';
 import { useState } from 'react';
 // eslint-disable-next-line unused-imports/no-unused-imports
 import { BotResponseDto } from '@bloxswaps/dto/dist/dtos/bot/bot-response.dto';
+import { addToast } from '@heroui/react';
 import { useInventoryRequestPolling } from '@web/src/hooks/useInventoryRequestPolling';
 import { useInventoryStore } from '@web/src/stores/inventory';
 interface IImportCard {
@@ -41,12 +41,11 @@ export default function ImportCard({ onClick }: IImportCard) {
       startPolling();
     },
     (error) => {
-      console.error('Failed to make inventory request:', error);
-      renderToast(
-        'Failed to make inventory request',
-        isAxiosError(error) ? error.response?.data.message : error.message,
-        'error'
-      );
+      addToast({
+        title: 'Failed to make inventory request',
+        description: isAxiosError(error) ? error.response?.data.message : error.message,
+        color: 'danger',
+      });
     }
   );
 

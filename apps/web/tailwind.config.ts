@@ -11,6 +11,7 @@ const config: Config = {
   theme: {
     extend: {
       screens: {
+        xs: '375px',
         '3xl': '1920px',
         '4xl': '2560px',
         '5xl': '3840px',

@@ -1,7 +1,7 @@
+import { addToast } from '@heroui/react';
 import { useCallback, useRef } from 'react';
 import { getInventoryRequestById } from '../lib/api';
 import { useInventoryStore } from '../stores/inventory';
-import { renderToast } from '../utils/toast/renderError';
 import { useFetchUserInventory } from './useInventory';
 import { InventoryViewMode } from './useSendInventorySync';
 
@@ -24,11 +24,11 @@ export const useInventoryRequestPolling = () => {
           pollingIntervalRef.current = null;
         }
 
-        renderToast(
-          'Inventory request completed',
-          'Your inventory request has been completed',
-          'success'
-        );
+        addToast({
+          title: 'Inventory request completed',
+          description: 'Your inventory request has been completed',
+          color: 'success',
+        });
         setSendTradeActiveTab(InventoryViewMode.USER);
         setInventoryRequest(null);
         const userInventoryResponseData = await refetch();
