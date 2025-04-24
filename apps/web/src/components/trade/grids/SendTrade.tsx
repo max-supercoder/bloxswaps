@@ -122,7 +122,7 @@ const SendTrade = function SendTrade() {
   );
 
   return (
-    <div className="h-full flex flex-col">
+    <div className="h-full flex-shrink-0 w-full flex flex-col">
       <div className="flex-shrink-0 hidden lg:flex">
         <OfferTradeCard {...offerCardProps} />
       </div>

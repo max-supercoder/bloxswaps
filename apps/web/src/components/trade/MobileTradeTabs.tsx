@@ -3,12 +3,13 @@ import ReceiveTrade from '@web/src/components/trade/grids/ReceiveTrade';
 import SendTrade from '@web/src/components/trade/grids/SendTrade';
 import { InventoryViewMode } from '@web/src/hooks/useSendInventorySync';
 import { useInventoryStore } from '@web/src/stores/inventory';
-import { Key, memo, useMemo, useState } from 'react';
+import { Key, memo, useEffect, useMemo, useRef, useState } from 'react';
 import SearchCard from './cards/SearchCard';
 
 const MobileTradeTabs = () => {
   const [selectedTab, setSelectedTab] = useState<Key>('you-offer');
   const { setSendTradeActiveTab, sendTradeActiveTab } = useInventoryStore();
+  const scrollContainerRef = useRef<HTMLDivElement>(null);
 
   const handleTabChange = (tab: Key) => {
     setSelectedTab(tab);
@@ -17,6 +18,17 @@ const MobileTradeTabs = () => {
   const handleViewChange = (view: InventoryViewMode) => {
     setSendTradeActiveTab(view);
   };
+
+  useEffect(() => {
+    if (scrollContainerRef.current) {
+      const containerWidth = scrollContainerRef.current.offsetWidth;
+      const scrollPosition = selectedTab === 'you-offer' ? 0 : containerWidth;
+      scrollContainerRef.current.scrollTo({
+        left: scrollPosition,
+        behavior: 'smooth',
+      });
+    }
+  }, [selectedTab]);
 
   const buttonStyles = useMemo(
     () => ({
@@ -68,9 +80,16 @@ const MobileTradeTabs = () => {
         }}
       />
 
-      <div className="relative flex-1 overflow-auto">
-        {selectedTab === 'you-offer' && <SendTrade />}
-        {selectedTab === 'you-receive' && <ReceiveTrade />}
+      <div
+        ref={scrollContainerRef}
+        className="relative flex flex-row overflow-hidden flex-1 scroll-snap-x scroll-snap-mandatory scroll-smooth"
+      >
+        <div className="w-full flex-shrink-0 scroll-snap-align-start">
+          <SendTrade />
+        </div>
+        <div className="w-full flex-shrink-0 scroll-snap-align-start">
+          <ReceiveTrade />
+        </div>
       </div>
     </div>
   );

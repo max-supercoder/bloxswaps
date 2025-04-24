@@ -262,7 +262,7 @@ const ItemCard = memo(function ItemCard({
 
   const glowClassName = useMemo(
     () =>
-      `absolute inset-0 transition-all duration-300 ease-in-out opacity-20 saturate-150 ${radialGradient} ${isOverstock ? 'blur-md rotate-[180deg]' : ''}`,
+      `absolute inset-0 transition-all duration-300 ease-in-out opacity-20 lg:saturate-150 hidden lg:block ${radialGradient} ${isOverstock ? 'blur-md rotate-[180deg]' : ''}`,
     [radialGradient, isOverstock]
   );
 
@@ -329,13 +329,13 @@ const ItemCard = memo(function ItemCard({
           className={`relative rounded-md p-2 transition-all duration-200 ease-in-out h-full w-full ${primaryBg}`}
         >
           <div
-            className={`absolute inset-0 rounded-md opacity-50 group-hover:opacity-100 will-change-[opacity] ${radialGradient}  h-full w-full`}
+            className={`absolute inset-0 rounded-md opacity-50 group-hover:opacity-100 will-change-[opacity] ${radialGradient}  h-full w-full hidden lg:block`}
           />
           <div
-            className={`absolute inset-0 rounded-md opacity-0 group-hover:opacity-100 will-change-[opacity] bg-gradient-to-bl ${gradient}  h-full w-full`}
+            className={`absolute inset-0 rounded-md opacity-0 group-hover:opacity-100 will-change-[opacity] bg-gradient-to-bl hidden lg:block ${gradient}  h-full w-full`}
           />
           <div
-            className={`absolute inset-0 rounded-md opacity-65 group-hover:opacity-100 will-change-[opacity] ${gradient}  h-full w-full`}
+            className={`absolute inset-0 rounded-md opacity-65 group-hover:opacity-100 will-change-[opacity] ${gradient}  h-full w-full hidden lg:block`}
           />
 
           <div className="relative z-10 flex flex-col h-full w-full">

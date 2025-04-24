@@ -31,7 +31,7 @@ export const getItemCardStylings = (rarity: string): ItemStyling => {
           'bg-[radial-gradient(circle,rgba(10,12,20,1)_0%,rgba(10,12,20,1)_40%,rgba(165,124,0,0.25)_100%)]',
         primaryColor: '#A57C00',
         primaryBg:
-          'bg-[radial-gradient(circle,rgba(165,124,0,0.05)_0%,rgba(10,12,20,1)_30%,rgba(10,12,20,1)_60%,rgba(165,124,0,0.2)_100%)]',
+          'lg:bg-[radial-gradient(circle,rgba(165,124,0,0.05)_0%,rgba(10,12,20,1)_30%,rgba(10,12,20,1)_60%,rgba(165,124,0,0.2)_100%)]',
       };
     case ItemRarity.CHROMA:
       return {
@@ -52,7 +52,7 @@ export const getItemCardStylings = (rarity: string): ItemStyling => {
         radialGradient:
           'bg-[radial-gradient(circle,rgba(254,2,211,0.1)_40%,rgba(15,18,28,0.5)_100%)]',
         primaryBg:
-          'bg-[radial-gradient(circle,rgba(15,18,28,1)_0%,rgba(15,18,28,1)_50%,rgba(220,6,224,0.05)_100%)]',
+          'lg:bg-[radial-gradient(circle,rgba(15,18,28,1)_0%,rgba(15,18,28,1)_50%,rgba(220,6,224,0.05)_100%)]',
       };
     case ItemRarity.ANCIENT:
       return {
@@ -65,7 +65,7 @@ export const getItemCardStylings = (rarity: string): ItemStyling => {
         radialGradient:
           'bg-[radial-gradient(circle,rgba(10,12,20,1)_0%,rgba(10,12,20,1)_50%,rgba(93,59,176,0.15)_100%)]',
         primaryBg:
-          'bg-[radial-gradient(circle,rgba(10,12,20,1)_0%,rgba(10,12,20,1)_50%,rgba(93,59,176,0.15)_100%)]',
+          'lg:bg-[radial-gradient(circle,rgba(10,12,20,1)_0%,rgba(10,12,20,1)_50%,rgba(93,59,176,0.15)_100%)]',
       };
     case ItemRarity.GODLY:
       return {
@@ -78,7 +78,7 @@ export const getItemCardStylings = (rarity: string): ItemStyling => {
           'bg-[radial-gradient(circle,rgba(10,12,20,1)_0%,rgba(10,12,20,1)_50%,rgba(153,50,204,0.15)_100%)]',
         primaryColor: '#9932CC',
         primaryBg:
-          'bg-[radial-gradient(circle,rgba(10,12,20,1)_0%,rgba(10,12,20,1)_50%,rgba(153,50,204,0.15)_100%)]',
+          'bg-[radial-gradient(circle,rgba(10,12,20,1)_0%,rgba(10,12,20,1)_20%,rgba(153,50,204,0.15)_100%)]',
       };
     case ItemRarity.VINTAGE:
       return {
@@ -91,7 +91,7 @@ export const getItemCardStylings = (rarity: string): ItemStyling => {
           'bg-[radial-gradient(circle,rgba(10,12,20,1)_0%,rgba(10,12,20,1)_50%,rgba(255,215,0,0.15)_100%)]',
         primaryColor: '#FFD700',
         primaryBg:
-          'bg-[radial-gradient(circle,rgba(10,12,20,1)_0%,rgba(10,12,20,1)_50%,rgba(255,215,0,0.15)_100%)]',
+          'lg:bg-[radial-gradient(circle,rgba(10,12,20,1)_0%,rgba(10,12,20,1)_50%,rgba(255,215,0,0.15)_100%)]',
       };
     case ItemRarity.LEGENDARY:
       return {
@@ -104,7 +104,7 @@ export const getItemCardStylings = (rarity: string): ItemStyling => {
           'bg-[radial-gradient(circle,rgba(10,12,20,1)_0%,rgba(10,12,20,1)_50%,rgba(139,0,0,0.15)_100%)]',
         primaryColor: '#8B0000',
         primaryBg:
-          'bg-[radial-gradient(circle,rgba(10,12,20,1)_0%,rgba(10,12,20,1)_50%,rgba(139,0,0,0.15)_100%)]',
+          'lg:bg-[radial-gradient(circle,rgba(10,12,20,1)_0%,rgba(10,12,20,1)_50%,rgba(139,0,0,0.15)_100%)]',
       };
     case ItemRarity.RARE:
       return {
@@ -117,7 +117,7 @@ export const getItemCardStylings = (rarity: string): ItemStyling => {
           'bg-[radial-gradient(circle,rgba(10,12,20,1)_0%,rgba(10,12,20,1)_50%,rgba(46,139,87,0.15)_100%)]',
         primaryColor: '#2E8B57',
         primaryBg:
-          'bg-[radial-gradient(circle,rgba(10,12,20,1)_0%,rgba(10,12,20,1)_50%,rgba(46,139,87,0.15)_100%)]',
+          'lg:bg-[radial-gradient(circle,rgba(10,12,20,1)_0%,rgba(10,12,20,1)_50%,rgba(46,139,87,0.15)_100%)]',
       };
     case ItemRarity.UNCOMMON:
       return {
@@ -130,7 +130,7 @@ export const getItemCardStylings = (rarity: string): ItemStyling => {
           'bg-[radial-gradient(circle,rgba(10,12,20,1)_0%,rgba(10,12,20,1)_50%,rgba(65,105,225,0.15)_100%)]',
         primaryColor: '#4169E1',
         primaryBg:
-          'bg-[radial-gradient(circle,rgba(10,12,20,1)_0%,rgba(10,12,20,1)_50%,rgba(65,105,225,0.15)_100%)]',
+          'lg:bg-[radial-gradient(circle,rgba(10,12,20,1)_0%,rgba(10,12,20,1)_50%,rgba(65,105,225,0.15)_100%)]',
       };
     case ItemRarity.COMMON:
       return {
@@ -143,7 +143,7 @@ export const getItemCardStylings = (rarity: string): ItemStyling => {
           'bg-[radial-gradient(circle,rgba(10,12,20,1)_0%,rgba(10,12,20,1)_75%,rgba(128,128,128,0.1)_100%)]',
         primaryColor: '#808080',
         primaryBg:
-          'bg-[radial-gradient(circle,rgba(10,12,20,1)_0%,rgba(10,12,20,1)_75%,rgba(128,128,128,0.1)_100%)]',
+          'lg:bg-[radial-gradient(circle,rgba(10,12,20,1)_0%,rgba(10,12,20,1)_75%,rgba(128,128,128,0.1)_100%)]',
       };
     default:
       return {
