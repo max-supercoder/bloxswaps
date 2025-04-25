@@ -21,7 +21,7 @@ import {
   RefreshCcwIcon,
   Search,
 } from 'lucide-react';
-import { ChangeEvent, useCallback, useEffect, useRef, useState } from 'react';
+import { ChangeEvent, memo, useCallback, useEffect, useRef } from 'react';
 import SearchModal from '../modals/SearchModal';
 import ViewModal from '../modals/ViewModal';
 
@@ -72,7 +72,6 @@ const SearchInput = ({ searchText, handleSearchChange }: SearchInputProps) => (
 
 function SearchCard({ isRight, tabs, activeTab, onTabChange }: Props) {
   // Local state for input value - completely decoupled from store initially
-  const [searchText, setSearchText] = useState('');
   const debounceTimerRef = useRef<NodeJS.Timeout | null>(null);
 
   const { siteInventory, userInventory } = useInventoryStore();
@@ -117,6 +116,9 @@ function SearchCard({ isRight, tabs, activeTab, onTabChange }: Props) {
 
   // We don't need to subscribe to filters anymore since we use getState()
   const { setFilters } = useProductsStore();
+  const displayedSearchQuery = useProductsStore((state) =>
+    isRight ? state.filters.receive.displayedSearchQuery : state.filters.send.displayedSearchQuery
+  );
 
   // Only update the specific side's filter to prevent both sides from re-rendering
   const updateStoreSearch = useCallback(
@@ -148,6 +150,34 @@ function SearchCard({ isRight, tabs, activeTab, onTabChange }: Props) {
     [isRight]
   );
 
+  const updateDisplayedSearchQuery = useCallback(
+    (value: string) => {
+      if (isRight) {
+        // Get the current filters
+        const currentFilters = useProductsStore.getState().filters;
+        // Update only the receive side
+        setFilters({
+          ...currentFilters,
+          receive: {
+            ...currentFilters.receive,
+            displayedSearchQuery: value,
+          },
+        });
+      } else {
+        // Get the current filters
+        const currentFilters = useProductsStore.getState().filters;
+        // Update only the send side
+        setFilters({
+          ...currentFilters,
+          send: {
+            ...currentFilters.send,
+            displayedSearchQuery: value,
+          },
+        });
+      }
+    },
+    [isRight]
+  );
   // Update sort option
   const updateSortOption = useCallback(
     (option: SortOption) => {
@@ -181,7 +211,7 @@ function SearchCard({ isRight, tabs, activeTab, onTabChange }: Props) {
   // Handle input change with debounce
   const handleSearchChange = useCallback(
     (value: string) => {
-      setSearchText(value);
+      updateDisplayedSearchQuery(value);
 
       // Clear any existing timer
       if (debounceTimerRef.current) {
@@ -193,19 +223,19 @@ function SearchCard({ isRight, tabs, activeTab, onTabChange }: Props) {
         updateStoreSearch(value);
       }, 300);
     },
-    [updateStoreSearch]
+    [updateStoreSearch, updateDisplayedSearchQuery]
   );
 
   // Clear search and reset
   const handleResetSide = useCallback(() => {
-    setSearchText('');
     updateStoreSearch('');
+    updateDisplayedSearchQuery('');
     // default sort
     const defaultSort = SORT_OPTIONS.find((option) => option.id === 'price_high');
     if (defaultSort) {
       updateSortOption(defaultSort);
     }
-  }, [updateStoreSearch, updateSortOption]);
+  }, [updateStoreSearch, updateSortOption, updateDisplayedSearchQuery]);
 
   // Cleanup on unmount
   useEffect(() => {
@@ -242,7 +272,7 @@ function SearchCard({ isRight, tabs, activeTab, onTabChange }: Props) {
         </div>
         {/* Desktop Search - Hidden on Mobile */}
         <div className="hidden md:flex justify-start items-center h-full flex-1 w-full">
-          <SearchInput handleSearchChange={handleSearchChange} searchText={searchText} />
+          <SearchInput handleSearchChange={handleSearchChange} searchText={displayedSearchQuery} />
         </div>
 
         <motion.div
@@ -379,7 +409,7 @@ function SearchCard({ isRight, tabs, activeTab, onTabChange }: Props) {
       {/* Mobile Search Modal */}
       <SearchModal
         isOpen={isSearchModalOpen}
-        search={searchText}
+        search={displayedSearchQuery}
         setSearch={handleSearchChange}
         onClose={onCloseSearchModal}
         onOpenChange={onOpenSearchModal}
@@ -405,4 +435,4 @@ function SearchCard({ isRight, tabs, activeTab, onTabChange }: Props) {
   );
 }
 
-export default SearchCard;
+export default memo(SearchCard);

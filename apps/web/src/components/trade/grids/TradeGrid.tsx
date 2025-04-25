@@ -3,11 +3,13 @@ import ItemCard from '@web/src/components/trade/cards/ItemCard';
 import { useIsMobile } from '@web/src/hooks/useIsMobile';
 import { InventoryViewMode } from '@web/src/hooks/useSendInventorySync';
 import { useInventoryStore } from '@web/src/stores/inventory';
+import { useProductsStore } from '@web/src/stores/products';
 import { useTradeStore } from '@web/src/stores/trade';
 import { Decimal } from 'decimal.js';
 import { AlertOctagonIcon } from 'lucide-react';
 import React, { memo, useCallback, useEffect, useRef } from 'react';
 import { VirtuosoGrid } from 'react-virtuoso';
+import ResetFiltersButton from '../filters/ResetFiltersButton';
 import CustomScroller from './CustomScroller';
 
 interface TradeGridProps {
@@ -39,6 +41,7 @@ function TradeGrid(props: TradeGridProps): JSX.Element {
     usedKey = '',
   } = props;
   const { activeTrade } = useTradeStore();
+  const { resetFilters } = useProductsStore();
   const { sendTradeActiveTab } = useInventoryStore();
   const isMobile = useIsMobile();
   const isLocked = !!activeTrade; // Lock the grid if there's an active trade
@@ -123,7 +126,10 @@ function TradeGrid(props: TradeGridProps): JSX.Element {
           <div className="p-6 text-center flex flex-col items-center justify-center">
             <AlertOctagonIcon className="h-10 w-10 text-yellow-500 mb-2" />
             <h3 className="text-lg font-semibold text-white/90 mb-2">No Items Found</h3>
-            <p className="text-white/60 text-sm">Try adjusting your filters or search criteria</p>
+            <p className="text-white/60 text-sm">Try adjusting your filters or search criteria.</p>
+            <div className="mt-4">
+              <ResetFiltersButton />
+            </div>
           </div>
         </div>
       )}
