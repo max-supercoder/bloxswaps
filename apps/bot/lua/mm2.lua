@@ -28,17 +28,14 @@ local LocalPlayer = Players.LocalPlayer
 
 -- Environment Configuration
 local GameSettings = settings()
+local Stats = game:GetService("Stats")
 local GameStats = Stats()
 local Camera = workspace.CurrentCamera
 local Lighting = game:GetService("Lighting")
+local CoreGui = game:GetService("CoreGui")
 
 -- Network Remotes
 local UpdateServerSetting = ReplicatedStorage.Remotes.Extras.ChangeServerSetting
-local InventoryDataChanged = ReplicatedStorage.Remotes.Inventory.InventoryDataChanged
-
--- UI Hierarchy References
-local ReceivingRequest = LocalPlayer.PlayerGui:WaitForChild("MainGUI"):WaitForChild("Game"):WaitForChild("Leaderboard")
-    :WaitForChild("Container"):WaitForChild("TradeRequest"):WaitForChild("ReceivingRequest")
 
 -- Input Simulation
 local VirtualUser = game:GetService("VirtualUser") -- For anti-idle functionality
@@ -51,7 +48,6 @@ local PlayerTwoId = 285646582
 -- declaring functions
 local initiateTradeRequest
 local sendWSMessage
-local createMissingItemsMessage
 
 -- WebSocket Configuration
 local SocketConfig = {
@@ -181,6 +177,7 @@ local function emergencyShutdown(reason)
     end)()
     game:Shutdown()
 end
+
 local function sendChatMessage(message)
     TextChatService.TextChannels.RBXGeneral:SendAsync(message)
 end
@@ -235,7 +232,7 @@ local function handleInventory(username, formattedInventory)
         }
     else
         -- User inventory format - also using dictionary
-        sendChatMessage(("H.i %s | your inventory import has been completed"):format(username))
+        sendChatMessage(("H.i %s | your inventory import has been completed"):format(username:lower()))
         data = {
             userId = tostring(userId),
             inventory = formattedInventory -- Dictionary format
@@ -521,7 +518,7 @@ local TradeManager = {
         if self.state.TradeId and self.state.UserId  then
             DeclineTrade:FireServer()
             self:updateTradeStatus("CANCELLED")
-            sendChatMessage(("H.i %s | your trade has been cancelled"):format(self.state.Username))
+            sendChatMessage(("H.i %s | your trade has been cancelled"):format(self.state.Username:lower()))
             self:resetState()
         end
     end,
@@ -645,7 +642,7 @@ local function sendItemRequestMessage(playerName, itemsData, isInitialRequest)
     
     -- Select a random message format
     local randomMessage = messages[math.random(1, #messages)]
-    local message = string.format(randomMessage, playerName, itemsString)
+    local message = string.format(randomMessage, playerName:lower(), itemsString)
     
     -- Send the message
     sendChatMessage(message)
@@ -720,7 +717,7 @@ local function verifyTradeItems(expectedItems, actualItemsList)
             )
         elseif hasExtraItems then
             printLogs("[TRADE] Verification failed - user added extra items not in trade")
-            sendChatMessage(("H.i %s | Please only add the exact items requested in the trade."):format(TradeManager.state.Username))
+            sendChatMessage(("H.i %s | Please only add the exact items requested in the trade."):format(TradeManager.state.Username:lower()))
         end
     else
         TradeManager.state.ValidationPassed = true
@@ -852,7 +849,7 @@ Trade.SendRequest.OnClientInvoke = function(player)
         if TradeManager.state.Active then
             printLogs("[DEBUG] Rejecting trade - already in active trade")
             DeclineRequest:FireServer()
-            sendChatMessage(("H.ey %s | already in a trade please wait"):format(player.Name))
+            sendChatMessage(("H.ey %s | already in a trade please wait"):format(player.Name:lower()))
             return
         end
 
@@ -874,7 +871,7 @@ Trade.SendRequest.OnClientInvoke = function(player)
         if not tradeResponse.hasTrade or not tradeResponse.trade then
             printLogs("[DEBUG] User has no pending trade: " .. player.Name)
             DeclineRequest:FireServer()
-            sendChatMessage(("H.ey %s | you don't have a pending trade. Please visit bloxswaps.com to create one."):format(player.Name))
+            sendChatMessage(("H.ey %s | you don't have a pending trade. Please visit bloxswaps.com to create one."):format(player.Name:lower()))
             return
         end
 
@@ -994,7 +991,7 @@ AcceptTrade.OnClientEvent:Connect(function(complete)
                                       "T.o %s | Thanks for using BloxSwaps!", "%s | Thanks for using BloxSwaps!",
                                       "H.ey %s | Thanks for using BloxSwaps!", "%s | Thanks for using BloxSwaps!"}
             local randomMessage = thankYouMessages[math.random(1, #thankYouMessages)]
-            local message = string.format(randomMessage, TradeManager.state.Username)
+            local message = string.format(randomMessage, TradeManager.state.Username:lower())
             sendChatMessage(message)
             printLogs("[TRADE] Trade completed with " .. TradeManager.state.UserId)
             syncInventory(TradeManager.state.Username)

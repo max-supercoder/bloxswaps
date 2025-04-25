@@ -177,7 +177,9 @@ export const tradeService = {
 
       // Get the trade with its items
       const trade = await tradeService.getTradeById(tradeId);
+      // from user to site
       const giveItems = trade?.items.filter((item: any) => item.tradeRole === TradeRole.GIVE);
+
       const receiveItems = trade?.items.filter((item: any) => item.tradeRole === TradeRole.RECEIVE);
       // Process trade based on status
       if (status === TradeStatus.COMPLETED) {
@@ -203,22 +205,22 @@ export const tradeService = {
         await userService.updateUserBalance(user.id, newBalance);
 
         // Map items for inventory restoration
-        const receiveItemsForInventory = receiveItems?.map((item: any) => ({
-          itemDetailsId: item.itemDetailsId,
-          quantity: item.quantity
-        }));
-        // Update item availability for given items
-        await inventoryService.updateItemAvailability(tradeId, status, receiveItemsForInventory || []);
-
-      } else if (status === TradeStatus.CANCELLED) {
-
-        // Map items for inventory update
         const giveItemsForInventory = giveItems?.map((item: any) => ({
           itemDetailsId: item.itemDetailsId,
           quantity: item.quantity
         }));
-        // Restore item availability
+        // Update item availability for given items
         await inventoryService.updateItemAvailability(tradeId, status, giveItemsForInventory || []);
+
+      } else if (status === TradeStatus.CANCELLED) {
+
+        // Map items for inventory update
+        const receiveItemsForInventory = receiveItems?.map((item: any) => ({
+          itemDetailsId: item.itemDetailsId,
+          quantity: item.quantity
+        }));
+        // Restore item availability
+        await inventoryService.updateItemAvailability(tradeId, status, receiveItemsForInventory || []);
       }
 
       return { success: true };
