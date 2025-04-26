@@ -1,13 +1,14 @@
 /* eslint-disable @next/next/no-img-element */
 'use client';
 
-import { Button, Chip, useDisclosure } from '@heroui/react';
+import { Button, Chip, cn, useDisclosure } from '@heroui/react';
 import HamburgerMenu from '@web/src/components/ui/icons/svgs/menu.svg';
 import CodeRedemptionModal from '@web/src/components/ui/modals/CodeRedemptionModal';
 import ModalContainer from '@web/src/components/ui/modals/ModalContainer';
 import Image from 'next/image';
 import { useCallback, useState, type JSX } from 'react';
 
+import { usePathname } from '@web/src/i18n/navigation';
 import { useAuthStore } from '@web/src/stores/auth';
 import Decimal from 'decimal.js';
 import { Sparkles, X } from 'lucide-react';
@@ -21,6 +22,7 @@ import UserSection from './UserSection';
 
 export default function Header(): JSX.Element {
   const { isOpen, onOpen, onClose } = useDisclosure();
+  const pathname = usePathname();
   const {
     isOpen: isCodeModalOpen,
     onOpen: onCodeModalOpen,
@@ -28,6 +30,8 @@ export default function Header(): JSX.Element {
   } = useDisclosure();
   const { user, isAuthenticated } = useAuthStore();
   const [code, setCode] = useState('');
+
+  const isTradePage = pathname === '/trade';
 
   const handleDrawerClose = useCallback(() => {
     onClose();
@@ -49,7 +53,10 @@ export default function Header(): JSX.Element {
         }}
       >
         <div
-          className="h-16 fixed top-0 z-40 w-full flex items-center border-b border-[#EA384D]/10 backdrop-blur-md"
+          className={cn(
+            'h-16 fixed top-0 z-40 w-full flex items-center backdrop-blur-md',
+            !isTradePage && 'border-b border-[#EA384D]/10'
+          )}
           style={{
             transition: 'background-color 0.3s ease-in-out',
           }}
@@ -102,7 +109,6 @@ export default function Header(): JSX.Element {
       </header>
 
       <ModalContainer
-        disableAnimation
         backdrop="opaque"
         classNames={{
           base: '!my-0 !mx-0 bg-gradient rounded-t-none rounded-b-2xl bg-gradient-to-b from-black to-black',

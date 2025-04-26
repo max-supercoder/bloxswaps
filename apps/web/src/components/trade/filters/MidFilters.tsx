@@ -16,6 +16,7 @@ import { AlertTriangle, X, XCircle } from 'lucide-react';
 import { memo, useMemo, useState } from 'react';
 import { ImEnter } from 'react-icons/im';
 import MidTradeCalculation from '../MidTradeCalculations';
+import ResetFiltersButton from './ResetFiltersButton';
 
 interface IMidFilters {
   startTradeLoading: boolean;
@@ -49,10 +50,6 @@ function MidFilters({
       !activeTrade && (selectedReceiveItems.length > 0 || selectedSendItems.length > 0)
     );
   }, [activeTrade, selectedReceiveItems, selectedSendItems]);
-
-  const handleResetFilters = () => {
-    resetFilters();
-  };
 
   return (
     <div
@@ -244,12 +241,6 @@ function MidFilters({
           {/* Filters Heading + Divider */}
           <div className="mt-5 flex items-center justify-between px-4 ">
             <p className="text-white text-xs font-bold ">Filter Items</p>
-            <Button
-              className="px-[5px] py-[5px] min-w-[46px] h-fit bg-dark-red rounded-[3px] flex gap-1.5 justify-center items-center"
-              onPress={handleResetFilters}
-            >
-              <p className="text-white text-[10px] leading-3 font-semibold ">Reset</p>
-            </Button>
           </div>
 
           <div className="w-full px-4">
@@ -268,6 +259,10 @@ function MidFilters({
             <RarityFilters isRight={true} />
           </ScrollShadow>
         </motion.div>
+
+        <div className="px-4">
+          <ResetFiltersButton />
+        </div>
 
         {/* 
         <div className="mt-auto bg-transparent w-full relative bg-gradient-to-t from-[#D7030852] to-transparent">

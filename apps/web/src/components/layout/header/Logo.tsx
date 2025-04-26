@@ -2,6 +2,7 @@
 
 import Logo3D from '@web/public/images/tradeArrows.png';
 import { Link as LocaleLink } from '@web/src/i18n/navigation';
+import { useAuthStore } from '@web/src/stores/auth';
 import { motion } from 'framer-motion';
 import Image from 'next/image';
 
@@ -18,10 +19,13 @@ const textAnimation = {
 };
 
 export default function Logo() {
+  const { isAuthenticated } = useAuthStore();
+  const linkHref = isAuthenticated ? '/trade' : '/';
+
   return (
     <LocaleLink
       className="w-auto h-auto rtl:pr-2  lg:flex hidden items-center justify-center"
-      href="/"
+      href={linkHref}
     >
       <motion.div className="flex items-center gap-2">
         <motion.div {...logoAnimation}>

@@ -24,7 +24,6 @@ export default function SortModal({
 }: Props) {
   return (
     <Modal
-      disableAnimation
       backdrop="opaque"
       classNames={{
         base: 'w-full  max-w-full ',

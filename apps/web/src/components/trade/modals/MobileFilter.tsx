@@ -19,6 +19,7 @@ export default function MobileFilter({ onOpen, isDrawerOpened, onClose, isRight 
     return isRight ? receiveHighestPrice : sendHighestPrice;
   }, [isRight, receiveHighestPrice, sendHighestPrice]);
 
+  // we have a custom handler for mobile because we need to preserve the non-reset side
   const handleResetFilters = () => {
     // Get current filters to preserve the non-reset side
     const currentFilters = useProductsStore.getState().filters;
@@ -32,6 +33,7 @@ export default function MobileFilter({ onOpen, isDrawerOpened, onClose, isRight 
           price: { min: 0, max: receiveHighestPrice },
           searchQuery: '',
           sortBy: DEFAULT_SORT_OPTION,
+          displayedSearchQuery: '',
         },
       });
     } else {
@@ -42,6 +44,7 @@ export default function MobileFilter({ onOpen, isDrawerOpened, onClose, isRight 
           price: { min: 0, max: sendHighestPrice },
           searchQuery: '',
           sortBy: DEFAULT_SORT_OPTION,
+          displayedSearchQuery: '',
         },
         receive: currentFilters.receive,
       });
@@ -49,7 +52,7 @@ export default function MobileFilter({ onOpen, isDrawerOpened, onClose, isRight 
   };
 
   return (
-    <Modal disableAnimation isOpen={isDrawerOpened} size="full" onClose={onClose}>
+    <Modal isOpen={isDrawerOpened} size="full" onClose={onClose}>
       <ModalContent className="border-transparent outline-none">
         <div className=" z-50 bg-dark w-full h-full pb-[48px]">
           <div className="w-full flex justify-between items-center p-4 border-b-1 border-[#161A26]">

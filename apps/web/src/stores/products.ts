@@ -14,6 +14,7 @@ interface Filter {
   price: { min: number; max: number };
   searchQuery: string;
   sortBy: SortOption;
+  displayedSearchQuery: string;
 }
 
 export type SortOption = {
@@ -66,11 +67,15 @@ export const SORT_OPTIONS = createSortOptions();
 export const DEFAULT_SORT_OPTION: SortOption = SORT_OPTIONS.at(0) as SortOption;
 
 // Default filter state (base)
-const DEFAULT_FILTER: Omit<Filter, 'price'> & { price: { min: number } } = {
+const DEFAULT_FILTER: Omit<Filter, 'price' | 'displayedSearchQuery'> & {
+  price: { min: number };
+  displayedSearchQuery: string;
+} = {
   rarity: [],
   price: { min: 0 }, // Max is set dynamically based on items
   searchQuery: '',
   sortBy: DEFAULT_SORT_OPTION,
+  displayedSearchQuery: '',
 };
 
 type ProductsState = {
@@ -135,10 +140,12 @@ export const useProductsStore = create<ProductsState>((set) => {
       send: {
         ...DEFAULT_FILTER,
         price: { ...DEFAULT_FILTER.price, max: 100 }, // Initial max
+        displayedSearchQuery: '',
       },
       receive: {
         ...DEFAULT_FILTER,
         price: { ...DEFAULT_FILTER.price, max: 100 }, // Initial max
+        displayedSearchQuery: '',
       },
     },
 
@@ -316,6 +323,7 @@ export const useProductsStore = create<ProductsState>((set) => {
               min: 0,
               max: state.sendHighestPrice, // Reset max based on current highest price
             },
+            displayedSearchQuery: '',
           },
           receive: {
             ...DEFAULT_FILTER,
@@ -323,6 +331,7 @@ export const useProductsStore = create<ProductsState>((set) => {
               min: 0,
               max: state.receiveHighestPrice, // Reset max based on current highest price
             },
+            displayedSearchQuery: '',
           },
         },
       })),

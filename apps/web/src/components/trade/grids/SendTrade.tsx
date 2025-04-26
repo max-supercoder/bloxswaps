@@ -1,5 +1,5 @@
-/* eslint-disable @typescript-eslint/no-non-null-assertion */
 import { Button } from '@heroui/react';
+import LoginBg from '@web/public/images/trade-login-bg.png';
 import ImportCard from '@web/src/components/trade/cards/ImportCard';
 import OfferTradeCard from '@web/src/components/trade/cards/OfferTradeCard';
 import TradeGrid from '@web/src/components/trade/grids/TradeGrid';
@@ -35,8 +35,8 @@ const LogInView = React.memo(function LogInView() {
 
   return (
     <div className="w-full h-full pt-2">
-      <div className="w-full h-full flex items-center max-h-auto bg-login bg-cover min-[912px]:py-0 py-5">
-        <div className="w-[75%] m-auto flex flex-col gap-3.5 items-center justify-center">
+      <div className="w-full h-full flex items-center max-h-auto min-[912px]:py-0 py-5">
+        <div className="w-[75%] m-auto flex flex-col gap-3.5 items-center justify-center z-10">
           <Image
             alt="bloxswaps-logo"
             className="object-cover h-[20px] w-[117px]"
@@ -59,6 +59,7 @@ const LogInView = React.memo(function LogInView() {
             />
           </div>
         </div>
+        <Image fill alt="bloxswaps-logo" className="object-cover z-0" quality={100} src={LoginBg} />
       </div>
     </div>
   );

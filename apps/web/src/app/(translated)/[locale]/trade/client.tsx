@@ -69,7 +69,7 @@ export default function Client(props: ClientProps) {
     onClose: onViewTradeModalClose,
   } = useDisclosure();
 
-  const { isAuthenticated } = useAuthStore();
+  const { isAuthenticated, openLoginModal } = useAuthStore();
   const { startPolling } = useInventoryRequestPolling();
   const { selectedReceiveItems, selectedSendItems } = useProductsStore();
   const { setActiveBot, activeTrade, fetchActiveTrade, setActiveTrade, parseTradeItems } =
@@ -168,11 +168,7 @@ export default function Client(props: ClientProps) {
         })),
       });
     } else {
-      addToast({
-        title: 'Unauthorized',
-        description: 'Please login to start a trade',
-        color: 'danger',
-      });
+      openLoginModal();
     }
   };
 

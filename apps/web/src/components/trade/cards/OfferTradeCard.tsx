@@ -461,12 +461,12 @@ export default function OfferTradeCard({
         </Accordion>
       </div>
 
-      <SearchCard
-        activeTab={sendTradeActiveTab}
-        isRight={isRight}
-        tabs={['Your skins', 'All skins']}
-        onTabChange={handleTabChange}
-      />
+      {React.createElement(SearchCard, {
+        activeTab: sendTradeActiveTab,
+        isRight,
+        tabs: ['Your skins', 'All skins'],
+        onTabChange: handleTabChange,
+      })}
     </div>
   );
 }
