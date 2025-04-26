@@ -1,14 +1,15 @@
 import { InventoryItem } from '@web/src/@types/api.responses';
 import ItemCard from '@web/src/components/trade/cards/ItemCard';
+import MobileImportCard from '@web/src/components/trade/cards/MobileImportCard';
 import { useIsMobile } from '@web/src/hooks/useIsMobile';
 import { InventoryViewMode } from '@web/src/hooks/useSendInventorySync';
 import { useInventoryStore } from '@web/src/stores/inventory';
-import { useProductsStore } from '@web/src/stores/products';
 import { useTradeStore } from '@web/src/stores/trade';
 import { Decimal } from 'decimal.js';
 import { AlertOctagonIcon } from 'lucide-react';
-import React, { memo, useCallback, useEffect, useRef } from 'react';
+import React, { memo, useCallback, useEffect, useMemo, useRef } from 'react';
 import { VirtuosoGrid } from 'react-virtuoso';
+import MobileItemCard from '../cards/MobileItemCard';
 import ResetFiltersButton from '../filters/ResetFiltersButton';
 import CustomScroller from './CustomScroller';
 
@@ -41,7 +42,6 @@ function TradeGrid(props: TradeGridProps): JSX.Element {
     usedKey = '',
   } = props;
   const { activeTrade } = useTradeStore();
-  const { resetFilters } = useProductsStore();
   const { sendTradeActiveTab } = useInventoryStore();
   const isMobile = useIsMobile();
   const isLocked = !!activeTrade; // Lock the grid if there's an active trade
@@ -72,15 +72,28 @@ function TradeGrid(props: TradeGridProps): JSX.Element {
     return () => clearTimeout(timer);
   }, [data, overscanCount]);
 
+  // Create mobile import card instance for index 0 when on mobile
+  const mobileImportCard = useCallback(() => {
+    return !isRight ? <MobileImportCard /> : null;
+  }, [isRight]);
+
   // Memoize the renderItem function to prevent re-renders
   const renderItem = useCallback(
     (index: number) => {
-      // If there's a custom first item and this is the first index
-      if (customFirstItem && index === 0) {
+      // For mobile view, use MobileImportCard as first item in left grid
+      if (isMobile && !isRight && index === 0) {
+        return mobileImportCard();
+      }
+
+      // If there's a custom first item and this is the first index, but we're not on mobile
+      if (!isMobile && customFirstItem && index === 0) {
         return customFirstItem;
       }
 
-      const dataIndex = customFirstItem ? index - 1 : index;
+      // Adjust data index based on whether we're showing a custom/mobile first item
+      const hasFirstItem = (isMobile && !isRight) || (!isMobile && customFirstItem);
+      const dataIndex = hasFirstItem ? index - 1 : index;
+
       if (dataIndex >= data.length || !data[dataIndex]) return null;
 
       const itemData = data[dataIndex];
@@ -97,18 +110,27 @@ function TradeGrid(props: TradeGridProps): JSX.Element {
           : 0;
       return (
         <div className="h-full w-full">
-          <ItemCard
-            key={`${itemData.id}-${itemData.rarity}-${isRight}-grid`}
-            disabled={isLocked}
-            isOverstock={isOverstock}
-            isRight={isRight}
-            item={itemData}
-            quantity={shownQuantity}
-          />
+          {isMobile ? (
+            <MobileItemCard
+              key={`${itemData.id}-${itemData.rarity}-${isRight ? 'right' : 'left'}-grid`}
+              isRight={isRight}
+              item={itemData}
+              quantity={shownQuantity}
+            />
+          ) : (
+            <ItemCard
+              key={`${itemData.id}-${itemData.rarity}-${isRight ? 'right' : 'left'}-grid`}
+              disabled={isLocked}
+              isOverstock={isOverstock}
+              isRight={isRight}
+              item={itemData}
+              quantity={shownQuantity}
+            />
+          )}
         </div>
       );
     },
-    [customFirstItem, data, isLocked, isRight, sendTradeActiveTab]
+    [customFirstItem, data, isLocked, isRight, sendTradeActiveTab, isMobile, mobileImportCard]
   );
 
   // Use a simple div for the scroller
@@ -118,6 +140,14 @@ function TradeGrid(props: TradeGridProps): JSX.Element {
     },
     [isRight]
   );
+
+  // Adjust total count for mobile first item
+  const totalCount = useMemo(() => {
+    if (isMobile && !isRight) {
+      return data.length + 1; // Add one for the mobile import card
+    }
+    return customFirstItem ? data.length + 1 : data.length;
+  }, [data.length, customFirstItem, isMobile, isRight]);
 
   return (
     <div key={`trade-grid-${usedKey.length > 0 ? usedKey : 'default'}`} className="relative h-full">
@@ -141,9 +171,9 @@ function TradeGrid(props: TradeGridProps): JSX.Element {
           }}
           itemClassName={`h-full w-full ${isLocked ? 'pointer-events-none opacity-70' : ''}`}
           itemContent={renderItem as any}
-          listClassName="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5 3xl:grid-cols-6 4xl:grid-cols-7 5xl:grid-cols-8 [grid-auto-rows:9.875rem] md:[grid-auto-rows:11.875rem] gap-0.5 place-items-start px-4 lg:px-0"
+          listClassName="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5 3xl:grid-cols-6 4xl:grid-cols-7 5xl:grid-cols-8 [grid-auto-rows:8rem] md:[grid-auto-rows:11.875rem] gap-0.5 place-items-start px-4 lg:px-0 !pb-20 lg:pb-0"
           overscan={overscanCount}
-          totalCount={customFirstItem ? data.length + 1 : data.length}
+          totalCount={totalCount}
         />
       )}
       {isLocked && (
