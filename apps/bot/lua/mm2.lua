@@ -29,7 +29,7 @@ local LocalPlayer = Players.LocalPlayer
 -- Environment Configuration
 local GameSettings = settings()
 local Stats = game:GetService("Stats")
-local GameStats = Stats()
+--local GameStats = Stats()
 local Camera = workspace.CurrentCamera
 local Lighting = game:GetService("Lighting")
 local CoreGui = game:GetService("CoreGui")
@@ -84,7 +84,7 @@ local BotConfig = {
 }
 
 -- Performance Monitoring
-local Ping = math.round(GameStats.PerformanceStats.Ping:GetValue())
+local Ping = math.round(Stats.PerformanceStats.Ping:GetValue())
 local HighPing = 0
 
 -- Prevent trade UI from resetting
@@ -1294,7 +1294,7 @@ end
 task.spawn(function()
     while true do
         task.wait(1)
-        Ping = math.round(GameStats.PerformanceStats.Ping:GetValue())
+        Ping = math.round(Stats.PerformanceStats.Ping:GetValue())
         if Ping > BotConfig.Performance.MaxPing then
             if HighPing > BotConfig.Performance.PingTimeout then
                 printLogs("PING_TOO_HIGH")
