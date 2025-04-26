@@ -323,6 +323,7 @@ export const useProductsStore = create<ProductsState>((set) => {
               min: 0,
               max: state.sendHighestPrice, // Reset max based on current highest price
             },
+            displayedSearchQuery: '',
           },
           receive: {
             ...DEFAULT_FILTER,
@@ -330,6 +331,7 @@ export const useProductsStore = create<ProductsState>((set) => {
               min: 0,
               max: state.receiveHighestPrice, // Reset max based on current highest price
             },
+            displayedSearchQuery: '',
           },
         },
       })),
