@@ -144,7 +144,6 @@ export const useAuthStore = create<AuthState>()(
 
           return true;
         } catch (error: any) {
-          alert(error);
           set({
             error: error.message || 'Login verification failed',
             isAuthenticated: false,

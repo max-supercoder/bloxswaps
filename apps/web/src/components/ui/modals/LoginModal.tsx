@@ -157,7 +157,6 @@ export default function LoginModal({ isOpen, onClose }: LoginModalProps) {
 
   const copyPassphraseToClipboard = () => {
     if (passphrase) {
-      alert(passphrase);
       navigator.clipboard.writeText(passphrase);
       setCopiedToClipboard(true);
       setTimeout(() => setCopiedToClipboard(false), 2000);
