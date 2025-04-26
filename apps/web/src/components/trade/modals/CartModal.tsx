@@ -276,7 +276,6 @@ const CartModal = function CartModal({
 
   return (
     <Modal
-      disableAnimation
       backdrop="transparent"
       classNames={modalClassNames}
       isDismissable={false}
@@ -390,7 +389,6 @@ const CartModal = function CartModal({
 
           {hasItems && (
             <Modal
-              disableAnimation
               backdrop="opaque"
               classNames={{
                 base: 'bg-dark/80 rounded-lg',

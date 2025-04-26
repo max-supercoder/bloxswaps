@@ -36,7 +36,6 @@ export default function SearchModal({
 
   return (
     <Modal
-      disableAnimation
       backdrop="opaque"
       classNames={{
         base: 'bg-transparent',

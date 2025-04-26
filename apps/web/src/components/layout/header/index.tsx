@@ -109,7 +109,6 @@ export default function Header(): JSX.Element {
       </header>
 
       <ModalContainer
-        disableAnimation
         backdrop="opaque"
         classNames={{
           base: '!my-0 !mx-0 bg-gradient rounded-t-none rounded-b-2xl bg-gradient-to-b from-black to-black',
