@@ -4,6 +4,7 @@ import SendTrade from '@web/src/components/trade/grids/SendTrade';
 import { InventoryViewMode } from '@web/src/hooks/useSendInventorySync';
 import { useInventoryStore } from '@web/src/stores/inventory';
 import React, { Key, memo, useEffect, useMemo, useRef, useState } from 'react';
+import SearchCard from './cards/SearchCard';
 
 const MobileTradeTabs = () => {
   const [selectedTab, setSelectedTab] = useState<Key>('you-offer');
@@ -48,8 +49,6 @@ const MobileTradeTabs = () => {
             }}
           />
           <Button
-            disableAnimation
-            disableRipple
             className={`w-full ${buttonStyles.offer}`}
             size="sm"
             variant="light"
@@ -58,8 +57,6 @@ const MobileTradeTabs = () => {
             Your Offer
           </Button>
           <Button
-            disableAnimation
-            disableRipple
             className={`w-full ${buttonStyles.receive}`}
             size="sm"
             variant="light"
@@ -70,7 +67,7 @@ const MobileTradeTabs = () => {
         </div>
       </div>
 
-      {React.createElement(selectedTab === 'you-offer' ? SendTrade : ReceiveTrade, {
+      {React.createElement(SearchCard, {
         activeTab: sendTradeActiveTab,
         isRight: selectedTab === 'you-receive',
         tabs: ['My skins', 'All skins'],
@@ -81,7 +78,7 @@ const MobileTradeTabs = () => {
 
       <div
         ref={scrollContainerRef}
-        className="relative flex flex-row overflow-hidden flex-1 scroll-snap-x scroll-snap-mandatory scroll-smooth"
+        className="relative flex flex-row overflow-hidden flex-1 scroll-smooth"
       >
         <div className="w-full flex-shrink-0 scroll-snap-align-start">
           <SendTrade />
