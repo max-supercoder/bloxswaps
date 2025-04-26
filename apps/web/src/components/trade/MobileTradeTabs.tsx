@@ -3,8 +3,7 @@ import ReceiveTrade from '@web/src/components/trade/grids/ReceiveTrade';
 import SendTrade from '@web/src/components/trade/grids/SendTrade';
 import { InventoryViewMode } from '@web/src/hooks/useSendInventorySync';
 import { useInventoryStore } from '@web/src/stores/inventory';
-import { Key, memo, useEffect, useMemo, useRef, useState } from 'react';
-import SearchCard from './cards/SearchCard';
+import React, { Key, memo, useEffect, useMemo, useRef, useState } from 'react';
 
 const MobileTradeTabs = () => {
   const [selectedTab, setSelectedTab] = useState<Key>('you-offer');
@@ -71,14 +70,14 @@ const MobileTradeTabs = () => {
         </div>
       </div>
 
-      <SearchCard
-        activeTab={sendTradeActiveTab}
-        isRight={selectedTab === 'you-receive'}
-        tabs={['My skins', 'All skins']}
-        onTabChange={(index: number) => {
+      {React.createElement(selectedTab === 'you-offer' ? SendTrade : ReceiveTrade, {
+        activeTab: sendTradeActiveTab,
+        isRight: selectedTab === 'you-receive',
+        tabs: ['My skins', 'All skins'],
+        onTabChange: (index: number) => {
           handleViewChange(index);
-        }}
-      />
+        },
+      })}
 
       <div
         ref={scrollContainerRef}
