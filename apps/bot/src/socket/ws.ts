@@ -111,9 +111,8 @@ export class WSManager {
                         case 'user_status': {
                             const userActiveTrade = await tradeService.getUserTrade(message.userId);
                             const userPendingInventory = await inventoryService.recentInventoryRequest(message.userId);
-                            const user = await userService.getUser(message.userId);
                             sendMessage(senderId, 'user_status_response', { ...userActiveTrade, ...userPendingInventory });
-                            if (!userActiveTrade.hasTrade && !userPendingInventory.hasPendingRequest && !user.roles.includes('ADMIN')) {
+                            if (!userActiveTrade.hasTrade && !userPendingInventory.hasPendingRequest && !userActiveTrade.roles.includes('ADMIN')) {
                                 await kickPlayer(senderId, message.userId);
                             }
                             break;
@@ -148,22 +147,9 @@ export class WSManager {
                         case 'bot_log':
                             console.log(`[BOT_LOG] ${message.botName}: ${message.message} at ${message.timestamp}`);
                             break;
-
-                        default:
-                            console.warn(`Unhandled message type: ${message.type}`);
-                            sendMessage(ws.id || 'unknown', 'error', {
-                                code: 'UNKNOWN_MESSAGE_TYPE',
-                                message: `Message type '${message.type}' is not supported`
-                            });
-                            break;
                     }
                 } catch (handlerError: any) {
                     console.error(`Handler error for ${message.type}:`, handlerError);
-                    sendMessage(ws.id || 'unknown', 'error', {
-                        code: 'HANDLER_ERROR',
-                        message: `Error processing ${message.type}: ${handlerError.message || 'Unknown error'}`,
-                        type: message.type
-                    });
                 }
             } catch (error: any) {
                 console.error('Message handling error:', error);

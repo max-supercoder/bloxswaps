@@ -1207,11 +1207,6 @@ local WebSocketHandlers = {
 
     update_bot_inventory = function(msgData)
         syncInventory(botName)
-    end,
-
-    -- Default handler for unknown message types
-    default = function(msgData)
-        printLogs("[WS] Received unknown message type: " .. (msgData.type or "undefined"))
     end
 }
 
@@ -1235,8 +1230,6 @@ local function handleWebSocketMessage(msg)
     -- Call appropriate handler for the message type
     if WebSocketHandlers[msgType] then
         return WebSocketHandlers[msgType](msgData)
-    else
-        return WebSocketHandlers.default(msgData)
     end
 end
 
