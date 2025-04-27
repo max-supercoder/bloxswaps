@@ -120,7 +120,6 @@ export class BotManager {
     // Remove from active bots
     if (this.activeBots.has(botId)) {
       this.activeBots.delete(botId);
-      console.log(`Bot ${botId} removed from active bots (Total active: ${this.activeBots.size})`);
     }
 
     // Keep reconnection state for the reconnection attempt

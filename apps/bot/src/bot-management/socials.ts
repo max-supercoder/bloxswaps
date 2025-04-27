@@ -245,7 +245,12 @@ async function setupFriendRequestListener(lobbyOwnerId: string): Promise<void> {
             }
         });
 
-        //[2025-04-03T17:35:38.627Z] Error: Connection disconnected with error 'Error: WebSocket closed with status code: 1006 (no reason given).'.
+        // Handle disconnection
+        friendRequestEvent.on("close", async function () {
+            console.error(`Friend request listener for ${lobbyOwnerId} closed`);
+            await sendDiscordNotification(`⚠️ Friend request listener for ${lobbyOwnerId} closed. Attempting to recreate...`);
+            setupFriendRequestListener(lobbyOwnerId);
+        });
 
         // Handle errors
         friendRequestEvent.on("error", async function (err: Error) {
