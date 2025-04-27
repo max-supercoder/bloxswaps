@@ -1,20 +1,7 @@
 import { Server as SocketIOServer } from 'socket.io';
-import { tradeHandler } from './handlers/trade.js';
-import { inventoryHandler } from './handlers/inventory.js';
 import { attemptReconnect } from '../bot-management/bot.manager.js';
 import { socketConfig } from '../config/index.js';
 import { sendMessage } from './utils/websocket.utils.js'
-
-
-// Define a generic acknowledgment type
-type Acknowledgement<T = any> = (response: {
-    success: boolean;
-    error?: string;
-    data?: T
-}) => void;
-
-// For backward compatibility
-type TradeAcknowledgement = Acknowledgement;
 
 export class IOManager {
     constructor(io: SocketIOServer) {
@@ -57,20 +44,18 @@ export class IOManager {
             //     tradeHandler.createTrade(userId, giveItems, receiveItems, ack);
             // });
 
-            socket.on('reconnect_bot', async (botId: string, ack?: Acknowledgement) => {
+            socket.on('reconnect_bot', async (botId: string) => {
                 try {
                     await attemptReconnect(botId);
-                    if (ack) ack({ success: true });
                 } catch (error) {
                     console.error('Bot reconnection error:', error);
-                    if (ack) ack({ success: false, error: 'RECONNECTION_FAILED' });
                 }
             });
 
             // Register item details handlers without acknowledgment
-            socket.on('update_item_details', async () => {
-                await inventoryHandler.updateItemDetails();
-            });
+            // socket.on('update_item_details', async () => {
+            //     await inventoryHandler.updateItemDetails();
+            // });
             // socket.on('inventory_request', async (userId: string) => {
             //     await inventoryHandler.inventoryRequest(userId);
             // });

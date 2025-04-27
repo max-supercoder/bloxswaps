@@ -53,6 +53,7 @@ export class BotManager {
 
   /**
    * Initialize the BotManager
+   * @param activeBots - The map of active bots
    */
   public static init(activeBots: Map<string, BotWebSocket>): void {
     if (BotManager.instance) return;
@@ -90,6 +91,8 @@ export class BotManager {
 
   /**
    * Handle bot connection success
+   * @param botId - The ID of the bot to handle connection for
+   * @param ws - The WebSocket connection for the bot
    */
   public handleConnection(botId: string, ws?: BotWebSocket): void {
     // Clear reconnection state
@@ -111,6 +114,7 @@ export class BotManager {
 
   /**
    * Handle bot disconnection
+   * @param botId - The ID of the bot to handle disconnection for
    */
   public handleDisconnection(botId: string): void {
     // Remove from active bots
@@ -134,7 +138,7 @@ export class BotManager {
       // Process bots with a delay between each
       for (const bot of bots) {
         this.tryReconnect(bot.id);
-        await new Promise(r => setTimeout(r, 2000)); // 2 second delay between bots
+        await new Promise(r => setTimeout(r, 5000)); // 5 second delay between bots
       }
     } catch (error) {
       console.error('Failed to start bots:', error);
@@ -178,6 +182,8 @@ export class BotManager {
 
   /**
    * Try to reconnect a bot
+   * @param botId - The ID of the bot to reconnect
+   * @returns True if the bot was successfully reconnected, false otherwise
    */
   public async tryReconnect(botId: string): Promise<boolean> {
     // Don't attempt if already reconnecting
@@ -209,30 +215,39 @@ export class BotManager {
     // Mark as reconnecting
     this.reconnecting.add(botId);
 
-    // Increment attempt counter
-    this.reconnectAttempts.set(botId, attempts + 1);
-
     // Update last reconnect time
     this.lastReconnectTime.set(botId, Date.now());
 
-    // Actually try to reconnect
-    const success = await this.reconnect(botId);
+    try {
+      // Actually try to reconnect
+      const success = await this.initializeBot(botId);
 
-    // Clear reconnecting state
-    this.reconnecting.delete(botId);
+      // Only increment attempt counter if reconnect failed
+      if (!success) {
+        this.reconnectAttempts.set(botId, attempts + 1);
+      } else {
+        // Reset attempts if successful
+        this.reconnectAttempts.delete(botId);
+      }
 
-    // Reset attempts if successful
-    if (success) {
-      this.reconnectAttempts.delete(botId);
+      return success;
+    } catch (error) {
+      // Increment attempt counter on error
+      this.reconnectAttempts.set(botId, attempts + 1);
+      console.error(`Error during reconnect attempt for bot ${botId}:`, error);
+      return false;
+    } finally {
+      // Clear reconnecting state regardless of outcome
+      this.reconnecting.delete(botId);
     }
-
-    return success;
   }
 
   /**
    * Core reconnection logic
+   * @param botId - The ID of the bot to reconnect
+   * @returns True if the bot was successfully reconnected, false otherwise
    */
-  private async reconnect(botId: string): Promise<boolean> {
+  private async initializeBot(botId: string): Promise<boolean> {
     // Get bot details
     const bot = await this.dbService.getBotById(botId);
     if (!bot) {
