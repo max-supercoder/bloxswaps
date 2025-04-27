@@ -1,10 +1,14 @@
-import { TradeRole } from '@bloxswaps/database';
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 import { ActiveTradeResponse, BotResponse, TradePollResponse } from '../@types/api.responses';
 import { getActiveTrade } from '../lib/api';
 import { useAuthStore } from './auth';
 import { SelectableItem, useProductsStore } from './products';
+
+enum TradeRole {
+  GIVE = 'GIVE',
+  RECEIVE = 'RECEIVE',
+}
 
 interface ActiveTradeItem extends SelectableItem {
   tradeRole: TradeRole;

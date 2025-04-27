@@ -19,7 +19,6 @@
     "scan": "cross-env NEXT_PUBLIC_REACT_SCAN=true next dev & npx react-scan@latest localhost:3000"
   },
   "dependencies": {
-    "@bloxswaps/database": "workspace:^",
     "@bloxswaps/dto": "workspace:^",
     "@heroui/react": "2.7.5",
     "@heroui/system": "2.4.12",

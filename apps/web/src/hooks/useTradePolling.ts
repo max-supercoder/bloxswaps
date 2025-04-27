@@ -1,4 +1,3 @@
-import { TradeStatus } from '@bloxswaps/database';
 import { useCallback, useEffect, useRef } from 'react';
 import { getItems } from '../app/actions';
 import { getSession, getTrade, getUserBalance } from '../lib/api';
@@ -7,6 +6,12 @@ import { useInventoryStore } from '../stores/inventory';
 import { useProductsStore } from '../stores/products';
 import { useTradeStore } from '../stores/trade';
 import { useFetchUserInventory } from './useInventory';
+
+enum TradeStatus {
+  IN_PROGRESS = 'IN_PROGRESS',
+  COMPLETED = 'COMPLETED',
+  CANCELLED = 'CANCELLED',
+}
 
 import { addToast } from '@heroui/react';
 // Helper type for cleaner toast messages
