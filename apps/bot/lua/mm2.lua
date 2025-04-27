@@ -1028,34 +1028,58 @@ DeclineTrade.OnClientEvent:Connect(function()
         if userId then
             TradeManager.state.DeclinedTrades[userId] = (TradeManager.state.DeclinedTrades[userId] or 0) + 1
 
-            -- If user has declined twice, cancel the trade
-            if TradeManager.state.DeclinedTrades[userId] >= 2 then
-                printLogs("[TRADE] User declined trade multiple times: " .. userId .. " (" .. TradeManager.state.DeclinedTrades[userId] .. ")")
+            -- Check if we should retry
+            if TradeManager.state.DeclinedTrades[userId] < BotConfig.Limits.MaxTradeAttempts then
+                printLogs("[TRADE] Trade declined, retrying (" .. TradeManager.state.DeclinedTrades[userId] .. 
+                          "/" .. BotConfig.Limits.MaxTradeAttempts .. ")")
+                
+                -- Get the player based on user ID
+                local player = Players:GetPlayerByUserId(tonumber(userId))
+                
+                -- Wait a moment before retrying
+                TradeManager:createTimeout("retryTradeAfterDecline", 3, function()
+                    if player and player.Parent then -- Make sure player is still in game
+                        -- Attempt to start a new trade
+                        printLogs("[TRADE] Sending retry trade after decline to " .. player.Name)
+                        SendRequest:InvokeServer(player)
+                        TradeManager.state.TradeRequestSentTime = tick()
+                    else
+                        printLogs("[TRADE] Player left before retry could be sent")
+                        TradeManager:cancelTrade("Player Left")
+                    end
+                end)
+            else
+                -- Max attempts reached
+                printLogs("[TRADE] Trade declined after max attempts: " .. userId .. " (" .. 
+                          TradeManager.state.DeclinedTrades[userId] .. ")")
 
                 -- Cancel trade with TradeManager
                 TradeManager:cancelTrade("User Declined Multiple Times")
+
+                -- Mark trade as cancelled
+                if TradeManager.state.TradeId then
+                    TradeManager:updateTradeStatus("CANCELLED")
+                end
 
                 -- Clear decline count for this user after some time
                 TradeManager:createTimeout("clearDeclineCount_" .. userId, 300, function()
                     TradeManager.state.DeclinedTrades[userId] = nil
                 end)
 
-                -- Reset attempt counter and set cooldown (relevant if this user tries again later)
+                -- Reset attempt counter and set cooldown
                 BotConfig.Limits.lastTradeRequestAttempt = tick()
                 BotConfig.Limits.currentTradeAttempt = nil
-                -- Do not reset state here, cancelTrade already handles it via its own resetState call at the end
-                return -- Exit after cancelling
-            else
-                 -- User declined once, just reset the state for the next potential interaction or request
-                 printLogs("[TRADE] User declined once. Resetting state.")
-                 TradeManager:resetState()
+                
+                -- Check lobby again after a delay
+                TradeManager:createTimeout("checkLobbyAfterFailure", 3, function()
+                    TradeManager:initiateNextTradeFromLobby()
+                end)
             end
         else
             -- No userId, cannot track declines properly, just reset
             printLogs("[TRADE] User declined but no userId found. Resetting state.")
             TradeManager:resetState()
         end
-
     end
 end)
 
