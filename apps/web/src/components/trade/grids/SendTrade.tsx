@@ -1,5 +1,6 @@
 import { Button } from '@heroui/react';
 import LoginBg from '@web/public/images/trade-login-bg.png';
+import Logo from '@web/public/svg/Logo.svg';
 import ImportCard from '@web/src/components/trade/cards/ImportCard';
 import OfferTradeCard from '@web/src/components/trade/cards/OfferTradeCard';
 import TradeGrid from '@web/src/components/trade/grids/TradeGrid';
@@ -35,14 +36,13 @@ const LogInView = React.memo(function LogInView() {
 
   return (
     <div className="w-full h-full pt-2">
-      <div className="w-full h-full flex items-center max-h-auto min-[912px]:py-0 py-5">
-        <div className="w-[75%] m-auto flex flex-col gap-3.5 items-center justify-center z-10">
+      <div className="w-full h-full flex items-center max-h-auto min-[912px]:py-0 py-5 relative">
+        <div className="w-[75%] m-auto flex flex-col gap-3.5 items-center justify-center z-10 relative">
           <Image
             alt="bloxswaps-logo"
-            className="object-cover h-[20px] w-[117px]"
-            height={117}
-            src="/svg/Logo.svg"
-            width={20}
+            className="object-cover h-[40px] w-[234px]"
+            quality={100}
+            src={Logo}
           />
           <p className="text-center text-white text-[22px] font-bold  capitalize">
             Trade Your MM2 Weapons Instantly
@@ -59,7 +59,13 @@ const LogInView = React.memo(function LogInView() {
             />
           </div>
         </div>
-        <Image fill alt="bloxswaps-logo" className="object-cover z-0" quality={100} src={LoginBg} />
+        <Image
+          fill
+          alt="bloxswaps-logo"
+          className="object-center object-cover 2xl:object-fill z-0"
+          quality={100}
+          src={LoginBg}
+        />
       </div>
     </div>
   );
