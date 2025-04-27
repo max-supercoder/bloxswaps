@@ -297,6 +297,9 @@ importers:
       '@next/mdx':
         specifier: 15.2.3
         version: 15.2.3(@mdx-js/loader@3.1.0(acorn@8.14.1)(webpack@5.98.0))
+      '@prisma/nextjs-monorepo-workaround-plugin':
+        specifier: ^6.6.0
+        version: 6.6.0
       '@sanity/block-content-to-react':
         specifier: ^3.0.0
         version: 3.0.0(react@19.0.0)
@@ -3538,6 +3541,9 @@ packages:
 
   '@prisma/get-platform@6.5.0':
     resolution: {integrity: sha512-xYcvyJwNMg2eDptBYFqFLUCfgi+wZLcj6HDMsj0Qw0irvauG4IKmkbywnqwok0B+k+W+p+jThM2DKTSmoPCkzw==}
+
+  '@prisma/nextjs-monorepo-workaround-plugin@6.6.0':
+    resolution: {integrity: sha512-aChO+nh3YH4ZuoHof0wl063K8r/tlIBMVIGvuCZJgbUDIF3L+wG7A8LFKRc46NOX1f9GOJ8n8mZzhJTuDr8wYQ==}
 
   '@quixo3/prisma-session-store@3.1.13':
     resolution: {integrity: sha512-EAuOvYAaAsQ0OqxkdJG/Qs3cxlT4VV8SFHjtsA3G01uB1b6r7xftX3oeg7mcG0HN/DI1qOqwvy3YFoJ38ls0iA==}
@@ -16073,6 +16079,8 @@ snapshots:
   '@prisma/get-platform@6.5.0':
     dependencies:
       '@prisma/debug': 6.5.0
+
+  '@prisma/nextjs-monorepo-workaround-plugin@6.6.0': {}
 
   '@quixo3/prisma-session-store@3.1.13(@prisma/client@6.3.0(prisma@6.5.0(typescript@5.8.2))(typescript@5.8.2))(express-session@1.18.1)':
     dependencies:
