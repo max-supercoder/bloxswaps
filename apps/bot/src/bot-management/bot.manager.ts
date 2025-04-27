@@ -212,25 +212,47 @@ export class BotManager {
       return false;
     }
 
-    // Mark as reconnecting
-    this.reconnecting.add(botId);
-
-    // Update last reconnect time
-    this.lastReconnectTime.set(botId, Date.now());
-
     try {
-      // Actually try to reconnect
-      const success = await this.initializeBot(botId);
+      // Mark as reconnecting
+      this.reconnecting.add(botId);
+      this.lastReconnectTime.set(botId, Date.now());
 
-      // Only increment attempt counter if reconnect failed
-      if (!success) {
-        this.reconnectAttempts.set(botId, attempts + 1);
+      // Try to launch the bot
+      const launched = await this.initializeBot(botId);
+
+      if (launched) {
+        // Wait for WebSocket connection (reasonable timeout, e.g., 30 seconds)
+        const connectionTimeout = 30000;
+        const connectionPromise = new Promise<boolean>(resolve => {
+          const checkInterval = setInterval(() => {
+            if (this.activeBots.has(botId)) {
+              clearInterval(checkInterval);
+              resolve(true);
+            }
+          }, 1000);
+        });
+
+        const timeoutPromise = new Promise<boolean>(resolve =>
+          setTimeout(() => resolve(false), connectionTimeout)
+        );
+
+        const connected = await Promise.race([connectionPromise, timeoutPromise]);
+
+        if (connected) {
+          // Connection successful
+          this.reconnectAttempts.delete(botId);
+          return true;
+        } else {
+          // If we reach here, launching succeeded but WebSocket didn't connect
+          console.log(`Bot ${botId} launched but WebSocket connection not established`);
+          this.reconnectAttempts.set(botId, attempts + 1);
+          return false;
+        }
       } else {
-        // Reset attempts if successful
-        this.reconnectAttempts.delete(botId);
+        // Launch failed
+        this.reconnectAttempts.set(botId, attempts + 1);
+        return false;
       }
-
-      return success;
     } catch (error) {
       // Increment attempt counter on error
       this.reconnectAttempts.set(botId, attempts + 1);

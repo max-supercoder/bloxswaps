@@ -57,6 +57,7 @@ export const tradeService = {
       }
 
       return {
+        roles: user.roles,
         hasTrade: true,
         trade: {
           tradeId: String(trade.id),
