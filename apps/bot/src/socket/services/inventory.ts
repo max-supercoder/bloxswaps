@@ -1,65 +1,114 @@
-import { prisma, BotInventory, TradeStatus } from '@bloxswaps/database';
+import { prisma, BotInventory, TradeStatus, ItemDetails } from '@bloxswaps/database';
 import { BotInventorySchema, ItemDetailsSchema, UserInventorySchema } from '../../schemas/index.js';
 import { userService } from './user.js';
+import { getAssetThumbnails } from '../../bot-management/socials.js';
 import { z } from 'zod';
 export const inventoryService = {
 
   /**
    * Bulk create or update item details without touching bot inventory
-   * @param items Dictionary of item details to create or update
-   * @returns Array of updated item details IDs
+   * @param data Dictionary of item details
+   * @returns Boolean indicating success
    */
-  bulkUpsertItemDetails: async (items: Record<string, object>) => {
+  storeItemDetails: async (data: { items: Record<string, ItemDetails> }) => {
     try {
-      // Convert dictionary to array with inGameName
-      const itemsArray = Object.entries(items).map(([inGameName, details]) => ({
-        inGameName,
-        ...(details as object)
-      }));
+      if (!data.items) {
+        throw new Error('Invalid items format - no items provided');
+      }
 
-      const validatedItems = itemsArray.map(item => ItemDetailsSchema.parse(item));
-      const updatedItemIds: string[] = [];
+      // Extract all assetIds for thumbnail fetching
+      const assetIds: number[] = [];
 
-      // Process all items with proper upsert operation
-      const upsertPromises = validatedItems
-        .filter(item => !!item.inGameName)
-        .map(async (validItem) => {
-          try {
-            // Use upsert to handle both create and update cases
-            const item = await prisma.itemDetails.upsert({
-              where: {
-                inGameName: validItem.inGameName
-              },
-              update: {
-                assetId: validItem.assetId,
-                image: validItem.image
-              },
-              create: {
-                inGameName: validItem.inGameName,
-                displayName: validItem.displayName,
-                type: validItem.type,
-                year: validItem.year,
-                image: validItem.image,
-                assetId: validItem.assetId,
-                rarity: validItem.rarity,
-                chroma: validItem.chroma,
-                stockLimit: 189
-              }
-            });
+      // Collect all asset IDs
+      Object.entries(data.items).forEach(([_, item]) => {
+        const assetId = Number(item.assetId);
+        if (!isNaN(assetId) && assetId > 0) {
+          assetIds.push(assetId);
+        }
+      });
 
-            updatedItemIds.push(item.id);
-            return item;
-          } catch (error) {
-            console.error(`Failed to upsert item ${validItem.inGameName}:`, error);
-            throw error;
-          }
-        });
+      // Get thumbnails for all assets at once
+      const thumbnailResults = await getAssetThumbnails(assetIds);
 
-      await Promise.all(upsertPromises);
-      return updatedItemIds;
-    } catch (error) {
-      console.error('Failed to update item details:', error);
-      throw error;
+      // Create a Map for efficient asset ID to thumbnail lookup
+      const thumbnailMap = new Map<number, string>();
+
+      // Map each assetId to its thumbnail  
+      assetIds.forEach((assetId, index) => {
+        thumbnailMap.set(assetId, thumbnailResults[index]);
+      });
+
+      // Prepare items with image URLs
+      const updatedItems: Record<string, ItemDetails> = {};
+
+      // Process each item using the asset ID for direct lookup
+      Object.entries(data.items).forEach(([itemName, itemDetails]) => {
+        const assetId = Number(itemDetails.assetId);
+
+        // Get thumbnail directly using the asset ID
+        const imageUrl = thumbnailMap.get(assetId) || "";
+        // Add the item with its image URL
+        updatedItems[itemName] = {
+          ...itemDetails,
+          image: imageUrl
+        };
+      });
+
+      // Database operations (Previously in bulkUpsertItemDetails)
+      try {
+        // Convert dictionary to array with inGameName
+        const itemsArray = Object.entries(updatedItems).map(([inGameName, details]) => ({
+          inGameName,
+          ...(details as object)
+        }));
+
+        const validatedItems = itemsArray.map(item => ItemDetailsSchema.parse(item));
+        const updatedItemIds: string[] = [];
+
+        // Process all items with proper upsert operation
+        const upsertPromises = validatedItems
+          .filter(item => !!item.inGameName)
+          .map(async (validItem) => {
+            try {
+              // Use upsert to handle both create and update cases
+              const item = await prisma.itemDetails.upsert({
+                where: {
+                  inGameName: validItem.inGameName
+                },
+                update: {
+                  assetId: validItem.assetId,
+                  image: validItem.image
+                },
+                create: {
+                  inGameName: validItem.inGameName,
+                  displayName: validItem.displayName,
+                  type: validItem.type,
+                  year: validItem.year,
+                  image: validItem.image,
+                  assetId: validItem.assetId,
+                  rarity: validItem.rarity,
+                  chroma: validItem.chroma,
+                  stockLimit: 189
+                }
+              });
+
+              updatedItemIds.push(item.id);
+              return item;
+            } catch (error) {
+              console.error(`Failed to upsert item ${validItem.inGameName}:`, error);
+              throw error;
+            }
+          });
+
+        await Promise.all(upsertPromises);
+        return { success: true };
+      } catch (error) {
+        console.error('Failed to update item details:', error);
+        throw error;
+      }
+    } catch (error: any) {
+      console.error('Failed to sync item details', { error, data });
+      return { success: false, error: error.message };
     }
   },
 
@@ -102,24 +151,24 @@ export const inventoryService = {
    * @returns Boolean indicating success
    */
 
-  createInventoryRequest: async (userId: string) => {
-    try {
-      // First find the user
-      const user = await userService.getUser(userId);
-      // Create a new inventory request
-      await prisma.inventoryRequest.create({
-        data: {
-          userId: user.id
-        }
-      });
+  // createInventoryRequest: async (userId: string) => {
+  //   try {
+  //     // First find the user
+  //     const user = await userService.getUser(userId);
+  //     // Create a new inventory request
+  //     await prisma.inventoryRequest.create({
+  //       data: {
+  //         userId: user.id
+  //       }
+  //     });
 
-      console.log(`Created inventory request for user ${userId}`);
-      return true;
-    } catch (error) {
-      console.error('Failed to create user inventory request', { error });
-      throw error;
-    }
-  },
+  //     console.log(`Created inventory request for user ${userId}`);
+  //     return true;
+  //   } catch (error) {
+  //     console.error('Failed to create user inventory request', { error });
+  //     throw error;
+  //   }
+  // },
 
 
   /**
@@ -179,7 +228,7 @@ export const inventoryService = {
       for (const [inGameName, details] of Object.entries(validatedData.inventory || {})) {
         // Skip if item doesn't exist
         if (!existingItemsMap.has(inGameName)) {
-          console.log(`Skipping non-existent item please update item details: ${inGameName}`);
+          console.log(`item not found in item details: ${inGameName}`);
           continue;
         }
 
@@ -199,10 +248,10 @@ export const inventoryService = {
           data: userInventoryCreate
         });
       }
-      return { success: true, message: "Inventory updated successfully" };
+      return { success: true };
     } catch (error) {
       console.error('Failed to update user inventory', { error });
-      return { success: false, message: "Failed to update inventory" };
+      return { success: false };
     }
   },
 
@@ -310,7 +359,6 @@ export const inventoryService = {
       // Find items that exist in DB but are not in the received inventory
       const missingItems = mappedItems.filter(item => !receivedItemNames.has(item.inGameName));
 
-      let deletedCount = 0;
       // Define itemDetailsIds outside the if block to fix scope issue
       const itemDetailsIds: string[] = [];
 
@@ -321,7 +369,7 @@ export const inventoryService = {
         // Delete the items from this bot's inventory first
         const botInventoryIdsToDelete = missingItems.map(item => Number(item.id));
         if (botInventoryIdsToDelete.length > 0) {
-          const result = await prisma.botInventory.deleteMany({
+          await prisma.botInventory.deleteMany({
             where: {
               botId: validatedData.id,
               id: {
@@ -329,8 +377,6 @@ export const inventoryService = {
               }
             }
           });
-          deletedCount = result.count;
-          console.log(`Deleted ${deletedCount} items from bot ${validatedData.id}`);
         }
 
         // For each removed item, check if it exists in any other bot's inventory
@@ -367,7 +413,6 @@ export const inventoryService = {
             });
           }
 
-          console.log(`Updated quantities for ${itemDetailsIds.length} removed items`);
         }
       }
 
@@ -445,10 +490,7 @@ export const inventoryService = {
             }
           });
         }
-
-        console.log(`Updated quantities for ${allAffectedItemIds.length} affected items`);
       }
-      console.log(`Inventory sync complete: ${updatedCount} items updated, ${deletedCount} items deleted`);
     } catch (error) {
       console.error('Failed to sync bot inventory:', error);
       throw error;
