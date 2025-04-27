@@ -1,6 +1,6 @@
 import withBundleAnalyzer from '@next/bundle-analyzer';
 import withMDX from '@next/mdx';
-// import { withSentryConfig } from '@sentry/nextjs';
+import { PrismaPlugin } from '@prisma/nextjs-monorepo-workaround-plugin';
 import withPlugins from 'next-compose-plugins';
 import createNextIntlPlugin from 'next-intl/plugin';
 import path from 'path';
@@ -26,7 +26,6 @@ const config = withPlugins(
       viewTransition: true,
       optimizePackageImports: ['@heroui/react'],
     },
-    transpilePackages: ['@bloxswaps/database', '@bloxswaps/dto'],
     images: {
       remotePatterns: [
         { protocol: 'https', hostname: 'cdn.sanity.io' },
@@ -35,7 +34,7 @@ const config = withPlugins(
     },
 
     pageExtensions: ['js', 'jsx', 'mdx', 'ts', 'tsx'],
-    webpack(webpackConfig) {
+    webpack(webpackConfig, { isServer }) {
       // Find and modify the SVG rule
       const fileLoaderRule = webpackConfig.module.rules.find((rule) => rule.test?.test?.('.svg'));
 
@@ -63,6 +62,12 @@ const config = withPlugins(
 
         // Modify the file loader rule to ignore SVGs
         fileLoaderRule.exclude = /\.svg$/i;
+      }
+
+      if (isServer) {
+        webpackConfig.externals = [...webpackConfig.externals, '@prisma/client', 'prisma'];
+        // Add PrismaPlugin directly here for the server build
+        webpackConfig.plugins.push(new PrismaPlugin());
       }
 
       webpackConfig.resolve.extensions.push(
@@ -95,69 +100,3 @@ const config = withPlugins(
 );
 
 export default config;
-
-// export default withSentryConfig(withSentryConfig(config, {
-//     // For all available options, see:
-//     // https://github.com/getsentry/sentry-webpack-plugin#options
-
-//     // Suppresses source map uploading logs during build
-//     silent: true,
-//     org: 'bloxswaps', //todo: sentry setup
-//     project: 'web-boilerplate',
-// }, {
-//     // For all available options, see:
-//     // https://docs.sentry.io/platforms/javascript/guides/nextjs/manual-setup/
-
-//     // Upload a larger set of source maps for prettier stack traces (increases build time)
-//     widenClientFileUpload: true,
-
-//     // Transpiles SDK to be compatible with IE11 (increases bundle size)
-//     transpileClientSDK: false,
-
-//     // Routes browser requests to Sentry through a Next.js rewrite to circumvent ad-blockers (increases server load)
-//     tunnelRoute: '/monitoring',
-
-//     // Hides source maps from generated client bundles
-//     hideSourceMaps: true,
-
-//     // Automatically tree-shake Sentry logger statements to reduce bundle size
-//     disableLogger: true,
-
-//     // Enables automatic instrumentation of Vercel Cron Monitors.
-//     // See the following for more information:
-//     // https://docs.sentry.io/product/crons/
-//     // https://vercel.com/docs/cron-jobs
-//     automaticVercelMonitors: true,
-// }), {
-//     // For all available options, see:
-//     // https://github.com/getsentry/sentry-webpack-plugin#options
-
-//     // Suppresses source map uploading logs during build
-//     silent: true,
-//     org: "bloxswaps",
-//     project: "web-boilerplate",
-// }, {
-//     // For all available options, see:
-//     // https://docs.sentry.io/platforms/javascript/guides/nextjs/manual-setup/
-
-//     // Upload a larger set of source maps for prettier stack traces (increases build time)
-//     widenClientFileUpload: true,
-
-//     // Transpiles SDK to be compatible with IE11 (increases bundle size)
-//     transpileClientSDK: true,
-
-//     // Routes browser requests to Sentry through a Next.js rewrite to circumvent ad-blockers (increases server load)
-//     tunnelRoute: "/monitoring",
-
-//     // Hides source maps from generated client bundles
-//     hideSourceMaps: true,
-
-//     // Automatically tree-shake Sentry logger statements to reduce bundle size
-//     disableLogger: true,
-
-//     // Enables automatic instrumentation of Vercel Cron Monitors.
-//     // See the following for more information:
-//     // https://docs.sentry.io/product/crons/
-//     // https://vercel.com/docs/cron-jobs
-//     automaticVercelMonitors: true,
-// });
