@@ -206,8 +206,6 @@ export class BotManager {
     const timeSinceLastAttempt = Date.now() - lastTime;
 
     if (timeSinceLastAttempt < backoffDelay) {
-      const waitTimeSeconds = Math.ceil((backoffDelay - timeSinceLastAttempt) / 1000);
-      console.log(`Waiting ${waitTimeSeconds}s before reconnecting bot ${botId}`);
       return false;
     }
 
