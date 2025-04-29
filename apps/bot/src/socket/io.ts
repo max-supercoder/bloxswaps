@@ -2,7 +2,7 @@ import { Server as SocketIOServer } from 'socket.io';
 import { attemptReconnect } from '../bot-management/bot.manager.js';
 import { socketConfig } from '../config/index.js';
 import { sendMessage } from './utils/websocket.utils.js'
-
+import { inventoryHandler } from './handlers/inventory.js';
 export class IOManager {
     constructor(io: SocketIOServer) {
         this.initializeConnections(io);
@@ -52,10 +52,9 @@ export class IOManager {
                 }
             });
 
-            // Register item details handlers without acknowledgment
-            // socket.on('update_item_details', async () => {
-            //     await inventoryHandler.updateItemDetails();
-            // });
+            socket.on('update_item_details', async () => {
+                await inventoryHandler.updateItemDetails();
+            });
             // socket.on('inventory_request', async (userId: string) => {
             //     await inventoryHandler.inventoryRequest(userId);
             // });
