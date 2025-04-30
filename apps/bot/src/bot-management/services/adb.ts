@@ -5,8 +5,6 @@ import { adbConfig, luaConfig } from '../../config/index.js';
 
 
 
-const execAsync = promisify(exec);
-
 /**
  * Service for handling ADB operations to reconnect bots
  */
@@ -33,7 +31,7 @@ export class AdbService {
     try {
       const fullCommand = `${this.adbPath} ${command}`;
 
-      const { stdout } = await execAsync(fullCommand);
+      const { stdout } = await promisify(exec)(fullCommand);
 
       return stdout.trim();
     } catch (error: any) {

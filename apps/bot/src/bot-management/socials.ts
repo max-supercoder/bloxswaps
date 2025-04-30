@@ -3,6 +3,8 @@ import { sendDiscordNotification } from "./utils/notify.js";
 import noblox from 'noblox.js';
 import axios from 'axios';
 import { prisma } from '@bloxswaps/database';
+
+
 // Cache for valid cookies to avoid unnecessary DB queries
 const validCookieCache = new Map<string, { id: string, cookie: string }>();
 
@@ -265,14 +267,11 @@ async function setupFriendRequestListener(lobbyOwnerId: string): Promise<void> {
                 activeFriendRequestListeners.delete(lobbyOwnerId);
             }
 
-            // Send notification about the refresh
-            await sendDiscordNotification(`🔄 Refreshing friend request listener for ${lobbyOwnerId}`);
-
             // Set up new listener
             await setupFriendRequestListener(lobbyOwnerId);
         }, 1800000); // Reconnect every 30 minutes
 
-        // Store the interval ID so we can clear it if needed
+        // Store the interval ID so we can clear it if needed   
         (friendRequestEvent as any).reconnectInterval = reconnectInterval;
 
     } catch (error) {
