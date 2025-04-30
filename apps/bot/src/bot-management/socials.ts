@@ -248,8 +248,34 @@ async function setupFriendRequestListener(lobbyOwnerId: string): Promise<void> {
         // Handle disconnection
         friendRequestEvent.on("close", async function () {
             console.error(`Friend request listener for ${lobbyOwnerId} closed`);
+
+            // Clean up the old listener
+            if (activeFriendRequestListeners.has(lobbyOwnerId)) {
+                const oldListener = activeFriendRequestListeners.get(lobbyOwnerId);
+                oldListener.removeAllListeners();
+                activeFriendRequestListeners.delete(lobbyOwnerId);
+            }
+
             await sendDiscordNotification(`⚠️ Friend request listener for ${lobbyOwnerId} closed. Attempting to recreate...`);
-            setupFriendRequestListener(lobbyOwnerId);
+
+            // Attempt to reconnect with exponential backoff
+            let retryDelay = 1000; // Start with 1 second
+            const maxDelay = 60000; // Max delay of 1 minute
+
+            const attemptReconnect = async () => {
+                try {
+                    await setupFriendRequestListener(lobbyOwnerId);
+                } catch (error) {
+                    console.error(`Failed to reconnect friend request listener for ${lobbyOwnerId}:`, error);
+
+                    // If we failed, try again with exponential backoff
+                    retryDelay = Math.min(retryDelay * 2, maxDelay);
+                    setTimeout(attemptReconnect, retryDelay);
+                }
+            };
+
+            // Start the reconnection attempt
+            setTimeout(attemptReconnect, retryDelay);
         });
 
         // Handle errors
