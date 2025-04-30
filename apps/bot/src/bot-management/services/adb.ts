@@ -96,8 +96,8 @@ export class AdbService {
       const interactFile = join(this.luaBasePath, `interact.lua`);
       const luaFile = join(this.luaBasePath, `mm2.lua`);
 
-      await this.executeAdbCommand(`-s 127.0.0.1:${adbPort} push "${luaFile}" /storage/emulated/0/Codex/Autoexec/`);
-      await this.executeAdbCommand(`-s 127.0.0.1:${adbPort} push "${interactFile}" /storage/emulated/0/Codex/Autoexec/`);
+      await this.executeAdbCommand(`-s 127.0.0.1:${adbPort} push "${luaFile}" /storage/emulated/0/Delta/Autoexecute/`);
+      await this.executeAdbCommand(`-s 127.0.0.1:${adbPort} push "${interactFile}" /storage/emulated/0/Delta/Autoexecute/`);
 
       return true;
     } catch (error) {
