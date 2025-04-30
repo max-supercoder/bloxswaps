@@ -245,44 +245,37 @@ async function setupFriendRequestListener(lobbyOwnerId: string): Promise<void> {
             }
         });
 
-        // Handle disconnection
-        friendRequestEvent.on("close", async function () {
-            console.error(`Friend request listener for ${lobbyOwnerId} closed`);
-
-            // Clean up the old listener
-            if (activeFriendRequestListeners.has(lobbyOwnerId)) {
-                const oldListener = activeFriendRequestListeners.get(lobbyOwnerId);
-                oldListener.removeAllListeners();
-                activeFriendRequestListeners.delete(lobbyOwnerId);
-            }
-
-            await sendDiscordNotification(`⚠️ Friend request listener for ${lobbyOwnerId} closed. Attempting to recreate...`);
-
-            // Attempt to reconnect with exponential backoff
-            let retryDelay = 1000; // Start with 1 second
-            const maxDelay = 60000; // Max delay of 1 minute
-
-            const attemptReconnect = async () => {
-                try {
-                    await setupFriendRequestListener(lobbyOwnerId);
-                } catch (error) {
-                    console.error(`Failed to reconnect friend request listener for ${lobbyOwnerId}:`, error);
-
-                    // If we failed, try again with exponential backoff
-                    retryDelay = Math.min(retryDelay * 2, maxDelay);
-                    setTimeout(attemptReconnect, retryDelay);
-                }
-            };
-
-            // Start the reconnection attempt
-            setTimeout(attemptReconnect, retryDelay);
-        });
-
         // Handle errors
         friendRequestEvent.on("error", async function (err: Error) {
             console.error(`Friend request event error for ${lobbyOwnerId}:`, err.message);
 
-            // Remove the failed cookie
+            // Specifically handle WebSocket 1006 error
+            if (err.message.includes('WebSocket closed with status code: 1006')) {
+                console.log(`Detected WebSocket 1006 error for ${lobbyOwnerId}, initiating immediate reconnection`);
+
+                // Remove the failed cookie
+                cookieRotator.removeCookie(lobbyOwnerId, cookie.id);
+
+                // Remove from cache
+                if (validCookieCache.get(lobbyOwnerId)?.id === cookie.id) {
+                    validCookieCache.delete(lobbyOwnerId);
+                }
+
+                // Close and cleanup this listener
+                if (activeFriendRequestListeners.has(lobbyOwnerId)) {
+                    activeFriendRequestListeners.get(lobbyOwnerId).removeAllListeners();
+                    activeFriendRequestListeners.delete(lobbyOwnerId);
+                }
+
+                // Send notification about the specific error
+                await sendDiscordNotification(`⚠️ WebSocket 1006 error detected for ${lobbyOwnerId}. Initiating immediate reconnection...`);
+
+                // Immediate reconnection
+                await setupFriendRequestListener(lobbyOwnerId);
+                return;
+            }
+
+            // Handle other errors
             cookieRotator.removeCookie(lobbyOwnerId, cookie.id);
 
             // Remove from cache
@@ -297,8 +290,25 @@ async function setupFriendRequestListener(lobbyOwnerId: string): Promise<void> {
             }
 
             // Try to set up a new listener with a different cookie
-            await sendDiscordNotification(`⚠️ Friend request listener for ${lobbyOwnerId} failed. Attempting to recreate...`);
-            setupFriendRequestListener(lobbyOwnerId);
+            await sendDiscordNotification(`⚠️ Friend request listener for ${lobbyOwnerId} failed with error: ${err.message}. Attempting to recreate...`);
+            await setupFriendRequestListener(lobbyOwnerId);
+        });
+
+        // Handle disconnection
+        friendRequestEvent.on("close", async function (code?: number) {
+            console.error(`Friend request listener for ${lobbyOwnerId} closed with code: ${code || 'unknown'}`);
+
+            // Remove from active listeners
+            if (activeFriendRequestListeners.has(lobbyOwnerId)) {
+                activeFriendRequestListeners.get(lobbyOwnerId).removeAllListeners();
+                activeFriendRequestListeners.delete(lobbyOwnerId);
+            }
+
+            // Send notification about the disconnection
+            await sendDiscordNotification(`⚠️ Friend request listener for ${lobbyOwnerId} closed with code ${code || 'unknown'}. Attempting to recreate...`);
+
+            // For all close events, attempt reconnection after a delay
+            setTimeout(() => setupFriendRequestListener(lobbyOwnerId), 60000);
         });
 
         // Cache already happens in getValidCookie
@@ -313,7 +323,7 @@ async function setupFriendRequestListener(lobbyOwnerId: string): Promise<void> {
         }
 
         // Send notification
-        await sendDiscordNotification(`❌ Failed to set up friend request listener for ${lobbyOwnerId}`);
+        await sendDiscordNotification(`❌ Failed to set up friend request listener for ${lobbyOwnerId}: ${error instanceof Error ? error.message : 'Unknown error'}`);
 
         // Try again in a minute
         setTimeout(() => setupFriendRequestListener(lobbyOwnerId), 60000);
