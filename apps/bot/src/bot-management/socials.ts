@@ -269,7 +269,7 @@ async function setupFriendRequestListener(lobbyOwnerId: string): Promise<void> {
 
             // Set up new listener
             await setupFriendRequestListener(lobbyOwnerId);
-        }, 1800000); // Reconnect every 30 minutes
+        }, 7200000); // Reconnect every 2 hours
 
         // Store the interval ID so we can clear it if needed   
         (friendRequestEvent as any).reconnectInterval = reconnectInterval;
