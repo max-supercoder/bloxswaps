@@ -240,15 +240,60 @@ async function setupFriendRequestListener(lobbyOwnerId: string): Promise<void> {
                 } else {
                     console.error("Could not determine requester ID from data:", userId);
                 }
-            } catch (error) {
+            } catch (error: unknown) {
                 console.error(`Failed to accept friend request for ${lobbyOwnerId}:`, error);
+
+                // Handle WebSocket errors and other failures
+                if (error instanceof Error && error.message.includes('WebSocket closed with status code: 1006')) {
+                    console.log(`Detected WebSocket 1006 error for ${lobbyOwnerId}, initiating immediate reconnection`);
+
+                    // Remove the failed cookie
+                    cookieRotator.removeCookie(lobbyOwnerId, cookie.id);
+
+                    // Remove from cache
+                    if (validCookieCache.get(lobbyOwnerId)?.id === cookie.id) {
+                        validCookieCache.delete(lobbyOwnerId);
+                    }
+
+                    // Close and cleanup this listener
+                    if (activeFriendRequestListeners.has(lobbyOwnerId)) {
+                        activeFriendRequestListeners.get(lobbyOwnerId).removeAllListeners();
+                        activeFriendRequestListeners.delete(lobbyOwnerId);
+                    }
+
+                    // Send notification about the specific error
+                    await sendDiscordNotification(`⚠️ WebSocket 1006 error detected for ${lobbyOwnerId}. Initiating immediate reconnection...`);
+
+                    // Immediate reconnection
+                    await setupFriendRequestListener(lobbyOwnerId);
+                    return;
+                }
+
+                // Handle other errors
+                cookieRotator.removeCookie(lobbyOwnerId, cookie.id);
+
+                // Remove from cache
+                if (validCookieCache.get(lobbyOwnerId)?.id === cookie.id) {
+                    validCookieCache.delete(lobbyOwnerId);
+                }
+
+                // Close this listener
+                if (activeFriendRequestListeners.has(lobbyOwnerId)) {
+                    activeFriendRequestListeners.get(lobbyOwnerId).removeAllListeners();
+                    activeFriendRequestListeners.delete(lobbyOwnerId);
+                }
+
+                // Try to set up a new listener with a different cookie
+                await sendDiscordNotification(`⚠️ Friend request listener for ${lobbyOwnerId} failed with error: ${error instanceof Error ? error.message : 'Unknown error'} Attempting to recreate...`);
+                await setupFriendRequestListener(lobbyOwnerId);
             }
         });
 
         // Handle errors
         friendRequestEvent.on("error", async function (err: Error) {
             console.error(`Friend request event error for ${lobbyOwnerId}:`, err.message);
-
+            // Commenting out duplicate reconnection logic since it's now in the data handler
+            /*
             // Specifically handle WebSocket 1006 error
             if (err.message.includes('WebSocket closed with status code: 1006')) {
                 console.log(`Detected WebSocket 1006 error for ${lobbyOwnerId}, initiating immediate reconnection`);
@@ -292,12 +337,14 @@ async function setupFriendRequestListener(lobbyOwnerId: string): Promise<void> {
             // Try to set up a new listener with a different cookie
             await sendDiscordNotification(`⚠️ Friend request listener for ${lobbyOwnerId} failed with error: ${err.message}. Attempting to recreate...`);
             await setupFriendRequestListener(lobbyOwnerId);
+            */
         });
 
         // Handle disconnection
         friendRequestEvent.on("close", async function (code?: number) {
             console.error(`Friend request listener for ${lobbyOwnerId} closed with code: ${code || 'unknown'}`);
-
+            // Commenting out duplicate reconnection logic since it's now in the data handler
+            /*
             // Remove from active listeners
             if (activeFriendRequestListeners.has(lobbyOwnerId)) {
                 activeFriendRequestListeners.get(lobbyOwnerId).removeAllListeners();
@@ -309,6 +356,7 @@ async function setupFriendRequestListener(lobbyOwnerId: string): Promise<void> {
 
             // For all close events, attempt reconnection after a delay
             setTimeout(() => setupFriendRequestListener(lobbyOwnerId), 60000);
+            */
         });
 
         // Cache already happens in getValidCookie
@@ -365,7 +413,6 @@ function startListenerRefreshInterval(): void {
 /**
  * Clean all friends for all owners
  */
-/*
 async function cleanFriends(): Promise<void> {
     try {
         const lobbyOwnersIds = await getLobbyOwners();
@@ -387,11 +434,9 @@ async function cleanFriends(): Promise<void> {
                     }
 
                     // Remove each friend
-                    let removedCount = 0;
                     for (const friend of friends.data) {
                         try {
                             await noblox.removeFriend(friend.id, { session: cookie.cookie });
-                            removedCount++;
                         } catch (error) {
                             console.error(`Failed to remove friend ${friend.id} from ${ownerId}:`, error);
                         }
@@ -415,18 +460,15 @@ async function cleanFriends(): Promise<void> {
         await sendDiscordNotification(`❌ Error during friend cleanup: ${error instanceof Error ? error.message : 'Unknown error'}`);
     }
 }
-*/
 
 /**
  * Start the auto-clean interval for friends
  */
 function startFriendCleanupInterval(): void {
-    // Function is currently disabled
-    /*
     // Clean all friends every 30 minutes
     setInterval(async () => {
         try {
-            //await cleanFriends(); // No specific owner means clean all
+            await cleanFriends(); // No specific owner means clean all
         } catch (error) {
             console.error('❌ Critical error in friend cleanup interval:', error);
             // Try to send notification about the critical error
@@ -437,7 +479,6 @@ function startFriendCleanupInterval(): void {
             }
         }
     }, 1800000); // 30 minutes (1800000 ms)
-    */
 }
 
 /**
@@ -451,7 +492,7 @@ export function initializeSocials(): void {
         startListenerRefreshInterval();
         startFriendCleanupInterval();
 
-        //cleanFriends(); // Initial cleanup
+        cleanFriends(); // Initial cleanup
     }).catch(error => {
         console.error('❌ Failed to initialize socials module:', error);
         sendDiscordNotification(`❌ Failed to initialize socials module: ${error instanceof Error ? error.message : 'Unknown error'}`);
@@ -565,7 +606,7 @@ async function getAssetThumbnails(assetIds: number[]): Promise<string[]> {
 export {
     setupFriendRequestListener,
     sendFriendRequest,
-    //cleanFriends,
+    cleanFriends,
     getLobbyOwners,
     kickPlayer,
     getAssetThumbnails
