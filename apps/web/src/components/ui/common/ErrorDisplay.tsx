@@ -31,7 +31,7 @@ export default function ErrorDisplay({
   // Use either Link or Button depending on whether onClick is provided
   const ActionButton = onClick ? (
     <Button
-      className="bg-gradient-to-b from-[#EA384D] to-[#B1232F] text-white font-medium mt-6 hover:opacity-90 transition-opacity px-8 py-2"
+      className="bg-btn-grad text-white font-medium mt-6 hover:opacity-90 transition-opacity px-8 py-1"
       size="lg"
       onPress={onClick}
     >
@@ -40,7 +40,7 @@ export default function ErrorDisplay({
   ) : (
     <Button
       as={Link}
-      className="bg-gradient-to-b from-[#EA384D] to-[#B1232F] text-white font-medium mt-6 hover:opacity-90 transition-opacity px-8 py-2"
+      className="bg-btn-grad text-white font-medium mt-6 hover:opacity-90 transition-opacity px-8 py-1"
       href={returnLink}
       size="lg"
     >
