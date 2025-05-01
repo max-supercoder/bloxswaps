@@ -6,24 +6,11 @@ import { abbreviatePrice } from '@web/src/lib/utils';
 import { useProductsStore } from '@web/src/stores/products';
 import { useTradeStore } from '@web/src/stores/trade';
 import Decimal from 'decimal.js';
-import { MinusIcon, PlusIcon, TrashIcon } from 'lucide-react';
+import { MinusIcon, PlusIcon } from 'lucide-react';
 import Image from 'next/image';
 import { memo, useCallback, useMemo } from 'react';
 
 // ===== Component Parts =====
-
-function MobileItemRemoveButton({ onClick }: { onClick: () => void }) {
-  return (
-    <Button
-      isIconOnly
-      className="bg-[#EA384D] hover:bg-[#ff3b52] p-0.5 rounded-sm mt-1 w-full h-6 flex items-center justify-center"
-      onPress={onClick}
-    >
-      <TrashIcon className="w-3 h-3" />
-      <span className="text-xs ml-1">Remove</span>
-    </Button>
-  );
-}
 
 function MobileItemQuantity({ quantity }: { quantity: number }) {
   return (
@@ -371,8 +358,6 @@ const MobileItemCard = ({
               onDecrease={handleReduceQty}
               onIncrease={handleIncreaseQty}
             />
-
-            <MobileItemRemoveButton onClick={handleRemoveItem} />
           </div>
         )}
       </div>
