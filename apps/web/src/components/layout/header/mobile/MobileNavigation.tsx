@@ -16,12 +16,15 @@ interface Props {
 export default function MobileNavigation({ onDrawerClose }: Props) {
   const pathname = usePathname();
   const [code, setCode] = useState('');
-  const navigationItems = useMemo(() => NavigationData(pathname), [pathname]);
   const {
     isOpen: isCodeModalOpen,
     onOpen: onCodeModalOpen,
     onClose: onCodeModalClose,
   } = useDisclosure();
+  const navigationItems = useMemo(
+    () => NavigationData(pathname, onCodeModalOpen),
+    [pathname, onCodeModalOpen]
+  );
 
   const handleRedeemCode = () => {
     console.log('redeeming code', code);
