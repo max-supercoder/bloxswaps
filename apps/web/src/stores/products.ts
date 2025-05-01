@@ -273,7 +273,8 @@ export const useProductsStore = create<ProductsState>((set) => {
         if (
           index === -1 ||
           !existingItem ||
-          existingItem.selectedQuantity >= existingItem.maxQuantity
+          existingItem.selectedQuantity >= existingItem.maxQuantity ||
+          existingItem.selectedQuantity >= existingItem.stockLimit
         )
           return state;
 
