@@ -3,7 +3,6 @@
 import { Header as NavigationData } from '@web/data/Navigation';
 import { usePathname } from '@web/src/i18n/navigation';
 import { AnimatePresence, motion } from 'framer-motion';
-import { Sparkles } from 'lucide-react';
 import Link from 'next/link';
 import { useMemo } from 'react';
 import DiscordChip from '../DiscordChip';
@@ -20,30 +19,6 @@ export default function MobileNav({ onDrawerClose, onCodeModalOpen }: Props) {
     [pathname, onCodeModalOpen]
   );
 
-  const navigationItems = useMemo(() => {
-    const filteredItems = baseNavigationItems.filter((item) => item.name !== 'Discord');
-    const freeGodlyMobileItem: {
-      name: string;
-      path: string;
-      icon: JSX.Element;
-      isActive: boolean;
-      perms: number;
-      onClick: () => void;
-    } = {
-      name: 'Free Godly',
-      path: '#free-godly',
-      icon: <Sparkles className="h-5 w-5" />,
-      isActive: false,
-      perms: 0,
-      onClick: () => {
-        onCodeModalOpen();
-        onDrawerClose();
-      },
-    };
-    filteredItems.push(freeGodlyMobileItem);
-    return filteredItems;
-  }, [baseNavigationItems, onCodeModalOpen, onDrawerClose]);
-
   return (
     <div className="w-full">
       <div className="mb-4 flex items-center justify-between">
@@ -54,7 +29,7 @@ export default function MobileNav({ onDrawerClose, onCodeModalOpen }: Props) {
       <div className="bg-gradient-to-r from-[#1A1D26]/70 to-[#1A1D26]/20 rounded-xl backdrop-blur-sm border border-accent/10 p-2">
         <AnimatePresence initial={false}>
           <div className="grid grid-cols-1 gap-1">
-            {navigationItems.map((item: any, index: number) => (
+            {baseNavigationItems.map((item: any, index: number) => (
               <motion.div
                 key={`nav-${item.path}`}
                 animate={{ opacity: 1, y: 0 }}
@@ -111,45 +86,6 @@ function NavLink({ item, onDrawerClose }: NavLinkProps) {
         <span
           className={`
           text-sm font-medium transition-all duration-300 text-white/80
-        `}
-        >
-          {item.name}
-        </span>
-      </div>
-    );
-  }
-
-  if (item.path === '#support') {
-    return (
-      <div
-        className={`
-          w-full flex items-center gap-3 p-3 rounded-lg transition-all duration-300
-          ${
-            item.isActive
-              ? 'bg-gradient-to-r from-accent/10 to-transparent border-l-2 border-accent'
-              : 'hover:bg-[#1A1D26]/50 border-l-2 border-transparent'
-          }
-        `}
-      >
-        <div className="relative flex items-center justify-center">
-          <div
-            className={`
-            h-5 w-5 transition-all duration-300
-            ${item.isActive ? 'text-accent' : 'text-white/80 group-hover:text-white'}
-          `}
-          >
-            {item.icon}
-          </div>
-
-          {item.isActive && (
-            <div className="absolute -inset-1 blur-md bg-accent/10 rounded-full -z-10" />
-          )}
-        </div>
-
-        <span
-          className={`
-          text-sm font-medium transition-all duration-300
-          ${item.isActive ? 'text-accent' : 'text-white/80'}
         `}
         >
           {item.name}
