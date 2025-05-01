@@ -16,6 +16,9 @@ jobs:
       - name: Install dependencies for database package
         run: pnpm --filter @bloxswaps/database install
 
+      - name: Install OpenVPN
+        run: sudo apt install openvpn
+
       - name: Set up and connect to VPN
         run: |
           echo "${{ secrets.ACTIONS_OVPN_CLIENT_CERT }}" | base64 --decode > client-config.ovpn
