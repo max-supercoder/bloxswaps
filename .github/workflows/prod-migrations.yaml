@@ -17,7 +17,7 @@ jobs:
         run: pnpm --filter @bloxswaps/database install
 
       - name: Install OpenVPN
-        run: sudo apt install openvpn
+        run: sudo apt-get update && sudo apt-get install -y openvpn
 
       - name: Set up and connect to VPN
         run: |
