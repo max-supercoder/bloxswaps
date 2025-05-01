@@ -100,9 +100,9 @@ function TradeGrid(props: TradeGridProps): JSX.Element {
       const itemData = data[dataIndex];
 
       const isOverstock =
-        itemData.availableQuantity > itemData.stockLimit || !itemData.currentPrices
+        (itemData.availableQuantity >= itemData.stockLimit || !itemData.currentPrices
           ? true
-          : new Decimal(itemData.currentPrices.buyPrice).equals(0);
+          : new Decimal(itemData.currentPrices.buyPrice).equals(0)) && !isRight;
 
       const shownQuantity = isRight
         ? itemData.availableQuantity
@@ -114,6 +114,7 @@ function TradeGrid(props: TradeGridProps): JSX.Element {
           {isMobile ? (
             <MobileItemCard
               key={`${itemData.id}-${itemData.rarity}-${isRight ? 'right' : 'left'}-grid`}
+              isOverstock={isOverstock}
               isRight={isRight}
               item={itemData}
               quantity={shownQuantity}
