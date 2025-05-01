@@ -1,0 +1,29 @@
+name: Bloxswaps Prod DB Migrations
+
+on:
+  workflow_dispatch:
+
+jobs:
+  migrate-prod:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v3
+
+      - name: Set up pnpm
+        run: |
+          curl -fsSL https://get.pnpm.io/install.sh | sh -  # Install pnpm
+
+      - name: Install dependencies for Prisma package
+        run: pnpm --filter @bloxswaps/database install
+
+      - name: Set up and connect to VPN
+        run: |
+          echo "${{ secrets.ACTIONS_OVPN_CLIENT_CERT }}" | base64 --decode > client-config.ovpn
+          sudo openvpn --config client-config.ovpn --daemon
+          sleep 10
+
+      - name: Run migrations
+        env:
+          DATABASE_URL: ${{ secrets.PROD_DB_URL }}
+        run: pnpm exec prisma migrate deploy
