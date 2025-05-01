@@ -255,6 +255,7 @@ export const useProductsStore = create<ProductsState>((set) => {
         if (index === -1 || !existingItem) return state;
 
         if (existingItem.selectedQuantity >= existingItem.maxQuantity) return state;
+        if (existingItem.selectedQuantity >= existingItem.stockLimit) return state;
 
         const newItems = [...state.selectedSendItems];
         newItems[index] = {
@@ -273,8 +274,7 @@ export const useProductsStore = create<ProductsState>((set) => {
         if (
           index === -1 ||
           !existingItem ||
-          existingItem.selectedQuantity >= existingItem.maxQuantity ||
-          existingItem.selectedQuantity >= existingItem.stockLimit
+          existingItem.selectedQuantity >= existingItem.maxQuantity
         )
           return state;
 
