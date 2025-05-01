@@ -1,3 +1,4 @@
+import { cn } from '@heroui/theme';
 import { InventoryItem } from '@web/src/@types/api.responses';
 import ItemCard from '@web/src/components/trade/cards/ItemCard';
 import MobileImportCard from '@web/src/components/trade/cards/MobileImportCard';
@@ -171,7 +172,10 @@ function TradeGrid(props: TradeGridProps): JSX.Element {
           }}
           itemClassName={`h-full w-full ${isLocked ? 'pointer-events-none opacity-70' : ''}`}
           itemContent={renderItem as any}
-          listClassName="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5 3xl:grid-cols-6 4xl:grid-cols-7 5xl:grid-cols-8 [grid-auto-rows:8rem] md:[grid-auto-rows:11.875rem] gap-0.5 place-items-start px-4 lg:px-0 !pb-20 lg:pb-0"
+          listClassName={cn(
+            'grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5 3xl:grid-cols-6 4xl:grid-cols-7 5xl:grid-cols-8 [grid-auto-rows:8rem] md:[grid-auto-rows:11.875rem] gap-0.5 place-items-start',
+            isMobile && '!pb-20 px-4'
+          )}
           overscan={overscanCount}
           totalCount={totalCount}
         />
