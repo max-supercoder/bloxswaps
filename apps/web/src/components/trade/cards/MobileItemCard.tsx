@@ -6,7 +6,7 @@ import { abbreviatePrice } from '@web/src/lib/utils';
 import { useProductsStore } from '@web/src/stores/products';
 import { useTradeStore } from '@web/src/stores/trade';
 import Decimal from 'decimal.js';
-import { MinusIcon, PlusIcon } from 'lucide-react';
+import { AlertOctagonIcon, MinusIcon, PlusIcon } from 'lucide-react';
 import Image from 'next/image';
 import { memo, useCallback, useMemo } from 'react';
 
@@ -41,6 +41,21 @@ function MobileInCartOverlay({
   );
 }
 
+function MobileOverstockOverlay() {
+  return (
+    <div className="absolute inset-0 bg-black/60 flex items-center justify-center">
+      <div className="flex flex-col items-center justify-center">
+        <AlertOctagonIcon className="h-5 w-5 text-yellow-500 mb-1" />
+        <div className="bg-zinc-800/80 px-2 py-1 border-x-2 border-yellow-500/80">
+          <span className="text-xs text-white/90 font-medium tracking-wider uppercase">
+            Overstock
+          </span>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 function MobileQuantityControls({
   quantity,
   onIncrease,
@@ -53,7 +68,7 @@ function MobileQuantityControls({
   disabled?: boolean;
 }) {
   return (
-    <div className="bg-gradient-to-r from-[#191D29] to-[#323A51] rounded-sm w-full flex items-center h-6 outline outline-offset-[0px] outline-[1px] outline-[#323A51]">
+    <div className="bg-gradient-to-r from-[#191D29] to-[#323A51] rounded-sm w-[80%] flex items-center h-6 outline outline-offset-[0px] outline-[1px] outline-[#323A51]">
       <Button
         isIconOnly
         className="h-full aspect-square rounded-l-sm rounded-r-none flex items-center justify-center min-w-0 p-0"
@@ -129,6 +144,7 @@ const MobileItemCard = ({
   isInCart = false,
   onClick,
   disabled = false,
+  isOverstock = false,
 }: {
   item: InventoryItem;
   isRight: boolean;
@@ -136,6 +152,7 @@ const MobileItemCard = ({
   isInCart?: boolean;
   onClick?: (item: InventoryItem) => void;
   disabled?: boolean;
+  isOverstock?: boolean;
 }) => {
   // Simple mobile rarity colors
   const getRarityColor = (rarity: string): string => {
@@ -262,7 +279,7 @@ const MobileItemCard = ({
   }, [isRight, item, increaseReceiveItemQuantity, increaseSendItemQuantity, hasActiveTrade]);
 
   const handleClick = useCallback(() => {
-    if (hasActiveTrade || disabled) return;
+    if (hasActiveTrade || disabled || isOverstock) return;
 
     if (!onClick) {
       if (isRight && !isInCart && !isSelected) {
@@ -291,6 +308,7 @@ const MobileItemCard = ({
     removeItemFromSelectedSendItems,
     hasActiveTrade,
     disabled,
+    isOverstock,
   ]);
 
   return (
@@ -316,8 +334,8 @@ const MobileItemCard = ({
         {quantity && !isSelected ? <MobileItemQuantity quantity={quantity} /> : null}
 
         <button
-          className={`h-full w-full text-start flex flex-col relative overflow-hidden ${disabled ? 'cursor-not-allowed opacity-70' : 'cursor-pointer'}`}
-          disabled={disabled || hasActiveTrade}
+          className={`h-full w-full text-start flex flex-col relative overflow-hidden ${disabled || isOverstock ? 'cursor-not-allowed opacity-70' : 'cursor-pointer'}`}
+          disabled={disabled || hasActiveTrade || isOverstock}
           onClick={handleClick}
         >
           <div className="h-full w-full flex flex-col p-1.5">
@@ -349,8 +367,11 @@ const MobileItemCard = ({
         {/* In cart overlay */}
         {isInCart && <MobileInCartOverlay isChroma={item.chroma} rarityColor={rarityColor} />}
 
+        {/* Overstock overlay */}
+        {isOverstock && <MobileOverstockOverlay />}
+
         {/* Quantity controls - only show when item is selected */}
-        {isSelected && !isInCart && (
+        {isSelected && !isInCart && !isOverstock && (
           <div className="absolute inset-0 bg-black/60 flex flex-col items-center justify-center p-1">
             <MobileQuantityControls
               disabled={hasActiveTrade}
