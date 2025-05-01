@@ -169,12 +169,23 @@ function TradeGrid(props: TradeGridProps): JSX.Element {
           className={`h-full ${className} ${isLocked ? 'pointer-events-none opacity-70' : ''}`}
           components={{
             Scroller: ScrollerComponent,
+            Footer: () => {
+              if (!isMobile) return null;
+              return (
+                <div className="h-20">
+                  <div className="h-20" />
+                </div>
+              );
+            },
           }}
           itemClassName={`h-full w-full ${isLocked ? 'pointer-events-none opacity-70' : ''}`}
           itemContent={renderItem as any}
           listClassName={cn(
-            'grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5 3xl:grid-cols-6 4xl:grid-cols-7 5xl:grid-cols-8 [grid-auto-rows:8rem] md:[grid-auto-rows:11.875rem] gap-0.5 place-items-start',
-            isMobile && '!pb-20 px-4'
+            'grid',
+            'grid-cols-3 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5 3xl:grid-cols-6 4xl:grid-cols-7 5xl:grid-cols-8',
+            '[grid-auto-rows:8rem] md:[grid-auto-rows:11.875rem]',
+            'place-items-start',
+            'gap-0.5'
           )}
           overscan={overscanCount}
           totalCount={totalCount}
