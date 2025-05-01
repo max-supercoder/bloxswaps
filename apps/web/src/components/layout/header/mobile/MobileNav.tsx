@@ -15,7 +15,10 @@ interface Props {
 
 export default function MobileNav({ onDrawerClose, onCodeModalOpen }: Props) {
   const pathname = usePathname();
-  const baseNavigationItems = useMemo(() => NavigationData(pathname), [pathname]);
+  const baseNavigationItems = useMemo(
+    () => NavigationData(pathname, onCodeModalOpen),
+    [pathname, onCodeModalOpen]
+  );
 
   const navigationItems = useMemo(() => {
     const filteredItems = baseNavigationItems.filter((item) => item.name !== 'Discord');
