@@ -258,7 +258,7 @@ export const useProductsStore = create<ProductsState>((set) => {
         if (existingItem.selectedQuantity >= existingItem.maxQuantity) {
           addToast({
             title: 'Max items reached',
-            description: 'You can only have 4 items in per cart',
+            description: 'You do not have any more of this item in your inventory',
             color: 'danger',
           });
           return state;
