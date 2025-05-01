@@ -3,7 +3,7 @@ import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
 import api, { getUserBalance } from '../lib/api';
 import { fetchRobloxAvatar } from '../utils/roblox';
-
+import { useInventoryStore } from './inventory';
 interface IUser {
   id: string;
   robloxUsername: string;
@@ -158,6 +158,7 @@ export const useAuthStore = create<AuthState>()(
         try {
           set({ isLoading: true, error: null });
           await api.post('/auth/logout');
+          useInventoryStore.getState().resetUserState();
           get().clearUser();
         } catch (error: any) {
           set({ error: error.response?.data?.message || 'Logout failed' });
