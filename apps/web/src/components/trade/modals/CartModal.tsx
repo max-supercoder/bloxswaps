@@ -1,4 +1,4 @@
-import { Button, Modal, ModalBody, ModalContent, ModalHeader } from '@heroui/react';
+import { Button, cn, Modal, ModalBody, ModalContent, ModalHeader } from '@heroui/react';
 import Logo3D from '@web/public/images/tradeArrows.png';
 import AnimatedNumber from '@web/src/components/ui/common/AnimatedNumber';
 import CoinIcon from '@web/src/components/ui/icons/CoinIcon';
@@ -448,6 +448,10 @@ const CartModal = function CartModal({
     [selectedTab]
   );
 
+  const isDisabled = useMemo(() => {
+    return !isAuthenticated || netTradeValue.isZero();
+  }, [isAuthenticated, netTradeValue]);
+
   return (
     <Modal
       backdrop="transparent"
@@ -600,16 +604,18 @@ const CartModal = function CartModal({
               className={`w-full py-3 bg-btn-grad saturate-0 flex justify-center items-center gap-2 text-white rounded-md ${
                 hasActiveTrade ? 'opacity-50 cursor-not-allowed' : ''
               }`}
-              disabled={isClearButtonDisabled}
               onClick={clearSelectedItems}
             >
               <FaTrash className="text-md" />
               Clear
             </button>
             <button
-              className={`w-full py-3 bg-btn-grad flex justify-center items-center gap-2 text-white col-span-2 rounded-md ${
-                isAuthenticated ? 'bg-btn-grad' : 'bg-gray-500'
-              }`}
+              className={cn(
+                `w-full py-3 bg-btn-grad flex justify-center items-center gap-2 text-white col-span-2 rounded-md`,
+                isAuthenticated ? 'bg-btn-grad' : 'bg-gray-500',
+                isDisabled && 'opacity-50 cursor-not-allowed'
+              )}
+              disabled={isDisabled}
               onClick={() => {
                 onClose();
                 onStartTrade();
