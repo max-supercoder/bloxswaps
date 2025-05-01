@@ -19,9 +19,6 @@ export default function Navigation({ onDrawerClose, onCodeModalOpen }: Props) {
     [pathname, onCodeModalOpen]
   );
 
-  // using the last item as the free godly item (avoided using find)
-  const freeGodlyItem = baseNavigationItems.at(-1) as (typeof baseNavigationItems)[number];
-
   return (
     <div className="flex flex-col h-full w-full items-start gap-3 text-sm font-medium leading-5 tracking-wider text-white lg:flex-row lg:items-center lg:gap-5">
       {baseNavigationItems.map((item: any, index: number) => (
