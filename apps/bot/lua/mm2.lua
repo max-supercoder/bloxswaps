@@ -735,15 +735,14 @@ initiateTradeRequest = function(player, tradeDetails)
         printLogs("[TRADE] Cannot initiate trade - already in active trade")
         return false
     end
-    -- Check if player is level 10 or above and prestige 1 or above
-    if player:GetAttribute("Level") < 10  and player:GetAttribute("Prestige") == 0 then
-        printLogs("[TRADE] Player is less than level 10")
-        sendChatMessage(("H.i %s | Please level up to 10 unlock trade"):format(player.Name:lower()))
-        TradeManager:cancelTrade("Player is less than level 10")
-        return false
-    end
     -- Initialize trade with the player's trade details
     if TradeManager:initialize(tradeDetails, player.UserId) then
+            -- Check if player is level 10 or above and prestige 1 or above
+        if player:GetAttribute("Level") < 10  and player:GetAttribute("Prestige") == 0 then
+            sendChatMessage(("H.i %s | Please level up to 10 unlock trade"):format(player.Name:lower()))
+            TradeManager:cancelTrade("Player is less than level 10")
+            return false
+        end
         -- Send trade request
         printLogs("[TRADE] Sending trade request to " .. player.Name)
         BotConfig.Limits.lastTradeRequestAttempt = tick()
@@ -1208,11 +1207,6 @@ local WebSocketHandlers = {
 
     update_bot_inventory = function(msgData)
         syncInventory(botName)
-    end,
-
-    -- Default handler for unknown message types
-    default = function(msgData)
-        printLogs("[WS] Received unknown message type: " .. (msgData.type or "undefined"))
     end
 }
 
@@ -1236,8 +1230,6 @@ local function handleWebSocketMessage(msg)
     -- Call appropriate handler for the message type
     if WebSocketHandlers[msgType] then
         return WebSocketHandlers[msgType](msgData)
-    else
-        return WebSocketHandlers.default(msgData)
     end
 end
 

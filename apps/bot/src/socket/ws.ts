@@ -3,10 +3,10 @@ import { getBotManager, handleSuccessfulConnection } from '../bot-management/bot
 import { kickPlayer } from '../bot-management/socials.js';
 import { botConfig } from '../config/index.js';
 import { BotWebSocket } from '../types/connection.types.js';
-import { inventoryHandler } from './handlers/inventory.js';
 import { sendMessage, validateMessage, wsManager } from './utils/websocket.utils.js';
 import { inventoryService } from './services/inventory.js';
 import { tradeService } from './services/trade.js';
+import { userService } from './services/user.js';
 
 export class WSManager {
     constructor(wss: WebSocketServer) {
@@ -112,8 +112,8 @@ export class WSManager {
                             const userActiveTrade = await tradeService.getUserTrade(message.userId);
                             const userPendingInventory = await inventoryService.recentInventoryRequest(message.userId);
                             sendMessage(senderId, 'user_status_response', { ...userActiveTrade, ...userPendingInventory });
-                            if (!userActiveTrade.hasTrade && !userPendingInventory.hasPendingRequest) {
-                                //await kickPlayer(senderId, message.userId);
+                            if (!userActiveTrade.hasTrade && !userPendingInventory.hasPendingRequest && !userActiveTrade.roles.includes('ADMIN')) {
+                                await kickPlayer(senderId, message.userId);
                             }
                             break;
                         }
@@ -122,7 +122,7 @@ export class WSManager {
                             const result = await inventoryService.updateUserInventory(message);
                             if (result.success) {
                                 await new Promise(resolve => setTimeout(resolve, 7000));
-                                //await kickPlayer(senderId, message.userId);
+                                await kickPlayer(senderId, message.userId);
                             }
                             break;
                         }
@@ -133,36 +133,23 @@ export class WSManager {
                         }
 
                         case 'update_item_details': {
-                            await inventoryHandler.storeItemDetails(message);
+                            await inventoryService.storeItemDetails(message);
                             break;
                         }
 
                         case 'update_trade_status': {
                             await tradeService.updateTradeStatus(message);
                             await new Promise(resolve => setTimeout(resolve, 7000));
-                            //await kickPlayer(senderId, message.userId);
+                            await kickPlayer(senderId, message.userId);
                             break;
                         }
 
                         case 'bot_log':
                             console.log(`[BOT_LOG] ${message.botName}: ${message.message} at ${message.timestamp}`);
                             break;
-
-                        default:
-                            console.warn(`Unhandled message type: ${message.type}`);
-                            sendMessage(ws.id || 'unknown', 'error', {
-                                code: 'UNKNOWN_MESSAGE_TYPE',
-                                message: `Message type '${message.type}' is not supported`
-                            });
-                            break;
                     }
                 } catch (handlerError: any) {
                     console.error(`Handler error for ${message.type}:`, handlerError);
-                    sendMessage(ws.id || 'unknown', 'error', {
-                        code: 'HANDLER_ERROR',
-                        message: `Error processing ${message.type}: ${handlerError.message || 'Unknown error'}`,
-                        type: message.type
-                    });
                 }
             } catch (error: any) {
                 console.error('Message handling error:', error);

@@ -3,6 +3,8 @@ import { sendDiscordNotification } from "./utils/notify.js";
 import noblox from 'noblox.js';
 import axios from 'axios';
 import { prisma } from '@bloxswaps/database';
+
+
 // Cache for valid cookies to avoid unnecessary DB queries
 const validCookieCache = new Map<string, { id: string, cookie: string }>();
 
@@ -245,44 +247,36 @@ async function setupFriendRequestListener(lobbyOwnerId: string): Promise<void> {
             }
         });
 
-        //[2025-04-03T17:35:38.627Z] Error: Connection disconnected with error 'Error: WebSocket closed with status code: 1006 (no reason given).'.
-
         // Handle errors
         friendRequestEvent.on("error", async function (err: Error) {
             console.error(`Friend request event error for ${lobbyOwnerId}:`, err.message);
+        });
 
-            // Remove the failed cookie
-            cookieRotator.removeCookie(lobbyOwnerId, cookie.id);
+        // Handle disconnection
+        friendRequestEvent.on("close", async function (code?: number) {
+            console.error(`Friend request listener for ${lobbyOwnerId} closed with code: ${code || 'unknown'}`);
+        });
 
-            // Remove from cache
-            if (validCookieCache.get(lobbyOwnerId)?.id === cookie.id) {
-                validCookieCache.delete(lobbyOwnerId);
-            }
+        // Set up periodic reconnection
+        const reconnectInterval = setInterval(async () => {
+            console.log(`Refreshing connection for ${lobbyOwnerId}`);
 
-            // Close this listener
+            // Clean up old listener
             if (activeFriendRequestListeners.has(lobbyOwnerId)) {
                 activeFriendRequestListeners.get(lobbyOwnerId).removeAllListeners();
                 activeFriendRequestListeners.delete(lobbyOwnerId);
             }
 
-            // Try to set up a new listener with a different cookie
-            await sendDiscordNotification(`⚠️ Friend request listener for ${lobbyOwnerId} failed. Attempting to recreate...`);
-            setupFriendRequestListener(lobbyOwnerId);
-        });
+            // Set up new listener
+            await setupFriendRequestListener(lobbyOwnerId);
+        }, 7200000); // Reconnect every 2 hours
 
-        // Cache already happens in getValidCookie
+        // Store the interval ID so we can clear it if needed   
+        (friendRequestEvent as any).reconnectInterval = reconnectInterval;
+
     } catch (error) {
-        // Remove the failed cookie
-        cookieRotator.removeCookie(lobbyOwnerId, cookie.id);
         console.error(`Failed to set up friend request listener for ${lobbyOwnerId}:`, error);
-
-        // Remove from cache
-        if (validCookieCache.get(lobbyOwnerId)?.id === cookie.id) {
-            validCookieCache.delete(lobbyOwnerId);
-        }
-
-        // Send notification
-        await sendDiscordNotification(`❌ Failed to set up friend request listener for ${lobbyOwnerId}`);
+        await sendDiscordNotification(`❌ Failed to set up friend request listener for ${lobbyOwnerId}: ${error instanceof Error ? error.message : 'Unknown error'}`);
 
         // Try again in a minute
         setTimeout(() => setupFriendRequestListener(lobbyOwnerId), 60000);
@@ -324,7 +318,6 @@ function startListenerRefreshInterval(): void {
 /**
  * Clean all friends for all owners
  */
-/*
 async function cleanFriends(): Promise<void> {
     try {
         const lobbyOwnersIds = await getLobbyOwners();
@@ -346,11 +339,9 @@ async function cleanFriends(): Promise<void> {
                     }
 
                     // Remove each friend
-                    let removedCount = 0;
                     for (const friend of friends.data) {
                         try {
                             await noblox.removeFriend(friend.id, { session: cookie.cookie });
-                            removedCount++;
                         } catch (error) {
                             console.error(`Failed to remove friend ${friend.id} from ${ownerId}:`, error);
                         }
@@ -374,18 +365,15 @@ async function cleanFriends(): Promise<void> {
         await sendDiscordNotification(`❌ Error during friend cleanup: ${error instanceof Error ? error.message : 'Unknown error'}`);
     }
 }
-*/
 
 /**
  * Start the auto-clean interval for friends
  */
 function startFriendCleanupInterval(): void {
-    // Function is currently disabled
-    /*
     // Clean all friends every 30 minutes
     setInterval(async () => {
         try {
-            //await cleanFriends(); // No specific owner means clean all
+            await cleanFriends(); // No specific owner means clean all
         } catch (error) {
             console.error('❌ Critical error in friend cleanup interval:', error);
             // Try to send notification about the critical error
@@ -396,7 +384,6 @@ function startFriendCleanupInterval(): void {
             }
         }
     }, 1800000); // 30 minutes (1800000 ms)
-    */
 }
 
 /**
@@ -410,7 +397,7 @@ export function initializeSocials(): void {
         startListenerRefreshInterval();
         startFriendCleanupInterval();
 
-        //cleanFriends(); // Initial cleanup
+        cleanFriends(); // Initial cleanup
     }).catch(error => {
         console.error('❌ Failed to initialize socials module:', error);
         sendDiscordNotification(`❌ Failed to initialize socials module: ${error instanceof Error ? error.message : 'Unknown error'}`);
@@ -524,7 +511,7 @@ async function getAssetThumbnails(assetIds: number[]): Promise<string[]> {
 export {
     setupFriendRequestListener,
     sendFriendRequest,
-    //cleanFriends,
+    cleanFriends,
     getLobbyOwners,
     kickPlayer,
     getAssetThumbnails

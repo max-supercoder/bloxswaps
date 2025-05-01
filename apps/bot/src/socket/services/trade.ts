@@ -51,12 +51,14 @@ export const tradeService = {
 
       if (!trade || !user) {
         return {
+          roles: user.roles,
           hasTrade: false,
           trade: null
         };
       }
 
       return {
+        roles: user.roles,
         hasTrade: true,
         trade: {
           tradeId: String(trade.id),
