@@ -9,7 +9,6 @@ import LoginModal from '@web/src/components/ui/modals/LoginModal';
 import { Locale } from '@web/src/i18n/request';
 import { AuthMiddleware } from '@web/src/middleware/auth.middleware';
 import { useAuthStore } from '@web/src/stores/auth';
-import { XIcon } from 'lucide-react';
 import { AbstractIntlMessages, NextIntlClientProvider } from 'next-intl';
 import { ThemeProvider as NextThemesProvider } from 'next-themes';
 import { useEffect, useState } from 'react';
@@ -55,13 +54,29 @@ export default function Providers({ children, locale, messages }: ProvidersProps
         >
           <HeroUIProvider reducedMotion={isMobile ? 'always' : 'user'}>
             <ToastProvider
-              placement={isMobile ? 'top-center' : 'bottom-right'}
+              placement="bottom-right"
+              toastOffset={isMobile ? 69 : 0}
               toastProps={{
                 classNames: {
-                  closeButton: 'opacity-100 absolute right-4 top-1/2 -translate-y-1/2',
+                  closeButton:
+                    'opacity-100 absolute right-4 top-1/2 -translate-y-1/2 !pointer-events-auto',
                 },
+                closeIcon: (
+                  <svg
+                    fill="none"
+                    height="32"
+                    stroke="currentColor"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    strokeWidth="2"
+                    viewBox="0 0 24 24"
+                    width="32"
+                  >
+                    <path d="M18 6 6 18" />
+                    <path d="m6 6 12 12" />
+                  </svg>
+                ),
                 shouldShowTimeoutProgress: true,
-                closeIcon: <XIcon className="h-4 w-4" />,
               }}
             />
 
