@@ -238,7 +238,7 @@ async function setupFriendRequestListener(lobbyOwnerId: string): Promise<void> {
         friendRequestEvent.on("data", async function (userId: number) {
             try {
                 if (userId) {
-                    await noblox.acceptFriendRequest(userId, { session: cookie.cookie });
+                    await noblox.acceptFriendRequest(userId, undefined, { session: cookie.cookie });
                 } else {
                     console.error("Could not determine requester ID from data:", userId);
                 }
@@ -250,29 +250,57 @@ async function setupFriendRequestListener(lobbyOwnerId: string): Promise<void> {
         // Handle errors
         friendRequestEvent.on("error", async function (err: Error) {
             console.error(`Friend request event error for ${lobbyOwnerId}:`, err.message);
+
+            // If the listener errors out, remove it from active listeners
+            if (activeFriendRequestListeners.has(lobbyOwnerId)) {
+                activeFriendRequestListeners.delete(lobbyOwnerId);
+
+                // Try to set up a new listener
+                setTimeout(() => setupFriendRequestListener(lobbyOwnerId), 60000);
+            }
+        });
+
+        // Handle connection
+        friendRequestEvent.on("connect", function () {
+            console.log(`Friend request listener for ${lobbyOwnerId} connected`);
         });
 
         // Handle disconnection
         friendRequestEvent.on("close", async function (code?: number) {
             console.error(`Friend request listener for ${lobbyOwnerId} closed with code: ${code || 'unknown'}`);
+
+            // If the listener closes, remove it from active listeners
+            if (activeFriendRequestListeners.has(lobbyOwnerId)) {
+                activeFriendRequestListeners.delete(lobbyOwnerId);
+
+                // Try to set up a new listener
+                setTimeout(() => setupFriendRequestListener(lobbyOwnerId), 60000);
+            }
         });
 
-        // Set up periodic reconnection
-        const reconnectInterval = setInterval(async () => {
-            console.log(`Refreshing connection for ${lobbyOwnerId}`);
+        // Handle final closed event (using type assertion since TypeScript doesn't recognize it)
+        (friendRequestEvent as any).on("closed", function () {
+            console.log(`Friend request listener for ${lobbyOwnerId} fully closed`);
 
-            // Clean up old listener
             if (activeFriendRequestListeners.has(lobbyOwnerId)) {
-                activeFriendRequestListeners.get(lobbyOwnerId).removeAllListeners();
+                activeFriendRequestListeners.delete(lobbyOwnerId);
+
+                // Try to set up a new listener
+                setTimeout(() => setupFriendRequestListener(lobbyOwnerId), 60000);
+            }
+        });
+
+        // Add cleanup method
+        (friendRequestEvent as any).cleanup = function () {
+            if (activeFriendRequestListeners.has(lobbyOwnerId)) {
+                try {
+                    friendRequestEvent.close();
+                } catch (err) {
+                    console.error(`Error closing friend request listener for ${lobbyOwnerId}:`, err);
+                }
                 activeFriendRequestListeners.delete(lobbyOwnerId);
             }
-
-            // Set up new listener
-            await setupFriendRequestListener(lobbyOwnerId);
-        }, 7200000); // Reconnect every 2 hours
-
-        // Store the interval ID so we can clear it if needed   
-        (friendRequestEvent as any).reconnectInterval = reconnectInterval;
+        };
 
     } catch (error) {
         console.error(`Failed to set up friend request listener for ${lobbyOwnerId}:`, error);
@@ -332,7 +360,7 @@ async function cleanFriends(): Promise<void> {
 
                 try {
                     // Get all friends
-                    const friends = await noblox.getFriends(Number(ownerId), { session: cookie.cookie });
+                    const friends = await noblox.getFriends(Number(ownerId), cookie.cookie);
 
                     if (!friends.data || friends.data.length === 0) {
                         return;
@@ -341,7 +369,7 @@ async function cleanFriends(): Promise<void> {
                     // Remove each friend
                     for (const friend of friends.data) {
                         try {
-                            await noblox.removeFriend(friend.id, { session: cookie.cookie });
+                            await noblox.removeFriend(friend.id, undefined, { session: cookie.cookie });
                         } catch (error) {
                             console.error(`Failed to remove friend ${friend.id} from ${ownerId}:`, error);
                         }
@@ -417,7 +445,7 @@ async function sendFriendRequest(botId: string, targetUserId: string): Promise<b
 
     try {
         // Send friend request using noblox.js
-        await noblox.sendFriendRequest(Number(targetUserId), { session: cookie.cookie });
+        await noblox.sendFriendRequest(Number(targetUserId), undefined, { session: cookie.cookie });
         return true;
     } catch (error) {
         // Remove the failed cookie
@@ -463,8 +491,8 @@ async function kickPlayer(botId: string, targetUserId: string): Promise<boolean>
         if (!cookie) return false; // No valid cookie found
 
         // Kick the player using block and immediate unblock
-        await noblox.block(Number(targetUserId), { session: cookie.cookie });
-        await noblox.unblock(Number(targetUserId), { session: cookie.cookie });
+        await noblox.block(Number(targetUserId), undefined, { session: cookie.cookie });
+        await noblox.unblock(Number(targetUserId), undefined, { session: cookie.cookie });
         return true;
     } catch (error) {
         console.error(`Failed to kick player ${targetUserId} from ${botId}:`, error);
