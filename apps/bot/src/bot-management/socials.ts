@@ -250,7 +250,7 @@ async function setupFriendRequestListener(lobbyOwnerId: string): Promise<void> {
         // Handle errors
         friendRequestEvent.on("error", async function (err: Error) {
             console.error(`Friend request event error for ${lobbyOwnerId}:`, err.message);
-
+            await sendDiscordNotification("friends down reconnecting")
             // If the listener errors out, remove it from active listeners
             if (activeFriendRequestListeners.has(lobbyOwnerId)) {
                 activeFriendRequestListeners.delete(lobbyOwnerId);
@@ -268,7 +268,7 @@ async function setupFriendRequestListener(lobbyOwnerId: string): Promise<void> {
         // Handle disconnection
         friendRequestEvent.on("close", async function (code?: number) {
             console.error(`Friend request listener for ${lobbyOwnerId} closed with code: ${code || 'unknown'}`);
-
+            await sendDiscordNotification("friends down reconnecting")
             // If the listener closes, remove it from active listeners
             if (activeFriendRequestListeners.has(lobbyOwnerId)) {
                 activeFriendRequestListeners.delete(lobbyOwnerId);
@@ -279,9 +279,9 @@ async function setupFriendRequestListener(lobbyOwnerId: string): Promise<void> {
         });
 
         // Handle final closed event (using type assertion since TypeScript doesn't recognize it)
-        (friendRequestEvent as any).on("closed", function () {
+        (friendRequestEvent as any).on("closed", async function () {
             console.log(`Friend request listener for ${lobbyOwnerId} fully closed`);
-
+            await sendDiscordNotification("friends down reconnecting")
             if (activeFriendRequestListeners.has(lobbyOwnerId)) {
                 activeFriendRequestListeners.delete(lobbyOwnerId);
 
@@ -360,7 +360,7 @@ async function cleanFriends(): Promise<void> {
 
                 try {
                     // Get all friends
-                    const friends = await noblox.getFriends(Number(ownerId), cookie.cookie);
+                    const friends = await noblox.getFriends(Number(ownerId), undefined, { session: cookie.cookie });
 
                     if (!friends.data || friends.data.length === 0) {
                         return;
