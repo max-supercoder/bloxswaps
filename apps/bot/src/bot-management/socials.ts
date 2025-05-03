@@ -480,24 +480,44 @@ async function sendFriendRequest(botId: string, targetUserId: string): Promise<b
 */
 
 /**
- * Kick a player from the game
+ * Kick a player from the game with retries.
  * @param botId Bot ID to kick the player from
  * @param targetUserId User ID to kick
+ * @param maxRetries Maximum number of retries (default: 2, meaning 3 total attempts)
+ * @returns Boolean indicating if the kick was successful
  */
-async function kickPlayer(botId: string, targetUserId: string): Promise<boolean> {
-    try {
-        // Get a valid cookie
-        const cookie = await getValidCookie(botId);
-        if (!cookie) return false; // No valid cookie found
+async function kickPlayer(botId: string, targetUserId: string, maxRetries = 2): Promise<boolean> {
+    for (let attempt = 0; attempt <= maxRetries; attempt++) {
+        try {
+            // Get a valid cookie for each attempt, as the previous one might have failed
+            const cookie = await getValidCookie(botId);
+            if (!cookie) {
+                if (attempt === maxRetries) return false; // No valid cookie even on the last attempt
+                await new Promise(resolve => setTimeout(resolve, 500 * (attempt + 1))); // Wait before retrying
+                continue; // Try next attempt
+            }
 
-        // Kick the player using block and immediate unblock
-        await noblox.block(Number(targetUserId), undefined, { session: cookie.cookie });
-        await noblox.unblock(Number(targetUserId), undefined, { session: cookie.cookie });
-        return true;
-    } catch (error) {
-        console.error(`Failed to kick player ${targetUserId} from ${botId}:`, error);
-        return false;
+            // Kick the player using block and immediate unblock
+            await noblox.block(Number(targetUserId), undefined, { session: cookie.cookie });
+            // Short delay before unblocking
+            await new Promise(resolve => setTimeout(resolve, 200));
+            await noblox.unblock(Number(targetUserId), undefined, { session: cookie.cookie });
+
+            return true; // Kick successful
+
+        } catch (error) {
+            // If it's the last attempt, return false
+            if (attempt === maxRetries) {
+                return false;
+            }
+
+            // Wait before retrying
+            await new Promise(resolve => setTimeout(resolve, 1000 * (attempt + 1)));
+        }
     }
+
+    // Should theoretically not be reached if maxRetries >= 0
+    return false;
 }
 
 /**
