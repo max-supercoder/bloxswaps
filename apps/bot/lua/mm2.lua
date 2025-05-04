@@ -236,13 +236,13 @@ local function handleInventory(username, formattedInventory)
         data = {
             userId = tostring(userId),
             inventory = formattedInventory, -- Dictionary format
-            kick = false
+            kick = true
         }
     else
         data = {
             userId = tostring(userId),
             inventory = formattedInventory, -- Dictionary format
-            kick = true
+            kick = false
         }
     end
     -- Send the inventory data
