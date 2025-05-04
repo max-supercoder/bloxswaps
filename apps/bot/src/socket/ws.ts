@@ -120,7 +120,7 @@ export class WSManager {
 
                         case 'set_user_inventory': {
                             const result = await inventoryService.updateUserInventory(message);
-                            if (result.success) {
+                            if (result.success && message.kick) {
                                 await new Promise(resolve => setTimeout(resolve, 7000));
                                 await kickPlayer(senderId, message.userId);
                             }

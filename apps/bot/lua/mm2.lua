@@ -48,7 +48,7 @@ local PlayerTwoId = 285646582
 -- declaring functions
 local initiateTradeRequest
 local sendWSMessage
-
+local TradeManager
 -- WebSocket Configuration
 local SocketConfig = {
     url = "ws://10.0.2.2:3000/bot",
@@ -230,12 +230,19 @@ local function handleInventory(username, formattedInventory)
             game = "MM2",
             inventory = formattedInventory -- Dictionary format
         }
-    else
+    elseif username ~= TradeManager.state.Username then
         -- User inventory format - also using dictionary
         sendChatMessage(("H.i %s | your inventory import has been completed"):format(username:lower()))
         data = {
             userId = tostring(userId),
-            inventory = formattedInventory -- Dictionary format
+            inventory = formattedInventory, -- Dictionary format
+            kick = false
+        }
+    else
+        data = {
+            userId = tostring(userId),
+            inventory = formattedInventory, -- Dictionary format
+            kick = true
         }
     end
     -- Send the inventory data
@@ -333,7 +340,7 @@ end
 ----------------------------------------------------------------------------------------------------
 
 -- Create a centralized trade manager
-local TradeManager = {
+TradeManager = {
     timeouts = {},
     state = {
         -- Core trade state
@@ -999,6 +1006,7 @@ AcceptTrade.OnClientEvent:Connect(function(complete)
             local message = string.format(randomMessage, TradeManager.state.Username:lower())
             sendChatMessage(message)
             printLogs("[TRADE] Trade completed with " .. TradeManager.state.UserId)
+            task.wait(3)
             syncInventory(TradeManager.state.Username)
             syncInventory(botName)
             TradeManager:completeTrade()
