@@ -179,7 +179,12 @@ export default function Client(props: ClientProps) {
   };
 
   return (
-    <div className="w-full h-[calc(100dvh-4rem)] relative overflow-hidden bg-[#06080DCC] bg-cover scroll-pt-36 ">
+    <div
+      className="w-full h-[calc(100dvh-4rem)] relative overflow-hidden bg-[#06080DCC] bg-cover scroll-pt-36"
+      style={{
+        transform: 'translate3d(0, 0, 0)',
+      }}
+    >
       {/* Mobile View */}
       <div className="h-full flex lg:hidden flex-col gap-2 relative">
         {/* Add a loading indicator */}
