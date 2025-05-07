@@ -183,7 +183,7 @@ function TradeGrid(props: TradeGridProps): JSX.Element {
           itemContent={renderItem as any}
           listClassName={cn(
             'grid',
-            'grid-cols-3 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5 3xl:grid-cols-6 4xl:grid-cols-7 5xl:grid-cols-8',
+            'grid-cols-3 xs:grid-cols-4  md:grid-cols-5 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5 3xl:grid-cols-6 4xl:grid-cols-7 5xl:grid-cols-8',
             '[grid-auto-rows:8rem] md:[grid-auto-rows:11.875rem]',
             'place-items-start',
             'gap-0.5'
