@@ -58,7 +58,6 @@ export default function AnimatedNumber({
   useEffect(() => {
     if (spanRef.current && !initialColor.current) {
       initialColor.current = window.getComputedStyle(spanRef.current).color || 'inherit';
-      console.log('[AnimatedNumber] Initial color captured:', initialColor.current);
     }
   }, []);
 
@@ -67,8 +66,6 @@ export default function AnimatedNumber({
     const change = value - oldValue;
     const direction = change > 0 ? 'increase' : change < 0 ? 'decrease' : null;
     let indicatorTimeoutId: NodeJS.Timeout | null = null;
-
-    console.log('[AnimatedNumber] Current initialColor:', initialColor.current);
 
     if (!isInitialMount.current && direction) {
       const targetColor = direction === 'increase' ? 'rgb(34 197 94)' : 'rgb(239 68 68)';
@@ -91,14 +88,14 @@ export default function AnimatedNumber({
 
       let colorAnimation = {};
       if (glowOnChange && initialColor.current) {
-        console.log('[AnimatedNumber] Applying color/glow animation');
         colorAnimation = {
           color: [initialColor.current, targetColor, initialColor.current],
           textShadow: ['none', targetShadow, 'none'],
         };
-      } else if (glowOnChange) {
-        console.warn('[AnimatedNumber] glowOnChange is true, but initialColor is not set.');
       }
+      // } else if (glowOnChange) {
+      //   console.warn('[AnimatedNumber] glowOnChange is true, but initialColor is not set.');
+      // }
 
       controls.start({
         ...scaleAnimation,
