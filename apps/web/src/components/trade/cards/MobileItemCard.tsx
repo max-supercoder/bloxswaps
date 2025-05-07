@@ -78,7 +78,7 @@ function MobileQuantityControls({
       >
         <MinusIcon className="h-3 w-3" />
       </Button>
-      <p className="flex-1 flex items-center justify-center text-white text-xs font-medium bg-gradient-to-r from-white to-gray-400 text-transparent bg-clip-text">
+      <p className="flex-1 flex items-center justify-center text-white text-xs font-medium bg-gradient-to-r from-white to-gray-400 text-transparent bg-clip-text z-10">
         {quantity}
       </p>
       <Button
@@ -242,21 +242,21 @@ const MobileItemCard = ({
 
   const isSelected = !!selectedItem;
 
-  const handleRemoveItem = useCallback(() => {
-    if (hasActiveTrade) return;
+  // const handleRemoveItem = useCallback(() => {
+  //   if (hasActiveTrade) return;
 
-    if (isRight) {
-      removeItemFromSelectedReceiveItems(item);
-    } else {
-      removeItemFromSelectedSendItems(item);
-    }
-  }, [
-    isRight,
-    item,
-    removeItemFromSelectedReceiveItems,
-    removeItemFromSelectedSendItems,
-    hasActiveTrade,
-  ]);
+  //   if (isRight) {
+  //     removeItemFromSelectedReceiveItems(item);
+  //   } else {
+  //     removeItemFromSelectedSendItems(item);
+  //   }
+  // }, [
+  //   isRight,
+  //   item,
+  //   removeItemFromSelectedReceiveItems,
+  //   removeItemFromSelectedSendItems,
+  //   hasActiveTrade,
+  // ]);
 
   const handleReduceQty = useCallback(() => {
     if (hasActiveTrade) return;
@@ -282,6 +282,10 @@ const MobileItemCard = ({
     if (hasActiveTrade || disabled || isOverstock) return;
 
     if (!onClick) {
+      if (isSelected) {
+        return handleIncreaseQty();
+      }
+
       if (isRight && !isInCart && !isSelected) {
         addReceiveItem(item);
       } else if (!isRight && !isInCart && !isSelected) {
@@ -301,6 +305,7 @@ const MobileItemCard = ({
     isRight,
     isInCart,
     isSelected,
+    handleIncreaseQty,
     addReceiveItem,
     item,
     addSendItem,
@@ -331,7 +336,7 @@ const MobileItemCard = ({
         )}
 
         {/* Simple quantity indicator */}
-        {quantity && !isSelected ? <MobileItemQuantity quantity={quantity} /> : null}
+        {quantity ? <MobileItemQuantity quantity={quantity} /> : null}
 
         <button
           className={`h-full w-full text-start flex flex-col relative overflow-hidden ${disabled || isOverstock ? 'cursor-not-allowed opacity-70' : 'cursor-pointer'}`}
