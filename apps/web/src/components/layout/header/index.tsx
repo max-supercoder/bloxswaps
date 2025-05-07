@@ -62,7 +62,7 @@ export default function Header(): JSX.Element {
             transition: 'background-color 0.3s ease-in-out',
           }}
         >
-          <div className="w-full max-md:h-16 p-4 flex lg:space-x-0 items-center mx-auto justify-between gap-2 min-[912px]:px-4 lg:px-5 max-w-full">
+          <div className="w-full max-md:h-16 p-4 flex xl:space-x-0 items-center mx-auto justify-between gap-2 lg:px-4 xl:px-5 max-w-full">
             <div className="h-full items-center justify-start gap-[50px] flex">
               <Logo />
               <MobileLogo showSiteName={false} />
@@ -85,10 +85,7 @@ export default function Header(): JSX.Element {
                 <UserSection />
               </div>
 
-              <button
-                className="!min-w-0 w-fit h-fit p-0 min-[912px]:hidden block"
-                onClick={onOpen}
-              >
+              <button className="!min-w-0 w-fit h-fit p-0 lg:hidden block" onClick={onOpen}>
                 <Image
                   alt="mob-menu-icon"
                   className="object-cover min-h-6 min-w-6"
