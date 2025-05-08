@@ -1,5 +1,5 @@
 {
-  "name": "api",
+  "name": "@bloxswaps/api",
   "version": "1.0.0",
   "description": "",
   "main": "dist/src/main",
@@ -28,7 +28,8 @@
     "date-fns": "^4.1.0",
     "decimal.js": "^10.5.0",
     "express-session": "^1.18.1",
-    "reflect-metadata": "~0.2.2"
+    "reflect-metadata": "~0.2.2",
+    "rxjs": "^7.8.2"
   },
   "devDependencies": {
     "@nestjs/cli": "^11.0.2",
