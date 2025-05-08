@@ -129,7 +129,7 @@ const SendTrade = function SendTrade() {
 
   return (
     <div className="h-full flex-shrink-0 w-full flex flex-col">
-      <div className="flex-shrink-0 hidden lg:flex">
+      <div className="flex-shrink-0 hidden min-[1367px]:flex">
         <OfferTradeCard {...offerCardProps} />
       </div>
       {isAuthenticated ? <TradeView /> : <LogInView />}
