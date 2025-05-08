@@ -16,7 +16,11 @@ export default function RootLayout({ children, messages }: Props) {
   return (
     <SWRConfig value={{ errorRetryCount: 3 }}>
       <head>
-        <GoogleAnalytics trackPageViews gaMeasurementId="G-XXXX" strategy="lazyOnload" />
+        <GoogleAnalytics
+          trackPageViews
+          gaMeasurementId={process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID}
+          strategy="lazyOnload"
+        />
         <meta charSet="utf-8" />
         <meta content="width=device-width" name="viewport" />
         <link href="/favicon/apple-touch-icon.png" rel="apple-touch-icon" sizes="180x180" />

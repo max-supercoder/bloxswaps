@@ -45,7 +45,11 @@ export default function Providers({ children, locale, messages }: ProvidersProps
   return (
     <>
       <ReactScanInit />
-      <GoogleAnalytics trackPageViews gaMeasurementId="G-XXXX" strategy="lazyOnload" />
+      <GoogleAnalytics
+        trackPageViews
+        gaMeasurementId={process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID}
+        strategy="lazyOnload"
+      />
       <QueryClientProvider client={queryClient}>
         <NextIntlClientProvider
           locale={locale}
