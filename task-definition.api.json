@@ -10,8 +10,6 @@
     {
       "name": "bloxswaps-prod-api-container",
       "image": "placeholder",
-      "cpu": 0,
-      "memory": 0,
       "essential": true,
       "portMappings": [
         {
