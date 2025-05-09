@@ -1,0 +1,77 @@
+{
+  "family": "bloxswaps-prod-api",
+  "taskRoleArn": "arn:aws:iam::225135750159:role/BloxswapsProdAPITaskRole",
+  "executionRoleArn": "arn:aws:iam::225135750159:role/ECSTaskExecutionRole",
+  "networkMode": "awsvpc",
+  "requiresCompatibilities": ["FARGATE"],
+  "cpu": "512",
+  "memory": "1024",
+  "containerDefinitions": [
+    {
+      "name": "bloxswaps-prod-api-container",
+      "image": "placeholder",
+      "cpu": 0,
+      "memory": 0,
+      "essential": true,
+      "portMappings": [
+        {
+          "containerPort": 3000,
+          "hostPort": 3000,
+          "protocol": "tcp",
+          "name": "bloxswaps-api-http"
+        }
+      ],
+      "environment": [
+        {
+          "name": "DB_HOST",
+          "value": "arn:aws:rds:us-east-2:225135750159:db:bloxswaps-prod-db"
+        },
+        {
+          "name": "DB_PORT",
+          "value": "5432"
+        },
+        {
+          "name": "DB_NAME",
+          "value": "postgres"
+        },
+        {
+          "name": "DB_ENGINE",
+          "value": "postgresql"
+        },
+        {
+          "name": "NODE_ENV",
+          "value": "production"
+        },
+        {
+          "name": "PORT",
+          "value": "3000"
+        }
+      ],
+      "secrets": [
+        {
+          "name": "DB_USERNAME",
+          "valueFrom": "arn:aws:secretsmanager:us-east-2:225135750159:secret:rds!db-413f25c0-2957-47d3-9ff1-e350f4da4553-iSvzhD",
+          "jsonKey": "username"
+        },
+        {
+          "name": "DB_PASSWORD",
+          "valueFrom": "arn:aws:secretsmanager:us-east-2:225135750159:secret:rds!db-413f25c0-2957-47d3-9ff1-e350f4da4553-iSvzhD",
+          "jsonKey": "password"
+        },
+        {
+          "name": "SESSION_SECRET",
+          "valueFrom": "arn:aws:secretsmanager:us-east-2:225135750159:secret:bloxswaps-prod-api-session-secret-xapJeb",
+          "jsonKey": "secret"
+        }
+      ],
+      "logConfiguration": {
+        "logDriver": "awslogs",
+        "options": {
+          "awslogs-group": "/ecs/bloxswaps-prod-api",
+          "awslogs-region": "us-east-2",
+          "awslogs-stream-prefix": "ecs"
+        }
+      }
+    }
+  ]
+}
