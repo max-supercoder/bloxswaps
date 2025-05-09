@@ -48,15 +48,15 @@
       "secrets": [
         {
           "name": "DB_USERNAME",
-          "valueFrom": "arn:aws:secretsmanager:us-east-2:225135750159:secret:rds!db-413f25c0-2957-47d3-9ff1-e350f4da4553-iSvzhD:username"
+          "valueFrom": "arn:aws:secretsmanager:us-east-2:225135750159:secret:rds!db-413f25c0-2957-47d3-9ff1-e350f4da4553-iSvzhD:username::"
         },
         {
           "name": "DB_PASSWORD",
-          "valueFrom": "arn:aws:secretsmanager:us-east-2:225135750159:secret:rds!db-413f25c0-2957-47d3-9ff1-e350f4da4553-iSvzhD:password"
+          "valueFrom": "arn:aws:secretsmanager:us-east-2:225135750159:secret:rds!db-413f25c0-2957-47d3-9ff1-e350f4da4553-iSvzhD:password::"
         },
         {
           "name": "SESSION_SECRET",
-          "valueFrom": "arn:aws:secretsmanager:us-east-2:225135750159:secret:bloxswaps-prod-api-session-secret-xapJeb:secret"
+          "valueFrom": "arn:aws:secretsmanager:us-east-2:225135750159:secret:bloxswaps-prod-api-session-secret-xapJeb:secret::"
         }
       ],
       "logConfiguration": {
