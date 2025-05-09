@@ -24,7 +24,7 @@
       "environment": [
         {
           "name": "DB_HOST",
-          "value": "arn:aws:rds:us-east-2:225135750159:db:bloxswaps-prod-db"
+          "value": "bloxswaps-prod-db.cr8go0msgx57.us-east-2.rds.amazonaws.com"
         },
         {
           "name": "DB_PORT",

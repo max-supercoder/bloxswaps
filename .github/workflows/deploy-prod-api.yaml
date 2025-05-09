@@ -1,4 +1,4 @@
-name: Bloxswaps Prod DB Migrations
+name: Deploy Bloxswaps Prod API
 
 on:
   workflow_dispatch:
@@ -20,7 +20,7 @@ jobs:
         uses: aws-actions/configure-aws-credentials@v4
         with:
           role-to-assume: arn:aws:iam::225135750159:role/GitHubActionsBloxswapsProdApiDeploy
-          role-session-name: ${{ github.run_id }}
+          role-session-name: gh-${{ github.run_id }}-${{ github.run_attempt }}
           aws-region: us-east-2
 
       - name: Login to Amazon ECR
@@ -36,9 +36,11 @@ jobs:
         run: |
           docker build -f Dockerfile.api -t $REGISTRY/$REPOSITORY:$IMAGE_TAG .
           docker push $REGISTRY/$REPOSITORY:$IMAGE_TAG
+          echo "image=$REGISTRY/$REPOSITORY:$IMAGE_TAG" >> $GITHUB_OUTPUT
 
   deploy-to-ecs:
     runs-on: ubuntu-latest
+    needs: build-and-push-image
     steps:
       - name: Checkout code
         uses: actions/checkout@v4
@@ -47,7 +49,7 @@ jobs:
         uses: aws-actions/configure-aws-credentials@v4
         with:
           role-to-assume: arn:aws:iam::225135750159:role/GitHubActionsBloxswapsProdApiDeploy
-          role-session-name: ${{ github.run_id }}
+          role-session-name: gh-${{ github.run_id }}-${{ github.run_attempt }}
           aws-region: us-east-2
 
       - name: Render Amazon ECS task definition with new image
