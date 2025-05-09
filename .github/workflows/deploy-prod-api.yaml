@@ -19,7 +19,7 @@ jobs:
       - name: Configure AWS credentials
         uses: aws-actions/configure-aws-credentials@v4
         with:
-          role-to-assume: arn:aws:iam::225135750159:role/github-actions-bloxswaps-deploy-prod-api
+          role-to-assume: arn:aws:iam::225135750159:role/GitHubActionsBloxswapsProdApiDeploy
           role-session-name: ${{ github.run_id }}
           aws-region: us-east-2
 
@@ -46,7 +46,7 @@ jobs:
       - name: Configure AWS credentials
         uses: aws-actions/configure-aws-credentials@v4
         with:
-          role-to-assume: arn:aws:iam::225135750159:role/github-actions-bloxswaps-deploy-prod-api
+          role-to-assume: arn:aws:iam::225135750159:role/GitHubActionsBloxswapsProdApiDeploy
           role-session-name: ${{ github.run_id }}
           aws-region: us-east-2
 
