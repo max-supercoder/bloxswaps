@@ -28,7 +28,7 @@ export default function FooterItems() {
       { href: '/affiliate', label: 'Affiliate' },
     ],
     [
-      { href: '#faq', label: 'FAQ' },
+      { href: '/faq', label: 'FAQ' },
       { href: 'https://status.bloxswaps.com', label: 'Status' },
       { href: 'https://www.trustpilot.com/review/bloxswaps.com', label: 'Trustpilot Reviews' },
     ],

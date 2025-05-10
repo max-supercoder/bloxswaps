@@ -9,7 +9,6 @@ const Index = async () => {
 
     return <Client items={items} />;
   } catch (error: any) {
-    // Catch error as 'any' or 'unknown' for inspection
     console.error('Error fetching items:', error); // Log the full error server-side
 
     // Pass only serializable data to the client component

@@ -1,12 +1,12 @@
-import { Button, Modal, ModalBody, ModalContent, ModalHeader } from '@heroui/react';
+import { Button, cn, Modal, ModalBody, ModalContent, ModalHeader } from '@heroui/react';
 import Logo3D from '@web/public/images/tradeArrows.png';
-import ItemCard from '@web/src/components/trade/cards/ItemCard';
 import AnimatedNumber from '@web/src/components/ui/common/AnimatedNumber';
 import CoinIcon from '@web/src/components/ui/icons/CoinIcon';
 import { useTradeCalculations } from '@web/src/hooks/useTradeCalculations';
 import { useAuthStore } from '@web/src/stores/auth';
 import { SelectableItem, useProductsStore } from '@web/src/stores/products';
 import { useTradeStore } from '@web/src/stores/trade';
+import { getItemCardStylings } from '@web/src/utils/itemStyles';
 import Decimal from 'decimal.js';
 import { TrendingUp } from 'lucide-react';
 import Image from 'next/image';
@@ -45,19 +45,183 @@ const ItemGrid = memo(function ItemGrid({
   onItemClick: (item: SelectableItem) => void;
   isRight: boolean;
 }) {
+  const {
+    reduceSendItemQuantity,
+    reduceReceiveItemQuantity,
+    increaseSendItemQuantity,
+    increaseReceiveItemQuantity,
+  } = useProductsStore();
+
+  const { activeTrade } = useTradeStore();
+  const hasActiveTrade = !!activeTrade;
+
+  const handleReduceQty = useCallback(
+    (item: SelectableItem) => {
+      if (hasActiveTrade) return;
+
+      if (isRight) {
+        reduceReceiveItemQuantity(item);
+      } else {
+        reduceSendItemQuantity(item);
+      }
+    },
+    [isRight, reduceSendItemQuantity, reduceReceiveItemQuantity, hasActiveTrade]
+  );
+
+  const handleIncreaseQty = useCallback(
+    (item: SelectableItem) => {
+      if (hasActiveTrade) return;
+
+      if (isRight) {
+        increaseReceiveItemQuantity(item);
+      } else {
+        increaseSendItemQuantity(item);
+      }
+    },
+    [isRight, increaseSendItemQuantity, increaseReceiveItemQuantity, hasActiveTrade]
+  );
+
+  // The main container that holds all items
   return (
-    <div className="h-full w-full grid grid-cols-[repeat(auto-fill,minmax(6rem,_1fr))] [grid-auto-rows:8rem] items-center gap-1 justify-center p-2">
-      {items.map((item) => (
-        <div key={item.id} className="h-full">
-          <ItemCard
-            isInOffer={true}
-            isRight={isRight}
-            item={item}
-            quantity={item.selectedQuantity}
-            onClick={() => onItemClick(item)}
-          />
-        </div>
-      ))}
+    <div className="h-full w-full overflow-y-auto p-2">
+      {items.map((item) => {
+        const { typeColor } = getItemCardStylings(item.chroma ? 'CHROMA' : item.rarity);
+
+        return (
+          <div
+            key={item.id}
+            className="flex items-center p-2 rounded-lg bg-[#1A1D26]/80 hover:bg-[#1A1D26] border border-[#323951]/50 mb-2"
+          >
+            {/* Item Image */}
+            <div className="w-10 h-10 bg-[#0C0E15] rounded-md overflow-hidden flex items-center justify-center">
+              {item.image ? (
+                <Image
+                  alt={item.displayName || 'Item'}
+                  className="w-full h-full object-cover"
+                  height={40}
+                  src={item.image}
+                  width={40}
+                />
+              ) : (
+                <div className="w-full h-full bg-gradient-to-br from-[#1A1D26] to-[#323951] flex items-center justify-center text-[#EA384D]">
+                  {item.displayName?.charAt(0) || '?'}
+                </div>
+              )}
+            </div>
+
+            {/* Item Details */}
+            <div className="ml-2 flex-1 min-w-0">
+              <p className="font-medium text-white truncate text-sm">
+                {item.displayName || 'Unnamed Item'}
+              </p>
+              <div className="flex items-center text-xs text-gray-400">
+                {item.rarity && (
+                  <span className={`mr-2 font-medium ${typeColor} text-[10px]`}>
+                    {item.chroma ? 'CHROMA' : item.rarity}
+                  </span>
+                )}
+                {item.selectedQuantity && item.selectedQuantity > 1 && (
+                  <span className="text-white/70 text-[10px]">Qty: {item.selectedQuantity}</span>
+                )}
+              </div>
+            </div>
+
+            {/* Item Price */}
+            <div className="text-right ml-2">
+              <p className={`font-bold text-xs ${isRight ? 'text-[#EA384D]' : 'text-emerald-500'}`}>
+                {!isRight && item.currentPrices?.buyPrice && (
+                  <span className="flex items-center gap-1">
+                    <CoinIcon height={12} width={12} />
+                    {String(item.currentPrices.buyPrice)}
+                  </span>
+                )}
+                {isRight && item.currentPrices?.sellPrice && (
+                  <span className="flex items-center gap-1">
+                    <CoinIcon height={12} width={12} />
+                    {String(item.currentPrices.sellPrice)}
+                  </span>
+                )}
+              </p>
+            </div>
+
+            {/* Item Actions */}
+            <div className="flex items-center gap-1 ml-2">
+              <button
+                className={`p-1 rounded-full bg-[#0C0E15] text-gray-400 hover:text-white hover:bg-[#323951] ${
+                  hasActiveTrade ? 'opacity-50 cursor-not-allowed' : ''
+                }`}
+                disabled={hasActiveTrade}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  handleReduceQty(item);
+                }}
+              >
+                <svg
+                  className="h-3.5 w-3.5"
+                  fill="none"
+                  stroke="currentColor"
+                  viewBox="0 0 24 24"
+                  xmlns="http://www.w3.org/2000/svg"
+                >
+                  <path d="M20 12H4" strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} />
+                </svg>
+              </button>
+
+              <button
+                className={`p-1 rounded-full bg-[#0C0E15] text-gray-400 hover:text-white hover:bg-[#323951] ${
+                  hasActiveTrade ? 'opacity-50 cursor-not-allowed' : ''
+                }`}
+                disabled={hasActiveTrade}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  handleIncreaseQty(item);
+                }}
+              >
+                <svg
+                  className="h-3.5 w-3.5"
+                  fill="none"
+                  stroke="currentColor"
+                  viewBox="0 0 24 24"
+                  xmlns="http://www.w3.org/2000/svg"
+                >
+                  <path
+                    d="M12 4v16m8-8H4"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    strokeWidth={2}
+                  />
+                </svg>
+              </button>
+
+              <button
+                className={`p-1 rounded-full bg-[#0C0E15] text-red-400 hover:text-red-500 hover:bg-[#323951] ${
+                  hasActiveTrade ? 'opacity-50 cursor-not-allowed' : ''
+                }`}
+                disabled={hasActiveTrade}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  onItemClick(item);
+                }}
+              >
+                <svg
+                  className="h-3.5 w-3.5"
+                  fill="none"
+                  stroke="currentColor"
+                  viewBox="0 0 24 24"
+                  xmlns="http://www.w3.org/2000/svg"
+                >
+                  <path
+                    d="M6 18L18 6M6 6l12 12"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    strokeWidth={2}
+                  />
+                </svg>
+              </button>
+            </div>
+          </div>
+        );
+      })}
     </div>
   );
 });
@@ -274,6 +438,20 @@ const CartModal = function CartModal({
 
   const [showDetailsModal, setShowDetailsModal] = useState(false);
 
+  // UI enhancement for tab switching without animations
+  const handleTabClick = useCallback(
+    (tab: string) => {
+      if (tab !== selectedTab) {
+        setSelectedTab(tab);
+      }
+    },
+    [selectedTab]
+  );
+
+  const isDisabled = useMemo(() => {
+    return !isAuthenticated || netTradeValue.isZero();
+  }, [isAuthenticated, netTradeValue]);
+
   return (
     <Modal
       backdrop="transparent"
@@ -291,7 +469,13 @@ const CartModal = function CartModal({
             {hasItems && (
               <div className="flex items-center gap-2 ml-4">
                 <div
-                  className={`text-xs px-2 py-1 rounded-full flex items-center gap-1 ${netTradeValue.isPositive() ? 'bg-green-900/50 text-green-400' : netTradeValue.isZero() ? 'bg-gray-700 text-gray-300' : 'bg-red-900/50 text-red-400'}`}
+                  className={`text-xs px-2 py-1 rounded-full flex items-center gap-1 ${
+                    netTradeValue.isPositive()
+                      ? 'bg-green-900/50 text-green-400'
+                      : netTradeValue.isZero()
+                        ? 'bg-gray-700 text-gray-300'
+                        : 'bg-red-900/50 text-red-400'
+                  }`}
                 >
                   <span className="text-gray-400 mr-0.5">Net:</span>
                   <CoinIcon height={10} width={10} />
@@ -308,8 +492,10 @@ const CartModal = function CartModal({
           <div className="flex-grow flex flex-col overflow-hidden">
             <div className="w-full min-h-7 flex bg-inputColor rounded-md mb-1">
               <button
-                className={`flex-1 h-full min-h-7 p-1 rounded transition-colors duration-150 ease-in-out relative ${selectedTab === 'you-offer' ? 'text-white' : 'text-[#636F9B]'}`}
-                onClick={() => setSelectedTab('you-offer')}
+                className={`flex-1 h-full min-h-7 p-1 rounded relative ${
+                  selectedTab === 'you-offer' ? 'text-white' : 'text-[#636F9B]'
+                }`}
+                onClick={() => handleTabClick('you-offer')}
               >
                 {selectedTab === 'you-offer' && (
                   <div className="absolute inset-0 bg-btn-grad rounded z-0" />
@@ -319,8 +505,10 @@ const CartModal = function CartModal({
                 </div>
               </button>
               <button
-                className={`flex-1 h-full min-h-7 p-1 rounded transition-colors duration-150 ease-in-out relative ${selectedTab === 'you-receive' ? 'text-white' : 'text-[#636F9B]'}`}
-                onClick={() => setSelectedTab('you-receive')}
+                className={`flex-1 h-full min-h-7 p-1 rounded relative ${
+                  selectedTab === 'you-receive' ? 'text-white' : 'text-[#636F9B]'
+                }`}
+                onClick={() => handleTabClick('you-receive')}
               >
                 {selectedTab === 'you-receive' && (
                   <div className="absolute inset-0 bg-btn-grad rounded z-0" />
@@ -332,32 +520,28 @@ const CartModal = function CartModal({
             </div>
 
             <div className="flex-grow overflow-auto p-0">
-              {selectedTab === 'you-offer' && (
-                <>
-                  {selectedSendItems.length > 0 ? (
-                    <ItemGrid
-                      isRight={false}
-                      items={selectedSendItems}
-                      onItemClick={removeItemFromSelectedSendItems}
-                    />
-                  ) : (
-                    <EmptyState message="Add some items to your offer to start trading!" />
-                  )}
-                </>
-              )}
-              {selectedTab === 'you-receive' && (
-                <>
-                  {selectedReceiveItems.length > 0 ? (
-                    <ItemGrid
-                      isRight={true}
-                      items={selectedReceiveItems}
-                      onItemClick={removeItemFromSelectedReceiveItems}
-                    />
-                  ) : (
-                    <EmptyState message="Choose the items you want to receive from us!" />
-                  )}
-                </>
-              )}
+              <div className={`h-full ${selectedTab === 'you-offer' ? 'block' : 'hidden'}`}>
+                {selectedSendItems.length > 0 ? (
+                  <ItemGrid
+                    isRight={false}
+                    items={selectedSendItems}
+                    onItemClick={removeItemFromSelectedSendItems}
+                  />
+                ) : (
+                  <EmptyState message="Add some items to your offer to start trading!" />
+                )}
+              </div>
+              <div className={`h-full ${selectedTab === 'you-receive' ? 'block' : 'hidden'}`}>
+                {selectedReceiveItems.length > 0 ? (
+                  <ItemGrid
+                    isRight={true}
+                    items={selectedReceiveItems}
+                    onItemClick={removeItemFromSelectedReceiveItems}
+                  />
+                ) : (
+                  <EmptyState message="Choose the items you want to receive from us!" />
+                )}
+              </div>
             </div>
           </div>
 
@@ -417,17 +601,21 @@ const CartModal = function CartModal({
 
           <div className="w-full grid grid-cols-3 gap-1">
             <button
-              className={`w-full py-3 bg-btn-grad saturate-0 flex justify-center items-center gap-2 text-white rounded-md ${hasActiveTrade ? 'opacity-50 cursor-not-allowed' : ''}`}
-              disabled={isClearButtonDisabled}
+              className={`w-full py-3 bg-btn-grad saturate-0 flex justify-center items-center gap-2 text-white rounded-md ${
+                hasActiveTrade ? 'opacity-50 cursor-not-allowed' : ''
+              }`}
               onClick={clearSelectedItems}
             >
               <FaTrash className="text-md" />
               Clear
             </button>
             <button
-              className={`w-full py-3 bg-btn-grad flex justify-center items-center gap-2 text-white col-span-2 rounded-md ${
-                isAuthenticated ? 'bg-btn-grad' : 'bg-gray-500'
-              }`}
+              className={cn(
+                `w-full py-3 bg-btn-grad flex justify-center items-center gap-2 text-white col-span-2 rounded-md`,
+                isAuthenticated ? 'bg-btn-grad' : 'bg-gray-500',
+                isDisabled && 'opacity-50 cursor-not-allowed'
+              )}
+              disabled={isDisabled}
               onClick={() => {
                 onClose();
                 onStartTrade();

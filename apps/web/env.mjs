@@ -14,6 +14,7 @@ export const env = createEnv({
     NEXT_PUBLIC_SITE_DOMAIN: z.string(),
     NEXT_PUBLIC_SITE_TWITTER: z.string(),
     NEXT_PUBLIC_API_BASE_URI: z.string(),
+    NEXT_PUBLIC_GA_MEASUREMENT_ID: z.string().optional(),
   },
   runtimeEnv: {
     NEXT_PUBLIC_SITE_NAME: process.env.NEXT_PUBLIC_SITE_NAME,
@@ -22,6 +23,7 @@ export const env = createEnv({
     NEXT_PUBLIC_SITE_DOMAIN: process.env.NEXT_PUBLIC_SITE_DOMAIN,
     NEXT_PUBLIC_SITE_TWITTER: process.env.NEXT_PUBLIC_SITE_TWITTER,
     NEXT_PUBLIC_API_BASE_URI: process.env.NEXT_PUBLIC_API_BASE_URI,
+    NEXT_PUBLIC_GA_MEASUREMENT_ID: process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID,
   },
 });
 

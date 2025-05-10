@@ -1,8 +1,8 @@
 import FAQIcon from '@web/src/components/ui/icons/FaqIcon';
 import TradeIcon from '@web/src/components/ui/icons/TradeIcon';
-import { FaDiscord } from 'react-icons/fa';
+import { Sparkles } from 'lucide-react';
 
-export const Header = (path: string) => {
+export const Header = (path: string, onCodeModalOpen: () => void) => {
   return [
     {
       name: 'Trade',
@@ -12,17 +12,18 @@ export const Header = (path: string) => {
       perms: 0,
     },
     {
-      name: 'Discord',
-      path: '/discord',
-      icon: <FaDiscord />,
-      isActive: path.includes('store') ?? false,
+      name: 'FAQ',
+      path: '/faq',
+      icon: <FAQIcon />,
+      isActive: path.includes('faq') ?? false,
       perms: 0,
     },
     {
-      name: 'FAQ',
-      path: '/#faq',
-      icon: <FAQIcon />,
-      isActive: path.includes('store') ?? false,
+      name: 'Free Godly',
+      path: '#',
+      icon: <Sparkles className="h-4 w-4" />,
+      isActive: false,
+      onClick: onCodeModalOpen,
       perms: 0,
     },
   ];

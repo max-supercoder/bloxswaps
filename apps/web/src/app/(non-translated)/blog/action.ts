@@ -1,6 +1,5 @@
 'use server';
 
-import { addToast } from '@heroui/react';
 import sanity from '@web/lib/sanity';
 import { BlogInterface, TopicInterface } from '@web/src/types/sanity';
 
@@ -27,11 +26,6 @@ export default async function getBlogList({ start = 0, limit = 1000, game = '', 
     );
     return blogs;
   } catch (e) {
-    addToast({
-      title: 'Error',
-      description: 'Something went wrong while fetching blog posts',
-      color: 'danger',
-    });
     throw new Error('Something went wrong while fetching blog posts');
   }
 }
@@ -44,11 +38,6 @@ export async function getTopics() {
     const topics: TopicInterface[] = await sanity.fetch(query, {}, { next: { tags: ['topics'] } });
     return topics;
   } catch (e) {
-    // eslint-disable-next-line no-console
-    addToast({
-      title: 'Error',
-      description: 'Something went wrong while fetching blog posts topics',
-      color: 'danger',
-    });
+    throw new Error('Something went wrong while fetching blog posts topics');
   }
 }

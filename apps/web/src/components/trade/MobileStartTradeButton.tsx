@@ -1,26 +1,10 @@
-import { cn } from '@heroui/react';
 import CoinIcon from '@web/src/components/ui/icons/CoinIcon';
 import Logo from '@web/src/components/ui/icons/Logo';
 import { useProductsStore } from '@web/src/stores/products';
+import { motion } from 'framer-motion';
 import { memo, useMemo } from 'react';
-
-const Counter = function Counter({
-  value,
-  isRight,
-  isItemCount,
-}: {
-  value: number;
-  isRight?: boolean;
-  isItemCount?: boolean;
-}) {
-  const formattedValue = isItemCount ? value.toFixed(0) : value.toFixed(2);
-
-  return (
-    <div className={cn('max-w-[60px] min-w-8', isRight ? 'text-right' : 'text-left')}>
-      {formattedValue}
-    </div>
-  );
-};
+import { PiHandTapDuotone } from 'react-icons/pi';
+import AnimatedNumber from '../ui/common/AnimatedNumber';
 
 interface MobileTradeButtonProps {
   openCartModal: () => void;
@@ -52,41 +36,71 @@ const MobileTradeButton: React.FC<MobileTradeButtonProps> = ({ openCartModal }) 
   }, [selectedReceiveItems]);
 
   return (
-    <div className="flex justify-center items-center bg-transparent p-2 absolute bottom-0 left-0 w-full z-50">
-      <button
-        className="mb-2 bg-btn-grad w-full shadow-md shadow-black/50 rounded-md h-14 overflow-visible relative"
-        type="button"
-        onClick={openCartModal}
-      >
-        <div className="flex justify-between items-center w-full h-full font-[inherit] py-1 px-2">
-          <div className="flex flex-col items-start text-xs">
-            <p className="text-gray-300">You provide</p>
-            <div className="flex items-center gap-1">
-              <CoinIcon height={12} width={12} />
-              <Counter value={totalSendValue} />
-              <div className="h-5 w-5 flex items-center justify-center rounded-full bg-gray-700">
-                <p className="text-center text-white text-xs font-bold">{totalSendItemCount}</p>
+    <div className="flex justify-center items-center bg-transparent p-2 absolute bottom-0 left-0 w-full h-[4.325rem] z-50">
+      <div className="relative w-full h-full">
+        <div className="absolute inset-0 mb-2 rounded-md ring-2 ring-accent h-full w-full animate-pulse" />
+        <button
+          className="mb-2 bg-btn-grad w-full shadow-md shadow-black/50 rounded-md h-full overflow-visible relative"
+          type="button"
+          onClick={openCartModal}
+        >
+          <div className="grid grid-cols-3 w-full h-full py-1 px-2">
+            <div className="flex flex-col items-start text-xs justify-center w-full">
+              <p className="text-gray-300">You provide</p>
+              <div className="flex items-center gap-1">
+                <span className="min-w-[80px] inline-block text-left">
+                  <AnimatedNumber
+                    className="gap-1"
+                    prefix={<CoinIcon height={12} width={12} />}
+                    value={totalSendValue}
+                  />
+                </span>
+                <div className="h-5 w-5 flex items-center justify-center rounded-full bg-gray-700">
+                  <p className="text-center text-white text-xs font-bold">{totalSendItemCount}</p>
+                </div>
+              </div>
+            </div>
+
+            <div className="flex flex-col items-center justify-center w-full">
+              <Logo className="text-white" />
+              <p className="text-white text-xs font-medium">Start Trade</p>
+              <motion.div
+                animate={{
+                  scale: [1, 1.2, 1],
+                  opacity: [1, 0.8, 1],
+                  transition: {
+                    duration: 1.5,
+                    repeat: Infinity,
+                    repeatType: 'loop',
+                    ease: 'easeInOut',
+                  },
+                }}
+              >
+                <PiHandTapDuotone className="text-white" size={16} />
+              </motion.div>
+            </div>
+
+            <div className="flex flex-col items-end text-xs justify-center w-full">
+              <p className="text-gray-300">You receive</p>
+              <div className="flex items-center gap-1">
+                <div className="h-5 w-5 flex items-center justify-center rounded-full bg-gray-700">
+                  <p className="text-center text-white text-xs font-bold">
+                    {totalReceiveItemCount}
+                  </p>
+                </div>
+                <span className="min-w-[80px] inline-block text-right">
+                  <AnimatedNumber
+                    className="gap-1"
+                    prefix={null}
+                    suffix={<CoinIcon height={12} width={12} />}
+                    value={totalReceiveValue}
+                  />
+                </span>
               </div>
             </div>
           </div>
-
-          <div className="flex flex-col items-center justify-center">
-            <Logo className="text-white" />
-            <p className="text-white text-xs font-medium">Start Trade</p>
-          </div>
-
-          <div className="flex flex-col items-end text-xs">
-            <p className="text-gray-300">You receive</p>
-            <div className="flex items-center gap-1">
-              <div className="h-5 w-5 flex items-center justify-center rounded-full bg-gray-700">
-                <p className="text-center text-white text-xs font-bold">{totalReceiveItemCount}</p>
-              </div>
-              <Counter isRight value={totalReceiveValue} />
-              <CoinIcon height={12} width={12} />
-            </div>
-          </div>
-        </div>
-      </button>
+        </button>
+      </div>
     </div>
   );
 };

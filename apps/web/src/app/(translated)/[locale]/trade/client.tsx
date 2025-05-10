@@ -179,9 +179,15 @@ export default function Client(props: ClientProps) {
   };
 
   return (
-    <div className="w-full h-[calc(100dvh-4rem)] relative overflow-hidden bg-[#06080DCC] bg-cover scroll-pt-36 ">
+    <div
+      className="w-full h-[calc(100dvh-4rem)] relative overflow-hidden bg-[#06080DCC] bg-cover scroll-pt-36"
+      style={{
+        // this is to enable GPU acceleration for the page on Safari
+        transform: 'translate3d(0, 0, 0)',
+      }}
+    >
       {/* Mobile View */}
-      <div className="h-full flex lg:hidden flex-col gap-2 relative">
+      <div className="h-full flex min-[1367px]:hidden flex-col gap-2 relative">
         {/* Add a loading indicator */}
         <TradeTabs />
         {/* Render modals if needed */}
@@ -222,7 +228,7 @@ export default function Client(props: ClientProps) {
 
       {/* Desktop View */}
       {!isMobile && (
-        <div className="hidden min-[912px]:grid min-[912px]:grid-cols-[1fr_260px_1fr] gap-5 justify-center h-full px-4 ">
+        <div className="grid grid-cols-[1fr_260px_1fr] gap-5 justify-center h-full px-4 ">
           {/* Add a loading indicator */}
           <SendTrade />
           {React.createElement(MidFilters, {

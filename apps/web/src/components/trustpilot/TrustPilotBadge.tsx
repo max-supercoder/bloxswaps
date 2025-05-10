@@ -15,7 +15,7 @@ const TrustPilotBadge = ({ stars, numberOfReviews }: TrustPilotBadgeProps) => {
   // const t = useTranslations('GENERAL');
   return (
     <Link href="https://www.trustpilot.com/review/bloxboom.com" target="_blank">
-      <div className="flex items-center max-md:mt-6 flex-col gap-2 w-fit">
+      <div className="flex items-center flex-col gap-2 w-fit">
         <div className="flex items-center justify-center">
           <span className="title font-semibold text-left max-md:w-full">Excellent</span>
           <div className={cn('flex flex-wrap items-center', stars > 0 && 'md:ml-2')}>
@@ -24,8 +24,7 @@ const TrustPilotBadge = ({ stars, numberOfReviews }: TrustPilotBadgeProps) => {
         </div>
         <div className="flex items-center justify-center">
           <span className="p max-md:subtitle text-white/50 max-md:ml-1">
-            {numberOfReviews}
-            reviews on
+            {numberOfReviews} reviews on
           </span>
           <Image
             alt="ads"

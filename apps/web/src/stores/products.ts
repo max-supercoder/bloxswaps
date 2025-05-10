@@ -1,3 +1,4 @@
+import { addToast } from '@heroui/react';
 import { InventoryItem } from '@web/src/@types/api.responses';
 import Decimal from 'decimal.js';
 import type { LucideIcon } from 'lucide-react';
@@ -254,8 +255,22 @@ export const useProductsStore = create<ProductsState>((set) => {
         // No max quantity check for send items, but should there be an overstock limit?
         if (index === -1 || !existingItem) return state;
 
-        if (existingItem.selectedQuantity >= existingItem.maxQuantity) return state;
-
+        if (existingItem.selectedQuantity >= existingItem.maxQuantity) {
+          addToast({
+            title: 'Max items reached',
+            description: 'You do not have any more of this item in your inventory',
+            color: 'danger',
+          });
+          return state;
+        }
+        if (existingItem.selectedQuantity >= existingItem.stockLimit) {
+          addToast({
+            title: 'Overstock limit reached',
+            description: `You can only have ${existingItem.stockLimit}x${existingItem.displayName} in your cart`,
+            color: 'danger',
+          });
+          return state;
+        }
         const newItems = [...state.selectedSendItems];
         newItems[index] = {
           ...item,
@@ -292,7 +307,14 @@ export const useProductsStore = create<ProductsState>((set) => {
       set((state) => {
         const exists = state.selectedSendItems.some((it) => it.id === item.id);
         // Prevent adding if item already exists or if the limit of 4 items is reached
-        if (exists || state.selectedSendItems.length >= 4) return state;
+        if (exists || state.selectedSendItems.length >= 4) {
+          addToast({
+            title: 'Max items reached',
+            description: 'You can only have 4 items in per cart',
+            color: 'danger',
+          });
+          return state;
+        }
         return {
           selectedSendItems: [
             ...state.selectedSendItems,
@@ -305,7 +327,14 @@ export const useProductsStore = create<ProductsState>((set) => {
       set((state) => {
         const exists = state.selectedReceiveItems.some((it) => it.id === item.id);
         // Prevent adding if item already exists or if the limit of 4 items is reached
-        if (exists || state.selectedReceiveItems.length >= 4) return state;
+        if (exists || state.selectedReceiveItems.length >= 4) {
+          addToast({
+            title: 'Max items reached',
+            description: 'You can only have 4 items in per cart',
+            color: 'danger',
+          });
+          return state;
+        }
         return {
           selectedReceiveItems: [
             ...state.selectedReceiveItems,

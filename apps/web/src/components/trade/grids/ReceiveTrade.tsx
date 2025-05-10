@@ -15,7 +15,7 @@ export default function ReceiveTrade() {
 
   return (
     <div className="h-full flex-shrink-0 w-full flex flex-col overflow-hidden">
-      <div className="flex-shrink-0 hidden lg:flex">
+      <div className="flex-shrink-0 hidden min-[1367px]:flex">
         <OfferTradeCard
           body="Pick your dream MM2 items from the right to complete the trade."
           isRight={true}

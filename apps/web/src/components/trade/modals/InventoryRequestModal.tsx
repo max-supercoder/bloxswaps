@@ -109,6 +109,7 @@ export default function InventoryRequestModal({
                       aria-label="View Bot Profile on Roblox"
                       className="bg-gradient-to-r from-[#fa4257] to-[#d70308] border-none text-white"
                       size="sm"
+                      onPress={handleViewBotProfile}
                     >
                       <ExternalLink size={16} />
                     </Button>

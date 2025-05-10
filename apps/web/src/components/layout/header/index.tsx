@@ -1,7 +1,7 @@
 /* eslint-disable @next/next/no-img-element */
 'use client';
 
-import { Button, Chip, cn, useDisclosure } from '@heroui/react';
+import { Button, cn, useDisclosure } from '@heroui/react';
 import HamburgerMenu from '@web/src/components/ui/icons/svgs/menu.svg';
 import CodeRedemptionModal from '@web/src/components/ui/modals/CodeRedemptionModal';
 import ModalContainer from '@web/src/components/ui/modals/ModalContainer';
@@ -11,8 +11,9 @@ import { useCallback, useState, type JSX } from 'react';
 import { usePathname } from '@web/src/i18n/navigation';
 import { useAuthStore } from '@web/src/stores/auth';
 import Decimal from 'decimal.js';
-import { Sparkles, X } from 'lucide-react';
+import { X } from 'lucide-react';
 import Balance from './Balance';
+import DiscordChip from './DiscordChip';
 import Logo from './Logo';
 import MobileLogo from './mobile/MobileLogo';
 import MobileNav from './mobile/MobileNav';
@@ -61,12 +62,12 @@ export default function Header(): JSX.Element {
             transition: 'background-color 0.3s ease-in-out',
           }}
         >
-          <div className="w-full max-md:h-16 p-4 flex lg:space-x-0 items-center mx-auto justify-between gap-2 min-[912px]:px-4 lg:px-5 max-w-full">
+          <div className="w-full max-md:h-16 p-4 flex xl:space-x-0 items-center mx-auto justify-between gap-2 lg:px-4 xl:px-5 max-w-full">
             <div className="h-full items-center justify-start gap-[50px] flex">
               <Logo />
               <MobileLogo showSiteName={false} />
               <div className="hidden lg:flex items-center justify-start">
-                <Navigation onDrawerClose={handleDrawerClose} />
+                <Navigation onCodeModalOpen={onCodeModalOpen} onDrawerClose={handleDrawerClose} />
               </div>
             </div>
 
@@ -79,24 +80,12 @@ export default function Header(): JSX.Element {
 
             <div className="flex items-center gap-4">
               <div className="hidden lg:flex items-center gap-2">
-                <Chip
-                  classNames={{
-                    base: 'relative before:absolute before:inset-0 before:p-[1px] before:rounded-full before:bg-gradient-to-b before:from-[#EA384D]/50 before:via-[#EA384D]/25 to-[#EA384D]/15 before:-z-10 after:absolute after:inset-[1px] after:rounded-full after:bg-black/90 after:-z-[5] bg-[#EA384D]/15 text-[#EA384D] hover:before:opacity-75 transition-all p-2 flex items-center justify-center cursor-pointer',
-                    content: 'flex items-center justify-center uppercase font-bold text-xs',
-                  }}
-                  onClick={onCodeModalOpen}
-                >
-                  <Sparkles className="mr-1 h-4 w-4" />
-                  Free Godly
-                </Chip>
+                <DiscordChip />
                 {/* <LanguageDropdown /> */}
                 <UserSection />
               </div>
 
-              <button
-                className="!min-w-0 w-fit h-fit p-0 min-[912px]:hidden block"
-                onClick={onOpen}
-              >
+              <button className="!min-w-0 w-fit h-fit p-0 lg:hidden block" onClick={onOpen}>
                 <Image
                   alt="mob-menu-icon"
                   className="object-cover min-h-6 min-w-6"
@@ -138,7 +127,7 @@ export default function Header(): JSX.Element {
         </div>
         <div className="flex flex-col items-start justify-start gap-3 p-3 lg:hidden">
           <MobileUserSection />
-          <MobileNav onDrawerClose={handleDrawerClose} />
+          <MobileNav onCodeModalOpen={onCodeModalOpen} onDrawerClose={handleDrawerClose} />
           {/* <MobileLanguageDropdown /> */}
         </div>
       </ModalContainer>

@@ -1,0 +1,132 @@
+'use client';
+
+import { Card, CardBody } from '@heroui/react';
+import { AnimatePresence, motion } from 'framer-motion';
+import parse from 'html-react-parser';
+import { BarChart3, InfoIcon, ShieldCheck } from 'lucide-react';
+import { useTranslations } from 'next-intl';
+
+interface FeaturedQuestionProps {
+  title: string;
+  content: string;
+  iconType: 'info' | 'chart' | 'shield';
+}
+
+interface FAQFeaturedProps {
+  searchTerm: string;
+}
+
+// Large watermark icons
+const WatermarkIcon = ({ type }: { type: 'info' | 'chart' | 'shield' }) => {
+  const iconSize = 'w-[140px] h-[140px] sm:w-[160px] sm:h-[160px] md:w-[180px] md:h-[180px]';
+  const iconClasses = `${iconSize} opacity-[0.25] stroke-[1.2] text-accent`;
+
+  switch (type) {
+    case 'info':
+      return <InfoIcon className={iconClasses} />;
+    case 'chart':
+      return <BarChart3 className={iconClasses} />;
+    case 'shield':
+      return <ShieldCheck className={iconClasses} />;
+    default:
+      return null;
+  }
+};
+
+const FeaturedQuestion = ({ title, content, iconType }: FeaturedQuestionProps) => {
+  return (
+    <Card className="bg-dark-blue-two hover:bg-dark-blue-two/80 border-grey/20 transition-all duration-300 h-full relative overflow-hidden">
+      {/* Background watermark icon */}
+      <div className="absolute right-0 bottom-0 z-0 transform translate-x-1/4 translate-y-1/4">
+        <WatermarkIcon type={iconType} />
+      </div>
+
+      <CardBody className="p-4 sm:p-5 md:p-6 relative z-10">
+        <h3 className="text-lg sm:text-xl font-semibold text-white mb-2 sm:mb-3">{title}</h3>
+        <div className="text-sm sm:text-base text-zinc-400 line-clamp-6">{parse(content)}</div>
+      </CardBody>
+    </Card>
+  );
+};
+
+export const FAQFeatured = ({ searchTerm }: FAQFeaturedProps) => {
+  const t = useTranslations('FAQ');
+
+  const featuredQuestions = [
+    {
+      title: t('Q1'),
+      content: t.raw('A1'),
+      iconType: 'info' as const,
+    },
+    {
+      title: t('Q2'),
+      content: t.raw('A2'),
+      iconType: 'chart' as const,
+    },
+    {
+      title: t('Q4'),
+      content: t.raw('A4'),
+      iconType: 'shield' as const,
+    },
+  ];
+
+  // Animation variants
+  const containerVariants = {
+    hidden: {
+      opacity: 0,
+      height: 0,
+      marginBottom: 0,
+    },
+    visible: {
+      opacity: 1,
+      height: 'auto',
+      marginBottom: 48,
+      transition: {
+        opacity: { duration: 0.3 },
+        height: { duration: 0.4 },
+      },
+    },
+    exit: {
+      opacity: 0,
+      height: 0,
+      marginBottom: 0,
+      transition: {
+        opacity: { duration: 0.2 },
+        height: { duration: 0.3 },
+      },
+    },
+  };
+
+  return (
+    <AnimatePresence>
+      {!searchTerm && (
+        <motion.section
+          animate="visible"
+          className="overflow-hidden"
+          exit="exit"
+          initial="hidden"
+          variants={containerVariants}
+        >
+          <div className="mb-5 sm:mb-6 md:mb-8">
+            <h2 className="text-xl sm:text-2xl md:text-3xl font-bold text-white mb-2 sm:mb-3 md:mb-4">
+              Popular Questions
+            </h2>
+            <p className="text-sm sm:text-base text-zinc-400">
+              Find quick answers to the most common questions about BloxSwaps
+            </p>
+          </div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6">
+            {featuredQuestions.map((question, index) => (
+              <FeaturedQuestion
+                key={`featured-question-${index}`}
+                content={question.content}
+                iconType={question.iconType}
+                title={question.title}
+              />
+            ))}
+          </div>
+        </motion.section>
+      )}
+    </AnimatePresence>
+  );
+};
