@@ -9,6 +9,7 @@ import { ItemsModule } from './modules/item/item.module';
 import { PriceModule } from './modules/price/price.module';
 import { PrismaModule } from './modules/prisma/prisma.module';
 import { TradeModule } from './modules/trade/trade.module';
+import { HealthModule } from './modules/health/health.module';
 
 @Module({
   imports: [
@@ -20,6 +21,7 @@ import { TradeModule } from './modules/trade/trade.module';
     TradeModule,
     ItemsModule,
     InventoryModule,
+    HealthModule,
   ],
   providers: [
     { provide: APP_INTERCEPTOR, useClass: ResponseInterceptor },
