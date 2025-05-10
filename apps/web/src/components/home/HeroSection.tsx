@@ -1,4 +1,4 @@
-import { Button, Chip } from '@heroui/react';
+import { Button, Chip, Link } from '@heroui/react';
 import { motion } from 'framer-motion';
 import Image from 'next/image';
 import batWingImage from 'public/images/batwing.png';
@@ -97,20 +97,20 @@ export const HeroSection = () => {
             and the most extensive inventory of premium Murder Mystery 2 items.
           </p>
           <div className="flex flex-col sm:flex-row gap-3 sm:gap-4">
-            <Button
-              className="bg-btn-grad hover:opacity-90 rounded-md"
-              size="lg"
-              variant="bordered"
-            >
-              Start Trading
-            </Button>
-            <Button
-              className="border-[#EA384D]/20 hover:bg-[#EA384D]/10 rounded-md"
-              size="lg"
-              variant="bordered"
-            >
-              Learn More
-            </Button>
+            <Link href="/trade">
+              <Button className="bg-btn-grad hover:opacity-90 rounded-md text-white" size="lg">
+                Start Trading
+              </Button>
+            </Link>
+            <Link href="#faq">
+              <Button
+                className="border-[#EA384D]/20 hover:bg-[#EA384D]/10 rounded-md"
+                size="lg"
+                variant="bordered"
+              >
+                Learn More
+              </Button>
+            </Link>
           </div>
         </motion.div>
 
@@ -135,6 +135,7 @@ export const HeroSection = () => {
                 <Image
                   alt={item.alt}
                   className="w-48 h-48 object-contain relative z-10 drop-shadow-[0_0_15px_rgba(234,173,56,0.46)]"
+                  quality={100}
                   src={item.image}
                 />
               </div>
