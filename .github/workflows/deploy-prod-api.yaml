@@ -10,6 +10,7 @@ permissions:
 jobs:
   build-and-push-image:
     runs-on: ubuntu-latest
+    environment: Production
     outputs:
       image_uri: ${{ steps.build-image.outputs.image }}
     steps:
@@ -40,6 +41,7 @@ jobs:
 
   deploy-to-ecs:
     runs-on: ubuntu-latest
+    environment: Production
     needs: build-and-push-image
     steps:
       - name: Checkout code
