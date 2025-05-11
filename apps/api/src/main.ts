@@ -37,6 +37,8 @@ async function bootstrap() {
         maxAge: SESSION_TTL,
         sameSite: process.env.NODE_ENV === 'production' ? 'none' : 'lax',
         httpOnly: true,
+        path: '/',
+        domain: process.env.NODE_ENV === 'production' ? '.bloxswaps.com' : undefined,
       },
       store: new PrismaSessionStore(app.get(PrismaService), {
         dbRecordIdIsSessionId: true,
