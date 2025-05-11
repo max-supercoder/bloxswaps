@@ -11,7 +11,7 @@ import { PrismaService } from './modules/prisma/prisma.service';
 async function bootstrap() {
   const app = await NestFactory.create<NestExpressApplication>(AppModule);
 
-  app.set('trust-proxy', 1); // For in prod when running http behind reverse proxy
+  app.set('trust proxy', 1); // For in prod when running http behind reverse proxy
 
   // Enable CORS for the frontend
   app.enableCors({
