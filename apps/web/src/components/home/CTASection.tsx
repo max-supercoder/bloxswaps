@@ -2,6 +2,7 @@ import { Button, Card } from '@heroui/react';
 import { motion } from 'framer-motion';
 import { ArrowRight } from 'lucide-react';
 import Image from 'next/image';
+import Link from 'next/link';
 
 export const CTASection = () => {
   return (
@@ -16,13 +17,15 @@ export const CTASection = () => {
               Join thousands of traders and start trading your MM2 items instantly. Get the best
               deals and rarest items today!
             </p>
-            <Button
-              className="bg-white text-[#EA384D] font-bold hover:bg-white/90 w-full sm:w-auto"
-              endContent={<ArrowRight className="w-4 h-4" />}
-              size="lg"
-            >
-              Start Trading Now
-            </Button>
+            <Link href="/trade">
+              <Button
+                className="bg-white text-[#EA384D] font-bold hover:bg-white/90 w-full sm:w-auto"
+                endContent={<ArrowRight className="w-4 h-4" />}
+                size="lg"
+              >
+                Start Trading Now
+              </Button>
+            </Link>
           </div>
           <div className="flex items-center justify-center min-h-full">
             <motion.div
