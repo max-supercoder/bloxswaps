@@ -1,12 +1,13 @@
 import {
+  DiscordIcon,
   InstagramIcon,
   TikTokIcon,
   TwitterIcon,
   YoutubeIcon,
 } from '@web/src/components/ui/icons/SocialIcons';
+import env from 'env.mjs';
 import { useTranslations } from 'next-intl';
 import Link from 'next/link';
-
 interface MenuItem {
   href: string;
   label: string;
@@ -23,14 +24,12 @@ export default function FooterItems() {
 
   const menuItems: MenuItem[][] = [
     [
-      { href: '/', label: 'Lookup' },
       { href: '/blog', label: 'Blog' },
-      { href: '/affiliate', label: 'Affiliate' },
+      //{ href: '/affiliate', label: 'Affiliate' },[]
     ],
     [
       { href: '/faq', label: 'FAQ' },
-      { href: 'https://status.bloxswaps.com', label: 'Status' },
-      { href: 'https://www.trustpilot.com/review/bloxswaps.com', label: 'Trustpilot Reviews' },
+      { href: env.NEXT_PUBLIC_SITE_DISCORD, label: 'Discord' },
     ],
     [],
   ];
@@ -44,7 +43,7 @@ export default function FooterItems() {
           className="text-white group-hover:text-accent group-hover:scale-110 transition-all h-4 w-4"
         />
       ),
-      link: 'https://www.instagram.com/bloxswaps/',
+      link: env.NEXT_PUBLIC_SITE_INSTAGRAM,
     },
     {
       label: 'X',
@@ -54,7 +53,7 @@ export default function FooterItems() {
           className="text-white group-hover:text-accent group-hover:scale-110 transition-all h-5 w-5"
         />
       ),
-      link: 'https://x.com/bloxswaps',
+      link: env.NEXT_PUBLIC_SITE_X,
     },
     {
       label: 'Tiktok',
@@ -64,7 +63,7 @@ export default function FooterItems() {
           className="text-white group-hover:text-accent group-hover:scale-110 transition-all h-5 w-5"
         />
       ),
-      link: 'https://www.tiktok.com/@bloxswaps',
+      link: env.NEXT_PUBLIC_SITE_TIKTOK,
     },
     {
       label: 'Youtube',
@@ -74,7 +73,17 @@ export default function FooterItems() {
           className="text-white group-hover:text-accent group-hover:scale-110 transition-all h-5 w-5"
         />
       ),
-      link: 'https://www.youtube.com/@BloxSwaps',
+      link: env.NEXT_PUBLIC_SITE_YOUTUBE,
+    },
+    {
+      label: 'Discord',
+      icon: (
+        <DiscordIcon
+          aria-label="discord"
+          className="text-white group-hover:text-accent group-hover:scale-110 transition-all h-5 w-5"
+        />
+      ),
+      link: env.NEXT_PUBLIC_SITE_DISCORD,
     },
   ];
 

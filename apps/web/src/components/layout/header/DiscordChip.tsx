@@ -1,15 +1,14 @@
 'use client';
 
 import { Chip } from '@heroui/react';
+import env from '@web/env.mjs';
 import Link from 'next/link';
 import { FaDiscord } from 'react-icons/fa';
 
 export default function DiscordChip() {
   return (
-    <Link legacyBehavior passHref href="/discord">
+    <Link legacyBehavior passHref href={env.NEXT_PUBLIC_SITE_DISCORD}>
       <a rel="noopener noreferrer" target="_blank">
-        {' '}
-        {/* Open in new tab */}
         <Chip
           as="span" // Use span or div if Link handles the click
           classNames={{
