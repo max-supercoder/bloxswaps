@@ -97,11 +97,7 @@ export default function FooterItems() {
           <div key={index} className="w-full lg:w-auto">
             <div className="mb-8 lg:mb-0">
               <h3 className="text-white text-lg font-semibold mb-6 relative before:absolute before:w-8 before:h-[2px] before:bg-accent before:-bottom-2 before:left-0">
-                {index === 0
-                  ? t('FOOTER.LABEL_2')
-                  : index === 1
-                    ? t('FOOTER.LABEL_3')
-                    : t('FOOTER.LABEL_4')}
+                {menu.colLabel}
               </h3>
               <ul className="space-y-4">
                 {menu.items.map(({ href, label }) => (
