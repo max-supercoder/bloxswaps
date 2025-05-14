@@ -1,6 +1,6 @@
 import { Button } from '@heroui/react';
 import { motion } from 'framer-motion';
-import { ChevronLeft, ChevronRight, LogOut } from 'lucide-react';
+import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { JSX } from 'react';
 
 // Animation variants
@@ -125,32 +125,12 @@ export default function Sidebar({
 
         <Button
           isIconOnly
-          className="bg-accent/50 backdrop-blur-sm translate-x-1/2 text-white h-7 w-7 min-w-0 flex-shrink-0 z-10 [--slide-exit:0px] absolute right-0 top-1/2 -translate-y-1/2"
+          className="bg-accent/50 backdrop-blur-sm translate-x-1/2 text-white h-7 w-7 min-w-0 flex-shrink-0 z-10 [--slide-exit:0px] absolute right-0 top-1/2 -translate-y-1/2 hidden md:block"
           size="sm"
           onPress={onToggleCollapse}
         >
           {collapsed ? <ChevronRight size={14} /> : <ChevronLeft size={14} />}
         </Button>
-
-        {/* Sidebar footer */}
-        <div className="p-3 border-t border-[#1A1A1D]/70">
-          <div
-            className={`
-              flex items-center cursor-pointer p-2 rounded-lg whitespace-nowrap
-              hover:bg-[#101010]
-            `}
-          >
-            <LogOut className="text-white/80 min-w-[18px]" size={18} />
-            <motion.span
-              animate={collapsed ? 'collapsed' : 'expanded'}
-              className="ml-4 text-xs font-medium text-white/80 overflow-hidden"
-              initial="expanded"
-              variants={textVariants}
-            >
-              Logout
-            </motion.span>
-          </div>
-        </div>
       </div>
     </motion.div>
   );

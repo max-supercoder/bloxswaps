@@ -1,7 +1,8 @@
 'use client';
 
-import { BarChart2, Settings, User } from 'lucide-react';
-import { useEffect, useState } from 'react';
+import { motion } from 'framer-motion';
+import { BarChart2, Menu, Settings, User, X } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
 import { toast } from 'react-toastify';
 
 // Import components
@@ -48,6 +49,8 @@ export default function AdminClient() {
   const [balanceAmount, setBalanceAmount] = useState('');
   const [tradingEnabled, setTradingEnabled] = useState(true);
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const constraintsRef = useRef<HTMLDivElement>(null);
   const [isLoading, setIsLoading] = useState<LoadingState>({
     recentTrades: false,
     findUser: false,
@@ -57,6 +60,18 @@ export default function AdminClient() {
     toggleTrading: false,
     restartBot: false,
   });
+
+  // Close mobile menu when screen size changes
+  useEffect(() => {
+    const handleResize = () => {
+      if (window.innerWidth >= 768) {
+        setMobileMenuOpen(false);
+      }
+    };
+
+    window.addEventListener('resize', handleResize);
+    return () => window.removeEventListener('resize', handleResize);
+  }, []);
 
   // Load recent trades on component mount
   useEffect(() => {
@@ -274,6 +289,12 @@ export default function AdminClient() {
     },
   ];
 
+  // Handle mobile tab change
+  const handleMobileTabChange = (tab: MainTab) => {
+    setActiveMainTab(tab);
+    setMobileMenuOpen(false);
+  };
+
   // Get current content based on selected tabs
   const getCurrentContent = () => {
     switch (activeMainTab) {
@@ -374,30 +395,86 @@ export default function AdminClient() {
     }
   };
 
+  // Define draggable button styles
+  const constraintStyles = {
+    position: 'fixed',
+    bottom: 0,
+    right: 0,
+    width: '100vw',
+    height: '100vh',
+    pointerEvents: 'none',
+    zIndex: 50,
+  } as const;
+
+  const buttonStyles = {
+    width: 60,
+    height: 60,
+    borderRadius: 30,
+    display: 'flex',
+    alignItems: 'center',
+    justifyContent: 'center',
+    cursor: 'pointer',
+    boxShadow: '0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06)',
+    pointerEvents: 'auto',
+    position: 'absolute',
+    top: '50%',
+    right: '0%',
+  } as const;
+
   return (
-    <div className="flex flex-col md:flex-row h-screen bg-[#030304] overflow-hidden">
-      {/* Sidebar */}
-      <Sidebar
-        activeTab={activeMainTab}
-        collapsed={sidebarCollapsed}
-        items={mainNavItems}
-        onTabChange={(tab) => setActiveMainTab(tab as MainTab)}
-        onToggleCollapse={() => setSidebarCollapsed(!sidebarCollapsed)}
-      />
+    <div className="flex flex-col md:flex-row h-screen bg-[#030304] overflow-hidden bg-transparent">
+      {/* Floating draggable button */}
+      <motion.div ref={constraintsRef} className="h-3/4 w-screen fixed mt-16 z-50 lg:hidden">
+        <motion.div
+          drag
+          className="bg-btn-grad border-2 border-accent"
+          dragConstraints={constraintsRef}
+          dragElastic={0.1}
+          style={buttonStyles}
+          onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+        >
+          {mobileMenuOpen ? <X color="#fff" size={24} /> : <Menu color="#fff" size={24} />}
+        </motion.div>
+      </motion.div>
+
+      {/* Mobile menu overlay */}
+      {mobileMenuOpen && (
+        <div
+          className="md:hidden fixed inset-0 bg-black/50 z-40"
+          onClick={() => setMobileMenuOpen(false)}
+        />
+      )}
+
+      {/* Sidebar - hidden on mobile unless menu is open */}
+      <div
+        className={`
+        ${mobileMenuOpen ? 'translate-x-0' : '-translate-x-full'} 
+        md:translate-x-0 fixed md:relative z-40 transition-transform duration-300 ease-in-out
+        w-64 h-screen bg-[#0A0A0B] border-r border-[#1A1A1D]/30
+      `}
+      >
+        <Sidebar
+          activeTab={activeMainTab}
+          collapsed={sidebarCollapsed}
+          items={mainNavItems}
+          onTabChange={(tab) => handleMobileTabChange(tab as MainTab)}
+          onToggleCollapse={() => setSidebarCollapsed(!sidebarCollapsed)}
+        />
+      </div>
 
       {/* Main content */}
-      <div className="flex-1 overflow-auto h-[100vh] md:h-auto">
+      <div className="flex-1 overflow-auto h-screen md:h-auto">
         <div className="p-3 md:p-5">
-          <div className="mb-6 bg-[#0A0A0B] p-4 rounded-lg border border-[#1A1A1D]/30">
+          <div className="mb-4 md:mb-6 bg-[#0A0A0B] p-3 md:p-4 rounded-lg border border-[#1A1A1D]/30">
             <div className="flex items-center">
-              <div className="bg-accent/20 p-2.5 rounded-md mr-3 text-accent">
+              <div className="bg-accent/20 p-2 md:p-2.5 rounded-md mr-3 text-accent">
                 {mainNavItems.find((item) => item.key === activeMainTab)?.icon}
               </div>
               <div>
-                <h1 className="text-xl font-bold text-white">
+                <h1 className="text-lg md:text-xl font-bold text-white">
                   {mainNavItems.find((item) => item.key === activeMainTab)?.label}
                 </h1>
-                <p className="text-gray-400 text-xs mt-1">
+                <p className="text-gray-400 text-xs mt-0.5 md:mt-1">
                   {activeMainTab === MainTab.TRADES &&
                     'Manage and view trade activity on the platform'}
                   {activeMainTab === MainTab.USERS && 'Find users and manage their account details'}
@@ -407,8 +484,8 @@ export default function AdminClient() {
             </div>
           </div>
 
-          {/* Tab content */}
-          <div>{getCurrentContent()}</div>
+          {/* Tab content with proper spacing */}
+          <div className="space-y-4">{getCurrentContent()}</div>
         </div>
       </div>
     </div>
