@@ -424,7 +424,7 @@ export default function AdminClient() {
   return (
     <div className="flex flex-col md:flex-row h-screen bg-[#030304] overflow-hidden bg-transparent">
       {/* Floating draggable button */}
-      <motion.div ref={constraintsRef} className="h-3/4 w-screen fixed mt-16 z-50 lg:hidden">
+      <motion.div ref={constraintsRef} className="h-3/4 w-screen fixed mt-16 z-10 lg:hidden">
         <motion.div
           drag
           className="bg-btn-grad border-2 border-accent"
