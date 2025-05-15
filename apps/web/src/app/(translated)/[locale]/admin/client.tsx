@@ -424,7 +424,10 @@ export default function AdminClient() {
   return (
     <div className="flex flex-col md:flex-row h-screen bg-[#030304] overflow-hidden bg-transparent">
       {/* Floating draggable button */}
-      <motion.div ref={constraintsRef} className="h-3/4 w-screen fixed mt-16 z-10 lg:hidden">
+      <motion.div
+        ref={constraintsRef}
+        className="h-3/4 w-screen fixed mt-16 z-10 md:hidden pointer-events-none"
+      >
         <motion.div
           drag
           className="bg-btn-grad border-2 border-accent"
@@ -450,7 +453,7 @@ export default function AdminClient() {
         className={`
         ${mobileMenuOpen ? 'translate-x-0' : '-translate-x-full'} 
         md:translate-x-0 fixed md:relative z-40 transition-transform duration-300 ease-in-out
-        w-64 h-screen bg-[#0A0A0B] border-r border-[#1A1A1D]/30
+        h-screen bg-[#0A0A0B] border-r border-[#1A1A1D]/30
       `}
       >
         <Sidebar

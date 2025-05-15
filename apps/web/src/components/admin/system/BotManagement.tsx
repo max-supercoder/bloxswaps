@@ -2,30 +2,6 @@ import { Button, Card } from '@heroui/react';
 import { motion } from 'framer-motion';
 import { RefreshCw } from 'lucide-react';
 
-// Animation variants
-const containerVariants = {
-  hidden: { opacity: 0 },
-  show: {
-    opacity: 1,
-    transition: {
-      staggerChildren: 0.1,
-    },
-  },
-};
-
-const cardVariants = {
-  hidden: { opacity: 0, y: 20 },
-  show: {
-    opacity: 1,
-    y: 0,
-    transition: {
-      type: 'spring',
-      stiffness: 150,
-      damping: 20,
-    },
-  },
-};
-
 interface BotManagementProps {
   tradingEnabled: boolean;
   isLoading: {
@@ -49,7 +25,7 @@ export default function BotManagement({
   };
 
   return (
-    <motion.div animate="show" className="space-y-6" initial="hidden" variants={containerVariants}>
+    <motion.div animate="show" className="space-y-6">
       <Card className="bg-[#0A0A0B] p-5 border border-[#1A1A1D]/50">
         <div className="mb-6 border-b border-[#1A1A1D]/50 pb-3">
           <h3 className="text-white text-base font-semibold mb-1">System Controls</h3>
@@ -57,10 +33,7 @@ export default function BotManagement({
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-          <motion.div
-            className="bg-[#0F0F11] rounded-md p-5 border border-[#1A1A1D]/30 transition-all hover:border-[#1A1A1D]/70 hover:shadow-[0_0_15px_rgba(10,10,11,0.5)]"
-            variants={cardVariants}
-          >
+          <motion.div className="bg-[#0F0F11] rounded-md p-5 border border-[#1A1A1D]/30 transition-all hover:border-[#1A1A1D]/70 hover:shadow-[0_0_15px_rgba(10,10,11,0.5)]">
             <h4 className="text-white text-sm font-medium mb-4">Trading Status</h4>
 
             <div className="bg-[#060607] rounded-md p-4 mb-5 flex items-center">
@@ -94,10 +67,7 @@ export default function BotManagement({
             </Button>
           </motion.div>
 
-          <motion.div
-            className="bg-[#0F0F11] rounded-md p-5 border border-[#1A1A1D]/30 transition-all hover:border-[#1A1A1D]/70 hover:shadow-[0_0_15px_rgba(10,10,11,0.5)]"
-            variants={cardVariants}
-          >
+          <motion.div className="bg-[#0F0F11] rounded-md p-5 border border-[#1A1A1D]/30 transition-all hover:border-[#1A1A1D]/70 hover:shadow-[0_0_15px_rgba(10,10,11,0.5)]">
             <h4 className="text-white text-sm font-medium mb-4">Bot Control</h4>
 
             <div className="bg-[#060607] rounded-md p-4 mb-5">
