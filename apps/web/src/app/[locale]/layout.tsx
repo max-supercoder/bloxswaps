@@ -37,11 +37,47 @@ export async function generateMetadata(props: LocaleParams): Promise<Metadata> {
   const params = await props.params;
   const { locale } = params;
 
+  // Extract path without TypeScript errors
+  let path = '';
+  // Use same path extraction logic as in isEnglishOnlyRoute
+  if ('rest' in params && Array.isArray(params.rest)) {
+    path = `/${params.rest.join('/')}`;
+  } else {
+    const segments = Object.keys(params).filter((key) => key !== 'locale');
+    if (segments.length > 0) {
+      path = `/${segments[0]}`;
+    }
+  }
+
+  // Check if current path is English-only
+  const isEnglishOnly = isEnglishOnlyRoute(params);
+
+  // For English-only pages, only include English version in hreflang
+  const alternateLanguages = {};
+
+  if (isEnglishOnly) {
+    // Only English version exists
+    alternateLanguages['en'] = `${process.env.NEXT_PUBLIC_SITE_DOMAIN}${path}`;
+    // Add x-default pointing to English version
+    alternateLanguages['x-default'] = `${process.env.NEXT_PUBLIC_SITE_DOMAIN}${path}`;
+  } else {
+    // All language versions exist
+    routing.locales.forEach((lang) => {
+      const localePath = lang === 'en' ? '' : `/${lang}`;
+      alternateLanguages[lang] = `${process.env.NEXT_PUBLIC_SITE_DOMAIN}${localePath}${path}`;
+    });
+    // Add x-default pointing to English version
+    alternateLanguages['x-default'] = `${process.env.NEXT_PUBLIC_SITE_DOMAIN}${path}`;
+  }
+
   // For English-only routes, use default English metadata
   if (locale !== 'en' && isEnglishOnlyRoute(params)) {
     return {
       title: 'BloxSwaps',
       description: 'A decentralized exchange platform',
+      alternates: {
+        languages: alternateLanguages,
+      },
     };
   }
 
@@ -49,6 +85,9 @@ export async function generateMetadata(props: LocaleParams): Promise<Metadata> {
   return generateSEO({
     title: t('PAGES.SEO.DEFAULT.TITLE'),
     description: t('PAGES.SEO.DEFAULT.DESC'),
+    alternates: {
+      languages: alternateLanguages,
+    },
   });
 }
 
