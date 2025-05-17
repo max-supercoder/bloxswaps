@@ -73,6 +73,6 @@ export default async function middleware(request: NextRequest) {
 export const config = {
   matcher: [
     // Match all pathnames except for system routes
-    '/((?!api|_next|_vercel|assets|favicon|images|svg).*)',
+    '/((?!api|_next|_vercel|assets|favicon|images|svg|sitemap|robots.txt).*)',
   ],
 };
