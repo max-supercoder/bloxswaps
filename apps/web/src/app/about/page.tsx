@@ -1,4 +1,4 @@
-import AboutPageClient from '@web/src/app/(non-translated)/about/client';
+import AboutPageClient from '@web/src/app/about/client';
 
 function AboutPage() {
   return <AboutPageClient />;

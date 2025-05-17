@@ -3,6 +3,7 @@
 import { Header as NavigationData } from '@web/data/Navigation';
 import { usePathname } from '@web/src/i18n/navigation';
 import { AnimatePresence, motion } from 'framer-motion';
+import { useTranslations } from 'next-intl';
 import Link from 'next/link';
 import { useMemo } from 'react';
 import DiscordChip from '../DiscordChip';
@@ -14,15 +15,17 @@ interface Props {
 
 export default function MobileNav({ onDrawerClose, onCodeModalOpen }: Props) {
   const pathname = usePathname();
+  const t = useTranslations();
+
   const baseNavigationItems = useMemo(
-    () => NavigationData(pathname, onCodeModalOpen),
-    [pathname, onCodeModalOpen]
+    () => NavigationData(pathname, onCodeModalOpen, (key) => t(key)),
+    [pathname, onCodeModalOpen, t]
   );
 
   return (
     <div className="w-full">
       <div className="mb-4 flex items-center justify-between">
-        <h2 className="text-white font-semibold text-lg">Navigation</h2>
+        <h2 className="text-white font-semibold text-lg">{t('COMMON.NAVIGATION')}</h2>
         <DiscordChip />
       </div>
 

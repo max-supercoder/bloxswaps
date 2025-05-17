@@ -1,4 +1,4 @@
-import Client from '@web/src/app/(translated)/[locale]/trade/client';
+import Client from '@web/src/app/[locale]/trade/client';
 import { getItems } from '@web/src/app/actions';
 import ErrorDisplay from '@web/src/components/ui/common/ErrorDisplay';
 

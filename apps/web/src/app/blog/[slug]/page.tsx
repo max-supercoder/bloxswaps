@@ -1,5 +1,5 @@
 import sanity from '@web/lib/sanity';
-import Client from '@web/src/app/(non-translated)/blog/[slug]/client';
+import Client from '@web/src/app/blog/[slug]/client';
 import { BlogInterface } from '@web/src/types/sanity';
 import generateSEO from '@web/src/utils/seo';
 import { Metadata } from 'next';

@@ -1,4 +1,4 @@
-import Client from '@web/src/app/(translated)/[locale]/affiliate/client';
+import Client from '@web/src/app/[locale]/affiliate/client';
 
 const Index = async () => {
   return <Client />;

@@ -11,10 +11,24 @@ import {
 } from '../@types/api.responses';
 import { CreateTradeRequest } from '../hooks/useTrade';
 
+// Create API client with response cache control
 const api = axios.create({
   baseURL: process.env.NEXT_PUBLIC_API_BASE_URI,
   withCredentials: true,
+  headers: {
+    'Cache-Control': 'no-cache',
+    Pragma: 'no-cache',
+  },
 });
+
+// Add response interceptor for better error handling
+api.interceptors.response.use(
+  (response) => response,
+  (error) => {
+    console.error('API Error:', error.config?.url, error.response?.status);
+    return Promise.reject(error);
+  }
+);
 
 const handleError = (error: unknown, message?: string): Error => {
   if (isAxiosError(error)) {

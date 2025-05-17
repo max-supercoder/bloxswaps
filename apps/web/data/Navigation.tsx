@@ -2,24 +2,24 @@ import FAQIcon from '@web/src/components/ui/icons/FaqIcon';
 import TradeIcon from '@web/src/components/ui/icons/TradeIcon';
 import { Sparkles } from 'lucide-react';
 
-export const Header = (path: string, onCodeModalOpen: () => void) => {
+export const Header = (path: string, onCodeModalOpen: () => void, t?: (key: string) => string) => {
   return [
     {
-      name: 'Trade',
+      name: t ? t('NAV.TRADE') : 'Trade',
       path: '/trade',
       icon: <TradeIcon />,
       isActive: path.includes('trade') ?? false,
       perms: 0,
     },
     {
-      name: 'FAQ',
+      name: t ? t('NAV.FAQ') : 'FAQ',
       path: '/faq',
       icon: <FAQIcon />,
       isActive: path.includes('faq') ?? false,
       perms: 0,
     },
     {
-      name: 'Free Godly',
+      name: t ? t('NAV.FREE_GODLY') : 'Free Godly',
       path: '#',
       icon: <Sparkles className="h-4 w-4" />,
       isActive: false,
