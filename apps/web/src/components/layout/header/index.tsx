@@ -5,12 +5,12 @@ import { Button, cn, useDisclosure } from '@heroui/react';
 import HamburgerMenu from '@web/src/components/ui/icons/svgs/menu.svg';
 import CodeRedemptionModal from '@web/src/components/ui/modals/CodeRedemptionModal';
 import ModalContainer from '@web/src/components/ui/modals/ModalContainer';
+import { usePathname } from '@web/src/i18n/navigation';
 import { useAuthStore } from '@web/src/stores/auth';
 import Decimal from 'decimal.js';
 import { X } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import Image from 'next/image';
-import { usePathname } from 'next/navigation';
 import { useCallback, useState, type JSX } from 'react';
 import Balance from './Balance';
 import DiscordChip from './DiscordChip';
@@ -35,9 +35,8 @@ export default function Header(): JSX.Element {
   const { user, isAuthenticated } = useAuthStore();
   const [code, setCode] = useState('');
 
-  // Check if we're on the trade page
-  // Handle both localized and non-localized paths
-  const isTradePage = pathname === '/trade' || pathname === `/${locale}/trade`;
+  // Check if we're on the trade page - use simplified check since all paths use the same structure now
+  const isTradePage = pathname.includes('/trade');
 
   const handleDrawerClose = useCallback(() => {
     onClose();

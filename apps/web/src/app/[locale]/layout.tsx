@@ -1,8 +1,9 @@
 import LocaleParams from '@web/src/@types/locale-params';
 import Providers from '@web/src/app/[locale]/providers';
-import { LocalizedContentWrapper } from '@web/src/components/layout/RootLayoutShared';
+import { ContentLayout, RootLayoutShell } from '@web/src/components/layout/RootLayoutShared';
 import { Locale } from '@web/src/i18n/request';
 import { routing } from '@web/src/i18n/routing';
+import '@web/src/styles/globals.css';
 import generateSEO from '@web/src/utils/seo';
 import { Metadata } from 'next';
 import { getMessages, getTranslations, setRequestLocale } from 'next-intl/server';
@@ -10,6 +11,17 @@ import { notFound } from 'next/navigation';
 
 // Keep cache for layout rendering - the page itself will still be dynamic
 export const revalidate = 3600;
+
+// List of paths that should only be available in English
+const ENGLISH_ONLY_ROUTES = [
+  '/admin',
+  '/login',
+  '/about',
+  '/blog',
+  '/terms-of-service',
+  '/privacy-policy',
+  '/refund-policy',
+];
 
 // Precompute the static params to improve loading time
 export function generateStaticParams() {
@@ -25,11 +37,58 @@ export async function generateMetadata(props: LocaleParams): Promise<Metadata> {
   const params = await props.params;
   const { locale } = params;
 
+  // For English-only routes, use default English metadata
+  if (locale !== 'en' && isEnglishOnlyRoute(params)) {
+    return {
+      title: 'BloxSwaps',
+      description: 'A decentralized exchange platform',
+    };
+  }
+
   const t = await getTranslations({ locale });
   return generateSEO({
     title: t('PAGES.SEO.DEFAULT.TITLE'),
     description: t('PAGES.SEO.DEFAULT.DESC'),
   });
+}
+
+// Check if the current path is in the English-only list
+function isEnglishOnlyRoute(params: any): boolean {
+  try {
+    // Get the current pathname from params if available
+    let pathname = '';
+
+    // If we can extract route information from params
+    if (params.rest) {
+      pathname = `/${params.rest.join('/')}`;
+    } else {
+      // Check if there are segments in params that might indicate the current route
+      const segments = Object.keys(params).filter((key) => key !== 'locale');
+      if (segments.length > 0) {
+        pathname = `/${segments[0]}`;
+      }
+    }
+
+    // Check if any of the English-only routes match the current pathname
+    for (const route of ENGLISH_ONLY_ROUTES) {
+      if (pathname.startsWith(route)) {
+        return true;
+      }
+    }
+
+    // For routes like /admin, /login, etc. check if they are directly in the params
+    for (const route of ENGLISH_ONLY_ROUTES) {
+      const routeName = route.slice(1); // Remove leading slash
+      if (params[routeName] !== undefined) {
+        return true;
+      }
+    }
+
+    return false;
+  } catch (e) {
+    console.error('Error determining if route is English-only:', e);
+    return false;
+  }
 }
 
 export default async function Layout({
@@ -48,16 +107,27 @@ export default async function Layout({
   // Set the locale for requests
   setRequestLocale(locale);
 
-  console.time('getMessages');
-  // Get messages for the specified locale
-  const messages = await getMessages({ locale });
-  console.timeEnd('getMessages');
+  // Check if this is an English-only route and we're not in English locale
+  const isEnglishOnly = isEnglishOnlyRoute(await params);
+
+  // If it's a non-English locale but the route should be English-only,
+  // use English messages instead
+  const effectiveLocale = locale !== 'en' && isEnglishOnly ? 'en' : locale;
+
+  // Get messages for the specified locale (or English for English-only routes)
+  const messages = await getMessages({ locale: effectiveLocale });
 
   try {
+    // We now use the full RootLayoutShell here instead of just LocalizedContentWrapper
     return (
-      <Providers locale={locale as Locale} messages={messages}>
-        <LocalizedContentWrapper>{children}</LocalizedContentWrapper>
-      </Providers>
+      <RootLayoutShell dir={locale === 'ar' ? 'rtl' : 'ltr'}>
+        <Providers
+          locale={isEnglishOnly && locale !== 'en' ? ('en' as Locale) : (locale as Locale)}
+          messages={messages}
+        >
+          <ContentLayout>{children}</ContentLayout>
+        </Providers>
+      </RootLayoutShell>
     );
   } catch (e) {
     return (

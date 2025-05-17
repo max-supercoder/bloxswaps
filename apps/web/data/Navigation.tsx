@@ -3,19 +3,22 @@ import TradeIcon from '@web/src/components/ui/icons/TradeIcon';
 import { Sparkles } from 'lucide-react';
 
 export const Header = (path: string, onCodeModalOpen: () => void, t?: (key: string) => string) => {
+  // Simplify active detection by checking if the path includes the route segment
+  const isPathActive = (segment: string) => path.includes(segment);
+
   return [
     {
       name: t ? t('NAV.TRADE') : 'Trade',
       path: '/trade',
       icon: <TradeIcon />,
-      isActive: path.includes('trade') ?? false,
+      isActive: isPathActive('trade'),
       perms: 0,
     },
     {
       name: t ? t('NAV.FAQ') : 'FAQ',
       path: '/faq',
       icon: <FAQIcon />,
-      isActive: path.includes('faq') ?? false,
+      isActive: isPathActive('faq'),
       perms: 0,
     },
     {

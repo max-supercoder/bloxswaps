@@ -3,6 +3,7 @@ import Footer from '@web/src/components/layout/footer';
 import Header from '@web/src/components/layout/header';
 import '@web/src/styles/globals.css';
 import { Rubik } from 'next/font/google';
+import Head from 'next/head';
 import React from 'react';
 
 const rubik = Rubik({
@@ -25,7 +26,7 @@ export function RootLayoutShell({ children, dir = 'ltr' }: LayoutProps) {
       className={cn(rubik.variable, 'font-sans', 'dark', 'subpixel-antialiased')}
       lang={dir === 'rtl' ? 'ar' : 'en'}
     >
-      <head>
+      <Head>
         <meta charSet="utf-8" />
         <meta content="width=device-width" name="viewport" />
         <link href="/favicon/apple-touch-icon.png" rel="apple-touch-icon" sizes="180x180" />
@@ -33,7 +34,7 @@ export function RootLayoutShell({ children, dir = 'ltr' }: LayoutProps) {
         <link href="/favicon/favicon-16x16.png" rel="icon" sizes="16x16" type="image/png" />
         <meta content="#000000" name="msapplication-TileColor" />
         <meta content="#000000" name="theme-color" />
-      </head>
+      </Head>
       <body dir={dir}>
         {children}
         <div className="absolute inset-0 h-screen w-full pointer-events-none overflow-auto no-scrollbar">

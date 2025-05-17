@@ -1,7 +1,7 @@
-import Client from '@web/src/app/blog/client';
 import generateSEO from '@web/src/utils/seo';
 import { Metadata } from 'next';
 import { setRequestLocale } from 'next-intl/server';
+import Client from './client';
 
 import getBlogList, { getTopics } from './action';
 
