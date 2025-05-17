@@ -1,4 +1,4 @@
-import Client from '@web/src/app/(translated)/[locale]/client';
+import Client from '@web/src/app/[locale]/client';
 import { cookies } from 'next/headers';
 import { redirect } from 'next/navigation';
 

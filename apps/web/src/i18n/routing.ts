@@ -11,5 +11,15 @@ export const routing = defineRouting({
   pathnames: {
     '/trade': '/trade',
     '/': '/',
+    '/faq': '/faq',
+    '/admin': '/admin',
+    '/login': '/login',
+    '/dashboard': '/dashboard',
+    '/about': '/about',
+    '/blog': '/blog',
+    '/terms-of-service': '/terms-of-service',
+    '/privacy-policy': '/privacy-policy',
+    '/refund-policy': '/refund-policy',
+    '/affiliate': '/affiliate',
   },
 });

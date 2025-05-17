@@ -1,6 +1,6 @@
 import { User as UserType } from '@bloxswaps/database';
 import { Button, Card, Divider, Input } from '@heroui/react';
-import { TradeWithItemDetails } from '@web/src/app/(translated)/[locale]/admin/client';
+import { TradeWithItemDetails } from '@web/src/app/[locale]/admin/client';
 import { motion } from 'framer-motion';
 import { ArrowDownCircle, ArrowUpCircle, BarChart2, User } from 'lucide-react';
 

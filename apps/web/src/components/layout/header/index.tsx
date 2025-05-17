@@ -5,13 +5,13 @@ import { Button, cn, useDisclosure } from '@heroui/react';
 import HamburgerMenu from '@web/src/components/ui/icons/svgs/menu.svg';
 import CodeRedemptionModal from '@web/src/components/ui/modals/CodeRedemptionModal';
 import ModalContainer from '@web/src/components/ui/modals/ModalContainer';
-import Image from 'next/image';
-import { useCallback, useState, type JSX } from 'react';
-
 import { usePathname } from '@web/src/i18n/navigation';
 import { useAuthStore } from '@web/src/stores/auth';
 import Decimal from 'decimal.js';
 import { X } from 'lucide-react';
+import { useLocale, useTranslations } from 'next-intl';
+import Image from 'next/image';
+import { useCallback, useState, type JSX } from 'react';
 import Balance from './Balance';
 import DiscordChip from './DiscordChip';
 import Logo from './Logo';
@@ -24,6 +24,9 @@ import UserSection from './UserSection';
 export default function Header(): JSX.Element {
   const { isOpen, onOpen, onClose } = useDisclosure();
   const pathname = usePathname();
+  const locale = useLocale();
+  const t = useTranslations();
+
   const {
     isOpen: isCodeModalOpen,
     onOpen: onCodeModalOpen,
@@ -32,7 +35,8 @@ export default function Header(): JSX.Element {
   const { user, isAuthenticated } = useAuthStore();
   const [code, setCode] = useState('');
 
-  const isTradePage = pathname === '/trade';
+  // Check if we're on the trade page - use simplified check since all paths use the same structure now
+  const isTradePage = pathname.includes('/trade');
 
   const handleDrawerClose = useCallback(() => {
     onClose();
@@ -85,9 +89,13 @@ export default function Header(): JSX.Element {
                 <UserSection />
               </div>
 
-              <button className="!min-w-0 w-fit h-fit p-0 lg:hidden block" onClick={onOpen}>
+              <button
+                aria-label={t('COMMON.MENU')}
+                className="!min-w-0 w-fit h-fit p-0 lg:hidden block"
+                onClick={onOpen}
+              >
                 <Image
-                  alt="mob-menu-icon"
+                  alt={t('COMMON.MENU')}
                   className="object-cover min-h-6 min-w-6"
                   src={HamburgerMenu}
                 />
@@ -117,7 +125,7 @@ export default function Header(): JSX.Element {
             )}
             <Button
               isIconOnly
-              aria-label="close"
+              aria-label={t('COMMON.CLOSE')}
               className="block !min-w-0 w-fit h-fit p-2"
               onPress={onClose}
             >

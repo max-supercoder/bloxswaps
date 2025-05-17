@@ -1,5 +1,5 @@
 import Logo from '@web/public/svg/Logo.svg';
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 import Image from 'next/image';
 import Link from 'next/link';
 import FooterItems from './FooterItems';
@@ -8,6 +8,7 @@ import FooterItems from './FooterItems';
 
 // Note: Footer must be client-side rendered as it is in the footer of the page, meaning it will not be re-rendered on navigation if statically generated
 export default function Footer() {
+  const locale = useLocale();
   const t = useTranslations();
   const currentYear = new Date().getFullYear();
 

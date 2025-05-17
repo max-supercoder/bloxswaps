@@ -1,8 +1,11 @@
 'use client';
 
 import { cn } from '@heroui/react';
+import { useRouter } from '@web/src/i18n/navigation';
+import { useLocaleStore } from '@web/src/stores/locale';
+import { useLocale } from 'next-intl';
 import Link from 'next/link';
-import { type JSX } from 'react';
+import { useEffect, type JSX } from 'react';
 
 interface Props {
   item: {
@@ -11,12 +14,28 @@ interface Props {
     icon: JSX.Element | null;
     isActive: boolean;
     perms: number;
+    onClick?: () => void;
   };
   setIsDrawerOpened: (value: boolean) => void;
 }
 
 const HeaderLink = function HeaderLink({ item, setIsDrawerOpened }: Props) {
-  if (item.path === '#support') {
+  const router = useRouter();
+  const locale = useLocale();
+  const { setPreferredLocale, isEnglishOnlyRoute } = useLocaleStore();
+
+  // Store the user's preferred locale when it changes
+  useEffect(() => {
+    const pathname = window.location.pathname;
+
+    // Don't store 'en' as a preference if we're on an English-only route
+    if (!isEnglishOnlyRoute(pathname)) {
+      setPreferredLocale(locale as any);
+    }
+  }, [locale, setPreferredLocale, isEnglishOnlyRoute]);
+
+  // If this is a special item with onClick handler (like the "Free Godly" item)
+  if (item.onClick || item.path === '#support' || item.path.startsWith('#')) {
     return (
       <div
         className={cn(
@@ -24,6 +43,12 @@ const HeaderLink = function HeaderLink({ item, setIsDrawerOpened }: Props) {
           'relative h-16 px-5 transition-all duration-300 flex items-center',
           item.isActive ? 'bg-gradient-to-t from-transparent via-accent/[0.03] to-transparent' : ''
         )}
+        onClick={() => {
+          if (item.onClick) {
+            item.onClick();
+          }
+          setIsDrawerOpened(false);
+        }}
       >
         <div className="relative">
           <div
@@ -69,6 +94,7 @@ const HeaderLink = function HeaderLink({ item, setIsDrawerOpened }: Props) {
     );
   }
 
+  // For normal navigation links using Next.js Link but with localized routing
   return (
     <Link
       className={cn(

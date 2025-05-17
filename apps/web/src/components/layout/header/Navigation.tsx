@@ -5,6 +5,7 @@ import { Header as NavigationData } from '@web/data/Navigation';
 import HeaderLink from '@web/src/components/layout/header/HeaderLink';
 import { usePathname } from '@web/src/i18n/navigation';
 import { motion } from 'framer-motion';
+import { useTranslations } from 'next-intl';
 import React, { useMemo } from 'react';
 
 interface Props {
@@ -14,9 +15,11 @@ interface Props {
 
 export default function Navigation({ onDrawerClose, onCodeModalOpen }: Props) {
   const pathname = usePathname();
+  const t = useTranslations();
+
   const baseNavigationItems = useMemo(
-    () => NavigationData(pathname, onCodeModalOpen),
-    [pathname, onCodeModalOpen]
+    () => NavigationData(pathname, onCodeModalOpen, (key) => t(key)),
+    [pathname, onCodeModalOpen, t]
   );
 
   return (

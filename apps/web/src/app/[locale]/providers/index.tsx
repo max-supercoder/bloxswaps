@@ -11,7 +11,7 @@ import { AuthMiddleware } from '@web/src/middleware/auth.middleware';
 import { useAuthStore } from '@web/src/stores/auth';
 import { AbstractIntlMessages, NextIntlClientProvider } from 'next-intl';
 import { ThemeProvider as NextThemesProvider } from 'next-themes';
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 
 export interface ProvidersProps {
   children: React.ReactNode;
@@ -19,18 +19,29 @@ export interface ProvidersProps {
   messages: AbstractIntlMessages;
 }
 
-const queryClient = new QueryClient();
-
 export default function Providers({ children, locale, messages }: ProvidersProps) {
   const { isLoginModalOpen, closeLoginModal } = useAuthStore();
   const [isMobile, setIsMobile] = useState(false);
+
+  // Memoize the QueryClient to prevent unnecessary re-creations
+  const queryClient = useMemo(
+    () =>
+      new QueryClient({
+        defaultOptions: {
+          queries: {
+            refetchOnWindowFocus: false,
+            retry: 1,
+          },
+        },
+      }),
+    []
+  );
 
   useEffect(() => {
     const checkMobile = () => setIsMobile(window.innerWidth < 768);
     checkMobile();
 
     window.addEventListener('resize', checkMobile);
-
     return () => window.removeEventListener('resize', checkMobile);
   }, []);
 
@@ -40,7 +51,7 @@ export default function Providers({ children, locale, messages }: ProvidersProps
         console.log('hydrated');
       },
     });
-  }, []);
+  }, [queryClient]);
 
   return (
     <>
@@ -83,7 +94,6 @@ export default function Providers({ children, locale, messages }: ProvidersProps
                 shouldShowTimeoutProgress: true,
               }}
             />
-
             <AuthMiddleware>
               <NextThemesProvider
                 disableTransitionOnChange
@@ -94,11 +104,10 @@ export default function Providers({ children, locale, messages }: ProvidersProps
                 {children}
               </NextThemesProvider>
             </AuthMiddleware>
+            <LoginModal isOpen={isLoginModalOpen} onClose={closeLoginModal} />
           </HeroUIProvider>
         </NextIntlClientProvider>
       </QueryClientProvider>
-      {/* Login Modal */}
-      <LoginModal isOpen={isLoginModalOpen} onClose={closeLoginModal} />
     </>
   );
 }

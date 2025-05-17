@@ -1,4 +1,4 @@
-@import '../../variables.scss';
+@use '../../variables' as *;
 
 .imageFigure {
   margin: 2rem 0;

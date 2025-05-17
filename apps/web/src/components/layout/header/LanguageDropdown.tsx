@@ -2,19 +2,39 @@ import { Button, Dropdown, DropdownItem, DropdownMenu, DropdownTrigger } from '@
 import flags, { DEFAULT_FLAG } from '@web/src/constants/flags';
 import { usePathname, useRouter } from '@web/src/i18n/navigation';
 import { Locale } from '@web/src/i18n/request';
+import { useLocaleStore } from '@web/src/stores/locale';
 import { ChevronDown } from 'lucide-react';
 import { useLocale } from 'next-intl';
 import Image from 'next/image';
+import { useEffect } from 'react';
 
 export default function LanguageDropdown() {
   const pathname = usePathname();
   const router = useRouter();
   const currentLocale = useLocale();
-  const currentFlag = flags.find((flag) => flag.locale === currentLocale) ?? DEFAULT_FLAG;
+
+  // Connect to our locale store
+  const { preferredLocale, setPreferredLocale, isEnglishOnlyRoute } = useLocaleStore();
+
+  // Find the current flag to display
+  const effectiveLocale = isEnglishOnlyRoute(pathname) ? 'en' : currentLocale;
+  const currentFlag = flags.find((flag) => flag.locale === effectiveLocale) ?? DEFAULT_FLAG;
+
+  // Sync the current locale with our store when it changes
+  useEffect(() => {
+    // Only update the store if we're not on an English-only route
+    if (!isEnglishOnlyRoute(pathname)) {
+      setPreferredLocale(currentLocale as Locale);
+    }
+  }, [currentLocale, pathname, setPreferredLocale, isEnglishOnlyRoute]);
 
   const onAction = (key: React.Key) => {
     const locale = key as Locale;
-    document.cookie = `NEXT_LOCALE=${locale}; path=/; max-age=31536000`;
+
+    // Update the store
+    setPreferredLocale(locale);
+
+    // Navigate to the new locale
     router.push(pathname, { locale });
   };
 
@@ -40,7 +60,7 @@ export default function LanguageDropdown() {
         aria-label="Language selection"
         className="overflow-auto max-h-96 text-white rounded-lg"
         items={flags}
-        selectedKeys={[currentLocale]}
+        selectedKeys={[effectiveLocale]}
         selectionMode="single"
         variant="flat"
         onAction={onAction}
