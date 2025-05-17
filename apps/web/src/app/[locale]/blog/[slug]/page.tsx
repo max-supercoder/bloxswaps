@@ -1,9 +1,9 @@
 import sanity from '@web/lib/sanity';
-import Client from '@web/src/app/blog/[slug]/client';
 import { BlogInterface } from '@web/src/types/sanity';
 import generateSEO from '@web/src/utils/seo';
 import { Metadata } from 'next';
 import { notFound } from 'next/navigation';
+import Client from './client';
 
 async function getBlogPost(slug: string): Promise<BlogInterface | undefined> {
   return sanity.fetch(
