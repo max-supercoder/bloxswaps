@@ -1,8 +1,15 @@
 import { createEnv } from '@t3-oss/env-nextjs';
+import 'dotenv/config';
 import { z } from 'zod';
 
 export const env = createEnv({
-  server: {},
+  server: {
+    CONTENTFUL_SPACE_ID: z.string(),
+    CONTENTFUL_ACCESS_TOKEN: z.string(),
+    CONTENTFUL_PREVIEW_ACCESS_TOKEN: z.string(),
+    CONTENTFUL_PREVIEW_SECRET: z.string(),
+    CONTENTFUL_ENVIRONMENT: z.string().default('master'),
+  },
   client: {
     NEXT_PUBLIC_SITE_NAME: z.string(),
     NEXT_PUBLIC_SITE_TITLE: z.string(),
@@ -17,6 +24,11 @@ export const env = createEnv({
     NEXT_PUBLIC_GA_MEASUREMENT_ID: z.string().optional(),
   },
   runtimeEnv: {
+    CONTENTFUL_SPACE_ID: process.env.CONTENTFUL_SPACE_ID,
+    CONTENTFUL_ACCESS_TOKEN: process.env.CONTENTFUL_ACCESS_TOKEN,
+    CONTENTFUL_PREVIEW_ACCESS_TOKEN: process.env.CONTENTFUL_PREVIEW_ACCESS_TOKEN,
+    CONTENTFUL_PREVIEW_SECRET: process.env.CONTENTFUL_PREVIEW_SECRET,
+    CONTENTFUL_ENVIRONMENT: process.env.CONTENTFUL_ENVIRONMENT,
     NEXT_PUBLIC_SITE_NAME: process.env.NEXT_PUBLIC_SITE_NAME,
     NEXT_PUBLIC_SITE_TITLE: process.env.NEXT_PUBLIC_SITE_TITLE,
     NEXT_PUBLIC_SITE_DESCRIPTION: process.env.NEXT_PUBLIC_SITE_DESCRIPTION,

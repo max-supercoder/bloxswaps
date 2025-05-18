@@ -33,7 +33,7 @@ export const useLocaleStore = create<LocaleState>()(
       persistLocalePreference: true,
 
       setPreferredLocale: (locale: Locale) => {
-        // Update the store state
+        // Update the store state with an immediate state change
         set({ preferredLocale: locale });
 
         // Also set a cookie for the middleware to read
@@ -45,6 +45,7 @@ export const useLocaleStore = create<LocaleState>()(
 
       isEnglishOnlyRoute: (pathname: string) => {
         const { englishOnlyRoutes } = get();
+        // Normalize the pathname to handle locale prefixes
         const pathnameWithoutLocale = pathname.replace(/^\/[a-z]{2}(?:\/|$)/, '/');
 
         return englishOnlyRoutes.some(

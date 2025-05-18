@@ -1,35 +1,241 @@
+import { getContentfulClient } from '@web/src/lib/contentfulClient';
 import generateSEO from '@web/src/utils/seo';
 import { Metadata } from 'next';
-import { setRequestLocale } from 'next-intl/server';
-import Client from './client';
+// Ensure this path is correct after codegen
+import Image from 'next/image';
+import Link from 'next/link';
 
-import getBlogList, { getTopics } from './action';
-
-export async function generateMetadata(): Promise<Metadata> {
+export async function generateMetadata({ params }: BlogIndexPageProps): Promise<Metadata> {
+  const { locale } = await params;
   return generateSEO({
-    title: 'Murder Mystery 2 Blogs - BloxSwaps',
-    description: 'Explore Bloxswaps blogs.',
+    title: `Blog - ${locale.toUpperCase()}`,
+    description: `Explore interesting articles and updates on our blog. Locale: ${locale}`,
   });
 }
 
-const Index = async (props: { searchParams: Promise<{ topic: string }> }) => {
-  const searchParams = await props.searchParams;
-  setRequestLocale('en');
-  const topics = await getTopics();
-  const list = await getBlogList({
-    game: '',
-    topic: searchParams.topic === 'all' ? '*' : searchParams.topic,
+// Revalidate every hour, or longer if content doesn't change often
+export const revalidate = 3600;
+
+// This function fetches all blog posts for the list page.
+// It includes a basic preview mode check based on a secret.
+async function getAllBlogPosts(locale: string, preview = false) {
+  const contentfulLocale = locale === 'en' ? 'en-US' : locale;
+
+  const client = getContentfulClient({ preview, locale: contentfulLocale });
+  try {
+    const result = await client.GetBlogPostCollection({
+      limit: 12, // Increased from 10 to show more posts
+      preview,
+      locale: contentfulLocale,
+    });
+    // The items should already be correctly typed by the SDK if the fragment is used in the query.
+    // Filter out null/undefined items, which Contentful collections can sometimes include.
+    return result.multilingualBlogPageCollection?.items?.filter((item) => !!item) || [];
+  } catch (error) {
+    console.error(
+      `Error fetching blog posts (locale: ${contentfulLocale}, preview: ${preview}):`,
+      error
+    );
+    return []; // Return empty array on error
+  }
+}
+
+interface BlogIndexPageProps {
+  params: Promise<{ locale: string }>;
+  searchParams?: Promise<{ preview?: string; secret?: string }>;
+}
+
+export default async function BlogIndexPage({ params, searchParams }: BlogIndexPageProps) {
+  const { locale } = await params;
+  const { preview, secret } = (await searchParams) || {};
+  // Secure preview mode check
+  const isPreview =
+    preview === 'true' &&
+    secret === process.env.CONTENTFUL_PREVIEW_SECRET &&
+    !!process.env.CONTENTFUL_PREVIEW_SECRET; // Ensure secret is configured
+
+  // Type of 'posts' will be inferred from getAllBlogPosts return type
+  const posts = await getAllBlogPosts(locale, isPreview);
+
+  // Sort posts by publication date (newest first)
+  const sortedPosts = [...posts].sort((a, b) => {
+    const dateA = a?.sys?.firstPublishedAt ? new Date(a.sys.firstPublishedAt).getTime() : 0;
+    const dateB = b?.sys?.firstPublishedAt ? new Date(b.sys.firstPublishedAt).getTime() : 0;
+    return dateB - dateA; // Descending order (newest first)
   });
-  const [featuredPost, ...initialPosts] = list.items;
+
+  // The first post will be featured
+  const featuredPost = sortedPosts.length > 0 ? sortedPosts[0] : null;
+  // The rest will be displayed in the grid
+  const gridPosts = sortedPosts.slice(1);
 
   return (
-    <Client
-      featuredPost={featuredPost}
-      posts={initialPosts}
-      topic={searchParams.topic}
-      topics={topics !== undefined ? topics : []}
-    />
-  );
-};
+    <div className="min-h-screen bg-dark pt-14 pb-24">
+      <div className="container mx-auto px-4 sm:px-6">
+        {/* Header section with enhanced visuals */}
+        <div className="relative mb-20">
+          <div className="absolute inset-0 bg-custom-radial opacity-30 z-0" />
+          <div className="relative z-10 max-w-4xl mx-auto text-center">
+            <h1 className="text-4xl md:text-5xl lg:text-6xl font-bold text-center text-white mb-6 leading-tight">
+              Our <span className="text-primary-500">Blog</span>
+            </h1>
+            <p className="text-lg md:text-xl text-center max-w-3xl mx-auto text-white/70 leading-relaxed">
+              Discover the latest insights, updates, and stories from our team
+            </p>
+          </div>
+        </div>
 
-export default Index;
+        {posts.length === 0 ? (
+          <div className="flex flex-col items-center justify-center py-20 bg-blueGrey/5 rounded-xl border border-blueGrey/10">
+            <p className="text-xl text-white/70 mb-4">No blog posts found at the moment.</p>
+            <p className="text-primary-400">Check back soon for new content!</p>
+          </div>
+        ) : (
+          <div className="flex flex-col space-y-16">
+            {/* Featured post (most recent) */}
+            {featuredPost && (
+              <div className="w-full max-w-4xl mx-auto">
+                <h2 className="text-2xl font-bold text-white mb-6 pb-2 border-b border-blueGrey/20 text-center">
+                  Latest <span className="text-primary-500">Post</span>
+                </h2>
+                <Link className="block group" href={`/${locale}/blog/${featuredPost.slug}`}>
+                  <article className="overflow-hidden rounded-xl transition-all duration-300 group-hover:translate-y-[-4px] shadow-lg group-hover:shadow-[0_8px_30px_rgba(234,56,77,0.2)]">
+                    {/* Featured post image with overlay content */}
+                    <div className="relative aspect-[16/9] w-full">
+                      {featuredPost.image?.url ? (
+                        <Image
+                          fill
+                          priority
+                          alt={featuredPost.image.title || featuredPost.title || ''}
+                          className="object-cover transition-transform duration-700 group-hover:scale-105"
+                          sizes="(max-width: 1200px) 100vw, 1200px"
+                          src={featuredPost.image.url}
+                        />
+                      ) : (
+                        <div className="absolute inset-0 bg-dark-blue-two" />
+                      )}
+
+                      {/* Gradient overlay */}
+                      <div className="absolute inset-0 bg-gradient-to-t from-black to-transparent opacity-80" />
+
+                      {/* Content overlay */}
+                      <div className="absolute inset-0 flex flex-col justify-end p-8 text-center">
+                        <div className="max-w-2xl mx-auto">
+                          {featuredPost.sys.firstPublishedAt && (
+                            <p className="text-sm text-primary-400 mb-3 font-medium flex items-center justify-center">
+                              <time dateTime={String(featuredPost.sys.firstPublishedAt)}>
+                                {new Date(featuredPost.sys.firstPublishedAt).toLocaleDateString(
+                                  locale,
+                                  {
+                                    year: 'numeric',
+                                    month: 'long',
+                                    day: 'numeric',
+                                  }
+                                )}
+                              </time>
+                            </p>
+                          )}
+
+                          <h3 className="text-2xl md:text-3xl font-bold mb-4 text-white group-hover:text-primary-400 transition-colors duration-300 leading-tight">
+                            {featuredPost.title}
+                          </h3>
+
+                          <div className="inline-block mt-3 px-5 py-2 rounded-lg bg-primary-500/30 text-white group-hover:bg-primary-500 transition-all duration-300 text-sm font-medium">
+                            Read article
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </article>
+                </Link>
+              </div>
+            )}
+
+            {/* Grid of other posts */}
+            {gridPosts.length > 0 && (
+              <div className="w-full">
+                <h2 className="text-2xl font-bold text-white mb-8 pb-2 border-b border-blueGrey/20 text-center">
+                  More <span className="text-primary-500">Articles</span>
+                </h2>
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 max-w-6xl mx-auto">
+                  {gridPosts.map((post) => {
+                    // Ensure post and essential fields are present
+                    if (!post?.sys?.id || !post.title || !post.slug) return null;
+
+                    return (
+                      <Link
+                        key={post.sys.id}
+                        className="block group"
+                        href={`/${locale}/blog/${post.slug}`}
+                      >
+                        <article className="overflow-hidden rounded-xl transition-all duration-300 group-hover:translate-y-[-4px] shadow-lg group-hover:shadow-[0_8px_30px_rgba(234,56,77,0.2)]">
+                          {/* Image with content overlay */}
+                          <div className="relative aspect-square w-full">
+                            {post.image?.url ? (
+                              <Image
+                                fill
+                                alt={post.image.title || post.title || ''}
+                                className="object-cover transition-transform duration-700 group-hover:scale-105"
+                                sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
+                                src={post.image.url}
+                              />
+                            ) : (
+                              <div className="absolute inset-0 bg-dark-blue-two" />
+                            )}
+
+                            {/* Gradient overlay */}
+                            <div className="absolute inset-0 bg-gradient-to-t from-black to-transparent opacity-80" />
+
+                            {/* Content overlay */}
+                            <div className="absolute inset-0 flex flex-col justify-end p-6 text-center">
+                              {post.sys.firstPublishedAt && (
+                                <p className="text-xs text-primary-400 mb-2 font-medium">
+                                  <time dateTime={String(post.sys.firstPublishedAt)}>
+                                    {new Date(post.sys.firstPublishedAt).toLocaleDateString(
+                                      locale,
+                                      {
+                                        year: 'numeric',
+                                        month: 'short',
+                                        day: 'numeric',
+                                      }
+                                    )}
+                                  </time>
+                                </p>
+                              )}
+
+                              <h2 className="text-lg font-bold mb-3 text-white group-hover:text-primary-400 transition-colors duration-300 leading-tight">
+                                {post.title}
+                              </h2>
+
+                              <div className="inline-block mt-2 px-4 py-1.5 rounded-lg bg-primary-500/30 text-white group-hover:bg-primary-500 transition-all duration-300 text-xs font-medium">
+                                Read article
+                              </div>
+                            </div>
+                          </div>
+                        </article>
+                      </Link>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
+          </div>
+        )}
+      </div>
+
+      {isPreview && (
+        <div className="fixed bottom-4 right-4 p-4 bg-black/90 border border-primary-500 text-white rounded-lg shadow-xl z-50">
+          <p className="font-bold text-sm text-primary-400">Preview Mode Active</p>
+          <p className="text-xs text-white/80">You are viewing draft content.</p>
+        </div>
+      )}
+    </div>
+  );
+}
+
+// Optional: If you want to statically generate paths for known locales for SSG.
+// This is useful if your locales are fixed.
+// export async function generateStaticParams() {
+//   const supportedLocales = ['en', 'fr']; // Example: define or fetch your supported locales
+//   return supportedLocales.map((locale) => ({ locale }));
+// }

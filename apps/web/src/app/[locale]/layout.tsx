@@ -17,7 +17,6 @@ const ENGLISH_ONLY_ROUTES = [
   '/admin',
   '/login',
   '/about',
-  '/blog',
   '/terms-of-service',
   '/privacy-policy',
   '/refund-policy',
