@@ -18,7 +18,7 @@ async function bootstrap() {
     origin: process.env.NODE_ENV === 'production' ? 'https://bloxswaps.com' : true,
     credentials: true, // Important for cookies/authentication
     methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
-    allowedHeaders: ['Content-Type', 'Authorization'],
+    allowedHeaders: ['Content-Type', 'Authorization', 'cache-control'],
   });
 
   // Avoids applying this annotation to every endpoint
