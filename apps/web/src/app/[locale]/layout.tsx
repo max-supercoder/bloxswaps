@@ -1,10 +1,10 @@
+import ENGLISH_ONLY_ROUTES from '@web/data/englishOnlyRoutes';
 import LocaleParams from '@web/src/@types/locale-params';
 import Providers from '@web/src/app/[locale]/providers';
 import { ContentLayout, RootLayoutShell } from '@web/src/components/layout/RootLayoutShared';
 import { Locale } from '@web/src/i18n/request';
 import { routing } from '@web/src/i18n/routing';
 import '@web/src/styles/globals.css';
-import { ENGLISH_ONLY_ROUTES } from '@web/src/utils/constants';
 import generateSEO from '@web/src/utils/seo';
 import { Metadata } from 'next';
 import { getMessages, getTranslations, setRequestLocale } from 'next-intl/server';

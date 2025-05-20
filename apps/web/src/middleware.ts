@@ -1,7 +1,7 @@
+import ENGLISH_ONLY_ROUTES from '@web/data/englishOnlyRoutes';
 import createMiddleware from 'next-intl/middleware';
 import { NextRequest, NextResponse } from 'next/server';
 import { routing } from './i18n/routing';
-import { ENGLISH_ONLY_ROUTES } from './utils/constants';
 
 // Create the next-intl middleware using the imported routing configuration
 const intlMiddleware = createMiddleware(routing);
