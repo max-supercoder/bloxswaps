@@ -6,30 +6,38 @@ import { useLocaleStore } from '@web/src/stores/locale';
 import { ChevronDown } from 'lucide-react';
 import { useLocale } from 'next-intl';
 import Image from 'next/image';
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 
 export default function LanguageDropdown() {
   const pathname = usePathname();
   const router = useRouter();
-  const currentLocale = useLocale();
+  const currentLocale = useLocale() as Locale;
+  const [selectedLocale, setSelectedLocale] = useState<Locale>(currentLocale);
 
   // Connect to our locale store
   const { preferredLocale, setPreferredLocale, isEnglishOnlyRoute } = useLocaleStore();
 
-  // Find the current flag to display
-  const effectiveLocale = isEnglishOnlyRoute(pathname) ? 'en' : currentLocale;
+  // Calculate the effective locale
+  const effectiveLocale = isEnglishOnlyRoute(pathname) ? ('en' as Locale) : selectedLocale;
+
+  // Find the current flag to display based on the selected locale
   const currentFlag = flags.find((flag) => flag.locale === effectiveLocale) ?? DEFAULT_FLAG;
 
-  // Sync the current locale with our store when it changes
+  // Update local state when the URL locale changes
   useEffect(() => {
-    // Only update the store if we're not on an English-only route
+    setSelectedLocale(currentLocale);
+
+    // Update the store if not on English-only route
     if (!isEnglishOnlyRoute(pathname)) {
-      setPreferredLocale(currentLocale as Locale);
+      setPreferredLocale(currentLocale);
     }
   }, [currentLocale, pathname, setPreferredLocale, isEnglishOnlyRoute]);
 
   const onAction = (key: React.Key) => {
     const locale = key as Locale;
+
+    // Immediately update the local state
+    setSelectedLocale(locale);
 
     // Update the store
     setPreferredLocale(locale);

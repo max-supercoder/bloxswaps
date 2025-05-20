@@ -9,26 +9,31 @@ import { AnimatePresence, motion } from 'framer-motion';
 import { Globe } from 'lucide-react';
 import { useLocale } from 'next-intl';
 import Image from 'next/image';
-import { useCallback, useEffect, useMemo } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 
 export default function MobileLanguageDropdown() {
   const locale = useLocale() as Locale;
   const router = useRouter();
   const pathname = usePathname();
+  const [selectedLocale, setSelectedLocale] = useState<Locale>(locale);
 
   // Connect to our locale store
   const { preferredLocale, setPreferredLocale, isEnglishOnlyRoute } = useLocaleStore();
 
   // Determine the effective locale based on the path
-  const effectiveLocale = isEnglishOnlyRoute(pathname) ? ('en' as Locale) : locale;
+  const effectiveLocale = isEnglishOnlyRoute(pathname) ? ('en' as Locale) : selectedLocale;
 
+  // Get the current language display information
   const currentLanguage = useMemo(() => {
-    return flags.find((l) => l.locale === effectiveLocale);
+    const found = flags.find((l) => l.locale === effectiveLocale);
+    return found || flags.find((l) => l.locale === 'en');
   }, [effectiveLocale]);
 
-  // Sync the current locale with our store when it changes
+  // Update local state when the URL locale changes
   useEffect(() => {
-    // Only update the store if we're not on an English-only route
+    setSelectedLocale(locale);
+
+    // Update the store if not on English-only route
     if (!isEnglishOnlyRoute(pathname)) {
       setPreferredLocale(locale);
     }
@@ -36,6 +41,9 @@ export default function MobileLanguageDropdown() {
 
   const changeLanguage = useCallback(
     (newLocale: string) => {
+      // Immediately update the local state
+      setSelectedLocale(newLocale as Locale);
+
       // Update the preferred locale in the store
       setPreferredLocale(newLocale as Locale);
 

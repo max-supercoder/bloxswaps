@@ -1,0 +1,176 @@
+import { documentToReactComponents, Options } from '@contentful/rich-text-react-renderer';
+import { BLOCKS, INLINES, MARKS } from '@contentful/rich-text-types';
+import Image from 'next/image';
+import Link from 'next/link';
+import React from 'react';
+
+// Define a type for your asset links if you have specific fields you rely on
+interface AssetLink {
+  sys: { id: string };
+  url?: string;
+  title?: string;
+  width?: number;
+  height?: number;
+  description?: string;
+}
+
+// Define a type for your entry links if you have specific fields you rely on
+// interface EntryLink {
+//   sys: { id: string };
+//   __typename?: string;
+//   // add other fields from your linked content types
+// }
+
+interface RichTextProps {
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  json: any; // The JSON output from Contentful Rich Text field
+  links?: {
+    assets?: {
+      block?: AssetLink[];
+      // inline?: AssetLink[]; // If you use inline assets
+    };
+    entries?: {
+      block?: unknown[]; // Replace unknown with your EntryLink type or a union of types
+      // inline?: unknown[]; // If you use inline entries
+    };
+  };
+}
+
+function getAsset(id: string, links?: RichTextProps['links']): AssetLink | undefined {
+  return links?.assets?.block?.find((asset) => asset.sys.id === id);
+}
+
+// function getEntry(id: string, links?: RichTextProps['links']): unknown | undefined {
+//   return links?.entries?.block?.find((entry: any) => entry.sys.id === id);
+// }
+
+const defaultOptions = (links?: RichTextProps['links']): Options => ({
+  renderMark: {
+    [MARKS.BOLD]: (text) => <strong className="font-bold text-white">{text}</strong>,
+    [MARKS.ITALIC]: (text) => <em className="italic text-white/90">{text}</em>,
+    [MARKS.UNDERLINE]: (text) => (
+      <u className="underline text-white/90 decoration-primary-500/50">{text}</u>
+    ),
+    [MARKS.CODE]: (text) => (
+      <code className="bg-blueGrey/30 text-primary-300 p-1.5 rounded text-sm font-mono">
+        {text}
+      </code>
+    ),
+  },
+  renderNode: {
+    [INLINES.HYPERLINK]: (node, children) => {
+      const uri = node.data.uri as string;
+      if (uri.startsWith('/') || uri.startsWith(process.env.NEXT_PUBLIC_SITE_DOMAIN || '')) {
+        return (
+          <Link
+            className="text-primary-400 hover:text-primary-300 transition-colors duration-200 font-medium hover:underline"
+            href={uri}
+          >
+            {children}
+          </Link>
+        );
+      }
+      return (
+        <a
+          className="text-primary-400 hover:text-primary-300 transition-colors duration-200 font-medium hover:underline"
+          href={uri}
+          rel="noopener noreferrer"
+          target="_blank"
+        >
+          {children}
+        </a>
+      );
+    },
+    [BLOCKS.HEADING_1]: (node, children) => (
+      <h1 className="text-4xl font-bold my-6 text-white/95 leading-tight">{children}</h1>
+    ),
+    [BLOCKS.HEADING_2]: (node, children) => (
+      <h2 className="text-3xl font-bold my-5 text-white/95 leading-tight">{children}</h2>
+    ),
+    [BLOCKS.HEADING_3]: (node, children) => (
+      <h3 className="text-2xl font-bold my-4 text-white/90 leading-tight">{children}</h3>
+    ),
+    [BLOCKS.HEADING_4]: (node, children) => (
+      <h4 className="text-xl font-bold my-3 text-white/90 leading-tight">{children}</h4>
+    ),
+    [BLOCKS.HEADING_5]: (node, children) => (
+      <h5 className="text-lg font-bold my-2 text-white/85 leading-tight">{children}</h5>
+    ),
+    [BLOCKS.HEADING_6]: (node, children) => (
+      <h6 className="text-base font-bold my-2 text-white/85 leading-tight">{children}</h6>
+    ),
+    [BLOCKS.PARAGRAPH]: (node, children) => (
+      <p className="my-4 leading-relaxed text-white/80">{children}</p>
+    ),
+    [BLOCKS.UL_LIST]: (node, children) => (
+      <ul className="list-disc list-inside my-4 pl-4 text-white/80">{children}</ul>
+    ),
+    [BLOCKS.OL_LIST]: (node, children) => (
+      <ol className="list-decimal list-inside my-4 pl-4 text-white/80">{children}</ol>
+    ),
+    [BLOCKS.LIST_ITEM]: (node, children) => <li className="my-2">{children}</li>,
+    [BLOCKS.QUOTE]: (node, children) => (
+      <blockquote className="border-l-4 border-primary-500/70 pl-4 my-6 py-2 bg-blueGrey/10 italic text-white/75 rounded-r">
+        {children}
+      </blockquote>
+    ),
+    [BLOCKS.HR]: () => <hr className="my-8 border-blueGrey/40" />,
+    [BLOCKS.EMBEDDED_ASSET]: (node) => {
+      const asset = getAsset(node.data.target.sys.id, links);
+      if (asset?.url && asset.width && asset.height) {
+        return (
+          <div className="my-6 overflow-hidden rounded-lg shadow-lg bg-dark-blue-two p-1">
+            <div className="relative overflow-hidden rounded-lg">
+              <Image
+                alt={asset.title || asset.description || 'Embedded asset'}
+                className="max-w-full h-auto hover:scale-105 transition-transform duration-500"
+                height={asset.height}
+                src={asset.url}
+                width={asset.width}
+              />
+            </div>
+            {asset.description && (
+              <p className="text-sm text-white/60 italic mt-2 px-1">{asset.description}</p>
+            )}
+          </div>
+        );
+      }
+      return null;
+    },
+    [BLOCKS.TABLE]: (node, children) => {
+      return (
+        <div className="my-6 w-full overflow-x-auto">
+          <table className="w-full border-collapse bg-dark-blue-two/50 rounded-lg overflow-hidden">
+            <tbody>{children}</tbody>
+          </table>
+        </div>
+      );
+    },
+    [BLOCKS.TABLE_ROW]: (node, children) => (
+      <tr className="border-b border-blueGrey/30">{children}</tr>
+    ),
+    [BLOCKS.TABLE_CELL]: (node, children) => (
+      <td className="p-3 border-r border-blueGrey/30 text-white/80">{children}</td>
+    ),
+    [BLOCKS.TABLE_HEADER_CELL]: (node, children) => (
+      <th className="p-3 border-r border-blueGrey/30 font-bold text-white bg-blueGrey/20">
+        {children}
+      </th>
+    ),
+    // Example for embedded entries - you'll need to customize this based on your content models
+    // [BLOCKS.EMBEDDED_ENTRY]: (node) => {
+    //   const entry = getEntry(node.data.target.sys.id, links);
+    //   if (entry && entry.__typename === 'YourContentTypeName') {
+    //     return <YourReactComponentForThisContentType {...entry} />;
+    //   }
+    //   return null;
+    // },
+  },
+});
+
+export const ContentfulRichText: React.FC<RichTextProps> = ({ json, links }) => {
+  if (!json) {
+    return null;
+  }
+  return <>{documentToReactComponents(json, defaultOptions(links))}</>;
+};
