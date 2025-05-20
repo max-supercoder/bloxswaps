@@ -1,5 +1,11 @@
-export const metadata = {
-  title: 'Refund Policy',
+import generateSEO from '@web/src/utils/seo';
+
+export const generateMetadata = async () => {
+  return generateSEO({
+    title: 'Bloxswaps - Refund Policy',
+    description:
+      'Read our refund policy for MM2 bot trades. Understand eligibility, conditions, and how to request a refund for eligible cases.',
+  });
 };
 
 export default function RefundPolicyPage() {

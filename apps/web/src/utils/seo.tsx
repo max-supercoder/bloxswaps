@@ -30,8 +30,6 @@ export default function generateSEO(props: Metadata = {}): Metadata {
   // console.log(props);
   // Merge the default and provided so that overwriting any mirrored-from fields propagates
   const seo: Metadata = { ...defaultSEO, ...props };
-  // Add to title
-  seo.title += ' | bloxswaps';
   // Populate
   seo.openGraph = {
     ...seo.openGraph,

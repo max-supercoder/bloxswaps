@@ -1,5 +1,11 @@
-export const metadata = {
-  title: 'Privacy Policy',
+import generateSEO from '@web/src/utils/seo';
+
+export const generateMetadata = async () => {
+  return generateSEO({
+    title: 'Bloxswaps - Privacy Policy',
+    description:
+      'See how we protect and use your data when using our MM2 trading bot. Your privacy and security are our priority. Read our full policy here.',
+  });
 };
 
 export default function PrivacyPolicyPage() {
