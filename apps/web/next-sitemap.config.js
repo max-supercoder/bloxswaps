@@ -3,11 +3,10 @@
  * @see https://github.com/iamvishnusankar/next-sitemap#readme
  */
 
-import ENGLISH_ONLY_ROUTES from './data/englishOnlyRoutes.js';
 // Additional pages to ensure they're included in sitemap
 const ADDITIONAL_PAGES = [{ url: '/trade', changefreq: 'hourly', priority: 0.9 }];
 
-export default {
+module.exports = {
   // Update with your actual URL
   /** Without additional '/' on the end, e.g. https://theodorusclarence.com */
   siteUrl: process.env.NEXT_PUBLIC_SITE_DOMAIN,
@@ -79,7 +78,7 @@ export default {
     }
 
     return {
-      loc: path,
+      loc: path.replace('/en', ''),
       changefreq,
       priority,
       lastmod: config.autoLastmod ? new Date().toISOString() : undefined,
@@ -91,22 +90,13 @@ export default {
     const result = [];
 
     // Add trade routes for all languages (trade is not English-only)
-    for (const locale of ['en', 'de', 'fr', 'es', 'pt', 'ru', 'ar']) {
-      for (const page of ADDITIONAL_PAGES) {
-        // Only use locale prefix for non-English or non-English-only routes
-        const isEnglishOnly = ENGLISH_ONLY_ROUTES.some(
-          (route) => page.url === route || page.url.startsWith(`${route}/`)
-        );
-
-        const localePrefix = locale === 'en' && isEnglishOnly ? '' : `/${locale}`;
-
-        result.push({
-          loc: `${localePrefix}${page.url}`,
-          changefreq: page.changefreq,
-          priority: page.priority,
-          lastmod: new Date().toISOString(),
-        });
-      }
+    for (const page of ADDITIONAL_PAGES) {
+      result.push({
+        loc: `${page.url}`,
+        changefreq: page.changefreq,
+        priority: page.priority,
+        lastmod: new Date().toISOString(),
+      });
     }
 
     return result;
