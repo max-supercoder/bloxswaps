@@ -1,12 +1,11 @@
 import { Locale } from '@web/src/i18n/request';
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
+import { ENGLISH_ONLY_ROUTES } from '../utils/constants';
 
 interface LocaleState {
   // The user's preferred locale
   preferredLocale: Locale;
-  // English-only routes that should not use the preferred locale
-  englishOnlyRoutes: string[];
   // Whether to persist locale preferences
   persistLocalePreference: boolean;
 
@@ -21,15 +20,6 @@ export const useLocaleStore = create<LocaleState>()(
   persist(
     (set, get) => ({
       preferredLocale: 'en' as Locale,
-      englishOnlyRoutes: [
-        '/admin',
-        '/login',
-        '/about',
-        '/blog',
-        '/terms-of-service',
-        '/privacy-policy',
-        '/refund-policy',
-      ],
       persistLocalePreference: true,
 
       setPreferredLocale: (locale: Locale) => {
@@ -44,11 +34,10 @@ export const useLocaleStore = create<LocaleState>()(
       },
 
       isEnglishOnlyRoute: (pathname: string) => {
-        const { englishOnlyRoutes } = get();
         // Normalize the pathname to handle locale prefixes
         const pathnameWithoutLocale = pathname.replace(/^\/[a-z]{2}(?:\/|$)/, '/');
 
-        return englishOnlyRoutes.some(
+        return ENGLISH_ONLY_ROUTES.some(
           (route) =>
             pathnameWithoutLocale === route || pathnameWithoutLocale.startsWith(`${route}/`)
         );
