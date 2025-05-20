@@ -1,5 +1,6 @@
 'use client';
 
+import { useRouter } from '@web/src/i18n/navigation';
 import { motion } from 'framer-motion';
 import { BarChart2, Menu, Settings, User, X } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
@@ -23,6 +24,7 @@ import {
   TradeTab,
   UserTab,
 } from '@web/src/components/admin/types';
+import { useAuthStore } from '@web/src/stores/auth';
 
 export type TradeWithItemDetails = Prisma.TradeGetPayload<{
   include: {
@@ -35,6 +37,9 @@ export type TradeWithItemDetails = Prisma.TradeGetPayload<{
 }>;
 
 export default function AdminClient() {
+  const { user, isAuthenticated } = useAuthStore();
+  const router = useRouter();
+
   // State variables
   const [activeMainTab, setActiveMainTab] = useState<MainTab>(MainTab.TRADES);
   const [activeTradeTab, setActiveTradeTab] = useState<TradeTab>(TradeTab.RECENT);
@@ -79,6 +84,12 @@ export default function AdminClient() {
       fetchRecentTrades();
     }
   }, [activeMainTab, activeTradeTab]);
+
+  useEffect(() => {
+    if (!isAuthenticated || !user?.roles.includes('ADMIN')) {
+      return router.push('/trade');
+    }
+  }, [isAuthenticated, user, router]);
 
   // Fetch recent site trades
   const fetchRecentTrades = async () => {

@@ -3,20 +3,17 @@
 
 import { Button, cn, useDisclosure } from '@heroui/react';
 import HamburgerMenu from '@web/src/components/ui/icons/svgs/menu.svg';
-import CodeRedemptionModal from '@web/src/components/ui/modals/CodeRedemptionModal';
 import ModalContainer from '@web/src/components/ui/modals/ModalContainer';
 import { usePathname } from '@web/src/i18n/navigation';
 import { useAuthStore } from '@web/src/stores/auth';
 import Decimal from 'decimal.js';
 import { X } from 'lucide-react';
-import { useLocale, useTranslations } from 'next-intl';
+import { useTranslations } from 'next-intl';
 import Image from 'next/image';
-import { useCallback, useState, type JSX } from 'react';
+import { useCallback, type JSX } from 'react';
 import Balance from './Balance';
 import DiscordChip from './DiscordChip';
-import LanguageDropdown from './LanguageDropdown';
 import Logo from './Logo';
-import MobileLanguageDropdown from './mobile/MobileLanguageDropdown';
 import MobileLogo from './mobile/MobileLogo';
 import MobileNav from './mobile/MobileNav';
 import MobileUserSection from './mobile/MobileUserSection';
@@ -26,7 +23,6 @@ import UserSection from './UserSection';
 export default function Header(): JSX.Element {
   const { isOpen, onOpen, onClose } = useDisclosure();
   const pathname = usePathname();
-  const locale = useLocale();
   const t = useTranslations();
 
   const {
@@ -35,7 +31,7 @@ export default function Header(): JSX.Element {
     onClose: onCodeModalClose,
   } = useDisclosure();
   const { user, isAuthenticated } = useAuthStore();
-  const [code, setCode] = useState('');
+  // const [code, setCode] = useState('');
 
   // Check if we're on the trade page - use simplified check since all paths use the same structure now
   const isTradePage = pathname.includes('/trade');
@@ -44,12 +40,12 @@ export default function Header(): JSX.Element {
     onClose();
   }, [onClose]);
 
-  const handleRedeemCode = () => {
-    // TODO: Implement code redemption logic here
-    console.log('Redeeming code:', code);
-    setCode('');
-    onCodeModalClose();
-  };
+  // const handleRedeemCode = () => {
+  //   // TODO: Implement code redemption logic here
+  //   console.log('Redeeming code:', code);
+  //   setCode('');
+  //   onCodeModalClose();
+  // };
 
   return (
     <>
@@ -87,7 +83,7 @@ export default function Header(): JSX.Element {
             <div className="flex items-center gap-4">
               <div className="hidden lg:flex items-center gap-2">
                 <DiscordChip />
-                <LanguageDropdown />
+                {/* <LanguageDropdown /> */}
                 <UserSection />
               </div>
 
@@ -138,17 +134,17 @@ export default function Header(): JSX.Element {
         <div className="flex flex-col items-start justify-start gap-3 p-3 lg:hidden">
           <MobileUserSection />
           <MobileNav onCodeModalOpen={onCodeModalOpen} onDrawerClose={handleDrawerClose} />
-          <MobileLanguageDropdown />
+          {/* <MobileLanguageDropdown /> */}
         </div>
       </ModalContainer>
 
-      <CodeRedemptionModal
+      {/* <CodeRedemptionModal
         code={code}
         isOpen={isCodeModalOpen}
         onClose={onCodeModalClose}
         onCodeChange={setCode}
         onSubmit={handleRedeemCode}
-      />
+      /> */}
     </>
   );
 }

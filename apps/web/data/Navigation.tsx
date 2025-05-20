@@ -1,6 +1,5 @@
 import FAQIcon from '@web/src/components/ui/icons/FaqIcon';
 import TradeIcon from '@web/src/components/ui/icons/TradeIcon';
-import { Sparkles } from 'lucide-react';
 
 export const Header = (path: string, onCodeModalOpen: () => void, t?: (key: string) => string) => {
   // Simplify active detection by checking if the path includes the route segment
@@ -21,13 +20,13 @@ export const Header = (path: string, onCodeModalOpen: () => void, t?: (key: stri
       isActive: isPathActive('faq'),
       perms: 0,
     },
-    {
-      name: t ? t('NAV.FREE_GODLY') : 'Free Godly',
-      path: '#',
-      icon: <Sparkles className="h-4 w-4" />,
-      isActive: false,
-      onClick: onCodeModalOpen,
-      perms: 0,
-    },
+    // {
+    //   name: t ? t('NAV.FREE_GODLY') : 'Free Godly',
+    //   path: '#',
+    //   icon: <Sparkles className="h-4 w-4" />,
+    //   isActive: false,
+    //   onClick: onCodeModalOpen,
+    //   perms: 0,
+    // },
   ];
 };
