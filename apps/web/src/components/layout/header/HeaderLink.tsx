@@ -5,13 +5,13 @@ import { useRouter } from '@web/src/i18n/navigation';
 import { useLocaleStore } from '@web/src/stores/locale';
 import { useLocale } from 'next-intl';
 import Link from 'next/link';
-import { useEffect, type JSX } from 'react';
+import { useEffect } from 'react';
 
 interface Props {
   item: {
     name: string;
     path: string;
-    icon: JSX.Element | null;
+    icon: React.ReactNode | null;
     isActive: boolean;
     perms: number;
     onClick?: () => void;

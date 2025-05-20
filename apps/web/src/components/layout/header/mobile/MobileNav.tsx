@@ -59,7 +59,7 @@ interface NavLinkProps {
   item: {
     name: string;
     path: string;
-    icon: JSX.Element | null;
+    icon: React.ReactNode | null;
     isActive: boolean;
     perms: number;
     onClick?: () => void;

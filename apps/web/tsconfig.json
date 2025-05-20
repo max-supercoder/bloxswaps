@@ -17,7 +17,9 @@
       ]
     },
     "strictNullChecks": true,
-    "skipLibCheck": true
+    "skipLibCheck": true,
+    "jsx": "preserve",
+    "types": ["react", "node"]
   },
   "include": [
     "**/*.ts",

@@ -33,7 +33,7 @@ const MOBILE_OVERSCAN = 14;
  * @param animateItems - Whether to animate the items
  * @param className - The className to apply to the grid
  */
-function TradeGrid(props: TradeGridProps): JSX.Element {
+function TradeGrid(props: TradeGridProps): React.ReactNode {
   const {
     data,
     isRight = false,

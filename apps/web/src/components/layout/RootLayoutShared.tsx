@@ -63,6 +63,10 @@ export function ContentLayout({ children }: ContentLayoutProps) {
 }
 
 // This is a simple Fragment wrapper for locale-specific routes
-export function LocalizedContentWrapper({ children }: { children: React.ReactNode }): JSX.Element {
+export function LocalizedContentWrapper({
+  children,
+}: {
+  children: React.ReactNode;
+}): React.ReactNode {
   return <>{children}</>;
 }

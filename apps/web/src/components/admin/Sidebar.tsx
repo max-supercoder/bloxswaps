@@ -1,7 +1,6 @@
 import { Button } from '@heroui/react';
 import { motion } from 'framer-motion';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
-import { JSX } from 'react';
 
 // Animation variants
 const sidebarVariants = {
@@ -28,7 +27,7 @@ const textVariants = {
 };
 
 interface SidebarItemProps {
-  icon: JSX.Element;
+  icon: React.ReactNode;
   label: string;
   isActive: boolean;
   collapsed: boolean;
@@ -39,7 +38,7 @@ interface SidebarProps {
   items: Array<{
     key: string;
     label: string;
-    icon: JSX.Element;
+    icon: React.ReactNode;
   }>;
   activeTab: string;
   collapsed: boolean;

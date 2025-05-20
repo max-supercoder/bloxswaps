@@ -10,7 +10,7 @@ import Decimal from 'decimal.js';
 import { X } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import Image from 'next/image';
-import { useCallback, type JSX } from 'react';
+import { useCallback } from 'react';
 import Balance from './Balance';
 import DiscordChip from './DiscordChip';
 import Logo from './Logo';
@@ -20,7 +20,7 @@ import MobileUserSection from './mobile/MobileUserSection';
 import Navigation from './Navigation';
 import UserSection from './UserSection';
 
-export default function Header(): JSX.Element {
+export default function Header(): React.ReactNode {
   const { isOpen, onOpen, onClose } = useDisclosure();
   const pathname = usePathname();
   const t = useTranslations();
