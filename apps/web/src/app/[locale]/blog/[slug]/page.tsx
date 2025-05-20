@@ -1,11 +1,12 @@
+import { ContentfulRichText } from '@web/src/components/contentful/RichText';
+import { routing } from '@web/src/i18n/routing';
+import { GetBlogPostBySlugQuery } from '@web/src/lib/contentful/__generated/sdk'; // For typing the post
+import { getContentfulClient } from '@web/src/lib/contentful/contentfulClient';
+import generateSEO from '@web/src/utils/seo'; // Assuming your seo utils are here
 import { Metadata } from 'next';
 import Image from 'next/image';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import { ContentfulRichText } from '../../../../components/contentful/RichText';
-import { GetBlogPostBySlugQuery } from '../../../../lib/__generated/sdk'; // For typing the post
-import { getContentfulClient } from '../../../../lib/contentfulClient';
-import generateSEO from '../../../../utils/seo'; // Assuming your seo utils are here
 
 // Revalidate every hour, or more frequently if needed
 export const revalidate = 3600;
@@ -17,22 +18,19 @@ interface BlogPostPageProps {
 
 // Type for a single blog post item, ensuring it can be null or undefined.
 // We extract the type of one item from the 'items' array.
-type MultilingualBlogPageItem = NonNullable<
-  GetBlogPostBySlugQuery['multilingualBlogPageCollection']
->['items'][number];
+type BlogPageItem = NonNullable<GetBlogPostBySlugQuery['blogCollection']>['items'][number];
 
 async function getBlogPost(
   slug: string,
   locale: string,
   preview = false
-): Promise<MultilingualBlogPageItem | null> {
+): Promise<BlogPageItem | null> {
   // Return type adjusted
-  const client = getContentfulClient({ preview, locale });
+  const client = getContentfulClient({ preview });
   try {
-    const contentfulLocale = locale === 'en' ? 'en-US' : locale;
-    const result = await client.GetBlogPostBySlug({ slug, preview, locale: contentfulLocale });
+    const result = await client.GetBlogPostBySlug({ slug, preview, locale });
     // Ensure collection and items exist, then take the first item.
-    const post = result.multilingualBlogPageCollection?.items?.[0];
+    const post = result.blogCollection?.items?.[0];
     return post || null; // Return post or null explicitly
   } catch (error) {
     console.error(
@@ -48,27 +46,26 @@ async function getLatestPosts(
   locale: string,
   currentPostSlug: string,
   preview = false
-): Promise<MultilingualBlogPageItem[]> {
-  const contentfulLocale = locale === 'en' ? 'en-US' : locale;
-  const client = getContentfulClient({ preview, locale: contentfulLocale });
+): Promise<BlogPageItem[]> {
+  const client = getContentfulClient({ preview });
 
   try {
     const result = await client.GetBlogPostCollection({
       limit: 4, // Fetch 4 in case one is the current post
       preview,
-      locale: contentfulLocale,
+      locale,
     });
 
     // Filter out the current post and limit to 3 items
     const filteredPosts =
-      result.multilingualBlogPageCollection?.items
+      result.blogCollection?.items
         ?.filter((item) => item?.slug !== currentPostSlug && !!item)
         .slice(0, 3) || [];
 
-    return filteredPosts as MultilingualBlogPageItem[];
+    return filteredPosts as BlogPageItem[];
   } catch (error) {
     console.error(
-      `Error fetching latest blog posts (locale: ${contentfulLocale}, preview: ${preview}):`,
+      `Error fetching latest blog posts (locale: ${locale}, preview: ${preview}):`,
       error
     );
     return [];
@@ -98,11 +95,14 @@ export async function generateMetadata({
 
   return generateSEO({
     title: post.title || 'Blog Post',
-    description: 'Read this exciting blog post.',
+    description: post.description || 'Read this exciting blog post.',
+    alternates: {
+      canonical: `/${locale}/blog/${slug}`,
+    },
     openGraph: {
       title: post.title || 'Blog Post',
-      description: 'Read this exciting blog post.',
-      images: post.image?.url ? [{ url: post.image.url }] : [],
+      description: post.description || 'Read this exciting blog post.',
+      images: post.image?.url ? [{ url: post.image.url }] : [], // Ensure images is an array
       type: 'article',
       publishedTime: post.sys.firstPublishedAt || undefined,
       url: `/${locale}/blog/${slug}`, // Used destructured slug and locale
@@ -110,19 +110,15 @@ export async function generateMetadata({
   });
 }
 
-// Define the locales your Contentful space supports and you want to build for
-const SUPPORTED_CONTENTFUL_LOCALES_FOR_BUILD = ['en', 'fr']; // e.g., URL locales
-
 export async function generateStaticParams() {
   const client = getContentfulClient({ preview: false });
   const staticParams: Array<{ slug: string; locale: string }> = [];
 
-  for (const locale of SUPPORTED_CONTENTFUL_LOCALES_FOR_BUILD) {
-    const contentfulLocale = locale === 'en' ? 'en-US' : locale; // Adjust if 'fr' maps to 'fr-FR' etc.
+  for (const locale of routing.locales) {
     try {
-      const allPosts = await client.GetBlogPostCollection({ limit: 100, locale: contentfulLocale });
+      const allPosts = await client.GetBlogPostCollection({ limit: 100, locale });
       const localePosts =
-        allPosts.multilingualBlogPageCollection?.items
+        allPosts.blogCollection?.items
           .filter((item) => !!item?.slug)
           .map((item) => ({
             slug: item!.slug!,
@@ -267,10 +263,10 @@ export default async function BlogPostPage({ params, searchParams }: BlogPostPag
         </article>
 
         {/* Recommended Posts Section - show either recommended posts or latest posts */}
-        {(post.recommendedPostsCollection?.items?.length || latestPosts.length > 0) && (
+        {latestPosts.length > 0 && (
           <section className="relative z-10 mt-16 pt-12 border-t border-blueGrey/20 max-w-6xl mx-auto">
             <h2 className="text-2xl font-bold mb-8 text-white">
-              {post.recommendedPostsCollection?.items?.length ? (
+              {latestPosts.length ? (
                 <span>
                   You Might Also <span className="text-primary-500">Enjoy</span>
                 </span>
@@ -282,10 +278,7 @@ export default async function BlogPostPage({ params, searchParams }: BlogPostPag
             </h2>
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
               {/* Display recommended posts if available, otherwise show latest posts */}
-              {(post.recommendedPostsCollection?.items?.length
-                ? post.recommendedPostsCollection.items
-                : latestPosts
-              ).map((recPost: any) => {
+              {latestPosts.map((recPost: any) => {
                 // Skip items that are not valid blog posts
                 if (!recPost || !('sys' in recPost) || !('slug' in recPost)) return null;
 

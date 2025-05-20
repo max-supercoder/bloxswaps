@@ -168,8 +168,8 @@ export type AssetFilter = {
 export type AssetLinkingCollections = {
   __typename?: 'AssetLinkingCollections';
   authorCollection?: Maybe<AuthorCollection>;
+  blogCollection?: Maybe<BlogCollection>;
   entryCollection?: Maybe<EntryCollection>;
-  multilingualBlogPageCollection?: Maybe<MultilingualBlogPageCollection>;
 };
 
 export type AssetLinkingCollectionsAuthorCollectionArgs = {
@@ -179,14 +179,14 @@ export type AssetLinkingCollectionsAuthorCollectionArgs = {
   skip?: InputMaybe<Scalars['Int']['input']>;
 };
 
-export type AssetLinkingCollectionsEntryCollectionArgs = {
+export type AssetLinkingCollectionsBlogCollectionArgs = {
   limit?: InputMaybe<Scalars['Int']['input']>;
   locale?: InputMaybe<Scalars['String']['input']>;
   preview?: InputMaybe<Scalars['Boolean']['input']>;
   skip?: InputMaybe<Scalars['Int']['input']>;
 };
 
-export type AssetLinkingCollectionsMultilingualBlogPageCollectionArgs = {
+export type AssetLinkingCollectionsEntryCollectionArgs = {
   limit?: InputMaybe<Scalars['Int']['input']>;
   locale?: InputMaybe<Scalars['String']['input']>;
   preview?: InputMaybe<Scalars['Boolean']['input']>;
@@ -269,8 +269,16 @@ export type AuthorFilter = {
 
 export type AuthorLinkingCollections = {
   __typename?: 'AuthorLinkingCollections';
+  blogCollection?: Maybe<BlogCollection>;
   entryCollection?: Maybe<EntryCollection>;
-  multilingualBlogPageCollection?: Maybe<MultilingualBlogPageCollection>;
+};
+
+export type AuthorLinkingCollectionsBlogCollectionArgs = {
+  limit?: InputMaybe<Scalars['Int']['input']>;
+  locale?: InputMaybe<Scalars['String']['input']>;
+  order?: InputMaybe<Array<InputMaybe<AuthorLinkingCollectionsBlogCollectionOrder>>>;
+  preview?: InputMaybe<Scalars['Boolean']['input']>;
+  skip?: InputMaybe<Scalars['Int']['input']>;
 };
 
 export type AuthorLinkingCollectionsEntryCollectionArgs = {
@@ -280,17 +288,13 @@ export type AuthorLinkingCollectionsEntryCollectionArgs = {
   skip?: InputMaybe<Scalars['Int']['input']>;
 };
 
-export type AuthorLinkingCollectionsMultilingualBlogPageCollectionArgs = {
-  limit?: InputMaybe<Scalars['Int']['input']>;
-  locale?: InputMaybe<Scalars['String']['input']>;
-  order?: InputMaybe<
-    Array<InputMaybe<AuthorLinkingCollectionsMultilingualBlogPageCollectionOrder>>
-  >;
-  preview?: InputMaybe<Scalars['Boolean']['input']>;
-  skip?: InputMaybe<Scalars['Int']['input']>;
-};
-
-export enum AuthorLinkingCollectionsMultilingualBlogPageCollectionOrder {
+export enum AuthorLinkingCollectionsBlogCollectionOrder {
+  DescriptionAsc = 'description_ASC',
+  DescriptionDesc = 'description_DESC',
+  GameAsc = 'game_ASC',
+  GameDesc = 'game_DESC',
+  LocaleAsc = 'locale_ASC',
+  LocaleDesc = 'locale_DESC',
   SlugAsc = 'slug_ASC',
   SlugDesc = 'slug_DESC',
   SysFirstPublishedAtAsc = 'sys_firstPublishedAt_ASC',
@@ -316,6 +320,209 @@ export enum AuthorOrder {
   SysPublishedAtDesc = 'sys_publishedAt_DESC',
   SysPublishedVersionAsc = 'sys_publishedVersion_ASC',
   SysPublishedVersionDesc = 'sys_publishedVersion_DESC',
+}
+
+/** Multilingual blog page with title, body, image, author and other recommended posts [See type definition](https://app.contentful.com/spaces/yfg71skopev5/content_types/blog) */
+export type Blog = Entry &
+  _Node & {
+    __typename?: 'Blog';
+    _id: Scalars['ID']['output'];
+    author?: Maybe<Author>;
+    body?: Maybe<BlogBody>;
+    contentfulMetadata: ContentfulMetadata;
+    description?: Maybe<Scalars['String']['output']>;
+    game?: Maybe<Scalars['String']['output']>;
+    image?: Maybe<Asset>;
+    linkedFrom?: Maybe<BlogLinkingCollections>;
+    locale?: Maybe<Scalars['String']['output']>;
+    slug?: Maybe<Scalars['String']['output']>;
+    sys: Sys;
+    title?: Maybe<Scalars['String']['output']>;
+  };
+
+/** Multilingual blog page with title, body, image, author and other recommended posts [See type definition](https://app.contentful.com/spaces/yfg71skopev5/content_types/blog) */
+export type BlogAuthorArgs = {
+  locale?: InputMaybe<Scalars['String']['input']>;
+  preview?: InputMaybe<Scalars['Boolean']['input']>;
+  where?: InputMaybe<AuthorFilter>;
+};
+
+/** Multilingual blog page with title, body, image, author and other recommended posts [See type definition](https://app.contentful.com/spaces/yfg71skopev5/content_types/blog) */
+export type BlogBodyArgs = {
+  locale?: InputMaybe<Scalars['String']['input']>;
+};
+
+/** Multilingual blog page with title, body, image, author and other recommended posts [See type definition](https://app.contentful.com/spaces/yfg71skopev5/content_types/blog) */
+export type BlogDescriptionArgs = {
+  locale?: InputMaybe<Scalars['String']['input']>;
+};
+
+/** Multilingual blog page with title, body, image, author and other recommended posts [See type definition](https://app.contentful.com/spaces/yfg71skopev5/content_types/blog) */
+export type BlogGameArgs = {
+  locale?: InputMaybe<Scalars['String']['input']>;
+};
+
+/** Multilingual blog page with title, body, image, author and other recommended posts [See type definition](https://app.contentful.com/spaces/yfg71skopev5/content_types/blog) */
+export type BlogImageArgs = {
+  locale?: InputMaybe<Scalars['String']['input']>;
+  preview?: InputMaybe<Scalars['Boolean']['input']>;
+};
+
+/** Multilingual blog page with title, body, image, author and other recommended posts [See type definition](https://app.contentful.com/spaces/yfg71skopev5/content_types/blog) */
+export type BlogLinkedFromArgs = {
+  allowedLocales?: InputMaybe<Array<InputMaybe<Scalars['String']['input']>>>;
+};
+
+/** Multilingual blog page with title, body, image, author and other recommended posts [See type definition](https://app.contentful.com/spaces/yfg71skopev5/content_types/blog) */
+export type BlogLocaleArgs = {
+  locale?: InputMaybe<Scalars['String']['input']>;
+};
+
+/** Multilingual blog page with title, body, image, author and other recommended posts [See type definition](https://app.contentful.com/spaces/yfg71skopev5/content_types/blog) */
+export type BlogSlugArgs = {
+  locale?: InputMaybe<Scalars['String']['input']>;
+};
+
+/** Multilingual blog page with title, body, image, author and other recommended posts [See type definition](https://app.contentful.com/spaces/yfg71skopev5/content_types/blog) */
+export type BlogTitleArgs = {
+  locale?: InputMaybe<Scalars['String']['input']>;
+};
+
+export type BlogBody = {
+  __typename?: 'BlogBody';
+  json: Scalars['JSON']['output'];
+  links: BlogBodyLinks;
+};
+
+export type BlogBodyAssets = {
+  __typename?: 'BlogBodyAssets';
+  block: Array<Maybe<Asset>>;
+  hyperlink: Array<Maybe<Asset>>;
+};
+
+export type BlogBodyEntries = {
+  __typename?: 'BlogBodyEntries';
+  block: Array<Maybe<Entry>>;
+  hyperlink: Array<Maybe<Entry>>;
+  inline: Array<Maybe<Entry>>;
+};
+
+export type BlogBodyLinks = {
+  __typename?: 'BlogBodyLinks';
+  assets: BlogBodyAssets;
+  entries: BlogBodyEntries;
+  resources: BlogBodyResources;
+};
+
+export type BlogBodyResources = {
+  __typename?: 'BlogBodyResources';
+  block: Array<BlogBodyResourcesBlock>;
+  hyperlink: Array<BlogBodyResourcesHyperlink>;
+  inline: Array<BlogBodyResourcesInline>;
+};
+
+export type BlogBodyResourcesBlock = ResourceLink & {
+  __typename?: 'BlogBodyResourcesBlock';
+  sys: ResourceSys;
+};
+
+export type BlogBodyResourcesHyperlink = ResourceLink & {
+  __typename?: 'BlogBodyResourcesHyperlink';
+  sys: ResourceSys;
+};
+
+export type BlogBodyResourcesInline = ResourceLink & {
+  __typename?: 'BlogBodyResourcesInline';
+  sys: ResourceSys;
+};
+
+export type BlogCollection = {
+  __typename?: 'BlogCollection';
+  items: Array<Maybe<Blog>>;
+  limit: Scalars['Int']['output'];
+  skip: Scalars['Int']['output'];
+  total: Scalars['Int']['output'];
+};
+
+export type BlogFilter = {
+  AND?: InputMaybe<Array<InputMaybe<BlogFilter>>>;
+  OR?: InputMaybe<Array<InputMaybe<BlogFilter>>>;
+  author?: InputMaybe<CfAuthorNestedFilter>;
+  author_exists?: InputMaybe<Scalars['Boolean']['input']>;
+  body_contains?: InputMaybe<Scalars['String']['input']>;
+  body_exists?: InputMaybe<Scalars['Boolean']['input']>;
+  body_not_contains?: InputMaybe<Scalars['String']['input']>;
+  contentfulMetadata?: InputMaybe<ContentfulMetadataFilter>;
+  description?: InputMaybe<Scalars['String']['input']>;
+  description_contains?: InputMaybe<Scalars['String']['input']>;
+  description_exists?: InputMaybe<Scalars['Boolean']['input']>;
+  description_in?: InputMaybe<Array<InputMaybe<Scalars['String']['input']>>>;
+  description_not?: InputMaybe<Scalars['String']['input']>;
+  description_not_contains?: InputMaybe<Scalars['String']['input']>;
+  description_not_in?: InputMaybe<Array<InputMaybe<Scalars['String']['input']>>>;
+  game?: InputMaybe<Scalars['String']['input']>;
+  game_contains?: InputMaybe<Scalars['String']['input']>;
+  game_exists?: InputMaybe<Scalars['Boolean']['input']>;
+  game_in?: InputMaybe<Array<InputMaybe<Scalars['String']['input']>>>;
+  game_not?: InputMaybe<Scalars['String']['input']>;
+  game_not_contains?: InputMaybe<Scalars['String']['input']>;
+  game_not_in?: InputMaybe<Array<InputMaybe<Scalars['String']['input']>>>;
+  image_exists?: InputMaybe<Scalars['Boolean']['input']>;
+  locale?: InputMaybe<Scalars['String']['input']>;
+  locale_contains?: InputMaybe<Scalars['String']['input']>;
+  locale_exists?: InputMaybe<Scalars['Boolean']['input']>;
+  locale_in?: InputMaybe<Array<InputMaybe<Scalars['String']['input']>>>;
+  locale_not?: InputMaybe<Scalars['String']['input']>;
+  locale_not_contains?: InputMaybe<Scalars['String']['input']>;
+  locale_not_in?: InputMaybe<Array<InputMaybe<Scalars['String']['input']>>>;
+  slug?: InputMaybe<Scalars['String']['input']>;
+  slug_contains?: InputMaybe<Scalars['String']['input']>;
+  slug_exists?: InputMaybe<Scalars['Boolean']['input']>;
+  slug_in?: InputMaybe<Array<InputMaybe<Scalars['String']['input']>>>;
+  slug_not?: InputMaybe<Scalars['String']['input']>;
+  slug_not_contains?: InputMaybe<Scalars['String']['input']>;
+  slug_not_in?: InputMaybe<Array<InputMaybe<Scalars['String']['input']>>>;
+  sys?: InputMaybe<SysFilter>;
+  title?: InputMaybe<Scalars['String']['input']>;
+  title_contains?: InputMaybe<Scalars['String']['input']>;
+  title_exists?: InputMaybe<Scalars['Boolean']['input']>;
+  title_in?: InputMaybe<Array<InputMaybe<Scalars['String']['input']>>>;
+  title_not?: InputMaybe<Scalars['String']['input']>;
+  title_not_contains?: InputMaybe<Scalars['String']['input']>;
+  title_not_in?: InputMaybe<Array<InputMaybe<Scalars['String']['input']>>>;
+};
+
+export type BlogLinkingCollections = {
+  __typename?: 'BlogLinkingCollections';
+  entryCollection?: Maybe<EntryCollection>;
+};
+
+export type BlogLinkingCollectionsEntryCollectionArgs = {
+  limit?: InputMaybe<Scalars['Int']['input']>;
+  locale?: InputMaybe<Scalars['String']['input']>;
+  preview?: InputMaybe<Scalars['Boolean']['input']>;
+  skip?: InputMaybe<Scalars['Int']['input']>;
+};
+
+export enum BlogOrder {
+  DescriptionAsc = 'description_ASC',
+  DescriptionDesc = 'description_DESC',
+  GameAsc = 'game_ASC',
+  GameDesc = 'game_DESC',
+  LocaleAsc = 'locale_ASC',
+  LocaleDesc = 'locale_DESC',
+  SlugAsc = 'slug_ASC',
+  SlugDesc = 'slug_DESC',
+  SysFirstPublishedAtAsc = 'sys_firstPublishedAt_ASC',
+  SysFirstPublishedAtDesc = 'sys_firstPublishedAt_DESC',
+  SysIdAsc = 'sys_id_ASC',
+  SysIdDesc = 'sys_id_DESC',
+  SysPublishedAtAsc = 'sys_publishedAt_ASC',
+  SysPublishedAtDesc = 'sys_publishedAt_DESC',
+  SysPublishedVersionAsc = 'sys_publishedVersion_ASC',
+  SysPublishedVersionDesc = 'sys_publishedVersion_DESC',
+  TitleAsc = 'title_ASC',
+  TitleDesc = 'title_DESC',
 }
 
 export type ContentfulMetadata = {
@@ -487,182 +694,6 @@ export type ImageTransformOptions = {
   width?: InputMaybe<Scalars['Dimension']['input']>;
 };
 
-/** Multilingual blog page with title, body, image, author and other recommended posts [See type definition](https://app.contentful.com/spaces/yfg71skopev5/content_types/multilingualBlogPage) */
-export type MultilingualBlogPage = Entry &
-  _Node & {
-    __typename?: 'MultilingualBlogPage';
-    _id: Scalars['ID']['output'];
-    author?: Maybe<Author>;
-    body?: Maybe<MultilingualBlogPageBody>;
-    contentfulMetadata: ContentfulMetadata;
-    image?: Maybe<Asset>;
-    linkedFrom?: Maybe<MultilingualBlogPageLinkingCollections>;
-    recommendedPostsCollection?: Maybe<MultilingualBlogPageRecommendedPostsCollection>;
-    slug?: Maybe<Scalars['String']['output']>;
-    sys: Sys;
-    title?: Maybe<Scalars['String']['output']>;
-  };
-
-/** Multilingual blog page with title, body, image, author and other recommended posts [See type definition](https://app.contentful.com/spaces/yfg71skopev5/content_types/multilingualBlogPage) */
-export type MultilingualBlogPageAuthorArgs = {
-  locale?: InputMaybe<Scalars['String']['input']>;
-  preview?: InputMaybe<Scalars['Boolean']['input']>;
-  where?: InputMaybe<AuthorFilter>;
-};
-
-/** Multilingual blog page with title, body, image, author and other recommended posts [See type definition](https://app.contentful.com/spaces/yfg71skopev5/content_types/multilingualBlogPage) */
-export type MultilingualBlogPageBodyArgs = {
-  locale?: InputMaybe<Scalars['String']['input']>;
-};
-
-/** Multilingual blog page with title, body, image, author and other recommended posts [See type definition](https://app.contentful.com/spaces/yfg71skopev5/content_types/multilingualBlogPage) */
-export type MultilingualBlogPageImageArgs = {
-  locale?: InputMaybe<Scalars['String']['input']>;
-  preview?: InputMaybe<Scalars['Boolean']['input']>;
-};
-
-/** Multilingual blog page with title, body, image, author and other recommended posts [See type definition](https://app.contentful.com/spaces/yfg71skopev5/content_types/multilingualBlogPage) */
-export type MultilingualBlogPageLinkedFromArgs = {
-  allowedLocales?: InputMaybe<Array<InputMaybe<Scalars['String']['input']>>>;
-};
-
-/** Multilingual blog page with title, body, image, author and other recommended posts [See type definition](https://app.contentful.com/spaces/yfg71skopev5/content_types/multilingualBlogPage) */
-export type MultilingualBlogPageRecommendedPostsCollectionArgs = {
-  limit?: InputMaybe<Scalars['Int']['input']>;
-  locale?: InputMaybe<Scalars['String']['input']>;
-  preview?: InputMaybe<Scalars['Boolean']['input']>;
-  skip?: InputMaybe<Scalars['Int']['input']>;
-};
-
-/** Multilingual blog page with title, body, image, author and other recommended posts [See type definition](https://app.contentful.com/spaces/yfg71skopev5/content_types/multilingualBlogPage) */
-export type MultilingualBlogPageSlugArgs = {
-  locale?: InputMaybe<Scalars['String']['input']>;
-};
-
-/** Multilingual blog page with title, body, image, author and other recommended posts [See type definition](https://app.contentful.com/spaces/yfg71skopev5/content_types/multilingualBlogPage) */
-export type MultilingualBlogPageTitleArgs = {
-  locale?: InputMaybe<Scalars['String']['input']>;
-};
-
-export type MultilingualBlogPageBody = {
-  __typename?: 'MultilingualBlogPageBody';
-  json: Scalars['JSON']['output'];
-  links: MultilingualBlogPageBodyLinks;
-};
-
-export type MultilingualBlogPageBodyAssets = {
-  __typename?: 'MultilingualBlogPageBodyAssets';
-  block: Array<Maybe<Asset>>;
-  hyperlink: Array<Maybe<Asset>>;
-};
-
-export type MultilingualBlogPageBodyEntries = {
-  __typename?: 'MultilingualBlogPageBodyEntries';
-  block: Array<Maybe<Entry>>;
-  hyperlink: Array<Maybe<Entry>>;
-  inline: Array<Maybe<Entry>>;
-};
-
-export type MultilingualBlogPageBodyLinks = {
-  __typename?: 'MultilingualBlogPageBodyLinks';
-  assets: MultilingualBlogPageBodyAssets;
-  entries: MultilingualBlogPageBodyEntries;
-  resources: MultilingualBlogPageBodyResources;
-};
-
-export type MultilingualBlogPageBodyResources = {
-  __typename?: 'MultilingualBlogPageBodyResources';
-  block: Array<MultilingualBlogPageBodyResourcesBlock>;
-  hyperlink: Array<MultilingualBlogPageBodyResourcesHyperlink>;
-  inline: Array<MultilingualBlogPageBodyResourcesInline>;
-};
-
-export type MultilingualBlogPageBodyResourcesBlock = ResourceLink & {
-  __typename?: 'MultilingualBlogPageBodyResourcesBlock';
-  sys: ResourceSys;
-};
-
-export type MultilingualBlogPageBodyResourcesHyperlink = ResourceLink & {
-  __typename?: 'MultilingualBlogPageBodyResourcesHyperlink';
-  sys: ResourceSys;
-};
-
-export type MultilingualBlogPageBodyResourcesInline = ResourceLink & {
-  __typename?: 'MultilingualBlogPageBodyResourcesInline';
-  sys: ResourceSys;
-};
-
-export type MultilingualBlogPageCollection = {
-  __typename?: 'MultilingualBlogPageCollection';
-  items: Array<Maybe<MultilingualBlogPage>>;
-  limit: Scalars['Int']['output'];
-  skip: Scalars['Int']['output'];
-  total: Scalars['Int']['output'];
-};
-
-export type MultilingualBlogPageFilter = {
-  AND?: InputMaybe<Array<InputMaybe<MultilingualBlogPageFilter>>>;
-  OR?: InputMaybe<Array<InputMaybe<MultilingualBlogPageFilter>>>;
-  author?: InputMaybe<CfAuthorNestedFilter>;
-  author_exists?: InputMaybe<Scalars['Boolean']['input']>;
-  body_contains?: InputMaybe<Scalars['String']['input']>;
-  body_exists?: InputMaybe<Scalars['Boolean']['input']>;
-  body_not_contains?: InputMaybe<Scalars['String']['input']>;
-  contentfulMetadata?: InputMaybe<ContentfulMetadataFilter>;
-  image_exists?: InputMaybe<Scalars['Boolean']['input']>;
-  recommendedPostsCollection_exists?: InputMaybe<Scalars['Boolean']['input']>;
-  slug?: InputMaybe<Scalars['String']['input']>;
-  slug_contains?: InputMaybe<Scalars['String']['input']>;
-  slug_exists?: InputMaybe<Scalars['Boolean']['input']>;
-  slug_in?: InputMaybe<Array<InputMaybe<Scalars['String']['input']>>>;
-  slug_not?: InputMaybe<Scalars['String']['input']>;
-  slug_not_contains?: InputMaybe<Scalars['String']['input']>;
-  slug_not_in?: InputMaybe<Array<InputMaybe<Scalars['String']['input']>>>;
-  sys?: InputMaybe<SysFilter>;
-  title?: InputMaybe<Scalars['String']['input']>;
-  title_contains?: InputMaybe<Scalars['String']['input']>;
-  title_exists?: InputMaybe<Scalars['Boolean']['input']>;
-  title_in?: InputMaybe<Array<InputMaybe<Scalars['String']['input']>>>;
-  title_not?: InputMaybe<Scalars['String']['input']>;
-  title_not_contains?: InputMaybe<Scalars['String']['input']>;
-  title_not_in?: InputMaybe<Array<InputMaybe<Scalars['String']['input']>>>;
-};
-
-export type MultilingualBlogPageLinkingCollections = {
-  __typename?: 'MultilingualBlogPageLinkingCollections';
-  entryCollection?: Maybe<EntryCollection>;
-};
-
-export type MultilingualBlogPageLinkingCollectionsEntryCollectionArgs = {
-  limit?: InputMaybe<Scalars['Int']['input']>;
-  locale?: InputMaybe<Scalars['String']['input']>;
-  preview?: InputMaybe<Scalars['Boolean']['input']>;
-  skip?: InputMaybe<Scalars['Int']['input']>;
-};
-
-export enum MultilingualBlogPageOrder {
-  SlugAsc = 'slug_ASC',
-  SlugDesc = 'slug_DESC',
-  SysFirstPublishedAtAsc = 'sys_firstPublishedAt_ASC',
-  SysFirstPublishedAtDesc = 'sys_firstPublishedAt_DESC',
-  SysIdAsc = 'sys_id_ASC',
-  SysIdDesc = 'sys_id_DESC',
-  SysPublishedAtAsc = 'sys_publishedAt_ASC',
-  SysPublishedAtDesc = 'sys_publishedAt_DESC',
-  SysPublishedVersionAsc = 'sys_publishedVersion_ASC',
-  SysPublishedVersionDesc = 'sys_publishedVersion_DESC',
-  TitleAsc = 'title_ASC',
-  TitleDesc = 'title_DESC',
-}
-
-export type MultilingualBlogPageRecommendedPostsCollection = {
-  __typename?: 'MultilingualBlogPageRecommendedPostsCollection';
-  items: Array<Maybe<Entry>>;
-  limit: Scalars['Int']['output'];
-  skip: Scalars['Int']['output'];
-  total: Scalars['Int']['output'];
-};
-
 export type Query = {
   __typename?: 'Query';
   _node?: Maybe<_Node>;
@@ -671,9 +702,9 @@ export type Query = {
   assetCollection?: Maybe<AssetCollection>;
   author?: Maybe<Author>;
   authorCollection?: Maybe<AuthorCollection>;
+  blog?: Maybe<Blog>;
+  blogCollection?: Maybe<BlogCollection>;
   entryCollection?: Maybe<EntryCollection>;
-  multilingualBlogPage?: Maybe<MultilingualBlogPage>;
-  multilingualBlogPageCollection?: Maybe<MultilingualBlogPageCollection>;
 };
 
 export type Query_NodeArgs = {
@@ -718,6 +749,21 @@ export type QueryAuthorCollectionArgs = {
   where?: InputMaybe<AuthorFilter>;
 };
 
+export type QueryBlogArgs = {
+  id: Scalars['String']['input'];
+  locale?: InputMaybe<Scalars['String']['input']>;
+  preview?: InputMaybe<Scalars['Boolean']['input']>;
+};
+
+export type QueryBlogCollectionArgs = {
+  limit?: InputMaybe<Scalars['Int']['input']>;
+  locale?: InputMaybe<Scalars['String']['input']>;
+  order?: InputMaybe<Array<InputMaybe<BlogOrder>>>;
+  preview?: InputMaybe<Scalars['Boolean']['input']>;
+  skip?: InputMaybe<Scalars['Int']['input']>;
+  where?: InputMaybe<BlogFilter>;
+};
+
 export type QueryEntryCollectionArgs = {
   limit?: InputMaybe<Scalars['Int']['input']>;
   locale?: InputMaybe<Scalars['String']['input']>;
@@ -725,21 +771,6 @@ export type QueryEntryCollectionArgs = {
   preview?: InputMaybe<Scalars['Boolean']['input']>;
   skip?: InputMaybe<Scalars['Int']['input']>;
   where?: InputMaybe<EntryFilter>;
-};
-
-export type QueryMultilingualBlogPageArgs = {
-  id: Scalars['String']['input'];
-  locale?: InputMaybe<Scalars['String']['input']>;
-  preview?: InputMaybe<Scalars['Boolean']['input']>;
-};
-
-export type QueryMultilingualBlogPageCollectionArgs = {
-  limit?: InputMaybe<Scalars['Int']['input']>;
-  locale?: InputMaybe<Scalars['String']['input']>;
-  order?: InputMaybe<Array<InputMaybe<MultilingualBlogPageOrder>>>;
-  preview?: InputMaybe<Scalars['Boolean']['input']>;
-  skip?: InputMaybe<Scalars['Int']['input']>;
-  where?: InputMaybe<MultilingualBlogPageFilter>;
 };
 
 export type ResourceLink = {
@@ -831,26 +862,28 @@ export type CfAuthorNestedFilter = {
 
 export type GetBlogPostBySlugQueryVariables = Exact<{
   slug: Scalars['String']['input'];
-  locale?: InputMaybe<Scalars['String']['input']>;
   preview?: InputMaybe<Scalars['Boolean']['input']>;
+  locale: Scalars['String']['input'];
 }>;
 
 export type GetBlogPostBySlugQuery = {
   __typename?: 'Query';
-  multilingualBlogPageCollection?: {
-    __typename?: 'MultilingualBlogPageCollection';
+  blogCollection?: {
+    __typename?: 'BlogCollection';
     items: Array<{
-      __typename?: 'MultilingualBlogPage';
+      __typename?: 'Blog';
       title?: string | null;
+      description?: string | null;
       slug?: string | null;
+      locale?: string | null;
       sys: { __typename?: 'Sys'; id: string; firstPublishedAt?: any | null };
       body?: {
-        __typename?: 'MultilingualBlogPageBody';
+        __typename?: 'BlogBody';
         json: any;
         links: {
-          __typename?: 'MultilingualBlogPageBodyLinks';
+          __typename?: 'BlogBodyLinks';
           assets: {
-            __typename?: 'MultilingualBlogPageBodyAssets';
+            __typename?: 'BlogBodyAssets';
             block: Array<{
               __typename?: 'Asset';
               url?: string | null;
@@ -881,20 +914,6 @@ export type GetBlogPostBySlugQuery = {
           description?: string | null;
         } | null;
       } | null;
-      recommendedPostsCollection?: {
-        __typename?: 'MultilingualBlogPageRecommendedPostsCollection';
-        items: Array<
-          | { __typename?: 'Author' }
-          | {
-              __typename?: 'MultilingualBlogPage';
-              title?: string | null;
-              slug?: string | null;
-              sys: { __typename?: 'Sys'; id: string };
-              image?: { __typename?: 'Asset'; url?: string | null; title?: string | null } | null;
-            }
-          | null
-        >;
-      } | null;
     } | null>;
   } | null;
 };
@@ -902,17 +921,20 @@ export type GetBlogPostBySlugQuery = {
 export type GetBlogPostCollectionQueryVariables = Exact<{
   limit?: InputMaybe<Scalars['Int']['input']>;
   preview?: InputMaybe<Scalars['Boolean']['input']>;
-  locale?: InputMaybe<Scalars['String']['input']>;
+  locale: Scalars['String']['input'];
 }>;
 
 export type GetBlogPostCollectionQuery = {
   __typename?: 'Query';
-  multilingualBlogPageCollection?: {
-    __typename?: 'MultilingualBlogPageCollection';
+  blogCollection?: {
+    __typename?: 'BlogCollection';
     items: Array<{
-      __typename?: 'MultilingualBlogPage';
+      __typename?: 'Blog';
       title?: string | null;
+      description?: string | null;
       slug?: string | null;
+      locale?: string | null;
+      game?: string | null;
       sys: { __typename?: 'Sys'; id: string; firstPublishedAt?: any | null };
       image?: {
         __typename?: 'Asset';
@@ -922,15 +944,24 @@ export type GetBlogPostCollectionQuery = {
         height?: number | null;
         description?: string | null;
       } | null;
+      author?: {
+        __typename?: 'Author';
+        name?: string | null;
+        profileImage?: {
+          __typename?: 'Asset';
+          url?: string | null;
+          title?: string | null;
+          description?: string | null;
+        } | null;
+      } | null;
     } | null>;
   } | null;
 };
 
 export const GetBlogPostBySlugDocument = gql`
-  query GetBlogPostBySlug($slug: String!, $locale: String, $preview: Boolean) {
-    multilingualBlogPageCollection(
-      where: { slug: $slug }
-      locale: $locale
+  query GetBlogPostBySlug($slug: String!, $preview: Boolean, $locale: String!) {
+    blogCollection(
+      where: { slug: $slug, locale: $locale }
       preview: $preview
       limit: 1
       order: sys_firstPublishedAt_DESC
@@ -941,6 +972,7 @@ export const GetBlogPostBySlugDocument = gql`
           firstPublishedAt
         }
         title
+        description
         slug
         body {
           json
@@ -959,6 +991,7 @@ export const GetBlogPostBySlugDocument = gql`
             }
           }
         }
+        locale
         image {
           url
           title
@@ -974,31 +1007,16 @@ export const GetBlogPostBySlugDocument = gql`
             description
           }
         }
-        recommendedPostsCollection(limit: 3) {
-          items {
-            ... on MultilingualBlogPage {
-              sys {
-                id
-              }
-              title
-              slug
-              image {
-                url
-                title
-              }
-            }
-          }
-        }
       }
     }
   }
 `;
 export const GetBlogPostCollectionDocument = gql`
-  query GetBlogPostCollection($limit: Int, $preview: Boolean, $locale: String) {
-    multilingualBlogPageCollection(
+  query GetBlogPostCollection($limit: Int, $preview: Boolean, $locale: String!) {
+    blogCollection(
       limit: $limit
       preview: $preview
-      locale: $locale
+      where: { locale: $locale }
       order: sys_firstPublishedAt_DESC
     ) {
       items {
@@ -1007,13 +1025,24 @@ export const GetBlogPostCollectionDocument = gql`
           firstPublishedAt
         }
         title
+        description
         slug
+        locale
+        game
         image {
           url
           title
           width
           height
           description
+        }
+        author {
+          name
+          profileImage {
+            url
+            title
+            description
+          }
         }
       }
     }
@@ -1048,7 +1077,7 @@ export function getSdk(client: GraphQLClient, withWrapper: SdkFunctionWrapper = 
       );
     },
     GetBlogPostCollection(
-      variables?: GetBlogPostCollectionQueryVariables,
+      variables: GetBlogPostCollectionQueryVariables,
       requestHeaders?: GraphQLClientRequestHeaders
     ): Promise<GetBlogPostCollectionQuery> {
       return withWrapper(

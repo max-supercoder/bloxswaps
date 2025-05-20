@@ -1,5 +1,5 @@
-import { env } from '@web/env.mjs';
 import { createClient } from 'contentful';
+import { env } from '../../../env.mjs';
 
 const space = env.CONTENTFUL_SPACE_ID;
 const accessToken = env.CONTENTFUL_ACCESS_TOKEN;

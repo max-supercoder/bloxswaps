@@ -18,8 +18,8 @@
     "postbuild": "next-sitemap --config next-sitemap.config.js",
     "generate-sitemap": "next-sitemap --config next-sitemap.config.js",
     "scan": "cross-env NEXT_PUBLIC_REACT_SCAN=true next dev & npx react-scan@latest localhost:3000",
-    "gql:codegen": "graphql-codegen --config codegen.ts",
-    "gql:watch": "graphql-codegen --config codegen.ts --watch"
+    "gql:codegen": "graphql-codegen --config ./src/lib/contentful/graphql-codegen.ts",
+    "gql:watch": "graphql-codegen --config ./src/lib/contentful/graphql-codegen.ts --watch"
   },
   "dependencies": {
     "@bloxswaps/dto": "workspace:^",

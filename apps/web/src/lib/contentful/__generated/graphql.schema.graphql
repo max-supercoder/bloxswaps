@@ -100,18 +100,13 @@ type AssetLinkingCollections {
     preview: Boolean
     skip: Int = 0
   ): AuthorCollection
+  blogCollection(limit: Int = 100, locale: String, preview: Boolean, skip: Int = 0): BlogCollection
   entryCollection(
     limit: Int = 100
     locale: String
     preview: Boolean
     skip: Int = 0
   ): EntryCollection
-  multilingualBlogPageCollection(
-    limit: Int = 100
-    locale: String
-    preview: Boolean
-    skip: Int = 0
-  ): MultilingualBlogPageCollection
 }
 
 enum AssetOrder {
@@ -172,22 +167,28 @@ input AuthorFilter {
 }
 
 type AuthorLinkingCollections {
+  blogCollection(
+    limit: Int = 100
+    locale: String
+    order: [AuthorLinkingCollectionsBlogCollectionOrder]
+    preview: Boolean
+    skip: Int = 0
+  ): BlogCollection
   entryCollection(
     limit: Int = 100
     locale: String
     preview: Boolean
     skip: Int = 0
   ): EntryCollection
-  multilingualBlogPageCollection(
-    limit: Int = 100
-    locale: String
-    order: [AuthorLinkingCollectionsMultilingualBlogPageCollectionOrder]
-    preview: Boolean
-    skip: Int = 0
-  ): MultilingualBlogPageCollection
 }
 
-enum AuthorLinkingCollectionsMultilingualBlogPageCollectionOrder {
+enum AuthorLinkingCollectionsBlogCollectionOrder {
+  description_ASC
+  description_DESC
+  game_ASC
+  game_DESC
+  locale_ASC
+  locale_DESC
   slug_ASC
   slug_DESC
   sys_firstPublishedAt_ASC
@@ -213,6 +214,149 @@ enum AuthorOrder {
   sys_publishedAt_DESC
   sys_publishedVersion_ASC
   sys_publishedVersion_DESC
+}
+
+"""
+Multilingual blog page with title, body, image, author and other recommended posts [See type definition](https://app.contentful.com/spaces/yfg71skopev5/content_types/blog)
+"""
+type Blog implements Entry & _Node {
+  _id: ID!
+  author(locale: String, preview: Boolean, where: AuthorFilter): Author
+  body(locale: String): BlogBody
+  contentfulMetadata: ContentfulMetadata!
+  description(locale: String): String
+  game(locale: String): String
+  image(locale: String, preview: Boolean): Asset
+  linkedFrom(allowedLocales: [String]): BlogLinkingCollections
+  locale(locale: String): String
+  slug(locale: String): String
+  sys: Sys!
+  title(locale: String): String
+}
+
+type BlogBody {
+  json: JSON!
+  links: BlogBodyLinks!
+}
+
+type BlogBodyAssets {
+  block: [Asset]!
+  hyperlink: [Asset]!
+}
+
+type BlogBodyEntries {
+  block: [Entry]!
+  hyperlink: [Entry]!
+  inline: [Entry]!
+}
+
+type BlogBodyLinks {
+  assets: BlogBodyAssets!
+  entries: BlogBodyEntries!
+  resources: BlogBodyResources!
+}
+
+type BlogBodyResources {
+  block: [BlogBodyResourcesBlock!]!
+  hyperlink: [BlogBodyResourcesHyperlink!]!
+  inline: [BlogBodyResourcesInline!]!
+}
+
+type BlogBodyResourcesBlock implements ResourceLink {
+  sys: ResourceSys!
+}
+
+type BlogBodyResourcesHyperlink implements ResourceLink {
+  sys: ResourceSys!
+}
+
+type BlogBodyResourcesInline implements ResourceLink {
+  sys: ResourceSys!
+}
+
+type BlogCollection {
+  items: [Blog]!
+  limit: Int!
+  skip: Int!
+  total: Int!
+}
+
+input BlogFilter {
+  AND: [BlogFilter]
+  OR: [BlogFilter]
+  author: cfAuthorNestedFilter
+  author_exists: Boolean
+  body_contains: String
+  body_exists: Boolean
+  body_not_contains: String
+  contentfulMetadata: ContentfulMetadataFilter
+  description: String
+  description_contains: String
+  description_exists: Boolean
+  description_in: [String]
+  description_not: String
+  description_not_contains: String
+  description_not_in: [String]
+  game: String
+  game_contains: String
+  game_exists: Boolean
+  game_in: [String]
+  game_not: String
+  game_not_contains: String
+  game_not_in: [String]
+  image_exists: Boolean
+  locale: String
+  locale_contains: String
+  locale_exists: Boolean
+  locale_in: [String]
+  locale_not: String
+  locale_not_contains: String
+  locale_not_in: [String]
+  slug: String
+  slug_contains: String
+  slug_exists: Boolean
+  slug_in: [String]
+  slug_not: String
+  slug_not_contains: String
+  slug_not_in: [String]
+  sys: SysFilter
+  title: String
+  title_contains: String
+  title_exists: Boolean
+  title_in: [String]
+  title_not: String
+  title_not_contains: String
+  title_not_in: [String]
+}
+
+type BlogLinkingCollections {
+  entryCollection(
+    limit: Int = 100
+    locale: String
+    preview: Boolean
+    skip: Int = 0
+  ): EntryCollection
+}
+
+enum BlogOrder {
+  description_ASC
+  description_DESC
+  game_ASC
+  game_DESC
+  locale_ASC
+  locale_DESC
+  slug_ASC
+  slug_DESC
+  sys_firstPublishedAt_ASC
+  sys_firstPublishedAt_DESC
+  sys_id_ASC
+  sys_id_DESC
+  sys_publishedAt_ASC
+  sys_publishedAt_DESC
+  sys_publishedVersion_ASC
+  sys_publishedVersion_DESC
+  title_ASC
+  title_DESC
 }
 
 type ContentfulMetadata {
@@ -482,133 +626,6 @@ The `JSON` scalar type represents JSON values as specified by [ECMA-404](http://
 scalar JSON
 
 """
-Multilingual blog page with title, body, image, author and other recommended posts [See type definition](https://app.contentful.com/spaces/yfg71skopev5/content_types/multilingualBlogPage)
-"""
-type MultilingualBlogPage implements Entry & _Node {
-  _id: ID!
-  author(locale: String, preview: Boolean, where: AuthorFilter): Author
-  body(locale: String): MultilingualBlogPageBody
-  contentfulMetadata: ContentfulMetadata!
-  image(locale: String, preview: Boolean): Asset
-  linkedFrom(allowedLocales: [String]): MultilingualBlogPageLinkingCollections
-  recommendedPostsCollection(
-    limit: Int = 100
-    locale: String
-    preview: Boolean
-    skip: Int = 0
-  ): MultilingualBlogPageRecommendedPostsCollection
-  slug(locale: String): String
-  sys: Sys!
-  title(locale: String): String
-}
-
-type MultilingualBlogPageBody {
-  json: JSON!
-  links: MultilingualBlogPageBodyLinks!
-}
-
-type MultilingualBlogPageBodyAssets {
-  block: [Asset]!
-  hyperlink: [Asset]!
-}
-
-type MultilingualBlogPageBodyEntries {
-  block: [Entry]!
-  hyperlink: [Entry]!
-  inline: [Entry]!
-}
-
-type MultilingualBlogPageBodyLinks {
-  assets: MultilingualBlogPageBodyAssets!
-  entries: MultilingualBlogPageBodyEntries!
-  resources: MultilingualBlogPageBodyResources!
-}
-
-type MultilingualBlogPageBodyResources {
-  block: [MultilingualBlogPageBodyResourcesBlock!]!
-  hyperlink: [MultilingualBlogPageBodyResourcesHyperlink!]!
-  inline: [MultilingualBlogPageBodyResourcesInline!]!
-}
-
-type MultilingualBlogPageBodyResourcesBlock implements ResourceLink {
-  sys: ResourceSys!
-}
-
-type MultilingualBlogPageBodyResourcesHyperlink implements ResourceLink {
-  sys: ResourceSys!
-}
-
-type MultilingualBlogPageBodyResourcesInline implements ResourceLink {
-  sys: ResourceSys!
-}
-
-type MultilingualBlogPageCollection {
-  items: [MultilingualBlogPage]!
-  limit: Int!
-  skip: Int!
-  total: Int!
-}
-
-input MultilingualBlogPageFilter {
-  AND: [MultilingualBlogPageFilter]
-  OR: [MultilingualBlogPageFilter]
-  author: cfAuthorNestedFilter
-  author_exists: Boolean
-  body_contains: String
-  body_exists: Boolean
-  body_not_contains: String
-  contentfulMetadata: ContentfulMetadataFilter
-  image_exists: Boolean
-  recommendedPostsCollection_exists: Boolean
-  slug: String
-  slug_contains: String
-  slug_exists: Boolean
-  slug_in: [String]
-  slug_not: String
-  slug_not_contains: String
-  slug_not_in: [String]
-  sys: SysFilter
-  title: String
-  title_contains: String
-  title_exists: Boolean
-  title_in: [String]
-  title_not: String
-  title_not_contains: String
-  title_not_in: [String]
-}
-
-type MultilingualBlogPageLinkingCollections {
-  entryCollection(
-    limit: Int = 100
-    locale: String
-    preview: Boolean
-    skip: Int = 0
-  ): EntryCollection
-}
-
-enum MultilingualBlogPageOrder {
-  slug_ASC
-  slug_DESC
-  sys_firstPublishedAt_ASC
-  sys_firstPublishedAt_DESC
-  sys_id_ASC
-  sys_id_DESC
-  sys_publishedAt_ASC
-  sys_publishedAt_DESC
-  sys_publishedVersion_ASC
-  sys_publishedVersion_DESC
-  title_ASC
-  title_DESC
-}
-
-type MultilingualBlogPageRecommendedPostsCollection {
-  items: [Entry]!
-  limit: Int!
-  skip: Int!
-  total: Int!
-}
-
-"""
 The 'Quality' type represents quality as whole numeric values between `1` and `100`.
 """
 scalar Quality
@@ -634,6 +651,15 @@ type Query {
     skip: Int = 0
     where: AuthorFilter
   ): AuthorCollection
+  blog(id: String!, locale: String, preview: Boolean): Blog
+  blogCollection(
+    limit: Int = 100
+    locale: String
+    order: [BlogOrder]
+    preview: Boolean
+    skip: Int = 0
+    where: BlogFilter
+  ): BlogCollection
   entryCollection(
     limit: Int = 100
     locale: String
@@ -642,15 +668,6 @@ type Query {
     skip: Int = 0
     where: EntryFilter
   ): EntryCollection
-  multilingualBlogPage(id: String!, locale: String, preview: Boolean): MultilingualBlogPage
-  multilingualBlogPageCollection(
-    limit: Int = 100
-    locale: String
-    order: [MultilingualBlogPageOrder]
-    preview: Boolean
-    skip: Int = 0
-    where: MultilingualBlogPageFilter
-  ): MultilingualBlogPageCollection
 }
 
 interface ResourceLink {

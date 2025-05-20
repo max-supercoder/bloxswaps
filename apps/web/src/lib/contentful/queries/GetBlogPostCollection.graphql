@@ -1,8 +1,8 @@
-query GetBlogPostCollection($limit: Int, $preview: Boolean, $locale: String) {
-  multilingualBlogPageCollection(
+query GetBlogPostCollection($limit: Int, $preview: Boolean, $locale: String!) {
+  blogCollection(
     limit: $limit
     preview: $preview
-    locale: $locale
+    where: { locale: $locale }
     order: sys_firstPublishedAt_DESC
   ) {
     items {
@@ -11,13 +11,24 @@ query GetBlogPostCollection($limit: Int, $preview: Boolean, $locale: String) {
         firstPublishedAt
       }
       title
+      description
       slug
+      locale
+      game
       image {
         url
         title
         width
         height
         description
+      }
+      author {
+        name
+        profileImage {
+          url
+          title
+          description
+        }
       }
       # If you have an 'excerpt' field in Contentful for MultilingualBlogPage, add it here.
       # excerpt
