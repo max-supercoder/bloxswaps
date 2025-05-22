@@ -187,7 +187,7 @@ export default async function BlogIndexPage({ params, searchParams }: BlogIndexP
       <div className="min-h-screen bg-dark -mt-16 py-24">
         <div className="container mx-auto px-4 sm:px-6">
           {/* Header section with enhanced visuals */}
-          <div className="relative mb-20">
+          <div className="relative mb-16">
             <div className="absolute inset-0 bg-custom-radial opacity-30 z-0" />
             <div className="relative z-10 max-w-4xl mx-auto text-center">
               <h1 className="text-4xl md:text-5xl lg:text-6xl font-bold text-center text-white mb-6 leading-tight">
@@ -208,67 +208,137 @@ export default async function BlogIndexPage({ params, searchParams }: BlogIndexP
             <div className="flex flex-col space-y-16">
               {/* Featured post (most recent) */}
               {featuredPost && (
-                <div className="w-full max-w-4xl mx-auto">
-                  <h2 className="text-2xl font-bold text-white mb-6 pb-2 border-b border-blueGrey/20 text-center">
+                <div className="w-full max-w-6xl mx-auto">
+                  <h2 className="text-2xl font-bold text-white mb-8 pb-2 border-b border-blueGrey/20">
                     Latest <span className="text-primary-500">Post</span>
                   </h2>
-                  <Link className="block group" href={`/${locale}/blog/${featuredPost.slug}`}>
-                    <article className="overflow-hidden rounded-xl transition-all duration-300 group-hover:translate-y-[-4px] shadow-lg group-hover:shadow-[0_8px_30px_rgba(234,56,77,0.2)]">
-                      {/* Featured post image with overlay content */}
-                      <div className="relative aspect-[16/9] w-full">
+                  <div className="bg-dark-blue-two rounded-xl overflow-hidden border border-blueGrey/10 hover:border-primary-500/20 transition-all duration-300 shadow-lg hover:shadow-[0_0_20px_rgba(234,56,77,0.15)]">
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-0">
+                      {/* Featured image */}
+                      <div className="relative h-64 md:h-full">
                         {featuredPost.image?.url ? (
-                          <Image
-                            fill
-                            priority
-                            alt={featuredPost.image.title || featuredPost.title || ''}
-                            className="object-cover transition-transform duration-700 group-hover:scale-105"
-                            sizes="(max-width: 1200px) 100vw, 1200px"
-                            src={featuredPost.image.url}
-                          />
+                          <Link
+                            className="block h-full"
+                            href={`/${locale}/blog/${featuredPost.slug}`}
+                          >
+                            <div className="relative w-full h-full group overflow-hidden">
+                              <Image
+                                fill
+                                priority
+                                alt={featuredPost.image.title || featuredPost.title || ''}
+                                className="object-cover transition-transform duration-700 group-hover:scale-105"
+                                sizes="(max-width: 768px) 100vw, 50vw"
+                                src={featuredPost.image.url}
+                              />
+                              <div className="absolute inset-0 bg-gradient-to-t from-black to-transparent opacity-60" />
+                            </div>
+                          </Link>
                         ) : (
                           <div className="absolute inset-0 bg-dark-blue-two" />
                         )}
-
-                        {/* Gradient overlay */}
-                        <div className="absolute inset-0 bg-gradient-to-t from-black to-transparent opacity-80" />
-
-                        {/* Content overlay */}
-                        <div className="absolute inset-0 flex flex-col justify-end p-8 text-center">
-                          <div className="max-w-2xl mx-auto">
-                            {featuredPost.sys.firstPublishedAt && (
-                              <p className="text-sm text-primary-400 mb-3 font-medium flex items-center justify-center">
-                                <time dateTime={String(featuredPost.sys.firstPublishedAt)}>
-                                  {new Date(featuredPost.sys.firstPublishedAt).toLocaleDateString(
-                                    locale,
-                                    {
-                                      year: 'numeric',
-                                      month: 'long',
-                                      day: 'numeric',
-                                    }
-                                  )}
-                                </time>
-                              </p>
-                            )}
-
-                            <h3 className="text-2xl md:text-3xl font-bold mb-4 text-white group-hover:text-primary-400 transition-colors duration-300 leading-tight">
-                              {featuredPost.title}
-                            </h3>
-
-                            <div className="inline-block mt-3 px-5 py-2 rounded-lg bg-primary-500/30 text-white group-hover:bg-primary-500 transition-all duration-300 text-sm font-medium">
-                              Read article
-                            </div>
-                          </div>
-                        </div>
                       </div>
-                    </article>
-                  </Link>
+
+                      {/* Content side */}
+                      <div className="p-6 md:p-8 flex flex-col">
+                        {/* Category badge if available */}
+                        {featuredPost.category &&
+                          'title' in featuredPost.category &&
+                          featuredPost.category.title && (
+                            <div className="mb-4">
+                              <span className="px-3 py-1 bg-primary-500/20 text-primary-400 text-xs uppercase tracking-wider rounded-full font-medium">
+                                {featuredPost.category.title}
+                              </span>
+                            </div>
+                          )}
+
+                        {/* Date and author */}
+                        <div className="flex items-center mb-4 text-sm text-white/60">
+                          {featuredPost.sys.firstPublishedAt && (
+                            <p className="flex items-center mr-4">
+                              <svg
+                                className="w-4 h-4 mr-2 text-primary-500"
+                                fill="none"
+                                stroke="currentColor"
+                                viewBox="0 0 24 24"
+                              >
+                                <path
+                                  d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"
+                                  strokeLinecap="round"
+                                  strokeLinejoin="round"
+                                  strokeWidth={2}
+                                />
+                              </svg>
+                              <time dateTime={String(featuredPost.sys.firstPublishedAt)}>
+                                {new Date(featuredPost.sys.firstPublishedAt).toLocaleDateString(
+                                  locale,
+                                  {
+                                    year: 'numeric',
+                                    month: 'long',
+                                    day: 'numeric',
+                                  }
+                                )}
+                              </time>
+                            </p>
+                          )}
+
+                          {featuredPost.author?.name && (
+                            <p className="flex items-center">
+                              {featuredPost.author.profileImage?.url && (
+                                <span className="w-6 h-6 rounded-full overflow-hidden border border-primary-500/30 mr-2 flex-shrink-0">
+                                  <Image
+                                    alt={featuredPost.author.name}
+                                    className="object-cover w-full h-full"
+                                    height={24}
+                                    src={featuredPost.author.profileImage.url}
+                                    width={24}
+                                  />
+                                </span>
+                              )}
+                              <span className="text-white/80">By {featuredPost.author.name}</span>
+                            </p>
+                          )}
+                        </div>
+
+                        <Link className="block group" href={`/${locale}/blog/${featuredPost.slug}`}>
+                          <h3 className="text-2xl md:text-3xl font-bold mb-4 text-white group-hover:text-primary-400 transition-colors duration-300">
+                            {featuredPost.title}
+                          </h3>
+
+                          {featuredPost.description && (
+                            <p className="text-white/70 mb-6 line-clamp-3">
+                              {featuredPost.description}
+                            </p>
+                          )}
+
+                          <div className="mt-auto">
+                            <span className="inline-flex items-center text-primary-500 font-medium group-hover:text-primary-400 transition-all duration-300">
+                              Read article
+                              <svg
+                                className="w-4 h-4 ml-2 transition-transform duration-300 group-hover:translate-x-1"
+                                fill="none"
+                                stroke="currentColor"
+                                viewBox="0 0 24 24"
+                              >
+                                <path
+                                  d="M14 5l7 7m0 0l-7 7m7-7H3"
+                                  strokeLinecap="round"
+                                  strokeLinejoin="round"
+                                  strokeWidth={2}
+                                />
+                              </svg>
+                            </span>
+                          </div>
+                        </Link>
+                      </div>
+                    </div>
+                  </div>
                 </div>
               )}
 
               {/* Grid of other posts */}
               {gridPosts.length > 0 && (
-                <div className="w-full">
-                  <h2 className="text-2xl font-bold text-white mb-8 pb-2 border-b border-blueGrey/20 text-center">
+                <div className="w-full max-w-6xl mx-auto">
+                  <h2 className="text-2xl font-bold text-white mb-8 pb-2 border-b border-blueGrey/20">
                     More <span className="text-primary-500">Articles</span>
                   </h2>
                   <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 max-w-6xl mx-auto">
