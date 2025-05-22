@@ -10,10 +10,10 @@ const defaultSEO: Metadata = {
     title: process.env.NEXT_PUBLIC_SITE_TITLE,
     siteName: process.env.NEXT_PUBLIC_SITE_NAME,
     description: process.env.NEXT_PUBLIC_SITE_DESCRIPTION,
-    locale: 'en_IE',
+    locale: 'en_US',
     images: [
       {
-        url: '', //todo: add logo
+        url: '/og.jpg',
         alt: 'bloxswaps Logo',
       },
     ],
