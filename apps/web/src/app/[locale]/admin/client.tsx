@@ -37,7 +37,7 @@ export type TradeWithItemDetails = Prisma.TradeGetPayload<{
 }>;
 
 export default function AdminClient() {
-  const { user, isAuthenticated } = useAuthStore();
+  const { user, isAuthenticated, isLoading: isAuthLoading } = useAuthStore();
   const router = useRouter();
 
   // State variables
@@ -85,9 +85,18 @@ export default function AdminClient() {
     }
   }, [activeMainTab, activeTradeTab]);
 
+  // Auth check with a workaround for hydration issues
   useEffect(() => {
-    if (!isAuthenticated || !user?.roles.includes('ADMIN')) {
-      return router.push('/trade');
+    // Only run client-side to avoid hydration mismatch
+    if (typeof window !== 'undefined') {
+      // Wait briefly to ensure auth state is loaded
+      const timer = setTimeout(() => {
+        if (!isAuthenticated || !user?.roles.includes('ADMIN')) {
+          router.push('/trade');
+        }
+      }, 100);
+
+      return () => clearTimeout(timer);
     }
   }, [isAuthenticated, user, router]);
 
@@ -433,75 +442,79 @@ export default function AdminClient() {
   } as const;
 
   return (
-    <div className="flex flex-col md:flex-row h-screen bg-[#030304] overflow-hidden bg-transparent">
-      {/* Floating draggable button */}
-      <motion.div
-        ref={constraintsRef}
-        className="h-3/4 w-screen fixed mt-16 z-10 md:hidden pointer-events-none"
-      >
+    !isAuthLoading && (
+      <div className="flex flex-col md:flex-row h-screen bg-[#030304] overflow-hidden bg-transparent">
+        {/* Floating draggable button */}
         <motion.div
-          drag
-          className="bg-btn-grad border-2 border-accent"
-          dragConstraints={constraintsRef}
-          dragElastic={0.1}
-          style={buttonStyles}
-          onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+          ref={constraintsRef}
+          className="h-3/4 w-screen fixed mt-16 z-10 md:hidden pointer-events-none"
         >
-          {mobileMenuOpen ? <X color="#fff" size={24} /> : <Menu color="#fff" size={24} />}
+          <motion.div
+            drag
+            className="bg-btn-grad border-2 border-accent"
+            dragConstraints={constraintsRef}
+            dragElastic={0.1}
+            style={buttonStyles}
+            onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+          >
+            {mobileMenuOpen ? <X color="#fff" size={24} /> : <Menu color="#fff" size={24} />}
+          </motion.div>
         </motion.div>
-      </motion.div>
 
-      {/* Mobile menu overlay */}
-      {mobileMenuOpen && (
+        {/* Mobile menu overlay */}
+        {mobileMenuOpen && (
+          <div
+            className="md:hidden fixed inset-0 bg-black/50 z-40"
+            onClick={() => setMobileMenuOpen(false)}
+          />
+        )}
+
+        {/* Sidebar - hidden on mobile unless menu is open */}
         <div
-          className="md:hidden fixed inset-0 bg-black/50 z-40"
-          onClick={() => setMobileMenuOpen(false)}
-        />
-      )}
-
-      {/* Sidebar - hidden on mobile unless menu is open */}
-      <div
-        className={`
+          className={`
         ${mobileMenuOpen ? 'translate-x-0' : '-translate-x-full'} 
         md:translate-x-0 fixed md:relative z-40 transition-transform duration-300 ease-in-out
         h-screen bg-[#0A0A0B] border-r border-[#1A1A1D]/30
       `}
-      >
-        <Sidebar
-          activeTab={activeMainTab}
-          collapsed={sidebarCollapsed}
-          items={mainNavItems}
-          onTabChange={(tab) => handleMobileTabChange(tab as MainTab)}
-          onToggleCollapse={() => setSidebarCollapsed(!sidebarCollapsed)}
-        />
-      </div>
+        >
+          <Sidebar
+            activeTab={activeMainTab}
+            collapsed={sidebarCollapsed}
+            items={mainNavItems}
+            onTabChange={(tab) => handleMobileTabChange(tab as MainTab)}
+            onToggleCollapse={() => setSidebarCollapsed(!sidebarCollapsed)}
+          />
+        </div>
 
-      {/* Main content */}
-      <div className="flex-1 overflow-auto h-screen md:h-auto">
-        <div className="p-3 md:p-5">
-          <div className="mb-4 md:mb-6 bg-[#0A0A0B] p-3 md:p-4 rounded-lg border border-[#1A1A1D]/30">
-            <div className="flex items-center">
-              <div className="bg-accent/20 p-2 md:p-2.5 rounded-md mr-3 text-accent">
-                {mainNavItems.find((item) => item.key === activeMainTab)?.icon}
-              </div>
-              <div>
-                <h1 className="text-lg md:text-xl font-bold text-white">
-                  {mainNavItems.find((item) => item.key === activeMainTab)?.label}
-                </h1>
-                <p className="text-gray-400 text-xs mt-0.5 md:mt-1">
-                  {activeMainTab === MainTab.TRADES &&
-                    'Manage and view trade activity on the platform'}
-                  {activeMainTab === MainTab.USERS && 'Find users and manage their account details'}
-                  {activeMainTab === MainTab.SYSTEM && 'Control bot settings and system operations'}
-                </p>
+        {/* Main content */}
+        <div className="flex-1 overflow-auto h-screen md:h-auto">
+          <div className="p-3 md:p-5">
+            <div className="mb-4 md:mb-6 bg-[#0A0A0B] p-3 md:p-4 rounded-lg border border-[#1A1A1D]/30">
+              <div className="flex items-center">
+                <div className="bg-accent/20 p-2 md:p-2.5 rounded-md mr-3 text-accent">
+                  {mainNavItems.find((item) => item.key === activeMainTab)?.icon}
+                </div>
+                <div>
+                  <h1 className="text-lg md:text-xl font-bold text-white">
+                    {mainNavItems.find((item) => item.key === activeMainTab)?.label}
+                  </h1>
+                  <p className="text-gray-400 text-xs mt-0.5 md:mt-1">
+                    {activeMainTab === MainTab.TRADES &&
+                      'Manage and view trade activity on the platform'}
+                    {activeMainTab === MainTab.USERS &&
+                      'Find users and manage their account details'}
+                    {activeMainTab === MainTab.SYSTEM &&
+                      'Control bot settings and system operations'}
+                  </p>
+                </div>
               </div>
             </div>
-          </div>
 
-          {/* Tab content with proper spacing */}
-          <div className="space-y-4">{getCurrentContent()}</div>
+            {/* Tab content with proper spacing */}
+            <div className="space-y-4">{getCurrentContent()}</div>
+          </div>
         </div>
       </div>
-    </div>
+    )
   );
 }
