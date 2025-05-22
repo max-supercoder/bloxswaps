@@ -1,10 +1,5 @@
-import type { Metadata } from 'next';
+'use server';
 import AdminClient from './client';
-
-export const metadata: Metadata = {
-  title: 'Admin Dashboard',
-  description: 'Admin dashboard for BloxSwaps',
-};
 
 // Force dynamic rendering for this page
 export const dynamic = 'force-dynamic';
