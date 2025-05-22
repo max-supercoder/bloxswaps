@@ -35,6 +35,7 @@ interface RichTextProps {
       // inline?: unknown[]; // If you use inline entries
     };
   };
+  options?: Partial<Options>;
 }
 
 function getAsset(id: string, links?: RichTextProps['links']): AssetLink | undefined {
@@ -202,10 +203,26 @@ const defaultOptions = (links?: RichTextProps['links']): Options => ({
   },
 });
 
-export const ContentfulRichText: React.FC<RichTextProps> = ({ json, links }) => {
+export const ContentfulRichText: React.FC<RichTextProps> = ({ json, links, options }) => {
   if (!json) {
     return null;
   }
-  console.log(json);
-  return <>{documentToReactComponents(json, defaultOptions(links))}</>;
+
+  // Merge default options with custom options
+  const mergedOptions = options
+    ? {
+        ...defaultOptions(links),
+        ...options,
+        renderNode: {
+          ...defaultOptions(links).renderNode,
+          ...(options.renderNode || {}),
+        },
+        renderMark: {
+          ...defaultOptions(links).renderMark,
+          ...(options.renderMark || {}),
+        },
+      }
+    : defaultOptions(links);
+
+  return <>{documentToReactComponents(json, mergedOptions)}</>;
 };

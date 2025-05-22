@@ -3,6 +3,7 @@ import { routing } from '@web/src/i18n/routing';
 import { GetBlogPostBySlugQuery } from '@web/src/lib/contentful/__generated/sdk'; // For typing the post
 import { getContentfulClient } from '@web/src/lib/contentful/contentfulClient';
 // Assuming your seo utils are here
+import { BLOCKS } from '@contentful/rich-text-types';
 import env from '@web/env.mjs';
 import { Breadcrumbs } from '@web/src/components/Breadcrumbs';
 import { Metadata } from 'next';
@@ -231,6 +232,174 @@ export async function generateStaticParams() {
   return staticParams;
 }
 
+// Function to extract headings from Contentful rich text
+function extractHeadings(richTextJson: any) {
+  const headings: { id: string; text: string; level: number }[] = [];
+
+  if (!richTextJson || !richTextJson.content) {
+    return headings;
+  }
+
+  // Recursively process content nodes
+  const processNode = (node: any, level = 0) => {
+    // Check if node is a heading (h1-h6)
+    if (node.nodeType.startsWith('heading-')) {
+      const headingLevel = parseInt(node.nodeType.split('-')[1]);
+      const text = node.content?.[0]?.value || '';
+      // Create ID from heading text (slug-like format)
+      const id = text
+        .toLowerCase()
+        .replace(/[^\w\s]/g, '')
+        .replace(/\s+/g, '-');
+
+      headings.push({ id, text, level: headingLevel });
+    }
+
+    // Process child nodes
+    if (node.content && Array.isArray(node.content)) {
+      node.content.forEach((childNode: any) => processNode(childNode, level + 1));
+    }
+  };
+
+  // Process all top-level nodes
+  richTextJson.content.forEach((node: any) => processNode(node));
+
+  return headings;
+}
+
+// Helper function to check if locale is RTL
+function isRTL(locale: string): boolean {
+  // Common RTL languages
+  const rtlLocales = ['ar', 'he', 'fa', 'ur'];
+  return rtlLocales.includes(locale);
+}
+
+// Table of Contents component
+function TableOfContents({
+  headings,
+  locale,
+}: {
+  headings: { id: string; text: string; level: number }[];
+  locale: string;
+}) {
+  if (headings.length === 0) {
+    return null;
+  }
+
+  const rtl = isRTL(locale);
+
+  // Function to get the proper padding class based on heading level and direction
+  const getPaddingClass = (level: number) => {
+    const padding =
+      {
+        1: 0,
+        2: 3,
+        3: 6,
+        4: 9,
+        5: 12,
+        6: 16,
+      }[level] || 0;
+
+    return rtl ? `pr-${padding}` : `pl-${padding}`;
+  };
+
+  return (
+    <div className="hidden lg:block bg-dark-blue-two border border-blueGrey/10 rounded-xl p-6 max-h-[calc(100vh-10rem)] overflow-y-auto">
+      <h3 className="text-xl font-bold mb-4 text-white">{rtl ? 'المحتويات' : 'Contents'}</h3>
+      <ul className={`space-y-2 ${rtl ? 'text-right' : 'text-left'}`}>
+        {headings.map((heading) => (
+          <li key={heading.id} className={`${getPaddingClass(heading.level)}`}>
+            <a
+              className="text-white/70 hover:text-primary-400 transition-colors block py-1 text-sm font-medium"
+              href={`#${heading.id}`}
+            >
+              {heading.text}
+            </a>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
+// Custom renderer for headings that adds IDs for scrolling
+const richTextOptions = {
+  renderNode: {
+    [BLOCKS.HEADING_1]: (node: any, children: any) => {
+      const text = node.content?.[0]?.value || '';
+      const id = text
+        .toLowerCase()
+        .replace(/[^\w\s]/g, '')
+        .replace(/\s+/g, '-');
+      return (
+        <h1 className="scroll-mt-24" id={id}>
+          {children}
+        </h1>
+      );
+    },
+    [BLOCKS.HEADING_2]: (node: any, children: any) => {
+      const text = node.content?.[0]?.value || '';
+      const id = text
+        .toLowerCase()
+        .replace(/[^\w\s]/g, '')
+        .replace(/\s+/g, '-');
+      return (
+        <h2 className="scroll-mt-24" id={id}>
+          {children}
+        </h2>
+      );
+    },
+    [BLOCKS.HEADING_3]: (node: any, children: any) => {
+      const text = node.content?.[0]?.value || '';
+      const id = text
+        .toLowerCase()
+        .replace(/[^\w\s]/g, '')
+        .replace(/\s+/g, '-');
+      return (
+        <h3 className="scroll-mt-24" id={id}>
+          {children}
+        </h3>
+      );
+    },
+    [BLOCKS.HEADING_4]: (node: any, children: any) => {
+      const text = node.content?.[0]?.value || '';
+      const id = text
+        .toLowerCase()
+        .replace(/[^\w\s]/g, '')
+        .replace(/\s+/g, '-');
+      return (
+        <h4 className="scroll-mt-24" id={id}>
+          {children}
+        </h4>
+      );
+    },
+    [BLOCKS.HEADING_5]: (node: any, children: any) => {
+      const text = node.content?.[0]?.value || '';
+      const id = text
+        .toLowerCase()
+        .replace(/[^\w\s]/g, '')
+        .replace(/\s+/g, '-');
+      return (
+        <h5 className="scroll-mt-24" id={id}>
+          {children}
+        </h5>
+      );
+    },
+    [BLOCKS.HEADING_6]: (node: any, children: any) => {
+      const text = node.content?.[0]?.value || '';
+      const id = text
+        .toLowerCase()
+        .replace(/[^\w\s]/g, '')
+        .replace(/\s+/g, '-');
+      return (
+        <h6 className="scroll-mt-24" id={id}>
+          {children}
+        </h6>
+      );
+    },
+  },
+};
+
 export default async function BlogPostPage({ params, searchParams }: BlogPostPageProps) {
   const { slug, locale } = await params;
   const sp = (await searchParams) || {};
@@ -248,6 +417,9 @@ export default async function BlogPostPage({ params, searchParams }: BlogPostPag
 
   const latestPosts = await getLatestPosts(locale, slug, isPreview);
   const { title, sys, image, body, author, slug: postSlugFromData, category } = post;
+
+  // Extract headings for the table of contents
+  const headings = body?.json ? extractHeadings(body.json) : [];
 
   // Generate JSON-LD structured data
   const jsonLd = {
@@ -295,7 +467,7 @@ export default async function BlogPostPage({ params, searchParams }: BlogPostPag
       <div className="container mx-auto px-4 sm:px-6 relative">
         <div className="absolute inset-0 bg-custom-radial opacity-10 pointer-events-none" />
 
-        <article className="relative z-10 max-w-4xl mx-auto">
+        <article className="relative z-10 max-w-6xl mx-auto">
           {/* Structured Data */}
           <script
             dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
@@ -339,7 +511,7 @@ export default async function BlogPostPage({ params, searchParams }: BlogPostPag
             </div>
           )}
 
-          <div className="bg-dark-blue-two border border-blueGrey/10 rounded-xl overflow-hidden shadow-lg">
+          <div className="bg-dark-blue-two border border-blueGrey/10 rounded-xl shadow-lg">
             <div className="p-6 md:p-10">
               <h1 className="text-3xl md:text-4xl lg:text-5xl font-bold mb-6 text-white leading-tight">
                 {title}
@@ -388,18 +560,31 @@ export default async function BlogPostPage({ params, searchParams }: BlogPostPag
                 )}
               </div>
 
-              {body?.json && (
-                <div className="prose-lg max-w-none mx-auto">
-                  <ContentfulRichText
-                    json={body.json}
-                    links={{
-                      assets: {
-                        block: body.links?.assets?.block?.filter(Boolean) as any,
-                      },
-                    }}
-                  />
+              <div className="grid grid-cols-1 lg:grid-cols-4 gap-10">
+                {/* Main Content */}
+                <div
+                  className={`lg:col-span-${isRTL(locale) ? '3 lg:order-2' : '3'} prose-lg max-w-none`}
+                >
+                  {body?.json && (
+                    <ContentfulRichText
+                      json={body.json}
+                      links={{
+                        assets: {
+                          block: body.links?.assets?.block?.filter(Boolean) as any,
+                        },
+                      }}
+                      options={richTextOptions}
+                    />
+                  )}
                 </div>
-              )}
+
+                {/* Sidebar with Table of Contents */}
+                <div className={`${isRTL(locale) ? 'lg:order-1' : ''} h-full`}>
+                  <div className="lg:sticky lg:top-24">
+                    {headings.length > 0 && <TableOfContents headings={headings} locale={locale} />}
+                  </div>
+                </div>
+              </div>
             </div>
           </div>
         </article>
