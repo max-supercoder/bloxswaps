@@ -13,7 +13,7 @@ const defaultSEO: Metadata = {
     locale: 'en_US',
     images: [
       {
-        url: '/og.jpg',
+        url: '/images/og.jpg',
         alt: 'bloxswaps Logo',
       },
     ],
