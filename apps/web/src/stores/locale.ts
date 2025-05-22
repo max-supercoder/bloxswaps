@@ -1,7 +1,7 @@
+import ENGLISH_ONLY_ROUTES from '@web/data/englishOnlyRoutes';
 import { Locale } from '@web/src/i18n/request';
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
-import { ENGLISH_ONLY_ROUTES } from '../utils/constants';
 
 interface LocaleState {
   // The user's preferred locale

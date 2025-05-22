@@ -3,11 +3,14 @@
 import { Button, Card, Divider, Input, Pagination } from '@heroui/react';
 import AnimatedNumber from '@web/src/components/ui/common/AnimatedNumber';
 import Coin from '@web/src/components/ui/icons/svgs/coin.svg';
+import { useRouter } from '@web/src/i18n/navigation';
+import { useAuthStore } from '@web/src/stores/auth';
 import { AnimatePresence, motion } from 'framer-motion';
 import { Check, Copy, Edit } from 'lucide-react';
 import Image from 'next/image';
 import { useEffect, useState } from 'react';
 import { Area, AreaChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
+import NotFound from '../not-found';
 
 type Period = '7D' | '1M' | '3M' | '1Y' | 'ALL';
 
@@ -128,6 +131,9 @@ const chartVariants = {
 };
 
 export default function Client() {
+  const { user, isAuthenticated } = useAuthStore();
+  const router = useRouter();
+
   const [selectedPeriod, setSelectedPeriod] = useState<Period>('7D');
   const [isCopied, setIsCopied] = useState(false);
   const [isEditing, setIsEditing] = useState(false);
@@ -161,6 +167,10 @@ export default function Client() {
   const handleClaim = () => {
     setIncome(0);
   };
+
+  if (!isAuthenticated || !user?.roles.includes('AFFILIATE')) {
+    return <NotFound />;
+  }
 
   return (
     <div className="w-full min-h-screen mx-auto px-2 sm:px-4 py-8 bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-[#EA384D]/20 via-[#0F121C] to-[#0F121C] flex items-center justify-center -mt-16 pt-20">

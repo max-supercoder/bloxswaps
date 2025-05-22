@@ -2,13 +2,12 @@
 
 import { cn } from '@heroui/react';
 import Link from 'next/link';
-import { type JSX } from 'react';
 
 interface Props {
   item: {
     name: string;
     path: string;
-    icon: JSX.Element | null;
+    icon: React.ReactNode | null;
     isActive: boolean;
     perms: number;
   };

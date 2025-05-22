@@ -29,9 +29,10 @@ export function RootLayoutShell({ children, dir = 'ltr' }: LayoutProps) {
       <Head>
         <meta charSet="utf-8" />
         <meta content="width=device-width" name="viewport" />
-        <link href="/favicon/apple-touch-icon.png" rel="apple-touch-icon" sizes="180x180" />
-        <link href="/favicon/favicon-32x32.png" rel="icon" sizes="32x32" type="image/png" />
-        <link href="/favicon/favicon-16x16.png" rel="icon" sizes="16x16" type="image/png" />
+        <link href="/apple-touch-icon.png" rel="apple-touch-icon" sizes="180x180" />
+        <link href="/favicon-32x32.png" rel="icon" sizes="32x32" type="image/png" />
+        <link href="/favicon-16x16.png" rel="icon" sizes="16x16" type="image/png" />
+        <link href="/favicon.ico" rel="icon" type="image/x-icon" />
         <meta content="#000000" name="msapplication-TileColor" />
         <meta content="#000000" name="theme-color" />
       </Head>
@@ -63,6 +64,10 @@ export function ContentLayout({ children }: ContentLayoutProps) {
 }
 
 // This is a simple Fragment wrapper for locale-specific routes
-export function LocalizedContentWrapper({ children }: { children: React.ReactNode }): JSX.Element {
+export function LocalizedContentWrapper({
+  children,
+}: {
+  children: React.ReactNode;
+}): React.ReactNode {
   return <>{children}</>;
 }

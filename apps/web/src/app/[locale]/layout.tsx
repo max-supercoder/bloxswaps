@@ -1,3 +1,4 @@
+import ENGLISH_ONLY_ROUTES from '@web/data/englishOnlyRoutes';
 import LocaleParams from '@web/src/@types/locale-params';
 import Providers from '@web/src/app/[locale]/providers';
 import { ContentLayout, RootLayoutShell } from '@web/src/components/layout/RootLayoutShared';
@@ -11,16 +12,6 @@ import { notFound } from 'next/navigation';
 
 // Keep cache for layout rendering - the page itself will still be dynamic
 export const revalidate = 3600;
-
-// List of paths that should only be available in English
-const ENGLISH_ONLY_ROUTES = [
-  '/admin',
-  '/login',
-  '/about',
-  '/terms-of-service',
-  '/privacy-policy',
-  '/refund-policy',
-];
 
 // Precompute the static params to improve loading time
 export function generateStaticParams() {
@@ -146,14 +137,18 @@ export default async function Layout({
   setRequestLocale(locale);
 
   // Check if this is an English-only route and we're not in English locale
+  console.time('isEnglishOnlyRoute');
   const isEnglishOnly = isEnglishOnlyRoute(await params);
+  console.timeEnd('isEnglishOnlyRoute');
 
   // If it's a non-English locale but the route should be English-only,
   // use English messages instead
   const effectiveLocale = locale !== 'en' && isEnglishOnly ? 'en' : locale;
 
   // Get messages for the specified locale (or English for English-only routes)
+  console.time('getMessages');
   const messages = await getMessages({ locale: effectiveLocale });
+  console.timeEnd('getMessages');
 
   try {
     // We now use the full RootLayoutShell here instead of just LocalizedContentWrapper

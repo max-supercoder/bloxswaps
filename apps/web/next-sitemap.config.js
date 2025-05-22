@@ -3,17 +3,6 @@
  * @see https://github.com/iamvishnusankar/next-sitemap#readme
  */
 
-// English-only routes that should not have localized versions in sitemap
-const ENGLISH_ONLY_ROUTES = [
-  '/admin',
-  '/login',
-  '/about',
-  '/blog',
-  '/terms-of-service',
-  '/privacy-policy',
-  '/refund-policy',
-];
-
 // Additional pages to ensure they're included in sitemap
 const ADDITIONAL_PAGES = [{ url: '/trade', changefreq: 'hourly', priority: 0.9 }];
 
@@ -39,30 +28,30 @@ module.exports = {
     }
 
     // Check if this is a localized version of an English-only route
-    const localeMatch = path.match(/^\/([a-z]{2})(?:\/|$)/);
-    if (localeMatch) {
-      const locale = localeMatch[1];
-      const pathWithoutLocale = path.replace(`/${locale}`, '');
+    // const localeMatch = path.match(/^\/([a-z]{2})(?:\/|$)/);
+    // if (localeMatch) {
+    //   const locale = localeMatch[1];
+    //   const pathWithoutLocale = path.replace(`/${locale}`, '');
 
-      // For non-English locales, check if this path should be English-only
-      if (locale !== 'en') {
-        for (const route of ENGLISH_ONLY_ROUTES) {
-          if (pathWithoutLocale === route || pathWithoutLocale.startsWith(`${route}/`)) {
-            return null; // Exclude this localized version
-          }
-        }
-      }
-      // For English locale, check if it's an English-only route that should be shown without locale
-      else if (locale === 'en') {
-        for (const route of ENGLISH_ONLY_ROUTES) {
-          if (pathWithoutLocale === route || pathWithoutLocale.startsWith(`${route}/`)) {
-            // Transform path to remove the 'en' prefix from English-only routes
-            path = pathWithoutLocale;
-            break;
-          }
-        }
-      }
-    }
+    //   // For non-English locales, check if this path should be English-only
+    //   if (locale !== 'en') {
+    //     for (const route of ENGLISH_ONLY_ROUTES) {
+    //       if (pathWithoutLocale === route || pathWithoutLocale.startsWith(`${route}/`)) {
+    //         return null; // Exclude this localized version
+    //       }
+    //     }
+    //   }
+    //   // For English locale, check if it's an English-only route that should be shown without locale
+    //   else if (locale === 'en') {
+    //     for (const route of ENGLISH_ONLY_ROUTES) {
+    //       if (pathWithoutLocale === route || pathWithoutLocale.startsWith(`${route}/`)) {
+    //         // Transform path to remove the 'en' prefix from English-only routes
+    //         path = pathWithoutLocale;
+    //         break;
+    //       }
+    //     }
+    //   }
+    // }
 
     // Set different change frequencies based on path patterns
     let changefreq = config.changefreq;
@@ -89,7 +78,7 @@ module.exports = {
     }
 
     return {
-      loc: path,
+      loc: path.replace('/en', ''),
       changefreq,
       priority,
       lastmod: config.autoLastmod ? new Date().toISOString() : undefined,
@@ -101,22 +90,13 @@ module.exports = {
     const result = [];
 
     // Add trade routes for all languages (trade is not English-only)
-    for (const locale of ['en', 'de', 'fr', 'es', 'pt', 'ru', 'ar']) {
-      for (const page of ADDITIONAL_PAGES) {
-        // Only use locale prefix for non-English or non-English-only routes
-        const isEnglishOnly = ENGLISH_ONLY_ROUTES.some(
-          (route) => page.url === route || page.url.startsWith(`${route}/`)
-        );
-
-        const localePrefix = locale === 'en' && isEnglishOnly ? '' : `/${locale}`;
-
-        result.push({
-          loc: `${localePrefix}${page.url}`,
-          changefreq: page.changefreq,
-          priority: page.priority,
-          lastmod: new Date().toISOString(),
-        });
-      }
+    for (const page of ADDITIONAL_PAGES) {
+      result.push({
+        loc: `${page.url}`,
+        changefreq: page.changefreq,
+        priority: page.priority,
+        lastmod: new Date().toISOString(),
+      });
     }
 
     return result;

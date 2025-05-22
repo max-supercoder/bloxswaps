@@ -1,12 +1,10 @@
 import { cn, Modal, ModalContent, ModalProps, ModalSlots, SlotsToClasses } from '@heroui/react';
 
-import type { JSX } from 'react';
-
 interface ISendItemsModal extends ModalProps {
   isDrawerOpened: boolean;
   onOpenChange: () => void;
   onClose: () => void;
-  children: JSX.Element | JSX.Element[];
+  children: React.ReactNode | React.ReactNode[];
   classes?: string;
 }
 

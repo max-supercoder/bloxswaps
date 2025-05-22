@@ -1,6 +1,14 @@
 import Client from '@web/src/app/[locale]/trade/client';
 import { getItems } from '@web/src/app/actions';
 import ErrorDisplay from '@web/src/components/ui/common/ErrorDisplay';
+import generateSEO from '@web/src/utils/seo';
+export const generateMetadata = async () => {
+  return generateSEO({
+    title: 'Trade Bot - Bloxswaps',
+    description:
+      'Use our bot to trade MM2 items instantly. No queues, no delays. Get fair value, secure trades, and instant delivery any time of day.',
+  });
+};
 
 export const dynamic = 'force-dynamic';
 const Index = async () => {
