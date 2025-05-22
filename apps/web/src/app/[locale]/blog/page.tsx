@@ -17,7 +17,7 @@ export async function generateMetadata({ params }: BlogIndexPageProps): Promise<
     .slice(0, 3)
     .map((post) => post?.title)
     .join(', ')} and more.`;
-  const url = `${process.env.NEXT_PUBLIC_SITE_URL}/${locale}/blog`;
+  const url = `${process.env.NEXT_PUBLIC_SITE_URL}/${locale === 'en' ? '' : `${locale}/`}blog`;
 
   // Get the OG image from the latest post or fallback
   const ogImage =
@@ -62,6 +62,17 @@ export async function generateMetadata({ params }: BlogIndexPageProps): Promise<
   };
 }
 
+export async function generateStaticParams() {
+  const staticParams: Array<{ locale: string }> = [];
+
+  for (const locale of routing.locales) {
+    const posts = await getAllBlogPosts(locale, false);
+    staticParams.push(...posts.map((post) => ({ locale, slug: post.slug })));
+  }
+
+  return staticParams;
+}
+
 // Revalidate every hour, or longer if content doesn't change often
 export const revalidate = 3600;
 
@@ -95,8 +106,8 @@ export default async function BlogIndexPage({ params, searchParams }: BlogIndexP
   // Secure preview mode check
   const isPreview =
     preview === 'true' &&
-    secret === process.env.CONTENTFUL_PREVIEW_SECRET &&
-    !!process.env.CONTENTFUL_PREVIEW_SECRET; // Ensure secret is configured
+    secret === env.CONTENTFUL_PREVIEW_SECRET &&
+    !!env.CONTENTFUL_PREVIEW_SECRET; // Ensure secret is configured
 
   // Type of 'posts' will be inferred from getAllBlogPosts return type
   const posts = await getAllBlogPosts(locale, isPreview);
@@ -173,7 +184,7 @@ export default async function BlogIndexPage({ params, searchParams }: BlogIndexP
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
         type="application/ld+json"
       />
-      <div className="min-h-screen bg-dark pt-14 pb-24">
+      <div className="min-h-screen bg-dark -mt-16 py-24">
         <div className="container mx-auto px-4 sm:px-6">
           {/* Header section with enhanced visuals */}
           <div className="relative mb-20">

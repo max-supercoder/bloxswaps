@@ -2,7 +2,9 @@ import { ContentfulRichText } from '@web/src/components/contentful/RichText';
 import { routing } from '@web/src/i18n/routing';
 import { GetBlogPostBySlugQuery } from '@web/src/lib/contentful/__generated/sdk'; // For typing the post
 import { getContentfulClient } from '@web/src/lib/contentful/contentfulClient';
-import generateSEO from '@web/src/utils/seo'; // Assuming your seo utils are here
+// Assuming your seo utils are here
+import env from '@web/env.mjs';
+import { Breadcrumbs } from '@web/src/components/Breadcrumbs';
 import { Metadata } from 'next';
 import Image from 'next/image';
 import Link from 'next/link';
@@ -16,6 +18,58 @@ interface BlogPostPageProps {
   searchParams?: Promise<{ preview?: string; secret?: string }>;
 }
 
+type ContentfulCategory = {
+  __typename?: 'Category';
+  title?: string | null;
+  slug?: string | null;
+  description?: string | null;
+  image?: {
+    url?: string | null;
+    title?: string | null;
+  } | null;
+  parentCategory?: ContentfulCategory | null;
+};
+
+type ContentfulBlogPost = {
+  __typename?: 'Blog';
+  sys: {
+    id: string;
+    firstPublishedAt?: string | null;
+  };
+  title?: string | null;
+  slug?: string | null;
+  description?: string | null;
+  image?: {
+    url?: string | null;
+    title?: string | null;
+  } | null;
+  body?: {
+    json: any;
+    links?: {
+      assets?: {
+        block?: Array<{
+          sys: {
+            id: string;
+          };
+          url?: string | null;
+          title?: string | null;
+          description?: string | null;
+          width?: number | null;
+          height?: number | null;
+        } | null> | null;
+      } | null;
+    } | null;
+  } | null;
+  author?: {
+    __typename?: 'Author';
+    name?: string | null;
+    profileImage?: {
+      url?: string | null;
+    } | null;
+  } | null;
+  category?: ContentfulCategory | null;
+};
+
 // Type for a single blog post item, ensuring it can be null or undefined.
 // We extract the type of one item from the 'items' array.
 type BlogPageItem = NonNullable<GetBlogPostBySlugQuery['blogCollection']>['items'][number];
@@ -24,14 +78,12 @@ async function getBlogPost(
   slug: string,
   locale: string,
   preview = false
-): Promise<BlogPageItem | null> {
-  // Return type adjusted
+): Promise<ContentfulBlogPost | null> {
   const client = getContentfulClient({ preview });
   try {
     const result = await client.GetBlogPostBySlug({ slug, preview, locale });
-    // Ensure collection and items exist, then take the first item.
     const post = result.blogCollection?.items?.[0];
-    return post || null; // Return post or null explicitly
+    return post as ContentfulBlogPost | null;
   } catch (error) {
     console.error(
       `Error fetching blog post by slug (slug: ${slug}, locale: ${locale}, preview: ${preview}):`,
@@ -77,8 +129,8 @@ export async function generateMetadata({
   params,
   searchParams,
 }: BlogPostPageProps): Promise<Metadata> {
-  const { slug, locale } = await params; // Added await here
-  const sp = (await searchParams) || {}; // Safely await and provide default
+  const { slug, locale } = await params;
+  const sp = (await searchParams) || {};
   const { preview, secret } = sp;
   const isPreview =
     preview === 'true' &&
@@ -87,27 +139,71 @@ export async function generateMetadata({
   const post = await getBlogPost(slug, locale, isPreview);
 
   if (!post) {
-    return generateSEO({
+    return {
       title: 'Post Not Found',
       description: 'The blog post you are looking for could not be found.',
-    });
+      robots: {
+        index: false,
+        follow: false,
+      },
+    };
   }
 
-  return generateSEO({
-    title: post.title || 'Blog Post',
-    description: post.description || 'Read this exciting blog post.',
+  const title = post.title || 'Blog Post';
+  const description = post.description || 'Read this exciting blog post.';
+  const url = `${process.env.NEXT_PUBLIC_SITE_DOMAIN}/${locale === 'en' ? '' : `${locale}/`}blog/${slug}`;
+  const imageUrl = post.image?.url;
+  const publishedTime = post.sys.firstPublishedAt;
+  const authorName = post.author?.name;
+
+  // Generate language-specific URLs
+  const languages = Object.fromEntries(
+    routing.locales.map((lang) => [
+      lang,
+      `${process.env.NEXT_PUBLIC_SITE_DOMAIN}/${lang === 'en' ? '' : `${lang}/`}blog/${slug}`,
+    ])
+  );
+
+  return {
+    title,
+    description,
     alternates: {
-      canonical: `/${locale}/blog/${slug}`,
+      canonical: url,
+      languages,
+    },
+    robots: {
+      index: !isPreview,
+      follow: !isPreview,
     },
     openGraph: {
-      title: post.title || 'Blog Post',
-      description: post.description || 'Read this exciting blog post.',
-      images: post.image?.url ? [{ url: post.image.url }] : [], // Ensure images is an array
+      title,
+      description,
+      url,
+      siteName: process.env.NEXT_PUBLIC_SITE_NAME ?? undefined,
       type: 'article',
-      publishedTime: post.sys.firstPublishedAt || undefined,
-      url: `/${locale}/blog/${slug}`, // Used destructured slug and locale
+      publishedTime: publishedTime ?? undefined,
+      authors: authorName ? [authorName] : undefined,
+      images:
+        imageUrl != null
+          ? [
+              {
+                url: imageUrl,
+                alt: title,
+                width: 1200,
+                height: 630,
+              },
+            ]
+          : [],
     },
-  });
+    twitter: {
+      card: 'summary_large_image',
+      site: process.env.NEXT_PUBLIC_SITE_DOMAIN,
+      creator: process.env.NEXT_PUBLIC_SITE_X,
+      title,
+      description,
+      images: imageUrl ? [imageUrl] : [],
+    },
+  };
 }
 
 export async function generateStaticParams() {
@@ -136,33 +232,78 @@ export async function generateStaticParams() {
 }
 
 export default async function BlogPostPage({ params, searchParams }: BlogPostPageProps) {
-  const { slug, locale } = await params; // Added await here
-  const sp = (await searchParams) || {}; // Safely await and provide default
+  const { slug, locale } = await params;
+  const sp = (await searchParams) || {};
   const { preview, secret } = sp;
   const isPreview =
     preview === 'true' &&
-    secret === process.env.CONTENTFUL_PREVIEW_SECRET &&
-    !!process.env.CONTENTFUL_PREVIEW_SECRET;
+    secret === env.CONTENTFUL_PREVIEW_SECRET &&
+    !!env.CONTENTFUL_PREVIEW_SECRET;
 
-  // params.slug is the human-readable slug from the URL
   const post = await getBlogPost(slug, locale, isPreview);
 
   if (!post) {
     notFound();
   }
 
-  // Fetch latest posts for backlinking, excluding the current post
   const latestPosts = await getLatestPosts(locale, slug, isPreview);
+  const { title, sys, image, body, author, slug: postSlugFromData, category } = post;
 
-  // Destructure slug here if you need it directly from the post object, though params.slug is also available
-  const { title, sys, image, body, author, slug: postSlugFromData } = post;
+  // Generate JSON-LD structured data
+  const jsonLd = {
+    '@context': 'https://schema.org',
+    '@type': 'BlogPosting',
+    headline: title,
+    image: image?.url ? [image.url] : [],
+    datePublished: sys.firstPublishedAt,
+    author: author
+      ? {
+          '@type': 'Person',
+          name: author.name,
+          image: author.profileImage?.url,
+        }
+      : undefined,
+    publisher: {
+      '@type': 'Organization',
+      name: process.env.NEXT_PUBLIC_SITE_NAME,
+      logo: {
+        '@type': 'ImageObject',
+        url: `${process.env.NEXT_PUBLIC_SITE_DOMAIN}/logo.png`,
+      },
+    },
+    description: post.description,
+    mainEntityOfPage: {
+      '@type': 'WebPage',
+      '@id': `${process.env.NEXT_PUBLIC_SITE_DOMAIN}/${locale}/blog/${slug}`,
+    },
+  };
+
+  const breadcrumbItems = [
+    { label: 'Home', href: '/' },
+    { label: 'Blog', href: '/blog' },
+    ...(category?.title && category?.slug
+      ? [{ label: category.title || 'Untitled Category', href: `/blog/category/${category.slug}` }]
+      : []),
+    { label: title || 'Untitled Post', href: `/blog/${slug}` },
+  ].map((item) => ({
+    ...item,
+    label: item.label || 'Untitled',
+  }));
 
   return (
-    <div className="min-h-screen bg-dark pt-12 pb-20">
+    <div className="min-h-screen bg-dark -mt-16 py-24">
       <div className="container mx-auto px-4 sm:px-6 relative">
         <div className="absolute inset-0 bg-custom-radial opacity-10 pointer-events-none" />
 
         <article className="relative z-10 max-w-4xl mx-auto">
+          {/* Structured Data */}
+          <script
+            dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+            type="application/ld+json"
+          />
+
+          <Breadcrumbs items={breadcrumbItems} locale={locale} />
+
           <Link
             className="inline-flex items-center text-primary-400 hover:text-primary-300 transition-colors mb-8 group text-sm font-medium"
             href={`/${locale}/blog`}
@@ -191,6 +332,7 @@ export default async function BlogPostPage({ params, searchParams }: BlogPostPag
                 priority
                 alt={image.title || title || 'Blog post cover image'}
                 className="object-cover"
+                loading="eager"
                 src={image.url}
               />
               <div className="absolute inset-0 bg-gradient-to-t from-dark to-transparent opacity-70" />
@@ -302,6 +444,7 @@ export default async function BlogPostPage({ params, searchParams }: BlogPostPag
                             fill
                             alt={recPost.image.title || recPost.title || 'Related post image'}
                             className="object-cover transition-transform duration-500 group-hover:scale-105"
+                            loading="lazy"
                             src={recPost.image.url}
                           />
                           <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent opacity-70" />

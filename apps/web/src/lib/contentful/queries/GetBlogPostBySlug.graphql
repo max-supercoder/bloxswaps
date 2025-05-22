@@ -10,42 +10,62 @@ query GetBlogPostBySlug($slug: String!, $preview: Boolean, $locale: String!) {
         id
         firstPublishedAt
       }
-      title
-      description
-      slug
-      body {
-        json
-        links {
-          assets {
-            block {
-              sys {
-                id
+      ... on Blog {
+        title
+        description
+        slug
+        locale
+        body {
+          json
+          links {
+            assets {
+              block {
+                sys {
+                  id
+                }
               }
+            }
+          }
+        }
+        image {
+          url
+          title
+          width
+          height
+          description
+        }
+        author {
+          name
+          profileImage {
+            url
+            title
+            description
+          }
+        }
+        # category is a Link to an Entry—use a fragment on Category
+        category {
+          ... on Category {
+            title
+            slug
+            description
+            featuredImage {
               url
               title
+              description
               width
               height
-              description
+            }
+            seoMetaTitle
+            seoMetaDescription
+            parentCategory {
+              ... on Category {
+                title
+                slug
+              }
             }
           }
         }
       }
-      locale
-      image {
-        url
-        title
-        width
-        height
-        description
-      }
-      author {
-        name
-        profileImage {
-          url
-          title
-          description
-        }
-      }
     }
   }
-} 
+}

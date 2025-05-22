@@ -1,0 +1,20 @@
+query GetCategoryCollection($limit: Int, $preview: Boolean, $locale: String!) {
+  categoryCollection(limit: $limit, preview: $preview, where: { locale: $locale }) {
+    items {
+      sys {
+        id
+      }
+      title
+      slug
+      locale
+      description
+      featuredImage {
+        url
+        title
+        description
+        width
+        height
+      }
+    }
+  }
+}

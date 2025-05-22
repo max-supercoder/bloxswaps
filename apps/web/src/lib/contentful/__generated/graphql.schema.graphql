@@ -101,6 +101,12 @@ type AssetLinkingCollections {
     skip: Int = 0
   ): AuthorCollection
   blogCollection(limit: Int = 100, locale: String, preview: Boolean, skip: Int = 0): BlogCollection
+  categoryCollection(
+    limit: Int = 100
+    locale: String
+    preview: Boolean
+    skip: Int = 0
+  ): CategoryCollection
   entryCollection(
     limit: Int = 100
     locale: String
@@ -185,8 +191,6 @@ type AuthorLinkingCollections {
 enum AuthorLinkingCollectionsBlogCollectionOrder {
   description_ASC
   description_DESC
-  game_ASC
-  game_DESC
   locale_ASC
   locale_DESC
   slug_ASC
@@ -217,15 +221,15 @@ enum AuthorOrder {
 }
 
 """
-Multilingual blog page with title, body, image, author and other recommended posts [See type definition](https://app.contentful.com/spaces/yfg71skopev5/content_types/blog)
+[See type definition](https://app.contentful.com/spaces/yfg71skopev5/content_types/blog)
 """
 type Blog implements Entry & _Node {
   _id: ID!
   author(locale: String, preview: Boolean, where: AuthorFilter): Author
   body(locale: String): BlogBody
+  category(locale: String, preview: Boolean): Entry
   contentfulMetadata: ContentfulMetadata!
   description(locale: String): String
-  game(locale: String): String
   image(locale: String, preview: Boolean): Asset
   linkedFrom(allowedLocales: [String]): BlogLinkingCollections
   locale(locale: String): String
@@ -289,6 +293,7 @@ input BlogFilter {
   body_contains: String
   body_exists: Boolean
   body_not_contains: String
+  category_exists: Boolean
   contentfulMetadata: ContentfulMetadataFilter
   description: String
   description_contains: String
@@ -297,13 +302,6 @@ input BlogFilter {
   description_not: String
   description_not_contains: String
   description_not_in: [String]
-  game: String
-  game_contains: String
-  game_exists: Boolean
-  game_in: [String]
-  game_not: String
-  game_not_contains: String
-  game_not_in: [String]
   image_exists: Boolean
   locale: String
   locale_contains: String
@@ -341,10 +339,139 @@ type BlogLinkingCollections {
 enum BlogOrder {
   description_ASC
   description_DESC
-  game_ASC
-  game_DESC
   locale_ASC
   locale_DESC
+  slug_ASC
+  slug_DESC
+  sys_firstPublishedAt_ASC
+  sys_firstPublishedAt_DESC
+  sys_id_ASC
+  sys_id_DESC
+  sys_publishedAt_ASC
+  sys_publishedAt_DESC
+  sys_publishedVersion_ASC
+  sys_publishedVersion_DESC
+  title_ASC
+  title_DESC
+}
+
+"""
+[See type definition](https://app.contentful.com/spaces/yfg71skopev5/content_types/category)
+"""
+type Category implements Entry & _Node {
+  _id: ID!
+  contentfulMetadata: ContentfulMetadata!
+  description(locale: String): String
+  featuredImage(locale: String, preview: Boolean): Asset
+  linkedFrom(allowedLocales: [String]): CategoryLinkingCollections
+  locale(locale: String): String
+  parentCategory(locale: String, preview: Boolean, where: CategoryFilter): Category
+  seoMetaDescription(locale: String): String
+  seoMetaTitle(locale: String): String
+  slug(locale: String): String
+  sys: Sys!
+  title(locale: String): String
+}
+
+type CategoryCollection {
+  items: [Category]!
+  limit: Int!
+  skip: Int!
+  total: Int!
+}
+
+input CategoryFilter {
+  AND: [CategoryFilter]
+  OR: [CategoryFilter]
+  contentfulMetadata: ContentfulMetadataFilter
+  description: String
+  description_contains: String
+  description_exists: Boolean
+  description_in: [String]
+  description_not: String
+  description_not_contains: String
+  description_not_in: [String]
+  featuredImage_exists: Boolean
+  locale: String
+  locale_contains: String
+  locale_exists: Boolean
+  locale_in: [String]
+  locale_not: String
+  locale_not_contains: String
+  locale_not_in: [String]
+  parentCategory: cfCategoryNestedFilter
+  parentCategory_exists: Boolean
+  seoMetaDescription: String
+  seoMetaDescription_contains: String
+  seoMetaDescription_exists: Boolean
+  seoMetaDescription_in: [String]
+  seoMetaDescription_not: String
+  seoMetaDescription_not_contains: String
+  seoMetaDescription_not_in: [String]
+  seoMetaTitle: String
+  seoMetaTitle_contains: String
+  seoMetaTitle_exists: Boolean
+  seoMetaTitle_in: [String]
+  seoMetaTitle_not: String
+  seoMetaTitle_not_contains: String
+  seoMetaTitle_not_in: [String]
+  slug: String
+  slug_contains: String
+  slug_exists: Boolean
+  slug_in: [String]
+  slug_not: String
+  slug_not_contains: String
+  slug_not_in: [String]
+  sys: SysFilter
+  title: String
+  title_contains: String
+  title_exists: Boolean
+  title_in: [String]
+  title_not: String
+  title_not_contains: String
+  title_not_in: [String]
+}
+
+type CategoryLinkingCollections {
+  categoryCollection(
+    limit: Int = 100
+    locale: String
+    order: [CategoryLinkingCollectionsCategoryCollectionOrder]
+    preview: Boolean
+    skip: Int = 0
+  ): CategoryCollection
+  entryCollection(
+    limit: Int = 100
+    locale: String
+    preview: Boolean
+    skip: Int = 0
+  ): EntryCollection
+}
+
+enum CategoryLinkingCollectionsCategoryCollectionOrder {
+  locale_ASC
+  locale_DESC
+  seoMetaTitle_ASC
+  seoMetaTitle_DESC
+  slug_ASC
+  slug_DESC
+  sys_firstPublishedAt_ASC
+  sys_firstPublishedAt_DESC
+  sys_id_ASC
+  sys_id_DESC
+  sys_publishedAt_ASC
+  sys_publishedAt_DESC
+  sys_publishedVersion_ASC
+  sys_publishedVersion_DESC
+  title_ASC
+  title_DESC
+}
+
+enum CategoryOrder {
+  locale_ASC
+  locale_DESC
+  seoMetaTitle_ASC
+  seoMetaTitle_DESC
   slug_ASC
   slug_DESC
   sys_firstPublishedAt_ASC
@@ -660,6 +787,15 @@ type Query {
     skip: Int = 0
     where: BlogFilter
   ): BlogCollection
+  category(id: String!, locale: String, preview: Boolean): Category
+  categoryCollection(
+    limit: Int = 100
+    locale: String
+    order: [CategoryOrder]
+    preview: Boolean
+    skip: Int = 0
+    where: CategoryFilter
+  ): CategoryCollection
   entryCollection(
     limit: Int = 100
     locale: String
@@ -755,4 +891,55 @@ input cfAuthorNestedFilter {
   name_not_in: [String]
   profileImage_exists: Boolean
   sys: SysFilter
+}
+
+input cfCategoryNestedFilter {
+  AND: [cfCategoryNestedFilter]
+  OR: [cfCategoryNestedFilter]
+  contentfulMetadata: ContentfulMetadataFilter
+  description: String
+  description_contains: String
+  description_exists: Boolean
+  description_in: [String]
+  description_not: String
+  description_not_contains: String
+  description_not_in: [String]
+  featuredImage_exists: Boolean
+  locale: String
+  locale_contains: String
+  locale_exists: Boolean
+  locale_in: [String]
+  locale_not: String
+  locale_not_contains: String
+  locale_not_in: [String]
+  parentCategory_exists: Boolean
+  seoMetaDescription: String
+  seoMetaDescription_contains: String
+  seoMetaDescription_exists: Boolean
+  seoMetaDescription_in: [String]
+  seoMetaDescription_not: String
+  seoMetaDescription_not_contains: String
+  seoMetaDescription_not_in: [String]
+  seoMetaTitle: String
+  seoMetaTitle_contains: String
+  seoMetaTitle_exists: Boolean
+  seoMetaTitle_in: [String]
+  seoMetaTitle_not: String
+  seoMetaTitle_not_contains: String
+  seoMetaTitle_not_in: [String]
+  slug: String
+  slug_contains: String
+  slug_exists: Boolean
+  slug_in: [String]
+  slug_not: String
+  slug_not_contains: String
+  slug_not_in: [String]
+  sys: SysFilter
+  title: String
+  title_contains: String
+  title_exists: Boolean
+  title_in: [String]
+  title_not: String
+  title_not_contains: String
+  title_not_in: [String]
 }

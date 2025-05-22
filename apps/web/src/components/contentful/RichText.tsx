@@ -1,5 +1,6 @@
 import { documentToReactComponents, Options } from '@contentful/rich-text-react-renderer';
 import { BLOCKS, INLINES, MARKS } from '@contentful/rich-text-types';
+import { LinkIcon } from 'lucide-react';
 import Image from 'next/image';
 import Link from 'next/link';
 import React from 'react';
@@ -66,7 +67,7 @@ const defaultOptions = (links?: RichTextProps['links']): Options => ({
             className="text-primary-400 hover:text-primary-300 transition-colors duration-200 font-medium hover:underline"
             href={uri}
           >
-            {children}
+            {children} <LinkIcon className="w-4 h-4 inline-block" />
           </Link>
         );
       }
@@ -77,7 +78,7 @@ const defaultOptions = (links?: RichTextProps['links']): Options => ({
           rel="noopener noreferrer"
           target="_blank"
         >
-          {children}
+          {children} <LinkIcon className="w-4 h-4 inline-block" />
         </a>
       );
     },
@@ -105,10 +106,43 @@ const defaultOptions = (links?: RichTextProps['links']): Options => ({
     [BLOCKS.UL_LIST]: (node, children) => (
       <ul className="list-disc list-inside my-4 pl-4 text-white/80">{children}</ul>
     ),
-    [BLOCKS.OL_LIST]: (node, children) => (
-      <ol className="list-decimal list-inside my-4 pl-4 text-white/80">{children}</ol>
+    [BLOCKS.OL_LIST]: (node: any, children) => {
+      // Contentful lets you set `start` and `type` on an ordered-list node
+      const { start, type } = node.data as {
+        start?: number;
+        type?: '1' | 'a' | 'A' | 'i' | 'I';
+      };
+
+      // pick the right Tailwind list-style-type class
+      const listStyleClass = (() => {
+        switch (type) {
+          case 'a':
+            return 'list-[lower-alpha]';
+          case 'A':
+            return 'list-[upper-alpha]';
+          case 'i':
+            return 'list-[lower-roman]';
+          case 'I':
+            return 'list-[upper-roman]';
+          default:
+            return 'list-decimal';
+        }
+      })();
+
+      return (
+        <ol
+          // only add the attributes if they exist
+          {...(start != null ? { start } : {})}
+          {...(type != null ? { type } : {})}
+          className={`${listStyleClass} list-inside my-4 pl-4 text-white/80`}
+        >
+          {children}
+        </ol>
+      );
+    },
+    [BLOCKS.LIST_ITEM]: (_node, children) => (
+      <li className="list-item my-2 [&>p]:inline [&>p]:m-0">{children}</li>
     ),
-    [BLOCKS.LIST_ITEM]: (node, children) => <li className="my-2">{children}</li>,
     [BLOCKS.QUOTE]: (node, children) => (
       <blockquote className="border-l-4 border-primary-500/70 pl-4 my-6 py-2 bg-blueGrey/10 italic text-white/75 rounded-r">
         {children}
@@ -172,5 +206,6 @@ export const ContentfulRichText: React.FC<RichTextProps> = ({ json, links }) => 
   if (!json) {
     return null;
   }
+  console.log(json);
   return <>{documentToReactComponents(json, defaultOptions(links))}</>;
 };

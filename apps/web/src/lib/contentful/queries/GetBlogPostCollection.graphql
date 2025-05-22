@@ -2,8 +2,8 @@ query GetBlogPostCollection($limit: Int, $preview: Boolean, $locale: String!) {
   blogCollection(
     limit: $limit
     preview: $preview
-    where: { locale: $locale }
     order: sys_firstPublishedAt_DESC
+    where: { locale: $locale }
   ) {
     items {
       sys {
@@ -14,7 +14,12 @@ query GetBlogPostCollection($limit: Int, $preview: Boolean, $locale: String!) {
       description
       slug
       locale
-      game
+      category {
+        ... on Category {
+          title
+          slug
+        }
+      }
       image {
         url
         title
@@ -36,4 +41,4 @@ query GetBlogPostCollection($limit: Int, $preview: Boolean, $locale: String!) {
       # slug
     }
   }
-} 
+}

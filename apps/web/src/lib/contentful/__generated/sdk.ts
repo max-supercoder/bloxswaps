@@ -169,6 +169,7 @@ export type AssetLinkingCollections = {
   __typename?: 'AssetLinkingCollections';
   authorCollection?: Maybe<AuthorCollection>;
   blogCollection?: Maybe<BlogCollection>;
+  categoryCollection?: Maybe<CategoryCollection>;
   entryCollection?: Maybe<EntryCollection>;
 };
 
@@ -180,6 +181,13 @@ export type AssetLinkingCollectionsAuthorCollectionArgs = {
 };
 
 export type AssetLinkingCollectionsBlogCollectionArgs = {
+  limit?: InputMaybe<Scalars['Int']['input']>;
+  locale?: InputMaybe<Scalars['String']['input']>;
+  preview?: InputMaybe<Scalars['Boolean']['input']>;
+  skip?: InputMaybe<Scalars['Int']['input']>;
+};
+
+export type AssetLinkingCollectionsCategoryCollectionArgs = {
   limit?: InputMaybe<Scalars['Int']['input']>;
   locale?: InputMaybe<Scalars['String']['input']>;
   preview?: InputMaybe<Scalars['Boolean']['input']>;
@@ -291,8 +299,6 @@ export type AuthorLinkingCollectionsEntryCollectionArgs = {
 export enum AuthorLinkingCollectionsBlogCollectionOrder {
   DescriptionAsc = 'description_ASC',
   DescriptionDesc = 'description_DESC',
-  GameAsc = 'game_ASC',
-  GameDesc = 'game_DESC',
   LocaleAsc = 'locale_ASC',
   LocaleDesc = 'locale_DESC',
   SlugAsc = 'slug_ASC',
@@ -322,16 +328,16 @@ export enum AuthorOrder {
   SysPublishedVersionDesc = 'sys_publishedVersion_DESC',
 }
 
-/** Multilingual blog page with title, body, image, author and other recommended posts [See type definition](https://app.contentful.com/spaces/yfg71skopev5/content_types/blog) */
+/** [See type definition](https://app.contentful.com/spaces/yfg71skopev5/content_types/blog) */
 export type Blog = Entry &
   _Node & {
     __typename?: 'Blog';
     _id: Scalars['ID']['output'];
     author?: Maybe<Author>;
     body?: Maybe<BlogBody>;
+    category?: Maybe<Entry>;
     contentfulMetadata: ContentfulMetadata;
     description?: Maybe<Scalars['String']['output']>;
-    game?: Maybe<Scalars['String']['output']>;
     image?: Maybe<Asset>;
     linkedFrom?: Maybe<BlogLinkingCollections>;
     locale?: Maybe<Scalars['String']['output']>;
@@ -340,50 +346,51 @@ export type Blog = Entry &
     title?: Maybe<Scalars['String']['output']>;
   };
 
-/** Multilingual blog page with title, body, image, author and other recommended posts [See type definition](https://app.contentful.com/spaces/yfg71skopev5/content_types/blog) */
+/** [See type definition](https://app.contentful.com/spaces/yfg71skopev5/content_types/blog) */
 export type BlogAuthorArgs = {
   locale?: InputMaybe<Scalars['String']['input']>;
   preview?: InputMaybe<Scalars['Boolean']['input']>;
   where?: InputMaybe<AuthorFilter>;
 };
 
-/** Multilingual blog page with title, body, image, author and other recommended posts [See type definition](https://app.contentful.com/spaces/yfg71skopev5/content_types/blog) */
+/** [See type definition](https://app.contentful.com/spaces/yfg71skopev5/content_types/blog) */
 export type BlogBodyArgs = {
   locale?: InputMaybe<Scalars['String']['input']>;
 };
 
-/** Multilingual blog page with title, body, image, author and other recommended posts [See type definition](https://app.contentful.com/spaces/yfg71skopev5/content_types/blog) */
+/** [See type definition](https://app.contentful.com/spaces/yfg71skopev5/content_types/blog) */
+export type BlogCategoryArgs = {
+  locale?: InputMaybe<Scalars['String']['input']>;
+  preview?: InputMaybe<Scalars['Boolean']['input']>;
+};
+
+/** [See type definition](https://app.contentful.com/spaces/yfg71skopev5/content_types/blog) */
 export type BlogDescriptionArgs = {
   locale?: InputMaybe<Scalars['String']['input']>;
 };
 
-/** Multilingual blog page with title, body, image, author and other recommended posts [See type definition](https://app.contentful.com/spaces/yfg71skopev5/content_types/blog) */
-export type BlogGameArgs = {
-  locale?: InputMaybe<Scalars['String']['input']>;
-};
-
-/** Multilingual blog page with title, body, image, author and other recommended posts [See type definition](https://app.contentful.com/spaces/yfg71skopev5/content_types/blog) */
+/** [See type definition](https://app.contentful.com/spaces/yfg71skopev5/content_types/blog) */
 export type BlogImageArgs = {
   locale?: InputMaybe<Scalars['String']['input']>;
   preview?: InputMaybe<Scalars['Boolean']['input']>;
 };
 
-/** Multilingual blog page with title, body, image, author and other recommended posts [See type definition](https://app.contentful.com/spaces/yfg71skopev5/content_types/blog) */
+/** [See type definition](https://app.contentful.com/spaces/yfg71skopev5/content_types/blog) */
 export type BlogLinkedFromArgs = {
   allowedLocales?: InputMaybe<Array<InputMaybe<Scalars['String']['input']>>>;
 };
 
-/** Multilingual blog page with title, body, image, author and other recommended posts [See type definition](https://app.contentful.com/spaces/yfg71skopev5/content_types/blog) */
+/** [See type definition](https://app.contentful.com/spaces/yfg71skopev5/content_types/blog) */
 export type BlogLocaleArgs = {
   locale?: InputMaybe<Scalars['String']['input']>;
 };
 
-/** Multilingual blog page with title, body, image, author and other recommended posts [See type definition](https://app.contentful.com/spaces/yfg71skopev5/content_types/blog) */
+/** [See type definition](https://app.contentful.com/spaces/yfg71skopev5/content_types/blog) */
 export type BlogSlugArgs = {
   locale?: InputMaybe<Scalars['String']['input']>;
 };
 
-/** Multilingual blog page with title, body, image, author and other recommended posts [See type definition](https://app.contentful.com/spaces/yfg71skopev5/content_types/blog) */
+/** [See type definition](https://app.contentful.com/spaces/yfg71skopev5/content_types/blog) */
 export type BlogTitleArgs = {
   locale?: InputMaybe<Scalars['String']['input']>;
 };
@@ -452,6 +459,7 @@ export type BlogFilter = {
   body_contains?: InputMaybe<Scalars['String']['input']>;
   body_exists?: InputMaybe<Scalars['Boolean']['input']>;
   body_not_contains?: InputMaybe<Scalars['String']['input']>;
+  category_exists?: InputMaybe<Scalars['Boolean']['input']>;
   contentfulMetadata?: InputMaybe<ContentfulMetadataFilter>;
   description?: InputMaybe<Scalars['String']['input']>;
   description_contains?: InputMaybe<Scalars['String']['input']>;
@@ -460,13 +468,6 @@ export type BlogFilter = {
   description_not?: InputMaybe<Scalars['String']['input']>;
   description_not_contains?: InputMaybe<Scalars['String']['input']>;
   description_not_in?: InputMaybe<Array<InputMaybe<Scalars['String']['input']>>>;
-  game?: InputMaybe<Scalars['String']['input']>;
-  game_contains?: InputMaybe<Scalars['String']['input']>;
-  game_exists?: InputMaybe<Scalars['Boolean']['input']>;
-  game_in?: InputMaybe<Array<InputMaybe<Scalars['String']['input']>>>;
-  game_not?: InputMaybe<Scalars['String']['input']>;
-  game_not_contains?: InputMaybe<Scalars['String']['input']>;
-  game_not_in?: InputMaybe<Array<InputMaybe<Scalars['String']['input']>>>;
   image_exists?: InputMaybe<Scalars['Boolean']['input']>;
   locale?: InputMaybe<Scalars['String']['input']>;
   locale_contains?: InputMaybe<Scalars['String']['input']>;
@@ -507,10 +508,193 @@ export type BlogLinkingCollectionsEntryCollectionArgs = {
 export enum BlogOrder {
   DescriptionAsc = 'description_ASC',
   DescriptionDesc = 'description_DESC',
-  GameAsc = 'game_ASC',
-  GameDesc = 'game_DESC',
   LocaleAsc = 'locale_ASC',
   LocaleDesc = 'locale_DESC',
+  SlugAsc = 'slug_ASC',
+  SlugDesc = 'slug_DESC',
+  SysFirstPublishedAtAsc = 'sys_firstPublishedAt_ASC',
+  SysFirstPublishedAtDesc = 'sys_firstPublishedAt_DESC',
+  SysIdAsc = 'sys_id_ASC',
+  SysIdDesc = 'sys_id_DESC',
+  SysPublishedAtAsc = 'sys_publishedAt_ASC',
+  SysPublishedAtDesc = 'sys_publishedAt_DESC',
+  SysPublishedVersionAsc = 'sys_publishedVersion_ASC',
+  SysPublishedVersionDesc = 'sys_publishedVersion_DESC',
+  TitleAsc = 'title_ASC',
+  TitleDesc = 'title_DESC',
+}
+
+/** [See type definition](https://app.contentful.com/spaces/yfg71skopev5/content_types/category) */
+export type Category = Entry &
+  _Node & {
+    __typename?: 'Category';
+    _id: Scalars['ID']['output'];
+    contentfulMetadata: ContentfulMetadata;
+    description?: Maybe<Scalars['String']['output']>;
+    featuredImage?: Maybe<Asset>;
+    linkedFrom?: Maybe<CategoryLinkingCollections>;
+    locale?: Maybe<Scalars['String']['output']>;
+    parentCategory?: Maybe<Category>;
+    seoMetaDescription?: Maybe<Scalars['String']['output']>;
+    seoMetaTitle?: Maybe<Scalars['String']['output']>;
+    slug?: Maybe<Scalars['String']['output']>;
+    sys: Sys;
+    title?: Maybe<Scalars['String']['output']>;
+  };
+
+/** [See type definition](https://app.contentful.com/spaces/yfg71skopev5/content_types/category) */
+export type CategoryDescriptionArgs = {
+  locale?: InputMaybe<Scalars['String']['input']>;
+};
+
+/** [See type definition](https://app.contentful.com/spaces/yfg71skopev5/content_types/category) */
+export type CategoryFeaturedImageArgs = {
+  locale?: InputMaybe<Scalars['String']['input']>;
+  preview?: InputMaybe<Scalars['Boolean']['input']>;
+};
+
+/** [See type definition](https://app.contentful.com/spaces/yfg71skopev5/content_types/category) */
+export type CategoryLinkedFromArgs = {
+  allowedLocales?: InputMaybe<Array<InputMaybe<Scalars['String']['input']>>>;
+};
+
+/** [See type definition](https://app.contentful.com/spaces/yfg71skopev5/content_types/category) */
+export type CategoryLocaleArgs = {
+  locale?: InputMaybe<Scalars['String']['input']>;
+};
+
+/** [See type definition](https://app.contentful.com/spaces/yfg71skopev5/content_types/category) */
+export type CategoryParentCategoryArgs = {
+  locale?: InputMaybe<Scalars['String']['input']>;
+  preview?: InputMaybe<Scalars['Boolean']['input']>;
+  where?: InputMaybe<CategoryFilter>;
+};
+
+/** [See type definition](https://app.contentful.com/spaces/yfg71skopev5/content_types/category) */
+export type CategorySeoMetaDescriptionArgs = {
+  locale?: InputMaybe<Scalars['String']['input']>;
+};
+
+/** [See type definition](https://app.contentful.com/spaces/yfg71skopev5/content_types/category) */
+export type CategorySeoMetaTitleArgs = {
+  locale?: InputMaybe<Scalars['String']['input']>;
+};
+
+/** [See type definition](https://app.contentful.com/spaces/yfg71skopev5/content_types/category) */
+export type CategorySlugArgs = {
+  locale?: InputMaybe<Scalars['String']['input']>;
+};
+
+/** [See type definition](https://app.contentful.com/spaces/yfg71skopev5/content_types/category) */
+export type CategoryTitleArgs = {
+  locale?: InputMaybe<Scalars['String']['input']>;
+};
+
+export type CategoryCollection = {
+  __typename?: 'CategoryCollection';
+  items: Array<Maybe<Category>>;
+  limit: Scalars['Int']['output'];
+  skip: Scalars['Int']['output'];
+  total: Scalars['Int']['output'];
+};
+
+export type CategoryFilter = {
+  AND?: InputMaybe<Array<InputMaybe<CategoryFilter>>>;
+  OR?: InputMaybe<Array<InputMaybe<CategoryFilter>>>;
+  contentfulMetadata?: InputMaybe<ContentfulMetadataFilter>;
+  description?: InputMaybe<Scalars['String']['input']>;
+  description_contains?: InputMaybe<Scalars['String']['input']>;
+  description_exists?: InputMaybe<Scalars['Boolean']['input']>;
+  description_in?: InputMaybe<Array<InputMaybe<Scalars['String']['input']>>>;
+  description_not?: InputMaybe<Scalars['String']['input']>;
+  description_not_contains?: InputMaybe<Scalars['String']['input']>;
+  description_not_in?: InputMaybe<Array<InputMaybe<Scalars['String']['input']>>>;
+  featuredImage_exists?: InputMaybe<Scalars['Boolean']['input']>;
+  locale?: InputMaybe<Scalars['String']['input']>;
+  locale_contains?: InputMaybe<Scalars['String']['input']>;
+  locale_exists?: InputMaybe<Scalars['Boolean']['input']>;
+  locale_in?: InputMaybe<Array<InputMaybe<Scalars['String']['input']>>>;
+  locale_not?: InputMaybe<Scalars['String']['input']>;
+  locale_not_contains?: InputMaybe<Scalars['String']['input']>;
+  locale_not_in?: InputMaybe<Array<InputMaybe<Scalars['String']['input']>>>;
+  parentCategory?: InputMaybe<CfCategoryNestedFilter>;
+  parentCategory_exists?: InputMaybe<Scalars['Boolean']['input']>;
+  seoMetaDescription?: InputMaybe<Scalars['String']['input']>;
+  seoMetaDescription_contains?: InputMaybe<Scalars['String']['input']>;
+  seoMetaDescription_exists?: InputMaybe<Scalars['Boolean']['input']>;
+  seoMetaDescription_in?: InputMaybe<Array<InputMaybe<Scalars['String']['input']>>>;
+  seoMetaDescription_not?: InputMaybe<Scalars['String']['input']>;
+  seoMetaDescription_not_contains?: InputMaybe<Scalars['String']['input']>;
+  seoMetaDescription_not_in?: InputMaybe<Array<InputMaybe<Scalars['String']['input']>>>;
+  seoMetaTitle?: InputMaybe<Scalars['String']['input']>;
+  seoMetaTitle_contains?: InputMaybe<Scalars['String']['input']>;
+  seoMetaTitle_exists?: InputMaybe<Scalars['Boolean']['input']>;
+  seoMetaTitle_in?: InputMaybe<Array<InputMaybe<Scalars['String']['input']>>>;
+  seoMetaTitle_not?: InputMaybe<Scalars['String']['input']>;
+  seoMetaTitle_not_contains?: InputMaybe<Scalars['String']['input']>;
+  seoMetaTitle_not_in?: InputMaybe<Array<InputMaybe<Scalars['String']['input']>>>;
+  slug?: InputMaybe<Scalars['String']['input']>;
+  slug_contains?: InputMaybe<Scalars['String']['input']>;
+  slug_exists?: InputMaybe<Scalars['Boolean']['input']>;
+  slug_in?: InputMaybe<Array<InputMaybe<Scalars['String']['input']>>>;
+  slug_not?: InputMaybe<Scalars['String']['input']>;
+  slug_not_contains?: InputMaybe<Scalars['String']['input']>;
+  slug_not_in?: InputMaybe<Array<InputMaybe<Scalars['String']['input']>>>;
+  sys?: InputMaybe<SysFilter>;
+  title?: InputMaybe<Scalars['String']['input']>;
+  title_contains?: InputMaybe<Scalars['String']['input']>;
+  title_exists?: InputMaybe<Scalars['Boolean']['input']>;
+  title_in?: InputMaybe<Array<InputMaybe<Scalars['String']['input']>>>;
+  title_not?: InputMaybe<Scalars['String']['input']>;
+  title_not_contains?: InputMaybe<Scalars['String']['input']>;
+  title_not_in?: InputMaybe<Array<InputMaybe<Scalars['String']['input']>>>;
+};
+
+export type CategoryLinkingCollections = {
+  __typename?: 'CategoryLinkingCollections';
+  categoryCollection?: Maybe<CategoryCollection>;
+  entryCollection?: Maybe<EntryCollection>;
+};
+
+export type CategoryLinkingCollectionsCategoryCollectionArgs = {
+  limit?: InputMaybe<Scalars['Int']['input']>;
+  locale?: InputMaybe<Scalars['String']['input']>;
+  order?: InputMaybe<Array<InputMaybe<CategoryLinkingCollectionsCategoryCollectionOrder>>>;
+  preview?: InputMaybe<Scalars['Boolean']['input']>;
+  skip?: InputMaybe<Scalars['Int']['input']>;
+};
+
+export type CategoryLinkingCollectionsEntryCollectionArgs = {
+  limit?: InputMaybe<Scalars['Int']['input']>;
+  locale?: InputMaybe<Scalars['String']['input']>;
+  preview?: InputMaybe<Scalars['Boolean']['input']>;
+  skip?: InputMaybe<Scalars['Int']['input']>;
+};
+
+export enum CategoryLinkingCollectionsCategoryCollectionOrder {
+  LocaleAsc = 'locale_ASC',
+  LocaleDesc = 'locale_DESC',
+  SeoMetaTitleAsc = 'seoMetaTitle_ASC',
+  SeoMetaTitleDesc = 'seoMetaTitle_DESC',
+  SlugAsc = 'slug_ASC',
+  SlugDesc = 'slug_DESC',
+  SysFirstPublishedAtAsc = 'sys_firstPublishedAt_ASC',
+  SysFirstPublishedAtDesc = 'sys_firstPublishedAt_DESC',
+  SysIdAsc = 'sys_id_ASC',
+  SysIdDesc = 'sys_id_DESC',
+  SysPublishedAtAsc = 'sys_publishedAt_ASC',
+  SysPublishedAtDesc = 'sys_publishedAt_DESC',
+  SysPublishedVersionAsc = 'sys_publishedVersion_ASC',
+  SysPublishedVersionDesc = 'sys_publishedVersion_DESC',
+  TitleAsc = 'title_ASC',
+  TitleDesc = 'title_DESC',
+}
+
+export enum CategoryOrder {
+  LocaleAsc = 'locale_ASC',
+  LocaleDesc = 'locale_DESC',
+  SeoMetaTitleAsc = 'seoMetaTitle_ASC',
+  SeoMetaTitleDesc = 'seoMetaTitle_DESC',
   SlugAsc = 'slug_ASC',
   SlugDesc = 'slug_DESC',
   SysFirstPublishedAtAsc = 'sys_firstPublishedAt_ASC',
@@ -704,6 +888,8 @@ export type Query = {
   authorCollection?: Maybe<AuthorCollection>;
   blog?: Maybe<Blog>;
   blogCollection?: Maybe<BlogCollection>;
+  category?: Maybe<Category>;
+  categoryCollection?: Maybe<CategoryCollection>;
   entryCollection?: Maybe<EntryCollection>;
 };
 
@@ -762,6 +948,21 @@ export type QueryBlogCollectionArgs = {
   preview?: InputMaybe<Scalars['Boolean']['input']>;
   skip?: InputMaybe<Scalars['Int']['input']>;
   where?: InputMaybe<BlogFilter>;
+};
+
+export type QueryCategoryArgs = {
+  id: Scalars['String']['input'];
+  locale?: InputMaybe<Scalars['String']['input']>;
+  preview?: InputMaybe<Scalars['Boolean']['input']>;
+};
+
+export type QueryCategoryCollectionArgs = {
+  limit?: InputMaybe<Scalars['Int']['input']>;
+  locale?: InputMaybe<Scalars['String']['input']>;
+  order?: InputMaybe<Array<InputMaybe<CategoryOrder>>>;
+  preview?: InputMaybe<Scalars['Boolean']['input']>;
+  skip?: InputMaybe<Scalars['Int']['input']>;
+  where?: InputMaybe<CategoryFilter>;
 };
 
 export type QueryEntryCollectionArgs = {
@@ -860,6 +1061,57 @@ export type CfAuthorNestedFilter = {
   sys?: InputMaybe<SysFilter>;
 };
 
+export type CfCategoryNestedFilter = {
+  AND?: InputMaybe<Array<InputMaybe<CfCategoryNestedFilter>>>;
+  OR?: InputMaybe<Array<InputMaybe<CfCategoryNestedFilter>>>;
+  contentfulMetadata?: InputMaybe<ContentfulMetadataFilter>;
+  description?: InputMaybe<Scalars['String']['input']>;
+  description_contains?: InputMaybe<Scalars['String']['input']>;
+  description_exists?: InputMaybe<Scalars['Boolean']['input']>;
+  description_in?: InputMaybe<Array<InputMaybe<Scalars['String']['input']>>>;
+  description_not?: InputMaybe<Scalars['String']['input']>;
+  description_not_contains?: InputMaybe<Scalars['String']['input']>;
+  description_not_in?: InputMaybe<Array<InputMaybe<Scalars['String']['input']>>>;
+  featuredImage_exists?: InputMaybe<Scalars['Boolean']['input']>;
+  locale?: InputMaybe<Scalars['String']['input']>;
+  locale_contains?: InputMaybe<Scalars['String']['input']>;
+  locale_exists?: InputMaybe<Scalars['Boolean']['input']>;
+  locale_in?: InputMaybe<Array<InputMaybe<Scalars['String']['input']>>>;
+  locale_not?: InputMaybe<Scalars['String']['input']>;
+  locale_not_contains?: InputMaybe<Scalars['String']['input']>;
+  locale_not_in?: InputMaybe<Array<InputMaybe<Scalars['String']['input']>>>;
+  parentCategory_exists?: InputMaybe<Scalars['Boolean']['input']>;
+  seoMetaDescription?: InputMaybe<Scalars['String']['input']>;
+  seoMetaDescription_contains?: InputMaybe<Scalars['String']['input']>;
+  seoMetaDescription_exists?: InputMaybe<Scalars['Boolean']['input']>;
+  seoMetaDescription_in?: InputMaybe<Array<InputMaybe<Scalars['String']['input']>>>;
+  seoMetaDescription_not?: InputMaybe<Scalars['String']['input']>;
+  seoMetaDescription_not_contains?: InputMaybe<Scalars['String']['input']>;
+  seoMetaDescription_not_in?: InputMaybe<Array<InputMaybe<Scalars['String']['input']>>>;
+  seoMetaTitle?: InputMaybe<Scalars['String']['input']>;
+  seoMetaTitle_contains?: InputMaybe<Scalars['String']['input']>;
+  seoMetaTitle_exists?: InputMaybe<Scalars['Boolean']['input']>;
+  seoMetaTitle_in?: InputMaybe<Array<InputMaybe<Scalars['String']['input']>>>;
+  seoMetaTitle_not?: InputMaybe<Scalars['String']['input']>;
+  seoMetaTitle_not_contains?: InputMaybe<Scalars['String']['input']>;
+  seoMetaTitle_not_in?: InputMaybe<Array<InputMaybe<Scalars['String']['input']>>>;
+  slug?: InputMaybe<Scalars['String']['input']>;
+  slug_contains?: InputMaybe<Scalars['String']['input']>;
+  slug_exists?: InputMaybe<Scalars['Boolean']['input']>;
+  slug_in?: InputMaybe<Array<InputMaybe<Scalars['String']['input']>>>;
+  slug_not?: InputMaybe<Scalars['String']['input']>;
+  slug_not_contains?: InputMaybe<Scalars['String']['input']>;
+  slug_not_in?: InputMaybe<Array<InputMaybe<Scalars['String']['input']>>>;
+  sys?: InputMaybe<SysFilter>;
+  title?: InputMaybe<Scalars['String']['input']>;
+  title_contains?: InputMaybe<Scalars['String']['input']>;
+  title_exists?: InputMaybe<Scalars['Boolean']['input']>;
+  title_in?: InputMaybe<Array<InputMaybe<Scalars['String']['input']>>>;
+  title_not?: InputMaybe<Scalars['String']['input']>;
+  title_not_contains?: InputMaybe<Scalars['String']['input']>;
+  title_not_in?: InputMaybe<Array<InputMaybe<Scalars['String']['input']>>>;
+};
+
 export type GetBlogPostBySlugQueryVariables = Exact<{
   slug: Scalars['String']['input'];
   preview?: InputMaybe<Scalars['Boolean']['input']>;
@@ -876,7 +1128,6 @@ export type GetBlogPostBySlugQuery = {
       description?: string | null;
       slug?: string | null;
       locale?: string | null;
-      sys: { __typename?: 'Sys'; id: string; firstPublishedAt?: any | null };
       body?: {
         __typename?: 'BlogBody';
         json: any;
@@ -884,15 +1135,7 @@ export type GetBlogPostBySlugQuery = {
           __typename?: 'BlogBodyLinks';
           assets: {
             __typename?: 'BlogBodyAssets';
-            block: Array<{
-              __typename?: 'Asset';
-              url?: string | null;
-              title?: string | null;
-              width?: number | null;
-              height?: number | null;
-              description?: string | null;
-              sys: { __typename?: 'Sys'; id: string };
-            } | null>;
+            block: Array<{ __typename?: 'Asset'; sys: { __typename?: 'Sys'; id: string } } | null>;
           };
         };
       } | null;
@@ -914,6 +1157,32 @@ export type GetBlogPostBySlugQuery = {
           description?: string | null;
         } | null;
       } | null;
+      category?:
+        | { __typename?: 'Author' }
+        | { __typename?: 'Blog' }
+        | {
+            __typename?: 'Category';
+            title?: string | null;
+            slug?: string | null;
+            description?: string | null;
+            seoMetaTitle?: string | null;
+            seoMetaDescription?: string | null;
+            featuredImage?: {
+              __typename?: 'Asset';
+              url?: string | null;
+              title?: string | null;
+              description?: string | null;
+              width?: number | null;
+              height?: number | null;
+            } | null;
+            parentCategory?: {
+              __typename?: 'Category';
+              title?: string | null;
+              slug?: string | null;
+            } | null;
+          }
+        | null;
+      sys: { __typename?: 'Sys'; id: string; firstPublishedAt?: any | null };
     } | null>;
   } | null;
 };
@@ -934,8 +1203,12 @@ export type GetBlogPostCollectionQuery = {
       description?: string | null;
       slug?: string | null;
       locale?: string | null;
-      game?: string | null;
       sys: { __typename?: 'Sys'; id: string; firstPublishedAt?: any | null };
+      category?:
+        | { __typename?: 'Author' }
+        | { __typename?: 'Blog' }
+        | { __typename?: 'Category'; title?: string | null; slug?: string | null }
+        | null;
       image?: {
         __typename?: 'Asset';
         url?: string | null;
@@ -958,6 +1231,123 @@ export type GetBlogPostCollectionQuery = {
   } | null;
 };
 
+export type GetBlogPostsByCategoryQueryVariables = Exact<{
+  categorySlug: Scalars['String']['input'];
+  preview?: InputMaybe<Scalars['Boolean']['input']>;
+  limit?: InputMaybe<Scalars['Int']['input']>;
+  skip?: InputMaybe<Scalars['Int']['input']>;
+  locale?: InputMaybe<Scalars['String']['input']>;
+}>;
+
+export type GetBlogPostsByCategoryQuery = {
+  __typename?: 'Query';
+  categoryCollection?: {
+    __typename?: 'CategoryCollection';
+    items: Array<{
+      __typename?: 'Category';
+      title?: string | null;
+      slug?: string | null;
+      locale?: string | null;
+      sys: { __typename?: 'Sys'; id: string };
+      linkedFrom?: {
+        __typename?: 'CategoryLinkingCollections';
+        entryCollection?: {
+          __typename?: 'EntryCollection';
+          items: Array<
+            | { __typename?: 'Author' }
+            | {
+                __typename?: 'Blog';
+                title?: string | null;
+                slug?: string | null;
+                description?: string | null;
+                locale?: string | null;
+                sys: { __typename?: 'Sys'; id: string; firstPublishedAt?: any | null };
+                image?: {
+                  __typename?: 'Asset';
+                  url?: string | null;
+                  title?: string | null;
+                  width?: number | null;
+                  height?: number | null;
+                } | null;
+                category?:
+                  | { __typename?: 'Author' }
+                  | { __typename?: 'Blog' }
+                  | {
+                      __typename?: 'Category';
+                      title?: string | null;
+                      slug?: string | null;
+                      locale?: string | null;
+                    }
+                  | null;
+              }
+            | { __typename?: 'Category' }
+            | null
+          >;
+        } | null;
+      } | null;
+    } | null>;
+  } | null;
+};
+
+export type GetCategoryBySlugQueryVariables = Exact<{
+  slug: Scalars['String']['input'];
+  preview?: InputMaybe<Scalars['Boolean']['input']>;
+  locale?: InputMaybe<Scalars['String']['input']>;
+}>;
+
+export type GetCategoryBySlugQuery = {
+  __typename?: 'Query';
+  categoryCollection?: {
+    __typename?: 'CategoryCollection';
+    items: Array<{
+      __typename?: 'Category';
+      title?: string | null;
+      slug?: string | null;
+      description?: string | null;
+      locale?: string | null;
+      seoMetaTitle?: string | null;
+      seoMetaDescription?: string | null;
+      featuredImage?: {
+        __typename?: 'Asset';
+        url?: string | null;
+        title?: string | null;
+        description?: string | null;
+        width?: number | null;
+        height?: number | null;
+      } | null;
+    } | null>;
+  } | null;
+};
+
+export type GetCategoryCollectionQueryVariables = Exact<{
+  limit?: InputMaybe<Scalars['Int']['input']>;
+  preview?: InputMaybe<Scalars['Boolean']['input']>;
+  locale: Scalars['String']['input'];
+}>;
+
+export type GetCategoryCollectionQuery = {
+  __typename?: 'Query';
+  categoryCollection?: {
+    __typename?: 'CategoryCollection';
+    items: Array<{
+      __typename?: 'Category';
+      title?: string | null;
+      slug?: string | null;
+      locale?: string | null;
+      description?: string | null;
+      sys: { __typename?: 'Sys'; id: string };
+      featuredImage?: {
+        __typename?: 'Asset';
+        url?: string | null;
+        title?: string | null;
+        description?: string | null;
+        width?: number | null;
+        height?: number | null;
+      } | null;
+    } | null>;
+  } | null;
+};
+
 export const GetBlogPostBySlugDocument = gql`
   query GetBlogPostBySlug($slug: String!, $preview: Boolean, $locale: String!) {
     blogCollection(
@@ -971,27 +1361,88 @@ export const GetBlogPostBySlugDocument = gql`
           id
           firstPublishedAt
         }
-        title
-        description
-        slug
-        body {
-          json
-          links {
-            assets {
-              block {
-                sys {
-                  id
+        ... on Blog {
+          title
+          description
+          slug
+          locale
+          body {
+            json
+            links {
+              assets {
+                block {
+                  sys {
+                    id
+                  }
                 }
+              }
+            }
+          }
+          image {
+            url
+            title
+            width
+            height
+            description
+          }
+          author {
+            name
+            profileImage {
+              url
+              title
+              description
+            }
+          }
+          category {
+            ... on Category {
+              title
+              slug
+              description
+              featuredImage {
                 url
                 title
+                description
                 width
                 height
-                description
+              }
+              seoMetaTitle
+              seoMetaDescription
+              parentCategory {
+                ... on Category {
+                  title
+                  slug
+                }
               }
             }
           }
         }
+      }
+    }
+  }
+`;
+export const GetBlogPostCollectionDocument = gql`
+  query GetBlogPostCollection($limit: Int, $preview: Boolean, $locale: String!) {
+    blogCollection(
+      limit: $limit
+      preview: $preview
+      order: sys_firstPublishedAt_DESC
+      where: { locale: $locale }
+    ) {
+      items {
+        sys {
+          id
+          firstPublishedAt
+        }
+        title
+        description
+        slug
         locale
+        category {
+          ... on Category {
+            title
+            slug
+          }
+        }
         image {
           url
           title
@@ -1011,38 +1462,99 @@ export const GetBlogPostBySlugDocument = gql`
     }
   }
 `;
-export const GetBlogPostCollectionDocument = gql`
-  query GetBlogPostCollection($limit: Int, $preview: Boolean, $locale: String!) {
-    blogCollection(
-      limit: $limit
+export const GetBlogPostsByCategoryDocument = gql`
+  query GetBlogPostsByCategory(
+    $categorySlug: String!
+    $preview: Boolean
+    $limit: Int
+    $skip: Int
+    $locale: String
+  ) {
+    categoryCollection(
+      where: { slug: $categorySlug, locale: $locale }
+      limit: 1
       preview: $preview
-      where: { locale: $locale }
-      order: sys_firstPublishedAt_DESC
     ) {
       items {
         sys {
           id
-          firstPublishedAt
         }
         title
-        description
         slug
         locale
-        game
-        image {
-          url
-          title
-          width
-          height
-          description
+        linkedFrom {
+          entryCollection(preview: $preview, limit: $limit, skip: $skip) {
+            items {
+              ... on Blog {
+                sys {
+                  id
+                  firstPublishedAt
+                }
+                title
+                slug
+                description
+                locale
+                image {
+                  url
+                  title
+                  width
+                  height
+                }
+                category {
+                  ... on Category {
+                    title
+                    slug
+                    locale
+                  }
+                }
+              }
+            }
+          }
         }
-        author {
-          name
-          profileImage {
+      }
+    }
+  }
+`;
+export const GetCategoryBySlugDocument = gql`
+  query GetCategoryBySlug($slug: String!, $preview: Boolean, $locale: String) {
+    categoryCollection(where: { slug: $slug, locale: $locale }, limit: 1, preview: $preview) {
+      items {
+        ... on Category {
+          title
+          slug
+          description
+          locale
+          featuredImage {
             url
             title
             description
+            width
+            height
           }
+          seoMetaTitle
+          seoMetaDescription
+        }
+      }
+    }
+  }
+`;
+export const GetCategoryCollectionDocument = gql`
+  query GetCategoryCollection($limit: Int, $preview: Boolean, $locale: String!) {
+    categoryCollection(limit: $limit, preview: $preview, where: { locale: $locale }) {
+      items {
+        sys {
+          id
+        }
+        title
+        slug
+        locale
+        description
+        featuredImage {
+          url
+          title
+          description
+          width
+          height
         }
       }
     }
@@ -1087,6 +1599,51 @@ export function getSdk(client: GraphQLClient, withWrapper: SdkFunctionWrapper = 
             ...wrappedRequestHeaders,
           }),
         'GetBlogPostCollection',
+        'query',
+        variables
+      );
+    },
+    GetBlogPostsByCategory(
+      variables: GetBlogPostsByCategoryQueryVariables,
+      requestHeaders?: GraphQLClientRequestHeaders
+    ): Promise<GetBlogPostsByCategoryQuery> {
+      return withWrapper(
+        (wrappedRequestHeaders) =>
+          client.request<GetBlogPostsByCategoryQuery>(GetBlogPostsByCategoryDocument, variables, {
+            ...requestHeaders,
+            ...wrappedRequestHeaders,
+          }),
+        'GetBlogPostsByCategory',
+        'query',
+        variables
+      );
+    },
+    GetCategoryBySlug(
+      variables: GetCategoryBySlugQueryVariables,
+      requestHeaders?: GraphQLClientRequestHeaders
+    ): Promise<GetCategoryBySlugQuery> {
+      return withWrapper(
+        (wrappedRequestHeaders) =>
+          client.request<GetCategoryBySlugQuery>(GetCategoryBySlugDocument, variables, {
+            ...requestHeaders,
+            ...wrappedRequestHeaders,
+          }),
+        'GetCategoryBySlug',
+        'query',
+        variables
+      );
+    },
+    GetCategoryCollection(
+      variables: GetCategoryCollectionQueryVariables,
+      requestHeaders?: GraphQLClientRequestHeaders
+    ): Promise<GetCategoryCollectionQuery> {
+      return withWrapper(
+        (wrappedRequestHeaders) =>
+          client.request<GetCategoryCollectionQuery>(GetCategoryCollectionDocument, variables, {
+            ...requestHeaders,
+            ...wrappedRequestHeaders,
+          }),
+        'GetCategoryCollection',
         'query',
         variables
       );
