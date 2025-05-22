@@ -1,5 +1,4 @@
 import withBundleAnalyzer from '@next/bundle-analyzer';
-import withMDX from '@next/mdx';
 import { PrismaPlugin } from '@prisma/nextjs-monorepo-workaround-plugin';
 import withPlugins from 'next-compose-plugins';
 import createNextIntlPlugin from 'next-intl/plugin';
@@ -16,7 +15,7 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
  */
 const bundleAnalyzerEnabled = env.ANALYZE === 'true';
 const config = withPlugins(
-  [withNextIntl(), withMDX(), [withBundleAnalyzer, { enabled: bundleAnalyzerEnabled }]],
+  [withNextIntl, [withBundleAnalyzer, { enabled: bundleAnalyzerEnabled }]],
   {
     reactStrictMode: true,
     experimental: {
