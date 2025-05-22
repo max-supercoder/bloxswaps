@@ -4,7 +4,7 @@ import ErrorDisplay from '@web/src/components/ui/common/ErrorDisplay';
 import generateSEO from '@web/src/utils/seo';
 export const generateMetadata = async () => {
   return generateSEO({
-    title: 'Trade bot - Bloxswaps',
+    title: 'Trade Bot - Bloxswaps',
     description:
       'Use our bot to trade MM2 items instantly. No queues, no delays. Get fair value, secure trades, and instant delivery any time of day.',
   });
