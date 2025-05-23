@@ -409,7 +409,7 @@ export const inventoryService = {
               where: { id: itemDetailsId },
               data: {
                 totalQuantity: remainingQty,
-                availableQuantity: availableQuantity ? remainingQty : 0
+                ...(availableQuantity && { availableQuantity: remainingQty })
               }
             });
           }
@@ -484,7 +484,7 @@ export const inventoryService = {
               where: { id: itemId },
               data: {
                 totalQuantity: totalQty,
-                availableQuantity: availableQuantity ? totalQty : 0
+                ...(availableQuantity && { availableQuantity: totalQty })
               }
             });
           }
