@@ -58,11 +58,14 @@ export class IOManager {
             // socket.on('inventory_request', async (userId: string) => {
             //     await inventoryHandler.inventoryRequest(userId);
             // });
-
+            socket.on('withdraw_all_items', async (botId: string, userId: string) => {
+                await sendMessage(botId, "withdraw_all_items", { botId, userId })
+            });
 
             socket.on('update_bot_inventory', async (botId: string) => {
-                await sendMessage(botId, "update_bot_inventory", { botId })
+                await sendMessage(botId, "update_bot_inventory", { botId, availableQuantity: true })
             });
+
             socket.on('disconnect', () => {
                 console.log('Backend client disconnected:', socket.id);
             });

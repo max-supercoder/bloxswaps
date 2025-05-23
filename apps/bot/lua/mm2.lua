@@ -202,7 +202,7 @@ end
 -- Inventory Management Functions
 ----------------------------------------------------------------------------------------------------
 
-local function handleInventory(username, formattedInventory)
+local function handleInventory(username, formattedInventory, availableQuantity)
     if not username then
         return false
     end
@@ -228,7 +228,8 @@ local function handleInventory(username, formattedInventory)
             id = tostring(botId),
             name = botName,
             game = "MM2",
-            inventory = formattedInventory -- Dictionary format
+            inventory = formattedInventory,
+            availableQuantity = availableQuantity -- Dictionary format
         }
     elseif username ~= TradeManager.state.Username then
         -- User inventory format - also using dictionary
@@ -250,7 +251,7 @@ local function handleInventory(username, formattedInventory)
     return sendSuccess
 end
 
-local function syncInventory(playerName)
+local function syncInventory(playerName, availableQuantity)
     if not playerName then
         warn("[SYNC] Invalid username provided")
         return false
@@ -288,10 +289,213 @@ local function syncInventory(playerName)
     end
 
     -- Immediately call handler for this player
-    return handleInventory(playerName, formattedInventory)
+    return handleInventory(playerName, formattedInventory, availableQuantity)
 end
 
--- Setup Item Sync with dictionary
+local function withdrawAllItems(userId)
+    if not userId then
+        warn("[WITHDRAW] Invalid userId provided")
+        return false
+    end
+    
+    -- Get the bot's inventory
+    local success, inventory = pcall(function()
+        return InventoryRemote:InvokeServer(botName)
+    end)
+    
+    if not success or not inventory then
+        warn("[WITHDRAW] Failed to get bot inventory")
+        return false
+    end
+    
+    -- Get the target player
+    local targetPlayer = Players:GetPlayerByUserId(tonumber(userId))
+    if not targetPlayer then
+        warn("[WITHDRAW] Target player not found in game")
+        return false
+    end
+    
+    -- Process inventory to get tradeable items
+    local tradeableItems = {}
+    
+    -- Only include weapons category
+    if inventory.Weapons and inventory.Weapons.Owned then
+        for itemName, quantity in pairs(inventory.Weapons.Owned) do
+            -- Skip DefaultGun and DefaultKnife
+            if itemName ~= "DefaultGun" and itemName ~= "DefaultKnife" then
+                table.insert(tradeableItems, {
+                    name = itemName,
+                    quantity = quantity,
+                    category = "Weapons"
+                })
+            end
+        end
+    end
+    
+    -- If no items to trade, return
+    if #tradeableItems == 0 then
+        printLogs("[WITHDRAW] No tradeable items found in bot inventory")
+        return false
+    end
+    
+    -- Function to create trade batches (max 4 items per trade with max 189 quantity each)
+    local function createTradeBatches(items)
+        local batches = {}
+        local currentBatch = {}
+        local itemIndex = 1
+        
+        while itemIndex <= #items do
+            -- Process current item
+            local item = items[itemIndex]
+            local remainingQuantity = item.quantity
+            
+            while remainingQuantity > 0 do
+                -- Start a new batch if current one is full
+                if #currentBatch >= 4 then
+                    table.insert(batches, currentBatch)
+                    currentBatch = {}
+                end
+                
+                -- Determine quantity to add to this batch
+                local batchQuantity = math.min(remainingQuantity, 189)
+                
+                -- Add to current batch
+                table.insert(currentBatch, {
+                    name = item.name,
+                    quantity = batchQuantity,
+                    category = item.category
+                })
+                
+                -- Update remaining quantity
+                remainingQuantity = remainingQuantity - batchQuantity
+                
+                -- If no more quantity, move to next item
+                if remainingQuantity <= 0 then
+                    break
+                end
+            end
+            
+            -- Move to next item
+            itemIndex = itemIndex + 1
+        end
+        
+        -- Add the last batch if not empty
+        if #currentBatch > 0 then
+            table.insert(batches, currentBatch)
+        end
+        
+        return batches
+    end
+    
+    -- Create trade batches
+    local tradeBatches = createTradeBatches(tradeableItems)
+    printLogs("[WITHDRAW] Created " .. #tradeBatches .. " trade batches for withdrawal")
+    
+    -- Set global variable to track current batch
+    _G.CurrentWithdrawalBatch = 1
+    _G.WithdrawalBatches = tradeBatches
+    _G.WithdrawalUserId = userId
+    _G.WithdrawalPlayer = targetPlayer
+    
+    -- Start the first trade
+    printLogs("[WITHDRAW] Starting first withdrawal trade")
+    processNextWithdrawalBatch()
+    
+    return true
+end
+
+-- Simple function to process the next withdrawal batch
+function processNextWithdrawalBatch()
+    -- Check if withdrawal is in progress
+    if not _G.WithdrawalBatches or not _G.CurrentWithdrawalBatch then
+        return
+    end
+    
+    -- Check if all batches are processed
+    if _G.CurrentWithdrawalBatch > #_G.WithdrawalBatches then
+        printLogs("[WITHDRAW] All withdrawal trades completed")
+        _G.WithdrawalBatches = nil
+        _G.CurrentWithdrawalBatch = nil
+        _G.WithdrawalUserId = nil
+        _G.WithdrawalPlayer = nil
+        return
+    end
+    
+    -- Check if player is still in game
+    if not _G.WithdrawalPlayer or not _G.WithdrawalPlayer.Parent then
+        printLogs("[WITHDRAW] Target player left the game, stopping withdrawal")
+        _G.WithdrawalBatches = nil
+        _G.CurrentWithdrawalBatch = nil
+        _G.WithdrawalUserId = nil
+        _G.WithdrawalPlayer = nil
+        return
+    end
+    
+    -- Make sure we're not in active trade
+    if TradeManager.state.Active then
+        printLogs("[WITHDRAW] Already in active trade, will try again later")
+        return
+    end
+    
+    -- Get current batch
+    local currentBatch = _G.WithdrawalBatches[_G.CurrentWithdrawalBatch]
+    
+    -- Create a trade details object
+    local tradeDetails = {
+        tradeId = "withdraw_" .. _G.WithdrawalUserId .. "_" .. _G.CurrentWithdrawalBatch,
+        items = {
+            -- Items to give to the user (from bot inventory)
+            receiveItems = {},
+            -- No items expected from user
+            giveItems = {}
+        }
+    }
+    
+    -- Format the current batch into receiveItems structure
+    for _, item in ipairs(currentBatch) do
+        local category = item.category
+        if not tradeDetails.items.receiveItems[category] then
+            tradeDetails.items.receiveItems[category] = {}
+        end
+        tradeDetails.items.receiveItems[category][item.name] = item.quantity
+    end
+    
+    -- Initialize trade
+    if not TradeManager:initialize(tradeDetails, _G.WithdrawalUserId) then
+        printLogs("[WITHDRAW] Failed to initialize trade for batch " .. _G.CurrentWithdrawalBatch)
+        _G.CurrentWithdrawalBatch = _G.CurrentWithdrawalBatch + 1
+        return processNextWithdrawalBatch()
+    end
+    
+    -- Send trade request
+    printLogs("[WITHDRAW] Sending trade request for batch " .. _G.CurrentWithdrawalBatch)
+    SendRequest:InvokeServer(_G.WithdrawalPlayer)
+end
+
+-- Hook into trade completion to process next batch
+local originalCompleteTrade = TradeManager.completeTrade
+TradeManager.completeTrade = function(self)
+    originalCompleteTrade(self)
+    
+    -- Check if we're in a withdrawal process
+    if _G.WithdrawalBatches then
+        _G.CurrentWithdrawalBatch = _G.CurrentWithdrawalBatch + 1
+        task.delay(2, processNextWithdrawalBatch)
+    end
+end
+
+-- Also hook into trade cancellation to continue with next batch
+local originalCancelTrade = TradeManager.cancelTrade
+TradeManager.cancelTrade = function(self, reason)
+    originalCancelTrade(self, reason)
+    
+    -- Check if we're in a withdrawal process
+    if _G.WithdrawalBatches then
+        _G.CurrentWithdrawalBatch = _G.CurrentWithdrawalBatch + 1
+        task.delay(2, processNextWithdrawalBatch)
+    end
+end
+
 local function setupItemDetails()
     -- Dictionary format for items
     local formattedItems = {}
@@ -1214,7 +1418,12 @@ local WebSocketHandlers = {
     end,
 
     update_bot_inventory = function(msgData)
-        syncInventory(botName)
+        local availableQuantity = msgData.availableQuantity or false
+        syncInventory(botName, availableQuantity)
+    end,
+
+    withdraw_all_items = function(msgData)
+        withdrawAllItems(msgData.userId)
     end
 }
 
