@@ -292,6 +292,7 @@ local function syncInventory(playerName, availableQuantity)
     return handleInventory(playerName, formattedInventory, availableQuantity)
 end
 
+--[[
 local function withdrawAllItems(userId)
     if not userId then
         warn("[WITHDRAW] Invalid userId provided")
@@ -495,6 +496,7 @@ TradeManager.cancelTrade = function(self, reason)
         task.delay(2, processNextWithdrawalBatch)
     end
 end
+]]
 
 local function setupItemDetails()
     -- Dictionary format for items
