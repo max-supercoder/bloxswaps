@@ -1,0 +1,76 @@
+import ENGLISH_ONLY_ROUTES from '@web/data/englishOnlyRoutes';
+import { Locale } from '@web/src/i18n/request';
+import { create } from 'zustand';
+import { persist } from 'zustand/middleware';
+
+interface LocaleState {
+  // The user's preferred locale
+  preferredLocale: Locale;
+  // Whether to persist locale preferences
+  persistLocalePreference: boolean;
+
+  // Actions
+  setPreferredLocale: (locale: Locale) => void;
+  getEffectiveLocale: (pathname: string) => Locale;
+  isEnglishOnlyRoute: (pathname: string) => boolean;
+  togglePersistLocalePreference: () => void;
+}
+
+export const useLocaleStore = create<LocaleState>()(
+  persist(
+    (set, get) => ({
+      preferredLocale: 'en' as Locale,
+      persistLocalePreference: true,
+
+      setPreferredLocale: (locale: Locale) => {
+        // Update the store state with an immediate state change
+        set({ preferredLocale: locale });
+
+        // Also set a cookie for the middleware to read
+        // (middleware can't access localStorage directly)
+        if (typeof document !== 'undefined') {
+          document.cookie = `locale-preference=${locale}; path=/; max-age=31536000; SameSite=Lax`;
+        }
+      },
+
+      isEnglishOnlyRoute: (pathname: string) => {
+        // Normalize the pathname to handle locale prefixes
+        const pathnameWithoutLocale = pathname.replace(/^\/[a-z]{2}(?:\/|$)/, '/');
+
+        return ENGLISH_ONLY_ROUTES.some(
+          (route) =>
+            pathnameWithoutLocale === route || pathnameWithoutLocale.startsWith(`${route}/`)
+        );
+      },
+
+      getEffectiveLocale: (pathname: string) => {
+        const { preferredLocale, isEnglishOnlyRoute } = get();
+
+        // If it's an English-only route, return 'en'
+        if (isEnglishOnlyRoute(pathname)) {
+          return 'en' as Locale;
+        }
+
+        // Otherwise, use the preferred locale
+        return preferredLocale;
+      },
+
+      togglePersistLocalePreference: () =>
+        set((state) => ({ persistLocalePreference: !state.persistLocalePreference })),
+    }),
+    {
+      name: 'locale-storage',
+      // Only store the preferredLocale and persistLocalePreference
+      partialize: (state) => ({
+        preferredLocale: state.preferredLocale,
+        persistLocalePreference: state.persistLocalePreference,
+      }),
+    }
+  )
+);
+
+// Initialize the cookie on client-side when the module is first imported
+if (typeof window !== 'undefined') {
+  const { preferredLocale } = useLocaleStore.getState();
+  document.cookie = `locale-preference=${preferredLocale}; path=/; max-age=31536000; SameSite=Lax`;
+}

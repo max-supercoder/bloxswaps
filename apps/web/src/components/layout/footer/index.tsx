@@ -1,13 +1,14 @@
-import { useTranslations } from 'next-intl';
+import Logo from '@web/public/svg/Logo.svg';
+import { useLocale, useTranslations } from 'next-intl';
 import Image from 'next/image';
 import Link from 'next/link';
-import Logo from '@web/public/svg/Logo.svg';
 import FooterItems from './FooterItems';
 
 // import Logo from '/svg/logo.svg';
 
 // Note: Footer must be client-side rendered as it is in the footer of the page, meaning it will not be re-rendered on navigation if statically generated
 export default function Footer() {
+  const locale = useLocale();
   const t = useTranslations();
   const currentYear = new Date().getFullYear();
 
@@ -48,13 +49,25 @@ export default function Footer() {
           {/* Bottom copyright section with gradient border */}
           <div className="w-full py-6 border-t border-white/10 flex flex-col md:flex-row justify-between items-center text-sm text-white/50">
             <div>
-              © {currentYear} BloxSwaps. {t('FOOTER.HOT_LINKS.TERMS_OF_USER')}
+              © {currentYear} BloxSwaps.{' '}
+              <Link
+                className="hover:text-accent transition-colors duration-200"
+                href="/terms-of-service"
+              >
+                {t('FOOTER.HOT_LINKS.TERMS_OF_USER')}
+              </Link>
             </div>
             <div className="flex gap-6 mt-4 md:mt-0">
-              <Link className="hover:text-accent transition-colors duration-200" href="/privacy">
+              <Link
+                className="hover:text-accent transition-colors duration-200"
+                href="/privacy-policy"
+              >
                 {t('FOOTER.HOT_LINKS.PRIVACY_POLICY')}
               </Link>
-              <Link className="hover:text-accent transition-colors duration-200" href="/refund">
+              <Link
+                className="hover:text-accent transition-colors duration-200"
+                href="/refund-policy"
+              >
                 {t('FOOTER.HOT_LINKS.REFUND_POLICY')}
               </Link>
             </div>

@@ -1,29 +1,32 @@
 import FAQIcon from '@web/src/components/ui/icons/FaqIcon';
 import TradeIcon from '@web/src/components/ui/icons/TradeIcon';
-import { FaDiscord } from 'react-icons/fa';
 
-export const Header = (path: string) => {
+export const Header = (path: string, onCodeModalOpen: () => void, t?: (key: string) => string) => {
+  // Simplify active detection by checking if the path includes the route segment
+  const isPathActive = (segment: string) => path.includes(segment);
+
   return [
     {
-      name: 'Trade',
+      name: t ? t('NAV.TRADE') : 'Trade',
       path: '/trade',
       icon: <TradeIcon />,
-      isActive: path.includes('trade') ?? false,
+      isActive: isPathActive('trade'),
       perms: 0,
     },
     {
-      name: 'Discord',
-      path: '/discord',
-      icon: <FaDiscord />,
-      isActive: path.includes('store') ?? false,
-      perms: 0,
-    },
-    {
-      name: 'FAQ',
-      path: '/#faq',
+      name: t ? t('NAV.FAQ') : 'FAQ',
+      path: '/faq',
       icon: <FAQIcon />,
-      isActive: path.includes('store') ?? false,
+      isActive: isPathActive('faq'),
       perms: 0,
     },
+    // {
+    //   name: t ? t('NAV.FREE_GODLY') : 'Free Godly',
+    //   path: '#',
+    //   icon: <Sparkles className="h-4 w-4" />,
+    //   isActive: false,
+    //   onClick: onCodeModalOpen,
+    //   perms: 0,
+    // },
   ];
 };

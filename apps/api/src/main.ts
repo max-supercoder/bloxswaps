@@ -11,12 +11,14 @@ import { PrismaService } from './modules/prisma/prisma.service';
 async function bootstrap() {
   const app = await NestFactory.create<NestExpressApplication>(AppModule);
 
+  app.set('trust proxy', 1); // For in prod when running http behind reverse proxy
+
   // Enable CORS for the frontend
   app.enableCors({
     origin: process.env.NODE_ENV === 'production' ? 'https://bloxswaps.com' : true,
     credentials: true, // Important for cookies/authentication
     methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
-    allowedHeaders: ['Content-Type', 'Authorization'],
+    allowedHeaders: ['Content-Type', 'Authorization', 'cache-control', 'pragma'],
   });
 
   // Avoids applying this annotation to every endpoint
@@ -37,6 +39,8 @@ async function bootstrap() {
         maxAge: SESSION_TTL,
         sameSite: process.env.NODE_ENV === 'production' ? 'none' : 'lax',
         httpOnly: true,
+        path: '/',
+        domain: process.env.NODE_ENV === 'production' ? '.bloxswaps.com' : undefined,
       },
       store: new PrismaSessionStore(app.get(PrismaService), {
         dbRecordIdIsSessionId: true,

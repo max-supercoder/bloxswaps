@@ -4,27 +4,53 @@ import { Button, Dropdown, DropdownItem, DropdownMenu, DropdownTrigger } from '@
 import flags from '@web/src/constants/flags';
 import { usePathname, useRouter } from '@web/src/i18n/navigation';
 import { Locale } from '@web/src/i18n/request';
+import { useLocaleStore } from '@web/src/stores/locale';
 import { AnimatePresence, motion } from 'framer-motion';
 import { Globe } from 'lucide-react';
 import { useLocale } from 'next-intl';
 import Image from 'next/image';
-import { useCallback, useMemo } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 
 export default function MobileLanguageDropdown() {
   const locale = useLocale() as Locale;
   const router = useRouter();
   const pathname = usePathname();
+  const [selectedLocale, setSelectedLocale] = useState<Locale>(locale);
 
+  // Connect to our locale store
+  const { preferredLocale, setPreferredLocale, isEnglishOnlyRoute } = useLocaleStore();
+
+  // Determine the effective locale based on the path
+  const effectiveLocale = isEnglishOnlyRoute(pathname) ? ('en' as Locale) : selectedLocale;
+
+  // Get the current language display information
   const currentLanguage = useMemo(() => {
-    return flags.find((l) => l.locale === locale);
-  }, [locale]);
+    const found = flags.find((l) => l.locale === effectiveLocale);
+    return found || flags.find((l) => l.locale === 'en');
+  }, [effectiveLocale]);
+
+  // Update local state when the URL locale changes
+  useEffect(() => {
+    setSelectedLocale(locale);
+
+    // Update the store if not on English-only route
+    if (!isEnglishOnlyRoute(pathname)) {
+      setPreferredLocale(locale);
+    }
+  }, [locale, pathname, setPreferredLocale, isEnglishOnlyRoute]);
 
   const changeLanguage = useCallback(
-    (locale: string) => {
-      document.cookie = `NEXT_LOCALE=${locale}; path=/; max-age=31536000`;
-      router.push(pathname, { locale: locale as Locale });
+    (newLocale: string) => {
+      // Immediately update the local state
+      setSelectedLocale(newLocale as Locale);
+
+      // Update the preferred locale in the store
+      setPreferredLocale(newLocale as Locale);
+
+      // Navigate to the new locale
+      router.push(pathname, { locale: newLocale as Locale });
     },
-    [pathname, router]
+    [pathname, router, setPreferredLocale]
   );
 
   return (
@@ -64,7 +90,7 @@ export default function MobileLanguageDropdown() {
                 key={item.locale}
                 className={`
                   flex items-center gap-2 px-3 py-2 text-white/80 hover:text-white hover:bg-accent/10 rounded-lg transition-all duration-300
-                  ${locale === item.locale ? 'bg-accent/10 text-accent' : ''}
+                  ${effectiveLocale === item.locale ? 'bg-accent/10 text-accent' : ''}
                 `}
                 textValue={item.name}
                 onPress={() => changeLanguage(item.locale)}

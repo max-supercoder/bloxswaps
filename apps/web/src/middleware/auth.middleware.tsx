@@ -2,6 +2,7 @@
 
 import { addToast } from '@heroui/react';
 import { useAuthStore } from '@web/src/stores/auth';
+import { deleteCookie } from 'cookies-next';
 import { Decimal } from 'decimal.js';
 import { useEffect, useRef, useState } from 'react';
 import { getSession, getUserBalance } from '../lib/api';
@@ -62,6 +63,7 @@ export function AuthMiddleware({ children }: { children: React.ReactNode }) {
         setUser(userData);
       } else {
         clearUser();
+        deleteCookie('bloxswaps.sid');
         setLoading(false);
       }
     } catch (error) {

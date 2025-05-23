@@ -4,6 +4,9 @@
   "description": "",
   "main": "dist/dtos/index.js",
   "types": "dist/dtos/index.d.ts",
+  "files": [
+    "dist"
+  ],
   "scripts": {
     "prepare": "pnpm dto:build",
     "dto:build": "pnpm tsc"

@@ -4,8 +4,6 @@ import Corrupt from '@web/public/images/knife.png';
 import AnimatedImage from '@web/src/components/ui/common/AnimatedImage';
 import { Sparkles } from 'lucide-react';
 
-import type { JSX } from 'react';
-
 interface CodeRedemptionModalProps {
   isOpen: boolean;
   onClose: () => void;
@@ -20,7 +18,7 @@ export default function CodeRedemptionModal({
   code,
   onCodeChange,
   onSubmit,
-}: CodeRedemptionModalProps): JSX.Element {
+}: CodeRedemptionModalProps): React.ReactNode {
   return (
     <Modal
       classNames={{

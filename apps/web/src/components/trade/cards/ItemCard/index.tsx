@@ -168,6 +168,11 @@ const ItemCard = memo(function ItemCard({
   const { sendTradeActiveTab } = useInventoryStore();
   const hasActiveTrade = !!activeTrade;
 
+  const isSelected = useMemo(() => {
+    const selectedItems = isRight ? selectedReceiveItems : selectedSendItems;
+    return selectedItems.some((items) => items.id === item.id);
+  }, [isRight, item.id, selectedReceiveItems, selectedSendItems]);
+
   const handleRemoveItem = useCallback(() => {
     if (hasActiveTrade || disabled) return;
 
@@ -216,6 +221,10 @@ const ItemCard = memo(function ItemCard({
     if (hasActiveTrade || disabled || isOverstock) return;
 
     if (!onClick) {
+      if (isSelected) {
+        return handleIncreaseQty();
+      }
+
       if (isRight && !isInOffer) {
         addReceiveItem(item);
       } else if (!isRight && !isInOffer) {
@@ -242,6 +251,8 @@ const ItemCard = memo(function ItemCard({
     hasActiveTrade,
     disabled,
     isOverstock,
+    handleIncreaseQty,
+    isSelected,
   ]);
 
   const cardClassName = useMemo(() => {
@@ -272,11 +283,6 @@ const ItemCard = memo(function ItemCard({
     }
     return isInOffer || (!onClick && item.availableQuantity > 0);
   }, [isInOffer, onClick, item.availableQuantity, item.userQuantity, sendTradeActiveTab]);
-
-  const isSelected = useMemo(() => {
-    const selectedItems = isRight ? selectedReceiveItems : selectedSendItems;
-    return selectedItems.some((items) => items.id === item.id);
-  }, [isRight, item.id, selectedReceiveItems, selectedSendItems]);
 
   const itemPrice = useMemo(() => {
     if (isRight) {

@@ -6,9 +6,10 @@ on:
 jobs:
   migrate-prod:
     runs-on: ubuntu-latest
+    environment: Production
     steps:
       - name: Checkout code
-        uses: actions/checkout@v3
+        uses: actions/checkout@v4
 
       - name: Set up pnpm
         uses: pnpm/action-setup@v4

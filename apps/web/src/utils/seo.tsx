@@ -10,10 +10,10 @@ const defaultSEO: Metadata = {
     title: process.env.NEXT_PUBLIC_SITE_TITLE,
     siteName: process.env.NEXT_PUBLIC_SITE_NAME,
     description: process.env.NEXT_PUBLIC_SITE_DESCRIPTION,
-    locale: 'en_IE',
+    locale: 'en_US',
     images: [
       {
-        url: '', //todo: add logo
+        url: '/images/og.jpg',
         alt: 'bloxswaps Logo',
       },
     ],
@@ -30,8 +30,6 @@ export default function generateSEO(props: Metadata = {}): Metadata {
   // console.log(props);
   // Merge the default and provided so that overwriting any mirrored-from fields propagates
   const seo: Metadata = { ...defaultSEO, ...props };
-  // Add to title
-  seo.title += ' | bloxswaps';
   // Populate
   seo.openGraph = {
     ...seo.openGraph,

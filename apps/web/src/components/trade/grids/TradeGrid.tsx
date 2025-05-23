@@ -1,3 +1,4 @@
+import { cn } from '@heroui/theme';
 import { InventoryItem } from '@web/src/@types/api.responses';
 import ItemCard from '@web/src/components/trade/cards/ItemCard';
 import MobileImportCard from '@web/src/components/trade/cards/MobileImportCard';
@@ -32,7 +33,7 @@ const MOBILE_OVERSCAN = 14;
  * @param animateItems - Whether to animate the items
  * @param className - The className to apply to the grid
  */
-function TradeGrid(props: TradeGridProps): JSX.Element {
+function TradeGrid(props: TradeGridProps): React.ReactNode {
   const {
     data,
     isRight = false,
@@ -99,9 +100,9 @@ function TradeGrid(props: TradeGridProps): JSX.Element {
       const itemData = data[dataIndex];
 
       const isOverstock =
-        itemData.availableQuantity > itemData.stockLimit || !itemData.currentPrices
+        (itemData.availableQuantity >= itemData.stockLimit || !itemData.currentPrices
           ? true
-          : new Decimal(itemData.currentPrices.buyPrice).equals(0);
+          : new Decimal(itemData.currentPrices.buyPrice).equals(0)) && !isRight;
 
       const shownQuantity = isRight
         ? itemData.availableQuantity
@@ -113,6 +114,7 @@ function TradeGrid(props: TradeGridProps): JSX.Element {
           {isMobile ? (
             <MobileItemCard
               key={`${itemData.id}-${itemData.rarity}-${isRight ? 'right' : 'left'}-grid`}
+              isOverstock={isOverstock}
               isRight={isRight}
               item={itemData}
               quantity={shownQuantity}
@@ -168,10 +170,24 @@ function TradeGrid(props: TradeGridProps): JSX.Element {
           className={`h-full ${className} ${isLocked ? 'pointer-events-none opacity-70' : ''}`}
           components={{
             Scroller: ScrollerComponent,
+            Footer: () => {
+              if (!isMobile) return null;
+              return (
+                <div className="h-20">
+                  <div className="h-20" />
+                </div>
+              );
+            },
           }}
           itemClassName={`h-full w-full ${isLocked ? 'pointer-events-none opacity-70' : ''}`}
           itemContent={renderItem as any}
-          listClassName="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5 3xl:grid-cols-6 4xl:grid-cols-7 5xl:grid-cols-8 [grid-auto-rows:8rem] md:[grid-auto-rows:11.875rem] gap-0.5 place-items-start px-4 lg:px-0 !pb-20 lg:pb-0"
+          listClassName={cn(
+            'grid',
+            'grid-cols-3 xs:grid-cols-4 md:grid-cols-6 lg:grid-cols-7 min-[1366px]:grid-cols-8 min-[1367px]:grid-cols-4 2xl:grid-cols-5 3xl:grid-cols-6 4xl:grid-cols-7 5xl:grid-cols-8',
+            '[grid-auto-rows:8rem] min-[1367px]:[grid-auto-rows:11.875rem]',
+            'place-items-start',
+            'gap-0.5'
+          )}
           overscan={overscanCount}
           totalCount={totalCount}
         />

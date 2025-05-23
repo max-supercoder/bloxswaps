@@ -4,7 +4,6 @@ import Logo from '@web/public/svg/Logo.svg';
 import ImportCard from '@web/src/components/trade/cards/ImportCard';
 import OfferTradeCard from '@web/src/components/trade/cards/OfferTradeCard';
 import TradeGrid from '@web/src/components/trade/grids/TradeGrid';
-import TrustPilotBadge from '@web/src/components/trustpilot/TrustPilotBadge';
 import RobloxIcon from '@web/src/components/ui/icons/svgs/roblox.svg';
 import { useFilteredItems } from '@web/src/hooks/useFilteredItems';
 import { InventoryViewMode } from '@web/src/hooks/useSendInventorySync';
@@ -52,12 +51,12 @@ const LogInView = React.memo(function LogInView() {
             MM2 items. Choose from thousands of items to receive instantly from our bots inventory.
           </p>
           <LoginButton />
-          <div className="flex items-center justify-center w-[75%]">
+          {/* <div className="flex items-center justify-center w-[75%]">
             <TrustPilotBadge
               numberOfReviews={trustpilotData.numberOfReviews}
               stars={trustpilotData.stars}
             />
-          </div>
+          </div> */}
         </div>
         <Image
           fill
@@ -130,7 +129,7 @@ const SendTrade = function SendTrade() {
 
   return (
     <div className="h-full flex-shrink-0 w-full flex flex-col">
-      <div className="flex-shrink-0 hidden lg:flex">
+      <div className="flex-shrink-0 hidden min-[1367px]:flex">
         <OfferTradeCard {...offerCardProps} />
       </div>
       {isAuthenticated ? <TradeView /> : <LogInView />}

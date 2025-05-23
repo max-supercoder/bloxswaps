@@ -185,7 +185,7 @@ const EmptyState = React.memo(function EmptyState({
     <motion.div
       animate="visible"
       className={cn(
-        'min-[912px]:flex hidden h-full z-10 relative w-full justify-center flex-col overflow-hidden px-7 select-none',
+        'flex h-full z-10 relative w-full justify-center flex-col overflow-hidden px-7 select-none',
         isRight ? 'items-end' : 'items-start'
       )}
       exit="exit"
