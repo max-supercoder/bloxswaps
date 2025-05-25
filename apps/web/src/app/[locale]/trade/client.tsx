@@ -12,7 +12,7 @@ import JoinTradeLobbyModal from '@web/src/components/trade/modals/JoinTradeLobby
 import ViewTradeModal from '@web/src/components/trade/modals/ViewTradeModal';
 import { useFetchUserInventory } from '@web/src/hooks/useInventory';
 import { useInventoryRequestPolling } from '@web/src/hooks/useInventoryRequestPolling';
-import { useIsMobile } from '@web/src/hooks/useIsMobile';
+import { useDeviceType } from '@web/src/hooks/useIsMobile';
 import { useCancelTrade, useCreateTrade } from '@web/src/hooks/useTrade';
 import { useTradePolling } from '@web/src/hooks/useTradePolling';
 import { useAuthStore } from '@web/src/stores/auth';
@@ -20,7 +20,7 @@ import { useInventoryStore } from '@web/src/stores/inventory';
 import { useProductsStore } from '@web/src/stores/products';
 import { useTradeStore } from '@web/src/stores/trade';
 import { isAxiosError } from 'axios';
-import React, { useCallback, useEffect } from 'react';
+import { useCallback, useEffect } from 'react';
 
 interface ClientProps {
   items: InventoryItem[];
@@ -75,7 +75,8 @@ export default function Client(props: ClientProps) {
   const { setActiveBot, activeTrade, fetchActiveTrade, setActiveTrade, parseTradeItems } =
     useTradeStore();
 
-  const isMobile = useIsMobile();
+  const deviceType = useDeviceType();
+  const isMobileOrTablet = deviceType === 'mobile' || deviceType === 'tablet';
 
   //Fetch the user inventory on component mount
   const { data: userInventory } = useFetchUserInventory();
@@ -186,62 +187,54 @@ export default function Client(props: ClientProps) {
         transform: 'translate3d(0, 0, 0)',
       }}
     >
-      {/* Mobile View */}
-      <div className="h-full flex min-[1367px]:hidden flex-col gap-2 relative">
-        {/* Add a loading indicator */}
-        <TradeTabs />
-        {/* Render modals if needed */}
-        {!activeTrade && <MobileStartTradeButton openCartModal={onCartModalOpen} />}
-
-        {isMobile && (
-          <>
-            {isCartModalOpen && (
-              <CartModal
-                isOpen={isCartModalOpen}
-                onCancelTrade={onCancelTrade}
-                onClose={onCartModalClose}
-                onOpenChange={onCartModalOpen}
-                onStartTrade={onStartTrade}
-              />
-            )}
-            {isViewTradeModalOpen && (
-              <ViewTradeModal
-                isOpen={isViewTradeModalOpen}
-                receiveItems={selectedReceiveItems}
-                sendItems={selectedSendItems}
-                onClose={onViewTradeModalClose}
-              />
-            )}
-          </>
-        )}
-        {/* Active Trade Bottom Navigation for Mobile */}
-        {activeTrade && (
-          <MobileTradeBottomNav
-            isCancelLoading={isCancelTradeLoading}
-            itemCount={selectedReceiveItems.length + selectedSendItems.length}
-            onCancelTrade={onCancelTrade}
-            onJoinTrade={onJoinTradeLobbyModalOpen}
-            onViewTrade={onViewTradeModalOpen}
-          />
-        )}
-      </div>
-
-      {/* Desktop View */}
-      {!isMobile && (
-        <div className="grid grid-cols-[1fr_260px_1fr] gap-5 justify-center h-full px-4 ">
-          {/* Add a loading indicator */}
+      {isMobileOrTablet ? (
+        // Mobile/Tablet View
+        <div className="h-full flex flex-col gap-2 relative lg:hidden">
+          <TradeTabs />
+          {!activeTrade && <MobileStartTradeButton openCartModal={onCartModalOpen} />}
+          {isCartModalOpen && (
+            <CartModal
+              isOpen={isCartModalOpen}
+              onCancelTrade={onCancelTrade}
+              onClose={onCartModalClose}
+              onOpenChange={onCartModalOpen}
+              onStartTrade={onStartTrade}
+            />
+          )}
+          {isViewTradeModalOpen && (
+            <ViewTradeModal
+              isOpen={isViewTradeModalOpen}
+              receiveItems={selectedReceiveItems}
+              sendItems={selectedSendItems}
+              onClose={onViewTradeModalClose}
+            />
+          )}
+          {activeTrade && (
+            <MobileTradeBottomNav
+              isCancelLoading={isCancelTradeLoading}
+              itemCount={selectedReceiveItems.length + selectedSendItems.length}
+              onCancelTrade={onCancelTrade}
+              onJoinTrade={onJoinTradeLobbyModalOpen}
+              onViewTrade={onViewTradeModalOpen}
+            />
+          )}
+        </div>
+      ) : (
+        // Desktop View
+        <div className="grid grid-cols-[1fr_260px_1fr] gap-5 justify-center h-full px-4">
           <SendTrade />
-          {React.createElement(MidFilters, {
-            onJoinTradeLobbyModalOpen: onJoinTradeLobbyModalOpen,
-            onStartTrade: onStartTrade,
-            startTradeLoading: isCreateTradeLoading,
-            onCancelTrade: onCancelTrade,
-            cancelTradeLoading: isCancelTradeLoading,
-          })}
+          <MidFilters
+            cancelTradeLoading={isCancelTradeLoading}
+            startTradeLoading={isCreateTradeLoading}
+            onCancelTrade={onCancelTrade}
+            onJoinTradeLobbyModalOpen={onJoinTradeLobbyModalOpen}
+            onStartTrade={onStartTrade}
+          />
           <ReceiveTrade />
         </div>
       )}
-      {/* Render JoinTradeLobbyModal outside conditional rendering so it's available for both mobile and desktop */}
+
+      {/* Common modal for both views */}
       <JoinTradeLobbyModal
         isDrawerOpened={isJoinTradeLobbyModalOpen}
         onClose={onJoinTradeLobbyModalClose}

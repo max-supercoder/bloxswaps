@@ -8,6 +8,7 @@ import '@web/src/styles/globals.css';
 import generateSEO from '@web/src/utils/seo';
 import { Metadata } from 'next';
 import { getMessages, getTranslations, setRequestLocale } from 'next-intl/server';
+import { headers } from 'next/headers';
 import { notFound } from 'next/navigation';
 
 // Keep cache for layout rendering - the page itself will still be dynamic
@@ -128,6 +129,8 @@ export default async function Layout({
   params: Promise<{ locale: string }>;
 }) {
   const { locale } = await params;
+  const headersList = await headers();
+  const deviceType = headersList.get('x-device-type') || 'desktop';
 
   if (!isValidLocale(locale)) {
     notFound();
@@ -153,20 +156,31 @@ export default async function Layout({
   try {
     // We now use the full RootLayoutShell here instead of just LocalizedContentWrapper
     return (
-      <RootLayoutShell dir={locale === 'ar' ? 'rtl' : 'ltr'}>
-        <Providers
-          locale={isEnglishOnly && locale !== 'en' ? ('en' as Locale) : (locale as Locale)}
-          messages={messages}
-        >
-          <ContentLayout>{children}</ContentLayout>
-        </Providers>
-      </RootLayoutShell>
+      <html dir={locale === 'ar' ? 'rtl' : 'ltr'} lang={locale}>
+        <head>
+          <meta content={deviceType} name="x-device-type" />
+        </head>
+        <body>
+          <RootLayoutShell>
+            <Providers
+              locale={isEnglishOnly && locale !== 'en' ? ('en' as Locale) : (locale as Locale)}
+              messages={messages}
+            >
+              <ContentLayout>{children}</ContentLayout>
+            </Providers>
+          </RootLayoutShell>
+        </body>
+      </html>
     );
   } catch (e) {
     return (
-      <div>
-        <p>Something went wrong: {e?.toString() ?? 'Unknown error'}</p>
-      </div>
+      <html>
+        <body>
+          <div>
+            <p>Something went wrong: {e?.toString() ?? 'Unknown error'}</p>
+          </div>
+        </body>
+      </html>
     );
   }
 }

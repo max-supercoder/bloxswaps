@@ -4,6 +4,7 @@
 import { Button, cn, useDisclosure } from '@heroui/react';
 import HamburgerMenu from '@web/src/components/ui/icons/svgs/menu.svg';
 import ModalContainer from '@web/src/components/ui/modals/ModalContainer';
+import { useDeviceType } from '@web/src/hooks/useIsMobile';
 import { usePathname } from '@web/src/i18n/navigation';
 import { useAuthStore } from '@web/src/stores/auth';
 import Decimal from 'decimal.js';
@@ -24,6 +25,8 @@ export default function Header(): React.ReactNode {
   const { isOpen, onOpen, onClose } = useDisclosure();
   const pathname = usePathname();
   const t = useTranslations();
+  const deviceType = useDeviceType();
+  const isMobileOrTablet = deviceType === 'mobile' || deviceType === 'tablet';
 
   const {
     isOpen: isCodeModalOpen,
@@ -33,7 +36,7 @@ export default function Header(): React.ReactNode {
   const { user, isAuthenticated } = useAuthStore();
   // const [code, setCode] = useState('');
 
-  // Check if we're on the trade page - use simplified check since all paths use the same structure now
+  // Check if we're on the trade page
   const isTradePage = pathname.includes('/trade');
 
   const handleDrawerClose = useCallback(() => {
@@ -66,77 +69,87 @@ export default function Header(): React.ReactNode {
         >
           <div className="w-full max-md:h-16 p-4 flex xl:space-x-0 items-center mx-auto justify-between gap-2 lg:px-4 xl:px-5 max-w-full">
             <div className="h-full items-center justify-start gap-[50px] flex">
-              <Logo />
-              <MobileLogo showSiteName={false} />
-              <div className="hidden lg:flex items-center justify-start">
-                <Navigation onCodeModalOpen={onCodeModalOpen} onDrawerClose={handleDrawerClose} />
-              </div>
-            </div>
-
-            {/* Center balance for mobile view */}
-            <div className="flex-1 flex lg:hidden items-center justify-center">
-              {isAuthenticated && (
-                <Balance balance={new Decimal(user?.siteBalance || 0).toNumber()} />
+              {!isMobileOrTablet && <Logo />}
+              {isMobileOrTablet && <MobileLogo showSiteName={false} />}
+              {!isMobileOrTablet && (
+                <div className="flex items-center justify-start">
+                  <Navigation onCodeModalOpen={onCodeModalOpen} onDrawerClose={handleDrawerClose} />
+                </div>
               )}
             </div>
 
-            <div className="flex items-center gap-4">
-              <div className="hidden lg:flex items-center gap-2">
-                <DiscordChip />
-                {/* <LanguageDropdown /> */}
-                <UserSection />
+            {/* Center balance for mobile/tablet view */}
+            {isMobileOrTablet && (
+              <div className="flex-1 flex items-center justify-center">
+                {isAuthenticated && (
+                  <Balance balance={new Decimal(user?.siteBalance || 0).toNumber()} />
+                )}
               </div>
+            )}
 
-              <button
-                aria-label={t('COMMON.MENU')}
-                className="!min-w-0 w-fit h-fit p-0 lg:hidden block"
-                onClick={onOpen}
-              >
-                <Image
-                  alt={t('COMMON.MENU')}
-                  className="object-cover min-h-6 min-w-6"
-                  src={HamburgerMenu}
-                />
-              </button>
+            <div className="flex items-center gap-4">
+              {!isMobileOrTablet && (
+                <div className="flex items-center gap-2">
+                  <DiscordChip />
+                  {/* <LanguageDropdown /> */}
+                  <UserSection />
+                </div>
+              )}
+
+              {isMobileOrTablet && (
+                <button
+                  aria-label={t('COMMON.MENU')}
+                  className="!min-w-0 w-fit h-fit p-0 block"
+                  onClick={onOpen}
+                >
+                  <Image
+                    alt={t('COMMON.MENU')}
+                    className="object-cover min-h-6 min-w-6"
+                    src={HamburgerMenu}
+                  />
+                </button>
+              )}
             </div>
           </div>
         </div>
       </header>
 
-      <ModalContainer
-        backdrop="opaque"
-        classNames={{
-          base: '!my-0 !mx-0 bg-gradient rounded-t-none rounded-b-2xl bg-gradient-to-b from-black to-black',
-          wrapper: 'items-start sm:items-start',
-        }}
-        hideCloseButton={true}
-        isDrawerOpened={isOpen}
-        onClose={onClose}
-        onOpenChange={onOpen}
-      >
-        <div className="flex w-full justify-between items-center p-4 border-b-1 border-[#161A26] ">
-          <MobileLogo />
-
-          <div className="flex items-center justify-center gap-3">
-            {isAuthenticated && (
-              <Balance balance={new Decimal(user?.siteBalance || 0).toNumber()} />
-            )}
-            <Button
-              isIconOnly
-              aria-label={t('COMMON.CLOSE')}
-              className="block !min-w-0 w-fit h-fit p-2"
-              onPress={onClose}
-            >
-              <X className="w-[16.67px] h-[16.67px]" />
-            </Button>
+      {/* Mobile/Tablet Menu */}
+      {isMobileOrTablet && (
+        <ModalContainer
+          backdrop="opaque"
+          classNames={{
+            base: '!my-0 !mx-0 bg-gradient rounded-t-none rounded-b-2xl bg-gradient-to-b from-black to-black',
+            wrapper: 'items-start sm:items-start',
+          }}
+          hideCloseButton={true}
+          isDrawerOpened={isOpen}
+          onClose={onClose}
+          onOpenChange={onOpen}
+        >
+          <div className="flex w-full justify-between items-center p-4 border-b-1 border-[#161A26]">
+            <MobileLogo />
+            <div className="flex items-center justify-center gap-3">
+              {isAuthenticated && (
+                <Balance balance={new Decimal(user?.siteBalance || 0).toNumber()} />
+              )}
+              <Button
+                isIconOnly
+                aria-label={t('COMMON.CLOSE')}
+                className="block !min-w-0 w-fit h-fit p-2"
+                onPress={onClose}
+              >
+                <X className="w-[16.67px] h-[16.67px]" />
+              </Button>
+            </div>
           </div>
-        </div>
-        <div className="flex flex-col items-start justify-start gap-3 p-3 lg:hidden">
-          <MobileUserSection />
-          <MobileNav onCodeModalOpen={onCodeModalOpen} onDrawerClose={handleDrawerClose} />
-          {/* <MobileLanguageDropdown /> */}
-        </div>
-      </ModalContainer>
+          <div className="flex flex-col items-start justify-start gap-3 p-3">
+            <MobileUserSection />
+            <MobileNav onCodeModalOpen={onCodeModalOpen} onDrawerClose={handleDrawerClose} />
+            {/* <MobileLanguageDropdown /> */}
+          </div>
+        </ModalContainer>
+      )}
 
       {/* <CodeRedemptionModal
         code={code}
