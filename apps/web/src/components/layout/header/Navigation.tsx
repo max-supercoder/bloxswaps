@@ -3,6 +3,7 @@
 import { cn, Divider } from '@heroui/react';
 import { Header as NavigationData } from '@web/data/Navigation';
 import HeaderLink from '@web/src/components/layout/header/HeaderLink';
+import { useDeviceType } from '@web/src/hooks/useIsMobile';
 import { usePathname } from '@web/src/i18n/navigation';
 import { motion } from 'framer-motion';
 import { useTranslations } from 'next-intl';
@@ -16,6 +17,8 @@ interface Props {
 export default function Navigation({ onDrawerClose, onCodeModalOpen }: Props) {
   const pathname = usePathname();
   const t = useTranslations();
+  const deviceType = useDeviceType();
+  const isMobileOrTablet = deviceType === 'mobile' || deviceType === 'tablet';
 
   const baseNavigationItems = useMemo(
     () => NavigationData(pathname, onCodeModalOpen, (key) => t(key)),
@@ -41,8 +44,8 @@ export default function Navigation({ onDrawerClose, onCodeModalOpen }: Props) {
           >
             <HeaderLink item={item} setIsDrawerOpened={onDrawerClose} />
           </motion.div>
-          {index !== baseNavigationItems.length - 1 && (
-            <Divider key={`Divider-${index}-${item.path}`} className="w-full lg:hidden" />
+          {isMobileOrTablet && index !== baseNavigationItems.length - 1 && (
+            <Divider key={`Divider-${index}-${item.path}`} className="w-full" />
           )}
         </React.Fragment>
       ))}

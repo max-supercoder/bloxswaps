@@ -15,10 +15,56 @@ function isEnglishOnlyRoute(pathname: string): boolean {
   );
 }
 
+// Helper function to detect tablets from user agent
+function isTablet(userAgent: string): boolean {
+  const tabletRegex =
+    /(ipad|tablet|(android(?!.*mobile))|(windows(?!.*phone)(.*touch))|kindle|playbook|silk|(puffin(?!.*(IP|AP|WP))))/i;
+  return tabletRegex.test(userAgent);
+}
+
+// Helper function to detect mobile devices from user agent
+function isMobile(userAgent: string): boolean {
+  const mobileRegex =
+    /(android|bb\d+|meego).+mobile|avantgo|bada\/|blackberry|blazer|compal|elaine|fennec|hiptop|iemobile|ip(hone|od)|iris|kindle|lge |maemo|midp|mmp|mobile.+firefox|netfront|opera m(ob|in)i|palm( os)?|phone|p(ixi|re)\/|plucker|pocket|psp|series(4|6)0|symbian|treo|up\.(browser|link)|vodafone|wap|windows ce|xda|xiino/i;
+  return mobileRegex.test(userAgent);
+}
+
+// Helper function to detect iPads specifically (including newer ones that report as desktop)
+function isIPad(req: NextRequest): boolean {
+  const userAgent = req.headers.get('user-agent') || '';
+
+  // Check for traditional iPad user agent
+  if (userAgent.includes('iPad')) return true;
+
+  // Modern iPads don't report as iPad in user agent, so we need additional checks
+  const platform = req.headers.get('sec-ch-ua-platform');
+  const isMacOS = platform?.includes('macOS') || userAgent.includes('Macintosh');
+  const hasTouch = req.headers.get('sec-ch-ua-mobile') === '?1';
+
+  // If it's a touch-enabled MacOS device, it's likely an iPad
+  return isMacOS && hasTouch;
+}
+
+function getDeviceType(req: NextRequest): 'mobile' | 'tablet' | 'desktop' {
+  const userAgent = req.headers.get('user-agent') || '';
+
+  // First check for iPad specifically
+  if (isIPad(req)) return 'tablet';
+
+  // Then check for other tablets
+  if (isTablet(userAgent)) return 'tablet';
+
+  // Then check for mobile devices
+  if (isMobile(userAgent)) return 'mobile';
+
+  // Default to desktop
+  return 'desktop';
+}
+
 // Custom middleware function that wraps next-intl middleware
-export default function middleware(request: NextRequest): NextResponse | undefined {
-  const { pathname, origin } = request.nextUrl;
-  const requestCookies = request.cookies;
+export async function middleware(req: NextRequest): Promise<NextResponse | undefined> {
+  const { pathname, origin } = req.nextUrl;
+  const requestCookies = req.cookies;
 
   const urlLocaleMatch = pathname.match(/^\/([a-z]{2})(?:(?=\/)|$)/);
   const urlLocale = urlLocaleMatch ? urlLocaleMatch[1] : '';
@@ -66,13 +112,13 @@ export default function middleware(request: NextRequest): NextResponse | undefin
         ) {
           newCookieValue = 'en';
         }
-        finalResponse = intlMiddleware(request);
+        finalResponse = intlMiddleware(req);
       } else {
         // 3b. Valid locale in URL for a non-English-only page (e.g. /fr/blogs)
         // OR URL is /en/non-english-only-page (e.g. /en/blogs)
         // This locale becomes the preference.
         newCookieValue = urlLocale;
-        finalResponse = intlMiddleware(request);
+        finalResponse = intlMiddleware(req);
       }
     }
   } else {
@@ -93,7 +139,7 @@ export default function middleware(request: NextRequest): NextResponse | undefin
         // Set/confirm cookie to 'en' if no valid non-'en' pref exists (i.e., no pref, invalid pref, or already 'en').
         newCookieValue = 'en'; // Assuming 'en' is suitable for English-only page default pref.
       }
-      finalResponse = intlMiddleware(request); // Let next-intl handle locale detection/redirect for its part
+      finalResponse = intlMiddleware(req); // Let next-intl handle locale detection/redirect for its part
     } else {
       // 5. Not an English-only page, accessed without a locale prefix (e.g. /blogs)
       // Use the preferred locale from cookie if valid and non-default.
@@ -112,23 +158,20 @@ export default function middleware(request: NextRequest): NextResponse | undefin
         if (!preferredLocaleCookie || !routing.locales.includes(preferredLocaleCookie as any)) {
           newCookieValue = routing.defaultLocale;
         }
-        finalResponse = intlMiddleware(request);
+        finalResponse = intlMiddleware(req);
       }
     }
   }
 
   // Ensure a response object exists if intlMiddleware didn't return one (e.g., if it just called next()).
   if (!finalResponse) {
-    finalResponse = NextResponse.next({ request }); // Allows request to proceed to page/handler
+    finalResponse = NextResponse.next({ request: req }); // Allows request to proceed to page/handler
   }
 
   // Apply the cookie if a new value was determined AND it's different from the current cookie,
   // OR if a new value was determined and there was no cookie initially.
   if (newCookieValue && (newCookieValue !== preferredLocaleCookie || !preferredLocaleCookie)) {
     // Correctly escape backticks and template literal expressions for the console.log message
-    console.log(
-      `Middleware: Setting locale-preference cookie to '${newCookieValue}'. Previous: '${preferredLocaleCookie || '(none)'}'. Path: '${pathname}'`
-    );
     finalResponse.cookies.set('locale-preference', newCookieValue, {
       path: '/',
       sameSite: 'lax',
@@ -136,7 +179,16 @@ export default function middleware(request: NextRequest): NextResponse | undefin
     }); // Max age 1 year
   }
 
-  return finalResponse;
+  // Detect device type
+  const deviceType = getDeviceType(req);
+
+  // Create response
+  const response = finalResponse as NextResponse;
+
+  // Set device type in response headers
+  response.headers.set('x-device-type', deviceType);
+
+  return response;
 }
 
 export const config = {

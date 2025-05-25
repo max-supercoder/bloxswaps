@@ -1,8 +1,10 @@
+'use client';
+
 import { cn } from '@heroui/theme';
 import { InventoryItem } from '@web/src/@types/api.responses';
 import ItemCard from '@web/src/components/trade/cards/ItemCard';
 import MobileImportCard from '@web/src/components/trade/cards/MobileImportCard';
-import { useIsMobile } from '@web/src/hooks/useIsMobile';
+import { useDeviceType } from '@web/src/hooks/useIsMobile';
 import { InventoryViewMode } from '@web/src/hooks/useSendInventorySync';
 import { useInventoryStore } from '@web/src/stores/inventory';
 import { useTradeStore } from '@web/src/stores/trade';
@@ -25,6 +27,7 @@ interface TradeGridProps {
 
 const DESKTOP_OVERSCAN = 20;
 const MOBILE_OVERSCAN = 14;
+const TABLET_OVERSCAN = 16;
 
 /**
  * Trade Grid
@@ -44,7 +47,8 @@ function TradeGrid(props: TradeGridProps): React.ReactNode {
   } = props;
   const { activeTrade } = useTradeStore();
   const { sendTradeActiveTab } = useInventoryStore();
-  const isMobile = useIsMobile();
+  const deviceType = useDeviceType();
+  const isMobileOrTablet = deviceType === 'mobile' || deviceType === 'tablet';
   const isLocked = !!activeTrade; // Lock the grid if there's an active trade
 
   // Use ref to ensure animation only happens on initial mount
@@ -53,7 +57,17 @@ function TradeGrid(props: TradeGridProps): React.ReactNode {
     hasAnimated.current = true;
   }
 
-  const overscanCount = isMobile ? MOBILE_OVERSCAN : DESKTOP_OVERSCAN;
+  // Set overscan based on device type
+  const overscanCount = useMemo(() => {
+    switch (deviceType) {
+      case 'mobile':
+        return MOBILE_OVERSCAN;
+      case 'tablet':
+        return TABLET_OVERSCAN;
+      default:
+        return DESKTOP_OVERSCAN;
+    }
+  }, [deviceType]);
 
   // Preload images for visible and nearby items
   useEffect(() => {
@@ -73,7 +87,7 @@ function TradeGrid(props: TradeGridProps): React.ReactNode {
     return () => clearTimeout(timer);
   }, [data, overscanCount]);
 
-  // Create mobile import card instance for index 0 when on mobile
+  // Create mobile import card instance for index 0 when on mobile/tablet
   const mobileImportCard = useCallback(() => {
     return !isRight ? <MobileImportCard /> : null;
   }, [isRight]);
@@ -81,18 +95,18 @@ function TradeGrid(props: TradeGridProps): React.ReactNode {
   // Memoize the renderItem function to prevent re-renders
   const renderItem = useCallback(
     (index: number) => {
-      // For mobile view, use MobileImportCard as first item in left grid
-      if (isMobile && !isRight && index === 0) {
+      // For mobile/tablet view, use MobileImportCard as first item in left grid
+      if (isMobileOrTablet && !isRight && index === 0) {
         return mobileImportCard();
       }
 
-      // If there's a custom first item and this is the first index, but we're not on mobile
-      if (!isMobile && customFirstItem && index === 0) {
+      // If there's a custom first item and this is the first index, but we're not on mobile/tablet
+      if (!isMobileOrTablet && customFirstItem && index === 0) {
         return customFirstItem;
       }
 
       // Adjust data index based on whether we're showing a custom/mobile first item
-      const hasFirstItem = (isMobile && !isRight) || (!isMobile && customFirstItem);
+      const hasFirstItem = (isMobileOrTablet && !isRight) || (!isMobileOrTablet && customFirstItem);
       const dataIndex = hasFirstItem ? index - 1 : index;
 
       if (dataIndex >= data.length || !data[dataIndex]) return null;
@@ -109,9 +123,10 @@ function TradeGrid(props: TradeGridProps): React.ReactNode {
         : sendTradeActiveTab === InventoryViewMode.USER
           ? itemData.userQuantity
           : 0;
+
       return (
         <div className="h-full w-full">
-          {isMobile ? (
+          {isMobileOrTablet ? (
             <MobileItemCard
               key={`${itemData.id}-${itemData.rarity}-${isRight ? 'right' : 'left'}-grid`}
               isOverstock={isOverstock}
@@ -132,7 +147,15 @@ function TradeGrid(props: TradeGridProps): React.ReactNode {
         </div>
       );
     },
-    [customFirstItem, data, isLocked, isRight, sendTradeActiveTab, isMobile, mobileImportCard]
+    [
+      customFirstItem,
+      data,
+      isLocked,
+      isRight,
+      sendTradeActiveTab,
+      isMobileOrTablet,
+      mobileImportCard,
+    ]
   );
 
   // Use a simple div for the scroller
@@ -143,13 +166,35 @@ function TradeGrid(props: TradeGridProps): React.ReactNode {
     [isRight]
   );
 
-  // Adjust total count for mobile first item
+  // Adjust total count for mobile/tablet first item
   const totalCount = useMemo(() => {
-    if (isMobile && !isRight) {
+    if (isMobileOrTablet && !isRight) {
       return data.length + 1; // Add one for the mobile import card
     }
     return customFirstItem ? data.length + 1 : data.length;
-  }, [data.length, customFirstItem, isMobile, isRight]);
+  }, [data.length, customFirstItem, isMobileOrTablet, isRight]);
+
+  // Dynamic grid columns based on device type and screen size
+  const gridColumns = useMemo(() => {
+    if (deviceType === 'mobile') {
+      return 'grid-cols-3 xs:grid-cols-4';
+    }
+    if (deviceType === 'tablet') {
+      return 'grid-cols-5 md:grid-cols-6';
+    }
+    return 'grid-cols-4 2xl:grid-cols-5 3xl:grid-cols-6 4xl:grid-cols-7 5xl:grid-cols-8';
+  }, [deviceType]);
+
+  // Dynamic grid row height based on device type
+  const gridRowHeight = useMemo(() => {
+    if (deviceType === 'mobile') {
+      return '[grid-auto-rows:8rem]';
+    }
+    if (deviceType === 'tablet') {
+      return '[grid-auto-rows:10rem]';
+    }
+    return '[grid-auto-rows:11.875rem]';
+  }, [deviceType]);
 
   return (
     <div key={`trade-grid-${usedKey.length > 0 ? usedKey : 'default'}`} className="relative h-full">
@@ -171,7 +216,7 @@ function TradeGrid(props: TradeGridProps): React.ReactNode {
           components={{
             Scroller: ScrollerComponent,
             Footer: () => {
-              if (!isMobile) return null;
+              if (!isMobileOrTablet) return null;
               return (
                 <div className="h-20">
                   <div className="h-20" />
@@ -181,13 +226,7 @@ function TradeGrid(props: TradeGridProps): React.ReactNode {
           }}
           itemClassName={`h-full w-full ${isLocked ? 'pointer-events-none opacity-70' : ''}`}
           itemContent={renderItem as any}
-          listClassName={cn(
-            'grid',
-            'grid-cols-3 xs:grid-cols-4 md:grid-cols-6 lg:grid-cols-7 min-[1366px]:grid-cols-8 min-[1367px]:grid-cols-4 2xl:grid-cols-5 3xl:grid-cols-6 4xl:grid-cols-7 5xl:grid-cols-8',
-            '[grid-auto-rows:8rem] min-[1367px]:[grid-auto-rows:11.875rem]',
-            'place-items-start',
-            'gap-0.5'
-          )}
+          listClassName={cn('grid', gridColumns, gridRowHeight, 'place-items-start', 'gap-0.5')}
           overscan={overscanCount}
           totalCount={totalCount}
         />
