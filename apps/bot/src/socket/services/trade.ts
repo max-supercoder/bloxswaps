@@ -49,7 +49,7 @@ export const tradeService = {
         }
       });
 
-      if (!trade || !user) {
+      if (!trade) {
         return {
           roles: user.roles,
           hasTrade: false,
@@ -68,7 +68,11 @@ export const tradeService = {
       };
     } catch (error) {
       console.error(`Failed to get trade for user ${userId}:`, error);
-      throw error;
+      return {
+        roles: [],
+        hasTrade: false,
+        trade: null
+      };
     }
   },
 

@@ -40,12 +40,12 @@ export class BotDatabaseService {
    * Get all bots that are lobby owners
    * @returns List of lobby owner bots
    */
-  async getLobbyOwner(): Promise<string[]> {
+  async getLobbyOwner(): Promise<Bot[]> {
     try {
       const bots = await prisma.bot.findMany({
         where: { lobbyOwner: true }
       });
-      return bots.map(bot => bot.id);
+      return bots
     } catch (error) {
       console.error('Error fetching lobby owner:', error);
       throw error;

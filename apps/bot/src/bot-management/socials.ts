@@ -2,7 +2,7 @@ import { BotManager } from "./bot.manager.js";
 import { sendDiscordNotification } from "./utils/notify.js";
 import noblox from 'noblox.js';
 import axios from 'axios';
-import { prisma } from '@bloxswaps/database';
+import { prisma, Bot } from '@bloxswaps/database';
 
 
 // Cache for valid cookies to avoid unnecessary DB queries
@@ -12,7 +12,7 @@ const validCookieCache = new Map<string, { id: string, cookie: string }>();
 const activeFriendRequestListeners = new Map<string, any>();
 
 // Cache for lobby owners to avoid repetitive DB queries
-let lobbyOwnersCache: string[] = [];
+let lobbyOwnersCache: Bot[] = [];
 let lastLobbyOwnersFetch = 0;
 const LOBBY_OWNERS_CACHE_TTL = 10 * 60 * 1000; // 10 minutes TTL
 
@@ -26,7 +26,7 @@ function getDb() {
  * @param forceRefresh Force refresh the cache even if not expired
  * @returns Array of lobby owner IDs
  */
-async function getLobbyOwners(forceRefresh = false): Promise<string[]> {
+async function getLobbyOwners(forceRefresh = false): Promise<Bot[]> {
     const now = Date.now();
 
     // Return cached value if it's still valid and not forcing refresh
@@ -38,10 +38,10 @@ async function getLobbyOwners(forceRefresh = false): Promise<string[]> {
 
     // Fetch fresh data from DB
     try {
-        const lobbyOwnersIds = await getDb().getLobbyOwner();
-        lobbyOwnersCache = lobbyOwnersIds;
+        const lobbyOwners = await getDb().getLobbyOwner();
+        lobbyOwnersCache = lobbyOwners;
         lastLobbyOwnersFetch = now;
-        return lobbyOwnersIds;
+        return lobbyOwners;
     } catch (error) {
         console.error('Failed to fetch lobby owners:', error);
         // If we have cached data, return it even if expired
@@ -238,18 +238,29 @@ async function setupFriendRequestListener(lobbyOwnerId: string): Promise<void> {
         friendRequestEvent.on("data", async function (userId: number) {
             try {
                 if (userId) {
-                    await retryWithBackoff(
-                        async () => {
-                            await noblox.acceptFriendRequest(userId, undefined, { session: cookie.cookie });
-                        },
-                        3, // max retries
-                        3000 // initial delay of 3 seconds
+                    const success = await executeWithCookieRetry(
+                        lobbyOwnerId,
+                        async (currentCookie) => {
+                            // Try to accept the friend request with internal retries
+                            await retryWithBackoff(
+                                async () => {
+                                    await noblox.acceptFriendRequest(userId, undefined, { session: currentCookie.cookie });
+                                },
+                                3, // max retries for the operation itself
+                                3000 // initial delay of 3 seconds
+                            );
+                            return true;
+                        }
                     );
+
+                    if (!success) {
+                        console.error(`Failed to accept friend request from ${userId} for ${lobbyOwnerId} after trying multiple cookies`);
+                    }
                 } else {
                     console.error("Could not determine requester ID from data:", userId);
                 }
             } catch (error) {
-                console.error(`Failed to accept friend request for ${lobbyOwnerId} after retries:`, error);
+                console.error(`Failed to accept friend request for ${lobbyOwnerId}:`, error);
             }
         });
 
@@ -326,7 +337,7 @@ async function setupAllFriendRequestListeners(): Promise<void> {
         const lobbyOwnersIds = await getLobbyOwners();
         // Process owners with controlled concurrency   
         await concurrencyManager.processBatch(
-            lobbyOwnersIds,
+            lobbyOwnersIds.map(bot => bot.id),
             async (ownerId) => {
                 const image = await axios.get(`https://thumbnails.roproxy.com/v1/users/avatar-headshot?size=180x180&format=png&userIds=${Number(ownerId)}`).then(res => res.data.data[0].imageUrl);
                 await prisma.bot.update({ where: { id: ownerId }, data: { image } });
@@ -359,14 +370,14 @@ async function cleanFriends(): Promise<void> {
         // Clean all owners with controlled concurrency
         await concurrencyManager.processBatch(
             lobbyOwnersIds,
-            async (ownerId) => {
+            async (owner) => {
                 // Get a valid cookie
-                const cookie = await getValidCookie(ownerId);
+                const cookie = await getValidCookie(owner.id);
                 if (!cookie) return; // No valid cookie found
 
                 try {
                     // Get all friends
-                    const friends = await noblox.getFriends(Number(ownerId), undefined, { session: cookie.cookie });
+                    const friends = await noblox.getFriends(Number(owner.id), undefined, { session: cookie.cookie });
 
                     if (!friends.data || friends.data.length === 0) {
                         return;
@@ -377,19 +388,19 @@ async function cleanFriends(): Promise<void> {
                         try {
                             await noblox.removeFriend(friend.id, undefined, { session: cookie.cookie });
                         } catch (error) {
-                            console.error(`Failed to remove friend ${friend.id} from ${ownerId}:`, error);
+                            console.error(`Failed to remove friend ${friend.id} from ${owner.id}:`, error);
                         }
                     }
 
                 } catch (error) {
                     // Remove the failed cookie
-                    cookieRotator.removeCookie(ownerId, cookie.id);
-                    console.error(`Failed to clean friends for ${ownerId}:`, error);
-                    await sendDiscordNotification(`❌ Failed to clean friends for ${ownerId}: ${error instanceof Error ? error.message : 'Unknown error'}`);
+                    cookieRotator.removeCookie(owner.id, cookie.id);
+                    console.error(`Failed to clean friends for ${owner.id}:`, error);
+                    await sendDiscordNotification(`❌ Failed to clean friends for ${owner.id}: ${error instanceof Error ? error.message : 'Unknown error'}`);
 
                     // Remove from cache
-                    if (validCookieCache.get(ownerId)?.id === cookie.id) {
-                        validCookieCache.delete(ownerId);
+                    if (validCookieCache.get(owner.id)?.id === cookie.id) {
+                        validCookieCache.delete(owner.id);
                     }
                 }
             }
@@ -421,6 +432,96 @@ function startFriendCleanupInterval(): void {
 }
 
 /**
+ * Helper function to execute an operation with cookie retry capabilities
+ * Will try multiple cookies if the operation fails
+ * 
+ * @param botId The bot ID to get cookies for
+ * @param operation Function that performs the operation with a cookie
+ * @param maxCookieAttempts Maximum number of different cookies to try
+ * @returns Result of the operation or null if all attempts failed
+ */
+async function executeWithCookieRetry<T>(
+    botId: string,
+    operation: (cookie: { id: string, cookie: string }) => Promise<T>,
+    maxCookieAttempts = 3
+): Promise<T | null> {
+    let cookieAttempts = 0;
+
+    while (cookieAttempts < maxCookieAttempts) {
+        // Get a valid cookie
+        const cookie = await getValidCookie(botId);
+        if (!cookie) return null; // No valid cookie found
+
+        try {
+            // Execute the operation
+            return await operation(cookie);
+        } catch (error) {
+            // Remove the current cookie from cache to force getting a new one
+            validCookieCache.delete(botId);
+
+            console.error(`Operation failed with cookie attempt ${cookieAttempts + 1}/${maxCookieAttempts} for bot ${botId}:`, error);
+
+            cookieAttempts++;
+
+            // If we've tried all available cookies, give up
+            if (cookieAttempts >= maxCookieAttempts) {
+                console.error(`Operation failed after trying ${maxCookieAttempts} different cookies for bot ${botId}`);
+                return null;
+            }
+        }
+    }
+
+    return null;
+}
+
+async function checkBotInLobby(owner: Bot): Promise<void> {
+    const result = await executeWithCookieRetry(
+        owner.id,
+        async (cookie) => {
+            // Use retryWithBackoff for the API request
+            const response = await retryWithBackoff(
+                async () => {
+                    return await axios.get(
+                        `https://games.roblox.com/v1/games/${owner.placeId}/private-servers?cursor=&sortOrder=Desc&excludeFullGames=false`,
+                        {
+                            headers: {
+                                'Cookie': `.ROBLOSECURITY=${cookie.cookie}`,
+                                'Accept': 'application/json'
+                            }
+                        }
+                    );
+                },
+                3, // max retries for the operation itself
+                3000 // initial delay of 3 seconds
+            );
+
+            const isBotInLobby = response.data.data.some((server: { id: string }) => server.id === owner.id);
+
+            if (!isBotInLobby) {
+                console.warn(`Lobby Check: Bot ${owner.id} IS NOT in the lobby of game ${owner.placeId}`);
+                await sendDiscordNotification(`🚨 Lobby Check: Bot ${owner.id} NOT found in the lobby for game ${owner.placeId}! Initiating reconnect or requires check.`);
+                await BotManager.getInstance().handleDisconnection(owner.id);
+            }
+
+            return true;
+        }
+    );
+
+    if (!result) {
+        await sendDiscordNotification(`❌ Lobby Check: Error fetching status for ${owner.id} after trying multiple cookies`);
+    }
+}
+
+function startLobbyStatusPolling(): void {
+    setInterval(async () => {
+        const lobbyOwners = await getLobbyOwners();
+        for (const owner of lobbyOwners) {
+            await checkBotInLobby(owner);
+        }
+    }, 600000); // 10 minutes
+}
+
+/**
  * Initialize the socials module
  * This should be called after BotManager is fully initialized
  */
@@ -430,8 +531,9 @@ export function initializeSocials(): void {
         setupAllFriendRequestListeners();
         startListenerRefreshInterval();
         startFriendCleanupInterval();
-
         cleanFriends(); // Initial cleanup
+        startLobbyStatusPolling(); // Start the polling interval
+
     }).catch(error => {
         console.error('❌ Failed to initialize socials module:', error);
         sendDiscordNotification(`❌ Failed to initialize socials module: ${error instanceof Error ? error.message : 'Unknown error'}`);
@@ -445,27 +547,26 @@ export function initializeSocials(): void {
  * @returns Boolean indicating if friend request was sent
  */
 async function sendFriendRequest(botId: string, targetUserId: string): Promise<boolean> {
-    // Get a valid cookie
-    const cookie = await getValidCookie(botId);
-    if (!cookie) return false; // No valid cookie found
-
-    try {
-        // Send friend request using noblox.js
-        await noblox.sendFriendRequest(Number(targetUserId), undefined, { session: cookie.cookie });
-        return true;
-    } catch (error) {
-        // Remove the failed cookie
-        cookieRotator.removeCookie(botId, cookie.id);
-        console.error(`Failed to send friend request using cookie ${cookie.id}:`, error);
-        await sendDiscordNotification(`❌ Failed to send friend request to ${targetUserId} from ${botId}: ${error instanceof Error ? error.message : 'Unknown error'}`);
-
-        // Remove from cache
-        if (validCookieCache.get(botId)?.id === cookie.id) {
-            validCookieCache.delete(botId);
+    const result = await executeWithCookieRetry(
+        botId,
+        async (cookie) => {
+            // Send friend request using noblox.js with internal retries
+            await retryWithBackoff(
+                async () => {
+                    await noblox.sendFriendRequest(Number(targetUserId), undefined, { session: cookie.cookie });
+                },
+                3, // max retries for the operation itself
+                3000 // initial delay of 3 seconds
+            );
+            return true;
         }
+    );
+
+    if (!result) {
+        await sendDiscordNotification(`❌ Failed to send friend request to ${targetUserId} from ${botId} after trying multiple cookies`);
     }
 
-    return false;
+    return result === true;
 }
 
 /**
@@ -479,7 +580,7 @@ async function sendFriendRequest(botId: string, targetUserId: string): Promise<b
         console.error(`No valid cookie found in cache for ${botId}`);
         return [];
     }
-
+ 
     const blockedUsers = await noblox.getBlockedUsers();
     return blockedUsers.data.blockedUserIds;
 }
@@ -524,26 +625,23 @@ async function retryWithBackoff<T>(
  * @param targetUserId User ID to kick
  */
 async function kickPlayer(botId: string, targetUserId: string): Promise<boolean> {
-    try {
-        // Get a valid cookie
-        const cookie = await getValidCookie(botId);
-        if (!cookie) return false; // No valid cookie found
+    const result = await executeWithCookieRetry(
+        botId,
+        async (cookie) => {
+            // Kick the player using block and immediate unblock with retries
+            await retryWithBackoff(
+                async () => {
+                    await noblox.block(Number(targetUserId), undefined, { session: cookie.cookie });
+                    await noblox.unblock(Number(targetUserId), undefined, { session: cookie.cookie });
+                },
+                3, // max retries for the operation itself
+                3000 // initial delay of 3 seconds
+            );
+            return true;
+        }
+    );
 
-        // Kick the player using block and immediate unblock with retries
-        await retryWithBackoff(
-            async () => {
-                await noblox.block(Number(targetUserId), undefined, { session: cookie.cookie });
-                await noblox.unblock(Number(targetUserId), undefined, { session: cookie.cookie });
-            },
-            3, // max retries
-            3000 // initial delay of 3 seconds
-        );
-
-        return true;
-    } catch (error) {
-        console.error(`Failed to kick player ${targetUserId} from ${botId} after retries:`, error);
-        return false;
-    }
+    return result === true;
 }
 
 /**
