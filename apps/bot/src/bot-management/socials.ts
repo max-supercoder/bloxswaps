@@ -495,7 +495,17 @@ async function checkBotInLobby(owner: Bot): Promise<void> {
                 3000 // initial delay of 3 seconds
             );
 
-            const isBotInLobby = response.data.data.some((server: { id: string }) => server.id === owner.id);
+            // Check if bot is in any lobby by checking the players list
+            let isBotInLobby = false;
+            const botNumericId = Number(owner.id);
+
+            for (const server of response.data.data) {
+                // Check if the bot is in the players list of this server
+                if (server.players && Array.isArray(server.players)) {
+                    isBotInLobby = server.players.some((player: { id: number }) => player.id === botNumericId);
+                    if (isBotInLobby) break; // Found the bot, no need to check other servers
+                }
+            }
 
             if (!isBotInLobby) {
                 console.warn(`Lobby Check: Bot ${owner.id} IS NOT in the lobby of game ${owner.placeId}`);
