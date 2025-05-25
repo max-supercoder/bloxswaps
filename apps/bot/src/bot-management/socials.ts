@@ -642,6 +642,7 @@ async function kickPlayer(botId: string, targetUserId: string): Promise<boolean>
             await retryWithBackoff(
                 async () => {
                     await noblox.block(Number(targetUserId), undefined, { session: cookie.cookie });
+                    await new Promise(resolve => setTimeout(resolve, 5000));
                     await noblox.unblock(Number(targetUserId), undefined, { session: cookie.cookie });
                 },
                 3, // max retries for the operation itself
