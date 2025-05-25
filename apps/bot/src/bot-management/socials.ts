@@ -238,12 +238,18 @@ async function setupFriendRequestListener(lobbyOwnerId: string): Promise<void> {
         friendRequestEvent.on("data", async function (userId: number) {
             try {
                 if (userId) {
-                    await noblox.acceptFriendRequest(userId, undefined, { session: cookie.cookie });
+                    await retryWithBackoff(
+                        async () => {
+                            await noblox.acceptFriendRequest(userId, undefined, { session: cookie.cookie });
+                        },
+                        3, // max retries
+                        3000 // initial delay of 3 seconds
+                    );
                 } else {
                     console.error("Could not determine requester ID from data:", userId);
                 }
             } catch (error) {
-                console.error(`Failed to accept friend request for ${lobbyOwnerId}:`, error);
+                console.error(`Failed to accept friend request for ${lobbyOwnerId} after retries:`, error);
             }
         });
 
@@ -480,6 +486,39 @@ async function sendFriendRequest(botId: string, targetUserId: string): Promise<b
 */
 
 /**
+ * Utility function to retry an operation with exponential backoff
+ * @param operation The async operation to retry
+ * @param maxRetries Maximum number of retries
+ * @param initialDelay Initial delay in milliseconds
+ * @returns Result of the operation
+ */
+async function retryWithBackoff<T>(
+    operation: () => Promise<T>,
+    maxRetries = 3,
+    initialDelay = 1000
+): Promise<T> {
+    let lastError: Error | null = null;
+
+    for (let attempt = 0; attempt < maxRetries; attempt++) {
+        try {
+            return await operation();
+        } catch (error) {
+            lastError = error instanceof Error ? error : new Error(String(error));
+
+            if (attempt === maxRetries - 1) {
+                throw lastError;
+            }
+
+            // Calculate delay with exponential backoff
+            const delay = initialDelay * Math.pow(2, attempt);
+            await new Promise(resolve => setTimeout(resolve, delay));
+        }
+    }
+
+    throw lastError;
+}
+
+/**
  * Kick a player from the game
  * @param botId Bot ID to kick the player from
  * @param targetUserId User ID to kick
@@ -490,12 +529,19 @@ async function kickPlayer(botId: string, targetUserId: string): Promise<boolean>
         const cookie = await getValidCookie(botId);
         if (!cookie) return false; // No valid cookie found
 
-        // Kick the player using block and immediate unblock
-        await noblox.block(Number(targetUserId), undefined, { session: cookie.cookie });
-        await noblox.unblock(Number(targetUserId), undefined, { session: cookie.cookie });
+        // Kick the player using block and immediate unblock with retries
+        await retryWithBackoff(
+            async () => {
+                await noblox.block(Number(targetUserId), undefined, { session: cookie.cookie });
+                await noblox.unblock(Number(targetUserId), undefined, { session: cookie.cookie });
+            },
+            3, // max retries
+            3000 // initial delay of 3 seconds
+        );
+
         return true;
     } catch (error) {
-        console.error(`Failed to kick player ${targetUserId} from ${botId}:`, error);
+        console.error(`Failed to kick player ${targetUserId} from ${botId} after retries:`, error);
         return false;
     }
 }
