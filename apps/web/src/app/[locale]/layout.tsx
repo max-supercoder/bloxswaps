@@ -2,6 +2,7 @@ import ENGLISH_ONLY_ROUTES from '@web/data/englishOnlyRoutes';
 import LocaleParams from '@web/src/@types/locale-params';
 import Providers from '@web/src/app/[locale]/providers';
 import { ContentLayout, RootLayoutShell } from '@web/src/components/layout/RootLayoutShared';
+import ErrorDisplay from '@web/src/components/ui/common/ErrorDisplay';
 import { Locale } from '@web/src/i18n/request';
 import { routing } from '@web/src/i18n/routing';
 import '@web/src/styles/globals.css';
@@ -140,18 +141,15 @@ export default async function Layout({
   setRequestLocale(locale);
 
   // Check if this is an English-only route and we're not in English locale
-  console.time('isEnglishOnlyRoute');
+
   const isEnglishOnly = isEnglishOnlyRoute(await params);
-  console.timeEnd('isEnglishOnlyRoute');
 
   // If it's a non-English locale but the route should be English-only,
   // use English messages instead
   const effectiveLocale = locale !== 'en' && isEnglishOnly ? 'en' : locale;
 
   // Get messages for the specified locale (or English for English-only routes)
-  console.time('getMessages');
   const messages = await getMessages({ locale: effectiveLocale });
-  console.timeEnd('getMessages');
 
   try {
     // We now use the full RootLayoutShell here instead of just LocalizedContentWrapper
@@ -176,9 +174,13 @@ export default async function Layout({
     return (
       <html>
         <body>
-          <div>
-            <p>Something went wrong: {e?.toString() ?? 'Unknown error'}</p>
-          </div>
+          <ErrorDisplay
+            message={e?.toString() ?? 'Unknown error'}
+            returnLink="/"
+            returnText="Return to Home"
+            showDetails={false}
+            title="Error"
+          />
         </body>
       </html>
     );
