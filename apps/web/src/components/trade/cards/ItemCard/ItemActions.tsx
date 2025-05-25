@@ -122,8 +122,8 @@ function ItemActions({
 
   const selectedItem = useMemo(() => {
     const selectedItems = isRight ? selectedReceiveItems : selectedSendItems;
-    return selectedItems.find((itm) => itm.displayName === item.displayName);
-  }, [isRight, item.displayName, selectedReceiveItems, selectedSendItems]);
+    return selectedItems.find((itm) => itm.id === item.id);
+  }, [isRight, item.id, selectedReceiveItems, selectedSendItems]);
 
   if (!selectedItem) return null;
 
