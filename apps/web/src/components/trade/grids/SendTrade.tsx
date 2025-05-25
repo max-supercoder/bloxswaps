@@ -132,7 +132,8 @@ const SendTrade = function SendTrade() {
       <div className="flex-shrink-0 hidden min-[1367px]:flex">
         <OfferTradeCard {...offerCardProps} />
       </div>
-      {isAuthenticated ? <TradeView /> : <LogInView />}
+      <TradeView />
+      {/* isAuthenticated ? <TradeView /> : <LogInView /> */}
     </div>
   );
 };
