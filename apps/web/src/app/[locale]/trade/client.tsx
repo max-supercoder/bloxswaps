@@ -77,6 +77,7 @@ export default function Client(props: ClientProps) {
 
   const deviceType = useDeviceType();
   const isMobileOrTablet = deviceType === 'mobile' || deviceType === 'tablet';
+  const isDesktop = deviceType === 'desktop';
 
   //Fetch the user inventory on component mount
   const { data: userInventory } = useFetchUserInventory();
@@ -187,7 +188,7 @@ export default function Client(props: ClientProps) {
         transform: 'translate3d(0, 0, 0)',
       }}
     >
-      {isMobileOrTablet ? (
+      {isMobileOrTablet && (
         // Mobile/Tablet View
         <div className="h-full flex flex-col gap-2 relative lg:hidden">
           <TradeTabs />
@@ -219,7 +220,8 @@ export default function Client(props: ClientProps) {
             />
           )}
         </div>
-      ) : (
+      )}
+      {isDesktop && (
         // Desktop View
         <div className="grid grid-cols-[1fr_260px_1fr] gap-5 justify-center h-full px-4">
           <SendTrade />

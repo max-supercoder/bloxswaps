@@ -29,14 +29,11 @@ function getDeviceTypeFromWidth(width: number): DeviceType {
   return 'desktop';
 }
 
-export function useDeviceType(): DeviceType {
-  // Initialize state with 'mobile' for SSR and the very first client render pass.
-  const [currentDeviceType, setCurrentDeviceType] = useState<DeviceType>('mobile');
-  const [hasMounted, setHasMounted] = useState(false);
+export function useDeviceType(): DeviceType | undefined {
+  // Initialize state with undefined for SSR and the very first client render pass.
+  const [currentDeviceType, setCurrentDeviceType] = useState<DeviceType | undefined>(undefined);
 
   useEffect(() => {
-    setHasMounted(true); // Mark that the component has mounted and useEffect is running.
-
     // Capture the server-provided type ONCE after mount. This is our ground truth from server.
     const serverInitialHint = getServerDeviceType();
 
@@ -73,12 +70,6 @@ export function useDeviceType(): DeviceType {
     window.addEventListener('resize', calculateAndSetCurrentDeviceType);
     return () => window.removeEventListener('resize', calculateAndSetCurrentDeviceType);
   }, []); // Empty dependency array ensures this runs once on mount
-
-  // For SSR and the first client-render pass (before useEffect runs and hasMounted is true),
-  // return 'mobile'. This ensures mobile-first rendering approach.
-  if (!hasMounted) {
-    return 'mobile';
-  }
 
   return currentDeviceType;
 }
