@@ -1,3 +1,4 @@
+import { fetchWithRetry } from '@web/src/utils/roblox';
 import { NextRequest, NextResponse } from 'next/server';
 
 export interface RobloxIdentityResponse {
@@ -28,7 +29,7 @@ export async function GET(
 
     if (username) {
       // Get user data by username
-      const userResponse = await fetch(`https://users.roproxy.com/v1/usernames/users`, {
+      const userResponse = await fetchWithRetry(`https://users.roproxy.com/v1/usernames/users`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -61,7 +62,7 @@ export async function GET(
       userData = responseData.data[0];
     } else if (userId) {
       // Get user data by ID
-      const userResponse = await fetch(`https://users.roproxy.com/v1/users/${userId}`, {
+      const userResponse = await fetchWithRetry(`https://users.roproxy.com/v1/users/${userId}`, {
         headers: {
           Accept: 'application/json',
         },
@@ -81,7 +82,7 @@ export async function GET(
     const resolvedUsername = username || userData.name;
     const displayName = userData.displayName || userData.name;
 
-    const avatarResponse = await fetch(
+    const avatarResponse = await fetchWithRetry(
       `https://thumbnails.roproxy.com/v1/users/avatar-headshot?userIds=${resolvedUserId}&size=150x150&format=Png&isCircular=false`,
       {
         headers: {

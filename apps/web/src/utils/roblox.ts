@@ -1,5 +1,25 @@
 import { RobloxIdentityResponse } from '../app/api/roblox/identity/route';
 
+export const MAX_RETRIES = 3;
+export const INITIAL_DELAY_MS = 1000;
+
+export async function fetchWithRetry(
+  url: string,
+  options?: RequestInit,
+  retries = MAX_RETRIES,
+  delay = INITIAL_DELAY_MS
+): Promise<Response> {
+  const response = await fetch(url, options);
+
+  if (response.status === 429 && retries > 0) {
+    console.warn(`Received 429 from ${url}. Retrying in ${delay}ms... (${retries} retries left)`);
+    await new Promise((resolve) => setTimeout(resolve, delay));
+    return fetchWithRetry(url, options, retries - 1, delay * 2);
+  }
+
+  return response;
+}
+
 export const fetchRobloxAvatar = async (userId: string): Promise<string> => {
   if (!userId) return '';
 

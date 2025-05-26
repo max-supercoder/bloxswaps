@@ -1,3 +1,4 @@
+import { fetchWithRetry } from '@web/src/utils/roblox';
 import { NextRequest, NextResponse } from 'next/server';
 
 /**
@@ -11,7 +12,7 @@ export async function GET(request: NextRequest, props: { params: Promise<{ userI
   try {
     const { userId } = params;
 
-    const response = await fetch(
+    const response = await fetchWithRetry(
       `https://thumbnails.roproxy.com/v1/users/avatar-headshot?userIds=${userId}&size=150x150&format=Png&isCircular=false`,
       {
         headers: {
