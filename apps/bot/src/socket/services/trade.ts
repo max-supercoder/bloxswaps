@@ -226,7 +226,9 @@ export const tradeService = {
 
         // Update item availability for given items
         await inventoryService.updateItemAvailability(tradeId, status, giveItemsForInventory || [], false);
-        if (newStatus.status === TradeStatus.CANCELLED) {
+        //if the trade is cancelled and the trade is less than 5 minutes old, we want to restore the items
+        if (newStatus.status === TradeStatus.CANCELLED && trade?.createdAt && trade.createdAt < new Date(Date.now() - 5 * 60 * 1000)) {
+          console.log(`restoring items after site cancelled trade at ${Date.now() / 1000}`);
           await inventoryService.updateItemAvailability(tradeId, status, receiveItemsForInventory || [], true);
         }
 
