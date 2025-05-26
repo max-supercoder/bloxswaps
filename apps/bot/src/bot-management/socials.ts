@@ -458,9 +458,6 @@ async function executeWithCookieRetry<T>(
         } catch (error) {
             // Remove the current cookie from cache to force getting a new one
             validCookieCache.delete(botId);
-
-            console.error(`Operation failed with cookie attempt ${cookieAttempts + 1}/${maxCookieAttempts} for bot ${botId}:`, error);
-
             cookieAttempts++;
 
             // If we've tried all available cookies, give up

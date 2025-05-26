@@ -181,6 +181,7 @@ export const tradeService = {
   updateTradeStatus: async (data: Trade) => {
     try {
       const { tradeId, status, userId } = TradeCompleteSchema.parse(data);
+      const newStatus = await tradeService.getUserTrade(userId);
 
       // Get the trade with its items
       const trade = await tradeService.getTradeById(tradeId);
@@ -188,6 +189,12 @@ export const tradeService = {
       const giveItems = trade?.items.filter((item: any) => item.tradeRole === TradeRole.GIVE);
 
       const receiveItems = trade?.items.filter((item: any) => item.tradeRole === TradeRole.RECEIVE);
+
+      // Map items for inventory update
+      const receiveItemsForInventory = receiveItems?.map((item: any) => ({
+        itemDetailsId: item.itemDetailsId,
+        quantity: item.quantity
+      }));
       // Process trade based on status
       if (status === TradeStatus.COMPLETED) {
         // Get the user
@@ -216,18 +223,17 @@ export const tradeService = {
           itemDetailsId: item.itemDetailsId,
           quantity: item.quantity
         }));
+
         // Update item availability for given items
-        await inventoryService.updateItemAvailability(tradeId, status, giveItemsForInventory || []);
+        await inventoryService.updateItemAvailability(tradeId, status, giveItemsForInventory || [], false);
+        if (newStatus.status === TradeStatus.CANCELLED) {
+          await inventoryService.updateItemAvailability(tradeId, status, receiveItemsForInventory || [], true);
+        }
 
       } else if (status === TradeStatus.CANCELLED) {
 
-        // Map items for inventory update
-        const receiveItemsForInventory = receiveItems?.map((item: any) => ({
-          itemDetailsId: item.itemDetailsId,
-          quantity: item.quantity
-        }));
         // Restore item availability
-        await inventoryService.updateItemAvailability(tradeId, status, receiveItemsForInventory || []);
+        await inventoryService.updateItemAvailability(tradeId, status, receiveItemsForInventory || [], false);
       }
 
       return { success: true };

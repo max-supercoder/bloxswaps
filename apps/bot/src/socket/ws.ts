@@ -149,15 +149,6 @@ export class WSManager {
                             await kickPlayer(senderId, message.userId);
                             break;
                         }
-                        case 'get_trade_status': {
-                            const trade = await tradeService.getUserTrade(message.userId);
-
-                            // Send response with messageId for callback
-                            if (message.messageId) {
-                                sendMessage(senderId, message.messageId, { status: trade.status });
-                            }
-                            break;
-                        }
 
                         case 'bot_log':
                             console.log(`[BOT_LOG] ${message.botName}: ${message.message} at ${message.timestamp}`);

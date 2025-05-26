@@ -1013,20 +1013,13 @@ initiateTradeRequest = function(player, tradeDetails)
                     printLogs("[TRADE] Trade request failed after " .. BotConfig.Limits.MaxTradeAttempts .. " attempts")
                     CancelRequest:FireServer()
 
-                    -- Mark trade as cancelled
-                    if TradeManager.state.TradeId then
-                        TradeManager:updateTradeStatus("CANCELLED")
-                    end
+                    -- Cancel trade through TradeManager
+                    TradeManager:cancelTrade("Trade Request Failed After Max Attempts")
 
                     -- Reset for next trade
                     BotConfig.Limits.lastTradeRequestAttempt = tick() -- Set cooldown
                     TradeManager.state.TradeRequestSentTime = nil
                     BotConfig.Limits.currentTradeAttempt = nil
-
-                    -- Check lobby again after a delay
-                    TradeManager:createTimeout("checkLobbyAfterFailure", 3, function()
-                        TradeManager:initiateNextTradeFromLobby()
-                    end)
                 end
             end
         end)
@@ -1244,14 +1237,7 @@ end)
 AcceptTrade.OnClientEvent:Connect(function(complete)
     local function handleTradeAccept()
         verifyTradeItems(TradeManager.state.TradeDetails.items.giveItems, TradeManager.state.UserItemsAdded)
-        
-        sendWSMessage("get_trade_status", { 
-            userId = TradeManager.state.UserId 
-        }, function(response)
-            if TradeManager.state.ValidationPassed and response and response.status == "IN_PROGRESS" then
-                AcceptTrade:FireServer(PlayerTwoId)
-            end
-        end) -- Only handle completion here
+
         if complete then
             local thankYouMessages = {"H.i %s | Thanks you for using BloxSwaps!",
                                       "T.o %s | Thanks for using BloxSwaps!", "%s | Thanks for using BloxSwaps!",
@@ -1317,11 +1303,6 @@ DeclineTrade.OnClientEvent:Connect(function()
                 -- Cancel trade with TradeManager
                 TradeManager:cancelTrade("User Declined Multiple Times")
 
-                -- Mark trade as cancelled
-                if TradeManager.state.TradeId then
-                    TradeManager:updateTradeStatus("CANCELLED")
-                end
-
                 -- Clear decline count for this user after some time
                 TradeManager:createTimeout("clearDeclineCount_" .. userId, 300, function()
                     TradeManager.state.DeclinedTrades[userId] = nil
@@ -1330,11 +1311,6 @@ DeclineTrade.OnClientEvent:Connect(function()
                 -- Reset attempt counter and set cooldown
                 BotConfig.Limits.lastTradeRequestAttempt = tick()
                 BotConfig.Limits.currentTradeAttempt = nil
-                
-                -- Check lobby again after a delay
-                TradeManager:createTimeout("checkLobbyAfterFailure", 3, function()
-                    TradeManager:initiateNextTradeFromLobby()
-                end)
             end
         else
             -- No userId, cannot track declines properly, just reset
@@ -1388,20 +1364,12 @@ DeclineRequest.OnClientEvent:Connect(function()
                     -- Max attempts reached
                     printLogs("[TRADE] Trade request declined after max attempts")
 
-                    -- Mark trade as cancelled
-                    if TradeManager.state.TradeId then
-                        TradeManager:updateTradeStatus("CANCELLED")
-                    end
+                    -- Cancel trade through TradeManager
+                    TradeManager:cancelTrade("Trade Request Declined After Max Attempts")
 
                     -- Reset for next trade
                     BotConfig.Limits.lastTradeRequestAttempt = tick() -- Set cooldown
                     BotConfig.Limits.currentTradeAttempt = nil
-                    TradeManager:resetState()
-
-                    -- Check lobby again after a delay
-                    TradeManager:createTimeout("checkLobbyAfterFailure", 3, function()
-                        TradeManager:initiateNextTradeFromLobby()
-                    end)
                 end
             else
                 printLogs("[TRADE] Trade request declined but no userId available")
