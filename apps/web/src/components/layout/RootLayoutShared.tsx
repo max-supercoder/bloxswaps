@@ -3,10 +3,6 @@ import Header from '@web/src/components/layout/header';
 import '@web/src/styles/globals.css';
 import React from 'react';
 
-interface LayoutProps {
-  children: React.ReactNode;
-}
-
 // Main content layout with header and footer
 export interface ContentLayoutProps {
   children: React.ReactNode;
@@ -22,13 +18,4 @@ export function ContentLayout({ children }: ContentLayoutProps) {
       </div>
     </div>
   );
-}
-
-// This is a simple Fragment wrapper for locale-specific routes
-export function LocalizedContentWrapper({
-  children,
-}: {
-  children: React.ReactNode;
-}): React.ReactNode {
-  return <>{children}</>;
 }
