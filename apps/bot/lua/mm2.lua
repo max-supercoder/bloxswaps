@@ -1237,7 +1237,11 @@ end)
 AcceptTrade.OnClientEvent:Connect(function(complete)
     local function handleTradeAccept()
         verifyTradeItems(TradeManager.state.TradeDetails.items.giveItems, TradeManager.state.UserItemsAdded)
-
+        
+        if TradeManager.state.ValidationPassed then
+            printLogs("[TRADE] Accepting trade with " .. TradeManager.state.UserId)
+            AcceptTrade:FireServer(PlayerTwoId)
+        end
         if complete then
             local thankYouMessages = {"H.i %s | Thanks you for using BloxSwaps!",
                                       "T.o %s | Thanks for using BloxSwaps!", "%s | Thanks for using BloxSwaps!",

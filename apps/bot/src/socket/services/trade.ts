@@ -175,66 +175,70 @@ export const tradeService = {
   //   }
   // },
   /**
-   * Update the status of a trade
-   * @param data The trade data
-  */
+ * Update the status of a trade
+ * @param data The trade data
+ */
   updateTradeStatus: async (data: Trade) => {
     try {
       const { tradeId, status, userId } = TradeCompleteSchema.parse(data);
-      const newStatus = await tradeService.getUserTrade(userId);
 
       // Get the trade with its items
       const trade = await tradeService.getTradeById(tradeId);
-      // from user to site
-      const giveItems = trade?.items.filter((item: any) => item.tradeRole === TradeRole.GIVE);
 
-      const receiveItems = trade?.items.filter((item: any) => item.tradeRole === TradeRole.RECEIVE);
+      if (!trade) {
+        throw new Error(`Trade not found: ${tradeId}`);
+      }
 
-      // Map items for inventory update
+      // Update trade status in database first
+      await prisma.trade.update({
+        where: { id: tradeId },
+        data: { status }
+      });
+
+      // Separate items by role
+      const giveItems = trade.items.filter((item: any) => item.tradeRole === TradeRole.GIVE);
+      const receiveItems = trade.items.filter((item: any) => item.tradeRole === TradeRole.RECEIVE);
+
       const receiveItemsForInventory = receiveItems?.map((item: any) => ({
         itemDetailsId: item.itemDetailsId,
         quantity: item.quantity
       }));
-      // Process trade based on status
+      // Check if trade is within 5-minute restoration window
+      const isWithinRestorationWindow = trade.createdAt &&
+        trade.createdAt > new Date(Date.now() - 5 * 60 * 1000);
+
       if (status === TradeStatus.COMPLETED) {
-        // Get the user
+        // Get user and calculate balance changes
         const user = await userService.getUser(userId);
 
-        // Calculate value changes
         const givenItemsValue = giveItems?.reduce((total, item) =>
           total + (item.price.buyPrice.toNumber() * item.quantity), 0) || 0;
 
         const receivedItemsValue = receiveItems?.reduce((total, item) =>
           total + (item.price.sellPrice.toNumber() * item.quantity), 0) || 0;
 
-        // Convert balance to number for calculation
+        // Update user balance
         const currentBalance = typeof user.siteBalance === 'object' && 'toNumber' in user.siteBalance
-          ? user.siteBalance.toNumber()
-          : Number(user.siteBalance);
+          ? user.siteBalance.toNumber() : Number(user.siteBalance);
 
-        // Calculate new balance
         const newBalance = currentBalance + givenItemsValue - receivedItemsValue;
-
-        // Update the user's balance
         await userService.updateUserBalance(user.id, newBalance);
 
-        // Map items for inventory restoration
+        // Update inventory - remove given items
         const giveItemsForInventory = giveItems?.map((item: any) => ({
           itemDetailsId: item.itemDetailsId,
           quantity: item.quantity
         }));
-
-        // Update item availability for given items
         await inventoryService.updateItemAvailability(tradeId, status, giveItemsForInventory || [], false);
-        //if the trade is cancelled and the trade is less than 5 minutes old, we want to restore the items
-        if (newStatus.status === TradeStatus.CANCELLED && trade?.createdAt && trade.createdAt < new Date(Date.now() - 5 * 60 * 1000)) {
-          console.log(`restoring items after site cancelled trade at ${Date.now() / 1000}`);
+
+        // If trade was previously cancelled within restoration window, restore received items
+        if (trade.status === TradeStatus.CANCELLED && isWithinRestorationWindow) {
+          console.log(`Restoring items after site cancelled trade at ${Date.now() / 1000}`);
           await inventoryService.updateItemAvailability(tradeId, status, receiveItemsForInventory || [], true);
         }
 
-      } else if (status === TradeStatus.CANCELLED) {
-
-        // Restore item availability
+      } else if (status === TradeStatus.CANCELLED && trade.status !== TradeStatus.CANCELLED) {
+        // Only restore items if trade wasn't already cancelled within restoration window
         await inventoryService.updateItemAvailability(tradeId, status, receiveItemsForInventory || [], false);
       }
 
