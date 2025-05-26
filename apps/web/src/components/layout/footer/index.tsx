@@ -1,7 +1,7 @@
+'use client';
 import Logo from '@web/public/svg/Logo.svg';
+import { Link } from '@web/src/i18n/navigation';
 import { useLocale, useTranslations } from 'next-intl';
-import Image from 'next/image';
-import Link from 'next/link';
 import FooterItems from './FooterItems';
 
 // import Logo from '/svg/logo.svg';
@@ -23,16 +23,7 @@ export default function Footer() {
             {/* Logo and company description */}
             <div className="w-full md:max-w-[340px] space-y-4">
               <div className="group relative overflow-hidden">
-                <Link className="inline-block" href="/">
-                  <Image
-                    priority
-                    alt="bloxswaps"
-                    className="w-auto h-auto"
-                    height={70}
-                    src={Logo}
-                    width={170}
-                  />
-                </Link>
+                <Logo />
               </div>
               <p className="text-white/60 text-sm leading-relaxed mt-4 max-w-xs">
                 BloxSwaps is a trusted platform for all your trading needs with secure transactions

@@ -9,7 +9,6 @@ import { useAuthStore } from '@web/src/stores/auth';
 import Decimal from 'decimal.js';
 import { X } from 'lucide-react';
 import { useTranslations } from 'next-intl';
-import Image from 'next/image';
 import { useCallback } from 'react';
 import Balance from './Balance';
 import DiscordChip from './DiscordChip';
@@ -92,11 +91,7 @@ export default function Header(): React.ReactNode {
                 className="!min-w-0 w-fit h-fit p-0 lg:hidden block"
                 onClick={onOpen}
               >
-                <Image
-                  alt={t('COMMON.MENU')}
-                  className="object-cover min-h-6 min-w-6"
-                  src={HamburgerMenu}
-                />
+                <HamburgerMenu alt={t('COMMON.MENU')} className="object-cover min-h-6 min-w-6" />
               </button>
             </div>
           </div>

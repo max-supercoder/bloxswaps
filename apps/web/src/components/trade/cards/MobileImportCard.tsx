@@ -93,13 +93,7 @@ export default function MobileImportCard({ onClick }: IMobileImportCard) {
 
           {/* Icon and text */}
           <div className="z-10 flex flex-col items-center justify-center">
-            <Image
-              alt="import"
-              className="object-contain mb-1"
-              height={30}
-              src={RobloxImport}
-              width={30}
-            />
+            <RobloxImport alt="import" className="object-contain mb-1" height={30} width={30} />
             <p className="text-white text-sm font-medium text-center">
               Import
               <br />
