@@ -49,6 +49,9 @@ local PlayerTwoId = 285646582
 local initiateTradeRequest
 local sendWSMessage
 local TradeManager
+
+-- WebSocket Callbacks system
+local WebSocketCallbacks = {}
 -- WebSocket Configuration
 local SocketConfig = {
     url = "ws://10.0.2.2:3000/bot",
@@ -58,6 +61,8 @@ local SocketConfig = {
     isAuthenticated = false,
     isReconnecting = false
 }
+
+-- Bot Configuration
 local BotConfig = {
     -- Performance
     Performance = {
@@ -559,7 +564,7 @@ TradeManager = {
         UserId = nil, -- ID of the user we're trading with
         Username = nil, -- Username of the user we're trading with
         TradeDetails = nil, -- Details of the trade (items to give/receive)
-
+        TradeStatus = nil, -- Status of the trade
         -- Trade progress tracking
         StartTime = nil, -- When the trade started
         LastInteractionTime = nil, -- Last time the user interacted with the trade
@@ -762,9 +767,28 @@ TradeManager = {
         for _, player in pairs(Players:GetPlayers()) do
             -- Skip self and bots
             if not (player.UserId == botId or BotIdentification:isBot(player)) then
-                local _, tradeDetails = sendWSMessage("user_status", {
+                sendWSMessage("user_status", {
                     userId = tostring(player.UserId)
-                })
+                }, function(tradeResponse)
+                    if tradeResponse then
+                        local hasTrade = tradeResponse.hasTrade or false
+                        local hasInventoryRequest = tradeResponse.hasPendingRequest or false
+                        local trade = tradeResponse.trade
+
+                        if hasTrade and trade and player then
+                            -- If we're not in an active trade, try to find the player and initiate
+                            if not TradeManager.state.Active then
+                                initiateTradeRequest(player, trade)
+                            else
+                                printLogs("[TRADE] Already in active trade, can't process new trade for: " .. tostring(player.Name))
+                            end
+                        end
+
+                        if hasInventoryRequest then
+                            syncInventory(player.Name)
+                        end
+                    end
+                end)
             end
         end
     end
@@ -1033,7 +1057,26 @@ Players.PlayerAdded:Connect(function(player)
         end
         sendWSMessage("user_status", {
             userId = tostring(player.UserId)
-        })
+        }, function(tradeResponse)
+            if tradeResponse then
+                local hasTrade = tradeResponse.hasTrade or false
+                local hasInventoryRequest = tradeResponse.hasPendingRequest or false
+                local trade = tradeResponse.trade
+
+                if hasTrade and trade and player then
+                    -- If we're not in an active trade, try to find the player and initiate
+                    if not TradeManager.state.Active then
+                        initiateTradeRequest(player, trade)
+                    else
+                        printLogs("[TRADE] Already in active trade, can't process new trade for: " .. tostring(player.Name))
+                    end
+                end
+
+                if hasInventoryRequest then
+                    syncInventory(player.Name)
+                end
+            end
+        end)
     end)
 end)
 
@@ -1074,32 +1117,32 @@ Trade.SendRequest.OnClientInvoke = function(player)
         -- Clear any stale trade state
         TradeManager:resetState()
 
-        -- Get user trade data
-        local success, tradeResponse = sendWSMessage("user_status", {
+        -- Get user trade data with callback
+        sendWSMessage("user_status", {
             userId = userId
-        })
+        }, function(tradeResponse)
+            if not tradeResponse then
+                printLogs("[DEBUG] Failed to get trade data for user: " .. player.Name)
+                DeclineRequest:FireServer()
+                return
+            end
 
-        if not success or not tradeResponse then
-            printLogs("[DEBUG] Failed to get trade data for user: " .. player.Name)
-            DeclineRequest:FireServer()
-            return
-        end
+            -- Validate that the user has a pending trade
+            if not tradeResponse.hasTrade or not tradeResponse.trade then
+                printLogs("[DEBUG] User has no pending trade: " .. player.Name)
+                DeclineRequest:FireServer()
+                sendChatMessage(("H.ey %s | you don't have a pending trade. Please visit bloxswaps.com to create one."):format(player.Name:lower()))
+                return
+            end
 
-        -- Validate that the user has a pending trade
-        if not tradeResponse.hasTrade or not tradeResponse.trade then
-            printLogs("[DEBUG] User has no pending trade: " .. player.Name)
-            DeclineRequest:FireServer()
-            sendChatMessage(("H.ey %s | you don't have a pending trade. Please visit bloxswaps.com to create one."):format(player.Name:lower()))
-            return
-        end
+            printLogs("[VALIDATE] Trade request is valid for user: " .. player.Name)
 
-        printLogs("[VALIDATE] Trade request is valid for user: " .. player.Name)
+            -- Initialize the trade with details from the user's pending trade
+            TradeManager:initialize(tradeResponse.trade, userId)
 
-        -- Initialize the trade with details from the user's pending trade
-        TradeManager:initialize(tradeResponse.trade, userId)
-
-        -- Accept the trade request after initialization
-        AcceptRequest:FireServer()
+            -- Accept the trade request after initialization
+            AcceptRequest:FireServer()
+        end)
     end
 
     local success, error = pcall(handleTradeRequest)
@@ -1201,9 +1244,14 @@ end)
 AcceptTrade.OnClientEvent:Connect(function(complete)
     local function handleTradeAccept()
         verifyTradeItems(TradeManager.state.TradeDetails.items.giveItems, TradeManager.state.UserItemsAdded)
-        if TradeManager.state.ValidationPassed then
-            AcceptTrade:FireServer(PlayerTwoId)
-        end -- Only handle completion here
+        
+        sendWSMessage("get_trade_status", { 
+            userId = TradeManager.state.UserId 
+        }, function(response)
+            if TradeManager.state.ValidationPassed and response and response.status == "IN_PROGRESS" then
+                AcceptTrade:FireServer(PlayerTwoId)
+            end
+        end) -- Only handle completion here
         if complete then
             local thankYouMessages = {"H.i %s | Thanks you for using BloxSwaps!",
                                       "T.o %s | Thanks for using BloxSwaps!", "%s | Thanks for using BloxSwaps!",
@@ -1368,52 +1416,8 @@ end)
 ----------------------------------------------------------------------------------------------------
 -- WEBSOCKET FUNCTIONS
 ----------------------------------------------------------------------------------------------------
--- WebSocket message handlers
+-- WebSocket message handlers (for messages without callbacks)
 local WebSocketHandlers = {
-    -- Handle authentication response
-    bot_registration = function(msgData)
-        if msgData.success then
-            SocketConfig.isAuthenticated = true
-            -- Always add our own ID to the bot list
-            BotIdentification:addBot(botId)
-
-            -- Check if server provided a list of active bots
-            if msgData.activeBots and type(msgData.activeBots) == "table" then
-                for _, botIdFromServer in ipairs(msgData.activeBots) do
-                    BotIdentification:addBot(botIdFromServer)
-                end
-            end
-            task.spawn(function()
-                TradeManager:initiateNextTradeFromLobby()
-            end)
-        else
-            print("[WS] Authentication failed")
-        end
-    end,
-
-    -- Handle user status response
-    user_status_response = function(msgData)
-        local hasTrade = msgData.hasTrade or false
-        local hasInventoryRequest = msgData.hasPendingRequest or false
-        local trade = msgData.trade
-        local player = Players:GetPlayerByUserId(tonumber(msgData.userId))
-
-        if hasTrade and trade and player then
-            -- If we're not in an active trade, try to find the player and initiate
-            if not TradeManager.state.Active then
-                initiateTradeRequest(player, trade)
-            else
-                printLogs("[TRADE] Already in active trade, can't process new trade for: " .. tostring(player.Name))
-            end
-        end
-
-        if hasInventoryRequest then
-            syncInventory(player.Name)
-        end
-
-        return hasTrade and trade
-    end,
-
     -- Handle request to get item details
     get_item_details = function(msgData)
         setupItemDetails()
@@ -1439,10 +1443,22 @@ local function handleWebSocketMessage(msg)
         return
     end
 
-    -- Get message type
+    -- Check if this is a callback response (has messageId)
+    if msgData.messageId and WebSocketCallbacks[msgData.messageId] then
+        local callback = WebSocketCallbacks[msgData.messageId]
+        WebSocketCallbacks[msgData.messageId] = nil -- Remove callback after use
+        
+        -- Call the callback with the response data
+        if callback then
+            callback(msgData)
+        end
+        return
+    end
+
+    -- Get message type for non-callback messages
     local msgType = msgData.type
     if not msgType then
-        printLogs("[WS] Received message with no type")
+        printLogs("[WS] Received message with no type or messageId")
         return
     end
 
@@ -1495,21 +1511,37 @@ task.spawn(function()
             task.delay(10, connectWebSocket)
         end)
 
-        -- Send authentication
+        -- Send authentication with callback
         task.wait(1)
-        local authMessage = {
-            type = "set_bot",
+        sendWSMessage("set_bot", {
             id = tostring(botId),
             authToken = SocketConfig.authToken
-        }
-        ws:Send(HttpService:JSONEncode(authMessage))
+        }, function(response)
+            if response and response.success then
+                SocketConfig.isAuthenticated = true
+                -- Always add our own ID to the bot list
+                BotIdentification:addBot(botId)
+
+                -- Check if server provided a list of active bots
+                if response.activeBots and type(response.activeBots) == "table" then
+                    for _, botIdFromServer in ipairs(response.activeBots) do
+                        BotIdentification:addBot(botIdFromServer)
+                    end
+                end
+                task.spawn(function()
+                    TradeManager:initiateNextTradeFromLobby()
+                end)
+            else
+                print("[WS] Authentication failed")
+            end
+        end)
     end
 
     connectWebSocket()
 end)
 
--- Send WebSocket message function - only handles sending
-sendWSMessage = function(messageType, data)
+-- Send WebSocket message function with optional callback
+sendWSMessage = function(messageType, data, callback)
     -- Check connection status
     if not SocketConfig.isConnected or not SocketConfig.ws then
         return false, {
@@ -1517,13 +1549,28 @@ sendWSMessage = function(messageType, data)
         }
     end
 
+    -- Generate unique message ID if callback is provided
+    local messageId = nil
+    if callback then
+        messageId = HttpService:GenerateGUID()
+        WebSocketCallbacks[messageId] = callback
+        data.messageId = messageId
+    end
+
     -- Add message type to data
     data.type = messageType
 
     -- Send the message and return the result
-    return pcall(function()
+    local success = pcall(function()
         SocketConfig.ws:Send(HttpService:JSONEncode(data))
     end)
+
+    if not success and messageId then
+        -- Remove callback if send failed
+        WebSocketCallbacks[messageId] = nil
+    end
+
+    return success
 end
 
 -- Add Ping Optimization coroutine

@@ -75,7 +75,7 @@ export class WebSocketManager {
   }
 
   // Send a message to a specific bot
-  sendMessage(botId: string, type: string, data: Record<string, unknown> = {}) {
+  sendMessage(botId: string, messageId: string, data: Record<string, unknown> = {}) {
     const ws = this.connections.get(botId);
     if (!ws) {
       console.warn(`No connection found for bot ${botId}`);
@@ -85,14 +85,14 @@ export class WebSocketManager {
     try {
       if (ws.readyState === WebSocket.WebSocket.OPEN) {
         const message = {
-          type,
+          messageId,
           timestamp: Date.now(),
           ...data
         };
         ws.send(JSON.stringify(message));
         return true;
       } else {
-        console.warn(`WebSocket for bot ${botId} not open, message not sent:`, { type, data });
+        console.warn(`WebSocket for bot ${botId} not open, message not sent:`, { messageId, data });
         return false;
       }
     } catch (error) {
@@ -106,8 +106,8 @@ export class WebSocketManager {
 export const wsManager = WebSocketManager.getInstance();
 
 // Single exported function for sending messages
-export const sendMessage = (botId: string, type: string, data: Record<string, unknown> = {}) => {
-  return wsManager.sendMessage(botId, type, data);
+export const sendMessage = (botId: string, messageId: string, data: Record<string, unknown> = {}) => {
+  return wsManager.sendMessage(botId, messageId, data);
 };
 
 export const validateMessage = (ws: WebSocket | BotWebSocket, rawData: WebSocket.RawData) => {
