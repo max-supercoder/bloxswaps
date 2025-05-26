@@ -1,4 +1,3 @@
-'use server';
 import AdminClient from './client';
 
 // Force dynamic rendering for this page
