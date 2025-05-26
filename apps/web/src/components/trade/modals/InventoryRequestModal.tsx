@@ -8,6 +8,7 @@ import {
   ModalFooter,
   ModalHeader,
 } from '@heroui/react';
+import { useDeviceType } from '@web/src/hooks/useIsMobile';
 import { motion } from 'framer-motion';
 import { ExternalLink, RefreshCw } from 'lucide-react';
 import { useCallback, useMemo } from 'react';
@@ -23,6 +24,7 @@ export default function InventoryRequestModal({
   onClose,
   botInfo,
 }: InventoryRequestModalProps) {
+  const deviceType = useDeviceType();
   const botName = useMemo(() => {
     return botInfo?.name || 'BLOXSWAP_BOT';
   }, [botInfo]);
@@ -67,8 +69,11 @@ export default function InventoryRequestModal({
         header: 'border-b border-slate-700',
         footer: 'border-t border-slate-700',
       }}
+      isDismissable={true}
+      isKeyboardDismissDisabled={false}
       isOpen={isOpen}
       placement="center"
+      size={deviceType === 'mobile' ? 'full' : 'lg'}
       onClose={onClose}
     >
       <ModalContent>
