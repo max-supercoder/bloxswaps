@@ -50,7 +50,7 @@ export function useDeviceType(): DeviceType | undefined {
         // If window is sized like a mobile, render as tablet (more graceful for narrow desktop windows).
         // Otherwise, respect the width-based type (tablet or desktop).
         if (widthType === 'mobile') {
-          typeToSet = 'tablet';
+          typeToSet = 'mobile';
         } else {
           typeToSet = widthType; // This will be 'tablet' or 'desktop'
         }

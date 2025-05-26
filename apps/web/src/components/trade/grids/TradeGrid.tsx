@@ -180,18 +180,15 @@ function TradeGrid(props: TradeGridProps): React.ReactNode {
       return 'grid-cols-3 xs:grid-cols-4';
     }
     if (deviceType === 'tablet') {
-      return 'grid-cols-5 md:grid-cols-6';
+      return 'grid-cols-6 md:grid-cols-7';
     }
     return 'grid-cols-4 2xl:grid-cols-5 3xl:grid-cols-6 4xl:grid-cols-7 5xl:grid-cols-8';
   }, [deviceType]);
 
   // Dynamic grid row height based on device type
   const gridRowHeight = useMemo(() => {
-    if (deviceType === 'mobile') {
+    if (deviceType === 'mobile' || deviceType === 'tablet') {
       return '[grid-auto-rows:8rem]';
-    }
-    if (deviceType === 'tablet') {
-      return '[grid-auto-rows:10rem]';
     }
     return '[grid-auto-rows:11.875rem]';
   }, [deviceType]);
