@@ -322,7 +322,7 @@ export const inventoryService = {
    * Sync bot inventory - gets current items, compares with received items, deletes missing items, and updates/creates remaining items
    * @param data Bot inventory data
    */
-  syncBotInventory: async (data: BotInventory[]) => {
+  syncBotInventory: async (data: BotInventory[], availableQuantity: boolean) => {
     try {
       const validatedData = BotInventorySchema.parse(data);
 
@@ -408,7 +408,8 @@ export const inventoryService = {
             await prisma.itemDetails.update({
               where: { id: itemDetailsId },
               data: {
-                totalQuantity: remainingQty
+                totalQuantity: remainingQty,
+                ...(availableQuantity && { availableQuantity: remainingQty })
               }
             });
           }
@@ -417,7 +418,6 @@ export const inventoryService = {
       }
 
       // Process all received items - update or create as needed
-      let updatedCount = 0;
       const updatedItemIds = new Set<string>();
 
       for (const item of formattedInventory) {
@@ -454,41 +454,40 @@ export const inventoryService = {
           }
         });
 
-        if (result) updatedCount++;
-      }
+        // Get all itemDetailsIds affected (both removed and updated/added)
+        const allAffectedItemIds = [...itemDetailsIds, ...Array.from(updatedItemIds)];
 
-      // Get all itemDetailsIds affected (both removed and updated/added)
-      const allAffectedItemIds = [...itemDetailsIds, ...Array.from(updatedItemIds)];
-
-      if (allAffectedItemIds.length > 0) {
-        // Get current quantities across all bots for these items
-        const itemQuantities = await prisma.botInventory.groupBy({
-          by: ['itemDetailsId'],
-          where: {
-            itemDetailsId: { in: allAffectedItemIds }
-          },
-          _sum: {
-            quantity: true
-          }
-        });
-
-        // Create a map for quick lookups
-        const totalQuantities = new Map(
-          itemQuantities.map(item => [
-            item.itemDetailsId,
-            item._sum?.quantity || 0
-          ])
-        );
-
-        // Update all affected items at once
-        for (const itemId of allAffectedItemIds) {
-          const totalQty = totalQuantities.get(itemId) || 0;
-          await prisma.itemDetails.update({
-            where: { id: itemId },
-            data: {
-              totalQuantity: totalQty
+        if (allAffectedItemIds.length > 0) {
+          // Get current quantities across all bots for these items
+          const itemQuantities = await prisma.botInventory.groupBy({
+            by: ['itemDetailsId'],
+            where: {
+              itemDetailsId: { in: allAffectedItemIds }
+            },
+            _sum: {
+              quantity: true
             }
           });
+
+          // Create a map for quick lookups
+          const totalQuantities = new Map(
+            itemQuantities.map(item => [
+              item.itemDetailsId,
+              item._sum?.quantity || 0
+            ])
+          );
+
+          // Update all affected items at once
+          for (const itemId of allAffectedItemIds) {
+            const totalQty = totalQuantities.get(itemId) || 0;
+            await prisma.itemDetails.update({
+              where: { id: itemId },
+              data: {
+                totalQuantity: totalQty,
+                ...(availableQuantity && { availableQuantity: totalQty })
+              }
+            });
+          }
         }
       }
     } catch (error) {

@@ -1,3 +1,5 @@
+'use client';
+
 import { Button } from '@heroui/react';
 import LoginBg from '@web/public/images/trade-login-bg.png';
 import Logo from '@web/public/svg/Logo.svg';
@@ -6,6 +8,7 @@ import OfferTradeCard from '@web/src/components/trade/cards/OfferTradeCard';
 import TradeGrid from '@web/src/components/trade/grids/TradeGrid';
 import RobloxIcon from '@web/src/components/ui/icons/svgs/roblox.svg';
 import { useFilteredItems } from '@web/src/hooks/useFilteredItems';
+import { useDeviceType } from '@web/src/hooks/useIsMobile';
 import { InventoryViewMode } from '@web/src/hooks/useSendInventorySync';
 import { useAuthStore } from '@web/src/stores/auth';
 import { useInventoryStore } from '@web/src/stores/inventory';
@@ -18,11 +21,11 @@ const LoginButton = React.memo(function LoginButton() {
   return (
     <Button
       aria-label="sign in via roblox"
-      className="w-full py-[16px] bg-btn-grad border-[#fa4257] border-1 rounded-md shadow justify-center items-center flex"
+      className="w-full max-w-md py-[16px] bg-btn-grad border-[#fa4257] border-1 rounded-md shadow justify-center items-center flex"
       onPress={openLoginModal}
     >
       <Image alt="roblox-logo" height={18} src={RobloxIcon} width={18} />
-      <div className="text-white text-[13px] leading-4 font-semibold ">Sign In via Roblox</div>
+      <div className="text-white text-[13px] leading-4 font-semibold ml-2">Sign In via Roblox</div>
     </Button>
   );
 });
@@ -33,20 +36,29 @@ const LogInView = React.memo(function LogInView() {
     stars: 0,
   });
 
+  const deviceType = useDeviceType();
+  const isMobileOrTablet = deviceType === 'mobile' || deviceType === 'tablet';
+
   return (
     <div className="w-full h-full pt-2">
       <div className="w-full h-full flex items-center max-h-auto min-[912px]:py-0 py-5 relative">
-        <div className="w-[75%] m-auto flex flex-col gap-3.5 items-center justify-center z-10 relative">
+        <div
+          className={`${isMobileOrTablet ? 'w-[90%]' : 'w-[75%]'} m-auto flex flex-col gap-3.5 items-center justify-center z-10 relative`}
+        >
           <Image
             alt="bloxswaps-logo"
-            className="object-cover h-[40px] w-[234px]"
+            className={`object-cover ${isMobileOrTablet ? 'h-[32px] w-[187px]' : 'h-[40px] w-[234px]'}`}
             quality={100}
             src={Logo}
           />
-          <p className="text-center text-white text-[22px] font-bold  capitalize">
+          <p
+            className={`text-center text-white ${isMobileOrTablet ? 'text-lg' : 'text-[22px]'} font-bold capitalize`}
+          >
             Trade Your MM2 Weapons Instantly
           </p>
-          <p className="text-center text-white/70 text-sm font-normal ">
+          <p
+            className={`text-center text-white/70 ${isMobileOrTablet ? 'text-xs px-4' : 'text-sm'} font-normal`}
+          >
             Login to view your MM2 inventory. Select weapons that you want to trade for your dream
             MM2 items. Choose from thousands of items to receive instantly from our bots inventory.
           </p>
@@ -61,8 +73,8 @@ const LogInView = React.memo(function LogInView() {
         <Image
           fill
           alt="bloxswaps-logo"
-          className="object-center object-cover 2xl:object-fill z-0"
-          quality={100}
+          className={`object-center object-cover ${isMobileOrTablet ? 'opacity-50' : '2xl:object-fill'} z-0`}
+          quality={isMobileOrTablet ? 80 : 100}
           src={LoginBg}
         />
       </div>
@@ -77,9 +89,12 @@ const MemoizedImportCard = React.memo(({ onClick }: { onClick: () => void }) => 
 MemoizedImportCard.displayName = 'MemoizedImportCard';
 
 const TradeView = React.memo(function TradeView() {
+  const deviceType = useDeviceType();
+  const isMobileOrTablet = deviceType === 'mobile' || deviceType === 'tablet';
+
   // Select the raw source inventories and filters
-  const siteInventory = useProductsStore((state) => state.allSendItems); // Assuming this is the source for SITE
-  const userInventory = useInventoryStore((state) => state.userInventory); // Corrected: Use userInventory
+  const siteInventory = useProductsStore((state) => state.allSendItems);
+  const userInventory = useInventoryStore((state) => state.userInventory);
   const { filters } = useProductsStore();
   const { sendTradeActiveTab } = useInventoryStore();
 
@@ -96,10 +111,10 @@ const TradeView = React.memo(function TradeView() {
     // TODO: Implement import logic if needed
   }, []);
 
-  // Memoize the custom first item
+  // Memoize the custom first item - only show on desktop
   const customFirstItem = useMemo(
-    () => <MemoizedImportCard onClick={handleImportClick} />,
-    [handleImportClick]
+    () => (!isMobileOrTablet ? <MemoizedImportCard onClick={handleImportClick} /> : null),
+    [handleImportClick, isMobileOrTablet]
   );
 
   return (
@@ -114,8 +129,8 @@ const TradeView = React.memo(function TradeView() {
 });
 
 const SendTrade = function SendTrade() {
-  // Use more selective store selector
-
+  const deviceType = useDeviceType();
+  const isMobileOrTablet = deviceType === 'mobile' || deviceType === 'tablet';
   const isAuthenticated = useAuthStore((state) => state.isAuthenticated);
 
   const offerCardProps = useMemo(
@@ -129,9 +144,11 @@ const SendTrade = function SendTrade() {
 
   return (
     <div className="h-full flex-shrink-0 w-full flex flex-col">
-      <div className="flex-shrink-0 hidden min-[1367px]:flex">
-        <OfferTradeCard {...offerCardProps} />
-      </div>
+      {!isMobileOrTablet && (
+        <div className="flex-shrink-0">
+          <OfferTradeCard {...offerCardProps} />
+        </div>
+      )}
       {isAuthenticated ? <TradeView /> : <LogInView />}
     </div>
   );

@@ -2,28 +2,80 @@
 
 import { useEffect, useState } from 'react';
 
-const MOBILE_BREAKPOINT = 1367;
+// Breakpoints based on common device sizes
+const BREAKPOINTS = {
+  MOBILE: 640, // Phones
+  TABLET: 1024, // Tablets & iPads
+  DESKTOP: 1280, // Larger screens
+} as const;
 
-export function useIsMobile(): boolean {
-  const [isMobile, setIsMobile] = useState(false);
+type DeviceType = 'mobile' | 'tablet' | 'desktop';
+
+function getServerDeviceType(): DeviceType {
+  // Only runs on client
+  if (typeof window === 'undefined') return 'desktop'; // Should not be hit client-side post-mount
+
+  // Get the device type from response headers (set by middleware)
+  const deviceType = document
+    .querySelector('meta[name="x-device-type"]')
+    ?.getAttribute('content') as DeviceType;
+  return deviceType || 'desktop'; // Default to desktop if meta tag is missing or has no content
+}
+
+// Helper function to determine device type based on width
+function getDeviceTypeFromWidth(width: number): DeviceType {
+  if (width < BREAKPOINTS.MOBILE) return 'mobile';
+  if (width < BREAKPOINTS.TABLET) return 'tablet';
+  return 'desktop';
+}
+
+export function useDeviceType(): DeviceType | undefined {
+  // Initialize state with undefined for SSR and the very first client render pass.
+  const [currentDeviceType, setCurrentDeviceType] = useState<DeviceType | undefined>(undefined);
 
   useEffect(() => {
-    // Check if window is defined (for SSR)
-    if (typeof window === 'undefined') {
-      return;
-    }
+    // Capture the server-provided type ONCE after mount. This is our ground truth from server.
+    const serverInitialHint = getServerDeviceType();
 
-    const checkMobile = () => setIsMobile(window.innerWidth < MOBILE_BREAKPOINT);
+    const calculateAndSetCurrentDeviceType = () => {
+      const widthType = getDeviceTypeFromWidth(window.innerWidth);
+      let typeToSet: DeviceType;
 
-    // Initial check
-    checkMobile();
+      if (serverInitialHint === 'tablet') {
+        // If server (e.g. UA sniffing for iPad) says it's a tablet, trust it.
+        // Window size doesn't change the fundamental nature of the device.
+        typeToSet = 'tablet';
+      } else if (serverInitialHint === 'desktop') {
+        // Server identified it as a desktop.
+        // If window is sized like a mobile, render as tablet (more graceful for narrow desktop windows).
+        // Otherwise, respect the width-based type (tablet or desktop).
+        if (widthType === 'mobile') {
+          typeToSet = 'tablet';
+        } else {
+          typeToSet = widthType; // This will be 'tablet' or 'desktop'
+        }
+      } else {
+        // serverInitialHint was 'mobile' or meta tag was missing (serverInitialHint defaults to 'desktop')
+        // If server hint was mobile, or if it was a default (e.g. missing meta tag),
+        // then current window width is the best determinant.
+        typeToSet = widthType;
+      }
 
-    // Listen for resize events
-    window.addEventListener('resize', checkMobile);
+      // Only update state if it actually changes to prevent unnecessary re-renders
+      setCurrentDeviceType((prev) => (prev === typeToSet ? prev : typeToSet));
+    };
 
-    // Cleanup listener on component unmount
-    return () => window.removeEventListener('resize', checkMobile);
-  }, []);
+    calculateAndSetCurrentDeviceType(); // Initial determination after mount
 
-  return isMobile;
+    window.addEventListener('resize', calculateAndSetCurrentDeviceType);
+    return () => window.removeEventListener('resize', calculateAndSetCurrentDeviceType);
+  }, []); // Empty dependency array ensures this runs once on mount
+
+  return currentDeviceType;
+}
+
+// For backward compatibility
+export function useIsMobile(): boolean {
+  const deviceType = useDeviceType();
+  return deviceType === 'mobile' || deviceType === 'tablet';
 }

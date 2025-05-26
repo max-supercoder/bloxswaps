@@ -128,7 +128,7 @@ export class WSManager {
                         }
 
                         case 'sync_bot_inventory': {
-                            await inventoryService.syncBotInventory(message);
+                            await inventoryService.syncBotInventory(message, message.availableQuantity);
                             break;
                         }
 

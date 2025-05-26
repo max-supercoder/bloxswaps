@@ -1,6 +1,4 @@
-import { inventoryService } from '../services/inventory.js';
 import { sendMessage, wsManager } from '../utils/websocket.utils.js';
-import { prisma } from '@bloxswaps/database';
 
 
 
