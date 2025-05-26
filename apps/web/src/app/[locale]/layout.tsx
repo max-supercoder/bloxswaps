@@ -1,7 +1,8 @@
+import { cn } from '@heroui/theme';
 import ENGLISH_ONLY_ROUTES from '@web/data/englishOnlyRoutes';
 import LocaleParams from '@web/src/@types/locale-params';
 import Providers from '@web/src/app/[locale]/providers';
-import { ContentLayout, RootLayoutShell } from '@web/src/components/layout/RootLayoutShared';
+import { ContentLayout } from '@web/src/components/layout/RootLayoutShared';
 import ErrorDisplay from '@web/src/components/ui/common/ErrorDisplay';
 import { Locale } from '@web/src/i18n/request';
 import { routing } from '@web/src/i18n/routing';
@@ -9,8 +10,18 @@ import '@web/src/styles/globals.css';
 import generateSEO from '@web/src/utils/seo';
 import { Metadata } from 'next';
 import { getMessages, getTranslations, setRequestLocale } from 'next-intl/server';
+import { Rubik } from 'next/font/google';
+import Head from 'next/head';
 import { headers } from 'next/headers';
 import { notFound } from 'next/navigation';
+
+// Define Rubik font here, at the module scope
+const rubik = Rubik({
+  subsets: ['latin'],
+  variable: '--font-rubik',
+  display: 'swap',
+  preload: true,
+});
 
 // Keep cache for layout rendering - the page itself will still be dynamic
 export const revalidate = 3600;
@@ -140,33 +151,39 @@ export default async function Layout({
   // Set the locale for requests
   setRequestLocale(locale);
 
-  // Check if this is an English-only route and we're not in English locale
-
   const isEnglishOnly = isEnglishOnlyRoute(await params);
-
-  // If it's a non-English locale but the route should be English-only,
-  // use English messages instead
   const effectiveLocale = locale !== 'en' && isEnglishOnly ? 'en' : locale;
-
-  // Get messages for the specified locale (or English for English-only routes)
   const messages = await getMessages({ locale: effectiveLocale });
 
   try {
-    // We now use the full RootLayoutShell here instead of just LocalizedContentWrapper
     return (
-      <html dir={locale === 'ar' ? 'rtl' : 'ltr'} lang={locale}>
-        <head>
+      <html
+        suppressHydrationWarning
+        className={cn(rubik.variable, 'font-sans', 'subpixel-antialiased')}
+        dir={locale === 'ar' ? 'rtl' : 'ltr'}
+        lang={locale}
+      >
+        <Head>
+          <meta charSet="utf-8" />
+          <meta content="width=device-width" name="viewport" />
+          <link href="/apple-touch-icon.png" rel="apple-touch-icon" sizes="180x180" />
+          <link href="/favicon-32x32.png" rel="icon" sizes="32x32" type="image/png" />
+          <link href="/favicon-16x16.png" rel="icon" sizes="16x16" type="image/png" />
+          <link href="/favicon.ico" rel="icon" type="image/x-icon" />
+          <meta content="#000000" name="msapplication-TileColor" />
+          <meta content="#000000" name="theme-color" />
           <meta content={deviceType} name="x-device-type" />
-        </head>
-        <body>
-          <RootLayoutShell>
-            <Providers
-              locale={isEnglishOnly && locale !== 'en' ? ('en' as Locale) : (locale as Locale)}
-              messages={messages}
-            >
-              <ContentLayout>{children}</ContentLayout>
-            </Providers>
-          </RootLayoutShell>
+        </Head>
+        <body dir={locale === 'ar' ? 'rtl' : 'ltr'}>
+          <Providers
+            locale={isEnglishOnly && locale !== 'en' ? ('en' as Locale) : (locale as Locale)}
+            messages={messages}
+          >
+            <ContentLayout>{children}</ContentLayout>
+          </Providers>
+          <div className="absolute inset-0 h-screen w-full pointer-events-none overflow-auto no-scrollbar">
+            <div className="absolute inset-0 h-fit w-fit" id="portal-root" />
+          </div>
         </body>
       </html>
     );
