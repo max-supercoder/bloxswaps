@@ -176,7 +176,6 @@ function TradeGrid(props: TradeGridProps): React.ReactNode {
 
   // Dynamic grid columns based on device type and screen size
   const gridColumns = useMemo(() => {
-    console.log('deviceType', deviceType);
     if (deviceType === 'mobile') {
       return 'grid-cols-3 xs:grid-cols-4';
     }
