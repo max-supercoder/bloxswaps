@@ -32,9 +32,9 @@ jobs:
 
       - name: construct DB connection URL
         run: |
-          ENCODED_PASSWORD=$(node -p "encodeURIComponent('$DATABASE_CONN_DETAILS_password')")
+          ENCODED_PASSWORD=$(node -p "encodeURIComponent('$DATABASE_CONN_DETAILS_PASSWORD')")
 
-          FULL_DB_URL="postgresql://postgres:${ENCODED_PASSWORD}@bloxswaps-prod-db.cr8go0msgx57.us-east-2.rds.amazonaws.com:5432/postgres"
+          FULL_DB_URL="postgresql://${DATABASE_CONN_DETAILS_USERNAME}:${ENCODED_PASSWORD}@bloxswaps-prod-db.cr8go0msgx57.us-east-2.rds.amazonaws.com:5432/postgres"
 
           echo "DATABASE_URL=${FULL_DB_URL}" >> $GITHUB_ENV
           
