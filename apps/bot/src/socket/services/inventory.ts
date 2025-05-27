@@ -261,7 +261,7 @@ export const inventoryService = {
    * @param status The status of the trade (cancelled or completed)
    * @param itemsToUpdate Array of objects containing itemDetailsId and quantity to increment.
    */
-  updateItemAvailability: async (tradeId: string, status: TradeStatus, reason: string, itemsToUpdate: Array<{ itemDetailsId: string, quantity: number }>, decrement: boolean) => {
+  updateItemAvailability: async (tradeId: string, status: TradeStatus, reason: string | null, itemsToUpdate: Array<{ itemDetailsId: string, quantity: number }>, decrement: boolean) => {
     try {
       // Use a transaction to ensure atomicity
       await prisma.$transaction(async (tx) => {

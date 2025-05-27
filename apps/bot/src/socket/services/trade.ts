@@ -182,6 +182,9 @@ export const tradeService = {
     try {
       const { tradeId, status, userId, reason } = TradeCompleteSchema.parse(data);
 
+      // Convert undefined to null for consistency with database schema
+      const normalizedReason = reason ?? null;
+
       // Get the trade with its items
       const trade = await tradeService.getTradeById(tradeId);
 
@@ -223,17 +226,17 @@ export const tradeService = {
           itemDetailsId: item.itemDetailsId,
           quantity: item.quantity
         }));
-        await inventoryService.updateItemAvailability(tradeId, status, reason, giveItemsForInventory || [], false);
+        await inventoryService.updateItemAvailability(tradeId, status, normalizedReason, giveItemsForInventory || [], false);
 
         // If trade was previously cancelled within restoration window, restore received items
         if (trade.status === TradeStatus.CANCELLED && isWithinRestorationWindow) {
           console.log(`Restoring items after site cancelled trade at ${Date.now() / 1000}`);
-          await inventoryService.updateItemAvailability(tradeId, status, reason, receiveItemsForInventory || [], true);
+          await inventoryService.updateItemAvailability(tradeId, status, normalizedReason, receiveItemsForInventory || [], true);
         }
 
       } else if (status === TradeStatus.CANCELLED && trade.status !== TradeStatus.CANCELLED) {
         // Only restore items if trade wasn't already cancelled within restoration window
-        await inventoryService.updateItemAvailability(tradeId, status, reason, receiveItemsForInventory || [], false);
+        await inventoryService.updateItemAvailability(tradeId, status, normalizedReason, receiveItemsForInventory || [], false);
       }
 
       return { success: true };
