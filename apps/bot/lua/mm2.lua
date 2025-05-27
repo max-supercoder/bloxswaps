@@ -980,6 +980,7 @@ initiateTradeRequest = function(player, tradeDetails)
             TradeManager:cancelTrade("Player is less than level 10")
             return false
         end
+        if player:GetAttribute("ClientLoaded") == true then
         -- Send trade request
         printLogs("[TRADE] Sending trade request to " .. player.Name)
         BotConfig.Limits.lastTradeRequestAttempt = tick()
@@ -1025,6 +1026,7 @@ initiateTradeRequest = function(player, tradeDetails)
         end)
 
         return true
+        end
     end
 
     return false
