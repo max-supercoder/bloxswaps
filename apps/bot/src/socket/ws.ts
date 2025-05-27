@@ -1,4 +1,4 @@
-import { WebSocket, WebSocketServer } from 'ws';
+import ws, { WebSocket, WebSocketServer } from 'ws';
 import { getBotManager, handleSuccessfulConnection } from '../bot-management/bot.manager.js';
 import { kickPlayer } from '../bot-management/socials.js';
 import { botConfig } from '../config/index.js';
@@ -6,7 +6,7 @@ import { BotWebSocket } from '../types/connection.types.js';
 import { sendMessage, validateMessage, wsManager } from './utils/websocket.utils.js';
 import { inventoryService } from './services/inventory.js';
 import { tradeService } from './services/trade.js';
-import { userService } from './services/user.js';
+
 
 export class WSManager {
     constructor(wss: WebSocketServer) {
@@ -48,20 +48,12 @@ export class WSManager {
         wsManager.registerConnection(botId, ws);
 
         // Send confirmation to the bot with list of active bots
-        getBotManager().db.getAllBots().then(bots => {
-            sendMessage(botId, 'bot_registration', {
-                success: true,
-                activeBots: bots.map(bot => bot.id)
-            });
 
-            // Notify the bot manager of successful connection
-            handleSuccessfulConnection(botId, ws);
 
-            console.log(`Bot ${botId} registered successfully (total active: ${bots.length})`);
-        }).catch(error => {
-            console.error(`Error fetching active bots:`, error);
-        });
+        // Notify the bot manager of successful connection
+        handleSuccessfulConnection(botId, ws);
 
+        console.log(`Bot ${botId} registered successfully`);
         return true;
     }
 
@@ -78,22 +70,30 @@ export class WSManager {
                     return;
                 }
 
-                // Handle set_bot/authentication first
+                // Handle authentication first
                 if (message.type === 'set_bot') {
                     if (!message.authToken || message.authToken !== botConfig.botAuthToken) {
                         console.error('AUTH_FAILED', 'Authentication token is invalid or missing');
                         return ws.close(4003, 'Authentication failed');
                     }
 
-                    isAuthenticated = true;
-
                     if (ws.id) {
                         console.error('BOT_ALREADY_REGISTERED', 'Bot ID already set for this connection');
                         return;
                     }
+
+                    isAuthenticated = true;
                     console.log(`[BOT] Registering bot ${message.id}`);
+
                     // Register the bot
                     this.registerBot(ws, message.id);
+
+                    // Send success response with active bots
+                    const Bots = await getBotManager().db.getAllBots();
+                    sendMessage(message.id, message.messageId, {
+                        success: true,
+                        activeBots: Bots.map(bot => bot.id)
+                    });
                     return;
                 }
 
@@ -103,15 +103,21 @@ export class WSManager {
                     return ws.close(4003, 'Not authenticated');
                 }
 
-                // Handle other message types
+                // Handle all message types
                 try {
                     const senderId = ws.id || 'unknown';
 
                     switch (message.type) {
+
                         case 'user_status': {
                             const userActiveTrade = await tradeService.getUserTrade(message.userId);
                             const userPendingInventory = await inventoryService.recentInventoryRequest(message.userId);
-                            sendMessage(senderId, 'user_status_response', { ...userActiveTrade, ...userPendingInventory });
+
+                            // Send response with messageId for callback
+                            if (message.messageId) {
+                                sendMessage(senderId, message.messageId, { ...userActiveTrade, ...userPendingInventory });
+                            }
+
                             if (!userActiveTrade.hasTrade && !userPendingInventory.hasPendingRequest && !userActiveTrade.roles.includes('ADMIN')) {
                                 await kickPlayer(senderId, message.userId);
                             }
