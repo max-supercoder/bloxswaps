@@ -972,8 +972,14 @@ initiateTradeRequest = function(player, tradeDetails)
         printLogs("[TRADE] Cannot initiate trade - already in active trade")
         return false
     end
+        -- Check if client is loaded BEFORE initializing
+        if player:GetAttribute("ClientLoaded") ~= true then
+            printLogs("[TRADE] Client not loaded for " .. player.Name .. ", skipping trade initiation")
+            return false
+        end
+        
     -- Initialize trade with the player's trade details
-    if TradeManager:initialize(tradeDetails, player.UserId) and player:GetAttribute("ClientLoaded") == true then
+    if TradeManager:initialize(tradeDetails, player.UserId) then
             -- Check if player is level 10 or above and prestige 1 or above
         if player:GetAttribute("Level") < 10  and player:GetAttribute("Prestige") == 0 then
             sendChatMessage(("H.i %s | Please level up to 10 unlock trade"):format(player.Name:lower()))
