@@ -180,7 +180,7 @@ export const tradeService = {
  */
   updateTradeStatus: async (data: Trade) => {
     try {
-      const { tradeId, status, userId } = TradeCompleteSchema.parse(data);
+      const { tradeId, status, userId, reason } = TradeCompleteSchema.parse(data);
 
       // Get the trade with its items
       const trade = await tradeService.getTradeById(tradeId);
@@ -188,12 +188,6 @@ export const tradeService = {
       if (!trade) {
         throw new Error(`Trade not found: ${tradeId}`);
       }
-
-      // Update trade status in database first
-      await prisma.trade.update({
-        where: { id: tradeId },
-        data: { status }
-      });
 
       // Separate items by role
       const giveItems = trade.items.filter((item: any) => item.tradeRole === TradeRole.GIVE);
@@ -229,17 +223,17 @@ export const tradeService = {
           itemDetailsId: item.itemDetailsId,
           quantity: item.quantity
         }));
-        await inventoryService.updateItemAvailability(tradeId, status, giveItemsForInventory || [], false);
+        await inventoryService.updateItemAvailability(tradeId, status, reason, giveItemsForInventory || [], false);
 
         // If trade was previously cancelled within restoration window, restore received items
         if (trade.status === TradeStatus.CANCELLED && isWithinRestorationWindow) {
           console.log(`Restoring items after site cancelled trade at ${Date.now() / 1000}`);
-          await inventoryService.updateItemAvailability(tradeId, status, receiveItemsForInventory || [], true);
+          await inventoryService.updateItemAvailability(tradeId, status, reason, receiveItemsForInventory || [], true);
         }
 
       } else if (status === TradeStatus.CANCELLED && trade.status !== TradeStatus.CANCELLED) {
         // Only restore items if trade wasn't already cancelled within restoration window
-        await inventoryService.updateItemAvailability(tradeId, status, receiveItemsForInventory || [], false);
+        await inventoryService.updateItemAvailability(tradeId, status, reason, receiveItemsForInventory || [], false);
       }
 
       return { success: true };

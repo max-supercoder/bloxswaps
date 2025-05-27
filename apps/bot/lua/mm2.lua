@@ -645,7 +645,7 @@ TradeManager = {
         end)
     end,
 
-    updateTradeStatus = function(self, status)
+    updateTradeStatus = function(self, status, reason)
         if not self.state.TradeId then
             printLogs("[ERROR] Cannot update trade status: No active trade ID")
             return false
@@ -654,7 +654,8 @@ TradeManager = {
         local success = sendWSMessage("update_trade_status", {
             status = status,
             tradeId = self.state.TradeId,
-            userId = self.state.UserId
+            userId = self.state.UserId,
+            reason = reason
         })
 
         if success then
@@ -735,7 +736,7 @@ TradeManager = {
         -- Update trade status if we have a trade ID
         if self.state.TradeId and self.state.UserId  then
             DeclineTrade:FireServer()
-            self:updateTradeStatus("CANCELLED")
+            self:updateTradeStatus("CANCELLED", reason)
             sendChatMessage(("H.i %s | your trade has been cancelled"):format(self.state.Username:lower()))
             self:resetState()
         end
@@ -750,7 +751,7 @@ TradeManager = {
         self.state.Completed = true
 
         -- Update trade status
-        self:updateTradeStatus("COMPLETED")
+        self:updateTradeStatus("COMPLETED", nil)
 
         -- Reset state after completion
         self:resetState()
@@ -1256,9 +1257,9 @@ AcceptTrade.OnClientEvent:Connect(function(complete)
             local message = string.format(randomMessage, TradeManager.state.Username:lower())
             sendChatMessage(message)
             printLogs("[TRADE] Trade completed with " .. TradeManager.state.UserId)
-            task.wait(3)
             syncInventory(TradeManager.state.Username)
             syncInventory(botName)
+            task.wait(3)
             TradeManager:completeTrade()
         end
     end
