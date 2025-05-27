@@ -19,58 +19,6 @@ interface BlogPostPageProps {
   searchParams?: Promise<{ preview?: string; secret?: string }>;
 }
 
-type ContentfulCategory = {
-  __typename?: 'Category';
-  title?: string | null;
-  slug?: string | null;
-  description?: string | null;
-  image?: {
-    url?: string | null;
-    title?: string | null;
-  } | null;
-  parentCategory?: ContentfulCategory | null;
-};
-
-type ContentfulBlogPost = {
-  __typename?: 'Blog';
-  sys: {
-    id: string;
-    firstPublishedAt?: string | null;
-  };
-  title?: string | null;
-  slug?: string | null;
-  description?: string | null;
-  image?: {
-    url?: string | null;
-    title?: string | null;
-  } | null;
-  body?: {
-    json: any;
-    links?: {
-      assets?: {
-        block?: Array<{
-          sys: {
-            id: string;
-          };
-          url?: string | null;
-          title?: string | null;
-          description?: string | null;
-          width?: number | null;
-          height?: number | null;
-        } | null> | null;
-      } | null;
-    } | null;
-  } | null;
-  author?: {
-    __typename?: 'Author';
-    name?: string | null;
-    profileImage?: {
-      url?: string | null;
-    } | null;
-  } | null;
-  category?: ContentfulCategory | null;
-};
-
 // Type for a single blog post item, ensuring it can be null or undefined.
 // We extract the type of one item from the 'items' array.
 type BlogPageItem = NonNullable<GetBlogPostBySlugQuery['blogCollection']>['items'][number];
@@ -79,12 +27,12 @@ async function getBlogPost(
   slug: string,
   locale: string,
   preview = false
-): Promise<ContentfulBlogPost | null> {
+): Promise<BlogPageItem | null> {
   const client = getContentfulClient({ preview });
   try {
     const result = await client.GetBlogPostBySlug({ slug, preview, locale });
     const post = result.blogCollection?.items?.[0];
-    return post as ContentfulBlogPost | null;
+    return post as BlogPageItem | null;
   } catch (error) {
     console.error(
       `Error fetching blog post by slug (slug: ${slug}, locale: ${locale}, preview: ${preview}):`,
@@ -453,7 +401,7 @@ export default async function BlogPostPage({ params, searchParams }: BlogPostPag
   const breadcrumbItems = [
     { label: 'Home', href: '/' },
     { label: 'Blog', href: '/blog' },
-    ...(category?.title && category?.slug
+    ...(category && 'title' in category && 'slug' in category
       ? [{ label: category.title || 'Untitled Category', href: `/blog/category/${category.slug}` }]
       : []),
     { label: title || 'Untitled Post', href: `/blog/${slug}` },
@@ -464,10 +412,10 @@ export default async function BlogPostPage({ params, searchParams }: BlogPostPag
 
   return (
     <div className="min-h-screen bg-dark -mt-16 py-24">
-      <div className="container mx-auto px-4 sm:px-6 relative">
+      <div className="lg:container mx-auto px-0 sm:px-6 relative">
         <div className="absolute inset-0 bg-custom-radial opacity-10 pointer-events-none" />
 
-        <article className="relative z-10 max-w-6xl mx-auto">
+        <article className="relative z-10 max-w-full lg:max-w-6xl mx-auto px-4">
           {/* Structured Data */}
           <script
             dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
@@ -512,7 +460,7 @@ export default async function BlogPostPage({ params, searchParams }: BlogPostPag
           )}
 
           <div className="bg-dark-blue-two border border-blueGrey/10 rounded-xl shadow-lg">
-            <div className="p-6 md:p-10">
+            <div className="p-2 md:p-10">
               <h1 className="text-3xl md:text-4xl lg:text-5xl font-bold mb-6 text-white leading-tight">
                 {title}
               </h1>
@@ -560,11 +508,9 @@ export default async function BlogPostPage({ params, searchParams }: BlogPostPag
                 )}
               </div>
 
-              <div className="grid grid-cols-1 lg:grid-cols-4 gap-10">
+              <div className="flex flex-col lg:flex-row gap-10">
                 {/* Main Content */}
-                <div
-                  className={`lg:col-span-${isRTL(locale) ? '3 lg:order-2' : '3'} prose-lg max-w-none`}
-                >
+                <div className={`${isRTL(locale) ? 'lg:order-2' : ''} flex-1 prose-lg max-w-none`}>
                   {body?.json && (
                     <ContentfulRichText
                       json={body.json}
@@ -579,7 +525,7 @@ export default async function BlogPostPage({ params, searchParams }: BlogPostPag
                 </div>
 
                 {/* Sidebar with Table of Contents */}
-                <div className={`${isRTL(locale) ? 'lg:order-1' : ''} h-full`}>
+                <div className={`${isRTL(locale) ? 'lg:order-1' : ''} lg:w-72 flex-shrink-0`}>
                   <div className="lg:sticky lg:top-24">
                     {headings.length > 0 && <TableOfContents headings={headings} locale={locale} />}
                   </div>
@@ -591,7 +537,7 @@ export default async function BlogPostPage({ params, searchParams }: BlogPostPag
 
         {/* Recommended Posts Section - show either recommended posts or latest posts */}
         {latestPosts.length > 0 && (
-          <section className="relative z-10 mt-16 pt-12 border-t border-blueGrey/20 max-w-6xl mx-auto">
+          <section className="relative z-10 mt-16 pt-12 border-t border-blueGrey/20 max-w-full lg:max-w-6xl mx-auto px-4">
             <h2 className="text-2xl font-bold mb-8 text-white">
               {latestPosts.length ? (
                 <span>
