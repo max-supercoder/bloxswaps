@@ -106,6 +106,7 @@ model Session {
 
 model User {
   id                String             @id @default(cuid())
+  createdAt         DateTime           @default(now()) @map("created_at")
   robloxUserId      String             @unique @map("roblox_user_id")
   robloxUsername    String             @map("roblox_username")
   robloxDisplayName String             @map("roblox_display_name")
