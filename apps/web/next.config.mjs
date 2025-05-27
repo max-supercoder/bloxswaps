@@ -14,7 +14,6 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
  * @type {import('next').NextConfig}
  */
 const bundleAnalyzerEnabled = env.ANALYZE === 'true';
-
 const config = withPlugins(
   [withNextIntl, [withBundleAnalyzer, { enabled: bundleAnalyzerEnabled }]],
   {
@@ -22,38 +21,10 @@ const config = withPlugins(
     experimental: {
       webpackBuildWorker: true,
       externalDir: true,
+      optimizeCss: true,
       viewTransition: true,
       optimizePackageImports: ['@heroui/react'],
-      turbo: {
-        rules: {
-          '*.svg': {
-            loaders: [
-              {
-                loader: '@svgr/webpack',
-                options: {
-                  typescript: true,
-                  icon: false,
-                  svgoConfig: {
-                    plugins: [
-                      {
-                        name: 'preset-default',
-                        params: {
-                          overrides: {
-                            removeViewBox: false,
-                          },
-                        },
-                      },
-                    ],
-                  },
-                },
-              },
-            ],
-            as: '*.js',
-          },
-        },
-      },
     },
-
     images: {
       remotePatterns: [
         {
@@ -62,18 +33,44 @@ const config = withPlugins(
           port: '',
           pathname: '/**',
         },
-        {
-          protocol: 'https',
-          hostname: '**.rbxcdn.com', // Note: wildcard support depends on Next.js version
-        },
+        { protocol: 'https', hostname: '*.rbxcdn.com' },
       ],
     },
 
     pageExtensions: ['js', 'jsx', 'mdx', 'ts', 'tsx'],
-
     webpack(webpackConfig, { isServer }) {
+      // Find and modify the SVG rule
+      const fileLoaderRule = webpackConfig.module.rules.find((rule) => rule.test?.test?.('.svg'));
+
+      if (fileLoaderRule) {
+        webpackConfig.module.rules.push(
+          // Use file loader for SVGs imported with ?url query
+          {
+            ...fileLoaderRule,
+            test: /\.svg$/i,
+            resourceQuery: /url/,
+          },
+          // Convert all other SVGs to React components
+          {
+            test: /\.svg$/i,
+            issuer: fileLoaderRule.issuer,
+            resourceQuery: { not: [/url/] },
+            use: [
+              {
+                loader: '@svgr/webpack',
+                options: { typescript: true, icon: true },
+              },
+            ],
+          }
+        );
+
+        // Modify the file loader rule to ignore SVGs
+        fileLoaderRule.exclude = /\.svg$/i;
+      }
+
       if (isServer) {
-        webpackConfig.externals = [...(webpackConfig.externals || []), '@prisma/client', 'prisma'];
+        webpackConfig.externals = [...webpackConfig.externals, '@prisma/client', 'prisma'];
+        // Add PrismaPlugin directly here for the server build
         webpackConfig.plugins.push(new PrismaPlugin());
       }
 
@@ -88,16 +85,12 @@ const config = withPlugins(
         '.mdx',
         '.json'
       );
-
       webpackConfig.resolve.alias['@'] = path.resolve(__dirname, '.');
-
       webpackConfig.infrastructureLogging = {
         level: 'error',
       };
-
       return webpackConfig;
     },
-
     async rewrites() {
       return [
         { source: '/healthz', destination: '/api/health' },
@@ -106,6 +99,7 @@ const config = withPlugins(
         { source: '/ping', destination: '/api/health' },
       ];
     },
+    eslint: {},
   }
 );
 

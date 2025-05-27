@@ -99,9 +99,10 @@ export default function ImportCard({ onClick }: IImportCard) {
           </div>
 
           <div className="w-full h-full relative z-10 flex flex-col m-auto items-center justify-center gap-2">
-            <RobloxImport
+            <Image
               alt="roblox-import"
               className="object-contain h-12 w-12 transition-transform duration-300 ease-in-out group-hover:scale-110 group-hover:-rotate-45"
+              src={RobloxImport}
             />
             <p className="text-white text-xl leading-5 font-medium  text-center">
               Import Inventory

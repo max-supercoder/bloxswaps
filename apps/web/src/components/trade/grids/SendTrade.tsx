@@ -24,7 +24,7 @@ const LoginButton = React.memo(function LoginButton() {
       className="w-full max-w-md py-[16px] bg-btn-grad border-[#fa4257] border-1 rounded-md shadow justify-center items-center flex"
       onPress={openLoginModal}
     >
-      <RobloxIcon alt="roblox-logo" height={18} width={18} />
+      <Image alt="roblox-logo" height={18} src={RobloxIcon} width={18} />
       <div className="text-white text-[13px] leading-4 font-semibold ml-2">Sign In via Roblox</div>
     </Button>
   );
@@ -45,10 +45,11 @@ const LogInView = React.memo(function LogInView() {
         <div
           className={`${isMobileOrTablet ? 'w-[90%]' : 'w-[75%]'} m-auto flex flex-col gap-3.5 items-center justify-center z-10 relative`}
         >
-          <Logo
+          <Image
             alt="bloxswaps-logo"
             className={`object-cover ${isMobileOrTablet ? 'h-[32px] w-[187px]' : 'h-[40px] w-[234px]'}`}
             quality={100}
+            src={Logo}
           />
           <p
             className={`text-center text-white ${isMobileOrTablet ? 'text-lg' : 'text-[22px]'} font-bold capitalize`}

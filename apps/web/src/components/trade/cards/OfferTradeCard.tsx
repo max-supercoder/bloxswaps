@@ -337,7 +337,7 @@ const CartHeader = React.memo(
               isRight ? 'flex-row-reverse' : 'flex-row'
             )}
           >
-            <Coin alt="coin" className="w-4 h-4" />
+            <Image alt="coin" className="w-4 h-4" src={Coin} />
             <motion.div
               className={cn(
                 'text-white text-sm font-semibold',
