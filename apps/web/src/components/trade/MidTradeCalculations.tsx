@@ -4,6 +4,7 @@ import CoinIcon from '@web/src/components/ui/icons/CoinIcon';
 import { useTradeCalculations } from '@web/src/hooks/useTradeCalculations';
 import Decimal from 'decimal.js';
 import { HelpCircle } from 'lucide-react';
+import { useTranslations } from 'next-intl';
 import Image from 'next/image';
 import { useMemo } from 'react';
 import AnimatedNumber from '../ui/common/AnimatedNumber';
@@ -25,6 +26,7 @@ const TooltipContent = ({
   netTradeValue,
   siteBalanceAfterTrade,
 }: TooltipContentProps) => {
+  const t = useTranslations();
   const isTradeEligible = amountNeeded.isZero();
   const netValueColor = netTradeValue.isPositive()
     ? 'text-green-400'
@@ -52,7 +54,7 @@ const TooltipContent = ({
 
       {/* Net Trade Value */}
       <div className={`flex justify-between items-center gap-2 ${netValueColor}`}>
-        <span>Net Items Value:</span>
+        <span>{t('PAGES.TRADE.COMMON.NET_ITEMS_VALUE', { abbreviated: 'false' })}</span>
         <span className="font-semibold flex items-center gap-1">
           <CoinIcon height={12} width={12} />
           {/* Show + sign for positive values */}
@@ -95,6 +97,7 @@ const TooltipContent = ({
 };
 
 export default function MidTradeCalculation() {
+  const t = useTranslations();
   const {
     siteBalance,
     giveItemsValue,
@@ -111,8 +114,10 @@ export default function MidTradeCalculation() {
   }, [isTradeEligible, siteBalanceAfterTrade, amountNeeded]);
 
   const labelText = useMemo(() => {
-    return isTradeEligible ? 'Balance after trade' : 'Needed for trade';
-  }, [isTradeEligible]);
+    return isTradeEligible
+      ? t('PAGES.TRADE.TRADE_CALCULATIONS.BALANCE_AFTER')
+      : t('PAGES.TRADE.TRADE_CALCULATIONS.DEPOSIT_NEEDED');
+  }, [isTradeEligible, t]);
 
   return (
     <Tooltip

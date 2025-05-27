@@ -11,6 +11,7 @@ import {
 import { useDeviceType } from '@web/src/hooks/useIsMobile';
 import { motion } from 'framer-motion';
 import { ExternalLink, RefreshCw } from 'lucide-react';
+import { useTranslations } from 'next-intl';
 import { useCallback, useMemo } from 'react';
 import { SiRoblox } from 'react-icons/si';
 interface InventoryRequestModalProps {
@@ -24,6 +25,7 @@ export default function InventoryRequestModal({
   onClose,
   botInfo,
 }: InventoryRequestModalProps) {
+  const t = useTranslations();
   const deviceType = useDeviceType();
   const botName = useMemo(() => {
     return botInfo?.name || 'BLOXSWAP_BOT';
@@ -80,7 +82,9 @@ export default function InventoryRequestModal({
         <ModalHeader className="flex justify-between items-center">
           <div className="flex items-center gap-2">
             <SiRoblox className="h-6 w-6 text-[#fa4257]" />
-            <span className="text-white font-bold text-lg">Inventory Request</span>
+            <span className="text-white font-bold text-lg">
+              {t('PAGES.TRADE.COMMON.INVENTORY_REQUEST')}
+            </span>
           </div>
         </ModalHeader>
 
@@ -92,9 +96,11 @@ export default function InventoryRequestModal({
           >
             <div className="flex flex-col gap-4">
               <div className="bg-slate-800/30 p-4 rounded-lg border border-slate-700">
-                <h3 className="text-white font-semibold mb-3">Step 1: Find & Join Our Bot</h3>
+                <h3 className="text-white font-semibold mb-3">
+                  {t('PAGES.TRADE.INVENTORY_REQUEST.STEP_1.TITLE')}
+                </h3>
                 <p className="text-slate-300 text-sm mb-4">
-                  Join our bot in Murder Mystery 2 so we can scan your inventory.
+                  {t('PAGES.TRADE.INVENTORY_REQUEST.STEP_1.BODY')}
                 </p>
                 <div
                   className="flex items-center gap-4 bg-slate-900/50 p-3 rounded-lg border border-slate-600 mb-4 hover:cursor-pointer"
@@ -106,7 +112,9 @@ export default function InventoryRequestModal({
                   />
                   <div className="flex-1">
                     <h4 className="text-white font-bold">{botName}</h4>
-                    <p className="text-slate-300 text-xs">Trading Bot</p>
+                    <p className="text-slate-300 text-xs">
+                      {t('PAGES.TRADE.INVENTORY_REQUEST.STEP_1.TRADING_BOT_NAME')}
+                    </p>
                   </div>
                   {botProfileLink && (
                     <Button
@@ -121,33 +129,33 @@ export default function InventoryRequestModal({
                   )}
                 </div>
                 <p className="text-slate-300 text-sm mb-3">
-                  Use the button below for a direct link, or find the bot via its profile and join
-                  manually.
+                  {t('PAGES.TRADE.INVENTORY_REQUEST.STEP_1.TRADING_BOT_DESCRIPTION')}
                 </p>
                 <Button
                   className="bg-btn-grad border-[#fa4257] border-1 text-white font-semibold"
                   endContent={<ExternalLink size={16} />}
                   onPress={handleJoinLobby}
                 >
-                  Join Private Lobby
+                  {t('PAGES.TRADE.INVENTORY_REQUEST.STEP_1.TRADING_BOT_LINK')}
                 </Button>
               </div>
 
               <div className="bg-slate-800/30 p-4 rounded-lg border border-slate-700">
-                <h3 className="text-white font-semibold mb-2">Step 2: Automatic Scan & Return</h3>
+                <h3 className="text-white font-semibold mb-2">
+                  {t('PAGES.TRADE.INVENTORY_REQUEST.STEP_2.TITLE')}
+                </h3>
                 <p className="text-slate-300 text-sm mb-3">
-                  Once you join, the bot automatically scans your inventory and disconnects you (no
-                  trade needed). Return here afterwards.
+                  {t('PAGES.TRADE.INVENTORY_REQUEST.STEP_2.BODY')}
                 </p>
                 <p className="text-slate-300 text-sm mb-4">
-                  Your inventory should load automatically. If not, click refresh.
+                  {t('PAGES.TRADE.INVENTORY_REQUEST.STEP_2.BODY_2')}
                 </p>
                 <Button
                   className="bg-btn-grad border-[#fa4257] border-1 text-white font-semibold"
                   endContent={<RefreshCw size={16} />}
                   onPress={handleRefreshPage}
                 >
-                  Refresh Inventory
+                  {t('PAGES.TRADE.INVENTORY_REQUEST.STEP_2.REFRESH_INVENTORY')}
                 </Button>
               </div>
             </div>
@@ -160,7 +168,7 @@ export default function InventoryRequestModal({
             className="bg-btn-grad border-[#fa4257] border-1 text-white font-semibold"
             onPress={() => onClose(false)}
           >
-            Close
+            {t('COMMON.CLOSE')}
           </Button>
         </ModalFooter>
       </ModalContent>

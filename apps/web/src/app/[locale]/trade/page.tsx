@@ -2,16 +2,20 @@ import Client from '@web/src/app/[locale]/trade/client';
 import { getItems } from '@web/src/app/actions';
 import ErrorDisplay from '@web/src/components/ui/common/ErrorDisplay';
 import generateSEO from '@web/src/utils/seo';
+import { getTranslations } from 'next-intl/server';
+
 export const generateMetadata = async () => {
+  const t = await getTranslations('PAGES.TRADE.SEO');
+
   return generateSEO({
-    title: 'Trade Bot - Bloxswaps',
-    description:
-      'Use our bot to trade MM2 items instantly. No queues, no delays. Get fair value, secure trades, and instant delivery any time of day.',
+    title: t('TITLE'),
+    description: t('DESCRIPTION'),
   });
 };
 
 export const dynamic = 'force-dynamic';
 const Index = async () => {
+  const t = await getTranslations();
   try {
     const items = await getItems();
 
@@ -26,14 +30,11 @@ const Index = async () => {
 
     return (
       <ErrorDisplay
-        message={
-          errorMessage ||
-          'We encountered an error while loading trade items. Please try again later.'
-        }
+        message={errorMessage || t('PAGES.TRADE.ERRORS.TRADE_LOADING_ERROR_MESSAGE')}
         returnLink="/"
-        returnText="Return to Home"
+        returnText={t('COMMON.RETURN_TO_HOME')}
         showDetails={!!errorDetails}
-        title="Trade Loading Error"
+        title={t('PAGES.TRADE.ERRORS.TRADE_LOADING_ERROR')}
       />
     );
   }

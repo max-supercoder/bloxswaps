@@ -13,6 +13,7 @@ import { BotResponseDto } from '@bloxswaps/dto/dist/dtos/bot/bot-response.dto';
 import { addToast } from '@heroui/react';
 import { useInventoryRequestPolling } from '@web/src/hooks/useInventoryRequestPolling';
 import { useInventoryStore } from '@web/src/stores/inventory';
+import { useTranslations } from 'next-intl';
 interface IImportCard {
   onClick?: () => void;
 }
@@ -25,6 +26,7 @@ interface IImportCard {
  * @returns ImportCard component
  */
 export default function ImportCard({ onClick }: IImportCard) {
+  const t = useTranslations();
   const [isModalOpen, setIsModalOpen] = useState(false);
   const { setInventoryRequest } = useInventoryStore();
   const [botInfo, setBotInfo] = useState<BotResponseDto | null>(null);
@@ -105,7 +107,7 @@ export default function ImportCard({ onClick }: IImportCard) {
               src={RobloxImport}
             />
             <p className="text-white text-xl leading-5 font-medium  text-center">
-              Import Inventory
+              {t('PAGES.TRADE.COMMON.IMPORT_INVENTORY')}
             </p>
           </div>
           <Image

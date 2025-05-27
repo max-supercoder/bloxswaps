@@ -1,5 +1,5 @@
 import Logo from '@web/public/svg/Logo.svg';
-import { useLocale, useTranslations } from 'next-intl';
+import { getTranslations } from 'next-intl/server';
 import Image from 'next/image';
 import Link from 'next/link';
 import FooterItems from './FooterItems';
@@ -7,9 +7,8 @@ import FooterItems from './FooterItems';
 // import Logo from '/svg/logo.svg';
 
 // Note: Footer must be client-side rendered as it is in the footer of the page, meaning it will not be re-rendered on navigation if statically generated
-export default function Footer() {
-  const locale = useLocale();
-  const t = useTranslations();
+export default async function Footer() {
+  const t = await getTranslations('FOOTER');
   const currentYear = new Date().getFullYear();
 
   return (
@@ -35,8 +34,7 @@ export default function Footer() {
                 </Link>
               </div>
               <p className="text-white/60 text-sm leading-relaxed mt-4 max-w-xs">
-                BloxSwaps is a trusted platform for all your trading needs with secure transactions
-                and exceptional customer support.
+                {t('COMPANY_DESCRIPTION')}
               </p>
             </div>
 
@@ -54,7 +52,7 @@ export default function Footer() {
                 className="hover:text-accent transition-colors duration-200"
                 href="/terms-of-service"
               >
-                {t('FOOTER.HOT_LINKS.TERMS_OF_USER')}
+                {t('LEGAL_LINKS.TERMS_OF_USER')}
               </Link>
             </div>
             <div className="flex gap-6 mt-4 md:mt-0">
@@ -62,13 +60,13 @@ export default function Footer() {
                 className="hover:text-accent transition-colors duration-200"
                 href="/privacy-policy"
               >
-                {t('FOOTER.HOT_LINKS.PRIVACY_POLICY')}
+                {t('LEGAL_LINKS.PRIVACY_POLICY')}
               </Link>
               <Link
                 className="hover:text-accent transition-colors duration-200"
                 href="/refund-policy"
               >
-                {t('FOOTER.HOT_LINKS.REFUND_POLICY')}
+                {t('LEGAL_LINKS.REFUND_POLICY')}
               </Link>
             </div>
           </div>

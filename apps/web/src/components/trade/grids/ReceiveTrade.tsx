@@ -5,12 +5,13 @@ import TradeGrid from '@web/src/components/trade/grids/TradeGrid';
 import { useFilteredItems } from '@web/src/hooks/useFilteredItems';
 import { useDeviceType } from '@web/src/hooks/useIsMobile';
 import { useProductsStore } from '@web/src/stores/products';
+import { useTranslations } from 'next-intl';
 import React, { useMemo } from 'react';
 
 export default function ReceiveTrade() {
   const deviceType = useDeviceType();
   const isMobileOrTablet = deviceType === 'mobile' || deviceType === 'tablet';
-
+  const t = useTranslations();
   // Selectively subscribe to only the receive filters
   const { allReceiveItems } = useProductsStore();
   const receiveFilters = useProductsStore((state) => state.filters.receive);
@@ -20,10 +21,10 @@ export default function ReceiveTrade() {
 
   const offerCardProps = useMemo(
     () => ({
-      body: 'Pick your dream MM2 items from the right to complete the trade.',
+      body: t('PAGES.TRADE.RECEIVE_TRADE.BODY'),
       isRight: true,
-      subtitle: 'Choose the items you want to receive from our inventory.',
-      title: 'You Receive',
+      subtitle: t('PAGES.TRADE.RECEIVE_TRADE.SUBTITLE'),
+      title: t('PAGES.TRADE.RECEIVE_TRADE.TITLE'),
     }),
     []
   );

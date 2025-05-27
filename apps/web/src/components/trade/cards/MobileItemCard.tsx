@@ -7,6 +7,7 @@ import { useProductsStore } from '@web/src/stores/products';
 import { useTradeStore } from '@web/src/stores/trade';
 import Decimal from 'decimal.js';
 import { AlertOctagonIcon, MinusIcon, PlusIcon } from 'lucide-react';
+import { useTranslations } from 'next-intl';
 import Image from 'next/image';
 import { memo, useCallback, useMemo } from 'react';
 
@@ -27,6 +28,7 @@ function MobileInCartOverlay({
   isChroma: boolean;
   rarityColor: string;
 }) {
+  const t = useTranslations();
   return (
     <div className="absolute inset-0 bg-black/50 flex items-center justify-center">
       <div
@@ -35,20 +37,21 @@ function MobileInCartOverlay({
           borderColor: isChroma ? '#FE02D3' : rarityColor,
         }}
       >
-        <span className="text-xs text-white">In Cart</span>
+        <span className="text-xs text-white">{t('PAGES.TRADE.COMMON.IN_CART')}</span>
       </div>
     </div>
   );
 }
 
 function MobileOverstockOverlay() {
+  const t = useTranslations();
   return (
     <div className="absolute inset-0 bg-black/60 flex items-center justify-center">
       <div className="flex flex-col items-center justify-center">
         <AlertOctagonIcon className="h-5 w-5 text-yellow-500 mb-1" />
         <div className="bg-zinc-800/80 px-2 py-1 border-x-2 border-yellow-500/80">
           <span className="text-xs text-white/90 font-medium tracking-wider uppercase">
-            Overstock
+            {t('PAGES.TRADE.COMMON.OVERSTOCK')}
           </span>
         </div>
       </div>
@@ -154,6 +157,7 @@ const MobileItemCard = ({
   disabled?: boolean;
   isOverstock?: boolean;
 }) => {
+  const t = useTranslations();
   // Simple mobile rarity colors
   const getRarityColor = (rarity: string): string => {
     switch (rarity) {

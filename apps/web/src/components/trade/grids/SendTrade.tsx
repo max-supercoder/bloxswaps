@@ -13,11 +13,14 @@ import { InventoryViewMode } from '@web/src/hooks/useSendInventorySync';
 import { useAuthStore } from '@web/src/stores/auth';
 import { useInventoryStore } from '@web/src/stores/inventory';
 import { useProductsStore } from '@web/src/stores/products';
+import { useTranslations } from 'next-intl';
 import Image from 'next/image';
-import React, { useCallback, useMemo, useState } from 'react';
+import React, { useCallback, useMemo } from 'react';
 
 const LoginButton = React.memo(function LoginButton() {
   const { openLoginModal } = useAuthStore();
+  const t = useTranslations();
+
   return (
     <Button
       aria-label="sign in via roblox"
@@ -25,16 +28,15 @@ const LoginButton = React.memo(function LoginButton() {
       onPress={openLoginModal}
     >
       <Image alt="roblox-logo" height={18} src={RobloxIcon} width={18} />
-      <div className="text-white text-[13px] leading-4 font-semibold ml-2">Sign In via Roblox</div>
+      <div className="text-white text-[13px] leading-4 font-semibold ml-2">
+        {t('COMMON.SIGN_IN_VIA_ROBLOX')}
+      </div>
     </Button>
   );
 });
 
 const LogInView = React.memo(function LogInView() {
-  const [trustpilotData] = useState({
-    numberOfReviews: 0,
-    stars: 0,
-  });
+  const t = useTranslations();
 
   const deviceType = useDeviceType();
   const isMobileOrTablet = deviceType === 'mobile' || deviceType === 'tablet';
@@ -54,13 +56,12 @@ const LogInView = React.memo(function LogInView() {
           <p
             className={`text-center text-white ${isMobileOrTablet ? 'text-lg' : 'text-[22px]'} font-bold capitalize`}
           >
-            Trade Your MM2 Weapons Instantly
+            {t('PAGES.TRADE.SEND_TRADE.LOGIN_VIEW.TITLE')}
           </p>
           <p
             className={`text-center text-white/70 ${isMobileOrTablet ? 'text-xs px-4' : 'text-sm'} font-normal`}
           >
-            Login to view your MM2 inventory. Select weapons that you want to trade for your dream
-            MM2 items. Choose from thousands of items to receive instantly from our bots inventory.
+            {t('PAGES.TRADE.SEND_TRADE.LOGIN_VIEW.SUBTITLE')}
           </p>
           <LoginButton />
           {/* <div className="flex items-center justify-center w-[75%]">
@@ -132,14 +133,15 @@ const SendTrade = function SendTrade() {
   const deviceType = useDeviceType();
   const isMobileOrTablet = deviceType === 'mobile' || deviceType === 'tablet';
   const isAuthenticated = useAuthStore((state) => state.isAuthenticated);
+  const t = useTranslations();
 
   const offerCardProps = useMemo(
     () => ({
-      body: 'Browse your items on the left to start building your offer.',
-      subtitle: 'Add the items you want to trade from your inventory.',
-      title: 'Your Offer',
+      body: t('PAGES.TRADE.SEND_TRADE.BODY'),
+      subtitle: t('PAGES.TRADE.SEND_TRADE.SUBTITLE'),
+      title: t('PAGES.TRADE.SEND_TRADE.TITLE'),
     }),
-    []
+    [t]
   );
 
   return (
