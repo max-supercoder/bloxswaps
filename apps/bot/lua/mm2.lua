@@ -73,9 +73,9 @@ local BotConfig = {
     -- Trade Limits
     Limits = {
         -- Time limits
-        TimeToInteract = 40, -- How long (seconds) a user has to add an item before the trade cancels
+        TimeToInteract = 50, -- How long (seconds) a user has to add an item before the trade cancels
         MaxTradeDuration = 120, -- Maximum time (seconds) for a trade to complete
-        TimeToAccept = 25, -- How long (seconds) a user has to accept the trade AFTER the bot adds and user items are verified
+        TimeToAccept = 35, -- How long (seconds) a user has to accept the trade AFTER the bot adds and user items are verified
 
         -- Request limits
         MaxTradeAttempts = 2,
@@ -1237,7 +1237,7 @@ end)
 AcceptTrade.OnClientEvent:Connect(function(complete)
     local function handleTradeAccept()
         verifyTradeItems(TradeManager.state.TradeDetails.items.giveItems, TradeManager.state.UserItemsAdded)
-        
+
         if TradeManager.state.ValidationPassed then
             printLogs("[TRADE] Accepting trade with " .. TradeManager.state.UserId)
             AcceptTrade:FireServer(PlayerTwoId)
