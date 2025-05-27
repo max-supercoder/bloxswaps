@@ -26,7 +26,7 @@ export default function Footer() {
                 <Link className="inline-block" href="/">
                   <Image
                     priority
-                    alt="bloxswaps"
+                    alt="bloxswaps footer logo"
                     className="w-auto h-auto"
                     height={70}
                     src={Logo}
