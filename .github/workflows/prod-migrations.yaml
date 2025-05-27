@@ -3,6 +3,10 @@ name: Bloxswaps Prod DB Migrations
 on:
   workflow_dispatch:
 
+permissions:
+  id-token: write
+  contents: read
+
 jobs:
   migrate-prod:
     runs-on: ubuntu-latest
