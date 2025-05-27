@@ -11,6 +11,31 @@ jobs:
       - name: Checkout code
         uses: actions/checkout@v4
 
+      - name: Configure AWS credentials
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: arn:aws:iam::225135750159:role/GithubActionsBloxswapsProdMigrations
+          role-session-name: gh-${{ github.run_id }}-${{ github.run_attempt }}
+          aws-region: us-east-2
+
+      - name: Get DB URL from AWS Secrets Manager
+        id: db-url-secret
+        uses: aws-actions/aws-secretsmanager-get-secrets@v2
+        with:
+          secret-ids: |
+            DATABASE_CONN_DETAILS,arn:aws:secretsmanager:us-east-2:225135750159:secret:rds!db-413f25c0-2957-47d3-9ff1-e350f4da4553-iSvzhD
+          parse-json-secrets: true
+
+      - name: construct DB connection URL
+        run: |
+          ENCODED_PASSWORD=$(node -p "encodeURIComponent('$DATABASE_CONN_DETAILS_password')")
+
+          FULL_DB_URL="postgresql://postgres:${ENCODED_PASSWORD}@bloxswaps-prod-db.cr8go0msgx57.us-east-2.rds.amazonaws.com:5432/postgres"
+
+          echo "DATABASE_URL=${FULL_DB_URL}" >> $GITHUB_ENV
+          
+          echo "::add-mask::${FULL_DB_URL}"
+
       - name: Set up pnpm
         uses: pnpm/action-setup@v4
 
@@ -27,6 +52,4 @@ jobs:
           sleep 10
 
       - name: Run migrations
-        env:
-          DATABASE_URL: ${{ secrets.PROD_DB_URL }}
         run: pnpm exec prisma migrate deploy --schema ./packages/database/prisma/schema.prisma
