@@ -256,6 +256,7 @@ const EmptyState = React.memo(function EmptyState({
           alt="trade-mascot"
           className="h-[261px] w-[268px] mix-blend-color-dodge object-cover rounded-xl"
           height={261}
+          loading="eager"
           src={isRight ? RightTradeMascot : LeftTradeMascot}
           width={268}
         />
