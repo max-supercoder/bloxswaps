@@ -190,6 +190,11 @@
             "A4": "Yes, BloxSwaps is 100% legitimate and trusted by thousands of MM2 players. Our secure system ensures that every trade is fair, and that all parties receive their items instantly. We prioritize the safety of your items and accounts, making sure all trades are done without risk. <br/> At BloxSwaps, we also enforce anti-scam measures, ensuring that every transaction is transparent. With our platform, you can trade confidently knowing that your items are in safe hands."
         }
     },
+    "HEADER": {
+        "VIEW_ROBLOX_PROFILE": "View Roblox Profile",
+        "LOGOUT": "Logout",
+        "START_TRADING": "Start Trading"
+    },
     "FOOTER": {
         "COMPANY_DESCRIPTION": "BloxSwaps is a trusted platform for all your trading needs with secure transactions and exceptional customer support.",
         "LEGAL_LINKS": {

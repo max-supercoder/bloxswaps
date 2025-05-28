@@ -1,75 +1,218 @@
 {
+  "COMMON": {
+    "MENU": "Menü",
+    "CLOSE": "Schließen",
+    "NAVIGATION": "Navigation",
+    "RETURN_TO_HOME": "Zurück zur Startseite",
+    "SIGN_IN_VIA_ROBLOX": "Anmelden über Roblox",
+    "ITEM": "{count, plural, =0 {Keine Artikel} one {1 Artikel} other {# Artikel}}",
+    "KEEP": "Behalten",
+    "NEXT": "Weiter",
+    "RESET": "Zurücksetzen",
+    "CANCEL": "Abbrechen",
+    "HOW_IT_WORKS": "Wie es funktioniert",
+    "CLICK": "Klicken"
+  },
+  "NAV": {
+    "TRADE": "Handel",
+    "FAQ": "FAQ",
+    "FREE_GODLY": "Kostenloser Godly"
+  },
   "PAGES": {
     "SEO": {
       "DEFAULT": {
-        "TITLE": "BLOXSWAPS",
-        "DESC": "ROBLOX TRADING PLACE"
+        "TITLE": "BloxSwaps - Sofortiger MM2-Handelsbot – Handel mit Murder Mystery 2 Gegenständen",
+        "DESC": "Handeln Sie MM2-Waffen sofort mit unserem 24/7 automatisierten Bot. Schneller, sicherer und problemloser Murder Mystery 2 Handel."
       }
     },
-    "WHY": {
-      "INSTANT_TITLE": "Instant Trades, Limitless Possibilities",
-      "INSTANT_DESC": "BLOXSWAPS allows users to trade seamlessly between their on-site inventory and our extensive stock, with transactions completed in seconds. No need for waiting periods or complicated processes—just instant trades that let you get the items you want faster.",
-      "INVENTORY_TITLE": "Maximize Your Inventory with Quick Swaps",
-      "INVENTORY_DESC": "Unlock the full potential of your on-site inventory with BLOXSWAPS. Trade your items instantly for new ones from our extensive collection, without ever leaving the platform. Whether you're looking to upgrade, diversify, or simply refresh your assets, our platform ensures that you get the best value for every trade.",
-      "SECURE_TITLE": "Secure and Instant On-Site Trading",
-      "SECURE_DESC": "BLOXSWAPS offers a secure and efficient way to trade your deposited inventory instantly. With our platform, you can safely exchange your items for new ones without any external middlemen, ensuring a fast and direct transaction every time. Our extensive stock provides users with a wide range of options, making BLOXSWAPS the perfect solution for instant, reliable, and secure trades."
+    "TRADE": {
+      "SEO": {
+        "TITLE": "BloxSwaps - Sofortiger MM2-Handelsbot – Handel mit Murder Mystery 2 Gegenständen",
+        "DESCRIPTION": "Handeln Sie MM2-Waffen sofort mit unserem 24/7 automatisierten Bot. Schneller, sicherer und problemloser Murder Mystery 2 Handel."
+      },
+      "COMMON": {
+        "YOUR_OFFER": "Ihr Angebot",
+        "YOU_RECEIVE": "Sie erhalten",
+        "YOU_PROVIDE": "Sie bieten",
+        "SEND": "Senden",
+        "RECEIVE": "Erhalten",
+        "MY_SKINS": "Meine Skins",
+        "ALL_SKINS": "Alle Skins",
+        "RESET_FILTERS": "Filter zurücksetzen",
+        "REMOVE": "Entfernen",
+        "CART": "Warenkorb",
+        "IMPORT_INVENTORY": "Inventar importieren{break, select, true {<br/>} other {}}",
+        "OVERSTOCK": "Überbestand",
+        "CLEAR_CART": "Warenkorb leeren",
+        "START_TRADE": "Handel starten",
+        "NET_ITEMS_VALUE": "{abbreviated, select, true {Netto:} other {Netto-Wert der Artikel}}",
+        "IN_CART": "Im Warenkorb"
+      },
+      "META_TITLE": "BloxSwaps - Sofortiger MM2-Handelsbot – Handel mit Murder Mystery 2 Gegenständen",
+      "META_DESCRIPTION": "Handeln Sie MM2-Waffen sofort mit unserem 24/7 automatisierten Bot. Schneller, sicherer und problemloser Murder Mystery 2 Handel.",
+      "ERRORS": {
+        "TRADE_LOADING_ERROR": "Fehler beim Laden des Handels",
+        "TRADE_LOADING_ERROR_MESSAGE": "Beim Laden der Handelsseite ist ein Fehler aufgetreten."
+      },
+      "CREATE": {
+        "SUCCESS": {
+          "TITLE": "Handel erstellt",
+          "DESCRIPTION": "Ihr Handel wurde erfolgreich erstellt. Sie können ihn jetzt in der Handelshistorie ansehen."
+        },
+        "ERROR": {
+          "TITLE": "Fehler bei der Handelserstellung",
+          "GENERIC": {
+            "TITLE": "Fehler bei der Handelserstellung",
+            "DESCRIPTION": "Beim Erstellen des Handels ist ein Fehler aufgetreten. Bitte versuchen Sie es erneut."
+          }
+        },
+        "CANCEL": {
+          "SUCCESS": {
+            "TITLE": "Handel abgebrochen",
+            "DESCRIPTION": "Ihr Handel wurde erfolgreich abgebrochen. Sie können ihn jetzt in der Handelshistorie ansehen."
+          },
+          "ERROR": {
+            "TITLE": "Fehler beim Abbrechen des Handels",
+            "GENERIC": {
+              "TITLE": "Fehler beim Abbrechen des Handels",
+              "DESCRIPTION": "Beim Abbrechen des Handels ist ein Fehler aufgetreten. Bitte versuchen Sie es erneut."
+            }
+          }
+        }
+      },
+      "SEARCH_CARD": {
+        "PLACEHOLDER": "Suchen Sie nach Ihren Artikeln..."
+      },
+      "CANCEL": {
+        "TITLE": "Handel abbrechen",
+        "CONFIRM_CANCELLATION": {
+          "TITLE": "Abbruch bestätigen",
+          "DESCRIPTION": "Sind Sie sicher, dass Sie Ihren Handel abbrechen möchten?"
+        }
+      },
+      "TRADE_GRID": {
+        "ACTIVE_TRADE_IN_PROGRESS": "Aktiver Handel im Gange",
+        "ACTIVE_TRADE_IN_PROGRESS_DESCRIPTION": "Bitte beenden Sie Ihren aktuellen Handel, bevor Sie einen neuen starten.",
+        "NO_ITEMS_FOUND": "Keine Artikel gefunden",
+        "TRY_ADJUSTING_FILTERS": "Versuchen Sie, Ihre Filter oder Suchkriterien anzupassen."
+      },
+      "FILTERS": {
+        "FILTER_RECEIVE_ITEMS": "Erhaltene Artikel filtern",
+        "FILTER_SEND_ITEMS": "Gesendete Artikel filtern",
+        "TITLE": "Artikel filtern",
+        "PRICE_SELECTOR": {
+          "TITLE": "Preisauswahl",
+          "DESCRIPTION": "Wählen Sie den Preisbereich, für den Sie handeln möchten."
+        }
+      },
+      "SEND_TRADE": {
+        "LOGIN_VIEW": {
+          "TITLE": "Handeln Sie Ihre MM2-Waffen sofort",
+          "SUBTITLE": "Melden Sie sich an, um Ihr MM2-Inventar anzuzeigen. Wählen Sie Waffen aus, die Sie für Ihre Traum-MM2-Artikel handeln möchten. Wählen Sie aus Tausenden von Artikeln, die Sie sofort aus dem Inventar unserer Bots erhalten können."
+        },
+        "TITLE": "Ihr Angebot",
+        "SUBTITLE": "Fügen Sie die Artikel hinzu, die Sie aus Ihrem Inventar handeln möchten.",
+        "BODY": "Durchsuchen Sie Ihre Artikel auf der linken Seite, um Ihr Angebot zu erstellen.",
+        "MOBILE_EMPTY_STATE": "Fügen Sie einige Artikel zu Ihrem Angebot hinzu, um mit dem Handel zu beginnen!"
+      },
+      "RECEIVE_TRADE": {
+        "TITLE": "Sie erhalten",
+        "SUBTITLE": "Wählen Sie die Artikel aus, die Sie aus unserem Inventar erhalten möchten.",
+        "BODY": "Wählen Sie Ihre Traum-MM2-Artikel von rechts aus, um den Handel abzuschließen.",
+        "MOBILE_EMPTY_STATE": "Wählen Sie die Artikel aus, die Sie von uns erhalten möchten!"
+      },
+      "TRADE_CALCULATIONS": {
+        "BALANCE_AFTER": "Saldo nach",
+        "DEPOSIT_NEEDED": "Einzahlung erforderlich",
+        "CURRENT_BALANCE": "Aktueller Saldo",
+        "AFTER_TRADE": "Nach dem Handel",
+        "ADDITIONAL_COINS_NEEDED": "Zusätzliche Münzen erforderlich"
+      },
+      "INVENTORY_REQUEST": {
+        "TITLE": "Inventaranfrage",
+        "STEP_1": {
+          "TITLE": "Schritt 1: Finden & Treten Sie unserem Bot bei",
+          "BODY": "Zuerst müssen Sie unseren Bot in Murder Mystery 2 finden und beitreten. Dies ist der Bot, der Ihr Inventar scannt und Ihnen die gewünschten Artikel sendet.",
+          "TRADING_BOT_NAME": "Handelsbot",
+          "TRADING_BOT_DESCRIPTION": "Verwenden Sie die Schaltfläche unten für einen direkten Link oder finden Sie den Bot über sein Profil und treten Sie manuell bei.",
+          "TRADING_BOT_LINK": "Privates Lobby beitreten"
+        },
+        "STEP_2": {
+          "TITLE": "Schritt 2: Automatischer Scan & Rückkehr",
+          "BODY": "Sobald Sie beigetreten sind, scannt der Bot automatisch Ihr Inventar und trennt Sie (kein Handel erforderlich). Kehren Sie danach hierher zurück.",
+          "BODY_2": "Ihr Inventar sollte automatisch geladen werden. Wenn nicht, klicken Sie auf Aktualisieren.",
+          "REFRESH_INVENTORY": "Inventar aktualisieren"
+        },
+        "STEP_3": {
+          "TITLE": "Schritt 3: Erhalten Sie Ihre Artikel",
+          "BODY": "Sobald der Bot Ihr Inventar gescannt hat, erhalten Sie die gewünschten Artikel."
+        }
+      },
+      "JOIN_TRADE_LOBBY": {
+        "RECOMMENDED_FOR_13_PLUS_PLAYERS": "Empfohlen für Spieler ab 13 Jahren",
+        "JOIN_VIA_PROFILE_OR_PRIVATE_SERVERS": "Treten Sie über das Profil oder private Server bei",
+        "ADD_BOT_TO_FRIENDS": "Fügen Sie {botName} Bot zu Freunden hinzu",
+        "JOIN_PRIVATE_LOBBY": "Privates Lobby beitreten",
+        "TRY_ANOTHER_VERSION": "Versuchen Sie eine andere Version",
+        "I_VE_SENT_FRIEND_REQUEST": "Ich habe eine Freundschaftsanfrage gesendet",
+        "ENSURE_YOU_ARE_TRADING_WITH_OUR_BOTS": "Stellen Sie sicher, dass Sie mit unseren Bots handeln",
+        "JOIN_OR_ADD": {
+          "LIST": {
+            "1": "Freundschaftsanfrage senden",
+            "2": "Kehren Sie zu dieser Seite zurück und klicken Sie auf '{friendRequest}'"
+          }
+        },
+        "VIEW_TRADE": {
+          "TITLE": "Handelsübersicht",
+          "NO_ITEMS_SELECTED": "Keine Artikel ausgewählt",
+          "CLICK_ON_SECTION_TO_VIEW_ALL_ITEMS": "Klicken Sie auf einen Abschnitt, um alle Artikel anzuzeigen",
+          "QTY": "Menge"
+        },
+        "MOBILE_TRADE_BOTTOM_NAV": {
+          "VIEW_TRADE": "Handel anzeigen",
+          "JOIN_TRADE": "Handel beitreten",
+          "CANCEL_TRADE": "Handel abbrechen",
+          "CANCEL_TRADE_LOADING": "Abbrechen..."
+        },
+        "TITLE": "Artikel senden",
+        "DESCRIPTION": "Wir schlagen 2 Optionen zum Einzahlen vor. Wenn eine Option nicht funktioniert, versuchen Sie eine andere"
+      }
     },
-    "LOOK_OUT": {
-      "TITLE": "Murder Mystery 2 Scams to Look Out For",
-      "DESCRIPTION": "While trading in MM2, it’s essential to be aware of common scams in the community. Some scams include:",
-      "CONTENT_HEADING1": "Fake value lists",
-      "CONTENT_DESCRIPTION1": "Scammers may try to convince you that your item is worth less than it is this is called sharking.",
-      "CONTENT_HEADING2": "Quick trade switching",
-      "CONTENT_DESCRIPTION2": "Scammers may quickly swap an item at the last second before confirming the trade, leaving you with a bad deal.",
-      "CONTENT_HEADING3": "Account phishing:",
-      "CONTENT_DESCRIPTION3": "Beware of players asking for your login credentials or trying to lure you to untrusted websites. Don’t try to download any software which claims to be able to duplicate your items as this can steal your Roblox cookie!",
-      "BLOXSWAPS": "At BloxSwaps, we ensure all trades are scam-proof, so you can focus on building your dream MM2 inventory."
-    },
-    "MM2_PLACE": {
-      "TITLE": "BloxSwaps - Best MM2 Value List",
-      "CONTENT1": "Understanding MM2 item values is key to making good trades. At BloxSwaps, we provide up-to-date MM2 values based on the most reliable value lists and supply and demand. These lists are regularly updated to reflect the current trading market in Murder Mystery 2, so you’ll always know if you’re getting a fair trade.",
-      "CONTENT2": "From godly knives to rare guns, we help you understand the worth of each item so you can trade with confidence!",
-      "HOW_TO_GET_GODLYS": "How to Get Godlys in MM2",
-      "HOW_TO_HEADING1": "Unboxing",
-      "HOW_TO_CONTENT1": "Godly items can be unboxed from certain weapon crates, although the chances of getting one are extremely low (less than 1%)",
-      "HOW_TO_HEADING2": "Crafting",
-      "HOW_TO_CONTENT2": "Some Godlies can be crafted using crafting materials that you can collect through gameplay or by salvaging other weapons.",
-      "HOW_TO_HEADING3": "Events",
-      "HOW_TO_CONTENT3": " MM2 hosts special in-game events, particularly around holidays (like Halloween and Christmas), where limited-edition Godlies are available as part of event rewards or exclusive event crates. Which can usually be purchased with Robux.",
-      "HOW_TO_HEADING4": "Trading",
-      "HOW_TO_CONTENT4": "One of the most common ways to get Godlies is by trading with other players. Since many players have collections of rare items, trades are an efficient way to obtain specific Godlies you want.",
-      "HOW_TO_HEADING5": "BloxSwaps",
-      "HOW_TO_CONTENT5": "Bloxswaps is one of the easiest ways to obtain Godlys in mm2. Trade off your unwanted trash and upgrade it to your dream MM2 Godly instantly! You won’t find a trading experience easier than BloxSwaps!"
+    "FAQ": {
+      "TITLE": "Häufig gestellte Fragen",
+      "Q1": "Was ist BloxSwaps?",
+      "A1": "Bloxswaps ist die ultimative <b>Murder Mystery 2 (MM2)</b> Handelsplattform. Wenn Sie nach einer schnellen, sicheren und problemlosen Möglichkeit suchen, Ihre MM2-Artikel gegen andere, die Sie bevorzugen, zu tauschen, ist BloxSwaps genau das Richtige für Sie. Tauschen Sie Ihre unerwünschten Messer und Waffen mühelos aus und verbessern Sie sie zu Ihrem Traum-<b>godly</b>, während Sie vor Betrug geschützt bleiben. Lassen Sie uns eintauchen, was BloxSwaps zur besten Wahl für die <b>MM2</b>-Community macht. <br/> BloxSwaps ist eine Plattform, auf der <b>Murder Mystery 2</b>-Spieler ihre In-Game-Artikel sofort gegen andere tauschen können, die sie wünschen. Egal, ob Sie auf der Jagd nach einem Godly-Messer sind oder eine seltene Waffe tauschen möchten, BloxSwaps bietet eine nahtlose und sichere Lösung für Ihre Handelsbedürfnisse. Unsere Plattform ist auf <b>MM2</b> zugeschnitten und gewährleistet schnelle Trades mit vollständiger Transparenz und Sicherheit.",
+      "Q2": "Wie handelt man in Murder Mystery 2",
+      "A2": "Handeln in Murder Mystery 2 ist eine der wichtigsten Möglichkeiten, um seltene und wertvolle Artikel zu sammeln. Um mit anderen Spielern zu handeln: <br/> <ol type=\"1\"> <li>Öffnen Sie das MM2-Spiel auf Roblox.</li> <li>Finden Sie einen Spieler, mit dem Sie handeln möchten.</li> <li>Klicken Sie auf sein Profil und wählen Sie die Handelsoption.</li> <li>Beide Spieler können Artikel anbieten, und sobald sie sich einig sind, wird der Handel abgeschlossen.</li></ol> <br/>Während das Handeln in MM2 aufregend sein kann, ist es nicht immer einfach, vertrauenswürdige Spieler und gute Angebote zu finden. Hier kommt <b>BloxSwaps</b> ins Spiel!",
+      "Q3": "Wie benutzt man BloxSwaps?",
+      "A3": "Die Nutzung von BloxSwaps ist einfach, schnell und effizient. Hier ist eine Schritt-für-Schritt-Anleitung, um loszulegen: <ol type='1'><li><b>Anmelden:</b> Beginnen Sie mit der Anmeldung, dies können Sie über Roblox / Google tun oder indem Sie Ihr eigenes Konto erstellen!</li> <li><b>Wählen Sie Ihre Artikel:</b> Wählen Sie die Artikel aus Ihrem Inventar aus, die Sie im Abschnitt \"Ihr Angebot\" handeln möchten.</li> <li><b>Durchsuchen Sie unser Inventar:</b> Durchsuchen Sie den Abschnitt \"Sie erhalten\", der das umfangreiche Inventar von Bloxswaps mit allen verfügbaren Artikeln anzeigt. Wir werden sicherstellen, dass wir die Artikel haben, die Sie wünschen!</li> <li><b>Sofortiger Tausch:</b> Sobald Sie den perfekten Handel gefunden haben, bestätigen Sie den Tausch, fügen Sie den Bot als Freund hinzu, treten Sie der Lobby bei und schließen Sie den Handel sofort ab.</li></ol><br/>So einfach ist das! Keine endlosen Wartezeiten oder die Suche nach vertrauenswürdigen Handelspartnern mehr.",
+      "Q4": "Ist BloxSwaps legitim?",
+      "A4": "Ja, BloxSwaps ist 100% legitim und wird von Tausenden von MM2-Spielern vertraut. Unser sicheres System stellt sicher, dass jeder Handel fair ist und alle Parteien ihre Artikel sofort erhalten. Wir priorisieren die Sicherheit Ihrer Artikel und Konten und stellen sicher, dass alle Trades ohne Risiko durchgeführt werden. <br/> Bei BloxSwaps setzen wir auch Anti-Betrugsmaßnahmen durch, um sicherzustellen, dass jede Transaktion transparent ist. Mit unserer Plattform können Sie mit Vertrauen handeln, da Sie wissen, dass Ihre Artikel in sicheren Händen sind."
     }
   },
-  "FAQ": {
-    "TITLE": "Frequently Asked Questions",
-    "Q1": "What Is BloxSwaps?",
-    "A1": "Bloxswaps is the ultimate <b> Murder Mystery 2 (MM2)</b> trading platform. If you're looking for a fast, secure, and hassle-free way to trade your MM2 items for others you prefer, BloxSwaps has got you covered. Trade your unwanted knives, and guns, with ease and upgrade them to your dream <b>godly</b> while staying safe from scams. Let’s dive into what makes BloxSwaps the top choice for the <b>MM2</b> community. <br/> BloxSwaps is a platform where <b>Murder Mystery 2</b> players can instantly swap their in-game items for others they desire. Whether you're hunting for a Godly knife or want to trade off a rare gun, BloxSwaps provides a seamless and secure solution for your trading needs. Our platform is tailored to <b>MM2</b>, ensuring quick trades with complete transparency and security.",
-    "Q2": "How to Trade in Murder Mystery 2",
-    "A2": "Trading in Murder Mystery 2 is one of the key ways to collect rare and valuable items. To trade with other players: <br/> <ol type=\"1\"> <li>Open the MM2 game on Roblox.</li> <li>Find a player you want to trade with.</li> <li>Click on their profile and select the trade option.</li> <li>Both players can offer items, and once agreed, the trade is completed.</li></ol> <br/>While trading in MM2 can be exciting, finding trustworthy players and good deals isn't always easy. That's where <b>BloxSwaps</b> comes in!",
-    "Q3": "How to Use BloxSwaps?",
-    "A3": "Using BloxSwaps is simple, fast, and efficient. Here’s a step-by-step guide to get started: <ol type='1'><li><b>Log in:</b> Start by logging you can do this via Roblox / Google or by creating your own account!<li> <li><b>Select Your Items:</b> Choose the items from your inventory that you'd like to trade on the “Your Offer” Section.</li> <li><b>Browse Our Inventory:</b> Browse through the “You Receive” section which displays Bloxswaps vast inventory with every item available we will be certain to have the items you desire!</li> <li><b>Instant Swap:</b> Once you find the perfect trade, confirm the swap, Add the bot as a friend, join the lobby, and Instantly complete the trade.</li></ol><br/>It’s that easy! No more endless waiting or searching for trustworthy trading partners.",
-    "Q4": "Is BloxSwaps Legit?",
-    "A4": "Yes, BloxSwaps is 100% legitimate and trusted by thousands of MM2 players. Our secure system ensures that every trade is fair, and that all parties receive their items instantly. We prioritize the safety of your items and accounts, making sure all trades are done without risk. <br/> At BloxSwaps, we also enforce anti-scam measures, ensuring that every transaction is transparent. With our platform, you can trade confidently knowing that your items are in safe hands."
+  "HEADER": {
+    "VIEW_ROBLOX_PROFILE": "Roblox-Profil anzeigen",
+    "LOGOUT": "Abmelden",
+    "START_TRADING": "Handel starten"
   },
   "FOOTER": {
-    "LABEL_2": "Resources",
-    "LABEL_3": "Support",
-    "LABEL_4": "Social Media",
-    "LABEL_5": "Payment Options",
-    "PLACEHOLDER_9": "Blog",
-    "AFFILIATE": "Affiliate",
-    "PLACEHOLDER_17": "FAQ",
-    "SITE_STATUS": "Site Status",
-    "HOT_LINKS": {
-      "TERMS_OF_USER": "Terms of Service",
-      "PRIVACY_POLICY": "Privacy Policy",
-      "REFUND_POLICY": "Refund Policy"
+    "COMPANY_DESCRIPTION": "BloxSwaps ist eine vertrauenswürdige Plattform für all Ihre Handelsbedürfnisse mit sicheren Transaktionen und außergewöhnlichem Kundensupport.",
+    "LEGAL_LINKS": {
+      "TERMS_OF_USER": "Nutzungsbedingungen",
+      "PRIVACY_POLICY": "Datenschutzrichtlinie",
+      "REFUND_POLICY": "Rückerstattungsrichtlinie"
     },
-    "INSTAGRAM": "Instagram",
-    "TIKTOK": "TikTok",
-    "TWITTER": "X/Twitter",
-    "Discord": "Discord"
+    "SUPPORT": "Unterstützung",
+    "ROUTES": {
+      "FAQ": "FAQ"
+    },
+    "SOCIALS": {
+      "TITLE": "Soziale Medien",
+      "INSTAGRAM": "Instagram",
+      "TIKTOK": "TikTok",
+      "TWITTER": "X/Twitter",
+      "DISCORD": "Discord",
+      "YOUTUBE": "Youtube"
+    }
   }
 }
