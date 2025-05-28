@@ -426,7 +426,7 @@ export default async function BlogPostPage({ params, searchParams }: BlogPostPag
 
           <Link
             className="inline-flex items-center text-primary-400 hover:text-primary-300 transition-colors mb-8 group text-sm font-medium"
-            href={`/${locale}/blog`}
+            href={`/${locale === 'en' ? '' : `${locale}/`}blog`}
           >
             <svg
               className="w-4 h-4 mr-2 transition-transform duration-300 group-hover:-translate-x-1"
@@ -566,7 +566,7 @@ export default async function BlogPostPage({ params, searchParams }: BlogPostPag
                   <Link
                     key={recPost.sys.id}
                     className="block group"
-                    href={`/${locale}/blog/${recPost.slug}`}
+                    href={`/${locale === 'en' ? '' : `${locale}/`}blog/${recPost.slug}`}
                   >
                     <article className="h-full flex flex-col overflow-hidden bg-dark-blue-two rounded-xl transition-all duration-300 hover:shadow-[0_0_20px_rgba(234,56,77,0.15)] border border-blueGrey/10 hover:border-primary-500/20 group-hover:translate-y-[-4px]">
                       {recPost.image?.url && (

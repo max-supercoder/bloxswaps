@@ -183,7 +183,7 @@ export default async function CategoryPage({ params, searchParams }: CategoryPag
                 <Link
                   key={post.sys.id}
                   className="block group"
-                  href={`/${locale}/blog/${post.slug}`}
+                  href={`/${locale === 'en' ? '' : `${locale}/`}blog/${post.slug}`}
                 >
                   <article className="h-full flex flex-col overflow-hidden bg-dark-blue-two rounded-xl transition-all duration-300 hover:shadow-[0_0_20px_rgba(234,56,77,0.15)] border border-blueGrey/10 hover:border-primary-500/20 group-hover:translate-y-[-4px]">
                     {post.image?.url && (
@@ -255,7 +255,7 @@ export default async function CategoryPage({ params, searchParams }: CategoryPag
               <p className="text-xl text-white/70 mb-4">No posts found in this category.</p>
               <Link
                 className="text-primary-400 hover:text-primary-300 transition-colors flex items-center"
-                href={`/${locale}/blog`}
+                href={`/${locale === 'en' ? '' : `${locale}/`}blog`}
               >
                 <svg className="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path

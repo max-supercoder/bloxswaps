@@ -198,7 +198,7 @@ export default async function BlogIndexPage({ params, searchParams }: BlogIndexP
         {currentPage > 1 && (
           <Link
             className="px-4 py-2 rounded-lg bg-dark-blue-two border border-blueGrey/20 hover:border-primary-500/20 text-white transition-all duration-300 flex items-center"
-            href={`/${locale}/blog?page=${currentPage - 1}`}
+            href={`/${locale === 'en' ? '' : `${locale}/`}blog?page=${currentPage - 1}`}
           >
             <svg className="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path
@@ -231,7 +231,7 @@ export default async function BlogIndexPage({ params, searchParams }: BlogIndexP
                       ? 'bg-primary-500 text-white'
                       : 'bg-dark-blue-two border border-blueGrey/20 hover:border-primary-500/20 text-white/80 hover:text-white'
                   }`}
-                  href={`/${locale}/blog?page=${pageNumber}`}
+                  href={`/${locale === 'en' ? '' : `${locale}/`}blog?page=${pageNumber}`}
                 >
                   {pageNumber}
                 </Link>
@@ -260,7 +260,7 @@ export default async function BlogIndexPage({ params, searchParams }: BlogIndexP
         {currentPage < totalPages && (
           <Link
             className="px-4 py-2 rounded-lg bg-dark-blue-two border border-blueGrey/20 hover:border-primary-500/20 text-white transition-all duration-300 flex items-center"
-            href={`/${locale}/blog?page=${currentPage + 1}`}
+            href={`/${locale === 'en' ? '' : `${locale}/`}blog?page=${currentPage + 1}`}
           >
             Next
             <svg className="w-4 h-4 ml-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -318,7 +318,7 @@ export default async function BlogIndexPage({ params, searchParams }: BlogIndexP
                         {featuredPost.image?.url ? (
                           <Link
                             className="block h-full"
-                            href={`/${locale}/blog/${featuredPost.slug}`}
+                            href={`/${locale === 'en' ? '' : `${locale}/`}blog/${featuredPost.slug}`}
                           >
                             <div className="relative w-full h-full group overflow-hidden">
                               <Image
@@ -398,7 +398,10 @@ export default async function BlogIndexPage({ params, searchParams }: BlogIndexP
                           )}
                         </div>
 
-                        <Link className="block group" href={`/${locale}/blog/${featuredPost.slug}`}>
+                        <Link
+                          className="block group"
+                          href={`/${locale === 'en' ? '' : `${locale}/`}blog/${featuredPost.slug}`}
+                        >
                           <h3 className="text-2xl md:text-3xl font-bold mb-4 text-white group-hover:text-primary-400 transition-colors duration-300">
                             {featuredPost.title}
                           </h3>
@@ -457,7 +460,7 @@ export default async function BlogIndexPage({ params, searchParams }: BlogIndexP
                         <Link
                           key={post.sys.id}
                           className="block group"
-                          href={`/${locale}/blog/${post.slug}`}
+                          href={`/${locale === 'en' ? '' : `${locale}/`}blog/${post.slug}`}
                         >
                           <article className="overflow-hidden rounded-xl transition-all duration-300 group-hover:translate-y-[-4px] shadow-lg group-hover:shadow-[0_8px_30px_rgba(234,56,77,0.2)]">
                             {/* Image with content overlay */}
