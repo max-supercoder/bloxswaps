@@ -35,6 +35,13 @@ export default function FooterItems() {
         { href: env.NEXT_PUBLIC_SITE_DISCORD, label: t('SOCIALS.DISCORD') },
       ],
     },
+    {
+      colLabel: t('RESOURCES'),
+      items: [
+        { href: '/blog', label: t('ROUTES.BLOG') },
+        { href: '/trade', label: t('ROUTES.TRADE') },
+      ],
+    },
   ];
 
   const socialHandles: SocialMedia[] = [

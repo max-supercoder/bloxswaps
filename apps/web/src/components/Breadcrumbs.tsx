@@ -19,7 +19,7 @@ export function Breadcrumbs({ items, locale }: BreadcrumbsProps) {
       '@type': 'ListItem',
       position: index + 1,
       name: item.label,
-      item: `${process.env.NEXT_PUBLIC_SITE_DOMAIN}/${locale}${item.href}`,
+      item: `${process.env.NEXT_PUBLIC_SITE_DOMAIN}/${locale === 'en' ? '' : `${locale}/`}${item.href}`,
     })),
   };
 

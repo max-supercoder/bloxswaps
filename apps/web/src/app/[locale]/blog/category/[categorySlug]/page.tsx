@@ -83,7 +83,7 @@ export async function generateMetadata({
 
   const title = `${category.title} - Blog Category`;
   const description = category.description || `Browse all posts in ${category.title}`;
-  const url = `${process.env.NEXT_PUBLIC_SITE_DOMAIN}/${locale}/blog/category/${categorySlug}`;
+  const url = `${process.env.NEXT_PUBLIC_SITE_DOMAIN}/${locale === 'en' ? '' : `${locale}/`}blog/category/${categorySlug}`;
 
   return {
     title,

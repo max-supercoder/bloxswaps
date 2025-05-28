@@ -50,22 +50,22 @@ const FeaturedQuestion = ({ title, content, iconType }: FeaturedQuestionProps) =
 };
 
 export const FAQFeatured = ({ searchTerm }: FAQFeaturedProps) => {
-  const t = useTranslations('FAQ');
+  const t = useTranslations('PAGES.FAQ');
 
   const featuredQuestions = [
     {
-      title: t('Q1'),
-      content: t.raw('A1'),
+      title: t('QUESTIONS.Q1'),
+      content: t.raw('QUESTIONS.A1'),
       iconType: 'info' as const,
     },
     {
-      title: t('Q2'),
-      content: t.raw('A2'),
+      title: t('QUESTIONS.Q2'),
+      content: t.raw('QUESTIONS.A2'),
       iconType: 'chart' as const,
     },
     {
-      title: t('Q4'),
-      content: t.raw('A4'),
+      title: t('QUESTIONS.Q4'),
+      content: t.raw('QUESTIONS.A4'),
       iconType: 'shield' as const,
     },
   ];
@@ -99,7 +99,7 @@ export const FAQFeatured = ({ searchTerm }: FAQFeaturedProps) => {
 
   return (
     <AnimatePresence>
-      {!searchTerm && (
+      {(!searchTerm || searchTerm.length === 0) && (
         <motion.section
           animate="visible"
           className="overflow-hidden"
