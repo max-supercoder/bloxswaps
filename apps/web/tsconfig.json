@@ -28,7 +28,7 @@
     "next.config.js",
     ".next/types/**/*.ts",
     "src/types/**/*.d.ts"
-  ],
+, "scripts/mergeMessages.js"  ],
   "exclude": [
     "node_modules"
   ]

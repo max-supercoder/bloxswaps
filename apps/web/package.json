@@ -19,7 +19,8 @@
     "generate-sitemap": "next-sitemap --config next-sitemap.config.js",
     "scan": "cross-env NEXT_PUBLIC_REACT_SCAN=true next dev & npx react-scan@latest localhost:3000",
     "gql:codegen": "graphql-codegen --config ./src/lib/contentful/graphql-codegen.ts",
-    "gql:watch": "graphql-codegen --config ./src/lib/contentful/graphql-codegen.ts --watch"
+    "gql:watch": "graphql-codegen --config ./src/lib/contentful/graphql-codegen.ts --watch",
+    "sync:messages": "node ./scripts/mergeMessages.js"
   },
   "dependencies": {
     "@bloxswaps/dto": "workspace:^",
