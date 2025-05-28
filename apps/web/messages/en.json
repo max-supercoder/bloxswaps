@@ -22,7 +22,10 @@
         "SEO": {
             "DEFAULT": {
                 "TITLE": "BloxSwaps - Instant MM2 Trading Bot – Trade Murder Mystery 2 Items",
-                "DESC": "Trade MM2 weapons instantly with our 24/7 automated bot. Fast, secure, and hassle-free Murder Mystery 2 trading."
+                "DESC": "Trade MM2 weapons instantly with our 24/7 automated bot. Fast, secure, and hassle-free Murder Mystery 2 trading.",
+                "KEYWORDS": "MM2 trading, Murder Mystery 2, item trading, BloxSwaps, MM2 items, trade bot, MM2 weapons, godly, chroma, ancient, vintage",
+                "SITE_NAME": "BloxSwaps",
+                "OG_IMAGE_ALT_SUFFIX": "Main Image"
             }
         },
         "TRADE": {
@@ -176,6 +179,13 @@
                 },
                 "TITLE": "Send Items",
                 "DESCRIPTION": "We suggest 2 options to deposit. If one option doesn't work, try another one"
+            },
+            "DEFAULT": {
+                "TITLE": "BloxSwaps - Instant MM2 Trading Bot – Trade Murder Mystery 2 Items",
+                "DESC": "Trade MM2 weapons instantly with our 24/7 automated bot. Fast, secure, and hassle-free Murder Mystery 2 trading.",
+                "KEYWORDS": "MM2 trading, Murder Mystery 2, item trading, BloxSwaps, MM2 items, trade bot, MM2 weapons, godly, chroma, ancient, vintage",
+                "SITE_NAME": "BloxSwaps",
+                "OG_IMAGE_ALT_SUFFIX": "Main Image"
             }
         },
         "FAQ": {
@@ -252,6 +262,110 @@
             "DISCORD_SUPPORT_TITLE": "Still have questions? Join our Community!",
             "DISCORD_SUPPORT_PROMPT": "Get help from our friendly community and support staff on Discord.",
             "DISCORD_SUPPORT_BUTTON": "Join our Discord"
+        },
+        "NOT_FOUND": {
+            "TITLE": "Page Not Found",
+            "ERROR_CODE": "404 Error",
+            "MESSAGE": "We couldn't find the page you were looking for. It might have been moved or deleted.",
+            "RETURN_TO_HOME": "Return to Home",
+            "MASCOT_ALT": "404 Mascot"
+        },
+        "ERROR": {
+            "UNEXPECTED_ERROR_MESSAGE": "An unexpected error occurred. Our team has been notified.",
+            "TRY_AGAIN": "Try Again",
+            "SOMETHING_WENT_WRONG": "Something went wrong"
+        },
+        "BLOG_POST": {
+            "METADATA": {
+                "POST_NOT_FOUND_TITLE": "Post Not Found",
+                "POST_NOT_FOUND_DESCRIPTION": "The blog post you are looking for could not be found.",
+                "DEFAULT_POST_TITLE": "Blog Post",
+                "DEFAULT_POST_DESCRIPTION": "Read this exciting blog post."
+            },
+            "BREADCRUMBS": {
+                "HOME": "Home",
+                "BLOG": "Blog",
+                "UNTITLED_CATEGORY": "Untitled Category",
+                "UNTITLED_POST": "Untitled Post"
+            },
+            "TABLE_OF_CONTENTS": {
+                "TITLE": "Contents"
+            },
+            "CONTENT": {
+                "BACK_TO_BLOG": "Back to Blog",
+                "DEFAULT_COVER_IMAGE_ALT": "Blog post cover image",
+                "DEFAULT_AUTHOR_IMAGE_ALT": "Author",
+                "BY_AUTHOR_PREFIX": "By ",
+                "RECOMMENDED_POSTS_TITLE": "You Might Also Enjoy",
+                "LATEST_ARTICLES_TITLE": "Latest Articles",
+                "READ_ARTICLE_LINK": "Read article",
+                "ARTICLE_BADGE": "Article",
+                "DEFAULT_RELATED_POST_IMAGE_ALT": "Related post image"
+            },
+            "PREVIEW_MODE": {
+                "TITLE": "Preview Mode Active",
+                "DESCRIPTION": "You are viewing draft content."
+            }
+        },
+        "BLOG_INDEX": {
+            "METADATA": {
+                "DEFAULT_TITLE": "Blog",
+                "DESCRIPTION_PREFIX": "Explore our latest insights, updates, and stories. Find articles about",
+                "DESCRIPTION_SUFFIX": "and more.",
+                "OG_IMAGE_ALT": "Blog main image"
+            },
+            "BREADCRUMBS": {
+                "HOME": "Home",
+                "BLOG": "Blog"
+            },
+            "HEADINGS": {
+                "MAIN_TITLE_PART_1": "Our",
+                "MAIN_TITLE_PART_2": "Blog",
+                "MAIN_SUBTITLE": "Discover the latest insights, updates, and stories from our team",
+                "LATEST_POST_TITLE_PART_1": "Latest",
+                "LATEST_POST_TITLE_PART_2": "Post",
+                "MORE_ARTICLES_TITLE_PART_1": "More",
+                "MORE_ARTICLES_TITLE_PART_2": "Articles",
+                "PAGE_ARTICLES_TITLE_PART_1": "Page",
+                "PAGE_ARTICLES_TITLE_PART_2": "Articles"
+            },
+            "NO_POSTS": {
+                "MESSAGE": "No blog posts found at the moment.",
+                "CHECK_BACK": "Check back soon for new content!"
+            },
+            "PAGINATION": {
+                "PREVIOUS": "Previous",
+                "NEXT": "Next"
+            },
+            "POST_CARD": {
+                "READ_ARTICLE": "Read article",
+                "BY_AUTHOR_PREFIX": "By "
+            }
+        },
+        "BLOG_CATEGORY": {
+            "METADATA": {
+                "CATEGORY_NOT_FOUND_TITLE": "Category Not Found",
+                "CATEGORY_NOT_FOUND_DESCRIPTION": "The category you are looking for could not be found.",
+                "TITLE_SUFFIX": "Blog Category",
+                "DESCRIPTION_PREFIX": "Browse all posts in"
+            },
+            "BREADCRUMBS": {
+                "HOME": "Home",
+                "BLOG": "Blog",
+                "DEFAULT_CATEGORY_TITLE": "Category"
+            },
+            "HERO": {
+                "DEFAULT_CATEGORY_IMAGE_ALT": "Category image"
+            },
+            "POSTS_SECTION": {
+                "TITLE_PREFIX": "Posts in",
+                "DEFAULT_POST_IMAGE_ALT": "Post image",
+                "READ_ARTICLE_LINK": "Read article"
+            },
+            "NO_POSTS": {
+                "MESSAGE": "No posts found in this category.",
+                "BACK_TO_BLOG_LINK": "Back to Blog"
+            }
         }
     },
     "HEADER": {

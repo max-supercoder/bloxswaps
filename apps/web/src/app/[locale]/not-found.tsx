@@ -3,10 +3,12 @@
 import { Button, Chip } from '@heroui/react';
 import fallbackImage from '@web/public/images/fallbackItemImage.png';
 import { motion } from 'framer-motion';
+import { useTranslations } from 'next-intl';
 import Image from 'next/image';
 import Link from 'next/link';
 
 export default function NotFound() {
+  const t = useTranslations('PAGES.NOT_FOUND');
   return (
     <div className="w-full h-screen flex flex-col items-center justify-center bg-gradient-to-b from-black/90 to-[#0a0b13] px-4 py-8 relative overflow-hidden">
       {/* Background elements */}
@@ -25,7 +27,7 @@ export default function NotFound() {
             initial={{ y: -20, opacity: 0 }}
             transition={{ duration: 0.5 }}
           >
-            Page Not Found
+            {t('TITLE')}
           </motion.h1>
 
           <motion.div
@@ -35,7 +37,7 @@ export default function NotFound() {
             transition={{ delay: 0.1, duration: 0.5 }}
           >
             <Chip className="bg-[#EA384D]/15 text-[#EA384D] before:absolute before:inset-0 before:p-[1px] before:rounded-full before:bg-gradient-to-b before:from-[#EA384D]/50 before:via-[#EA384D]/25 to-[#EA384D]/15 before:-z-10">
-              404 Error
+              {t('ERROR_CODE')}
             </Chip>
           </motion.div>
 
@@ -45,7 +47,7 @@ export default function NotFound() {
             initial={{ y: 20, opacity: 0 }}
             transition={{ delay: 0.2, duration: 0.5 }}
           >
-            We couldn't find the page you were looking for. It might have been moved or deleted.
+            {t('MESSAGE')}
           </motion.p>
 
           <motion.div
@@ -59,7 +61,7 @@ export default function NotFound() {
               href="/"
               size="lg"
             >
-              Return to Home
+              {t('RETURN_TO_HOME')}
             </Button>
           </motion.div>
         </div>
@@ -73,7 +75,7 @@ export default function NotFound() {
               <Image
                 fill
                 priority
-                alt="404 Mascot"
+                alt={t('MASCOT_ALT')}
                 className="object-contain drop-shadow-[0_0_12px_rgba(234,56,77,0.4)]"
                 quality={100}
                 src={fallbackImage}

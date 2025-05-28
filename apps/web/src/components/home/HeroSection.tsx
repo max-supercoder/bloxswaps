@@ -1,4 +1,5 @@
-import { Button, Chip, Link } from '@heroui/react';
+import { Button, Chip } from '@heroui/react';
+import { Link } from '@web/src/i18n/navigation';
 import { motion } from 'framer-motion';
 import Image from 'next/image';
 import batWingImage from 'public/images/batwing.png';
@@ -102,7 +103,7 @@ export const HeroSection = () => {
                 Start Trading
               </Button>
             </Link>
-            <Link href="#faq">
+            <Link href="/faq">
               <Button
                 className="border-[#EA384D]/20 hover:bg-[#EA384D]/10 rounded-md"
                 size="lg"

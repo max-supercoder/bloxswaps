@@ -3,27 +3,31 @@ import { routing } from '@web/src/i18n/routing';
 import { getContentfulClient } from '@web/src/lib/contentful/contentfulClient';
 import generateSEO, { generateBreadcrumbListSchema } from '@web/src/utils/seo';
 import { Metadata } from 'next';
+import { getTranslations } from 'next-intl/server';
 import Image from 'next/image';
 import Link from 'next/link';
 
 export async function generateMetadata({ params }: BlogIndexPageProps): Promise<Metadata> {
   const { locale } = await params;
+  const t = await getTranslations({ locale, namespace: 'PAGES.BLOG_INDEX.METADATA' });
   const posts = await getAllBlogPosts(locale, false);
   const latestPost = posts[0];
 
-  const title = `Blog - ${locale.toUpperCase()}`;
-  const description = `Explore our latest insights, updates, and stories. Find articles about ${posts
+  const title = `${t('DEFAULT_TITLE')} - ${locale.toUpperCase()}`;
+  const description = `${t('DESCRIPTION_PREFIX')} ${posts
     .slice(0, 3)
     .map((post) => post?.title)
-    .join(', ')} and more.`;
-  const url = `${process.env.NEXT_PUBLIC_SITE_URL}/${locale === 'en' ? '' : `${locale}/`}blog`;
+    .join(', ')} ${t('DESCRIPTION_SUFFIX')}`;
+  const url = `${env.NEXT_PUBLIC_SITE_DOMAIN}/${locale === 'en' ? '' : `${locale}/`}blog`;
 
   // Get the OG image from the latest post or fallback
-  const ogImage =
-    latestPost?.image?.url || `${process.env.NEXT_PUBLIC_SITE_URL}/images/blog-og.jpg`;
+  const ogImage = latestPost?.image?.url || `${env.NEXT_PUBLIC_SITE_DOMAIN}/images/blog-og.jpg`;
 
   const languages = Object.fromEntries(
-    routing.locales.map((locale) => [locale, `${process.env.NEXT_PUBLIC_SITE_URL}/${locale}/blog`])
+    routing.locales.map((lang) => [
+      lang,
+      `${env.NEXT_PUBLIC_SITE_DOMAIN}/${lang === 'en' ? '' : `${lang}/`}blog`,
+    ])
   );
 
   return {
@@ -39,13 +43,13 @@ export async function generateMetadata({ params }: BlogIndexPageProps): Promise<
       title,
       description,
       url,
-      siteName: process.env.NEXT_PUBLIC_SITE_NAME,
+      siteName: env.NEXT_PUBLIC_SITE_NAME,
       images: [
         {
           url: ogImage,
           width: 1200,
           height: 630,
-          alt: title,
+          alt: t('OG_IMAGE_ALT'),
         },
       ],
       locale,
@@ -103,6 +107,13 @@ interface BlogIndexPageProps {
 
 export default async function BlogIndexPage({ params, searchParams }: BlogIndexPageProps) {
   const { locale } = await params;
+  const tHeadings = await getTranslations({ locale, namespace: 'PAGES.BLOG_INDEX.HEADINGS' });
+  const tNoPosts = await getTranslations({ locale, namespace: 'PAGES.BLOG_INDEX.NO_POSTS' });
+  const tPagination = await getTranslations({ locale, namespace: 'PAGES.BLOG_INDEX.PAGINATION' });
+  const tPostCard = await getTranslations({ locale, namespace: 'PAGES.BLOG_INDEX.POST_CARD' });
+  const tBreadcrumbs = await getTranslations({ locale, namespace: 'PAGES.BLOG_INDEX.BREADCRUMBS' });
+  const tPreview = await getTranslations({ locale, namespace: 'PAGES.BLOG_POST.PREVIEW_MODE' });
+
   const { preview, secret, page: pageParam } = (await searchParams) || {};
   // Secure preview mode check
   const isPreview =
@@ -138,11 +149,11 @@ export default async function BlogIndexPage({ params, searchParams }: BlogIndexP
   // Generate JSON-LD structured data
   const breadcrumbItems = [
     {
-      label: 'Home',
+      label: tBreadcrumbs('HOME'),
       href: '/', // Use root-relative paths
     },
     {
-      label: 'Blog',
+      label: tBreadcrumbs('BLOG'),
       href: '/blog', // Use root-relative paths
     },
   ];
@@ -155,19 +166,19 @@ export default async function BlogIndexPage({ params, searchParams }: BlogIndexP
       {
         '@type': 'Blog',
         name: `Blog - ${locale.toUpperCase()}`,
-        url: `${process.env.NEXT_PUBLIC_SITE_URL}/${locale}/blog`,
+        url: `${env.NEXT_PUBLIC_SITE_DOMAIN}/${locale}/blog`,
         inLanguage: locale,
         isPartOf: {
           '@type': 'WebSite',
-          name: process.env.NEXT_PUBLIC_SITE_NAME,
-          url: process.env.NEXT_PUBLIC_SITE_URL,
+          name: env.NEXT_PUBLIC_SITE_NAME,
+          url: env.NEXT_PUBLIC_SITE_DOMAIN,
         },
         blogPost: sortedPosts.map((post) => ({
           '@type': 'BlogPosting',
           headline: post.title,
           datePublished: post.sys.firstPublishedAt,
           image: post.image?.url,
-          url: `${process.env.NEXT_PUBLIC_SITE_URL}/${locale}/blog/${post.slug}`,
+          url: `${env.NEXT_PUBLIC_SITE_DOMAIN}/${locale}/blog/${post.slug}`,
           inLanguage: locale,
           ...(post.author && {
             author: {
@@ -200,7 +211,7 @@ export default async function BlogIndexPage({ params, searchParams }: BlogIndexP
                 strokeWidth={2}
               />
             </svg>
-            Previous
+            {tPagination('PREVIOUS')}
           </Link>
         )}
 
@@ -254,7 +265,7 @@ export default async function BlogIndexPage({ params, searchParams }: BlogIndexP
             className="px-4 py-2 rounded-lg bg-dark-blue-two border border-blueGrey/20 hover:border-primary-500/20 text-white transition-all duration-300 flex items-center"
             href={`/${locale === 'en' ? '' : `${locale}/`}blog?page=${currentPage + 1}`}
           >
-            Next
+            {tPagination('NEXT')}
             <svg className="w-4 h-4 ml-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path
                 d="M14 5l7 7m0 0l-7 7m7-7H3"
@@ -282,18 +293,19 @@ export default async function BlogIndexPage({ params, searchParams }: BlogIndexP
             <div className="absolute inset-0 bg-custom-radial opacity-30 z-0" />
             <div className="relative z-10 max-w-4xl mx-auto text-center">
               <h1 className="text-4xl md:text-5xl lg:text-6xl font-bold text-center text-white mb-6 leading-tight">
-                Our <span className="text-primary-500">Blog</span>
+                {tHeadings('MAIN_TITLE_PART_1')}{' '}
+                <span className="text-primary-500">{tHeadings('MAIN_TITLE_PART_2')}</span>
               </h1>
               <p className="text-lg md:text-xl text-center max-w-3xl mx-auto text-white/70 leading-relaxed">
-                Discover the latest insights, updates, and stories from our team
+                {tHeadings('MAIN_SUBTITLE')}
               </p>
             </div>
           </div>
 
           {allPosts.length === 0 ? (
             <div className="flex flex-col items-center justify-center py-20 bg-blueGrey/5 rounded-xl border border-blueGrey/10">
-              <p className="text-xl text-white/70 mb-4">No blog posts found at the moment.</p>
-              <p className="text-primary-400">Check back soon for new content!</p>
+              <p className="text-xl text-white/70 mb-4">{tNoPosts('MESSAGE')}</p>
+              <p className="text-primary-400">{tNoPosts('CHECK_BACK')}</p>
             </div>
           ) : (
             <div className="flex flex-col space-y-16">
@@ -301,7 +313,10 @@ export default async function BlogIndexPage({ params, searchParams }: BlogIndexP
               {featuredPost && (
                 <div className="w-full max-w-6xl mx-auto">
                   <h2 className="text-2xl font-bold text-white mb-8 pb-2 border-b border-blueGrey/20">
-                    Latest <span className="text-primary-500">Post</span>
+                    {tHeadings('LATEST_POST_TITLE_PART_1')}{' '}
+                    <span className="text-primary-500">
+                      {tHeadings('LATEST_POST_TITLE_PART_2')}
+                    </span>
                   </h2>
                   <div className="bg-dark-blue-two rounded-xl overflow-hidden border border-blueGrey/10 hover:border-primary-500/20 transition-all duration-300 shadow-lg hover:shadow-[0_0_20px_rgba(234,56,77,0.15)]">
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-0">
@@ -385,7 +400,10 @@ export default async function BlogIndexPage({ params, searchParams }: BlogIndexP
                                   />
                                 </span>
                               )}
-                              <span className="text-white/80">By {featuredPost.author.name}</span>
+                              <span className="text-white/80">
+                                {tPostCard('BY_AUTHOR_PREFIX')}
+                                {featuredPost.author.name}
+                              </span>
                             </p>
                           )}
                         </div>
@@ -406,7 +424,7 @@ export default async function BlogIndexPage({ params, searchParams }: BlogIndexP
 
                           <div className="mt-auto">
                             <span className="inline-flex items-center text-primary-500 font-medium group-hover:text-primary-400 transition-all duration-300">
-                              Read article
+                              {tPostCard('READ_ARTICLE')}
                               <svg
                                 className="w-4 h-4 ml-2 transition-transform duration-300 group-hover:translate-x-1"
                                 fill="none"
@@ -435,11 +453,16 @@ export default async function BlogIndexPage({ params, searchParams }: BlogIndexP
                   <h2 className="text-2xl font-bold text-white mb-8 pb-2 border-b border-blueGrey/20">
                     {currentPage === 1 ? (
                       <>
-                        More <span className="text-primary-500">Articles</span>
+                        {tHeadings('MORE_ARTICLES_TITLE_PART_1')}{' '}
+                        <span className="text-primary-500">
+                          {tHeadings('MORE_ARTICLES_TITLE_PART_2')}
+                        </span>
                       </>
                     ) : (
                       <>
-                        Page <span className="text-primary-500">{currentPage}</span> Articles
+                        {tHeadings('PAGE_ARTICLES_TITLE_PART_1')}{' '}
+                        <span className="text-primary-500">{currentPage}</span>{' '}
+                        {tHeadings('PAGE_ARTICLES_TITLE_PART_2')}
                       </>
                     )}
                   </h2>
@@ -494,7 +517,7 @@ export default async function BlogIndexPage({ params, searchParams }: BlogIndexP
                                 </h2>
 
                                 <div className="inline-block mt-2 px-4 py-1.5 rounded-lg bg-primary-500/30 text-white group-hover:bg-primary-500 transition-all duration-300 text-xs font-medium">
-                                  Read article
+                                  {tPostCard('READ_ARTICLE')}
                                 </div>
                               </div>
                             </div>
@@ -514,8 +537,8 @@ export default async function BlogIndexPage({ params, searchParams }: BlogIndexP
 
         {isPreview && (
           <div className="fixed bottom-4 right-4 p-4 bg-black/90 border border-primary-500 text-white rounded-lg shadow-xl z-50">
-            <p className="font-bold text-sm text-primary-400">Preview Mode Active</p>
-            <p className="text-xs text-white/80">You are viewing draft content.</p>
+            <p className="font-bold text-sm text-primary-400">{tPreview('TITLE')}</p>
+            <p className="text-xs text-white/80">{tPreview('DESCRIPTION')}</p>
           </div>
         )}
       </div>

@@ -22,7 +22,10 @@
     "SEO": {
       "DEFAULT": {
         "TITLE": "BloxSwaps - Bot de Troca Instantânea MM2 – Troque Itens de Murder Mystery 2",
-        "DESC": "Troque armas MM2 instantaneamente com nosso bot automatizado 24/7. Trocas rápidas, seguras e sem complicações em Murder Mystery 2."
+        "DESC": "Troque armas MM2 instantaneamente com nosso bot automatizado 24/7. Trocas rápidas, seguras e sem complicações em Murder Mystery 2.",
+        "KEYWORDS": "MM2 trading, Murder Mystery 2, troca de itens, BloxSwaps, itens MM2, bot de troca, armas MM2, godly, chroma, ancient, vintage",
+        "SITE_NAME": "BloxSwaps",
+        "OG_IMAGE_ALT_SUFFIX": "Imagem principal"
       }
     },
     "TRADE": {
@@ -176,6 +179,13 @@
         },
         "TITLE": "Enviar Itens",
         "DESCRIPTION": "Sugerimos 2 opções para depósito. Se uma opção não funcionar, tente outra"
+      },
+      "DEFAULT": {
+        "TITLE": "BloxSwaps - Bot de Troca Instantânea MM2 - Troque itens de Murder Mystery 2",
+        "DESC": "Troque armas MM2 instantaneamente com nosso bot automatizado 24/7. Troca rápida, segura e sem complicações de Murder Mystery 2.",
+        "KEYWORDS": "MM2 trading, Murder Mystery 2, troca de itens, BloxSwaps, itens MM2, bot de troca, armas MM2, godly, chroma, ancient, vintage",
+        "SITE_NAME": "BloxSwaps",
+        "OG_IMAGE_ALT_SUFFIX": "Imagem principal"
       }
     },
     "FAQ": {
@@ -252,6 +262,110 @@
       "DISCORD_SUPPORT_TITLE": "Ainda tem dúvidas? Junte-se à nossa comunidade!",
       "DISCORD_SUPPORT_PROMPT": "Obtenha ajuda da nossa comunidade amigável e da equipa de apoio no Discord.",
       "DISCORD_SUPPORT_BUTTON": "Junte-se ao nosso Discord"
+    },
+    "NOT_FOUND": {
+      "TITLE": "Página não encontrada",
+      "ERROR_CODE": "Erro 404",
+      "MESSAGE": "Não foi possível encontrar a página que procurava. Pode ter sido movida ou eliminada.",
+      "RETURN_TO_HOME": "Regressar ao início",
+      "MASCOT_ALT": "404 Mascote"
+    },
+    "ERROR": {
+      "UNEXPECTED_ERROR_MESSAGE": "Ocorreu um erro inesperado. A nossa equipa foi notificada.",
+      "TRY_AGAIN": "Tentar de novo",
+      "SOMETHING_WENT_WRONG": "Algo correu mal"
+    },
+    "BLOG_POST": {
+      "METADATA": {
+        "POST_NOT_FOUND_TITLE": "Publicação não encontrada",
+        "POST_NOT_FOUND_DESCRIPTION": "Não foi possível encontrar a publicação de blogue que procurava.",
+        "DEFAULT_POST_TITLE": "Publicação no blogue",
+        "DEFAULT_POST_DESCRIPTION": "Leia esta emocionante publicação no blogue."
+      },
+      "BREADCRUMBS": {
+        "HOME": "Início",
+        "BLOG": "Blogue",
+        "UNTITLED_CATEGORY": "Categoria sem título",
+        "UNTITLED_POST": "Posto sem título"
+      },
+      "TABLE_OF_CONTENTS": {
+        "TITLE": "Conteúdo"
+      },
+      "CONTENT": {
+        "BACK_TO_BLOG": "Voltar ao Blogue",
+        "DEFAULT_COVER_IMAGE_ALT": "Imagem de capa do post do blogue",
+        "DEFAULT_AUTHOR_IMAGE_ALT": "Autor",
+        "BY_AUTHOR_PREFIX": "Por",
+        "RECOMMENDED_POSTS_TITLE": "Também pode gostar",
+        "LATEST_ARTICLES_TITLE": "Artigos mais recentes",
+        "READ_ARTICLE_LINK": "Ler o artigo",
+        "ARTICLE_BADGE": "Artigo",
+        "DEFAULT_RELATED_POST_IMAGE_ALT": "Imagem de postagem relacionada"
+      },
+      "PREVIEW_MODE": {
+        "TITLE": "Modo de pré-visualização ativo",
+        "DESCRIPTION": "Está a ver o projeto de conteúdo."
+      }
+    },
+    "BLOG_INDEX": {
+      "METADATA": {
+        "DEFAULT_TITLE": "Blogue",
+        "DESCRIPTION_PREFIX": "Explore as nossas mais recentes ideias, actualizações e histórias. Encontrar artigos sobre",
+        "DESCRIPTION_SUFFIX": "e mais.",
+        "OG_IMAGE_ALT": "Imagem principal do blogue"
+      },
+      "BREADCRUMBS": {
+        "HOME": "Início",
+        "BLOG": "Blogue"
+      },
+      "HEADINGS": {
+        "MAIN_TITLE_PART_1": "O nosso",
+        "MAIN_TITLE_PART_2": "Blogue",
+        "MAIN_SUBTITLE": "Descubra as últimas informações, actualizações e histórias da nossa equipa",
+        "LATEST_POST_TITLE_PART_1": "Mais recentes",
+        "LATEST_POST_TITLE_PART_2": "Correio",
+        "MORE_ARTICLES_TITLE_PART_1": "Mais",
+        "MORE_ARTICLES_TITLE_PART_2": "Artigos",
+        "PAGE_ARTICLES_TITLE_PART_1": "Página",
+        "PAGE_ARTICLES_TITLE_PART_2": "Artigos"
+      },
+      "NO_POSTS": {
+        "MESSAGE": "De momento, não foram encontradas publicações no blogue.",
+        "CHECK_BACK": "Volte em breve para ver novos conteúdos!"
+      },
+      "PAGINATION": {
+        "PREVIOUS": "Anterior",
+        "NEXT": "Seguinte"
+      },
+      "POST_CARD": {
+        "READ_ARTICLE": "Ler o artigo",
+        "BY_AUTHOR_PREFIX": "Por"
+      }
+    },
+    "BLOG_CATEGORY": {
+      "METADATA": {
+        "CATEGORY_NOT_FOUND_TITLE": "Categoria não encontrada",
+        "CATEGORY_NOT_FOUND_DESCRIPTION": "Não foi possível encontrar a categoria que procura.",
+        "TITLE_SUFFIX": "Categoria do blogue",
+        "DESCRIPTION_PREFIX": "Procurar todas as mensagens em"
+      },
+      "BREADCRUMBS": {
+        "HOME": "Início",
+        "BLOG": "Blogue",
+        "DEFAULT_CATEGORY_TITLE": "Categoria"
+      },
+      "HERO": {
+        "DEFAULT_CATEGORY_IMAGE_ALT": "Categoria imagem"
+      },
+      "POSTS_SECTION": {
+        "TITLE_PREFIX": "Mensagens em",
+        "DEFAULT_POST_IMAGE_ALT": "Publicar imagem",
+        "READ_ARTICLE_LINK": "Ler o artigo"
+      },
+      "NO_POSTS": {
+        "MESSAGE": "Não foram encontradas mensagens nesta categoria.",
+        "BACK_TO_BLOG_LINK": "Voltar ao Blogue"
+      }
     }
   },
   "HEADER": {

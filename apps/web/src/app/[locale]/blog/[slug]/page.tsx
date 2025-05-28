@@ -8,6 +8,7 @@ import { BLOCKS } from '@contentful/rich-text-types';
 import env from '@web/env.mjs';
 import { Breadcrumbs } from '@web/src/components/Breadcrumbs';
 import { Metadata } from 'next';
+import { getTranslations } from 'next-intl/server'; // Import getTranslations
 import Image from 'next/image';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
@@ -80,6 +81,7 @@ export async function generateMetadata({
   searchParams,
 }: BlogPostPageProps): Promise<Metadata> {
   const { slug, locale } = await params;
+  const t = await getTranslations({ locale, namespace: 'PAGES.BLOG_POST.METADATA' }); // Get translations
   const sp = (await searchParams) || {};
   const { preview, secret } = sp;
   const isPreview =
@@ -90,8 +92,8 @@ export async function generateMetadata({
 
   if (!post) {
     return {
-      title: 'Post Not Found',
-      description: 'The blog post you are looking for could not be found.',
+      title: t('POST_NOT_FOUND_TITLE'),
+      description: t('POST_NOT_FOUND_DESCRIPTION'),
       robots: {
         index: false,
         follow: false,
@@ -99,9 +101,9 @@ export async function generateMetadata({
     };
   }
 
-  const title = post.title || 'Blog Post';
-  const description = post.description || 'Read this exciting blog post.';
-  const url = `${process.env.NEXT_PUBLIC_SITE_DOMAIN}/${locale === 'en' ? '' : `${locale}/`}blog/${slug}`;
+  const title = post.title || t('DEFAULT_POST_TITLE');
+  const description = post.description || t('DEFAULT_POST_DESCRIPTION');
+  const url = `${env.NEXT_PUBLIC_SITE_DOMAIN}/${locale === 'en' ? '' : `${locale}/`}blog/${slug}`;
   const imageUrl = post.image?.url;
   const publishedTime = post.sys.firstPublishedAt;
   const authorName = post.author?.name;
@@ -110,7 +112,7 @@ export async function generateMetadata({
   const languages = Object.fromEntries(
     routing.locales.map((lang) => [
       lang,
-      `${process.env.NEXT_PUBLIC_SITE_DOMAIN}/${lang === 'en' ? '' : `${lang}/`}blog/${slug}`,
+      `${env.NEXT_PUBLIC_SITE_DOMAIN}/${lang === 'en' ? '' : `${lang}/`}blog/${slug}`,
     ])
   );
 
@@ -129,7 +131,7 @@ export async function generateMetadata({
       title,
       description,
       url,
-      siteName: process.env.NEXT_PUBLIC_SITE_NAME ?? undefined,
+      siteName: env.NEXT_PUBLIC_SITE_NAME ?? undefined,
       type: 'article',
       publishedTime: publishedTime ?? undefined,
       authors: authorName ? [authorName] : undefined,
@@ -147,8 +149,8 @@ export async function generateMetadata({
     },
     twitter: {
       card: 'summary_large_image',
-      site: process.env.NEXT_PUBLIC_SITE_DOMAIN,
-      creator: process.env.NEXT_PUBLIC_SITE_X,
+      site: env.NEXT_PUBLIC_SITE_DOMAIN,
+      creator: env.NEXT_PUBLIC_SITE_X,
       title,
       description,
       images: imageUrl ? [imageUrl] : [],
@@ -227,9 +229,11 @@ function isRTL(locale: string): boolean {
 function TableOfContents({
   headings,
   locale,
+  translations,
 }: {
   headings: { id: string; text: string; level: number }[];
   locale: string;
+  translations: any;
 }) {
   if (headings.length === 0) {
     return null;
@@ -254,7 +258,7 @@ function TableOfContents({
 
   return (
     <div className="hidden lg:block bg-dark-blue-two border border-blueGrey/10 rounded-xl p-6 max-h-[calc(100vh-10rem)] overflow-y-auto">
-      <h3 className="text-xl font-bold mb-4 text-white">{rtl ? 'المحتويات' : 'Contents'}</h3>
+      <h3 className="text-xl font-bold mb-4 text-white">{translations('TITLE')}</h3>
       <ul className={`space-y-2 ${rtl ? 'text-right' : 'text-left'}`}>
         {headings.map((heading) => (
           <li key={heading.id} className={`${getPaddingClass(heading.level)}`}>
@@ -351,6 +355,7 @@ const richTextOptions = {
 
 export default async function BlogPostPage({ params, searchParams }: BlogPostPageProps) {
   const { slug, locale } = await params;
+  const t = await getTranslations({ locale, namespace: 'PAGES.BLOG_POST' }); // Get translations for the page
   const sp = (await searchParams) || {};
   const { preview, secret } = sp;
   const isPreview =
@@ -366,19 +371,30 @@ export default async function BlogPostPage({ params, searchParams }: BlogPostPag
 
   const latestPosts = await getLatestPosts(locale, slug, isPreview);
   const { title, sys, image, body, author, slug: postSlugFromData, category } = post;
+  // Get translation functions for different sections
+  const tMetadata = await getTranslations({ locale, namespace: 'PAGES.BLOG_POST.METADATA' }); // For metadata, used in generateMetadata
+  const tContent = await getTranslations({ locale, namespace: 'PAGES.BLOG_POST.CONTENT' });
+  const tBreadcrumbs = await getTranslations({ locale, namespace: 'PAGES.BLOG_POST.BREADCRUMBS' });
+  const tToc = await getTranslations({ locale, namespace: 'PAGES.BLOG_POST.TABLE_OF_CONTENTS' });
+  const tPreview = await getTranslations({ locale, namespace: 'PAGES.BLOG_POST.PREVIEW_MODE' });
 
   // Extract headings for the table of contents
   const headings = body?.json ? extractHeadings(body.json) : [];
 
   // Breadcrumb items for this page
   const breadcrumbItemsForSchema = [
-    { label: 'Home', href: '/' },
-    { label: 'Blog', href: '/blog' },
+    { label: tBreadcrumbs('HOME'), href: '/' },
+    { label: tBreadcrumbs('BLOG'), href: '/blog' },
     ...(category && 'title' in category && 'slug' in category && category.slug
-      ? [{ label: category.title || 'Untitled Category', href: `/blog/category/${category.slug}` }]
+      ? [
+          {
+            label: category.title || tBreadcrumbs('UNTITLED_CATEGORY'),
+            href: `/blog/category/${category.slug}`,
+          },
+        ]
       : []),
-    { label: title || 'Untitled Post', href: `/blog/${slug}` },
-  ].map((item) => ({ ...item, label: item.label || 'Untitled' }));
+    { label: title || tBreadcrumbs('UNTITLED_POST'), href: `/blog/${slug}` },
+  ].map((item) => ({ ...item, label: item.label || tBreadcrumbs('UNTITLED_POST') }));
 
   const breadcrumbSchema = generateBreadcrumbListSchema(breadcrumbItemsForSchema, locale);
 
@@ -398,16 +414,16 @@ export default async function BlogPostPage({ params, searchParams }: BlogPostPag
       : undefined,
     publisher: {
       '@type': 'Organization',
-      name: process.env.NEXT_PUBLIC_SITE_NAME,
+      name: env.NEXT_PUBLIC_SITE_NAME,
       logo: {
         '@type': 'ImageObject',
-        url: `${process.env.NEXT_PUBLIC_SITE_DOMAIN}/logo.png`,
+        url: `${env.NEXT_PUBLIC_SITE_DOMAIN}/logo.png`,
       },
     },
     description: post.description,
     mainEntityOfPage: {
       '@type': 'WebPage',
-      '@id': `${process.env.NEXT_PUBLIC_SITE_DOMAIN}/${locale}/blog/${slug}`,
+      '@id': `${env.NEXT_PUBLIC_SITE_DOMAIN}/${locale}/blog/${slug}`,
     },
   };
 
@@ -417,15 +433,20 @@ export default async function BlogPostPage({ params, searchParams }: BlogPostPag
   };
 
   const breadcrumbItemsForVisual = [
-    { label: 'Home', href: '/' },
-    { label: 'Blog', href: '/blog' },
+    { label: tBreadcrumbs('HOME'), href: '/' },
+    { label: tBreadcrumbs('BLOG'), href: '/blog' },
     ...(category && 'title' in category && 'slug' in category
-      ? [{ label: category.title || 'Untitled Category', href: `/blog/category/${category.slug}` }]
+      ? [
+          {
+            label: category.title || tBreadcrumbs('UNTITLED_CATEGORY'),
+            href: `/blog/category/${category.slug}`,
+          },
+        ]
       : []),
-    { label: title || 'Untitled Post', href: `/blog/${slug}` },
+    { label: title || tBreadcrumbs('UNTITLED_POST'), href: `/blog/${slug}` },
   ].map((item) => ({
     ...item,
-    label: item.label || 'Untitled',
+    label: item.label || tBreadcrumbs('UNTITLED_POST'), // Fallback again just in case
   }));
 
   return (
@@ -460,7 +481,7 @@ export default async function BlogPostPage({ params, searchParams }: BlogPostPag
                 strokeWidth={2}
               />
             </svg>
-            Back to Blog
+            {tContent('BACK_TO_BLOG')}
           </Link>
 
           {image?.url && (
@@ -468,7 +489,7 @@ export default async function BlogPostPage({ params, searchParams }: BlogPostPag
               <Image
                 fill
                 priority
-                alt={image.title || title || 'Blog post cover image'}
+                alt={image.title || title || tContent('DEFAULT_COVER_IMAGE_ALT')}
                 className="object-cover"
                 loading="eager"
                 src={image.url}
@@ -488,14 +509,19 @@ export default async function BlogPostPage({ params, searchParams }: BlogPostPag
                   <div className="flex items-center mr-6 mb-2">
                     <div className="w-9 h-9 rounded-full overflow-hidden border-2 border-primary-500/30 mr-3 flex-shrink-0">
                       <Image
-                        alt={author.name || 'Author'}
+                        alt={author.name || tContent('DEFAULT_AUTHOR_IMAGE_ALT')}
                         className="object-cover w-full h-full"
                         height={40}
                         src={author.profileImage.url || ''}
                         width={40}
                       />
                     </div>
-                    {author?.name && <p className="font-medium text-white/80">By {author.name}</p>}
+                    {author?.name && (
+                      <p className="font-medium text-white/80">
+                        {tContent('BY_AUTHOR_PREFIX')}
+                        {author.name}
+                      </p>
+                    )}
                   </div>
                 )}
 
@@ -545,7 +571,9 @@ export default async function BlogPostPage({ params, searchParams }: BlogPostPag
                 {/* Sidebar with Table of Contents */}
                 <div className={`${isRTL(locale) ? 'lg:order-1' : ''} lg:w-72 flex-shrink-0`}>
                   <div className="lg:sticky lg:top-24">
-                    {headings.length > 0 && <TableOfContents headings={headings} locale={locale} />}
+                    {headings.length > 0 && (
+                      <TableOfContents headings={headings} locale={locale} translations={tToc} />
+                    )}
                   </div>
                 </div>
               </div>
@@ -559,11 +587,17 @@ export default async function BlogPostPage({ params, searchParams }: BlogPostPag
             <h2 className="text-2xl font-bold mb-8 text-white">
               {latestPosts.length ? (
                 <span>
-                  You Might Also <span className="text-primary-500">Enjoy</span>
+                  {tContent('RECOMMENDED_POSTS_TITLE').replace(
+                    'Enjoy',
+                    '<span class="text-primary-500">Enjoy</span>'
+                  )}
                 </span>
               ) : (
                 <span>
-                  Latest <span className="text-primary-500">Articles</span>
+                  {tContent('LATEST_ARTICLES_TITLE').replace(
+                    'Articles',
+                    '<span class="text-primary-500">Articles</span>'
+                  )}
                 </span>
               )}
             </h2>
@@ -591,7 +625,11 @@ export default async function BlogPostPage({ params, searchParams }: BlogPostPag
                         <div className="relative w-full h-44 overflow-hidden">
                           <Image
                             fill
-                            alt={recPost.image.title || recPost.title || 'Related post image'}
+                            alt={
+                              recPost.image.title ||
+                              recPost.title ||
+                              tContent('DEFAULT_RELATED_POST_IMAGE_ALT')
+                            }
                             className="object-cover transition-transform duration-500 group-hover:scale-105"
                             loading="lazy"
                             src={recPost.image.url}
@@ -601,7 +639,7 @@ export default async function BlogPostPage({ params, searchParams }: BlogPostPag
                           {/* Category badge */}
                           <div className="absolute top-3 left-3 z-10">
                             <span className="px-2 py-1 bg-primary-500/90 text-white text-xs uppercase tracking-wider rounded-full font-medium">
-                              Article
+                              {tContent('ARTICLE_BADGE')}
                             </span>
                           </div>
                         </div>
@@ -627,7 +665,7 @@ export default async function BlogPostPage({ params, searchParams }: BlogPostPag
                         </h3>
                         <div className="mt-auto pt-3 flex items-center">
                           <span className="text-primary-500 font-medium group-hover:text-primary-400 transition-all duration-300 flex items-center text-sm">
-                            Read article
+                            {tContent('READ_ARTICLE_LINK')}
                             <svg
                               className="w-3.5 h-3.5 ml-2 transition-transform duration-300 group-hover:translate-x-1"
                               fill="none"
@@ -656,8 +694,8 @@ export default async function BlogPostPage({ params, searchParams }: BlogPostPag
 
       {isPreview && (
         <div className="fixed bottom-4 right-4 p-4 bg-black/90 border border-primary-500 text-white rounded-lg shadow-xl z-50">
-          <p className="font-bold text-sm text-primary-400">Preview Mode Active</p>
-          <p className="text-xs text-white/80">You are viewing draft content.</p>
+          <p className="font-bold text-sm text-primary-400">{tPreview('TITLE')}</p>
+          <p className="text-xs text-white/80">{tPreview('DESCRIPTION')}</p>
         </div>
       )}
     </div>

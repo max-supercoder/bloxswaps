@@ -22,7 +22,10 @@
     "SEO": {
       "DEFAULT": {
         "TITLE": "BloxSwaps - Bot de Intercambio Instantáneo MM2 – Intercambia Artículos de Murder Mystery 2",
-        "DESC": "Intercambia armas de MM2 al instante con nuestro bot automatizado 24/7. Intercambio de Murder Mystery 2 rápido, seguro y sin complicaciones."
+        "DESC": "Intercambia armas de MM2 al instante con nuestro bot automatizado 24/7. Intercambio de Murder Mystery 2 rápido, seguro y sin complicaciones.",
+        "KEYWORDS": "MM2 trading, Murder Mystery 2, item trading, BloxSwaps, MM2 items, trade bot, MM2 weapons, godly, chroma, ancient, vintage",
+        "SITE_NAME": "BloxSwaps",
+        "OG_IMAGE_ALT_SUFFIX": "Imagen principal"
       }
     },
     "TRADE": {
@@ -176,6 +179,13 @@
         },
         "TITLE": "Enviar Artículos",
         "DESCRIPTION": "Sugerimos 2 opciones para depositar. Si una opción no funciona, prueba otra"
+      },
+      "DEFAULT": {
+        "TITLE": "BloxSwaps - Instant MM2 Trading Bot - Intercambia objetos de Murder Mystery 2",
+        "DESC": "Intercambia armas MM2 al instante con nuestro bot automático 24/7. Comercio de Murder Mystery 2 rápido, seguro y sin complicaciones.",
+        "KEYWORDS": "MM2 trading, Murder Mystery 2, item trading, BloxSwaps, MM2 items, trade bot, MM2 weapons, godly, chroma, ancient, vintage",
+        "SITE_NAME": "BloxSwaps",
+        "OG_IMAGE_ALT_SUFFIX": "Imagen principal"
       }
     },
     "FAQ": {
@@ -252,6 +262,110 @@
       "DISCORD_SUPPORT_TITLE": "¿Aún tiene preguntas? Únase a nuestra Comunidad",
       "DISCORD_SUPPORT_PROMPT": "Obtén ayuda de nuestra amable comunidad y del personal de asistencia en Discord.",
       "DISCORD_SUPPORT_BUTTON": "Únase a nuestro Discord"
+    },
+    "NOT_FOUND": {
+      "TITLE": "Página no encontrada",
+      "ERROR_CODE": "Error 404",
+      "MESSAGE": "No hemos podido encontrar la página que buscaba. Puede que se haya movido o eliminado.",
+      "RETURN_TO_HOME": "Volver a la página de inicio",
+      "MASCOT_ALT": "404 Mascota"
+    },
+    "ERROR": {
+      "UNEXPECTED_ERROR_MESSAGE": "Se ha producido un error inesperado. Nuestro equipo ha sido notificado.",
+      "TRY_AGAIN": "Inténtelo de nuevo",
+      "SOMETHING_WENT_WRONG": "Algo salió mal"
+    },
+    "BLOG_POST": {
+      "METADATA": {
+        "POST_NOT_FOUND_TITLE": "Mensaje no encontrado",
+        "POST_NOT_FOUND_DESCRIPTION": "No se ha encontrado la entrada del blog que busca.",
+        "DEFAULT_POST_TITLE": "Entrada de blog",
+        "DEFAULT_POST_DESCRIPTION": "Lea esta apasionante entrada de blog."
+      },
+      "BREADCRUMBS": {
+        "HOME": "Inicio",
+        "BLOG": "Blog",
+        "UNTITLED_CATEGORY": "Categoría sin título",
+        "UNTITLED_POST": "Puesto sin título"
+      },
+      "TABLE_OF_CONTENTS": {
+        "TITLE": "Contenido"
+      },
+      "CONTENT": {
+        "BACK_TO_BLOG": "Volver al blog",
+        "DEFAULT_COVER_IMAGE_ALT": "Imagen de portada",
+        "DEFAULT_AUTHOR_IMAGE_ALT": "Autor",
+        "BY_AUTHOR_PREFIX": "Por",
+        "RECOMMENDED_POSTS_TITLE": "También le puede interesar",
+        "LATEST_ARTICLES_TITLE": "Últimos artículos",
+        "READ_ARTICLE_LINK": "Leer el artículo",
+        "ARTICLE_BADGE": "Artículo",
+        "DEFAULT_RELATED_POST_IMAGE_ALT": "Post imagen relacionada"
+      },
+      "PREVIEW_MODE": {
+        "TITLE": "Modo Vista Previa Activo",
+        "DESCRIPTION": "Está viendo el borrador del contenido."
+      }
+    },
+    "BLOG_INDEX": {
+      "METADATA": {
+        "DEFAULT_TITLE": "Blog",
+        "DESCRIPTION_PREFIX": "Descubra nuestras últimas noticias, actualizaciones e historias. Artículos sobre",
+        "DESCRIPTION_SUFFIX": "y mucho más.",
+        "OG_IMAGE_ALT": "Imagen principal del blog"
+      },
+      "BREADCRUMBS": {
+        "HOME": "Inicio",
+        "BLOG": "Blog"
+      },
+      "HEADINGS": {
+        "MAIN_TITLE_PART_1": "Nuestra",
+        "MAIN_TITLE_PART_2": "Blog",
+        "MAIN_SUBTITLE": "Descubra las últimas ideas, actualizaciones e historias de nuestro equipo",
+        "LATEST_POST_TITLE_PART_1": "Última",
+        "LATEST_POST_TITLE_PART_2": "Publicar en",
+        "MORE_ARTICLES_TITLE_PART_1": "Más",
+        "MORE_ARTICLES_TITLE_PART_2": "Artículos",
+        "PAGE_ARTICLES_TITLE_PART_1": "Página",
+        "PAGE_ARTICLES_TITLE_PART_2": "Artículos"
+      },
+      "NO_POSTS": {
+        "MESSAGE": "No se han encontrado entradas de blog por el momento.",
+        "CHECK_BACK": "Vuelva pronto para ver nuevos contenidos."
+      },
+      "PAGINATION": {
+        "PREVIOUS": "Anterior",
+        "NEXT": "Siguiente"
+      },
+      "POST_CARD": {
+        "READ_ARTICLE": "Leer el artículo",
+        "BY_AUTHOR_PREFIX": "Por"
+      }
+    },
+    "BLOG_CATEGORY": {
+      "METADATA": {
+        "CATEGORY_NOT_FOUND_TITLE": "Categoría no encontrada",
+        "CATEGORY_NOT_FOUND_DESCRIPTION": "No se ha encontrado la categoría que busca.",
+        "TITLE_SUFFIX": "Blog Categoría",
+        "DESCRIPTION_PREFIX": "Buscar todos los puestos en"
+      },
+      "BREADCRUMBS": {
+        "HOME": "Inicio",
+        "BLOG": "Blog",
+        "DEFAULT_CATEGORY_TITLE": "Categoría"
+      },
+      "HERO": {
+        "DEFAULT_CATEGORY_IMAGE_ALT": "Categoría imagen"
+      },
+      "POSTS_SECTION": {
+        "TITLE_PREFIX": "Puestos en",
+        "DEFAULT_POST_IMAGE_ALT": "Publicar imagen",
+        "READ_ARTICLE_LINK": "Leer el artículo"
+      },
+      "NO_POSTS": {
+        "MESSAGE": "No se han encontrado entradas en esta categoría.",
+        "BACK_TO_BLOG_LINK": "Volver al blog"
+      }
     }
   },
   "HEADER": {

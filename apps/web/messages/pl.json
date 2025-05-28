@@ -1,185 +1,195 @@
 {
   "COMMON": {
     "MENU": "Menu",
-    "CLOSE": "Close",
-    "NAVIGATION": "Navigation",
-    "RETURN_TO_HOME": "Return to Home",
-    "SIGN_IN_VIA_ROBLOX": "Sign In via Roblox",
-    "ITEM": "{count, plural, =0 {No items} one {1 item} other {# items}}",
-    "KEEP": "Keep",
-    "NEXT": "Next",
-    "RESET": "Reset",
-    "CANCEL": "Cancel",
-    "HOW_IT_WORKS": "How it works",
-    "CLICK": "Click"
+    "CLOSE": "Zamknij",
+    "NAVIGATION": "Nawigacja",
+    "RETURN_TO_HOME": "Powrót do strony głównej",
+    "SIGN_IN_VIA_ROBLOX": "Zaloguj się przez Roblox",
+    "ITEM": "{count, plural, =0 {Brak przedmiotów} one {1 przedmiot} other {# przedmioty}}",
+    "KEEP": "Zachowaj",
+    "NEXT": "Dalej",
+    "RESET": "Zresetuj",
+    "CANCEL": "Anuluj",
+    "HOW_IT_WORKS": "Jak to działa",
+    "CLICK": "Kliknij"
   },
   "NAV": {
-    "TRADE": "Trade",
+    "TRADE": "Handel",
     "FAQ": "FAQ",
-    "FREE_GODLY": "Free Godly"
+    "FREE_GODLY": "Darmowy Godly"
   },
   "PAGES": {
     "SEO": {
       "DEFAULT": {
-        "TITLE": "BloxSwaps - Instant MM2 Trading Bot – Trade Murder Mystery 2 Items",
-        "DESC": "Trade MM2 weapons instantly with our 24/7 automated bot. Fast, secure, and hassle-free Murder Mystery 2 trading."
+        "TITLE": "BloxSwaps - Natychmiastowy Bot Handlowy MM2 – Wymieniaj Przedmioty Murder Mystery 2",
+        "DESC": "Wymieniaj broń MM2 natychmiastowo z naszym całodobowym zautomatyzowanym botem. Szybki, bezpieczny i bezproblemowy handel Murder Mystery 2.",
+        "KEYWORDS": "Handel MM2, Murder Mystery 2, handel przedmiotami, BloxSwaps, przedmioty MM2, bot handlowy, broń MM2, boska, chroma, starożytna, vintage",
+        "SITE_NAME": "BloxSwaps",
+        "OG_IMAGE_ALT_SUFFIX": "Główny obraz"
       }
     },
     "TRADE": {
       "SEO": {
-        "TITLE": "BloxSwaps - Instant MM2 Trading Bot – Trade Murder Mystery 2 Items",
-        "DESCRIPTION": "Trade MM2 weapons instantly with our 24/7 automated bot. Fast, secure, and hassle-free Murder Mystery 2 trading."
+        "TITLE": "BloxSwaps - Natychmiastowy Bot Handlowy MM2 – Wymieniaj Przedmioty Murder Mystery 2",
+        "DESCRIPTION": "Wymieniaj broń MM2 natychmiastowo z naszym całodobowym zautomatyzowanym botem. Szybki, bezpieczny i bezproblemowy handel Murder Mystery 2."
       },
       "COMMON": {
-        "YOUR_OFFER": "Your Offer",
-        "YOU_RECEIVE": "You Receive",
-        "YOU_PROVIDE": "You Provide",
-        "SEND": "Send",
-        "RECEIVE": "Receive",
-        "MY_SKINS": "My Skins",
-        "ALL_SKINS": "All Skins",
-        "RESET_FILTERS": "Reset Filters",
-        "REMOVE": "Remove",
-        "CART": "Cart",
-        "IMPORT_INVENTORY": "Import{break, select, true {<br/>} other {}} Inventory",
-        "OVERSTOCK": "Overstock",
-        "CLEAR_CART": "Clear Cart",
-        "START_TRADE": "Start Trade",
-        "NET_ITEMS_VALUE": "{abbreviated, select, true {Net:} other {Net Items Value}}",
-        "IN_CART": "In Cart"
+        "YOUR_OFFER": "Twoja Oferta",
+        "YOU_RECEIVE": "Otrzymujesz",
+        "YOU_PROVIDE": "Dostarczasz",
+        "SEND": "Wyślij",
+        "RECEIVE": "Odbierz",
+        "MY_SKINS": "Moje Skórki",
+        "ALL_SKINS": "Wszystkie Skórki",
+        "RESET_FILTERS": "Zresetuj Filtry",
+        "REMOVE": "Usuń",
+        "CART": "Koszyk",
+        "IMPORT_INVENTORY": "Importuj{break, select, true {<br/>} other {}} Ekwipunek",
+        "OVERSTOCK": "Nadmiar",
+        "CLEAR_CART": "Wyczyść Koszyk",
+        "START_TRADE": "Rozpocznij Handel",
+        "NET_ITEMS_VALUE": "{abbreviated, select, true {Netto:} other {Wartość Netto Przedmiotów}}",
+        "IN_CART": "W Koszyku"
       },
-      "META_TITLE": "BloxSwaps - Instant MM2 Trading Bot – Trade Murder Mystery 2 Items",
-      "META_DESCRIPTION": "Trade MM2 weapons instantly with our 24/7 automated bot. Fast, secure, and hassle-free Murder Mystery 2 trading.",
+      "META_TITLE": "BloxSwaps - Natychmiastowy Bot Handlowy MM2 – Wymieniaj Przedmioty Murder Mystery 2",
+      "META_DESCRIPTION": "Wymieniaj broń MM2 natychmiastowo z naszym całodobowym zautomatyzowanym botem. Szybki, bezpieczny i bezproblemowy handel Murder Mystery 2.",
       "ERRORS": {
-        "TRADE_LOADING_ERROR": "Trade Loading Error",
-        "TRADE_LOADING_ERROR_MESSAGE": "An error occurred while loading the trade page."
+        "TRADE_LOADING_ERROR": "Błąd Ładowania Handlu",
+        "TRADE_LOADING_ERROR_MESSAGE": "Wystąpił błąd podczas ładowania strony handlu."
       },
       "CREATE": {
         "SUCCESS": {
-          "TITLE": "Trade Created",
-          "DESCRIPTION": "Your trade has been created successfully. You can now view it in the trade history."
+          "TITLE": "Handel Utworzony",
+          "DESCRIPTION": "Twój handel został pomyślnie utworzony. Możesz go teraz zobaczyć w historii handlu."
         },
         "ERROR": {
-          "TITLE": "Trade Creation Error",
+          "TITLE": "Błąd Tworzenia Handlu",
           "GENERIC": {
-            "TITLE": "Trade Creation Error",
-            "DESCRIPTION": "An error occurred while creating the trade. Please try again."
+            "TITLE": "Błąd Tworzenia Handlu",
+            "DESCRIPTION": "Wystąpił błąd podczas tworzenia handlu. Spróbuj ponownie."
           }
         },
         "CANCEL": {
           "SUCCESS": {
-            "TITLE": "Trade Cancelled",
-            "DESCRIPTION": "Your trade has been cancelled successfully. You can now view it in the trade history."
+            "TITLE": "Handel Anulowany",
+            "DESCRIPTION": "Twój handel został pomyślnie anulowany. Możesz go teraz zobaczyć w historii handlu."
           },
           "ERROR": {
-            "TITLE": "Trade Cancellation Error",
+            "TITLE": "Błąd Anulowania Handlu",
             "GENERIC": {
-              "TITLE": "Trade Cancellation Error",
-              "DESCRIPTION": "An error occurred while cancelling the trade. Please try again."
+              "TITLE": "Błąd Anulowania Handlu",
+              "DESCRIPTION": "Wystąpił błąd podczas anulowania handlu. Spróbuj ponownie."
             }
           }
         }
       },
       "SEARCH_CARD": {
-        "PLACEHOLDER": "Search for your items..."
+        "PLACEHOLDER": "Szukaj swoich przedmiotów..."
       },
       "CANCEL": {
-        "TITLE": "Cancel Trade",
+        "TITLE": "Anuluj Handel",
         "CONFIRM_CANCELLATION": {
-          "TITLE": "Confirm Cancellation",
-          "DESCRIPTION": "Are you sure you want to cancel your trade?"
+          "TITLE": "Potwierdź Anulowanie",
+          "DESCRIPTION": "Czy na pewno chcesz anulować swój handel?"
         }
       },
       "TRADE_GRID": {
-        "ACTIVE_TRADE_IN_PROGRESS": "Active Trade in Progress",
-        "ACTIVE_TRADE_IN_PROGRESS_DESCRIPTION": "Please finish your current trade before starting a new one.",
-        "NO_ITEMS_FOUND": "No Items Found",
-        "TRY_ADJUSTING_FILTERS": "Try adjusting your filters or search criteria."
+        "ACTIVE_TRADE_IN_PROGRESS": "Aktywny Handel w Toku",
+        "ACTIVE_TRADE_IN_PROGRESS_DESCRIPTION": "Proszę zakończyć bieżący handel przed rozpoczęciem nowego.",
+        "NO_ITEMS_FOUND": "Nie Znaleziono Przedmiotów",
+        "TRY_ADJUSTING_FILTERS": "Spróbuj dostosować filtry lub kryteria wyszukiwania."
       },
       "FILTERS": {
-        "FILTER_RECEIVE_ITEMS": "Filter Receive Items",
-        "FILTER_SEND_ITEMS": "Filter Send Items",
-        "TITLE": "Filter Items",
+        "FILTER_RECEIVE_ITEMS": "Filtruj Przedmioty do Otrzymania",
+        "FILTER_SEND_ITEMS": "Filtruj Przedmioty do Wysłania",
+        "TITLE": "Filtruj Przedmioty",
         "PRICE_SELECTOR": {
-          "TITLE": "Price Selector",
-          "DESCRIPTION": "Select the price range you want to trade for."
+          "TITLE": "Wybór Ceny",
+          "DESCRIPTION": "Wybierz zakres cenowy, za który chcesz handlować."
         }
       },
       "SEND_TRADE": {
         "LOGIN_VIEW": {
-          "TITLE": "Trade Your MM2 Weapons Instantly",
-          "SUBTITLE": "Login to view your MM2 inventory. Select weapons that you want to trade for your dream MM2 items. Choose from thousands of items to receive instantly from our bots inventory."
+          "TITLE": "Handluj Swoimi Broniami MM2 Natychmiast",
+          "SUBTITLE": "Zaloguj się, aby zobaczyć swój ekwipunek MM2. Wybierz broń, którą chcesz wymienić na wymarzone przedmioty MM2. Wybierz spośród tysięcy przedmiotów, które natychmiast otrzymasz z naszego ekwipunku bota."
         },
-        "TITLE": "Your Offer",
-        "SUBTITLE": "Add the items you want to trade from your inventory.",
-        "BODY": "Browse your items on the left to start building your offer.",
-        "MOBILE_EMPTY_STATE": "Add some items to your offer to start trading!"
+        "TITLE": "Twoja Oferta",
+        "SUBTITLE": "Dodaj przedmioty, które chcesz wymienić ze swojego ekwipunku.",
+        "BODY": "Przeglądaj swoje przedmioty po lewej stronie, aby zacząć budować swoją ofertę.",
+        "MOBILE_EMPTY_STATE": "Dodaj kilka przedmiotów do swojej oferty, aby rozpocząć handel!"
       },
       "RECEIVE_TRADE": {
-        "TITLE": "You Receive",
-        "SUBTITLE": "Choose the items you want to receive from our inventory.",
-        "BODY": "Pick your dream MM2 items from the right to complete the trade.",
-        "MOBILE_EMPTY_STATE": "Choose the items you want to receive from us!"
+        "TITLE": "Otrzymujesz",
+        "SUBTITLE": "Wybierz przedmioty, które chcesz otrzymać z naszego ekwipunku.",
+        "BODY": "Wybierz swoje wymarzone przedmioty MM2 po prawej stronie, aby zakończyć handel.",
+        "MOBILE_EMPTY_STATE": "Wybierz przedmioty, które chcesz od nas otrzymać!"
       },
       "TRADE_CALCULATIONS": {
-        "BALANCE_AFTER": "Balance After",
-        "DEPOSIT_NEEDED": "Deposit Needed",
-        "CURRENT_BALANCE": "Current Balance",
-        "AFTER_TRADE": "After Trade",
-        "ADDITIONAL_COINS_NEEDED": "Additional Coins Needed"
+        "BALANCE_AFTER": "Saldo Po",
+        "DEPOSIT_NEEDED": "Wymagany Depozyt",
+        "CURRENT_BALANCE": "Bieżące Saldo",
+        "AFTER_TRADE": "Po Handlu",
+        "ADDITIONAL_COINS_NEEDED": "Dodatkowe Monety Potrzebne"
       },
       "INVENTORY_REQUEST": {
-        "TITLE": "Inventory Request",
+        "TITLE": "Żądanie Ekwipunku",
         "STEP_1": {
-          "TITLE": "Step 1: Find & Join Our Bot",
-          "BODY": "First, you need to find and join our bot in Murder Mystery 2. This is the bot that will scan your inventory and send you the items you want.",
-          "TRADING_BOT_NAME": "Trading Bot",
-          "TRADING_BOT_DESCRIPTION": "Use the button below for a direct link, or find the bot via its profile and join manually.",
-          "TRADING_BOT_LINK": "Join Private Lobby"
+          "TITLE": "Krok 1: Znajdź i Dołącz do Naszego Bota",
+          "BODY": "Najpierw musisz znaleźć i dołączyć do naszego bota w Murder Mystery 2. To bot, który zeskanuje twój ekwipunek i wyśle ci przedmioty, które chcesz.",
+          "TRADING_BOT_NAME": "Bot Handlowy",
+          "TRADING_BOT_DESCRIPTION": "Użyj przycisku poniżej, aby uzyskać bezpośredni link, lub znajdź bota przez jego profil i dołącz ręcznie.",
+          "TRADING_BOT_LINK": "Dołącz do Prywatnego Lobby"
         },
         "STEP_2": {
-          "TITLE": "Step 2: Automatic Scan & Return",
-          "BODY": "Once you've joined, the bot automatically scans your inventory and disconnects you (no trade needed). Return here afterwards.",
-          "BODY_2": "Your inventory should load automatically. If not, click refresh.",
-          "REFRESH_INVENTORY": "Refresh Inventory"
+          "TITLE": "Krok 2: Automatyczne Skanowanie i Powrót",
+          "BODY": "Po dołączeniu bot automatycznie skanuje twój ekwipunek i rozłącza cię (nie jest potrzebny handel). Wróć tutaj później.",
+          "BODY_2": "Twój ekwipunek powinien załadować się automatycznie. Jeśli nie, kliknij odśwież.",
+          "REFRESH_INVENTORY": "Odśwież Ekwipunek"
         },
         "STEP_3": {
-          "TITLE": "Step 3: Receive Your Items",
-          "BODY": "Once the bot has scanned your inventory, you will receive the items you want."
+          "TITLE": "Krok 3: Odbierz Swoje Przedmioty",
+          "BODY": "Gdy bot zeskanuje twój ekwipunek, otrzymasz przedmioty, które chcesz."
         }
       },
       "JOIN_TRADE_LOBBY": {
-        "RECOMMENDED_FOR_13_PLUS_PLAYERS": "Recommended for 13+ Players",
-        "JOIN_VIA_PROFILE_OR_PRIVATE_SERVERS": "Join via the profile or private servers",
-        "ADD_BOT_TO_FRIENDS": "Add {botName} Bot to Friends",
-        "JOIN_PRIVATE_LOBBY": "Join Private Lobby",
-        "TRY_ANOTHER_VERSION": "Try another version",
-        "I_VE_SENT_FRIEND_REQUEST": "I've sent Friend Request",
-        "ENSURE_YOU_ARE_TRADING_WITH_OUR_BOTS": "Ensure you are trading with our bots",
+        "RECOMMENDED_FOR_13_PLUS_PLAYERS": "Zalecane dla graczy 13+",
+        "JOIN_VIA_PROFILE_OR_PRIVATE_SERVERS": "Dołącz przez profil lub prywatne serwery",
+        "ADD_BOT_TO_FRIENDS": "Dodaj Bota {botName} do Znajomych",
+        "JOIN_PRIVATE_LOBBY": "Dołącz do Prywatnego Lobby",
+        "TRY_ANOTHER_VERSION": "Spróbuj innej wersji",
+        "I_VE_SENT_FRIEND_REQUEST": "Wysłałem Zaproszenie do Znajomych",
+        "ENSURE_YOU_ARE_TRADING_WITH_OUR_BOTS": "Upewnij się, że handlujesz z naszymi botami",
         "JOIN_OR_ADD": {
           "LIST": {
-            "1": "Send Friend Request",
-            "2": "Return to this page and click '{friendRequest}'"
+            "1": "Wyślij Zaproszenie do Znajomych",
+            "2": "Wróć na tę stronę i kliknij '{friendRequest}'"
           }
         },
         "VIEW_TRADE": {
-          "TITLE": "Trade Overview",
-          "NO_ITEMS_SELECTED": "No items selected",
-          "CLICK_ON_SECTION_TO_VIEW_ALL_ITEMS": "Click on a section to view all items",
-          "QTY": "Qty"
+          "TITLE": "Przegląd Handlu",
+          "NO_ITEMS_SELECTED": "Nie wybrano przedmiotów",
+          "CLICK_ON_SECTION_TO_VIEW_ALL_ITEMS": "Kliknij na sekcję, aby zobaczyć wszystkie przedmioty",
+          "QTY": "Ilość"
         },
         "MOBILE_TRADE_BOTTOM_NAV": {
-          "VIEW_TRADE": "View Trade",
-          "JOIN_TRADE": "Join Trade",
-          "CANCEL_TRADE": "Cancel Trade",
-          "CANCEL_TRADE_LOADING": "Cancelling..."
+          "VIEW_TRADE": "Zobacz Handel",
+          "JOIN_TRADE": "Dołącz do Handlu",
+          "CANCEL_TRADE": "Anuluj Handel",
+          "CANCEL_TRADE_LOADING": "Anulowanie..."
         },
-        "TITLE": "Send Items",
-        "DESCRIPTION": "We suggest 2 options to deposit. If one option doesn't work, try another one"
+        "TITLE": "Wyślij Przedmioty",
+        "DESCRIPTION": "Sugerujemy 2 opcje depozytu. Jeśli jedna opcja nie działa, spróbuj innej"
+      },
+      "DEFAULT": {
+        "TITLE": "BloxSwaps - Natychmiastowy bot handlowy MM2 - Handel przedmiotami z Murder Mystery 2",
+        "DESC": "Handluj bronią MM2 natychmiast dzięki naszemu zautomatyzowanemu botowi 24/7. Szybki, bezpieczny i bezproblemowy handel w Murder Mystery 2.",
+        "KEYWORDS": "Handel MM2, Murder Mystery 2, handel przedmiotami, BloxSwaps, przedmioty MM2, bot handlowy, broń MM2, boska, chroma, starożytna, vintage",
+        "SITE_NAME": "BloxSwaps",
+        "OG_IMAGE_ALT_SUFFIX": "Główny obraz"
       }
     },
     "FAQ": {
-      "TITLE": "Frequently Asked Questions",
+      "TITLE": "Często Zadawane Pytania",
       "META_TITLE": "BloxSwaps - Często zadawane pytania",
       "META_DESCRIPTION": "Znajdź odpowiedzi na wszystkie pytania dotyczące BloxSwaps - najlepszej platformy handlowej Murder Mystery 2",
       "META_KEYWORDS": "Handel MM2, przedmioty Murder Mystery 2, BloxSwaps FAQ, MM2 Godlys, MM2 Chromas, bezpieczny handel MM2, natychmiastowe transakcje MM2",
@@ -252,29 +262,133 @@
       "DISCORD_SUPPORT_TITLE": "Wciąż masz pytania? Dołącz do naszej społeczności!",
       "DISCORD_SUPPORT_PROMPT": "Uzyskaj pomoc od naszej przyjaznej społeczności i personelu pomocniczego na Discordzie.",
       "DISCORD_SUPPORT_BUTTON": "Dołącz do naszego Discorda"
+    },
+    "NOT_FOUND": {
+      "TITLE": "Nie znaleziono strony",
+      "ERROR_CODE": "Błąd 404",
+      "MESSAGE": "Nie mogliśmy znaleźć strony, której szukasz. Mogła ona zostać przeniesiona lub usunięta.",
+      "RETURN_TO_HOME": "Powrót do strony głównej",
+      "MASCOT_ALT": "404 Maskotka"
+    },
+    "ERROR": {
+      "UNEXPECTED_ERROR_MESSAGE": "Wystąpił nieoczekiwany błąd. Nasz zespół został powiadomiony.",
+      "TRY_AGAIN": "Spróbuj ponownie",
+      "SOMETHING_WENT_WRONG": "Coś poszło nie tak"
+    },
+    "BLOG_POST": {
+      "METADATA": {
+        "POST_NOT_FOUND_TITLE": "Nie znaleziono posta",
+        "POST_NOT_FOUND_DESCRIPTION": "Nie można znaleźć poszukiwanego wpisu na blogu.",
+        "DEFAULT_POST_TITLE": "Wpis na blogu",
+        "DEFAULT_POST_DESCRIPTION": "Przeczytaj ten ekscytujący wpis na blogu."
+      },
+      "BREADCRUMBS": {
+        "HOME": "Strona główna",
+        "BLOG": "Blog",
+        "UNTITLED_CATEGORY": "Kategoria bez tytułu",
+        "UNTITLED_POST": "Post bez tytułu"
+      },
+      "TABLE_OF_CONTENTS": {
+        "TITLE": "Zawartość"
+      },
+      "CONTENT": {
+        "BACK_TO_BLOG": "Powrót do bloga",
+        "DEFAULT_COVER_IMAGE_ALT": "Obraz okładki posta na blogu",
+        "DEFAULT_AUTHOR_IMAGE_ALT": "Autor",
+        "BY_AUTHOR_PREFIX": "Przez",
+        "RECOMMENDED_POSTS_TITLE": "Może Ci się również spodobać",
+        "LATEST_ARTICLES_TITLE": "Najnowsze artykuły",
+        "READ_ARTICLE_LINK": "Przeczytaj artykuł",
+        "ARTICLE_BADGE": "Artykuł",
+        "DEFAULT_RELATED_POST_IMAGE_ALT": "Powiązany obraz postu"
+      },
+      "PREVIEW_MODE": {
+        "TITLE": "Aktywny tryb podglądu",
+        "DESCRIPTION": "Przeglądasz wersję roboczą treści."
+      }
+    },
+    "BLOG_INDEX": {
+      "METADATA": {
+        "DEFAULT_TITLE": "Blog",
+        "DESCRIPTION_PREFIX": "Poznaj nasze najnowsze spostrzeżenia, aktualizacje i historie. Znajdź artykuły na temat",
+        "DESCRIPTION_SUFFIX": "i nie tylko.",
+        "OG_IMAGE_ALT": "Obraz główny bloga"
+      },
+      "BREADCRUMBS": {
+        "HOME": "Strona główna",
+        "BLOG": "Blog"
+      },
+      "HEADINGS": {
+        "MAIN_TITLE_PART_1": "Nasz",
+        "MAIN_TITLE_PART_2": "Blog",
+        "MAIN_SUBTITLE": "Odkryj najnowsze spostrzeżenia, aktualizacje i historie od naszego zespołu",
+        "LATEST_POST_TITLE_PART_1": "Najnowsze",
+        "LATEST_POST_TITLE_PART_2": "Post",
+        "MORE_ARTICLES_TITLE_PART_1": "Więcej",
+        "MORE_ARTICLES_TITLE_PART_2": "Artykuły",
+        "PAGE_ARTICLES_TITLE_PART_1": "Strona",
+        "PAGE_ARTICLES_TITLE_PART_2": "Artykuły"
+      },
+      "NO_POSTS": {
+        "MESSAGE": "W tej chwili nie znaleziono żadnych wpisów na blogu.",
+        "CHECK_BACK": "Wkrótce pojawi się nowa zawartość!"
+      },
+      "PAGINATION": {
+        "PREVIOUS": "Poprzedni",
+        "NEXT": "Następny"
+      },
+      "POST_CARD": {
+        "READ_ARTICLE": "Przeczytaj artykuł",
+        "BY_AUTHOR_PREFIX": "Przez"
+      }
+    },
+    "BLOG_CATEGORY": {
+      "METADATA": {
+        "CATEGORY_NOT_FOUND_TITLE": "Nie znaleziono kategorii",
+        "CATEGORY_NOT_FOUND_DESCRIPTION": "Nie można znaleźć szukanej kategorii.",
+        "TITLE_SUFFIX": "Kategoria Blog",
+        "DESCRIPTION_PREFIX": "Przeglądaj wszystkie posty w"
+      },
+      "BREADCRUMBS": {
+        "HOME": "Strona główna",
+        "BLOG": "Blog",
+        "DEFAULT_CATEGORY_TITLE": "Kategoria"
+      },
+      "HERO": {
+        "DEFAULT_CATEGORY_IMAGE_ALT": "Obraz kategorii"
+      },
+      "POSTS_SECTION": {
+        "TITLE_PREFIX": "Posty w",
+        "DEFAULT_POST_IMAGE_ALT": "Obraz pocztowy",
+        "READ_ARTICLE_LINK": "Przeczytaj artykuł"
+      },
+      "NO_POSTS": {
+        "MESSAGE": "Nie znaleziono żadnych postów w tej kategorii.",
+        "BACK_TO_BLOG_LINK": "Powrót do bloga"
+      }
     }
   },
   "HEADER": {
-    "VIEW_ROBLOX_PROFILE": "View Roblox Profile",
-    "LOGOUT": "Logout",
-    "START_TRADING": "Start Trading"
+    "VIEW_ROBLOX_PROFILE": "Zobacz Profil Roblox",
+    "LOGOUT": "Wyloguj się",
+    "START_TRADING": "Rozpocznij Handel"
   },
   "FOOTER": {
-    "COMPANY_DESCRIPTION": "BloxSwaps is a trusted platform for all your trading needs with secure transactions and exceptional customer support.",
+    "COMPANY_DESCRIPTION": "BloxSwaps to zaufana platforma dla wszystkich Twoich potrzeb handlowych z bezpiecznymi transakcjami i wyjątkową obsługą klienta.",
     "LEGAL_LINKS": {
-      "TERMS_OF_USER": "Terms of Service",
-      "PRIVACY_POLICY": "Privacy Policy",
-      "REFUND_POLICY": "Refund Policy"
+      "TERMS_OF_USER": "Warunki Użytkowania",
+      "PRIVACY_POLICY": "Polityka Prywatności",
+      "REFUND_POLICY": "Polityka Zwrotów"
     },
     "RESOURCES": "Zasoby",
-    "SUPPORT": "Support",
+    "SUPPORT": "Wsparcie",
     "ROUTES": {
       "FAQ": "FAQ",
       "BLOG": "Blog",
       "TRADE": "Handel"
     },
     "SOCIALS": {
-      "TITLE": "Social Media",
+      "TITLE": "Media Społecznościowe",
       "INSTAGRAM": "Instagram",
       "TIKTOK": "TikTok",
       "TWITTER": "X/Twitter",

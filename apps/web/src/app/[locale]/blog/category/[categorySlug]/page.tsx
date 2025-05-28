@@ -4,6 +4,7 @@ import { Blog } from '@web/src/lib/contentful/__generated/sdk';
 import { getContentfulClient } from '@web/src/lib/contentful/contentfulClient';
 import { generateBreadcrumbListSchema } from '@web/src/utils/seo';
 import { Metadata } from 'next';
+import { getTranslations } from 'next-intl/server';
 import Image from 'next/image';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
@@ -62,6 +63,7 @@ export async function generateMetadata({
   searchParams,
 }: CategoryPageProps): Promise<Metadata> {
   const { categorySlug, locale } = await params;
+  const t = await getTranslations({ locale, namespace: 'PAGES.BLOG_CATEGORY.METADATA' });
   const sp = (await searchParams) || {};
   const { preview, secret } = sp;
   const isPreview =
@@ -73,8 +75,8 @@ export async function generateMetadata({
 
   if (!category) {
     return {
-      title: 'Category Not Found',
-      description: 'The category you are looking for could not be found.',
+      title: t('CATEGORY_NOT_FOUND_TITLE'),
+      description: t('CATEGORY_NOT_FOUND_DESCRIPTION'),
       robots: {
         index: false,
         follow: false,
@@ -82,9 +84,9 @@ export async function generateMetadata({
     };
   }
 
-  const title = `${category.title} - Blog Category`;
-  const description = category.description || `Browse all posts in ${category.title}`;
-  const url = `${process.env.NEXT_PUBLIC_SITE_DOMAIN}/${locale === 'en' ? '' : `${locale}/`}blog/category/${categorySlug}`;
+  const title = `${category.title} - ${t('TITLE_SUFFIX')}`;
+  const description = category.description || `${t('DESCRIPTION_PREFIX')} ${category.title}`;
+  const url = `${env.NEXT_PUBLIC_SITE_DOMAIN}/${locale === 'en' ? '' : `${locale}/`}blog/category/${categorySlug}`;
 
   return {
     title,
@@ -100,13 +102,13 @@ export async function generateMetadata({
       title,
       description,
       url,
-      siteName: process.env.NEXT_PUBLIC_SITE_NAME,
+      siteName: env.NEXT_PUBLIC_SITE_NAME,
       type: 'website',
       images: category.featuredImage?.url
         ? [
             {
               url: category.featuredImage.url,
-              alt: title,
+              alt: category.featuredImage.title || category.title || 'Category image',
               width: 1200,
               height: 630,
             },
@@ -118,6 +120,19 @@ export async function generateMetadata({
 
 export default async function CategoryPage({ params, searchParams }: CategoryPageProps) {
   const { categorySlug, locale } = await params;
+  const t = await getTranslations({ locale, namespace: 'PAGES.BLOG_CATEGORY' });
+  const tBreadcrumbs = await getTranslations({
+    locale,
+    namespace: 'PAGES.BLOG_CATEGORY.BREADCRUMBS',
+  });
+  const tHero = await getTranslations({ locale, namespace: 'PAGES.BLOG_CATEGORY.HERO' });
+  const tPostsSection = await getTranslations({
+    locale,
+    namespace: 'PAGES.BLOG_CATEGORY.POSTS_SECTION',
+  });
+  const tNoPosts = await getTranslations({ locale, namespace: 'PAGES.BLOG_CATEGORY.NO_POSTS' });
+  const tPreview = await getTranslations({ locale, namespace: 'PAGES.BLOG_POST.PREVIEW_MODE' });
+
   const sp = (await searchParams) || {};
   const { preview, secret } = sp;
   const isPreview =
@@ -134,9 +149,12 @@ export default async function CategoryPage({ params, searchParams }: CategoryPag
   const posts = await getCategoryPosts(categorySlug, locale, isPreview);
 
   const breadcrumbItems = [
-    { label: 'Home', href: '/' },
-    { label: 'Blog', href: '/blog' },
-    { label: category.title || 'Category', href: `/blog/category/${categorySlug}` },
+    { label: tBreadcrumbs('HOME'), href: '/' },
+    { label: tBreadcrumbs('BLOG'), href: '/blog' },
+    {
+      label: category.title || tBreadcrumbs('DEFAULT_CATEGORY_TITLE'),
+      href: `/blog/category/${categorySlug}`,
+    },
   ];
 
   const breadcrumbSchema = generateBreadcrumbListSchema(breadcrumbItems, locale);
@@ -161,7 +179,11 @@ export default async function CategoryPage({ params, searchParams }: CategoryPag
             <Image
               fill
               priority
-              alt={category.featuredImage.title || category.title || 'Category image'}
+              alt={
+                category.featuredImage.title ||
+                category.title ||
+                tHero('DEFAULT_CATEGORY_IMAGE_ALT')
+              }
               className="object-cover"
               src={category.featuredImage.url}
             />
@@ -184,7 +206,8 @@ export default async function CategoryPage({ params, searchParams }: CategoryPag
 
           <div className="text-2xl font-bold text-white mb-8 pb-2 border-b border-blueGrey/20 mt-8">
             <span>
-              Posts in <span className="text-primary-500">{category.title}</span>
+              {tPostsSection('TITLE_PREFIX')}{' '}
+              <span className="text-primary-500">{category.title}</span>
             </span>
           </div>
 
@@ -202,7 +225,11 @@ export default async function CategoryPage({ params, searchParams }: CategoryPag
                       <div className="relative aspect-square w-full overflow-hidden">
                         <Image
                           fill
-                          alt={post.image.title || post.title || 'Post image'}
+                          alt={
+                            post.image.title ||
+                            post.title ||
+                            tPostsSection('DEFAULT_POST_IMAGE_ALT')
+                          }
                           className="object-cover transition-transform duration-500 group-hover:scale-105"
                           loading="lazy"
                           src={post.image.url}
@@ -239,7 +266,7 @@ export default async function CategoryPage({ params, searchParams }: CategoryPag
                       )}
                       <div className="mt-auto pt-3">
                         <span className="text-primary-500 font-medium group-hover:text-primary-400 transition-all duration-300 flex items-center text-sm">
-                          Read article
+                          {tPostsSection('READ_ARTICLE_LINK')}
                           <svg
                             className="w-3.5 h-3.5 ml-2 transition-transform duration-300 group-hover:translate-x-1"
                             fill="none"
@@ -264,7 +291,7 @@ export default async function CategoryPage({ params, searchParams }: CategoryPag
 
           {posts.length === 0 && (
             <div className="flex flex-col items-center justify-center py-20 bg-blueGrey/5 rounded-xl border border-blueGrey/10">
-              <p className="text-xl text-white/70 mb-4">No posts found in this category.</p>
+              <p className="text-xl text-white/70 mb-4">{tNoPosts('MESSAGE')}</p>
               <Link
                 className="text-primary-400 hover:text-primary-300 transition-colors flex items-center"
                 href={`/${locale === 'en' ? '' : `${locale}/`}blog`}
@@ -277,7 +304,7 @@ export default async function CategoryPage({ params, searchParams }: CategoryPag
                     strokeWidth={2}
                   />
                 </svg>
-                Back to Blog
+                {tNoPosts('BACK_TO_BLOG_LINK')}
               </Link>
             </div>
           )}
@@ -286,8 +313,8 @@ export default async function CategoryPage({ params, searchParams }: CategoryPag
 
       {isPreview && (
         <div className="fixed bottom-4 right-4 p-4 bg-black/90 border border-primary-500 text-white rounded-lg shadow-xl z-50">
-          <p className="font-bold text-sm text-primary-400">Preview Mode Active</p>
-          <p className="text-xs text-white/80">You are viewing draft content.</p>
+          <p className="font-bold text-sm text-primary-400">{tPreview('TITLE')}</p>
+          <p className="text-xs text-white/80">{tPreview('DESCRIPTION')}</p>
         </div>
       )}
     </div>

@@ -22,7 +22,10 @@
     "SEO": {
       "DEFAULT": {
         "TITLE": "BloxSwaps - Мгновенный торговый бот MM2 – Обмен предметами Murder Mystery 2",
-        "DESC": "Обменивайте оружие MM2 мгновенно с нашим круглосуточным автоматическим ботом. Быстрая, безопасная и беззаботная торговля в Murder Mystery 2."
+        "DESC": "Обменивайте оружие MM2 мгновенно с нашим круглосуточным автоматическим ботом. Быстрая, безопасная и беззаботная торговля в Murder Mystery 2.",
+        "KEYWORDS": "MM2 торговля, Murder Mystery 2, торговля предметами, BloxSwaps, предметы MM2, торговый бот, оружие MM2, godly, chroma, ancient, vintage",
+        "SITE_NAME": "BloxSwaps",
+        "OG_IMAGE_ALT_SUFFIX": "Главное изображение"
       }
     },
     "TRADE": {
@@ -176,6 +179,13 @@
         },
         "TITLE": "Отправить предметы",
         "DESCRIPTION": "Мы предлагаем 2 варианта депозита. Если один вариант не работает, попробуйте другой"
+      },
+      "DEFAULT": {
+        "TITLE": "BloxSwaps - мгновенный торговый бот MM2 - торговля предметами из Murder Mystery 2",
+        "DESC": "Мгновенно обменивайте оружие MM2 с помощью нашего круглосуточного автоматического бота. Быстрая, безопасная и беспроблемная торговля оружием Murder Mystery 2.",
+        "KEYWORDS": "MM2 торговля, Murder Mystery 2, торговля предметами, BloxSwaps, предметы MM2, торговый бот, оружие MM2, godly, chroma, ancient, vintage",
+        "SITE_NAME": "BloxSwaps",
+        "OG_IMAGE_ALT_SUFFIX": "Главное изображение"
       }
     },
     "FAQ": {
@@ -252,6 +262,110 @@
       "DISCORD_SUPPORT_TITLE": "У вас все еще есть вопросы? Присоединяйтесь к нашему сообществу!",
       "DISCORD_SUPPORT_PROMPT": "Получите помощь от нашего дружного сообщества и сотрудников службы поддержки в Discord.",
       "DISCORD_SUPPORT_BUTTON": "Присоединяйтесь к нашему Discord"
+    },
+    "NOT_FOUND": {
+      "TITLE": "Страница не найдена",
+      "ERROR_CODE": "404 ошибка",
+      "MESSAGE": "Мы не смогли найти страницу, которую вы искали. Возможно, она была перемещена или удалена.",
+      "RETURN_TO_HOME": "Вернуться на главную",
+      "MASCOT_ALT": "404 Талисман"
+    },
+    "ERROR": {
+      "UNEXPECTED_ERROR_MESSAGE": "Произошла непредвиденная ошибка. Наша команда была уведомлена.",
+      "TRY_AGAIN": "Попробуйте еще раз",
+      "SOMETHING_WENT_WRONG": "Что-то пошло не так"
+    },
+    "BLOG_POST": {
+      "METADATA": {
+        "POST_NOT_FOUND_TITLE": "Сообщение не найдено",
+        "POST_NOT_FOUND_DESCRIPTION": "Искомая запись в блоге не найдена.",
+        "DEFAULT_POST_TITLE": "Запись в блоге",
+        "DEFAULT_POST_DESCRIPTION": "Прочитайте эту интересную статью в блоге."
+      },
+      "BREADCRUMBS": {
+        "HOME": "Главная",
+        "BLOG": "Blog",
+        "UNTITLED_CATEGORY": "Категория без названия",
+        "UNTITLED_POST": "Пост без названия"
+      },
+      "TABLE_OF_CONTENTS": {
+        "TITLE": "Содержание"
+      },
+      "CONTENT": {
+        "BACK_TO_BLOG": "Назад к блогу",
+        "DEFAULT_COVER_IMAGE_ALT": "Изображение обложки статьи в блоге",
+        "DEFAULT_AUTHOR_IMAGE_ALT": "Автор",
+        "BY_AUTHOR_PREFIX": "По ссылке",
+        "RECOMMENDED_POSTS_TITLE": "Вам также может понравиться",
+        "LATEST_ARTICLES_TITLE": "Последние статьи",
+        "READ_ARTICLE_LINK": "Читать статью",
+        "ARTICLE_BADGE": "Статья",
+        "DEFAULT_RELATED_POST_IMAGE_ALT": "Related post image"
+      },
+      "PREVIEW_MODE": {
+        "TITLE": "Режим предварительного просмотра активен",
+        "DESCRIPTION": "Вы просматриваете проект содержания."
+      }
+    },
+    "BLOG_INDEX": {
+      "METADATA": {
+        "DEFAULT_TITLE": "Blog",
+        "DESCRIPTION_PREFIX": "Ознакомьтесь с нашими последними сведениями, обновлениями и историями. Найдите статьи о",
+        "DESCRIPTION_SUFFIX": "и многое другое.",
+        "OG_IMAGE_ALT": "Главное изображение блога"
+      },
+      "BREADCRUMBS": {
+        "HOME": "Главная",
+        "BLOG": "Blog"
+      },
+      "HEADINGS": {
+        "MAIN_TITLE_PART_1": "Наш сайт",
+        "MAIN_TITLE_PART_2": "Blog",
+        "MAIN_SUBTITLE": "Узнайте последние новости, обновления и истории от нашей команды.",
+        "LATEST_POST_TITLE_PART_1": "Последние",
+        "LATEST_POST_TITLE_PART_2": "Пост",
+        "MORE_ARTICLES_TITLE_PART_1": "Подробнее",
+        "MORE_ARTICLES_TITLE_PART_2": "Статьи",
+        "PAGE_ARTICLES_TITLE_PART_1": "Страница",
+        "PAGE_ARTICLES_TITLE_PART_2": "Статьи"
+      },
+      "NO_POSTS": {
+        "MESSAGE": "На данный момент записей в блоге не найдено.",
+        "CHECK_BACK": "Загляните к нам, чтобы увидеть новые материалы!"
+      },
+      "PAGINATION": {
+        "PREVIOUS": "Предыдущий",
+        "NEXT": "Следующий"
+      },
+      "POST_CARD": {
+        "READ_ARTICLE": "Читать статью",
+        "BY_AUTHOR_PREFIX": "По ссылке"
+      }
+    },
+    "BLOG_CATEGORY": {
+      "METADATA": {
+        "CATEGORY_NOT_FOUND_TITLE": "Категория не найдена",
+        "CATEGORY_NOT_FOUND_DESCRIPTION": "Искомая категория не найдена.",
+        "TITLE_SUFFIX": "Категория Блоги",
+        "DESCRIPTION_PREFIX": "Просмотреть все сообщения в"
+      },
+      "BREADCRUMBS": {
+        "HOME": "Главная",
+        "BLOG": "Blog",
+        "DEFAULT_CATEGORY_TITLE": "Категория"
+      },
+      "HERO": {
+        "DEFAULT_CATEGORY_IMAGE_ALT": "Изображение категории"
+      },
+      "POSTS_SECTION": {
+        "TITLE_PREFIX": "Посты в",
+        "DEFAULT_POST_IMAGE_ALT": "Post image",
+        "READ_ARTICLE_LINK": "Читать статью"
+      },
+      "NO_POSTS": {
+        "MESSAGE": "В этой категории не найдено ни одного сообщения.",
+        "BACK_TO_BLOG_LINK": "Назад к блогу"
+      }
     }
   },
   "HEADER": {
