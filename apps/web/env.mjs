@@ -3,7 +3,13 @@ import 'dotenv/config';
 import { z } from 'zod';
 
 export const env = createEnv({
-  server: {},
+  server: {
+    CONTENTFUL_SPACE_ID: z.string(),
+    CONTENTFUL_ACCESS_TOKEN: z.string(),
+    CONTENTFUL_ENVIRONMENT: z.string(),
+    CONTENTFUL_PREVIEW_ACCESS_TOKEN: z.string(),
+    CONTENTFUL_PREVIEW_SECRET: z.string(),
+  },
   client: {
     NEXT_PUBLIC_SITE_NAME: z.string(),
     NEXT_PUBLIC_SITE_TITLE: z.string(),
@@ -29,6 +35,11 @@ export const env = createEnv({
     NEXT_PUBLIC_SITE_TIKTOK: process.env.NEXT_PUBLIC_SITE_TIKTOK,
     NEXT_PUBLIC_API_BASE_URI: process.env.NEXT_PUBLIC_API_BASE_URI,
     NEXT_PUBLIC_GA_MEASUREMENT_ID: process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID,
+    CONTENTFUL_SPACE_ID: process.env.CONTENTFUL_SPACE_ID,
+    CONTENTFUL_ACCESS_TOKEN: process.env.CONTENTFUL_ACCESS_TOKEN,
+    CONTENTFUL_ENVIRONMENT: process.env.CONTENTFUL_ENVIRONMENT,
+    CONTENTFUL_PREVIEW_ACCESS_TOKEN: process.env.CONTENTFUL_PREVIEW_ACCESS_TOKEN,
+    CONTENTFUL_PREVIEW_SECRET: process.env.CONTENTFUL_PREVIEW_SECRET,
   },
 });
 

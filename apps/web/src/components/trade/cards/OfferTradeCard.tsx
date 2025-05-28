@@ -10,6 +10,7 @@ import { SelectableItem, useProductsStore } from '@web/src/stores/products';
 import { useTradeStore } from '@web/src/stores/trade';
 import Decimal from 'decimal.js';
 import { animate, AnimatePresence, motion } from 'framer-motion';
+import { useTranslations } from 'next-intl';
 import Image from 'next/image';
 import React, { useCallback, useEffect, useMemo, useRef } from 'react';
 import { FaTrash } from 'react-icons/fa';
@@ -255,6 +256,7 @@ const EmptyState = React.memo(function EmptyState({
           alt="trade-mascot"
           className="h-[261px] w-[268px] mix-blend-color-dodge object-cover rounded-xl"
           height={261}
+          loading="eager"
           src={isRight ? RightTradeMascot : LeftTradeMascot}
           width={268}
         />
@@ -366,7 +368,7 @@ export default function OfferTradeCard({
   isRight?: boolean;
 }) {
   const { sendTradeActiveTab, setSendTradeActiveTab } = useInventoryStore();
-
+  const t = useTranslations();
   const { activeTrade } = useTradeStore();
   const { siteInventory, userInventory } = useInventoryStore();
 
@@ -454,7 +456,7 @@ export default function OfferTradeCard({
                 onPress={handleClearCart}
               >
                 <FaTrash className="text-sm" />
-                Clear Cart
+                {t('PAGES.TRADE.COMMON.CLEAR_CART')}
               </Button>
             ) : null}
           </AccordionItem>
@@ -464,7 +466,7 @@ export default function OfferTradeCard({
       {React.createElement(SearchCard, {
         activeTab: sendTradeActiveTab,
         isRight,
-        tabs: ['Your skins', 'All skins'],
+        tabs: [t('PAGES.TRADE.COMMON.MY_SKINS'), t('PAGES.TRADE.COMMON.ALL_SKINS')],
         onTabChange: handleTabChange,
       })}
     </div>

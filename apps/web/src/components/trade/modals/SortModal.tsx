@@ -2,6 +2,7 @@ import { Button, Modal, ModalContent } from '@heroui/react';
 import SortModalItem from '@web/src/components/trade/modals/SortModalItem';
 import { SortOption } from '@web/src/stores/products';
 import { ArrowUpNarrowWideIcon } from 'lucide-react';
+import { useTranslations } from 'next-intl';
 
 interface Props {
   onOpenChange: () => void;
@@ -22,6 +23,7 @@ export default function SortModal({
   selectedSortId,
   onSortChange,
 }: Props) {
+  const t = useTranslations();
   return (
     <Modal
       backdrop="opaque"
@@ -57,7 +59,7 @@ export default function SortModal({
           className="gap-1.5 flex justify-center items-center p-4 mt-2 bg-zinc-950 w-full rounded-lg"
           onPress={onClose}
         >
-          <p className="text-white text-sm font-medium  ">Cancel</p>
+          <p className="text-white text-sm font-medium  ">{t('COMMON.CANCEL')}</p>
         </Button>
         {/* </div> */}
       </ModalContent>

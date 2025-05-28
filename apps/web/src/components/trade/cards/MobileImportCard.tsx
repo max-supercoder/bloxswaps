@@ -11,6 +11,7 @@ import Image from 'next/image';
 import { useState } from 'react';
 // eslint-disable-next-line unused-imports/no-unused-imports
 import { BotResponseDto } from '@bloxswaps/dto/dist/dtos/bot/bot-response.dto';
+import { useTranslations } from 'next-intl';
 
 interface IMobileImportCard {
   onClick?: () => void;
@@ -23,6 +24,7 @@ interface IMobileImportCard {
  * @returns MobileImportCard component
  */
 export default function MobileImportCard({ onClick }: IMobileImportCard) {
+  const t = useTranslations();
   const [isModalOpen, setIsModalOpen] = useState(false);
   const { setInventoryRequest } = useInventoryStore();
   const [botInfo, setBotInfo] = useState<BotResponseDto | null>(null);
@@ -101,9 +103,9 @@ export default function MobileImportCard({ onClick }: IMobileImportCard) {
               width={30}
             />
             <p className="text-white text-sm font-medium text-center">
-              Import
-              <br />
-              Inventory
+              {t('PAGES.TRADE.COMMON.IMPORT_INVENTORY', {
+                break: String(true),
+              })}
             </p>
           </div>
         </div>

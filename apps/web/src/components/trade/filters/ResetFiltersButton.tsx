@@ -1,9 +1,11 @@
 import { Button } from '@heroui/react';
 import { useProductsStore } from '@web/src/stores/products';
 import { RefreshCcw } from 'lucide-react';
+import { useTranslations } from 'next-intl';
 
 const ResetFiltersButton = () => {
   const { resetFilters } = useProductsStore();
+  const t = useTranslations();
 
   return (
     <Button
@@ -11,7 +13,7 @@ const ResetFiltersButton = () => {
       onPress={() => resetFilters()}
     >
       <RefreshCcw size={14} />
-      Reset Filters
+      {t('PAGES.TRADE.COMMON.RESET_FILTERS')}
     </Button>
   );
 };

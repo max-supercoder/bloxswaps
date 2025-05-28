@@ -1,0 +1,48 @@
+# src/lib/contentful/queries/GetBlogPostsByCategory.graphql
+query GetBlogPostsByCategory(
+  $categorySlug: String!
+  $preview: Boolean
+  $limit: Int
+  $skip: Int
+  $locale: String
+) {
+  categoryCollection(where: { slug: $categorySlug, locale: $locale }, limit: 1, preview: $preview) {
+    items {
+      sys {
+        id
+      }
+      title
+      slug
+      locale
+      linkedFrom {
+        entryCollection(preview: $preview, limit: $limit, skip: $skip) {
+          items {
+            ... on Blog {
+              sys {
+                id
+                firstPublishedAt
+              }
+              title
+              slug
+              description
+              locale
+              image {
+                url
+                title
+                width
+                height
+              }
+              category {
+                ... on Category {
+                  title
+                  slug
+                  locale
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

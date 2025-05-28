@@ -1,6 +1,7 @@
 import { Accordion, AccordionItem, cn, Divider, Input, Slider } from '@heroui/react';
 import Coin from '@web/src/components/ui/icons/svgs/coin.svg';
 import { useProductsStore } from '@web/src/stores/products';
+import { useTranslations } from 'next-intl';
 import { ChangeEvent, useCallback, useEffect, useRef, useState } from 'react';
 import AnimatedImage from '../../ui/common/AnimatedImage';
 
@@ -10,6 +11,7 @@ interface PriceSelectorProps {
 }
 
 export default function PriceSelector({ highestPrice, isRight = false }: PriceSelectorProps) {
+  const t = useTranslations();
   // Local state for UI control, initialized simply
   const [value, setValue] = useState<number[]>([0, highestPrice]);
 
@@ -172,7 +174,7 @@ export default function PriceSelector({ highestPrice, isRight = false }: PriceSe
           title: 'text-white text-[14px] font-semibold ',
           base: 'py-2.5 mt-5 w-full !bg-dark-blue-two !shadow-custom-light rounded-md px-4',
         }}
-        title="Price:"
+        title={t('PAGES.TRADE.FILTERS.PRICE_SELECTOR.TITLE')}
       >
         <div className="mt-2.5 flex gap-2 items-center w-full justify-between max-w-full">
           <Input

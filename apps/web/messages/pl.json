@@ -1,0 +1,399 @@
+{
+  "COMMON": {
+    "MENU": "Menu",
+    "CLOSE": "Zamknij",
+    "NAVIGATION": "Nawigacja",
+    "RETURN_TO_HOME": "Powrót do strony głównej",
+    "SIGN_IN_VIA_ROBLOX": "Zaloguj się przez Roblox",
+    "ITEM": "{count, plural, =0 {Brak przedmiotów} one {1 przedmiot} other {# przedmioty}}",
+    "KEEP": "Zachowaj",
+    "NEXT": "Dalej",
+    "RESET": "Zresetuj",
+    "CANCEL": "Anuluj",
+    "HOW_IT_WORKS": "Jak to działa",
+    "CLICK": "Kliknij"
+  },
+  "NAV": {
+    "TRADE": "Handel",
+    "FAQ": "FAQ",
+    "FREE_GODLY": "Darmowy Godly"
+  },
+  "PAGES": {
+    "SEO": {
+      "DEFAULT": {
+        "TITLE": "BloxSwaps - Natychmiastowy Bot Handlowy MM2 – Wymieniaj Przedmioty Murder Mystery 2",
+        "DESC": "Wymieniaj broń MM2 natychmiastowo z naszym całodobowym zautomatyzowanym botem. Szybki, bezpieczny i bezproblemowy handel Murder Mystery 2.",
+        "KEYWORDS": "Handel MM2, Murder Mystery 2, handel przedmiotami, BloxSwaps, przedmioty MM2, bot handlowy, broń MM2, boska, chroma, starożytna, vintage",
+        "SITE_NAME": "BloxSwaps",
+        "OG_IMAGE_ALT_SUFFIX": "Główny obraz"
+      }
+    },
+    "TRADE": {
+      "SEO": {
+        "TITLE": "BloxSwaps - Natychmiastowy Bot Handlowy MM2 – Wymieniaj Przedmioty Murder Mystery 2",
+        "DESCRIPTION": "Wymieniaj broń MM2 natychmiastowo z naszym całodobowym zautomatyzowanym botem. Szybki, bezpieczny i bezproblemowy handel Murder Mystery 2."
+      },
+      "COMMON": {
+        "YOUR_OFFER": "Twoja Oferta",
+        "YOU_RECEIVE": "Otrzymujesz",
+        "YOU_PROVIDE": "Dostarczasz",
+        "SEND": "Wyślij",
+        "RECEIVE": "Odbierz",
+        "MY_SKINS": "Moje Skórki",
+        "ALL_SKINS": "Wszystkie Skórki",
+        "RESET_FILTERS": "Zresetuj Filtry",
+        "REMOVE": "Usuń",
+        "CART": "Koszyk",
+        "IMPORT_INVENTORY": "Importuj{break, select, true {<br/>} other {}} Ekwipunek",
+        "OVERSTOCK": "Nadmiar",
+        "CLEAR_CART": "Wyczyść Koszyk",
+        "START_TRADE": "Rozpocznij Handel",
+        "NET_ITEMS_VALUE": "{abbreviated, select, true {Netto:} other {Wartość Netto Przedmiotów}}",
+        "IN_CART": "W Koszyku"
+      },
+      "META_TITLE": "BloxSwaps - Natychmiastowy Bot Handlowy MM2 – Wymieniaj Przedmioty Murder Mystery 2",
+      "META_DESCRIPTION": "Wymieniaj broń MM2 natychmiastowo z naszym całodobowym zautomatyzowanym botem. Szybki, bezpieczny i bezproblemowy handel Murder Mystery 2.",
+      "ERRORS": {
+        "TRADE_LOADING_ERROR": "Błąd Ładowania Handlu",
+        "TRADE_LOADING_ERROR_MESSAGE": "Wystąpił błąd podczas ładowania strony handlu."
+      },
+      "CREATE": {
+        "SUCCESS": {
+          "TITLE": "Handel Utworzony",
+          "DESCRIPTION": "Twój handel został pomyślnie utworzony. Możesz go teraz zobaczyć w historii handlu."
+        },
+        "ERROR": {
+          "TITLE": "Błąd Tworzenia Handlu",
+          "GENERIC": {
+            "TITLE": "Błąd Tworzenia Handlu",
+            "DESCRIPTION": "Wystąpił błąd podczas tworzenia handlu. Spróbuj ponownie."
+          }
+        },
+        "CANCEL": {
+          "SUCCESS": {
+            "TITLE": "Handel Anulowany",
+            "DESCRIPTION": "Twój handel został pomyślnie anulowany. Możesz go teraz zobaczyć w historii handlu."
+          },
+          "ERROR": {
+            "TITLE": "Błąd Anulowania Handlu",
+            "GENERIC": {
+              "TITLE": "Błąd Anulowania Handlu",
+              "DESCRIPTION": "Wystąpił błąd podczas anulowania handlu. Spróbuj ponownie."
+            }
+          }
+        }
+      },
+      "SEARCH_CARD": {
+        "PLACEHOLDER": "Szukaj swoich przedmiotów..."
+      },
+      "CANCEL": {
+        "TITLE": "Anuluj Handel",
+        "CONFIRM_CANCELLATION": {
+          "TITLE": "Potwierdź Anulowanie",
+          "DESCRIPTION": "Czy na pewno chcesz anulować swój handel?"
+        }
+      },
+      "TRADE_GRID": {
+        "ACTIVE_TRADE_IN_PROGRESS": "Aktywny Handel w Toku",
+        "ACTIVE_TRADE_IN_PROGRESS_DESCRIPTION": "Proszę zakończyć bieżący handel przed rozpoczęciem nowego.",
+        "NO_ITEMS_FOUND": "Nie Znaleziono Przedmiotów",
+        "TRY_ADJUSTING_FILTERS": "Spróbuj dostosować filtry lub kryteria wyszukiwania."
+      },
+      "FILTERS": {
+        "FILTER_RECEIVE_ITEMS": "Filtruj Przedmioty do Otrzymania",
+        "FILTER_SEND_ITEMS": "Filtruj Przedmioty do Wysłania",
+        "TITLE": "Filtruj Przedmioty",
+        "PRICE_SELECTOR": {
+          "TITLE": "Wybór Ceny",
+          "DESCRIPTION": "Wybierz zakres cenowy, za który chcesz handlować."
+        }
+      },
+      "SEND_TRADE": {
+        "LOGIN_VIEW": {
+          "TITLE": "Handluj Swoimi Broniami MM2 Natychmiast",
+          "SUBTITLE": "Zaloguj się, aby zobaczyć swój ekwipunek MM2. Wybierz broń, którą chcesz wymienić na wymarzone przedmioty MM2. Wybierz spośród tysięcy przedmiotów, które natychmiast otrzymasz z naszego ekwipunku bota."
+        },
+        "TITLE": "Twoja Oferta",
+        "SUBTITLE": "Dodaj przedmioty, które chcesz wymienić ze swojego ekwipunku.",
+        "BODY": "Przeglądaj swoje przedmioty po lewej stronie, aby zacząć budować swoją ofertę.",
+        "MOBILE_EMPTY_STATE": "Dodaj kilka przedmiotów do swojej oferty, aby rozpocząć handel!"
+      },
+      "RECEIVE_TRADE": {
+        "TITLE": "Otrzymujesz",
+        "SUBTITLE": "Wybierz przedmioty, które chcesz otrzymać z naszego ekwipunku.",
+        "BODY": "Wybierz swoje wymarzone przedmioty MM2 po prawej stronie, aby zakończyć handel.",
+        "MOBILE_EMPTY_STATE": "Wybierz przedmioty, które chcesz od nas otrzymać!"
+      },
+      "TRADE_CALCULATIONS": {
+        "BALANCE_AFTER": "Saldo Po",
+        "DEPOSIT_NEEDED": "Wymagany Depozyt",
+        "CURRENT_BALANCE": "Bieżące Saldo",
+        "AFTER_TRADE": "Po Handlu",
+        "ADDITIONAL_COINS_NEEDED": "Dodatkowe Monety Potrzebne"
+      },
+      "INVENTORY_REQUEST": {
+        "TITLE": "Żądanie Ekwipunku",
+        "STEP_1": {
+          "TITLE": "Krok 1: Znajdź i Dołącz do Naszego Bota",
+          "BODY": "Najpierw musisz znaleźć i dołączyć do naszego bota w Murder Mystery 2. To bot, który zeskanuje twój ekwipunek i wyśle ci przedmioty, które chcesz.",
+          "TRADING_BOT_NAME": "Bot Handlowy",
+          "TRADING_BOT_DESCRIPTION": "Użyj przycisku poniżej, aby uzyskać bezpośredni link, lub znajdź bota przez jego profil i dołącz ręcznie.",
+          "TRADING_BOT_LINK": "Dołącz do Prywatnego Lobby"
+        },
+        "STEP_2": {
+          "TITLE": "Krok 2: Automatyczne Skanowanie i Powrót",
+          "BODY": "Po dołączeniu bot automatycznie skanuje twój ekwipunek i rozłącza cię (nie jest potrzebny handel). Wróć tutaj później.",
+          "BODY_2": "Twój ekwipunek powinien załadować się automatycznie. Jeśli nie, kliknij odśwież.",
+          "REFRESH_INVENTORY": "Odśwież Ekwipunek"
+        },
+        "STEP_3": {
+          "TITLE": "Krok 3: Odbierz Swoje Przedmioty",
+          "BODY": "Gdy bot zeskanuje twój ekwipunek, otrzymasz przedmioty, które chcesz."
+        }
+      },
+      "JOIN_TRADE_LOBBY": {
+        "RECOMMENDED_FOR_13_PLUS_PLAYERS": "Zalecane dla graczy 13+",
+        "JOIN_VIA_PROFILE_OR_PRIVATE_SERVERS": "Dołącz przez profil lub prywatne serwery",
+        "ADD_BOT_TO_FRIENDS": "Dodaj Bota {botName} do Znajomych",
+        "JOIN_PRIVATE_LOBBY": "Dołącz do Prywatnego Lobby",
+        "TRY_ANOTHER_VERSION": "Spróbuj innej wersji",
+        "I_VE_SENT_FRIEND_REQUEST": "Wysłałem Zaproszenie do Znajomych",
+        "ENSURE_YOU_ARE_TRADING_WITH_OUR_BOTS": "Upewnij się, że handlujesz z naszymi botami",
+        "JOIN_OR_ADD": {
+          "LIST": {
+            "1": "Wyślij Zaproszenie do Znajomych",
+            "2": "Wróć na tę stronę i kliknij '{friendRequest}'"
+          }
+        },
+        "VIEW_TRADE": {
+          "TITLE": "Przegląd Handlu",
+          "NO_ITEMS_SELECTED": "Nie wybrano przedmiotów",
+          "CLICK_ON_SECTION_TO_VIEW_ALL_ITEMS": "Kliknij na sekcję, aby zobaczyć wszystkie przedmioty",
+          "QTY": "Ilość"
+        },
+        "MOBILE_TRADE_BOTTOM_NAV": {
+          "VIEW_TRADE": "Zobacz Handel",
+          "JOIN_TRADE": "Dołącz do Handlu",
+          "CANCEL_TRADE": "Anuluj Handel",
+          "CANCEL_TRADE_LOADING": "Anulowanie..."
+        },
+        "TITLE": "Wyślij Przedmioty",
+        "DESCRIPTION": "Sugerujemy 2 opcje depozytu. Jeśli jedna opcja nie działa, spróbuj innej"
+      },
+      "DEFAULT": {
+        "TITLE": "BloxSwaps - Natychmiastowy bot handlowy MM2 - Handel przedmiotami z Murder Mystery 2",
+        "DESC": "Handluj bronią MM2 natychmiast dzięki naszemu zautomatyzowanemu botowi 24/7. Szybki, bezpieczny i bezproblemowy handel w Murder Mystery 2.",
+        "KEYWORDS": "Handel MM2, Murder Mystery 2, handel przedmiotami, BloxSwaps, przedmioty MM2, bot handlowy, broń MM2, boska, chroma, starożytna, vintage",
+        "SITE_NAME": "BloxSwaps",
+        "OG_IMAGE_ALT_SUFFIX": "Główny obraz"
+      }
+    },
+    "FAQ": {
+      "TITLE": "Często Zadawane Pytania",
+      "META_TITLE": "BloxSwaps - Często zadawane pytania",
+      "META_DESCRIPTION": "Znajdź odpowiedzi na wszystkie pytania dotyczące BloxSwaps - najlepszej platformy handlowej Murder Mystery 2",
+      "META_KEYWORDS": "Handel MM2, przedmioty Murder Mystery 2, BloxSwaps FAQ, MM2 Godlys, MM2 Chromas, bezpieczny handel MM2, natychmiastowe transakcje MM2",
+      "QUESTIONS": {
+        "Q1": "Czym jest BloxSwaps?",
+        "A1": "Bloxswaps to najlepsza platforma handlowa <b> Murder Mystery 2 (MM2)</b>. Jeśli szukasz szybkiego, bezpiecznego i bezproblemowego sposobu na wymianę przedmiotów z MM2 na inne, które wolisz, BloxSwaps zapewni Ci ochronę. Z łatwością wymieniaj niechciane noże i pistolety i ulepszaj je do wymarzonego <b>godly</b>, zachowując bezpieczeństwo przed oszustwami. Sprawdźmy, co sprawia, że BloxSwaps jest najlepszym wyborem dla społeczności <b>MM2</b>. <br/> BloxSwaps to platforma, na której gracze <b>Murder Mystery 2</b> mogą natychmiast wymieniać swoje przedmioty w grze na inne, których pragną. Niezależnie od tego, czy polujesz na boski nóż, czy chcesz wymienić rzadką broń, BloxSwaps zapewnia płynne i bezpieczne rozwiązanie dla Twoich potrzeb handlowych. Nasza platforma jest dostosowana do <b>MM2</b>, zapewniając szybkie transakcje z pełną przejrzystością i bezpieczeństwem.",
+        "Q2": "Jak handlować w Murder Mystery 2",
+        "A2": "Handel w Murder Mystery 2 jest jednym z kluczowych sposobów na zbieranie rzadkich i cennych przedmiotów. Aby handlować z innymi graczami: <br/> <ol type=\"1\"> <li>Otwórz grę MM2 na Roblox.</li> <li>Znajdź gracza, z którym chcesz handlować.</li> <li>Kliknij na jego profil i wybierz opcję handlu.</li> <li>Obydwaj gracze mogą oferować przedmioty, a po uzgodnieniu handel zostaje zakończony.</li></ol> <br/>Chociaż handel w MM2 może być ekscytujący, znalezienie godnych zaufania graczy i dobrych ofert nie zawsze jest łatwe. W tym miejscu z pomocą przychodzi <b>BloxSwaps</b>!",
+        "Q3": "Jak korzystać z BloxSwaps?",
+        "A3": "Korzystanie z BloxSwaps jest proste, szybkie i wydajne. Oto przewodnik krok po kroku, jak zacząć: <ol type='1'><li><b>Zaloguj się:</b> Zacznij od zalogowania się, możesz to zrobić za pośrednictwem Roblox / Google lub tworząc własne konto! </li> <li><b>Wybierz przedmioty:</b> Wybierz przedmioty ze swojego ekwipunku, którymi chcesz handlować w sekcji \"Twoja oferta\".</li> <li><b>Przeglądaj nasz inwentarz:</b> Przeglądaj sekcję \"Otrzymujesz\", która wyświetla ogromny inwentarz Bloxswaps z każdym dostępnym przedmiotem, z pewnością będziemy mieć przedmioty, których pragniesz! </li> <li><b>Natychmiastowa wymiana:</b> Po znalezieniu idealnej wymiany, potwierdź wymianę, dodaj bota jako znajomego, dołącz do lobby i natychmiast zakończ wymianę.</li></ol><br/>To takie proste! Koniec z niekończącym się czekaniem lub szukaniem godnych zaufania partnerów handlowych.",
+        "Q4": "Czy BloxSwaps jest legalny?",
+        "A4": "Tak, BloxSwaps jest w 100% legalny i zaufały mu tysiące graczy MM2. Nasz bezpieczny system zapewnia, że każda transakcja jest uczciwa, a wszystkie strony natychmiast otrzymują swoje przedmioty. Priorytetem jest dla nas bezpieczeństwo przedmiotów i kont, dzięki czemu wszystkie transakcje odbywają się bez ryzyka. <br/> W BloxSwaps egzekwujemy również środki zapobiegające oszustwom, zapewniając przejrzystość każdej transakcji. Dzięki naszej platformie możesz handlować bez obaw, wiedząc, że Twoje przedmioty są w bezpiecznych rękach.",
+        "Q5": "Jakimi przedmiotami mogę handlować na BloxSwaps?",
+        "A5": "BloxSwaps specjalizuje się w przedmiotach z gry Murder Mystery 2 (MM2). Możesz handlować szeroką gamą przedmiotów MM2, w tym Godlys, Chromas, Ancients, Vintages i nie tylko. Nasza platforma utrzymuje kompleksowy spis rzadkich i poszukiwanych przedmiotów, dzięki czemu łatwo jest znaleźć dokładnie to, czego szukasz.",
+        "Q6": "W jaki sposób BloxSwaps zapewnia bezpieczeństwo handlu?",
+        "A6": "BloxSwaps wdraża wiele warstw zabezpieczeń, aby zapewnić bezpieczne transakcje. Nasz system wykorzystuje bezpieczne metody uwierzytelniania, przejrzyste procesy transakcyjne i weryfikację w czasie rzeczywistym. Każda transakcja jest monitorowana w celu zapobiegania oszustwom, a nasz system transakcyjny jest zaprojektowany tak, aby realizować transakcje tylko wtedy, gdy obie strony wypełniają swoją część umowy.",
+        "Q7": "Co się stanie, jeśli transakcja zakończy się niepowodzeniem?",
+        "A7": "W rzadkich przypadkach, gdy handel nie powiedzie się z powodu problemów technicznych, BloxSwaps gwarantuje, że nie stracisz swoich przedmiotów. Nasz system automatycznie zwraca przedmioty do ich właścicieli, jeśli transakcja nie może zostać zakończona. Ponadto nasz zespół obsługi klienta jest dostępny, aby pomóc we wszelkich kwestiach związanych z handlem i szybko rozwiąże wszelkie problemy.",
+        "Q8": "Jak wyceniane są przedmioty MM2 na BloxSwaps?",
+        "A8": "BloxSwaps wycenia przedmioty MM2 na podstawie rzadkości, popytu i trendów rynkowych. Nasz system wyceny jest regularnie aktualizowany w celu odzwierciedlenia aktualnych wartości rynkowych, dzięki czemu zawsze otrzymujesz uczciwe oferty handlowe. W przypadku przedmiotów specjalnych, takich jak Godlys i Chromas, bierzemy pod uwagę dodatkowe czynniki, takie jak wiek, ograniczona dostępność i popyt kolekcjonerski.",
+        "Q9": "Czy na BloxSwaps mogę znaleźć przedmioty z limitowanej edycji MM2?",
+        "A9": "Tak, BloxSwaps często oferuje limitowane edycje i ekskluzywne przedmioty MM2 dostępne w handlu. Obejmują one sezonowe boskie przedmioty z wydarzeń Halloween i Bożego Narodzenia, a także inne rzadkie przedmioty promocyjne. Nasze zasoby są stale aktualizowane, gdy nowe przedmioty stają się dostępne lub gdy użytkownicy dodają swoje rzadkie znaleziska do puli handlowej.",
+        "Q10": "Jak działa BloxSwaps?",
+        "A10": "BloxSwaps umożliwia natychmiastową wymianę posiadanych przedmiotów z MM2 na wymarzone przedmioty z naszego OGROMNEGO magazynu na miejscu. Po prostu wybierz swoje przedmioty z Murder Mystery 2, przejrzyj dostępne zasoby i zainicjuj wymianę. Proces jest łatwy, bezpieczny i natychmiastowy!",
+        "Q11": "Czy za handel pobierana jest opłata?",
+        "A11": "BloxSwaps działa jak zwykły handlarz MM2, co oznacza, że kupuje i sprzedaje przedmioty. Opłaty różnią się w zależności od przedmiotu, biorąc pod uwagę podaż i popyt. Ceny na Bloxswaps są ostateczne i natychmiastowe, zapewniając oszczędność czasu i uczciwe doświadczenie handlowe! Niewielkie opłaty pokrywają koszty operacyjne, które pomagają utrzymać bezpieczeństwo i wydajność platformy.",
+        "Q12": "Jakimi przedmiotami mogę handlować na BloxSwaps?",
+        "A12": "BloxSwaps umożliwia wymianę każdego przedmiotu z Murder Mystery 2, od commonów po ulubione boskie przedmioty! BloxSwaps ma tysiące przedmiotów w magazynie, dzięki czemu każdy może znaleźć swój wymarzony przedmiot!",
+        "Q13": "Dlaczego moje przedmioty znajdują się w Overstock?",
+        "A13": "Podczas gdy Bloxswaps chwali się zakupem każdego pojedynczego przedmiotu MM2, nie oznacza to, że kupujemy nieograniczone zapasy. Overstock zmienia się w zależności od rozwoju strony, a także czynników podaży i popytu. Overstock gwarantuje, że gdy mamy określoną ilość konkretnego przedmiotu, nie kupimy więcej, dopóki nie sprzedamy go z naszego magazynu. Gwarantuje to, że mamy każdy przedmiot w magazynie, a nasze zapasy nie są wypełnione przedmiotami, których nikt nie chce.",
+        "Q14": "Jak długo trwa sfinalizowanie transakcji?",
+        "A14": "Transakcje są realizowane natychmiastowo. Po prostu wybierz swoje przedmioty MM2 na Bloxswaps lub zaimportuj swój ekwipunek (pokaże to twoje przedmioty na miejscu, oszczędzając czas na ich indywidualne wyszukiwanie). Następnie wybierz przedmioty, którymi chcesz handlować i wybierz swój wymarzony przedmiot z ekwipunku na stronie. Potwierdź transakcję, dołącz do lobby i odbierz swoje przedmioty!",
+        "Q15": "Czy twoje zasoby są bezpieczne na Bloxswaps?",
+        "A15": "Tak, twój ekwipunek jest bezpieczny na Bloxswaps, ponieważ nigdy nie przechowujemy twoich przedmiotów! Nigdy też nie wymagamy podania informacji o koncie Roblox! Jeśli ktoś prosi Cię o zmianę opisu profilu Roblox, NIE rób tego!",
+        "Q16": "Dlaczego nie mogę dołączyć do Lobby?",
+        "A16": "Możesz zauważyć, że podczas inicjowania transakcji masz dwie opcje. Dołącz do lobby. Dodaj Bota jako znajomego. Pierwsza opcja jest zdecydowanie najłatwiejsza, ponieważ wystarczy jedno kliknięcie przycisku i jesteś w lobby! Może jednak pojawić się błąd \"Nie masz uprawnień do dołączenia\". Jeśli tak się stanie, oznacza to, że Twoje konto nie ma ukończonych 13 lat. Aby rozwiązać ten problem, po prostu wybierz drugą opcję, w której wysyłasz botowi zaproszenie do znajomych. Gdy bot doda cię z powrotem, po prostu dołącz do lobby z profilu i dokończ handel!",
+        "Q17": "Czy Bloxswaps to oszustwo?",
+        "A17": "Nie! Bloxswaps nie jest oszustwem, a wielu twórców treści promuje go jako bezpieczny sposób na handel przedmiotami MM2. Nigdy nie wymagamy dostępu do konta Roblox; jesteśmy po prostu platformą handlową. Ponadto wszystkie ceny są jasno określone na stronie internetowej, nie ma żadnych ukrytych opłat!",
+        "Q18": "Czy mogę zwrócić pieniądze za transakcję?",
+        "A18": "Niestety nie można cofnąć transakcji po jej zakończeniu. Dzieje się tak dlatego, że gdy tylko przekażesz nam przedmiot, zostanie on wystawiony na sprzedaż i będzie dostępny dla kogoś innego. Uniemożliwia to odwrócenie transakcji. Przed dokonaniem transakcji upewnij się, że jesteś zadowolony z przedmiotów, które otrzymasz!",
+        "Q19": "Dlaczego bot nie handluje mną?",
+        "A19": "Jeśli bot nie handluje, może to wynikać z kilku powodów. Przede wszystkim należy sprawdzić, czy bot rozmawia na czacie. Jeśli mówi i rozmawia z innymi graczami, oznacza to, że bot działa. Powodem, dla którego nie handluje, może być to, że: Inni gracze są w kolejce do handlu przed tobą, więc musisz uzbroić się w cierpliwość. Spróbuj wyjść i ponownie dołączyć do lobby. Anuluj transakcję na stronie i spróbuj ponownie. Jeśli bot stoi bezczynnie w lobby i nie odzywa się na czacie, oznacza to, że wystąpił problem z botem. Powiadom \"Wsparcie\" na serwerze Discord, aby jak najszybciej go naprawić.",
+        "Q20": "Dlaczego bota nie ma w lobby?",
+        "A20": "Jeśli bota nie ma w lobby, może to być spowodowane jego ponownym uruchomieniem. Po kilku minutach, jeśli nadal nie dołączył, skontaktuj się z pomocą techniczną na Discordzie, abyśmy mogli jak najszybciej to naprawić!",
+        "Q21": "Dlaczego produktów nie ma w magazynie?",
+        "A21": "W Bloxswaps staramy się utrzymywać każdy przedmiot w magazynie, jednak jeśli przedmiot jest stale niedostępny, może to być spowodowane koniecznością dostosowania niektórych cen. Zapewniamy, że z niecierpliwością będziemy czekać, aż Twoje ulubione produkty pojawią się w magazynie!",
+        "Q22": "Dlaczego bot mnie nie dodaje?",
+        "A22": "Konieczne może być odświeżenie strony, aby sprawdzić, czy bot ponownie Cię dodał. Ponowne dodanie powinno być natychmiastowe, więc jeśli tak nie jest, będzie to problem po naszej stronie i być może będziesz musiał spróbować później. W miarę rozwoju możemy potrzebować aktualizacji naszych usług, aby wspierać rosnącą bazę użytkowników, co rozwiąże te problemy.",
+        "Q23": "Dlaczego bot mnie blokuje?",
+        "A23": "Po zakończeniu transakcji / wygaśnięciu transakcji użytkownik zostaje zablokowany. Blokada pozwala nam wyrzucić użytkownika z serwera, aby zwolnić miejsce dla innych użytkowników. Nie martw się jednak, zostaniesz natychmiast odblokowany, abyś mógł dalej korzystać z witryny.",
+        "Q24": "Nie otrzymałem salda witryny",
+        "A24": "Jeśli nie otrzymałeś salda strony, odśwież stronę i poczekaj kilka minut. Jeśli minie trochę czasu, a saldo nadal się nie pojawi, skontaktuj się z pomocą techniczną na Discordzie.",
+        "Q25": "Jak sprawdzić limity zapasów dla określonych produktów?",
+        "A25": "Jeśli chcesz sprawdzić, ile przedmiotów możesz nam sprzedać, przejdź do zakładki \"Wszystkie skórki\" i wprowadź interesujący Cię przedmiot. Spowoduje to wyświetlenie informacji o limicie zapasów dla danego przedmiotu, ponieważ po osiągnięciu limitu nie będzie można dodawać więcej tego konkretnego przedmiotu."
+      },
+      "HERO_SUBTITLE": "Znajdź odpowiedzi na wszystkie pytania dotyczące BloxSwaps - najlepszej platformy handlowej Murder Mystery 2",
+      "SEARCH_PLACEHOLDER": "Szukaj pytań...",
+      "CLEAR_SEARCH_BUTTON_TEXT": "Wyczyść wyszukiwanie",
+      "CHIP_TEXT": "FAQ",
+      "CATEGORY_GENERAL": "Ogólne",
+      "CATEGORY_TRADING": "Handel",
+      "CATEGORY_SECURITY": "Bezpieczeństwo",
+      "CATEGORY_ITEMS": "Elementy MM2",
+      "CATEGORY_BOT": "Bot",
+      "ALL_QUESTIONS_TITLE": "Wszystkie pytania",
+      "BROWSE_BY_CATEGORY": "Przeglądaj wszystkie często zadawane pytania według kategorii",
+      "SEARCH_RESULTS_TITLE": "Wyniki wyszukiwania",
+      "SEARCH_RESULTS_COUNT": "Znaleziono {count} {liczba, liczba mnoga, jeden {wynik} inne {wyniki}} dla \"{searchTerm}\".",
+      "NO_RESULTS_FOUND": "Nie znaleziono pytań pasujących do wyszukiwania.",
+      "DISCORD_SUPPORT_TITLE": "Wciąż masz pytania? Dołącz do naszej społeczności!",
+      "DISCORD_SUPPORT_PROMPT": "Uzyskaj pomoc od naszej przyjaznej społeczności i personelu pomocniczego na Discordzie.",
+      "DISCORD_SUPPORT_BUTTON": "Dołącz do naszego Discorda"
+    },
+    "NOT_FOUND": {
+      "TITLE": "Nie znaleziono strony",
+      "ERROR_CODE": "Błąd 404",
+      "MESSAGE": "Nie mogliśmy znaleźć strony, której szukasz. Mogła ona zostać przeniesiona lub usunięta.",
+      "RETURN_TO_HOME": "Powrót do strony głównej",
+      "MASCOT_ALT": "404 Maskotka"
+    },
+    "ERROR": {
+      "UNEXPECTED_ERROR_MESSAGE": "Wystąpił nieoczekiwany błąd. Nasz zespół został powiadomiony.",
+      "TRY_AGAIN": "Spróbuj ponownie",
+      "SOMETHING_WENT_WRONG": "Coś poszło nie tak"
+    },
+    "BLOG_POST": {
+      "METADATA": {
+        "POST_NOT_FOUND_TITLE": "Nie znaleziono posta",
+        "POST_NOT_FOUND_DESCRIPTION": "Nie można znaleźć poszukiwanego wpisu na blogu.",
+        "DEFAULT_POST_TITLE": "Wpis na blogu",
+        "DEFAULT_POST_DESCRIPTION": "Przeczytaj ten ekscytujący wpis na blogu."
+      },
+      "BREADCRUMBS": {
+        "HOME": "Strona główna",
+        "BLOG": "Blog",
+        "UNTITLED_CATEGORY": "Kategoria bez tytułu",
+        "UNTITLED_POST": "Post bez tytułu"
+      },
+      "TABLE_OF_CONTENTS": {
+        "TITLE": "Zawartość"
+      },
+      "CONTENT": {
+        "BACK_TO_BLOG": "Powrót do bloga",
+        "DEFAULT_COVER_IMAGE_ALT": "Obraz okładki posta na blogu",
+        "DEFAULT_AUTHOR_IMAGE_ALT": "Autor",
+        "BY_AUTHOR_PREFIX": "Przez",
+        "RECOMMENDED_POSTS_TITLE": "Może Ci się również spodobać",
+        "LATEST_ARTICLES_TITLE": "Najnowsze artykuły",
+        "READ_ARTICLE_LINK": "Przeczytaj artykuł",
+        "ARTICLE_BADGE": "Artykuł",
+        "DEFAULT_RELATED_POST_IMAGE_ALT": "Powiązany obraz postu"
+      },
+      "PREVIEW_MODE": {
+        "TITLE": "Aktywny tryb podglądu",
+        "DESCRIPTION": "Przeglądasz wersję roboczą treści."
+      }
+    },
+    "BLOG_INDEX": {
+      "METADATA": {
+        "DEFAULT_TITLE": "Blog",
+        "DESCRIPTION_PREFIX": "Poznaj nasze najnowsze spostrzeżenia, aktualizacje i historie. Znajdź artykuły na temat",
+        "DESCRIPTION_SUFFIX": "i nie tylko.",
+        "OG_IMAGE_ALT": "Obraz główny bloga"
+      },
+      "BREADCRUMBS": {
+        "HOME": "Strona główna",
+        "BLOG": "Blog"
+      },
+      "HEADINGS": {
+        "MAIN_TITLE_PART_1": "Nasz",
+        "MAIN_TITLE_PART_2": "Blog",
+        "MAIN_SUBTITLE": "Odkryj najnowsze spostrzeżenia, aktualizacje i historie od naszego zespołu",
+        "LATEST_POST_TITLE_PART_1": "Najnowsze",
+        "LATEST_POST_TITLE_PART_2": "Post",
+        "MORE_ARTICLES_TITLE_PART_1": "Więcej",
+        "MORE_ARTICLES_TITLE_PART_2": "Artykuły",
+        "PAGE_ARTICLES_TITLE_PART_1": "Strona",
+        "PAGE_ARTICLES_TITLE_PART_2": "Artykuły"
+      },
+      "NO_POSTS": {
+        "MESSAGE": "W tej chwili nie znaleziono żadnych wpisów na blogu.",
+        "CHECK_BACK": "Wkrótce pojawi się nowa zawartość!"
+      },
+      "PAGINATION": {
+        "PREVIOUS": "Poprzedni",
+        "NEXT": "Następny"
+      },
+      "POST_CARD": {
+        "READ_ARTICLE": "Przeczytaj artykuł",
+        "BY_AUTHOR_PREFIX": "Przez"
+      }
+    },
+    "BLOG_CATEGORY": {
+      "METADATA": {
+        "CATEGORY_NOT_FOUND_TITLE": "Nie znaleziono kategorii",
+        "CATEGORY_NOT_FOUND_DESCRIPTION": "Nie można znaleźć szukanej kategorii.",
+        "TITLE_SUFFIX": "Kategoria Blog",
+        "DESCRIPTION_PREFIX": "Przeglądaj wszystkie posty w"
+      },
+      "BREADCRUMBS": {
+        "HOME": "Strona główna",
+        "BLOG": "Blog",
+        "DEFAULT_CATEGORY_TITLE": "Kategoria"
+      },
+      "HERO": {
+        "DEFAULT_CATEGORY_IMAGE_ALT": "Obraz kategorii"
+      },
+      "POSTS_SECTION": {
+        "TITLE_PREFIX": "Posty w",
+        "DEFAULT_POST_IMAGE_ALT": "Obraz pocztowy",
+        "READ_ARTICLE_LINK": "Przeczytaj artykuł"
+      },
+      "NO_POSTS": {
+        "MESSAGE": "Nie znaleziono żadnych postów w tej kategorii.",
+        "BACK_TO_BLOG_LINK": "Powrót do bloga"
+      }
+    }
+  },
+  "HEADER": {
+    "VIEW_ROBLOX_PROFILE": "Zobacz Profil Roblox",
+    "LOGOUT": "Wyloguj się",
+    "START_TRADING": "Rozpocznij Handel"
+  },
+  "FOOTER": {
+    "COMPANY_DESCRIPTION": "BloxSwaps to zaufana platforma dla wszystkich Twoich potrzeb handlowych z bezpiecznymi transakcjami i wyjątkową obsługą klienta.",
+    "LEGAL_LINKS": {
+      "TERMS_OF_USER": "Warunki Użytkowania",
+      "PRIVACY_POLICY": "Polityka Prywatności",
+      "REFUND_POLICY": "Polityka Zwrotów"
+    },
+    "RESOURCES": "Zasoby",
+    "SUPPORT": "Wsparcie",
+    "ROUTES": {
+      "FAQ": "FAQ",
+      "BLOG": "Blog",
+      "TRADE": "Handel"
+    },
+    "SOCIALS": {
+      "TITLE": "Media Społecznościowe",
+      "INSTAGRAM": "Instagram",
+      "TIKTOK": "TikTok",
+      "TWITTER": "X/Twitter",
+      "DISCORD": "Discord",
+      "YOUTUBE": "Youtube"
+    }
+  }
+}

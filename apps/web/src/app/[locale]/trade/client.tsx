@@ -20,6 +20,7 @@ import { useInventoryStore } from '@web/src/stores/inventory';
 import { useProductsStore } from '@web/src/stores/products';
 import { useTradeStore } from '@web/src/stores/trade';
 import { isAxiosError } from 'axios';
+import { useTranslations } from 'next-intl';
 import { useCallback, useEffect } from 'react';
 
 interface ClientProps {
@@ -28,6 +29,7 @@ interface ClientProps {
 
 export default function Client(props: ClientProps) {
   const { items } = props;
+  const t = useTranslations();
 
   const { setSiteInventory, setUserInventory } = useInventoryStore();
   const { startPolling: startTradePolling } = useTradePolling();
@@ -109,8 +111,8 @@ export default function Client(props: ClientProps) {
     async (responseData) => {
       // On success
       addToast({
-        title: 'Trade created successfully',
-        description: 'Your trade has been created successfully',
+        title: t('TRADE.CREATE.SUCCESS.TITLE'),
+        description: t('TRADE.CREATE.SUCCESS.DESCRIPTION'),
         color: 'success',
       });
       setActiveTrade({
@@ -130,13 +132,13 @@ export default function Client(props: ClientProps) {
           ? error.response?.data.message.join('\n')
           : error.response?.data.message;
         addToast({
-          title: 'Trade creation failed',
+          title: t('TRADE.CREATE.ERROR.TITLE'),
           description: errorMessage,
           color: 'danger',
         });
       } else {
         addToast({
-          title: 'Trade creation failed',
+          title: t('TRADE.CREATE.ERROR.GENERIC.TITLE'),
           description: error.message,
           color: 'danger',
         });
@@ -148,8 +150,8 @@ export default function Client(props: ClientProps) {
     () => {
       setActiveTrade(null);
       addToast({
-        title: 'Trade cancelled',
-        description: 'Your trade has been cancelled',
+        title: t('TRADE.CANCEL.SUCCESS.TITLE'),
+        description: t('TRADE.CANCEL.SUCCESS.DESCRIPTION'),
         color: 'foreground',
       });
     },

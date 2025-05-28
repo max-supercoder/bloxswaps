@@ -13,7 +13,9 @@ import Image from 'next/image';
 import { useCallback } from 'react';
 import Balance from './Balance';
 import DiscordChip from './DiscordChip';
+import LanguageDropdown from './LanguageDropdown';
 import Logo from './Logo';
+import MobileLanguageDropdown from './mobile/MobileLanguageDropdown';
 import MobileLogo from './mobile/MobileLogo';
 import MobileNav from './mobile/MobileNav';
 import MobileUserSection from './mobile/MobileUserSection';
@@ -83,7 +85,7 @@ export default function Header(): React.ReactNode {
             <div className="flex items-center gap-4">
               <div className="hidden lg:flex items-center gap-2">
                 <DiscordChip />
-                {/* <LanguageDropdown /> */}
+                <LanguageDropdown />
                 <UserSection />
               </div>
 
@@ -134,7 +136,7 @@ export default function Header(): React.ReactNode {
         <div className="flex flex-col items-start justify-start gap-3 p-3 lg:hidden">
           <MobileUserSection />
           <MobileNav onCodeModalOpen={onCodeModalOpen} onDrawerClose={handleDrawerClose} />
-          {/* <MobileLanguageDropdown /> */}
+          <MobileLanguageDropdown />
         </div>
       </ModalContainer>
 

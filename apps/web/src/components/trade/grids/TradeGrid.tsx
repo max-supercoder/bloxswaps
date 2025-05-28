@@ -10,6 +10,7 @@ import { useInventoryStore } from '@web/src/stores/inventory';
 import { useTradeStore } from '@web/src/stores/trade';
 import { Decimal } from 'decimal.js';
 import { AlertOctagonIcon } from 'lucide-react';
+import { useTranslations } from 'next-intl';
 import React, { memo, useCallback, useEffect, useMemo, useRef } from 'react';
 import { VirtuosoGrid } from 'react-virtuoso';
 import MobileItemCard from '../cards/MobileItemCard';
@@ -48,6 +49,7 @@ function TradeGrid(props: TradeGridProps): React.ReactNode {
   const { activeTrade } = useTradeStore();
   const { sendTradeActiveTab } = useInventoryStore();
   const deviceType = useDeviceType();
+  const t = useTranslations();
   const isMobileOrTablet = deviceType === 'mobile' || deviceType === 'tablet';
   const isLocked = !!activeTrade; // Lock the grid if there's an active trade
 
@@ -199,8 +201,12 @@ function TradeGrid(props: TradeGridProps): React.ReactNode {
         <div className="h-full w-full flex flex-col items-center justify-center bg-dark-blue-two/30 rounded-md">
           <div className="p-6 text-center flex flex-col items-center justify-center">
             <AlertOctagonIcon className="h-10 w-10 text-yellow-500 mb-2" />
-            <h3 className="text-lg font-semibold text-white/90 mb-2">No Items Found</h3>
-            <p className="text-white/60 text-sm">Try adjusting your filters or search criteria.</p>
+            <h3 className="text-lg font-semibold text-white/90 mb-2">
+              {t('PAGES.TRADE.TRADE_GRID.NO_ITEMS_FOUND')}
+            </h3>
+            <p className="text-white/60 text-sm">
+              {t('PAGES.TRADE.TRADE_GRID.TRY_ADJUSTING_FILTERS')}
+            </p>
             <div className="mt-4">
               <ResetFiltersButton />
             </div>
@@ -231,9 +237,11 @@ function TradeGrid(props: TradeGridProps): React.ReactNode {
       {isLocked && (
         <div className="absolute inset-0 flex items-center justify-center backdrop-blur-sm bg-black/30">
           <div className="bg-white/10 backdrop-blur-md p-6 rounded-lg text-center">
-            <h3 className="text-xl font-semibold text-white mb-2">Active Trade in Progress</h3>
+            <h3 className="text-xl font-semibold text-white mb-2">
+              {t('PAGES.TRADE.TRADE_GRID.ACTIVE_TRADE_IN_PROGRESS')}
+            </h3>
             <p className="text-white/80">
-              Please finish your current trade before starting a new one.
+              {t('PAGES.TRADE.TRADE_GRID.ACTIVE_TRADE_IN_PROGRESS_DESCRIPTION')}
             </p>
           </div>
         </div>

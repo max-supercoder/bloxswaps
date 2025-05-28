@@ -1,5 +1,6 @@
 import { Input, Modal, ModalContent } from '@heroui/react';
 import { Search } from 'lucide-react';
+import { useTranslations } from 'next-intl';
 import { useEffect, useRef } from 'react';
 
 export default function SearchModal({
@@ -15,6 +16,7 @@ export default function SearchModal({
   onOpenChange: (isOpen: boolean) => void;
   onClose: () => void;
 }) {
+  const t = useTranslations();
   const inputRef = useRef<HTMLInputElement>(null);
 
   // Focus input when modal opens
@@ -61,7 +63,7 @@ export default function SearchModal({
             input:
               'h-full text-[11px] placeholder:text-[12px] px-1 placeholder:leading-4 leading-4 !outline-none! border-transparent !focus:border-transparent !focus:ring-0 !border-0 placeholder:text-white',
           }}
-          placeholder="Search for your items..."
+          placeholder={t('PAGES.TRADE.SEARCH_CARD.PLACEHOLDER')}
           startContent={
             <div className="h-7 w-7 ml-1 flex items-center justify-center">
               <Search height={15} width={15} />

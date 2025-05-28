@@ -13,6 +13,7 @@ import { useAuthStore } from '@web/src/stores/auth';
 import Decimal from 'decimal.js';
 import { AnimatePresence, motion } from 'framer-motion';
 import { ChevronDown, LogOut, User } from 'lucide-react';
+import { useTranslations } from 'next-intl';
 import { useCallback, useEffect, useMemo } from 'react';
 import { SiRoblox } from 'react-icons/si';
 import Balance from './Balance';
@@ -42,6 +43,7 @@ export default function UserSection() {
   const { user, isAuthenticated, logout, isLoading, fetchAvatar, openLoginModal } = useAuthStore();
   const { isOpen: isLogoutOpen, onOpen: openLogout, onClose: closeLogout } = useDisclosure();
   const { isOpen: isUserMenuOpen, onOpen: openUserMenu, onClose: closeUserMenu } = useDisclosure();
+  const t = useTranslations('HEADER');
 
   const showRealUsername = useMemo(() => {
     if (!user) return false;
@@ -264,7 +266,7 @@ export default function UserSection() {
                           onPress={openRobloxProfile}
                         >
                           <User className="h-3.5 w-3.5" />
-                          <span>View Roblox Profile</span>
+                          <span>{t('VIEW_ROBLOX_PROFILE')}</span>
                         </Button>
 
                         {/* Logout option */}
@@ -273,7 +275,7 @@ export default function UserSection() {
                           onPress={handleLogout}
                         >
                           <LogOut className="h-3.5 w-3.5" />
-                          <span>Logout</span>
+                          <span>{t('LOGOUT')}</span>
                         </Button>
                       </div>
                     </motion.div>
@@ -296,7 +298,7 @@ export default function UserSection() {
                   onPress={openLoginModal}
                 >
                   <SiRoblox className="h-6 w-6" />
-                  <p className="text-white text-sm font-semibold">Start Trading</p>
+                  <p className="text-white text-sm font-semibold">{t('START_TRADING')}</p>
                 </Button>
               </motion.div>
             )}

@@ -120,6 +120,7 @@ const config: Config = {
   },
   plugins: [
     require('@tailwindcss/forms'),
+    require('@tailwindcss/typography'),
     heroui({
       prefix: 'nextui',
       addCommonColors: false,

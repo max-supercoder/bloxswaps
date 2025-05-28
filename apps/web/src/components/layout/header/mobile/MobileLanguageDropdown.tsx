@@ -70,7 +70,7 @@ export default function MobileLanguageDropdown() {
                 {currentLanguage?.flag ? (
                   <Image
                     alt={currentLanguage.name}
-                    className="w-full h-full object-cover"
+                    className="w-full h-full object-cover max-w-6 max-h-6"
                     src={currentLanguage.flag}
                   />
                 ) : (

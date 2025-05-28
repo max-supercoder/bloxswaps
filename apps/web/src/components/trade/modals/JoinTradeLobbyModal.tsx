@@ -4,6 +4,7 @@ import JoinLobbyIcon from '@web/src/components/ui/icons/svgs/join-lobby.svg';
 import ModalContainer from '@web/src/components/ui/modals/ModalContainer';
 import { useTradeStore } from '@web/src/stores/trade';
 import { ArrowRight } from 'lucide-react';
+import { useTranslations } from 'next-intl';
 import Image from 'next/image';
 import { memo, useCallback, useMemo, useState } from 'react';
 interface IStartTradeModal {
@@ -60,6 +61,7 @@ const ChooseLobby = ({
   setSelectedIndex: (value: number) => void;
   onClose: () => void;
 }) => {
+  const t = useTranslations();
   const [localSelectedIndex, setLocalSelectedIndex] = useState<number>(selectedIndex);
   const { activeBot } = useTradeStore();
 
@@ -101,17 +103,19 @@ const ChooseLobby = ({
     <div className="w-full flex flex-col items-center justify-start gap-8">
       <div className="w-full flex gap-4 items-start flex-col">
         <BorderedCard
-          description="Recommended for 13+ Players"
+          description={t('PAGES.TRADE.JOIN_TRADE_LOBBY.RECOMMENDED_FOR_13_PLUS_PLAYERS')}
           icon={JoinLobbyIcon}
           isSelected={localSelectedIndex === 0}
-          title="Join Private Lobby"
+          title={t('PAGES.TRADE.JOIN_TRADE_LOBBY.JOIN_PRIVATE_LOBBY')}
           onSelect={() => setLocalSelectedIndex(0)}
         />
         <BorderedCard
-          description="Join through the profile or private servers"
+          description={t('PAGES.TRADE.JOIN_TRADE_LOBBY.JOIN_VIA_PROFILE_OR_PRIVATE_SERVERS')}
           icon={botAvatar || Mascot.src}
           isSelected={localSelectedIndex === 1}
-          title={`Add ${botName} into Friends`}
+          title={t('PAGES.TRADE.JOIN_TRADE_LOBBY.ADD_BOT_TO_FRIENDS', {
+            botName,
+          })}
           onSelect={() => setLocalSelectedIndex(1)}
         />
       </div>
@@ -133,7 +137,7 @@ const ChooseLobby = ({
             ' text-[13px] font-semibold '
           )}
         >
-          Next
+          {t('COMMON.NEXT')}
         </p>
       </Button>
     </div>
@@ -147,6 +151,7 @@ interface IJoinOrAdd {
 }
 
 const JoinOrAdd = ({ onBack, onJoin, selectedIndex }: IJoinOrAdd) => {
+  const t = useTranslations();
   const { activeBot } = useTradeStore();
   return (
     <div className="w-full flex flex-col items-start justify-center gap-4">
@@ -155,14 +160,20 @@ const JoinOrAdd = ({ onBack, onJoin, selectedIndex }: IJoinOrAdd) => {
       </p>
       <div className="w-full p-4 bg-white/5 rounded-md border border-zinc-500 flex-col justify-start items-start gap-6 inline-flex">
         <div className="w-full flex-col justify-start items-start gap-1.5 flex">
-          <p className="text-white text-sm font-semibold  ">How it works</p>
+          <p className="text-white text-sm font-semibold  ">{t('COMMON.HOW_IT_WORKS')}</p>
           <ol
             className=" pl-4 list-decimal text-white/70 text-xs font-light  leading-[17px]"
             type="1"
           >
-            <li> Click {activeBot?.name || 'BLOXSWAP_BOT'} </li>
-            <li> Send Friend Request </li>
-            <li> Return to this page and click "I've sent Friend Request"</li>
+            <li>
+              {t('COMMON.CLICK')} {activeBot?.name || 'BLOXSWAP_BOT'}
+            </li>
+            <li> {t('PAGES.TRADE.JOIN_TRADE_LOBBY.JOIN_OR_ADD.LIST.1')} </li>
+            <li>
+              {t('PAGES.TRADE.JOIN_TRADE_LOBBY.JOIN_OR_ADD.LIST.2', {
+                friendRequest: t('PAGES.TRADE.JOIN_TRADE_LOBBY.I_VE_SENT_FRIEND_REQUEST'),
+              })}
+            </li>
           </ol>
           {selectedIndex === 1 && (
             <div className="w-full mt-2 flex flex-col justify-center items-start gap-[6px]">
@@ -178,7 +189,7 @@ const JoinOrAdd = ({ onBack, onJoin, selectedIndex }: IJoinOrAdd) => {
                 <ArrowRight height={16} width={16} />
               </div>
               <p className="text-white/70 text-xs font-light  leading-[17px]">
-                Ensure you are trading with our bots
+                {t('PAGES.TRADE.JOIN_TRADE_LOBBY.ENSURE_YOU_ARE_TRADING_WITH_OUR_BOTS')}
               </p>
             </div>
           )}
@@ -190,14 +201,18 @@ const JoinOrAdd = ({ onBack, onJoin, selectedIndex }: IJoinOrAdd) => {
           className="order-1 min-[786px]:order-0 w-full px-[18px] h-10 justify-center items-center flex rounded-md shadow border border-white"
           onPress={onBack}
         >
-          <p className=" text-white text-sm font-semibold ">Try another version</p>
+          <p className=" text-white text-sm font-semibold ">
+            {t('PAGES.TRADE.JOIN_TRADE_LOBBY.TRY_ANOTHER_VERSION')}
+          </p>
         </Button>
         <Button
           aria-label="Join"
           className="order-0 min-[786px]:order-1 w-full px-[18px] h-10 bg-btn-grad rounded-md shadow justify-center items-center flex"
           onPress={onJoin}
         >
-          <p className="text-white text-sm font-semibold ">I&apos;ve sent Friend Request</p>
+          <p className="text-white text-sm font-semibold ">
+            {t('PAGES.TRADE.JOIN_TRADE_LOBBY.I_VE_SENT_FRIEND_REQUEST')}
+          </p>
         </Button>
       </div>
     </div>
@@ -215,6 +230,7 @@ const JoinTradeLobbyModal = function JoinTradeLobbyModal({
   onOpenChange,
   onClose,
 }: IStartTradeModal) {
+  const t = useTranslations();
   const [selectedTab, setSelectedTab] = useState<selectTab>(selectTab.SELECT_TAB);
 
   const handleJoin = useCallback(() => {
@@ -238,9 +254,11 @@ const JoinTradeLobbyModal = function JoinTradeLobbyModal({
       <div className="w-full max-w-auto min-[786px]:max-w-[570px] h-fit p-4 min-[786px]:p-6 bg-gray-900 rounded-lg flex-col justify-center items-start gap-8 flex">
         <div className="w-full grid justify-center items-start grid-cols-[1fr_22px] gap-4 min-[786px]:gap-16">
           <div className="flex-col justify-start items-start gap-3 flex">
-            <p className="text-white text-lg font-bold ">Send Items</p>
+            <p className="text-white text-lg font-bold ">
+              {t('PAGES.TRADE.JOIN_TRADE_LOBBY.TITLE')}
+            </p>
             <p className="text-white/70 text-sm font-normal ">
-              We suggest 2 options to deposit. If one option doesn&apos;t work, try another one
+              {t('PAGES.TRADE.JOIN_TRADE_LOBBY.DESCRIPTION')}
             </p>
           </div>
           <Button

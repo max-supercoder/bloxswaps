@@ -1,7 +1,7 @@
 'use client';
 
 import { Button } from '@heroui/react';
-import LoginBg from '@web/public/images/trade-login-bg.png';
+import { cn } from '@heroui/theme';
 import Logo from '@web/public/svg/Logo.svg';
 import ImportCard from '@web/src/components/trade/cards/ImportCard';
 import OfferTradeCard from '@web/src/components/trade/cards/OfferTradeCard';
@@ -13,11 +13,79 @@ import { InventoryViewMode } from '@web/src/hooks/useSendInventorySync';
 import { useAuthStore } from '@web/src/stores/auth';
 import { useInventoryStore } from '@web/src/stores/inventory';
 import { useProductsStore } from '@web/src/stores/products';
+import { useTranslations } from 'next-intl';
 import Image from 'next/image';
-import React, { useCallback, useMemo, useState } from 'react';
+import React, { useCallback, useMemo } from 'react';
+
+// Skeleton components for TradeGrid background
+const TradeGridSkeletonItem = React.memo(function TradeGridSkeletonItem() {
+  return (
+    <div className="h-full w-full p-0.5 relative blur-[2px]">
+      <div className="bg-neutral-700/40 animate-pulse rounded h-full w-full flex flex-col justify-center items-start gap-2 p-2">
+        <div className="h-24 w-full rounded-md flex items-center justify-center">
+          <div className="h-24 w-24 bg-neutral-600/50 rounded-lg" />
+        </div>
+        <div className="h-3 w-16 bg-neutral-600/50 rounded-lg" />
+        <div className="h-2.5 w-12 bg-neutral-600/50 rounded-lg" />
+        <div className="h-2.5 w-12 flex items-center justify-start">
+          <div className="h-3 w-3 bg-neutral-600/50 rounded-full" />
+          <div className="h-3 w-8 bg-neutral-600/50 rounded-lg ml-1" />
+        </div>
+      </div>
+      <div className="bg-neutral-600/50 h-5 w-5 rounded-full absolute top-2 right-2" />
+    </div>
+  );
+});
+TradeGridSkeletonItem.displayName = 'TradeGridSkeletonItem';
+
+const TradeGridBackgroundSkeleton = React.memo(function TradeGridBackgroundSkeleton() {
+  const deviceType = useDeviceType();
+
+  const gridConfig = React.useMemo(() => {
+    let columnsClass = '';
+    let rowHeightClass = '';
+    let itemCount = 20; // Default item count
+
+    if (deviceType === 'mobile') {
+      columnsClass = 'grid-cols-3 xs:grid-cols-4';
+      rowHeightClass = '[grid-auto-rows:11rem]';
+      itemCount = 10;
+    } else if (deviceType === 'tablet') {
+      columnsClass = 'grid-cols-5 md:grid-cols-6';
+      rowHeightClass = '[grid-auto-rows:11rem]';
+      itemCount = 15;
+    } else {
+      // Desktop
+      columnsClass = 'grid-cols-4 2xl:grid-cols-5 3xl:grid-cols-6 4xl:grid-cols-7 5xl:grid-cols-8';
+      rowHeightClass = '[grid-auto-rows:11rem]';
+    }
+    return { columnsClass, rowHeightClass, itemCount };
+  }, [deviceType]);
+
+  return (
+    <div className="absolute inset-0 z-0 overflow-hidden pointer-events-none">
+      <div
+        className={cn(
+          'grid w-full h-full',
+          gridConfig.columnsClass,
+          gridConfig.rowHeightClass,
+          'gap-px', // Minimal gap for background
+          'opacity-25' // Overall opacity for the background effect
+        )}
+      >
+        {Array.from({ length: gridConfig.itemCount }).map((_, index) => (
+          <TradeGridSkeletonItem key={index} />
+        ))}
+      </div>
+    </div>
+  );
+});
+TradeGridBackgroundSkeleton.displayName = 'TradeGridBackgroundSkeleton';
 
 const LoginButton = React.memo(function LoginButton() {
   const { openLoginModal } = useAuthStore();
+  const t = useTranslations();
+
   return (
     <Button
       aria-label="sign in via roblox"
@@ -25,16 +93,15 @@ const LoginButton = React.memo(function LoginButton() {
       onPress={openLoginModal}
     >
       <Image alt="roblox-logo" height={18} src={RobloxIcon} width={18} />
-      <div className="text-white text-[13px] leading-4 font-semibold ml-2">Sign In via Roblox</div>
+      <div className="text-white text-[13px] leading-4 font-semibold ml-2">
+        {t('COMMON.SIGN_IN_VIA_ROBLOX')}
+      </div>
     </Button>
   );
 });
 
 const LogInView = React.memo(function LogInView() {
-  const [trustpilotData] = useState({
-    numberOfReviews: 0,
-    stars: 0,
-  });
+  const t = useTranslations();
 
   const deviceType = useDeviceType();
   const isMobileOrTablet = deviceType === 'mobile' || deviceType === 'tablet';
@@ -54,13 +121,12 @@ const LogInView = React.memo(function LogInView() {
           <p
             className={`text-center text-white ${isMobileOrTablet ? 'text-lg' : 'text-[22px]'} font-bold capitalize`}
           >
-            Trade Your MM2 Weapons Instantly
+            {t('PAGES.TRADE.SEND_TRADE.LOGIN_VIEW.TITLE')}
           </p>
           <p
             className={`text-center text-white/70 ${isMobileOrTablet ? 'text-xs px-4' : 'text-sm'} font-normal`}
           >
-            Login to view your MM2 inventory. Select weapons that you want to trade for your dream
-            MM2 items. Choose from thousands of items to receive instantly from our bots inventory.
+            {t('PAGES.TRADE.SEND_TRADE.LOGIN_VIEW.SUBTITLE')}
           </p>
           <LoginButton />
           {/* <div className="flex items-center justify-center w-[75%]">
@@ -70,13 +136,7 @@ const LogInView = React.memo(function LogInView() {
             />
           </div> */}
         </div>
-        <Image
-          fill
-          alt="bloxswaps-logo"
-          className={`object-center object-cover ${isMobileOrTablet ? 'opacity-50' : '2xl:object-fill'} z-0`}
-          quality={isMobileOrTablet ? 80 : 100}
-          src={LoginBg}
-        />
+        <TradeGridBackgroundSkeleton />
       </div>
     </div>
   );
@@ -132,14 +192,15 @@ const SendTrade = function SendTrade() {
   const deviceType = useDeviceType();
   const isMobileOrTablet = deviceType === 'mobile' || deviceType === 'tablet';
   const isAuthenticated = useAuthStore((state) => state.isAuthenticated);
+  const t = useTranslations();
 
   const offerCardProps = useMemo(
     () => ({
-      body: 'Browse your items on the left to start building your offer.',
-      subtitle: 'Add the items you want to trade from your inventory.',
-      title: 'Your Offer',
+      body: t('PAGES.TRADE.SEND_TRADE.BODY'),
+      subtitle: t('PAGES.TRADE.SEND_TRADE.SUBTITLE'),
+      title: t('PAGES.TRADE.SEND_TRADE.TITLE'),
     }),
-    []
+    [t]
   );
 
   return (

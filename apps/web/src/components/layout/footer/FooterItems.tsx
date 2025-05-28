@@ -25,64 +25,71 @@ interface SocialMedia {
 }
 
 export default function FooterItems() {
-  const t = useTranslations();
+  const t = useTranslations('FOOTER');
 
   const menuItems: FooterColumn[] = [
     {
-      colLabel: 'Support',
+      colLabel: t('SUPPORT'),
       items: [
-        { href: '/faq', label: 'FAQ' },
-        { href: env.NEXT_PUBLIC_SITE_DISCORD, label: 'Discord' },
+        { href: '/faq', label: t('ROUTES.FAQ') },
+        { href: env.NEXT_PUBLIC_SITE_DISCORD, label: t('SOCIALS.DISCORD') },
+      ],
+    },
+    {
+      colLabel: t('RESOURCES'),
+      items: [
+        { href: '/blog', label: t('ROUTES.BLOG') },
+        { href: '/trade', label: t('ROUTES.TRADE') },
       ],
     },
   ];
 
   const socialHandles: SocialMedia[] = [
     {
-      label: 'IG',
+      label: t('SOCIALS.INSTAGRAM'),
       icon: (
         <InstagramIcon
-          aria-label="instagram"
+          aria-label={t('SOCIALS.INSTAGRAM')}
           className="text-white group-hover:text-accent group-hover:scale-110 transition-all h-4 w-4"
         />
       ),
       link: env.NEXT_PUBLIC_SITE_INSTAGRAM,
     },
     {
-      label: 'X',
+      label: t('SOCIALS.TWITTER'),
       icon: (
         <TwitterIcon
-          aria-label="x"
+          aria-label={t('SOCIALS.TWITTER')}
           className="text-white group-hover:text-accent group-hover:scale-110 transition-all h-5 w-5"
         />
       ),
       link: env.NEXT_PUBLIC_SITE_X,
     },
     {
-      label: 'Tiktok',
+      label: t('SOCIALS.TIKTOK'),
       icon: (
         <TikTokIcon
-          aria-label="tiktok"
+          aria-label={t('SOCIALS.TIKTOK')}
           className="text-white group-hover:text-accent group-hover:scale-110 transition-all h-5 w-5"
         />
       ),
       link: env.NEXT_PUBLIC_SITE_TIKTOK,
     },
     {
-      label: 'Youtube',
+      label: t('SOCIALS.YOUTUBE'),
       icon: (
         <YoutubeIcon
-          aria-label="youtube"
+          aria-label={t('SOCIALS.YOUTUBE')}
           className="text-white group-hover:text-accent group-hover:scale-110 transition-all h-5 w-5"
         />
       ),
       link: env.NEXT_PUBLIC_SITE_YOUTUBE,
     },
     {
-      label: 'Discord',
+      label: t('SOCIALS.DISCORD'),
       icon: (
         <DiscordIcon
-          aria-label="discord"
+          aria-label={t('SOCIALS.DISCORD')}
           className="text-white group-hover:text-accent group-hover:scale-110 transition-all h-5 w-5"
         />
       ),
@@ -125,7 +132,7 @@ export default function FooterItems() {
       <div className="w-full lg:w-auto">
         <div className="mb-8 lg:mb-0">
           <h3 className="text-white text-lg font-semibold mb-6 relative before:absolute before:w-8 before:h-[2px] before:bg-accent before:-bottom-2 before:left-0">
-            {t('FOOTER.LABEL_4')}
+            {t('SOCIALS.TITLE')}
           </h3>
           <div className="flex items-center gap-3 flex-wrap">
             {socialHandles.map((item, idx) => (
@@ -133,7 +140,7 @@ export default function FooterItems() {
                 key={idx}
                 className="group"
                 href={item.link}
-                rel="noopener noreferrer"
+                rel="noopener noreferrer nofollow"
                 target="_blank"
               >
                 <div className="w-10 h-10 bg-white/10 backdrop-blur-sm rounded-full flex items-center justify-center group-hover:bg-accent/20 transition-all duration-300 border border-transparent group-hover:border-accent/40 group-hover:-translate-y-1 group-hover:shadow-[0_0_15px_rgba(234,56,77,0.3)]">

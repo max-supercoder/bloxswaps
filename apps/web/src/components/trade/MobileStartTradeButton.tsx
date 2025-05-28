@@ -2,6 +2,7 @@ import CoinIcon from '@web/src/components/ui/icons/CoinIcon';
 import Logo from '@web/src/components/ui/icons/Logo';
 import { useProductsStore } from '@web/src/stores/products';
 import { motion } from 'framer-motion';
+import { useTranslations } from 'next-intl';
 import { memo, useMemo } from 'react';
 import { PiHandTapDuotone } from 'react-icons/pi';
 import AnimatedNumber from '../ui/common/AnimatedNumber';
@@ -12,7 +13,7 @@ interface MobileTradeButtonProps {
 
 const MobileTradeButton: React.FC<MobileTradeButtonProps> = ({ openCartModal }) => {
   const { selectedSendItems, selectedReceiveItems } = useProductsStore();
-
+  const t = useTranslations();
   const totalSendValue = useMemo(() => {
     return selectedSendItems.reduce(
       (acc, item) => acc + (Number(item.currentPrices.buyPrice) || 0) * item.selectedQuantity,
@@ -46,7 +47,7 @@ const MobileTradeButton: React.FC<MobileTradeButtonProps> = ({ openCartModal }) 
         >
           <div className="grid grid-cols-3 w-full h-full py-1 px-2">
             <div className="flex flex-col items-start text-xs justify-center w-full">
-              <p className="text-gray-300">You provide</p>
+              <p className="text-gray-300">{t('PAGES.TRADE.COMMON.YOU_PROVIDE')}</p>
               <div className="flex items-center gap-1">
                 <span className="min-w-[80px] inline-block text-left">
                   <AnimatedNumber
@@ -63,7 +64,9 @@ const MobileTradeButton: React.FC<MobileTradeButtonProps> = ({ openCartModal }) 
 
             <div className="flex flex-col items-center justify-center w-full">
               <Logo className="text-white" />
-              <p className="text-white text-xs font-medium">Start Trade</p>
+              <p className="text-white text-xs font-medium">
+                {t('PAGES.TRADE.COMMON.START_TRADE')}
+              </p>
               <motion.div
                 animate={{
                   scale: [1, 1.2, 1],
@@ -81,7 +84,7 @@ const MobileTradeButton: React.FC<MobileTradeButtonProps> = ({ openCartModal }) 
             </div>
 
             <div className="flex flex-col items-end text-xs justify-center w-full">
-              <p className="text-gray-300">You receive</p>
+              <p className="text-gray-300">{t('PAGES.TRADE.COMMON.YOU_RECEIVE')}</p>
               <div className="flex items-center gap-1">
                 <div className="h-5 w-5 flex items-center justify-center rounded-full bg-gray-700">
                   <p className="text-center text-white text-xs font-bold">

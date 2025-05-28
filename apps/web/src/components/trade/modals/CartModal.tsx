@@ -9,6 +9,7 @@ import { useTradeStore } from '@web/src/stores/trade';
 import { getItemCardStylings } from '@web/src/utils/itemStyles';
 import Decimal from 'decimal.js';
 import { TrendingUp } from 'lucide-react';
+import { useTranslations } from 'next-intl';
 import Image from 'next/image';
 import React, { memo, useCallback, useMemo, useState } from 'react';
 import { FaBoxOpen, FaTrash } from 'react-icons/fa';
@@ -265,6 +266,7 @@ const TooltipContent = ({
   siteBalanceAfterTrade,
   onClose,
 }: TooltipContentProps) => {
+  const t = useTranslations();
   const isTradeEligible = amountNeeded.isZero();
   const netValueColor = netTradeValue.isPositive()
     ? 'text-green-400'
@@ -276,14 +278,14 @@ const TooltipContent = ({
     <div className="flex flex-col gap-1.5 p-2 text-xs text-white rounded shadow-lg w-full max-w-xs">
       {/* Items Values */}
       <div className="flex justify-between items-center gap-2">
-        <span>Your Offer:</span>
+        <span>{t('PAGES.TRADE.COMMON.YOUR_OFFER')}:</span>
         <span className="font-semibold flex items-center gap-1">
           <CoinIcon height={12} width={12} />
           {giveItemsValue.toFixed(2)}
         </span>
       </div>
       <div className="flex justify-between items-center gap-2">
-        <span>You Receive:</span>
+        <span>{t('PAGES.TRADE.COMMON.YOU_RECEIVE')}:</span>
         <span className="font-semibold flex items-center gap-1">
           <CoinIcon height={12} width={12} />
           {receiveItemsValue.toFixed(2)}
@@ -292,7 +294,12 @@ const TooltipContent = ({
 
       {/* Net Trade Value */}
       <div className={`flex justify-between items-center gap-2 ${netValueColor}`}>
-        <span>Net Items Value:</span>
+        <span>
+          {t('PAGES.TRADE.COMMON.NET_ITEMS_VALUE', {
+            abbreviated: String(false),
+          })}
+          :
+        </span>
         <span className="font-semibold flex items-center gap-1">
           <CoinIcon height={12} width={12} />
           {/* Show + sign for positive values */}
@@ -315,7 +322,7 @@ const TooltipContent = ({
       {/* Outcome */}
       {isTradeEligible ? (
         <div className="flex justify-between items-center gap-2 text-green-400">
-          <span>Balance After:</span>
+          <span>{t('PAGES.TRADE.COMMON.BALANCE_AFTER')}:</span>
           <span className="font-semibold flex items-center gap-1">
             <CoinIcon height={12} width={12} />
             {siteBalanceAfterTrade.toFixed(2)}
@@ -323,7 +330,7 @@ const TooltipContent = ({
         </div>
       ) : (
         <div className="flex justify-between items-center gap-2 text-red-400">
-          <span>Deposit Needed:</span>
+          <span>{t('PAGES.TRADE.TRADE_CALCULATIONS.DEPOSIT_NEEDED')}:</span>
           <span className="font-semibold flex items-center gap-1">
             <CoinIcon height={12} width={12} />
             {amountNeeded.toFixed(2)}
@@ -337,7 +344,7 @@ const TooltipContent = ({
           size="sm"
           onPress={onClose}
         >
-          Close
+          {t('COMMON.CLOSE')}
         </Button>
       )}
     </div>
@@ -362,6 +369,7 @@ const CartModal = function CartModal({
 
   const { isAuthenticated } = useAuthStore();
   const { activeTrade } = useTradeStore();
+  const t = useTranslations();
   const hasActiveTrade = !!activeTrade;
   const hasItems = selectedSendItems.length > 0 || selectedReceiveItems.length > 0;
 
@@ -380,8 +388,10 @@ const CartModal = function CartModal({
   }, [isTradeEligible, siteBalanceAfterTrade, amountNeeded]);
 
   const labelText = useMemo(() => {
-    return isTradeEligible ? 'Balance after trade' : 'Needed for trade';
-  }, [isTradeEligible]);
+    return isTradeEligible
+      ? t('PAGES.TRADE.TRADE_CALCULATIONS.AFTER_TRADE')
+      : t('PAGES.TRADE.TRADE_CALCULATIONS.DEPOSIT_NEEDED');
+  }, [isTradeEligible, t]);
 
   const [selectedTab, setSelectedTab] = React.useState<string>('you-offer');
 
@@ -390,11 +400,11 @@ const CartModal = function CartModal({
       <TabValue
         color=""
         count={selectedSendItems.length}
-        title="Your Offer"
+        title={t('PAGES.TRADE.COMMON.YOUR_OFFER')}
         value={giveItemsValue}
       />
     ),
-    [giveItemsValue, selectedSendItems.length]
+    [giveItemsValue, selectedSendItems.length, t]
   );
 
   const youReceiveTabTitle = useMemo(
@@ -402,11 +412,11 @@ const CartModal = function CartModal({
       <TabValue
         color=""
         count={selectedReceiveItems.length}
-        title="You Receive"
+        title={t('PAGES.TRADE.COMMON.YOU_RECEIVE')}
         value={receiveItemsValue}
       />
     ),
-    [receiveItemsValue, selectedReceiveItems.length]
+    [receiveItemsValue, selectedReceiveItems.length, t]
   );
 
   const clearSelectedItems = useCallback(() => {
@@ -465,7 +475,7 @@ const CartModal = function CartModal({
       <ModalContent className="h-full w-full bg-dark">
         <ModalHeader>
           <div className="flex justify-between items-center">
-            <span>Cart</span>
+            <span>{t('PAGES.TRADE.COMMON.CART')}</span>
             {hasItems && (
               <div className="flex items-center gap-2 ml-4">
                 <div
@@ -477,7 +487,11 @@ const CartModal = function CartModal({
                         : 'bg-red-900/50 text-red-400'
                   }`}
                 >
-                  <span className="text-gray-400 mr-0.5">Net:</span>
+                  <span className="text-gray-400 mr-0.5">
+                    {t('PAGES.TRADE.COMMON.NET_ITEMS_VALUE', {
+                      abbreviated: String(true),
+                    })}
+                  </span>
                   <CoinIcon height={10} width={10} />
                   <span className="font-semibold">
                     {netTradeValue.isPositive() ? '+' : ''}
@@ -528,7 +542,7 @@ const CartModal = function CartModal({
                     onItemClick={removeItemFromSelectedSendItems}
                   />
                 ) : (
-                  <EmptyState message="Add some items to your offer to start trading!" />
+                  <EmptyState message={t('PAGES.TRADE.SEND_TRADE.MOBILE_EMPTY_STATE')} />
                 )}
               </div>
               <div className={`h-full ${selectedTab === 'you-receive' ? 'block' : 'hidden'}`}>
@@ -539,7 +553,7 @@ const CartModal = function CartModal({
                     onItemClick={removeItemFromSelectedReceiveItems}
                   />
                 ) : (
-                  <EmptyState message="Choose the items you want to receive from us!" />
+                  <EmptyState message={t('PAGES.TRADE.RECEIVE_TRADE.MOBILE_EMPTY_STATE')} />
                 )}
               </div>
             </div>
@@ -607,7 +621,7 @@ const CartModal = function CartModal({
               onClick={clearSelectedItems}
             >
               <FaTrash className="text-md" />
-              Clear
+              {t('PAGES.TRADE.COMMON.CLEAR_CART')}
             </button>
             <button
               className={cn(
@@ -622,7 +636,7 @@ const CartModal = function CartModal({
               }}
             >
               <TrendingUp className="text-sm" />
-              Start Trade
+              {t('PAGES.TRADE.COMMON.START_TRADE')}
             </button>
           </div>
         </ModalBody>
