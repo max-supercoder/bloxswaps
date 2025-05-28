@@ -1135,7 +1135,15 @@ export type GetBlogPostBySlugQuery = {
           __typename?: 'BlogBodyLinks';
           assets: {
             __typename?: 'BlogBodyAssets';
-            block: Array<{ __typename?: 'Asset'; sys: { __typename?: 'Sys'; id: string } } | null>;
+            block: Array<{
+              __typename?: 'Asset';
+              url?: string | null;
+              title?: string | null;
+              description?: string | null;
+              width?: number | null;
+              height?: number | null;
+              sys: { __typename?: 'Sys'; id: string };
+            } | null>;
           };
         };
       } | null;
@@ -1374,6 +1382,11 @@ export const GetBlogPostBySlugDocument = gql`
                   sys {
                     id
                   }
+                  url
+                  title
+                  description
+                  width
+                  height
                 }
               }
             }

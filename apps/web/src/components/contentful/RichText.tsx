@@ -152,6 +152,7 @@ const defaultOptions = (links?: RichTextProps['links']): Options => ({
     [BLOCKS.HR]: () => <hr className="my-8 border-blueGrey/40" />,
     [BLOCKS.EMBEDDED_ASSET]: (node) => {
       const asset = getAsset(node.data.target.sys.id, links);
+      console.log(asset);
       if (asset?.url && asset.width && asset.height) {
         return (
           <div className="my-6 overflow-hidden rounded-lg shadow-lg bg-dark-blue-two p-1">
@@ -164,9 +165,6 @@ const defaultOptions = (links?: RichTextProps['links']): Options => ({
                 width={asset.width}
               />
             </div>
-            {asset.description && (
-              <p className="text-sm text-white/60 italic mt-2 px-1">{asset.description}</p>
-            )}
           </div>
         );
       }

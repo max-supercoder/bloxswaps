@@ -23,6 +23,11 @@ query GetBlogPostBySlug($slug: String!, $preview: Boolean, $locale: String!) {
                 sys {
                   id
                 }
+                url
+                title
+                description
+                width
+                height
               }
             }
           }
