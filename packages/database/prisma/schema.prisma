@@ -58,6 +58,8 @@ model Trade {
   status    TradeStatus @default(IN_PROGRESS)
   items     TradeItem[]
   createdAt DateTime    @default(now()) @map("created_at") // When the trade was created from the front-end
+  updatedAt DateTime    @updatedAt @map("updated_at") // When the trade was last updated
+  reason    String?     @map("reason") // The reason for the trade
 
   @@map("trade")
 }
@@ -104,6 +106,7 @@ model Session {
 
 model User {
   id                String             @id @default(cuid())
+  createdAt         DateTime           @default(now()) @map("created_at")
   robloxUserId      String             @unique @map("roblox_user_id")
   robloxUsername    String             @map("roblox_username")
   robloxDisplayName String             @map("roblox_display_name")

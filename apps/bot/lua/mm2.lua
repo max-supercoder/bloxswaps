@@ -73,9 +73,9 @@ local BotConfig = {
     -- Trade Limits
     Limits = {
         -- Time limits
-        TimeToInteract = 40, -- How long (seconds) a user has to add an item before the trade cancels
+        TimeToInteract = 50, -- How long (seconds) a user has to add an item before the trade cancels
         MaxTradeDuration = 120, -- Maximum time (seconds) for a trade to complete
-        TimeToAccept = 25, -- How long (seconds) a user has to accept the trade AFTER the bot adds and user items are verified
+        TimeToAccept = 35, -- How long (seconds) a user has to accept the trade AFTER the bot adds and user items are verified
 
         -- Request limits
         MaxTradeAttempts = 2,
@@ -645,7 +645,7 @@ TradeManager = {
         end)
     end,
 
-    updateTradeStatus = function(self, status)
+    updateTradeStatus = function(self, status, reason)
         if not self.state.TradeId then
             printLogs("[ERROR] Cannot update trade status: No active trade ID")
             return false
@@ -654,7 +654,8 @@ TradeManager = {
         local success = sendWSMessage("update_trade_status", {
             status = status,
             tradeId = self.state.TradeId,
-            userId = self.state.UserId
+            userId = self.state.UserId,
+            reason = reason
         })
 
         if success then
@@ -735,7 +736,7 @@ TradeManager = {
         -- Update trade status if we have a trade ID
         if self.state.TradeId and self.state.UserId  then
             DeclineTrade:FireServer()
-            self:updateTradeStatus("CANCELLED")
+            self:updateTradeStatus("CANCELLED", reason)
             sendChatMessage(("H.i %s | your trade has been cancelled"):format(self.state.Username:lower()))
             self:resetState()
         end
@@ -750,7 +751,7 @@ TradeManager = {
         self.state.Completed = true
 
         -- Update trade status
-        self:updateTradeStatus("COMPLETED")
+        self:updateTradeStatus("COMPLETED", nil)
 
         -- Reset state after completion
         self:resetState()
@@ -972,6 +973,12 @@ initiateTradeRequest = function(player, tradeDetails)
         printLogs("[TRADE] Cannot initiate trade - already in active trade")
         return false
     end
+        -- Check if client is loaded BEFORE initializing
+        if player:GetAttribute("ClientLoaded") ~= true then
+            printLogs("[TRADE] Client not loaded for " .. player.Name .. ", skipping trade initiation")
+            return false
+        end
+        
     -- Initialize trade with the player's trade details
     if TradeManager:initialize(tradeDetails, player.UserId) then
             -- Check if player is level 10 or above and prestige 1 or above
@@ -1237,7 +1244,7 @@ end)
 AcceptTrade.OnClientEvent:Connect(function(complete)
     local function handleTradeAccept()
         verifyTradeItems(TradeManager.state.TradeDetails.items.giveItems, TradeManager.state.UserItemsAdded)
-        
+
         if TradeManager.state.ValidationPassed then
             printLogs("[TRADE] Accepting trade with " .. TradeManager.state.UserId)
             AcceptTrade:FireServer(PlayerTwoId)
@@ -1250,9 +1257,9 @@ AcceptTrade.OnClientEvent:Connect(function(complete)
             local message = string.format(randomMessage, TradeManager.state.Username:lower())
             sendChatMessage(message)
             printLogs("[TRADE] Trade completed with " .. TradeManager.state.UserId)
-            task.wait(3)
             syncInventory(TradeManager.state.Username)
             syncInventory(botName)
+            task.wait(3)
             TradeManager:completeTrade()
         end
     end
