@@ -1,15 +1,16 @@
+import { env } from '@web/env.mjs';
 import { Metadata } from 'next';
 
 const defaultSEO: Metadata = {
-  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_DOMAIN ?? ''),
-  title: process.env.NEXT_PUBLIC_SITE_NAME,
-  description: process.env.NEXT_PUBLIC_SITE_DESCRIPTION,
+  metadataBase: new URL(env.NEXT_PUBLIC_SITE_DOMAIN ?? 'http://localhost:3000'),
+  title: env.NEXT_PUBLIC_SITE_NAME,
+  description: env.NEXT_PUBLIC_SITE_DESCRIPTION,
   openGraph: {
     type: 'website',
-    url: process.env.NEXT_PUBLIC_SITE_DOMAIN,
-    title: process.env.NEXT_PUBLIC_SITE_TITLE,
-    siteName: process.env.NEXT_PUBLIC_SITE_NAME,
-    description: process.env.NEXT_PUBLIC_SITE_DESCRIPTION,
+    url: env.NEXT_PUBLIC_SITE_DOMAIN,
+    title: env.NEXT_PUBLIC_SITE_TITLE,
+    siteName: env.NEXT_PUBLIC_SITE_NAME,
+    description: env.NEXT_PUBLIC_SITE_DESCRIPTION,
     locale: 'en_US',
     images: [
       {
@@ -25,6 +26,39 @@ const defaultSEO: Metadata = {
   },
   // themeColor: '#2e40db'
 };
+
+export interface BreadcrumbItemSchema {
+  label: string;
+  href: string;
+}
+
+export function generateBreadcrumbListSchema(
+  items: BreadcrumbItemSchema[],
+  locale: string
+): object {
+  const siteUrl = env.NEXT_PUBLIC_SITE_DOMAIN
+    ? `https://${env.NEXT_PUBLIC_SITE_DOMAIN}`
+    : 'http://localhost:3000';
+
+  const localePrefix = locale === 'en' || !locale ? '' : `/${locale}`;
+
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: items.map((item, index) => {
+      const itemHref = item.href.startsWith('/') ? item.href : `/${item.href}`;
+
+      const path = itemHref === '/' ? localePrefix || '/' : `${localePrefix}${itemHref}`;
+
+      return {
+        '@type': 'ListItem',
+        position: index + 1,
+        name: item.label,
+        item: `${siteUrl}${path}`,
+      };
+    }),
+  };
+}
 
 export default function generateSEO(props: Metadata = {}): Metadata {
   // console.log(props);

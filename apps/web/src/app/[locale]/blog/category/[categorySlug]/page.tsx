@@ -2,6 +2,7 @@ import env from '@web/env.mjs';
 import { Breadcrumbs } from '@web/src/components/Breadcrumbs';
 import { Blog } from '@web/src/lib/contentful/__generated/sdk';
 import { getContentfulClient } from '@web/src/lib/contentful/contentfulClient';
+import { generateBreadcrumbListSchema } from '@web/src/utils/seo';
 import { Metadata } from 'next';
 import Image from 'next/image';
 import Link from 'next/link';
@@ -138,8 +139,19 @@ export default async function CategoryPage({ params, searchParams }: CategoryPag
     { label: category.title || 'Category', href: `/blog/category/${categorySlug}` },
   ];
 
+  const breadcrumbSchema = generateBreadcrumbListSchema(breadcrumbItems, locale);
+
+  const jsonLd = {
+    '@context': 'https://schema.org',
+    '@graph': [breadcrumbSchema],
+  };
+
   return (
     <div className="min-h-screen bg-dark -mt-24 pt-16 pb-24">
+      <script
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+        type="application/ld+json"
+      />
       <div className="relative">
         <div className="absolute inset-0 bg-custom-radial opacity-10 pointer-events-none" />
 
@@ -168,7 +180,7 @@ export default async function CategoryPage({ params, searchParams }: CategoryPag
         </div>
 
         <div className="container mx-auto px-4 sm:px-6 lg:px-8 xl:px-10 py-12 max-w-7xl relative z-10">
-          <Breadcrumbs items={breadcrumbItems} locale={locale} />
+          <Breadcrumbs items={breadcrumbItems} locale={locale} renderSchema={false} />
 
           <div className="text-2xl font-bold text-white mb-8 pb-2 border-b border-blueGrey/20 mt-8">
             <span>

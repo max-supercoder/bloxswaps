@@ -1,7 +1,7 @@
 import env from '@web/env.mjs';
 import { routing } from '@web/src/i18n/routing';
 import { getContentfulClient } from '@web/src/lib/contentful/contentfulClient';
-import generateSEO from '@web/src/utils/seo';
+import generateSEO, { generateBreadcrumbListSchema } from '@web/src/utils/seo';
 import { Metadata } from 'next';
 import Image from 'next/image';
 import Link from 'next/link';
@@ -136,30 +136,22 @@ export default async function BlogIndexPage({ params, searchParams }: BlogIndexP
   const gridPosts = featuredPost ? paginatedPosts.slice(1) : paginatedPosts;
 
   // Generate JSON-LD structured data
+  const breadcrumbItems = [
+    {
+      label: 'Home',
+      href: '/', // Use root-relative paths
+    },
+    {
+      label: 'Blog',
+      href: '/blog', // Use root-relative paths
+    },
+  ];
+  const breadcrumbSchema = generateBreadcrumbListSchema(breadcrumbItems, locale);
+
   const jsonLd = {
     '@context': 'https://schema.org',
     '@graph': [
-      {
-        '@type': 'BreadcrumbList',
-        itemListElement: [
-          {
-            '@type': 'ListItem',
-            position: 1,
-            item: {
-              '@id': process.env.NEXT_PUBLIC_SITE_URL || '',
-              name: 'Home',
-            },
-          },
-          {
-            '@type': 'ListItem',
-            position: 2,
-            item: {
-              '@id': `${process.env.NEXT_PUBLIC_SITE_URL}/${locale}/blog`,
-              name: 'Blog',
-            },
-          },
-        ],
-      },
+      breadcrumbSchema, // Use the generated schema
       {
         '@type': 'Blog',
         name: `Blog - ${locale.toUpperCase()}`,

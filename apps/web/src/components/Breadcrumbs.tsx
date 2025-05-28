@@ -1,34 +1,24 @@
+import { BreadcrumbItemSchema, generateBreadcrumbListSchema } from '@web/src/utils/seo';
 import Link from 'next/link';
 
-interface BreadcrumbItem {
-  label: string;
-  href: string;
-}
-
 interface BreadcrumbsProps {
-  items: BreadcrumbItem[];
+  items: BreadcrumbItemSchema[];
   locale: string;
+  renderSchema?: boolean;
 }
 
-export function Breadcrumbs({ items, locale }: BreadcrumbsProps) {
-  // Generate JSON-LD structured data
-  const jsonLd = {
-    '@context': 'https://schema.org',
-    '@type': 'BreadcrumbList',
-    itemListElement: items.map((item, index) => ({
-      '@type': 'ListItem',
-      position: index + 1,
-      name: item.label,
-      item: `${process.env.NEXT_PUBLIC_SITE_DOMAIN}/${locale === 'en' ? '' : `${locale}/`}${item.href}`,
-    })),
-  };
+export function Breadcrumbs({ items, locale, renderSchema = true }: BreadcrumbsProps) {
+  // Generate JSON-LD structured data using the new function
+  const jsonLd = generateBreadcrumbListSchema(items, locale);
 
   return (
     <>
-      <script
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
-        type="application/ld+json"
-      />
+      {renderSchema && (
+        <script
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+          type="application/ld+json"
+        />
+      )}
       <nav aria-label="Breadcrumb" className="mb-8">
         <ol className="flex flex-wrap items-center space-x-2 text-sm">
           {items.map((item, index) => (

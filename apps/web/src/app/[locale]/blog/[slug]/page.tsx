@@ -2,6 +2,7 @@ import { ContentfulRichText } from '@web/src/components/contentful/RichText';
 import { routing } from '@web/src/i18n/routing';
 import { GetBlogPostBySlugQuery } from '@web/src/lib/contentful/__generated/sdk'; // For typing the post
 import { getContentfulClient } from '@web/src/lib/contentful/contentfulClient';
+import { generateBreadcrumbListSchema } from '@web/src/utils/seo'; // Import for breadcrumbs
 // Assuming your seo utils are here
 import { BLOCKS } from '@contentful/rich-text-types';
 import env from '@web/env.mjs';
@@ -369,9 +370,21 @@ export default async function BlogPostPage({ params, searchParams }: BlogPostPag
   // Extract headings for the table of contents
   const headings = body?.json ? extractHeadings(body.json) : [];
 
+  // Breadcrumb items for this page
+  const breadcrumbItemsForSchema = [
+    { label: 'Home', href: '/' },
+    { label: 'Blog', href: '/blog' },
+    ...(category && 'title' in category && 'slug' in category && category.slug
+      ? [{ label: category.title || 'Untitled Category', href: `/blog/category/${category.slug}` }]
+      : []),
+    { label: title || 'Untitled Post', href: `/blog/${slug}` },
+  ].map((item) => ({ ...item, label: item.label || 'Untitled' }));
+
+  const breadcrumbSchema = generateBreadcrumbListSchema(breadcrumbItemsForSchema, locale);
+
   // Generate JSON-LD structured data
-  const jsonLd = {
-    '@context': 'https://schema.org',
+  const blogPostingSchema = {
+    '@context': 'https://schema.org', // Context might be redundant if part of a graph, but good for standalone
     '@type': 'BlogPosting',
     headline: title,
     image: image?.url ? [image.url] : [],
@@ -398,7 +411,12 @@ export default async function BlogPostPage({ params, searchParams }: BlogPostPag
     },
   };
 
-  const breadcrumbItems = [
+  const jsonLd = {
+    '@context': 'https://schema.org',
+    '@graph': [blogPostingSchema, breadcrumbSchema],
+  };
+
+  const breadcrumbItemsForVisual = [
     { label: 'Home', href: '/' },
     { label: 'Blog', href: '/blog' },
     ...(category && 'title' in category && 'slug' in category
@@ -422,7 +440,7 @@ export default async function BlogPostPage({ params, searchParams }: BlogPostPag
             type="application/ld+json"
           />
 
-          <Breadcrumbs items={breadcrumbItems} locale={locale} />
+          <Breadcrumbs items={breadcrumbItemsForVisual} locale={locale} renderSchema={false} />
 
           <Link
             className="inline-flex items-center text-primary-400 hover:text-primary-300 transition-colors mb-8 group text-sm font-medium"
