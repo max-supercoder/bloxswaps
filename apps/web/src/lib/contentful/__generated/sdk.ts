@@ -1199,6 +1199,7 @@ export type GetBlogPostCollectionQueryVariables = Exact<{
   limit?: InputMaybe<Scalars['Int']['input']>;
   preview?: InputMaybe<Scalars['Boolean']['input']>;
   locale: Scalars['String']['input'];
+  skip?: InputMaybe<Scalars['Int']['input']>;
 }>;
 
 export type GetBlogPostCollectionQuery = {
@@ -1331,6 +1332,7 @@ export type GetCategoryCollectionQueryVariables = Exact<{
   limit?: InputMaybe<Scalars['Int']['input']>;
   preview?: InputMaybe<Scalars['Boolean']['input']>;
   locale: Scalars['String']['input'];
+  skip?: InputMaybe<Scalars['Int']['input']>;
 }>;
 
 export type GetCategoryCollectionQuery = {
@@ -1434,11 +1436,12 @@ export const GetBlogPostBySlugDocument = gql`
   }
 `;
 export const GetBlogPostCollectionDocument = gql`
-  query GetBlogPostCollection($limit: Int, $preview: Boolean, $locale: String!) {
+  query GetBlogPostCollection($limit: Int, $preview: Boolean, $locale: String!, $skip: Int) {
     blogCollection(
       limit: $limit
       preview: $preview
       order: sys_firstPublishedAt_DESC
+      skip: $skip
       where: { locale: $locale }
     ) {
       items {
@@ -1552,8 +1555,8 @@ export const GetCategoryBySlugDocument = gql`
   }
 `;
 export const GetCategoryCollectionDocument = gql`
-  query GetCategoryCollection($limit: Int, $preview: Boolean, $locale: String!) {
-    categoryCollection(limit: $limit, preview: $preview, where: { locale: $locale }) {
+  query GetCategoryCollection($limit: Int, $preview: Boolean, $locale: String!, $skip: Int) {
+    categoryCollection(limit: $limit, preview: $preview, where: { locale: $locale }, skip: $skip) {
       items {
         sys {
           id

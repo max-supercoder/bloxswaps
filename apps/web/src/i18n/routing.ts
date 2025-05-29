@@ -1,11 +1,12 @@
 import { defineRouting } from 'next-intl/routing';
+import config from '../../data/i18n-shared.config';
 
 export const routing = defineRouting({
   // A list of all locales that are supported
-  locales: ['en', 'es', 'fr', 'de', 'pt', 'ru', 'pl'],
+  locales: config.locales,
 
   // Used when no locale matches
-  defaultLocale: 'en',
+  defaultLocale: config.defaultLocale,
   localePrefix: 'as-needed',
 
   pathnames: {
@@ -17,6 +18,6 @@ export const routing = defineRouting({
     '/terms-of-service': '/terms-of-service',
     '/privacy-policy': '/privacy-policy',
     '/refund-policy': '/refund-policy',
-    '/affiliate': '/affiliate',
+    // '/affiliate': '/affiliate',
   },
 });
