@@ -107,7 +107,9 @@ export default function ImportCard({ onClick }: IImportCard) {
               src={RobloxImport}
             />
             <p className="text-white text-xl leading-5 font-medium  text-center">
-              {t('PAGES.TRADE.COMMON.IMPORT_INVENTORY')}
+              {t.rich('PAGES.TRADE.COMMON.IMPORT_INVENTORY', {
+                break: (chunks) => <br />,
+              })}
             </p>
           </div>
           <Image
