@@ -29,7 +29,7 @@ export function useMakeInventoryRequest(
   onSuccess: (data: InventoryRequestBotResponseDto) => void,
   onError: (error: Error) => void
 ) {
-  return useMutation({
+  return useMutation<InventoryRequestBotResponseDto, Error, void>({
     mutationFn: async () => {
       const success = await makeInventoryRequest();
       return success;
@@ -40,6 +40,7 @@ export function useMakeInventoryRequest(
     onError: (error) => {
       onError(error as Error);
     },
+    retry: 1,
   });
 }
 

@@ -1,6 +1,7 @@
 import { Decimal } from 'decimal.js';
 import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
+import { deleteAuthCookie } from '../app/actions';
 import api, { getUserBalance } from '../lib/api';
 import { fetchRobloxAvatar } from '../utils/roblox';
 import { useInventoryStore } from './inventory';
@@ -159,6 +160,7 @@ export const useAuthStore = create<AuthState>()(
           set({ isLoading: true, error: null });
           await api.post('/auth/logout');
           useInventoryStore.getState().resetUserState();
+          await deleteAuthCookie();
           get().clearUser();
         } catch (error: any) {
           set({ error: error.response?.data?.message || 'Logout failed' });

@@ -148,6 +148,10 @@ export default async function CategoryPage({ params, searchParams }: CategoryPag
 
   const posts = await getCategoryPosts(categorySlug, locale, isPreview);
 
+  if (posts.length === 0) {
+    return notFound();
+  }
+
   const breadcrumbItems = [
     { label: tBreadcrumbs('HOME'), href: '/' },
     { label: tBreadcrumbs('BLOG'), href: '/blog' },

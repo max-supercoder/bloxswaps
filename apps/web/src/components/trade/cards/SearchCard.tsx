@@ -292,23 +292,31 @@ function SearchCard({ isRight, tabs, activeTab, onTabChange }: Props) {
           {!isRight && (
             <div className="min-[912px]:flex hidden justify-center items-center h-full">
               <Dropdown
+                shouldCloseOnScroll
                 classNames={{
-                  trigger:
-                    'w-40 h-full aflex flex-shrink-0 flex-grow-0 h-full justify-center items-center gap-2 bg-gray-900 rounded-none',
-                  content: 'bg-gray-900',
+                  base: 'min-[912px]:block', // change arrow background
+                  content: 'p-1 rounded-lg bg-gray-900 w-full  min-w-[175px]',
+                  trigger: 'hidden min-[912px]:flex justify-between items-center',
                 }}
+                shouldBlockScroll={false}
               >
                 <DropdownTrigger>
-                  <Button className="flex justify-between items-center gap-2">
+                  <Button className="max-w-[12rem] min-w-[36px] min-[1476px]:min-w-[140px] h-full w-fit p-2 bg-gray-900 rounded-none items-center gap-2">
                     <EyeIcon className="" size={15} />
                     <p>{tabs[activeTab]}</p>
                     <ChevronDown className="block" size={15} />
                   </Button>
                 </DropdownTrigger>
-                <DropdownMenu>
+                <DropdownMenu
+                  disallowEmptySelection
+                  aria-label="View options"
+                  selectedKeys={[tabs[activeTab] ?? '']}
+                  selectionMode="single"
+                  variant="flat"
+                >
                   {tabs.map((tab, index) => (
                     <DropdownItem key={tab} aria-label={tab} onPress={() => handleTabChange(index)}>
-                      {tab}
+                      <p className="text-white text-sm font-medium ">{tab}</p>
                     </DropdownItem>
                   ))}
                 </DropdownMenu>
@@ -317,7 +325,7 @@ function SearchCard({ isRight, tabs, activeTab, onTabChange }: Props) {
           )}
           {!isRight && (
             <Button
-              className="w-24 h-full min-w-fit flex min-[912px]:hidden flex-shrink-0 px-1"
+              className="w-40 h-full min-w-fit flex min-[912px]:hidden flex-shrink-0 px-1"
               onPress={onOpenView}
             >
               <EyeIcon className="" size={15} />
@@ -328,12 +336,13 @@ function SearchCard({ isRight, tabs, activeTab, onTabChange }: Props) {
 
           {/* non-mobile sort */}
           <Dropdown
+            shouldCloseOnScroll
             classNames={{
-              base: 'min-[912px]:block before:bg-gray-900 ', // change arrow background
-              content:
-                'p-1 border border-[hsl(240,5%,26%)] rounded-lg bg-gray-900 w-full  min-w-[150px]',
+              base: 'min-[912px]:block', // change arrow background
+              content: 'p-1 rounded-lg bg-gray-900 w-full  min-w-[175px]',
               trigger: 'hidden min-[912px]:flex justify-between items-center',
             }}
+            shouldBlockScroll={false}
           >
             <DropdownTrigger>
               <Button
