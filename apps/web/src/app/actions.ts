@@ -24,5 +24,8 @@ export async function getItems(): Promise<InventoryItem[]> {
 
 export async function deleteAuthCookie() {
   const cookieStore = await cookies();
-  cookieStore.delete('bloxswaps.sid');
+  cookieStore.set('bloxswaps.sid', '', {
+    expires: new Date(0),
+    maxAge: 0,
+  });
 }
