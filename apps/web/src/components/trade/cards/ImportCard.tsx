@@ -51,7 +51,14 @@ export default function ImportCard({ onClick }: IImportCard) {
     }
   );
 
-  const handleClick = () => {
+  const handleClick = (
+    event?: React.MouseEvent<HTMLDivElement> | React.KeyboardEvent<HTMLDivElement>
+  ) => {
+    // Check if the event is a keyboard event and if the key is not Enter or Space
+    if (event && 'key' in event && event.key !== 'Enter' && event.key !== ' ') {
+      return;
+    }
+
     // Make the inventory request first
     makeInventoryRequest();
 
