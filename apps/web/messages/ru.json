@@ -48,6 +48,7 @@
         "OVERSTOCK": "Избыток",
         "CLEAR_CART": "Очистить корзину",
         "START_TRADE": "Начать торговлю",
+        "JOIN_LOBBY": "Присоединяйтесь к лобби",
         "NET_ITEMS_VALUE": "{abbreviated, select, true {Чистая:} other {Чистая стоимость предметов}}",
         "IN_CART": "В корзине"
       },

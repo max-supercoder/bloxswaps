@@ -48,6 +48,7 @@
         "OVERSTOCK": "Überbestand",
         "CLEAR_CART": "Warenkorb leeren",
         "START_TRADE": "Handel starten",
+        "JOIN_LOBBY": "Lobby beitreten",
         "NET_ITEMS_VALUE": "{abbreviated, select, true {Netto:} other {Netto-Wert der Artikel}}",
         "IN_CART": "Im Warenkorb"
       },

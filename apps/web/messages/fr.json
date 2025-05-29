@@ -48,6 +48,7 @@
         "OVERSTOCK": "Surstock",
         "CLEAR_CART": "Vider Panier",
         "START_TRADE": "Échanger",
+        "JOIN_LOBBY": "Rejoindre le lobby",
         "NET_ITEMS_VALUE": "{abbreviated, select, true {Net:} other {Valeur Nette}}",
         "IN_CART": "Dans Panier"
       },

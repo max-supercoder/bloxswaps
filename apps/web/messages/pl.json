@@ -48,6 +48,7 @@
         "OVERSTOCK": "Nadmiar",
         "CLEAR_CART": "Wyczyść Koszyk",
         "START_TRADE": "Rozpocznij Handel",
+        "JOIN_LOBBY": "Dołącz do lobby",
         "NET_ITEMS_VALUE": "{abbreviated, select, true {Netto:} other {Wartość Netto Przedmiotów}}",
         "IN_CART": "W Koszyku"
       },

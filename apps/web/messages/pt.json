@@ -48,6 +48,7 @@
         "OVERSTOCK": "Excesso de Estoque",
         "CLEAR_CART": "Esvaziar Carrinho",
         "START_TRADE": "Iniciar Troca",
+        "JOIN_LOBBY": "Aderir ao lobby",
         "NET_ITEMS_VALUE": "{abbreviated, select, true {Líquido:} other {Valor Líquido dos Itens}}",
         "IN_CART": "No Carrinho"
       },

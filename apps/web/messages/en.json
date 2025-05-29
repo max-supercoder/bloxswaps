@@ -48,6 +48,7 @@
                 "OVERSTOCK": "Overstock",
                 "CLEAR_CART": "Clear Cart",
                 "START_TRADE": "Start Trade",
+                "JOIN_LOBBY": "Join Lobby",
                 "NET_ITEMS_VALUE": "{abbreviated, select, true {Net:} other {Net Items Value}}",
                 "IN_CART": "In Cart"
             },
