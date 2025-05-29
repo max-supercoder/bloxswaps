@@ -32,7 +32,7 @@ const TradeGridSkeletonItem = React.memo(function TradeGridSkeletonItem() {
           <div className="h-3 w-8 bg-neutral-600/50 rounded-lg ml-1" />
         </div>
       </div>
-      <div className="bg-neutral-600/50 h-5 w-5 rounded-full absolute top-2 right-2" />
+      {/* <div className="bg-neutral-600/50 h-5 w-5 rounded-full absolute top-2 right-2" /> */}
     </div>
   );
 });
@@ -93,7 +93,7 @@ const LoginButton = React.memo(function LoginButton() {
       onPress={openLoginModal}
     >
       <Image alt="roblox-logo" height={18} src={RobloxIcon} width={18} />
-      <div className="text-white text-[13px] leading-4 font-semibold ml-2">
+      <div className="text-white text-[13px] leading-4 font-semibold">
         {t('COMMON.SIGN_IN_VIA_ROBLOX')}
       </div>
     </Button>
