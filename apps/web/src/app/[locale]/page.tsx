@@ -23,7 +23,7 @@ export const generateMetadata = async ({ params }: PageProps): Promise<Metadata>
   };
 
   const canonicalUrl = `${siteDomain}${getLocalePath(currentLocale)}`;
-  const ogImageUrl = `${siteDomain}/images/fallbackItemImage.png`;
+  const ogImageUrl = `${siteDomain}/images/og.jpg`;
 
   const languages = Object.fromEntries(
     routing.locales.map((lang) => [lang, `${siteDomain}${getLocalePath(lang)}`])
