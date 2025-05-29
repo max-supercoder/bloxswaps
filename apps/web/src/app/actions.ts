@@ -1,12 +1,14 @@
 // Server actions file for authenticated API requests
 'use server';
 
+import env from '@web/env.mjs';
 import { InventoryItem, ItemResponseApiResponse } from '@web/src/@types/api.responses';
 import axios from 'axios';
+import { cookies } from 'next/headers';
 
 // Create an API client specifically for server actions
 const serverApi = axios.create({
-  baseURL: process.env.NEXT_PUBLIC_API_BASE_URI,
+  baseURL: env.NEXT_PUBLIC_API_BASE_URI,
   withCredentials: true,
 });
 
@@ -18,4 +20,9 @@ export async function getItems(): Promise<InventoryItem[]> {
     console.error('Error fetching items:', error);
     throw error;
   }
+}
+
+export async function deleteAuthCookie() {
+  const cookieStore = await cookies();
+  cookieStore.delete('bloxswaps.sid');
 }
