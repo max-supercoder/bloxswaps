@@ -69,19 +69,6 @@
             "TITLE": "Fehler bei der Handelserstellung",
             "DESCRIPTION": "Beim Erstellen des Handels ist ein Fehler aufgetreten. Bitte versuchen Sie es erneut."
           }
-        },
-        "CANCEL": {
-          "SUCCESS": {
-            "TITLE": "Handel abgebrochen",
-            "DESCRIPTION": "Ihr Handel wurde erfolgreich abgebrochen. Sie können ihn jetzt in der Handelshistorie ansehen."
-          },
-          "ERROR": {
-            "TITLE": "Fehler beim Abbrechen des Handels",
-            "GENERIC": {
-              "TITLE": "Fehler beim Abbrechen des Handels",
-              "DESCRIPTION": "Beim Abbrechen des Handels ist ein Fehler aufgetreten. Bitte versuchen Sie es erneut."
-            }
-          }
         }
       },
       "SEARCH_CARD": {
@@ -92,6 +79,17 @@
         "CONFIRM_CANCELLATION": {
           "TITLE": "Abbruch bestätigen",
           "DESCRIPTION": "Sind Sie sicher, dass Sie Ihren Handel abbrechen möchten?"
+        },
+        "SUCCESS": {
+          "TITLE": "Handel abgebrochen",
+          "DESCRIPTION": "Ihr Handel wurde erfolgreich storniert. Sie können ihn nun in der Handelshistorie einsehen."
+        },
+        "ERROR": {
+          "TITLE": "Fehler bei der Stornierung von Geschäften",
+          "GENERIC": {
+            "TITLE": "Fehler bei der Stornierung von Geschäften",
+            "DESCRIPTION": "Beim Abbrechen des Geschäfts ist ein Fehler aufgetreten. Bitte versuchen Sie es erneut."
+          }
         }
       },
       "TRADE_GRID": {

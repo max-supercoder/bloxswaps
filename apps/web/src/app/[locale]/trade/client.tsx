@@ -157,6 +157,11 @@ export default function Client(props: ClientProps) {
     },
     (error) => {
       console.log(error);
+      addToast({
+        title: t('PAGES.TRADE.CANCEL.ERROR.TITLE'),
+        description: t('PAGES.TRADE.CANCEL.ERROR.GENERIC.DESCRIPTION'),
+        color: 'danger',
+      });
     }
   );
   const onStartTrade = () => {

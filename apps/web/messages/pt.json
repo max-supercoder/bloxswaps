@@ -69,19 +69,6 @@
             "TITLE": "Erro na Criação da Troca",
             "DESCRIPTION": "Ocorreu um erro ao criar a troca. Por favor, tente novamente."
           }
-        },
-        "CANCEL": {
-          "SUCCESS": {
-            "TITLE": "Troca Cancelada",
-            "DESCRIPTION": "Sua troca foi cancelada com sucesso. Agora você pode visualizá-la no histórico de trocas."
-          },
-          "ERROR": {
-            "TITLE": "Erro no Cancelamento da Troca",
-            "GENERIC": {
-              "TITLE": "Erro no Cancelamento da Troca",
-              "DESCRIPTION": "Ocorreu um erro ao cancelar a troca. Por favor, tente novamente."
-            }
-          }
         }
       },
       "SEARCH_CARD": {
@@ -92,6 +79,17 @@
         "CONFIRM_CANCELLATION": {
           "TITLE": "Confirmar Cancelamento",
           "DESCRIPTION": "Tem certeza de que deseja cancelar sua troca?"
+        },
+        "SUCCESS": {
+          "TITLE": "Comércio cancelado",
+          "DESCRIPTION": "A sua transação foi cancelada com sucesso. Pode agora visualizá-la no histórico da negociação."
+        },
+        "ERROR": {
+          "TITLE": "Erro de cancelamento de transacções",
+          "GENERIC": {
+            "TITLE": "Erro de cancelamento de transacções",
+            "DESCRIPTION": "Ocorreu um erro ao cancelar a transação. Por favor, tente novamente."
+          }
         }
       },
       "TRADE_GRID": {

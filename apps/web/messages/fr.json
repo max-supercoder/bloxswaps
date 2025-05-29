@@ -69,19 +69,6 @@
             "TITLE": "Erreur Création Échange",
             "DESCRIPTION": "Erreur lors de la création de l'échange. Réessayez."
           }
-        },
-        "CANCEL": {
-          "SUCCESS": {
-            "TITLE": "Échange Annulé",
-            "DESCRIPTION": "Échange annulé avec succès. Consultez l'historique."
-          },
-          "ERROR": {
-            "TITLE": "Erreur Annulation Échange",
-            "GENERIC": {
-              "TITLE": "Erreur Annulation Échange",
-              "DESCRIPTION": "Erreur lors de l'annulation de l'échange. Réessayez."
-            }
-          }
         }
       },
       "SEARCH_CARD": {
@@ -92,6 +79,17 @@
         "CONFIRM_CANCELLATION": {
           "TITLE": "Confirmer Annulation",
           "DESCRIPTION": "Êtes-vous sûr d'annuler l'échange ?"
+        },
+        "SUCCESS": {
+          "TITLE": "Commerce annulé",
+          "DESCRIPTION": "Votre transaction a été annulée avec succès. Vous pouvez maintenant la consulter dans l'historique des transactions."
+        },
+        "ERROR": {
+          "TITLE": "Erreur d'annulation de l'opération",
+          "GENERIC": {
+            "TITLE": "Erreur d'annulation de l'opération",
+            "DESCRIPTION": "Une erreur s'est produite lors de l'annulation de la transaction. Veuillez réessayer."
+          }
         }
       },
       "TRADE_GRID": {

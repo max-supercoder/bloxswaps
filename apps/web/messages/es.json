@@ -69,19 +69,6 @@
             "TITLE": "Error de Creación de Intercambio",
             "DESCRIPTION": "Ocurrió un error al crear el intercambio. Por favor, inténtalo de nuevo."
           }
-        },
-        "CANCEL": {
-          "SUCCESS": {
-            "TITLE": "Intercambio Cancelado",
-            "DESCRIPTION": "Tu intercambio ha sido cancelado exitosamente. Ahora puedes verlo en el historial de intercambios."
-          },
-          "ERROR": {
-            "TITLE": "Error de Cancelación de Intercambio",
-            "GENERIC": {
-              "TITLE": "Error de Cancelación de Intercambio",
-              "DESCRIPTION": "Ocurrió un error al cancelar el intercambio. Por favor, inténtalo de nuevo."
-            }
-          }
         }
       },
       "SEARCH_CARD": {
@@ -92,6 +79,17 @@
         "CONFIRM_CANCELLATION": {
           "TITLE": "Confirmar Cancelación",
           "DESCRIPTION": "¿Estás seguro de que deseas cancelar tu intercambio?"
+        },
+        "SUCCESS": {
+          "TITLE": "Comercio cancelado",
+          "DESCRIPTION": "Su operación se ha cancelado correctamente. Ahora puede verla en el historial de operaciones."
+        },
+        "ERROR": {
+          "TITLE": "Error de cancelación de operación",
+          "GENERIC": {
+            "TITLE": "Error de cancelación de operación",
+            "DESCRIPTION": "Se ha producido un error al cancelar la operación. Por favor, inténtelo de nuevo."
+          }
         }
       },
       "TRADE_GRID": {

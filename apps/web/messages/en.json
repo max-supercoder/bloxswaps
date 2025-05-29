@@ -69,19 +69,6 @@
                         "TITLE": "Trade Creation Error",
                         "DESCRIPTION": "An error occurred while creating the trade. Please try again."
                     }
-                },
-                "CANCEL": {
-                    "SUCCESS": {
-                        "TITLE": "Trade Cancelled",
-                        "DESCRIPTION": "Your trade has been cancelled successfully. You can now view it in the trade history."
-                    },
-                    "ERROR": {
-                        "TITLE": "Trade Cancellation Error",
-                        "GENERIC": {
-                            "TITLE": "Trade Cancellation Error",
-                            "DESCRIPTION": "An error occurred while cancelling the trade. Please try again."
-                        }
-                    }
                 }
             },
             "SEARCH_CARD": {
@@ -92,6 +79,17 @@
                 "CONFIRM_CANCELLATION": {
                     "TITLE": "Confirm Cancellation",
                     "DESCRIPTION": "Are you sure you want to cancel your trade?"
+                },
+                "SUCCESS": {
+                    "TITLE": "Trade Cancelled",
+                    "DESCRIPTION": "Your trade has been cancelled successfully. You can now view it in the trade history."
+                },
+                "ERROR": {
+                    "TITLE": "Trade Cancellation Error",
+                    "GENERIC": {
+                        "TITLE": "Trade Cancellation Error",
+                        "DESCRIPTION": "An error occurred while cancelling the trade. Please try again."
+                    }
                 }
             },
             "TRADE_GRID": {

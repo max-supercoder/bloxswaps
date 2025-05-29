@@ -69,19 +69,6 @@
             "TITLE": "Błąd Tworzenia Handlu",
             "DESCRIPTION": "Wystąpił błąd podczas tworzenia handlu. Spróbuj ponownie."
           }
-        },
-        "CANCEL": {
-          "SUCCESS": {
-            "TITLE": "Handel Anulowany",
-            "DESCRIPTION": "Twój handel został pomyślnie anulowany. Możesz go teraz zobaczyć w historii handlu."
-          },
-          "ERROR": {
-            "TITLE": "Błąd Anulowania Handlu",
-            "GENERIC": {
-              "TITLE": "Błąd Anulowania Handlu",
-              "DESCRIPTION": "Wystąpił błąd podczas anulowania handlu. Spróbuj ponownie."
-            }
-          }
         }
       },
       "SEARCH_CARD": {
@@ -92,6 +79,17 @@
         "CONFIRM_CANCELLATION": {
           "TITLE": "Potwierdź Anulowanie",
           "DESCRIPTION": "Czy na pewno chcesz anulować swój handel?"
+        },
+        "SUCCESS": {
+          "TITLE": "Handel anulowany",
+          "DESCRIPTION": "Twoja transakcja została pomyślnie anulowana. Możesz teraz wyświetlić ją w historii transakcji."
+        },
+        "ERROR": {
+          "TITLE": "Błąd anulowania transakcji",
+          "GENERIC": {
+            "TITLE": "Błąd anulowania transakcji",
+            "DESCRIPTION": "Wystąpił błąd podczas anulowania transakcji. Spróbuj ponownie."
+          }
         }
       },
       "TRADE_GRID": {
