@@ -111,8 +111,8 @@ export default function Client(props: ClientProps) {
     async (responseData) => {
       // On success
       addToast({
-        title: t('TRADE.CREATE.SUCCESS.TITLE'),
-        description: t('TRADE.CREATE.SUCCESS.DESCRIPTION'),
+        title: t('PAGES.TRADE.CREATE.SUCCESS.TITLE'),
+        description: t('PAGES.TRADE.CREATE.SUCCESS.DESCRIPTION'),
         color: 'success',
       });
       setActiveTrade({
@@ -132,13 +132,13 @@ export default function Client(props: ClientProps) {
           ? error.response?.data.message.join('\n')
           : error.response?.data.message;
         addToast({
-          title: t('TRADE.CREATE.ERROR.TITLE'),
+          title: t('PAGES.TRADE.CREATE.ERROR.TITLE'),
           description: errorMessage,
           color: 'danger',
         });
       } else {
         addToast({
-          title: t('TRADE.CREATE.ERROR.GENERIC.TITLE'),
+          title: t('PAGES.TRADE.CREATE.ERROR.GENERIC.TITLE'),
           description: error.message,
           color: 'danger',
         });
@@ -150,8 +150,8 @@ export default function Client(props: ClientProps) {
     () => {
       setActiveTrade(null);
       addToast({
-        title: t('TRADE.CANCEL.SUCCESS.TITLE'),
-        description: t('TRADE.CANCEL.SUCCESS.DESCRIPTION'),
+        title: t('PAGES.TRADE.CANCEL.SUCCESS.TITLE'),
+        description: t('PAGES.TRADE.CANCEL.SUCCESS.DESCRIPTION'),
         color: 'foreground',
       });
     },
