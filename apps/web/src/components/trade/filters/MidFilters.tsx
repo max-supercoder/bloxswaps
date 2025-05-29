@@ -199,7 +199,7 @@ function MidFilters({
                         clearSelectedSendItems();
                       }}
                     >
-                      {t('PAGES.TRADE.COMMON.CANCEL_TRADE')}
+                      {t('PAGES.TRADE.CANCEL.CONFIRM_CANCELLATION.TITLE')}
                     </Button>
                   </div>
                 </div>
