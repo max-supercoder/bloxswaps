@@ -143,7 +143,7 @@ function MidFilters({
                   isLoading={cancelTradeLoading}
                 >
                   <XCircle size={14} />
-                  {t('PAGES.TRADE.COMMON.CANCEL_TRADE')}
+                  {t('PAGES.TRADE.CANCEL.TITLE')}
                 </Button>
               </PopoverTrigger>
               <PopoverContent className="bg-black/70">
