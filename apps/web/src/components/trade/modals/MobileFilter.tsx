@@ -3,6 +3,7 @@ import PriceSelector from '@web/src/components/trade/filters/PriceSelector';
 import RarityFilters from '@web/src/components/trade/filters/RarityFilters';
 import { DEFAULT_SORT_OPTION, useProductsStore } from '@web/src/stores/products';
 import { XIcon } from 'lucide-react';
+import { useTranslations } from 'next-intl';
 import { useMemo } from 'react';
 
 interface Props {
@@ -13,6 +14,7 @@ interface Props {
 }
 
 export default function MobileFilter({ onOpen, isDrawerOpened, onClose, isRight = false }: Props) {
+  const t = useTranslations();
   const { setFilters, receiveHighestPrice, sendHighestPrice } = useProductsStore();
 
   const highestPrice = useMemo(() => {
@@ -56,7 +58,7 @@ export default function MobileFilter({ onOpen, isDrawerOpened, onClose, isRight 
       <ModalContent className="border-transparent outline-none">
         <div className=" z-50 bg-dark w-full h-full pb-[48px]">
           <div className="w-full flex justify-between items-center p-4 border-b-1 border-[#161A26]">
-            <p className="text-white text-lg font-bold ">Filters</p>
+            <p className="text-white text-lg font-bold ">{t('PAGES.TRADE.FILTERS.TITLE')}</p>
             <Button
               aria-label={isDrawerOpened ? 'Close Menu' : 'Open Menu'}
               className="min-w-0 w-fit h-fit p-0"
@@ -68,13 +70,17 @@ export default function MobileFilter({ onOpen, isDrawerOpened, onClose, isRight 
           <div className="flex flex-col items-center mt-4  w-full p-4">
             <div className="flex w-full justify-between items-center">
               <p className="text-white text-xs font-bold ">
-                {isRight ? 'Filter Receive Items' : 'Filter Send Items'}
+                {isRight
+                  ? t('PAGES.TRADE.FILTERS.FILTER_RECEIVE_ITEMS')
+                  : t('PAGES.TRADE.FILTERS.FILTER_SEND_ITEMS')}
               </p>
               <Button
                 className="h-fit min-w-[46px] bg-dark-red py-1 px-2.5 rounded-md"
                 onPress={handleResetFilters}
               >
-                <p className="text-white text-[10px] leading-3 font-semibold ">Reset</p>
+                <p className="text-white text-[10px] leading-3 font-semibold ">
+                  {t('COMMON.RESET')}
+                </p>
               </Button>
             </div>
             <Divider className="mt-2.5 w-full border-[#323951]" />

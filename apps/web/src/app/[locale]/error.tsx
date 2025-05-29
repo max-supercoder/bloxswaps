@@ -1,6 +1,7 @@
 'use client';
 
 import ErrorDisplay from '@web/src/components/ui/common/ErrorDisplay';
+import { useTranslations } from 'next-intl';
 import { useEffect } from 'react';
 
 interface ErrorProps {
@@ -9,6 +10,7 @@ interface ErrorProps {
 }
 
 export default function Error({ error, reset }: ErrorProps) {
+  const t = useTranslations('PAGES.ERROR');
   useEffect(() => {
     // Log the error to an error reporting service
     console.error('Unhandled error:', error);
@@ -21,11 +23,11 @@ export default function Error({ error, reset }: ErrorProps) {
   return (
     <ErrorDisplay
       error={error}
-      message="An unexpected error occurred. Our team has been notified."
+      message={t('UNEXPECTED_ERROR_MESSAGE')}
       returnLink="#"
-      returnText="Try Again"
+      returnText={t('TRY_AGAIN')}
       showDetails={process.env.NODE_ENV === 'development'}
-      title="Something went wrong"
+      title={t('SOMETHING_WENT_WRONG')}
       onClick={handleReset}
     />
   );

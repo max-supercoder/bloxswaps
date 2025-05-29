@@ -1,9 +1,9 @@
 'use client';
 
-import Image from 'next/image';
+import NextImage from 'next/image';
 import { useEffect, useState } from 'react';
 
-import FallbackImage from '../icons/svgs/fallback.svg';
+import FallbackImageComponent from '../icons/svgs/fallback.svg';
 
 interface Props {
   itemImage: string;
@@ -13,22 +13,38 @@ interface Props {
 }
 
 export default function ItemImageWrapper({ itemImage, width, height, alt }: Props) {
-  const [imgSrc, setImgSrc] = useState(itemImage);
+  const [currentSrc, setCurrentSrc] = useState(itemImage);
+  const [hasError, setHasError] = useState(false);
 
-  // set image source
-  useEffect(() => setImgSrc(itemImage), [itemImage]);
+  useEffect(() => {
+    setCurrentSrc(itemImage);
+    setHasError(false);
+  }, [itemImage]);
+
+  if (hasError || !currentSrc) {
+    return (
+      <FallbackImageComponent
+        alt={alt}
+        className="m-auto z-0 object-cover"
+        height={height}
+        width={width}
+      />
+    );
+  }
 
   return (
-    <Image
+    <NextImage
       priority
       unoptimized
       alt={alt}
       className="m-auto z-0 object-cover"
       draggable={false}
       height={height}
-      src={imgSrc}
+      src={currentSrc}
       width={width}
-      onError={() => setImgSrc(FallbackImage)}
+      onError={() => {
+        setHasError(true);
+      }}
     />
   );
 }

@@ -1,0 +1,44 @@
+query GetBlogPostCollection($limit: Int, $preview: Boolean, $locale: String!) {
+  blogCollection(
+    limit: $limit
+    preview: $preview
+    order: sys_firstPublishedAt_DESC
+    where: { locale: $locale }
+  ) {
+    items {
+      sys {
+        id
+        firstPublishedAt
+      }
+      title
+      description
+      slug
+      locale
+      category {
+        ... on Category {
+          title
+          slug
+        }
+      }
+      image {
+        url
+        title
+        width
+        height
+        description
+      }
+      author {
+        name
+        profileImage {
+          url
+          title
+          description
+        }
+      }
+      # If you have an 'excerpt' field in Contentful for MultilingualBlogPage, add it here.
+      # excerpt
+      # If you have a 'slug' field in Contentful for MultilingualBlogPage, add it here.
+      # slug
+    }
+  }
+}

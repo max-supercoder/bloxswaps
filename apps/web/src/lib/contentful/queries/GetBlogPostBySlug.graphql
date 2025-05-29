@@ -1,0 +1,76 @@
+query GetBlogPostBySlug($slug: String!, $preview: Boolean, $locale: String!) {
+  blogCollection(
+    where: { slug: $slug, locale: $locale }
+    preview: $preview
+    limit: 1
+    order: sys_firstPublishedAt_DESC
+  ) {
+    items {
+      sys {
+        id
+        firstPublishedAt
+      }
+      ... on Blog {
+        title
+        description
+        slug
+        locale
+        body {
+          json
+          links {
+            assets {
+              block {
+                sys {
+                  id
+                }
+                url
+                title
+                description
+                width
+                height
+              }
+            }
+          }
+        }
+        image {
+          url
+          title
+          width
+          height
+          description
+        }
+        author {
+          name
+          profileImage {
+            url
+            title
+            description
+          }
+        }
+        # category is a Link to an Entry—use a fragment on Category
+        category {
+          ... on Category {
+            title
+            slug
+            description
+            featuredImage {
+              url
+              title
+              description
+              width
+              height
+            }
+            seoMetaTitle
+            seoMetaDescription
+            parentCategory {
+              ... on Category {
+                title
+                slug
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

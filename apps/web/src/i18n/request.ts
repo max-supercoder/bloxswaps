@@ -2,7 +2,7 @@ import { hasLocale } from 'next-intl';
 import { getRequestConfig } from 'next-intl/server';
 import { routing } from './routing';
 
-export type Locale = 'en' | 'pt' | 'fr' | 'es' | 'de' | 'ar' | 'ru';
+export type Locale = 'en' | 'pt' | 'fr' | 'es' | 'de' | 'pl' | 'ru';
 
 // Preload messages for all locales to improve performance
 const messagesCache: Record<string, any> = {};

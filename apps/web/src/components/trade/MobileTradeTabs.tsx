@@ -3,6 +3,7 @@ import ReceiveTrade from '@web/src/components/trade/grids/ReceiveTrade';
 import SendTrade from '@web/src/components/trade/grids/SendTrade';
 import { InventoryViewMode } from '@web/src/hooks/useSendInventorySync';
 import { useInventoryStore } from '@web/src/stores/inventory';
+import { useTranslations } from 'next-intl';
 import React, { Key, memo, useEffect, useMemo, useRef, useState } from 'react';
 import SearchCard from './cards/SearchCard';
 
@@ -10,6 +11,7 @@ const MobileTradeTabs = () => {
   const [selectedTab, setSelectedTab] = useState<Key>('you-offer');
   const { setSendTradeActiveTab, sendTradeActiveTab } = useInventoryStore();
   const scrollContainerRef = useRef<HTMLDivElement>(null);
+  const t = useTranslations();
 
   const handleTabChange = (tab: Key) => {
     setSelectedTab(tab);
@@ -54,7 +56,7 @@ const MobileTradeTabs = () => {
             variant="light"
             onPress={() => handleTabChange('you-offer')}
           >
-            Your Offer
+            {t('PAGES.TRADE.COMMON.YOUR_OFFER')}
           </Button>
           <Button
             className={`w-full ${buttonStyles.receive}`}
@@ -62,7 +64,7 @@ const MobileTradeTabs = () => {
             variant="light"
             onPress={() => handleTabChange('you-receive')}
           >
-            You Receive
+            {t('PAGES.TRADE.COMMON.YOU_RECEIVE')}
           </Button>
         </div>
       </div>
@@ -70,7 +72,7 @@ const MobileTradeTabs = () => {
       {React.createElement(SearchCard, {
         activeTab: sendTradeActiveTab,
         isRight: selectedTab === 'you-receive',
-        tabs: ['My skins', 'All skins'],
+        tabs: [t('PAGES.TRADE.COMMON.MY_SKINS'), t('PAGES.TRADE.COMMON.ALL_SKINS')],
         onTabChange: (index: number) => {
           handleViewChange(index);
         },

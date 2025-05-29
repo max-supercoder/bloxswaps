@@ -43,7 +43,7 @@ export default function LanguageDropdown() {
     setPreferredLocale(locale);
 
     // Navigate to the new locale
-    router.push(pathname, { locale });
+    router.push(pathname, { locale: locale });
   };
 
   return (

@@ -13,6 +13,7 @@ import { getItemCardStylings } from '@web/src/utils/itemStyles';
 import Decimal from 'decimal.js';
 import { AnimatePresence } from 'framer-motion';
 import { LayersIcon } from 'lucide-react';
+import { useTranslations } from 'next-intl';
 import NextImage from 'next/image';
 import { memo, useCallback, useMemo } from 'react';
 import { MdRemoveShoppingCart } from 'react-icons/md';
@@ -24,6 +25,7 @@ const baseCardStyles = {
 } as const;
 
 const ItemRemoveButton = function ItemRemoveButton({ onClick }: { onClick: () => void }) {
+  const t = useTranslations();
   return (
     <button
       className="absolute inset-0 rounded-md z-50 h-full w-full opacity-0 hover:opacity-100 will-change-[opacity] transition-all duration-200 ease-in-out backdrop-blur-sm flex flex-col justify-center items-center cursor-pointer"
@@ -35,7 +37,7 @@ const ItemRemoveButton = function ItemRemoveButton({ onClick }: { onClick: () =>
       }}
     >
       <MdRemoveShoppingCart className="text-red-500 text-2xl" />
-      <p className="text-red-500 text-sm">Remove</p>
+      <p className="text-red-500 text-sm">{t('PAGES.TRADE.COMMON.REMOVE')}</p>
     </button>
   );
 };
@@ -58,11 +60,13 @@ const ItemQuantity = function ItemQuantity({
 };
 
 const OverstockOverlay = function OverstockOverlay() {
+  const t = useTranslations();
+
   return (
     <div className="absolute inset-0 rounded-md z-50 h-full w-full pointer-events-none flex items-center justify-center">
       <div className="absolute inset-0 bg-black/55 rounded-md" />
       <p className="text-white/60 text-medium font-bold tracking-[0.15em] select-none uppercase opacity-15">
-        Overstock
+        {t('PAGES.TRADE.COMMON.OVERSTOCK')}
       </p>
     </div>
   );

@@ -13,6 +13,7 @@ import { useProductsStore } from '@web/src/stores/products';
 import { useTradeStore } from '@web/src/stores/trade';
 import { AnimatePresence, motion } from 'framer-motion';
 import { AlertTriangle, X, XCircle } from 'lucide-react';
+import { useTranslations } from 'next-intl';
 import { memo, useMemo, useState } from 'react';
 import { ImEnter } from 'react-icons/im';
 import MidTradeCalculation from '../MidTradeCalculations';
@@ -33,6 +34,7 @@ function MidFilters({
   cancelTradeLoading,
   onJoinTradeLobbyModalOpen,
 }: IMidFilters) {
+  const t = useTranslations();
   const {
     setFilters,
     selectedReceiveItems,
@@ -86,7 +88,7 @@ function MidFilters({
                   <>
                     <Logo />
                     <div className="text-white text-[13px] leading-4 font-semibold ">
-                      Start Trade
+                      {t('PAGES.TRADE.COMMON.START_TRADE')}
                     </div>
                   </>
                 )}
@@ -141,7 +143,7 @@ function MidFilters({
                   isLoading={cancelTradeLoading}
                 >
                   <XCircle size={14} />
-                  Cancel Trade
+                  {t('PAGES.TRADE.COMMON.CANCEL_TRADE')}
                 </Button>
               </PopoverTrigger>
               <PopoverContent className="bg-black/70">
@@ -150,7 +152,9 @@ function MidFilters({
                   <div className="flex items-center justify-between p-2.5 rounded-t-xl border-b border-gray-800">
                     <div className="flex items-center gap-2">
                       <AlertTriangle className="text-" size={16} />
-                      <p className="text-sm text-white font-bold">Confirm Cancellation</p>
+                      <p className="text-sm text-white font-bold">
+                        {t('PAGES.TRADE.CANCEL.CONFIRM_CANCELLATION.TITLE')}
+                      </p>
                     </div>
                     <Button
                       isIconOnly
@@ -167,7 +171,7 @@ function MidFilters({
                   {/* Body with subtle background */}
                   <div className="p-3 bg-gradient-to-b from-gray-800/20 to-transparent">
                     <p className="text-gray-300 text-xs leading-relaxed">
-                      Are you sure you want to cancel your trade?
+                      {t('PAGES.TRADE.CANCEL.CONFIRM_CANCELLATION.DESCRIPTION')}
                     </p>
                   </div>
 
@@ -180,7 +184,7 @@ function MidFilters({
                       variant="flat"
                       onPress={() => setIsCancelPopoverOpen(false)}
                     >
-                      Keep
+                      {t('COMMON.KEEP')}
                     </Button>
                     <Button
                       className="px-2.5 py-0.5 h-7 min-h-0 font-medium text-xs bg-btn-grad hover:to-red-600"
@@ -195,7 +199,7 @@ function MidFilters({
                         clearSelectedSendItems();
                       }}
                     >
-                      Cancel Trade
+                      {t('PAGES.TRADE.COMMON.CANCEL_TRADE')}
                     </Button>
                   </div>
                 </div>
@@ -211,7 +215,9 @@ function MidFilters({
               onPress={onJoinTradeLobbyModalOpen}
             >
               <ImEnter className="text-white mr-1" size={14} />
-              <div className="text-white text-[13px] leading-4 font-semibold">Join Lobby</div>
+              <div className="text-white text-[13px] leading-4 font-semibold">
+                {t('PAGES.TRADE.COMMON.JOIN_LOBBY')}
+              </div>
             </Button>
           )}
         </div>
@@ -240,7 +246,7 @@ function MidFilters({
         <motion.div layout className="flex flex-col flex-1 min-h-0">
           {/* Filters Heading + Divider */}
           <div className="mt-5 flex items-center justify-between px-4 ">
-            <p className="text-white text-xs font-bold ">Filter Items</p>
+            <p className="text-white text-xs font-bold ">{t('PAGES.TRADE.FILTERS.TITLE')}</p>
           </div>
 
           <div className="w-full px-4">

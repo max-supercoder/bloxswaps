@@ -21,6 +21,7 @@ import {
   RefreshCcwIcon,
   Search,
 } from 'lucide-react';
+import { useTranslations } from 'next-intl';
 import { ChangeEvent, memo, useCallback, useEffect, useRef } from 'react';
 import SearchModal from '../modals/SearchModal';
 import ViewModal from '../modals/ViewModal';
@@ -38,29 +39,32 @@ interface SearchInputProps {
   handleSearchChange: (value: string) => void;
 }
 
-const SearchInput = ({ searchText, handleSearchChange }: SearchInputProps) => (
-  <Input
-    className="!border-transparent !focus:border-transparent !focus:ring-0"
-    classNames={{
-      base: 'h-full w-full max-h-full bg-[#111827] rounded-l-md rounded-r-none justify-start items-center gap-2.5 flex overflow-visible',
-      mainWrapper: 'h-full w-full',
-      inputWrapper:
-        'h-full w-full rounded-md p-0 data-[focus]:ring-1 data-[focus]:ring-[#ea384d]/50 ring-offset-2 ring-offset-[#111827]',
-      input:
-        'h-full text-[11px] placeholder:text-[11px] px-1 placeholder:leading-3 leading-3 !outline-none! border-transparent !focus:border-transparent !focus:ring-0 !border-0 placeholder:text-white',
-    }}
-    placeholder="Search for your items..."
-    startContent={
-      <div className="h-7 w-7 ml-1 flex items-center justify-center">
-        <Search height={15} width={15} />
-      </div>
-    }
-    value={searchText}
-    onChange={(e: ChangeEvent<HTMLInputElement>) => {
-      handleSearchChange(e.target.value);
-    }}
-  />
-);
+const SearchInput = ({ searchText, handleSearchChange }: SearchInputProps) => {
+  const t = useTranslations();
+  return (
+    <Input
+      className="!border-transparent !focus:border-transparent !focus:ring-0"
+      classNames={{
+        base: 'h-full w-full max-h-full bg-[#111827] rounded-l-md rounded-r-none justify-start items-center gap-2.5 flex overflow-visible',
+        mainWrapper: 'h-full w-full',
+        inputWrapper:
+          'h-full w-full rounded-md p-0 data-[focus]:ring-1 data-[focus]:ring-[#ea384d]/50 ring-offset-2 ring-offset-[#111827]',
+        input:
+          'h-full text-[11px] placeholder:text-[11px] px-1 placeholder:leading-3 leading-3 !outline-none! border-transparent !focus:border-transparent !focus:ring-0 !border-0 placeholder:text-white',
+      }}
+      placeholder={t('PAGES.TRADE.SEARCH_CARD.PLACEHOLDER')}
+      startContent={
+        <div className="h-7 w-7 ml-1 flex items-center justify-center">
+          <Search height={15} width={15} />
+        </div>
+      }
+      value={searchText}
+      onChange={(e: ChangeEvent<HTMLInputElement>) => {
+        handleSearchChange(e.target.value);
+      }}
+    />
+  );
+};
 
 /**
  * Search Card
@@ -73,6 +77,7 @@ const SearchInput = ({ searchText, handleSearchChange }: SearchInputProps) => (
 function SearchCard({ isRight, tabs, activeTab, onTabChange }: Props) {
   // Local state for input value - completely decoupled from store initially
   const debounceTimerRef = useRef<NodeJS.Timeout | null>(null);
+  const t = useTranslations();
 
   const { siteInventory, userInventory } = useInventoryStore();
 

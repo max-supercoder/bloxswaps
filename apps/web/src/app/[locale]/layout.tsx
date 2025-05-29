@@ -160,7 +160,7 @@ export default async function Layout({
       <html
         suppressHydrationWarning
         className={cn(rubik.variable, 'font-sans', 'subpixel-antialiased')}
-        dir={locale === 'ar' ? 'rtl' : 'ltr'}
+        dir="ltr"
         lang={locale}
       >
         <Head>
@@ -174,7 +174,7 @@ export default async function Layout({
           <meta content="#000000" name="theme-color" />
           <meta content={deviceType} name="x-device-type" />
         </Head>
-        <body dir={locale === 'ar' ? 'rtl' : 'ltr'}>
+        <body dir="ltr">
           <Providers
             locale={isEnglishOnly && locale !== 'en' ? ('en' as Locale) : (locale as Locale)}
             messages={messages}

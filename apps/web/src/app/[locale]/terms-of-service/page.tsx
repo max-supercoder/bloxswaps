@@ -8,6 +8,7 @@ export const generateMetadata = async () => {
   });
 };
 
+// English only
 export default function TermsOfServicePage() {
   return (
     <main className="bg-primary min-h-screen pb-16 px-0 md:px-4 lg:px-8 relative">
