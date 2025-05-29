@@ -83,7 +83,7 @@ export default function InventoryRequestModal({
           <div className="flex items-center gap-2">
             <SiRoblox className="h-6 w-6 text-[#fa4257]" />
             <span className="text-white font-bold text-lg">
-              {t('PAGES.TRADE.COMMON.INVENTORY_REQUEST')}
+              {t('PAGES.TRADE.INVENTORY_REQUEST.TITLE')}
             </span>
           </div>
         </ModalHeader>
