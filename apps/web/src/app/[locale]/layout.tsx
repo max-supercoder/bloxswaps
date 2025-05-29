@@ -12,7 +12,6 @@ import { Metadata } from 'next';
 import { getMessages, getTranslations, setRequestLocale } from 'next-intl/server';
 import { Rubik } from 'next/font/google';
 import Head from 'next/head';
-import { headers } from 'next/headers';
 import { notFound } from 'next/navigation';
 
 // Define Rubik font here, at the module scope
@@ -22,6 +21,8 @@ const rubik = Rubik({
   display: 'swap',
   preload: true,
 });
+
+export const dynamic = 'force-static';
 
 // Keep cache for layout rendering - the page itself will still be dynamic
 export const revalidate = 3600;
@@ -141,8 +142,6 @@ export default async function Layout({
   params: Promise<{ locale: string }>;
 }) {
   const { locale } = await params;
-  const headersList = await headers();
-  const deviceType = headersList.get('x-device-type') || 'desktop';
 
   if (!isValidLocale(locale)) {
     notFound();
@@ -172,7 +171,6 @@ export default async function Layout({
           <link href="/favicon.ico" rel="icon" type="image/x-icon" />
           <meta content="#000000" name="msapplication-TileColor" />
           <meta content="#000000" name="theme-color" />
-          <meta content={deviceType} name="x-device-type" />
         </Head>
         <body dir="ltr">
           <Providers

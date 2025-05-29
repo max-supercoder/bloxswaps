@@ -65,17 +65,9 @@ export async function generateMetadata({ params }: BlogIndexPageProps): Promise<
   };
 }
 
-export async function generateStaticParams() {
-  const staticParams: Array<{ locale: string }> = [];
-
-  for (const locale of routing.locales) {
-    const posts = await getAllBlogPosts(locale, false);
-    staticParams.push(...posts.map((post) => ({ locale, slug: post.slug })));
-  }
-
-  return staticParams;
+export function generateStaticParams() {
+  return routing.locales.map((locale) => ({ locale }));
 }
-
 // Revalidate every hour, or longer if content doesn't change often
 export const revalidate = 3600;
 
@@ -545,10 +537,3 @@ export default async function BlogIndexPage({ params, searchParams }: BlogIndexP
     </>
   );
 }
-
-// Optional: If you want to statically generate paths for known locales for SSG.
-// This is useful if your locales are fixed.
-// export async function generateStaticParams() {
-//   const supportedLocales = ['en', 'fr']; // Example: define or fetch your supported locales
-//   return supportedLocales.map((locale) => ({ locale }));
-// }
