@@ -1,96 +1,133 @@
-import { Button, Dropdown, DropdownItem, DropdownMenu, DropdownTrigger } from '@heroui/react';
+import {
+  Button,
+  Dropdown,
+  DropdownItem,
+  DropdownMenu,
+  DropdownTrigger,
+  Tooltip,
+} from '@heroui/react';
 import flags, { DEFAULT_FLAG } from '@web/src/constants/flags';
 import { usePathname, useRouter } from '@web/src/i18n/navigation';
 import { Locale } from '@web/src/i18n/request';
 import { useLocaleStore } from '@web/src/stores/locale';
 import { ChevronDown } from 'lucide-react';
-import { useLocale } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 import Image from 'next/image';
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 
 export default function LanguageDropdown() {
   const pathname = usePathname();
   const router = useRouter();
   const currentLocale = useLocale() as Locale;
   const [selectedLocale, setSelectedLocale] = useState<Locale>(currentLocale);
+  const t = useTranslations('COMMON');
 
   // Connect to our locale store
   const { preferredLocale, setPreferredLocale, isEnglishOnlyRoute } = useLocaleStore();
 
-  // Calculate the effective locale
-  const effectiveLocale = isEnglishOnlyRoute(pathname) ? ('en' as Locale) : selectedLocale;
+  // Check if current route is English-only
+  const isEnglishOnly = isEnglishOnlyRoute(pathname);
 
-  // Find the current flag to display based on the selected locale
-  const currentFlag = flags.find((flag) => flag.locale === effectiveLocale) ?? DEFAULT_FLAG;
+  // Calculate the effective locale
+  const effectiveLocale = isEnglishOnly ? ('en' as Locale) : selectedLocale;
+
+  // Memoize the current flag to prevent unnecessary re-renders
+  const currentFlag = useMemo(
+    () => flags.find((flag) => flag.locale === effectiveLocale) ?? DEFAULT_FLAG,
+    [effectiveLocale]
+  );
 
   // Update local state when the URL locale changes
   useEffect(() => {
     setSelectedLocale(currentLocale);
 
     // Update the store if not on English-only route
-    if (!isEnglishOnlyRoute(pathname)) {
+    if (!isEnglishOnly) {
       setPreferredLocale(currentLocale);
     }
-  }, [currentLocale, pathname, setPreferredLocale, isEnglishOnlyRoute]);
+  }, [currentLocale, pathname, setPreferredLocale, isEnglishOnly]);
 
   const onAction = (key: React.Key) => {
+    if (isEnglishOnly) return;
+
     const locale = key as Locale;
 
     // Immediately update the local state
     setSelectedLocale(locale);
 
-    // Update the store
-    setPreferredLocale(locale);
+    // Use the unified switchToLocale method
+    const targetPath = useLocaleStore.getState().switchToLocale(locale, pathname);
 
-    // Navigate to the new locale
-    router.push(pathname, { locale: locale });
+    // For English, we need to force a page reload
+    if (locale === 'en') {
+      console.log('Switching to English, targetPath:', targetPath);
+      console.log('Cookies before navigation:', document.cookie);
+
+      // Force a full page reload to ensure the locale change takes effect
+      window.location.href = targetPath;
+    } else {
+      // For non-English locales, use the standard approach
+      router.push(pathname, { locale });
+    }
   };
 
+  // Wrap in tooltip if English-only
+  const languageButton = (
+    <Button
+      aria-label="Select language"
+      className={`w-fit flex p-[11px] ${isEnglishOnly ? 'bg-grad-1/50 opacity-70' : 'bg-grad-1'} shadow-custom-light rounded-md ${isEnglishOnly ? 'cursor-not-allowed' : 'cursor-pointer'} items-center justify-center`}
+      disabled={isEnglishOnly}
+    >
+      <Image
+        alt={currentFlag.locale}
+        className="h-full w-full max-h-[18px] max-w-[18px]"
+        src={currentFlag.flag}
+      />
+      <span className="text-white text-sm font-semibold ">
+        {currentFlag.name.substring(0, 3).toUpperCase()}
+      </span>
+      <ChevronDown className="h-3 w-3" />
+    </Button>
+  );
+
   return (
-    <Dropdown shouldBlockScroll={false}>
-      <DropdownTrigger>
-        <Button
-          aria-label="Select language"
-          className="w-fit flex p-[11px] bg-grad-1 shadow-custom-light rounded-md cursor-pointer items-center justify-center"
-        >
-          <Image
-            alt={currentFlag.locale}
-            className="h-full w-full max-h-[18px] max-w-[18px]"
-            src={currentFlag.flag}
-          />
-          <span className="text-white text-sm font-semibold ">
-            {currentFlag.name.substring(0, 3).toUpperCase()}
-          </span>
-          <ChevronDown className="h-3 w-3" />
-        </Button>
-      </DropdownTrigger>
-      <DropdownMenu
-        aria-label="Language selection"
-        className="overflow-auto max-h-96 text-white rounded-lg"
-        items={flags}
-        selectedKeys={[effectiveLocale]}
-        selectionMode="single"
-        variant="flat"
-        onAction={onAction}
-      >
-        {(item) => (
-          <DropdownItem
-            key={item.locale}
-            startContent={
-              <Image
-                alt={item.locale}
-                className="max-w-4 max-h-4 md:max-w-5 md:max-h-5"
-                src={item.flag}
-              />
-            }
-            textValue={item.name}
+    <>
+      {isEnglishOnly ? (
+        <Tooltip content={t('ENGLISH_ONLY_TOOLTIP') || 'This page is only available in English'}>
+          {languageButton}
+        </Tooltip>
+      ) : (
+        <Dropdown shouldBlockScroll={false}>
+          <DropdownTrigger>{languageButton}</DropdownTrigger>
+          <DropdownMenu
+            aria-label="Language selection"
+            className="overflow-auto max-h-96 text-white rounded-lg"
+            items={flags}
+            selectedKeys={[effectiveLocale]}
+            selectionMode="single"
+            variant="flat"
+            onAction={onAction}
           >
-            <span className="text-white text-xs md:text-sm font-semibold leading-tight">
-              {item.name}
-            </span>
-          </DropdownItem>
-        )}
-      </DropdownMenu>
-    </Dropdown>
+            {(item) => (
+              <DropdownItem
+                key={item.locale}
+                startContent={
+                  <Image
+                    alt={item.locale}
+                    className="max-w-4 max-h-4 md:max-w-5 md:max-h-5"
+                    src={item.flag}
+                  />
+                }
+                textValue={item.name}
+              >
+                <span className="text-white text-xs md:text-sm font-semibold leading-tight">
+                  {item.name}
+                </span>
+              </DropdownItem>
+            )}
+          </DropdownMenu>
+        </Dropdown>
+      )}
+    </>
   );
 }

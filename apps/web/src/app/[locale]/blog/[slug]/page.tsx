@@ -13,16 +13,15 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 
-// Revalidate every hour, or more frequently if needed
 export const revalidate = 3600;
+
+// Force static generation
+export const dynamic = 'force-static';
 
 interface BlogPostPageProps {
   params: Promise<{ slug: string; locale: string }>;
-  searchParams?: Promise<{ preview?: string; secret?: string }>;
 }
 
-// Type for a single blog post item, ensuring it can be null or undefined.
-// We extract the type of one item from the 'items' array.
 type BlogPageItem = NonNullable<GetBlogPostBySlugQuery['blogCollection']>['items'][number];
 
 async function getBlogPost(
@@ -44,7 +43,6 @@ async function getBlogPost(
   }
 }
 
-// Function to get latest blog posts, excluding the current one
 async function getLatestPosts(
   locale: string,
   currentPostSlug: string,
@@ -54,12 +52,11 @@ async function getLatestPosts(
 
   try {
     const result = await client.GetBlogPostCollection({
-      limit: 4, // Fetch 4 in case one is the current post
+      limit: 4,
       preview,
       locale,
     });
 
-    // Filter out the current post and limit to 3 items
     const filteredPosts =
       result.blogCollection?.items
         ?.filter((item) => item?.slug !== currentPostSlug && !!item)
@@ -75,20 +72,10 @@ async function getLatestPosts(
   }
 }
 
-// Generate metadata for the page
-export async function generateMetadata({
-  params,
-  searchParams,
-}: BlogPostPageProps): Promise<Metadata> {
+export async function generateMetadata({ params }: BlogPostPageProps): Promise<Metadata> {
   const { slug, locale } = await params;
-  const t = await getTranslations({ locale, namespace: 'PAGES.BLOG_POST.METADATA' }); // Get translations
-  const sp = (await searchParams) || {};
-  const { preview, secret } = sp;
-  const isPreview =
-    preview === 'true' &&
-    secret === process.env.CONTENTFUL_PREVIEW_SECRET &&
-    !!process.env.CONTENTFUL_PREVIEW_SECRET;
-  const post = await getBlogPost(slug, locale, isPreview);
+  const t = await getTranslations({ locale, namespace: 'PAGES.BLOG_POST.METADATA' });
+  const post = await getBlogPost(slug, locale, false);
 
   if (!post) {
     return {
@@ -124,8 +111,8 @@ export async function generateMetadata({
       languages,
     },
     robots: {
-      index: !isPreview,
-      follow: !isPreview,
+      index: true,
+      follow: true,
     },
     openGraph: {
       title,
@@ -170,20 +157,16 @@ export async function generateStaticParams() {
           .filter((item) => !!item?.slug)
           .map((item) => ({
             slug: item!.slug!,
-            locale: locale, // Use the original URL locale for the param
+            locale: locale,
           })) || [];
       staticParams.push(...localePosts);
     } catch (error) {
-      // Log error for the specific locale but continue with other locales
       console.error(`Error fetching slugs for locale '${locale}' in generateStaticParams:`, error);
-      // Optionally, if a locale is critical and fails, you might choose to throw the error
-      // or handle it by not adding any params for that locale.
     }
   }
   return staticParams;
 }
 
-// Function to extract headings from Contentful rich text
 function extractHeadings(richTextJson: any) {
   const headings: { id: string; text: string; level: number }[] = [];
 
@@ -353,35 +336,23 @@ const richTextOptions = {
   },
 };
 
-export default async function BlogPostPage({ params, searchParams }: BlogPostPageProps) {
+export default async function BlogPostPage({ params }: BlogPostPageProps) {
   const { slug, locale } = await params;
-  const t = await getTranslations({ locale, namespace: 'PAGES.BLOG_POST' }); // Get translations for the page
-  const sp = (await searchParams) || {};
-  const { preview, secret } = sp;
-  const isPreview =
-    preview === 'true' &&
-    secret === env.CONTENTFUL_PREVIEW_SECRET &&
-    !!env.CONTENTFUL_PREVIEW_SECRET;
 
-  const post = await getBlogPost(slug, locale, isPreview);
+  const post = await getBlogPost(slug, locale, false);
 
   if (!post) {
     notFound();
   }
 
-  const latestPosts = await getLatestPosts(locale, slug, isPreview);
-  const { title, sys, image, body, author, slug: postSlugFromData, category } = post;
-  // Get translation functions for different sections
-  const tMetadata = await getTranslations({ locale, namespace: 'PAGES.BLOG_POST.METADATA' }); // For metadata, used in generateMetadata
+  const latestPosts = await getLatestPosts(locale, slug, false);
+  const { title, sys, image, body, author, category } = post;
   const tContent = await getTranslations({ locale, namespace: 'PAGES.BLOG_POST.CONTENT' });
   const tBreadcrumbs = await getTranslations({ locale, namespace: 'PAGES.BLOG_POST.BREADCRUMBS' });
   const tToc = await getTranslations({ locale, namespace: 'PAGES.BLOG_POST.TABLE_OF_CONTENTS' });
-  const tPreview = await getTranslations({ locale, namespace: 'PAGES.BLOG_POST.PREVIEW_MODE' });
 
-  // Extract headings for the table of contents
   const headings = body?.json ? extractHeadings(body.json) : [];
 
-  // Breadcrumb items for this page
   const breadcrumbItemsForSchema = [
     { label: tBreadcrumbs('HOME'), href: '/' },
     { label: tBreadcrumbs('BLOG'), href: '/blog' },
@@ -423,7 +394,7 @@ export default async function BlogPostPage({ params, searchParams }: BlogPostPag
     description: post.description,
     mainEntityOfPage: {
       '@type': 'WebPage',
-      '@id': `${env.NEXT_PUBLIC_SITE_DOMAIN}/${locale}/blog/${slug}`,
+      '@id': `${env.NEXT_PUBLIC_SITE_DOMAIN}/${locale === 'en' ? '' : `${locale}/`}blog/${slug}`,
     },
   };
 
@@ -645,17 +616,17 @@ export default async function BlogPostPage({ params, searchParams }: BlogPostPag
                         </div>
                       )}
                       <div className="flex-grow p-5 flex flex-col">
-                        {/* Safe check for publication date with type assertion */}
-                        {'sys' in recPost && 'firstPublishedAt' in recPost.sys && (
+                        {recPost && recPost.sys && (
                           <p className="text-xs text-primary-400 mb-2 font-medium flex items-center">
-                            <time dateTime={String((recPost.sys as any).firstPublishedAt)}>
-                              {new Date(
-                                String((recPost.sys as any).firstPublishedAt)
-                              ).toLocaleDateString(locale, {
-                                year: 'numeric',
-                                month: 'long',
-                                day: 'numeric',
-                              })}
+                            <time dateTime={String(recPost.sys.firstPublishedAt)}>
+                              {new Date(String(recPost.sys.firstPublishedAt)).toLocaleDateString(
+                                locale,
+                                {
+                                  year: 'numeric',
+                                  month: 'long',
+                                  day: 'numeric',
+                                }
+                              )}
                             </time>
                           </p>
                         )}
@@ -691,13 +662,6 @@ export default async function BlogPostPage({ params, searchParams }: BlogPostPag
           </section>
         )}
       </div>
-
-      {isPreview && (
-        <div className="fixed bottom-4 right-4 p-4 bg-black/90 border border-primary-500 text-white rounded-lg shadow-xl z-50">
-          <p className="font-bold text-sm text-primary-400">{tPreview('TITLE')}</p>
-          <p className="text-xs text-white/80">{tPreview('DESCRIPTION')}</p>
-        </div>
-      )}
     </div>
   );
 }

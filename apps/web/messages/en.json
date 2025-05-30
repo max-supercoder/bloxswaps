@@ -11,7 +11,8 @@
         "RESET": "Reset",
         "CANCEL": "Cancel",
         "HOW_IT_WORKS": "How it works",
-        "CLICK": "Click"
+        "CLICK": "Click",
+        "ENGLISH_ONLY_TOOLTIP": "This page is only available in English"
     },
     "NAV": {
         "TRADE": "Trade",

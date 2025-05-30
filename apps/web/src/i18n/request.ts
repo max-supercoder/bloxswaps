@@ -19,6 +19,14 @@ async function preloadMessages() {
 // Start preloading in the background (will not block execution)
 preloadMessages();
 
+// Add a function to explicitly preload a specific locale
+export async function preloadLocale(locale: Locale) {
+  if (!messagesCache[locale]) {
+    messagesCache[locale] = (await import(`../../messages/${locale}.json`)).default;
+  }
+  return messagesCache[locale];
+}
+
 export default getRequestConfig(async ({ requestLocale }) => {
   // Typically corresponds to the `[locale]` segment
   const requested = await requestLocale;
