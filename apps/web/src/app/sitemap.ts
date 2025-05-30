@@ -5,55 +5,7 @@ import { routing } from '../i18n/routing'; // Adjusted path
 import { Blog, Category, Sdk } from '../lib/contentful/__generated/sdk';
 import { getContentfulClient } from '../lib/contentful/contentfulClient';
 
-const isRouteEnglishOnly = (route: string) => {
-  return EnglishOnlyRoutes.includes(route);
-};
-
-const getCategories = async (client: Sdk, locale: string) => {
-  let skip = 0;
-  const categories: Category[] = [];
-  const limit = 1000;
-  let hasMore = true;
-  while (hasMore) {
-    const result = await client.GetCategoryCollection({
-      limit,
-      preview: false,
-      locale,
-      skip,
-    });
-    categories.push(
-      ...(result.categoryCollection?.items?.filter((item) => !!item) as unknown as Category[])
-    );
-    const fetchedItems = result.categoryCollection?.items;
-    if (!fetchedItems || fetchedItems.length < limit) {
-      hasMore = false;
-    }
-    skip += limit;
-  }
-  return categories;
-};
-
-const getBlogs = async (client: Sdk, locale: string) => {
-  let skip = 0;
-  const blogs: Blog[] = [];
-  const limit = 1000;
-  let hasMore = true;
-  while (hasMore) {
-    const result = await client.GetBlogPostCollection({
-      limit,
-      preview: false,
-      locale,
-      skip,
-    });
-    blogs.push(...(result.blogCollection?.items?.filter((item) => !!item) as unknown as Blog[]));
-    const fetchedBlogItems = result.blogCollection?.items;
-    if (!fetchedBlogItems || fetchedBlogItems.length < limit) {
-      hasMore = false;
-    }
-    skip += limit;
-  }
-  return blogs;
-};
+export const revalidate = 3600;
 
 // This function generates the index sitemap
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
@@ -61,6 +13,56 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ? env.NEXT_PUBLIC_SITE_DOMAIN
     : `https://${env.NEXT_PUBLIC_SITE_DOMAIN || 'localhost:3000'}`;
   baseUrl = baseUrl.replace(/\/$/, ''); // Remove trailing slash
+
+  const isRouteEnglishOnly = (route: string) => {
+    return EnglishOnlyRoutes.includes(route);
+  };
+
+  const getCategories = async (client: Sdk, locale: string) => {
+    let skip = 0;
+    const categories: Category[] = [];
+    const limit = 1000;
+    let hasMore = true;
+    while (hasMore) {
+      const result = await client.GetCategoryCollection({
+        limit,
+        preview: false,
+        locale,
+        skip,
+      });
+      categories.push(
+        ...(result.categoryCollection?.items?.filter((item) => !!item) as unknown as Category[])
+      );
+      const fetchedItems = result.categoryCollection?.items;
+      if (!fetchedItems || fetchedItems.length < limit) {
+        hasMore = false;
+      }
+      skip += limit;
+    }
+    return categories;
+  };
+
+  const getBlogs = async (client: Sdk, locale: string) => {
+    let skip = 0;
+    const blogs: Blog[] = [];
+    const limit = 1000;
+    let hasMore = true;
+    while (hasMore) {
+      const result = await client.GetBlogPostCollection({
+        limit,
+        preview: false,
+        locale,
+        skip,
+      });
+      blogs.push(...(result.blogCollection?.items?.filter((item) => !!item) as unknown as Blog[]));
+      const fetchedBlogItems = result.blogCollection?.items;
+      if (!fetchedBlogItems || fetchedBlogItems.length < limit) {
+        hasMore = false;
+      }
+      skip += limit;
+    }
+    return blogs;
+  };
 
   const sitemapEntries: MetadataRoute.Sitemap = [];
   const client = getContentfulClient({ preview: false });

@@ -9,6 +9,7 @@ export const env = createEnv({
     CONTENTFUL_ENVIRONMENT: z.string(),
     CONTENTFUL_PREVIEW_ACCESS_TOKEN: z.string(),
     CONTENTFUL_PREVIEW_SECRET: z.string(),
+    REVALIDATE_SECRET: z.string(),
   },
   client: {
     NEXT_PUBLIC_SITE_NAME: z.string(),
@@ -40,6 +41,7 @@ export const env = createEnv({
     CONTENTFUL_ENVIRONMENT: process.env.CONTENTFUL_ENVIRONMENT,
     CONTENTFUL_PREVIEW_ACCESS_TOKEN: process.env.CONTENTFUL_PREVIEW_ACCESS_TOKEN,
     CONTENTFUL_PREVIEW_SECRET: process.env.CONTENTFUL_PREVIEW_SECRET,
+    REVALIDATE_SECRET: process.env.REVALIDATE_SECRET,
   },
 });
 

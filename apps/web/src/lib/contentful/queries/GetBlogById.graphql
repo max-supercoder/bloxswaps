@@ -1,0 +1,19 @@
+query GetBlogById($id: String!) {
+  blogCollection(where: { sys: { id: $id } }, limit: 1) {
+    items {
+      ... on Blog {
+        title
+        slug
+        description
+        locale
+        image {
+          url
+          title
+          description
+          width
+          height
+        }
+      }
+    }
+  }
+}   
