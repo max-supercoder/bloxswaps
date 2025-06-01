@@ -1,4 +1,4 @@
-import { prisma, BotInventory, TradeStatus, ItemDetails } from '@bloxswaps/database';
+import { prisma, BotInventory, ItemDetails } from '@bloxswaps/database';
 import { BotInventorySchema, ItemDetailsSchema, UserInventorySchema } from '../../schemas/index.js';
 import { userService } from './user.js';
 import { getAssetThumbnails } from '../../bot-management/socials.js';
@@ -261,48 +261,42 @@ export const inventoryService = {
    * @param status The status of the trade (cancelled or completed)
    * @param itemsToUpdate Array of objects containing itemDetailsId and quantity to increment.
    */
-  updateItemAvailability: async (tradeId: string, status: TradeStatus, reason: string | null, itemsToUpdate: Array<{ itemDetailsId: string, quantity: number }>, decrement: boolean) => {
+  updateItemAvailability: async (tradeId: string, itemsToUpdate: Array<{ itemDetailsId: string, quantity: number }>, decrement: boolean) => {
     try {
-      // Use a transaction to ensure atomicity
-      await prisma.$transaction(async (tx) => {
-        // Update the trade status
-        await tx.trade.update({
-          where: { id: tradeId },
-          data: { status, reason }
-        });
 
-        // Determine the multiplier based on trade status
-        // Cancelled trades restore items (positive), completed trades remove items (negative)
-        const multiplier = decrement ? -1 : 1;
+      // Determine the multiplier based on trade status
+      // Cancelled trades restore items (positive), completed trades remove items (negative)
+      const multiplier = decrement ? -1 : 1;
 
-        // Group items by itemDetailsId and sum their quantities
-        const itemQuantityMap = new Map<string, number>();
+      // Group items by itemDetailsId and sum their quantities
+      const itemQuantityMap = new Map<string, number>();
 
-        itemsToUpdate.forEach(item => {
-          const currentTotal = itemQuantityMap.get(item.itemDetailsId) || 0;
-          itemQuantityMap.set(item.itemDetailsId, currentTotal + item.quantity);
-        });
-
-        // Batch update all items using the grouped quantities
-        const updatePromises = Array.from(itemQuantityMap.entries()).map(([itemDetailsId, totalQuantity]) =>
-          tx.itemDetails.update({
-            where: { id: itemDetailsId },
-            data: {
-              availableQuantity: {
-                increment: totalQuantity * multiplier
-              }
-            }
-          })
-        );
-
-        // Execute all updates in parallel
-        await Promise.all(updatePromises);
-
-        // Log the number of unique items updated
-        console.log(`Updated availability for ${itemQuantityMap.size} unique items (trade ${tradeId}, status: ${status})`);
+      itemsToUpdate.forEach(item => {
+        const currentTotal = itemQuantityMap.get(item.itemDetailsId) || 0;
+        itemQuantityMap.set(item.itemDetailsId, currentTotal + item.quantity);
       });
+      console.log('Updating item availability', {
+        tradeId,
+        items: Array.from(itemQuantityMap.entries()).map(([itemId, qty]) => ({
+          itemId,
+          adjustedQty: qty * multiplier
+        }))
+      });
+      // Batch update all items using the grouped quantities
+      const updatePromises = Array.from(itemQuantityMap.entries()).map(([itemDetailsId, totalQuantity]) =>
+        prisma.itemDetails.update({
+          where: { id: itemDetailsId },
+          data: {
+            availableQuantity: {
+              increment: totalQuantity * multiplier
+            }
+          }
+        })
+      );
+      await Promise.all(updatePromises);
+
     } catch (error) {
-      console.error(`Error updating item availability:`, { error, itemsToUpdate, tradeId, status });
+      console.error(`Error updating item availability:`, { error, itemsToUpdate, });
       throw error; // Re-throw the error for centralized handling
     }
   },

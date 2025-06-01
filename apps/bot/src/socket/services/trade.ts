@@ -174,6 +174,7 @@ export const tradeService = {
   //     return false;
   //   }
   // },
+
   /**
  * Update the status of a trade
  * @param data The trade data
@@ -182,11 +183,10 @@ export const tradeService = {
     try {
       const { tradeId, status, userId, reason } = TradeCompleteSchema.parse(data);
 
-      // Convert undefined to null for consistency with database schema
-      const normalizedReason = reason ?? null;
-
       // Get the trade with its items
       const trade = await tradeService.getTradeById(tradeId);
+      // Get the current status of the trade in database
+      const currentStatus = trade?.status;
 
       if (!trade) {
         throw new Error(`Trade not found: ${tradeId}`);
@@ -200,9 +200,9 @@ export const tradeService = {
         itemDetailsId: item.itemDetailsId,
         quantity: item.quantity
       }));
-      // Check if trade is within 5-minute restoration window
-      const isWithinRestorationWindow = trade.createdAt &&
-        trade.createdAt > new Date(Date.now() - 5 * 60 * 1000);
+      // Check if trade is updated
+
+      const isWithinTradeDuration = trade.createdAt > new Date(Date.now() - 5 * 60 * 1000);
 
       if (status === TradeStatus.COMPLETED) {
         // Get user and calculate balance changes
@@ -226,19 +226,25 @@ export const tradeService = {
           itemDetailsId: item.itemDetailsId,
           quantity: item.quantity
         }));
-        await inventoryService.updateItemAvailability(tradeId, status, normalizedReason, giveItemsForInventory || [], false);
+        //
+        await inventoryService.updateItemAvailability(tradeId, giveItemsForInventory || [], false);
 
-        // If trade was previously cancelled within restoration window, restore received items
-        if (trade.status === TradeStatus.CANCELLED && isWithinRestorationWindow) {
-          console.log(`Restoring items after site cancelled trade at ${Date.now() / 1000}`);
-          await inventoryService.updateItemAvailability(tradeId, status, normalizedReason, receiveItemsForInventory || [], true);
+        // user cancelled trade on site, quantity restored so we'll decrease it
+        if (currentStatus === TradeStatus.CANCELLED && isWithinTradeDuration) {
+          await inventoryService.updateItemAvailability(tradeId, receiveItemsForInventory || [], true);
         }
 
-      } else if (status === TradeStatus.CANCELLED && trade.status !== TradeStatus.CANCELLED) {
-        // Only restore items if trade wasn't already cancelled within restoration window
-        await inventoryService.updateItemAvailability(tradeId, status, normalizedReason, receiveItemsForInventory || [], false);
+      } else if (status === TradeStatus.CANCELLED && currentStatus !== TradeStatus.CANCELLED && isWithinTradeDuration) {
+        // Only restore items if trade wasn't already cancelled
+        await inventoryService.updateItemAvailability(tradeId, receiveItemsForInventory || [], false);
       }
-
+      await prisma.$transaction(async (tx) => {
+        // Update the trade status
+        await tx.trade.update({
+          where: { id: tradeId },
+          data: { status, reason }
+        });
+      });
       return { success: true };
     } catch (error: any) {
       console.error('Trade status update error:', error);
