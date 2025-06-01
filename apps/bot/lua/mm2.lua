@@ -631,19 +631,15 @@ TradeManager = {
         end
 
         local players = Players:GetPlayers()
-        printLogs("[TRADE] Found " .. #players .. " players in lobby to check")
         
         -- Create a recursive function to process players one by one
         local function checkNextPlayer(index)
             -- Base case: no more players to check
             if index > #players then
-                printLogs("[TRADE] Finished checking all players in lobby")
                 return
             end
             
             local player = players[index]
-            printLogs("[TRADE] Checking player " .. index .. "/" .. #players .. ": " .. player.Name)
-            
             -- Skip bots and self
             if player.UserId == botId or BotIdentification:isBot(player) then
                 checkNextPlayer(index + 1)
@@ -789,15 +785,6 @@ end
 
 -- Single function to handle all trade request scenarios (initial + retries)
 requestTrade = function(player, tradeDetails, isRetry)
-    -- Validate player
-    if not player or not player.Parent then
-        if isRetry then
-            printLogs("[TRADE] Player left before retry could be sent")
-            TradeManager:updateTradeStatus("CANCELLED", "Player Left")
-        end
-        return false
-    end
-
     -- For initial requests, do full validation and setup
     if not isRetry then
         -- Skip if already in an active trade
@@ -900,11 +887,6 @@ end
 
 -- Player Added Event
 Players.PlayerAdded:Connect(function(player)
-    if not player or not player.Name then
-        warn("[ERROR] Invalid player in PlayerAdded event")
-        return
-    end
-
     -- Run in protected call to catch any errors
     pcall(function()
         -- Skip processing the bot itself
