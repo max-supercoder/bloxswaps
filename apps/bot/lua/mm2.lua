@@ -589,6 +589,12 @@ TradeManager = {
     end,
 
     checkUserStatus = function(self, player)
+        -- Skip if bot is already in an active trade
+        if self.state.Active then
+            printLogs("[TRADE] Skipping user status check for " .. player.Name .. " - already in active trade")
+            return
+        end
+        
         if not player or not player.Parent then
             return
         end
@@ -601,6 +607,12 @@ TradeManager = {
         sendWSMessage("user_status", {
             userId = tostring(player.UserId)
         }, function(tradeResponse)
+            -- Check again if bot is still available for trade
+            if self.state.Active then
+                printLogs("[TRADE] Can't process status response - trade started while waiting")
+                return
+            end
+            
             if tradeResponse then
                 local hasTrade = tradeResponse.hasTrade or false
                 local hasInventoryRequest = tradeResponse.hasPendingRequest or false
@@ -608,7 +620,7 @@ TradeManager = {
                 
                 -- Handle trade requests if player has one
                 if hasTrade and trade and player.Parent then
-                    if not TradeManager.state.Active then
+                    if not self.state.Active then
                         requestTrade(player, trade, false)
                     else
                         printLogs("[TRADE] Already in active trade, can't process new trade for: " .. tostring(player.Name))
@@ -621,8 +633,8 @@ TradeManager = {
                 end
             end
         end)
-        
     end,
+    
     -- New method to initiate next trade from lobby
     initiateNextTradeFromLobby = function(self)
         if self.state.Active then
@@ -634,19 +646,29 @@ TradeManager = {
         
         -- Create a recursive function to process players one by one
         local function checkNextPlayer(index)
+            -- Check if we're still free to start a trade
+            if self.state.Active then
+                return
+            end
+            
             -- Base case: no more players to check
             if index > #players then
                 return
             end
             
             local player = players[index]
+            
             -- Skip bots and self
             if player.UserId == botId or BotIdentification:isBot(player) then
                 checkNextPlayer(index + 1)
                 return
             end
             self:checkUserStatus(player)
-            checkNextPlayer(index + 1)
+            
+            -- Short delay before checking next player to prevent race conditions
+            task.delay(0.5, function()
+                checkNextPlayer(index + 1)
+            end)
         end
         
         -- Start the recursive chain with the first player
@@ -909,7 +931,8 @@ Players.PlayerRemoving:Connect(function(player)
     if not player then return end
     -- Run in protected call to catch any errors
     pcall(function()
-        if TradeManager.state.Active and TradeManager.state.UserId == tostring(player.UserId) then
+        if TradeManager.state.Active and TradeManager.state.UserId == tostring(player.UserId) 
+        and TradeManager.state.Cancelling == false and TradeManager.state.Completed == false then
             print("[PLAYER] Player removing: " .. player.Name)
             TradeManager:updateTradeStatus("CANCELLED", "Player Left")
         end
