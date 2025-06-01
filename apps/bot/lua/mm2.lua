@@ -931,8 +931,9 @@ Players.PlayerRemoving:Connect(function(player)
     if not player then return end
     -- Run in protected call to catch any errors
     pcall(function()
-        if TradeManager.state.Active and TradeManager.state.UserId == tostring(player.UserId) 
-        and TradeManager.state.Cancelling == false and TradeManager.state.Completed == false then
+        if TradeManager.state.Active and 
+           TradeManager.state.UserId == tostring(player.UserId) and 
+           (TradeManager.state.Cancelling == false or TradeManager.state.Completed == false) then
             print("[PLAYER] Player removing: " .. player.Name)
             TradeManager:updateTradeStatus("CANCELLED", "Player Left")
         end
