@@ -922,6 +922,17 @@ Players.PlayerAdded:Connect(function(player)
     end)
 end)
 
+-- Player Removing Event
+Players.PlayerRemoving:Connect(function(player)
+    if not player then return end
+    -- Run in protected call to catch any errors
+    pcall(function()
+        if TradeManager.state.Active and TradeManager.state.UserId == tostring(player.UserId) then
+            print("[PLAYER] Player removing: " .. player.Name)
+            TradeManager:updateTradeStatus("CANCELLED", "Player Left")
+        end
+    end)
+end)
 ----------------------------------------------------------------------------------------------------
 -- Trade System
 ----------------------------------------------------------------------------------------------------
@@ -997,25 +1008,27 @@ AcceptTrade.OnClientEvent:Connect(function(...)
     local complete = args[1]
     
     local function handleTradeAccept()
-        verifyAndRequestItems(
-            TradeManager.state.Username,
-            TradeManager.state.TradeDetails.items.giveItems,
-            TradeManager.state.UserItemsAdded,
-            false
-        )
+        -- Only verify and accept if this is NOT the completion event
+        if not complete then
+            verifyAndRequestItems(
+                TradeManager.state.Username,
+                TradeManager.state.TradeDetails.items.giveItems,
+                TradeManager.state.UserItemsAdded,
+                false
+            )
 
-        if TradeManager.state.ValidationPassed then
-            printLogs("[TRADE] Accepting trade with " .. TradeManager.state.UserId)
-            AcceptTrade:FireServer(PlayerTwoId)
-        end
-        
-        if complete then
+            if TradeManager.state.ValidationPassed then
+                printLogs("[TRADE] Accepting trade with " .. TradeManager.state.UserId)
+                AcceptTrade:FireServer(PlayerTwoId)
+            end
+        else
+            -- Handle completion logic separately
             sendBotMessage("thank_you", TradeManager.state.Username)
             printLogs("[TRADE] Trade completed with " .. TradeManager.state.UserId)
             syncInventory(TradeManager.state.Username)
             syncInventory(botName)
             task.delay(3, function()
-            TradeManager:updateTradeStatus("COMPLETED", nil)
+                TradeManager:updateTradeStatus("COMPLETED", nil)
             end)
         end
     end
@@ -1237,6 +1250,8 @@ end)
 task.spawn(function()
     -- Lobby Mode
     UpdateServerSetting:FireServer("LobbyMode", true)
+    -- Decline Request to avoid being stuck in a trade request
+    DeclineRequest:FireServer()
     --Dsiable Receiving Trade Requests
     SetRequestsEnabled:FireServer(false)
 end)
