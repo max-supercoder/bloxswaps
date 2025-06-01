@@ -98,7 +98,8 @@
         "OVERSTOCK": "Избыток",
         "CLEAR_CART": "Очистить корзину",
         "NET_ITEMS_VALUE": "{abbreviated, select, true {Чистая:} other {Чистая стоимость предметов}}",
-        "IN_CART": "В корзине"
+        "IN_CART": "В корзине",
+        "JOIN_LOBBY": "Присоединяйтесь к лобби"
       },
       "ERRORS": {
         "TRADE_LOADING_ERROR": "Ошибка загрузки торговли",
@@ -218,16 +219,17 @@
             "2": "Вернитесь на эту страницу и нажмите '{friendRequest}'"
           }
         },
-        "VIEW_TRADE": {
-          "TITLE": "Обзор торговли",
-          "CLICK_ON_SECTION_TO_VIEW_ALL_ITEMS": "Нажмите на раздел, чтобы просмотреть все предметы",
-          "QTY": "Кол-во"
-        },
         "MOBILE_TRADE_BOTTOM_NAV": {
           "CANCEL_TRADE_LOADING": "Отмена..."
         },
         "TITLE": "Отправить предметы",
         "DESCRIPTION": "Мы предлагаем 2 варианта депозита. Если один вариант не работает, попробуйте другой"
+      },
+      "VIEW_TRADE": {
+        "TITLE": "Обзор торговли",
+        "NO_ITEMS_SELECTED": "Не выбрано ни одного элемента",
+        "CLICK_ON_SECTION_TO_VIEW_ALL_ITEMS": "Нажмите на раздел, чтобы просмотреть все элементы",
+        "QTY": "Количество"
       },
       "DEFAULT": {
         "TITLE": "BloxSwaps - мгновенный торговый бот MM2 - торговля предметами из Murder Mystery 2",
