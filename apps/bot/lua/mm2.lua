@@ -542,6 +542,9 @@ TradeManager = {
                 self.state[key] = nil
             end
         end
+        task.delay(7, function()
+            self:initiateNextTradeFromLobby()
+        end)
     end,
 
     updateTradeStatus = function(self, status, reason)
@@ -560,7 +563,6 @@ TradeManager = {
             if self.state.TradeId and self.state.UserId then
                 DeclineTrade:FireServer()
                 sendBotMessage("trade_cancelled", self.state.Username)
-                self:resetState()
             end
         elseif status == "COMPLETED" then
             if not self.state.Active then 
@@ -568,6 +570,7 @@ TradeManager = {
             end
             self.state.Completed = true
             printLogs("[TRADE] Completing trade with " .. self.state.UserId)
+            
         else
             printLogs("[ERROR] Invalid trade status: " .. tostring(status))
             return
@@ -580,6 +583,9 @@ TradeManager = {
             userId = self.state.UserId,
             reason = reason
         })
+        task.delay(1, function()
+            self:resetState()
+        end)
     end,
 
     checkUserStatus = function(self, player)
