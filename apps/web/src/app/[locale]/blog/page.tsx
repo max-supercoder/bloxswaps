@@ -1,7 +1,11 @@
 import env from '@web/env.mjs';
 import { routing } from '@web/src/i18n/routing';
 import { getContentfulClient } from '@web/src/lib/contentful/contentfulClient';
-import generateSEO, { generateBreadcrumbListSchema } from '@web/src/utils/seo';
+import generateSEO, {
+  generateBreadcrumbListSchema,
+  generateCanonicalUrl,
+  generateHreflangAlternates,
+} from '@web/src/utils/seo';
 import { Metadata } from 'next';
 import { getTranslations } from 'next-intl/server';
 import Image from 'next/image';
@@ -13,28 +17,24 @@ export async function generateMetadata({ params }: BlogIndexPageProps): Promise<
   const posts = await getAllBlogPosts(locale, false);
   const latestPost = posts[0];
 
-  const title = `${t('DEFAULT_TITLE')} - ${locale.toUpperCase()}`;
-  const description = `${t('DESCRIPTION_PREFIX')} ${posts
-    .slice(0, 3)
-    .map((post) => post?.title)
-    .join(', ')} ${t('DESCRIPTION_SUFFIX')}`;
-  const url = `${env.NEXT_PUBLIC_SITE_DOMAIN}/${locale === 'en' ? '' : `${locale}/`}blog`;
+  const title = t('DEFAULT_TITLE');
+  const description = t('DESCRIPTION');
+  const url = generateCanonicalUrl('/blog', locale, routing.defaultLocale);
 
   // Get the OG image from the latest post or fallback
-  const ogImage = latestPost?.image?.url || `${env.NEXT_PUBLIC_SITE_DOMAIN}/images/blog-og.jpg`;
+  const ogImage = latestPost?.image?.url || `${env.NEXT_PUBLIC_SITE_DOMAIN}/images/og.jpg`;
 
-  const languages = Object.fromEntries(
-    routing.locales.map((lang) => [
-      lang,
-      `${env.NEXT_PUBLIC_SITE_DOMAIN}/${lang === 'en' ? '' : `${lang}/`}blog`,
-    ])
-  );
+  const languages = generateHreflangAlternates('/blog', routing.locales, routing.defaultLocale);
 
   return {
     ...generateSEO({
       title,
       description,
     }),
+    robots: {
+      index: true,
+      follow: true,
+    },
     alternates: {
       canonical: url,
       languages,
@@ -136,8 +136,8 @@ export default async function BlogIndexPage({ params }: BlogIndexPageProps) {
       breadcrumbSchema, // Use the generated schema
       {
         '@type': 'Blog',
-        name: `Blog - ${locale.toUpperCase()}`,
-        url: `${env.NEXT_PUBLIC_SITE_DOMAIN}/${locale}/blog`,
+        name: env.NEXT_PUBLIC_SITE_NAME + ' Blog',
+        url: generateCanonicalUrl('/blog', locale, routing.defaultLocale),
         inLanguage: locale,
         isPartOf: {
           '@type': 'WebSite',
@@ -149,7 +149,7 @@ export default async function BlogIndexPage({ params }: BlogIndexPageProps) {
           headline: post.title,
           datePublished: post.sys.firstPublishedAt,
           image: post.image?.url,
-          url: `${env.NEXT_PUBLIC_SITE_DOMAIN}/${locale}/blog/${post.slug}`,
+          url: generateCanonicalUrl(`/blog/${post.slug}`, locale, routing.defaultLocale),
           inLanguage: locale,
           ...(post.author && {
             author: {
@@ -208,7 +208,7 @@ export default async function BlogIndexPage({ params }: BlogIndexPageProps) {
                         {featuredPost.image?.url ? (
                           <Link
                             className="block h-full"
-                            href={`/${locale === 'en' ? '' : `${locale}/`}blog/${featuredPost.slug}`}
+                            href={`/${locale === routing.defaultLocale ? '' : `${locale}/`}blog/${featuredPost.slug}`}
                           >
                             <div className="relative w-full h-full group overflow-hidden">
                               <Image
@@ -293,7 +293,7 @@ export default async function BlogIndexPage({ params }: BlogIndexPageProps) {
 
                         <Link
                           className="block group"
-                          href={`/${locale === 'en' ? '' : `${locale}/`}blog/${featuredPost.slug}`}
+                          href={`/${locale === routing.defaultLocale ? '' : `${locale}/`}blog/${featuredPost.slug}`}
                         >
                           <h3 className="text-2xl md:text-3xl font-bold mb-4 text-white group-hover:text-primary-400 transition-colors duration-300">
                             {featuredPost.title}
@@ -348,7 +348,7 @@ export default async function BlogIndexPage({ params }: BlogIndexPageProps) {
                         <Link
                           key={post.sys.id}
                           className="block group"
-                          href={`/${locale === 'en' ? '' : `${locale}/`}blog/${post.slug}`}
+                          href={`/${locale === routing.defaultLocale ? '' : `${locale}/`}blog/${post.slug}`}
                         >
                           <article className="overflow-hidden rounded-xl transition-all duration-300 group-hover:translate-y-[-4px] shadow-lg group-hover:shadow-[0_8px_30px_rgba(234,56,77,0.2)]">
                             {/* Image with content overlay */}

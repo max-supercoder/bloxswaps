@@ -12,10 +12,63 @@
     "CANCEL": "Abbrechen",
     "HOW_IT_WORKS": "Wie es funktioniert",
     "CLICK": "Klicken",
-    "ENGLISH_ONLY_TOOLTIP": "Diese Seite ist nur auf Englisch verfügbar"
+    "ENGLISH_ONLY_TOOLTIP": "Diese Seite ist nur auf Englisch verfügbar",
+    "LOADING": "Laden",
+    "SUCCESS": "Erfolg",
+    "ERROR": "Fehler",
+    "FAILED": "Gescheitert",
+    "NO_ITEMS_SELECTED": "Keine Artikel ausgewählt",
+    "ERROR_ENCOUNTERED": "Aufgetretener Fehler",
+    "UNKNOWN_ERROR": "Unbekannter Fehler",
+    "OOPS_SOMETHING_WENT_WRONG": "Huch! Etwas ist schief gelaufen",
+    "WE_ENCOUNTERED_UNEXPECTED_ERROR": "Beim Versuch, Ihre Anfrage zu bearbeiten, ist ein unerwarteter Fehler aufgetreten.",
+    "RECENT_TRADES_LOADED": "Zuletzt geladene Trades",
+    "FAILED_TO_FETCH_RECENT_TRADES": "Abruf der letzten Trades fehlgeschlagen",
+    "BOT_RESTART_INITIATED": "Bot-Neustart eingeleitet",
+    "FAILED_TO_RESTART_BOT": "Neustart des Bots fehlgeschlagen",
+    "GIVEN_ITEMS": "Gegebene Artikel",
+    "RECEIVED_ITEMS": "Empfangene Artikel",
+    "TRADE": "Handel",
+    "TRADES": "Berufe",
+    "USERS": "Benutzer",
+    "SYSTEM": "System",
+    "VIEW_TRADE": "Ansicht Handel",
+    "JOIN_TRADE": "Handel beitreten",
+    "CANCEL_TRADE": "Handel stornieren",
+    "START_TRADE": "Start Handel"
+  },
+  "LOGIN_MODAL": {
+    "TITLE": "Anmeldung bei Roblox",
+    "ENTER_USERNAME": "Gib deinen Roblox-Benutzernamen ein, um fortzufahren",
+    "ROBLOX_USERNAME": "Roblox Username",
+    "USERNAME_PLACEHOLDER": "Geben Sie Ihren Benutzernamen ein",
+    "PRESS_ENTER_TO_CONTINUE": "Drücken Sie die Eingabetaste, um fortzufahren.",
+    "IS_THIS_YOUR_ACCOUNT": "Ist das dein Roblox-Konto?",
+    "VIEW_ROBLOX_PROFILE": "Roblox-Profil ansehen",
+    "CONFIRM_ACCOUNT_MESSAGE": "Klicken Sie auf \"Ja, ich bin es\", um fortzufahren, oder auf \"Nein, versuchen Sie es erneut\", um einen anderen Benutzernamen einzugeben.",
+    "PRESS_ENTER_TO_CONFIRM": "Bestätigen Sie mit Enter",
+    "VERIFICATION_INSTRUCTIONS": "Um Ihr Konto zu verifizieren, fügen Sie bitte die folgende Passphrase zu Ihrem Roblox-Profil hinzu:",
+    "COPY_PASSPHRASE": "Passphrase kopieren",
+    "GET_NEW_PASSPHRASE": "Neue Passphrase abrufen",
+    "INSTRUCTIONS": "Anweisungen:",
+    "STEP_1": "Kopieren Sie die obige Passphrase",
+    "STEP_2": "Gehen Sie zu Ihrem Roblox-Profil",
+    "STEP_3": "Fügen Sie es in den Abschnitt \"Über\" ein",
+    "STEP_4": "Klicken Sie auf \"Bestätigen\", wenn Sie fertig sind",
+    "OPEN_ROBLOX_PROFILE": "Open Roblox Profile",
+    "PRESS_ENTER_TO_VERIFY": "Drücken Sie die Eingabetaste, um die Eingabe zu bestätigen.",
+    "CONTINUE": "Weiter",
+    "YES_ITS_ME": "Ja, ich bin's",
+    "NO_TRY_AGAIN": "Nein, versuchen Sie es erneut",
+    "VERIFY": "Überprüfen Sie",
+    "BACK": "Zurück",
+    "INVALID_USERNAME_ERROR": "Ungültiger Roblox-Benutzername oder Benutzer nicht gefunden. Bitte überprüfe das und versuche es erneut.",
+    "FETCH_PROFILE_ERROR": "Beim Abrufen deines Roblox-Profils ist ein Fehler aufgetreten. Bitte versuche es erneut.",
+    "USER_NOT_FOUND_ERROR": "Roblox-Benutzer nicht gefunden oder API-Fehler.",
+    "FETCH_IDENTITY_ERROR": "Roblox-Identität konnte nicht abgerufen werden (Fehler {status}). Bitte versuche es erneut.",
+    "CONNECTION_ERROR": "Beim Abrufen der Roblox-Identität ist ein Fehler aufgetreten. Überprüfe deine Verbindung."
   },
   "NAV": {
-    "TRADE": "Handel",
     "FAQ": "FAQ",
     "FREE_GODLY": "Kostenloser Godly"
   },
@@ -30,10 +83,6 @@
       }
     },
     "TRADE": {
-      "SEO": {
-        "TITLE": "BloxSwaps - Sofortiger MM2-Handelsbot – Handel mit Murder Mystery 2 Gegenständen",
-        "DESCRIPTION": "Handeln Sie MM2-Waffen sofort mit unserem 24/7 automatisierten Bot. Schneller, sicherer und problemloser Murder Mystery 2 Handel."
-      },
       "COMMON": {
         "YOUR_OFFER": "Ihr Angebot",
         "YOU_RECEIVE": "Sie erhalten",
@@ -48,13 +97,9 @@
         "IMPORT_INVENTORY": "Inventar importieren{break, select, true {<br/>} other {}}",
         "OVERSTOCK": "Überbestand",
         "CLEAR_CART": "Warenkorb leeren",
-        "START_TRADE": "Handel starten",
-        "JOIN_LOBBY": "Lobby beitreten",
         "NET_ITEMS_VALUE": "{abbreviated, select, true {Netto:} other {Netto-Wert der Artikel}}",
         "IN_CART": "Im Warenkorb"
       },
-      "META_TITLE": "BloxSwaps - Sofortiger MM2-Handelsbot – Handel mit Murder Mystery 2 Gegenständen",
-      "META_DESCRIPTION": "Handeln Sie MM2-Waffen sofort mit unserem 24/7 automatisierten Bot. Schneller, sicherer und problemloser Murder Mystery 2 Handel.",
       "ERRORS": {
         "TRADE_LOADING_ERROR": "Fehler beim Laden des Handels",
         "TRADE_LOADING_ERROR_MESSAGE": "Beim Laden der Handelsseite ist ein Fehler aufgetreten."
@@ -131,6 +176,14 @@
         "AFTER_TRADE": "Nach dem Handel",
         "ADDITIONAL_COINS_NEEDED": "Zusätzliche Münzen erforderlich"
       },
+      "CART_MODAL": {
+        "NO_ITEMS_SELECTED_MESSAGE": "Fügen Sie Ihrem Angebot einige Artikel hinzu, um den Handel zu beginnen!",
+        "CHOOSE_ITEMS_MESSAGE": "Wählen Sie die Artikel, die Sie von uns erhalten möchten!"
+      },
+      "ADMIN": {
+        "GIVEN_ITEMS": "Gegebene Artikel",
+        "RECEIVED_ITEMS": "Empfangene Artikel"
+      },
       "INVENTORY_REQUEST": {
         "TITLE": "Inventaranfrage",
         "STEP_1": {
@@ -167,14 +220,10 @@
         },
         "VIEW_TRADE": {
           "TITLE": "Handelsübersicht",
-          "NO_ITEMS_SELECTED": "Keine Artikel ausgewählt",
           "CLICK_ON_SECTION_TO_VIEW_ALL_ITEMS": "Klicken Sie auf einen Abschnitt, um alle Artikel anzuzeigen",
           "QTY": "Menge"
         },
         "MOBILE_TRADE_BOTTOM_NAV": {
-          "VIEW_TRADE": "Handel anzeigen",
-          "JOIN_TRADE": "Handel beitreten",
-          "CANCEL_TRADE": "Handel abbrechen",
           "CANCEL_TRADE_LOADING": "Abbrechen..."
         },
         "TITLE": "Artikel senden",
@@ -310,6 +359,7 @@
     "BLOG_INDEX": {
       "METADATA": {
         "DEFAULT_TITLE": "Blog",
+        "DESCRIPTION": "Entdecken Sie unsere neuesten Erkenntnisse, Updates und Geschichten vom BloxSwaps-Team. Entdecken Sie Trading-Tipps, Plattform-Updates und Community-Highlights.",
         "DESCRIPTION_PREFIX": "Entdecken Sie unsere neuesten Erkenntnisse, Updates und Geschichten. Finden Sie Artikel über",
         "DESCRIPTION_SUFFIX": "und mehr.",
         "OG_IMAGE_ALT": "Blog-Hauptbild"

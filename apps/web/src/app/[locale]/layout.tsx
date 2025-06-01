@@ -1,4 +1,3 @@
-import { cn } from '@heroui/theme';
 import ENGLISH_ONLY_ROUTES from '@web/data/englishOnlyRoutes';
 import LocaleParams from '@web/src/@types/locale-params';
 import Providers from '@web/src/app/[locale]/providers';
@@ -6,21 +5,10 @@ import { ContentLayout } from '@web/src/components/layout/RootLayoutShared';
 import ErrorDisplay from '@web/src/components/ui/common/ErrorDisplay';
 import { Locale } from '@web/src/i18n/request';
 import { routing } from '@web/src/i18n/routing';
-import '@web/src/styles/globals.css';
-import generateSEO from '@web/src/utils/seo';
+import generateSEO, { generateHreflangAlternates } from '@web/src/utils/seo';
 import { Metadata } from 'next';
 import { getMessages, getTranslations, setRequestLocale } from 'next-intl/server';
-import { Rubik } from 'next/font/google';
-import Head from 'next/head';
 import { notFound } from 'next/navigation';
-
-// Define Rubik font here, at the module scope
-const rubik = Rubik({
-  subsets: ['latin'],
-  variable: '--font-rubik',
-  display: 'swap',
-  preload: true,
-});
 
 export const dynamic = 'force-static';
 
@@ -56,22 +44,17 @@ export async function generateMetadata(props: LocaleParams): Promise<Metadata> {
   // Check if current path is English-only
   const isEnglishOnly = isEnglishOnlyRoute(params);
 
-  // For English-only pages, only include English version in hreflang
-  const alternateLanguages = {};
+  // Generate optimized hreflang alternates
+  const supportedLocales = isEnglishOnly ? ['en'] : routing.locales;
+  const alternateLanguages = generateHreflangAlternates(
+    path,
+    supportedLocales,
+    routing.defaultLocale
+  );
 
-  if (isEnglishOnly) {
-    // Only English version exists
-    alternateLanguages['en'] = `${process.env.NEXT_PUBLIC_SITE_DOMAIN}${path}`;
-    // Add x-default pointing to English version
-    alternateLanguages['x-default'] = `${process.env.NEXT_PUBLIC_SITE_DOMAIN}${path}`;
-  } else {
-    // All language versions exist
-    routing.locales.forEach((lang) => {
-      const localePath = lang === 'en' ? '' : `/${lang}`;
-      alternateLanguages[lang] = `${process.env.NEXT_PUBLIC_SITE_DOMAIN}${localePath}${path}`;
-    });
-    // Add x-default pointing to English version
-    alternateLanguages['x-default'] = `${process.env.NEXT_PUBLIC_SITE_DOMAIN}${path}`;
+  // Add x-default pointing to English version
+  if (alternateLanguages['en']) {
+    alternateLanguages['x-default'] = alternateLanguages['en'];
   }
 
   // For English-only routes, use default English metadata
@@ -147,7 +130,7 @@ export default async function Layout({
     notFound();
   }
 
-  // Set the locale for requests
+  // Set the locale for requests - using next-intl 4.0.2
   setRequestLocale(locale);
 
   const isEnglishOnly = isEnglishOnlyRoute(await params);
@@ -156,48 +139,26 @@ export default async function Layout({
 
   try {
     return (
-      <html
-        suppressHydrationWarning
-        className={cn(rubik.variable, 'font-sans', 'subpixel-antialiased')}
-        dir="ltr"
-        lang={locale}
+      <Providers
+        locale={isEnglishOnly && locale !== 'en' ? ('en' as Locale) : (locale as Locale)}
+        messages={messages}
       >
-        <Head>
-          <meta charSet="utf-8" />
-          <meta content="width=device-width" name="viewport" />
-          <link href="/apple-touch-icon.png" rel="apple-touch-icon" sizes="180x180" />
-          <link href="/favicon-32x32.png" rel="icon" sizes="32x32" type="image/png" />
-          <link href="/favicon-16x16.png" rel="icon" sizes="16x16" type="image/png" />
-          <link href="/favicon.ico" rel="icon" type="image/x-icon" />
-          <meta content="#000000" name="msapplication-TileColor" />
-          <meta content="#000000" name="theme-color" />
-        </Head>
-        <body dir="ltr">
-          <Providers
-            locale={isEnglishOnly && locale !== 'en' ? ('en' as Locale) : (locale as Locale)}
-            messages={messages}
-          >
-            <ContentLayout>{children}</ContentLayout>
-          </Providers>
-          <div className="absolute inset-0 h-screen w-full pointer-events-none overflow-auto no-scrollbar">
-            <div className="absolute inset-0 h-fit w-fit" id="portal-root" />
-          </div>
-        </body>
-      </html>
+        <ContentLayout>{children}</ContentLayout>
+        <div className="absolute inset-0 h-screen w-full pointer-events-none overflow-auto no-scrollbar">
+          <div className="absolute inset-0 h-fit w-fit" id="portal-root" />
+        </div>
+      </Providers>
     );
   } catch (e) {
+    // Note: In this error boundary, we can't use translations since the error might be in the translation system itself
     return (
-      <html>
-        <body>
-          <ErrorDisplay
-            message={e?.toString() ?? 'Unknown error'}
-            returnLink="/"
-            returnText="Return to Home"
-            showDetails={false}
-            title="Error"
-          />
-        </body>
-      </html>
+      <ErrorDisplay
+        message={e?.toString() ?? 'Unknown error'}
+        returnLink="/"
+        returnText="Return to Home"
+        showDetails={false}
+        title="Error"
+      />
     );
   }
 }

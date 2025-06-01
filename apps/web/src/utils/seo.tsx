@@ -60,26 +60,84 @@ export function generateBreadcrumbListSchema(
   };
 }
 
+/**
+ * Generate optimized hreflang alternate URLs for internationalization
+ * @param pathname - The current pathname without locale prefix
+ * @param locales - Array of supported locales
+ * @param defaultLocale - The default locale
+ * @returns Object with locale keys and full URLs
+ */
+export function generateHreflangAlternates(
+  pathname: string,
+  locales: string[],
+  defaultLocale = 'en'
+): Record<string, string> {
+  const baseUrl = env.NEXT_PUBLIC_SITE_DOMAIN?.startsWith('http')
+    ? env.NEXT_PUBLIC_SITE_DOMAIN
+    : `https://${env.NEXT_PUBLIC_SITE_DOMAIN || 'localhost:3000'}`;
+
+  const cleanBaseUrl = baseUrl.replace(/\/$/, ''); // Remove trailing slash
+  const cleanPathname = pathname === '/' ? '' : pathname;
+
+  const alternates: Record<string, string> = {};
+
+  for (const locale of locales) {
+    const localePrefix = locale === defaultLocale ? '' : `/${locale}`;
+    alternates[locale] = `${cleanBaseUrl}${localePrefix}${cleanPathname}`;
+  }
+
+  return alternates;
+}
+
+/**
+ * Generate canonical URL for the current page
+ * @param pathname - The current pathname
+ * @param locale - The current locale
+ * @param defaultLocale - The default locale
+ * @returns Canonical URL string
+ */
+export function generateCanonicalUrl(
+  pathname: string,
+  locale: string,
+  defaultLocale = 'en'
+): string {
+  const baseUrl = env.NEXT_PUBLIC_SITE_DOMAIN?.startsWith('http')
+    ? env.NEXT_PUBLIC_SITE_DOMAIN
+    : `https://${env.NEXT_PUBLIC_SITE_DOMAIN || 'localhost:3000'}`;
+
+  const cleanBaseUrl = baseUrl.replace(/\/$/, ''); // Remove trailing slash
+  const cleanPathname = pathname === '/' ? '' : pathname;
+  const localePrefix = locale === defaultLocale ? '' : `/${locale}`;
+
+  return `${cleanBaseUrl}${localePrefix}${cleanPathname}`;
+}
+
 export default function generateSEO(props: Metadata = {}): Metadata {
-  // console.log(props);
   // Merge the default and provided so that overwriting any mirrored-from fields propagates
   const seo: Metadata = { ...defaultSEO, ...props };
-  // Populate
+
+  // Populate OpenGraph with fallbacks
   seo.openGraph = {
+    ...defaultSEO.openGraph,
     ...seo.openGraph,
-    title: seo.title || undefined,
-    description: seo.description || undefined,
+    title: (seo.title || defaultSEO.title || undefined) as string | undefined,
+    description: (seo.description || defaultSEO.description || undefined) as string | undefined,
   };
+
+  // Populate Twitter with fallbacks
   seo.twitter = {
+    ...defaultSEO.twitter,
     ...seo.twitter,
-    site: seo.openGraph?.url?.toString(),
-    title: seo.openGraph.title || undefined,
-    images: seo.openGraph.images,
-    description: seo.openGraph.description,
+    title: (seo.openGraph?.title || seo.title || undefined) as string | undefined,
+    description: (seo.openGraph?.description || seo.description || undefined) as string | undefined,
+    images: seo.openGraph?.images,
   };
+
+  // Disable indexing for development environments
   if (process.env.NEXT_PUBLIC_API_HOST?.includes('dev')) {
     seo.robots = {
       index: false,
+      follow: false,
     };
   }
 

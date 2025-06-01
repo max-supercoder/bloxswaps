@@ -88,7 +88,7 @@ function MidFilters({
                   <>
                     <Logo />
                     <div className="text-white text-[13px] leading-4 font-semibold ">
-                      {t('PAGES.TRADE.COMMON.START_TRADE')}
+                      {t('COMMON.START_TRADE')}
                     </div>
                   </>
                 )}

@@ -13,6 +13,7 @@ import {
 import { useAuthStore } from '@web/src/stores/auth';
 import { motion } from 'framer-motion';
 import { ArrowRight, Copy, ExternalLink, LogOut, RefreshCw, User, X } from 'lucide-react';
+import { useTranslations } from 'next-intl';
 import { useRouter } from 'next/navigation';
 import { useCallback, useEffect, useState } from 'react';
 import { ImCheckmark } from 'react-icons/im';
@@ -35,15 +36,9 @@ interface UserIdentity {
 }
 
 export default function LoginModal({ isOpen, onClose }: LoginModalProps) {
-  const {
-    getPassphrase,
-    verifyLogin,
-    isLoading,
-    error,
-    passphrase,
-    setIdentity,
-    isPassphraseLoading,
-  } = useAuthStore();
+  const t = useTranslations('LOGIN_MODAL');
+  const { getPassphrase, verifyLogin, isLoading, passphrase, setIdentity, isPassphraseLoading } =
+    useAuthStore();
   const [username, setUsername] = useState('');
   const [step, setStep] = useState<LoginStep>('username');
   const [copiedToClipboard, setCopiedToClipboard] = useState(false);
@@ -52,36 +47,6 @@ export default function LoginModal({ isOpen, onClose }: LoginModalProps) {
   const [refreshingPassphrase, setRefreshingPassphrase] = useState(false);
   const [displayedError, setDisplayedError] = useState<string | null>(null);
   const router = useRouter();
-
-  const handleUsernameSubmit = async () => {
-    if (!username.trim()) return;
-    setDisplayedError(null);
-
-    try {
-      // Set local loading state to show we're fetching
-      setFetchingIdentity(true);
-
-      // Fetch the Roblox identity for confirmation
-      const identity = await fetchRobloxIdentity(username);
-      console.log('identity', identity);
-
-      if (!identity || !identity.userId || !identity.userId.length) {
-        setDisplayedError('Invalid Roblox username or user not found. Please check and try again.');
-        setFetchingIdentity(false);
-        return;
-      }
-
-      setUserIdentity(identity);
-
-      // Move to identity confirmation step instead of directly to verification
-      setStep('confirm-identity');
-    } catch (error) {
-      console.error('Error fetching identity:', error);
-      setDisplayedError('An error occurred while fetching your Roblox profile. Please try again.');
-    } finally {
-      setFetchingIdentity(false);
-    }
-  };
 
   // Fetch user identity from Roblox
   const fetchRobloxIdentity = useCallback(
@@ -94,7 +59,7 @@ export default function LoginModal({ isOpen, onClose }: LoginModalProps) {
         if (response.ok) {
           const data = await response.json();
           if (!data.userId || data.userId.length === 0) {
-            setDisplayedError('Roblox user not found or API error.');
+            setDisplayedError(t('USER_NOT_FOUND_ERROR'));
             return null;
           }
           return {
@@ -104,24 +69,49 @@ export default function LoginModal({ isOpen, onClose }: LoginModalProps) {
             userId: data.userId || '',
           };
         } else {
-          setDisplayedError(
-            `Failed to fetch Roblox identity (Error ${response.status}). Please try again.`
-          );
+          setDisplayedError(t('FETCH_IDENTITY_ERROR', { status: response.status }));
           return null;
         }
       } catch (error) {
         console.error('Error fetching Roblox identity:', error);
-        setDisplayedError(
-          'An error occurred while fetching Roblox identity. Check your connection.'
-        );
+        setDisplayedError(t('CONNECTION_ERROR'));
         return null;
       }
     },
-    []
+    [t]
   );
 
+  const handleUsernameSubmit = useCallback(async () => {
+    if (!username.trim()) return;
+    setDisplayedError(null);
+
+    try {
+      // Set local loading state to show we're fetching
+      setFetchingIdentity(true);
+
+      // Fetch the Roblox identity for confirmation
+      const identity = await fetchRobloxIdentity(username);
+
+      if (!identity || !identity.userId || !identity.userId.length) {
+        setDisplayedError(t('INVALID_USERNAME_ERROR'));
+        setFetchingIdentity(false);
+        return;
+      }
+
+      setUserIdentity(identity);
+
+      // Move to identity confirmation step instead of directly to verification
+      setStep('confirm-identity');
+    } catch (error) {
+      console.error('Error fetching identity:', error);
+      setDisplayedError(t('FETCH_PROFILE_ERROR'));
+    } finally {
+      setFetchingIdentity(false);
+    }
+  }, [username, fetchRobloxIdentity, t]);
+
   // Once identity is confirmed, proceed to verification step
-  const handleConfirmIdentity = async () => {
+  const handleConfirmIdentity = useCallback(async () => {
     if (!userIdentity) return;
 
     try {
@@ -136,9 +126,9 @@ export default function LoginModal({ isOpen, onClose }: LoginModalProps) {
     } catch (error) {
       console.error('Error getting passphrase:', error);
     }
-  };
+  }, [userIdentity, getPassphrase]);
 
-  const handleVerifyLogin = async () => {
+  const handleVerifyLogin = useCallback(async () => {
     if (!userIdentity) return;
 
     try {
@@ -166,7 +156,7 @@ export default function LoginModal({ isOpen, onClose }: LoginModalProps) {
     } catch (error) {
       console.error('Error verifying login:', error);
     }
-  };
+  }, [userIdentity, verifyLogin, setIdentity, onClose, router]);
 
   const openRobloxProfile = () => {
     if (userIdentity?.userId) {
@@ -224,7 +214,7 @@ export default function LoginModal({ isOpen, onClose }: LoginModalProps) {
         }
       }
     },
-    [step, username, userIdentity]
+    [step, username, userIdentity, handleUsernameSubmit, handleConfirmIdentity, handleVerifyLogin]
   );
 
   // Set up keyboard listener when modal is open
@@ -270,7 +260,7 @@ export default function LoginModal({ isOpen, onClose }: LoginModalProps) {
         <ModalHeader className="flex justify-between items-center">
           <div className="flex items-center gap-2">
             <SiRoblox className="h-6 w-6 text-[#fa4257]" />
-            <span className="text-white font-bold text-lg">Login with Roblox</span>
+            <span className="text-white font-bold text-lg">{t('TITLE')}</span>
           </div>
           <Button
             isIconOnly
@@ -290,11 +280,11 @@ export default function LoginModal({ isOpen, onClose }: LoginModalProps) {
               className="flex flex-col gap-6"
               initial={{ opacity: 0, y: 10 }}
             >
-              <span className="text-slate-300 text-sm">Enter your Roblox username to continue</span>
+              <span className="text-slate-300 text-sm">{t('ENTER_USERNAME')}</span>
 
               <div className="flex flex-col gap-2">
                 <label className="text-sm font-medium text-slate-300" htmlFor="roblox-username">
-                  <span className="text-white text-sm">Roblox Username</span>
+                  <span className="text-white text-sm">{t('ROBLOX_USERNAME')}</span>
                 </label>
                 <div className="relative">
                   <div className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400">
@@ -304,7 +294,7 @@ export default function LoginModal({ isOpen, onClose }: LoginModalProps) {
                     autoComplete="off"
                     className="w-full bg-black/30 border border-slate-700 rounded-lg py-3 pl-10 pr-4 text-white placeholder:text-slate-500 focus:border-[#fa4257] focus:outline-none focus:ring-1 focus:ring-[#fa4257]"
                     id="roblox-username"
-                    placeholder="Enter your username"
+                    placeholder={t('USERNAME_PLACEHOLDER')}
                     type="text"
                     value={username}
                     onChange={(e) => {
@@ -316,9 +306,8 @@ export default function LoginModal({ isOpen, onClose }: LoginModalProps) {
                 </div>
                 <div className="hidden lg:flex justify-end mt-1">
                   <div className="flex items-center gap-1 text-xs text-slate-400">
-                    <span>Press</span>
+                    <span>{t('PRESS_ENTER_TO_CONTINUE')}</span>
                     <Kbd className="bg-slate-800/60 border-slate-700 text-[#fa4257]" keys="enter" />
-                    <span>to continue</span>
                   </div>
                 </div>
               </div>
@@ -333,7 +322,7 @@ export default function LoginModal({ isOpen, onClose }: LoginModalProps) {
             >
               <div className="flex flex-col items-center gap-4">
                 <p className="text-slate-300 text-sm text-center">
-                  <span>Is this your Roblox account?</span>
+                  <span>{t('IS_THIS_YOUR_ACCOUNT')}</span>
                 </p>
 
                 <div className="flex flex-col items-center gap-4 bg-slate-800/30 p-6 rounded-lg border border-slate-700">
@@ -372,22 +361,18 @@ export default function LoginModal({ isOpen, onClose }: LoginModalProps) {
                     endContent={<User size={14} />}
                     onPress={openRobloxProfile}
                   >
-                    <span>View Roblox Profile</span>
+                    <span>{t('VIEW_ROBLOX_PROFILE')}</span>
                   </Button>
                 </div>
 
                 <p className="text-slate-300 text-sm text-center mt-2">
-                  <span>
-                    Click &quot;Yes, it&apos;s me&quot; to continue or &quot;No, try again&quot; to
-                    enter a different username.
-                  </span>
+                  <span>{t('CONFIRM_ACCOUNT_MESSAGE')}</span>
                 </p>
 
                 <div className="hidden lg:flex justify-center mt-1">
                   <div className="flex items-center gap-1 text-xs text-slate-400">
-                    <span>Press</span>
+                    <span>{t('PRESS_ENTER_TO_CONFIRM')}</span>
                     <Kbd className="bg-slate-800/60 border-slate-700 text-[#fa4257]" keys="enter" />
-                    <span>to confirm</span>
                   </div>
                 </div>
               </div>
@@ -403,10 +388,7 @@ export default function LoginModal({ isOpen, onClose }: LoginModalProps) {
               <div className="flex flex-col gap-3">
                 <div className="flex justify-between items-center">
                   <p className="text-slate-300 text-sm">
-                    <span>
-                      To verify your account, please add the following passphrase to your Roblox
-                      profile:
-                    </span>
+                    <span>{t('VERIFICATION_INSTRUCTIONS')}</span>
                   </p>
                 </div>
 
@@ -470,7 +452,7 @@ export default function LoginModal({ isOpen, onClose }: LoginModalProps) {
                     {!refreshingPassphrase && (
                       <>
                         <RefreshCw size={14} />
-                        <span>Get new passphrase</span>
+                        <span>{t('GET_NEW_PASSPHRASE')}</span>
                       </>
                     )}
                   </Button>
@@ -479,20 +461,20 @@ export default function LoginModal({ isOpen, onClose }: LoginModalProps) {
 
               <div className="flex flex-col gap-3">
                 <p className="text-slate-300 text-sm font-medium">
-                  <span>Instructions:</span>
+                  <span>{t('INSTRUCTIONS')}</span>
                 </p>
                 <ol className="list-decimal list-inside text-slate-300 text-sm space-y-2 ml-1">
                   <li>
-                    <span>Copy the passphrase above</span>
+                    <span>{t('STEP_1')}</span>
                   </li>
                   <li>
-                    <span>Go to your Roblox profile</span>
+                    <span>{t('STEP_2')}</span>
                   </li>
                   <li>
-                    <span>Paste it in your About section</span>
+                    <span>{t('STEP_3')}</span>
                   </li>
                   <li>
-                    <span>Click verify below when complete</span>
+                    <span>{t('STEP_4')}</span>
                   </li>
                 </ol>
 
@@ -501,14 +483,13 @@ export default function LoginModal({ isOpen, onClose }: LoginModalProps) {
                   endContent={<ExternalLink size={14} />}
                   onPress={openRobloxProfile}
                 >
-                  <span>Open Roblox Profile</span>
+                  <span>{t('OPEN_ROBLOX_PROFILE')}</span>
                 </Button>
 
                 <div className="hidden lg:flex justify-center mt-3">
                   <div className="flex items-center gap-1 text-xs text-slate-400">
-                    <span>Press</span>
+                    <span>{t('PRESS_ENTER_TO_VERIFY')}</span>
                     <Kbd className="bg-slate-800/60 border-slate-700 text-[#fa4257]" keys="enter" />
-                    <span>to verify once complete</span>
                   </div>
                 </div>
               </div>
@@ -531,7 +512,7 @@ export default function LoginModal({ isOpen, onClose }: LoginModalProps) {
               isLoading={isLoading || fetchingIdentity}
               onPress={handleUsernameSubmit}
             >
-              <span>Continue</span>
+              <span>{t('CONTINUE')}</span>
             </Button>
           )}
 
@@ -543,7 +524,7 @@ export default function LoginModal({ isOpen, onClose }: LoginModalProps) {
                 isLoading={isPassphraseLoading}
                 onPress={handleConfirmIdentity}
               >
-                <span>Yes, it&apos;s me</span>
+                <span>{t('YES_ITS_ME')}</span>
               </Button>
               <Button
                 className="text-slate-300"
@@ -554,7 +535,7 @@ export default function LoginModal({ isOpen, onClose }: LoginModalProps) {
                   setUserIdentity(null);
                 }}
               >
-                <span>No, try again</span>
+                <span>{t('NO_TRY_AGAIN')}</span>
               </Button>
             </div>
           )}
@@ -567,14 +548,14 @@ export default function LoginModal({ isOpen, onClose }: LoginModalProps) {
                 isLoading={isLoading}
                 onPress={handleVerifyLogin}
               >
-                <span>Verify Login</span>
+                <span>{t('VERIFY')}</span>
               </Button>
               <Button
                 className="text-slate-300"
                 variant="light"
                 onPress={() => setStep('confirm-identity')}
               >
-                <span>Go Back</span>
+                <span>{t('BACK')}</span>
               </Button>
             </div>
           )}

@@ -7,11 +7,11 @@ import { generateBreadcrumbListSchema } from '@web/src/utils/seo'; // Import for
 import { BLOCKS } from '@contentful/rich-text-types';
 import env from '@web/env.mjs';
 import { Breadcrumbs } from '@web/src/components/Breadcrumbs';
+import { redirect } from '@web/src/i18n/navigation';
 import { Metadata } from 'next';
 import { getTranslations } from 'next-intl/server'; // Import getTranslations
 import Image from 'next/image';
 import Link from 'next/link';
-import { notFound } from 'next/navigation';
 
 export const revalidate = 3600;
 
@@ -342,11 +342,11 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
   const post = await getBlogPost(slug, locale, false);
 
   if (!post) {
-    notFound();
+    return redirect({ href: '/blog', locale });
   }
 
   const latestPosts = await getLatestPosts(locale, slug, false);
-  const { title, sys, image, body, author, category } = post;
+  const { title, sys, image, body, author, category, description } = post;
   const tContent = await getTranslations({ locale, namespace: 'PAGES.BLOG_POST.CONTENT' });
   const tBreadcrumbs = await getTranslations({ locale, namespace: 'PAGES.BLOG_POST.BREADCRUMBS' });
   const tToc = await getTranslations({ locale, namespace: 'PAGES.BLOG_POST.TABLE_OF_CONTENTS' });
@@ -391,7 +391,7 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
         url: `${env.NEXT_PUBLIC_SITE_DOMAIN}/logo.png`,
       },
     },
-    description: post.description,
+    description: description,
     mainEntityOfPage: {
       '@type': 'WebPage',
       '@id': `${env.NEXT_PUBLIC_SITE_DOMAIN}/${locale === 'en' ? '' : `${locale}/`}blog/${slug}`,

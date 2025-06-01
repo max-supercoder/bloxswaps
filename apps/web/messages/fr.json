@@ -12,10 +12,63 @@
     "CANCEL": "Annuler",
     "HOW_IT_WORKS": "Fonctionnement",
     "CLICK": "Cliquer",
-    "ENGLISH_ONLY_TOOLTIP": "Cette page n'est disponible qu'en anglais"
+    "ENGLISH_ONLY_TOOLTIP": "Cette page n'est disponible qu'en anglais",
+    "LOADING": "Chargement",
+    "SUCCESS": "Succès",
+    "ERROR": "Erreur",
+    "FAILED": "Échec",
+    "NO_ITEMS_SELECTED": "Aucun élément sélectionné",
+    "ERROR_ENCOUNTERED": "Erreur rencontrée",
+    "UNKNOWN_ERROR": "Erreur inconnue",
+    "OOPS_SOMETHING_WENT_WRONG": "Oups ! Une erreur s'est produite",
+    "WE_ENCOUNTERED_UNEXPECTED_ERROR": "Nous avons rencontré une erreur inattendue lors du traitement de votre demande.",
+    "RECENT_TRADES_LOADED": "Récentes transactions chargées",
+    "FAILED_TO_FETCH_RECENT_TRADES": "Échec de l'extraction des transactions récentes",
+    "BOT_RESTART_INITIATED": "Redémarrage du bot initié",
+    "FAILED_TO_RESTART_BOT": "Échec du redémarrage du bot",
+    "GIVEN_ITEMS": "Articles donnés",
+    "RECEIVED_ITEMS": "Articles reçus",
+    "TRADE": "Commerce",
+    "TRADES": "Métiers",
+    "USERS": "Utilisateurs",
+    "SYSTEM": "Système",
+    "VIEW_TRADE": "Voir le commerce",
+    "JOIN_TRADE": "Rejoindre le commerce",
+    "CANCEL_TRADE": "Annuler le commerce",
+    "START_TRADE": "Démarrer le commerce"
+  },
+  "LOGIN_MODAL": {
+    "TITLE": "Se connecter avec Roblox",
+    "ENTER_USERNAME": "Entrez votre nom d'utilisateur Roblox pour continuer",
+    "ROBLOX_USERNAME": "Nom d'utilisateur Roblox",
+    "USERNAME_PLACEHOLDER": "Entrez votre nom d'utilisateur",
+    "PRESS_ENTER_TO_CONTINUE": "Appuyez sur la touche Entrée pour continuer",
+    "IS_THIS_YOUR_ACCOUNT": "Est-ce votre compte Roblox ?",
+    "VIEW_ROBLOX_PROFILE": "Voir le profil Roblox",
+    "CONFIRM_ACCOUNT_MESSAGE": "Cliquez sur \"Oui, c'est moi\" pour continuer ou sur \"Non, réessayez\" pour entrer un autre nom d'utilisateur.",
+    "PRESS_ENTER_TO_CONFIRM": "Appuyez sur Enter pour confirmer",
+    "VERIFICATION_INSTRUCTIONS": "Pour vérifier votre compte, veuillez ajouter la phrase de passe suivante à votre profil Roblox :",
+    "COPY_PASSPHRASE": "Copier la phrase d'authentification",
+    "GET_NEW_PASSPHRASE": "Obtenir une nouvelle phrase de passe",
+    "INSTRUCTIONS": "Instructions :",
+    "STEP_1": "Copier la phrase d'authentification ci-dessus",
+    "STEP_2": "Accédez à votre profil Roblox",
+    "STEP_3": "Collez-la dans votre section \"A propos de\".",
+    "STEP_4": "Cliquez sur vérifier ci-dessous lorsque vous avez terminé",
+    "OPEN_ROBLOX_PROFILE": "Profil ouvert de Roblox",
+    "PRESS_ENTER_TO_VERIFY": "Appuyer sur la touche Entrée pour vérifier une fois l'opération terminée",
+    "CONTINUE": "Continuer",
+    "YES_ITS_ME": "Oui, c'est moi",
+    "NO_TRY_AGAIN": "Non, réessayez",
+    "VERIFY": "Vérifier",
+    "BACK": "Retour",
+    "INVALID_USERNAME_ERROR": "Nom d'utilisateur Roblox invalide ou utilisateur non trouvé. Veuillez vérifier et réessayer.",
+    "FETCH_PROFILE_ERROR": "Une erreur s'est produite lors de la récupération de votre profil Roblox. Veuillez réessayer.",
+    "USER_NOT_FOUND_ERROR": "Utilisateur Roblox introuvable ou erreur API.",
+    "FETCH_IDENTITY_ERROR": "Échec de la récupération de l'identité Roblox (Erreur {état}). Veuillez réessayer.",
+    "CONNECTION_ERROR": "Une erreur s'est produite lors de la récupération de l'identité Roblox. Vérifiez votre connexion."
   },
   "NAV": {
-    "TRADE": "Échange",
     "FAQ": "FAQ",
     "FREE_GODLY": "Godly Gratuit"
   },
@@ -30,10 +83,6 @@
       }
     },
     "TRADE": {
-      "SEO": {
-        "TITLE": "BloxSwaps - Bot Échange MM2 Instantané",
-        "DESCRIPTION": "Échangez des armes MM2 instantanément avec notre bot 24/7. Échange rapide et sécurisé."
-      },
       "COMMON": {
         "YOUR_OFFER": "Votre Offre",
         "YOU_RECEIVE": "Vous Recevez",
@@ -48,13 +97,9 @@
         "IMPORT_INVENTORY": "Importer{break, select, true {<br/>} other {}} Inventaire",
         "OVERSTOCK": "Surstock",
         "CLEAR_CART": "Vider Panier",
-        "START_TRADE": "Échanger",
-        "JOIN_LOBBY": "Rejoindre le lobby",
         "NET_ITEMS_VALUE": "{abbreviated, select, true {Net:} other {Valeur Nette}}",
         "IN_CART": "Dans Panier"
       },
-      "META_TITLE": "BloxSwaps - Bot Échange MM2 Instantané",
-      "META_DESCRIPTION": "Échangez des armes MM2 instantanément avec notre bot 24/7. Échange rapide et sécurisé.",
       "ERRORS": {
         "TRADE_LOADING_ERROR": "Erreur Chargement Échange",
         "TRADE_LOADING_ERROR_MESSAGE": "Erreur lors du chargement de la page d'échange."
@@ -131,6 +176,14 @@
         "AFTER_TRADE": "Après Échange",
         "ADDITIONAL_COINS_NEEDED": "Pièces Supplémentaires"
       },
+      "CART_MODAL": {
+        "NO_ITEMS_SELECTED_MESSAGE": "Ajoutez quelques articles à votre offre pour commencer à échanger !",
+        "CHOOSE_ITEMS_MESSAGE": "Choisissez les articles que vous souhaitez recevoir de notre part !"
+      },
+      "ADMIN": {
+        "GIVEN_ITEMS": "Articles donnés",
+        "RECEIVED_ITEMS": "Articles reçus"
+      },
       "INVENTORY_REQUEST": {
         "TITLE": "Demande Inventaire",
         "STEP_1": {
@@ -167,14 +220,10 @@
         },
         "VIEW_TRADE": {
           "TITLE": "Aperçu Échange",
-          "NO_ITEMS_SELECTED": "Aucun article",
           "CLICK_ON_SECTION_TO_VIEW_ALL_ITEMS": "Cliquez pour voir tous les articles",
           "QTY": "Qté"
         },
         "MOBILE_TRADE_BOTTOM_NAV": {
-          "VIEW_TRADE": "Voir Échange",
-          "JOIN_TRADE": "Rejoindre Échange",
-          "CANCEL_TRADE": "Annuler Échange",
           "CANCEL_TRADE_LOADING": "Annulation..."
         },
         "TITLE": "Envoyer Articles",
@@ -310,6 +359,7 @@
     "BLOG_INDEX": {
       "METADATA": {
         "DEFAULT_TITLE": "Blog",
+        "DESCRIPTION": "Explorez nos dernières idées, mises à jour et histoires de l'équipe BloxSwaps. Découvrez les conseils de trading, les mises à jour de la plateforme et les points forts de la communauté.",
         "DESCRIPTION_PREFIX": "Découvrez nos dernières réflexions, mises à jour et histoires. Trouvez des articles sur",
         "DESCRIPTION_SUFFIX": "et plus encore.",
         "OG_IMAGE_ALT": "Image principale du blog"
@@ -385,7 +435,7 @@
     "ROUTES": {
       "FAQ": "FAQ",
       "BLOG": "Blog",
-      "TRADE": "Commerce"
+      "TRADE": "Échange"
     },
     "SOCIALS": {
       "TITLE": "Réseaux Sociaux",

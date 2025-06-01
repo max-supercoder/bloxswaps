@@ -1,7 +1,7 @@
 import Logo from '@web/public/svg/Logo.svg';
+import { Link } from '@web/src/i18n/navigation';
 import { getTranslations } from 'next-intl/server';
 import Image from 'next/image';
-import Link from 'next/link';
 import FooterItems from './FooterItems';
 
 // import Logo from '/svg/logo.svg';

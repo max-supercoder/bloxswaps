@@ -107,10 +107,10 @@ export default function AdminClient() {
       // Replace with actual API endpoint when available
       // const response = await axios.get('/api/admin/recent-trades');
       // setRecentTrades(response.data.trades);
-      toast.success('Recent trades loaded');
+      toast.success('Recent trades loaded'); // TODO: Add translation key COMMON.RECENT_TRADES_LOADED
     } catch (error) {
       console.error('Failed to fetch recent trades:', error);
-      toast.error('Failed to fetch recent trades');
+      toast.error('Failed to fetch recent trades'); // TODO: Add translation key COMMON.FAILED_TO_FETCH_RECENT_TRADES
     } finally {
       setIsLoading((prev) => ({ ...prev, recentTrades: false }));
     }
@@ -257,10 +257,10 @@ export default function AdminClient() {
       setIsLoading((prev) => ({ ...prev, restartBot: true }));
       // Replace with actual API endpoint when available
       // await axios.post('/api/admin/restart-bot');
-      toast.success('Bot restart initiated');
+      toast.success('Bot restart initiated'); // TODO: Add translation key COMMON.BOT_RESTART_INITIATED
     } catch (error) {
       console.error('Failed to restart bot:', error);
-      toast.error('Failed to restart bot');
+      toast.error('Failed to restart bot'); // TODO: Add translation key COMMON.FAILED_TO_RESTART_BOT
     } finally {
       setIsLoading((prev) => ({ ...prev, restartBot: false }));
     }
@@ -270,17 +270,17 @@ export default function AdminClient() {
   const mainNavItems = [
     {
       key: MainTab.TRADES,
-      label: 'Trades',
+      label: 'Trades', // TODO: Add translation key COMMON.TRADES
       icon: <BarChart2 size={20} />,
     },
     {
       key: MainTab.USERS,
-      label: 'Users',
+      label: 'Users', // TODO: Add translation key COMMON.USERS
       icon: <User size={20} />,
     },
     {
       key: MainTab.SYSTEM,
-      label: 'System',
+      label: 'System', // TODO: Add translation key COMMON.SYSTEM
       icon: <Settings size={20} />,
     },
   ];

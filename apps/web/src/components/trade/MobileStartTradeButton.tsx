@@ -64,9 +64,7 @@ const MobileTradeButton: React.FC<MobileTradeButtonProps> = ({ openCartModal }) 
 
             <div className="flex flex-col items-center justify-center w-full">
               <Logo className="text-white" />
-              <p className="text-white text-xs font-medium">
-                {t('PAGES.TRADE.COMMON.START_TRADE')}
-              </p>
+              <p className="text-white text-xs font-medium">{t('COMMON.START_TRADE')}</p>
               <motion.div
                 animate={{
                   scale: [1, 1.2, 1],
