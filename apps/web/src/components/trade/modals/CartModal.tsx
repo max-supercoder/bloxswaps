@@ -29,10 +29,7 @@ const EmptyState = memo(function EmptyState({ message }: { message: string }) {
       <div>
         <FaBoxOpen className="text-6xl text-gray-400" />
       </div>
-      <p className="text-white text-xl font-semibold leading-tight">No Items Selected</p>
-      <p className="text-gray-400 text-sm font-medium leading-tight text-center max-w-xs">
-        {message}
-      </p>
+      <p className="text-white text-xl font-semibold leading-tight">{message}</p>
     </div>
   );
 });
@@ -636,7 +633,7 @@ const CartModal = function CartModal({
               }}
             >
               <TrendingUp className="text-sm" />
-              {t('PAGES.TRADE.COMMON.START_TRADE')}
+              {t('COMMON.START_TRADE')}
             </button>
           </div>
         </ModalBody>

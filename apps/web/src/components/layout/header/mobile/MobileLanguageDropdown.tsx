@@ -56,8 +56,6 @@ export default function MobileLanguageDropdown() {
 
       // For English, we need to force a page reload
       if (newLocale === 'en') {
-        console.log('Switching to English, targetPath:', targetPath);
-
         // Force a full page reload to ensure the locale change takes effect
         window.location.href = targetPath;
       } else {

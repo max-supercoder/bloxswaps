@@ -5,9 +5,10 @@ import {
   TwitterIcon,
   YoutubeIcon,
 } from '@web/src/components/ui/icons/SocialIcons';
+import { Link } from '@web/src/i18n/navigation';
 import env from 'env.mjs';
 import { useTranslations } from 'next-intl';
-import Link from 'next/link';
+import NextLink from 'next/link';
 
 interface FooterColumn {
   colLabel: string;
@@ -111,7 +112,7 @@ export default function FooterItems() {
                   <li key={href} className="group">
                     <Link
                       className="text-white/70 hover:text-accent transition-all duration-300 block relative"
-                      href={href}
+                      href={href as any}
                       target={href.split('.').pop() === 'com' ? '_blank' : '_parent'}
                     >
                       <span className="absolute -left-4 opacity-0 transform -translate-x-2 group-hover:opacity-100 group-hover:translate-x-0 transition-all duration-300 text-accent">
@@ -136,7 +137,7 @@ export default function FooterItems() {
           </h3>
           <div className="flex items-center gap-3 flex-wrap">
             {socialHandles.map((item, idx) => (
-              <Link
+              <NextLink
                 key={idx}
                 className="group"
                 href={item.link}
@@ -146,7 +147,7 @@ export default function FooterItems() {
                 <div className="w-10 h-10 bg-white/10 backdrop-blur-sm rounded-full flex items-center justify-center group-hover:bg-accent/20 transition-all duration-300 border border-transparent group-hover:border-accent/40 group-hover:-translate-y-1 group-hover:shadow-[0_0_15px_rgba(234,56,77,0.3)]">
                   {item.icon}
                 </div>
-              </Link>
+              </NextLink>
             ))}
           </div>
         </div>

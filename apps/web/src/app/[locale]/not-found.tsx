@@ -2,10 +2,10 @@
 
 import { Button, Chip } from '@heroui/react';
 import fallbackImage from '@web/public/images/fallbackItemImage.png';
+import { Link } from '@web/src/i18n/navigation';
 import { motion } from 'framer-motion';
 import { useTranslations } from 'next-intl';
 import Image from 'next/image';
-import Link from 'next/link';
 
 export default function NotFound() {
   const t = useTranslations('PAGES.NOT_FOUND');

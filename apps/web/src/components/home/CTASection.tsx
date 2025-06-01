@@ -1,8 +1,8 @@
 import { Button, Card } from '@heroui/react';
+import { Link } from '@web/src/i18n/navigation';
 import { motion } from 'framer-motion';
 import { ArrowRight } from 'lucide-react';
 import Image from 'next/image';
-import Link from 'next/link';
 
 export const CTASection = () => {
   return (

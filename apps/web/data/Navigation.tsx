@@ -7,7 +7,7 @@ export const Header = (path: string, onCodeModalOpen: () => void, t?: (key: stri
 
   return [
     {
-      name: t ? t('NAV.TRADE') : 'Trade',
+      name: t ? t('COMMON.TRADE') : 'Trade',
       path: '/trade',
       icon: <TradeIcon />,
       isActive: isPathActive('trade'),

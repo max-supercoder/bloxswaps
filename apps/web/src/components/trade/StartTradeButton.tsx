@@ -19,7 +19,7 @@ const StartTradeButton: React.FC<StartTradeButtonProps> = ({ onPress }) => {
       >
         <Logo />
         <div className="text-white text-[13px] leading-4 font-semibold ">
-          {t('PAGES.TRADE.START_TRADE')}
+          {t('COMMON.START_TRADE')}
         </div>
       </Button>
     </div>

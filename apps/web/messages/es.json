@@ -12,10 +12,63 @@
     "CANCEL": "Cancelar",
     "HOW_IT_WORKS": "Cómo funciona",
     "CLICK": "Hacer clic",
-    "ENGLISH_ONLY_TOOLTIP": "Esta página sólo está disponible en inglés"
+    "ENGLISH_ONLY_TOOLTIP": "Esta página sólo está disponible en inglés",
+    "LOADING": "Cargando",
+    "SUCCESS": "Éxito",
+    "ERROR": "Error",
+    "FAILED": "Fallido",
+    "NO_ITEMS_SELECTED": "No hay artículos seleccionados",
+    "ERROR_ENCOUNTERED": "Error encontrado",
+    "UNKNOWN_ERROR": "Error desconocido",
+    "OOPS_SOMETHING_WENT_WRONG": "¡Uy! Algo salió mal",
+    "WE_ENCOUNTERED_UNEXPECTED_ERROR": "Se ha producido un error inesperado al intentar procesar su solicitud.",
+    "RECENT_TRADES_LOADED": "Operaciones recientes cargadas",
+    "FAILED_TO_FETCH_RECENT_TRADES": "Error al recuperar operaciones recientes",
+    "BOT_RESTART_INITIATED": "Se inicia el reinicio del bot",
+    "FAILED_TO_RESTART_BOT": "Error al reiniciar el bot",
+    "GIVEN_ITEMS": "Partidas dadas",
+    "RECEIVED_ITEMS": "Artículos recibidos",
+    "TRADE": "Comercio",
+    "TRADES": "Oficios",
+    "USERS": "Usuarios",
+    "SYSTEM": "Sistema",
+    "VIEW_TRADE": "Ver Comercio",
+    "JOIN_TRADE": "Únete al comercio",
+    "CANCEL_TRADE": "Cancelar operación",
+    "START_TRADE": "Iniciar el comercio"
+  },
+  "LOGIN_MODAL": {
+    "TITLE": "Iniciar sesión con Roblox",
+    "ENTER_USERNAME": "Introduce tu nombre de usuario de Roblox para continuar",
+    "ROBLOX_USERNAME": "Nombre de usuario Roblox",
+    "USERNAME_PLACEHOLDER": "Introduzca su nombre de usuario",
+    "PRESS_ENTER_TO_CONTINUE": "Pulse Intro para continuar",
+    "IS_THIS_YOUR_ACCOUNT": "¿Es esta tu cuenta de Roblox?",
+    "VIEW_ROBLOX_PROFILE": "Ver perfil de Roblox",
+    "CONFIRM_ACCOUNT_MESSAGE": "Haz clic en \"Sí, soy yo\" para continuar o en \"No, inténtalo de nuevo\" para introducir un nombre de usuario diferente.",
+    "PRESS_ENTER_TO_CONFIRM": "Pulse Intro para confirmar",
+    "VERIFICATION_INSTRUCTIONS": "Para verificar tu cuenta, añade la siguiente contraseña a tu perfil de Roblox:",
+    "COPY_PASSPHRASE": "Copiar frase de contraseña",
+    "GET_NEW_PASSPHRASE": "Obtener nueva frase de contraseña",
+    "INSTRUCTIONS": "Instrucciones:",
+    "STEP_1": "Copie la frase de contraseña anterior",
+    "STEP_2": "Ve a tu perfil de Roblox",
+    "STEP_3": "Péguelo en su sección Acerca de",
+    "STEP_4": "Haga clic en verificar cuando haya terminado",
+    "OPEN_ROBLOX_PROFILE": "Abrir perfil de Roblox",
+    "PRESS_ENTER_TO_VERIFY": "Pulse Intro para verificar una vez completado",
+    "CONTINUE": "Continúe en",
+    "YES_ITS_ME": "Sí, soy yo.",
+    "NO_TRY_AGAIN": "No, inténtalo de nuevo.",
+    "VERIFY": "Verifique",
+    "BACK": "Volver",
+    "INVALID_USERNAME_ERROR": "Nombre de usuario de Roblox inválido o usuario no encontrado. Por favor, compruébalo e inténtalo de nuevo.",
+    "FETCH_PROFILE_ERROR": "Se ha producido un error al recuperar tu perfil de Roblox. Por favor, inténtalo de nuevo.",
+    "USER_NOT_FOUND_ERROR": "Usuario de Roblox no encontrado o error de API.",
+    "FETCH_IDENTITY_ERROR": "Error al recuperar la identidad de Roblox (Error {status}). Por favor, inténtalo de nuevo.",
+    "CONNECTION_ERROR": "Se ha producido un error al recuperar la identidad de Roblox. Comprueba tu conexión."
   },
   "NAV": {
-    "TRADE": "Intercambiar",
     "FAQ": "Preguntas Frecuentes",
     "FREE_GODLY": "Godly Gratis"
   },
@@ -30,10 +83,6 @@
       }
     },
     "TRADE": {
-      "SEO": {
-        "TITLE": "BloxSwaps - Bot de Intercambio Instantáneo MM2 – Intercambia Artículos de Murder Mystery 2",
-        "DESCRIPTION": "Intercambia armas de MM2 al instante con nuestro bot automatizado 24/7. Intercambio de Murder Mystery 2 rápido, seguro y sin complicaciones."
-      },
       "COMMON": {
         "YOUR_OFFER": "Tu Oferta",
         "YOU_RECEIVE": "Recibes",
@@ -48,13 +97,9 @@
         "IMPORT_INVENTORY": "Importar{break, select, true {<br/>} other {}} Inventario",
         "OVERSTOCK": "Exceso de Stock",
         "CLEAR_CART": "Vaciar Carrito",
-        "START_TRADE": "Iniciar Intercambio",
-        "JOIN_LOBBY": "Unirse al vestíbulo",
         "NET_ITEMS_VALUE": "{abbreviated, select, true {Neto:} other {Valor Neto de Artículos}}",
         "IN_CART": "En el Carrito"
       },
-      "META_TITLE": "BloxSwaps - Bot de Intercambio Instantáneo MM2 – Intercambia Artículos de Murder Mystery 2",
-      "META_DESCRIPTION": "Intercambia armas de MM2 al instante con nuestro bot automatizado 24/7. Intercambio de Murder Mystery 2 rápido, seguro y sin complicaciones.",
       "ERRORS": {
         "TRADE_LOADING_ERROR": "Error al Cargar el Intercambio",
         "TRADE_LOADING_ERROR_MESSAGE": "Ocurrió un error al cargar la página de intercambio."
@@ -131,6 +176,14 @@
         "AFTER_TRADE": "Después del Intercambio",
         "ADDITIONAL_COINS_NEEDED": "Monedas Adicionales Necesarias"
       },
+      "CART_MODAL": {
+        "NO_ITEMS_SELECTED_MESSAGE": "Añade algunos artículos a tu oferta para empezar a comerciar.",
+        "CHOOSE_ITEMS_MESSAGE": "Elija los artículos que desea recibir de nosotros."
+      },
+      "ADMIN": {
+        "GIVEN_ITEMS": "Partidas dadas",
+        "RECEIVED_ITEMS": "Artículos recibidos"
+      },
       "INVENTORY_REQUEST": {
         "TITLE": "Solicitud de Inventario",
         "STEP_1": {
@@ -167,14 +220,10 @@
         },
         "VIEW_TRADE": {
           "TITLE": "Resumen del Intercambio",
-          "NO_ITEMS_SELECTED": "No se seleccionaron artículos",
           "CLICK_ON_SECTION_TO_VIEW_ALL_ITEMS": "Haz clic en una sección para ver todos los artículos",
           "QTY": "Cant."
         },
         "MOBILE_TRADE_BOTTOM_NAV": {
-          "VIEW_TRADE": "Ver Intercambio",
-          "JOIN_TRADE": "Unirse al Intercambio",
-          "CANCEL_TRADE": "Cancelar Intercambio",
           "CANCEL_TRADE_LOADING": "Cancelando..."
         },
         "TITLE": "Enviar Artículos",
@@ -310,6 +359,7 @@
     "BLOG_INDEX": {
       "METADATA": {
         "DEFAULT_TITLE": "Blog",
+        "DESCRIPTION": "Explore nuestras últimas ideas, actualizaciones e historias del equipo de BloxSwaps. Descubra consejos de negociación, actualizaciones de la plataforma y lo más destacado de la comunidad.",
         "DESCRIPTION_PREFIX": "Descubra nuestras últimas noticias, actualizaciones e historias. Artículos sobre",
         "DESCRIPTION_SUFFIX": "y mucho más.",
         "OG_IMAGE_ALT": "Imagen principal del blog"
@@ -385,7 +435,7 @@
     "ROUTES": {
       "FAQ": "Preguntas Frecuentes",
       "BLOG": "Blog",
-      "TRADE": "Comercio"
+      "TRADE": "Intercambio"
     },
     "SOCIALS": {
       "TITLE": "Redes Sociales",
