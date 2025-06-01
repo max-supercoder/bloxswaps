@@ -227,16 +227,16 @@ export const tradeService = {
           quantity: item.quantity
         }));
         //
-        await inventoryService.updateItemAvailability(tradeId, giveItemsForInventory || [], false);
+        await inventoryService.updateItemAvailability(giveItemsForInventory || [], false);
 
         // user cancelled trade on site, quantity restored so we'll decrease it
         if (currentStatus === TradeStatus.CANCELLED && isWithinTradeDuration) {
-          await inventoryService.updateItemAvailability(tradeId, receiveItemsForInventory || [], true);
+          await inventoryService.updateItemAvailability(receiveItemsForInventory || [], true);
         }
 
       } else if (status === TradeStatus.CANCELLED && currentStatus !== TradeStatus.CANCELLED && isWithinTradeDuration) {
         // Only restore items if trade wasn't already cancelled
-        await inventoryService.updateItemAvailability(tradeId, receiveItemsForInventory || [], false);
+        await inventoryService.updateItemAvailability(receiveItemsForInventory || [], false);
       }
       await prisma.$transaction(async (tx) => {
         // Update the trade status

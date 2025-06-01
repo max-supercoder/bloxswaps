@@ -119,6 +119,7 @@ export class WSManager {
                             }
 
                             if (!userActiveTrade.hasTrade && !userPendingInventory.hasPendingRequest && !userActiveTrade.roles.includes('ADMIN')) {
+                                console.log(`[KICK] Kicking user ${message.userId} because they have no trade and no pending inventory`);
                                 await kickPlayer(senderId, message.userId);
                             }
                             break;
@@ -126,8 +127,10 @@ export class WSManager {
 
                         case 'set_user_inventory': {
                             const result = await inventoryService.updateUserInventory(message);
-                            if (result.success && message.kick) {
-                                await new Promise(resolve => setTimeout(resolve, 7000));
+                            const userActiveTrade = await tradeService.getUserTrade(message.userId);
+                            if (result.success && message.kick && !userActiveTrade.hasTrade) {
+                                console.log(`[KICK] Kicking user ${message.userId} because their inventory synced ${message.kick}`);
+                                await new Promise(resolve => setTimeout(resolve, 3000));
                                 await kickPlayer(senderId, message.userId);
                             }
                             break;
@@ -145,7 +148,8 @@ export class WSManager {
 
                         case 'update_trade_status': {
                             await tradeService.updateTradeStatus(message);
-                            await new Promise(resolve => setTimeout(resolve, 7000));
+                            console.log(`[KICK] Kicking user ${message.userId} because trade status updated ${message.status}`);
+                            await new Promise(resolve => setTimeout(resolve, 3000));
                             await kickPlayer(senderId, message.userId);
                             break;
                         }

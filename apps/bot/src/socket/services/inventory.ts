@@ -261,7 +261,7 @@ export const inventoryService = {
    * @param status The status of the trade (cancelled or completed)
    * @param itemsToUpdate Array of objects containing itemDetailsId and quantity to increment.
    */
-  updateItemAvailability: async (tradeId: string, itemsToUpdate: Array<{ itemDetailsId: string, quantity: number }>, decrement: boolean) => {
+  updateItemAvailability: async (itemsToUpdate: Array<{ itemDetailsId: string, quantity: number }>, decrement: boolean) => {
     try {
 
       // Determine the multiplier based on trade status
@@ -275,13 +275,7 @@ export const inventoryService = {
         const currentTotal = itemQuantityMap.get(item.itemDetailsId) || 0;
         itemQuantityMap.set(item.itemDetailsId, currentTotal + item.quantity);
       });
-      console.log('Updating item availability', {
-        tradeId,
-        items: Array.from(itemQuantityMap.entries()).map(([itemId, qty]) => ({
-          itemId,
-          adjustedQty: qty * multiplier
-        }))
-      });
+
       // Batch update all items using the grouped quantities
       const updatePromises = Array.from(itemQuantityMap.entries()).map(([itemDetailsId, totalQuantity]) =>
         prisma.itemDetails.update({
