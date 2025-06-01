@@ -18,12 +18,12 @@ interface ErrorDisplayProps {
 }
 
 export default function ErrorDisplay({
-  title = 'Oops! Something went wrong',
-  message = 'We encountered an unexpected error while trying to process your request.',
+  title,
+  message,
   error,
   showDetails = false,
   returnLink = '/',
-  returnText = 'Return to Home',
+  returnText,
   className,
   onClick,
   children,
@@ -81,6 +81,7 @@ export default function ErrorDisplay({
             transition={{ delay: 0.1, duration: 0.5 }}
           >
             <Chip className="bg-[#EA384D]/15 text-[#EA384D] before:absolute before:inset-0 before:p-[1px] before:rounded-full before:bg-gradient-to-b before:from-[#EA384D]/50 before:via-[#EA384D]/25 to-[#EA384D]/15 before:-z-10">
+              {/* This should be translated when used in a component with translations */}
               Error Encountered
             </Chip>
           </motion.div>

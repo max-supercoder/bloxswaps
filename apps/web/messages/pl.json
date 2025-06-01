@@ -11,10 +11,64 @@
     "RESET": "Zresetuj",
     "CANCEL": "Anuluj",
     "HOW_IT_WORKS": "Jak to działa",
-    "CLICK": "Kliknij"
+    "CLICK": "Kliknij",
+    "ENGLISH_ONLY_TOOLTIP": "Ta strona jest dostępna tylko w języku angielskim",
+    "LOADING": "Ładowanie",
+    "SUCCESS": "Sukces",
+    "ERROR": "Błąd",
+    "FAILED": "Nie powiodło się",
+    "NO_ITEMS_SELECTED": "Nie wybrano żadnych elementów",
+    "ERROR_ENCOUNTERED": "Napotkany błąd",
+    "UNKNOWN_ERROR": "Nieznany błąd",
+    "OOPS_SOMETHING_WENT_WRONG": "Ups! Coś poszło nie tak",
+    "WE_ENCOUNTERED_UNEXPECTED_ERROR": "Napotkaliśmy nieoczekiwany błąd podczas próby przetworzenia żądania.",
+    "RECENT_TRADES_LOADED": "Ostatnie załadowane transakcje",
+    "FAILED_TO_FETCH_RECENT_TRADES": "Nie udało się pobrać ostatnich transakcji",
+    "BOT_RESTART_INITIATED": "Zainicjowany restart bota",
+    "FAILED_TO_RESTART_BOT": "Nie udało się zrestartować bota",
+    "GIVEN_ITEMS": "Podane przedmioty",
+    "RECEIVED_ITEMS": "Otrzymane przedmioty",
+    "TRADE": "Handel",
+    "TRADES": "Handel",
+    "USERS": "Użytkownicy",
+    "SYSTEM": "System",
+    "VIEW_TRADE": "View Trade",
+    "JOIN_TRADE": "Dołącz do handlu",
+    "CANCEL_TRADE": "Anuluj transakcję",
+    "START_TRADE": "Rozpocznij handel"
+  },
+  "LOGIN_MODAL": {
+    "TITLE": "Zaloguj się za pomocą Roblox",
+    "ENTER_USERNAME": "Wprowadź swoją nazwę użytkownika Roblox, aby kontynuować",
+    "ROBLOX_USERNAME": "Nazwa użytkownika Roblox",
+    "USERNAME_PLACEHOLDER": "Wprowadź swoją nazwę użytkownika",
+    "PRESS_ENTER_TO_CONTINUE": "Naciśnij Enter, aby kontynuować",
+    "IS_THIS_YOUR_ACCOUNT": "Czy to twoje konto Roblox?",
+    "VIEW_ROBLOX_PROFILE": "Zobacz profil Roblox",
+    "CONFIRM_ACCOUNT_MESSAGE": "Kliknij \"Tak, to ja\", aby kontynuować lub \"Nie, spróbuj ponownie\", aby wprowadzić inną nazwę użytkownika.",
+    "PRESS_ENTER_TO_CONFIRM": "Naciśnij Enter, aby potwierdzić",
+    "VERIFICATION_INSTRUCTIONS": "Aby zweryfikować swoje konto, dodaj następujące hasło do swojego profilu Roblox:",
+    "COPY_PASSPHRASE": "Kopiowanie hasła",
+    "GET_NEW_PASSPHRASE": "Pobierz nowe hasło",
+    "INSTRUCTIONS": "Instrukcje:",
+    "STEP_1": "Skopiuj powyższe hasło",
+    "STEP_2": "Przejdź do swojego profilu Roblox",
+    "STEP_3": "Wklej go w sekcji Informacje",
+    "STEP_4": "Po zakończeniu kliknij przycisk weryfikacji poniżej",
+    "OPEN_ROBLOX_PROFILE": "Otwórz profil Roblox",
+    "PRESS_ENTER_TO_VERIFY": "Po zakończeniu naciśnij Enter, aby zweryfikować",
+    "CONTINUE": "Kontynuuj",
+    "YES_ITS_ME": "Tak, to ja",
+    "NO_TRY_AGAIN": "Nie, spróbuj ponownie",
+    "VERIFY": "Weryfikacja",
+    "BACK": "Powrót",
+    "INVALID_USERNAME_ERROR": "Nieprawidłowa nazwa użytkownika Roblox lub nie znaleziono użytkownika. Sprawdź i spróbuj ponownie.",
+    "FETCH_PROFILE_ERROR": "Wystąpił błąd podczas pobierania profilu Roblox. Spróbuj ponownie.",
+    "USER_NOT_FOUND_ERROR": "Nie znaleziono użytkownika Roblox lub błąd API.",
+    "FETCH_IDENTITY_ERROR": "Nie udało się pobrać tożsamości Roblox (błąd {status}). Spróbuj ponownie.",
+    "CONNECTION_ERROR": "Wystąpił błąd podczas pobierania tożsamości Roblox. Sprawdź połączenie."
   },
   "NAV": {
-    "TRADE": "Handel",
     "FAQ": "FAQ",
     "FREE_GODLY": "Darmowy Godly"
   },
@@ -29,10 +83,6 @@
       }
     },
     "TRADE": {
-      "SEO": {
-        "TITLE": "BloxSwaps - Natychmiastowy Bot Handlowy MM2 – Wymieniaj Przedmioty Murder Mystery 2",
-        "DESCRIPTION": "Wymieniaj broń MM2 natychmiastowo z naszym całodobowym zautomatyzowanym botem. Szybki, bezpieczny i bezproblemowy handel Murder Mystery 2."
-      },
       "COMMON": {
         "YOUR_OFFER": "Twoja Oferta",
         "YOU_RECEIVE": "Otrzymujesz",
@@ -47,13 +97,10 @@
         "IMPORT_INVENTORY": "Importuj{break, select, true {<br/>} other {}} Ekwipunek",
         "OVERSTOCK": "Nadmiar",
         "CLEAR_CART": "Wyczyść Koszyk",
-        "START_TRADE": "Rozpocznij Handel",
-        "JOIN_LOBBY": "Dołącz do lobby",
         "NET_ITEMS_VALUE": "{abbreviated, select, true {Netto:} other {Wartość Netto Przedmiotów}}",
-        "IN_CART": "W Koszyku"
+        "IN_CART": "W Koszyku",
+        "JOIN_LOBBY": "Dołącz do lobby"
       },
-      "META_TITLE": "BloxSwaps - Natychmiastowy Bot Handlowy MM2 – Wymieniaj Przedmioty Murder Mystery 2",
-      "META_DESCRIPTION": "Wymieniaj broń MM2 natychmiastowo z naszym całodobowym zautomatyzowanym botem. Szybki, bezpieczny i bezproblemowy handel Murder Mystery 2.",
       "ERRORS": {
         "TRADE_LOADING_ERROR": "Błąd Ładowania Handlu",
         "TRADE_LOADING_ERROR_MESSAGE": "Wystąpił błąd podczas ładowania strony handlu."
@@ -130,6 +177,14 @@
         "AFTER_TRADE": "Po Handlu",
         "ADDITIONAL_COINS_NEEDED": "Dodatkowe Monety Potrzebne"
       },
+      "CART_MODAL": {
+        "NO_ITEMS_SELECTED_MESSAGE": "Dodaj kilka przedmiotów do swojej oferty, aby rozpocząć handel!",
+        "CHOOSE_ITEMS_MESSAGE": "Wybierz przedmioty, które chcesz od nas otrzymać!"
+      },
+      "ADMIN": {
+        "GIVEN_ITEMS": "Podane przedmioty",
+        "RECEIVED_ITEMS": "Otrzymane przedmioty"
+      },
       "INVENTORY_REQUEST": {
         "TITLE": "Żądanie Ekwipunku",
         "STEP_1": {
@@ -164,20 +219,17 @@
             "2": "Wróć na tę stronę i kliknij '{friendRequest}'"
           }
         },
-        "VIEW_TRADE": {
-          "TITLE": "Przegląd Handlu",
-          "NO_ITEMS_SELECTED": "Nie wybrano przedmiotów",
-          "CLICK_ON_SECTION_TO_VIEW_ALL_ITEMS": "Kliknij na sekcję, aby zobaczyć wszystkie przedmioty",
-          "QTY": "Ilość"
-        },
         "MOBILE_TRADE_BOTTOM_NAV": {
-          "VIEW_TRADE": "Zobacz Handel",
-          "JOIN_TRADE": "Dołącz do Handlu",
-          "CANCEL_TRADE": "Anuluj Handel",
           "CANCEL_TRADE_LOADING": "Anulowanie..."
         },
         "TITLE": "Wyślij Przedmioty",
         "DESCRIPTION": "Sugerujemy 2 opcje depozytu. Jeśli jedna opcja nie działa, spróbuj innej"
+      },
+      "VIEW_TRADE": {
+        "TITLE": "Przegląd handlu",
+        "NO_ITEMS_SELECTED": "Nie wybrano żadnych elementów",
+        "CLICK_ON_SECTION_TO_VIEW_ALL_ITEMS": "Kliknij sekcję, aby wyświetlić wszystkie elementy",
+        "QTY": "Ilość"
       },
       "DEFAULT": {
         "TITLE": "BloxSwaps - Natychmiastowy bot handlowy MM2 - Handel przedmiotami z Murder Mystery 2",
@@ -309,6 +361,7 @@
     "BLOG_INDEX": {
       "METADATA": {
         "DEFAULT_TITLE": "Blog",
+        "DESCRIPTION": "Poznaj nasze najnowsze spostrzeżenia, aktualizacje i historie od zespołu BloxSwaps. Odkryj wskazówki handlowe, aktualizacje platformy i najważniejsze wydarzenia społeczności.",
         "DESCRIPTION_PREFIX": "Poznaj nasze najnowsze spostrzeżenia, aktualizacje i historie. Znajdź artykuły na temat",
         "DESCRIPTION_SUFFIX": "i nie tylko.",
         "OG_IMAGE_ALT": "Obraz główny bloga"

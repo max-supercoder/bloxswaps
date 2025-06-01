@@ -118,8 +118,6 @@ export const FAQCategories = ({ searchTerm, setSearchTerm }: FAQCategoriesProps)
     );
   }, [searchTerm, allFaqItems]);
 
-  console.log(filteredFaqItems);
-
   // Animation variants
   const contentVariants = {
     hidden: {

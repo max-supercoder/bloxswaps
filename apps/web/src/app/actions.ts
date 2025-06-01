@@ -29,3 +29,11 @@ export async function deleteAuthCookie() {
     maxAge: 0,
   });
 }
+
+export async function updateLocaleCookie(locale: string) {
+  const cookieStore = await cookies();
+  cookieStore.set('NEXT_LOCALE', locale, {
+    expires: new Date(Date.now() + 31536000000),
+    maxAge: 31536000000,
+  });
+}

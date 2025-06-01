@@ -1,10 +1,9 @@
 'use client';
 
 import { cn } from '@heroui/react';
-import { useRouter } from '@web/src/i18n/navigation';
+import { Link, useRouter } from '@web/src/i18n/navigation';
 import { useLocaleStore } from '@web/src/stores/locale';
 import { useLocale } from 'next-intl';
-import Link from 'next/link';
 import { useEffect } from 'react';
 
 interface Props {
@@ -102,7 +101,7 @@ const HeaderLink = function HeaderLink({ item, setIsDrawerOpened }: Props) {
         'relative h-16 px-5 transition-all duration-300 flex items-center overflow-hidden',
         item.isActive ? 'bg-gradient-to-t from-transparent via-accent/[0.03] to-transparent' : ''
       )}
-      href={item.path}
+      href={item.path as any}
       onClick={() => {
         setIsDrawerOpened(false);
       }}

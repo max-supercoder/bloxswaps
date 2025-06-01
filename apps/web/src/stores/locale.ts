@@ -14,6 +14,7 @@ interface LocaleState {
   getEffectiveLocale: (pathname: string) => Locale;
   isEnglishOnlyRoute: (pathname: string) => boolean;
   togglePersistLocalePreference: () => void;
+  switchToLocale: (locale: Locale, pathname: string) => string;
 }
 
 export const useLocaleStore = create<LocaleState>()(
@@ -26,10 +27,17 @@ export const useLocaleStore = create<LocaleState>()(
         // Update the store state with an immediate state change
         set({ preferredLocale: locale });
 
-        // Also set a cookie for the middleware to read
-        // (middleware can't access localStorage directly)
+        // Set the NEXT_LOCALE cookie that next-intl expects
         if (typeof document !== 'undefined') {
-          document.cookie = `locale-preference=${locale}; path=/; max-age=31536000; SameSite=Lax`;
+          // Always set NEXT_LOCALE cookie for next-intl middleware
+          document.cookie = `NEXT_LOCALE=${locale}; path=/; max-age=31536000; SameSite=Lax`;
+
+          // Also set backup cookie for our custom logic
+          if (locale === 'en') {
+            document.cookie = `locale-preference=; path=/; max-age=0; SameSite=Lax`;
+          } else {
+            document.cookie = `locale-preference=${locale}; path=/; max-age=31536000; SameSite=Lax`;
+          }
         }
       },
 
@@ -57,6 +65,38 @@ export const useLocaleStore = create<LocaleState>()(
 
       togglePersistLocalePreference: () =>
         set((state) => ({ persistLocalePreference: !state.persistLocalePreference })),
+
+      // Unified method for switching locales
+      switchToLocale: (locale: Locale, pathname: string): string => {
+        const { setPreferredLocale, isEnglishOnlyRoute } = get();
+
+        // Don't allow switching if on English-only route
+        if (isEnglishOnlyRoute(pathname)) {
+          return pathname;
+        }
+
+        // Update the store state
+        setPreferredLocale(locale);
+
+        // For English (default locale), we need special handling
+        if (locale === 'en') {
+          // Get the path without the locale prefix
+          const pathWithoutLocale = pathname.replace(/^\/[a-z]{2}(?:\/|$)/, '/');
+          // If we're at the root with just the locale, navigate to '/'
+          const targetPath = pathWithoutLocale === '/' ? '/' : pathWithoutLocale;
+
+          // Set cookies with proper attributes
+          if (typeof document !== 'undefined') {
+            document.cookie = `NEXT_LOCALE=en; path=/; max-age=31536000; SameSite=Lax`;
+            document.cookie = `locale-preference=; path=/; max-age=0; SameSite=Lax`;
+          }
+
+          return targetPath;
+        }
+
+        // For non-English locales, return the current path (router will handle locale)
+        return pathname;
+      },
     }),
     {
       name: 'locale-storage',
@@ -69,8 +109,16 @@ export const useLocaleStore = create<LocaleState>()(
   )
 );
 
-// Initialize the cookie on client-side when the module is first imported
+// Add a selector to prevent unnecessary re-renders
+export const useLocaleSelector = <T>(selector: (state: LocaleState) => T) =>
+  useLocaleStore(selector);
+
+// Initialize the cookies on client-side when the module is first imported
 if (typeof window !== 'undefined') {
   const { preferredLocale } = useLocaleStore.getState();
-  document.cookie = `locale-preference=${preferredLocale}; path=/; max-age=31536000; SameSite=Lax`;
+  // Set both cookies for consistency
+  document.cookie = `NEXT_LOCALE=${preferredLocale}; path=/; max-age=31536000; SameSite=Lax`;
+  if (preferredLocale !== 'en') {
+    document.cookie = `locale-preference=${preferredLocale}; path=/; max-age=31536000; SameSite=Lax`;
+  }
 }

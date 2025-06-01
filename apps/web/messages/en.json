@@ -11,10 +11,64 @@
         "RESET": "Reset",
         "CANCEL": "Cancel",
         "HOW_IT_WORKS": "How it works",
-        "CLICK": "Click"
+        "CLICK": "Click",
+        "ENGLISH_ONLY_TOOLTIP": "This page is only available in English",
+        "LOADING": "Loading",
+        "SUCCESS": "Success",
+        "ERROR": "Error",
+        "FAILED": "Failed",
+        "NO_ITEMS_SELECTED": "No items selected",
+        "ERROR_ENCOUNTERED": "Error Encountered",
+        "UNKNOWN_ERROR": "Unknown error",
+        "OOPS_SOMETHING_WENT_WRONG": "Oops! Something went wrong",
+        "WE_ENCOUNTERED_UNEXPECTED_ERROR": "We encountered an unexpected error while trying to process your request.",
+        "RECENT_TRADES_LOADED": "Recent trades loaded",
+        "FAILED_TO_FETCH_RECENT_TRADES": "Failed to fetch recent trades",
+        "BOT_RESTART_INITIATED": "Bot restart initiated",
+        "FAILED_TO_RESTART_BOT": "Failed to restart bot",
+        "GIVEN_ITEMS": "Given Items",
+        "RECEIVED_ITEMS": "Received Items",
+        "TRADE": "Trade",
+        "TRADES": "Trades",
+        "USERS": "Users",
+        "SYSTEM": "System",
+        "VIEW_TRADE": "View Trade",
+        "JOIN_TRADE": "Join Trade",
+        "CANCEL_TRADE": "Cancel Trade",
+        "START_TRADE": "Start Trade"
+    },
+    "LOGIN_MODAL": {
+        "TITLE": "Login with Roblox",
+        "ENTER_USERNAME": "Enter your Roblox username to continue",
+        "ROBLOX_USERNAME": "Roblox Username",
+        "USERNAME_PLACEHOLDER": "Enter your username",
+        "PRESS_ENTER_TO_CONTINUE": "Press Enter to continue",
+        "IS_THIS_YOUR_ACCOUNT": "Is this your Roblox account?",
+        "VIEW_ROBLOX_PROFILE": "View Roblox Profile",
+        "CONFIRM_ACCOUNT_MESSAGE": "Click \"Yes, it's me\" to continue or \"No, try again\" to enter a different username.",
+        "PRESS_ENTER_TO_CONFIRM": "Press Enter to confirm",
+        "VERIFICATION_INSTRUCTIONS": "To verify your account, please add the following passphrase to your Roblox profile:",
+        "COPY_PASSPHRASE": "Copy passphrase",
+        "GET_NEW_PASSPHRASE": "Get new passphrase",
+        "INSTRUCTIONS": "Instructions:",
+        "STEP_1": "Copy the passphrase above",
+        "STEP_2": "Go to your Roblox profile",
+        "STEP_3": "Paste it in your About section",
+        "STEP_4": "Click verify below when complete",
+        "OPEN_ROBLOX_PROFILE": "Open Roblox Profile",
+        "PRESS_ENTER_TO_VERIFY": "Press Enter to verify once complete",
+        "CONTINUE": "Continue",
+        "YES_ITS_ME": "Yes, it's me",
+        "NO_TRY_AGAIN": "No, try again",
+        "VERIFY": "Verify",
+        "BACK": "Back",
+        "INVALID_USERNAME_ERROR": "Invalid Roblox username or user not found. Please check and try again.",
+        "FETCH_PROFILE_ERROR": "An error occurred while fetching your Roblox profile. Please try again.",
+        "USER_NOT_FOUND_ERROR": "Roblox user not found or API error.",
+        "FETCH_IDENTITY_ERROR": "Failed to fetch Roblox identity (Error {status}). Please try again.",
+        "CONNECTION_ERROR": "An error occurred while fetching Roblox identity. Check your connection."
     },
     "NAV": {
-        "TRADE": "Trade",
         "FAQ": "FAQ",
         "FREE_GODLY": "Free Godly"
     },
@@ -29,10 +83,6 @@
             }
         },
         "TRADE": {
-            "SEO": {
-                "TITLE": "BloxSwaps - Instant MM2 Trading Bot – Trade Murder Mystery 2 Items",
-                "DESCRIPTION": "Trade MM2 weapons instantly with our 24/7 automated bot. Fast, secure, and hassle-free Murder Mystery 2 trading."
-            },
             "COMMON": {
                 "YOUR_OFFER": "Your Offer",
                 "YOU_RECEIVE": "You Receive",
@@ -47,13 +97,10 @@
                 "IMPORT_INVENTORY": "Import{break, select, true {<br/>} other {}} Inventory",
                 "OVERSTOCK": "Overstock",
                 "CLEAR_CART": "Clear Cart",
-                "START_TRADE": "Start Trade",
-                "JOIN_LOBBY": "Join Lobby",
                 "NET_ITEMS_VALUE": "{abbreviated, select, true {Net:} other {Net Items Value}}",
-                "IN_CART": "In Cart"
+                "IN_CART": "In Cart",
+                "JOIN_LOBBY": "Join Lobby"
             },
-            "META_TITLE": "BloxSwaps - Instant MM2 Trading Bot – Trade Murder Mystery 2 Items",
-            "META_DESCRIPTION": "Trade MM2 weapons instantly with our 24/7 automated bot. Fast, secure, and hassle-free Murder Mystery 2 trading.",
             "ERRORS": {
                 "TRADE_LOADING_ERROR": "Trade Loading Error",
                 "TRADE_LOADING_ERROR_MESSAGE": "An error occurred while loading the trade page."
@@ -130,6 +177,14 @@
                 "AFTER_TRADE": "After Trade",
                 "ADDITIONAL_COINS_NEEDED": "Additional Coins Needed"
             },
+            "CART_MODAL": {
+                "NO_ITEMS_SELECTED_MESSAGE": "Add some items to your offer to start trading!",
+                "CHOOSE_ITEMS_MESSAGE": "Choose the items you want to receive from us!"
+            },
+            "ADMIN": {
+                "GIVEN_ITEMS": "Given Items",
+                "RECEIVED_ITEMS": "Received Items"
+            },
             "INVENTORY_REQUEST": {
                 "TITLE": "Inventory Request",
                 "STEP_1": {
@@ -164,20 +219,17 @@
                         "2": "Return to this page and click '{friendRequest}'"
                     }
                 },
-                "VIEW_TRADE": {
-                    "TITLE": "Trade Overview",
-                    "NO_ITEMS_SELECTED": "No items selected",
-                    "CLICK_ON_SECTION_TO_VIEW_ALL_ITEMS": "Click on a section to view all items",
-                    "QTY": "Qty"
-                },
                 "MOBILE_TRADE_BOTTOM_NAV": {
-                    "VIEW_TRADE": "View Trade",
-                    "JOIN_TRADE": "Join Trade",
-                    "CANCEL_TRADE": "Cancel Trade",
                     "CANCEL_TRADE_LOADING": "Cancelling..."
                 },
                 "TITLE": "Send Items",
                 "DESCRIPTION": "We suggest 2 options to deposit. If one option doesn't work, try another one"
+            },
+            "VIEW_TRADE": {
+                "TITLE": "Trade Overview",
+                "NO_ITEMS_SELECTED": "No items selected",
+                "CLICK_ON_SECTION_TO_VIEW_ALL_ITEMS": "Click on a section to view all items",
+                "QTY": "Qty"
             },
             "DEFAULT": {
                 "TITLE": "BloxSwaps - Instant MM2 Trading Bot – Trade Murder Mystery 2 Items",
@@ -309,6 +361,7 @@
         "BLOG_INDEX": {
             "METADATA": {
                 "DEFAULT_TITLE": "Blog",
+                "DESCRIPTION": "Explore our latest insights, updates, and stories from the BloxSwaps team. Discover trading tips, platform updates, and community highlights.",
                 "DESCRIPTION_PREFIX": "Explore our latest insights, updates, and stories. Find articles about",
                 "DESCRIPTION_SUFFIX": "and more.",
                 "OG_IMAGE_ALT": "Blog main image"

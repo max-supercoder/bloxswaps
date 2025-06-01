@@ -1,6 +1,5 @@
 import Footer from '@web/src/components/layout/footer';
 import Header from '@web/src/components/layout/header';
-import '@web/src/styles/globals.css';
 import React from 'react';
 
 // Main content layout with header and footer

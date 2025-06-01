@@ -1,7 +1,11 @@
 import env from '@web/env.mjs';
 import { routing } from '@web/src/i18n/routing';
 import { getContentfulClient } from '@web/src/lib/contentful/contentfulClient';
-import generateSEO, { generateBreadcrumbListSchema } from '@web/src/utils/seo';
+import generateSEO, {
+  generateBreadcrumbListSchema,
+  generateCanonicalUrl,
+  generateHreflangAlternates,
+} from '@web/src/utils/seo';
 import { Metadata } from 'next';
 import { getTranslations } from 'next-intl/server';
 import Image from 'next/image';
@@ -13,28 +17,24 @@ export async function generateMetadata({ params }: BlogIndexPageProps): Promise<
   const posts = await getAllBlogPosts(locale, false);
   const latestPost = posts[0];
 
-  const title = `${t('DEFAULT_TITLE')} - ${locale.toUpperCase()}`;
-  const description = `${t('DESCRIPTION_PREFIX')} ${posts
-    .slice(0, 3)
-    .map((post) => post?.title)
-    .join(', ')} ${t('DESCRIPTION_SUFFIX')}`;
-  const url = `${env.NEXT_PUBLIC_SITE_DOMAIN}/${locale === 'en' ? '' : `${locale}/`}blog`;
+  const title = t('DEFAULT_TITLE');
+  const description = t('DESCRIPTION');
+  const url = generateCanonicalUrl('/blog', locale, routing.defaultLocale);
 
   // Get the OG image from the latest post or fallback
-  const ogImage = latestPost?.image?.url || `${env.NEXT_PUBLIC_SITE_DOMAIN}/images/blog-og.jpg`;
+  const ogImage = latestPost?.image?.url || `${env.NEXT_PUBLIC_SITE_DOMAIN}/images/og.jpg`;
 
-  const languages = Object.fromEntries(
-    routing.locales.map((lang) => [
-      lang,
-      `${env.NEXT_PUBLIC_SITE_DOMAIN}/${lang === 'en' ? '' : `${lang}/`}blog`,
-    ])
-  );
+  const languages = generateHreflangAlternates('/blog', routing.locales, routing.defaultLocale);
 
   return {
     ...generateSEO({
       title,
       description,
     }),
+    robots: {
+      index: true,
+      follow: true,
+    },
     alternates: {
       canonical: url,
       languages,
@@ -65,29 +65,20 @@ export async function generateMetadata({ params }: BlogIndexPageProps): Promise<
   };
 }
 
-export async function generateStaticParams() {
-  const staticParams: Array<{ locale: string }> = [];
-
-  for (const locale of routing.locales) {
-    const posts = await getAllBlogPosts(locale, false);
-    staticParams.push(...posts.map((post) => ({ locale, slug: post.slug })));
-  }
-
-  return staticParams;
+export function generateStaticParams() {
+  return routing.locales.map((locale) => ({ locale }));
 }
 
-// Revalidate every hour, or longer if content doesn't change often
 export const revalidate = 3600;
 
-const POSTS_PER_PAGE = 9; // Showing 9 posts per page (featured + grid)
+// Force static generation
+export const dynamic = 'force-static';
 
-// This function fetches all blog posts for the list page.
 async function getAllBlogPosts(locale: string, preview = false) {
   const client = getContentfulClient({ preview });
   try {
-    // Get more posts than we might need for initial load and pagination
     const result = await client.GetBlogPostCollection({
-      limit: 100, // Get up to 100 posts to allow client-side pagination
+      limit: 100,
       preview,
       locale,
     });
@@ -102,31 +93,17 @@ async function getAllBlogPosts(locale: string, preview = false) {
 
 interface BlogIndexPageProps {
   params: Promise<{ locale: string }>;
-  searchParams?: Promise<{ preview?: string; secret?: string; page?: string }>;
 }
 
-export default async function BlogIndexPage({ params, searchParams }: BlogIndexPageProps) {
+export default async function BlogIndexPage({ params }: BlogIndexPageProps) {
   const { locale } = await params;
   const tHeadings = await getTranslations({ locale, namespace: 'PAGES.BLOG_INDEX.HEADINGS' });
   const tNoPosts = await getTranslations({ locale, namespace: 'PAGES.BLOG_INDEX.NO_POSTS' });
-  const tPagination = await getTranslations({ locale, namespace: 'PAGES.BLOG_INDEX.PAGINATION' });
   const tPostCard = await getTranslations({ locale, namespace: 'PAGES.BLOG_INDEX.POST_CARD' });
   const tBreadcrumbs = await getTranslations({ locale, namespace: 'PAGES.BLOG_INDEX.BREADCRUMBS' });
-  const tPreview = await getTranslations({ locale, namespace: 'PAGES.BLOG_POST.PREVIEW_MODE' });
 
-  const { preview, secret, page: pageParam } = (await searchParams) || {};
-  // Secure preview mode check
-  const isPreview =
-    preview === 'true' &&
-    secret === env.CONTENTFUL_PREVIEW_SECRET &&
-    !!env.CONTENTFUL_PREVIEW_SECRET; // Ensure secret is configured
-
-  // Parse page number (default to 1 if invalid)
-  const page = pageParam ? parseInt(pageParam, 10) : 1;
-  const currentPage = isNaN(page) || page < 1 ? 1 : page;
-
-  // Get all posts
-  const allPosts = await getAllBlogPosts(locale, isPreview);
+  // Get all posts (static, no preview mode)
+  const allPosts = await getAllBlogPosts(locale, false);
 
   // Sort posts by publication date (newest first)
   const sortedPosts = [...allPosts].sort((a, b) => {
@@ -135,16 +112,10 @@ export default async function BlogIndexPage({ params, searchParams }: BlogIndexP
     return dateB - dateA; // Descending order (newest first)
   });
 
-  // Calculate pagination values
-  const startIndex = (currentPage - 1) * POSTS_PER_PAGE;
-  const endIndex = startIndex + POSTS_PER_PAGE;
-  const paginatedPosts = sortedPosts.slice(startIndex, endIndex);
-  const totalPages = Math.ceil(sortedPosts.length / POSTS_PER_PAGE);
-
-  // The first post will be featured (only on the current page)
-  const featuredPost = paginatedPosts.length > 0 ? paginatedPosts[0] : null;
+  // Show all posts (no pagination for static generation)
+  const featuredPost = sortedPosts.length > 0 ? sortedPosts[0] : null;
   // The rest will be displayed in the grid
-  const gridPosts = featuredPost ? paginatedPosts.slice(1) : paginatedPosts;
+  const gridPosts = featuredPost ? sortedPosts.slice(1) : sortedPosts;
 
   // Generate JSON-LD structured data
   const breadcrumbItems = [
@@ -165,8 +136,8 @@ export default async function BlogIndexPage({ params, searchParams }: BlogIndexP
       breadcrumbSchema, // Use the generated schema
       {
         '@type': 'Blog',
-        name: `Blog - ${locale.toUpperCase()}`,
-        url: `${env.NEXT_PUBLIC_SITE_DOMAIN}/${locale}/blog`,
+        name: env.NEXT_PUBLIC_SITE_NAME + ' Blog',
+        url: generateCanonicalUrl('/blog', locale, routing.defaultLocale),
         inLanguage: locale,
         isPartOf: {
           '@type': 'WebSite',
@@ -178,7 +149,7 @@ export default async function BlogIndexPage({ params, searchParams }: BlogIndexP
           headline: post.title,
           datePublished: post.sys.firstPublishedAt,
           image: post.image?.url,
-          url: `${env.NEXT_PUBLIC_SITE_DOMAIN}/${locale}/blog/${post.slug}`,
+          url: generateCanonicalUrl(`/blog/${post.slug}`, locale, routing.defaultLocale),
           inLanguage: locale,
           ...(post.author && {
             author: {
@@ -190,94 +161,6 @@ export default async function BlogIndexPage({ params, searchParams }: BlogIndexP
         })),
       },
     ],
-  };
-
-  // Pagination controls
-  const renderPagination = () => {
-    if (totalPages <= 1) return null;
-
-    return (
-      <div className="flex justify-center items-center mt-16 space-x-2">
-        {currentPage > 1 && (
-          <Link
-            className="px-4 py-2 rounded-lg bg-dark-blue-two border border-blueGrey/20 hover:border-primary-500/20 text-white transition-all duration-300 flex items-center"
-            href={`/${locale === 'en' ? '' : `${locale}/`}blog?page=${currentPage - 1}`}
-          >
-            <svg className="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path
-                d="M10 19l-7-7m0 0l7-7m-7 7h18"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                strokeWidth={2}
-              />
-            </svg>
-            {tPagination('PREVIOUS')}
-          </Link>
-        )}
-
-        <div className="flex items-center space-x-1">
-          {Array.from({ length: totalPages }).map((_, index) => {
-            const pageNumber = index + 1;
-            const isActive = pageNumber === currentPage;
-
-            // Only show a window of pages around the current page for better UX
-            if (
-              pageNumber === 1 ||
-              pageNumber === totalPages ||
-              (pageNumber >= currentPage - 2 && pageNumber <= currentPage + 2)
-            ) {
-              return (
-                <Link
-                  key={pageNumber}
-                  className={`w-10 h-10 flex items-center justify-center rounded-lg transition-all duration-300 ${
-                    isActive
-                      ? 'bg-primary-500 text-white'
-                      : 'bg-dark-blue-two border border-blueGrey/20 hover:border-primary-500/20 text-white/80 hover:text-white'
-                  }`}
-                  href={`/${locale === 'en' ? '' : `${locale}/`}blog?page=${pageNumber}`}
-                >
-                  {pageNumber}
-                </Link>
-              );
-            }
-
-            // Show ellipsis for skipped pages
-            if (
-              (pageNumber === currentPage - 3 && currentPage > 4) ||
-              (pageNumber === currentPage + 3 && currentPage < totalPages - 3)
-            ) {
-              return (
-                <span
-                  key={pageNumber}
-                  className="w-10 h-10 flex items-center justify-center text-white/50"
-                >
-                  ...
-                </span>
-              );
-            }
-
-            return null;
-          })}
-        </div>
-
-        {currentPage < totalPages && (
-          <Link
-            className="px-4 py-2 rounded-lg bg-dark-blue-two border border-blueGrey/20 hover:border-primary-500/20 text-white transition-all duration-300 flex items-center"
-            href={`/${locale === 'en' ? '' : `${locale}/`}blog?page=${currentPage + 1}`}
-          >
-            {tPagination('NEXT')}
-            <svg className="w-4 h-4 ml-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path
-                d="M14 5l7 7m0 0l-7 7m7-7H3"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                strokeWidth={2}
-              />
-            </svg>
-          </Link>
-        )}
-      </div>
-    );
   };
 
   return (
@@ -325,7 +208,7 @@ export default async function BlogIndexPage({ params, searchParams }: BlogIndexP
                         {featuredPost.image?.url ? (
                           <Link
                             className="block h-full"
-                            href={`/${locale === 'en' ? '' : `${locale}/`}blog/${featuredPost.slug}`}
+                            href={`/${locale === routing.defaultLocale ? '' : `${locale}/`}blog/${featuredPost.slug}`}
                           >
                             <div className="relative w-full h-full group overflow-hidden">
                               <Image
@@ -410,7 +293,7 @@ export default async function BlogIndexPage({ params, searchParams }: BlogIndexP
 
                         <Link
                           className="block group"
-                          href={`/${locale === 'en' ? '' : `${locale}/`}blog/${featuredPost.slug}`}
+                          href={`/${locale === routing.defaultLocale ? '' : `${locale}/`}blog/${featuredPost.slug}`}
                         >
                           <h3 className="text-2xl md:text-3xl font-bold mb-4 text-white group-hover:text-primary-400 transition-colors duration-300">
                             {featuredPost.title}
@@ -451,20 +334,10 @@ export default async function BlogIndexPage({ params, searchParams }: BlogIndexP
               {gridPosts.length > 0 && (
                 <div className="w-full max-w-6xl mx-auto">
                   <h2 className="text-2xl font-bold text-white mb-8 pb-2 border-b border-blueGrey/20">
-                    {currentPage === 1 ? (
-                      <>
-                        {tHeadings('MORE_ARTICLES_TITLE_PART_1')}{' '}
-                        <span className="text-primary-500">
-                          {tHeadings('MORE_ARTICLES_TITLE_PART_2')}
-                        </span>
-                      </>
-                    ) : (
-                      <>
-                        {tHeadings('PAGE_ARTICLES_TITLE_PART_1')}{' '}
-                        <span className="text-primary-500">{currentPage}</span>{' '}
-                        {tHeadings('PAGE_ARTICLES_TITLE_PART_2')}
-                      </>
-                    )}
+                    {tHeadings('MORE_ARTICLES_TITLE_PART_1')}{' '}
+                    <span className="text-primary-500">
+                      {tHeadings('MORE_ARTICLES_TITLE_PART_2')}
+                    </span>
                   </h2>
                   <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
                     {gridPosts.map((post) => {
@@ -475,7 +348,7 @@ export default async function BlogIndexPage({ params, searchParams }: BlogIndexP
                         <Link
                           key={post.sys.id}
                           className="block group"
-                          href={`/${locale === 'en' ? '' : `${locale}/`}blog/${post.slug}`}
+                          href={`/${locale === routing.defaultLocale ? '' : `${locale}/`}blog/${post.slug}`}
                         >
                           <article className="overflow-hidden rounded-xl transition-all duration-300 group-hover:translate-y-[-4px] shadow-lg group-hover:shadow-[0_8px_30px_rgba(234,56,77,0.2)]">
                             {/* Image with content overlay */}
@@ -528,27 +401,10 @@ export default async function BlogIndexPage({ params, searchParams }: BlogIndexP
                   </div>
                 </div>
               )}
-
-              {/* Pagination controls */}
-              {renderPagination()}
             </div>
           )}
         </div>
-
-        {isPreview && (
-          <div className="fixed bottom-4 right-4 p-4 bg-black/90 border border-primary-500 text-white rounded-lg shadow-xl z-50">
-            <p className="font-bold text-sm text-primary-400">{tPreview('TITLE')}</p>
-            <p className="text-xs text-white/80">{tPreview('DESCRIPTION')}</p>
-          </div>
-        )}
       </div>
     </>
   );
 }
-
-// Optional: If you want to statically generate paths for known locales for SSG.
-// This is useful if your locales are fixed.
-// export async function generateStaticParams() {
-//   const supportedLocales = ['en', 'fr']; // Example: define or fetch your supported locales
-//   return supportedLocales.map((locale) => ({ locale }));
-// }

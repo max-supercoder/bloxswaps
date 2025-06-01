@@ -1112,6 +1112,32 @@ export type CfCategoryNestedFilter = {
   title_not_in?: InputMaybe<Array<InputMaybe<Scalars['String']['input']>>>;
 };
 
+export type GetBlogByIdQueryVariables = Exact<{
+  id: Scalars['String']['input'];
+}>;
+
+export type GetBlogByIdQuery = {
+  __typename?: 'Query';
+  blogCollection?: {
+    __typename?: 'BlogCollection';
+    items: Array<{
+      __typename?: 'Blog';
+      title?: string | null;
+      slug?: string | null;
+      description?: string | null;
+      locale?: string | null;
+      image?: {
+        __typename?: 'Asset';
+        url?: string | null;
+        title?: string | null;
+        description?: string | null;
+        width?: number | null;
+        height?: number | null;
+      } | null;
+    } | null>;
+  } | null;
+};
+
 export type GetBlogPostBySlugQueryVariables = Exact<{
   slug: Scalars['String']['input'];
   preview?: InputMaybe<Scalars['Boolean']['input']>;
@@ -1358,6 +1384,27 @@ export type GetCategoryCollectionQuery = {
   } | null;
 };
 
+export const GetBlogByIdDocument = gql`
+  query GetBlogById($id: String!) {
+    blogCollection(where: { sys: { id: $id } }, limit: 1) {
+      items {
+        ... on Blog {
+          title
+          slug
+          description
+          locale
+          image {
+            url
+            title
+            description
+            width
+            height
+          }
+        }
+      }
+    }
+  }
+`;
 export const GetBlogPostBySlugDocument = gql`
   query GetBlogPostBySlug($slug: String!, $preview: Boolean, $locale: String!) {
     blogCollection(
@@ -1589,6 +1636,21 @@ const defaultWrapper: SdkFunctionWrapper = (action, _operationName, _operationTy
 
 export function getSdk(client: GraphQLClient, withWrapper: SdkFunctionWrapper = defaultWrapper) {
   return {
+    GetBlogById(
+      variables: GetBlogByIdQueryVariables,
+      requestHeaders?: GraphQLClientRequestHeaders
+    ): Promise<GetBlogByIdQuery> {
+      return withWrapper(
+        (wrappedRequestHeaders) =>
+          client.request<GetBlogByIdQuery>(GetBlogByIdDocument, variables, {
+            ...requestHeaders,
+            ...wrappedRequestHeaders,
+          }),
+        'GetBlogById',
+        'query',
+        variables
+      );
+    },
     GetBlogPostBySlug(
       variables: GetBlogPostBySlugQueryVariables,
       requestHeaders?: GraphQLClientRequestHeaders

@@ -11,10 +11,64 @@
     "RESET": "Redefinir",
     "CANCEL": "Cancelar",
     "HOW_IT_WORKS": "Como funciona",
-    "CLICK": "Clique"
+    "CLICK": "Clique",
+    "ENGLISH_ONLY_TOOLTIP": "Esta página só está disponível em inglês",
+    "LOADING": "Carregamento",
+    "SUCCESS": "Sucesso",
+    "ERROR": "Erro",
+    "FAILED": "Falhado",
+    "NO_ITEMS_SELECTED": "Nenhum item selecionado",
+    "ERROR_ENCOUNTERED": "Erro encontrado",
+    "UNKNOWN_ERROR": "Erro desconhecido",
+    "OOPS_SOMETHING_WENT_WRONG": "Ops! Algo correu mal",
+    "WE_ENCOUNTERED_UNEXPECTED_ERROR": "Encontrámos um erro inesperado ao tentar processar o seu pedido.",
+    "RECENT_TRADES_LOADED": "Transacções recentes carregadas",
+    "FAILED_TO_FETCH_RECENT_TRADES": "Falha ao buscar negociações recentes",
+    "BOT_RESTART_INITIATED": "Reinício do bot iniciado",
+    "FAILED_TO_RESTART_BOT": "Falha ao reiniciar o bot",
+    "GIVEN_ITEMS": "Itens dados",
+    "RECEIVED_ITEMS": "Itens recebidos",
+    "TRADE": "Comércio",
+    "TRADES": "Comércio",
+    "USERS": "Utilizadores",
+    "SYSTEM": "Sistema",
+    "VIEW_TRADE": "Ver comércio",
+    "JOIN_TRADE": "Aderir ao comércio",
+    "CANCEL_TRADE": "Cancelar comércio",
+    "START_TRADE": "Iniciar o comércio"
+  },
+  "LOGIN_MODAL": {
+    "TITLE": "Iniciar sessão no Roblox",
+    "ENTER_USERNAME": "Introduza o seu nome de utilizador Roblox para continuar",
+    "ROBLOX_USERNAME": "Nome de utilizador Roblox",
+    "USERNAME_PLACEHOLDER": "Introduza o seu nome de utilizador",
+    "PRESS_ENTER_TO_CONTINUE": "Prima Enter para continuar",
+    "IS_THIS_YOUR_ACCOUNT": "Esta é a tua conta Roblox?",
+    "VIEW_ROBLOX_PROFILE": "Ver perfil Roblox",
+    "CONFIRM_ACCOUNT_MESSAGE": "Clique em \"Sim, sou eu\" para continuar ou em \"Não, tente novamente\" para introduzir um nome de utilizador diferente.",
+    "PRESS_ENTER_TO_CONFIRM": "Prima Enter para confirmar",
+    "VERIFICATION_INSTRUCTIONS": "Para verificar a tua conta, adiciona a seguinte frase-chave ao teu perfil Roblox:",
+    "COPY_PASSPHRASE": "Copiar frase-chave",
+    "GET_NEW_PASSPHRASE": "Obter nova frase-chave",
+    "INSTRUCTIONS": "Instruções:",
+    "STEP_1": "Copiar a frase-chave acima",
+    "STEP_2": "Aceder ao teu perfil Roblox",
+    "STEP_3": "Cole-o na sua secção Sobre",
+    "STEP_4": "Clique em verificar abaixo quando estiver concluído",
+    "OPEN_ROBLOX_PROFILE": "Abrir o perfil do Roblox",
+    "PRESS_ENTER_TO_VERIFY": "Prima Enter para verificar uma vez concluído",
+    "CONTINUE": "Continuar",
+    "YES_ITS_ME": "Sim, sou eu",
+    "NO_TRY_AGAIN": "Não, tente novamente",
+    "VERIFY": "Verificar",
+    "BACK": "Voltar",
+    "INVALID_USERNAME_ERROR": "Nome de utilizador Roblox inválido ou utilizador não encontrado. Por favor, verifica e tenta novamente.",
+    "FETCH_PROFILE_ERROR": "Ocorreu um erro ao procurar o teu perfil Roblox. Por favor, tente novamente.",
+    "USER_NOT_FOUND_ERROR": "Utilizador Roblox não encontrado ou erro de API.",
+    "FETCH_IDENTITY_ERROR": "Não foi possível obter a identidade Roblox (Erro {status}). Por favor, tente novamente.",
+    "CONNECTION_ERROR": "Ocorreu um erro ao obter a identidade do Roblox. Verifica a tua ligação."
   },
   "NAV": {
-    "TRADE": "Troca",
     "FAQ": "FAQ",
     "FREE_GODLY": "Godly Grátis"
   },
@@ -29,10 +83,6 @@
       }
     },
     "TRADE": {
-      "SEO": {
-        "TITLE": "BloxSwaps - Bot de Troca Instantânea MM2 – Troque Itens de Murder Mystery 2",
-        "DESCRIPTION": "Troque armas MM2 instantaneamente com nosso bot automatizado 24/7. Trocas rápidas, seguras e sem complicações em Murder Mystery 2."
-      },
       "COMMON": {
         "YOUR_OFFER": "Sua Oferta",
         "YOU_RECEIVE": "Você Recebe",
@@ -47,13 +97,10 @@
         "IMPORT_INVENTORY": "Importar{break, select, true {<br/>} other {}} Inventário",
         "OVERSTOCK": "Excesso de Estoque",
         "CLEAR_CART": "Esvaziar Carrinho",
-        "START_TRADE": "Iniciar Troca",
-        "JOIN_LOBBY": "Aderir ao lobby",
         "NET_ITEMS_VALUE": "{abbreviated, select, true {Líquido:} other {Valor Líquido dos Itens}}",
-        "IN_CART": "No Carrinho"
+        "IN_CART": "No Carrinho",
+        "JOIN_LOBBY": "Aderir ao lobby"
       },
-      "META_TITLE": "BloxSwaps - Bot de Troca Instantânea MM2 – Troque Itens de Murder Mystery 2",
-      "META_DESCRIPTION": "Troque armas MM2 instantaneamente com nosso bot automatizado 24/7. Trocas rápidas, seguras e sem complicações em Murder Mystery 2.",
       "ERRORS": {
         "TRADE_LOADING_ERROR": "Erro ao Carregar Troca",
         "TRADE_LOADING_ERROR_MESSAGE": "Ocorreu um erro ao carregar a página de troca."
@@ -130,6 +177,14 @@
         "AFTER_TRADE": "Após a Troca",
         "ADDITIONAL_COINS_NEEDED": "Moedas Adicionais Necessárias"
       },
+      "CART_MODAL": {
+        "NO_ITEMS_SELECTED_MESSAGE": "Adicione alguns artigos à sua oferta para começar a negociar!",
+        "CHOOSE_ITEMS_MESSAGE": "Escolha os artigos que pretende receber da nossa parte!"
+      },
+      "ADMIN": {
+        "GIVEN_ITEMS": "Itens dados",
+        "RECEIVED_ITEMS": "Itens recebidos"
+      },
       "INVENTORY_REQUEST": {
         "TITLE": "Solicitação de Inventário",
         "STEP_1": {
@@ -164,20 +219,17 @@
             "2": "Retorne a esta página e clique em '{friendRequest}'"
           }
         },
-        "VIEW_TRADE": {
-          "TITLE": "Visão Geral da Troca",
-          "NO_ITEMS_SELECTED": "Nenhum item selecionado",
-          "CLICK_ON_SECTION_TO_VIEW_ALL_ITEMS": "Clique em uma seção para ver todos os itens",
-          "QTY": "Qtd"
-        },
         "MOBILE_TRADE_BOTTOM_NAV": {
-          "VIEW_TRADE": "Ver Troca",
-          "JOIN_TRADE": "Juntar-se à Troca",
-          "CANCEL_TRADE": "Cancelar Troca",
           "CANCEL_TRADE_LOADING": "Cancelando..."
         },
         "TITLE": "Enviar Itens",
         "DESCRIPTION": "Sugerimos 2 opções para depósito. Se uma opção não funcionar, tente outra"
+      },
+      "VIEW_TRADE": {
+        "TITLE": "Visão geral do comércio",
+        "NO_ITEMS_SELECTED": "Nenhum item selecionado",
+        "CLICK_ON_SECTION_TO_VIEW_ALL_ITEMS": "Clique numa secção para ver todos os itens",
+        "QTY": "Quantidade"
       },
       "DEFAULT": {
         "TITLE": "BloxSwaps - Bot de Troca Instantânea MM2 - Troque itens de Murder Mystery 2",
@@ -309,6 +361,7 @@
     "BLOG_INDEX": {
       "METADATA": {
         "DEFAULT_TITLE": "Blogue",
+        "DESCRIPTION": "Explore as nossas últimas ideias, actualizações e histórias da equipa BloxSwaps. Descubra dicas de negociação, atualizações de plataforma e destaques da comunidade.",
         "DESCRIPTION_PREFIX": "Explore as nossas mais recentes ideias, actualizações e histórias. Encontrar artigos sobre",
         "DESCRIPTION_SUFFIX": "e mais.",
         "OG_IMAGE_ALT": "Imagem principal do blogue"
@@ -384,7 +437,7 @@
     "ROUTES": {
       "FAQ": "FAQ",
       "BLOG": "Blogue",
-      "TRADE": "Comércio"
+      "TRADE": "Negociar"
     },
     "SOCIALS": {
       "TITLE": "Mídia Social",

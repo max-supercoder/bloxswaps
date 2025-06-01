@@ -5,11 +5,11 @@ import generateSEO from '@web/src/utils/seo';
 import { getTranslations } from 'next-intl/server';
 
 export const generateMetadata = async () => {
-  const t = await getTranslations('PAGES.TRADE.SEO');
+  const t = await getTranslations('PAGES.SEO.DEFAULT');
 
   return generateSEO({
     title: t('TITLE'),
-    description: t('DESCRIPTION'),
+    description: t('DESC'),
   });
 };
 

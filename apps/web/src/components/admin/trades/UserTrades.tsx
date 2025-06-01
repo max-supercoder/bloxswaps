@@ -160,7 +160,8 @@ export default function UserTrades({
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mt-3">
                     <div className="bg-[#060607] rounded-md p-3">
                       <div className="text-xs text-green-400 mb-2 font-medium flex items-center">
-                        <ArrowUpCircle className="mr-1.5" size={14} /> Given Items
+                        <ArrowUpCircle className="mr-1.5" size={14} />{' '}
+                        {/* TODO: Add translation key COMMON.GIVEN_ITEMS */}Given Items
                       </div>
                       <ul className="space-y-2">
                         {trade.items

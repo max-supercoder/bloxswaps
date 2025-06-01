@@ -20,9 +20,11 @@ interface BlogPost extends Blog {
 
 export const revalidate = 3600;
 
+// Force static generation
+export const dynamic = 'force-static';
+
 interface CategoryPageProps {
   params: Promise<{ categorySlug: string; locale: string }>;
-  searchParams?: Promise<{ preview?: string; secret?: string }>;
 }
 
 async function getCategory(categorySlug: string, locale: string, preview = false) {
@@ -58,20 +60,11 @@ async function getCategoryPosts(categorySlug: string, locale: string, preview = 
   }
 }
 
-export async function generateMetadata({
-  params,
-  searchParams,
-}: CategoryPageProps): Promise<Metadata> {
+export async function generateMetadata({ params }: CategoryPageProps): Promise<Metadata> {
   const { categorySlug, locale } = await params;
   const t = await getTranslations({ locale, namespace: 'PAGES.BLOG_CATEGORY.METADATA' });
-  const sp = (await searchParams) || {};
-  const { preview, secret } = sp;
-  const isPreview =
-    preview === 'true' &&
-    secret === env.CONTENTFUL_PREVIEW_SECRET &&
-    !!env.CONTENTFUL_PREVIEW_SECRET;
 
-  const category = await getCategory(categorySlug, locale, isPreview);
+  const category = await getCategory(categorySlug, locale, false);
 
   if (!category) {
     return {
@@ -118,7 +111,7 @@ export async function generateMetadata({
   };
 }
 
-export default async function CategoryPage({ params, searchParams }: CategoryPageProps) {
+export default async function CategoryPage({ params }: CategoryPageProps) {
   const { categorySlug, locale } = await params;
   const t = await getTranslations({ locale, namespace: 'PAGES.BLOG_CATEGORY' });
   const tBreadcrumbs = await getTranslations({
@@ -131,22 +124,14 @@ export default async function CategoryPage({ params, searchParams }: CategoryPag
     namespace: 'PAGES.BLOG_CATEGORY.POSTS_SECTION',
   });
   const tNoPosts = await getTranslations({ locale, namespace: 'PAGES.BLOG_CATEGORY.NO_POSTS' });
-  const tPreview = await getTranslations({ locale, namespace: 'PAGES.BLOG_POST.PREVIEW_MODE' });
 
-  const sp = (await searchParams) || {};
-  const { preview, secret } = sp;
-  const isPreview =
-    preview === 'true' &&
-    secret === env.CONTENTFUL_PREVIEW_SECRET &&
-    !!env.CONTENTFUL_PREVIEW_SECRET;
-
-  const category = await getCategory(categorySlug, locale, isPreview);
+  const category = await getCategory(categorySlug, locale, false);
 
   if (!category) {
     notFound();
   }
 
-  const posts = await getCategoryPosts(categorySlug, locale, isPreview);
+  const posts = await getCategoryPosts(categorySlug, locale, false);
 
   if (posts.length === 0) {
     return notFound();
@@ -314,13 +299,6 @@ export default async function CategoryPage({ params, searchParams }: CategoryPag
           )}
         </div>
       </div>
-
-      {isPreview && (
-        <div className="fixed bottom-4 right-4 p-4 bg-black/90 border border-primary-500 text-white rounded-lg shadow-xl z-50">
-          <p className="font-bold text-sm text-primary-400">{tPreview('TITLE')}</p>
-          <p className="text-xs text-white/80">{tPreview('DESCRIPTION')}</p>
-        </div>
-      )}
     </div>
   );
 }
