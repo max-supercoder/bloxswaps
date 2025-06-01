@@ -98,7 +98,8 @@
         "OVERSTOCK": "Überbestand",
         "CLEAR_CART": "Warenkorb leeren",
         "NET_ITEMS_VALUE": "{abbreviated, select, true {Netto:} other {Netto-Wert der Artikel}}",
-        "IN_CART": "Im Warenkorb"
+        "IN_CART": "Im Warenkorb",
+        "JOIN_LOBBY": "Lobby beitreten"
       },
       "ERRORS": {
         "TRADE_LOADING_ERROR": "Fehler beim Laden des Handels",
@@ -218,16 +219,17 @@
             "2": "Kehren Sie zu dieser Seite zurück und klicken Sie auf '{friendRequest}'"
           }
         },
-        "VIEW_TRADE": {
-          "TITLE": "Handelsübersicht",
-          "CLICK_ON_SECTION_TO_VIEW_ALL_ITEMS": "Klicken Sie auf einen Abschnitt, um alle Artikel anzuzeigen",
-          "QTY": "Menge"
-        },
         "MOBILE_TRADE_BOTTOM_NAV": {
           "CANCEL_TRADE_LOADING": "Abbrechen..."
         },
         "TITLE": "Artikel senden",
         "DESCRIPTION": "Wir schlagen 2 Optionen zum Einzahlen vor. Wenn eine Option nicht funktioniert, versuchen Sie eine andere"
+      },
+      "VIEW_TRADE": {
+        "TITLE": "Überblick über den Handel",
+        "NO_ITEMS_SELECTED": "Keine Artikel ausgewählt",
+        "CLICK_ON_SECTION_TO_VIEW_ALL_ITEMS": "Klicken Sie auf einen Abschnitt, um alle Artikel anzuzeigen",
+        "QTY": "Menge"
       },
       "DEFAULT": {
         "TITLE": "BloxSwaps - Instant MM2 Trading Bot - Tausche Murder Mystery 2 Gegenstände",

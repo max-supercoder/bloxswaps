@@ -98,7 +98,8 @@
         "OVERSTOCK": "Nadmiar",
         "CLEAR_CART": "Wyczyść Koszyk",
         "NET_ITEMS_VALUE": "{abbreviated, select, true {Netto:} other {Wartość Netto Przedmiotów}}",
-        "IN_CART": "W Koszyku"
+        "IN_CART": "W Koszyku",
+        "JOIN_LOBBY": "Dołącz do lobby"
       },
       "ERRORS": {
         "TRADE_LOADING_ERROR": "Błąd Ładowania Handlu",
@@ -218,16 +219,17 @@
             "2": "Wróć na tę stronę i kliknij '{friendRequest}'"
           }
         },
-        "VIEW_TRADE": {
-          "TITLE": "Przegląd Handlu",
-          "CLICK_ON_SECTION_TO_VIEW_ALL_ITEMS": "Kliknij na sekcję, aby zobaczyć wszystkie przedmioty",
-          "QTY": "Ilość"
-        },
         "MOBILE_TRADE_BOTTOM_NAV": {
           "CANCEL_TRADE_LOADING": "Anulowanie..."
         },
         "TITLE": "Wyślij Przedmioty",
         "DESCRIPTION": "Sugerujemy 2 opcje depozytu. Jeśli jedna opcja nie działa, spróbuj innej"
+      },
+      "VIEW_TRADE": {
+        "TITLE": "Przegląd handlu",
+        "NO_ITEMS_SELECTED": "Nie wybrano żadnych elementów",
+        "CLICK_ON_SECTION_TO_VIEW_ALL_ITEMS": "Kliknij sekcję, aby wyświetlić wszystkie elementy",
+        "QTY": "Ilość"
       },
       "DEFAULT": {
         "TITLE": "BloxSwaps - Natychmiastowy bot handlowy MM2 - Handel przedmiotami z Murder Mystery 2",
