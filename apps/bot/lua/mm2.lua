@@ -858,9 +858,10 @@ requestTrade = function(player, tradeDetails, isRetry)
               (BotConfig.Limits.currentTradeAttempt or 1) .. "/" .. BotConfig.Limits.MaxTradeAttempts .. ")")
     
     TradeManager.state.TradeRequestSentTime = tick()
-    sendBotMessage("trade_request", player.Name)
-    SendRequest:InvokeServer(player)
-    
+    if TradeManager.state.Cancelling == false and TradeManager.state.Completed == false then
+        sendBotMessage("trade_request", player.Name)
+        SendRequest:InvokeServer(player)
+    end
     return true
 end
 
