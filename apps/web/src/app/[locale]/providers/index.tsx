@@ -75,7 +75,7 @@ export default function Providers({ children, locale, messages }: ProvidersProps
                 classNames: {
                   closeButton:
                     'opacity-100 absolute right-4 top-1/2 -translate-y-1/2 !pointer-events-auto',
-                  content: 'pr-2 sm:pr-0',
+                  content: 'pr-2',
                 },
                 closeIcon: (
                   <svg
