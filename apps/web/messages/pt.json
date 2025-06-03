@@ -175,7 +175,9 @@
         "DEPOSIT_NEEDED": "Depósito Necessário",
         "CURRENT_BALANCE": "Saldo Atual",
         "AFTER_TRADE": "Após a Troca",
-        "ADDITIONAL_COINS_NEEDED": "Moedas Adicionais Necessárias"
+        "ADDITIONAL_COINS_NEEDED": "Moedas Adicionais Necessárias",
+        "YOUR_OFFER": "Sua Oferta",
+        "YOU_RECEIVE": "Você Recebe"
       },
       "CART_MODAL": {
         "NO_ITEMS_SELECTED_MESSAGE": "Adicione alguns artigos à sua oferta para começar a negociar!",
@@ -229,7 +231,9 @@
         "TITLE": "Visão geral do comércio",
         "NO_ITEMS_SELECTED": "Nenhum item selecionado",
         "CLICK_ON_SECTION_TO_VIEW_ALL_ITEMS": "Clique numa secção para ver todos os itens",
-        "QTY": "Quantidade"
+        "QTY": "Quantidade",
+        "ITEM_ALT": "Item",
+        "UNNAMED_ITEM": "Item Sem Nome"
       },
       "DEFAULT": {
         "TITLE": "BloxSwaps - Bot de Troca Instantânea MM2 - Troque itens de Murder Mystery 2",

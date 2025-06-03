@@ -175,7 +175,9 @@
         "DEPOSIT_NEEDED": "Требуется депозит",
         "CURRENT_BALANCE": "Текущий баланс",
         "AFTER_TRADE": "После торговли",
-        "ADDITIONAL_COINS_NEEDED": "Требуются дополнительные монеты"
+        "ADDITIONAL_COINS_NEEDED": "Требуются дополнительные монеты",
+        "YOUR_OFFER": "Ваше Предложение",
+        "YOU_RECEIVE": "Вы Получаете"
       },
       "CART_MODAL": {
         "NO_ITEMS_SELECTED_MESSAGE": "Добавьте несколько предметов к своему предложению, чтобы начать торговлю!",
@@ -229,7 +231,9 @@
         "TITLE": "Обзор торговли",
         "NO_ITEMS_SELECTED": "Не выбрано ни одного элемента",
         "CLICK_ON_SECTION_TO_VIEW_ALL_ITEMS": "Нажмите на раздел, чтобы просмотреть все элементы",
-        "QTY": "Количество"
+        "QTY": "Количество",
+        "ITEM_ALT": "Предмет",
+        "UNNAMED_ITEM": "Безымянный Предмет"
       },
       "DEFAULT": {
         "TITLE": "BloxSwaps - мгновенный торговый бот MM2 - торговля предметами из Murder Mystery 2",
