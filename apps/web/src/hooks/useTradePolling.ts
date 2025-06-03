@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef } from 'react';
-import { getItems } from '../app/actions';
+import { getItems, hasAuthCookie } from '../app/actions';
 import { getSession, getTrade, getUserBalance } from '../lib/api';
 import { useAuthStore } from '../stores/auth';
 import { useInventoryStore } from '../stores/inventory';
@@ -70,7 +70,11 @@ export const useTradePolling = () => {
   const updateUserBalance = useCallback(async () => {
     try {
       // Parallel fetch
-      const [sessionData, userBalance] = await Promise.all([getSession(), getUserBalance()]);
+      const hasCookie = await hasAuthCookie();
+      const [sessionData, userBalance] = await Promise.all([
+        hasCookie ? getSession() : Promise.resolve(null),
+        getUserBalance(),
+      ]);
 
       if (sessionData?.user && userBalance !== undefined) {
         // Check userBalance existence

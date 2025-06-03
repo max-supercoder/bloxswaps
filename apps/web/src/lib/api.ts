@@ -15,6 +15,7 @@ import { CreateTradeRequest } from '../hooks/useTrade';
 const api = axios.create({
   baseURL: process.env.NEXT_PUBLIC_API_BASE_URI,
   withCredentials: true,
+  timeout: 10000, // 10 second timeout
   headers: {
     'Cache-Control': 'no-cache',
     Pragma: 'no-cache',

@@ -1,6 +1,7 @@
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 import { ActiveTradeResponse, BotResponse, TradePollResponse } from '../@types/api.responses';
+import { hasAuthCookie } from '../app/actions';
 import { getActiveTrade } from '../lib/api';
 import { useAuthStore } from './auth';
 import { SelectableItem, useProductsStore } from './products';
@@ -78,7 +79,7 @@ export const useTradeStore = create<TradeStore>()(
       },
       fetchActiveTrade: async () => {
         try {
-          if (useAuthStore.getState().isAuthenticated) {
+          if (useAuthStore.getState().isAuthenticated && (await hasAuthCookie())) {
             const response = await getActiveTrade();
             if (response) {
               const tradeItems = get().parseTradeItems(response.trade.items);

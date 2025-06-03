@@ -114,22 +114,6 @@ export default function UserSection() {
                 initial={{ opacity: 0 }}
                 transition={{ delay: 0.3, duration: 0.3 }}
               />
-
-              {/* Divider skeleton */}
-              <motion.div
-                animate={{ opacity: 1 }}
-                className="h-4 w-0.5 mx-1.5 bg-slate-800/40"
-                initial={{ opacity: 0 }}
-                transition={{ delay: 0.4, duration: 0.3 }}
-              />
-
-              {/* Logout button skeleton */}
-              <motion.div
-                animate={{ opacity: 1 }}
-                className="w-7 h-7 rounded bg-slate-800/60 animate-pulse"
-                initial={{ opacity: 0 }}
-                transition={{ delay: 0.5, duration: 0.3 }}
-              />
             </div>
           </motion.div>
         ) : (
