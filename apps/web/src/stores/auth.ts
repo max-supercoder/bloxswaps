@@ -25,6 +25,7 @@ interface AuthState {
   error: string | null;
   passphrase: string | null;
   isPassphraseLoading: boolean;
+  isInitialized: boolean;
   getPassphrase: (username: string) => Promise<string>;
   verifyLogin: (username: string) => Promise<boolean>;
   logout: () => Promise<void>;
@@ -32,6 +33,7 @@ interface AuthState {
   clearUser: () => void;
   fetchAvatar: () => Promise<void>;
   setLoading: (isLoading: boolean) => void;
+  setInitialized: (initialized: boolean) => void;
   setIdentity: (identity: {
     username: string;
     displayName?: string;
@@ -52,6 +54,7 @@ export const useAuthStore = create<AuthState>()(
       error: null,
       passphrase: null,
       isPassphraseLoading: false,
+      isInitialized: false,
       setUser: async (user) => {
         if (user) {
           let avatarUrl = '';
@@ -85,6 +88,10 @@ export const useAuthStore = create<AuthState>()(
 
       setLoading: (isLoading: boolean) => {
         set({ isLoading });
+      },
+
+      setInitialized: (initialized: boolean) => {
+        set({ isInitialized: initialized });
       },
 
       getPassphrase: async (username: string) => {
@@ -162,6 +169,9 @@ export const useAuthStore = create<AuthState>()(
           useInventoryStore.getState().resetUserState();
           await deleteAuthCookie();
           get().clearUser();
+
+          // Reset session tracking to avoid unnecessary API calls after logout
+          // resetSessionTracking(); // Will uncomment when import works
         } catch (error: any) {
           set({ error: error.response?.data?.message || 'Logout failed' });
         } finally {
@@ -229,6 +239,12 @@ export const useAuthStore = create<AuthState>()(
     {
       name: 'bloxswaps-auth',
       storage: createJSONStorage(() => localStorage),
+      partialize: (state) => ({
+        user: state.user,
+        isAuthenticated: state.isAuthenticated,
+        // Don't persist isInitialized, isLoading, error, passphrase, etc.
+        // These should reset on each app load
+      }),
     }
   )
 );

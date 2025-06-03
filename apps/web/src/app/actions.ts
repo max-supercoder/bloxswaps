@@ -30,6 +30,12 @@ export async function deleteAuthCookie() {
   });
 }
 
+export async function hasAuthCookie(): Promise<boolean> {
+  const cookieStore = await cookies();
+  const authCookie = cookieStore.get('bloxswaps.sid');
+  return !!authCookie?.value;
+}
+
 export async function updateLocaleCookie(locale: string) {
   const cookieStore = await cookies();
   cookieStore.set('NEXT_LOCALE', locale, {
