@@ -282,13 +282,14 @@ const ViewTradeModal = ({ isOpen, onClose, sendItems, receiveItems }: ViewTradeM
 
 // Compact preview for items
 const ItemPreview = ({ item }: { item: SelectableItem }) => {
+  const t = useTranslations();
   const { typeColor } = getItemCardStylings(item.chroma ? 'CHROMA' : item.rarity);
 
   return (
     <div className="min-w-[40px] w-10 h-10 bg-[#0C0E15] rounded-md overflow-hidden flex flex-col items-center justify-center relative">
       {item.image ? (
         <Image
-          alt={item.displayName || 'Item'}
+          alt={item.displayName || t('PAGES.TRADE.VIEW_TRADE.ITEM_ALT')}
           className="w-full h-full object-cover"
           height={40}
           src={item.image}
@@ -325,7 +326,7 @@ const TradeItemCard = ({ item, type }: TradeItemCardProps) => {
       <div className="w-10 h-10 bg-[#0C0E15] rounded-md overflow-hidden flex items-center justify-center">
         {item.image ? (
           <Image
-            alt={item.displayName || 'Item'}
+            alt={item.displayName || t('PAGES.TRADE.VIEW_TRADE.ITEM_ALT')}
             className="w-full h-full object-cover"
             height={40}
             src={item.image}
@@ -341,7 +342,7 @@ const TradeItemCard = ({ item, type }: TradeItemCardProps) => {
       {/* Item Details */}
       <div className="ml-2 flex-1 min-w-0">
         <p className="font-medium text-white truncate text-sm">
-          {item.displayName || 'Unnamed Item'}
+          {item.displayName || t('PAGES.TRADE.VIEW_TRADE.UNNAMED_ITEM')}
         </p>
         <div className="flex items-center text-xs text-gray-400">
           {item.rarity && (

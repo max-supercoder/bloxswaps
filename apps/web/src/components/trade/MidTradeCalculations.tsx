@@ -38,14 +38,14 @@ const TooltipContent = ({
     <div className="flex flex-col gap-1.5 p-2 text-xs text-white rounded shadow-lg w-60">
       {/* Items Values */}
       <div className="flex justify-between items-center gap-2">
-        <span>Your Offer:</span>
+        <span>{t('PAGES.TRADE.TRADE_CALCULATIONS.YOUR_OFFER')}:</span>
         <span className="font-semibold flex items-center gap-1">
           <CoinIcon height={12} width={12} />
           {giveItemsValue.toFixed(2)}
         </span>
       </div>
       <div className="flex justify-between items-center gap-2">
-        <span>You Receive:</span>
+        <span>{t('PAGES.TRADE.TRADE_CALCULATIONS.YOU_RECEIVE')}:</span>
         <span className="font-semibold flex items-center gap-1">
           <CoinIcon height={12} width={12} />
           {receiveItemsValue.toFixed(2)}
@@ -67,7 +67,7 @@ const TooltipContent = ({
 
       {/* Balance Info */}
       <div className="flex justify-between items-center gap-2">
-        <span>Current Balance:</span>
+        <span>{t('PAGES.TRADE.TRADE_CALCULATIONS.CURRENT_BALANCE')}:</span>
         <span className="font-semibold flex items-center gap-1">
           <CoinIcon height={12} width={12} />
           {siteBalance.toFixed(2)}
@@ -77,7 +77,7 @@ const TooltipContent = ({
       {/* Outcome */}
       {isTradeEligible ? (
         <div className="flex justify-between items-center gap-2 text-green-400">
-          <span>Balance After:</span>
+          <span>{t('PAGES.TRADE.TRADE_CALCULATIONS.BALANCE_AFTER')}:</span>
           <span className="font-semibold flex items-center gap-1">
             <CoinIcon height={12} width={12} />
             {siteBalanceAfterTrade.toFixed(2)}
@@ -85,7 +85,7 @@ const TooltipContent = ({
         </div>
       ) : (
         <div className="flex justify-between items-center gap-2 text-red-400">
-          <span>Deposit Needed:</span>
+          <span>{t('PAGES.TRADE.TRADE_CALCULATIONS.DEPOSIT_NEEDED')}:</span>
           <span className="font-semibold flex items-center gap-1">
             <CoinIcon height={12} width={12} />
             {amountNeeded.toFixed(2)}

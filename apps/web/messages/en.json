@@ -175,7 +175,9 @@
                 "DEPOSIT_NEEDED": "Deposit Needed",
                 "CURRENT_BALANCE": "Current Balance",
                 "AFTER_TRADE": "After Trade",
-                "ADDITIONAL_COINS_NEEDED": "Additional Coins Needed"
+                "ADDITIONAL_COINS_NEEDED": "Additional Coins Needed",
+                "YOUR_OFFER": "Your Offer",
+                "YOU_RECEIVE": "You Receive"
             },
             "CART_MODAL": {
                 "NO_ITEMS_SELECTED_MESSAGE": "Add some items to your offer to start trading!",
@@ -229,7 +231,9 @@
                 "TITLE": "Trade Overview",
                 "NO_ITEMS_SELECTED": "No items selected",
                 "CLICK_ON_SECTION_TO_VIEW_ALL_ITEMS": "Click on a section to view all items",
-                "QTY": "Qty"
+                "QTY": "Qty",
+                "ITEM_ALT": "Item",
+                "UNNAMED_ITEM": "Unnamed Item"
             },
             "DEFAULT": {
                 "TITLE": "BloxSwaps - Instant MM2 Trading Bot – Trade Murder Mystery 2 Items",
