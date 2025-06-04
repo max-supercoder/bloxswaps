@@ -55,15 +55,17 @@ export default function MobileLanguageDropdown() {
       const targetPath = useLocaleStore.getState().switchToLocale(newLocale as Locale, pathname);
 
       // For English, we need to force a page reload
-      if (newLocale === 'en') {
-        // Force a full page reload to ensure the locale change takes effect
-        window.location.href = targetPath;
-      } else {
-        // For non-English locales, use the standard approach
-        router.push(pathname, { locale: newLocale as Locale });
-      }
+      // if (newLocale === 'en') {
+      //   // Force a full page reload to ensure the locale change takes effect
+      //   window.location.href = targetPath;
+      // } else {
+      //   // For non-English locales, use the standard approach
+      //   router.push(pathname, { locale: newLocale as Locale });
+      // }
+      // we do this because we want to fully reload cuz of the server components (e.g. footer) not being updated
+      window.location.href = targetPath;
     },
-    [pathname, router]
+    [pathname]
   );
 
   // Add translation hook
