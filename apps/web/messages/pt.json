@@ -312,7 +312,7 @@
       "ALL_QUESTIONS_TITLE": "Todas as perguntas",
       "BROWSE_BY_CATEGORY": "Procurar todas as perguntas frequentes por categoria",
       "SEARCH_RESULTS_TITLE": "Resultados da pesquisa",
-      "SEARCH_RESULTS_COUNT": "Encontrou {contagem} {contagem, plural, um {resultado} outros {resultados}} para \"{searchTerm}\".",
+      "SEARCH_RESULTS_COUNT": "Encontrou {count} {count, plural, one {resultado} other {resultados}} para \"{searchTerm}\".",
       "NO_RESULTS_FOUND": "Não foram encontradas perguntas que correspondam à sua pesquisa.",
       "DISCORD_SUPPORT_TITLE": "Ainda tem dúvidas? Junte-se à nossa comunidade!",
       "DISCORD_SUPPORT_PROMPT": "Obtenha ajuda da nossa comunidade amigável e da equipa de apoio no Discord.",
