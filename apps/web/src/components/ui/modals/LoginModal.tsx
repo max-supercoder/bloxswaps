@@ -164,7 +164,7 @@ export default function LoginModal({ isOpen, onClose }: LoginModalProps) {
   const openRobloxProfile = useCallback(() => {
     if (userIdentity?.userId) {
       if (isMobile) {
-        window.open(`roblox://navigation/profile?userId=${userIdentity.userId}`, '_blank');
+        window.open(`roblox://navigation/profile_card?userId=${userIdentity.userId}`, '_blank');
       } else {
         window.open(`https://www.roblox.com/users/${userIdentity.userId}/profile`, '_blank');
       }
