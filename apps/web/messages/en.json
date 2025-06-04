@@ -316,7 +316,9 @@
             "NO_RESULTS_FOUND": "No questions found matching your search.",
             "DISCORD_SUPPORT_TITLE": "Still have questions? Join our Community!",
             "DISCORD_SUPPORT_PROMPT": "Get help from our friendly community and support staff on Discord.",
-            "DISCORD_SUPPORT_BUTTON": "Join our Discord"
+            "DISCORD_SUPPORT_BUTTON": "Join our Discord",
+            "POPULAR_QUESTIONS_TITLE": "Popular Questions",
+            "POPULAR_QUESTIONS_SUBTITLE": "Find quick answers to the most common questions about BloxSwaps"
         },
         "NOT_FOUND": {
             "TITLE": "Page Not Found",

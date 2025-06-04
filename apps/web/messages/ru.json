@@ -316,7 +316,9 @@
       "NO_RESULTS_FOUND": "Не найдено вопросов, соответствующих вашему поиску.",
       "DISCORD_SUPPORT_TITLE": "У вас все еще есть вопросы? Присоединяйтесь к нашему сообществу!",
       "DISCORD_SUPPORT_PROMPT": "Получите помощь от нашего дружного сообщества и сотрудников службы поддержки в Discord.",
-      "DISCORD_SUPPORT_BUTTON": "Присоединяйтесь к нашему Discord"
+      "DISCORD_SUPPORT_BUTTON": "Присоединяйтесь к нашему Discord",
+      "POPULAR_QUESTIONS_TITLE": "Популярные вопросы",
+      "POPULAR_QUESTIONS_SUBTITLE": "Найдите быстрые ответы на самые распространенные вопросы о BloxSwaps"
     },
     "NOT_FOUND": {
       "TITLE": "Страница не найдена",

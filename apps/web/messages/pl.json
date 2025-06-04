@@ -316,7 +316,9 @@
       "NO_RESULTS_FOUND": "Nie znaleziono pytań pasujących do wyszukiwania.",
       "DISCORD_SUPPORT_TITLE": "Wciąż masz pytania? Dołącz do naszej społeczności!",
       "DISCORD_SUPPORT_PROMPT": "Uzyskaj pomoc od naszej przyjaznej społeczności i personelu pomocniczego na Discordzie.",
-      "DISCORD_SUPPORT_BUTTON": "Dołącz do naszego Discorda"
+      "DISCORD_SUPPORT_BUTTON": "Dołącz do naszego Discorda",
+      "POPULAR_QUESTIONS_TITLE": "Popularne pytania",
+      "POPULAR_QUESTIONS_SUBTITLE": "Znajdź szybkie odpowiedzi na najczęściej zadawane pytania dotyczące BloxSwaps"
     },
     "NOT_FOUND": {
       "TITLE": "Nie znaleziono strony",

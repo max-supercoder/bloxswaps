@@ -316,7 +316,9 @@
       "NO_RESULTS_FOUND": "Aucune question ne correspond à votre recherche.",
       "DISCORD_SUPPORT_TITLE": "Vous avez encore des questions ? Rejoignez notre communauté !",
       "DISCORD_SUPPORT_PROMPT": "Obtenez de l'aide de notre communauté amicale et de notre personnel d'assistance sur Discord.",
-      "DISCORD_SUPPORT_BUTTON": "Rejoindre notre Discord"
+      "DISCORD_SUPPORT_BUTTON": "Rejoindre notre Discord",
+      "POPULAR_QUESTIONS_TITLE": "Questions populaires",
+      "POPULAR_QUESTIONS_SUBTITLE": "Trouvez des réponses rapides aux questions les plus courantes sur BloxSwaps"
     },
     "NOT_FOUND": {
       "TITLE": "Page non trouvée",
