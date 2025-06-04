@@ -316,7 +316,9 @@
       "NO_RESULTS_FOUND": "No se han encontrado preguntas que coincidan con su búsqueda.",
       "DISCORD_SUPPORT_TITLE": "¿Aún tiene preguntas? Únase a nuestra Comunidad",
       "DISCORD_SUPPORT_PROMPT": "Obtén ayuda de nuestra amable comunidad y del personal de asistencia en Discord.",
-      "DISCORD_SUPPORT_BUTTON": "Únase a nuestro Discord"
+      "DISCORD_SUPPORT_BUTTON": "Únase a nuestro Discord",
+      "POPULAR_QUESTIONS_TITLE": "Preguntas más frecuentes",
+      "POPULAR_QUESTIONS_SUBTITLE": "Encuentre respuestas rápidas a las preguntas más frecuentes sobre BloxSwaps"
     },
     "NOT_FOUND": {
       "TITLE": "Página no encontrada",
@@ -350,9 +352,11 @@
         "BACK_TO_BLOG": "Volver al blog",
         "DEFAULT_COVER_IMAGE_ALT": "Imagen de portada",
         "DEFAULT_AUTHOR_IMAGE_ALT": "Autor",
-        "BY_AUTHOR_PREFIX": "Por",
-        "RECOMMENDED_POSTS_TITLE": "También le puede interesar",
-        "LATEST_ARTICLES_TITLE": "Últimos artículos",
+        "BY_AUTHOR_PREFIX": "Por ",
+        "RECOMMENDED_POSTS_TITLE_PREFIX": "También le puede ",
+        "RECOMMENDED_POSTS_TITLE_HIGHLIGHT": "interesar",
+        "LATEST_ARTICLES_TITLE_PREFIX": "Últimos ",
+        "LATEST_ARTICLES_TITLE_HIGHLIGHT": "artículos",
         "READ_ARTICLE_LINK": "Leer el artículo",
         "ARTICLE_BADGE": "Artículo",
         "DEFAULT_RELATED_POST_IMAGE_ALT": "Post imagen relacionada"

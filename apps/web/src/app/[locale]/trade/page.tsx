@@ -10,6 +10,10 @@ export const generateMetadata = async () => {
   return generateSEO({
     title: t('TITLE'),
     description: t('DESC'),
+    robots: {
+      index: false,
+      follow: false,
+    },
   });
 };
 

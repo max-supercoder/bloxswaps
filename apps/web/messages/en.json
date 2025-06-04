@@ -316,7 +316,9 @@
             "NO_RESULTS_FOUND": "No questions found matching your search.",
             "DISCORD_SUPPORT_TITLE": "Still have questions? Join our Community!",
             "DISCORD_SUPPORT_PROMPT": "Get help from our friendly community and support staff on Discord.",
-            "DISCORD_SUPPORT_BUTTON": "Join our Discord"
+            "DISCORD_SUPPORT_BUTTON": "Join our Discord",
+            "POPULAR_QUESTIONS_TITLE": "Popular Questions",
+            "POPULAR_QUESTIONS_SUBTITLE": "Find quick answers to the most common questions about BloxSwaps"
         },
         "NOT_FOUND": {
             "TITLE": "Page Not Found",
@@ -351,8 +353,10 @@
                 "DEFAULT_COVER_IMAGE_ALT": "Blog post cover image",
                 "DEFAULT_AUTHOR_IMAGE_ALT": "Author",
                 "BY_AUTHOR_PREFIX": "By ",
-                "RECOMMENDED_POSTS_TITLE": "You Might Also Enjoy",
-                "LATEST_ARTICLES_TITLE": "Latest Articles",
+                "RECOMMENDED_POSTS_TITLE_PREFIX": "You Might Also ",
+                "RECOMMENDED_POSTS_TITLE_HIGHLIGHT": "Enjoy",
+                "LATEST_ARTICLES_TITLE_PREFIX": "Latest ",
+                "LATEST_ARTICLES_TITLE_HIGHLIGHT": "Articles",
                 "READ_ARTICLE_LINK": "Read article",
                 "ARTICLE_BADGE": "Article",
                 "DEFAULT_RELATED_POST_IMAGE_ALT": "Related post image"

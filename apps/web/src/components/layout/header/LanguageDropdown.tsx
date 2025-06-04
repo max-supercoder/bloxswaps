@@ -59,16 +59,18 @@ export default function LanguageDropdown() {
     const targetPath = useLocaleStore.getState().switchToLocale(locale, pathname);
 
     // For English, we need to force a page reload
-    if (locale === 'en') {
-      console.log('Switching to English, targetPath:', targetPath);
-      console.log('Cookies before navigation:', document.cookie);
+    // if (locale === 'en') {
+    //   console.log('Switching to English, targetPath:', targetPath);
+    //   console.log('Cookies before navigation:', document.cookie);
 
-      // Force a full page reload to ensure the locale change takes effect
-      window.location.href = targetPath;
-    } else {
-      // For non-English locales, use the standard approach
-      router.push(pathname, { locale });
-    }
+    //   // Force a full page reload to ensure the locale change takes effect
+    //   window.location.href = targetPath;
+    // } else {
+    //   // For non-English locales, use the standard approach
+    //   router.push(pathname, { locale });
+    // }
+    // we do this because we want to fully reload cuz of the server components (e.g. footer) not being updated
+    window.location.href = targetPath;
   };
 
   // Wrap in tooltip if English-only

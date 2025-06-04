@@ -109,11 +109,9 @@ export const FAQFeatured = ({ searchTerm }: FAQFeaturedProps) => {
         >
           <div className="mb-5 sm:mb-6 md:mb-8">
             <h2 className="text-xl sm:text-2xl md:text-3xl font-bold text-white mb-2 sm:mb-3 md:mb-4">
-              Popular Questions
+              {t('POPULAR_QUESTIONS_TITLE')}
             </h2>
-            <p className="text-sm sm:text-base text-zinc-400">
-              Find quick answers to the most common questions about BloxSwaps
-            </p>
+            <p className="text-sm sm:text-base text-zinc-400">{t('POPULAR_QUESTIONS_SUBTITLE')}</p>
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6">
             {featuredQuestions.map((question, index) => (
