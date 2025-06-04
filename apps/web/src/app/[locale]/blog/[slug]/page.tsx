@@ -557,19 +557,19 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
           <section className="relative z-10 mt-16 pt-12 border-t border-blueGrey/20 max-w-full lg:max-w-6xl mx-auto px-4">
             <h2 className="text-2xl font-bold mb-8 text-white">
               {latestPosts.length ? (
-                <span>
-                  {tContent('RECOMMENDED_POSTS_TITLE').replace(
-                    'Enjoy',
-                    '<span class="text-primary-500">Enjoy</span>'
-                  )}
-                </span>
+                <>
+                  {tContent('RECOMMENDED_POSTS_TITLE_PREFIX')}
+                  <span className="text-primary-500">
+                    {tContent('RECOMMENDED_POSTS_TITLE_HIGHLIGHT')}
+                  </span>
+                </>
               ) : (
-                <span>
-                  {tContent('LATEST_ARTICLES_TITLE').replace(
-                    'Articles',
-                    '<span class="text-primary-500">Articles</span>'
-                  )}
-                </span>
+                <>
+                  {tContent('LATEST_ARTICLES_TITLE_PREFIX')}
+                  <span className="text-primary-500">
+                    {tContent('LATEST_ARTICLES_TITLE_HIGHLIGHT')}
+                  </span>
+                </>
               )}
             </h2>
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
@@ -580,8 +580,7 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
 
                 // Type guard to check if it's a blog post
                 const isBlogPost =
-                  recPost.__typename === 'MultilingualBlogPage' ||
-                  ('slug' in recPost && 'title' in recPost);
+                  recPost.__typename === 'Blog' || ('slug' in recPost && 'title' in recPost);
 
                 if (!isBlogPost) return null;
 
