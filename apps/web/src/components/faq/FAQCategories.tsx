@@ -108,8 +108,8 @@ export const FAQCategories = ({ searchTerm, setSearchTerm }: FAQCategoriesProps)
 
   // Filter items based on search term
   const filteredFaqItems = useMemo(() => {
-    if (!searchTerm) return []; // Return empty if no search term
-    const lowerCaseSearchTerm = searchTerm.toLowerCase();
+    if (!searchTerm || searchTerm.trim().length === 0) return []; // Return empty if no search term
+    const lowerCaseSearchTerm = searchTerm.trim().toLowerCase();
     return allFaqItems.filter(
       (item) =>
         item.question.toLowerCase().includes(lowerCaseSearchTerm) ||
@@ -152,7 +152,7 @@ export const FAQCategories = ({ searchTerm, setSearchTerm }: FAQCategoriesProps)
   return (
     <section className="py-8 sm:py-10 md:py-12">
       <AnimatePresence mode="wait">
-        {!searchTerm || searchTerm.length === 0 ? (
+        {!searchTerm || searchTerm.trim().length === 0 ? (
           <motion.div
             key="categories"
             animate="visible"
@@ -168,48 +168,45 @@ export const FAQCategories = ({ searchTerm, setSearchTerm }: FAQCategoriesProps)
             </div>
 
             <div className="mb-6 sm:mb-8 md:mb-10">
-              {/* Container to constrain tab overflow */}
-              <div className="w-full overflow-hidden">
-                <Tabs
-                  classNames={{
-                    base: 'w-full',
-                    tab: 'data-[selected=true]:text-accent data-[selected=true]:border-accent text-white text-sm sm:text-base min-w-fit px-3 sm:px-4',
-                    tabContent: 'group-data-[selected=true]:text-gray-500',
-                    tabList:
-                      'bg-dark-blue-two p-0 rounded-xl overflow-hidden overflow-x-auto flex-nowrap w-full',
-                    cursor: 'bg-accent',
-                    panel: 'py-4 sm:py-6',
-                  }}
-                  color="primary"
-                  selectedKey={selectedCategory}
-                  variant="underlined"
-                  onSelectionChange={(key) => setSelectedCategory(key as string)}
-                >
-                  {categories.map((category) => (
-                    <Tab
-                      key={category.key}
-                      title={<div className="flex items-center">{category.label}</div>}
-                    >
-                      <div className="mt-2">
-                        <Accordion className="p-0" showDivider={false}>
-                          {allFaqItems
-                            .filter((item) => item.categoryKey === category.key)
-                            .map((item, index) => (
-                              <AccordionItem
-                                key={`faq-${category.key}-${index}`}
-                                aria-label={item.question}
-                                className={accordionItemClass}
-                                title={<p className={accordionTitleClass}>{item.question}</p>}
-                              >
-                                <div className={accordionContentClass}>{parse(item.answer)}</div>
-                              </AccordionItem>
-                            ))}
-                        </Accordion>
-                      </div>
-                    </Tab>
-                  ))}
-                </Tabs>
-              </div>
+              <Tabs
+                classNames={{
+                  base: 'w-full',
+                  tab: 'data-[selected=true]:text-accent data-[selected=true]:border-accent text-white text-sm sm:text-base min-w-fit px-3 sm:px-4',
+                  tabContent: 'group-data-[selected=true]:text-gray-500',
+                  tabList:
+                    'bg-dark-blue-two p-0 rounded-xl overflow-x-auto flex-nowrap w-full max-w-full',
+                  cursor: 'bg-accent',
+                  panel: 'py-4 sm:py-6',
+                }}
+                color="primary"
+                selectedKey={selectedCategory}
+                variant="underlined"
+                onSelectionChange={(key) => setSelectedCategory(key as string)}
+              >
+                {categories.map((category) => (
+                  <Tab
+                    key={category.key}
+                    title={<div className="flex items-center">{category.label}</div>}
+                  >
+                    <div className="mt-2">
+                      <Accordion className="p-0" showDivider={false}>
+                        {allFaqItems
+                          .filter((item) => item.categoryKey === category.key)
+                          .map((item, index) => (
+                            <AccordionItem
+                              key={`faq-${category.key}-${index}`}
+                              aria-label={item.question}
+                              className={accordionItemClass}
+                              title={<p className={accordionTitleClass}>{item.question}</p>}
+                            >
+                              <div className={accordionContentClass}>{parse(item.answer)}</div>
+                            </AccordionItem>
+                          ))}
+                      </Accordion>
+                    </div>
+                  </Tab>
+                ))}
+              </Tabs>
             </div>
           </motion.div>
         ) : (

@@ -312,7 +312,7 @@
       "ALL_QUESTIONS_TITLE": "Все вопросы",
       "BROWSE_BY_CATEGORY": "Просмотреть все часто задаваемые вопросы по категориям",
       "SEARCH_RESULTS_TITLE": "Результаты поиска",
-      "SEARCH_RESULTS_COUNT": "Найдено {count} {count, множественное число, один {результат} другие {результаты}} для \"{searchTerm}\".",
+      "SEARCH_RESULTS_COUNT": "Найдено {count} {count, plural, one {результат} other {результаты}} для \"{searchTerm}\".",
       "NO_RESULTS_FOUND": "Не найдено вопросов, соответствующих вашему поиску.",
       "DISCORD_SUPPORT_TITLE": "У вас все еще есть вопросы? Присоединяйтесь к нашему сообществу!",
       "DISCORD_SUPPORT_PROMPT": "Получите помощь от нашего дружного сообщества и сотрудников службы поддержки в Discord.",
