@@ -10,6 +10,7 @@ import {
   ModalFooter,
   ModalHeader,
 } from '@heroui/react';
+import { useIsMobile } from '@web/src/hooks/useIsMobile';
 import { useAuthStore } from '@web/src/stores/auth';
 import { motion } from 'framer-motion';
 import { ArrowRight, Copy, ExternalLink, LogOut, RefreshCw, User, X } from 'lucide-react';
@@ -158,14 +159,20 @@ export default function LoginModal({ isOpen, onClose }: LoginModalProps) {
     }
   }, [userIdentity, verifyLogin, setIdentity, onClose, router]);
 
-  const openRobloxProfile = () => {
+  const isMobile = useIsMobile();
+
+  const openRobloxProfile = useCallback(() => {
     if (userIdentity?.userId) {
-      window.open(`https://www.roblox.com/users/${userIdentity.userId}/profile`, '_blank');
+      if (isMobile) {
+        window.open(`roblox://navigation/profile_card?userId=${userIdentity.userId}`, '_blank');
+      } else {
+        window.open(`https://www.roblox.com/users/${userIdentity.userId}/profile`, '_blank');
+      }
     } else {
       // If we don't have the ID, fall back to the general profile page
       window.open('https://www.roblox.com/my/profile', '_blank');
     }
-  };
+  }, [userIdentity, isMobile]);
 
   const copyPassphraseToClipboard = () => {
     if (passphrase) {

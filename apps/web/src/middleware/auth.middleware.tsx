@@ -22,13 +22,6 @@ export function AuthMiddleware({ children }: { children: React.ReactNode }) {
   const [isCheckingSession, setIsCheckingSession] = useState(false);
 
   const checkSession = useCallback(async () => {
-    console.log('checkSession', {
-      sessionCheckedRef: sessionCheckedRef.current,
-      isCheckingSession,
-      isInitialized,
-      currentUser,
-      isLoading,
-    });
     if (sessionCheckedRef.current || isCheckingSession) return;
 
     setIsCheckingSession(true);
@@ -38,8 +31,6 @@ export function AuthMiddleware({ children }: { children: React.ReactNode }) {
     // Store the current user state to determine if we should show error toast
     const hasStoredUser = !!currentUser;
     const hasCookie = await hasAuthCookie();
-    console.log('hasCookie', hasCookie);
-    console.log('hasStoredUser', hasStoredUser);
 
     try {
       if (!hasCookie && !hasStoredUser) {
@@ -50,7 +41,6 @@ export function AuthMiddleware({ children }: { children: React.ReactNode }) {
       }
 
       if (!hasCookie && hasStoredUser) {
-        console.log('no cookie but has stored user');
         setLoading(false);
         setInitialized(true);
         clearUser();
@@ -58,7 +48,6 @@ export function AuthMiddleware({ children }: { children: React.ReactNode }) {
         return;
       }
 
-      console.log('has cookie and has stored user');
       const session = await getSession();
 
       if (session?.user) {

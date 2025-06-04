@@ -2,6 +2,7 @@ import { Avatar, Button, cn } from '@heroui/react';
 import Mascot from '@web/public/images/fallbackItemImage.png';
 import JoinLobbyIcon from '@web/src/components/ui/icons/svgs/join-lobby.svg';
 import ModalContainer from '@web/src/components/ui/modals/ModalContainer';
+import { useIsMobile } from '@web/src/hooks/useIsMobile';
 import { useTradeStore } from '@web/src/stores/trade';
 import { ArrowRight } from 'lucide-react';
 import { useTranslations } from 'next-intl';
@@ -64,6 +65,7 @@ const ChooseLobby = ({
   const t = useTranslations();
   const [localSelectedIndex, setLocalSelectedIndex] = useState<number>(selectedIndex);
   const { activeBot } = useTradeStore();
+  const isMobile = useIsMobile();
 
   const botName = useMemo(() => {
     return activeBot?.name || 'BLOXSWAP_BOT';
@@ -75,8 +77,27 @@ const ChooseLobby = ({
 
   const linkCode = useMemo(() => {
     if (!activeBot) return false;
-    return `https://www.roblox.com/games/142823291/Murder-Mystery-2?privateServerLinkCode=${activeBot.linkCode}#!/game-instances`;
-  }, [activeBot]);
+
+    if (isMobile) {
+      // Mobile deeplink for Roblox
+      return `roblox://experiences/start?placeId=142823291&linkCode=${activeBot.linkCode}`;
+    } else {
+      // Web link for desktop
+      return `https://www.roblox.com/games/142823291/Murder-Mystery-2?privateServerLinkCode=${activeBot.linkCode}#!/game-instances`;
+    }
+  }, [activeBot, isMobile]);
+
+  const profileLink = useMemo(() => {
+    if (!activeBot) return false;
+
+    if (isMobile) {
+      // Mobile deeplink for Roblox profile
+      return `roblox://navigation/profile_card?userId=${activeBot.id}`;
+    } else {
+      // Web link for desktop
+      return `https://www.roblox.com/users/${activeBot.id}/profile`;
+    }
+  }, [activeBot, isMobile]);
 
   const handleJoinLobby = useCallback(() => {
     if (linkCode) {
@@ -85,10 +106,10 @@ const ChooseLobby = ({
   }, [linkCode]);
 
   const handleAddBot = useCallback(() => {
-    if (activeBot) {
-      window.open(`https://www.roblox.com/users/${activeBot.id}/profile`, '_blank');
+    if (activeBot && profileLink) {
+      window.open(profileLink, '_blank');
     }
-  }, [activeBot]);
+  }, [activeBot, profileLink]);
 
   const handleNextButton = useCallback(() => {
     if (localSelectedIndex === 0) {
