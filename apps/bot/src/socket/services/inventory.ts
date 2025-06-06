@@ -1,4 +1,4 @@
-import { prisma, BotInventory, TradeStatus, ItemDetails } from '@bloxswaps/database';
+import { prisma, BotInventory, ItemDetails } from '@bloxswaps/database';
 import { BotInventorySchema, ItemDetailsSchema, UserInventorySchema } from '../../schemas/index.js';
 import { userService } from './user.js';
 import { getAssetThumbnails } from '../../bot-management/socials.js';
@@ -256,53 +256,36 @@ export const inventoryService = {
   },
 
   /**
-   * Update available quantities for items whose availability needs restoring (e.g., cancelled trade) or incrementing (e.g., completed trade).
-   * @param tradeId The ID of the trade
-   * @param status The status of the trade (cancelled or completed)
-   * @param itemsToUpdate Array of objects containing itemDetailsId and quantity to increment.
+   * Update item availability - either increase or decrease the available quantity
+   * @param itemsToUpdate Array of objects containing itemDetailsId and quantity
+   * @param isDecrease If true, decrease quantities; if false, increase quantities
    */
-  updateItemAvailability: async (tradeId: string, status: TradeStatus, reason: string | null, itemsToUpdate: Array<{ itemDetailsId: string, quantity: number }>, decrement: boolean) => {
+  updateItemAvailability: async (itemsToUpdate: Array<{ itemDetailsId: string, quantity: number }>, isDecrease: boolean) => {
     try {
-      // Use a transaction to ensure atomicity
-      await prisma.$transaction(async (tx) => {
-        // Update the trade status
-        await tx.trade.update({
-          where: { id: tradeId },
-          data: { status, reason }
-        });
+      // Group items by itemDetailsId and sum their quantities
+      const itemQuantityMap = new Map<string, number>();
 
-        // Determine the multiplier based on trade status
-        // Cancelled trades restore items (positive), completed trades remove items (negative)
-        const multiplier = decrement ? -1 : 1;
-
-        // Group items by itemDetailsId and sum their quantities
-        const itemQuantityMap = new Map<string, number>();
-
-        itemsToUpdate.forEach(item => {
-          const currentTotal = itemQuantityMap.get(item.itemDetailsId) || 0;
-          itemQuantityMap.set(item.itemDetailsId, currentTotal + item.quantity);
-        });
-
-        // Batch update all items using the grouped quantities
-        const updatePromises = Array.from(itemQuantityMap.entries()).map(([itemDetailsId, totalQuantity]) =>
-          tx.itemDetails.update({
-            where: { id: itemDetailsId },
-            data: {
-              availableQuantity: {
-                increment: totalQuantity * multiplier
-              }
-            }
-          })
-        );
-
-        // Execute all updates in parallel
-        await Promise.all(updatePromises);
-
-        // Log the number of unique items updated
-        console.log(`Updated availability for ${itemQuantityMap.size} unique items (trade ${tradeId}, status: ${status})`);
+      itemsToUpdate.forEach(item => {
+        const currentTotal = itemQuantityMap.get(item.itemDetailsId) || 0;
+        itemQuantityMap.set(item.itemDetailsId, currentTotal + item.quantity);
       });
+
+      // Batch update all items using the grouped quantities
+      const updatePromises = Array.from(itemQuantityMap.entries()).map(([itemDetailsId, totalQuantity]) =>
+        prisma.itemDetails.update({
+          where: { id: itemDetailsId },
+          data: {
+            availableQuantity: isDecrease
+              ? { decrement: totalQuantity }
+              : { increment: totalQuantity }
+          }
+        })
+      );
+      await Promise.all(updatePromises);
+
     } catch (error) {
-      console.error(`Error updating item availability:`, { error, itemsToUpdate, tradeId, status });
+      const action = isDecrease ? 'decreasing' : 'increasing';
+      console.error(`Error ${action} item quantities:`, { error, itemsToUpdate });
       throw error; // Re-throw the error for centralized handling
     }
   },
@@ -506,5 +489,5 @@ export const inventoryService = {
       console.error('Failed to sync bot inventory:', error);
       throw error;
     }
-  },
+  }
 };
