@@ -49,7 +49,12 @@ export class InventoryService {
       include: {
         itemDetails: {
           include: {
-            prices: true,
+            prices: {
+              orderBy: {
+                createdAt: 'desc',
+              },
+              take: 1,
+            },
           },
         },
       },
