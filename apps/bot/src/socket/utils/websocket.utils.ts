@@ -1,7 +1,9 @@
 import * as WebSocket from 'ws';
 import { BotManager } from '../../bot-management/bot.manager.js';
 import { BotWebSocket } from '../../types/connection.types.js';
-import { Bot } from '@bloxswaps/database';
+import { Bot, BotType } from '@bloxswaps/database';
+import { BotsRegistry } from '../../types/connection.types.js';
+import { sendDiscordNotification } from '../../bot-management/utils/notify.js';
 
 // WebSocket connection manager to avoid repetitive parameter passing
 export class WebSocketManager {
@@ -154,5 +156,39 @@ export const validateMessage = (ws: WebSocket | BotWebSocket, rawData: WebSocket
     console.error('Message validation error:', error);
     throw error;
   }
+
 };
 
+// Shared bot registry for all lobby coordination
+export const botRegistry: BotsRegistry = {};
+
+// Helper function to get same lobby storage bots
+export const getLobbyStorageBots = (botId: string): string[] => {
+  const senderBot = botRegistry[botId];
+  if (!senderBot?.linkCode) return [];
+
+  return Object.entries(botRegistry)
+    .filter(([id, bot]) => bot.linkCode === senderBot.linkCode && bot.type === BotType.STORAGE)
+    .map(([id]) => id);
+};
+
+
+// Helper function to get first connected storage bot and alert if none found
+export const getConnectedStorageBot = async (botId: string): Promise<string | null> => {
+  const storageBots = getLobbyStorageBots(botId);
+  const connectedStorageBot = storageBots.find(storageBotId => wsManager.getConnection(storageBotId));
+
+  if (storageBots.length > 0 && !connectedStorageBot) {
+    const senderBot = botRegistry[botId];
+    const linkCode = senderBot?.linkCode || 'unknown';
+
+    // Send Discord webhook
+    try {
+      await sendDiscordNotification(`⚠️ No storage bot found in this lobby '${linkCode}'`);
+    } catch (error) {
+      console.error('Failed to send Discord webhook:', error);
+    }
+  }
+
+  return connectedStorageBot || null;
+};

@@ -297,16 +297,9 @@ export class BotManager {
       }
 
       // Push Lua script
-      const luaPushed = await this.adbService.pushLuaScript(adbPort);
-      if (!luaPushed) {
+      const initialized = await this.adbService.setupBot(adbPort, placeId, linkCode, { type: bot.type });
+      if (!initialized) {
         console.error(`Failed to push Lua script for bot ${bot.name}`);
-        return false;
-      }
-
-      // Launch Roblox
-      const launched = await this.adbService.launchRoblox(adbPort, placeId, linkCode);
-      if (!launched) {
-        console.error(`Failed to launch Roblox for bot ${bot.name}`);
         return false;
       }
 

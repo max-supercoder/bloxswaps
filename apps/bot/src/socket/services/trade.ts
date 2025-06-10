@@ -1,4 +1,4 @@
-import { TradeStatus, TradeRole, prisma, Trade } from '@bloxswaps/database';
+import { TradeStatus, TradeRole, prisma } from '@bloxswaps/database';
 import { userService } from './user.js';
 import { TradeItems } from '../../types/structure.types.js';
 import { inventoryService } from './inventory.js';
@@ -179,7 +179,7 @@ export const tradeService = {
  * Update the status of a trade
  * @param data The trade data
  */
-  updateTradeStatus: async (data: Trade) => {
+  updateTradeStatus: async (data: typeof TradeCompleteSchema) => {
     try {
       const { tradeId, status, userId, reason } = TradeCompleteSchema.parse(data);
 
@@ -191,7 +191,7 @@ export const tradeService = {
       }
 
       // Get the current status of the trade in database
-      const currentStatus = trade?.status;
+      const siteStatus = trade?.status;
 
       // Separate items by role
       const giveItems = trade.items.filter((item: any) => item.tradeRole === TradeRole.GIVE);
@@ -228,14 +228,14 @@ export const tradeService = {
           await userService.updateUserBalance(user.id, newBalance);
           await inventoryService.updateItemAvailability(giveItemsForInventory, false);
 
-          if (currentStatus === TradeStatus.CANCELLED) {
+          if (siteStatus === TradeStatus.CANCELLED) {
             // If trade was previously cancelled on site but completed in-game:
             // Site already restored quantities for give items, so we need to decrease them again
             await inventoryService.updateItemAvailability(receiveItemsForInventory, true);
           }
           // Otherwise the quantities for give items are already decreased from when trade was created
         }
-        else if (status === TradeStatus.CANCELLED && currentStatus !== TradeStatus.CANCELLED) {
+        else if (status === TradeStatus.CANCELLED && siteStatus !== TradeStatus.CANCELLED) {
           // Only restore items if trade wasn't already cancelled
           // Increase the quantities of items that were going to be given (restore availability)
           await inventoryService.updateItemAvailability(receiveItemsForInventory, false);

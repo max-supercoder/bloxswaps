@@ -10,11 +10,15 @@ export class BotDatabaseService {
    * @param botId The ID of the bot
    * @returns Bot details including placeId and adbPort
    */
-  async getBotById(botId: string): Promise<Bot | null> {
+  async getBotById(botId: string): Promise<Bot> {
     try {
       const bot = await prisma.bot.findUnique({
         where: { id: botId }
       });
+
+      if (!bot) {
+        throw new Error(`Bot not found: ${botId}`);
+      }
 
       return bot;
     } catch (error) {
@@ -36,6 +40,24 @@ export class BotDatabaseService {
       throw error;
     }
   }
+
+  /**
+   * Get all bots that share the same linkcode (same lobby)
+   * @param linkCode The linkcode to filter by
+   * @returns List of bots with the same linkcode
+   */
+  async getLobbyBots(linkCode: string): Promise<Bot[]> {
+    try {
+      const bots = await prisma.bot.findMany({
+        where: { linkCode: linkCode }
+      });
+      return bots;
+    } catch (error) {
+      console.error(`Error fetching bots by linkcode ${linkCode}:`, error);
+      throw error;
+    }
+  }
+
   /**
    * Get all bots that are lobby owners
    * @returns List of lobby owner bots

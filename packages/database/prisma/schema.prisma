@@ -47,6 +47,11 @@ enum ItemRarity {
   HALLOWEEN
 }
 
+enum BotType {
+  TRADING
+  STORAGE
+}
+
 // =========================================
 // Trade Related Models
 // =========================================
@@ -195,11 +200,12 @@ model Bot {
   image       String?        @map("image")
   inventories BotInventory[]
   createdAt   DateTime       @default(now())
-  placeId     String?        @map("place_id")
-  linkCode    String?        @map("link_code")
-  adbPort     Int?           @map("adb_port")
+  placeId     String         @map("place_id")
+  linkCode    String         @map("link_code")
+  adbPort     Int            @map("adb_port")
   cookie      BotCookie[]
   lobbyOwner  Boolean        @default(false) @map("lobby_owner")
+  type        BotType        @default(TRADING) @map("type")
 
   @@map("bot")
 }

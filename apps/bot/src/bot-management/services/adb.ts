@@ -2,6 +2,7 @@ import { exec } from 'child_process';
 import { promisify } from 'util';
 import { join } from 'path';
 import { adbConfig, luaConfig } from '../../config/index.js';
+import { BotType } from '@bloxswaps/database';
 
 
 
@@ -66,42 +67,46 @@ export class AdbService {
   }
 
   /**
-   * Launch Roblox with the specified place ID and link code
+   * Launch Roblox and push required Lua scripts
    * @param adbPort The adb port of the device
    * @param placeId The Roblox place ID
    * @param linkCode The link code for joining the game
-   * @returns True if the launch was successful
+   * @param bot The bot configuration
+   * @returns True if both operations were successful
    */
-  async launchRoblox(adbPort: number, placeId: string, linkCode: string): Promise<boolean> {
+  async setupBot(
+    adbPort: number,
+    placeId: string,
+    linkCode: string,
+    bot: { type: BotType }
+  ): Promise<boolean> {
     try {
+      // Stop Roblox if it's running
       await this.executeAdbCommand(`-s 127.0.0.1:${adbPort} shell am force-stop com.roblox.client`);
 
+      // Push Lua scripts based on place ID and bot type
+      switch (placeId) {
+        case "142823291": {
+          const interactFile = join(this.luaBasePath, 'interact.lua');
+          const luaFile = bot.type === BotType.STORAGE
+            ? join(this.luaBasePath, 'storage_bot.lua')
+            : join(this.luaBasePath, 'mm2.lua');
+
+          await this.executeAdbCommand(`-s 127.0.0.1:${adbPort} push "${luaFile}" /storage/emulated/0/Delta/Autoexecute/`);
+          await this.executeAdbCommand(`-s 127.0.0.1:${adbPort} push "${interactFile}" /storage/emulated/0/Delta/Autoexecute/`);
+          break;
+        }
+        default:
+          console.warn(`No Lua scripts configured for placeId: ${placeId}`);
+      }
+
+      // Launch Roblox with the specified place and link code
       const fullLink = `"roblox://experiences/start?placeId=${placeId}\\&linkCode=${linkCode}"`;
       await this.executeAdbCommand(`-s 127.0.0.1:${adbPort} shell am start -a android.intent.action.VIEW -d ${fullLink}`);
 
       return true;
     } catch (error) {
-      console.error(`Failed to launch Roblox on adbPort ${adbPort}:`, error);
-      return false;
-    }
-  }
-
-  /**
-   * Push Lua script to the device
-   * @param adbPort The adb port of the device
-   * @returns True if the file was pushed successfully
-   */
-  async pushLuaScript(adbPort: number): Promise<boolean> {
-    try {
-      const interactFile = join(this.luaBasePath, `interact.lua`);
-      const luaFile = join(this.luaBasePath, `mm2.lua`);
-
-      await this.executeAdbCommand(`-s 127.0.0.1:${adbPort} push "${luaFile}" /storage/emulated/0/Delta/Autoexecute/`);
-      await this.executeAdbCommand(`-s 127.0.0.1:${adbPort} push "${interactFile}" /storage/emulated/0/Delta/Autoexecute/`);
-
-      return true;
-    } catch (error) {
-      console.error(`Failed to push Lua file to device on adbPort ${adbPort}:`, error);
+      console.error(`Failed to launch Roblox and push scripts on adbPort ${adbPort}:`, error);
       return false;
     }
   }
