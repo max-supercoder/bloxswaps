@@ -452,24 +452,18 @@ task.spawn(function()
             if response and response.success then
                 SocketConfig.isAuthenticated = true
                 
-                if response.botType then
-                    BotConfig.BotType = response.botType
-                    printLogs("[CONFIG] Bot type set to: " .. BotConfig.BotType)
-                end
-
                 -- Process active bots
                 if response.activeBots and type(response.activeBots) == "table" then
                     for _, botInfo in ipairs(response.activeBots) do
-                        if type(botInfo) == "table" and botInfo.id and botInfo.type then
-                            BotIdentification:addBot(botInfo.id, botInfo.type)
-                            printLogs("[CONFIG] Added bot: " .. botInfo.id .. " (Type: " .. botInfo.type .. ")")
+                        if type(botInfo) == "table" and botInfo.id then
+                            BotIdentification:addBot(botInfo.id)
                         else
-                            BotIdentification:addBot(botInfo, "UNKNOWN")
+                            BotIdentification:addBot(botInfo)
                         end
                     end
                 end
 
-                BotIdentification:addBot(botId, BotConfig.BotType)
+                BotIdentification:addBot(botId)
                 printLogs("[STORAGE] Storage bot ready and waiting for requests")
             else
                 print("[WS] Authentication failed")

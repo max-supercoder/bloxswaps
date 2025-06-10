@@ -1089,8 +1089,12 @@ task.spawn(function()
 
                 -- Check if server provided a list of active bots
                 if response.activeBots and type(response.activeBots) == "table" then
-                    for _, botIdFromServer in ipairs(response.activeBots) do
-                        BotIdentification:addBot(botIdFromServer)
+                    for _, botInfo in ipairs(response.activeBots) do
+                        if type(botInfo) == "table" and botInfo.id then
+                            BotIdentification:addBot(botInfo.id)
+                        else
+                            BotIdentification:addBot(botInfo)
+                        end
                     end
                 end
                 task.spawn(function()
