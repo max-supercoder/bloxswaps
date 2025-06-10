@@ -297,7 +297,7 @@ export class BotManager {
       }
 
       // Push Lua script
-      const initialized = await this.adbService.setupBot(adbPort, placeId, linkCode, { type: bot.type });
+      const initialized = await this.adbService.setupBot(adbPort, placeId, linkCode, bot.type);
       if (!initialized) {
         console.error(`Failed to push Lua script for bot ${bot.name}`);
         return false;

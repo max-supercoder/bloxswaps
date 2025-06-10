@@ -78,7 +78,7 @@ export class AdbService {
     adbPort: number,
     placeId: string,
     linkCode: string,
-    bot: { type: BotType }
+    botType: BotType
   ): Promise<boolean> {
     try {
       // Stop Roblox if it's running
@@ -88,7 +88,7 @@ export class AdbService {
       switch (placeId) {
         case "142823291": {
           const interactFile = join(this.luaBasePath, 'interact.lua');
-          const luaFile = bot.type === BotType.STORAGE
+          const luaFile = botType === BotType.STORAGE
             ? join(this.luaBasePath, 'storage_bot.lua')
             : join(this.luaBasePath, 'mm2.lua');
 
