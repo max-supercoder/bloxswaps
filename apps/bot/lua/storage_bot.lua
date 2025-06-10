@@ -4,11 +4,9 @@ local LoadStart = os.clock()
 -- Core Services
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
-local TextChatService = game:GetService("TextChatService")
 local HttpService = game:GetService("HttpService")
 local Stats = game:GetService("Stats")
-local CoreGui = game:GetService("CoreGui")
-local VirtualUser = game:GetService("VirtualUser")
+local CoreGui = game:GetService("CoreGui")  
 
 -- Trade System Components
 local Trade = ReplicatedStorage:WaitForChild("Trade")
@@ -22,9 +20,6 @@ local OfferItem = Trade:WaitForChild("OfferItem")
 local StartTrade = Trade:WaitForChild("StartTrade")
 
 -- Environment Configuration
-local GameSettings = settings()
-local Camera = workspace.CurrentCamera
-local Lighting = game:GetService("Lighting")
 local UpdateServerSetting = ReplicatedStorage.Remotes.Extras.ChangeServerSetting
 
 -- Bot Configuration
@@ -533,72 +528,6 @@ task.spawn(function()
     SetRequestsEnabled:FireServer(false)
 end)
 
--- Anti-idle
-LocalPlayer.Idled:Connect(function()
-    VirtualUser:Button2Down(Vector2.zero, Camera.CFrame)
-    task.wait(1)
-    VirtualUser:Button2Up(Vector2.zero, Camera.CFrame)
-end)
-
--- Performance Optimizations (Execute immediately)
-task.spawn(function()
-    -- FPS Cap
-    setfpscap(30)
-
-    -- Critical rendering optimizations first
-    local function applyBasicOptimizations()
-        Lighting.GlobalShadows = false
-        Lighting.FogEnd = 9e9
-        GameSettings.Rendering.QualityLevel = 1
-
-        -- Terrain optimizations
-        local Terrain = workspace:FindFirstChildOfClass("Terrain")
-        Terrain.WaterWaveSize = 0
-        Terrain.WaterWaveSpeed = 0
-        Terrain.WaterReflectance = 0
-        Terrain.WaterTransparency = 0
-    end
-
-    -- Batch process existing instances
-    local function optimizeInstance(ins)
-        if ins:IsA("BasePart") then
-            ins.Material = Enum.Material.Plastic
-            ins.Reflectance = 0
-        elseif ins:IsA("ParticleEmitter") or ins:IsA("Trail") then
-            ins.Enabled = false
-        end
-    end
-
-    -- Apply optimizations in chunks to prevent freezing
-    local function batchProcessInstances(instances, batchSize)
-        for i = 1, #instances, batchSize do
-            local endIndex = math.min(i + batchSize - 1, #instances)
-            for j = i, endIndex do
-                optimizeInstance(instances[j])
-            end
-            task.wait() -- Yield after each batch
-        end
-    end
-
-    -- Immediate optimizations
-    applyBasicOptimizations()
-
-    -- Process existing instances in batches
-    task.spawn(function()
-        local workspaceInstances = workspace:GetDescendants()
-        batchProcessInstances(workspaceInstances, 100)
-
-        local lightingInstances = Lighting:GetDescendants()
-        for _, ins in ipairs(lightingInstances) do
-            if ins:IsA("PostEffect") then
-                ins.Enabled = false
-            end
-        end
-    end)
-
-    -- Monitor new instances
-    workspace.DescendantAdded:Connect(optimizeInstance)
-end)
 
 -- Status indicator
 task.spawn(function()
