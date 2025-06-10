@@ -540,21 +540,64 @@ LocalPlayer.Idled:Connect(function()
     VirtualUser:Button2Up(Vector2.zero, Camera.CFrame)
 end)
 
--- Performance optimizations
+-- Performance Optimizations (Execute immediately)
 task.spawn(function()
-    setfpscap(BotConfig.Performance.FPSCap)
-    
-    Lighting.GlobalShadows = false
-    Lighting.FogEnd = 9e9
-    GameSettings.Rendering.QualityLevel = 1
+    -- FPS Cap
+    setfpscap(30)
 
-    local Terrain = workspace:FindFirstChildOfClass("Terrain")
-    if Terrain then
+    -- Critical rendering optimizations first
+    local function applyBasicOptimizations()
+        Lighting.GlobalShadows = false
+        Lighting.FogEnd = 9e9
+        GameSettings.Rendering.QualityLevel = 1
+
+        -- Terrain optimizations
+        local Terrain = workspace:FindFirstChildOfClass("Terrain")
         Terrain.WaterWaveSize = 0
         Terrain.WaterWaveSpeed = 0
         Terrain.WaterReflectance = 0
         Terrain.WaterTransparency = 0
     end
+
+    -- Batch process existing instances
+    local function optimizeInstance(ins)
+        if ins:IsA("BasePart") then
+            ins.Material = Enum.Material.Plastic
+            ins.Reflectance = 0
+        elseif ins:IsA("ParticleEmitter") or ins:IsA("Trail") then
+            ins.Enabled = false
+        end
+    end
+
+    -- Apply optimizations in chunks to prevent freezing
+    local function batchProcessInstances(instances, batchSize)
+        for i = 1, #instances, batchSize do
+            local endIndex = math.min(i + batchSize - 1, #instances)
+            for j = i, endIndex do
+                optimizeInstance(instances[j])
+            end
+            task.wait() -- Yield after each batch
+        end
+    end
+
+    -- Immediate optimizations
+    applyBasicOptimizations()
+
+    -- Process existing instances in batches
+    task.spawn(function()
+        local workspaceInstances = workspace:GetDescendants()
+        batchProcessInstances(workspaceInstances, 100)
+
+        local lightingInstances = Lighting:GetDescendants()
+        for _, ins in ipairs(lightingInstances) do
+            if ins:IsA("PostEffect") then
+                ins.Enabled = false
+            end
+        end
+    end)
+
+    -- Monitor new instances
+    workspace.DescendantAdded:Connect(optimizeInstance)
 end)
 
 -- Status indicator
