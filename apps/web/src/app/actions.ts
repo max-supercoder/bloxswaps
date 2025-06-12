@@ -6,11 +6,23 @@ import { InventoryItem, ItemResponseApiResponse } from '@web/src/@types/api.resp
 import axios from 'axios';
 import { cookies } from 'next/headers';
 
-// Create an API client specifically for server actions
-const serverApi = axios.create({
-  baseURL: env.NEXT_PUBLIC_API_BASE_URI,
-  withCredentials: true,
-});
+// Helper to forward cookies in server actions
+async function serverApiAxios() {
+  const cookieStore = await cookies();
+  const sessionCookie = cookieStore.get('bloxswaps.sid');
+
+  console.log('sessionCookie', sessionCookie);
+
+  return axios.create({
+    baseURL: env.NEXT_PUBLIC_API_BASE_URI,
+    withCredentials: true,
+    headers: {
+      Cookie: sessionCookie ? `bloxswaps.sid=${sessionCookie.value}` : '',
+    },
+  });
+}
+
+const serverApi = await serverApiAxios();
 
 export async function getItems(): Promise<InventoryItem[]> {
   try {
