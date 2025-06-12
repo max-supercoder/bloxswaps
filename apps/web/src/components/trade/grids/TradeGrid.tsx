@@ -2,8 +2,6 @@
 
 import { cn } from '@heroui/theme';
 import { InventoryItem } from '@web/src/@types/api.responses';
-import ItemCard from '@web/src/components/trade/cards/ItemCard';
-import MobileImportCard from '@web/src/components/trade/cards/MobileImportCard';
 import { useDeviceType } from '@web/src/hooks/useIsMobile';
 import { InventoryViewMode } from '@web/src/hooks/useSendInventorySync';
 import { useInventoryStore } from '@web/src/stores/inventory';
@@ -11,9 +9,9 @@ import { useTradeStore } from '@web/src/stores/trade';
 import { Decimal } from 'decimal.js';
 import { AlertOctagonIcon } from 'lucide-react';
 import { useTranslations } from 'next-intl';
-import React, { memo, useCallback, useEffect, useMemo, useRef } from 'react';
+import React, { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { VirtuosoGrid } from 'react-virtuoso';
-import MobileItemCard from '../cards/MobileItemCard';
+import GridItemCard from '../cards/GridItemCard';
 import ResetFiltersButton from '../filters/ResetFiltersButton';
 import CustomScroller from './CustomScroller';
 
@@ -50,7 +48,6 @@ function TradeGrid(props: TradeGridProps): React.ReactNode {
   const { sendTradeActiveTab } = useInventoryStore();
   const deviceType = useDeviceType();
   const t = useTranslations();
-  const isMobileOrTablet = deviceType === 'mobile' || deviceType === 'tablet';
   const isLocked = !!activeTrade; // Lock the grid if there's an active trade
 
   // Use ref to ensure animation only happens on initial mount
@@ -89,27 +86,72 @@ function TradeGrid(props: TradeGridProps): React.ReactNode {
     return () => clearTimeout(timer);
   }, [data, overscanCount]);
 
-  // Create mobile import card instance for index 0 when on mobile/tablet
-  const mobileImportCard = useCallback(() => {
-    return !isRight ? <MobileImportCard /> : null;
-  }, [isRight]);
+  // Grid configuration - defines CSS classes without hardcoded column counts
+  const gridConfig = useMemo(() => {
+    if (deviceType === 'mobile') {
+      return { cssClasses: 'grid-cols-3 xs:grid-cols-4' };
+    }
+    if (deviceType === 'tablet') {
+      return { cssClasses: 'grid-cols-6 md:grid-cols-7' };
+    }
+    // For desktop with mobile layout
+    return {
+      cssClasses: 'grid-cols-3 md:grid-cols-4 lg:grid-cols-5 2xl:grid-cols-6 3xl:grid-cols-7',
+    };
+  }, [deviceType]);
+
+  // Dynamic column count calculation
+  const gridRef = useRef<HTMLDivElement>(null);
+  const [columnCount, setColumnCount] = useState(4); // Default fallback
+
+  // Calculate actual column count from rendered grid
+  const calculateColumnCount = useCallback(() => {
+    if (!gridRef.current) return;
+
+    const gridElement = gridRef.current.querySelector('.grid');
+    if (!gridElement) return;
+
+    const computedStyle = window.getComputedStyle(gridElement);
+    const gridTemplateColumns = computedStyle.gridTemplateColumns;
+
+    if (gridTemplateColumns && gridTemplateColumns !== 'none') {
+      const newColumnCount = gridTemplateColumns.split(' ').length;
+      if (newColumnCount !== columnCount && newColumnCount > 0) {
+        setColumnCount(newColumnCount);
+      }
+    }
+  }, [columnCount]);
+
+  // Recalculate column count when grid config or window size changes
+  useEffect(() => {
+    calculateColumnCount();
+
+    const handleResize = () => {
+      calculateColumnCount();
+    };
+
+    window.addEventListener('resize', handleResize);
+    return () => window.removeEventListener('resize', handleResize);
+  }, [calculateColumnCount, gridConfig]);
+
+  // Also calculate on mount and when data changes
+  useEffect(() => {
+    calculateColumnCount();
+  }, [calculateColumnCount, data.length]);
 
   // Memoize the renderItem function to prevent re-renders
   const renderItem = useCallback(
     (index: number) => {
-      // For mobile/tablet view, use MobileImportCard as first item in left grid
-      if (isMobileOrTablet && !isRight && index === 0) {
-        return mobileImportCard();
-      }
+      // Check if we have a first item (import card for left grid, or custom first item)
+      const hasFirstItem = !isRight || (customFirstItem && index === 0);
 
-      // If there's a custom first item and this is the first index, but we're not on mobile/tablet
-      if (!isMobileOrTablet && customFirstItem && index === 0) {
+      // If there's a custom first item and this is the first index
+      if (customFirstItem && index === 0) {
         return customFirstItem;
       }
 
-      // Adjust data index based on whether we're showing a custom/mobile first item
-      const hasFirstItem = (isMobileOrTablet && !isRight) || (!isMobileOrTablet && customFirstItem);
-      const dataIndex = hasFirstItem ? index - 1 : index;
+      // Adjust data index based on whether we're showing a first item
+      const dataIndex = hasFirstItem && index > 0 ? index - 1 : index;
 
       if (dataIndex >= data.length || !data[dataIndex]) return null;
 
@@ -126,38 +168,60 @@ function TradeGrid(props: TradeGridProps): React.ReactNode {
           ? itemData.userQuantity
           : 0;
 
+      // Calculate position in grid for data attributes
+      // Use the actual index in the grid (including import card if present)
+      const row = Math.floor(index / columnCount);
+      const col = index % columnCount;
+      // Calculate total rows based on the actual total count (including import card)
+      const actualTotalCount = hasFirstItem ? data.length + 1 : data.length;
+      const totalRows = Math.ceil(actualTotalCount / columnCount);
+
+      // Determine position type for CSS custom properties
+      const isTopRow = row === 0;
+      const isBottomRow = row >= totalRows - 1;
+      const isLeftCol = col === 0;
+      const isRightCol = col === columnCount - 1;
+
+      let positionType = 'center';
+      if (isTopRow && isLeftCol) positionType = 'top-left';
+      else if (isTopRow && isRightCol) positionType = 'top-right';
+      else if (isBottomRow && isLeftCol) positionType = 'bottom-left';
+      else if (isBottomRow && isRightCol) positionType = 'bottom-right';
+      else if (isTopRow) positionType = 'top';
+      else if (isBottomRow) positionType = 'bottom';
+      else if (isLeftCol) positionType = 'left';
+      else if (isRightCol) positionType = 'right';
+
       return (
-        <div className="h-full w-full">
-          {isMobileOrTablet ? (
-            <MobileItemCard
-              key={`${itemData.id}-${itemData.rarity}-${isRight ? 'right' : 'left'}-grid`}
-              isOverstock={isOverstock}
-              isRight={isRight}
-              item={itemData}
-              quantity={shownQuantity}
-            />
-          ) : (
-            <ItemCard
-              key={`${itemData.id}-${itemData.rarity}-${isRight ? 'right' : 'left'}-grid`}
-              disabled={isLocked}
-              isOverstock={isOverstock}
-              isRight={isRight}
-              item={itemData}
-              quantity={shownQuantity}
-            />
-          )}
+        <div
+          className="h-full w-full transition-all duration-300 relative z-10
+                     md:hover:scale-105 md:hover:z-50 md:hover:shadow-[0_25px_50px_rgba(255,255,255,0.05)]
+                     md:hover:before:absolute md:hover:before:inset-0 md:hover:before:-z-10
+                     md:hover:before:bg-black/40 md:hover:before:backdrop-blur-sm md:hover:before:rounded-md
+                     data-[position=top-left]:md:hover:translate-x-2 data-[position=top-left]:md:hover:translate-y-2
+                     data-[position=top-right]:md:hover:-translate-x-2 data-[position=top-right]:md:hover:translate-y-2
+                     data-[position=bottom-left]:md:hover:translate-x-2 data-[position=bottom-left]:md:hover:-translate-y-2
+                     data-[position=bottom-right]:md:hover:-translate-x-2 data-[position=bottom-right]:md:hover:-translate-y-2
+                     data-[position=top]:md:hover:translate-y-2
+                     data-[position=bottom]:md:hover:-translate-y-2
+                     data-[position=left]:md:hover:translate-x-2
+                     data-[position=right]:md:hover:-translate-x-2
+                     data-[position=center]:md:hover:-translate-y-1.5"
+          data-col={col}
+          data-position={positionType}
+          data-row={row}
+        >
+          <GridItemCard
+            key={`${itemData.id}-${itemData.rarity}-${isRight ? 'right' : 'left'}-grid`}
+            isOverstock={isOverstock}
+            isRight={isRight}
+            item={itemData}
+            quantity={shownQuantity}
+          />
         </div>
       );
     },
-    [
-      customFirstItem,
-      data,
-      isLocked,
-      isRight,
-      sendTradeActiveTab,
-      isMobileOrTablet,
-      mobileImportCard,
-    ]
+    [customFirstItem, data, isRight, sendTradeActiveTab, columnCount]
   );
 
   // Use a simple div for the scroller
@@ -168,32 +232,21 @@ function TradeGrid(props: TradeGridProps): React.ReactNode {
     [isRight]
   );
 
-  // Adjust total count for mobile/tablet first item
+  // Adjust total count for mobile layout first item
   const totalCount = useMemo(() => {
-    if (isMobileOrTablet && !isRight) {
+    if (!isRight) {
       return data.length + 1; // Add one for the mobile import card
     }
     return customFirstItem ? data.length + 1 : data.length;
-  }, [data.length, customFirstItem, isMobileOrTablet, isRight]);
+  }, [data.length, customFirstItem, isRight]);
 
-  // Dynamic grid columns based on device type and screen size
-  const gridColumns = useMemo(() => {
-    if (deviceType === 'mobile') {
-      return 'grid-cols-3 xs:grid-cols-4';
-    }
-    if (deviceType === 'tablet') {
-      return 'grid-cols-6 md:grid-cols-7';
-    }
-    return 'grid-cols-4 2xl:grid-cols-5 3xl:grid-cols-6 4xl:grid-cols-7 5xl:grid-cols-8';
-  }, [deviceType]);
+  // Use the CSS classes from gridConfig
+  const gridColumns = gridConfig.cssClasses;
 
-  // Dynamic grid row height based on device type
+  // Dynamic grid row height - force mobile layout for all devices
   const gridRowHeight = useMemo(() => {
-    if (deviceType === 'mobile' || deviceType === 'tablet') {
-      return '[grid-auto-rows:8rem]';
-    }
-    return '[grid-auto-rows:11.875rem]';
-  }, [deviceType]);
+    return '[grid-auto-rows:8rem]';
+  }, []);
 
   return (
     <div key={`trade-grid-${usedKey.length > 0 ? usedKey : 'default'}`} className="relative h-full">
@@ -214,25 +267,27 @@ function TradeGrid(props: TradeGridProps): React.ReactNode {
         </div>
       )}
       {data.length > 0 && (
-        <VirtuosoGrid
-          className={`h-full ${className} ${isLocked ? 'pointer-events-none opacity-70' : ''}`}
-          components={{
-            Scroller: ScrollerComponent,
-            Footer: () => {
-              if (!isMobileOrTablet) return null;
-              return (
-                <div className="h-20">
-                  <div className="h-20" />
-                </div>
-              );
-            },
-          }}
-          itemClassName={`h-full w-full ${isLocked ? 'pointer-events-none opacity-70' : ''}`}
-          itemContent={renderItem as any}
-          listClassName={cn('grid', gridColumns, gridRowHeight, 'place-items-start', 'gap-0.5')}
-          overscan={overscanCount}
-          totalCount={totalCount}
-        />
+        <div ref={gridRef} className="h-full w-full">
+          <VirtuosoGrid
+            className={`h-full ${className} ${isLocked ? 'pointer-events-none opacity-70' : ''}`}
+            components={{
+              Scroller: ScrollerComponent,
+              Footer: () => {
+                if (deviceType !== 'mobile' && deviceType !== 'tablet') return null;
+                return (
+                  <div className="h-20">
+                    <div className="h-20" />
+                  </div>
+                );
+              },
+            }}
+            itemClassName={`h-full w-full ${isLocked ? 'pointer-events-none opacity-70' : ''}`}
+            itemContent={renderItem as any}
+            listClassName={cn('grid', gridColumns, gridRowHeight, 'place-items-start', 'gap-0.5')}
+            overscan={overscanCount}
+            totalCount={totalCount}
+          />
+        </div>
       )}
       {isLocked && (
         <div className="absolute inset-0 flex items-center justify-center backdrop-blur-sm bg-black/30">

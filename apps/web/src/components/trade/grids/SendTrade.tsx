@@ -3,7 +3,6 @@
 import { Button } from '@heroui/react';
 import { cn } from '@heroui/theme';
 import Logo from '@web/public/svg/Logo.svg';
-import ImportCard from '@web/src/components/trade/cards/ImportCard';
 import OfferTradeCard from '@web/src/components/trade/cards/OfferTradeCard';
 import TradeGrid from '@web/src/components/trade/grids/TradeGrid';
 import RobloxIcon from '@web/src/components/ui/icons/svgs/roblox.svg';
@@ -15,7 +14,8 @@ import { useInventoryStore } from '@web/src/stores/inventory';
 import { useProductsStore } from '@web/src/stores/products';
 import { useTranslations } from 'next-intl';
 import Image from 'next/image';
-import React, { useCallback, useMemo } from 'react';
+import React, { useMemo } from 'react';
+import MobileImportCard from '../cards/ImportCard';
 
 // Skeleton components for TradeGrid background
 const TradeGridSkeletonItem = React.memo(function TradeGridSkeletonItem() {
@@ -143,15 +143,10 @@ const LogInView = React.memo(function LogInView() {
 });
 
 // Memoize the ImportCard wrapper to prevent re-creation on render
-const MemoizedImportCard = React.memo(({ onClick }: { onClick: () => void }) => (
-  <ImportCard onClick={onClick} />
-));
+const MemoizedImportCard = React.memo(() => <MobileImportCard />);
 MemoizedImportCard.displayName = 'MemoizedImportCard';
 
 const TradeView = React.memo(function TradeView() {
-  const deviceType = useDeviceType();
-  const isMobileOrTablet = deviceType === 'mobile' || deviceType === 'tablet';
-
   // Select the raw source inventories and filters
   const siteInventory = useProductsStore((state) => state.allSendItems);
   const userInventory = useInventoryStore((state) => state.userInventory);
@@ -166,16 +161,8 @@ const TradeView = React.memo(function TradeView() {
   // Use the centralized hook for filtering the selected source data
   const filteredData = useFilteredItems(sourceInventory, filters.send);
 
-  // Memoize callbacks
-  const handleImportClick = useCallback(() => {
-    // TODO: Implement import logic if needed
-  }, []);
-
   // Memoize the custom first item - only show on desktop
-  const customFirstItem = useMemo(
-    () => (!isMobileOrTablet ? <MemoizedImportCard onClick={handleImportClick} /> : null),
-    [handleImportClick, isMobileOrTablet]
-  );
+  const customFirstItem = useMemo(() => <MemoizedImportCard />, []);
 
   return (
     <div className="flex-1 pt-2">
