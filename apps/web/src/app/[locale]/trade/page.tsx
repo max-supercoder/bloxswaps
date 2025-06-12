@@ -1,5 +1,5 @@
 import Client from '@web/src/app/[locale]/trade/client';
-import { getItems, getUserItems } from '@web/src/app/actions';
+import { getItems } from '@web/src/app/actions';
 import ErrorDisplay from '@web/src/components/ui/common/ErrorDisplay';
 import generateSEO from '@web/src/utils/seo';
 import { getTranslations } from 'next-intl/server';
@@ -19,9 +19,6 @@ const Index = async () => {
   const t = await getTranslations();
   try {
     const items = await getItems();
-    const userItems = await getUserItems();
-
-    console.log('userItems', userItems);
 
     return <Client items={items} />;
   } catch (error: any) {
