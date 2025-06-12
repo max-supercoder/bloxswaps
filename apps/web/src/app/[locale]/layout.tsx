@@ -10,10 +10,7 @@ import { Metadata } from 'next';
 import { getMessages, getTranslations, setRequestLocale } from 'next-intl/server';
 import { notFound } from 'next/navigation';
 
-export const dynamic = 'force-static';
-
-// Keep cache for layout rendering - the page itself will still be dynamic
-export const revalidate = 3600;
+export const dynamic = 'force-dynamic';
 
 // Precompute the static params to improve loading time
 export function generateStaticParams() {

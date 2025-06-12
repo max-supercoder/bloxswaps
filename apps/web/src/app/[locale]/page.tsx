@@ -1,15 +1,17 @@
 import env from '@web/env.mjs';
 import Client from '@web/src/app/[locale]/client';
+import { getSession } from '@web/src/app/actions';
 import { routing } from '@web/src/i18n/routing';
 import generateSEO from '@web/src/utils/seo';
 import { Metadata } from 'next';
 import { getTranslations } from 'next-intl/server';
-import { cookies } from 'next/headers';
 import { redirect } from 'next/navigation';
 
 interface PageProps {
   params: Promise<{ locale: string }>;
 }
+
+export const dynamic = 'force-dynamic';
 
 export const generateMetadata = async ({ params }: PageProps): Promise<Metadata> => {
   const t = await getTranslations('PAGES.SEO.DEFAULT');
@@ -72,12 +74,15 @@ export const generateMetadata = async ({ params }: PageProps): Promise<Metadata>
 };
 
 const Index = async ({ params }: PageProps) => {
-  const cookieStore = await cookies();
   const { locale } = await params;
-  const authenticated = cookieStore.get('bloxswaps.sid');
+  try {
+    const session = await getSession();
 
-  if (authenticated) {
-    redirect(`/${locale === 'en' ? '' : `${locale}/`}trade`);
+    if (session.user) {
+      redirect(`/${locale === 'en' ? '' : `${locale}/`}trade`);
+    }
+  } catch (error) {
+    console.error('Error fetching session:', error);
   }
 
   return <Client />;
