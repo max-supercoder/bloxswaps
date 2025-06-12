@@ -2,7 +2,11 @@
 'use server';
 
 import env from '@web/env.mjs';
-import { InventoryItem, ItemResponseApiResponse } from '@web/src/@types/api.responses';
+import {
+  InventoryItem,
+  ItemResponseApiResponse,
+  UserInventoryApiResponse,
+} from '@web/src/@types/api.responses';
 import axios from 'axios';
 import { cookies } from 'next/headers';
 
@@ -29,6 +33,17 @@ export async function getItems(): Promise<InventoryItem[]> {
     return data.data;
   } catch (error) {
     console.error('Error fetching items:', error);
+    throw error;
+  }
+}
+
+export async function getUserItems(): Promise<InventoryItem[]> {
+  try {
+    const serverApi = await serverApiAxios();
+    const { data } = await serverApi.get<UserInventoryApiResponse>('inventory');
+    return data.data;
+  } catch (error) {
+    console.error('Error fetching user items:', error);
     throw error;
   }
 }
