@@ -589,6 +589,12 @@ TradeManager = {
     end,
 
     checkUserStatus = function(self, player)
+        -- Skip if bot is already in an active trade
+        if self.state.Active then
+            printLogs("[TRADE] Skipping user status check for " .. player.Name .. " - already in active trade")
+            return
+        end
+        
         if not player or not player.Parent then
             return
         end
@@ -601,6 +607,12 @@ TradeManager = {
         sendWSMessage("user_status", {
             userId = tostring(player.UserId)
         }, function(tradeResponse)
+            -- Check again if bot is still available for trade
+            if self.state.Active then
+                printLogs("[TRADE] Can't process status response - trade started while waiting")
+                return
+            end
+            
             if tradeResponse then
                 local hasTrade = tradeResponse.hasTrade or false
                 local hasInventoryRequest = tradeResponse.hasPendingRequest or false
@@ -608,7 +620,7 @@ TradeManager = {
                 
                 -- Handle trade requests if player has one
                 if hasTrade and trade and player.Parent then
-                    if not TradeManager.state.Active then
+                    if not self.state.Active then
                         requestTrade(player, trade, false)
                     else
                         printLogs("[TRADE] Already in active trade, can't process new trade for: " .. tostring(player.Name))
@@ -621,8 +633,8 @@ TradeManager = {
                 end
             end
         end)
-        
     end,
+    
     -- New method to initiate next trade from lobby
     initiateNextTradeFromLobby = function(self)
         if self.state.Active then
@@ -631,18 +643,20 @@ TradeManager = {
         end
 
         local players = Players:GetPlayers()
-        printLogs("[TRADE] Found " .. #players .. " players in lobby to check")
         
         -- Create a recursive function to process players one by one
         local function checkNextPlayer(index)
+            -- Check if we're still free to start a trade
+            if self.state.Active then
+                return
+            end
+            
             -- Base case: no more players to check
             if index > #players then
-                printLogs("[TRADE] Finished checking all players in lobby")
                 return
             end
             
             local player = players[index]
-            printLogs("[TRADE] Checking player " .. index .. "/" .. #players .. ": " .. player.Name)
             
             -- Skip bots and self
             if player.UserId == botId or BotIdentification:isBot(player) then
@@ -650,7 +664,11 @@ TradeManager = {
                 return
             end
             self:checkUserStatus(player)
-            checkNextPlayer(index + 1)
+            
+            -- Short delay before checking next player to prevent race conditions
+            task.delay(0.5, function()
+                checkNextPlayer(index + 1)
+            end)
         end
         
         -- Start the recursive chain with the first player
@@ -789,15 +807,6 @@ end
 
 -- Single function to handle all trade request scenarios (initial + retries)
 requestTrade = function(player, tradeDetails, isRetry)
-    -- Validate player
-    if not player or not player.Parent then
-        if isRetry then
-            printLogs("[TRADE] Player left before retry could be sent")
-            TradeManager:updateTradeStatus("CANCELLED", "Player Left")
-        end
-        return false
-    end
-
     -- For initial requests, do full validation and setup
     if not isRetry then
         -- Skip if already in an active trade
@@ -849,9 +858,10 @@ requestTrade = function(player, tradeDetails, isRetry)
               (BotConfig.Limits.currentTradeAttempt or 1) .. "/" .. BotConfig.Limits.MaxTradeAttempts .. ")")
     
     TradeManager.state.TradeRequestSentTime = tick()
-    sendBotMessage("trade_request", player.Name)
-    SendRequest:InvokeServer(player)
-    
+    if TradeManager.state.Cancelling == false and TradeManager.state.Completed == false then
+        sendBotMessage("trade_request", player.Name)
+        SendRequest:InvokeServer(player)
+    end
     return true
 end
 
@@ -900,11 +910,6 @@ end
 
 -- Player Added Event
 Players.PlayerAdded:Connect(function(player)
-    if not player or not player.Name then
-        warn("[ERROR] Invalid player in PlayerAdded event")
-        return
-    end
-
     -- Run in protected call to catch any errors
     pcall(function()
         -- Skip processing the bot itself
@@ -922,6 +927,19 @@ Players.PlayerAdded:Connect(function(player)
     end)
 end)
 
+-- Player Removing Event
+Players.PlayerRemoving:Connect(function(player)
+    if not player then return end
+    -- Run in protected call to catch any errors
+    pcall(function()
+        if TradeManager.state.Active and 
+           TradeManager.state.UserId == tostring(player.UserId) and 
+           (TradeManager.state.Cancelling == false or TradeManager.state.Completed == false) then
+            print("[PLAYER] Player removing: " .. player.Name)
+            TradeManager:updateTradeStatus("CANCELLED", "Player Left")
+        end
+    end)
+end)
 ----------------------------------------------------------------------------------------------------
 -- Trade System
 ----------------------------------------------------------------------------------------------------
@@ -997,25 +1015,27 @@ AcceptTrade.OnClientEvent:Connect(function(...)
     local complete = args[1]
     
     local function handleTradeAccept()
-        verifyAndRequestItems(
-            TradeManager.state.Username,
-            TradeManager.state.TradeDetails.items.giveItems,
-            TradeManager.state.UserItemsAdded,
-            false
-        )
+        -- Only verify and accept if this is NOT the completion event
+        if not complete then
+            verifyAndRequestItems(
+                TradeManager.state.Username,
+                TradeManager.state.TradeDetails.items.giveItems,
+                TradeManager.state.UserItemsAdded,
+                false
+            )
 
-        if TradeManager.state.ValidationPassed then
-            printLogs("[TRADE] Accepting trade with " .. TradeManager.state.UserId)
-            AcceptTrade:FireServer(PlayerTwoId)
-        end
-        
-        if complete then
+            if TradeManager.state.ValidationPassed then
+                printLogs("[TRADE] Accepting trade with " .. TradeManager.state.UserId)
+                AcceptTrade:FireServer(PlayerTwoId)
+            end
+        else
+            -- Handle completion logic separately
             sendBotMessage("thank_you", TradeManager.state.Username)
             printLogs("[TRADE] Trade completed with " .. TradeManager.state.UserId)
             syncInventory(TradeManager.state.Username)
             syncInventory(botName)
             task.delay(3, function()
-            TradeManager:updateTradeStatus("COMPLETED", nil)
+                TradeManager:updateTradeStatus("COMPLETED", nil)
             end)
         end
     end
@@ -1237,6 +1257,8 @@ end)
 task.spawn(function()
     -- Lobby Mode
     UpdateServerSetting:FireServer("LobbyMode", true)
+    -- Decline Request to avoid being stuck in a trade request
+    DeclineRequest:FireServer()
     --Dsiable Receiving Trade Requests
     SetRequestsEnabled:FireServer(false)
 end)

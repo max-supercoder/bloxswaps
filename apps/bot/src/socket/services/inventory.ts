@@ -256,18 +256,12 @@ export const inventoryService = {
   },
 
   /**
-   * Update available quantities for items whose availability needs restoring (e.g., cancelled trade) or incrementing (e.g., completed trade).
-   * @param tradeId The ID of the trade
-   * @param status The status of the trade (cancelled or completed)
-   * @param itemsToUpdate Array of objects containing itemDetailsId and quantity to increment.
+   * Update item availability - either increase or decrease the available quantity
+   * @param itemsToUpdate Array of objects containing itemDetailsId and quantity
+   * @param isDecrease If true, decrease quantities; if false, increase quantities
    */
-  updateItemAvailability: async (itemsToUpdate: Array<{ itemDetailsId: string, quantity: number }>, decrement: boolean) => {
+  updateItemAvailability: async (itemsToUpdate: Array<{ itemDetailsId: string, quantity: number }>, isDecrease: boolean) => {
     try {
-
-      // Determine the multiplier based on trade status
-      // Cancelled trades restore items (positive), completed trades remove items (negative)
-      const multiplier = decrement ? -1 : 1;
-
       // Group items by itemDetailsId and sum their quantities
       const itemQuantityMap = new Map<string, number>();
 
@@ -281,16 +275,17 @@ export const inventoryService = {
         prisma.itemDetails.update({
           where: { id: itemDetailsId },
           data: {
-            availableQuantity: {
-              increment: totalQuantity * multiplier
-            }
+            availableQuantity: isDecrease
+              ? { decrement: totalQuantity }
+              : { increment: totalQuantity }
           }
         })
       );
       await Promise.all(updatePromises);
 
     } catch (error) {
-      console.error(`Error updating item availability:`, { error, itemsToUpdate, });
+      const action = isDecrease ? 'decreasing' : 'increasing';
+      console.error(`Error ${action} item quantities:`, { error, itemsToUpdate });
       throw error; // Re-throw the error for centralized handling
     }
   },
@@ -494,5 +489,5 @@ export const inventoryService = {
       console.error('Failed to sync bot inventory:', error);
       throw error;
     }
-  },
+  }
 };

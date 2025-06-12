@@ -185,66 +185,69 @@ export const tradeService = {
 
       // Get the trade with its items
       const trade = await tradeService.getTradeById(tradeId);
-      // Get the current status of the trade in database
-      const currentStatus = trade?.status;
 
       if (!trade) {
         throw new Error(`Trade not found: ${tradeId}`);
       }
 
+      // Get the current status of the trade in database
+      const currentStatus = trade?.status;
+
       // Separate items by role
       const giveItems = trade.items.filter((item: any) => item.tradeRole === TradeRole.GIVE);
       const receiveItems = trade.items.filter((item: any) => item.tradeRole === TradeRole.RECEIVE);
 
+      // Format items for inventory updates
+      const giveItemsForInventory = giveItems?.map((item: any) => ({
+        itemDetailsId: item.itemDetailsId,
+        quantity: item.quantity
+      })) || [];
+
       const receiveItemsForInventory = receiveItems?.map((item: any) => ({
         itemDetailsId: item.itemDetailsId,
         quantity: item.quantity
-      }));
-      // Check if trade is updated
+      })) || [];
 
-      const isWithinTradeDuration = trade.createdAt > new Date(Date.now() - 5 * 60 * 1000);
+      // Use a transaction to ensure all operations complete together
+      await prisma.$transaction(async (tx) => {
+        if (status === TradeStatus.COMPLETED) {
+          // Get user and calculate balance changes
+          const user = await userService.getUser(userId);
 
-      if (status === TradeStatus.COMPLETED) {
-        // Get user and calculate balance changes
-        const user = await userService.getUser(userId);
+          const givenItemsValue = giveItems?.reduce((total, item) =>
+            total + (item.price.buyPrice.toNumber() * item.quantity), 0) || 0;
 
-        const givenItemsValue = giveItems?.reduce((total, item) =>
-          total + (item.price.buyPrice.toNumber() * item.quantity), 0) || 0;
+          const receivedItemsValue = receiveItems?.reduce((total, item) =>
+            total + (item.price.sellPrice.toNumber() * item.quantity), 0) || 0;
 
-        const receivedItemsValue = receiveItems?.reduce((total, item) =>
-          total + (item.price.sellPrice.toNumber() * item.quantity), 0) || 0;
+          // Update user balance
+          const currentBalance = typeof user.siteBalance === 'object' && 'toNumber' in user.siteBalance
+            ? user.siteBalance.toNumber() : Number(user.siteBalance);
 
-        // Update user balance
-        const currentBalance = typeof user.siteBalance === 'object' && 'toNumber' in user.siteBalance
-          ? user.siteBalance.toNumber() : Number(user.siteBalance);
+          const newBalance = currentBalance + givenItemsValue - receivedItemsValue;
+          await userService.updateUserBalance(user.id, newBalance);
+          await inventoryService.updateItemAvailability(giveItemsForInventory, false);
 
-        const newBalance = currentBalance + givenItemsValue - receivedItemsValue;
-        await userService.updateUserBalance(user.id, newBalance);
-
-        // Update inventory - remove given items
-        const giveItemsForInventory = giveItems?.map((item: any) => ({
-          itemDetailsId: item.itemDetailsId,
-          quantity: item.quantity
-        }));
-        //
-        await inventoryService.updateItemAvailability(giveItemsForInventory || [], false);
-
-        // user cancelled trade on site, quantity restored so we'll decrease it
-        if (currentStatus === TradeStatus.CANCELLED && isWithinTradeDuration) {
-          await inventoryService.updateItemAvailability(receiveItemsForInventory || [], true);
+          if (currentStatus === TradeStatus.CANCELLED) {
+            // If trade was previously cancelled on site but completed in-game:
+            // Site already restored quantities for give items, so we need to decrease them again
+            await inventoryService.updateItemAvailability(receiveItemsForInventory, true);
+          }
+          // Otherwise the quantities for give items are already decreased from when trade was created
+        }
+        else if (status === TradeStatus.CANCELLED && currentStatus !== TradeStatus.CANCELLED) {
+          // Only restore items if trade wasn't already cancelled
+          // Increase the quantities of items that were going to be given (restore availability)
+          await inventoryService.updateItemAvailability(receiveItemsForInventory, false);
         }
 
-      } else if (status === TradeStatus.CANCELLED && currentStatus !== TradeStatus.CANCELLED && isWithinTradeDuration) {
-        // Only restore items if trade wasn't already cancelled
-        await inventoryService.updateItemAvailability(receiveItemsForInventory || [], false);
-      }
-      await prisma.$transaction(async (tx) => {
         // Update the trade status
         await tx.trade.update({
           where: { id: tradeId },
           data: { status, reason }
         });
       });
+
       return { success: true };
     } catch (error: any) {
       console.error('Trade status update error:', error);
