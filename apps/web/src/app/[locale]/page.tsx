@@ -1,10 +1,10 @@
 import env from '@web/env.mjs';
 import Client from '@web/src/app/[locale]/client';
+import { getSession } from '@web/src/app/actions';
 import { routing } from '@web/src/i18n/routing';
 import generateSEO from '@web/src/utils/seo';
 import { Metadata } from 'next';
 import { getTranslations } from 'next-intl/server';
-import { cookies } from 'next/headers';
 import { redirect } from 'next/navigation';
 
 interface PageProps {
@@ -72,11 +72,10 @@ export const generateMetadata = async ({ params }: PageProps): Promise<Metadata>
 };
 
 const Index = async ({ params }: PageProps) => {
-  const cookieStore = await cookies();
   const { locale } = await params;
-  const authenticated = cookieStore.get('bloxswaps.sid');
+  const session = await getSession();
 
-  if (authenticated) {
+  if (session.user) {
     redirect(`/${locale === 'en' ? '' : `${locale}/`}trade`);
   }
 

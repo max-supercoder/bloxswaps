@@ -2,22 +2,60 @@
 'use server';
 
 import env from '@web/env.mjs';
-import { InventoryItem, ItemResponseApiResponse } from '@web/src/@types/api.responses';
+import {
+  InventoryItem,
+  ItemResponseApiResponse,
+  SessionApiResponse,
+  UserInventoryApiResponse,
+} from '@web/src/@types/api.responses';
 import axios from 'axios';
 import { cookies } from 'next/headers';
 
-// Create an API client specifically for server actions
-const serverApi = axios.create({
-  baseURL: env.NEXT_PUBLIC_API_BASE_URI,
-  withCredentials: true,
-});
+// Helper to forward cookies in server actions
+async function serverApiAxios() {
+  const cookieStore = await cookies();
+  const sessionCookie = cookieStore.get('bloxswaps.sid');
+
+  console.log('sessionCookie', sessionCookie);
+
+  return axios.create({
+    baseURL: env.NEXT_PUBLIC_API_BASE_URI,
+    withCredentials: true,
+    headers: {
+      Cookie: sessionCookie ? `bloxswaps.sid=${sessionCookie.value}` : '',
+    },
+  });
+}
 
 export async function getItems(): Promise<InventoryItem[]> {
   try {
+    const serverApi = await serverApiAxios();
     const { data } = await serverApi.get<ItemResponseApiResponse>('items');
     return data.data;
   } catch (error) {
     console.error('Error fetching items:', error);
+    throw error;
+  }
+}
+
+export async function getUserItems(): Promise<InventoryItem[]> {
+  try {
+    const serverApi = await serverApiAxios();
+    const { data } = await serverApi.get<UserInventoryApiResponse>('inventory');
+    return data.data;
+  } catch (error) {
+    console.error('Error fetching user items:', error);
+    throw error;
+  }
+}
+
+export async function getSession() {
+  try {
+    const serverApi = await serverApiAxios();
+    const { data } = await serverApi.get<SessionApiResponse>('auth/session');
+    return data.data;
+  } catch (error) {
+    console.error('Error fetching session:', error);
     throw error;
   }
 }
