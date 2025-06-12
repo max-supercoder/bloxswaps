@@ -11,8 +11,6 @@ async function serverApiAxios() {
   const cookieStore = await cookies();
   const sessionCookie = cookieStore.get('bloxswaps.sid');
 
-  console.log('sessionCookie', sessionCookie);
-
   return axios.create({
     baseURL: env.NEXT_PUBLIC_API_BASE_URI,
     withCredentials: true,
@@ -22,10 +20,9 @@ async function serverApiAxios() {
   });
 }
 
-const serverApi = await serverApiAxios();
-
 export async function getItems(): Promise<InventoryItem[]> {
   try {
+    const serverApi = await serverApiAxios();
     const { data } = await serverApi.get<ItemResponseApiResponse>('items');
     return data.data;
   } catch (error) {
