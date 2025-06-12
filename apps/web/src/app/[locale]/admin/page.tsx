@@ -16,10 +16,14 @@ export const metadata: Metadata = {
 };
 
 export default async function AdminPage() {
-  const session = await getSession();
+  try {
+    const session = await getSession();
 
-  if (!session.user || !session.user.roles.includes('ADMIN')) {
-    redirect('/');
+    if (!session.user || !session.user.roles.includes('ADMIN')) {
+      redirect('/not-found');
+    }
+  } catch (error) {
+    redirect('/not-found');
   }
 
   return (

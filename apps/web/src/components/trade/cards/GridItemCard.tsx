@@ -13,7 +13,7 @@ import { memo, useCallback, useMemo } from 'react';
 
 // ===== Component Parts =====
 
-function MobileItemQuantity({ quantity }: { quantity: number }) {
+function GridItemQuantity({ quantity }: { quantity: number }) {
   return (
     <span className="absolute top-1 right-1 z-10 text-xs font-medium text-gray-300">
       x{quantity}
@@ -21,13 +21,7 @@ function MobileItemQuantity({ quantity }: { quantity: number }) {
   );
 }
 
-function MobileInCartOverlay({
-  isChroma,
-  rarityColor,
-}: {
-  isChroma: boolean;
-  rarityColor: string;
-}) {
+function GridInCartOverlay({ isChroma, rarityColor }: { isChroma: boolean; rarityColor: string }) {
   const t = useTranslations();
   return (
     <div className="absolute inset-0 bg-black/50 flex items-center justify-center">
@@ -43,7 +37,7 @@ function MobileInCartOverlay({
   );
 }
 
-function MobileOverstockOverlay() {
+function GridOverstockOverlay() {
   const t = useTranslations();
   return (
     <div className="absolute inset-0 bg-black/60 flex items-center justify-center">
@@ -59,7 +53,7 @@ function MobileOverstockOverlay() {
   );
 }
 
-function MobileQuantityControls({
+function GridQuantityControls({
   quantity,
   onIncrease,
   onDecrease,
@@ -71,22 +65,22 @@ function MobileQuantityControls({
   disabled?: boolean;
 }) {
   return (
-    <div className="bg-gradient-to-r from-[#191D29] to-[#323A51] rounded-sm w-[80%] flex items-center h-6 outline outline-offset-[0px] outline-[1px] outline-[#323A51]">
+    <div className="bg-gradient-to-r from-[#191D29] to-[#323A51] rounded-sm w-[90%] flex items-center h-6 outline outline-offset-[0px] outline-[1px] outline-[#323A51]">
       <Button
         isIconOnly
-        className="h-full aspect-square rounded-l-sm rounded-r-none flex items-center justify-center min-w-0 p-0"
+        className="h-full w-6 rounded-l-sm rounded-r-none flex items-center justify-center min-w-0 p-0"
         isDisabled={disabled}
         variant="light"
         onPress={onDecrease}
       >
         <MinusIcon className="h-3 w-3" />
       </Button>
-      <p className="flex-1 flex items-center justify-center text-white text-xs font-medium bg-gradient-to-r from-white to-gray-400 text-transparent bg-clip-text z-10">
+      <p className="flex-1 flex items-center justify-center text-white text-xs font-medium bg-gradient-to-r from-white to-gray-400 text-transparent bg-clip-text z-10 min-w-0">
         {quantity}
       </p>
       <Button
         isIconOnly
-        className="h-full aspect-square rounded-l-none rounded-r-sm flex items-center justify-center min-w-0 p-0"
+        className="h-full w-6 rounded-l-none rounded-r-sm flex items-center justify-center min-w-0 p-0"
         isDisabled={disabled}
         variant="light"
         onPress={onIncrease}
@@ -97,7 +91,7 @@ function MobileQuantityControls({
   );
 }
 
-function MobileItemDetails({
+function GridItemDetails({
   type,
   name,
   price,
@@ -140,7 +134,7 @@ function MobileItemDetails({
 
 // ===== Main Component =====
 
-const MobileItemCard = ({
+const GridItemCard = ({
   item,
   isRight,
   quantity,
@@ -158,7 +152,7 @@ const MobileItemCard = ({
   isOverstock?: boolean;
 }) => {
   const t = useTranslations();
-  // Simple mobile rarity colors
+  // Simple rarity colors
   const getRarityColor = (rarity: string): string => {
     switch (rarity) {
       case ItemRarity.UNIQUE:
@@ -246,22 +240,6 @@ const MobileItemCard = ({
 
   const isSelected = !!selectedItem;
 
-  // const handleRemoveItem = useCallback(() => {
-  //   if (hasActiveTrade) return;
-
-  //   if (isRight) {
-  //     removeItemFromSelectedReceiveItems(item);
-  //   } else {
-  //     removeItemFromSelectedSendItems(item);
-  //   }
-  // }, [
-  //   isRight,
-  //   item,
-  //   removeItemFromSelectedReceiveItems,
-  //   removeItemFromSelectedSendItems,
-  //   hasActiveTrade,
-  // ]);
-
   const handleReduceQty = useCallback(() => {
     if (hasActiveTrade) return;
 
@@ -340,7 +318,7 @@ const MobileItemCard = ({
         )}
 
         {/* Simple quantity indicator */}
-        {quantity ? <MobileItemQuantity quantity={quantity} /> : null}
+        {quantity ? <GridItemQuantity quantity={quantity} /> : null}
 
         <button
           className={`h-full w-full text-start flex flex-col relative overflow-hidden ${disabled || isOverstock ? 'cursor-not-allowed opacity-70' : 'cursor-pointer'}`}
@@ -364,7 +342,7 @@ const MobileItemCard = ({
             </div>
 
             {/* Item details component */}
-            <MobileItemDetails
+            <GridItemDetails
               name={item.displayName}
               price={itemPrice}
               rarityColor={rarityColor}
@@ -374,15 +352,15 @@ const MobileItemCard = ({
         </button>
 
         {/* In cart overlay */}
-        {isInCart && <MobileInCartOverlay isChroma={item.chroma} rarityColor={rarityColor} />}
+        {isInCart && <GridInCartOverlay isChroma={item.chroma} rarityColor={rarityColor} />}
 
         {/* Overstock overlay */}
-        {isOverstock && <MobileOverstockOverlay />}
+        {isOverstock && <GridOverstockOverlay />}
 
         {/* Quantity controls - only show when item is selected */}
         {isSelected && !isInCart && !isOverstock && (
           <div className="absolute inset-0 bg-black/60 flex flex-col items-center justify-center p-1">
-            <MobileQuantityControls
+            <GridQuantityControls
               disabled={hasActiveTrade}
               quantity={selectedItem?.selectedQuantity || quantity}
               onDecrease={handleReduceQty}
@@ -395,4 +373,4 @@ const MobileItemCard = ({
   );
 };
 
-export default memo(MobileItemCard);
+export default memo(GridItemCard);

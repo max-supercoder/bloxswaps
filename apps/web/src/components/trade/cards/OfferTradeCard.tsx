@@ -1,7 +1,7 @@
 import { Accordion, AccordionItem, Button, cn, ScrollShadow } from '@heroui/react';
 import LeftTradeMascot from '@web/public/images/offer-trade-bg.png';
 import RightTradeMascot from '@web/public/images/receive-trade-bg.png';
-import ItemCard from '@web/src/components/trade/cards/ItemCard';
+import CartItemCard from '@web/src/components/trade/cards/CartItemCard';
 import SearchCard from '@web/src/components/trade/cards/SearchCard';
 import Coin from '@web/src/components/ui/icons/svgs/coin.svg';
 import { useSendInventorySync } from '@web/src/hooks/useSendInventorySync';
@@ -158,13 +158,7 @@ const CartItemCardWrapper = React.memo(
         initial="hidden"
         variants={itemVariants}
       >
-        <ItemCard
-          disabled={disabled}
-          isInOffer={true}
-          isRight={isRight}
-          item={item}
-          quantity={item.selectedQuantity}
-        />
+        <CartItemCard disabled={disabled} isRight={isRight} item={item} />
       </motion.div>
     );
   }
