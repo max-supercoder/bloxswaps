@@ -11,6 +11,8 @@ async function serverApiAxios() {
   const cookieStore = await cookies();
   const sessionCookie = cookieStore.get('bloxswaps.sid');
 
+  console.log('sessionCookie', sessionCookie);
+
   return axios.create({
     baseURL: env.NEXT_PUBLIC_API_BASE_URI,
     withCredentials: true,
