@@ -11,6 +11,8 @@ interface PageProps {
   params: Promise<{ locale: string }>;
 }
 
+export const dynamic = 'force-dynamic';
+
 export const generateMetadata = async ({ params }: PageProps): Promise<Metadata> => {
   const t = await getTranslations('PAGES.SEO.DEFAULT');
   const { locale } = await params;
