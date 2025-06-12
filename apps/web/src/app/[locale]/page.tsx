@@ -75,10 +75,14 @@ export const generateMetadata = async ({ params }: PageProps): Promise<Metadata>
 
 const Index = async ({ params }: PageProps) => {
   const { locale } = await params;
-  const session = await getSession();
+  try {
+    const session = await getSession();
 
-  if (session.user) {
-    redirect(`/${locale === 'en' ? '' : `${locale}/`}trade`);
+    if (session.user) {
+      redirect(`/${locale === 'en' ? '' : `${locale}/`}trade`);
+    }
+  } catch (error) {
+    console.error('Error fetching session:', error);
   }
 
   return <Client />;
