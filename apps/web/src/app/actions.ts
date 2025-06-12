@@ -5,6 +5,7 @@ import env from '@web/env.mjs';
 import {
   InventoryItem,
   ItemResponseApiResponse,
+  SessionApiResponse,
   UserInventoryApiResponse,
 } from '@web/src/@types/api.responses';
 import axios from 'axios';
@@ -44,6 +45,17 @@ export async function getUserItems(): Promise<InventoryItem[]> {
     return data.data;
   } catch (error) {
     console.error('Error fetching user items:', error);
+    throw error;
+  }
+}
+
+export async function getSession() {
+  try {
+    const serverApi = await serverApiAxios();
+    const { data } = await serverApi.get<SessionApiResponse>('auth/session');
+    return data.data;
+  } catch (error) {
+    console.error('Error fetching session:', error);
     throw error;
   }
 }
