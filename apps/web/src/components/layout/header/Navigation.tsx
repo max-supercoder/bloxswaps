@@ -18,6 +18,7 @@ export default function Navigation({ onDrawerClose, onCodeModalOpen }: Props) {
   const pathname = usePathname();
   const t = useTranslations();
   const deviceType = useDeviceType();
+
   const isMobileOrTablet = deviceType === 'mobile' || deviceType === 'tablet';
 
   const baseNavigationItems = useMemo(
