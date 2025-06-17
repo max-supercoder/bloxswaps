@@ -38,6 +38,11 @@ export async function middleware(req: NextRequest) {
       const pathWithoutLocale = pathname.replace(`/${localeMatch}`, '') || '/';
       if (isEnglishOnlyRoute(pathWithoutLocale)) {
         const response = NextResponse.redirect(new URL(pathWithoutLocale, origin));
+        response.cookies.set('NEXT_LOCALE', 'en', {
+          path: '/',
+          maxAge: 31536000, // 1 year
+          sameSite: 'lax',
+        });
         return response;
       }
     }
