@@ -31,9 +31,23 @@ export async function GET(request: NextRequest, props: { params: Promise<{ userI
     const data = await response.json();
 
     if (data.data && data.data.length > 0) {
-      return NextResponse.json({ imageUrl: data.data[0].imageUrl });
+      return NextResponse.json(
+        { imageUrl: data.data[0].imageUrl },
+        {
+          headers: {
+            'Cache-Control': 'public, s-maxage=3600, stale-while-revalidate=59',
+          },
+        }
+      );
     } else {
-      return NextResponse.json({ imageUrl: '' });
+      return NextResponse.json(
+        { imageUrl: '' },
+        {
+          headers: {
+            'Cache-Control': 'public, s-maxage=3600, stale-while-revalidate=59',
+          },
+        }
+      );
     }
   } catch (error) {
     console.error('Error proxying Roblox avatar:', error);

@@ -51,12 +51,19 @@ export async function GET(
       const responseData = await userResponse.json();
 
       if (!responseData.data || responseData.data.length === 0) {
-        return NextResponse.json({
-          username,
-          displayName: username,
-          userId: '',
-          avatarUrl: '',
-        });
+        return NextResponse.json(
+          {
+            username,
+            displayName: username,
+            userId: '',
+            avatarUrl: '',
+          },
+          {
+            headers: {
+              'Cache-Control': 'public, s-maxage=3600, stale-while-revalidate=59',
+            },
+          }
+        );
       }
 
       userData = responseData.data[0];
@@ -97,12 +104,19 @@ export async function GET(
       avatarUrl = avatarData.data?.[0]?.imageUrl || '';
     }
 
-    return NextResponse.json({
-      username: resolvedUsername,
-      displayName: displayName,
-      userId: resolvedUserId,
-      avatarUrl,
-    });
+    return NextResponse.json(
+      {
+        username: resolvedUsername,
+        displayName: displayName,
+        userId: resolvedUserId,
+        avatarUrl,
+      },
+      {
+        headers: {
+          'Cache-Control': 'public, s-maxage=3600, stale-while-revalidate=59',
+        },
+      }
+    );
   } catch (error) {
     console.error('Error proxying Roblox identity:', error);
     return NextResponse.json({ error: 'Internal server error' }, { status: 500 });
