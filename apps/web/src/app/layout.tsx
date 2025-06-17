@@ -3,6 +3,7 @@ import { env } from '@web/env.mjs';
 import '@web/src/styles/globals.css';
 import { Metadata } from 'next';
 import { Rubik } from 'next/font/google';
+import { cookies } from 'next/headers';
 
 // Define Rubik font at the module scope for optimal loading
 const rubik = Rubik({
@@ -40,12 +41,16 @@ export const metadata: Metadata = {
  * - Base CSS variables
  * - Essential meta tags
  */
-export default function RootLayout({ children }: { children: React.ReactNode }) {
+export default async function RootLayout({ children }: { children: React.ReactNode }) {
+  const cookieStore = await cookies();
+  const locale = cookieStore.get('NEXT_LOCALE')?.value || 'en';
+
   return (
     <html
       suppressHydrationWarning
       className={cn(rubik.variable, 'font-sans', 'subpixel-antialiased')}
       dir="ltr"
+      lang={locale}
     >
       <head>
         <meta content="#000000" name="theme-color" />
