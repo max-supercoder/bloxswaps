@@ -15,23 +15,6 @@ function isExternalReferrer(req: NextRequest): boolean {
   return !referer || !referer.includes(siteDomain.replace(/^https?:\/\//, ''));
 }
 
-// Helper function to detect device type with improved accuracy
-function getDeviceType(userAgent: string): 'mobile' | 'tablet' | 'desktop' {
-  const ua = userAgent.toLowerCase();
-
-  // More comprehensive mobile detection
-  const mobileRegex = /android|webos|iphone|ipod|blackberry|iemobile|opera mini|mobile/i;
-  // Tablet detection (excluding mobile)
-  const tabletRegex = /ipad|android(?!.*mobile)|tablet|kindle|silk|playbook/i;
-
-  if (tabletRegex.test(ua)) {
-    return 'tablet';
-  } else if (mobileRegex.test(ua)) {
-    return 'mobile';
-  }
-  return 'desktop';
-}
-
 // Check if the current path is in the English-only list
 function isEnglishOnlyRoute(pathname: string): boolean {
   return ENGLISH_ONLY_ROUTES.some((route) => pathname.startsWith(route));
@@ -40,8 +23,6 @@ function isEnglishOnlyRoute(pathname: string): boolean {
 export async function middleware(req: NextRequest) {
   // Get the pathname from the URL
   const { pathname, origin } = req.nextUrl;
-  const userAgent = req.headers.get('user-agent') || '';
-  const deviceType = getDeviceType(userAgent);
 
   // Extract locale from pathname if it exists
   const pathnameHasLocale = routing.locales.some(
@@ -57,7 +38,6 @@ export async function middleware(req: NextRequest) {
       const pathWithoutLocale = pathname.replace(`/${localeMatch}`, '') || '/';
       if (isEnglishOnlyRoute(pathWithoutLocale)) {
         const response = NextResponse.redirect(new URL(pathWithoutLocale, origin));
-        response.headers.set('x-device-type', deviceType);
         return response;
       }
     }
@@ -66,10 +46,8 @@ export async function middleware(req: NextRequest) {
   // Apply next-intl middleware first
   const intlResponse = intlMiddleware(req);
 
-  // Add device type header and handle external referrers
+  // Handle external referrers
   if (intlResponse) {
-    intlResponse.headers.set('x-device-type', deviceType);
-
     // For external referrers without locale, set English preference cookie
     if (!pathnameHasLocale && isExternalReferrer(req)) {
       intlResponse.cookies.set('NEXT_LOCALE', 'en', {
@@ -82,9 +60,8 @@ export async function middleware(req: NextRequest) {
     return intlResponse;
   }
 
-  // Fallback response with device type header
+  // Fallback response
   const response = NextResponse.next();
-  response.headers.set('x-device-type', deviceType);
 
   // For external referrers without locale, set English preference cookie
   if (!pathnameHasLocale && isExternalReferrer(req)) {
