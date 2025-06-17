@@ -82,6 +82,20 @@ export async function middleware(req: NextRequest) {
 
 export const config = {
   matcher: [
-    '/((?!api|_next/static|_next/image|favicon.ico|.*\\.png$|.*\\.svg$|sitemap.xml|robots.txt).*)',
+    // all localized pages (default locale “en” won’t have /en/, non-default will)
+    '/:locale(en|es|fr|de|pt|ru|pl)/:path(trade|faq|blog|admin|terms-of-service|privacy-policy|refund-policy)(/:slug*)?',
+
+    // root English pages (default locale)
+    '/trade',
+    '/faq',
+    '/blog/:slug*',
+    '/admin',
+    '/terms-of-service',
+    '/privacy-policy',
+    '/refund-policy',
+
+    // homepage (localized and root)
+    '/',
+    '/:locale(en|es|fr|de|pt|ru|pl)',
   ],
 };
