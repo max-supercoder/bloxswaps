@@ -82,10 +82,9 @@ export async function middleware(req: NextRequest) {
 
 export const config = {
   matcher: [
-    // all localized pages (default locale “en” won’t have /en/, non-default will)
-    '/:locale(en|es|fr|de|pt|ru|pl)/:path(trade|faq|blog|admin|terms-of-service|privacy-policy|refund-policy)(/:slug*)?',
-
-    // root English pages (default locale)
+    // all your localized page routes
+    '/:locale(en|es|fr|de|pt|ru|pl)/(trade|faq|blog|admin|terms-of-service|privacy-policy|refund-policy)(/:slug*)?',
+    // root English pages
     '/trade',
     '/faq',
     '/blog/:slug*',
@@ -93,9 +92,11 @@ export const config = {
     '/terms-of-service',
     '/privacy-policy',
     '/refund-policy',
-
-    // homepage (localized and root)
     '/',
     '/:locale(en|es|fr|de|pt|ru|pl)',
-  ],
-};
+
+    // fallback: any other “real” page (not API, Next internals or assets)
+    '/((?!api|_next/static|_next/image|favicon\\.ico|.*\\.(png|svg|jpg|jpeg|gif|css|js|json|xml|txt|woff2|webp)).*)'
+  ]
+}
+
