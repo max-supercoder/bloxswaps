@@ -40,14 +40,14 @@ const TooltipContent = ({
       <div className="flex justify-between items-center gap-2">
         <span>{t('PAGES.TRADE.TRADE_CALCULATIONS.YOUR_OFFER')}:</span>
         <span className="font-semibold flex items-center gap-1">
-          <CoinIcon height={12} width={12} />
+          <CoinIcon />
           {giveItemsValue.toFixed(2)}
         </span>
       </div>
       <div className="flex justify-between items-center gap-2">
         <span>{t('PAGES.TRADE.TRADE_CALCULATIONS.YOU_RECEIVE')}:</span>
         <span className="font-semibold flex items-center gap-1">
-          <CoinIcon height={12} width={12} />
+          <CoinIcon />
           {receiveItemsValue.toFixed(2)}
         </span>
       </div>
@@ -56,7 +56,7 @@ const TooltipContent = ({
       <div className={`flex justify-between items-center gap-2 ${netValueColor}`}>
         <span>{t('PAGES.TRADE.COMMON.NET_ITEMS_VALUE', { abbreviated: 'false' })}</span>
         <span className="font-semibold flex items-center gap-1">
-          <CoinIcon height={12} width={12} />
+          <CoinIcon />
           {/* Show + sign for positive values */}
           {netTradeValue.isPositive() ? '+' : ''}
           {netTradeValue.toFixed(2)}
@@ -69,7 +69,7 @@ const TooltipContent = ({
       <div className="flex justify-between items-center gap-2">
         <span>{t('PAGES.TRADE.TRADE_CALCULATIONS.CURRENT_BALANCE')}:</span>
         <span className="font-semibold flex items-center gap-1">
-          <CoinIcon height={12} width={12} />
+          <CoinIcon />
           {siteBalance.toFixed(2)}
         </span>
       </div>
@@ -79,7 +79,7 @@ const TooltipContent = ({
         <div className="flex justify-between items-center gap-2 text-green-400">
           <span>{t('PAGES.TRADE.TRADE_CALCULATIONS.BALANCE_AFTER')}:</span>
           <span className="font-semibold flex items-center gap-1">
-            <CoinIcon height={12} width={12} />
+            <CoinIcon />
             {siteBalanceAfterTrade.toFixed(2)}
           </span>
         </div>
@@ -87,7 +87,7 @@ const TooltipContent = ({
         <div className="flex justify-between items-center gap-2 text-red-400">
           <span>{t('PAGES.TRADE.TRADE_CALCULATIONS.DEPOSIT_NEEDED')}:</span>
           <span className="font-semibold flex items-center gap-1">
-            <CoinIcon height={12} width={12} />
+            <CoinIcon />
             {amountNeeded.toFixed(2)}
           </span>
         </div>

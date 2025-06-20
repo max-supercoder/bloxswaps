@@ -129,13 +129,13 @@ const ItemGrid = memo(function ItemGrid({
               <p className={`font-bold text-xs ${isRight ? 'text-[#EA384D]' : 'text-emerald-500'}`}>
                 {!isRight && item.currentPrices?.buyPrice && (
                   <span className="flex items-center gap-1">
-                    <CoinIcon height={12} width={12} />
+                    <CoinIcon />
                     {String(item.currentPrices.buyPrice)}
                   </span>
                 )}
                 {isRight && item.currentPrices?.sellPrice && (
                   <span className="flex items-center gap-1">
-                    <CoinIcon height={12} width={12} />
+                    <CoinIcon />
                     {String(item.currentPrices.sellPrice)}
                   </span>
                 )}
@@ -236,7 +236,7 @@ const TabValue = memo(function TabValue({ title, value, count, color }: TabValue
     <div className="flex flex-col items-center">
       <div className="text-inherit">{title}</div>
       <div className="flex items-center gap-1 text-[10px] font-medium">
-        <CoinIcon height={9} width={9} />
+        <CoinIcon />
         <span>{value.toFixed(2)}</span>
         <span className="px-1 rounded-full text-[8px] bg-gray-700 text-white">{count}</span>
       </div>
@@ -277,14 +277,14 @@ const TooltipContent = ({
       <div className="flex justify-between items-center gap-2">
         <span>{t('PAGES.TRADE.COMMON.YOUR_OFFER')}:</span>
         <span className="font-semibold flex items-center gap-1">
-          <CoinIcon height={12} width={12} />
+          <CoinIcon />
           {giveItemsValue.toFixed(2)}
         </span>
       </div>
       <div className="flex justify-between items-center gap-2">
         <span>{t('PAGES.TRADE.COMMON.YOU_RECEIVE')}:</span>
         <span className="font-semibold flex items-center gap-1">
-          <CoinIcon height={12} width={12} />
+          <CoinIcon />
           {receiveItemsValue.toFixed(2)}
         </span>
       </div>
@@ -298,7 +298,7 @@ const TooltipContent = ({
           :
         </span>
         <span className="font-semibold flex items-center gap-1">
-          <CoinIcon height={12} width={12} />
+          <CoinIcon />
           {/* Show + sign for positive values */}
           {netTradeValue.isPositive() ? '+' : ''}
           {netTradeValue.toFixed(2)}
@@ -311,7 +311,7 @@ const TooltipContent = ({
       <div className="flex justify-between items-center gap-2">
         <span>Current Balance:</span>
         <span className="font-semibold flex items-center gap-1">
-          <CoinIcon height={12} width={12} />
+          <CoinIcon />
           {siteBalance.toFixed(2)}
         </span>
       </div>
@@ -321,7 +321,7 @@ const TooltipContent = ({
         <div className="flex justify-between items-center gap-2 text-green-400">
           <span>{t('PAGES.TRADE.COMMON.BALANCE_AFTER')}:</span>
           <span className="font-semibold flex items-center gap-1">
-            <CoinIcon height={12} width={12} />
+            <CoinIcon />
             {siteBalanceAfterTrade.toFixed(2)}
           </span>
         </div>
@@ -329,7 +329,7 @@ const TooltipContent = ({
         <div className="flex justify-between items-center gap-2 text-red-400">
           <span>{t('PAGES.TRADE.TRADE_CALCULATIONS.DEPOSIT_NEEDED')}:</span>
           <span className="font-semibold flex items-center gap-1">
-            <CoinIcon height={12} width={12} />
+            <CoinIcon />
             {amountNeeded.toFixed(2)}
           </span>
         </div>
@@ -489,7 +489,7 @@ const CartModal = function CartModal({
                       abbreviated: String(true),
                     })}
                   </span>
-                  <CoinIcon height={10} width={10} />
+                  <CoinIcon className="w-3 h-3" />
                   <span className="font-semibold">
                     {netTradeValue.isPositive() ? '+' : ''}
                     {netTradeValue.toFixed(2)}

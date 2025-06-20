@@ -94,7 +94,7 @@ export default function BalanceManagement({
                 labelPlacement="outside"
                 min="0"
                 placeholder="0.00"
-                startContent={<CoinIcon height={14} width={14} />}
+                startContent={<CoinIcon />}
                 step="0.01"
                 type="number"
                 value={balanceAmount}

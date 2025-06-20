@@ -1,5 +1,4 @@
 import { Accordion, AccordionItem, cn, Divider, Input, Slider } from '@heroui/react';
-import Coin from '@web/src/components/ui/icons/svgs/coin.svg';
 import { useProductsStore } from '@web/src/stores/products';
 import { useTranslations } from 'next-intl';
 import { ChangeEvent, useCallback, useEffect, useRef, useState } from 'react';
@@ -191,7 +190,7 @@ export default function PriceSelector({ highestPrice, isRight = false }: PriceSe
             placeholder="0"
             startContent={
               <div className="pointer-events-none flex h-full items-center">
-                <AnimatedImage alt="coin" height={20} src={Coin} width={20} />
+                <AnimatedImage alt="coin" height={20} src="/images/coin.png" width={20} />
               </div>
             }
             step={1}
@@ -215,7 +214,7 @@ export default function PriceSelector({ highestPrice, isRight = false }: PriceSe
             placeholder="0"
             startContent={
               <div className="pointer-events-none flex h-full items-center">
-                <AnimatedImage alt="coin" height={20} src={Coin} width={20} />
+                <AnimatedImage alt="coin" height={20} src="/images/coin.png" width={20} />
               </div>
             }
             step={1}

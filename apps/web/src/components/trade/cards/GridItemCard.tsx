@@ -125,7 +125,7 @@ function GridItemDetails({
 
       {/* Price below name */}
       <div className="flex items-center mt-0.5">
-        <CoinIcon height={10} width={10} />
+        <CoinIcon className="w-3 h-3" />
         <span className="text-xs font-medium text-gray-400 ml-0.5">{displayPrice}</span>
       </div>
     </div>
