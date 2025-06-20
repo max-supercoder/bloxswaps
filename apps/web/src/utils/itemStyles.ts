@@ -1,5 +1,10 @@
 import { ItemRarity } from '@web/src/@types/api.responses';
 
+/**
+ * This file contains old styles for item cards.
+ * It is not used anymore, but is kept here for reference.
+ */
+
 export interface ItemStyling {
   typeColor: string;
   glowColors: string[];

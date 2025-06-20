@@ -151,7 +151,6 @@ const GridItemCard = ({
   disabled?: boolean;
   isOverstock?: boolean;
 }) => {
-  const t = useTranslations();
   // Simple rarity colors
   const getRarityColor = (rarity: string): string => {
     switch (rarity) {
@@ -299,7 +298,7 @@ const GridItemCard = ({
   ]);
 
   return (
-    <div className="relative h-full w-full">
+    <div className="relative h-full w-full select-none">
       <div
         className="h-full w-full flex flex-col relative overflow-hidden"
         style={{
