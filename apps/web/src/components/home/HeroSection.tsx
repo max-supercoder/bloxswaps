@@ -98,12 +98,12 @@ export const HeroSection = () => {
             and the most extensive inventory of premium Murder Mystery 2 items.
           </p>
           <div className="flex flex-col sm:flex-row gap-3 sm:gap-4">
-            <Link href="/trade">
+            <Link prefetch href="/trade">
               <Button className="bg-btn-grad hover:opacity-90 rounded-md text-white" size="lg">
                 Start Trading
               </Button>
             </Link>
-            <Link href="/faq">
+            <Link href="/faq" prefetch={false}>
               <Button
                 className="border-[#EA384D]/20 hover:bg-[#EA384D]/10 rounded-md"
                 size="lg"

@@ -64,6 +64,7 @@ const MobileHeaderLink = function MobileHeaderLink({ item, setIsDrawerOpened }: 
         item.isActive ? 'bg-accent/10' : ''
       )}
       href={item.path}
+      prefetch={false}
       onClick={() => {
         setIsDrawerOpened(false);
       }}

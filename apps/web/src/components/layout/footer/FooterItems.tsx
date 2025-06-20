@@ -113,6 +113,7 @@ export default function FooterItems() {
                     <Link
                       className="text-white/70 hover:text-accent transition-all duration-300 block relative"
                       href={href as any}
+                      prefetch={false}
                       target={href.split('.').pop() === 'com' ? '_blank' : '_parent'}
                     >
                       <span className="absolute -left-4 opacity-0 transform -translate-x-2 group-hover:opacity-100 group-hover:translate-x-0 transition-all duration-300 text-accent">
@@ -141,6 +142,7 @@ export default function FooterItems() {
                 key={idx}
                 className="group"
                 href={item.link}
+                prefetch={false}
                 rel="noopener noreferrer nofollow"
                 target="_blank"
               >
