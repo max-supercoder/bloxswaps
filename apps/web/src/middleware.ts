@@ -96,7 +96,6 @@ export const config = {
     '/:locale(en|es|fr|de|pt|ru|pl)',
 
     // fallback: any other “real” page (not API, Next internals or assets)
-    '/((?!api|_next/static|_next/image|favicon\\.ico|.*\\.(png|svg|jpg|jpeg|gif|css|js|json|xml|txt|woff2|webp)).*)'
-  ]
-}
-
+    '/((?!api|_next/static|_next/image|favicon\\.ico|.*\\.(png|svg|jpg|jpeg|gif|css|js|json|xml|txt|woff2|webp)).*)',
+  ],
+};
