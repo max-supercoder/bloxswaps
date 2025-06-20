@@ -632,24 +632,40 @@ async function retryWithBackoff<T>(
  * @param targetUserId User ID to kick
  */
 async function kickPlayer(botId: string, targetUserId: string): Promise<boolean> {
-    const result = await executeWithCookieRetry(
-        botId,
-        async (cookie) => {
-            // Kick the player using block and immediate unblock with retries
-            await retryWithBackoff(
-                async () => {
-                    await noblox.block(Number(targetUserId), undefined, { session: cookie.cookie });
-                    await new Promise(resolve => setTimeout(resolve, 5000));
-                    await noblox.unblock(Number(targetUserId), undefined, { session: cookie.cookie });
-                },
-                3, // max retries for the operation itself
-                3000 // initial delay of 3 seconds
-            );
-            return true;
-        }
-    );
+    try {
+        const result = await executeWithCookieRetry(
+            botId,
+            async (cookie) => {
+                // Kick the player using block and immediate unblock with retries
+                await retryWithBackoff(
+                    async () => {
+                        try {
+                            await noblox.block(Number(targetUserId), 'accountsettings.bloxboom.com', { session: cookie.cookie });
+                        } catch (error: any) {
+                            if (error?.response?.status === 400) {
+                                console.warn(`noblox.block for ${targetUserId} returned status 400. Assuming user is already blocked and proceeding with unblock.`);
+                            } else {
+                                // For any other error, re-throw to trigger retry or failure
+                                throw error;
+                            }
+                        }
 
-    return result === true;
+                        await new Promise(resolve => setTimeout(resolve, 2000));
+                        await noblox.unblock(Number(targetUserId), 'accountsettings.bloxboom.com', { session: cookie.cookie });
+                    },
+                    3, // max retries for the operation itself
+                    3000 // initial delay of 3 seconds
+                );
+                return true;
+            }
+        );
+
+        return result === true;
+    } catch (error) {
+        // Simple: just log and return false instead of crashing
+        console.error(`Failed to kick/unblock user ${targetUserId}:`, error instanceof Error ? error.message : error);
+        return false;
+    }
 }
 
 /**
