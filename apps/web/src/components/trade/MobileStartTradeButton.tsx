@@ -50,11 +50,7 @@ const MobileTradeButton: React.FC<MobileTradeButtonProps> = ({ openCartModal }) 
               <p className="text-gray-300">{t('PAGES.TRADE.COMMON.YOU_PROVIDE')}</p>
               <div className="flex items-center gap-1">
                 <span className="min-w-[80px] inline-block text-left">
-                  <AnimatedNumber
-                    className="gap-1"
-                    prefix={<CoinIcon height={12} width={12} />}
-                    value={totalSendValue}
-                  />
+                  <AnimatedNumber className="gap-1" prefix={<CoinIcon />} value={totalSendValue} />
                 </span>
                 <div className="h-5 w-5 flex items-center justify-center rounded-full bg-gray-700">
                   <p className="text-center text-white text-xs font-bold">{totalSendItemCount}</p>
@@ -93,7 +89,7 @@ const MobileTradeButton: React.FC<MobileTradeButtonProps> = ({ openCartModal }) 
                   <AnimatedNumber
                     className="gap-1"
                     prefix={null}
-                    suffix={<CoinIcon height={12} width={12} />}
+                    suffix={<CoinIcon />}
                     value={totalReceiveValue}
                   />
                 </span>

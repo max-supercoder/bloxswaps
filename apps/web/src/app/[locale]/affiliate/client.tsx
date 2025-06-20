@@ -2,7 +2,6 @@
 
 import { Button, Card, Divider, Input, Pagination } from '@heroui/react';
 import AnimatedNumber from '@web/src/components/ui/common/AnimatedNumber';
-import Coin from '@web/src/components/ui/icons/svgs/coin.svg';
 import { useRouter } from '@web/src/i18n/navigation';
 import { useAuthStore } from '@web/src/stores/auth';
 import { AnimatePresence, motion } from 'framer-motion';
@@ -215,7 +214,13 @@ export default function Client() {
                   decimals={2}
                   duration={1.2}
                   prefix={
-                    <Image alt="Coin" className="h-5 w-5 text-[#EA384D] inline mr-1" src={Coin} />
+                    <Image
+                      alt="Coin"
+                      className="h-5 w-5 text-[#EA384D] inline mr-1"
+                      height={20}
+                      src="/images/coin.png"
+                      width={20}
+                    />
                   }
                   value={totalProfit}
                 />
@@ -237,7 +242,7 @@ export default function Client() {
                         <Image
                           alt="Coin"
                           className="h-5 w-5 text-[#EA384D] inline mr-1"
-                          src={Coin}
+                          src="/images/coin.png"
                         />
                       }
                       value={income}

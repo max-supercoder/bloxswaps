@@ -3,7 +3,6 @@ import LeftTradeMascot from '@web/public/images/offer-trade-bg.png';
 import RightTradeMascot from '@web/public/images/receive-trade-bg.png';
 import CartItemCard from '@web/src/components/trade/cards/CartItemCard';
 import SearchCard from '@web/src/components/trade/cards/SearchCard';
-import Coin from '@web/src/components/ui/icons/svgs/coin.svg';
 import { useSendInventorySync } from '@web/src/hooks/useSendInventorySync';
 import { useInventoryStore } from '@web/src/stores/inventory';
 import { SelectableItem, useProductsStore } from '@web/src/stores/products';
@@ -334,7 +333,7 @@ const CartHeader = React.memo(
               isRight ? 'flex-row-reverse' : 'flex-row'
             )}
           >
-            <Image alt="coin" className="w-4 h-4" src={Coin} />
+            <Image alt="coin" className="w-4 h-4" height={16} src="/images/coin.png" width={16} />
             <motion.div
               className={cn(
                 'text-white text-sm font-semibold',

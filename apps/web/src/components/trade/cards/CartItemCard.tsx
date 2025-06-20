@@ -186,7 +186,7 @@ const CartItemCard = ({ item, isRight = false, disabled = false, onRemove }: Car
               {item.displayName}
             </p>
             <div className="flex items-center">
-              <CoinIcon height={10} width={10} />
+              <CoinIcon className="w-3 h-3" />
               <span className="text-xs font-medium text-gray-400 ml-0.5">
                 {useMemo(() => {
                   const decimalPrice = new Decimal(itemPrice);
