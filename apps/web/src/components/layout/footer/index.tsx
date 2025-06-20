@@ -51,6 +51,7 @@ export default async function Footer() {
               <Link
                 className="hover:text-accent transition-colors duration-200"
                 href="/terms-of-service"
+                prefetch={false}
               >
                 {t('LEGAL_LINKS.TERMS_OF_USER')}
               </Link>
@@ -59,12 +60,14 @@ export default async function Footer() {
               <Link
                 className="hover:text-accent transition-colors duration-200"
                 href="/privacy-policy"
+                prefetch={false}
               >
                 {t('LEGAL_LINKS.PRIVACY_POLICY')}
               </Link>
               <Link
                 className="hover:text-accent transition-colors duration-200"
                 href="/refund-policy"
+                prefetch={false}
               >
                 {t('LEGAL_LINKS.REFUND_POLICY')}
               </Link>

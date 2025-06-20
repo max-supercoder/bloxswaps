@@ -108,6 +108,7 @@ function NavLink({ item, onDrawerClose }: NavLinkProps) {
         }
       `}
       href={item.path}
+      prefetch={false}
       onClick={onDrawerClose}
     >
       <div className="relative flex items-center justify-center">

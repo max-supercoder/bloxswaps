@@ -7,7 +7,7 @@ import Image from 'next/image';
 export const CTASection = () => {
   return (
     <section className="container mx-auto px-4 py-8 sm:py-12 md:py-16 lg:py-24 max-w-6xl relative">
-      <Link href="/trade">
+      <Link prefetch href="/trade">
         <Card className="p-6 sm:p-8 md:p-12 bg-gradient-to-r from-[#EA384D] to-[#D31027] border-none overflow-hidden">
           <div className="grid md:grid-cols-2 gap-6 sm:gap-8 items-center">
             <div className="text-left relative z-10">

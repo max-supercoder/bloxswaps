@@ -102,6 +102,7 @@ const HeaderLink = function HeaderLink({ item, setIsDrawerOpened }: Props) {
         item.isActive ? 'bg-gradient-to-t from-transparent via-accent/[0.03] to-transparent' : ''
       )}
       href={item.path as any}
+      prefetch={false}
       onClick={() => {
         setIsDrawerOpened(false);
       }}
