@@ -1,6 +1,7 @@
 import env from '@web/env.mjs';
 import { Breadcrumbs } from '@web/src/components/Breadcrumbs';
-import { Blog } from '@web/src/lib/contentful/__generated/sdk';
+import { routing } from '@web/src/i18n/routing';
+import { Blog, Category } from '@web/src/lib/contentful/__generated/sdk';
 import { getContentfulClient } from '@web/src/lib/contentful/contentfulClient';
 import { generateBreadcrumbListSchema } from '@web/src/utils/seo';
 import { Metadata } from 'next';
@@ -21,7 +22,7 @@ interface BlogPost extends Blog {
 export const revalidate = 3600;
 
 // Force static generation
-export const dynamic = 'force-static';
+// export const dynamic = 'force-static';
 
 interface CategoryPageProps {
   params: Promise<{ categorySlug: string; locale: string }>;
@@ -300,5 +301,43 @@ export default async function CategoryPage({ params }: CategoryPageProps) {
         </div>
       </div>
     </div>
+  );
+}
+
+async function getAllCategories(locale: string) {
+  const client = getContentfulClient({ preview: false });
+  let skip = 0;
+  const categories: Category[] = [];
+  const limit = 100;
+  let hasMore = true;
+
+  while (hasMore) {
+    const result = await client.GetCategoryCollection({
+      limit,
+      preview: false,
+      locale,
+      skip,
+    });
+    const categoryCollection = result.categoryCollection;
+    if (categoryCollection?.items) {
+      categories.push(
+        ...(categoryCollection.items.filter((item) => !!item) as unknown as Category[])
+      );
+    }
+
+    if (!categoryCollection?.items || categoryCollection.items.length < limit) {
+      hasMore = false;
+    }
+    skip += limit;
+  }
+  return categories;
+}
+
+export async function generateStaticParams() {
+  const allCategories = await getAllCategories('en');
+  const slugs = allCategories.map((c) => c.slug).filter((s): s is string => !!s);
+
+  return routing.locales.flatMap((locale) =>
+    slugs.map((categorySlug) => ({ locale, categorySlug }))
   );
 }
