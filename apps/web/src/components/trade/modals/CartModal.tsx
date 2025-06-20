@@ -96,9 +96,9 @@ const ItemGrid = memo(function ItemGrid({
                 <Image
                   alt={item.displayName || 'Item'}
                   className="w-full h-full object-cover"
-                  height={40}
+                  height={64}
                   src={item.image}
-                  width={40}
+                  width={64}
                 />
               ) : (
                 <div className="w-full h-full bg-gradient-to-br from-[#1A1D26] to-[#323951] flex items-center justify-center text-[#EA384D]">

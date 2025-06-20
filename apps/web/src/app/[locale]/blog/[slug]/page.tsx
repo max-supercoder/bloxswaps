@@ -459,7 +459,6 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
             <div className="relative w-full h-64 md:h-[400px] lg:h-[500px] mb-8 rounded-xl overflow-hidden">
               <Image
                 fill
-                priority
                 alt={image.title || title || tContent('DEFAULT_COVER_IMAGE_ALT')}
                 className="object-cover"
                 loading="eager"
