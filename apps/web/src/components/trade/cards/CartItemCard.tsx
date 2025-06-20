@@ -142,7 +142,7 @@ const CartItemCard = ({ item, isRight = false, disabled = false, onRemove }: Car
   ]);
 
   return (
-    <div className="relative h-full w-full group">
+    <div className="relative h-full w-full group select-none">
       <div
         className="h-full w-full flex items-center justify-center relative overflow-hidden rounded-none"
         style={{
