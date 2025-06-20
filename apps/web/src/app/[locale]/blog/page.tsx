@@ -213,7 +213,6 @@ export default async function BlogIndexPage({ params }: BlogIndexPageProps) {
                             <div className="relative w-full h-full group overflow-hidden">
                               <Image
                                 fill
-                                priority
                                 alt={featuredPost.image.title || featuredPost.title || ''}
                                 className="object-cover transition-transform duration-700 group-hover:scale-105"
                                 sizes="(max-width: 768px) 100vw, 50vw"

@@ -53,30 +53,34 @@ const AnimatedImage = ({
   shouldAnimate = false,
   unoptimized = false,
 }: AnimatedImageProps) => {
-  // Prefetch high quality version
+  // Prefetch high quality version - only when explicitly enabled
   useEffect(() => {
-    if (!prefetch) return;
+    if (!prefetch || priority) return; // Don't prefetch if already priority
 
-    try {
-      const prefetchProps = getImageProps({
-        width: width * 2,
-        height: height * 2,
-        quality: 80,
-        src,
-        alt,
-      }).props;
+    const timer = setTimeout(() => {
+      try {
+        const prefetchProps = getImageProps({
+          width: Math.min(width * 1.5, 400), // Limit prefetch size
+          height: Math.min(height * 1.5, 400),
+          quality: Math.min(quality + 10, 80), // Moderate quality increase
+          src,
+          alt,
+        }).props;
 
-      const img = new (window.Image as { new (): HTMLImageElement })();
-      img.fetchPriority = 'low';
-      img.decoding = 'async';
+        const img = new (window.Image as { new (): HTMLImageElement })();
+        img.fetchPriority = 'low';
+        img.decoding = 'async';
 
-      if (prefetchProps.sizes) img.sizes = prefetchProps.sizes;
-      if (prefetchProps.srcSet) img.srcset = prefetchProps.srcSet;
-      if (prefetchProps.src) img.src = prefetchProps.src;
-    } catch (e) {
-      console.error('Failed to preload image:', src, e);
-    }
-  }, [src, width, height, alt, prefetch]);
+        if (prefetchProps.sizes) img.sizes = prefetchProps.sizes;
+        if (prefetchProps.srcSet) img.srcset = prefetchProps.srcSet;
+        if (prefetchProps.src) img.src = prefetchProps.src;
+      } catch (e) {
+        console.error('Failed to preload image:', src, e);
+      }
+    }, 100); // Small delay to avoid blocking initial render
+
+    return () => clearTimeout(timer);
+  }, [src, width, height, alt, prefetch, priority, quality]);
 
   return (
     <motion.div
@@ -93,7 +97,7 @@ const AnimatedImage = ({
         loading={priority ? 'eager' : 'lazy'}
         priority={priority}
         quality={quality}
-        sizes={`(max-width: 768px) ${width}px, ${width * 1.5}px`}
+        sizes={fill ? '100vw' : `(max-width: 768px) ${width}px, ${Math.min(width * 1.2, 400)}px`}
         src={src}
         unoptimized={unoptimized}
         width={width}

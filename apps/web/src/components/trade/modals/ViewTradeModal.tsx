@@ -291,9 +291,9 @@ const ItemPreview = ({ item }: { item: SelectableItem }) => {
         <Image
           alt={item.displayName || t('PAGES.TRADE.VIEW_TRADE.ITEM_ALT')}
           className="w-full h-full object-cover"
-          height={40}
+          height={64}
           src={item.image}
-          width={40}
+          width={64}
         />
       ) : (
         <div className="w-full h-full bg-gradient-to-br from-[#1A1D26] to-[#323951] flex items-center justify-center text-[#EA384D] text-xs">
@@ -328,9 +328,9 @@ const TradeItemCard = ({ item, type }: TradeItemCardProps) => {
           <Image
             alt={item.displayName || t('PAGES.TRADE.VIEW_TRADE.ITEM_ALT')}
             className="w-full h-full object-cover"
-            height={40}
+            height={64}
             src={item.image}
-            width={40}
+            width={64}
           />
         ) : (
           <div className="w-full h-full bg-gradient-to-br from-[#1A1D26] to-[#323951] flex items-center justify-center text-[#EA384D]">

@@ -329,13 +329,12 @@ const GridItemCard = ({
             <div className="flex justify-center items-center flex-grow-0 mb-0.5 w-full">
               <div className="relative w-16 h-16">
                 <Image
-                  priority
                   alt={item.displayName}
                   className="object-contain"
-                  height={250}
-                  quality={75}
+                  height={200}
+                  quality={70}
                   src={item.image || fallbackImage}
-                  width={250}
+                  width={200}
                 />
               </div>
             </div>

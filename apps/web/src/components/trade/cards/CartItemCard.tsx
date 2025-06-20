@@ -169,11 +169,10 @@ const CartItemCard = ({ item, isRight = false, disabled = false, onRemove }: Car
           <div className="flex items-center justify-center flex-1">
             <div className="relative w-16 h-16">
               <Image
-                priority
                 alt={item.displayName}
                 className="object-contain"
                 height={200}
-                quality={75}
+                quality={70}
                 src={item.image || fallbackImage}
                 width={200}
               />
