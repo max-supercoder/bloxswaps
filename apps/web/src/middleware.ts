@@ -20,9 +20,20 @@ function isEnglishOnlyRoute(pathname: string): boolean {
   return ENGLISH_ONLY_ROUTES.some((route) => pathname.startsWith(route));
 }
 
+/**
+ * Prevent middleware from running on Next.js internals, API routes and static assets.
+ * This avoids build‐time regex limits in config.matcher, slashes needless edge invocations
+ * and keeps cost and latency down.
+ */
+const SKIPPED_PATHS =
+  /^\/(_next|api|_next\/static|_next\/image|favicon\.ico|.*\.png$|.*\.svg$|.*\.jpg$|.*\.jpeg$|.*\.gif$|.*\.css$|.*\.js$|.*\.json$|.*\.xml$|.*\.txt$|.*\.woff2$|.*\.webp$)/;
+
 export async function middleware(req: NextRequest) {
-  // Get the pathname from the URL
   const { pathname, origin } = req.nextUrl;
+
+  if (SKIPPED_PATHS.test(pathname)) {
+    return NextResponse.next();
+  }
 
   // Extract locale from pathname if it exists
   const pathnameHasLocale = routing.locales.some(
@@ -81,21 +92,5 @@ export async function middleware(req: NextRequest) {
 }
 
 export const config = {
-  matcher: [
-    // all your localized page routes
-    '/:locale(en|es|fr|de|pt|ru|pl)/(trade|faq|blog|admin|terms-of-service|privacy-policy|refund-policy)(/:slug*)?',
-    // root English pages
-    '/trade',
-    '/faq',
-    '/blog/:slug*',
-    '/admin',
-    '/terms-of-service',
-    '/privacy-policy',
-    '/refund-policy',
-    '/',
-    '/:locale(en|es|fr|de|pt|ru|pl)',
-
-    // fallback: any other “real” page (not API, Next internals or assets)
-    '/((?!api|_next/static|_next/image|favicon\\.ico|.*\\.(png|svg|jpg|jpeg|gif|css|js|json|xml|txt|woff2|webp)).*)',
-  ],
+  matcher: ['/:path*'],
 };
