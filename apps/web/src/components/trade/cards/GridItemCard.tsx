@@ -329,6 +329,7 @@ const GridItemCard = ({
             <div className="flex justify-center items-center flex-grow-0 mb-0.5 w-full">
               <div className="relative w-16 h-16">
                 <Image
+                  unoptimized
                   alt={item.displayName}
                   className="object-contain"
                   height={200}
