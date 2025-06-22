@@ -4,6 +4,7 @@ import {
 } from '@api/src/constants/endpoints.constants';
 import { Injectable, InternalServerErrorException } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
+import { Decimal } from '@bloxswaps/database/generated/client/runtime/library';
 
 @Injectable()
 export class UserService {
@@ -38,6 +39,19 @@ export class UserService {
     this.checkForUserFetchError(response);
 
     return await response.json();
+  }
+
+  async incrementUserBalance(userId: string, siteBalanceDifference: Decimal) {
+    return await this.prisma.user.update({
+      where: {
+        id: userId,
+      },
+      data: {
+        siteBalance: {
+          increment: siteBalanceDifference,
+        },
+      },
+    });
   }
 
   async getUserSiteBalance(userId: string) {
