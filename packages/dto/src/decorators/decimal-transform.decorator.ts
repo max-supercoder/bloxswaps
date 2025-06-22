@@ -7,9 +7,7 @@ export const DecimalTransform = () => {
     Type(() => String),
     Transform(
       ({ value }) => {
-        if (value === null || value === undefined) {
-          return null;
-        }
+        if (!value) return null;
         try {
           return new Decimal(value);
         } catch {
