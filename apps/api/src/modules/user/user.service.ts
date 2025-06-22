@@ -5,6 +5,7 @@ import {
 import { Injectable, InternalServerErrorException } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
 import { Decimal } from '@bloxswaps/database/generated/client/runtime/library';
+import { User } from '@bloxswaps/database';
 
 @Injectable()
 export class UserService {
@@ -41,6 +42,17 @@ export class UserService {
     return await response.json();
   }
 
+  async getUserByRobloxUsername(robloxUsername: User['robloxUsername']): Promise<User> {
+    return await this.prisma.user.findFirstOrThrow({
+      where: {
+        robloxUsername: {
+          equals: robloxUsername,
+          mode: 'insensitive',
+        },
+      },
+    });
+  }
+
   async incrementUserBalance(userId: string, siteBalanceDifference: Decimal) {
     return await this.prisma.user.update({
       where: {
@@ -48,10 +60,18 @@ export class UserService {
       },
       data: {
         siteBalance: {
-          increment: siteBalanceDifference,
+          increment: siteBalanceDifference.toDecimalPlaces(2, Decimal.ROUND_HALF_UP),
         },
       },
     });
+  }
+
+  async incrementUserBalanceByRobloxUsername(
+    robloxUsername: User['robloxUsername'],
+    siteBalanceDifference: Decimal
+  ) {
+    const userId = (await this.getUserByRobloxUsername(robloxUsername)).id;
+    return await this.incrementUserBalance(userId, siteBalanceDifference);
   }
 
   async getUserSiteBalance(userId: string) {
