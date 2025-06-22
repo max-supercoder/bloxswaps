@@ -11,5 +11,6 @@ export * from './trade/trade-item-request.dto';
 export * from './trade/trade-item-response.dto';
 export * from './trade/trade-response.dto';
 export * from './trade/trade-bot-response.dto';
+export * from './user/increment-user-balance-request.dto';
 export * from './user/user-response.dto';
 export * from './user/user-balance-response.dto';
