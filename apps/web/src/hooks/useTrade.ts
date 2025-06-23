@@ -1,6 +1,6 @@
 import { CreateTradeDto, TradeBotResponseDto } from '@bloxswaps/dto';
 import { useMutation } from '@tanstack/react-query';
-import { cancelTrade, createTrade } from '../lib/api';
+import { apiService } from '../lib/api';
 export type CreateTradeRequest = InstanceType<typeof CreateTradeDto>;
 
 export function useCreateTrade(
@@ -9,29 +9,21 @@ export function useCreateTrade(
 ) {
   return useMutation({
     mutationFn: async (trade: CreateTradeRequest) => {
-      const data = await createTrade(trade);
+      const data = await apiService.trades.create(trade);
       return data;
     },
-    onSuccess: (data) => {
-      onSuccess(data);
-    },
-    onError: (error) => {
-      onError(error as Error);
-    },
+    onSuccess,
+    onError,
   });
 }
 
 export function useCancelTrade(onSuccess: (data: any) => void, onError: (error: Error) => void) {
   return useMutation({
     mutationFn: async () => {
-      const data = await cancelTrade();
+      const data = await apiService.trades.cancel();
       return data;
     },
-    onSuccess: (data) => {
-      onSuccess(data);
-    },
-    onError: (error) => {
-      onError(error as Error);
-    },
+    onSuccess,
+    onError,
   });
 }
