@@ -79,7 +79,8 @@ const DEFAULT_FILTER: Omit<Filter, 'price' | 'displayedSearchQuery'> & {
   displayedSearchQuery: '',
 };
 
-type ProductsState = {
+// State
+interface ProductsState {
   allItems: InventoryItem[];
   allSendItems: InventoryItem[];
   allReceiveItems: InventoryItem[];
@@ -92,7 +93,10 @@ type ProductsState = {
   };
   selectedSendItems: SelectableItem[];
   selectedReceiveItems: SelectableItem[];
+}
 
+// Actions
+interface ProductsActions {
   setAllItems: (items: InventoryItem[]) => void;
   setAllSendItems: (items: InventoryItem[]) => void;
   setAllReceiveItems: (items: InventoryItem[]) => void;
@@ -110,7 +114,7 @@ type ProductsState = {
   addSendItem: (item: InventoryItem) => void;
   addReceiveItem: (item: InventoryItem) => void;
   resetFilters: () => void;
-};
+}
 
 // Define calculateMaxPrice outside the store creation to be reusable
 const calculateMaxPrice = (items: InventoryItem[]) => {
@@ -127,242 +131,240 @@ const calculateMaxPrice = (items: InventoryItem[]) => {
   return Math.max(1, Math.ceil(highestPriceNumber));
 };
 
-export const useProductsStore = create<ProductsState>((set) => {
-  return {
-    // Initial state
-    allItems: [],
-    allSendItems: [],
-    allReceiveItems: [],
-    sendHighestPrice: 100, // Initial default
-    receiveHighestPrice: 100, // Initial default
-    selectedSendItems: [],
-    selectedReceiveItems: [],
-    filters: {
-      send: {
-        ...DEFAULT_FILTER,
-        price: { ...DEFAULT_FILTER.price, max: 100 }, // Initial max
-        displayedSearchQuery: '',
-      },
-      receive: {
-        ...DEFAULT_FILTER,
-        price: { ...DEFAULT_FILTER.price, max: 100 }, // Initial max
-        displayedSearchQuery: '',
-      },
+export const useProductsStore = create<ProductsState & ProductsActions>((set) => ({
+  // Initial state
+  allItems: [],
+  allSendItems: [],
+  allReceiveItems: [],
+  sendHighestPrice: 100, // Initial default
+  receiveHighestPrice: 100, // Initial default
+  selectedSendItems: [],
+  selectedReceiveItems: [],
+  filters: {
+    send: {
+      ...DEFAULT_FILTER,
+      price: { ...DEFAULT_FILTER.price, max: 100 }, // Initial max
+      displayedSearchQuery: '',
     },
+    receive: {
+      ...DEFAULT_FILTER,
+      price: { ...DEFAULT_FILTER.price, max: 100 }, // Initial max
+      displayedSearchQuery: '',
+    },
+  },
 
-    // Setters
-    setAllItems: (items: InventoryItem[]) => set(() => ({ allItems: items })),
-    setAllReceiveItems: (items: InventoryItem[]) =>
-      set((state) => {
-        const newHighestPrice = calculateMaxPrice(items);
-        return {
-          allReceiveItems: items,
-          receiveHighestPrice: newHighestPrice, // Store the calculated highest price
-          filters: {
-            ...state.filters,
-            receive: {
-              ...state.filters.receive,
-              price: {
-                ...state.filters.receive.price,
-                max: newHighestPrice, // Set initial filter max to overall highest
-              },
+  // Actions
+  setAllItems: (items: InventoryItem[]) => set(() => ({ allItems: items })),
+  setAllReceiveItems: (items: InventoryItem[]) =>
+    set((state) => {
+      const newHighestPrice = calculateMaxPrice(items);
+      return {
+        allReceiveItems: items,
+        receiveHighestPrice: newHighestPrice, // Store the calculated highest price
+        filters: {
+          ...state.filters,
+          receive: {
+            ...state.filters.receive,
+            price: {
+              ...state.filters.receive.price,
+              max: newHighestPrice, // Set initial filter max to overall highest
             },
           },
-        };
-      }),
-    setAllSendItems: (items: InventoryItem[]) =>
-      set((state) => {
-        const newHighestPrice = calculateMaxPrice(items);
-        return {
-          allSendItems: items,
-          sendHighestPrice: newHighestPrice, // Store the calculated highest price
-          filters: {
-            ...state.filters,
-            send: {
-              ...state.filters.send,
-              price: {
-                ...state.filters.send.price,
-                max: newHighestPrice, // Set initial filter max to overall highest
-              },
+        },
+      };
+    }),
+  setAllSendItems: (items: InventoryItem[]) =>
+    set((state) => {
+      const newHighestPrice = calculateMaxPrice(items);
+      return {
+        allSendItems: items,
+        sendHighestPrice: newHighestPrice, // Store the calculated highest price
+        filters: {
+          ...state.filters,
+          send: {
+            ...state.filters.send,
+            price: {
+              ...state.filters.send.price,
+              max: newHighestPrice, // Set initial filter max to overall highest
             },
           },
-        };
-      }),
-    setFilters: (filters: { send: Filter; receive: Filter }) => set(() => ({ filters })),
-    setSelectedSendItems: (items: SelectableItem[]) => set(() => ({ selectedSendItems: items })),
-    setSelectedReceiveItems: (items: SelectableItem[]) =>
-      set(() => ({ selectedReceiveItems: items })),
+        },
+      };
+    }),
+  setFilters: (filters: { send: Filter; receive: Filter }) => set(() => ({ filters })),
+  setSelectedSendItems: (items: SelectableItem[]) => set(() => ({ selectedSendItems: items })),
+  setSelectedReceiveItems: (items: SelectableItem[]) =>
+    set(() => ({ selectedReceiveItems: items })),
 
-    removeItemFromSelectedSendItems: (item) =>
-      set((state) => ({
-        selectedSendItems: state.selectedSendItems.filter((it) => it.id !== item.id),
-      })),
+  removeItemFromSelectedSendItems: (item) =>
+    set((state) => ({
+      selectedSendItems: state.selectedSendItems.filter((it) => it.id !== item.id),
+    })),
 
-    removeItemFromSelectedReceiveItems: (item) =>
-      set((state) => ({
-        selectedReceiveItems: state.selectedReceiveItems.filter((it) => it.id !== item.id),
-      })),
+  removeItemFromSelectedReceiveItems: (item) =>
+    set((state) => ({
+      selectedReceiveItems: state.selectedReceiveItems.filter((it) => it.id !== item.id),
+    })),
 
-    clearSelectedSendItems: () => set(() => ({ selectedSendItems: [] })),
-    clearSelectedReceiveItems: () => set(() => ({ selectedReceiveItems: [] })),
+  clearSelectedSendItems: () => set(() => ({ selectedSendItems: [] })),
+  clearSelectedReceiveItems: () => set(() => ({ selectedReceiveItems: [] })),
 
-    reduceSendItemQuantity: (item) =>
-      set((state) => {
-        const index = state.selectedSendItems.findIndex((itm) => itm.id === item.id);
-        const existingItem = state.selectedSendItems[index];
-        if (index === -1 || !existingItem) return state;
+  reduceSendItemQuantity: (item) =>
+    set((state) => {
+      const index = state.selectedSendItems.findIndex((itm) => itm.id === item.id);
+      const existingItem = state.selectedSendItems[index];
+      if (index === -1 || !existingItem) return state;
 
-        if (existingItem.selectedQuantity > 1) {
-          const newItems = [...state.selectedSendItems];
-          newItems[index] = {
-            ...item,
-            maxQuantity: item.userQuantity,
-            selectedQuantity: existingItem.selectedQuantity - 1,
-          };
-          return { selectedSendItems: newItems };
-        }
-        return {
-          selectedSendItems: state.selectedSendItems.filter((_, i) => i !== index),
-        };
-      }),
-
-    reduceReceiveItemQuantity: (item) =>
-      set((state) => {
-        const index = state.selectedReceiveItems.findIndex((itm) => itm.id === item.id);
-
-        const existingItem = state.selectedReceiveItems[index];
-        if (index === -1 || !existingItem) return state;
-
-        if (existingItem.selectedQuantity > 1) {
-          const newItems = [...state.selectedReceiveItems];
-          newItems[index] = {
-            ...item,
-            selectedQuantity: existingItem.selectedQuantity - 1,
-            maxQuantity: item.availableQuantity,
-          };
-          return { selectedReceiveItems: newItems };
-        }
-
-        return {
-          selectedReceiveItems: state.selectedReceiveItems.filter((_, i) => i !== index),
-        };
-      }),
-
-    increaseSendItemQuantity: (item) =>
-      set((state) => {
-        const index = state.selectedSendItems.findIndex((itm) => itm.id === item.id);
-        const existingItem = state.selectedSendItems[index];
-        // No max quantity check for send items, but should there be an overstock limit?
-        if (index === -1 || !existingItem) return state;
-
-        if (existingItem.selectedQuantity >= existingItem.maxQuantity) {
-          addToast({
-            title: 'Max items reached',
-            description: 'You do not have any more of this item in your inventory',
-            color: 'danger',
-          });
-          return state;
-        }
-        if (existingItem.selectedQuantity >= existingItem.stockLimit) {
-          addToast({
-            title: 'Overstock limit reached',
-            description: `You can only have ${existingItem.stockLimit}x${existingItem.displayName} in your cart`,
-            color: 'danger',
-          });
-          return state;
-        }
+      if (existingItem.selectedQuantity > 1) {
         const newItems = [...state.selectedSendItems];
         newItems[index] = {
           ...item,
-          selectedQuantity: existingItem.selectedQuantity + 1,
           maxQuantity: item.userQuantity,
+          selectedQuantity: existingItem.selectedQuantity - 1,
         };
         return { selectedSendItems: newItems };
-      }),
+      }
+      return {
+        selectedSendItems: state.selectedSendItems.filter((_, i) => i !== index),
+      };
+    }),
 
-    increaseReceiveItemQuantity: (item) => {
-      set((state) => {
-        const index = state.selectedReceiveItems.findIndex((itm) => itm.id === item.id);
-        const existingItem = state.selectedReceiveItems[index];
+  reduceReceiveItemQuantity: (item) =>
+    set((state) => {
+      const index = state.selectedReceiveItems.findIndex((itm) => itm.id === item.id);
 
-        if (
-          index === -1 ||
-          !existingItem ||
-          existingItem.selectedQuantity >= existingItem.maxQuantity
-        )
-          return state;
+      const existingItem = state.selectedReceiveItems[index];
+      if (index === -1 || !existingItem) return state;
 
+      if (existingItem.selectedQuantity > 1) {
         const newItems = [...state.selectedReceiveItems];
         newItems[index] = {
           ...item,
-          // in case the item is a user inventory item, we need to use the quantity from the user inventory
+          selectedQuantity: existingItem.selectedQuantity - 1,
           maxQuantity: item.availableQuantity,
-          selectedQuantity: existingItem.selectedQuantity + 1,
         };
         return { selectedReceiveItems: newItems };
-      });
-    },
+      }
 
-    addSendItem: (item) =>
-      set((state) => {
-        const exists = state.selectedSendItems.some((it) => it.id === item.id);
-        // Prevent adding if item already exists or if the limit of 4 items is reached
-        if (exists || state.selectedSendItems.length >= 4) {
-          addToast({
-            title: 'Max items reached',
-            description: 'You can only have 4 items in per cart',
-            color: 'danger',
-          });
-          return state;
-        }
-        return {
-          selectedSendItems: [
-            ...state.selectedSendItems,
-            { ...item, maxQuantity: item.userQuantity, selectedQuantity: 1 },
-          ],
-        };
-      }),
+      return {
+        selectedReceiveItems: state.selectedReceiveItems.filter((_, i) => i !== index),
+      };
+    }),
 
-    addReceiveItem: (item) =>
-      set((state) => {
-        const exists = state.selectedReceiveItems.some((it) => it.id === item.id);
-        // Prevent adding if item already exists or if the limit of 4 items is reached
-        if (exists || state.selectedReceiveItems.length >= 4) {
-          addToast({
-            title: 'Max items reached',
-            description: 'You can only have 4 items in per cart',
-            color: 'danger',
-          });
-          return state;
-        }
-        return {
-          selectedReceiveItems: [
-            ...state.selectedReceiveItems,
-            { ...item, maxQuantity: item.availableQuantity, selectedQuantity: 1 },
-          ],
-        };
-      }),
+  increaseSendItemQuantity: (item) =>
+    set((state) => {
+      const index = state.selectedSendItems.findIndex((itm) => itm.id === item.id);
+      const existingItem = state.selectedSendItems[index];
+      // No max quantity check for send items, but should there be an overstock limit?
+      if (index === -1 || !existingItem) return state;
 
-    resetFilters: () =>
-      set((state) => ({
-        filters: {
-          send: {
-            ...DEFAULT_FILTER,
-            price: {
-              min: 0,
-              max: state.sendHighestPrice, // Reset max based on current highest price
-            },
-            displayedSearchQuery: '',
+      if (existingItem.selectedQuantity >= existingItem.maxQuantity) {
+        addToast({
+          title: 'Max items reached',
+          description: 'You do not have any more of this item in your inventory',
+          color: 'danger',
+        });
+        return state;
+      }
+      if (existingItem.selectedQuantity >= existingItem.stockLimit) {
+        addToast({
+          title: 'Overstock limit reached',
+          description: `You can only have ${existingItem.stockLimit}x${existingItem.displayName} in your cart`,
+          color: 'danger',
+        });
+        return state;
+      }
+      const newItems = [...state.selectedSendItems];
+      newItems[index] = {
+        ...item,
+        selectedQuantity: existingItem.selectedQuantity + 1,
+        maxQuantity: item.userQuantity,
+      };
+      return { selectedSendItems: newItems };
+    }),
+
+  increaseReceiveItemQuantity: (item) => {
+    set((state) => {
+      const index = state.selectedReceiveItems.findIndex((itm) => itm.id === item.id);
+      const existingItem = state.selectedReceiveItems[index];
+
+      if (
+        index === -1 ||
+        !existingItem ||
+        existingItem.selectedQuantity >= existingItem.maxQuantity
+      )
+        return state;
+
+      const newItems = [...state.selectedReceiveItems];
+      newItems[index] = {
+        ...item,
+        // in case the item is a user inventory item, we need to use the quantity from the user inventory
+        maxQuantity: item.availableQuantity,
+        selectedQuantity: existingItem.selectedQuantity + 1,
+      };
+      return { selectedReceiveItems: newItems };
+    });
+  },
+
+  addSendItem: (item) =>
+    set((state) => {
+      const exists = state.selectedSendItems.some((it) => it.id === item.id);
+      // Prevent adding if item already exists or if the limit of 4 items is reached
+      if (exists || state.selectedSendItems.length >= 4) {
+        addToast({
+          title: 'Max items reached',
+          description: 'You can only have 4 items in per cart',
+          color: 'danger',
+        });
+        return state;
+      }
+      return {
+        selectedSendItems: [
+          ...state.selectedSendItems,
+          { ...item, maxQuantity: item.userQuantity, selectedQuantity: 1 },
+        ],
+      };
+    }),
+
+  addReceiveItem: (item) =>
+    set((state) => {
+      const exists = state.selectedReceiveItems.some((it) => it.id === item.id);
+      // Prevent adding if item already exists or if the limit of 4 items is reached
+      if (exists || state.selectedReceiveItems.length >= 4) {
+        addToast({
+          title: 'Max items reached',
+          description: 'You can only have 4 items in per cart',
+          color: 'danger',
+        });
+        return state;
+      }
+      return {
+        selectedReceiveItems: [
+          ...state.selectedReceiveItems,
+          { ...item, maxQuantity: item.availableQuantity, selectedQuantity: 1 },
+        ],
+      };
+    }),
+
+  resetFilters: () =>
+    set((state) => ({
+      filters: {
+        send: {
+          ...DEFAULT_FILTER,
+          price: {
+            min: 0,
+            max: state.sendHighestPrice, // Reset max based on current highest price
           },
-          receive: {
-            ...DEFAULT_FILTER,
-            price: {
-              min: 0,
-              max: state.receiveHighestPrice, // Reset max based on current highest price
-            },
-            displayedSearchQuery: '',
-          },
+          displayedSearchQuery: '',
         },
-      })),
-  };
-});
+        receive: {
+          ...DEFAULT_FILTER,
+          price: {
+            min: 0,
+            max: state.receiveHighestPrice, // Reset max based on current highest price
+          },
+          displayedSearchQuery: '',
+        },
+      },
+    })),
+}));

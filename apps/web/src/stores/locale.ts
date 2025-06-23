@@ -3,13 +3,16 @@ import { Locale } from '@web/src/i18n/request';
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 
+// State
 interface LocaleState {
   // The user's preferred locale
   preferredLocale: Locale;
   // Whether to persist locale preferences
   persistLocalePreference: boolean;
+}
 
-  // Actions
+// Actions
+interface LocaleActions {
   setPreferredLocale: (locale: Locale) => void;
   getEffectiveLocale: (pathname: string) => Locale;
   isEnglishOnlyRoute: (pathname: string) => boolean;
@@ -17,12 +20,14 @@ interface LocaleState {
   switchToLocale: (locale: Locale, pathname: string) => string;
 }
 
-export const useLocaleStore = create<LocaleState>()(
+export const useLocaleStore = create<LocaleState & LocaleActions>()(
   persist(
     (set, get) => ({
+      // Initial State
       preferredLocale: 'en' as Locale,
       persistLocalePreference: true,
 
+      // Actions
       setPreferredLocale: (locale: Locale) => {
         // Update the store state with an immediate state change
         set({ preferredLocale: locale });
@@ -110,7 +115,7 @@ export const useLocaleStore = create<LocaleState>()(
 );
 
 // Add a selector to prevent unnecessary re-renders
-export const useLocaleSelector = <T>(selector: (state: LocaleState) => T) =>
+export const useLocaleSelector = <T>(selector: (state: LocaleState & LocaleActions) => T) =>
   useLocaleStore(selector);
 
 // Initialize the cookies on client-side when the module is first imported

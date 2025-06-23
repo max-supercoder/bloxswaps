@@ -2,9 +2,12 @@ import { Decimal } from 'decimal.js';
 import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
 import { deleteAuthCookie } from '../app/actions';
-import api, { getUserBalance } from '../lib/api';
+import { apiService } from '../lib/api';
+import { api } from '../lib/api/instance';
 import { fetchRobloxAvatar } from '../utils/roblox';
 import { useInventoryStore } from './inventory';
+
+// State
 interface IUser {
   id: string;
   robloxUsername: string;
@@ -16,24 +19,29 @@ interface IUser {
 }
 
 interface AuthState {
-  isLoginModalOpen: boolean;
-  openLoginModal: () => void;
-  closeLoginModal: () => void;
   user: IUser | null;
-  isLoading: boolean;
   isAuthenticated: boolean;
+  isLoginModalOpen: boolean;
+  isLoading: boolean;
   error: string | null;
   passphrase: string | null;
   isPassphraseLoading: boolean;
   isInitialized: boolean;
+}
+
+// Actions
+interface AuthActions {
+  openLoginModal: () => void;
+  closeLoginModal: () => void;
   getPassphrase: (username: string) => Promise<string>;
   verifyLogin: (username: string) => Promise<boolean>;
   logout: () => Promise<void>;
+  updateBalance: () => Promise<void>;
   setUser: (user: Omit<IUser, 'avatar'> | null) => void;
   clearUser: () => void;
   fetchAvatar: () => Promise<void>;
   setLoading: (isLoading: boolean) => void;
-  setInitialized: (initialized: boolean) => void;
+  setInitialized: (isInitialized: boolean) => void;
   setIdentity: (identity: {
     username: string;
     displayName?: string;
@@ -42,19 +50,23 @@ interface AuthState {
   }) => Promise<boolean>;
 }
 
-export const useAuthStore = create<AuthState>()(
+export const useAuthStore = create<AuthState & AuthActions>()(
   persist(
     (set, get) => ({
-      isLoginModalOpen: false,
-      openLoginModal: () => set({ isLoginModalOpen: true }),
-      closeLoginModal: () => set({ isLoginModalOpen: false }),
+      // Initial State
       user: null,
-      isLoading: true,
       isAuthenticated: false,
+      isLoginModalOpen: false,
+      isLoading: true,
       error: null,
       passphrase: null,
       isPassphraseLoading: false,
       isInitialized: false,
+
+      // Actions
+      openLoginModal: () => set({ isLoginModalOpen: true }),
+      closeLoginModal: () => set({ isLoginModalOpen: false }),
+
       setUser: async (user) => {
         if (user) {
           let avatarUrl = '';
@@ -86,25 +98,17 @@ export const useAuthStore = create<AuthState>()(
         set({ user: null, isAuthenticated: false, passphrase: null });
       },
 
-      setLoading: (isLoading: boolean) => {
-        set({ isLoading });
-      },
-
-      setInitialized: (initialized: boolean) => {
-        set({ isInitialized: initialized });
-      },
+      setLoading: (isLoading: boolean) => set({ isLoading }),
+      setInitialized: (isInitialized: boolean) => set({ isInitialized }),
 
       getPassphrase: async (username: string) => {
+        set({ isPassphraseLoading: true, error: null, passphrase: null });
         try {
-          set({ isPassphraseLoading: true, error: null, passphrase: null });
           const response = await api.post('/auth/passphrase', { username });
-
           const passphraseValue = response.data.data?.passphrase || response.data.passphrase;
-
           if (!passphraseValue) {
             throw new Error('No passphrase received from server');
           }
-
           set({ isPassphraseLoading: false, passphrase: passphraseValue });
           return passphraseValue;
         } catch (error: any) {
@@ -117,13 +121,11 @@ export const useAuthStore = create<AuthState>()(
       },
 
       verifyLogin: async (username: string) => {
+        set({ isLoading: true, error: null });
         try {
-          set({ isLoading: true, error: null });
           const response = await api.post('/auth/login', { username });
-          const balance = await getUserBalance();
-
+          const balance = await apiService.user.getBalance();
           const userData = response.data.data.user || {};
-
           const user: IUser = {
             id: userData.id,
             robloxUsername: username,
@@ -133,29 +135,15 @@ export const useAuthStore = create<AuthState>()(
             siteBalance: balance ?? new Decimal(0),
             avatar: '',
           };
-
-          set({
-            user,
-            isAuthenticated: true,
-            passphrase: null,
-          });
+          set({ user, isAuthenticated: true, passphrase: null });
 
           if (user.robloxUserId) {
             const avatarUrl = await fetchRobloxAvatar(user.robloxUserId);
-            set({
-              user: {
-                ...user,
-                avatar: avatarUrl,
-              },
-            });
+            set({ user: { ...user, avatar: avatarUrl } });
           }
-
           return true;
         } catch (error: any) {
-          set({
-            error: error.message || 'Login verification failed',
-            isAuthenticated: false,
-          });
+          set({ error: error.message || 'Login verification failed', isAuthenticated: false });
           throw error;
         } finally {
           set({ isLoading: false });
@@ -163,15 +151,12 @@ export const useAuthStore = create<AuthState>()(
       },
 
       logout: async () => {
+        set({ isLoading: true, error: null });
         try {
-          set({ isLoading: true, error: null });
           await api.post('/auth/logout');
           useInventoryStore.getState().resetUserState();
           await deleteAuthCookie();
           get().clearUser();
-
-          // Reset session tracking to avoid unnecessary API calls after logout
-          // resetSessionTracking(); // Will uncomment when import works
         } catch (error: any) {
           set({ error: error.response?.data?.message || 'Logout failed' });
         } finally {
@@ -179,21 +164,25 @@ export const useAuthStore = create<AuthState>()(
         }
       },
 
+      updateBalance: async () => {
+        const { user } = get();
+        if (!user) return;
+        try {
+          const balance = await apiService.user.getBalance();
+          set({ user: { ...user, siteBalance: balance } });
+        } catch (error) {
+          console.error('Failed to update balance', error);
+        }
+      },
+
       fetchAvatar: async () => {
         const { user } = get();
         if (!user || !user.robloxUserId) return;
-
+        set({ isLoading: true });
         try {
-          set({ isLoading: true });
-
           const avatarUrl = await fetchRobloxAvatar(user.robloxUserId);
           if (avatarUrl) {
-            set({
-              user: {
-                ...user,
-                avatar: avatarUrl,
-              },
-            });
+            set({ user: { ...user, avatar: avatarUrl } });
           }
         } catch (error) {
           // Silent fail
@@ -209,12 +198,9 @@ export const useAuthStore = create<AuthState>()(
         avatarUrl?: string;
       }) => {
         const { user } = get();
-
         if (!user) return false;
-
         try {
           set({ isLoading: true });
-
           const updatedUser: IUser = {
             ...user,
             robloxUsername: identity.username || user.robloxUsername,
@@ -222,12 +208,7 @@ export const useAuthStore = create<AuthState>()(
             robloxUserId: identity.userId || user.robloxUserId || '',
             avatar: identity.avatarUrl || user.avatar || '',
           };
-
-          set({
-            user: updatedUser,
-            isAuthenticated: true,
-          });
-
+          set({ user: updatedUser, isAuthenticated: true });
           return true;
         } catch (error) {
           return false;
@@ -237,14 +218,9 @@ export const useAuthStore = create<AuthState>()(
       },
     }),
     {
-      name: 'bloxswaps-auth',
-      storage: createJSONStorage(() => localStorage),
-      partialize: (state) => ({
-        user: state.user,
-        isAuthenticated: state.isAuthenticated,
-        // Don't persist isInitialized, isLoading, error, passphrase, etc.
-        // These should reset on each app load
-      }),
+      name: 'auth',
+      storage: createJSONStorage(() => sessionStorage),
+      partialize: (state) => ({ user: state.user, isAuthenticated: state.isAuthenticated }),
     }
   )
 );
