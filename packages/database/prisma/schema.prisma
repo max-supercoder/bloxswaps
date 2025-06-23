@@ -221,11 +221,12 @@ model BotCookie {
 // =========================================
 
 model AffiliateCode {
-  id           Int    @id @default(autoincrement())
-  code         String @unique
-  ownerUser    User   @relation(name: "affiliate_code_owner", fields: [ownerUserId], references: [id])
-  ownerUserId  String @unique @map("owner_user_id")
-  appliedUsers User[] @relation(name: "affiliate_code_applier")
+  id           Int      @id @default(autoincrement())
+  createdAt    DateTime @default(now()) @map("created_at")
+  code         String   @unique
+  ownerUser    User     @relation(name: "affiliate_code_owner", fields: [ownerUserId], references: [id])
+  ownerUserId  String   @unique @map("owner_user_id")
+  appliedUsers User[]   @relation(name: "affiliate_code_applier")
 
   @@map("affiliate_code")
 }
