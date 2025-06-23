@@ -8,7 +8,7 @@ import {
   ModalFooter,
   ModalHeader,
 } from '@heroui/react';
-import { useDeviceType } from '@web/src/hooks/useIsMobile';
+import { useIsMobile } from '@web/src/hooks/useIsMobile';
 import { motion } from 'framer-motion';
 import { ExternalLink, RefreshCw } from 'lucide-react';
 import { useTranslations } from 'next-intl';
@@ -26,7 +26,7 @@ export default function InventoryRequestModal({
   botInfo,
 }: InventoryRequestModalProps) {
   const t = useTranslations();
-  const deviceType = useDeviceType();
+  const isMobile = useIsMobile();
   const botName = useMemo(() => {
     return botInfo?.name || 'BLOXSWAP_BOT';
   }, [botInfo]);
@@ -37,13 +37,19 @@ export default function InventoryRequestModal({
 
   const botProfileLink = useMemo(() => {
     if (!botInfo) return false;
+    if (isMobile) {
+      return `roblox://navigation/profile_card?userId=${botInfo.id}`;
+    }
     return `https://www.roblox.com/users/${botInfo.id}/profile`;
-  }, [botInfo]);
+  }, [botInfo, isMobile]);
 
   const linkCode = useMemo(() => {
     if (!botInfo) return false;
+    if (isMobile) {
+      return `roblox://experiences/start?placeId=142823291&linkCode=${botInfo.linkCode}`;
+    }
     return `https://www.roblox.com/games/142823291/Murder-Mystery-2?privateServerLinkCode=${botInfo.linkCode}#!/game-instances`;
-  }, [botInfo]);
+  }, [botInfo, isMobile]);
 
   const handleJoinLobby = useCallback(() => {
     if (linkCode) {
@@ -75,7 +81,7 @@ export default function InventoryRequestModal({
       isKeyboardDismissDisabled={false}
       isOpen={isOpen}
       placement="center"
-      size={deviceType === 'mobile' ? 'full' : 'lg'}
+      size={isMobile ? 'full' : 'lg'}
       onClose={onClose}
     >
       <ModalContent>
