@@ -6,7 +6,7 @@ import { deleteCookie } from 'cookies-next';
 import { Decimal } from 'decimal.js';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { hasAuthCookie } from '../app/actions';
-import { getSession, getUserBalance } from '../lib/api';
+import { apiService } from '../lib/api';
 
 export function AuthMiddleware({ children }: { children: React.ReactNode }) {
   const {
@@ -48,12 +48,12 @@ export function AuthMiddleware({ children }: { children: React.ReactNode }) {
         return;
       }
 
-      const session = await getSession();
+      const session = await apiService.auth.getSession();
 
       if (session?.user) {
         // Valid session found - mark it and get user balance
         // markValidSession(); // Will uncomment when import works
-        const balance = await getUserBalance();
+        const balance = await apiService.user.getBalance();
         const { user } = session;
 
         const userData = {
@@ -91,16 +91,7 @@ export function AuthMiddleware({ children }: { children: React.ReactNode }) {
       setLoading(false);
       setInitialized(true);
     }
-  }, [
-    setUser,
-    clearUser,
-    currentUser,
-    setLoading,
-    setInitialized,
-    isCheckingSession,
-    isInitialized,
-    isLoading,
-  ]);
+  }, [setUser, clearUser, currentUser, setLoading, setInitialized, isCheckingSession]);
 
   useEffect(() => {
     // Always check session on mount, regardless of stored user state
