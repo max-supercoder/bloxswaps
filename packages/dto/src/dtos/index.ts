@@ -1,3 +1,4 @@
+export * from './affiliate/create-affiliate-code-request.dto';
 export * from './auth/session-response.dto';
 export * from './auth/username.dto';
 export * from './inventory/inventory-item-details-response.dto';
