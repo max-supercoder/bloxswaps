@@ -1,0 +1,18 @@
+export enum TradeRole {
+  GIVE = 'GIVE',
+  RECEIVE = 'RECEIVE',
+}
+
+export enum ItemRarity {
+  UNIQUE = 'UNIQUE',
+  ANCIENT = 'ANCIENT',
+  CHROMA = 'CHROMA',
+  VINTAGE = 'VINTAGE',
+  GODLY = 'GODLY',
+  LEGENDARY = 'LEGENDARY',
+  RARE = 'RARE',
+  UNCOMMON = 'UNCOMMON',
+  COMMON = 'COMMON',
+  CHRISTMAS = 'CHRISTMAS',
+  HALLOWEEN = 'HALLOWEEN',
+}
