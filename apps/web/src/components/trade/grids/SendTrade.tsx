@@ -143,10 +143,20 @@ const LogInView = React.memo(function LogInView() {
 });
 
 // Memoize the ImportCard wrapper to prevent re-creation on render
-const MemoizedImportCard = React.memo(() => <MobileImportCard />);
+const MemoizedImportCard = React.memo(function MemoizedImportCard({
+  onStartInventorySync,
+}: {
+  onStartInventorySync: () => void;
+}) {
+  return <MobileImportCard onClick={onStartInventorySync} />;
+});
 MemoizedImportCard.displayName = 'MemoizedImportCard';
 
-const TradeView = React.memo(function TradeView() {
+const TradeView = React.memo(function TradeView({
+  onStartInventorySync,
+}: {
+  onStartInventorySync: () => void;
+}) {
   // Select the raw source inventories and filters
   const siteInventory = useProductsStore((state) => state.allSendItems);
   const userInventory = useInventoryStore((state) => state.userInventory);
@@ -162,7 +172,10 @@ const TradeView = React.memo(function TradeView() {
   const filteredData = useFilteredItems(sourceInventory, filters.send);
 
   // Memoize the custom first item - only show on desktop
-  const customFirstItem = useMemo(() => <MemoizedImportCard />, []);
+  const customFirstItem = useMemo(
+    () => <MemoizedImportCard onStartInventorySync={onStartInventorySync} />,
+    [onStartInventorySync]
+  );
 
   return (
     <div className="flex-1 pt-2">
@@ -175,7 +188,11 @@ const TradeView = React.memo(function TradeView() {
   );
 });
 
-const SendTrade = function SendTrade() {
+const SendTrade = function SendTrade({
+  onStartInventorySync,
+}: {
+  onStartInventorySync: () => void;
+}) {
   const deviceType = useDeviceType();
   const isMobileOrTablet = deviceType === 'mobile' || deviceType === 'tablet';
   const isAuthenticated = useAuthStore((state) => state.isAuthenticated);
@@ -197,7 +214,7 @@ const SendTrade = function SendTrade() {
           <OfferTradeCard {...offerCardProps} />
         </div>
       )}
-      {isAuthenticated ? <TradeView /> : <LogInView />}
+      {isAuthenticated ? <TradeView onStartInventorySync={onStartInventorySync} /> : <LogInView />}
     </div>
   );
 };

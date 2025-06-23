@@ -7,7 +7,11 @@ import { useTranslations } from 'next-intl';
 import React, { Key, memo, useEffect, useMemo, useRef, useState } from 'react';
 import SearchCard from './cards/SearchCard';
 
-const MobileTradeTabs = () => {
+interface MobileTradeTabsProps {
+  onStartInventorySync: () => void;
+}
+
+const MobileTradeTabs = ({ onStartInventorySync }: MobileTradeTabsProps) => {
   const [selectedTab, setSelectedTab] = useState<Key>('you-offer');
   const { setSendTradeActiveTab, sendTradeActiveTab } = useInventoryStore();
   const scrollContainerRef = useRef<HTMLDivElement>(null);
@@ -83,7 +87,7 @@ const MobileTradeTabs = () => {
         className="relative flex flex-row overflow-hidden flex-1 scroll-smooth"
       >
         <div className="w-full flex-shrink-0 scroll-snap-align-start">
-          <SendTrade />
+          <SendTrade onStartInventorySync={onStartInventorySync} />
         </div>
         <div className="w-full flex-shrink-0 scroll-snap-align-start">
           <ReceiveTrade />
