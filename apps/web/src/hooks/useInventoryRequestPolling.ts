@@ -1,50 +1,17 @@
 import { addToast } from '@heroui/react';
-import { useCallback, useRef } from 'react';
-import { getInventoryRequestById } from '../lib/api';
+import { useCallback, useEffect, useRef } from 'react';
+import { apiService } from '../lib/api';
 import { useInventoryStore } from '../stores/inventory';
 import { useFetchUserInventory } from './useInventory';
 import { InventoryViewMode } from './useSendInventorySync';
 
 export const useInventoryRequestPolling = () => {
-  const { inventoryRequest, setSendTradeActiveTab, setUserInventory, setInventoryRequest } =
-    useInventoryStore();
-  const { refetch } = useFetchUserInventory();
-
+  const store = useInventoryStore();
+  const { fetchUserInventory } = useFetchUserInventory();
   const pollingIntervalRef = useRef<NodeJS.Timeout | null>(null);
 
-  const pollInventoryRequest = useCallback(async () => {
-    if (!inventoryRequest) return;
-
-    try {
-      const response = await getInventoryRequestById(inventoryRequest.inventoryRequest.id);
-
-      if (response.completedAt) {
-        if (pollingIntervalRef.current) {
-          clearInterval(pollingIntervalRef.current);
-          pollingIntervalRef.current = null;
-        }
-
-        addToast({
-          title: 'Inventory request completed',
-          description: 'Your inventory request has been completed',
-          color: 'success',
-        });
-        setSendTradeActiveTab(InventoryViewMode.USER);
-        setInventoryRequest(null);
-        const userInventoryResponseData = await refetch();
-        if (userInventoryResponseData.data) {
-          setUserInventory(userInventoryResponseData.data);
-        }
-      }
-    } catch (error) {
-      console.error('Failed to poll inventory request:', error);
-    }
-  }, [inventoryRequest, setSendTradeActiveTab, refetch, setUserInventory, setInventoryRequest]);
-
-  const startPolling = useCallback(() => {
-    stopPolling();
-    pollingIntervalRef.current = setInterval(pollInventoryRequest, 15000);
-  }, [pollInventoryRequest]);
+  const latestDependencies = useRef({ ...store, fetchUserInventory });
+  latestDependencies.current = { ...store, fetchUserInventory };
 
   const stopPolling = useCallback(() => {
     if (pollingIntervalRef.current) {
@@ -52,6 +19,56 @@ export const useInventoryRequestPolling = () => {
       pollingIntervalRef.current = null;
     }
   }, []);
+
+  const startPolling = useCallback(() => {
+    if (pollingIntervalRef.current) {
+      return;
+    }
+    stopPolling();
+
+    const poll = async () => {
+      const { inventoryRequest, setSendTradeActiveTab, setUserInventory, setInventoryRequest } =
+        latestDependencies.current;
+
+      if (!inventoryRequest?.inventoryRequest.id) {
+        stopPolling();
+        return;
+      }
+
+      try {
+        const response = await apiService.inventory.getRequestById(
+          inventoryRequest.inventoryRequest.id
+        );
+
+        if (response.completedAt) {
+          stopPolling();
+
+          // Clear the request from the store first. This allows UI components
+          // to react accordingly, such as closing the inventory request modal.
+          setInventoryRequest(null);
+
+          addToast({
+            title: 'Inventory request completed',
+            description: 'Your inventory has been updated',
+            color: 'success',
+          });
+          setSendTradeActiveTab(InventoryViewMode.USER);
+          const userInventoryResponseData = await latestDependencies.current.fetchUserInventory();
+          if (userInventoryResponseData.data) {
+            setUserInventory(userInventoryResponseData.data);
+          }
+        }
+      } catch (error) {
+        console.error('Failed to poll inventory request:', error);
+      }
+    };
+
+    pollingIntervalRef.current = setInterval(poll, 15000);
+  }, [stopPolling]);
+
+  useEffect(() => {
+    return stopPolling;
+  }, [stopPolling]);
 
   return { startPolling, stopPolling };
 };
