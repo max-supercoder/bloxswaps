@@ -1,7 +1,7 @@
 import { AuthenticatedSession } from '@api/src/common/types/session.types';
-import { Body, Controller, Post, Session, ValidationPipe } from '@nestjs/common';
+import { Body, Controller, Post, SerializeOptions, Session, ValidationPipe } from '@nestjs/common';
 import { AffiliateService } from './affiliate.service';
-import { CreateAffiliateCodeRequestDto } from '@bloxswaps/dto';
+import { CreateAffiliateCodeRequestDto, AffiliateCodeResponseDto } from '@bloxswaps/dto';
 
 @Controller('affiliate')
 export class AffiliateController {
@@ -13,6 +13,7 @@ export class AffiliateController {
   }
 
   @Post('create-code')
+  @SerializeOptions({ type: AffiliateCodeResponseDto })
   async createAffiliateCode(
     @Body(new ValidationPipe()) args: CreateAffiliateCodeRequestDto,
     @Session() session: AuthenticatedSession

@@ -10,7 +10,7 @@ export class AffiliateService {
       return await this.prisma.affiliateCode.create({
         data: {
           ownerUserId,
-          code,
+          code: code.toLowerCase(),
         },
       });
     } catch {
