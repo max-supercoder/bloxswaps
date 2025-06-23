@@ -43,3 +43,5 @@ sitemap-*.xml
 
 # Sentry Config File
 .sentryclirc
+
+certificates

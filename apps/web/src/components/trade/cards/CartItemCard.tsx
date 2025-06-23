@@ -1,11 +1,11 @@
 'use client';
 
 import fallbackImage from '@web/public/images/fallbackItemImage.png';
-import { ItemRarity } from '@web/src/@types/api.responses';
 import CoinIcon from '@web/src/components/ui/icons/CoinIcon';
 import { abbreviatePrice } from '@web/src/lib/utils';
 import { SelectableItem, useProductsStore } from '@web/src/stores/products';
 import { useTradeStore } from '@web/src/stores/trade';
+import { ItemRarity } from '@web/src/utils/constants';
 import Decimal from 'decimal.js';
 import { useTranslations } from 'next-intl';
 import Image from 'next/image';

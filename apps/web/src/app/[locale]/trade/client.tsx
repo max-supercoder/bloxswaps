@@ -10,7 +10,8 @@ import TradeTabs from '@web/src/components/trade/MobileTradeTabs';
 import CartModal from '@web/src/components/trade/modals/CartModal';
 import JoinTradeLobbyModal from '@web/src/components/trade/modals/JoinTradeLobbyModal';
 import ViewTradeModal from '@web/src/components/trade/modals/ViewTradeModal';
-import { useFetchUserInventory } from '@web/src/hooks/useInventory';
+import { useActiveInventoryRequestQuery } from '@web/src/hooks/useActiveInventoryRequestQuery';
+import { useActiveTradeQuery } from '@web/src/hooks/useActiveTradeQuery';
 import { useInventoryRequestPolling } from '@web/src/hooks/useInventoryRequestPolling';
 import { useDeviceType } from '@web/src/hooks/useIsMobile';
 import { useCancelTrade, useCreateTrade } from '@web/src/hooks/useTrade';
@@ -21,18 +22,23 @@ import { useProductsStore } from '@web/src/stores/products';
 import { useTradeStore } from '@web/src/stores/trade';
 import { isAxiosError } from 'axios';
 import { useTranslations } from 'next-intl';
-import { useCallback, useEffect } from 'react';
+import { useEffect } from 'react';
 
 interface ClientProps {
   items: InventoryItem[];
+  userInventory: InventoryItem[];
 }
 
 export default function Client(props: ClientProps) {
-  const { items } = props;
+  const { items, userInventory: initialUserInventory } = props;
   const t = useTranslations();
 
   const { setSiteInventory, setUserInventory } = useInventoryStore();
   const { startPolling: startTradePolling } = useTradePolling();
+  const { startPolling: startInventoryRequestPolling } = useInventoryRequestPolling();
+
+  useActiveInventoryRequestQuery();
+
   useEffect(() => {
     setSiteInventory(items);
   }, [items, setSiteInventory]);
@@ -72,40 +78,19 @@ export default function Client(props: ClientProps) {
   } = useDisclosure();
 
   const { isAuthenticated, openLoginModal } = useAuthStore();
-  const { startPolling } = useInventoryRequestPolling();
   const { selectedReceiveItems, selectedSendItems } = useProductsStore();
-  const { setActiveBot, activeTrade, fetchActiveTrade, setActiveTrade, parseTradeItems } =
-    useTradeStore();
+  const { activeTrade, setActiveTrade, setActiveBot } = useTradeStore();
+
+  useActiveTradeQuery();
 
   const deviceType = useDeviceType();
   const isMobileOrTablet = deviceType === 'mobile' || deviceType === 'tablet';
   const isDesktop = deviceType === 'desktop';
 
   //Fetch the user inventory on component mount
-  const { data: userInventory } = useFetchUserInventory();
   useEffect(() => {
-    if (userInventory) {
-      setUserInventory(userInventory);
-    }
-    // Only depends on userInventory and setter now
-  }, [userInventory]);
-
-  const initializePolling = useCallback(async () => {
-    await fetchActiveTrade();
-    startPolling();
-    startTradePolling();
-  }, [fetchActiveTrade, startPolling, startTradePolling]);
-  // Fetch active trade on component mount
-  useEffect(() => {
-    const initializeActiveTrade = () => {
-      if (isAuthenticated) {
-        initializePolling();
-      }
-    };
-
-    initializeActiveTrade();
-    // adding the initializeActiveTrade function to the dependency array causes an infinite loop therefore it is not included
-  }, [isAuthenticated]);
+    setUserInventory(initialUserInventory);
+  }, [initialUserInventory, setUserInventory]);
 
   const { mutate: createTrade, isLoading: isCreateTradeLoading } = useCreateTrade(
     async (responseData) => {
@@ -115,12 +100,9 @@ export default function Client(props: ClientProps) {
         description: t('PAGES.TRADE.CREATE.SUCCESS.DESCRIPTION'),
         color: 'success',
       });
-      setActiveTrade({
-        ...responseData,
-        items: parseTradeItems(responseData.trade.items),
-      });
+      setActiveTrade(responseData);
       setActiveBot(responseData.bot);
-
+      startTradePolling();
       onJoinTradeLobbyModalOpen();
     },
     (error) => {
@@ -198,7 +180,7 @@ export default function Client(props: ClientProps) {
       {isMobileOrTablet && (
         // Mobile/Tablet View
         <div className="h-full flex flex-col gap-2 relative lg:hidden">
-          <TradeTabs />
+          <TradeTabs onStartInventorySync={startInventoryRequestPolling} />
           {!activeTrade && <MobileStartTradeButton openCartModal={onCartModalOpen} />}
           {isCartModalOpen && (
             <CartModal
@@ -231,7 +213,7 @@ export default function Client(props: ClientProps) {
       {isDesktop && (
         // Desktop View
         <div className="grid grid-cols-[1fr_260px_1fr] gap-5 justify-center h-full px-4">
-          <SendTrade />
+          <SendTrade onStartInventorySync={startInventoryRequestPolling} />
           <MidFilters
             cancelTradeLoading={isCancelTradeLoading}
             startTradeLoading={isCreateTradeLoading}

@@ -1,14 +1,19 @@
 import { InventoryRequestBotResponseDto } from '@bloxswaps/dto';
 import { InventoryItem } from '@web/src/@types/api.responses';
 import { create } from 'zustand';
-import { persist } from 'zustand/middleware';
+import { createJSONStorage, persist } from 'zustand/middleware';
 import { InventoryViewMode } from '../hooks/useSendInventorySync';
 
-interface InventoryStore {
+// State
+interface InventoryState {
   siteInventory: InventoryItem[];
   userInventory: InventoryItem[];
   sendTradeActiveTab: InventoryViewMode;
   inventoryRequest: InventoryRequestBotResponseDto | null;
+}
+
+// Actions
+interface InventoryActions {
   setInventoryRequest: (request: InventoryRequestBotResponseDto | null) => void;
   setSiteInventory: (inventory: InventoryItem[]) => void;
   setUserInventory: (inventory: InventoryItem[]) => void;
@@ -16,27 +21,31 @@ interface InventoryStore {
   resetUserState: () => void;
 }
 
-export const useInventoryStore = create<InventoryStore>()(
+export const useInventoryStore = create<InventoryState & InventoryActions>()(
   persist(
     (set) => ({
+      // Initial State
       siteInventory: [],
       userInventory: [],
       sendTradeActiveTab: InventoryViewMode.SITE,
       inventoryRequest: null,
-      setInventoryRequest: (request: InventoryRequestBotResponseDto | null) =>
-        set({ inventoryRequest: request }),
-      setSiteInventory: (inventory: InventoryItem[]) => set({ siteInventory: inventory }),
-      setUserInventory: (inventory: InventoryItem[]) => set({ userInventory: inventory }),
-      setSendTradeActiveTab: (tab: InventoryViewMode) => set({ sendTradeActiveTab: tab }),
-      // reset user settings and inventory for when the user logs out
+
+      // Actions
+      setInventoryRequest: (request) => set({ inventoryRequest: request }),
+      setSiteInventory: (inventory) => set({ siteInventory: inventory }),
+      setUserInventory: (inventory) => set({ userInventory: inventory }),
+      setSendTradeActiveTab: (tab) => set({ sendTradeActiveTab: tab }),
       resetUserState: () =>
         set({
           userInventory: [],
           sendTradeActiveTab: InventoryViewMode.SITE,
+          inventoryRequest: null,
         }),
     }),
     {
       name: 'inventory',
+      storage: createJSONStorage(() => localStorage),
+      partialize: (state) => ({ sendTradeActiveTab: state.sendTradeActiveTab }),
     }
   )
 );

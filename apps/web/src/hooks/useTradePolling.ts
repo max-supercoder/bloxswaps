@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef } from 'react';
 import { getItems, hasAuthCookie } from '../app/actions';
-import { getSession, getTrade, getUserBalance } from '../lib/api';
+import { apiService } from '../lib/api';
 import { useAuthStore } from '../stores/auth';
 import { useInventoryStore } from '../stores/inventory';
 import { useProductsStore } from '../stores/products';
@@ -22,7 +22,7 @@ export const useTradePolling = () => {
   const { setUserInventory } = useInventoryStore();
   const { clearSelectedSendItems, clearSelectedReceiveItems, setAllReceiveItems, setAllItems } =
     useProductsStore();
-  const { refetch: refetchUserInventory } = useFetchUserInventory(); // Renamed for clarity
+  const { fetchUserInventory } = useFetchUserInventory(); // Renamed for clarity
   const { activeTrade, setActiveTrade, setActiveBot } = useTradeStore();
   const { setUser } = useAuthStore();
 
@@ -39,7 +39,7 @@ export const useTradePolling = () => {
   const updateInventories = useCallback(async () => {
     try {
       // Fetch user inventory first
-      const userInventoryPromise = refetchUserInventory();
+      const userInventoryPromise = fetchUserInventory();
       // Fetch site inventory concurrently
       const siteInventoryPromise = getItems();
 
@@ -64,7 +64,7 @@ export const useTradePolling = () => {
     } catch (error) {
       console.error('Failed to update inventories:', error);
     }
-  }, [refetchUserInventory, setUserInventory, setAllItems, setAllReceiveItems]);
+  }, [fetchUserInventory, setUserInventory, setAllItems, setAllReceiveItems]);
 
   // Function to update user balance - memoized
   const updateUserBalance = useCallback(async () => {
@@ -72,8 +72,8 @@ export const useTradePolling = () => {
       // Parallel fetch
       const hasCookie = await hasAuthCookie();
       const [sessionData, userBalance] = await Promise.all([
-        hasCookie ? getSession() : Promise.resolve(null),
-        getUserBalance(),
+        hasCookie ? apiService.auth.getSession() : Promise.resolve(null),
+        apiService.user.getBalance(),
       ]);
 
       if (sessionData?.user && userBalance !== undefined) {
@@ -148,7 +148,7 @@ export const useTradePolling = () => {
     // console.log(`Polling trade status for ID: ${tradeId}`); // Uncomment for debugging
 
     try {
-      const tradeData = await getTrade(activeTrade.trade.id);
+      const tradeData = await apiService.trades.getById(activeTrade.trade.id);
 
       if (!tradeData) {
         console.error(`Trade data not found for tradeId: ${activeTrade.trade.id}.`);
@@ -193,7 +193,7 @@ export const useTradePolling = () => {
     if (activeTrade) {
       // console.log(`Starting trade polling for ID: ${tradeId} with interval: ${pollingInterval}ms`); // Debugging
       // Initial poll check immediately
-      pollTradeStatus();
+      // pollTradeStatus();
 
       // Set up interval polling
       pollingIntervalRef.current = setInterval(pollTradeStatus, pollingInterval);

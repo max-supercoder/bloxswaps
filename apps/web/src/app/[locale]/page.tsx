@@ -3,6 +3,7 @@ import Client from '@web/src/app/[locale]/client';
 import { getSession } from '@web/src/app/actions';
 import { routing } from '@web/src/i18n/routing';
 import generateSEO from '@web/src/utils/seo';
+import { isAxiosError } from 'axios';
 import { Metadata } from 'next';
 import { getTranslations } from 'next-intl/server';
 import { redirect } from 'next/navigation';
@@ -75,14 +76,22 @@ export const generateMetadata = async ({ params }: PageProps): Promise<Metadata>
 
 const Index = async ({ params }: PageProps) => {
   const { locale } = await params;
-  try {
-    const session = await getSession();
+  let session;
 
-    if (session.user) {
-      redirect(`/${locale === 'en' ? '' : `${locale}/`}trade`);
-    }
+  try {
+    session = await getSession();
   } catch (error) {
-    console.error('Error fetching session:', error);
+    if (isAxiosError(error)) {
+      if (error.response?.status === 403) {
+        session = null;
+      } else {
+        throw error;
+      }
+    }
+  }
+
+  if (session && session.user) {
+    redirect(`/${locale === 'en' ? '' : `${locale}/`}trade`);
   }
 
   return <Client />;

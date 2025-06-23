@@ -1,4 +1,4 @@
-import { ItemRarity } from '@web/src/@types/api.responses';
+import { ItemRarity } from '@web/src/utils/constants';
 
 /**
  * This file contains old styles for item cards.
