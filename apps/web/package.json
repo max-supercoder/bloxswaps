@@ -4,9 +4,11 @@
   "private": true,
   "scripts": {
     "dev": "next dev  --turbopack",
+    "dev:https": "cross-env NODE_ENV=development node server.js",
     "postinstall": "cd ../../packages/database && pnpm run db:generate",
     "build": "cd ../../packages/database && pnpm run db:generate && cd ../../apps/web && next build",
     "start": "next start",
+    "start:https": "cross-env NODE_ENV=production node server.js",
     "lint": "next lint",
     "lint:fix": "next lint --fix",
     "lint:strict": "eslint --max-warnings=0 src",
