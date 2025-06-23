@@ -105,16 +105,19 @@ model Session {
 }
 
 model User {
-  id                String             @id @default(cuid())
-  createdAt         DateTime           @default(now()) @map("created_at")
-  robloxUserId      String             @unique @map("roblox_user_id")
-  robloxUsername    String             @unique @map("roblox_username")
-  robloxDisplayName String             @map("roblox_display_name")
-  siteBalance       Decimal            @default(0) @map("site_balance") @db.Decimal(1000, 2)
-  roles             Role[]             @default([])
-  Trade             Trade[]
-  UserInventory     UserInventory[]
-  InventoryRequest  InventoryRequest[]
+  id                     String             @id @default(cuid())
+  createdAt              DateTime           @default(now()) @map("created_at")
+  robloxUserId           String             @unique @map("roblox_user_id")
+  robloxUsername         String             @unique @map("roblox_username")
+  robloxDisplayName      String             @map("roblox_display_name")
+  siteBalance            Decimal            @default(0) @map("site_balance") @db.Decimal(1000, 2)
+  roles                  Role[]             @default([])
+  appliedAffiliateCodeId Int?               @map("applied_affiliate_code_id")
+  appliedAffiliateCode   AffiliateCode?     @relation(name: "affiliate_code_applier", fields: [appliedAffiliateCodeId], references: [id])
+  ownedAffiliateCode     AffiliateCode?     @relation(name: "affiliate_code_owner")
+  trades                 Trade[]
+  userInventories        UserInventory[]
+  inventoryRequests      InventoryRequest[]
 
   @@map("user")
 }
@@ -168,7 +171,7 @@ model ItemDetails {
   botInventories    BotInventory[]
   tradeItems        TradeItem[]
   prices            Price[]
-  UserInventory     UserInventory[]
+  userInventories   UserInventory[]
 
   @@map("item_details")
 }
@@ -211,4 +214,18 @@ model BotCookie {
   bot    Bot    @relation(fields: [botId], references: [id])
 
   @@map("bot_cookie")
+}
+
+// =========================================
+// Affiliate models
+// =========================================
+
+model AffiliateCode {
+  id           Int    @id @default(autoincrement())
+  code         String @unique
+  ownerUser    User   @relation(name: "affiliate_code_owner", fields: [ownerUserId], references: [id])
+  ownerUserId  String @unique @map("owner_user_id")
+  appliedUsers User[] @relation(name: "affiliate_code_applier")
+
+  @@map("affiliate_code")
 }
