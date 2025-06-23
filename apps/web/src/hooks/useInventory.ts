@@ -1,28 +1,30 @@
 import { InventoryRequestBotResponseDto } from '@bloxswaps/dto';
 import { useMutation, useQuery } from '@tanstack/react-query';
-import { getInventoryRequest, getUserInventory, makeInventoryRequest } from '../lib/api';
-import { useAuthStore } from '../stores/auth';
+import { apiService } from '../lib/api';
+import { useInventoryStore } from '../stores/inventory';
 
 export function useFetchUserInventory() {
-  const isQueryEnabled = useAuthStore((state) => state.isAuthenticated && !state.isLoading);
+  const { setUserInventory } = useInventoryStore();
 
-  return useQuery({
-    queryKey: ['userInventory'],
+  const {
+    refetch,
+    isFetching,
+    data: userInventory,
+  } = useQuery({
+    queryKey: ['user-inventory'],
     queryFn: async () => {
-      try {
-        const fetchedUserInventory = await getUserInventory();
-        if (!fetchedUserInventory) {
-          return [];
-        }
-        return fetchedUserInventory;
-      } catch (error) {
-        throw new Error((error as Error).message || 'Failed to fetch user inventory');
-      }
+      const fetchedUserInventory = await apiService.inventory.get();
+      setUserInventory(fetchedUserInventory);
+      return fetchedUserInventory;
     },
-    enabled: isQueryEnabled,
-    retry: 1,
-    refetchOnWindowFocus: false,
+    enabled: false,
   });
+
+  return {
+    fetchUserInventory: refetch,
+    isFetching,
+    userInventory,
+  };
 }
 
 export function useMakeInventoryRequest(
@@ -31,7 +33,7 @@ export function useMakeInventoryRequest(
 ) {
   return useMutation<InventoryRequestBotResponseDto, Error, void>({
     mutationFn: async () => {
-      const success = await makeInventoryRequest();
+      const success = await apiService.inventory.request();
       return success;
     },
     onSuccess: (data) => {
@@ -41,19 +43,5 @@ export function useMakeInventoryRequest(
       onError(error as Error);
     },
     retry: 1,
-  });
-}
-
-export function useGetInventoryRequest() {
-  const isQueryEnabled = useAuthStore((state) => state.isAuthenticated && !state.isLoading);
-  return useQuery({
-    queryKey: ['inventoryRequest'],
-    queryFn: async () => {
-      const fetchedInventoryRequest = await getInventoryRequest();
-      return fetchedInventoryRequest;
-    },
-    enabled: isQueryEnabled,
-    retry: 1,
-    refetchOnWindowFocus: false,
   });
 }

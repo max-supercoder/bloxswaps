@@ -26,36 +26,21 @@ async function serverApiAxios() {
 }
 
 export async function getItems(): Promise<InventoryItem[]> {
-  try {
-    const serverApi = await serverApiAxios();
-    const { data } = await serverApi.get<ItemResponseApiResponse>('items');
-    return data.data;
-  } catch (error) {
-    console.error('Error fetching items:', error);
-    throw error;
-  }
+  const serverApi = await serverApiAxios();
+  const { data } = await serverApi.get<ItemResponseApiResponse>('items');
+  return data.data;
 }
 
 export async function getUserItems(): Promise<InventoryItem[]> {
-  try {
-    const serverApi = await serverApiAxios();
-    const { data } = await serverApi.get<UserInventoryApiResponse>('inventory');
-    return data.data;
-  } catch (error) {
-    console.error('Error fetching user items:', error);
-    throw error;
-  }
+  const serverApi = await serverApiAxios();
+  const { data } = await serverApi.get<UserInventoryApiResponse>('inventory');
+  return data.data;
 }
 
 export async function getSession() {
-  try {
-    const serverApi = await serverApiAxios();
-    const { data } = await serverApi.get<SessionApiResponse>('auth/session');
-    return data.data;
-  } catch (error) {
-    console.error('Error fetching session:', error);
-    throw error;
-  }
+  const serverApi = await serverApiAxios();
+  const { data } = await serverApi.get<SessionApiResponse>('auth/session');
+  return data.data;
 }
 
 export async function deleteAuthCookie() {

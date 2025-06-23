@@ -1,7 +1,9 @@
+import { InventoryItem } from '@web/src/@types/api.responses';
 import Client from '@web/src/app/[locale]/trade/client';
-import { getItems } from '@web/src/app/actions';
+import { getItems, getUserItems } from '@web/src/app/actions';
 import ErrorDisplay from '@web/src/components/ui/common/ErrorDisplay';
 import generateSEO from '@web/src/utils/seo';
+import { isAxiosError } from 'axios';
 import { getTranslations } from 'next-intl/server';
 
 export const generateMetadata = async () => {
@@ -21,10 +23,23 @@ export const revalidate = 5;
 
 const Index = async () => {
   const t = await getTranslations();
+  let userInventory: InventoryItem[] = [];
+
+  try {
+    userInventory = await getUserItems();
+  } catch (e) {
+    if (isAxiosError(e)) {
+      if (e.response?.status === 403) {
+        userInventory = [];
+      } else {
+        throw e;
+      }
+    }
+  }
   try {
     const items = await getItems();
 
-    return <Client items={items} />;
+    return <Client items={items} userInventory={userInventory} />;
   } catch (error: any) {
     console.error('Error fetching items:', error); // Log the full error server-side
 

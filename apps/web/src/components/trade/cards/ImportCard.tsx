@@ -4,11 +4,10 @@ import RightTradeMascot from '@web/public/images/receive-trade-bg.png';
 import InventoryRequestModal from '@web/src/components/trade/modals/InventoryRequestModal';
 import RobloxImport from '@web/src/components/ui/icons/svgs/import.svg';
 import { useMakeInventoryRequest } from '@web/src/hooks/useInventory';
-import { useInventoryRequestPolling } from '@web/src/hooks/useInventoryRequestPolling';
 import { useInventoryStore } from '@web/src/stores/inventory';
 import { isAxiosError } from 'axios';
 import Image from 'next/image';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 // eslint-disable-next-line unused-imports/no-unused-imports
 import { BotResponseDto } from '@bloxswaps/dto/dist/dtos/bot/bot-response.dto';
 import { useTranslations } from 'next-intl';
@@ -26,9 +25,16 @@ interface IMobileImportCard {
 export default function MobileImportCard({ onClick }: IMobileImportCard) {
   const t = useTranslations();
   const [isModalOpen, setIsModalOpen] = useState(false);
-  const { setInventoryRequest } = useInventoryStore();
+  const { inventoryRequest, setInventoryRequest } = useInventoryStore();
   const [botInfo, setBotInfo] = useState<BotResponseDto | null>(null);
-  const { startPolling } = useInventoryRequestPolling();
+
+  useEffect(() => {
+    // This effect ensures that if the inventory request is cleared from the global state
+    // (e.g., upon completion or cancellation), the modal will close automatically.
+    if (!inventoryRequest && isModalOpen) {
+      setIsModalOpen(false);
+    }
+  }, [inventoryRequest, isModalOpen]);
 
   const { mutate: makeInventoryRequest, isLoading } = useMakeInventoryRequest(
     (data) => {
@@ -36,7 +42,9 @@ export default function MobileImportCard({ onClick }: IMobileImportCard) {
       setIsModalOpen(true);
       setBotInfo(data.bot);
       setInventoryRequest(data);
-      startPolling();
+      if (onClick) {
+        onClick();
+      }
     },
     (error) => {
       addToast({
@@ -50,11 +58,6 @@ export default function MobileImportCard({ onClick }: IMobileImportCard) {
   const handleClick = () => {
     // Make the inventory request first
     makeInventoryRequest();
-
-    // Call the onClick prop if provided
-    if (onClick) {
-      onClick();
-    }
   };
 
   const handleCloseModal = (isRefresh?: boolean) => {

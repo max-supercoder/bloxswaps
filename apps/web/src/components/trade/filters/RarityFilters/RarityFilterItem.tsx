@@ -1,5 +1,5 @@
 import { Checkbox } from '@heroui/react';
-import { ItemRarity } from '@web/src/@types/api.responses';
+import { ItemRarity } from '@web/src/utils/constants';
 
 export default function RarityFilterItem({
   name,

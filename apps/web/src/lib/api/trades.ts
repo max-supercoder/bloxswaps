@@ -1,0 +1,26 @@
+import {
+  ActiveTradeApiResponse,
+  CreateTradeApiResponse,
+  TradePollApiResponse,
+} from '../../@types/api.responses';
+import { CreateTradeRequest } from '../../hooks/useTrade';
+import { api } from './instance';
+
+export const trades = {
+  getActive: async () => {
+    const response = await api.get<ActiveTradeApiResponse>('/trades');
+    return response.data.data;
+  },
+  getById: async (tradeId: string) => {
+    const response = await api.get<TradePollApiResponse>(`/trades/${tradeId}`);
+    return response.data.data;
+  },
+  create: async (trade: CreateTradeRequest) => {
+    const response = await api.post<CreateTradeApiResponse>('/trades', trade);
+    return response.data.data;
+  },
+  cancel: async () => {
+    const response = await api.delete(`/trades`);
+    return response.data.data;
+  },
+};

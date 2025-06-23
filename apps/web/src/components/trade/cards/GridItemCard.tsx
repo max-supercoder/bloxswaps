@@ -1,10 +1,11 @@
 import { Button } from '@heroui/react';
 import fallbackImage from '@web/public/images/fallbackItemImage.png';
-import { InventoryItem, ItemRarity } from '@web/src/@types/api.responses';
+import { InventoryItem } from '@web/src/@types/api.responses';
 import CoinIcon from '@web/src/components/ui/icons/CoinIcon';
 import { abbreviatePrice } from '@web/src/lib/utils';
 import { useProductsStore } from '@web/src/stores/products';
 import { useTradeStore } from '@web/src/stores/trade';
+import { ItemRarity } from '@web/src/utils/constants';
 import Decimal from 'decimal.js';
 import { AlertOctagonIcon, MinusIcon, PlusIcon } from 'lucide-react';
 import { useTranslations } from 'next-intl';
