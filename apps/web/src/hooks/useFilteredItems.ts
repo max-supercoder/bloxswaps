@@ -1,5 +1,6 @@
-import { InventoryItem, ItemRarity } from '@web/src/@types/api.responses';
+import { InventoryItem } from '@web/src/@types/api.responses';
 import { SortOption } from '@web/src/stores/products';
+import { ItemRarity } from '@web/src/utils/constants';
 import { useMemo } from 'react';
 
 // Define the type for the filter arguments, mirroring the unexported Filter interface
