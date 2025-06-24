@@ -12,7 +12,7 @@ import {
 import { useAuthStore } from '@web/src/stores/auth';
 import Decimal from 'decimal.js';
 import { AnimatePresence, motion } from 'framer-motion';
-import { ChevronDown, LogOut, User } from 'lucide-react';
+import { ChevronDown, LogOut, Shield, User } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useCallback, useEffect, useMemo } from 'react';
 import { SiRoblox } from 'react-icons/si';
@@ -252,6 +252,17 @@ export default function UserSection() {
                           <User className="h-3.5 w-3.5" />
                           <span>{t('VIEW_ROBLOX_PROFILE')}</span>
                         </Button>
+
+                        {user?.roles.includes('ADMIN') && (
+                          <Button
+                            as="a"
+                            className="flex items-center justify-start gap-2 text-amber-400 hover:text-amber-300 text-xs py-1.5 transition-colors hover:bg-gray-800 w-full"
+                            href="/admin"
+                          >
+                            <Shield className="h-3.5 w-3.5" />
+                            <span>Admin Panel</span>
+                          </Button>
+                        )}
 
                         {/* Logout option */}
                         <Button

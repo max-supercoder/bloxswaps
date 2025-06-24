@@ -1,4 +1,4 @@
-import { Button } from '@heroui/react';
+import { Button, cn } from '@heroui/react';
 import { motion } from 'framer-motion';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 
@@ -31,6 +31,7 @@ interface SidebarItemProps {
   label: string;
   isActive: boolean;
   collapsed: boolean;
+  disabled?: boolean;
   onClick: () => void;
 }
 
@@ -39,6 +40,7 @@ interface SidebarProps {
     key: string;
     label: string;
     icon: React.ReactNode;
+    disabled?: boolean;
   }>;
   activeTab: string;
   collapsed: boolean;
@@ -46,13 +48,15 @@ interface SidebarProps {
   onToggleCollapse: () => void;
 }
 
-const SidebarItem = ({ icon, label, isActive, collapsed, onClick }: SidebarItemProps) => (
+const SidebarItem = ({ icon, label, isActive, collapsed, disabled, onClick }: SidebarItemProps) => (
   <motion.div
-    className={`
-      flex items-center cursor-pointer p-3 my-1 rounded-md overflow-hidden whitespace-nowrap relative
-      ${isActive ? 'bg-gradient-to-r from-accent/20 to-accent/5 shadow-sm' : 'hover:bg-[#101010]'}
-    `}
-    onClick={onClick}
+    className={cn(
+      'flex items-center cursor-pointer p-3 my-1 rounded-md overflow-hidden whitespace-nowrap relative',
+      isActive && 'bg-gradient-to-r from-accent/20 to-accent/5 shadow-sm',
+      disabled && 'opacity-50 cursor-not-allowed',
+      !disabled && 'hover:bg-[#101010] cursor-pointer'
+    )}
+    onClick={disabled ? undefined : onClick}
   >
     {isActive && (
       <motion.div
@@ -114,6 +118,7 @@ export default function Sidebar({
             <SidebarItem
               key={item.key}
               collapsed={collapsed}
+              disabled={item.disabled}
               icon={item.icon}
               isActive={activeTab === item.key}
               label={item.label}

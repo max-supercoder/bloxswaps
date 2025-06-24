@@ -1,0 +1,210 @@
+import { BarChart2, Settings, User } from 'lucide-react';
+import { createElement } from 'react';
+import { MainTab, NavigationItem, SystemTab, TabItem, TradeTab, UserTab } from './types';
+
+// Navigation configuration
+export const MAIN_NAVIGATION_ITEMS: NavigationItem[] = [
+  {
+    key: MainTab.TRADES,
+    label: 'Trades',
+    icon: createElement(BarChart2, { size: 20 }),
+    disabled: true,
+  },
+  {
+    key: MainTab.USERS,
+    label: 'Users',
+    icon: createElement(User, { size: 20 }),
+  },
+  {
+    key: MainTab.SYSTEM,
+    label: 'System',
+    icon: createElement(Settings, { size: 20 }),
+    disabled: true,
+  },
+];
+
+// Tab configuration
+export const TRADE_TAB_ITEMS: TabItem[] = [
+  {
+    key: TradeTab.RECENT,
+    title: 'Recent Trades',
+  },
+  {
+    key: TradeTab.USER,
+    title: 'User Trades',
+  },
+];
+
+export const USER_TAB_ITEMS: TabItem[] = [
+  {
+    key: UserTab.BALANCE,
+    title: 'Balance Management',
+  },
+  {
+    key: UserTab.USER_TRADES,
+    title: 'User Trades',
+    disabled: true,
+  },
+  {
+    key: UserTab.ACTIONS,
+    title: 'User Actions',
+    disabled: true,
+  },
+];
+
+export const SYSTEM_TAB_ITEMS: TabItem[] = [
+  {
+    key: SystemTab.BOT,
+    title: 'Bot Management',
+  },
+];
+
+// Tab descriptions
+export const TAB_DESCRIPTIONS: Record<MainTab, string> = {
+  [MainTab.TRADES]: 'Manage and view trade activity on the platform',
+  [MainTab.USERS]: 'Find users and manage their account details',
+  [MainTab.SYSTEM]: 'Control bot settings and system operations',
+};
+
+// API endpoints (now handled by the admin API service)
+export const ADMIN_API_ENDPOINTS = {
+  RECENT_TRADES: '/admin/recent-trades',
+  USER_TRADES: '/admin/user-trades',
+  FIND_USER: '/admin/user',
+  ADJUST_BALANCE: '/admin/adjust-balance',
+  TOGGLE_TRADING: '/admin/toggle-trading',
+  RESTART_BOT: '/admin/restart-bot',
+} as const;
+
+// Default values
+export const DEFAULT_VALUES = {
+  ACTIVE_MAIN_TAB: MainTab.USERS,
+  ACTIVE_TRADE_TAB: TradeTab.RECENT,
+  ACTIVE_USER_TAB: UserTab.BALANCE,
+  ACTIVE_SYSTEM_TAB: SystemTab.BOT,
+  SIDEBAR_COLLAPSED: false,
+  MOBILE_MENU_OPEN: false,
+  TRADING_ENABLED: true,
+  SEARCH_USERNAME: '',
+  USER_ID: '',
+  BALANCE_AMOUNT: '',
+  AUTH_CHECK_DELAY: 100,
+} as const;
+
+// Animation configuration
+export const ANIMATION_CONFIG = {
+  SIDEBAR: {
+    EXPANDED_WIDTH: '240px',
+    COLLAPSED_WIDTH: '70px',
+  },
+  TEXT: {
+    SHOW_DELAY: 0.1,
+    DURATION: 0.15,
+  },
+  MOBILE_MENU: {
+    DURATION: 300,
+  },
+} as const;
+
+// Responsive breakpoints
+export const BREAKPOINTS = {
+  MOBILE: 768,
+} as const;
+
+// Z-index values
+export const Z_INDEX = {
+  MOBILE_BUTTON: 50,
+  MOBILE_OVERLAY: 40,
+  SIDEBAR: 40,
+  MOBILE_BUTTON_CONTAINER: 10,
+} as const;
+
+// Error messages
+export const ERROR_MESSAGES = {
+  UNAUTHORIZED: 'You are not authorized to access this page',
+  FETCH_TRADES_FAILED: 'Failed to fetch recent trades',
+  USER_NOT_FOUND: 'User not found',
+  INVALID_USERNAME: 'Please enter a username',
+  INVALID_USER_ID: 'Please find a user first or enter a user ID',
+  INVALID_AMOUNT: 'Please enter a valid amount',
+  BALANCE_ADD_FAILED: 'Failed to add balance',
+  BALANCE_SUBTRACT_FAILED: 'Failed to subtract balance',
+  TOGGLE_TRADING_FAILED: 'Failed to toggle trading status',
+  RESTART_BOT_FAILED: 'Failed to restart bot',
+  FETCH_USER_TRADES_FAILED: 'Failed to fetch user trades',
+  API_ENDPOINT_NOT_FOUND: 'API endpoint not implemented yet',
+  DEVELOPMENT_MODE_NOTICE: 'Using mock data in development mode',
+} as const;
+
+// Success messages
+export const SUCCESS_MESSAGES = {
+  TRADES_LOADED: 'Recent trades loaded',
+  TRADES_LOADED_MOCK: 'Recent trades loaded (mock data)',
+  USER_FOUND: (username: string) => `User found: ${username}`,
+  USER_FOUND_MOCK: (username: string) => `User found: ${username} (mock data)`,
+  BALANCE_ADDED: (amount: string) => `Added ${amount} to user balance`,
+  BALANCE_SUBTRACTED: (amount: string) => `Subtracted ${amount} from user balance`,
+  BALANCE_OPERATION_MOCK: (operation: string, amount: string) =>
+    `${operation} ${amount} (simulated)`,
+  TRADING_ENABLED: 'Trading enabled',
+  TRADING_DISABLED: 'Trading disabled',
+  TRADING_STATUS_MOCK: (status: string) => `Trading ${status} (simulated)`,
+  BOT_RESTART_INITIATED: 'Bot restart initiated',
+  BOT_RESTART_MOCK: 'Bot restart initiated (simulated)',
+} as const;
+
+// Validation rules
+export const VALIDATION_RULES = {
+  BALANCE_AMOUNT: {
+    MIN: 0,
+    MAX: 1000000,
+  },
+  USERNAME: {
+    MIN_LENGTH: 1,
+    MAX_LENGTH: 50,
+  },
+} as const;
+
+// Component styling constants
+export const STYLES = {
+  SIDEBAR: {
+    BACKGROUND: '#0A0A0B',
+    BORDER: '#1A1A1D]/30',
+  },
+  CONTENT: {
+    BACKGROUND: '#030304',
+    CARD_BACKGROUND: '#0A0A0B',
+    CARD_BORDER: '#1A1A1D]/30',
+  },
+  BUTTON: {
+    PRIMARY: 'bg-btn-grad',
+    ACCENT: 'border-accent',
+  },
+  TEXT: {
+    PRIMARY: 'text-white',
+    SECONDARY: 'text-gray-400',
+    ACCENT: 'text-accent',
+  },
+} as const;
+
+// Mobile button configuration
+export const MOBILE_BUTTON_CONFIG = {
+  SIZE: 60,
+  BORDER_RADIUS: 30,
+  POSITION: {
+    TOP: '50%',
+    RIGHT: '0%',
+  },
+  SHADOW: '0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06)',
+} as const;
+
+// Loading state initial values
+export const INITIAL_LOADING_STATE = {
+  recentTrades: false,
+  findUser: false,
+  userTrades: false,
+  addBalance: false,
+  subtractBalance: false,
+  toggleTrading: false,
+  restartBot: false,
+} as const;
