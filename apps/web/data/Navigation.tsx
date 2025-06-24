@@ -1,6 +1,15 @@
 import FAQIcon from '@web/src/components/ui/icons/FaqIcon';
 import TradeIcon from '@web/src/components/ui/icons/TradeIcon';
 
+export interface NavigationItem {
+  name: string;
+  path: string;
+  icon: React.ReactNode;
+  isActive: boolean;
+  perms: number;
+  onClick?: () => void;
+}
+
 export const Header = (path: string, onCodeModalOpen: () => void, t?: (key: string) => string) => {
   // Simplify active detection by checking if the path includes the route segment
   const isPathActive = (segment: string) => path.includes(segment);

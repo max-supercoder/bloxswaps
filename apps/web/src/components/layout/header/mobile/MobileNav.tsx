@@ -1,8 +1,10 @@
 'use client';
 
-import { Header as NavigationData } from '@web/data/Navigation';
+import { Header as NavigationData, type NavigationItem } from '@web/data/Navigation';
 import { usePathname } from '@web/src/i18n/navigation';
+import { useAuthStore } from '@web/src/stores/auth';
 import { AnimatePresence, motion } from 'framer-motion';
+import { Shield } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import Link from 'next/link';
 import { useMemo } from 'react';
@@ -16,11 +18,34 @@ interface Props {
 export default function MobileNav({ onDrawerClose, onCodeModalOpen }: Props) {
   const pathname = usePathname();
   const t = useTranslations();
+  const { user } = useAuthStore();
 
   const baseNavigationItems = useMemo(
     () => NavigationData(pathname, onCodeModalOpen, (key) => t(key)),
     [pathname, onCodeModalOpen, t]
   );
+
+  const navigationItems = useMemo(() => {
+    const items = [...baseNavigationItems];
+    if (user?.roles.includes('ADMIN')) {
+      const adminNavItem = {
+        name: 'Admin Panel',
+        path: '/admin',
+        icon: <Shield className="h-4 w-4" />,
+        isActive: pathname.startsWith('/admin'),
+        perms: 1,
+        onClick: undefined,
+      };
+
+      const tradeIndex = items.findIndex((item) => item.name === t('COMMON.TRADE'));
+      if (tradeIndex !== -1) {
+        items.splice(tradeIndex + 1, 0, adminNavItem);
+      } else {
+        items.push(adminNavItem);
+      }
+    }
+    return items;
+  }, [baseNavigationItems, user, pathname, t]);
 
   return (
     <div className="w-full">
@@ -32,7 +57,7 @@ export default function MobileNav({ onDrawerClose, onCodeModalOpen }: Props) {
       <div className="bg-gradient-to-r from-[#1A1D26]/70 to-[#1A1D26]/20 rounded-xl backdrop-blur-sm border border-accent/10 p-2">
         <AnimatePresence initial={false}>
           <div className="grid grid-cols-1 gap-1">
-            {baseNavigationItems.map((item: any, index: number) => (
+            {navigationItems.map((item: NavigationItem, index: number) => (
               <motion.div
                 key={`nav-${item.path}`}
                 animate={{ opacity: 1, y: 0 }}
@@ -68,6 +93,8 @@ interface NavLinkProps {
 }
 
 function NavLink({ item, onDrawerClose }: NavLinkProps) {
+  const isAdminLink = item.name === 'Admin Panel';
+
   if (item.onClick) {
     return (
       <div
@@ -115,7 +142,13 @@ function NavLink({ item, onDrawerClose }: NavLinkProps) {
         <div
           className={`
           h-auto w-auto transition-all duration-300
-          ${item.isActive ? 'text-accent' : 'text-white/80 group-hover:text-white'}
+          ${
+            item.isActive
+              ? 'text-accent'
+              : isAdminLink
+                ? 'text-amber-400 group-hover:text-amber-300'
+                : 'text-white/80 group-hover:text-white'
+          }
         `}
         >
           {item.icon}
@@ -129,7 +162,13 @@ function NavLink({ item, onDrawerClose }: NavLinkProps) {
       <span
         className={`
         text-sm font-medium transition-all duration-300
-        ${item.isActive ? 'text-accent' : 'text-white/80 group-hover:text-white/90'}
+        ${
+          item.isActive
+            ? 'text-accent'
+            : isAdminLink
+              ? 'text-amber-400 group-hover:text-amber-300'
+              : 'text-white/80 group-hover:text-white/90'
+        }
       `}
       >
         {item.name}
