@@ -46,6 +46,7 @@ export class AffiliateService {
         await this.prisma.user.update({
           where: {
             id: applierUserId,
+            appliedAffiliateCodeId: null,
           },
           data: {
             appliedAffiliateCode: {
@@ -58,25 +59,9 @@ export class AffiliateService {
         })
       ).appliedAffiliateCode;
     } catch {
-      throw new BadRequestException('This affiliate code does not exist');
+      throw new BadRequestException(
+        'An affiliate code is already applied, or this affiliate code does not exist'
+      );
     }
-  }
-
-  async clearAppliedAffiliateCode(appliedUserId: string) {
-    return (
-      await this.prisma.user.update({
-        where: {
-          id: appliedUserId,
-        },
-        data: {
-          appliedAffiliateCode: {
-            disconnect: true,
-          },
-        },
-        select: {
-          appliedAffiliateCode: true,
-        },
-      })
-    ).appliedAffiliateCode;
   }
 }

@@ -2,7 +2,6 @@ import { AuthenticatedSession } from '@api/src/common/types/session.types';
 import {
   Body,
   Controller,
-  Delete,
   Get,
   Post,
   SerializeOptions,
@@ -44,11 +43,5 @@ export class AffiliateController {
     @Session() session: AuthenticatedSession
   ) {
     return await this.affiliateService.applyAffiliateCode(session.user.id, args.code);
-  }
-
-  @Delete('applied')
-  @SerializeOptions({ type: AffiliateCodeResponseDto })
-  async clearAppliedAffiliateCode(@Session() session: AuthenticatedSession) {
-    return await this.affiliateService.clearAppliedAffiliateCode(session.user.id);
   }
 }
