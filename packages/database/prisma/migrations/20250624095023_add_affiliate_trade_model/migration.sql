@@ -7,6 +7,7 @@ CREATE TABLE "affiliate_trade" (
     "affiliate_code_id" INTEGER NOT NULL,
     "trade_id" TEXT NOT NULL,
     "user_id" TEXT NOT NULL,
+    "trade_give_value" DECIMAL(1000,2) NOT NULL DEFAULT 0,
     "unclaimed_profit" DECIMAL(1000,2) NOT NULL DEFAULT 0,
     "claimed" BOOLEAN NOT NULL,
 

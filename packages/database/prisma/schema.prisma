@@ -243,6 +243,7 @@ model AffiliateTrade {
   tradeId         String        @map("trade_id")
   user            User          @relation(fields: [userId], references: [id])
   userId          String        @map("user_id")
+  tradeGiveValue  Decimal       @default(0) @map("trade_give_value") @db.Decimal(1000, 2)
   affiliateProfit Decimal       @default(0) @map("unclaimed_profit") @db.Decimal(1000, 2)
   claimed         Boolean // Whether the affiliate code owner has claimed their profit from the trade 
 
