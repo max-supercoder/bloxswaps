@@ -9,6 +9,7 @@ interface TabNavigationProps {
   selectedKey: string;
   ariaLabel: string;
   onSelectionChange: (key: string) => void;
+  disabledKeys?: string[];
 }
 
 export default function TabNavigation({
@@ -16,6 +17,7 @@ export default function TabNavigation({
   selectedKey,
   ariaLabel,
   onSelectionChange,
+  disabledKeys,
 }: TabNavigationProps) {
   return (
     <motion.div
@@ -33,6 +35,7 @@ export default function TabNavigation({
           tab: 'text-gray-300 data-[selected=true]:text-white data-[selected=true]:font-medium py-1.5 px-4 rounded-md transition-all duration-200',
         }}
         color="primary"
+        disabledKeys={disabledKeys}
         radius="lg"
         selectedKey={selectedKey}
         size="sm"

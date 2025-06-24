@@ -1,8 +1,8 @@
-import { User as UserType } from '@bloxswaps/database';
 import { Button, Card, Input } from '@heroui/react';
 import CoinIcon from '@web/src/components/ui/icons/CoinIcon';
+import { RobloxUser } from '@web/src/lib/api/roblox';
 import { motion } from 'framer-motion';
-import { ArrowDownCircle, ArrowUpCircle, User } from 'lucide-react';
+import { ArrowDownCircle, ArrowUpCircle, User, Wallet } from 'lucide-react';
 
 // Animation variants
 const containerVariants = {
@@ -16,32 +16,21 @@ const containerVariants = {
 };
 
 interface BalanceManagementProps {
-  userId: string;
-  setUserId: (id: string) => void;
-  foundUser: UserType | null;
+  selectedUser: RobloxUser | null;
   balanceAmount: string;
   setBalanceAmount: (amount: string) => void;
   isLoading: {
     addBalance: boolean;
-    subtractBalance: boolean;
   };
-  onAddBalance: () => void;
-  onSubtractBalance: () => void;
-  onViewUserDetails: () => void;
-  onFindUser: () => void;
+  onAdjustBalance: (amount: number) => void;
 }
 
 export default function BalanceManagement({
-  userId,
-  setUserId,
-  foundUser,
+  selectedUser,
   balanceAmount,
   setBalanceAmount,
   isLoading,
-  onAddBalance,
-  onSubtractBalance,
-  onViewUserDetails,
-  onFindUser,
+  onAdjustBalance,
 }: BalanceManagementProps) {
   // Custom input styles
   const inputStyles = {
@@ -61,120 +50,81 @@ export default function BalanceManagement({
     description: 'text-xs text-gray-400 mt-1.5',
     errorMessage: 'text-tiny text-danger mt-1',
   };
+  const isUserSelected = !!selectedUser;
 
   return (
     <motion.div animate="show" className="space-y-6" initial="hidden" variants={containerVariants}>
-      <Card className="bg-[#0A0A0B] p-5 border border-[#1A1A1D]/50">
-        <div className="mb-4">
-          <h3 className="text-white text-sm font-bold mb-1">Manage User Balance</h3>
-          <p className="text-xs text-gray-400">Add or subtract funds from user accounts</p>
-        </div>
-
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-          <div className="bg-[#0F0F11] rounded-md p-5 border border-[#1A1A1D]/30">
-            <div className="mb-5">
-              <Input
-                classNames={inputStyles}
-                color="default"
-                description="Enter the user's unique identifier"
-                label="User ID"
-                labelPlacement="outside"
-                placeholder="User ID"
-                value={userId}
-                onChange={(e) => setUserId(e.target.value)}
-              />
-            </div>
-
-            <div className="mb-5">
-              <Input
-                classNames={inputStyles}
-                color="default"
-                description="Enter the amount to add or subtract"
-                label="Amount"
-                labelPlacement="outside"
-                min="0"
-                placeholder="0.00"
-                startContent={<CoinIcon />}
-                step="0.01"
-                type="number"
-                value={balanceAmount}
-                onChange={(e) => setBalanceAmount(e.target.value)}
-              />
-            </div>
-
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-8">
-              <Button
-                className="bg-gradient-to-r from-green-600 to-green-500 rounded-md justify-center items-center flex border-green-400 border-1 shadow-lg hover:shadow-green-600/50 transition-all"
-                isLoading={isLoading.addBalance}
-                radius="sm"
-                startContent={<ArrowUpCircle size={16} />}
-                variant="shadow"
-                onPress={onAddBalance}
-              >
-                Add Balance
-              </Button>
-              <Button
-                className="bg-gradient-to-r from-red-600 to-red-700 rounded-md justify-center items-center flex border-red-400 border-1 shadow-lg hover:shadow-red-600/50 transition-all"
-                isLoading={isLoading.subtractBalance}
-                radius="sm"
-                startContent={<ArrowDownCircle size={16} />}
-                variant="shadow"
-                onPress={onSubtractBalance}
-              >
-                Subtract
-              </Button>
+      <Card className="bg-gradient-to-br from-[#0A0A0B] to-[#1A1A1D]/20 border border-[#1A1A1D]/50 shadow-2xl shadow-black/25">
+        <div className="p-6">
+          <div className="mb-6">
+            <div className="flex items-center gap-3 mb-4">
+              <div className="p-2 bg-gradient-to-r from-[#EA384D]/20 to-[#D31027]/20 rounded-lg">
+                <Wallet className="text-[#EA384D] text-xl" />
+              </div>
+              <div>
+                <h3 className="text-white text-lg font-bold">Balance Management</h3>
+                <p className="text-sm text-gray-400">Add or subtract funds from user accounts</p>
+              </div>
             </div>
           </div>
 
-          <div className="bg-[#0F0F11] rounded-md p-5 border border-[#1A1A1D]/30">
-            <h3 className="text-white text-sm font-medium mb-4 pb-2 border-b border-[#1A1A1D]/30">
-              User Information
-            </h3>
-
-            {foundUser ? (
-              <div className="space-y-4">
-                <div className="flex items-center">
-                  <div className="w-8 h-8 bg-accent/20 rounded-full flex items-center justify-center mr-3">
-                    <User className="text-accent" size={16} />
-                  </div>
-                  <div>
-                    <p className="text-white font-medium">{foundUser.robloxUsername}</p>
-                    <p className="text-xs text-gray-400 break-all">{foundUser.id}</p>
-                  </div>
-                </div>
-
-                <div className="bg-[#060607] rounded-md p-3">
-                  <div className="text-xs text-gray-400 mb-1">Current Balance</div>
-                  <div className="text-xl text-accent font-semibold">
-                    {typeof foundUser.siteBalance === 'object' && 'toFixed' in foundUser.siteBalance
-                      ? foundUser.siteBalance.toFixed(2)
-                      : foundUser.siteBalance}
-                  </div>
-                </div>
-
-                <div className="flex justify-end">
-                  <Button
-                    className="bg-[#060607] text-white text-xs px-3"
-                    size="sm"
-                    onPress={onViewUserDetails}
-                  >
-                    View Full Details
-                  </Button>
-                </div>
+          {isUserSelected ? (
+            <div className="space-y-6 h-full">
+              {/* Amount Input */}
+              <div>
+                <Input
+                  classNames={inputStyles}
+                  color="default"
+                  description="Enter the amount to add or subtract"
+                  label="Amount"
+                  labelPlacement="outside"
+                  min="0"
+                  placeholder="0.00"
+                  startContent={<CoinIcon />}
+                  step="0.01"
+                  type="number"
+                  value={balanceAmount}
+                  onChange={(e) => setBalanceAmount(e.target.value)}
+                />
               </div>
-            ) : (
-              <div className="text-center py-12 flex flex-col items-center justify-center">
-                <User className="text-gray-500 mb-3" size={28} />
-                <p className="text-gray-400">No user selected</p>
-                <p className="text-xs text-gray-500 mt-1 mb-4">
-                  Enter a user ID or find a user first
-                </p>
-                <Button className="bg-[#060607] text-white text-xs" size="sm" onPress={onFindUser}>
-                  Find User
+
+              {/* Action Buttons */}
+              <div className="grid grid-cols-2 gap-4 h-full">
+                <Button
+                  className="bg-gradient-to-r from-green-600 to-green-500 h-12 text-white font-medium border border-green-400/30 shadow-lg hover:shadow-green-600/30 transition-all"
+                  isDisabled={!balanceAmount}
+                  isLoading={isLoading.addBalance}
+                  radius="md"
+                  size="lg"
+                  startContent={<ArrowUpCircle size={20} />}
+                  onPress={() => onAdjustBalance(parseFloat(balanceAmount))}
+                >
+                  Add
+                </Button>
+                <Button
+                  className="bg-gradient-to-r from-red-600 to-red-500 h-12 text-white font-medium border border-red-400/30 shadow-lg hover:shadow-red-600/30 transition-all"
+                  isDisabled={!balanceAmount}
+                  isLoading={isLoading.addBalance}
+                  radius="md"
+                  size="lg"
+                  startContent={<ArrowDownCircle size={20} />}
+                  onPress={() => onAdjustBalance(-1 * parseFloat(balanceAmount))}
+                >
+                  Subtract
                 </Button>
               </div>
-            )}
-          </div>
+            </div>
+          ) : (
+            <div className="text-center py-12 flex flex-col items-center justify-center">
+              <div className="p-4 bg-gradient-to-r from-[#EA384D]/10 to-[#D31027]/10 rounded-full mb-4">
+                <User className="text-[#EA384D]" size={32} />
+              </div>
+              <h4 className="text-white font-medium mb-2">No User Selected</h4>
+              <p className="text-gray-400 text-sm mb-6 max-w-sm">
+                Please select a user from the search tab to manage their balance
+              </p>
+            </div>
+          )}
         </div>
       </Card>
     </motion.div>

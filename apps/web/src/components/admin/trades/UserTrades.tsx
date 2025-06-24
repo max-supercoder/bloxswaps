@@ -1,6 +1,6 @@
-import { User as UserType } from '@bloxswaps/database';
 import { Button, Card, Divider, Input } from '@heroui/react';
 import { TradeWithItemDetails } from '@web/src/app/[locale]/admin/client';
+import { RobloxUser } from '@web/src/lib/api/roblox';
 import { motion } from 'framer-motion';
 import { ArrowDownCircle, ArrowUpCircle, BarChart2, User } from 'lucide-react';
 
@@ -28,10 +28,8 @@ const itemVariants = {
 };
 
 interface UserTradesProps {
-  userId: string;
-  setUserId: (id: string) => void;
+  selectedUser: RobloxUser | null;
   trades: TradeWithItemDetails[];
-  foundUser: UserType | null;
   isLoading: boolean;
   onFetchTrades: () => void;
 }
@@ -56,10 +54,8 @@ const inputStyles = {
 };
 
 export default function UserTrades({
-  userId,
-  setUserId,
+  selectedUser,
   trades,
-  foundUser,
   isLoading,
   onFetchTrades,
 }: UserTradesProps) {
@@ -100,8 +96,6 @@ export default function UserTrades({
             startContent={
               <BarChart2 className="text-gray-500 pointer-events-none flex-shrink-0" size={14} />
             }
-            value={userId}
-            onChange={(e) => setUserId(e.target.value)}
             onKeyDown={(e) => e.key === 'Enter' && onFetchTrades()}
           />
           <Button
@@ -115,12 +109,12 @@ export default function UserTrades({
           </Button>
         </div>
 
-        {foundUser && (
+        {selectedUser && (
           <div className="mt-4 bg-[#0F0F11] rounded-md border border-[#1A1A1D]/50 p-3 flex items-center">
             <User className="text-accent mr-2" size={16} />
             <span className="text-gray-400 text-sm">
               Viewing trades for:{' '}
-              <span className="font-medium text-white">{foundUser.robloxUsername}</span>
+              <span className="font-medium text-white">{selectedUser.name}</span>
             </span>
           </div>
         )}
@@ -207,7 +201,7 @@ export default function UserTrades({
             <p className="text-xs text-gray-500 mb-4">
               Enter a user ID and fetch their trade history
             </p>
-            {userId && (
+            {selectedUser && (
               <Button className="bg-[#0F0F11] text-white" size="sm" onPress={onFetchTrades}>
                 Try Again
               </Button>
