@@ -107,7 +107,7 @@ export default function UserSearch({ selectedUser, onUserSelect, onUserRemove }:
       'shadow-lg',
       'shadow-black/10',
     ],
-    input: ['text-white', 'placeholder:text-gray-500/70', 'text-xs', 'border-none'],
+    input: ['text-white', 'placeholder:text-gray-500/70', 'text-xs', 'border-none', 'text-[16px]'],
     description: 'text-xs text-gray-400 mt-1.5',
     errorMessage: 'text-tiny text-danger mt-1',
   };
