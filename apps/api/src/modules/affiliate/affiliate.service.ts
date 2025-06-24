@@ -1,5 +1,7 @@
 import { BadRequestException, Injectable } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
+import { AffiliateProgressResponseDto } from '@bloxswaps/dto';
+import { Decimal } from '@bloxswaps/database/generated/client/runtime/library';
 
 @Injectable()
 export class AffiliateService {
@@ -63,5 +65,24 @@ export class AffiliateService {
         'An affiliate code is already applied, or this affiliate code does not exist'
       );
     }
+  }
+
+  /**
+   * Get the progress (total trade give value) that a user has traded with an affiliate code applied
+   */
+  async getAffiliateProgress(userId: string): Promise<AffiliateProgressResponseDto> {
+    const totalTradeValue =
+      (
+        await this.prisma.affiliateTrade.aggregate({
+          _sum: {
+            tradeGiveValue: true,
+          },
+          where: {
+            userId,
+          },
+        })
+      )._sum.tradeGiveValue || Decimal(0); // Set to 0 if no affiliate linked trades have been completed by the user
+
+    return { totalTradeValue };
   }
 }

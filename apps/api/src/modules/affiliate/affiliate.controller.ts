@@ -11,17 +11,22 @@ import {
 import { AffiliateService } from './affiliate.service';
 import { AffiliateCodeRequestDto, AffiliateCodeResponseDto } from '@bloxswaps/dto';
 
-@Controller('affiliate-codes')
+@Controller('affiliate')
 export class AffiliateController {
   constructor(private affiliateService: AffiliateService) {}
 
-  @Get('owned')
+  @Get('progress')
+  async getAffiliateProgress(@Session() session: AuthenticatedSession) {
+    return await this.affiliateService.getAffiliateProgress(session.user.id);
+  }
+
+  @Get('codes/owned')
   @SerializeOptions({ type: AffiliateCodeResponseDto })
   async getOwnedAffiliateCode(@Session() session: AuthenticatedSession) {
     return await this.affiliateService.getOwnedAffiliateCode(session.user.id);
   }
 
-  @Post('owned')
+  @Post('codes/owned')
   @SerializeOptions({ type: AffiliateCodeResponseDto })
   async createAffiliateCode(
     @Body(new ValidationPipe()) args: AffiliateCodeRequestDto,
@@ -30,13 +35,13 @@ export class AffiliateController {
     return await this.affiliateService.createAffiliateCode(session.user.id, args.code);
   }
 
-  @Get('applied')
+  @Get('codes/applied')
   @SerializeOptions({ type: AffiliateCodeResponseDto })
   async getAppliedCode(@Session() session: AuthenticatedSession) {
     return await this.affiliateService.getAppliedAffiliateCode(session.user.id);
   }
 
-  @Post('applied')
+  @Post('codes/applied')
   @SerializeOptions({ type: AffiliateCodeResponseDto })
   async applyAffiliateCode(
     @Body(new ValidationPipe()) args: AffiliateCodeRequestDto,
