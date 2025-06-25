@@ -1,7 +1,7 @@
 import { BadRequestException, Injectable } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
-import { AffiliateProgressResponseDto } from '@bloxswaps/dto';
-import { Decimal } from '@bloxswaps/database/generated/client/runtime/library';
+import { AffiliateProgressResponseDto, AffiliateStatsResponseDto } from '@bloxswaps/dto';
+import { Decimal } from 'decimal.js';
 
 @Injectable()
 export class AffiliateService {
@@ -81,8 +81,43 @@ export class AffiliateService {
             userId,
           },
         })
-      )._sum.tradeGiveValue || Decimal(0); // Set to 0 if no affiliate linked trades have been completed by the user
+      )._sum.tradeGiveValue || new Decimal(0); // Set to 0 if no affiliate linked trades have been completed by the user
 
     return { totalTradeValue };
+  }
+
+  async getAffiliateStats(userId: string): Promise<AffiliateStatsResponseDto> {
+    const [
+      {
+        _sum: { affiliateProfit: totalProfit },
+        _count: totalTrades,
+      },
+      {
+        _sum: { affiliateProfit: totalUnclaimedProfit },
+      },
+    ] = await Promise.all([
+      this.prisma.affiliateTrade.aggregate({
+        _sum: {
+          affiliateProfit: true,
+        },
+        _count: true,
+        where: { userId },
+      }),
+      this.prisma.affiliateTrade.aggregate({
+        _sum: {
+          affiliateProfit: true,
+        },
+        where: {
+          userId,
+          claimed: false,
+        },
+      }),
+    ]);
+
+    return {
+      totalTrades,
+      totalProfit: totalProfit || new Decimal(0),
+      totalUnclaimedProfit: totalUnclaimedProfit || new Decimal(0),
+    };
   }
 }

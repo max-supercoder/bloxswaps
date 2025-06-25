@@ -9,15 +9,27 @@ import {
   ValidationPipe,
 } from '@nestjs/common';
 import { AffiliateService } from './affiliate.service';
-import { AffiliateCodeRequestDto, AffiliateCodeResponseDto } from '@bloxswaps/dto';
+import {
+  AffiliateCodeRequestDto,
+  AffiliateCodeResponseDto,
+  AffiliateProgressResponseDto,
+  AffiliateStatsResponseDto,
+} from '@bloxswaps/dto';
 
 @Controller('affiliate')
 export class AffiliateController {
   constructor(private affiliateService: AffiliateService) {}
 
   @Get('progress')
+  @SerializeOptions({ type: AffiliateProgressResponseDto })
   async getAffiliateProgress(@Session() session: AuthenticatedSession) {
     return await this.affiliateService.getAffiliateProgress(session.user.id);
+  }
+
+  @Get('stats')
+  @SerializeOptions({ type: AffiliateStatsResponseDto })
+  async getAffiliateStats(@Session() session: AuthenticatedSession) {
+    return await this.affiliateService.getAffiliateStats(session.user.id);
   }
 
   @Get('codes/owned')

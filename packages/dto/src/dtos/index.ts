@@ -1,6 +1,7 @@
 export * from './affiliate/affiliate-code-request.dto';
 export * from './affiliate/affiliate-code-response.dto';
 export * from './affiliate/affiliate-progress-response.dto';
+export * from './affiliate/affiliate-stats-response.dto';
 export * from './auth/session-response.dto';
 export * from './auth/username.dto';
 export * from './inventory/inventory-item-details-response.dto';
