@@ -1,9 +1,7 @@
--- AlterTable
-ALTER TABLE "affiliate_code" ADD COLUMN     "unclaimed_profit" DECIMAL(1000,2) NOT NULL DEFAULT 0;
-
 -- CreateTable
 CREATE TABLE "affiliate_trade" (
     "id" SERIAL NOT NULL,
+    "created_at" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
     "affiliate_code_id" INTEGER NOT NULL,
     "trade_id" TEXT NOT NULL,
     "user_id" TEXT NOT NULL,
