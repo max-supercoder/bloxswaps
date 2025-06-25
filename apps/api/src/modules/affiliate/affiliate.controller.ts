@@ -32,6 +32,12 @@ export class AffiliateController {
     return await this.affiliateService.getAffiliateStats(session.user.id);
   }
 
+  @Post('claim')
+  @SerializeOptions({ type: AffiliateStatsResponseDto })
+  async claimAffiliateProfit(@Session() session: AuthenticatedSession) {
+    return await this.affiliateService.claimAffiliateProfit(session.user.id);
+  }
+
   @Get('codes/owned')
   @SerializeOptions({ type: AffiliateCodeResponseDto })
   async getOwnedAffiliateCode(@Session() session: AuthenticatedSession) {

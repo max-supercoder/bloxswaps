@@ -2,10 +2,14 @@ import { BadRequestException, Injectable } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
 import { AffiliateProgressResponseDto, AffiliateStatsResponseDto } from '@bloxswaps/dto';
 import { Decimal } from 'decimal.js';
+import { UserService } from '../user/user.service';
 
 @Injectable()
 export class AffiliateService {
-  constructor(private prisma: PrismaService) {}
+  constructor(
+    private prisma: PrismaService,
+    private userService: UserService
+  ) {}
 
   async getOwnedAffiliateCode(ownerUserId: string) {
     return await this.prisma.affiliateCode.findFirst({
@@ -86,15 +90,29 @@ export class AffiliateService {
     return { totalTradeValue };
   }
 
+  async getTotalUnclaimedProfit(userId: string): Promise<Decimal> {
+    return (
+      (
+        await this.prisma.affiliateTrade.aggregate({
+          _sum: {
+            affiliateProfit: true,
+          },
+          where: {
+            userId,
+            claimed: false,
+          },
+        })
+      )._sum.affiliateProfit || new Decimal(0)
+    );
+  }
+
   async getAffiliateStats(userId: string): Promise<AffiliateStatsResponseDto> {
     const [
       {
         _sum: { affiliateProfit: totalProfit },
         _count: totalTrades,
       },
-      {
-        _sum: { affiliateProfit: totalUnclaimedProfit },
-      },
+      totalUnclaimedProfit,
     ] = await Promise.all([
       this.prisma.affiliateTrade.aggregate({
         _sum: {
@@ -103,21 +121,28 @@ export class AffiliateService {
         _count: true,
         where: { userId },
       }),
-      this.prisma.affiliateTrade.aggregate({
-        _sum: {
-          affiliateProfit: true,
-        },
-        where: {
-          userId,
-          claimed: false,
-        },
-      }),
+      this.getTotalUnclaimedProfit(userId),
     ]);
 
     return {
       totalTrades,
       totalProfit: totalProfit || new Decimal(0),
-      totalUnclaimedProfit: totalUnclaimedProfit || new Decimal(0),
+      totalUnclaimedProfit,
     };
+  }
+
+  async claimAffiliateProfit(userId: string) {
+    const totalUnclaimedProfit = await this.getTotalUnclaimedProfit(userId);
+    await this.prisma.$transaction([
+      this.prisma.affiliateTrade.updateMany({
+        where: { userId, claimed: false },
+        data: { claimed: true },
+      }),
+      this.prisma.user.update({
+        where: { id: userId },
+        data: { siteBalance: { increment: totalUnclaimedProfit } },
+      }),
+    ]);
+    return await this.getAffiliateStats(userId);
   }
 }
