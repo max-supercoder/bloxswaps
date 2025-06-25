@@ -52,15 +52,15 @@ enum ItemRarity {
 // =========================================
 
 model Trade {
-  id             String           @id @default(cuid())
-  userId         String           @map("user_id")
-  user           User             @relation(fields: [userId], references: [id])
-  status         TradeStatus      @default(IN_PROGRESS)
+  id             String          @id @default(cuid())
+  userId         String          @map("user_id")
+  user           User            @relation(fields: [userId], references: [id])
+  status         TradeStatus     @default(IN_PROGRESS)
   items          TradeItem[]
-  createdAt      DateTime         @default(now()) @map("created_at") // When the trade was created from the front-end
-  updatedAt      DateTime?        @updatedAt @map("updated_at") // When the trade was last updated
-  reason         String?          @map("reason") // The reason for the trade
-  AffiliateTrade AffiliateTrade[]
+  createdAt      DateTime        @default(now()) @map("created_at") // When the trade was created from the front-end
+  updatedAt      DateTime?       @updatedAt @map("updated_at") // When the trade was last updated
+  reason         String?         @map("reason") // The reason for the trade
+  affiliateTrade AffiliateTrade?
 
   @@map("trade")
 }
@@ -223,13 +223,13 @@ model BotCookie {
 // =========================================
 
 model AffiliateCode {
-  id             Int              @id @default(autoincrement())
-  createdAt      DateTime         @default(now()) @map("created_at")
-  code           String           @unique
-  ownerUser      User             @relation(name: "affiliate_code_owner", fields: [ownerUserId], references: [id])
-  ownerUserId    String           @unique @map("owner_user_id")
-  appliedUsers   User[]           @relation(name: "affiliate_code_applier")
-  AffiliateTrade AffiliateTrade[]
+  id              Int              @id @default(autoincrement())
+  createdAt       DateTime         @default(now()) @map("created_at")
+  code            String           @unique
+  ownerUser       User             @relation(name: "affiliate_code_owner", fields: [ownerUserId], references: [id])
+  ownerUserId     String           @unique @map("owner_user_id")
+  appliedUsers    User[]           @relation(name: "affiliate_code_applier")
+  affiliateTrades AffiliateTrade[]
 
   @@map("affiliate_code")
 }
@@ -240,12 +240,12 @@ model AffiliateTrade {
   affiliateCode   AffiliateCode @relation(fields: [affiliateCodeId], references: [id])
   affiliateCodeId Int           @map("affiliate_code_id")
   trade           Trade         @relation(fields: [tradeId], references: [id])
-  tradeId         String        @map("trade_id")
+  tradeId         String        @unique @map("trade_id")
   user            User          @relation(fields: [userId], references: [id])
   userId          String        @map("user_id")
   tradeGiveValue  Decimal       @default(0) @map("trade_give_value") @db.Decimal(1000, 2)
   affiliateProfit Decimal       @default(0) @map("unclaimed_profit") @db.Decimal(1000, 2)
-  claimed         Boolean // Whether the affiliate code owner has claimed their profit from the trade 
+  claimed         Boolean       @default(false) // Whether the affiliate code owner has claimed their profit from the trade 
 
   @@map("affiliate_trade")
 }

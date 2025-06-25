@@ -7,10 +7,13 @@ CREATE TABLE "affiliate_trade" (
     "user_id" TEXT NOT NULL,
     "trade_give_value" DECIMAL(1000,2) NOT NULL DEFAULT 0,
     "unclaimed_profit" DECIMAL(1000,2) NOT NULL DEFAULT 0,
-    "claimed" BOOLEAN NOT NULL,
+    "claimed" BOOLEAN NOT NULL DEFAULT false,
 
     CONSTRAINT "affiliate_trade_pkey" PRIMARY KEY ("id")
 );
+
+-- CreateIndex
+CREATE UNIQUE INDEX "affiliate_trade_trade_id_key" ON "affiliate_trade"("trade_id");
 
 -- AddForeignKey
 ALTER TABLE "affiliate_trade" ADD CONSTRAINT "affiliate_trade_affiliate_code_id_fkey" FOREIGN KEY ("affiliate_code_id") REFERENCES "affiliate_code"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
