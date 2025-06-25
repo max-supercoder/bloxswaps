@@ -10,6 +10,7 @@ import { PriceModule } from './modules/price/price.module';
 import { PrismaModule } from './modules/prisma/prisma.module';
 import { TradeModule } from './modules/trade/trade.module';
 import { HealthModule } from './modules/health/health.module';
+import { AffiliateModule } from './modules/affiliate/affiliate.module';
 
 @Module({
   imports: [
@@ -17,6 +18,7 @@ import { HealthModule } from './modules/health/health.module';
     ScheduleModule.forRoot(),
     PrismaModule,
     AuthModule,
+    AffiliateModule,
     PriceModule,
     TradeModule,
     ItemsModule,

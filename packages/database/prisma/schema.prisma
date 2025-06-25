@@ -52,14 +52,15 @@ enum ItemRarity {
 // =========================================
 
 model Trade {
-  id        String      @id @default(cuid())
-  userId    String      @map("user_id")
-  user      User        @relation(fields: [userId], references: [id])
-  status    TradeStatus @default(IN_PROGRESS)
-  items     TradeItem[]
-  createdAt DateTime    @default(now()) @map("created_at") // When the trade was created from the front-end
-  updatedAt DateTime?   @updatedAt @map("updated_at") // When the trade was last updated
-  reason    String?     @map("reason") // The reason for the trade
+  id             String          @id @default(cuid())
+  userId         String          @map("user_id")
+  user           User            @relation(fields: [userId], references: [id])
+  status         TradeStatus     @default(IN_PROGRESS)
+  items          TradeItem[]
+  createdAt      DateTime        @default(now()) @map("created_at") // When the trade was created from the front-end
+  updatedAt      DateTime?       @updatedAt @map("updated_at") // When the trade was last updated
+  reason         String?         @map("reason") // The reason for the trade
+  affiliateTrade AffiliateTrade?
 
   @@map("trade")
 }
@@ -105,16 +106,20 @@ model Session {
 }
 
 model User {
-  id                String             @id @default(cuid())
-  createdAt         DateTime           @default(now()) @map("created_at")
-  robloxUserId      String             @unique @map("roblox_user_id")
-  robloxUsername    String             @unique @map("roblox_username")
-  robloxDisplayName String             @map("roblox_display_name")
-  siteBalance       Decimal            @default(0) @map("site_balance") @db.Decimal(1000, 2)
-  roles             Role[]             @default([])
-  Trade             Trade[]
-  UserInventory     UserInventory[]
-  InventoryRequest  InventoryRequest[]
+  id                     String             @id @default(cuid())
+  createdAt              DateTime           @default(now()) @map("created_at")
+  robloxUserId           String             @unique @map("roblox_user_id")
+  robloxUsername         String             @unique @map("roblox_username")
+  robloxDisplayName      String             @map("roblox_display_name")
+  siteBalance            Decimal            @default(0) @map("site_balance") @db.Decimal(1000, 2)
+  roles                  Role[]             @default([])
+  appliedAffiliateCodeId Int?               @map("applied_affiliate_code_id")
+  appliedAffiliateCode   AffiliateCode?     @relation(name: "affiliate_code_applier", fields: [appliedAffiliateCodeId], references: [id])
+  ownedAffiliateCode     AffiliateCode?     @relation(name: "affiliate_code_owner")
+  trades                 Trade[]
+  userInventories        UserInventory[]
+  inventoryRequests      InventoryRequest[]
+  affiliateTrades        AffiliateTrade[]
 
   @@map("user")
 }
@@ -168,7 +173,7 @@ model ItemDetails {
   botInventories    BotInventory[]
   tradeItems        TradeItem[]
   prices            Price[]
-  UserInventory     UserInventory[]
+  userInventories   UserInventory[]
 
   @@map("item_details")
 }
@@ -211,4 +216,36 @@ model BotCookie {
   bot    Bot    @relation(fields: [botId], references: [id])
 
   @@map("bot_cookie")
+}
+
+// =========================================
+// Affiliate models
+// =========================================
+
+model AffiliateCode {
+  id              Int              @id @default(autoincrement())
+  createdAt       DateTime         @default(now()) @map("created_at")
+  code            String           @unique
+  ownerUser       User             @relation(name: "affiliate_code_owner", fields: [ownerUserId], references: [id])
+  ownerUserId     String           @unique @map("owner_user_id")
+  appliedUsers    User[]           @relation(name: "affiliate_code_applier")
+  affiliateTrades AffiliateTrade[]
+
+  @@map("affiliate_code")
+}
+
+model AffiliateTrade {
+  id              Int           @id @default(autoincrement())
+  createdAt       DateTime      @default(now()) @map("created_at")
+  affiliateCode   AffiliateCode @relation(fields: [affiliateCodeId], references: [id])
+  affiliateCodeId Int           @map("affiliate_code_id")
+  trade           Trade         @relation(fields: [tradeId], references: [id])
+  tradeId         String        @unique @map("trade_id")
+  user            User          @relation(fields: [userId], references: [id])
+  userId          String        @map("user_id")
+  tradeGiveValue  Decimal       @default(0) @map("trade_give_value") @db.Decimal(1000, 2)
+  affiliateProfit Decimal       @default(0) @map("unclaimed_profit") @db.Decimal(1000, 2)
+  claimed         Boolean       @default(false) // Whether the affiliate code owner has claimed their profit from the trade 
+
+  @@map("affiliate_trade")
 }
