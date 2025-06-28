@@ -16,6 +16,7 @@ interface IUser {
   roles: string[];
   avatar: string;
   siteBalance: Decimal;
+  appliedCode?: string | null;
 }
 
 interface AuthState {
@@ -42,6 +43,7 @@ interface AuthActions {
   fetchAvatar: () => Promise<void>;
   setLoading: (isLoading: boolean) => void;
   setInitialized: (isInitialized: boolean) => void;
+  setAppliedCode: (code: string | null) => void;
   setIdentity: (identity: {
     username: string;
     displayName?: string;
@@ -100,6 +102,11 @@ export const useAuthStore = create<AuthState & AuthActions>()(
 
       setLoading: (isLoading: boolean) => set({ isLoading }),
       setInitialized: (isInitialized: boolean) => set({ isInitialized }),
+      setAppliedCode: (code: string | null) => {
+        set((state) => ({
+          user: state.user ? { ...state.user, appliedCode: code } : null,
+        }));
+      },
 
       getPassphrase: async (username: string) => {
         set({ isPassphraseLoading: true, error: null, passphrase: null });
@@ -125,6 +132,7 @@ export const useAuthStore = create<AuthState & AuthActions>()(
         try {
           const response = await api.post('/auth/login', { username });
           const balance = await apiService.user.getBalance();
+          const appliedCode = await apiService.affiliate.getAppliedCode();
           const userData = response.data.data.user || {};
           const user: IUser = {
             id: userData.id,
@@ -134,6 +142,7 @@ export const useAuthStore = create<AuthState & AuthActions>()(
             roles: userData.roles || [],
             siteBalance: balance ?? new Decimal(0),
             avatar: '',
+            appliedCode: appliedCode?.code || null,
           };
           set({ user, isAuthenticated: true, passphrase: null });
 
