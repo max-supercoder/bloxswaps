@@ -5,25 +5,26 @@ import { Header as NavigationData } from '@web/data/Navigation';
 import HeaderLink from '@web/src/components/layout/header/HeaderLink';
 import { useDeviceType } from '@web/src/hooks/useIsMobile';
 import { usePathname } from '@web/src/i18n/navigation';
+import { useReferralStore } from '@web/src/stores/referral';
 import { motion } from 'framer-motion';
 import { useTranslations } from 'next-intl';
 import React, { useMemo } from 'react';
 
 interface Props {
-  onDrawerClose: () => void;
-  onCodeModalOpen: () => void;
+  hasAppliedCode: boolean;
+  onDrawerClose?: () => void;
 }
 
-export default function Navigation({ onDrawerClose, onCodeModalOpen }: Props) {
+export default function Navigation({ hasAppliedCode, onDrawerClose }: Props) {
   const pathname = usePathname();
   const t = useTranslations();
   const deviceType = useDeviceType();
-
+  const { openModal: onCodeModalOpen } = useReferralStore();
   const isMobileOrTablet = deviceType === 'mobile' || deviceType === 'tablet';
 
   const baseNavigationItems = useMemo(
-    () => NavigationData(pathname, onCodeModalOpen, (key) => t(key)),
-    [pathname, onCodeModalOpen, t]
+    () => NavigationData(pathname, onCodeModalOpen, hasAppliedCode, (key) => t(key)),
+    [pathname, t, onCodeModalOpen, hasAppliedCode]
   );
 
   return (
@@ -41,9 +42,8 @@ export default function Navigation({ onDrawerClose, onCodeModalOpen }: Props) {
             )}
             initial={{ opacity: 0, x: -20 }}
             transition={{ duration: 0.3, delay: index * 0.1 }}
-            onClick={item.onClick}
           >
-            <HeaderLink item={item} setIsDrawerOpened={onDrawerClose} />
+            <HeaderLink item={item} onDrawerClose={onDrawerClose} />
           </motion.div>
           {isMobileOrTablet && index !== baseNavigationItems.length - 1 && (
             <Divider key={`Divider-${index}-${item.path}`} className="w-full" />
