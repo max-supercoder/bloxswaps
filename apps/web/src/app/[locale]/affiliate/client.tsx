@@ -1,55 +1,31 @@
 'use client';
 
-import { Button, Card, Divider, Input, Pagination } from '@heroui/react';
+import {
+  addToast,
+  Button,
+  Card,
+  cn,
+  Divider,
+  Input,
+  Modal,
+  ModalBody,
+  ModalContent,
+  ModalFooter,
+  ModalHeader,
+  Tooltip,
+} from '@heroui/react';
 import AnimatedNumber from '@web/src/components/ui/common/AnimatedNumber';
-import { useRouter } from '@web/src/i18n/navigation';
-import { useAuthStore } from '@web/src/stores/auth';
+import CoinIcon from '@web/src/components/ui/icons/CoinIcon';
+import {
+  useAffiliateStats,
+  useClaimAffiliate,
+  useUpdateAffiliateCode,
+} from '@web/src/hooks/useAffiliateQueries';
+import { useUserBalance } from '@web/src/hooks/useUserBalance';
+import { Decimal } from 'decimal.js';
 import { AnimatePresence, motion } from 'framer-motion';
-import { Check, Copy, Edit } from 'lucide-react';
-import Image from 'next/image';
-import { useEffect, useState } from 'react';
-import { Area, AreaChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
-import NotFound from '../not-found';
-
-type Period = '7D' | '1M' | '3M' | '1Y' | 'ALL';
-
-const PERIODS: Period[] = ['7D', '1M', '3M', '1Y', 'ALL'];
-
-// Sample data for different periods
-const DATA_BY_PERIOD = {
-  '7D': [
-    { name: 'Mon', value: 400 },
-    { name: 'Tue', value: 300 },
-    { name: 'Wed', value: 600 },
-    { name: 'Thu', value: 800 },
-    { name: 'Fri', value: 500 },
-    { name: 'Sat', value: 900 },
-    { name: 'Sun', value: 750 },
-  ],
-  '1M': [
-    { name: 'W1', value: 1200 },
-    { name: 'W2', value: 1400 },
-    { name: 'W3', value: 1100 },
-    { name: 'W4', value: 1600 },
-  ],
-  '3M': [
-    { name: 'Jan', value: 4000 },
-    { name: 'Feb', value: 3000 },
-    { name: 'Mar', value: 5000 },
-  ],
-  '1Y': [
-    { name: 'Q1', value: 12000 },
-    { name: 'Q2', value: 15000 },
-    { name: 'Q3', value: 13000 },
-    { name: 'Q4', value: 18000 },
-  ],
-  ALL: [
-    { name: '2021', value: 45000 },
-    { name: '2022', value: 52000 },
-    { name: '2023', value: 61000 },
-    { name: '2024', value: 58000 },
-  ],
-};
+import { AlertCircle, AlertTriangle, Check, Copy, Edit, Info, Link, Lock, X } from 'lucide-react';
+import { useEffect, useMemo, useState } from 'react';
 
 const IconWrapper = motion.div;
 
@@ -106,70 +82,187 @@ const itemVariants = {
   },
 };
 
-// Add this new variant for the chart container
-const chartVariants = {
-  hidden: {
-    opacity: 0,
-    height: 50,
-  },
-  show: {
-    opacity: 1,
-    height: 300, // Fixed height in pixels
-    transition: {
-      height: {
-        type: 'spring',
-        duration: 0.75,
-        bounce: 0.2,
-      },
-      opacity: {
-        duration: 0.5,
-        delay: 0.2,
-      },
-    },
-  },
-};
-
-export default function Client() {
-  const { user, isAuthenticated } = useAuthStore();
-  const router = useRouter();
-
-  const [selectedPeriod, setSelectedPeriod] = useState<Period>('7D');
-  const [isCopied, setIsCopied] = useState(false);
-  const [isEditing, setIsEditing] = useState(false);
-  const [referralCode, setReferralCode] = useState('');
-  const [income, setIncome] = useState(0);
-  const [totalTrades, setTotalTrades] = useState(0);
-  const [totalProfit, setTotalProfit] = useState(0);
+// Typewriter effect component
+const TypewriterText = ({ text, speed = 25 }: { text: string; speed?: number }) => {
+  const [displayedText, setDisplayedText] = useState('');
+  const [isComplete, setIsComplete] = useState(false);
 
   useEffect(() => {
-    setTotalTrades(2456);
-    setTotalProfit(45678.9);
-    setIncome(1234.56);
-  }, []);
+    setDisplayedText('');
+    setIsComplete(false);
+    let i = 0;
+    const timer = setInterval(() => {
+      if (i < text.length) {
+        setDisplayedText(text.slice(0, i + 1));
+        i++;
+      } else {
+        setIsComplete(true);
+        clearInterval(timer);
+      }
+    }, speed);
 
-  const handlePeriodChange = (page: number) => {
-    const newPeriod = PERIODS[page - 1];
-    if (newPeriod) setSelectedPeriod(newPeriod);
+    return () => clearInterval(timer);
+  }, [text, speed]);
+
+  return (
+    <span className="inline-block">
+      {displayedText}
+      {!isComplete && (
+        <motion.span
+          animate={{ opacity: [1, 0] }}
+          className="inline-block w-0.5 bg-accent ml-0.5 align-baseline"
+          style={{ height: '1em' }}
+          transition={{ duration: 0.5, repeat: Infinity, repeatType: 'reverse' }}
+        />
+      )}
+    </span>
+  );
+};
+
+export default function Client({ affiliateCode }: { affiliateCode: string }) {
+  const { data: stats } = useAffiliateStats();
+  const { updateUserBalance } = useUserBalance();
+
+  const { mutate: claim, isLoading: isClaiming } = useClaimAffiliate();
+  const { mutate: updateCode, isLoading: isUpdating } = useUpdateAffiliateCode();
+  const [isCopied, setIsCopied] = useState(false);
+  const [isEditing, setIsEditing] = useState(false);
+  const [referralCode, setReferralCode] = useState(affiliateCode);
+  const [validationError, setValidationError] = useState<string | null>(null);
+  const [hasUnsavedChanges, setHasUnsavedChanges] = useState(false);
+  const [showSaveConfirmation, setShowSaveConfirmation] = useState(false);
+  const [codeCreated, setCodeCreated] = useState(false);
+
+  // Check if user already has an affiliate code (from server or just created)
+  const hasExistingCode = Boolean(affiliateCode.length > 0 || codeCreated);
+
+  useEffect(() => {
+    // Initialize with the server-provided affiliate code
+    if (affiliateCode) {
+      setReferralCode(affiliateCode);
+      setHasUnsavedChanges(false);
+      setIsEditing(false);
+    }
+  }, [affiliateCode]);
+
+  // Real-time validation function - matches backend AffiliateCodeRequestDto
+  const validateCode = (code: string): string | null => {
+    if (!code.trim()) {
+      return 'Referral code cannot be empty';
+    }
+    if (code.length > 25) {
+      return 'Code cannot exceed 25 characters';
+    }
+    if (!/^[a-zA-Z0-9]+$/.test(code)) {
+      return 'Only letters and numbers are allowed';
+    }
+    return null;
   };
 
   const handleCopy = async () => {
-    const fullUrl = `bloxswaps.com/r/${referralCode || 'your-custom-code'}`;
-    await navigator.clipboard.writeText(fullUrl);
-    setIsCopied(true);
-    setTimeout(() => setIsCopied(false), 1500);
+    const fullUrl = `bloxswaps.com/r/${referralCode || 'YourCustomCode123'}`;
+    try {
+      await navigator.clipboard.writeText(fullUrl);
+      setIsCopied(true);
+      setTimeout(() => setIsCopied(false), 2000);
+    } catch (error) {
+      console.error('Failed to copy:', error);
+    }
   };
 
   const handleEdit = () => {
+    // Prevent editing if user already has a code
+    if (hasExistingCode) {
+      addToast({
+        title: 'Cannot Edit Code',
+        description:
+          'Affiliate codes cannot be edited once created. You can only copy your existing code.',
+        color: 'warning',
+      });
+      return;
+    }
+
     setIsEditing(!isEditing);
   };
 
-  const handleClaim = () => {
-    setIncome(0);
+  const handleSave = () => {
+    if (canSave) {
+      const error = validateCode(referralCode);
+      if (!error) {
+        setShowSaveConfirmation(true);
+      }
+    }
   };
 
-  if (!isAuthenticated || !user?.roles.includes('AFFILIATE')) {
-    return <NotFound />;
-  }
+  const confirmSave = () => {
+    updateCode(referralCode, {
+      onSuccess: (data) => {
+        setHasUnsavedChanges(false);
+        setIsEditing(false);
+        setShowSaveConfirmation(false);
+        setCodeCreated(true);
+        // Update the referral code with the response data if available
+        if (data?.code) {
+          setReferralCode(data.code);
+        }
+        addToast({
+          title: 'Success',
+          description: 'Your affiliate code has been created successfully!',
+          color: 'success',
+        });
+      },
+      onError: (error: any) => {
+        setShowSaveConfirmation(false);
+        addToast({
+          title: 'Error',
+          description: error.response?.data?.message || 'Failed to create affiliate code',
+          color: 'danger',
+        });
+      },
+    });
+  };
+
+  const handleCodeChange = (value: string) => {
+    setReferralCode(value);
+    setHasUnsavedChanges(value !== affiliateCode);
+    const error = validateCode(value);
+    setValidationError(error);
+  };
+
+  const handleClaim = () => {
+    claim(undefined, {
+      onSuccess: async () => {
+        addToast({
+          title: 'Success',
+          description: 'Affiliate income claimed successfully!',
+          color: 'success',
+        });
+
+        // Update user balance immediately after successful claim
+        try {
+          await updateUserBalance();
+        } catch (error) {
+          console.error('Failed to update balance after claim:', error);
+        }
+      },
+      onError: (error: any) => {
+        addToast({
+          title: 'Error',
+          description: error.response?.data?.message || 'Failed to claim affiliate income',
+          color: 'danger',
+        });
+      },
+    });
+  };
+
+  const isCodeValid = useMemo(
+    () => !validationError && referralCode?.trim().length > 0,
+    [validationError, referralCode]
+  );
+  const canSave = useMemo(
+    () => isEditing && hasUnsavedChanges && isCodeValid,
+    [isEditing, hasUnsavedChanges, isCodeValid]
+  );
 
   return (
     <div className="w-full min-h-screen mx-auto px-2 sm:px-4 py-8 bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-[#EA384D]/20 via-[#0F121C] to-[#0F121C] flex items-center justify-center -mt-16 pt-20">
@@ -199,7 +292,7 @@ export default function Client() {
                   decimals={0}
                   duration={1.2}
                   prefix=""
-                  value={totalTrades}
+                  value={stats?.totalTrades ? new Decimal(stats.totalTrades).toNumber() : 0}
                 />
               </div>
             </Card>
@@ -213,16 +306,8 @@ export default function Client() {
                   className="text-2xl font-bold text-white mt-1"
                   decimals={2}
                   duration={1.2}
-                  prefix={
-                    <Image
-                      alt="Coin"
-                      className="h-5 w-5 text-[#EA384D] inline mr-1"
-                      height={20}
-                      src="/images/coin.png"
-                      width={20}
-                    />
-                  }
-                  value={totalProfit}
+                  prefix={<CoinIcon className="h-5 w-5 text-[#EA384D] inline mr-1" />}
+                  value={stats?.totalProfit ? new Decimal(stats.totalProfit).toNumber() : 0}
                 />
               </div>
             </Card>
@@ -231,27 +316,30 @@ export default function Client() {
           <motion.div variants={cardVariants}>
             <Card className="p-5 bg-[#1F2937]/40 backdrop-blur-sm rounded-xl border-t border-white/5">
               <div className="flex flex-col">
-                <p className="text-gray-400 text-xs font-medium">Available Income</p>
+                <p className="text-gray-400 text-xs font-medium">Unclaimed Profit</p>
                 <div className="flex items-center gap-2 mt-1">
                   <div className="w-[140px]">
                     <AnimatedNumber
                       className="text-2xl font-bold text-white flex items-center"
                       decimals={2}
                       duration={1.2}
-                      prefix={
-                        <Image
-                          alt="Coin"
-                          className="h-5 w-5 text-[#EA384D] inline mr-1"
-                          src="/images/coin.png"
-                        />
+                      prefix={<CoinIcon className="h-5 w-5 text-[#EA384D] inline mr-1" />}
+                      value={
+                        stats?.totalUnclaimedProfit
+                          ? new Decimal(stats.totalUnclaimedProfit).toNumber()
+                          : 0
                       }
-                      value={income}
                     />
                   </div>
                 </div>
                 <Button
                   className="h-6 w-24 absolute right-2 bottom-2 px-3 bg-[#EA384D] text-white text-xs font-medium shadow-lg hover:bg-[#EA384D]/80 disabled:opacity-50 disabled:cursor-not-allowed"
-                  isDisabled={income <= 0}
+                  isDisabled={
+                    (stats?.totalUnclaimedProfit
+                      ? new Decimal(stats.totalUnclaimedProfit).toNumber()
+                      : 0) <= 0 || isClaiming
+                  }
+                  isLoading={isClaiming}
                   radius="full"
                   size="sm"
                   onPress={handleClaim}
@@ -264,91 +352,6 @@ export default function Client() {
         </motion.div>
 
         <motion.div variants={itemVariants}>
-          <Card className="flex-1 p-3 sm:p-5 bg-[#1F2937]/40 backdrop-blur-sm rounded-xl border-t border-white/5">
-            <div className="flex flex-col">
-              <motion.div
-                className="flex flex-col sm:flex-row items-start sm:items-center justify-between mb-4 gap-3"
-                variants={itemVariants}
-              >
-                <h2 className="text-lg font-medium text-white">Statistics</h2>
-                <Pagination
-                  aria-label="Statistics Period"
-                  classNames={{
-                    wrapper:
-                      'gap-1 h-9 bg-black/20 backdrop-blur-sm rounded-xl px-2 py-1.5 w-full sm:w-auto',
-                    item: `w-full sm:w-14 h-6 text-xs font-medium rounded-lg transition-all 
-                      hover:bg-[#EA384D]/20 hover:text-white
-                      data-[active=true]:bg-[#EA384D] data-[active=true]:text-white 
-                      data-[active=true]:shadow-[0_0_12px_rgba(234,56,77,0.4)]
-                      text-gray-400 flex items-center justify-center`,
-                    cursor: 'hidden',
-                  }}
-                  initialPage={1}
-                  renderItem={({ ref, key, value, className }) => {
-                    // Skip rendering next/prev/dots buttons
-                    if (typeof value !== 'number') return null;
-
-                    const period = PERIODS[value - 1];
-                    const isPeriodActive = selectedPeriod === period;
-
-                    return (
-                      <button
-                        key={key}
-                        ref={ref}
-                        className={className}
-                        data-active={isPeriodActive}
-                        onClick={() => handlePeriodChange(value)}
-                      >
-                        {period}
-                      </button>
-                    );
-                  }}
-                  showControls={false}
-                  total={PERIODS.length}
-                  variant="light"
-                  onChange={handlePeriodChange}
-                />
-              </motion.div>
-
-              <motion.div
-                animate="show"
-                className="overflow-hidden h-[200px] sm:h-[300px]"
-                initial="hidden"
-                variants={chartVariants}
-              >
-                <ResponsiveContainer height="100%" width="100%">
-                  <AreaChart data={DATA_BY_PERIOD[selectedPeriod]}>
-                    <defs>
-                      <linearGradient id="colorValue" x1="0" x2="0" y1="0" y2="1">
-                        <stop offset="5%" stopColor="#EA384D" stopOpacity={0.3} />
-                        <stop offset="95%" stopColor="#EA384D" stopOpacity={0} />
-                      </linearGradient>
-                    </defs>
-                    <XAxis dataKey="name" stroke="#6B7280" tick={{ fill: '#6B7280' }} />
-                    <YAxis stroke="#6B7280" tick={{ fill: '#6B7280' }} />
-                    <Tooltip
-                      contentStyle={{
-                        backgroundColor: '#1F2937',
-                        border: 'none',
-                        borderRadius: '0.375rem',
-                        color: '#F3F4F6',
-                      }}
-                    />
-                    <Area
-                      dataKey="value"
-                      fill="url(#colorValue)"
-                      fillOpacity={1}
-                      stroke="#EA384D"
-                      type="monotone"
-                    />
-                  </AreaChart>
-                </ResponsiveContainer>
-              </motion.div>
-            </div>
-          </Card>
-        </motion.div>
-
-        <motion.div variants={itemVariants}>
           <Card className="p-3 sm:p-5 bg-[#1F2937]/40 backdrop-blur-sm rounded-xl border-t border-white/5">
             <motion.div
               animate={{ opacity: 1 }}
@@ -357,38 +360,214 @@ export default function Client() {
               transition={{ delay: 0.4 }}
             >
               <div className="flex items-center justify-between">
-                <div>
-                  <h2 className="text-lg font-medium text-white">Your Referral Link</h2>
-                  <p className="text-gray-400 text-xs mt-0.5">Share this link to earn rewards</p>
+                <div className="flex items-center gap-2">
+                  <h2 className="text-lg font-medium text-white">
+                    {hasExistingCode ? 'Your Referral Link' : 'Create Referral Link'}
+                  </h2>
+                  <Tooltip
+                    showArrow
+                    classNames={{
+                      content:
+                        'py-2 px-4 shadow-xl bg-gradient-to-br from-slate-900/95 to-slate-800/95 backdrop-blur-xl border border-slate-700/50',
+                      arrow: 'bg-slate-800',
+                    }}
+                    content={
+                      <div className="p-2 max-w-xs">
+                        <p className="text-sm font-semibold mb-2 text-white">
+                          Referral Code Guidelines
+                        </p>
+                        <ul className="text-xs space-y-1.5 text-slate-300">
+                          <li className="flex items-center gap-2">
+                            <div className="w-1 h-1 bg-accent rounded-full flex-shrink-0" />
+                            Up to 25 characters long
+                          </li>
+                          <li className="flex items-center gap-2">
+                            <div className="w-1 h-1 bg-accent rounded-full flex-shrink-0" />
+                            Letters and numbers only
+                          </li>
+                          <li className="flex items-center gap-2">
+                            <div className="w-1 h-1 bg-accent rounded-full flex-shrink-0" />
+                            No special characters or spaces
+                          </li>
+                          {!hasExistingCode && (
+                            <li className="flex items-center gap-2 text-yellow-300 font-medium mt-2 pt-2 border-t border-slate-600">
+                              <div className="w-1 h-1 bg-yellow-300 rounded-full flex-shrink-0" />
+                              Cannot be edited once created!
+                            </li>
+                          )}
+                        </ul>
+                      </div>
+                    }
+                    placement="top"
+                  >
+                    <Info className="h-4 w-4 text-gray-400 hover:text-white transition-colors cursor-help" />
+                  </Tooltip>
+                </div>
+                <div className="flex items-center gap-2">
+                  {hasUnsavedChanges && (
+                    <motion.div
+                      animate={{ opacity: 1, scale: 1 }}
+                      className="flex items-center gap-1 text-xs text-roblox"
+                      initial={{ opacity: 0, scale: 0.8 }}
+                    >
+                      <AlertCircle className="h-3 w-3" />
+                      <span>Unsaved changes</span>
+                    </motion.div>
+                  )}
                 </div>
               </div>
+
+              {/* Save Confirmation Modal */}
+              <Modal
+                backdrop="blur"
+                classNames={{
+                  backdrop: 'bg-black/60 backdrop-blur-sm',
+                  base: 'bg-gradient-to-bl from-black to-dark border border-slate-800 shadow-xl',
+                  header: 'border-b border-slate-700 pb-4',
+                  body: 'py-6',
+                  footer: 'border-t border-slate-700 pt-4',
+                }}
+                isOpen={showSaveConfirmation}
+                placement="center"
+                onClose={() => setShowSaveConfirmation(false)}
+              >
+                <ModalContent>
+                  <ModalHeader className="flex items-center gap-3">
+                    <div className="flex items-center justify-center w-10 h-10 rounded-full bg-gradient-to-br from-accent/20 to-roblox/20 border border-accent/30">
+                      <Lock className="h-5 w-5 text-accent" />
+                    </div>
+                    <div>
+                      <h3 className="text-lg font-semibold text-white">Confirm Affiliate Code</h3>
+                      <p className="text-sm text-slate-400 font-normal">
+                        Ready to create your permanent code?
+                      </p>
+                    </div>
+                  </ModalHeader>
+                  <ModalBody>
+                    <div className="space-y-4">
+                      <div className="p-4 rounded-lg bg-slate-800/30 border border-slate-700">
+                        <div className="flex items-center gap-3 mb-3">
+                          <div className="flex items-center justify-center w-8 h-8 rounded-full bg-accent/20 border border-accent/30">
+                            <Link className="h-4 w-4 text-accent" />
+                          </div>
+                          <div>
+                            <h4 className="text-white font-medium">Your Referral Code</h4>
+                            <p className="text-slate-300 text-sm">
+                              bloxswaps.com/r/
+                              <span className="text-white font-mono">{referralCode}</span>
+                            </p>
+                          </div>
+                        </div>
+                      </div>
+
+                      <div className="p-4 rounded-lg bg-slate-800/50 border border-slate-700">
+                        <h4 className="text-white font-medium mb-2 flex items-center gap-2">
+                          <AlertTriangle className="h-4 w-4 text-roblox" />
+                          Important Notice
+                        </h4>
+                        <p className="text-slate-300 text-sm leading-relaxed">
+                          This affiliate code cannot be changed or deleted once created. It will be
+                          your permanent referral identifier for earning 10% commission on trades.
+                        </p>
+                      </div>
+                    </div>
+                  </ModalBody>
+                  <ModalFooter>
+                    <Button
+                      className="border-slate-700 text-slate-300 hover:bg-slate-800/50"
+                      variant="bordered"
+                      onPress={() => setShowSaveConfirmation(false)}
+                    >
+                      Cancel
+                    </Button>
+                    <Button
+                      className="bg-gradient-to-r from-accent to-roblox text-white font-medium shadow-lg hover:from-accent/90 hover:to-roblox/90"
+                      isLoading={isUpdating}
+                      onPress={confirmSave}
+                    >
+                      Create Code
+                    </Button>
+                  </ModalFooter>
+                </ModalContent>
+              </Modal>
+
+              {/* Existing Code Notice */}
+              {hasExistingCode && (
+                <motion.div
+                  animate={{ opacity: 1, y: 0 }}
+                  className="p-3 bg-slate-800/30 border border-slate-700 rounded-lg"
+                  initial={{ opacity: 0, y: -10 }}
+                  transition={{ duration: 0.3 }}
+                >
+                  <div className="flex items-start gap-2">
+                    <Lock className="h-4 w-4 text-accent mt-0.5 flex-shrink-0" />
+                    <div className="text-sm">
+                      <p className="text-white font-medium mb-1">Code Locked</p>
+                      <p className="text-slate-300 text-xs leading-relaxed">
+                        Your affiliate code is active and cannot be modified. You can copy your link
+                        to share with others.
+                      </p>
+                    </div>
+                  </div>
+                </motion.div>
+              )}
               <div className="relative">
                 <Input
+                  aria-label="Referral code input"
                   classNames={{
-                    base: 'bg-black/20',
+                    base: 'bg-black/20 group',
                     mainWrapper: 'h-full',
-                    inputWrapper: `h-12 bg-[#0F121C]/80 
-                      border-1 border-white/5
-                      hover:border-[#EA384D]/20 
-                      group-data-[focused=true]:border-[#EA384D]/40
-                      transition-colors
-                      data-[disabled=true]:opacity-70
-                      rounded-xl
-                      shadow-xl
-                      backdrop-blur-xl
-                      `,
+                    inputWrapper: cn(
+                      // Base styles
+                      'h-12 bg-dark/80 rounded-xl shadow-xl backdrop-blur-xl transition-all duration-200',
+                      // Border states
+                      'border-1',
+                      {
+                        'border-roblox/40 [&:hover:not(:has(button:hover))]:border-roblox/60':
+                          validationError && isEditing,
+                        'border-green-500/40 [&:hover:not(:has(button:hover))]:border-green-500/60':
+                          isCodeValid && isEditing,
+                        'border-accent/40 [&:hover:not(:has(button:hover))]:border-accent/60':
+                          (isEditing && !validationError && !isCodeValid) || !isEditing,
+                        'border-slate-700 [&:hover:not(:has(button:hover))]:border-slate-600':
+                          !isEditing && !validationError && !isCodeValid,
+                      },
+                      // Focus state
+                      isEditing && 'group-data-[focused=true]:border-accent/40',
+                      // Disabled state
+                      'data-[disabled=true]:opacity-70'
+                    ),
                     innerWrapper: 'focus:outline-none',
-                    input: `text-xs sm:text-sm font-mono text-white/90 
-                      placeholder:text-gray-500
-                      group-data-[disabled=true]:text-white/50
-                      outline-none
-                      focus:outline-none
-                      focus:ring-0
-                      border-none`,
+                    input: cn(
+                      // Base text styles
+                      'text-xs sm:text-sm font-mono text-white/90',
+                      // Placeholder and disabled states
+                      'placeholder:text-slate-500 group-data-[disabled=true]:text-slate-400',
+                      // Remove all default borders and outlines
+                      'outline-none focus:outline-none focus:ring-0 !border-none'
+                    ),
                   }}
+                  color={
+                    validationError && isEditing
+                      ? 'danger'
+                      : isCodeValid && isEditing
+                        ? 'success'
+                        : 'default'
+                  }
+                  description={
+                    <TypewriterText
+                      text={
+                        hasExistingCode
+                          ? 'Your affiliate code is locked and cannot be changed. Share this link to earn commissions!'
+                          : isEditing
+                            ? 'Click the checkmark to save your code!'
+                            : 'Create your custom affiliate code to start earning 10% commission on referral trades'
+                      }
+                    />
+                  }
                   endContent={
-                    <div className="text-xs text-gray-500 pr-3 border-r border-white/5 flex items-center gap-1">
-                      <span className="hidden sm:inline">{referralCode.length}/16</span>
+                    <div className="text-xs text-slate-400 pr-1 flex items-center gap-1">
+                      <span className="hidden sm:inline">{referralCode?.length || 0}/25</span>
                       <Divider className="mx-2 h-4 hidden sm:block" orientation="vertical" />
                       <motion.div
                         animate={{ opacity: 1, x: 0 }}
@@ -396,91 +575,152 @@ export default function Client() {
                         initial={{ opacity: 0, x: 10 }}
                         transition={{ delay: 0.5, duration: 0.3 }}
                       >
-                        <Button
-                          isIconOnly
-                          className="w-7 h-7 bg-[#0F121C]/80 hover:bg-[#EA384D]/10 data-[pressed=true]:bg-[#EA384D]/20 transition-all"
-                          radius="lg"
-                          size="sm"
-                          variant="flat"
-                          onPress={handleCopy}
-                        >
-                          <AnimatePresence initial={false} mode="wait">
-                            <IconWrapper
-                              key={isCopied ? 'check' : 'copy'}
-                              animate="animate"
-                              exit="exit"
-                              initial="initial"
-                              transition={{ duration: 0.15, ease: 'easeOut' }}
-                              variants={iconVariants}
-                            >
+                        <Tooltip
+                          classNames={{
+                            content:
+                              'py-2 px-3 shadow-xl bg-gradient-to-br from-slate-900/95 to-slate-800/95 backdrop-blur-xl border border-slate-700/50',
+                            arrow: 'bg-slate-800',
+                          }}
+                          content={
+                            <span className="text-sm">
                               {isCopied ? (
-                                <div className="text-[#EA384D]">
-                                  <Check className="h-4 w-4" />
-                                </div>
+                                <span className="text-green-400 flex items-center gap-1.5">
+                                  <Check className="h-3 w-3" />
+                                  Copied!
+                                </span>
                               ) : (
-                                <div className="text-gray-400 group-hover:text-[#EA384D] transition-colors">
-                                  <Copy className="h-4 w-4" />
-                                </div>
+                                'Copy referral link'
                               )}
-                            </IconWrapper>
-                          </AnimatePresence>
-                        </Button>
-                        <Button
-                          isIconOnly
-                          className="w-7 h-7 bg-[#0F121C]/80 hover:bg-[#EA384D]/10 data-[pressed=true]:bg-[#EA384D]/20 transition-all"
-                          radius="lg"
-                          size="sm"
-                          variant="flat"
-                          onPress={handleEdit}
+                            </span>
+                          }
+                          placement="top"
                         >
-                          <AnimatePresence initial={false} mode="wait">
-                            <IconWrapper
-                              key={isEditing ? 'check' : 'edit'}
-                              animate="animate"
-                              exit="exit"
-                              initial="initial"
-                              transition={{ duration: 0.15, ease: 'easeOut' }}
-                              variants={iconVariants}
+                          <Button
+                            isIconOnly
+                            aria-label={isCopied ? 'Link copied' : 'Copy referral link'}
+                            className="w-7 h-7 bg-dark/80 hover:bg-accent/10 data-[pressed=true]:bg-accent/20 transition-all"
+                            radius="lg"
+                            size="sm"
+                            variant="flat"
+                            onPress={handleCopy}
+                          >
+                            <AnimatePresence initial={false} mode="wait">
+                              <IconWrapper
+                                key={isCopied ? 'check' : 'copy'}
+                                animate="animate"
+                                exit="exit"
+                                initial="initial"
+                                transition={{ duration: 0.15, ease: 'easeOut' }}
+                                variants={iconVariants}
+                              >
+                                {isCopied ? (
+                                  <div className="text-green-500">
+                                    <Check className="h-4 w-4" />
+                                  </div>
+                                ) : (
+                                  <div className="text-slate-400 hover:text-accent transition-colors">
+                                    <Copy className="h-4 w-4" />
+                                  </div>
+                                )}
+                              </IconWrapper>
+                            </AnimatePresence>
+                          </Button>
+                        </Tooltip>
+                        {!hasExistingCode && (
+                          <Tooltip
+                            classNames={{
+                              content:
+                                'py-2 px-3 shadow-xl bg-gradient-to-br from-slate-900/95 to-slate-800/95 backdrop-blur-xl border border-slate-700/50',
+                              arrow: 'bg-slate-800',
+                            }}
+                            content={
+                              <span className="text-sm">
+                                {isEditing
+                                  ? canSave
+                                    ? 'Save changes'
+                                    : 'Cancel editing'
+                                  : 'Create referral code'}
+                              </span>
+                            }
+                            placement="top"
+                          >
+                            <Button
+                              isIconOnly
+                              aria-label={
+                                isEditing ? 'Save or cancel changes' : 'Create referral code'
+                              }
+                              className={`w-7 h-7 bg-dark/80 transition-all ${
+                                canSave
+                                  ? 'hover:bg-accent/20 data-[pressed=true]:bg-accent/30'
+                                  : 'hover:bg-slate-800/50 data-[pressed=true]:bg-slate-700/50'
+                              }`}
+                              isDisabled={hasExistingCode || isUpdating}
+                              isLoading={isUpdating}
+                              radius="lg"
+                              size="sm"
+                              variant="flat"
+                              onPress={() => {
+                                if (!isEditing) {
+                                  handleEdit();
+                                } else if (canSave) {
+                                  handleSave();
+                                } else {
+                                  setIsEditing(false);
+                                  setHasUnsavedChanges(false);
+                                }
+                              }}
                             >
-                              {isEditing ? (
-                                <div className="text-[#EA384D]">
-                                  <Check className="h-4 w-4" />
-                                </div>
-                              ) : (
-                                <div className="text-gray-400 group-hover:text-[#EA384D] transition-colors">
-                                  <Edit className="h-4 w-4" />
-                                </div>
-                              )}
-                            </IconWrapper>
-                          </AnimatePresence>
-                        </Button>
+                              <AnimatePresence initial={false} mode="wait">
+                                <IconWrapper
+                                  key={isEditing ? 'save' : 'edit'}
+                                  animate="animate"
+                                  exit="exit"
+                                  initial="initial"
+                                  transition={{ duration: 0.15, ease: 'easeOut' }}
+                                  variants={iconVariants}
+                                >
+                                  {isEditing ? (
+                                    canSave ? (
+                                      <div className="text-green-500">
+                                        <Check className="h-4 w-4" />
+                                      </div>
+                                    ) : (
+                                      <div className="text-red-400">
+                                        <X className="h-4 w-4" />
+                                      </div>
+                                    )
+                                  ) : (
+                                    <div className="text-slate-400 hover:text-accent transition-colors">
+                                      <Edit className="h-4 w-4" />
+                                    </div>
+                                  )}
+                                </IconWrapper>
+                              </AnimatePresence>
+                            </Button>
+                          </Tooltip>
+                        )}
                       </motion.div>
                     </div>
                   }
-                  maxLength={16}
-                  pattern="[a-zA-Z0-9-]+"
-                  placeholder="your-custom-code"
+                  errorMessage={validationError}
+                  isInvalid={!!validationError && isEditing}
+                  isReadOnly={hasExistingCode || !isEditing}
+                  maxLength={25}
+                  pattern="[a-zA-Z0-9]+"
+                  placeholder="YourCustomCode123"
                   radius="lg"
                   spellCheck="false"
                   startContent={
-                    <div className="flex-none pl-2 sm:pl-3 pr-2 text-gray-500 font-mono text-xs sm:text-sm border-r border-white/5 py-1.5">
+                    <div className="flex-none pl-2 sm:pl-3 pr-2 text-slate-500 font-mono text-xs sm:text-sm border-r border-slate-700 py-1.5">
                       bloxswaps.com/r/
                     </div>
                   }
+                  validate={isEditing ? validateCode : undefined}
                   value={referralCode}
                   variant="flat"
-                  onChange={(e) => setReferralCode(e.target.value)}
+                  onValueChange={handleCodeChange}
                 />
               </div>
-              <motion.div
-                animate={{ opacity: 1 }}
-                className="flex flex-col sm:flex-row items-start sm:items-center gap-2 text-xs text-gray-500"
-                initial={{ opacity: 0 }}
-                transition={{ delay: 0.6 }}
-              >
-                <p>• Only letters, numbers, and hyphens allowed</p>
-                <p>• Maximum 16 characters</p>
-              </motion.div>
             </motion.div>
           </Card>
         </motion.div>
