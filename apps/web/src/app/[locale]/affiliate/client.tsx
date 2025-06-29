@@ -25,6 +25,7 @@ import { useUserBalance } from '@web/src/hooks/useUserBalance';
 import { Decimal } from 'decimal.js';
 import { AnimatePresence, motion } from 'framer-motion';
 import { AlertCircle, AlertTriangle, Check, Copy, Edit, Info, Link, Lock, X } from 'lucide-react';
+import { useLocale } from 'next-intl';
 import { useEffect, useMemo, useState } from 'react';
 
 const IconWrapper = motion.div;
@@ -122,6 +123,7 @@ const TypewriterText = ({ text, speed = 25 }: { text: string; speed?: number }) 
 export default function Client({ affiliateCode }: { affiliateCode: string }) {
   const { data: stats } = useAffiliateStats();
   const { updateUserBalance } = useUserBalance();
+  const locale = useLocale();
 
   const { mutate: claim, isLoading: isClaiming } = useClaimAffiliate();
   const { mutate: updateCode, isLoading: isUpdating } = useUpdateAffiliateCode();
@@ -712,7 +714,7 @@ export default function Client({ affiliateCode }: { affiliateCode: string }) {
                   spellCheck="false"
                   startContent={
                     <div className="flex-none pl-2 sm:pl-3 pr-2 text-slate-500 font-mono text-xs sm:text-sm border-r border-slate-700 py-1.5">
-                      bloxswaps.com/r/
+                      bloxswaps.com{locale === 'en' ? '' : `/${locale}`}/trade?ref={referralCode}
                     </div>
                   }
                   validate={isEditing ? validateCode : undefined}
