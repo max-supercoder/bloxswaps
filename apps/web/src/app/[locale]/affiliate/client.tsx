@@ -25,7 +25,7 @@ import { useUserBalance } from '@web/src/hooks/useUserBalance';
 import { Decimal } from 'decimal.js';
 import { AnimatePresence, motion } from 'framer-motion';
 import { AlertCircle, AlertTriangle, Check, Copy, Edit, Info, Link, Lock, X } from 'lucide-react';
-import { useLocale } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 import { useEffect, useMemo, useState } from 'react';
 
 const IconWrapper = motion.div;
@@ -124,6 +124,7 @@ export default function Client({ affiliateCode }: { affiliateCode: string }) {
   const { data: stats } = useAffiliateStats();
   const { updateUserBalance } = useUserBalance();
   const locale = useLocale();
+  const t = useTranslations('AFFILIATE');
 
   const { mutate: claim, isLoading: isClaiming } = useClaimAffiliate();
   const { mutate: updateCode, isLoading: isUpdating } = useUpdateAffiliateCode();
@@ -150,19 +151,19 @@ export default function Client({ affiliateCode }: { affiliateCode: string }) {
   // Real-time validation function - matches backend AffiliateCodeRequestDto
   const validateCode = (code: string): string | null => {
     if (!code.trim()) {
-      return 'Referral code cannot be empty';
+      return t('REFERRAL_LINK.VALIDATION.EMPTY_ERROR');
     }
     if (code.length > 25) {
-      return 'Code cannot exceed 25 characters';
+      return t('REFERRAL_LINK.VALIDATION.LENGTH_ERROR');
     }
     if (!/^[a-zA-Z0-9]+$/.test(code)) {
-      return 'Only letters and numbers are allowed';
+      return t('REFERRAL_LINK.VALIDATION.INVALID_CHARS_ERROR');
     }
     return null;
   };
 
   const handleCopy = async () => {
-    const fullUrl = `bloxswaps.com/r/${referralCode || 'YourCustomCode123'}`;
+    const fullUrl = `bloxswaps.com/r/${referralCode || t('REFERRAL_LINK.INPUT.PLACEHOLDER')}`;
     try {
       await navigator.clipboard.writeText(fullUrl);
       setIsCopied(true);
@@ -176,9 +177,8 @@ export default function Client({ affiliateCode }: { affiliateCode: string }) {
     // Prevent editing if user already has a code
     if (hasExistingCode) {
       addToast({
-        title: 'Cannot Edit Code',
-        description:
-          'Affiliate codes cannot be edited once created. You can only copy your existing code.',
+        title: t('TOASTS.CANNOT_EDIT.TITLE'),
+        description: t('TOASTS.CANNOT_EDIT.DESCRIPTION'),
         color: 'warning',
       });
       return;
@@ -208,16 +208,16 @@ export default function Client({ affiliateCode }: { affiliateCode: string }) {
           setReferralCode(data.code);
         }
         addToast({
-          title: 'Success',
-          description: 'Your affiliate code has been created successfully!',
+          title: t('TOASTS.CREATE_SUCCESS.TITLE'),
+          description: t('TOASTS.CREATE_SUCCESS.DESCRIPTION'),
           color: 'success',
         });
       },
       onError: (error: any) => {
         setShowSaveConfirmation(false);
         addToast({
-          title: 'Error',
-          description: error.response?.data?.message || 'Failed to create affiliate code',
+          title: t('TOASTS.CREATE_ERROR.TITLE'),
+          description: error.response?.data?.message || t('TOASTS.CREATE_ERROR.DESCRIPTION'),
           color: 'danger',
         });
       },
@@ -235,8 +235,8 @@ export default function Client({ affiliateCode }: { affiliateCode: string }) {
     claim(undefined, {
       onSuccess: async () => {
         addToast({
-          title: 'Success',
-          description: 'Affiliate income claimed successfully!',
+          title: t('TOASTS.CLAIM_SUCCESS.TITLE'),
+          description: t('TOASTS.CLAIM_SUCCESS.DESCRIPTION'),
           color: 'success',
         });
 
@@ -249,8 +249,8 @@ export default function Client({ affiliateCode }: { affiliateCode: string }) {
       },
       onError: (error: any) => {
         addToast({
-          title: 'Error',
-          description: error.response?.data?.message || 'Failed to claim affiliate income',
+          title: t('TOASTS.CLAIM_ERROR.TITLE'),
+          description: error.response?.data?.message || t('TOASTS.CLAIM_ERROR.DESCRIPTION'),
           color: 'danger',
         });
       },
@@ -275,10 +275,8 @@ export default function Client({ affiliateCode }: { affiliateCode: string }) {
         variants={pageVariants}
       >
         <motion.div className="text-center mb-2" variants={itemVariants}>
-          <h1 className="text-2xl font-bold text-white">Affiliate Program</h1>
-          <p className="text-gray-400 text-sm mt-0.5">
-            Earn rewards by sharing Bloxswaps with your network
-          </p>
+          <h1 className="text-2xl font-bold text-white">{t('PAGE.TITLE')}</h1>
+          <p className="text-gray-400 text-sm mt-0.5">{t('PAGE.SUBTITLE')}</p>
         </motion.div>
 
         <motion.div
@@ -288,7 +286,7 @@ export default function Client({ affiliateCode }: { affiliateCode: string }) {
           <motion.div variants={cardVariants}>
             <Card className="p-5 bg-[#1F2937]/40 backdrop-blur-sm rounded-xl border-t border-white/5">
               <div className="flex flex-col">
-                <p className="text-gray-400 text-xs font-medium">Total Trades</p>
+                <p className="text-gray-400 text-xs font-medium">{t('STATS.TOTAL_TRADES')}</p>
                 <AnimatedNumber
                   className="text-2xl font-bold text-white mt-1"
                   decimals={0}
@@ -303,7 +301,7 @@ export default function Client({ affiliateCode }: { affiliateCode: string }) {
           <motion.div variants={cardVariants}>
             <Card className="p-5 bg-[#1F2937]/40 backdrop-blur-sm rounded-xl border-t border-white/5">
               <div className="flex flex-col">
-                <p className="text-gray-400 text-xs font-medium">Total Profit</p>
+                <p className="text-gray-400 text-xs font-medium">{t('STATS.TOTAL_PROFIT')}</p>
                 <AnimatedNumber
                   className="text-2xl font-bold text-white mt-1"
                   decimals={2}
@@ -318,7 +316,7 @@ export default function Client({ affiliateCode }: { affiliateCode: string }) {
           <motion.div variants={cardVariants}>
             <Card className="p-5 bg-[#1F2937]/40 backdrop-blur-sm rounded-xl border-t border-white/5">
               <div className="flex flex-col">
-                <p className="text-gray-400 text-xs font-medium">Unclaimed Profit</p>
+                <p className="text-gray-400 text-xs font-medium">{t('STATS.UNCLAIMED_PROFIT')}</p>
                 <div className="flex items-center gap-2 mt-1">
                   <div className="w-[140px]">
                     <AnimatedNumber
@@ -346,7 +344,7 @@ export default function Client({ affiliateCode }: { affiliateCode: string }) {
                   size="sm"
                   onPress={handleClaim}
                 >
-                  Claim
+                  {t('STATS.CLAIM_BUTTON')}
                 </Button>
               </div>
             </Card>
@@ -364,7 +362,9 @@ export default function Client({ affiliateCode }: { affiliateCode: string }) {
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2">
                   <h2 className="text-lg font-medium text-white">
-                    {hasExistingCode ? 'Your Referral Link' : 'Create Referral Link'}
+                    {hasExistingCode
+                      ? t('REFERRAL_LINK.TITLE_EXISTING')
+                      : t('REFERRAL_LINK.TITLE_CREATE')}
                   </h2>
                   <Tooltip
                     showArrow
@@ -376,25 +376,25 @@ export default function Client({ affiliateCode }: { affiliateCode: string }) {
                     content={
                       <div className="p-2 max-w-xs">
                         <p className="text-sm font-semibold mb-2 text-white">
-                          Referral Code Guidelines
+                          {t('REFERRAL_LINK.GUIDELINES.TITLE')}
                         </p>
                         <ul className="text-xs space-y-1.5 text-slate-300">
                           <li className="flex items-center gap-2">
                             <div className="w-1 h-1 bg-accent rounded-full flex-shrink-0" />
-                            Up to 25 characters long
+                            {t('REFERRAL_LINK.GUIDELINES.MAX_LENGTH')}
                           </li>
                           <li className="flex items-center gap-2">
                             <div className="w-1 h-1 bg-accent rounded-full flex-shrink-0" />
-                            Letters and numbers only
+                            {t('REFERRAL_LINK.GUIDELINES.ALPHANUMERIC_ONLY')}
                           </li>
                           <li className="flex items-center gap-2">
                             <div className="w-1 h-1 bg-accent rounded-full flex-shrink-0" />
-                            No special characters or spaces
+                            {t('REFERRAL_LINK.GUIDELINES.NO_SPECIAL_CHARS')}
                           </li>
                           {!hasExistingCode && (
                             <li className="flex items-center gap-2 text-yellow-300 font-medium mt-2 pt-2 border-t border-slate-600">
                               <div className="w-1 h-1 bg-yellow-300 rounded-full flex-shrink-0" />
-                              Cannot be edited once created!
+                              {t('REFERRAL_LINK.GUIDELINES.CANNOT_EDIT_WARNING')}
                             </li>
                           )}
                         </ul>
@@ -413,7 +413,7 @@ export default function Client({ affiliateCode }: { affiliateCode: string }) {
                       initial={{ opacity: 0, scale: 0.8 }}
                     >
                       <AlertCircle className="h-3 w-3" />
-                      <span>Unsaved changes</span>
+                      <span>{t('REFERRAL_LINK.STATUS.UNSAVED_CHANGES')}</span>
                     </motion.div>
                   )}
                 </div>
@@ -439,9 +439,11 @@ export default function Client({ affiliateCode }: { affiliateCode: string }) {
                       <Lock className="h-5 w-5 text-accent" />
                     </div>
                     <div>
-                      <h3 className="text-lg font-semibold text-white">Confirm Affiliate Code</h3>
+                      <h3 className="text-lg font-semibold text-white">
+                        {t('CONFIRMATION_MODAL.TITLE')}
+                      </h3>
                       <p className="text-sm text-slate-400 font-normal">
-                        Ready to create your permanent code?
+                        {t('CONFIRMATION_MODAL.SUBTITLE')}
                       </p>
                     </div>
                   </ModalHeader>
@@ -453,7 +455,9 @@ export default function Client({ affiliateCode }: { affiliateCode: string }) {
                             <Link className="h-4 w-4 text-accent" />
                           </div>
                           <div>
-                            <h4 className="text-white font-medium">Your Referral Code</h4>
+                            <h4 className="text-white font-medium">
+                              {t('CONFIRMATION_MODAL.REFERRAL_CODE_SECTION')}
+                            </h4>
                             <p className="text-slate-300 text-sm">
                               bloxswaps.com/r/
                               <span className="text-white font-mono">{referralCode}</span>
@@ -465,11 +469,10 @@ export default function Client({ affiliateCode }: { affiliateCode: string }) {
                       <div className="p-4 rounded-lg bg-slate-800/50 border border-slate-700">
                         <h4 className="text-white font-medium mb-2 flex items-center gap-2">
                           <AlertTriangle className="h-4 w-4 text-roblox" />
-                          Important Notice
+                          {t('CONFIRMATION_MODAL.NOTICE_SECTION')}
                         </h4>
                         <p className="text-slate-300 text-sm leading-relaxed">
-                          This affiliate code cannot be changed or deleted once created. It will be
-                          your permanent referral identifier for earning 10% commission on trades.
+                          {t('CONFIRMATION_MODAL.NOTICE_TEXT')}
                         </p>
                       </div>
                     </div>
@@ -480,14 +483,14 @@ export default function Client({ affiliateCode }: { affiliateCode: string }) {
                       variant="bordered"
                       onPress={() => setShowSaveConfirmation(false)}
                     >
-                      Cancel
+                      {t('CONFIRMATION_MODAL.CANCEL_BUTTON')}
                     </Button>
                     <Button
                       className="bg-gradient-to-r from-accent to-roblox text-white font-medium shadow-lg hover:from-accent/90 hover:to-roblox/90"
                       isLoading={isUpdating}
                       onPress={confirmSave}
                     >
-                      Create Code
+                      {t('CONFIRMATION_MODAL.CREATE_BUTTON')}
                     </Button>
                   </ModalFooter>
                 </ModalContent>
@@ -504,10 +507,9 @@ export default function Client({ affiliateCode }: { affiliateCode: string }) {
                   <div className="flex items-start gap-2">
                     <Lock className="h-4 w-4 text-accent mt-0.5 flex-shrink-0" />
                     <div className="text-sm">
-                      <p className="text-white font-medium mb-1">Code Locked</p>
+                      <p className="text-white font-medium mb-1">{t('CODE_LOCKED_NOTICE.TITLE')}</p>
                       <p className="text-slate-300 text-xs leading-relaxed">
-                        Your affiliate code is active and cannot be modified. You can copy your link
-                        to share with others.
+                        {t('CODE_LOCKED_NOTICE.DESCRIPTION')}
                       </p>
                     </div>
                   </div>
@@ -515,7 +517,7 @@ export default function Client({ affiliateCode }: { affiliateCode: string }) {
               )}
               <div className="relative">
                 <Input
-                  aria-label="Referral code input"
+                  aria-label={t('REFERRAL_LINK.INPUT.ARIA_LABEL')}
                   classNames={{
                     base: 'bg-black/20 group',
                     mainWrapper: 'h-full',
@@ -560,10 +562,10 @@ export default function Client({ affiliateCode }: { affiliateCode: string }) {
                     <TypewriterText
                       text={
                         hasExistingCode
-                          ? 'Your affiliate code is locked and cannot be changed. Share this link to earn commissions!'
+                          ? t('REFERRAL_LINK.INPUT.DESCRIPTION_LOCKED')
                           : isEditing
-                            ? 'Click the checkmark to save your code!'
-                            : 'Create your custom affiliate code to start earning 10% commission on referral trades'
+                            ? t('REFERRAL_LINK.INPUT.DESCRIPTION_EDITING')
+                            : t('REFERRAL_LINK.INPUT.DESCRIPTION_CREATE')
                       }
                     />
                   }
@@ -588,10 +590,10 @@ export default function Client({ affiliateCode }: { affiliateCode: string }) {
                               {isCopied ? (
                                 <span className="text-green-400 flex items-center gap-1.5">
                                   <Check className="h-3 w-3" />
-                                  Copied!
+                                  {t('REFERRAL_LINK.COPY.COPIED_TOOLTIP')}
                                 </span>
                               ) : (
-                                'Copy referral link'
+                                t('REFERRAL_LINK.COPY.TOOLTIP')
                               )}
                             </span>
                           }
@@ -599,7 +601,11 @@ export default function Client({ affiliateCode }: { affiliateCode: string }) {
                         >
                           <Button
                             isIconOnly
-                            aria-label={isCopied ? 'Link copied' : 'Copy referral link'}
+                            aria-label={
+                              isCopied
+                                ? t('REFERRAL_LINK.COPY.COPIED_ARIA')
+                                : t('REFERRAL_LINK.COPY.COPY_ARIA')
+                            }
                             className="w-7 h-7 bg-dark/80 hover:bg-accent/10 data-[pressed=true]:bg-accent/20 transition-all"
                             radius="lg"
                             size="sm"
@@ -639,9 +645,9 @@ export default function Client({ affiliateCode }: { affiliateCode: string }) {
                               <span className="text-sm">
                                 {isEditing
                                   ? canSave
-                                    ? 'Save changes'
-                                    : 'Cancel editing'
-                                  : 'Create referral code'}
+                                    ? t('REFERRAL_LINK.EDIT.SAVE_TOOLTIP')
+                                    : t('REFERRAL_LINK.EDIT.CANCEL_TOOLTIP')
+                                  : t('REFERRAL_LINK.EDIT.CREATE_TOOLTIP')}
                               </span>
                             }
                             placement="top"
@@ -649,7 +655,9 @@ export default function Client({ affiliateCode }: { affiliateCode: string }) {
                             <Button
                               isIconOnly
                               aria-label={
-                                isEditing ? 'Save or cancel changes' : 'Create referral code'
+                                isEditing
+                                  ? t('REFERRAL_LINK.EDIT.SAVE_CANCEL_ARIA')
+                                  : t('REFERRAL_LINK.EDIT.CREATE_ARIA')
                               }
                               className={`w-7 h-7 bg-dark/80 transition-all ${
                                 canSave
@@ -709,7 +717,7 @@ export default function Client({ affiliateCode }: { affiliateCode: string }) {
                   isReadOnly={hasExistingCode || !isEditing}
                   maxLength={25}
                   pattern="[a-zA-Z0-9]+"
-                  placeholder="YourCustomCode123"
+                  placeholder={t('REFERRAL_LINK.INPUT.PLACEHOLDER')}
                   radius="lg"
                   spellCheck="false"
                   startContent={

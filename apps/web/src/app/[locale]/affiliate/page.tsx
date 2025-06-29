@@ -9,8 +9,8 @@ export const generateMetadata = async () => {
     title: 'Affiliate',
     description: 'Affiliate',
     robots: {
-      index: false,
-      follow: false,
+      index: true,
+      follow: true,
     },
   });
 };

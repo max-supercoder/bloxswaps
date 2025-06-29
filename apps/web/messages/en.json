@@ -457,6 +457,11 @@
         }
     },
     "AFFILIATE": {
+        "META": {
+            "TITLE": "BloxSwaps Affiliate Program - Earn 10% Commission on MM2 Referrals",
+            "DESCRIPTION": "Join the BloxSwaps affiliate program and earn 10% commission on every MM2 trade your referrals make. Create your custom referral code and start earning passive income from Murder Mystery 2 trading today!",
+            "KEYWORDS": "BloxSwaps affiliate, MM2 referral program, Murder Mystery 2 commission, earn money MM2, affiliate marketing, referral rewards, passive income trading, MM2 affiliate program"
+        },
         "PAGE": {
             "TITLE": "Affiliate Program",
             "SUBTITLE": "Earn rewards by sharing Bloxswaps with your network"
