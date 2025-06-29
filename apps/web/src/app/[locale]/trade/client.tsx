@@ -1,7 +1,6 @@
 'use client';
 import { addToast, useDisclosure } from '@heroui/react';
 import { InventoryItem } from '@web/src/@types/api.responses';
-import CreatorProgressPopover from '@web/src/components/trade/CreatorProgressPopover';
 import MidFilters from '@web/src/components/trade/filters/MidFilters';
 import ReceiveTrade from '@web/src/components/trade/grids/ReceiveTrade';
 import SendTrade from '@web/src/components/trade/grids/SendTrade';
@@ -11,6 +10,7 @@ import TradeTabs from '@web/src/components/trade/MobileTradeTabs';
 import CartModal from '@web/src/components/trade/modals/CartModal';
 import JoinTradeLobbyModal from '@web/src/components/trade/modals/JoinTradeLobbyModal';
 import ViewTradeModal from '@web/src/components/trade/modals/ViewTradeModal';
+import CreatorProgressPopover from '@web/src/components/trade/referral/CreatorProgressPopover';
 import CodeRedemptionModal from '@web/src/components/ui/modals/CodeRedemptionModal';
 import { useActiveInventoryRequestQuery } from '@web/src/hooks/useActiveInventoryRequestQuery';
 import { useActiveTradeQuery } from '@web/src/hooks/useActiveTradeQuery';
