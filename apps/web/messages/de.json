@@ -455,5 +455,91 @@
       "DISCORD": "Discord",
       "YOUTUBE": "Youtube"
     }
+  },
+  "AFFILIATE": {
+    "PAGE": {
+      "TITLE": "Partnerprogramm",
+      "SUBTITLE": "Verdienen Sie Belohnungen, indem Sie Bloxswaps mit Ihrem Netzwerk teilen"
+    },
+    "STATS": {
+      "TOTAL_TRADES": "Gesamte Trades",
+      "TOTAL_PROFIT": "Gesamtgewinn",
+      "UNCLAIMED_PROFIT": "Nicht beanspruchter Gewinn",
+      "CLAIM_BUTTON": "Anspruch"
+    },
+    "REFERRAL_LINK": {
+      "TITLE_EXISTING": "Ihr Empfehlungslink",
+      "TITLE_CREATE": "Empfehlungslink erstellen",
+      "GUIDELINES": {
+        "TITLE": "Leitlinien für den Verweisungscode",
+        "MAX_LENGTH": "Bis zu 25 Zeichen lang",
+        "ALPHANUMERIC_ONLY": "Nur Buchstaben und Zahlen",
+        "NO_SPECIAL_CHARS": "Keine Sonderzeichen oder Leerzeichen",
+        "CANNOT_EDIT_WARNING": "Einmal erstellt, kann es nicht mehr bearbeitet werden!"
+      },
+      "INPUT": {
+        "ARIA_LABEL": "Eingabe des Verweisungscodes",
+        "PLACEHOLDER": "IhrCustomCode123",
+        "DESCRIPTION_LOCKED": "Ihr Partnercode ist gesperrt und kann nicht geändert werden. Teilen Sie diesen Link, um Provisionen zu verdienen!",
+        "DESCRIPTION_EDITING": "Klicken Sie auf das Häkchen, um Ihren Code zu speichern!",
+        "DESCRIPTION_CREATE": "Erstellen Sie Ihren eigenen Affiliate-Code und verdienen Sie 10% Provision für vermittelte Geschäfte."
+      },
+      "VALIDATION": {
+        "EMPTY_ERROR": "Verweisungscode darf nicht leer sein",
+        "LENGTH_ERROR": "Der Code darf nicht länger als 25 Zeichen sein.",
+        "INVALID_CHARS_ERROR": "Nur Buchstaben und Zahlen sind erlaubt"
+      },
+      "COPY": {
+        "TOOLTIP": "Überweisungslink kopieren",
+        "COPIED_TOOLTIP": "Kopiert!",
+        "COPIED_ARIA": "Link kopiert",
+        "COPY_ARIA": "Überweisungslink kopieren"
+      },
+      "EDIT": {
+        "CREATE_TOOLTIP": "Empfehlungscode erstellen",
+        "SAVE_TOOLTIP": "Änderungen speichern",
+        "CANCEL_TOOLTIP": "Bearbeitung abbrechen",
+        "SAVE_CANCEL_ARIA": "Änderungen speichern oder abbrechen",
+        "CREATE_ARIA": "Empfehlungscode erstellen"
+      },
+      "STATUS": {
+        "UNSAVED_CHANGES": "Nicht gespeicherte Änderungen"
+      }
+    },
+    "CONFIRMATION_MODAL": {
+      "TITLE": "Bestätigen Sie den Partnercode",
+      "SUBTITLE": "Sind Sie bereit, Ihren permanenten Code zu erstellen?",
+      "REFERRAL_CODE_SECTION": "Ihr Empfehlungscode",
+      "NOTICE_SECTION": "Wichtiger Hinweis",
+      "NOTICE_TEXT": "Dieser Partnercode kann nach der Erstellung weder geändert noch gelöscht werden. Er ist Ihre dauerhafte Kennung, mit der Sie 10 % Provision für Ihre Transaktionen erhalten.",
+      "CANCEL_BUTTON": "Abbrechen",
+      "CREATE_BUTTON": "Code erstellen"
+    },
+    "CODE_LOCKED_NOTICE": {
+      "TITLE": "Code Gesperrt",
+      "DESCRIPTION": "Ihr Partnercode ist aktiv und kann nicht geändert werden. Sie können Ihren Link kopieren und mit anderen teilen."
+    },
+    "TOASTS": {
+      "CANNOT_EDIT": {
+        "TITLE": "Code kann nicht bearbeitet werden",
+        "DESCRIPTION": "Einmal erstellte Partnercodes können nicht bearbeitet werden. Sie können Ihren bestehenden Code nur kopieren."
+      },
+      "CREATE_SUCCESS": {
+        "TITLE": "Erfolg",
+        "DESCRIPTION": "Ihr Partnercode wurde erfolgreich erstellt!"
+      },
+      "CREATE_ERROR": {
+        "TITLE": "Fehler",
+        "DESCRIPTION": "Partnercode konnte nicht erstellt werden"
+      },
+      "CLAIM_SUCCESS": {
+        "TITLE": "Erfolg",
+        "DESCRIPTION": "Partnereinkommen erfolgreich beantragt!"
+      },
+      "CLAIM_ERROR": {
+        "TITLE": "Fehler",
+        "DESCRIPTION": "Versäumnis, Einkommen aus verbundenen Unternehmen zu melden"
+      }
+    }
   }
 }

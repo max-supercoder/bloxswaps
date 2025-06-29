@@ -455,5 +455,91 @@
       "DISCORD": "Discord",
       "YOUTUBE": "Youtube"
     }
+  },
+  "AFFILIATE": {
+    "PAGE": {
+      "TITLE": "Programme d'affiliation",
+      "SUBTITLE": "Gagnez des récompenses en partageant Bloxswaps avec votre réseau"
+    },
+    "STATS": {
+      "TOTAL_TRADES": "Total des échanges",
+      "TOTAL_PROFIT": "Bénéfice total",
+      "UNCLAIMED_PROFIT": "Bénéfices non réclamés",
+      "CLAIM_BUTTON": "Réclamation"
+    },
+    "REFERRAL_LINK": {
+      "TITLE_EXISTING": "Votre lien de référence",
+      "TITLE_CREATE": "Créer un lien de référence",
+      "GUIDELINES": {
+        "TITLE": "Lignes directrices relatives au code de référence",
+        "MAX_LENGTH": "Jusqu'à 25 caractères",
+        "ALPHANUMERIC_ONLY": "Lettres et chiffres uniquement",
+        "NO_SPECIAL_CHARS": "Pas de caractères spéciaux ni d'espaces",
+        "CANNOT_EDIT_WARNING": "Il n'est pas possible de le modifier une fois qu'il a été créé !"
+      },
+      "INPUT": {
+        "ARIA_LABEL": "Saisie du code de référence",
+        "PLACEHOLDER": "VotreCodePersonnel123",
+        "DESCRIPTION_LOCKED": "Votre code d'affiliation est verrouillé et ne peut être modifié. Partagez ce lien pour gagner des commissions !",
+        "DESCRIPTION_EDITING": "Cliquez sur la coche pour enregistrer votre code !",
+        "DESCRIPTION_CREATE": "Créez votre code d'affilié personnalisé pour commencer à gagner une commission de 10% sur les transactions de référence."
+      },
+      "VALIDATION": {
+        "EMPTY_ERROR": "Le code de référence ne peut pas être vide",
+        "LENGTH_ERROR": "Le code ne peut excéder 25 caractères",
+        "INVALID_CHARS_ERROR": "Seuls les lettres et les chiffres sont autorisés"
+      },
+      "COPY": {
+        "TOOLTIP": "Copier le lien de référence",
+        "COPIED_TOOLTIP": "Copié !",
+        "COPIED_ARIA": "Lien copié",
+        "COPY_ARIA": "Copier le lien de référence"
+      },
+      "EDIT": {
+        "CREATE_TOOLTIP": "Créer un code de référence",
+        "SAVE_TOOLTIP": "Enregistrer les modifications",
+        "CANCEL_TOOLTIP": "Annuler l'édition",
+        "SAVE_CANCEL_ARIA": "Sauvegarder ou annuler les modifications",
+        "CREATE_ARIA": "Créer un code de référence"
+      },
+      "STATUS": {
+        "UNSAVED_CHANGES": "Modifications non sauvegardées"
+      }
+    },
+    "CONFIRMATION_MODAL": {
+      "TITLE": "Confirmer le code d'affiliation",
+      "SUBTITLE": "Prêt à créer votre code permanent ?",
+      "REFERRAL_CODE_SECTION": "Votre code de référence",
+      "NOTICE_SECTION": "Avis important",
+      "NOTICE_TEXT": "Ce code d'affiliation ne peut être ni modifié ni supprimé une fois qu'il a été créé. Il sera votre identifiant de référence permanent pour gagner une commission de 10% sur les transactions.",
+      "CANCEL_BUTTON": "Annuler",
+      "CREATE_BUTTON": "Créer un code"
+    },
+    "CODE_LOCKED_NOTICE": {
+      "TITLE": "Code verrouillé",
+      "DESCRIPTION": "Votre code d'affiliation est actif et ne peut être modifié. Vous pouvez copier votre lien pour le partager avec d'autres."
+    },
+    "TOASTS": {
+      "CANNOT_EDIT": {
+        "TITLE": "Impossible de modifier le code",
+        "DESCRIPTION": "Les codes d'affiliation ne peuvent pas être modifiés une fois qu'ils ont été créés. Vous ne pouvez que copier votre code existant."
+      },
+      "CREATE_SUCCESS": {
+        "TITLE": "Succès",
+        "DESCRIPTION": "Votre code d'affiliation a été créé avec succès !"
+      },
+      "CREATE_ERROR": {
+        "TITLE": "Erreur",
+        "DESCRIPTION": "Échec de la création du code d'affiliation"
+      },
+      "CLAIM_SUCCESS": {
+        "TITLE": "Succès",
+        "DESCRIPTION": "Revenu d'affiliation revendiqué avec succès !"
+      },
+      "CLAIM_ERROR": {
+        "TITLE": "Erreur",
+        "DESCRIPTION": "Omission de déclarer un revenu d'affiliation"
+      }
+    }
   }
 }

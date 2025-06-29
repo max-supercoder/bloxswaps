@@ -455,5 +455,91 @@
       "DISCORD": "Discord",
       "YOUTUBE": "Youtube"
     }
+  },
+  "AFFILIATE": {
+    "PAGE": {
+      "TITLE": "Programa de afiliados",
+      "SUBTITLE": "Gana recompensas compartiendo Bloxswaps con tu red de contactos"
+    },
+    "STATS": {
+      "TOTAL_TRADES": "Total Operaciones",
+      "TOTAL_PROFIT": "Beneficio total",
+      "UNCLAIMED_PROFIT": "Beneficios no reclamados",
+      "CLAIM_BUTTON": "Reclamación"
+    },
+    "REFERRAL_LINK": {
+      "TITLE_EXISTING": "Su enlace de referencia",
+      "TITLE_CREATE": "Crear enlace de referencia",
+      "GUIDELINES": {
+        "TITLE": "Directrices del código de remisión",
+        "MAX_LENGTH": "Hasta 25 caracteres",
+        "ALPHANUMERIC_ONLY": "Sólo letras y números",
+        "NO_SPECIAL_CHARS": "Sin caracteres especiales ni espacios",
+        "CANNOT_EDIT_WARNING": "Una vez creado, no se puede modificar."
+      },
+      "INPUT": {
+        "ARIA_LABEL": "Introducción del código de referencia",
+        "PLACEHOLDER": "TuCódigoPersonal123",
+        "DESCRIPTION_LOCKED": "Su código de afiliado está bloqueado y no se puede cambiar. Comparte este enlace para ganar comisiones.",
+        "DESCRIPTION_EDITING": "Haga clic en la marca de verificación para guardar su código.",
+        "DESCRIPTION_CREATE": "Crea tu código de afiliado personalizado para empezar a ganar un 10% de comisión en las operaciones de referencia"
+      },
+      "VALIDATION": {
+        "EMPTY_ERROR": "El código de referencia no puede estar vacío",
+        "LENGTH_ERROR": "El código no puede superar los 25 caracteres",
+        "INVALID_CHARS_ERROR": "Sólo se permiten letras y números"
+      },
+      "COPY": {
+        "TOOLTIP": "Copiar enlace de referencia",
+        "COPIED_TOOLTIP": "¡Copiado!",
+        "COPIED_ARIA": "Enlace copiado",
+        "COPY_ARIA": "Copiar enlace de referencia"
+      },
+      "EDIT": {
+        "CREATE_TOOLTIP": "Crear código de referencia",
+        "SAVE_TOOLTIP": "Guardar cambios",
+        "CANCEL_TOOLTIP": "Cancelar edición",
+        "SAVE_CANCEL_ARIA": "Guardar o cancelar cambios",
+        "CREATE_ARIA": "Crear código de referencia"
+      },
+      "STATUS": {
+        "UNSAVED_CHANGES": "Cambios no guardados"
+      }
+    },
+    "CONFIRMATION_MODAL": {
+      "TITLE": "Confirmar código de afiliado",
+      "SUBTITLE": "¿Listo para crear su código permanente?",
+      "REFERRAL_CODE_SECTION": "Su código de referencia",
+      "NOTICE_SECTION": "Aviso importante",
+      "NOTICE_TEXT": "Este código de afiliado no se puede cambiar ni borrar una vez creado. Será su identificador de referencia permanente para ganar un 10% de comisión en las operaciones.",
+      "CANCEL_BUTTON": "Cancelar",
+      "CREATE_BUTTON": "Crear código"
+    },
+    "CODE_LOCKED_NOTICE": {
+      "TITLE": "Código bloqueado",
+      "DESCRIPTION": "Su código de afiliado está activo y no puede modificarse. Puedes copiar tu enlace para compartirlo con otros."
+    },
+    "TOASTS": {
+      "CANNOT_EDIT": {
+        "TITLE": "No se puede editar el código",
+        "DESCRIPTION": "Los códigos de afiliado no pueden editarse una vez creados. Sólo puede copiar su código existente."
+      },
+      "CREATE_SUCCESS": {
+        "TITLE": "Éxito",
+        "DESCRIPTION": "Su código de afiliado se ha creado correctamente."
+      },
+      "CREATE_ERROR": {
+        "TITLE": "Error",
+        "DESCRIPTION": "Error al crear código de afiliado"
+      },
+      "CLAIM_SUCCESS": {
+        "TITLE": "Éxito",
+        "DESCRIPTION": "¡Ingresos de afiliación reclamados con éxito!"
+      },
+      "CLAIM_ERROR": {
+        "TITLE": "Error",
+        "DESCRIPTION": "No declarar ingresos de afiliación"
+      }
+    }
   }
 }
