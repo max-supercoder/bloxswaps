@@ -1,11 +1,14 @@
 import { Card, CardBody } from '@heroui/react';
 import { Crown } from 'lucide-react';
+import { useTranslations } from 'next-intl';
 import type { ProgressHeaderProps } from './types/progress.types';
 
-export const ProgressHeader: React.FC<ProgressHeaderProps> = ({
-  title = 'Creator Code Progress',
-  subtitle = 'Track your trading milestones',
-}) => {
+export const ProgressHeader: React.FC<ProgressHeaderProps> = ({ title, subtitle }) => {
+  const t = useTranslations('REFERRAL.PROGRESS.HEADER');
+
+  const displayTitle = title || t('DEFAULT_TITLE');
+  const displaySubtitle = subtitle || t('DEFAULT_SUBTITLE');
+
   return (
     <Card className="bg-gradient-to-r from-yellow-400/5 to-amber-600/5 border-yellow-500/20">
       <CardBody className="p-4">
@@ -15,8 +18,8 @@ export const ProgressHeader: React.FC<ProgressHeaderProps> = ({
               <Crown className="w-5 h-5 text-yellow-400" />
             </div>
             <div>
-              <h3 className="text-white font-bold text-lg">{title}</h3>
-              <p className="text-gray-400 text-xs">{subtitle}</p>
+              <h3 className="text-white font-bold text-lg">{displayTitle}</h3>
+              <p className="text-gray-400 text-xs">{displaySubtitle}</p>
             </div>
           </div>
         </div>

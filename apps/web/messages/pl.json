@@ -428,6 +428,40 @@
       }
     }
   },
+  "REFERRAL": {
+    "CODE_REDEMPTION": {
+      "TITLE": "Darmowy Boski",
+      "DESCRIPTION": "Wpisz swojego ulubionego twórcę poniżej i zacznij handlować swoimi przedmiotami.",
+      "INPUT_PLACEHOLDER": "Wprowadź kod",
+      "CLAIM_BUTTON": "Roszczenie"
+    },
+    "PROGRESS": {
+      "HEADER": {
+        "DEFAULT_TITLE": "Creator Code Progress",
+        "DEFAULT_SUBTITLE": "Śledź swoje kamienie milowe w handlu"
+      },
+      "TRADING_GOALS": "Cele handlowe",
+      "UNITS": {
+        "COINS": "monety",
+        "BONUS_COINS": "monety bonusowe"
+      },
+      "STATUS": {
+        "COMPLETE": "Kompletny",
+        "PERCENT_COMPLETE": "% ukończone",
+        "TO_GO": "iść",
+        "MAX": "Max!",
+        "REWARD": "Nagroda:"
+      },
+      "SUMMARY": {
+        "TOTAL_REWARDS_EARNED": "Zdobyte nagrody ogółem"
+      },
+      "ARIA_LABELS": {
+        "CREATOR_CODE_PROGRESS": "Postęp kodu twórcy",
+        "CURRENT_MILESTONE_PROGRESS": "Bieżący postęp kamieni milowych",
+        "PROGRESS_TO_AMOUNT": "Postęp do {ilość} monet"
+      }
+    }
+  },
   "HEADER": {
     "VIEW_ROBLOX_PROFILE": "Zobacz Profil Roblox",
     "LOGOUT": "Wyloguj się",

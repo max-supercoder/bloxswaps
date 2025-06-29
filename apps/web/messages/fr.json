@@ -428,6 +428,40 @@
       }
     }
   },
+  "REFERRAL": {
+    "CODE_REDEMPTION": {
+      "TITLE": "Libres et pieux",
+      "DESCRIPTION": "Saisissez votre créateur préféré ci-dessous et commencez à échanger vos objets.",
+      "INPUT_PLACEHOLDER": "Entrer le code",
+      "CLAIM_BUTTON": "Réclamation"
+    },
+    "PROGRESS": {
+      "HEADER": {
+        "DEFAULT_TITLE": "Code créateur Progrès",
+        "DEFAULT_SUBTITLE": "Suivez vos étapes de négociation"
+      },
+      "TRADING_GOALS": "Objectifs commerciaux",
+      "UNITS": {
+        "COINS": "pièces de monnaie",
+        "BONUS_COINS": "pièces bonus"
+      },
+      "STATUS": {
+        "COMPLETE": "Compléter",
+        "PERCENT_COMPLETE": "% de réussite",
+        "TO_GO": "pour aller",
+        "MAX": "Max !",
+        "REWARD": "Récompense :"
+      },
+      "SUMMARY": {
+        "TOTAL_REWARDS_EARNED": "Récompenses totales acquises"
+      },
+      "ARIA_LABELS": {
+        "CREATOR_CODE_PROGRESS": "Code créateur progrès",
+        "CURRENT_MILESTONE_PROGRESS": "Progression des étapes actuelles",
+        "PROGRESS_TO_AMOUNT": "Progression jusqu'à {montant} pièces"
+      }
+    }
+  },
   "HEADER": {
     "VIEW_ROBLOX_PROFILE": "Voir Profil Roblox",
     "LOGOUT": "Déconnexion",

@@ -36,7 +36,7 @@ export default function CreatorProgressPopover() {
   const { updateUserBalance } = useUserBalance();
   const [isDesktopExpanded, setIsDesktopExpanded] = useState(false);
   const [isMobileExpanded, setIsMobileExpanded] = useState(false);
-  const t = useTranslations();
+  const t = useTranslations('REFERRAL.PROGRESS');
   const isMobile = useIsMobile();
 
   // Get progress goals from utility
@@ -222,7 +222,7 @@ export default function CreatorProgressPopover() {
 
                 {/* Detailed Goals */}
                 <div className="space-y-3 mt-4">
-                  <h4 className="text-white font-semibold text-sm mb-3">Trading Goals</h4>
+                  <h4 className="text-white font-semibold text-sm mb-3">{t('TRADING_GOALS')}</h4>
                   {PROGRESS_GOALS.map((goal) => {
                     const isCompleted = currentProgress >= goal.amount;
                     const isCurrent = currentGoal?.amount === goal.amount;
@@ -299,7 +299,7 @@ export default function CreatorProgressPopover() {
 
               <ModalBody className="px-4 pb-6">
                 <div className="space-y-3">
-                  <h4 className="text-white font-semibold text-sm mb-3">Trading Goals</h4>
+                  <h4 className="text-white font-semibold text-sm mb-3">{t('TRADING_GOALS')}</h4>
                   {PROGRESS_GOALS.map((goal) => {
                     const isCompleted = currentProgress >= goal.amount;
                     const isCurrent = currentGoal?.amount === goal.amount;

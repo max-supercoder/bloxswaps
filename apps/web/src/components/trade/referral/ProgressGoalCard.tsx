@@ -1,4 +1,5 @@
 import { Badge, Card, CardBody, Chip, Progress } from '@heroui/react';
+import { useTranslations } from 'next-intl';
 import type { ProgressGoalCardProps } from './types/progress.types';
 
 export const ProgressGoalCard: React.FC<ProgressGoalCardProps> = ({
@@ -7,6 +8,7 @@ export const ProgressGoalCard: React.FC<ProgressGoalCardProps> = ({
   isCompleted,
   isCurrent,
 }) => {
+  const t = useTranslations('REFERRAL.PROGRESS');
   const progressToThisGoal = Math.min((currentProgress / goal.amount) * 100, 100);
 
   return (
@@ -38,7 +40,7 @@ export const ProgressGoalCard: React.FC<ProgressGoalCardProps> = ({
                     isCompleted ? 'text-yellow-400' : 'text-white'
                   }`}
                 >
-                  {goal.amount.toLocaleString()} coins
+                  {goal.amount.toLocaleString()} {t('UNITS.COINS')}
                 </span>
                 {isCompleted && (
                   <Badge className="bg-yellow-400 text-black" size="sm" variant="solid">
@@ -47,7 +49,7 @@ export const ProgressGoalCard: React.FC<ProgressGoalCardProps> = ({
                 )}
               </div>
               <Chip className="bg-gray-700/50 text-gray-300" size="sm" variant="flat">
-                Reward: {goal.reward} bonus coins
+                {t('STATUS.REWARD')} {goal.reward} {t('UNITS.BONUS_COINS')}
               </Chip>
             </div>
           </div>
@@ -57,7 +59,7 @@ export const ProgressGoalCard: React.FC<ProgressGoalCardProps> = ({
         {!isCompleted && isCurrent && (
           <div className="mt-2">
             <Progress
-              aria-label={`Progress to ${goal.amount} coins`}
+              aria-label={t('ARIA_LABELS.PROGRESS_TO_AMOUNT', { amount: goal.amount })}
               classNames={{
                 base: 'w-full',
                 track: 'h-1 bg-gray-700/50 rounded-full overflow-hidden',

@@ -3,6 +3,7 @@
 import { Progress } from '@heroui/react';
 import { motion } from 'framer-motion';
 import { Crown } from 'lucide-react';
+import { useTranslations } from 'next-intl';
 import { useRef, useState } from 'react';
 import { MOBILE_TRIGGER_CONFIG } from './constants/progress.constants';
 import type { MobileProgressTriggerProps } from './types/progress.types';
@@ -13,6 +14,7 @@ export const MobileProgressTrigger: React.FC<MobileProgressTriggerProps> = ({
   isOpen,
   onOpen,
 }) => {
+  const t = useTranslations('REFERRAL.PROGRESS');
   const constraintsRef = useRef<HTMLDivElement>(null);
   const [isDragging, setIsDragging] = useState(false);
   const PROGRESS_GOALS = getProgressGoals();
@@ -107,7 +109,7 @@ export const MobileProgressTrigger: React.FC<MobileProgressTriggerProps> = ({
           {/* HeroUI Progress Bar Background */}
           <div className="absolute inset-0.5">
             <Progress
-              aria-label="Current milestone progress"
+              aria-label={t('ARIA_LABELS.CURRENT_MILESTONE_PROGRESS')}
               classNames={{
                 base: 'w-full h-full',
                 track: 'bg-gray-800/50 rounded-full h-full',

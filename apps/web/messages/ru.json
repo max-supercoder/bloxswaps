@@ -428,6 +428,40 @@
       }
     }
   },
+  "REFERRAL": {
+    "CODE_REDEMPTION": {
+      "TITLE": "Свободный благочестивый",
+      "DESCRIPTION": "Укажите своего любимого создателя ниже и начните торговать своими предметами.",
+      "INPUT_PLACEHOLDER": "Введите код",
+      "CLAIM_BUTTON": "Заявление"
+    },
+    "PROGRESS": {
+      "HEADER": {
+        "DEFAULT_TITLE": "Код создателя Прогресс",
+        "DEFAULT_SUBTITLE": "Отслеживайте этапы своей торговли"
+      },
+      "TRADING_GOALS": "Торговые цели",
+      "UNITS": {
+        "COINS": "монеты",
+        "BONUS_COINS": "бонусные монеты"
+      },
+      "STATUS": {
+        "COMPLETE": "Полный",
+        "PERCENT_COMPLETE": "% Выполнено",
+        "TO_GO": "идти",
+        "MAX": "Макс!",
+        "REWARD": "Награда:"
+      },
+      "SUMMARY": {
+        "TOTAL_REWARDS_EARNED": "Общее количество заработанных вознаграждений"
+      },
+      "ARIA_LABELS": {
+        "CREATOR_CODE_PROGRESS": "Прогресс кода создателя",
+        "CURRENT_MILESTONE_PROGRESS": "Текущий прогресс по этапам",
+        "PROGRESS_TO_AMOUNT": "Прогресс до {сумма} монет"
+      }
+    }
+  },
   "HEADER": {
     "VIEW_ROBLOX_PROFILE": "Просмотр профиля Roblox",
     "LOGOUT": "Выйти",

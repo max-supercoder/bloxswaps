@@ -428,6 +428,40 @@
       }
     }
   },
+  "REFERRAL": {
+    "CODE_REDEMPTION": {
+      "TITLE": "Livremente piedoso",
+      "DESCRIPTION": "Introduza os seus criadores favoritos abaixo e comece a trocar os seus artigos.",
+      "INPUT_PLACEHOLDER": "Introduzir código",
+      "CLAIM_BUTTON": "Reclamação"
+    },
+    "PROGRESS": {
+      "HEADER": {
+        "DEFAULT_TITLE": "Criador Código Progresso",
+        "DEFAULT_SUBTITLE": "Acompanhe os seus marcos de negociação"
+      },
+      "TRADING_GOALS": "Objectivos de negociação",
+      "UNITS": {
+        "COINS": "moedas",
+        "BONUS_COINS": "moedas de bónus"
+      },
+      "STATUS": {
+        "COMPLETE": "Completo",
+        "PERCENT_COMPLETE": "% Completo",
+        "TO_GO": "para ir",
+        "MAX": "Max!",
+        "REWARD": "Recompensa:"
+      },
+      "SUMMARY": {
+        "TOTAL_REWARDS_EARNED": "Total de prémios ganhos"
+      },
+      "ARIA_LABELS": {
+        "CREATOR_CODE_PROGRESS": "Criador Progresso do código",
+        "CURRENT_MILESTONE_PROGRESS": "Progresso atual das etapas",
+        "PROGRESS_TO_AMOUNT": "Progresso para {montante} de moedas"
+      }
+    }
+  },
   "HEADER": {
     "VIEW_ROBLOX_PROFILE": "Ver Perfil do Roblox",
     "LOGOUT": "Sair",

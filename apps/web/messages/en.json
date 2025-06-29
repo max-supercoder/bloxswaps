@@ -428,6 +428,40 @@
             }
         }
     },
+    "REFERRAL": {
+        "CODE_REDEMPTION": {
+            "TITLE": "Free Godly",
+            "DESCRIPTION": "Enter your favourite creator's below and begin trading your items.",
+            "INPUT_PLACEHOLDER": "Enter Code",
+            "CLAIM_BUTTON": "Claim"
+        },
+        "PROGRESS": {
+            "HEADER": {
+                "DEFAULT_TITLE": "Creator Code Progress",
+                "DEFAULT_SUBTITLE": "Track your trading milestones"
+            },
+            "TRADING_GOALS": "Trading Goals",
+            "UNITS": {
+                "COINS": "coins",
+                "BONUS_COINS": "bonus coins"
+            },
+            "STATUS": {
+                "COMPLETE": "Complete",
+                "PERCENT_COMPLETE": "% Complete",
+                "TO_GO": "to go",
+                "MAX": "Max!",
+                "REWARD": "Reward:"
+            },
+            "SUMMARY": {
+                "TOTAL_REWARDS_EARNED": "Total Rewards Earned"
+            },
+            "ARIA_LABELS": {
+                "CREATOR_CODE_PROGRESS": "Creator Code progress",
+                "CURRENT_MILESTONE_PROGRESS": "Current milestone progress",
+                "PROGRESS_TO_AMOUNT": "Progress to {amount} coins"
+            }
+        }
+    },
     "HEADER": {
         "VIEW_ROBLOX_PROFILE": "View Roblox Profile",
         "LOGOUT": "Logout",

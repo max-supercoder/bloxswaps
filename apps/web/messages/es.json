@@ -428,6 +428,40 @@
       }
     }
   },
+  "REFERRAL": {
+    "CODE_REDEMPTION": {
+      "TITLE": "Dios libre",
+      "DESCRIPTION": "Introduce tus creadores favoritos a continuación y empieza a intercambiar tus artículos.",
+      "INPUT_PLACEHOLDER": "Introduzca el código",
+      "CLAIM_BUTTON": "Reclamación"
+    },
+    "PROGRESS": {
+      "HEADER": {
+        "DEFAULT_TITLE": "Código creador Progreso",
+        "DEFAULT_SUBTITLE": "Seguimiento de sus hitos comerciales"
+      },
+      "TRADING_GOALS": "Objetivos comerciales",
+      "UNITS": {
+        "COINS": "monedas",
+        "BONUS_COINS": "monedas de bonificación"
+      },
+      "STATUS": {
+        "COMPLETE": "Complete",
+        "PERCENT_COMPLETE": "% Completo",
+        "TO_GO": "ir",
+        "MAX": "¡Max!",
+        "REWARD": "Recompensa:"
+      },
+      "SUMMARY": {
+        "TOTAL_REWARDS_EARNED": "Recompensas totales obtenidas"
+      },
+      "ARIA_LABELS": {
+        "CREATOR_CODE_PROGRESS": "Código creador progreso",
+        "CURRENT_MILESTONE_PROGRESS": "Progreso actual de los hitos",
+        "PROGRESS_TO_AMOUNT": "Progresar hasta {cantidad} monedas"
+      }
+    }
+  },
   "HEADER": {
     "VIEW_ROBLOX_PROFILE": "Ver Perfil de Roblox",
     "LOGOUT": "Cerrar sesión",

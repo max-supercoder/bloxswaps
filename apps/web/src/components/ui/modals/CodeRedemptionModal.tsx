@@ -3,6 +3,7 @@ import Batwing from '@web/public/images/batwing.png';
 import Corrupt from '@web/public/images/knife.png';
 import AnimatedImage from '@web/src/components/ui/common/AnimatedImage';
 import { Sparkles } from 'lucide-react';
+import { useTranslations } from 'next-intl';
 
 interface CodeRedemptionModalProps {
   isOpen: boolean;
@@ -19,6 +20,8 @@ export default function CodeRedemptionModal({
   onCodeChange,
   onSubmit,
 }: CodeRedemptionModalProps): React.ReactNode {
+  const t = useTranslations('REFERRAL.CODE_REDEMPTION');
+
   return (
     <Modal
       classNames={{
@@ -49,11 +52,9 @@ export default function CodeRedemptionModal({
           <div className="w-full flex flex-col items-center justify-start gap-4">
             <h1 className="bg-btn-grad bg-clip-text text-transparent text-3xl font-bold uppercase inline-flex items-center justify-center">
               <Sparkles className="mr-1 h-5 w-5 text-[#EA384D]" />
-              Free Godly
+              {t('TITLE')}
             </h1>
-            <p className="text-gray-400 text-sm font-medium text-center">
-              Enter your favourite creator&apos;s below and begin trading your items.
-            </p>
+            <p className="text-gray-400 text-sm font-medium text-center">{t('DESCRIPTION')}</p>
           </div>
           <div className="w-full flex flex-col items-center justify-start gap-6">
             <Input
@@ -62,7 +63,7 @@ export default function CodeRedemptionModal({
                 inputWrapper: 'bg-white/5 shadow-sm shadow-black/50 rounded-md px-1',
                 innerWrapper: 'border-none',
               }}
-              placeholder="Enter Code"
+              placeholder={t('INPUT_PLACEHOLDER')}
               value={code}
               onChange={(e) => onCodeChange(e.target.value)}
             />
@@ -70,7 +71,7 @@ export default function CodeRedemptionModal({
               className="bg-btn-grad border border-[#EA384D]/20 text-white text-sm font-medium w-full rounded-md"
               onPress={onSubmit}
             >
-              Claim
+              {t('CLAIM_BUTTON')}
             </Button>
           </div>
         </ModalBody>

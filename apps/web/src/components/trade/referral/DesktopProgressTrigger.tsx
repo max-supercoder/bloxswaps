@@ -4,6 +4,7 @@ import { Chip, Progress, Tooltip } from '@heroui/react';
 import CoinPile from '@web/public/images/coinPile.png';
 import { motion } from 'framer-motion';
 import { ChevronDown, ChevronUp, Sparkles } from 'lucide-react';
+import { useTranslations } from 'next-intl';
 import Image from 'next/image';
 import React from 'react';
 import type { DesktopProgressTriggerProps } from './types/progress.types';
@@ -24,6 +25,8 @@ export const DesktopProgressTrigger = React.forwardRef<
     },
     ref
   ) => {
+    const t = useTranslations('REFERRAL.PROGRESS');
+
     return (
       <motion.div
         ref={ref}
@@ -65,10 +68,10 @@ export const DesktopProgressTrigger = React.forwardRef<
               <div className="flex items-center gap-2">
                 <div className="flex flex-col">
                   <span className="text-yellow-400 font-semibold text-xs">
-                    Creator Code Progress
+                    {t('HEADER.DEFAULT_TITLE')}
                   </span>
                   <span className="text-white text-[10px]">
-                    {currentProgress.toLocaleString()} coins
+                    {currentProgress.toLocaleString()} {t('UNITS.COINS')}
                   </span>
                 </div>
               </div>
@@ -95,7 +98,7 @@ export const DesktopProgressTrigger = React.forwardRef<
             {/* Progress Bar */}
             <div className="relative z-10 mb-2">
               <Progress
-                aria-label="Creator Code progress"
+                aria-label={t('ARIA_LABELS.CREATOR_CODE_PROGRESS')}
                 classNames={{
                   base: 'relative',
                   track:
@@ -150,10 +153,12 @@ export const DesktopProgressTrigger = React.forwardRef<
                             </span>
                           </div>
                           <div className="text-gray-300 text-[10px]">
-                            +{checkpoint.reward} coins
+                            +{checkpoint.reward} {t('UNITS.COINS')}
                           </div>
                           {checkpoint.isCompleted && (
-                            <div className="text-green-400 text-[10px] mt-0.5">✓ Complete</div>
+                            <div className="text-green-400 text-[10px] mt-0.5">
+                              ✓ {t('STATUS.COMPLETE')}
+                            </div>
                           )}
                         </div>
                       }
@@ -193,15 +198,16 @@ export const DesktopProgressTrigger = React.forwardRef<
             {/* Quick stats */}
             <div className="relative z-10 flex justify-between items-center text-[10px]">
               <span className="text-gray-400">
-                {Math.round(overallProgressPercentage)}% Complete
+                {Math.round(overallProgressPercentage)}
+                {t('STATUS.PERCENT_COMPLETE')}
               </span>
               <span className="text-yellow-400 font-medium">
                 {/* Calculate remaining to next goal */}
                 {(() => {
                   const nextGoal = checkpoints.find((c) => !c.isCompleted);
                   return nextGoal
-                    ? `${(nextGoal.amount - currentProgress).toLocaleString()} to go`
-                    : 'Max!';
+                    ? `${(nextGoal.amount - currentProgress).toLocaleString()} ${t('STATUS.TO_GO')}`
+                    : t('STATUS.MAX');
                 })()}
               </span>
             </div>

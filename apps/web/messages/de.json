@@ -428,6 +428,40 @@
       }
     }
   },
+  "REFERRAL": {
+    "CODE_REDEMPTION": {
+      "TITLE": "Frei göttlich",
+      "DESCRIPTION": "Geben Sie unten Ihre Lieblingsschöpfer ein und beginnen Sie mit dem Tausch Ihrer Artikel.",
+      "INPUT_PLACEHOLDER": "Enter Code",
+      "CLAIM_BUTTON": "Anspruch"
+    },
+    "PROGRESS": {
+      "HEADER": {
+        "DEFAULT_TITLE": "Schöpfer Code Fortschritt",
+        "DEFAULT_SUBTITLE": "Verfolgen Sie Ihre Handelsmeilensteine"
+      },
+      "TRADING_GOALS": "Ziele des Handels",
+      "UNITS": {
+        "COINS": "Münzen",
+        "BONUS_COINS": "Bonusmünzen"
+      },
+      "STATUS": {
+        "COMPLETE": "Vollständig",
+        "PERCENT_COMPLETE": "% Vollständig",
+        "TO_GO": "zum Mitnehmen",
+        "MAX": "Max!",
+        "REWARD": "Belohnung:"
+      },
+      "SUMMARY": {
+        "TOTAL_REWARDS_EARNED": "Verdiente Belohnungen insgesamt"
+      },
+      "ARIA_LABELS": {
+        "CREATOR_CODE_PROGRESS": "Ersteller Code Fortschritt",
+        "CURRENT_MILESTONE_PROGRESS": "Aktueller Stand der Meilensteine",
+        "PROGRESS_TO_AMOUNT": "Fortschritt zu {Anzahl} Münzen"
+      }
+    }
+  },
   "HEADER": {
     "VIEW_ROBLOX_PROFILE": "Roblox-Profil anzeigen",
     "LOGOUT": "Abmelden",
