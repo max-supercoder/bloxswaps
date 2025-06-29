@@ -479,7 +479,8 @@
     "ROUTES": {
       "FAQ": "FAQ",
       "BLOG": "Blog",
-      "TRADE": "Échange"
+      "TRADE": "Échange",
+      "AFFILIATE": "Affiliation"
     },
     "SOCIALS": {
       "TITLE": "Réseaux Sociaux",

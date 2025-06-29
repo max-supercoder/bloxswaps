@@ -12,14 +12,16 @@ export const useUserBalance = () => {
       try {
         // Parallel fetch
         const hasCookie = await hasAuthCookie();
-        const [sessionData, userBalance] = await Promise.all([
+        const [sessionData, userBalance, appliedCode] = await Promise.all([
           hasCookie ? apiService.auth.getSession() : Promise.resolve(null),
           apiService.user.getBalance(),
+          apiService.affiliate.getAppliedCode(),
         ]);
 
         if (sessionData?.user && userBalance !== undefined) {
           // Check userBalance existence
           setUser({
+            appliedCode: appliedCode?.code,
             ...sessionData.user, // Spread existing user data
             siteBalance: userBalance, // Update balance
           });
