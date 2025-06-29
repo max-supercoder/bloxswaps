@@ -722,7 +722,7 @@ export default function Client({ affiliateCode }: { affiliateCode: string }) {
                   spellCheck="false"
                   startContent={
                     <div className="flex-none pl-2 sm:pl-3 pr-2 text-slate-500 font-mono text-xs sm:text-sm border-r border-slate-700 py-1.5">
-                      bloxswaps.com{locale === 'en' ? '' : `/${locale}`}/trade?ref={referralCode}
+                      bloxswaps.com{locale === 'en' ? '' : `/${locale}`}/trade?ref=
                     </div>
                   }
                   validate={isEditing ? validateCode : undefined}
