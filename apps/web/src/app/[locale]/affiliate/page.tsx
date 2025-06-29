@@ -1,13 +1,17 @@
 import Client from '@web/src/app/[locale]/affiliate/client';
 import generateSEO from '@web/src/utils/seo';
 import { isAxiosError } from 'axios';
+import { getTranslations } from 'next-intl/server';
 import { redirect } from 'next/navigation';
 import { getSession, getUserAffiliateCode } from '../../actions';
 
 export const generateMetadata = async () => {
+  const t = await getTranslations('AFFILIATE');
+
   return generateSEO({
-    title: 'Affiliate',
-    description: 'Affiliate',
+    title: t('META.TITLE'),
+    description: t('META.DESCRIPTION'),
+    keywords: t('META.KEYWORDS').split(','),
     robots: {
       index: true,
       follow: true,
