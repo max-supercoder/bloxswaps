@@ -1,6 +1,7 @@
 'use client';
 import { addToast, useDisclosure } from '@heroui/react';
 import { InventoryItem } from '@web/src/@types/api.responses';
+import CreatorProgressPopover from '@web/src/components/trade/CreatorProgressPopover';
 import MidFilters from '@web/src/components/trade/filters/MidFilters';
 import ReceiveTrade from '@web/src/components/trade/grids/ReceiveTrade';
 import SendTrade from '@web/src/components/trade/grids/SendTrade';
@@ -270,6 +271,9 @@ export default function Client(props: ClientProps) {
           <ReceiveTrade />
         </div>
       )}
+
+      {/* Creator Progress Popover - Always present for logged-in users */}
+      <CreatorProgressPopover />
 
       {/* Common modal for both views */}
       <CodeRedemptionModal
