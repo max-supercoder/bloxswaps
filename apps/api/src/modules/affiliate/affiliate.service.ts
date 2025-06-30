@@ -2,14 +2,10 @@ import { BadRequestException, Injectable } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
 import { AffiliateProgressResponseDto, AffiliateStatsResponseDto } from '@bloxswaps/dto';
 import { Decimal } from 'decimal.js';
-import { UserService } from '../user/user.service';
 
 @Injectable()
 export class AffiliateService {
-  constructor(
-    private prisma: PrismaService,
-    private userService: UserService
-  ) {}
+  constructor(private prisma: PrismaService) {}
 
   async getOwnedAffiliateCode(ownerUserId: string) {
     return await this.prisma.affiliateCode.findFirst({
@@ -47,6 +43,14 @@ export class AffiliateService {
   }
 
   async applyAffiliateCode(applierUserId: string, code: string) {
+    const affiliateCode = await this.prisma.affiliateCode.findFirst({
+      where: { code: code.toLocaleLowerCase() },
+    });
+
+    if (!affiliateCode) throw new BadRequestException('Affiliate code does not exist');
+    if (affiliateCode.ownerUserId == applierUserId)
+      throw new BadRequestException('Cannot apply own affiliate code');
+
     try {
       return (
         await this.prisma.user.update({
@@ -56,7 +60,9 @@ export class AffiliateService {
           },
           data: {
             appliedAffiliateCode: {
-              connect: { code: code.toLocaleLowerCase() },
+              connect: {
+                id: affiliateCode.id,
+              },
             },
           },
           select: {
@@ -65,9 +71,7 @@ export class AffiliateService {
         })
       ).appliedAffiliateCode;
     } catch {
-      throw new BadRequestException(
-        'An affiliate code is already applied, or this affiliate code does not exist'
-      );
+      throw new BadRequestException('An affiliate code is already applied');
     }
   }
 
