@@ -207,11 +207,22 @@ export default function Client(props: ClientProps) {
         color: 'success',
       });
     } catch (error) {
-      addToast({
-        title: t('REFERRAL.ERROR.TITLE'),
-        description: t('REFERRAL.ERROR.DESCRIPTION'),
-        color: 'danger',
-      });
+      if (isAxiosError(error)) {
+        const errorMessage = Array.isArray(error.response?.data.message)
+          ? error.response?.data.message.join('\n')
+          : error.response?.data.message;
+        addToast({
+          title: t('REFERRAL.ERROR.TITLE'),
+          description: errorMessage,
+          color: 'danger',
+        });
+      } else {
+        addToast({
+          title: t('REFERRAL.ERROR.TITLE'),
+          description: t('REFERRAL.ERROR.DESCRIPTION'),
+          color: 'danger',
+        });
+      }
     }
   };
 
