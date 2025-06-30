@@ -24,7 +24,25 @@ api.interceptors.response.use(
       // gracefully in the UI without cluttering the logs.
       if (status && status >= 500) {
         console.error('API Server Error:', error.config?.url, status);
+        return Promise.reject(error);
       }
+
+      // Handle expected 404s (like missing affiliate codes) as successful empty responses
+      if (status === 404) {
+        return Promise.resolve({
+          ...error.response,
+          data: { data: null },
+          status: 200,
+        });
+      }
+
+      // Reject other 4xx errors (auth, validation, etc.)
+      if (status && status >= 400) {
+        return Promise.reject(error);
+      }
+
+      // Reject all other errors
+      return Promise.reject(error);
     } else {
       // Log any non-Axios errors that may have occurred.
       console.error('Unexpected Error:', error);

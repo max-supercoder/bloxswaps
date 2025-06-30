@@ -129,7 +129,7 @@ export default function Client(props: ClientProps) {
         color: 'success',
       });
       setActiveTrade(responseData);
-      setActiveBot(responseData.bot);
+      setActiveBot(responseData.lobbyOwnerBot);
       startTradePolling();
       onJoinTradeLobbyModalOpen();
     },

@@ -8,7 +8,7 @@ import { AnimatePresence, motion } from 'framer-motion';
 import { Shield } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import Link from 'next/link';
-import { useMemo } from 'react';
+import { useCallback, useMemo } from 'react';
 import DiscordChip from '../DiscordChip';
 
 interface Props {
@@ -19,12 +19,20 @@ interface Props {
 export default function MobileNav({ onDrawerClose, hasAppliedCode }: Props) {
   const pathname = usePathname();
   const t = useTranslations();
-  const { user } = useAuthStore();
+  const { user, isAuthenticated, isLoading, openLoginModal } = useAuthStore();
   const { openModal: onCodeModalOpen } = useReferralStore();
 
+  const freeGodlyOnClick = useCallback(() => {
+    if (isAuthenticated && !isLoading) {
+      onCodeModalOpen();
+    } else {
+      openLoginModal();
+    }
+  }, [isAuthenticated, isLoading, onCodeModalOpen, openLoginModal]);
+
   const baseNavigationItems = useMemo(
-    () => NavigationData(pathname, onCodeModalOpen, hasAppliedCode, (key) => t(key)),
-    [pathname, onCodeModalOpen, hasAppliedCode, t]
+    () => NavigationData(pathname, freeGodlyOnClick, hasAppliedCode, (key) => t(key)),
+    [pathname, freeGodlyOnClick, hasAppliedCode, t]
   );
 
   const navigationItems = useMemo(() => {

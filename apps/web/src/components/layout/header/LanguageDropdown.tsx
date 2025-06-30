@@ -7,7 +7,7 @@ import {
   Tooltip,
 } from '@heroui/react';
 import flags, { DEFAULT_FLAG } from '@web/src/constants/flags';
-import { usePathname, useRouter } from '@web/src/i18n/navigation';
+import { usePathname } from '@web/src/i18n/navigation';
 import { Locale } from '@web/src/i18n/request';
 import { useLocaleStore } from '@web/src/stores/locale';
 import { ChevronDown } from 'lucide-react';
@@ -17,13 +17,12 @@ import { useEffect, useMemo, useState } from 'react';
 
 export default function LanguageDropdown() {
   const pathname = usePathname();
-  const router = useRouter();
   const currentLocale = useLocale() as Locale;
   const [selectedLocale, setSelectedLocale] = useState<Locale>(currentLocale);
   const t = useTranslations('COMMON');
 
   // Connect to our locale store
-  const { preferredLocale, setPreferredLocale, isEnglishOnlyRoute } = useLocaleStore();
+  const { setPreferredLocale, isEnglishOnlyRoute } = useLocaleStore();
 
   // Check if current route is English-only
   const isEnglishOnly = isEnglishOnlyRoute(pathname);

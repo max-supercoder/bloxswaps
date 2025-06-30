@@ -5,10 +5,11 @@ import { Header as NavigationData } from '@web/data/Navigation';
 import HeaderLink from '@web/src/components/layout/header/HeaderLink';
 import { useDeviceType } from '@web/src/hooks/useIsMobile';
 import { usePathname } from '@web/src/i18n/navigation';
+import { useAuthStore } from '@web/src/stores/auth';
 import { useReferralStore } from '@web/src/stores/referral';
 import { motion } from 'framer-motion';
 import { useTranslations } from 'next-intl';
-import React, { useMemo } from 'react';
+import React, { useCallback, useMemo } from 'react';
 
 interface Props {
   hasAppliedCode: boolean;
@@ -20,11 +21,20 @@ export default function Navigation({ hasAppliedCode, onDrawerClose }: Props) {
   const t = useTranslations();
   const deviceType = useDeviceType();
   const { openModal: onCodeModalOpen } = useReferralStore();
+  const { isAuthenticated, isLoading, openLoginModal } = useAuthStore();
   const isMobileOrTablet = deviceType === 'mobile' || deviceType === 'tablet';
 
+  const freeGodlyOnClick = useCallback(() => {
+    if (isAuthenticated && !isLoading) {
+      onCodeModalOpen();
+    } else {
+      openLoginModal();
+    }
+  }, [isAuthenticated, isLoading, onCodeModalOpen, openLoginModal]);
+
   const baseNavigationItems = useMemo(
-    () => NavigationData(pathname, onCodeModalOpen, hasAppliedCode, (key) => t(key)),
-    [pathname, t, onCodeModalOpen, hasAppliedCode]
+    () => NavigationData(pathname, freeGodlyOnClick, hasAppliedCode, (key) => t(key)),
+    [pathname, freeGodlyOnClick, hasAppliedCode, t]
   );
 
   return (

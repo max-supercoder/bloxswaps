@@ -132,7 +132,7 @@ export const useAuthStore = create<AuthState & AuthActions>()(
         try {
           const response = await api.post('/auth/login', { username });
           const balance = await apiService.user.getBalance();
-          const appliedCode = await apiService.affiliate.getAppliedCode();
+          const appliedCode = (await apiService.affiliate.getAppliedCode()) || null;
           const userData = response.data.data.user || {};
           const user: IUser = {
             id: userData.id,
