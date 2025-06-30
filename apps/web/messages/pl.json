@@ -435,6 +435,14 @@
       "INPUT_PLACEHOLDER": "Wprowadź kod",
       "CLAIM_BUTTON": "Roszczenie"
     },
+    "SUCCESS": {
+      "TITLE": "Kod zrealizowany pomyślnie",
+      "DESCRIPTION": "Twój kod twórcy został zastosowany! Możesz teraz zacząć handlować i zdobywać nagrody."
+    },
+    "ERROR": {
+      "TITLE": "Odkupienie kodu nie powiodło się",
+      "DESCRIPTION": "Nie można zrealizować kodu twórcy. Sprawdź kod i spróbuj ponownie."
+    },
     "PROGRESS": {
       "HEADER": {
         "DEFAULT_TITLE": "Creator Code Progress",

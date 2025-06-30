@@ -435,6 +435,14 @@
       "INPUT_PLACEHOLDER": "Entrer le code",
       "CLAIM_BUTTON": "Réclamation"
     },
+    "SUCCESS": {
+      "TITLE": "Code utilisé avec succès",
+      "DESCRIPTION": "Votre code de créateur a été appliqué ! Vous pouvez maintenant commencer à échanger et à gagner des récompenses."
+    },
+    "ERROR": {
+      "TITLE": "Échec du rachat du code",
+      "DESCRIPTION": "Impossible d'utiliser le code du créateur. Veuillez vérifier le code et réessayer."
+    },
     "PROGRESS": {
       "HEADER": {
         "DEFAULT_TITLE": "Code créateur Progrès",

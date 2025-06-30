@@ -435,6 +435,14 @@
       "INPUT_PLACEHOLDER": "Introduzir código",
       "CLAIM_BUTTON": "Reclamação"
     },
+    "SUCCESS": {
+      "TITLE": "Código resgatado com sucesso",
+      "DESCRIPTION": "O seu código de criador foi aplicado! Pode agora começar a negociar e a ganhar recompensas."
+    },
+    "ERROR": {
+      "TITLE": "Resgate de código falhou",
+      "DESCRIPTION": "Não foi possível resgatar o código de criador. Verifique o código e tente novamente."
+    },
     "PROGRESS": {
       "HEADER": {
         "DEFAULT_TITLE": "Criador Código Progresso",

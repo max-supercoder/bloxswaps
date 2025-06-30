@@ -202,15 +202,14 @@ export default function Client(props: ClientProps) {
       await submitReferralCode();
       closeReferralModal();
       addToast({
-        title: t('PAGES.TRADE.REFERRAL.SUCCESS.TITLE'),
-        description: t('PAGES.TRADE.REFERRAL.SUCCESS.DESCRIPTION'),
+        title: t('REFERRAL.SUCCESS.TITLE'),
+        description: t('REFERRAL.SUCCESS.DESCRIPTION'),
         color: 'success',
       });
     } catch (error) {
-      console.error(error);
       addToast({
-        title: t('PAGES.TRADE.REFERRAL.ERROR.TITLE'),
-        description: t('PAGES.TRADE.REFERRAL.ERROR.DESCRIPTION'),
+        title: t('REFERRAL.ERROR.TITLE'),
+        description: t('REFERRAL.ERROR.DESCRIPTION'),
         color: 'danger',
       });
     }

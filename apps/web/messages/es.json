@@ -435,6 +435,14 @@
       "INPUT_PLACEHOLDER": "Introduzca el código",
       "CLAIM_BUTTON": "Reclamación"
     },
+    "SUCCESS": {
+      "TITLE": "Código canjeado con éxito",
+      "DESCRIPTION": "¡Tu código de creador ha sido aplicado! Ya puedes empezar a comerciar y ganar recompensas."
+    },
+    "ERROR": {
+      "TITLE": "Código de canje fallido",
+      "DESCRIPTION": "No se ha podido canjear el código de creador. Comprueba el código e inténtalo de nuevo."
+    },
     "PROGRESS": {
       "HEADER": {
         "DEFAULT_TITLE": "Código creador Progreso",

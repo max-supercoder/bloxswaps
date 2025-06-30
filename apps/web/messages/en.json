@@ -435,6 +435,14 @@
             "INPUT_PLACEHOLDER": "Enter Code",
             "CLAIM_BUTTON": "Claim"
         },
+        "SUCCESS": {
+            "TITLE": "Code Redeemed Successfully",
+            "DESCRIPTION": "Your creator code has been applied! You can now start trading and earning rewards."
+        },
+        "ERROR": {
+            "TITLE": "Code Redemption Failed",
+            "DESCRIPTION": "Unable to redeem the creator code. Please check the code and try again."
+        },
         "PROGRESS": {
             "HEADER": {
                 "DEFAULT_TITLE": "Creator Code Progress",

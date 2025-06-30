@@ -435,6 +435,14 @@
       "INPUT_PLACEHOLDER": "Enter Code",
       "CLAIM_BUTTON": "Anspruch"
     },
+    "SUCCESS": {
+      "TITLE": "Code erfolgreich eingelöst",
+      "DESCRIPTION": "Ihr Ersteller-Code wurde angewendet! Sie können jetzt mit dem Handel beginnen und Belohnungen verdienen."
+    },
+    "ERROR": {
+      "TITLE": "Code Redemption fehlgeschlagen",
+      "DESCRIPTION": "Der Erstellercode konnte nicht eingelöst werden. Bitte überprüfen Sie den Code und versuchen Sie es erneut."
+    },
     "PROGRESS": {
       "HEADER": {
         "DEFAULT_TITLE": "Schöpfer Code Fortschritt",
