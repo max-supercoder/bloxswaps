@@ -18,6 +18,6 @@ export const routing = defineRouting({
     '/terms-of-service': '/terms-of-service',
     '/privacy-policy': '/privacy-policy',
     '/refund-policy': '/refund-policy',
-    // '/affiliate': '/affiliate',
+    '/affiliate': '/affiliate',
   },
 });

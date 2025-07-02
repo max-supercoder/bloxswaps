@@ -428,6 +428,48 @@
             }
         }
     },
+    "REFERRAL": {
+        "CODE_REDEMPTION": {
+            "TITLE": "Free Godly",
+            "DESCRIPTION": "Enter your favourite creator's below and begin trading your items.",
+            "INPUT_PLACEHOLDER": "Enter Code",
+            "CLAIM_BUTTON": "Claim"
+        },
+        "SUCCESS": {
+            "TITLE": "Code Redeemed Successfully",
+            "DESCRIPTION": "Your creator code has been applied! You can now start trading and earning rewards."
+        },
+        "ERROR": {
+            "TITLE": "Code Redemption Failed",
+            "DESCRIPTION": "Unable to redeem the creator code. Please check the code and try again."
+        },
+        "PROGRESS": {
+            "HEADER": {
+                "DEFAULT_TITLE": "Creator Code Progress",
+                "DEFAULT_SUBTITLE": "Track your trading milestones"
+            },
+            "TRADING_GOALS": "Trading Goals",
+            "UNITS": {
+                "COINS": "coins",
+                "BONUS_COINS": "bonus coins"
+            },
+            "STATUS": {
+                "COMPLETE": "Complete",
+                "PERCENT_COMPLETE": "% Complete",
+                "TO_GO": "to go",
+                "MAX": "Max!",
+                "REWARD": "Reward:"
+            },
+            "SUMMARY": {
+                "TOTAL_REWARDS_EARNED": "Total Rewards Earned"
+            },
+            "ARIA_LABELS": {
+                "CREATOR_CODE_PROGRESS": "Creator Code progress",
+                "CURRENT_MILESTONE_PROGRESS": "Current milestone progress",
+                "PROGRESS_TO_AMOUNT": "Progress to {amount} coins"
+            }
+        }
+    },
     "HEADER": {
         "VIEW_ROBLOX_PROFILE": "View Roblox Profile",
         "LOGOUT": "Logout",
@@ -445,7 +487,8 @@
         "ROUTES": {
             "FAQ": "FAQ",
             "BLOG": "Blog",
-            "TRADE": "Trade"
+            "TRADE": "Trade",
+            "AFFILIATE": "Affiliate"
         },
         "SOCIALS": {
             "TITLE": "Social Media",
@@ -454,6 +497,97 @@
             "TWITTER": "X/Twitter",
             "DISCORD": "Discord",
             "YOUTUBE": "Youtube"
+        }
+    },
+    "AFFILIATE": {
+        "META": {
+            "TITLE": "BloxSwaps Affiliate Program - Earn 10% Commission on MM2 Referrals",
+            "DESCRIPTION": "Join the BloxSwaps affiliate program and earn 10% commission on every MM2 trade your referrals make. Create your custom referral code and start earning passive income from Murder Mystery 2 trading today!",
+            "KEYWORDS": "BloxSwaps affiliate, MM2 referral program, Murder Mystery 2 commission, earn money MM2, affiliate marketing, referral rewards, passive income trading, MM2 affiliate program"
+        },
+        "PAGE": {
+            "TITLE": "Affiliate Program",
+            "SUBTITLE": "Earn rewards by sharing Bloxswaps with your network"
+        },
+        "STATS": {
+            "TOTAL_TRADES": "Total Trades",
+            "TOTAL_PROFIT": "Total Profit",
+            "UNCLAIMED_PROFIT": "Unclaimed Profit",
+            "CLAIM_BUTTON": "Claim"
+        },
+        "REFERRAL_LINK": {
+            "TITLE_EXISTING": "Your Referral Link",
+            "TITLE_CREATE": "Create Referral Link",
+            "GUIDELINES": {
+                "TITLE": "Referral Code Guidelines",
+                "MAX_LENGTH": "Up to 25 characters long",
+                "ALPHANUMERIC_ONLY": "Letters and numbers only",
+                "NO_SPECIAL_CHARS": "No special characters or spaces",
+                "CANNOT_EDIT_WARNING": "Cannot be edited once created!"
+            },
+            "INPUT": {
+                "ARIA_LABEL": "Referral code input",
+                "PLACEHOLDER": "YourCustomCode123",
+                "DESCRIPTION_LOCKED": "Your affiliate code is locked and cannot be changed. Share this link to earn commissions!",
+                "DESCRIPTION_EDITING": "Click the checkmark to save your code!",
+                "DESCRIPTION_CREATE": "Create your custom affiliate code to start earning 10% commission on referral trades"
+            },
+            "VALIDATION": {
+                "EMPTY_ERROR": "Referral code cannot be empty",
+                "LENGTH_ERROR": "Code cannot exceed 25 characters",
+                "INVALID_CHARS_ERROR": "Only letters and numbers are allowed"
+            },
+            "COPY": {
+                "TOOLTIP": "Copy referral link",
+                "COPIED_TOOLTIP": "Copied!",
+                "COPIED_ARIA": "Link copied",
+                "COPY_ARIA": "Copy referral link"
+            },
+            "EDIT": {
+                "CREATE_TOOLTIP": "Create referral code",
+                "SAVE_TOOLTIP": "Save changes",
+                "CANCEL_TOOLTIP": "Cancel editing",
+                "SAVE_CANCEL_ARIA": "Save or cancel changes",
+                "CREATE_ARIA": "Create referral code"
+            },
+            "STATUS": {
+                "UNSAVED_CHANGES": "Unsaved changes"
+            }
+        },
+        "CONFIRMATION_MODAL": {
+            "TITLE": "Confirm Affiliate Code",
+            "SUBTITLE": "Ready to create your permanent code?",
+            "REFERRAL_CODE_SECTION": "Your Referral Code",
+            "NOTICE_SECTION": "Important Notice",
+            "NOTICE_TEXT": "This affiliate code cannot be changed or deleted once created. It will be your permanent referral identifier for earning 10% commission on trades.",
+            "CANCEL_BUTTON": "Cancel",
+            "CREATE_BUTTON": "Create Code"
+        },
+        "CODE_LOCKED_NOTICE": {
+            "TITLE": "Code Locked",
+            "DESCRIPTION": "Your affiliate code is active and cannot be modified. You can copy your link to share with others."
+        },
+        "TOASTS": {
+            "CANNOT_EDIT": {
+                "TITLE": "Cannot Edit Code",
+                "DESCRIPTION": "Affiliate codes cannot be edited once created. You can only copy your existing code."
+            },
+            "CREATE_SUCCESS": {
+                "TITLE": "Success",
+                "DESCRIPTION": "Your affiliate code has been created successfully!"
+            },
+            "CREATE_ERROR": {
+                "TITLE": "Error",
+                "DESCRIPTION": "Failed to create affiliate code"
+            },
+            "CLAIM_SUCCESS": {
+                "TITLE": "Success",
+                "DESCRIPTION": "Affiliate income claimed successfully!"
+            },
+            "CLAIM_ERROR": {
+                "TITLE": "Error",
+                "DESCRIPTION": "Failed to claim affiliate income"
+            }
         }
     }
 }

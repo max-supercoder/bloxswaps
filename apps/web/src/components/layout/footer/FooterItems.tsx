@@ -41,6 +41,7 @@ export default function FooterItems() {
       items: [
         { href: '/blog', label: t('ROUTES.BLOG') },
         { href: '/trade', label: t('ROUTES.TRADE') },
+        { href: '/affiliate', label: t('ROUTES.AFFILIATE') },
       ],
     },
   ];
