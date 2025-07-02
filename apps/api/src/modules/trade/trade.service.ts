@@ -18,7 +18,7 @@ export class TradeService {
   constructor(
     private prisma: PrismaService,
     private userService: UserService
-  ) {}
+  ) { }
 
   /**
    * Get the item details and most recent price for the given item ids

@@ -3,6 +3,7 @@ import { userService } from './user.js';
 import { TradeItems } from '../../types/structure.types.js';
 import { inventoryService } from './inventory.js';
 import { TradeCompleteSchema } from '../../schemas/trade.schema.js';
+import { Decimal } from 'decimal.js';
 
 export const tradeService = {
 
@@ -18,6 +19,12 @@ export const tradeService = {
           include: {
             itemDetails: true,
             price: true
+          }
+        },
+        affiliateTrade: true,
+        user: {
+          include: {
+            appliedAffiliateCode: true
           }
         }
       }
@@ -124,56 +131,6 @@ export const tradeService = {
     return result;
   },
 
-  /**
-   /**
-   * Check if a bot has all the required items for a trade
-   * @param botId The ID of the bot to check
-   * @param tradeItems The items required for the trade
-   * @returns True if the bot has all required items, false otherwise
-   */
-  // async botHasRequiredItems(botId: string, tradeItems: any[]): Promise<boolean> {
-  //   try {
-  //     // Filter only GIVE items
-  //     const giveItems = tradeItems.filter(item => item.tradeRole === TradeRole.GIVE);
-
-  //     if (giveItems.length === 0) {
-  //       return true; // No items required
-  //     }
-
-  //     // Get the bot's inventory with related item details
-  //     const botInventory = await prisma.botInventory.findMany({
-  //       where: { botId },
-  //       include: { itemDetails: true }
-  //     });
-
-  //     // Create a map of the bot's inventory for easy lookup
-  //     const inventoryMap = new Map();
-  //     botInventory.forEach(inv => {
-  //       if (inv.itemDetails && inv.itemDetails.inGameName) {
-  //         inventoryMap.set(inv.itemDetails.inGameName, inv.quantity);
-  //       }
-  //     });
-
-  //     // Check if the bot has all required items in sufficient quantities
-  //     for (const item of giveItems) {
-  //       if (!item.itemDetails || !item.itemDetails.inGameName) {
-  //         console.warn(`Item missing itemDetails or inGameName property: ${JSON.stringify(item)}`);
-  //         continue;
-  //       }
-
-  //       const botQuantity = inventoryMap.get(item.itemDetails.inGameName) || 0;
-  //       if (botQuantity < item.quantity) {
-  //         console.log(`Bot ${botId} does not have enough ${item.itemDetails.inGameName}: has ${botQuantity}, needs ${item.quantity}`);
-  //         return false;
-  //       }
-  //     }
-
-  //     return true;
-  //   } catch (error) {
-  //     console.error(`Error checking if bot ${botId} has required items:`, error);
-  //     return false;
-  //   }
-  // },
 
   /**
  * Update the status of a trade
@@ -191,7 +148,7 @@ export const tradeService = {
       }
 
       // Get the current status of the trade in database
-      const currentStatus = trade?.status;
+      const siteStatus = trade?.status;
 
       // Separate items by role
       const giveItems = trade.items.filter((item: any) => item.tradeRole === TradeRole.GIVE);
@@ -214,28 +171,36 @@ export const tradeService = {
           // Get user and calculate balance changes
           const user = await userService.getUser(userId);
 
-          const givenItemsValue = giveItems?.reduce((total, item) =>
-            total + (item.price.buyPrice.toNumber() * item.quantity), 0) || 0;
+          const givenItemsValue = giveItems?.reduce((total, item) => {
+            const itemValue = new Decimal(item.price.buyPrice).times(item.quantity);
+            return total.plus(itemValue);
+          }, new Decimal(0)) || new Decimal(0);
 
-          const receivedItemsValue = receiveItems?.reduce((total, item) =>
-            total + (item.price.sellPrice.toNumber() * item.quantity), 0) || 0;
+          const receivedItemsValue = receiveItems?.reduce((total, item) => {
+            const itemValue = new Decimal(item.price.sellPrice).times(item.quantity);
+            return total.plus(itemValue);
+          }, new Decimal(0)) || new Decimal(0);
 
-          // Update user balance
-          const currentBalance = typeof user.siteBalance === 'object' && 'toNumber' in user.siteBalance
-            ? user.siteBalance.toNumber() : Number(user.siteBalance);
+          // Update user balance using Decimal arithmetic
+          const currentBalance = user.siteBalance instanceof Decimal
+            ? user.siteBalance
+            : new Decimal(user.siteBalance || 0);
 
-          const newBalance = currentBalance + givenItemsValue - receivedItemsValue;
+          const newBalance = currentBalance.plus(givenItemsValue).minus(receivedItemsValue);
           await userService.updateUserBalance(user.id, newBalance);
           await inventoryService.updateItemAvailability(giveItemsForInventory, false);
 
-          if (currentStatus === TradeStatus.CANCELLED) {
+          if (siteStatus === TradeStatus.CANCELLED) {
             // If trade was previously cancelled on site but completed in-game:
             // Site already restored quantities for give items, so we need to decrease them again
             await inventoryService.updateItemAvailability(receiveItemsForInventory, true);
           }
           // Otherwise the quantities for give items are already decreased from when trade was created
+
+          // Handle affiliate calculations
+          await tradeService.handleAffiliateCalculations(tx, trade, givenItemsValue, receivedItemsValue);
         }
-        else if (status === TradeStatus.CANCELLED && currentStatus !== TradeStatus.CANCELLED) {
+        else if (status === TradeStatus.CANCELLED && siteStatus !== TradeStatus.CANCELLED) {
           // Only restore items if trade wasn't already cancelled
           // Increase the quantities of items that were going to be given (restore availability)
           await inventoryService.updateItemAvailability(receiveItemsForInventory, false);
@@ -252,6 +217,42 @@ export const tradeService = {
     } catch (error: any) {
       console.error('Trade status update error:', error);
       return { success: false, error: error.message };
+    }
+  },
+
+  /**
+   * Handle affiliate calculations when a trade is completed
+   */
+  handleAffiliateCalculations: async (tx: any, trade: any, givenItemsValue: Decimal, receivedItemsValue: Decimal) => {
+    try {
+      // Only calculate affiliates if user received items (given value > 0)
+      if (!trade.user.appliedAffiliateCode || givenItemsValue.isZero()) {
+        console.log('ℹ️ No affiliate code applied or no items received - skipping affiliate calculations');
+        return;
+      }
+
+      // Calculate trade give value (what the user gave to us)
+      const tradeGiveValue = givenItemsValue;
+      console.log({ tradeGiveValue, receivedItemsValue })
+      // Calculate affiliate profit: 10% of absolute difference between trade values
+      const tradeReceiveValue = receivedItemsValue;
+      const profitBase = tradeReceiveValue.minus(tradeGiveValue).abs();
+      const affiliateProfit = profitBase.times(0.1);
+
+      await tx.affiliateTrade.create({
+        data: {
+          affiliateCodeId: trade.user.appliedAffiliateCode.id,
+          tradeId: trade.id,
+          userId: trade.userId,
+          tradeGiveValue: tradeGiveValue,
+          affiliateProfit: affiliateProfit,
+        },
+      });
+      console.log('✅ Affiliate trade created successfully');
+
+    } catch (error) {
+      console.error('❌ Error handling affiliate calculations:', error);
+      // Don't throw error to prevent trade completion from failing
     }
   },
 };

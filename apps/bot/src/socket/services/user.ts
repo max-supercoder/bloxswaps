@@ -1,5 +1,5 @@
 import { prisma } from '@bloxswaps/database';
-
+import { Decimal } from 'decimal.js';
 
 export const userService = {
     /**
@@ -27,7 +27,7 @@ export const userService = {
      * @param balance - The new balance to set
      * @returns True if the user was updated, otherwise returns false
      */
-    updateUserBalance: async (userId: string, balance: number) => {
+    updateUserBalance: async (userId: string, balance: Decimal) => {
         const user = await prisma.user.update({
             where: { id: userId },
             data: { siteBalance: balance }

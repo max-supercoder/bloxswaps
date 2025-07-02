@@ -112,64 +112,6 @@ export const inventoryService = {
     }
   },
 
-  /**
-   * Get all bots with their inventory details
-   * @returns Array of bots with detailed inventory
-   */
-  // getBotsWithInventory: async () => {
-  //   try {
-  //     const bots = await prisma.bot.findMany({
-  //       include: {
-  //         inventories: {
-  //           include: {
-  //             itemDetails: true
-  //           }
-  //         }
-  //       }
-  //     });
-
-  //     // Format the response to match the expected structure
-  //     return bots.map(bot => ({
-  //       id: bot.id,
-  //       name: bot.name,
-  //       inventory: bot.inventories.map(inv => ({
-  //         inGameName: inv.itemDetails.inGameName,
-  //         type: inv.itemDetails.type,
-  //         quantity: inv.quantity
-  //       }))
-  //     }));
-  //   } catch (error) {
-  //     console.error('Failed to get bots with inventory:', error);
-  //     throw error;
-  //   }
-  // },
-
-
-  /**
-   * Create inventory request
-   * @param userId User ID
-   * @returns Boolean indicating success
-   */
-
-  // createInventoryRequest: async (userId: string) => {
-  //   try {
-  //     // First find the user
-  //     const user = await userService.getUser(userId);
-  //     // Create a new inventory request
-  //     await prisma.inventoryRequest.create({
-  //       data: {
-  //         userId: user.id
-  //       }
-  //     });
-
-  //     console.log(`Created inventory request for user ${userId}`);
-  //     return true;
-  //   } catch (error) {
-  //     console.error('Failed to create user inventory request', { error });
-  //     throw error;
-  //   }
-  // },
-
 
   /**
    * Set user inventory
@@ -261,6 +203,7 @@ export const inventoryService = {
    * @param isDecrease If true, decrease quantities; if false, increase quantities
    */
   updateItemAvailability: async (itemsToUpdate: Array<{ itemDetailsId: string, quantity: number }>, isDecrease: boolean) => {
+
     try {
       // Group items by itemDetailsId and sum their quantities
       const itemQuantityMap = new Map<string, number>();
@@ -271,21 +214,25 @@ export const inventoryService = {
       });
 
       // Batch update all items using the grouped quantities
-      const updatePromises = Array.from(itemQuantityMap.entries()).map(([itemDetailsId, totalQuantity]) =>
-        prisma.itemDetails.update({
+      const updatePromises = Array.from(itemQuantityMap.entries()).map(([itemDetailsId, totalQuantity]) => {
+
+        return prisma.itemDetails.update({
           where: { id: itemDetailsId },
           data: {
             availableQuantity: isDecrease
               ? { decrement: totalQuantity }
               : { increment: totalQuantity }
           }
-        })
-      );
-      await Promise.all(updatePromises);
+        });
+      });
 
     } catch (error) {
-      const action = isDecrease ? 'decreasing' : 'increasing';
-      console.error(`Error ${action} item quantities:`, { error, itemsToUpdate });
+      console.error(`[updateItemAvailability] Error updating item quantities:`, {
+        error: error instanceof Error ? error.message : error,
+        errorStack: error instanceof Error ? error.stack : undefined,
+        itemsToUpdate,
+        isDecrease
+      });
       throw error; // Re-throw the error for centralized handling
     }
   },
