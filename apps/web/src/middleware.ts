@@ -6,7 +6,6 @@ import { NextRequest } from 'next/server';
 const intlMiddleware = createMiddleware(routing);
 
 export function middleware(request: NextRequest) {
-  console.log('🔍 Matching path:', request.nextUrl.pathname);
   return intlMiddleware(request);
 }
 
