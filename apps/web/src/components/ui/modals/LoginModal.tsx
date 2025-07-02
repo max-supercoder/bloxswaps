@@ -11,11 +11,12 @@ import {
   ModalHeader,
 } from '@heroui/react';
 import { useIsMobile } from '@web/src/hooks/useIsMobile';
+import { useRouter } from '@web/src/i18n/navigation';
 import { useAuthStore } from '@web/src/stores/auth';
 import { motion } from 'framer-motion';
 import { ArrowRight, Copy, ExternalLink, LogOut, RefreshCw, User, X } from 'lucide-react';
-import { useTranslations } from 'next-intl';
-import { useRouter } from 'next/navigation';
+import { useLocale, useTranslations } from 'next-intl';
+import { useSearchParams } from 'next/navigation';
 import { useCallback, useEffect, useState } from 'react';
 import { ImCheckmark } from 'react-icons/im';
 import { SiRoblox } from 'react-icons/si';
@@ -48,6 +49,8 @@ export default function LoginModal({ isOpen, onClose }: LoginModalProps) {
   const [refreshingPassphrase, setRefreshingPassphrase] = useState(false);
   const [displayedError, setDisplayedError] = useState<string | null>(null);
   const router = useRouter();
+  const locale = useLocale();
+  const searchParams = useSearchParams();
 
   // Fetch user identity from Roblox
   const fetchRobloxIdentity = useCallback(
@@ -151,13 +154,19 @@ export default function LoginModal({ isOpen, onClose }: LoginModalProps) {
           // Reset the step to the username step
           setStep('username');
           // Redirect to trade page after successful login
-          router.push('/trade');
+          router.push(
+            {
+              pathname: '/trade',
+              query: { ...Object.fromEntries(searchParams.entries()) },
+            },
+            { locale }
+          );
         }
       }
     } catch (error) {
       console.error('Error verifying login:', error);
     }
-  }, [userIdentity, verifyLogin, setIdentity, onClose, router]);
+  }, [userIdentity, verifyLogin, setIdentity, onClose, router, searchParams, locale]);
 
   const isMobile = useIsMobile();
 

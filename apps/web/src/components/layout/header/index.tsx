@@ -27,13 +27,7 @@ export default function Header(): React.ReactNode {
   const pathname = usePathname();
   const t = useTranslations();
 
-  const {
-    isOpen: isCodeModalOpen,
-    onOpen: onCodeModalOpen,
-    onClose: onCodeModalClose,
-  } = useDisclosure();
   const { user, isAuthenticated } = useAuthStore();
-  // const [code, setCode] = useState('');
 
   // Check if we're on the trade page - use simplified check since all paths use the same structure now
   const isTradePage = pathname.includes('/trade');
@@ -41,13 +35,6 @@ export default function Header(): React.ReactNode {
   const handleDrawerClose = useCallback(() => {
     onClose();
   }, [onClose]);
-
-  // const handleRedeemCode = () => {
-  //   // TODO: Implement code redemption logic here
-  //   console.log('Redeeming code:', code);
-  //   setCode('');
-  //   onCodeModalClose();
-  // };
 
   return (
     <>
@@ -71,7 +58,10 @@ export default function Header(): React.ReactNode {
               <Logo />
               <MobileLogo showSiteName={false} />
               <div className="hidden lg:flex items-center justify-start">
-                <Navigation onCodeModalOpen={onCodeModalOpen} onDrawerClose={handleDrawerClose} />
+                <Navigation
+                  hasAppliedCode={!!user?.appliedCode}
+                  onDrawerClose={handleDrawerClose}
+                />
               </div>
             </div>
 
@@ -135,18 +125,10 @@ export default function Header(): React.ReactNode {
         </div>
         <div className="flex flex-col items-start justify-start gap-3 p-3 lg:hidden">
           <MobileUserSection />
-          <MobileNav onCodeModalOpen={onCodeModalOpen} onDrawerClose={handleDrawerClose} />
+          <MobileNav hasAppliedCode={!!user?.appliedCode} onDrawerClose={handleDrawerClose} />
           <MobileLanguageDropdown />
         </div>
       </ModalContainer>
-
-      {/* <CodeRedemptionModal
-        code={code}
-        isOpen={isCodeModalOpen}
-        onClose={onCodeModalClose}
-        onCodeChange={setCode}
-        onSubmit={handleRedeemCode}
-      /> */}
     </>
   );
 }

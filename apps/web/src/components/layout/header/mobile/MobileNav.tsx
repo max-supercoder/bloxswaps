@@ -3,26 +3,36 @@
 import { Header as NavigationData, type NavigationItem } from '@web/data/Navigation';
 import { usePathname } from '@web/src/i18n/navigation';
 import { useAuthStore } from '@web/src/stores/auth';
+import { useReferralStore } from '@web/src/stores/referral';
 import { AnimatePresence, motion } from 'framer-motion';
 import { Shield } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import Link from 'next/link';
-import { useMemo } from 'react';
+import { useCallback, useMemo } from 'react';
 import DiscordChip from '../DiscordChip';
 
 interface Props {
   onDrawerClose: () => void;
-  onCodeModalOpen: () => void;
+  hasAppliedCode: boolean;
 }
 
-export default function MobileNav({ onDrawerClose, onCodeModalOpen }: Props) {
+export default function MobileNav({ onDrawerClose, hasAppliedCode }: Props) {
   const pathname = usePathname();
   const t = useTranslations();
-  const { user } = useAuthStore();
+  const { user, isAuthenticated, isLoading, openLoginModal } = useAuthStore();
+  const { openModal: onCodeModalOpen } = useReferralStore();
+
+  const freeGodlyOnClick = useCallback(() => {
+    if (isAuthenticated && !isLoading) {
+      onCodeModalOpen();
+    } else {
+      openLoginModal();
+    }
+  }, [isAuthenticated, isLoading, onCodeModalOpen, openLoginModal]);
 
   const baseNavigationItems = useMemo(
-    () => NavigationData(pathname, onCodeModalOpen, (key) => t(key)),
-    [pathname, onCodeModalOpen, t]
+    () => NavigationData(pathname, freeGodlyOnClick, hasAppliedCode, (key) => t(key)),
+    [pathname, freeGodlyOnClick, hasAppliedCode, t]
   );
 
   const navigationItems = useMemo(() => {

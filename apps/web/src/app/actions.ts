@@ -1,6 +1,7 @@
 // Server actions file for authenticated API requests
 'use server';
 
+import { AffiliateCodeResponseDto } from '@bloxswaps/dto';
 import env from '@web/env.mjs';
 import {
   InventoryItem,
@@ -63,4 +64,10 @@ export async function updateLocaleCookie(locale: string) {
     expires: new Date(Date.now() + 31536000000),
     maxAge: 31536000000,
   });
+}
+
+export async function getUserAffiliateCode() {
+  const serverApi = await serverApiAxios();
+  const { data } = await serverApi.get<{ data: AffiliateCodeResponseDto }>('affiliate/codes/owned');
+  return data.data;
 }

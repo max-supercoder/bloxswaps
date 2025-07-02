@@ -46,7 +46,7 @@ export const useActiveTradeQuery = () => {
         setSelectedSendItems(tradeItems.filter((item) => item.tradeRole === TradeRole.GIVE));
         setSelectedReceiveItems(tradeItems.filter((item) => item.tradeRole === TradeRole.RECEIVE));
         setActiveTrade(data);
-        setActiveBot(data.bot);
+        setActiveBot(data.lobbyOwnerBot);
       } else {
         setActiveTrade(null);
         setActiveBot(null);

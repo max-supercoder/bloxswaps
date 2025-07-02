@@ -44,7 +44,7 @@ function GridOverstockOverlay() {
     <div className="absolute inset-0 bg-black/60 flex items-center justify-center">
       <div className="flex flex-col items-center justify-center">
         <AlertOctagonIcon className="h-5 w-5 text-yellow-500 mb-1" />
-        <div className="bg-zinc-800/80 px-2 py-1 border-x-2 border-yellow-500/80">
+        <div className="bg-zinc-800/80 px-2 py-1 border-x-2 border-yellow-500/80 text-center">
           <span className="text-xs text-white/90 font-medium tracking-wider uppercase">
             {t('PAGES.TRADE.COMMON.OVERSTOCK')}
           </span>

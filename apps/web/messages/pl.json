@@ -428,6 +428,48 @@
       }
     }
   },
+  "REFERRAL": {
+    "CODE_REDEMPTION": {
+      "TITLE": "Darmowy Boski",
+      "DESCRIPTION": "Wpisz swojego ulubionego twórcę poniżej i zacznij handlować swoimi przedmiotami.",
+      "INPUT_PLACEHOLDER": "Wprowadź kod",
+      "CLAIM_BUTTON": "Roszczenie"
+    },
+    "SUCCESS": {
+      "TITLE": "Kod zrealizowany pomyślnie",
+      "DESCRIPTION": "Twój kod twórcy został zastosowany! Możesz teraz zacząć handlować i zdobywać nagrody."
+    },
+    "ERROR": {
+      "TITLE": "Odkupienie kodu nie powiodło się",
+      "DESCRIPTION": "Nie można zrealizować kodu twórcy. Sprawdź kod i spróbuj ponownie."
+    },
+    "PROGRESS": {
+      "HEADER": {
+        "DEFAULT_TITLE": "Creator Code Progress",
+        "DEFAULT_SUBTITLE": "Śledź swoje kamienie milowe w handlu"
+      },
+      "TRADING_GOALS": "Cele handlowe",
+      "UNITS": {
+        "COINS": "monety",
+        "BONUS_COINS": "monety bonusowe"
+      },
+      "STATUS": {
+        "COMPLETE": "Kompletny",
+        "PERCENT_COMPLETE": "% ukończone",
+        "TO_GO": "iść",
+        "MAX": "Max!",
+        "REWARD": "Nagroda:"
+      },
+      "SUMMARY": {
+        "TOTAL_REWARDS_EARNED": "Zdobyte nagrody ogółem"
+      },
+      "ARIA_LABELS": {
+        "CREATOR_CODE_PROGRESS": "Postęp kodu twórcy",
+        "CURRENT_MILESTONE_PROGRESS": "Bieżący postęp kamieni milowych",
+        "PROGRESS_TO_AMOUNT": "Postęp do {ilość} monet"
+      }
+    }
+  },
   "HEADER": {
     "VIEW_ROBLOX_PROFILE": "Zobacz Profil Roblox",
     "LOGOUT": "Wyloguj się",
@@ -445,7 +487,8 @@
     "ROUTES": {
       "FAQ": "FAQ",
       "BLOG": "Blog",
-      "TRADE": "Handel"
+      "TRADE": "Handel",
+      "AFFILIATE": "Partner"
     },
     "SOCIALS": {
       "TITLE": "Media Społecznościowe",
@@ -454,6 +497,97 @@
       "TWITTER": "X/Twitter",
       "DISCORD": "Discord",
       "YOUTUBE": "Youtube"
+    }
+  },
+  "AFFILIATE": {
+    "META": {
+      "TITLE": "Program partnerski BloxSwaps - Zarabiaj 10% prowizji na poleceniach MM2",
+      "DESCRIPTION": "Dołącz do programu partnerskiego BloxSwaps i zarabiaj 10% prowizji od każdej transakcji MM2 dokonanej przez poleconych. Stwórz swój własny kod polecający i zacznij zarabiać pasywnie na handlu w Murder Mystery 2 już dziś!",
+      "KEYWORDS": "Program partnerski BloxSwaps, program polecający MM2, prowizja Murder Mystery 2, zarabianie pieniędzy MM2, marketing afiliacyjny, nagrody za polecenie, handel dochodem pasywnym, program partnerski MM2"
+    },
+    "PAGE": {
+      "TITLE": "Program partnerski",
+      "SUBTITLE": "Zdobywaj nagrody, udostępniając Bloxswaps swojej sieci kontaktów"
+    },
+    "STATS": {
+      "TOTAL_TRADES": "Transakcje ogółem",
+      "TOTAL_PROFIT": "Całkowity zysk",
+      "UNCLAIMED_PROFIT": "Nieodebrany zysk",
+      "CLAIM_BUTTON": "Roszczenie"
+    },
+    "REFERRAL_LINK": {
+      "TITLE_EXISTING": "Twój link polecający",
+      "TITLE_CREATE": "Utwórz link polecający",
+      "GUIDELINES": {
+        "TITLE": "Wytyczne dotyczące kodów polecających",
+        "MAX_LENGTH": "Długość do 25 znaków",
+        "ALPHANUMERIC_ONLY": "Tylko litery i cyfry",
+        "NO_SPECIAL_CHARS": "Brak znaków specjalnych lub spacji",
+        "CANNOT_EDIT_WARNING": "Po utworzeniu nie można go edytować!"
+      },
+      "INPUT": {
+        "ARIA_LABEL": "Wprowadzanie kodu skierowania",
+        "PLACEHOLDER": "YourCustomCode123",
+        "DESCRIPTION_LOCKED": "Twój kod partnerski jest zablokowany i nie można go zmienić. Udostępnij ten link, aby zarabiać prowizje!",
+        "DESCRIPTION_EDITING": "Kliknij znacznik wyboru, aby zapisać kod!",
+        "DESCRIPTION_CREATE": "Stwórz swój własny kod partnerski, aby zacząć zarabiać 10% prowizji od transakcji poleconych."
+      },
+      "VALIDATION": {
+        "EMPTY_ERROR": "Kod polecenia nie może być pusty",
+        "LENGTH_ERROR": "Kod nie może przekraczać 25 znaków",
+        "INVALID_CHARS_ERROR": "Dozwolone są tylko litery i cyfry"
+      },
+      "COPY": {
+        "TOOLTIP": "Skopiuj link polecający",
+        "COPIED_TOOLTIP": "Skopiowane!",
+        "COPIED_ARIA": "Skopiowany link",
+        "COPY_ARIA": "Skopiuj link polecający"
+      },
+      "EDIT": {
+        "CREATE_TOOLTIP": "Utwórz kod polecający",
+        "SAVE_TOOLTIP": "Zapisz zmiany",
+        "CANCEL_TOOLTIP": "Anuluj edycję",
+        "SAVE_CANCEL_ARIA": "Zapisywanie lub anulowanie zmian",
+        "CREATE_ARIA": "Utwórz kod polecający"
+      },
+      "STATUS": {
+        "UNSAVED_CHANGES": "Niezapisane zmiany"
+      }
+    },
+    "CONFIRMATION_MODAL": {
+      "TITLE": "Potwierdź kod partnerski",
+      "SUBTITLE": "Gotowy do utworzenia stałego kodu?",
+      "REFERRAL_CODE_SECTION": "Twój kod polecający",
+      "NOTICE_SECTION": "Ważne powiadomienie",
+      "NOTICE_TEXT": "Raz utworzony kod partnerski nie może zostać zmieniony ani usunięty. Będzie on stałym identyfikatorem polecającego, umożliwiającym uzyskanie 10% prowizji od transakcji.",
+      "CANCEL_BUTTON": "Anuluj",
+      "CREATE_BUTTON": "Utwórz kod"
+    },
+    "CODE_LOCKED_NOTICE": {
+      "TITLE": "Kod zablokowany",
+      "DESCRIPTION": "Kod partnerski jest aktywny i nie można go modyfikować. Możesz skopiować swój link, aby udostępnić go innym."
+    },
+    "TOASTS": {
+      "CANNOT_EDIT": {
+        "TITLE": "Nie można edytować kodu",
+        "DESCRIPTION": "Raz utworzonych kodów partnerskich nie można edytować. Można jedynie skopiować istniejący kod."
+      },
+      "CREATE_SUCCESS": {
+        "TITLE": "Sukces",
+        "DESCRIPTION": "Twój kod partnerski został pomyślnie utworzony!"
+      },
+      "CREATE_ERROR": {
+        "TITLE": "Błąd",
+        "DESCRIPTION": "Nie udało się utworzyć kodu partnerskiego"
+      },
+      "CLAIM_SUCCESS": {
+        "TITLE": "Sukces",
+        "DESCRIPTION": "Dochód z afiliacji osiągnięty z sukcesem!"
+      },
+      "CLAIM_ERROR": {
+        "TITLE": "Błąd",
+        "DESCRIPTION": "Nie zgłosił dochodu z programu partnerskiego"
+      }
     }
   }
 }

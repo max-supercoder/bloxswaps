@@ -40,7 +40,7 @@ export default function MobileImportCard({ onClick }: IMobileImportCard) {
     (data) => {
       // On success, show the modal
       setIsModalOpen(true);
-      setBotInfo(data.bot);
+      setBotInfo(data.lobbyOwnerBot);
       setInventoryRequest(data);
       if (onClick) {
         onClick();

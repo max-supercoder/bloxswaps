@@ -5,25 +5,36 @@ import { Header as NavigationData } from '@web/data/Navigation';
 import HeaderLink from '@web/src/components/layout/header/HeaderLink';
 import { useDeviceType } from '@web/src/hooks/useIsMobile';
 import { usePathname } from '@web/src/i18n/navigation';
+import { useAuthStore } from '@web/src/stores/auth';
+import { useReferralStore } from '@web/src/stores/referral';
 import { motion } from 'framer-motion';
 import { useTranslations } from 'next-intl';
-import React, { useMemo } from 'react';
+import React, { useCallback, useMemo } from 'react';
 
 interface Props {
-  onDrawerClose: () => void;
-  onCodeModalOpen: () => void;
+  hasAppliedCode: boolean;
+  onDrawerClose?: () => void;
 }
 
-export default function Navigation({ onDrawerClose, onCodeModalOpen }: Props) {
+export default function Navigation({ hasAppliedCode, onDrawerClose }: Props) {
   const pathname = usePathname();
   const t = useTranslations();
   const deviceType = useDeviceType();
-
+  const { openModal: onCodeModalOpen } = useReferralStore();
+  const { isAuthenticated, isLoading, openLoginModal } = useAuthStore();
   const isMobileOrTablet = deviceType === 'mobile' || deviceType === 'tablet';
 
+  const freeGodlyOnClick = useCallback(() => {
+    if (isAuthenticated && !isLoading) {
+      onCodeModalOpen();
+    } else {
+      openLoginModal();
+    }
+  }, [isAuthenticated, isLoading, onCodeModalOpen, openLoginModal]);
+
   const baseNavigationItems = useMemo(
-    () => NavigationData(pathname, onCodeModalOpen, (key) => t(key)),
-    [pathname, onCodeModalOpen, t]
+    () => NavigationData(pathname, freeGodlyOnClick, hasAppliedCode, (key) => t(key)),
+    [pathname, freeGodlyOnClick, hasAppliedCode, t]
   );
 
   return (
@@ -41,9 +52,8 @@ export default function Navigation({ onDrawerClose, onCodeModalOpen }: Props) {
             )}
             initial={{ opacity: 0, x: -20 }}
             transition={{ duration: 0.3, delay: index * 0.1 }}
-            onClick={item.onClick}
           >
-            <HeaderLink item={item} setIsDrawerOpened={onDrawerClose} />
+            <HeaderLink item={item} onDrawerClose={onDrawerClose} />
           </motion.div>
           {isMobileOrTablet && index !== baseNavigationItems.length - 1 && (
             <Divider key={`Divider-${index}-${item.path}`} className="w-full" />

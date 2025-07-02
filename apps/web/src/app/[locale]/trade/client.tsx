@@ -10,6 +10,8 @@ import TradeTabs from '@web/src/components/trade/MobileTradeTabs';
 import CartModal from '@web/src/components/trade/modals/CartModal';
 import JoinTradeLobbyModal from '@web/src/components/trade/modals/JoinTradeLobbyModal';
 import ViewTradeModal from '@web/src/components/trade/modals/ViewTradeModal';
+import CreatorProgressPopover from '@web/src/components/trade/referral/CreatorProgressPopover';
+import CodeRedemptionModal from '@web/src/components/ui/modals/CodeRedemptionModal';
 import { useActiveInventoryRequestQuery } from '@web/src/hooks/useActiveInventoryRequestQuery';
 import { useActiveTradeQuery } from '@web/src/hooks/useActiveTradeQuery';
 import { useInventoryRequestPolling } from '@web/src/hooks/useInventoryRequestPolling';
@@ -19,9 +21,11 @@ import { useTradePolling } from '@web/src/hooks/useTradePolling';
 import { useAuthStore } from '@web/src/stores/auth';
 import { useInventoryStore } from '@web/src/stores/inventory';
 import { useProductsStore } from '@web/src/stores/products';
+import { useReferralStore } from '@web/src/stores/referral';
 import { useTradeStore } from '@web/src/stores/trade';
 import { isAxiosError } from 'axios';
 import { useTranslations } from 'next-intl';
+import { useSearchParams } from 'next/navigation';
 import { useEffect } from 'react';
 
 interface ClientProps {
@@ -32,12 +36,37 @@ interface ClientProps {
 export default function Client(props: ClientProps) {
   const { items, userInventory: initialUserInventory } = props;
   const t = useTranslations();
+  const searchParams = useSearchParams();
+  const refCode = searchParams.get('ref');
 
+  const {
+    isModalOpen: isReferralModalOpen,
+    code: referralCode,
+    openModal: openReferralModal,
+    closeModal: closeReferralModal,
+    setCode: setReferralCode,
+    submitCode: submitReferralCode,
+  } = useReferralStore();
+
+  const { isAuthenticated, openLoginModal, isInitialized, isLoading } = useAuthStore();
   const { setSiteInventory, setUserInventory } = useInventoryStore();
   const { startPolling: startTradePolling } = useTradePolling();
   const { startPolling: startInventoryRequestPolling } = useInventoryRequestPolling();
 
   useActiveInventoryRequestQuery();
+
+  useEffect(() => {
+    // Wait until auth state is fully initialized and not in a loading transition.
+    if (!isInitialized || isLoading || !refCode) {
+      return;
+    }
+
+    if (isAuthenticated) {
+      openReferralModal(refCode);
+    } else {
+      openLoginModal();
+    }
+  }, [refCode, isAuthenticated, isInitialized, isLoading, openReferralModal, openLoginModal]);
 
   useEffect(() => {
     setSiteInventory(items);
@@ -77,7 +106,6 @@ export default function Client(props: ClientProps) {
     onClose: onViewTradeModalClose,
   } = useDisclosure();
 
-  const { isAuthenticated, openLoginModal } = useAuthStore();
   const { selectedReceiveItems, selectedSendItems } = useProductsStore();
   const { activeTrade, setActiveTrade, setActiveBot } = useTradeStore();
 
@@ -101,7 +129,7 @@ export default function Client(props: ClientProps) {
         color: 'success',
       });
       setActiveTrade(responseData);
-      setActiveBot(responseData.bot);
+      setActiveBot(responseData.lobbyOwnerBot);
       startTradePolling();
       onJoinTradeLobbyModalOpen();
     },
@@ -169,6 +197,35 @@ export default function Client(props: ClientProps) {
     }
   };
 
+  const handleSubmitReferralCode = async () => {
+    try {
+      await submitReferralCode();
+      closeReferralModal();
+      addToast({
+        title: t('REFERRAL.SUCCESS.TITLE'),
+        description: t('REFERRAL.SUCCESS.DESCRIPTION'),
+        color: 'success',
+      });
+    } catch (error) {
+      if (isAxiosError(error)) {
+        const errorMessage = Array.isArray(error.response?.data.message)
+          ? error.response?.data.message.join('\n')
+          : error.response?.data.message;
+        addToast({
+          title: t('REFERRAL.ERROR.TITLE'),
+          description: errorMessage,
+          color: 'danger',
+        });
+      } else {
+        addToast({
+          title: t('REFERRAL.ERROR.TITLE'),
+          description: t('REFERRAL.ERROR.DESCRIPTION'),
+          color: 'danger',
+        });
+      }
+    }
+  };
+
   return (
     <div
       className="w-full h-[calc(100dvh-4rem)] relative overflow-hidden bg-[#06080DCC] bg-cover scroll-pt-36"
@@ -225,7 +282,17 @@ export default function Client(props: ClientProps) {
         </div>
       )}
 
+      {/* Creator Progress Popover - Always present for logged-in users */}
+      <CreatorProgressPopover />
+
       {/* Common modal for both views */}
+      <CodeRedemptionModal
+        code={referralCode}
+        isOpen={isReferralModalOpen}
+        onClose={closeReferralModal}
+        onCodeChange={setReferralCode}
+        onSubmit={handleSubmitReferralCode}
+      />
       <JoinTradeLobbyModal
         isDrawerOpened={isJoinTradeLobbyModalOpen}
         onClose={onJoinTradeLobbyModalClose}

@@ -54,6 +54,7 @@ export function AuthMiddleware({ children }: { children: React.ReactNode }) {
         // Valid session found - mark it and get user balance
         // markValidSession(); // Will uncomment when import works
         const balance = await apiService.user.getBalance();
+        const appliedCode = await apiService.affiliate.getAppliedCode();
         const { user } = session;
 
         const userData = {
@@ -63,6 +64,7 @@ export function AuthMiddleware({ children }: { children: React.ReactNode }) {
           robloxUserId: user.robloxUserId || '',
           siteBalance: balance || new Decimal(0),
           roles: user.roles || [],
+          appliedCode: appliedCode?.code || null,
         };
 
         setUser(userData);

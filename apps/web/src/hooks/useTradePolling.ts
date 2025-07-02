@@ -1,11 +1,12 @@
 import { useCallback, useEffect, useRef } from 'react';
-import { getItems, hasAuthCookie } from '../app/actions';
+import { getItems } from '../app/actions';
 import { apiService } from '../lib/api';
 import { useAuthStore } from '../stores/auth';
 import { useInventoryStore } from '../stores/inventory';
 import { useProductsStore } from '../stores/products';
 import { useTradeStore } from '../stores/trade';
 import { useFetchUserInventory } from './useInventory';
+import { useUserBalance } from './useUserBalance';
 
 enum TradeStatus {
   IN_PROGRESS = 'IN_PROGRESS',
@@ -66,29 +67,8 @@ export const useTradePolling = () => {
     }
   }, [fetchUserInventory, setUserInventory, setAllItems, setAllReceiveItems]);
 
-  // Function to update user balance - memoized
-  const updateUserBalance = useCallback(async () => {
-    try {
-      // Parallel fetch
-      const hasCookie = await hasAuthCookie();
-      const [sessionData, userBalance] = await Promise.all([
-        hasCookie ? apiService.auth.getSession() : Promise.resolve(null),
-        apiService.user.getBalance(),
-      ]);
-
-      if (sessionData?.user && userBalance !== undefined) {
-        // Check userBalance existence
-        setUser({
-          ...sessionData.user, // Spread existing user data
-          siteBalance: userBalance, // Update balance
-        });
-      } else {
-        console.warn('Failed to update balance: Missing session data or user balance.');
-      }
-    } catch (error) {
-      console.error('Failed to update user balance:', error);
-    }
-  }, [setUser]);
+  // Use the custom hook for updating user balance
+  const { updateUserBalance } = useUserBalance();
 
   // Function to handle final trade states (Completed, Cancelled) - memoized
   const handleTradeEnd = useCallback(
@@ -109,15 +89,15 @@ export const useTradePolling = () => {
       setActiveTrade(null);
       setActiveBot(null);
 
-      // Update inventories and balance concurrently
-      const updatePromises = [updateInventories()];
-      // Only update balance on successful completion
-      if (type === 'success') {
-        updatePromises.push(updateUserBalance());
-      }
-
+      // Update inventories and balance
       try {
-        await Promise.all(updatePromises);
+        await updateInventories();
+
+        // Only update balance on successful completion
+        if (type === 'success') {
+          await updateUserBalance();
+        }
+
         // console.log('Inventories and balance updated after trade end.'); // Uncomment for debugging
       } catch (error) {
         console.error('Error during post-trade updates:', error);

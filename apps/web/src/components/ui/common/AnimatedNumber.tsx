@@ -164,7 +164,7 @@ export default function AnimatedNumber({
       <motion.span
         ref={spanRef}
         animate={controls}
-        className={cn('inline-flex font-medium', className)}
+        className={cn('inline-flex font-medium items-center', className)}
         style={{ color: initialColor.current ?? 'inherit' }}
       >
         {prefix}
