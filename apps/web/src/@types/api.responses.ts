@@ -16,7 +16,7 @@ export interface ApiResponse<T> {
   data: T;
 }
 
-export type BotResponse = TradeBotResponseDto['tradeBot'];
+export type BotResponse = TradeBotResponseDto['bot'];
 
 export type SessionResponse = SessionResponseDto;
 export type UserInventoryItem = InventoryItemDetailsResponseDto;
