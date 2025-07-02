@@ -202,7 +202,7 @@ export const inventoryService = {
    * @param itemsToUpdate Array of objects containing itemDetailsId and quantity
    * @param isDecrease If true, decrease quantities; if false, increase quantities
    */
-  updateItemAvailability: async (itemsToUpdate: Array<{ itemDetailsId: string, quantity: number }>, isDecrease: boolean) => {
+  updateItemAvailability: async (tx: any, itemsToUpdate: Array<{ itemDetailsId: string, quantity: number }>, isDecrease: boolean) => {
 
     try {
       // Group items by itemDetailsId and sum their quantities
@@ -216,7 +216,7 @@ export const inventoryService = {
       // Batch update all items using the grouped quantities
       const updatePromises = Array.from(itemQuantityMap.entries()).map(([itemDetailsId, totalQuantity]) => {
 
-        return prisma.itemDetails.update({
+        return tx.itemDetails.update({
           where: { id: itemDetailsId },
           data: {
             availableQuantity: isDecrease

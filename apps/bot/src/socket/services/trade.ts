@@ -131,7 +131,6 @@ export const tradeService = {
     return result;
   },
 
-
   /**
  * Update the status of a trade
  * @param data The trade data
@@ -188,28 +187,26 @@ export const tradeService = {
 
           const newBalance = currentBalance.plus(givenItemsValue).minus(receivedItemsValue);
           await userService.updateUserBalance(user.id, newBalance);
-          await inventoryService.updateItemAvailability(giveItemsForInventory, false);
+          await inventoryService.updateItemAvailability(tx, giveItemsForInventory, false);
+          await tradeService.handleAffiliateCalculations(tx, trade, givenItemsValue, receivedItemsValue);
 
           if (siteStatus === TradeStatus.CANCELLED) {
             // If trade was previously cancelled on site but completed in-game:
             // Site already restored quantities for give items, so we need to decrease them again
-            await inventoryService.updateItemAvailability(receiveItemsForInventory, true);
+            await inventoryService.updateItemAvailability(tx, receiveItemsForInventory, true);
           }
           // Otherwise the quantities for give items are already decreased from when trade was created
-
-          // Handle affiliate calculations
-          await tradeService.handleAffiliateCalculations(tx, trade, givenItemsValue, receivedItemsValue);
         }
         else if (status === TradeStatus.CANCELLED && siteStatus !== TradeStatus.CANCELLED) {
           // Only restore items if trade wasn't already cancelled
           // Increase the quantities of items that were going to be given (restore availability)
-          await inventoryService.updateItemAvailability(receiveItemsForInventory, false);
+          await inventoryService.updateItemAvailability(tx, receiveItemsForInventory, false);
         }
 
         // Update the trade status
         await tx.trade.update({
           where: { id: tradeId },
-          data: { status, reason }
+          data: { status: status, reason }
         });
       });
 
@@ -224,22 +221,43 @@ export const tradeService = {
    * Handle affiliate calculations when a trade is completed
    */
   handleAffiliateCalculations: async (tx: any, trade: any, givenItemsValue: Decimal, receivedItemsValue: Decimal) => {
+    console.log(`[handleAffiliateCalculations] Starting affiliate calculations for trade ${trade.id}`, {
+      tradeId: trade.id,
+      userId: trade.userId,
+      givenItemsValue: givenItemsValue.toString(),
+      receivedItemsValue: receivedItemsValue.toString(),
+      hasAffiliateCode: !!trade.user.appliedAffiliateCode,
+      affiliateCodeId: trade.user.appliedAffiliateCode?.id || null
+    });
+
     try {
       // Only calculate affiliates if user received items (given value > 0)
       if (!trade.user.appliedAffiliateCode || givenItemsValue.isZero()) {
-        console.log('ℹ️ No affiliate code applied or no items received - skipping affiliate calculations');
+        console.log(`[handleAffiliateCalculations] Skipping affiliate calculations for trade ${trade.id}:`, {
+          reason: !trade.user.appliedAffiliateCode ? 'No affiliate code applied' : 'No items given (zero value)',
+          hasAffiliateCode: !!trade.user.appliedAffiliateCode,
+          givenItemsValue: givenItemsValue.toString(),
+          tradeId: trade.id
+        });
         return;
       }
 
       // Calculate trade give value (what the user gave to us)
       const tradeGiveValue = givenItemsValue;
-      console.log({ tradeGiveValue, receivedItemsValue })
-      // Calculate affiliate profit: 10% of absolute difference between trade values
       const tradeReceiveValue = receivedItemsValue;
       const profitBase = tradeReceiveValue.minus(tradeGiveValue).abs();
       const affiliateProfit = profitBase.times(0.1);
 
-      await tx.affiliateTrade.create({
+      console.log(`[handleAffiliateCalculations] Calculated affiliate values for trade ${trade.id}:`, {
+        tradeId: trade.id,
+        tradeGiveValue: tradeGiveValue.toString(),
+        tradeReceiveValue: tradeReceiveValue.toString(),
+        profitBase: profitBase.toString(),
+        affiliateProfit: affiliateProfit.toString(),
+        affiliateCodeId: trade.user.appliedAffiliateCode.id
+      });
+
+      const affiliateTradeResult = await tx.affiliateTrade.create({
         data: {
           affiliateCodeId: trade.user.appliedAffiliateCode.id,
           tradeId: trade.id,
@@ -248,10 +266,23 @@ export const tradeService = {
           affiliateProfit: affiliateProfit,
         },
       });
-      console.log('✅ Affiliate trade created successfully');
+
+      console.log(`[handleAffiliateCalculations] Successfully created affiliate trade for trade ${trade.id}:`, {
+        affiliateTradeId: affiliateTradeResult.id,
+        tradeId: trade.id,
+        affiliateCodeId: trade.user.appliedAffiliateCode.id,
+        affiliateProfit: affiliateProfit.toString()
+      });
 
     } catch (error) {
-      console.error('❌ Error handling affiliate calculations:', error);
+      console.error(`[handleAffiliateCalculations] Error handling affiliate calculations for trade ${trade.id}:`, {
+        error: error instanceof Error ? error.message : error,
+        errorStack: error instanceof Error ? error.stack : undefined,
+        tradeId: trade.id,
+        userId: trade.userId,
+        givenItemsValue: givenItemsValue.toString(),
+        receivedItemsValue: receivedItemsValue.toString()
+      });
       // Don't throw error to prevent trade completion from failing
     }
   },
