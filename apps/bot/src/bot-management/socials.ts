@@ -169,7 +169,6 @@ async function processNextKickInQueue(botId: string): Promise<void> {
     const { userId, resolve, reject } = queue.shift()!;
 
     try {
-        console.log(`🔄 [${botId}] Processing queued kick for user ${userId} (${queue.length} remaining in queue)`);
         const result = await executeKickOperation(botId, userId);
         resolve(result);
     } catch (error) {
@@ -191,8 +190,6 @@ function queueKickOperation(botId: string, userId: string): Promise<boolean> {
 
         const queue = botQueues.get(botId)!;
         queue.push({ userId, resolve, reject });
-
-        console.log(`📋 [${botId}] Queued kick for user ${userId} (position ${queue.length} in queue)`);
 
         // Start processing if bot is not currently busy
         if (!botProcessing.has(botId)) {
@@ -688,11 +685,9 @@ const isNetworkError = (error: any): boolean => {
     ];
     const retriableErrorCodes = ['ECONNRESET', 'ETIMEDOUT', 'EHOSTUNREACH', 'ECONNABORTED'];
 
-    console.log(`Checking if error is retriable - Code: ${errorCode}, Message: ${errorMessage}`);
     const isRetriable =
         retriableErrorCodes.includes(errorCode) ||
         retriableMessages.some((msg) => errorMessage.includes(msg));
-    console.log(`Error is retriable: ${isRetriable}`);
     return isRetriable;
 };
 
@@ -721,30 +716,25 @@ async function executeKickOperation(botId: string, targetUserId: string): Promis
         const errorMsg = error instanceof Error ? error.message : String(error);
 
         if (isTimeout) {
-            console.log(`⏰ ${operationType} timed out (attempt ${attempt}/${CONFIG.MAX_RETRIES})`);
             return { shouldReturn: false, success: false, isTimeout: true };
         }
 
         // Handle "already blocked" errors
         if (operationType === 'BLOCK' && errorMsg.includes('Target user already blocked')) {
-            console.log(`ℹ️  User ${userId} already blocked - treating as success`);
             return { shouldReturn: true, success: true, isTimeout: false };
         }
 
         // Handle "not blocked" errors  
         if (operationType === 'UNBLOCK' && errorMsg.includes('Target user for unblock request is not currently blocked')) {
-            console.log(`ℹ️  User ${userId} not blocked - treating as success`);
             return { shouldReturn: true, success: true, isTimeout: false };
         }
 
         // Handle network errors
         if (isNetworkError(error)) {
-            console.log(`🌐 ${operationType} network error (attempt ${attempt}/${CONFIG.MAX_RETRIES}): ${errorMsg}`);
             return { shouldReturn: false, success: false, isTimeout: false };
         }
 
         // Non-retriable error
-        console.log(`🚫 ${operationType} non-retriable error: ${errorMsg}`);
         throw error;
     };
 
@@ -758,16 +748,11 @@ async function executeKickOperation(botId: string, targetUserId: string): Promis
     ): Promise<boolean> => {
         for (let attempt = 1; attempt <= CONFIG.MAX_RETRIES; attempt++) {
             try {
-                console.log(`🔄 ${operationType} attempt ${attempt}/${CONFIG.MAX_RETRIES} for user ${userId}`);
-
                 await Promise.race([
                     operation(),
                     timeoutPromise(CONFIG.TIMEOUT_MS)
                 ]);
-
-                console.log(`✅ ${operationType} succeeded on attempt ${attempt}`);
                 return true;
-
             } catch (error) {
                 const result = handleOperationError(error, operationType, attempt, userId);
 
@@ -777,10 +762,8 @@ async function executeKickOperation(botId: string, targetUserId: string): Promis
 
                 if (attempt < CONFIG.MAX_RETRIES) {
                     const delay = result.isTimeout ? 1000 : 1000 * Math.pow(2, attempt - 1);
-                    console.log(`⏳ Retrying ${operationType} in ${delay}ms...`);
                     await new Promise(resolve => setTimeout(resolve, delay));
                 } else {
-                    console.log(`❌ ${operationType} failed after ${CONFIG.MAX_RETRIES} attempts`);
                     return false;
                 }
             }
@@ -797,6 +780,7 @@ async function executeKickOperation(botId: string, targetUserId: string): Promis
         try {
             await sendDiscordNotification(`❌ Kick failed - User: ${targetUserId}, Bot: ${botId}`);
         } catch (webhookError) {
+            // Still log to console for webhook errors
             console.error('Discord notification failed:', webhookError);
         }
 
@@ -806,10 +790,8 @@ async function executeKickOperation(botId: string, targetUserId: string): Promis
         });
     };
 
-    // 🚀 Main execution logic
+    // Main execution logic
     try {
-        console.log(`🎯 [${botId}] Starting kick sequence for user ${targetUserId}`);
-
         await executeWithCookieRetry(botId, async (cookie) => {
             const userId = Number(targetUserId);
             const session = { session: cookie.cookie };
@@ -822,7 +804,6 @@ async function executeKickOperation(botId: string, targetUserId: string): Promis
             );
 
             // Step 2: Wait between operations
-            console.log(`⏱️  Waiting ${CONFIG.OPERATION_DELAY}ms between operations...`);
             await new Promise(resolve => setTimeout(resolve, CONFIG.OPERATION_DELAY));
 
             // Step 3: Unblock user
@@ -832,9 +813,7 @@ async function executeKickOperation(botId: string, targetUserId: string): Promis
                 userId
             );
 
-            // Final status with enhanced logging
-            const status = blockSuccess && unblockSuccess ? '✅ SUCCESS' : '⚠️  PARTIAL';
-            console.log(`${status} [${botId}] Kick completed for ${targetUserId} - Block: ${blockSuccess ? '✅' : '❌'} | Unblock: ${unblockSuccess ? '✅' : '❌'}`);
+            // No logs for final status
         });
 
         return true;
@@ -852,15 +831,12 @@ async function executeKickOperation(botId: string, targetUserId: string): Promis
 async function kickPlayer(botId: string, targetUserId: string): Promise<boolean> {
     const kickKey = `${botId}-${targetUserId}`;
 
-    // 🔒 Case 1: Same User + Same Bot = Return existing operation
+    // Case 1: Same User + Same Bot = Return existing operation
     if (activeKicks.has(kickKey)) {
-        console.log(`⏸️ [${botId}] Kick already in progress for user ${targetUserId}, returning existing operation`);
         return activeKicks.get(kickKey)!;
     }
 
-    // 🔒 Case 2: Different Users + Same Bot = Queue the operation
-    console.log(`🎯 [${botId}] New kick request for user ${targetUserId}`);
-
+    // Case 2: Different Users + Same Bot = Queue the operation
     const kickPromise = queueKickOperation(botId, targetUserId);
 
     // Track this operation to prevent duplicates
@@ -869,7 +845,6 @@ async function kickPlayer(botId: string, targetUserId: string): Promise<boolean>
     // Clean up tracking when operation completes
     kickPromise.finally(() => {
         activeKicks.delete(kickKey);
-        console.log(`🧹 [${botId}] Cleaned up tracking for user ${targetUserId}`);
     });
 
     return kickPromise;
