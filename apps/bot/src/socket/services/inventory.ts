@@ -226,6 +226,8 @@ export const inventoryService = {
         });
       });
 
+      await Promise.all(updatePromises);
+
     } catch (error) {
       console.error(`[updateItemAvailability] Error updating item quantities:`, {
         error: error instanceof Error ? error.message : error,
