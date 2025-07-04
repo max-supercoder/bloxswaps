@@ -1,9 +1,15 @@
-import { TradeStatus, TradeRole, prisma, Trade } from '@bloxswaps/database';
-import { userService } from './user.js';
+import { prisma, Trade, TradeRole, TradeStatus } from '@bloxswaps/database';
+import { Decimal } from 'decimal.js';
+import { TradeCompleteSchema } from '../../schemas/trade.schema.js';
 import { TradeItems } from '../../types/structure.types.js';
 import { inventoryService } from './inventory.js';
-import { TradeCompleteSchema } from '../../schemas/trade.schema.js';
-import { Decimal } from 'decimal.js';
+import { userService } from './user.js';
+
+const PROGRESS_GOALS = [
+  { amount: 100, reward: 5 },
+  { amount: 500, reward: 25 },
+  { amount: 1000, reward: 50 },
+];
 
 export const tradeService = {
 
@@ -186,8 +192,41 @@ export const tradeService = {
             ? user.siteBalance
             : new Decimal(user.siteBalance || 0);
 
-          const newBalance = currentBalance.plus(givenItemsValue).minus(receivedItemsValue);
-          await userService.updateUserBalance(user.id, newBalance);
+          let newBalance = currentBalance.plus(givenItemsValue).minus(receivedItemsValue);
+
+          if (trade.user.appliedAffiliateCode) {
+            const previousTotalTradeValue =
+              (
+                await tx.affiliateTrade.aggregate({
+                  _sum: {
+                    tradeGiveValue: true,
+                  },
+                  where: {
+                    userId: user.id,
+                  },
+                })
+              )._sum.tradeGiveValue || new Decimal(0);
+
+            const newTotalTradeValue = previousTotalTradeValue.plus(givenItemsValue);
+
+            for (const goal of PROGRESS_GOALS) {
+              if (
+                previousTotalTradeValue.lessThan(goal.amount) &&
+                newTotalTradeValue.greaterThanOrEqualTo(goal.amount)
+              ) {
+                newBalance = newBalance.plus(goal.reward);
+                console.log(
+                  `User ${user.id} reached milestone of ${goal.amount} and earned a bonus of ${goal.reward}`
+                );
+              }
+            }
+          }
+
+          await tx.user.update({
+            where: { id: user.id },
+            data: { siteBalance: newBalance },
+          });
+          
           await inventoryService.updateItemAvailability(giveItemsForInventory, false);
 
           if (siteStatus === TradeStatus.CANCELLED) {
