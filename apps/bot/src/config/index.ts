@@ -9,4 +9,5 @@ export const {
     lua: luaConfig,
     socket: socketConfig,
     bot: botConfig,
+    proxy: proxyConfig,
 } = config;

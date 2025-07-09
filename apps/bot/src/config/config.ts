@@ -1,8 +1,7 @@
 /* eslint-disable turbo/no-undeclared-env-vars */
-import path from 'path';
 import * as dotenv from 'dotenv';
+import path, { dirname } from 'path';
 import { fileURLToPath } from 'url';
-import { dirname } from 'path';
 
 // Get the equivalent of __dirname in ES modules
 const __filename = fileURLToPath(import.meta.url);
@@ -38,6 +37,12 @@ export const config = {
     // Lua configuration
     lua: {
         path: path.resolve(__dirname, '../../lua'),
+    },
+    // Proxy configuration
+    proxy: {
+        url: process.env.PROXY_URL as string,
+        key: process.env.PROXY_KEY as string,
+        enabled: process.env.PROXY_ENABLED === 'true',
     },
     // Add other configuration sections as needed
 };
