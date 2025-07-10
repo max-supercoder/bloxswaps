@@ -1,3 +1,4 @@
+import { sendDiscordNotification } from '../../bot-management/utils/notify.js';
 import { quantityCalculator } from './quantity-calculator.js';
 
 /**
@@ -67,7 +68,7 @@ export const automatedSync = {
       }
 
       console.log(`[AutoSync] Found ${discrepancies.length} quantity discrepancies. Correcting...`);
-      
+      sendDiscordNotification(`⭕ [AutoSync] Found ${discrepancies.length} quantity discrepancies. Correcting...`);
       
       // Log the discrepancies for monitoring
       discrepancies.forEach(item => {
