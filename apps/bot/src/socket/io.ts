@@ -1,8 +1,8 @@
 import { Server as SocketIOServer } from 'socket.io';
 import { attemptReconnect } from '../bot-management/bot.manager.js';
 import { socketConfig } from '../config/index.js';
-import { sendMessage } from './utils/websocket.utils.js'
 import { inventoryHandler } from './handlers/inventory.js';
+import { sendMessage } from './utils/websocket.utils.js';
 export class IOManager {
     constructor(io: SocketIOServer) {
         this.initializeConnections(io);
@@ -55,6 +55,23 @@ export class IOManager {
             socket.on('update_item_details', async () => {
                 await inventoryHandler.updateItemDetails();
             });
+
+            socket.on('sync_available_quantity', async () => {
+                await inventoryHandler.syncAvailableQuantity();
+            });
+
+            socket.on('recalculate_all_quantities', async () => {
+                await inventoryHandler.recalculateAllQuantities();
+            });
+
+            socket.on('get_quantity_discrepancies', async () => {
+                await inventoryHandler.getQuantityDiscrepancies();
+            });
+
+            socket.on('get_automated_sync_status', async () => {
+                await inventoryHandler.getAutomatedSyncStatus();
+            });
+
             // socket.on('inventory_request', async (userId: string) => {
             //     await inventoryHandler.inventoryRequest(userId);
             // });
@@ -63,7 +80,7 @@ export class IOManager {
             });
 
             socket.on('update_bot_inventory', async (botId: string) => {
-                await sendMessage(botId, "update_bot_inventory", { botId, availableQuantity: true })
+                await sendMessage(botId, "update_bot_inventory", { botId })
             });
 
             socket.on('disconnect', () => {

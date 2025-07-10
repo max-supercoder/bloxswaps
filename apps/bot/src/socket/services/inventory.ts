@@ -1,8 +1,10 @@
-import { prisma, BotInventory, ItemDetails } from '@bloxswaps/database';
-import { BotInventorySchema, ItemDetailsSchema, UserInventorySchema } from '../../schemas/index.js';
-import { userService } from './user.js';
-import { getAssetThumbnails } from '../../bot-management/socials.js';
+import { BotInventory, ItemDetails, prisma } from '@bloxswaps/database';
 import { z } from 'zod';
+import { getAssetThumbnails } from '../../bot-management/socials.js';
+import { BotInventorySchema, ItemDetailsSchema, UserInventorySchema } from '../../schemas/index.js';
+import { quantityCalculator } from './quantity-calculator.js';
+import { userService } from './user.js';
+
 export const inventoryService = {
 
   /**
@@ -271,7 +273,7 @@ export const inventoryService = {
    * Sync bot inventory - gets current items, compares with received items, deletes missing items, and updates/creates remaining items
    * @param data Bot inventory data
    */
-  syncBotInventory: async (data: BotInventory[], availableQuantity: boolean) => {
+  syncBotInventory: async (data: BotInventory[]) => {
     try {
       const validatedData = BotInventorySchema.parse(data);
 
@@ -381,62 +383,142 @@ export const inventoryService = {
       // Execute all upserts in parallel
       await Promise.all(upsertPromises);
 
-      // Update total quantities for all affected items (removed + updated/added)
+      // Use quantityCalculator to update quantities for all affected items
       const allAffectedItemIds = [
         ...removedItemDetailsIds,
         ...Array.from(affectedItemDetailsIds)
       ];
 
       if (allAffectedItemIds.length > 0) {
-        // Get current total quantities across all bots
-        const [itemQuantities, removedItemQuantities] = await Promise.all([
-          // Current quantities for updated/added items
-          prisma.botInventory.groupBy({
-            by: ['itemDetailsId'],
-            where: { itemDetailsId: { in: Array.from(affectedItemDetailsIds) } },
-            _sum: { quantity: true }
-          }),
-          // Remaining quantities for removed items (from other bots)
-          removedItemDetailsIds.length > 0 ? prisma.botInventory.groupBy({
-            by: ['itemDetailsId'],
-            where: {
-              itemDetailsId: { in: removedItemDetailsIds },
-              botId: { not: validatedData.id }
-            },
-            _sum: { quantity: true }
-          }) : []
-        ]);
-
-        // Create quantity maps
-        const totalQuantities = new Map<string, number>();
-
-        // Add quantities for updated/added items
-        itemQuantities.forEach(item => {
-          totalQuantities.set(item.itemDetailsId, item._sum?.quantity || 0);
-        });
-
-        // Add quantities for removed items (remaining in other bots)
-        removedItemQuantities.forEach(item => {
-          totalQuantities.set(item.itemDetailsId, item._sum?.quantity || 0);
-        });
-
-        // Batch update all affected items
-        const updatePromises = allAffectedItemIds.map(itemId => {
-          const totalQty = totalQuantities.get(itemId) || 0;
-          return prisma.itemDetails.update({
-            where: { id: itemId },
-            data: {
-              totalQuantity: totalQty,
-              ...(availableQuantity && { availableQuantity: totalQty })
-            }
-          });
-        });
-
-        await Promise.all(updatePromises);
+        console.log(`Updating quantities for ${allAffectedItemIds.length} affected items`);
+        
+        // Use the centralized quantity calculator to update all affected items
+        await quantityCalculator.updateMultipleItemQuantities(allAffectedItemIds);
+        
+        console.log('Quantity update completed for all affected items');
       }
+
     } catch (error) {
       console.error('Failed to sync bot inventory:', error);
       throw error;
+    }
+  },
+
+  /**
+   * Sync available quantity - ensures database availableQuantity matches real available quantity
+   * Calculates real available quantity by summing bot inventories and subtracting items in active trades
+   * @deprecated Use quantityCalculator.updateAllItemQuantities() instead for comprehensive quantity management
+   * @returns Object with success status and correction details
+   */
+  syncAvailableQuantity: async () => {
+    console.warn('[DEPRECATED] syncAvailableQuantity is deprecated. Use quantityCalculator.updateAllItemQuantities() instead.');
+    
+    try {
+      console.log('Starting available quantity sync...');
+      
+      // Get all items with their current database values
+      const allItems = await prisma.itemDetails.findMany({
+        select: {
+          id: true,
+          inGameName: true,
+          availableQuantity: true
+        }
+      });
+
+      // Calculate real total quantities from bot inventories
+      const botInventoryTotals = await prisma.botInventory.groupBy({
+        by: ['itemDetailsId'],
+        _sum: {
+          quantity: true
+        }
+      });
+
+      // Calculate quantities currently in active trades (IN_PROGRESS status)
+      const inProgressTradeQuantities = await prisma.tradeItem.groupBy({
+        by: ['itemDetailsId'],
+        where: {
+          Trade: {
+            status: 'IN_PROGRESS'
+          }
+        },
+        _sum: {
+          quantity: true
+        }
+      });
+
+      // Create maps for efficient lookups
+      const botTotalMap = new Map(
+        botInventoryTotals.map(item => [item.itemDetailsId, item._sum?.quantity || 0])
+      );
+
+      const tradingQuantityMap = new Map(
+        inProgressTradeQuantities.map(item => [item.itemDetailsId, item._sum?.quantity || 0])
+      );
+
+      const corrections: Array<{
+        itemId: string;
+        itemName: string;
+        oldQuantity: number;
+        newQuantity: number;
+        difference: number;
+      }> = [];
+
+      // Calculate real available quantities and find discrepancies
+      const updatePromises = allItems.map(async (item) => {
+        const totalInBots = botTotalMap.get(item.id) || 0;
+        const totalInTrades = tradingQuantityMap.get(item.id) || 0;
+        const realAvailableQuantity = Math.max(0, totalInBots - totalInTrades);
+
+        // Check if there's a discrepancy
+        if (item.availableQuantity !== realAvailableQuantity) {
+          const difference = realAvailableQuantity - item.availableQuantity;
+          
+          corrections.push({
+            itemId: item.id,
+            itemName: item.inGameName,
+            oldQuantity: item.availableQuantity,
+            newQuantity: realAvailableQuantity,
+            difference
+          });
+
+          // Update the database
+          return prisma.itemDetails.update({
+            where: { id: item.id },
+            data: { availableQuantity: realAvailableQuantity }
+          });
+        }
+        
+        return null;
+      });
+
+      // Execute all updates
+      await Promise.all(updatePromises);
+
+      // Log corrections for monitoring
+      if (corrections.length > 0) {
+        console.log(`Available quantity sync completed. ${corrections.length} corrections made:`);
+        corrections.forEach(correction => {
+          console.log(`  ${correction.itemName}: ${correction.oldQuantity} → ${correction.newQuantity} (${correction.difference > 0 ? '+' : ''}${correction.difference})`);
+        });
+      } else {
+        console.log('Available quantity sync completed. No corrections needed.');
+      }
+
+      return {
+        success: true,
+        correctionsCount: corrections.length,
+        corrections,
+        message: `Sync completed. ${corrections.length} corrections made.`
+      };
+
+    } catch (error) {
+      console.error('Failed to sync available quantities:', error);
+      return {
+        success: false,
+        error: error instanceof Error ? error.message : 'Unknown error occurred',
+        correctionsCount: 0,
+        corrections: []
+      };
     }
   }
 };

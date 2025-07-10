@@ -6,6 +6,7 @@ import { BotManager } from './bot-management/bot.manager.js';
 import { startRecoveryService } from './bot-management/socials.js';
 import { proxyConfig, serverConfig } from './config/index.js';
 import { ConnectionManager } from './socket/manager.js';
+import { automatedSync } from './socket/services/automated-sync.js';
 
 // 1. Create HTTP server first
 export const server = createServer(app);
@@ -21,13 +22,18 @@ noblox.configure({
   },
 });
 
+noblox.setKickPlayerLogging(false);
+
 // 3. Initialize bot manager
 BotManager.init(manager.getActiveBots());
 
 // 4. Start recovery service for blocked users
 startRecoveryService();
 
-// 5. Start server
+// 5. Start automated quantity sync (every 30 minutes)
+automatedSync.start(30);
+
+// 6. Start server
 server.listen(serverConfig.port);
 
 // Optional: Add Express routes

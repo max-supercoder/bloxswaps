@@ -2,7 +2,7 @@ import { prisma, Trade, TradeRole, TradeStatus } from '@bloxswaps/database';
 import { Decimal } from 'decimal.js';
 import { TradeCompleteSchema } from '../../schemas/trade.schema.js';
 import { TradeItems } from '../../types/structure.types.js';
-import { inventoryService } from './inventory.js';
+import { quantityCalculator } from './quantity-calculator.js';
 import { userService } from './user.js';
 
 const PROGRESS_GOALS = [
@@ -226,20 +226,14 @@ export const tradeService = {
             data: { siteBalance: newBalance },
           });
 
-          await inventoryService.updateItemAvailability(tx, giveItemsForInventory, false);
           await tradeService.handleAffiliateCalculations(tx, trade, givenItemsValue, receivedItemsValue);
 
           if (siteStatus === TradeStatus.CANCELLED) {
-            // If trade was previously cancelled on site but completed in-game:
-            // Site already restored quantities for give items, so we need to decrease them again
-            await inventoryService.updateItemAvailability(tx, receiveItemsForInventory, true);
+            console.log(`Trade ${tradeId} was completed in-game but was previously cancelled on site - recalculating quantities`);
           }
-          // Otherwise the quantities for give items are already decreased from when trade was created
         }
         else if (status === TradeStatus.CANCELLED && siteStatus !== TradeStatus.CANCELLED) {
-          // Only restore items if trade wasn't already cancelled
-          // Increase the quantities of items that were going to be given (restore availability)
-          await inventoryService.updateItemAvailability(tx, receiveItemsForInventory, false);
+          console.log(`Trade ${tradeId} was cancelled - will recalculate quantities`);
         }
 
         // Update the trade status
@@ -248,6 +242,18 @@ export const tradeService = {
           data: { status: status, reason }
         });
       });
+
+      // After the transaction, recalculate quantities for all affected items
+      const allAffectedItemIds = [
+        ...giveItemsForInventory.map(item => item.itemDetailsId),
+        ...receiveItemsForInventory.map(item => item.itemDetailsId)
+      ];
+
+      if (allAffectedItemIds.length > 0) {
+        console.log(`Recalculating quantities for ${allAffectedItemIds.length} items affected by trade ${tradeId} status change to ${status}`);
+        await quantityCalculator.updateMultipleItemQuantities(allAffectedItemIds);
+        console.log(`Quantity recalculation completed for trade ${tradeId}`);
+      }
 
       return { success: true };
     } catch (error: any) {

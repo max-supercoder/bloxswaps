@@ -1,11 +1,11 @@
-import ws, { WebSocket, WebSocketServer } from 'ws';
+import { WebSocket, WebSocketServer } from 'ws';
 import { getBotManager, handleSuccessfulConnection } from '../bot-management/bot.manager.js';
 import { kickPlayer } from '../bot-management/socials.js';
 import { botConfig } from '../config/index.js';
 import { BotWebSocket } from '../types/connection.types.js';
-import { sendMessage, validateMessage, wsManager } from './utils/websocket.utils.js';
 import { inventoryService } from './services/inventory.js';
 import { tradeService } from './services/trade.js';
+import { sendMessage, validateMessage, wsManager } from './utils/websocket.utils.js';
 
 
 export class WSManager {
@@ -60,6 +60,7 @@ export class WSManager {
     private setupMessageHandling(ws: BotWebSocket) {
         let isAuthenticated = false;
 
+
         ws.on('message', async (rawData: any) => {
             try {
                 let message;
@@ -73,6 +74,10 @@ export class WSManager {
                 // Handle authentication first
                 if (message.type === 'set_bot') {
                     if (!message.authToken || message.authToken !== botConfig.botAuthToken) {
+                        console.log({
+                            message,
+                            botConfig
+                        })
                         console.error('AUTH_FAILED', 'Authentication token is invalid or missing');
                         return ws.close(4003, 'Authentication failed');
                     }
@@ -118,9 +123,16 @@ export class WSManager {
                                 sendMessage(senderId, message.messageId, { ...userActiveTrade, ...userPendingInventory });
                             }
 
-                            if (!userActiveTrade.hasTrade && !userPendingInventory.hasPendingRequest && !userActiveTrade.roles.includes('ADMIN')) {
-                                console.log(`[KICK] Kicking user ${message.userId} because they have no trade and no pending inventory`);
+                            // Check if user should be kicked
+                            const shouldKick = !userActiveTrade.hasTrade && !userPendingInventory.hasPendingRequest && !userActiveTrade.roles.includes('ADMIN');
+
+                            if (shouldKick) {
+                                const source = message.source || 'main';
+                                console.log(`[KICK] [${source.toUpperCase()}] Kicking user ${message.userId} because they have no trade and no pending inventory`);
                                 await kickPlayer(senderId, message.userId);
+                            } else if (message.source === 'lobby_monitor') {
+                                // Log when lobby monitor finds eligible users (for debugging)
+                                console.log(`[LOBBY_MONITOR] User ${message.userId} is eligible to stay (hasTrade: ${userActiveTrade.hasTrade}, hasPendingRequest: ${userPendingInventory.hasPendingRequest}, isAdmin: ${userActiveTrade.roles.includes('ADMIN')})`);
                             }
                             break;
                         }
@@ -137,7 +149,7 @@ export class WSManager {
                         }
 
                         case 'sync_bot_inventory': {
-                            await inventoryService.syncBotInventory(message, message.availableQuantity);
+                            await inventoryService.syncBotInventory(message);
                             break;
                         }
 
