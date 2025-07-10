@@ -67,42 +67,51 @@ export const inventoryService = {
         const validatedItems = itemsArray.map(item => ItemDetailsSchema.parse(item));
         const updatedItemIds: string[] = [];
 
-        // Process all items with proper upsert operation
-        const upsertPromises = validatedItems
-          .filter(item => !!item.inGameName)
-          .map(async (validItem) => {
-            try {
-              // Use upsert to handle both create and update cases
-              const item = await prisma.itemDetails.upsert({
-                where: {
-                  inGameName: validItem.inGameName
-                },
-                update: {
-                  assetId: validItem.assetId,
-                  image: validItem.image
-                },
-                create: {
-                  inGameName: validItem.inGameName,
-                  displayName: validItem.displayName,
-                  type: validItem.type,
-                  year: validItem.year,
-                  image: validItem.image,
-                  assetId: validItem.assetId,
-                  rarity: validItem.rarity,
-                  chroma: validItem.chroma,
-                  stockLimit: 189
-                }
-              });
+        // Process all items with batched upsert operations
+        const validItemsToProcess = validatedItems.filter(item => !!item.inGameName);
+        const BATCH_SIZE = 15; // Smaller batch size for item details upserts
 
-              updatedItemIds.push(item.id);
-              return item;
-            } catch (error) {
-              console.error(`Failed to upsert item ${validItem.inGameName}:`, error);
-              throw error;
-            }
+        for (let i = 0; i < validItemsToProcess.length; i += BATCH_SIZE) {
+          const batch = validItemsToProcess.slice(i, i + BATCH_SIZE);
+
+          const batchResults = await prisma.$transaction(async (tx) => {
+            const batchPromises = batch.map(async (validItem) => {
+              try {
+                // Use upsert to handle both create and update cases
+                const item = await tx.itemDetails.upsert({
+                  where: {
+                    inGameName: validItem.inGameName
+                  },
+                  update: {
+                    assetId: validItem.assetId,
+                    image: validItem.image
+                  },
+                  create: {
+                    inGameName: validItem.inGameName,
+                    displayName: validItem.displayName,
+                    type: validItem.type,
+                    year: validItem.year,
+                    image: validItem.image,
+                    assetId: validItem.assetId,
+                    rarity: validItem.rarity,
+                    chroma: validItem.chroma,
+                    stockLimit: 189
+                  }
+                });
+
+                return item;
+              } catch (error) {
+                console.error(`Failed to upsert item ${validItem.inGameName}:`, error);
+                throw error;
+              }
+            });
+
+            return Promise.all(batchPromises);
           });
 
-        await Promise.all(upsertPromises);
+          // Collect all updated item IDs
+          batchResults.forEach(item => updatedItemIds.push(item.id));
+        }
         return { success: true };
       } catch (error) {
         console.error('Failed to update item details:', error);
@@ -348,9 +357,9 @@ export const inventoryService = {
         allItemDetailsMap.set(item.inGameName, item);
       });
 
-      // Process upserts for all received items
-      const upsertPromises = [];
+      // Process upserts for all received items using batched transactions
       const affectedItemDetailsIds = new Set<string>();
+      const upsertOperations = [];
 
       for (const [inGameName, details] of Object.entries(validatedData.inventory)) {
         const itemDetails = allItemDetailsMap.get(inGameName);
@@ -361,27 +370,39 @@ export const inventoryService = {
         }
 
         affectedItemDetailsIds.add(itemDetails.id);
-
-        upsertPromises.push(
-          prisma.botInventory.upsert({
-            where: {
-              botId_itemDetailsId: {
-                botId: validatedData.id,
-                itemDetailsId: itemDetails.id
-              }
-            },
-            update: { quantity: details.quantity },
-            create: {
-              botId: validatedData.id,
-              itemDetailsId: itemDetails.id,
-              quantity: details.quantity
-            }
-          })
-        );
+        upsertOperations.push({
+          botId: validatedData.id,
+          itemDetailsId: itemDetails.id,
+          quantity: details.quantity
+        });
       }
 
-      // Execute all upserts in parallel
-      await Promise.all(upsertPromises);
+      // Execute upserts in batches to avoid connection pool exhaustion
+      const BATCH_SIZE = 20;
+      for (let i = 0; i < upsertOperations.length; i += BATCH_SIZE) {
+        const batch = upsertOperations.slice(i, i + BATCH_SIZE);
+
+        await prisma.$transaction(async (tx) => {
+          const batchPromises = batch.map(operation =>
+            tx.botInventory.upsert({
+              where: {
+                botId_itemDetailsId: {
+                  botId: operation.botId,
+                  itemDetailsId: operation.itemDetailsId
+                }
+              },
+              update: { quantity: operation.quantity },
+              create: {
+                botId: operation.botId,
+                itemDetailsId: operation.itemDetailsId,
+                quantity: operation.quantity
+              }
+            })
+          );
+
+          await Promise.all(batchPromises);
+        });
+      }
 
       // Use quantityCalculator to update quantities for all affected items
       const allAffectedItemIds = [
