@@ -242,6 +242,13 @@ async function kickPlayer(botId: string, targetUserId: string): Promise<boolean>
           await new Promise(resolve => setTimeout(resolve, 1000));
         }
       } catch (error) {
+        // if the error is a 400 error, that means the user is already unblocked
+        if (error instanceof Error && error.message.includes('400 4')) {
+          // other way of doing this using noblox.isBlocked 
+          success = true;
+          break;
+        }
+
         console.error(`Failed to unblock user ${targetUserId} on bot ${botId}:`, error);
       }
     }
