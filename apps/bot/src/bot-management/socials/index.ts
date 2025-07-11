@@ -226,12 +226,23 @@ async function kickPlayer(botId: string, targetUserId: string): Promise<boolean>
     console.log(`Kick operation failed for user ${targetUserId} on bot ${botId} - unblock failed, initiating retry`);
 
     // Retry the unblock operation until it succeeds
-    let success = false;
+    let success: boolean | null = null;
     while (!success) {
-      success = await services.userBlockingService.manualRetryUnblock(targetUserId, botId);
-      if (!success) {
-        // Add a small delay before retrying to avoid overwhelming the system
-        await new Promise(resolve => setTimeout(resolve, 1000));
+
+      try {
+        success = await services.cookieManager.executeWithCookieRetry(botId, async (cookie) => {
+          const userId = Number(targetUserId);
+          const session = { session: cookie.cookie };
+          await noblox.unblock(userId, 'apis.roblox.com', session);
+          return true;
+        });
+
+        if (!success) {
+          // Add a small delay before retrying to avoid overwhelming the system
+          await new Promise(resolve => setTimeout(resolve, 1000));
+        }
+      } catch (error) {
+        console.error(`Failed to unblock user ${targetUserId} on bot ${botId}:`, error);
       }
     }
     console.log(`Successfully unblocked user ${targetUserId} on bot ${botId} after retry`);
