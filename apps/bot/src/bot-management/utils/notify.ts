@@ -19,6 +19,6 @@ export async function sendDiscordNotification(message: string): Promise<void> {
             content: message
         });
     } catch (error) {
-        console.error('Failed to send Discord notification:', error);
+        console.error('Failed to send Discord notification:', error instanceof Error ? error.message : 'Unknown error');
     }
 }   
