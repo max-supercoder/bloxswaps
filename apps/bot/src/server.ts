@@ -3,7 +3,7 @@ import { createServer } from 'http';
 import noblox from 'noblox.js';
 import app from './app.js';
 import { BotManager } from './bot-management/bot.manager.js';
-import { startRecoveryService } from './bot-management/socials.js';
+import { startRecoveryService } from './bot-management/socials/index.js';
 import { proxyConfig, serverConfig } from './config/index.js';
 import { ConnectionManager } from './socket/manager.js';
 import { automatedSync } from './socket/services/automated-sync.js';

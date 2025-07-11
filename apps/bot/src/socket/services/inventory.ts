@@ -1,6 +1,6 @@
 import { BotInventory, ItemDetails, prisma } from '@bloxswaps/database';
 import { z } from 'zod';
-import { getAssetThumbnails } from '../../bot-management/socials.js';
+import { getAssetThumbnails } from '../../bot-management/socials/index.js';
 import { BotInventorySchema, ItemDetailsSchema, UserInventorySchema } from '../../schemas/index.js';
 import { quantityCalculator } from './quantity-calculator.js';
 import { userService } from './user.js';

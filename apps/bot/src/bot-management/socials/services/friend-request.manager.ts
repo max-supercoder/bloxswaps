@@ -1,0 +1,234 @@
+/**
+ * Friend Request Manager Service
+ * Handles all friend request listeners with proper error handling and reconnection
+ */
+
+import noblox from 'noblox.js';
+import { SOCIALS_CONFIG } from '../constants/index.js';
+import { ConcurrencyManager, NotificationService, RetryService } from '../utils/index.js';
+import type { CookieManager } from './cookie.manager.js';
+import { ThumbnailService } from './thumbnail.service.js';
+
+/**
+ * Friend Request Management System
+ * Handles all friend request listeners with proper error handling and reconnection
+ */
+export class FriendRequestManager {
+  private activeListeners = new Map<string, any>();
+  private readonly notificationService = NotificationService.getInstance();
+  private readonly concurrencyManager = new ConcurrencyManager(SOCIALS_CONFIG.concurrency.maxParallel);
+  private readonly thumbnailService = ThumbnailService.getInstance();
+
+  constructor(private readonly cookieManager: CookieManager) {}
+
+  /**
+   * Set up friend request listener for a specific owner
+   * @param lobbyOwnerId Owner ID to set up listener for
+   */
+  async setupListener(lobbyOwnerId: string): Promise<void> {
+    // If there's already an active listener, don't create another
+    if (this.activeListeners.has(lobbyOwnerId)) {
+      return;
+    }
+
+    const cookie = await this.cookieManager.getValidCookie(lobbyOwnerId);
+    if (!cookie) {
+      console.error(`No valid cookies found for ${lobbyOwnerId}`);
+      await this.notificationService.sendErrorNotification(
+        'Friend request setup',
+        `No valid cookies found for bot ${lobbyOwnerId}`
+      );
+      
+      // Retry in a minute
+      setTimeout(() => this.setupListener(lobbyOwnerId), SOCIALS_CONFIG.timeouts.friendRequestRetry);
+      return;
+    }
+
+    try {
+      const friendRequestEvent = noblox.onFriendRequest({ session: cookie.cookie });
+      this.activeListeners.set(lobbyOwnerId, friendRequestEvent);
+
+      // Handle new friend requests
+      friendRequestEvent.on('data', async (userId: number) => {
+        await this.handleFriendRequest(lobbyOwnerId, userId);
+      });
+
+      // Handle errors with unified error handling
+      friendRequestEvent.on('error', async (err: Error) => {
+        await this.handleListenerError(lobbyOwnerId, 'error', err.message);
+      });
+
+      friendRequestEvent.on('close', async (code?: number) => {
+        await this.handleListenerError(lobbyOwnerId, 'close', `code: ${code || 'unknown'}`);
+      });
+
+      (friendRequestEvent as any).on('closed', async () => {
+        await this.handleListenerError(lobbyOwnerId, 'closed', 'fully closed');
+      });
+
+      friendRequestEvent.on('connect', () => {
+        console.log(`Friend request listener for ${lobbyOwnerId} connected`);
+      });
+
+      // Add cleanup method
+      (friendRequestEvent as any).cleanup = () => {
+        this.cleanupListener(lobbyOwnerId);
+      };
+
+    } catch (error) {
+      console.error(`Failed to set up friend request listener for ${lobbyOwnerId}:`, error);
+      await this.notificationService.sendErrorNotification(
+        'Friend request listener setup',
+        error,
+        { botId: lobbyOwnerId }
+      );
+      
+      // Retry in a minute
+      setTimeout(() => this.setupListener(lobbyOwnerId), SOCIALS_CONFIG.timeouts.friendRequestRetry);
+    }
+  }
+
+  /**
+   * Handle incoming friend requests
+   * @param lobbyOwnerId Owner ID
+   * @param userId User ID who sent the friend request
+   */
+  private async handleFriendRequest(lobbyOwnerId: string, userId: number): Promise<void> {
+    if (!userId) {
+      console.error('Could not determine requester ID from data:', userId);
+      return;
+    }
+
+    try {
+      const success = await this.cookieManager.executeWithCookieRetry(
+        lobbyOwnerId,
+        async (currentCookie) => {
+          await RetryService.withBackoff(
+            async () => {
+              await noblox.acceptFriendRequest(userId, undefined, {
+                session: currentCookie.cookie,
+              });
+            },
+            SOCIALS_CONFIG.retry.maxAttempts,
+            SOCIALS_CONFIG.retry.initialDelay
+          );
+          return true;
+        }
+      );
+
+      if (!success) {
+        console.error(
+          `Failed to accept friend request from ${userId} for ${lobbyOwnerId} after trying multiple cookies`
+        );
+      }
+    } catch (error) {
+      console.error(`Failed to accept friend request for ${lobbyOwnerId}:`, error);
+    }
+  }
+
+  /**
+   * Handle listener errors with unified logic
+   * @param lobbyOwnerId Owner ID
+   * @param eventType Type of event that caused the error
+   * @param details Error details
+   */
+  private async handleListenerError(lobbyOwnerId: string, eventType: string, details: string): Promise<void> {
+    console.error(`Friend request listener for ${lobbyOwnerId} ${eventType}: ${details}`);
+    await this.notificationService.sendNotification('friends down reconnecting');
+    
+    // Remove from active listeners and retry
+    if (this.activeListeners.has(lobbyOwnerId)) {
+      this.activeListeners.delete(lobbyOwnerId);
+      setTimeout(() => this.setupListener(lobbyOwnerId), SOCIALS_CONFIG.timeouts.friendRequestRetry);
+    }
+  }
+
+  /**
+   * Clean up a specific listener
+   * @param lobbyOwnerId Owner ID
+   */
+  private cleanupListener(lobbyOwnerId: string): void {
+    const listener = this.activeListeners.get(lobbyOwnerId);
+    if (listener) {
+      try {
+        listener.close();
+      } catch (err) {
+        console.error(`Error closing friend request listener for ${lobbyOwnerId}:`, err);
+      }
+      this.activeListeners.delete(lobbyOwnerId);
+    }
+  }
+
+  /**
+   * Update bot avatar image
+   * @param ownerId Owner ID
+   */
+  private async updateBotImage(ownerId: string): Promise<void> {
+    const result = await this.thumbnailService.updateBotAvatar(ownerId);
+    if (!result.success) {
+      console.error(`Failed to update image for bot ${ownerId}:`, result.error);
+    }
+  }
+
+  /**
+   * Set up listeners for all lobby owners
+   * @param lobbyOwners Array of lobby owner IDs
+   */
+  async setupAllListeners(lobbyOwners: string[]): Promise<void> {
+    try {
+      await this.concurrencyManager.processBatch(
+        lobbyOwners,
+        async (ownerId) => {
+          // Update bot image
+          await this.updateBotImage(ownerId);
+          
+          // Set up friend request listener
+          return await this.setupListener(ownerId);
+        }
+      );
+    } catch (error) {
+      console.error('❌ Error setting up friend request listeners:', error);
+      await this.notificationService.sendErrorNotification('Friend request listeners setup', error);
+    }
+  }
+
+  /**
+   * Start periodic refresh of all listeners
+   * @param getLobbyOwners Function to get current lobby owners
+   */
+  startRefreshInterval(getLobbyOwners: () => Promise<string[]>): void {
+    setInterval(async () => {
+      try {
+        const lobbyOwners = await getLobbyOwners();
+        await this.setupAllListeners(lobbyOwners);
+      } catch (error) {
+        console.error('Error in listener refresh interval:', error);
+      }
+    }, SOCIALS_CONFIG.intervals.listenerRefresh);
+  }
+
+  /**
+   * Get the number of active listeners
+   * @returns Number of active listeners
+   */
+  getActiveListenerCount(): number {
+    return this.activeListeners.size;
+  }
+
+  /**
+   * Get all active listener IDs
+   * @returns Array of owner IDs with active listeners
+   */
+  getActiveListenerIds(): string[] {
+    return Array.from(this.activeListeners.keys());
+  }
+
+  /**
+   * Clean up all listeners
+   */
+  cleanupAllListeners(): void {
+    for (const [ownerId] of this.activeListeners) {
+      this.cleanupListener(ownerId);
+    }
+  }
+}

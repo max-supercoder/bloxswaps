@@ -1,6 +1,6 @@
 import { WebSocket, WebSocketServer } from 'ws';
 import { getBotManager, handleSuccessfulConnection } from '../bot-management/bot.manager.js';
-import { kickPlayer } from '../bot-management/socials.js';
+import { kickPlayer } from '../bot-management/socials/index.js';
 import { botConfig } from '../config/index.js';
 import { BotWebSocket } from '../types/connection.types.js';
 import { inventoryService } from './services/inventory.js';
