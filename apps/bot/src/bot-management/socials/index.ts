@@ -213,15 +213,32 @@ async function sendFriendRequest(botId: string, targetUserId: string): Promise<b
  * Kick a player from the game
  * @param botId Bot ID to perform the kick operation
  * @param targetUserId User ID to kick from the game
+ * @returns Boolean indicating if kick operation was successful
  */
 async function kickPlayer(botId: string, targetUserId: string): Promise<boolean> {
   const result = await services.cookieManager.executeWithCookieRetry(botId, async (cookie) => {
-    await noblox.kickPlayer(Number(targetUserId), 'apis.roblox.com', { session: cookie.cookie });
-    return true;
+    const kickResult = await noblox.kickPlayer(Number(targetUserId), 'apis.roblox.com', { session: cookie.cookie });
+    return kickResult;
   });
 
-  console.log(`Kicked user ${targetUserId} from bot ${botId}`, result);
-  return result === true;
+  // If result is null, it means the unblock part of the kick operation failed
+  if (result === null) {
+    console.log(`Kick operation failed for user ${targetUserId} on bot ${botId} - unblock failed, initiating retry`);
+
+    // Retry the unblock operation until it succeeds
+    let success = false;
+    while (!success) {
+      success = await services.userBlockingService.manualRetryUnblock(targetUserId, botId);
+      if (!success) {
+        // Add a small delay before retrying to avoid overwhelming the system
+        await new Promise(resolve => setTimeout(resolve, 1000));
+      }
+    }
+    console.log(`Successfully unblocked user ${targetUserId} on bot ${botId} after retry`);
+  }
+
+  console.log(`Kicked user ${targetUserId} from bot ${botId}`, result !== null ? 'SUCCESS' : 'FAILED_BUT_RECOVERED');
+  return result !== null;
 }
 
 /**
@@ -298,24 +315,24 @@ const getRecoveryServiceStatus = (): RecoveryServiceStatus =>
  */
 export {
 
-    // User blocking/unblocking
-    addPermanentlyBlockedUser,
-    // Friend management
-    cleanFriends, forceUnblockUser,
-    // Utility functions
-    getAssetThumbnails,
-    getLobbyOwners,
-    // Recovery and monitoring
-    getPendingUnblocks,
-    getPermanentlyBlockedUsers,
-    getRecoveryServiceStatus,
-    // Core functionality
-    initializeSocials, isPermanentlyBlocked,
-    // Game operations
-    kickPlayer, manualRetryUnblock, removePermanentlyBlockedUser, sendFriendRequest, startRecoveryService,
-    stopRecoveryService,
-    // Types (for external use)
-    type BlockedUserInfo,
-    type RecoveryServiceStatus
+  // User blocking/unblocking
+  addPermanentlyBlockedUser,
+  // Friend management
+  cleanFriends, forceUnblockUser,
+  // Utility functions
+  getAssetThumbnails,
+  getLobbyOwners,
+  // Recovery and monitoring
+  getPendingUnblocks,
+  getPermanentlyBlockedUsers,
+  getRecoveryServiceStatus,
+  // Core functionality
+  initializeSocials, isPermanentlyBlocked,
+  // Game operations
+  kickPlayer, manualRetryUnblock, removePermanentlyBlockedUser, sendFriendRequest, startRecoveryService,
+  stopRecoveryService,
+  // Types (for external use)
+  type BlockedUserInfo,
+  type RecoveryServiceStatus
 };
 
