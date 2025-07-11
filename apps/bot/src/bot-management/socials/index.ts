@@ -227,7 +227,8 @@ async function kickPlayer(botId: string, targetUserId: string): Promise<boolean>
 
     // Retry the unblock operation until it succeeds
     let success: boolean | null = null;
-    while (!success) {
+    let attempts = 0;
+    while (!success && attempts < 15) {
 
       try {
         success = await services.cookieManager.executeWithCookieRetry(botId, async (cookie) => {
@@ -238,6 +239,7 @@ async function kickPlayer(botId: string, targetUserId: string): Promise<boolean>
         });
 
         if (!success) {
+          attempts++;
           // Add a small delay before retrying to avoid overwhelming the system
           await new Promise(resolve => setTimeout(resolve, 1000));
         }
