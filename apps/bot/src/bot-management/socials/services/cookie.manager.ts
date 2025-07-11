@@ -4,10 +4,10 @@
  */
 
 import noblox from 'noblox.js';
-import type { CookieInfo } from '../types/index.js';
-import { SOCIALS_CONFIG } from '../constants/index.js';
-import { NotificationService, CacheManager } from '../utils/index.js';
 import { BotManager } from '../../bot.manager.js';
+import { SOCIALS_CONFIG } from '../constants/index.js';
+import type { CookieInfo } from '../types/index.js';
+import { CacheManager, NotificationService } from '../utils/index.js';
 
 /**
  * Enhanced Cookie Management System
@@ -116,33 +116,19 @@ export class CookieManager {
     try {
       // Get all cookies from database
       const cookies = await this.getDb().getBotCookies(lobbyOwnerId);
-      const validCookies: CookieInfo[] = [];
 
-      // Test each cookie and find valid ones
-      for (const cookie of cookies) {
-        const isValid = await this.testCookie(cookie.cookie);
-        if (isValid) {
-          validCookies.push(cookie);
-        }
-      }
-
-      if (validCookies.length > 0) {
+      if (cookies.length > 0) {
         // Add valid cookies to rotation
-        this.addCookies(lobbyOwnerId, validCookies);
-        
+        this.addCookies(lobbyOwnerId, cookies);
+
         // Cache the first valid cookie
-        const firstValid = validCookies[0];
+        const firstValid = cookies[0];
         this.validCookieCache.set(lobbyOwnerId, firstValid);
-        
+
         return firstValid;
       }
 
       console.error(`No valid cookies found for ${lobbyOwnerId}`);
-      await this.notificationService.sendErrorNotification(
-        'Cookie validation',
-        `No valid cookies found for bot ${lobbyOwnerId}`
-      );
-      
       return null;
     } catch (error) {
       console.error(`Error getting valid cookie for ${lobbyOwnerId}:`, error);
@@ -171,7 +157,7 @@ export class CookieManager {
       } catch (error) {
         // Remove failed cookie and try next one
         this.removeCookie(botId, cookie.id);
-        
+
         if (attempt === maxAttempts - 1) {
           console.error(`Operation failed after ${maxAttempts} cookie attempts for bot ${botId}`);
           return null;
