@@ -52,7 +52,7 @@ local requestTrade
 local WebSocketCallbacks = {}
 -- WebSocket Configuration
 local SocketConfig = {
-    url = "ws://10.0.2.2:3003/bot",
+    url = "ws://10.0.2.2:3000/bot",
     authToken = "r19238471234",
     ws = nil,
     isConnected = false,
@@ -68,9 +68,9 @@ local BotConfig = {
     -- Trade Limits
     Limits = {
         -- Time limits
-        TimeToInteract = 50, -- How long (seconds) a user has to add an item before the trade cancels
-        MaxTradeDuration = 120, -- Maximum time (seconds) for a trade to complete
-        TimeToAccept = 35, -- How long (seconds) a user has to accept the trade AFTER the bot adds and user items are verified
+        TimeToInteract = 30, -- How long (seconds) a user has to add an item before the trade cancels
+        MaxTradeDuration = 90, -- Maximum time (seconds) for a trade to complete
+        TimeToAccept = 15, -- How long (seconds) a user has to accept the trade AFTER the bot adds and user items are verified
 
         -- Request limits
         MaxTradeAttempts = 2,
