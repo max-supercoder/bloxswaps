@@ -1950,78 +1950,80 @@ UpdateTrade.OnClientEvent:Connect(function(data)
     end
 end)
 
--- Update the AcceptTrade handler to capture and print all arguments
+-- Update the AcceptTrade handler to capture and print all arguments - ASYNC to prevent freezing
 AcceptTrade.OnClientEvent:Connect(function(...)
-    -- Capture all arguments
+    -- Capture all arguments in outer scope first
     local args = {...}
-
-    -- Extract the complete value from the first argument
     local complete = args[1]
 
-    local function handleTradeAccept()
-        -- Only verify and accept if this is NOT the completion event
-        if not complete then
-            verifyAndRequestItems(TradeManager.state.Username,
-                                  TradeManager.state.TradeDetails.items
-                                      .giveItems,
-                                  TradeManager.state.UserItemsAdded, false)
+    -- Make the entire event handler asynchronous to prevent any freezing
+    task.spawn(function()
 
-            if TradeManager.state.ValidationPassed then
-                printLogs("[TRADE] Accepting trade with " ..
+        local function handleTradeAccept()
+            -- Only verify and accept if this is NOT the completion event
+            if not complete then
+                verifyAndRequestItems(TradeManager.state.Username,
+                                      TradeManager.state.TradeDetails.items
+                                          .giveItems,
+                                      TradeManager.state.UserItemsAdded, false)
+
+                if TradeManager.state.ValidationPassed then
+                    printLogs("[TRADE] Accepting trade with " ..
+                                  TradeManager.state.UserId)
+
+                    -- Make trade acceptance asynchronous to prevent freezing
+                    task.spawn(function()
+                        local success, error = pcall(function()
+                            AcceptTrade:FireServer(PlayerTwoId)
+                        end)
+                        if not success then
+                            printLogs("[TRADE] Failed to accept trade: " ..
+                                          tostring(error))
+                        end
+                    end)
+                end
+            else
+                -- Handle completion logic separately - ASYNC to prevent freezing
+                sendBotMessage("thank_you", TradeManager.state.Username)
+                printLogs("[TRADE] Trade completed with " ..
                               TradeManager.state.UserId)
 
-                -- Make trade acceptance asynchronous to prevent freezing
+                -- Make inventory syncing asynchronous to prevent freezing
                 task.spawn(function()
-                    local success, error = pcall(function()
-                        AcceptTrade:FireServer(PlayerTwoId)
+                    -- Sync user inventory asynchronously
+                    local userSyncSuccess = pcall(function()
+                        syncInventory(TradeManager.state.Username)
                     end)
-                    if not success then
-                        printLogs("[TRADE] Failed to accept trade: " ..
-                                      tostring(error))
+                    if not userSyncSuccess then
+                        printLogs(
+                            "[TRADE] Failed to sync user inventory after trade completion")
                     end
                 end)
+
+                task.spawn(function()
+                    -- Sync bot inventory asynchronously
+                    local botSyncSuccess = pcall(function()
+                        syncInventory(botName)
+                    end)
+                    if not botSyncSuccess then
+                        printLogs(
+                            "[TRADE] Failed to sync bot inventory after trade completion")
+                    end
+                end)
+
+                -- Update trade status after a delay (also async)
+                task.spawn(function()
+                    TradeManager:updateTradeStatus("COMPLETED", nil)
+                end)
             end
-        else
-            -- Handle completion logic separately - ASYNC to prevent freezing
-            sendBotMessage("thank_you", TradeManager.state.Username)
-            printLogs("[TRADE] Trade completed with " ..
-                          TradeManager.state.UserId)
-
-            -- Make inventory syncing asynchronous to prevent freezing
-            task.spawn(function()
-                -- Sync user inventory asynchronously
-                local userSyncSuccess = pcall(function()
-                    syncInventory(TradeManager.state.Username)
-                end)
-                if not userSyncSuccess then
-                    printLogs(
-                        "[TRADE] Failed to sync user inventory after trade completion")
-                end
-            end)
-
-            task.spawn(function()
-                -- Sync bot inventory asynchronously
-                local botSyncSuccess = pcall(function()
-                    syncInventory(botName)
-                end)
-                if not botSyncSuccess then
-                    printLogs(
-                        "[TRADE] Failed to sync bot inventory after trade completion")
-                end
-            end)
-
-            -- Update trade status after a delay (also async)
-            task.spawn(function()
-                TradeManager:updateTradeStatus("COMPLETED", nil)
-            end)
         end
-    end
 
-    local success, error = pcall(handleTradeAccept)
-    if not success then
-        printLogs("[ERROR] Accept handler error: " .. tostring(error))
-    end
-end)
+        local success, error = pcall(handleTradeAccept)
+        if not success then
+            printLogs("[ERROR] Accept handler error: " .. tostring(error))
+        end
+    end) -- Close task.spawn
+end) -- Close AcceptTrade.OnClientEvent:Connect
 
 ----------------------------------------------------------------------------------------------------
 -- POST-TRADE FUNCTIONS
