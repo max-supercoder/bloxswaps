@@ -159,7 +159,6 @@ export class CookieManager {
         this.removeCookie(botId, cookie.id);
 
         if (attempt === maxAttempts - 1) {
-          console.error(`Operation failed after ${maxAttempts} cookie attempts for bot ${botId}`);
           return null;
         }
       }
