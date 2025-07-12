@@ -1665,52 +1665,25 @@ requestTrade = function(player, tradeDetails, isRetry)
             return false
         end
 
-        -- IMMEDIATE USER INVENTORY VALIDATION - Check if user has required items before proceeding
-        if tradeDetails.items and tradeDetails.items.giveItems then
-            printLogs(
-                "[TRADE] Validating user inventory before sending trade request...")
-
-            -- Request user inventory to validate they have the required items
-            sendWSMessage("user_status", {userId = tostring(player.UserId)},
-                          function(inventoryResponse)
-                if inventoryResponse and inventoryResponse.userInventory then
-                    -- Use consolidated validation function (gets inventory from game directly)
-                    if not validateUserInventoryAndBlock(player, tradeDetails,
-                                                         "[TRADE]") then
-                        -- User was blocked, also cancel the trade state
-                        TradeManager:updateTradeStatus("CANCELLED",
-                                                       "User Missing Required Items")
-                        return false
-                    else
-                        printLogs(
-                            "[TRADE] User inventory validation passed - proceeding with trade request")
-                        -- Continue with trade request
-                        proceedWithTradeRequest(player, isRetry)
-                    end
-                else
-                    printLogs(
-                        "[TRADE] Could not validate user inventory - proceeding with trade request anyway")
-                    -- Continue with trade request if we can't validate inventory
-                    proceedWithTradeRequest(player, isRetry)
-                end
-            end)
-
-            -- Return early since we're handling the trade request asynchronously
-            return true
-        end
+        -- Skip redundant validation - user was already validated when they joined
+        -- Proceed directly with trade request since validation already passed
+        -- Skip redundant validation - user was already validated when they joined
+        printLogs(
+            "[TRADE] Proceeding with trade request (user already validated)")
 
         -- Set initial attempt tracking
-        BotConfig.Limits.lastTradeRequestAttempt = tick()
-        BotConfig.Limits.currentTradeAttempt = 1
-    else
-        -- For retries, just increment attempt counter
-        BotConfig.Limits.currentTradeAttempt = (BotConfig.Limits
-                                                   .currentTradeAttempt or 1) +
-                                                   1
-    end
+        if not isRetry then
+            BotConfig.Limits.lastTradeRequestAttempt = tick()
+            BotConfig.Limits.currentTradeAttempt = 1
+        else
+            -- For retries, just increment attempt counter
+            BotConfig.Limits.currentTradeAttempt = (BotConfig.Limits
+                                                       .currentTradeAttempt or 1) +
+                                                       1
+        end
 
-    -- Call the proceed function directly for non-validated trades
-    return proceedWithTradeRequest(player, isRetry)
+        return proceedWithTradeRequest(player, isRetry)
+    end
 end
 
 -- Extracted function to proceed with trade request after validation
