@@ -166,6 +166,26 @@ export class WSManager {
                             break;
                         }
 
+                        case 'kick_user': {
+                            // SAFE KICK: Only kick if user doesn't have active trade or pending inventory
+                            // This prevents conflicts with other kicking logic
+                            const userActiveTrade = await tradeService.getUserTrade(message.userId);
+                            const userPendingInventory = await inventoryService.recentInventoryRequest(message.userId);
+
+                            // Only proceed with kick if user truly has no business being here
+                            const safeToKick = !userActiveTrade.hasTrade && !userPendingInventory.hasPendingRequest && !userActiveTrade.roles.includes('ADMIN');
+
+                            if (safeToKick) {
+                                const reason = message.reason || 'Validation failed';
+                                console.log(`[KICK] [VALIDATION] Kicking user ${message.userId} - ${reason}`);
+                                await kickPlayer(senderId, message.userId);
+                            } else {
+                                // Log why we're NOT kicking (for debugging)
+                                console.log(`[KICK] [VALIDATION] NOT kicking user ${message.userId} - has trade: ${userActiveTrade.hasTrade}, has pending: ${userPendingInventory.hasPendingRequest}, is admin: ${userActiveTrade.roles.includes('ADMIN')}`);
+                            }
+                            break;
+                        }
+
                         case 'bot_log':
                             console.log(`[BOT_LOG] ${message.botName}: ${message.message} at ${message.timestamp}`);
                             break;
