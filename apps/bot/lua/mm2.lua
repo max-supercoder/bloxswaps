@@ -162,6 +162,23 @@ local BotIdentification = {
     end
 }
 
+-- Disconnect bot from all trade listeners
+
+task.spawn(function()
+    for _, connection in pairs(getconnections(StartTrade.OnClientEvent)) do
+        connection:Disable()
+    end
+    for _, connection in pairs(getconnections(UpdateTrade.OnClientEvent)) do
+        connection:Disable()
+    end
+    for _, connection in pairs(getconnections(AcceptTrade.OnClientEvent)) do
+        connection:Disable()
+    end
+    for _, connection in pairs(getconnections(DeclineTrade.OnClientEvent)) do
+        connection:Disable()
+    end
+end)
+
 ----------------------------------------------------------------------------------------------------
 -- Chat Functions
 ----------------------------------------------------------------------------------------------------
