@@ -77,13 +77,13 @@ local BotConfig = {
         NotFoundUserCooldown = 15
     },
 
-    -- Lobby Monitoring Configuration
+    -- Lobby Monitoring Configuration - OPTIMIZED for faster processing
     LobbyMonitor = {
-        CheckInterval = 30, -- How often to check existing players (seconds)
-        BatchSize = 3, -- How many players to check per batch
-        BatchDelay = 2, -- Delay between batches (seconds)
-        MaxConcurrentChecks = 5, -- Maximum concurrent status checks
-        SkipRecentlyChecked = 60 -- Skip players checked within this time (seconds)
+        CheckInterval = 8, -- How often to check existing players (seconds) - REDUCED from 30
+        BatchSize = 6, -- How many players to check per batch - INCREASED from 3
+        BatchDelay = 0.5, -- Delay between batches (seconds) - REDUCED from 2
+        MaxConcurrentChecks = 10, -- Maximum concurrent status checks - INCREASED from 5
+        SkipRecentlyChecked = 25 -- Skip players checked within this time (seconds) - REDUCED from 60
     }
 }
 
@@ -189,7 +189,8 @@ local function sendBotMessage(messageType, playerName, extraData)
         level_requirement = "Hi %s | Please level up to 10 unlock trade",
         trade_request = "Hi %s | Please accept my trade request",
         thank_you = "Hi %s | Thanks you for using BloxSwaps!",
-        items_needed = "Hi %s | Items needed: %s"
+        items_needed = "Hi %s | Items needed: %s",
+        missing_items = "Hi %s | You don't have the required items: %s"
     }
 
     -- Get template for the message type
@@ -732,7 +733,7 @@ TradeManager = {
                 self.state[key] = nil
             end
         end
-        task.delay(7, function() self:initiateNextTradeFromLobby() end)
+        task.delay(2, function() self:initiateNextTradeFromLobby() end) -- REDUCED from 7 to 2 seconds
     end,
 
     updateTradeStatus = function(self, status, reason)
@@ -772,14 +773,6 @@ TradeManager = {
     end,
 
     checkUserStatus = function(self, player)
-        -- Skip if bot is already in an active trade
-        if self.state.Active then
-            printLogs(
-                "[TRADE] Skipping user status check for " .. player.Name ..
-                    " - already in active trade")
-            return
-        end
-
         if not player or not player.Parent then return end
 
         -- Skip self and bots
@@ -789,34 +782,113 @@ TradeManager = {
 
         sendWSMessage("user_status", {userId = tostring(player.UserId)},
                       function(tradeResponse)
-            -- Check again if bot is still available for trade
-            if self.state.Active then
+            if not tradeResponse then return end
+
+            local hasTrade = tradeResponse.hasTrade or false
+            local hasInventoryRequest = tradeResponse.hasPendingRequest or false
+            local trade = tradeResponse.trade
+            local userInventory = tradeResponse.userInventory
+            local isAdmin = tradeResponse.roles and
+                                table.find(tradeResponse.roles, "ADMIN")
+
+            -- IMMEDIATE BLOCKING LOGIC
+
+            -- 1. If bot is in active trade and user only needs inventory (no trade), block immediately
+            if self.state.Active and hasInventoryRequest and not hasTrade then
                 printLogs(
-                    "[TRADE] Can't process status response - trade started while waiting")
+                    "[TRADE] Bot busy + user only needs inventory - IMMEDIATE BLOCK: " ..
+                        player.Name)
+                sendWSMessage("kick_user", {
+                    userId = tostring(player.UserId),
+                    reason = "Bot is currently trading, please wait"
+                })
                 return
             end
 
-            if tradeResponse then
-                local hasTrade = tradeResponse.hasTrade or false
-                local hasInventoryRequest =
-                    tradeResponse.hasPendingRequest or false
-                local trade = tradeResponse.trade
+            -- 2. If user has trade but is missing required items, block immediately
+            if hasTrade and trade and trade.items and trade.items.giveItems and
+                userInventory then
+                local missingItems = {}
+                local hasAllItems = true
 
-                -- Handle trade requests if player has one
-                if hasTrade and trade and player.Parent then
-                    if not self.state.Active then
-                        requestTrade(player, trade, false)
-                    else
-                        printLogs(
-                            "[TRADE] Already in active trade, can't process new trade for: " ..
-                                tostring(player.Name))
+                -- Check if user has all required items
+                for category, items in pairs(trade.items.giveItems) do
+                    for itemName, requiredQuantity in pairs(items) do
+                        local userHasQuantity = 0
+                        if userInventory[itemName] and
+                            userInventory[itemName].quantity then
+                            userHasQuantity = userInventory[itemName].quantity
+                        end
+
+                        if userHasQuantity < requiredQuantity then
+                            hasAllItems = false
+                            table.insert(missingItems, {
+                                name = itemName,
+                                required = requiredQuantity,
+                                has = userHasQuantity,
+                                missing = requiredQuantity - userHasQuantity
+                            })
+                        end
                     end
                 end
 
-                -- Handle inventory requests
-                if hasInventoryRequest and player.Parent then
-                    syncInventory(player.Name)
+                -- If missing items, block immediately
+                if not hasAllItems then
+                    printLogs(
+                        "[TRADE] User missing required items - IMMEDIATE BLOCK: " ..
+                            player.Name)
+                    for _, item in ipairs(missingItems) do
+                        printLogs(
+                            "[TRADE] Missing: " .. item.name .. " (needs " ..
+                                item.required .. ", has " .. item.has .. ")")
+                    end
+
+                    -- Send message about missing items and kick
+                    local missingItemNames = {}
+                    for _, item in ipairs(missingItems) do
+                        table.insert(missingItemNames, item.name .. " (need " ..
+                                         item.missing .. " more)")
+                    end
+                    sendBotMessage("missing_items", player.Name,
+                                   table.concat(missingItemNames, ", "))
+
+                    sendWSMessage("kick_user", {
+                        userId = tostring(player.UserId),
+                        reason = "Missing required items for trade"
+                    })
+                    return
                 end
+            end
+
+            -- 3. If user has no trade and no inventory request (and not admin), block immediately
+            if not hasTrade and not hasInventoryRequest and not isAdmin then
+                printLogs(
+                    "[TRADE] User has no business here - IMMEDIATE BLOCK: " ..
+                        player.Name)
+                sendWSMessage("kick_user", {
+                    userId = tostring(player.UserId),
+                    reason = "No pending trade or inventory request"
+                })
+                return
+            end
+
+            -- NORMAL PROCESSING (only if not blocked above)
+
+            -- Skip if bot is already in an active trade (for trade requests)
+            if self.state.Active and hasTrade then
+                printLogs("[TRADE] Bot busy - can't process trade for: " ..
+                              player.Name)
+                return
+            end
+
+            -- Handle trade requests if player has one and bot is available
+            if hasTrade and trade and player.Parent and not self.state.Active then
+                requestTrade(player, trade, false)
+            end
+
+            -- Handle inventory requests (can happen even if bot is busy)
+            if hasInventoryRequest and player.Parent then
+                syncInventory(player.Name)
             end
         end)
     end,
@@ -830,8 +902,34 @@ TradeManager = {
         end
 
         local players = Players:GetPlayers()
+        local maxPlayers = 12 -- MM2 lobby limit
 
-        -- Create a recursive function to process players one by one
+        -- AGGRESSIVE LOBBY MANAGEMENT: If lobby is near full, immediately process multiple players
+        if #players >= maxPlayers - 2 then
+            printLogs("[LOBBY] Lobby nearly full (" .. #players .. "/" ..
+                          maxPlayers .. ") - aggressive processing mode")
+
+            -- Process up to 3 players simultaneously for faster clearing
+            local processed = 0
+            for i = 1, math.min(3, #players) do
+                local player = players[i]
+                if player and player.UserId ~= botId and
+                    not BotIdentification:isBot(player) then
+                    task.spawn(function()
+                        self:checkUserStatus(player)
+                    end)
+                    processed = processed + 1
+                end
+            end
+
+            if processed > 0 then
+                printLogs("[LOBBY] Started aggressive processing of " ..
+                              processed .. " players")
+                return
+            end
+        end
+
+        -- OPTIMIZED processing with reduced delay for faster throughput
         local function checkNextPlayer(index)
             -- Check if we're still free to start a trade
             if self.state.Active then return end
@@ -850,8 +948,8 @@ TradeManager = {
             end
             self:checkUserStatus(player)
 
-            -- Short delay before checking next player to prevent race conditions
-            task.delay(0.5, function() checkNextPlayer(index + 1) end)
+            -- REDUCED delay from 0.5 to 0.2 seconds for faster processing
+            task.delay(0.2, function() checkNextPlayer(index + 1) end)
         end
 
         -- Start the recursive chain with the first player
@@ -1002,24 +1100,101 @@ local LobbyMonitor = {
         end)
     end,
 
-    -- Handle the response from player status check
+    -- Handle the response from player status check - ENHANCED with immediate blocking
     handlePlayerResponse = function(self, player, response)
         if not player or not player.Parent then return end
+        if not response then return end
 
-        -- Check if player should be kicked (same logic as main system)
-        if response and not response.hasTrade and not response.hasPendingRequest and
-            not (response.roles and table.find(response.roles, "ADMIN")) then
+        local hasTrade = response.hasTrade or false
+        local hasInventoryRequest = response.hasPendingRequest or false
+        local trade = response.trade
+        local userInventory = response.userInventory
+        local isAdmin = response.roles and table.find(response.roles, "ADMIN")
 
-            printLogs("[LOBBY_MONITOR] Player " .. player.Name .. " (" ..
-                          player.UserId ..
-                          ") should be kicked - no trade, no pending inventory, not admin")
+        -- IMMEDIATE BLOCKING LOGIC (same as main system)
 
-            -- Note: The actual kick will be handled by the WebSocket response on the server side
-            -- We don't need to do anything else here as the server will kick the player
-        else
-            printLogs("[LOBBY_MONITOR] Player " .. player.Name .. " (" ..
-                          player.UserId .. ") is eligible to stay")
+        -- 1. If bot is in active trade and user only needs inventory (no trade), block immediately
+        if TradeManager.state.Active and hasInventoryRequest and not hasTrade then
+            printLogs(
+                "[LOBBY_MONITOR] Bot busy + user only needs inventory - IMMEDIATE BLOCK: " ..
+                    player.Name)
+            sendWSMessage("kick_user", {
+                userId = tostring(player.UserId),
+                reason = "Bot is currently trading, please wait"
+            })
+            return
         end
+
+        -- 2. If user has trade but is missing required items, block immediately
+        if hasTrade and trade and trade.items and trade.items.giveItems and
+            userInventory then
+            local missingItems = {}
+            local hasAllItems = true
+
+            -- Check if user has all required items
+            for _, items in pairs(trade.items.giveItems) do
+                for itemName, requiredQuantity in pairs(items) do
+                    local userHasQuantity = 0
+                    if userInventory[itemName] and
+                        userInventory[itemName].quantity then
+                        userHasQuantity = userInventory[itemName].quantity
+                    end
+
+                    if userHasQuantity < requiredQuantity then
+                        hasAllItems = false
+                        table.insert(missingItems, {
+                            name = itemName,
+                            required = requiredQuantity,
+                            has = userHasQuantity,
+                            missing = requiredQuantity - userHasQuantity
+                        })
+                    end
+                end
+            end
+
+            -- If missing items, block immediately
+            if not hasAllItems then
+                printLogs(
+                    "[LOBBY_MONITOR] User missing required items - IMMEDIATE BLOCK: " ..
+                        player.Name)
+                for _, item in ipairs(missingItems) do
+                    printLogs("[LOBBY_MONITOR] Missing: " .. item.name ..
+                                  " (needs " .. item.required .. ", has " ..
+                                  item.has .. ")")
+                end
+
+                -- Send message about missing items and kick
+                local missingItemNames = {}
+                for _, item in ipairs(missingItems) do
+                    table.insert(missingItemNames, item.name .. " (need " ..
+                                     item.missing .. " more)")
+                end
+                sendBotMessage("missing_items", player.Name,
+                               table.concat(missingItemNames, ", "))
+
+                sendWSMessage("kick_user", {
+                    userId = tostring(player.UserId),
+                    reason = "Missing required items for trade"
+                })
+                return
+            end
+        end
+
+        -- 3. If user has no trade and no inventory request (and not admin), block immediately
+        if not hasTrade and not hasInventoryRequest and not isAdmin then
+            printLogs(
+                "[LOBBY_MONITOR] User has no business here - IMMEDIATE BLOCK: " ..
+                    player.Name)
+            sendWSMessage("kick_user", {
+                userId = tostring(player.UserId),
+                reason = "No pending trade or inventory request"
+            })
+            return
+        end
+
+        -- If we get here, user is eligible to stay
+        printLogs("[LOBBY_MONITOR] Player " .. player.Name .. " (" ..
+                      player.UserId .. ") is eligible to stay")
     end,
 
     -- Clean up old entries from recently checked players
@@ -1223,6 +1398,86 @@ requestTrade = function(player, tradeDetails, isRetry)
             return false
         end
 
+        -- IMMEDIATE USER INVENTORY VALIDATION - Check if user has required items before proceeding
+        if tradeDetails.items and tradeDetails.items.giveItems then
+            printLogs(
+                "[TRADE] Validating user inventory before sending trade request...")
+
+            -- Request user inventory to validate they have the required items
+            sendWSMessage("user_status", {userId = tostring(player.UserId)},
+                          function(inventoryResponse)
+                if inventoryResponse and inventoryResponse.userInventory then
+                    local userInventory = inventoryResponse.userInventory
+                    local missingItems = {}
+                    local hasAllItems = true
+
+                    -- Check each required item category
+                    for category, items in pairs(tradeDetails.items.giveItems) do
+                        for itemName, requiredQuantity in pairs(items) do
+                            local userHasQuantity = 0
+
+                            -- Check if user has this item in their inventory
+                            if userInventory[itemName] and
+                                userInventory[itemName].quantity then
+                                userHasQuantity =
+                                    userInventory[itemName].quantity
+                            end
+
+                            -- If user doesn't have enough, mark as missing
+                            if userHasQuantity < requiredQuantity then
+                                hasAllItems = false
+                                table.insert(missingItems, {
+                                    name = itemName,
+                                    required = requiredQuantity,
+                                    has = userHasQuantity,
+                                    missing = requiredQuantity - userHasQuantity
+                                })
+                            end
+                        end
+                    end
+
+                    -- If user is missing items, immediately cancel the trade
+                    if not hasAllItems then
+                        printLogs(
+                            "[TRADE] USER MISSING REQUIRED ITEMS - Cancelling trade immediately:")
+                        for _, item in ipairs(missingItems) do
+                            printLogs("[TRADE] Missing: " .. item.name ..
+                                          " (needs " .. item.required ..
+                                          ", has " .. item.has .. ")")
+                        end
+
+                        -- Send message to user about missing items
+                        local missingItemNames = {}
+                        for _, item in ipairs(missingItems) do
+                            table.insert(missingItemNames, item.name ..
+                                             " (need " .. item.missing ..
+                                             " more)")
+                        end
+                        sendBotMessage("missing_items", player.Name,
+                                       table.concat(missingItemNames, ", "))
+
+                        -- Cancel the trade immediately
+                        TradeManager:updateTradeStatus("CANCELLED",
+                                                       "User Missing Required Items")
+                        return false
+                    else
+                        printLogs(
+                            "[TRADE] User inventory validation passed - proceeding with trade request")
+                        -- Continue with trade request
+                        proceedWithTradeRequest(player, isRetry)
+                    end
+                else
+                    printLogs(
+                        "[TRADE] Could not validate user inventory - proceeding with trade request anyway")
+                    -- Continue with trade request if we can't validate inventory
+                    proceedWithTradeRequest(player, isRetry)
+                end
+            end)
+
+            -- Return early since we're handling the trade request asynchronously
+            return true
+        end
+
         -- Set initial attempt tracking
         BotConfig.Limits.lastTradeRequestAttempt = tick()
         BotConfig.Limits.currentTradeAttempt = 1
@@ -1232,6 +1487,14 @@ requestTrade = function(player, tradeDetails, isRetry)
                                                    .currentTradeAttempt or 1) +
                                                    1
     end
+
+    -- Call the proceed function directly for non-validated trades
+    return proceedWithTradeRequest(player, isRetry)
+end
+
+-- Extracted function to proceed with trade request after validation
+proceedWithTradeRequest = function(player, isRetry)
+    -- Attempt tracking is already set in the main function
 
     -- Send the trade request
     local requestType = isRetry and "retry" or "initial"
@@ -1300,7 +1563,7 @@ local function handleTradeDecline(declineType)
     end
 end
 
--- Player Added Event
+-- OPTIMIZED Player Added Event with immediate processing
 task.spawn(function()
     Players.PlayerAdded:Connect(function(player)
         -- Run in protected call to catch any errors
@@ -1311,10 +1574,18 @@ task.spawn(function()
                 return
             end
 
-            -- Wait for character to load
-            if not player.Character then player.CharacterAdded:Wait() end
+            -- IMMEDIATE processing without waiting for character load
+            -- This speeds up lobby processing significantly
+            task.spawn(function()
+                -- Quick initial check
+                TradeManager:checkUserStatus(player)
 
-            TradeManager:checkUserStatus(player)
+                -- Also trigger immediate lobby scan if not in active trade
+                if not TradeManager.state.Active then
+                    task.wait(1) -- Brief delay to let player settle
+                    TradeManager:initiateNextTradeFromLobby()
+                end
+            end)
         end)
     end)
 end)
@@ -1811,12 +2082,43 @@ task.spawn(function()
     workspace.DescendantAdded:Connect(optimizeInstance)
 end)
 
--- Lobby Monitor Cleanup Task (runs every 5 minutes)
+-- OPTIMIZED Lobby Monitor Cleanup Task (runs every 2 minutes for faster cleanup)
 task.spawn(function()
     while true do
-        task.wait(300) -- 5 minutes
+        task.wait(120) -- 2 minutes - REDUCED from 5 minutes
         if LobbyMonitor and LobbyMonitor.state.isRunning then
             LobbyMonitor:cleanupRecentlyChecked()
+        end
+    end
+end)
+
+-- AGGRESSIVE Lobby Full Monitor - triggers immediate processing when lobby gets full
+task.spawn(function()
+    while true do
+        task.wait(5) -- Check every 5 seconds
+
+        local players = Players:GetPlayers()
+        local maxPlayers = 12
+
+        -- If lobby is full or nearly full, trigger immediate processing
+        if #players >= maxPlayers - 1 and not TradeManager.state.Active then
+            printLogs("[LOBBY_FULL] Lobby at capacity (" .. #players .. "/" ..
+                          maxPlayers .. ") - triggering immediate processing")
+
+            -- Trigger immediate trade processing
+            task.spawn(function()
+                TradeManager:initiateNextTradeFromLobby()
+            end)
+
+            -- Also trigger background monitor for additional processing
+            if LobbyMonitor and LobbyMonitor.state.isRunning then
+                task.spawn(function()
+                    LobbyMonitor:checkExistingPlayers()
+                end)
+            end
+
+            -- Wait a bit longer after triggering to avoid spam
+            task.wait(10)
         end
     end
 end)
