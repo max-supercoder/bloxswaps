@@ -329,8 +329,15 @@ local function sendBotMessage(messageType, playerName, extraData)
         message = string.format(message, playerName)
     end
 
-    -- Send the message
-    TextChatService.TextChannels.RBXGeneral:SendAsync(message)
+    -- Send the message asynchronously to prevent freezing
+    task.spawn(function()
+        local success, error = pcall(function()
+            TextChatService.TextChannels.RBXGeneral:SendAsync(message)
+        end)
+        if not success then
+            printLogs("[CHAT] Failed to send message: " .. tostring(error))
+        end
+    end)
 
     return message
 end
@@ -1962,7 +1969,17 @@ AcceptTrade.OnClientEvent:Connect(function(...)
             if TradeManager.state.ValidationPassed then
                 printLogs("[TRADE] Accepting trade with " ..
                               TradeManager.state.UserId)
-                AcceptTrade:FireServer(PlayerTwoId)
+
+                -- Make trade acceptance asynchronous to prevent freezing
+                task.spawn(function()
+                    local success, error = pcall(function()
+                        AcceptTrade:FireServer(PlayerTwoId)
+                    end)
+                    if not success then
+                        printLogs("[TRADE] Failed to accept trade: " ..
+                                      tostring(error))
+                    end
+                end)
             end
         else
             -- Handle completion logic separately - ASYNC to prevent freezing
