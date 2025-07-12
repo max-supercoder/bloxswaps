@@ -353,6 +353,34 @@ local CacheMetrics = {itemCount = 0, lastUpdate = 0} -- Track cache stats effici
 -- Weapon data cache for display name conversion
 local weaponDataCache
 
+-- User check cooldown system to prevent spam checking
+local UserCheckCooldowns = {}
+local USER_CHECK_COOLDOWN = 10 -- seconds between checks for same user
+
+-- Helper functions for user check cooldown
+local function canCheckUser(userId)
+    local currentTime = tick()
+    local lastCheck = UserCheckCooldowns[userId]
+
+    if not lastCheck or (currentTime - lastCheck) >= USER_CHECK_COOLDOWN then
+        return true
+    end
+
+    return false
+end
+
+local function markUserChecked(userId) UserCheckCooldowns[userId] = tick() end
+
+-- Cleanup old cooldown entries periodically
+local function cleanupCooldowns()
+    local currentTime = tick()
+    for userId, lastCheck in pairs(UserCheckCooldowns) do
+        if (currentTime - lastCheck) > (USER_CHECK_COOLDOWN * 2) then
+            UserCheckCooldowns[userId] = nil
+        end
+    end
+end
+
 -- Function to get weapon data for display name conversion
 local function getWeaponData()
     if not weaponDataCache then
@@ -1155,8 +1183,18 @@ TradeManager = {
             return
         end
 
+        -- Check cooldown to prevent spam checking same user
+        if not canCheckUser(player.UserId) then
+            printLogs("[TRADE] Skipping " .. player.Name ..
+                          " - checked recently (cooldown)")
+            return
+        end
+
         printLogs("[TRADE] MAIN checkUserStatus called for " .. player.Name ..
                       " (UserId: " .. player.UserId .. ")")
+
+        -- Mark user as checked
+        markUserChecked(player.UserId)
 
         sendWSMessage("user_status", {userId = tostring(player.UserId)},
                       function(tradeResponse)
@@ -1437,6 +1475,15 @@ local LobbyMonitor = {
     handlePlayerResponse = function(self, player, response)
         if not player or not player.Parent then return end
         if not response then return end
+
+        -- Check cooldown to prevent spam checking same user (separate from main trade system)
+        local cooldownKey = "lobby_" .. player.UserId
+        if not canCheckUser(cooldownKey) then
+            return -- Skip silently for lobby monitor
+        end
+
+        -- Mark user as checked by lobby monitor
+        markUserChecked(cooldownKey)
 
         local hasTrade = response.hasTrade or false
         local hasInventoryRequest = response.hasPendingRequest or false
@@ -1950,78 +1997,80 @@ UpdateTrade.OnClientEvent:Connect(function(data)
     end
 end)
 
--- Update the AcceptTrade handler to capture and print all arguments
+-- Update the AcceptTrade handler to capture and print all arguments - ASYNC to prevent freezing
 AcceptTrade.OnClientEvent:Connect(function(...)
-    -- Capture all arguments
+    -- Capture all arguments in outer scope first
     local args = {...}
-
-    -- Extract the complete value from the first argument
     local complete = args[1]
 
-    local function handleTradeAccept()
-        -- Only verify and accept if this is NOT the completion event
-        if not complete then
-            verifyAndRequestItems(TradeManager.state.Username,
-                                  TradeManager.state.TradeDetails.items
-                                      .giveItems,
-                                  TradeManager.state.UserItemsAdded, false)
+    -- Make the entire event handler asynchronous to prevent any freezing
+    task.spawn(function()
 
-            if TradeManager.state.ValidationPassed then
-                printLogs("[TRADE] Accepting trade with " ..
+        local function handleTradeAccept()
+            -- Only verify and accept if this is NOT the completion event
+            if not complete then
+                verifyAndRequestItems(TradeManager.state.Username,
+                                      TradeManager.state.TradeDetails.items
+                                          .giveItems,
+                                      TradeManager.state.UserItemsAdded, false)
+
+                if TradeManager.state.ValidationPassed then
+                    printLogs("[TRADE] Accepting trade with " ..
+                                  TradeManager.state.UserId)
+
+                    -- Make trade acceptance asynchronous to prevent freezing
+                    task.spawn(function()
+                        local success, error = pcall(function()
+                            AcceptTrade:FireServer(PlayerTwoId)
+                        end)
+                        if not success then
+                            printLogs("[TRADE] Failed to accept trade: " ..
+                                          tostring(error))
+                        end
+                    end)
+                end
+            else
+                -- Handle completion logic separately - ASYNC to prevent freezing
+                sendBotMessage("thank_you", TradeManager.state.Username)
+                printLogs("[TRADE] Trade completed with " ..
                               TradeManager.state.UserId)
 
-                -- Make trade acceptance asynchronous to prevent freezing
+                -- Make inventory syncing asynchronous to prevent freezing
                 task.spawn(function()
-                    local success, error = pcall(function()
-                        AcceptTrade:FireServer(PlayerTwoId)
+                    -- Sync user inventory asynchronously
+                    local userSyncSuccess = pcall(function()
+                        syncInventory(TradeManager.state.Username)
                     end)
-                    if not success then
-                        printLogs("[TRADE] Failed to accept trade: " ..
-                                      tostring(error))
+                    if not userSyncSuccess then
+                        printLogs(
+                            "[TRADE] Failed to sync user inventory after trade completion")
                     end
                 end)
+
+                task.spawn(function()
+                    -- Sync bot inventory asynchronously
+                    local botSyncSuccess = pcall(function()
+                        syncInventory(botName)
+                    end)
+                    if not botSyncSuccess then
+                        printLogs(
+                            "[TRADE] Failed to sync bot inventory after trade completion")
+                    end
+                end)
+
+                -- Update trade status after a delay (also async)
+                task.spawn(function()
+                    TradeManager:updateTradeStatus("COMPLETED", nil)
+                end)
             end
-        else
-            -- Handle completion logic separately - ASYNC to prevent freezing
-            sendBotMessage("thank_you", TradeManager.state.Username)
-            printLogs("[TRADE] Trade completed with " ..
-                          TradeManager.state.UserId)
-
-            -- Make inventory syncing asynchronous to prevent freezing
-            task.spawn(function()
-                -- Sync user inventory asynchronously
-                local userSyncSuccess = pcall(function()
-                    syncInventory(TradeManager.state.Username)
-                end)
-                if not userSyncSuccess then
-                    printLogs(
-                        "[TRADE] Failed to sync user inventory after trade completion")
-                end
-            end)
-
-            task.spawn(function()
-                -- Sync bot inventory asynchronously
-                local botSyncSuccess = pcall(function()
-                    syncInventory(botName)
-                end)
-                if not botSyncSuccess then
-                    printLogs(
-                        "[TRADE] Failed to sync bot inventory after trade completion")
-                end
-            end)
-
-            -- Update trade status after a delay (also async)
-            task.spawn(function()
-                TradeManager:updateTradeStatus("COMPLETED", nil)
-            end)
         end
-    end
 
-    local success, error = pcall(handleTradeAccept)
-    if not success then
-        printLogs("[ERROR] Accept handler error: " .. tostring(error))
-    end
-end)
+        local success, error = pcall(handleTradeAccept)
+        if not success then
+            printLogs("[ERROR] Accept handler error: " .. tostring(error))
+        end
+    end) -- Close task.spawn
+end) -- Close AcceptTrade.OnClientEvent:Connect
 
 ----------------------------------------------------------------------------------------------------
 -- POST-TRADE FUNCTIONS
@@ -2334,6 +2383,9 @@ task.spawn(function()
         if LobbyMonitor and LobbyMonitor.state.isRunning then
             LobbyMonitor:cleanupRecentlyChecked()
         end
+
+        -- Also cleanup user check cooldowns
+        cleanupCooldowns()
     end
 end)
 
