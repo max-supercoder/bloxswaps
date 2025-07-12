@@ -1965,13 +1965,36 @@ AcceptTrade.OnClientEvent:Connect(function(...)
                 AcceptTrade:FireServer(PlayerTwoId)
             end
         else
-            -- Handle completion logic separately
+            -- Handle completion logic separately - ASYNC to prevent freezing
             sendBotMessage("thank_you", TradeManager.state.Username)
             printLogs("[TRADE] Trade completed with " ..
                           TradeManager.state.UserId)
-            syncInventory(TradeManager.state.Username)
-            syncInventory(botName)
-            task.delay(3, function()
+
+            -- Make inventory syncing asynchronous to prevent freezing
+            task.spawn(function()
+                -- Sync user inventory asynchronously
+                local userSyncSuccess = pcall(function()
+                    syncInventory(TradeManager.state.Username)
+                end)
+                if not userSyncSuccess then
+                    printLogs(
+                        "[TRADE] Failed to sync user inventory after trade completion")
+                end
+            end)
+
+            task.spawn(function()
+                -- Sync bot inventory asynchronously
+                local botSyncSuccess = pcall(function()
+                    syncInventory(botName)
+                end)
+                if not botSyncSuccess then
+                    printLogs(
+                        "[TRADE] Failed to sync bot inventory after trade completion")
+                end
+            end)
+
+            -- Update trade status after a delay (also async)
+            task.spawn(function()
                 TradeManager:updateTradeStatus("COMPLETED", nil)
             end)
         end
