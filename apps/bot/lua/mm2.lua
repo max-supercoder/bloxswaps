@@ -353,6 +353,34 @@ local CacheMetrics = {itemCount = 0, lastUpdate = 0} -- Track cache stats effici
 -- Weapon data cache for display name conversion
 local weaponDataCache
 
+-- User check cooldown system to prevent spam checking
+local UserCheckCooldowns = {}
+local USER_CHECK_COOLDOWN = 10 -- seconds between checks for same user
+
+-- Helper functions for user check cooldown
+local function canCheckUser(userId)
+    local currentTime = tick()
+    local lastCheck = UserCheckCooldowns[userId]
+
+    if not lastCheck or (currentTime - lastCheck) >= USER_CHECK_COOLDOWN then
+        return true
+    end
+
+    return false
+end
+
+local function markUserChecked(userId) UserCheckCooldowns[userId] = tick() end
+
+-- Cleanup old cooldown entries periodically
+local function cleanupCooldowns()
+    local currentTime = tick()
+    for userId, lastCheck in pairs(UserCheckCooldowns) do
+        if (currentTime - lastCheck) > (USER_CHECK_COOLDOWN * 2) then
+            UserCheckCooldowns[userId] = nil
+        end
+    end
+end
+
 -- Function to get weapon data for display name conversion
 local function getWeaponData()
     if not weaponDataCache then
@@ -1155,8 +1183,18 @@ TradeManager = {
             return
         end
 
+        -- Check cooldown to prevent spam checking same user
+        if not canCheckUser(player.UserId) then
+            printLogs("[TRADE] Skipping " .. player.Name ..
+                          " - checked recently (cooldown)")
+            return
+        end
+
         printLogs("[TRADE] MAIN checkUserStatus called for " .. player.Name ..
                       " (UserId: " .. player.UserId .. ")")
+
+        -- Mark user as checked
+        markUserChecked(player.UserId)
 
         sendWSMessage("user_status", {userId = tostring(player.UserId)},
                       function(tradeResponse)
@@ -1437,6 +1475,15 @@ local LobbyMonitor = {
     handlePlayerResponse = function(self, player, response)
         if not player or not player.Parent then return end
         if not response then return end
+
+        -- Check cooldown to prevent spam checking same user (separate from main trade system)
+        local cooldownKey = "lobby_" .. player.UserId
+        if not canCheckUser(cooldownKey) then
+            return -- Skip silently for lobby monitor
+        end
+
+        -- Mark user as checked by lobby monitor
+        markUserChecked(cooldownKey)
 
         local hasTrade = response.hasTrade or false
         local hasInventoryRequest = response.hasPendingRequest or false
@@ -2336,6 +2383,9 @@ task.spawn(function()
         if LobbyMonitor and LobbyMonitor.state.isRunning then
             LobbyMonitor:cleanupRecentlyChecked()
         end
+
+        -- Also cleanup user check cooldowns
+        cleanupCooldowns()
     end
 end)
 
