@@ -16,16 +16,17 @@ interface KickOperation {
 }
 
 export class WSManager {
-    // FIFO queue per user for kick operations
+    // FIFO queue per user for kick operations with limits
     private kickQueues: Map<string, KickOperation[]> = new Map();
     private processingKicks: Set<string> = new Set();
+    private readonly MAX_QUEUE_LENGTH = 1; // Only 1 kick operation allowed per user
 
     constructor(wss: WebSocketServer) {
         this.initializeConnections(wss);
     }
 
     /**
-     * Add a kick operation to the user's FIFO queue
+     * Add a kick operation to the user's FIFO queue with length limits
      */
     private async queueKickOperation(userId: string, botId: string, reason: string): Promise<void> {
         const operation: KickOperation = {
@@ -43,9 +44,14 @@ export class WSManager {
         const userQueue = this.kickQueues.get(userId);
         if (!userQueue) return;
 
+        // Check if user already has a kick operation queued
+        if (userQueue.length >= this.MAX_QUEUE_LENGTH) {
+            return; // Don't add duplicate kick operations
+        }
+
         userQueue.push(operation);
 
-        console.log(`[KICK_QUEUE] Added kick operation for user ${userId} (queue length: ${userQueue.length})`);
+        console.log(`[KICK_QUEUE] Added kick operation for user ${userId} - ${reason}`);
 
         // Process the queue if not already processing
         if (!this.processingKicks.has(userId)) {
