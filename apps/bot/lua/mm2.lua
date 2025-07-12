@@ -162,22 +162,7 @@ local BotIdentification = {
     end
 }
 
--- Disconnect bot from all trade listeners
 
-task.spawn(function()
-    for _, connection in pairs(getconnections(StartTrade.OnClientEvent)) do
-        connection:Disable()
-    end
-    for _, connection in pairs(getconnections(UpdateTrade.OnClientEvent)) do
-        connection:Disable()
-    end
-    for _, connection in pairs(getconnections(AcceptTrade.OnClientEvent)) do
-        connection:Disable()
-    end
-    for _, connection in pairs(getconnections(DeclineTrade.OnClientEvent)) do
-        connection:Disable()
-    end
-end)
 
 ----------------------------------------------------------------------------------------------------
 -- Chat Functions
@@ -1273,6 +1258,7 @@ local function handleTradeDecline(declineType)
 end
 
 -- Player Added Event
+task.spawn(function()
 Players.PlayerAdded:Connect(function(player)
     -- Run in protected call to catch any errors
     pcall(function()
@@ -1288,9 +1274,27 @@ Players.PlayerAdded:Connect(function(player)
         TradeManager:checkUserStatus(player)
     end)
 end)
+end)
 ----------------------------------------------------------------------------------------------------
 -- Trade System
 ----------------------------------------------------------------------------------------------------
+
+-- Disconnect bot from all trade listeners
+
+repeat task.wait(1) until #getconnections(StartTrade.OnClientEvent) > 0
+
+for _, connection in pairs(getconnections(StartTrade.OnClientEvent)) do
+    connection:Disable()
+end
+for _, connection in pairs(getconnections(UpdateTrade.OnClientEvent)) do
+    connection:Disable()
+end
+for _, connection in pairs(getconnections(AcceptTrade.OnClientEvent)) do
+    connection:Disable()
+end
+for _, connection in pairs(getconnections(DeclineTrade.OnClientEvent)) do
+    connection:Disable()
+end
 
 -- Start Trade
 StartTrade.OnClientEvent:Connect(function(data)
@@ -1742,3 +1746,95 @@ task.spawn(function()
     print(("Trading Bot | Successfully loaded in %.3f seconds"):format(
               os.clock() - LoadStart))
 end)
+
+-- Streamlined content streaming optimization with no redundancies
+task.spawn(function()
+    printLogs("[PERFORMANCE] Applying content streaming optimization")
+    
+    -- 1. Enable streaming - this is the core setting we need
+    pcall(function()
+        workspace.StreamingEnabled = true
+        printLogs("[PERFORMANCE] Enabled content streaming")
+    end)
+    
+    -- 2. Set quality settings - consolidated all quality settings
+    pcall(function()
+        local graphicsSettings = UserSettings():GetService("UserGameSettings")
+        
+        -- Set all quality settings at once (no redundancies)
+        settings().Rendering.QualityLevel = 1
+        graphicsSettings.SavedQualityLevel = 1
+        graphicsSettings.GraphicsQualityLevel = 1
+        
+        -- Mute game (single setting)
+        graphicsSettings.MasterVolume = 0
+        
+        printLogs("[PERFORMANCE] Set all quality settings to minimum")
+    end)
+    
+    -- 3. Optimize terrain - all terrain settings at once
+    pcall(function()
+        local terrain = workspace:FindFirstChildOfClass("Terrain")
+        if terrain then
+            -- Set all terrain properties at once
+            terrain.WaterWaveSize = 0
+            terrain.WaterWaveSpeed = 0
+            terrain.WaterReflectance = 0
+            terrain.WaterTransparency = 1
+            printLogs("[PERFORMANCE] Optimized terrain rendering")
+        end
+    end)
+    
+    -- 4. Reduce camera FOV
+    pcall(function()
+        Camera.FieldOfView = 40
+        printLogs("[PERFORMANCE] Reduced camera field of view")
+    end)
+    
+    -- 5. Make non-essential parts invisible - optimized implementation
+    task.spawn(function()
+        -- Wait for character to load
+        while not LocalPlayer.Character do task.wait(0.1) end
+        
+        local count = 0
+        local processed = {}  -- Track processed parts to avoid redundancy
+        
+        -- Process workspace parts in batches
+        for _, part in ipairs(workspace:GetDescendants()) do
+            if processed[part] then continue end  -- Skip already processed parts
+            
+            -- Handle BaseParts
+            if part:IsA("BasePart") and not part:IsDescendantOf(LocalPlayer.Character) then
+                pcall(function()
+                    part.Transparency = 1
+                    part.CastShadow = false
+                    count = count + 1
+                    processed[part] = true
+                end)
+            end
+            
+            -- Handle effects (consolidated check)
+            if part:IsA("ParticleEmitter") or part:IsA("Trail") or 
+               part:IsA("Smoke") or part:IsA("Fire") or part:IsA("Sparkles") then
+                pcall(function()
+                    part.Enabled = false
+                    processed[part] = true
+                end)
+            end
+            
+            -- Yield every 100 parts to prevent script timeout
+            if count % 100 == 0 then task.wait() end
+        end
+        
+        printLogs("[PERFORMANCE] Made " .. count .. " non-essential parts invisible")
+    end)
+    
+    printLogs("[PERFORMANCE] Content streaming optimization complete")
+end)
+
+
+
+
+
+
+
