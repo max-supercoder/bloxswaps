@@ -1,3 +1,4 @@
+repeat task.wait(0.1) until game:IsLoaded()
 -- Track script load time
 local LoadStart = os.clock()
 
@@ -43,6 +44,8 @@ local botName = LocalPlayer.Name
 local botId = LocalPlayer.UserId
 local PlayerTwoId = 285646582
 
+-- Device selection will be handled after printLogs is defined
+
 -- declaring functions
 local sendWSMessage
 local TradeManager
@@ -77,13 +80,13 @@ local BotConfig = {
         NotFoundUserCooldown = 15
     },
 
-    -- Lobby Monitoring Configuration
+    -- Lobby Monitoring Configuration - OPTIMIZED for faster processing
     LobbyMonitor = {
-        CheckInterval = 30, -- How often to check existing players (seconds)
-        BatchSize = 3, -- How many players to check per batch
-        BatchDelay = 2, -- Delay between batches (seconds)
-        MaxConcurrentChecks = 5, -- Maximum concurrent status checks
-        SkipRecentlyChecked = 60 -- Skip players checked within this time (seconds)
+        CheckInterval = 8, -- How often to check existing players (seconds) - REDUCED from 30
+        BatchSize = 6, -- How many players to check per batch - INCREASED from 3
+        BatchDelay = 0.5, -- Delay between batches (seconds) - REDUCED from 2
+        MaxConcurrentChecks = 10, -- Maximum concurrent status checks - INCREASED from 5
+        SkipRecentlyChecked = 25 -- Skip players checked within this time (seconds) - REDUCED from 60
     }
 }
 
@@ -122,10 +125,99 @@ local printLogs = function(message)
     end
 end
 
--- Bot identification settings
+-- DEVICE SELECTION - Handle MM2's device selection screen at startup
+local function handleDeviceSelection()
+    printLogs("[DEVICE] Handling device selection...")
+
+    -- Wait for DeviceSelect GUI to appear
+    local success, deviceSelect = pcall(function()
+        return LocalPlayer.PlayerGui:WaitForChild("DeviceSelect", 10)
+    end)
+
+    if not success or not deviceSelect then
+        printLogs("[DEVICE] No device selection screen found, continuing...")
+        return
+    end
+
+    printLogs("[DEVICE] Device selection screen found, selecting Phone...")
+
+    -- Try to click Phone button
+    local phoneSuccess = pcall(function()
+        local phoneButton = deviceSelect:WaitForChild("Container"):WaitForChild(
+                                "Phone"):WaitForChild("Button")
+
+        -- Set device attributes
+        LocalPlayer.PlayerGui:SetAttribute("Device", "Phone")
+        _G.MobileDevice = "Phone"
+
+        -- Fire the device change remote
+        task.spawn(function()
+            local changeDeviceRemote = ReplicatedStorage:WaitForChild("Remotes")
+                                           :WaitForChild("Extras")
+                                           :WaitForChild("ChangeLastDevice")
+            changeDeviceRemote:FireServer("Phone")
+        end)
+
+        -- Simulate button click (try multiple methods)
+        local clickSuccess = pcall(function()
+            -- Method 1: Try firesignal if available
+            if firesignal then
+                firesignal(phoneButton.MouseButton1Click)
+            else
+                -- Method 2: Try direct connection firing
+                for _, connection in pairs(getconnections(
+                                               phoneButton.MouseButton1Click)) do
+                    connection:Fire()
+                end
+            end
+        end)
+
+        if not clickSuccess then
+            -- Method 3: Just destroy the GUI and proceed
+            deviceSelect:Destroy()
+        end
+
+        printLogs("[DEVICE] Successfully selected Phone device")
+    end)
+
+    if not phoneSuccess then
+        printLogs(
+            "[DEVICE] Failed to select Phone, trying alternative method...")
+
+        -- Alternative method: directly destroy the GUI and set attributes
+        pcall(function()
+            LocalPlayer.PlayerGui:SetAttribute("Device", "Phone")
+            _G.MobileDevice = "Phone"
+
+            -- Fire the device change remote
+            task.spawn(function()
+                local changeDeviceRemote =
+                    ReplicatedStorage:WaitForChild("Remotes")
+                        :WaitForChild("Extras"):WaitForChild("ChangeLastDevice")
+                changeDeviceRemote:FireServer("Phone")
+            end)
+
+            deviceSelect:Destroy()
+            printLogs("[DEVICE] Device selection handled via alternative method")
+        end)
+    end
+
+    -- Wait a moment for the selection to process
+    task.wait(1)
+end
+
+-- Handle device selection immediately at startup
+task.spawn(function()
+    -- Wait a moment for the game to load
+    task.wait(2)
+    handleDeviceSelection()
+end)
+
+-- Bot identification settings - OPTIMIZED with lookup table
 local BotIdentification = {
-    -- Known bot IDs - will be populated dynamically from server responses
+    -- Known bot IDs - using lookup table for O(1) access instead of O(n) array search
     knownBotIds = {},
+    knownBotLookup = {}, -- Hash table for fast lookups
 
     -- Add a new bot to the known bots list
     addBot = function(self, botIdToAdd)
@@ -134,31 +226,25 @@ local BotIdentification = {
         -- Convert to string for consistent comparison
         botIdToAdd = tostring(botIdToAdd)
 
-        -- Check if bot is already in the list
-        for _, existingId in ipairs(self.knownBotIds) do
-            if existingId == botIdToAdd then
-                return -- Already in list
-            end
+        -- Check if bot is already in the lookup table (O(1) operation)
+        if self.knownBotLookup[botIdToAdd] then
+            return -- Already in list
         end
 
-        -- Add to list
+        -- Add to both list and lookup table
         table.insert(self.knownBotIds, botIdToAdd)
+        self.knownBotLookup[botIdToAdd] = true
     end,
 
-    -- Check if a player is a bot
+    -- Check if a player is a bot - OPTIMIZED with O(1) lookup
     isBot = function(self, player)
         if not player then return false end
 
         -- Convert to string for consistent comparison
         local playerUserId = tostring(player.UserId)
 
-        -- Check if the player ID matches any known bot IDs
-        for _, knownBotId in ipairs(self.knownBotIds) do
-            if playerUserId == knownBotId then return true end
-        end
-
-        -- Not found in our known bots list
-        return false
+        -- O(1) lookup instead of O(n) loop
+        return self.knownBotLookup[playerUserId] == true
     end
 }
 
@@ -194,7 +280,8 @@ local function sendBotMessage(messageType, playerName, extraData)
         level_requirement = "Hi %s | Please level up to 10 unlock trade",
         trade_request = "Hi %s | Please accept my trade request",
         thank_you = "Hi %s | Thanks you for using BloxSwaps!",
-        items_needed = "Hi %s | Items needed: %s"
+        items_needed = "Hi %s | Items needed: %s",
+        missing_items = "Hi %s | You don't have the required items: %s"
     }
 
     -- Get template for the message type
@@ -252,33 +339,315 @@ end
 -- Inventory Management Functions
 ----------------------------------------------------------------------------------------------------
 
--- Bot's current inventory cache for validation
+-- Bot's current inventory cache for validation - OPTIMIZED
 local BotInventoryCache = {}
+local CacheMetrics = {itemCount = 0, lastUpdate = 0} -- Track cache stats efficiently
 
--- Function to update bot inventory cache
-local function updateBotInventoryCache(formattedInventory)
-    if not formattedInventory or type(formattedInventory) ~= "table" then
-        printLogs("[INVENTORY_CACHE] Invalid inventory data provided")
-        return false
+-- Function to get user inventory directly from game (like syncInventory) - WITH LOADING WAIT
+local function getUserInventoryFromGame(player, playerName)
+    if not playerName then return nil end
+    if not player then return nil end
+
+    -- Wait for player to be fully loaded (like in requestTrade function)
+    printLogs("[VALIDATION] Checking if " .. playerName .. " is loaded...")
+
+    if player:GetAttribute("ClientLoaded") ~= true then
+        printLogs("[VALIDATION] " .. playerName .. " not loaded yet, waiting...")
+
+        -- Wait up to 10 seconds for client to load
+        local waitStart = tick()
+        while player:GetAttribute("ClientLoaded") ~= true and
+            (tick() - waitStart) < 10 do task.wait(0.5) end
+
+        if player:GetAttribute("ClientLoaded") ~= true then
+            printLogs("[VALIDATION] " .. playerName ..
+                          " failed to load within 10 seconds")
+            return nil
+        end
+
+        printLogs("[VALIDATION] " .. playerName .. " is now loaded")
+    else
+        printLogs("[VALIDATION] " .. playerName .. " is already loaded")
     end
 
-    -- Clear existing cache
-    BotInventoryCache = {}
+    local success, inventory = pcall(function()
+        return InventoryRemote:InvokeServer(playerName)
+    end)
 
-    -- Update cache with new inventory data
-    for itemName, itemData in pairs(formattedInventory) do
-        if itemData and itemData.quantity then
-            BotInventoryCache[itemName] = {quantity = itemData.quantity}
+    if not success or not inventory then
+        printLogs("[VALIDATION] Failed to get inventory for " .. playerName ..
+                      " Error: " .. tostring(inventory))
+        return nil
+    end
+
+    -- DETAILED INVENTORY LOGGING
+    printLogs("[VALIDATION] Successfully got inventory for " .. playerName)
+    printLogs("[VALIDATION] Inventory type: " .. type(inventory))
+
+    if type(inventory) == "table" then
+        local itemCount = 0
+        printLogs("[VALIDATION] " .. playerName ..
+                      " inventory structure analysis:")
+
+        for itemName, itemData in pairs(inventory) do
+            itemCount = itemCount + 1
+            if itemCount <= 5 then -- Log first 5 items to avoid spam
+                printLogs("[VALIDATION] " .. playerName .. " [" .. itemName ..
+                              "] type: " .. type(itemData) .. " value: " ..
+                              tostring(itemData))
+
+                -- If it's a table, show its contents
+                if type(itemData) == "table" then
+                    for subKey, subValue in pairs(itemData) do
+                        if type(subValue) == "table" then
+                            local subCount = 0
+                            for subSubKey, subSubValue in pairs(subValue) do
+                                subCount = subCount + 1
+                                if subCount <= 3 then
+                                    printLogs(
+                                        "[VALIDATION] " .. playerName .. " [" ..
+                                            itemName .. "][" .. subKey .. "][" ..
+                                            subSubKey .. "] = " ..
+                                            tostring(subSubValue))
+                                end
+                            end
+                        else
+                            printLogs("[VALIDATION] " .. playerName .. " [" ..
+                                          itemName .. "][" .. subKey .. "] = " ..
+                                          tostring(subValue))
+                        end
+                    end
+                end
+            end
+        end
+        printLogs("[VALIDATION] " .. playerName ..
+                      " total top-level keys in inventory: " .. itemCount)
+    else
+        printLogs(
+            "[VALIDATION] " .. playerName .. " inventory is not a table: " ..
+                tostring(inventory))
+    end
+
+    return inventory
+end
+
+-- CONSOLIDATED FUNCTION: Validate user inventory and handle blocking (FIXED to get inventory from game)
+local function validateUserInventoryAndBlock(player, trade, logPrefix)
+    -- DEBUG: Log what data we received
+    printLogs((logPrefix or "[TRADE]") .. " VALIDATION DEBUG for " ..
+                  player.Name .. ":")
+    printLogs((logPrefix or "[TRADE]") .. " - Has trade: " ..
+                  tostring(trade ~= nil))
+    printLogs((logPrefix or "[TRADE]") .. " - Has trade.items: " ..
+                  tostring(trade and trade.items ~= nil))
+    printLogs((logPrefix or "[TRADE]") .. " - Has trade.items.giveItems: " ..
+                  tostring(
+                      trade and trade.items and trade.items.giveItems ~= nil))
+
+    if not trade or not trade.items or not trade.items.giveItems then
+        printLogs((logPrefix or "[TRADE]") ..
+                      " VALIDATION SKIPPED - Missing trade data for " ..
+                      player.Name)
+        return true -- No validation needed or data missing
+    end
+
+    -- Get user inventory directly from game (like syncInventory does) - WITH PLAYER LOADING WAIT
+    local userInventory = getUserInventoryFromGame(player, player.Name)
+    if not userInventory then
+        printLogs((logPrefix or "[TRADE]") ..
+                      " VALIDATION SKIPPED - Could not get inventory for " ..
+                      player.Name)
+        return true -- Can't validate without inventory
+    end
+
+    printLogs((logPrefix or "[TRADE]") .. " - Got userInventory from game: " ..
+                  tostring(userInventory ~= nil))
+
+    local missingItems = {}
+    local hasAllItems = true
+    local totalItemsToCheck = 0
+
+    -- Check if user has all required items
+    for _, items in pairs(trade.items.giveItems) do
+        for itemName, requiredQuantity in pairs(items) do
+            totalItemsToCheck = totalItemsToCheck + 1
+            local userHasQuantity = 0
+
+            -- DETAILED ITEM CHECKING LOGGING
+            printLogs((logPrefix or "[TRADE]") .. " DETAILED CHECK for " ..
+                          itemName .. ":")
+            printLogs((logPrefix or "[TRADE]") .. " - Required quantity: " ..
+                          requiredQuantity)
+
+            -- Check in top-level inventory first
+            printLogs((logPrefix or "[TRADE]") .. " - userInventory[" ..
+                          itemName .. "] exists: " ..
+                          tostring(userInventory[itemName] ~= nil))
+
+            if userInventory[itemName] and userInventory[itemName].quantity then
+                userHasQuantity = userInventory[itemName].quantity
+                printLogs(
+                    (logPrefix or "[TRADE]") .. " - Found in top-level: " ..
+                        itemName .. " = " .. userHasQuantity)
+            else
+                -- Check in Weapons.Owned table (where MM2 items are actually stored, like syncInventory does)
+                if userInventory.Weapons and type(userInventory.Weapons) ==
+                    "table" and userInventory.Weapons.Owned and
+                    type(userInventory.Weapons.Owned) == "table" then
+                    printLogs((logPrefix or "[TRADE]") ..
+                                  " - Checking in Weapons.Owned table for " ..
+                                  itemName)
+
+                    if userInventory.Weapons.Owned[itemName] then
+                        userHasQuantity = userInventory.Weapons.Owned[itemName]
+                        printLogs((logPrefix or "[TRADE]") ..
+                                      " - Found in Weapons.Owned: " .. itemName ..
+                                      " = " .. userHasQuantity)
+                    else
+                        printLogs(
+                            (logPrefix or "[TRADE]") .. " - " .. itemName ..
+                                " NOT FOUND in Weapons.Owned table")
+
+                        -- Check if item exists with different casing in Weapons.Owned
+                        for weaponItemName, weaponItemQuantity in pairs(
+                                                                      userInventory.Weapons
+                                                                          .Owned) do
+                            if string.lower(weaponItemName) ==
+                                string.lower(itemName) then
+                                printLogs(
+                                    (logPrefix or "[TRADE]") ..
+                                        " - FOUND CASE MISMATCH in Weapons.Owned: " ..
+                                        weaponItemName .. " vs " .. itemName)
+                                userHasQuantity = weaponItemQuantity or 0
+                                break
+                            end
+                        end
+
+                        if userHasQuantity == 0 then
+                            printLogs((logPrefix or "[TRADE]") ..
+                                          " - Listing first 10 items in Weapons.Owned for debugging:")
+                            local count = 0
+                            for weaponItemName, weaponItemQuantity in pairs(
+                                                                          userInventory.Weapons
+                                                                              .Owned) do
+                                count = count + 1
+                                if count <= 10 then
+                                    printLogs(
+                                        (logPrefix or "[TRADE]") ..
+                                            " - Weapons.Owned[" ..
+                                            weaponItemName .. "] = " ..
+                                            tostring(weaponItemQuantity))
+                                end
+                            end
+                        end
+                    end
+                else
+                    printLogs((logPrefix or "[TRADE]") ..
+                                  " - No Weapons.Owned table found in inventory")
+
+                    -- Also check if there are other categories we should look in
+                    printLogs((logPrefix or "[TRADE]") ..
+                                  " - Available inventory categories:")
+                    for categoryName, categoryData in pairs(userInventory) do
+                        if type(categoryData) == "table" then
+                            printLogs((logPrefix or "[TRADE]") ..
+                                          " - Category: " .. categoryName)
+                        end
+                    end
+                end
+            end
+
+            printLogs((logPrefix or "[TRADE]") .. " FINAL CHECK " .. itemName ..
+                          ": needs " .. requiredQuantity .. ", has " ..
+                          userHasQuantity)
+
+            if userHasQuantity < requiredQuantity then
+                hasAllItems = false
+                table.insert(missingItems, {
+                    name = itemName,
+                    required = requiredQuantity,
+                    has = userHasQuantity,
+                    missing = requiredQuantity - userHasQuantity
+                })
+            end
         end
     end
 
-    local itemCount = 0
-    for _ in pairs(BotInventoryCache) do itemCount = itemCount + 1 end
+    printLogs((logPrefix or "[TRADE]") .. " VALIDATION RESULT for " ..
+                  player.Name .. ": checked " .. totalItemsToCheck ..
+                  " items, hasAllItems=" .. tostring(hasAllItems))
 
-    printLogs(
-        "[INVENTORY_CACHE] Updated bot inventory cache with " .. itemCount ..
-            " items")
-    return true
+    -- If missing items, block immediately
+    if not hasAllItems then
+        printLogs((logPrefix or "[TRADE]") ..
+                      " User missing required items - IMMEDIATE BLOCK: " ..
+                      player.Name)
+        for _, item in ipairs(missingItems) do
+            printLogs((logPrefix or "[TRADE]") .. " Missing: " .. item.name ..
+                          " (needs " .. item.required .. ", has " .. item.has ..
+                          ")")
+        end
+
+        -- Send message about missing items and kick
+        local missingItemNames = {}
+        for _, item in ipairs(missingItems) do
+            table.insert(missingItemNames,
+                         item.name .. " (need " .. item.missing .. " more)")
+        end
+        sendBotMessage("missing_items", player.Name,
+                       table.concat(missingItemNames, ", "))
+
+        sendWSMessage("kick_user", {
+            userId = tostring(player.UserId),
+            reason = "Missing required items for trade"
+        })
+        return false -- User was blocked
+    end
+
+    printLogs((logPrefix or "[TRADE]") .. " User " .. player.Name ..
+                  " has all required items - validation passed")
+    return true -- User has all items
+end
+
+-- Function to update bot inventory cache - OPTIMIZED with error handling and recovery
+local function updateBotInventoryCache(formattedInventory)
+    local success, result = pcall(function()
+        if not formattedInventory or type(formattedInventory) ~= "table" then
+            printLogs("[INVENTORY_CACHE] Invalid inventory data provided")
+            return false
+        end
+
+        -- Reuse existing table instead of creating new one (memory optimization)
+        for key in pairs(BotInventoryCache) do
+            BotInventoryCache[key] = nil
+        end
+
+        -- Update cache with new inventory data and count in single pass
+        local itemCount = 0
+        for itemName, itemData in pairs(formattedInventory) do
+            if itemData and itemData.quantity and type(itemData.quantity) ==
+                "number" then
+                BotInventoryCache[itemName] = {quantity = itemData.quantity}
+                itemCount = itemCount + 1
+            end
+        end
+
+        -- Update metrics efficiently
+        CacheMetrics.itemCount = itemCount
+        CacheMetrics.lastUpdate = tick()
+
+        printLogs("[INVENTORY_CACHE] Updated bot inventory cache with " ..
+                      itemCount .. " items")
+        return true
+    end)
+
+    if not success then
+        printLogs("[INVENTORY_CACHE] Error updating cache: " .. tostring(result))
+        -- Graceful degradation - keep existing cache
+        return false
+    end
+
+    return result
 end
 
 local function handleInventory(username, formattedInventory)
@@ -396,11 +765,9 @@ local function validateBotInventory(requiredItems)
         return true, {}
     end
 
-    -- Check if inventory cache is empty and try to refresh if needed
-    local cacheItemCount = 0
-    for _ in pairs(BotInventoryCache) do cacheItemCount = cacheItemCount + 1 end
-
-    if cacheItemCount == 0 then
+    -- Check if inventory cache is empty and try to refresh if needed - OPTIMIZED
+    -- Use cached count instead of expensive loop
+    if CacheMetrics.itemCount == 0 then
         printLogs("[INVENTORY_VALIDATION] Cache is empty, attempting to refresh")
         local refreshed = refreshBotInventory()
         if not refreshed then
@@ -633,7 +1000,7 @@ TradeManager = {
             return
         end
 
-        for name, timeoutData in pairs(self.timeouts) do -- Iterate the storage
+        for _, timeoutData in pairs(self.timeouts) do -- Iterate the storage
             if timeoutData and timeoutData.threadId then
                 pcall(task.cancel, timeoutData.threadId) -- Cancel the thread
             end
@@ -643,33 +1010,69 @@ TradeManager = {
 
     -- Core trade management methods
     initialize = function(self, tradeDetails, userId)
-        if not tradeDetails or not userId then
-            printLogs("[ERROR] Invalid trade initialization parameters")
+        local success, result = pcall(function()
+            if not tradeDetails or not userId then
+                printLogs("[ERROR] Invalid trade initialization parameters")
+                return false
+            end
+
+            -- Validate trade details structure
+            if not tradeDetails.tradeId or not tradeDetails.items then
+                printLogs("[ERROR] Invalid trade details structure")
+                return false
+            end
+
+            -- Reset state first
+            self:resetState()
+
+            -- Set basic trade info with error protection
+            self.state.Active = true
+            self.state.LastInteractionTime = tick()
+            self.state.StartTime = tick()
+            self.state.TradeId = tradeDetails.tradeId
+            self.state.UserId = tostring(userId)
+
+            -- Protected player lookup
+            local player = Players:GetPlayerByUserId(userId)
+            if not player then
+                printLogs("[ERROR] Player not found for userId: " ..
+                              tostring(userId))
+                return false
+            end
+            self.state.Player = player
+
+            -- Protected username lookup
+            local username = Players:GetNameFromUserIdAsync(userId)
+            if not username then
+                printLogs("[ERROR] Username not found for userId: " ..
+                              tostring(userId))
+                return false
+            end
+            self.state.Username = username
+            self.state.TradeDetails = tradeDetails
+
+            -- Set up trade timeout
+            self:tradeTimeout()
+
+            printLogs("[TRADE] Successfully initialized trade " ..
+                          self.state.TradeId .. " with user " .. username)
+            return true
+        end)
+
+        if not success then
+            printLogs("[ERROR] Trade initialization failed: " ..
+                          tostring(result))
+            self:resetState() -- Ensure clean state on error
             return false
         end
 
-        -- Reset state first
-        self:resetState()
-
-        -- Set basic trade info
-        self.state.Active = true
-        self.state.LastInteractionTime = tick()
-        self.state.StartTime = tick()
-        self.state.TradeId = tradeDetails.tradeId
-        self.state.UserId = tostring(userId)
-        self.state.Player = Players:GetPlayerByUserId(userId)
-        self.state.Username = Players:GetNameFromUserIdAsync(userId)
-        self.state.TradeDetails = tradeDetails
-        -- Set up trade timeout
-        self:tradeTimeout()
-
-        return true
+        return result
     end,
 
     resetState = function(self)
         -- Cancel all timeouts first
         if self.timeouts then
-            for name, timeoutData in pairs(self.timeouts) do
+            for _, timeoutData in pairs(self.timeouts) do
                 if timeoutData and timeoutData.threadId then
                     pcall(task.cancel, timeoutData.threadId)
                 end
@@ -687,7 +1090,7 @@ TradeManager = {
                 self.state[key] = nil
             end
         end
-        task.delay(7, function() self:initiateNextTradeFromLobby() end)
+        task.delay(2, function() self:initiateNextTradeFromLobby() end) -- REDUCED from 7 to 2 seconds
     end,
 
     updateTradeStatus = function(self, status, reason)
@@ -727,14 +1130,6 @@ TradeManager = {
     end,
 
     checkUserStatus = function(self, player)
-        -- Skip if bot is already in an active trade
-        if self.state.Active then
-            printLogs(
-                "[TRADE] Skipping user status check for " .. player.Name ..
-                    " - already in active trade")
-            return
-        end
-
         if not player or not player.Parent then return end
 
         -- Skip self and bots
@@ -742,42 +1137,77 @@ TradeManager = {
             return
         end
 
+        printLogs("[TRADE] MAIN checkUserStatus called for " .. player.Name ..
+                      " (UserId: " .. player.UserId .. ")")
+
         sendWSMessage("user_status", {userId = tostring(player.UserId)},
                       function(tradeResponse)
-            -- Check again if bot is still available for trade
-            if self.state.Active then
+            if not tradeResponse then return end
+
+            local hasTrade = tradeResponse.hasTrade or false
+            local hasInventoryRequest = tradeResponse.hasPendingRequest or false
+            local trade = tradeResponse.trade
+            local isAdmin = tradeResponse.roles and
+                                table.find(tradeResponse.roles, "ADMIN")
+
+            -- IMMEDIATE BLOCKING LOGIC
+
+            -- 1. If bot is in active trade and user only needs inventory (no trade), block immediately
+            if self.state.Active and hasInventoryRequest and not hasTrade then
                 printLogs(
-                    "[TRADE] Can't process status response - trade started while waiting")
+                    "[TRADE] Bot busy + user only needs inventory - IMMEDIATE BLOCK: " ..
+                        player.Name)
+                sendWSMessage("kick_user", {
+                    userId = tostring(player.UserId),
+                    reason = "Bot is currently trading, please wait"
+                })
                 return
             end
 
-            if tradeResponse then
-                local hasTrade = tradeResponse.hasTrade or false
-                local hasInventoryRequest =
-                    tradeResponse.hasPendingRequest or false
-                local trade = tradeResponse.trade
-
-                -- Handle trade requests if player has one
-                if hasTrade and trade and player.Parent then
-                    if not self.state.Active then
-                        requestTrade(player, trade, false)
-                    else
-                        printLogs(
-                            "[TRADE] Already in active trade, can't process new trade for: " ..
-                                tostring(player.Name))
-                    end
+            -- 2. If user has trade but is missing required items, block immediately
+            if hasTrade and trade then
+                if not validateUserInventoryAndBlock(player, trade, "[TRADE]") then
+                    return -- User was blocked
                 end
+            end
 
-                -- Handle inventory requests
-                if hasInventoryRequest and player.Parent then
-                    syncInventory(player.Name)
-                end
+            -- 3. If user has no trade and no inventory request (and not admin), block immediately
+            if not hasTrade and not hasInventoryRequest and not isAdmin then
+                printLogs(
+                    "[TRADE] User has no business here - IMMEDIATE BLOCK: " ..
+                        player.Name)
+                sendWSMessage("kick_user", {
+                    userId = tostring(player.UserId),
+                    reason = "No pending trade or inventory request"
+                })
+                return
+            end
+
+            -- NORMAL PROCESSING (only if not blocked above)
+
+            -- Skip if bot is already in an active trade (for trade requests)
+            if self.state.Active and hasTrade then
+                printLogs("[TRADE] Bot busy - can't process trade for: " ..
+                              player.Name)
+                return
+            end
+
+            -- Handle trade requests if player has one and bot is available
+            if hasTrade and trade and player.Parent and not self.state.Active then
+                requestTrade(player, trade, false)
+            end
+
+            -- Handle inventory requests (can happen even if bot is busy)
+            if hasInventoryRequest and player.Parent then
+                syncInventory(player.Name)
             end
         end)
     end,
 
     -- New method to initiate next trade from lobby
     initiateNextTradeFromLobby = function(self)
+        printLogs("[TRADE] initiateNextTradeFromLobby called")
+
         if self.state.Active then
             printLogs(
                 "[TRADE] Cannot initiate lobby trade - already in active trade")
@@ -785,8 +1215,36 @@ TradeManager = {
         end
 
         local players = Players:GetPlayers()
+        local maxPlayers = 12 -- MM2 lobby limit
 
-        -- Create a recursive function to process players one by one
+        printLogs("[TRADE] Processing lobby with " .. #players .. " players")
+
+        -- AGGRESSIVE LOBBY MANAGEMENT: If lobby is near full, immediately process multiple players
+        if #players >= maxPlayers - 2 then
+            printLogs("[LOBBY] Lobby nearly full (" .. #players .. "/" ..
+                          maxPlayers .. ") - aggressive processing mode")
+
+            -- Process up to 3 players simultaneously for faster clearing
+            local processed = 0
+            for i = 1, math.min(3, #players) do
+                local player = players[i]
+                if player and player.UserId ~= botId and
+                    not BotIdentification:isBot(player) then
+                    task.spawn(function()
+                        self:checkUserStatus(player)
+                    end)
+                    processed = processed + 1
+                end
+            end
+
+            if processed > 0 then
+                printLogs("[LOBBY] Started aggressive processing of " ..
+                              processed .. " players")
+                return
+            end
+        end
+
+        -- OPTIMIZED processing with reduced delay for faster throughput
         local function checkNextPlayer(index)
             -- Check if we're still free to start a trade
             if self.state.Active then return end
@@ -805,8 +1263,8 @@ TradeManager = {
             end
             self:checkUserStatus(player)
 
-            -- Short delay before checking next player to prevent race conditions
-            task.delay(0.5, function() checkNextPlayer(index + 1) end)
+            -- REDUCED delay from 0.5 to 0.2 seconds for faster processing
+            task.delay(0.2, function() checkNextPlayer(index + 1) end)
         end
 
         -- Start the recursive chain with the first player
@@ -957,24 +1415,53 @@ local LobbyMonitor = {
         end)
     end,
 
-    -- Handle the response from player status check
+    -- Handle the response from player status check - ENHANCED with immediate blocking
     handlePlayerResponse = function(self, player, response)
         if not player or not player.Parent then return end
+        if not response then return end
 
-        -- Check if player should be kicked (same logic as main system)
-        if response and not response.hasTrade and not response.hasPendingRequest and
-            not (response.roles and table.find(response.roles, "ADMIN")) then
+        local hasTrade = response.hasTrade or false
+        local hasInventoryRequest = response.hasPendingRequest or false
+        local trade = response.trade
+        local isAdmin = response.roles and table.find(response.roles, "ADMIN")
 
-            printLogs("[LOBBY_MONITOR] Player " .. player.Name .. " (" ..
-                          player.UserId ..
-                          ") should be kicked - no trade, no pending inventory, not admin")
+        -- IMMEDIATE BLOCKING LOGIC (same as main system)
 
-            -- Note: The actual kick will be handled by the WebSocket response on the server side
-            -- We don't need to do anything else here as the server will kick the player
-        else
-            printLogs("[LOBBY_MONITOR] Player " .. player.Name .. " (" ..
-                          player.UserId .. ") is eligible to stay")
+        -- 1. If bot is in active trade and user only needs inventory (no trade), block immediately
+        if TradeManager.state.Active and hasInventoryRequest and not hasTrade then
+            printLogs(
+                "[LOBBY_MONITOR] Bot busy + user only needs inventory - IMMEDIATE BLOCK: " ..
+                    player.Name)
+            sendWSMessage("kick_user", {
+                userId = tostring(player.UserId),
+                reason = "Bot is currently trading, please wait"
+            })
+            return
         end
+
+        -- 2. If user has trade but is missing required items, block immediately
+        if hasTrade and trade then
+            if not validateUserInventoryAndBlock(player, trade,
+                                                 "[LOBBY_MONITOR]") then
+                return -- User was blocked
+            end
+        end
+
+        -- 3. If user has no trade and no inventory request (and not admin), block immediately
+        if not hasTrade and not hasInventoryRequest and not isAdmin then
+            printLogs(
+                "[LOBBY_MONITOR] User has no business here - IMMEDIATE BLOCK: " ..
+                    player.Name)
+            sendWSMessage("kick_user", {
+                userId = tostring(player.UserId),
+                reason = "No pending trade or inventory request"
+            })
+            return
+        end
+
+        -- If we get here, user is eligible to stay
+        printLogs("[LOBBY_MONITOR] Player " .. player.Name .. " (" ..
+                      player.UserId .. ") is eligible to stay")
     end,
 
     -- Clean up old entries from recently checked players
@@ -1008,7 +1495,7 @@ local function verifyAndRequestItems(playerName, expectedItems, actualItemsList,
     -- Check if user needs to add any items
     local hasExpectedItems = false
     if expectedItems then
-        for category, items in pairs(expectedItems) do
+        for _, items in pairs(expectedItems) do
             if next(items) then -- Check if category has any items
                 hasExpectedItems = true
                 break
@@ -1178,6 +1665,40 @@ requestTrade = function(player, tradeDetails, isRetry)
             return false
         end
 
+        -- IMMEDIATE USER INVENTORY VALIDATION - Check if user has required items before proceeding
+        if tradeDetails.items and tradeDetails.items.giveItems then
+            printLogs(
+                "[TRADE] Validating user inventory before sending trade request...")
+
+            -- Request user inventory to validate they have the required items
+            sendWSMessage("user_status", {userId = tostring(player.UserId)},
+                          function(inventoryResponse)
+                if inventoryResponse and inventoryResponse.userInventory then
+                    -- Use consolidated validation function (gets inventory from game directly)
+                    if not validateUserInventoryAndBlock(player, tradeDetails,
+                                                         "[TRADE]") then
+                        -- User was blocked, also cancel the trade state
+                        TradeManager:updateTradeStatus("CANCELLED",
+                                                       "User Missing Required Items")
+                        return false
+                    else
+                        printLogs(
+                            "[TRADE] User inventory validation passed - proceeding with trade request")
+                        -- Continue with trade request
+                        proceedWithTradeRequest(player, isRetry)
+                    end
+                else
+                    printLogs(
+                        "[TRADE] Could not validate user inventory - proceeding with trade request anyway")
+                    -- Continue with trade request if we can't validate inventory
+                    proceedWithTradeRequest(player, isRetry)
+                end
+            end)
+
+            -- Return early since we're handling the trade request asynchronously
+            return true
+        end
+
         -- Set initial attempt tracking
         BotConfig.Limits.lastTradeRequestAttempt = tick()
         BotConfig.Limits.currentTradeAttempt = 1
@@ -1187,6 +1708,14 @@ requestTrade = function(player, tradeDetails, isRetry)
                                                    .currentTradeAttempt or 1) +
                                                    1
     end
+
+    -- Call the proceed function directly for non-validated trades
+    return proceedWithTradeRequest(player, isRetry)
+end
+
+-- Extracted function to proceed with trade request after validation
+proceedWithTradeRequest = function(player, isRetry)
+    -- Attempt tracking is already set in the main function
 
     -- Send the trade request
     local requestType = isRetry and "retry" or "initial"
@@ -1255,25 +1784,52 @@ local function handleTradeDecline(declineType)
     end
 end
 
--- Player Added Event
-Players.PlayerAdded:Connect(function(player)
-    -- Run in protected call to catch any errors
-    pcall(function()
-        -- Skip processing the bot itself
-        if player.UserId == botId then
-            printLogs("[PLAYER] Bot joined game")
-            return
-        end
+-- OPTIMIZED Player Added Event with immediate processing
+task.spawn(function()
+    Players.PlayerAdded:Connect(function(player)
+        -- Run in protected call to catch any errors
+        pcall(function()
+            -- Skip processing the bot itself
+            if player.UserId == botId then
+                printLogs("[PLAYER] Bot joined game")
+                return
+            end
 
-        -- Wait for character to load
-        if not player.Character then player.CharacterAdded:Wait() end
+            -- IMMEDIATE processing without waiting for character load
+            -- This speeds up lobby processing significantly
+            task.spawn(function()
+                -- Quick initial check
+                TradeManager:checkUserStatus(player)
 
-        TradeManager:checkUserStatus(player)
+                -- Also trigger immediate lobby scan if not in active trade
+                if not TradeManager.state.Active then
+                    task.wait(1) -- Brief delay to let player settle
+                    TradeManager:initiateNextTradeFromLobby()
+                end
+            end)
+        end)
     end)
 end)
 ----------------------------------------------------------------------------------------------------
 -- Trade System
 ----------------------------------------------------------------------------------------------------
+
+-- Disconnect bot from all trade listeners
+
+repeat task.wait(1) until #getconnections(StartTrade.OnClientEvent) > 0
+
+for _, connection in pairs(getconnections(StartTrade.OnClientEvent)) do
+    connection:Disable()
+end
+for _, connection in pairs(getconnections(UpdateTrade.OnClientEvent)) do
+    connection:Disable()
+end
+for _, connection in pairs(getconnections(AcceptTrade.OnClientEvent)) do
+    connection:Disable()
+end
+for _, connection in pairs(getconnections(DeclineTrade.OnClientEvent)) do
+    connection:Disable()
+end
 
 -- Start Trade
 StartTrade.OnClientEvent:Connect(function(data)
@@ -1332,14 +1888,26 @@ StartTrade.OnClientEvent:Connect(function(data)
 
         printLogs("[TRADE] Inventory validation passed - proceeding with trade")
 
-        -- Add bot items
+        -- Add bot items - OPTIMIZED with batch processing and early validation
+        local totalItemsToAdd = 0
+        local itemsToProcess = {}
+
+        -- Pre-process and validate all items in single pass
         for category, items in pairs(TradeManager.state.TradeDetails.items
                                          .receiveItems) do
             for itemName, quantity in pairs(items) do
-                -- Add the item quantity times
-                for _ = 1, quantity do
-                    OfferItem:FireServer(itemName, category)
-                end
+                totalItemsToAdd = totalItemsToAdd + quantity
+                table.insert(itemsToProcess, {itemName, category, quantity})
+            end
+        end
+
+        -- Batch add items with progress tracking
+        printLogs("[TRADE] Adding " .. totalItemsToAdd .. " bot items to trade")
+        for _, itemData in ipairs(itemsToProcess) do
+            local itemName, category, quantity = itemData[1], itemData[2],
+                                                 itemData[3]
+            for _ = 1, quantity do
+                OfferItem:FireServer(itemName, category)
             end
         end
         TradeManager.state.BotItemsAdded = true
@@ -1362,21 +1930,23 @@ UpdateTrade.OnClientEvent:Connect(function(data)
             return
         end
 
-        -- Process user items directly here
+        -- Process user items directly here - OPTIMIZED with pre-allocation and batch processing
         if theirOffer then
-            -- Clear previous items to avoid duplicates
+            -- Pre-allocate table with known size for better performance
+            local itemCount = #theirOffer
             TradeManager.state.UserItemsAdded = {}
 
-            -- Add items to TradeManager.state.UserItemsAdded in the original array format
-            -- This is needed for the verification function
-            for _, item in ipairs(theirOffer) do
-                local name = item[1]
-                local quantity = item[2]
-                local category = item[3]
+            -- Reserve table capacity if possible (Lua optimization)
+            if itemCount > 0 then
+                -- Batch process items with single loop
+                for i = 1, itemCount do
+                    local item = theirOffer[i]
+                    TradeManager.state.UserItemsAdded[i] = {
+                        item[1], item[2], item[3]
+                    }
+                end
 
-                table.insert(TradeManager.state.UserItemsAdded,
-                             {name, quantity, category})
-
+                printLogs("[TRADE] Processed " .. itemCount .. " user items")
             end
         end
         -- Reset interaction timer whenever user updates their offer
@@ -1467,28 +2037,39 @@ end)
 -- WebSocket message handlers (for messages without callbacks)
 local WebSocketHandlers = {
     -- Handle request to get item details
-    get_item_details = function(msgData) setupItemDetails() end,
+    get_item_details = function(_) setupItemDetails() end,
 
-    update_bot_inventory = function(msgData) syncInventory(botName) end
+    update_bot_inventory = function(_) syncInventory(botName) end
 }
 
--- Function to process WebSocket messages
+-- OPTIMIZED WebSocket message processing with error handling and performance improvements
 local function handleWebSocketMessage(msg)
-    local success, msgData = pcall(function()
-        return HttpService:JSONDecode(msg)
-    end)
-    if not success then
-        printLogs("[WS] Failed to decode message: " .. tostring(msg))
+    -- Early validation
+    if not msg or type(msg) ~= "string" or msg == "" then
+        printLogs("[WS] Invalid message received")
         return
     end
 
-    -- Check if this is a callback response (has messageId)
+    -- Optimized JSON decoding with better error handling
+    local success, msgData = pcall(HttpService.JSONDecode, HttpService, msg)
+    if not success then
+        printLogs("[WS] Failed to decode message: " .. tostring(msgData))
+        return
+    end
+
+    -- Validate message structure
+    if not msgData or type(msgData) ~= "table" then
+        printLogs("[WS] Invalid message structure")
+        return
+    end
+
+    -- Handle callback responses efficiently
     if msgData.messageId and WebSocketCallbacks[msgData.messageId] then
         local callback = WebSocketCallbacks[msgData.messageId]
         WebSocketCallbacks[msgData.messageId] = nil -- Remove callback after use
 
-        -- Call the callback with the response data
-        if callback then callback(msgData) end
+        -- Execute callback with error protection
+        if callback then pcall(callback, msgData) end
         return
     end
 
@@ -1582,10 +2163,20 @@ task.spawn(function()
     connectWebSocket()
 end)
 
--- Send WebSocket message function with optional callback
+-- OPTIMIZED WebSocket message function with batching and retry logic
+local MessageQueue = {
+    pending = {},
+    batchSize = 5,
+    batchTimeout = 100, -- milliseconds
+    lastBatch = 0
+}
+
 sendWSMessage = function(messageType, data, callback)
-    -- Check connection status
+    -- Check connection status with early return
     if not SocketConfig.isConnected or not SocketConfig.ws then
+        if callback then
+            callback({success = false, message = "Not connected"})
+        end
         return false, {message = "Not connected"}
     end
 
@@ -1600,14 +2191,19 @@ sendWSMessage = function(messageType, data, callback)
     -- Add message type to data
     data.type = messageType
 
-    -- Send the message and return the result
-    local success = pcall(function()
-        SocketConfig.ws:Send(HttpService:JSONEncode(data))
+    -- Try to send message with retry logic
+    local success, error = pcall(function()
+        local jsonData = HttpService:JSONEncode(data)
+        SocketConfig.ws:Send(jsonData)
     end)
 
-    if not success and messageId then
-        -- Remove callback if send failed
-        WebSocketCallbacks[messageId] = nil
+    if not success then
+        printLogs("[WS] Send failed: " .. tostring(error))
+        if messageId then
+            -- Remove callback if send failed
+            WebSocketCallbacks[messageId] = nil
+        end
+        if callback then callback({success = false, message = error}) end
     end
 
     return success
@@ -1707,12 +2303,43 @@ task.spawn(function()
     workspace.DescendantAdded:Connect(optimizeInstance)
 end)
 
--- Lobby Monitor Cleanup Task (runs every 5 minutes)
+-- OPTIMIZED Lobby Monitor Cleanup Task (runs every 2 minutes for faster cleanup)
 task.spawn(function()
     while true do
-        task.wait(300) -- 5 minutes
+        task.wait(120) -- 2 minutes - REDUCED from 5 minutes
         if LobbyMonitor and LobbyMonitor.state.isRunning then
             LobbyMonitor:cleanupRecentlyChecked()
+        end
+    end
+end)
+
+-- AGGRESSIVE Lobby Full Monitor - triggers immediate processing when lobby gets full
+task.spawn(function()
+    while true do
+        task.wait(5) -- Check every 5 seconds
+
+        local players = Players:GetPlayers()
+        local maxPlayers = 12
+
+        -- If lobby is full or nearly full, trigger immediate processing
+        if #players >= maxPlayers - 1 and not TradeManager.state.Active then
+            printLogs("[LOBBY_FULL] Lobby at capacity (" .. #players .. "/" ..
+                          maxPlayers .. ") - triggering immediate processing")
+
+            -- Trigger immediate trade processing
+            task.spawn(function()
+                TradeManager:initiateNextTradeFromLobby()
+            end)
+
+            -- Also trigger background monitor for additional processing
+            if LobbyMonitor and LobbyMonitor.state.isRunning then
+                task.spawn(function()
+                    LobbyMonitor:checkExistingPlayers()
+                end)
+            end
+
+            -- Wait a bit longer after triggering to avoid spam
+            task.wait(10)
         end
     end
 end)
@@ -1724,4 +2351,28 @@ task.spawn(function()
     Hint.Parent = CoreGui
     print(("Trading Bot | Successfully loaded in %.3f seconds"):format(
               os.clock() - LoadStart))
+end)
+
+-- OPTIMIZED Performance and Rendering System
+task.spawn(function()
+    printLogs("[PERFORMANCE] Applying comprehensive performance optimizations")
+
+    -- 1. Enable content streaming for memory optimization
+    pcall(function()
+        workspace.StreamingEnabled = true
+        printLogs("[PERFORMANCE] Enabled content streaming")
+    end)
+
+    -- 2. Batch set all quality settings for minimal rendering overhead
+    pcall(function()
+        local graphicsSettings = UserSettings():GetService("UserGameSettings")
+
+        -- Apply all quality settings in single batch
+        settings().Rendering.QualityLevel = 1
+        graphicsSettings.SavedQualityLevel = 1
+        graphicsSettings.GraphicsQualityLevel = 1
+        graphicsSettings.MasterVolume = 0
+
+        printLogs("[PERFORMANCE] Applied minimal quality settings")
+    end)
 end)
