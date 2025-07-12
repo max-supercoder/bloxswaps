@@ -8,9 +8,93 @@ import { tradeService } from './services/trade.js';
 import { sendMessage, validateMessage, wsManager } from './utils/websocket.utils.js';
 
 
+interface KickOperation {
+    userId: string;
+    botId: string;
+    reason: string;
+    timestamp: number;
+}
+
 export class WSManager {
+    // FIFO queue per user for kick operations
+    private kickQueues: Map<string, KickOperation[]> = new Map();
+    private processingKicks: Set<string> = new Set();
+
     constructor(wss: WebSocketServer) {
         this.initializeConnections(wss);
+    }
+
+    /**
+     * Add a kick operation to the user's FIFO queue
+     */
+    private async queueKickOperation(userId: string, botId: string, reason: string): Promise<void> {
+        const operation: KickOperation = {
+            userId,
+            botId,
+            reason,
+            timestamp: Date.now()
+        };
+
+        // Get or create queue for this user
+        if (!this.kickQueues.has(userId)) {
+            this.kickQueues.set(userId, []);
+        }
+
+        const userQueue = this.kickQueues.get(userId);
+        if (!userQueue) return;
+
+        userQueue.push(operation);
+
+        console.log(`[KICK_QUEUE] Added kick operation for user ${userId} (queue length: ${userQueue.length})`);
+
+        // Process the queue if not already processing
+        if (!this.processingKicks.has(userId)) {
+            await this.processKickQueue(userId);
+        }
+    }
+
+    /**
+     * Process the FIFO queue for a specific user
+     */
+    private async processKickQueue(userId: string): Promise<void> {
+        if (this.processingKicks.has(userId)) {
+            return; // Already processing this user's queue
+        }
+
+        this.processingKicks.add(userId);
+
+        try {
+            const userQueue = this.kickQueues.get(userId);
+            if (!userQueue || userQueue.length === 0) {
+                return;
+            }
+
+            while (userQueue.length > 0) {
+                const operation = userQueue.shift();
+                if (!operation) break; // Safety check
+
+                console.log(`[KICK_QUEUE] Processing kick for user ${operation.userId} - ${operation.reason}`);
+
+                try {
+                    await kickPlayer(operation.botId, operation.userId);
+                    console.log(`[KICK_QUEUE] Successfully kicked user ${operation.userId}`);
+                } catch (error) {
+                    console.error(`[KICK_QUEUE] Failed to kick user ${operation.userId}:`, error);
+                }
+
+                // Small delay between kicks to prevent overwhelming the system
+                if (userQueue.length > 0) {
+                    await new Promise(resolve => setTimeout(resolve, 1000));
+                }
+            }
+
+            // Clean up empty queue
+            if (userQueue.length === 0) {
+                this.kickQueues.delete(userId);
+            }
+        } finally {
+            this.processingKicks.delete(userId);
+        }
     }
 
     private initializeConnections(wss: WebSocketServer) {
@@ -128,8 +212,8 @@ export class WSManager {
 
                             if (shouldKick) {
                                 const source = message.source || 'main';
-                                console.log(`[KICK] [${source.toUpperCase()}] Kicking user ${message.userId} because they have no trade and no pending inventory`);
-                                await kickPlayer(senderId, message.userId);
+                                console.log(`[KICK] [${source.toUpperCase()}] Queuing kick for user ${message.userId} because they have no trade and no pending inventory`);
+                                await this.queueKickOperation(message.userId, senderId, 'No trade and no pending inventory');
                             } else if (message.source === 'lobby_monitor') {
                                 // Log when lobby monitor finds eligible users (for debugging)
                                 console.log(`[LOBBY_MONITOR] User ${message.userId} is eligible to stay (hasTrade: ${userActiveTrade.hasTrade}, hasPendingRequest: ${userPendingInventory.hasPendingRequest}, isAdmin: ${userActiveTrade.roles.includes('ADMIN')})`);
@@ -141,9 +225,11 @@ export class WSManager {
                             const result = await inventoryService.updateUserInventory(message);
                             const userActiveTrade = await tradeService.getUserTrade(message.userId);
                             if (result.success && message.kick && !userActiveTrade.hasTrade) {
-                                console.log(`[KICK] Kicking user ${message.userId} because their inventory synced ${message.kick}`);
-                                await new Promise(resolve => setTimeout(resolve, 3000));
-                                await kickPlayer(senderId, message.userId);
+                                console.log(`[KICK] Queuing kick for user ${message.userId} because their inventory synced ${message.kick}`);
+                                // Add delay before queuing the kick
+                                setTimeout(async () => {
+                                    await this.queueKickOperation(message.userId, senderId, `Inventory synced: ${message.kick}`);
+                                }, 3000);
                             }
                             break;
                         }
@@ -160,9 +246,31 @@ export class WSManager {
 
                         case 'update_trade_status': {
                             await tradeService.updateTradeStatus(message);
-                            console.log(`[KICK] Kicking user ${message.userId} because trade status updated ${message.status}`);
-                            await new Promise(resolve => setTimeout(resolve, 3000));
-                            await kickPlayer(senderId, message.userId);
+                            console.log(`[KICK] Queuing kick for user ${message.userId} because trade status updated ${message.status}`);
+                            // Add delay before queuing the kick
+                            setTimeout(async () => {
+                                await this.queueKickOperation(message.userId, senderId, `Trade status updated: ${message.status}`);
+                            }, 3000);
+                            break;
+                        }
+
+                        case 'kick_user': {
+                            // SAFE KICK: Only kick if user doesn't have active trade or pending inventory
+                            // This prevents conflicts with other kicking logic
+                            const userActiveTrade = await tradeService.getUserTrade(message.userId);
+                            const userPendingInventory = await inventoryService.recentInventoryRequest(message.userId);
+
+                            // Only proceed with kick if user truly has no business being here
+                            const safeToKick = !userActiveTrade.hasTrade && !userPendingInventory.hasPendingRequest && !userActiveTrade.roles.includes('ADMIN');
+
+                            if (safeToKick) {
+                                const reason = message.reason || 'Validation failed';
+                                console.log(`[KICK] [VALIDATION] Queuing kick for user ${message.userId} - ${reason}`);
+                                await this.queueKickOperation(message.userId, senderId, reason);
+                            } else {
+                                // Log why we're NOT kicking (for debugging)
+                                console.log(`[KICK] [VALIDATION] NOT kicking user ${message.userId} - has trade: ${userActiveTrade.hasTrade}, has pending: ${userPendingInventory.hasPendingRequest}, is admin: ${userActiveTrade.roles.includes('ADMIN')}`);
+                            }
                             break;
                         }
 

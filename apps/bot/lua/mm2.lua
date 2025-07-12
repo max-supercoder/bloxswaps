@@ -343,6 +343,21 @@ end
 local BotInventoryCache = {}
 local CacheMetrics = {itemCount = 0, lastUpdate = 0} -- Track cache stats efficiently
 
+-- Weapon data cache for display name conversion
+local weaponDataCache
+
+-- Function to get weapon data for display name conversion
+local function getWeaponData()
+    if not weaponDataCache then
+        local success, weaponModule = pcall(function()
+            local module = ReplicatedStorage.Database.Sync.Item
+            return module:IsA("ModuleScript") and require(module) or nil
+        end)
+        weaponDataCache = success and weaponModule or {}
+    end
+    return weaponDataCache
+end
+
 -- Function to get user inventory directly from game (like syncInventory) - WITH LOADING WAIT
 local function getUserInventoryFromGame(player, playerName)
     if not playerName then return nil end
@@ -588,11 +603,18 @@ local function validateUserInventoryAndBlock(player, trade, logPrefix)
                           ")")
         end
 
-        -- Send message about missing items and kick
+        -- Send message about missing items with display names (like trade accept validation)
+        local weaponData = getWeaponData()
         local missingItemNames = {}
         for _, item in ipairs(missingItems) do
-            table.insert(missingItemNames,
-                         item.name .. " (need " .. item.missing .. " more)")
+            -- Convert ingame name to display name using weapon data (same as trade accept validation)
+            local displayName = (weaponData[item.name] and
+                                    weaponData[item.name].ItemName) or item.name
+
+            local itemText = item.missing > 1 and
+                                 (displayName .. " (need " .. item.missing ..
+                                     " more)") or displayName
+            table.insert(missingItemNames, itemText)
         end
         sendBotMessage("missing_items", player.Name,
                        table.concat(missingItemNames, ", "))
@@ -847,17 +869,6 @@ local function notifyInventoryValidationFailure(missingItems, tradeId)
 
     printLogs("[INVENTORY_VALIDATION] Sent failure notification for trade " ..
                   (tradeId or "unknown"))
-end
-
-local function getWeaponData()
-    if not weaponDataCache then
-        local success, weaponModule = pcall(function()
-            local module = ReplicatedStorage.Database.Sync.Item
-            return module:IsA("ModuleScript") and require(module) or nil
-        end)
-        weaponDataCache = success and weaponModule or {}
-    end
-    return weaponDataCache
 end
 
 -- Item Details
