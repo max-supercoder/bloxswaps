@@ -18,7 +18,7 @@ export class TradeService {
   constructor(
     private prisma: PrismaService,
     private userService: UserService
-  ) { }
+  ) {}
 
   /**
    * Get the item details and most recent price for the given item ids
@@ -187,7 +187,7 @@ export class TradeService {
   private async hasOngoingTrade(userId: User['id']) {
     const trade = await this.prisma.trade.findFirst({
       where: {
-        userId: userId,
+        userId,
         status: TradeStatus.IN_PROGRESS,
         createdAt: {
           gt: subSeconds(new Date(), TRADE_VALIDITY_TIMEOUT),
@@ -340,7 +340,6 @@ export class TradeService {
         },
       });
     } catch (e) {
-      console.log({ e });
       throw new BadRequestException('Could not find trade');
     }
   }
