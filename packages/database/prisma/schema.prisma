@@ -62,6 +62,7 @@ model Trade {
   reason         String?         @map("reason") // The reason for the trade
   affiliateTrade AffiliateTrade?
 
+  @@index([userId, status, createdAt])
   @@map("trade")
 }
 
@@ -89,6 +90,7 @@ model Price {
   itemDetails   ItemDetails @relation(fields: [itemDetailsId], references: [id])
   tradeItems    TradeItem[]
 
+  @@index([itemDetailsId, createdAt(sort: Desc)])
   @@map("price")
 }
 
