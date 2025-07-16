@@ -2433,26 +2433,30 @@ end)
 -- AGGRESSIVE Lobby Full Monitor - triggers immediate processing when lobby gets full
 task.spawn(function()
     while true do
-        task.wait(5) -- Check every 5 seconds
+        task.wait(20) -- Check every 20 seconds
 
         local players = Players:GetPlayers()
         local maxPlayers = 12
 
         -- If lobby is full or nearly full, trigger immediate processing
-
-        -- Trigger immediate trade processing
-        task.spawn(function() TradeManager:initiateNextTradeFromLobby() end)
-
-        -- Also trigger background monitor for additional processing
-        -- if LobbyMonitor and LobbyMonitor.state.isRunning then
-        --     task.spawn(function()
-        --         LobbyMonitor:checkExistingPlayers()
-        --     end)
-        -- end
-
+        for _, player in ipairs(players) do
+            if player.UserId ~= botId and player.Parent ~= nil and
+                not player.Parent:IsA("Workspace") then
+                sendWSMessage("user_status", {userId = tostring(player.UserId)},
+                              function(tradeResponse)
+                    if tradeResponse and tradeResponse.success then
+                        if TradeManager.state.Active then
+                            sendBotMessage('bot_busy', player.Name)
+                        else
+                            sendBotMessage('trade_request', player.Name)
+                        end
+                    end
+                end)
+            end
+            task.wait(1)
+        end
     end
 end)
-
 -- Status indicator (non-blocking)
 task.spawn(function()
     local Hint = Instance.new("Hint")
