@@ -17,6 +17,7 @@ local DeclineRequest = Trade:WaitForChild("DeclineRequest")
 local SetRequestsEnabled = Trade:WaitForChild("SetRequestsEnabled")
 -- Trade
 local AcceptTrade = Trade:WaitForChild("AcceptTrade")
+local AcceptRequest = Trade:WaitForChild("AcceptRequest")
 local DeclineTrade = Trade:WaitForChild("DeclineTrade")
 local UpdateTrade = Trade:WaitForChild("UpdateTrade")
 local OfferItem = Trade:WaitForChild("OfferItem")
@@ -71,8 +72,8 @@ local BotConfig = {
     -- Trade Limits
     Limits = {
         -- Time limits
-        TimeToInteract = 30, -- How long (seconds) a user has to add an item before the trade cancels
-        MaxTradeDuration = 90, -- Maximum time (seconds) for a trade to complete
+        TimeToInteract = 120, -- How long (seconds) a user has to add an item before the trade cancels
+        MaxTradeDuration = 120, -- Maximum time (seconds) for a trade to complete
         TimeToAccept = 15, -- How long (seconds) a user has to accept the trade AFTER the bot adds and user items are verified
 
         -- Request limits
@@ -99,7 +100,6 @@ local HighPing = 0
 
 local lastLogTime = {}
 local printLogs = function(message)
-
     -- Prevent duplicate logs within 5 seconds
     local messageHash = message
     local currentTime = tick()
@@ -278,10 +278,11 @@ local function sendBotMessage(messageType, playerName, extraData)
         trade_cancelled = "Hi %s | your trade has been cancelled",
         extra_items = "Hi %s | Please only add the exact items requested in the trade.",
         level_requirement = "Hi %s | Please level up to 10 unlock trade",
-        trade_request = "Hi %s | Please accept my trade request",
+        trade_request = "Hi %s | Please send me a trade request",
         thank_you = "Hi %s | Thanks you for using BloxSwaps!",
         items_needed = "Hi %s | Items needed: %s",
-        missing_items = "Hi %s | You don't have the required items: %s"
+        missing_items = "Hi %s | You don't have the required items: %s",
+        bot_busy = "Hi %s | I'm busy with another trade, please send me a trade request in a few minutes"
     }
 
     -- Get template for the message type
@@ -1004,7 +1005,6 @@ TradeManager = {
     tradeTimeout = function(self)
         self:createTimeout("tradeTimeout", BotConfig.Limits.MaxTradeDuration,
                            function()
-
             if TradeManager.state.Active and not TradeManager.state.Completed then
                 printLogs("[TRADE] Trade timed out after " ..
                               BotConfig.Limits.MaxTradeDuration .. " seconds")
@@ -1022,7 +1022,6 @@ TradeManager = {
     interactionTimeout = function(self) -- self is TradeManager.timeouts
         self:createTimeout("interactionTimeout",
                            BotConfig.Limits.TimeToInteract, function()
-
             if TradeManager.state.Active and TradeManager.state.BotItemsAdded and
                 not TradeManager.state.ValidationPassed and
                 not TradeManager.state.Completed and
@@ -1030,6 +1029,7 @@ TradeManager = {
                 printLogs("[TRADE] Interaction timed out after " ..
                               BotConfig.Limits.TimeToInteract .. " seconds")
                 if TradeManager.updateTradeStatus then
+                    print("Updating trade status to CANCELLED")
                     TradeManager:updateTradeStatus("CANCELLED",
                                                    "Interaction Timeout")
                 else
@@ -1142,7 +1142,10 @@ TradeManager = {
     updateTradeStatus = function(self, status, reason)
         -- Prevent double finalization attempts
         if (status == "CANCELLED" and self.state.Cancelling) or
-            (status == "COMPLETED" and self.state.Completed) then return end
+            (status == "COMPLETED" and self.state.Completed) then
+            warn("Preventing double finalization")
+            return
+        end
 
         -- Set appropriate state flags
         if status == "CANCELLED" then
@@ -1159,7 +1162,6 @@ TradeManager = {
             if not self.state.Active then return end
             self.state.Completed = true
             printLogs("[TRADE] Completing trade with " .. self.state.UserId)
-
         else
             printLogs("[ERROR] Invalid trade status: " .. tostring(status))
             return
@@ -1210,6 +1212,7 @@ TradeManager = {
 
             -- 1. If bot is in active trade and user only needs inventory (no trade), block immediately
             if self.state.Active and hasInventoryRequest and not hasTrade then
+                syncInventory(player.Name)
                 printLogs(
                     "[TRADE] Bot busy + user only needs inventory - IMMEDIATE BLOCK: " ..
                         player.Name)
@@ -1218,13 +1221,6 @@ TradeManager = {
                     reason = "Bot is currently trading, please wait"
                 })
                 return
-            end
-
-            -- 2. If user has trade but is missing required items, block immediately
-            if hasTrade and trade then
-                if not validateUserInventoryAndBlock(player, trade, "[TRADE]") then
-                    return -- User was blocked
-                end
             end
 
             -- 3. If user has no trade and no inventory request (and not admin), block immediately
@@ -1245,11 +1241,14 @@ TradeManager = {
             if self.state.Active and hasTrade then
                 printLogs("[TRADE] Bot busy - can't process trade for: " ..
                               player.Name)
+                sendBotMessage("bot_busy", player.Name)
                 return
             end
 
             -- Handle trade requests if player has one and bot is available
             if hasTrade and trade and player.Parent and not self.state.Active then
+                print("Current trade status: " .. self.state.Active)
+                sendBotMessage("trade_request", player.Name)
                 requestTrade(player, trade, false)
             end
 
@@ -1347,16 +1346,16 @@ local LobbyMonitor = {
     -- Initialize the lobby monitor
     initialize = function(self)
         if self.state.isRunning then
-            printLogs("[LOBBY_MONITOR] Already running")
+            -- printLogs("[LOBBY_MONITOR] Already running")
             return
         end
 
         self.state.isRunning = true
         self.state.lastCheckTime = tick()
-        printLogs("[LOBBY_MONITOR] Background lobby monitoring started")
+        -- printLogs("[LOBBY_MONITOR] Background lobby monitoring started")
 
         -- Start the main monitoring loop
-        task.spawn(function() self:monitoringLoop() end)
+        -- task.spawn(function() self:monitoringLoop() end)
     end,
 
     -- Main monitoring loop (runs independently)
@@ -1504,14 +1503,6 @@ local LobbyMonitor = {
             return
         end
 
-        -- 2. If user has trade but is missing required items, block immediately
-        if hasTrade and trade then
-            if not validateUserInventoryAndBlock(player, trade,
-                                                 "[LOBBY_MONITOR]") then
-                return -- User was blocked
-            end
-        end
-
         -- 3. If user has no trade and no inventory request (and not admin), block immediately
         if not hasTrade and not hasInventoryRequest and not isAdmin then
             printLogs(
@@ -1638,6 +1629,8 @@ local function verifyAndRequestItems(playerName, expectedItems, actualItemsList,
 
         for _, item in ipairs(actualItemsList) do
             local normalizedName = normalizeItemName(item[1])
+            print("Normalized name: " .. normalizedName)
+            print("Item: " .. HttpService:JSONEncode(item))
             local key = item[3] .. ":" .. normalizedName
             local qty = item[2]
             actualLookup[key] = (actualLookup[key] or 0) + qty
@@ -1688,15 +1681,10 @@ local function verifyAndRequestItems(playerName, expectedItems, actualItemsList,
     end
 end
 
--- Single function to handle all trade request scenarios (initial + retries)
+-- Function to prepare for incoming trade (no longer sends requests)
 requestTrade = function(player, tradeDetails, isRetry)
     -- For initial requests, do full validation and setup
     if not isRetry then
-        -- Skip if already in an active trade
-        if TradeManager.state.Active then
-            printLogs("[TRADE] Cannot initiate trade - already in active trade")
-            return false
-        end
 
         -- Check if player is level 10 or above and prestige 1 or above
         if player:GetAttribute("Level") < 10 and player:GetAttribute("Prestige") ==
@@ -1704,6 +1692,12 @@ requestTrade = function(player, tradeDetails, isRetry)
             sendBotMessage("level_requirement", player.Name)
             TradeManager:updateTradeStatus("CANCELLED",
                                            "Player is less than level 10")
+            return false
+        end
+        -- Skip if already in an active trade
+        if TradeManager.state.Active then
+            printLogs("[TRADE] Cannot initiate trade - already in active trade")
+            sendBotMessage("bot_busy", player.Name)
             return false
         end
 
@@ -1719,6 +1713,7 @@ requestTrade = function(player, tradeDetails, isRetry)
                         clientLoadConnection:Disconnect()
                         clientLoadConnection = nil
                     end
+                    sendBotMessage("trade_request", player.Name)
                     requestTrade(player, tradeDetails, false)
                 end
             end)
@@ -1731,45 +1726,24 @@ requestTrade = function(player, tradeDetails, isRetry)
         end
 
         -- Skip redundant validation - user was already validated when they joined
-        -- Proceed directly with trade request since validation already passed
-        -- Skip redundant validation - user was already validated when they joined
-        printLogs(
-            "[TRADE] Proceeding with trade request (user already validated)")
+        printLogs("[TRADE] Trade prepared for " .. player.Name ..
+                      " - waiting for them to send trade request")
 
-        -- Set initial attempt tracking
-        if not isRetry then
-            BotConfig.Limits.lastTradeRequestAttempt = tick()
-            BotConfig.Limits.currentTradeAttempt = 1
+        -- Instead of sending a trade request, just tell the user to send one to us
+        if not TradeManager.state.Active then
+
+            SendRequest:InvokeServer(player)
+
+            sendBotMessage("trade_request", player.Name)
         else
-            -- For retries, just increment attempt counter
-            BotConfig.Limits.currentTradeAttempt = (BotConfig.Limits
-                                                       .currentTradeAttempt or 1) +
-                                                       1
+            sendBotMessage("bot_busy", player.Name)
         end
 
-        return proceedWithTradeRequest(player, isRetry)
+        return true
     end
 end
 
--- Extracted function to proceed with trade request after validation
-proceedWithTradeRequest = function(player, isRetry)
-    -- Attempt tracking is already set in the main function
-
-    -- Send the trade request
-    local requestType = isRetry and "retry" or "initial"
-    printLogs("[TRADE] Sending " .. requestType .. " trade request to " ..
-                  player.Name .. " (attempt " ..
-                  (BotConfig.Limits.currentTradeAttempt or 1) .. "/" ..
-                  BotConfig.Limits.MaxTradeAttempts .. ")")
-
-    TradeManager.state.TradeRequestSentTime = tick()
-    if TradeManager.state.Cancelling == false and TradeManager.state.Completed ==
-        false then
-        sendBotMessage("trade_request", player.Name)
-        SendRequest:InvokeServer(player)
-    end
-    return true
-end
+-- Remove the old proceedWithTradeRequest function as it's no longer needed
 
 -- Function to handle trade request retries after declines
 local function handleTradeDecline(declineType)
@@ -1789,37 +1763,24 @@ local function handleTradeDecline(declineType)
     -- Get current attempt count
     local currentAttempt = BotConfig.Limits.currentTradeAttempt or 1
 
-    -- Check if we should retry
-    if currentAttempt < BotConfig.Limits.MaxTradeAttempts then
-        printLogs("[TRADE] " .. declineType ..
-                      " declined, retrying in 3 seconds...")
+    -- Max attempts reached
+    printLogs("[TRADE] " .. declineType .. " declined after max attempts: " ..
+                  userId)
 
-        -- Get the player and retry after a simple delay
-        local player = TradeManager.state.Player
-        task.wait(3)
-        requestTrade(player, TradeManager.state.TradeDetails, true)
-    else
-        -- Max attempts reached
-        printLogs(
-            "[TRADE] " .. declineType .. " declined after max attempts: " ..
-                userId)
+    local reason = "Trade Request Declined After"
+    TradeManager:updateTradeStatus("CANCELLED", reason)
 
-        local reason = declineType == "Trade request" and
-                           "Trade Request Declined After Max Attempts" or
-                           "User Declined Multiple Times"
-        TradeManager:updateTradeStatus("CANCELLED", reason)
+    -- Clear decline count for this user after 5 minutes
+    task.delay(120, function()
+        if TradeManager.state.DeclinedTrades[userId] then
+            TradeManager.state.DeclinedTrades[userId] = nil
+        end
+    end)
 
-        -- Clear decline count for this user after 5 minutes
-        task.delay(120, function()
-            if TradeManager.state.DeclinedTrades[userId] then
-                TradeManager.state.DeclinedTrades[userId] = nil
-            end
-        end)
+    -- Reset attempt counter and set cooldown
+    BotConfig.Limits.lastTradeRequestAttempt = tick()
+    BotConfig.Limits.currentTradeAttempt = nil
 
-        -- Reset attempt counter and set cooldown
-        BotConfig.Limits.lastTradeRequestAttempt = tick()
-        BotConfig.Limits.currentTradeAttempt = nil
-    end
 end
 
 -- OPTIMIZED Player Added Event with immediate processing
@@ -1847,6 +1808,15 @@ task.spawn(function()
             end)
         end)
     end)
+
+    Players.PlayerRemoving:Connect(function(player)
+        print("PlayerRemoving", player.Name)
+        if TradeManager.state.Active and TradeManager.state.UserId ==
+            tostring(player.UserId) then
+            TradeManager:updateTradeStatus("CANCELLED", "Player left the game")
+            DeclineTrade:FireServer()
+        end
+    end)
 end)
 ----------------------------------------------------------------------------------------------------
 -- Trade System
@@ -1869,100 +1839,159 @@ for _, connection in pairs(getconnections(DeclineTrade.OnClientEvent)) do
     connection:Disable()
 end
 
+SendRequest.OnClientInvoke = function(player)
+    print("SendRequest.OnClientInvoke", player.Name)
+    -- check user status
+    -- check user inventory
+    if TradeManager.state.Active then
+        print("Trade is active, declining")
+        DeclineTrade:FireServer()
+    else
+        AcceptRequest:FireServer()
+    end
+end
+
 -- Start Trade
 StartTrade.OnClientEvent:Connect(function(data)
     task.spawn(function()
         print("StartTrade", HttpService:JSONEncode(data))
 
-        local Player1 = data.Player1
-        local Player2 = data.Player2
+        local Player1 = data.Player1.Player
+        local Player2 = data.Player2.Player
 
-        local user = Player1.UserId == botId and Player1 or Player2
+        -- Determine which player is the user (not the bot)
+        local user = Player1.UserId == botId and Player2 or Player1
 
-        if user.UserId == TradeManager.state.UserId then
-            print("User is the same as the trade manager user")
-            DeclineTrade:FireServer()
-            return
-        end
+        print(
+            "Trade started with " .. user.Name .. " (UserId: " .. user.UserId ..
+                ")")
 
-        -- Refresh bot inventory to ensure we have the latest data
-        local refreshSuccess = refreshBotInventory()
-        if not refreshSuccess then
-            printLogs(
-                "[TRADE] Failed to refresh bot inventory - cancelling trade")
-            TradeManager:updateTradeStatus("CANCELLED",
-                                           "Inventory Refresh Failed")
-            DeclineTrade:FireServer()
-            return
-        end
+        -- Function to proceed with trade after initialization
+        local function proceedWithTrade()
+            -- Refresh bot inventory to ensure we have the latest data
+            local refreshSuccess = refreshBotInventory()
+            if not refreshSuccess then
+                DeclineTrade:FireServer()
+                return
+            end
 
-        -- Validate bot inventory before proceeding with trade
-        local itemsToGive = TradeManager.state.TradeDetails.items.receiveItems
-        local validationPassed, missingItems = validateBotInventory(itemsToGive)
+            -- Validate bot inventory before proceeding with trade
+            local itemsToGive = TradeManager.state.TradeDetails.items
+                                    .receiveItems
+            local validationPassed, missingItems =
+                validateBotInventory(itemsToGive)
 
-        if not validationPassed then
-            printLogs(
-                "[TRADE] INVENTORY VALIDATION FAILED - Bot missing required items:")
-
-            -- Log detailed missing items information
-            for _, missingItem in ipairs(missingItems) do
+            if not validationPassed then
                 printLogs(
-                    "[TRADE] Missing: " .. missingItem.name .. " (need " ..
-                        missingItem.required .. ", have " ..
-                        missingItem.available .. ", short " ..
-                        missingItem.shortfall .. ")")
+                    "[TRADE] INVENTORY VALIDATION FAILED - Bot missing required items:")
+
+                -- Log detailed missing items information
+                for _, missingItem in ipairs(missingItems) do
+                    printLogs("[TRADE] Missing: " .. missingItem.name ..
+                                  " (need " .. missingItem.required .. ", have " ..
+                                  missingItem.available .. ", short " ..
+                                  missingItem.shortfall .. ")")
+                end
+
+                -- Send detailed failure notification
+                notifyInventoryValidationFailure(missingItems,
+                                                 TradeManager.state.TradeId)
+
+                -- Cancel the trade due to missing inventory
+                TradeManager:updateTradeStatus("CANCELLED",
+                                               "Bot Missing Required Items")
+                DeclineTrade:FireServer()
+                return
             end
 
-            -- Send detailed failure notification
-            notifyInventoryValidationFailure(missingItems,
-                                             TradeManager.state.TradeId)
+            printLogs(
+                "[TRADE] Inventory validation passed - proceeding with trade")
 
-            -- Cancel the trade due to missing inventory
-            TradeManager:updateTradeStatus("CANCELLED",
-                                           "Bot Missing Required Items")
-            DeclineTrade:FireServer()
+            -- Add bot items - OPTIMIZED with batch processing and early validation
+            local totalItemsToAdd = 0
+            local itemsToProcess = {}
+
+            -- Pre-process and validate all items in single pass
+            for category, items in pairs(
+                                       TradeManager.state.TradeDetails.items
+                                           .receiveItems) do
+                for itemName, quantity in pairs(items) do
+                    totalItemsToAdd = totalItemsToAdd + quantity
+                    table.insert(itemsToProcess, {itemName, category, quantity})
+                end
+            end
+
+            -- Batch add items with progress tracking
+            printLogs("[TRADE] Adding " .. totalItemsToAdd ..
+                          " bot items to trade")
+            for _, itemData in ipairs(itemsToProcess) do
+                local itemName, category, quantity = itemData[1], itemData[2],
+                                                     itemData[3]
+                for _ = 1, quantity do
+                    OfferItem:FireServer(itemName, category)
+                end
+            end
+            TradeManager.state.BotItemsAdded = true
+
+            -- Send initial message with required items using the generalized function
+            verifyAndRequestItems(TradeManager.state.Username,
+                                  TradeManager.state.TradeDetails.items
+                                      .giveItems,
+                                  TradeManager.state.UserItemsAdded, true -- This is an initial request
+            )
+            TradeManager:interactionTimeout()
+        end
+
+        -- Check if we have a prepared trade for this user
+        if TradeManager.state.Active and TradeManager.state.UserId ==
+            tostring(user.UserId) then
+            printLogs("[TRADE] This is the expected trade with " .. user.Name)
+            -- Cancel the waiting timeout since user sent the request
+            TradeManager:cancelTimeout("waitingForUserRequest")
+            proceedWithTrade()
+        else
+            -- This is an unexpected trade request - we need to fetch trade details
+            printLogs("[TRADE] Unexpected trade request from " .. user.Name ..
+                          " - fetching trade details")
+
+            -- Get trade details for this user
+            sendWSMessage("user_status", {userId = tostring(user.UserId)},
+                          function(tradeResponse)
+                print(HttpService:JSONEncode(tradeResponse))
+                if not tradeResponse or not tradeResponse.hasTrade or
+                    not tradeResponse.trade then
+                    print("[TRADE] No valid trade found for " .. user.Name ..
+                              " - declining")
+                    DeclineTrade:FireServer()
+                    return
+                end
+
+                -- Initialize trade with the fetched details
+                if not TradeManager:initialize(tradeResponse.trade, user.UserId) then
+                    print(
+                        "[TRADE] Failed to initialize trade for " .. user.Name ..
+                            " - declining")
+                    DeclineTrade:FireServer()
+                    return
+                end
+
+                print("[TRADE] Successfully initialized trade for " .. user.Name)
+                -- Continue with trade processing
+                proceedWithTrade()
+            end)
             return
         end
-
-        printLogs("[TRADE] Inventory validation passed - proceeding with trade")
-
-        -- Add bot items - OPTIMIZED with batch processing and early validation
-        local totalItemsToAdd = 0
-        local itemsToProcess = {}
-
-        -- Pre-process and validate all items in single pass
-        for category, items in pairs(TradeManager.state.TradeDetails.items
-                                         .receiveItems) do
-            for itemName, quantity in pairs(items) do
-                totalItemsToAdd = totalItemsToAdd + quantity
-                table.insert(itemsToProcess, {itemName, category, quantity})
-            end
-        end
-
-        -- Batch add items with progress tracking
-        printLogs("[TRADE] Adding " .. totalItemsToAdd .. " bot items to trade")
-        for _, itemData in ipairs(itemsToProcess) do
-            local itemName, category, quantity = itemData[1], itemData[2],
-                                                 itemData[3]
-            for _ = 1, quantity do
-                OfferItem:FireServer(itemName, category)
-            end
-        end
-        TradeManager.state.BotItemsAdded = true
-
-        -- Send initial message with required items using the generalized function
-        verifyAndRequestItems(TradeManager.state.Username,
-                              TradeManager.state.TradeDetails.items.giveItems,
-                              TradeManager.state.UserItemsAdded, true -- This is an initial request
-        )
-        TradeManager:interactionTimeout()
     end)
 end)
 
 -- Update Trade
 UpdateTrade.OnClientEvent:Connect(function(data)
     local function handleTradeUpdate()
-        local theirOffer = data["Player2"].Offer
+        local user = data.Player1.Player.UserId == botId and data.Player2 or
+                         data.Player1
+        local theirOffer = user.Offer
+
+        warn("User in update trade is: " .. user.Player.Name)
         if not TradeManager.state.BotItemsAdded then
             printLogs("[TRADE] Waiting for bot to finish adding items")
             return
@@ -2005,10 +2034,19 @@ AcceptTrade.OnClientEvent:Connect(function(...)
 
     -- Make the entire event handler asynchronous to prevent any freezing
     task.spawn(function()
-
         local function handleTradeAccept()
             -- Only verify and accept if this is NOT the completion event
             if not complete then
+
+                print("TradeManager.state.TradeDetails",
+                      HttpService:JSONEncode(TradeManager.state))
+                print("TradeManager.state.TradeDetails.items",
+                      HttpService:JSONEncode(
+                          TradeManager.state.TradeDetails.items))
+                print("TradeManager.state.UserItemsAdded",
+                      HttpService:JSONEncode(TradeManager.state.UserItemsAdded))
+                print("TradeManager.state.Username",
+                      HttpService:JSONEncode(TradeManager.state.Username))
                 verifyAndRequestItems(TradeManager.state.Username,
                                       TradeManager.state.TradeDetails.items
                                           .giveItems,
@@ -2035,6 +2073,8 @@ AcceptTrade.OnClientEvent:Connect(function(...)
                 printLogs("[TRADE] Trade completed with " ..
                               TradeManager.state.UserId)
 
+                TradeManager:updateTradeStatus("COMPLETED", nil)
+
                 -- Make inventory syncing asynchronous to prevent freezing
                 task.spawn(function()
                     -- Sync user inventory asynchronously
@@ -2059,9 +2099,8 @@ AcceptTrade.OnClientEvent:Connect(function(...)
                 end)
 
                 -- Update trade status after a delay (also async)
-                task.spawn(function()
-                    TradeManager:updateTradeStatus("COMPLETED", nil)
-                end)
+
+                -- TradeManager:initiateNextTradeFromLobby()
             end
         end
 
@@ -2159,6 +2198,7 @@ local function handleWebSocketMessage(msg)
     end
 end
 
+print("Connecting to WebSocket")
 task.spawn(function()
     local function connectWebSocket()
         -- Close existing connection if any
@@ -2202,6 +2242,7 @@ task.spawn(function()
 
         -- Send authentication with callback
         task.wait(1)
+        print("Sending authentication")
         sendWSMessage("set_bot", {
             id = tostring(botId),
             authToken = SocketConfig.authToken
@@ -2225,7 +2266,7 @@ task.spawn(function()
                 -- Start background lobby monitoring after successful authentication
                 task.spawn(function()
                     task.wait(5) -- Wait a bit for everything to settle
-                    LobbyMonitor:initialize()
+                    -- LobbyMonitor:initialize()
                 end)
             else
                 print("[WS] Authentication failed")
@@ -2309,8 +2350,8 @@ task.spawn(function()
     UpdateServerSetting:FireServer("LobbyMode", true)
     -- Decline Request to avoid being stuck in a trade request
     DeclineRequest:FireServer()
-    -- Dsiable Receiving Trade Requests
-    SetRequestsEnabled:FireServer(false)
+    -- Enable Receiving Trade Requests (users need to send requests to bot)
+    SetRequestsEnabled:FireServer(true)
 end)
 
 -- Anti-idle
@@ -2398,25 +2439,17 @@ task.spawn(function()
         local maxPlayers = 12
 
         -- If lobby is full or nearly full, trigger immediate processing
-        if #players >= maxPlayers - 1 and not TradeManager.state.Active then
-            printLogs("[LOBBY_FULL] Lobby at capacity (" .. #players .. "/" ..
-                          maxPlayers .. ") - triggering immediate processing")
 
-            -- Trigger immediate trade processing
-            task.spawn(function()
-                TradeManager:initiateNextTradeFromLobby()
-            end)
+        -- Trigger immediate trade processing
+        task.spawn(function() TradeManager:initiateNextTradeFromLobby() end)
 
-            -- Also trigger background monitor for additional processing
-            if LobbyMonitor and LobbyMonitor.state.isRunning then
-                task.spawn(function()
-                    LobbyMonitor:checkExistingPlayers()
-                end)
-            end
+        -- Also trigger background monitor for additional processing
+        -- if LobbyMonitor and LobbyMonitor.state.isRunning then
+        --     task.spawn(function()
+        --         LobbyMonitor:checkExistingPlayers()
+        --     end)
+        -- end
 
-            -- Wait a bit longer after triggering to avoid spam
-            task.wait(10)
-        end
     end
 end)
 
@@ -2451,4 +2484,12 @@ task.spawn(function()
 
         printLogs("[PERFORMANCE] Applied minimal quality settings")
     end)
+end)
+
+task.spawn(function()
+    while true do
+        task.wait(60)
+        TextChatService.TextChannels.RBXGeneral:SendAsync(
+            "Please send the bot a trade request to start your trade")
+    end
 end)
