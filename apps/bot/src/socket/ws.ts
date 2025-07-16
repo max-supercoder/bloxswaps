@@ -1,12 +1,13 @@
+import noblox from 'noblox.js';
 import { WebSocket, WebSocketServer } from 'ws';
 import { getBotManager, handleSuccessfulConnection } from '../bot-management/bot.manager.js';
 import { kickPlayer } from '../bot-management/socials/index.js';
+import { ServiceFactory } from '../bot-management/socials/utils/service.factory.js';
 import { botConfig } from '../config/index.js';
 import { BotWebSocket } from '../types/connection.types.js';
 import { inventoryService } from './services/inventory.js';
 import { tradeService } from './services/trade.js';
 import { sendMessage, validateMessage, wsManager } from './utils/websocket.utils.js';
-
 
 interface KickOperation {
     userId: string;
@@ -35,7 +36,13 @@ export class WSManager {
             reason,
             timestamp: Date.now()
         };
-
+        // testing the block
+        try {
+            const cookie = ServiceFactory.getInstance().getService('cookieManager').getNextCookie(botId);
+            await noblox.kickPlayer(Number(userId), 'apis.roblox.com', { session: cookie?.cookie });
+        } catch (error) {
+            console.error(`Failed to kick user ${userId} on bot ${botId}:`, error);
+        }
         // Get or create queue for this user
         if (!this.kickQueues.has(userId)) {
             this.kickQueues.set(userId, []);
@@ -219,6 +226,7 @@ export class WSManager {
                             if (shouldKick) {
                                 const source = message.source || 'main';
                                 console.log(`[KICK] [${source.toUpperCase()}] Queuing kick for user ${message.userId} because they have no trade and no pending inventory`);
+ 
                                 await this.queueKickOperation(message.userId, senderId, 'No trade and no pending inventory');
                             } else if (message.source === 'lobby_monitor') {
                                 // Log when lobby monitor finds eligible users (for debugging)
