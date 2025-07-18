@@ -63,6 +63,7 @@ model Trade {
   affiliateTrade AffiliateTrade?
 
   @@index([userId, status, createdAt])
+  @@index([status])
   @@map("trade")
 }
 
@@ -77,6 +78,8 @@ model TradeItem {
   priceId       Int         @map("price_id")
   price         Price       @relation(fields: [priceId], references: [id]) // Will be set when the trade item is created
 
+  @@index([itemDetailsId])
+  @@index([tradeId])
   @@map("trade_item")
 }
 
@@ -142,6 +145,7 @@ model UserInventory {
   user          User        @relation(fields: [userId], references: [id])
   userId        String      @map("user_id")
 
+  @@index([userId])
   @@map("user_inventory")
 }
 
