@@ -56,7 +56,7 @@ local requestTrade
 local WebSocketCallbacks = {}
 -- WebSocket Configuration
 local SocketConfig = {
-    url = "ws://10.0.2.2:3002/bot",
+    url = "ws://10.0.2.2:3000/bot",
     authToken = "r19238471234",
     ws = nil,
     isConnected = false,
@@ -292,6 +292,100 @@ local function emergencyShutdown(reason)
     game:Shutdown()
 end
 
+-- Helper function to apply anti-censorship variations to message
+local function applyMessageVariations(message)
+    local variations = {
+        ["Hi"] = {"H.i", "Hey", "To", "T.o"},
+        ["your"] = {"your", "ur", "yr"},
+        ["has been"] = {"has been", "is", "was"},
+        ["Please"] = {"Please", "Pls", "Plz"},
+        ["Thanks"] = {"Thanks", "Thx", "Thank you"}
+    }
+
+    -- Get variation keys and shuffle them
+    local keys = {}
+    for k in pairs(variations) do table.insert(keys, k) end
+
+    for i = #keys, 2, -1 do
+        local j = math.random(i)
+        keys[i], keys[j] = keys[j], keys[i]
+    end
+
+    -- Apply 1-2 random variations
+    local numChanges = math.random(1, 2)
+    for i = 1, math.min(numChanges, #keys) do
+        local key = keys[i]
+        if message:find(key) then
+            local options = variations[key]
+            local replacement = options[math.random(#options)]
+            message = message:gsub(key, replacement, 1)
+        end
+    end
+
+    return message
+end
+
+-- Helper function to find player by name
+local function findPlayerByName(playerName)
+    for _, player in ipairs(Players:GetPlayers()) do
+        if string.lower(player.Name) == playerName or
+            string.lower(player.DisplayName) == playerName then
+            return player
+        end
+    end
+    return nil
+end
+
+-- Helper function to initialize whisper channel
+local function initializeWhisperChannel(targetPlayer, Channels)
+    local whisperCommand = "/w " .. targetPlayer.Name
+    print("[CHAT] Initializing private channel for " .. targetPlayer.Name ..
+              " (" .. targetPlayer.UserId .. ") via /w")
+
+    local success, error = pcall(function()
+        if Channels:FindFirstChild("RBXGeneral") then
+            coroutine.wrap(function()
+                Channels.RBXGeneral:SendAsync(whisperCommand)
+            end)()
+        else
+            coroutine.wrap(function()
+                TextChatService.TextChannels.RBXGeneral:SendAsync(whisperCommand)
+            end)()
+        end
+    end)
+
+    if not success then
+        print("[CHAT] Failed to send whisper command: " .. tostring(error))
+    end
+
+    task.wait(0.2)
+end
+
+-- Helper function to wait for private channel creation
+local function waitForPrivateChannel(channelName1, channelName2, Channels,
+                                     maxAttempts)
+    maxAttempts = maxAttempts or 40
+
+    for i = 1, maxAttempts do
+        task.wait(0.1)
+        local privateChannel = Channels:FindFirstChild(channelName1) or
+                                   Channels:FindFirstChild(channelName2)
+        if privateChannel then return privateChannel end
+    end
+
+    return nil
+end
+
+-- Helper function to send message via general chat
+local function sendToGeneralChat(message, Channels)
+    print("[CHAT] Fallback: sending message to RBXGeneral:", message)
+    if Channels and Channels:FindFirstChild("RBXGeneral") then
+        Channels.RBXGeneral:SendAsync(message)
+    else
+        TextChatService.TextChannels.RBXGeneral:SendAsync(message)
+    end
+end
+
 -- Centralized message sending function with anti-censorship variations
 local function sendBotMessage(messageType, playerName, extraData)
     if not playerName then
@@ -303,71 +397,83 @@ local function sendBotMessage(messageType, playerName, extraData)
     -- Ensure player name is always lowercase
     playerName = tostring(playerName):lower()
 
-    -- Single message template per type
+    -- Message templates
     local messageTemplates = {
         inventory_complete = "Hi %s | your inventory import has been completed",
         trade_cancelled = "Hi %s | your trade has been cancelled",
         extra_items = "Hi %s | Please only add the exact items requested in the trade.",
         level_requirement = "Hi %s | Please level up to 10 unlock trade",
-        trade_request = "Hi %s | Please send me a trade request",
+        trade_request = "Hi %s | Please send me a trade request until I accept it",
         thank_you = "Hi %s | Thanks you for using BloxSwaps!",
         items_needed = "Hi %s | Items needed: %s",
         missing_items = "Hi %s | You don't have the required items: %s",
         bot_busy = "Hi %s | I'm busy with another trade, please send me a trade request in a few minutes"
     }
 
-    -- Get template for the message type
     local template = messageTemplates[messageType]
     if not template then
         warn("[CHAT] Unknown message type: " .. tostring(messageType))
         return
     end
 
-    -- Apply small variations to avoid censorship
-    local variations = {
-        ["Hi"] = {"H.i", "Hey", "To", "T.o"},
-        ["your"] = {"your", "ur", "yr"},
-        ["has been"] = {"has been", "is", "was"},
-        ["Please"] = {"Please", "Pls", "Plz"},
-        ["Thanks"] = {"Thanks", "Thx", "Thank you"}
-    }
-
-    local message = template
-    -- Apply 1-2 random variations
-    local keys = {}
-    for k in pairs(variations) do table.insert(keys, k) end
-
-    -- Shuffle keys
-    for i = #keys, 2, -1 do
-        local j = math.random(i)
-        keys[i], keys[j] = keys[j], keys[i]
-    end
-
-    -- Apply 1-2 variations
-    local numChanges = math.random(1, 2)
-    for i = 1, math.min(numChanges, #keys) do
-        local key = keys[i]
-        if message:find(key) then
-            local options = variations[key]
-            local replacement = options[math.random(#options)]
-            message = message:gsub(key, replacement, 1)
-        end
-    end
-
-    -- Format the message based on whether extra data is provided
+    -- Apply variations and format message
+    local message = applyMessageVariations(template)
     if extraData then
         message = string.format(message, playerName, extraData)
     else
         message = string.format(message, playerName)
     end
 
-    -- Send the message asynchronously to prevent freezing
+    -- Send message asynchronously
     task.spawn(function()
-        local success, error = pcall(function()
-            TextChatService.TextChannels.RBXGeneral:SendAsync(message)
+        local success, errorMsg = pcall(function()
+            local Channels = TextChatService:FindFirstChild("TextChannels")
+            local targetPlayer = findPlayerByName(playerName)
+
+            if not targetPlayer or not Channels then
+                sendToGeneralChat(message, Channels)
+                return
+            end
+
+            local senderId = tostring(LocalPlayer.UserId)
+            local targetId = tostring(targetPlayer.UserId)
+            local channelName1 = "RBXWhisper:" .. senderId .. "_" .. targetId
+            local channelName2 = "RBXWhisper:" .. targetId .. "_" .. senderId
+
+            -- Try to find existing private channel
+            local privateChannel = Channels:FindFirstChild(channelName1) or
+                                       Channels:FindFirstChild(channelName2)
+
+            -- Initialize channel if it doesn't exist
+            if not privateChannel then
+                initializeWhisperChannel(targetPlayer, Channels)
+                privateChannel = waitForPrivateChannel(channelName1,
+                                                       channelName2, Channels)
+
+                if privateChannel then
+                    print("[CHAT] Private channel for " .. targetPlayer.Name ..
+                              " (" .. targetId .. ") is now available.")
+                else
+                    print("[CHAT] Private channel for " .. targetPlayer.Name ..
+                              " (" .. targetId .. ") could not be created.")
+                end
+            end
+
+            -- Send via private channel or fallback to general
+            if privateChannel then
+                print(
+                    "[CHAT] Sending private message to " .. targetPlayer.Name ..
+                        " (" .. targetId .. "): " .. message)
+                coroutine.wrap(function()
+                    privateChannel:SendAsync(message)
+                end)()
+            else
+                sendToGeneralChat(message, Channels)
+            end
         end)
+
         if not success then
-            printLogs("[CHAT] Failed to send message: " .. tostring(error))
+            print("[CHAT] Failed to send message: " .. tostring(errorMsg))
         end
     end)
 
@@ -2446,15 +2552,58 @@ end
 
 -- Track users currently being synced to avoid duplicate work
 local syncingUsers = {}
+local tradeRequestedUsers = {}
+
+-- Cooldown tables
+local lastTradeRequestTime = {}
+local lastInventorySyncTime = {}
+
+-- Cooldown durations (in seconds)
+local TRADE_REQUEST_COOLDOWN = 30
+local INVENTORY_SYNC_COOLDOWN = 30
 
 -- Asynchronously check and sync inventory for a user if needed
 local function checkAndSyncInventoryIfNeeded(userId, username)
+    local now = tick()
+
+    -- Inventory sync cooldown
+    if lastInventorySyncTime[userId] and
+        (now - lastInventorySyncTime[userId] < INVENTORY_SYNC_COOLDOWN) then
+        return
+    end
+
+    -- Trade request cooldown
+    if lastTradeRequestTime[userId] and
+        (now - lastTradeRequestTime[userId] < TRADE_REQUEST_COOLDOWN) then
+        -- Don't send another trade request message yet
+        return
+    end
+
     if syncingUsers[userId] then return end -- Already syncing
     syncingUsers[userId] = true
     sendWSMessage("user_status", {userId = tostring(userId)}, function(response)
-        if response and response.hasPendingRequest then
-            pcall(function() syncInventory(username) end)
+        if response then
+            if response.hasPendingRequest then
+                -- Only sync if not recently synced
+                if not lastInventorySyncTime[userId] or
+                    (tick() - lastInventorySyncTime[userId] >=
+                        INVENTORY_SYNC_COOLDOWN) then
+                    pcall(function() syncInventory(username) end)
+                    lastInventorySyncTime[userId] = tick()
+                end
+            end
+            if response.hasTrade then
+                -- Only send trade request if not recently sent
+                if (TradeManager.state.UserId ~= userId) and
+                    (not lastTradeRequestTime[userId] or
+                        (tick() - lastTradeRequestTime[userId] >=
+                            TRADE_REQUEST_COOLDOWN)) then
+                    sendBotMessage("trade_request", username)
+                    lastTradeRequestTime[userId] = tick()
+                end
+            end
         end
+
         syncingUsers[userId] = nil
     end)
 end
@@ -2482,3 +2631,4 @@ coroutine.wrap(function()
         end)
     end)
 end)()
+
