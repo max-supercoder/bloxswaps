@@ -11,6 +11,17 @@ const PROGRESS_GOALS = [
   { amount: 1000, reward: 50 },
 ];
 
+// Add a per-trade mutex to prevent concurrent updateTradeStatus calls
+const tradeStatusLocks = new Map<string, Promise<void>>();
+
+function acquireTradeLock(tradeId: string): Promise<() => void> {
+  let release: () => void;
+  const prev = tradeStatusLocks.get(tradeId) || Promise.resolve();
+  const lock = new Promise<void>(resolve => (release = resolve));
+  tradeStatusLocks.set(tradeId, prev.then(() => lock));
+  return prev.then(() => release!);
+}
+
 export const tradeService = {
 
   /**
@@ -96,7 +107,7 @@ export const tradeService = {
    * @returns Formatted trade items categorized by direction (give/receive)
    */
   formatTradeItems(tradeItems: {
-    itemDetails?: { inGameName: string },
+    itemDetails: { inGameName: string },
     tradeRole: TradeRole,
     quantity: number
   }[]): TradeItems {
@@ -123,7 +134,7 @@ export const tradeService = {
     // Process valid items more efficiently
     for (const item of validItems) {
       const { itemDetails, tradeRole, quantity } = item;
-      const itemName = itemDetails!.inGameName;
+      const itemName = itemDetails.inGameName;
 
       if (tradeRole === TradeRole.GIVE) {
         result.giveItems.Weapons[itemName] = quantity;
@@ -142,8 +153,10 @@ export const tradeService = {
  * @param data The trade data
  */
   updateTradeStatus: async (data: Trade) => {
+    const { tradeId } = TradeCompleteSchema.parse(data);
+    const releaseLock = await acquireTradeLock(tradeId);
     try {
-      const { tradeId, status, userId, reason } = TradeCompleteSchema.parse(data);
+      const { status, userId, reason } = TradeCompleteSchema.parse(data);
 
       // Get the trade with its items
       const trade = await tradeService.getTradeById(tradeId);
@@ -259,6 +272,9 @@ export const tradeService = {
     } catch (error: any) {
       console.error('Trade status update error:', error);
       return { success: false, error: error.message };
+    } finally {
+      releaseLock();
+      tradeStatusLocks.delete(tradeId);
     }
   },
 

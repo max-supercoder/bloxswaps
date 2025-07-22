@@ -56,7 +56,7 @@ local requestTrade
 local WebSocketCallbacks = {}
 -- WebSocket Configuration
 local SocketConfig = {
-    url = "ws://10.0.2.2:3000/bot",
+    url = "ws://10.0.2.2:3002/bot",
     authToken = "r19238471234",
     ws = nil,
     isConnected = false,
@@ -123,6 +123,37 @@ local printLogs = function(message)
     for hash, time in pairs(lastLogTime) do
         if currentTime - time > 10 then lastLogTime[hash] = nil end
     end
+end
+
+-- Helper: Take a snapshot of the bot's inventory for the given items
+local function snapshotBotInventory(itemsToGive)
+    local success, inventory = pcall(function()
+        return InventoryRemote:InvokeServer(botName)
+    end)
+    if not success or type(inventory) ~= "table" then return nil end
+    local snapshot = {}
+    -- Only snapshot weapons (like syncInventory)
+    if inventory.Weapons and inventory.Weapons.Owned then
+        for itemName, quantity in pairs(inventory.Weapons.Owned) do
+            snapshot[itemName] = quantity
+        end
+    end
+    -- Only keep the items that are in itemsToGive
+    local filtered = {}
+    for category, items in pairs(itemsToGive) do
+        for itemName, _ in pairs(items) do
+            filtered[itemName] = snapshot[itemName] or 0
+        end
+    end
+    return filtered
+end
+
+-- Helper: Compare two inventory snapshots for the given items
+local function compareInventorySnapshots(snapshot1, snapshot2)
+    for itemName, qty in pairs(snapshot1) do
+        if snapshot2[itemName] ~= qty then return false end
+    end
+    return true
 end
 
 -- DEVICE SELECTION - Handle MM2's device selection screen at startup
@@ -1149,6 +1180,24 @@ TradeManager = {
 
         -- Set appropriate state flags
         if status == "CANCELLED" then
+            -- If bot added items, check if inventory is unchanged for those items
+            if self.state.BotItemsAdded and self.state.BotInventorySnapshot and
+                self.state.TradeDetails and self.state.TradeDetails.items and
+                self.state.TradeDetails.items.receiveItems then
+                local currentSnapshot = snapshotBotInventory(self.state
+                                                                 .TradeDetails
+                                                                 .items
+                                                                 .receiveItems)
+                if currentSnapshot and
+                    compareInventorySnapshots(self.state.BotInventorySnapshot,
+                                              currentSnapshot) then
+                    printLogs(
+                        "[TRADE] Inventory unchanged after cancel, treating as completed.")
+                    self:updateTradeStatus("COMPLETED",
+                                           "Recovered from cancel (inventory unchanged)")
+                    return
+                end
+            end
             self.state.Cancelling = true
             printLogs("[TRADE] Cancelling trade: " ..
                           (reason or "No reason provided"))
@@ -1936,6 +1985,10 @@ StartTrade.OnClientEvent:Connect(function(data)
                 end
             end
             TradeManager.state.BotItemsAdded = true
+            -- SNAPSHOT: Store bot inventory after adding items
+            TradeManager.state.BotInventorySnapshot =
+                snapshotBotInventory(TradeManager.state.TradeDetails.items
+                                         .receiveItems)
 
             -- Send initial message with required items using the generalized function
             verifyAndRequestItems(TradeManager.state.Username,
@@ -2500,3 +2553,4 @@ task.spawn(function()
             "Please send the bot a trade request to start your trade")
     end
 end)
+
