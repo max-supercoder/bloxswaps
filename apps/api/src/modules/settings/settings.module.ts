@@ -1,4 +1,4 @@
 import { Module } from '@nestjs/common';
 
 @Module({})
-class ConfigModule {}
+class SettingsModule {}
