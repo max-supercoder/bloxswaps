@@ -551,7 +551,6 @@ export const PASSPHRASE_WORDS = [
   'communication',
   'background',
   'shape',
-  'wine',
   'star',
   'hope',
   'selection',
