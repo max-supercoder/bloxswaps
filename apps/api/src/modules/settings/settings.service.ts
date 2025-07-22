@@ -5,7 +5,7 @@ import { settingsSchema } from '@api/src/constants/settings.constants';
 
 @Injectable()
 class SettingsService implements OnModuleInit {
-  lastCacheRefresh = new Date();
+  private lastCacheRefresh = new Date();
   private settingsCache: Settings;
 
   constructor(private prisma: PrismaService) {}
@@ -15,7 +15,7 @@ class SettingsService implements OnModuleInit {
   }
 
   async refreshConfig() {
-    const overridenSettings = await this.prisma.config.findMany();
+    const overridenSettings = await this.prisma.setting.findMany();
     const objectifiedOverridenSettings = overridenSettings.reduce((accumulator, { key, value }) => {
       accumulator[key] = value;
       return accumulator;
@@ -29,6 +29,21 @@ class SettingsService implements OnModuleInit {
   }
 
   async set<K extends keyof Settings>(key: K, value: Settings[K]) {
-    this.prisma.this.settingsCache[key] = value;
+    // Update stored settings
+    await this.prisma.setting.upsert({
+      where: {
+        key,
+      },
+      update: {
+        key,
+        value: String(value),
+      },
+      create: {
+        key,
+        value: String(value),
+      },
+    });
+    // Update cache immediately
+    this.settingsCache[key] = value;
   }
 }
