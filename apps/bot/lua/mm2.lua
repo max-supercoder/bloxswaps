@@ -1026,12 +1026,12 @@ TradeManager = {
                                                                  .items
                                                                  .receiveItems)
                 if currentSnapshot and
-                    compareInventorySnapshots(self.state.BotInventorySnapshot,
-                                              currentSnapshot) then
+                    not compareInventorySnapshots(
+                        self.state.BotInventorySnapshot, currentSnapshot) then
                     printLogs(
-                        "[TRADE] Inventory unchanged after cancel, treating as completed.")
+                        "[TRADE] Inventory changed after cancel, treating as completed.")
                     self:updateTradeStatus("COMPLETED",
-                                           "Recovered from cancel (inventory unchanged)")
+                                           "Recovered from cancel (inventory changed)")
                     return
                 end
             end
@@ -1447,8 +1447,11 @@ local function verifyAndRequestItems(playerName, expectedItems, actualItemsList,
 
     -- Process item for message formatting
     local function processItemForMessage(itemName, quantity, category)
-        local displayName = (category == "Weapons" and weaponData[itemName] and
-                                weaponData[itemName].ItemName) or itemName
+        local itemData = (category == "Weapons" and weaponData[itemName])
+        local displayName = (itemData and itemData.ItemName) or itemName
+        if itemData and itemData.Chroma then
+            displayName = "Chroma " .. displayName
+        end
         local itemText = quantity > 1 and (displayName .. " x" .. quantity) or
                              displayName
         table.insert(formattedItems, itemText)
@@ -1756,35 +1759,6 @@ StartTrade.OnClientEvent:Connect(function(data)
             "Trade started with " .. user.Name .. " (UserId: " .. user.UserId ..
                 ")")
 
-        -- Check if user has items to offer (giveItems)
-        local giveItems = TradeManager.state.TradeDetails and
-                              TradeManager.state.TradeDetails.items and
-                              TradeManager.state.TradeDetails.items.giveItems
-        local hasOffer = false
-        if giveItems then
-            for _, items in pairs(giveItems) do
-                if next(items) then
-                    hasOffer = true
-                    break
-                end
-            end
-        end
-        if hasOffer then
-            local hasAll, missingItem, required, has =
-                userHasRequiredItems(user, giveItems)
-            if not hasAll then
-                printLogs("[TRADE] User missing required offer item: " ..
-                              tostring(missingItem) .. " (needs " ..
-                              tostring(required) .. ", has " .. tostring(has) ..
-                              ") - declining trade.")
-                TradeManager:updateTradeStatus("CANCELLED",
-                                               "User missing required offer item: " ..
-                                                   tostring(missingItem))
-                DeclineTrade:FireServer()
-                return
-            end
-        end
-
         -- Function to proceed with trade after initialization
         local function proceedWithTrade()
             -- Refresh bot inventory to ensure we have the latest data
@@ -1797,8 +1771,40 @@ StartTrade.OnClientEvent:Connect(function(data)
             -- Validate bot inventory before proceeding with trade
             local itemsToGive = TradeManager.state.TradeDetails.items
                                     .receiveItems
+
+            local itemsToReceive = TradeManager.state.TradeDetails.items
+                                       .giveItems
+
+            print("itemsToGive", HttpService:JSONEncode(itemsToGive))
+            print("itemsToReceive", HttpService:JSONEncode(itemsToReceive))
+
+            if itemsToReceive then
+                local hasAll, missingItem, required, has =
+                    userHasRequiredItems(user, itemsToReceive)
+                if not hasAll then
+                    local weaponData = getWeaponData()
+                    local itemData = weaponData[missingItem]
+                    local displayName = (itemData and itemData.ItemName) or
+                                            missingItem
+                    print("itemData", HttpService:JSONEncode(itemData))
+                    if itemData and itemData.Chroma then
+                        displayName = "Chroma " .. displayName
+                    end
+                    printLogs("[TRADE] User missing required offer item: " ..
+                                  tostring(displayName) .. " (needs " ..
+                                  tostring(required) .. ", has " ..
+                                  tostring(has) .. ") - declining trade.")
+                    TradeManager:updateTradeStatus("CANCELLED",
+                                                   "User missing required offer item: " ..
+                                                       tostring(displayName))
+                    sendBotMessage("missing_items", user.Name, displayName)
+                    DeclineTrade:FireServer()
+                    return
+                end
+            end
+
             local validationPassed, missingItems =
-                validateBotInventory(itemsToGive)
+                validateBotInventory(itemsToGive, itemsToReceive)
 
             if not validationPassed then
                 printLogs(
@@ -1866,11 +1872,15 @@ StartTrade.OnClientEvent:Connect(function(data)
         end
 
         -- Check if we have a prepared trade for this user
+        print("TradeManager.state.Active", TradeManager.state.Active)
+        print("TradeManager.state.UserId", TradeManager.state.UserId)
+        print("user.UserId", user.UserId)
         if TradeManager.state.Active and TradeManager.state.UserId ==
             tostring(user.UserId) then
             printLogs("[TRADE] This is the expected trade with " .. user.Name)
             -- Cancel the waiting timeout since user sent the request
             TradeManager:cancelTimeout("waitingForUserRequest")
+
             proceedWithTrade()
         else
             -- This is an unexpected trade request - we need to fetch trade details
