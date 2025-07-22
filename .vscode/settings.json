@@ -9,5 +9,11 @@
   "files.eol": "\n",
   "[typescriptreact]": {
     "editor.defaultFormatter": "dbaeumer.vscode-eslint"
-  }
+  },
+  "robloxLsp.diagnostics.globals": [
+    "getconnections",
+    "WebSocket",
+    "setfpscap",
+    "firesignal"
+  ]
 }
