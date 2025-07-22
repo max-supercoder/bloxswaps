@@ -255,3 +255,13 @@ model AffiliateTrade {
 
   @@map("affiliate_trade")
 }
+
+// =========================================
+// Administration mdoels
+// =========================================
+
+model Config {
+  key       String   @id @unique
+  value     String
+  updatedAt DateTime @updatedAt @map("updated_at")
+}
