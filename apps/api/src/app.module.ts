@@ -11,6 +11,7 @@ import { PrismaModule } from './modules/prisma/prisma.module';
 import { TradeModule } from './modules/trade/trade.module';
 import { HealthModule } from './modules/health/health.module';
 import { AffiliateModule } from './modules/affiliate/affiliate.module';
+import { SettingsModule } from './modules/settings/settings.module';
 
 @Module({
   imports: [
@@ -23,6 +24,7 @@ import { AffiliateModule } from './modules/affiliate/affiliate.module';
     TradeModule,
     ItemsModule,
     InventoryModule,
+    SettingsModule,
     HealthModule,
   ],
   providers: [
