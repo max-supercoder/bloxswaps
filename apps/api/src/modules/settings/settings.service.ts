@@ -1,20 +1,21 @@
 import { Injectable, OnModuleInit } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
 import { Settings } from '@api/src/common/types/settings.types';
-import { settingsSchema } from '@api/src/constants/settings.constants';
+import { SETTINGS_CACHE_TTL, settingsSchema } from '@api/src/constants/settings.constants';
+import { differenceInMilliseconds } from 'date-fns';
 
 @Injectable()
-class SettingsService implements OnModuleInit {
+export class SettingsService implements OnModuleInit {
   private lastCacheRefresh = new Date();
   private settingsCache: Settings;
 
   constructor(private prisma: PrismaService) {}
 
   async onModuleInit() {
-    await this.refreshConfig();
+    await this.refreshSettings();
   }
 
-  async refreshConfig() {
+  async refreshSettings() {
     const overridenSettings = await this.prisma.setting.findMany();
     const objectifiedOverridenSettings = overridenSettings.reduce((accumulator, { key, value }) => {
       accumulator[key] = value;
@@ -25,6 +26,13 @@ class SettingsService implements OnModuleInit {
   }
 
   async get(key: keyof Settings) {
+    // Refresh the cache if necessary
+    const now = new Date();
+    if (differenceInMilliseconds(now, this.lastCacheRefresh) > SETTINGS_CACHE_TTL) {
+      this.lastCacheRefresh = now;
+      await this.refreshSettings();
+    }
+    // Return the value
     return this.settingsCache[key];
   }
 
