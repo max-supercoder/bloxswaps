@@ -260,8 +260,10 @@ model AffiliateTrade {
 // Administration mdoels
 // =========================================
 
-model Config {
+model Setting {
   key       String   @id @unique
   value     String
   updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@map("setting")
 }
