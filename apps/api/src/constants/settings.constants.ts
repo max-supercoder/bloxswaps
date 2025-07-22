@@ -1,7 +1,7 @@
 import { z } from 'zod';
 
 // How long it takes for the config cache in the cache service to timeout in ms
-export const SETTINGS_CACHE_TTL = 30 * 1000;
+export const SETTINGS_CACHE_TTL = 60 * 1000;
 
 const transformers = {
   string: z.string(),
