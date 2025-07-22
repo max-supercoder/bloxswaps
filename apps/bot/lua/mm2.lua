@@ -1174,7 +1174,7 @@ TradeManager = {
             userId = self.state.UserId,
             reason = reason
         })
-        task.delay(1, function() self:resetState() end)
+        self:resetState()
     end,
 
     checkUserStatus = function(self, player)
@@ -1685,7 +1685,6 @@ end
 requestTrade = function(player, tradeDetails, isRetry)
     -- For initial requests, do full validation and setup
     if not isRetry then
-
         -- Check if player is level 10 or above and prestige 1 or above
         if player:GetAttribute("Level") < 10 and player:GetAttribute("Prestige") ==
             0 then
@@ -1731,7 +1730,6 @@ requestTrade = function(player, tradeDetails, isRetry)
 
         -- Instead of sending a trade request, just tell the user to send one to us
         if not TradeManager.state.Active then
-
             SendRequest:InvokeServer(player)
 
             sendBotMessage("trade_request", player.Name)
@@ -1780,7 +1778,6 @@ local function handleTradeDecline(declineType)
     -- Reset attempt counter and set cooldown
     BotConfig.Limits.lastTradeRequestAttempt = tick()
     BotConfig.Limits.currentTradeAttempt = nil
-
 end
 
 -- OPTIMIZED Player Added Event with immediate processing
@@ -1812,9 +1809,12 @@ task.spawn(function()
     Players.PlayerRemoving:Connect(function(player)
         print("PlayerRemoving", player.Name)
         if TradeManager.state.Active and TradeManager.state.UserId ==
-            tostring(player.UserId) then
-            TradeManager:updateTradeStatus("CANCELLED", "Player left the game")
-            DeclineTrade:FireServer()
+            tostring(player.UserId) and not TradeManager.state.Completed then
+            if TradeManager.state.Cancelling then
+                TradeManager:updateTradeStatus("CANCELLED",
+                                               "Player left the game")
+                DeclineTrade:FireServer()
+            end
         end
     end)
 end)
@@ -1839,17 +1839,21 @@ for _, connection in pairs(getconnections(DeclineTrade.OnClientEvent)) do
     connection:Disable()
 end
 
-SendRequest.OnClientInvoke = function(player)
-    print("SendRequest.OnClientInvoke", player.Name)
-    -- check user status
-    -- check user inventory
-    if TradeManager.state.Active then
-        print("Trade is active, declining")
-        DeclineTrade:FireServer()
-    else
+task.spawn(function()
+    while true do
+        task.wait(1)
         AcceptRequest:FireServer()
     end
-end
+end)
+
+task.spawn(function()
+    while true do
+        task.wait(10)
+        SetRequestsEnabled:FireServer(false)
+        task.wait(1)
+        SetRequestsEnabled:FireServer(true)
+    end
+end)
 
 -- Start Trade
 StartTrade.OnClientEvent:Connect(function(data)
@@ -2037,7 +2041,6 @@ AcceptTrade.OnClientEvent:Connect(function(...)
         local function handleTradeAccept()
             -- Only verify and accept if this is NOT the completion event
             if not complete then
-
                 print("TradeManager.state.TradeDetails",
                       HttpService:JSONEncode(TradeManager.state))
                 print("TradeManager.state.TradeDetails.items",
@@ -2446,9 +2449,9 @@ task.spawn(function()
                               function(tradeResponse)
                     if tradeResponse and tradeResponse.success then
                         if TradeManager.state.Active then
-                            sendBotMessage('bot_busy', player.Name)
+                            sendBotMessage("bot_busy", player.Name)
                         else
-                            sendBotMessage('trade_request', player.Name)
+                            sendBotMessage("trade_request", player.Name)
                         end
                     end
                 end)
