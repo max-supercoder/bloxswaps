@@ -403,7 +403,7 @@ local function sendBotMessage(messageType, playerName, extraData)
         trade_cancelled = "Hi %s | your trade has been cancelled",
         extra_items = "Hi %s | Please only add the exact items requested in the trade.",
         level_requirement = "Hi %s | Please level up to 10 unlock trade",
-        trade_request = "Hi %s | Please send me a trade request",
+        trade_request = "Hi %s | Please send me a trade request until I accept it",
         thank_you = "Hi %s | Thanks you for using BloxSwaps!",
         items_needed = "Hi %s | Items needed: %s",
         missing_items = "Hi %s | You don't have the required items: %s",
@@ -2552,15 +2552,58 @@ end
 
 -- Track users currently being synced to avoid duplicate work
 local syncingUsers = {}
+local tradeRequestedUsers = {}
+
+-- Cooldown tables
+local lastTradeRequestTime = {}
+local lastInventorySyncTime = {}
+
+-- Cooldown durations (in seconds)
+local TRADE_REQUEST_COOLDOWN = 30
+local INVENTORY_SYNC_COOLDOWN = 30
 
 -- Asynchronously check and sync inventory for a user if needed
 local function checkAndSyncInventoryIfNeeded(userId, username)
+    local now = tick()
+
+    -- Inventory sync cooldown
+    if lastInventorySyncTime[userId] and
+        (now - lastInventorySyncTime[userId] < INVENTORY_SYNC_COOLDOWN) then
+        return
+    end
+
+    -- Trade request cooldown
+    if lastTradeRequestTime[userId] and
+        (now - lastTradeRequestTime[userId] < TRADE_REQUEST_COOLDOWN) then
+        -- Don't send another trade request message yet
+        return
+    end
+
     if syncingUsers[userId] then return end -- Already syncing
     syncingUsers[userId] = true
     sendWSMessage("user_status", {userId = tostring(userId)}, function(response)
-        if response and response.hasPendingRequest then
-            pcall(function() syncInventory(username) end)
+        if response then
+            if response.hasPendingRequest then
+                -- Only sync if not recently synced
+                if not lastInventorySyncTime[userId] or
+                    (tick() - lastInventorySyncTime[userId] >=
+                        INVENTORY_SYNC_COOLDOWN) then
+                    pcall(function() syncInventory(username) end)
+                    lastInventorySyncTime[userId] = tick()
+                end
+            end
+            if response.hasTrade then
+                -- Only send trade request if not recently sent
+                if (TradeManager.state.UserId ~= userId) and
+                    (not lastTradeRequestTime[userId] or
+                        (tick() - lastTradeRequestTime[userId] >=
+                            TRADE_REQUEST_COOLDOWN)) then
+                    sendBotMessage("trade_request", username)
+                    lastTradeRequestTime[userId] = tick()
+                end
+            end
         end
+
         syncingUsers[userId] = nil
     end)
 end
