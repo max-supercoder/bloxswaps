@@ -6,18 +6,21 @@ import {
   Injectable,
   InternalServerErrorException,
   NotFoundException,
+  ServiceUnavailableException,
 } from '@nestjs/common';
 import { subSeconds } from 'date-fns';
 import { TRADE_VALIDITY_TIMEOUT } from 'src/constants/trade.constants';
 import { PricedItemDetails, TradeMap, TradeMapEntry } from 'src/common/types/trade.types';
 import { UserService } from '../user/user.service';
 import { Decimal } from 'decimal.js';
+import { SettingsService } from '../settings/settings.service';
 
 @Injectable()
 export class TradeService {
   constructor(
     private prisma: PrismaService,
-    private userService: UserService
+    private userService: UserService,
+    private settingsService: SettingsService
   ) {}
 
   /**
@@ -199,21 +202,25 @@ export class TradeService {
   }
 
   async createTrade(args: CreateTradeDto, userId: User['id']) {
+    // Check that trading has not been de-activated
+    if (!(await this.settingsService.get('trade.active')))
+      throw new ServiceUnavailableException(
+        'Trading is currently unavailable. Please try again later.'
+      );
+
     // Check that the user doesn't already have a trade ongoing
-    if (await this.hasOngoingTrade(userId)) {
+    if (await this.hasOngoingTrade(userId))
       throw new BadRequestException(
         'There is already a trade in progress. Cancel it to create a new trade'
       );
-    }
 
     const giveItemIds = args.giveItems.map((item) => item.id);
     const receiveItemIds = args.receiveItems.map((item) => item.id);
 
     // Ensure no item is both given and received
     const uniqueItems = new Set([...giveItemIds, ...receiveItemIds]);
-    if (uniqueItems.size < giveItemIds.length + receiveItemIds.length) {
+    if (uniqueItems.size < giveItemIds.length + receiveItemIds.length)
       throw new BadRequestException('Cannot give and receive the same item in a trade');
-    }
 
     // Fetch item details
     const [giveTradeDetails, receiveTradeDetails] = await Promise.all([
@@ -247,11 +254,10 @@ export class TradeService {
     const siteBalanceAfterTrade = siteBalance.plus(netTradeValue);
 
     // If they can't pay for the trade
-    if (siteBalanceAfterTrade.lessThan(0)) {
+    if (siteBalanceAfterTrade.lessThan(0))
       throw new BadRequestException(
         `Insufficient site balance to complete trade. You need ${siteBalanceAfterTrade.absoluteValue()} more balance`
       );
-    }
 
     // Otherwise, they can pay for the trade - we're on
     const { trade, tradeBot } = await this.trade(tradeMap, userId);
