@@ -20,7 +20,6 @@ interface CartModalProps {
   onClose: () => void;
   onOpenChange: () => void;
   onStartTrade: () => void;
-  onCancelTrade: () => void;
 }
 
 const EmptyState = memo(function EmptyState({ message }: { message: string }) {
@@ -353,7 +352,6 @@ const CartModal = function CartModal({
   onClose,
   onOpenChange,
   onStartTrade,
-  onCancelTrade,
 }: CartModalProps) {
   const {
     selectedSendItems,
@@ -432,15 +430,6 @@ const CartModal = function CartModal({
       base: 'bg-dark/50',
     }),
     []
-  );
-
-  const isClearButtonDisabled = useMemo(
-    () =>
-      hasActiveTrade ||
-      (selectedTab === 'you-offer'
-        ? selectedSendItems.length === 0
-        : selectedReceiveItems.length === 0),
-    [selectedTab, selectedSendItems.length, selectedReceiveItems.length, hasActiveTrade]
   );
 
   const [showDetailsModal, setShowDetailsModal] = useState(false);

@@ -1,18 +1,10 @@
-import {
-  Button,
-  Divider,
-  Popover,
-  PopoverContent,
-  PopoverTrigger,
-  ScrollShadow,
-} from '@heroui/react';
+import { Button, Divider, ScrollShadow } from '@heroui/react';
 import PriceSelector from '@web/src/components/trade/filters/PriceSelector';
 import RarityFilters from '@web/src/components/trade/filters/RarityFilters';
 import Logo from '@web/src/components/ui/icons/Logo';
 import { useProductsStore } from '@web/src/stores/products';
 import { useTradeStore } from '@web/src/stores/trade';
 import { AnimatePresence, motion } from 'framer-motion';
-import { AlertTriangle, X, XCircle } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { memo, useMemo, useState } from 'react';
 import { ImEnter } from 'react-icons/im';
@@ -22,26 +14,16 @@ import ResetFiltersButton from './ResetFiltersButton';
 interface IMidFilters {
   startTradeLoading: boolean;
   onStartTrade: () => void;
-  cancelTradeLoading: boolean;
-  onCancelTrade: () => void;
   onJoinTradeLobbyModalOpen: () => void;
 }
 
-function MidFilters({
-  onStartTrade,
-  startTradeLoading,
-  onCancelTrade,
-  cancelTradeLoading,
-  onJoinTradeLobbyModalOpen,
-}: IMidFilters) {
+function MidFilters({ onStartTrade, startTradeLoading, onJoinTradeLobbyModalOpen }: IMidFilters) {
   const t = useTranslations();
   const {
-    setFilters,
     selectedReceiveItems,
     selectedSendItems,
     clearSelectedReceiveItems,
     clearSelectedSendItems,
-    resetFilters,
   } = useProductsStore();
   const { activeTrade } = useTradeStore();
   const [isCancelPopoverOpen, setIsCancelPopoverOpen] = useState(false);
@@ -97,7 +79,7 @@ function MidFilters({
           )}
 
           {/* Cancel Trade Button will only show if there is an active trade */}
-          {activeTrade && (
+          {/* {activeTrade && (
             <Popover
               showArrow
               backdrop="blur"
@@ -148,7 +130,6 @@ function MidFilters({
               </PopoverTrigger>
               <PopoverContent className="bg-black/70">
                 <div className="flex flex-col">
-                  {/* Header with gradient background */}
                   <div className="flex items-center justify-between p-2.5 rounded-t-xl border-b border-gray-800">
                     <div className="flex items-center gap-2">
                       <AlertTriangle className="text-" size={16} />
@@ -168,14 +149,12 @@ function MidFilters({
                     </Button>
                   </div>
 
-                  {/* Body with subtle background */}
                   <div className="p-3 bg-gradient-to-b from-gray-800/20 to-transparent">
                     <p className="text-gray-300 text-xs leading-relaxed">
                       {t('PAGES.TRADE.CANCEL.CONFIRM_CANCELLATION.DESCRIPTION')}
                     </p>
                   </div>
 
-                  {/* Footer with action buttons */}
                   <div className="flex justify-end gap-2 p-2.5 border-t border-gray-800">
                     <Button
                       className="px-2.5 py-0.5 h-7 min-h-0 bg-btn-grad saturate-0 hover:to-black text-white text-xs font-medium"
@@ -205,7 +184,7 @@ function MidFilters({
                 </div>
               </PopoverContent>
             </Popover>
-          )}
+          )} */}
 
           {/* Join Trade Lobby Button */}
           {activeTrade && (

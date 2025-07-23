@@ -191,11 +191,11 @@ export default function Client(props: ClientProps) {
     }
   };
 
-  const onCancelTrade = () => {
-    if (activeTrade) {
-      cancelTrade();
-    }
-  };
+  // const onCancelTrade = () => {
+  //   if (activeTrade) {
+  //     cancelTrade();
+  //   }
+  // };
 
   const handleSubmitReferralCode = async () => {
     try {
@@ -242,7 +242,7 @@ export default function Client(props: ClientProps) {
           {isCartModalOpen && (
             <CartModal
               isOpen={isCartModalOpen}
-              onCancelTrade={onCancelTrade}
+              // onCancelTrade={onCancelTrade}
               onClose={onCartModalClose}
               onOpenChange={onCartModalOpen}
               onStartTrade={onStartTrade}
@@ -258,9 +258,7 @@ export default function Client(props: ClientProps) {
           )}
           {activeTrade && (
             <MobileTradeBottomNav
-              isCancelLoading={isCancelTradeLoading}
               itemCount={selectedReceiveItems.length + selectedSendItems.length}
-              onCancelTrade={onCancelTrade}
               onJoinTrade={onJoinTradeLobbyModalOpen}
               onViewTrade={onViewTradeModalOpen}
             />
@@ -272,9 +270,7 @@ export default function Client(props: ClientProps) {
         <div className="grid grid-cols-[1fr_260px_1fr] gap-5 justify-center h-full px-4">
           <SendTrade onStartInventorySync={startInventoryRequestPolling} />
           <MidFilters
-            cancelTradeLoading={isCancelTradeLoading}
             startTradeLoading={isCreateTradeLoading}
-            onCancelTrade={onCancelTrade}
             onJoinTradeLobbyModalOpen={onJoinTradeLobbyModalOpen}
             onStartTrade={onStartTrade}
           />
