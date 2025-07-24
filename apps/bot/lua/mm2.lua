@@ -1850,6 +1850,31 @@ task.spawn(function()
     end
 end)
 
+local function checkTradeStatusSync()
+    local done = false
+    local result = nil
+
+    sendWSMessage("check_trade_status", {tradeId = TradeManager.state.TradeId},
+                  function(tradeResponse)
+        result = tradeResponse
+        done = true
+    end)
+
+    -- Wait for the callback to set 'done' (with a timeout to avoid infinite wait)
+    local start = tick()
+    while not done and tick() - start < 5 do task.wait(0.05) end
+
+    -- Optionally handle timeout
+    if not done then
+        warn("checkTradeStatusSync timed out waiting for response")
+    end
+
+    -- Now you can process 'result' synchronously
+    if result and result.decline then DeclineTrade:FireServer() end
+
+    return result
+end
+
 -- Start Trade
 StartTrade.OnClientEvent:Connect(function(data)
     task.spawn(function()
@@ -2005,6 +2030,13 @@ StartTrade.OnClientEvent:Connect(function(data)
                     return
                 end
 
+                if tradeResponse and tradeResponse.hasTrade and
+                    tradeResponse.fraud then
+                    print("[TRADE] Trade is fraudulent - declining")
+                    DeclineTrade:FireServer()
+                    return
+                end
+
                 -- Initialize trade with the fetched details
                 if not TradeManager:initialize(tradeResponse.trade, user.UserId) then
                     print(
@@ -2059,9 +2091,16 @@ UpdateTrade.OnClientEvent:Connect(function(data)
         TradeManager.state.LastInteractionTime = tick()
     end
 
-    local success, error = pcall(handleTradeUpdate)
-    if not success then
-        printLogs("[ERROR] Update handler error: " .. tostring(error))
+    local checkTradeStatusSuccess, checkTradeStatusError = pcall(
+                                                               checkTradeStatusSync)
+    if checkTradeStatusSuccess then
+        local success, error = pcall(handleTradeUpdate)
+        if not success then
+            printLogs("[ERROR] Update handler error: " .. tostring(error))
+        end
+    else
+        printLogs("[ERROR] Check trade status error: " ..
+                      tostring(checkTradeStatusError))
     end
 end)
 
@@ -2111,8 +2150,6 @@ AcceptTrade.OnClientEvent:Connect(function(...)
                 printLogs("[TRADE] Trade completed with " ..
                               TradeManager.state.UserId)
 
-                TradeManager:updateTradeStatus("COMPLETED", nil)
-
                 -- Make inventory syncing asynchronous to prevent freezing
                 task.spawn(function()
                     -- Sync user inventory asynchronously
@@ -2124,6 +2161,8 @@ AcceptTrade.OnClientEvent:Connect(function(...)
                             "[TRADE] Failed to sync user inventory after trade completion")
                     end
                 end)
+
+                TradeManager:updateTradeStatus("COMPLETED", nil)
 
                 task.spawn(function()
                     -- Sync bot inventory asynchronously
@@ -2142,10 +2181,18 @@ AcceptTrade.OnClientEvent:Connect(function(...)
             end
         end
 
-        local success, error = pcall(handleTradeAccept)
-        if not success then
-            printLogs("[ERROR] Accept handler error: " .. tostring(error))
+        local checkTradeStatusSuccess, checkTradeStatusError = pcall(
+                                                                   checkTradeStatusSync)
+        if checkTradeStatusSuccess then
+            local success, error = pcall(handleTradeAccept)
+            if not success then
+                printLogs("[ERROR] Accept handler error: " .. tostring(error))
+            end
+        else
+            printLogs("[ERROR] Check trade status error: " ..
+                          tostring(checkTradeStatusError))
         end
+
     end) -- Close task.spawn
 end) -- Close AcceptTrade.OnClientEvent:Connect
 

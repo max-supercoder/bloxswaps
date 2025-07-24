@@ -8,14 +8,15 @@ const DISCORD_WEBHOOK_URL = discordConfig.webhookUrl;
  * Send notification to Discord webhook
  * @param message Message to send
  */
-export async function sendDiscordNotification(message: string): Promise<void> {
-    if (!DISCORD_WEBHOOK_URL) {
+export async function sendDiscordNotification(message: string, webhookUrl?: string): Promise<void> {
+    const url = webhookUrl || DISCORD_WEBHOOK_URL;
+    if (!url) {
         console.log('Discord webhook URL not configured');
         return;
     }
 
     try {
-        await axios.post(DISCORD_WEBHOOK_URL, {
+        await axios.post(url, {
             content: message
         });
     } catch (error) {

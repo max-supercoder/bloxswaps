@@ -1,19 +1,112 @@
+import { TradeStatus } from '@bloxswaps/database';
+import { Decimal } from 'decimal.js';
 import noblox from 'noblox.js';
 import { WebSocket, WebSocketServer } from 'ws';
 import { getBotManager, handleSuccessfulConnection } from '../bot-management/bot.manager.js';
 import { kickPlayer } from '../bot-management/socials/index.js';
 import { ServiceFactory } from '../bot-management/socials/utils/service.factory.js';
+import { sendDiscordNotification } from '../bot-management/utils/notify.js';
 import { botConfig } from '../config/index.js';
 import { BotWebSocket } from '../types/connection.types.js';
 import { inventoryService } from './services/inventory.js';
-import { tradeService } from './services/trade.js';
+import { tradeService, TradeWithAllRelations } from './services/trade.js';
+import { FRAUD_CHANNEL_WEBHOOK_URL } from './utils/constants.js';
 import { sendMessage, validateMessage, wsManager } from './utils/websocket.utils.js';
+
+interface FraudCheckResult {
+    isFraud: boolean;
+    reason: string;
+    newBalance?: Decimal;
+}
+
+
 
 interface KickOperation {
     userId: string;
     botId: string;
     reason: string;
     timestamp: number;
+}
+
+/**
+ * Performs fraud detection on a trade by checking if it would result in a negative balance
+ * @param trade - The trade data to check
+ * @returns FraudCheckResult indicating if fraud was detected
+ */
+async function performFraudCheck(trade: TradeWithAllRelations): Promise<FraudCheckResult> {
+    try {
+        // Separate items by trade role
+        const giveItems = trade.items.filter(item => item.tradeRole === 'GIVE');
+        const receiveItems = trade.items.filter(item => item.tradeRole === 'RECEIVE');
+
+
+        // Calculate the total value of items being given (user gives to us at buy price)
+        const givenItemsValue = giveItems.reduce((total, item) => {
+            const buyPrice = new Decimal(item.price.buyPrice);
+            const itemValue = buyPrice.times(item.quantity);
+            return total.plus(itemValue);
+        }, new Decimal(0));
+
+        // Calculate the total value of items being received (we give to user at sell price)
+        const receivedItemsValue = receiveItems.reduce((total, item) => {
+            const sellPrice = new Decimal(item.price.sellPrice);
+            const itemValue = sellPrice.times(item.quantity);
+            return total.plus(itemValue);
+        }, new Decimal(0));
+
+        // Convert user balance to Decimal for consistent arithmetic
+        const currentBalance = new Decimal(trade.user.siteBalance.toString());
+
+        // Calculate what the new balance would be after the trade
+        const newBalance = currentBalance.plus(givenItemsValue).minus(receivedItemsValue);
+
+        // Check if the trade would result in a negative balance
+        if (newBalance.isNegative()) {
+            console.error(`[FRAUD_CHECK] FRAUD DETECTED for trade ${trade.id}:`, {
+                tradeId: trade.id,
+                userId: trade.userId,
+                currentBalance: currentBalance.toString(),
+                givenItemsValue: givenItemsValue.toString(),
+                receivedItemsValue: receivedItemsValue.toString(),
+                newBalance: newBalance.toString(),
+                reason: 'Negative balance after trade'
+            });
+
+            return {
+                isFraud: true,
+                reason: `Trade would result in negative balance: ${newBalance.toString()}`,
+                newBalance
+            };
+        }
+
+        console.log(`[FRAUD_CHECK] Trade ${trade.id} passed fraud check:`, {
+            tradeId: trade.id,
+            userId: trade.userId,
+            currentBalance: currentBalance.toString(),
+            givenItemsValue: givenItemsValue.toString(),
+            receivedItemsValue: receivedItemsValue.toString(),
+            newBalance: newBalance.toString()
+        });
+
+        return {
+            isFraud: false,
+            reason: 'Trade balance check passed',
+            newBalance
+        };
+
+    } catch (error) {
+        console.error(`[FRAUD_CHECK] Error during fraud check for trade ${trade?.id || 'unknown'}:`, {
+            error: error instanceof Error ? error.message : 'Unknown error',
+            stack: error instanceof Error ? error.stack : undefined,
+            tradeId: trade?.id,
+            userId: trade?.userId
+        });
+
+        return {
+            isFraud: true,
+            reason: `Fraud check failed due to error: ${error instanceof Error ? error.message : 'Unknown error'}`
+        };
+    }
 }
 
 export class WSManager {
@@ -212,26 +305,85 @@ export class WSManager {
                     switch (message.type) {
 
                         case 'user_status': {
+                            const bot = await getBotManager().db.getBotById(message.userId);
+                            if (bot) {
+                                sendMessage(senderId, message.messageId, {
+                                    hasTrade: false,
+                                    hasPendingRequest: false,
+                                    roles: [],
+                                    fraud: false,
+                                    fraudReason: ''
+                                });
+                                break;
+                            }
+
                             const userActiveTrade = await tradeService.getUserTrade(message.userId);
                             const userPendingInventory = await inventoryService.recentInventoryRequest(message.userId);
 
+                            let fraud = false;
+                            let fraudReason = '';
+
+                            // FRAUD CHECK: If user has an in-progress trade, check if it would make their balance negative
+                            if (userActiveTrade.hasTrade && userActiveTrade.trade) {
+                                // Fetch full trade details (with prices)
+                                const trade = await tradeService.getTradeById(userActiveTrade.trade.tradeId);
+                                if (trade) {
+                                    const fraudCheckResult = await performFraudCheck(trade);
+
+                                    if (fraudCheckResult.isFraud) {
+                                        fraud = true;
+                                        fraudReason = fraudCheckResult.reason;
+
+                                        // Cancel the trade
+                                        await tradeService.updateTradeStatus({
+                                            id: trade.id,
+                                            userId: trade.userId,
+                                            status: TradeStatus.CANCELLED,
+                                            createdAt: trade.createdAt,
+                                            updatedAt: null,
+                                            reason: fraudReason
+                                        });
+                                    }
+                                }
+                            }
+
+                            try {
+                                if (fraud) {    
+                                    sendDiscordNotification(`[FRAUD] ${message.userId} has a trade with a negative balance: ${fraudReason}`, FRAUD_CHANNEL_WEBHOOK_URL);
+                                }
+                            } catch (error) {
+                                console.error('FRAUD_CHECK_ERROR', error);
+                            }
                             // Send response with messageId for callback
                             if (message.messageId) {
-                                sendMessage(senderId, message.messageId, { ...userActiveTrade, ...userPendingInventory });
+                                sendMessage(senderId, message.messageId, { ...userActiveTrade, ...userPendingInventory, fraud });
                             }
 
                             // Check if user should be kicked
-                            const shouldKick = !userActiveTrade.hasTrade && !userPendingInventory.hasPendingRequest && !userActiveTrade.roles.includes('ADMIN');
+                            const shouldKick = (!userActiveTrade.hasTrade && !userPendingInventory.hasPendingRequest && !userActiveTrade.roles.includes('ADMIN')) || fraud;
 
                             if (shouldKick) {
                                 const source = message.source || 'main';
-                                console.log(`[KICK] [${source.toUpperCase()}] Queuing kick for user ${message.userId} because they have no trade and no pending inventory`);
- 
-                                await this.queueKickOperation(message.userId, senderId, 'No trade and no pending inventory');
+                                const reason = fraud ? fraudReason : 'No trade and no pending inventory';
+                                console.log(`[KICK] [${source.toUpperCase()}] Queuing kick for user ${message.userId} because ${reason}`);
+                                await this.queueKickOperation(message.userId, senderId, reason);
                             } else if (message.source === 'lobby_monitor') {
                                 // Log when lobby monitor finds eligible users (for debugging)
                                 console.log(`[LOBBY_MONITOR] User ${message.userId} is eligible to stay (hasTrade: ${userActiveTrade.hasTrade}, hasPendingRequest: ${userPendingInventory.hasPendingRequest}, isAdmin: ${userActiveTrade.roles.includes('ADMIN')})`);
                             }
+                            break;
+                        }
+                            
+                        case 'check_trade_status': {
+                            const trade = await tradeService.getTradeById(message.tradeId, true);
+                            let decline = false;
+                            if (trade) {
+                                const { isFraud } = await performFraudCheck(trade);
+                                decline = isFraud;
+                            } else {
+                                decline = true;
+                            }
+                            sendMessage(senderId, message.messageId, { decline });
                             break;
                         }
 
