@@ -1,8 +1,9 @@
 import { Server as SocketIOServer } from 'socket.io';
 import { attemptReconnect } from '../bot-management/bot.manager.js';
 import { socketConfig } from '../config/index.js';
-import { inventoryHandler } from './handlers/inventory.js';
+import { inventoryIOHandler } from './handlers/inventory-io.js';
 import { sendMessage } from './utils/websocket.utils.js';
+
 export class IOManager {
     constructor(io: SocketIOServer) {
         this.initializeConnections(io);
@@ -53,23 +54,23 @@ export class IOManager {
             });
 
             socket.on('update_item_details', async () => {
-                await inventoryHandler.updateItemDetails();
+                await inventoryIOHandler.updateItemDetails();
             });
 
             socket.on('sync_available_quantity', async () => {
-                await inventoryHandler.syncAvailableQuantity();
+                await inventoryIOHandler.syncAvailableQuantity();
             });
 
             socket.on('recalculate_all_quantities', async () => {
-                await inventoryHandler.recalculateAllQuantities();
+                await inventoryIOHandler.recalculateAllQuantities();
             });
 
             socket.on('get_quantity_discrepancies', async () => {
-                await inventoryHandler.getQuantityDiscrepancies();
+                await inventoryIOHandler.getQuantityDiscrepancies();
             });
 
             socket.on('get_automated_sync_status', async () => {
-                await inventoryHandler.getAutomatedSyncStatus();
+                await inventoryIOHandler.getAutomatedSyncStatus();
             });
 
             // socket.on('inventory_request', async (userId: string) => {

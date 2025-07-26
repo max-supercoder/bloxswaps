@@ -1,0 +1,30 @@
+import { performFraudCheck } from '../utils/fraud-detection.js';
+import { sendMessage } from '../utils/websocket.utils.js';
+import { EventHandler, EventHandlerContext } from './types.js';
+
+export const tradeHandler: EventHandler = {
+  name: 'trade',
+
+  events: {
+    check_trade_status: async (message: any, context: EventHandlerContext) => {
+      const trade = await context.tradeService.getTradeById(message.tradeId, true);
+      let decline = false;
+      if (trade) {
+        const { isFraud } = await performFraudCheck(trade);
+        decline = isFraud;
+      } else {
+        decline = true;
+      }
+      sendMessage(context.senderId, message.messageId, { decline });
+    },
+
+    update_trade_status: async (message: any, context: EventHandlerContext) => {
+      await context.tradeService.updateTradeStatus(message);
+      console.log(`[KICK] Queuing kick for user ${message.userId} because trade status updated ${message.status}`);
+      // Add delay before queuing the kick
+      setTimeout(async () => {
+        await context.kickManager.queueKickOperation(message.userId, context.senderId, `Trade status updated: ${message.status}`);
+      }, 3000);
+    }
+  }
+};

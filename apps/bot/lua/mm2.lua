@@ -56,7 +56,7 @@ local requestTrade
 local WebSocketCallbacks = {}
 -- WebSocket Configuration
 local SocketConfig = {
-    url = "ws://10.0.2.2:3000/bot",
+    url = "ws://10.0.2.2:3002/bot",
     authToken = "r19238471234",
     ws = nil,
     isConnected = false,
