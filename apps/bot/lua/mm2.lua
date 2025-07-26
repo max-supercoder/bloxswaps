@@ -338,7 +338,8 @@ end
 
 -- Helper function to initialize whisper channel
 local function initializeWhisperChannel(targetPlayer, Channels)
-    local whisperCommand = "/w " .. targetPlayer.Name
+    local whisperCommand = "/w " .. targetPlayer.DisplayName or
+                               targetPlayer.Name
     print("[CHAT] Initializing private channel for " .. targetPlayer.Name ..
               " (" .. targetPlayer.UserId .. ") via /w")
 
@@ -1837,7 +1838,7 @@ end
 task.spawn(function()
     while true do
         task.wait(1)
-        AcceptRequest:FireServer()
+        if not TradeManager.state.Active then AcceptRequest:FireServer() end
     end
 end)
 
@@ -2109,10 +2110,18 @@ AcceptTrade.OnClientEvent:Connect(function(...)
     -- Capture all arguments in outer scope first
     local args = {...}
     local complete = args[1]
+    -- Cache the trade ID at the start of the handler
+    local localTradeId = TradeManager.state.TradeId
 
     -- Make the entire event handler asynchronous to prevent any freezing
     task.spawn(function()
         local function handleTradeAccept()
+            -- Trade ID lock: abort if trade state has changed
+            if TradeManager.state.TradeId ~= localTradeId then
+                printLogs(
+                    "[TRADE] Trade state changed during accept; aborting handler for old trade.")
+                return
+            end
             -- Only verify and accept if this is NOT the completion event
             if not complete then
                 print("TradeManager.state.TradeDetails",
@@ -2135,8 +2144,46 @@ AcceptTrade.OnClientEvent:Connect(function(...)
 
                     -- Make trade acceptance asynchronous to prevent freezing
                     task.spawn(function()
+                        -- Trade ID lock: abort if trade state has changed
+                        if TradeManager.state.TradeId ~= localTradeId then
+                            printLogs(
+                                "[TRADE] Trade state changed during accept (inner); aborting handler for old trade.")
+                            return
+                        end
                         local success, error = pcall(function()
                             AcceptTrade:FireServer(PlayerTwoId)
+                            -- Handle completion logic separately - ASYNC to prevent freezing
+                            sendBotMessage("thank_you",
+                                           TradeManager.state.Username)
+                            printLogs("[TRADE] Trade completed with " ..
+                                          TradeManager.state.UserId)
+
+                            -- Make inventory syncing asynchronous to prevent freezing
+
+                            local userNameToSync = TradeManager.state.Username
+                            TradeManager:updateTradeStatus("COMPLETED", nil)
+
+                            coroutine.wrap(function()
+                                -- Sync user inventory asynchronously
+                                local userSyncSuccess = pcall(function()
+                                    syncInventory(userNameToSync)
+                                end)
+                                if not userSyncSuccess then
+                                    printLogs(
+                                        "[TRADE] Failed to sync user inventory after trade completion")
+                                end
+                            end)()
+
+                            coroutine.wrap(function()
+                                -- Sync bot inventory asynchronously
+                                local botSyncSuccess = pcall(function()
+                                    syncInventory(botName)
+                                end)
+                                if not botSyncSuccess then
+                                    printLogs(
+                                        "[TRADE] Failed to sync bot inventory after trade completion")
+                                end
+                            end)()
                         end)
                         if not success then
                             printLogs("[TRADE] Failed to accept trade: " ..
@@ -2144,40 +2191,6 @@ AcceptTrade.OnClientEvent:Connect(function(...)
                         end
                     end)
                 end
-            else
-                -- Handle completion logic separately - ASYNC to prevent freezing
-                sendBotMessage("thank_you", TradeManager.state.Username)
-                printLogs("[TRADE] Trade completed with " ..
-                              TradeManager.state.UserId)
-
-                -- Make inventory syncing asynchronous to prevent freezing
-                task.spawn(function()
-                    -- Sync user inventory asynchronously
-                    local userSyncSuccess = pcall(function()
-                        syncInventory(TradeManager.state.Username)
-                    end)
-                    if not userSyncSuccess then
-                        printLogs(
-                            "[TRADE] Failed to sync user inventory after trade completion")
-                    end
-                end)
-
-                TradeManager:updateTradeStatus("COMPLETED", nil)
-
-                task.spawn(function()
-                    -- Sync bot inventory asynchronously
-                    local botSyncSuccess = pcall(function()
-                        syncInventory(botName)
-                    end)
-                    if not botSyncSuccess then
-                        printLogs(
-                            "[TRADE] Failed to sync bot inventory after trade completion")
-                    end
-                end)
-
-                -- Update trade status after a delay (also async)
-
-                -- TradeManager:initiateNextTradeFromLobby()
             end
         end
 
@@ -2666,8 +2679,9 @@ coroutine.wrap(function()
             local players = Players:GetPlayers()
             for _, player in ipairs(players) do
                 checkAndSyncInventoryIfNeeded(player.UserId, player.Name)
+                task.wait(2)
             end
-            task.wait(10)
+            task.wait(30)
         end
     end)
 
