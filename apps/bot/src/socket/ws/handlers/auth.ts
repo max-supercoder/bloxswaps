@@ -1,6 +1,6 @@
-import { getBotManager, handleSuccessfulConnection } from '../../bot-management/bot.manager.js';
-import { botConfig } from '../../config/index.js';
-import { BotWebSocket } from '../../types/connection.types.js';
+import { getBotManager, handleSuccessfulConnection } from '../../../bot-management/bot.manager.js';
+import { botConfig } from '../../../config/index.js';
+import { BotWebSocket } from '../../../types/connection.types.js';
 import { sendMessage, wsManager } from '../utils/websocket.utils.js';
 import { EventHandler, EventHandlerContext } from './types.js';
 

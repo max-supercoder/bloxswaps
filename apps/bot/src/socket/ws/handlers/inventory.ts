@@ -7,7 +7,7 @@ import { EventHandler, EventHandlerContext } from './types.js';
  */
 export const inventoryHandler: EventHandler = {
   name: 'inventory',
-
+  
   events: {
     update_item_details: async (message: any, _context: EventHandlerContext) => {
       await inventoryService.storeItemDetails(message);

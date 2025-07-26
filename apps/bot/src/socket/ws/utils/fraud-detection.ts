@@ -1,7 +1,7 @@
 import { TradeStatus } from '@bloxswaps/database';
 import { Decimal } from 'decimal.js';
+import { sendDiscordNotification } from '../../../bot-management/utils/notify.js';
 import { TradeWithAllRelations, tradeService } from '../services/trade.js';
-import { sendDiscordNotification } from '../../bot-management/utils/notify.js';
 import { FRAUD_CHANNEL_WEBHOOK_URL } from './constants.js';
 
 export interface FraudCheckResult {

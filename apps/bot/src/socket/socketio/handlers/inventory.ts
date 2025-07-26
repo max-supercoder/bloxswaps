@@ -1,13 +1,13 @@
 import { automatedSync } from '../services/automated-sync.js';
 import { inventoryService } from '../services/inventory.js';
 import { quantityCalculator } from '../services/quantity-calculator.js';
-import { sendMessage, wsManager } from '../utils/websocket.utils.js';
+import { sendMessage, wsManager } from '../../ws/utils/websocket.utils.js';
 
 /**
  * Socket.IO inventory handler for admin/web interface
- * Separate from WebSocket inventory handler which is for bot communication
+ * Handles inventory management operations from the admin panel
  */
-export const inventoryIOHandler = {
+export const inventoryHandler = {
   updateItemDetails: async () => {
     try {
       // Use the centralized method to find and send to an available bot

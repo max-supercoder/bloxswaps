@@ -1,12 +1,16 @@
 import { WebSocket, WebSocketServer } from 'ws';
-import { getBotManager } from '../bot-management/bot.manager.js';
-import { BotWebSocket } from '../types/connection.types.js';
-import { kickManager } from './handlers/kick.js';
+import { getBotManager } from '../../bot-management/bot.manager.js';
+import { BotWebSocket } from '../../types/connection.types.js';
 import { handlerRegistry } from './handlers/registry.js';
+import { kickManager } from './handlers/kick.js';
 import { inventoryService } from './services/inventory.js';
 import { tradeService } from './services/trade.js';
 import { validateMessage, wsManager } from './utils/websocket.utils.js';
 
+/**
+ * WebSocket Manager for bot communication
+ * Handles WebSocket connections, authentication, and message routing
+ */
 export class WSManager {
     constructor(wss: WebSocketServer) {
         this.initializeConnections(wss);

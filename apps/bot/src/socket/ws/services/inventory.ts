@@ -1,8 +1,8 @@
 import { BotInventory, ItemDetails, prisma } from '@bloxswaps/database';
 import { z } from 'zod';
-import { getAssetThumbnails } from '../../bot-management/socials/index.js';
-import { BotInventorySchema, ItemDetailsSchema, UserInventorySchema } from '../../schemas/index.js';
-import { quantityCalculator } from './quantity-calculator.js';
+import { getAssetThumbnails } from '../../../bot-management/socials/index.js';
+import { BotInventorySchema, ItemDetailsSchema, UserInventorySchema } from '../../../schemas/index.js';
+import { quantityCalculator } from '../../socketio/services/quantity-calculator.js';
 import { userService } from './user.js';
 
 export const inventoryService = {
@@ -361,7 +361,7 @@ export const inventoryService = {
       const affectedItemDetailsIds = new Set<string>();
       const upsertOperations = [];
 
-      for (const [inGameName, details] of Object.entries(validatedData.inventory)) {
+      for (const [inGameName, details] of Object.entries(validatedData.inventory) as [string, { quantity: number }][]) {
         const itemDetails = allItemDetailsMap.get(inGameName);
 
         if (!itemDetails) {

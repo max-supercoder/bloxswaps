@@ -1,4 +1,4 @@
-import { getBotManager } from '../../bot-management/bot.manager.js';
+import { getBotManager } from '../../../bot-management/bot.manager.js';
 import { handleFraudDetection } from '../utils/fraud-detection.js';
 import { sendMessage } from '../utils/websocket.utils.js';
 import { EventHandler, EventHandlerContext } from './types.js';

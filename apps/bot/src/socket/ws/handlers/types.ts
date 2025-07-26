@@ -1,4 +1,4 @@
-import { BotWebSocket } from '../../types/connection.types.js';
+import { BotWebSocket } from '../../../types/connection.types.js';
 import { inventoryService } from '../services/inventory.js';
 import { tradeService } from '../services/trade.js';
 import { KickManager } from './kick.js';

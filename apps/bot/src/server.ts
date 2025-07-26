@@ -6,7 +6,7 @@ import { BotManager } from './bot-management/bot.manager.js';
 import { startRecoveryService } from './bot-management/socials/index.js';
 import { proxyConfig, serverConfig } from './config/index.js';
 import { ConnectionManager } from './socket/manager.js';
-import { automatedSync } from './socket/services/automated-sync.js';
+import { automatedSync } from './socket/socketio/services/automated-sync.js';
 
 // 1. Create HTTP server first
 export const server = createServer(app);

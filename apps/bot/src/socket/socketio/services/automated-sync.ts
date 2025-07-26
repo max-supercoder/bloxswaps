@@ -1,4 +1,4 @@
-import { sendDiscordNotification } from '../../bot-management/utils/notify.js';
+import { sendDiscordNotification } from '../../../bot-management/utils/notify.js';
 import { quantityCalculator } from './quantity-calculator.js';
 
 /**

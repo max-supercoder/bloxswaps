@@ -3,8 +3,8 @@ import { Server as SocketIOServer } from 'socket.io';
 import type { Server as WebSocketServerType } from 'ws';
 import { server } from '../server.js';
 import { BotWebSocket } from '../types/connection.types.js';
-import { IOManager } from './io.js';
-import { WSManager } from './ws.js';
+import { IOManager } from './socketio/index.js';
+import { WSManager } from './ws/index.js';
 
 // Use createRequire for CommonJS modules in ESM
 const require = createRequire(import.meta.url);
@@ -15,8 +15,8 @@ export class ConnectionManager {
     public readonly wss: WebSocketServerType;
     public readonly io: SocketIOServer;
     private activeBots: Map<string, BotWebSocket> = new Map();
-    private wsManager: WSManager;
-    private ioManager: IOManager;
+    private readonly wsManager: WSManager;
+    private readonly ioManager: IOManager;
 
     constructor() {
         // WebSocket server configuration with performance optimizations
@@ -73,6 +73,20 @@ export class ConnectionManager {
 
     public getActiveBots(): Map<string, BotWebSocket> {
         return this.activeBots;
+    }
+
+    /**
+     * Get the WebSocket manager for bot communication
+     */
+    public getWSManager(): WSManager {
+        return this.wsManager;
+    }
+
+    /**
+     * Get the Socket.IO manager for admin interface
+     */
+    public getIOManager(): IOManager {
+        return this.ioManager;
     }
 
 }

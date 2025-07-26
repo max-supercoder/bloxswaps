@@ -1,9 +1,13 @@
 import { Server as SocketIOServer } from 'socket.io';
-import { attemptReconnect } from '../bot-management/bot.manager.js';
-import { socketConfig } from '../config/index.js';
-import { inventoryIOHandler } from './handlers/inventory-io.js';
-import { sendMessage } from './utils/websocket.utils.js';
+import { attemptReconnect } from '../../bot-management/bot.manager.js';
+import { socketConfig } from '../../config/index.js';
+import { inventoryHandler } from './handlers/inventory.js';
+import { sendMessage } from '../ws/utils/websocket.utils.js';
 
+/**
+ * Socket.IO Manager for admin/web interface communication
+ * Handles Socket.IO connections, authentication, and admin operations
+ */
 export class IOManager {
     constructor(io: SocketIOServer) {
         this.initializeConnections(io);
@@ -32,7 +36,6 @@ export class IOManager {
 
         // Connection handler
         io.on('connection', (socket) => {
-
             // Debug all outgoing events
             const emit = socket.emit;
             socket.emit = function (ev, ...args) {
@@ -40,11 +43,7 @@ export class IOManager {
                 return emit.apply(this, [ev, ...args]);
             };
 
-            // Register Socket.IO handlers with acknowledgment support
-            // socket.on('create_trade', async (userId: string, giveItems: object, receiveItems: object, ack: TradeAcknowledgement) => {
-            //     tradeHandler.createTrade(userId, giveItems, receiveItems, ack);
-            // });
-
+            // Bot management events
             socket.on('reconnect_bot', async (botId: string) => {
                 try {
                     await attemptReconnect(botId);
@@ -53,35 +52,34 @@ export class IOManager {
                 }
             });
 
+            // Inventory management events
             socket.on('update_item_details', async () => {
-                await inventoryIOHandler.updateItemDetails();
+                await inventoryHandler.updateItemDetails();
             });
 
             socket.on('sync_available_quantity', async () => {
-                await inventoryIOHandler.syncAvailableQuantity();
+                await inventoryHandler.syncAvailableQuantity();
             });
 
             socket.on('recalculate_all_quantities', async () => {
-                await inventoryIOHandler.recalculateAllQuantities();
+                await inventoryHandler.recalculateAllQuantities();
             });
 
             socket.on('get_quantity_discrepancies', async () => {
-                await inventoryIOHandler.getQuantityDiscrepancies();
+                await inventoryHandler.getQuantityDiscrepancies();
             });
 
             socket.on('get_automated_sync_status', async () => {
-                await inventoryIOHandler.getAutomatedSyncStatus();
+                await inventoryHandler.getAutomatedSyncStatus();
             });
 
-            // socket.on('inventory_request', async (userId: string) => {
-            //     await inventoryHandler.inventoryRequest(userId);
-            // });
+            // Bot communication events (forwarded to WebSocket)
             socket.on('withdraw_all_items', async (botId: string, userId: string) => {
-                await sendMessage(botId, "withdraw_all_items", { botId, userId })
+                await sendMessage(botId, "withdraw_all_items", { botId, userId });
             });
 
             socket.on('update_bot_inventory', async (botId: string) => {
-                await sendMessage(botId, "update_bot_inventory", { botId })
+                await sendMessage(botId, "update_bot_inventory", { botId });
             });
 
             socket.on('disconnect', () => {
@@ -89,4 +87,4 @@ export class IOManager {
             });
         });
     }
-} 
+}

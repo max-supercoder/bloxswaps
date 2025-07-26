@@ -1,7 +1,7 @@
-import * as WebSocket from 'ws';
-import { BotManager } from '../../bot-management/bot.manager.js';
-import { BotWebSocket } from '../../types/connection.types.js';
 import { Bot } from '@bloxswaps/database';
+import * as WebSocket from 'ws';
+import { BotManager } from '../../../bot-management/bot.manager.js';
+import { BotWebSocket } from '../../../types/connection.types.js';
 
 // WebSocket connection manager to avoid repetitive parameter passing
 export class WebSocketManager {
