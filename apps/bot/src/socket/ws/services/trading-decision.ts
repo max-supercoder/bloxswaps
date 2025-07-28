@@ -1,5 +1,6 @@
 import { TradeRole, TradeStatus } from '@bloxswaps/database';
 import { Decimal } from 'decimal.js';
+import { TradeItem } from '../schemas/index.js';
 import { inventoryService } from './inventory.js';
 import { tradeService } from './trade.js';
 import { userService } from './user.js';
@@ -34,8 +35,8 @@ export interface UserValidationResult {
 export interface GameData {
   userLevel?: number;
   userPrestige?: number;
-  userInventory?: { [key: string]: { quantity: number } };
-  botInventory?: { [key: string]: { quantity: number } };
+  userInventory?: Record<string, number>;
+  botInventory?: Record<string, number>;
 }
 
 interface ActualItems {
@@ -148,7 +149,7 @@ export class TradingDecisionService {
       for (const tradeItem of botItemsToGive) {
         const itemName = tradeItem.itemDetails.inGameName;
         const requiredQuantity = tradeItem.quantity;
-        const availableQuantity = botInventory[itemName]?.quantity || 0;
+        const availableQuantity = botInventory[itemName] || 0;
 
         if (availableQuantity < requiredQuantity) {
           missingItems.push({
@@ -222,7 +223,7 @@ export class TradingDecisionService {
       for (const tradeItem of userItemsToGive) {
         const itemName = tradeItem.itemDetails.inGameName;
         const requiredQuantity = tradeItem.quantity;
-        const availableQuantity = userInventory[itemName]?.quantity || 0;
+        const availableQuantity = userInventory[itemName] || 0;
 
         if (availableQuantity < requiredQuantity) {
           missingItems.push({
@@ -254,12 +255,8 @@ export class TradingDecisionService {
    */
   async validateTradeItems(
     tradeId: string,
-    actualItems: Array<{
-      name: string;
-      quantity: number;
-      category: string;
-    }>,
-    expectedItems: any
+    actualItems: TradeItem[],
+    expectedItems: TradeItem[]
   ): Promise<TradeValidationResult> {
     try {
       const trade = await tradeService.getTradeById(tradeId);
@@ -274,18 +271,15 @@ export class TradingDecisionService {
       const normalizeItemName = (name: string) => name.replace(/_X_/g, '_');
 
       // Build expected items lookup
-      const expectedLookup: { [key: string]: number } = {};
+      const expectedLookup: Record<string, number> = {};
       let expectedCount = 0;
 
-      for (const category in expectedItems) {
-        if (expectedItems[category] && typeof expectedItems[category] === 'object') {
-          for (const itemName in expectedItems[category]) {
-            const normalizedName = normalizeItemName(itemName);
-            const key = `${category}:${normalizedName}`;
-            expectedLookup[key] = expectedItems[category][itemName];
-            expectedCount++;
-          }
-        }
+        for (const item of expectedItems) {
+        const displayName = trade.items.find((i) => i.itemDetails.inGameName === item.name)?.itemDetails.displayName;
+        const normalizedName = normalizeItemName(displayName || item.name);
+        const key = `${item.category}:${normalizedName}`;
+        expectedLookup[key] = item.quantity;
+        expectedCount++;
       }
 
       // If no items expected, check that user didn't add anything
@@ -299,11 +293,12 @@ export class TradingDecisionService {
       }
 
       // Check actual items
-      const actualLookup: { [key: string]: number } = {};
+      const actualLookup: Record<string, number> = {};
       const extraItems: string[] = [];
 
       for (const item of actualItems) {
-        const itemName = item.name;
+        const displayName = trade.items.find((i) => i.itemDetails.inGameName === item.name)?.itemDetails.displayName;
+        const itemName = displayName || item.name;
         const quantity = item.quantity;
         const category = item.category;
         const normalizedName = normalizeItemName(itemName);

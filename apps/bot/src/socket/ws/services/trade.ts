@@ -173,16 +173,16 @@ export const tradeService = {
  * @param data The trade data
  */
   updateTradeStatus: async (data: Partial<Trade>) => {
-    const { tradeId } = TradeCompleteSchema.parse(data);
-    const releaseLock = await acquireTradeLock(tradeId);
+    const { id } = TradeCompleteSchema.parse(data);
+    const releaseLock = await acquireTradeLock(id);
     try {
       const { status, userId, reason } = TradeCompleteSchema.parse(data);
 
       // Get the trade with its items
-      const trade = await tradeService.getTradeById(tradeId);
+      const trade = await tradeService.getTradeById(id);
 
       if (!trade) {
-        throw new Error(`Trade not found: ${tradeId}`);
+        throw new Error(`Trade not found: ${id}`);
       }
 
       // Get the current status of the trade in database
@@ -262,16 +262,16 @@ export const tradeService = {
           await tradeService.handleAffiliateCalculations(tx, trade, givenItemsValue, receivedItemsValue);
 
           if (siteStatus === TradeStatus.CANCELLED) {
-            console.log(`Trade ${tradeId} was completed in-game but was previously cancelled on site - recalculating quantities`);
+            console.log(`Trade ${id} was completed in-game but was previously cancelled on site - recalculating quantities`);
           }
         }
         else if (status === TradeStatus.CANCELLED && siteStatus !== TradeStatus.CANCELLED) {
-          console.log(`Trade ${tradeId} was cancelled - will recalculate quantities`);
+          console.log(`Trade ${id} was cancelled - will recalculate quantities`);
         }
 
         // Update the trade status
         await tx.trade.update({
-          where: { id: tradeId },
+          where: { id },
           data: { status: status, reason }
         });
       });
@@ -283,9 +283,9 @@ export const tradeService = {
       ];
 
       if (allAffectedItemIds.length > 0) {
-        console.log(`Recalculating quantities for ${allAffectedItemIds.length} items affected by trade ${tradeId} status change to ${status}`);
+        console.log(`Recalculating quantities for ${allAffectedItemIds.length} items affected by trade ${id} status change to ${status}`);
         await quantityCalculator.updateMultipleItemQuantities(allAffectedItemIds);
-        console.log(`Quantity recalculation completed for trade ${tradeId}`);
+        console.log(`Quantity recalculation completed for trade ${id}`);
       }
 
       return { success: true };
@@ -294,7 +294,7 @@ export const tradeService = {
       return { success: false, error: error.message };
     } finally {
       releaseLock();
-      tradeStatusLocks.delete(tradeId);
+      tradeStatusLocks.delete(id);
     }
   },
 

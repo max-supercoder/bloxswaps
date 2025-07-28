@@ -443,11 +443,10 @@ export const inventoryService = {
         }
       });
 
-      // Convert to dictionary format: { itemName: { quantity: number } }
-      const inventoryDict: { [key: string]: { quantity: number } } = {};
+      const inventoryDict: Record<string, number> = {};
       
       for (const item of botInventory) {
-        inventoryDict[item.itemDetails.inGameName] = { quantity: item.quantity };
+        inventoryDict[item.itemDetails.inGameName] = item.quantity;
       }
 
       return inventoryDict;
@@ -477,10 +476,10 @@ export const inventoryService = {
       });
 
       // Convert to dictionary format: { itemName: { quantity: number } }
-      const inventoryDict: { [key: string]: { quantity: number } } = {};
+      const inventoryDict: Record<string, number> = {};
       
       for (const item of userInventory) {
-        inventoryDict[item.itemDetails.inGameName] = { quantity: item.quantity };
+        inventoryDict[item.itemDetails.inGameName] = item.quantity;
       }
 
       return inventoryDict;
