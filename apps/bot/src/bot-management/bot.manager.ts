@@ -3,7 +3,6 @@ import { BotWebSocket } from '../types/connection.types.js';
 import { AdbService } from './services/adb.js';
 import { BotDatabaseService } from './services/bot.db.js';
 // Import socials module but don't initialize it yet
-import { initializeSocials } from './socials/index.js';
 
 /**
  * Simplified Bot Manager - Handles bot connections and reconnections
@@ -60,7 +59,7 @@ export class BotManager {
 
     BotManager.instance = new BotManager(activeBots);
     // Now that BotManager is initialized, we can initialize the socials module
-    initializeSocials();
+    // initializeSocials();
   }
 
   /**
@@ -172,7 +171,7 @@ export class BotManager {
         if (this.reconnecting.has(bot.id)) continue;
 
         // Try to reconnect
-        this.tryReconnect(bot.id);
+        // this.tryReconnect(bot.id);
       }
     } catch (error) {
       console.error('Error checking bots:', error);

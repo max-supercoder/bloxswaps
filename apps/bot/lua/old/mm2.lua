@@ -2092,17 +2092,11 @@ UpdateTrade.OnClientEvent:Connect(function(data)
         TradeManager.state.LastInteractionTime = tick()
     end
 
-    local checkTradeStatusSuccess, checkTradeStatusError = pcall(
-                                                               checkTradeStatusSync)
-    if checkTradeStatusSuccess then
-        local success, error = pcall(handleTradeUpdate)
-        if not success then
-            printLogs("[ERROR] Update handler error: " .. tostring(error))
-        end
-    else
-        printLogs("[ERROR] Check trade status error: " ..
-                      tostring(checkTradeStatusError))
+    local success, error = pcall(handleTradeUpdate)
+    if not success then
+        printLogs("[ERROR] Update handler error: " .. tostring(error))
     end
+
 end)
 
 -- Update the AcceptTrade handler to capture and print all arguments - ASYNC to prevent freezing

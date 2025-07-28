@@ -1,9 +1,9 @@
 import { exec } from 'child_process';
-import { promisify } from 'util';
+import { writeFile } from 'fs/promises';
 import { join } from 'path';
+import { promisify } from 'util';
 import { adbConfig, luaConfig } from '../../config/index.js';
-
-
+import { injectBotConfig } from '../lua-injector.js';
 
 /**
  * Service for handling ADB operations to reconnect bots
@@ -93,9 +93,17 @@ export class AdbService {
    */
   async pushLuaScript(adbPort: number): Promise<boolean> {
     try {
+      // Inject config before pushing
+      const configScript = injectBotConfig();
+      
+      // Write config to a separate file or prepend to main script
+      const configFile = join(this.luaBasePath, `config.lua`);
+      await writeFile(configFile, configScript);
+      
       const interactFile = join(this.luaBasePath, `interact.lua`);
-      const luaFile = join(this.luaBasePath, `mm2.lua`);
+      const luaFile = join(this.luaBasePath, `MM2/index.luau`);
 
+      await this.executeAdbCommand(`-s 127.0.0.1:${adbPort} push "${configFile}" /storage/emulated/0/Delta/Autoexecute/`);
       await this.executeAdbCommand(`-s 127.0.0.1:${adbPort} push "${luaFile}" /storage/emulated/0/Delta/Autoexecute/`);
       await this.executeAdbCommand(`-s 127.0.0.1:${adbPort} push "${interactFile}" /storage/emulated/0/Delta/Autoexecute/`);
 
@@ -106,3 +114,4 @@ export class AdbService {
     }
   }
 }
+
