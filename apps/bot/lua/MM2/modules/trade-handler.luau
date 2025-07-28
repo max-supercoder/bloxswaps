@@ -17,15 +17,15 @@ local DeclineTrade = Trade:WaitForChild("DeclineTrade")
 local OfferItem = Trade:WaitForChild("OfferItem")
 local GetTradeStatus = Trade:WaitForChild("GetTradeStatus")
 
+type OfferItem = {
+	Name: string,
+	Quantity: number,
+	Type: "Weapons" | "Pets",
+}
+
 type TradePlayer = {
 	Player: Player,
-	Offer: {
-		{
-			Name: string,
-			Quantity: number,
-			Type: "Weapons" | "Pets",
-		}
-	},
+	Offer: { OfferItem },
 	Accepted: boolean,
 }
 
@@ -39,8 +39,16 @@ type TradeStatus = {
 	},
 }
 
+type BotAction =
+	"accept_trade_request"
+	| "decline_trade_request"
+	| "add_items_to_trade"
+	| "accept_trade"
+	| "decline_trade"
+	| "set_auto_accept"
+	| "send_user_message"
 -- Bot Action Handler - Bot just executes what the API tells it to do
-local function handleBotAction(action: string, data: any)
+local function handleBotAction(action: BotAction, data: any)
 	print("[BOT_ACTION] Executing action:", action)
 
 	if action == "accept_trade_request" then
@@ -178,7 +186,11 @@ local function handleTradeUpdate(data: any)
 	if theirOffer then
 		for i = 1, #theirOffer do
 			local item = theirOffer[i]
-			userItems[i] = { item[1], item[2], item[3] }
+			userItems[i] = {
+				name = item[1],
+				quantity = item[2],
+				category = item[3],
+			}
 		end
 	end
 
@@ -217,11 +229,42 @@ local function handleTradeAccept(complete: boolean)
 
 	-- Send trade accept event to API for decision
 	if getgenv().WebSocketModule then
+		local _getTradeStatus: string, tradeState: TradeStatus = GetTradeStatus:InvokeServer()
+		local user = getgenv().botId == tradeState.Player1.Player.UserId and tradeState.Player2 or tradeState.Player1
+
+		local userOfferedItems: { OfferItem } = user.Offer
+		local botOfferedItems: { OfferItem } = getgenv().botId == tradeState.Player1.Player.UserId
+				and tradeState.Player2.Offer
+			or tradeState.Player1.Offer
+
+		local formattedUserOfferedItems = {}
+
+		for i = 1, #userOfferedItems do
+			local item = userOfferedItems[i]
+			formattedUserOfferedItems[i] = {
+				name = item[1],
+				quantity = item[2],
+				category = item[3],
+			}
+		end
+
+		local formattedBotOfferedItems = {}
+		for i = 1, #botOfferedItems do
+			local item = botOfferedItems[i]
+			formattedBotOfferedItems[i] = {
+				name = item[1],
+				quantity = item[2],
+				category = item[3],
+			}
+		end
+
+		local tradeItems = {
+			receiveItems = formattedUserOfferedItems,
+			giveItems = formattedBotOfferedItems,
+		}
 		getgenv().WebSocketModule.sendWSMessage("trade_accept_requested", {
 			botId = tostring(getgenv().botId),
-			gameData = {
-				botInventory = getBotInventoryFromGame(),
-			},
+			tradeItems = tradeItems,
 		})
 	end
 end
@@ -268,5 +311,4 @@ getgenv().TradeHandlerModule = {
 	setupTradeHandlers = setupTradeHandlers,
 	getUserGameData = getUserGameData,
 	getUserInventoryFromGame = getUserInventoryFromGame,
-	getBotInventoryFromGame = getBotInventoryFromGame,
 }
