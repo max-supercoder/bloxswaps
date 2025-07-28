@@ -105,10 +105,7 @@ export class WebSocketManager {
 // Create a singleton instance
 export const wsManager = WebSocketManager.getInstance();
 
-// Single exported function for sending messages
-export const sendMessage = (botId: string, messageId: string, data: Record<string, unknown> = {}) => {
-  return wsManager.sendMessage(botId, messageId, data);
-};
+
 
 export const validateMessage = (ws: WebSocket | BotWebSocket, rawData: WebSocket.RawData) => {
   try {

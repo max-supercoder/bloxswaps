@@ -1,6 +1,6 @@
 import { getBotManager } from '../../../bot-management/bot.manager.js';
 import { handleFraudDetection } from '../utils/fraud-detection.js';
-import { sendMessage } from '../utils/websocket.utils.js';
+import { wsManager } from '../utils/websocket.utils.js';
 import { EventHandler, EventHandlerContext } from './types.js';
 
 export const userHandler: EventHandler = {
@@ -11,7 +11,7 @@ export const userHandler: EventHandler = {
       // Check if this is a bot user
       const bot = await getBotManager().db.getBotById(message.userId);
       if (bot) {
-        sendMessage(context.senderId, message.messageId, {
+        wsManager.sendMessage(context.senderId, message.messageId, {
           hasTrade: false,
           hasPendingRequest: false,
           roles: [],
@@ -45,7 +45,7 @@ export const userHandler: EventHandler = {
 
       // Send response with messageId for callback
       if (message.messageId) {
-        sendMessage(context.senderId, message.messageId, {
+        wsManager.sendMessage(context.senderId, message.messageId, {
           ...userActiveTrade,
           ...userPendingInventory,
           fraud

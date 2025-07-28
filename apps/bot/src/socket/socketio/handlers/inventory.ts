@@ -1,7 +1,7 @@
+import { wsManager } from '../../ws/utils/websocket.utils.js';
 import { automatedSync } from '../services/automated-sync.js';
 import { inventoryService } from '../services/inventory.js';
 import { quantityCalculator } from '../services/quantity-calculator.js';
-import { sendMessage, wsManager } from '../../ws/utils/websocket.utils.js';
 
 /**
  * Socket.IO inventory handler for admin/web interface
@@ -14,7 +14,7 @@ export const inventoryHandler = {
       const availableBot = await wsManager.getAvailableBot();
 
       if (availableBot) {
-        sendMessage(availableBot.botId, 'get_item_details', {});
+        wsManager.sendMessage(availableBot.botId, 'get_item_details', {});
 
         return {
           success: true,

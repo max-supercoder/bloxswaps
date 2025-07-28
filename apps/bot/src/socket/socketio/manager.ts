@@ -1,8 +1,8 @@
 import { Server as SocketIOServer } from 'socket.io';
 import { attemptReconnect } from '../../bot-management/bot.manager.js';
 import { socketConfig } from '../../config/index.js';
+import { wsManager } from '../ws/utils/websocket.utils.js';
 import { inventoryHandler } from './handlers/inventory.js';
-import { sendMessage } from '../ws/utils/websocket.utils.js';
 
 /**
  * Socket.IO Manager for admin/web interface communication
@@ -75,11 +75,11 @@ export class IOManager {
 
             // Bot communication events (forwarded to WebSocket)
             socket.on('withdraw_all_items', async (botId: string, userId: string) => {
-                await sendMessage(botId, "withdraw_all_items", { botId, userId });
+                wsManager.sendMessage(botId, "withdraw_all_items", { botId, userId });
             });
 
             socket.on('update_bot_inventory', async (botId: string) => {
-                await sendMessage(botId, "update_bot_inventory", { botId });
+                wsManager.sendMessage(botId, "update_bot_inventory", { botId });
             });
 
             socket.on('disconnect', () => {

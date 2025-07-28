@@ -1,5 +1,5 @@
 import { performFraudCheck } from '../utils/fraud-detection.js';
-import { sendMessage } from '../utils/websocket.utils.js';
+import { wsManager } from '../utils/websocket.utils.js';
 import { EventHandler, EventHandlerContext } from './types.js';
 
 export const tradeHandler: EventHandler = {
@@ -15,7 +15,7 @@ export const tradeHandler: EventHandler = {
       } else {
         decline = true;
       }
-      sendMessage(context.senderId, message.messageId, { decline });
+      wsManager.sendMessage(context.senderId, message.messageId, { decline });
     },
 
     update_trade_status: async (message: any, context: EventHandlerContext) => {

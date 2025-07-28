@@ -1,7 +1,7 @@
 import { TradeStatus } from '@bloxswaps/database';
 import { tradeService } from '../services/trade.js';
 import { tradingDecisionService } from '../services/trading-decision.js';
-import { sendMessage } from '../utils/websocket.utils.js';
+import { wsManager } from '../utils/websocket.utils.js';
 import { EventHandler, EventHandlerContext } from './types.js';
 
 // Bot State Management Types
@@ -106,9 +106,16 @@ class BotStateManager {
       data,
       targetBotId: botId,
     };
+
+    console.log({
+      botId,
+      action,
+      data,
+      actionMessage,
+    });
     
     // Send to specific bot
-    sendMessage(botId, '', {
+    wsManager.sendMessage(botId, '', {
       type: 'bot_action',
       ...actionMessage,
     });
@@ -128,7 +135,7 @@ export const botStateManagerHandler: EventHandler = {
       
       const shouldAccept = botStateManager.shouldBotAcceptRequests(botId);
 
-      sendMessage(context.senderId, message.messageId, {
+      wsManager.sendMessage(context.senderId, message.messageId, {
         shouldAccept,
         reason: shouldAccept ? 'Bot is available for trades' : 'Bot is busy or auto-accept disabled',
       });
@@ -291,7 +298,7 @@ export const botStateManagerHandler: EventHandler = {
         autoAcceptEnabled: enabled,
       });
 
-      sendMessage(context.senderId, message.messageId, {
+      wsManager.sendMessage(context.senderId, message.messageId, {
         success: true,
         message: `Auto-accept ${enabled ? 'enabled' : 'disabled'} for bot ${botId}`,
       });
@@ -303,7 +310,7 @@ export const botStateManagerHandler: EventHandler = {
       
       const botState = botStateManager.getBotState(botId);
       
-      sendMessage(context.senderId, message.messageId, {
+      wsManager.sendMessage(context.senderId, message.messageId, {
         botState
       });
     },
@@ -321,7 +328,7 @@ export const botStateManagerHandler: EventHandler = {
         gameData
       );
 
-      sendMessage(context.senderId, message.messageId, {
+      wsManager.sendMessage(context.senderId, message.messageId, {
         action: decision.action,
         reason: decision.reason,
         message: decision.message,
@@ -341,7 +348,7 @@ export const botStateManagerHandler: EventHandler = {
         gameData
       );
 
-      sendMessage(context.senderId, message.messageId, {
+      wsManager.sendMessage(context.senderId, message.messageId, {
         action: decision.action,
         reason: decision.reason,
         message: decision.message,
@@ -361,7 +368,7 @@ export const botStateManagerHandler: EventHandler = {
         gameData
       );
 
-      sendMessage(context.senderId, message.messageId, {
+      wsManager.sendMessage(context.senderId, message.messageId, {
         action: decision.action,
         reason: decision.reason,
         message: decision.message,
@@ -381,7 +388,7 @@ export const botStateManagerHandler: EventHandler = {
         gameData
       );
 
-      sendMessage(context.senderId, message.messageId, {
+      wsManager.sendMessage(context.senderId, message.messageId, {
         action: decision.action,
         reason: decision.reason,
         message: decision.message,
@@ -400,7 +407,7 @@ export const botStateManagerHandler: EventHandler = {
         { reason }
       );
 
-      sendMessage(context.senderId, message.messageId, {
+      wsManager.sendMessage(context.senderId, message.messageId, {
         action: decision.action,
         reason: decision.reason,
         message: decision.message,
@@ -414,7 +421,7 @@ export const botStateManagerHandler: EventHandler = {
       
       const validation = await tradingDecisionService.validateUserEligibility(userId, gameData);
 
-      sendMessage(context.senderId, message.messageId, {
+      wsManager.sendMessage(context.senderId, message.messageId, {
         canTrade: validation.canTrade,
         reason: validation.reason,
         level: validation.level,
@@ -427,7 +434,7 @@ export const botStateManagerHandler: EventHandler = {
       
       const validation = await tradingDecisionService.validateBotInventory(tradeId, botId, gameData);
 
-      sendMessage(context.senderId, message.messageId, {
+      wsManager.sendMessage(context.senderId, message.messageId, {
         isValid: validation.isValid,
         reason: validation.reason,
         missingItems: validation.missingItems
@@ -439,7 +446,7 @@ export const botStateManagerHandler: EventHandler = {
       
       const validation = await tradingDecisionService.validateUserInventory(tradeId, userId, gameData);
 
-      sendMessage(context.senderId, message.messageId, {
+      wsManager.sendMessage(context.senderId, message.messageId, {
         isValid: validation.isValid,
         reason: validation.reason,
         missingItems: validation.missingItems
@@ -455,7 +462,7 @@ export const botStateManagerHandler: EventHandler = {
         expectedItems
       );
 
-      sendMessage(context.senderId, message.messageId, {
+      wsManager.sendMessage(context.senderId, message.messageId, {
         isValid: validation.isValid,
         reason: validation.reason,
         missingItems: validation.missingItems,
@@ -468,7 +475,7 @@ export const botStateManagerHandler: EventHandler = {
       
       const fraudCheck = await tradingDecisionService.checkTradeFraud(tradeId, userId);
 
-      sendMessage(context.senderId, message.messageId, {
+      wsManager.sendMessage(context.senderId, message.messageId, {
         isFraud: fraudCheck.isFraud,
         reason: fraudCheck.reason
       });
