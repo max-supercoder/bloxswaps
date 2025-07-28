@@ -1,14 +1,15 @@
 import { getBotManager, handleSuccessfulConnection } from '../../../bot-management/bot.manager.js';
 import { botConfig } from '../../../config/index.js';
 import { BotWebSocket } from '../../../types/connection.types.js';
+import { SetBotMessage } from '../schemas/index.js';
 import { wsManager } from '../utils/websocket.utils.js';
 import { EventHandler, EventHandlerContext } from './types.js';
 
-export const authHandler: EventHandler = {
+export const authHandler: EventHandler<SetBotMessage> = {
   name: 'auth',
   
   events: {
-    set_bot: async (message: any, context: EventHandlerContext) => {
+    set_bot: async (message: SetBotMessage, context: EventHandlerContext) => {
       // Validate auth token
       if (!message.authToken || message.authToken !== botConfig.botAuthToken) {
         console.log({
@@ -35,12 +36,12 @@ export const authHandler: EventHandler = {
 
       // Send success response with active bots
       const bots = await getBotManager().db.getAllBots();
-      wsManager.sendMessage(message.id, message.messageId, {
+      wsManager.sendMessage(message.id, message.messageId || '', {
         success: true,
         activeBots: bots.map(bot => bot.id)
       });
     }
-  }
+  } as any // Type assertion needed due to Record constraint
 };
 
 /**

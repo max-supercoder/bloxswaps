@@ -1,4 +1,5 @@
 import { getBotManager } from '../../../bot-management/bot.manager.js';
+import { KickUserMessage, UserStatusMessage } from '../schemas/index.js';
 import { handleFraudDetection } from '../utils/fraud-detection.js';
 import { wsManager } from '../utils/websocket.utils.js';
 import { EventHandler, EventHandlerContext } from './types.js';
@@ -7,11 +8,11 @@ export const userHandler: EventHandler = {
   name: 'user',
 
   events: {
-    user_status: async (message: any, context: EventHandlerContext) => {
+    user_status: async (message: UserStatusMessage, context: EventHandlerContext) => {
       // Check if this is a bot user
       const bot = await getBotManager().db.getBotById(message.userId);
       if (bot) {
-        wsManager.sendMessage(context.senderId, message.messageId, {
+        wsManager.sendMessage(context.senderId, message.messageId || '', {
           hasTrade: false,
           hasPendingRequest: false,
           roles: [],
@@ -66,7 +67,7 @@ export const userHandler: EventHandler = {
       }
     },
 
-    kick_user: async (message: any, context: EventHandlerContext) => {
+    kick_user: async (message: KickUserMessage, context: EventHandlerContext) => {
       // SAFE KICK: Only kick if user doesn't have active trade or pending inventory
       // This prevents conflicts with other kicking logic
       const userActiveTrade = await context.tradeService.getUserTrade(message.userId);
@@ -84,5 +85,5 @@ export const userHandler: EventHandler = {
         console.log(`[KICK] [VALIDATION] NOT kicking user ${message.userId} - has trade: ${userActiveTrade.hasTrade}, has pending: ${userPendingInventory.hasPendingRequest}, is admin: ${userActiveTrade.roles.includes('ADMIN')}`);
       }
     }
-  }
+  } as any // Type assertion needed due to Record constraint
 };

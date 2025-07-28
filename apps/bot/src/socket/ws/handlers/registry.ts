@@ -1,7 +1,7 @@
+import { MessageType, ValidMessage } from '../schemas/index.js';
 import { authHandler } from './auth.js';
-import { botStateManagerHandler } from './bot-state-manager.js';
+import { botStateManagerHandler } from './bot-state-handler.js';
 import { inventoryHandler } from './inventory.js';
-import { loggingHandler } from './logging.js';
 import { tradeHandler } from './trade.js';
 import { EventHandler, EventHandlerContext, HandlerRegistry } from './types.js';
 import { userHandler } from './user.js';
@@ -23,7 +23,6 @@ class EventHandlerRegistry implements HandlerRegistry {
       userHandler,
       tradeHandler,
       inventoryHandler,
-      loggingHandler,
       botStateManagerHandler
     ];
 
@@ -37,15 +36,15 @@ class EventHandlerRegistry implements HandlerRegistry {
   /**
    * Register a handler and its events
    */
-  registerHandler(handler: EventHandler): void {
-    this.handlers.set(handler.name, handler);
+  registerHandler<T extends ValidMessage>(handler: EventHandler<T>): void {
+    this.handlers.set(handler.name, handler as EventHandler);
 
     // Map each event to its handler
     for (const eventType of Object.keys(handler.events)) {
       if (this.eventMap.has(eventType)) {
         console.warn(`[HANDLER_REGISTRY] Event '${eventType}' is already registered by handler '${this.eventMap.get(eventType)?.name}'. Overriding with '${handler.name}'.`);
       }
-      this.eventMap.set(eventType, handler);
+      this.eventMap.set(eventType, handler as EventHandler);
     }
 
     console.log(`[HANDLER_REGISTRY] Registered handler '${handler.name}' with events: ${Object.keys(handler.events).join(', ')}`);
@@ -54,14 +53,14 @@ class EventHandlerRegistry implements HandlerRegistry {
   /**
    * Handle an event by finding the appropriate handler
    */
-  async handleEvent(eventType: string, message: any, context: EventHandlerContext): Promise<boolean> {
+  async handleEvent(eventType: string, message: ValidMessage, context: EventHandlerContext): Promise<boolean> {
     const handler = this.eventMap.get(eventType);
     if (!handler) {
       console.warn(`[HANDLER_REGISTRY] No handler found for event type: ${eventType}`);
       return false;
     }
 
-    const eventFunction = handler.events[eventType];
+    const eventFunction = handler.events[eventType as MessageType];
     if (!eventFunction) {
       console.error(`[HANDLER_REGISTRY] Event function not found for ${eventType} in handler ${handler.name}`);
       return false;
@@ -84,17 +83,17 @@ class EventHandlerRegistry implements HandlerRegistry {
   }
 
   /**
-   * Get handler by name
+   * Get handler for a specific event type
    */
-  getHandler(name: string): EventHandler | undefined {
-    return this.handlers.get(name);
+  getHandler(eventType: string): EventHandler | undefined {
+    return this.eventMap.get(eventType);
   }
 
   /**
-   * Get all registered handlers
+   * Check if an event type is registered
    */
-  getAllHandlers(): EventHandler[] {
-    return Array.from(this.handlers.values());
+  hasEvent(eventType: string): boolean {
+    return this.eventMap.has(eventType);
   }
 }
 

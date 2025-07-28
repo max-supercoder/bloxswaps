@@ -1,4 +1,5 @@
 import { BotWebSocket } from '../../../types/connection.types.js';
+import { MessageType, ValidMessage } from '../schemas/index.js';
 import { inventoryService } from '../services/inventory.js';
 import { tradeService } from '../services/trade.js';
 import { KickManager } from './kick.js';
@@ -12,17 +13,20 @@ export interface EventHandlerContext {
   kickManager: KickManager;
 }
 
-export interface EventHandlerFunction {
-  (message: any, context: EventHandlerContext): Promise<void>;
+// Generic event handler function with proper typing
+export interface EventHandlerFunction<T extends ValidMessage = ValidMessage> {
+  (message: T, context: EventHandlerContext): Promise<void>;
 }
 
-export interface EventHandler {
+// Generic event handler with proper typing
+export interface EventHandler<T extends ValidMessage = ValidMessage> {
   name: string;
-  events: Record<string, EventHandlerFunction>;
+  events: Record<MessageType, EventHandlerFunction<T>>;
 }
 
+// Updated handler registry with proper typing
 export interface HandlerRegistry {
-  registerHandler: (handler: EventHandler) => void;
-  handleEvent: (eventType: string, message: any, context: EventHandlerContext) => Promise<boolean>;
+  registerHandler: <T extends ValidMessage>(handler: EventHandler<T>) => void;
+  handleEvent: (eventType: string, message: ValidMessage, context: EventHandlerContext) => Promise<boolean>;
   getRegisteredEvents: () => string[];
 }

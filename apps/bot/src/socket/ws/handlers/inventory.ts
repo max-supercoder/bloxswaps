@@ -1,3 +1,4 @@
+import { SetUserInventoryMessage, SyncBotInventoryMessage, UpdateItemDetailsMessage } from '../schemas/index.js';
 import { inventoryService } from '../services/inventory.js';
 import { EventHandler, EventHandlerContext } from './types.js';
 
@@ -9,11 +10,11 @@ export const inventoryHandler: EventHandler = {
   name: 'inventory',
   
   events: {
-    update_item_details: async (message: any, _context: EventHandlerContext) => {
+    update_item_details: async (message: UpdateItemDetailsMessage, _context: EventHandlerContext) => {
       await inventoryService.storeItemDetails(message);
     },
 
-    set_user_inventory: async (message: any, context: EventHandlerContext) => {
+    set_user_inventory: async (message: SetUserInventoryMessage, context: EventHandlerContext) => {
       const result = await inventoryService.updateUserInventory(message);
       const userActiveTrade = await context.tradeService.getUserTrade(message.userId);
       if (result.success && message.kick && (!userActiveTrade || !userActiveTrade.hasTrade)) {
@@ -25,8 +26,8 @@ export const inventoryHandler: EventHandler = {
       }
     },
 
-    sync_bot_inventory: async (message: any, _context: EventHandlerContext) => {
-      await inventoryService.syncBotInventory(message);
+    sync_bot_inventory: async (message: SyncBotInventoryMessage, _context: EventHandlerContext) => {
+      await inventoryService.syncBotInventory(message as any);
     }
-  }
+  } as any // Type assertion needed due to Record constraint
 };
