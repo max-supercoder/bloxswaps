@@ -14,12 +14,10 @@ export class AdbService {
 
   constructor() {
     // Get ADB path from environment variables
-
     this.adbPath = adbConfig.path;
 
     // Simple relative path to lua directory from src/bot-management
     this.luaBasePath = luaConfig.path;
-
   }
 
   /**
@@ -96,17 +94,19 @@ export class AdbService {
       // Inject config before pushing
       const configScript = injectBotConfig();
       
-      // Write config to a separate file or prepend to main script
+      // Write config to a separate file
       const configFile = join(this.luaBasePath, `config.lua`);
       await writeFile(configFile, configScript);
       
-      const interactFile = join(this.luaBasePath, `interact.lua`);
-      const luaFile = join(this.luaBasePath, `MM2/index.luau`);
+      // Push modular bot files
+      const websocketModule = join(this.luaBasePath, 'MM2/modules/websocket.luau');
+      const tradeHandlerModule = join(this.luaBasePath, 'MM2/modules/trade-handler.luau');
+      const mainScript = join(this.luaBasePath, 'MM2/index.luau');
 
       await this.executeAdbCommand(`-s 127.0.0.1:${adbPort} push "${configFile}" /storage/emulated/0/Delta/Autoexecute/`);
-      await this.executeAdbCommand(`-s 127.0.0.1:${adbPort} push "${luaFile}" /storage/emulated/0/Delta/Autoexecute/`);
-      await this.executeAdbCommand(`-s 127.0.0.1:${adbPort} push "${interactFile}" /storage/emulated/0/Delta/Autoexecute/`);
-
+      await this.executeAdbCommand(`-s 127.0.0.1:${adbPort} push "${websocketModule}" /storage/emulated/0/Delta/Autoexecute/`);
+      await this.executeAdbCommand(`-s 127.0.0.1:${adbPort} push "${tradeHandlerModule}" /storage/emulated/0/Delta/Autoexecute/`);
+      await this.executeAdbCommand(`-s 127.0.0.1:${adbPort} push "${mainScript}" /storage/emulated/0/Delta/Autoexecute/`);
       return true;
     } catch (error) {
       console.error(`Failed to push Lua file to device on adbPort ${adbPort}:`, error);
