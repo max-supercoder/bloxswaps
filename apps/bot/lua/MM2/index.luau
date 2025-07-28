@@ -26,6 +26,99 @@ type SocketConfig = {
 	isReconnecting: boolean,
 }
 
+-- WebSocket Message Types
+type AuthMessage = {
+	type: "set_bot",
+	id: string,
+	authToken: string,
+	messageId: string?,
+}
+
+type UserMessage = {
+	type: "user_status" | "kick_user",
+	userId: string,
+	source: string?,
+	messageId: string?,
+}
+
+type TradeMessage = {
+	type: "check_trade_status" | "update_trade_status",
+	tradeId: string?,
+	userId: string?,
+	status: string?,
+	messageId: string?,
+}
+
+type InventoryMessage = {
+	type: "update_item_details" | "set_user_inventory" | "get_item_details" | "update_bot_inventory",
+	userId: string?,
+	kick: string?,
+	messageId: string?,
+}
+
+type LoggingMessage = {
+	type: "bot_log",
+	botName: string,
+	message: string,
+	timestamp: string,
+	messageId: string?,
+}
+
+type WSMessage = AuthMessage | UserMessage | TradeMessage | InventoryMessage | LoggingMessage
+
+-- WebSocket Response Types
+type AuthResponse = {
+	success: boolean,
+	message: string?,
+	messageId: string?,
+}
+
+type UserStatusResponse = {
+	hasTrade: boolean,
+	hasPendingRequest: boolean,
+	roles: { string },
+	fraud: boolean,
+	fraudReason: string,
+	messageId: string?,
+}
+
+type TradeStatusResponse = {
+	decline: boolean,
+	messageId: string?,
+}
+
+type WSResponse = AuthResponse | UserStatusResponse | TradeStatusResponse
+
+-- Updated Message type to be more flexible
+type Message = {
+	messageId: string?,
+	type: string,
+	[string]: any,
+}
+
+-- Valid message types that can be sent from bot to server
+type WSMessageType =
+	"set_bot"
+	| "user_status"
+	| "kick_user"
+	| "check_trade_status"
+	| "update_trade_status"
+	| "update_item_details"
+	| "set_user_inventory"
+	| "get_item_details"
+	| "update_bot_inventory"
+	| "bot_log"
+
+-- Callback function type
+type WSCallback = (response: WSResponse) -> ()
+
+-- Send message function type with proper parameters
+type SendWSMessageFunction = (
+	messageType: WSMessageType,
+	data: { [string]: any },
+	callback: WSCallback?
+) -> (boolean, { message: string }?)
+
 repeat
 	task.wait(1)
 until getgenv().BotConfig ~= nil
@@ -34,8 +127,8 @@ until getgenv().BotConfig ~= nil
 local function getSocketConfig()
 	local config = getgenv().BotConfig
 	return {
-		url = config.socketUrl or "ws://10.0.2.2:3000/bot", -- fallback to default
-		authToken = config.authToken or "default_token",
+		url = config.socketUrl,
+		authToken = config.authToken,
 		ws = nil,
 		isConnected = false,
 		isAuthenticated = false,
@@ -60,7 +153,7 @@ local WebSocketHandlers = {
 
 getgenv().SocketConfig = SocketConfig
 
-local function handleWebSocketMessage(msg)
+local function handleWebSocketMessage(msg: string)
 	-- Early validation
 	if not msg or type(msg) ~= "string" or msg == "" then
 		print("[WS] Invalid message received")
@@ -68,7 +161,7 @@ local function handleWebSocketMessage(msg)
 	end
 
 	-- Optimized JSON decoding with better error handling
-	local success, msgData = pcall(HttpService.JSONDecode, HttpService, msg)
+	local success, msgData: Message = pcall(HttpService.JSONDecode, HttpService, msg)
 	if not success then
 		print("[WS] Failed to decode message: " .. tostring(msgData))
 		return
@@ -105,7 +198,11 @@ local function handleWebSocketMessage(msg)
 	end
 end
 
-local function sendWSMessage(messageType, data, callback)
+local function sendWSMessage(
+	messageType: WSMessageType,
+	data: { [string]: any },
+	callback: WSCallback?
+): (boolean, { message: string }?)
 	-- Check connection status with early return
 	if not SocketConfig.isConnected or not SocketConfig.ws then
 		if callback then
@@ -115,7 +212,7 @@ local function sendWSMessage(messageType, data, callback)
 	end
 
 	-- Generate unique message ID if callback is provided
-	local messageId = nil
+	local messageId: string? = nil
 	if callback then
 		messageId = HttpService:GenerateGUID()
 		WebSocketCallbacks[messageId] = callback
@@ -143,6 +240,19 @@ local function sendWSMessage(messageType, data, callback)
 	end
 
 	return success
+end
+
+local function setBot()
+	sendWSMessage("set_bot", {
+		id = tostring(botId),
+		authToken = SocketConfig.authToken,
+	}, function(response)
+		if response and response.success then
+			SocketConfig.isAuthenticated = true
+		else
+			print("[WS] Authentication failed")
+		end
+	end)
 end
 
 local function connectWebSocket()
@@ -191,17 +301,7 @@ local function connectWebSocket()
 	task.wait(1)
 	print("Sending authentication")
 
-	sendWSMessage("set_bot", {
-		id = tostring(botId),
-		authToken = SocketConfig.authToken,
-	}, function(response)
-		print("response", response)
-		if response and response.success then
-			SocketConfig.isAuthenticated = true
-		else
-			print("[WS] Authentication failed")
-		end
-	end)
+	setBot()
 end
 
 connectWebSocket()
