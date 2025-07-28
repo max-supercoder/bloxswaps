@@ -1,8 +1,9 @@
 import { WebSocket, WebSocketServer } from 'ws';
 import { getBotManager } from '../../bot-management/bot.manager.js';
 import { BotWebSocket } from '../../types/connection.types.js';
-import { handlerRegistry } from './handlers/registry.js';
+import { botStateManager } from './handlers/bot-state-manager.js';
 import { kickManager } from './handlers/kick.js';
+import { handlerRegistry } from './handlers/registry.js';
 import { inventoryService } from './services/inventory.js';
 import { tradeService } from './services/trade.js';
 import { validateMessage, wsManager } from './utils/websocket.utils.js';
@@ -39,6 +40,8 @@ export class WSManager {
                 // Handle authentication first
                 if (message.type === 'set_bot') {
                     isAuthenticated = true;
+                    console.log('Bot authenticated', message.botId);
+                    botStateManager.createBotState(message.botId);
                 }
 
                 // Require authentication for all other messages

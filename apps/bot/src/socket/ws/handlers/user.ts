@@ -28,15 +28,17 @@ export const userHandler: EventHandler = {
       let fraudReason = '';
 
       // FRAUD CHECK: If user has an in-progress trade, check if it would make their balance negative
-      if (userActiveTrade.hasTrade && userActiveTrade.trade) {
+      if (userActiveTrade && userActiveTrade.hasTrade && userActiveTrade.trade) {
         // Fetch full trade details (with prices)
-        const trade = await context.tradeService.getTradeById(userActiveTrade.trade.tradeId);
-        if (trade) {
-          const fraudCheckResult = await handleFraudDetection(trade, message.userId);
+        if (userActiveTrade.trade) {
+          const trade = await context.tradeService.getTradeById(userActiveTrade.trade.id, true);
+          if (trade) {
+            const fraudCheckResult = await handleFraudDetection(trade, message.userId);
 
           if (fraudCheckResult.isFraud) {
-            fraud = true;
-            fraudReason = fraudCheckResult.reason;
+              fraud = true;
+              fraudReason = fraudCheckResult.reason;
+            }
           }
         }
       }
@@ -51,7 +53,7 @@ export const userHandler: EventHandler = {
       }
 
       // Check if user should be kicked
-      const shouldKick = (!userActiveTrade.hasTrade && !userPendingInventory.hasPendingRequest && !userActiveTrade.roles.includes('ADMIN')) || fraud;
+      const shouldKick = (!userActiveTrade || (!userActiveTrade.hasTrade && !userPendingInventory.hasPendingRequest && !userActiveTrade?.roles.includes('ADMIN'))) || fraud;
 
       if (shouldKick) {
         const source = message.source || 'main';
@@ -71,7 +73,7 @@ export const userHandler: EventHandler = {
       const userPendingInventory = await context.inventoryService.recentInventoryRequest(message.userId);
 
       // Only proceed with kick if user truly has no business being here
-      const safeToKick = !userActiveTrade.hasTrade && !userPendingInventory.hasPendingRequest && !userActiveTrade.roles.includes('ADMIN');
+      const safeToKick = !userActiveTrade || (!userActiveTrade.hasTrade && !userPendingInventory.hasPendingRequest && !userActiveTrade?.roles.includes('ADMIN'));
 
       if (safeToKick) {
         const reason = message.reason || 'Validation failed';

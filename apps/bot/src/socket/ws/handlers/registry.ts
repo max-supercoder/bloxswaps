@@ -1,9 +1,10 @@
-import { EventHandler, EventHandlerContext, HandlerRegistry } from './types.js';
 import { authHandler } from './auth.js';
-import { userHandler } from './user.js';
-import { tradeHandler } from './trade.js';
+import { botStateManagerHandler } from './bot-state-manager.js';
 import { inventoryHandler } from './inventory.js';
 import { loggingHandler } from './logging.js';
+import { tradeHandler } from './trade.js';
+import { EventHandler, EventHandlerContext, HandlerRegistry } from './types.js';
+import { userHandler } from './user.js';
 
 class EventHandlerRegistry implements HandlerRegistry {
   private handlers: Map<string, EventHandler> = new Map();
@@ -22,7 +23,8 @@ class EventHandlerRegistry implements HandlerRegistry {
       userHandler,
       tradeHandler,
       inventoryHandler,
-      loggingHandler
+      loggingHandler,
+      botStateManagerHandler
     ];
 
     for (const handler of handlers) {
@@ -54,7 +56,6 @@ class EventHandlerRegistry implements HandlerRegistry {
    */
   async handleEvent(eventType: string, message: any, context: EventHandlerContext): Promise<boolean> {
     const handler = this.eventMap.get(eventType);
-    
     if (!handler) {
       console.warn(`[HANDLER_REGISTRY] No handler found for event type: ${eventType}`);
       return false;

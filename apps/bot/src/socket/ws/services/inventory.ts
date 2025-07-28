@@ -426,6 +426,71 @@ export const inventoryService = {
   },
 
   /**
+   * Get bot inventory from database
+   * @param botId Bot ID
+   * @returns Bot inventory as dictionary format
+   */
+  getBotInventory: async (botId: string) => {
+    try {
+      const botInventory = await prisma.botInventory.findMany({
+        where: { botId },
+        include: {
+          itemDetails: {
+            select: {
+              inGameName: true
+            }
+          }
+        }
+      });
+
+      // Convert to dictionary format: { itemName: { quantity: number } }
+      const inventoryDict: { [key: string]: { quantity: number } } = {};
+      
+      for (const item of botInventory) {
+        inventoryDict[item.itemDetails.inGameName] = { quantity: item.quantity };
+      }
+
+      return inventoryDict;
+    } catch (error) {
+      console.error('Error getting bot inventory:', error);
+      return null;
+    }
+  },
+
+  /**
+   * Get user inventory from database
+   * @param userId User ID
+   * @returns User inventory as dictionary format
+   */
+  getUserInventory: async (userId: string) => {
+    try {
+      const user = await userService.getUser(userId);
+      const userInventory = await prisma.userInventory.findMany({
+        where: { userId: user.id },
+        include: {
+          itemDetails: {
+            select: {
+              inGameName: true
+            }
+          }
+        }
+      });
+
+      // Convert to dictionary format: { itemName: { quantity: number } }
+      const inventoryDict: { [key: string]: { quantity: number } } = {};
+      
+      for (const item of userInventory) {
+        inventoryDict[item.itemDetails.inGameName] = { quantity: item.quantity };
+      }
+
+      return inventoryDict;
+    } catch (error) {
+      console.error('Error getting user inventory:', error);
+      return null;
+    }
+  },
+
+  /**
    * Sync available quantity - ensures database availableQuantity matches real available quantity
    * Calculates real available quantity by summing bot inventories and subtracting items in active trades
    * @deprecated Use quantityCalculator.updateAllItemQuantities() instead for comprehensive quantity management

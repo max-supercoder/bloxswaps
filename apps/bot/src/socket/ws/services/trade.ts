@@ -23,6 +23,13 @@ const tradeInclude = {
 
 export type TradeWithAllRelations = Prisma.TradeGetPayload<{ include: typeof tradeInclude }>;
 
+export type UserTrade = {
+  roles: string[];
+  hasTrade: boolean;
+  status?: TradeStatus;
+  trade?: Omit<TradeWithAllRelations, 'items'> & { items: TradeItems };
+}
+
 const PROGRESS_GOALS = [
   { amount: 100, reward: 5 },
   { amount: 500, reward: 25 },
@@ -67,7 +74,7 @@ export const tradeService = {
    * @param userId - The Roblox ID of the user to get the trade for
    * @returns The trade details if found, otherwise false
    */
-  async getUserTrade(userId: string): Promise<any | false> {
+  async getUserTrade(userId: string): Promise<UserTrade | false> {
 
     try {
       const user = await userService.getUser(userId);
@@ -77,19 +84,14 @@ export const tradeService = {
           status: TradeStatus.IN_PROGRESS
         },
         include: {
-          items: {
-            include: {
-              itemDetails: true
-            }
-          }
+          ...tradeInclude
         }
       });
 
       if (!trade) {
         return {
           roles: user.roles,
-          hasTrade: false,
-          trade: null
+          hasTrade: false
         };
       }
 
@@ -98,8 +100,7 @@ export const tradeService = {
         hasTrade: true,
         status: trade.status,
         trade: {
-          tradeId: String(trade.id),
-          userId: trade.userId,
+          ...trade,
           items: this.formatTradeItems(trade.items)
         }
       };
@@ -107,8 +108,7 @@ export const tradeService = {
       console.error(`Failed to get trade for user ${userId}:`, error);
       return {
         roles: [],
-        hasTrade: false,
-        trade: null
+        hasTrade: false
       };
     }
   },
@@ -125,8 +125,8 @@ export const tradeService = {
   }[]): TradeItems {
     // Create the expected format with giveItems and receiveItems categories
     const result: TradeItems = {
-      giveItems: { Weapons: {} },
-      receiveItems: { Weapons: {} }
+      giveItems: [],
+      receiveItems: []
     };
 
     // Skip processing if no items
@@ -149,9 +149,17 @@ export const tradeService = {
       const itemName = itemDetails.inGameName;
 
       if (tradeRole === TradeRole.GIVE) {
-        result.giveItems.Weapons[itemName] = quantity;
+        result.giveItems.push({
+          name: itemName,
+          quantity,
+          category: "Weapons"
+        });
       } else if (tradeRole === TradeRole.RECEIVE) {
-        result.receiveItems.Weapons[itemName] = quantity;
+        result.receiveItems.push({
+          name: itemName,
+          quantity,
+          category: "Weapons"
+        });
       } else {
         console.warn(`Unknown trade role for item: ${itemName}`, tradeRole);
       }
@@ -164,7 +172,7 @@ export const tradeService = {
  * Update the status of a trade
  * @param data The trade data
  */
-  updateTradeStatus: async (data: Trade) => {
+  updateTradeStatus: async (data: Partial<Trade>) => {
     const { tradeId } = TradeCompleteSchema.parse(data);
     const releaseLock = await acquireTradeLock(tradeId);
     try {
@@ -178,19 +186,19 @@ export const tradeService = {
       }
 
       // Get the current status of the trade in database
-      const siteStatus = trade?.status;
+      const siteStatus = trade.status;
 
       // Separate items by role
-      const giveItems = trade.items.filter((item: any) => item.tradeRole === TradeRole.GIVE);
-      const receiveItems = trade.items.filter((item: any) => item.tradeRole === TradeRole.RECEIVE);
+      const giveItems = trade.items.filter((item) => item.tradeRole === TradeRole.GIVE);
+      const receiveItems = trade.items.filter((item) => item.tradeRole === TradeRole.RECEIVE);
 
       // Format items for inventory updates
-      const giveItemsForInventory = giveItems?.map((item: any) => ({
+      const giveItemsForInventory = giveItems?.map((item) => ({
         itemDetailsId: item.itemDetailsId,
         quantity: item.quantity
       })) || [];
 
-      const receiveItemsForInventory = receiveItems?.map((item: any) => ({
+      const receiveItemsForInventory = receiveItems?.map((item) => ({
         itemDetailsId: item.itemDetailsId,
         quantity: item.quantity
       })) || [];

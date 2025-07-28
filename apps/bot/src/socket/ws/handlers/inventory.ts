@@ -16,7 +16,7 @@ export const inventoryHandler: EventHandler = {
     set_user_inventory: async (message: any, context: EventHandlerContext) => {
       const result = await inventoryService.updateUserInventory(message);
       const userActiveTrade = await context.tradeService.getUserTrade(message.userId);
-      if (result.success && message.kick && !userActiveTrade.hasTrade) {
+      if (result.success && message.kick && (!userActiveTrade || !userActiveTrade.hasTrade)) {
         console.log(`[KICK] Queuing kick for user ${message.userId} because their inventory synced ${message.kick}`);
         // Add delay before queuing the kick
         setTimeout(async () => {

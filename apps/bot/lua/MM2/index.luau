@@ -1,123 +1,14 @@
 --!strict
+-- Centralized Trading Bot - Main Entry Point
 
-local HttpService = game:GetService("HttpService")
 local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local LocalPlayer = Players.LocalPlayer
 local botId = LocalPlayer.UserId
 
--- WebSocket types
-type WebSocket = {
-	OnMessage: RBXScriptSignal,
-	OnClose: RBXScriptSignal,
-	Close: (self: WebSocket) -> (),
-	Send: (self: WebSocket, message: string) -> (),
-}
-
-type WebSocketClass = {
-	connect: (url: string) -> WebSocket,
-}
-
-type SocketConfig = {
-	url: string,
-	authToken: string,
-	ws: WebSocket?,
-	isConnected: boolean,
-	isAuthenticated: boolean,
-	isReconnecting: boolean,
-}
-
--- WebSocket Message Types
-type AuthMessage = {
-	type: "set_bot",
-	id: string,
-	authToken: string,
-	messageId: string?,
-}
-
-type UserMessage = {
-	type: "user_status" | "kick_user",
-	userId: string,
-	source: string?,
-	messageId: string?,
-}
-
-type TradeMessage = {
-	type: "check_trade_status" | "update_trade_status",
-	tradeId: string?,
-	userId: string?,
-	status: string?,
-	messageId: string?,
-}
-
-type InventoryMessage = {
-	type: "update_item_details" | "set_user_inventory" | "get_item_details" | "update_bot_inventory",
-	userId: string?,
-	kick: string?,
-	messageId: string?,
-}
-
-type LoggingMessage = {
-	type: "bot_log",
-	botName: string,
-	message: string,
-	timestamp: string,
-	messageId: string?,
-}
-
-type WSMessage = AuthMessage | UserMessage | TradeMessage | InventoryMessage | LoggingMessage
-
--- WebSocket Response Types
-type AuthResponse = {
-	success: boolean,
-	message: string?,
-	messageId: string?,
-}
-
-type UserStatusResponse = {
-	hasTrade: boolean,
-	hasPendingRequest: boolean,
-	roles: { string },
-	fraud: boolean,
-	fraudReason: string,
-	messageId: string?,
-}
-
-type TradeStatusResponse = {
-	decline: boolean,
-	messageId: string?,
-}
-
-type WSResponse = AuthResponse | UserStatusResponse | TradeStatusResponse
-
--- Updated Message type to be more flexible
-type Message = {
-	messageId: string?,
-	type: string,
-	[string]: any,
-}
-
--- Valid message types that can be sent from bot to server
-type WSMessageType =
-	"set_bot"
-	| "user_status"
-	| "kick_user"
-	| "check_trade_status"
-	| "update_trade_status"
-	| "update_item_details"
-	| "set_user_inventory"
-	| "get_item_details"
-	| "update_bot_inventory"
-	| "bot_log"
-
--- Callback function type
-type WSCallback = (response: WSResponse) -> ()
-
--- Send message function type with proper parameters
-type SendWSMessageFunction = (
-	messageType: WSMessageType,
-	data: { [string]: any },
-	callback: WSCallback?
-) -> (boolean, { message: string }?)
+-- Trade System Components
+local Trade = ReplicatedStorage:WaitForChild("Trade")
+local SetRequestsEnabled = Trade:WaitForChild("SetRequestsEnabled")
 
 repeat
 	task.wait(1)
@@ -136,172 +27,58 @@ local function getSocketConfig()
 	}
 end
 
-local SocketConfig: SocketConfig = getSocketConfig()
--- WebSocket Callbacks system
-local WebSocketCallbacks = {}
-
-local WebSocketHandlers = {
-	-- Handle request to get item details
-	get_item_details = function(_)
-		print("get_item_details")
-	end,
-
-	update_bot_inventory = function(_)
-		print("update_bot_inventory")
-	end,
-}
-
-getgenv().SocketConfig = SocketConfig
-
-local function handleWebSocketMessage(msg: string)
-	-- Early validation
-	if not msg or type(msg) ~= "string" or msg == "" then
-		print("[WS] Invalid message received")
-		return
-	end
-
-	-- Optimized JSON decoding with better error handling
-	local success, msgData: Message = pcall(HttpService.JSONDecode, HttpService, msg)
-	if not success then
-		print("[WS] Failed to decode message: " .. tostring(msgData))
-		return
-	end
-
-	-- Validate message structure
-	if not msgData or type(msgData) ~= "table" then
-		print("[WS] Invalid message structure")
-		return
-	end
-
-	-- Handle callback responses efficiently
-	if msgData.messageId and WebSocketCallbacks[msgData.messageId] then
-		local callback = WebSocketCallbacks[msgData.messageId]
-		WebSocketCallbacks[msgData.messageId] = nil -- Remove callback after use
-
-		-- Execute callback with error protection
-		if callback then
-			pcall(callback, msgData)
-		end
-		return
-	end
-
-	-- Get message type for non-callback messages
-	local msgType = msgData.messageId
-	if not msgType then
-		print("[WS] Received message with no type or messageId")
-		return
-	end
-
-	-- Call appropriate handler for the message type
-	if WebSocketHandlers[msgType] then
-		return WebSocketHandlers[msgType](msgData)
-	end
-end
-
-local function sendWSMessage(
-	messageType: WSMessageType,
-	data: { [string]: any },
-	callback: WSCallback?
-): (boolean, { message: string }?)
-	-- Check connection status with early return
-	if not SocketConfig.isConnected or not SocketConfig.ws then
-		if callback then
-			callback({ success = false, message = "Not connected" })
-		end
-		return false, { message = "Not connected" }
-	end
-
-	-- Generate unique message ID if callback is provided
-	local messageId: string? = nil
-	if callback then
-		messageId = HttpService:GenerateGUID()
-		WebSocketCallbacks[messageId] = callback
-		data.messageId = messageId
-	end
-
-	-- Add message type to data
-	data.type = messageType
-
-	-- Try to send message with retry logic
-	local success, error = pcall(function()
-		local jsonData = HttpService:JSONEncode(data)
-		SocketConfig.ws:Send(jsonData)
-	end)
-
-	if not success then
-		print("[WS] Send failed: " .. tostring(error))
-		if messageId then
-			-- Remove callback if send failed
-			WebSocketCallbacks[messageId] = nil
-		end
-		if callback then
-			callback({ success = false, message = error })
-		end
-	end
-
-	return success
-end
-
-local function setBot()
-	sendWSMessage("set_bot", {
-		id = tostring(botId),
-		authToken = SocketConfig.authToken,
-	}, function(response)
-		if response and response.success then
-			SocketConfig.isAuthenticated = true
+-- Initialize global environment
+getgenv().botId = botId
+getgenv().SocketConfig = getSocketConfig()
+local printTable
+printTable = function(table, indent)
+	indent = indent or 0
+	for k, v in pairs(table) do
+		if type(v) == "table" then
+			print(string.rep(" ", indent) .. k .. ":")
+			printTable(v, indent + 2)
 		else
-			print("[WS] Authentication failed")
+			print(string.rep(" ", indent) .. k .. ": " .. tostring(v))
 		end
-	end)
-end
-
-local function connectWebSocket()
-	-- Close existing connection if any
-	if SocketConfig.ws then
-		pcall(function()
-			SocketConfig.ws:Close()
-		end)
-		SocketConfig.ws = nil
 	end
+end
+getgenv().printTable = printTable
 
-	-- Reset connection states
-	SocketConfig.isConnected = false
-	SocketConfig.isAuthenticated = false
+-- Load modules (these will be injected by the bot server)
+-- The modules will be loaded and their functions will be available via getgenv()
 
-	-- Create new connection
-	local success, ws: WebSocket = pcall(function()
-		return WebSocket.connect(SocketConfig.url)
-	end)
+-- Initialize bot
+local function initializeBot()
+	print("[BOT] Initializing centralized trading bot...")
 
-	if not success or not ws then
-		print("[WS] Failed to connect, retrying in 10 seconds")
-		task.delay(10, connectWebSocket)
+	-- Wait for modules to be loaded
+	task.wait(2)
+
+	-- Initialize WebSocket connection
+	if getgenv().WebSocketModule then
+		getgenv().WebSocketModule.connectWebSocket()
+	else
+		print("[BOT] WebSocket module not loaded!")
 		return
 	end
 
-	-- Set connection state
-	SocketConfig.isConnected = true
-	SocketConfig.ws = ws
+	-- Wait for WebSocket connection
+	task.wait(3)
 
-	-- Set up message handler
-	ws.OnMessage:Connect(function(msg)
-		handleWebSocketMessage(msg)
-	end)
+	-- Initialize trade handlers
+	if getgenv().TradeHandlerModule then
+		getgenv().TradeHandlerModule.setupTradeHandlers()
+		getgenv().TradeHandlerModule.startAutoAcceptLoop()
+	else
+		print("[BOT] Trade handler module not loaded!")
+		return
+	end
 
-	-- Set up close handler
-	ws.OnClose:Connect(function()
-		SocketConfig.isConnected = false
-		SocketConfig.isAuthenticated = false
+	-- Enable trade requests
+	SetRequestsEnabled:FireServer(true)
 
-		-- Reconnect after delay
-		task.delay(10, connectWebSocket)
-	end)
-
-	-- Send authentication with callback
-	task.wait(1)
-	print("Sending authentication")
-
-	setBot()
+	print("[BOT] Bot initialization complete!")
 end
 
-connectWebSocket()
+-- Start bot initialization
+initializeBot()
