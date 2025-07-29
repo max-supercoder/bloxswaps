@@ -103,6 +103,7 @@ export class AdbService {
       const tradeHandlerModule = join(this.luaBasePath, 'MM2/modules/tradeHandler.luau');
       const messagingModule = join(this.luaBasePath, 'MM2/modules/messaging.luau');
       const playerEventsModule = join(this.luaBasePath, 'MM2/modules/playerEvents.luau');
+      const botActionsModule = join(this.luaBasePath, 'MM2/modules/botActions.luau');
       const mainScript = join(this.luaBasePath, 'MM2/index.luau');
 
       await this.executeAdbCommand(`-s 127.0.0.1:${adbPort} push "${configFile}" /storage/emulated/0/Delta/Autoexecute/`);
@@ -110,6 +111,7 @@ export class AdbService {
       await this.executeAdbCommand(`-s 127.0.0.1:${adbPort} push "${tradeHandlerModule}" /storage/emulated/0/Delta/Autoexecute/`);
       await this.executeAdbCommand(`-s 127.0.0.1:${adbPort} push "${messagingModule}" /storage/emulated/0/Delta/Autoexecute/`);
       await this.executeAdbCommand(`-s 127.0.0.1:${adbPort} push "${playerEventsModule}" /storage/emulated/0/Delta/Autoexecute/`);
+      await this.executeAdbCommand(`-s 127.0.0.1:${adbPort} push "${botActionsModule}" /storage/emulated/0/Delta/Autoexecute/`);
       await this.executeAdbCommand(`-s 127.0.0.1:${adbPort} push "${mainScript}" /storage/emulated/0/Delta/Autoexecute/`);
       return true;
     } catch (error) {

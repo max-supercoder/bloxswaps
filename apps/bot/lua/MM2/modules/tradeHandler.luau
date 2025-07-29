@@ -39,79 +39,6 @@ type TradeStatus = {
 	},
 }
 
-type BotAction =
-	"accept_trade_request"
-	| "decline_trade_request"
-	| "add_items_to_trade"
-	| "accept_trade"
-	| "decline_trade"
-	| "set_auto_accept"
-	| "send_user_message"
--- Bot Action Handler - Bot just executes what the API tells it to do
-local function handleBotAction(action: BotAction, data: any)
-	print("[BOT_ACTION] Executing action:", action)
-
-	if action == "accept_trade_request" then
-		AcceptRequest:FireServer()
-		print("[BOT_ACTION] Accepted trade request")
-	elseif action == "decline_trade_request" then
-		DeclineRequest:FireServer()
-		print("[BOT_ACTION] Declined trade request")
-	elseif action == "add_items_to_trade" then
-		if data and data.items then
-			for category, items in pairs(data.items) do
-				for itemName, quantity in pairs(items) do
-					for _ = 1, quantity do
-						OfferItem:FireServer(itemName, category)
-					end
-				end
-			end
-			print("[BOT_ACTION] Added items to trade")
-		end
-	elseif action == "accept_trade" then
-		AcceptTrade:FireServer(game.PlaceId * 2)
-		print("[BOT_ACTION] Accepted trade")
-	elseif action == "decline_trade" then
-		DeclineTrade:FireServer()
-		print("[BOT_ACTION] Declined trade")
-	elseif action == "set_auto_accept" then
-		-- API controls whether bot should auto-accept
-		-- This will be handled by the auto-accept loop checking API state
-		print("[BOT_ACTION] Auto-accept setting updated")
-	elseif action == "send_user_message" then
-		-- Forward to messaging module
-		if getgenv().MessagingModule and getgenv().MessagingModule.handleSendUserMessage then
-			getgenv().MessagingModule.handleSendUserMessage(data)
-		else
-			print("[BOT_ACTION] Messaging module not available")
-		end
-	else
-		print("[BOT_ACTION] Unknown action:", action)
-	end
-end
-
--- Data Collection Functions (Bot provides data to API)
-
--- Get user level and prestige from game
-local function getUserGameData(player: Player): any?
-	local success, level = pcall(function()
-		return player:GetAttribute("Level") or 0
-	end)
-
-	local success2, prestige = pcall(function()
-		return player:GetAttribute("Prestige") or 0
-	end)
-
-	if success and success2 then
-		return {
-			userLevel = level,
-			userPrestige = prestige,
-		}
-	end
-
-	return nil
-end
-
 -- Get user inventory from game
 local function getUserInventoryFromGame(player: Player): any?
 	local success, inventory = pcall(function()
@@ -174,8 +101,6 @@ local function handleTradeStart(data: any)
 			userId = tostring(user.UserId),
 			username = user.Name,
 			gameData = {
-				userLevel = getUserGameData(user) and getUserGameData(user).userLevel,
-				userPrestige = getUserGameData(user) and getUserGameData(user).userPrestige,
 				userInventory = getUserInventoryFromGame(user),
 				botInventory = getUserInventoryFromGame(LocalPlayer),
 			},
@@ -210,8 +135,6 @@ local function handleTradeUpdate(data: any)
 			userId = tostring(user.UserId),
 			userItems = userItems,
 			gameData = {
-				userLevel = getUserGameData(user) and getUserGameData(user).userLevel,
-				userPrestige = getUserGameData(user) and getUserGameData(user).userPrestige,
 				userInventory = getUserInventoryFromGame(user),
 				botInventory = getUserInventoryFromGame(LocalPlayer),
 			},
@@ -291,6 +214,10 @@ end
 -- Set up trade event handlers
 local function setupTradeHandlers()
 	-- Disconnect existing handlers
+	repeat
+		task.wait(0.1)
+	until StartTrade.OnClientEvent ~= nil
+
 	for _, connection in pairs(getconnections(StartTrade.OnClientEvent)) do
 		connection:Disconnect()
 	end
@@ -313,9 +240,7 @@ end
 
 -- Export functions
 getgenv().TradeHandlerModule = {
-	handleBotAction = handleBotAction,
 	startAutoAcceptLoop = startAutoAcceptLoop,
 	setupTradeHandlers = setupTradeHandlers,
-	getUserGameData = getUserGameData,
 	getUserInventoryFromGame = getUserInventoryFromGame,
 }
