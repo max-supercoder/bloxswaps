@@ -117,6 +117,24 @@ export const TradeDeclinedSchema = BaseMessageSchema.extend({
 
 export type TradeDeclinedMessage = z.infer<typeof TradeDeclinedSchema>;
 
+export const PlayerJoinedSchema = BaseMessageSchema.extend({
+  type: z.literal('player_joined'),
+  botId: z.string(),
+  playerName: z.string(),
+  playerId: z.number(),
+});
+
+export type PlayerJoinedMessage = z.infer<typeof PlayerJoinedSchema>;
+
+export const PlayerLeftSchema = BaseMessageSchema.extend({
+  type: z.literal('player_left'),
+  botId: z.string(),
+  playerName: z.string(),
+  playerId: z.number(),
+});
+
+export type PlayerLeftMessage = z.infer<typeof PlayerLeftSchema>;
+
 // Bot action schema (sent from server to bot)
 export const BotActionSchema = BaseMessageSchema.extend({
   type: z.literal('bot_action'),
@@ -139,6 +157,8 @@ export const MessageSchema = z.discriminatedUnion('type', [
   TradeCompletedSchema,
   TradeDeclinedSchema,
   BotActionSchema,
+  PlayerJoinedSchema, 
+  PlayerLeftSchema,
 ]);
 
 export type ValidMessage = z.infer<typeof MessageSchema>;
@@ -156,6 +176,8 @@ export const SchemaRegistry = {
   'trade_completed': TradeCompletedSchema,
   'trade_declined': TradeDeclinedSchema,
   'bot_action': BotActionSchema,
+  'player_joined': PlayerJoinedSchema,
+  'player_left': PlayerLeftSchema,
 } as const;
 
 export type MessageType = keyof typeof SchemaRegistry; 
