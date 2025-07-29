@@ -1,3 +1,5 @@
+import { getBotManager } from '../../../bot-management/bot.manager.js';
+import { MessageType } from '../../../constants/messaging.constants.js';
 import { GameData } from '../services/trading-decision.js';
 import { wsManager } from '../utils/websocket.utils.js';
 
@@ -102,6 +104,27 @@ export class BotStateManager {
       type: 'bot_action',
       ...actionMessage,
     });
+  }
+
+  /**
+   * Send a message to a user using the messaging service
+   * @param botId - The bot ID to send the message from
+   * @param messageType - The type of message to send
+   * @param playerName - The player name to send the message to
+   * @param extraData - Optional extra data for the message
+   */
+  sendUserMessage(botId: string, messageType: MessageType, playerName: string, extraData?: string): void {
+    try {
+      const botManager = getBotManager();
+      const message = botManager.messaging.generateMessage(messageType, playerName, extraData);
+      
+      this.sendBotAction(botId, 'send_user_message', {
+        message,
+        playerName,
+      });
+    } catch (error) {
+      console.error(`Failed to generate message for bot ${botId}:`, error);
+    }
   }
 }
 

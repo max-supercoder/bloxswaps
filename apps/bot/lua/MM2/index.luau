@@ -74,6 +74,14 @@ local function initializeBot()
 		return
 	end
 
+	-- Initialize messaging module
+	if getgenv().MessagingModule then
+		print("[BOT] Messaging module loaded successfully")
+	else
+		print("[BOT] Messaging module not loaded!")
+		return
+	end
+
 	-- Enable trade requests
 	SetRequestsEnabled:FireServer(true)
 

@@ -2,6 +2,7 @@ import { validateBotConnection } from '../schemas/bot.schema.js';
 import { BotWebSocket } from '../types/connection.types.js';
 import { AdbService } from './services/adb.js';
 import { BotDatabaseService } from './services/bot.db.js';
+import { MessagingService } from './services/messaging.js';
 // Import socials module but don't initialize it yet
 
 /**
@@ -14,6 +15,7 @@ export class BotManager {
   // Services
   private dbService: BotDatabaseService;
   private adbService: AdbService;
+  private messagingService: MessagingService;
 
   // Active bot connections
   private activeBots: Map<string, BotWebSocket>;
@@ -31,6 +33,7 @@ export class BotManager {
   private constructor(activeBots: Map<string, BotWebSocket>) {
     this.dbService = new BotDatabaseService();
     this.adbService = new AdbService();
+    this.messagingService = MessagingService.getInstance();
     this.activeBots = activeBots;
 
     // Start periodic check for disconnected bots
@@ -86,6 +89,13 @@ export class BotManager {
    */
   public get adb(): AdbService {
     return this.adbService;
+  }
+
+  /**
+   * Public accessor for messaging service
+   */
+  public get messaging(): MessagingService {
+    return this.messagingService;
   }
 
   /**

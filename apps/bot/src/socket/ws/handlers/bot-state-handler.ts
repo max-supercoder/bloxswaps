@@ -1,23 +1,24 @@
 import { TradeRole, TradeStatus } from '@bloxswaps/database';
+import { MESSAGE_TYPES } from '../../../constants/messaging.constants.js';
 import {
-    AcceptTradeRequestMessage,
-    AddBotItemsMessage,
-    CancelTradeMessage,
-    CheckShouldAcceptRequestsMessage,
-    CheckTradeFraudMessage,
-    CheckUserTradeMessage,
-    GetBotStatusMessage,
-    SetAutoAcceptMessage,
-    TradeAcceptRequestedMessage,
-    TradeCompletedMessage,
-    TradeDeclinedMessage,
-    TradeStartedMessage,
-    TradeUpdatedMessage,
-    ValidateAndAcceptMessage,
-    ValidateBotInventoryMessage,
-    ValidateTradeItemsMessage,
-    ValidateUserEligibilityMessage,
-    ValidateUserInventoryMessage
+  AcceptTradeRequestMessage,
+  AddBotItemsMessage,
+  CancelTradeMessage,
+  CheckShouldAcceptRequestsMessage,
+  CheckTradeFraudMessage,
+  CheckUserTradeMessage,
+  GetBotStatusMessage,
+  SetAutoAcceptMessage,
+  TradeAcceptRequestedMessage,
+  TradeCompletedMessage,
+  TradeDeclinedMessage,
+  TradeStartedMessage,
+  TradeUpdatedMessage,
+  ValidateAndAcceptMessage,
+  ValidateBotInventoryMessage,
+  ValidateTradeItemsMessage,
+  ValidateUserEligibilityMessage,
+  ValidateUserInventoryMessage
 } from '../schemas/index.js';
 import { tradeService } from '../services/trade.js';
 import { tradingDecisionService } from '../services/trading-decision.js';
@@ -148,10 +149,8 @@ export const botStateManagerHandler: EventHandler = {
         botStateManager.sendBotAction(botId, 'accept_trade');
         
       } else {
-        // Trade is invalid - decline
-        botStateManager.sendBotAction(botId, 'send_user_message', {
-          message: 'Trade is invalid',
-        });
+        // Trade is invalid - decline and send message
+        botStateManager.sendUserMessage(botId, MESSAGE_TYPES.EXTRA_ITEMS, tradeState.username);
       }
     },
 
@@ -171,6 +170,9 @@ export const botStateManagerHandler: EventHandler = {
         userId: tradeState.userId,
         reason: 'Trade completed',
       });
+
+      // Send thank you message
+      botStateManager.sendUserMessage(botId, MESSAGE_TYPES.THANK_YOU, tradeState.username);
 
       // Clear trade state after a delay
       setTimeout(() => {

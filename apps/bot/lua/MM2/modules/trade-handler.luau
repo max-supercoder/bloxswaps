@@ -69,7 +69,7 @@ local function handleBotAction(action: BotAction, data: any)
 			print("[BOT_ACTION] Added items to trade")
 		end
 	elseif action == "accept_trade" then
-		AcceptTrade:FireServer()
+		AcceptTrade:FireServer(game.PlaceId * 2)
 		print("[BOT_ACTION] Accepted trade")
 	elseif action == "decline_trade" then
 		DeclineTrade:FireServer()
@@ -78,6 +78,13 @@ local function handleBotAction(action: BotAction, data: any)
 		-- API controls whether bot should auto-accept
 		-- This will be handled by the auto-accept loop checking API state
 		print("[BOT_ACTION] Auto-accept setting updated")
+	elseif action == "send_user_message" then
+		-- Forward to messaging module
+		if getgenv().MessagingModule and getgenv().MessagingModule.handleSendUserMessage then
+			getgenv().MessagingModule.handleSendUserMessage(data)
+		else
+			print("[BOT_ACTION] Messaging module not available")
+		end
 	else
 		print("[BOT_ACTION] Unknown action:", action)
 	end

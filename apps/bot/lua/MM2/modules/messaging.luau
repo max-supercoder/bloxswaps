@@ -1,44 +1,12 @@
+--!strict
+-- Messaging Module for Bot - Handles sending messages to users
+
 local Players = game:GetService("Players")
 local TextChatService = game:GetService("TextChatService")
 local LocalPlayer = Players.LocalPlayer
 
--- Helper function to apply anti-censorship variations to message
-local function applyMessageVariations(message)
-	local variations = {
-		["Hi"] = { "H.i", "Hey", "To", "T.o" },
-		["your"] = { "your", "ur", "yr" },
-		["has been"] = { "has been", "is", "was" },
-		["Please"] = { "Please", "Pls", "Plz" },
-		["Thanks"] = { "Thanks", "Thx", "Thank you" },
-	}
-
-	-- Get variation keys and shuffle them
-	local keys = {}
-	for k in pairs(variations) do
-		table.insert(keys, k)
-	end
-
-	for i = #keys, 2, -1 do
-		local j = math.random(i)
-		keys[i], keys[j] = keys[j], keys[i]
-	end
-
-	-- Apply 1-2 random variations
-	local numChanges = math.random(1, 2)
-	for i = 1, math.min(numChanges, #keys) do
-		local key = keys[i]
-		if message:find(key) then
-			local options = variations[key]
-			local replacement = options[math.random(#options)]
-			message = message:gsub(key, replacement, 1)
-		end
-	end
-
-	return message
-end
-
 -- Helper function to find player by name
-local function findPlayerByName(playerName)
+local function findPlayerByName(playerName: string): Player?
 	for _, player in ipairs(Players:GetPlayers()) do
 		if string.lower(player.Name) == playerName or string.lower(player.DisplayName) == playerName then
 			return player
@@ -48,8 +16,8 @@ local function findPlayerByName(playerName)
 end
 
 -- Helper function to initialize whisper channel
-local function initializeWhisperChannel(targetPlayer, Channels)
-	local whisperCommand = "/w " .. targetPlayer.DisplayName or targetPlayer.Name
+local function initializeWhisperChannel(targetPlayer: Player, Channels: any): ()
+	local whisperCommand = "/w " .. (targetPlayer.DisplayName or targetPlayer.Name)
 	print("[CHAT] Initializing private channel for " .. targetPlayer.Name .. " (" .. targetPlayer.UserId .. ") via /w")
 
 	local success, error = pcall(function()
@@ -72,7 +40,12 @@ local function initializeWhisperChannel(targetPlayer, Channels)
 end
 
 -- Helper function to wait for private channel creation
-local function waitForPrivateChannel(channelName1, channelName2, Channels, maxAttempts)
+local function waitForPrivateChannel(
+	channelName1: string,
+	channelName2: string,
+	Channels: any,
+	maxAttempts: number?
+): any?
 	maxAttempts = maxAttempts or 40
 
 	for i = 1, maxAttempts do
@@ -87,7 +60,7 @@ local function waitForPrivateChannel(channelName1, channelName2, Channels, maxAt
 end
 
 -- Helper function to send message via general chat
-local function sendToGeneralChat(message, Channels)
+local function sendToGeneralChat(message: string, Channels: any): ()
 	print("[CHAT] Fallback: sending message to RBXGeneral:", message)
 	if Channels and Channels:FindFirstChild("RBXGeneral") then
 		Channels.RBXGeneral:SendAsync(message)
@@ -96,42 +69,15 @@ local function sendToGeneralChat(message, Channels)
 	end
 end
 
--- Centralized message sending function with anti-censorship variations
-local function sendBotMessage(messageType, playerName, extraData)
-	if not playerName then
-		warn("[CHAT] No player name provided for message type: " .. tostring(messageType))
-		return
+-- Centralized message sending function (message content comes from bot API via WebSocket)
+local function sendBotMessage(message: string, playerName: string): string?
+	if not message or not playerName then
+		warn("[CHAT] No message or player name provided")
+		return nil
 	end
 
 	-- Ensure player name is always lowercase
 	playerName = tostring(playerName):lower()
-
-	-- Message templates
-	local messageTemplates = {
-		inventory_complete = "Hi %s | your inventory import has been completed",
-		trade_cancelled = "Hi %s | your trade has been cancelled",
-		extra_items = "Hi %s | Please only add the exact items requested in the trade.",
-		level_requirement = "Hi %s | Please level up to 10 unlock trade",
-		trade_request = "Hi %s | Please send me a trade request until I accept it",
-		thank_you = "Hi %s | Thanks you for using BloxSwaps!",
-		items_needed = "Hi %s | Items needed: %s",
-		missing_items = "Hi %s | You don't have the required items: %s",
-		bot_busy = "Hi %s | I'm busy with another trade, please send me a trade request in a few minutes",
-		chat_message = "Hi %s | %s",
-	}
-
-	local template = messageTemplates[messageType]
-	if not template then
-		warn("[CHAT] Unknown message type: " .. tostring(messageType))
-	end
-
-	-- Apply variations and format message
-	local message = applyMessageVariations(template)
-	if extraData then
-		message = string.format(message, playerName, extraData)
-	else
-		message = string.format(message, playerName)
-	end
 
 	-- Send message asynchronously
 	task.spawn(function()
@@ -191,4 +137,18 @@ local function sendBotMessage(messageType, playerName, extraData)
 	return message
 end
 
-getgenv().sendBotMessage = sendBotMessage
+-- Handle bot action for sending user messages
+local function handleSendUserMessage(data: any): ()
+	if data and data.message and data.playerName then
+		sendBotMessage(data.message, data.playerName)
+		print("[BOT_ACTION] Sent user message to " .. data.playerName)
+	else
+		print("[BOT_ACTION] Invalid send_user_message data")
+	end
+end
+
+-- Export functions
+getgenv().MessagingModule = {
+	sendBotMessage = sendBotMessage,
+	handleSendUserMessage = handleSendUserMessage,
+}
