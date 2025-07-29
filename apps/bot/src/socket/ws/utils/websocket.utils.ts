@@ -129,21 +129,18 @@ export const validateMessage = (ws: WebSocket | BotWebSocket, rawData: WebSocket
 
     // Validate message structure
     if (!message || typeof message !== 'object') {
-      const botId = (ws as BotWebSocket).id || 'unknown';
       console.error('INVALID_FORMAT', 'Message must be a JSON object');
       throw new Error('Invalid message format - not an object');
     }
 
     // Validate message type
     if (!message.type) {
-      const botId = (ws as BotWebSocket).id || 'unknown';
       console.error('MISSING_TYPE', 'Message type is required');
       throw new Error('Message type is required');
     }
 
     // Validate message type is a string
     if (typeof message.type !== 'string') {
-      const botId = (ws as BotWebSocket).id || 'unknown';
       console.error('INVALID_TYPE', 'Message type must be a string');
       throw new Error('Message type must be a string');
     }
