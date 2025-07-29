@@ -66,7 +66,14 @@ export class MessagingService {
     // Apply variations and format message
     let message = this.applyMessageVariations(template);
     if (extraData) {
-      message = message.replace('%s', playerName).replace('%s', extraData);
+      // For messages with extraData, replace placeholders in correct order
+      // Split by %s and join with values
+      const parts = message.split('%s');
+      if (parts.length >= 3) {
+        message = parts[0] + playerName + parts[1] + extraData + parts[2];
+      } else if (parts.length === 2) {
+        message = parts[0] + playerName + parts[1];
+      }
     } else {
       message = message.replace('%s', playerName);
     }

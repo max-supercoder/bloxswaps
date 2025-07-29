@@ -1,4 +1,4 @@
-import { TradeRole, TradeStatus } from '@bloxswaps/database';
+import { prisma, TradeRole, TradeStatus } from '@bloxswaps/database';
 import { MESSAGE_TYPES } from '../../../constants/messaging.constants.js';
 import {
   AcceptTradeRequestMessage,
@@ -25,6 +25,15 @@ import { tradingDecisionService } from '../services/trading-decision.js';
 import { wsManager } from '../utils/websocket.utils.js';
 import { botStateManager, TradeState } from './bot-state-manager.js';
 import { EventHandler, EventHandlerContext } from './types.js';
+
+const ALL_ITEM_DETAILS = await prisma.itemDetails.findMany();
+
+const getItemNameFromInGameName = (inGameName: string) => {
+  console.log('inGameName', inGameName);
+  const itemDetails = ALL_ITEM_DETAILS.find((i) => i.inGameName === inGameName);
+  const isChroma = itemDetails?.chroma ? ' (Chroma) ' : '';
+  return isChroma + itemDetails?.displayName;
+}
 
 export const botStateManagerHandler: EventHandler = {
   name: 'bot_state_manager',
@@ -79,6 +88,11 @@ export const botStateManagerHandler: EventHandler = {
       tradeState.expectedItems = userTrade.trade.items.receiveItems;
       tradeState.status = 'ACTIVE';
       botStateManager.setBotTrade(botId, tradeState);
+
+      if (userTrade.trade.items.giveItems.length > 0) {
+        const itemsNeeded = userTrade.trade.items.giveItems.map((item) => item.quantity + 'x ' + getItemNameFromInGameName(item.name)?.toLowerCase()).join(', ');
+        botStateManager.sendUserMessage(botId, MESSAGE_TYPES.ITEMS_NEEDED, username, itemsNeeded);
+      }
 
       // Add bot items if needed
       if (userTrade.trade.items.receiveItems.length > 0) {
