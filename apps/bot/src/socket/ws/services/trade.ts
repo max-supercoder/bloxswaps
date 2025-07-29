@@ -3,8 +3,9 @@ import { Decimal } from 'decimal.js';
 import { TradeCompleteSchema } from '../../../schemas/trade.schema.js';
 import { TradeItems } from '../../../types/structure.types.js';
 import { quantityCalculator } from '../../socketio/services/quantity-calculator.js';
+import { GameTradeItem } from '../handlers/bot-state-manager.js';
 import { userService } from './user.js';
-
+  
 
 const tradeInclude = {
   items: {
@@ -367,5 +368,27 @@ export const tradeService = {
       // Don't throw error to prevent trade completion from failing
     }
   },
+
+  validateTradeItems: async (tradeId: string, actualItems: GameTradeItem[]) => {
+    const trade = await tradeService.getTradeById(tradeId);
+    if (!trade) {
+      return { isValid: false, reason: 'Trade not found' };
+    }
+
+    const expectedItems = trade.items.filter((item) => item.tradeRole === TradeRole.GIVE);
+
+    for (const item of expectedItems) {
+      const actualItem = actualItems.find((i) => i.name === item.itemDetails.inGameName);
+      if (!actualItem) {
+        return { isValid: false, reason: 'Missing item' };
+      }
+
+      if (actualItem.quantity < item.quantity) {
+        return { isValid: false, reason: 'Insufficient quantity' };
+      }
+    }
+
+    return { isValid: true, reason: 'Trade items match expected items' };
+  }
 };
 

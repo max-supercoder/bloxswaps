@@ -1,27 +1,14 @@
-import { prisma, TradeRole, TradeStatus } from '@bloxswaps/database';
+import { prisma, TradeStatus } from '@bloxswaps/database';
 import { MESSAGE_TYPES } from '../../../constants/messaging.constants.js';
 import {
-  AcceptTradeRequestMessage,
-  AddBotItemsMessage,
-  CancelTradeMessage,
   CheckShouldAcceptRequestsMessage,
-  CheckTradeFraudMessage,
-  CheckUserTradeMessage,
-  GetBotStatusMessage,
-  SetAutoAcceptMessage,
   TradeAcceptRequestedMessage,
   TradeCompletedMessage,
   TradeDeclinedMessage,
   TradeStartedMessage,
   TradeUpdatedMessage,
-  ValidateAndAcceptMessage,
-  ValidateBotInventoryMessage,
-  ValidateTradeItemsMessage,
-  ValidateUserEligibilityMessage,
-  ValidateUserInventoryMessage
 } from '../schemas/index.js';
 import { tradeService } from '../services/trade.js';
-import { tradingDecisionService } from '../services/trading-decision.js';
 import { wsManager } from '../utils/websocket.utils.js';
 import { botStateManager, TradeState } from './bot-state-manager.js';
 import { EventHandler, EventHandlerContext } from './types.js';
@@ -145,17 +132,12 @@ export const botStateManagerHandler: EventHandler = {
       const tradeState = botState.currentTrade;
 
       // Convert TradeItem[] to format expected by validation service
-      const actualItems = tradeItems.receiveItems
+      const actualItems = tradeItems.giveItems;
 
       // Validate trade items
-      const validation = await tradingDecisionService.validateTradeItems(
+      const validation = await tradeService.validateTradeItems(
         tradeState.tradeId,
-        actualItems,
-        trade.items.filter((item) => item.tradeRole === TradeRole.GIVE).map((item) => ({
-          name: item.itemDetails.inGameName,
-          quantity: item.quantity,
-          category: item.itemDetails.type,
-        }))
+        actualItems
       );
 
       if (validation.isValid) {
@@ -216,242 +198,5 @@ export const botStateManagerHandler: EventHandler = {
         botStateManager.clearBotTrade(botId);
       }, 5000);
     },
-
-    // Bot Control Actions
-    set_auto_accept: async (message: SetAutoAcceptMessage, context: EventHandlerContext) => {
-      const { botId, enabled } = message;
-      
-      botStateManager.updateBotState(botId, {
-        autoAcceptEnabled: enabled,
-      });
-
-      wsManager.sendMessage(context.senderId, message.messageId || '', {
-        success: true,
-        message: `Auto-accept ${enabled ? 'enabled' : 'disabled'} for bot ${botId}`,
-      });
-    },
-
-    // Bot Status Queries
-    get_bot_status: async (message: GetBotStatusMessage, context: EventHandlerContext) => {
-      const { botId } = message;
-      
-      const botState = botStateManager.getBotState(botId);
-      
-      wsManager.sendMessage(context.senderId, message.messageId || '', {
-        botState
-      });
-    },
-
-    // Legacy trading decision events (for backward compatibility)
-    accept_trade_request: async (message: AcceptTradeRequestMessage, context: EventHandlerContext) => {
-      const { tradeId, userId, botId, gameData } = message;
-      
-      const decision = await tradingDecisionService.makeTradingDecision(
-        tradeId,
-        userId,
-        botId,
-        'VALIDATE_AND_ACCEPT',
-        undefined,
-        gameData ? {
-          userLevel: gameData.userLevel,
-          userPrestige: gameData.userPrestige,
-          userInventory: gameData.userInventory,
-          botInventory: gameData.botInventory,
-        } : undefined
-      );
-
-      wsManager.sendMessage(context.senderId, message.messageId || '', {
-        action: decision.action,
-        reason: decision.reason,
-        message: decision.message,
-        data: decision.data
-      });
-    },
-
-    check_user_trade: async (message: CheckUserTradeMessage, context: EventHandlerContext) => {
-      const { tradeId, userId, botId, gameData } = message;
-      
-      const decision = await tradingDecisionService.makeTradingDecision(
-        tradeId,
-        userId,
-        botId,
-        'CHECK_USER_TRADE',
-        undefined,
-        gameData ? {
-          userLevel: gameData.userLevel,
-          userPrestige: gameData.userPrestige,
-          userInventory: gameData.userInventory,
-          botInventory: gameData.botInventory,
-        } : undefined
-      );
-
-      wsManager.sendMessage(context.senderId, message.messageId || '', {
-        action: decision.action,
-        reason: decision.reason,
-        message: decision.message,
-        data: decision.data
-      });
-    },
-
-    add_bot_items: async (message: AddBotItemsMessage, context: EventHandlerContext) => {
-      const { tradeId, userId, botId, gameData } = message;
-      
-      const decision = await tradingDecisionService.makeTradingDecision(
-        tradeId,
-        userId,
-        botId,
-        'ADD_BOT_ITEMS',
-        undefined,
-        gameData ? {
-          userLevel: gameData.userLevel,
-          userPrestige: gameData.userPrestige,
-          userInventory: gameData.userInventory,
-          botInventory: gameData.botInventory,
-        } : undefined
-      );
-
-      wsManager.sendMessage(context.senderId, message.messageId || '', {
-        action: decision.action,
-        reason: decision.reason,
-        message: decision.message,
-        data: decision.data
-      });
-    },
-
-    validate_and_accept: async (message: ValidateAndAcceptMessage, context: EventHandlerContext) => {
-      const { tradeId, userId, botId, actualItems, gameData } = message;
-      
-      const decision = await tradingDecisionService.makeTradingDecision(
-        tradeId,
-        userId,
-        botId,
-        'VALIDATE_AND_ACCEPT',
-        { actualItems },
-        gameData ? {
-          userLevel: gameData.userLevel,
-          userPrestige: gameData.userPrestige,
-          userInventory: gameData.userInventory,
-          botInventory: gameData.botInventory,
-        } : undefined
-      );
-
-      wsManager.sendMessage(context.senderId, message.messageId || '', {
-        action: decision.action,
-        reason: decision.reason,
-        message: decision.message,
-        data: decision.data
-      });
-    },
-
-    cancel_trade: async (message: CancelTradeMessage, context: EventHandlerContext) => {
-      const { tradeId, userId, reason } = message;
-      
-      const decision = await tradingDecisionService.makeTradingDecision(
-        tradeId,
-        userId,
-        context.senderId, // botId
-        'CANCEL_TRADE',
-        { reason }
-      );
-
-      wsManager.sendMessage(context.senderId, message.messageId || '', {
-        action: decision.action,
-        reason: decision.reason,
-        message: decision.message,
-        data: decision.data
-      });
-    },
-
-    // Validation events
-    validate_user_eligibility: async (message: ValidateUserEligibilityMessage, context: EventHandlerContext) => {
-      const { userId, gameData } = message;
-      
-      const validation = await tradingDecisionService.validateUserEligibility(
-        userId, 
-        gameData ? {
-          userLevel: gameData.userLevel,
-          userPrestige: gameData.userPrestige,
-          userInventory: gameData.userInventory,
-          botInventory: gameData.botInventory,
-        } : undefined
-      );
-
-      wsManager.sendMessage(context.senderId, message.messageId || '', {
-        canTrade: validation.canTrade,
-        reason: validation.reason,
-        level: validation.level,
-        prestige: validation.prestige
-      });
-    },
-
-    validate_bot_inventory: async (message: ValidateBotInventoryMessage, context: EventHandlerContext) => {
-      const { tradeId, botId, gameData } = message;
-      
-      const validation = await tradingDecisionService.validateBotInventory(
-        tradeId, 
-        botId, 
-        gameData ? {
-          userLevel: gameData.userLevel,
-          userPrestige: gameData.userPrestige,
-          userInventory: gameData.userInventory,
-          botInventory: gameData.botInventory,
-        } : undefined
-      );
-
-      wsManager.sendMessage(context.senderId, message.messageId || '', {
-        isValid: validation.isValid,
-        reason: validation.reason,
-        missingItems: validation.missingItems
-      });
-    },
-
-    validate_user_inventory: async (message: ValidateUserInventoryMessage, context: EventHandlerContext) => {
-      const { tradeId, userId, gameData } = message;
-      
-      const validation = await tradingDecisionService.validateUserInventory(
-        tradeId, 
-        userId, 
-        gameData ? {
-          userLevel: gameData.userLevel,
-          userPrestige: gameData.userPrestige,
-          userInventory: gameData.userInventory,
-          botInventory: gameData.botInventory,
-        } : undefined
-      );
-
-      wsManager.sendMessage(context.senderId, message.messageId || '', {
-        isValid: validation.isValid,
-        reason: validation.reason,
-        missingItems: validation.missingItems
-      });
-    },
-
-    validate_trade_items: async (message: ValidateTradeItemsMessage, context: EventHandlerContext) => {
-      const { tradeId, actualItems, expectedItems } = message;
-      
-      const validation = await tradingDecisionService.validateTradeItems(
-        tradeId,
-        actualItems || [],
-        expectedItems
-      );
-
-      wsManager.sendMessage(context.senderId, message.messageId || '', {
-        isValid: validation.isValid,
-        reason: validation.reason,
-        missingItems: validation.missingItems,
-        extraItems: validation.extraItems
-      });
-    },
-
-    check_trade_fraud: async (message: CheckTradeFraudMessage, context: EventHandlerContext) => {
-      const { tradeId, userId } = message;
-      
-      const fraudCheck = await tradingDecisionService.checkTradeFraud(tradeId, userId);
-
-      wsManager.sendMessage(context.senderId, message.messageId || '', {
-        isFraud: fraudCheck.isFraud,
-        reason: fraudCheck.reason
-      });
-    }
   } as any // Type assertion needed due to Record constraint
 }; 

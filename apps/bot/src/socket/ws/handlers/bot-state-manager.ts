@@ -1,6 +1,6 @@
 import { getBotManager } from '../../../bot-management/bot.manager.js';
 import { MessageType } from '../../../constants/messaging.constants.js';
-import { GameData } from '../services/trading-decision.js';
+import { GameData } from '../schemas/index.js';
 import { wsManager } from '../utils/websocket.utils.js';
 
 // Bot State Management Types
@@ -22,12 +22,12 @@ export interface TradeState {
   startTime: number;
   lastInteractionTime: number;
   botItemsAdded: boolean;
-  userItems: TradeItem[];
-  expectedItems: TradeItem[];
+  userItems: GameTradeItem[];
+  expectedItems: GameTradeItem[];
   gameData: GameData;
 }
 
-export interface TradeItem {
+export interface GameTradeItem {
   name: string;
   quantity: number;
   category: string;

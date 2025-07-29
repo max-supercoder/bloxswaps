@@ -1,5 +1,5 @@
 import { getBotManager } from '../../../bot-management/bot.manager.js';
-import { KickUserMessage, UserStatusMessage } from '../schemas/index.js';
+import { UserStatusMessage } from '../schemas/index.js';
 import { handleFraudDetection } from '../utils/fraud-detection.js';
 import { wsManager } from '../utils/websocket.utils.js';
 import { EventHandler, EventHandlerContext } from './types.js';
@@ -66,24 +66,5 @@ export const userHandler: EventHandler = {
         console.log(`[LOBBY_MONITOR] User ${message.userId} is eligible to stay (hasTrade: ${userActiveTrade.hasTrade}, hasPendingRequest: ${userPendingInventory.hasPendingRequest}, isAdmin: ${userActiveTrade.roles.includes('ADMIN')})`);
       }
     },
-
-    kick_user: async (message: KickUserMessage, context: EventHandlerContext) => {
-      // SAFE KICK: Only kick if user doesn't have active trade or pending inventory
-      // This prevents conflicts with other kicking logic
-      const userActiveTrade = await context.tradeService.getUserTrade(message.userId);
-      const userPendingInventory = await context.inventoryService.recentInventoryRequest(message.userId);
-
-      // Only proceed with kick if user truly has no business being here
-      const safeToKick = !userActiveTrade || (!userActiveTrade.hasTrade && !userPendingInventory.hasPendingRequest && !userActiveTrade?.roles.includes('ADMIN'));
-
-      if (safeToKick) {
-        const reason = message.reason || 'Validation failed';
-        console.log(`[KICK] [VALIDATION] Queuing kick for user ${message.userId} - ${reason}`);
-        await context.kickManager.queueKickOperation(message.userId, context.senderId, reason);
-      } else {
-        // Log why we're NOT kicking (for debugging)
-        console.log(`[KICK] [VALIDATION] NOT kicking user ${message.userId} - has trade: ${userActiveTrade.hasTrade}, has pending: ${userPendingInventory.hasPendingRequest}, is admin: ${userActiveTrade.roles.includes('ADMIN')}`);
-      }
-    }
   } as any // Type assertion needed due to Record constraint
 };
