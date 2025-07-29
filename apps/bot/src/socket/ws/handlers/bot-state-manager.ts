@@ -33,7 +33,7 @@ export interface GameTradeItem {
   category: string;
 }
 
-export type BotAction = 'accept_trade' | 'decline_trade' | 'add_items_to_trade' | 'remove_items_from_trade' | 'update_trade' | 'cancel_trade' | 'complete_trade' | 'send_user_message';
+export type BotAction = 'accept_trade' | 'decline_trade' | 'add_items_to_trade' | 'remove_items_from_trade' | 'update_trade' | 'cancel_trade' | 'complete_trade' | 'send_user_message' | 'get_user_inventory';
 
 export interface BotActionMessage {
   action: BotAction;

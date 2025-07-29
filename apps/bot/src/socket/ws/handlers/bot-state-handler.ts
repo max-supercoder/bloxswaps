@@ -2,13 +2,17 @@ import { prisma, TradeStatus } from '@bloxswaps/database';
 import { MESSAGE_TYPES } from '../../../constants/messaging.constants.js';
 import {
   CheckShouldAcceptRequestsMessage,
+  PlayerJoinedMessage,
+  PlayerLeftMessage,
   TradeAcceptRequestedMessage,
   TradeCompletedMessage,
   TradeDeclinedMessage,
   TradeStartedMessage,
   TradeUpdatedMessage,
 } from '../schemas/index.js';
+import { inventoryService } from '../services/inventory.js';
 import { tradeService } from '../services/trade.js';
+import { userService } from '../services/user.js';
 import { wsManager } from '../utils/websocket.utils.js';
 import { botStateManager, TradeState } from './bot-state-manager.js';
 import { EventHandler, EventHandlerContext } from './types.js';
@@ -192,6 +196,43 @@ export const botStateManagerHandler: EventHandler = {
       setTimeout(() => {
         botStateManager.clearBotTrade(botId);
       }, 5000);
+    },
+
+    // Player Events
+    player_joined: async (message: PlayerJoinedMessage) => {
+      const { botId, playerName, playerId } = message;
+      
+      const botState = botStateManager.getBotState(botId);
+      if (!botState?.currentTrade) return;
+
+      // check if this is a user in the database
+      const user = await userService.getUser(playerId.toString());
+      if (!user) return;
+
+      // check if the user has an active inventory request
+      const { hasPendingRequest, recentRequestId } = await inventoryService.recentInventoryRequest(playerId.toString())
+      if (!hasPendingRequest) return;
+
+      // send the bot action to get the user inventory
+      botStateManager.sendBotAction(botId, 'get_user_inventory', {
+        playerName: playerName,
+        requestId: recentRequestId,
+      });
+
+
+    },
+
+    player_left: async (message: PlayerLeftMessage) => {
+      const { botId, playerId } = message;
+      
+      const botState = botStateManager.getBotState(botId);
+      if (!botState?.currentTrade) return;
+
+      // are we in a trade with this user?
+      if (botState.currentTrade.userId === playerId.toString() && botState.currentTrade.status === 'ACTIVE') {
+        botStateManager.sendBotAction(botId, 'cancel_trade');
+      }
+
     },
   } as any // Type assertion needed due to Record constraint
 }; 
