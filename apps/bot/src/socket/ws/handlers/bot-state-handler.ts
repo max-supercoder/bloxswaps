@@ -16,7 +16,6 @@ import { EventHandler, EventHandlerContext } from './types.js';
 const ALL_ITEM_DETAILS = await prisma.itemDetails.findMany();
 
 const getItemNameFromInGameName = (inGameName: string) => {
-  console.log('inGameName', inGameName);
   const itemDetails = ALL_ITEM_DETAILS.find((i) => i.inGameName === inGameName);
   const isChroma = itemDetails?.chroma ? ' (Chroma) ' : '';
   return isChroma + itemDetails?.displayName;
@@ -62,8 +61,6 @@ export const botStateManagerHandler: EventHandler = {
         userItems: [],
         expectedItems: [],
         gameData: {
-          userLevel: gameData.userLevel || 0,
-          userPrestige: gameData.userPrestige || 0,
           userInventory: gameData.userInventory,
           botInventory: gameData.botInventory,
         },
@@ -103,8 +100,6 @@ export const botStateManagerHandler: EventHandler = {
       tradeState.userItems = userItems;
       tradeState.lastInteractionTime = Date.now();
       tradeState.gameData = {
-        userLevel: gameData.userLevel || 0,
-        userPrestige: gameData.userPrestige || 0,
         userInventory: gameData.userInventory,
         botInventory: gameData.botInventory
       };
