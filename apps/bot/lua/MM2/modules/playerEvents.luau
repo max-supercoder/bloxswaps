@@ -8,6 +8,7 @@ Players.PlayerAdded:Connect(function(player: Player)
 	print("[PLAYER_EVENTS] Player added:", player.Name)
 	getgenv().WebSocketModule.sendWSMessage("player_joined", {
 		playerName = player.Name,
+		playerId = player.UserId,
 	})
 end)
 
@@ -15,5 +16,6 @@ Players.PlayerRemoving:Connect(function(player: Player)
 	print("[PLAYER_EVENTS] Player removing:", player.Name)
 	getgenv().WebSocketModule.sendWSMessage("player_left", {
 		playerName = player.Name,
+		playerId = player.UserId,
 	})
 end)

@@ -90,6 +90,6 @@ local function handleBotAction(action: BotAction, data: any)
 	end
 end
 
-return {
+getgenv().BotActionsModule = {
 	handleBotAction = handleBotAction,
 }

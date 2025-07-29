@@ -59,9 +59,9 @@ local function handleWebSocketMessage(msg: string)
 	if msgData.type == "bot_action" then
 		-- Forward to action handler
 		print("[WS] Received bot action:", msgData.action)
-		if getgenv().TradeHandlerModule.handleBotAction then
+		if getgenv().BotActionsModule and getgenv().BotActionsModule.handleBotAction then
 			print("[WS] Received bot action:", msgData.action)
-			return getgenv().TradeHandlerModule.handleBotAction(msgData.action, msgData.data)
+			return getgenv().BotActionsModule.handleBotAction(msgData.action, msgData.data)
 		end
 		return
 	end
