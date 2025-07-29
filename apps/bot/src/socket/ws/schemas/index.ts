@@ -12,8 +12,6 @@ export type BaseMessage = z.infer<typeof BaseMessageSchema>;
 
 // GameData schema that matches the actual Lua data format
 export const GameDataSchema = z.object({
-  userLevel: z.number().optional(),
-  userPrestige: z.number().optional(),
   userInventory: z.record(z.number()).optional(), // Record<string, number> from Lua
   botInventory: z.record(z.number()).optional(), // Record<string, number> from Lua
 });
