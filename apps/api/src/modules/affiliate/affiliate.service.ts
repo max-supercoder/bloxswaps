@@ -139,7 +139,7 @@ export class AffiliateService {
     const totalUnclaimedProfit = await this.getTotalUnclaimedProfit(userId);
     await this.prisma.$transaction([
       this.prisma.affiliateTrade.updateMany({
-        where: { userId, claimed: false },
+        where: { affiliateCode: { ownerUserId: userId }, claimed: false },
         data: { claimed: true },
       }),
       this.prisma.user.update({
