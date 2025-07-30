@@ -1,6 +1,6 @@
 import { botConfig, serverConfig } from '../config/index.js';
 
-export function injectBotConfig() {
+export function getBotConfig() {
     const config = {
         socketUrl: `ws://10.0.2.2:${serverConfig.port}/bot`,
         authToken: botConfig.botAuthToken,

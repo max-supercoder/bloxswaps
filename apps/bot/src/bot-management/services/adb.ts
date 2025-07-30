@@ -3,7 +3,7 @@ import { writeFile } from 'fs/promises';
 import { join } from 'path';
 import { promisify } from 'util';
 import { adbConfig, luaConfig } from '../../config/index.js';
-import { injectBotConfig } from '../lua-injector.js';
+import { getBotConfig } from '../lua-injector.js';
 
 /**
  * Service for handling ADB operations to reconnect bots
@@ -92,7 +92,7 @@ export class AdbService {
   async pushLuaScript(adbPort: number): Promise<boolean> {
     try {
       // Inject config before pushing
-      const configScript = injectBotConfig();
+      const configScript = getBotConfig();
       
       // Write config to a separate file
       const configFile = join(this.luaBasePath, `config.lua`);
