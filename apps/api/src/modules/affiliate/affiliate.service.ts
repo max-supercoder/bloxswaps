@@ -102,7 +102,7 @@ export class AffiliateService {
             affiliateProfit: true,
           },
           where: {
-            userId,
+            affiliateCode: { ownerUserId: userId },
             claimed: false,
           },
         })
@@ -123,7 +123,7 @@ export class AffiliateService {
           affiliateProfit: true,
         },
         _count: true,
-        where: { userId },
+        where: { affiliateCode: { ownerUserId: userId } },
       }),
       this.getTotalUnclaimedProfit(userId),
     ]);
