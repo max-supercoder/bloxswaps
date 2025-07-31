@@ -74,6 +74,8 @@ export class AdbService {
     try {
       await this.executeAdbCommand(`-s 127.0.0.1:${adbPort} shell am force-stop com.roblox.client`);
 
+      await new Promise(resolve => setTimeout(resolve, 3000));
+
       const fullLink = `"roblox://experiences/start?placeId=${placeId}\\&linkCode=${linkCode}"`;
       await this.executeAdbCommand(`-s 127.0.0.1:${adbPort} shell am start -a android.intent.action.VIEW -d ${fullLink}`);
 
