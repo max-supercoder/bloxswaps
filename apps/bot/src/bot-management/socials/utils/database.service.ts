@@ -4,7 +4,7 @@
  */
 
 import { Bot, prisma } from '@bloxswaps/database';
-import { BotManager } from '../../bot.manager.js';
+import { BotManager } from '../../core/bot.manager.js';
 import { NotificationService } from './notification.service.js';
 
 /**

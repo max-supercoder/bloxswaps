@@ -1,5 +1,5 @@
 import { WebSocket, WebSocketServer } from 'ws';
-import { getBotManager } from '../../bot-management/bot.manager.js';
+import { getBotManager } from '../../bot-management/core/bot.manager.js';
 import { BotWebSocket } from '../../types/connection.types.js';
 import { kickManager } from './handlers/kick.js';
 import { handlerRegistry } from './handlers/registry.js';
@@ -86,8 +86,8 @@ export class WSManager {
                     console.log(`[WS_MANAGER] Handling message: ${message.type}`, message);
                 }
 
-                // Check authentication for all messages except set_bot
-                if (!ws.id && message.type !== 'set_bot') {
+                // Check authentication for all messages except on_connect
+                if (!ws.id && message.type !== 'on_connect') {
                   console.error('NOT_AUTHENTICATED', 'Authentication required before sending other messages');
                   return ws.close(4003, 'Not authenticated');
                 }

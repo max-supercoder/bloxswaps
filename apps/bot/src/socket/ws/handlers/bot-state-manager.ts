@@ -1,4 +1,4 @@
-import { getBotManager } from '../../../bot-management/bot.manager.js';
+import { getBotManager } from '../../../bot-management/core/bot.manager.js';
 import { MessageType } from '../../../constants/messaging.constants.js';
 import { GameData } from '../schemas/index.js';
 import { createBotActionRequest, generateMessageId } from '../types/communication.types.js';

@@ -1,8 +1,8 @@
-import { getBotManager } from '../../../bot-management/bot.manager.js';
-import { MessageType } from '../../../constants/messaging.constants.js';
-import { GameData } from '../schemas/index.js';
-import { createBotActionRequest, generateMessageId } from '../types/communication.types.js';
-import { wsManager } from '../utils/websocket.utils.js';
+import { getBotManager } from '../../bot-management/core/bot.manager.js';
+import { MessageType } from '../../constants/messaging.constants.js';
+import { GameData } from '../../socket/ws/schemas/index.js';
+import { createBotActionRequest, generateMessageId } from '../../socket/ws/types/communication.types.js';
+import { wsManager } from '../../socket/ws/utils/websocket.utils.js';
 
 // Bot State Management Types
 export interface BotState {
@@ -34,7 +34,20 @@ export interface GameTradeItem {
   category: string;
 }
 
-export type BotAction = 'accept_trade' | 'decline_trade' | 'add_items_to_trade' | 'remove_items_from_trade' | 'update_trade' | 'cancel_trade' | 'complete_trade' | 'send_user_message' | 'get_user_inventory';
+
+export const BOT_ACTIONS = {
+  ACCEPT_TRADE: 'accept_trade',
+  DECLINE_TRADE: 'decline_trade',
+  ADD_ITEMS_TO_TRADE: 'add_items_to_trade',
+  REMOVE_ITEMS_FROM_TRADE: 'remove_items_from_trade',
+  UPDATE_TRADE: 'update_trade',
+  CANCEL_TRADE: 'cancel_trade',
+  COMPLETE_TRADE: 'complete_trade',
+  SEND_USER_MESSAGE: 'send_user_message',
+  GET_USER_INVENTORY: 'get_user_inventory',
+} as const;
+
+export type BotAction = typeof BOT_ACTIONS[keyof typeof BOT_ACTIONS];
 
 export interface BotActionMessage {
   action: BotAction;
@@ -119,7 +132,7 @@ export type BotActionResponse =
 
 
 // Bot State Manager
-export class BotStateManager {
+export class GameSessionManager {
   private botStates: Map<string, BotState> = new Map();
 
   getBotState(botId: string): BotState | null {
@@ -287,4 +300,4 @@ export class BotStateManager {
   }
 }
 
-export const botStateManager = new BotStateManager(); 
+export const gameSessionManager = new GameSessionManager();

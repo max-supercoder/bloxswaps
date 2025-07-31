@@ -31,13 +31,18 @@ export interface BaseMessage {
 }
 
 /**
+ * Generic data payload for messages
+ */
+export type MessageData = Record<string, unknown> | string | number | boolean | null;
+
+/**
  * Outgoing message from API to Bot
  */
 export interface OutgoingMessage extends BaseMessage {
   /** Action to be performed by the bot */
   action?: string;
   /** Data payload for the action */
-  data?: any;
+  data?: MessageData;
   /** Target bot ID (if different from sender) */
   targetBotId?: string;
 }
@@ -49,7 +54,7 @@ export interface IncomingMessage extends BaseMessage {
   /** Success status of the operation */
   success: boolean;
   /** Response data */
-  data?: any;
+  data?: MessageData;
   /** Error message if operation failed */
   error?: string;
 }
@@ -79,7 +84,15 @@ export type BotAction =
 export interface BotActionRequest extends OutgoingMessage {
   type: 'bot_action';
   action: BotAction;
-  data?: any;
+  data?: MessageData;
+}
+
+/**
+ * Bot action response data
+ */
+export interface BotActionResponseData {
+  action: BotAction;
+  [key: string]: unknown;
 }
 
 /**
@@ -87,10 +100,7 @@ export interface BotActionRequest extends OutgoingMessage {
  */
 export interface BotActionResponse extends IncomingMessage {
   type: 'bot_action_response';
-  data?: {
-    action: BotAction;
-    [key: string]: any;
-  };
+  data?: BotActionResponseData;
 }
 
 // ============================================================================
@@ -150,7 +160,7 @@ export interface AddItemsToTradeResponse extends BotActionResponse {
  * Generate a unique message ID for WebSocket communication
  */
 export function generateMessageId(): string {
-  return `msg_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`;
+  return `msg_${Date.now()}_${Math.random().toString(36).substring(2, 11)}`;
 }
 
 /**
@@ -161,7 +171,7 @@ export function generateMessageId(): string {
  */
 export function createBotActionRequest(
   action: BotAction,
-  data?: any
+  data?: MessageData
 ): BotActionRequest {
   return {
     messageId: generateMessageId(),
@@ -179,7 +189,7 @@ export function createBotActionRequest(
 export function createBotActionResponse(
   originalMessage: BotActionRequest,
   success: boolean,
-  responseData?: any,
+  responseData?: Record<string, unknown>,
   error?: string
 ): BotActionResponse {
   return {

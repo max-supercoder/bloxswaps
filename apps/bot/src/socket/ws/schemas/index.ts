@@ -1,6 +1,8 @@
 import { TradeStatus } from '@bloxswaps/database';
 import { z } from 'zod';
 
+
+
 // Base message schema that all messages must have
 export const BaseMessageSchema = z.object({
   type: z.string(),
@@ -28,13 +30,13 @@ export const TradeItemSchema = z.object({
 export type TradeItem = z.infer<typeof TradeItemSchema>;
 
 // Auth schemas
-export const SetBotSchema = BaseMessageSchema.extend({
-  type: z.literal('set_bot'),
+export const OnConnectSchema = BaseMessageSchema.extend({
+  type: z.literal('on_connect'),
   id: z.string(),
   authToken: z.string(),
 });
 
-export type SetBotMessage = z.infer<typeof SetBotSchema>;
+export type OnConnectMessage = z.infer<typeof OnConnectSchema>;
 
 // Trade schemas
 export const CheckTradeStatusSchema = BaseMessageSchema.extend({
@@ -104,12 +106,12 @@ export const TradeCompletedSchema = BaseMessageSchema.extend({
 
 export type TradeCompletedMessage = z.infer<typeof TradeCompletedSchema>;
 
-export const TradeDeclinedSchema = BaseMessageSchema.extend({
-  type: z.literal('trade_declined'),
+export const TradeCancelledSchema = BaseMessageSchema.extend({
+  type: z.literal('trade_cancelled'),
   botId: z.string(),
 });
 
-export type TradeDeclinedMessage = z.infer<typeof TradeDeclinedSchema>;
+export type TradeCancelledMessage = z.infer<typeof TradeCancelledSchema>;
 
 export const PlayerJoinedSchema = BaseMessageSchema.extend({
   type: z.literal('player_joined'),
@@ -162,7 +164,7 @@ export type TradeResponseMessage = z.infer<typeof TradeResponseSchema>;
 
 // Union type for all valid message schemas
 export const MessageSchema = z.discriminatedUnion('type', [
-  SetBotSchema,
+  OnConnectSchema,
   CheckTradeStatusSchema,
   UpdateTradeStatusSchema,
   UserStatusSchema,
@@ -170,7 +172,7 @@ export const MessageSchema = z.discriminatedUnion('type', [
   TradeUpdatedSchema,
   TradeAcceptRequestedSchema,
   TradeCompletedSchema,
-  TradeDeclinedSchema,
+  TradeCancelledSchema,
   BotActionSchema,
   BotActionResponseSchema,
   TradeResponseSchema,
@@ -180,9 +182,10 @@ export const MessageSchema = z.discriminatedUnion('type', [
 
 export type ValidMessage = z.infer<typeof MessageSchema>;
 
+
 // Schema registry for easy lookup
 export const SchemaRegistry = {
-  'set_bot': SetBotSchema,
+  'on_connect': OnConnectSchema,
   'check_trade_status': CheckTradeStatusSchema,
   'update_trade_status': UpdateTradeStatusSchema,
   'user_status': UserStatusSchema,
@@ -190,7 +193,7 @@ export const SchemaRegistry = {
   'trade_updated': TradeUpdatedSchema,
   'trade_accept_requested': TradeAcceptRequestedSchema,
   'trade_completed': TradeCompletedSchema,
-  'trade_declined': TradeDeclinedSchema,
+  'trade_cancelled': TradeCancelledSchema,
   'bot_action': BotActionSchema,
   'bot_action_response': BotActionResponseSchema,
   'trade_response': TradeResponseSchema,
@@ -198,4 +201,4 @@ export const SchemaRegistry = {
   'player_left': PlayerLeftSchema,
 } as const;
 
-export type MessageType = keyof typeof SchemaRegistry; 
+export type EventType = keyof typeof SchemaRegistry; 

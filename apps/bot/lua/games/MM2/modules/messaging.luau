@@ -16,7 +16,7 @@ local function findPlayerByName(playerName: string): Player?
 end
 
 -- Helper function to initialize whisper channel
-local function initializeWhisperChannel(targetPlayer: Player, Channels: any): ()
+local function initializeWhisperChannel(targetPlayer: Player, Channels: TextChannel): ()
 	local whisperCommand = "/w " .. (targetPlayer.DisplayName or targetPlayer.Name)
 	print("[CHAT] Initializing private channel for " .. targetPlayer.Name .. " (" .. targetPlayer.UserId .. ") via /w")
 

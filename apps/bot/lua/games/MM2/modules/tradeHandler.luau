@@ -146,7 +146,7 @@ local function handleTradeUpdate(data: any)
 	if getgenv().WebSocketModule then
 		getgenv().WebSocketModule.sendWSMessage("trade_updated", {
 			botId = tostring(getgenv().botId),
-			userId = tostring(user.UserId),
+			userId = tostring(user.Player.UserId),
 			userItems = userItems,
 			gameData = {
 				userInventory = getUserInventoryFromGame(user),
@@ -221,7 +221,7 @@ local function handleTradeDecline()
 
 	-- Send trade decline event to API
 	if getgenv().WebSocketModule then
-		getgenv().WebSocketModule.sendWSMessage("trade_declined", {
+		getgenv().WebSocketModule.sendWSMessage("trade_cancelled", {
 			botId = tostring(getgenv().botId),
 		})
 	end

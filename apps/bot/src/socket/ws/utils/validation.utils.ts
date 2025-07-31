@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { MessageType, SchemaRegistry, ValidMessage } from '../schemas/index.js';
+import { EventType, SchemaRegistry, ValidMessage } from '../schemas/index.js';
 
 export interface ValidationResult<T = ValidMessage> {
   success: boolean;
@@ -14,7 +14,7 @@ export interface ValidationResult<T = ValidMessage> {
  * @param message The message data to validate
  * @returns ValidationResult with success status and typed data or error
  */
-export function validateMessage<T extends MessageType>(
+export function validateMessage<T extends EventType>(
   messageType: T,
   message: unknown
 ): ValidationResult<z.infer<typeof SchemaRegistry[T]>> {
@@ -54,7 +54,7 @@ export function validateMessage<T extends MessageType>(
  * @param message The message to validate
  * @returns ValidationResult with success status and typed data or error
  */
-export function validateMessageUnion(message: { type: MessageType }): ValidationResult<ValidMessage> {
+export function validateMessageUnion(message: { type: EventType }): ValidationResult<ValidMessage> {
   try {
     const result = SchemaRegistry[message.type]?.safeParse(message);
     
@@ -83,7 +83,7 @@ export function validateMessageUnion(message: { type: MessageType }): Validation
  * @param messageType The message type
  * @returns The schema or undefined if not found
  */
-export function getSchema<T extends MessageType>(messageType: T) {
+export function getSchema<T extends EventType>(messageType: T) {
   return SchemaRegistry[messageType];
 }
 
@@ -92,7 +92,7 @@ export function getSchema<T extends MessageType>(messageType: T) {
  * @param messageType The message type to check
  * @returns True if the message type is valid
  */
-export function isValidMessageType(messageType: string): messageType is MessageType {
+export function isValidMessageType(messageType: string): messageType is EventType {
   return messageType in SchemaRegistry;
 }
 

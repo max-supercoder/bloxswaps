@@ -1,8 +1,8 @@
-import { validateBotConnection } from '../schemas/bot.schema.js';
-import { BotWebSocket } from '../types/connection.types.js';
-import { AdbService } from './services/adb.js';
-import { BotDatabaseService } from './services/bot.db.js';
-import { MessagingService } from './services/messaging.js';
+import { validateBotConnection } from '../../schemas/bot/bot.schema.js';
+import { BotWebSocket } from '../../types/connection.types.js';
+import { AdbService } from './adb.js';
+import { BotDatabaseService } from './bot.db.js';
+import { MessagingService } from './messaging.js';
 // Import socials module but don't initialize it yet
 
 /**

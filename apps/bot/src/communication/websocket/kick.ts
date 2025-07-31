@@ -1,6 +1,6 @@
 import noblox from 'noblox.js';
-import { kickPlayer } from '../../../bot-management/socials/index.js';
-import { ServiceFactory } from '../../../bot-management/socials/utils/service.factory.js';
+import { kickPlayer } from '../../bot-management/socials/index.js';
+import { ServiceFactory } from '../../bot-management/socials/utils/service.factory.js';
 
 interface KickOperation {
     userId: string;

@@ -1,4 +1,4 @@
-import { botConfig, serverConfig } from '../config/index.js';
+import { botConfig, serverConfig } from '../../config/index.js';
 
 export function getBotConfig() {
     const config = {

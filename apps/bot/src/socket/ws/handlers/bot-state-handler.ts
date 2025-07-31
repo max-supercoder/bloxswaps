@@ -1,14 +1,14 @@
 import { prisma, TradeStatus } from '@bloxswaps/database';
-import { BotManager } from '../../../bot-management/bot.manager.js';
+import { BotManager } from '../../../bot-management/core/bot.manager.js';
 import { MESSAGE_TYPES } from '../../../constants/messaging.constants.js';
 import {
   PlayerJoinedMessage,
   PlayerLeftMessage,
   TradeAcceptRequestedMessage,
+  TradeCancelledMessage,
   TradeCompletedMessage,
-  TradeDeclinedMessage,
   TradeStartedMessage,
-  TradeUpdatedMessage,
+  TradeUpdatedMessage
 } from '../schemas/index.js';
 import { inventoryService } from '../services/inventory.js';
 import { tradeService } from '../services/trade.js';
@@ -204,7 +204,7 @@ export const botStateHandler: EventHandler<any> = {
       });
     },
 
-    trade_declined: async (message: TradeDeclinedMessage) => {
+    trade_cancelled: async (message: TradeCancelledMessage) => {
       const { botId } = message;
 
       const botState = botStateManager.getBotState(botId);

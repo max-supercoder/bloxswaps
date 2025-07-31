@@ -5,8 +5,6 @@ import { BotInventorySchema, ItemDetailsSchema, UserInventorySchema } from '../.
 import { quantityCalculator } from '../../socketio/services/quantity-calculator.js';
 import { userService } from './user.js';
 
-// This file will be moved to communication/services/inventory.ts
-
 export const inventoryService = {
 
   /**
@@ -137,10 +135,10 @@ export const inventoryService = {
       const validatedData = UserInventorySchema.parse(data);
 
       // First find the user
-      const user = await userService.getUser(validatedData.userId);
+      const user = await userService.getUser(validatedData.userId as string);
 
       // Find the most recent pending inventory request
-      const { recentRequestId } = await inventoryService.recentInventoryRequest(validatedData.userId);
+      const { recentRequestId } = await inventoryService.recentInventoryRequest(validatedData.userId as string);
 
       // Update the inventory request to mark it as completed
       if (recentRequestId) {
@@ -180,7 +178,7 @@ export const inventoryService = {
 
       // Create new inventory entries for each item
       const userInventoryCreate = [];
-      for (const [inGameName, quantity] of Object.entries(validatedData.inventory || {})) {
+      for (const [inGameName, quantity] of Object.entries(validatedData.inventory || {}) as [string, number][]) {
         // Skip if item doesn't exist
         if (!existingItemsMap.has(inGameName)) {
           console.log(`item not found in item details: ${inGameName}`);
@@ -294,14 +292,9 @@ export const inventoryService = {
 
       // Get all current items for this bot
       const currentBotItems = await prisma.botInventory.findMany({
-        where: { botId: validatedData.id },
+        where: { botId: validatedData.id as string },
         include: {
-          itemDetails: {
-            select: {
-              id: true,
-              inGameName: true
-            }
-          }
+          itemDetails: true
         }
       });
 
@@ -315,7 +308,7 @@ export const inventoryService = {
         }])
       );
 
-      const receivedItemNames = new Set(Object.keys(validatedData.inventory));
+      const receivedItemNames = new Set(Object.keys(validatedData.inventory as Record<string, number>));
 
       // Find items to remove (exist in DB but not in received inventory)
       const itemsToRemove = currentBotItems.filter(item =>
@@ -331,14 +324,14 @@ export const inventoryService = {
         // Delete removed items from bot inventory
         await prisma.botInventory.deleteMany({
           where: {
-            botId: validatedData.id,
+            botId: validatedData.id as string,
             id: { in: itemsToRemove.map(item => Number(item.id)) }
           }
         });
       }
 
       // Find items we need to fetch details for (new items not in current inventory)
-      const newItemNames = Object.keys(validatedData.inventory).filter(
+      const newItemNames = Object.keys(validatedData.inventory as Record<string, number>).filter(
         name => !currentItemsMap.has(name)
       );
 
@@ -367,7 +360,7 @@ export const inventoryService = {
       const affectedItemDetailsIds = new Set<string>();
       const upsertOperations = [];
 
-      for (const [inGameName, quantity] of Object.entries(validatedData.inventory) as [string, number][]) {
+      for (const [inGameName, quantity] of Object.entries(validatedData.inventory as Record<string, number>)) {
         const itemDetails = allItemDetailsMap.get(inGameName);
 
         if (!itemDetails) {
@@ -393,13 +386,13 @@ export const inventoryService = {
             tx.botInventory.upsert({
               where: {
                 botId_itemDetailsId: {
-                  botId: operation.botId,
+                  botId: operation.botId as string,
                   itemDetailsId: operation.itemDetailsId
                 }
               },
               update: { quantity: operation.quantity },
               create: {
-                botId: operation.botId,
+                botId: operation.botId as string,
                 itemDetailsId: operation.itemDetailsId,
                 quantity: operation.quantity
               }

@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { ItemsMapSchema } from './common.schema.js';
+import { ItemsMapSchema } from '../shared/common.schema.js';
 
 
 // Updated UserInventorySchema to use the same dictionary base

@@ -1,6 +1,6 @@
 import { Bot } from '@bloxswaps/database';
 import * as WebSocket from 'ws';
-import { BotManager } from '../../../bot-management/bot.manager.js';
+import { BotManager } from '../../../bot-management/core/bot.manager.js';
 import { BotWebSocket } from '../../../types/connection.types.js';
 import { botCommunicationManager } from './bot-communication-manager.js';
 import { Resolvable } from './resolvable.js';

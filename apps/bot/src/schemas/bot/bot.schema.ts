@@ -23,7 +23,7 @@ export type ValidatedBotConnection = z.infer<typeof BotConnectionSchema>;
  */
 export type ValidationErrorResult = {
   success: false;
-  errors: z.ZodFormattedError<any>;
+  errors: z.ZodFormattedError<ValidatedBotConnection>;
 };
 
 /**

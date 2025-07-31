@@ -1,5 +1,5 @@
 import { Server as SocketIOServer } from 'socket.io';
-import { attemptReconnect } from '../../bot-management/bot.manager.js';
+import { attemptReconnect } from '../../bot-management/core/bot.manager.js';
 import { socketConfig } from '../../config/index.js';
 import { wsManager } from '../ws/utils/websocket.utils.js';
 import { inventoryHandler } from './handlers/inventory.js';

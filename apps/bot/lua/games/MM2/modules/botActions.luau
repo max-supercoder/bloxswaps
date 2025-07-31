@@ -14,8 +14,8 @@ local OfferItem = Trade:WaitForChild("OfferItem")
 
 -- Type for allowed bot actions
 export type BotAction =
-	"complete_trade"
-	| "cancel_trade"
+	"cancel_trade"
+	| "accept_trade"
 	| "add_items_to_trade"
 	| "send_user_message"
 	| "get_user_inventory"
@@ -59,16 +59,6 @@ end
 
 -- Action handlers table
 local actionHandlers = {
-	complete_trade = function(messageId: string, data: any)
-		local success, err = executeTradeAction("complete trade", function()
-			AcceptTrade:FireServer(game.PlaceId * 2)
-		end)
-
-		sendResponse(messageId, success, {
-			action = "complete_trade",
-			error = not success and err or nil,
-		})
-	end,
 
 	cancel_trade = function(messageId: string, data: any)
 		local success, err = executeTradeAction("cancel trade", function()
@@ -238,6 +228,14 @@ local actionHandlers = {
 				playerName = data.playerName,
 			}, "Trade handler module not available")
 		end
+	end,
+
+	get_all_players = function(messageId: string, data: any)
+		local players = getgenv().PlayerEventsModule.getAllPlayers()
+		sendResponse(messageId, true, {
+			action = "get_all_players",
+			players = players,
+		})
 	end,
 }
 

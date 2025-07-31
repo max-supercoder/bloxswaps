@@ -1,16 +1,16 @@
-import { getBotManager, handleSuccessfulConnection } from '../../../bot-management/bot.manager.js';
+import { getBotManager, handleSuccessfulConnection } from '../../../bot-management/core/bot.manager.js';
 import { botConfig } from '../../../config/index.js';
 import { BotWebSocket } from '../../../types/connection.types.js';
-import { SetBotMessage } from '../schemas/index.js';
+import { OnConnectMessage } from '../schemas/index.js';
 import { wsManager } from '../utils/websocket.utils.js';
 import { botStateManager } from './bot-state-manager.js';
 import { EventHandler, EventHandlerContext } from './types.js';
 
-export const authHandler: EventHandler<SetBotMessage> = {
+export const authHandler: EventHandler<OnConnectMessage> = {
   name: 'auth',
 
   events: {
-    set_bot: async (message: SetBotMessage, context: EventHandlerContext) => {
+    on_connect: async (message: OnConnectMessage, context: EventHandlerContext) => {
       console.log(`[AUTH] Bot ${message.id} attempting authentication`);
 
       // Validate auth token

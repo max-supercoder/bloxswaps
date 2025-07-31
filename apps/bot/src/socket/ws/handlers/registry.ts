@@ -1,4 +1,4 @@
-import { MessageType, ValidMessage } from '../schemas/index.js';
+import { EventType, ValidMessage } from '../schemas/index.js';
 import { authHandler } from './auth.js';
 import { botStateHandler } from './bot-state-handler.js';
 import { EventHandler, EventHandlerContext, HandlerRegistry } from './types.js';
@@ -54,7 +54,7 @@ class EventHandlerRegistry implements HandlerRegistry {
       return false;
     }
 
-    const eventFunction = handler.events[eventType as MessageType];
+    const eventFunction = handler.events[eventType as EventType];
     if (!eventFunction) {
       console.error(`[HANDLER_REGISTRY] Event function not found for ${eventType} in handler ${handler.name}`);
       return false;

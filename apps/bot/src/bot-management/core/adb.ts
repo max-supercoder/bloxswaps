@@ -3,7 +3,7 @@ import { writeFile } from 'fs/promises';
 import { join } from 'path';
 import { promisify } from 'util';
 import { adbConfig, luaConfig } from '../../config/index.js';
-import { getBotConfig } from '../lua-injector.js';
+import { getBotConfig } from './lua-injector.js';
 
 /**
  * Service for handling ADB operations to reconnect bots
@@ -101,12 +101,12 @@ export class AdbService {
       await writeFile(configFile, configScript);
       
       // Push modular bot files
-      const websocketModule = join(this.luaBasePath, 'MM2/modules/websocket.luau');
-      const tradeHandlerModule = join(this.luaBasePath, 'MM2/modules/tradeHandler.luau');
-      const messagingModule = join(this.luaBasePath, 'MM2/modules/messaging.luau');
-      const playerEventsModule = join(this.luaBasePath, 'MM2/modules/playerEvents.luau');
-      const botActionsModule = join(this.luaBasePath, 'MM2/modules/botActions.luau');
-      const mainScript = join(this.luaBasePath, 'MM2/index.luau');
+      const websocketModule = join(this.luaBasePath, 'games/MM2/modules/websocket.luau');
+      const tradeHandlerModule = join(this.luaBasePath, 'games/MM2/modules/tradeHandler.luau');
+      const messagingModule = join(this.luaBasePath, 'games/MM2/modules/messaging.luau');
+      const playerEventsModule = join(this.luaBasePath, 'games/MM2/modules/playerEvents.luau');
+      const botActionsModule = join(this.luaBasePath, 'games/MM2/modules/botActions.luau');
+      const mainScript = join(this.luaBasePath, 'games/MM2/index.luau');
 
       await this.executeAdbCommand(`-s 127.0.0.1:${adbPort} push "${configFile}" /storage/emulated/0/Delta/Autoexecute/`);
       await this.executeAdbCommand(`-s 127.0.0.1:${adbPort} push "${websocketModule}" /storage/emulated/0/Delta/Autoexecute/`);

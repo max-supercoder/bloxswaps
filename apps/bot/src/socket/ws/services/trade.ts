@@ -1,6 +1,6 @@
 import { prisma, Prisma, Trade, TradeRole, TradeStatus } from '@bloxswaps/database';
 import { Decimal } from 'decimal.js';
-import { TradeCompleteSchema } from '../../../schemas/trade.schema.js';
+import { TradeCompleteSchema } from '../../../schemas/trading/trade.schema.js';
 import { TradeItems } from '../../../types/structure.types.js';
 import { quantityCalculator } from '../../socketio/services/quantity-calculator.js';
 import { GameTradeItem } from '../handlers/bot-state-manager.js';

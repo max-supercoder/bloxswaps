@@ -3,10 +3,14 @@
  * Handles direct bot-to-API communication via WebSocket protocol
  */
 
-export * from './auth.js';
-export * from './bot-state-handler.js';
-export * from './bot-state-manager.js';
+export * from './event-manager.js';
+export * from './game-session-manager.js';
 export * from './kick.js';
 export * from './registry.js';
-export * from './types.js';
+
+// Export specific types to avoid conflicts
+export type { EventHandlerContext } from './types.js';
+
+// Modern categorized event handlers
+export * from './handlers/index.js';
 

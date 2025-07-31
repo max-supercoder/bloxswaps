@@ -19,3 +19,29 @@ Players.PlayerRemoving:Connect(function(player: Player)
 		playerId = player.UserId,
 	})
 end)
+
+type PlayerData = {
+	username: string,
+	userId: number,
+	isLoaded: boolean,
+	Level: number,
+	Prestige: number,
+}
+
+local function getAllPlayers()
+	local players = {}
+	for _, player in ipairs(Players:GetPlayers()) do
+		table.insert(players, {
+			username = player.Name,
+			userId = player.UserId,
+			isLoaded = player:GetAttribute("ClientLoaded") == true,
+			Level = player:GetAttribute("Level"),
+			Prestige = player:GetAttribute("Prestige"),
+		})
+	end
+	return players
+end
+
+getgenv().PlayerEventsModule = {
+	getAllPlayers = getAllPlayers,
+}

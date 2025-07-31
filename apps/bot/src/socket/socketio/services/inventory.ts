@@ -1,4 +1,4 @@
-import { BotInventory, ItemDetails, prisma } from '@bloxswaps/database';
+import { ItemDetails, prisma } from '@bloxswaps/database';
 import { z } from 'zod';
 import { getAssetThumbnails } from '../../../bot-management/socials/index.js';
 import { BotInventorySchema, ItemDetailsSchema, UserInventorySchema } from '../../../schemas/index.js';
@@ -135,10 +135,10 @@ export const inventoryService = {
       const validatedData = UserInventorySchema.parse(data);
 
       // First find the user
-      const user = await userService.getUser(validatedData.userId);
+      const user = await userService.getUser(validatedData.userId as string);
 
       // Find the most recent pending inventory request
-      const { recentRequestId } = await inventoryService.recentInventoryRequest(validatedData.userId);
+      const { recentRequestId } = await inventoryService.recentInventoryRequest(validatedData.userId as string);
 
       // Update the inventory request to mark it as completed
       if (recentRequestId) {
@@ -178,20 +178,24 @@ export const inventoryService = {
 
       // Create new inventory entries for each item
       const userInventoryCreate = [];
-      for (const [inGameName, details] of Object.entries(validatedData.inventory || {})) {
+      for (const [inGameName, quantity] of Object.entries(validatedData.inventory || {}) as [string, number][]) {
         // Skip if item doesn't exist
         if (!existingItemsMap.has(inGameName)) {
           console.log(`item not found in item details: ${inGameName}`);
           continue;
         }
 
-        const itemDetails = existingItemsMap.get(inGameName)!;
+        const itemDetails = existingItemsMap.get(inGameName);
+        if (!itemDetails) {
+          console.error(`item not found in item details: ${inGameName}`);
+          continue;
+        }
 
         // Create new user inventory entry
         userInventoryCreate.push({
           itemDetailsId: itemDetails.id,
           userId: user.id,
-          quantity: (details as any).quantity
+          quantity
         });
       }
 
@@ -255,7 +259,7 @@ export const inventoryService = {
    * @param userId User ID
    * @returns Boolean indicating if user has a recent request
    */
-  recentInventoryRequest: async (userId: string) => {
+  recentInventoryRequest: async (userId: string) : Promise<{ recentRequestId?: string, hasPendingRequest: boolean, userId: string }> => {
     try {
       // Check for the most recent request using the Prisma client
       const user = await userService.getUser(userId);
@@ -274,7 +278,7 @@ export const inventoryService = {
       };
     } catch (error) {
       console.error('Failed to check inventory request status', { error, userId });
-      return { recentRequestId: null, hasPendingRequest: false, userId };
+      return { hasPendingRequest: false, userId };
     }
   },
 
@@ -282,20 +286,15 @@ export const inventoryService = {
    * Sync bot inventory - gets current items, compares with received items, deletes missing items, and updates/creates remaining items
    * @param data Bot inventory data
    */
-  syncBotInventory: async (data: BotInventory) => {
+  syncBotInventory: async (data: z.infer<typeof BotInventorySchema>) => {
     try {
       const validatedData = BotInventorySchema.parse(data);
 
       // Get all current items for this bot
       const currentBotItems = await prisma.botInventory.findMany({
-        where: { botId: validatedData.id },
+        where: { botId: validatedData.id as string },
         include: {
-          itemDetails: {
-            select: {
-              id: true,
-              inGameName: true
-            }
-          }
+          itemDetails: true
         }
       });
 
@@ -309,7 +308,7 @@ export const inventoryService = {
         }])
       );
 
-      const receivedItemNames = new Set(Object.keys(validatedData.inventory));
+      const receivedItemNames = new Set(Object.keys(validatedData.inventory as Record<string, number>));
 
       // Find items to remove (exist in DB but not in received inventory)
       const itemsToRemove = currentBotItems.filter(item =>
@@ -325,14 +324,14 @@ export const inventoryService = {
         // Delete removed items from bot inventory
         await prisma.botInventory.deleteMany({
           where: {
-            botId: validatedData.id,
+            botId: validatedData.id as string,
             id: { in: itemsToRemove.map(item => Number(item.id)) }
           }
         });
       }
 
       // Find items we need to fetch details for (new items not in current inventory)
-      const newItemNames = Object.keys(validatedData.inventory).filter(
+      const newItemNames = Object.keys(validatedData.inventory as Record<string, number>).filter(
         name => !currentItemsMap.has(name)
       );
 
@@ -361,7 +360,7 @@ export const inventoryService = {
       const affectedItemDetailsIds = new Set<string>();
       const upsertOperations = [];
 
-      for (const [inGameName, quantity] of Object.entries(validatedData.inventory) as [string, number][]) {
+      for (const [inGameName, quantity] of Object.entries(validatedData.inventory as Record<string, number>)) {
         const itemDetails = allItemDetailsMap.get(inGameName);
 
         if (!itemDetails) {
@@ -387,13 +386,13 @@ export const inventoryService = {
             tx.botInventory.upsert({
               where: {
                 botId_itemDetailsId: {
-                  botId: operation.botId,
+                  botId: operation.botId as string,
                   itemDetailsId: operation.itemDetailsId
                 }
               },
               update: { quantity: operation.quantity },
               create: {
-                botId: operation.botId,
+                botId: operation.botId as string,
                 itemDetailsId: operation.itemDetailsId,
                 quantity: operation.quantity
               }
@@ -422,6 +421,70 @@ export const inventoryService = {
     } catch (error) {
       console.error('Failed to sync bot inventory:', error);
       throw error;
+    }
+  },
+
+  /**
+   * Get bot inventory from database
+   * @param botId Bot ID
+   * @returns Bot inventory as dictionary format
+   */
+  getBotInventory: async (botId: string) => {
+    try {
+      const botInventory = await prisma.botInventory.findMany({
+        where: { botId },
+        include: {
+          itemDetails: {
+            select: {
+              inGameName: true
+            }
+          }
+        }
+      });
+
+      const inventoryDict: Record<string, number> = {};
+      
+      for (const item of botInventory) {
+        inventoryDict[item.itemDetails.inGameName] = item.quantity;
+      }
+
+      return inventoryDict;
+    } catch (error) {
+      console.error('Error getting bot inventory:', error);
+      return null;
+    }
+  },
+
+  /**
+   * Get user inventory from database
+   * @param userId User ID
+   * @returns User inventory as dictionary format
+   */
+  getUserInventory: async (userId: string) => {
+    try {
+      const user = await userService.getUser(userId);
+      const userInventory = await prisma.userInventory.findMany({
+        where: { userId: user.id },
+        include: {
+          itemDetails: {
+            select: {
+              inGameName: true
+            }
+          }
+        }
+      });
+
+      // Convert to dictionary format: { itemName: { quantity: number } }
+      const inventoryDict: Record<string, number> = {};
+      
+      for (const item of userInventory) {
+        inventoryDict[item.itemDetails.inGameName] = item.quantity;
+      }
+
+      return inventoryDict;
+    } catch (error) {
+      console.error('Error getting user inventory:', error);
+      return null;
     }
   },
 

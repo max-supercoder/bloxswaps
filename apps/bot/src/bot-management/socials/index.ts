@@ -6,7 +6,7 @@
 
 import { Bot } from '@bloxswaps/database';
 import noblox from 'noblox.js';
-import { BotManager } from '../bot.manager.js';
+import { BotManager } from '../core/bot.manager.js';
 
 // Import types and constants
 import { SOCIALS_CONFIG } from './constants/index.js';
@@ -351,24 +351,24 @@ const getRecoveryServiceStatus = (): RecoveryServiceStatus =>
  */
 export {
 
-  // User blocking/unblocking
-  addPermanentlyBlockedUser,
-  // Friend management
-  cleanFriends, forceUnblockUser,
-  // Utility functions
-  getAssetThumbnails,
-  getLobbyOwners,
-  // Recovery and monitoring
-  getPendingUnblocks,
-  getPermanentlyBlockedUsers,
-  getRecoveryServiceStatus,
-  // Core functionality
-  initializeSocials, isPermanentlyBlocked,
-  // Game operations
-  kickPlayer, manualRetryUnblock, removePermanentlyBlockedUser, sendFriendRequest, startRecoveryService,
-  stopRecoveryService,
-  // Types (for external use)
-  type BlockedUserInfo,
-  type RecoveryServiceStatus
+    // User blocking/unblocking
+    addPermanentlyBlockedUser,
+    // Friend management
+    cleanFriends, forceUnblockUser,
+    // Utility functions
+    getAssetThumbnails,
+    getLobbyOwners,
+    // Recovery and monitoring
+    getPendingUnblocks,
+    getPermanentlyBlockedUsers,
+    getRecoveryServiceStatus,
+    // Core functionality
+    initializeSocials, isPermanentlyBlocked,
+    // Game operations
+    kickPlayer, manualRetryUnblock, removePermanentlyBlockedUser, sendFriendRequest, startRecoveryService,
+    stopRecoveryService,
+    // Types (for external use)
+    type BlockedUserInfo,
+    type RecoveryServiceStatus
 };
 

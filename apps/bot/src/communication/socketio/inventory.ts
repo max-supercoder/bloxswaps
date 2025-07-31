@@ -1,6 +1,5 @@
-import { wsManager } from '../../ws/utils/websocket.utils.js';
+import { wsManager } from '../../socket/ws/utils/websocket.utils.js';
 import { automatedSync } from '../services/automated-sync.js';
-import { inventoryService } from '../services/inventory.js';
 import { quantityCalculator } from '../services/quantity-calculator.js';
 
 /**
@@ -33,31 +32,6 @@ export const inventoryHandler = {
     }
   },
 
-  /**
-   * Sync available quantity - ensures database availableQuantity matches real available quantity
-   */
-  syncAvailableQuantity: async () => {
-    try {
-      console.log('Sync available quantity request received');
-      const result = await inventoryService.syncAvailableQuantity();
-      
-      if (result.success) {
-        console.log('Available quantity sync successful:', result.message);
-      } else {
-        console.error('Available quantity sync failed:', result.error);
-      }
-      
-      return result;
-    } catch (error: any) {
-      console.error('Failed to sync available quantities', { error });
-      return { 
-        success: false, 
-        error: error.message,
-        correctionsCount: 0,
-        corrections: []
-      };
-    }
-  },
 
   /**
    * Run full quantity recalculation using the new quantity calculator

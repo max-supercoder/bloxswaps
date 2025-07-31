@@ -118,7 +118,7 @@ end
 
 local function authenticateBot()
 	-- Send authentication message
-	sendWSMessage("set_bot", {
+	sendWSMessage("on_connect", {
 		id = tostring(getgenv().botId),
 		authToken = getgenv().SocketConfig.authToken,
 	}, function(response)
