@@ -63,13 +63,7 @@ export const UserStatusSchema = BaseMessageSchema.extend({
 
 export type UserStatusMessage = z.infer<typeof UserStatusSchema>;
 
-// Bot state schemas
-export const CheckShouldAcceptRequestsSchema = BaseMessageSchema.extend({
-  type: z.literal('check_should_accept_requests'),
-  botId: z.string(),
-});
 
-export type CheckShouldAcceptRequestsMessage = z.infer<typeof CheckShouldAcceptRequestsSchema>;
 
 // Trade event schemas (from Lua trade-handler.luau)
 export const TradeStartedSchema = BaseMessageSchema.extend({
@@ -144,19 +138,42 @@ export const BotActionSchema = BaseMessageSchema.extend({
 
 export type BotActionMessage = z.infer<typeof BotActionSchema>;
 
+// Response schemas for async bot actions
+export const BotActionResponseSchema = BaseMessageSchema.extend({
+  type: z.literal('bot_action_response'),
+  messageId: z.string(),
+  botId: z.string(),
+  success: z.boolean(),
+  data: z.record(z.any()).optional(),
+  error: z.string().optional(),
+});
+
+export type BotActionResponseMessage = z.infer<typeof BotActionResponseSchema>;
+
+export const TradeResponseSchema = BaseMessageSchema.extend({
+  type: z.literal('trade_response'),
+  messageId: z.string(),
+  success: z.boolean(),
+  data: z.record(z.any()).optional(),
+  error: z.string().optional(),
+});
+
+export type TradeResponseMessage = z.infer<typeof TradeResponseSchema>;
+
 // Union type for all valid message schemas
 export const MessageSchema = z.discriminatedUnion('type', [
   SetBotSchema,
   CheckTradeStatusSchema,
   UpdateTradeStatusSchema,
   UserStatusSchema,
-  CheckShouldAcceptRequestsSchema,
   TradeStartedSchema,
   TradeUpdatedSchema,
   TradeAcceptRequestedSchema,
   TradeCompletedSchema,
   TradeDeclinedSchema,
   BotActionSchema,
+  BotActionResponseSchema,
+  TradeResponseSchema,
   PlayerJoinedSchema, 
   PlayerLeftSchema,
 ]);
@@ -169,13 +186,14 @@ export const SchemaRegistry = {
   'check_trade_status': CheckTradeStatusSchema,
   'update_trade_status': UpdateTradeStatusSchema,
   'user_status': UserStatusSchema,
-  'check_should_accept_requests': CheckShouldAcceptRequestsSchema,
   'trade_started': TradeStartedSchema,
   'trade_updated': TradeUpdatedSchema,
   'trade_accept_requested': TradeAcceptRequestedSchema,
   'trade_completed': TradeCompletedSchema,
   'trade_declined': TradeDeclinedSchema,
   'bot_action': BotActionSchema,
+  'bot_action_response': BotActionResponseSchema,
+  'trade_response': TradeResponseSchema,
   'player_joined': PlayerJoinedSchema,
   'player_left': PlayerLeftSchema,
 } as const;

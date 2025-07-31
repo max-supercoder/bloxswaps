@@ -1,10 +1,7 @@
 import { MessageType, ValidMessage } from '../schemas/index.js';
 import { authHandler } from './auth.js';
-import { botStateManagerHandler } from './bot-state-handler.js';
-import { inventoryHandler } from './inventory.js';
-import { tradeHandler } from './trade.js';
+import { botStateHandler } from './bot-state-handler.js';
 import { EventHandler, EventHandlerContext, HandlerRegistry } from './types.js';
-import { userHandler } from './user.js';
 
 class EventHandlerRegistry implements HandlerRegistry {
   private handlers: Map<string, EventHandler> = new Map();
@@ -20,10 +17,7 @@ class EventHandlerRegistry implements HandlerRegistry {
   private loadHandlers(): void {
     const handlers = [
       authHandler,
-      userHandler,
-      tradeHandler,
-      inventoryHandler,
-      botStateManagerHandler
+      botStateHandler
     ];
 
     for (const handler of handlers) {

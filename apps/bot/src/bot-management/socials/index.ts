@@ -6,6 +6,7 @@
 
 import { Bot } from '@bloxswaps/database';
 import noblox from 'noblox.js';
+import { BotManager } from '../bot.manager.js';
 
 // Import types and constants
 import { SOCIALS_CONFIG } from './constants/index.js';
@@ -154,7 +155,6 @@ async function checkBotInLobby(owner: Bot): Promise<void> {
       );
 
       // Import BotManager here to avoid circular dependency
-      const { BotManager } = await import('../bot.manager.js');
       BotManager.getInstance().handleDisconnection(owner.id);
     }
 
