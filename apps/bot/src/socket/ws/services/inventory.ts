@@ -5,6 +5,8 @@ import { BotInventorySchema, ItemDetailsSchema, UserInventorySchema } from '../.
 import { quantityCalculator } from '../../socketio/services/quantity-calculator.js';
 import { userService } from './user.js';
 
+// This file will be moved to communication/services/inventory.ts
+
 export const inventoryService = {
 
   /**
