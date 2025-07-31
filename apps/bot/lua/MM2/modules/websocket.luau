@@ -26,7 +26,6 @@ local WebSocketCallbacks = {}
 local function handleWebSocketMessage(msg: string)
 	-- Early validation
 	if not msg or type(msg) ~= "string" or msg == "" then
-		print("[WS] Invalid message received")
 		return
 	end
 
@@ -39,7 +38,6 @@ local function handleWebSocketMessage(msg: string)
 
 	-- Validate message structure
 	if not msgData or type(msgData) ~= "table" then
-		print("[WS] Invalid message structure")
 		return
 	end
 
@@ -58,15 +56,19 @@ local function handleWebSocketMessage(msg: string)
 	-- Handle API commands
 	if msgData.type == "bot_action" then
 		-- Forward to action handler
-		print("[WS] Received bot action:", msgData.action)
 		if getgenv().BotActionsModule and getgenv().BotActionsModule.handleBotAction then
-			print("[WS] Received bot action:", msgData.action)
-			return getgenv().BotActionsModule.handleBotAction(msgData.action, msgData.data)
+			return getgenv().BotActionsModule.handleBotAction(msgData.action, msgData.messageId, msgData.data)
 		end
 		return
 	end
 
-	print("[WS] Received message:", msgData.type)
+	-- Handle bot state updates
+	if msgData.type == "bot_state_update" then
+		if getgenv().WebSocketModule and getgenv().WebSocketModule.handleStateUpdate then
+			return getgenv().WebSocketModule.handleStateUpdate(msgData)
+		end
+		return
+	end
 end
 
 local function sendWSMessage(
@@ -114,15 +116,17 @@ local function sendWSMessage(
 	return success
 end
 
-local function setBot()
+local function authenticateBot()
+	-- Send authentication message
 	sendWSMessage("set_bot", {
 		id = tostring(getgenv().botId),
 		authToken = getgenv().SocketConfig.authToken,
 	}, function(response)
 		if response and response.success then
 			getgenv().SocketConfig.isAuthenticated = true
+			print("[WS] Bot authenticated successfully")
 		else
-			print("[WS] Authentication failed")
+			print("[WS] Authentication failed:", response and response.message or "Unknown error")
 		end
 	end)
 end
@@ -169,11 +173,10 @@ local function connectWebSocket()
 		task.delay(10, connectWebSocket)
 	end)
 
-	-- Send authentication with callback
+	-- Authenticate bot after connection
 	task.wait(1)
-	print("Sending authentication")
-
-	setBot()
+	print("[WS] Sending authentication")
+	authenticateBot()
 end
 
 -- Export functions

@@ -1,12 +1,12 @@
 import { WebSocket, WebSocketServer } from 'ws';
 import { getBotManager } from '../../bot-management/bot.manager.js';
 import { BotWebSocket } from '../../types/connection.types.js';
-import { botStateManager } from './handlers/bot-state-manager.js';
 import { kickManager } from './handlers/kick.js';
 import { handlerRegistry } from './handlers/registry.js';
 import { ValidMessage } from './schemas/index.js';
 import { inventoryService } from './services/inventory.js';
 import { tradeService } from './services/trade.js';
+import { botCommunicationManager } from './utils/bot-communication-manager.js';
 import { formatValidationError, validateMessageUnion } from './utils/validation.utils.js';
 import { wsManager } from './utils/websocket.utils.js';
 
@@ -24,11 +24,29 @@ export class WSManager {
             // Bot registration and message handling
             this.setupMessageHandling(ws);
         });
+
+        // Set up periodic cleanup for expired operations
+        this.setupPeriodicCleanup();
+    }
+
+    private setupPeriodicCleanup() {
+        // Clean up expired operations every 30 seconds
+        setInterval(async () => {
+            try {
+                botCommunicationManager.cleanupExpiredOperations();
+                
+                const pendingCount = botCommunicationManager.getPendingOperationsCount();
+                // Only log if there are many pending operations or in development
+                if (pendingCount > 20 || (process.env.NODE_ENV === 'development' && pendingCount > 5)) {
+                    console.log(`[CLEANUP] ${pendingCount} pending operations remaining`);
+                }
+            } catch (error) {
+                console.error('[CLEANUP] Error during periodic cleanup:', error);
+            }
+        }, 30000); // 30 seconds
     }
 
     private setupMessageHandling(ws: BotWebSocket) {
-        let isAuthenticated = false;
-
         ws.on('message', async (rawData: any) => {
             try {
                 let message: ValidMessage;
@@ -41,7 +59,6 @@ export class WSManager {
                     const validationResult = validateMessageUnion(parsedMessage);
                     
                     if (!validationResult.success) {
-                        console.log(parsedMessage)
                         const botId = parsedMessage.botId;
                         console.error('VALIDATION_ERROR', {
                             botId,
@@ -58,19 +75,23 @@ export class WSManager {
                     return;
                 }
 
-                // Handle authentication first
-                if (message.type === 'set_bot') {
-                    isAuthenticated = true;
-                    console.log('Bot authenticated', message.id);
-                    botStateManager.createBotState(message.id);
+                // Handle bot action responses with messageId FIRST (highest priority)
+                if (message.messageId && message.type === 'bot_action_response') {
+                    botCommunicationManager.handleResponse(message.messageId, message);
+                    return;
                 }
 
-                // Require authentication for all other messages
-                if (!isAuthenticated && message.type !== 'set_bot') {
-                    console.error('NOT_AUTHENTICATED', 'Authentication required before sending other messages');
-                    return ws.close(4003, 'Not authenticated');
+                // Only log in development mode
+                if (process.env.NODE_ENV === 'development') {
+                    console.log(`[WS_MANAGER] Handling message: ${message.type}`, message);
                 }
-                
+
+                // Check authentication for all messages except set_bot
+                if (!ws.id && message.type !== 'set_bot') {
+                  console.error('NOT_AUTHENTICATED', 'Authentication required before sending other messages');
+                  return ws.close(4003, 'Not authenticated');
+                }
+
                 // Create context for handlers
                 const context = {
                     ws,
@@ -84,7 +105,7 @@ export class WSManager {
                 // Handle the event using the registry
                 try {
                     const handled = await handlerRegistry.handleEvent(message.type, message, context);
-                    if (!handled) {
+                    if (!handled && process.env.NODE_ENV === 'development') {
                         console.warn(`[WS] Unhandled event type: ${message.type}`);
                     }
                 } catch (handlerError: any) {
@@ -98,9 +119,6 @@ export class WSManager {
                 }
             }
         });
-
-        // Update BotWebSocket interface to include authentication state
-        ws.isAuthenticated = false;
 
         // Handle connection close
         ws.on('close', async (code: number, reason: string) => {

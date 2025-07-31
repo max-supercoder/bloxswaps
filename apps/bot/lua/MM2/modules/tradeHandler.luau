@@ -39,6 +39,11 @@ type TradeStatus = {
 	},
 }
 
+-- Bot state for auto-accept
+local botState = {
+	shouldAcceptRequests = true,
+}
+
 -- Get user inventory from game
 local function getUserInventoryFromGame(player: Player): any?
 	local success, inventory = pcall(function()
@@ -67,18 +72,27 @@ local function startAutoAcceptLoop()
 		while true do
 			task.wait(1)
 
-			-- Check with API if we should accept trade requests
-			if getgenv().WebSocketModule then
-				getgenv().WebSocketModule.sendWSMessage("check_should_accept_requests", {
-					botId = tostring(getgenv().botId),
-				}, function(response)
-					if response and response.shouldAccept then
-						AcceptRequest:FireServer()
-					end
-				end)
+			-- Use local state instead of polling
+			if botState.shouldAcceptRequests then
+				AcceptRequest:FireServer()
 			end
 		end
 	end)
+end
+
+-- Handle state updates from server
+local function handleStateUpdate(data)
+	if data.type == "bot_state_update" then
+		if data.shouldAcceptRequests ~= nil then
+			botState.shouldAcceptRequests = data.shouldAcceptRequests
+			print("[BOT_STATE] Auto-accept updated:", botState.shouldAcceptRequests)
+		end
+	end
+end
+
+-- Register state update handler
+if getgenv().WebSocketModule then
+	getgenv().WebSocketModule.handleStateUpdate = handleStateUpdate
 end
 
 -- Trade Event Handlers (Bot just reports events to API)
@@ -149,6 +163,8 @@ local function handleTradeAccept(complete: boolean)
 		print("[TRADE] Trade completed")
 
 		-- Send trade completion event to API
+		print("[TRADE] Sending trade completion event to API")
+		print(getgenv().WebSocketModule)
 		if getgenv().WebSocketModule then
 			getgenv().WebSocketModule.sendWSMessage("trade_completed", {
 				botId = tostring(getgenv().botId),

@@ -1,4 +1,4 @@
-import { BotInventory, ItemDetails, prisma } from '@bloxswaps/database';
+import { ItemDetails, prisma } from '@bloxswaps/database';
 import { z } from 'zod';
 import { getAssetThumbnails } from '../../../bot-management/socials/index.js';
 import { BotInventorySchema, ItemDetailsSchema, UserInventorySchema } from '../../../schemas/index.js';
@@ -178,20 +178,24 @@ export const inventoryService = {
 
       // Create new inventory entries for each item
       const userInventoryCreate = [];
-      for (const [inGameName, details] of Object.entries(validatedData.inventory || {})) {
+      for (const [inGameName, quantity] of Object.entries(validatedData.inventory || {})) {
         // Skip if item doesn't exist
         if (!existingItemsMap.has(inGameName)) {
           console.log(`item not found in item details: ${inGameName}`);
           continue;
         }
 
-        const itemDetails = existingItemsMap.get(inGameName)!;
+        const itemDetails = existingItemsMap.get(inGameName);
+        if (!itemDetails) {
+          console.error(`item not found in item details: ${inGameName}`);
+          continue;
+        }
 
         // Create new user inventory entry
         userInventoryCreate.push({
           itemDetailsId: itemDetails.id,
           userId: user.id,
-          quantity: (details as any).quantity
+          quantity
         });
       }
 
@@ -255,7 +259,7 @@ export const inventoryService = {
    * @param userId User ID
    * @returns Boolean indicating if user has a recent request
    */
-  recentInventoryRequest: async (userId: string) => {
+  recentInventoryRequest: async (userId: string) : Promise<{ recentRequestId?: string, hasPendingRequest: boolean, userId: string }> => {
     try {
       // Check for the most recent request using the Prisma client
       const user = await userService.getUser(userId);
@@ -274,7 +278,7 @@ export const inventoryService = {
       };
     } catch (error) {
       console.error('Failed to check inventory request status', { error, userId });
-      return { recentRequestId: null, hasPendingRequest: false, userId };
+      return { hasPendingRequest: false, userId };
     }
   },
 
@@ -282,7 +286,7 @@ export const inventoryService = {
    * Sync bot inventory - gets current items, compares with received items, deletes missing items, and updates/creates remaining items
    * @param data Bot inventory data
    */
-  syncBotInventory: async (data: BotInventory[]) => {
+  syncBotInventory: async (data: z.infer<typeof BotInventorySchema>) => {
     try {
       const validatedData = BotInventorySchema.parse(data);
 
@@ -361,7 +365,7 @@ export const inventoryService = {
       const affectedItemDetailsIds = new Set<string>();
       const upsertOperations = [];
 
-      for (const [inGameName, details] of Object.entries(validatedData.inventory) as [string, { quantity: number }][]) {
+      for (const [inGameName, quantity] of Object.entries(validatedData.inventory) as [string, number][]) {
         const itemDetails = allItemDetailsMap.get(inGameName);
 
         if (!itemDetails) {
@@ -373,7 +377,7 @@ export const inventoryService = {
         upsertOperations.push({
           botId: validatedData.id,
           itemDetailsId: itemDetails.id,
-          quantity: details.quantity
+          quantity
         });
       }
 

@@ -1,7 +1,7 @@
 import { prisma, TradeStatus } from '@bloxswaps/database';
+import { BotManager } from '../../../bot-management/bot.manager.js';
 import { MESSAGE_TYPES } from '../../../constants/messaging.constants.js';
 import {
-  CheckShouldAcceptRequestsMessage,
   PlayerJoinedMessage,
   PlayerLeftMessage,
   TradeAcceptRequestedMessage,
@@ -13,9 +13,9 @@ import {
 import { inventoryService } from '../services/inventory.js';
 import { tradeService } from '../services/trade.js';
 import { userService } from '../services/user.js';
-import { wsManager } from '../utils/websocket.utils.js';
-import { botStateManager, TradeState } from './bot-state-manager.js';
+import { BotActionResponse, botStateManager, TradeState } from './bot-state-manager.js';
 import { EventHandler, EventHandlerContext } from './types.js';
+
 
 const ALL_ITEM_DETAILS = await prisma.itemDetails.findMany();
 
@@ -23,33 +23,20 @@ const getItemNameFromInGameName = (inGameName: string) => {
   const itemDetails = ALL_ITEM_DETAILS.find((i) => i.inGameName === inGameName);
   const isChroma = itemDetails?.chroma ? ' (Chroma) ' : '';
   return isChroma + itemDetails?.displayName;
-}
+};
 
-export const botStateManagerHandler: EventHandler = {
+export const botStateHandler: EventHandler<any> = {
   name: 'bot_state_manager',
 
   events: {
-
-    // Check if bot should accept trade requests
-    check_should_accept_requests: async (message: CheckShouldAcceptRequestsMessage, context: EventHandlerContext) => {
-      const { botId } = message;
-      
-      const shouldAccept = botStateManager.shouldBotAcceptRequests(botId);
-
-      wsManager.sendMessage(context.senderId, message.messageId || '', {
-        shouldAccept,
-        reason: shouldAccept ? 'Bot is available for trades' : 'Bot is busy or auto-accept disabled',
-      });
-    },
-
     // Trade Events
     trade_started: async (message: TradeStartedMessage, context: EventHandlerContext) => {
       const { botId, userId, username, gameData } = message;
-      
+
       const userTrade = await tradeService.getUserTrade(userId);
 
       if (!userTrade || !userTrade.trade) {
-        botStateManager.sendBotAction(botId, 'decline_trade');
+        await botStateManager.declineTrade(botId);
         botStateManager.clearBotTrade(botId);
         return;
       }
@@ -77,35 +64,45 @@ export const botStateManagerHandler: EventHandler = {
       tradeState.status = 'ACTIVE';
       botStateManager.setBotTrade(botId, tradeState);
 
+      // Notify bot of state change
+      await botStateManager.sendStateUpdate(botId, {
+        shouldAcceptRequests: false, // Bot is now busy with trade
+      });
+
       if (userTrade.trade.items.giveItems.length > 0) {
-        const itemsNeeded = userTrade.trade.items.giveItems.map((item) => item.quantity + 'x ' + getItemNameFromInGameName(item.name)?.toLowerCase()).join(', ');
-        botStateManager.sendUserMessage(botId, MESSAGE_TYPES.ITEMS_NEEDED, username, itemsNeeded);
+        const itemsNeeded = userTrade.trade.items.giveItems
+          .map((item) => item.quantity + 'x ' + getItemNameFromInGameName(item.name)?.toLowerCase())
+          .join(', ');
+        await botStateManager.sendUserMessage(
+          botId,
+          MESSAGE_TYPES.ITEMS_NEEDED,
+          username,
+          itemsNeeded
+        );
       }
 
       // Add bot items if needed
       if (userTrade.trade.items.receiveItems.length > 0) {
-        botStateManager.sendBotAction(botId, 'add_items_to_trade', {
-          items: userTrade.trade.items.receiveItems
-        });
+        await botStateManager.addItemsToTrade(botId, userTrade.trade.items.receiveItems);
         tradeState.botItemsAdded = true;
         botStateManager.setBotTrade(botId, tradeState);
       }
     },
 
     trade_updated: async (message: TradeUpdatedMessage) => {
-        const { botId, userItems, gameData } = message;
-      
+      const { botId, userItems, gameData } = message;
+
       const botState = botStateManager.getBotState(botId);
       if (!botState?.currentTrade) return;
 
       const tradeState = botState.currentTrade;
-      
+
       // Use userItems directly since schema now matches TradeItem[]
       tradeState.userItems = userItems;
       tradeState.lastInteractionTime = Date.now();
       tradeState.gameData = {
         userInventory: gameData.userInventory,
-        botInventory: gameData.botInventory
+        botInventory: gameData.botInventory,
       };
 
       botStateManager.setBotTrade(botId, tradeState);
@@ -113,18 +110,18 @@ export const botStateManagerHandler: EventHandler = {
 
     trade_accept_requested: async (message: TradeAcceptRequestedMessage) => {
       const { botId, tradeItems } = message;
-      
+
       const botState = botStateManager.getBotState(botId);
       if (!botState?.currentTrade) {
-          console.error('Bot state not found for botId', botId);
-        botStateManager.sendBotAction(botId, 'decline_trade');
+        console.error('Bot state not found for botId', botId);
+        await botStateManager.declineTrade(botId);
         return;
       }
-        
+
       const trade = await tradeService.getTradeById(botState.currentTrade.tradeId, true);
       if (!trade) {
         console.error('Trade not found for botId', botId);
-        botStateManager.sendBotAction(botId, 'decline_trade');
+        await botStateManager.declineTrade(botId);
         return;
       }
 
@@ -134,56 +131,88 @@ export const botStateManagerHandler: EventHandler = {
       const actualItems = tradeItems.giveItems;
 
       // Validate trade items
-      const validation = await tradeService.validateTradeItems(
-        tradeState.tradeId,
-        actualItems
-      );
+      const validation = await tradeService.validateTradeItems(tradeState.tradeId, actualItems);
 
       if (validation.isValid) {
         // Trade is valid - accept
-        botStateManager.sendBotAction(botId, 'accept_trade');
-        
+        await botStateManager.acceptTrade(botId);
       } else {
         // Trade is invalid - decline and send message
-        botStateManager.sendUserMessage(botId, MESSAGE_TYPES.EXTRA_ITEMS, tradeState.username);
+        await botStateManager.sendUserMessage(
+          botId,
+          MESSAGE_TYPES.EXTRA_ITEMS,
+          tradeState.username
+        );
       }
     },
 
     trade_completed: async (message: TradeCompletedMessage) => {
       const { botId } = message;
-      
+      const botManager = BotManager.getInstance();
       const botState = botStateManager.getBotState(botId);
-      if (!botState?.currentTrade) return;
+      const bot = await botManager.db.getBotById(botId);
 
-      const tradeState = botState.currentTrade;
-      tradeState.status = 'COMPLETED';
-      
-      // Update trade in database
-      await tradeService.updateTradeStatus({
+      if (!bot) {
+        console.error('Bot not found for botId', botId);
+        return;
+      }
+
+      const tradeState = botState?.currentTrade;
+      if (!tradeState) {
+        console.error('Trade state not found for botId', botId);
+        console.log('Bot states', botStateManager.getBotState(botId));
+        return;
+      }
+
+      const user = await userService.getUser(tradeState.userId);
+
+      // Notify bot that it's free to accept requests again
+      await botStateManager.sendStateUpdate(botId, {
+        shouldAcceptRequests: true,
+      });
+
+      // Send thank you message
+      botStateManager.sendUserMessage(botId, MESSAGE_TYPES.THANK_YOU, tradeState.username);
+
+      tradeService.updateTradeStatus({
         id: tradeState.tradeId,
         status: TradeStatus.COMPLETED,
         userId: tradeState.userId,
         reason: 'Trade completed',
       });
 
-      // Send thank you message
-      botStateManager.sendUserMessage(botId, MESSAGE_TYPES.THANK_YOU, tradeState.username);
+      botStateManager.clearBotTrade(botId);
 
-      // Clear trade state after a delay
-      setTimeout(() => {
-        botStateManager.clearBotTrade(botId);
-      }, 5000);
+      // Update the bot inventory
+      botStateManager.getUserInventory(botId, bot.name).then((inventoryResponse) => {
+        if (inventoryResponse?.success && inventoryResponse.data?.inventory)
+        inventoryService.syncBotInventory({
+          id: botId,
+          name: bot.name,
+          inventory: inventoryResponse.data?.inventory,
+          type: 'bot',
+          game: 'MM2'
+        });
+      });
+
+      // Update user inventory
+      botStateManager.getUserInventory(botId, user.robloxUsername).then((inventoryResponse) => {
+        inventoryService.updateUserInventory({
+          userId: tradeState.userId,
+          inventory: inventoryResponse.data?.inventory || {},
+        });
+      });
     },
 
     trade_declined: async (message: TradeDeclinedMessage) => {
       const { botId } = message;
-      
+
       const botState = botStateManager.getBotState(botId);
       if (!botState?.currentTrade) return;
 
       const tradeState = botState.currentTrade;
       tradeState.status = 'DECLINED';
-      
+
       // Update trade in database
       await tradeService.updateTradeStatus({
         id: tradeState.tradeId,
@@ -191,7 +220,7 @@ export const botStateManagerHandler: EventHandler = {
         userId: tradeState.userId,
         reason: 'Trade cancelled',
       });
-      
+
       // Clear trade state after a delay
       setTimeout(() => {
         botStateManager.clearBotTrade(botId);
@@ -201,38 +230,90 @@ export const botStateManagerHandler: EventHandler = {
     // Player Events
     player_joined: async (message: PlayerJoinedMessage) => {
       const { botId, playerName, playerId } = message;
-      
-      const botState = botStateManager.getBotState(botId);
-      if (!botState?.currentTrade) return;
+
+      console.log(`[PLAYER_JOINED] Player ${playerName} (${playerId}) joined bot ${botId}`);
 
       // check if this is a user in the database
       const user = await userService.getUser(playerId.toString());
-      if (!user) return;
+      if (!user) {
+        console.log(`[PLAYER_JOINED] User ${playerId} not found in database`);
+        return;
+      }
 
       // check if the user has an active inventory request
-      const { hasPendingRequest, recentRequestId } = await inventoryService.recentInventoryRequest(playerId.toString())
-      if (!hasPendingRequest) return;
+      const { hasPendingRequest, recentRequestId } = await inventoryService.recentInventoryRequest(
+        playerId.toString()
+      );
+      console.log(
+        `[BOT_STATE_HANDLER] Got inventory request for user ${playerId}:`,
+        hasPendingRequest,
+        recentRequestId
+      );
+      if (!hasPendingRequest) {
+        console.log(`[PLAYER_JOINED] No pending inventory request for user ${playerId}`);
+        return;
+      }
 
-      // send the bot action to get the user inventory
-      botStateManager.sendBotAction(botId, 'get_user_inventory', {
-        playerName: playerName,
-        requestId: recentRequestId,
-      });
+      console.log(`[PLAYER_JOINED] Getting inventory for user ${playerId} via bot ${botId}`);
 
+      try {
+        // Use the new async method to get user inventory
+        const response: BotActionResponse | null = await botStateManager.getUserInventory(
+          botId,
+          playerName
+        );
 
+        console.log(`[BOT_STATE_HANDLER] Got inventory response for user ${playerId}:`, response);
+
+        // If we got a successful response with inventory data, update the database
+        if (
+          response &&
+          response.success &&
+          response.data &&
+          response.data.action === 'get_user_inventory' &&
+          response.data.inventory
+        ) {
+          // Update the inventory request to mark it as completed
+          await prisma.inventoryRequest.update({
+            where: { id: recentRequestId },
+            data: {
+              completedAt: new Date(),
+            },
+          });
+
+          // Update the user's inventory with the received data
+          await inventoryService.updateUserInventory({
+            userId: playerId.toString(),
+            inventory: response.data.inventory, // Changed from response.data.inventory
+          });
+
+          console.log(
+            `Updated inventory for user ${playerId} with ${Object.keys(response.data.inventory).length} items`
+          );
+        } else {
+          console.warn(
+            `Failed to get inventory for user ${playerId}:`,
+            response?.error || 'No response data'
+          );
+        }
+      } catch (error) {
+        console.error(`Error getting inventory for user ${playerId}:`, error);
+      }
     },
 
     player_left: async (message: PlayerLeftMessage) => {
       const { botId, playerId } = message;
-      
+
       const botState = botStateManager.getBotState(botId);
       if (!botState?.currentTrade) return;
 
       // are we in a trade with this user?
-      if (botState.currentTrade.userId === playerId.toString() && botState.currentTrade.status === 'ACTIVE') {
-        botStateManager.sendBotAction(botId, 'cancel_trade');
+      if (
+        botState.currentTrade.userId === playerId.toString() &&
+        botState.currentTrade.status === 'ACTIVE'
+      ) {
+        await botStateManager.cancelTrade(botId);
       }
-
     },
-  } as any // Type assertion needed due to Record constraint
-}; 
+  } as any, // Type assertion needed due to Record constraint
+};

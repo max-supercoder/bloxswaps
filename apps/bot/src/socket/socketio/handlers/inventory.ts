@@ -14,7 +14,7 @@ export const inventoryHandler = {
       const availableBot = await wsManager.getAvailableBot();
 
       if (availableBot) {
-        wsManager.sendMessage(availableBot.botId, 'get_item_details', {});
+        wsManager.sendMessage(availableBot.botId, { type: 'get_item_details' });
 
         return {
           success: true,

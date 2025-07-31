@@ -12,6 +12,4 @@ export const ItemDetailsSchema = z.object({
     image: z.string()
 });
 
-export const ItemsMapSchema = z.record(z.string(), z.object({
-    quantity: z.number().int().min(0)
-}));
+export const ItemsMapSchema = z.record(z.string(), z.number().int().min(0));

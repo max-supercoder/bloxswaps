@@ -282,7 +282,7 @@ export const inventoryService = {
    * Sync bot inventory - gets current items, compares with received items, deletes missing items, and updates/creates remaining items
    * @param data Bot inventory data
    */
-  syncBotInventory: async (data: BotInventory[]) => {
+  syncBotInventory: async (data: BotInventory) => {
     try {
       const validatedData = BotInventorySchema.parse(data);
 
@@ -361,7 +361,7 @@ export const inventoryService = {
       const affectedItemDetailsIds = new Set<string>();
       const upsertOperations = [];
 
-      for (const [inGameName, details] of Object.entries(validatedData.inventory) as [string, { quantity: number }][]) {
+      for (const [inGameName, quantity] of Object.entries(validatedData.inventory) as [string, number][]) {
         const itemDetails = allItemDetailsMap.get(inGameName);
 
         if (!itemDetails) {
@@ -373,7 +373,7 @@ export const inventoryService = {
         upsertOperations.push({
           botId: validatedData.id,
           itemDetailsId: itemDetails.id,
-          quantity: details.quantity
+          quantity
         });
       }
 

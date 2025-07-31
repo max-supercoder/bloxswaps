@@ -2,6 +2,14 @@ import { Bot } from '@bloxswaps/database';
 import * as WebSocket from 'ws';
 import { BotManager } from '../../../bot-management/bot.manager.js';
 import { BotWebSocket } from '../../../types/connection.types.js';
+import { botCommunicationManager } from './bot-communication-manager.js';
+import { Resolvable } from './resolvable.js';
+
+// Send options interface
+interface SendOptions {
+  messageId?: string;
+  timeoutMs?: number;
+}
 
 // WebSocket connection manager to avoid repetitive parameter passing
 export class WebSocketManager {
@@ -74,31 +82,73 @@ export class WebSocketManager {
     }
   }
 
-  // Send a message to a specific bot
-  sendMessage(botId: string, messageId: string, data: Record<string, unknown> = {}) {
+  // Send a message to a specific bot with optional response tracking
+  async sendMessage(
+    botId: string, 
+    data: Record<string, any>, 
+    options: SendOptions = {}
+  ): Promise<any> {
+    const { messageId, timeoutMs = 10000 } = options; // Reduced timeout from 30s to 10s
+    
+    // Only log in debug mode or for errors
+    if (process.env.NODE_ENV === 'development') {
+      console.log(`[WS] Sending message to bot ${botId}:`, { messageId, hasData: !!data });
+    }
+    
     const ws = this.connections.get(botId);
     if (!ws) {
-      console.warn(`No connection found for bot ${botId}`);
-      return false;
+      const error = `No connection found for bot ${botId}`;
+      console.warn(error);
+      throw new Error(error);
     }
 
+    // eslint-disable-next-line no-useless-catch
     try {
       if (ws.readyState === WebSocket.WebSocket.OPEN) {
-        const message = {
-          messageId,
-          timestamp: Date.now(),
-          ...data
-        };
-        ws.send(JSON.stringify(message));
-        return true;
+        // Handle both old format (Record<string, unknown>) and new format (BotActionRequest)
+        const message = typeof data === 'object' && data !== null && 'type' in data 
+          ? { ...data, messageId, timestamp: Date.now() }
+          : { messageId, timestamp: Date.now(), ...data };
+
+        // If messageId is provided and not empty, track the response using Resolvable
+        if (messageId && messageId.trim() !== '') {
+          // Create a resolvable for this message
+          const resolvable = new Resolvable(timeoutMs, messageId);
+          
+          // Add to pending operations
+          botCommunicationManager.addPendingOperation(messageId, resolvable);
+          
+          try {
+            // Send the message
+            ws.send(JSON.stringify(message));
+            
+            // Wait for response
+            const response = await resolvable.getPromise();
+            return response;
+          } finally {
+            // Clean up
+            botCommunicationManager.removePendingOperation(messageId);
+            resolvable.destroy();
+          }
+        } else {
+          // No response tracking needed - send directly
+          ws.send(JSON.stringify(message));
+          return true;
+        }
       } else {
-        console.warn(`WebSocket for bot ${botId} not open, message not sent:`, { messageId, data });
-        return false;
+        const error = `WebSocket for bot ${botId} not open, message not sent: ${JSON.stringify({ messageId, data })}`;
+        console.warn(error);
+        throw new Error(error);
       }
     } catch (error) {
-      console.error(`Failed to send message for bot ${botId}:`, error);
-      return false;
+      console.error(`[WS] Error sending message to bot ${botId}:`, error);
+      throw error;
     }
+  }
+
+  // Clean up expired responses
+  cleanupExpiredResponses(): void {
+    botCommunicationManager.cleanupExpiredOperations();
   }
 }
 

@@ -104,6 +104,8 @@ export class BotManager {
    * @param ws - The WebSocket connection for the bot
    */
   public handleConnection(botId: string, ws?: BotWebSocket): void {
+    console.log(`[HANDLE_CONNECTION] Called for bot ${botId}, ws provided: ${!!ws}`);
+    
     // Clear reconnection state
     this.reconnecting.delete(botId);
     this.reconnectAttempts.delete(botId);
@@ -114,10 +116,12 @@ export class BotManager {
     // Update the activeBots map if a WebSocket is provided
     if (ws) {
       this.activeBots.set(botId, ws);
-    } else if (!this.activeBots.has(botId)) {
+      console.log(`[HANDLE_CONNECTION] Bot ${botId} WebSocket connection established and registered`);
+      console.log(`[HANDLE_CONNECTION] Active bots count: ${this.activeBots.size}`);
+    } else {
       // If no WebSocket is provided but we're being told the bot is connected,
       // we need to wait for the WebSocket connection to be established
-      console.log(`Bot ${botId} connection reported but WebSocket not yet available`);
+      console.log(`[HANDLE_CONNECTION] Bot ${botId} connection reported but WebSocket not yet available`);
     }
   }
 
@@ -223,30 +227,47 @@ export class BotManager {
       this.reconnecting.add(botId);
       this.lastReconnectTime.set(botId, Date.now());
 
+      console.log(`[RECONNECT] Starting reconnect attempt for bot ${botId} (attempt ${attempts + 1}/${this.maxReconnectAttempts})`);
+
       // Try to launch the bot
       const launched = await this.initializeBot(botId);
 
       if (launched) {
+        console.log(`[RECONNECT] Bot ${botId} launched successfully, waiting for WebSocket connection...`);
+        
         // Wait for WebSocket connection (reasonable timeout, e.g., 30 seconds)
         const connectionTimeout = 30000;
         const connectionPromise = new Promise<boolean>(resolve => {
           const checkInterval = setInterval(() => {
-            if (this.activeBots.has(botId)) {
+            const hasBot = this.activeBots.has(botId);
+            console.log(`[CONNECTION_CHECK] Checking bot ${botId} in activeBots: ${hasBot}`);
+            if (hasBot) {
               clearInterval(checkInterval);
+              console.log(`[RECONNECT] Bot ${botId} WebSocket connection confirmed!`);
               resolve(true);
             }
           }, 1000);
         });
+        let timeoutId: NodeJS.Timeout | undefined;
 
-        const timeoutPromise = new Promise<boolean>(resolve =>
-          setTimeout(() => resolve(false), connectionTimeout)
-        );
+        const timeoutPromise = new Promise<boolean>(resolve => {
+          timeoutId = setTimeout(() => {
+            console.log(`[RECONNECT] Bot ${botId} WebSocket connection timeout after ${connectionTimeout}ms`);
+            resolve(false);
+          }, connectionTimeout);
+        });
 
         const connected = await Promise.race([connectionPromise, timeoutPromise]);
 
         if (connected) {
+          // Clear the timeout since connection was successful
+          if (timeoutId) {
+            clearTimeout(timeoutId);
+          }
+          
           // Connection successful
           this.reconnectAttempts.delete(botId);
+          console.log(`[RECONNECT] Bot ${botId} successfully reconnected!`);
           return true;
         } else {
           // If we reach here, launching succeeded but WebSocket didn't connect
@@ -256,6 +277,7 @@ export class BotManager {
         }
       } else {
         // Launch failed
+        console.log(`[RECONNECT] Bot ${botId} launch failed`);
         this.reconnectAttempts.set(botId, attempts + 1);
         return false;
       }
@@ -325,6 +347,16 @@ export class BotManager {
       return false;
     }
   }
+
+  public async updateBotInventory(botId: string, inventory: Record<string, number>): Promise<void> {
+    const bot = await this.dbService.getBotById(botId);
+    if (!bot) {
+      console.error(`Bot ${botId} not found in database`);
+      return;
+    }
+
+
+  }
 }
 
 // Helper functions for external access
@@ -335,5 +367,11 @@ export const attemptReconnect = async (botId: string): Promise<boolean> => {
 };
 
 export const handleSuccessfulConnection = (botId: string, ws?: BotWebSocket): void => {
-  getBotManager().handleConnection(botId, ws);
+  console.log(`[HANDLE_SUCCESSFUL_CONNECTION] Called for bot ${botId}, ws provided: ${!!ws}`);
+  try {
+    getBotManager().handleConnection(botId, ws);
+    console.log(`[HANDLE_SUCCESSFUL_CONNECTION] Successfully called handleConnection for bot ${botId}`);
+  } catch (error) {
+    console.error(`[HANDLE_SUCCESSFUL_CONNECTION] Error handling connection for bot ${botId}:`, error);
+  }
 };

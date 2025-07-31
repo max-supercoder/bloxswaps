@@ -75,11 +75,11 @@ export class IOManager {
 
             // Bot communication events (forwarded to WebSocket)
             socket.on('withdraw_all_items', async (botId: string, userId: string) => {
-                wsManager.sendMessage(botId, "withdraw_all_items", { botId, userId });
+                wsManager.sendMessage(botId, { type: "withdraw_all_items", botId, userId });
             });
 
             socket.on('update_bot_inventory', async (botId: string) => {
-                wsManager.sendMessage(botId, "update_bot_inventory", { botId });
+                wsManager.sendMessage(botId, { type: "update_bot_inventory", botId });
             });
 
             socket.on('disconnect', () => {
