@@ -4,7 +4,7 @@ import { BotWebSocket } from '../../types/connection.types.js';
 import { inventoryService, tradeService } from '../services/index.js';
 import { kickManager } from './kick.js';
 import { handlerRegistry } from './registry.js';
-import { ValidMessage } from './schemas/index.js';
+import { WebSocketMessage } from './schemas/index.js';
 import { botCommunicationManager } from './utils/bot-communication-manager.js';
 import { formatValidationError, validateMessageUnion } from './utils/validation.utils.js';
 import { wsManager } from './utils/websocket.utils.js';
@@ -48,7 +48,7 @@ export class WSManager {
     private setupMessageHandling(ws: BotWebSocket) {
         ws.on('message', async (rawData: any) => {
             try {
-                let message: ValidMessage;
+                let message: WebSocketMessage;
                 try {
                     // Parse the message
                     const messageStr = Buffer.from(rawData.toString()).toString('utf-8');
@@ -68,7 +68,7 @@ export class WSManager {
                         return;
                     }
                     
-                    message = validationResult.data as ValidMessage;
+                    message = validationResult.data as WebSocketMessage;
                 } catch (error: any) {
                     console.error('INVALID_MESSAGE', error);
                     return;

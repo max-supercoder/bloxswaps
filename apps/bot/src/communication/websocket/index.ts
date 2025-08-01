@@ -19,7 +19,7 @@ export * from './handlers/index.js';
 export type {
     EventType, OnConnectMessage, PlayerJoinedMessage,
     PlayerLeftMessage, TradeAcceptRequestedMessage, TradeCancelledMessage, TradeCompletedMessage, TradeStartedMessage,
-    TradeUpdatedMessage, ValidMessage
+    TradeUpdatedMessage, WebSocketMessage
 } from './schemas/index.js';
 
 export { botCommunicationManager } from './utils/index.js';

@@ -1,7 +1,7 @@
 import { z } from 'zod';
-import { EventType, SchemaRegistry, ValidMessage } from '../schemas/index.js';
+import { EventType, schemaRegistry, WebSocketMessage } from '../schemas/index.js';
 
-export interface ValidationResult<T = ValidMessage> {
+export interface ValidationResult<T = WebSocketMessage> {
   success: boolean;
   data?: T;
   error?: string;
@@ -17,9 +17,9 @@ export interface ValidationResult<T = ValidMessage> {
 export function validateMessage<T extends EventType>(
   messageType: T,
   message: unknown
-): ValidationResult<z.infer<typeof SchemaRegistry[T]>> {
+): ValidationResult<z.infer<typeof schemaRegistry[T]>> {
   try {
-    const schema = SchemaRegistry[messageType];
+    const schema = schemaRegistry[messageType];
     if (!schema) {
       return {
         success: false,
@@ -54,14 +54,14 @@ export function validateMessage<T extends EventType>(
  * @param message The message to validate
  * @returns ValidationResult with success status and typed data or error
  */
-export function validateMessageUnion(message: { type: EventType }): ValidationResult<ValidMessage> {
+export function validateMessageUnion(message: { type: EventType }): ValidationResult<WebSocketMessage> {
   try {
-    const result = SchemaRegistry[message.type]?.safeParse(message);
+    const result = schemaRegistry[message.type]?.safeParse(message);
     
     if (result?.success) {
       return {
         success: true,
-        data: result.data as ValidMessage,
+        data: result.data as WebSocketMessage,
       };
     } else {
       return {
@@ -84,7 +84,7 @@ export function validateMessageUnion(message: { type: EventType }): ValidationRe
  * @returns The schema or undefined if not found
  */
 export function getSchema<T extends EventType>(messageType: T) {
-  return SchemaRegistry[messageType];
+  return schemaRegistry[messageType];
 }
 
 /**
@@ -93,7 +93,7 @@ export function getSchema<T extends EventType>(messageType: T) {
  * @returns True if the message type is valid
  */
 export function isValidMessageType(messageType: string): messageType is EventType {
-  return messageType in SchemaRegistry;
+  return messageType in schemaRegistry;
 }
 
 /**

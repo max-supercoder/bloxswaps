@@ -1,4 +1,4 @@
-import { ValidMessage } from '../schemas/index.js';
+import { WebSocketMessage } from '../schemas/index.js';
 import { Resolvable } from './resolvable.js';
 
 /**
@@ -24,7 +24,7 @@ export class BotCommunicationManager {
    * Handle response from bot
    * Uses messageId for WebSocket response tracking
    */
-  handleResponse(messageId: string, response: ValidMessage): void {
+  handleResponse(messageId: string, response: WebSocketMessage): void {
     const resolvable = this.pendingOperations.get(messageId);
     if (resolvable && !resolvable.isResolved()) {
       resolvable.resolve(response);

@@ -13,7 +13,7 @@ import {
   TradeUpdatedHandler
 } from './handlers/trade/index.js';
 import { KickManager } from './kick.js';
-import { EventType, ValidMessage } from './schemas/index.js';
+import { EventType, WebSocketMessage } from './schemas/index.js';
 
 /**
  * Modern Event Manager
@@ -60,7 +60,7 @@ export class EventManager {
    */
   async handleEvent(
     eventType: EventType,
-    message: ValidMessage,
+    message: WebSocketMessage,
     context: Omit<EventContext, 'tradeService' | 'inventoryService' | 'userService' | 'gameSessionManager' | 'kickManager'>
   ): Promise<boolean> {
     const handler = this.handlers.get(eventType);
