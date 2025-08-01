@@ -347,15 +347,6 @@ export class BotManager {
     }
   }
 
-  public async updateBotInventory(botId: string, inventory: Record<string, number>): Promise<void> {
-    const bot = await this.dbService.getBotById(botId);
-    if (!bot) {
-      console.error(`Bot ${botId} not found in database`);
-      return;
-    }
-
-
-  }
 }
 
 // Helper functions for external access

@@ -9,6 +9,8 @@ import { automatedSync } from './communication/services/automated-sync.js';
 import { SocketIOManager } from './communication/socketio/manager.js';
 import { WSManager } from './communication/websocket/manager.js';
 import { proxyConfig, serverConfig } from './config/index.js';
+import { TradeTimeoutService } from './services/index.js';
+import { TaskManager } from './tasks/index.js';
 import { BotWebSocket } from './types/connection.types.js';
 
 // 1. Create HTTP server first
@@ -51,14 +53,48 @@ noblox.setKickPlayerLogging(false);
 // 3. Initialize bot manager
 BotManager.init(activeBots);
 
-// 4. Start recovery service for blocked users
+// 4. Initialize task management and services
+console.log('Initializing task management and bot services...');
+const taskManager = TaskManager.getInstance();
+const tradeTimeoutService = TradeTimeoutService.getInstance();
+
+// 5. Start recovery service for blocked users
 startRecoveryService();
 
-// 5. Start automated quantity sync (every 30 minutes)
+// 6. Start automated quantity sync (every 30 minutes)
 automatedSync.start(30);
 
-// 6. Start server
+// 7. Start server
 server.listen(serverConfig.port);
+
+// 8. Handle graceful shutdown
+process.on('SIGTERM', () => {
+  console.log('SIGTERM received, shutting down gracefully...');
+  
+  // Stop services
+  tradeTimeoutService.shutdown();
+  taskManager.shutdown();
+  
+  // Close server
+  server.close(() => {
+    console.log('Server closed');
+    process.exit(0);
+  });
+});
+
+process.on('SIGINT', () => {
+  console.log('SIGINT received, shutting down gracefully...');
+  
+  // Stop services
+  tradeTimeoutService.shutdown();
+  taskManager.shutdown();
+  
+  // Close server
+  server.close(() => {
+    console.log('Server closed');
+    process.exit(0);
+  });
+});
 
 // Optional: Add Express routes
 app.get('/', (req, res) => {

@@ -1,5 +1,6 @@
 import { TradeStatus } from '@bloxswaps/database';
 import { MESSAGE_TYPES } from '../../../../constants/messaging.constants.js';
+import { TradeTimeoutService } from '../../../../services/trade-timeout.service.js';
 import { TradeCancelledMessage } from '../../schemas/index.js';
 import { BaseEventHandler, EventContext } from '../base-handler.js';
 
@@ -23,6 +24,9 @@ export class TradeCancelledHandler extends BaseEventHandler<TradeCancelledMessag
       }
 
       const tradeState = botState.currentTrade;
+
+      // Cancel trade timeout - trade was cancelled/declined
+      TradeTimeoutService.getInstance().cancelTradeTimeout(tradeState.tradeId);
 
       // Update trade status in database
       if (tradeState.tradeId) {

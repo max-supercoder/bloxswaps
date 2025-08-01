@@ -1,6 +1,7 @@
 import { Bot, Prisma, prisma, TradeRole, TradeStatus } from '@bloxswaps/database';
 import { BotManager } from '../../../../bot-management/index.js';
 import { MESSAGE_TYPES } from '../../../../constants/messaging.constants.js';
+import { TradeTimeoutService } from '../../../../services/trade-timeout.service.js';
 import { TradeWithAllRelations } from '../../../services/trade.js';
 import { TradeState } from '../../game-session-manager.js';
 import { TradeStartedMessage } from '../../schemas/index.js';
@@ -131,6 +132,12 @@ export class TradeStartedHandler extends BaseEventHandler<TradeStartedMessage> {
           itemsNeeded
         );
       }
+
+      TradeTimeoutService.getInstance().startTradeTimeout(
+        tradeState.tradeId,
+        tradeState.userId,
+        botId
+      );
 
       this.log('info', `Trade setup completed`, {
         tradeId: tradeState.tradeId,

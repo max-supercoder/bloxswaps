@@ -1,5 +1,6 @@
 import { getBotManager, handleSuccessfulConnection } from '../../../../bot-management/core/bot.manager.js';
 import { botConfig } from '../../../../config/index.js';
+import { InventorySyncTask, TaskManager } from '../../../../tasks/index.js';
 import { OnConnectMessage } from '../../schemas/index.js';
 import { wsManager } from '../../utils/websocket.utils.js';
 import { BaseEventHandler, EventContext } from '../base-handler.js';
@@ -52,6 +53,9 @@ export class OnConnectHandler extends BaseEventHandler<OnConnectMessage> {
         shouldAcceptRequests: true
       });
 
+      // Trigger inventory sync immediately upon successful authentication
+      this.triggerInventorySync(botId);
+
       this.log('info', `Bot connected successfully`, { 
         botId, 
         botName: bot.name,
@@ -78,5 +82,42 @@ export class OnConnectHandler extends BaseEventHandler<OnConnectMessage> {
 
   private isValidAuthToken(token: string): boolean {
     return token === botConfig.botAuthToken;
+  }
+
+  /**
+   * Trigger inventory sync for newly connected bot
+   * Event-driven approach - no polling needed
+   */
+  private async triggerInventorySync(botId: string): Promise<void> {
+    try {
+      this.log('info', `Triggering inventory sync for newly connected bot`, { botId });
+
+      const syncTask = new InventorySyncTask(botId);
+      const taskManager = TaskManager.getInstance();
+      
+      // Execute in background - don't await to avoid blocking connection
+      taskManager.executeTask(syncTask).then((result) => {
+        if (result) {
+          this.log('info', `Inventory sync completed successfully`, { botId });
+        } else {
+          this.log('error', `Inventory sync failed`, { botId });
+          
+          // Attempt one retry
+          const retryTask = InventorySyncTask.createRetryTask(botId, 0);
+          if (retryTask) {
+            this.log('info', `Retrying inventory sync`, { botId });
+            taskManager.executeTask(retryTask);
+          }
+        }
+      }).catch((error) => {
+        this.log('error', `Inventory sync error`, { botId, error: error.message });
+      });
+
+    } catch (error) {
+      this.log('error', `Failed to trigger inventory sync`, { 
+        botId, 
+        error: error instanceof Error ? error.message : 'Unknown error'
+      });
+    }
   }
 }

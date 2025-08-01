@@ -1,5 +1,6 @@
 import { TradeStatus } from '@bloxswaps/database';
 import { BotManager } from '../../../../bot-management/core/bot.manager.js';
+import { TradeTimeoutService } from '../../../../services/trade-timeout.service.js';
 import { TradeCompletedMessage } from '../../schemas/index.js';
 import { BaseEventHandler, EventContext } from '../base-handler.js';
 
@@ -31,6 +32,9 @@ export class TradeCompletedHandler extends BaseEventHandler<TradeCompletedMessag
       }
 
       const tradeState = botState.currentTrade;
+
+      // Cancel trade timeout - trade completed successfully
+      TradeTimeoutService.getInstance().cancelTradeTimeout(tradeState.tradeId);
 
       Promise.all([
         context.tradeService.updateTradeStatus({
