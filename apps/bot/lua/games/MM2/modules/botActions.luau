@@ -61,13 +61,18 @@ end
 local actionHandlers = {
 
 	cancel_trade = function(messageId: string, data: any)
+		local startTime = os.clock()
+
 		local success, err = executeTradeAction("cancel trade", function()
 			DeclineTrade:FireServer()
 		end)
 
+		local executionTime = os.clock() - startTime
+
 		sendResponse(messageId, success, {
 			action = "cancel_trade",
 			error = not success and err or nil,
+			executionTime = executionTime,
 		})
 	end,
 

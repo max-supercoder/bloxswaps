@@ -1,7 +1,8 @@
 /**
- * Socket.IO handlers for admin/web interface communication
- * Handles admin panel and web interface communication via Socket.IO protocol
+ * Socket.IO Communication Module
+ * Handles real-time communication with admin panel
  */
 
-export * from './inventory.js';
+export * from './handlers/inventory.js';
+export * from './manager.js';
 

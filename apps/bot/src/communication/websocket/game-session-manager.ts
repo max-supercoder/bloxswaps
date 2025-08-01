@@ -1,8 +1,8 @@
 import { getBotManager } from '../../bot-management/core/bot.manager.js';
 import { MessageType } from '../../constants/messaging.constants.js';
-import { GameData } from '../../socket/ws/schemas/index.js';
-import { createBotActionRequest, generateMessageId } from '../../socket/ws/types/communication.types.js';
-import { wsManager } from '../../socket/ws/utils/websocket.utils.js';
+import { GameData } from './schemas/index.js';
+import { createBotActionRequest, generateMessageId } from './utils/communication.types.js';
+import { wsManager } from './utils/websocket.utils.js';
 
 // Bot State Management Types
 export interface BotState {

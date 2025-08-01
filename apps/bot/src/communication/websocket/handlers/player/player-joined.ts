@@ -1,4 +1,4 @@
-import { PlayerJoinedMessage } from '../../../../socket/ws/schemas/index.js';
+import { PlayerJoinedMessage } from '../../schemas/index.js';
 import { BaseEventHandler, EventContext } from '../base-handler.js';
 
 /**
@@ -31,7 +31,7 @@ export class PlayerJoinedHandler extends BaseEventHandler<PlayerJoinedMessage> {
       // Check if user has an active trade
       const userTrade = await context.tradeService.getUserTrade(user.robloxUserId);
       
-      if (!userTrade || !userTrade.trade) {
+      if (!userTrade) {
         this.log('info', `No active trade found for user`, { 
           robloxUsername: user.robloxUsername,
           robloxUserId: user.robloxUserId
@@ -40,7 +40,7 @@ export class PlayerJoinedHandler extends BaseEventHandler<PlayerJoinedMessage> {
       }
 
       this.log('info', `Found active trade for user`, { 
-        tradeId: userTrade.trade.id,
+        tradeId: userTrade.id,
         robloxUsername: user.robloxUsername
       });
 

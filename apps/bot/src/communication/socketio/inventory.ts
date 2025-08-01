@@ -1,6 +1,6 @@
-import { wsManager } from '../../socket/ws/utils/websocket.utils.js';
 import { automatedSync } from '../services/automated-sync.js';
 import { quantityCalculator } from '../services/quantity-calculator.js';
+import { wsManager } from '../websocket/utils/websocket.utils.js';
 
 /**
  * Socket.IO inventory handler for admin/web interface

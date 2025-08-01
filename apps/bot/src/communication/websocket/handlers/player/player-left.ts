@@ -1,4 +1,4 @@
-import { PlayerLeftMessage } from '../../../../socket/ws/schemas/index.js';
+import { PlayerLeftMessage } from '../../schemas/index.js';
 import { BaseEventHandler, EventContext } from '../base-handler.js';
 
 /**

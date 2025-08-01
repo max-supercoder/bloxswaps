@@ -1,4 +1,3 @@
-import { EventType, ValidMessage } from '../../socket/ws/schemas/index.js';
 import { inventoryService } from '../services/inventory.js';
 import { tradeService } from '../services/trade.js';
 import { userService } from '../services/user.js';
@@ -14,6 +13,7 @@ import {
   TradeUpdatedHandler
 } from './handlers/trade/index.js';
 import { KickManager } from './kick.js';
+import { EventType, ValidMessage } from './schemas/index.js';
 
 /**
  * Modern Event Manager

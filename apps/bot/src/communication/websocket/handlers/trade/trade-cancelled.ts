@@ -1,6 +1,6 @@
 import { TradeStatus } from '@bloxswaps/database';
 import { MESSAGE_TYPES } from '../../../../constants/messaging.constants.js';
-import { TradeCancelledMessage } from '../../../../socket/ws/schemas/index.js';
+import { TradeCancelledMessage } from '../../schemas/index.js';
 import { BaseEventHandler, EventContext } from '../base-handler.js';
 
 /**
@@ -28,7 +28,7 @@ export class TradeCancelledHandler extends BaseEventHandler<TradeCancelledMessag
       if (tradeState.tradeId) {
         await context.tradeService.updateTradeStatus({
           id: tradeState.tradeId,
-          status: TradeStatus.CANCELLED
+          status: TradeStatus.CANCELLED,
         });
 
         await context.gameSessionManager.sendUserMessage(

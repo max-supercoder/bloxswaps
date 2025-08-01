@@ -1,5 +1,6 @@
+import { TradeStatus } from '@bloxswaps/database';
 import { BotManager } from '../../../../bot-management/core/bot.manager.js';
-import { TradeCompletedMessage } from '../../../../socket/ws/schemas/index.js';
+import { TradeCompletedMessage } from '../../schemas/index.js';
 import { BaseEventHandler, EventContext } from '../base-handler.js';
 
 /**
@@ -34,7 +35,7 @@ export class TradeCompletedHandler extends BaseEventHandler<TradeCompletedMessag
       if (tradeState.tradeId) {
         await context.tradeService.updateTradeStatus({
           id: tradeState.tradeId,
-          status: 'COMPLETED' as any
+          status: TradeStatus.COMPLETED,
         });
       }
 

@@ -39,6 +39,11 @@ export class WebSocketManager {
     return this;
   }
 
+  // Alias for registerConnection to maintain API consistency
+  addBot(botId: string, ws: WebSocket | BotWebSocket) {
+    return this.registerConnection(botId, ws);
+  }
+
   // Remove a WebSocket connection
   removeConnection(botId: string) {
     const removed = this.connections.delete(botId);
@@ -155,10 +160,7 @@ export class WebSocketManager {
 // Create a singleton instance
 export const wsManager = WebSocketManager.getInstance();
 
-/**
- * @deprecated Use validateMessageUnion from validation.utils.ts instead
- * This function is kept for backward compatibility
- */
+
 export const validateMessage = (ws: WebSocket | BotWebSocket, rawData: WebSocket.RawData) => {
   try {
     // Parse the message

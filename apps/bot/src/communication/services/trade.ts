@@ -1,10 +1,8 @@
-import { prisma, Prisma, Trade, TradeRole, TradeStatus } from '@bloxswaps/database';
+import { prisma, Prisma, TradeRole, TradeStatus } from '@bloxswaps/database';
 import { Decimal } from 'decimal.js';
-import { TradeCompleteSchema } from '../../schemas/trading/trade.schema.js';
 import { TradeItems } from '../../types/structure.types.js';
 import { GameTradeItem } from '../websocket/game-session-manager.js';
 import { quantityCalculator } from './quantity-calculator.js';
-import { userService } from './user.js';
   
 
 const tradeInclude = {
@@ -24,11 +22,17 @@ const tradeInclude = {
 
 export type TradeWithAllRelations = Prisma.TradeGetPayload<{ include: typeof tradeInclude }>;
 
+export type TradeCompleteData = {
+  id: string;
+  status: TradeStatus;
+  reason?: string;
+}
+
 export type UserTrade = {
   roles: string[];
   hasTrade: boolean;
-  status?: TradeStatus;
-  trade?: Omit<TradeWithAllRelations, 'items'> & { items: TradeItems };
+  status: TradeStatus;
+  trade: (Omit<TradeWithAllRelations, 'items'> & { items: TradeItems }) | null;
 }
 
 const PROGRESS_GOALS = [
@@ -73,44 +77,25 @@ export const tradeService = {
   /**
    * Get trade details for a specific user
    * @param userId - The Roblox ID of the user to get the trade for
-   * @returns The trade details if found, otherwise false
+   * @returns The trade with all relations if found, otherwise null
    */
-  async getUserTrade(userId: string): Promise<UserTrade | false> {
-
+  async getUserTrade(userId: string): Promise<TradeWithAllRelations | null> {
     try {
-      const user = await userService.getUser(userId);
+      
       const trade = await prisma.trade.findFirst({
         where: {
-          userId: user.id,
+          user: {
+            robloxUserId: userId
+          },
           status: TradeStatus.IN_PROGRESS
         },
-        include: {
-          ...tradeInclude
-        }
+        include: tradeInclude
       });
 
-      if (!trade) {
-        return {
-          roles: user.roles,
-          hasTrade: false
-        };
-      }
-
-      return {
-        roles: user.roles,
-        hasTrade: true,
-        status: trade.status,
-        trade: {
-          ...trade,
-          items: this.formatTradeItems(trade.items)
-        }
-      };
+      return trade;
     } catch (error) {
       console.error(`Failed to get trade for user ${userId}:`, error);
-      return {
-        roles: [],
-        hasTrade: false
-      };
+      return null;
     }
   },
 
@@ -173,11 +158,10 @@ export const tradeService = {
  * Update the status of a trade
  * @param data The trade data
  */
-  updateTradeStatus: async (data: Partial<Trade>) => {
-    const { id } = TradeCompleteSchema.parse(data);
+  updateTradeStatus: async (data: TradeCompleteData) => {
+    const { id, status, reason } = data;
     const releaseLock = await acquireTradeLock(id);
     try {
-      const { status, userId, reason } = TradeCompleteSchema.parse(data);
 
       // Get the trade with its items
       const trade = await tradeService.getTradeById(id);
@@ -208,7 +192,7 @@ export const tradeService = {
       await prisma.$transaction(async (tx) => {
         if (status === TradeStatus.COMPLETED) {
           // Get user and calculate balance changes
-          const user = await userService.getUser(userId);
+          const user = trade.user;
 
           const givenItemsValue = giveItems?.reduce((total, item) => {
             const itemValue = new Decimal(item.price.buyPrice).times(item.quantity);

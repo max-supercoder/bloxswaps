@@ -1,11 +1,10 @@
 import { WebSocket, WebSocketServer } from 'ws';
 import { getBotManager } from '../../bot-management/core/bot.manager.js';
 import { BotWebSocket } from '../../types/connection.types.js';
-import { kickManager } from './handlers/kick.js';
-import { handlerRegistry } from './handlers/registry.js';
+import { inventoryService, tradeService } from '../services/index.js';
+import { kickManager } from './kick.js';
+import { handlerRegistry } from './registry.js';
 import { ValidMessage } from './schemas/index.js';
-import { inventoryService } from './services/inventory.js';
-import { tradeService } from './services/trade.js';
 import { botCommunicationManager } from './utils/bot-communication-manager.js';
 import { formatValidationError, validateMessageUnion } from './utils/validation.utils.js';
 import { wsManager } from './utils/websocket.utils.js';

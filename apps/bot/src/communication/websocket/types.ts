@@ -1,8 +1,8 @@
-import { EventType, ValidMessage } from '../../socket/ws/schemas/index.js';
 import { BotWebSocket } from '../../types/connection.types.js';
 import { inventoryService } from '../services/inventory.js';
 import { tradeService } from '../services/trade.js';
 import { KickManager } from './kick.js';
+import { EventType, ValidMessage } from './schemas/index.js';
 
 export interface EventHandlerContext {
   ws: BotWebSocket;

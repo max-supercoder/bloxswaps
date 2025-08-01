@@ -1,4 +1,4 @@
-import { TradeUpdatedMessage } from '../../../../socket/ws/schemas/index.js';
+import { TradeUpdatedMessage } from '../../schemas/index.js';
 import { BaseEventHandler, EventContext } from '../base-handler.js';
 
 /**

@@ -1,6 +1,5 @@
 import express from "express";
 import path from "path";
-import { manager } from './server.js';
 
 const app = express();
 
@@ -20,11 +19,14 @@ app.use(express.urlencoded({ extended: false }));
 app.use(express.static(path.join(process.cwd(), "public")));
 
 // Add minimal health check
-app.get('/health', (req, res) => {
+app.get('/health', (_req, res) => {
     res.json({
         status: 'ok',
-        websocketConnections: manager.wss.clients.size,
-        socketioConnections: manager.io.engine.clientsCount
+        timestamp: new Date().toISOString(),
+        services: {
+            websocket: 'active',
+            socketio: 'active'
+        }
     });
 });
 

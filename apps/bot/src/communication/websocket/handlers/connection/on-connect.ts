@@ -1,7 +1,7 @@
 import { getBotManager, handleSuccessfulConnection } from '../../../../bot-management/core/bot.manager.js';
 import { botConfig } from '../../../../config/index.js';
-import { OnConnectMessage } from '../../../../socket/ws/schemas/index.js';
-import { wsManager } from '../../../../socket/ws/utils/websocket.utils.js';
+import { OnConnectMessage } from '../../schemas/index.js';
+import { wsManager } from '../../utils/websocket.utils.js';
 import { BaseEventHandler, EventContext } from '../base-handler.js';
 
 /**
@@ -39,7 +39,7 @@ export class OnConnectHandler extends BaseEventHandler<OnConnectMessage> {
       context.ws.isAuthenticated = true;
 
       // Register with WebSocket manager
-      (wsManager as any).addBot(botId, context.ws);
+      wsManager.addBot(botId, context.ws);
 
       // Handle successful connection
       handleSuccessfulConnection(botId, context.ws);

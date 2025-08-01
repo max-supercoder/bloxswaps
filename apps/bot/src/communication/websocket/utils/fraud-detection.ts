@@ -1,7 +1,7 @@
 import { TradeStatus } from '@bloxswaps/database';
 import { Decimal } from 'decimal.js';
 import { sendDiscordNotification } from '../../../bot-management/utils/notify.js';
-import { TradeWithAllRelations, tradeService } from '../services/trade.js';
+import { tradeService, TradeWithAllRelations } from '../../services/trade.js';
 import { FRAUD_CHANNEL_WEBHOOK_URL } from './constants.js';
 
 export interface FraudCheckResult {
@@ -103,10 +103,7 @@ export async function handleFraudDetection(trade: TradeWithAllRelations, userId:
         // Cancel the trade
         await tradeService.updateTradeStatus({
             id: trade.id,
-            userId: trade.userId,
             status: TradeStatus.CANCELLED,
-            createdAt: trade.createdAt,
-            updatedAt: null,
             reason: fraudCheckResult.reason
         });
 

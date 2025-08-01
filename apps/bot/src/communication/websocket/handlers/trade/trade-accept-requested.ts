@@ -1,6 +1,6 @@
 import { TradeStatus } from '@bloxswaps/database';
 import { MESSAGE_TYPES } from '../../../../constants/messaging.constants.js';
-import { TradeAcceptRequestedMessage } from '../../../../socket/ws/schemas/index.js';
+import { TradeAcceptRequestedMessage } from '../../schemas/index.js';
 import { BaseEventHandler, EventContext } from '../base-handler.js';
 
 /**
@@ -57,7 +57,7 @@ export class TradeAcceptRequestedHandler extends BaseEventHandler<TradeAcceptReq
       if (tradeState.tradeId) {
         await context.tradeService.updateTradeStatus({
           id: tradeState.tradeId,
-          status: TradeStatus.COMPLETED
+          status: TradeStatus.COMPLETED,
         });
 
         await context.gameSessionManager.sendUserMessage(

@@ -1,5 +1,5 @@
-import { EventType, ValidMessage } from '../../socket/ws/schemas/index.js';
 import { eventManager } from './event-manager.js';
+import { EventType, ValidMessage } from './schemas/index.js';
 import { EventHandlerContext } from './types.js';
 
 /**
