@@ -93,10 +93,10 @@ export async function performFraudCheck(trade: TradeWithAllRelations): Promise<F
 /**
  * Handles fraud detection for a trade and cancels it if fraud is detected
  * @param trade - The trade to check
- * @param userId - The user ID for notifications
+ * @param robloxUserId - The user ID for notifications
  * @returns The fraud check result
  */
-export async function handleFraudDetection(trade: TradeWithAllRelations, userId: string): Promise<FraudCheckResult> {
+export async function handleFraudDetection(trade: TradeWithAllRelations, robloxUserId: string): Promise<FraudCheckResult> {
     const fraudCheckResult = await performFraudCheck(trade);
 
     if (fraudCheckResult.isFraud) {
@@ -110,7 +110,7 @@ export async function handleFraudDetection(trade: TradeWithAllRelations, userId:
         // Send Discord notification
         try {
             await sendDiscordNotification(
-                `[FRAUD] ${userId} has a trade with a negative balance: ${fraudCheckResult.reason}`, 
+                `[FRAUD] ${robloxUserId} has a trade with a negative balance: ${fraudCheckResult.reason}`, 
                 FRAUD_CHANNEL_WEBHOOK_URL
             );
         } catch (error) {

@@ -34,7 +34,7 @@ export class TradeCancelledHandler extends BaseEventHandler<TradeCancelledMessag
         await context.gameSessionManager.sendUserMessage(
           botId,
           MESSAGE_TYPES.TRADE_CANCELLED,
-          tradeState.username
+          tradeState.robloxUsername
         );
 
         this.log('info', `Trade declined and cancelled`, { 

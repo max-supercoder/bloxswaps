@@ -13,65 +13,53 @@ export class TradeCompletedHandler extends BaseEventHandler<TradeCompletedMessag
   async handle(message: TradeCompletedMessage, context: EventContext): Promise<void> {
     try {
       const { botId } = message;
-      
+
       this.log('info', `Trade completed`, { botId });
 
-      const botManager = BotManager.getInstance();
-      const botState = context.gameSessionManager.getBotState(botId);
-      const bot = await botManager.db.getBotById(botId);
+      const [botState, bot] = await Promise.all([
+        context.gameSessionManager.getBotState(botId),
+        BotManager.getInstance().db.getBotById(botId),
+      ]);
 
       if (!botState?.currentTrade || !bot) {
-        this.log('error', `Missing bot state or bot data`, { 
-          botId, 
+        this.log('error', `Missing bot state or bot data`, {
+          botId,
           hasState: !!botState?.currentTrade,
-          hasBot: !!bot
+          hasBot: !!bot,
         });
         return;
       }
 
       const tradeState = botState.currentTrade;
 
-      // Update trade status to completed
-      if (tradeState.tradeId) {
-        await context.tradeService.updateTradeStatus({
+      Promise.all([
+        context.tradeService.updateTradeStatus({
           id: tradeState.tradeId,
           status: TradeStatus.COMPLETED,
-        });
-      }
-
-      // Clear the trade state
-      context.gameSessionManager.clearBotTrade(botId);
-
-      // Request updated inventory from bot after a delay
-      setTimeout(async () => {
-        try {
-          const inventoryResponse = await context.gameSessionManager.getUserInventory(botId, botId);
-          
+        }),
+        context.gameSessionManager.getUserInventory(botId, tradeState.robloxUsername).then((inventoryResponse) => {
           if (inventoryResponse.success && inventoryResponse.data?.inventory) {
-            // Update bot inventory in database
-            await context.inventoryService.syncBotInventory({
+            context.inventoryService.updateUserInventory(tradeState.userId, inventoryResponse.data.inventory);
+          }
+        }).catch((error) => {
+          this.log('error', `Failed to update user inventory after trade`, { botId, error });
+        }),
+        context.gameSessionManager.getUserInventory(botId, bot.name).then((inventoryResponse) => {
+          if (inventoryResponse.success && inventoryResponse.data?.inventory) {
+            context.inventoryService.syncBotInventory({
               id: botId,
               name: bot.name,
               inventory: inventoryResponse.data.inventory,
-              game: 'MM2'
-            });
-
-            this.log('info', `Bot inventory updated after trade completion`, { 
-              botId, 
-              itemCount: Object.keys(inventoryResponse.data.inventory).length 
+              game: 'MM2',
             });
           }
-        } catch (error) {
+        }).catch((error) => {
           this.log('error', `Failed to update bot inventory after trade`, { botId, error });
-        }
-      }, 5000);
+        }),
+      ]);
 
-      this.log('info', `Trade completion handled successfully`, { 
-        tradeId: tradeState.tradeId,
-        botId,
-        userId: tradeState.userId
-      });
 
+      context.gameSessionManager.clearBotTrade(botId);
     } catch (error) {
       await this.handleError(error, context);
     }

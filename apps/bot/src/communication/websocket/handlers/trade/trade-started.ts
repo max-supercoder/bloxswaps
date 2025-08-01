@@ -1,9 +1,16 @@
-import { prisma, TradeRole, TradeStatus } from '@bloxswaps/database';
+import { Bot, Prisma, prisma, TradeRole, TradeStatus } from '@bloxswaps/database';
+import { BotManager } from '../../../../bot-management/index.js';
 import { MESSAGE_TYPES } from '../../../../constants/messaging.constants.js';
 import { TradeWithAllRelations } from '../../../services/trade.js';
 import { TradeState } from '../../game-session-manager.js';
 import { TradeStartedMessage } from '../../schemas/index.js';
 import { BaseEventHandler, EventContext } from '../base-handler.js';
+
+type TradeItemWithDetails = Prisma.TradeItemGetPayload<{
+  include: {
+    itemDetails: true;
+  };
+}>;
 
 const ALL_ITEM_DETAILS = await prisma.itemDetails.findMany();
 
@@ -16,14 +23,18 @@ export class TradeStartedHandler extends BaseEventHandler<TradeStartedMessage> {
   async handle(message: TradeStartedMessage, context: EventContext): Promise<void> {
     try {
       const { botId, userId, username, gameData } = message;
-      console.log('message', message);
+
+      const botManager = BotManager.getInstance();
+      const bot = await botManager.db.getBotById(botId);
+      if (!bot) {
+        this.log('error', `Bot not found`, { botId });
+        return;
+      }
 
       this.log('info', `Trade started`, { botId, userId, username });
 
       // Get user's active trade
       const userTrade = await context.tradeService.getUserTrade(userId);
-
-
 
       if (!userTrade) {
         this.log('warn', `No active trade found for user`, { userId, username });
@@ -37,44 +48,65 @@ export class TradeStartedHandler extends BaseEventHandler<TradeStartedMessage> {
       // Create trade state
       const tradeState: TradeState = {
         tradeId: userTrade.id,
-        userId,
-        username,
+        userId: userTrade.user.id,
+        robloxUserId: userTrade.user.robloxUserId,
+        robloxUsername: username,
         status: 'PENDING',
         startTime: Date.now(),
         lastInteractionTime: Date.now(),
         botItemsAdded: false,
         userItems: [],
-        expectedItems: userTrade.items.filter((item) => item.tradeRole === TradeRole.GIVE).map((item) => ({
-          name: item.itemDetails.inGameName,
-          quantity: item.quantity,
-          category: item.itemDetails.type,
-        })),
+        expectedItems: userTrade.items
+          .filter((item) => item.tradeRole === TradeRole.GIVE)
+          .map((item) => ({
+            name: item.itemDetails.inGameName,
+            quantity: item.quantity,
+            category: item.itemDetails.type,
+          })),
         gameData,
       };
-
-      console.log('tradeState', tradeState);
 
       context.gameSessionManager.setBotTrade(botId, tradeState);
 
       // Validate user has required items
       const userInventory = gameData?.userInventory || {};
-      const missingItems = tradeState.expectedItems.filter((expectedItem) => {
+      const userMissingItems = tradeState.expectedItems.filter((expectedItem) => {
         const userQuantity = userInventory[expectedItem.name] || 0;
         return userQuantity < expectedItem.quantity;
       });
 
-      if (missingItems.length > 0) {
-          await this.handleMissingItems(botId, userTrade, missingItems, context);
+      if (userMissingItems.length > 0) {
+        await this.handleMissingItems(botId, userTrade, userMissingItems, context);
+        return;
+      }
+
+      // Validate bot has required items before adding them to trade
+      const botItemsToReceive = userTrade.items.filter(
+        (item) => item.tradeRole === TradeRole.RECEIVE
+      );
+      if (botItemsToReceive.length > 0) {
+        const botInventory = gameData?.botInventory || {};
+
+        const botMissingItems = botItemsToReceive.filter((item) => {
+          const botQuantity = botInventory[item.itemDetails.inGameName] || 0;
+          return botQuantity < item.quantity;
+        });
+
+        if (botMissingItems.length > 0) {
+          await this.handleBotMissingItems(bot, userTrade, botMissingItems, context);
           return;
+        }
       }
 
       // Add bot items to trade if needed
       if (userTrade.items.filter((item) => item.tradeRole === TradeRole.RECEIVE).length > 0) {
-        const botItems = userTrade.items.filter((item) => item.tradeRole === TradeRole.RECEIVE).map((item) => ({
-          name: item.itemDetails.inGameName,
-          quantity: item.quantity,
-          category: item.itemDetails.type,
-        }));
+        const botItems = userTrade.items
+          .filter((item) => item.tradeRole === TradeRole.RECEIVE)
+          .map((item) => ({
+            name: item.itemDetails.inGameName,
+            quantity: item.quantity,
+            category: item.itemDetails.type,
+          }));
 
         await Promise.all([
           context.gameSessionManager.addItemsToTrade(botId, botItems),
@@ -87,8 +119,9 @@ export class TradeStartedHandler extends BaseEventHandler<TradeStartedMessage> {
 
       // Send items needed message
       if (userTrade.items.filter((item) => item.tradeRole === TradeRole.GIVE).length > 0) {
-        const itemsNeeded = userTrade.items.filter((item) => item.tradeRole === TradeRole.GIVE)
-          .map((item) => `${item.quantity}x ${this.getDisplayName(item.itemDetails.inGameName)}`)
+        const itemsNeeded = userTrade.items
+          .filter((item) => item.tradeRole === TradeRole.GIVE)
+          .map((item) => `${item.quantity}x${this.getDisplayName(item.itemDetails.inGameName)}`)
           .join(', ');
 
         await context.gameSessionManager.sendUserMessage(
@@ -118,9 +151,8 @@ export class TradeStartedHandler extends BaseEventHandler<TradeStartedMessage> {
     context: EventContext
   ): Promise<void> {
     const missingItemsText = missingItems
-      .map((item) => `${item.quantity}x ${this.getDisplayName(item.name)}`)
+      .map((item) => `${item.quantity}x${this.getDisplayName(item.name)}`)
       .join(', ');
-    
 
     await Promise.all([
       context.gameSessionManager.sendUserMessage(
@@ -135,8 +167,74 @@ export class TradeStartedHandler extends BaseEventHandler<TradeStartedMessage> {
       }),
       context.gameSessionManager.declineTrade(botId),
       context.gameSessionManager.clearBotTrade(botId),
+      context.gameSessionManager
+        .getUserInventory(botId, userTrade.user.robloxUsername)
+        .then((response) => {
+          if (response.success && response.data?.inventory) {
+            context.inventoryService.updateUserInventory(userTrade.user.id, response.data.inventory);
+          }
+        })
+        .catch((error) => {
+          this.log('error', `Failed to get user inventory for trade`, {
+            botId,
+            tradeId: userTrade.id,
+            error,
+          });
+        }),
     ]);
-    context.gameSessionManager.getUserInventory(botId, userTrade.user.robloxUsername);
+  }
+
+  private async handleBotMissingItems(
+    bot: Bot,
+    userTrade: TradeWithAllRelations,
+    missingItems: TradeItemWithDetails[],
+    context: EventContext
+  ): Promise<void> {
+    const missingItemsText = missingItems
+      .map((item) => `${item.quantity}x ${this.getDisplayName(item.itemDetails.inGameName)}`)
+      .join(', ');
+
+    this.log('warn', `Bot missing required items for trade`, {
+      botId: bot.id,
+      tradeId: userTrade.id,
+      missingItems: missingItems.length,
+      missingItemsText,
+    });
+
+    await Promise.all([
+      context.gameSessionManager.sendUserMessage(
+        bot.id,
+        MESSAGE_TYPES.CHAT_MESSAGE,
+        userTrade.user.robloxUsername,
+        `Sorry, I'm missing the following items: ${missingItemsText}`
+      ),
+      context.tradeService.updateTradeStatus({
+        id: userTrade.id,
+        status: TradeStatus.CANCELLED,
+      }),
+      context.gameSessionManager.declineTrade(bot.id),
+      context.gameSessionManager.clearBotTrade(bot.id),
+    ]);
+
+    context.gameSessionManager
+      .getUserInventory(bot.id, bot.name)
+      .then((inventory) => {
+        if (inventory.success && inventory.data?.inventory) {
+          context.inventoryService.syncBotInventory({
+            id: bot.id,
+            name: bot.name,
+            inventory: inventory.data.inventory,
+            game: 'MM2',
+          });
+        }
+      })
+      .catch((error) => {
+        this.log('error', `Failed to get bot inventory for trade`, {
+          botId: bot.id,
+          tradeId: userTrade.id,
+          error,
+        });
+      });
   }
 
   private getDisplayName(inGameName: string): string {

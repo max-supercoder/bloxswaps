@@ -18,7 +18,8 @@ export interface BotState {
 export interface TradeState {
   tradeId: string;
   userId: string;
-  username: string;
+  robloxUserId: string;
+  robloxUsername: string;
   status: 'PENDING' | 'ACTIVE' | 'COMPLETED' | 'CANCELLED' | 'DECLINED';
   startTime: number;
   lastInteractionTime: number;

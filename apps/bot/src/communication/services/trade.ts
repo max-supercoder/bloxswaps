@@ -3,7 +3,6 @@ import { Decimal } from 'decimal.js';
 import { TradeItems } from '../../types/structure.types.js';
 import { GameTradeItem } from '../websocket/game-session-manager.js';
 import { quantityCalculator } from './quantity-calculator.js';
-  
 
 const tradeInclude = {
   items: {
@@ -26,14 +25,14 @@ export type TradeCompleteData = {
   id: string;
   status: TradeStatus;
   reason?: string;
-}
+};
 
 export type UserTrade = {
   roles: string[];
   hasTrade: boolean;
   status: TradeStatus;
   trade: (Omit<TradeWithAllRelations, 'items'> & { items: TradeItems }) | null;
-}
+};
 
 const PROGRESS_GOALS = [
   { amount: 100, reward: 5 },
@@ -47,54 +46,57 @@ const tradeStatusLocks = new Map<string, Promise<void>>();
 function acquireTradeLock(tradeId: string): Promise<() => void> {
   let release: () => void;
   const prev = tradeStatusLocks.get(tradeId) || Promise.resolve();
-  const lock = new Promise<void>(resolve => (release = resolve));
-  tradeStatusLocks.set(tradeId, prev.then(() => lock));
+  const lock = new Promise<void>((resolve) => (release = resolve));
+  tradeStatusLocks.set(
+    tradeId,
+    prev.then(() => lock)
+  );
   return prev.then(() => release!);
 }
 
 export const tradeService = {
-
   /**
    * Get a trade by id
    * @param tradeId Trade ID
    */
-  getTradeById: async (tradeId: string, inProgressOnly = false): Promise<TradeWithAllRelations | null> => {
+  getTradeById: async (
+    tradeId: string,
+    inProgressOnly = false
+  ): Promise<TradeWithAllRelations | null> => {
     if (inProgressOnly) {
       const trade = await prisma.trade.findFirst({
         where: { id: tradeId, status: TradeStatus.IN_PROGRESS },
-        include: tradeInclude
+        include: tradeInclude,
       });
       return trade;
     }
     const trade = await prisma.trade.findUnique({
       where: { id: tradeId },
-      include: tradeInclude
+      include: tradeInclude,
     });
     return trade;
   },
 
-
   /**
    * Get trade details for a specific user
-   * @param userId - The Roblox ID of the user to get the trade for
+   * @param robloxUserId - The Roblox ID of the user to get the trade for
    * @returns The trade with all relations if found, otherwise null
    */
-  async getUserTrade(userId: string): Promise<TradeWithAllRelations | null> {
+  async getUserTrade(robloxUserId: string): Promise<TradeWithAllRelations | null> {
     try {
-      
       const trade = await prisma.trade.findFirst({
         where: {
           user: {
-            robloxUserId: userId
+            robloxUserId,
           },
-          status: TradeStatus.IN_PROGRESS
+          status: TradeStatus.IN_PROGRESS,
         },
-        include: tradeInclude
+        include: tradeInclude,
       });
 
       return trade;
     } catch (error) {
-      console.error(`Failed to get trade for user ${userId}:`, error);
+      console.error(`Failed to get trade for user ${robloxUserId}:`, error);
       return null;
     }
   },
@@ -104,15 +106,17 @@ export const tradeService = {
    * @param tradeItems - Array of trade items including their itemDetails relation
    * @returns Formatted trade items categorized by direction (give/receive)
    */
-  formatTradeItems(tradeItems: {
-    itemDetails: { inGameName: string },
-    tradeRole: TradeRole,
-    quantity: number
-  }[]): TradeItems {
+  formatTradeItems(
+    tradeItems: {
+      itemDetails: { inGameName: string };
+      tradeRole: TradeRole;
+      quantity: number;
+    }[]
+  ): TradeItems {
     // Create the expected format with giveItems and receiveItems categories
     const result: TradeItems = {
       giveItems: [],
-      receiveItems: []
+      receiveItems: [],
     };
 
     // Skip processing if no items
@@ -121,7 +125,7 @@ export const tradeService = {
     }
 
     // Filter out items with missing details first
-    const validItems = tradeItems.filter(item => item.itemDetails?.inGameName);
+    const validItems = tradeItems.filter((item) => item.itemDetails?.inGameName);
 
     // Log any invalid items
     const invalidCount = tradeItems.length - validItems.length;
@@ -138,13 +142,13 @@ export const tradeService = {
         result.giveItems.push({
           name: itemName,
           quantity,
-          category: "Weapons"
+          category: 'Weapons',
         });
       } else if (tradeRole === TradeRole.RECEIVE) {
         result.receiveItems.push({
           name: itemName,
           quantity,
-          category: "Weapons"
+          category: 'Weapons',
         });
       } else {
         console.warn(`Unknown trade role for item: ${itemName}`, tradeRole);
@@ -155,14 +159,13 @@ export const tradeService = {
   },
 
   /**
- * Update the status of a trade
- * @param data The trade data
- */
+   * Update the status of a trade
+   * @param data The trade data
+   */
   updateTradeStatus: async (data: TradeCompleteData) => {
     const { id, status, reason } = data;
     const releaseLock = await acquireTradeLock(id);
     try {
-
       // Get the trade with its items
       const trade = await tradeService.getTradeById(id);
 
@@ -178,15 +181,17 @@ export const tradeService = {
       const receiveItems = trade.items.filter((item) => item.tradeRole === TradeRole.RECEIVE);
 
       // Format items for inventory updates
-      const giveItemsForInventory = giveItems?.map((item) => ({
-        itemDetailsId: item.itemDetailsId,
-        quantity: item.quantity
-      })) || [];
+      const giveItemsForInventory =
+        giveItems?.map((item) => ({
+          itemDetailsId: item.itemDetailsId,
+          quantity: item.quantity,
+        })) || [];
 
-      const receiveItemsForInventory = receiveItems?.map((item) => ({
-        itemDetailsId: item.itemDetailsId,
-        quantity: item.quantity
-      })) || [];
+      const receiveItemsForInventory =
+        receiveItems?.map((item) => ({
+          itemDetailsId: item.itemDetailsId,
+          quantity: item.quantity,
+        })) || [];
 
       // Use a transaction to ensure all operations complete together
       await prisma.$transaction(async (tx) => {
@@ -194,20 +199,23 @@ export const tradeService = {
           // Get user and calculate balance changes
           const user = trade.user;
 
-          const givenItemsValue = giveItems?.reduce((total, item) => {
-            const itemValue = new Decimal(item.price.buyPrice).times(item.quantity);
-            return total.plus(itemValue);
-          }, new Decimal(0)) || new Decimal(0);
+          const givenItemsValue =
+            giveItems?.reduce((total, item) => {
+              const itemValue = new Decimal(item.price.buyPrice).times(item.quantity);
+              return total.plus(itemValue);
+            }, new Decimal(0)) || new Decimal(0);
 
-          const receivedItemsValue = receiveItems?.reduce((total, item) => {
-            const itemValue = new Decimal(item.price.sellPrice).times(item.quantity);
-            return total.plus(itemValue);
-          }, new Decimal(0)) || new Decimal(0);
+          const receivedItemsValue =
+            receiveItems?.reduce((total, item) => {
+              const itemValue = new Decimal(item.price.sellPrice).times(item.quantity);
+              return total.plus(itemValue);
+            }, new Decimal(0)) || new Decimal(0);
 
           // Update user balance using Decimal arithmetic
-          const currentBalance = user.siteBalance instanceof Decimal
-            ? user.siteBalance
-            : new Decimal(user.siteBalance || 0);
+          const currentBalance =
+            user.siteBalance instanceof Decimal
+              ? user.siteBalance
+              : new Decimal(user.siteBalance || 0);
 
           let newBalance = currentBalance.plus(givenItemsValue).minus(receivedItemsValue);
 
@@ -244,31 +252,39 @@ export const tradeService = {
             data: { siteBalance: newBalance },
           });
 
-          await tradeService.handleAffiliateCalculations(tx, trade, givenItemsValue, receivedItemsValue);
+          await tradeService.handleAffiliateCalculations(
+            tx,
+            trade,
+            givenItemsValue,
+            receivedItemsValue
+          );
 
           if (siteStatus === TradeStatus.CANCELLED) {
-            console.log(`Trade ${id} was completed in-game but was previously cancelled on site - recalculating quantities`);
+            console.log(
+              `Trade ${id} was completed in-game but was previously cancelled on site - recalculating quantities`
+            );
           }
-        }
-        else if (status === TradeStatus.CANCELLED && siteStatus !== TradeStatus.CANCELLED) {
+        } else if (status === TradeStatus.CANCELLED && siteStatus !== TradeStatus.CANCELLED) {
           console.log(`Trade ${id} was cancelled - will recalculate quantities`);
         }
 
         // Update the trade status
         await tx.trade.update({
           where: { id },
-          data: { status: status, reason }
+          data: { status: status, reason },
         });
       });
 
       // After the transaction, recalculate quantities for all affected items
       const allAffectedItemIds = [
-        ...giveItemsForInventory.map(item => item.itemDetailsId),
-        ...receiveItemsForInventory.map(item => item.itemDetailsId)
+        ...giveItemsForInventory.map((item) => item.itemDetailsId),
+        ...receiveItemsForInventory.map((item) => item.itemDetailsId),
       ];
 
       if (allAffectedItemIds.length > 0) {
-        console.log(`Recalculating quantities for ${allAffectedItemIds.length} items affected by trade ${id} status change to ${status}`);
+        console.log(
+          `Recalculating quantities for ${allAffectedItemIds.length} items affected by trade ${id} status change to ${status}`
+        );
         await quantityCalculator.updateMultipleItemQuantities(allAffectedItemIds);
         console.log(`Quantity recalculation completed for trade ${id}`);
       }
@@ -286,25 +302,38 @@ export const tradeService = {
   /**
    * Handle affiliate calculations when a trade is completed
    */
-  handleAffiliateCalculations: async (tx: any, trade: any, givenItemsValue: Decimal, receivedItemsValue: Decimal) => {
-    console.log(`[handleAffiliateCalculations] Starting affiliate calculations for trade ${trade.id}`, {
-      tradeId: trade.id,
-      userId: trade.userId,
-      givenItemsValue: givenItemsValue.toString(),
-      receivedItemsValue: receivedItemsValue.toString(),
-      hasAffiliateCode: !!trade.user.appliedAffiliateCode,
-      affiliateCodeId: trade.user.appliedAffiliateCode?.id || null
-    });
+  handleAffiliateCalculations: async (
+    tx: any,
+    trade: any,
+    givenItemsValue: Decimal,
+    receivedItemsValue: Decimal
+  ) => {
+    console.log(
+      `[handleAffiliateCalculations] Starting affiliate calculations for trade ${trade.id}`,
+      {
+        tradeId: trade.id,
+        userId: trade.userId,
+        givenItemsValue: givenItemsValue.toString(),
+        receivedItemsValue: receivedItemsValue.toString(),
+        hasAffiliateCode: !!trade.user.appliedAffiliateCode,
+        affiliateCodeId: trade.user.appliedAffiliateCode?.id || null,
+      }
+    );
 
     try {
       // Only calculate affiliates if user received items (given value > 0)
       if (!trade.user.appliedAffiliateCode || givenItemsValue.isZero()) {
-        console.log(`[handleAffiliateCalculations] Skipping affiliate calculations for trade ${trade.id}:`, {
-          reason: !trade.user.appliedAffiliateCode ? 'No affiliate code applied' : 'No items given (zero value)',
-          hasAffiliateCode: !!trade.user.appliedAffiliateCode,
-          givenItemsValue: givenItemsValue.toString(),
-          tradeId: trade.id
-        });
+        console.log(
+          `[handleAffiliateCalculations] Skipping affiliate calculations for trade ${trade.id}:`,
+          {
+            reason: !trade.user.appliedAffiliateCode
+              ? 'No affiliate code applied'
+              : 'No items given (zero value)',
+            hasAffiliateCode: !!trade.user.appliedAffiliateCode,
+            givenItemsValue: givenItemsValue.toString(),
+            tradeId: trade.id,
+          }
+        );
         return;
       }
 
@@ -314,14 +343,17 @@ export const tradeService = {
       const profitBase = tradeReceiveValue.minus(tradeGiveValue).abs();
       const affiliateProfit = profitBase.times(0.1);
 
-      console.log(`[handleAffiliateCalculations] Calculated affiliate values for trade ${trade.id}:`, {
-        tradeId: trade.id,
-        tradeGiveValue: tradeGiveValue.toString(),
-        tradeReceiveValue: tradeReceiveValue.toString(),
-        profitBase: profitBase.toString(),
-        affiliateProfit: affiliateProfit.toString(),
-        affiliateCodeId: trade.user.appliedAffiliateCode.id
-      });
+      console.log(
+        `[handleAffiliateCalculations] Calculated affiliate values for trade ${trade.id}:`,
+        {
+          tradeId: trade.id,
+          tradeGiveValue: tradeGiveValue.toString(),
+          tradeReceiveValue: tradeReceiveValue.toString(),
+          profitBase: profitBase.toString(),
+          affiliateProfit: affiliateProfit.toString(),
+          affiliateCodeId: trade.user.appliedAffiliateCode.id,
+        }
+      );
 
       const affiliateTradeResult = await tx.affiliateTrade.create({
         data: {
@@ -333,22 +365,27 @@ export const tradeService = {
         },
       });
 
-      console.log(`[handleAffiliateCalculations] Successfully created affiliate trade for trade ${trade.id}:`, {
-        affiliateTradeId: affiliateTradeResult.id,
-        tradeId: trade.id,
-        affiliateCodeId: trade.user.appliedAffiliateCode.id,
-        affiliateProfit: affiliateProfit.toString()
-      });
-
+      console.log(
+        `[handleAffiliateCalculations] Successfully created affiliate trade for trade ${trade.id}:`,
+        {
+          affiliateTradeId: affiliateTradeResult.id,
+          tradeId: trade.id,
+          affiliateCodeId: trade.user.appliedAffiliateCode.id,
+          affiliateProfit: affiliateProfit.toString(),
+        }
+      );
     } catch (error) {
-      console.error(`[handleAffiliateCalculations] Error handling affiliate calculations for trade ${trade.id}:`, {
-        error: error instanceof Error ? error.message : error,
-        errorStack: error instanceof Error ? error.stack : undefined,
-        tradeId: trade.id,
-        userId: trade.userId,
-        givenItemsValue: givenItemsValue.toString(),
-        receivedItemsValue: receivedItemsValue.toString()
-      });
+      console.error(
+        `[handleAffiliateCalculations] Error handling affiliate calculations for trade ${trade.id}:`,
+        {
+          error: error instanceof Error ? error.message : error,
+          errorStack: error instanceof Error ? error.stack : undefined,
+          tradeId: trade.id,
+          userId: trade.userId,
+          givenItemsValue: givenItemsValue.toString(),
+          receivedItemsValue: receivedItemsValue.toString(),
+        }
+      );
       // Don't throw error to prevent trade completion from failing
     }
   },
@@ -373,6 +410,5 @@ export const tradeService = {
     }
 
     return { isValid: true, reason: 'Trade items match expected items' };
-  }
+  },
 };
-

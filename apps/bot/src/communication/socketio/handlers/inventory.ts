@@ -152,29 +152,6 @@ export const inventoryHandlers = {
     }
   },
 
-  /**
-   * Sync user inventory
-   */
-  syncUserInventory: async (data: { userId: string }, callback: (data: { success: boolean, message: string }) => void) => {
-    try {
-      console.log('Sync user inventory request received for user:', data.userId);
-      
-      await inventoryService.updateUserInventory({
-        userId: data.userId,
-        inventory: {}
-      });
-
-      if (callback) {
-        callback({
-          success: true,
-          message: 'User inventory synced successfully'
-        });
-      }
-    } catch (error) {
-      console.error('Error syncing user inventory:', error);
-      throw error;
-    }
-  },
 
   /**
    * Get automated sync status

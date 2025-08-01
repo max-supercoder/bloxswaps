@@ -1,4 +1,3 @@
-import { TradeStatus } from '@bloxswaps/database';
 import { MESSAGE_TYPES } from '../../../../constants/messaging.constants.js';
 import { TradeAcceptRequestedMessage } from '../../schemas/index.js';
 import { BaseEventHandler, EventContext } from '../base-handler.js';
@@ -44,7 +43,7 @@ export class TradeAcceptRequestedHandler extends BaseEventHandler<TradeAcceptReq
         await context.gameSessionManager.sendUserMessage(
           botId,
           MESSAGE_TYPES.MISSING_ITEMS,
-          tradeState.username,
+          tradeState.robloxUsername,
           'Please add the correct items to the trade.'
         );
         return;
@@ -53,25 +52,6 @@ export class TradeAcceptRequestedHandler extends BaseEventHandler<TradeAcceptReq
       // Accept the trade
       await context.gameSessionManager.acceptTrade(botId);
       
-      // Update trade status in database
-      if (tradeState.tradeId) {
-        await context.tradeService.updateTradeStatus({
-          id: tradeState.tradeId,
-          status: TradeStatus.COMPLETED,
-        });
-
-        await context.gameSessionManager.sendUserMessage(
-          botId,
-          MESSAGE_TYPES.THANK_YOU,
-          tradeState.username
-        );
-
-        this.log('info', `Trade accepted and completed`, { 
-          tradeId: tradeState.tradeId, 
-          botId,
-          userId: tradeState.userId
-        });
-      }
 
     } catch (error) {
       await this.handleError(error, context);

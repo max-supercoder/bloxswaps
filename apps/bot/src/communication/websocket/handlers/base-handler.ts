@@ -87,7 +87,7 @@ export abstract class BaseEventHandler<TMessage = any> implements EventHandler<T
     const message = customMessage || `Error in ${this.eventName} handler`;
     
     this.log('error', `${message}: ${errorMessage}`, { 
-      botId: context.botId, 
+      botId: context.botId,
       messageId: context.messageId,
       error 
     });

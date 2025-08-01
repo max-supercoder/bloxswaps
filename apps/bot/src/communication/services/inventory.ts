@@ -1,9 +1,8 @@
 import { ItemDetails, prisma } from '@bloxswaps/database';
 import { z } from 'zod';
 import { getAssetThumbnails } from '../../bot-management/socials/index.js';
-import { BotInventorySchema, ItemDetailsSchema, UserInventorySchema } from '../../schemas/index.js';
+import { BotInventorySchema, ItemDetailsSchema } from '../../schemas/index.js';
 import { quantityCalculator } from './quantity-calculator.js';
-import { userService } from './user.js';
 
 export const inventoryService = {
 
@@ -126,19 +125,23 @@ export const inventoryService = {
 
   /**
    * Set user inventory
-   * @param userId User ID
+   * @param robloxUserId User ID
    * @param inventory Dictionary of inventory items
    */
-  updateUserInventory: async (data: z.infer<typeof UserInventorySchema>) => {
+  updateUserInventory: async (robloxUserId: string, inventory: Record<string, number>) => {
     try {
-      // Directly use Zod schema validation
-      const validatedData = UserInventorySchema.parse(data);
+      // Find the user by robloxUserId
+      const user = await prisma.user.findUnique({
+        where: { robloxUserId }
+      });
 
-      // First find the user
-      const user = await userService.getUser(validatedData.userId);
+      if (!user) {
+        console.error(`User not found for robloxUserId: ${robloxUserId}`);
+        return { success: false };
+      }
 
       // Find the most recent pending inventory request
-      const { recentRequestId } = await inventoryService.recentInventoryRequest(validatedData.userId as string);
+      const { recentRequestId } = await inventoryService.recentInventoryRequest(robloxUserId);
 
       // Update the inventory request to mark it as completed
       if (recentRequestId) {
@@ -153,7 +156,7 @@ export const inventoryService = {
       }
 
       // Track item names in the new inventory for later comparison
-      const newInventoryItemNames = new Set(Object.keys(validatedData.inventory || {}));
+      const newInventoryItemNames = new Set(Object.keys(inventory || {}));
 
       // Get all existing items that are in the inventory
       const existingItems = await prisma.itemDetails.findMany({
@@ -172,13 +175,15 @@ export const inventoryService = {
       // Delete all existing user inventory items for this user
       await prisma.userInventory.deleteMany({
         where: {
-          userId: user.id
+          user: {
+            robloxUserId
+          }
         }
       });
 
       // Create new inventory entries for each item
       const userInventoryCreate = [];
-      for (const [inGameName, quantity] of Object.entries(validatedData.inventory || {})) {
+      for (const [inGameName, quantity] of Object.entries(inventory || {})) {
         // Skip if item doesn't exist
         if (!existingItemsMap.has(inGameName)) {
           console.log(`item not found in item details: ${inGameName}`);
@@ -259,12 +264,10 @@ export const inventoryService = {
    * @param userId User ID
    * @returns Boolean indicating if user has a recent request
    */
-  recentInventoryRequest: async (userId: string) : Promise<{ recentRequestId?: string, hasPendingRequest: boolean, userId: string }> => {
+  recentInventoryRequest: async (robloxUserId: string) : Promise<{ recentRequestId?: string, hasPendingRequest: boolean }> => {
     try {
-      // Check for the most recent request using the Prisma client
-      const user = await userService.getUser(userId);
       const recentRequest = await prisma.inventoryRequest.findFirst({
-        where: { userId: user.id, completedAt: null },
+        where: { user: { robloxUserId }, completedAt: null },
         orderBy: { createdAt: 'desc' }
       });
 
@@ -273,12 +276,11 @@ export const inventoryService = {
 
       return {
         recentRequestId: recentRequest?.id,
-        hasPendingRequest,
-        userId
+        hasPendingRequest
       };
     } catch (error) {
-      console.error('Failed to check inventory request status', { error, userId });
-      return { hasPendingRequest: false, userId };
+      console.error('Failed to check inventory request status', { error, robloxUserId });
+      return { hasPendingRequest: false };
     }
   },
 
@@ -457,14 +459,13 @@ export const inventoryService = {
 
   /**
    * Get user inventory from database
-   * @param userId User ID
+   * @param robloxUserId User ID
    * @returns User inventory as dictionary format
    */
-  getUserInventory: async (userId: string) => {
+  getUserInventory: async (robloxUserId: string) => {
     try {
-      const user = await userService.getUser(userId);
       const userInventory = await prisma.userInventory.findMany({
-        where: { userId: user.id },
+        where: { user: { robloxUserId } },
         include: {
           itemDetails: {
             select: {

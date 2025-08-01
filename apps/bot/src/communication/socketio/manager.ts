@@ -61,7 +61,6 @@ export class SocketIOManager {
 
     // User inventory management
     socket.on('getUserInventory', inventoryHandlers.getUserInventory);
-    socket.on('syncUserInventory', inventoryHandlers.syncUserInventory);
 
     // Automated sync
     socket.on('getAutomatedSyncStatus', inventoryHandlers.getAutomatedSyncStatus);

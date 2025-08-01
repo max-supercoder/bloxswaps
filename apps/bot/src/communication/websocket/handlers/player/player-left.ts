@@ -27,7 +27,7 @@ export class PlayerLeftHandler extends BaseEventHandler<PlayerLeftMessage> {
           botId, 
           playerId, 
           tradeId: tradeState.tradeId,
-          username: tradeState.username
+          username: tradeState.robloxUsername
         });
         
         // Cancel the trade since the user left
@@ -45,7 +45,7 @@ export class PlayerLeftHandler extends BaseEventHandler<PlayerLeftMessage> {
         this.log('info', `Player left but not involved in current trade`, { 
           botId, 
           playerId,
-          tradeUserId: tradeState.userId
+          tradeUserId: tradeState.robloxUserId
         });
       }
 
