@@ -3,7 +3,7 @@ import { writeFile } from 'fs/promises';
 import { join } from 'path';
 import { promisify } from 'util';
 import { adbConfig, luaConfig } from '../../config/index.js';
-import { getBotConfig } from './lua-injector.js';
+import { getBotConfig } from './bot.lua.config.js';
 
 /**
  * Service for handling ADB operations to reconnect bots

@@ -240,7 +240,6 @@ export class BotManager {
         const connectionPromise = new Promise<boolean>(resolve => {
           const checkInterval = setInterval(() => {
             const hasBot = this.activeBots.has(botId);
-            console.log(`[CONNECTION_CHECK] Checking bot ${botId} in activeBots: ${hasBot}`);
             if (hasBot) {
               clearInterval(checkInterval);
               console.log(`[RECONNECT] Bot ${botId} WebSocket connection confirmed!`);
