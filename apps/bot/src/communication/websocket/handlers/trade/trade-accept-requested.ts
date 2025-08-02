@@ -23,6 +23,25 @@ export class TradeAcceptRequestedHandler extends BaseEventHandler<TradeAcceptReq
 
       const tradeState = botState.currentTrade;
 
+      // First, check if the trade is still active in the database
+      const dbTrade = await context.tradeService.getTradeById(tradeState.tradeId, true);
+      if (!dbTrade) {
+        this.log('warn', `Trade no longer active in database`, { 
+          botId, 
+          tradeId: tradeState.tradeId 
+        });
+        
+        // Trade was cancelled/completed, decline it in game session
+        await context.gameSessionManager.declineTrade(botId);
+        await context.gameSessionManager.sendUserMessage(
+          botId,
+          MESSAGE_TYPES.TRADE_CANCELLED,
+          tradeState.robloxUsername
+        );
+        context.gameSessionManager.clearBotTrade(botId);
+        return;
+      }
+
       // Validate that user has added the correct items
       const expectedItems = tradeState.expectedItems;
       const userItems = tradeItems.receiveItems || [];

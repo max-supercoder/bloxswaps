@@ -1,4 +1,5 @@
 import { prisma } from '@bloxswaps/database';
+import { gameSessionManager } from '../communication/websocket/game-session-manager.js';
 import { TRADE_TIMEOUT } from '../constants/bot.constants.js';
 import { TaskResult, TaskStatus, TradeTimeoutContext } from '../types/task.types.js';
 import { BaseTask } from './base-task.js';
@@ -38,7 +39,14 @@ export class TradeTimeoutTask extends BaseTask<TradeTimeoutContext, boolean> {
       const cancelResult = await this.attemptTradeCancellation(tradeId, userId);
 
       if (cancelResult.cancelled) {
-        console.log(`Trade ${tradeId} timed out and was cancelled`);
+        // Also cancel the trade in the game session
+        try {
+          await gameSessionManager.cancelTrade(this.context.botId);
+          console.log(`Trade ${tradeId} timed out, cancelled in database and game session`);
+        } catch (error) {
+          console.warn(`Failed to cancel trade ${tradeId} in game session:`, error instanceof Error ? error.message : 'Unknown error');
+          // Still consider the timeout task successful since database was updated
+        }
         return this.createSuccessResult(true);
       } else {
         console.log(`Trade ${tradeId} was not cancelled: ${cancelResult.reason}`);

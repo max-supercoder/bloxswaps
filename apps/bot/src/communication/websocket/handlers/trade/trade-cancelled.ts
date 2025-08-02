@@ -30,16 +30,17 @@ export class TradeCancelledHandler extends BaseEventHandler<TradeCancelledMessag
 
       // Update trade status in database
       if (tradeState.tradeId) {
-        await context.tradeService.updateTradeStatus({
-          id: tradeState.tradeId,
-          status: TradeStatus.CANCELLED,
-        });
-
-        await context.gameSessionManager.sendUserMessage(
-          botId,
-          MESSAGE_TYPES.TRADE_CANCELLED,
-          tradeState.robloxUsername
-        );
+        await Promise.all([
+          context.tradeService.updateTradeStatus({
+            id: tradeState.tradeId,
+            status: TradeStatus.CANCELLED,
+          }),
+          context.gameSessionManager.sendUserMessage(
+            botId,
+            MESSAGE_TYPES.TRADE_CANCELLED,
+            tradeState.robloxUsername
+          )
+        ]);
 
         this.log('info', `Trade declined and cancelled`, { 
           tradeId: tradeState.tradeId,

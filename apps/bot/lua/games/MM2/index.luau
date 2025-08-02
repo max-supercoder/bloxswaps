@@ -4,7 +4,17 @@
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local LocalPlayer = Players.LocalPlayer
+local PlayerGui = LocalPlayer.PlayerGui
 local botId = LocalPlayer.UserId
+-- Environment Configuration
+local GameSettings = settings()
+local Lighting = game:GetService("Lighting")
+
+task.wait(5)
+
+repeat
+	task.wait(1)
+until PlayerGui.Loading
 
 -- Trade System Components
 local Trade = ReplicatedStorage:WaitForChild("Trade")
@@ -90,3 +100,69 @@ end
 
 -- Start bot initialization
 initializeBot()
+
+-- Performance Optimizations (Execute immediately)
+task.spawn(function()
+	-- FPS Cap
+	setfpscap(30)
+
+	-- Critical rendering optimizations first
+	local function applyBasicOptimizations()
+		Lighting.GlobalShadows = false
+		Lighting.FogEnd = 9e9
+		GameSettings.Rendering.QualityLevel = 1
+
+		-- Terrain optimizations
+		local Terrain = workspace:FindFirstChildOfClass("Terrain")
+		Terrain.WaterWaveSize = 0
+		Terrain.WaterWaveSpeed = 0
+		Terrain.WaterReflectance = 0
+		Terrain.WaterTransparency = 0
+	end
+
+	-- Batch process existing instances
+	local function optimizeInstance(ins)
+		if ins:IsA("BasePart") then
+			ins.Material = Enum.Material.Plastic
+			ins.Reflectance = 0
+		elseif ins:IsA("ParticleEmitter") or ins:IsA("Trail") then
+			ins.Enabled = false
+		end
+	end
+
+	-- Apply optimizations in chunks to prevent freezing
+	local function batchProcessInstances(instances, batchSize)
+		for i = 1, #instances, batchSize do
+			local endIndex = math.min(i + batchSize - 1, #instances)
+			for j = i, endIndex do
+				optimizeInstance(instances[j])
+			end
+			task.wait() -- Yield after each batch
+		end
+	end
+
+	-- Immediate optimizations
+	applyBasicOptimizations()
+
+	-- Process existing instances in batches
+	task.spawn(function()
+		local workspaceInstances = workspace:GetDescendants()
+		batchProcessInstances(workspaceInstances, 100)
+
+		local lightingInstances = Lighting:GetDescendants()
+		for _, ins in ipairs(lightingInstances) do
+			if ins:IsA("PostEffect") then
+				ins.Enabled = false
+			end
+		end
+	end)
+
+	-- Monitor new instances
+	workspace.DescendantAdded:Connect(optimizeInstance)
+end)
+
+-- Lobby Mode
+task.spawn(function()
+	local UpdateServerSetting = ReplicatedStorage.Remotes.Extras.ChangeServerSetting
+	UpdateServerSetting:FireServer("LobbyMode", true)
+end)

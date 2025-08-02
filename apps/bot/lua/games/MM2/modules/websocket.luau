@@ -2,6 +2,11 @@
 -- WebSocket Module for Bot Communication
 
 local HttpService = game:GetService("HttpService")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local ReplicatedFirst = game:GetService("ReplicatedFirst")
+local Players = game:GetService("Players")
+local LocalPlayer = Players.LocalPlayer
+local PlayerGui = LocalPlayer.PlayerGui
 
 -- WebSocket types
 type WebSocket = {
@@ -121,13 +126,21 @@ local function authenticateBot()
 	sendWSMessage("on_connect", {
 		id = tostring(getgenv().botId),
 		authToken = getgenv().SocketConfig.authToken,
-	}, function(response)
-		if response and response.success then
-			getgenv().SocketConfig.isAuthenticated = true
-			print("[WS] Bot authenticated successfully")
-		else
-			print("[WS] Authentication failed:", response and response.message or "Unknown error")
+	})
+	getgenv().SocketConfig.isAuthenticated = true
+	task.spawn(function()
+		local Loading = PlayerGui.Loading
+		local DeviceSelect = PlayerGui.DeviceSelect
+		if DeviceSelect then
+			DeviceSelect:Destroy()
 		end
+		if Loading then
+			Loading:Destroy()
+		end
+		ReplicatedStorage.Remotes.Extras.ChangeLastDevice:FireServer("Tablet")
+		ReplicatedStorage.Remotes.Extras.LoadedCompletely:FireServer()
+		ReplicatedFirst.ClientLoaded:FireServer("Teleport")
+		print("done")
 	end)
 end
 
