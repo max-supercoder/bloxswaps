@@ -12,6 +12,7 @@ import { TradeModule } from './modules/trade/trade.module';
 import { HealthModule } from './modules/health/health.module';
 import { AffiliateModule } from './modules/affiliate/affiliate.module';
 import { SettingsModule } from './modules/settings/settings.module';
+import { AdminModule } from './modules/admin/admin.module';
 
 @Module({
   imports: [
@@ -25,6 +26,7 @@ import { SettingsModule } from './modules/settings/settings.module';
     ItemsModule,
     InventoryModule,
     SettingsModule,
+    AdminModule,
     HealthModule,
   ],
   providers: [
