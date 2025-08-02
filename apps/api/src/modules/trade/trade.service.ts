@@ -13,14 +13,14 @@ import { TRADE_VALIDITY_TIMEOUT } from 'src/constants/trade.constants';
 import { PricedItemDetails, TradeMap, TradeMapEntry } from 'src/common/types/trade.types';
 import { UserService } from '../user/user.service';
 import { Decimal } from 'decimal.js';
-import { SettingsService } from '../settings/settings.service';
+import { SettingService } from '../setting/setting.service';
 
 @Injectable()
 export class TradeService {
   constructor(
     private prisma: PrismaService,
     private userService: UserService,
-    private settingsService: SettingsService
+    private settingService: SettingService
   ) {}
 
   /**
@@ -203,7 +203,7 @@ export class TradeService {
 
   async createTrade(args: CreateTradeDto, userId: User['id']) {
     // Check that trading has not been de-activated
-    if (!(await this.settingsService.get('trade.active')))
+    if (!(await this.settingService.get('trade.active')))
       throw new ServiceUnavailableException(
         'Trading is currently unavailable. Please try again later.'
       );
