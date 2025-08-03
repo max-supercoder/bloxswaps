@@ -102,7 +102,7 @@ export class AffiliateService {
             affiliateProfit: true,
           },
           where: {
-            userId,
+            affiliateCode: { ownerUserId: userId },
             claimed: false,
           },
         })
@@ -123,7 +123,7 @@ export class AffiliateService {
           affiliateProfit: true,
         },
         _count: true,
-        where: { userId },
+        where: { affiliateCode: { ownerUserId: userId } },
       }),
       this.getTotalUnclaimedProfit(userId),
     ]);
@@ -139,7 +139,7 @@ export class AffiliateService {
     const totalUnclaimedProfit = await this.getTotalUnclaimedProfit(userId);
     await this.prisma.$transaction([
       this.prisma.affiliateTrade.updateMany({
-        where: { userId, claimed: false },
+        where: { affiliateCode: { ownerUserId: userId }, claimed: false },
         data: { claimed: true },
       }),
       this.prisma.user.update({
