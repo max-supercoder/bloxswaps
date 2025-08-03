@@ -58,7 +58,7 @@ export class TradeTimeoutTask extends BaseTask<TradeTimeoutContext, boolean> {
       
       // If this was a cancellation, it means the trade completed before timeout
       if (errorMessage.includes('cancelled')) {
-        console.log(`Trade timeout task for ${tradeId} was cancelled (trade likely completed)`);
+        console.log(`Trade timeout task for ${tradeId} was cancelled`);
         return this.createSuccessResult(false);
       }
 
