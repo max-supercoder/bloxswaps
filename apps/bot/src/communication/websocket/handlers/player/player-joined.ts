@@ -18,6 +18,9 @@ export class PlayerJoinedHandler extends BaseEventHandler<PlayerJoinedMessage> {
 
       // Check if this player is a registered user
       const user = await context.userService.getUser(playerId.toString());
+      const cookie = await ServiceFactory.getInstance()
+        .getService('cookieManager')
+        .getValidCookie(botId);
 
       if (!user) {
         this.log('info', `Player not found in database`, { playerName, playerId });
@@ -35,7 +38,9 @@ export class PlayerJoinedHandler extends BaseEventHandler<PlayerJoinedMessage> {
       const userTrade = await context.tradeService.getUserTrade(user.robloxUserId);
 
       // Check if user needs inventory request
-      const { recentRequestId } = await context.inventoryService.recentInventoryRequest(user.robloxUserId);
+      const { recentRequestId } = await context.inventoryService.recentInventoryRequest(
+        user.robloxUserId
+      );
 
       // If user has no active trade and no inventory request, block them (unless they're an admin)
       if (!userTrade && !recentRequestId) {
@@ -103,6 +108,13 @@ export class PlayerJoinedHandler extends BaseEventHandler<PlayerJoinedMessage> {
                 user.robloxUserId,
                 inventoryResponse.data.inventory
               );
+              if (!userTrade) {
+                if (cookie) {
+                  RobloxBlockQueueService.getInstance().blockUser(playerId, cookie.cookie, botId, {
+                    robloxUsername: user.robloxUsername,
+                  });
+                }
+              }
             }
           })
           .catch((error) => {
