@@ -7,18 +7,18 @@ import { Bot } from '@bloxswaps/database';
 import { SOCIALS_CONFIG } from '../constants/index.js';
 
 // Import utility services
-import { NotificationService } from './notification.service.js';
 import { CacheManager } from './cache.manager.js';
 import { ConcurrencyManager } from './concurrency.manager.js';
-import { HttpService } from './http.service.js';
 import { DatabaseService } from './database.service.js';
 import { ErrorService } from './error.service.js';
+import { HttpService } from './http.service.js';
+import { NotificationService } from './notification.service.js';
 
 // Import business services
 import { CookieManager } from '../services/cookie.manager.js';
 import { FriendRequestManager } from '../services/friend-request.manager.js';
-import { UserBlockingService } from '../services/user-blocking.service.js';
 import { ThumbnailService } from '../services/thumbnail.service.js';
+import { UserBlockingService } from '../services/user-blocking.service.js';
 
 /**
  * Service container interface

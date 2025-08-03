@@ -4,7 +4,7 @@
  */
 
 import noblox from 'noblox.js';
-import { BotManager } from '../../bot.manager.js';
+import { BotManager } from '../../core/bot.manager.js';
 import { SOCIALS_CONFIG } from '../constants/index.js';
 import type { CookieInfo } from '../types/index.js';
 import { CacheManager, NotificationService } from '../utils/index.js';
