@@ -43,32 +43,12 @@ export async function performFraudCheck(trade: TradeWithAllRelations): Promise<F
 
         // Check if the trade would result in a negative balance
         if (newBalance.isNegative()) {
-            console.error(`[FRAUD_CHECK] FRAUD DETECTED for trade ${trade.id}:`, {
-                tradeId: trade.id,
-                userId: trade.userId,
-                currentBalance: currentBalance.toString(),
-                givenItemsValue: givenItemsValue.toString(),
-                receivedItemsValue: receivedItemsValue.toString(),
-                newBalance: newBalance.toString(),
-                reason: 'Negative balance after trade'
-            });
-
             return {
                 isFraud: true,
                 reason: `Trade would result in negative balance: ${newBalance.toString()}`,
                 newBalance
             };
         }
-
-        console.log(`[FRAUD_CHECK] Trade ${trade.id} passed fraud check:`, {
-            tradeId: trade.id,
-            userId: trade.userId,
-            currentBalance: currentBalance.toString(),
-            givenItemsValue: givenItemsValue.toString(),
-            receivedItemsValue: receivedItemsValue.toString(),
-            newBalance: newBalance.toString()
-        });
-
         return {
             isFraud: false,
             reason: 'Trade balance check passed',

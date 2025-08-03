@@ -5,6 +5,7 @@ import { TradeTimeoutService } from '../../../../services/trade-timeout.service.
 import { TradeWithAllRelations } from '../../../services/trade.js';
 import { TradeState } from '../../game-session-manager.js';
 import { TradeStartedMessage } from '../../schemas/index.js';
+import { performFraudCheck } from '../../utils/fraud-detection.js';
 import { BaseEventHandler, EventContext } from '../base-handler.js';
 
 type TradeItemWithDetails = Prisma.TradeItemGetPayload<{
@@ -37,9 +38,26 @@ export class TradeStartedHandler extends BaseEventHandler<TradeStartedMessage> {
       // Get user's active trade
       const userTrade = await context.tradeService.getUserTrade(userId);
 
+
       if (!userTrade) {
         this.log('warn', `No active trade found for user`, { userId, username });
         await Promise.all([
+          context.gameSessionManager.declineTrade(botId),
+          context.gameSessionManager.clearBotTrade(botId),
+        ]);
+        return;
+      }
+
+      const { isFraud, reason, newBalance } = await performFraudCheck(userTrade);
+
+      if (isFraud) {
+        this.log('warn', `Fraud detected`, { botId, userId, username, reason, newBalance });
+        await Promise.all([
+          context.tradeService.updateTradeStatus({
+            id: userTrade.id,
+            status: TradeStatus.CANCELLED,
+            reason: reason,
+          }),
           context.gameSessionManager.declineTrade(botId),
           context.gameSessionManager.clearBotTrade(botId),
         ]);
