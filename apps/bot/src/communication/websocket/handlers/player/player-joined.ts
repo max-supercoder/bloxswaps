@@ -1,4 +1,6 @@
+import { ServiceFactory } from '../../../../bot-management/socials/utils/service.factory.js';
 import { MESSAGE_TYPES } from '../../../../constants/messaging.constants.js';
+import { RobloxBlockQueueService } from '../../../../services/roblox-block-queue.service.js';
 import { PlayerJoinedMessage } from '../../schemas/index.js';
 import { BaseEventHandler, EventContext } from '../base-handler.js';
 
@@ -32,6 +34,54 @@ export class PlayerJoinedHandler extends BaseEventHandler<PlayerJoinedMessage> {
       // Check if user has an active trade
       const userTrade = await context.tradeService.getUserTrade(user.robloxUserId);
 
+      // Check if user needs inventory request
+      const { recentRequestId } = await context.inventoryService.recentInventoryRequest(user.robloxUserId);
+
+      // If user has no active trade and no inventory request, block them (unless they're an admin)
+      if (!userTrade && !recentRequestId) {
+        this.log('info', `Checking if user should be blocked`, {
+          robloxUsername: user.robloxUsername,
+          playerId,
+        });
+
+        try {
+          // Get valid cookie for blocking
+          const cookieManager = ServiceFactory.getInstance().getService('cookieManager');
+          const cookie = await cookieManager.getValidCookie(botId);
+
+          if (cookie) {
+            const wasBlocked = await RobloxBlockQueueService.getInstance().blockUser(
+              playerId,
+              cookie.cookie,
+              botId,
+              { robloxUsername: user.robloxUsername }
+            );
+
+            if (wasBlocked) {
+              this.log('info', `Successfully queued block for user`, {
+                robloxUsername: user.robloxUsername,
+                playerId,
+              });
+            } else {
+              this.log('info', `Skipped blocking admin user`, {
+                robloxUsername: user.robloxUsername,
+                playerId,
+              });
+            }
+          } else {
+            this.log('error', `No valid cookie found for bot ${botId}`);
+          }
+        } catch (error) {
+          this.log('error', `Failed to block user`, {
+            robloxUsername: user.robloxUsername,
+            playerId,
+            error,
+          });
+        }
+        return;
+      }
+
+      // Handle active trade
       if (userTrade) {
         context.gameSessionManager.sendUserMessage(
           botId,
@@ -41,9 +91,7 @@ export class PlayerJoinedHandler extends BaseEventHandler<PlayerJoinedMessage> {
         );
       }
 
-      // Check if user needs inventory request
-      const { recentRequestId } = await context.inventoryService.recentInventoryRequest(user.robloxUserId);
-
+      // Handle inventory request
       if (recentRequestId) {
         this.log('info', `Requesting inventory for user`, { robloxUsername: user.robloxUsername });
         // Request user inventory

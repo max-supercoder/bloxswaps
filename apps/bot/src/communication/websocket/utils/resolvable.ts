@@ -12,12 +12,6 @@ export class Resolvable<T = any> {
 
   constructor(timeoutMs = 10000, messageId?: string) { // Reduced default timeout from 30s to 10s
     this.messageId = messageId;
-    
-    // Only log in development mode
-    if (process.env.NODE_ENV === 'development') {
-      console.log(`[RESOLVABLE] Creating new resolvable for messageId: ${messageId}, timeout: ${timeoutMs}ms`);
-    }
-    
     this.promise = new Promise<T>((resolve, reject) => {
       this.resolvePromise = resolve;
       this.rejectPromise = reject;
@@ -43,10 +37,6 @@ export class Resolvable<T = any> {
       return;
     }
     
-    // Only log in development mode
-    if (process.env.NODE_ENV === 'development') {
-      console.log(`[RESOLVABLE] Resolving promise for messageId: ${this.messageId}`);
-    }
     
     this._isResolved = true;
     this.clearTimeout();
@@ -64,10 +54,6 @@ export class Resolvable<T = any> {
       return;
     }
     
-    // Only log in development mode
-    if (process.env.NODE_ENV === 'development') {
-      console.log(`[RESOLVABLE] Rejecting promise for messageId: ${this.messageId}, reason:`, reason);
-    }
     
     this._isResolved = true;
     this.clearTimeout();
@@ -93,10 +79,6 @@ export class Resolvable<T = any> {
    */
   private clearTimeout(): void {
     if (this.timeoutId) {
-      // Only log in development mode
-      if (process.env.NODE_ENV === 'development') {
-        console.log(`[RESOLVABLE] Clearing timeout for messageId: ${this.messageId}`);
-      }
       clearTimeout(this.timeoutId);
       this.timeoutId = undefined;
     }
@@ -106,10 +88,6 @@ export class Resolvable<T = any> {
    * Clean up resources
    */
   destroy(): void {
-    // Only log in development mode
-    if (process.env.NODE_ENV === 'development') {
-      console.log(`[RESOLVABLE] Destroying resolvable for messageId: ${this.messageId}`);
-    }
     this.clearTimeout();
   }
 } 

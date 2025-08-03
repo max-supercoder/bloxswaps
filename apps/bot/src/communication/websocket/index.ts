@@ -5,7 +5,6 @@
 
 export * from './event-manager.js';
 export * from './game-session-manager.js';
-export * from './kick.js';
 export * from './manager.js';
 export * from './registry.js';
 

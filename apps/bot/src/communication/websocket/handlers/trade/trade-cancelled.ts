@@ -1,5 +1,7 @@
 import { TradeStatus } from '@bloxswaps/database';
+import { ServiceFactory } from '../../../../bot-management/socials/utils/service.factory.js';
 import { MESSAGE_TYPES } from '../../../../constants/messaging.constants.js';
+import { RobloxBlockQueueService } from '../../../../services/roblox-block-queue.service.js';
 import { TradeTimeoutService } from '../../../../services/trade-timeout.service.js';
 import { TradeCancelledMessage } from '../../schemas/index.js';
 import { BaseEventHandler, EventContext } from '../base-handler.js';
@@ -46,6 +48,41 @@ export class TradeCancelledHandler extends BaseEventHandler<TradeCancelledMessag
           tradeId: tradeState.tradeId,
           botId,
           userId: tradeState.userId
+        });
+      }
+
+      // Block user after trade cancellation/completion (unless they're an admin)
+      try {
+        const cookieManager = ServiceFactory.getInstance().getService('cookieManager');
+        const cookie = await cookieManager.getValidCookie(botId);
+
+        if (cookie) {
+          const wasBlocked = await RobloxBlockQueueService.getInstance().blockUser(
+            Number(tradeState.robloxUserId),
+            cookie.cookie,
+            botId,
+            { robloxUsername: tradeState.robloxUsername }
+          );
+
+          if (wasBlocked) {
+            this.log('info', `Successfully queued block for user after trade cancellation`, {
+              robloxUsername: tradeState.robloxUsername,
+              userId: tradeState.userId,
+            });
+          } else {
+            this.log('info', `Skipped blocking admin user after trade cancellation`, {
+              robloxUsername: tradeState.robloxUsername,
+              userId: tradeState.userId,
+            });
+          }
+        } else {
+          this.log('error', `No valid cookie found for bot ${botId}`);
+        }
+      } catch (error) {
+        this.log('error', `Failed to block user after trade cancellation`, {
+          robloxUsername: tradeState.robloxUsername,
+          userId: tradeState.userId,
+          error,
         });
       }
 

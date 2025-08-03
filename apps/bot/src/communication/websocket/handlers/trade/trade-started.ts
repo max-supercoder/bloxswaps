@@ -178,7 +178,7 @@ export class TradeStartedHandler extends BaseEventHandler<TradeStartedMessage> {
         .getUserInventory(botId, userTrade.user.robloxUsername)
         .then((response) => {
           if (response.success && response.data?.inventory) {
-            context.inventoryService.updateUserInventory(userTrade.user.id, response.data.inventory);
+            context.inventoryService.updateUserInventory(userTrade.user.robloxUserId, response.data.inventory);
           }
         })
         .catch((error) => {

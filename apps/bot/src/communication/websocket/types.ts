@@ -1,7 +1,6 @@
 import { BotWebSocket } from '../../types/connection.types.js';
 import { inventoryService } from '../services/inventory.js';
 import { tradeService } from '../services/trade.js';
-import { KickManager } from './kick.js';
 import { EventType, WebSocketMessage } from './schemas/index.js';
 
 export interface EventHandlerContext {
@@ -10,7 +9,6 @@ export interface EventHandlerContext {
   messageId?: string;
   tradeService: typeof tradeService;
   inventoryService: typeof inventoryService;
-  kickManager: KickManager;
 }
 
 // Generic event handler function with proper typing

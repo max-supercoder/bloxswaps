@@ -2,7 +2,6 @@ import { WebSocket, WebSocketServer } from 'ws';
 import { getBotManager } from '../../bot-management/core/bot.manager.js';
 import { BotWebSocket } from '../../types/connection.types.js';
 import { inventoryService, tradeService } from '../services/index.js';
-import { kickManager } from './kick.js';
 import { handlerRegistry } from './registry.js';
 import { WebSocketMessage } from './schemas/index.js';
 import { botCommunicationManager } from './utils/bot-communication-manager.js';
@@ -98,7 +97,6 @@ export class WSManager {
                     messageId: message.messageId,
                     tradeService,
                     inventoryService,
-                    kickManager
                 };
 
                 // Handle the event using the registry

@@ -12,7 +12,6 @@ import {
   TradeStartedHandler,
   TradeUpdatedHandler
 } from './handlers/trade/index.js';
-import { KickManager } from './kick.js';
 import { EventType, WebSocketMessage } from './schemas/index.js';
 
 /**
@@ -21,7 +20,6 @@ import { EventType, WebSocketMessage } from './schemas/index.js';
  */
 export class EventManager {
   private handlers = new Map<EventType, EventHandler>();
-  private kickManager = new KickManager();
 
   constructor() {
     this.registerHandlers();
@@ -61,7 +59,7 @@ export class EventManager {
   async handleEvent(
     eventType: EventType,
     message: WebSocketMessage,
-    context: Omit<EventContext, 'tradeService' | 'inventoryService' | 'userService' | 'gameSessionManager' | 'kickManager'>
+    context: Omit<EventContext, 'tradeService' | 'inventoryService' | 'userService' | 'gameSessionManager'>
   ): Promise<boolean> {
     const handler = this.handlers.get(eventType);
     
@@ -78,7 +76,6 @@ export class EventManager {
         inventoryService,
         userService,
         gameSessionManager,
-        kickManager: this.kickManager,
       };
 
       // Validate message if handler supports it

@@ -3,7 +3,6 @@ import { inventoryService } from '../../services/inventory.js';
 import { tradeService } from '../../services/trade.js';
 import { userService } from '../../services/user.js';
 import { gameSessionManager } from '../game-session-manager.js';
-import { KickManager } from '../kick.js';
 
 /**
  * Context provided to all event handlers
@@ -18,7 +17,6 @@ export interface EventContext {
   inventoryService: typeof inventoryService;
   userService: typeof userService;
   gameSessionManager: typeof gameSessionManager;
-  kickManager: KickManager;
 }
 
 /**

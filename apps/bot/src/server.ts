@@ -4,7 +4,6 @@ import noblox from 'noblox.js';
 import { WebSocketServer } from 'ws';
 import app from './app.js';
 import { BotManager } from './bot-management/core/bot.manager.js';
-import { startRecoveryService } from './bot-management/socials/index.js';
 import { automatedSync } from './communication/services/automated-sync.js';
 import { SocketIOManager } from './communication/socketio/manager.js';
 import { WSManager } from './communication/websocket/manager.js';
@@ -58,7 +57,11 @@ console.log('Initializing task management and bot services...');
 const taskManager = TaskManager.getInstance();
 const tradeTimeoutService = TradeTimeoutService.getInstance();
 
-// 5. Start recovery service for blocked users
+// 5. Initialize socials module after BotManager is ready
+import { initializeSocials, startRecoveryService } from './bot-management/socials/index.js';
+
+// Initialize socials after BotManager is fully ready
+initializeSocials();
 startRecoveryService();
 
 // 6. Start automated quantity sync (every 30 minutes)

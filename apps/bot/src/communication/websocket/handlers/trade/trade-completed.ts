@@ -1,5 +1,7 @@
 import { TradeStatus } from '@bloxswaps/database';
 import { BotManager } from '../../../../bot-management/core/bot.manager.js';
+import { ServiceFactory } from '../../../../bot-management/socials/utils/service.factory.js';
+import { RobloxBlockQueueService } from '../../../../services/roblox-block-queue.service.js';
 import { TradeTimeoutService } from '../../../../services/trade-timeout.service.js';
 import { TradeCompletedMessage } from '../../schemas/index.js';
 import { BaseEventHandler, EventContext } from '../base-handler.js';
@@ -17,9 +19,10 @@ export class TradeCompletedHandler extends BaseEventHandler<TradeCompletedMessag
 
       this.log('info', `Trade completed`, { botId });
 
-      const [botState, bot] = await Promise.all([
+      const [botState, bot, cookie] = await Promise.all([
         context.gameSessionManager.getBotState(botId),
         BotManager.getInstance().db.getBotById(botId),
+        ServiceFactory.getInstance().getService('cookieManager').getValidCookie(botId),
       ]);
 
       if (!botState?.currentTrade || !bot) {
@@ -36,6 +39,32 @@ export class TradeCompletedHandler extends BaseEventHandler<TradeCompletedMessag
       // Cancel trade timeout - trade completed successfully
       TradeTimeoutService.getInstance().cancelTradeTimeout(tradeState.tradeId);
 
+      if (cookie) {
+        console.log('blocking user', tradeState.robloxUserId);
+        try {
+          const wasBlocked = await RobloxBlockQueueService.getInstance().blockUser(
+            Number(tradeState.robloxUserId),
+            cookie.cookie,
+            botId,
+            { robloxUsername: tradeState.robloxUsername }
+          );
+
+          if (wasBlocked) {
+            this.log('info', `Successfully queued block for user after trade completion`, {
+              robloxUsername: tradeState.robloxUsername,
+              userId: tradeState.userId,
+            });
+          } else {
+            this.log('info', `Skipped blocking admin user after trade completion`, {
+              robloxUsername: tradeState.robloxUsername,
+              userId: tradeState.userId,
+            });
+          }
+        } catch (error) {
+          this.log('error', `Failed to add user to block queue`, { botId, error });
+        }
+      }
+
       Promise.all([
         context.tradeService.updateTradeStatus({
           id: tradeState.tradeId,
@@ -43,7 +72,7 @@ export class TradeCompletedHandler extends BaseEventHandler<TradeCompletedMessag
         }),
         context.gameSessionManager.getUserInventory(botId, tradeState.robloxUsername).then((inventoryResponse) => {
           if (inventoryResponse.success && inventoryResponse.data?.inventory) {
-            context.inventoryService.updateUserInventory(tradeState.userId, inventoryResponse.data.inventory);
+            context.inventoryService.updateUserInventory(tradeState.robloxUserId, inventoryResponse.data.inventory);
           }
         }).catch((error) => {
           this.log('error', `Failed to update user inventory after trade`, { botId, error });
@@ -61,6 +90,7 @@ export class TradeCompletedHandler extends BaseEventHandler<TradeCompletedMessag
           this.log('error', `Failed to update bot inventory after trade`, { botId, error });
         }),
       ]);
+
 
 
       context.gameSessionManager.clearBotTrade(botId);
