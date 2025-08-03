@@ -186,7 +186,7 @@ export class BotManager {
         if (this.reconnecting.has(bot.id)) continue;
 
         // Try to reconnect
-        // this.tryReconnect(bot.id);
+        this.tryReconnect(bot.id);
       }
     } catch (error) {
       console.error('Error checking bots:', error);
