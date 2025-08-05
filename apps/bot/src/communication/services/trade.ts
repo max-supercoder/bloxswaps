@@ -40,6 +40,9 @@ const PROGRESS_GOALS = [
   { amount: 1000, reward: 50 },
 ];
 
+// Affiliate calculation constants
+const AFFILIATE_COMMISSION_RATE = 0.1; // 10% of profit goes to affiliate
+
 // Add a per-trade mutex to prevent concurrent updateTradeStatus calls
 const tradeStatusLocks = new Map<string, Promise<void>>();
 
@@ -321,28 +324,42 @@ export const tradeService = {
     );
 
     try {
-      // Only calculate affiliates if user received items (given value > 0)
-      if (!trade.user.appliedAffiliateCode || givenItemsValue.isZero()) {
+      // Only calculate affiliates if trade is profitable for platform
+      const isUnprofitableTrade = receivedItemsValue.greaterThan(0) && receivedItemsValue.greaterThan(givenItemsValue);
+
+      if (!trade.user.appliedAffiliateCode || givenItemsValue.isZero() || isUnprofitableTrade) {
+        let reason = 'Unknown';
+        if (!trade.user.appliedAffiliateCode) {
+          reason = 'No affiliate code applied';
+        } else if (givenItemsValue.isZero()) {
+          reason = 'No items given (zero value)';
+        } else if (isUnprofitableTrade) {
+          reason = 'Trade unprofitable for platform';
+        }
+
         console.log(
           `[handleAffiliateCalculations] Skipping affiliate calculations for trade ${trade.id}:`,
           {
-            reason: !trade.user.appliedAffiliateCode
-              ? 'No affiliate code applied'
-              : 'No items given (zero value)',
+            reason,
             hasAffiliateCode: !!trade.user.appliedAffiliateCode,
             givenItemsValue: givenItemsValue.toString(),
+            receivedItemsValue: receivedItemsValue.toString(),
             tradeId: trade.id,
           }
         );
         return;
       }
 
-      // Calculate trade profit that we made - if the trade is item-value negative (because they paid with site balance),
-      // then we don't want to give the affiliate any profit. Affiliate profit is only given from trades in which
-      // our profit is generated from the user giving us items.
-      const profitBase = Decimal.max(receivedItemsValue.minus(givenItemsValue), new Decimal(0));
+      let profitBase: Decimal;
+      if (receivedItemsValue.isZero()) {
+        // Sell-to-site: affiliate gets percentage of full transaction value
+        profitBase = givenItemsValue;
+      } else {
+        // Item-for-item trade: affiliate gets percentage of platform's profit
+        profitBase = givenItemsValue.minus(receivedItemsValue);
+      }
       // Calculate the profit to give to the user
-      const affiliateProfit = profitBase.times(0.1).toDecimalPlaces(2, Decimal.ROUND_HALF_UP);
+      const affiliateProfit = profitBase.times(AFFILIATE_COMMISSION_RATE).toDecimalPlaces(2, Decimal.ROUND_HALF_UP);
 
       console.log(
         `[handleAffiliateCalculations] Calculated affiliate values for trade ${trade.id}:`,
