@@ -337,18 +337,19 @@ export const tradeService = {
         return;
       }
 
-      // Calculate trade give value (what the user gave to us)
-      const tradeGiveValue = givenItemsValue;
-      const tradeReceiveValue = receivedItemsValue;
-      const profitBase = tradeReceiveValue.minus(tradeGiveValue).abs();
-      const affiliateProfit = profitBase.times(0.1);
+      // Calculate trade profit that we made - if the trade is item-value negative (because they paid with site balance),
+      // then we don't want to give the affiliate any profit. Affiliate profit is only given from trades in which
+      // our profit is generated from the user giving us items.
+      const profitBase = Decimal.max(receivedItemsValue.minus(givenItemsValue), new Decimal(0));
+      // Calculate the profit to give to the user
+      const affiliateProfit = profitBase.times(0.1).toDecimalPlaces(2, Decimal.ROUND_HALF_UP);
 
       console.log(
         `[handleAffiliateCalculations] Calculated affiliate values for trade ${trade.id}:`,
         {
           tradeId: trade.id,
-          tradeGiveValue: tradeGiveValue.toString(),
-          tradeReceiveValue: tradeReceiveValue.toString(),
+          tradeGiveValue: givenItemsValue.toString(),
+          receivedItemsValue: receivedItemsValue.toString(),
           profitBase: profitBase.toString(),
           affiliateProfit: affiliateProfit.toString(),
           affiliateCodeId: trade.user.appliedAffiliateCode.id,
@@ -360,7 +361,7 @@ export const tradeService = {
           affiliateCodeId: trade.user.appliedAffiliateCode.id,
           tradeId: trade.id,
           userId: trade.userId,
-          tradeGiveValue: tradeGiveValue,
+          givenItemsValue: givenItemsValue,
           affiliateProfit: affiliateProfit,
         },
       });
