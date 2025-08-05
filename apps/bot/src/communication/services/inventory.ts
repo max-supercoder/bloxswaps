@@ -1,4 +1,4 @@
-import { ItemDetails, prisma } from '@bloxswaps/database';
+import { ItemDetails, prisma, Prisma } from '@bloxswaps/database';
 import { z } from 'zod';
 import { getAssetThumbnails } from '../../bot-management/socials/index.js';
 import { BotInventorySchema, ItemDetailsSchema } from '../../schemas/index.js';
@@ -222,7 +222,7 @@ export const inventoryService = {
    * @param itemsToUpdate Array of objects containing itemDetailsId and quantity
    * @param isDecrease If true, decrease quantities; if false, increase quantities
    */
-  updateItemAvailability: async (tx: any, itemsToUpdate: Array<{ itemDetailsId: string, quantity: number }>, isDecrease: boolean) => {
+  updateItemAvailability: async (tx: Prisma.TransactionClient, itemsToUpdate: Array<{ itemDetailsId: string, quantity: number }>, isDecrease: boolean) => {
 
     try {
       // Group items by itemDetailsId and sum their quantities
@@ -264,7 +264,7 @@ export const inventoryService = {
    * @param userId User ID
    * @returns Boolean indicating if user has a recent request
    */
-  recentInventoryRequest: async (robloxUserId: string) : Promise<{ recentRequestId?: string, hasPendingRequest: boolean }> => {
+  recentInventoryRequest: async (robloxUserId: string): Promise<{ recentRequestId?: string, hasPendingRequest: boolean }> => {
     try {
       const recentRequest = await prisma.inventoryRequest.findFirst({
         where: { user: { robloxUserId }, completedAt: null },
@@ -413,10 +413,10 @@ export const inventoryService = {
 
       if (allAffectedItemIds.length > 0) {
         console.log(`Updating quantities for ${allAffectedItemIds.length} affected items`);
-        
+
         // Use the centralized quantity calculator to update all affected items
         await quantityCalculator.updateMultipleItemQuantities(allAffectedItemIds);
-        
+
         console.log('Quantity update completed for all affected items');
       }
 
@@ -445,7 +445,7 @@ export const inventoryService = {
       });
 
       const inventoryDict: Record<string, number> = {};
-      
+
       for (const item of botInventory) {
         inventoryDict[item.itemDetails.inGameName] = item.quantity;
       }
@@ -477,7 +477,7 @@ export const inventoryService = {
 
       // Convert to dictionary format: { itemName: { quantity: number } }
       const inventoryDict: Record<string, number> = {};
-      
+
       for (const item of userInventory) {
         inventoryDict[item.itemDetails.inGameName] = item.quantity;
       }

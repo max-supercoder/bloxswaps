@@ -1,4 +1,4 @@
-import { prisma, Prisma, TradeRole, TradeStatus } from '@bloxswaps/database';
+import { prisma, Prisma, PrismaClient, TradeRole, TradeStatus } from '@bloxswaps/database';
 import { Decimal } from 'decimal.js';
 import { TradeItems } from '../../types/structure.types.js';
 import { GameTradeItem } from '../websocket/game-session-manager.js';
@@ -303,8 +303,8 @@ export const tradeService = {
    * Handle affiliate calculations when a trade is completed
    */
   handleAffiliateCalculations: async (
-    tx: any,
-    trade: any,
+    tx: Prisma.TransactionClient,
+    trade: TradeWithAllRelations,
     givenItemsValue: Decimal,
     receivedItemsValue: Decimal
   ) => {
@@ -361,7 +361,7 @@ export const tradeService = {
           affiliateCodeId: trade.user.appliedAffiliateCode.id,
           tradeId: trade.id,
           userId: trade.userId,
-          givenItemsValue: givenItemsValue,
+          tradeGiveValue: givenItemsValue,
           affiliateProfit: affiliateProfit,
         },
       });
