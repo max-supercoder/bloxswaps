@@ -26,11 +26,11 @@ export class TradeAcceptRequestedHandler extends BaseEventHandler<TradeAcceptReq
       // First, check if the trade is still active in the database
       const dbTrade = await context.tradeService.getTradeById(tradeState.tradeId, true);
       if (!dbTrade) {
-        this.log('warn', `Trade no longer active in database`, { 
-          botId, 
-          tradeId: tradeState.tradeId 
+        this.log('warn', `Trade no longer active in database`, {
+          botId,
+          tradeId: tradeState.tradeId
         });
-        
+
         // Trade was cancelled/completed, decline it in game session
         await context.gameSessionManager.declineTrade(botId);
         await context.gameSessionManager.sendUserMessage(
@@ -52,8 +52,8 @@ export class TradeAcceptRequestedHandler extends BaseEventHandler<TradeAcceptReq
       });
 
       if (!hasAllItems) {
-        this.log('warn', `User missing required items`, { 
-          botId, 
+        this.log('warn', `User missing required items`, {
+          botId,
           tradeId: tradeState.tradeId,
           expectedItems: expectedItems.length,
           userItems: userItems.length
@@ -61,7 +61,7 @@ export class TradeAcceptRequestedHandler extends BaseEventHandler<TradeAcceptReq
 
         await context.gameSessionManager.sendUserMessage(
           botId,
-          MESSAGE_TYPES.MISSING_ITEMS,
+          MESSAGE_TYPES.EXTRA_ITEMS,
           tradeState.robloxUsername,
           'Please add the correct items to the trade.'
         );
@@ -70,7 +70,7 @@ export class TradeAcceptRequestedHandler extends BaseEventHandler<TradeAcceptReq
 
       // Accept the trade
       await context.gameSessionManager.acceptTrade(botId);
-      
+
 
     } catch (error) {
       await this.handleError(error, context);
