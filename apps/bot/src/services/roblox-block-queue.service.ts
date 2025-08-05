@@ -53,7 +53,7 @@ export class RobloxBlockQueueService {
     try {
       // Check if user is an admin before blocking
       const isAdmin = await userService.isAdmin(userId.toString());
-      
+
       if (isAdmin) {
         console.log(`[RobloxBlockQueue] Skipping block for admin user`, {
           userId,
@@ -150,11 +150,20 @@ export class RobloxBlockQueueService {
           this.blockRequestCount++;
           console.log(`[RobloxBlockQueue] Successfully blocked user ${request.userId} (${this.blockRequestCount}/${rateLimit})`);
         } else {
-          await noblox.unblock(request.userId, 'apis.roblox.com', {
+          // Check if user is actually blocked before attempting to unblock
+          const isBlocked = await noblox.isBlocked(request.userId, 'apis.roblox.com', {
             session: request.cookie,
           });
-          this.unblockRequestCount++;
-          console.log(`[RobloxBlockQueue] Successfully unblocked user ${request.userId} (${this.unblockRequestCount}/${rateLimit})`);
+
+          if (isBlocked) {
+            await noblox.unblock(request.userId, 'apis.roblox.com', {
+              session: request.cookie,
+            });
+            this.unblockRequestCount++;
+            console.log(`[RobloxBlockQueue] Successfully unblocked user ${request.userId} (${this.unblockRequestCount}/${rateLimit})`);
+          } else {
+            console.log(`[RobloxBlockQueue] User ${request.userId} is already unblocked, skipping unblock request`);
+          }
         }
       } catch (error) {
         console.error(`[RobloxBlockQueue] Failed to ${type} user ${request.userId}:`, error);
