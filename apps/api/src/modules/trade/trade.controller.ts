@@ -23,7 +23,7 @@ export class TradeController {
     @Body(new ValidationPipe()) args: CreateTradeDto,
     @Session() session: AuthenticatedSession
   ): Promise<TradeBotResponseDto> {
-    return await this.tradeService.createTrade(args, session.user.id);
+    return await this.tradeService.createTrade(args, session.user.id, session.user.roles);
   }
 
   @Delete()

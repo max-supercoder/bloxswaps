@@ -1,6 +1,15 @@
 import { PrismaService } from '../prisma/prisma.service';
 import { CreateTradeDto, TradeBotResponseDto, TradeItemRequestDto } from '@bloxswaps/dto';
-import { Bot, ItemDetails, Prisma, Trade, TradeRole, TradeStatus, User } from '@bloxswaps/database';
+import {
+  Bot,
+  ItemDetails,
+  Prisma,
+  Role,
+  Trade,
+  TradeRole,
+  TradeStatus,
+  User,
+} from '@bloxswaps/database';
 import {
   BadRequestException,
   Injectable,
@@ -201,9 +210,9 @@ export class TradeService {
     return !!trade;
   }
 
-  async createTrade(args: CreateTradeDto, userId: User['id']) {
+  async createTrade(args: CreateTradeDto, userId: User['id'], userRoles: User['roles'] = []) {
     // Check that trading has not been de-activated
-    if (!(await this.settingsService.get('trade.active')))
+    if (!(await this.settingsService.get('trade.active')) && !userRoles.includes(Role.ADMIN))
       throw new ServiceUnavailableException(
         'Trading is currently unavailable. Please try again later.'
       );
