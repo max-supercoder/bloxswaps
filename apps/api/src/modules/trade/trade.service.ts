@@ -212,7 +212,7 @@ export class TradeService {
 
   async createTrade(args: CreateTradeDto, userId: User['id'], userRoles: User['roles'] = []) {
     // Check that trading has not been de-activated
-    if (!(await this.settingsService.get('trade.active')) && !userRoles.includes(Role.ADMIN))
+    if (!userRoles.includes(Role.ADMIN) && !(await this.settingsService.get('trade.active')))
       throw new ServiceUnavailableException(
         'Trading is currently unavailable. Please try again later.'
       );
