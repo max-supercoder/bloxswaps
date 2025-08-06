@@ -202,12 +202,18 @@ export const tradeService = {
           // Get user and calculate balance changes
           const user = trade.user;
 
-          // Calculate profit per item as (sellPrice - buyPrice) * quantity for given items only
+          // Calculate profit per item as (marketPrice - buyPrice) * quantity for given items only
           const totalProfit =
             giveItems?.reduce((total, item) => {
               const buyPrice = new Decimal(item.price.buyPrice);
               const sellPrice = new Decimal(item.price.sellPrice);
-              const profit = sellPrice.minus(buyPrice).times(item.quantity);
+              const marketPrice = new Decimal(item.price.marketPrice);
+              let profit = marketPrice.minus(buyPrice).times(item.quantity);
+              if (profit.isNegative()) {
+                // (buyPrice + sellPrice) / 2
+                const averagePrice = buyPrice.plus(sellPrice).div(2);
+                profit = averagePrice.minus(buyPrice).times(item.quantity);
+              }
               return total.plus(profit);
             }, new Decimal(0)) || new Decimal(0);
 
