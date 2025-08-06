@@ -1,4 +1,4 @@
-import { prisma, Prisma, PrismaClient, TradeRole, TradeStatus } from '@bloxswaps/database';
+import { prisma, Prisma, TradeRole, TradeStatus } from '@bloxswaps/database';
 import { Decimal } from 'decimal.js';
 import { TradeItems } from '../../types/structure.types.js';
 import { GameTradeItem } from '../websocket/game-session-manager.js';
@@ -202,6 +202,15 @@ export const tradeService = {
           // Get user and calculate balance changes
           const user = trade.user;
 
+          // Calculate profit per item as (sellPrice - buyPrice) * quantity for given items only
+          const totalProfit =
+            giveItems?.reduce((total, item) => {
+              const buyPrice = new Decimal(item.price.buyPrice);
+              const sellPrice = new Decimal(item.price.sellPrice);
+              const profit = sellPrice.minus(buyPrice).times(item.quantity);
+              return total.plus(profit);
+            }, new Decimal(0)) || new Decimal(0);
+
           const givenItemsValue =
             giveItems?.reduce((total, item) => {
               const itemValue = new Decimal(item.price.buyPrice).times(item.quantity);
@@ -258,8 +267,8 @@ export const tradeService = {
           await tradeService.handleAffiliateCalculations(
             tx,
             trade,
-            givenItemsValue,
-            receivedItemsValue
+            totalProfit,
+            givenItemsValue
           );
 
           if (siteStatus === TradeStatus.CANCELLED) {
@@ -308,66 +317,44 @@ export const tradeService = {
   handleAffiliateCalculations: async (
     tx: Prisma.TransactionClient,
     trade: TradeWithAllRelations,
-    givenItemsValue: Decimal,
-    receivedItemsValue: Decimal
+    totalProfit: Decimal,
+    givenItemsValue: Decimal
   ) => {
     console.log(
       `[handleAffiliateCalculations] Starting affiliate calculations for trade ${trade.id}`,
       {
         tradeId: trade.id,
         userId: trade.userId,
+        totalProfit: totalProfit.toString(),
         givenItemsValue: givenItemsValue.toString(),
-        receivedItemsValue: receivedItemsValue.toString(),
         hasAffiliateCode: !!trade.user.appliedAffiliateCode,
         affiliateCodeId: trade.user.appliedAffiliateCode?.id || null,
       }
     );
 
     try {
-      // Only calculate affiliates if trade is profitable for platform
-      const isUnprofitableTrade = receivedItemsValue.greaterThan(0) && receivedItemsValue.greaterThan(givenItemsValue);
-
-      if (!trade.user.appliedAffiliateCode || givenItemsValue.isZero() || isUnprofitableTrade) {
-        let reason = 'Unknown';
-        if (!trade.user.appliedAffiliateCode) {
-          reason = 'No affiliate code applied';
-        } else if (givenItemsValue.isZero()) {
-          reason = 'No items given (zero value)';
-        } else if (isUnprofitableTrade) {
-          reason = 'Trade unprofitable for platform';
-        }
-
+      // Only calculate affiliates if user has an affiliate code and given value > 0
+      if (!trade.user.appliedAffiliateCode) {
         console.log(
           `[handleAffiliateCalculations] Skipping affiliate calculations for trade ${trade.id}:`,
           {
-            reason,
+            reason: 'No affiliate code applied',
             hasAffiliateCode: !!trade.user.appliedAffiliateCode,
-            givenItemsValue: givenItemsValue.toString(),
-            receivedItemsValue: receivedItemsValue.toString(),
             tradeId: trade.id,
           }
         );
         return;
       }
 
-      let profitBase: Decimal;
-      if (receivedItemsValue.isZero()) {
-        // Sell-to-site: affiliate gets percentage of full transaction value
-        profitBase = givenItemsValue;
-      } else {
-        // Item-for-item trade: affiliate gets percentage of platform's profit
-        profitBase = givenItemsValue.minus(receivedItemsValue);
-      }
-      // Calculate the profit to give to the user
-      const affiliateProfit = profitBase.times(AFFILIATE_COMMISSION_RATE).toDecimalPlaces(2, Decimal.ROUND_HALF_UP);
+      // Calculate affiliate profit as percentage of total profit from given items
+      const affiliateProfit = totalProfit.times(AFFILIATE_COMMISSION_RATE).toDecimalPlaces(2, Decimal.ROUND_HALF_UP);
 
       console.log(
         `[handleAffiliateCalculations] Calculated affiliate values for trade ${trade.id}:`,
         {
           tradeId: trade.id,
           tradeGiveValue: givenItemsValue.toString(),
-          receivedItemsValue: receivedItemsValue.toString(),
-          profitBase: profitBase.toString(),
+          totalProfit: totalProfit.toString(),
           affiliateProfit: affiliateProfit.toString(),
           affiliateCodeId: trade.user.appliedAffiliateCode.id,
         }
@@ -401,7 +388,7 @@ export const tradeService = {
           tradeId: trade.id,
           userId: trade.userId,
           givenItemsValue: givenItemsValue.toString(),
-          receivedItemsValue: receivedItemsValue.toString(),
+          totalProfit: totalProfit.toString(),
         }
       );
       // Don't throw error to prevent trade completion from failing
