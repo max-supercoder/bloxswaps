@@ -1,7 +1,9 @@
+import { BotManager } from '../../../../bot-management/index.js';
 import { ServiceFactory } from '../../../../bot-management/socials/utils/service.factory.js';
 import { MESSAGE_TYPES } from '../../../../constants/messaging.constants.js';
 import { RobloxBlockQueueService } from '../../../../services/roblox-block-queue.service.js';
 import { PlayerJoinedMessage } from '../../schemas/index.js';
+import { isImpersonator } from '../../utils/impersonation-detection.js';
 import { BaseEventHandler, EventContext } from '../base-handler.js';
 
 /**
@@ -16,17 +18,11 @@ export class PlayerJoinedHandler extends BaseEventHandler<PlayerJoinedMessage> {
 
       this.log('info', `Player joined`, { botId, displayName, username, playerId });
 
-
       // Check if this player is a registered user
       const user = await context.userService.getUser(playerId.toString());
       const cookie = await ServiceFactory.getInstance()
         .getService('cookieManager')
         .getValidCookie(botId);
-
-      if (!user) {
-        this.log('info', `Player not found in database`, { username, playerId });
-        return;
-      }
 
       this.log('info', `Found registered user`, {
         displayName,
@@ -44,11 +40,17 @@ export class PlayerJoinedHandler extends BaseEventHandler<PlayerJoinedMessage> {
         user.robloxUserId
       );
 
-      // If user has no active trade and no inventory request, block them (unless they're an admin)
-      if (!userTrade && !recentRequestId) {
+      const isLikelyImpersonator = isImpersonator(username) || isImpersonator(displayName);
+
+      const isBot = await BotManager.getInstance().db.getBotById(playerId.toString());
+
+      // If user has no active trade and no inventory request, block them (unless they're an admin or a bot)
+      if (((!userTrade && !recentRequestId) || isLikelyImpersonator || !user) && !isBot) {
         this.log('info', `Checking if user should be blocked`, {
-          robloxUsername: user.robloxUsername,
+          robloxUsername: username,
+          displayName,
           playerId,
+          isLikelyImpersonator,
         });
 
         try {
@@ -61,17 +63,17 @@ export class PlayerJoinedHandler extends BaseEventHandler<PlayerJoinedMessage> {
               playerId,
               cookie.cookie,
               botId,
-              { robloxUsername: user.robloxUsername }
+              { robloxUsername: username }
             );
 
             if (wasBlocked) {
               this.log('info', `Successfully queued block for user`, {
-                robloxUsername: user.robloxUsername,
+                robloxUsername: username,
                 playerId,
               });
             } else {
               this.log('info', `Skipped blocking admin user`, {
-                robloxUsername: user.robloxUsername,
+                robloxUsername: username,
                 playerId,
               });
             }
@@ -80,7 +82,7 @@ export class PlayerJoinedHandler extends BaseEventHandler<PlayerJoinedMessage> {
           }
         } catch (error) {
           this.log('error', `Failed to block user`, {
-            robloxUsername: user.robloxUsername,
+            robloxUsername: username,
             playerId,
             error,
           });
@@ -93,7 +95,7 @@ export class PlayerJoinedHandler extends BaseEventHandler<PlayerJoinedMessage> {
         context.gameSessionManager.sendUserMessage(
           botId,
           MESSAGE_TYPES.TRADE_REQUEST,
-          user.robloxUsername,
+          username,
           userTrade.id
         );
       }
