@@ -10,7 +10,6 @@ import { BotManager } from '../core/bot.manager.js';
 
 // Import types and constants
 import { SOCIALS_CONFIG } from './constants/index.js';
-import type { BlockedUserInfo, RecoveryServiceStatus } from './types/index.js';
 
 // Import utilities
 import { ServiceFactory } from './utils/index.js';
@@ -330,37 +329,6 @@ function initializeSocials(): void {
     });
 }
 
-// Wrapper functions for UserBlockingService
-const addPermanentlyBlockedUser = (robloxUserId: string, robloxUsername?: string): void =>
-  getServices().userBlockingService.addPermanentlyBlockedUser(robloxUserId, robloxUsername);
-
-const removePermanentlyBlockedUser = (robloxUserId: string): void =>
-  getServices().userBlockingService.removePermanentlyBlockedUser(robloxUserId);
-
-const isPermanentlyBlocked = (robloxUserId: string): boolean =>
-  getServices().userBlockingService.isPermanentlyBlocked(robloxUserId);
-
-const getPendingUnblocks = (): BlockedUserInfo[] =>
-  getServices().userBlockingService.getPendingUnblocks();
-
-const getPermanentlyBlockedUsers = (): string[] =>
-  getServices().userBlockingService.getPermanentlyBlockedUsers();
-
-const manualRetryUnblock = (robloxUserId: string, botId: string): Promise<boolean> =>
-  getServices().userBlockingService.manualRetryUnblock(robloxUserId, botId);
-
-const forceUnblockUser = (robloxUserId: string, botId?: string): void =>
-  getServices().userBlockingService.forceUnblockUser(robloxUserId, botId);
-
-const startRecoveryService = (): void =>
-  getServices().userBlockingService.startRecoveryService();
-
-const stopRecoveryService = (): void =>
-  getServices().userBlockingService.stopRecoveryService();
-
-const getRecoveryServiceStatus = (): RecoveryServiceStatus =>
-  getServices().userBlockingService.getRecoveryServiceStatus();
-
 /**
  * Public API exports for the socials module
  * All functions are production-ready with proper error handling and logging
@@ -368,23 +336,14 @@ const getRecoveryServiceStatus = (): RecoveryServiceStatus =>
 export {
 
   // User blocking/unblocking
-  addPermanentlyBlockedUser,
   // Friend management
-  cleanFriends, forceUnblockUser,
+  cleanFriends,
   // Utility functions
   getAssetThumbnails,
   getLobbyOwners,
-  // Recovery and monitoring
-  getPendingUnblocks,
-  getPermanentlyBlockedUsers,
-  getRecoveryServiceStatus,
   // Core functionality
-  initializeSocials, isPermanentlyBlocked,
+  initializeSocials,
   // Game operations
-  kickPlayer, manualRetryUnblock, removePermanentlyBlockedUser, sendFriendRequest, startRecoveryService,
-  stopRecoveryService,
-  // Types (for external use)
-  type BlockedUserInfo,
-  type RecoveryServiceStatus
+  sendFriendRequest
 };
 

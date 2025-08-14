@@ -7,7 +7,8 @@ local Players = game:GetService("Players")
 Players.PlayerAdded:Connect(function(player: Player)
 	print("[PLAYER_EVENTS] Player added:", player.Name)
 	getgenv().WebSocketModule.sendWSMessage("player_joined", {
-		playerName = player.Name,
+		displayName = player.DisplayName,
+		username = player.Name,
 		playerId = player.UserId,
 	})
 end)
@@ -15,12 +16,14 @@ end)
 Players.PlayerRemoving:Connect(function(player: Player)
 	print("[PLAYER_EVENTS] Player removing:", player.Name)
 	getgenv().WebSocketModule.sendWSMessage("player_left", {
-		playerName = player.Name,
+		displayName = player.DisplayName,
+		username = player.Name,
 		playerId = player.UserId,
 	})
 end)
 
 type PlayerData = {
+	displayName: string,
 	username: string,
 	userId: number,
 	isLoaded: boolean,
@@ -32,6 +35,7 @@ local function getAllPlayers()
 	local players = {}
 	for _, player in ipairs(Players:GetPlayers()) do
 		table.insert(players, {
+			displayName = player.DisplayName,
 			username = player.Name,
 			userId = player.UserId,
 			isLoaded = player:GetAttribute("ClientLoaded") == true,
