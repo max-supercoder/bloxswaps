@@ -67,30 +67,33 @@ async function cleanFriends(): Promise<void> {
     const lobbyOwners = await getLobbyOwners();
 
     await getServices().concurrencyManager.processBatch(lobbyOwners, async (owner) => {
-      const success = await getServices().cookieManager.executeWithCookieRetry(owner.id, async (cookie) => {
-        const friends = await noblox.getFriends(Number(owner.id), undefined, {
-          session: cookie.cookie,
-        });
+      const success = await getServices().cookieManager.executeWithCookieRetry(
+        owner.id,
+        async (cookie) => {
+          const friends = await noblox.getFriends(Number(owner.id), undefined, {
+            session: cookie.cookie,
+          });
 
-        if (!friends.data || friends.data.length === 0) {
+          if (!friends.data || friends.data.length === 0) {
+            return true;
+          }
+
+          for (const friend of friends.data) {
+            try {
+              await noblox.removeFriend(friend.id, undefined, { session: cookie.cookie });
+            } catch (error) {
+              await getServices().errorService.logError(
+                error,
+                { operation: 'Remove Friend', botId: owner.id, friendId: friend.id },
+                'low',
+                false
+              );
+            }
+          }
+
           return true;
         }
-
-        for (const friend of friends.data) {
-          try {
-            await noblox.removeFriend(friend.id, undefined, { session: cookie.cookie });
-          } catch (error) {
-            await getServices().errorService.logError(
-              error,
-              { operation: 'Remove Friend', botId: owner.id, friendId: friend.id },
-              'low',
-              false
-            );
-          }
-        }
-
-        return true;
-      });
+      );
 
       if (!success) {
         await getServices().errorService.logError(
@@ -101,12 +104,35 @@ async function cleanFriends(): Promise<void> {
       }
     });
   } catch (error) {
-    await getServices().errorService.logError(
-      error,
-      { operation: 'Friend Cleanup Batch' },
-      'high'
-    );
+    await getServices().errorService.logError(error, { operation: 'Friend Cleanup Batch' }, 'high');
   }
+}
+
+/**
+ * Clear the blocklist
+ */
+async function clearBlocklist(botId: string): Promise<void> {
+  await getServices().cookieManager.executeWithCookieRetry(botId, async (cookie) => {
+    const { blockedUserIds } = await noblox.getBlockedUsers(50, undefined, {
+      session: cookie.cookie,
+    });
+
+    if (blockedUserIds.length === 0) {
+      return;
+    }
+
+    for (const userId of blockedUserIds) {
+      try {
+        await noblox.unblock(userId, 'apis.roblox.com', { session: cookie.cookie });
+      } catch (error) {
+        await getServices().errorService.logError(
+          error,
+          { operation: 'Unblock User', botId, userId: userId.toString() },
+          'low'
+        );
+      }
+    }
+  });
 }
 
 /**
@@ -141,30 +167,33 @@ async function checkBotInLobby(owner: Bot): Promise<void> {
     return;
   }
 
-  const result = await getServices().cookieManager.executeWithCookieRetry(owner.id, async (cookie) => {
-    const isBotInLobby = await getServices().httpService.isBotInLobby(
-      owner.placeId!,
-      owner.id,
-      cookie.cookie
-    );
-
-    if (!isBotInLobby) {
-      await getServices().errorService.logError(
-        new Error('Bot not found in lobby'),
-        { operation: 'Lobby Check', botId: owner.id, placeId: owner.placeId },
-        'high'
+  const result = await getServices().cookieManager.executeWithCookieRetry(
+    owner.id,
+    async (cookie) => {
+      const isBotInLobby = await getServices().httpService.isBotInLobby(
+        owner.placeId!,
+        owner.id,
+        cookie.cookie
       );
 
-      await getServices().notificationService.sendAlertNotification(
-        `Lobby Check: Bot ${owner.id} NOT found in the lobby for game ${owner.placeId}! Initiating reconnect or requires check.`
-      );
+      if (!isBotInLobby) {
+        await getServices().errorService.logError(
+          new Error('Bot not found in lobby'),
+          { operation: 'Lobby Check', botId: owner.id, placeId: owner.placeId },
+          'high'
+        );
 
-      // Import BotManager here to avoid circular dependency
-      BotManager.getInstance().handleDisconnection(owner.id);
+        await getServices().notificationService.sendAlertNotification(
+          `Lobby Check: Bot ${owner.id} NOT found in the lobby for game ${owner.placeId}! Initiating reconnect or requires check.`
+        );
+
+        // Import BotManager here to avoid circular dependency
+        BotManager.getInstance().handleDisconnection(owner.id);
+      }
+
+      return true;
     }
-
-    return true;
-  });
+  );
 
   if (!result) {
     await getServices().errorService.logError(
@@ -222,48 +251,57 @@ async function sendFriendRequest(botId: string, targetUserId: string): Promise<b
  */
 async function kickPlayer(botId: string, targetUserId: string): Promise<boolean> {
   const result = await getServices().cookieManager.executeWithCookieRetry(botId, async (cookie) => {
-    const kickResult = await noblox.kickPlayer(Number(targetUserId), 'apis.roblox.com', { session: cookie.cookie });
+    const kickResult = await noblox.kickPlayer(Number(targetUserId), 'apis.roblox.com', {
+      session: cookie.cookie,
+    });
     return kickResult;
   });
 
   // If result is null, it means the unblock part of the kick operation failed
   if (result === null) {
-    console.log(`Kick operation failed for user ${targetUserId} on bot ${botId} - unblock failed, initiating retry`);
+    console.log(
+      `Kick operation failed for user ${targetUserId} on bot ${botId} - unblock failed, initiating retry`
+    );
 
     // Retry the unblock operation until it succeeds
     let success: boolean | null = null;
     let attempts = 0;
     while (!success && attempts < 15) {
-
       try {
-        success = await getServices().cookieManager.executeWithCookieRetry(botId, async (cookie) => {
-          const userId = Number(targetUserId);
-          const session = { session: cookie.cookie };
-          await noblox.unblock(userId, 'apis.roblox.com', session);
-          return true;
-        });
+        success = await getServices().cookieManager.executeWithCookieRetry(
+          botId,
+          async (cookie) => {
+            const userId = Number(targetUserId);
+            const session = { session: cookie.cookie };
+            await noblox.unblock(userId, 'apis.roblox.com', session);
+            return true;
+          }
+        );
 
         if (!success) {
           attempts++;
           // Add a small delay before retrying to avoid overwhelming the system
-          await new Promise(resolve => setTimeout(resolve, 1000));
+          await new Promise((resolve) => setTimeout(resolve, 1000));
         }
       } catch (error) {
         // if the error is a 400 error, that means the user is already unblocked
-        
+
         if (error instanceof Error && error.message.includes('400 4')) {
-          // other way of doing this using noblox.isBlocked 
+          // other way of doing this using noblox.isBlocked
           success = true;
           break;
         }
 
         // check if the user is blocked
-        const isBlocked = await getServices().cookieManager.executeWithCookieRetry(botId, async (cookie) => {
-          const userId = Number(targetUserId);
-          const session = { session: cookie.cookie };
-          const isBlocked = await noblox.isBlocked(userId, 'apis.roblox.com', session);
-          return isBlocked;
-        });
+        const isBlocked = await getServices().cookieManager.executeWithCookieRetry(
+          botId,
+          async (cookie) => {
+            const userId = Number(targetUserId);
+            const session = { session: cookie.cookie };
+            const isBlocked = await noblox.isBlocked(userId, 'apis.roblox.com', session);
+            return isBlocked;
+          }
+        );
 
         // if the user is not blocked, that means the unblock operation has failed
         if (!isBlocked) {
@@ -271,14 +309,16 @@ async function kickPlayer(botId: string, targetUserId: string): Promise<boolean>
           break;
         }
 
-
         console.error(`Failed to unblock user ${targetUserId} on bot ${botId}:`, error);
       }
     }
     console.log(`Successfully unblocked user ${targetUserId} on bot ${botId} after retry`);
   }
 
-  console.log(`Kicked user ${targetUserId} from bot ${botId}`, result !== null ? 'SUCCESS' : 'FAILED_BUT_RECOVERED');
+  console.log(
+    `Kicked user ${targetUserId} from bot ${botId}`,
+    result !== null ? 'SUCCESS' : 'FAILED_BUT_RECOVERED'
+  );
   return result !== null;
 }
 
@@ -298,7 +338,7 @@ async function getAssetThumbnails(assetIds: number[]): Promise<string[]> {
 function initializeSocials(): void {
   // Ensure services are initialized
   serviceFactory.initializeServices();
-  
+
   // Ensure BotManager is ready before proceeding
   try {
     BotManager.getInstance();
@@ -306,19 +346,27 @@ function initializeSocials(): void {
     console.error('BotManager not ready, cannot initialize socials:', error);
     return;
   }
-  
+
   getLobbyOwners(true)
     .then(async (lobbyOwners) => {
       const ownerIds = lobbyOwners.map((bot) => bot.id);
 
       await getServices().friendRequestManager.setupAllListeners(ownerIds);
       getServices().friendRequestManager.startRefreshInterval(() =>
-        getLobbyOwners().then(owners => owners.map(o => o.id))
+        getLobbyOwners().then((owners) => owners.map((o) => o.id))
       );
 
       startFriendCleanupInterval();
       cleanFriends();
       startLobbyStatusPolling();
+      const TEN_MINUTES = 1000 * 60 * 10;
+      // clear the blocklist initially and every 10 minutes
+      for (const ownerId of ownerIds) {
+        await clearBlocklist(ownerId);
+        setInterval(async () => {
+          await clearBlocklist(ownerId);
+        }, TEN_MINUTES);
+      }
     })
     .catch((error) => {
       getServices().errorService.logError(
@@ -334,10 +382,10 @@ function initializeSocials(): void {
  * All functions are production-ready with proper error handling and logging
  */
 export {
-
   // User blocking/unblocking
   // Friend management
   cleanFriends,
+  clearBlocklist,
   // Utility functions
   getAssetThumbnails,
   getLobbyOwners,
