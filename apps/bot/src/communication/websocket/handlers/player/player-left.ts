@@ -23,32 +23,31 @@ export class PlayerLeftHandler extends BaseEventHandler<PlayerLeftMessage> {
 
       // Check if the player who left was involved in the current trade
       if (tradeState.userId === playerId.toString()) {
-        this.log('warn', `Player involved in trade left the game`, { 
-          botId, 
-          playerId, 
+        this.log('warn', `Player involved in trade left the game`, {
+          botId,
+          playerId,
           tradeId: tradeState.tradeId,
-          username: tradeState.robloxUsername
+          username: tradeState.robloxUsername,
         });
-        
+
         // Cancel the trade since the user left
         context.gameSessionManager.sendBotAction(botId, 'cancel_trade');
-        
+
         // Clear the trade state
         context.gameSessionManager.clearBotTrade(botId);
-        
-        this.log('info', `Trade cancelled due to player leaving`, { 
+
+        this.log('info', `Trade cancelled due to player leaving`, {
           tradeId: tradeState.tradeId,
           botId,
-          playerId
+          playerId,
         });
       } else {
-        this.log('info', `Player left but not involved in current trade`, { 
-          botId, 
+        this.log('info', `Player left but not involved in current trade`, {
+          botId,
           playerId,
-          tradeUserId: tradeState.robloxUserId
+          tradeUserId: tradeState.robloxUserId,
         });
       }
-
     } catch (error) {
       await this.handleError(error, context);
     }
@@ -58,7 +57,7 @@ export class PlayerLeftHandler extends BaseEventHandler<PlayerLeftMessage> {
     if (!message.botId || !message.playerId) {
       this.log('warn', 'Missing required fields in player left message', {
         hasBotId: !!message.botId,
-        hasPlayerId: !!message.playerId
+        hasPlayerId: !!message.playerId,
       });
       return false;
     }

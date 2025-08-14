@@ -12,9 +12,10 @@ export class PlayerJoinedHandler extends BaseEventHandler<PlayerJoinedMessage> {
 
   async handle(message: PlayerJoinedMessage, context: EventContext): Promise<void> {
     try {
-      const { botId, playerName, playerId } = message;
+      const { botId, displayName, username, playerId } = message;
 
-      this.log('info', `Player joined`, { botId, playerName, playerId });
+      this.log('info', `Player joined`, { botId, displayName, username, playerId });
+
 
       // Check if this player is a registered user
       const user = await context.userService.getUser(playerId.toString());
@@ -23,12 +24,13 @@ export class PlayerJoinedHandler extends BaseEventHandler<PlayerJoinedMessage> {
         .getValidCookie(botId);
 
       if (!user) {
-        this.log('info', `Player not found in database`, { playerName, playerId });
+        this.log('info', `Player not found in database`, { username, playerId });
         return;
       }
 
       this.log('info', `Found registered user`, {
-        playerName,
+        displayName,
+        username,
         playerId,
         userId: user.id,
         robloxUsername: user.robloxUsername,
@@ -130,11 +132,12 @@ export class PlayerJoinedHandler extends BaseEventHandler<PlayerJoinedMessage> {
   }
 
   async validate(message: PlayerJoinedMessage, context: EventContext): Promise<boolean> {
-    if (!message.botId || !message.playerId || !message.playerName) {
+    if (!message.botId || !message.playerId || !message.displayName || !message.username) {
       this.log('warn', 'Missing required fields in player joined message', {
         hasBotId: !!message.botId,
         hasPlayerId: !!message.playerId,
-        hasPlayerName: !!message.playerName,
+        hasDisplayName: !!message.displayName,
+        hasUsername: !!message.username,
       });
       return false;
     }
