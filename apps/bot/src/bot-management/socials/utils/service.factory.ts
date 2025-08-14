@@ -18,7 +18,6 @@ import { NotificationService } from './notification.service.js';
 import { CookieManager } from '../services/cookie.manager.js';
 import { FriendRequestManager } from '../services/friend-request.manager.js';
 import { ThumbnailService } from '../services/thumbnail.service.js';
-import { UserBlockingService } from '../services/user-blocking.service.js';
 
 /**
  * Service container interface
@@ -35,7 +34,6 @@ export interface ServiceContainer {
   // Business services
   cookieManager: CookieManager;
   friendRequestManager: FriendRequestManager;
-  userBlockingService: UserBlockingService;
   thumbnailService: ThumbnailService;
 }
 
@@ -101,7 +99,6 @@ export class ServiceFactory {
     // Initialize business services with dependencies
     const cookieManager = new CookieManager();
     const friendRequestManager = new FriendRequestManager(cookieManager);
-    const userBlockingService = new UserBlockingService(cookieManager);
     const thumbnailService = ThumbnailService.getInstance();
 
     // Create service container
@@ -117,7 +114,6 @@ export class ServiceFactory {
       // Business services
       cookieManager,
       friendRequestManager,
-      userBlockingService,
       thumbnailService,
     };
 
@@ -229,10 +225,7 @@ export class ServiceFactory {
   async shutdown(): Promise<void> {
     if (!this.services) return;
 
-    try {
-      // Stop recovery service
-      this.services.userBlockingService.stopRecoveryService();
-      
+    try {      
       // Clean up friend request listeners
       this.services.friendRequestManager.cleanupAllListeners();
       

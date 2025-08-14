@@ -58,11 +58,10 @@ const taskManager = TaskManager.getInstance();
 const tradeTimeoutService = TradeTimeoutService.getInstance();
 
 // 5. Initialize socials module after BotManager is ready
-import { initializeSocials, startRecoveryService } from './bot-management/socials/index.js';
+import { initializeSocials } from './bot-management/socials/index.js';
 
 // Initialize socials after BotManager is fully ready
 initializeSocials();
-startRecoveryService();
 
 // 6. Start automated quantity sync (every 30 minutes)
 automatedSync.start(30);
