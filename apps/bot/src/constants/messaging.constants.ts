@@ -13,6 +13,7 @@ export const MESSAGE_TEMPLATES = {
   MISSING_ITEMS: "Hi %s | You don't have the required items: %s",
   BOT_BUSY: "Hi %s | I'm busy with another trade, please send me a trade request in a few minutes",
   CHAT_MESSAGE: "Hi %s | %s",
+  GENERAL_MESSAGE: "%s %s",
 } as const;
 
 export const ANTI_CENSORSHIP_VARIATIONS = {
@@ -34,6 +35,7 @@ export const MESSAGE_TYPES = {
   MISSING_ITEMS: "missing_items",
   BOT_BUSY: "bot_busy",
   CHAT_MESSAGE: "chat_message",
+  GENERAL_MESSAGE: "general_message",
 } as const;
 
 export type MessageType = typeof MESSAGE_TYPES[keyof typeof MESSAGE_TYPES];

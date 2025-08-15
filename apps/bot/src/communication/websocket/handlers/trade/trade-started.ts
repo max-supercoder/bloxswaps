@@ -38,7 +38,6 @@ export class TradeStartedHandler extends BaseEventHandler<TradeStartedMessage> {
       // Get user's active trade
       const userTrade = await context.tradeService.getUserTrade(userId);
 
-
       if (!userTrade) {
         this.log('warn', `No active trade found for user`, { userId, username });
         await Promise.all([
@@ -143,11 +142,17 @@ export class TradeStartedHandler extends BaseEventHandler<TradeStartedMessage> {
           .map((item) => `${item.quantity}x${this.getDisplayName(item.itemDetails.inGameName)}`)
           .join(', ');
 
-        await context.gameSessionManager.sendUserMessage(
+        context.gameSessionManager.sendUserMessage(
           botId,
           MESSAGE_TYPES.ITEMS_NEEDED,
           username,
           itemsNeeded
+        );
+        context.gameSessionManager.sendUserMessage(
+          botId,
+          MESSAGE_TYPES.GENERAL_MESSAGE,
+          bot.name,
+          'is now busy with a trade.'
         );
       }
 
@@ -196,7 +201,10 @@ export class TradeStartedHandler extends BaseEventHandler<TradeStartedMessage> {
         .getUserInventory(botId, userTrade.user.robloxUsername)
         .then((response) => {
           if (response.success && response.data?.inventory) {
-            context.inventoryService.updateUserInventory(userTrade.user.robloxUserId, response.data.inventory);
+            context.inventoryService.updateUserInventory(
+              userTrade.user.robloxUserId,
+              response.data.inventory
+            );
           }
         })
         .catch((error) => {
