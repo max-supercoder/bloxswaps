@@ -89,6 +89,7 @@ export class TradeCompletedHandler extends BaseEventHandler<TradeCompletedMessag
         }).catch((error) => {
           this.log('error', `Failed to update bot inventory after trade`, { botId, error });
         }),
+        context.gameSessionManager.sendUserMessage(botId, 'general_message', bot.name ,'is now available for trade.')
       ]);
 
 
