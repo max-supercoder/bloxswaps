@@ -112,27 +112,81 @@ async function cleanFriends(): Promise<void> {
  * Clear the blocklist
  */
 async function clearBlocklist(botId: string): Promise<void> {
-  await getServices().cookieManager.executeWithCookieRetry(botId, async (cookie) => {
-    const { blockedUserIds } = await noblox.getBlockedUsers(50, undefined, {
-      session: cookie.cookie,
-    });
+  const cookie = await getServices().cookieManager.getValidCookie(botId);
+  if (!cookie) {
+    throw new Error('No valid cookie found for bot');
+  }
 
-    if (blockedUserIds.length === 0) {
-      return;
-    }
+  const currentUser = await noblox.setCookie(cookie.cookie);
+  if (!currentUser || !currentUser.id) {
+    throw new Error('Failed to authenticate with cookie');
+  }
 
-    for (const userId of blockedUserIds) {
-      try {
-        await noblox.unblock(userId, 'apis.roblox.com', { session: cookie.cookie });
-      } catch (error) {
-        await getServices().errorService.logError(
-          error,
-          { operation: 'Unblock User', botId, userId: userId.toString() },
-          'low'
-        );
+  // Retry getBlockedUsers up to 3 times
+  let blockedUserIds: number[] = [];
+  for (let attempt = 1; attempt <= 3; attempt++) {
+    try {
+      const result = await noblox.getBlockedUsers();
+      blockedUserIds = result.blockedUserIds;
+      console.log(`Found ${blockedUserIds.length} blocked users for bot ${botId}`);
+      break;
+    } catch (error) {
+      if (attempt === 3) {
+        throw new Error(`Failed to get blocked users after 3 attempts: ${error instanceof Error ? error.message : 'Unknown error'}`);
       }
+      await new Promise(resolve => setTimeout(resolve, 1000 * attempt));
     }
-  });
+  }
+
+  if (blockedUserIds.length === 0) {
+    return;
+  }
+
+  // Process users in batches to avoid overwhelming the API
+  const BATCH_SIZE = 5;
+  let successCount = 0;
+  let failureCount = 0;
+
+  for (let i = 0; i < blockedUserIds.length; i += BATCH_SIZE) {
+    const batch = blockedUserIds.slice(i, i + BATCH_SIZE);
+    
+    // Process batch in parallel
+    const batchPromises = batch.map(async (userId) => {
+      for (let attempt = 1; attempt <= 3; attempt++) {
+        try {
+          await noblox.unblock(userId);
+          return { userId, success: true };
+        } catch (error) {
+          if (attempt === 3) {
+            await getServices().errorService.logError(
+              error,
+              { operation: 'Unblock User', botId, userId: userId.toString() },
+              'low'
+            );
+            return { userId, success: false, error };
+          }
+          await new Promise(resolve => setTimeout(resolve, 1000 * attempt));
+        }
+      }
+      return { userId, success: false };
+    });
+    
+    const batchResults = await Promise.all(batchPromises);
+    
+    batchResults.forEach(result => {
+      if (result.success) {
+        successCount++;
+      } else {
+        failureCount++;
+      }
+    });
+    
+    if (i + BATCH_SIZE < blockedUserIds.length) {
+      await new Promise(resolve => setTimeout(resolve, 500));
+    }
+  }
+  
+  console.log(`Blocklist cleared for bot ${botId}: ${successCount} unblocked, ${failureCount} failed`);
 }
 
 /**
@@ -336,22 +390,29 @@ async function getAssetThumbnails(assetIds: number[]): Promise<string[]> {
  * This should be called after BotManager is fully initialized
  */
 function initializeSocials(): void {
+  console.log('Starting socials initialization...');
+
   // Ensure services are initialized
   serviceFactory.initializeServices();
+  console.log('Services initialized');
 
   // Ensure BotManager is ready before proceeding
   try {
     BotManager.getInstance();
+    console.log('BotManager is ready');
   } catch (error) {
     console.error('BotManager not ready, cannot initialize socials:', error);
     return;
   }
 
+  console.log('Getting lobby owners...');
   getLobbyOwners(true)
     .then(async (lobbyOwners) => {
+      console.log(`Found ${lobbyOwners.length} lobby owners`);
       const ownerIds = lobbyOwners.map((bot) => bot.id);
+      console.log('Owner IDs:', ownerIds);
 
-      await getServices().friendRequestManager.setupAllListeners(ownerIds);
+      getServices().friendRequestManager.setupAllListeners(ownerIds);
       getServices().friendRequestManager.startRefreshInterval(() =>
         getLobbyOwners().then((owners) => owners.map((o) => o.id))
       );
@@ -359,16 +420,38 @@ function initializeSocials(): void {
       startFriendCleanupInterval();
       cleanFriends();
       startLobbyStatusPolling();
+      console.log('Starting blocklist clearing...');
       const TEN_MINUTES = 1000 * 60 * 10;
-      // clear the blocklist initially and every 10 minutes
       for (const ownerId of ownerIds) {
-        await clearBlocklist(ownerId);
-        setInterval(async () => {
+        try {
+          console.log(`Clearing blocklist for bot ${ownerId}`);
           await clearBlocklist(ownerId);
-        }, TEN_MINUTES);
+          setInterval(async () => {
+            try {
+              await clearBlocklist(ownerId);
+            } catch (error) {
+              console.error(`Error in periodic blocklist clearing for bot ${ownerId}:`, error);
+              await getServices().errorService.logError(
+                error,
+                { operation: 'Periodic Blocklist Clearing', botId: ownerId },
+                'medium'
+              );
+            }
+          }, TEN_MINUTES);
+        } catch (error) {
+          console.error(`Error clearing blocklist for bot ${ownerId}:`, error);
+          await getServices().errorService.logError(
+            error,
+            { operation: 'Initial Blocklist Clearing', botId: ownerId },
+            'medium'
+          );
+          // Continue with other bots even if one fails
+        }
       }
+      console.log('Blocklist clearing setup complete');
     })
     .catch((error) => {
+      console.error('Error in socials initialization:', error);
       getServices().errorService.logError(
         error,
         { operation: 'Socials Module Initialization' },
