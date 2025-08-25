@@ -92,4 +92,23 @@ export class UserService {
       throw new InternalServerErrorException('Could not get user details from Roblox');
     }
   }
+
+  private async banUser(robloxUserName: User['robloxUsername'], reason?: string) {
+    const user = await this.getUserByRobloxUsername(robloxUserName);
+    return await this.prisma.ban.upsert({
+      where: { userId: user.id },
+      update: { reason },
+      create: {
+        user: { connect: { id: user.id } },
+        reason,
+      },
+    });
+  }
+
+  private async unbanUser(robloxUserName: User['robloxUsername']) {
+    const user = await this.getUserByRobloxUsername(robloxUserName);
+    await this.prisma.ban.delete({
+      where: { userId: user.id },
+    });
+  }
 }
