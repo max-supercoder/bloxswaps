@@ -19,10 +19,7 @@ export const userService = {
                 roles: true,
             }
         })
-        if (!user) {
-            throw new Error('User not found');
-        }
-        return user;
+        return user || null;
     },
 
     /**

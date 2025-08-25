@@ -24,25 +24,20 @@ export class PlayerJoinedHandler extends BaseEventHandler<PlayerJoinedMessage> {
         .getService('cookieManager')
         .getValidCookie(botId);
 
-      this.log('info', `Found registered user`, {
-        displayName,
-        username,
-        playerId,
-        userId: user.id,
-        robloxUsername: user.robloxUsername,
-      });
 
       // Check if user has an active trade
-      const userTrade = await context.tradeService.getUserTrade(user.robloxUserId);
+      const userTrade = await context.tradeService.getUserTrade(playerId.toString());
 
       // Check if user needs inventory request
       const { recentRequestId } = await context.inventoryService.recentInventoryRequest(
-        user.robloxUserId
+        playerId.toString()
       );
 
       const isLikelyImpersonator = isImpersonator(username) || isImpersonator(displayName);
 
       const isBot = await BotManager.getInstance().db.getBotById(playerId.toString());
+
+
 
       // If user has no active trade and no inventory request, block them (unless they're an admin or a bot)
       if (((!userTrade && !recentRequestId) || isLikelyImpersonator || !user) && !isBot) {
@@ -102,20 +97,20 @@ export class PlayerJoinedHandler extends BaseEventHandler<PlayerJoinedMessage> {
 
       // Handle inventory request
       if (recentRequestId) {
-        this.log('info', `Requesting inventory for user`, { robloxUsername: user.robloxUsername });
+        this.log('info', `Requesting inventory for user`, { robloxUsername: username });
         // Request user inventory
         context.gameSessionManager
-          .getUserInventory(botId, user.robloxUsername)
+          .getUserInventory(botId, username)
           .then((inventoryResponse) => {
             if (inventoryResponse.success && inventoryResponse.data?.inventory) {
               context.inventoryService.updateUserInventory(
-                user.robloxUserId,
+                playerId.toString(),
                 inventoryResponse.data.inventory
               );
               if (!userTrade) {
                 if (cookie) {
                   RobloxBlockQueueService.getInstance().blockUser(playerId, cookie.cookie, botId, {
-                    robloxUsername: user.robloxUsername,
+                    robloxUsername: username,
                   });
                 }
               }
@@ -123,7 +118,7 @@ export class PlayerJoinedHandler extends BaseEventHandler<PlayerJoinedMessage> {
           })
           .catch((error) => {
             this.log('error', `Failed to get inventory for user`, {
-              robloxUsername: user.robloxUsername,
+              robloxUsername: username,
               error,
             });
           });
