@@ -125,6 +125,7 @@ model User {
   userInventories        UserInventory[]
   inventoryRequests      InventoryRequest[]
   affiliateTrades        AffiliateTrade[]
+  ban                    Ban?
 
   @@map("user")
 }
@@ -157,6 +158,15 @@ model InventoryRequest {
   completedAt DateTime? @map("completed_at")
 
   @@map("inventory_request")
+}
+
+model Ban {
+  id        Int      @id @default(autoincrement())
+  userId    String   @unique @map("user_id")
+  user      User     @relation(fields: [userId], references: [id])
+  reason    String?
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @default(now()) @updatedAt @map("updated_at")
 }
 
 // =========================================
