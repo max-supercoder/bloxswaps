@@ -87,13 +87,11 @@ export class UserService {
     return user.siteBalance;
   }
 
-  private checkForUserFetchError(response: Response) {
-    if (!response.ok) {
-      throw new InternalServerErrorException('Could not get user details from Roblox');
-    }
+  async userIsBanned(userId: User['id']) {
+    return !!(await this.prisma.ban.findFirst({ where: { userId } }));
   }
 
-  private async banUser(robloxUserName: User['robloxUsername'], reason?: string) {
+  async banUser(robloxUserName: User['robloxUsername'], reason?: string) {
     const user = await this.getUserByRobloxUsername(robloxUserName);
     return await this.prisma.ban.upsert({
       where: { userId: user.id },
@@ -105,10 +103,16 @@ export class UserService {
     });
   }
 
-  private async unbanUser(robloxUserName: User['robloxUsername']) {
+  async unbanUser(robloxUserName: User['robloxUsername']) {
     const user = await this.getUserByRobloxUsername(robloxUserName);
     await this.prisma.ban.delete({
       where: { userId: user.id },
     });
+  }
+
+  private checkForUserFetchError(response: Response) {
+    if (!response.ok) {
+      throw new InternalServerErrorException('Could not get user details from Roblox');
+    }
   }
 }
