@@ -9,7 +9,12 @@ import {
   Session,
   ValidationPipe,
 } from '@nestjs/common';
-import { UserBalanceResponseDto, UserResponseDto } from '@bloxswaps/dto';
+import {
+  BanUserRequestDto,
+  UnbanUserRequestDto,
+  UserBalanceResponseDto,
+  UserResponseDto,
+} from '@bloxswaps/dto';
 import { UserService } from './user.service';
 import { Role, User } from '@bloxswaps/database';
 import { Roles } from '../auth/role.decorator';
@@ -26,7 +31,7 @@ export class UserController {
     return { siteBalance: await this.userService.getUserSiteBalance(session.user.id) };
   }
 
-  @Post(':robloxUsername/increment-balance')
+  @Post('increment-balance')
   @Roles(Role.ADMIN)
   @SerializeOptions({ type: UserBalanceResponseDto })
   async incrementUserBalance(
@@ -35,20 +40,26 @@ export class UserController {
     args: IncrementUserBalanceRequestDto
   ): Promise<UserResponseDto> {
     return this.userService.incrementUserBalanceByRobloxUsername(
-      robloxUsername,
+      args.robloxUsername,
       new Decimal(args.siteBalanceIncrement)
     );
   }
 
-  @Post(':robloxUsername/ban')
+  @Post('ban')
   @Roles(Role.ADMIN)
-  async banUser(@Param('robloxUsername') robloxUsername: User['robloxUsername']) {
-    await this.userService.banUser(robloxUsername);
+  async banUser(
+    @Body(new ValidationPipe())
+    args: BanUserRequestDto
+  ) {
+    await this.userService.banUser(args.robloxUsername, args.reason);
   }
 
-  @Post(':robloxUsername/unban')
+  @Post('unban')
   @Roles(Role.ADMIN)
-  async unbanUser(@Param('robloxUsername') robloxUsername: User['robloxUsername']) {
-    await this.userService.unbanUser(robloxUsername);
+  async unbanUser(
+    @Body(new ValidationPipe())
+    args: UnbanUserRequestDto
+  ) {
+    await this.userService.unbanUser(args.robloxUsername);
   }
 }
