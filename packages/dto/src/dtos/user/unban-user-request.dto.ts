@@ -1,6 +1,6 @@
 import { User } from '@bloxswaps/database';
 import { Expose } from 'class-transformer';
-import { IsDefined, IsNotEmpty, IsString, MinLength } from 'class-validator';
+import { IsDefined, IsNotEmpty, IsString } from 'class-validator';
 
 export class UnbanUserRequestDto {
   @Expose()
