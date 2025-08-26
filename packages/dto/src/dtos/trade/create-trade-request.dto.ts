@@ -10,6 +10,7 @@ export class CreateTradeDto {
 
   //The items the user gives us
   @Expose()
+  @IsDefined()
   @IsArray()
   @Type(() => TradeItemRequestDto)
   @ArrayMaxSize(4, {
@@ -20,6 +21,7 @@ export class CreateTradeDto {
 
   // The items the user receives
   @Expose()
+  @IsDefined()
   @IsArray()
   @Type(() => TradeItemRequestDto)
   @ArrayMaxSize(4, {
