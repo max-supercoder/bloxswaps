@@ -110,7 +110,8 @@ export class UserService {
   async unbanUser(robloxUserName: User['robloxUsername']) {
     try {
       const user = await this.getUserByRobloxUsername(robloxUserName);
-      await this.prisma.ban.delete({
+      // Use deleteMany as it does not throw if no records exist, that is won't throw if the user not banned
+      await this.prisma.ban.deleteMany({
         where: { userId: user.id },
       });
     } catch {
