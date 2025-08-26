@@ -139,6 +139,10 @@ export class TradeService {
    * Updates item available quantities, creates a new trade object
    */
   private async trade(tradeMap: TradeMap, userId: User['id']) {
+    // If the user is banned, don't let them trade
+    if (await this.userService.userIsBanned(userId))
+      throw new BadRequestException('You are banned from trading for misconduct');
+
     try {
       const transactionResults = await this.prisma.$transaction([
         /* Reduce the available quantity of the items that the user is receiving from us
