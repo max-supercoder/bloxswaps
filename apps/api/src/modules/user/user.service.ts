@@ -2,7 +2,7 @@ import {
   ROBLOX_USER_ID_LOOKUP_ENDPOINT,
   ROBLOX_USERNAME_LOOKUP_ENDPOINT,
 } from '@api/src/constants/endpoints.constants';
-import { Injectable, InternalServerErrorException } from '@nestjs/common';
+import { BadRequestException, Injectable, InternalServerErrorException } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
 import { Decimal } from '@bloxswaps/database/generated/client/runtime/library';
 import { User } from '@bloxswaps/database';
@@ -92,22 +92,30 @@ export class UserService {
   }
 
   async banUser(robloxUserName: User['robloxUsername'], reason?: string) {
-    const user = await this.getUserByRobloxUsername(robloxUserName);
-    return await this.prisma.ban.upsert({
-      where: { userId: user.id },
-      update: { reason },
-      create: {
-        user: { connect: { id: user.id } },
-        reason,
-      },
-    });
+    try {
+      const user = await this.getUserByRobloxUsername(robloxUserName);
+      return await this.prisma.ban.upsert({
+        where: { userId: user.id },
+        update: { reason },
+        create: {
+          user: { connect: { id: user.id } },
+          reason,
+        },
+      });
+    } catch {
+      throw new BadRequestException('Could not find user');
+    }
   }
 
   async unbanUser(robloxUserName: User['robloxUsername']) {
-    const user = await this.getUserByRobloxUsername(robloxUserName);
-    await this.prisma.ban.delete({
-      where: { userId: user.id },
-    });
+    try {
+      const user = await this.getUserByRobloxUsername(robloxUserName);
+      await this.prisma.ban.delete({
+        where: { userId: user.id },
+      });
+    } catch {
+      throw new BadRequestException('Could not find user');
+    }
   }
 
   private checkForUserFetchError(response: Response) {

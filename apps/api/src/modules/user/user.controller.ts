@@ -3,6 +3,7 @@ import {
   Body,
   Controller,
   Get,
+  Param,
   Post,
   SerializeOptions,
   Session,
@@ -35,5 +36,17 @@ export class UserController {
       args.robloxUsername,
       new Decimal(args.siteBalanceIncrement)
     );
+  }
+
+  @Post(':robloxUsername/ban')
+  @Roles(Role.ADMIN)
+  async banUser(@Param('robloxUsername') robloxUsername: string) {
+    await this.userService.banUser(robloxUsername);
+  }
+
+  @Post(':robloxUsername/unban')
+  @Roles(Role.ADMIN)
+  async unbanUser(@Param('robloxUsername') robloxUsername: string) {
+    await this.userService.unbanUser(robloxUsername);
   }
 }
