@@ -3,6 +3,8 @@ import {
   UserBalanceResponseDto,
   IncrementUserBalanceRequestDto,
   UserResponseDto,
+  BanUserRequestDto,
+  UnbanUserRequestDto,
 } from '@bloxswaps/dto';
 import { Body, Controller, Post, SerializeOptions, ValidationPipe } from '@nestjs/common';
 import Decimal from 'decimal.js';
@@ -23,5 +25,23 @@ export class UserAdminController {
       args.robloxUsername,
       new Decimal(args.siteBalanceIncrement)
     );
+  }
+
+  @Post('ban')
+  @Roles(Role.ADMIN)
+  async banUser(
+    @Body(new ValidationPipe())
+    args: BanUserRequestDto
+  ) {
+    await this.userService.banUser(args.robloxUsername, args.reason);
+  }
+
+  @Post('unban')
+  @Roles(Role.ADMIN)
+  async unbanUser(
+    @Body(new ValidationPipe())
+    args: UnbanUserRequestDto
+  ) {
+    await this.userService.unbanUser(args.robloxUsername);
   }
 }
