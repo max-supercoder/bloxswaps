@@ -5,7 +5,7 @@ import { SETTINGS_CACHE_TTL, settingsSchema } from '@api/src/constants/settings.
 import { differenceInMilliseconds } from 'date-fns';
 
 @Injectable()
-export class SettingsService implements OnModuleInit {
+export class SettingService implements OnModuleInit {
   private lastCacheRefresh = new Date();
   private settingsCache: Settings;
 

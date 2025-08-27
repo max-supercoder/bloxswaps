@@ -22,14 +22,14 @@ import { TRADE_VALIDITY_TIMEOUT } from 'src/constants/trade.constants';
 import { PricedItemDetails, TradeMap, TradeMapEntry } from 'src/common/types/trade.types';
 import { UserService } from '../user/user.service';
 import { Decimal } from 'decimal.js';
-import { SettingsService } from '../settings/settings.service';
+import { SettingService } from '../setting/setting.service';
 
 @Injectable()
 export class TradeService {
   constructor(
     private prisma: PrismaService,
     private userService: UserService,
-    private settingsService: SettingsService
+    private settingService: SettingService
   ) {}
 
   /**
@@ -139,10 +139,6 @@ export class TradeService {
    * Updates item available quantities, creates a new trade object
    */
   private async trade(tradeMap: TradeMap, userId: User['id']) {
-    // If the user is banned, don't let them trade
-    if (await this.userService.userIsBanned(userId))
-      throw new BadRequestException('You are banned from trading for misconduct');
-
     try {
       const transactionResults = await this.prisma.$transaction([
         /* Reduce the available quantity of the items that the user is receiving from us
@@ -215,8 +211,12 @@ export class TradeService {
   }
 
   async createTrade(args: CreateTradeDto, userId: User['id'], userRoles: User['roles'] = []) {
+    // If the user is banned, don't let them trade
+    if (await this.userService.userIsBanned(userId))
+      throw new BadRequestException('You are banned from trading for misconduct');
+
     // Check that trading has not been de-activated
-    if (!userRoles.includes(Role.ADMIN) && !(await this.settingsService.get('trade.active')))
+    if (!userRoles.includes(Role.ADMIN) && !(await this.settingService.get('trade.active')))
       throw new ServiceUnavailableException(
         'Trading is currently unavailable. Please try again later.'
       );
