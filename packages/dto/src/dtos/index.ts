@@ -18,3 +18,5 @@ export * from './trade/trade-bot-response.dto';
 export * from './user/increment-user-balance-request.dto';
 export * from './user/user-response.dto';
 export * from './user/user-balance-response.dto';
+export * from './user/ban-user-request.dto';
+export * from './user/unban-user-request.dto';

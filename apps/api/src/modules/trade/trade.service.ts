@@ -1,6 +1,15 @@
 import { PrismaService } from '../prisma/prisma.service';
 import { CreateTradeDto, TradeBotResponseDto, TradeItemRequestDto } from '@bloxswaps/dto';
-import { Bot, ItemDetails, Prisma, Trade, TradeRole, TradeStatus, User } from '@bloxswaps/database';
+import {
+  Bot,
+  ItemDetails,
+  Prisma,
+  Role,
+  Trade,
+  TradeRole,
+  TradeStatus,
+  User,
+} from '@bloxswaps/database';
 import {
   BadRequestException,
   Injectable,
@@ -130,6 +139,10 @@ export class TradeService {
    * Updates item available quantities, creates a new trade object
    */
   private async trade(tradeMap: TradeMap, userId: User['id']) {
+    // If the user is banned, don't let them trade
+    if (await this.userService.userIsBanned(userId))
+      throw new BadRequestException('You are banned from trading for misconduct');
+
     try {
       const transactionResults = await this.prisma.$transaction([
         /* Reduce the available quantity of the items that the user is receiving from us
@@ -201,9 +214,9 @@ export class TradeService {
     return !!trade;
   }
 
-  async createTrade(args: CreateTradeDto, userId: User['id']) {
+  async createTrade(args: CreateTradeDto, userId: User['id'], userRoles: User['roles'] = []) {
     // Check that trading has not been de-activated
-    if (!(await this.settingService.get('trade.active')))
+    if (!userRoles.includes(Role.ADMIN) && !(await this.settingService.get('trade.active')))
       throw new ServiceUnavailableException(
         'Trading is currently unavailable. Please try again later.'
       );

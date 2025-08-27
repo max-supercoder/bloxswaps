@@ -7,17 +7,16 @@ import { Bot } from '@bloxswaps/database';
 import { SOCIALS_CONFIG } from '../constants/index.js';
 
 // Import utility services
-import { NotificationService } from './notification.service.js';
 import { CacheManager } from './cache.manager.js';
 import { ConcurrencyManager } from './concurrency.manager.js';
-import { HttpService } from './http.service.js';
 import { DatabaseService } from './database.service.js';
 import { ErrorService } from './error.service.js';
+import { HttpService } from './http.service.js';
+import { NotificationService } from './notification.service.js';
 
 // Import business services
 import { CookieManager } from '../services/cookie.manager.js';
 import { FriendRequestManager } from '../services/friend-request.manager.js';
-import { UserBlockingService } from '../services/user-blocking.service.js';
 import { ThumbnailService } from '../services/thumbnail.service.js';
 
 /**
@@ -35,7 +34,6 @@ export interface ServiceContainer {
   // Business services
   cookieManager: CookieManager;
   friendRequestManager: FriendRequestManager;
-  userBlockingService: UserBlockingService;
   thumbnailService: ThumbnailService;
 }
 
@@ -101,7 +99,6 @@ export class ServiceFactory {
     // Initialize business services with dependencies
     const cookieManager = new CookieManager();
     const friendRequestManager = new FriendRequestManager(cookieManager);
-    const userBlockingService = new UserBlockingService(cookieManager);
     const thumbnailService = ThumbnailService.getInstance();
 
     // Create service container
@@ -117,7 +114,6 @@ export class ServiceFactory {
       // Business services
       cookieManager,
       friendRequestManager,
-      userBlockingService,
       thumbnailService,
     };
 
@@ -229,10 +225,7 @@ export class ServiceFactory {
   async shutdown(): Promise<void> {
     if (!this.services) return;
 
-    try {
-      // Stop recovery service
-      this.services.userBlockingService.stopRecoveryService();
-      
+    try {      
       // Clean up friend request listeners
       this.services.friendRequestManager.cleanupAllListeners();
       

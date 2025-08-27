@@ -1,5 +1,4 @@
 {
-  // "editor.defaultFormatter": "esbenp.prettier-vscode",
   "editor.formatOnSave": true,
   "editor.codeActionsOnSave": {
     "source.fixAll.eslint": "explicit"
@@ -7,13 +6,27 @@
   "eslint.validate": ["javascript", "javascriptreact", "typescript", "typescriptreact"],
   "typescript.tsdk": "node_modules/typescript/lib",
   "files.eol": "\n",
+
+  // ESLint formatter for TypeScript React
   "[typescriptreact]": {
     "editor.defaultFormatter": "dbaeumer.vscode-eslint"
   },
+
+  // Stylua formatter for Lua
+  "[lua]": {
+    "editor.defaultFormatter": "JohnnyMorganz.stylua"
+  },
+  "[luau]": {
+    "editor.defaultFormatter": "JohnnyMorganz.stylua"
+  },
+
+  // Roblox-specific globals
   "robloxLsp.diagnostics.globals": [
     "getconnections",
     "WebSocket",
     "setfpscap",
-    "firesignal"
+    "firesignal",
+    "getgenv",
+    "getupvalue"
   ]
 }

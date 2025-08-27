@@ -2,7 +2,7 @@ import {
   ROBLOX_USER_ID_LOOKUP_ENDPOINT,
   ROBLOX_USERNAME_LOOKUP_ENDPOINT,
 } from '@api/src/constants/endpoints.constants';
-import { Injectable, InternalServerErrorException } from '@nestjs/common';
+import { BadRequestException, Injectable, InternalServerErrorException } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
 import { Decimal } from '@bloxswaps/database/generated/client/runtime/library';
 import { User } from '@bloxswaps/database';
@@ -85,6 +85,38 @@ export class UserService {
     });
 
     return user.siteBalance;
+  }
+
+  async userIsBanned(userId: User['id']) {
+    return !!(await this.prisma.ban.findFirst({ where: { userId } }));
+  }
+
+  async banUser(robloxUserName: User['robloxUsername'], reason?: string) {
+    try {
+      const user = await this.getUserByRobloxUsername(robloxUserName);
+      return await this.prisma.ban.upsert({
+        where: { userId: user.id },
+        update: { reason },
+        create: {
+          user: { connect: { id: user.id } },
+          reason,
+        },
+      });
+    } catch {
+      throw new BadRequestException('Could not find user');
+    }
+  }
+
+  async unbanUser(robloxUserName: User['robloxUsername']) {
+    try {
+      const user = await this.getUserByRobloxUsername(robloxUserName);
+      // Use deleteMany as it does not throw if no records exist, that is won't throw if the user not banned
+      await this.prisma.ban.deleteMany({
+        where: { userId: user.id },
+      });
+    } catch {
+      throw new BadRequestException('Could not find user');
+    }
   }
 
   private checkForUserFetchError(response: Response) {

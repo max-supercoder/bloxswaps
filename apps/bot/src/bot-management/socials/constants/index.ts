@@ -25,9 +25,9 @@ export const SOCIALS_CONFIG: SocialsConfig = {
     recoveryService: 5 * 60 * 1000, // 5 minutes
   },
   retry: {
-    maxAttempts: 3,
+    maxAttempts: 10,
     initialDelay: 1000, // 1 second
-    maxDelay: 16 * 60 * 1000, // 16 minutes
+    maxDelay: 12 * 60 * 1000, // 5 minutes
     operationDelay: 2000, // 2 seconds between block/unblock
   },
   concurrency: {

@@ -25,6 +25,7 @@ export const config = {
     },
     socket: {
         siteAuthKey: process.env.SITE_AUTH_KEY,
+        allowedOrigins: process.env.ALLOWED_ORIGINS?.split(',') || ['http://localhost:3000', 'http://localhost:5173'],
     },
     // Bot configuration
     bot: {

@@ -151,8 +151,12 @@ export default function CreatorProgressPopover() {
     }));
   }, [currentProgress, currentGoal, PROGRESS_GOALS]);
 
-  // Don't render if not authenticated or if the user has not applied a code
-  if (!isAuthenticated || !user?.appliedCode?.length) {
+  // Don't render if not authenticated or if the user has not applied a code or if the user completed all tasks
+  if (
+    !isAuthenticated ||
+    !user?.appliedCode?.length ||
+    completedGoals.length === PROGRESS_GOALS.length
+  ) {
     return null;
   }
 

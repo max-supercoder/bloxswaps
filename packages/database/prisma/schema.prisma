@@ -125,6 +125,7 @@ model User {
   userInventories        UserInventory[]
   inventoryRequests      InventoryRequest[]
   affiliateTrades        AffiliateTrade[]
+  ban                    Ban?
 
   @@map("user")
 }
@@ -157,6 +158,17 @@ model InventoryRequest {
   completedAt DateTime? @map("completed_at")
 
   @@map("inventory_request")
+}
+
+model Ban {
+  id        Int      @id @default(autoincrement())
+  userId    String   @unique @map("user_id")
+  user      User     @relation(fields: [userId], references: [id])
+  reason    String?
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @default(now()) @updatedAt @map("updated_at")
+
+  @@map("ban")
 }
 
 // =========================================
@@ -250,7 +262,7 @@ model AffiliateTrade {
   user            User          @relation(fields: [userId], references: [id])
   userId          String        @map("user_id")
   tradeGiveValue  Decimal       @default(0) @map("trade_give_value") @db.Decimal(1000, 2)
-  affiliateProfit Decimal       @default(0) @map("unclaimed_profit") @db.Decimal(1000, 2)
+  affiliateProfit Decimal       @default(0) @map("affiliate_profit") @db.Decimal(1000, 2)
   claimed         Boolean       @default(false) // Whether the affiliate code owner has claimed their profit from the trade 
 
   @@map("affiliate_trade")
