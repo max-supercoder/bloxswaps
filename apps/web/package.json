@@ -29,6 +29,7 @@
     "@heroui/react": "2.7.5",
     "@heroui/system": "2.4.12",
     "@heroui/theme": "2.4.12",
+    "@microsoft/clarity": "^1.0.0",
     "@next/bundle-analyzer": "15.2.3",
     "@prisma/nextjs-monorepo-workaround-plugin": "^6.6.0",
     "@sentry/nextjs": "^7.119.2",

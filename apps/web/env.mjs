@@ -23,6 +23,7 @@ export const env = createEnv({
     NEXT_PUBLIC_SITE_TIKTOK: z.string(),
     NEXT_PUBLIC_API_BASE_URI: z.string(),
     NEXT_PUBLIC_GA_MEASUREMENT_ID: z.string().optional(),
+    NEXT_PUBLIC_CLARITY_PROJECT_ID: z.string().optional(),
   },
   runtimeEnv: {
     NEXT_PUBLIC_SITE_NAME: process.env.NEXT_PUBLIC_SITE_NAME,
@@ -42,6 +43,7 @@ export const env = createEnv({
     CONTENTFUL_PREVIEW_ACCESS_TOKEN: process.env.CONTENTFUL_PREVIEW_ACCESS_TOKEN,
     CONTENTFUL_PREVIEW_SECRET: process.env.CONTENTFUL_PREVIEW_SECRET,
     REVALIDATE_SECRET: process.env.REVALIDATE_SECRET,
+    NEXT_PUBLIC_CLARITY_PROJECT_ID: process.env.NEXT_PUBLIC_CLARITY_PROJECT_ID,
   },
 });
 

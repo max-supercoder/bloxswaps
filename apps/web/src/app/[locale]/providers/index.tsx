@@ -5,6 +5,7 @@ import { hydrate, QueryClient, QueryClientProvider } from '@tanstack/react-query
 import { ReactScanInit } from '@web/src/components/core/ReactScanInit';
 import { GoogleAnalytics } from 'nextjs-google-analytics';
 
+import MicrosoftClarity from '@web/src/components/analytics/Clarity';
 import LoginModal from '@web/src/components/ui/modals/LoginModal';
 import { Locale } from '@web/src/i18n/request';
 import { AuthMiddleware } from '@web/src/middleware/auth.middleware';
@@ -56,6 +57,7 @@ export default function Providers({ children, locale, messages }: ProvidersProps
   return (
     <>
       <ReactScanInit />
+      <MicrosoftClarity />
       <GoogleAnalytics
         trackPageViews
         gaMeasurementId={process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID}
