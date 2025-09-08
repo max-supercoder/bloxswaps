@@ -1,5 +1,5 @@
 import ENGLISH_ONLY_ROUTES from '@web/data/englishOnlyRoutes';
-import type { InitialAuthUser } from '@web/src/@types/auth';
+import { AuthUser } from '@web/src/@types/auth';
 import LocaleParams from '@web/src/@types/locale-params';
 import Providers from '@web/src/app/[locale]/providers';
 import {
@@ -143,7 +143,7 @@ export default async function Layout({
   const messages = await getMessages({ locale: effectiveLocale });
 
   // Prepare initial auth state from server
-  let initialAuthUser: InitialAuthUser | null = null;
+  let user: AuthUser | null = null;
 
   try {
     const cookiePresent = await hasAuthCookie();
@@ -154,9 +154,8 @@ export default async function Layout({
           getUserBalance().catch(() => new Decimal(0)),
           getUserAppliedCode().catch(() => null),
         ]);
-        const user = session.user;
-        initialAuthUser = {
-          ...user,
+        user = {
+          ...session.user,
           siteBalance,
           appliedCode: appliedCode ?? null,
         };
@@ -164,17 +163,17 @@ export default async function Layout({
     }
   } catch (e) {
     // Ignore session errors; render unauthenticated
-    initialAuthUser = null;
+    user = null;
   }
 
   try {
     return (
       <Providers
-        initialAuthUser={initialAuthUser}
         locale={isEnglishOnly && locale !== 'en' ? ('en' as Locale) : (locale as Locale)}
         messages={messages}
+        user={user}
       >
-        <ContentLayout initialAuthUser={initialAuthUser}>{children}</ContentLayout>
+        <ContentLayout user={user}>{children}</ContentLayout>
         <div className="absolute inset-0 h-screen w-full pointer-events-none overflow-auto no-scrollbar">
           <div className="absolute inset-0 h-fit w-fit" id="portal-root" />
         </div>

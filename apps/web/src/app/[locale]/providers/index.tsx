@@ -2,7 +2,7 @@
 
 import { HeroUIProvider, ToastProvider } from '@heroui/react';
 import { hydrate, QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import type { InitialAuthUser } from '@web/src/@types/auth';
+import type { AuthUser } from '@web/src/@types/auth';
 import AuthHydrator from '@web/src/components/auth/AuthHydrator';
 import { ReactScanInit } from '@web/src/components/core/ReactScanInit';
 import { GoogleAnalytics } from 'nextjs-google-analytics';
@@ -19,10 +19,10 @@ export interface ProvidersProps {
   children: React.ReactNode;
   locale: Locale;
   messages: AbstractIntlMessages;
-  initialAuthUser?: InitialAuthUser | null;
+  user?: AuthUser | null;
 }
 
-export default function Providers({ children, locale, messages, initialAuthUser }: ProvidersProps) {
+export default function Providers({ children, locale, messages, user }: ProvidersProps) {
   const { isLoginModalOpen, closeLoginModal } = useAuthStore();
   const [isMobile, setIsMobile] = useState(false);
 
@@ -73,7 +73,7 @@ export default function Providers({ children, locale, messages, initialAuthUser 
         >
           <HeroUIProvider reducedMotion={isMobile ? 'always' : 'user'}>
             {/* Hydrate auth store from server session */}
-            <AuthHydrator user={initialAuthUser ?? null} />
+            <AuthHydrator user={user ?? null} />
             <ToastProvider
               placement="bottom-right"
               toastOffset={isMobile ? 69 : 0}

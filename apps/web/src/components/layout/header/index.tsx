@@ -2,16 +2,18 @@
 'use client';
 
 import { Button, cn, useDisclosure } from '@heroui/react';
-import type { InitialAuthUser } from '@web/src/@types/auth';
+import type { AuthUser } from '@web/src/@types/auth';
 import HamburgerMenu from '@web/src/components/ui/icons/svgs/menu.svg';
 import ModalContainer from '@web/src/components/ui/modals/ModalContainer';
 import { usePathname } from '@web/src/i18n/navigation';
 import { useAuthStore } from '@web/src/stores/auth';
+import { useReferralStore } from '@web/src/stores/referral';
 import Decimal from 'decimal.js';
 import { X } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import Image from 'next/image';
 import { useCallback, useEffect, useRef } from 'react';
+import CodeRedemptionModal from '../../ui/modals/CodeRedemptionModal';
 import Balance from './Balance';
 import DiscordChip from './DiscordChip';
 import LanguageDropdown from './LanguageDropdown';
@@ -23,18 +25,26 @@ import MobileUserSection from './mobile/MobileUserSection';
 import Navigation from './Navigation';
 import UserSection from './UserSection';
 
-export default function Header({
-  initialUser = null,
-}: {
-  initialUser?: InitialAuthUser | null;
-}): React.ReactNode {
+export default function Header({ user = null }: { user?: AuthUser | null }): React.ReactNode {
   const { isOpen, onOpen, onClose } = useDisclosure();
   const pathname = usePathname();
   const t = useTranslations();
 
-  console.log('initialUser', initialUser);
+  const {
+    user: userStore,
+    isAuthenticated,
+    setUser,
+    setInitialized,
+    openLoginModal,
+  } = useAuthStore();
 
-  const { user, isAuthenticated, setUser, setInitialized, openLoginModal } = useAuthStore();
+  const {
+    isModalOpen: isReferralModalOpen,
+    code,
+    closeModal: closeReferralModal,
+    setCode: setReferralCode,
+    submitCode: submitReferralCode,
+  } = useReferralStore();
 
   // Hydrate auth store from header to keep global animations relying on store state,
   // while still rendering HTML via props.
@@ -42,20 +52,11 @@ export default function Header({
   useEffect(() => {
     if (hydratedRef.current) return;
     hydratedRef.current = true;
-    if (initialUser) {
-      setUser({
-        id: initialUser.id,
-        robloxUsername: initialUser.robloxUsername,
-        robloxDisplayName: initialUser.robloxDisplayName,
-        robloxUserId: initialUser.robloxUserId,
-        roles: initialUser.roles || [],
-        // store requires Decimal
-        siteBalance: initialUser.siteBalance,
-        appliedCode: initialUser.appliedCode ?? null,
-      });
+    if (user) {
+      setUser(user);
       setInitialized(true);
     }
-  }, [initialUser, setUser, setInitialized]);
+  }, [user, setUser, setInitialized]);
 
   // Check if we're on the trade page - use simplified check since all paths use the same structure now
   const isTradePage = pathname.includes('/trade');
@@ -64,7 +65,7 @@ export default function Header({
     onClose();
   }, [onClose]);
 
-  const effectiveUser: InitialAuthUser | null = user ?? initialUser ?? null;
+  const effectiveUser: AuthUser | null = userStore ?? user ?? null;
 
   return (
     <>
@@ -89,7 +90,8 @@ export default function Header({
               <MobileLogo showSiteName={false} />
               <div className="hidden lg:flex items-center justify-start">
                 <Navigation
-                  hasAppliedCode={!!initialUser?.appliedCode}
+                  // if the user passed from the server or the store is hydrated, show the free godly button
+                  hasAppliedCode={!!user?.appliedCode || !!userStore?.appliedCode}
                   onDrawerClose={handleDrawerClose}
                 />
               </div>
@@ -169,6 +171,14 @@ export default function Header({
           <MobileLanguageDropdown />
         </div>
       </ModalContainer>
+
+      <CodeRedemptionModal
+        code={code}
+        isOpen={isReferralModalOpen}
+        onClose={closeReferralModal}
+        onCodeChange={setReferralCode}
+        onSubmit={submitReferralCode}
+      />
     </>
   );
 }

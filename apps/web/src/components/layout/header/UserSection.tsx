@@ -9,7 +9,7 @@ import {
   PopoverTrigger,
   useDisclosure,
 } from '@heroui/react';
-import type { InitialAuthUser } from '@web/src/@types/auth';
+import { AuthUser } from '@web/src/@types/auth';
 import { useAuthStore } from '@web/src/stores/auth';
 import Decimal from 'decimal.js';
 import { AnimatePresence, motion } from 'framer-motion';
@@ -40,7 +40,7 @@ const itemVariants = {
   },
 };
 
-export default function UserSection({ user }: { user: InitialAuthUser }) {
+export default function UserSection({ user }: { user: AuthUser }) {
   const { logout, fetchAvatar, isLoading: storeLoading } = useAuthStore();
   const showSkeleton = storeLoading && !user;
 

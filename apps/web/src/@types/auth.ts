@@ -1,6 +1,6 @@
 import { Decimal } from 'decimal.js';
 
-export interface InitialAuthUser {
+export interface AuthUser {
   id: string;
   robloxUsername: string;
   robloxDisplayName: string;

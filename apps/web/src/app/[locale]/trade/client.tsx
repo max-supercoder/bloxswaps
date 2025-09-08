@@ -11,12 +11,11 @@ import CartModal from '@web/src/components/trade/modals/CartModal';
 import JoinTradeLobbyModal from '@web/src/components/trade/modals/JoinTradeLobbyModal';
 import ViewTradeModal from '@web/src/components/trade/modals/ViewTradeModal';
 import CreatorProgressPopover from '@web/src/components/trade/referral/CreatorProgressPopover';
-import CodeRedemptionModal from '@web/src/components/ui/modals/CodeRedemptionModal';
 import { useActiveInventoryRequestQuery } from '@web/src/hooks/useActiveInventoryRequestQuery';
 import { useActiveTradeQuery } from '@web/src/hooks/useActiveTradeQuery';
 import { useDeviceType } from '@web/src/hooks/useDeviceType';
 import { useInventoryRequestPolling } from '@web/src/hooks/useInventoryRequestPolling';
-import { useCancelTrade, useCreateTrade } from '@web/src/hooks/useTrade';
+import { useCreateTrade } from '@web/src/hooks/useTrade';
 import { useTradePolling } from '@web/src/hooks/useTradePolling';
 import { useAuthStore } from '@web/src/stores/auth';
 import { useInventoryStore } from '@web/src/stores/inventory';
@@ -160,24 +159,25 @@ export default function Client(props: ClientProps) {
     }
   );
 
-  const { mutate: cancelTrade, isLoading: isCancelTradeLoading } = useCancelTrade(
-    () => {
-      setActiveTrade(null);
-      addToast({
-        title: t('PAGES.TRADE.CANCEL.SUCCESS.TITLE'),
-        description: t('PAGES.TRADE.CANCEL.SUCCESS.DESCRIPTION'),
-        color: 'foreground',
-      });
-    },
-    (error) => {
-      console.log(error);
-      addToast({
-        title: t('PAGES.TRADE.CANCEL.ERROR.TITLE'),
-        description: t('PAGES.TRADE.CANCEL.ERROR.GENERIC.DESCRIPTION'),
-        color: 'danger',
-      });
-    }
-  );
+  // const { mutate: cancelTrade, isLoading: isCancelTradeLoading } = useCancelTrade(
+  //   () => {
+  //     setActiveTrade(null);
+  //     addToast({
+  //       title: t('PAGES.TRADE.CANCEL.SUCCESS.TITLE'),
+  //       description: t('PAGES.TRADE.CANCEL.SUCCESS.DESCRIPTION'),
+  //       color: 'foreground',
+  //     });
+  //   },
+  //   (error) => {
+  //     console.log(error);
+  //     addToast({
+  //       title: t('PAGES.TRADE.CANCEL.ERROR.TITLE'),
+  //       description: t('PAGES.TRADE.CANCEL.ERROR.GENERIC.DESCRIPTION'),
+  //       color: 'danger',
+  //     });
+  //   }
+  // );
+
   const onStartTrade = () => {
     if (isAuthenticated) {
       createTrade({
@@ -292,16 +292,9 @@ export default function Client(props: ClientProps) {
       )}
 
       {/* Creator Progress Popover - Always present for logged-in users */}
-      <CreatorProgressPopover />
+      {isAuthenticated && <CreatorProgressPopover />}
 
       {/* Common modal for both views */}
-      <CodeRedemptionModal
-        code={referralCode}
-        isOpen={isReferralModalOpen}
-        onClose={closeReferralModal}
-        onCodeChange={setReferralCode}
-        onSubmit={handleSubmitReferralCode}
-      />
       <JoinTradeLobbyModal
         isDrawerOpened={isJoinTradeLobbyModalOpen}
         onClose={onJoinTradeLobbyModalClose}
