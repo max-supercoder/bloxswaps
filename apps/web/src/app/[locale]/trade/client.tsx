@@ -14,8 +14,8 @@ import CreatorProgressPopover from '@web/src/components/trade/referral/CreatorPr
 import CodeRedemptionModal from '@web/src/components/ui/modals/CodeRedemptionModal';
 import { useActiveInventoryRequestQuery } from '@web/src/hooks/useActiveInventoryRequestQuery';
 import { useActiveTradeQuery } from '@web/src/hooks/useActiveTradeQuery';
+import { useDeviceType } from '@web/src/hooks/useDeviceType';
 import { useInventoryRequestPolling } from '@web/src/hooks/useInventoryRequestPolling';
-import { useDeviceType } from '@web/src/hooks/useIsMobile';
 import { useCancelTrade, useCreateTrade } from '@web/src/hooks/useTrade';
 import { useTradePolling } from '@web/src/hooks/useTradePolling';
 import { useAuthStore } from '@web/src/stores/auth';

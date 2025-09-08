@@ -3,7 +3,7 @@
 import { cn, Divider } from '@heroui/react';
 import { Header as NavigationData } from '@web/data/Navigation';
 import HeaderLink from '@web/src/components/layout/header/HeaderLink';
-import { useDeviceType } from '@web/src/hooks/useIsMobile';
+import { useDeviceType } from '@web/src/hooks/useDeviceType';
 import { usePathname } from '@web/src/i18n/navigation';
 import { useAuthStore } from '@web/src/stores/auth';
 import { useReferralStore } from '@web/src/stores/referral';

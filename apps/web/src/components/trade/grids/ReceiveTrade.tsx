@@ -2,8 +2,8 @@
 
 import OfferTradeCard from '@web/src/components/trade/cards/OfferTradeCard';
 import TradeGrid from '@web/src/components/trade/grids/TradeGrid';
+import { useDeviceType } from '@web/src/hooks/useDeviceType';
 import { useFilteredItems } from '@web/src/hooks/useFilteredItems';
-import { useDeviceType } from '@web/src/hooks/useIsMobile';
 import { useProductsStore } from '@web/src/stores/products';
 import { useTranslations } from 'next-intl';
 import React, { useMemo } from 'react';

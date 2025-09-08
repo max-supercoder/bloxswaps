@@ -2,7 +2,7 @@
 
 import { cn } from '@heroui/theme';
 import { InventoryItem } from '@web/src/@types/api.responses';
-import { useDeviceType } from '@web/src/hooks/useIsMobile';
+import { useDeviceType } from '@web/src/hooks/useDeviceType';
 import { InventoryViewMode } from '@web/src/hooks/useSendInventorySync';
 import { useInventoryStore } from '@web/src/stores/inventory';
 import { useTradeStore } from '@web/src/stores/trade';

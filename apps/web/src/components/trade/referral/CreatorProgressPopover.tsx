@@ -10,7 +10,7 @@ import {
   PopoverTrigger,
 } from '@heroui/react';
 import { useAffiliateProgressQuery } from '@web/src/hooks/useAffiliateQueries';
-import { useIsMobile } from '@web/src/hooks/useIsMobile';
+import { useIsMobile } from '@web/src/hooks/useDeviceType';
 import { useUserBalance } from '@web/src/hooks/useUserBalance';
 import { useAuthStore } from '@web/src/stores/auth';
 import { useReferralStore } from '@web/src/stores/referral';
