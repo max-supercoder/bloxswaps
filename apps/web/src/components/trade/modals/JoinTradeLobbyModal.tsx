@@ -2,7 +2,7 @@ import { Avatar, Button, cn } from '@heroui/react';
 import Mascot from '@web/public/images/fallbackItemImage.png';
 import JoinLobbyIcon from '@web/src/components/ui/icons/svgs/join-lobby.svg';
 import ModalContainer from '@web/src/components/ui/modals/ModalContainer';
-import { useIsMobile } from '@web/src/hooks/useIsMobile';
+import { useIsMobile } from '@web/src/hooks/useDeviceType';
 import { useTradeStore } from '@web/src/stores/trade';
 import { ArrowRight } from 'lucide-react';
 import { useTranslations } from 'next-intl';

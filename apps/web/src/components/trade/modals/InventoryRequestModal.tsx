@@ -8,7 +8,7 @@ import {
   ModalFooter,
   ModalHeader,
 } from '@heroui/react';
-import { useIsMobile } from '@web/src/hooks/useIsMobile';
+import { useIsMobile } from '@web/src/hooks/useDeviceType';
 import { motion } from 'framer-motion';
 import { ExternalLink, RefreshCw } from 'lucide-react';
 import { useTranslations } from 'next-intl';

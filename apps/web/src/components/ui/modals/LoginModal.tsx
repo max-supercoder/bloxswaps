@@ -10,7 +10,7 @@ import {
   ModalFooter,
   ModalHeader,
 } from '@heroui/react';
-import { useIsMobile } from '@web/src/hooks/useIsMobile';
+import { useIsMobile } from '@web/src/hooks/useDeviceType';
 import { useRouter } from '@web/src/i18n/navigation';
 import { useAuthStore } from '@web/src/stores/auth';
 import { motion } from 'framer-motion';

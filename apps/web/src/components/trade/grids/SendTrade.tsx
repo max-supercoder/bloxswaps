@@ -3,11 +3,12 @@
 import { Button } from '@heroui/react';
 import { cn } from '@heroui/theme';
 import Logo from '@web/public/svg/Logo.svg';
+import { InventoryItem } from '@web/src/@types/api.responses';
 import OfferTradeCard from '@web/src/components/trade/cards/OfferTradeCard';
 import TradeGrid from '@web/src/components/trade/grids/TradeGrid';
 import RobloxIcon from '@web/src/components/ui/icons/svgs/roblox.svg';
+import { useDeviceType } from '@web/src/hooks/useDeviceType';
 import { useFilteredItems } from '@web/src/hooks/useFilteredItems';
-import { useDeviceType } from '@web/src/hooks/useIsMobile';
 import { InventoryViewMode } from '@web/src/hooks/useSendInventorySync';
 import { useAuthStore } from '@web/src/stores/auth';
 import { useInventoryStore } from '@web/src/stores/inventory';
@@ -154,22 +155,28 @@ MemoizedImportCard.displayName = 'MemoizedImportCard';
 
 const TradeView = React.memo(function TradeView({
   onStartInventorySync,
+  siteItems,
+  userItems,
 }: {
   onStartInventorySync: () => void;
+  siteItems?: InventoryItem[];
+  userItems?: InventoryItem[];
 }) {
   // Select the raw source inventories and filters
-  const siteInventory = useProductsStore((state) => state.allSendItems);
-  const userInventory = useInventoryStore((state) => state.userInventory);
+  const storeSiteInventory = useProductsStore((state) => state.allSendItems);
+  const storeUserInventory = useInventoryStore((state) => state.userInventory);
   const { filters } = useProductsStore();
   const { sendTradeActiveTab } = useInventoryStore();
 
   // Determine the correct source data based on the active tab
   const sourceInventory = useMemo(() => {
-    return sendTradeActiveTab === InventoryViewMode.SITE ? siteInventory : userInventory;
-  }, [sendTradeActiveTab, siteInventory, userInventory]);
+    const resolvedSite = siteItems ?? storeSiteInventory;
+    const resolvedUser = userItems ?? storeUserInventory;
+    return sendTradeActiveTab === InventoryViewMode.SITE ? resolvedSite : resolvedUser;
+  }, [sendTradeActiveTab, siteItems, userItems, storeSiteInventory, storeUserInventory]);
 
-  // Use the centralized hook for filtering the selected source data
-  const filteredData = useFilteredItems(sourceInventory, filters.send);
+  // Use the centralized hook for filtering the selected source data (use buyPrice on send side)
+  const filteredData = useFilteredItems(sourceInventory, filters.send, { priceField: 'buyPrice' });
 
   // Memoize the custom first item - only show on desktop
   const customFirstItem = useMemo(
@@ -190,8 +197,12 @@ const TradeView = React.memo(function TradeView({
 
 const SendTrade = function SendTrade({
   onStartInventorySync,
+  siteItems,
+  userItems,
 }: {
   onStartInventorySync: () => void;
+  siteItems?: InventoryItem[];
+  userItems?: InventoryItem[];
 }) {
   const deviceType = useDeviceType();
   const isMobileOrTablet = deviceType === 'mobile' || deviceType === 'tablet';
@@ -214,7 +225,15 @@ const SendTrade = function SendTrade({
           <OfferTradeCard {...offerCardProps} />
         </div>
       )}
-      {isAuthenticated ? <TradeView onStartInventorySync={onStartInventorySync} /> : <LogInView />}
+      {isAuthenticated ? (
+        <TradeView
+          siteItems={siteItems}
+          userItems={userItems}
+          onStartInventorySync={onStartInventorySync}
+        />
+      ) : (
+        <LogInView />
+      )}
     </div>
   );
 };

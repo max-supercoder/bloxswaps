@@ -299,7 +299,9 @@ const GridItemCard = ({
   ]);
 
   return (
-    <div className="relative h-full w-full select-none">
+    <div
+      className={`relative h-full w-full select-none ${disabled || isOverstock ? 'cursor-not-allowed opacity-70' : 'cursor-pointer'}`}
+    >
       <div
         className="h-full w-full flex flex-col relative overflow-hidden"
         style={{

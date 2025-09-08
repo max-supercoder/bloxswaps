@@ -1,26 +1,15 @@
 import { Decimal } from 'decimal.js';
 import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
+import { AuthUser } from '../@types/auth';
 import { deleteAuthCookie } from '../app/actions';
 import { apiService } from '../lib/api';
 import { api } from '../lib/api/instance';
 import { fetchRobloxAvatar } from '../utils/roblox';
 import { useInventoryStore } from './inventory';
 
-// State
-interface IUser {
-  id: string;
-  robloxUsername: string;
-  robloxDisplayName: string;
-  robloxUserId: string;
-  roles: string[];
-  avatar: string;
-  siteBalance: Decimal;
-  appliedCode?: string | null;
-}
-
 interface AuthState {
-  user: IUser | null;
+  user: AuthUser | null;
   isAuthenticated: boolean;
   isLoginModalOpen: boolean;
   isLoading: boolean;
@@ -38,7 +27,7 @@ interface AuthActions {
   verifyLogin: (username: string) => Promise<boolean>;
   logout: () => Promise<void>;
   updateBalance: () => Promise<void>;
-  setUser: (user: Omit<IUser, 'avatar'> | null) => void;
+  setUser: (user: Omit<AuthUser, 'avatar'> | null) => void;
   clearUser: () => void;
   fetchAvatar: () => Promise<void>;
   setLoading: (isLoading: boolean) => void;
@@ -82,7 +71,7 @@ export const useAuthStore = create<AuthState & AuthActions>()(
             }
           }
 
-          const userWithExtras: IUser = {
+          const userWithExtras: AuthUser = {
             ...user,
             robloxUsername: robloxUsername,
             robloxDisplayName: user.robloxDisplayName || robloxUsername,
@@ -131,17 +120,25 @@ export const useAuthStore = create<AuthState & AuthActions>()(
         set({ isLoading: true, error: null });
         try {
           const response = await api.post('/auth/login', { username });
-          const balance = await apiService.user.getBalance();
-          const appliedCode = (await apiService.affiliate.getAppliedCode()) || null;
+
+          const [balance, appliedCode] = await Promise.all([
+            apiService.user.getBalance(),
+            apiService.affiliate.getAppliedCode(),
+          ]);
+
+          console.log({
+            balance,
+            appliedCode,
+          });
+
           const userData = response.data.data.user || {};
-          const user: IUser = {
+          const user: AuthUser = {
             id: userData.id,
             robloxUsername: username,
-            robloxDisplayName: username,
+            robloxDisplayName: userData.robloxDisplayName || username,
             robloxUserId: userData.robloxUserId,
             roles: userData.roles || [],
             siteBalance: balance ?? new Decimal(0),
-            avatar: '',
             appliedCode: appliedCode?.code || null,
           };
           set({ user, isAuthenticated: true, passphrase: null });
@@ -210,7 +207,7 @@ export const useAuthStore = create<AuthState & AuthActions>()(
         if (!user) return false;
         try {
           set({ isLoading: true });
-          const updatedUser: IUser = {
+          const updatedUser: AuthUser = {
             ...user,
             robloxUsername: identity.username || user.robloxUsername,
             robloxDisplayName: identity.displayName || user.robloxDisplayName || identity.username,

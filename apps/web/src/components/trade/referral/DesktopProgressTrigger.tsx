@@ -30,7 +30,7 @@ export const DesktopProgressTrigger = React.forwardRef<
     return (
       <motion.div
         ref={ref}
-        className="relative cursor-pointer"
+        className="relative cursor-pointer select-none"
         whileHover={{ scale: 1.02 }}
         whileTap={{ scale: 0.98 }}
         onClick={onClick}

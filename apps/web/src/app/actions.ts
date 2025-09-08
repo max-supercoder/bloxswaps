@@ -7,6 +7,7 @@ import {
   InventoryItem,
   ItemResponseApiResponse,
   SessionApiResponse,
+  UserBalanceApiResponse,
   UserInventoryApiResponse,
 } from '@web/src/@types/api.responses';
 import axios from 'axios';
@@ -69,5 +70,19 @@ export async function updateLocaleCookie(locale: string) {
 export async function getUserAffiliateCode() {
   const serverApi = await serverApiAxios();
   const { data } = await serverApi.get<{ data: AffiliateCodeResponseDto }>('affiliate/codes/owned');
-  return data.data;
+  return data.data.code;
+}
+
+export async function getUserAppliedCode() {
+  const serverApi = await serverApiAxios();
+  const { data } = await serverApi.get<{ data: AffiliateCodeResponseDto }>(
+    'affiliate/codes/applied'
+  );
+  return data.data.code;
+}
+
+export async function getUserBalance() {
+  const serverApi = await serverApiAxios();
+  const { data } = await serverApi.get<UserBalanceApiResponse>('user/balance');
+  return data.data.siteBalance;
 }

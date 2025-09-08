@@ -11,12 +11,11 @@ import CartModal from '@web/src/components/trade/modals/CartModal';
 import JoinTradeLobbyModal from '@web/src/components/trade/modals/JoinTradeLobbyModal';
 import ViewTradeModal from '@web/src/components/trade/modals/ViewTradeModal';
 import CreatorProgressPopover from '@web/src/components/trade/referral/CreatorProgressPopover';
-import CodeRedemptionModal from '@web/src/components/ui/modals/CodeRedemptionModal';
 import { useActiveInventoryRequestQuery } from '@web/src/hooks/useActiveInventoryRequestQuery';
 import { useActiveTradeQuery } from '@web/src/hooks/useActiveTradeQuery';
+import { useDeviceType } from '@web/src/hooks/useDeviceType';
 import { useInventoryRequestPolling } from '@web/src/hooks/useInventoryRequestPolling';
-import { useDeviceType } from '@web/src/hooks/useIsMobile';
-import { useCancelTrade, useCreateTrade } from '@web/src/hooks/useTrade';
+import { useCreateTrade } from '@web/src/hooks/useTrade';
 import { useTradePolling } from '@web/src/hooks/useTradePolling';
 import { useAuthStore } from '@web/src/stores/auth';
 import { useInventoryStore } from '@web/src/stores/inventory';
@@ -26,7 +25,7 @@ import { useTradeStore } from '@web/src/stores/trade';
 import { isAxiosError } from 'axios';
 import { useTranslations } from 'next-intl';
 import { useSearchParams } from 'next/navigation';
-import { useEffect } from 'react';
+import { useEffect, useMemo } from 'react';
 
 interface ClientProps {
   items: InventoryItem[];
@@ -114,6 +113,10 @@ export default function Client(props: ClientProps) {
   const deviceType = useDeviceType();
   const isMobileOrTablet = deviceType === 'mobile' || deviceType === 'tablet';
   const isDesktop = deviceType === 'desktop';
+  const receiveItems = useMemo(
+    () => items.filter((i) => i.availableQuantity > 0).filter((i) => i.currentPrices.sellPrice),
+    [items]
+  );
 
   //Fetch the user inventory on component mount
   useEffect(() => {
@@ -156,24 +159,25 @@ export default function Client(props: ClientProps) {
     }
   );
 
-  const { mutate: cancelTrade, isLoading: isCancelTradeLoading } = useCancelTrade(
-    () => {
-      setActiveTrade(null);
-      addToast({
-        title: t('PAGES.TRADE.CANCEL.SUCCESS.TITLE'),
-        description: t('PAGES.TRADE.CANCEL.SUCCESS.DESCRIPTION'),
-        color: 'foreground',
-      });
-    },
-    (error) => {
-      console.log(error);
-      addToast({
-        title: t('PAGES.TRADE.CANCEL.ERROR.TITLE'),
-        description: t('PAGES.TRADE.CANCEL.ERROR.GENERIC.DESCRIPTION'),
-        color: 'danger',
-      });
-    }
-  );
+  // const { mutate: cancelTrade, isLoading: isCancelTradeLoading } = useCancelTrade(
+  //   () => {
+  //     setActiveTrade(null);
+  //     addToast({
+  //       title: t('PAGES.TRADE.CANCEL.SUCCESS.TITLE'),
+  //       description: t('PAGES.TRADE.CANCEL.SUCCESS.DESCRIPTION'),
+  //       color: 'foreground',
+  //     });
+  //   },
+  //   (error) => {
+  //     console.log(error);
+  //     addToast({
+  //       title: t('PAGES.TRADE.CANCEL.ERROR.TITLE'),
+  //       description: t('PAGES.TRADE.CANCEL.ERROR.GENERIC.DESCRIPTION'),
+  //       color: 'danger',
+  //     });
+  //   }
+  // );
+
   const onStartTrade = () => {
     if (isAuthenticated) {
       createTrade({
@@ -236,8 +240,13 @@ export default function Client(props: ClientProps) {
     >
       {isMobileOrTablet && (
         // Mobile/Tablet View
-        <div className="h-full flex flex-col gap-2 relative lg:hidden">
-          <TradeTabs onStartInventorySync={startInventoryRequestPolling} />
+        <div className="h-full flex flex-col gap-2 relative">
+          <TradeTabs
+            receiveItems={receiveItems}
+            siteItems={items}
+            userItems={initialUserInventory}
+            onStartInventorySync={startInventoryRequestPolling}
+          />
           {!activeTrade && <MobileStartTradeButton openCartModal={onCartModalOpen} />}
           {isCartModalOpen && (
             <CartModal
@@ -268,27 +277,24 @@ export default function Client(props: ClientProps) {
       {isDesktop && (
         // Desktop View
         <div className="grid grid-cols-[1fr_260px_1fr] gap-5 justify-center h-full px-4">
-          <SendTrade onStartInventorySync={startInventoryRequestPolling} />
+          <SendTrade
+            siteItems={items}
+            userItems={initialUserInventory}
+            onStartInventorySync={startInventoryRequestPolling}
+          />
           <MidFilters
             startTradeLoading={isCreateTradeLoading}
             onJoinTradeLobbyModalOpen={onJoinTradeLobbyModalOpen}
             onStartTrade={onStartTrade}
           />
-          <ReceiveTrade />
+          <ReceiveTrade items={receiveItems} />
         </div>
       )}
 
       {/* Creator Progress Popover - Always present for logged-in users */}
-      <CreatorProgressPopover />
+      {isAuthenticated && <CreatorProgressPopover />}
 
       {/* Common modal for both views */}
-      <CodeRedemptionModal
-        code={referralCode}
-        isOpen={isReferralModalOpen}
-        onClose={closeReferralModal}
-        onCodeChange={setReferralCode}
-        onSubmit={handleSubmitReferralCode}
-      />
       <JoinTradeLobbyModal
         isDrawerOpened={isJoinTradeLobbyModalOpen}
         onClose={onJoinTradeLobbyModalClose}

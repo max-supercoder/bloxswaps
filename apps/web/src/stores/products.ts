@@ -117,13 +117,13 @@ interface ProductsActions {
 }
 
 // Define calculateMaxPrice outside the store creation to be reusable
-const calculateMaxPrice = (items: InventoryItem[]) => {
+const calculateMaxPrice = (items: InventoryItem[], priceField: 'sellPrice' | 'buyPrice') => {
   if (!items || items.length === 0) {
     return 100; // Default value
   }
   const highestPriceDecimal = items.reduce((maxDecimal, item) => {
-    // Assuming sellPrice determines max, adjust if buyPrice is needed for send side max
-    const currentPriceDecimal = new Decimal(item.currentPrices ? item.currentPrices.sellPrice : 0);
+    const raw = item.currentPrices ? ((item.currentPrices as any)[priceField] ?? 0) : 0;
+    const currentPriceDecimal = new Decimal(raw || 0);
     return currentPriceDecimal.greaterThan(maxDecimal) ? currentPriceDecimal : maxDecimal;
   }, new Decimal(0));
   const highestPriceNumber = highestPriceDecimal.toNumber();
@@ -157,7 +157,7 @@ export const useProductsStore = create<ProductsState & ProductsActions>((set) =>
   setAllItems: (items: InventoryItem[]) => set(() => ({ allItems: items })),
   setAllReceiveItems: (items: InventoryItem[]) =>
     set((state) => {
-      const newHighestPrice = calculateMaxPrice(items);
+      const newHighestPrice = calculateMaxPrice(items, 'sellPrice');
       return {
         allReceiveItems: items,
         receiveHighestPrice: newHighestPrice, // Store the calculated highest price
@@ -175,7 +175,7 @@ export const useProductsStore = create<ProductsState & ProductsActions>((set) =>
     }),
   setAllSendItems: (items: InventoryItem[]) =>
     set((state) => {
-      const newHighestPrice = calculateMaxPrice(items);
+      const newHighestPrice = calculateMaxPrice(items, 'buyPrice');
       return {
         allSendItems: items,
         sendHighestPrice: newHighestPrice, // Store the calculated highest price
