@@ -30,8 +30,8 @@ import type { CheckpointData } from './types/progress.types';
 import { getProgressGoals } from './utils/progress.utils';
 
 export default function CreatorProgressPopover() {
-  const { isAuthenticated, user } = useAuthStore();
-  const { data: progressData } = useAffiliateProgressQuery();
+  const { user } = useAuthStore();
+  const { data: progressData, isLoading: isProgressLoading } = useAffiliateProgressQuery();
   const { updateProgress } = useReferralStore();
   const { updateUserBalance } = useUserBalance();
   const [isDesktopExpanded, setIsDesktopExpanded] = useState(false);
@@ -151,11 +151,14 @@ export default function CreatorProgressPopover() {
     }));
   }, [currentProgress, currentGoal, PROGRESS_GOALS]);
 
-  // Don't render if not authenticated or if the user has not applied a code or if the user completed all tasks
+  // this is a typeguard to ensure that the user is not null
+  if (!user) return null;
+
+  // if the user has not applied a code or if the user completed all tasks
   if (
-    !isAuthenticated ||
-    !user?.appliedCode?.length ||
-    completedGoals.length === PROGRESS_GOALS.length
+    !user.appliedCode?.length ||
+    completedGoals.length === PROGRESS_GOALS.length ||
+    isProgressLoading
   ) {
     return null;
   }
