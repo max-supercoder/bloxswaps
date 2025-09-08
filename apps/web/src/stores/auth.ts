@@ -48,7 +48,7 @@ export const useAuthStore = create<AuthState & AuthActions>()(
       user: null,
       isAuthenticated: false,
       isLoginModalOpen: false,
-      isLoading: true,
+      isLoading: false,
       error: null,
       passphrase: null,
       isPassphraseLoading: false,
