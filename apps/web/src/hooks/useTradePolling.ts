@@ -196,9 +196,6 @@ export const useTradePolling = () => {
     // Check if there is an active trade before polling
     if (activeTrade) {
       pollTradeStatus();
-    } else {
-      // Optionally handle the case where startPolling is called without an active trade
-      console.log('startPolling called but no active trade exists.');
     }
   }, [activeTrade, pollTradeStatus]); // Dependencies include activeTrade and the memoized poll function
 
