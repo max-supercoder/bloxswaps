@@ -38,7 +38,7 @@ export default function Navigation({ hasAppliedCode, onDrawerClose }: Props) {
   );
 
   return (
-    <div className="flex flex-col h-full w-full items-start gap-3 text-sm font-medium leading-5 tracking-wider text-white lg:flex-row lg:items-center lg:gap-5">
+    <div className="flex flex-col h-full w-full items-start gap-1 xl:gap-3 text-sm font-medium leading-5 tracking-wider text-white lg:flex-row lg:items-center">
       {baseNavigationItems.map((item: any, index: number) => (
         <React.Fragment key={`Fragment-${index}-${item.path}`}>
           <motion.div
@@ -55,8 +55,8 @@ export default function Navigation({ hasAppliedCode, onDrawerClose }: Props) {
           >
             <HeaderLink item={item} onDrawerClose={onDrawerClose} />
           </motion.div>
-          {isMobileOrTablet && index !== baseNavigationItems.length - 1 && (
-            <Divider key={`Divider-${index}-${item.path}`} className="w-full" />
+          {index !== baseNavigationItems.length - 1 && (
+            <Divider key={`Divider-${index}-${item.path}`} className="w-full lg:hidden" />
           )}
         </React.Fragment>
       ))}

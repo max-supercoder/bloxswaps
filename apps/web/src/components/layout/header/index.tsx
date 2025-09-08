@@ -54,7 +54,7 @@ export default function Header(): React.ReactNode {
           }}
         >
           <div className="w-full max-md:h-16 p-4 flex xl:space-x-0 items-center mx-auto justify-between gap-2 lg:px-4 xl:px-5 max-w-full">
-            <div className="h-full items-center justify-start gap-[50px] flex">
+            <div className="h-full items-center justify-start gap-8 xl:gap-12 flex">
               <Logo />
               <MobileLogo showSiteName={false} />
               <div className="hidden lg:flex items-center justify-start">

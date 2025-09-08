@@ -240,7 +240,7 @@ export default function Client(props: ClientProps) {
     >
       {isMobileOrTablet && (
         // Mobile/Tablet View
-        <div className="h-full flex flex-col gap-2 relative lg:hidden">
+        <div className="h-full flex flex-col gap-2 relative">
           <TradeTabs
             receiveItems={receiveItems}
             siteItems={items}
