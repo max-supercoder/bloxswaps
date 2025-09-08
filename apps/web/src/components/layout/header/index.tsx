@@ -2,6 +2,7 @@
 'use client';
 
 import { Button, cn, useDisclosure } from '@heroui/react';
+import type { InitialAuthUser } from '@web/src/@types/auth';
 import HamburgerMenu from '@web/src/components/ui/icons/svgs/menu.svg';
 import ModalContainer from '@web/src/components/ui/modals/ModalContainer';
 import { usePathname } from '@web/src/i18n/navigation';
@@ -10,7 +11,7 @@ import Decimal from 'decimal.js';
 import { X } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import Image from 'next/image';
-import { useCallback } from 'react';
+import { useCallback, useEffect, useRef } from 'react';
 import Balance from './Balance';
 import DiscordChip from './DiscordChip';
 import LanguageDropdown from './LanguageDropdown';
@@ -22,12 +23,39 @@ import MobileUserSection from './mobile/MobileUserSection';
 import Navigation from './Navigation';
 import UserSection from './UserSection';
 
-export default function Header(): React.ReactNode {
+export default function Header({
+  initialUser = null,
+}: {
+  initialUser?: InitialAuthUser | null;
+}): React.ReactNode {
   const { isOpen, onOpen, onClose } = useDisclosure();
   const pathname = usePathname();
   const t = useTranslations();
 
-  const { user, isAuthenticated } = useAuthStore();
+  console.log('initialUser', initialUser);
+
+  const { user, isAuthenticated, setUser, setInitialized, openLoginModal } = useAuthStore();
+
+  // Hydrate auth store from header to keep global animations relying on store state,
+  // while still rendering HTML via props.
+  const hydratedRef = useRef(false);
+  useEffect(() => {
+    if (hydratedRef.current) return;
+    hydratedRef.current = true;
+    if (initialUser) {
+      setUser({
+        id: initialUser.id,
+        robloxUsername: initialUser.robloxUsername,
+        robloxDisplayName: initialUser.robloxDisplayName,
+        robloxUserId: initialUser.robloxUserId,
+        roles: initialUser.roles || [],
+        // store requires Decimal
+        siteBalance: initialUser.siteBalance,
+        appliedCode: initialUser.appliedCode ?? null,
+      });
+      setInitialized(true);
+    }
+  }, [initialUser, setUser, setInitialized]);
 
   // Check if we're on the trade page - use simplified check since all paths use the same structure now
   const isTradePage = pathname.includes('/trade');
@@ -35,6 +63,8 @@ export default function Header(): React.ReactNode {
   const handleDrawerClose = useCallback(() => {
     onClose();
   }, [onClose]);
+
+  const effectiveUser: InitialAuthUser | null = user ?? initialUser ?? null;
 
   return (
     <>
@@ -59,7 +89,7 @@ export default function Header(): React.ReactNode {
               <MobileLogo showSiteName={false} />
               <div className="hidden lg:flex items-center justify-start">
                 <Navigation
-                  hasAppliedCode={!!user?.appliedCode}
+                  hasAppliedCode={!!initialUser?.appliedCode}
                   onDrawerClose={handleDrawerClose}
                 />
               </div>
@@ -76,7 +106,17 @@ export default function Header(): React.ReactNode {
               <div className="hidden lg:flex items-center gap-2">
                 <DiscordChip />
                 <LanguageDropdown />
-                <UserSection />
+                {effectiveUser ? (
+                  <UserSection user={effectiveUser} />
+                ) : (
+                  <Button
+                    aria-label={t('HEADER.START_TRADING')}
+                    className="px-[18px] py-[11px] bg-btn-grad border-[#fa4257] border-1 rounded-md shadow justify-center items-center gap-[9px] inline-flex"
+                    onPress={openLoginModal}
+                  >
+                    <p className="text-white text-sm font-semibold">{t('HEADER.START_TRADING')}</p>
+                  </Button>
+                )}
               </div>
 
               <button

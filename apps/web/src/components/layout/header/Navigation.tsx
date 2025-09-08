@@ -3,7 +3,6 @@
 import { cn, Divider } from '@heroui/react';
 import { Header as NavigationData } from '@web/data/Navigation';
 import HeaderLink from '@web/src/components/layout/header/HeaderLink';
-import { useDeviceType } from '@web/src/hooks/useDeviceType';
 import { usePathname } from '@web/src/i18n/navigation';
 import { useAuthStore } from '@web/src/stores/auth';
 import { useReferralStore } from '@web/src/stores/referral';
@@ -19,10 +18,8 @@ interface Props {
 export default function Navigation({ hasAppliedCode, onDrawerClose }: Props) {
   const pathname = usePathname();
   const t = useTranslations();
-  const deviceType = useDeviceType();
   const { openModal: onCodeModalOpen } = useReferralStore();
   const { isAuthenticated, isLoading, openLoginModal } = useAuthStore();
-  const isMobileOrTablet = deviceType === 'mobile' || deviceType === 'tablet';
 
   const freeGodlyOnClick = useCallback(() => {
     if (isAuthenticated && !isLoading) {

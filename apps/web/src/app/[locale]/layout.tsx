@@ -1,11 +1,19 @@
 import ENGLISH_ONLY_ROUTES from '@web/data/englishOnlyRoutes';
+import type { InitialAuthUser } from '@web/src/@types/auth';
 import LocaleParams from '@web/src/@types/locale-params';
 import Providers from '@web/src/app/[locale]/providers';
+import {
+  getSession,
+  getUserAppliedCode,
+  getUserBalance,
+  hasAuthCookie,
+} from '@web/src/app/actions';
 import { ContentLayout } from '@web/src/components/layout/RootLayoutShared';
 import ErrorDisplay from '@web/src/components/ui/common/ErrorDisplay';
 import { Locale } from '@web/src/i18n/request';
 import { routing } from '@web/src/i18n/routing';
 import generateSEO, { generateHreflangAlternates } from '@web/src/utils/seo';
+import { Decimal } from 'decimal.js';
 import { Metadata } from 'next';
 import { getMessages, getTranslations, setRequestLocale } from 'next-intl/server';
 import { notFound } from 'next/navigation';
@@ -134,13 +142,39 @@ export default async function Layout({
   const effectiveLocale = locale !== 'en' && isEnglishOnly ? 'en' : locale;
   const messages = await getMessages({ locale: effectiveLocale });
 
+  // Prepare initial auth state from server
+  let initialAuthUser: InitialAuthUser | null = null;
+
+  try {
+    const cookiePresent = await hasAuthCookie();
+    if (cookiePresent) {
+      const session = await getSession();
+      if (session?.user) {
+        const [siteBalance, appliedCode] = await Promise.all([
+          getUserBalance().catch(() => new Decimal(0)),
+          getUserAppliedCode().catch(() => null),
+        ]);
+        const user = session.user;
+        initialAuthUser = {
+          ...user,
+          siteBalance,
+          appliedCode: appliedCode ?? null,
+        };
+      }
+    }
+  } catch (e) {
+    // Ignore session errors; render unauthenticated
+    initialAuthUser = null;
+  }
+
   try {
     return (
       <Providers
+        initialAuthUser={initialAuthUser}
         locale={isEnglishOnly && locale !== 'en' ? ('en' as Locale) : (locale as Locale)}
         messages={messages}
       >
-        <ContentLayout>{children}</ContentLayout>
+        <ContentLayout initialAuthUser={initialAuthUser}>{children}</ContentLayout>
         <div className="absolute inset-0 h-screen w-full pointer-events-none overflow-auto no-scrollbar">
           <div className="absolute inset-0 h-fit w-fit" id="portal-root" />
         </div>
