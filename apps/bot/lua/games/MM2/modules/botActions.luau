@@ -8,6 +8,7 @@ local LocalPlayer = Players.LocalPlayer
 
 -- Trade System Components
 local Trade = ReplicatedStorage:WaitForChild("Trade")
+local GetTradeStatus = Trade:WaitForChild("GetTradeStatus")
 local AcceptTrade = Trade:WaitForChild("AcceptTrade")
 local DeclineTrade = Trade:WaitForChild("DeclineTrade")
 local OfferItem = Trade:WaitForChild("OfferItem")
@@ -78,7 +79,13 @@ local actionHandlers = {
 
 	accept_trade = function(messageId: string, data: any)
 		local success, err = executeTradeAction("accept trade", function()
-			AcceptTrade:FireServer(game.PlaceId * 2)
+			local _, TradeStatus = GetTradeStatus:InvokeServer()
+
+			local args = {
+				game.PlaceId * 3,
+				TradeStatus.LastOffer,
+			}
+			AcceptTrade:FireServer(unpack(args))
 		end)
 
 		sendResponse(messageId, success, {
