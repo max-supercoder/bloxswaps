@@ -97,7 +97,6 @@ export function useAdminOperations() {
 
   const handleUserSelection = useCallback(
     (user: RobloxUser | null) => {
-      console.log('handleUserSelection', user);
       setSelectedUser(user);
     },
     [setSelectedUser]
