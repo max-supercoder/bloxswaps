@@ -20,6 +20,7 @@ import {
   Filter,
   RefreshCcwIcon,
   Search,
+  X,
 } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { ChangeEvent, memo, useCallback, useEffect, useRef } from 'react';
@@ -52,6 +53,13 @@ const SearchInput = ({ searchText, handleSearchChange }: SearchInputProps) => {
         input:
           'h-full text-[11px] placeholder:text-[11px] px-1 placeholder:leading-3 leading-3 !outline-none! border-transparent !focus:border-transparent !focus:ring-0 !border-0 placeholder:text-white',
       }}
+      endContent={
+        searchText && (
+          <Button isIconOnly onPress={() => handleSearchChange('')}>
+            <X height={15} width={15} />
+          </Button>
+        )
+      }
       placeholder={t('PAGES.TRADE.SEARCH_CARD.PLACEHOLDER')}
       startContent={
         <div className="h-7 w-7 ml-1 flex items-center justify-center">
