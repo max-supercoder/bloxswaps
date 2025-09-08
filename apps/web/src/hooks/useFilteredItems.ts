@@ -1,6 +1,7 @@
 import { InventoryItem } from '@web/src/@types/api.responses';
 import { SortOption } from '@web/src/stores/products';
 import { ItemRarity } from '@web/src/utils/constants';
+import Decimal from 'decimal.js';
 import { useMemo } from 'react';
 
 // Define the type for the filter arguments, mirroring the unexported Filter interface
@@ -22,7 +23,8 @@ export interface FilteredItemsResult {
 // Define the hook
 export function useFilteredItems(
   items: InventoryItem[] | undefined | null,
-  filters: FilterInput
+  filters: FilterInput,
+  options?: { priceField?: 'sellPrice' | 'buyPrice' }
 ): InventoryItem[] {
   // Return just the array now
   const filteredData = useMemo((): InventoryItem[] => {
@@ -33,6 +35,7 @@ export function useFilteredItems(
 
     // Extract filter values
     const { rarity, searchQuery, price, sortBy } = filters;
+    const priceField = options?.priceField ?? 'sellPrice';
     const hasRarityFilter = rarity && rarity.length > 0;
     const hasSearchFilter = searchQuery && searchQuery.trim() !== '';
 
@@ -74,26 +77,25 @@ export function useFilteredItems(
 
         // Apply price filter if active
         if (hasPriceFilter) {
-          let itemPrice: number | undefined;
+          // Build Decimal representations
+          const minD = new Decimal(price?.min ?? 0);
+          const maxD = new Decimal(price?.max ?? 0);
+
+          // Resolve item price from the chosen field
+          let itemPriceD = new Decimal(0);
           if (item.currentPrices) {
-            if (typeof item.currentPrices.sellPrice === 'string') {
-              itemPrice = parseFloat(item.currentPrices.sellPrice);
-            } else if (typeof item.currentPrices.sellPrice === 'number') {
-              itemPrice = item.currentPrices.sellPrice;
+            const raw = item.currentPrices[priceField];
+            // Decimal can take number or string directly; fall back to 0 if falsy
+            try {
+              itemPriceD = new Decimal(raw ?? 0);
+            } catch {
+              itemPriceD = new Decimal(0);
             }
-          } else {
-            itemPrice = 0;
           }
 
-          if (typeof itemPrice === 'number' && !isNaN(itemPrice)) {
-            // Check against store filter price range
-            if (itemPrice < price.min || (price.max > 0 && itemPrice > price.max)) {
-              return false; // Outside selected price range
-            }
-          } else {
-            // If price filter is active but item price is not valid, exclude it.
-            return false;
-          }
+          // Apply comparisons using Decimal
+          if (itemPriceD.lt(minD)) return false;
+          if (maxD.gt(0) && itemPriceD.gt(maxD)) return false;
         }
 
         return true; // Passed filters
@@ -106,7 +108,7 @@ export function useFilteredItems(
     }
 
     return finalFilteredData; // Return just the array
-  }, [filters, items]);
+  }, [filters, items, options?.priceField]);
 
   return filteredData;
 }

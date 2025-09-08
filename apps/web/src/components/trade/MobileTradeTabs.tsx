@@ -1,6 +1,7 @@
 import { Button } from '@heroui/react';
 import ReceiveTrade from '@web/src/components/trade/grids/ReceiveTrade';
 import SendTrade from '@web/src/components/trade/grids/SendTrade';
+import { InventoryItem } from '@web/src/@types/api.responses';
 import { InventoryViewMode } from '@web/src/hooks/useSendInventorySync';
 import { useInventoryStore } from '@web/src/stores/inventory';
 import { useTranslations } from 'next-intl';
@@ -9,9 +10,12 @@ import SearchCard from './cards/SearchCard';
 
 interface MobileTradeTabsProps {
   onStartInventorySync: () => void;
+  siteItems?: InventoryItem[];
+  receiveItems?: InventoryItem[];
+  userItems?: InventoryItem[];
 }
 
-const MobileTradeTabs = ({ onStartInventorySync }: MobileTradeTabsProps) => {
+const MobileTradeTabs = ({ onStartInventorySync, siteItems, receiveItems, userItems }: MobileTradeTabsProps) => {
   const [selectedTab, setSelectedTab] = useState<Key>('you-offer');
   const { setSendTradeActiveTab, sendTradeActiveTab } = useInventoryStore();
   const scrollContainerRef = useRef<HTMLDivElement>(null);
@@ -87,10 +91,10 @@ const MobileTradeTabs = ({ onStartInventorySync }: MobileTradeTabsProps) => {
         className="relative flex flex-row overflow-hidden flex-1 scroll-smooth"
       >
         <div className="w-full flex-shrink-0 scroll-snap-align-start">
-          <SendTrade onStartInventorySync={onStartInventorySync} />
+          <SendTrade onStartInventorySync={onStartInventorySync} siteItems={siteItems} userItems={userItems} />
         </div>
         <div className="w-full flex-shrink-0 scroll-snap-align-start">
-          <ReceiveTrade />
+          <ReceiveTrade items={receiveItems} />
         </div>
       </div>
     </div>

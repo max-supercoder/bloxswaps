@@ -1,5 +1,6 @@
 'use client';
 
+import { InventoryItem } from '@web/src/@types/api.responses';
 import OfferTradeCard from '@web/src/components/trade/cards/OfferTradeCard';
 import TradeGrid from '@web/src/components/trade/grids/TradeGrid';
 import { useDeviceType } from '@web/src/hooks/useDeviceType';
@@ -8,7 +9,7 @@ import { useProductsStore } from '@web/src/stores/products';
 import { useTranslations } from 'next-intl';
 import React, { useMemo } from 'react';
 
-export default function ReceiveTrade() {
+export default function ReceiveTrade({ items }: { items?: InventoryItem[] }) {
   const deviceType = useDeviceType();
   const isMobileOrTablet = deviceType === 'mobile' || deviceType === 'tablet';
   const t = useTranslations();
@@ -17,7 +18,7 @@ export default function ReceiveTrade() {
   const receiveFilters = useProductsStore((state) => state.filters.receive);
 
   // Use the centralized hook for filtering
-  const filteredData = useFilteredItems(allReceiveItems, receiveFilters);
+  const filteredData = useFilteredItems(items ?? allReceiveItems, receiveFilters);
 
   const offerCardProps = useMemo(
     () => ({
