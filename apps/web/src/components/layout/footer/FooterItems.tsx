@@ -9,7 +9,7 @@ import {
 import { Link } from '@web/src/i18n/navigation';
 import env from 'env.mjs';
 import { useTranslations } from 'next-intl';
-import NextLink from 'next/link';
+import React from 'react';
 type InternalFooterItem = {
   kind: 'internal';
   href: Href;
@@ -123,13 +123,15 @@ export default function FooterItems() {
               </h3>
               <ul className="space-y-4">
                 {menu.items.map((item) => (
-                  <>
+                  <React.Fragment
+                    key={item.kind === 'internal' ? item.href.toString() : item.url.toString()}
+                  >
                     {item.kind === 'internal' ? (
-                      <li key={item.href.toString()} className="group">
+                      <li className="group">
                         <Link
                           className="text-white/70 hover:text-accent transition-all duration-300 block relative"
                           href={item.href}
-                          prefetch={false}
+                          prefetch={item.href === '/trade'}
                           target="_parent"
                         >
                           <span className="absolute -left-4 opacity-0 transform -translate-x-2 group-hover:opacity-100 group-hover:translate-x-0 transition-all duration-300 text-accent">
@@ -142,18 +144,17 @@ export default function FooterItems() {
                       </li>
                     ) : (
                       <li key={item.url} className="group">
-                        <NextLink
+                        <a
                           className="text-white/70 hover:text-accent transition-all duration-300 block relative"
-                          href={new URL(item.url)}
-                          prefetch={false}
+                          href={item.url.toString()}
                           rel="noopener noreferrer nofollow"
                           target="_blank"
                         >
                           {item.label}
-                        </NextLink>
+                        </a>
                       </li>
                     )}
-                  </>
+                  </React.Fragment>
                 ))}
               </ul>
             </div>
@@ -168,18 +169,17 @@ export default function FooterItems() {
           </h3>
           <div className="flex items-center gap-3 flex-wrap">
             {socialHandles.map((item, idx) => (
-              <NextLink
+              <a
                 key={idx}
                 className="group"
-                href={new URL(item.link)}
-                prefetch={false}
+                href={item.link.toString()}
                 rel="noopener noreferrer nofollow"
                 target="_blank"
               >
                 <div className="w-10 h-10 bg-white/10 backdrop-blur-sm rounded-full flex items-center justify-center group-hover:bg-accent/20 transition-all duration-300 border border-transparent group-hover:border-accent/40 group-hover:-translate-y-1 group-hover:shadow-[0_0_15px_rgba(234,56,77,0.3)]">
                   {item.icon}
                 </div>
-              </NextLink>
+              </a>
             ))}
           </div>
         </div>
