@@ -269,6 +269,12 @@ const TooltipContent = ({
       ? 'text-red-400'
       : 'text-gray-400';
 
+  const labelText = useMemo(() => {
+    return isTradeEligible
+      ? t('PAGES.TRADE.TRADE_CALCULATIONS.BALANCE_AFTER')
+      : t('PAGES.TRADE.TRADE_CALCULATIONS.DEPOSIT_NEEDED');
+  }, [isTradeEligible, t]);
+
   return (
     <div className="flex flex-col gap-1.5 p-2 text-xs text-white rounded shadow-lg w-full max-w-xs">
       {/* Items Values */}
@@ -317,7 +323,7 @@ const TooltipContent = ({
       {/* Outcome */}
       {isTradeEligible ? (
         <div className="flex justify-between items-center gap-2 text-green-400">
-          <span>{t('PAGES.TRADE.COMMON.BALANCE_AFTER')}:</span>
+          <span>{labelText}:</span>
           <span className="font-semibold flex items-center gap-1">
             <CoinIcon />
             {siteBalanceAfterTrade.toFixed(2)}
@@ -442,8 +448,8 @@ const CartModal = function CartModal({
   );
 
   const isDisabled = useMemo(() => {
-    return !isAuthenticated || netTradeValue.isZero();
-  }, [isAuthenticated, netTradeValue]);
+    return !isAuthenticated;
+  }, [isAuthenticated]);
 
   return (
     <Modal
