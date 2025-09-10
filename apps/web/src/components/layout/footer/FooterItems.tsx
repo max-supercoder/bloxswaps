@@ -1,3 +1,4 @@
+import { Href } from '@web/data/Navigation';
 import {
   DiscordIcon,
   InstagramIcon,
@@ -9,19 +10,31 @@ import { Link } from '@web/src/i18n/navigation';
 import env from 'env.mjs';
 import { useTranslations } from 'next-intl';
 import NextLink from 'next/link';
+type InternalFooterItem = {
+  kind: 'internal';
+  href: Href;
+  label: string;
+  prefetch?: boolean;
+};
+
+type ExternalFooterItem = {
+  kind: 'external';
+  url: string;
+  label: string;
+  rel?: string;
+  target?: '_blank' | '_self' | '_parent' | '_top';
+};
+
+type FooterItem = InternalFooterItem | ExternalFooterItem;
 
 interface FooterColumn {
   colLabel: string;
   items: FooterItem[];
 }
-interface FooterItem {
-  href: string;
-  label: string;
-}
 
 interface SocialMedia {
   label: string;
-  icon: any;
+  icon: React.ReactNode;
   link: string;
 }
 
@@ -32,16 +45,16 @@ export default function FooterItems() {
     {
       colLabel: t('SUPPORT'),
       items: [
-        { href: '/faq', label: t('ROUTES.FAQ') },
-        { href: env.NEXT_PUBLIC_SITE_DISCORD, label: t('SOCIALS.DISCORD') },
+        { kind: 'internal', href: '/faq', label: t('ROUTES.FAQ') },
+        { kind: 'external', url: env.NEXT_PUBLIC_SITE_DISCORD, label: t('SOCIALS.DISCORD') },
       ],
     },
     {
       colLabel: t('RESOURCES'),
       items: [
-        { href: '/blog', label: t('ROUTES.BLOG') },
-        { href: '/trade', label: t('ROUTES.TRADE') },
-        { href: '/affiliate', label: t('ROUTES.AFFILIATE') },
+        { kind: 'internal', href: '/blog', label: t('ROUTES.BLOG') },
+        { kind: 'internal', href: '/trade', label: t('ROUTES.TRADE') },
+        { kind: 'internal', href: '/affiliate', label: t('ROUTES.AFFILIATE') },
       ],
     },
   ];
@@ -109,22 +122,38 @@ export default function FooterItems() {
                 {menu.colLabel}
               </h3>
               <ul className="space-y-4">
-                {menu.items.map(({ href, label }) => (
-                  <li key={href} className="group">
-                    <Link
-                      className="text-white/70 hover:text-accent transition-all duration-300 block relative"
-                      href={href as any}
-                      prefetch={false}
-                      target={href.split('.').pop() === 'com' ? '_blank' : '_parent'}
-                    >
-                      <span className="absolute -left-4 opacity-0 transform -translate-x-2 group-hover:opacity-100 group-hover:translate-x-0 transition-all duration-300 text-accent">
-                        ›
-                      </span>
-                      <span className="inline-block group-hover:translate-x-1 transition-all duration-300">
-                        {label}
-                      </span>
-                    </Link>
-                  </li>
+                {menu.items.map((item) => (
+                  <>
+                    {item.kind === 'internal' ? (
+                      <li key={item.href.toString()} className="group">
+                        <Link
+                          className="text-white/70 hover:text-accent transition-all duration-300 block relative"
+                          href={item.href}
+                          prefetch={false}
+                          target="_parent"
+                        >
+                          <span className="absolute -left-4 opacity-0 transform -translate-x-2 group-hover:opacity-100 group-hover:translate-x-0 transition-all duration-300 text-accent">
+                            ›
+                          </span>
+                          <span className="inline-block group-hover:translate-x-1 transition-all duration-300">
+                            {item.label}
+                          </span>
+                        </Link>
+                      </li>
+                    ) : (
+                      <li key={item.url} className="group">
+                        <NextLink
+                          className="text-white/70 hover:text-accent transition-all duration-300 block relative"
+                          href={item.url}
+                          prefetch={false}
+                          rel="noopener noreferrer nofollow"
+                          target="_blank"
+                        >
+                          {item.label}
+                        </NextLink>
+                      </li>
+                    )}
+                  </>
                 ))}
               </ul>
             </div>

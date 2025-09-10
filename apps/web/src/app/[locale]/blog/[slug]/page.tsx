@@ -8,6 +8,7 @@ import { BLOCKS } from '@contentful/rich-text-types';
 import env from '@web/env.mjs';
 import { Breadcrumbs } from '@web/src/components/Breadcrumbs';
 import { redirect } from '@web/src/i18n/navigation';
+import { Locale } from '@web/src/i18n/request';
 import { Metadata } from 'next';
 import { getTranslations } from 'next-intl/server'; // Import getTranslations
 import Image from 'next/image';
@@ -19,7 +20,7 @@ export const revalidate = 3600;
 export const dynamic = 'force-static';
 
 interface BlogPostPageProps {
-  params: Promise<{ slug: string; locale: string }>;
+  params: Promise<{ slug: string; locale: Locale }>;
 }
 
 type BlogPageItem = NonNullable<GetBlogPostBySlugQuery['blogCollection']>['items'][number];

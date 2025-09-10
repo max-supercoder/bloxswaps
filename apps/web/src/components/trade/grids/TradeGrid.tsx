@@ -282,7 +282,7 @@ function TradeGrid(props: TradeGridProps): React.ReactNode {
               },
             }}
             itemClassName={`h-full w-full ${isLocked ? 'pointer-events-none opacity-70' : ''}`}
-            itemContent={renderItem as any}
+            itemContent={renderItem}
             listClassName={cn('grid', gridColumns, gridRowHeight, 'place-items-start', 'gap-0.5')}
             overscan={overscanCount}
             totalCount={totalCount}
