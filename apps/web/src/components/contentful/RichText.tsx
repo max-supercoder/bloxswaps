@@ -1,8 +1,9 @@
 import { documentToReactComponents, Options } from '@contentful/rich-text-react-renderer';
 import { BLOCKS, INLINES, MARKS } from '@contentful/rich-text-types';
+import env from '@web/env.mjs';
 import { LinkIcon } from 'lucide-react';
 import Image from 'next/image';
-import Link from 'next/link';
+import { default as Link, default as NextLink } from 'next/link';
 import React from 'react';
 
 // Define a type for your asset links if you have specific fields you rely on
@@ -61,26 +62,28 @@ const defaultOptions = (links?: RichTextProps['links']): Options => ({
   },
   renderNode: {
     [INLINES.HYPERLINK]: (node, children) => {
-      const uri = node.data.uri as string;
-      if (uri.startsWith('/') || uri.startsWith(process.env.NEXT_PUBLIC_SITE_DOMAIN || '')) {
+      const uri = node.data.uri;
+      const isInternal = uri.startsWith('/') || uri.startsWith(env.NEXT_PUBLIC_SITE_DOMAIN);
+      if (isInternal) {
         return (
           <Link
             className="text-primary-400 hover:text-primary-300 transition-colors duration-200 font-medium hover:underline"
             href={uri}
+            rel="dofollow"
           >
             {children} <LinkIcon className="w-4 h-4 inline-block" />
           </Link>
         );
       }
       return (
-        <a
+        <NextLink
           className="text-primary-400 hover:text-primary-300 transition-colors duration-200 font-medium hover:underline"
           href={uri}
           rel="noopener noreferrer"
           target="_blank"
         >
           {children} <LinkIcon className="w-4 h-4 inline-block" />
-        </a>
+        </NextLink>
       );
     },
     [BLOCKS.HEADING_1]: (node, children) => (

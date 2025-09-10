@@ -48,19 +48,6 @@ const itemVariants = {
   },
 };
 
-// Search Roblox users function
-const searchRobloxUsers = async (query: string): Promise<RobloxUser[]> => {
-  if (!query || query.length < 2) return [];
-
-  try {
-    const results = await searchRobloxUsersEnhanced(query, 10);
-    return results;
-  } catch (error) {
-    console.error('Roblox search failed:', error);
-    return [];
-  }
-};
-
 /**
  * UserSearch Component
  *

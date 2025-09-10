@@ -1,9 +1,10 @@
+import { Link } from '@web/src/i18n/navigation';
 import { BreadcrumbItemSchema, generateBreadcrumbListSchema } from '@web/src/utils/seo';
-import Link from 'next/link';
+import { Locale } from '../i18n/request';
 
 interface BreadcrumbsProps {
   items: BreadcrumbItemSchema[];
-  locale: string;
+  locale: Locale;
   renderSchema?: boolean;
 }
 
@@ -22,7 +23,7 @@ export function Breadcrumbs({ items, locale, renderSchema = true }: BreadcrumbsP
       <nav aria-label="Breadcrumb" className="mb-8">
         <ol className="flex flex-wrap items-center space-x-2 text-sm">
           {items.map((item, index) => (
-            <li key={item.href} className="flex items-center">
+            <li key={item.href.toString()} className="flex items-center">
               {index > 0 && (
                 <svg
                   className="w-4 h-4 mx-2 text-white/40"

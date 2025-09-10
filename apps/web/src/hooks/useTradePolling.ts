@@ -1,7 +1,6 @@
 import { useCallback, useEffect, useRef } from 'react';
 import { getItems } from '../app/actions';
 import { apiService } from '../lib/api';
-import { useAuthStore } from '../stores/auth';
 import { useInventoryStore } from '../stores/inventory';
 import { useProductsStore } from '../stores/products';
 import { useTradeStore } from '../stores/trade';
@@ -25,7 +24,6 @@ export const useTradePolling = () => {
     useProductsStore();
   const { fetchUserInventory } = useFetchUserInventory(); // Renamed for clarity
   const { activeTrade, setActiveTrade, setActiveBot } = useTradeStore();
-  const { setUser } = useAuthStore();
 
   // Function to stop polling - memoized
   const stopPolling = useCallback(() => {

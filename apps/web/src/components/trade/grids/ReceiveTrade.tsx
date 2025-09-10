@@ -27,7 +27,7 @@ export default function ReceiveTrade({ items }: { items?: InventoryItem[] }) {
       subtitle: t('PAGES.TRADE.RECEIVE_TRADE.SUBTITLE'),
       title: t('PAGES.TRADE.RECEIVE_TRADE.TITLE'),
     }),
-    []
+    [t]
   );
 
   return (

@@ -1,10 +1,13 @@
+import { Href } from '@web/data/Navigation';
 import env from '@web/env.mjs';
 import { Breadcrumbs } from '@web/src/components/Breadcrumbs';
 import { routing } from '@web/src/i18n/routing';
 import { Blog, Category } from '@web/src/lib/contentful/__generated/sdk';
 import { getContentfulClient } from '@web/src/lib/contentful/contentfulClient';
+import { BreadcrumbItem } from '@web/src/types/breadcrumbs';
 import { generateBreadcrumbListSchema } from '@web/src/utils/seo';
 import { Metadata } from 'next';
+import { Locale } from 'next-intl';
 import { getTranslations } from 'next-intl/server';
 import Image from 'next/image';
 import Link from 'next/link';
@@ -25,7 +28,7 @@ export const revalidate = 3600;
 // export const dynamic = 'force-static';
 
 interface CategoryPageProps {
-  params: Promise<{ categorySlug: string; locale: string }>;
+  params: Promise<{ categorySlug: string; locale: Locale }>;
 }
 
 async function getCategory(categorySlug: string, locale: string, preview = false) {
@@ -114,7 +117,6 @@ export async function generateMetadata({ params }: CategoryPageProps): Promise<M
 
 export default async function CategoryPage({ params }: CategoryPageProps) {
   const { categorySlug, locale } = await params;
-  const t = await getTranslations({ locale, namespace: 'PAGES.BLOG_CATEGORY' });
   const tBreadcrumbs = await getTranslations({
     locale,
     namespace: 'PAGES.BLOG_CATEGORY.BREADCRUMBS',
@@ -138,12 +140,12 @@ export default async function CategoryPage({ params }: CategoryPageProps) {
     return notFound();
   }
 
-  const breadcrumbItems = [
+  const breadcrumbItems: BreadcrumbItem[] = [
     { label: tBreadcrumbs('HOME'), href: '/' },
     { label: tBreadcrumbs('BLOG'), href: '/blog' },
     {
       label: category.title || tBreadcrumbs('DEFAULT_CATEGORY_TITLE'),
-      href: `/blog/category/${categorySlug}`,
+      href: `/blog/category/${categorySlug}` as Href,
     },
   ];
 

@@ -144,7 +144,7 @@ export default function FooterItems() {
                       <li key={item.url} className="group">
                         <NextLink
                           className="text-white/70 hover:text-accent transition-all duration-300 block relative"
-                          href={item.url}
+                          href={new URL(item.url)}
                           prefetch={false}
                           rel="noopener noreferrer nofollow"
                           target="_blank"
@@ -171,7 +171,7 @@ export default function FooterItems() {
               <NextLink
                 key={idx}
                 className="group"
-                href={item.link}
+                href={new URL(item.link)}
                 prefetch={false}
                 rel="noopener noreferrer nofollow"
                 target="_blank"

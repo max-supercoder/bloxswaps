@@ -97,7 +97,8 @@ const HeaderLink = function HeaderLink({ item, onDrawerClose }: Props) {
           item.isActive ? 'bg-gradient-to-t from-transparent via-accent/[0.03] to-transparent' : ''
         )}
         href={item.path}
-        prefetch={false}
+        // only prefetch the trade page for quicker navigation
+        prefetch={item.path === '/trade'}
         onClick={() => {
           if (onDrawerClose) {
             onDrawerClose();

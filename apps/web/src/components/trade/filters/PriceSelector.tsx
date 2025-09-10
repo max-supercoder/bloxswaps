@@ -58,6 +58,7 @@ export default function PriceSelector({ highestPrice, isRight = false }: PriceSe
       setValue([clampedStoreMin, clampedStoreMax]);
     }
     // Intentionally not depending on `value` here, as this effect syncs FROM store/props TO local state
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [storePriceFilter, highestPrice]);
 
   // --- Store Update Logic ---

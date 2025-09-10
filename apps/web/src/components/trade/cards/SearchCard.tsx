@@ -85,7 +85,6 @@ const SearchInput = ({ searchText, handleSearchChange }: SearchInputProps) => {
 function SearchCard({ isRight, tabs, activeTab, onTabChange }: Props) {
   // Local state for input value - completely decoupled from store initially
   const debounceTimerRef = useRef<NodeJS.Timeout | null>(null);
-  const t = useTranslations();
 
   const { siteInventory, userInventory } = useInventoryStore();
 
@@ -290,12 +289,7 @@ function SearchCard({ isRight, tabs, activeTab, onTabChange }: Props) {
           className="justify-end items-center flex gap-1 h-full"
           transition={{ duration: 0.3, ease: 'easeInOut' }}
         >
-          <MobileFilter
-            isDrawerOpened={isOpenFilter}
-            isRight={isRight}
-            onClose={onCloseFilter}
-            onOpen={onOpenFilter}
-          />
+          <MobileFilter isDrawerOpened={isOpenFilter} isRight={isRight} onClose={onCloseFilter} />
 
           {!isRight && (
             <>
@@ -440,7 +434,6 @@ function SearchCard({ isRight, tabs, activeTab, onTabChange }: Props) {
 
       <SortModal
         isDrawerOpened={isOpenSort}
-        isRight={isRight}
         selectedSortId={sortBy.id}
         sortOptions={SORT_OPTIONS}
         onClose={onCloseSort}

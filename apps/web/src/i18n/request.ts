@@ -30,7 +30,9 @@ export async function preloadLocale(locale: Locale) {
 export default getRequestConfig(async ({ requestLocale }) => {
   // Typically corresponds to the `[locale]` segment
   const requested = await requestLocale;
-  const locale = hasLocale(routing.locales, requested) ? requested : routing.defaultLocale;
+  const locale = hasLocale(routing.locales as readonly Locale[], requested)
+    ? requested
+    : (routing.defaultLocale as Locale);
 
   // Use cached messages if available, otherwise load and cache them
   if (!messagesCache[locale]) {

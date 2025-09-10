@@ -9,7 +9,7 @@ import {
   Tooltip,
 } from '@heroui/react';
 import flags from '@web/src/constants/flags';
-import { usePathname, useRouter } from '@web/src/i18n/navigation';
+import { usePathname } from '@web/src/i18n/navigation';
 import { Locale } from '@web/src/i18n/request';
 import { useLocaleStore } from '@web/src/stores/locale';
 import { AnimatePresence, motion } from 'framer-motion';
@@ -20,12 +20,11 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 
 export default function MobileLanguageDropdown() {
   const locale = useLocale() as Locale;
-  const router = useRouter();
   const pathname = usePathname();
   const [selectedLocale, setSelectedLocale] = useState<Locale>(locale);
 
   // Connect to our locale store
-  const { preferredLocale, setPreferredLocale, isEnglishOnlyRoute } = useLocaleStore();
+  const { setPreferredLocale, isEnglishOnlyRoute } = useLocaleStore();
 
   // Determine the effective locale based on the path
   const effectiveLocale = isEnglishOnlyRoute(pathname) ? ('en' as Locale) : selectedLocale;
