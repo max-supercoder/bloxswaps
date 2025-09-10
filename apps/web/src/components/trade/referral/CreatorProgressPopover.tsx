@@ -120,6 +120,7 @@ export default function CreatorProgressPopover() {
         }, 200);
       }
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [currentProgress]); // Only depend on currentProgress to avoid infinite loops
 
   const currentGoal = useMemo(() => {

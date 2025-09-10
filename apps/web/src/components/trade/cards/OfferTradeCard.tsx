@@ -378,9 +378,12 @@ export default function OfferTradeCard({
 
   const { totalValue, totalQuantity } = useCartCalculations(items, isRight);
 
-  const handleTabChange = useCallback((index: number) => {
-    setSendTradeActiveTab(index);
-  }, []);
+  const handleTabChange = useCallback(
+    (index: number) => {
+      setSendTradeActiveTab(index);
+    },
+    [setSendTradeActiveTab]
+  );
 
   const handleClearCart = useCallback(() => {
     if (hasActiveTrade) return; // Don't allow clearing cart during an active trade

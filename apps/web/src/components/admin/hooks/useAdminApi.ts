@@ -71,7 +71,7 @@ export const useAdminApi = ({ setIsLoading, setError }: UseAdminApiProps): UseAd
   // Clear error state
   const clearError = useCallback(() => {
     setError(null);
-  }, []);
+  }, [setError]);
 
   // API service with enhanced error handling and loading states
   const api: AdminApiService = {

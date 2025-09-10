@@ -7,7 +7,7 @@ import { FaDiscord } from 'react-icons/fa';
 
 export default function DiscordChip() {
   return (
-    <Link passHref href={env.NEXT_PUBLIC_SITE_DISCORD} rel="noopener noreferrer" target="_blank">
+    <Link href={new URL(env.NEXT_PUBLIC_SITE_DISCORD)} rel="noopener noreferrer" target="_blank">
       <Chip
         as="span" // Use span or div if Link handles the click
         classNames={{

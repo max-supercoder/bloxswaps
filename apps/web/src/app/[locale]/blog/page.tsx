@@ -1,12 +1,14 @@
 import env from '@web/env.mjs';
 import { routing } from '@web/src/i18n/routing';
 import { getContentfulClient } from '@web/src/lib/contentful/contentfulClient';
+import { BreadcrumbItem } from '@web/src/types/breadcrumbs';
 import generateSEO, {
   generateBreadcrumbListSchema,
   generateCanonicalUrl,
   generateHreflangAlternates,
 } from '@web/src/utils/seo';
 import { Metadata } from 'next';
+import { Locale } from 'next-intl';
 import { getTranslations } from 'next-intl/server';
 import Image from 'next/image';
 import Link from 'next/link';
@@ -92,7 +94,7 @@ async function getAllBlogPosts(locale: string, preview = false) {
 }
 
 interface BlogIndexPageProps {
-  params: Promise<{ locale: string }>;
+  params: Promise<{ locale: Locale }>;
 }
 
 export default async function BlogIndexPage({ params }: BlogIndexPageProps) {
@@ -118,7 +120,7 @@ export default async function BlogIndexPage({ params }: BlogIndexPageProps) {
   const gridPosts = featuredPost ? sortedPosts.slice(1) : sortedPosts;
 
   // Generate JSON-LD structured data
-  const breadcrumbItems = [
+  const breadcrumbItems: BreadcrumbItem[] = [
     {
       label: tBreadcrumbs('HOME'),
       href: '/', // Use root-relative paths

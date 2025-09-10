@@ -8,7 +8,6 @@ interface Props {
   onOpenChange: () => void;
   isDrawerOpened: boolean;
   onClose: () => void;
-  isRight: boolean | undefined;
   sortOptions: SortOption[];
   selectedSortId: string;
   onSortChange: (option: SortOption) => void;
@@ -18,7 +17,6 @@ export default function SortModal({
   onOpenChange,
   isDrawerOpened,
   onClose,
-  isRight,
   sortOptions,
   selectedSortId,
   onSortChange,

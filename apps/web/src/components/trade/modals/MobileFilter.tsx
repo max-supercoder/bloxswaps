@@ -7,13 +7,12 @@ import { useTranslations } from 'next-intl';
 import { useMemo } from 'react';
 
 interface Props {
-  onOpen: () => void;
   isDrawerOpened: boolean;
   onClose: () => void;
   isRight?: boolean;
 }
 
-export default function MobileFilter({ onOpen, isDrawerOpened, onClose, isRight = false }: Props) {
+export default function MobileFilter({ isDrawerOpened, onClose, isRight = false }: Props) {
   const t = useTranslations();
   const { setFilters, receiveHighestPrice, sendHighestPrice } = useProductsStore();
 

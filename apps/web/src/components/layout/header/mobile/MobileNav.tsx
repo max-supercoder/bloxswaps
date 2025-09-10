@@ -1,13 +1,12 @@
 'use client';
 
 import { Header as NavigationData, type NavigationItem } from '@web/data/Navigation';
-import { usePathname } from '@web/src/i18n/navigation';
+import { Link, usePathname } from '@web/src/i18n/navigation';
 import { useAuthStore } from '@web/src/stores/auth';
 import { useReferralStore } from '@web/src/stores/referral';
 import { AnimatePresence, motion } from 'framer-motion';
 import { Shield } from 'lucide-react';
 import { useTranslations } from 'next-intl';
-import Link from 'next/link';
 import { useCallback, useMemo } from 'react';
 import DiscordChip from '../DiscordChip';
 
@@ -44,8 +43,8 @@ export default function MobileNav({ onDrawerClose, hasAppliedCode }: Props) {
         icon: <Shield className="h-4 w-4" />,
         isActive: pathname.startsWith('/admin'),
         perms: 1,
-        onClick: undefined,
-      };
+        kind: 'link',
+      } as const satisfies NavigationItem;
 
       const tradeIndex = items.findIndex((item) => item.name === t('COMMON.TRADE'));
       if (tradeIndex !== -1) {
@@ -68,20 +67,22 @@ export default function MobileNav({ onDrawerClose, hasAppliedCode }: Props) {
         <AnimatePresence initial={false}>
           <div className="grid grid-cols-1 gap-1">
             {navigationItems.map((item: NavigationItem, index: number) => (
-              <motion.div
-                key={`nav-${item.path}`}
-                animate={{ opacity: 1, y: 0 }}
-                className="w-full"
-                exit={{ opacity: 0, y: 10 }}
-                initial={{ opacity: 0, y: -5 }}
-                transition={{
-                  duration: 0.2,
-                  delay: index * 0.05,
-                  ease: 'easeOut',
-                }}
-              >
-                <NavLink item={item} onDrawerClose={onDrawerClose} />
-              </motion.div>
+              <>
+                <motion.div
+                  key={`nav-${item.kind === 'link' ? item.path : ''}`}
+                  animate={{ opacity: 1, y: 0 }}
+                  className="w-full"
+                  exit={{ opacity: 0, y: 10 }}
+                  initial={{ opacity: 0, y: -5 }}
+                  transition={{
+                    duration: 0.2,
+                    delay: index * 0.05,
+                    ease: 'easeOut',
+                  }}
+                >
+                  <NavLink item={item} onDrawerClose={onDrawerClose} />
+                </motion.div>
+              </>
             ))}
           </div>
         </AnimatePresence>
@@ -91,23 +92,16 @@ export default function MobileNav({ onDrawerClose, hasAppliedCode }: Props) {
 }
 
 interface NavLinkProps {
-  item: {
-    name: string;
-    path: string;
-    icon: React.ReactNode | null;
-    isActive: boolean;
-    perms: number;
-    onClick?: () => void;
-  };
+  item: NavigationItem;
   onDrawerClose: () => void;
 }
 
 function NavLink({ item, onDrawerClose }: NavLinkProps) {
   const isAdminLink = item.name === 'Admin Panel';
 
-  if (item.onClick) {
+  if (item.kind === 'action') {
     return (
-      <div
+      <button
         className={`
           w-full flex items-center gap-3 p-3 rounded-lg transition-all duration-300 cursor-pointer
           hover:bg-[#1A1D26]/50 border-l-2 border-transparent hover:border-accent/30
@@ -130,13 +124,14 @@ function NavLink({ item, onDrawerClose }: NavLinkProps) {
         >
           {item.name}
         </span>
-      </div>
+      </button>
     );
   }
 
-  return (
-    <Link
-      className={`
+  if (item.kind === 'link') {
+    return (
+      <Link
+        className={`
         w-full flex items-center gap-3 p-3 rounded-lg transition-all duration-300 group
         ${
           item.isActive
@@ -144,13 +139,13 @@ function NavLink({ item, onDrawerClose }: NavLinkProps) {
             : 'hover:bg-[#1A1D26]/50 border-l-2 border-transparent hover:border-accent/30'
         }
       `}
-      href={item.path}
-      prefetch={false}
-      onClick={onDrawerClose}
-    >
-      <div className="relative flex items-center justify-center">
-        <div
-          className={`
+        href={item.path}
+        prefetch={item.path === '/trade'}
+        onClick={onDrawerClose}
+      >
+        <div className="relative flex items-center justify-center">
+          <div
+            className={`
           h-auto w-auto transition-all duration-300
           ${
             item.isActive
@@ -160,17 +155,17 @@ function NavLink({ item, onDrawerClose }: NavLinkProps) {
                 : 'text-white/80 group-hover:text-white'
           }
         `}
-        >
-          {item.icon}
+          >
+            {item.icon}
+          </div>
+
+          {item.isActive && (
+            <div className="absolute -inset-1 blur-md bg-accent/10 rounded-full -z-10" />
+          )}
         </div>
 
-        {item.isActive && (
-          <div className="absolute -inset-1 blur-md bg-accent/10 rounded-full -z-10" />
-        )}
-      </div>
-
-      <span
-        className={`
+        <span
+          className={`
         text-sm font-medium transition-all duration-300
         ${
           item.isActive
@@ -180,9 +175,10 @@ function NavLink({ item, onDrawerClose }: NavLinkProps) {
               : 'text-white/80 group-hover:text-white/90'
         }
       `}
-      >
-        {item.name}
-      </span>
-    </Link>
-  );
+        >
+          {item.name}
+        </span>
+      </Link>
+    );
+  }
 }

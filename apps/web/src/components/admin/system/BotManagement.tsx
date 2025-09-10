@@ -18,12 +18,6 @@ export default function BotManagement({
   onToggleTrading,
   onRestartBot,
 }: BotManagementProps) {
-  // Format date for display
-  const formatDate = (dateString: string) => {
-    const date = new Date(dateString);
-    return date.toLocaleString();
-  };
-
   return (
     <motion.div animate="show" className="space-y-6">
       <Card className="bg-[#0A0A0B] p-5 border border-[#1A1A1D]/50">

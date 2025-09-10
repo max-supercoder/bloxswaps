@@ -5,9 +5,12 @@ import { getContentfulClient } from '@web/src/lib/contentful/contentfulClient';
 import { generateBreadcrumbListSchema } from '@web/src/utils/seo'; // Import for breadcrumbs
 // Assuming your seo utils are here
 import { BLOCKS } from '@contentful/rich-text-types';
+import { Href } from '@web/data/Navigation';
 import env from '@web/env.mjs';
 import { Breadcrumbs } from '@web/src/components/Breadcrumbs';
 import { redirect } from '@web/src/i18n/navigation';
+import { Locale } from '@web/src/i18n/request';
+import { BreadcrumbItem } from '@web/src/types/breadcrumbs';
 import { Metadata } from 'next';
 import { getTranslations } from 'next-intl/server'; // Import getTranslations
 import Image from 'next/image';
@@ -19,7 +22,7 @@ export const revalidate = 3600;
 export const dynamic = 'force-static';
 
 interface BlogPostPageProps {
-  params: Promise<{ slug: string; locale: string }>;
+  params: Promise<{ slug: string; locale: Locale }>;
 }
 
 type BlogPageItem = NonNullable<GetBlogPostBySlugQuery['blogCollection']>['items'][number];
@@ -353,18 +356,18 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
 
   const headings = body?.json ? extractHeadings(body.json) : [];
 
-  const breadcrumbItemsForSchema = [
-    { label: tBreadcrumbs('HOME'), href: '/' },
-    { label: tBreadcrumbs('BLOG'), href: '/blog' },
+  const breadcrumbItemsForSchema: BreadcrumbItem[] = [
+    { label: tBreadcrumbs('HOME'), href: '/' as Href },
+    { label: tBreadcrumbs('BLOG'), href: '/blog' as Href },
     ...(category && 'title' in category && 'slug' in category && category.slug
       ? [
           {
             label: category.title || tBreadcrumbs('UNTITLED_CATEGORY'),
-            href: `/blog/category/${category.slug}`,
+            href: `/blog/category/${category.slug}` as Href,
           },
         ]
       : []),
-    { label: title || tBreadcrumbs('UNTITLED_POST'), href: `/blog/${slug}` },
+    { label: title || tBreadcrumbs('UNTITLED_POST'), href: `/blog/${slug}` as Href },
   ].map((item) => ({ ...item, label: item.label || tBreadcrumbs('UNTITLED_POST') }));
 
   const breadcrumbSchema = generateBreadcrumbListSchema(breadcrumbItemsForSchema, locale);
@@ -403,18 +406,18 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
     '@graph': [blogPostingSchema, breadcrumbSchema],
   };
 
-  const breadcrumbItemsForVisual = [
-    { label: tBreadcrumbs('HOME'), href: '/' },
-    { label: tBreadcrumbs('BLOG'), href: '/blog' },
+  const breadcrumbItemsForVisual: BreadcrumbItem[] = [
+    { label: tBreadcrumbs('HOME'), href: '/' as Href },
+    { label: tBreadcrumbs('BLOG'), href: '/blog' as Href },
     ...(category && 'title' in category && 'slug' in category
       ? [
           {
             label: category.title || tBreadcrumbs('UNTITLED_CATEGORY'),
-            href: `/blog/category/${category.slug}`,
+            href: `/blog/category/${category.slug}` as Href,
           },
         ]
       : []),
-    { label: title || tBreadcrumbs('UNTITLED_POST'), href: `/blog/${slug}` },
+    { label: title || tBreadcrumbs('UNTITLED_POST'), href: `/blog/${slug}` as Href },
   ].map((item) => ({
     ...item,
     label: item.label || tBreadcrumbs('UNTITLED_POST'), // Fallback again just in case

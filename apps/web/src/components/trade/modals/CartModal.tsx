@@ -227,10 +227,9 @@ interface TabValueProps {
   title: string;
   value: Decimal;
   count: number;
-  color: string;
 }
 
-const TabValue = memo(function TabValue({ title, value, count, color }: TabValueProps) {
+const TabValue = memo(function TabValue({ title, value, count }: TabValueProps) {
   return (
     <div className="flex flex-col items-center">
       <div className="text-inherit">{title}</div>
@@ -269,6 +268,12 @@ const TooltipContent = ({
     : netTradeValue.isNegative()
       ? 'text-red-400'
       : 'text-gray-400';
+
+  const labelText = useMemo(() => {
+    return isTradeEligible
+      ? t('PAGES.TRADE.TRADE_CALCULATIONS.BALANCE_AFTER')
+      : t('PAGES.TRADE.TRADE_CALCULATIONS.DEPOSIT_NEEDED');
+  }, [isTradeEligible, t]);
 
   return (
     <div className="flex flex-col gap-1.5 p-2 text-xs text-white rounded shadow-lg w-full max-w-xs">
@@ -318,7 +323,7 @@ const TooltipContent = ({
       {/* Outcome */}
       {isTradeEligible ? (
         <div className="flex justify-between items-center gap-2 text-green-400">
-          <span>{t('PAGES.TRADE.COMMON.BALANCE_AFTER')}:</span>
+          <span>{labelText}:</span>
           <span className="font-semibold flex items-center gap-1">
             <CoinIcon />
             {siteBalanceAfterTrade.toFixed(2)}
@@ -393,7 +398,6 @@ const CartModal = function CartModal({
   const yourOfferTabTitle = useMemo(
     () => (
       <TabValue
-        color=""
         count={selectedSendItems.length}
         title={t('PAGES.TRADE.COMMON.YOUR_OFFER')}
         value={giveItemsValue}
@@ -405,7 +409,6 @@ const CartModal = function CartModal({
   const youReceiveTabTitle = useMemo(
     () => (
       <TabValue
-        color=""
         count={selectedReceiveItems.length}
         title={t('PAGES.TRADE.COMMON.YOU_RECEIVE')}
         value={receiveItemsValue}
@@ -445,8 +448,8 @@ const CartModal = function CartModal({
   );
 
   const isDisabled = useMemo(() => {
-    return !isAuthenticated || netTradeValue.isZero();
-  }, [isAuthenticated, netTradeValue]);
+    return !isAuthenticated;
+  }, [isAuthenticated]);
 
   return (
     <Modal

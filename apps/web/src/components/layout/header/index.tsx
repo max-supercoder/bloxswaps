@@ -1,13 +1,14 @@
 /* eslint-disable @next/next/no-img-element */
 'use client';
 
-import { Button, cn, useDisclosure } from '@heroui/react';
+import { addToast, Button, cn, useDisclosure } from '@heroui/react';
 import type { AuthUser } from '@web/src/@types/auth';
 import HamburgerMenu from '@web/src/components/ui/icons/svgs/menu.svg';
 import ModalContainer from '@web/src/components/ui/modals/ModalContainer';
 import { usePathname } from '@web/src/i18n/navigation';
 import { useAuthStore } from '@web/src/stores/auth';
 import { useReferralStore } from '@web/src/stores/referral';
+import { isAxiosError } from 'axios';
 import Decimal from 'decimal.js';
 import { X } from 'lucide-react';
 import { useTranslations } from 'next-intl';
@@ -66,6 +67,35 @@ export default function Header({ user = null }: { user?: AuthUser | null }): Rea
   }, [onClose]);
 
   const effectiveUser: AuthUser | null = userStore ?? user ?? null;
+
+  const handleSubmitReferralCode = async () => {
+    try {
+      await submitReferralCode();
+      closeReferralModal();
+      addToast({
+        title: t('REFERRAL.SUCCESS.TITLE'),
+        description: t('REFERRAL.SUCCESS.DESCRIPTION'),
+        color: 'success',
+      });
+    } catch (error) {
+      if (isAxiosError(error)) {
+        const errorMessage = Array.isArray(error.response?.data.message)
+          ? error.response?.data.message.join('\n')
+          : error.response?.data.message;
+        addToast({
+          title: t('REFERRAL.ERROR.TITLE'),
+          description: errorMessage,
+          color: 'danger',
+        });
+      } else {
+        addToast({
+          title: t('REFERRAL.ERROR.TITLE'),
+          description: t('REFERRAL.ERROR.DESCRIPTION'),
+          color: 'danger',
+        });
+      }
+    }
+  };
 
   return (
     <>
@@ -177,7 +207,7 @@ export default function Header({ user = null }: { user?: AuthUser | null }): Rea
         isOpen={isReferralModalOpen}
         onClose={closeReferralModal}
         onCodeChange={setReferralCode}
-        onSubmit={submitReferralCode}
+        onSubmit={handleSubmitReferralCode}
       />
     </>
   );

@@ -6,7 +6,7 @@ import { useProductsStore } from '@web/src/stores/products';
 import { useTradeStore } from '@web/src/stores/trade';
 import { AnimatePresence, motion } from 'framer-motion';
 import { useTranslations } from 'next-intl';
-import { memo, useMemo, useState } from 'react';
+import { memo, useMemo } from 'react';
 import { ImEnter } from 'react-icons/im';
 import MidTradeCalculation from '../MidTradeCalculations';
 import ResetFiltersButton from './ResetFiltersButton';
@@ -19,14 +19,8 @@ interface IMidFilters {
 
 function MidFilters({ onStartTrade, startTradeLoading, onJoinTradeLobbyModalOpen }: IMidFilters) {
   const t = useTranslations();
-  const {
-    selectedReceiveItems,
-    selectedSendItems,
-    clearSelectedReceiveItems,
-    clearSelectedSendItems,
-  } = useProductsStore();
+  const { selectedReceiveItems, selectedSendItems } = useProductsStore();
   const { activeTrade } = useTradeStore();
-  const [isCancelPopoverOpen, setIsCancelPopoverOpen] = useState(false);
 
   const shouldShowTradeCalculations = useMemo(() => {
     return (

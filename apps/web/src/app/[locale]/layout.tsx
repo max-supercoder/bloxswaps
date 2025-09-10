@@ -27,7 +27,7 @@ export function generateStaticParams() {
 
 // This is used to verify if the locale is supported
 function isValidLocale(locale: string): locale is Locale {
-  return routing.locales.includes(locale as any);
+  return routing.locales.includes(locale);
 }
 
 export async function generateMetadata(props: LocaleParams): Promise<Metadata> {

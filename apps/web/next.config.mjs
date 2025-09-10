@@ -4,6 +4,7 @@ import withPlugins from 'next-compose-plugins';
 import createNextIntlPlugin from 'next-intl/plugin';
 import path from 'path';
 import { fileURLToPath } from 'url';
+import env from './env.mjs';
 
 const withNextIntl = createNextIntlPlugin();
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -11,11 +12,12 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 /**
  * @type {import('next').NextConfig}
  */
-const bundleAnalyzerEnabled = process.env.ANALYZE === 'true';
+const bundleAnalyzerEnabled = env.ANALYZE === 'true';
 const config = withPlugins(
   [withNextIntl, [withBundleAnalyzer, { enabled: bundleAnalyzerEnabled }]],
   {
     reactStrictMode: true,
+    typedRoutes: true,
     experimental: {
       webpackBuildWorker: true,
       externalDir: true,

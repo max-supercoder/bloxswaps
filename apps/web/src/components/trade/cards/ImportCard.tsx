@@ -107,7 +107,7 @@ export default function MobileImportCard({ onClick }: IMobileImportCard) {
             />
             <p className="text-white text-sm font-medium text-center">
               {t.rich('PAGES.TRADE.COMMON.IMPORT_INVENTORY', {
-                break: (chunks) => <br />,
+                break: () => <br />,
               })}
             </p>
           </div>
