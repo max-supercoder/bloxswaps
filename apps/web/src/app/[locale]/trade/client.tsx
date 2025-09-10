@@ -201,35 +201,6 @@ export default function Client(props: ClientProps) {
   //   }
   // };
 
-  const handleSubmitReferralCode = async () => {
-    try {
-      await submitReferralCode();
-      closeReferralModal();
-      addToast({
-        title: t('REFERRAL.SUCCESS.TITLE'),
-        description: t('REFERRAL.SUCCESS.DESCRIPTION'),
-        color: 'success',
-      });
-    } catch (error) {
-      if (isAxiosError(error)) {
-        const errorMessage = Array.isArray(error.response?.data.message)
-          ? error.response?.data.message.join('\n')
-          : error.response?.data.message;
-        addToast({
-          title: t('REFERRAL.ERROR.TITLE'),
-          description: errorMessage,
-          color: 'danger',
-        });
-      } else {
-        addToast({
-          title: t('REFERRAL.ERROR.TITLE'),
-          description: t('REFERRAL.ERROR.DESCRIPTION'),
-          color: 'danger',
-        });
-      }
-    }
-  };
-
   return (
     <div
       className="w-full h-[calc(100dvh-4rem)] relative overflow-hidden bg-[#06080DCC] bg-cover scroll-pt-36"
