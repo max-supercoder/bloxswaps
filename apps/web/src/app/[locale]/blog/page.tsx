@@ -216,7 +216,7 @@ export default async function BlogIndexPage({ params }: BlogIndexPageProps) {
                               <Image
                                 fill
                                 alt={featuredPost.image.title || featuredPost.title || ''}
-                                className="object-cover transition-transform duration-700 group-hover:scale-105"
+                                className="object-contain transition-transform duration-700 group-hover:scale-105"
                                 sizes="(max-width: 768px) 100vw, 50vw"
                                 src={featuredPost.image.url}
                               />
@@ -358,7 +358,7 @@ export default async function BlogIndexPage({ params }: BlogIndexPageProps) {
                                 <Image
                                   fill
                                   alt={post.image.title || post.title || ''}
-                                  className="object-cover transition-transform duration-700 group-hover:scale-105"
+                                  className="object-contain transition-transform duration-700 group-hover:scale-105"
                                   sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
                                   src={post.image.url}
                                 />

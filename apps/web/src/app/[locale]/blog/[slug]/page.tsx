@@ -602,7 +602,7 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
                               recPost.title ||
                               tContent('DEFAULT_RELATED_POST_IMAGE_ALT')
                             }
-                            className="object-cover transition-transform duration-500 group-hover:scale-105"
+                            className="object-contain transition-transform duration-500 group-hover:scale-105"
                             loading="lazy"
                             src={recPost.image.url}
                           />
