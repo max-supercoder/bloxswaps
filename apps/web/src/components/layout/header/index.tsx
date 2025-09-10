@@ -130,7 +130,7 @@ export default function Header({ user = null }: { user?: AuthUser | null }): Rea
             {/* Center balance for mobile view */}
             <div className="flex-1 flex lg:hidden items-center justify-center">
               {isAuthenticated && (
-                <Balance balance={new Decimal(user?.siteBalance || 0).toNumber()} />
+                <Balance balance={new Decimal(effectiveUser?.siteBalance || 0).toNumber()} />
               )}
             </div>
 
@@ -183,7 +183,7 @@ export default function Header({ user = null }: { user?: AuthUser | null }): Rea
 
           <div className="flex items-center justify-center gap-3">
             {isAuthenticated && (
-              <Balance balance={new Decimal(user?.siteBalance || 0).toNumber()} />
+              <Balance balance={new Decimal(effectiveUser?.siteBalance || 0).toNumber()} />
             )}
             <Button
               isIconOnly
