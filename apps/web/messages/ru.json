@@ -35,7 +35,15 @@
     "VIEW_TRADE": "Посмотреть торговлю",
     "JOIN_TRADE": "Присоединяйтесь к торговле",
     "CANCEL_TRADE": "Отмена сделки",
-    "START_TRADE": "Начало торговли"
+    "START_TRADE": "Начало торговли",
+    "BREADCRUMBS": {
+      "HOME": "Главная"
+    },
+    "PAGINATION": {
+      "ROWS_PER_PAGE": "Строки на странице",
+      "ROWS_LABEL": "{count} рядов",
+      "SHOWING_RANGE": "Показывать {start}-{end} из {total} элементов"
+    }
   },
   "LOGIN_MODAL": {
     "TITLE": "Вход в систему Roblox",
@@ -425,6 +433,31 @@
       "NO_POSTS": {
         "MESSAGE": "В этой категории не найдено ни одного сообщения.",
         "BACK_TO_BLOG_LINK": "Назад к блогу"
+      }
+    },
+    "PRICES": {
+      "TITLE": "Прайс-лист",
+      "SUBTITLE": "Живые цены, наличие и рыночная стоимость для всех товаров.",
+      "FILTERS": {
+        "SEARCH_PLACEHOLDER": "Поиск по имени...",
+        "RARITY": "Раритет",
+        "TYPE": "Тип",
+        "SORT": "Сортировать"
+      },
+      "SORT": {
+        "MARKET_DESC": "Рыночная цена: высокая → низкая",
+        "MARKET_ASC": "Рыночная цена: Низкая → Высокая",
+        "NAME_ASC": "Имя: A → Z",
+        "NAME_DESC": "Имя: Z → A"
+      },
+      "TABLE": {
+        "COL_ITEM": "Артикул",
+        "COL_NAME": "Имя",
+        "COL_TYPE": "Тип",
+        "COL_RARITY": "Раритет",
+        "COL_MARKET": "Рынок",
+        "EMPTY": "Нет предметов для отображения.",
+        "CHROMA": "ХРОМА"
       }
     }
   },

@@ -10,6 +10,7 @@ import {
   TableRow,
 } from '@heroui/react';
 import type { InventoryItem } from '@web/src/@types/api.responses';
+import { useTranslations } from 'next-intl';
 import Image from 'next/image';
 import React from 'react';
 import { formatPrice, hexToRgba, rarityHex } from './utils';
@@ -19,6 +20,7 @@ type Props = {
 };
 
 export default function ItemsTable({ items }: Props) {
+  const t = useTranslations('PAGES.PRICES.TABLE');
   return (
     <>
       {/* Desktop/Tablets: Table view */}
@@ -28,20 +30,20 @@ export default function ItemsTable({ items }: Props) {
           aria-label="Item prices table"
           classNames={{
             table: 'min-w-full',
-            th: 'bg-white/5 text-white/80',
+            tr: 'rounded-none',
+            th: 'bg-white/5 text-white/80 rounded-none first:rounded-none last:rounded-none',
+            thead: 'rounded-none [&>tr]:first:rounded-none',
           }}
         >
           <TableHeader>
-            <TableColumn className="w-14">Item</TableColumn>
-            <TableColumn>Name</TableColumn>
-            <TableColumn className="hidden md:table-cell">Type</TableColumn>
-            <TableColumn className="hidden lg:table-cell">Rarity</TableColumn>
-            <TableColumn className="text-right">Market</TableColumn>
+            <TableColumn className="w-14">{t('COL_ITEM')}</TableColumn>
+            <TableColumn>{t('COL_NAME')}</TableColumn>
+            <TableColumn className="hidden md:table-cell">{t('COL_TYPE')}</TableColumn>
+            <TableColumn className="hidden lg:table-cell">{t('COL_RARITY')}</TableColumn>
+            <TableColumn className="text-right">{t('COL_MARKET')}</TableColumn>
           </TableHeader>
           <TableBody
-            emptyContent={
-              <div className="py-10 text-center text-white/60">No items to display.</div>
-            }
+            emptyContent={<div className="py-10 text-center text-white/60">{t('EMPTY')}</div>}
           >
             {items.map((i) => {
               const color = rarityHex(i.rarity, i.chroma);
@@ -72,7 +74,7 @@ export default function ItemsTable({ items }: Props) {
                       <span className="text-white font-medium">{i.displayName}</span>
                       {i.chroma && (
                         <Chip className="bg-white/10 text-white/70" size="sm" variant="flat">
-                          CHROMA
+                          {t('CHROMA')}
                         </Chip>
                       )}
                     </div>
@@ -127,39 +129,59 @@ export default function ItemsTable({ items }: Props) {
       {/* Mobile: Card list */}
       <div className="sm:hidden">
         {items.length === 0 ? (
-          <div className="py-10 text-center text-white/60">No items to display.</div>
+          <div className="py-10 text-center text-white/60">{t('EMPTY')}</div>
         ) : (
           <ul className="divide-y divide-white/10">
-            {items.map((i) => (
-              <li key={i.id} className="flex items-center justify-between gap-3 p-3">
-                <div className="flex items-center gap-3 min-w-0">
-                  <div className="h-10 w-10 relative overflow-hidden rounded-md bg-white/5 shrink-0">
-                    {i.image ? (
-                      <Image
-                        fill
-                        alt={i.displayName}
-                        className="object-cover"
-                        sizes="40px"
-                        src={i.image}
-                      />
-                    ) : (
-                      <div className="h-full w-full grid place-items-center text-white/40 text-xs">
-                        N/A
+            {items.map((i) => {
+              const rarityColor = rarityHex(i.rarity, false);
+              return (
+                <li key={i.id} className="flex items-center justify-between gap-3 p-3">
+                  <div className="flex items-center gap-3 min-w-0">
+                    {/* Ring wrapper around thumbnail to indicate rarity/chroma */}
+
+                    <div
+                      aria-label={i.chroma ? 'Chroma item' : `Rarity: ${i.rarity || 'Common'}`}
+                      className="shrink-0 rounded-l-none pl-[1px] flex items-center justify-center"
+                      style={{
+                        background: i.chroma
+                          ? 'linear-gradient(45deg, #D90000, #E0DA32, #01D803, #00D0DA, #3E0FD6, #DC06E0)'
+                          : hexToRgba(rarityColor, 0.7),
+                      }}
+                      title={i.chroma ? 'Chroma' : i.rarity || 'Common'}
+                    >
+                      <div className="bg-black/90 rounded-l-none pl-[1px] shrink-0">
+                        <div className="h-10 w-10 relative overflow-hidden rounded-l-none shrink">
+                          {i.image ? (
+                            <Image
+                              fill
+                              alt={i.displayName}
+                              className="object-cover shrink"
+                              sizes="40px"
+                              src={i.image}
+                            />
+                          ) : (
+                            <div className="h-full w-full grid place-items-center text-white/40 text-xs">
+                              N/A
+                            </div>
+                          )}
+                        </div>
                       </div>
-                    )}
+                    </div>
+                    <div className="min-w-0">
+                      <div className="text-white font-medium truncate flex items-center gap-1">
+                        {i.displayName}
+                      </div>
+                      <div className="text-white/60 text-xs truncate">{i.type || '-'}</div>
+                    </div>
                   </div>
-                  <div className="min-w-0">
-                    <div className="text-white font-medium truncate">{i.displayName}</div>
-                    <div className="text-white/60 text-xs truncate">{i.type || '-'}</div>
+                  <div className="text-right shrink-0">
+                    <div className="text-white font-semibold">
+                      {formatPrice(i.currentPrices?.marketPrice)}
+                    </div>
                   </div>
-                </div>
-                <div className="text-right shrink-0">
-                  <div className="text-white font-semibold">
-                    {formatPrice(i.currentPrices?.marketPrice)}
-                  </div>
-                </div>
-              </li>
-            ))}
+                </li>
+              );
+            })}
           </ul>
         )}
       </div>

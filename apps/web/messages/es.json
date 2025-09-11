@@ -35,7 +35,15 @@
     "VIEW_TRADE": "Ver Comercio",
     "JOIN_TRADE": "Únete al comercio",
     "CANCEL_TRADE": "Cancelar operación",
-    "START_TRADE": "Iniciar el comercio"
+    "START_TRADE": "Iniciar el comercio",
+    "BREADCRUMBS": {
+      "HOME": "Inicio"
+    },
+    "PAGINATION": {
+      "ROWS_PER_PAGE": "Filas por página",
+      "ROWS_LABEL": "{count} filas",
+      "SHOWING_RANGE": "Mostrar {start}-{end} de {total} artículos"
+    }
   },
   "LOGIN_MODAL": {
     "TITLE": "Iniciar sesión con Roblox",
@@ -425,6 +433,31 @@
       "NO_POSTS": {
         "MESSAGE": "No se han encontrado entradas en esta categoría.",
         "BACK_TO_BLOG_LINK": "Volver al blog"
+      }
+    },
+    "PRICES": {
+      "TITLE": "Precios",
+      "SUBTITLE": "Precios en directo, disponibilidad y valores de mercado de todos los artículos.",
+      "FILTERS": {
+        "SEARCH_PLACEHOLDER": "Buscar por nombre...",
+        "RARITY": "Rareza",
+        "TYPE": "Tipo",
+        "SORT": "Ordenar"
+      },
+      "SORT": {
+        "MARKET_DESC": "Precio de mercado: Alto → Bajo",
+        "MARKET_ASC": "Precio de mercado: Bajo → Alto",
+        "NAME_ASC": "Nombre: A → Z",
+        "NAME_DESC": "Nombre: Z → A"
+      },
+      "TABLE": {
+        "COL_ITEM": "Artículo",
+        "COL_NAME": "Nombre",
+        "COL_TYPE": "Tipo",
+        "COL_RARITY": "Rareza",
+        "COL_MARKET": "Mercado",
+        "EMPTY": "No hay artículos para mostrar.",
+        "CHROMA": "CROMA"
       }
     }
   },

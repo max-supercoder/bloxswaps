@@ -1,29 +1,29 @@
 import { env } from '@web/env.mjs';
 import { InventoryItem } from '@web/src/@types/api.responses';
-import { getItems } from '@web/src/app/actions';
 import Client from '@web/src/app/[locale]/prices/client';
+import { getItems } from '@web/src/app/actions';
 import generateSEO from '@web/src/utils/seo';
 import { getTranslations } from 'next-intl/server';
 
 export const revalidate = 60;
 
 export const generateMetadata = async () => {
-  const t = await getTranslations('PAGES.SEO.DEFAULT');
+  const tDefault = await getTranslations('PAGES.SEO.DEFAULT');
+  const tPrices = await getTranslations('PAGES.PRICES');
   return generateSEO({
-    title: `${t('TITLE')} | Price Sheet`,
-    description:
-      'Browse the latest item prices, availability, and market values. Filter and sort to find the best deals fast.',
+    title: `${tDefault('TITLE')} | ${tPrices('TITLE')}`,
+    description: tPrices('SUBTITLE'),
     robots: {
       index: true,
       follow: true,
     },
     openGraph: {
-      title: 'Price Sheet',
-      description: 'Up-to-date prices, availability and market values for all items on BloxSwaps.',
+      title: tPrices('TITLE'),
+      description: tPrices('SUBTITLE'),
     },
     twitter: {
-      title: 'Price Sheet',
-      description: 'Up-to-date prices, availability and market values for all items on BloxSwaps.',
+      title: tPrices('TITLE'),
+      description: tPrices('SUBTITLE'),
     },
   });
 };

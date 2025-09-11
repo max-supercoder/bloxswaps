@@ -1,6 +1,7 @@
 'use client';
 
 import { Input, Select, SelectItem } from '@heroui/react';
+import { useTranslations } from 'next-intl';
 
 export type SortKey = 'name' | 'market';
 export type SortDir = 'asc' | 'desc';
@@ -36,10 +37,12 @@ export default function FiltersBar(props: Props) {
     onDirChange,
   } = props;
 
+  const t = useTranslations('PAGES.PRICES');
+
   return (
     <div className="flex items-end flex-wrap gap-3">
       <Input
-        aria-label="Search items"
+        aria-label={t('FILTERS.SEARCH_PLACEHOLDER')}
         className="w-full sm:w-72"
         classNames={{
           base: 'h-10',
@@ -48,14 +51,14 @@ export default function FiltersBar(props: Props) {
             'h-10 rounded-md bg-[#191D29B3] border border-[#FFFFFF14] data-[hover=true]:border-[#FFFFFF26] data-[focus=true]:border-[#ea384d80] shadow-none',
           input: 'text-white placeholder:text-white/40 border-none',
         }}
-        placeholder="Search by name..."
+        placeholder={t('FILTERS.SEARCH_PLACEHOLDER')}
         value={query}
         variant="bordered"
         onValueChange={onQueryChange}
       />
 
       <Select
-        aria-label="Filter by rarity"
+        aria-label={t('FILTERS.RARITY')}
         className="w-full sm:w-40"
         classNames={{
           trigger:
@@ -64,7 +67,7 @@ export default function FiltersBar(props: Props) {
           listbox: 'text-white',
           popoverContent: 'bg-[#0B0F17] border border-[#FFFFFF12]',
         }}
-        placeholder="Rarity"
+        placeholder={t('FILTERS.RARITY')}
         selectedKeys={selectedRarity ? [selectedRarity] : []}
         selectionMode="single"
         variant="bordered"
@@ -76,7 +79,7 @@ export default function FiltersBar(props: Props) {
       </Select>
 
       <Select
-        aria-label="Filter by type"
+        aria-label={t('FILTERS.TYPE')}
         className="w-full sm:w-40"
         classNames={{
           trigger:
@@ -85,7 +88,7 @@ export default function FiltersBar(props: Props) {
           listbox: 'text-white',
           popoverContent: 'bg-[#0B0F17] border border-[#FFFFFF12]',
         }}
-        placeholder="Type"
+        placeholder={t('FILTERS.TYPE')}
         selectedKeys={selectedType ? [selectedType] : []}
         selectionMode="single"
         variant="bordered"
@@ -97,7 +100,7 @@ export default function FiltersBar(props: Props) {
       </Select>
 
       <Select
-        aria-label="Sort by"
+        aria-label={t('FILTERS.SORT')}
         className="w-full sm:w-44"
         classNames={{
           trigger:
@@ -106,7 +109,7 @@ export default function FiltersBar(props: Props) {
           listbox: 'text-white',
           popoverContent: 'bg-[#0B0F17] border border-[#FFFFFF12]',
         }}
-        placeholder="Sort"
+        placeholder={t('FILTERS.SORT')}
         selectedKeys={[`${sort}:${dir}`]}
         selectionMode="single"
         variant="bordered"
@@ -117,10 +120,10 @@ export default function FiltersBar(props: Props) {
           if (d === 'asc' || d === 'desc') onDirChange(d);
         }}
       >
-        <SelectItem key="market:desc">Market Price: High → Low</SelectItem>
-        <SelectItem key="market:asc">Market Price: Low → High</SelectItem>
-        <SelectItem key="name:asc">Name: A → Z</SelectItem>
-        <SelectItem key="name:desc">Name: Z → A</SelectItem>
+        <SelectItem key="market:desc">{t('SORT.MARKET_DESC')}</SelectItem>
+        <SelectItem key="market:asc">{t('SORT.MARKET_ASC')}</SelectItem>
+        <SelectItem key="name:asc">{t('SORT.NAME_ASC')}</SelectItem>
+        <SelectItem key="name:desc">{t('SORT.NAME_DESC')}</SelectItem>
       </Select>
     </div>
   );

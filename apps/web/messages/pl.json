@@ -35,7 +35,15 @@
     "VIEW_TRADE": "View Trade",
     "JOIN_TRADE": "Dołącz do handlu",
     "CANCEL_TRADE": "Anuluj transakcję",
-    "START_TRADE": "Rozpocznij handel"
+    "START_TRADE": "Rozpocznij handel",
+    "BREADCRUMBS": {
+      "HOME": "Strona główna"
+    },
+    "PAGINATION": {
+      "ROWS_PER_PAGE": "Wiersze na stronę",
+      "ROWS_LABEL": "{count} wierszy",
+      "SHOWING_RANGE": "Wyświetlanie {start}-{end} z {total} pozycji"
+    }
   },
   "LOGIN_MODAL": {
     "TITLE": "Zaloguj się za pomocą Roblox",
@@ -425,6 +433,31 @@
       "NO_POSTS": {
         "MESSAGE": "Nie znaleziono żadnych postów w tej kategorii.",
         "BACK_TO_BLOG_LINK": "Powrót do bloga"
+      }
+    },
+    "PRICES": {
+      "TITLE": "Arkusz cenowy",
+      "SUBTITLE": "Ceny na żywo, dostępność i wartości rynkowe wszystkich produktów.",
+      "FILTERS": {
+        "SEARCH_PLACEHOLDER": "Szukaj według nazwy...",
+        "RARITY": "Rzadkość",
+        "TYPE": "Typ",
+        "SORT": "Sortuj"
+      },
+      "SORT": {
+        "MARKET_DESC": "Cena rynkowa: wysoka → niska",
+        "MARKET_ASC": "Cena rynkowa: Niska → Wysoka",
+        "NAME_ASC": "Nazwa: A → Z",
+        "NAME_DESC": "Nazwa: Z → A"
+      },
+      "TABLE": {
+        "COL_ITEM": "Pozycja",
+        "COL_NAME": "Nazwa",
+        "COL_TYPE": "Typ",
+        "COL_RARITY": "Rzadkość",
+        "COL_MARKET": "Rynek",
+        "EMPTY": "Brak elementów do wyświetlenia.",
+        "CHROMA": "CHROMA"
       }
     }
   },

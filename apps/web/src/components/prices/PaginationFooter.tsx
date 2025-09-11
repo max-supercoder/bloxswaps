@@ -1,6 +1,7 @@
 'use client';
 
 import { Pagination, Select, SelectItem } from '@heroui/react';
+import { useTranslations } from 'next-intl';
 
 type Props = {
   page: number;
@@ -15,23 +16,26 @@ type Props = {
 const pageSizeOptions = [
   { key: '25', label: '25 rows' },
   { key: '50', label: '50 rows' },
-  { key: '100', label: '100 rows' },
 ];
 
 export default function PaginationFooter(props: Props) {
   const { page, pageCount, pageSize, pagedCount, filteredCount, onPageChange, onPageSizeChange } =
     props;
+  const t = useTranslations('COMMON');
 
   return (
     <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs text-white/60">
       <div>
-        Showing {(page - 1) * pageSize + (pagedCount > 0 ? 1 : 0)}–
-        {(page - 1) * pageSize + pagedCount} of {filteredCount} items
+        {t('PAGINATION.SHOWING_RANGE', {
+          start: ((page - 1) * pageSize + (pagedCount > 0 ? 1 : 0)).toString(),
+          end: ((page - 1) * pageSize + pagedCount).toString(),
+          total: filteredCount.toString(),
+        })}
       </div>
-      <div className="flex items-center gap-3">
+      <div className="flex items-center gap-3 flex-col sm:flex-row">
         <Select
           disallowEmptySelection
-          aria-label="Rows per page"
+          aria-label={t('PAGINATION.ROWS_PER_PAGE')}
           className="w-full sm:w-36"
           classNames={{
             trigger:
@@ -55,11 +59,22 @@ export default function PaginationFooter(props: Props) {
           }}
         >
           {pageSizeOptions.map((n) => (
-            <SelectItem key={n.key}>{n.label}</SelectItem>
+            <SelectItem key={n.key}>{t('PAGINATION.ROWS_LABEL', { count: n.key })}</SelectItem>
           ))}
         </Select>
         <Pagination
           showShadow
+          classNames={{
+            base: 'text-white',
+            wrapper: 'gap-1',
+            item: 'rounded-md bg-[#191D29B3] border border-[#FFFFFF14] data-[active=true]:border-0 data-[active=true]:ring-1 data-[active=true]:bg-transparent text-white/70 data-[hover=true]:border-[#FFFFFF26] data-[active=true]:text-white data-[active=true]:border-[#ea384d80]',
+            // prev: 'h-8 w-8 rounded-md bg-[#191D29B3] border border-[#FFFFFF14] text-white/70 data-[hover=true]:border-[#FFFFFF26] data-[disabled=true]:opacity-40',
+            // next: 'h-8 w-8 rounded-md bg-[#191D29B3] border border-[#FFFFFF14] text-white/70 data-[hover=true]:border-[#FFFFFF26] data-[disabled=true]:opacity-40',
+            cursor: 'rounded-md bg-[#ea384d1a] ring-1 ring-[#ea384d80]',
+            ellipsis: 'text-white/60',
+            chevronNext: 'text-white',
+            forwardIcon: 'text-white/50',
+          }}
           color="primary"
           page={page}
           total={pageCount}

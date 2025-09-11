@@ -35,7 +35,15 @@
     "VIEW_TRADE": "Ver comércio",
     "JOIN_TRADE": "Aderir ao comércio",
     "CANCEL_TRADE": "Cancelar comércio",
-    "START_TRADE": "Iniciar o comércio"
+    "START_TRADE": "Iniciar o comércio",
+    "BREADCRUMBS": {
+      "HOME": "Início"
+    },
+    "PAGINATION": {
+      "ROWS_PER_PAGE": "Linhas por página",
+      "ROWS_LABEL": "{count} linhas",
+      "SHOWING_RANGE": "Mostrar {start}-{end} de {total} itens"
+    }
   },
   "LOGIN_MODAL": {
     "TITLE": "Iniciar sessão no Roblox",
@@ -425,6 +433,31 @@
       "NO_POSTS": {
         "MESSAGE": "Não foram encontradas mensagens nesta categoria.",
         "BACK_TO_BLOG_LINK": "Voltar ao Blogue"
+      }
+    },
+    "PRICES": {
+      "TITLE": "Folha de preços",
+      "SUBTITLE": "Preços em direto, disponibilidade e valores de mercado para todos os artigos.",
+      "FILTERS": {
+        "SEARCH_PLACEHOLDER": "Procurar por nome...",
+        "RARITY": "Raridade",
+        "TYPE": "Tipo",
+        "SORT": "Ordenar"
+      },
+      "SORT": {
+        "MARKET_DESC": "Preço de mercado: Alto → Baixo",
+        "MARKET_ASC": "Preço de mercado: Baixo → Alto",
+        "NAME_ASC": "Nome: A → Z",
+        "NAME_DESC": "Nome: Z → A"
+      },
+      "TABLE": {
+        "COL_ITEM": "Item",
+        "COL_NAME": "Nome",
+        "COL_TYPE": "Tipo",
+        "COL_RARITY": "Raridade",
+        "COL_MARKET": "Mercado",
+        "EMPTY": "Não há itens a exibir.",
+        "CHROMA": "CHROMA"
       }
     }
   },
