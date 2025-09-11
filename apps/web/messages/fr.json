@@ -226,7 +226,7 @@
         "JOIN_OR_ADD": {
           "LIST": {
             "1": "Envoyer Demande d'Ami",
-            "2": "Revenez et cliquez sur '{friendRequest}'"
+            "2": "Revenez et cliquez sur \"{friendRequest}\""
           }
         },
         "MOBILE_TRADE_BOTTOM_NAV": {
@@ -320,7 +320,7 @@
       "ALL_QUESTIONS_TITLE": "Toutes les questions",
       "BROWSE_BY_CATEGORY": "Parcourir toutes les questions fréquemment posées par catégorie",
       "SEARCH_RESULTS_TITLE": "Résultats de la recherche",
-      "SEARCH_RESULTS_COUNT": "Trouvé {count} {count, plural, one {résultat} other {résultats}} pour \"{searchTerm}\".",
+      "SEARCH_RESULTS_COUNT": "Trouvé {count, plural, one {résultat} other {résultats}} pour \"{searchTerm}\".",
       "NO_RESULTS_FOUND": "Aucune question ne correspond à votre recherche.",
       "DISCORD_SUPPORT_TITLE": "Vous avez encore des questions ? Rejoignez notre communauté !",
       "DISCORD_SUPPORT_PROMPT": "Obtenez de l'aide de notre communauté amicale et de notre personnel d'assistance sur Discord.",

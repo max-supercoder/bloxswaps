@@ -226,7 +226,7 @@
         "JOIN_OR_ADD": {
           "LIST": {
             "1": "Wyślij Zaproszenie do Znajomych",
-            "2": "Wróć na tę stronę i kliknij '{friendRequest}'"
+            "2": "Wróć na tę stronę i kliknij \"{friendRequest}\""
           }
         },
         "MOBILE_TRADE_BOTTOM_NAV": {
@@ -320,7 +320,7 @@
       "ALL_QUESTIONS_TITLE": "Wszystkie pytania",
       "BROWSE_BY_CATEGORY": "Przeglądaj wszystkie często zadawane pytania według kategorii",
       "SEARCH_RESULTS_TITLE": "Wyniki wyszukiwania",
-      "SEARCH_RESULTS_COUNT": "Znaleziono {count} {count, plural, one {wynik} other {wyniki}} dla \"{searchTerm}\".",
+      "SEARCH_RESULTS_COUNT": "Znaleziono {count, plural, one {wynik} other {wyniki}} dla \"{searchTerm}\".",
       "NO_RESULTS_FOUND": "Nie znaleziono pytań pasujących do wyszukiwania.",
       "DISCORD_SUPPORT_TITLE": "Wciąż masz pytania? Dołącz do naszej społeczności!",
       "DISCORD_SUPPORT_PROMPT": "Uzyskaj pomoc od naszej przyjaznej społeczności i personelu pomocniczego na Discordzie.",

@@ -226,7 +226,7 @@
         "JOIN_OR_ADD": {
           "LIST": {
             "1": "Freundschaftsanfrage senden",
-            "2": "Kehren Sie zu dieser Seite zurück und klicken Sie auf '{friendRequest}'"
+            "2": "Kehren Sie zu dieser Seite zurück und klicken Sie auf \"{friendRequest}\""
           }
         },
         "MOBILE_TRADE_BOTTOM_NAV": {
@@ -320,7 +320,7 @@
       "ALL_QUESTIONS_TITLE": "Alle Fragen",
       "BROWSE_BY_CATEGORY": "Alle häufig gestellten Fragen nach Kategorie durchsuchen",
       "SEARCH_RESULTS_TITLE": "Suchergebnisse",
-      "SEARCH_RESULTS_COUNT": "Gefunden {count} {count, plural, one {Ergebnis} other {Ergebnisse}} für \"{searchTerm}\".",
+      "SEARCH_RESULTS_COUNT": "Gefunden {count, plural, one {Ergebnis} other {Ergebnisse}} für \"{searchTerm}\".",
       "NO_RESULTS_FOUND": "Es wurden keine Fragen zu Ihrer Suche gefunden.",
       "DISCORD_SUPPORT_TITLE": "Haben Sie noch Fragen? Werden Sie Mitglied unserer Community!",
       "DISCORD_SUPPORT_PROMPT": "Holen Sie sich Hilfe von unserer freundlichen Community und unseren Support-Mitarbeitern auf Discord.",

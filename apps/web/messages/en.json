@@ -226,7 +226,7 @@
                 "JOIN_OR_ADD": {
                     "LIST": {
                         "1": "Send Friend Request",
-                        "2": "Return to this page and click '{friendRequest}'"
+                        "2": "Return to this page and click \"{friendRequest}\""
                     }
                 },
                 "MOBILE_TRADE_BOTTOM_NAV": {
@@ -320,7 +320,7 @@
             "ALL_QUESTIONS_TITLE": "All Questions",
             "BROWSE_BY_CATEGORY": "Browse all frequently asked questions by category",
             "SEARCH_RESULTS_TITLE": "Search Results",
-            "SEARCH_RESULTS_COUNT": "Found {count} {count, plural, one {result} other {results}} for \"{searchTerm}\".",
+            "SEARCH_RESULTS_COUNT": "Found {count, plural, one {# result} other {# results}} for \"{searchTerm}\".",
             "NO_RESULTS_FOUND": "No questions found matching your search.",
             "DISCORD_SUPPORT_TITLE": "Still have questions? Join our Community!",
             "DISCORD_SUPPORT_PROMPT": "Get help from our friendly community and support staff on Discord.",
