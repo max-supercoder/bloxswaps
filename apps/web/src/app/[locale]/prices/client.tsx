@@ -1,6 +1,5 @@
 'use client';
 
-import { Card, CardBody } from '@heroui/react';
 import type { InventoryItem } from '@web/src/@types/api.responses';
 import FiltersBar, { SortDir, SortKey } from '@web/src/components/prices/FiltersBar';
 import ItemsTable from '@web/src/components/prices/ItemsTable';
@@ -105,11 +104,7 @@ export default function Client({ items }: Props) {
           onTypeChange={setType}
         />
 
-        <Card className="bg-black/40 backdrop-blur border border-white/10">
-          <CardBody className="p-0">
-            <ItemsTable items={paged} />
-          </CardBody>
-        </Card>
+        <ItemsTable items={paged} />
 
         <PaginationFooter
           filteredCount={filtered.length}

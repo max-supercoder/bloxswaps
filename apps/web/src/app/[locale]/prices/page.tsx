@@ -37,12 +37,11 @@ export default async function PricesPage() {
     items = [];
   }
 
-  // Add basic ItemList structured data for SEO
-  const list = items.slice(0, 200).map((i, idx) => ({
+  // Add compact ItemList structured data for SEO (limit to reduce HTML size)
+  const list = items.slice(0, 25).map((i, idx) => ({
     '@type': 'ListItem',
     position: idx + 1,
     name: i.displayName,
-    image: i.image,
     offers: {
       '@type': 'Offer',
       price: `${i.currentPrices?.marketPrice ?? ''}`,
@@ -62,6 +61,7 @@ export default async function PricesPage() {
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
         type="application/ld+json"
       />
+
       <Client items={items} />
     </>
   );
