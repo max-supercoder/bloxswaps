@@ -1,6 +1,6 @@
 'use client';
 
-import { Card, CardBody, Spinner } from '@heroui/react';
+import { Card, CardBody } from '@heroui/react';
 import type { InventoryItem } from '@web/src/@types/api.responses';
 import FiltersBar, { SortDir, SortKey } from '@web/src/components/prices/FiltersBar';
 import ItemsTable from '@web/src/components/prices/ItemsTable';
@@ -9,7 +9,7 @@ import PaginationFooter from '@web/src/components/prices/PaginationFooter';
 import type { Locale } from '@web/src/i18n/request';
 import Decimal from 'decimal.js';
 import { useLocale } from 'next-intl';
-import { Suspense, useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useDebounce } from 'use-debounce';
 
 type Props = {
