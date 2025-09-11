@@ -1,7 +1,7 @@
 import { env } from '@web/env.mjs';
 import { InventoryItem } from '@web/src/@types/api.responses';
 import { getItems } from '@web/src/app/actions';
-import PriceSheet from '@web/src/components/prices/PriceSheet';
+import Client from '@web/src/app/[locale]/prices/client';
 import generateSEO from '@web/src/utils/seo';
 import { getTranslations } from 'next-intl/server';
 
@@ -45,7 +45,7 @@ export default async function PricesPage() {
     image: i.image,
     offers: {
       '@type': 'Offer',
-      price: `${i.currentPrices?.sellPrice ?? ''}`,
+      price: `${i.currentPrices?.marketPrice ?? ''}`,
       availability: i.availableQuantity > 0 ? 'InStock' : 'OutOfStock',
       url: `${env.NEXT_PUBLIC_SITE_DOMAIN}/prices`,
     },
@@ -63,7 +63,7 @@ export default async function PricesPage() {
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
         type="application/ld+json"
       />
-      <PriceSheet items={items} />
+      <Client items={items} />
     </>
   );
 }
