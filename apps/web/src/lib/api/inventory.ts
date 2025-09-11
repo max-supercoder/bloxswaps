@@ -1,6 +1,9 @@
+import env from '@web/env.mjs';
 import {
+  InventoryItem,
   InventoryRequestApiResponse,
   InventoryRequestPollApiResponse,
+  ItemResponseApiResponse,
   UserInventoryApiResponse,
 } from '../../@types/api.responses';
 import { api } from './instance';
@@ -25,3 +28,17 @@ export const inventory = {
     return response.data.data;
   },
 };
+
+export async function getSiteItemsCached(revalidateSeconds = 3600): Promise<InventoryItem[]> {
+  const res = await fetch(`${env.NEXT_PUBLIC_API_BASE_URI}/items`, {
+    next: { revalidate: revalidateSeconds },
+    cache: 'force-cache',
+  });
+
+  if (!res.ok) {
+    throw new Error(`Failed to fetch items: ${res.status} ${res.statusText}`);
+  }
+
+  const json = (await res.json()) as ItemResponseApiResponse;
+  return json.data ?? [];
+}
