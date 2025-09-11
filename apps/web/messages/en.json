@@ -102,7 +102,7 @@
                 "RESET_FILTERS": "Reset Filters",
                 "REMOVE": "Remove",
                 "CART": "Cart",
-                "IMPORT_INVENTORY": "Import{break, select, true {<br/>} other {}} Inventory",
+                "IMPORT_INVENTORY": "Import<br></br>Inventory",
                 "OVERSTOCK": "Overstock",
                 "CLEAR_CART": "Clear Cart",
                 "NET_ITEMS_VALUE": "{abbreviated, select, true {Net:} other {Net Items Value}}",

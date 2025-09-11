@@ -24,7 +24,7 @@ export default function ItemsTable({ items }: Props) {
   return (
     <>
       {/* Desktop/Tablets: Table view */}
-      <div className="hidden sm:block">
+      <div className="hidden sm:block rounded-xl ring-1 ring-white/10 overflow-x-auto">
         <Table
           removeWrapper
           aria-label="Item prices table"
@@ -127,7 +127,7 @@ export default function ItemsTable({ items }: Props) {
       </div>
 
       {/* Mobile: Card list */}
-      <div className="sm:hidden">
+      <div className="sm:hidden rounded-xl ring-1 ring-white/10">
         {items.length === 0 ? (
           <div className="py-10 text-center text-white/60">{t('EMPTY')}</div>
         ) : (
@@ -154,8 +154,10 @@ export default function ItemsTable({ items }: Props) {
                           {i.image ? (
                             <Image
                               fill
+                              unoptimized
                               alt={i.displayName}
                               className="object-cover shrink"
+                              loading="lazy"
                               sizes="40px"
                               src={i.image}
                             />

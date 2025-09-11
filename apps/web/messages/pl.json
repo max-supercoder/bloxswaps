@@ -102,7 +102,7 @@
         "RESET_FILTERS": "Zresetuj Filtry",
         "REMOVE": "Usuń",
         "CART": "Koszyk",
-        "IMPORT_INVENTORY": "Importuj{break, select, true {<br/>} other {}} Ekwipunek",
+        "IMPORT_INVENTORY": "Importuj<break></break> Ekwipunek",
         "OVERSTOCK": "Nadmiar",
         "CLEAR_CART": "Wyczyść Koszyk",
         "NET_ITEMS_VALUE": "{abbreviated, select, true {Netto:} other {Wartość Netto Przedmiotów}}",
