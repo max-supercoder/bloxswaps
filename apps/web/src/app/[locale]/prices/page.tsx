@@ -1,11 +1,11 @@
 import { env } from '@web/env.mjs';
 import { InventoryItem } from '@web/src/@types/api.responses';
 import Client from '@web/src/app/[locale]/prices/client';
-import { getItems } from '@web/src/app/actions';
+import { getSiteItemsCached } from '@web/src/lib/api/inventory';
 import generateSEO from '@web/src/utils/seo';
 import { getTranslations } from 'next-intl/server';
 
-export const revalidate = 60;
+export const revalidate = 3600;
 
 export const generateMetadata = async () => {
   const tDefault = await getTranslations('PAGES.SEO.DEFAULT');
@@ -31,7 +31,7 @@ export const generateMetadata = async () => {
 export default async function PricesPage() {
   let items: InventoryItem[] = [];
   try {
-    items = await getItems();
+    items = await getSiteItemsCached(3600);
   } catch (e) {
     // If the API fails, render an empty table; the layout already handles errors globally
     items = [];
@@ -46,7 +46,6 @@ export default async function PricesPage() {
     offers: {
       '@type': 'Offer',
       price: `${i.currentPrices?.marketPrice ?? ''}`,
-      availability: i.availableQuantity > 0 ? 'InStock' : 'OutOfStock',
       url: `${env.NEXT_PUBLIC_SITE_DOMAIN}/prices`,
     },
   }));
