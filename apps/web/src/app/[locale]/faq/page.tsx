@@ -1,3 +1,4 @@
+import { Messages } from '@web/src/@types/i18n';
 import { Locale } from '@web/src/i18n/request';
 import generateSEO from '@web/src/utils/seo';
 import { getMessages, getTranslations } from 'next-intl/server';
@@ -42,8 +43,8 @@ const generateFaqSchema = async (locale: Locale) => {
       Object.prototype.hasOwnProperty.call(faqMessages, questionKey) &&
       Object.prototype.hasOwnProperty.call(faqMessages, answerKey)
     ) {
-      const question = t(questionKey);
-      const rawAnswer = t.raw(answerKey);
+      const question = t(questionKey as keyof Messages['PAGES']['FAQ']['QUESTIONS']);
+      const rawAnswer = t.raw(answerKey as keyof Messages['PAGES']['FAQ']['QUESTIONS']);
 
       mainEntity.push({
         '@type': 'Question',

@@ -35,7 +35,15 @@
     "VIEW_TRADE": "Посмотреть торговлю",
     "JOIN_TRADE": "Присоединяйтесь к торговле",
     "CANCEL_TRADE": "Отмена сделки",
-    "START_TRADE": "Начало торговли"
+    "START_TRADE": "Начало торговли",
+    "BREADCRUMBS": {
+      "HOME": "Главная"
+    },
+    "PAGINATION": {
+      "ROWS_PER_PAGE": "Строки на странице",
+      "ROWS_LABEL": "{count} рядов",
+      "SHOWING_RANGE": "Показывать {start}-{end} из {total} элементов"
+    }
   },
   "LOGIN_MODAL": {
     "TITLE": "Вход в систему Roblox",
@@ -218,7 +226,7 @@
         "JOIN_OR_ADD": {
           "LIST": {
             "1": "Отправить запрос в друзья",
-            "2": "Вернитесь на эту страницу и нажмите '{friendRequest}'"
+            "2": "Вернитесь на эту страницу и нажмите \"{friendRequest}\""
           }
         },
         "MOBILE_TRADE_BOTTOM_NAV": {
@@ -312,7 +320,7 @@
       "ALL_QUESTIONS_TITLE": "Все вопросы",
       "BROWSE_BY_CATEGORY": "Просмотреть все часто задаваемые вопросы по категориям",
       "SEARCH_RESULTS_TITLE": "Результаты поиска",
-      "SEARCH_RESULTS_COUNT": "Найдено {count} {count, plural, one {результат} other {результаты}} для \"{searchTerm}\".",
+      "SEARCH_RESULTS_COUNT": "Найдено {count, plural, one {результат} other {результаты}} для \"{searchTerm}\".",
       "NO_RESULTS_FOUND": "Не найдено вопросов, соответствующих вашему поиску.",
       "DISCORD_SUPPORT_TITLE": "У вас все еще есть вопросы? Присоединяйтесь к нашему сообществу!",
       "DISCORD_SUPPORT_PROMPT": "Получите помощь от нашего дружного сообщества и сотрудников службы поддержки в Discord.",
@@ -425,6 +433,31 @@
       "NO_POSTS": {
         "MESSAGE": "В этой категории не найдено ни одного сообщения.",
         "BACK_TO_BLOG_LINK": "Назад к блогу"
+      }
+    },
+    "PRICES": {
+      "TITLE": "Прайс-лист",
+      "SUBTITLE": "Живые цены, наличие и рыночная стоимость для всех товаров.",
+      "FILTERS": {
+        "SEARCH_PLACEHOLDER": "Поиск по имени...",
+        "RARITY": "Раритет",
+        "TYPE": "Тип",
+        "SORT": "Сортировать"
+      },
+      "SORT": {
+        "MARKET_DESC": "Рыночная цена: высокая → низкая",
+        "MARKET_ASC": "Рыночная цена: Низкая → Высокая",
+        "NAME_ASC": "Имя: A → Z",
+        "NAME_DESC": "Имя: Z → A"
+      },
+      "TABLE": {
+        "COL_ITEM": "Артикул",
+        "COL_NAME": "Имя",
+        "COL_TYPE": "Тип",
+        "COL_RARITY": "Раритет",
+        "COL_MARKET": "Рынок",
+        "EMPTY": "Нет предметов для отображения.",
+        "CHROMA": "ХРОМА"
       }
     }
   },

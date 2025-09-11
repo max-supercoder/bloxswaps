@@ -59,7 +59,7 @@ export const ProgressGoalCard: React.FC<ProgressGoalCardProps> = ({
         {!isCompleted && isCurrent && (
           <div className="mt-2">
             <Progress
-              aria-label={t('ARIA_LABELS.PROGRESS_TO_AMOUNT', { amount: goal.amount })}
+              aria-label={t('ARIA_LABELS.PROGRESS_TO_AMOUNT', { amount: goal.amount.toString() })}
               classNames={{
                 base: 'w-full',
                 track: 'h-1 bg-gray-700/50 rounded-full overflow-hidden',

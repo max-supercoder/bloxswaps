@@ -1,7 +1,7 @@
 import FAQIcon from '@web/src/components/ui/icons/FaqIcon';
 import TradeIcon from '@web/src/components/ui/icons/TradeIcon';
 import { Link } from '@web/src/i18n/navigation';
-import { Sparkles } from 'lucide-react';
+import { Coins, Sparkles } from 'lucide-react';
 import { ComponentProps } from 'react';
 export type Href = ComponentProps<typeof Link>['href'];
 
@@ -47,6 +47,14 @@ export const Header = (
       path: '/faq',
       icon: <FAQIcon />,
       isActive: isPathActive('faq'),
+      perms: 0,
+    },
+    {
+      kind: 'link',
+      name: t('PAGES.PRICES.TITLE'),
+      path: '/prices',
+      icon: <Coins className="h-4 w-4" />,
+      isActive: isPathActive('prices'),
       perms: 0,
     },
   ];

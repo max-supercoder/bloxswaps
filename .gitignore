@@ -36,3 +36,6 @@ yarn-error.log*
 .vercel
 
 **/dist/**
+
+
+apps/web/messages/en.d.json.ts

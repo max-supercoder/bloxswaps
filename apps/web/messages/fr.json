@@ -35,7 +35,15 @@
     "VIEW_TRADE": "Voir le commerce",
     "JOIN_TRADE": "Rejoindre le commerce",
     "CANCEL_TRADE": "Annuler le commerce",
-    "START_TRADE": "Démarrer le commerce"
+    "START_TRADE": "Démarrer le commerce",
+    "BREADCRUMBS": {
+      "HOME": "Accueil"
+    },
+    "PAGINATION": {
+      "ROWS_PER_PAGE": "Rows per page",
+      "ROWS_LABEL": "rangs {count}",
+      "SHOWING_RANGE": "Afficher {start}-{end} des éléments {total}"
+    }
   },
   "LOGIN_MODAL": {
     "TITLE": "Se connecter avec Roblox",
@@ -218,7 +226,7 @@
         "JOIN_OR_ADD": {
           "LIST": {
             "1": "Envoyer Demande d'Ami",
-            "2": "Revenez et cliquez sur '{friendRequest}'"
+            "2": "Revenez et cliquez sur \"{friendRequest}\""
           }
         },
         "MOBILE_TRADE_BOTTOM_NAV": {
@@ -312,7 +320,7 @@
       "ALL_QUESTIONS_TITLE": "Toutes les questions",
       "BROWSE_BY_CATEGORY": "Parcourir toutes les questions fréquemment posées par catégorie",
       "SEARCH_RESULTS_TITLE": "Résultats de la recherche",
-      "SEARCH_RESULTS_COUNT": "Trouvé {count} {count, plural, one {résultat} other {résultats}} pour \"{searchTerm}\".",
+      "SEARCH_RESULTS_COUNT": "Trouvé {count, plural, one {résultat} other {résultats}} pour \"{searchTerm}\".",
       "NO_RESULTS_FOUND": "Aucune question ne correspond à votre recherche.",
       "DISCORD_SUPPORT_TITLE": "Vous avez encore des questions ? Rejoignez notre communauté !",
       "DISCORD_SUPPORT_PROMPT": "Obtenez de l'aide de notre communauté amicale et de notre personnel d'assistance sur Discord.",
@@ -425,6 +433,31 @@
       "NO_POSTS": {
         "MESSAGE": "Aucun poste n'a été trouvé dans cette catégorie.",
         "BACK_TO_BLOG_LINK": "Retour au blog"
+      }
+    },
+    "PRICES": {
+      "TITLE": "Fiche de prix",
+      "SUBTITLE": "Prix en direct, disponibilité et valeur marchande de tous les articles.",
+      "FILTERS": {
+        "SEARCH_PLACEHOLDER": "Recherche par nom...",
+        "RARITY": "Rareté",
+        "TYPE": "Type",
+        "SORT": "Trier"
+      },
+      "SORT": {
+        "MARKET_DESC": "Prix du marché : haut → bas",
+        "MARKET_ASC": "Prix du marché : Bas → Haut",
+        "NAME_ASC": "Nom : A → Z",
+        "NAME_DESC": "Nom : Z → A"
+      },
+      "TABLE": {
+        "COL_ITEM": "Objet",
+        "COL_NAME": "Nom",
+        "COL_TYPE": "Type",
+        "COL_RARITY": "Rareté",
+        "COL_MARKET": "Marché",
+        "EMPTY": "Aucun élément à afficher.",
+        "CHROMA": "CHROMA"
       }
     }
   },

@@ -73,10 +73,10 @@ export async function generateMetadata(props: LocaleParams): Promise<Metadata> {
     };
   }
 
-  const t = await getTranslations({ locale });
+  const t = await getTranslations<'PAGES.SEO.DEFAULT'>({ locale, namespace: 'PAGES.SEO.DEFAULT' });
   return generateSEO({
-    title: t('PAGES.SEO.DEFAULT.TITLE'),
-    description: t('PAGES.SEO.DEFAULT.DESC'),
+    title: t('TITLE'),
+    description: t('DESC'),
     alternates: {
       languages: alternateLanguages,
     },

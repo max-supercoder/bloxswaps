@@ -6,7 +6,12 @@ import path from 'path';
 import { fileURLToPath } from 'url';
 import env from './env.mjs';
 
-const withNextIntl = createNextIntlPlugin();
+const withNextIntl = createNextIntlPlugin({
+  // Generate a messages.d.ts from your base locale for rich IntelliSense
+  experimental: {
+    createMessagesDeclaration: ['./messages/en.json'],
+  },
+});
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
 /**
