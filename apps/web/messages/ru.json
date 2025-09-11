@@ -102,7 +102,7 @@
         "RESET_FILTERS": "Сбросить фильтры",
         "REMOVE": "Удалить",
         "CART": "Корзина",
-        "IMPORT_INVENTORY": "Импортировать{break, select, true {<br/>} other {}} инвентарь",
+        "IMPORT_INVENTORY": "Импортировать<break></break> инвентарь",
         "OVERSTOCK": "Избыток",
         "CLEAR_CART": "Очистить корзину",
         "NET_ITEMS_VALUE": "{abbreviated, select, true {Чистая:} other {Чистая стоимость предметов}}",
