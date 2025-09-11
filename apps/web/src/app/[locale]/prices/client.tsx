@@ -89,7 +89,7 @@ export default function Client({ items }: Props) {
     <div className="px-4 sm:px-6 lg:px-16 py-4 sm:py-6 mx-auto max-w-[120rem]">
       <PageHeader locale={locale} />
 
-      <div className="flex flex-col gap-6">
+      <div className="flex flex-col gap-6 mt-2">
         <FiltersBar
           dir={dir}
           query={query}
