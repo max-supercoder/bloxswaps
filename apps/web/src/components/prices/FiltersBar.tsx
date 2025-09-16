@@ -59,13 +59,10 @@ export default function FiltersBar(props: Props) {
     onRarityChange(values);
   };
 
-  const handleRarityRemove = (value: string) => {
-    onRarityChange(selectedRarities.filter((r) => r !== value));
-  };
-
   return (
     <div className="flex items-end flex-wrap gap-3">
       <Input
+        isClearable
         aria-label={t('FILTERS.SEARCH_PLACEHOLDER')}
         className="w-full sm:w-72"
         classNames={{
@@ -73,7 +70,7 @@ export default function FiltersBar(props: Props) {
           mainWrapper: 'h-10',
           inputWrapper:
             'h-10 rounded-md bg-[#191D29B3] border border-[#FFFFFF14] data-[hover=true]:border-[#FFFFFF26] data-[focus=true]:border-[#ea384d80] shadow-none',
-          input: 'text-white placeholder:text-white/40 border-none',
+          input: 'text-white placeholder:text-white/40 border-none text-[14px] md:text-[16px]',
         }}
         placeholder={t('FILTERS.SEARCH_PLACEHOLDER')}
         value={query}
@@ -82,8 +79,9 @@ export default function FiltersBar(props: Props) {
       />
 
       <Select
-        aria-label={t('FILTERS.RARITY')}
+        fullWidth
         isClearable
+        aria-label={t('FILTERS.RARITY')}
         className="w-full sm:w-52"
         classNames={{
           trigger:
@@ -92,7 +90,6 @@ export default function FiltersBar(props: Props) {
           listbox: 'text-white',
           popoverContent: 'bg-[#0B0F17] border border-[#FFFFFF12]',
         }}
-        fullWidth
         placeholder={t('FILTERS.RARITY')}
         selectedKeys={selectedRarities ? new Set(selectedRarities) : new Set()}
         selectionMode="multiple"
@@ -107,6 +104,8 @@ export default function FiltersBar(props: Props) {
       </Select>
 
       <Select
+        fullWidth
+        isClearable
         aria-label={t('FILTERS.TYPE')}
         className="w-full sm:w-40"
         classNames={{
