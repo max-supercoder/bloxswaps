@@ -9,10 +9,18 @@ export interface SelectableItem extends InventoryItem {
 
 export type MobileCartTab = 'you-offer' | 'you-receive';
 
+type CartSide = 'send' | 'receive';
+
+interface CartReplacementPrompt {
+  side: CartSide;
+  newItem: SelectableItem;
+}
+
 interface CartState {
   selectedSendItems: SelectableItem[];
   selectedReceiveItems: SelectableItem[];
   mobileCartTab: MobileCartTab;
+  replacementPrompt: CartReplacementPrompt | null;
 }
 
 interface CartActions {
@@ -29,12 +37,27 @@ interface CartActions {
   addSendItem: (item: InventoryItem) => void;
   addReceiveItem: (item: InventoryItem) => void;
   setMobileCartTab: (tab: MobileCartTab) => void;
+  closeReplacementPrompt: () => void;
+  replaceItem: (targetItemId: string) => void;
 }
+
+const createSendSelectable = (item: InventoryItem): SelectableItem => ({
+  ...item,
+  maxQuantity: item.userQuantity,
+  selectedQuantity: 1,
+});
+
+const createReceiveSelectable = (item: InventoryItem): SelectableItem => ({
+  ...item,
+  maxQuantity: item.availableQuantity,
+  selectedQuantity: 1,
+});
 
 export const useCartStore = create<CartState & CartActions>((set) => ({
   selectedSendItems: [],
   selectedReceiveItems: [],
   mobileCartTab: 'you-offer',
+  replacementPrompt: null,
   setSelectedSendItems: (items) => set(() => ({ selectedSendItems: items })),
   setSelectedReceiveItems: (items) => set(() => ({ selectedReceiveItems: items })),
   removeItemFromSelectedSendItems: (item) =>
@@ -143,38 +166,79 @@ export const useCartStore = create<CartState & CartActions>((set) => ({
   addSendItem: (item) =>
     set((state) => {
       const exists = state.selectedSendItems.some((it) => it.id === item.id);
-      if (exists || state.selectedSendItems.length >= 4) {
+      if (exists) {
         addToast({
-          title: 'Max items reached',
-          description: 'You can only have 4 items in per cart',
-          color: 'danger',
+          title: 'Item already added',
+          description: `${item.displayName} is already in your offer`,
+          color: 'warning',
         });
         return state;
       }
+
+      const selectable = createSendSelectable(item);
+      if (state.selectedSendItems.length >= 4) {
+        return { replacementPrompt: { side: 'send', newItem: selectable } };
+      }
+
       return {
-        selectedSendItems: [
-          ...state.selectedSendItems,
-          { ...item, maxQuantity: item.userQuantity, selectedQuantity: 1 },
-        ],
+        selectedSendItems: [...state.selectedSendItems, selectable],
+        replacementPrompt: null,
       };
     }),
   addReceiveItem: (item) =>
     set((state) => {
       const exists = state.selectedReceiveItems.some((it) => it.id === item.id);
-      if (exists || state.selectedReceiveItems.length >= 4) {
+      if (exists) {
         addToast({
-          title: 'Max items reached',
-          description: 'You can only have 4 items in per cart',
-          color: 'danger',
+          title: 'Item already added',
+          description: `${item.displayName} is already in your receive list`,
+          color: 'warning',
         });
         return state;
       }
+
+      const selectable = createReceiveSelectable(item);
+      if (state.selectedReceiveItems.length >= 4) {
+        return { replacementPrompt: { side: 'receive', newItem: selectable } };
+      }
+
       return {
-        selectedReceiveItems: [
-          ...state.selectedReceiveItems,
-          { ...item, maxQuantity: item.availableQuantity, selectedQuantity: 1 },
-        ],
+        selectedReceiveItems: [...state.selectedReceiveItems, selectable],
+        replacementPrompt: null,
       };
     }),
   setMobileCartTab: (tab) => set(() => ({ mobileCartTab: tab })),
+  closeReplacementPrompt: () => set(() => ({ replacementPrompt: null })),
+  replaceItem: (targetItemId) =>
+    set((state) => {
+      const prompt = state.replacementPrompt;
+      if (!prompt) {
+        return state;
+      }
+
+      const { side, newItem } = prompt;
+      if (side === 'send') {
+        const index = state.selectedSendItems.findIndex((item) => item.id === targetItemId);
+        if (index === -1) {
+          return { replacementPrompt: null };
+        }
+        const updated = [...state.selectedSendItems];
+        updated[index] = newItem;
+        return {
+          selectedSendItems: updated,
+          replacementPrompt: null,
+        };
+      }
+
+      const index = state.selectedReceiveItems.findIndex((item) => item.id === targetItemId);
+      if (index === -1) {
+        return { replacementPrompt: null };
+      }
+      const updated = [...state.selectedReceiveItems];
+      updated[index] = newItem;
+      return {
+        selectedReceiveItems: updated,
+        replacementPrompt: null,
+      };
+    }),
 }));

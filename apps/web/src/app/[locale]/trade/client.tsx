@@ -8,6 +8,7 @@ import MobileStartTradeButton from '@web/src/components/trade/MobileStartTradeBu
 import MobileTradeBottomNav from '@web/src/components/trade/MobileTradeBottomNav';
 import TradeTabs from '@web/src/components/trade/MobileTradeTabs';
 import CartModal from '@web/src/components/trade/modals/CartModal';
+import CartReplacementModal from '@web/src/components/trade/modals/CartReplacementModal';
 import JoinTradeLobbyModal from '@web/src/components/trade/modals/JoinTradeLobbyModal';
 import ViewTradeModal from '@web/src/components/trade/modals/ViewTradeModal';
 import CreatorProgressPopover from '@web/src/components/trade/referral/CreatorProgressPopover';
@@ -237,6 +238,8 @@ export default function Client(props: ClientProps) {
 
       {/* Creator Progress Popover - Always present for logged-in users */}
       {isAuthenticated && <CreatorProgressPopover />}
+
+      <CartReplacementModal />
 
       {/* Common modal for both views */}
       <JoinTradeLobbyModal
