@@ -17,7 +17,7 @@ type Props = {
 
 export default function Client({ items }: Props) {
   const [query, setQuery] = useState('');
-  const [rarity, setRarity] = useState<string | null>(null);
+  const [selectedRarities, setSelectedRarities] = useState<string[]>([]);
   const [type, setType] = useState<string | null>(null);
   const [sort, setSort] = useState<SortKey>(() => 'market');
   const [dir, setDir] = useState<SortDir>(() => 'desc');
@@ -40,8 +40,9 @@ export default function Client({ items }: Props) {
       const q = debouncedQuery.toLowerCase();
       out = out.filter((i) => i.displayName.toLowerCase().includes(q));
     }
-    if (rarity) {
-      out = out.filter((i) => (i.rarity || '').toLowerCase() === rarity.toLowerCase());
+    if (selectedRarities.length) {
+      const raritySet = new Set(selectedRarities.map((r) => r.toLowerCase()));
+      out = out.filter((i) => raritySet.has((i.rarity || '').toLowerCase()));
     }
     if (type) {
       out = out.filter((i) => (i.type || '').toLowerCase() === type.toLowerCase());
@@ -65,12 +66,12 @@ export default function Client({ items }: Props) {
     });
 
     return out;
-  }, [items, debouncedQuery, rarity, type, sort, dir]);
+  }, [items, debouncedQuery, selectedRarities, type, sort, dir]);
 
   // Pagination
   const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = useState(50);
-  useEffect(() => setPage(1), [query, rarity, type, sort, dir]);
+  useEffect(() => setPage(1), [query, selectedRarities, type, sort, dir]);
   const pageCount = Math.max(1, Math.ceil(filtered.length / pageSize));
 
   // Clamp or reset page when page size or filtered length changes
@@ -93,13 +94,13 @@ export default function Client({ items }: Props) {
           dir={dir}
           query={query}
           rarities={rarities}
-          selectedRarity={rarity}
+          selectedRarities={selectedRarities}
           selectedType={type}
           sort={sort}
           types={types}
           onDirChange={setDir}
           onQueryChange={setQuery}
-          onRarityChange={setRarity}
+          onRarityChange={setSelectedRarities}
           onSortChange={setSort}
           onTypeChange={setType}
         />

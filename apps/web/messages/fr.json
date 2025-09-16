@@ -102,7 +102,7 @@
         "RESET_FILTERS": "Réinit Filtres",
         "REMOVE": "Retirer",
         "CART": "Panier",
-        "IMPORT_INVENTORY": "Importer<break></break> Inventaire",
+        "IMPORT_INVENTORY": "Importer<br></br> Inventaire",
         "OVERSTOCK": "Surstock",
         "CLEAR_CART": "Vider Panier",
         "NET_ITEMS_VALUE": "{abbreviated, select, true {Net:} other {Valeur Nette}}",
