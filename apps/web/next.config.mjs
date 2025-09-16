@@ -21,6 +21,7 @@ const bundleAnalyzerEnabled = env.ANALYZE === 'true';
 const config = withPlugins(
   [withNextIntl, [withBundleAnalyzer, { enabled: bundleAnalyzerEnabled }]],
   {
+    productionBrowserSourceMaps: false,
     reactStrictMode: true,
     typedRoutes: true,
     experimental: {
@@ -83,6 +84,38 @@ const config = withPlugins(
         { source: '/ping', destination: '/api/health' },
       ];
     },
+    async headers() {
+      const isProd = process.env.VERCEL_ENV
+        ? process.env.VERCEL_ENV === 'production'
+        : env.NODE_ENV === 'production';
+
+      // If you prefer to only set these in prod:
+      if (!isProd) return [];
+
+      return [
+        // All Next build assets
+        {
+          source: '/_next/static/:path*',
+          headers: [{ key: 'X-Robots-Tag', value: 'noindex' }],
+        },
+        // RSC/SSG JSON payloads
+        {
+          source: '/_next/data/:path*',
+          headers: [{ key: 'X-Robots-Tag', value: 'noindex' }],
+        },
+        // Image optimizer output
+        {
+          source: '/_next/image',
+          headers: [{ key: 'X-Robots-Tag', value: 'noindex, noimageindex' }],
+        },
+        // (Optional) any root-level JS/CSS you serve from /public
+        { source: '/:path*.js', headers: [{ key: 'X-Robots-Tag', value: 'noindex' }] },
+        { source: '/:path*.css', headers: [{ key: 'X-Robots-Tag', value: 'noindex' }] },
+        // (Optional) in case a sourcemap slips through
+        { source: '/:path*.map', headers: [{ key: 'X-Robots-Tag', value: 'noindex' }] },
+      ];
+    },
+
     eslint: {},
   }
 );
