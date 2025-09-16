@@ -102,7 +102,7 @@
         "RESET_FILTERS": "Redefinir Filtros",
         "REMOVE": "Remover",
         "CART": "Carrinho",
-        "IMPORT_INVENTORY": "Importar<break></break> Inventário",
+        "IMPORT_INVENTORY": "Importar<br></br> Inventário",
         "OVERSTOCK": "Excesso de Estoque",
         "CLEAR_CART": "Esvaziar Carrinho",
         "NET_ITEMS_VALUE": "{abbreviated, select, true {Líquido:} other {Valor Líquido dos Itens}}",
