@@ -35,7 +35,15 @@
         "VIEW_TRADE": "View Trade",
         "JOIN_TRADE": "Join Trade",
         "CANCEL_TRADE": "Cancel Trade",
-        "START_TRADE": "Start Trade"
+        "START_TRADE": "Start Trade",
+        "BREADCRUMBS": {
+            "HOME": "Home"
+        },
+        "PAGINATION": {
+            "ROWS_PER_PAGE": "Rows per page",
+            "ROWS_LABEL": "{count} rows",
+            "SHOWING_RANGE": "Showing {start}\u2013{end} of {total} items"
+        }
     },
     "LOGIN_MODAL": {
         "TITLE": "Login with Roblox",
@@ -94,7 +102,7 @@
                 "RESET_FILTERS": "Reset Filters",
                 "REMOVE": "Remove",
                 "CART": "Cart",
-                "IMPORT_INVENTORY": "Import{break, select, true {<br/>} other {}} Inventory",
+                "IMPORT_INVENTORY": "Import<br></br>Inventory",
                 "OVERSTOCK": "Overstock",
                 "CLEAR_CART": "Clear Cart",
                 "NET_ITEMS_VALUE": "{abbreviated, select, true {Net:} other {Net Items Value}}",
@@ -218,7 +226,7 @@
                 "JOIN_OR_ADD": {
                     "LIST": {
                         "1": "Send Friend Request",
-                        "2": "Return to this page and click '{friendRequest}'"
+                        "2": "Return to this page and click \"{friendRequest}\""
                     }
                 },
                 "MOBILE_TRADE_BOTTOM_NAV": {
@@ -312,7 +320,7 @@
             "ALL_QUESTIONS_TITLE": "All Questions",
             "BROWSE_BY_CATEGORY": "Browse all frequently asked questions by category",
             "SEARCH_RESULTS_TITLE": "Search Results",
-            "SEARCH_RESULTS_COUNT": "Found {count} {count, plural, one {result} other {results}} for \"{searchTerm}\".",
+            "SEARCH_RESULTS_COUNT": "Found {count, plural, one {# result} other {# results}} for \"{searchTerm}\".",
             "NO_RESULTS_FOUND": "No questions found matching your search.",
             "DISCORD_SUPPORT_TITLE": "Still have questions? Join our Community!",
             "DISCORD_SUPPORT_PROMPT": "Get help from our friendly community and support staff on Discord.",
@@ -425,6 +433,31 @@
             "NO_POSTS": {
                 "MESSAGE": "No posts found in this category.",
                 "BACK_TO_BLOG_LINK": "Back to Blog"
+            }
+        },
+        "PRICES": {
+            "TITLE": "Price Sheet",
+            "SUBTITLE": "Live prices, availability and market values for all items.",
+            "FILTERS": {
+                "SEARCH_PLACEHOLDER": "Search by name...",
+                "RARITY": "Rarity",
+                "TYPE": "Type",
+                "SORT": "Sort"
+            },
+            "SORT": {
+                "MARKET_DESC": "Market Price: High \u2192 Low",
+                "MARKET_ASC": "Market Price: Low \u2192 High",
+                "NAME_ASC": "Name: A \u2192 Z",
+                "NAME_DESC": "Name: Z \u2192 A"
+            },
+            "TABLE": {
+                "COL_ITEM": "Item",
+                "COL_NAME": "Name",
+                "COL_TYPE": "Type",
+                "COL_RARITY": "Rarity",
+                "COL_MARKET": "Market",
+                "EMPTY": "No items to display.",
+                "CHROMA": "CHROMA"
             }
         }
     },

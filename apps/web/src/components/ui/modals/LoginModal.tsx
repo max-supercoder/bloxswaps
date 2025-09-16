@@ -73,7 +73,7 @@ export default function LoginModal({ isOpen, onClose }: LoginModalProps) {
             userId: data.userId || '',
           };
         } else {
-          setDisplayedError(t('FETCH_IDENTITY_ERROR', { status: response.status }));
+          setDisplayedError(t('FETCH_IDENTITY_ERROR', { status: response.status.toString() }));
           return null;
         }
       } catch (error) {

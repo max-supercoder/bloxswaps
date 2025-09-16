@@ -35,7 +35,15 @@
     "VIEW_TRADE": "Ver Comercio",
     "JOIN_TRADE": "Únete al comercio",
     "CANCEL_TRADE": "Cancelar operación",
-    "START_TRADE": "Iniciar el comercio"
+    "START_TRADE": "Iniciar el comercio",
+    "BREADCRUMBS": {
+      "HOME": "Inicio"
+    },
+    "PAGINATION": {
+      "ROWS_PER_PAGE": "Filas por página",
+      "ROWS_LABEL": "{count} filas",
+      "SHOWING_RANGE": "Mostrar {start}-{end} de {total} artículos"
+    }
   },
   "LOGIN_MODAL": {
     "TITLE": "Iniciar sesión con Roblox",
@@ -94,7 +102,7 @@
         "RESET_FILTERS": "Restablecer Filtros",
         "REMOVE": "Eliminar",
         "CART": "Carrito",
-        "IMPORT_INVENTORY": "Importar{break, select, true {<br/>} other {}} Inventario",
+        "IMPORT_INVENTORY": "Importar<break></break> Inventario",
         "OVERSTOCK": "Exceso de Stock",
         "CLEAR_CART": "Vaciar Carrito",
         "NET_ITEMS_VALUE": "{abbreviated, select, true {Neto:} other {Valor Neto de Artículos}}",
@@ -218,7 +226,7 @@
         "JOIN_OR_ADD": {
           "LIST": {
             "1": "Enviar Solicitud de Amistad",
-            "2": "Regresa a esta página y haz clic en '{friendRequest}'"
+            "2": "Regresa a esta página y haz clic en \"{friendRequest}\""
           }
         },
         "MOBILE_TRADE_BOTTOM_NAV": {
@@ -312,7 +320,7 @@
       "ALL_QUESTIONS_TITLE": "Todas las preguntas",
       "BROWSE_BY_CATEGORY": "Examinar todas las preguntas frecuentes por categoría",
       "SEARCH_RESULTS_TITLE": "Resultados de la búsqueda",
-      "SEARCH_RESULTS_COUNT": "Encontrado {count} {count, plural, one {resultado} other {resultados}} para \"{searchTerm}\".",
+      "SEARCH_RESULTS_COUNT": "Encontrado {count, plural, one {resultado} other {resultados}} para \"{searchTerm}\".",
       "NO_RESULTS_FOUND": "No se han encontrado preguntas que coincidan con su búsqueda.",
       "DISCORD_SUPPORT_TITLE": "¿Aún tiene preguntas? Únase a nuestra Comunidad",
       "DISCORD_SUPPORT_PROMPT": "Obtén ayuda de nuestra amable comunidad y del personal de asistencia en Discord.",
@@ -425,6 +433,31 @@
       "NO_POSTS": {
         "MESSAGE": "No se han encontrado entradas en esta categoría.",
         "BACK_TO_BLOG_LINK": "Volver al blog"
+      }
+    },
+    "PRICES": {
+      "TITLE": "Precios",
+      "SUBTITLE": "Precios en directo, disponibilidad y valores de mercado de todos los artículos.",
+      "FILTERS": {
+        "SEARCH_PLACEHOLDER": "Buscar por nombre...",
+        "RARITY": "Rareza",
+        "TYPE": "Tipo",
+        "SORT": "Ordenar"
+      },
+      "SORT": {
+        "MARKET_DESC": "Precio de mercado: Alto → Bajo",
+        "MARKET_ASC": "Precio de mercado: Bajo → Alto",
+        "NAME_ASC": "Nombre: A → Z",
+        "NAME_DESC": "Nombre: Z → A"
+      },
+      "TABLE": {
+        "COL_ITEM": "Artículo",
+        "COL_NAME": "Nombre",
+        "COL_TYPE": "Tipo",
+        "COL_RARITY": "Rareza",
+        "COL_MARKET": "Mercado",
+        "EMPTY": "No hay artículos para mostrar.",
+        "CHROMA": "CROMA"
       }
     }
   },

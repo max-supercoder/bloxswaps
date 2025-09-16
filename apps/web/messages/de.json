@@ -35,7 +35,15 @@
     "VIEW_TRADE": "Ansicht Handel",
     "JOIN_TRADE": "Handel beitreten",
     "CANCEL_TRADE": "Handel stornieren",
-    "START_TRADE": "Start Handel"
+    "START_TRADE": "Start Handel",
+    "BREADCRUMBS": {
+      "HOME": "Startseite"
+    },
+    "PAGINATION": {
+      "ROWS_PER_PAGE": "Rows pro Seite",
+      "ROWS_LABEL": "{count} Zeilen",
+      "SHOWING_RANGE": "Zeigt {start}-{end} von {total} Artikeln"
+    }
   },
   "LOGIN_MODAL": {
     "TITLE": "Anmeldung bei Roblox",
@@ -94,7 +102,7 @@
         "RESET_FILTERS": "Filter zurücksetzen",
         "REMOVE": "Entfernen",
         "CART": "Warenkorb",
-        "IMPORT_INVENTORY": "Inventar{break, select, true {<br/>} other {}} importieren",
+        "IMPORT_INVENTORY": "Inventar<break></break> importieren",
         "OVERSTOCK": "Überbestand",
         "CLEAR_CART": "Warenkorb leeren",
         "NET_ITEMS_VALUE": "{abbreviated, select, true {Netto:} other {Netto-Wert der Artikel}}",
@@ -218,7 +226,7 @@
         "JOIN_OR_ADD": {
           "LIST": {
             "1": "Freundschaftsanfrage senden",
-            "2": "Kehren Sie zu dieser Seite zurück und klicken Sie auf '{friendRequest}'"
+            "2": "Kehren Sie zu dieser Seite zurück und klicken Sie auf \"{friendRequest}\""
           }
         },
         "MOBILE_TRADE_BOTTOM_NAV": {
@@ -312,7 +320,7 @@
       "ALL_QUESTIONS_TITLE": "Alle Fragen",
       "BROWSE_BY_CATEGORY": "Alle häufig gestellten Fragen nach Kategorie durchsuchen",
       "SEARCH_RESULTS_TITLE": "Suchergebnisse",
-      "SEARCH_RESULTS_COUNT": "Gefunden {count} {count, plural, one {Ergebnis} other {Ergebnisse}} für \"{searchTerm}\".",
+      "SEARCH_RESULTS_COUNT": "Gefunden {count, plural, one {Ergebnis} other {Ergebnisse}} für \"{searchTerm}\".",
       "NO_RESULTS_FOUND": "Es wurden keine Fragen zu Ihrer Suche gefunden.",
       "DISCORD_SUPPORT_TITLE": "Haben Sie noch Fragen? Werden Sie Mitglied unserer Community!",
       "DISCORD_SUPPORT_PROMPT": "Holen Sie sich Hilfe von unserer freundlichen Community und unseren Support-Mitarbeitern auf Discord.",
@@ -425,6 +433,31 @@
       "NO_POSTS": {
         "MESSAGE": "Es wurden keine Beiträge in dieser Kategorie gefunden.",
         "BACK_TO_BLOG_LINK": "Zurück zu Blog"
+      }
+    },
+    "PRICES": {
+      "TITLE": "Preisblatt",
+      "SUBTITLE": "Live-Preise, Verfügbarkeit und Marktwerte für alle Artikel.",
+      "FILTERS": {
+        "SEARCH_PLACEHOLDER": "Suche nach Namen...",
+        "RARITY": "Rarität",
+        "TYPE": "Typ",
+        "SORT": "Sort"
+      },
+      "SORT": {
+        "MARKET_DESC": "Marktpreis: Hoch → Niedrig",
+        "MARKET_ASC": "Marktpreis: Niedrig → Hoch",
+        "NAME_ASC": "Name: A → Z",
+        "NAME_DESC": "Name: Z → A"
+      },
+      "TABLE": {
+        "COL_ITEM": "Artikel",
+        "COL_NAME": "Name",
+        "COL_TYPE": "Typ",
+        "COL_RARITY": "Rarität",
+        "COL_MARKET": "Markt",
+        "EMPTY": "Keine Artikel zum Anzeigen.",
+        "CHROMA": "CHROMA"
       }
     }
   },

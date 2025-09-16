@@ -35,7 +35,15 @@
     "VIEW_TRADE": "View Trade",
     "JOIN_TRADE": "Dołącz do handlu",
     "CANCEL_TRADE": "Anuluj transakcję",
-    "START_TRADE": "Rozpocznij handel"
+    "START_TRADE": "Rozpocznij handel",
+    "BREADCRUMBS": {
+      "HOME": "Strona główna"
+    },
+    "PAGINATION": {
+      "ROWS_PER_PAGE": "Wiersze na stronę",
+      "ROWS_LABEL": "{count} wierszy",
+      "SHOWING_RANGE": "Wyświetlanie {start}-{end} z {total} pozycji"
+    }
   },
   "LOGIN_MODAL": {
     "TITLE": "Zaloguj się za pomocą Roblox",
@@ -94,7 +102,7 @@
         "RESET_FILTERS": "Zresetuj Filtry",
         "REMOVE": "Usuń",
         "CART": "Koszyk",
-        "IMPORT_INVENTORY": "Importuj{break, select, true {<br/>} other {}} Ekwipunek",
+        "IMPORT_INVENTORY": "Importuj<break></break> Ekwipunek",
         "OVERSTOCK": "Nadmiar",
         "CLEAR_CART": "Wyczyść Koszyk",
         "NET_ITEMS_VALUE": "{abbreviated, select, true {Netto:} other {Wartość Netto Przedmiotów}}",
@@ -218,7 +226,7 @@
         "JOIN_OR_ADD": {
           "LIST": {
             "1": "Wyślij Zaproszenie do Znajomych",
-            "2": "Wróć na tę stronę i kliknij '{friendRequest}'"
+            "2": "Wróć na tę stronę i kliknij \"{friendRequest}\""
           }
         },
         "MOBILE_TRADE_BOTTOM_NAV": {
@@ -312,7 +320,7 @@
       "ALL_QUESTIONS_TITLE": "Wszystkie pytania",
       "BROWSE_BY_CATEGORY": "Przeglądaj wszystkie często zadawane pytania według kategorii",
       "SEARCH_RESULTS_TITLE": "Wyniki wyszukiwania",
-      "SEARCH_RESULTS_COUNT": "Znaleziono {count} {count, plural, one {wynik} other {wyniki}} dla \"{searchTerm}\".",
+      "SEARCH_RESULTS_COUNT": "Znaleziono {count, plural, one {wynik} other {wyniki}} dla \"{searchTerm}\".",
       "NO_RESULTS_FOUND": "Nie znaleziono pytań pasujących do wyszukiwania.",
       "DISCORD_SUPPORT_TITLE": "Wciąż masz pytania? Dołącz do naszej społeczności!",
       "DISCORD_SUPPORT_PROMPT": "Uzyskaj pomoc od naszej przyjaznej społeczności i personelu pomocniczego na Discordzie.",
@@ -425,6 +433,31 @@
       "NO_POSTS": {
         "MESSAGE": "Nie znaleziono żadnych postów w tej kategorii.",
         "BACK_TO_BLOG_LINK": "Powrót do bloga"
+      }
+    },
+    "PRICES": {
+      "TITLE": "Arkusz cenowy",
+      "SUBTITLE": "Ceny na żywo, dostępność i wartości rynkowe wszystkich produktów.",
+      "FILTERS": {
+        "SEARCH_PLACEHOLDER": "Szukaj według nazwy...",
+        "RARITY": "Rzadkość",
+        "TYPE": "Typ",
+        "SORT": "Sortuj"
+      },
+      "SORT": {
+        "MARKET_DESC": "Cena rynkowa: wysoka → niska",
+        "MARKET_ASC": "Cena rynkowa: Niska → Wysoka",
+        "NAME_ASC": "Nazwa: A → Z",
+        "NAME_DESC": "Nazwa: Z → A"
+      },
+      "TABLE": {
+        "COL_ITEM": "Pozycja",
+        "COL_NAME": "Nazwa",
+        "COL_TYPE": "Typ",
+        "COL_RARITY": "Rzadkość",
+        "COL_MARKET": "Rynek",
+        "EMPTY": "Brak elementów do wyświetlenia.",
+        "CHROMA": "CHROMA"
       }
     }
   },

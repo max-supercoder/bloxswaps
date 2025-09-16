@@ -45,3 +45,5 @@ sitemap-*.xml
 .sentryclirc
 
 certificates
+
+messages/en.d.json.ts

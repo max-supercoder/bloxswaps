@@ -20,7 +20,7 @@ export function Breadcrumbs({ items, locale, renderSchema = true }: BreadcrumbsP
           type="application/ld+json"
         />
       )}
-      <nav aria-label="Breadcrumb" className="mb-8">
+      <nav aria-label="Breadcrumb" className="mb-2 sm:mb-3">
         <ol className="flex flex-wrap items-center space-x-2 text-sm">
           {items.map((item, index) => (
             <li key={item.href.toString()} className="flex items-center">

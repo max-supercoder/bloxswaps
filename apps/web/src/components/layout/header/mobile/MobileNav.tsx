@@ -30,7 +30,7 @@ export default function MobileNav({ onDrawerClose, hasAppliedCode }: Props) {
   }, [isAuthenticated, isLoading, onCodeModalOpen, openLoginModal]);
 
   const baseNavigationItems = useMemo(
-    () => NavigationData(pathname, freeGodlyOnClick, hasAppliedCode, (key) => t(key)),
+    () => NavigationData(pathname, freeGodlyOnClick, hasAppliedCode, t),
     [pathname, freeGodlyOnClick, hasAppliedCode, t]
   );
 

@@ -25,7 +25,7 @@ const categoriesRaw = [
   { key: 'security', labelKey: 'CATEGORY_SECURITY', icon: Shield },
   { key: 'items', labelKey: 'CATEGORY_ITEMS', icon: Package },
   { key: 'bot', labelKey: 'CATEGORY_BOT', icon: Cpu },
-];
+] as const;
 
 // Define type for a single FAQ item
 interface FAQItem {
@@ -56,7 +56,11 @@ export const FAQCategories = ({ searchTerm, setSearchTerm }: FAQCategoriesProps)
   const [selectedCategory, setSelectedCategory] = useState('general');
 
   const categories = useMemo(
-    () => categoriesRaw.map((cat) => ({ ...cat, label: t(cat.labelKey) })),
+    () =>
+      categoriesRaw.map((cat) => ({
+        ...cat,
+        label: t(cat.labelKey),
+      })),
     [t]
   );
 
@@ -225,7 +229,10 @@ export const FAQCategories = ({ searchTerm, setSearchTerm }: FAQCategoriesProps)
                 </div>
               </h2>
               <p className="text-sm sm:text-base text-zinc-400">
-                {t('SEARCH_RESULTS_COUNT', { count: filteredFaqItems.length, searchTerm })}
+                {t('SEARCH_RESULTS_COUNT', {
+                  count: filteredFaqItems.length,
+                  searchTerm,
+                })}
               </p>
             </div>
             {filteredFaqItems.length > 0 ? (
