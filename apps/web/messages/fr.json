@@ -127,7 +127,15 @@
         }
       },
       "SEARCH_CARD": {
-        "PLACEHOLDER": "Recherchez vos articles..."
+        "PLACEHOLDER": "Recherchez vos articles...",
+        "SORT": {
+          "PRICE_HIGH": "Prix : haut → bas",
+          "PRICE_LOW": "Prix : Bas → Haut",
+          "NAME_ASC": "Nom : A → Z",
+          "NAME_DESC": "Nom : Z → A",
+          "STOCK_HIGH": "Stock : Haut → Bas",
+          "STOCK_LOW": "Stock : faible → élevé"
+        }
       },
       "CANCEL": {
         "TITLE": "Annuler Échange",
@@ -452,8 +460,8 @@
         "SORT": "Trier"
       },
       "SORT": {
-        "MARKET_DESC": "Valeur du marché : Haute \u2192 Basse",
-        "MARKET_ASC": "Valeur du marché : Faible \u2192 Élevée",
+        "MARKET_DESC": "Valeur du marché : Haute → Basse",
+        "MARKET_ASC": "Valeur du marché : Faible → Élevée",
         "NAME_ASC": "Nom : A → Z",
         "NAME_DESC": "Nom : Z → A"
       },

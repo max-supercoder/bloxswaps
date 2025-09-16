@@ -23,7 +23,7 @@ import {
   X,
 } from 'lucide-react';
 import { useTranslations } from 'next-intl';
-import { ChangeEvent, memo, useCallback, useEffect, useRef } from 'react';
+import { ChangeEvent, memo, useCallback, useEffect, useMemo, useRef } from 'react';
 import SearchModal from '../modals/SearchModal';
 import ViewModal from '../modals/ViewModal';
 
@@ -85,9 +85,8 @@ const SearchInput = ({ searchText, handleSearchChange }: SearchInputProps) => {
 function SearchCard({ isRight, tabs, activeTab, onTabChange }: Props) {
   // Local state for input value - completely decoupled from store initially
   const debounceTimerRef = useRef<NodeJS.Timeout | null>(null);
-
   const { siteInventory, userInventory } = useInventoryStore();
-
+  const t = useTranslations();
   const { isOpen: isOpenFilter, onOpen: onOpenFilter, onClose: onCloseFilter } = useDisclosure();
   const {
     isOpen: isOpenSort,
@@ -258,6 +257,11 @@ function SearchCard({ isRight, tabs, activeTab, onTabChange }: Props) {
     };
   }, []);
 
+  const selectedSortOptionLabel = useMemo(() => {
+    const labelKey = SORT_OPTIONS.find((option) => option.id === sortBy.id)?.labelKey;
+    return labelKey ? t(labelKey) : '';
+  }, [sortBy.id, t]);
+
   return (
     <>
       <div className="lg:mt-2 w-full px-4 py-2 lg:p-2 lg:bg-dark rounded-md justify-between min-[912px]:justify-between items-center gap-1 flex h-14">
@@ -277,7 +281,7 @@ function SearchCard({ isRight, tabs, activeTab, onTabChange }: Props) {
             startContent={<SelectedIcon size={15} />}
             onPress={onOpenSort}
           >
-            <p className="block text-[11px] leading-3 ">{sortBy.label}</p>
+            <p className="block text-[11px] leading-3 ">{selectedSortOptionLabel}</p>
           </Button>
         </div>
         {/* Desktop Search - Hidden on Mobile */}
@@ -360,7 +364,9 @@ function SearchCard({ isRight, tabs, activeTab, onTabChange }: Props) {
                 }
                 startContent={<SelectedIcon size={15} />}
               >
-                <p className="min-[1476px]:block hidden text-[11px] leading-3 ">{sortBy.label}</p>
+                <p className="min-[1476px]:block hidden text-[11px] leading-3 ">
+                  {selectedSortOptionLabel}
+                </p>
               </Button>
             </DropdownTrigger>
             <DropdownMenu
@@ -373,16 +379,17 @@ function SearchCard({ isRight, tabs, activeTab, onTabChange }: Props) {
               {SORT_OPTIONS.map((option) => {
                 // Get icon for item using PascalCase
                 const ItemIcon = option.icon ?? ArrowUpNarrowWideIcon;
+                const label = t(option.labelKey);
                 return (
                   <DropdownItem
                     key={option.id}
-                    aria-label={option.label}
+                    aria-label={label}
                     onPress={() => updateSortOption(option)}
                   >
                     <div className="flex items-center justify-start gap-2">
                       {/* Render item icon using PascalCase */}
                       <ItemIcon size={15} />
-                      <p className="text-white text-sm font-medium ">{option.label}</p>
+                      <p className="text-white text-sm font-medium ">{label}</p>
                     </div>
                   </DropdownItem>
                 );
