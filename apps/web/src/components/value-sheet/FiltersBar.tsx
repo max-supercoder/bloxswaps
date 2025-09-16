@@ -46,7 +46,7 @@ export default function FiltersBar(props: Props) {
     onDirChange,
   } = props;
 
-  const t = useTranslations('PAGES.PRICES');
+  const t = useTranslations('PAGES.VALUE_SHEET');
 
   const handleRaritySelectionChange = (keys: 'all' | Set<Key>) => {
     if (keys === 'all') {

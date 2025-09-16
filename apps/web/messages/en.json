@@ -442,9 +442,9 @@
                 "BACK_TO_BLOG_LINK": "Back to Blog"
             }
         },
-        "PRICES": {
-            "TITLE": "Price Sheet",
-            "SUBTITLE": "Live prices, availability and market values for all items.",
+        "VALUE_SHEET": {
+            "TITLE": "Value Sheet",
+            "SUBTITLE": "Live values, availability, and market insights for all items.",
             "FILTERS": {
                 "SEARCH_PLACEHOLDER": "Search by name...",
                 "RARITY": "Rarity",
@@ -452,8 +452,8 @@
                 "SORT": "Sort"
             },
             "SORT": {
-                "MARKET_DESC": "Market Price: High \u2192 Low",
-                "MARKET_ASC": "Market Price: Low \u2192 High",
+                "MARKET_DESC": "Market Value: High \\u2192 Low",
+                "MARKET_ASC": "Market Value: Low \\u2192 High",
                 "NAME_ASC": "Name: A \u2192 Z",
                 "NAME_DESC": "Name: Z \u2192 A"
             },
@@ -462,7 +462,7 @@
                 "COL_NAME": "Name",
                 "COL_TYPE": "Type",
                 "COL_RARITY": "Rarity",
-                "COL_MARKET": "Market",
+                "COL_MARKET": "Market Value",
                 "EMPTY": "No items to display.",
                 "CHROMA": "CHROMA"
             }

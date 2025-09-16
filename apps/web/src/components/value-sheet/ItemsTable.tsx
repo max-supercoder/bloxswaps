@@ -13,21 +13,21 @@ import type { InventoryItem } from '@web/src/@types/api.responses';
 import { useTranslations } from 'next-intl';
 import Image from 'next/image';
 import React from 'react';
-import { formatPrice, hexToRgba, rarityHex } from './utils';
+import { formatValue, hexToRgba, rarityHex } from './utils';
 
 type Props = {
   items: InventoryItem[];
 };
 
 export default function ItemsTable({ items }: Props) {
-  const t = useTranslations('PAGES.PRICES.TABLE');
+  const t = useTranslations('PAGES.VALUE_SHEET.TABLE');
   return (
     <>
       {/* Desktop/Tablets: Table view */}
       <div className="hidden sm:block rounded-xl ring-1 ring-white/10 overflow-x-auto">
         <Table
           removeWrapper
-          aria-label="Item prices table"
+          aria-label="Item values table"
           classNames={{
             table: 'min-w-full',
             tr: 'rounded-none',
@@ -117,7 +117,7 @@ export default function ItemsTable({ items }: Props) {
                     )}
                   </TableCell>
                   <TableCell className="text-right">
-                    <span className="text-white">{formatPrice(i.currentPrices?.marketPrice)}</span>
+                    <span className="text-white">{formatValue(i.currentPrices?.marketPrice)}</span>
                   </TableCell>
                 </TableRow>
               );
@@ -178,7 +178,7 @@ export default function ItemsTable({ items }: Props) {
                   </div>
                   <div className="text-right shrink-0">
                     <div className="text-white font-semibold">
-                      {formatPrice(i.currentPrices?.marketPrice)}
+                      {formatValue(i.currentPrices?.marketPrice)}
                     </div>
                   </div>
                 </li>

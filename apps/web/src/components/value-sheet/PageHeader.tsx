@@ -11,12 +11,12 @@ type Props = {
 };
 
 export default function PageHeader({ locale }: Props) {
-  const t = useTranslations('PAGES.PRICES');
+  const t = useTranslations('PAGES.VALUE_SHEET');
   const tb = useTranslations('COMMON.BREADCRUMBS');
   const breadcrumbItems = useMemo(
     () => [
       { label: tb('HOME'), href: '/' as Href },
-      { label: t('TITLE'), href: '/prices' as Href },
+      { label: t('TITLE'), href: '/values' as Href },
     ],
     [t, tb]
   );

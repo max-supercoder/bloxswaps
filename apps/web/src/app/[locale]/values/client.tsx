@@ -1,10 +1,10 @@
 'use client';
 
 import type { InventoryItem } from '@web/src/@types/api.responses';
-import FiltersBar, { SortDir, SortKey } from '@web/src/components/prices/FiltersBar';
-import ItemsTable from '@web/src/components/prices/ItemsTable';
-import PageHeader from '@web/src/components/prices/PageHeader';
-import PaginationFooter from '@web/src/components/prices/PaginationFooter';
+import FiltersBar, { SortDir, SortKey } from '@web/src/components/value-sheet/FiltersBar';
+import ItemsTable from '@web/src/components/value-sheet/ItemsTable';
+import PageHeader from '@web/src/components/value-sheet/PageHeader';
+import PaginationFooter from '@web/src/components/value-sheet/PaginationFooter';
 import type { Locale } from '@web/src/i18n/request';
 import Decimal from 'decimal.js';
 import { useLocale } from 'next-intl';
@@ -48,7 +48,7 @@ export default function Client({ items }: Props) {
       out = out.filter((i) => (i.type || '').toLowerCase() === type.toLowerCase());
     }
 
-    const marketPrice = (i: InventoryItem) =>
+    const marketValue = (i: InventoryItem) =>
       new Decimal(i.currentPrices ? (i.currentPrices.marketPrice ?? 0) : 0);
 
     out = [...out].sort((a, b) => {
@@ -60,8 +60,8 @@ export default function Client({ items }: Props) {
         case 'market':
         default:
           return dir === 'asc'
-            ? marketPrice(a).comparedTo(marketPrice(b))
-            : marketPrice(b).comparedTo(marketPrice(a));
+            ? marketValue(a).comparedTo(marketValue(b))
+            : marketValue(b).comparedTo(marketValue(a));
       }
     });
 
