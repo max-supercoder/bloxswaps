@@ -5,6 +5,7 @@ import OfferTradeCard from '@web/src/components/trade/cards/OfferTradeCard';
 import TradeGrid from '@web/src/components/trade/grids/TradeGrid';
 import { useDeviceType } from '@web/src/hooks/useDeviceType';
 import { useFilteredItems } from '@web/src/hooks/useFilteredItems';
+import { useProductFiltersStore } from '@web/src/stores/productFilters';
 import { useProductsStore } from '@web/src/stores/products';
 import { useTranslations } from 'next-intl';
 import React, { useMemo } from 'react';
@@ -15,7 +16,7 @@ export default function ReceiveTrade({ items }: { items?: InventoryItem[] }) {
   const t = useTranslations();
   // Selectively subscribe to only the receive filters
   const { allReceiveItems } = useProductsStore();
-  const receiveFilters = useProductsStore((state) => state.filters.receive);
+  const receiveFilters = useProductFiltersStore((state) => state.filters.receive);
 
   // Use the centralized hook for filtering
   const filteredData = useFilteredItems(items ?? allReceiveItems, receiveFilters);

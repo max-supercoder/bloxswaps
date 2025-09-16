@@ -1,6 +1,6 @@
 import { Modal, ModalBody, ModalContent, ModalHeader } from '@heroui/react';
 import { useTradeCalculations } from '@web/src/hooks/useTradeCalculations';
-import { SelectableItem } from '@web/src/stores/products';
+import { SelectableItem } from '@web/src/stores/cart';
 import { useTradeStore } from '@web/src/stores/trade';
 import { getItemCardStylings } from '@web/src/utils/itemStyles';
 import { useTranslations } from 'next-intl';

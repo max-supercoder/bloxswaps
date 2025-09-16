@@ -11,7 +11,7 @@ import MobileFilter from '@web/src/components/trade/modals/MobileFilter';
 import SortModal from '@web/src/components/trade/modals/SortModal';
 import { InventoryViewMode, useSendInventorySync } from '@web/src/hooks/useSendInventorySync';
 import { useInventoryStore } from '@web/src/stores/inventory';
-import { SORT_OPTIONS, SortOption, useProductsStore } from '@web/src/stores/products';
+import { SORT_OPTIONS, SortOption, useProductFiltersStore } from '@web/src/stores/productFilters';
 import { motion } from 'framer-motion';
 import {
   ArrowUpNarrowWideIcon,
@@ -120,15 +120,15 @@ function SearchCard({ isRight, tabs, activeTab, onTabChange }: Props) {
   );
 
   // Get the current sort option from store
-  const sortBy = useProductsStore((state) =>
+  const sortBy = useProductFiltersStore((state) =>
     isRight ? state.filters.receive.sortBy : state.filters.send.sortBy
   );
   // Get the selected icon using PascalCase for JSX
   const SelectedIcon = sortBy.icon ?? ArrowUpNarrowWideIcon;
 
   // We don't need to subscribe to filters anymore since we use getState()
-  const { setFilters } = useProductsStore();
-  const displayedSearchQuery = useProductsStore((state) =>
+  const { setFilters } = useProductFiltersStore();
+  const displayedSearchQuery = useProductFiltersStore((state) =>
     isRight ? state.filters.receive.displayedSearchQuery : state.filters.send.displayedSearchQuery
   );
 
@@ -137,7 +137,7 @@ function SearchCard({ isRight, tabs, activeTab, onTabChange }: Props) {
     (value: string) => {
       if (isRight) {
         // Get the current filters
-        const currentFilters = useProductsStore.getState().filters;
+        const currentFilters = useProductFiltersStore.getState().filters;
         // Update only the receive side
         setFilters({
           ...currentFilters,
@@ -148,7 +148,7 @@ function SearchCard({ isRight, tabs, activeTab, onTabChange }: Props) {
         });
       } else {
         // Get the current filters
-        const currentFilters = useProductsStore.getState().filters;
+        const currentFilters = useProductFiltersStore.getState().filters;
         // Update only the send side
         setFilters({
           ...currentFilters,
@@ -159,14 +159,14 @@ function SearchCard({ isRight, tabs, activeTab, onTabChange }: Props) {
         });
       }
     },
-    [isRight]
+    [isRight, setFilters]
   );
 
   const updateDisplayedSearchQuery = useCallback(
     (value: string) => {
       if (isRight) {
         // Get the current filters
-        const currentFilters = useProductsStore.getState().filters;
+        const currentFilters = useProductFiltersStore.getState().filters;
         // Update only the receive side
         setFilters({
           ...currentFilters,
@@ -177,7 +177,7 @@ function SearchCard({ isRight, tabs, activeTab, onTabChange }: Props) {
         });
       } else {
         // Get the current filters
-        const currentFilters = useProductsStore.getState().filters;
+        const currentFilters = useProductFiltersStore.getState().filters;
         // Update only the send side
         setFilters({
           ...currentFilters,
@@ -188,14 +188,14 @@ function SearchCard({ isRight, tabs, activeTab, onTabChange }: Props) {
         });
       }
     },
-    [isRight]
+    [isRight, setFilters]
   );
   // Update sort option
   const updateSortOption = useCallback(
     (option: SortOption) => {
       if (isRight) {
         // Get the current filters
-        const currentFilters = useProductsStore.getState().filters;
+        const currentFilters = useProductFiltersStore.getState().filters;
         // Update only the receive side
         setFilters({
           ...currentFilters,
@@ -206,7 +206,7 @@ function SearchCard({ isRight, tabs, activeTab, onTabChange }: Props) {
         });
       } else {
         // Get the current filters
-        const currentFilters = useProductsStore.getState().filters;
+        const currentFilters = useProductFiltersStore.getState().filters;
         // Update only the send side
         setFilters({
           ...currentFilters,
@@ -217,7 +217,7 @@ function SearchCard({ isRight, tabs, activeTab, onTabChange }: Props) {
         });
       }
     },
-    [isRight]
+    [isRight, setFilters]
   );
 
   // Handle input change with debounce

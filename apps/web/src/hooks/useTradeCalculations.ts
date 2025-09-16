@@ -1,10 +1,10 @@
-import { SelectableItem, useProductsStore } from '@web/src/stores/products';
+import { SelectableItem, useCartStore } from '@web/src/stores/cart';
 import Decimal from 'decimal.js';
 import { useMemo } from 'react';
 import { useAuthStore } from '../stores/auth';
 
 export function useTradeCalculations() {
-  const { selectedReceiveItems, selectedSendItems } = useProductsStore();
+  const { selectedReceiveItems, selectedSendItems } = useCartStore();
   const { user, isAuthenticated } = useAuthStore();
 
   const siteBalance = useMemo(() => {

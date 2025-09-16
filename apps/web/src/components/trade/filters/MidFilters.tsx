@@ -2,7 +2,8 @@ import { Button, Divider, ScrollShadow } from '@heroui/react';
 import PriceSelector from '@web/src/components/trade/filters/PriceSelector';
 import RarityFilters from '@web/src/components/trade/filters/RarityFilters';
 import Logo from '@web/src/components/ui/icons/Logo';
-import { useProductsStore } from '@web/src/stores/products';
+import { useCartStore } from '@web/src/stores/cart';
+import { useProductFiltersStore } from '@web/src/stores/productFilters';
 import { useTradeStore } from '@web/src/stores/trade';
 import { AnimatePresence, motion } from 'framer-motion';
 import { useTranslations } from 'next-intl';
@@ -19,7 +20,7 @@ interface IMidFilters {
 
 function MidFilters({ onStartTrade, startTradeLoading, onJoinTradeLobbyModalOpen }: IMidFilters) {
   const t = useTranslations();
-  const { selectedReceiveItems, selectedSendItems } = useProductsStore();
+  const { selectedReceiveItems, selectedSendItems } = useCartStore();
   const { activeTrade } = useTradeStore();
 
   const shouldShowTradeCalculations = useMemo(() => {
@@ -228,7 +229,7 @@ function MidFilters({ onStartTrade, startTradeLoading, onJoinTradeLobbyModalOpen
 
           <div className="w-full px-3 mt-4">
             <PriceSelector
-              highestPrice={useProductsStore((state) => state.receiveHighestPrice)}
+              highestPrice={useProductFiltersStore((state) => state.receiveHighestPrice)}
               isRight={true}
             />
           </div>

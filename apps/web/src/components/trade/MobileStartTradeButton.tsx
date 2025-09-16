@@ -1,7 +1,7 @@
 import { Divider } from '@heroui/react';
 import CoinIcon from '@web/src/components/ui/icons/CoinIcon';
 import Logo from '@web/src/components/ui/icons/Logo';
-import { MobileCartTab, useProductsStore } from '@web/src/stores/products';
+import { MobileCartTab, useCartStore } from '@web/src/stores/cart';
 import { motion } from 'framer-motion';
 import { useTranslations } from 'next-intl';
 import { memo, useCallback, useMemo } from 'react';
@@ -13,7 +13,7 @@ interface MobileTradeButtonProps {
 }
 
 const MobileTradeButton: React.FC<MobileTradeButtonProps> = ({ openCartModal }) => {
-  const { selectedSendItems, selectedReceiveItems, setMobileCartTab } = useProductsStore();
+  const { selectedSendItems, selectedReceiveItems, setMobileCartTab } = useCartStore();
   const t = useTranslations();
   const totalSendValue = useMemo(() => {
     return selectedSendItems.reduce(

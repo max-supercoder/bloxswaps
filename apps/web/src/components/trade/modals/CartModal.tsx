@@ -4,7 +4,7 @@ import AnimatedNumber from '@web/src/components/ui/common/AnimatedNumber';
 import CoinIcon from '@web/src/components/ui/icons/CoinIcon';
 import { useTradeCalculations } from '@web/src/hooks/useTradeCalculations';
 import { useAuthStore } from '@web/src/stores/auth';
-import { MobileCartTab, SelectableItem, useProductsStore } from '@web/src/stores/products';
+import { MobileCartTab, SelectableItem, useCartStore } from '@web/src/stores/cart';
 import { useTradeStore } from '@web/src/stores/trade';
 import { getItemCardStylings } from '@web/src/utils/itemStyles';
 import Decimal from 'decimal.js';
@@ -47,7 +47,7 @@ const ItemGrid = memo(function ItemGrid({
     reduceReceiveItemQuantity,
     increaseSendItemQuantity,
     increaseReceiveItemQuantity,
-  } = useProductsStore();
+  } = useCartStore();
 
   const { activeTrade } = useTradeStore();
   const hasActiveTrade = !!activeTrade;
@@ -367,7 +367,7 @@ const CartModal = function CartModal({
     clearSelectedReceiveItems,
     mobileCartTab,
     setMobileCartTab,
-  } = useProductsStore();
+  } = useCartStore();
 
   const { isAuthenticated } = useAuthStore();
   const { activeTrade } = useTradeStore();

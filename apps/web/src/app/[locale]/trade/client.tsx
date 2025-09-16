@@ -18,6 +18,7 @@ import { useInventoryRequestPolling } from '@web/src/hooks/useInventoryRequestPo
 import { useCreateTrade } from '@web/src/hooks/useTrade';
 import { useTradePolling } from '@web/src/hooks/useTradePolling';
 import { useAuthStore } from '@web/src/stores/auth';
+import { useCartStore } from '@web/src/stores/cart';
 import { useInventoryStore } from '@web/src/stores/inventory';
 import { useProductsStore } from '@web/src/stores/products';
 import { useReferralStore } from '@web/src/stores/referral';
@@ -96,7 +97,7 @@ export default function Client(props: ClientProps) {
     onClose: onViewTradeModalClose,
   } = useDisclosure();
 
-  const { selectedReceiveItems, selectedSendItems } = useProductsStore();
+  const { selectedReceiveItems, selectedSendItems } = useCartStore();
   const { activeTrade, setActiveTrade, setActiveBot } = useTradeStore();
 
   useActiveTradeQuery();
