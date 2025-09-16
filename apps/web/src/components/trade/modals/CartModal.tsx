@@ -4,14 +4,14 @@ import AnimatedNumber from '@web/src/components/ui/common/AnimatedNumber';
 import CoinIcon from '@web/src/components/ui/icons/CoinIcon';
 import { useTradeCalculations } from '@web/src/hooks/useTradeCalculations';
 import { useAuthStore } from '@web/src/stores/auth';
-import { SelectableItem, useProductsStore } from '@web/src/stores/products';
+import { MobileCartTab, SelectableItem, useProductsStore } from '@web/src/stores/products';
 import { useTradeStore } from '@web/src/stores/trade';
 import { getItemCardStylings } from '@web/src/utils/itemStyles';
 import Decimal from 'decimal.js';
 import { TrendingUp } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import Image from 'next/image';
-import React, { memo, useCallback, useMemo, useState } from 'react';
+import { memo, useCallback, useEffect, useMemo, useState } from 'react';
 import { FaBoxOpen, FaTrash } from 'react-icons/fa';
 import { PiHandTapDuotone } from 'react-icons/pi';
 
@@ -28,7 +28,7 @@ const EmptyState = memo(function EmptyState({ message }: { message: string }) {
       <div>
         <FaBoxOpen className="text-6xl text-gray-400" />
       </div>
-      <p className="text-white text-xl font-semibold leading-tight">{message}</p>
+      <p className="text-white text-xl font-semibold leading-tight text-center">{message}</p>
     </div>
   );
 });
@@ -365,6 +365,8 @@ const CartModal = function CartModal({
     removeItemFromSelectedReceiveItems,
     clearSelectedSendItems,
     clearSelectedReceiveItems,
+    mobileCartTab,
+    setMobileCartTab,
   } = useProductsStore();
 
   const { isAuthenticated } = useAuthStore();
@@ -393,7 +395,13 @@ const CartModal = function CartModal({
       : t('PAGES.TRADE.TRADE_CALCULATIONS.DEPOSIT_NEEDED');
   }, [isTradeEligible, t]);
 
-  const [selectedTab, setSelectedTab] = React.useState<string>('you-offer');
+  const [selectedTab, setSelectedTab] = useState<MobileCartTab>(mobileCartTab);
+
+  useEffect(() => {
+    if (isOpen) {
+      setSelectedTab(mobileCartTab);
+    }
+  }, [isOpen, mobileCartTab]);
 
   const yourOfferTabTitle = useMemo(
     () => (
@@ -439,12 +447,13 @@ const CartModal = function CartModal({
 
   // UI enhancement for tab switching without animations
   const handleTabClick = useCallback(
-    (tab: string) => {
+    (tab: MobileCartTab) => {
       if (tab !== selectedTab) {
         setSelectedTab(tab);
       }
+      setMobileCartTab(tab);
     },
-    [selectedTab]
+    [selectedTab, setMobileCartTab]
   );
 
   const isDisabled = useMemo(() => {

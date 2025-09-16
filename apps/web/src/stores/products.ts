@@ -10,6 +10,8 @@ export interface SelectableItem extends InventoryItem {
   selectedQuantity: number;
 }
 
+export type MobileCartTab = 'you-offer' | 'you-receive';
+
 interface Filter {
   rarity: string[];
   price: { min: number; max: number };
@@ -93,6 +95,7 @@ interface ProductsState {
   };
   selectedSendItems: SelectableItem[];
   selectedReceiveItems: SelectableItem[];
+  mobileCartTab: MobileCartTab;
 }
 
 // Actions
@@ -114,6 +117,7 @@ interface ProductsActions {
   addSendItem: (item: InventoryItem) => void;
   addReceiveItem: (item: InventoryItem) => void;
   resetFilters: () => void;
+  setMobileCartTab: (tab: MobileCartTab) => void;
 }
 
 // Define calculateMaxPrice outside the store creation to be reusable
@@ -140,6 +144,7 @@ export const useProductsStore = create<ProductsState & ProductsActions>((set) =>
   receiveHighestPrice: 100, // Initial default
   selectedSendItems: [],
   selectedReceiveItems: [],
+  mobileCartTab: 'you-offer',
   filters: {
     send: {
       ...DEFAULT_FILTER,
@@ -367,4 +372,5 @@ export const useProductsStore = create<ProductsState & ProductsActions>((set) =>
         },
       },
     })),
+  setMobileCartTab: (tab) => set(() => ({ mobileCartTab: tab })),
 }));
