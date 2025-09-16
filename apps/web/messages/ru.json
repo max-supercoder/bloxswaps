@@ -188,11 +188,11 @@
         "YOU_RECEIVE": "Вы Получаете"
       },
       "CART_LIMIT_MODAL": {
-        "TITLE": "Cart limit reached",
-        "DESCRIPTION": "You can only keep four items in {sideLabel}. Choose one to replace or cancel the new selection.",
-        "INCOMING_ITEM_LABEL": "Incoming item",
-        "REPLACE_PROMPT": "Replace an existing item",
-        "REPLACE_BUTTON": "Replace item"
+        "TITLE": "Лимит корзины достигнут",
+        "DESCRIPTION": "В {sideLabel} можно сохранить только четыре элемента. Выберите один из них для замены или отмените новый выбор.",
+        "INCOMING_ITEM_LABEL": "Входящий предмет",
+        "REPLACE_PROMPT": "Заменить существующий элемент",
+        "REPLACE_BUTTON": "Заменить элемент"
       },
       "CART_MODAL": {
         "NO_ITEMS_SELECTED_MESSAGE": "Добавьте несколько предметов к своему предложению, чтобы начать торговлю!",

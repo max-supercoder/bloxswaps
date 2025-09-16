@@ -266,8 +266,8 @@ async function markAllAsTranslated(obj, targetLang, progressCallback) {
   const baseMessages = loadJson(defaultLocale);
   const locales = fs
     .readdirSync(localesDir)
-    .map((file) => path.basename(file, '.json'))
-    .filter((locale) => locale !== defaultLocale);
+    .map((file) => (file.endsWith('.json') ? path.basename(file, '.json') : null))
+    .filter((locale) => locale !== defaultLocale && locale !== null);
 
   console.log(`🚀 Starting translation process for ${locales.length} locales...`);
   console.log(`📊 Using enhanced fallback strategy with retries`);

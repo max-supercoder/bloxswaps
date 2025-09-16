@@ -188,11 +188,11 @@
         "YOU_RECEIVE": "Otrzymujesz"
       },
       "CART_LIMIT_MODAL": {
-        "TITLE": "Cart limit reached",
-        "DESCRIPTION": "You can only keep four items in {sideLabel}. Choose one to replace or cancel the new selection.",
-        "INCOMING_ITEM_LABEL": "Incoming item",
-        "REPLACE_PROMPT": "Replace an existing item",
-        "REPLACE_BUTTON": "Replace item"
+        "TITLE": "Osiągnięto limit koszyka",
+        "DESCRIPTION": "W {sideLabel} można zachować tylko cztery elementy. Wybierz jeden z nich, aby zastąpić lub anulować nowy wybór.",
+        "INCOMING_ITEM_LABEL": "Element przychodzący",
+        "REPLACE_PROMPT": "Zastąp istniejący element",
+        "REPLACE_BUTTON": "Wymień element"
       },
       "CART_MODAL": {
         "NO_ITEMS_SELECTED_MESSAGE": "Dodaj kilka przedmiotów do swojej oferty, aby rozpocząć handel!",
