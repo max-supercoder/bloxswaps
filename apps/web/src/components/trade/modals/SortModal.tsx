@@ -45,7 +45,7 @@ export default function SortModal({
               hideDivider={index === sortOptions.length - 1}
               Icon={option.icon || ArrowUpNarrowWideIcon}
               isSelected={option.id === selectedSortId}
-              title={option.label}
+              title={t(option.labelKey)}
               onPress={() => {
                 onSortChange(option);
                 onClose();

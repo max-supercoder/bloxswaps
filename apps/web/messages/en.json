@@ -127,7 +127,15 @@
                 }
             },
             "SEARCH_CARD": {
-                "PLACEHOLDER": "Search for your items..."
+                "PLACEHOLDER": "Search for your items...",
+                "SORT": {
+                    "PRICE_HIGH": "Price: High \u2192 Low",
+                    "PRICE_LOW": "Price: Low \u2192 High",
+                    "NAME_ASC": "Name: A \u2192 Z",
+                    "NAME_DESC": "Name: Z \u2192 A",
+                    "STOCK_HIGH": "Stock: High \u2192 Low",
+                    "STOCK_LOW": "Stock: Low \u2192 High"
+                }
             },
             "CANCEL": {
                 "TITLE": "Cancel Trade",
@@ -452,8 +460,8 @@
                 "SORT": "Sort"
             },
             "SORT": {
-                "MARKET_DESC": "Market Value: High \\u2192 Low",
-                "MARKET_ASC": "Market Value: Low \\u2192 High",
+                "MARKET_DESC": "Market Value: High \u2192 Low",
+                "MARKET_ASC": "Market Value: Low \u2192 High",
                 "NAME_ASC": "Name: A \u2192 Z",
                 "NAME_DESC": "Name: Z \u2192 A"
             },

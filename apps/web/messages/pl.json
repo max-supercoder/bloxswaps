@@ -127,7 +127,15 @@
         }
       },
       "SEARCH_CARD": {
-        "PLACEHOLDER": "Szukaj swoich przedmiotów..."
+        "PLACEHOLDER": "Szukaj swoich przedmiotów...",
+        "SORT": {
+          "PRICE_HIGH": "Cena: wysoka → niska",
+          "PRICE_LOW": "Cena: Niska → Wysoka",
+          "NAME_ASC": "Nazwa: A → Z",
+          "NAME_DESC": "Nazwa: Z → A",
+          "STOCK_HIGH": "Zapasy: Wysoki → Niski",
+          "STOCK_LOW": "Zapasy: Niskie → Wysokie"
+        }
       },
       "CANCEL": {
         "TITLE": "Anuluj Handel",
@@ -452,8 +460,8 @@
         "SORT": "Sortuj"
       },
       "SORT": {
-        "MARKET_DESC": "Wartość rynkowa: Wysoka \\u2192 Niska",
-        "MARKET_ASC": "Wartość rynkowa: Niska \\u2192 Wysoka",
+        "MARKET_DESC": "Wartość rynkowa: Wysoka → Niska",
+        "MARKET_ASC": "Wartość rynkowa: Niska → Wysoka",
         "NAME_ASC": "Nazwa: A → Z",
         "NAME_DESC": "Nazwa: Z → A"
       },
