@@ -1,55 +1,15 @@
 import { Button, Modal, ModalBody, ModalContent, ModalFooter, ModalHeader } from '@heroui/react';
 import CoinIcon from '@web/src/components/ui/icons/CoinIcon';
 import { SelectableItem, useCartStore } from '@web/src/stores/cart';
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useTranslations } from 'next-intl';
 import Image from 'next/image';
+import { useCallback, useEffect, useState } from 'react';
 
 type CartSide = 'send' | 'receive';
-
-const getSideLabel = (side: CartSide): string => {
-  return side === 'send' ? 'Your Offer' : 'You Receive';
-};
 
 const getItemPrice = (item: SelectableItem, side: CartSide): number => {
   const price = side === 'send' ? item.currentPrices?.buyPrice : item.currentPrices?.sellPrice;
   return Number(price ?? 0);
-};
-
-const RenderItemPreview = ({ item, side }: { item: SelectableItem; side: CartSide }) => {
-  const price = useMemo(() => getItemPrice(item, side), [item, side]);
-  return (
-    <div className="flex items-center gap-3">
-      <div className="w-14 h-14 rounded-md overflow-hidden bg-[#141823] flex items-center justify-center">
-        {item.image ? (
-          <Image
-            alt={item.displayName || 'Item'}
-            className="object-cover"
-            height={64}
-            src={item.image}
-            width={64}
-          />
-        ) : (
-          <span className="text-white/70 text-lg font-semibold">
-            {item.displayName?.charAt(0) || '?'}
-          </span>
-        )}
-      </div>
-      <div className="flex-1 min-w-0">
-        <p className="text-sm font-semibold text-white truncate">
-          {item.displayName || 'Unnamed item'}
-        </p>
-        <div className="flex items-center gap-3 text-xs text-gray-400 mt-0.5">
-          {item.rarity && (
-            <span className="uppercase tracking-wide">{item.chroma ? 'CHROMA' : item.rarity}</span>
-          )}
-          <span className="flex items-center gap-1 text-white">
-            <CoinIcon className="w-4 h-4" />
-            {price.toLocaleString()}
-          </span>
-        </div>
-      </div>
-    </div>
-  );
 };
 
 const CartReplacementModal = () => {
@@ -58,6 +18,11 @@ const CartReplacementModal = () => {
   const selectedReceiveItems = useCartStore((state) => state.selectedReceiveItems);
   const replaceItem = useCartStore((state) => state.replaceItem);
   const closeReplacementPrompt = useCartStore((state) => state.closeReplacementPrompt);
+
+  const tCartLimit = useTranslations('PAGES.TRADE.CART_LIMIT_MODAL');
+  const tCommon = useTranslations('COMMON');
+  const tTradeCommon = useTranslations('PAGES.TRADE.COMMON');
+  const tViewTrade = useTranslations('PAGES.TRADE.VIEW_TRADE');
 
   const [selectedItemId, setSelectedItemId] = useState<string | null>(null);
 
@@ -84,6 +49,51 @@ const CartReplacementModal = () => {
     return null;
   }
 
+  const sideLabel = side === 'send' ? tTradeCommon('YOUR_OFFER') : tTradeCommon('YOU_RECEIVE');
+  const description = tCartLimit('DESCRIPTION', { sideLabel });
+  const incomingLabel = tCartLimit('INCOMING_ITEM_LABEL');
+  const replacePromptLabel = tCartLimit('REPLACE_PROMPT');
+  const replaceButtonLabel = tCartLimit('REPLACE_BUTTON');
+
+  const renderItemPreview = (item: SelectableItem, priceSide: CartSide) => {
+    const price = getItemPrice(item, priceSide);
+    return (
+      <div className="flex items-center gap-3">
+        <div className="flex h-14 w-14 items-center justify-center rounded-md bg-[#141823]">
+          {item.image ? (
+            <Image
+              alt={item.displayName || 'Item'}
+              className="object-cover"
+              height={64}
+              src={item.image}
+              width={64}
+            />
+          ) : (
+            <span className="text-lg font-semibold text-white/70">
+              {item.displayName?.charAt(0) || '?'}
+            </span>
+          )}
+        </div>
+        <div className="min-w-0 flex-1">
+          <p className="truncate text-sm font-semibold text-white">
+            {item.displayName || tViewTrade('UNNAMED_ITEM')}
+          </p>
+          <div className="mt-0.5 flex items-center gap-3 text-xs text-gray-400">
+            {item.rarity && (
+              <span className="uppercase tracking-wide">
+                {item.chroma ? 'CHROMA' : item.rarity}
+              </span>
+            )}
+            <span className="flex items-center gap-1 text-white">
+              <CoinIcon className="h-4 w-4" />
+              {price.toLocaleString()}
+            </span>
+          </div>
+        </div>
+      </div>
+    );
+  };
+
   return (
     <Modal
       backdrop="opaque"
@@ -96,25 +106,22 @@ const CartReplacementModal = () => {
         }
       }}
     >
-      <ModalContent className="bg-[#0C0E15] border border-[#1E2435] text-white">
+      <ModalContent className="border border-[#1E2435] bg-[#0C0E15] text-white">
         <ModalHeader className="flex flex-col items-start gap-1">
-          <p className="text-lg font-semibold">Cart limit reached</p>
-          <p className="text-xs text-gray-400">
-            You can only keep four items in {getSideLabel(side)}. Choose one to replace or cancel
-            the new selection.
-          </p>
+          <p className="text-lg font-semibold">{tCartLimit('TITLE')}</p>
+          <p className="text-xs text-gray-400">{description}</p>
         </ModalHeader>
         <ModalBody className="space-y-4">
           <div>
-            <p className="text-xs text-gray-400 mb-2 uppercase tracking-wide">Incoming item</p>
+            <p className="mb-2 text-xs uppercase tracking-wide text-gray-400">{incomingLabel}</p>
             <div className="rounded-lg border border-[#1E2435] bg-[#101523] p-3">
-              <RenderItemPreview item={newItem} side={side} />
+              {renderItemPreview(newItem, side)}
             </div>
           </div>
 
           <div>
-            <p className="text-xs text-gray-400 mb-2 uppercase tracking-wide">
-              Replace an existing item
+            <p className="mb-2 text-xs uppercase tracking-wide text-gray-400">
+              {replacePromptLabel}
             </p>
             <div className="space-y-2">
               {items.map((item) => {
@@ -131,7 +138,7 @@ const CartReplacementModal = () => {
                     onClick={() => setSelectedItemId(item.id)}
                   >
                     <div className="flex items-center justify-between gap-3">
-                      <RenderItemPreview item={item} side={side} />
+                      {renderItemPreview(item, side)}
                       {item.selectedQuantity > 1 && (
                         <span className="text-xs font-medium text-gray-400">
                           x{item.selectedQuantity}
@@ -146,14 +153,14 @@ const CartReplacementModal = () => {
         </ModalBody>
         <ModalFooter className="flex justify-end gap-2">
           <Button className="bg-transparent text-gray-300" variant="flat" onPress={handleClose}>
-            Cancel
+            {tCommon('CANCEL')}
           </Button>
           <Button
             className="bg-btn-grad text-white"
             isDisabled={!selectedItemId}
             onPress={handleReplace}
           >
-            Replace item
+            {replaceButtonLabel}
           </Button>
         </ModalFooter>
       </ModalContent>
