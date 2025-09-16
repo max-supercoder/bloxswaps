@@ -94,7 +94,7 @@
         "RESET_FILTERS": "Filter zurücksetzen",
         "REMOVE": "Entfernen",
         "CART": "Warenkorb",
-        "IMPORT_INVENTORY": "Inventar importieren{break, select, true {<br/>} other {}}",
+        "IMPORT_INVENTORY": "Inventar{break, select, true {<br/>} other {}} importieren",
         "OVERSTOCK": "Überbestand",
         "CLEAR_CART": "Warenkorb leeren",
         "NET_ITEMS_VALUE": "{abbreviated, select, true {Netto:} other {Netto-Wert der Artikel}}",
