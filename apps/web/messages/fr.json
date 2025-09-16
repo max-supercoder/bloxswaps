@@ -452,8 +452,8 @@
         "SORT": "Trier"
       },
       "SORT": {
-        "MARKET_DESC": "Valeur du marché : Haute \\u2192 Basse",
-        "MARKET_ASC": "Valeur du marché : Faible \\u2192 Élevée",
+        "MARKET_DESC": "Valeur du marché : Haute \u2192 Basse",
+        "MARKET_ASC": "Valeur du marché : Faible \u2192 Élevée",
         "NAME_ASC": "Nom : A → Z",
         "NAME_DESC": "Nom : Z → A"
       },

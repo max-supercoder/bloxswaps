@@ -452,8 +452,8 @@
         "SORT": "Sort"
       },
       "SORT": {
-        "MARKET_DESC": "Marktwert: Hoch \\u2192 Niedrig",
-        "MARKET_ASC": "Marktwert: Niedrig \\u2192 Hoch",
+        "MARKET_DESC": "Marktwert: Hoch \u2192 Niedrig",
+        "MARKET_ASC": "Marktwert: Niedrig \u2192 Hoch",
         "NAME_ASC": "Name: A → Z",
         "NAME_DESC": "Name: Z → A"
       },

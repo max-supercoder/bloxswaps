@@ -452,8 +452,8 @@
         "SORT": "Sortuj"
       },
       "SORT": {
-        "MARKET_DESC": "Wartość rynkowa: Wysoka \\u2192 Niska",
-        "MARKET_ASC": "Wartość rynkowa: Niska \\u2192 Wysoka",
+        "MARKET_DESC": "Wartość rynkowa: Wysoka \u2192 Niska",
+        "MARKET_ASC": "Wartość rynkowa: Niska \u2192 Wysoka",
         "NAME_ASC": "Nazwa: A → Z",
         "NAME_DESC": "Nazwa: Z → A"
       },
