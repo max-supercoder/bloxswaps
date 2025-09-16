@@ -187,6 +187,13 @@
         "YOUR_OFFER": "Votre Offre",
         "YOU_RECEIVE": "Vous Recevez"
       },
+      "CART_LIMIT_MODAL": {
+        "TITLE": "Limite du panier atteinte",
+        "DESCRIPTION": "Vous ne pouvez conserver que quatre éléments dans {sideLabel}. Choisissez un élément à remplacer ou annulez la nouvelle sélection.",
+        "INCOMING_ITEM_LABEL": "Poste entrant",
+        "REPLACE_PROMPT": "Remplacer un article existant",
+        "REPLACE_BUTTON": "Remplacer l'article"
+      },
       "CART_MODAL": {
         "NO_ITEMS_SELECTED_MESSAGE": "Ajoutez quelques articles à votre offre pour commencer à échanger !",
         "CHOOSE_ITEMS_MESSAGE": "Choisissez les articles que vous souhaitez recevoir de notre part !"

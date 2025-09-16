@@ -12,6 +12,7 @@ import { useFilteredItems } from '@web/src/hooks/useFilteredItems';
 import { InventoryViewMode } from '@web/src/hooks/useSendInventorySync';
 import { useAuthStore } from '@web/src/stores/auth';
 import { useInventoryStore } from '@web/src/stores/inventory';
+import { useProductFiltersStore } from '@web/src/stores/productFilters';
 import { useProductsStore } from '@web/src/stores/products';
 import { useTranslations } from 'next-intl';
 import Image from 'next/image';
@@ -165,7 +166,7 @@ const TradeView = React.memo(function TradeView({
   // Select the raw source inventories and filters
   const storeSiteInventory = useProductsStore((state) => state.allSendItems);
   const storeUserInventory = useInventoryStore((state) => state.userInventory);
-  const { filters } = useProductsStore();
+  const filters = useProductFiltersStore((state) => state.filters);
   const { sendTradeActiveTab } = useInventoryStore();
 
   // Determine the correct source data based on the active tab

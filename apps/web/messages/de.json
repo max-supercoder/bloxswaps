@@ -187,6 +187,13 @@
         "YOUR_OFFER": "Ihr Angebot",
         "YOU_RECEIVE": "Sie Erhalten"
       },
+      "CART_LIMIT_MODAL": {
+        "TITLE": "Warenkorb-Limit erreicht",
+        "DESCRIPTION": "Sie können nur vier Elemente in {sideLabel} behalten. Wählen Sie einen aus, um ihn zu ersetzen, oder heben Sie die neue Auswahl auf.",
+        "INCOMING_ITEM_LABEL": "Eingehender Artikel",
+        "REPLACE_PROMPT": "Ersetzen eines vorhandenen Artikels",
+        "REPLACE_BUTTON": "Artikel ersetzen"
+      },
       "CART_MODAL": {
         "NO_ITEMS_SELECTED_MESSAGE": "Fügen Sie Ihrem Angebot einige Artikel hinzu, um den Handel zu beginnen!",
         "CHOOSE_ITEMS_MESSAGE": "Wählen Sie die Artikel, die Sie von uns erhalten möchten!"

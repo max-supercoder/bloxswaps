@@ -187,6 +187,13 @@
         "YOUR_OFFER": "Tu Oferta",
         "YOU_RECEIVE": "Recibes"
       },
+      "CART_LIMIT_MODAL": {
+        "TITLE": "Límite de carrito alcanzado",
+        "DESCRIPTION": "Sólo puede mantener cuatro elementos en {sideLabel}. Elija uno para reemplazarlo o cancele la nueva selección.",
+        "INCOMING_ITEM_LABEL": "Entrada",
+        "REPLACE_PROMPT": "Sustituir un artículo existente",
+        "REPLACE_BUTTON": "Sustituir artículo"
+      },
       "CART_MODAL": {
         "NO_ITEMS_SELECTED_MESSAGE": "Añade algunos artículos a tu oferta para empezar a comerciar.",
         "CHOOSE_ITEMS_MESSAGE": "Elija los artículos que desea recibir de nosotros."

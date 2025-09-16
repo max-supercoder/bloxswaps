@@ -1,6 +1,6 @@
 import { Button, Modal, ModalContent } from '@heroui/react';
 import SortModalItem from '@web/src/components/trade/modals/SortModalItem';
-import { SortOption } from '@web/src/stores/products';
+import { SortOption } from '@web/src/stores/productFilters';
 import { ArrowUpNarrowWideIcon } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 

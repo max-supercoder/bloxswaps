@@ -1,7 +1,7 @@
 import { Button, Divider, Modal, ModalContent } from '@heroui/react';
 import PriceSelector from '@web/src/components/trade/filters/PriceSelector';
 import RarityFilters from '@web/src/components/trade/filters/RarityFilters';
-import { DEFAULT_SORT_OPTION, useProductsStore } from '@web/src/stores/products';
+import { DEFAULT_SORT_OPTION, useProductFiltersStore } from '@web/src/stores/productFilters';
 import { XIcon } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useMemo } from 'react';
@@ -14,7 +14,7 @@ interface Props {
 
 export default function MobileFilter({ isDrawerOpened, onClose, isRight = false }: Props) {
   const t = useTranslations();
-  const { setFilters, receiveHighestPrice, sendHighestPrice } = useProductsStore();
+  const { setFilters, receiveHighestPrice, sendHighestPrice } = useProductFiltersStore();
 
   const highestPrice = useMemo(() => {
     return isRight ? receiveHighestPrice : sendHighestPrice;
@@ -23,7 +23,7 @@ export default function MobileFilter({ isDrawerOpened, onClose, isRight = false 
   // we have a custom handler for mobile because we need to preserve the non-reset side
   const handleResetFilters = () => {
     // Get current filters to preserve the non-reset side
-    const currentFilters = useProductsStore.getState().filters;
+    const currentFilters = useProductFiltersStore.getState().filters;
 
     if (isRight) {
       // Only reset receive filters

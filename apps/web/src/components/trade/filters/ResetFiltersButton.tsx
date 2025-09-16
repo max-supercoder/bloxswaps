@@ -1,10 +1,10 @@
 import { Button } from '@heroui/react';
-import { useProductsStore } from '@web/src/stores/products';
+import { useProductFiltersStore } from '@web/src/stores/productFilters';
 import { RefreshCcw } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 
 const ResetFiltersButton = () => {
-  const { resetFilters } = useProductsStore();
+  const { resetFilters } = useProductFiltersStore();
   const t = useTranslations();
 
   return (

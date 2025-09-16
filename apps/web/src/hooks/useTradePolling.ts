@@ -3,6 +3,7 @@ import { getItems } from '../app/actions';
 import { apiService } from '../lib/api';
 import { useInventoryStore } from '../stores/inventory';
 import { useProductsStore } from '../stores/products';
+import { useCartStore } from '../stores/cart';
 import { useTradeStore } from '../stores/trade';
 import { useFetchUserInventory } from './useInventory';
 import { useUserBalance } from './useUserBalance';
@@ -20,8 +21,8 @@ type ToastType = 'success' | 'foreground' | 'danger' | 'warning';
 export const useTradePolling = () => {
   const pollingIntervalRef = useRef<NodeJS.Timeout | null>(null);
   const { setUserInventory } = useInventoryStore();
-  const { clearSelectedSendItems, clearSelectedReceiveItems, setAllReceiveItems, setAllItems } =
-    useProductsStore();
+  const { setAllReceiveItems, setAllItems } = useProductsStore();
+  const { clearSelectedSendItems, clearSelectedReceiveItems } = useCartStore();
   const { fetchUserInventory } = useFetchUserInventory(); // Renamed for clarity
   const { activeTrade, setActiveTrade, setActiveBot } = useTradeStore();
 

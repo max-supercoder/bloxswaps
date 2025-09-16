@@ -1,5 +1,5 @@
 import { InventoryItem } from '@web/src/@types/api.responses';
-import { SortOption } from '@web/src/stores/products';
+import { SortOption } from '@web/src/stores/productFilters';
 import { ItemRarity } from '@web/src/utils/constants';
 import Decimal from 'decimal.js';
 import { useMemo } from 'react';
