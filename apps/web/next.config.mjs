@@ -82,6 +82,7 @@ const config = withPlugins(
         { source: '/api/healthz', destination: '/api/health' },
         { source: '/health', destination: '/api/health' },
         { source: '/ping', destination: '/api/health' },
+        { source: '/prices', destination: '/values' },
       ];
     },
     async headers() {

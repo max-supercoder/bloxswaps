@@ -19,6 +19,6 @@ export const routing = defineRouting({
     '/privacy-policy': '/privacy-policy',
     '/refund-policy': '/refund-policy',
     '/affiliate': '/affiliate',
-    '/prices': '/prices',
+    '/values': '/values',
   },
 });

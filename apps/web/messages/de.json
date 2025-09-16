@@ -442,9 +442,9 @@
         "BACK_TO_BLOG_LINK": "Zurück zu Blog"
       }
     },
-    "PRICES": {
-      "TITLE": "Preisblatt",
-      "SUBTITLE": "Live-Preise, Verfügbarkeit und Marktwerte für alle Artikel.",
+    "VALUE_SHEET": {
+      "TITLE": "Wertblatt",
+      "SUBTITLE": "Live-Werte, Verfügbarkeit und Marktübersicht für alle Artikel.",
       "FILTERS": {
         "SEARCH_PLACEHOLDER": "Suche nach Namen...",
         "RARITY": "Rarität",
@@ -452,8 +452,8 @@
         "SORT": "Sort"
       },
       "SORT": {
-        "MARKET_DESC": "Marktpreis: Hoch → Niedrig",
-        "MARKET_ASC": "Marktpreis: Niedrig → Hoch",
+        "MARKET_DESC": "Marktwert: Hoch \\u2192 Niedrig",
+        "MARKET_ASC": "Marktwert: Niedrig \\u2192 Hoch",
         "NAME_ASC": "Name: A → Z",
         "NAME_DESC": "Name: Z → A"
       },
@@ -462,7 +462,7 @@
         "COL_NAME": "Name",
         "COL_TYPE": "Typ",
         "COL_RARITY": "Rarität",
-        "COL_MARKET": "Markt",
+        "COL_MARKET": "Marktwert",
         "EMPTY": "Keine Artikel zum Anzeigen.",
         "CHROMA": "CHROMA"
       }

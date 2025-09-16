@@ -285,7 +285,7 @@
         "Q10": "Jak działa BloxSwaps?",
         "A10": "BloxSwaps umożliwia natychmiastową wymianę posiadanych przedmiotów z MM2 na wymarzone przedmioty z naszego OGROMNEGO magazynu na miejscu. Po prostu wybierz swoje przedmioty z Murder Mystery 2, przejrzyj dostępne zasoby i zainicjuj wymianę. Proces jest łatwy, bezpieczny i natychmiastowy!",
         "Q11": "Czy za handel pobierana jest opłata?",
-        "A11": "BloxSwaps działa jak zwykły handlarz MM2, co oznacza, że kupuje i sprzedaje przedmioty. Opłaty różnią się w zależności od przedmiotu, biorąc pod uwagę podaż i popyt. Ceny na Bloxswaps są ostateczne i natychmiastowe, zapewniając oszczędność czasu i uczciwe doświadczenie handlowe! Niewielkie opłaty pokrywają koszty operacyjne, które pomagają utrzymać bezpieczeństwo i wydajność platformy.",
+        "A11": "BloxSwaps działa jak zwykły handlarz MM2, co oznacza, że kupuje i sprzedaje przedmioty. Opłaty różnią się w zależności od przedmiotu, biorąc pod uwagę podaż i popyt. Warto?ci na Bloxswaps są ostateczne i natychmiastowe, zapewniając oszczędność czasu i uczciwe doświadczenie handlowe! Niewielkie opłaty pokrywają koszty operacyjne, które pomagają utrzymać bezpieczeństwo i wydajność platformy.",
         "Q12": "Jakimi przedmiotami mogę handlować na BloxSwaps?",
         "A12": "BloxSwaps umożliwia wymianę każdego przedmiotu z Murder Mystery 2, od commonów po ulubione boskie przedmioty! BloxSwaps ma tysiące przedmiotów w magazynie, dzięki czemu każdy może znaleźć swój wymarzony przedmiot!",
         "Q13": "Dlaczego moje przedmioty znajdują się w Overstock?",
@@ -442,9 +442,9 @@
         "BACK_TO_BLOG_LINK": "Powrót do bloga"
       }
     },
-    "PRICES": {
-      "TITLE": "Arkusz cenowy",
-      "SUBTITLE": "Ceny na żywo, dostępność i wartości rynkowe wszystkich produktów.",
+    "VALUE_SHEET": {
+      "TITLE": "Arkusz wartości",
+      "SUBTITLE": "Aktualne wartości, dostępność i informacje rynkowe dla wszystkich produktów.",
       "FILTERS": {
         "SEARCH_PLACEHOLDER": "Szukaj według nazwy...",
         "RARITY": "Rzadkość",
@@ -452,8 +452,8 @@
         "SORT": "Sortuj"
       },
       "SORT": {
-        "MARKET_DESC": "Cena rynkowa: wysoka → niska",
-        "MARKET_ASC": "Cena rynkowa: Niska → Wysoka",
+        "MARKET_DESC": "Wartość rynkowa: Wysoka \\u2192 Niska",
+        "MARKET_ASC": "Wartość rynkowa: Niska \\u2192 Wysoka",
         "NAME_ASC": "Nazwa: A → Z",
         "NAME_DESC": "Nazwa: Z → A"
       },
@@ -462,7 +462,7 @@
         "COL_NAME": "Nazwa",
         "COL_TYPE": "Typ",
         "COL_RARITY": "Rzadkość",
-        "COL_MARKET": "Rynek",
+        "COL_MARKET": "Wartość rynkowa",
         "EMPTY": "Brak elementów do wyświetlenia.",
         "CHROMA": "CHROMA"
       }

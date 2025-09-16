@@ -442,9 +442,9 @@
         "BACK_TO_BLOG_LINK": "Volver al blog"
       }
     },
-    "PRICES": {
-      "TITLE": "Precios",
-      "SUBTITLE": "Precios en directo, disponibilidad y valores de mercado de todos los artículos.",
+    "VALUE_SHEET": {
+      "TITLE": "Hoja de valores",
+      "SUBTITLE": "Valores en tiempo real, disponibilidad y perspectivas de mercado para todos los artículos.",
       "FILTERS": {
         "SEARCH_PLACEHOLDER": "Buscar por nombre...",
         "RARITY": "Rareza",
@@ -452,8 +452,8 @@
         "SORT": "Ordenar"
       },
       "SORT": {
-        "MARKET_DESC": "Precio de mercado: Alto → Bajo",
-        "MARKET_ASC": "Precio de mercado: Bajo → Alto",
+        "MARKET_DESC": "Valor de mercado: Alto \\u2192 Bajo",
+        "MARKET_ASC": "Valor de mercado: Bajo \\u2192 Alto",
         "NAME_ASC": "Nombre: A → Z",
         "NAME_DESC": "Nombre: Z → A"
       },
@@ -462,7 +462,7 @@
         "COL_NAME": "Nombre",
         "COL_TYPE": "Tipo",
         "COL_RARITY": "Rareza",
-        "COL_MARKET": "Mercado",
+        "COL_MARKET": "Valor de mercado",
         "EMPTY": "No hay artículos para mostrar.",
         "CHROMA": "CROMA"
       }

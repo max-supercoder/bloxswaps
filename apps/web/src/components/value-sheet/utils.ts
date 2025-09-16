@@ -3,7 +3,7 @@
 import { ItemRarity } from '@web/src/utils/constants';
 import Decimal from 'decimal.js';
 
-export function formatPrice(value: any) {
+export function formatValue(value: any) {
   try {
     const n = new Decimal(value || 0);
     if (n.isNaN()) return '-';

@@ -51,10 +51,10 @@ export const Header = (
     },
     {
       kind: 'link',
-      name: t('PAGES.PRICES.TITLE'),
-      path: '/prices',
+      name: t('PAGES.VALUE_SHEET.TITLE'),
+      path: '/values',
       icon: <Coins className="h-4 w-4" />,
-      isActive: isPathActive('prices'),
+      isActive: isPathActive('values'),
       perms: 0,
     },
   ];
