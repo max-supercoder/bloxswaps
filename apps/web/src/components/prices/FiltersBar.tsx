@@ -3,6 +3,15 @@
 import { Input, Select, SelectItem } from '@heroui/react';
 import { useTranslations } from 'next-intl';
 
+import type { Key } from 'react';
+
+const formatEnumLabel = (value: string) =>
+  value
+    .toLowerCase()
+    .split(/[_\s]+/)
+    .filter(Boolean)
+    .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
+    .join(' ');
 export type SortKey = 'name' | 'market';
 export type SortDir = 'asc' | 'desc';
 
@@ -11,12 +20,12 @@ type Props = {
   types: string[];
   rarities: string[];
   selectedType: string | null;
-  selectedRarity: string | null;
+  selectedRarities: string[];
   sort: SortKey;
   dir: SortDir;
   onQueryChange: (q: string) => void;
   onTypeChange: (t: string | null) => void;
-  onRarityChange: (r: string | null) => void;
+  onRarityChange: (r: string[]) => void;
   onSortChange: (s: SortKey) => void;
   onDirChange: (d: SortDir) => void;
 };
@@ -27,7 +36,7 @@ export default function FiltersBar(props: Props) {
     types,
     rarities,
     selectedType,
-    selectedRarity,
+    selectedRarities,
     sort,
     dir,
     onQueryChange,
@@ -38,6 +47,21 @@ export default function FiltersBar(props: Props) {
   } = props;
 
   const t = useTranslations('PAGES.PRICES');
+
+  const handleRaritySelectionChange = (keys: 'all' | Set<Key>) => {
+    if (keys === 'all') {
+      onRarityChange([...rarities]);
+      return;
+    }
+
+    const normalized = new Set(Array.from(keys, (key) => String(key)));
+    const values = rarities.filter((r) => normalized.has(r));
+    onRarityChange(values);
+  };
+
+  const handleRarityRemove = (value: string) => {
+    onRarityChange(selectedRarities.filter((r) => r !== value));
+  };
 
   return (
     <div className="flex items-end flex-wrap gap-3">
@@ -59,22 +83,26 @@ export default function FiltersBar(props: Props) {
 
       <Select
         aria-label={t('FILTERS.RARITY')}
-        className="w-full sm:w-40"
+        isClearable
+        className="w-full sm:w-52"
         classNames={{
           trigger:
-            'h-10 rounded-md bg-[#191D29B3] border border-[#FFFFFF14] data-[hover=true]:border-[#FFFFFF26] data-[focus-visible=true]:ring-0 data-[focus=true]:border-[#ea384d80] text-white',
+            'min-h-10 rounded-md bg-[#191D29B3] border border-[#FFFFFF14] data-[hover=true]:border-[#FFFFFF26] data-[focus-visible=true]:ring-0 data-[focus=true]:border-[#ea384d80] text-white max-w-50',
           value: 'text-white',
           listbox: 'text-white',
           popoverContent: 'bg-[#0B0F17] border border-[#FFFFFF12]',
         }}
+        fullWidth
         placeholder={t('FILTERS.RARITY')}
-        selectedKeys={selectedRarity ? [selectedRarity] : []}
-        selectionMode="single"
+        selectedKeys={selectedRarities ? new Set(selectedRarities) : new Set()}
+        selectionMode="multiple"
         variant="bordered"
-        onChange={(e) => onRarityChange(e.target.value || null)}
+        onSelectionChange={handleRaritySelectionChange}
       >
         {rarities.map((r) => (
-          <SelectItem key={r}>{r}</SelectItem>
+          <SelectItem key={r} textValue={formatEnumLabel(r)}>
+            {formatEnumLabel(r)}
+          </SelectItem>
         ))}
       </Select>
 
