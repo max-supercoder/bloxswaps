@@ -1,7 +1,7 @@
 import { ITEM_ENDPOINT_DETAILS } from '@api/src/constants/endpoints.constants';
 import { PRICE_RANGES } from '@api/src/constants/price.constants';
 import { ItemRarity } from '@bloxswaps/database';
-import { Injectable } from '@nestjs/common';
+import { Injectable, Logger } from '@nestjs/common';
 import { Cron, CronExpression } from '@nestjs/schedule';
 import * as cheerio from 'cheerio';
 import Decimal from 'decimal.js';
@@ -10,6 +10,8 @@ import { ScrapedPrice } from './interfaces/price.interface';
 
 @Injectable()
 export class ScraperService {
+  private readonly logger = new Logger(ScraperService.name);
+
   constructor(private prisma: PrismaService) {}
 
   /**
@@ -63,6 +65,15 @@ export class ScraperService {
                 const match = $(el)
                   .text()
                   .match(/(\d{4})/);
+                return match ? Number(match[1]) : undefined;
+              },
+            },
+            demand: {
+              selector: '.itembody',
+              value: (el) => {
+                const match = $(el)
+                  .text()
+                  .match(/Demand - (\d)/);
                 return match ? Number(match[1]) : undefined;
               },
             },
@@ -128,7 +139,7 @@ export class ScraperService {
    */
   private async updateFromScrapedPrice(scrapedPrice: ScrapedPrice) {
     if (!scrapedPrice.marketPrice || !scrapedPrice.displayName) {
-      console.log(`Could not scrape price for: ${scrapedPrice.displayName}`);
+      this.logger.log(`Could not scrape price for: ${scrapedPrice.displayName}`);
       return;
     }
 
@@ -143,19 +154,24 @@ export class ScraperService {
         (!mostRecentPrices ||
           !mostRecentPrices.marketPrice.equals(newPrices.marketPrice) ||
           !mostRecentPrices.buyPrice.equals(newPrices.buyPrice) ||
-          !mostRecentPrices.sellPrice.equals(newPrices.sellPrice))
+          !mostRecentPrices.sellPrice.equals(newPrices.sellPrice) ||
+          mostRecentPrices.demand != scrapedPrice.demand)
       ) {
-        console.log(
+        this.logger.log(
           `Updating price for ${JSON.stringify(scrapedPrice)}: Old - ${JSON.stringify(mostRecentPrices)}, New - ${JSON.stringify(newPrices)}`
         );
         await this.prisma.price.create({
-          data: { itemDetails: { connect: { id: matchingItemDetails.id } }, ...newPrices },
+          data: {
+            itemDetails: { connect: { id: matchingItemDetails.id } },
+            demand: scrapedPrice.demand,
+            ...newPrices,
+          },
         });
       } else {
-        console.log(`Price unchanged for: ${JSON.stringify(scrapedPrice)}.`);
+        this.logger.log(`Price unchanged for: ${JSON.stringify(scrapedPrice)}.`);
       }
     } catch (error) {
-      console.log(error);
+      this.logger.warn(error);
     }
   }
 
