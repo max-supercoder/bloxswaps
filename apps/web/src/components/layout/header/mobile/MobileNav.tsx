@@ -69,7 +69,7 @@ export default function MobileNav({ onDrawerClose, hasAppliedCode }: Props) {
             {navigationItems.map((item: NavigationItem, index: number) => (
               <>
                 <motion.div
-                  key={`nav-${item.kind === 'link' ? item.path : ''}`}
+                  key={`nav-${item.kind === 'link' ? item.path : item.name}-${index}`}
                   animate={{ opacity: 1, y: 0 }}
                   className="w-full"
                   exit={{ opacity: 0, y: 10 }}
