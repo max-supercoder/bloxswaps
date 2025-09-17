@@ -15,7 +15,7 @@ export type TradeWithItemDetails = {
 
 const incrementUserBalance = async (robloxUsername: string, siteBalanceIncrement: number) => {
   try {
-    const { data } = await api.post<UserBalanceResponseDto>('/user/increment-balance', {
+    const { data } = await api.post<UserBalanceResponseDto>('/admin/user/increment-balance', {
       robloxUsername,
       siteBalanceIncrement,
     });
@@ -25,8 +25,40 @@ const incrementUserBalance = async (robloxUsername: string, siteBalanceIncrement
   }
 };
 
+const banUser = async (robloxUsername: string, reason?: string) => {
+  try {
+    await api.post('/admin/user/ban', {
+      robloxUsername,
+      reason,
+    });
+  } catch (error) {
+    throw handleError(error, 'Failed to ban user');
+  }
+};
+
+const unbanUser = async (robloxUsername: string) => {
+  try {
+    await api.post('/admin/user/unban', {
+      robloxUsername,
+    });
+  } catch (error) {
+    throw handleError(error, 'Failed to unban user');
+  }
+};
+
+const rescrapePrices = async () => {
+  try {
+    await api.post('/admin/prices/rescrape');
+  } catch (error) {
+    throw handleError(error, 'Failed to rescrape prices');
+  }
+};
+
 export const admin = {
   incrementUserBalance,
+  banUser,
+  unbanUser,
+  rescrapePrices,
   //   fetchRecentTrades,
   //   fetchUserTrades,
   //   findUser,

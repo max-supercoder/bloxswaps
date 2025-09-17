@@ -59,10 +59,12 @@ function AdminContent() {
         onFetchRecentTrades: operations.fetchRecentTrades,
         onFetchUserTrades: operations.fetchUserTrades,
         onAdjustBalance: operations.adjustBalance,
+        onBanUser: operations.banUser,
+        onUnbanUser: operations.unbanUser,
+        onRescrapePrices: operations.rescrapePrices,
         onToggleTrading: operations.toggleTrading,
         onRestartBot: operations.restartBot,
         onNavigateToUserTab: operations.navigateToUserTab,
-        onNavigateToTradeTab: operations.navigateToTradeTab,
         onUserSelection: operations.handleUserSelection,
       }}
       tabHandlers={{

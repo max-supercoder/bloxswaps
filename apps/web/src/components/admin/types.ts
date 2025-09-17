@@ -23,6 +23,7 @@ export enum UserTab {
 
 export enum SystemTab {
   BOT = 'bot-management',
+  PRICES = 'price-management',
 }
 
 // Import and re-export TradeWithItemDetails from admin API
@@ -38,6 +39,9 @@ export interface LoadingState {
   subtractBalance: boolean;
   toggleTrading: boolean;
   restartBot: boolean;
+  banUser: boolean;
+  unbanUser: boolean;
+  rescrapePrices: boolean;
 }
 
 // Navigation item interface
@@ -125,6 +129,9 @@ export interface AdminApiService {
   adjustBalance: (robloxUsername: string, amount: number) => Promise<void>;
   toggleTrading: (enabled: boolean) => Promise<void>;
   restartBot: () => Promise<void>;
+  banUser: (robloxUsername: string, reason?: string) => Promise<void>;
+  unbanUser: (robloxUsername: string) => Promise<void>;
+  rescrapePrices: () => Promise<void>;
 }
 
 // Error types

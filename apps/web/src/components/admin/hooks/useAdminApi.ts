@@ -163,6 +163,54 @@ export const useAdminApi = ({ setIsLoading, setError }: UseAdminApiProps): UseAd
       [withLoading]
     ),
 
+    banUser: useCallback(
+      async (robloxUsername: string, reason?: string): Promise<void> => {
+        if (!robloxUsername.trim()) {
+          addToast({
+            title: 'Error',
+            description: ERROR_MESSAGES.INVALID_USERNAME,
+            color: 'danger',
+          });
+          return;
+        }
+
+        await withLoading(
+          'banUser',
+          () => adminApiService.banUser(robloxUsername, reason),
+          SUCCESS_MESSAGES.USER_BANNED(robloxUsername)
+        );
+      },
+      [withLoading]
+    ),
+
+    unbanUser: useCallback(
+      async (robloxUsername: string): Promise<void> => {
+        if (!robloxUsername.trim()) {
+          addToast({
+            title: 'Error',
+            description: ERROR_MESSAGES.INVALID_USERNAME,
+            color: 'danger',
+          });
+          return;
+        }
+
+        await withLoading(
+          'unbanUser',
+          () => adminApiService.unbanUser(robloxUsername),
+          SUCCESS_MESSAGES.USER_UNBANNED(robloxUsername)
+        );
+      },
+      [withLoading]
+    ),
+
+    rescrapePrices: useCallback(async (): Promise<void> => {
+      await withLoading(
+        'rescrapePrices',
+        () => adminApiService.rescrapePrices(),
+        SUCCESS_MESSAGES.PRICES_SCRAPE_STARTED
+      );
+    }, [withLoading]),
+
     toggleTrading: useCallback(
       async (enabled: boolean): Promise<void> => {
         const successMessage = enabled

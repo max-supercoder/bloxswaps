@@ -1,4 +1,4 @@
-import { User as UserType } from '@bloxswaps/database';
+﻿import { User as UserType } from '@bloxswaps/database';
 import { apiService } from '@web/src/lib/api';
 import { ApiError } from '@web/src/lib/api/instance';
 import { AdminApiService, AdminError, TradeWithItemDetails } from '../types';
@@ -28,18 +28,16 @@ const convertApiError = (error: any, operation: string): AdminApiError => {
     });
   }
 
-  if (error.message) {
+  if (error?.message) {
     return new AdminApiError('NETWORK_ERROR', error.message, error);
   }
 
   return new AdminApiError('UNKNOWN_ERROR', `Failed to ${operation}`, error);
 };
 
-// Mock data removed - only using real balance operations now
-
 /**
  * Admin API service implementation
- * Currently focused on balance management only - other operations disabled until backend is ready
+ * Currently only balance & moderation/system operations are wired to the backend
  */
 export const createAdminApiService = (): AdminApiService => {
   return {
@@ -64,19 +62,53 @@ export const createAdminApiService = (): AdminApiService => {
       return null;
     },
 
-    // ACTIVE: This is the only currently implemented backend operation
     async adjustBalance(robloxUsername: string, amount: number): Promise<void> {
       if (!robloxUsername.trim()) {
         throw new AdminApiError('INVALID_INPUT', 'Username is required');
       }
       if (isNaN(amount)) {
-        throw new AdminApiError('INVALID_INPUT', 'Amount must be a positive number');
+        throw new AdminApiError('INVALID_INPUT', 'Amount must be a number');
+      }
+      if (amount === 0) {
+        throw new AdminApiError('INVALID_INPUT', 'Amount must be non-zero');
       }
 
       try {
         await apiService.admin.incrementUserBalance(robloxUsername, amount);
       } catch (error: any) {
         throw convertApiError(error, 'adjust balance');
+      }
+    },
+
+    async banUser(robloxUsername: string, reason?: string): Promise<void> {
+      if (!robloxUsername.trim()) {
+        throw new AdminApiError('INVALID_INPUT', 'Username is required');
+      }
+
+      try {
+        await apiService.admin.banUser(robloxUsername, reason);
+      } catch (error: any) {
+        throw convertApiError(error, 'ban user');
+      }
+    },
+
+    async unbanUser(robloxUsername: string): Promise<void> {
+      if (!robloxUsername.trim()) {
+        throw new AdminApiError('INVALID_INPUT', 'Username is required');
+      }
+
+      try {
+        await apiService.admin.unbanUser(robloxUsername);
+      } catch (error: any) {
+        throw convertApiError(error, 'unban user');
+      }
+    },
+
+    async rescrapePrices(): Promise<void> {
+      try {
+        await apiService.admin.rescrapePrices();
+      } catch (error: any) {
+        throw convertApiError(error, 'rescrape prices');
       }
     },
 

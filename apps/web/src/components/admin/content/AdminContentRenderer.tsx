@@ -1,10 +1,11 @@
-'use client';
+﻿'use client';
 
 import { AdminSearchResultRobloxUser } from '@web/src/types/admin';
 import { ReactNode } from 'react';
 import TabNavigation from '../TabNavigation';
 import { SYSTEM_TAB_ITEMS, TRADE_TAB_ITEMS, USER_TAB_ITEMS } from '../constants';
 import BotManagement from '../system/BotManagement';
+import PriceManagement from '../system/PriceManagement';
 import RecentTrades from '../trades/RecentTrades';
 import UserTrades from '../trades/UserTrades';
 import {
@@ -16,6 +17,7 @@ import {
   UserTab,
 } from '../types';
 import BalanceManagement from '../users/BalanceManagement';
+import UserActions from '../users/UserActions';
 import UserSearch from '../users/UserSearch';
 
 // Grouped prop interfaces for better organization
@@ -53,10 +55,12 @@ interface ApiOperations {
   onFetchRecentTrades: () => void;
   onFetchUserTrades: () => void;
   onAdjustBalance: (amount: number) => void;
+  onBanUser: (username?: string, reason?: string) => void;
+  onUnbanUser: (username?: string) => void;
+  onRescrapePrices: () => void;
   onToggleTrading: () => void;
   onRestartBot: () => void;
   onNavigateToUserTab: (tab: UserTab) => void;
-  onNavigateToTradeTab: (tab: TradeTab) => void;
   onUserSelection: (user: AdminSearchResultRobloxUser | null) => void;
 }
 
@@ -92,6 +96,9 @@ export default function AdminContentRenderer({
     onFetchRecentTrades,
     onFetchUserTrades,
     onAdjustBalance,
+    onBanUser,
+    onUnbanUser,
+    onRescrapePrices,
     onToggleTrading,
     onRestartBot,
     onNavigateToUserTab,
@@ -121,8 +128,10 @@ export default function AdminContentRenderer({
           selectedUser={selectedUser}
           setBalanceAmount={setBalanceAmount}
           onAdjustBalance={onAdjustBalance}
+          onBanUser={onBanUser}
           onFetchUserTrades={onFetchUserTrades}
           onNavigateToUserTab={onNavigateToUserTab}
+          onUnbanUser={onUnbanUser}
           onUserSelection={onUserSelection}
           onUserTabChange={onUserTabChange}
         />
@@ -134,6 +143,7 @@ export default function AdminContentRenderer({
           activeSystemTab={activeSystemTab}
           isLoading={isLoading}
           tradingEnabled={tradingEnabled}
+          onRescrapePrices={onRescrapePrices}
           onRestartBot={onRestartBot}
           onSystemTabChange={onSystemTabChange}
           onToggleTrading={onToggleTrading}
@@ -208,6 +218,8 @@ interface UsersContentProps {
   onUserTabChange: (tab: UserTab) => void;
   setBalanceAmount: (amount: string) => void;
   onAdjustBalance: (amount: number) => void;
+  onBanUser: (username?: string, reason?: string) => void;
+  onUnbanUser: (username?: string) => void;
   onNavigateToUserTab: (tab: UserTab) => void;
   onFetchUserTrades: () => void;
   onUserSelection: (user: AdminSearchResultRobloxUser | null) => void;
@@ -220,6 +232,8 @@ function UsersContent({
   isLoading,
   onUserTabChange,
   setBalanceAmount,
+  onBanUser,
+  onUnbanUser,
   onAdjustBalance,
   onNavigateToUserTab,
   onUserSelection,
@@ -267,14 +281,15 @@ function UsersContent({
         </div>
       )}
       {activeUserTab === UserTab.ACTIONS && (
-        <div className="text-center p-8">
-          <h3 className="text-lg font-bold">User Actions</h3>
-          <p className="text-gray-500">
-            {selectedUser
-              ? 'This feature is coming soon.'
-              : 'Please select a user to view their actions.'}
-          </p>
-        </div>
+        <UserActions
+          isLoading={{
+            banUser: isLoading.banUser,
+            unbanUser: isLoading.unbanUser,
+          }}
+          selectedUser={selectedUser}
+          onBanUser={onBanUser}
+          onUnbanUser={onUnbanUser}
+        />
       )}
     </>
   );
@@ -290,6 +305,7 @@ interface SystemContentProps {
   onSystemTabChange: (tab: SystemTab) => void;
   onToggleTrading: () => void;
   onRestartBot: () => void;
+  onRescrapePrices: () => void;
 }
 
 function SystemContent({
@@ -299,12 +315,13 @@ function SystemContent({
   onSystemTabChange,
   onToggleTrading,
   onRestartBot,
+  onRescrapePrices,
 }: SystemContentProps) {
   return (
     <>
       <TabNavigation
         ariaLabel="System options"
-        disabledKeys={SYSTEM_TAB_ITEMS.map((tab) => tab.key)}
+        disabledKeys={SYSTEM_TAB_ITEMS.filter((tab) => tab.disabled).map((tab) => tab.key)}
         selectedKey={activeSystemTab}
         tabs={SYSTEM_TAB_ITEMS}
         onSelectionChange={(key) => onSystemTabChange(key as SystemTab)}
@@ -320,6 +337,9 @@ function SystemContent({
           onRestartBot={onRestartBot}
           onToggleTrading={onToggleTrading}
         />
+      )}
+      {activeSystemTab === SystemTab.PRICES && (
+        <PriceManagement isLoading={isLoading.rescrapePrices} onRescrapePrices={onRescrapePrices} />
       )}
     </>
   );
