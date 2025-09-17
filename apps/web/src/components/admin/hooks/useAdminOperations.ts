@@ -1,5 +1,5 @@
 import { addToast } from '@heroui/react';
-import { RobloxUser } from '@web/src/lib/api/roblox';
+import { AdminSearchResultRobloxUser } from '@web/src/types/admin';
 import { useCallback } from 'react';
 import { useAdminContext } from '../providers/AdminProvider';
 import { MainTab, TradeTab, UserTab } from '../types';
@@ -47,13 +47,13 @@ export function useAdminOperations() {
   // User operations
   const adjustBalance = useCallback(
     async (amount: number) => {
-      if (!selectedUser?.name) return;
+      if (!selectedUser?.username) return;
 
       try {
-        await api.adjustBalance(selectedUser.name, amount);
+        await api.adjustBalance(selectedUser.username, amount);
         addToast({
           title: 'Success!',
-          description: `Successfully ${amount > 0 ? `added ${amount} to` : `subtracted ${amount} from`} ${selectedUser.name}'s balance.`,
+          description: `Successfully ${amount > 0 ? `added ${amount} to` : `subtracted ${amount} from`} ${selectedUser.username}'s balance.`,
           color: 'success',
         });
       } catch (err: any) {
@@ -96,7 +96,7 @@ export function useAdminOperations() {
   );
 
   const handleUserSelection = useCallback(
-    (user: RobloxUser | null) => {
+    (user: AdminSearchResultRobloxUser | null) => {
       setSelectedUser(user);
     },
     [setSelectedUser]

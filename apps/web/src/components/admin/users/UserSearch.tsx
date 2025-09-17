@@ -1,7 +1,7 @@
 'use client';
 
 import { Autocomplete, AutocompleteItem, Avatar, Card, CardBody } from '@heroui/react';
-import { RobloxUser, searchRobloxUsersEnhanced } from '@web/src/lib/api/roblox';
+import { AdminSearchResultRobloxUser } from '@web/src/types/admin';
 import { motion } from 'framer-motion';
 import { Search } from 'lucide-react';
 import { useState } from 'react';
@@ -9,8 +9,8 @@ import { useDebouncedCallback } from 'use-debounce';
 import UserChip from './UserChip';
 
 interface UserSearchProps {
-  selectedUser: RobloxUser | null;
-  onUserSelect: (user: RobloxUser) => void;
+  selectedUser: AdminSearchResultRobloxUser | null;
+  onUserSelect: (user: AdminSearchResultRobloxUser) => void;
   onUserRemove: () => void;
 }
 
@@ -58,7 +58,7 @@ const itemVariants = {
  * Displays selected user as a chip and provides actions for user management.
  */
 export default function UserSearch({ selectedUser, onUserSelect, onUserRemove }: UserSearchProps) {
-  const [searchResults, setSearchResults] = useState<RobloxUser[]>([]);
+  const [searchResults, setSearchResults] = useState<AdminSearchResultRobloxUser[]>([]);
   const [isSearching, setIsSearching] = useState(false);
 
   // Debounced search for Roblox users
@@ -70,8 +70,9 @@ export default function UserSearch({ selectedUser, onUserSelect, onUserRemove }:
 
     setIsSearching(true);
     try {
-      const results = await searchRobloxUsersEnhanced(query, 10);
-      setSearchResults(results);
+      const results = await fetch(`/api/roblox/identity?username=${encodeURIComponent(query)}`);
+      const data = await results.json();
+      setSearchResults([data]);
     } catch (error) {
       console.error('Search failed:', error);
       setSearchResults([]);
@@ -137,14 +138,14 @@ export default function UserSearch({ selectedUser, onUserSelect, onUserRemove }:
                 }}
                 isLoading={isSearching}
                 items={searchResults}
-                label="Search Roblox Users"
-                labelPlacement="outside"
                 placeholder="Start searching for a user..."
                 startContent={<Search className="text-[#EA384D] text-xl" />}
                 onInputChange={performRobloxSearch}
                 onSelectionChange={(key) => {
                   if (key) {
-                    const user = searchResults.find((u) => u.id.toString() === key.toString());
+                    const user = searchResults.find(
+                      (u) => `${u.id}-${u.username}` === key.toString()
+                    );
                     if (user) {
                       onUserSelect(user);
                     }
@@ -153,19 +154,19 @@ export default function UserSearch({ selectedUser, onUserSelect, onUserRemove }:
               >
                 {(item) => (
                   <AutocompleteItem
-                    key={item.id}
+                    key={`${item.id}-${item.username}`}
                     startContent={
                       <Avatar
-                        alt={item.name}
+                        alt={item.username}
                         className="w-8 h-8"
-                        src={item.avatarHeadShotUrl || '/images/roblox-placeholder.png'}
+                        src={item.avatarUrl || '/images/roblox-placeholder.png'}
                       />
                     }
-                    textValue={item.name}
+                    textValue={item.username}
                   >
                     <div className="flex flex-col">
-                      <span className="font-bold text-white">{item.name}</span>
-                      <span className="text-xs text-gray-400">@{item.displayName}</span>
+                      <span className="font-bold text-white">{item.displayName}</span>
+                      <span className="text-xs text-gray-400">@{item.username}</span>
                     </div>
                   </AutocompleteItem>
                 )}

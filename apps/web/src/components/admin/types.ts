@@ -1,5 +1,5 @@
 import { User as UserType } from '@bloxswaps/database';
-import { RobloxUser } from '@web/src/lib/api/roblox';
+import { AdminSearchResultRobloxUser } from '@web/src/types/admin';
 import { ReactNode } from 'react';
 
 // Tab types for main categories
@@ -66,7 +66,7 @@ export interface AdminState {
   // Data states
   recentTrades: TradeWithItemDetails[];
   userTrades: TradeWithItemDetails[];
-  selectedUser: RobloxUser | null;
+  selectedUser: AdminSearchResultRobloxUser | null;
 
   // Form states
   balanceAmount: string;
@@ -94,7 +94,7 @@ export interface AdminActions {
   // Data actions
   setRecentTrades: (trades: TradeWithItemDetails[]) => void;
   setUserTrades: (trades: TradeWithItemDetails[]) => void;
-  setSelectedUser: (user: RobloxUser | null) => void;
+  setSelectedUser: (user: AdminSearchResultRobloxUser | null) => void;
 
   // Form actions
   setBalanceAmount: (amount: string) => void;

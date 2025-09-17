@@ -1,6 +1,6 @@
 import { Button, Card, Divider, Input } from '@heroui/react';
 import { TradeWithItemDetails } from '@web/src/app/[locale]/admin/client';
-import { RobloxUser } from '@web/src/lib/api/roblox';
+import { AdminSearchResultRobloxUser } from '@web/src/types/admin';
 import { motion } from 'framer-motion';
 import { ArrowDownCircle, ArrowUpCircle, BarChart2, User } from 'lucide-react';
 
@@ -28,7 +28,7 @@ const itemVariants = {
 };
 
 interface UserTradesProps {
-  selectedUser: RobloxUser | null;
+  selectedUser: AdminSearchResultRobloxUser | null;
   trades: TradeWithItemDetails[];
   isLoading: boolean;
   onFetchTrades: () => void;
@@ -114,7 +114,7 @@ export default function UserTrades({
             <User className="text-accent mr-2" size={16} />
             <span className="text-gray-400 text-sm">
               Viewing trades for:{' '}
-              <span className="font-medium text-white">{selectedUser.name}</span>
+              <span className="font-medium text-white">{selectedUser.username}</span>
             </span>
           </div>
         )}

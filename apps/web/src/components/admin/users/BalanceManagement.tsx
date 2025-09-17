@@ -1,6 +1,6 @@
 import { Button, Card, Input } from '@heroui/react';
 import CoinIcon from '@web/src/components/ui/icons/CoinIcon';
-import { RobloxUser } from '@web/src/lib/api/roblox';
+import { AdminSearchResultRobloxUser } from '@web/src/types/admin';
 import { motion } from 'framer-motion';
 import { ArrowDownCircle, ArrowUpCircle, User, Wallet } from 'lucide-react';
 
@@ -16,7 +16,7 @@ const containerVariants = {
 };
 
 interface BalanceManagementProps {
-  selectedUser: RobloxUser | null;
+  selectedUser: AdminSearchResultRobloxUser | null;
   balanceAmount: string;
   setBalanceAmount: (amount: string) => void;
   isLoading: {
@@ -76,8 +76,6 @@ export default function BalanceManagement({
                   classNames={inputStyles}
                   color="default"
                   description="Enter the amount to add or subtract"
-                  label="Amount"
-                  labelPlacement="outside"
                   min="0"
                   placeholder="0.00"
                   startContent={<CoinIcon />}
