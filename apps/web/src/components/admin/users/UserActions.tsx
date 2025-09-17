@@ -70,26 +70,12 @@ export default function UserActions({
     input: [...inputStyles.input, 'resize-none', 'py-2'],
   };
 
-  if (!selectedUser) {
-    return (
-      <Card className="bg-gradient-to-br from-[#0A0A0B] to-[#1A1A1D]/20 border border-[#1A1A1D]/50 shadow-2xl shadow-black/25 py-12 flex flex-col items-center">
-        <div className="p-4 bg-gradient-to-r from-[#EA384D]/10 to-[#D31027]/10 rounded-full mb-4">
-          <UserIcon className="text-[#EA384D]" size={32} />
-        </div>
-        <h4 className="text-white font-medium mb-2">No User Selected</h4>
-        <p className="text-gray-400 text-sm max-w-sm text-center">
-          Select a user to manage moderation actions like bans and unbans.
-        </p>
-      </Card>
-    );
-  }
-
   const handleBan = () => {
-    onBanUser(selectedUser.username, reason.trim() || undefined);
+    onBanUser(selectedUser?.username, reason.trim() || undefined);
   };
 
   const handleUnban = () => {
-    onUnbanUser(selectedUser.username);
+    onUnbanUser(selectedUser?.username);
   };
 
   return (
@@ -111,48 +97,62 @@ export default function UserActions({
               </div>
             </div>
 
-            <div className="grid gap-4 md:grid-cols-2">
-              <Textarea
-                classNames={textareaStyles}
-                label="Ban Reason"
-                placeholder="Provide an optional reason for the ban"
-                value={reason}
-                onValueChange={setReason}
-              />
-              <div className="bg-[#060607] border border-[#1A1A1D]/40 rounded-md p-4 text-sm text-gray-300 space-y-2">
-                <div className="flex items-center gap-2 text-white font-semibold">
-                  <ShieldCheck className="text-[#EA384D]" size={16} />
-                  <span>Moderation Notes</span>
+            {selectedUser ? (
+              <>
+                <div className="grid gap-4 md:grid-cols-2">
+                  <Textarea
+                    classNames={textareaStyles}
+                    label="Ban Reason"
+                    placeholder="Provide an optional reason for the ban"
+                    value={reason}
+                    onValueChange={setReason}
+                  />
+                  <div className="bg-[#060607] border border-[#1A1A1D]/40 rounded-md p-4 text-sm text-gray-300 space-y-2">
+                    <div className="flex items-center gap-2 text-white font-semibold">
+                      <ShieldCheck className="text-[#EA384D]" size={16} />
+                      <span>Moderation Notes</span>
+                    </div>
+                    <p className="text-xs text-gray-400">
+                      Bans apply instantly and prevent the user from accessing trading features
+                      until they are unbanned.
+                    </p>
+                    <p className="text-xs text-gray-500">
+                      Reasons help the team keep track of enforcement history but are not required.
+                    </p>
+                  </div>
                 </div>
-                <p className="text-xs text-gray-400">
-                  Bans apply instantly and prevent the user from accessing trading features until
-                  they are unbanned.
-                </p>
-                <p className="text-xs text-gray-500">
-                  Reasons help the team keep track of enforcement history but are not required.
-                </p>
-              </div>
-            </div>
 
-            <div className="grid gap-4 md:grid-cols-2">
-              <Button
-                className="bg-gradient-to-r from-red-600 to-red-500 h-11 text-white font-medium border border-red-400/30 shadow-lg hover:shadow-red-600/30 transition-all"
-                isLoading={isLoading.banUser}
-                startContent={<Ban size={18} />}
-                onPress={handleBan}
-              >
-                Ban User
-              </Button>
-              <Button
-                className="bg-gradient-to-r from-emerald-600 to-emerald-500 h-11 text-white font-medium border border-emerald-400/30 shadow-lg hover:shadow-emerald-600/30 transition-all"
-                isLoading={isLoading.unbanUser}
-                startContent={<ShieldCheck size={18} />}
-                variant="shadow"
-                onPress={handleUnban}
-              >
-                Unban User
-              </Button>
-            </div>
+                <div className="grid gap-4 md:grid-cols-2">
+                  <Button
+                    className="bg-gradient-to-r from-red-600 to-red-500 h-11 text-white font-medium border border-red-400/30 shadow-lg hover:shadow-red-600/30 transition-all"
+                    isLoading={isLoading.banUser}
+                    startContent={<Ban size={18} />}
+                    onPress={handleBan}
+                  >
+                    Ban User
+                  </Button>
+                  <Button
+                    className="bg-gradient-to-r from-emerald-600 to-emerald-500 h-11 text-white font-medium border border-emerald-400/30 shadow-lg hover:shadow-emerald-600/30 transition-all"
+                    isLoading={isLoading.unbanUser}
+                    startContent={<ShieldCheck size={18} />}
+                    variant="shadow"
+                    onPress={handleUnban}
+                  >
+                    Unban User
+                  </Button>
+                </div>
+              </>
+            ) : (
+              <Card className="bg-gradient-to-br from-[#0A0A0B] to-[#1A1A1D]/20 border border-[#1A1A1D]/50 shadow-2xl shadow-black/25 py-12 flex flex-col items-center">
+                <div className="p-4 bg-gradient-to-r from-[#EA384D]/10 to-[#D31027]/10 rounded-full mb-4">
+                  <UserIcon className="text-[#EA384D]" size={32} />
+                </div>
+                <h4 className="text-white font-medium mb-2">No User Selected</h4>
+                <p className="text-gray-400 text-sm max-w-sm text-center">
+                  Select a user to manage moderation actions like bans and unbans.
+                </p>
+              </Card>
+            )}
           </div>
         </Card>
       </motion.div>
