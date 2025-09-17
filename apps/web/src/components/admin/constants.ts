@@ -1,4 +1,4 @@
-import { BarChart2, Settings, User } from 'lucide-react';
+﻿import { BarChart2, Settings, User } from 'lucide-react';
 import { createElement } from 'react';
 import { MainTab, NavigationItem, SystemTab, TabItem, TradeTab, UserTab } from './types';
 
@@ -19,7 +19,6 @@ export const MAIN_NAVIGATION_ITEMS: NavigationItem[] = [
     key: MainTab.SYSTEM,
     label: 'System',
     icon: createElement(Settings, { size: 20 }),
-    disabled: true,
   },
 ];
 
@@ -48,7 +47,6 @@ export const USER_TAB_ITEMS: TabItem[] = [
   {
     key: UserTab.ACTIONS,
     title: 'User Actions',
-    disabled: true,
   },
 ];
 
@@ -56,6 +54,11 @@ export const SYSTEM_TAB_ITEMS: TabItem[] = [
   {
     key: SystemTab.BOT,
     title: 'Bot Management',
+    disabled: true,
+  },
+  {
+    key: SystemTab.PRICES,
+    title: 'Price Management',
   },
 ];
 
@@ -81,7 +84,7 @@ export const DEFAULT_VALUES = {
   ACTIVE_MAIN_TAB: MainTab.USERS,
   ACTIVE_TRADE_TAB: TradeTab.RECENT,
   ACTIVE_USER_TAB: UserTab.BALANCE,
-  ACTIVE_SYSTEM_TAB: SystemTab.BOT,
+  ACTIVE_SYSTEM_TAB: SystemTab.PRICES,
   SIDEBAR_COLLAPSED: false,
   MOBILE_MENU_OPEN: false,
   TRADING_ENABLED: true,
@@ -134,6 +137,9 @@ export const ERROR_MESSAGES = {
   FETCH_USER_TRADES_FAILED: 'Failed to fetch user trades',
   API_ENDPOINT_NOT_FOUND: 'API endpoint not implemented yet',
   DEVELOPMENT_MODE_NOTICE: 'Using mock data in development mode',
+  BAN_USER_FAILED: 'Failed to ban user',
+  UNBAN_USER_FAILED: 'Failed to unban user',
+  RESCRAPE_PRICES_FAILED: 'Failed to rescrape prices',
 } as const;
 
 // Success messages
@@ -151,6 +157,9 @@ export const SUCCESS_MESSAGES = {
   TRADING_STATUS_MOCK: (status: string) => `Trading ${status} (simulated)`,
   BOT_RESTART_INITIATED: 'Bot restart initiated',
   BOT_RESTART_MOCK: 'Bot restart initiated (simulated)',
+  USER_BANNED: (username: string) => `${username} has been banned`,
+  USER_UNBANNED: (username: string) => `${username} has been unbanned`,
+  PRICES_SCRAPE_STARTED: 'Started price rescrape',
 } as const;
 
 // Validation rules
@@ -207,4 +216,7 @@ export const INITIAL_LOADING_STATE = {
   subtractBalance: false,
   toggleTrading: false,
   restartBot: false,
+  banUser: false,
+  unbanUser: false,
+  rescrapePrices: false,
 } as const;
