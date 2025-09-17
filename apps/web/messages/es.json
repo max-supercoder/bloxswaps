@@ -462,6 +462,8 @@
       "SORT": {
         "MARKET_DESC": "Valor de mercado: Alto → Bajo",
         "MARKET_ASC": "Valor de mercado: Bajo → Alto",
+        "DEMAND_DESC": "Demanda: Alta → Baja",
+        "DEMAND_ASC": "Demanda: Baja → Alta",
         "NAME_ASC": "Nombre: A → Z",
         "NAME_DESC": "Nombre: Z → A"
       },
@@ -470,6 +472,7 @@
         "COL_NAME": "Nombre",
         "COL_TYPE": "Tipo",
         "COL_RARITY": "Rareza",
+        "COL_DEMAND": "Demanda",
         "COL_MARKET": "Valor de mercado",
         "EMPTY": "No hay artículos para mostrar.",
         "CHROMA": "CROMA"

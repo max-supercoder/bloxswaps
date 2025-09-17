@@ -12,7 +12,7 @@ const formatEnumLabel = (value: string) =>
     .filter(Boolean)
     .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
     .join(' ');
-export type SortKey = 'name' | 'market';
+export type SortKey = 'name' | 'market' | 'demand';
 export type SortDir = 'asc' | 'desc';
 
 type Props = {
@@ -149,6 +149,8 @@ export default function FiltersBar(props: Props) {
       >
         <SelectItem key="market:desc">{t('SORT.MARKET_DESC')}</SelectItem>
         <SelectItem key="market:asc">{t('SORT.MARKET_ASC')}</SelectItem>
+        <SelectItem key="demand:desc">{t('SORT.DEMAND_DESC')}</SelectItem>
+        <SelectItem key="demand:asc">{t('SORT.DEMAND_ASC')}</SelectItem>
         <SelectItem key="name:asc">{t('SORT.NAME_ASC')}</SelectItem>
         <SelectItem key="name:desc">{t('SORT.NAME_DESC')}</SelectItem>
       </Select>
