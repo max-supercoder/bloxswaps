@@ -109,6 +109,79 @@ export const ANIMATION_CONFIG = {
   },
 } as const;
 
+// Shared animation variants
+export const ADMIN_ANIMATION_VARIANTS = {
+  container: {
+    hidden: { opacity: 0 },
+    show: {
+      opacity: 1,
+      transition: {
+        staggerChildren: 0.08,
+      },
+    },
+  },
+  containerWithDelay: {
+    hidden: { opacity: 0 },
+    show: {
+      opacity: 1,
+      transition: {
+        staggerChildren: 0.08,
+        delayChildren: 0.1,
+      },
+    },
+  },
+  cardLift: {
+    hidden: { opacity: 0, y: 16 },
+    show: {
+      opacity: 1,
+      y: 0,
+      transition: {
+        type: 'spring',
+        stiffness: 180,
+        damping: 20,
+      },
+    },
+  },
+  listItem: {
+    hidden: { opacity: 0, y: 20, scale: 0.95 },
+    show: {
+      opacity: 1,
+      y: 0,
+      scale: 1,
+      transition: {
+        type: 'spring',
+        stiffness: 300,
+        damping: 24,
+      },
+    },
+    exit: {
+      opacity: 0,
+      y: -10,
+      scale: 0.95,
+      transition: {
+        duration: 0.2,
+      },
+    },
+  },
+};
+
+// Shared input class name presets
+export const ADMIN_INPUT_CLASSNAMES = {
+  base: 'w-full',
+  label: 'text-white text-xs font-bold mb-1.5',
+  inputWrapper: [
+    'bg-[#060607]',
+    'border-[#1A1A1D]/50 border-1',
+    'data-[hover=true]:border-[#1A1A1D]/80',
+    'group-data-[focus=true]:border-accent/70',
+    'rounded-md',
+    'shadow-lg',
+    'shadow-black/10',
+  ],
+  input: ['text-white', 'placeholder:text-gray-500/70', 'border-none'],
+  description: 'text-xs text-gray-400 mt-1.5',
+  errorMessage: 'text-tiny text-danger mt-1',
+};
 // Responsive breakpoints
 export const BREAKPOINTS = {
   MOBILE: 768,

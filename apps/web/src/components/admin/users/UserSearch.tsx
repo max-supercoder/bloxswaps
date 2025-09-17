@@ -6,6 +6,7 @@ import { motion } from 'framer-motion';
 import { Search } from 'lucide-react';
 import { useState } from 'react';
 import { useDebouncedCallback } from 'use-debounce';
+import { ADMIN_ANIMATION_VARIANTS } from '../constants';
 import UserChip from './UserChip';
 
 interface UserSearchProps {
@@ -13,40 +14,6 @@ interface UserSearchProps {
   onUserSelect: (user: AdminSearchResultRobloxUser) => void;
   onUserRemove: () => void;
 }
-
-// Animation variants
-const containerVariants = {
-  hidden: { opacity: 0 },
-  show: {
-    opacity: 1,
-    transition: {
-      staggerChildren: 0.05,
-      delayChildren: 0.1,
-    },
-  },
-};
-
-const itemVariants = {
-  hidden: { opacity: 0, y: 20, scale: 0.95 },
-  show: {
-    opacity: 1,
-    y: 0,
-    scale: 1,
-    transition: {
-      type: 'spring',
-      stiffness: 300,
-      damping: 24,
-    },
-  },
-  exit: {
-    opacity: 0,
-    y: -10,
-    scale: 0.95,
-    transition: {
-      duration: 0.2,
-    },
-  },
-};
 
 /**
  * UserSearch Component
@@ -101,7 +68,12 @@ export default function UserSearch({ selectedUser, onUserSelect, onUserRemove }:
   };
 
   return (
-    <motion.div animate="show" className="space-y-6" initial="hidden" variants={containerVariants}>
+    <motion.div
+      animate="show"
+      className="space-y-6"
+      initial="hidden"
+      variants={ADMIN_ANIMATION_VARIANTS.containerWithDelay}
+    >
       {/* Search Interface */}
       <Card className="bg-gradient-to-br from-[#0A0A0B] to-[#1A1A1D]/20 border border-[#1A1A1D]/50 shadow-2xl shadow-black/25">
         <CardBody className="p-6">
@@ -120,7 +92,12 @@ export default function UserSearch({ selectedUser, onUserSelect, onUserRemove }:
           </div>
 
           {selectedUser ? (
-            <motion.div animate="show" exit="exit" initial="hidden" variants={itemVariants}>
+            <motion.div
+              animate="show"
+              exit="exit"
+              initial="hidden"
+              variants={ADMIN_ANIMATION_VARIANTS.listItem}
+            >
               <UserChip isRemovable size="lg" user={selectedUser} onRemove={onUserRemove} />
             </motion.div>
           ) : (
