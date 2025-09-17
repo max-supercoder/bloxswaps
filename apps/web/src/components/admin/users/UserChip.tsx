@@ -1,12 +1,12 @@
 'use client';
 
 import { Avatar, Chip } from '@heroui/react';
-import { RobloxUser } from '@web/src/lib/api/roblox';
+import { AdminSearchResultRobloxUser } from '@web/src/types/admin';
 import { motion } from 'framer-motion';
 import { User as UserIcon, X } from 'lucide-react';
 
 interface UserChipProps {
-  user: RobloxUser;
+  user: AdminSearchResultRobloxUser;
   onRemove?: () => void;
   isRemovable?: boolean;
   size?: 'sm' | 'md' | 'lg';
@@ -27,9 +27,9 @@ export default function UserChip({
   size = 'md',
   variant = 'flat',
 }: UserChipProps) {
-  const displayName = user.displayName || user.name;
-  const username = user.name;
-  const avatarUrl = user.avatarHeadShotUrl || '';
+  const displayName = user.displayName || user.username;
+  const username = user.username;
+  const avatarUrl = user.avatarUrl || '';
 
   const chipSizes = {
     sm: 'h-6 px-2 text-xs',

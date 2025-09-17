@@ -1,4 +1,4 @@
-import { RobloxUser } from '@web/src/lib/api/roblox';
+import { AdminSearchResultRobloxUser } from '@web/src/types/admin';
 import { useCallback, useMemo, useState } from 'react';
 import { DEFAULT_VALUES, INITIAL_LOADING_STATE, MAIN_NAVIGATION_ITEMS } from '../constants';
 import {
@@ -32,7 +32,7 @@ export const useAdminState = (): UseAdminStateReturn => {
   // Data states
   const [recentTrades, setRecentTrades] = useState<TradeWithItemDetails[]>([]);
   const [userTrades, setUserTrades] = useState<TradeWithItemDetails[]>([]);
-  const [selectedUser, setSelectedUser] = useState<RobloxUser | null>(null);
+  const [selectedUser, setSelectedUser] = useState<AdminSearchResultRobloxUser | null>(null);
 
   // Form states
   const [balanceAmount, setBalanceAmount] = useState<string>('');

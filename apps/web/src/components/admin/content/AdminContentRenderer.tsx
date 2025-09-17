@@ -1,6 +1,6 @@
 'use client';
 
-import { RobloxUser } from '@web/src/lib/api/roblox';
+import { AdminSearchResultRobloxUser } from '@web/src/types/admin';
 import { ReactNode } from 'react';
 import TabNavigation from '../TabNavigation';
 import { SYSTEM_TAB_ITEMS, TRADE_TAB_ITEMS, USER_TAB_ITEMS } from '../constants';
@@ -29,7 +29,7 @@ interface TabState {
 interface AdminData {
   recentTrades: TradeWithItemDetails[];
   userTrades: TradeWithItemDetails[];
-  selectedUser: RobloxUser | null;
+  selectedUser: AdminSearchResultRobloxUser | null;
 }
 
 interface FormState {
@@ -57,7 +57,7 @@ interface ApiOperations {
   onRestartBot: () => void;
   onNavigateToUserTab: (tab: UserTab) => void;
   onNavigateToTradeTab: (tab: TradeTab) => void;
-  onUserSelection: (user: RobloxUser | null) => void;
+  onUserSelection: (user: AdminSearchResultRobloxUser | null) => void;
 }
 
 interface AdminContentRendererProps {
@@ -152,7 +152,7 @@ interface TradesContentProps {
   activeTradeTab: TradeTab;
   recentTrades: TradeWithItemDetails[];
   userTrades: TradeWithItemDetails[];
-  selectedUser: RobloxUser | null;
+  selectedUser: AdminSearchResultRobloxUser | null;
   isLoading: LoadingState;
   onTradeTabChange: (tab: TradeTab) => void;
   onFetchRecentTrades: () => void;
@@ -202,7 +202,7 @@ function TradesContent({
  */
 interface UsersContentProps {
   activeUserTab: UserTab;
-  selectedUser: RobloxUser | null;
+  selectedUser: AdminSearchResultRobloxUser | null;
   balanceAmount: string;
   isLoading: LoadingState;
   onUserTabChange: (tab: UserTab) => void;
@@ -210,7 +210,7 @@ interface UsersContentProps {
   onAdjustBalance: (amount: number) => void;
   onNavigateToUserTab: (tab: UserTab) => void;
   onFetchUserTrades: () => void;
-  onUserSelection: (user: RobloxUser | null) => void;
+  onUserSelection: (user: AdminSearchResultRobloxUser | null) => void;
 }
 
 function UsersContent({
@@ -224,7 +224,7 @@ function UsersContent({
   onNavigateToUserTab,
   onUserSelection,
 }: UsersContentProps) {
-  const handleUserSelect = (user: RobloxUser | null) => {
+  const handleUserSelect = (user: AdminSearchResultRobloxUser | null) => {
     onUserSelection(user);
     if (user) {
       onNavigateToUserTab(UserTab.BALANCE);
