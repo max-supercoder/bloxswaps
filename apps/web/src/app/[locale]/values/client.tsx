@@ -50,6 +50,10 @@ export default function Client({ items }: Props) {
 
     const marketValue = (i: InventoryItem) =>
       new Decimal(i.currentPrices ? (i.currentPrices.marketPrice ?? 0) : 0);
+    const demandValue = (i: InventoryItem) => {
+      const value = i.currentPrices?.demand;
+      return typeof value === 'number' && !Number.isNaN(value) ? value : null;
+    };
 
     out = [...out].sort((a, b) => {
       switch (sort) {
@@ -57,6 +61,14 @@ export default function Client({ items }: Props) {
           return dir === 'asc'
             ? a.displayName.localeCompare(b.displayName)
             : b.displayName.localeCompare(a.displayName);
+        case 'demand': {
+          const aDemand = demandValue(a);
+          const bDemand = demandValue(b);
+          if (aDemand === null && bDemand === null) return 0;
+          if (aDemand === null) return 1;
+          if (bDemand === null) return -1;
+          return dir === 'asc' ? aDemand - bDemand : bDemand - aDemand;
+        }
         case 'market':
         default:
           return dir === 'asc'
