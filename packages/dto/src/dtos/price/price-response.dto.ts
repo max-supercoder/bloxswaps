@@ -14,4 +14,7 @@ export class PriceResponseDto {
   @Expose()
   @DecimalTransform()
   buyPrice: Decimal;
+
+  @Expose()
+  demand: number;
 }
