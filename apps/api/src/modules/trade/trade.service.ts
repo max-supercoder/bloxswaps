@@ -364,9 +364,28 @@ export class TradeService {
   }
 
   /**
+   * Get all past trades for a user.
+   */
+  async getUserPastTrades(userId: User['id']) {
+    try {
+      return await this.prisma.trade.findMany({
+        where: {
+          userId,
+          status: { not: TradeStatus.IN_PROGRESS },
+        },
+        include: {
+          items: true,
+        },
+      });
+    } catch (e) {
+      throw new BadRequestException('Could not get user trades');
+    }
+  }
+
+  /**
    * Get active trade for a given user
    */
-  async getActiveTrade(userId: User['id']) {
+  async getUserActiveTrade(userId: User['id']) {
     const trade = await this.prisma.trade.findFirst({
       where: {
         userId,
