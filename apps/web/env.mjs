@@ -10,6 +10,8 @@ export const env = createEnv({
     CONTENTFUL_PREVIEW_ACCESS_TOKEN: z.string(),
     CONTENTFUL_PREVIEW_SECRET: z.string(),
     REVALIDATE_SECRET: z.string(),
+    ROBLOX_PROXY_URL: z.string(),
+    ROBLOX_PROXY_KEY: z.string(),
   },
   client: {
     NEXT_PUBLIC_SITE_NAME: z.string(),
@@ -42,6 +44,8 @@ export const env = createEnv({
     CONTENTFUL_ENVIRONMENT: process.env.CONTENTFUL_ENVIRONMENT,
     CONTENTFUL_PREVIEW_ACCESS_TOKEN: process.env.CONTENTFUL_PREVIEW_ACCESS_TOKEN,
     CONTENTFUL_PREVIEW_SECRET: process.env.CONTENTFUL_PREVIEW_SECRET,
+    ROBLOX_PROXY_URL: process.env.ROBLOX_PROXY_URL,
+    ROBLOX_PROXY_KEY: process.env.ROBLOX_PROXY_KEY,
     REVALIDATE_SECRET: process.env.REVALIDATE_SECRET,
     NEXT_PUBLIC_CLARITY_PROJECT_ID: process.env.NEXT_PUBLIC_CLARITY_PROJECT_ID,
   },
