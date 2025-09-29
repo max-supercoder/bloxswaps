@@ -26,6 +26,7 @@ export const env = createEnv({
     NEXT_PUBLIC_API_BASE_URI: z.string().url(),
     NEXT_PUBLIC_GA_MEASUREMENT_ID: z.string().optional(),
     NEXT_PUBLIC_CLARITY_PROJECT_ID: z.string().optional(),
+    NEXT_PUBLIC_CRISP_WEBSITE_ID: z.string().optional(),
   },
   runtimeEnv: {
     NEXT_PUBLIC_SITE_NAME: process.env.NEXT_PUBLIC_SITE_NAME,
@@ -48,6 +49,7 @@ export const env = createEnv({
     ROBLOX_PROXY_KEY: process.env.ROBLOX_PROXY_KEY,
     REVALIDATE_SECRET: process.env.REVALIDATE_SECRET,
     NEXT_PUBLIC_CLARITY_PROJECT_ID: process.env.NEXT_PUBLIC_CLARITY_PROJECT_ID,
+    NEXT_PUBLIC_CRISP_WEBSITE_ID: process.env.NEXT_PUBLIC_CRISP_WEBSITE_ID,
   },
 });
 
