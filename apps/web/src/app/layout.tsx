@@ -4,7 +4,7 @@ import '@web/src/styles/globals.css';
 import { Metadata } from 'next';
 import { Rubik } from 'next/font/google';
 import { cookies } from 'next/headers';
-
+import LayoutClient from './layoutClient';
 // Define Rubik font at the module scope for optimal loading
 const rubik = Rubik({
   subsets: ['latin'],
@@ -56,7 +56,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         <meta content="#000000" name="theme-color" />
       </head>
       <body className="min-h-screen bg-black/90" dir="ltr">
-        {children}
+        <LayoutClient>{children}</LayoutClient>
       </body>
     </html>
   );

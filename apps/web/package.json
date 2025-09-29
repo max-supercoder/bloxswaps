@@ -39,6 +39,7 @@
     "axios": "^1.7.7",
     "contentful": "^10.12.2",
     "cookies-next": "^4.3.0",
+    "crisp-sdk-web": "^1.0.25",
     "dayjs": "^1.11.13",
     "decimal.js": "^10.5.0",
     "framer-motion": "^11.11.9",
