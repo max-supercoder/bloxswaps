@@ -132,9 +132,11 @@ async function clearBlocklist(botId: string): Promise<void> {
       break;
     } catch (error) {
       if (attempt === 3) {
-        throw new Error(`Failed to get blocked users after 3 attempts: ${error instanceof Error ? error.message : 'Unknown error'}`);
+        throw new Error(
+          `Failed to get blocked users after 3 attempts: ${error instanceof Error ? error.message : 'Unknown error'}`
+        );
       }
-      await new Promise(resolve => setTimeout(resolve, 1000 * attempt));
+      await new Promise((resolve) => setTimeout(resolve, 1000 * attempt));
     }
   }
 
@@ -149,7 +151,7 @@ async function clearBlocklist(botId: string): Promise<void> {
 
   for (let i = 0; i < blockedUserIds.length; i += BATCH_SIZE) {
     const batch = blockedUserIds.slice(i, i + BATCH_SIZE);
-    
+
     // Process batch in parallel
     const batchPromises = batch.map(async (userId) => {
       for (let attempt = 1; attempt <= 3; attempt++) {
@@ -165,28 +167,30 @@ async function clearBlocklist(botId: string): Promise<void> {
             );
             return { userId, success: false, error };
           }
-          await new Promise(resolve => setTimeout(resolve, 1000 * attempt));
+          await new Promise((resolve) => setTimeout(resolve, 1000 * attempt));
         }
       }
       return { userId, success: false };
     });
-    
+
     const batchResults = await Promise.all(batchPromises);
-    
-    batchResults.forEach(result => {
+
+    batchResults.forEach((result) => {
       if (result.success) {
         successCount++;
       } else {
         failureCount++;
       }
     });
-    
+
     if (i + BATCH_SIZE < blockedUserIds.length) {
-      await new Promise(resolve => setTimeout(resolve, 500));
+      await new Promise((resolve) => setTimeout(resolve, 500));
     }
   }
-  
-  console.log(`Blocklist cleared for bot ${botId}: ${successCount} unblocked, ${failureCount} failed`);
+
+  console.log(
+    `Blocklist cleared for bot ${botId}: ${successCount} unblocked, ${failureCount} failed`
+  );
 }
 
 /**
@@ -298,85 +302,6 @@ async function sendFriendRequest(botId: string, targetUserId: string): Promise<b
 }
 
 /**
- * Kick a player from the game
- * @param botId Bot ID to perform the kick operation
- * @param targetUserId User ID to kick from the game
- * @returns Boolean indicating if kick operation was successful
- */
-async function kickPlayer(botId: string, targetUserId: string): Promise<boolean> {
-  const result = await getServices().cookieManager.executeWithCookieRetry(botId, async (cookie) => {
-    const kickResult = await noblox.kickPlayer(Number(targetUserId), 'apis.roblox.com', {
-      session: cookie.cookie,
-    });
-    return kickResult;
-  });
-
-  // If result is null, it means the unblock part of the kick operation failed
-  if (result === null) {
-    console.log(
-      `Kick operation failed for user ${targetUserId} on bot ${botId} - unblock failed, initiating retry`
-    );
-
-    // Retry the unblock operation until it succeeds
-    let success: boolean | null = null;
-    let attempts = 0;
-    while (!success && attempts < 15) {
-      try {
-        success = await getServices().cookieManager.executeWithCookieRetry(
-          botId,
-          async (cookie) => {
-            const userId = Number(targetUserId);
-            const session = { session: cookie.cookie };
-            await noblox.unblock(userId, 'apis.roblox.com', session);
-            return true;
-          }
-        );
-
-        if (!success) {
-          attempts++;
-          // Add a small delay before retrying to avoid overwhelming the system
-          await new Promise((resolve) => setTimeout(resolve, 1000));
-        }
-      } catch (error) {
-        // if the error is a 400 error, that means the user is already unblocked
-
-        if (error instanceof Error && error.message.includes('400 4')) {
-          // other way of doing this using noblox.isBlocked
-          success = true;
-          break;
-        }
-
-        // check if the user is blocked
-        const isBlocked = await getServices().cookieManager.executeWithCookieRetry(
-          botId,
-          async (cookie) => {
-            const userId = Number(targetUserId);
-            const session = { session: cookie.cookie };
-            const isBlocked = await noblox.isBlocked(userId, 'apis.roblox.com', session);
-            return isBlocked;
-          }
-        );
-
-        // if the user is not blocked, that means the unblock operation has failed
-        if (!isBlocked) {
-          success = true;
-          break;
-        }
-
-        console.error(`Failed to unblock user ${targetUserId} on bot ${botId}:`, error);
-      }
-    }
-    console.log(`Successfully unblocked user ${targetUserId} on bot ${botId} after retry`);
-  }
-
-  console.log(
-    `Kicked user ${targetUserId} from bot ${botId}`,
-    result !== null ? 'SUCCESS' : 'FAILED_BUT_RECOVERED'
-  );
-  return result !== null;
-}
-
-/**
  * Get the thumbnail URLs for multiple assets
  * @param assetIds Array of Asset IDs to get thumbnails for
  * @returns Array of Thumbnail URLs in the same order as input assetIds
@@ -475,6 +400,5 @@ export {
   // Core functionality
   initializeSocials,
   // Game operations
-  sendFriendRequest
+  sendFriendRequest,
 };
-
