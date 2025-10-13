@@ -21,13 +21,13 @@ const wss = new WebSocketServer({
   path: '/bot',
   perMessageDeflate: {
     zlibDeflateOptions: {
-      level: 1  // Fastest compression
+      level: 1, // Fastest compression
     },
     clientNoContextTakeover: true,
     serverNoContextTakeover: true,
     threshold: 1024,
-    concurrencyLimit: 10
-  }
+    concurrencyLimit: 10,
+  },
 });
 
 // 3. Initialize WebSocket manager
@@ -46,8 +46,6 @@ noblox.configure({
     enabled: proxyConfig.enabled,
   },
 });
-
-noblox.setKickPlayerLogging(false);
 
 // 3. Initialize bot manager
 BotManager.init(activeBots);
@@ -72,11 +70,11 @@ server.listen(serverConfig.port);
 // 8. Handle graceful shutdown
 process.on('SIGTERM', () => {
   console.log('SIGTERM received, shutting down gracefully...');
-  
+
   // Stop services
   tradeTimeoutService.shutdown();
   taskManager.shutdown();
-  
+
   // Close server
   server.close(() => {
     console.log('Server closed');
@@ -86,11 +84,11 @@ process.on('SIGTERM', () => {
 
 process.on('SIGINT', () => {
   console.log('SIGINT received, shutting down gracefully...');
-  
+
   // Stop services
   tradeTimeoutService.shutdown();
   taskManager.shutdown();
-  
+
   // Close server
   server.close(() => {
     console.log('Server closed');
@@ -102,4 +100,3 @@ process.on('SIGINT', () => {
 app.get('/', (req, res) => {
   res.send('Server is running');
 });
-
