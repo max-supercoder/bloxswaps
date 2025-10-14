@@ -18,7 +18,7 @@ import {
   ServiceUnavailableException,
 } from '@nestjs/common';
 import { subSeconds } from 'date-fns';
-import { TRADE_VALIDITY_TIMEOUT } from 'src/constants/trade.constants';
+import { INVENTORY_VERIFY_THRESHOLD, TRADE_VALIDITY_TIMEOUT } from 'src/constants/trade.constants';
 import { PricedItemDetails, TradeMap, TradeMapEntry } from 'src/common/types/trade.types';
 import { UserService } from '../user/user.service';
 import { Decimal } from 'decimal.js';
@@ -259,6 +259,8 @@ export class TradeService {
     const giveItemsValue = this.getPositionValue(tradeMap.giveItems, 'buyPrice');
     // The items we give them, we give them at our sell price
     const receiveItemsValue = this.getPositionValue(tradeMap.receiveItems, 'sellPrice');
+    // Check that the user has imported their inventory if the receiveItemsValue requires this.
+    await this.checkInventoryImportQualification(receiveItemsValue, userId);
     // Positive if the items they give us are worth more than we give them, and vice versa
     const netTradeValue = giveItemsValue.minus(receiveItemsValue);
 
@@ -423,5 +425,16 @@ export class TradeService {
     } catch (e) {
       throw new InternalServerErrorException('No bots available to trade with');
     }
+  }
+
+  /**
+   * Require the user to import their inventory first in order to create a trade if it is greater than or equal to a given value.
+   */
+  private async checkInventoryImportQualification(receiveItemsValue: Decimal, userId: User['id']) {
+    if (
+      receiveItemsValue.greaterThanOrEqualTo(Decimal(INVENTORY_VERIFY_THRESHOLD)) &&
+      !(await this.userService.userHasImportedInventory(userId))
+    )
+      throw new BadRequestException('Import your inventory first to continue with this trade');
   }
 }
