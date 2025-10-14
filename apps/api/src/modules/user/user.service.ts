@@ -107,6 +107,12 @@ export class UserService {
     }
   }
 
+  async userHasImportedInventory(userId: User['id']) {
+    return !!(await this.prisma.inventoryRequest.findFirst({
+      where: { userId, completedAt: { not: null } },
+    }));
+  }
+
   async unbanUser(robloxUserName: User['robloxUsername']) {
     try {
       const user = await this.getUserByRobloxUsername(robloxUserName);
