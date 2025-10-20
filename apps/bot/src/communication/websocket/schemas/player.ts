@@ -19,4 +19,4 @@ export const PlayerLeftSchema = BaseMessageSchema.extend({
   playerId: z.number(),
 });
 
-export type PlayerLeftMessage = z.infer<typeof PlayerLeftSchema>; 
+export type PlayerLeftMessage = z.infer<typeof PlayerLeftSchema>;
