@@ -21,6 +21,7 @@ export type BotAction =
 	| "send_user_message"
 	| "get_user_inventory"
 	| "get_user_game_data"
+	| "update_item_details"
 
 -- Clean communication types
 type MessageId = string -- WebSocket message ID for async communication
@@ -248,6 +249,53 @@ local actionHandlers = {
 			action = "get_all_players",
 			players = players,
 		})
+	end,
+
+	update_item_details = function(messageId: string, data: any)
+		local success, weaponModule = pcall(function()
+			local module = ReplicatedStorage:FindFirstChild("Database")
+			if module and module:FindFirstChild("Sync") and module.Sync:FindFirstChild("Item") then
+				local itemModule = module.Sync.Item
+				if itemModule and itemModule:IsA("ModuleScript") then
+					return require(itemModule)
+				end
+			end
+			return nil
+		end)
+
+		local itemData = success and weaponModule or {}
+
+		local formattedItems = {}
+		local count = 0
+
+		for inGameName, itemInfo in pairs(itemData) do
+			local itemType = itemInfo and itemInfo.ItemType
+			if itemType == "Knife" or itemType == "Gun" then
+				local displayName = itemInfo.ItemName
+				local imageStr = tostring(itemInfo.Image)
+				local assetId = string.match(imageStr, "%d+$") or ""
+				local rarity = itemInfo.Rarity == "Classic" and "VINTAGE" or tostring(itemInfo.Rarity):upper()
+				local year = tonumber(itemInfo.Year)
+				local chroma = itemInfo.Chroma == true
+
+				formattedItems[inGameName] = {
+					displayName = displayName,
+					assetId = assetId,
+					rarity = rarity,
+					type = itemType,
+					year = year,
+					chroma = chroma,
+				}
+				count += 1
+			end
+		end
+
+		if next(formattedItems) ~= nil then
+			getgenv().WebSocketModule.sendWSMessage("update_item_details", { items = formattedItems })
+			sendResponse(messageId, true, { action = "update_item_details", itemCount = count })
+		else
+			sendResponse(messageId, false, { action = "update_item_details", itemCount = 0 }, "No items found")
+		end
 	end,
 }
 
