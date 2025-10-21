@@ -21,4 +21,4 @@ export const BotActionResponseSchema = BaseMessageSchema.extend({
   error: z.string().optional(),
 });
 
-export type BotActionResponseMessage = z.infer<typeof BotActionResponseSchema>; 
+export type BotActionResponseMessage = z.infer<typeof BotActionResponseSchema>;

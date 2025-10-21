@@ -17,10 +17,10 @@ export class SocketIOManager {
       cors: {
         origin: socketConfig.allowedOrigins,
         methods: ['GET', 'POST'],
-        credentials: true
+        credentials: true,
       },
       path: '/socket.io/',
-      transports: ['websocket', 'polling']
+      transports: ['websocket', 'polling'],
     });
 
     this.setupEventHandlers();
@@ -58,6 +58,7 @@ export class SocketIOManager {
     socket.on('syncBotInventory', inventoryHandlers.syncBotInventory);
     socket.on('syncAllBotInventories', inventoryHandlers.syncAllBotInventories);
     socket.on('syncAvailableQuantity', inventoryHandlers.syncAvailableQuantity);
+    socket.on('triggerItemDetailsSync', inventoryHandlers.triggerItemDetailsSync);
 
     // User inventory management
     socket.on('getUserInventory', inventoryHandlers.getUserInventory);

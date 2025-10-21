@@ -4,13 +4,14 @@ import { userService } from '../services/user.js';
 import { gameSessionManager } from './game-session-manager.js';
 import { EventContext, EventHandler } from './handlers/base-handler.js';
 import { OnConnectHandler } from './handlers/connection/index.js';
+import { UpdateItemDetailsHandler } from './handlers/inventory/update-item-details.js';
 import { PlayerJoinedHandler, PlayerLeftHandler } from './handlers/player/index.js';
 import {
   TradeAcceptRequestedHandler,
   TradeCancelledHandler,
   TradeCompletedHandler,
   TradeStartedHandler,
-  TradeUpdatedHandler
+  TradeUpdatedHandler,
 } from './handlers/trade/index.js';
 import { EventType, WebSocketMessage } from './schemas/index.js';
 
@@ -43,6 +44,9 @@ export class EventManager {
     this.registerHandler('player_joined', new PlayerJoinedHandler());
     this.registerHandler('player_left', new PlayerLeftHandler());
 
+    // Inventory events
+    this.registerHandler('update_item_details', new UpdateItemDetailsHandler());
+
     console.log(`[EVENT_MANAGER] Registered ${this.handlers.size} event handlers`);
   }
 
@@ -59,10 +63,13 @@ export class EventManager {
   async handleEvent(
     eventType: EventType,
     message: WebSocketMessage,
-    context: Omit<EventContext, 'tradeService' | 'inventoryService' | 'userService' | 'gameSessionManager'>
+    context: Omit<
+      EventContext,
+      'tradeService' | 'inventoryService' | 'userService' | 'gameSessionManager'
+    >
   ): Promise<boolean> {
     const handler = this.handlers.get(eventType);
-    
+
     if (!handler) {
       console.warn(`[EVENT_MANAGER] No handler found for event type: ${eventType}`);
       return false;
@@ -89,10 +96,9 @@ export class EventManager {
 
       // Handle the event
       await handler.handle(message, fullContext);
-      
+
       console.log(`[EVENT_MANAGER] Successfully handled ${eventType} event`);
       return true;
-
     } catch (error) {
       console.error(`[EVENT_MANAGER] Error handling ${eventType} event:`, error);
       return false;

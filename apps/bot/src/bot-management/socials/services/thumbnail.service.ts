@@ -4,10 +4,10 @@
  */
 
 import { DEFAULTS } from '../constants/index.js';
-import { HttpService } from '../utils/http.service.js';
+import { CacheManager } from '../utils/cache.manager.js';
 import { DatabaseService } from '../utils/database.service.js';
 import { ErrorService } from '../utils/error.service.js';
-import { CacheManager } from '../utils/cache.manager.js';
+import { HttpService } from '../utils/http.service.js';
 
 /**
  * Thumbnail cache configuration
@@ -59,7 +59,7 @@ export class ThumbnailService {
     useCache = true
   ): Promise<string | null> {
     const cacheKey = `${botId}-${size}`;
-    
+
     // Check cache first
     if (useCache) {
       const cached = this.avatarCache.get(cacheKey);
@@ -69,12 +69,12 @@ export class ThumbnailService {
     try {
       const thumbnailMap = await this.httpService.fetchUserAvatars([botId], size);
       const imageUrl = thumbnailMap.get(botId);
-      
+
       if (imageUrl) {
         this.avatarCache.set(cacheKey, imageUrl);
         return imageUrl;
       }
-      
+
       return null;
     } catch (error) {
       await this.errorService.logError(
@@ -121,10 +121,10 @@ export class ThumbnailService {
     if (uncachedBotIds.length > 0) {
       try {
         const thumbnailMap = await this.httpService.fetchUserAvatars(uncachedBotIds, size);
-        
+
         for (const [botId, imageUrl] of thumbnailMap.entries()) {
           results.set(botId, imageUrl);
-          
+
           // Cache the result
           const cacheKey = `${botId}-${size}`;
           this.avatarCache.set(cacheKey, imageUrl);
@@ -153,7 +153,7 @@ export class ThumbnailService {
   ): Promise<ThumbnailUpdateResult> {
     try {
       const imageUrl = await this.getBotAvatar(botId, size, false); // Force fresh fetch
-      
+
       if (!imageUrl) {
         return {
           botId,
@@ -163,7 +163,7 @@ export class ThumbnailService {
       }
 
       const success = await this.databaseService.updateBotImage(botId, imageUrl);
-      
+
       return {
         botId,
         success,
@@ -176,7 +176,7 @@ export class ThumbnailService {
         { operation: 'Update Bot Avatar', botId, size },
         'medium'
       );
-      
+
       return {
         botId,
         success: false,
@@ -200,10 +200,10 @@ export class ThumbnailService {
     try {
       // Fetch all avatars in batch
       const thumbnailMap = await this.getBotAvatarsBatch(botIds, size, false);
-      
+
       // Prepare database updates
       const updates: Array<{ botId: string; imageUrl: string }> = [];
-      
+
       for (const botId of botIds) {
         const imageUrl = thumbnailMap.get(botId);
         if (imageUrl) {
@@ -219,7 +219,7 @@ export class ThumbnailService {
 
       // Update database in batch
       const successCount = await this.databaseService.updateBotImagesBatch(updates);
-      
+
       // Create results for successful updates
       let successIndex = 0;
       for (const { botId, imageUrl } of updates) {
@@ -232,17 +232,16 @@ export class ThumbnailService {
         });
         if (success) successIndex++;
       }
-      
     } catch (error) {
       await this.errorService.logError(
         error,
         { operation: 'Update Bot Avatars Batch', botCount: botIds.length, size },
         'high'
       );
-      
+
       // Add error results for any remaining bots
       for (const botId of botIds) {
-        if (!results.some(r => r.botId === botId)) {
+        if (!results.some((r) => r.botId === botId)) {
           results.push({
             botId,
             success: false,
@@ -276,7 +275,7 @@ export class ThumbnailService {
       const assetId = assetIds[i];
       const cacheKey = `${assetId}-${size}`;
       assetIndexMap.set(assetId, i);
-      
+
       if (useCache) {
         const cached = this.assetCache.get(cacheKey);
         if (cached) {
@@ -289,16 +288,16 @@ export class ThumbnailService {
       }
     }
 
-    // Fetch uncached thumbnails
+    // Fetch uncached thumbnails (prefer Roblox API via HttpService; noblox is configured globally)
     if (uncachedAssetIds.length > 0) {
       try {
         const thumbnailMap = await this.httpService.fetchAssetThumbnails(uncachedAssetIds, size);
-        
+
         for (const [assetId, imageUrl] of thumbnailMap.entries()) {
           const index = assetIndexMap.get(assetId);
           if (index !== undefined) {
             results[index] = imageUrl;
-            
+
             // Cache the result
             const cacheKey = `${assetId}-${size}`;
             this.assetCache.set(cacheKey, imageUrl);

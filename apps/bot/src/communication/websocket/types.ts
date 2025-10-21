@@ -25,24 +25,26 @@ export interface EventHandler<T extends WebSocketMessage = WebSocketMessage> {
 // Updated handler registry with proper typing
 export interface HandlerRegistry {
   registerHandler: <T extends WebSocketMessage>(handler: EventHandler<T>) => void;
-  handleEvent: (eventType: string, message: WebSocketMessage, context: EventHandlerContext) => Promise<boolean>;
+  handleEvent: (
+    eventType: string,
+    message: WebSocketMessage,
+    context: EventHandlerContext
+  ) => Promise<boolean>;
   getRegisteredEvents: () => string[];
 }
 
-
 /**
  * Communication Types for Bot-API Communication
- * 
+ *
  * SIMPLE COMMUNICATION PATTERN:
  * - messageId: WebSocket async request/response tracking
- * 
+ *
  * Since there's no database tracking, we only need messageId for all async operations
  */
 
 // ============================================================================
 // CORE COMMUNICATION TYPES
 // ============================================================================
-
 
 // ============================================================================
 // MESSAGE STRUCTURES
@@ -98,9 +100,9 @@ export interface IncomingMessage extends BaseMessage {
 /**
  * Available bot actions
  */
-export type BotAction = 
+export type BotAction =
   | 'accept_trade'
-  | 'decline_trade' 
+  | 'decline_trade'
   | 'add_items_to_trade'
   | 'remove_items_from_trade'
   | 'update_trade'
@@ -108,7 +110,8 @@ export type BotAction =
   | 'complete_trade'
   | 'send_user_message'
   | 'get_user_inventory'
-  | 'get_user_game_data';
+  | 'get_user_game_data'
+  | 'update_item_details';
 
 /**
  * Bot action request structure
