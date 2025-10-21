@@ -11,9 +11,9 @@ export class TradeUpdatedHandler extends BaseEventHandler<TradeUpdatedMessage> {
     try {
       const { botId, userItems, gameData } = message;
 
-      this.log('info', `Trade updated`, { 
-        botId, 
-        userItemsCount: userItems?.length || 0 
+      this.log('info', `Trade updated`, {
+        botId,
+        userItemsCount: userItems?.length || 0,
       });
 
       const botState = context.gameSessionManager.getBotState(botId);
@@ -27,17 +27,16 @@ export class TradeUpdatedHandler extends BaseEventHandler<TradeUpdatedMessage> {
         ...botState.currentTrade,
         userItems: userItems || [],
         gameData,
-        lastInteractionTime: Date.now()
+        lastInteractionTime: Date.now(),
       };
 
       context.gameSessionManager.setBotTrade(botId, updatedTradeState);
 
-      this.log('info', `Trade state updated`, { 
+      this.log('info', `Trade state updated`, {
         tradeId: updatedTradeState.tradeId,
         botId,
-        userItemsCount: updatedTradeState.userItems.length
+        userItemsCount: updatedTradeState.userItems.length,
       });
-
     } catch (error) {
       await this.handleError(error, context);
     }

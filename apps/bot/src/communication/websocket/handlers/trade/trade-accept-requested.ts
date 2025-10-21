@@ -24,11 +24,11 @@ export class TradeAcceptRequestedHandler extends BaseEventHandler<TradeAcceptReq
       const tradeState = botState.currentTrade;
 
       // First, check if the trade is still active in the database
-      const dbTrade = await context.tradeService.getTradeById(tradeState.tradeId, true);
+      const dbTrade = await context.tradeService.getBotTradeById(tradeState.tradeId, true);
       if (!dbTrade) {
         this.log('warn', `Trade no longer active in database`, {
           botId,
-          tradeId: tradeState.tradeId
+          tradeId: tradeState.tradeId,
         });
 
         // Trade was cancelled/completed, decline it in game session
@@ -46,8 +46,8 @@ export class TradeAcceptRequestedHandler extends BaseEventHandler<TradeAcceptReq
       const expectedItems = tradeState.expectedItems;
       const userItems = tradeItems.receiveItems || [];
 
-      const hasAllItems = expectedItems.every(expectedItem => {
-        const userItem = userItems.find(item => item.name === expectedItem.name);
+      const hasAllItems = expectedItems.every((expectedItem) => {
+        const userItem = userItems.find((item) => item.name === expectedItem.name);
         return userItem && userItem.quantity >= expectedItem.quantity;
       });
 
@@ -56,7 +56,7 @@ export class TradeAcceptRequestedHandler extends BaseEventHandler<TradeAcceptReq
           botId,
           tradeId: tradeState.tradeId,
           expectedItems: expectedItems.length,
-          userItems: userItems.length
+          userItems: userItems.length,
         });
 
         await context.gameSessionManager.sendUserMessage(
@@ -70,8 +70,6 @@ export class TradeAcceptRequestedHandler extends BaseEventHandler<TradeAcceptReq
 
       // Accept the trade
       await context.gameSessionManager.acceptTrade(botId);
-
-
     } catch (error) {
       await this.handleError(error, context);
     }
@@ -81,7 +79,7 @@ export class TradeAcceptRequestedHandler extends BaseEventHandler<TradeAcceptReq
     if (!message.botId || !message.tradeItems) {
       this.log('warn', 'Missing required fields in trade accept request', {
         hasBotId: !!message.botId,
-        hasTradeItems: !!message.tradeItems
+        hasTradeItems: !!message.tradeItems,
       });
       return false;
     }

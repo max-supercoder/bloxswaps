@@ -1,4 +1,3 @@
-import { TradeStatus } from '@bloxswaps/database';
 import { ServiceFactory } from '../../../../bot-management/socials/utils/service.factory.js';
 import { MESSAGE_TYPES } from '../../../../constants/messaging.constants.js';
 import { RobloxBlockQueueService } from '../../../../services/roblox-block-queue.service.js';
@@ -33,21 +32,21 @@ export class TradeCancelledHandler extends BaseEventHandler<TradeCancelledMessag
       // Update trade status in database
       if (tradeState.tradeId) {
         await Promise.all([
-          context.tradeService.updateTradeStatus({
-            id: tradeState.tradeId,
-            status: TradeStatus.CANCELLED,
-          }),
+          // context.tradeService.updateTradeStatus({
+          //   id: tradeState.tradeId,
+          //   status: TradeStatus.CANCELLED,
+          // }),
           context.gameSessionManager.sendUserMessage(
             botId,
             MESSAGE_TYPES.TRADE_CANCELLED,
             tradeState.robloxUsername
-          )
+          ),
         ]);
 
-        this.log('info', `Trade declined and cancelled`, { 
+        this.log('info', `Trade declined and cancelled`, {
           tradeId: tradeState.tradeId,
           botId,
-          userId: tradeState.userId
+          userId: tradeState.userId,
         });
       }
 
@@ -91,7 +90,6 @@ export class TradeCancelledHandler extends BaseEventHandler<TradeCancelledMessag
         context.gameSessionManager.clearBotTrade(botId);
         this.log('info', `Trade state cleared after decline`, { botId });
       }, 5000);
-
     } catch (error) {
       await this.handleError(error, context);
     }
