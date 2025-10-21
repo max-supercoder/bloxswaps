@@ -4,14 +4,14 @@ import AnimatedNumber from '@web/src/components/ui/common/AnimatedNumber';
 import CoinIcon from '@web/src/components/ui/icons/CoinIcon';
 import { useTradeCalculations } from '@web/src/hooks/useTradeCalculations';
 import { useAuthStore } from '@web/src/stores/auth';
-import { SelectableItem, useProductsStore } from '@web/src/stores/products';
+import { MobileCartTab, SelectableItem, useCartStore } from '@web/src/stores/cart';
 import { useTradeStore } from '@web/src/stores/trade';
 import { getItemCardStylings } from '@web/src/utils/itemStyles';
 import Decimal from 'decimal.js';
 import { TrendingUp } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import Image from 'next/image';
-import React, { memo, useCallback, useMemo, useState } from 'react';
+import { memo, useCallback, useEffect, useMemo, useState } from 'react';
 import { FaBoxOpen, FaTrash } from 'react-icons/fa';
 import { PiHandTapDuotone } from 'react-icons/pi';
 
@@ -28,7 +28,7 @@ const EmptyState = memo(function EmptyState({ message }: { message: string }) {
       <div>
         <FaBoxOpen className="text-6xl text-gray-400" />
       </div>
-      <p className="text-white text-xl font-semibold leading-tight">{message}</p>
+      <p className="text-white text-xl font-semibold leading-tight text-center">{message}</p>
     </div>
   );
 });
@@ -47,7 +47,7 @@ const ItemGrid = memo(function ItemGrid({
     reduceReceiveItemQuantity,
     increaseSendItemQuantity,
     increaseReceiveItemQuantity,
-  } = useProductsStore();
+  } = useCartStore();
 
   const { activeTrade } = useTradeStore();
   const hasActiveTrade = !!activeTrade;
@@ -227,10 +227,9 @@ interface TabValueProps {
   title: string;
   value: Decimal;
   count: number;
-  color: string;
 }
 
-const TabValue = memo(function TabValue({ title, value, count, color }: TabValueProps) {
+const TabValue = memo(function TabValue({ title, value, count }: TabValueProps) {
   return (
     <div className="flex flex-col items-center">
       <div className="text-inherit">{title}</div>
@@ -269,6 +268,12 @@ const TooltipContent = ({
     : netTradeValue.isNegative()
       ? 'text-red-400'
       : 'text-gray-400';
+
+  const labelText = useMemo(() => {
+    return isTradeEligible
+      ? t('PAGES.TRADE.TRADE_CALCULATIONS.BALANCE_AFTER')
+      : t('PAGES.TRADE.TRADE_CALCULATIONS.DEPOSIT_NEEDED');
+  }, [isTradeEligible, t]);
 
   return (
     <div className="flex flex-col gap-1.5 p-2 text-xs text-white rounded shadow-lg w-full max-w-xs">
@@ -318,7 +323,7 @@ const TooltipContent = ({
       {/* Outcome */}
       {isTradeEligible ? (
         <div className="flex justify-between items-center gap-2 text-green-400">
-          <span>{t('PAGES.TRADE.COMMON.BALANCE_AFTER')}:</span>
+          <span>{labelText}:</span>
           <span className="font-semibold flex items-center gap-1">
             <CoinIcon />
             {siteBalanceAfterTrade.toFixed(2)}
@@ -360,7 +365,9 @@ const CartModal = function CartModal({
     removeItemFromSelectedReceiveItems,
     clearSelectedSendItems,
     clearSelectedReceiveItems,
-  } = useProductsStore();
+    mobileCartTab,
+    setMobileCartTab,
+  } = useCartStore();
 
   const { isAuthenticated } = useAuthStore();
   const { activeTrade } = useTradeStore();
@@ -388,12 +395,17 @@ const CartModal = function CartModal({
       : t('PAGES.TRADE.TRADE_CALCULATIONS.DEPOSIT_NEEDED');
   }, [isTradeEligible, t]);
 
-  const [selectedTab, setSelectedTab] = React.useState<string>('you-offer');
+  const [selectedTab, setSelectedTab] = useState<MobileCartTab>(mobileCartTab);
+
+  useEffect(() => {
+    if (isOpen) {
+      setSelectedTab(mobileCartTab);
+    }
+  }, [isOpen, mobileCartTab]);
 
   const yourOfferTabTitle = useMemo(
     () => (
       <TabValue
-        color=""
         count={selectedSendItems.length}
         title={t('PAGES.TRADE.COMMON.YOUR_OFFER')}
         value={giveItemsValue}
@@ -405,7 +417,6 @@ const CartModal = function CartModal({
   const youReceiveTabTitle = useMemo(
     () => (
       <TabValue
-        color=""
         count={selectedReceiveItems.length}
         title={t('PAGES.TRADE.COMMON.YOU_RECEIVE')}
         value={receiveItemsValue}
@@ -436,17 +447,18 @@ const CartModal = function CartModal({
 
   // UI enhancement for tab switching without animations
   const handleTabClick = useCallback(
-    (tab: string) => {
+    (tab: MobileCartTab) => {
       if (tab !== selectedTab) {
         setSelectedTab(tab);
       }
+      setMobileCartTab(tab);
     },
-    [selectedTab]
+    [selectedTab, setMobileCartTab]
   );
 
   const isDisabled = useMemo(() => {
-    return !isAuthenticated || netTradeValue.isZero();
-  }, [isAuthenticated, netTradeValue]);
+    return !isAuthenticated;
+  }, [isAuthenticated]);
 
   return (
     <Modal

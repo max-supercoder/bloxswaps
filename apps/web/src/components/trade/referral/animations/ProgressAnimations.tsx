@@ -18,12 +18,6 @@ interface Particle {
   color?: string;
 }
 
-interface ProgressAnimationsProps {
-  onProgressGain?: (amount: number) => void;
-  onCheckpointReached?: (checkpoint: number) => void;
-  containerRef: React.RefObject<HTMLDivElement>;
-}
-
 const PROGRESS_ANIMATION_DURATION = 2000; // 2 seconds
 const CHECKPOINT_ANIMATION_DURATION = 3000; // 3 seconds
 
@@ -158,7 +152,7 @@ export const useProgressAnimations = () => {
       const particles: Particle[] = [];
 
       // Create massive explosion from each checkpoint position
-      checkpointPositions.forEach((pos, checkpointIndex) => {
+      checkpointPositions.forEach((pos) => {
         // Large explosion of coins
         for (let i = 0; i < 30; i++) {
           const angle = (i / 30) * Math.PI * 2;
@@ -218,7 +212,7 @@ export const useProgressAnimations = () => {
     []
   );
 
-  const updateParticles = useCallback((deltaTime: number, canvas: HTMLCanvasElement) => {
+  const updateParticles = useCallback((deltaTime: number) => {
     particlesRef.current = particlesRef.current.filter((particle) => {
       particle.life += deltaTime;
 
@@ -251,49 +245,46 @@ export const useProgressAnimations = () => {
     });
   }, []);
 
-  const renderParticles = useCallback(
-    (ctx: CanvasRenderingContext2D, canvas: HTMLCanvasElement) => {
-      particlesRef.current.forEach((particle) => {
-        const lifeRatio = particle.life / particle.maxLife;
-        const alpha =
-          particle.type === 'text'
-            ? lifeRatio < 0.8
-              ? 1
-              : 1 - (lifeRatio - 0.8) / 0.2
-            : 1 - lifeRatio;
+  const renderParticles = useCallback((ctx: CanvasRenderingContext2D) => {
+    particlesRef.current.forEach((particle) => {
+      const lifeRatio = particle.life / particle.maxLife;
+      const alpha =
+        particle.type === 'text'
+          ? lifeRatio < 0.8
+            ? 1
+            : 1 - (lifeRatio - 0.8) / 0.2
+          : 1 - lifeRatio;
 
-        ctx.save();
-        ctx.globalAlpha = alpha;
-        ctx.translate(particle.x, particle.y);
-        ctx.rotate(particle.rotation);
-        ctx.scale(particle.scale, particle.scale);
+      ctx.save();
+      ctx.globalAlpha = alpha;
+      ctx.translate(particle.x, particle.y);
+      ctx.rotate(particle.rotation);
+      ctx.scale(particle.scale, particle.scale);
 
-        if (particle.type === 'coin' && coinImageRef.current) {
-          const size = 24;
-          ctx.drawImage(coinImageRef.current, -size / 2, -size / 2, size, size);
-        } else if (particle.type === 'spark') {
-          ctx.fillStyle = particle.color || '#FFD700';
-          ctx.beginPath();
-          ctx.arc(0, 0, 3, 0, Math.PI * 2);
-          ctx.fill();
-        } else if (particle.type === 'text' && particle.text) {
-          ctx.fillStyle = particle.color || '#FFD700';
-          ctx.font = 'bold 16px var(--font-rubik), Rubik, sans-serif';
-          ctx.textAlign = 'center';
-          ctx.textBaseline = 'middle';
-          ctx.fillText(particle.text, 0, 0);
+      if (particle.type === 'coin' && coinImageRef.current) {
+        const size = 24;
+        ctx.drawImage(coinImageRef.current, -size / 2, -size / 2, size, size);
+      } else if (particle.type === 'spark') {
+        ctx.fillStyle = particle.color || '#FFD700';
+        ctx.beginPath();
+        ctx.arc(0, 0, 3, 0, Math.PI * 2);
+        ctx.fill();
+      } else if (particle.type === 'text' && particle.text) {
+        ctx.fillStyle = particle.color || '#FFD700';
+        ctx.font = 'bold 16px var(--font-rubik), Rubik, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(particle.text, 0, 0);
 
-          // Add glow effect
-          ctx.shadowColor = particle.color || '#FFD700';
-          ctx.shadowBlur = 10;
-          ctx.fillText(particle.text, 0, 0);
-        }
+        // Add glow effect
+        ctx.shadowColor = particle.color || '#FFD700';
+        ctx.shadowBlur = 10;
+        ctx.fillText(particle.text, 0, 0);
+      }
 
-        ctx.restore();
-      });
-    },
-    []
-  );
+      ctx.restore();
+    });
+  }, []);
 
   const animate = useCallback(
     (timestamp: number) => {
@@ -311,8 +302,8 @@ export const useProgressAnimations = () => {
       ctx.clearRect(0, 0, canvas.width, canvas.height);
 
       // Update and render particles
-      updateParticles(deltaTime, canvas);
-      renderParticles(ctx, canvas);
+      updateParticles(deltaTime);
+      renderParticles(ctx);
 
       // Continue animation if particles exist
       if (particlesRef.current.length > 0) {

@@ -11,7 +11,7 @@ import MobileFilter from '@web/src/components/trade/modals/MobileFilter';
 import SortModal from '@web/src/components/trade/modals/SortModal';
 import { InventoryViewMode, useSendInventorySync } from '@web/src/hooks/useSendInventorySync';
 import { useInventoryStore } from '@web/src/stores/inventory';
-import { SORT_OPTIONS, SortOption, useProductsStore } from '@web/src/stores/products';
+import { SORT_OPTIONS, SortOption, useProductFiltersStore } from '@web/src/stores/productFilters';
 import { motion } from 'framer-motion';
 import {
   ArrowUpNarrowWideIcon,
@@ -20,9 +20,10 @@ import {
   Filter,
   RefreshCcwIcon,
   Search,
+  X,
 } from 'lucide-react';
 import { useTranslations } from 'next-intl';
-import { ChangeEvent, memo, useCallback, useEffect, useRef } from 'react';
+import { ChangeEvent, memo, useCallback, useEffect, useMemo, useRef } from 'react';
 import SearchModal from '../modals/SearchModal';
 import ViewModal from '../modals/ViewModal';
 
@@ -52,6 +53,13 @@ const SearchInput = ({ searchText, handleSearchChange }: SearchInputProps) => {
         input:
           'h-full text-[11px] placeholder:text-[11px] px-1 placeholder:leading-3 leading-3 !outline-none! border-transparent !focus:border-transparent !focus:ring-0 !border-0 placeholder:text-white',
       }}
+      endContent={
+        searchText && (
+          <Button isIconOnly onPress={() => handleSearchChange('')}>
+            <X height={15} width={15} />
+          </Button>
+        )
+      }
       placeholder={t('PAGES.TRADE.SEARCH_CARD.PLACEHOLDER')}
       startContent={
         <div className="h-7 w-7 ml-1 flex items-center justify-center">
@@ -77,10 +85,8 @@ const SearchInput = ({ searchText, handleSearchChange }: SearchInputProps) => {
 function SearchCard({ isRight, tabs, activeTab, onTabChange }: Props) {
   // Local state for input value - completely decoupled from store initially
   const debounceTimerRef = useRef<NodeJS.Timeout | null>(null);
-  const t = useTranslations();
-
   const { siteInventory, userInventory } = useInventoryStore();
-
+  const t = useTranslations();
   const { isOpen: isOpenFilter, onOpen: onOpenFilter, onClose: onCloseFilter } = useDisclosure();
   const {
     isOpen: isOpenSort,
@@ -113,15 +119,15 @@ function SearchCard({ isRight, tabs, activeTab, onTabChange }: Props) {
   );
 
   // Get the current sort option from store
-  const sortBy = useProductsStore((state) =>
+  const sortBy = useProductFiltersStore((state) =>
     isRight ? state.filters.receive.sortBy : state.filters.send.sortBy
   );
   // Get the selected icon using PascalCase for JSX
   const SelectedIcon = sortBy.icon ?? ArrowUpNarrowWideIcon;
 
   // We don't need to subscribe to filters anymore since we use getState()
-  const { setFilters } = useProductsStore();
-  const displayedSearchQuery = useProductsStore((state) =>
+  const { setFilters } = useProductFiltersStore();
+  const displayedSearchQuery = useProductFiltersStore((state) =>
     isRight ? state.filters.receive.displayedSearchQuery : state.filters.send.displayedSearchQuery
   );
 
@@ -130,7 +136,7 @@ function SearchCard({ isRight, tabs, activeTab, onTabChange }: Props) {
     (value: string) => {
       if (isRight) {
         // Get the current filters
-        const currentFilters = useProductsStore.getState().filters;
+        const currentFilters = useProductFiltersStore.getState().filters;
         // Update only the receive side
         setFilters({
           ...currentFilters,
@@ -141,7 +147,7 @@ function SearchCard({ isRight, tabs, activeTab, onTabChange }: Props) {
         });
       } else {
         // Get the current filters
-        const currentFilters = useProductsStore.getState().filters;
+        const currentFilters = useProductFiltersStore.getState().filters;
         // Update only the send side
         setFilters({
           ...currentFilters,
@@ -152,14 +158,14 @@ function SearchCard({ isRight, tabs, activeTab, onTabChange }: Props) {
         });
       }
     },
-    [isRight]
+    [isRight, setFilters]
   );
 
   const updateDisplayedSearchQuery = useCallback(
     (value: string) => {
       if (isRight) {
         // Get the current filters
-        const currentFilters = useProductsStore.getState().filters;
+        const currentFilters = useProductFiltersStore.getState().filters;
         // Update only the receive side
         setFilters({
           ...currentFilters,
@@ -170,7 +176,7 @@ function SearchCard({ isRight, tabs, activeTab, onTabChange }: Props) {
         });
       } else {
         // Get the current filters
-        const currentFilters = useProductsStore.getState().filters;
+        const currentFilters = useProductFiltersStore.getState().filters;
         // Update only the send side
         setFilters({
           ...currentFilters,
@@ -181,14 +187,14 @@ function SearchCard({ isRight, tabs, activeTab, onTabChange }: Props) {
         });
       }
     },
-    [isRight]
+    [isRight, setFilters]
   );
   // Update sort option
   const updateSortOption = useCallback(
     (option: SortOption) => {
       if (isRight) {
         // Get the current filters
-        const currentFilters = useProductsStore.getState().filters;
+        const currentFilters = useProductFiltersStore.getState().filters;
         // Update only the receive side
         setFilters({
           ...currentFilters,
@@ -199,7 +205,7 @@ function SearchCard({ isRight, tabs, activeTab, onTabChange }: Props) {
         });
       } else {
         // Get the current filters
-        const currentFilters = useProductsStore.getState().filters;
+        const currentFilters = useProductFiltersStore.getState().filters;
         // Update only the send side
         setFilters({
           ...currentFilters,
@@ -210,7 +216,7 @@ function SearchCard({ isRight, tabs, activeTab, onTabChange }: Props) {
         });
       }
     },
-    [isRight]
+    [isRight, setFilters]
   );
 
   // Handle input change with debounce
@@ -251,6 +257,11 @@ function SearchCard({ isRight, tabs, activeTab, onTabChange }: Props) {
     };
   }, []);
 
+  const selectedSortOptionLabel = useMemo(() => {
+    const labelKey = SORT_OPTIONS.find((option) => option.id === sortBy.id)?.labelKey;
+    return labelKey ? t(labelKey) : '';
+  }, [sortBy.id, t]);
+
   return (
     <>
       <div className="lg:mt-2 w-full px-4 py-2 lg:p-2 lg:bg-dark rounded-md justify-between min-[912px]:justify-between items-center gap-1 flex h-14">
@@ -270,7 +281,7 @@ function SearchCard({ isRight, tabs, activeTab, onTabChange }: Props) {
             startContent={<SelectedIcon size={15} />}
             onPress={onOpenSort}
           >
-            <p className="block text-[11px] leading-3 ">{sortBy.label}</p>
+            <p className="block text-[11px] leading-3 ">{selectedSortOptionLabel}</p>
           </Button>
         </div>
         {/* Desktop Search - Hidden on Mobile */}
@@ -282,56 +293,56 @@ function SearchCard({ isRight, tabs, activeTab, onTabChange }: Props) {
           className="justify-end items-center flex gap-1 h-full"
           transition={{ duration: 0.3, ease: 'easeInOut' }}
         >
-          <MobileFilter
-            isDrawerOpened={isOpenFilter}
-            isRight={isRight}
-            onClose={onCloseFilter}
-            onOpen={onOpenFilter}
-          />
+          <MobileFilter isDrawerOpened={isOpenFilter} isRight={isRight} onClose={onCloseFilter} />
 
           {!isRight && (
-            <div className="min-[912px]:flex hidden justify-center items-center h-full">
-              <Dropdown
-                shouldCloseOnScroll
-                classNames={{
-                  base: 'min-[912px]:block', // change arrow background
-                  content: 'p-1 rounded-lg bg-gray-900 w-full  min-w-[175px]',
-                  trigger: 'hidden min-[912px]:flex justify-between items-center',
-                }}
-                shouldBlockScroll={false}
-              >
-                <DropdownTrigger>
-                  <Button className="max-w-[12rem] min-w-[36px] min-[1476px]:min-w-[140px] h-full w-fit p-2 bg-gray-900 rounded-none items-center gap-2">
-                    <EyeIcon className="" size={15} />
-                    <p>{tabs[activeTab]}</p>
-                    <ChevronDown className="block" size={15} />
-                  </Button>
-                </DropdownTrigger>
-                <DropdownMenu
-                  disallowEmptySelection
-                  aria-label="View options"
-                  selectedKeys={[tabs[activeTab] ?? '']}
-                  selectionMode="single"
-                  variant="flat"
+            <>
+              <div className="min-[912px]:flex hidden justify-center items-center h-full">
+                <Dropdown
+                  shouldCloseOnScroll
+                  classNames={{
+                    base: 'min-[912px]:block', // change arrow background
+                    content: 'p-1 rounded-lg bg-gray-900 w-full  min-w-[175px]',
+                    trigger: 'hidden min-[912px]:flex justify-between items-center',
+                  }}
+                  shouldBlockScroll={false}
                 >
-                  {tabs.map((tab, index) => (
-                    <DropdownItem key={tab} aria-label={tab} onPress={() => handleTabChange(index)}>
-                      <p className="text-white text-sm font-medium ">{tab}</p>
-                    </DropdownItem>
-                  ))}
-                </DropdownMenu>
-              </Dropdown>
-            </div>
-          )}
-          {!isRight && (
-            <Button
-              className="w-40 h-full min-w-fit flex min-[912px]:hidden flex-shrink-0 px-1"
-              onPress={onOpenView}
-            >
-              <EyeIcon className="" size={15} />
-              <p>{tabs[activeTab]}</p>
-              <ChevronDown className="block" size={15} />
-            </Button>
+                  <DropdownTrigger>
+                    <Button className="max-w-[12rem] min-w-[36px] min-[1476px]:min-w-[140px] h-full w-fit p-2 bg-gray-900 rounded-none items-center gap-2">
+                      <EyeIcon className="" size={15} />
+                      <p>{tabs[activeTab]}</p>
+                      <ChevronDown className="block" size={15} />
+                    </Button>
+                  </DropdownTrigger>
+                  <DropdownMenu
+                    disallowEmptySelection
+                    aria-label="View options"
+                    selectedKeys={[tabs[activeTab] ?? '']}
+                    selectionMode="single"
+                    variant="flat"
+                  >
+                    {tabs.map((tab, index) => (
+                      <DropdownItem
+                        key={tab}
+                        aria-label={tab}
+                        onPress={() => handleTabChange(index)}
+                      >
+                        <p className="text-white text-sm font-medium ">{tab}</p>
+                      </DropdownItem>
+                    ))}
+                  </DropdownMenu>
+                </Dropdown>
+              </div>
+
+              <Button
+                className="h-full min-w-fit flex min-[912px]:hidden flex-shrink-0 px-1"
+                onPress={onOpenView}
+              >
+                <EyeIcon size={15} />
+                <p className="xs:block hidden">{tabs[activeTab]}</p>
+                <ChevronDown className="xs:block hidden" size={15} />
+              </Button>
+            </>
           )}
 
           {/* non-mobile sort */}
@@ -353,7 +364,9 @@ function SearchCard({ isRight, tabs, activeTab, onTabChange }: Props) {
                 }
                 startContent={<SelectedIcon size={15} />}
               >
-                <p className="min-[1476px]:block hidden text-[11px] leading-3 ">{sortBy.label}</p>
+                <p className="min-[1476px]:block hidden text-[11px] leading-3 ">
+                  {selectedSortOptionLabel}
+                </p>
               </Button>
             </DropdownTrigger>
             <DropdownMenu
@@ -366,16 +379,17 @@ function SearchCard({ isRight, tabs, activeTab, onTabChange }: Props) {
               {SORT_OPTIONS.map((option) => {
                 // Get icon for item using PascalCase
                 const ItemIcon = option.icon ?? ArrowUpNarrowWideIcon;
+                const label = t(option.labelKey);
                 return (
                   <DropdownItem
                     key={option.id}
-                    aria-label={option.label}
+                    aria-label={label}
                     onPress={() => updateSortOption(option)}
                   >
                     <div className="flex items-center justify-start gap-2">
                       {/* Render item icon using PascalCase */}
                       <ItemIcon size={15} />
-                      <p className="text-white text-sm font-medium ">{option.label}</p>
+                      <p className="text-white text-sm font-medium ">{label}</p>
                     </div>
                   </DropdownItem>
                 );
@@ -427,7 +441,6 @@ function SearchCard({ isRight, tabs, activeTab, onTabChange }: Props) {
 
       <SortModal
         isDrawerOpened={isOpenSort}
-        isRight={isRight}
         selectedSortId={sortBy.id}
         sortOptions={SORT_OPTIONS}
         onClose={onCloseSort}

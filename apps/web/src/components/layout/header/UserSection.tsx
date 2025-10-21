@@ -9,6 +9,7 @@ import {
   PopoverTrigger,
   useDisclosure,
 } from '@heroui/react';
+import { AuthUser } from '@web/src/@types/auth';
 import { useAuthStore } from '@web/src/stores/auth';
 import Decimal from 'decimal.js';
 import { AnimatePresence, motion } from 'framer-motion';
@@ -39,8 +40,10 @@ const itemVariants = {
   },
 };
 
-export default function UserSection() {
-  const { user, isAuthenticated, logout, isLoading, fetchAvatar, openLoginModal } = useAuthStore();
+export default function UserSection({ user }: { user: AuthUser }) {
+  const { logout, fetchAvatar, isLoading: storeLoading } = useAuthStore();
+  const showSkeleton = storeLoading && !user;
+
   const { onClose: closeLogout } = useDisclosure();
   const { isOpen: isUserMenuOpen, onOpen: openUserMenu, onClose: closeUserMenu } = useDisclosure();
   const t = useTranslations('HEADER');
@@ -71,15 +74,15 @@ export default function UserSection() {
 
   // Fetch avatar when authenticated and user ID is available
   useEffect(() => {
-    if (isAuthenticated && user?.robloxUserId) {
+    if (user?.robloxUserId) {
       fetchAvatar();
     }
-  }, [isAuthenticated, user?.robloxUserId, fetchAvatar]);
+  }, [user?.robloxUserId, fetchAvatar]);
 
   return (
     <div className="flex items-center h-full">
       <AnimatePresence initial={false} mode="wait">
-        {isLoading ? (
+        {showSkeleton ? (
           <motion.div
             key="loading"
             animate={{ opacity: 1 }}
@@ -125,163 +128,150 @@ export default function UserSection() {
             }}
           >
             <div data-content-section className="flex items-center h-full w-full">
-              {user && isAuthenticated && (
+              {user && (
                 <div className="hidden lg:block mr-2 opacity-100">
                   <Balance balance={new Decimal(user.siteBalance || 0).toNumber()} />
                 </div>
               )}
 
-              {isAuthenticated ? (
-                <motion.div
-                  animate="visible"
-                  className="flex items-center h-full opacity-100"
-                  initial="hidden"
-                  variants={containerVariants}
-                  onAnimationComplete={() => {
-                    // Ensure final opacity is set
-                    const element = document.querySelector('[data-user-menu]');
-                    if (element) {
-                      (element as HTMLElement).style.opacity = '1';
-                    }
-                  }}
-                >
-                  <div data-user-menu className="opacity-100">
-                    <Popover
-                      classNames={{
-                        content:
-                          'bg-darkBlue border border-[#fa4257]/20 shadow-xl rounded-xl z-50 overflow-hidden p-2',
-                        backdrop: 'bg-black/50',
-                      }}
-                      isOpen={isUserMenuOpen}
-                      motionProps={{
-                        variants: {
-                          enter: {
-                            y: 0,
-                            opacity: 1,
-                            scale: 1,
-                            transition: {
-                              duration: 0.15,
-                              ease: 'easeOut',
-                            },
-                          },
-                          exit: {
-                            y: -5,
-                            opacity: 0,
-                            scale: 0.98,
-                            transition: {
-                              duration: 0.1,
-                              ease: 'easeIn',
-                            },
+              <motion.div
+                animate="visible"
+                className="flex items-center h-full opacity-100"
+                initial="hidden"
+                variants={containerVariants}
+                onAnimationComplete={() => {
+                  // Ensure final opacity is set
+                  const element = document.querySelector('[data-user-menu]');
+                  if (element) {
+                    (element as HTMLElement).style.opacity = '1';
+                  }
+                }}
+              >
+                <div data-user-menu className="opacity-100">
+                  <Popover
+                    classNames={{
+                      content:
+                        'bg-darkBlue border border-[#fa4257]/20 shadow-xl rounded-xl z-50 overflow-hidden p-2',
+                      backdrop: 'bg-black/50',
+                    }}
+                    isOpen={isUserMenuOpen}
+                    motionProps={{
+                      variants: {
+                        enter: {
+                          y: 0,
+                          opacity: 1,
+                          scale: 1,
+                          transition: {
+                            duration: 0.15,
+                            ease: 'easeOut',
                           },
                         },
-                        initial: 'exit',
-                        animate: 'enter',
-                        exit: 'exit',
-                      }}
-                      placement="bottom-end"
-                      onOpenChange={(open) => (open ? openUserMenu() : closeUserMenu())}
-                    >
-                      <PopoverTrigger>
-                        <motion.div
-                          className="flex items-center h-full cursor-pointer hover:opacity-90 opacity-100"
-                          variants={itemVariants}
-                        >
+                        exit: {
+                          y: -5,
+                          opacity: 0,
+                          scale: 0.98,
+                          transition: {
+                            duration: 0.1,
+                            ease: 'easeIn',
+                          },
+                        },
+                      },
+                      initial: 'exit',
+                      animate: 'enter',
+                      exit: 'exit',
+                    }}
+                    placement="bottom-end"
+                    onOpenChange={(open) => (open ? openUserMenu() : closeUserMenu())}
+                  >
+                    <PopoverTrigger>
+                      <motion.div
+                        className="flex items-center h-full cursor-pointer hover:opacity-90 opacity-100"
+                        variants={itemVariants}
+                      >
+                        <Avatar
+                          alt={user?.robloxUsername || 'User avatar'}
+                          className="w-6 h-6 my-auto"
+                          fallback={
+                            !user?.avatar || user.avatar === '' ? (
+                              <div className="w-6 h-6 rounded-full bg-[#1A1D26] flex items-center justify-center">
+                                <SiRoblox className="h-4 w-4 text-[#fa4257]" />
+                              </div>
+                            ) : (
+                              <SiRoblox className="h-4 w-4" />
+                            )
+                          }
+                          src={user?.avatar || ''}
+                        />
+                        {showRealUsername && user?.robloxUsername && (
+                          <span className="text-white text-sm font-medium ml-2">
+                            {user.robloxUsername}
+                          </span>
+                        )}
+                        <ChevronDown className="h-4 w-4 ml-1" />
+                      </motion.div>
+                    </PopoverTrigger>
+                    <PopoverContent>
+                      <div className="flex flex-col items-center relative z-10 p-1 w-full">
+                        <div className="flex items-center justify-start gap-3 pb-2 w-full">
                           <Avatar
                             alt={user?.robloxUsername || 'User avatar'}
-                            className="w-6 h-6 my-auto"
+                            className="w-10 h-10"
                             fallback={
                               !user?.avatar || user.avatar === '' ? (
-                                <div className="w-6 h-6 rounded-full bg-[#1A1D26] flex items-center justify-center">
-                                  <SiRoblox className="h-4 w-4 text-[#fa4257]" />
+                                <div className="w-10 h-10 rounded-full bg-[#1A1D26] flex items-center justify-center">
+                                  <SiRoblox className="h-5 w-5 text-[#fa4257]" />
                                 </div>
                               ) : (
-                                <SiRoblox className="h-4 w-4" />
+                                <SiRoblox className="h-5 w-5" />
                               )
                             }
                             src={user?.avatar || ''}
                           />
-                          {showRealUsername && user?.robloxUsername && (
-                            <span className="text-white text-sm font-medium ml-2">
-                              {user.robloxUsername}
-                            </span>
-                          )}
-                          <ChevronDown className="h-4 w-4 ml-1" />
-                        </motion.div>
-                      </PopoverTrigger>
-                      <PopoverContent>
-                        <div className="flex flex-col items-center relative z-10 p-1 w-full">
-                          <div className="flex items-center justify-start gap-3 pb-2 w-full">
-                            <Avatar
-                              alt={user?.robloxUsername || 'User avatar'}
-                              className="w-10 h-10"
-                              fallback={
-                                !user?.avatar || user.avatar === '' ? (
-                                  <div className="w-10 h-10 rounded-full bg-[#1A1D26] flex items-center justify-center">
-                                    <SiRoblox className="h-5 w-5 text-[#fa4257]" />
-                                  </div>
-                                ) : (
-                                  <SiRoblox className="h-5 w-5" />
-                                )
-                              }
-                              src={user?.avatar || ''}
-                            />
-                            <div className="flex flex-col">
-                              <p className="text-white text-sm font-semibold">
-                                {user?.robloxDisplayName || user?.robloxUsername}
-                              </p>
-                              <p className="text-slate-400 text-xs">@{user?.robloxUsername}</p>
-                            </div>
-                          </div>
-
-                          <Divider className="w-full" />
-
-                          <div className="flex flex-col gap-1 mt-1">
-                            {/* Profile option */}
-                            <Button
-                              className="flex items-center justify-start gap-2 text-slate-300 hover:text-white text-xs py-1.5 transition-colors hover:bg-gray-800 w-full"
-                              onPress={openRobloxProfile}
-                            >
-                              <User className="h-3.5 w-3.5" />
-                              <span>{t('VIEW_ROBLOX_PROFILE')}</span>
-                            </Button>
-
-                            {user?.roles.includes('ADMIN') && (
-                              <Button
-                                as="a"
-                                className="flex items-center justify-start gap-2 text-amber-400 hover:text-amber-300 text-xs py-1.5 transition-colors hover:bg-gray-800 w-full"
-                                href="/admin"
-                              >
-                                <Shield className="h-3.5 w-3.5" />
-                                <span>Admin Panel</span>
-                              </Button>
-                            )}
-
-                            {/* Logout option */}
-                            <Button
-                              className="flex items-center justify-start gap-2 text-[#fa4257] hover:text-[#fa4257]/80 text-xs py-1.5 transition-colors hover:bg-gray-800 w-full"
-                              onPress={handleLogout}
-                            >
-                              <LogOut className="h-3.5 w-3.5" />
-                              <span>{t('LOGOUT')}</span>
-                            </Button>
+                          <div className="flex flex-col">
+                            <p className="text-white text-sm font-semibold">
+                              {user?.robloxDisplayName || user?.robloxUsername}
+                            </p>
+                            <p className="text-slate-400 text-xs">@{user?.robloxUsername}</p>
                           </div>
                         </div>
-                      </PopoverContent>
-                    </Popover>
-                  </div>
-                </motion.div>
-              ) : (
-                <div className="opacity-100">
-                  <Button
-                    aria-label="start-trade"
-                    className="px-[18px] w-full py-[11px] bg-btn-grad border-[#fa4257] border-1 rounded-md shadow justify-center items-center gap-[9px] inline-flex"
-                    onPress={openLoginModal}
-                  >
-                    <SiRoblox className="h-6 w-6" />
-                    <p className="text-white text-sm font-semibold">{t('START_TRADING')}</p>
-                  </Button>
+
+                        <Divider className="w-full" />
+
+                        <div className="flex flex-col gap-1 mt-1">
+                          {/* Profile option */}
+                          <Button
+                            className="flex items-center justify-start gap-2 text-slate-300 hover:text-white text-xs py-1.5 transition-colors hover:bg-gray-800 w-full"
+                            onPress={openRobloxProfile}
+                          >
+                            <User className="h-3.5 w-3.5" />
+                            <span>{t('VIEW_ROBLOX_PROFILE')}</span>
+                          </Button>
+
+                          {user?.roles.includes('ADMIN') && (
+                            <Button
+                              as="a"
+                              className="flex items-center justify-start gap-2 text-amber-400 hover:text-amber-300 text-xs py-1.5 transition-colors hover:bg-gray-800 w-full"
+                              href="/admin"
+                            >
+                              <Shield className="h-3.5 w-3.5" />
+                              <span>Admin Panel</span>
+                            </Button>
+                          )}
+
+                          {/* Logout option */}
+                          <Button
+                            className="flex items-center justify-start gap-2 text-[#fa4257] hover:text-[#fa4257]/80 text-xs py-1.5 transition-colors hover:bg-gray-800 w-full"
+                            onPress={handleLogout}
+                          >
+                            <LogOut className="h-3.5 w-3.5" />
+                            <span>{t('LOGOUT')}</span>
+                          </Button>
+                        </div>
+                      </div>
+                    </PopoverContent>
+                  </Popover>
                 </div>
-              )}
+              </motion.div>
             </div>
           </motion.div>
         )}

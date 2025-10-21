@@ -2,11 +2,12 @@ import { Button, Divider, ScrollShadow } from '@heroui/react';
 import PriceSelector from '@web/src/components/trade/filters/PriceSelector';
 import RarityFilters from '@web/src/components/trade/filters/RarityFilters';
 import Logo from '@web/src/components/ui/icons/Logo';
-import { useProductsStore } from '@web/src/stores/products';
+import { useCartStore } from '@web/src/stores/cart';
+import { useProductFiltersStore } from '@web/src/stores/productFilters';
 import { useTradeStore } from '@web/src/stores/trade';
 import { AnimatePresence, motion } from 'framer-motion';
 import { useTranslations } from 'next-intl';
-import { memo, useMemo, useState } from 'react';
+import { memo, useMemo } from 'react';
 import { ImEnter } from 'react-icons/im';
 import MidTradeCalculation from '../MidTradeCalculations';
 import ResetFiltersButton from './ResetFiltersButton';
@@ -19,14 +20,8 @@ interface IMidFilters {
 
 function MidFilters({ onStartTrade, startTradeLoading, onJoinTradeLobbyModalOpen }: IMidFilters) {
   const t = useTranslations();
-  const {
-    selectedReceiveItems,
-    selectedSendItems,
-    clearSelectedReceiveItems,
-    clearSelectedSendItems,
-  } = useProductsStore();
+  const { selectedReceiveItems, selectedSendItems } = useCartStore();
   const { activeTrade } = useTradeStore();
-  const [isCancelPopoverOpen, setIsCancelPopoverOpen] = useState(false);
 
   const shouldShowTradeCalculations = useMemo(() => {
     return (
@@ -234,7 +229,7 @@ function MidFilters({ onStartTrade, startTradeLoading, onJoinTradeLobbyModalOpen
 
           <div className="w-full px-3 mt-4">
             <PriceSelector
-              highestPrice={useProductsStore((state) => state.receiveHighestPrice)}
+              highestPrice={useProductFiltersStore((state) => state.receiveHighestPrice)}
               isRight={true}
             />
           </div>

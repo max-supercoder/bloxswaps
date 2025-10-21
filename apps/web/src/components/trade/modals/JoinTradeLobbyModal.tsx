@@ -2,7 +2,7 @@ import { Avatar, Button, cn } from '@heroui/react';
 import Mascot from '@web/public/images/fallbackItemImage.png';
 import JoinLobbyIcon from '@web/src/components/ui/icons/svgs/join-lobby.svg';
 import ModalContainer from '@web/src/components/ui/modals/ModalContainer';
-import { useIsMobile } from '@web/src/hooks/useIsMobile';
+import { useIsMobile } from '@web/src/hooks/useDeviceType';
 import { useTradeStore } from '@web/src/stores/trade';
 import { ArrowRight } from 'lucide-react';
 import { useTranslations } from 'next-intl';
@@ -55,11 +55,9 @@ const BorderedCard = ({
 
 const ChooseLobby = ({
   selectedIndex,
-  setSelectedIndex,
   onClose,
 }: {
   selectedIndex: number;
-  setSelectedIndex: (value: number) => void;
   onClose: () => void;
 }) => {
   const t = useTranslations();
@@ -256,6 +254,7 @@ const JoinTradeLobbyModal = function JoinTradeLobbyModal({
 
   const handleJoin = useCallback(() => {
     // If trade items are provided, create the trade
+    onClose();
   }, [onClose]);
 
   const handleBack = useCallback(() => {
@@ -291,11 +290,7 @@ const JoinTradeLobbyModal = function JoinTradeLobbyModal({
           </Button>
         </div>
         {selectedTab === selectTab.SELECT_TAB ? (
-          <ChooseLobby
-            selectedIndex={selectedTab}
-            setSelectedIndex={setSelectedTab}
-            onClose={onClose}
-          />
+          <ChooseLobby selectedIndex={selectedTab} onClose={onClose} />
         ) : (
           <JoinOrAdd selectedIndex={selectedTab} onBack={handleBack} onJoin={handleJoin} />
         )}

@@ -1,16 +1,20 @@
 /* eslint-disable @next/next/no-img-element */
 'use client';
 
-import { Button, cn, useDisclosure } from '@heroui/react';
+import { addToast, Button, cn, useDisclosure } from '@heroui/react';
+import type { AuthUser } from '@web/src/@types/auth';
 import HamburgerMenu from '@web/src/components/ui/icons/svgs/menu.svg';
 import ModalContainer from '@web/src/components/ui/modals/ModalContainer';
 import { usePathname } from '@web/src/i18n/navigation';
 import { useAuthStore } from '@web/src/stores/auth';
+import { useReferralStore } from '@web/src/stores/referral';
+import { isAxiosError } from 'axios';
 import Decimal from 'decimal.js';
 import { X } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import Image from 'next/image';
-import { useCallback } from 'react';
+import { useCallback, useEffect, useRef } from 'react';
+import CodeRedemptionModal from '../../ui/modals/CodeRedemptionModal';
 import Balance from './Balance';
 import DiscordChip from './DiscordChip';
 import LanguageDropdown from './LanguageDropdown';
@@ -22,12 +26,38 @@ import MobileUserSection from './mobile/MobileUserSection';
 import Navigation from './Navigation';
 import UserSection from './UserSection';
 
-export default function Header(): React.ReactNode {
+export default function Header({ user = null }: { user?: AuthUser | null }): React.ReactNode {
   const { isOpen, onOpen, onClose } = useDisclosure();
   const pathname = usePathname();
   const t = useTranslations();
 
-  const { user, isAuthenticated } = useAuthStore();
+  const {
+    user: userStore,
+    isAuthenticated,
+    setUser,
+    setInitialized,
+    openLoginModal,
+  } = useAuthStore();
+
+  const {
+    isModalOpen: isReferralModalOpen,
+    code,
+    closeModal: closeReferralModal,
+    setCode: setReferralCode,
+    submitCode: submitReferralCode,
+  } = useReferralStore();
+
+  // Hydrate auth store from header to keep global animations relying on store state,
+  // while still rendering HTML via props.
+  const hydratedRef = useRef(false);
+  useEffect(() => {
+    if (hydratedRef.current) return;
+    hydratedRef.current = true;
+    if (user) {
+      setUser(user);
+      setInitialized(true);
+    }
+  }, [user, setUser, setInitialized]);
 
   // Check if we're on the trade page - use simplified check since all paths use the same structure now
   const isTradePage = pathname.includes('/trade');
@@ -35,6 +65,37 @@ export default function Header(): React.ReactNode {
   const handleDrawerClose = useCallback(() => {
     onClose();
   }, [onClose]);
+
+  const effectiveUser: AuthUser | null = userStore ?? user ?? null;
+
+  const handleSubmitReferralCode = async () => {
+    try {
+      await submitReferralCode();
+      closeReferralModal();
+      addToast({
+        title: t('REFERRAL.SUCCESS.TITLE'),
+        description: t('REFERRAL.SUCCESS.DESCRIPTION'),
+        color: 'success',
+      });
+    } catch (error) {
+      if (isAxiosError(error)) {
+        const errorMessage = Array.isArray(error.response?.data.message)
+          ? error.response?.data.message.join('\n')
+          : error.response?.data.message;
+        addToast({
+          title: t('REFERRAL.ERROR.TITLE'),
+          description: errorMessage,
+          color: 'danger',
+        });
+      } else {
+        addToast({
+          title: t('REFERRAL.ERROR.TITLE'),
+          description: t('REFERRAL.ERROR.DESCRIPTION'),
+          color: 'danger',
+        });
+      }
+    }
+  };
 
   return (
     <>
@@ -54,12 +115,13 @@ export default function Header(): React.ReactNode {
           }}
         >
           <div className="w-full max-md:h-16 p-4 flex xl:space-x-0 items-center mx-auto justify-between gap-2 lg:px-4 xl:px-5 max-w-full">
-            <div className="h-full items-center justify-start gap-[50px] flex">
+            <div className="h-full items-center justify-start gap-8 xl:gap-12 flex">
               <Logo />
               <MobileLogo showSiteName={false} />
               <div className="hidden lg:flex items-center justify-start">
                 <Navigation
-                  hasAppliedCode={!!user?.appliedCode}
+                  // if the user passed from the server or the store is hydrated, show the free godly button
+                  hasAppliedCode={!!user?.appliedCode || !!userStore?.appliedCode}
                   onDrawerClose={handleDrawerClose}
                 />
               </div>
@@ -68,7 +130,7 @@ export default function Header(): React.ReactNode {
             {/* Center balance for mobile view */}
             <div className="flex-1 flex lg:hidden items-center justify-center">
               {isAuthenticated && (
-                <Balance balance={new Decimal(user?.siteBalance || 0).toNumber()} />
+                <Balance balance={new Decimal(effectiveUser?.siteBalance || 0).toNumber()} />
               )}
             </div>
 
@@ -76,7 +138,17 @@ export default function Header(): React.ReactNode {
               <div className="hidden lg:flex items-center gap-2">
                 <DiscordChip />
                 <LanguageDropdown />
-                <UserSection />
+                {effectiveUser ? (
+                  <UserSection user={effectiveUser} />
+                ) : (
+                  <Button
+                    aria-label={t('HEADER.START_TRADING')}
+                    className="px-[18px] py-[11px] bg-btn-grad border-[#fa4257] border-1 rounded-md shadow justify-center items-center gap-[9px] inline-flex"
+                    onPress={openLoginModal}
+                  >
+                    <p className="text-white text-sm font-semibold">{t('HEADER.START_TRADING')}</p>
+                  </Button>
+                )}
               </div>
 
               <button
@@ -111,7 +183,7 @@ export default function Header(): React.ReactNode {
 
           <div className="flex items-center justify-center gap-3">
             {isAuthenticated && (
-              <Balance balance={new Decimal(user?.siteBalance || 0).toNumber()} />
+              <Balance balance={new Decimal(effectiveUser?.siteBalance || 0).toNumber()} />
             )}
             <Button
               isIconOnly
@@ -129,6 +201,14 @@ export default function Header(): React.ReactNode {
           <MobileLanguageDropdown />
         </div>
       </ModalContainer>
+
+      <CodeRedemptionModal
+        code={code}
+        isOpen={isReferralModalOpen}
+        onClose={closeReferralModal}
+        onCodeChange={setReferralCode}
+        onSubmit={handleSubmitReferralCode}
+      />
     </>
   );
 }

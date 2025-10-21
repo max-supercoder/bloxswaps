@@ -42,7 +42,7 @@ const Index = async ({ params }: PageProps) => {
   try {
     const affiliateCode = await getUserAffiliateCode();
 
-    return <Client affiliateCode={affiliateCode?.code || ''} />;
+    return <Client affiliateCode={affiliateCode || ''} />;
   } catch (error) {
     if (isAxiosError(error)) {
       if (error.response?.status === 403) {

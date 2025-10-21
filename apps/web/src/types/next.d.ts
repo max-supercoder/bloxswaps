@@ -2,7 +2,9 @@ import 'next';
 
 declare module 'next' {
   interface LayoutProps {
-    children: any;
-    params?: any;
+    children: React.ReactNode;
+    params?: Promise<{
+      locale: Locale;
+    }>;
   }
 }

@@ -1,6 +1,6 @@
 import { Button, Modal, ModalContent } from '@heroui/react';
 import SortModalItem from '@web/src/components/trade/modals/SortModalItem';
-import { SortOption } from '@web/src/stores/products';
+import { SortOption } from '@web/src/stores/productFilters';
 import { ArrowUpNarrowWideIcon } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 
@@ -8,7 +8,6 @@ interface Props {
   onOpenChange: () => void;
   isDrawerOpened: boolean;
   onClose: () => void;
-  isRight: boolean | undefined;
   sortOptions: SortOption[];
   selectedSortId: string;
   onSortChange: (option: SortOption) => void;
@@ -18,7 +17,6 @@ export default function SortModal({
   onOpenChange,
   isDrawerOpened,
   onClose,
-  isRight,
   sortOptions,
   selectedSortId,
   onSortChange,
@@ -47,7 +45,7 @@ export default function SortModal({
               hideDivider={index === sortOptions.length - 1}
               Icon={option.icon || ArrowUpNarrowWideIcon}
               isSelected={option.id === selectedSortId}
-              title={option.label}
+              title={t(option.labelKey)}
               onPress={() => {
                 onSortChange(option);
                 onClose();

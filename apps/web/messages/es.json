@@ -35,7 +35,15 @@
     "VIEW_TRADE": "Ver Comercio",
     "JOIN_TRADE": "Únete al comercio",
     "CANCEL_TRADE": "Cancelar operación",
-    "START_TRADE": "Iniciar el comercio"
+    "START_TRADE": "Iniciar el comercio",
+    "BREADCRUMBS": {
+      "HOME": "Inicio"
+    },
+    "PAGINATION": {
+      "ROWS_PER_PAGE": "Filas por página",
+      "ROWS_LABEL": "{count} filas",
+      "SHOWING_RANGE": "Mostrar {start}-{end} de {total} artículos"
+    }
   },
   "LOGIN_MODAL": {
     "TITLE": "Iniciar sesión con Roblox",
@@ -94,7 +102,7 @@
         "RESET_FILTERS": "Restablecer Filtros",
         "REMOVE": "Eliminar",
         "CART": "Carrito",
-        "IMPORT_INVENTORY": "Importar{break, select, true {<br/>} other {}} Inventario",
+        "IMPORT_INVENTORY": "Importar<br></br> Inventario",
         "OVERSTOCK": "Exceso de Stock",
         "CLEAR_CART": "Vaciar Carrito",
         "NET_ITEMS_VALUE": "{abbreviated, select, true {Neto:} other {Valor Neto de Artículos}}",
@@ -119,7 +127,15 @@
         }
       },
       "SEARCH_CARD": {
-        "PLACEHOLDER": "Busca tus artículos..."
+        "PLACEHOLDER": "Busca tus artículos...",
+        "SORT": {
+          "PRICE_HIGH": "Precio: Alto → Bajo",
+          "PRICE_LOW": "Precio: Bajo → Alto",
+          "NAME_ASC": "Nombre: A → Z",
+          "NAME_DESC": "Nombre: Z → A",
+          "STOCK_HIGH": "Stock: Alta → Baja",
+          "STOCK_LOW": "Stock: Bajo → Alto"
+        }
       },
       "CANCEL": {
         "TITLE": "Cancelar Intercambio",
@@ -179,6 +195,13 @@
         "YOUR_OFFER": "Tu Oferta",
         "YOU_RECEIVE": "Recibes"
       },
+      "CART_LIMIT_MODAL": {
+        "TITLE": "Límite de carrito alcanzado",
+        "DESCRIPTION": "Sólo puede mantener cuatro elementos en {sideLabel}. Elija uno para reemplazarlo o cancele la nueva selección.",
+        "INCOMING_ITEM_LABEL": "Entrada",
+        "REPLACE_PROMPT": "Sustituir un artículo existente",
+        "REPLACE_BUTTON": "Sustituir artículo"
+      },
       "CART_MODAL": {
         "NO_ITEMS_SELECTED_MESSAGE": "Añade algunos artículos a tu oferta para empezar a comerciar.",
         "CHOOSE_ITEMS_MESSAGE": "Elija los artículos que desea recibir de nosotros."
@@ -218,7 +241,7 @@
         "JOIN_OR_ADD": {
           "LIST": {
             "1": "Enviar Solicitud de Amistad",
-            "2": "Regresa a esta página y haz clic en '{friendRequest}'"
+            "2": "Regresa a esta página y haz clic en \"{friendRequest}\""
           }
         },
         "MOBILE_TRADE_BOTTOM_NAV": {
@@ -312,7 +335,7 @@
       "ALL_QUESTIONS_TITLE": "Todas las preguntas",
       "BROWSE_BY_CATEGORY": "Examinar todas las preguntas frecuentes por categoría",
       "SEARCH_RESULTS_TITLE": "Resultados de la búsqueda",
-      "SEARCH_RESULTS_COUNT": "Encontrado {count} {count, plural, one {resultado} other {resultados}} para \"{searchTerm}\".",
+      "SEARCH_RESULTS_COUNT": "Encontrado {count, plural, one {resultado} other {resultados}} para \"{searchTerm}\".",
       "NO_RESULTS_FOUND": "No se han encontrado preguntas que coincidan con su búsqueda.",
       "DISCORD_SUPPORT_TITLE": "¿Aún tiene preguntas? Únase a nuestra Comunidad",
       "DISCORD_SUPPORT_PROMPT": "Obtén ayuda de nuestra amable comunidad y del personal de asistencia en Discord.",
@@ -425,6 +448,34 @@
       "NO_POSTS": {
         "MESSAGE": "No se han encontrado entradas en esta categoría.",
         "BACK_TO_BLOG_LINK": "Volver al blog"
+      }
+    },
+    "VALUE_SHEET": {
+      "TITLE": "Hoja de valores",
+      "SUBTITLE": "Valores en tiempo real, disponibilidad y perspectivas de mercado para todos los artículos.",
+      "FILTERS": {
+        "SEARCH_PLACEHOLDER": "Buscar por nombre...",
+        "RARITY": "Rareza",
+        "TYPE": "Tipo",
+        "SORT": "Ordenar"
+      },
+      "SORT": {
+        "MARKET_DESC": "Valor de mercado: Alto → Bajo",
+        "MARKET_ASC": "Valor de mercado: Bajo → Alto",
+        "DEMAND_DESC": "Demanda: Alta → Baja",
+        "DEMAND_ASC": "Demanda: Baja → Alta",
+        "NAME_ASC": "Nombre: A → Z",
+        "NAME_DESC": "Nombre: Z → A"
+      },
+      "TABLE": {
+        "COL_ITEM": "Artículo",
+        "COL_NAME": "Nombre",
+        "COL_TYPE": "Tipo",
+        "COL_RARITY": "Rareza",
+        "COL_DEMAND": "Demanda",
+        "COL_MARKET": "Valor de mercado",
+        "EMPTY": "No hay artículos para mostrar.",
+        "CHROMA": "CROMA"
       }
     }
   },

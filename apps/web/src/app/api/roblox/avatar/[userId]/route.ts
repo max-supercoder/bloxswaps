@@ -1,3 +1,4 @@
+import { env } from '@web/env.mjs';
 import { fetchWithRetry } from '@web/src/utils/roblox';
 import { NextRequest, NextResponse } from 'next/server';
 
@@ -13,10 +14,13 @@ export async function GET(request: NextRequest, props: { params: Promise<{ userI
     const { userId } = params;
 
     const response = await fetchWithRetry(
-      `https://thumbnails.roproxy.com/v1/users/avatar-headshot?userIds=${userId}&size=150x150&format=Png&isCircular=false`,
+      `${env.ROBLOX_PROXY_URL}/v1/users/avatar-headshot?userIds=${userId}&size=150x150&format=Png&isCircular=false`,
       {
         headers: {
           Accept: 'application/json',
+          proxykey: env.ROBLOX_PROXY_KEY,
+          hostname: 'thumbnails.roblox.com',
+          'x-country': 'ca',
         },
       }
     );

@@ -1,14 +1,14 @@
 import { Role } from '@bloxswaps/database';
 import { Controller, Post } from '@nestjs/common';
 import { Roles } from '../auth/role.decorator';
-import { ScraperService } from './scraper.service';
+import { ScraperService } from '../price/scraper.service';
 
-@Controller('prices')
-export class PriceController {
+@Controller('admin/prices')
+@Roles(Role.ADMIN)
+export class PriceAdminController {
   constructor(private scraperService: ScraperService) {}
 
   @Post('rescrape')
-  @Roles(Role.ADMIN)
   private rescrape() {
     this.scraperService.scrapeAndUpdatePrices();
   }

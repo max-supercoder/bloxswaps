@@ -1,22 +1,12 @@
 import { Button, Card, Input } from '@heroui/react';
 import CoinIcon from '@web/src/components/ui/icons/CoinIcon';
-import { RobloxUser } from '@web/src/lib/api/roblox';
+import { AdminSearchResultRobloxUser } from '@web/src/types/admin';
 import { motion } from 'framer-motion';
 import { ArrowDownCircle, ArrowUpCircle, User, Wallet } from 'lucide-react';
-
-// Animation variants
-const containerVariants = {
-  hidden: { opacity: 0 },
-  show: {
-    opacity: 1,
-    transition: {
-      staggerChildren: 0.1,
-    },
-  },
-};
+import { ADMIN_ANIMATION_VARIANTS, ADMIN_INPUT_CLASSNAMES } from '../constants';
 
 interface BalanceManagementProps {
-  selectedUser: RobloxUser | null;
+  selectedUser: AdminSearchResultRobloxUser | null;
   balanceAmount: string;
   setBalanceAmount: (amount: string) => void;
   isLoading: {
@@ -32,28 +22,20 @@ export default function BalanceManagement({
   isLoading,
   onAdjustBalance,
 }: BalanceManagementProps) {
-  // Custom input styles
   const inputStyles = {
-    base: 'w-full',
-    label: 'text-white text-xs font-bold mb-1.5',
-    inputWrapper: [
-      'bg-[#060607]',
-      'border-[#1A1A1D]/50 border-1',
-      'data-[hover=true]:border-[#1A1A1D]/80',
-      'group-data-[focus=true]:border-accent/70',
-      'h-10',
-      'rounded-md',
-      'shadow-lg',
-      'shadow-black/10',
-    ],
-    input: ['text-white', 'placeholder:text-gray-500/70', 'text-xs', 'border-none'],
-    description: 'text-xs text-gray-400 mt-1.5',
-    errorMessage: 'text-tiny text-danger mt-1',
+    ...ADMIN_INPUT_CLASSNAMES,
+    inputWrapper: [...ADMIN_INPUT_CLASSNAMES.inputWrapper, 'h-10'],
+    input: [...ADMIN_INPUT_CLASSNAMES.input, 'text-xs'],
   };
   const isUserSelected = !!selectedUser;
 
   return (
-    <motion.div animate="show" className="space-y-6" initial="hidden" variants={containerVariants}>
+    <motion.div
+      animate="show"
+      className="space-y-6"
+      initial="hidden"
+      variants={ADMIN_ANIMATION_VARIANTS.container}
+    >
       <Card className="bg-gradient-to-br from-[#0A0A0B] to-[#1A1A1D]/20 border border-[#1A1A1D]/50 shadow-2xl shadow-black/25">
         <div className="p-6">
           <div className="mb-6">
@@ -70,14 +52,11 @@ export default function BalanceManagement({
 
           {isUserSelected ? (
             <div className="space-y-6 h-full">
-              {/* Amount Input */}
               <div>
                 <Input
                   classNames={inputStyles}
                   color="default"
                   description="Enter the amount to add or subtract"
-                  label="Amount"
-                  labelPlacement="outside"
                   min="0"
                   placeholder="0.00"
                   startContent={<CoinIcon />}
@@ -88,7 +67,6 @@ export default function BalanceManagement({
                 />
               </div>
 
-              {/* Action Buttons */}
               <div className="grid grid-cols-2 gap-4 h-full">
                 <Button
                   className="bg-gradient-to-r from-green-600 to-green-500 h-12 text-white font-medium border border-green-400/30 shadow-lg hover:shadow-green-600/30 transition-all"

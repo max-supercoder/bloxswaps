@@ -1,5 +1,6 @@
 import { Accordion, AccordionItem, CheckboxGroup } from '@heroui/react';
 import { useProductsStore } from '@web/src/stores/products';
+import { useProductFiltersStore } from '@web/src/stores/productFilters';
 import { ItemRarity } from '@web/src/utils/constants';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import RarityFilterItem from './RarityFilterItem';
@@ -10,7 +11,7 @@ interface RarityFiltersProps {
 
 export default function RarityFilters({ isRight = false }: RarityFiltersProps) {
   // Subscribe to the relevant filters directly from the store
-  const rarityFilters = useProductsStore((state) =>
+  const rarityFilters = useProductFiltersStore((state) =>
     isRight ? state.filters.receive.rarity : state.filters.send.rarity
   );
 
@@ -19,6 +20,7 @@ export default function RarityFilters({ isRight = false }: RarityFiltersProps) {
 
   // Local state for selected values
   const [selected, setSelected] = useState<string[]>(rarityFilters);
+  const setFilters = useProductFiltersStore((state) => state.setFilters);
 
   // Reference to prevent circular updates
   const isUpdatingRef = useRef(false);
@@ -38,7 +40,7 @@ export default function RarityFilters({ isRight = false }: RarityFiltersProps) {
       setSelected(rarity);
 
       // Get current filters
-      const currentFilters = useProductsStore.getState().filters;
+      const currentFilters = useProductFiltersStore.getState().filters;
 
       // Create new filters object that only updates the relevant side
       const newFilters = { ...currentFilters };
@@ -56,14 +58,14 @@ export default function RarityFilters({ isRight = false }: RarityFiltersProps) {
       }
 
       // Update store
-      useProductsStore.setState({ filters: newFilters });
+      setFilters(newFilters);
 
       // Reset flag
       setTimeout(() => {
         isUpdatingRef.current = false;
       }, 0);
     },
-    [isRight]
+    [isRight, setFilters]
   );
 
   // Generate counts dynamically from the store items

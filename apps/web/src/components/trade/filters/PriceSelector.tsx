@@ -1,5 +1,5 @@
 import { Accordion, AccordionItem, cn, Divider, Input, Slider } from '@heroui/react';
-import { useProductsStore } from '@web/src/stores/products';
+import { useProductFiltersStore } from '@web/src/stores/productFilters';
 import { useTranslations } from 'next-intl';
 import { ChangeEvent, useCallback, useEffect, useRef, useState } from 'react';
 import AnimatedImage from '../../ui/common/AnimatedImage';
@@ -18,8 +18,8 @@ export default function PriceSelector({ highestPrice, isRight = false }: PriceSe
   const debounceTimerRef = useRef<NodeJS.Timeout | null>(null);
 
   // Store access: select the specific filter price object and the setter
-  const setFilters = useProductsStore((state) => state.setFilters);
-  const storePriceFilter = useProductsStore(
+  const setFilters = useProductFiltersStore((state) => state.setFilters);
+  const storePriceFilter = useProductFiltersStore(
     useCallback(
       (state) => (isRight ? state.filters.receive.price : state.filters.send.price),
       [isRight]
@@ -58,6 +58,7 @@ export default function PriceSelector({ highestPrice, isRight = false }: PriceSe
       setValue([clampedStoreMin, clampedStoreMax]);
     }
     // Intentionally not depending on `value` here, as this effect syncs FROM store/props TO local state
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [storePriceFilter, highestPrice]);
 
   // --- Store Update Logic ---
@@ -71,7 +72,7 @@ export default function PriceSelector({ highestPrice, isRight = false }: PriceSe
       const clampedMin = Math.min(min, max);
       const clampedMax = Math.min(Math.max(min, max), highestPrice); // Ensure max <= highestPrice
 
-      const currentFilters = useProductsStore.getState().filters;
+      const currentFilters = useProductFiltersStore.getState().filters;
       const targetFilter = isRight ? currentFilters.receive : currentFilters.send;
 
       // Update store only if values actually changed

@@ -3,7 +3,7 @@
 import fallbackImage from '@web/public/images/fallbackItemImage.png';
 import CoinIcon from '@web/src/components/ui/icons/CoinIcon';
 import { abbreviatePrice } from '@web/src/lib/utils';
-import { SelectableItem, useProductsStore } from '@web/src/stores/products';
+import { SelectableItem, useCartStore } from '@web/src/stores/cart';
 import { useTradeStore } from '@web/src/stores/trade';
 import { ItemRarity } from '@web/src/utils/constants';
 import Decimal from 'decimal.js';
@@ -114,8 +114,7 @@ const CartItemCard = ({ item, isRight = false, disabled = false, onRemove }: Car
     ? item.currentPrices?.sellPrice?.toString() || '0'
     : item.currentPrices?.buyPrice?.toString() || '0';
 
-  const { removeItemFromSelectedSendItems, removeItemFromSelectedReceiveItems } =
-    useProductsStore();
+  const { removeItemFromSelectedSendItems, removeItemFromSelectedReceiveItems } = useCartStore();
   const { activeTrade } = useTradeStore();
   const hasActiveTrade = !!activeTrade;
 

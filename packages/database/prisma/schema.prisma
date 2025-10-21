@@ -113,6 +113,7 @@ model Price {
   buyPrice      Decimal     @map("buy_price") @db.Decimal(1000, 2) // The price we buy the item from the user at. Keep buy price as separate field for manual override
   sellPrice     Decimal     @map("sell_price") @db.Decimal(1000, 2) // The price we sell the item to the user at. Keep sell price as separate field for manual override
   itemDetailsId String      @map("item_details_id")
+  demand        Int?
   itemDetails   ItemDetails @relation(fields: [itemDetailsId], references: [id])
   tradeItems    TradeItem[]
 
@@ -148,6 +149,7 @@ model User {
   userInventories        UserInventory[]
   inventoryRequests      InventoryRequest[]
   affiliateTrades        AffiliateTrade[]
+  ban                    Ban?
 
   @@map("user")
 }
@@ -180,6 +182,17 @@ model InventoryRequest {
   completedAt DateTime? @map("completed_at")
 
   @@map("inventory_request")
+}
+
+model Ban {
+  id        Int      @id @default(autoincrement())
+  userId    String   @unique @map("user_id")
+  user      User     @relation(fields: [userId], references: [id])
+  reason    String?
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @default(now()) @updatedAt @map("updated_at")
+
+  @@map("ban")
 }
 
 // =========================================

@@ -1,4 +1,4 @@
-import { BarChart2, Settings, User } from 'lucide-react';
+﻿import { BarChart2, Settings, User } from 'lucide-react';
 import { createElement } from 'react';
 import { MainTab, NavigationItem, SystemTab, TabItem, TradeTab, UserTab } from './types';
 
@@ -19,7 +19,6 @@ export const MAIN_NAVIGATION_ITEMS: NavigationItem[] = [
     key: MainTab.SYSTEM,
     label: 'System',
     icon: createElement(Settings, { size: 20 }),
-    disabled: true,
   },
 ];
 
@@ -48,7 +47,6 @@ export const USER_TAB_ITEMS: TabItem[] = [
   {
     key: UserTab.ACTIONS,
     title: 'User Actions',
-    disabled: true,
   },
 ];
 
@@ -56,6 +54,11 @@ export const SYSTEM_TAB_ITEMS: TabItem[] = [
   {
     key: SystemTab.BOT,
     title: 'Bot Management',
+    disabled: true,
+  },
+  {
+    key: SystemTab.PRICES,
+    title: 'Price Management',
   },
 ];
 
@@ -81,7 +84,7 @@ export const DEFAULT_VALUES = {
   ACTIVE_MAIN_TAB: MainTab.USERS,
   ACTIVE_TRADE_TAB: TradeTab.RECENT,
   ACTIVE_USER_TAB: UserTab.BALANCE,
-  ACTIVE_SYSTEM_TAB: SystemTab.BOT,
+  ACTIVE_SYSTEM_TAB: SystemTab.PRICES,
   SIDEBAR_COLLAPSED: false,
   MOBILE_MENU_OPEN: false,
   TRADING_ENABLED: true,
@@ -106,6 +109,79 @@ export const ANIMATION_CONFIG = {
   },
 } as const;
 
+// Shared animation variants
+export const ADMIN_ANIMATION_VARIANTS = {
+  container: {
+    hidden: { opacity: 0 },
+    show: {
+      opacity: 1,
+      transition: {
+        staggerChildren: 0.08,
+      },
+    },
+  },
+  containerWithDelay: {
+    hidden: { opacity: 0 },
+    show: {
+      opacity: 1,
+      transition: {
+        staggerChildren: 0.08,
+        delayChildren: 0.1,
+      },
+    },
+  },
+  cardLift: {
+    hidden: { opacity: 0, y: 16 },
+    show: {
+      opacity: 1,
+      y: 0,
+      transition: {
+        type: 'spring',
+        stiffness: 180,
+        damping: 20,
+      },
+    },
+  },
+  listItem: {
+    hidden: { opacity: 0, y: 20, scale: 0.95 },
+    show: {
+      opacity: 1,
+      y: 0,
+      scale: 1,
+      transition: {
+        type: 'spring',
+        stiffness: 300,
+        damping: 24,
+      },
+    },
+    exit: {
+      opacity: 0,
+      y: -10,
+      scale: 0.95,
+      transition: {
+        duration: 0.2,
+      },
+    },
+  },
+};
+
+// Shared input class name presets
+export const ADMIN_INPUT_CLASSNAMES = {
+  base: 'w-full',
+  label: 'text-white text-xs font-bold mb-1.5',
+  inputWrapper: [
+    'bg-[#060607]',
+    'border-[#1A1A1D]/50 border-1',
+    'data-[hover=true]:border-[#1A1A1D]/80',
+    'group-data-[focus=true]:border-accent/70',
+    'rounded-md',
+    'shadow-lg',
+    'shadow-black/10',
+  ],
+  input: ['text-white', 'placeholder:text-gray-500/70', 'border-none'],
+  description: 'text-xs text-gray-400 mt-1.5',
+  errorMessage: 'text-tiny text-danger mt-1',
+};
 // Responsive breakpoints
 export const BREAKPOINTS = {
   MOBILE: 768,
@@ -134,6 +210,9 @@ export const ERROR_MESSAGES = {
   FETCH_USER_TRADES_FAILED: 'Failed to fetch user trades',
   API_ENDPOINT_NOT_FOUND: 'API endpoint not implemented yet',
   DEVELOPMENT_MODE_NOTICE: 'Using mock data in development mode',
+  BAN_USER_FAILED: 'Failed to ban user',
+  UNBAN_USER_FAILED: 'Failed to unban user',
+  RESCRAPE_PRICES_FAILED: 'Failed to rescrape prices',
 } as const;
 
 // Success messages
@@ -151,6 +230,9 @@ export const SUCCESS_MESSAGES = {
   TRADING_STATUS_MOCK: (status: string) => `Trading ${status} (simulated)`,
   BOT_RESTART_INITIATED: 'Bot restart initiated',
   BOT_RESTART_MOCK: 'Bot restart initiated (simulated)',
+  USER_BANNED: (username: string) => `${username} has been banned`,
+  USER_UNBANNED: (username: string) => `${username} has been unbanned`,
+  PRICES_SCRAPE_STARTED: 'Started price rescrape',
 } as const;
 
 // Validation rules
@@ -207,4 +289,7 @@ export const INITIAL_LOADING_STATE = {
   subtractBalance: false,
   toggleTrading: false,
   restartBot: false,
+  banUser: false,
+  unbanUser: false,
+  rescrapePrices: false,
 } as const;

@@ -5,7 +5,7 @@ import CartItemCard from '@web/src/components/trade/cards/CartItemCard';
 import SearchCard from '@web/src/components/trade/cards/SearchCard';
 import { useSendInventorySync } from '@web/src/hooks/useSendInventorySync';
 import { useInventoryStore } from '@web/src/stores/inventory';
-import { SelectableItem, useProductsStore } from '@web/src/stores/products';
+import { SelectableItem, useCartStore } from '@web/src/stores/cart';
 import { useTradeStore } from '@web/src/stores/trade';
 import Decimal from 'decimal.js';
 import { animate, AnimatePresence, motion } from 'framer-motion';
@@ -73,13 +73,11 @@ const emptyStateChildVariants = {
 };
 
 const useCartItems = (isRight: boolean) => {
-  return useProductsStore((state) =>
-    isRight ? state.selectedReceiveItems : state.selectedSendItems
-  );
+  return useCartStore((state) => (isRight ? state.selectedReceiveItems : state.selectedSendItems));
 };
 
 const useClearCart = (isRight: boolean) => {
-  return useProductsStore((state) =>
+  return useCartStore((state) =>
     isRight ? state.clearSelectedReceiveItems : state.clearSelectedSendItems
   );
 };
@@ -378,9 +376,12 @@ export default function OfferTradeCard({
 
   const { totalValue, totalQuantity } = useCartCalculations(items, isRight);
 
-  const handleTabChange = useCallback((index: number) => {
-    setSendTradeActiveTab(index);
-  }, []);
+  const handleTabChange = useCallback(
+    (index: number) => {
+      setSendTradeActiveTab(index);
+    },
+    [setSendTradeActiveTab]
+  );
 
   const handleClearCart = useCallback(() => {
     if (hasActiveTrade) return; // Don't allow clearing cart during an active trade

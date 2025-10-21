@@ -2,7 +2,7 @@
 
 import { cn } from '@heroui/theme';
 import { InventoryItem } from '@web/src/@types/api.responses';
-import { useDeviceType } from '@web/src/hooks/useIsMobile';
+import { useDeviceType } from '@web/src/hooks/useDeviceType';
 import { InventoryViewMode } from '@web/src/hooks/useSendInventorySync';
 import { useInventoryStore } from '@web/src/stores/inventory';
 import { useTradeStore } from '@web/src/stores/trade';
@@ -282,7 +282,7 @@ function TradeGrid(props: TradeGridProps): React.ReactNode {
               },
             }}
             itemClassName={`h-full w-full ${isLocked ? 'pointer-events-none opacity-70' : ''}`}
-            itemContent={renderItem as any}
+            itemContent={renderItem}
             listClassName={cn('grid', gridColumns, gridRowHeight, 'place-items-start', 'gap-0.5')}
             overscan={overscanCount}
             totalCount={totalCount}

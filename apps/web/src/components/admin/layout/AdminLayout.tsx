@@ -50,17 +50,6 @@ export default function AdminLayout({
     onToggleMobileMenu();
   };
 
-  // Mobile button styles
-  const constraintStyles = {
-    position: 'fixed' as const,
-    bottom: 0,
-    right: 0,
-    width: '100vw',
-    height: '100vh',
-    pointerEvents: 'none' as const,
-    zIndex: Z_INDEX.MOBILE_BUTTON,
-  };
-
   const buttonStyles = {
     width: MOBILE_BUTTON_CONFIG.SIZE,
     height: MOBILE_BUTTON_CONFIG.SIZE,

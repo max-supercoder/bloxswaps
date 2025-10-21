@@ -15,6 +15,8 @@ import { useLocale, useTranslations } from 'next-intl';
 import Image from 'next/image';
 import { useEffect, useMemo, useState } from 'react';
 
+// Wrap in tooltip if English-only
+
 export default function LanguageDropdown() {
   const pathname = usePathname();
   const currentLocale = useLocale() as Locale;
@@ -72,34 +74,35 @@ export default function LanguageDropdown() {
     window.location.href = targetPath;
   };
 
-  // Wrap in tooltip if English-only
-  const languageButton = (
-    <Button
-      aria-label="Select language"
-      className={`w-fit flex p-[11px] ${isEnglishOnly ? 'bg-grad-1/50 opacity-70' : 'bg-grad-1'} shadow-custom-light rounded-md ${isEnglishOnly ? 'cursor-not-allowed' : 'cursor-pointer'} items-center justify-center`}
-      disabled={isEnglishOnly}
-    >
-      <Image
-        alt={currentFlag.locale}
-        className="h-full w-full max-h-[18px] max-w-[18px]"
-        src={currentFlag.flag}
-      />
-      <span className="text-white text-sm font-semibold ">
-        {currentFlag.name.substring(0, 3).toUpperCase()}
-      </span>
-      <ChevronDown className="h-3 w-3" />
-    </Button>
-  );
+  const renderLanguageButton = function languageButton() {
+    return (
+      <Button
+        aria-label="Select language"
+        className={`w-fit flex p-[11px] ${isEnglishOnly ? 'bg-grad-1/50 opacity-70' : 'bg-grad-1'} shadow-custom-light rounded-md ${isEnglishOnly ? 'cursor-not-allowed' : 'cursor-pointer'} items-center justify-center`}
+        disabled={isEnglishOnly}
+      >
+        <Image
+          alt={currentFlag.locale}
+          className="h-full w-full max-h-[18px] max-w-[18px]"
+          src={currentFlag.flag}
+        />
+        <span className="text-white text-sm font-semibold ">
+          {currentFlag.name.substring(0, 3).toUpperCase()}
+        </span>
+        <ChevronDown className="h-3 w-3" />
+      </Button>
+    );
+  };
 
   return (
     <>
       {isEnglishOnly ? (
         <Tooltip content={t('ENGLISH_ONLY_TOOLTIP') || 'This page is only available in English'}>
-          {languageButton}
+          {renderLanguageButton()}
         </Tooltip>
       ) : (
         <Dropdown shouldBlockScroll={false}>
-          <DropdownTrigger>{languageButton}</DropdownTrigger>
+          <DropdownTrigger>{renderLanguageButton()}</DropdownTrigger>
           <DropdownMenu
             aria-label="Language selection"
             className="overflow-auto max-h-96 text-white rounded-lg"

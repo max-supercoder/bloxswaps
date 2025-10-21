@@ -3,7 +3,8 @@ import { TradeRole } from '@web/src/utils/constants';
 import { ActiveTradeResponse, TradePollResponse } from '../@types/api.responses';
 import { apiService } from '../lib/api';
 import { useAuthStore } from '../stores/auth';
-import { SelectableItem, useProductsStore } from '../stores/products';
+import { useProductsStore } from '../stores/products';
+import { SelectableItem, useCartStore } from '../stores/cart';
 import { useTradeStore } from '../stores/trade';
 
 export interface ActiveTradeItem extends SelectableItem {
@@ -13,7 +14,9 @@ export interface ActiveTradeItem extends SelectableItem {
 export const useActiveTradeQuery = () => {
   const { isAuthenticated } = useAuthStore();
   const { setActiveTrade, setActiveBot } = useTradeStore();
-  const { allItems, setSelectedReceiveItems, setSelectedSendItems } = useProductsStore();
+  const allItems = useProductsStore((state) => state.allItems);
+  const setSelectedReceiveItems = useCartStore((state) => state.setSelectedReceiveItems);
+  const setSelectedSendItems = useCartStore((state) => state.setSelectedSendItems);
 
   const parseTradeItems = (
     items: TradePollResponse['items'] | ActiveTradeResponse['trade']['items']

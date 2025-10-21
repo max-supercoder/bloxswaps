@@ -1,9 +1,10 @@
+import { Divider } from '@heroui/react';
 import CoinIcon from '@web/src/components/ui/icons/CoinIcon';
 import Logo from '@web/src/components/ui/icons/Logo';
-import { useProductsStore } from '@web/src/stores/products';
+import { MobileCartTab, useCartStore } from '@web/src/stores/cart';
 import { motion } from 'framer-motion';
 import { useTranslations } from 'next-intl';
-import { memo, useMemo } from 'react';
+import { memo, useCallback, useMemo } from 'react';
 import { PiHandTapDuotone } from 'react-icons/pi';
 import AnimatedNumber from '../ui/common/AnimatedNumber';
 
@@ -12,7 +13,7 @@ interface MobileTradeButtonProps {
 }
 
 const MobileTradeButton: React.FC<MobileTradeButtonProps> = ({ openCartModal }) => {
-  const { selectedSendItems, selectedReceiveItems } = useProductsStore();
+  const { selectedSendItems, selectedReceiveItems, setMobileCartTab } = useCartStore();
   const t = useTranslations();
   const totalSendValue = useMemo(() => {
     return selectedSendItems.reduce(
@@ -36,17 +37,25 @@ const MobileTradeButton: React.FC<MobileTradeButtonProps> = ({ openCartModal }) 
     return selectedReceiveItems.reduce((acc, item) => acc + item.selectedQuantity, 0);
   }, [selectedReceiveItems]);
 
+  const handleOpenCartModal = useCallback(
+    (tab?: MobileCartTab) => {
+      setMobileCartTab(tab ?? 'you-offer');
+      openCartModal();
+    },
+    [openCartModal, setMobileCartTab]
+  );
+
   return (
     <div className="flex justify-center items-center bg-transparent p-2 absolute bottom-0 left-0 w-full h-[4.325rem] z-50">
       <div className="relative w-full h-full">
         <div className="absolute inset-0 mb-2 rounded-md ring-2 ring-accent h-full w-full animate-pulse" />
-        <button
-          className="mb-2 bg-btn-grad w-full shadow-md shadow-black/50 rounded-md h-full overflow-visible relative"
-          type="button"
-          onClick={openCartModal}
-        >
+        <div className="mb-2 bg-btn-grad w-full shadow-md shadow-black/50 rounded-md h-full overflow-visible relative">
           <div className="grid grid-cols-3 w-full h-full py-1 px-2">
-            <div className="flex flex-col items-start text-xs justify-center w-full">
+            <button
+              className="relative flex flex-col items-start text-xs justify-center w-full bg-transparent p-0 text-left cursor-pointer"
+              type="button"
+              onClick={() => handleOpenCartModal('you-offer')}
+            >
               <p className="text-gray-300">{t('PAGES.TRADE.COMMON.YOU_PROVIDE')}</p>
               <div className="flex items-center gap-1">
                 <span className="min-w-[80px] inline-block text-left">
@@ -56,9 +65,17 @@ const MobileTradeButton: React.FC<MobileTradeButtonProps> = ({ openCartModal }) 
                   <p className="text-center text-white text-xs font-bold">{totalSendItemCount}</p>
                 </div>
               </div>
-            </div>
+              <Divider
+                className="absolute -translate-y-1/2 top-1/2 right-0 h-8 opacity-50"
+                orientation="vertical"
+              />
+            </button>
 
-            <div className="flex flex-col items-center justify-center w-full">
+            <button
+              className="flex flex-col items-center justify-center w-full bg-transparent p-0 cursor-pointer"
+              type="button"
+              onClick={() => handleOpenCartModal()}
+            >
               <Logo className="text-white" />
               <p className="text-white text-xs font-medium">{t('COMMON.START_TRADE')}</p>
               <motion.div
@@ -75,9 +92,13 @@ const MobileTradeButton: React.FC<MobileTradeButtonProps> = ({ openCartModal }) 
               >
                 <PiHandTapDuotone className="text-white" size={16} />
               </motion.div>
-            </div>
+            </button>
 
-            <div className="flex flex-col items-end text-xs justify-center w-full">
+            <button
+              className="relative flex flex-col items-end text-xs justify-center w-full bg-transparent p-0 text-right cursor-pointer"
+              type="button"
+              onClick={() => handleOpenCartModal('you-receive')}
+            >
               <p className="text-gray-300">{t('PAGES.TRADE.COMMON.YOU_RECEIVE')}</p>
               <div className="flex items-center gap-1">
                 <div className="h-5 w-5 flex items-center justify-center rounded-full bg-gray-700">
@@ -94,9 +115,13 @@ const MobileTradeButton: React.FC<MobileTradeButtonProps> = ({ openCartModal }) 
                   />
                 </span>
               </div>
-            </div>
+              <Divider
+                className="absolute -translate-y-1/2 top-1/2 left-0 h-8 opacity-50"
+                orientation="vertical"
+              />
+            </button>
           </div>
-        </button>
+        </div>
       </div>
     </div>
   );

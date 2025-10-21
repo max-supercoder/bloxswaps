@@ -1,4 +1,6 @@
+import { Href } from '@web/data/Navigation';
 import { env } from '@web/env.mjs';
+import { Locale } from '@web/src/i18n/request';
 import { Metadata } from 'next';
 
 const defaultSEO: Metadata = {
@@ -29,12 +31,12 @@ const defaultSEO: Metadata = {
 
 export interface BreadcrumbItemSchema {
   label: string;
-  href: string;
+  href: Href;
 }
 
 export function generateBreadcrumbListSchema(
   items: BreadcrumbItemSchema[],
-  locale: string
+  locale: Locale
 ): object {
   const siteUrl = env.NEXT_PUBLIC_SITE_DOMAIN
     ? `https://${env.NEXT_PUBLIC_SITE_DOMAIN}`
@@ -46,7 +48,7 @@ export function generateBreadcrumbListSchema(
     '@context': 'https://schema.org',
     '@type': 'BreadcrumbList',
     itemListElement: items.map((item, index) => {
-      const itemHref = item.href.startsWith('/') ? item.href : `/${item.href}`;
+      const itemHref = item.href.toString().startsWith('/') ? item.href : `/${item.href}`;
 
       const path = itemHref === '/' ? localePrefix || '/' : `${localePrefix}${itemHref}`;
 

@@ -1,9 +1,9 @@
 import { useCallback, useEffect, useRef } from 'react';
 import { getItems } from '../app/actions';
 import { apiService } from '../lib/api';
-import { useAuthStore } from '../stores/auth';
 import { useInventoryStore } from '../stores/inventory';
 import { useProductsStore } from '../stores/products';
+import { useCartStore } from '../stores/cart';
 import { useTradeStore } from '../stores/trade';
 import { useFetchUserInventory } from './useInventory';
 import { useUserBalance } from './useUserBalance';
@@ -21,11 +21,10 @@ type ToastType = 'success' | 'foreground' | 'danger' | 'warning';
 export const useTradePolling = () => {
   const pollingIntervalRef = useRef<NodeJS.Timeout | null>(null);
   const { setUserInventory } = useInventoryStore();
-  const { clearSelectedSendItems, clearSelectedReceiveItems, setAllReceiveItems, setAllItems } =
-    useProductsStore();
+  const { setAllReceiveItems, setAllItems } = useProductsStore();
+  const { clearSelectedSendItems, clearSelectedReceiveItems } = useCartStore();
   const { fetchUserInventory } = useFetchUserInventory(); // Renamed for clarity
   const { activeTrade, setActiveTrade, setActiveBot } = useTradeStore();
-  const { setUser } = useAuthStore();
 
   // Function to stop polling - memoized
   const stopPolling = useCallback(() => {
@@ -196,9 +195,6 @@ export const useTradePolling = () => {
     // Check if there is an active trade before polling
     if (activeTrade) {
       pollTradeStatus();
-    } else {
-      // Optionally handle the case where startPolling is called without an active trade
-      console.log('startPolling called but no active trade exists.');
     }
   }, [activeTrade, pollTradeStatus]); // Dependencies include activeTrade and the memoized poll function
 

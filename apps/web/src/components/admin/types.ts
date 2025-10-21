@@ -1,5 +1,5 @@
 import { User as UserType } from '@bloxswaps/database';
-import { RobloxUser } from '@web/src/lib/api/roblox';
+import { AdminSearchResultRobloxUser } from '@web/src/types/admin';
 import { ReactNode } from 'react';
 
 // Tab types for main categories
@@ -23,6 +23,7 @@ export enum UserTab {
 
 export enum SystemTab {
   BOT = 'bot-management',
+  PRICES = 'price-management',
 }
 
 // Import and re-export TradeWithItemDetails from admin API
@@ -38,6 +39,9 @@ export interface LoadingState {
   subtractBalance: boolean;
   toggleTrading: boolean;
   restartBot: boolean;
+  banUser: boolean;
+  unbanUser: boolean;
+  rescrapePrices: boolean;
 }
 
 // Navigation item interface
@@ -66,7 +70,7 @@ export interface AdminState {
   // Data states
   recentTrades: TradeWithItemDetails[];
   userTrades: TradeWithItemDetails[];
-  selectedUser: RobloxUser | null;
+  selectedUser: AdminSearchResultRobloxUser | null;
 
   // Form states
   balanceAmount: string;
@@ -94,7 +98,7 @@ export interface AdminActions {
   // Data actions
   setRecentTrades: (trades: TradeWithItemDetails[]) => void;
   setUserTrades: (trades: TradeWithItemDetails[]) => void;
-  setSelectedUser: (user: RobloxUser | null) => void;
+  setSelectedUser: (user: AdminSearchResultRobloxUser | null) => void;
 
   // Form actions
   setBalanceAmount: (amount: string) => void;
@@ -125,6 +129,9 @@ export interface AdminApiService {
   adjustBalance: (robloxUsername: string, amount: number) => Promise<void>;
   toggleTrading: (enabled: boolean) => Promise<void>;
   restartBot: () => Promise<void>;
+  banUser: (robloxUsername: string, reason?: string) => Promise<void>;
+  unbanUser: (robloxUsername: string) => Promise<void>;
+  rescrapePrices: () => Promise<void>;
 }
 
 // Error types

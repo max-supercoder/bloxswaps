@@ -1,3 +1,5 @@
+import { Messages } from '@web/src/@types/i18n';
+import { Locale } from '@web/src/i18n/request';
 import generateSEO from '@web/src/utils/seo';
 import { getMessages, getTranslations } from 'next-intl/server';
 import FAQPageClient from './client'; // Renamed import for clarity
@@ -21,7 +23,7 @@ interface FAQQuestionSchema {
   };
 }
 
-const generateFaqSchema = async (locale: string) => {
+const generateFaqSchema = async (locale: Locale) => {
   const t = await getTranslations({ locale, namespace: 'PAGES.FAQ.QUESTIONS' });
   const messages = await getMessages({ locale }); // Get all messages for the locale
   const faqMessages = messages.PAGES?.FAQ.QUESTIONS as Record<string, any> | undefined; // Access the FAQ namespace
@@ -41,8 +43,8 @@ const generateFaqSchema = async (locale: string) => {
       Object.prototype.hasOwnProperty.call(faqMessages, questionKey) &&
       Object.prototype.hasOwnProperty.call(faqMessages, answerKey)
     ) {
-      const question = t(questionKey as any);
-      const rawAnswer = t.raw(answerKey as any);
+      const question = t(questionKey as keyof Messages['PAGES']['FAQ']['QUESTIONS']);
+      const rawAnswer = t.raw(answerKey as keyof Messages['PAGES']['FAQ']['QUESTIONS']);
 
       mainEntity.push({
         '@type': 'Question',
@@ -69,7 +71,7 @@ const generateFaqSchema = async (locale: string) => {
   };
 };
 
-export const generateMetadata = async ({ params }: { params: Promise<{ locale: string }> }) => {
+export const generateMetadata = async ({ params }: { params: Promise<{ locale: Locale }> }) => {
   const { locale } = await params;
   // Fetch translations for metadata
   const t = await getTranslations({ locale, namespace: 'PAGES.FAQ' });
@@ -99,7 +101,7 @@ export const generateMetadata = async ({ params }: { params: Promise<{ locale: s
   return baseMetadata;
 };
 
-export default async function FAQPageWrapper({ params }: { params: Promise<{ locale: string }> }) {
+export default async function FAQPageWrapper({ params }: { params: Promise<{ locale: Locale }> }) {
   const { locale } = await params;
   const faqSchema = await generateFaqSchema(locale);
   return <FAQPageClient faqSchema={faqSchema} />;

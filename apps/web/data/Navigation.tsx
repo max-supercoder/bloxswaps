@@ -1,49 +1,71 @@
 import FAQIcon from '@web/src/components/ui/icons/FaqIcon';
 import TradeIcon from '@web/src/components/ui/icons/TradeIcon';
-import { Sparkles } from 'lucide-react';
+import { Link } from '@web/src/i18n/navigation';
+import { Coins, Sparkles } from 'lucide-react';
+import { ComponentProps } from 'react';
+export type Href = ComponentProps<typeof Link>['href'];
 
-export interface NavigationItem {
+type BaseItem = {
   name: string;
-  path: string;
   icon: React.ReactNode;
   isActive: boolean;
   perms: number;
-  onClick?: () => void;
-}
+};
+
+export type NavLinkItem = BaseItem & {
+  kind: 'link';
+  path: Href;
+};
+
+export type NavActionItem = BaseItem & {
+  kind: 'action';
+  onClick: () => void;
+};
+
+export type NavigationItem = NavLinkItem | NavActionItem;
 
 export const Header = (
   path: string,
   onCodeModalOpen: () => void,
   hasAppliedCode: boolean,
-  t?: (key: string) => string
+  t: (key: string) => string
 ) => {
-  // Simplify active detection by checking if the path includes the route segment
   const isPathActive = (segment: string) => path.includes(segment);
 
   const navItems: NavigationItem[] = [
     {
-      name: t ? t('COMMON.TRADE') : 'Trade',
+      kind: 'link',
+      name: t('COMMON.TRADE'),
       path: '/trade',
       icon: <TradeIcon />,
       isActive: isPathActive('trade'),
       perms: 0,
     },
     {
-      name: t ? t('NAV.FAQ') : 'FAQ',
+      kind: 'link',
+      name: t('NAV.FAQ'),
       path: '/faq',
       icon: <FAQIcon />,
       isActive: isPathActive('faq'),
+      perms: 0,
+    },
+    {
+      kind: 'link',
+      name: t('PAGES.VALUE_SHEET.TITLE'),
+      path: '/values',
+      icon: <Coins className="h-4 w-4" />,
+      isActive: isPathActive('values'),
       perms: 0,
     },
   ];
 
   if (!hasAppliedCode) {
     navItems.push({
-      name: t ? t('NAV.FREE_GODLY') : 'Free Godly',
-      path: '#',
+      kind: 'action',
+      name: t('NAV.FREE_GODLY'),
+      onClick: onCodeModalOpen,
       icon: <Sparkles className="h-4 w-4" />,
       isActive: false,
-      onClick: () => onCodeModalOpen(),
       perms: 0,
     });
   }

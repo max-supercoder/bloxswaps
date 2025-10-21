@@ -35,7 +35,15 @@
     "VIEW_TRADE": "View Trade",
     "JOIN_TRADE": "Dołącz do handlu",
     "CANCEL_TRADE": "Anuluj transakcję",
-    "START_TRADE": "Rozpocznij handel"
+    "START_TRADE": "Rozpocznij handel",
+    "BREADCRUMBS": {
+      "HOME": "Strona główna"
+    },
+    "PAGINATION": {
+      "ROWS_PER_PAGE": "Wiersze na stronę",
+      "ROWS_LABEL": "{count} wierszy",
+      "SHOWING_RANGE": "Wyświetlanie {start}-{end} z {total} pozycji"
+    }
   },
   "LOGIN_MODAL": {
     "TITLE": "Zaloguj się za pomocą Roblox",
@@ -94,7 +102,7 @@
         "RESET_FILTERS": "Zresetuj Filtry",
         "REMOVE": "Usuń",
         "CART": "Koszyk",
-        "IMPORT_INVENTORY": "Importuj{break, select, true {<br/>} other {}} Ekwipunek",
+        "IMPORT_INVENTORY": "Importuj<br></br> Ekwipunek",
         "OVERSTOCK": "Nadmiar",
         "CLEAR_CART": "Wyczyść Koszyk",
         "NET_ITEMS_VALUE": "{abbreviated, select, true {Netto:} other {Wartość Netto Przedmiotów}}",
@@ -119,7 +127,15 @@
         }
       },
       "SEARCH_CARD": {
-        "PLACEHOLDER": "Szukaj swoich przedmiotów..."
+        "PLACEHOLDER": "Szukaj swoich przedmiotów...",
+        "SORT": {
+          "PRICE_HIGH": "Cena: wysoka → niska",
+          "PRICE_LOW": "Cena: Niska → Wysoka",
+          "NAME_ASC": "Nazwa: A → Z",
+          "NAME_DESC": "Nazwa: Z → A",
+          "STOCK_HIGH": "Zapasy: Wysoki → Niski",
+          "STOCK_LOW": "Zapasy: Niskie → Wysokie"
+        }
       },
       "CANCEL": {
         "TITLE": "Anuluj Handel",
@@ -179,6 +195,13 @@
         "YOUR_OFFER": "Twoja Oferta",
         "YOU_RECEIVE": "Otrzymujesz"
       },
+      "CART_LIMIT_MODAL": {
+        "TITLE": "Osiągnięto limit koszyka",
+        "DESCRIPTION": "W {sideLabel} można zachować tylko cztery elementy. Wybierz jeden z nich, aby zastąpić lub anulować nowy wybór.",
+        "INCOMING_ITEM_LABEL": "Element przychodzący",
+        "REPLACE_PROMPT": "Zastąp istniejący element",
+        "REPLACE_BUTTON": "Wymień element"
+      },
       "CART_MODAL": {
         "NO_ITEMS_SELECTED_MESSAGE": "Dodaj kilka przedmiotów do swojej oferty, aby rozpocząć handel!",
         "CHOOSE_ITEMS_MESSAGE": "Wybierz przedmioty, które chcesz od nas otrzymać!"
@@ -218,7 +241,7 @@
         "JOIN_OR_ADD": {
           "LIST": {
             "1": "Wyślij Zaproszenie do Znajomych",
-            "2": "Wróć na tę stronę i kliknij '{friendRequest}'"
+            "2": "Wróć na tę stronę i kliknij \"{friendRequest}\""
           }
         },
         "MOBILE_TRADE_BOTTOM_NAV": {
@@ -270,7 +293,7 @@
         "Q10": "Jak działa BloxSwaps?",
         "A10": "BloxSwaps umożliwia natychmiastową wymianę posiadanych przedmiotów z MM2 na wymarzone przedmioty z naszego OGROMNEGO magazynu na miejscu. Po prostu wybierz swoje przedmioty z Murder Mystery 2, przejrzyj dostępne zasoby i zainicjuj wymianę. Proces jest łatwy, bezpieczny i natychmiastowy!",
         "Q11": "Czy za handel pobierana jest opłata?",
-        "A11": "BloxSwaps działa jak zwykły handlarz MM2, co oznacza, że kupuje i sprzedaje przedmioty. Opłaty różnią się w zależności od przedmiotu, biorąc pod uwagę podaż i popyt. Ceny na Bloxswaps są ostateczne i natychmiastowe, zapewniając oszczędność czasu i uczciwe doświadczenie handlowe! Niewielkie opłaty pokrywają koszty operacyjne, które pomagają utrzymać bezpieczeństwo i wydajność platformy.",
+        "A11": "BloxSwaps działa jak zwykły handlarz MM2, co oznacza, że kupuje i sprzedaje przedmioty. Opłaty różnią się w zależności od przedmiotu, biorąc pod uwagę podaż i popyt. Warto?ci na Bloxswaps są ostateczne i natychmiastowe, zapewniając oszczędność czasu i uczciwe doświadczenie handlowe! Niewielkie opłaty pokrywają koszty operacyjne, które pomagają utrzymać bezpieczeństwo i wydajność platformy.",
         "Q12": "Jakimi przedmiotami mogę handlować na BloxSwaps?",
         "A12": "BloxSwaps umożliwia wymianę każdego przedmiotu z Murder Mystery 2, od commonów po ulubione boskie przedmioty! BloxSwaps ma tysiące przedmiotów w magazynie, dzięki czemu każdy może znaleźć swój wymarzony przedmiot!",
         "Q13": "Dlaczego moje przedmioty znajdują się w Overstock?",
@@ -312,7 +335,7 @@
       "ALL_QUESTIONS_TITLE": "Wszystkie pytania",
       "BROWSE_BY_CATEGORY": "Przeglądaj wszystkie często zadawane pytania według kategorii",
       "SEARCH_RESULTS_TITLE": "Wyniki wyszukiwania",
-      "SEARCH_RESULTS_COUNT": "Znaleziono {count} {count, plural, one {wynik} other {wyniki}} dla \"{searchTerm}\".",
+      "SEARCH_RESULTS_COUNT": "Znaleziono {count, plural, one {wynik} other {wyniki}} dla \"{searchTerm}\".",
       "NO_RESULTS_FOUND": "Nie znaleziono pytań pasujących do wyszukiwania.",
       "DISCORD_SUPPORT_TITLE": "Wciąż masz pytania? Dołącz do naszej społeczności!",
       "DISCORD_SUPPORT_PROMPT": "Uzyskaj pomoc od naszej przyjaznej społeczności i personelu pomocniczego na Discordzie.",
@@ -425,6 +448,34 @@
       "NO_POSTS": {
         "MESSAGE": "Nie znaleziono żadnych postów w tej kategorii.",
         "BACK_TO_BLOG_LINK": "Powrót do bloga"
+      }
+    },
+    "VALUE_SHEET": {
+      "TITLE": "Arkusz wartości",
+      "SUBTITLE": "Aktualne wartości, dostępność i informacje rynkowe dla wszystkich produktów.",
+      "FILTERS": {
+        "SEARCH_PLACEHOLDER": "Szukaj według nazwy...",
+        "RARITY": "Rzadkość",
+        "TYPE": "Typ",
+        "SORT": "Sortuj"
+      },
+      "SORT": {
+        "MARKET_DESC": "Wartość rynkowa: Wysoka → Niska",
+        "MARKET_ASC": "Wartość rynkowa: Niska → Wysoka",
+        "DEMAND_DESC": "Zapotrzebowanie: Wysokie → Niskie",
+        "DEMAND_ASC": "Zapotrzebowanie: Niskie → Wysokie",
+        "NAME_ASC": "Nazwa: A → Z",
+        "NAME_DESC": "Nazwa: Z → A"
+      },
+      "TABLE": {
+        "COL_ITEM": "Pozycja",
+        "COL_NAME": "Nazwa",
+        "COL_TYPE": "Typ",
+        "COL_RARITY": "Rzadkość",
+        "COL_DEMAND": "Zapotrzebowanie",
+        "COL_MARKET": "Wartość rynkowa",
+        "EMPTY": "Brak elementów do wyświetlenia.",
+        "CHROMA": "CHROMA"
       }
     }
   },

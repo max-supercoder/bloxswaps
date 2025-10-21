@@ -1,11 +1,18 @@
+// app/robots.ts
 import { env } from '@web/env.mjs';
 import type { MetadataRoute } from 'next';
 
 export default function robots(): MetadataRoute.Robots {
-  let baseUrl = env.NEXT_PUBLIC_SITE_DOMAIN?.startsWith('http')
-    ? env.NEXT_PUBLIC_SITE_DOMAIN
-    : `https://${env.NEXT_PUBLIC_SITE_DOMAIN || 'localhost:3000'}`;
-  baseUrl = baseUrl.replace(/\/$/, ''); // Remove trailing slash
+  const site = env.NEXT_PUBLIC_SITE_DOMAIN || 'localhost:3000';
+  const baseUrl = site.startsWith('http') ? site.replace(/\/$/, '') : `https://${site}`;
+
+  const isProd =
+    (process.env.VERCEL_ENV
+      ? process.env.VERCEL_ENV === 'production'
+      : process.env.NODE_ENV === 'production') && process.env.NEXT_PUBLIC_DISABLE_INDEXING !== '1';
+
+  // Block non-prod deployments from indexing
+  if (!isProd) return { rules: [{ userAgent: '*', disallow: '/' }] };
 
   return {
     rules: [
@@ -13,33 +20,13 @@ export default function robots(): MetadataRoute.Robots {
         userAgent: '*',
         allow: '/',
         disallow: [
-          '/admin/',
-          '/api/',
-          '/_next/',
-          '/_next/static/',
-          '/favicon.ico',
-          '/*.css$',
-          '/*.js$',
-          '/*.map$',
-        ],
-      },
-      // Specific rules for search engine bots
-      {
-        userAgent: ['Googlebot', 'Bingbot', 'Slurp'],
-        allow: '/',
-        disallow: [
-          '/admin/',
-          '/api/',
-          '/_next/',
-          '/_next/static/',
-          '/favicon.ico',
-          '/*.css$',
-          '/*.js$',
-          '/*.map$',
+          '/admin',
+          '/api',
+          // add any private routes here
         ],
       },
     ],
     sitemap: `${baseUrl}/sitemap.xml`,
-    host: baseUrl,
+    host: new URL(baseUrl).host,
   };
 }

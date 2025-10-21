@@ -31,10 +31,16 @@ export class TradeController {
     return await this.tradeService.cancelOngoingTrades(session.user.id);
   }
 
-  @Get()
+  @Get('active')
   @SerializeOptions({ type: TradeBotResponseDto })
   async getActiveTrade(@Session() session: AuthenticatedSession): Promise<TradeBotResponseDto> {
-    return await this.tradeService.getActiveTrade(session.user.id);
+    return await this.tradeService.getUserActiveTrade(session.user.id);
+  }
+
+  @Get('past')
+  @SerializeOptions({ type: TradeResponseDto })
+  async getUserPastTrades(@Session() session: AuthenticatedSession): Promise<TradeResponseDto[]> {
+    return await this.tradeService.getUserPastTrades(session.user.id);
   }
 
   @Get(':tradeId')

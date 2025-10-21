@@ -1,3 +1,4 @@
+import { Href } from '@web/data/Navigation';
 import {
   DiscordIcon,
   InstagramIcon,
@@ -8,20 +9,32 @@ import {
 import { Link } from '@web/src/i18n/navigation';
 import env from 'env.mjs';
 import { useTranslations } from 'next-intl';
-import NextLink from 'next/link';
+import React from 'react';
+type InternalFooterItem = {
+  kind: 'internal';
+  href: Href;
+  label: string;
+  prefetch?: boolean;
+};
+
+type ExternalFooterItem = {
+  kind: 'external';
+  url: string;
+  label: string;
+  rel?: string;
+  target?: '_blank' | '_self' | '_parent' | '_top';
+};
+
+type FooterItem = InternalFooterItem | ExternalFooterItem;
 
 interface FooterColumn {
   colLabel: string;
   items: FooterItem[];
 }
-interface FooterItem {
-  href: string;
-  label: string;
-}
 
 interface SocialMedia {
   label: string;
-  icon: any;
+  icon: React.ReactNode;
   link: string;
 }
 
@@ -32,16 +45,16 @@ export default function FooterItems() {
     {
       colLabel: t('SUPPORT'),
       items: [
-        { href: '/faq', label: t('ROUTES.FAQ') },
-        { href: env.NEXT_PUBLIC_SITE_DISCORD, label: t('SOCIALS.DISCORD') },
+        { kind: 'internal', href: '/faq', label: t('ROUTES.FAQ') },
+        { kind: 'external', url: env.NEXT_PUBLIC_SITE_DISCORD, label: t('SOCIALS.DISCORD') },
       ],
     },
     {
       colLabel: t('RESOURCES'),
       items: [
-        { href: '/blog', label: t('ROUTES.BLOG') },
-        { href: '/trade', label: t('ROUTES.TRADE') },
-        { href: '/affiliate', label: t('ROUTES.AFFILIATE') },
+        { kind: 'internal', href: '/blog', label: t('ROUTES.BLOG') },
+        { kind: 'internal', href: '/trade', label: t('ROUTES.TRADE') },
+        { kind: 'internal', href: '/affiliate', label: t('ROUTES.AFFILIATE') },
       ],
     },
   ];
@@ -109,22 +122,39 @@ export default function FooterItems() {
                 {menu.colLabel}
               </h3>
               <ul className="space-y-4">
-                {menu.items.map(({ href, label }) => (
-                  <li key={href} className="group">
-                    <Link
-                      className="text-white/70 hover:text-accent transition-all duration-300 block relative"
-                      href={href as any}
-                      prefetch={false}
-                      target={href.split('.').pop() === 'com' ? '_blank' : '_parent'}
-                    >
-                      <span className="absolute -left-4 opacity-0 transform -translate-x-2 group-hover:opacity-100 group-hover:translate-x-0 transition-all duration-300 text-accent">
-                        ›
-                      </span>
-                      <span className="inline-block group-hover:translate-x-1 transition-all duration-300">
-                        {label}
-                      </span>
-                    </Link>
-                  </li>
+                {menu.items.map((item) => (
+                  <React.Fragment
+                    key={item.kind === 'internal' ? item.href.toString() : item.url.toString()}
+                  >
+                    {item.kind === 'internal' ? (
+                      <li className="group">
+                        <Link
+                          className="text-white/70 hover:text-accent transition-all duration-300 block relative"
+                          href={item.href}
+                          prefetch={item.href === '/trade'}
+                          target="_parent"
+                        >
+                          <span className="absolute -left-4 opacity-0 transform -translate-x-2 group-hover:opacity-100 group-hover:translate-x-0 transition-all duration-300 text-accent">
+                            ›
+                          </span>
+                          <span className="inline-block group-hover:translate-x-1 transition-all duration-300">
+                            {item.label}
+                          </span>
+                        </Link>
+                      </li>
+                    ) : (
+                      <li key={item.url} className="group">
+                        <a
+                          className="text-white/70 hover:text-accent transition-all duration-300 block relative"
+                          href={item.url.toString()}
+                          rel="noopener noreferrer nofollow"
+                          target="_blank"
+                        >
+                          {item.label}
+                        </a>
+                      </li>
+                    )}
+                  </React.Fragment>
                 ))}
               </ul>
             </div>
@@ -139,18 +169,17 @@ export default function FooterItems() {
           </h3>
           <div className="flex items-center gap-3 flex-wrap">
             {socialHandles.map((item, idx) => (
-              <NextLink
+              <a
                 key={idx}
                 className="group"
-                href={item.link}
-                prefetch={false}
+                href={item.link.toString()}
                 rel="noopener noreferrer nofollow"
                 target="_blank"
               >
                 <div className="w-10 h-10 bg-white/10 backdrop-blur-sm rounded-full flex items-center justify-center group-hover:bg-accent/20 transition-all duration-300 border border-transparent group-hover:border-accent/40 group-hover:-translate-y-1 group-hover:shadow-[0_0_15px_rgba(234,56,77,0.3)]">
                   {item.icon}
                 </div>
-              </NextLink>
+              </a>
             ))}
           </div>
         </div>

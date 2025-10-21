@@ -8,17 +8,18 @@ import MobileStartTradeButton from '@web/src/components/trade/MobileStartTradeBu
 import MobileTradeBottomNav from '@web/src/components/trade/MobileTradeBottomNav';
 import TradeTabs from '@web/src/components/trade/MobileTradeTabs';
 import CartModal from '@web/src/components/trade/modals/CartModal';
+import CartReplacementModal from '@web/src/components/trade/modals/CartReplacementModal';
 import JoinTradeLobbyModal from '@web/src/components/trade/modals/JoinTradeLobbyModal';
 import ViewTradeModal from '@web/src/components/trade/modals/ViewTradeModal';
 import CreatorProgressPopover from '@web/src/components/trade/referral/CreatorProgressPopover';
-import CodeRedemptionModal from '@web/src/components/ui/modals/CodeRedemptionModal';
 import { useActiveInventoryRequestQuery } from '@web/src/hooks/useActiveInventoryRequestQuery';
 import { useActiveTradeQuery } from '@web/src/hooks/useActiveTradeQuery';
+import { useDeviceType } from '@web/src/hooks/useDeviceType';
 import { useInventoryRequestPolling } from '@web/src/hooks/useInventoryRequestPolling';
-import { useDeviceType } from '@web/src/hooks/useIsMobile';
-import { useCancelTrade, useCreateTrade } from '@web/src/hooks/useTrade';
+import { useCreateTrade } from '@web/src/hooks/useTrade';
 import { useTradePolling } from '@web/src/hooks/useTradePolling';
 import { useAuthStore } from '@web/src/stores/auth';
+import { useCartStore } from '@web/src/stores/cart';
 import { useInventoryStore } from '@web/src/stores/inventory';
 import { useProductsStore } from '@web/src/stores/products';
 import { useReferralStore } from '@web/src/stores/referral';
@@ -26,7 +27,7 @@ import { useTradeStore } from '@web/src/stores/trade';
 import { isAxiosError } from 'axios';
 import { useTranslations } from 'next-intl';
 import { useSearchParams } from 'next/navigation';
-import { useEffect } from 'react';
+import { useEffect, useMemo } from 'react';
 
 interface ClientProps {
   items: InventoryItem[];
@@ -39,17 +40,11 @@ export default function Client(props: ClientProps) {
   const searchParams = useSearchParams();
   const refCode = searchParams.get('ref');
 
-  const {
-    isModalOpen: isReferralModalOpen,
-    code: referralCode,
-    openModal: openReferralModal,
-    closeModal: closeReferralModal,
-    setCode: setReferralCode,
-    submitCode: submitReferralCode,
-  } = useReferralStore();
+  const openReferralModal = useReferralStore((state) => state.openModal);
 
-  const { isAuthenticated, openLoginModal, isInitialized, isLoading } = useAuthStore();
-  const { setSiteInventory, setUserInventory } = useInventoryStore();
+  const { isAuthenticated, openLoginModal, isInitialized } = useAuthStore();
+  const { setSiteInventory, setUserInventory, userInventory } = useInventoryStore();
+  const { setAllReceiveItems, setAllItems, allItems, allReceiveItems } = useProductsStore();
   const { startPolling: startTradePolling } = useTradePolling();
   const { startPolling: startInventoryRequestPolling } = useInventoryRequestPolling();
 
@@ -57,7 +52,7 @@ export default function Client(props: ClientProps) {
 
   useEffect(() => {
     // Wait until auth state is fully initialized and not in a loading transition.
-    if (!isInitialized || isLoading || !refCode) {
+    if (!isInitialized || !refCode) {
       return;
     }
 
@@ -66,13 +61,12 @@ export default function Client(props: ClientProps) {
     } else {
       openLoginModal();
     }
-  }, [refCode, isAuthenticated, isInitialized, isLoading, openReferralModal, openLoginModal]);
+  }, [refCode, isAuthenticated, isInitialized, openReferralModal, openLoginModal]);
 
+  // Initialize stores with server data on mount
   useEffect(() => {
     setSiteInventory(items);
   }, [items, setSiteInventory]);
-
-  const { setAllReceiveItems, setAllItems } = useProductsStore();
 
   useEffect(() => {
     // Always update the primary item list
@@ -84,8 +78,6 @@ export default function Client(props: ClientProps) {
         .filter((item) => item.availableQuantity > 0)
         .filter((item) => item.currentPrices.sellPrice)
     );
-
-    // Only depends on items changing now for receive/all items
   }, [items, setAllReceiveItems, setAllItems]);
 
   const {
@@ -106,7 +98,7 @@ export default function Client(props: ClientProps) {
     onClose: onViewTradeModalClose,
   } = useDisclosure();
 
-  const { selectedReceiveItems, selectedSendItems } = useProductsStore();
+  const { selectedReceiveItems, selectedSendItems } = useCartStore();
   const { activeTrade, setActiveTrade, setActiveBot } = useTradeStore();
 
   useActiveTradeQuery();
@@ -114,6 +106,17 @@ export default function Client(props: ClientProps) {
   const deviceType = useDeviceType();
   const isMobileOrTablet = deviceType === 'mobile' || deviceType === 'tablet';
   const isDesktop = deviceType === 'desktop';
+
+  // Use store data instead of props for UI rendering
+  // This allows polling hooks to update the UI automatically
+  const currentItems = allItems.length > 0 ? allItems : items;
+  const currentUserInventory = userInventory.length > 0 ? userInventory : initialUserInventory;
+  const currentReceiveItems =
+    allReceiveItems.length > 0
+      ? allReceiveItems
+      : items.filter((i) => i.availableQuantity > 0).filter((i) => i.currentPrices.sellPrice);
+
+  const receiveItems = useMemo(() => currentReceiveItems, [currentReceiveItems]);
 
   //Fetch the user inventory on component mount
   useEffect(() => {
@@ -156,24 +159,6 @@ export default function Client(props: ClientProps) {
     }
   );
 
-  const { mutate: cancelTrade, isLoading: isCancelTradeLoading } = useCancelTrade(
-    () => {
-      setActiveTrade(null);
-      addToast({
-        title: t('PAGES.TRADE.CANCEL.SUCCESS.TITLE'),
-        description: t('PAGES.TRADE.CANCEL.SUCCESS.DESCRIPTION'),
-        color: 'foreground',
-      });
-    },
-    (error) => {
-      console.log(error);
-      addToast({
-        title: t('PAGES.TRADE.CANCEL.ERROR.TITLE'),
-        description: t('PAGES.TRADE.CANCEL.ERROR.GENERIC.DESCRIPTION'),
-        color: 'danger',
-      });
-    }
-  );
   const onStartTrade = () => {
     if (isAuthenticated) {
       createTrade({
@@ -191,41 +176,6 @@ export default function Client(props: ClientProps) {
     }
   };
 
-  // const onCancelTrade = () => {
-  //   if (activeTrade) {
-  //     cancelTrade();
-  //   }
-  // };
-
-  const handleSubmitReferralCode = async () => {
-    try {
-      await submitReferralCode();
-      closeReferralModal();
-      addToast({
-        title: t('REFERRAL.SUCCESS.TITLE'),
-        description: t('REFERRAL.SUCCESS.DESCRIPTION'),
-        color: 'success',
-      });
-    } catch (error) {
-      if (isAxiosError(error)) {
-        const errorMessage = Array.isArray(error.response?.data.message)
-          ? error.response?.data.message.join('\n')
-          : error.response?.data.message;
-        addToast({
-          title: t('REFERRAL.ERROR.TITLE'),
-          description: errorMessage,
-          color: 'danger',
-        });
-      } else {
-        addToast({
-          title: t('REFERRAL.ERROR.TITLE'),
-          description: t('REFERRAL.ERROR.DESCRIPTION'),
-          color: 'danger',
-        });
-      }
-    }
-  };
-
   return (
     <div
       className="w-full h-[calc(100dvh-4rem)] relative overflow-hidden bg-[#06080DCC] bg-cover scroll-pt-36"
@@ -236,13 +186,17 @@ export default function Client(props: ClientProps) {
     >
       {isMobileOrTablet && (
         // Mobile/Tablet View
-        <div className="h-full flex flex-col gap-2 relative lg:hidden">
-          <TradeTabs onStartInventorySync={startInventoryRequestPolling} />
+        <div className="h-full flex flex-col gap-2 relative">
+          <TradeTabs
+            receiveItems={receiveItems}
+            siteItems={currentItems}
+            userItems={currentUserInventory}
+            onStartInventorySync={startInventoryRequestPolling}
+          />
           {!activeTrade && <MobileStartTradeButton openCartModal={onCartModalOpen} />}
           {isCartModalOpen && (
             <CartModal
               isOpen={isCartModalOpen}
-              // onCancelTrade={onCancelTrade}
               onClose={onCartModalClose}
               onOpenChange={onCartModalOpen}
               onStartTrade={onStartTrade}
@@ -268,27 +222,26 @@ export default function Client(props: ClientProps) {
       {isDesktop && (
         // Desktop View
         <div className="grid grid-cols-[1fr_260px_1fr] gap-5 justify-center h-full px-4">
-          <SendTrade onStartInventorySync={startInventoryRequestPolling} />
+          <SendTrade
+            siteItems={currentItems}
+            userItems={currentUserInventory}
+            onStartInventorySync={startInventoryRequestPolling}
+          />
           <MidFilters
             startTradeLoading={isCreateTradeLoading}
             onJoinTradeLobbyModalOpen={onJoinTradeLobbyModalOpen}
             onStartTrade={onStartTrade}
           />
-          <ReceiveTrade />
+          <ReceiveTrade items={receiveItems} />
         </div>
       )}
 
       {/* Creator Progress Popover - Always present for logged-in users */}
-      <CreatorProgressPopover />
+      {isAuthenticated && <CreatorProgressPopover />}
+
+      <CartReplacementModal />
 
       {/* Common modal for both views */}
-      <CodeRedemptionModal
-        code={referralCode}
-        isOpen={isReferralModalOpen}
-        onClose={closeReferralModal}
-        onCodeChange={setReferralCode}
-        onSubmit={handleSubmitReferralCode}
-      />
       <JoinTradeLobbyModal
         isDrawerOpened={isJoinTradeLobbyModalOpen}
         onClose={onJoinTradeLobbyModalClose}

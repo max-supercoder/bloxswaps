@@ -8,7 +8,7 @@ import { api } from './instance';
 
 export const trades = {
   getActive: async () => {
-    const response = await api.get<ActiveTradeApiResponse>('/trades');
+    const response = await api.get<ActiveTradeApiResponse>('/trades/active');
     return response.data.data;
   },
   getById: async (tradeId: string) => {

@@ -1,11 +1,19 @@
 import ENGLISH_ONLY_ROUTES from '@web/data/englishOnlyRoutes';
+import { AuthUser } from '@web/src/@types/auth';
 import LocaleParams from '@web/src/@types/locale-params';
 import Providers from '@web/src/app/[locale]/providers';
+import {
+  getSession,
+  getUserAppliedCode,
+  getUserBalance,
+  hasAuthCookie,
+} from '@web/src/app/actions';
 import { ContentLayout } from '@web/src/components/layout/RootLayoutShared';
 import ErrorDisplay from '@web/src/components/ui/common/ErrorDisplay';
 import { Locale } from '@web/src/i18n/request';
 import { routing } from '@web/src/i18n/routing';
 import generateSEO, { generateHreflangAlternates } from '@web/src/utils/seo';
+import { Decimal } from 'decimal.js';
 import { Metadata } from 'next';
 import { getMessages, getTranslations, setRequestLocale } from 'next-intl/server';
 import { notFound } from 'next/navigation';
@@ -19,7 +27,7 @@ export function generateStaticParams() {
 
 // This is used to verify if the locale is supported
 function isValidLocale(locale: string): locale is Locale {
-  return routing.locales.includes(locale as any);
+  return routing.locales.includes(locale);
 }
 
 export async function generateMetadata(props: LocaleParams): Promise<Metadata> {
@@ -65,10 +73,10 @@ export async function generateMetadata(props: LocaleParams): Promise<Metadata> {
     };
   }
 
-  const t = await getTranslations({ locale });
+  const t = await getTranslations<'PAGES.SEO.DEFAULT'>({ locale, namespace: 'PAGES.SEO.DEFAULT' });
   return generateSEO({
-    title: t('PAGES.SEO.DEFAULT.TITLE'),
-    description: t('PAGES.SEO.DEFAULT.DESC'),
+    title: t('TITLE'),
+    description: t('DESC'),
     alternates: {
       languages: alternateLanguages,
     },
@@ -134,13 +142,38 @@ export default async function Layout({
   const effectiveLocale = locale !== 'en' && isEnglishOnly ? 'en' : locale;
   const messages = await getMessages({ locale: effectiveLocale });
 
+  // Prepare initial auth state from server
+  let user: AuthUser | null = null;
+
+  try {
+    const cookiePresent = await hasAuthCookie();
+    if (cookiePresent) {
+      const session = await getSession();
+      if (session?.user) {
+        const [siteBalance, appliedCode] = await Promise.all([
+          getUserBalance().catch(() => new Decimal(0)),
+          getUserAppliedCode().catch(() => null),
+        ]);
+        user = {
+          ...session.user,
+          siteBalance,
+          appliedCode: appliedCode ?? null,
+        };
+      }
+    }
+  } catch (e) {
+    // Ignore session errors; render unauthenticated
+    user = null;
+  }
+
   try {
     return (
       <Providers
         locale={isEnglishOnly && locale !== 'en' ? ('en' as Locale) : (locale as Locale)}
         messages={messages}
+        user={user}
       >
-        <ContentLayout>{children}</ContentLayout>
+        <ContentLayout user={user}>{children}</ContentLayout>
         <div className="absolute inset-0 h-screen w-full pointer-events-none overflow-auto no-scrollbar">
           <div className="absolute inset-0 h-fit w-fit" id="portal-root" />
         </div>

@@ -3,7 +3,7 @@ import { TradeCleanupService } from './trade-cleanup.service';
 import { TradeController } from './trade.controller';
 import { TradeService } from './trade.service';
 import { UserModule } from '../user/user.module';
-import { SettingsModule } from '../settings/settings.module';
+import { SettingsModule } from '../setting/setting.module';
 
 @Module({
   imports: [UserModule, SettingsModule],
