@@ -1,35 +1,37 @@
-import { prisma } from '@bloxswaps/database';
+import { Prisma, prisma, TradeStatus } from '@bloxswaps/database';
 
 /**
  * QuantityCalculator Service
- * 
+ *
  * Centralized service for calculating and maintaining item quantities.
  * Ensures consistency between totalQuantity and availableQuantity fields.
  */
 export const quantityCalculator = {
-
   /**
    * Calculate real available quantity for a specific item
    * @param itemDetailsId Item ID to calculate for
    * @param transaction Optional Prisma transaction to use
    * @returns Real available quantity (totalInBots - totalInTrades)
    */
-  calculateAvailableQuantity: async (itemDetailsId: string, transaction?: any): Promise<number> => {
+  calculateAvailableQuantity: async (
+    itemDetailsId: string,
+    transaction?: Prisma.TransactionClient
+  ): Promise<number> => {
     const client = transaction || prisma;
 
     // Use a single transaction to get both values efficiently
     const [botInventoryTotal, tradeQuantityTotal] = await Promise.all([
       client.botInventory.aggregate({
         where: { itemDetailsId },
-        _sum: { quantity: true }
+        _sum: { quantity: true },
       }),
       client.tradeItem.aggregate({
         where: {
           itemDetailsId,
-          Trade: { status: 'IN_PROGRESS' }
+          botTrade: { status: TradeStatus.IN_PROGRESS },
         },
-        _sum: { quantity: true }
-      })
+        _sum: { quantity: true },
+      }),
     ]);
 
     const totalInBots = botInventoryTotal._sum?.quantity || 0;
@@ -44,12 +46,15 @@ export const quantityCalculator = {
    * @param transaction Optional Prisma transaction to use
    * @returns Total quantity across all bots
    */
-  calculateTotalQuantity: async (itemDetailsId: string, transaction?: any): Promise<number> => {
+  calculateTotalQuantity: async (
+    itemDetailsId: string,
+    transaction?: Prisma.TransactionClient
+  ): Promise<number> => {
     const client = transaction || prisma;
 
     const result = await client.botInventory.aggregate({
       where: { itemDetailsId },
-      _sum: { quantity: true }
+      _sum: { quantity: true },
     });
 
     return result._sum?.quantity || 0;
@@ -64,32 +69,27 @@ export const quantityCalculator = {
     return await prisma.$transaction(async (tx) => {
       const [totalQuantity, availableQuantity] = await Promise.all([
         quantityCalculator.calculateTotalQuantity(itemDetailsId, tx),
-        quantityCalculator.calculateAvailableQuantity(itemDetailsId, tx)
+        quantityCalculator.calculateAvailableQuantity(itemDetailsId, tx),
       ]);
 
       // Validation: Ensure quantities are non-negative
-      if (totalQuantity < 0) {
-        console.error(`Invalid total quantity calculated for item ${itemDetailsId}: ${totalQuantity}`);
-        throw new Error(`Total quantity cannot be negative: ${totalQuantity}`);
-      }
+      if (totalQuantity < 0) throw new Error(`Total quantity cannot be negative: ${totalQuantity}`);
 
-      if (availableQuantity < 0) {
-        console.error(`Invalid available quantity calculated for item ${itemDetailsId}: ${availableQuantity}`);
+      if (availableQuantity < 0)
         throw new Error(`Available quantity cannot be negative: ${availableQuantity}`);
-      }
 
       // Validation: Available quantity should never exceed total quantity
-      if (availableQuantity > totalQuantity) {
-        console.error(`Available quantity exceeds total quantity for item ${itemDetailsId}: available=${availableQuantity}, total=${totalQuantity}`);
-        throw new Error(`Available quantity (${availableQuantity}) cannot exceed total quantity (${totalQuantity})`);
-      }
+      if (availableQuantity > totalQuantity)
+        throw new Error(
+          `Available quantity (${availableQuantity}) cannot exceed total quantity (${totalQuantity})`
+        );
 
       await tx.itemDetails.update({
         where: { id: itemDetailsId },
         data: {
           totalQuantity,
-          availableQuantity
-        }
+          availableQuantity,
+        },
       });
 
       return { totalQuantity, availableQuantity };
@@ -114,32 +114,28 @@ export const quantityCalculator = {
         const batchPromises = batch.map(async (itemId) => {
           const [totalQuantity, availableQuantity] = await Promise.all([
             quantityCalculator.calculateTotalQuantity(itemId, tx),
-            quantityCalculator.calculateAvailableQuantity(itemId, tx)
+            quantityCalculator.calculateAvailableQuantity(itemId, tx),
           ]);
 
           // Validation: Ensure quantities are non-negative
-          if (totalQuantity < 0) {
-            console.error(`Invalid total quantity calculated for item ${itemId}: ${totalQuantity}`);
+          if (totalQuantity < 0)
             throw new Error(`Total quantity cannot be negative: ${totalQuantity}`);
-          }
 
-          if (availableQuantity < 0) {
-            console.error(`Invalid available quantity calculated for item ${itemId}: ${availableQuantity}`);
+          if (availableQuantity < 0)
             throw new Error(`Available quantity cannot be negative: ${availableQuantity}`);
-          }
 
           // Validation: Available quantity should never exceed total quantity
-          if (availableQuantity > totalQuantity) {
-            console.error(`Available quantity exceeds total quantity for item ${itemId}: available=${availableQuantity}, total=${totalQuantity}`);
-            throw new Error(`Available quantity (${availableQuantity}) cannot exceed total quantity (${totalQuantity})`);
-          }
+          if (availableQuantity > totalQuantity)
+            throw new Error(
+              `Available quantity (${availableQuantity}) cannot exceed total quantity (${totalQuantity})`
+            );
 
           await tx.itemDetails.update({
             where: { id: itemId },
             data: {
               totalQuantity,
-              availableQuantity
-            }
+              availableQuantity,
+            },
           });
 
           return { itemId, totalQuantity, availableQuantity };
@@ -164,19 +160,19 @@ export const quantityCalculator = {
 
       // Get all items in a single query
       const allItems = await prisma.itemDetails.findMany({
-        select: { id: true, inGameName: true }
+        select: { id: true, inGameName: true },
       });
 
       console.log(`Found ${allItems.length} items to process`);
 
       // Update all items using optimized batch processing
       const results = await quantityCalculator.updateMultipleItemQuantities(
-        allItems.map(item => item.id)
+        allItems.map((item) => item.id)
       );
 
       // Calculate corrections made
-      const corrections = results.filter(result => {
-        const item = allItems.find(i => i.id === result.itemId);
+      const corrections = results.filter((result) => {
+        const item = allItems.find((i) => i.id === result.itemId);
         return item; // Just count all as potentially corrected
       });
 
@@ -186,9 +182,8 @@ export const quantityCalculator = {
         success: true,
         itemsProcessed: results.length,
         corrections: corrections.length,
-        results
+        results,
       };
-
     } catch (error) {
       console.error('Failed to update all item quantities:', error);
       return {
@@ -196,7 +191,7 @@ export const quantityCalculator = {
         error: error instanceof Error ? error.message : 'Unknown error occurred',
         itemsProcessed: 0,
         corrections: 0,
-        results: []
+        results: [],
       };
     }
   },
@@ -211,8 +206,8 @@ export const quantityCalculator = {
         id: true,
         inGameName: true,
         totalQuantity: true,
-        availableQuantity: true
-      }
+        availableQuantity: true,
+      },
     });
 
     const discrepancies = [];
@@ -229,10 +224,13 @@ export const quantityCalculator = {
         for (const item of batch) {
           const [calculatedTotal, calculatedAvailable] = await Promise.all([
             quantityCalculator.calculateTotalQuantity(item.id, tx),
-            quantityCalculator.calculateAvailableQuantity(item.id, tx)
+            quantityCalculator.calculateAvailableQuantity(item.id, tx),
           ]);
 
-          if (item.totalQuantity !== calculatedTotal || item.availableQuantity !== calculatedAvailable) {
+          if (
+            item.totalQuantity !== calculatedTotal ||
+            item.availableQuantity !== calculatedAvailable
+          ) {
             batchResults.push({
               itemId: item.id,
               itemName: item.inGameName,
@@ -241,7 +239,7 @@ export const quantityCalculator = {
               storedAvailable: item.availableQuantity,
               calculatedAvailable,
               totalDiff: calculatedTotal - item.totalQuantity,
-              availableDiff: calculatedAvailable - item.availableQuantity
+              availableDiff: calculatedAvailable - item.availableQuantity,
             });
           }
         }
@@ -253,5 +251,5 @@ export const quantityCalculator = {
     }
 
     return discrepancies;
-  }
-}; 
+  },
+};
