@@ -40,7 +40,7 @@ export class TaskManager {
 
     try {
       const result = await task.execute();
-      
+
       if (result.success) {
         return result.data || null;
       } else {
@@ -66,7 +66,7 @@ export class TaskManager {
     if (cancelled) {
       console.log(`Task ${taskId} cancelled successfully`);
     }
-    
+
     return cancelled;
   }
 
@@ -113,7 +113,7 @@ export class TaskManager {
       if (!task.isTerminal()) {
         activeTasks.push({
           taskId,
-          status: task.getStatus()
+          status: task.getStatus(),
         });
       }
     }
@@ -142,7 +142,7 @@ export class TaskManager {
       }
     }
 
-    tasksToRemove.forEach(taskId => {
+    tasksToRemove.forEach((taskId) => {
       this.tasks.delete(taskId);
     });
 

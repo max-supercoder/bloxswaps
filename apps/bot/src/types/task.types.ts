@@ -20,7 +20,7 @@ export interface TaskResult<T = unknown> {
 }
 
 export interface TradeTimeoutContext extends TaskContext {
-  tradeId: string;
+  botTradeId: number;
   userId: string;
   botId: string;
 }
