@@ -2,7 +2,7 @@ import {
   CLEANUP_INTERVAL_CRON_EXPRESSION,
   TRADE_VALIDITY_TIMEOUT,
 } from '@api/src/constants/trade.constants';
-import { TradeStatus } from '@bloxswaps/database';
+import { BotTradeStatus, TradeStatus } from '@bloxswaps/database';
 import { Injectable } from '@nestjs/common';
 import { Cron } from '@nestjs/schedule';
 import { subSeconds } from 'date-fns';
@@ -24,17 +24,44 @@ export class TradeCleanupService {
     // Get the expired trades to cancel
     const expiredTrades = await this.prisma.trade.findMany({
       where: {
-        status: TradeStatus.IN_PROGRESS,
+        status: { in: [TradeStatus.IN_PROGRESS, TradeStatus.PARTIALLY_COMPLETED] },
         createdAt: {
           lte: subSeconds(new Date(), TRADE_VALIDITY_TIMEOUT),
         },
       },
       include: {
-        items: true,
+        botTrades: {
+          include: { items: true },
+        },
       },
     });
 
-    // Cancel the trades
-    this.tradeService.cancelTrades(expiredTrades);
+    for (const trade of expiredTrades) {
+      // Mark any in-progress bot trades as timed out
+      await this.prisma.botTrade.updateMany({
+        where: { tradeId: trade.id, status: BotTradeStatus.IN_PROGRESS },
+        data: { status: BotTradeStatus.TIMED_OUT },
+      });
+
+      const hasCompleted = trade.botTrades.some((bt) => bt.status === BotTradeStatus.COMPLETED);
+      const hasInProgressOrTimedOut = trade.botTrades.some(
+        (bt) => bt.status !== BotTradeStatus.COMPLETED
+      );
+
+      if (!hasCompleted) {
+        await this.prisma.trade.update({
+          where: { id: trade.id },
+          data: { status: TradeStatus.TIMED_OUT },
+        });
+        continue;
+      }
+
+      if (hasCompleted && hasInProgressOrTimedOut) {
+        await this.prisma.trade.update({
+          where: { id: trade.id },
+          data: { status: TradeStatus.PARTIALLY_COMPLETED },
+        });
+      }
+    }
   }
 }
