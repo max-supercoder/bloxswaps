@@ -45,6 +45,7 @@ export const BOT_ACTIONS = {
   COMPLETE_TRADE: 'complete_trade',
   SEND_USER_MESSAGE: 'send_user_message',
   GET_USER_INVENTORY: 'get_user_inventory',
+  UPDATE_ITEM_DETAILS: 'update_item_details',
 } as const;
 
 export type BotAction = (typeof BOT_ACTIONS)[keyof typeof BOT_ACTIONS];
@@ -118,6 +119,14 @@ export interface SendUserMessageResponse {
   error?: string;
 }
 
+export interface UpdateItemDetailsResponse {
+  success: boolean;
+  data?: {
+    action: 'update_item_details';
+  };
+  error?: string;
+}
+
 // Union type for all possible bot action responses
 export type BotActionResponse =
   | GetUserInventoryResponse
@@ -126,7 +135,8 @@ export type BotActionResponse =
   | CompleteTradeResponse
   | CancelTradeResponse
   | AddItemsToTradeResponse
-  | SendUserMessageResponse;
+  | SendUserMessageResponse
+  | UpdateItemDetailsResponse;
 
 // Bot State Manager
 export class GameSessionManager {
