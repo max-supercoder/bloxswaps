@@ -1,8 +1,5 @@
-import { TradeStatus } from '@bloxswaps/database';
 import { Decimal } from 'decimal.js';
-import { sendDiscordNotification } from '../../../bot-management/utils/notify.js';
-import { tradeService, TradeWithAllRelations } from '../../services/trade.js';
-import { FRAUD_CHANNEL_WEBHOOK_URL } from './constants.js';
+import { TradeWithAllRelations } from '../../services/trade.js';
 
 export interface FraudCheckResult {
   isFraud: boolean;
@@ -71,38 +68,4 @@ export async function performFraudCheck(trade: TradeWithAllRelations): Promise<F
       reason: `Fraud check failed due to error: ${error instanceof Error ? error.message : 'Unknown error'}`,
     };
   }
-}
-
-/**
- * Handles fraud detection for a trade and cancels it if fraud is detected
- * @param trade - The trade to check
- * @param robloxUserId - The user ID for notifications
- * @returns The fraud check result
- */
-export async function handleFraudDetection(
-  trade: TradeWithAllRelations,
-  robloxUserId: string
-): Promise<FraudCheckResult> {
-  const fraudCheckResult = await performFraudCheck(trade);
-
-  if (fraudCheckResult.isFraud) {
-    // Cancel the trade
-    await tradeService.updateTradeStatus({
-      id: trade.id,
-      status: TradeStatus.CANCELLED,
-      reason: fraudCheckResult.reason,
-    });
-
-    // Send Discord notification
-    try {
-      await sendDiscordNotification(
-        `[FRAUD] ${robloxUserId} has a trade with a negative balance: ${fraudCheckResult.reason}`,
-        FRAUD_CHANNEL_WEBHOOK_URL
-      );
-    } catch (error) {
-      console.error('FRAUD_NOTIFICATION_ERROR', error);
-    }
-  }
-
-  return fraudCheckResult;
 }
