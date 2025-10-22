@@ -68,6 +68,20 @@ export class TradeAcceptRequestedHandler extends BaseEventHandler<TradeAcceptReq
         return;
       }
 
+      // if the user is giving extra items, send a message to the user
+      const extraItems = userItems.filter(
+        (item) => !expectedItems.some((expectedItem) => expectedItem.name === item.name)
+      );
+
+      if (extraItems.length > 0) {
+        await context.gameSessionManager.sendUserMessage(
+          botId,
+          MESSAGE_TYPES.EXTRA_ITEMS,
+          tradeState.robloxUsername
+        );
+        return;
+      }
+
       // Accept the trade
       await context.gameSessionManager.acceptTrade(botId);
     } catch (error) {
