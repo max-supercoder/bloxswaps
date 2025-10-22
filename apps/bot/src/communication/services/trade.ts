@@ -136,6 +136,7 @@ export const tradeService = {
           where: { tradeId: parent.id, status: BotTradeStatus.IN_PROGRESS },
         });
 
+        // If no bot trades are in progress, mark the parent trade as completed
         if (remainingInProgress === 0) {
           await tradeService.updateTradeStatus({ id: parent.id, status: TradeStatus.COMPLETED });
         }
