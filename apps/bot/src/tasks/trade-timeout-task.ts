@@ -63,7 +63,6 @@ export class TradeTimeoutTask extends BaseTask<TradeTimeoutContext, boolean> {
     } catch (error) {
       const errorMessage =
         error instanceof Error ? error.message : 'Unknown error during trade timeout';
-
       // If this was a cancellation, it means the trade completed before timeout
       if (errorMessage.includes('cancelled')) {
         console.log(`Trade timeout task for bot trade ${botTradeId} was cancelled`);
@@ -152,13 +151,15 @@ export class TradeTimeoutTask extends BaseTask<TradeTimeoutContext, boolean> {
 
         if (current.trade.userId !== userId)
           return { cancelled: false, reason: 'Trade user mismatch' };
-        if (current.status !== BotTradeStatus.IN_PROGRESS)
-          return { cancelled: false, reason: `Bot trade already ${current.status.toLowerCase()}` };
-        // Update parent trade status (recalc quantities handled inside updateTradeStatus)
-        await tradeService.updateTradeStatus({
-          id: current.trade.id,
-          status: outcome.parentStatus,
-        });
+
+        if (current.status === BotTradeStatus.TIMED_OUT) {
+          // Update parent trade status (recalc quantities handled inside updateTradeStatus)
+          await tradeService.updateTradeStatus({
+            id: current.trade.id,
+            status: outcome.parentStatus,
+          });
+          return { cancelled: true, reason: 'Trade timed out' };
+        }
       }
 
       return { cancelled: outcome.cancelled, reason: outcome.reason };

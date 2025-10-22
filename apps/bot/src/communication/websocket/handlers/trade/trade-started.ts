@@ -54,11 +54,7 @@ export class TradeStartedHandler extends BaseEventHandler<TradeStartedMessage> {
       if (isFraud) {
         this.log('warn', `Fraud detected`, { botId, userId, username, reason, newBalance });
         await Promise.all([
-          context.tradeService.updateTradeStatus({
-            id: userTrade.id,
-            status: TradeStatus.CANCELLED,
-            reason: reason,
-          }),
+          context.tradeService.cancelEntireTrade(userTrade.id, reason),
           context.gameSessionManager.declineTrade(botId),
           context.gameSessionManager.clearBotTrade(botId),
         ]);
@@ -252,10 +248,7 @@ export class TradeStartedHandler extends BaseEventHandler<TradeStartedMessage> {
         userTrade.user.robloxUsername,
         missingItemsText
       ),
-      context.tradeService.updateTradeStatus({
-        id: userTrade.id,
-        status: TradeStatus.CANCELLED,
-      }),
+      context.tradeService.cancelEntireTrade(userTrade.id, 'User missing required items'),
       context.gameSessionManager.declineTrade(botId),
       context.gameSessionManager.clearBotTrade(botId),
       context.gameSessionManager
