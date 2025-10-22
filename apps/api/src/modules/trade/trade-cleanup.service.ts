@@ -24,7 +24,7 @@ export class TradeCleanupService {
     // Get the expired trades to cancel
     const expiredTrades = await this.prisma.trade.findMany({
       where: {
-        status: { in: [TradeStatus.IN_PROGRESS, TradeStatus.PARTIALLY_COMPLETED] },
+        status: TradeStatus.IN_PROGRESS,
         createdAt: {
           lte: subSeconds(new Date(), TRADE_VALIDITY_TIMEOUT),
         },

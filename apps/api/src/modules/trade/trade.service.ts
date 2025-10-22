@@ -9,7 +9,7 @@ import {
   TradeStatus,
   User,
 } from '@bloxswaps/database';
-import { CreateTradeDto, TradeBotResponseDto, TradeItemRequestDto } from '@bloxswaps/dto';
+import { CreateTradeDto, TradeItemRequestDto, TradeResponseDto } from '@bloxswaps/dto';
 import {
   BadRequestException,
   Injectable,
@@ -138,14 +138,33 @@ export class TradeService {
       quantity,
       tradeRole,
       itemDetailsId: itemDetails.id,
-      priceId: itemDetails.prices[0].id,
+      priceId: this.getLatestPriceId(itemDetails),
     };
+  }
+
+  /**
+   * Safely fetch the latest price id from item details.
+   */
+  private getLatestPriceId(itemDetails: PricedItemDetails): number {
+    // getItemDetails ensures only the latest price is included
+    return itemDetails.prices[0]?.id ?? 0;
   }
 
   /**
    * Choose bots ordered by least in-progress load
    */
-  private async getBotsOrderedByLoad() {
+  private async getBotsOrderedByLoad(): Promise<
+    (Prisma.BotGetPayload<{
+      select: {
+        id: true;
+        name: true;
+        linkCode: true;
+        image: true;
+        createdAt: true;
+        inventories: { select: { itemDetailsId: true; quantity: true } };
+      };
+    }> & { load: number })[]
+  > {
     const [bots, inProgress] = await Promise.all([
       this.prisma.bot.findMany({
         select: {
@@ -195,10 +214,10 @@ export class TradeService {
   private allocateReceiveItems(
     receiveItems: TradeMapEntry[],
     botsByLoad: Array<{
-      id: string;
+      id: Bot['id'];
       inventories: { itemDetailsId: string; quantity: number }[];
     }>,
-    giveBotId: string
+    giveBotId: Bot['id']
   ) {
     const allocation: Allocation = {};
 
@@ -224,8 +243,7 @@ export class TradeService {
         if (take > 0) {
           allocation[botId].appItems.push({
             itemDetailsId: entry.itemDetails.id,
-            priceId:
-              entry.itemDetails.prices.length > 0 ? (entry.itemDetails.prices.at(-1)?.id ?? 0) : 0,
+            priceId: this.getLatestPriceId(entry.itemDetails),
             quantity: take,
           });
           inv?.set(entry.itemDetails.id, available - take);
@@ -260,30 +278,17 @@ export class TradeService {
     // Allocate the receive items to the bots by load, prioritizing the give bot
     const allocation = this.allocateReceiveItems(tradeMap.receiveItems, botsByLoad, giveBot.id);
 
-    // Build operations: decrement availableQuantity for APP items
-    const decrementOps = tradeMap.receiveItems.map((item) =>
-      this.prisma.itemDetails.update({
-        where: { id: item.id },
-        data: { availableQuantity: { decrement: item.quantity } },
-      })
-    );
-
     const netValue = giveItemsValue.minus(receiveItemsValue);
 
     // Execute transaction
-    const result = await this.prisma.$transaction(async (tx) => {
-      // Create trade
-      const createdTrade = await tx.trade.create({
-        data: {
-          user: { connect: { id: userId } },
-          userItemsValue: giveItemsValue,
-          appItemsValue: receiveItemsValue,
-          netValue: netValue,
-        },
-      });
-
-      // Apply decrements
-      for (const op of decrementOps) await op;
+    return await this.prisma.$transaction(async (tx) => {
+      // Decrement availableQuantity for APP items
+      for (const item of tradeMap.receiveItems) {
+        await tx.itemDetails.update({
+          where: { id: item.id },
+          data: { availableQuantity: { decrement: item.quantity } },
+        });
+      }
 
       // Create bot trades
       const botIdsInTrade = Object.keys(allocation).filter(
@@ -305,7 +310,7 @@ export class TradeService {
       const giveBotItems = perBotItems.get(giveBot.id);
       if (giveBotItems) giveBotItems.push(...userItems);
 
-      // Add APP items per allocation
+      // Add APP (what we give to the user) items per allocation
       for (const [botId, { appItems }] of Object.entries(allocation)) {
         const arr = perBotItems.get(botId);
         if (!arr) continue;
@@ -322,36 +327,46 @@ export class TradeService {
       // Create BotTrades in execution order (giveBot first)
       const orderedBotIds = [giveBot.id, ...botIdsInTrade.filter((id) => id !== giveBot.id)];
       let order = 1;
+      const botTrades: Prisma.BotTradeCreateWithoutTradeInput[] = [];
       for (const botId of orderedBotIds) {
         const items = perBotItems.get(botId) || [];
         if (items.length === 0) continue;
-        const bt = await tx.botTrade.create({
-          data: {
-            tradeId: createdTrade.id,
-            botId: botId,
-            executionOrder: order++,
+
+        const botTrade: Prisma.BotTradeCreateWithoutTradeInput = {
+          executionOrder: order++,
+          bot: { connect: { id: botId } },
+          items: {
+            create: items.map<Prisma.TradeItemCreateWithoutBotTradeInput>((i) => ({
+              quantity: i.quantity,
+              tradeRole: i.tradeRole,
+              itemDetails: { connect: { id: i.itemDetailsId } },
+              price: { connect: { id: i.priceId } },
+            })),
           },
-        });
-        if (items.length > 0) {
-          await tx.tradeItem.createMany({
-            data: items.map((i) => ({ ...i, botTradeId: bt.id })),
-          });
-        }
+        };
+        botTrades.push(botTrade);
       }
 
-      // Build aggregated items for response
-      const createdItems = await tx.tradeItem.findMany({
-        where: { botTrade: { tradeId: createdTrade.id } },
-        select: { id: true, quantity: true, itemDetailsId: true, tradeRole: true },
+      return await tx.trade.create({
+        data: {
+          user: { connect: { id: userId } },
+          userItemsValue: giveItemsValue,
+          appItemsValue: receiveItemsValue,
+          netValue: netValue,
+          botTrades: {
+            create: botTrades,
+          },
+        },
+        include: {
+          botTrades: {
+            include: {
+              items: true,
+              bot: true,
+            },
+          },
+        },
       });
-
-      return {
-        trade: { ...createdTrade, items: createdItems },
-        tradeBot: giveBot as Pick<Bot, 'id' | 'name' | 'linkCode' | 'image'>,
-      };
     });
-
-    return result;
   }
 
   /**
@@ -372,22 +387,52 @@ export class TradeService {
   }
 
   async createTrade(args: CreateTradeDto, userId: User['id'], userRoles: User['roles'] = []) {
-    // If the user is banned, don't let them trade
+    await this.ensureTradePreconditions(userId, userRoles);
+
+    const tradeMap = await this.buildTradeMapFromArgs(args);
+
+    const { giveItemsValue, receiveItemsValue, netTradeValue } = this.composeTradeValues(tradeMap);
+
+    // Check inventory import requirement if needed
+    await this.checkInventoryImportQualification(receiveItemsValue, userId);
+
+    // Ensure the user has sufficient site balance after trade
+    const siteBalance = await this.userService.getUserSiteBalance(userId);
+    if (siteBalance.plus(netTradeValue).lessThan(0))
+      throw new BadRequestException(
+        `Insufficient site balance to complete trade. You need ${siteBalance.plus(netTradeValue).absoluteValue()} more balance`
+      );
+
+    const trade = await this.trade(tradeMap, userId, giveItemsValue, receiveItemsValue);
+
+    return trade;
+  }
+
+  /**
+   * Consolidated precondition checks for trade creation.
+   */
+  private async ensureTradePreconditions(
+    userId: User['id'],
+    userRoles: User['roles'] = []
+  ): Promise<void> {
     if (await this.userService.userIsBanned(userId))
       throw new BadRequestException('You are banned from trading for misconduct');
 
-    // Check that trading has not been de-activated
     if (!userRoles.includes(Role.ADMIN) && !(await this.settingService.get('trade.active')))
       throw new ServiceUnavailableException(
         'Trading is currently unavailable. Please try again later.'
       );
 
-    // Check that the user doesn't already have a trade ongoing
     if (await this.hasOngoingTrade(userId))
       throw new BadRequestException(
         'There is already a trade in progress. Cancel it to create a new trade'
       );
+  }
 
+  /**
+   * Build the trade map and run input validations.
+   */
+  private async buildTradeMapFromArgs(args: CreateTradeDto): Promise<TradeMap> {
     const giveItemIds = args.giveItems.map((item) => item.id);
     const receiveItemIds = args.receiveItems.map((item) => item.id);
 
@@ -396,7 +441,6 @@ export class TradeService {
     if (uniqueItems.size < giveItemIds.length + receiveItemIds.length)
       throw new BadRequestException('Cannot give and receive the same item in a trade');
 
-    // Fetch item details
     const [giveTradeDetails, receiveTradeDetails] = await Promise.all([
       this.getItemDetails(giveItemIds),
       this.getItemDetails(receiveItemIds),
@@ -405,45 +449,30 @@ export class TradeService {
     this.checkPricesExist(giveTradeDetails);
     this.checkPricesExist(receiveTradeDetails);
 
-    // Map trade items with their details
     const tradeMap: TradeMap = {
       giveItems: this.mapTradeItems(args.giveItems, giveTradeDetails),
       receiveItems: this.mapTradeItems(args.receiveItems, receiveTradeDetails),
     };
 
-    // Check that receiving items doesn't exceed the available quantity
-    tradeMap.receiveItems.forEach((giveItem) => this.checkAvailability(giveItem));
-    // Check that giving items would not exceed stock limits
-    tradeMap.giveItems.forEach((receiveItem) => this.checkStockLimit(receiveItem));
+    // Validate per-side constraints
+    tradeMap.receiveItems.forEach((entry) => this.checkAvailability(entry));
+    tradeMap.giveItems.forEach((entry) => this.checkStockLimit(entry));
 
-    // The items they give us, they give to us at our buy price
+    return tradeMap;
+  }
+
+  /**
+   * Compute trade values derived from the trade map.
+   */
+  private composeTradeValues(tradeMap: TradeMap): {
+    giveItemsValue: Decimal;
+    receiveItemsValue: Decimal;
+    netTradeValue: Decimal;
+  } {
     const giveItemsValue = this.getPositionValue(tradeMap.giveItems, 'buyPrice');
-    // The items we give them, we give them at our sell price
     const receiveItemsValue = this.getPositionValue(tradeMap.receiveItems, 'sellPrice');
-    // Check that the user has imported their inventory if the receiveItemsValue requires this.
-    await this.checkInventoryImportQualification(receiveItemsValue, userId);
-    // Positive if the items they give us are worth more than we give them, and vice versa
     const netTradeValue = giveItemsValue.minus(receiveItemsValue);
-
-    // Get the user's site balance
-    const siteBalance = await this.userService.getUserSiteBalance(userId);
-    const siteBalanceAfterTrade = siteBalance.plus(netTradeValue);
-
-    // If they can't pay for the trade
-    if (siteBalanceAfterTrade.lessThan(0))
-      throw new BadRequestException(
-        `Insufficient site balance to complete trade. You need ${siteBalanceAfterTrade.absoluteValue()} more balance`
-      );
-
-    // Otherwise, they can pay for the trade - we're on
-    const { trade, tradeBot } = await this.trade(
-      tradeMap,
-      userId,
-      giveItemsValue,
-      receiveItemsValue
-    );
-
-    return new TradeBotResponseDto(trade, tradeBot);
+    return { giveItemsValue, receiveItemsValue, netTradeValue };
   }
 
   /**
@@ -530,18 +559,11 @@ export class TradeService {
           userId,
         },
         include: {
-          botTrades: { include: { items: true } },
+          botTrades: { include: { items: true, bot: true } },
         },
       });
 
-      const items = trade.botTrades.flatMap((bt) => bt.items);
-      return {
-        id: trade.id,
-        userId: trade.userId,
-        status: trade.status,
-        createdAt: trade.createdAt,
-        items,
-      };
+      return trade;
     } catch (e) {
       throw new BadRequestException('Could not find trade');
     }
@@ -558,7 +580,7 @@ export class TradeService {
           status: { not: TradeStatus.IN_PROGRESS },
         },
         include: {
-          botTrades: { include: { items: true } },
+          botTrades: { include: { items: true, bot: true } },
         },
       });
       return trades.map((t) => ({
@@ -566,7 +588,13 @@ export class TradeService {
         userId: t.userId,
         status: t.status,
         createdAt: t.createdAt,
-        items: t.botTrades.flatMap((bt) => bt.items),
+        botTrades: t.botTrades.map((bt) => ({
+          id: bt.id,
+          executionOrder: bt.executionOrder,
+          status: bt.status,
+          bot: bt.bot,
+          items: bt.items,
+        })),
       }));
     } catch (e) {
       throw new BadRequestException('Could not get user trades');
@@ -576,7 +604,7 @@ export class TradeService {
   /**
    * Get active trade for a given user
    */
-  async getUserActiveTrade(userId: User['id']) {
+  async getUserActiveTrade(userId: User['id']): Promise<TradeResponseDto> {
     const trade = await this.prisma.trade.findFirst({
       where: {
         userId,
@@ -593,7 +621,6 @@ export class TradeService {
               select: { id: true, name: true, linkCode: true, image: true },
             },
           },
-          orderBy: { executionOrder: 'asc' },
         },
       },
     });
@@ -601,24 +628,7 @@ export class TradeService {
       throw new NotFoundException('Invalid trade');
     }
 
-    const allItems = trade.botTrades.flatMap((bt) => bt.items);
-    const tradeForResponse = {
-      id: trade.id,
-      userId: trade.userId,
-      status: trade.status,
-      createdAt: trade.createdAt,
-      items: allItems.map((i) => ({
-        id: i.id,
-        quantity: i.quantity,
-        itemDetailsId: i.itemDetailsId,
-        tradeRole: i.tradeRole,
-      })),
-    };
-
-    const firstBot = trade.botTrades[0]?.bot;
-    if (!firstBot) throw new NotFoundException('No bot assigned to trade');
-
-    return new TradeBotResponseDto(tradeForResponse, firstBot);
+    return trade;
   }
 
   /**
