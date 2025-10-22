@@ -51,8 +51,10 @@ export const useActiveTradeQuery = () => {
         setActiveTrade(data);
         const currentStep = botTrades
           .filter((bt) => bt.status === BotTradeStatus.IN_PROGRESS)
-          .sort((a, b) => a.executionOrder - b.executionOrder);
-        setCurrentStep(currentStep.at(0) ?? null);
+          .sort((a, b) => a.executionOrder - b.executionOrder) // sort by execution order in ascending order
+          .at(0);
+
+        setCurrentStep(currentStep ?? null);
       } else {
         setActiveTrade(null);
       }

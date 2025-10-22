@@ -8,18 +8,24 @@ import { useTradeStore } from '../stores/trade';
 import { useFetchUserInventory } from './useInventory';
 import { useUserBalance } from './useUserBalance';
 
-import { TradeStatus } from '@bloxswaps/database';
+import { BotTradeStatus, TradeStatus } from '@bloxswaps/database';
 import { addToast } from '@heroui/react';
 // Helper type for cleaner toast messages
 type ToastType = 'success' | 'foreground' | 'danger' | 'warning';
 
 export const useTradePolling = () => {
   const pollingIntervalRef = useRef<NodeJS.Timeout | null>(null);
+  const activeTradeIdRef = useRef<string | null>(null);
+  const pollTradeStatusRef = useRef<(() => Promise<void>) | null>(null);
   const { setUserInventory } = useInventoryStore();
   const { setAllReceiveItems, setAllItems } = useProductsStore();
   const { clearSelectedSendItems, clearSelectedReceiveItems } = useCartStore();
   const { fetchUserInventory } = useFetchUserInventory(); // Renamed for clarity
   const { activeTrade, setActiveTrade, setCurrentStep } = useTradeStore();
+
+  useEffect(() => {
+    activeTradeIdRef.current = activeTrade?.id ?? null;
+  }, [activeTrade?.id]);
 
   // Function to stop polling - memoized
   const stopPolling = useCallback(() => {
@@ -115,83 +121,101 @@ export const useTradePolling = () => {
 
   // Function to poll trade status - memoized
   const pollTradeStatus = useCallback(async () => {
-    if (!activeTrade) {
-      stopPolling(); // Stop polling if no active trade
+    const tradeId = activeTradeIdRef.current;
+
+    if (!tradeId) {
+      stopPolling();
       return;
     }
-    // console.log(`Polling trade status for ID: ${tradeId}`); // Uncomment for debugging
 
     try {
-      const tradeData = await apiService.trades.getById(activeTrade.id);
+      const tradeData = await apiService.trades.getById(tradeId);
 
       if (!tradeData) {
-        console.error(`Trade data not found for tradeId: ${activeTrade.id}.`);
-        // stopPolling(); // Decide if polling should stop if trade vanishes
+        console.error(`Trade data not found for tradeId: ${tradeId}.`);
         return;
       }
 
-      // console.log(`Trade status: ${tradeData.status}`); // Uncomment for debugging
+      setActiveTrade(tradeData);
+
+      const sortedBotTrades = [...(tradeData.botTrades ?? [])].sort(
+        (a, b) => a.executionOrder - b.executionOrder
+      );
+
+      const activeBotTrade =
+        sortedBotTrades.find((step) => step.status === BotTradeStatus.IN_PROGRESS) ?? null;
+
+      setCurrentStep(activeBotTrade ?? null);
 
       switch (tradeData.status) {
         case TradeStatus.COMPLETED:
+          return await handleTradeEnd(
+            'Trade completed',
+            'Your trade has completed successfully',
+            'success'
+          );
         case TradeStatus.CANCELLED:
-          await handleTradeEnd(
-            tradeData.status === TradeStatus.COMPLETED
-              ? 'Trade completed'
-              : `Trade ${tradeData.status.toLowerCase()}`,
-            `Your trade has ${
-              tradeData.status === TradeStatus.COMPLETED ? 'completed successfully' : 'ended'
-            }.`,
-            tradeData.status === TradeStatus.COMPLETED ? 'success' : 'foreground'
+          return await handleTradeEnd(
+            'Trade cancelled',
+            'Your trade has been cancelled',
+            'foreground'
           );
-          break;
-        // Intentionally omit IN_PROGRESS/PENDING etc - they mean continue polling
+        case TradeStatus.PARTIALLY_COMPLETED:
+        case TradeStatus.TIMED_OUT:
+          return await handleTradeEnd('Trade timed out', 'Your trade has timed out', 'foreground');
         default:
-          // Optional: Log unexpected statuses without stopping polling unless desired
-          console.warn(
-            `Unhandled trade status encountered during polling: ${tradeData.status} for trade ${activeTrade.id}`
-          );
           break;
       }
     } catch (error) {
-      console.error(`Failed to poll trade status for ${activeTrade.id}:`, error);
+      console.error(`Failed to poll trade status for ${tradeId}:`, error);
     }
-  }, [activeTrade, handleTradeEnd, stopPolling]); // Depends on activeTrade state and memoized callbacks
+  }, [handleTradeEnd, setActiveTrade, setCurrentStep, stopPolling]);
+
+  pollTradeStatusRef.current = pollTradeStatus;
 
   // Effect to manage polling lifecycle
   useEffect(() => {
-    // Determine interval based on device type (consider doing this outside useEffect if static)
+    const tradeId = activeTrade?.id;
+
+    if (!tradeId) {
+      stopPolling();
+      return;
+    }
+
+    activeTradeIdRef.current = tradeId;
+
+    if (pollingIntervalRef.current) {
+      return;
+    }
+
     const isMobile = typeof window !== 'undefined' && window.innerWidth < 768;
     const pollingInterval = isMobile ? 15000 : 5000;
 
-    if (activeTrade) {
-      // console.log(`Starting trade polling for ID: ${tradeId} with interval: ${pollingInterval}ms`); // Debugging
-      // Initial poll check immediately
-      // pollTradeStatus();
+    const tick = () => {
+      pollTradeStatusRef.current?.();
+    };
 
-      // Set up interval polling
-      pollingIntervalRef.current = setInterval(pollTradeStatus, pollingInterval);
+    pollTradeStatusRef.current?.();
 
-      // Cleanup function: stops polling when component unmounts or dependencies change
-      return () => {
-        // console.log(`Cleaning up polling for trade ID: ${tradeId}`); // Debugging
-        stopPolling();
-      };
-    } else {
-      // Explicitly stop polling if tradeId becomes null or enabled becomes false
+    pollingIntervalRef.current = setInterval(tick, pollingInterval);
+
+    return () => {
       stopPolling();
-    }
-
-    // Dependencies: effect reruns if these change
-  }, [activeTrade, pollTradeStatus, stopPolling]); // Effect depends on activeTrade and memoized functions
+    };
+  }, [activeTrade?.id, stopPolling]);
 
   // Define the startPolling function using useCallback
   const startPolling = useCallback(() => {
-    // Check if there is an active trade before polling
-    if (activeTrade) {
-      pollTradeStatus();
+    const trade = useTradeStore.getState().activeTrade;
+    const tradeId = trade?.id;
+
+    if (!tradeId || pollingIntervalRef.current) {
+      return;
     }
-  }, [activeTrade, pollTradeStatus]); // Dependencies include activeTrade and the memoized poll function
+
+    activeTradeIdRef.current = tradeId;
+    pollTradeStatusRef.current?.();
+  }, []);
 
   return {
     startPolling, // Return the memoized startPolling

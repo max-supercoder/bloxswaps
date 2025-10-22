@@ -1,4 +1,5 @@
 'use client';
+import { BotTradeStatus } from '@bloxswaps/database';
 import { addToast, useDisclosure } from '@heroui/react';
 import { InventoryItem } from '@web/src/@types/api.responses';
 import MidFilters from '@web/src/components/trade/filters/MidFilters';
@@ -131,8 +132,13 @@ export default function Client(props: ClientProps) {
         description: t('PAGES.TRADE.CREATE.SUCCESS.DESCRIPTION'),
         color: 'success',
       });
+      const currentStep = responseData.botTrades
+        .filter((bt) => bt.status === BotTradeStatus.IN_PROGRESS)
+        .sort((a, b) => a.executionOrder - b.executionOrder) // sort by execution order in ascending order
+        .at(0);
+
       setActiveTrade(responseData);
-      setCurrentStep(responseData.botTrades.at(0) ?? null);
+      setCurrentStep(currentStep ?? null);
       startTradePolling();
       onJoinTradeLobbyModalOpen();
     },

@@ -1,3 +1,4 @@
+import { BotTradeStatus } from '@bloxswaps/database';
 import { Avatar, Button, cn } from '@heroui/react';
 import ModalContainer from '@web/src/components/ui/modals/ModalContainer';
 import { useIsMobile } from '@web/src/hooks/useDeviceType';
@@ -44,6 +45,7 @@ const ChooseLobby = ({ onClose }: { onClose: () => void }) => {
     () => [...(activeTrade?.botTrades ?? [])].sort((a, b) => a.executionOrder - b.executionOrder),
     [activeTrade]
   );
+
   const current = currentStep?.executionOrder;
   const initialExpandedOrder = typeof current === 'number' ? current : null;
 
@@ -59,12 +61,22 @@ const ChooseLobby = ({ onClose }: { onClose: () => void }) => {
     if (typeof current === 'number') {
       setExpandedOrder(current);
       hasInitialised.current = true;
+      return;
+    }
+
+    if (current == null) {
+      setExpandedOrder(null);
     }
   }, [current]);
 
   useEffect(() => {
     if (!hasInitialised.current && expandedOrder == null && steps.length > 0) {
-      setExpandedOrder(steps[0]?.executionOrder ?? null);
+      const nextVisibleStep =
+        steps.find((step) => step.status === BotTradeStatus.IN_PROGRESS) ??
+        steps.find((step) => step.status !== BotTradeStatus.COMPLETED) ??
+        steps[0];
+
+      setExpandedOrder(nextVisibleStep?.executionOrder ?? null);
       hasInitialised.current = true;
     }
   }, [expandedOrder, steps]);
@@ -153,7 +165,10 @@ const ChooseLobby = ({ onClose }: { onClose: () => void }) => {
       {decoratedSteps.map((step) => {
         const isExpanded = expandedOrder === step.executionOrder;
         const isActive = step.executionOrder === current;
-        const disabled = step.executionOrder !== current;
+        const isCompleted = step.status === BotTradeStatus.COMPLETED;
+        const isFailed =
+          step.status === BotTradeStatus.TIMED_OUT || step.status === BotTradeStatus.CANCELLED;
+        const disabled = !isActive;
         const isJoinDisabled = disabled || !step.joinUrl;
         const isAddDisabled = disabled || !step.addUrl;
         const totalGiveCount = step.giveItems.reduce((acc, item) => acc + item.quantity, 0);
@@ -164,7 +179,13 @@ const ChooseLobby = ({ onClose }: { onClose: () => void }) => {
             key={step.id}
             className={cn(
               'w-full rounded-xl border bg-[#161A26]/80 backdrop-blur-sm transition-colors',
-              isActive ? 'border-[#EA384D]/40 shadow-lg shadow-[#EA384D]/10' : 'border-[#323951]/40'
+              isActive
+                ? 'border-[#EA384D]/40 shadow-lg shadow-[#EA384D]/10'
+                : isCompleted
+                  ? 'border-emerald-500/40'
+                  : isFailed
+                    ? 'border-[#EA384D]/40'
+                    : 'border-[#323951]/40'
             )}
           >
             <button
@@ -190,7 +211,13 @@ const ChooseLobby = ({ onClose }: { onClose: () => void }) => {
                 <span
                   className={cn(
                     'text-[11px] font-medium uppercase tracking-wide',
-                    isActive ? 'text-[#EA384D]' : 'text-white/50'
+                    isActive
+                      ? 'text-[#EA384D]'
+                      : isCompleted
+                        ? 'text-emerald-400'
+                        : isFailed
+                          ? 'text-[#EA384D]'
+                          : 'text-white/50'
                   )}
                 >
                   {isActive ? 'ACTIVE' : formatTradeStatus(step.status)}
@@ -245,57 +272,52 @@ const ChooseLobby = ({ onClose }: { onClose: () => void }) => {
               </div>
             )}
 
-            <div className="flex flex-wrap items-center justify-end gap-3 border-t border-[#323951]/40 px-4 py-3">
-              <Button
-                aria-label="Join Private Lobby"
-                className={cn(
-                  !isJoinDisabled
-                    ? 'bg-btn-grad'
-                    : 'bg-gradient-to-r from-neutral-400 to-zinc-500 cursor-not-allowed',
-                  'flex h-10 w-fit items-center justify-center gap-2 rounded-md px-[18px] font-semibold shadow'
-                )}
-                disabled={isJoinDisabled}
-                onPress={() => {
-                  if (step.joinUrl) window.open(step.joinUrl, '_blank');
-                  onClose();
-                }}
-              >
-                <span
+            {!isJoinDisabled && (
+              <div className="flex flex-wrap items-center justify-end gap-3 border-t border-[#323951]/40 px-4 py-3">
+                <Button
+                  aria-label="Join Private Lobby"
                   className={cn(
-                    !isJoinDisabled ? 'text-white' : 'text-white/70',
-                    'flex items-center gap-2 text-[13px]'
+                    'bg-btn-grad',
+                    'flex h-10 w-fit items-center justify-center gap-2 rounded-md px-[18px] font-semibold shadow'
                   )}
+                  disabled={isJoinDisabled}
+                  onPress={() => {
+                    if (step.joinUrl) window.open(step.joinUrl, '_blank');
+                    onClose();
+                  }}
                 >
-                  <Link2Icon className="text-current" size={16} />
-                  <span>Join Lobby</span>
-                </span>
-              </Button>
-              <Button
-                aria-label="Add Bot"
-                className={cn(
-                  !isAddDisabled
-                    ? 'border border-white'
-                    : 'border border-zinc-500 cursor-not-allowed',
-                  'flex h-10 w-fit items-center justify-center gap-2 rounded-md px-[18px] font-semibold shadow'
-                )}
-                disabled={isAddDisabled}
-                variant="bordered"
-                onPress={() => {
-                  if (step.addUrl) window.open(step.addUrl, '_blank');
-                  onClose();
-                }}
-              >
-                <span
+                  <span className={cn('text-white', 'flex items-center gap-2 text-[13px]')}>
+                    <Link2Icon className="text-current" size={16} />
+                    <span>Join Lobby</span>
+                  </span>
+                </Button>
+                <Button
+                  aria-label="Add Bot"
                   className={cn(
-                    !isAddDisabled ? 'text-white' : 'text-white/70',
-                    'flex items-center gap-2 text-[13px]'
+                    !isAddDisabled
+                      ? 'border border-white'
+                      : 'border border-zinc-500 cursor-not-allowed',
+                    'flex h-10 w-fit items-center justify-center gap-2 rounded-md px-[18px] font-semibold shadow'
                   )}
+                  disabled={isAddDisabled}
+                  variant="bordered"
+                  onPress={() => {
+                    if (step.addUrl) window.open(step.addUrl, '_blank');
+                    onClose();
+                  }}
                 >
-                  <UserPlus className="text-current" size={16} />
-                  <span>Add Bot</span>
-                </span>
-              </Button>
-            </div>
+                  <span
+                    className={cn(
+                      !isAddDisabled ? 'text-white' : 'text-white/70',
+                      'flex items-center gap-2 text-[13px]'
+                    )}
+                  >
+                    <UserPlus className="text-current" size={16} />
+                    <span>Add Bot</span>
+                  </span>
+                </Button>
+              </div>
+            )}
           </div>
         );
       })}
@@ -515,6 +537,27 @@ const JoinTradeLobbyModal = function JoinTradeLobbyModal({
   onClose,
 }: IStartTradeModal) {
   const t = useTranslations();
+  const activeTrade = useTradeStore((state) => state.activeTrade);
+  const isTradeActive = Boolean(activeTrade);
+  const isModalOpen = isTradeActive || isDrawerOpened;
+
+  const handleClose = useCallback(() => {
+    if (!isTradeActive) {
+      onClose();
+    }
+  }, [isTradeActive, onClose]);
+
+  const handleOpenChange = useCallback(() => {
+    if (!isTradeActive) {
+      onOpenChange();
+    }
+  }, [isTradeActive, onOpenChange]);
+
+  useEffect(() => {
+    if (!isTradeActive && isDrawerOpened) {
+      onClose();
+    }
+  }, [isTradeActive, isDrawerOpened, onClose]);
 
   return (
     <ModalContainer
@@ -522,9 +565,9 @@ const JoinTradeLobbyModal = function JoinTradeLobbyModal({
       backdrop="opaque"
       classes="flex justify-end min-[786px]:justify-center items-center relative max-w-max"
       isDismissable={false}
-      isDrawerOpened={isDrawerOpened}
-      onClose={onClose}
-      onOpenChange={onOpenChange}
+      isDrawerOpened={isModalOpen}
+      onClose={handleClose}
+      onOpenChange={handleOpenChange}
     >
       <div className="w-full max-w-auto min-[786px]:max-w-[700px] h-fit p-4 min-[786px]:p-6 bg-gray-900 rounded-lg flex-col justify-center items-start gap-8 flex">
         <div className="w-full grid justify-center items-start grid-cols-[1fr_22px] gap-4 min-[786px]:gap-16">
@@ -538,13 +581,14 @@ const JoinTradeLobbyModal = function JoinTradeLobbyModal({
           </div>
           <Button
             aria-label="Close"
-            className="w-[22px] h-[22px] p-0 min-w-[22px]"
-            onPress={onClose}
+            className="w-[22px] h-[22px] p-0 min-w-[22px] disabled:cursor-not-allowed disabled:opacity-50"
+            disabled={isTradeActive}
+            onPress={handleClose}
           >
             <ArrowRight color="#ffffff" height={22} width={22} />
           </Button>
         </div>
-        <ChooseLobby onClose={onClose} />
+        <ChooseLobby onClose={handleClose} />
       </div>
     </ModalContainer>
   );
