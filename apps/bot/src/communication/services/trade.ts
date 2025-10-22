@@ -131,59 +131,13 @@ export const tradeService = {
           where: { id: parent.userId },
           data: { siteBalance: { increment: net } },
         });
-        // Per-bot affiliate accumulation (idempotent via upsert)
-        const tradeWithUser = await tx.trade.findUnique({
-          where: { id: parent.userId },
-          include: { user: { include: { appliedAffiliateCode: true } } },
+
+        const remainingInProgress = await tx.botTrade.count({
+          where: { tradeId: parent.id, status: BotTradeStatus.IN_PROGRESS },
         });
-        if (tradeWithUser?.user.appliedAffiliateCode) {
-          const perBotProfit = botTrade.items
-            .filter((i) => i.tradeRole === TradeRole.USER)
-            .reduce((total, item) => {
-              const buyPrice = new Decimal(item.price.buyPrice);
-              const marketPrice = new Decimal(item.price.marketPrice);
-              const sellPrice = new Decimal(item.price.sellPrice);
-              let profit = marketPrice.minus(buyPrice).times(item.quantity);
-              if (profit.isNegative()) {
-                const averagePrice = buyPrice.plus(sellPrice).div(2);
-                profit = averagePrice.minus(buyPrice).times(item.quantity);
-              }
-              return total.plus(profit);
-            }, new Decimal(0));
-
-          await tx.affiliateTrade.upsert({
-            where: { tradeId: parent.userId },
-            create: {
-              affiliateCodeId: tradeWithUser.user.appliedAffiliateCode.id,
-              tradeId: parent.userId,
-              userId: tradeWithUser.userId,
-              tradeGiveValue: givenItemsValue,
-              affiliateProfit: perBotProfit,
-            },
-            update: {
-              tradeGiveValue: { increment: givenItemsValue },
-              affiliateProfit: { increment: perBotProfit },
-            },
-          });
-        }
-
-        const [remainingInProgress, completedCount] = await Promise.all([
-          tx.botTrade.count({
-            where: { tradeId: parent.id, status: BotTradeStatus.IN_PROGRESS },
-          }),
-          tx.botTrade.count({
-            where: { tradeId: parent.id, status: BotTradeStatus.COMPLETED },
-          }),
-        ]);
 
         if (remainingInProgress === 0) {
           await tradeService.updateTradeStatus({ id: parent.id, status: TradeStatus.COMPLETED });
-        } else if (completedCount > 0) {
-          // only set the trade status to PARTIALLY_COMPLETED after the trade has timed out or has been cancelled
-          // await tradeService.updateTradeStatus({
-          //   id: parent.id,
-          //   status: TradeStatus.PARTIALLY_COMPLETED,
-          // });
         }
       }
     });
@@ -346,18 +300,18 @@ export const tradeService = {
 
       // Separate items by role (flatten across bot trades)
       const flatItems = trade.botTrades.flatMap((bt) => bt.items);
-      const giveItems = flatItems.filter((item) => item.tradeRole === TradeRole.USER);
-      const receiveItems = flatItems.filter((item) => item.tradeRole === TradeRole.APP);
+      const userItems = flatItems.filter((item) => item.tradeRole === TradeRole.USER);
+      const appItems = flatItems.filter((item) => item.tradeRole === TradeRole.APP);
 
       // Format items for inventory updates
-      const giveItemsForInventory =
-        giveItems?.map((item) => ({
+      const userItemsForInventory =
+        userItems?.map((item) => ({
           itemDetailsId: item.itemDetailsId,
           quantity: item.quantity,
         })) || [];
 
-      const receiveItemsForInventory =
-        receiveItems?.map((item) => ({
+      const appItemsForInventory =
+        appItems?.map((item) => ({
           itemDetailsId: item.itemDetailsId,
           quantity: item.quantity,
         })) || [];
@@ -370,8 +324,8 @@ export const tradeService = {
 
       // After the transaction, recalculate quantities for all affected items
       const allAffectedItemIds = [
-        ...giveItemsForInventory.map((item) => item.itemDetailsId),
-        ...receiveItemsForInventory.map((item) => item.itemDetailsId),
+        ...userItemsForInventory.map((item) => item.itemDetailsId),
+        ...appItemsForInventory.map((item) => item.itemDetailsId),
       ];
 
       if (allAffectedItemIds.length > 0) {
@@ -380,6 +334,78 @@ export const tradeService = {
         );
         await quantityCalculator.updateMultipleItemQuantities(allAffectedItemIds);
         console.log(`Quantity recalculation completed for trade ${id}`);
+      }
+
+      if (trade.user.appliedAffiliateCode && status === TradeStatus.COMPLETED) {
+        await prisma.$transaction(async (tx) => {
+          // Get user and calculate balance changes
+          const user = trade.user;
+
+          // Calculate profit per item as (marketPrice - buyPrice) * quantity for given items only
+          const totalProfit =
+            userItems?.reduce((total, item) => {
+              const buyPrice = new Decimal(item.price.buyPrice);
+              const sellPrice = new Decimal(item.price.sellPrice);
+              const marketPrice = new Decimal(item.price.marketPrice);
+              let profit = marketPrice.minus(buyPrice).times(item.quantity);
+              if (profit.isNegative()) {
+                // (buyPrice + sellPrice) / 2
+                const averagePrice = buyPrice.plus(sellPrice).div(2);
+                profit = averagePrice.minus(buyPrice).times(item.quantity);
+              }
+              return total.plus(profit);
+            }, new Decimal(0)) || new Decimal(0);
+
+          const givenItemsValue =
+            userItems?.reduce((total, item) => {
+              const itemValue = new Decimal(item.price.buyPrice).times(item.quantity);
+              return total.plus(itemValue);
+            }, new Decimal(0)) || new Decimal(0);
+
+          const currentBalance =
+            user.siteBalance instanceof Decimal
+              ? user.siteBalance
+              : new Decimal(user.siteBalance || 0);
+
+          if (trade.user.appliedAffiliateCode) {
+            const previousTotalTradeValue =
+              (
+                await tx.affiliateTrade.aggregate({
+                  _sum: {
+                    tradeGiveValue: true,
+                  },
+                  where: {
+                    userId: user.id,
+                  },
+                })
+              )._sum.tradeGiveValue || new Decimal(0);
+
+            const newTotalTradeValue = previousTotalTradeValue.plus(givenItemsValue);
+
+            for (const goal of PROGRESS_GOALS) {
+              if (
+                previousTotalTradeValue.lessThan(goal.amount) &&
+                newTotalTradeValue.greaterThanOrEqualTo(goal.amount)
+              ) {
+                await tx.user.update({
+                  where: { id: user.id },
+                  data: { siteBalance: currentBalance.plus(goal.reward) },
+                });
+                console.log(
+                  `User ${user.id} reached milestone of ${goal.amount} and earned a bonus of ${goal.reward}`
+                );
+              }
+            }
+          }
+
+          await tradeService.handleAffiliateCalculations(tx, trade, totalProfit, givenItemsValue);
+
+          // Update the trade status
+          await tx.trade.update({
+            where: { id },
+            data: { status: status, reason },
+          });
+        });
       }
 
       return { success: true };
