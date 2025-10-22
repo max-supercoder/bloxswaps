@@ -87,7 +87,6 @@ model BotTrade {
   tradeId        String
   botId          String         @map("bot_id")
   bot            Bot            @relation(fields: [botId], references: [id])
-  settledAt      DateTime?      @map("settled_at")
   items          TradeItem[]
 
   @@index([tradeId, status, executionOrder])
