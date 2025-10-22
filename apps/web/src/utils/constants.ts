@@ -1,8 +1,3 @@
-export enum TradeRole {
-  GIVE = 'GIVE',
-  RECEIVE = 'RECEIVE',
-}
-
 export enum ItemRarity {
   UNIQUE = 'UNIQUE',
   ANCIENT = 'ANCIENT',

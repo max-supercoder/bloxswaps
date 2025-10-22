@@ -1,19 +1,14 @@
 import { useCallback, useEffect, useRef } from 'react';
 import { getItems } from '../app/actions';
 import { apiService } from '../lib/api';
+import { useCartStore } from '../stores/cart';
 import { useInventoryStore } from '../stores/inventory';
 import { useProductsStore } from '../stores/products';
-import { useCartStore } from '../stores/cart';
 import { useTradeStore } from '../stores/trade';
 import { useFetchUserInventory } from './useInventory';
 import { useUserBalance } from './useUserBalance';
 
-enum TradeStatus {
-  IN_PROGRESS = 'IN_PROGRESS',
-  COMPLETED = 'COMPLETED',
-  CANCELLED = 'CANCELLED',
-}
-
+import { TradeStatus } from '@bloxswaps/database';
 import { addToast } from '@heroui/react';
 // Helper type for cleaner toast messages
 type ToastType = 'success' | 'foreground' | 'danger' | 'warning';
@@ -24,7 +19,7 @@ export const useTradePolling = () => {
   const { setAllReceiveItems, setAllItems } = useProductsStore();
   const { clearSelectedSendItems, clearSelectedReceiveItems } = useCartStore();
   const { fetchUserInventory } = useFetchUserInventory(); // Renamed for clarity
-  const { activeTrade, setActiveTrade, setActiveBot } = useTradeStore();
+  const { activeTrade, setActiveTrade, setCurrentStep } = useTradeStore();
 
   // Function to stop polling - memoized
   const stopPolling = useCallback(() => {
@@ -86,7 +81,7 @@ export const useTradePolling = () => {
 
       // Clear active trade state - potential state updates
       setActiveTrade(null);
-      setActiveBot(null);
+      setCurrentStep(null);
 
       // Update inventories and balance
       try {
@@ -112,7 +107,7 @@ export const useTradePolling = () => {
       clearSelectedSendItems,
       clearSelectedReceiveItems,
       setActiveTrade,
-      setActiveBot,
+      setCurrentStep,
       updateInventories,
       updateUserBalance, // Ensure this dependency is included
     ]
@@ -127,10 +122,10 @@ export const useTradePolling = () => {
     // console.log(`Polling trade status for ID: ${tradeId}`); // Uncomment for debugging
 
     try {
-      const tradeData = await apiService.trades.getById(activeTrade.trade.id);
+      const tradeData = await apiService.trades.getById(activeTrade.id);
 
       if (!tradeData) {
-        console.error(`Trade data not found for tradeId: ${activeTrade.trade.id}.`);
+        console.error(`Trade data not found for tradeId: ${activeTrade.id}.`);
         // stopPolling(); // Decide if polling should stop if trade vanishes
         return;
       }
@@ -154,12 +149,12 @@ export const useTradePolling = () => {
         default:
           // Optional: Log unexpected statuses without stopping polling unless desired
           console.warn(
-            `Unhandled trade status encountered during polling: ${tradeData.status} for trade ${activeTrade.trade.id}`
+            `Unhandled trade status encountered during polling: ${tradeData.status} for trade ${activeTrade.id}`
           );
           break;
       }
     } catch (error) {
-      console.error(`Failed to poll trade status for ${activeTrade.trade.id}:`, error);
+      console.error(`Failed to poll trade status for ${activeTrade.id}:`, error);
     }
   }, [activeTrade, handleTradeEnd, stopPolling]); // Depends on activeTrade state and memoized callbacks
 
