@@ -27,6 +27,7 @@ import {
   TradeMapEntry,
 } from 'src/common/types/trade.types';
 import { INVENTORY_VERIFY_THRESHOLD, TRADE_VALIDITY_TIMEOUT } from 'src/constants/trade.constants';
+import { BotService } from '../bot/bot.service';
 import { PrismaService } from '../prisma/prisma.service';
 import { SettingService } from '../setting/setting.service';
 import { UserService } from '../user/user.service';
@@ -36,7 +37,8 @@ export class TradeService {
   constructor(
     private prisma: PrismaService,
     private userService: UserService,
-    private settingService: SettingService
+    private settingService: SettingService,
+    private botService: BotService
   ) {}
 
   /**
@@ -151,53 +153,6 @@ export class TradeService {
   }
 
   /**
-   * Choose bots ordered by least in-progress load
-   */
-  private async getBotsOrderedByLoad(): Promise<
-    (Prisma.BotGetPayload<{
-      select: {
-        id: true;
-        name: true;
-        linkCode: true;
-        image: true;
-        createdAt: true;
-        inventories: { select: { itemDetailsId: true; quantity: true } };
-      };
-    }> & { load: number })[]
-  > {
-    const [bots, inProgress] = await Promise.all([
-      this.prisma.bot.findMany({
-        select: {
-          id: true,
-          name: true,
-          linkCode: true,
-          image: true,
-          createdAt: true,
-          inventories: {
-            select: { itemDetailsId: true, quantity: true },
-          },
-        },
-      }),
-      this.prisma.botTrade.findMany({
-        where: { status: BotTradeStatus.IN_PROGRESS },
-        select: { botId: true },
-      }),
-    ]);
-
-    const loadMap = new Map<string, number>();
-    for (const row of inProgress) {
-      loadMap.set(row.botId, (loadMap.get(row.botId) ?? 0) + 1);
-    }
-
-    return bots
-      .map((b) => ({
-        ...b,
-        load: loadMap.get(b.id) ?? 0,
-      }))
-      .sort((a, b) => a.load - b.load);
-  }
-
-  /**
    * Greedy allocation of APP-side items across bots, prioritizing the give-bot
    * @param receiveItems The items to allocate
    * @param botsByLoad The bots to allocate the items to, ordered by load
@@ -269,7 +224,7 @@ export class TradeService {
     giveItemsValue: Decimal,
     receiveItemsValue: Decimal
   ) {
-    const botsByLoad = await this.getBotsOrderedByLoad();
+    const botsByLoad = await this.botService.getBotsOrderedByLoad();
     if (botsByLoad.length === 0)
       throw new InternalServerErrorException('No bots available to trade with');
 
@@ -629,24 +584,6 @@ export class TradeService {
     }
 
     return trade;
-  }
-
-  /**
-   * Get a bot for a trade
-   */
-  async getBotForTrade() {
-    try {
-      return await this.prisma.bot.findFirstOrThrow({
-        select: {
-          name: true,
-          id: true,
-          linkCode: true,
-          image: true,
-        },
-      });
-    } catch (e) {
-      throw new InternalServerErrorException('No bots available to trade with');
-    }
   }
 
   /**
