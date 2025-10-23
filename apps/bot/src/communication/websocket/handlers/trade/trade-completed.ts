@@ -124,14 +124,14 @@ export class TradeCompletedHandler extends BaseEventHandler<TradeCompletedMessag
             await context.gameSessionManager.sendUserMessage(
               botId,
               MESSAGE_TYPES.CHAT_MESSAGE,
-              bot.name,
+              parentTrade.user.robloxUsername,
               `The next trade is with ${nextBotName}. Please join that bot next.`
             );
           } else {
             await context.gameSessionManager.sendUserMessage(
               botId,
               MESSAGE_TYPES.CHAT_MESSAGE,
-              bot.name,
+              parentTrade.user.robloxUsername,
               'The trade sequence is complete. Thank you for using BloxSwaps!'
             );
           }
