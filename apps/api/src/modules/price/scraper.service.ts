@@ -160,9 +160,9 @@ export class ScraperService {
         this.logger.log(
           `Updating price for: ${JSON.stringify(scrapedPrice)}
   Old Prices: ${JSON.stringify(mostRecentPrices)}
-  Old Demand: ${mostRecentPrices.demand}
-  New Prices: ${JSON.stringify(newPrices)}
-  New Demand: ${scrapedPrice.demand}`
+  Old Demand: ${mostRecentPrices ? mostRecentPrices.demand : 'undefined'}
+  New Prices: ${newPrices ? JSON.stringify(newPrices) : 'undefined'}
+  New Demand: ${scrapedPrice ? scrapedPrice.demand : 'undefined'}`
         );
         await this.prisma.price.create({
           data: {

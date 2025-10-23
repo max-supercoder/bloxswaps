@@ -25,20 +25,20 @@ export class TradeTimeoutService {
   /**
    * Start timeout monitoring for a trade
    */
-  async startTradeTimeout(tradeId: string, userId: string, botId: string): Promise<void> {
+  async startTradeTimeout(botTradeId: number, userId: string, botId: string): Promise<void> {
     try {
-      console.log(`Starting timeout monitoring for trade ${tradeId}`);
+      console.log(`Starting timeout monitoring for bot trade ${botTradeId}`);
 
-      const timeoutTask = TradeTimeoutTask.createForTrade(tradeId, userId, botId);
-      
+      const timeoutTask = TradeTimeoutTask.createForTrade(botTradeId, userId, botId);
+
       // Execute the timeout task in the background (don't await)
       this.taskManager.executeTask(timeoutTask).catch((error) => {
-        console.error(`Trade timeout task execution error for ${tradeId}:`, error);
+        console.error(`Trade timeout task execution error for bot trade ${botTradeId}:`, error);
       });
 
-      console.log(`Trade timeout task created for trade ${tradeId}`);
+      console.log(`Trade timeout task created for bot trade ${botTradeId}`);
     } catch (error) {
-      console.error(`Error starting trade timeout for ${tradeId}:`, error);
+      console.error(`Error starting trade timeout for bot trade ${botTradeId}:`, error);
     }
   }
 
@@ -46,25 +46,25 @@ export class TradeTimeoutService {
    * Cancel timeout monitoring for a trade (called when trade completes)
    * This prevents race conditions between completion and timeout cancellation
    */
-  cancelTradeTimeout(tradeId: string): boolean {
-    const taskId = `trade-timeout-${tradeId}`;
+  cancelTradeTimeout(botTradeId: number): boolean {
+    const taskId = `trade-timeout-${botTradeId}`;
     const cancelled = this.taskManager.cancelTask(taskId);
-    
+
     if (cancelled) {
-      console.log(`Trade timeout cancelled for completed trade ${tradeId}`);
+      console.log(`Trade timeout cancelled for completed trade ${botTradeId}`);
     } else {
       // Task might not exist or might have already completed/failed
-      console.log(`Trade timeout task for ${tradeId} was not found or already completed`);
+      console.log(`Trade timeout task for ${botTradeId} was not found or already completed`);
     }
-    
+
     return cancelled;
   }
 
   /**
    * Get timeout status for a trade
    */
-  getTimeoutStatus(tradeId: string): string | null {
-    const taskId = `trade-timeout-${tradeId}`;
+  getTimeoutStatus(botTradeId: number): string | null {
+    const taskId = `trade-timeout-${botTradeId}`;
     const status = this.taskManager.getTaskStatus(taskId);
     return status || null;
   }
@@ -72,8 +72,8 @@ export class TradeTimeoutService {
   /**
    * Check if timeout monitoring is active for a trade
    */
-  isTimeoutActive(tradeId: string): boolean {
-    const taskId = `trade-timeout-${tradeId}`;
+  isTimeoutActive(botTradeId: number): boolean {
+    const taskId = `trade-timeout-${botTradeId}`;
     return this.taskManager.isTaskActive(taskId);
   }
 
@@ -86,8 +86,8 @@ export class TradeTimeoutService {
       if (!taskId.startsWith('trade-timeout-')) {
         return false;
       }
-      
-      // We don't have direct access to userId from taskId, 
+
+      // We don't have direct access to userId from taskId,
       // so this would require more sophisticated tracking
       // For now, we'll leave this as a placeholder
       return false;
@@ -97,14 +97,14 @@ export class TradeTimeoutService {
   /**
    * Get all active timeout tasks
    */
-  getActiveTimeouts(): Array<{ tradeId: string; status: string }> {
+  getActiveTimeouts(): Array<{ botTradeId: number; status: string }> {
     const activeTasks = this.taskManager.getActiveTasks();
-    
+
     return activeTasks
-      .filter(task => task.taskId.startsWith('trade-timeout-'))
-      .map(task => ({
-        tradeId: task.taskId.replace('trade-timeout-', ''),
-        status: task.status
+      .filter((task) => task.taskId.startsWith('trade-timeout-'))
+      .map((task) => ({
+        botTradeId: Number(task.taskId.replace('trade-timeout-', '')),
+        status: task.status,
       }));
   }
 
@@ -113,10 +113,10 @@ export class TradeTimeoutService {
    */
   shutdown(): void {
     // Cancel all active timeout tasks
-    const cancelled = this.taskManager.cancelTasksMatching((taskId) => 
+    const cancelled = this.taskManager.cancelTasksMatching((taskId) =>
       taskId.startsWith('trade-timeout-')
     );
-    
+
     console.log(`Trade timeout service shutdown: cancelled ${cancelled} timeout tasks`);
   }
 }

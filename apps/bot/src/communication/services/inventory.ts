@@ -399,13 +399,13 @@ export const inventoryService = {
             tx.botInventory.upsert({
               where: {
                 botId_itemDetailsId: {
-                  botId: operation.botId as string,
+                  botId: operation.botId,
                   itemDetailsId: operation.itemDetailsId,
                 },
               },
               update: { quantity: operation.quantity },
               create: {
-                botId: operation.botId as string,
+                botId: operation.botId,
                 itemDetailsId: operation.itemDetailsId,
                 quantity: operation.quantity,
               },

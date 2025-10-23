@@ -1,15 +1,21 @@
-import { prisma, Prisma, TradeRole, TradeStatus } from '@bloxswaps/database';
+import { BotTradeStatus, prisma, Prisma, TradeRole, TradeStatus } from '@bloxswaps/database';
 import { Decimal } from 'decimal.js';
 import { TradeItems } from '../../types/structure.types.js';
 import { GameTradeItem } from '../websocket/game-session-manager.js';
 import { quantityCalculator } from './quantity-calculator.js';
 
 const tradeInclude = {
-  items: {
+  botTrades: {
     include: {
-      itemDetails: true,
-      price: true,
+      items: {
+        include: {
+          itemDetails: true,
+          price: true,
+          botTrade: true,
+        },
+      },
     },
+    orderBy: { executionOrder: 'asc' as const },
   },
   affiliateTrade: true,
   user: {
@@ -19,7 +25,21 @@ const tradeInclude = {
   },
 } as const;
 
+const botTradeInclude = {
+  trade: true,
+  items: {
+    include: {
+      itemDetails: true,
+      price: true,
+    },
+  },
+} as const;
+
 export type TradeWithAllRelations = Prisma.TradeGetPayload<{ include: typeof tradeInclude }>;
+
+export type BotTradeWithAllRelations = Prisma.BotTradeGetPayload<{
+  include: typeof botTradeInclude;
+}>;
 
 export type TradeCompleteData = {
   id: string;
@@ -46,7 +66,7 @@ const AFFILIATE_COMMISSION_RATE = 0.1; // 10% of profit goes to affiliate
 // Add a per-trade mutex to prevent concurrent updateTradeStatus calls
 const tradeStatusLocks = new Map<string, Promise<void>>();
 
-function acquireTradeLock(tradeId: string): Promise<() => void> {
+async function acquireTradeLock(tradeId: string): Promise<() => void> {
   let release: () => void;
   const prev = tradeStatusLocks.get(tradeId) || Promise.resolve();
   const lock = new Promise<void>((resolve) => (release = resolve));
@@ -54,10 +74,91 @@ function acquireTradeLock(tradeId: string): Promise<() => void> {
     tradeId,
     prev.then(() => lock)
   );
-  return prev.then(() => release!);
+  return prev.then(() => release);
 }
 
 export const tradeService = {
+  /**
+   * Update status of a single bot trade for a given trade and bot
+   */
+  setBotTradeStatus: async (tradeId: string, botId: string, status: BotTradeStatus) => {
+    await prisma.botTrade.updateMany({
+      where: { tradeId, botId },
+      data: { status },
+    });
+    return { success: true };
+  },
+
+  /**
+   * Mark current bot's trade as completed; if all botTrades completed, complete parent trade
+   */
+  completeBotTrade: async (botTradeId: number, botId: string) => {
+    await prisma.$transaction(async (tx) => {
+      // Load items for this botTrade
+      const botTrade = await tx.botTrade.findFirst({
+        where: { id: botTradeId, botId },
+        include: { items: { include: { price: true } }, trade: true },
+      });
+
+      if (!botTrade) {
+        throw new Error(`Bot trade not found for bot ${botId} and bot trade id ${botTradeId}`);
+      }
+
+      const parent = botTrade.trade;
+
+      // Atomically transition to COMPLETED; only the first transition settles balance
+      const updated = await tx.botTrade.updateMany({
+        where: { id: botTrade.id, status: { not: BotTradeStatus.COMPLETED } },
+        data: { status: BotTradeStatus.COMPLETED },
+      });
+
+      if (updated.count > 0) {
+        const givenItemsValue = botTrade.items
+          .filter((i) => i.tradeRole === TradeRole.USER)
+          .reduce(
+            (acc, i) => acc.plus(new Decimal(i.price.buyPrice).times(i.quantity)),
+            new Decimal(0)
+          );
+        const receivedItemsValue = botTrade.items
+          .filter((i) => i.tradeRole === TradeRole.APP)
+          .reduce(
+            (acc, i) => acc.plus(new Decimal(i.price.sellPrice).times(i.quantity)),
+            new Decimal(0)
+          );
+        const net = givenItemsValue.minus(receivedItemsValue);
+
+        await tx.user.update({
+          where: { id: parent.userId },
+          data: { siteBalance: { increment: net } },
+        });
+
+        const remainingInProgress = await tx.botTrade.count({
+          where: { tradeId: parent.id, status: BotTradeStatus.IN_PROGRESS },
+        });
+
+        // If no bot trades are in progress, mark the parent trade as completed
+        if (remainingInProgress === 0) {
+          await tradeService.updateTradeStatus({ id: parent.id, status: TradeStatus.COMPLETED });
+        }
+      }
+    });
+
+    return { success: true };
+  },
+
+  /**
+   * Cancel entire trade and mark all botTrades as CANCELLED
+   */
+  cancelEntireTrade: async (tradeId: string, reason?: string) => {
+    await prisma.$transaction(async (tx) => {
+      await tx.botTrade.updateMany({
+        where: { tradeId },
+        data: { status: BotTradeStatus.CANCELLED },
+      });
+      await tradeService.updateTradeStatus({ id: tradeId, status: TradeStatus.CANCELLED, reason });
+    });
+    return { success: true };
+  },
   /**
    * Get a trade by id
    * @param tradeId Trade ID
@@ -78,6 +179,28 @@ export const tradeService = {
       include: tradeInclude,
     });
     return trade;
+  },
+
+  /**
+   * Get a bot trade by id
+   * @param botTradeId Bot trade ID
+   */
+  getBotTradeById: async (
+    botTradeId: number,
+    inProgressOnly = false
+  ): Promise<BotTradeWithAllRelations | null> => {
+    if (inProgressOnly) {
+      const botTrade = await prisma.botTrade.findFirst({
+        where: { id: botTradeId, status: BotTradeStatus.IN_PROGRESS },
+        include: botTradeInclude,
+      });
+      return botTrade;
+    }
+    const botTrade = await prisma.botTrade.findUnique({
+      where: { id: botTradeId },
+      include: botTradeInclude,
+    });
+    return botTrade;
   },
 
   /**
@@ -141,13 +264,13 @@ export const tradeService = {
       const { itemDetails, tradeRole, quantity } = item;
       const itemName = itemDetails.inGameName;
 
-      if (tradeRole === TradeRole.GIVE) {
+      if (tradeRole === TradeRole.USER) {
         result.giveItems.push({
           name: itemName,
           quantity,
           category: 'Weapons',
         });
-      } else if (tradeRole === TradeRole.RECEIVE) {
+      } else if (tradeRole === TradeRole.APP) {
         result.receiveItems.push({
           name: itemName,
           quantity,
@@ -176,35 +299,52 @@ export const tradeService = {
         throw new Error(`Trade not found: ${id}`);
       }
 
-      // Get the current status of the trade in database
-      const siteStatus = trade.status;
-
-      // Separate items by role
-      const giveItems = trade.items.filter((item) => item.tradeRole === TradeRole.GIVE);
-      const receiveItems = trade.items.filter((item) => item.tradeRole === TradeRole.RECEIVE);
+      // Separate items by role (flatten across bot trades)
+      const flatItems = trade.botTrades.flatMap((bt) => bt.items);
+      const userItems = flatItems.filter((item) => item.tradeRole === TradeRole.USER);
+      const appItems = flatItems.filter((item) => item.tradeRole === TradeRole.APP);
 
       // Format items for inventory updates
-      const giveItemsForInventory =
-        giveItems?.map((item) => ({
+      const userItemsForInventory =
+        userItems?.map((item) => ({
           itemDetailsId: item.itemDetailsId,
           quantity: item.quantity,
         })) || [];
 
-      const receiveItemsForInventory =
-        receiveItems?.map((item) => ({
+      const appItemsForInventory =
+        appItems?.map((item) => ({
           itemDetailsId: item.itemDetailsId,
           quantity: item.quantity,
         })) || [];
 
       // Use a transaction to ensure all operations complete together
-      await prisma.$transaction(async (tx) => {
-        if (status === TradeStatus.COMPLETED) {
+      await prisma.trade.update({
+        where: { id },
+        data: { status: status, reason },
+      });
+
+      // After the transaction, recalculate quantities for all affected items
+      const allAffectedItemIds = [
+        ...userItemsForInventory.map((item) => item.itemDetailsId),
+        ...appItemsForInventory.map((item) => item.itemDetailsId),
+      ];
+
+      if (allAffectedItemIds.length > 0) {
+        console.log(
+          `Recalculating quantities for ${allAffectedItemIds.length} items affected by trade ${id} status change to ${status}`
+        );
+        await quantityCalculator.updateMultipleItemQuantities(allAffectedItemIds);
+        console.log(`Quantity recalculation completed for trade ${id}`);
+      }
+
+      if (trade.user.appliedAffiliateCode && status === TradeStatus.COMPLETED) {
+        await prisma.$transaction(async (tx) => {
           // Get user and calculate balance changes
           const user = trade.user;
 
           // Calculate profit per item as (marketPrice - buyPrice) * quantity for given items only
           const totalProfit =
-            giveItems?.reduce((total, item) => {
+            userItems?.reduce((total, item) => {
               const buyPrice = new Decimal(item.price.buyPrice);
               const sellPrice = new Decimal(item.price.sellPrice);
               const marketPrice = new Decimal(item.price.marketPrice);
@@ -218,24 +358,15 @@ export const tradeService = {
             }, new Decimal(0)) || new Decimal(0);
 
           const givenItemsValue =
-            giveItems?.reduce((total, item) => {
+            userItems?.reduce((total, item) => {
               const itemValue = new Decimal(item.price.buyPrice).times(item.quantity);
               return total.plus(itemValue);
             }, new Decimal(0)) || new Decimal(0);
 
-          const receivedItemsValue =
-            receiveItems?.reduce((total, item) => {
-              const itemValue = new Decimal(item.price.sellPrice).times(item.quantity);
-              return total.plus(itemValue);
-            }, new Decimal(0)) || new Decimal(0);
-
-          // Update user balance using Decimal arithmetic
           const currentBalance =
             user.siteBalance instanceof Decimal
               ? user.siteBalance
               : new Decimal(user.siteBalance || 0);
-
-          let newBalance = currentBalance.plus(givenItemsValue).minus(receivedItemsValue);
 
           if (trade.user.appliedAffiliateCode) {
             const previousTotalTradeValue =
@@ -257,7 +388,10 @@ export const tradeService = {
                 previousTotalTradeValue.lessThan(goal.amount) &&
                 newTotalTradeValue.greaterThanOrEqualTo(goal.amount)
               ) {
-                newBalance = newBalance.plus(goal.reward);
+                await tx.user.update({
+                  where: { id: user.id },
+                  data: { siteBalance: currentBalance.plus(goal.reward) },
+                });
                 console.log(
                   `User ${user.id} reached milestone of ${goal.amount} and earned a bonus of ${goal.reward}`
                 );
@@ -265,46 +399,14 @@ export const tradeService = {
             }
           }
 
-          await tx.user.update({
-            where: { id: user.id },
-            data: { siteBalance: newBalance },
+          await tradeService.handleAffiliateCalculations(tx, trade, totalProfit, givenItemsValue);
+
+          // Update the trade status
+          await tx.trade.update({
+            where: { id },
+            data: { status: status, reason },
           });
-
-          await tradeService.handleAffiliateCalculations(
-            tx,
-            trade,
-            totalProfit,
-            givenItemsValue
-          );
-
-          if (siteStatus === TradeStatus.CANCELLED) {
-            console.log(
-              `Trade ${id} was completed in-game but was previously cancelled on site - recalculating quantities`
-            );
-          }
-        } else if (status === TradeStatus.CANCELLED && siteStatus !== TradeStatus.CANCELLED) {
-          console.log(`Trade ${id} was cancelled - will recalculate quantities`);
-        }
-
-        // Update the trade status
-        await tx.trade.update({
-          where: { id },
-          data: { status: status, reason },
         });
-      });
-
-      // After the transaction, recalculate quantities for all affected items
-      const allAffectedItemIds = [
-        ...giveItemsForInventory.map((item) => item.itemDetailsId),
-        ...receiveItemsForInventory.map((item) => item.itemDetailsId),
-      ];
-
-      if (allAffectedItemIds.length > 0) {
-        console.log(
-          `Recalculating quantities for ${allAffectedItemIds.length} items affected by trade ${id} status change to ${status}`
-        );
-        await quantityCalculator.updateMultipleItemQuantities(allAffectedItemIds);
-        console.log(`Quantity recalculation completed for trade ${id}`);
       }
 
       return { success: true };
@@ -353,7 +455,9 @@ export const tradeService = {
       }
 
       // Calculate affiliate profit as percentage of total profit from given items
-      const affiliateProfit = totalProfit.times(AFFILIATE_COMMISSION_RATE).toDecimalPlaces(2, Decimal.ROUND_HALF_UP);
+      const affiliateProfit = totalProfit
+        .times(AFFILIATE_COMMISSION_RATE)
+        .toDecimalPlaces(2, Decimal.ROUND_HALF_UP);
 
       console.log(
         `[handleAffiliateCalculations] Calculated affiliate values for trade ${trade.id}:`,
@@ -407,7 +511,8 @@ export const tradeService = {
       return { isValid: false, reason: 'Trade not found' };
     }
 
-    const expectedItems = trade.items.filter((item) => item.tradeRole === TradeRole.GIVE);
+    const flatItems = trade.botTrades.flatMap((bt) => bt.items);
+    const expectedItems = flatItems.filter((item) => item.tradeRole === TradeRole.USER);
 
     for (const item of expectedItems) {
       const actualItem = actualItems.find((i) => i.name === item.itemDetails.inGameName);

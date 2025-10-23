@@ -1,11 +1,15 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
-import { PrismaService } from '../prisma/prisma.service';
-import { InventoryRequestBotResponseDto } from '@bloxswaps/dto';
 import { InventoryRequest, User } from '@bloxswaps/database';
+import { InventoryRequestBotResponseDto } from '@bloxswaps/dto';
+import { Injectable, NotFoundException } from '@nestjs/common';
+import { BotService } from '../bot/bot.service';
+import { PrismaService } from '../prisma/prisma.service';
 
 @Injectable()
 export class InventoryService {
-  constructor(private prisma: PrismaService) {}
+  constructor(
+    private prisma: PrismaService,
+    private botService: BotService
+  ) {}
 
   /**
    * Create an inventory request. These are not time sensitive, so we don't
@@ -21,7 +25,8 @@ export class InventoryService {
       },
     });
 
-    const bot = await this.prisma.bot.findFirstOrThrow();
+    const bot = (await this.botService.getBotsOrderedByLoad()).at(0);
+    if (!bot) throw new NotFoundException('No bots available to create inventory request');
 
     if (oldRequest) return new InventoryRequestBotResponseDto(oldRequest, bot);
 

@@ -9,12 +9,12 @@ export class UpdateItemDetailsHandler extends BaseEventHandler<UpdateItemDetails
       const itemCount = Object.keys(message.items || {}).length;
 
       if (itemCount === 0) {
-        this.log('warn', 'Received empty item details payload', { botId: (message as any).botId });
+        this.log('warn', 'Received empty item details payload', { botId: context.botId });
         return;
       }
 
       this.log('info', 'Processing item details update', {
-        botId: (message as any).botId,
+        botId: context.botId,
         itemCount,
       });
 

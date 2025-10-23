@@ -1,4 +1,5 @@
 'use client';
+import { BotTradeStatus } from '@bloxswaps/database';
 import { addToast, useDisclosure } from '@heroui/react';
 import { InventoryItem } from '@web/src/@types/api.responses';
 import MidFilters from '@web/src/components/trade/filters/MidFilters';
@@ -99,7 +100,7 @@ export default function Client(props: ClientProps) {
   } = useDisclosure();
 
   const { selectedReceiveItems, selectedSendItems } = useCartStore();
-  const { activeTrade, setActiveTrade, setActiveBot } = useTradeStore();
+  const { activeTrade, setActiveTrade, setCurrentStep } = useTradeStore();
 
   useActiveTradeQuery();
 
@@ -131,8 +132,13 @@ export default function Client(props: ClientProps) {
         description: t('PAGES.TRADE.CREATE.SUCCESS.DESCRIPTION'),
         color: 'success',
       });
+      const currentStep = responseData.botTrades
+        .filter((bt) => bt.status === BotTradeStatus.IN_PROGRESS)
+        .sort((a, b) => a.executionOrder - b.executionOrder) // sort by execution order in ascending order
+        .at(0);
+
       setActiveTrade(responseData);
-      setActiveBot(responseData.bot);
+      setCurrentStep(currentStep ?? null);
       startTradePolling();
       onJoinTradeLobbyModalOpen();
     },
@@ -178,7 +184,7 @@ export default function Client(props: ClientProps) {
 
   return (
     <div
-      className="w-full h-[calc(100dvh-4rem)] relative overflow-hidden bg-[#06080DCC] bg-cover scroll-pt-36"
+      className="w-full h-[calc(100dvh-4rem)] relative overflow-hidden bg-[#06080DCC] bg-cover scroll-pt-36 will-change-[transform]"
       style={{
         // this is to enable GPU acceleration for the page on Safari
         transform: 'translate3d(0, 0, 0)',

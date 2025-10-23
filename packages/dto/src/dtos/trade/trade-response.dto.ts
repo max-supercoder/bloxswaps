@@ -1,6 +1,6 @@
 import { Trade } from '@bloxswaps/database';
 import { Expose, Type } from 'class-transformer';
-import { TradeItemResponseDto } from './trade-item-response.dto';
+import { TradeBotStepDto } from './trade-bot-step.dto';
 
 export class TradeResponseDto implements Partial<Trade> {
   @Expose()
@@ -16,6 +16,6 @@ export class TradeResponseDto implements Partial<Trade> {
   createdAt: Trade['createdAt'];
 
   @Expose()
-  @Type(() => TradeItemResponseDto)
-  items: TradeItemResponseDto[];
+  @Type(() => TradeBotStepDto)
+  botTrades: TradeBotStepDto[];
 }

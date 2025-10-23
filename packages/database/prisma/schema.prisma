@@ -25,26 +25,35 @@ enum Role {
 
 enum TradeStatus {
   IN_PROGRESS // The user has created the trade but still has time to complete it / is completing it
-  COMPLETED // The user has completed the trade
-  CANCELLED // The user didn't complete the trade in time or manually cancelled
+  PARTIALLY_COMPLETED // Some of the bot trades for this trade were executed, but others were not completed in time
+  COMPLETED // The user has completed all bot trades for this trade, and so the whole trade was executed
+  TIMED_OUT // The user didn't complete all the bot trades in time 
+  CANCELLED // The trade was manually cancelled
+}
+
+enum BotTradeStatus {
+  IN_PROGRESS // The user is yet to complete the bot trade
+  COMPLETED // The user completed the bot trade in time
+  TIMED_OUT // The user didn't complete the bot trade in time
+  CANCELLED // The trade was manually cancelled
 }
 
 enum TradeRole {
-  GIVE
-  RECEIVE
+  USER
+  APP
 }
 
 enum ItemRarity {
-  UNIQUE
+  COMMON
+  UNCOMMON
+  RARE
+  LEGENDARY
   ANCIENT
   VINTAGE
   GODLY
-  LEGENDARY
-  RARE
-  UNCOMMON
-  COMMON
-  CHRISTMAS
+  UNIQUE
   HALLOWEEN
+  CHRISTMAS
 }
 
 // =========================================
@@ -56,15 +65,33 @@ model Trade {
   userId         String          @map("user_id")
   user           User            @relation(fields: [userId], references: [id])
   status         TradeStatus     @default(IN_PROGRESS)
-  items          TradeItem[]
   createdAt      DateTime        @default(now()) @map("created_at") // When the trade was created from the front-end
   updatedAt      DateTime?       @updatedAt @map("updated_at") // When the trade was last updated
   reason         String?         @map("reason") // The reason for the trade
+  userItemsValue Decimal         @map("user_items_value") @db.Decimal(1000, 2) // The total value of the items the user gives in the trade based on buy price
+  appItemsValue  Decimal         @map("app_items_value") @db.Decimal(1000, 2) // The total value of the items the user receives in the trade based on sell price
+  netValue       Decimal         @map("net_value") @db.Decimal(1000, 2) // The net value of the trade based on the above two fields
   affiliateTrade AffiliateTrade?
+  botTrades      BotTrade[]
 
   @@index([userId, status, createdAt])
   @@index([status])
   @@map("trade")
+}
+
+model BotTrade {
+  id             Int            @id @default(autoincrement())
+  status         BotTradeStatus @default(IN_PROGRESS)
+  executionOrder Int            @map("execution_order")
+  trade          Trade          @relation(fields: [tradeId], references: [id])
+  tradeId        String
+  botId          String         @map("bot_id")
+  bot            Bot            @relation(fields: [botId], references: [id])
+  items          TradeItem[]
+
+  @@index([tradeId, status, executionOrder])
+  @@index([botId, status])
+  @@map("bot_trade")
 }
 
 model TradeItem {
@@ -73,13 +100,13 @@ model TradeItem {
   tradeRole     TradeRole   @map("trade_role")
   itemDetailsId String      @map("item_details_id")
   itemDetails   ItemDetails @relation(fields: [itemDetailsId], references: [id])
-  tradeId       String      @map("trade_id")
-  Trade         Trade       @relation(fields: [tradeId], references: [id])
   priceId       Int         @map("price_id")
   price         Price       @relation(fields: [priceId], references: [id]) // Will be set when the trade item is created
+  botTrade      BotTrade    @relation(fields: [botTradeId], references: [id])
+  botTradeId    Int
 
   @@index([itemDetailsId])
-  @@index([tradeId])
+  @@index([botTradeId])
   @@map("trade_item")
 }
 
@@ -224,6 +251,7 @@ model Bot {
   adbPort     Int?           @map("adb_port")
   cookie      BotCookie[]
   lobbyOwner  Boolean        @default(false) @map("lobby_owner")
+  botTrades   BotTrade[]
 
   @@map("bot")
 }

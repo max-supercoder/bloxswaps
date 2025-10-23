@@ -1,12 +1,13 @@
 import { Module } from '@nestjs/common';
+import { BotModule } from '../bot/bot.module';
+import { SettingsModule } from '../setting/setting.module';
+import { UserModule } from '../user/user.module';
 import { TradeCleanupService } from './trade-cleanup.service';
 import { TradeController } from './trade.controller';
 import { TradeService } from './trade.service';
-import { UserModule } from '../user/user.module';
-import { SettingsModule } from '../setting/setting.module';
 
 @Module({
-  imports: [UserModule, SettingsModule],
+  imports: [UserModule, SettingsModule, BotModule],
   providers: [TradeService, TradeCleanupService],
   controllers: [TradeController],
 })

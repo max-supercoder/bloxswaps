@@ -1,4 +1,5 @@
-import { prisma } from '@bloxswaps/database';
+import { BotTradeStatus, prisma, TradeStatus } from '@bloxswaps/database';
+import { tradeService } from '../communication/services/trade.js';
 import { gameSessionManager } from '../communication/websocket/game-session-manager.js';
 import { TRADE_TIMEOUT } from '../constants/bot.constants.js';
 import { TaskResult, TaskStatus, TradeTimeoutContext } from '../types/task.types.js';
@@ -10,12 +11,12 @@ import { BaseTask } from './base-task.js';
  * Includes race condition prevention between completion and timeout cancellation
  */
 export class TradeTimeoutTask extends BaseTask<TradeTimeoutContext, boolean> {
-  constructor(tradeId: string, userId: string, botId: string) {
+  constructor(botTradeId: number, userId: string, botId: string) {
     const context: TradeTimeoutContext = {
-      taskId: `trade-timeout-${tradeId}`,
+      taskId: `trade-timeout-${botTradeId}`,
       createdAt: new Date(),
       status: TaskStatus.PENDING,
-      tradeId,
+      botTradeId,
       userId,
       botId,
     };
@@ -24,10 +25,10 @@ export class TradeTimeoutTask extends BaseTask<TradeTimeoutContext, boolean> {
   }
 
   protected async executeTask(): Promise<TaskResult<boolean>> {
-    const { tradeId, userId } = this.context;
+    const { botTradeId, userId } = this.context;
 
     try {
-      console.log(`Starting trade timeout monitoring for trade ${tradeId}`);
+      console.log(`Starting trade timeout monitoring for bot trade ${botTradeId}`);
 
       // Wait for the timeout period
       await this.waitForTimeout();
@@ -36,33 +37,39 @@ export class TradeTimeoutTask extends BaseTask<TradeTimeoutContext, boolean> {
       this.checkCancellation();
 
       // Attempt to cancel the trade with race condition protection
-      const cancelResult = await this.attemptTradeCancellation(tradeId, userId);
+      const cancelResult = await this.attemptTradeCancellation(
+        botTradeId,
+        userId,
+        this.context.botId
+      );
 
       if (cancelResult.cancelled) {
         // Also cancel the trade in the game session
         try {
           await gameSessionManager.cancelTrade(this.context.botId);
-          console.log(`Trade ${tradeId} timed out, cancelled in database and game session`);
+          console.log(`Bot trade ${botTradeId} timed out, cancelled in database and game session`);
         } catch (error) {
-          console.warn(`Failed to cancel trade ${tradeId} in game session:`, error instanceof Error ? error.message : 'Unknown error');
+          console.warn(
+            `Failed to cancel bot trade ${botTradeId} in game session:`,
+            error instanceof Error ? error.message : 'Unknown error'
+          );
           // Still consider the timeout task successful since database was updated
         }
         return this.createSuccessResult(true);
       } else {
-        console.log(`Trade ${tradeId} was not cancelled: ${cancelResult.reason}`);
+        console.log(`Bot trade ${botTradeId} was not cancelled: ${cancelResult.reason}`);
         return this.createSuccessResult(false);
       }
-
     } catch (error) {
-      const errorMessage = error instanceof Error ? error.message : 'Unknown error during trade timeout';
-      
+      const errorMessage =
+        error instanceof Error ? error.message : 'Unknown error during trade timeout';
       // If this was a cancellation, it means the trade completed before timeout
       if (errorMessage.includes('cancelled')) {
-        console.log(`Trade timeout task for ${tradeId} was cancelled`);
+        console.log(`Trade timeout task for bot trade ${botTradeId} was cancelled`);
         return this.createSuccessResult(false);
       }
 
-      console.error(`Trade timeout task failed for trade ${tradeId}:`, errorMessage);
+      console.error(`Trade timeout task failed for bot trade ${botTradeId}:`, errorMessage);
       return this.createFailureResult(errorMessage);
     }
   }
@@ -84,7 +91,7 @@ export class TradeTimeoutTask extends BaseTask<TradeTimeoutContext, boolean> {
       const waitTime = Math.min(checkInterval, remainingTime);
 
       if (waitTime > 0) {
-        await new Promise(resolve => setTimeout(resolve, waitTime));
+        await new Promise((resolve) => setTimeout(resolve, waitTime));
       }
     }
   }
@@ -92,68 +99,80 @@ export class TradeTimeoutTask extends BaseTask<TradeTimeoutContext, boolean> {
   /**
    * Attempt to cancel the trade with atomic database operation to prevent race conditions
    */
-  private async attemptTradeCancellation(tradeId: string, userId: string): Promise<{ cancelled: boolean; reason: string }> {
+  private async attemptTradeCancellation(
+    botTradeId: number,
+    userId: string,
+    botId: string
+  ): Promise<{ cancelled: boolean; reason: string }> {
     try {
-      // Use atomic transaction to check status and cancel if still IN_PROGRESS
-      const result = await prisma.$transaction(async (tx) => {
-        // First, check the current trade status
-        const trade = await tx.trade.findUnique({
-          where: { id: tradeId },
-          select: { status: true, userId: true }
+      // Use atomic transaction to set this botTrade to TIMED_OUT and cancel the rest
+      const outcome = await prisma.$transaction(async (tx) => {
+        const current = await tx.botTrade.findFirst({
+          where: { id: botTradeId, botId },
+          include: { trade: { select: { userId: true } } },
         });
 
-        if (!trade) {
-          return { cancelled: false, reason: 'Trade not found' };
-        }
-
-        if (trade.userId !== userId) {
+        if (!current) return { cancelled: false, reason: 'Bot trade not found' };
+        if (current.trade.userId !== userId)
           return { cancelled: false, reason: 'Trade user mismatch' };
-        }
+        if (current.status !== BotTradeStatus.IN_PROGRESS)
+          return { cancelled: false, reason: `Bot trade already ${current.status.toLowerCase()}` };
 
-        if (trade.status !== 'IN_PROGRESS') {
-          return { cancelled: false, reason: `Trade already ${trade.status.toLowerCase()}` };
-        }
-
-        // Trade is still IN_PROGRESS, attempt to cancel it
-        const updatedTrade = await tx.trade.update({
-          where: { 
-            id: tradeId,
-            status: 'IN_PROGRESS' // Double-check status in where clause
-          },
-          data: { 
-            status: 'CANCELLED',
-            reason: 'Trade timed out'
-          },
-          include: { items: true }
+        // Mark this one as timed out if still in progress
+        await tx.botTrade.updateMany({
+          where: { id: current.id, status: BotTradeStatus.IN_PROGRESS },
+          data: { status: BotTradeStatus.TIMED_OUT },
         });
 
-        return { cancelled: true, reason: 'Trade cancelled due to timeout', trade: updatedTrade };
+        // Cancel remaining pending bot trades in the chain
+        await tx.botTrade.updateMany({
+          where: { id: botTradeId, status: BotTradeStatus.IN_PROGRESS },
+          data: { status: BotTradeStatus.CANCELLED },
+        });
+
+        // Determine parent status
+        const completedCount = await tx.botTrade.count({
+          where: { id: botTradeId, status: BotTradeStatus.COMPLETED },
+        });
+
+        const parentStatus =
+          completedCount > 0 ? TradeStatus.PARTIALLY_COMPLETED : TradeStatus.TIMED_OUT;
+
+        return { cancelled: true, reason: 'Trade chain cancelled due to timeout', parentStatus };
       });
 
-      // If trade was successfully cancelled, handle inventory cleanup
-      if (result.cancelled && 'trade' in result) {
-        try {
-          // Handle trade cancellation cleanup
-          // In a real implementation, this would call the API to handle inventory restoration
-          console.log(`Trade ${tradeId} cancelled - cleanup should be handled by API`);
-        } catch (error) {
-          console.error(`Error handling trade cancellation cleanup for ${tradeId}:`, error);
-          // Don't fail the timeout task if cleanup fails
+      if (outcome.cancelled && outcome.parentStatus) {
+        const current = await prisma.botTrade.findFirst({
+          where: { id: botTradeId, botId },
+          include: { trade: { select: { id: true, userId: true } } },
+        });
+
+        if (!current) return { cancelled: false, reason: 'Bot trade not found' };
+
+        if (current.trade.userId !== userId)
+          return { cancelled: false, reason: 'Trade user mismatch' };
+
+        if (current.status === BotTradeStatus.TIMED_OUT) {
+          // Update parent trade status (recalc quantities handled inside updateTradeStatus)
+          await tradeService.updateTradeStatus({
+            id: current.trade.id,
+            status: outcome.parentStatus,
+          });
+          return { cancelled: true, reason: 'Trade timed out' };
         }
       }
 
-      return {
-        cancelled: result.cancelled,
-        reason: result.reason
-      };
-
+      return { cancelled: outcome.cancelled, reason: outcome.reason };
     } catch (error) {
       const errorMessage = error instanceof Error ? error.message : 'Unknown database error';
-      console.error(`Database error during trade cancellation for ${tradeId}:`, errorMessage);
-      
+      console.error(
+        `Database error during trade cancellation for bot trade ${botTradeId}:`,
+        errorMessage
+      );
+
       return {
         cancelled: false,
-        reason: `Database error: ${errorMessage}`
+        reason: `Database error: ${errorMessage}`,
       };
     }
   }
@@ -161,7 +180,7 @@ export class TradeTimeoutTask extends BaseTask<TradeTimeoutContext, boolean> {
   /**
    * Create a trade timeout task for a specific trade
    */
-  static createForTrade(tradeId: string, userId: string, botId: string): TradeTimeoutTask {
-    return new TradeTimeoutTask(tradeId, userId, botId);
+  static createForTrade(botTradeId: number, userId: string, botId: string): TradeTimeoutTask {
+    return new TradeTimeoutTask(botTradeId, userId, botId);
   }
 }

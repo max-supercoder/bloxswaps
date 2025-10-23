@@ -1,247 +1,534 @@
+import { BotTradeStatus } from '@bloxswaps/database';
 import { Avatar, Button, cn } from '@heroui/react';
-import Mascot from '@web/public/images/fallbackItemImage.png';
-import JoinLobbyIcon from '@web/src/components/ui/icons/svgs/join-lobby.svg';
 import ModalContainer from '@web/src/components/ui/modals/ModalContainer';
 import { useIsMobile } from '@web/src/hooks/useDeviceType';
+import { useProductsStore } from '@web/src/stores/products';
 import { useTradeStore } from '@web/src/stores/trade';
-import { ArrowRight } from 'lucide-react';
+import { getItemCardStylings } from '@web/src/utils/itemStyles';
+import { ArrowRight, Link2Icon, UserPlus } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import Image from 'next/image';
-import { memo, useCallback, useMemo, useState } from 'react';
+import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { IoChevronDown, IoChevronUp } from 'react-icons/io5';
+import CoinIcon from '../../ui/icons/CoinIcon';
 interface IStartTradeModal {
   isDrawerOpened: boolean;
   onOpenChange: () => void;
   onClose: () => void;
 }
 
-const BorderedCard = ({
-  title,
-  description,
-  icon,
-  onSelect,
-  isSelected,
-}: {
-  title: string;
-  description: string;
-  icon: string;
-  onSelect?: () => void;
-  isSelected?: boolean;
-}) => {
-  return (
-    <Button
-      aria-label={title}
-      className="w-full p-4 bg-white/5 rounded-md border border-zinc-500 h-fit"
-      onPress={onSelect}
-    >
-      <div className="grid grid-cols-[40px_1fr_16px] items-center justify-center gap-2 w-full">
-        <div className="w-10 h-10 bg-white/5 rounded-md justify-center items-center gap-[13.33px] inline-flex">
-          <Image alt={title} className="object-cover w-7 h-7" height={150} src={icon} width={150} />
-        </div>
-        <div className="flex-col justify-start items-start gap-1.5 flex">
-          <p className="text-white text-sm font-semibold font">{title}</p>
-          <p className=" text-white/70 text-xs font-light ">{description}</p>
-        </div>
-        {isSelected ? (
-          <div className="w-4 h-4 px-[4.27px] py-[5.33px] bg-red-500 rounded-[19.20px] shadow-inner flex-col justify-center items-center gap-[10.67px] inline-flex">
-            <div className="w-1.5 h-1.5 relative bg-white rounded-3xl" />
-          </div>
-        ) : (
-          <div className="w-4 h-4 px-[4.27px] py-[5.33px] rounded-[19.20px] border border-red-500" />
-        )}
-      </div>
-    </Button>
-  );
-};
+type TradeRoleLiteral = 'USER' | 'APP';
 
-const ChooseLobby = ({
-  selectedIndex,
-  onClose,
-}: {
-  selectedIndex: number;
-  onClose: () => void;
-}) => {
-  const t = useTranslations();
-  const [localSelectedIndex, setLocalSelectedIndex] = useState<number>(selectedIndex);
-  const { activeBot } = useTradeStore();
-  const isMobile = useIsMobile();
-
-  const botName = useMemo(() => {
-    return activeBot?.name || 'BLOXSWAP_BOT';
-  }, [activeBot]);
-
-  const botAvatar = useMemo(() => {
-    return activeBot?.image || '';
-  }, [activeBot]);
-
-  const linkCode = useMemo(() => {
-    if (!activeBot) return false;
-
-    if (isMobile) {
-      // Mobile deeplink for Roblox
-      return `roblox://experiences/start?placeId=142823291&linkCode=${activeBot.linkCode}`;
-    } else {
-      // Web link for desktop
-      return `https://www.roblox.com/games/142823291/Murder-Mystery-2?privateServerLinkCode=${activeBot.linkCode}#!/game-instances`;
-    }
-  }, [activeBot, isMobile]);
-
-  const profileLink = useMemo(() => {
-    if (!activeBot) return false;
-
-    if (isMobile) {
-      // Mobile deeplink for Roblox profile
-      return `roblox://navigation/profile_card?userId=${activeBot.id}`;
-    } else {
-      // Web link for desktop
-      return `https://www.roblox.com/users/${activeBot.id}/profile`;
-    }
-  }, [activeBot, isMobile]);
-
-  const handleJoinLobby = useCallback(() => {
-    if (linkCode) {
-      window.open(linkCode, '_blank');
-    }
-  }, [linkCode]);
-
-  const handleAddBot = useCallback(() => {
-    if (activeBot && profileLink) {
-      window.open(profileLink, '_blank');
-    }
-  }, [activeBot, profileLink]);
-
-  const handleNextButton = useCallback(() => {
-    if (localSelectedIndex === 0) {
-      handleJoinLobby();
-    } else if (localSelectedIndex === 1) {
-      handleAddBot();
-    }
-    onClose();
-  }, [localSelectedIndex, handleJoinLobby, handleAddBot, onClose]);
-
-  return (
-    <div className="w-full flex flex-col items-center justify-start gap-8">
-      <div className="w-full flex gap-4 items-start flex-col">
-        <BorderedCard
-          description={t('PAGES.TRADE.JOIN_TRADE_LOBBY.RECOMMENDED_FOR_13_PLUS_PLAYERS')}
-          icon={JoinLobbyIcon}
-          isSelected={localSelectedIndex === 0}
-          title={t('PAGES.TRADE.JOIN_TRADE_LOBBY.JOIN_PRIVATE_LOBBY')}
-          onSelect={() => setLocalSelectedIndex(0)}
-        />
-        <BorderedCard
-          description={t('PAGES.TRADE.JOIN_TRADE_LOBBY.JOIN_VIA_PROFILE_OR_PRIVATE_SERVERS')}
-          icon={botAvatar || Mascot.src}
-          isSelected={localSelectedIndex === 1}
-          title={t('PAGES.TRADE.JOIN_TRADE_LOBBY.ADD_BOT_TO_FRIENDS', {
-            botName,
-          })}
-          onSelect={() => setLocalSelectedIndex(1)}
-        />
-      </div>
-
-      <Button
-        aria-label="Next"
-        className={cn(
-          localSelectedIndex !== -1
-            ? 'bg-btn-grad'
-            : 'bg-gradient-to-r from-neutral-400 to-zinc-500 ',
-          'w-full h-10 px-[18px] py-[11px] rounded-md shadow justify-center items-center flex'
-        )}
-        disabled={localSelectedIndex === -1}
-        onPress={handleNextButton}
-      >
-        <p
-          className={cn(
-            localSelectedIndex !== -1 ? 'text-white' : 'text-white/70',
-            ' text-[13px] font-semibold '
-          )}
-        >
-          {t('COMMON.NEXT')}
-        </p>
-      </Button>
-    </div>
-  );
-};
-
-interface IJoinOrAdd {
-  onBack: () => void;
-  onJoin: () => void;
-  selectedIndex: number;
+interface TradeItemWithMeta {
+  id: number | string;
+  quantity: number;
+  tradeRole: TradeRoleLiteral;
+  displayName: string;
+  image?: string | null;
+  rarity?: string | null;
+  chroma?: boolean | null;
+  buyPrice: number;
+  sellPrice: number;
 }
 
-const JoinOrAdd = ({ onBack, onJoin, selectedIndex }: IJoinOrAdd) => {
+type ItemStyleKey = Parameters<typeof getItemCardStylings>[0];
+
+const ChooseLobby = ({ onClose }: { onClose: () => void }) => {
   const t = useTranslations();
-  const { activeBot } = useTradeStore();
+  const { activeTrade, currentStep } = useTradeStore();
+  const isMobile = useIsMobile();
+  const { allItems } = useProductsStore();
+
+  const tradeId = activeTrade?.id;
+
+  const steps = useMemo(
+    () => [...(activeTrade?.botTrades ?? [])].sort((a, b) => a.executionOrder - b.executionOrder),
+    [activeTrade]
+  );
+
+  const current = currentStep?.executionOrder;
+  const initialExpandedOrder = typeof current === 'number' ? current : null;
+
+  const [expandedOrder, setExpandedOrder] = useState<number | null>(() => initialExpandedOrder);
+  const hasInitialised = useRef(false);
+
+  useEffect(() => {
+    hasInitialised.current = false;
+    setExpandedOrder(initialExpandedOrder);
+  }, [initialExpandedOrder, tradeId]);
+
+  useEffect(() => {
+    if (typeof current === 'number') {
+      setExpandedOrder(current);
+      hasInitialised.current = true;
+      return;
+    }
+
+    if (current == null) {
+      setExpandedOrder(null);
+    }
+  }, [current]);
+
+  useEffect(() => {
+    if (!hasInitialised.current && expandedOrder == null && steps.length > 0) {
+      const nextVisibleStep =
+        steps.find((step) => step.status === BotTradeStatus.IN_PROGRESS) ??
+        steps.find((step) => step.status !== BotTradeStatus.COMPLETED) ??
+        steps[0];
+
+      setExpandedOrder(nextVisibleStep?.executionOrder ?? null);
+      hasInitialised.current = true;
+    }
+  }, [expandedOrder, steps]);
+
+  const getJoinUrl = useCallback(
+    (linkCode?: string | null) => {
+      if (!linkCode) return null;
+      return isMobile
+        ? `roblox://experiences/start?placeId=142823291&linkCode=${linkCode}`
+        : `https://www.roblox.com/games/142823291/Murder-Mystery-2?privateServerLinkCode=${linkCode}#!/game-instances`;
+    },
+    [isMobile]
+  );
+
+  const getProfileUrl = useCallback(
+    (botId: string) =>
+      isMobile
+        ? `roblox://navigation/profile_card?userId=${botId}`
+        : `https://www.roblox.com/users/${botId}/profile`,
+    [isMobile]
+  );
+
+  const getItemDetails = useCallback(
+    (itemDetailsId: string) => {
+      return allItems.find((i) => i.id === itemDetailsId);
+    },
+    [allItems]
+  );
+
+  const fallbackName = t('PAGES.TRADE.VIEW_TRADE.UNNAMED_ITEM');
+  const noItemsText = t('PAGES.TRADE.VIEW_TRADE.NO_ITEMS_SELECTED');
+  const qtyLabel = t('PAGES.TRADE.VIEW_TRADE.QTY');
+
+  const decoratedSteps = useMemo(
+    () =>
+      steps.map((step) => {
+        const joinUrl = getJoinUrl(step.bot.linkCode ?? undefined);
+        const addUrl = getProfileUrl(step.bot.id);
+
+        const itemsWithDetails: TradeItemWithMeta[] = step.items.map((item) => {
+          const details = getItemDetails(item.itemDetailsId);
+          const quantityRaw = Number(item.quantity ?? 1);
+          const quantity = Number.isNaN(quantityRaw) || quantityRaw <= 0 ? 1 : quantityRaw;
+
+          return {
+            id: item.id,
+            quantity,
+            tradeRole: (item.tradeRole as TradeRoleLiteral) ?? 'USER',
+            displayName: details?.displayName || fallbackName,
+            image: details?.image ?? null,
+            rarity: details?.rarity ?? null,
+            chroma: details?.chroma ?? null,
+            buyPrice: Number(details?.currentPrices?.buyPrice ?? 0),
+            sellPrice: Number(details?.currentPrices?.sellPrice ?? 0),
+          };
+        });
+
+        const giveItems = itemsWithDetails
+          .filter((item) => item.tradeRole === 'USER')
+          .sort((a, b) => b.buyPrice - a.buyPrice);
+        const receiveItems = itemsWithDetails
+          .filter((item) => item.tradeRole === 'APP')
+          .sort((a, b) => b.sellPrice - a.sellPrice);
+
+        const giveValue = giveItems.reduce((acc, item) => acc + item.buyPrice * item.quantity, 0);
+        const receiveValue = receiveItems.reduce(
+          (acc, item) => acc + item.sellPrice * item.quantity,
+          0
+        );
+
+        return {
+          ...step,
+          joinUrl,
+          addUrl,
+          giveItems,
+          receiveItems,
+          giveValue,
+          receiveValue,
+        };
+      }),
+    [fallbackName, getItemDetails, getJoinUrl, getProfileUrl, steps]
+  );
+
   return (
-    <div className="w-full flex flex-col items-start justify-center gap-4">
-      <p className="text-white text-sm font-semibold ">
-        {selectedIndex === 0 ? 'Join Private Lobby' : 'Add Roblox BOT into Friends'}
-      </p>
-      <div className="w-full p-4 bg-white/5 rounded-md border border-zinc-500 flex-col justify-start items-start gap-6 inline-flex">
-        <div className="w-full flex-col justify-start items-start gap-1.5 flex">
-          <p className="text-white text-sm font-semibold  ">{t('COMMON.HOW_IT_WORKS')}</p>
-          <ol
-            className=" pl-4 list-decimal text-white/70 text-xs font-light  leading-[17px]"
-            type="1"
+    <div className="flex w-full flex-col items-stretch gap-4 max-h-[calc(100dvh-15rem)] overflow-y-scroll">
+      {decoratedSteps.map((step) => {
+        const isExpanded = expandedOrder === step.executionOrder;
+        const isActive = step.executionOrder === current;
+        const isCompleted = step.status === BotTradeStatus.COMPLETED;
+        const isFailed =
+          step.status === BotTradeStatus.TIMED_OUT || step.status === BotTradeStatus.CANCELLED;
+        const disabled = !isActive;
+        const isJoinDisabled = disabled || !step.joinUrl;
+        const isAddDisabled = disabled || !step.addUrl;
+        const totalGiveCount = step.giveItems.reduce((acc, item) => acc + item.quantity, 0);
+        const totalReceiveCount = step.receiveItems.reduce((acc, item) => acc + item.quantity, 0);
+
+        return (
+          <div
+            key={step.id}
+            className={cn(
+              'w-full rounded-xl border bg-[#161A26]/80 backdrop-blur-sm transition-colors',
+              isActive
+                ? 'border-[#EA384D]/40 shadow-lg shadow-[#EA384D]/10'
+                : isCompleted
+                  ? 'border-emerald-500/40'
+                  : isFailed
+                    ? 'border-[#EA384D]/40'
+                    : 'border-[#323951]/40'
+            )}
           >
-            <li>
-              {t('COMMON.CLICK')} {activeBot?.name || 'BLOXSWAP_BOT'}
-            </li>
-            <li> {t('PAGES.TRADE.JOIN_TRADE_LOBBY.JOIN_OR_ADD.LIST.1')} </li>
-            <li>
-              {t('PAGES.TRADE.JOIN_TRADE_LOBBY.JOIN_OR_ADD.LIST.2', {
-                friendRequest: t('PAGES.TRADE.JOIN_TRADE_LOBBY.I_VE_SENT_FRIEND_REQUEST'),
-              })}
-            </li>
-          </ol>
-          {selectedIndex === 1 && (
-            <div className="w-full mt-2 flex flex-col justify-center items-start gap-[6px]">
-              <div className="px-2 py-[11px] justify-center items-center gap-2 grid grid-cols-[24px_1fr_16px] bg-btn-grad w-full rounded-lg">
-                <Avatar
-                  alt={activeBot?.name || 'BLOXSWAP_BOT'}
-                  className="w-7 h-7 object-cover"
-                  src={activeBot?.image || ''}
-                />
-                <p className="text-white text-[13px] font-semibold ">
-                  {activeBot?.name || 'BLOXSWAP_BOT'}
-                </p>
-                <ArrowRight height={16} width={16} />
+            <button
+              aria-expanded={isExpanded}
+              className="flex w-full items-center gap-3 border-b border-[#323951]/40 px-4 py-3 text-left transition-colors hover:bg-[#1A1D26]/70"
+              type="button"
+              onClick={() =>
+                setExpandedOrder((prev) =>
+                  prev === step.executionOrder ? null : step.executionOrder
+                )
+              }
+            >
+              <Avatar
+                alt={step.bot.name}
+                className="h-9 w-9 shrink-0 object-cover"
+                src={step.bot.image || ''}
+              />
+              <div className="flex min-w-0 flex-col">
+                <span className="truncate text-sm font-semibold text-white">{step.bot.name}</span>
+                <span className="text-xs text-white/60">Step {step.executionOrder}</span>
               </div>
-              <p className="text-white/70 text-xs font-light  leading-[17px]">
-                {t('PAGES.TRADE.JOIN_TRADE_LOBBY.ENSURE_YOU_ARE_TRADING_WITH_OUR_BOTS')}
-              </p>
+              <div className="ml-auto flex items-center gap-2">
+                <span
+                  className={cn(
+                    'text-[11px] font-medium uppercase tracking-wide',
+                    isActive
+                      ? 'text-[#EA384D]'
+                      : isCompleted
+                        ? 'text-emerald-400'
+                        : isFailed
+                          ? 'text-[#EA384D]'
+                          : 'text-white/50'
+                  )}
+                >
+                  {isActive ? 'ACTIVE' : formatTradeStatus(step.status)}
+                </span>
+                {isExpanded ? (
+                  <IoChevronUp className="text-white/70" size={18} />
+                ) : (
+                  <IoChevronDown className="text-white/70" size={18} />
+                )}
+              </div>
+            </button>
+
+            <div
+              className={cn('space-y-3 bg-[#0C0E15]/60 px-4 py-3', isExpanded ? 'hidden' : 'block')}
+            >
+              <TradeSummaryRow
+                accentClass="text-emerald-500"
+                badge={t('COMMON.ITEM', { count: totalGiveCount })}
+                emptyLabel={noItemsText}
+                items={step.giveItems}
+                label={t('PAGES.TRADE.COMMON.YOU_PROVIDE').toUpperCase()}
+                totalValue={step.giveValue}
+              />
+              <TradeSummaryRow
+                accentClass="text-[#EA384D]"
+                badge={t('COMMON.ITEM', { count: totalReceiveCount })}
+                emptyLabel={noItemsText}
+                items={step.receiveItems}
+                label={t('PAGES.TRADE.COMMON.YOU_RECEIVE').toUpperCase()}
+                totalValue={step.receiveValue}
+              />
             </div>
-          )}
-        </div>
-      </div>
-      <div className="w-full grid items-center justify-stretch min-[786px]:justify-center mt-4 gap-4 grid-cols-none grid-rows-2 min-[786px]:grid-cols-[1fr_2fr] min-[786px]:grid-rows-none">
-        <Button
-          aria-label="Back"
-          className="order-1 min-[786px]:order-0 w-full px-[18px] h-10 justify-center items-center flex rounded-md shadow border border-white"
-          onPress={onBack}
-        >
-          <p className=" text-white text-sm font-semibold ">
-            {t('PAGES.TRADE.JOIN_TRADE_LOBBY.TRY_ANOTHER_VERSION')}
-          </p>
-        </Button>
-        <Button
-          aria-label="Join"
-          className="order-0 min-[786px]:order-1 w-full px-[18px] h-10 bg-btn-grad rounded-md shadow justify-center items-center flex"
-          onPress={onJoin}
-        >
-          <p className="text-white text-sm font-semibold ">
-            {t('PAGES.TRADE.JOIN_TRADE_LOBBY.I_VE_SENT_FRIEND_REQUEST')}
-          </p>
-        </Button>
-      </div>
+
+            {isExpanded && (
+              <div className="space-y-4 px-4 pb-4">
+                <TradeDetailSection
+                  emptyLabel={noItemsText}
+                  items={step.giveItems}
+                  qtyLabel={qtyLabel}
+                  title={t('PAGES.TRADE.COMMON.YOU_PROVIDE').toUpperCase()}
+                  type="give"
+                  unnamedLabel={fallbackName}
+                />
+                <TradeDetailSection
+                  emptyLabel={noItemsText}
+                  items={step.receiveItems}
+                  qtyLabel={qtyLabel}
+                  title={t('PAGES.TRADE.COMMON.YOU_RECEIVE').toUpperCase()}
+                  type="receive"
+                  unnamedLabel={fallbackName}
+                />
+              </div>
+            )}
+
+            {!isJoinDisabled && (
+              <div className="flex flex-wrap items-center justify-end gap-3 border-t border-[#323951]/40 px-4 py-3">
+                <Button
+                  aria-label="Join Private Lobby"
+                  className={cn(
+                    'bg-btn-grad',
+                    'flex h-10 w-fit items-center justify-center gap-2 rounded-md px-[18px] font-semibold shadow'
+                  )}
+                  disabled={isJoinDisabled}
+                  onPress={() => {
+                    if (step.joinUrl) window.open(step.joinUrl, '_blank');
+                    onClose();
+                  }}
+                >
+                  <span className={cn('text-white', 'flex items-center gap-2 text-[13px]')}>
+                    <Link2Icon className="text-current" size={16} />
+                    <span>Join Lobby</span>
+                  </span>
+                </Button>
+                <Button
+                  aria-label="Add Bot"
+                  className={cn(
+                    !isAddDisabled
+                      ? 'border border-white'
+                      : 'border border-zinc-500 cursor-not-allowed',
+                    'flex h-10 w-fit items-center justify-center gap-2 rounded-md px-[18px] font-semibold shadow'
+                  )}
+                  disabled={isAddDisabled}
+                  variant="bordered"
+                  onPress={() => {
+                    if (step.addUrl) window.open(step.addUrl, '_blank');
+                    onClose();
+                  }}
+                >
+                  <span
+                    className={cn(
+                      !isAddDisabled ? 'text-white' : 'text-white/70',
+                      'flex items-center gap-2 text-[13px]'
+                    )}
+                  >
+                    <UserPlus className="text-current" size={16} />
+                    <span>Add Bot</span>
+                  </span>
+                </Button>
+              </div>
+            )}
+          </div>
+        );
+      })}
     </div>
   );
 };
 
-enum selectTab {
-  SELECT_TAB = -1,
-  JOIN_LOBBY = 0,
-  ADD_BOT = 1,
+interface TradeSummaryRowProps {
+  label: string;
+  items: TradeItemWithMeta[];
+  badge: string;
+  accentClass: string;
+  totalValue: number;
+  emptyLabel: string;
+}
+
+function TradeSummaryRow({
+  label,
+  items,
+  badge,
+  accentClass,
+  totalValue,
+  emptyLabel,
+}: TradeSummaryRowProps) {
+  const hasItems = items.length > 0;
+  const previewLimit = 5;
+
+  return (
+    <div className="flex flex-col gap-2">
+      <div className="flex items-center text-xs uppercase">
+        <span className={cn('font-semibold', accentClass)}>{label}</span>
+        <span className="ml-2 rounded-full bg-[#0C0E15]/70 px-1.5 py-0.5 text-[10px] text-white/60">
+          {badge}
+        </span>
+        <div className="ml-auto flex items-center gap-1 text-[11px] text-white/60">
+          <CoinIcon />
+          <span>{formatNumber(totalValue)}</span>
+        </div>
+      </div>
+
+      <div className="flex gap-2 overflow-x-auto scrollbar-hide">
+        {hasItems ? (
+          <>
+            {items.slice(0, previewLimit).map((item, idx) => (
+              <LobbyItemPreview key={`${item.id}-${idx}`} item={item} />
+            ))}
+            {items.length > previewLimit && (
+              <div className="flex min-w-[42px] items-center justify-center rounded-md bg-[#0C0E15]/80 text-xs font-medium text-white/60">
+                +{items.length - previewLimit}
+              </div>
+            )}
+          </>
+        ) : (
+          <div className="w-full py-1.5 text-xs italic text-white/50">{emptyLabel}</div>
+        )}
+      </div>
+    </div>
+  );
+}
+
+interface TradeDetailSectionProps {
+  title: string;
+  items: TradeItemWithMeta[];
+  type: 'give' | 'receive';
+  emptyLabel: string;
+  qtyLabel: string;
+  unnamedLabel: string;
+}
+
+function TradeDetailSection({
+  title,
+  items,
+  type,
+  emptyLabel,
+  qtyLabel,
+  unnamedLabel,
+}: TradeDetailSectionProps) {
+  const hasItems = items.length > 0;
+
+  return (
+    <div className="rounded-lg border border-[#323951]/40 bg-[#0C0E15]/80 overflow-y-scroll">
+      <div className="flex items-center justify-between border-b border-[#323951]/40 px-3 py-2">
+        <span
+          className={cn(
+            'text-xs font-semibold uppercase tracking-wider',
+            type === 'give' ? 'text-emerald-500' : 'text-[#EA384D]'
+          )}
+        >
+          {title}
+        </span>
+      </div>
+      <div className="space-y-2 overflow-y-auto p-2">
+        {hasItems ? (
+          items.map((item, idx) => (
+            <TradeDetailRow
+              key={`${item.id}-${idx}`}
+              item={item}
+              qtyLabel={qtyLabel}
+              type={type}
+              unnamedLabel={unnamedLabel}
+            />
+          ))
+        ) : (
+          <div className="py-3 text-center text-sm italic text-white/50">{emptyLabel}</div>
+        )}
+      </div>
+    </div>
+  );
+}
+
+interface TradeDetailRowProps {
+  item: TradeItemWithMeta;
+  type: 'give' | 'receive';
+  qtyLabel: string;
+  unnamedLabel: string;
+}
+
+function TradeDetailRow({ item, type, qtyLabel, unnamedLabel }: TradeDetailRowProps) {
+  const rarityKey = (item.chroma ? 'CHROMA' : (item.rarity ?? 'COMMON')) as ItemStyleKey;
+  const { typeColor } = getItemCardStylings(rarityKey);
+  const rarityLabel = item.chroma ? 'CHROMA' : item.rarity;
+  const value = type === 'give' ? item.buyPrice * item.quantity : item.sellPrice * item.quantity;
+
+  return (
+    <div className="flex items-center gap-3 rounded-lg border border-[#323951]/40 bg-[#1A1D26]/80 px-2 py-2">
+      <div className="relative h-10 w-10 overflow-hidden rounded-md bg-[#0C0E15]">
+        {item.image ? (
+          <Image
+            alt={item.displayName || unnamedLabel}
+            className="h-full w-full object-cover"
+            height={56}
+            src={item.image}
+            width={56}
+          />
+        ) : (
+          <div className="flex h-full w-full items-center justify-center bg-gradient-to-br from-[#1A1D26] to-[#323951] text-sm font-semibold text-[#EA384D]">
+            {(item.displayName || unnamedLabel).charAt(0).toUpperCase()}
+          </div>
+        )}
+        {item.quantity > 1 && (
+          <span className="absolute right-0 top-0 rounded-bl bg-[#0C0E15]/80 px-1 text-[10px] text-white">
+            ×{item.quantity}
+          </span>
+        )}
+        <div className={`absolute bottom-0 left-0 h-1 w-full ${typeColor}`} />
+      </div>
+
+      <div className="min-w-0 flex-1">
+        <p className="truncate text-sm font-medium text-white">
+          {item.displayName || unnamedLabel}
+        </p>
+        <div className="flex items-center gap-2 text-[11px] text-white/50">
+          {rarityLabel && <span className={cn('font-semibold', typeColor)}>{rarityLabel}</span>}
+          {item.quantity > 1 && (
+            <span>
+              {qtyLabel}: {item.quantity}
+            </span>
+          )}
+        </div>
+      </div>
+
+      <div
+        className={cn(
+          'flex items-center gap-1 text-xs font-semibold',
+          type === 'give' ? 'text-emerald-500' : 'text-[#EA384D]'
+        )}
+      >
+        <CoinIcon />
+        <span>{formatNumber(value)}</span>
+      </div>
+    </div>
+  );
+}
+
+function LobbyItemPreview({ item }: { item: TradeItemWithMeta }) {
+  const rarityKey = (item.chroma ? 'CHROMA' : (item.rarity ?? 'COMMON')) as ItemStyleKey;
+  const { typeColor } = getItemCardStylings(rarityKey);
+
+  return (
+    <div className="relative flex h-11 w-11 min-w-[44px] items-center justify-center overflow-hidden rounded-md bg-[#0C0E15]">
+      {item.image ? (
+        <Image
+          alt={item.displayName}
+          className="h-full w-full object-cover"
+          height={60}
+          src={item.image}
+          width={60}
+        />
+      ) : (
+        <div className="flex h-full w-full items-center justify-center bg-gradient-to-br from-[#1A1D26] to-[#323951] text-xs font-semibold text-[#EA384D]">
+          {item.displayName.charAt(0).toUpperCase()}
+        </div>
+      )}
+      {item.quantity > 1 && (
+        <span className="absolute bottom-0 right-0 rounded-tl bg-[#0C0E15]/80 px-1 text-[10px] text-white">
+          {item.quantity}
+        </span>
+      )}
+      <div className={`absolute bottom-0 left-0 h-1 w-full ${typeColor}`} />
+    </div>
+  );
+}
+
+function formatTradeStatus(status?: string | null) {
+  if (!status) return 'PENDING';
+  return status.replace(/_/g, ' ').toUpperCase();
+}
+
+function formatNumber(value: number) {
+  if (!Number.isFinite(value)) return '0';
+  return new Intl.NumberFormat('en-US', { maximumFractionDigits: 2 }).format(value);
 }
 
 const JoinTradeLobbyModal = function JoinTradeLobbyModal({
@@ -250,16 +537,27 @@ const JoinTradeLobbyModal = function JoinTradeLobbyModal({
   onClose,
 }: IStartTradeModal) {
   const t = useTranslations();
-  const [selectedTab, setSelectedTab] = useState<selectTab>(selectTab.SELECT_TAB);
+  const activeTrade = useTradeStore((state) => state.activeTrade);
+  const isTradeActive = Boolean(activeTrade);
+  const isModalOpen = isTradeActive || isDrawerOpened;
 
-  const handleJoin = useCallback(() => {
-    // If trade items are provided, create the trade
-    onClose();
-  }, [onClose]);
+  const handleClose = useCallback(() => {
+    if (!isTradeActive) {
+      onClose();
+    }
+  }, [isTradeActive, onClose]);
 
-  const handleBack = useCallback(() => {
-    setSelectedTab(selectTab.SELECT_TAB);
-  }, []);
+  const handleOpenChange = useCallback(() => {
+    if (!isTradeActive) {
+      onOpenChange();
+    }
+  }, [isTradeActive, onOpenChange]);
+
+  useEffect(() => {
+    if (!isTradeActive && isDrawerOpened) {
+      onClose();
+    }
+  }, [isTradeActive, isDrawerOpened, onClose]);
 
   return (
     <ModalContainer
@@ -267,11 +565,11 @@ const JoinTradeLobbyModal = function JoinTradeLobbyModal({
       backdrop="opaque"
       classes="flex justify-end min-[786px]:justify-center items-center relative max-w-max"
       isDismissable={false}
-      isDrawerOpened={isDrawerOpened}
-      onClose={onClose}
-      onOpenChange={onOpenChange}
+      isDrawerOpened={isModalOpen}
+      onClose={handleClose}
+      onOpenChange={handleOpenChange}
     >
-      <div className="w-full max-w-auto min-[786px]:max-w-[570px] h-fit p-4 min-[786px]:p-6 bg-gray-900 rounded-lg flex-col justify-center items-start gap-8 flex">
+      <div className="w-full max-w-auto min-[786px]:max-w-[700px] h-fit p-4 min-[786px]:p-6 bg-gray-900 rounded-lg flex-col justify-center items-start gap-8 flex">
         <div className="w-full grid justify-center items-start grid-cols-[1fr_22px] gap-4 min-[786px]:gap-16">
           <div className="flex-col justify-start items-start gap-3 flex">
             <p className="text-white text-lg font-bold ">
@@ -283,17 +581,14 @@ const JoinTradeLobbyModal = function JoinTradeLobbyModal({
           </div>
           <Button
             aria-label="Close"
-            className="w-[22px] h-[22px] p-0 min-w-[22px]"
-            onPress={onClose}
+            className="w-[22px] h-[22px] p-0 min-w-[22px] disabled:cursor-not-allowed disabled:opacity-50"
+            disabled={isTradeActive}
+            onPress={handleClose}
           >
             <ArrowRight color="#ffffff" height={22} width={22} />
           </Button>
         </div>
-        {selectedTab === selectTab.SELECT_TAB ? (
-          <ChooseLobby selectedIndex={selectedTab} onClose={onClose} />
-        ) : (
-          <JoinOrAdd selectedIndex={selectedTab} onBack={handleBack} onJoin={handleJoin} />
-        )}
+        <ChooseLobby onClose={handleClose} />
       </div>
     </ModalContainer>
   );

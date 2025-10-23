@@ -14,7 +14,7 @@ task.wait(5)
 
 repeat
 	task.wait(1)
-until PlayerGui.Loading
+until PlayerGui and PlayerGui:FindFirstChild("Loading")
 
 -- Trade System Components
 local Trade = ReplicatedStorage:WaitForChild("Trade")
