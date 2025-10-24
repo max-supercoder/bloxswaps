@@ -132,12 +132,12 @@ export const tradeService = {
           data: { siteBalance: { increment: net } },
         });
 
-        const remainingInProgress = await tx.botTrade.count({
-          where: { tradeId: parent.id, status: BotTradeStatus.IN_PROGRESS },
+        const remainingNotCompleted = await tx.botTrade.count({
+          where: { tradeId: parent.id, status: { not: BotTradeStatus.COMPLETED } },
         });
 
-        // If no bot trades are in progress, mark the parent trade as completed
-        if (remainingInProgress === 0) {
+        // Only complete the parent trade when every bot trade has completed successfully
+        if (remainingNotCompleted === 0) {
           await tradeService.updateTradeStatus({ id: parent.id, status: TradeStatus.COMPLETED });
         }
       }
