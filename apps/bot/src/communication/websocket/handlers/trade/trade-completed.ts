@@ -67,7 +67,23 @@ export class TradeCompletedHandler extends BaseEventHandler<TradeCompletedMessag
       }
 
       Promise.all([
-        context.tradeService.completeBotTrade(tradeState.tradeId, botId),
+        context.tradeService
+          .completeBotTrade(tradeState.tradeId, botId)
+          .then(() => {
+            this.log('info', `Bot trade completed`, {
+              botId,
+              tradeId: tradeState.tradeId,
+              userId: tradeState.userId,
+            });
+          })
+          .catch((error) => {
+            this.log('error', `Failed to complete bot trade`, {
+              botId,
+              tradeId: tradeState.tradeId,
+              userId: tradeState.userId,
+              error,
+            });
+          }),
         context.gameSessionManager
           .getUserInventory(botId, tradeState.robloxUsername)
           .then((inventoryResponse) => {

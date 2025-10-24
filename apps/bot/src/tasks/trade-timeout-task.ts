@@ -126,13 +126,17 @@ export class TradeTimeoutTask extends BaseTask<TradeTimeoutContext, boolean> {
 
         // Cancel remaining pending bot trades in the chain
         await tx.botTrade.updateMany({
-          where: { id: botTradeId, status: BotTradeStatus.IN_PROGRESS },
+          where: {
+            tradeId: current.tradeId,
+            status: BotTradeStatus.IN_PROGRESS,
+            id: { not: current.id },
+          },
           data: { status: BotTradeStatus.CANCELLED },
         });
 
         // Determine parent status
         const completedCount = await tx.botTrade.count({
-          where: { id: botTradeId, status: BotTradeStatus.COMPLETED },
+          where: { tradeId: current.tradeId, status: BotTradeStatus.COMPLETED },
         });
 
         const parentStatus =
