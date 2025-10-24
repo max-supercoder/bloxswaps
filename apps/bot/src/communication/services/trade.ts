@@ -93,55 +93,70 @@ export const tradeService = {
    * Mark current bot's trade as completed; if all botTrades completed, complete parent trade
    */
   completeBotTrade: async (botTradeId: number, botId: string) => {
-    await prisma.$transaction(async (tx) => {
-      // Load items for this botTrade
-      const botTrade = await tx.botTrade.findFirst({
-        where: { id: botTradeId, botId },
-        include: { items: { include: { price: true } }, trade: true },
-      });
-
-      if (!botTrade) {
-        throw new Error(`Bot trade not found for bot ${botId} and bot trade id ${botTradeId}`);
-      }
-
-      const parent = botTrade.trade;
-
-      // Atomically transition to COMPLETED; only the first transition settles balance
-      const updated = await tx.botTrade.updateMany({
-        where: { id: botTrade.id, status: { not: BotTradeStatus.COMPLETED } },
-        data: { status: BotTradeStatus.COMPLETED },
-      });
-
-      if (updated.count > 0) {
-        const givenItemsValue = botTrade.items
-          .filter((i) => i.tradeRole === TradeRole.USER)
-          .reduce(
-            (acc, i) => acc.plus(new Decimal(i.price.buyPrice).times(i.quantity)),
-            new Decimal(0)
-          );
-        const receivedItemsValue = botTrade.items
-          .filter((i) => i.tradeRole === TradeRole.APP)
-          .reduce(
-            (acc, i) => acc.plus(new Decimal(i.price.sellPrice).times(i.quantity)),
-            new Decimal(0)
-          );
-        const net = givenItemsValue.minus(receivedItemsValue);
-
-        await tx.user.update({
-          where: { id: parent.userId },
-          data: { siteBalance: { increment: net } },
+    const completionDecision = await prisma.$transaction(
+      async (tx): Promise<{ shouldCompleteParent: boolean; parentTradeId: string } | null> => {
+        // Load items for this botTrade
+        const botTrade = await tx.botTrade.findFirst({
+          where: { id: botTradeId, botId },
+          include: { items: { include: { price: true } }, trade: true },
         });
 
-        const remainingNotCompleted = await tx.botTrade.count({
-          where: { tradeId: parent.id, status: { not: BotTradeStatus.COMPLETED } },
-        });
-
-        // Only complete the parent trade when every bot trade has completed successfully
-        if (remainingNotCompleted === 0) {
-          await tradeService.updateTradeStatus({ id: parent.id, status: TradeStatus.COMPLETED });
+        if (!botTrade) {
+          throw new Error(`Bot trade not found for bot ${botId} and bot trade id ${botTradeId}`);
         }
+
+        const parent = botTrade.trade;
+
+        // Atomically transition to COMPLETED; only the first transition settles balance
+        const updated = await tx.botTrade.updateMany({
+          where: { id: botTrade.id, status: { not: BotTradeStatus.COMPLETED } },
+          data: { status: BotTradeStatus.COMPLETED },
+        });
+
+        if (updated.count > 0) {
+          const givenItemsValue = botTrade.items
+            .filter((i) => i.tradeRole === TradeRole.USER)
+            .reduce(
+              (acc, i) => acc.plus(new Decimal(i.price.buyPrice).times(i.quantity)),
+              new Decimal(0)
+            );
+          const receivedItemsValue = botTrade.items
+            .filter((i) => i.tradeRole === TradeRole.APP)
+            .reduce(
+              (acc, i) => acc.plus(new Decimal(i.price.sellPrice).times(i.quantity)),
+              new Decimal(0)
+            );
+          const net = givenItemsValue.minus(receivedItemsValue);
+
+          console.log(`Net value for bot trade ${botTrade.id}: ${net.toString()}`);
+
+          await tx.user.update({
+            where: { id: parent.userId },
+            data: { siteBalance: { increment: net } },
+          });
+
+          const remainingNotCompleted = await tx.botTrade.count({
+            where: { tradeId: parent.id, status: { not: BotTradeStatus.COMPLETED } },
+          });
+
+          // Only complete the parent trade when every bot trade has completed successfully
+          if (remainingNotCompleted === 0) {
+            return { shouldCompleteParent: true, parentTradeId: parent.id };
+          }
+
+          return { shouldCompleteParent: false, parentTradeId: parent.id };
+        }
+
+        return { shouldCompleteParent: false, parentTradeId: parent.id };
       }
-    });
+    );
+
+    if (completionDecision?.shouldCompleteParent) {
+      await tradeService.updateTradeStatus({
+        id: completionDecision.parentTradeId,
+        status: TradeStatus.COMPLETED,
+      });
+    }
 
     return { success: true };
   },
@@ -155,8 +170,8 @@ export const tradeService = {
         where: { tradeId },
         data: { status: BotTradeStatus.CANCELLED },
       });
-      await tradeService.updateTradeStatus({ id: tradeId, status: TradeStatus.CANCELLED, reason });
     });
+    await tradeService.updateTradeStatus({ id: tradeId, status: TradeStatus.CANCELLED, reason });
     return { success: true };
   },
   /**

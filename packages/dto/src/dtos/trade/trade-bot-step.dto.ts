@@ -1,12 +1,9 @@
-import { BotTrade, BotTradeStatus } from '@bloxswaps/database';
+import { BotTradeStatus } from '@bloxswaps/database';
 import { Expose, Type } from 'class-transformer';
 import { BotResponseDto } from '../bot/bot-response.dto';
 import { TradeItemResponseDto } from './trade-item-response.dto';
 
 export class TradeBotStepDto {
-  @Expose()
-  id: BotTrade['id'];
-
   @Expose()
   executionOrder: number;
 
@@ -22,13 +19,11 @@ export class TradeBotStepDto {
   items: TradeItemResponseDto[];
 
   constructor(
-    id: BotTrade['id'],
     executionOrder: number,
     status: BotTradeStatus,
     bot: BotResponseDto,
     items: TradeItemResponseDto[]
   ) {
-    this.id = id;
     this.executionOrder = executionOrder;
     this.status = status;
     this.bot = bot;

@@ -123,9 +123,6 @@ export class TradeStartedHandler extends BaseEventHandler<TradeStartedMessage> {
         return;
       }
 
-      // Mark bot trade as in progress
-      await context.tradeService.setBotTradeStatus(userTrade.id, botId, BotTradeStatus.IN_PROGRESS);
-
       // Create trade state
       const tradeState: TradeState = {
         tradeId: botTrade.id,
