@@ -176,7 +176,7 @@ const ChooseLobby = ({ onClose }: { onClose: () => void }) => {
 
         return (
           <div
-            key={step.id}
+            key={`${step.executionOrder}-${step.bot.id}`}
             className={cn(
               'w-full rounded-xl border bg-[#161A26]/80 backdrop-blur-sm transition-colors',
               isActive
