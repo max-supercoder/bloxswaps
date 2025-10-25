@@ -1,4 +1,3 @@
-import { TradeStatus } from '@bloxswaps/database';
 import { MESSAGE_TYPES } from '../../../../constants/messaging.constants.js';
 import { TradeAcceptRequestedMessage } from '../../schemas/index.js';
 import { performFraudCheck } from '../../utils/fraud-detection.js';
@@ -41,6 +40,24 @@ export class TradeAcceptRequestedHandler extends BaseEventHandler<TradeAcceptReq
           tradeState.robloxUsername
         );
         context.gameSessionManager.clearBotTrade(botId);
+        return;
+      }
+
+      // Secondly, we check if the parent trade is still active
+      const parentTrade = await context.tradeService.getTradeById(botTrade.trade.id, true);
+      if (!parentTrade) {
+        this.log('warn', `Parent trade no longer active in database`, {
+          botId,
+          tradeId: botTrade.trade.id,
+        });
+        await Promise.all([
+          context.gameSessionManager.declineTrade(botId),
+          context.gameSessionManager.clearBotTrade(botId),
+          context.tradeService.cancelEntireTrade(
+            botTrade.trade.id,
+            'Parent trade no longer active in database'
+          ),
+        ]);
         return;
       }
 
@@ -93,11 +110,7 @@ export class TradeAcceptRequestedHandler extends BaseEventHandler<TradeAcceptReq
         await Promise.all([
           context.gameSessionManager.declineTrade(botId),
           context.gameSessionManager.clearBotTrade(botId),
-          context.tradeService.updateTradeStatus({
-            id: botTrade.trade.id,
-            status: TradeStatus.CANCELLED,
-            reason,
-          }),
+          context.tradeService.cancelEntireTrade(botTrade.trade.id, reason ?? 'Fraud detected'),
         ]);
         return;
       }
