@@ -1,5 +1,6 @@
 import { MESSAGE_TYPES } from '../../../../constants/messaging.constants.js';
 import { TradeAcceptRequestedMessage } from '../../schemas/index.js';
+import { performFraudCheck } from '../../utils/fraud-detection.js';
 import { BaseEventHandler, EventContext } from '../base-handler.js';
 
 /**
@@ -24,8 +25,8 @@ export class TradeAcceptRequestedHandler extends BaseEventHandler<TradeAcceptReq
       const tradeState = botState.currentTrade;
 
       // First, check if the trade is still active in the database
-      const dbTrade = await context.tradeService.getBotTradeById(tradeState.tradeId, true);
-      if (!dbTrade) {
+      const botTrade = await context.tradeService.getBotTradeById(tradeState.tradeId, true);
+      if (!botTrade) {
         this.log('warn', `Trade no longer active in database`, {
           botId,
           tradeId: tradeState.tradeId,
@@ -39,6 +40,24 @@ export class TradeAcceptRequestedHandler extends BaseEventHandler<TradeAcceptReq
           tradeState.robloxUsername
         );
         context.gameSessionManager.clearBotTrade(botId);
+        return;
+      }
+
+      // Secondly, we check if the parent trade is still active
+      const parentTrade = await context.tradeService.getTradeById(botTrade.trade.id, true);
+      if (!parentTrade) {
+        this.log('warn', `Parent trade no longer active in database`, {
+          botId,
+          tradeId: botTrade.trade.id,
+        });
+        await Promise.all([
+          context.gameSessionManager.declineTrade(botId),
+          context.gameSessionManager.clearBotTrade(botId),
+          context.tradeService.cancelEntireTrade(
+            botTrade.trade.id,
+            'Parent trade no longer active in database'
+          ),
+        ]);
         return;
       }
 
@@ -79,6 +98,20 @@ export class TradeAcceptRequestedHandler extends BaseEventHandler<TradeAcceptReq
           MESSAGE_TYPES.EXTRA_ITEMS,
           tradeState.robloxUsername
         );
+        return;
+      }
+
+      const { isFraud, reason, newBalance } = await performFraudCheck(
+        botTrade.items,
+        botTrade.trade.user.siteBalance
+      );
+      if (isFraud) {
+        this.log('warn', `Fraud detected`, { botId, reason, newBalance });
+        await Promise.all([
+          context.gameSessionManager.declineTrade(botId),
+          context.gameSessionManager.clearBotTrade(botId),
+          context.tradeService.cancelEntireTrade(botTrade.trade.id, reason ?? 'Fraud detected'),
+        ]);
         return;
       }
 

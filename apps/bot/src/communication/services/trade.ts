@@ -26,7 +26,11 @@ const tradeInclude = {
 } as const;
 
 const botTradeInclude = {
-  trade: true,
+  trade: {
+    include: {
+      user: true,
+    },
+  },
   items: {
     include: {
       itemDetails: true,
@@ -161,17 +165,38 @@ export const tradeService = {
     return { success: true };
   },
 
+  cancelBotTrade: async (botTradeId: number) => {
+    await prisma.botTrade.update({
+      where: { id: botTradeId },
+      data: { status: BotTradeStatus.CANCELLED },
+    });
+    return { success: true };
+  },
+
   /**
    * Cancel entire trade and mark all botTrades as CANCELLED
    */
   cancelEntireTrade: async (tradeId: string, reason?: string) => {
     await prisma.$transaction(async (tx) => {
       await tx.botTrade.updateMany({
-        where: { tradeId },
+        where: { tradeId, status: BotTradeStatus.IN_PROGRESS },
         data: { status: BotTradeStatus.CANCELLED },
       });
     });
-    await tradeService.updateTradeStatus({ id: tradeId, status: TradeStatus.CANCELLED, reason });
+
+    // if some were completed, we need to update the trade status to PARTIALLY_COMPLETED
+    const completedCount = await prisma.botTrade.count({
+      where: { tradeId, status: BotTradeStatus.COMPLETED },
+    });
+    if (completedCount > 0) {
+      await tradeService.updateTradeStatus({
+        id: tradeId,
+        status: TradeStatus.PARTIALLY_COMPLETED,
+        reason,
+      });
+    } else {
+      await tradeService.updateTradeStatus({ id: tradeId, status: TradeStatus.CANCELLED, reason });
+    }
     return { success: true };
   },
   /**
