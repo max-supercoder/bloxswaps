@@ -5,6 +5,7 @@ import { TradeTimeoutService } from '../../../../services/trade-timeout.service.
 import { TradeWithAllRelations } from '../../../services/trade.js';
 import { TradeState } from '../../game-session-manager.js';
 import { TradeStartedMessage } from '../../schemas/index.js';
+import { performFraudCheck } from '../../utils/fraud-detection.js';
 import { BaseEventHandler, EventContext } from '../base-handler.js';
 
 type TradeItemWithDetails = Prisma.TradeItemGetPayload<{
@@ -48,19 +49,6 @@ export class TradeStartedHandler extends BaseEventHandler<TradeStartedMessage> {
         return;
       }
 
-      // TODO: Uncomment this when we have a way to check for fraud
-      // const { isFraud, reason, newBalance } = await performFraudCheck(userTrade);
-
-      // if (isFraud) {
-      //   this.log('warn', `Fraud detected`, { botId, userId, username, reason, newBalance });
-      //   await Promise.all([
-      //     context.tradeService.cancelEntireTrade(userTrade.id, reason),
-      //     context.gameSessionManager.declineTrade(botId),
-      //     context.gameSessionManager.clearBotTrade(botId),
-      //   ]);
-      //   return;
-      // }
-
       // check if the bot trade is in progress
       const botTrade = userTrade.botTrades.find((bt) => bt.status === BotTradeStatus.IN_PROGRESS);
 
@@ -93,6 +81,21 @@ export class TradeStartedHandler extends BaseEventHandler<TradeStartedMessage> {
           userId,
           username,
         });
+        return;
+      }
+
+      const { isFraud, reason, newBalance } = await performFraudCheck(
+        botTrade.items,
+        userTrade.user.siteBalance
+      );
+
+      if (isFraud) {
+        this.log('warn', `Fraud detected`, { botId, userId, username, reason, newBalance });
+        await Promise.all([
+          context.tradeService.cancelEntireTrade(userTrade.id, reason),
+          context.gameSessionManager.declineTrade(botId),
+          context.gameSessionManager.clearBotTrade(botId),
+        ]);
         return;
       }
 

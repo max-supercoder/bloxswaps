@@ -26,7 +26,11 @@ const tradeInclude = {
 } as const;
 
 const botTradeInclude = {
-  trade: true,
+  trade: {
+    include: {
+      user: true,
+    },
+  },
   items: {
     include: {
       itemDetails: true,

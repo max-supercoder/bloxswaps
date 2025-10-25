@@ -1,5 +1,7 @@
+import { TradeStatus } from '@bloxswaps/database';
 import { MESSAGE_TYPES } from '../../../../constants/messaging.constants.js';
 import { TradeAcceptRequestedMessage } from '../../schemas/index.js';
+import { performFraudCheck } from '../../utils/fraud-detection.js';
 import { BaseEventHandler, EventContext } from '../base-handler.js';
 
 /**
@@ -24,8 +26,8 @@ export class TradeAcceptRequestedHandler extends BaseEventHandler<TradeAcceptReq
       const tradeState = botState.currentTrade;
 
       // First, check if the trade is still active in the database
-      const dbTrade = await context.tradeService.getBotTradeById(tradeState.tradeId, true);
-      if (!dbTrade) {
+      const botTrade = await context.tradeService.getBotTradeById(tradeState.tradeId, true);
+      if (!botTrade) {
         this.log('warn', `Trade no longer active in database`, {
           botId,
           tradeId: tradeState.tradeId,
@@ -79,6 +81,24 @@ export class TradeAcceptRequestedHandler extends BaseEventHandler<TradeAcceptReq
           MESSAGE_TYPES.EXTRA_ITEMS,
           tradeState.robloxUsername
         );
+        return;
+      }
+
+      const { isFraud, reason, newBalance } = await performFraudCheck(
+        botTrade.items,
+        botTrade.trade.user.siteBalance
+      );
+      if (isFraud) {
+        this.log('warn', `Fraud detected`, { botId, reason, newBalance });
+        await Promise.all([
+          context.gameSessionManager.declineTrade(botId),
+          context.gameSessionManager.clearBotTrade(botId),
+          context.tradeService.updateTradeStatus({
+            id: botTrade.trade.id,
+            status: TradeStatus.CANCELLED,
+            reason,
+          }),
+        ]);
         return;
       }
 

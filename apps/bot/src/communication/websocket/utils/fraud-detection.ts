@@ -1,5 +1,12 @@
+import { Prisma, TradeRole } from '@bloxswaps/database';
 import { Decimal } from 'decimal.js';
-import { TradeWithAllRelations } from '../../services/trade.js';
+
+type TradeItemWithDetails = Prisma.TradeItemGetPayload<{
+  include: {
+    itemDetails: true;
+    price: true;
+  };
+}>;
 
 export interface FraudCheckResult {
   isFraud: boolean;
@@ -12,15 +19,14 @@ export interface FraudCheckResult {
  * @param trade - The trade data to check
  * @returns FraudCheckResult indicating if fraud was detected
  */
-export async function performFraudCheck(trade: TradeWithAllRelations): Promise<FraudCheckResult> {
+export async function performFraudCheck(
+  botTradeItems: TradeItemWithDetails[],
+  userSiteBalance: Decimal
+): Promise<FraudCheckResult> {
   try {
     // Separate items by trade role
-    const giveItems = trade.botTrades
-      .flatMap((bt) => bt.items)
-      .filter((item) => item.tradeRole === 'APP');
-    const receiveItems = trade.botTrades
-      .flatMap((bt) => bt.items)
-      .filter((item) => item.tradeRole === 'USER');
+    const giveItems = botTradeItems.filter((item) => item.tradeRole === TradeRole.APP);
+    const receiveItems = botTradeItems.filter((item) => item.tradeRole === TradeRole.USER);
 
     // Calculate the total value of items being given (user gives to us at buy price)
     const givenItemsValue = giveItems.reduce((total, item) => {
@@ -37,7 +43,7 @@ export async function performFraudCheck(trade: TradeWithAllRelations): Promise<F
     }, new Decimal(0));
 
     // Convert user balance to Decimal for consistent arithmetic
-    const currentBalance = new Decimal(trade.user.siteBalance.toString());
+    const currentBalance = new Decimal(userSiteBalance.toString());
 
     // Calculate what the new balance would be after the trade
     const newBalance = currentBalance.plus(givenItemsValue).minus(receivedItemsValue);
@@ -56,16 +62,8 @@ export async function performFraudCheck(trade: TradeWithAllRelations): Promise<F
       newBalance,
     };
   } catch (error) {
-    console.error(`[FRAUD_CHECK] Error during fraud check for trade ${trade?.id || 'unknown'}:`, {
-      error: error instanceof Error ? error.message : 'Unknown error',
-      stack: error instanceof Error ? error.stack : undefined,
-      tradeId: trade?.id,
-      userId: trade?.userId,
-    });
-
-    return {
-      isFraud: true,
-      reason: `Fraud check failed due to error: ${error instanceof Error ? error.message : 'Unknown error'}`,
-    };
+    throw new Error(
+      `[FRAUD_CHECK] Error during fraud check: ${error instanceof Error ? error.message : 'Unknown error'}`
+    );
   }
 }
