@@ -25,18 +25,18 @@ export async function performFraudCheck(
 ): Promise<FraudCheckResult> {
   try {
     // Separate items by trade role
-    const giveItems = botTradeItems.filter((item) => item.tradeRole === TradeRole.APP);
-    const receiveItems = botTradeItems.filter((item) => item.tradeRole === TradeRole.USER);
+    const userItems = botTradeItems.filter((item) => item.tradeRole === TradeRole.USER);
+    const appItems = botTradeItems.filter((item) => item.tradeRole === TradeRole.APP);
 
     // Calculate the total value of items being given (user gives to us at buy price)
-    const givenItemsValue = giveItems.reduce((total, item) => {
+    const userItemsValue = userItems.reduce((total, item) => {
       const buyPrice = new Decimal(item.price.buyPrice);
       const itemValue = buyPrice.times(item.quantity);
       return total.plus(itemValue);
     }, new Decimal(0));
 
     // Calculate the total value of items being received (we give to user at sell price)
-    const receivedItemsValue = receiveItems.reduce((total, item) => {
+    const appItemsValue = appItems.reduce((total, item) => {
       const sellPrice = new Decimal(item.price.sellPrice);
       const itemValue = sellPrice.times(item.quantity);
       return total.plus(itemValue);
@@ -46,7 +46,7 @@ export async function performFraudCheck(
     const currentBalance = new Decimal(userSiteBalance.toString());
 
     // Calculate what the new balance would be after the trade
-    const newBalance = currentBalance.plus(givenItemsValue).minus(receivedItemsValue);
+    const newBalance = currentBalance.plus(userItemsValue).minus(appItemsValue);
 
     // Check if the trade would result in a negative balance
     if (newBalance.isNegative()) {
