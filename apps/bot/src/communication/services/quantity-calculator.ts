@@ -1,4 +1,4 @@
-import { BotTradeStatus, Prisma, prisma, TradeRole } from '@bloxswaps/database';
+import { BotTradeStatus, Prisma, prisma, TradeRole, TradeStatus } from '@bloxswaps/database';
 
 /**
  * QuantityCalculator Service
@@ -29,7 +29,10 @@ export const quantityCalculator = {
         where: {
           itemDetailsId,
           tradeRole: TradeRole.APP,
-          botTrade: { status: BotTradeStatus.IN_PROGRESS },
+          botTrade: {
+            status: BotTradeStatus.IN_PROGRESS,
+            trade: { status: TradeStatus.IN_PROGRESS },
+          },
         },
         _sum: { quantity: true },
       }),
@@ -238,6 +241,13 @@ export const quantityCalculator = {
               totalDiff: calculatedTotal - item.totalQuantity,
               availableDiff: calculatedAvailable - item.availableQuantity,
             });
+          }
+
+          if (item.inGameName === 'Sorry') {
+            console.log(
+              `Sorry: ${calculatedTotal} - ${item.totalQuantity} = ${calculatedTotal - item.totalQuantity}\n
+              Available: ${calculatedAvailable} - ${item.availableQuantity} = ${calculatedAvailable - item.availableQuantity}`
+            );
           }
         }
 
