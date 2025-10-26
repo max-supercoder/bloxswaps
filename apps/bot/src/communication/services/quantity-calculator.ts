@@ -1,4 +1,4 @@
-import { Prisma, prisma, TradeStatus } from '@bloxswaps/database';
+import { BotTradeStatus, Prisma, prisma, TradeRole } from '@bloxswaps/database';
 
 /**
  * QuantityCalculator Service
@@ -28,7 +28,8 @@ export const quantityCalculator = {
       client.tradeItem.aggregate({
         where: {
           itemDetailsId,
-          botTrade: { status: TradeStatus.IN_PROGRESS },
+          tradeRole: TradeRole.APP,
+          botTrade: { status: BotTradeStatus.IN_PROGRESS },
         },
         _sum: { quantity: true },
       }),
@@ -156,14 +157,10 @@ export const quantityCalculator = {
    */
   updateAllItemQuantities: async () => {
     try {
-      console.log('Starting full quantity recalculation...');
-
       // Get all items in a single query
       const allItems = await prisma.itemDetails.findMany({
         select: { id: true, inGameName: true },
       });
-
-      console.log(`Found ${allItems.length} items to process`);
 
       // Update all items using optimized batch processing
       const results = await quantityCalculator.updateMultipleItemQuantities(

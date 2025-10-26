@@ -1,4 +1,4 @@
-import { ItemDetails, ItemRarity, prisma, Prisma } from '@bloxswaps/database';
+import { ItemDetails, ItemRarity, prisma } from '@bloxswaps/database';
 import { z } from 'zod';
 import { getAssetThumbnails } from '../../bot-management/socials/index.js';
 import { BotInventorySchema, ItemDetailsSchema } from '../../schemas/index.js';
@@ -212,51 +212,6 @@ export const inventoryService = {
     } catch (error) {
       console.error('Failed to update user inventory', { error });
       return { success: false };
-    }
-  },
-
-  /**
-   * Update item availability - either increase or decrease the available quantity
-   * @param itemsToUpdate Array of objects containing itemDetailsId and quantity
-   * @param isDecrease If true, decrease quantities; if false, increase quantities
-   */
-  updateItemAvailability: async (
-    tx: Prisma.TransactionClient,
-    itemsToUpdate: Array<{ itemDetailsId: string; quantity: number }>,
-    isDecrease: boolean
-  ) => {
-    try {
-      // Group items by itemDetailsId and sum their quantities
-      const itemQuantityMap = new Map<string, number>();
-
-      itemsToUpdate.forEach((item) => {
-        const currentTotal = itemQuantityMap.get(item.itemDetailsId) || 0;
-        itemQuantityMap.set(item.itemDetailsId, currentTotal + item.quantity);
-      });
-
-      // Batch update all items using the grouped quantities
-      const updatePromises = Array.from(itemQuantityMap.entries()).map(
-        ([itemDetailsId, totalQuantity]) => {
-          return tx.itemDetails.update({
-            where: { id: itemDetailsId },
-            data: {
-              availableQuantity: isDecrease
-                ? { decrement: totalQuantity }
-                : { increment: totalQuantity },
-            },
-          });
-        }
-      );
-
-      await Promise.all(updatePromises);
-    } catch (error) {
-      console.error(`[updateItemAvailability] Error updating item quantities:`, {
-        error: error instanceof Error ? error.message : error,
-        errorStack: error instanceof Error ? error.stack : undefined,
-        itemsToUpdate,
-        isDecrease,
-      });
-      throw error; // Re-throw the error for centralized handling
     }
   },
 
