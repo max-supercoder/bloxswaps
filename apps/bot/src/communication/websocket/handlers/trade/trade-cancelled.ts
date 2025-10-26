@@ -29,13 +29,17 @@ export class TradeCancelledHandler extends BaseEventHandler<TradeCancelledMessag
       // Cancel trade timeout - trade was cancelled/declined
       TradeTimeoutService.getInstance().cancelTradeTimeout(tradeState.tradeId);
 
-      // Update trade status in database
+      // Update trade status in database and trigger centralized recalculation
       if (tradeState.tradeId) {
+        // tradeState.tradeId is a botTrade id; fetch to get the parent trade id
+        const botTrade = await context.tradeService.getBotTradeById(tradeState.tradeId);
+        if (!botTrade) {
+          this.log('error', `No bot trade found for trade`, { tradeId: tradeState.tradeId });
+          return;
+        }
+
         await Promise.all([
-          // context.tradeService.updateTradeStatus({
-          //   id: tradeState.tradeId,
-          //   status: TradeStatus.CANCELLED,
-          // }),
+          context.tradeService.cancelEntireTrade(botTrade.trade.id, 'Trade cancelled/declined'),
           context.gameSessionManager.sendUserMessage(
             botId,
             MESSAGE_TYPES.TRADE_CANCELLED,
@@ -44,7 +48,7 @@ export class TradeCancelledHandler extends BaseEventHandler<TradeCancelledMessag
         ]);
 
         this.log('info', `Trade declined and cancelled`, {
-          tradeId: tradeState.tradeId,
+          tradeId: botTrade.trade.id,
           botId,
           userId: tradeState.userId,
         });
