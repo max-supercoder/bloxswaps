@@ -1,7 +1,16 @@
 import { BotTradeStatus } from '@bloxswaps/database';
-import { Avatar, Button, cn } from '@heroui/react';
+import {
+  addToast,
+  Avatar,
+  Button,
+  cn,
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from '@heroui/react';
 import ModalContainer from '@web/src/components/ui/modals/ModalContainer';
 import { useIsMobile } from '@web/src/hooks/useDeviceType';
+import { useCancelTrade } from '@web/src/hooks/useTrade';
 import { useProductsStore } from '@web/src/stores/products';
 import { useTradeStore } from '@web/src/stores/trade';
 import { getItemCardStylings } from '@web/src/utils/itemStyles';
@@ -161,7 +170,7 @@ const ChooseLobby = ({ onClose }: { onClose: () => void }) => {
   );
 
   return (
-    <div className="flex w-full flex-col items-stretch gap-4 max-h-[calc(100dvh-15rem)] overflow-y-scroll">
+    <div className="flex w-full flex-col items-stretch gap-4 h-full">
       {decoratedSteps.map((step) => {
         const isExpanded = expandedOrder === step.executionOrder;
         const isActive = step.executionOrder === current;
@@ -531,6 +540,51 @@ function formatNumber(value: number) {
   return new Intl.NumberFormat('en-US', { maximumFractionDigits: 2 }).format(value);
 }
 
+const CancelTradePopOver = function CancelTradePopOver({
+  onCancelTrade,
+  isCancelTradeLoading,
+}: {
+  onCancelTrade: () => void;
+  isCancelTradeLoading: boolean;
+}) {
+  const t = useTranslations();
+  const [isOpen, setIsOpen] = useState(false);
+
+  return (
+    <Popover showArrow backdrop="blur" isOpen={isOpen} onOpenChange={setIsOpen}>
+      <PopoverTrigger>
+        <Button
+          className="bg-btn-grad border-[#fa4257] border-1 text-white font-semibold"
+          isLoading={isCancelTradeLoading}
+        >
+          {t('COMMON.CANCEL_TRADE')}
+        </Button>
+      </PopoverTrigger>
+      <PopoverContent className="px-4 py-2 flex flex-col gap-2">
+        <p className="text-white font-semibold">
+          {t('PAGES.TRADE.CANCEL.CONFIRM_CANCELLATION.TITLE')}
+        </p>
+        <p className="text-white/70 text-sm font-normal">
+          {t('PAGES.TRADE.CANCEL.CONFIRM_CANCELLATION.DESCRIPTION')}
+        </p>
+        <div className="flex justify-end gap-2">
+          <Button
+            className="h-fit w-fit px-4 py-2 bg-btn-grad hover:to-black"
+            isLoading={isCancelTradeLoading}
+            variant="solid"
+            onPress={() => {
+              onCancelTrade();
+              setIsOpen(false);
+            }}
+          >
+            {t('COMMON.CONFIRM')}
+          </Button>
+        </div>
+      </PopoverContent>
+    </Popover>
+  );
+};
+
 const JoinTradeLobbyModal = function JoinTradeLobbyModal({
   isDrawerOpened,
   onOpenChange,
@@ -538,6 +592,7 @@ const JoinTradeLobbyModal = function JoinTradeLobbyModal({
 }: IStartTradeModal) {
   const t = useTranslations();
   const activeTrade = useTradeStore((state) => state.activeTrade);
+  const clearActiveTrade = useTradeStore((state) => state.clearActiveTrade);
   const isTradeActive = Boolean(activeTrade);
   const isModalOpen = isTradeActive || isDrawerOpened;
 
@@ -558,6 +613,25 @@ const JoinTradeLobbyModal = function JoinTradeLobbyModal({
       onClose();
     }
   }, [isTradeActive, isDrawerOpened, onClose]);
+
+  const { mutate: cancelTrade, isLoading: isCancelTradeLoading } = useCancelTrade(
+    () => {
+      handleClose();
+      clearActiveTrade();
+    },
+    (error) => {
+      console.log('cancel trade error', error);
+      addToast({
+        title: t('PAGES.TRADE.CANCEL.ERROR.TITLE'),
+        description: t('PAGES.TRADE.CANCEL.ERROR.GENERIC.DESCRIPTION'),
+        color: 'danger',
+      });
+    }
+  );
+
+  const handleCancelTrade = useCallback(() => {
+    cancelTrade();
+  }, [cancelTrade]);
 
   return (
     <ModalContainer
@@ -588,7 +662,15 @@ const JoinTradeLobbyModal = function JoinTradeLobbyModal({
             <ArrowRight color="#ffffff" height={22} width={22} />
           </Button>
         </div>
-        <ChooseLobby onClose={handleClose} />
+        <div className="flex-1 w-full overflow-y-scroll max-h-[calc(100dvh-20rem)]">
+          <ChooseLobby onClose={handleClose} />
+        </div>
+        <div className="w-full flex justify-end">
+          <CancelTradePopOver
+            isCancelTradeLoading={isCancelTradeLoading}
+            onCancelTrade={handleCancelTrade}
+          />
+        </div>
       </div>
     </ModalContainer>
   );
