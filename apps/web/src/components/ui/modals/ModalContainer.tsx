@@ -24,7 +24,10 @@ export default function ModalContainer({
       backdrop="blur"
       classNames={{
         ...classNames,
-        base: cn('w-full max-w-full border-transparent outline-none', classNames?.base),
+        base: cn(
+          'w-full max-w-full border-transparent outline-none will-change-[auto]',
+          classNames?.base
+        ),
         wrapper: cn('w-full overflow-y-hidden', classNames?.wrapper),
       }}
       isOpen={isDrawerOpened}

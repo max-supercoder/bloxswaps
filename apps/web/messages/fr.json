@@ -1,6 +1,9 @@
 {
   "COMMON": {
     "MENU": "Menu",
+    "YES": "Oui",
+    "NO": "Non",
+    "CONFIRM": "Confirmer",
     "CLOSE": "Fermer",
     "NAVIGATION": "Nav",
     "RETURN_TO_HOME": "Retour Accueil",
