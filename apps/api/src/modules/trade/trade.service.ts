@@ -17,7 +17,7 @@ import {
   NotFoundException,
   ServiceUnavailableException,
 } from '@nestjs/common';
-import { subSeconds } from 'date-fns';
+import { differenceInSeconds, subSeconds } from 'date-fns';
 import { Decimal } from 'decimal.js';
 import {
   Allocation,
@@ -26,7 +26,11 @@ import {
   TradeMap,
   TradeMapEntry,
 } from 'src/common/types/trade.types';
-import { INVENTORY_VERIFY_THRESHOLD, TRADE_VALIDITY_TIMEOUT } from 'src/constants/trade.constants';
+import {
+  INVENTORY_VERIFY_THRESHOLD,
+  TRADE_CANCELLATION_COOLDOWN,
+  TRADE_VALIDITY_TIMEOUT,
+} from 'src/constants/trade.constants';
 import { BotService } from '../bot/bot.service';
 import { PrismaService } from '../prisma/prisma.service';
 import { SettingService } from '../setting/setting.service';
@@ -341,6 +345,22 @@ export class TradeService {
     return !!trade;
   }
 
+  /**
+   * Checks whether the user cancelled the last trade within a 30 second window
+   */
+  private async getCancellationCooldownRemainingSeconds(userId: User['id']) {
+    const lastCancelled = await this.prisma.trade.findFirst({
+      where: { userId, status: TradeStatus.CANCELLED },
+      orderBy: { updatedAt: 'desc' },
+      select: { updatedAt: true },
+    });
+
+    if (!lastCancelled?.updatedAt) return 0;
+
+    const elapsed = differenceInSeconds(new Date(), lastCancelled.updatedAt);
+    return Math.max(0, TRADE_CANCELLATION_COOLDOWN - elapsed);
+  }
+
   async createTrade(args: CreateTradeDto, userId: User['id'], userRoles: User['roles'] = []) {
     await this.ensureTradePreconditions(userId, userRoles);
 
@@ -382,6 +402,13 @@ export class TradeService {
       throw new BadRequestException(
         'There is already a trade in progress. Cancel it to create a new trade'
       );
+
+    const cooldownRemaining = await this.getCancellationCooldownRemainingSeconds(userId);
+    if (cooldownRemaining > 0) {
+      throw new BadRequestException(
+        `You must wait ${cooldownRemaining} seconds before creating a new trade`
+      );
+    }
   }
 
   /**
@@ -457,6 +484,13 @@ export class TradeService {
     status: TradeStatus = TradeStatus.CANCELLED
   ) {
     // Cancel trades
+    await this.prisma.botTrade.updateMany({
+      where: {
+        id: { in: trades.flatMap((trade) => trade.botTrades.map((bt) => bt.id)) },
+        status: BotTradeStatus.IN_PROGRESS,
+      },
+      data: { status: BotTradeStatus.CANCELLED },
+    });
 
     await this.prisma.trade.updateManyAndReturn({
       where: {
@@ -466,6 +500,8 @@ export class TradeService {
       },
       data: {
         status,
+        updatedAt: new Date(),
+        reason: 'Trade cancelled by user',
       },
     });
 
@@ -500,7 +536,14 @@ export class TradeService {
       },
     });
 
-    this.cancelTrades(ongoingTrades);
+    const hasCompletedBotTrades = ongoingTrades.some((trade) =>
+      trade.botTrades.some((bt) => bt.status === BotTradeStatus.COMPLETED)
+    );
+
+    this.cancelTrades(
+      ongoingTrades,
+      hasCompletedBotTrades ? TradeStatus.PARTIALLY_COMPLETED : TradeStatus.CANCELLED
+    );
   }
 
   /**
