@@ -3,6 +3,7 @@
   "globalDependencies": [
     "**/.env.*local",
     ".env*",
+    "VERCEL_ENV",
     "NEXT_PUBLIC_API_BASE_URI",
     "NODE_ENV",
     "NEXT_PUBLIC_SHOW_LOGGER",
@@ -24,6 +25,7 @@
   ],
   "globalEnv": [
     "NODE_ENV",
+    "VERCEL_ENV",
     "JWT_ACCESS_TOKEN_SECRET",
     "PORT",
     "SESSION_SECRET",

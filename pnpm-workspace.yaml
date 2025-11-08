@@ -3,4 +3,4 @@ packages:
   - 'packages/*'
 catalogs:
   prisma:
-    prisma: ^6.4.1
+    prisma: 6.5.0

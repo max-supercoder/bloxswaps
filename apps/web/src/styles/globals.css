@@ -2,8 +2,8 @@
 @source "../../../../packages/**/*.{js,jsx,ts,tsx,mdx}";
 @source "../../../../node_modules/@heroui/theme/dist/**/*.{js,ts,jsx,tsx}";
 
-@plugin '../../hero.ts';
-@plugin '../../plugins/forms.ts';
+@plugin '../../hero.mjs';
+@plugin '../../plugins/forms.mjs';
 @plugin '@tailwindcss/typography';
 
 @custom-variant dark (&:is(.dark &));
@@ -13,10 +13,10 @@
 @custom-variant 5xl (@media (min-width: 240rem));
 
 @theme {
-  --font-sans: var(--font-rubik), ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
-    'Segoe UI Symbol', 'Noto Color Emoji';
-  --font-primary: var(--font-rubik), ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
-    'Segoe UI Symbol', 'Noto Color Emoji';
+  --font-sans: var(--font-rubik), ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji',
+    'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
+  --font-primary: var(--font-rubik), ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji',
+    'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
   --font-rubik: var(--font-rubik), sans-serif;
 
   --breakpoint-xs: 23.4375rem;
@@ -52,8 +52,17 @@
     rgba(234, 56, 77, 0.15) 0%,
     rgba(10, 11, 18, 0) 100%
   );
-  --background-image-grad-1: linear-gradient(101deg, #161720 0.08%, rgba(22, 23, 32, 0.55) 50%, #161720 99.92%);
-  --background-image-dark-red: linear-gradient(95deg, rgba(234, 56, 77, 0.15) 0.03%, rgba(211, 16, 39, 0.15) 99.97%);
+  --background-image-grad-1: linear-gradient(
+    101deg,
+    #161720 0.08%,
+    rgba(22, 23, 32, 0.55) 50%,
+    #161720 99.92%
+  );
+  --background-image-dark-red: linear-gradient(
+    95deg,
+    rgba(234, 56, 77, 0.15) 0.03%,
+    rgba(211, 16, 39, 0.15) 99.97%
+  );
   --background-image-bright-red: linear-gradient(270deg, #ea384d 0%, rgba(9, 11, 18, 0) 67%);
   --background-image-btn-grad: linear-gradient(to right, #ea384d, #d31027);
   --background-image-solid-grad: linear-gradient(to left, transparent, #323951 100%);
@@ -71,4 +80,3 @@
 }
 
 @import 'tailwindcss';
-

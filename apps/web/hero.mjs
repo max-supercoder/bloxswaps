@@ -1,8 +1,7 @@
 // hero.ts
 import { heroui } from '@heroui/react';
-import type { PluginsConfig } from 'tailwindcss/plugin';
 
-export const heroUiPlugin: PluginsConfig = heroui({
+export const heroUiPlugin = heroui({
   addCommonColors: false,
   defaultTheme: 'dark',
   layout: {},
