@@ -165,8 +165,8 @@ function TradeGrid(props: TradeGridProps): React.ReactNode {
       const shownQuantity = isRight
         ? itemData.availableQuantity
         : sendTradeActiveTab === InventoryViewMode.USER
-          ? itemData.userQuantity
-          : 0;
+        ? itemData.userQuantity
+        : 0;
 
       // Calculate position in grid for data attributes
       // Use the actual index in the grid (including import card if present)

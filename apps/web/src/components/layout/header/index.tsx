@@ -143,7 +143,7 @@ export default function Header({ user = null }: { user?: AuthUser | null }): Rea
                 ) : (
                   <Button
                     aria-label={t('HEADER.START_TRADING')}
-                    className="px-[18px] py-[11px] bg-btn-grad border-[#fa4257] border-1 rounded-md shadow justify-center items-center gap-[9px] inline-flex"
+                    className="px-[18px] py-[11px] bg-btn-grad border-roblox border rounded-md shadow justify-center items-center gap-[9px] inline-flex"
                     onPress={openLoginModal}
                   >
                     <p className="text-white text-sm font-semibold">{t('HEADER.START_TRADING')}</p>
@@ -153,7 +153,7 @@ export default function Header({ user = null }: { user?: AuthUser | null }): Rea
 
               <button
                 aria-label={t('COMMON.MENU')}
-                className="!min-w-0 w-fit h-fit p-0 lg:hidden block"
+                className="min-w-0! w-fit h-fit p-0 lg:hidden block"
                 onClick={onOpen}
               >
                 <Image
@@ -178,7 +178,7 @@ export default function Header({ user = null }: { user?: AuthUser | null }): Rea
         onClose={onClose}
         onOpenChange={onOpen}
       >
-        <div className="flex w-full justify-between items-center p-4 border-b-1 border-[#161A26] ">
+        <div className="flex w-full justify-between items-center p-4 border-b border-[#161A26] ">
           <MobileLogo />
 
           <div className="flex items-center justify-center gap-3">
@@ -188,7 +188,7 @@ export default function Header({ user = null }: { user?: AuthUser | null }): Rea
             <Button
               isIconOnly
               aria-label={t('COMMON.CLOSE')}
-              className="block !min-w-0 w-fit h-fit p-2"
+              className="block min-w-0! w-fit h-fit p-2"
               onPress={onClose}
             >
               <X className="w-[16.67px] h-[16.67px]" />

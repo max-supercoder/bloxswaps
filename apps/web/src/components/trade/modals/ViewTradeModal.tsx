@@ -93,7 +93,11 @@ const ViewTradeModal = ({ isOpen, onClose, sendItems, receiveItems }: ViewTradeM
                 <div className="flex items-center mt-1 gap-1">
                   <CoinIcon />
                   <span
-                    className={`font-medium ${Number(siteBalanceAfterTrade) >= Number(siteBalance) ? 'text-emerald-500' : 'text-white'}`}
+                    className={`font-medium ${
+                      Number(siteBalanceAfterTrade) >= Number(siteBalance)
+                        ? 'text-emerald-500'
+                        : 'text-white'
+                    }`}
                   >
                     {String(siteBalanceAfterTrade)}
                   </span>

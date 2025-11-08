@@ -300,7 +300,9 @@ const GridItemCard = ({
 
   return (
     <div
-      className={`relative h-full w-full select-none ${disabled || isOverstock ? 'cursor-not-allowed opacity-70' : 'cursor-pointer'}`}
+      className={`relative h-full w-full select-none ${
+        disabled || isOverstock ? 'cursor-not-allowed opacity-70' : 'cursor-pointer'
+      }`}
     >
       <div
         className="h-full w-full flex flex-col relative overflow-hidden"
@@ -323,7 +325,9 @@ const GridItemCard = ({
         {quantity ? <GridItemQuantity quantity={quantity} /> : null}
 
         <button
-          className={`h-full w-full text-start flex flex-col relative overflow-hidden ${disabled || isOverstock ? 'cursor-not-allowed opacity-70' : 'cursor-pointer'}`}
+          className={`h-full w-full text-start flex flex-col relative overflow-hidden ${
+            disabled || isOverstock ? 'cursor-not-allowed opacity-70' : 'cursor-pointer'
+          }`}
           disabled={disabled || hasActiveTrade || isOverstock}
           onClick={handleClick}
         >

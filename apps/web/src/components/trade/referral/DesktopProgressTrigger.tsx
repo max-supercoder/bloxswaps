@@ -170,8 +170,8 @@ export const DesktopProgressTrigger = React.forwardRef<
                           checkpoint.isCompleted
                             ? 'bg-yellow-400 border-yellow-300 shadow-lg shadow-yellow-400/50 hover:shadow-yellow-400/70'
                             : checkpoint.isActive
-                              ? 'bg-yellow-400/20 border-yellow-400 animate-pulse hover:bg-yellow-400/30'
-                              : 'bg-gray-600 border-gray-500 hover:bg-gray-500'
+                            ? 'bg-yellow-400/20 border-yellow-400 animate-pulse hover:bg-yellow-400/30'
+                            : 'bg-gray-600 border-gray-500 hover:bg-gray-500'
                         }`}
                         style={{
                           marginLeft: '-10px',

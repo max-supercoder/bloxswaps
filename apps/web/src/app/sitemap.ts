@@ -87,7 +87,9 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       let primaryUrl = '';
 
       for (const locale of routing.locales) {
-        const localizedUrl = `${baseUrl}${locale === routing.defaultLocale ? '' : `/${locale}`}${routePath === '/' ? '' : routePath}`;
+        const localizedUrl = `${baseUrl}${locale === routing.defaultLocale ? '' : `/${locale}`}${
+          routePath === '/' ? '' : routePath
+        }`;
         alternatesLanguages[locale] = localizedUrl;
         if (locale === routing.defaultLocale) {
           primaryUrl = localizedUrl;
@@ -193,7 +195,9 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     const categoryBasePath = '/blog/category';
 
     for (const locale of routing.locales) {
-      const localizedUrl = `${baseUrl}${locale === routing.defaultLocale ? '' : `/${locale}`}${categoryBasePath}/${categorySlug}`;
+      const localizedUrl = `${baseUrl}${
+        locale === routing.defaultLocale ? '' : `/${locale}`
+      }${categoryBasePath}/${categorySlug}`;
       alternatesLanguages[locale] = localizedUrl;
       if (locale === routing.defaultLocale) {
         primaryUrl = localizedUrl;

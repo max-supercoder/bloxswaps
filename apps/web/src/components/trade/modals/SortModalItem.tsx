@@ -17,7 +17,9 @@ export default function SortModalItem({
   return (
     <div className="w-full">
       <Button
-        className={`w-full gap-1.5 flex justify-between rounded-none items-center p-4 ${isSelected ? 'bg-zinc-800' : ''}`}
+        className={`w-full gap-1.5 flex justify-between rounded-none items-center p-4 ${
+          isSelected ? 'bg-zinc-800' : ''
+        }`}
         onPress={onPress}
       >
         <div className="flex items-center justify-center gap-2">

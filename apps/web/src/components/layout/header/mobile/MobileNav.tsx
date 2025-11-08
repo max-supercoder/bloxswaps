@@ -151,8 +151,8 @@ function NavLink({ item, onDrawerClose }: NavLinkProps) {
             item.isActive
               ? 'text-accent'
               : isAdminLink
-                ? 'text-amber-400 group-hover:text-amber-300'
-                : 'text-white/80 group-hover:text-white'
+              ? 'text-amber-400 group-hover:text-amber-300'
+              : 'text-white/80 group-hover:text-white'
           }
         `}
           >
@@ -171,8 +171,8 @@ function NavLink({ item, onDrawerClose }: NavLinkProps) {
           item.isActive
             ? 'text-accent'
             : isAdminLink
-              ? 'text-amber-400 group-hover:text-amber-300'
-              : 'text-white/80 group-hover:text-white/90'
+            ? 'text-amber-400 group-hover:text-amber-300'
+            : 'text-white/80 group-hover:text-white/90'
         }
       `}
         >

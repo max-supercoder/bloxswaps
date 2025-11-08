@@ -35,7 +35,9 @@ export default function BotManagement({
                 className={`w-3 h-3 rounded-full ${tradingEnabled ? 'bg-green-500' : 'bg-red-500'}`}
               >
                 <div
-                  className={`w-3 h-3 rounded-full ${tradingEnabled ? 'bg-green-500' : 'bg-red-500'} animate-ping opacity-75 absolute`}
+                  className={`w-3 h-3 rounded-full ${
+                    tradingEnabled ? 'bg-green-500' : 'bg-red-500'
+                  } animate-ping opacity-75 absolute`}
                 />
               </div>
               <span className="text-white text-sm ml-3">

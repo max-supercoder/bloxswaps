@@ -163,7 +163,9 @@ export default function Client({ affiliateCode }: { affiliateCode: string }) {
   };
 
   const handleCopy = async () => {
-    const fullUrl = `bloxswaps.com${locale === 'en' ? '' : `/${locale}`}/trade?ref=${referralCode || t('REFERRAL_LINK.INPUT.PLACEHOLDER')}`;
+    const fullUrl = `bloxswaps.com${locale === 'en' ? '' : `/${locale}`}/trade?ref=${
+      referralCode || t('REFERRAL_LINK.INPUT.PLACEHOLDER')
+    }`;
     try {
       await navigator.clipboard.writeText(fullUrl);
       setIsCopied(true);
@@ -555,8 +557,8 @@ export default function Client({ affiliateCode }: { affiliateCode: string }) {
                     validationError && isEditing
                       ? 'danger'
                       : isCodeValid && isEditing
-                        ? 'success'
-                        : 'default'
+                      ? 'success'
+                      : 'default'
                   }
                   description={
                     <TypewriterText
@@ -564,8 +566,8 @@ export default function Client({ affiliateCode }: { affiliateCode: string }) {
                         hasExistingCode
                           ? t('REFERRAL_LINK.INPUT.DESCRIPTION_LOCKED')
                           : isEditing
-                            ? t('REFERRAL_LINK.INPUT.DESCRIPTION_EDITING')
-                            : t('REFERRAL_LINK.INPUT.DESCRIPTION_CREATE')
+                          ? t('REFERRAL_LINK.INPUT.DESCRIPTION_EDITING')
+                          : t('REFERRAL_LINK.INPUT.DESCRIPTION_CREATE')
                       }
                     />
                   }

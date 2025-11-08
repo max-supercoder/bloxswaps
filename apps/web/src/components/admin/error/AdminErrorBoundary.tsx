@@ -150,7 +150,9 @@ export function withAdminErrorBoundary<P extends object>(
     </AdminErrorBoundary>
   );
 
-  WrappedComponent.displayName = `withAdminErrorBoundary(${Component.displayName || Component.name})`;
+  WrappedComponent.displayName = `withAdminErrorBoundary(${
+    Component.displayName || Component.name
+  })`;
 
   return WrappedComponent;
 }

@@ -207,7 +207,9 @@ export default async function BlogIndexPage({ params }: BlogIndexPageProps) {
                         {featuredPost.image?.url ? (
                           <Link
                             className="block h-full"
-                            href={`/${locale === routing.defaultLocale ? '' : `${locale}/`}blog/${featuredPost.slug}`}
+                            href={`/${locale === routing.defaultLocale ? '' : `${locale}/`}blog/${
+                              featuredPost.slug
+                            }`}
                           >
                             <div className="relative w-full h-full group overflow-hidden">
                               <Image
@@ -217,7 +219,7 @@ export default async function BlogIndexPage({ params }: BlogIndexPageProps) {
                                 sizes="(max-width: 768px) 100vw, 50vw"
                                 src={featuredPost.image.url}
                               />
-                              <div className="absolute inset-0 bg-gradient-to-t from-black to-transparent opacity-60" />
+                              <div className="absolute inset-0 bg-linear-to-t from-black to-transparent opacity-60" />
                             </div>
                           </Link>
                         ) : (
@@ -271,7 +273,7 @@ export default async function BlogIndexPage({ params }: BlogIndexPageProps) {
                           {featuredPost.author?.name && (
                             <p className="flex items-center">
                               {featuredPost.author.profileImage?.url && (
-                                <span className="w-6 h-6 rounded-full overflow-hidden border border-primary-500/30 mr-2 flex-shrink-0">
+                                <span className="w-6 h-6 rounded-full overflow-hidden border border-primary-500/30 mr-2 shrink-0">
                                   <Image
                                     alt={featuredPost.author.name}
                                     className="object-cover w-full h-full"
@@ -291,7 +293,9 @@ export default async function BlogIndexPage({ params }: BlogIndexPageProps) {
 
                         <Link
                           className="block group"
-                          href={`/${locale === routing.defaultLocale ? '' : `${locale}/`}blog/${featuredPost.slug}`}
+                          href={`/${locale === routing.defaultLocale ? '' : `${locale}/`}blog/${
+                            featuredPost.slug
+                          }`}
                         >
                           <h3 className="text-2xl md:text-3xl font-bold mb-4 text-white group-hover:text-primary-400 transition-colors duration-300">
                             {featuredPost.title}
@@ -346,7 +350,9 @@ export default async function BlogIndexPage({ params }: BlogIndexPageProps) {
                         <Link
                           key={post.sys.id}
                           className="block group"
-                          href={`/${locale === routing.defaultLocale ? '' : `${locale}/`}blog/${post.slug}`}
+                          href={`/${locale === routing.defaultLocale ? '' : `${locale}/`}blog/${
+                            post.slug
+                          }`}
                         >
                           <article className="overflow-hidden rounded-xl transition-all duration-300 group-hover:translate-y-[-4px] shadow-lg group-hover:shadow-[0_8px_30px_rgba(234,56,77,0.2)]">
                             {/* Image with content overlay */}
@@ -364,7 +370,7 @@ export default async function BlogIndexPage({ params }: BlogIndexPageProps) {
                               )}
 
                               {/* Gradient overlay */}
-                              <div className="absolute inset-0 bg-gradient-to-t from-black to-transparent opacity-80" />
+                              <div className="absolute inset-0 bg-linear-to-t from-black to-transparent opacity-80" />
 
                               {/* Content overlay */}
                               <div className="absolute inset-0 flex flex-col justify-end p-6 text-center">

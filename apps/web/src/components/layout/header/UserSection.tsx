@@ -194,7 +194,7 @@ export default function UserSection({ user }: { user: AuthUser }) {
                           fallback={
                             !user?.avatar || user.avatar === '' ? (
                               <div className="w-6 h-6 rounded-full bg-[#1A1D26] flex items-center justify-center">
-                                <SiRoblox className="h-4 w-4 text-[#fa4257]" />
+                                <SiRoblox className="h-4 w-4 text-roblox" />
                               </div>
                             ) : (
                               <SiRoblox className="h-4 w-4" />
@@ -219,7 +219,7 @@ export default function UserSection({ user }: { user: AuthUser }) {
                             fallback={
                               !user?.avatar || user.avatar === '' ? (
                                 <div className="w-10 h-10 rounded-full bg-[#1A1D26] flex items-center justify-center">
-                                  <SiRoblox className="h-5 w-5 text-[#fa4257]" />
+                                  <SiRoblox className="h-5 w-5 text-roblox" />
                                 </div>
                               ) : (
                                 <SiRoblox className="h-5 w-5" />
@@ -260,7 +260,7 @@ export default function UserSection({ user }: { user: AuthUser }) {
 
                           {/* Logout option */}
                           <Button
-                            className="flex items-center justify-start gap-2 text-[#fa4257] hover:text-[#fa4257]/80 text-xs py-1.5 transition-colors hover:bg-white/5 w-full"
+                            className="flex items-center justify-start gap-2 text-roblox hover:text-roblox/80 text-xs py-1.5 transition-colors hover:bg-white/5 w-full"
                             onPress={handleLogout}
                           >
                             <LogOut className="h-3.5 w-3.5" />

@@ -5,4 +5,4 @@ export const showLogger = isLocal
   ? true
   : // eslint-disable-next-line @typescript-eslint/ban-ts-comment
     // @ts-ignore
-    (process.env.NEXT_PUBLIC_SHOW_LOGGER === 'true' ?? false);
+    process.env.NEXT_PUBLIC_SHOW_LOGGER === 'true' ?? false;

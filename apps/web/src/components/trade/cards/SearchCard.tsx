@@ -276,7 +276,7 @@ function SearchCard({ isRight, tabs, activeTab, onTabChange }: Props) {
           </Button>
           <Button
             aria-label="sort"
-            className="max-w-[12rem] min-w-[36px] h-full w-[7rem] px-1 rounded-none flex justify-between items-center gap-2 flex-shrink-0"
+            className="max-w-48 min-w-[36px] h-full w-28 px-1 rounded-none flex justify-between items-center gap-2 shrink-0"
             endContent={<ChevronDown className="block" size={15} />}
             startContent={<SelectedIcon size={15} />}
             onPress={onOpenSort}
@@ -308,7 +308,7 @@ function SearchCard({ isRight, tabs, activeTab, onTabChange }: Props) {
                   shouldBlockScroll={false}
                 >
                   <DropdownTrigger>
-                    <Button className="max-w-[12rem] min-w-[36px] min-[1476px]:min-w-[140px] h-full w-fit p-2 bg-gray-900 rounded-none items-center gap-2">
+                    <Button className="max-w-48 min-w-[36px] min-[1476px]:min-w-[140px] h-full w-fit p-2 bg-gray-900 rounded-none items-center gap-2">
                       <EyeIcon className="" size={15} />
                       <p>{tabs[activeTab]}</p>
                       <ChevronDown className="block" size={15} />
@@ -335,7 +335,7 @@ function SearchCard({ isRight, tabs, activeTab, onTabChange }: Props) {
               </div>
 
               <Button
-                className="h-full min-w-fit flex min-[912px]:hidden flex-shrink-0 px-1"
+                className="h-full min-w-fit flex min-[912px]:hidden shrink-0 px-1"
                 onPress={onOpenView}
               >
                 <EyeIcon size={15} />
@@ -358,7 +358,7 @@ function SearchCard({ isRight, tabs, activeTab, onTabChange }: Props) {
             <DropdownTrigger>
               <Button
                 aria-label="sort"
-                className="max-w-[12rem] min-w-[36px] min-[1476px]:min-w-[140px] h-full w-fit p-2 bg-gray-900 rounded-none items-center gap-2"
+                className="max-w-48 min-w-[36px] min-[1476px]:min-w-[140px] h-full w-fit p-2 bg-gray-900 rounded-none items-center gap-2"
                 endContent={
                   <ChevronDown className="min-[1476px]:block hidden" height={15} width={15} />
                 }

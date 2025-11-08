@@ -12,9 +12,9 @@ export default async function Footer() {
   const currentYear = new Date().getFullYear();
 
   return (
-    <footer className="relative border-t border-accent/20 bg-gradient-to-b from-dark to-black">
+    <footer className="relative border-t border-accent/20 bg-linear-to-b from-dark to-black">
       {/* Top decorative gradient line */}
-      <div className="absolute inset-x-0 top-0 h-[1px] bg-gradient-to-r from-transparent via-accent/50 to-transparent" />
+      <div className="absolute inset-x-0 top-0 h-px bg-linear-to-r from-transparent via-accent/50 to-transparent" />
 
       <div className="text-white/80 relative w-full">
         <div className="flex w-full items-center justify-center h-max flex-col max-w-[1400px] mx-auto px-6">

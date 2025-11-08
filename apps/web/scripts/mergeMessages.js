@@ -174,7 +174,9 @@ async function translateWithDeepL(text, targetLang, retryCount = 0) {
 
     if (isRetryable && retryCount < RETRY_CONFIG.maxRetries) {
       console.warn(
-        `⚠️  DeepL API error (attempt ${retryCount + 1}/${RETRY_CONFIG.maxRetries + 1}): ${err.message}`
+        `⚠️  DeepL API error (attempt ${retryCount + 1}/${RETRY_CONFIG.maxRetries + 1}): ${
+          err.message
+        }`
       );
       console.log(`🔄 Retrying in ${delay}ms...`);
       return translateWithDeepL(text, targetLang, retryCount + 1);

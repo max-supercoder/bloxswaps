@@ -31,8 +31,8 @@ const TooltipContent = ({
   const netValueColor = netTradeValue.isPositive()
     ? 'text-green-400'
     : netTradeValue.isNegative()
-      ? 'text-red-400'
-      : 'text-gray-400';
+    ? 'text-red-400'
+    : 'text-gray-400';
 
   return (
     <div className="flex flex-col gap-1.5 p-2 text-xs text-white rounded shadow-lg w-60">

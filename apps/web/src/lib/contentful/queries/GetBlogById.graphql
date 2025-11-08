@@ -16,4 +16,4 @@ query GetBlogById($id: String!) {
       }
     }
   }
-}   
+}

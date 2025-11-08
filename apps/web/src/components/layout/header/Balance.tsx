@@ -7,7 +7,7 @@ export default function Balance({ balance }: { balance: number }) {
       <AnimatedNumber
         scaleUpOnChange
         showChangeIndicator
-        className="flex gap-2 !text-white text-xs font-semibold"
+        className="flex gap-2 text-white! text-xs font-semibold"
         indicatorDirection="down"
         prefix={<CoinIcon />}
         value={balance}
