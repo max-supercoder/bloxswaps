@@ -5,7 +5,9 @@ import path from 'path';
 import { fileURLToPath } from 'url';
 import env from './env.mjs';
 
+// Explicitly point next-intl to the request config to ensure resolution in monorepos/Turbopack
 const withNextIntl = createNextIntlPlugin({
+  requestConfig: './src/i18n/request.ts',
   // Generate a messages.d.ts from your base locale for rich IntelliSense
   experimental: {
     createMessagesDeclaration: ['./messages/en.json'],
@@ -49,9 +51,11 @@ const composedConfig = withPlugins(
     },
 
     pageExtensions: ['js', 'jsx', 'mdx', 'ts', 'tsx'],
+    // Align Turbopack with next-intl's virtual module resolution
     turbopack: {
       resolveAlias: {
         '@': path.resolve(__dirname, '.'),
+        'next-intl/config': './src/i18n/request.ts',
       },
       resolveExtensions: ['.ts', '.tsx', '.mts', '.js', '.jsx', '.mjs', '.cjs'],
       root: path.resolve(__dirname, '../..'), // adjust root to monorepo root
@@ -66,8 +70,8 @@ const composedConfig = withPlugins(
       ];
     },
     async headers() {
-      const isProd = process.env.VERCEL_ENV
-        ? process.env.VERCEL_ENV === 'production'
+      const isProd = env.VERCEL_ENV
+        ? env.VERCEL_ENV === 'production'
         : env.NODE_ENV === 'production';
 
       // If you prefer to only set these in prod:
