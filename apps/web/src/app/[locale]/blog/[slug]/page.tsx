@@ -18,9 +18,6 @@ import Link from 'next/link';
 
 export const revalidate = 3600;
 
-// Force static generation
-export const dynamic = 'force-static';
-
 interface BlogPostPageProps {
   params: Promise<{ slug: string; locale: Locale }>;
 }

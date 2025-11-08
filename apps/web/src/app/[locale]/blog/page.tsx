@@ -73,9 +73,6 @@ export function generateStaticParams() {
 
 export const revalidate = 3600;
 
-// Force static generation
-export const dynamic = 'force-static';
-
 async function getAllBlogPosts(locale: string, preview = false) {
   const client = getContentfulClient({ preview });
   try {
