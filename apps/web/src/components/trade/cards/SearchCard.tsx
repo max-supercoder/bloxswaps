@@ -44,14 +44,14 @@ const SearchInput = ({ searchText, handleSearchChange }: SearchInputProps) => {
   const t = useTranslations();
   return (
     <Input
-      className="!border-transparent !focus:border-transparent !focus:ring-0"
       classNames={{
-        base: 'h-full w-full max-h-full bg-[#111827] rounded-l-md rounded-r-none justify-start items-center gap-2.5 flex overflow-visible',
+        base: 'h-full w-full max-h-full bg-[#111827] rounded-l-md rounded-r-none justify-start items-center gap-2.5 flex',
         mainWrapper: 'h-full w-full',
+        innerWrapper: 'max-h-[40px]',
         inputWrapper:
-          'h-full w-full rounded-md p-0 data-[focus]:ring-1 data-[focus]:ring-[#ea384d]/50 ring-offset-2 ring-offset-[#111827]',
+          'h-full w-full rounded-l-md rounded-r-none p-0 data-[focus]:ring-1 data-[focus]:ring-[#ea384d]/30',
         input:
-          'h-full text-[11px] placeholder:text-[11px] px-1 placeholder:leading-3 leading-3 !outline-none! border-transparent !focus:border-transparent !focus:ring-0 !border-0 placeholder:text-white',
+          'h-full text-[11px] placeholder:text-[11px] px-1 placeholder:leading-3 leading-3 placeholder:text-white',
       }}
       endContent={
         searchText && (

@@ -55,13 +55,12 @@ export default function SearchModal({
         <Input
           ref={inputRef}
           autoFocus
-          className="!border-transparent !focus:border-transparent !focus:ring-0 bg-dark"
           classNames={{
             base: 'h-full w-full max-h-full rounded-t-md justify-start items-center gap-2.5 flex overflow-hidden',
             mainWrapper: 'h-full w-full',
             inputWrapper: 'min-h-full h-12 w-full rounded-md p-0',
             input:
-              'h-full text-[11px] placeholder:text-[12px] px-1 placeholder:leading-4 leading-4 !outline-none! border-transparent !focus:border-transparent !focus:ring-0 !border-0 placeholder:text-white',
+              'h-full text-[11px] placeholder:text-[12px] px-1 placeholder:leading-4 leading-4 placeholder:text-white !outline-none',
           }}
           placeholder={t('PAGES.TRADE.SEARCH_CARD.PLACEHOLDER')}
           startContent={

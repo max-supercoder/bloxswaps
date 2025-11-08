@@ -48,7 +48,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   return (
     <html
       suppressHydrationWarning
-      className={cn(rubik.variable, 'font-sans', 'subpixel-antialiased')}
+      className={cn(rubik.variable, 'font-sans', 'subpixel-antialiased', 'dark')}
       dir="ltr"
       lang={locale}
     >
