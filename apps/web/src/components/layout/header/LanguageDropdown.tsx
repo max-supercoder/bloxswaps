@@ -78,7 +78,11 @@ export default function LanguageDropdown() {
     return (
       <Button
         aria-label="Select language"
-        className={`w-fit flex p-[11px] ${isEnglishOnly ? 'bg-grad-1/50 opacity-70' : 'bg-grad-1'} shadow-custom-light rounded-md ${isEnglishOnly ? 'cursor-not-allowed' : 'cursor-pointer'} items-center justify-center`}
+        className={`w-fit flex p-[11px] ${
+          isEnglishOnly ? 'bg-grad-1/50 opacity-70' : 'bg-grad-1'
+        } shadow-custom-light rounded-md ${
+          isEnglishOnly ? 'cursor-not-allowed' : 'cursor-pointer'
+        } items-center justify-center`}
         disabled={isEnglishOnly}
       >
         <Image

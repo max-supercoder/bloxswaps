@@ -194,7 +194,7 @@ export default function UserSection({ user }: { user: AuthUser }) {
                           fallback={
                             !user?.avatar || user.avatar === '' ? (
                               <div className="w-6 h-6 rounded-full bg-[#1A1D26] flex items-center justify-center">
-                                <SiRoblox className="h-4 w-4 text-[#fa4257]" />
+                                <SiRoblox className="h-4 w-4 text-roblox" />
                               </div>
                             ) : (
                               <SiRoblox className="h-4 w-4" />
@@ -210,7 +210,7 @@ export default function UserSection({ user }: { user: AuthUser }) {
                         <ChevronDown className="h-4 w-4 ml-1" />
                       </motion.div>
                     </PopoverTrigger>
-                    <PopoverContent>
+                    <PopoverContent className="bg-[#1A1D26]/40 backdrop-blur-sm">
                       <div className="flex flex-col items-center relative z-10 p-1 w-full">
                         <div className="flex items-center justify-start gap-3 pb-2 w-full">
                           <Avatar
@@ -219,7 +219,7 @@ export default function UserSection({ user }: { user: AuthUser }) {
                             fallback={
                               !user?.avatar || user.avatar === '' ? (
                                 <div className="w-10 h-10 rounded-full bg-[#1A1D26] flex items-center justify-center">
-                                  <SiRoblox className="h-5 w-5 text-[#fa4257]" />
+                                  <SiRoblox className="h-5 w-5 text-roblox" />
                                 </div>
                               ) : (
                                 <SiRoblox className="h-5 w-5" />
@@ -240,7 +240,7 @@ export default function UserSection({ user }: { user: AuthUser }) {
                         <div className="flex flex-col gap-1 mt-1">
                           {/* Profile option */}
                           <Button
-                            className="flex items-center justify-start gap-2 text-slate-300 hover:text-white text-xs py-1.5 transition-colors hover:bg-gray-800 w-full"
+                            className="flex items-center justify-start gap-2 text-slate-300 hover:text-white text-xs py-1.5 transition-colors hover:bg-white/5 w-full"
                             onPress={openRobloxProfile}
                           >
                             <User className="h-3.5 w-3.5" />
@@ -250,7 +250,7 @@ export default function UserSection({ user }: { user: AuthUser }) {
                           {user?.roles.includes('ADMIN') && (
                             <Button
                               as="a"
-                              className="flex items-center justify-start gap-2 text-amber-400 hover:text-amber-300 text-xs py-1.5 transition-colors hover:bg-gray-800 w-full"
+                              className="flex items-center justify-start gap-2 text-amber-400 hover:text-amber-300 text-xs py-1.5 transition-colors hover:bg-white/5 w-full"
                               href="/admin"
                             >
                               <Shield className="h-3.5 w-3.5" />
@@ -260,7 +260,7 @@ export default function UserSection({ user }: { user: AuthUser }) {
 
                           {/* Logout option */}
                           <Button
-                            className="flex items-center justify-start gap-2 text-[#fa4257] hover:text-[#fa4257]/80 text-xs py-1.5 transition-colors hover:bg-gray-800 w-full"
+                            className="flex items-center justify-start gap-2 text-roblox hover:text-roblox/80 text-xs py-1.5 transition-colors hover:bg-white/5 w-full"
                             onPress={handleLogout}
                           >
                             <LogOut className="h-3.5 w-3.5" />

@@ -1,647 +1,647 @@
 {
-    "COMMON": {
-        "MENU": "Menu",
-        "YES": "Yes",
-        "NO": "No",
-        "CONFIRM": "Confirm",
-        "CLOSE": "Close",
-        "NAVIGATION": "Navigation",
-        "RETURN_TO_HOME": "Return to Home",
-        "SIGN_IN_VIA_ROBLOX": "Sign In via Roblox",
-        "ITEM": "{count, plural, =0 {No items} one {1 item} other {# items}}",
-        "KEEP": "Keep",
-        "NEXT": "Next",
-        "RESET": "Reset",
-        "CANCEL": "Cancel",
-        "HOW_IT_WORKS": "How it works",
-        "CLICK": "Click",
-        "ENGLISH_ONLY_TOOLTIP": "This page is only available in English",
-        "LOADING": "Loading",
-        "SUCCESS": "Success",
-        "ERROR": "Error",
-        "FAILED": "Failed",
-        "NO_ITEMS_SELECTED": "No items selected",
-        "ERROR_ENCOUNTERED": "Error Encountered",
-        "UNKNOWN_ERROR": "Unknown error",
-        "OOPS_SOMETHING_WENT_WRONG": "Oops! Something went wrong",
-        "WE_ENCOUNTERED_UNEXPECTED_ERROR": "We encountered an unexpected error while trying to process your request.",
-        "RECENT_TRADES_LOADED": "Recent trades loaded",
-        "FAILED_TO_FETCH_RECENT_TRADES": "Failed to fetch recent trades",
-        "BOT_RESTART_INITIATED": "Bot restart initiated",
-        "FAILED_TO_RESTART_BOT": "Failed to restart bot",
-        "GIVEN_ITEMS": "Given Items",
-        "RECEIVED_ITEMS": "Received Items",
-        "TRADE": "Trade",
-        "TRADES": "Trades",
-        "USERS": "Users",
-        "SYSTEM": "System",
-        "VIEW_TRADE": "View Trade",
-        "JOIN_TRADE": "Join Trade",
-        "CANCEL_TRADE": "Cancel Trade",
-        "START_TRADE": "Start Trade",
-        "BREADCRUMBS": {
-            "HOME": "Home"
-        },
-        "PAGINATION": {
-            "ROWS_PER_PAGE": "Rows per page",
-            "ROWS_LABEL": "{count} rows",
-            "SHOWING_RANGE": "Showing {start}\u2013{end} of {total} items"
-        }
+  "COMMON": {
+    "MENU": "Menu",
+    "YES": "Yes",
+    "NO": "No",
+    "CONFIRM": "Confirm",
+    "CLOSE": "Close",
+    "NAVIGATION": "Navigation",
+    "RETURN_TO_HOME": "Return to Home",
+    "SIGN_IN_VIA_ROBLOX": "Sign In via Roblox",
+    "ITEM": "{count, plural, =0 {No items} one {1 item} other {# items}}",
+    "KEEP": "Keep",
+    "NEXT": "Next",
+    "RESET": "Reset",
+    "CANCEL": "Cancel",
+    "HOW_IT_WORKS": "How it works",
+    "CLICK": "Click",
+    "ENGLISH_ONLY_TOOLTIP": "This page is only available in English",
+    "LOADING": "Loading",
+    "SUCCESS": "Success",
+    "ERROR": "Error",
+    "FAILED": "Failed",
+    "NO_ITEMS_SELECTED": "No items selected",
+    "ERROR_ENCOUNTERED": "Error Encountered",
+    "UNKNOWN_ERROR": "Unknown error",
+    "OOPS_SOMETHING_WENT_WRONG": "Oops! Something went wrong",
+    "WE_ENCOUNTERED_UNEXPECTED_ERROR": "We encountered an unexpected error while trying to process your request.",
+    "RECENT_TRADES_LOADED": "Recent trades loaded",
+    "FAILED_TO_FETCH_RECENT_TRADES": "Failed to fetch recent trades",
+    "BOT_RESTART_INITIATED": "Bot restart initiated",
+    "FAILED_TO_RESTART_BOT": "Failed to restart bot",
+    "GIVEN_ITEMS": "Given Items",
+    "RECEIVED_ITEMS": "Received Items",
+    "TRADE": "Trade",
+    "TRADES": "Trades",
+    "USERS": "Users",
+    "SYSTEM": "System",
+    "VIEW_TRADE": "View Trade",
+    "JOIN_TRADE": "Join Trade",
+    "CANCEL_TRADE": "Cancel Trade",
+    "START_TRADE": "Start Trade",
+    "BREADCRUMBS": {
+      "HOME": "Home"
     },
-    "LOGIN_MODAL": {
-        "TITLE": "Login with Roblox",
-        "ENTER_USERNAME": "Enter your Roblox username to continue",
-        "ROBLOX_USERNAME": "Roblox Username",
-        "USERNAME_PLACEHOLDER": "Enter your username",
-        "PRESS_ENTER_TO_CONTINUE": "Press Enter to continue",
-        "IS_THIS_YOUR_ACCOUNT": "Is this your Roblox account?",
-        "VIEW_ROBLOX_PROFILE": "View Roblox Profile",
-        "CONFIRM_ACCOUNT_MESSAGE": "Click \"Yes, it's me\" to continue or \"No, try again\" to enter a different username.",
-        "PRESS_ENTER_TO_CONFIRM": "Press Enter to confirm",
-        "VERIFICATION_INSTRUCTIONS": "To verify your account, please add the following passphrase to your Roblox profile:",
-        "COPY_PASSPHRASE": "Copy passphrase",
-        "GET_NEW_PASSPHRASE": "Get new passphrase",
-        "INSTRUCTIONS": "Instructions:",
-        "STEP_1": "Copy the passphrase above",
-        "STEP_2": "Go to your Roblox profile",
-        "STEP_3": "Paste it in your About section",
-        "STEP_4": "Click verify below when complete",
-        "OPEN_ROBLOX_PROFILE": "Open Roblox Profile",
-        "PRESS_ENTER_TO_VERIFY": "Press Enter to verify once complete",
-        "CONTINUE": "Continue",
-        "YES_ITS_ME": "Yes, it's me",
-        "NO_TRY_AGAIN": "No, try again",
-        "VERIFY": "Verify",
-        "BACK": "Back",
-        "INVALID_USERNAME_ERROR": "Invalid Roblox username or user not found. Please check and try again.",
-        "FETCH_PROFILE_ERROR": "An error occurred while fetching your Roblox profile. Please try again.",
-        "USER_NOT_FOUND_ERROR": "Roblox user not found or API error.",
-        "FETCH_IDENTITY_ERROR": "Failed to fetch Roblox identity (Error {status}). Please try again.",
-        "CONNECTION_ERROR": "An error occurred while fetching Roblox identity. Check your connection."
+    "PAGINATION": {
+      "ROWS_PER_PAGE": "Rows per page",
+      "ROWS_LABEL": "{count} rows",
+      "SHOWING_RANGE": "Showing {start}\u2013{end} of {total} items"
+    }
+  },
+  "LOGIN_MODAL": {
+    "TITLE": "Login with Roblox",
+    "ENTER_USERNAME": "Enter your Roblox username to continue",
+    "ROBLOX_USERNAME": "Roblox Username",
+    "USERNAME_PLACEHOLDER": "Enter your username",
+    "PRESS_ENTER_TO_CONTINUE": "Press Enter to continue",
+    "IS_THIS_YOUR_ACCOUNT": "Is this your Roblox account?",
+    "VIEW_ROBLOX_PROFILE": "View Roblox Profile",
+    "CONFIRM_ACCOUNT_MESSAGE": "Click \"Yes, it's me\" to continue or \"No, try again\" to enter a different username.",
+    "PRESS_ENTER_TO_CONFIRM": "Press Enter to confirm",
+    "VERIFICATION_INSTRUCTIONS": "To verify your account, please add the following passphrase to your Roblox profile:",
+    "COPY_PASSPHRASE": "Copy passphrase",
+    "GET_NEW_PASSPHRASE": "Get new passphrase",
+    "INSTRUCTIONS": "Instructions:",
+    "STEP_1": "Copy the passphrase above",
+    "STEP_2": "Go to your Roblox profile",
+    "STEP_3": "Paste it in your About section",
+    "STEP_4": "Click verify below when complete",
+    "OPEN_ROBLOX_PROFILE": "Open Roblox Profile",
+    "PRESS_ENTER_TO_VERIFY": "Press Enter to verify once complete",
+    "CONTINUE": "Continue",
+    "YES_ITS_ME": "Yes, it's me",
+    "NO_TRY_AGAIN": "No, try again",
+    "VERIFY": "Verify",
+    "BACK": "Back",
+    "INVALID_USERNAME_ERROR": "Invalid Roblox username or user not found. Please check and try again.",
+    "FETCH_PROFILE_ERROR": "An error occurred while fetching your Roblox profile. Please try again.",
+    "USER_NOT_FOUND_ERROR": "Roblox user not found or API error.",
+    "FETCH_IDENTITY_ERROR": "Failed to fetch Roblox identity (Error {status}). Please try again.",
+    "CONNECTION_ERROR": "An error occurred while fetching Roblox identity. Check your connection."
+  },
+  "NAV": {
+    "FAQ": "FAQ",
+    "FREE_GODLY": "Free Godly"
+  },
+  "PAGES": {
+    "SEO": {
+      "DEFAULT": {
+        "TITLE": "BloxSwaps - Instant MM2 Trading Bot – Trade Murder Mystery 2 Items",
+        "DESC": "Trade MM2 weapons instantly with our 24/7 automated bot. Fast, secure, and hassle-free Murder Mystery 2 trading.",
+        "KEYWORDS": "MM2 trading, Murder Mystery 2, item trading, BloxSwaps, MM2 items, trade bot, MM2 weapons, godly, chroma, ancient, vintage",
+        "SITE_NAME": "BloxSwaps",
+        "OG_IMAGE_ALT_SUFFIX": "Main Image"
+      }
     },
-    "NAV": {
-        "FAQ": "FAQ",
-        "FREE_GODLY": "Free Godly"
-    },
-    "PAGES": {
-        "SEO": {
-            "DEFAULT": {
-                "TITLE": "BloxSwaps - Instant MM2 Trading Bot – Trade Murder Mystery 2 Items",
-                "DESC": "Trade MM2 weapons instantly with our 24/7 automated bot. Fast, secure, and hassle-free Murder Mystery 2 trading.",
-                "KEYWORDS": "MM2 trading, Murder Mystery 2, item trading, BloxSwaps, MM2 items, trade bot, MM2 weapons, godly, chroma, ancient, vintage",
-                "SITE_NAME": "BloxSwaps",
-                "OG_IMAGE_ALT_SUFFIX": "Main Image"
-            }
-        },
-        "TRADE": {
-            "COMMON": {
-                "YOUR_OFFER": "Your Offer",
-                "YOU_RECEIVE": "You Receive",
-                "YOU_PROVIDE": "You Provide",
-                "SEND": "Send",
-                "RECEIVE": "Receive",
-                "MY_SKINS": "My Skins",
-                "ALL_SKINS": "All Skins",
-                "RESET_FILTERS": "Reset Filters",
-                "REMOVE": "Remove",
-                "CART": "Cart",
-                "IMPORT_INVENTORY": "Import<br></br>Inventory",
-                "OVERSTOCK": "Overstock",
-                "CLEAR_CART": "Clear Cart",
-                "NET_ITEMS_VALUE": "{abbreviated, select, true {Net:} other {Net Items Value}}",
-                "IN_CART": "In Cart",
-                "JOIN_LOBBY": "Join Lobby"
-            },
-            "ERRORS": {
-                "TRADE_LOADING_ERROR": "Trade Loading Error",
-                "TRADE_LOADING_ERROR_MESSAGE": "An error occurred while loading the trade page."
-            },
-            "CREATE": {
-                "SUCCESS": {
-                    "TITLE": "Trade Created",
-                    "DESCRIPTION": "Your trade has been created successfully. You can now view it in the trade history."
-                },
-                "ERROR": {
-                    "TITLE": "Trade Creation Error",
-                    "GENERIC": {
-                        "TITLE": "Trade Creation Error",
-                        "DESCRIPTION": "An error occurred while creating the trade. Please try again."
-                    }
-                }
-            },
-            "SEARCH_CARD": {
-                "PLACEHOLDER": "Search for your items...",
-                "SORT": {
-                    "PRICE_HIGH": "Price: High \u2192 Low",
-                    "PRICE_LOW": "Price: Low \u2192 High",
-                    "NAME_ASC": "Name: A \u2192 Z",
-                    "NAME_DESC": "Name: Z \u2192 A",
-                    "STOCK_HIGH": "Stock: High \u2192 Low",
-                    "STOCK_LOW": "Stock: Low \u2192 High"
-                }
-            },
-            "CANCEL": {
-                "TITLE": "Cancel Trade",
-                "CONFIRM_CANCELLATION": {
-                    "TITLE": "Confirm Cancellation",
-                    "DESCRIPTION": "Are you sure you want to cancel your trade?"
-                },
-                "SUCCESS": {
-                    "TITLE": "Trade Cancelled",
-                    "DESCRIPTION": "Your trade has been cancelled successfully. You can now view it in the trade history."
-                },
-                "ERROR": {
-                    "TITLE": "Trade Cancellation Error",
-                    "GENERIC": {
-                        "TITLE": "Trade Cancellation Error",
-                        "DESCRIPTION": "An error occurred while cancelling the trade. Please try again."
-                    }
-                }
-            },
-            "TRADE_GRID": {
-                "ACTIVE_TRADE_IN_PROGRESS": "Active Trade in Progress",
-                "ACTIVE_TRADE_IN_PROGRESS_DESCRIPTION": "Please finish your current trade before starting a new one.",
-                "NO_ITEMS_FOUND": "No Items Found",
-                "TRY_ADJUSTING_FILTERS": "Try adjusting your filters or search criteria."
-            },
-            "FILTERS": {
-                "FILTER_RECEIVE_ITEMS": "Filter Receive Items",
-                "FILTER_SEND_ITEMS": "Filter Send Items",
-                "TITLE": "Filter Items",
-                "PRICE_SELECTOR": {
-                    "TITLE": "Price Selector",
-                    "DESCRIPTION": "Select the price range you want to trade for."
-                }
-            },
-            "SEND_TRADE": {
-                "LOGIN_VIEW": {
-                    "TITLE": "Trade Your MM2 Weapons Instantly",
-                    "SUBTITLE": "Login to view your MM2 inventory. Select weapons that you want to trade for your dream MM2 items. Choose from thousands of items to receive instantly from our bots inventory."
-                },
-                "TITLE": "Your Offer",
-                "SUBTITLE": "Add the items you want to trade from your inventory.",
-                "BODY": "Browse your items on the left to start building your offer.",
-                "MOBILE_EMPTY_STATE": "Add some items to your offer to start trading!"
-            },
-            "RECEIVE_TRADE": {
-                "TITLE": "You Receive",
-                "SUBTITLE": "Choose the items you want to receive from our inventory.",
-                "BODY": "Pick your dream MM2 items from the right to complete the trade.",
-                "MOBILE_EMPTY_STATE": "Choose the items you want to receive from us!"
-            },
-            "TRADE_CALCULATIONS": {
-                "BALANCE_AFTER": "Balance After",
-                "DEPOSIT_NEEDED": "Deposit Needed",
-                "CURRENT_BALANCE": "Current Balance",
-                "AFTER_TRADE": "After Trade",
-                "ADDITIONAL_COINS_NEEDED": "Additional Coins Needed",
-                "YOUR_OFFER": "Your Offer",
-                "YOU_RECEIVE": "You Receive"
-            },
-            "CART_LIMIT_MODAL": {
-                "TITLE": "Cart limit reached",
-                "DESCRIPTION": "You can only keep four items in {sideLabel}. Choose one to replace or cancel the new selection.",
-                "INCOMING_ITEM_LABEL": "Incoming item",
-                "REPLACE_PROMPT": "Replace an existing item",
-                "REPLACE_BUTTON": "Replace item"
-            },
-            "CART_MODAL": {
-                "NO_ITEMS_SELECTED_MESSAGE": "Add some items to your offer to start trading!",
-                "CHOOSE_ITEMS_MESSAGE": "Choose the items you want to receive from us!"
-            },
-            "ADMIN": {
-                "GIVEN_ITEMS": "Given Items",
-                "RECEIVED_ITEMS": "Received Items"
-            },
-            "INVENTORY_REQUEST": {
-                "TITLE": "Inventory Request",
-                "STEP_1": {
-                    "TITLE": "Step 1: Find & Join Our Bot",
-                    "BODY": "First, you need to find and join our bot in Murder Mystery 2. This is the bot that will scan your inventory and send you the items you want.",
-                    "TRADING_BOT_NAME": "Trading Bot",
-                    "TRADING_BOT_DESCRIPTION": "Use the button below for a direct link, or find the bot via its profile and join manually.",
-                    "TRADING_BOT_LINK": "Join Private Lobby"
-                },
-                "STEP_2": {
-                    "TITLE": "Step 2: Automatic Scan & Return",
-                    "BODY": "Once you've joined, the bot automatically scans your inventory and disconnects you (no trade needed). Return here afterwards.",
-                    "BODY_2": "Your inventory should load automatically. If not, click refresh.",
-                    "REFRESH_INVENTORY": "Refresh Inventory"
-                },
-                "STEP_3": {
-                    "TITLE": "Step 3: Receive Your Items",
-                    "BODY": "Once the bot has scanned your inventory, you will receive the items you want."
-                }
-            },
-            "JOIN_TRADE_LOBBY": {
-                "RECOMMENDED_FOR_13_PLUS_PLAYERS": "Recommended for 13+ Players",
-                "JOIN_VIA_PROFILE_OR_PRIVATE_SERVERS": "Join via the profile or private servers",
-                "ADD_BOT_TO_FRIENDS": "Add {botName} Bot to Friends",
-                "JOIN_PRIVATE_LOBBY": "Join Private Lobby",
-                "TRY_ANOTHER_VERSION": "Try another version",
-                "I_VE_SENT_FRIEND_REQUEST": "I've sent Friend Request",
-                "ENSURE_YOU_ARE_TRADING_WITH_OUR_BOTS": "Ensure you are trading with our bots",
-                "JOIN_OR_ADD": {
-                    "LIST": {
-                        "1": "Send Friend Request",
-                        "2": "Return to this page and click \"{friendRequest}\""
-                    }
-                },
-                "MOBILE_TRADE_BOTTOM_NAV": {
-                    "CANCEL_TRADE_LOADING": "Cancelling..."
-                },
-                "TITLE": "Send Items",
-                "DESCRIPTION": "We suggest 2 options to deposit. If one option doesn't work, try another one"
-            },
-            "VIEW_TRADE": {
-                "TITLE": "Trade Overview",
-                "NO_ITEMS_SELECTED": "No items selected",
-                "CLICK_ON_SECTION_TO_VIEW_ALL_ITEMS": "Click on a section to view all items",
-                "QTY": "Qty",
-                "ITEM_ALT": "Item",
-                "UNNAMED_ITEM": "Unnamed Item"
-            },
-            "DEFAULT": {
-                "TITLE": "BloxSwaps - Instant MM2 Trading Bot – Trade Murder Mystery 2 Items",
-                "DESC": "Trade MM2 weapons instantly with our 24/7 automated bot. Fast, secure, and hassle-free Murder Mystery 2 trading.",
-                "KEYWORDS": "MM2 trading, Murder Mystery 2, item trading, BloxSwaps, MM2 items, trade bot, MM2 weapons, godly, chroma, ancient, vintage",
-                "SITE_NAME": "BloxSwaps",
-                "OG_IMAGE_ALT_SUFFIX": "Main Image"
-            }
-        },
-        "FAQ": {
-            "TITLE": "Frequently Asked Questions",
-            "META_TITLE": "BloxSwaps - Frequently Asked Questions",
-            "META_DESCRIPTION": "Find answers to all your questions about BloxSwaps - the ultimate Murder Mystery 2 trading platform",
-            "META_KEYWORDS": "MM2 trading, Murder Mystery 2 items, BloxSwaps FAQ, MM2 Godlys, MM2 Chromas, secure MM2 trading, instant MM2 trades",
-            "QUESTIONS": {
-                "Q1": "What Is BloxSwaps?",
-                "A1": "Bloxswaps is the ultimate <b> Murder Mystery 2 (MM2)</b> trading platform. If you're looking for a fast, secure, and hassle-free way to trade your MM2 items for others you prefer, BloxSwaps has got you covered. Trade your unwanted knives, and guns, with ease and upgrade them to your dream <b>godly</b> while staying safe from scams. Let's dive into what makes BloxSwaps the top choice for the <b>MM2</b> community. <br/> BloxSwaps is a platform where <b>Murder Mystery 2</b> players can instantly swap their in-game items for others they desire. Whether you're hunting for a Godly knife or want to trade off a rare gun, BloxSwaps provides a seamless and secure solution for your trading needs. Our platform is tailored to <b>MM2</b>, ensuring quick trades with complete transparency and security.",
-                "Q2": "How to Trade in Murder Mystery 2",
-                "A2": "Trading in Murder Mystery 2 is one of the key ways to collect rare and valuable items. To trade with other players: <br/> <ol type=\"1\"> <li>Open the MM2 game on Roblox.</li> <li>Find a player you want to trade with.</li> <li>Click on their profile and select the trade option.</li> <li>Both players can offer items, and once agreed, the trade is completed.</li></ol> <br/>While trading in MM2 can be exciting, finding trustworthy players and good deals isn't always easy. That's where <b>BloxSwaps</b> comes in!",
-                "Q3": "How to Use BloxSwaps?",
-                "A3": "Using BloxSwaps is simple, fast, and efficient. Here's a step-by-step guide to get started: <ol type='1'><li><b>Log in:</b> Start by logging you can do this via Roblox / Google or by creating your own account!</li> <li><b>Select Your Items:</b> Choose the items from your inventory that you'd like to trade on the \"Your Offer\" Section.</li> <li><b>Browse Our Inventory:</b> Browse through the \"You Receive\" section which displays Bloxswaps vast inventory with every item available we will be certain to have the items you desire!</li> <li><b>Instant Swap:</b> Once you find the perfect trade, confirm the swap, Add the bot as a friend, join the lobby, and Instantly complete the trade.</li></ol><br/>It's that easy! No more endless waiting or searching for trustworthy trading partners.",
-                "Q4": "Is BloxSwaps Legit?",
-                "A4": "Yes, BloxSwaps is 100% legitimate and trusted by thousands of MM2 players. Our secure system ensures that every trade is fair, and that all parties receive their items instantly. We prioritize the safety of your items and accounts, making sure all trades are done without risk. <br/> At BloxSwaps, we also enforce anti-scam measures, ensuring that every transaction is transparent. With our platform, you can trade confidently knowing that your items are in safe hands.",
-                "Q5": "What items can I trade on BloxSwaps?",
-                "A5": "BloxSwaps specializes in Murder Mystery 2 (MM2) items. You can trade a wide variety of MM2 items including Godlys, Chromas, Ancients, Vintages, and more. Our platform maintains a comprehensive inventory of rare and in-demand items, making it easy to find exactly what you're looking for.",
-                "Q6": "How does BloxSwaps ensure trade security?",
-                "A6": "BloxSwaps implements multiple layers of security to ensure safe trades. Our system uses secure authentication methods, transparent transaction processes, and real-time verification. Every trade is monitored to prevent fraud, and our trading system is designed to execute trades only when both parties fulfill their part of the agreement.",
-                "Q7": "What happens if a trade fails?",
-                "A7": "In the rare event that a trade fails due to technical issues, BloxSwaps ensures you won't lose your items. Our system automatically returns items to their owners if a trade cannot be completed. Additionally, our customer support team is available to assist with any trade-related issues and will work quickly to resolve any problems.",
-                "Q8": "How are MM2 items valued on BloxSwaps?",
-                "A8": "BloxSwaps values MM2 items based on rarity, demand, and market trends. Our pricing system is regularly updated to reflect current market values, ensuring you always get fair trade offers. For special items like Godlys and Chromas, we consider additional factors such as age, limited availability, and collector demand.",
-                "Q9": "Can I find limited edition MM2 items on BloxSwaps?",
-                "A9": "Yes! BloxSwaps often has limited edition and event-exclusive MM2 items available for trade. These include seasonal Godlys from Halloween and Christmas events, as well as other rare promotional items. Our inventory is constantly updated as new items become available or as users add their rare finds to the trading pool.",
-                "Q10": "How Does BloxSwaps Work?",
-                "A10": "BloxSwaps allows you to instantly trade your existing MM2 items in exchange for your dream items held in our HUGE on-site inventory. Simply select your Murder Mystery 2 items, browse our available inventory and initiate a trade. The process is easy, secure and instant!",
-                "Q11": "Is There A Fee For Trading?",
-                "A11": "BloxSwaps operates as a normal MM2 trader which means it buys and sells items. The fees vary from item to item, factoring in supply and demand. The prices on Bloxswaps are final and instant, ensuring saved time and a fair trading experience! The small fees taken cover operational costs, which help maintain the platform's security and efficiency.",
-                "Q12": "What Items Can I Trade On BloxSwaps?",
-                "A12": "BloxSwaps allows you to trade every Murder Mystery 2 item, ranging from commons all the way to your favourite godly! BloxSwaps has thousands of items in stock, ensuring everyone can find their dream item!",
-                "Q13": "Why Are My Items In Overstock?",
-                "A13": "While Bloxswaps boasts of purchasing every single MM2 item, it doesn't mean we purchase an unlimited supply. Overstock changes based on the growth of the site and also factors in supply and demand. Overstock ensures that once we have a set amount of a specific item, we won't buy any more until we sell it from our inventory. This ensures we have every item in stock and our inventory doesn't get filled with items that nobody wants.",
-                "Q14": "How Long Does It Take To Complete A Trade?",
-                "A14": "Trades are completed instantly. Simply select your MM2 items on Bloxswaps or import your inventory (this will show your items on-site, saving time from searching for them individually). Next, select the items you want to trade and choose your dream item from the site's inventory. Confirm the trade, join the lobby and receive your items!",
-                "Q15": "Is Your Inventory Safe On Bloxswaps?",
-                "A15": "Yes, your inventory is safe on Bloxswaps since we never hold your items! We also never require your Roblox account information! If someone is asking you to change your Roblox profile description, DO NOT do it!",
-                "Q16": "Why Can't I Join The Lobby?",
-                "A16": "You may notice that when you initiate the trade, you have two options. Join lobby link. Add Bot as a friend. The first option is by far the easiest as one click of a button and your in the lobby! However it may give you an error saying \"You don't have permission to join\". If you get this, it means that your account is under the age of 13. To solve this, simply select the 2nd option where you send the bot a friend request. When the bot has added you back simply join the lobby from the profile and complete your trade!",
-                "Q17": "Is Bloxswaps A Scam?",
-                "A17": "No! Bloxswaps is not a scam, and many content creators have promoted it as a safe way to trade MM2 items. We never require access to your Roblox account; we are simply a trading platform. As well as this, all prices are clearly stated on the website, there are no hidden fees!",
-                "Q18": "Can I Refund My Trade?",
-                "A18": "Unfortunately, you can not reverse your trade after it has been completed. This is because as soon as you give us an item, it will be put up for sale, available for someone else to trade for. This makes it impossible to reverse trades. Before completing a trade, make sure you are happy with the items you'll be receiving!",
-                "Q19": "Why Is The Bot Not Trading Me?",
-                "A19": "If the bot isn't trading you, it could be for a few reasons. First of all you need to identify whether the bot is speaking in the chat. If it's speaking and talking to other players, it shows that the bot is working. The reason it is not trading you could be because: Other players are in the trade queue before you, so you need to be patient. Try to leave and rejoin the lobby. Cancel the trade on the site and retry. If the bot is stood idle in the lobby, not speaking in the chat, then that means there is an issue with the bot. Please alert \"Support\" in the Discord server to get it fixed ASAP.",
-                "Q20": "Why Is The Bot Not In The Lobby?",
-                "A20": "If the bot isn't in the lobby, it may be because it is restarting. After a few minutes, if it still has not joined, please contact \"Support\" on Discord so we can get it fixed ASAP!",
-                "Q21": "Why Aren't Items In Stock?",
-                "A21": "At Bloxswaps, we try to keep every item in stock, however if an item is constantly not available it may be because we need to adjust some prices. Rest assured we will be eager to get your favourite items in stock!",
-                "Q22": "Why Is The Bot Not Adding Me",
-                "A22": "You may need to refresh your page in order to see that the bot has added you back. Getting added back should be instant so if it isn't then it will be an issue on our side and you may need to try later. As we grow we may need to upgrade our services in order to support our growing user-base which will solve these issues.",
-                "Q23": "Why Does The Bot Block Me?",
-                "A23": "After you complete a trade / trade expires, you are blocked. Blocking allows us to kick you from the server to free up space for other users. However, dont worry, you will be immediately unblocked so you can carry on using the site.",
-                "Q24": "I Didn't Get My Site Balance",
-                "A24": "If you didn't receive site balance, make sure to refresh the site and give it a few minutes. If some time passes and it still doesn't appear, please contact \"Support\" on Discord.",
-                "Q25": "How Do We Check Stock Limits For Specific Items?",
-                "A25": "If you want to check how many items you can sell to us, go to \"All Skins\" and input the item you are curious about. Doing this will tell you the overstock limit for the item, as you won't be able to add anymore of that specific item once the limit is hit."
-            },
-            "HERO_SUBTITLE": "Find answers to all your questions about BloxSwaps - the ultimate Murder Mystery 2 trading platform",
-            "SEARCH_PLACEHOLDER": "Search for questions...",
-            "CLEAR_SEARCH_BUTTON_TEXT": "Clear Search",
-            "CHIP_TEXT": "FAQ",
-            "CATEGORY_GENERAL": "General",
-            "CATEGORY_TRADING": "Trading",
-            "CATEGORY_SECURITY": "Security",
-            "CATEGORY_ITEMS": "MM2 Items",
-            "CATEGORY_BOT": "Bot",
-            "ALL_QUESTIONS_TITLE": "All Questions",
-            "BROWSE_BY_CATEGORY": "Browse all frequently asked questions by category",
-            "SEARCH_RESULTS_TITLE": "Search Results",
-            "SEARCH_RESULTS_COUNT": "Found {count, plural, one {# result} other {# results}} for \"{searchTerm}\".",
-            "NO_RESULTS_FOUND": "No questions found matching your search.",
-            "DISCORD_SUPPORT_TITLE": "Still have questions? Join our Community!",
-            "DISCORD_SUPPORT_PROMPT": "Get help from our friendly community and support staff on Discord.",
-            "DISCORD_SUPPORT_BUTTON": "Join our Discord",
-            "POPULAR_QUESTIONS_TITLE": "Popular Questions",
-            "POPULAR_QUESTIONS_SUBTITLE": "Find quick answers to the most common questions about BloxSwaps"
-        },
-        "NOT_FOUND": {
-            "TITLE": "Page Not Found",
-            "ERROR_CODE": "404 Error",
-            "MESSAGE": "We couldn't find the page you were looking for. It might have been moved or deleted.",
-            "RETURN_TO_HOME": "Return to Home",
-            "MASCOT_ALT": "404 Mascot"
+    "TRADE": {
+      "COMMON": {
+        "YOUR_OFFER": "Your Offer",
+        "YOU_RECEIVE": "You Receive",
+        "YOU_PROVIDE": "You Provide",
+        "SEND": "Send",
+        "RECEIVE": "Receive",
+        "MY_SKINS": "My Skins",
+        "ALL_SKINS": "All Skins",
+        "RESET_FILTERS": "Reset Filters",
+        "REMOVE": "Remove",
+        "CART": "Cart",
+        "IMPORT_INVENTORY": "Import<br></br>Inventory",
+        "OVERSTOCK": "Overstock",
+        "CLEAR_CART": "Clear Cart",
+        "NET_ITEMS_VALUE": "{abbreviated, select, true {Net:} other {Net Items Value}}",
+        "IN_CART": "In Cart",
+        "JOIN_LOBBY": "Join Lobby"
+      },
+      "ERRORS": {
+        "TRADE_LOADING_ERROR": "Trade Loading Error",
+        "TRADE_LOADING_ERROR_MESSAGE": "An error occurred while loading the trade page."
+      },
+      "CREATE": {
+        "SUCCESS": {
+          "TITLE": "Trade Created",
+          "DESCRIPTION": "Your trade has been created successfully. You can now view it in the trade history."
         },
         "ERROR": {
-            "UNEXPECTED_ERROR_MESSAGE": "An unexpected error occurred. Our team has been notified.",
-            "TRY_AGAIN": "Try Again",
-            "SOMETHING_WENT_WRONG": "Something went wrong"
-        },
-        "BLOG_POST": {
-            "METADATA": {
-                "POST_NOT_FOUND_TITLE": "Post Not Found",
-                "POST_NOT_FOUND_DESCRIPTION": "The blog post you are looking for could not be found.",
-                "DEFAULT_POST_TITLE": "Blog Post",
-                "DEFAULT_POST_DESCRIPTION": "Read this exciting blog post."
-            },
-            "BREADCRUMBS": {
-                "HOME": "Home",
-                "BLOG": "Blog",
-                "UNTITLED_CATEGORY": "Untitled Category",
-                "UNTITLED_POST": "Untitled Post"
-            },
-            "TABLE_OF_CONTENTS": {
-                "TITLE": "Contents"
-            },
-            "CONTENT": {
-                "BACK_TO_BLOG": "Back to Blog",
-                "DEFAULT_COVER_IMAGE_ALT": "Blog post cover image",
-                "DEFAULT_AUTHOR_IMAGE_ALT": "Author",
-                "BY_AUTHOR_PREFIX": "By ",
-                "RECOMMENDED_POSTS_TITLE_PREFIX": "You Might Also ",
-                "RECOMMENDED_POSTS_TITLE_HIGHLIGHT": "Enjoy",
-                "LATEST_ARTICLES_TITLE_PREFIX": "Latest ",
-                "LATEST_ARTICLES_TITLE_HIGHLIGHT": "Articles",
-                "READ_ARTICLE_LINK": "Read article",
-                "ARTICLE_BADGE": "Article",
-                "DEFAULT_RELATED_POST_IMAGE_ALT": "Related post image"
-            },
-            "PREVIEW_MODE": {
-                "TITLE": "Preview Mode Active",
-                "DESCRIPTION": "You are viewing draft content."
-            }
-        },
-        "BLOG_INDEX": {
-            "METADATA": {
-                "DEFAULT_TITLE": "Blog",
-                "DESCRIPTION": "Explore our latest insights, updates, and stories from the BloxSwaps team. Discover trading tips, platform updates, and community highlights.",
-                "DESCRIPTION_PREFIX": "Explore our latest insights, updates, and stories. Find articles about",
-                "DESCRIPTION_SUFFIX": "and more.",
-                "OG_IMAGE_ALT": "Blog main image"
-            },
-            "BREADCRUMBS": {
-                "HOME": "Home",
-                "BLOG": "Blog"
-            },
-            "HEADINGS": {
-                "MAIN_TITLE_PART_1": "Our",
-                "MAIN_TITLE_PART_2": "Blog",
-                "MAIN_SUBTITLE": "Discover the latest insights, updates, and stories from our team",
-                "LATEST_POST_TITLE_PART_1": "Latest",
-                "LATEST_POST_TITLE_PART_2": "Post",
-                "MORE_ARTICLES_TITLE_PART_1": "More",
-                "MORE_ARTICLES_TITLE_PART_2": "Articles",
-                "PAGE_ARTICLES_TITLE_PART_1": "Page",
-                "PAGE_ARTICLES_TITLE_PART_2": "Articles"
-            },
-            "NO_POSTS": {
-                "MESSAGE": "No blog posts found at the moment.",
-                "CHECK_BACK": "Check back soon for new content!"
-            },
-            "PAGINATION": {
-                "PREVIOUS": "Previous",
-                "NEXT": "Next"
-            },
-            "POST_CARD": {
-                "READ_ARTICLE": "Read article",
-                "BY_AUTHOR_PREFIX": "By "
-            }
-        },
-        "BLOG_CATEGORY": {
-            "METADATA": {
-                "CATEGORY_NOT_FOUND_TITLE": "Category Not Found",
-                "CATEGORY_NOT_FOUND_DESCRIPTION": "The category you are looking for could not be found.",
-                "TITLE_SUFFIX": "Blog Category",
-                "DESCRIPTION_PREFIX": "Browse all posts in"
-            },
-            "BREADCRUMBS": {
-                "HOME": "Home",
-                "BLOG": "Blog",
-                "DEFAULT_CATEGORY_TITLE": "Category"
-            },
-            "HERO": {
-                "DEFAULT_CATEGORY_IMAGE_ALT": "Category image"
-            },
-            "POSTS_SECTION": {
-                "TITLE_PREFIX": "Posts in",
-                "DEFAULT_POST_IMAGE_ALT": "Post image",
-                "READ_ARTICLE_LINK": "Read article"
-            },
-            "NO_POSTS": {
-                "MESSAGE": "No posts found in this category.",
-                "BACK_TO_BLOG_LINK": "Back to Blog"
-            }
-        },
-        "VALUE_SHEET": {
-            "TITLE": "Value Sheet",
-            "SUBTITLE": "Live values, availability, and market insights for all items.",
-            "FILTERS": {
-                "SEARCH_PLACEHOLDER": "Search by name...",
-                "RARITY": "Rarity",
-                "TYPE": "Type",
-                "SORT": "Sort"
-            },
-            "SORT": {
-                "MARKET_DESC": "Market Value: High \u2192 Low",
-                "MARKET_ASC": "Market Value: Low \u2192 High",
-                "DEMAND_DESC": "Demand: High \u2192 Low",
-                "DEMAND_ASC": "Demand: Low \u2192 High",
-                "NAME_ASC": "Name: A \u2192 Z",
-                "NAME_DESC": "Name: Z \u2192 A"
-            },
-            "TABLE": {
-                "COL_ITEM": "Item",
-                "COL_NAME": "Name",
-                "COL_TYPE": "Type",
-                "COL_RARITY": "Rarity",
-                "COL_DEMAND": "Demand",
-                "COL_MARKET": "Market Value",
-                "EMPTY": "No items to display.",
-                "CHROMA": "CHROMA"
-            }
+          "TITLE": "Trade Creation Error",
+          "GENERIC": {
+            "TITLE": "Trade Creation Error",
+            "DESCRIPTION": "An error occurred while creating the trade. Please try again."
+          }
         }
-    },
-    "REFERRAL": {
-        "CODE_REDEMPTION": {
-            "TITLE": "Free Godly",
-            "DESCRIPTION": "Enter your favourite creator's below and begin trading your items.",
-            "INPUT_PLACEHOLDER": "Enter Code",
-            "CLAIM_BUTTON": "Claim"
+      },
+      "SEARCH_CARD": {
+        "PLACEHOLDER": "Search for your items...",
+        "SORT": {
+          "PRICE_HIGH": "Price: High \u2192 Low",
+          "PRICE_LOW": "Price: Low \u2192 High",
+          "NAME_ASC": "Name: A \u2192 Z",
+          "NAME_DESC": "Name: Z \u2192 A",
+          "STOCK_HIGH": "Stock: High \u2192 Low",
+          "STOCK_LOW": "Stock: Low \u2192 High"
+        }
+      },
+      "CANCEL": {
+        "TITLE": "Cancel Trade",
+        "CONFIRM_CANCELLATION": {
+          "TITLE": "Confirm Cancellation",
+          "DESCRIPTION": "Are you sure you want to cancel your trade?"
         },
         "SUCCESS": {
-            "TITLE": "Code Redeemed Successfully",
-            "DESCRIPTION": "Your creator code has been applied! You can now start trading and earning rewards."
+          "TITLE": "Trade Cancelled",
+          "DESCRIPTION": "Your trade has been cancelled successfully. You can now view it in the trade history."
         },
         "ERROR": {
-            "TITLE": "Code Redemption Failed",
-            "DESCRIPTION": "Unable to redeem the creator code. Please check the code and try again."
-        },
-        "PROGRESS": {
-            "HEADER": {
-                "DEFAULT_TITLE": "Creator Code Progress",
-                "DEFAULT_SUBTITLE": "Track your trading milestones"
-            },
-            "TRADING_GOALS": "Trading Goals",
-            "UNITS": {
-                "COINS": "coins",
-                "BONUS_COINS": "bonus coins"
-            },
-            "STATUS": {
-                "COMPLETE": "Complete",
-                "PERCENT_COMPLETE": "% Complete",
-                "TO_GO": "to go",
-                "MAX": "Max!",
-                "REWARD": "Reward:"
-            },
-            "SUMMARY": {
-                "TOTAL_REWARDS_EARNED": "Total Rewards Earned"
-            },
-            "ARIA_LABELS": {
-                "CREATOR_CODE_PROGRESS": "Creator Code progress",
-                "CURRENT_MILESTONE_PROGRESS": "Current milestone progress",
-                "PROGRESS_TO_AMOUNT": "Progress to {amount} coins"
-            }
+          "TITLE": "Trade Cancellation Error",
+          "GENERIC": {
+            "TITLE": "Trade Cancellation Error",
+            "DESCRIPTION": "An error occurred while cancelling the trade. Please try again."
+          }
         }
-    },
-    "HEADER": {
-        "VIEW_ROBLOX_PROFILE": "View Roblox Profile",
-        "LOGOUT": "Logout",
-        "START_TRADING": "Start Trading"
-    },
-    "FOOTER": {
-        "COMPANY_DESCRIPTION": "BloxSwaps is a trusted platform for all your trading needs with secure transactions and exceptional customer support.",
-        "LEGAL_LINKS": {
-            "TERMS_OF_USER": "Terms of Service",
-            "PRIVACY_POLICY": "Privacy Policy",
-            "REFUND_POLICY": "Refund Policy"
-        },
-        "RESOURCES": "Resources",
-        "SUPPORT": "Support",
-        "ROUTES": {
-            "FAQ": "FAQ",
-            "BLOG": "Blog",
-            "TRADE": "Trade",
-            "AFFILIATE": "Affiliate"
-        },
-        "SOCIALS": {
-            "TITLE": "Social Media",
-            "INSTAGRAM": "Instagram",
-            "TIKTOK": "TikTok",
-            "TWITTER": "X/Twitter",
-            "DISCORD": "Discord",
-            "YOUTUBE": "Youtube"
+      },
+      "TRADE_GRID": {
+        "ACTIVE_TRADE_IN_PROGRESS": "Active Trade in Progress",
+        "ACTIVE_TRADE_IN_PROGRESS_DESCRIPTION": "Please finish your current trade before starting a new one.",
+        "NO_ITEMS_FOUND": "No Items Found",
+        "TRY_ADJUSTING_FILTERS": "Try adjusting your filters or search criteria."
+      },
+      "FILTERS": {
+        "FILTER_RECEIVE_ITEMS": "Filter Receive Items",
+        "FILTER_SEND_ITEMS": "Filter Send Items",
+        "TITLE": "Filter Items",
+        "PRICE_SELECTOR": {
+          "TITLE": "Price Selector",
+          "DESCRIPTION": "Select the price range you want to trade for."
         }
-    },
-    "AFFILIATE": {
-        "META": {
-            "TITLE": "BloxSwaps Affiliate Program - Earn 10% Commission on MM2 Referrals",
-            "DESCRIPTION": "Join the BloxSwaps affiliate program and earn 10% commission on every MM2 trade your referrals make. Create your custom referral code and start earning passive income from Murder Mystery 2 trading today!",
-            "KEYWORDS": "BloxSwaps affiliate, MM2 referral program, Murder Mystery 2 commission, earn money MM2, affiliate marketing, referral rewards, passive income trading, MM2 affiliate program"
+      },
+      "SEND_TRADE": {
+        "LOGIN_VIEW": {
+          "TITLE": "Trade Your MM2 Weapons Instantly",
+          "SUBTITLE": "Login to view your MM2 inventory. Select weapons that you want to trade for your dream MM2 items. Choose from thousands of items to receive instantly from our bots inventory."
         },
-        "PAGE": {
-            "TITLE": "Affiliate Program",
-            "SUBTITLE": "Earn rewards by sharing Bloxswaps with your network"
+        "TITLE": "Your Offer",
+        "SUBTITLE": "Add the items you want to trade from your inventory.",
+        "BODY": "Browse your items on the left to start building your offer.",
+        "MOBILE_EMPTY_STATE": "Add some items to your offer to start trading!"
+      },
+      "RECEIVE_TRADE": {
+        "TITLE": "You Receive",
+        "SUBTITLE": "Choose the items you want to receive from our inventory.",
+        "BODY": "Pick your dream MM2 items from the right to complete the trade.",
+        "MOBILE_EMPTY_STATE": "Choose the items you want to receive from us!"
+      },
+      "TRADE_CALCULATIONS": {
+        "BALANCE_AFTER": "Balance After",
+        "DEPOSIT_NEEDED": "Deposit Needed",
+        "CURRENT_BALANCE": "Current Balance",
+        "AFTER_TRADE": "After Trade",
+        "ADDITIONAL_COINS_NEEDED": "Additional Coins Needed",
+        "YOUR_OFFER": "Your Offer",
+        "YOU_RECEIVE": "You Receive"
+      },
+      "CART_LIMIT_MODAL": {
+        "TITLE": "Cart limit reached",
+        "DESCRIPTION": "You can only keep four items in {sideLabel}. Choose one to replace or cancel the new selection.",
+        "INCOMING_ITEM_LABEL": "Incoming item",
+        "REPLACE_PROMPT": "Replace an existing item",
+        "REPLACE_BUTTON": "Replace item"
+      },
+      "CART_MODAL": {
+        "NO_ITEMS_SELECTED_MESSAGE": "Add some items to your offer to start trading!",
+        "CHOOSE_ITEMS_MESSAGE": "Choose the items you want to receive from us!"
+      },
+      "ADMIN": {
+        "GIVEN_ITEMS": "Given Items",
+        "RECEIVED_ITEMS": "Received Items"
+      },
+      "INVENTORY_REQUEST": {
+        "TITLE": "Inventory Request",
+        "STEP_1": {
+          "TITLE": "Step 1: Find & Join Our Bot",
+          "BODY": "First, you need to find and join our bot in Murder Mystery 2. This is the bot that will scan your inventory and send you the items you want.",
+          "TRADING_BOT_NAME": "Trading Bot",
+          "TRADING_BOT_DESCRIPTION": "Use the button below for a direct link, or find the bot via its profile and join manually.",
+          "TRADING_BOT_LINK": "Join Private Lobby"
         },
-        "STATS": {
-            "TOTAL_TRADES": "Total Trades",
-            "TOTAL_PROFIT": "Total Profit",
-            "UNCLAIMED_PROFIT": "Unclaimed Profit",
-            "CLAIM_BUTTON": "Claim"
+        "STEP_2": {
+          "TITLE": "Step 2: Automatic Scan & Return",
+          "BODY": "Once you've joined, the bot automatically scans your inventory and disconnects you (no trade needed). Return here afterwards.",
+          "BODY_2": "Your inventory should load automatically. If not, click refresh.",
+          "REFRESH_INVENTORY": "Refresh Inventory"
         },
-        "REFERRAL_LINK": {
-            "TITLE_EXISTING": "Your Referral Link",
-            "TITLE_CREATE": "Create Referral Link",
-            "GUIDELINES": {
-                "TITLE": "Referral Code Guidelines",
-                "MAX_LENGTH": "Up to 25 characters long",
-                "ALPHANUMERIC_ONLY": "Letters and numbers only",
-                "NO_SPECIAL_CHARS": "No special characters or spaces",
-                "CANNOT_EDIT_WARNING": "Cannot be edited once created!"
-            },
-            "INPUT": {
-                "ARIA_LABEL": "Referral code input",
-                "PLACEHOLDER": "YourCustomCode123",
-                "DESCRIPTION_LOCKED": "Your affiliate code is locked and cannot be changed. Share this link to earn commissions!",
-                "DESCRIPTION_EDITING": "Click the checkmark to save your code!",
-                "DESCRIPTION_CREATE": "Create your custom affiliate code to start earning 10% commission on referral trades"
-            },
-            "VALIDATION": {
-                "EMPTY_ERROR": "Referral code cannot be empty",
-                "LENGTH_ERROR": "Code cannot exceed 25 characters",
-                "INVALID_CHARS_ERROR": "Only letters and numbers are allowed"
-            },
-            "COPY": {
-                "TOOLTIP": "Copy referral link",
-                "COPIED_TOOLTIP": "Copied!",
-                "COPIED_ARIA": "Link copied",
-                "COPY_ARIA": "Copy referral link"
-            },
-            "EDIT": {
-                "CREATE_TOOLTIP": "Create referral code",
-                "SAVE_TOOLTIP": "Save changes",
-                "CANCEL_TOOLTIP": "Cancel editing",
-                "SAVE_CANCEL_ARIA": "Save or cancel changes",
-                "CREATE_ARIA": "Create referral code"
-            },
-            "STATUS": {
-                "UNSAVED_CHANGES": "Unsaved changes"
-            }
-        },
-        "CONFIRMATION_MODAL": {
-            "TITLE": "Confirm Affiliate Code",
-            "SUBTITLE": "Ready to create your permanent code?",
-            "REFERRAL_CODE_SECTION": "Your Referral Code",
-            "NOTICE_SECTION": "Important Notice",
-            "NOTICE_TEXT": "This affiliate code cannot be changed or deleted once created. It will be your permanent referral identifier for earning 10% commission on trades.",
-            "CANCEL_BUTTON": "Cancel",
-            "CREATE_BUTTON": "Create Code"
-        },
-        "CODE_LOCKED_NOTICE": {
-            "TITLE": "Code Locked",
-            "DESCRIPTION": "Your affiliate code is active and cannot be modified. You can copy your link to share with others."
-        },
-        "TOASTS": {
-            "CANNOT_EDIT": {
-                "TITLE": "Cannot Edit Code",
-                "DESCRIPTION": "Affiliate codes cannot be edited once created. You can only copy your existing code."
-            },
-            "CREATE_SUCCESS": {
-                "TITLE": "Success",
-                "DESCRIPTION": "Your affiliate code has been created successfully!"
-            },
-            "CREATE_ERROR": {
-                "TITLE": "Error",
-                "DESCRIPTION": "Failed to create affiliate code"
-            },
-            "CLAIM_SUCCESS": {
-                "TITLE": "Success",
-                "DESCRIPTION": "Affiliate income claimed successfully!"
-            },
-            "CLAIM_ERROR": {
-                "TITLE": "Error",
-                "DESCRIPTION": "Failed to claim affiliate income"
-            }
+        "STEP_3": {
+          "TITLE": "Step 3: Receive Your Items",
+          "BODY": "Once the bot has scanned your inventory, you will receive the items you want."
         }
+      },
+      "JOIN_TRADE_LOBBY": {
+        "RECOMMENDED_FOR_13_PLUS_PLAYERS": "Recommended for 13+ Players",
+        "JOIN_VIA_PROFILE_OR_PRIVATE_SERVERS": "Join via the profile or private servers",
+        "ADD_BOT_TO_FRIENDS": "Add {botName} Bot to Friends",
+        "JOIN_PRIVATE_LOBBY": "Join Private Lobby",
+        "TRY_ANOTHER_VERSION": "Try another version",
+        "I_VE_SENT_FRIEND_REQUEST": "I've sent Friend Request",
+        "ENSURE_YOU_ARE_TRADING_WITH_OUR_BOTS": "Ensure you are trading with our bots",
+        "JOIN_OR_ADD": {
+          "LIST": {
+            "1": "Send Friend Request",
+            "2": "Return to this page and click \"{friendRequest}\""
+          }
+        },
+        "MOBILE_TRADE_BOTTOM_NAV": {
+          "CANCEL_TRADE_LOADING": "Cancelling..."
+        },
+        "TITLE": "Send Items",
+        "DESCRIPTION": "We suggest 2 options to deposit. If one option doesn't work, try another one"
+      },
+      "VIEW_TRADE": {
+        "TITLE": "Trade Overview",
+        "NO_ITEMS_SELECTED": "No items selected",
+        "CLICK_ON_SECTION_TO_VIEW_ALL_ITEMS": "Click on a section to view all items",
+        "QTY": "Qty",
+        "ITEM_ALT": "Item",
+        "UNNAMED_ITEM": "Unnamed Item"
+      },
+      "DEFAULT": {
+        "TITLE": "BloxSwaps - Instant MM2 Trading Bot – Trade Murder Mystery 2 Items",
+        "DESC": "Trade MM2 weapons instantly with our 24/7 automated bot. Fast, secure, and hassle-free Murder Mystery 2 trading.",
+        "KEYWORDS": "MM2 trading, Murder Mystery 2, item trading, BloxSwaps, MM2 items, trade bot, MM2 weapons, godly, chroma, ancient, vintage",
+        "SITE_NAME": "BloxSwaps",
+        "OG_IMAGE_ALT_SUFFIX": "Main Image"
+      }
+    },
+    "FAQ": {
+      "TITLE": "Frequently Asked Questions",
+      "META_TITLE": "BloxSwaps - Frequently Asked Questions",
+      "META_DESCRIPTION": "Find answers to all your questions about BloxSwaps - the ultimate Murder Mystery 2 trading platform",
+      "META_KEYWORDS": "MM2 trading, Murder Mystery 2 items, BloxSwaps FAQ, MM2 Godlys, MM2 Chromas, secure MM2 trading, instant MM2 trades",
+      "QUESTIONS": {
+        "Q1": "What Is BloxSwaps?",
+        "A1": "Bloxswaps is the ultimate <b> Murder Mystery 2 (MM2)</b> trading platform. If you're looking for a fast, secure, and hassle-free way to trade your MM2 items for others you prefer, BloxSwaps has got you covered. Trade your unwanted knives, and guns, with ease and upgrade them to your dream <b>godly</b> while staying safe from scams. Let's dive into what makes BloxSwaps the top choice for the <b>MM2</b> community. <br/> BloxSwaps is a platform where <b>Murder Mystery 2</b> players can instantly swap their in-game items for others they desire. Whether you're hunting for a Godly knife or want to trade off a rare gun, BloxSwaps provides a seamless and secure solution for your trading needs. Our platform is tailored to <b>MM2</b>, ensuring quick trades with complete transparency and security.",
+        "Q2": "How to Trade in Murder Mystery 2",
+        "A2": "Trading in Murder Mystery 2 is one of the key ways to collect rare and valuable items. To trade with other players: <br/> <ol type=\"1\"> <li>Open the MM2 game on Roblox.</li> <li>Find a player you want to trade with.</li> <li>Click on their profile and select the trade option.</li> <li>Both players can offer items, and once agreed, the trade is completed.</li></ol> <br/>While trading in MM2 can be exciting, finding trustworthy players and good deals isn't always easy. That's where <b>BloxSwaps</b> comes in!",
+        "Q3": "How to Use BloxSwaps?",
+        "A3": "Using BloxSwaps is simple, fast, and efficient. Here's a step-by-step guide to get started: <ol type='1'><li><b>Log in:</b> Start by logging you can do this via Roblox / Google or by creating your own account!</li> <li><b>Select Your Items:</b> Choose the items from your inventory that you'd like to trade on the \"Your Offer\" Section.</li> <li><b>Browse Our Inventory:</b> Browse through the \"You Receive\" section which displays Bloxswaps vast inventory with every item available we will be certain to have the items you desire!</li> <li><b>Instant Swap:</b> Once you find the perfect trade, confirm the swap, Add the bot as a friend, join the lobby, and Instantly complete the trade.</li></ol><br/>It's that easy! No more endless waiting or searching for trustworthy trading partners.",
+        "Q4": "Is BloxSwaps Legit?",
+        "A4": "Yes, BloxSwaps is 100% legitimate and trusted by thousands of MM2 players. Our secure system ensures that every trade is fair, and that all parties receive their items instantly. We prioritize the safety of your items and accounts, making sure all trades are done without risk. <br/> At BloxSwaps, we also enforce anti-scam measures, ensuring that every transaction is transparent. With our platform, you can trade confidently knowing that your items are in safe hands.",
+        "Q5": "What items can I trade on BloxSwaps?",
+        "A5": "BloxSwaps specializes in Murder Mystery 2 (MM2) items. You can trade a wide variety of MM2 items including Godlys, Chromas, Ancients, Vintages, and more. Our platform maintains a comprehensive inventory of rare and in-demand items, making it easy to find exactly what you're looking for.",
+        "Q6": "How does BloxSwaps ensure trade security?",
+        "A6": "BloxSwaps implements multiple layers of security to ensure safe trades. Our system uses secure authentication methods, transparent transaction processes, and real-time verification. Every trade is monitored to prevent fraud, and our trading system is designed to execute trades only when both parties fulfill their part of the agreement.",
+        "Q7": "What happens if a trade fails?",
+        "A7": "In the rare event that a trade fails due to technical issues, BloxSwaps ensures you won't lose your items. Our system automatically returns items to their owners if a trade cannot be completed. Additionally, our customer support team is available to assist with any trade-related issues and will work quickly to resolve any problems.",
+        "Q8": "How are MM2 items valued on BloxSwaps?",
+        "A8": "BloxSwaps values MM2 items based on rarity, demand, and market trends. Our pricing system is regularly updated to reflect current market values, ensuring you always get fair trade offers. For special items like Godlys and Chromas, we consider additional factors such as age, limited availability, and collector demand.",
+        "Q9": "Can I find limited edition MM2 items on BloxSwaps?",
+        "A9": "Yes! BloxSwaps often has limited edition and event-exclusive MM2 items available for trade. These include seasonal Godlys from Halloween and Christmas events, as well as other rare promotional items. Our inventory is constantly updated as new items become available or as users add their rare finds to the trading pool.",
+        "Q10": "How Does BloxSwaps Work?",
+        "A10": "BloxSwaps allows you to instantly trade your existing MM2 items in exchange for your dream items held in our HUGE on-site inventory. Simply select your Murder Mystery 2 items, browse our available inventory and initiate a trade. The process is easy, secure and instant!",
+        "Q11": "Is There A Fee For Trading?",
+        "A11": "BloxSwaps operates as a normal MM2 trader which means it buys and sells items. The fees vary from item to item, factoring in supply and demand. The prices on Bloxswaps are final and instant, ensuring saved time and a fair trading experience! The small fees taken cover operational costs, which help maintain the platform's security and efficiency.",
+        "Q12": "What Items Can I Trade On BloxSwaps?",
+        "A12": "BloxSwaps allows you to trade every Murder Mystery 2 item, ranging from commons all the way to your favourite godly! BloxSwaps has thousands of items in stock, ensuring everyone can find their dream item!",
+        "Q13": "Why Are My Items In Overstock?",
+        "A13": "While Bloxswaps boasts of purchasing every single MM2 item, it doesn't mean we purchase an unlimited supply. Overstock changes based on the growth of the site and also factors in supply and demand. Overstock ensures that once we have a set amount of a specific item, we won't buy any more until we sell it from our inventory. This ensures we have every item in stock and our inventory doesn't get filled with items that nobody wants.",
+        "Q14": "How Long Does It Take To Complete A Trade?",
+        "A14": "Trades are completed instantly. Simply select your MM2 items on Bloxswaps or import your inventory (this will show your items on-site, saving time from searching for them individually). Next, select the items you want to trade and choose your dream item from the site's inventory. Confirm the trade, join the lobby and receive your items!",
+        "Q15": "Is Your Inventory Safe On Bloxswaps?",
+        "A15": "Yes, your inventory is safe on Bloxswaps since we never hold your items! We also never require your Roblox account information! If someone is asking you to change your Roblox profile description, DO NOT do it!",
+        "Q16": "Why Can't I Join The Lobby?",
+        "A16": "You may notice that when you initiate the trade, you have two options. Join lobby link. Add Bot as a friend. The first option is by far the easiest as one click of a button and your in the lobby! However it may give you an error saying \"You don't have permission to join\". If you get this, it means that your account is under the age of 13. To solve this, simply select the 2nd option where you send the bot a friend request. When the bot has added you back simply join the lobby from the profile and complete your trade!",
+        "Q17": "Is Bloxswaps A Scam?",
+        "A17": "No! Bloxswaps is not a scam, and many content creators have promoted it as a safe way to trade MM2 items. We never require access to your Roblox account; we are simply a trading platform. As well as this, all prices are clearly stated on the website, there are no hidden fees!",
+        "Q18": "Can I Refund My Trade?",
+        "A18": "Unfortunately, you can not reverse your trade after it has been completed. This is because as soon as you give us an item, it will be put up for sale, available for someone else to trade for. This makes it impossible to reverse trades. Before completing a trade, make sure you are happy with the items you'll be receiving!",
+        "Q19": "Why Is The Bot Not Trading Me?",
+        "A19": "If the bot isn't trading you, it could be for a few reasons. First of all you need to identify whether the bot is speaking in the chat. If it's speaking and talking to other players, it shows that the bot is working. The reason it is not trading you could be because: Other players are in the trade queue before you, so you need to be patient. Try to leave and rejoin the lobby. Cancel the trade on the site and retry. If the bot is stood idle in the lobby, not speaking in the chat, then that means there is an issue with the bot. Please alert \"Support\" in the Discord server to get it fixed ASAP.",
+        "Q20": "Why Is The Bot Not In The Lobby?",
+        "A20": "If the bot isn't in the lobby, it may be because it is restarting. After a few minutes, if it still has not joined, please contact \"Support\" on Discord so we can get it fixed ASAP!",
+        "Q21": "Why Aren't Items In Stock?",
+        "A21": "At Bloxswaps, we try to keep every item in stock, however if an item is constantly not available it may be because we need to adjust some prices. Rest assured we will be eager to get your favourite items in stock!",
+        "Q22": "Why Is The Bot Not Adding Me",
+        "A22": "You may need to refresh your page in order to see that the bot has added you back. Getting added back should be instant so if it isn't then it will be an issue on our side and you may need to try later. As we grow we may need to upgrade our services in order to support our growing user-base which will solve these issues.",
+        "Q23": "Why Does The Bot Block Me?",
+        "A23": "After you complete a trade / trade expires, you are blocked. Blocking allows us to kick you from the server to free up space for other users. However, dont worry, you will be immediately unblocked so you can carry on using the site.",
+        "Q24": "I Didn't Get My Site Balance",
+        "A24": "If you didn't receive site balance, make sure to refresh the site and give it a few minutes. If some time passes and it still doesn't appear, please contact \"Support\" on Discord.",
+        "Q25": "How Do We Check Stock Limits For Specific Items?",
+        "A25": "If you want to check how many items you can sell to us, go to \"All Skins\" and input the item you are curious about. Doing this will tell you the overstock limit for the item, as you won't be able to add anymore of that specific item once the limit is hit."
+      },
+      "HERO_SUBTITLE": "Find answers to all your questions about BloxSwaps - the ultimate Murder Mystery 2 trading platform",
+      "SEARCH_PLACEHOLDER": "Search for questions...",
+      "CLEAR_SEARCH_BUTTON_TEXT": "Clear Search",
+      "CHIP_TEXT": "FAQ",
+      "CATEGORY_GENERAL": "General",
+      "CATEGORY_TRADING": "Trading",
+      "CATEGORY_SECURITY": "Security",
+      "CATEGORY_ITEMS": "MM2 Items",
+      "CATEGORY_BOT": "Bot",
+      "ALL_QUESTIONS_TITLE": "All Questions",
+      "BROWSE_BY_CATEGORY": "Browse all frequently asked questions by category",
+      "SEARCH_RESULTS_TITLE": "Search Results",
+      "SEARCH_RESULTS_COUNT": "Found {count, plural, one {# result} other {# results}} for \"{searchTerm}\".",
+      "NO_RESULTS_FOUND": "No questions found matching your search.",
+      "DISCORD_SUPPORT_TITLE": "Still have questions? Join our Community!",
+      "DISCORD_SUPPORT_PROMPT": "Get help from our friendly community and support staff on Discord.",
+      "DISCORD_SUPPORT_BUTTON": "Join our Discord",
+      "POPULAR_QUESTIONS_TITLE": "Popular Questions",
+      "POPULAR_QUESTIONS_SUBTITLE": "Find quick answers to the most common questions about BloxSwaps"
+    },
+    "NOT_FOUND": {
+      "TITLE": "Page Not Found",
+      "ERROR_CODE": "404 Error",
+      "MESSAGE": "We couldn't find the page you were looking for. It might have been moved or deleted.",
+      "RETURN_TO_HOME": "Return to Home",
+      "MASCOT_ALT": "404 Mascot"
+    },
+    "ERROR": {
+      "UNEXPECTED_ERROR_MESSAGE": "An unexpected error occurred. Our team has been notified.",
+      "TRY_AGAIN": "Try Again",
+      "SOMETHING_WENT_WRONG": "Something went wrong"
+    },
+    "BLOG_POST": {
+      "METADATA": {
+        "POST_NOT_FOUND_TITLE": "Post Not Found",
+        "POST_NOT_FOUND_DESCRIPTION": "The blog post you are looking for could not be found.",
+        "DEFAULT_POST_TITLE": "Blog Post",
+        "DEFAULT_POST_DESCRIPTION": "Read this exciting blog post."
+      },
+      "BREADCRUMBS": {
+        "HOME": "Home",
+        "BLOG": "Blog",
+        "UNTITLED_CATEGORY": "Untitled Category",
+        "UNTITLED_POST": "Untitled Post"
+      },
+      "TABLE_OF_CONTENTS": {
+        "TITLE": "Contents"
+      },
+      "CONTENT": {
+        "BACK_TO_BLOG": "Back to Blog",
+        "DEFAULT_COVER_IMAGE_ALT": "Blog post cover image",
+        "DEFAULT_AUTHOR_IMAGE_ALT": "Author",
+        "BY_AUTHOR_PREFIX": "By ",
+        "RECOMMENDED_POSTS_TITLE_PREFIX": "You Might Also ",
+        "RECOMMENDED_POSTS_TITLE_HIGHLIGHT": "Enjoy",
+        "LATEST_ARTICLES_TITLE_PREFIX": "Latest ",
+        "LATEST_ARTICLES_TITLE_HIGHLIGHT": "Articles",
+        "READ_ARTICLE_LINK": "Read article",
+        "ARTICLE_BADGE": "Article",
+        "DEFAULT_RELATED_POST_IMAGE_ALT": "Related post image"
+      },
+      "PREVIEW_MODE": {
+        "TITLE": "Preview Mode Active",
+        "DESCRIPTION": "You are viewing draft content."
+      }
+    },
+    "BLOG_INDEX": {
+      "METADATA": {
+        "DEFAULT_TITLE": "Blog",
+        "DESCRIPTION": "Explore our latest insights, updates, and stories from the BloxSwaps team. Discover trading tips, platform updates, and community highlights.",
+        "DESCRIPTION_PREFIX": "Explore our latest insights, updates, and stories. Find articles about",
+        "DESCRIPTION_SUFFIX": "and more.",
+        "OG_IMAGE_ALT": "Blog main image"
+      },
+      "BREADCRUMBS": {
+        "HOME": "Home",
+        "BLOG": "Blog"
+      },
+      "HEADINGS": {
+        "MAIN_TITLE_PART_1": "Our",
+        "MAIN_TITLE_PART_2": "Blog",
+        "MAIN_SUBTITLE": "Discover the latest insights, updates, and stories from our team",
+        "LATEST_POST_TITLE_PART_1": "Latest",
+        "LATEST_POST_TITLE_PART_2": "Post",
+        "MORE_ARTICLES_TITLE_PART_1": "More",
+        "MORE_ARTICLES_TITLE_PART_2": "Articles",
+        "PAGE_ARTICLES_TITLE_PART_1": "Page",
+        "PAGE_ARTICLES_TITLE_PART_2": "Articles"
+      },
+      "NO_POSTS": {
+        "MESSAGE": "No blog posts found at the moment.",
+        "CHECK_BACK": "Check back soon for new content!"
+      },
+      "PAGINATION": {
+        "PREVIOUS": "Previous",
+        "NEXT": "Next"
+      },
+      "POST_CARD": {
+        "READ_ARTICLE": "Read article",
+        "BY_AUTHOR_PREFIX": "By "
+      }
+    },
+    "BLOG_CATEGORY": {
+      "METADATA": {
+        "CATEGORY_NOT_FOUND_TITLE": "Category Not Found",
+        "CATEGORY_NOT_FOUND_DESCRIPTION": "The category you are looking for could not be found.",
+        "TITLE_SUFFIX": "Blog Category",
+        "DESCRIPTION_PREFIX": "Browse all posts in"
+      },
+      "BREADCRUMBS": {
+        "HOME": "Home",
+        "BLOG": "Blog",
+        "DEFAULT_CATEGORY_TITLE": "Category"
+      },
+      "HERO": {
+        "DEFAULT_CATEGORY_IMAGE_ALT": "Category image"
+      },
+      "POSTS_SECTION": {
+        "TITLE_PREFIX": "Posts in",
+        "DEFAULT_POST_IMAGE_ALT": "Post image",
+        "READ_ARTICLE_LINK": "Read article"
+      },
+      "NO_POSTS": {
+        "MESSAGE": "No posts found in this category.",
+        "BACK_TO_BLOG_LINK": "Back to Blog"
+      }
+    },
+    "VALUE_SHEET": {
+      "TITLE": "Value Sheet",
+      "SUBTITLE": "Live values, availability, and market insights for all items.",
+      "FILTERS": {
+        "SEARCH_PLACEHOLDER": "Search by name...",
+        "RARITY": "Rarity",
+        "TYPE": "Type",
+        "SORT": "Sort"
+      },
+      "SORT": {
+        "MARKET_DESC": "Market Value: High \u2192 Low",
+        "MARKET_ASC": "Market Value: Low \u2192 High",
+        "DEMAND_DESC": "Demand: High \u2192 Low",
+        "DEMAND_ASC": "Demand: Low \u2192 High",
+        "NAME_ASC": "Name: A \u2192 Z",
+        "NAME_DESC": "Name: Z \u2192 A"
+      },
+      "TABLE": {
+        "COL_ITEM": "Item",
+        "COL_NAME": "Name",
+        "COL_TYPE": "Type",
+        "COL_RARITY": "Rarity",
+        "COL_DEMAND": "Demand",
+        "COL_MARKET": "Market Value",
+        "EMPTY": "No items to display.",
+        "CHROMA": "CHROMA"
+      }
     }
+  },
+  "REFERRAL": {
+    "CODE_REDEMPTION": {
+      "TITLE": "Free Godly",
+      "DESCRIPTION": "Enter your favourite creator's below and begin trading your items.",
+      "INPUT_PLACEHOLDER": "Enter Code",
+      "CLAIM_BUTTON": "Claim"
+    },
+    "SUCCESS": {
+      "TITLE": "Code Redeemed Successfully",
+      "DESCRIPTION": "Your creator code has been applied! You can now start trading and earning rewards."
+    },
+    "ERROR": {
+      "TITLE": "Code Redemption Failed",
+      "DESCRIPTION": "Unable to redeem the creator code. Please check the code and try again."
+    },
+    "PROGRESS": {
+      "HEADER": {
+        "DEFAULT_TITLE": "Creator Code Progress",
+        "DEFAULT_SUBTITLE": "Track your trading milestones"
+      },
+      "TRADING_GOALS": "Trading Goals",
+      "UNITS": {
+        "COINS": "coins",
+        "BONUS_COINS": "bonus coins"
+      },
+      "STATUS": {
+        "COMPLETE": "Complete",
+        "PERCENT_COMPLETE": "% Complete",
+        "TO_GO": "to go",
+        "MAX": "Max!",
+        "REWARD": "Reward:"
+      },
+      "SUMMARY": {
+        "TOTAL_REWARDS_EARNED": "Total Rewards Earned"
+      },
+      "ARIA_LABELS": {
+        "CREATOR_CODE_PROGRESS": "Creator Code progress",
+        "CURRENT_MILESTONE_PROGRESS": "Current milestone progress",
+        "PROGRESS_TO_AMOUNT": "Progress to {amount} coins"
+      }
+    }
+  },
+  "HEADER": {
+    "VIEW_ROBLOX_PROFILE": "View Roblox Profile",
+    "LOGOUT": "Logout",
+    "START_TRADING": "Start Trading"
+  },
+  "FOOTER": {
+    "COMPANY_DESCRIPTION": "BloxSwaps is a trusted platform for all your trading needs with secure transactions and exceptional customer support.",
+    "LEGAL_LINKS": {
+      "TERMS_OF_USER": "Terms of Service",
+      "PRIVACY_POLICY": "Privacy Policy",
+      "REFUND_POLICY": "Refund Policy"
+    },
+    "RESOURCES": "Resources",
+    "SUPPORT": "Support",
+    "ROUTES": {
+      "FAQ": "FAQ",
+      "BLOG": "Blog",
+      "TRADE": "Trade",
+      "AFFILIATE": "Affiliate"
+    },
+    "SOCIALS": {
+      "TITLE": "Social Media",
+      "INSTAGRAM": "Instagram",
+      "TIKTOK": "TikTok",
+      "TWITTER": "X/Twitter",
+      "DISCORD": "Discord",
+      "YOUTUBE": "Youtube"
+    }
+  },
+  "AFFILIATE": {
+    "META": {
+      "TITLE": "BloxSwaps Affiliate Program - Earn 10% Commission on MM2 Referrals",
+      "DESCRIPTION": "Join the BloxSwaps affiliate program and earn 10% commission on every MM2 trade your referrals make. Create your custom referral code and start earning passive income from Murder Mystery 2 trading today!",
+      "KEYWORDS": "BloxSwaps affiliate, MM2 referral program, Murder Mystery 2 commission, earn money MM2, affiliate marketing, referral rewards, passive income trading, MM2 affiliate program"
+    },
+    "PAGE": {
+      "TITLE": "Affiliate Program",
+      "SUBTITLE": "Earn rewards by sharing Bloxswaps with your network"
+    },
+    "STATS": {
+      "TOTAL_TRADES": "Total Trades",
+      "TOTAL_PROFIT": "Total Profit",
+      "UNCLAIMED_PROFIT": "Unclaimed Profit",
+      "CLAIM_BUTTON": "Claim"
+    },
+    "REFERRAL_LINK": {
+      "TITLE_EXISTING": "Your Referral Link",
+      "TITLE_CREATE": "Create Referral Link",
+      "GUIDELINES": {
+        "TITLE": "Referral Code Guidelines",
+        "MAX_LENGTH": "Up to 25 characters long",
+        "ALPHANUMERIC_ONLY": "Letters and numbers only",
+        "NO_SPECIAL_CHARS": "No special characters or spaces",
+        "CANNOT_EDIT_WARNING": "Cannot be edited once created!"
+      },
+      "INPUT": {
+        "ARIA_LABEL": "Referral code input",
+        "PLACEHOLDER": "YourCustomCode123",
+        "DESCRIPTION_LOCKED": "Your affiliate code is locked and cannot be changed. Share this link to earn commissions!",
+        "DESCRIPTION_EDITING": "Click the checkmark to save your code!",
+        "DESCRIPTION_CREATE": "Create your custom affiliate code to start earning 10% commission on referral trades"
+      },
+      "VALIDATION": {
+        "EMPTY_ERROR": "Referral code cannot be empty",
+        "LENGTH_ERROR": "Code cannot exceed 25 characters",
+        "INVALID_CHARS_ERROR": "Only letters and numbers are allowed"
+      },
+      "COPY": {
+        "TOOLTIP": "Copy referral link",
+        "COPIED_TOOLTIP": "Copied!",
+        "COPIED_ARIA": "Link copied",
+        "COPY_ARIA": "Copy referral link"
+      },
+      "EDIT": {
+        "CREATE_TOOLTIP": "Create referral code",
+        "SAVE_TOOLTIP": "Save changes",
+        "CANCEL_TOOLTIP": "Cancel editing",
+        "SAVE_CANCEL_ARIA": "Save or cancel changes",
+        "CREATE_ARIA": "Create referral code"
+      },
+      "STATUS": {
+        "UNSAVED_CHANGES": "Unsaved changes"
+      }
+    },
+    "CONFIRMATION_MODAL": {
+      "TITLE": "Confirm Affiliate Code",
+      "SUBTITLE": "Ready to create your permanent code?",
+      "REFERRAL_CODE_SECTION": "Your Referral Code",
+      "NOTICE_SECTION": "Important Notice",
+      "NOTICE_TEXT": "This affiliate code cannot be changed or deleted once created. It will be your permanent referral identifier for earning 10% commission on trades.",
+      "CANCEL_BUTTON": "Cancel",
+      "CREATE_BUTTON": "Create Code"
+    },
+    "CODE_LOCKED_NOTICE": {
+      "TITLE": "Code Locked",
+      "DESCRIPTION": "Your affiliate code is active and cannot be modified. You can copy your link to share with others."
+    },
+    "TOASTS": {
+      "CANNOT_EDIT": {
+        "TITLE": "Cannot Edit Code",
+        "DESCRIPTION": "Affiliate codes cannot be edited once created. You can only copy your existing code."
+      },
+      "CREATE_SUCCESS": {
+        "TITLE": "Success",
+        "DESCRIPTION": "Your affiliate code has been created successfully!"
+      },
+      "CREATE_ERROR": {
+        "TITLE": "Error",
+        "DESCRIPTION": "Failed to create affiliate code"
+      },
+      "CLAIM_SUCCESS": {
+        "TITLE": "Success",
+        "DESCRIPTION": "Affiliate income claimed successfully!"
+      },
+      "CLAIM_ERROR": {
+        "TITLE": "Error",
+        "DESCRIPTION": "Failed to claim affiliate income"
+      }
+    }
+  }
 }

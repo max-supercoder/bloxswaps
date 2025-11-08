@@ -112,21 +112,29 @@ const LogInView = React.memo(function LogInView() {
     <div className="w-full h-full pt-2">
       <div className="w-full h-full flex items-center max-h-auto min-[912px]:py-0 py-5 relative">
         <div
-          className={`${isMobileOrTablet ? 'w-[90%]' : 'w-[75%]'} m-auto flex flex-col gap-3.5 items-center justify-center z-10 relative`}
+          className={`${
+            isMobileOrTablet ? 'w-[90%]' : 'w-[75%]'
+          } m-auto flex flex-col gap-3.5 items-center justify-center z-10 relative`}
         >
           <Image
             alt="bloxswaps-logo"
-            className={`object-cover ${isMobileOrTablet ? 'h-[32px] w-[187px]' : 'h-[40px] w-[234px]'}`}
+            className={`object-cover ${
+              isMobileOrTablet ? 'h-[32px] w-[187px]' : 'h-[40px] w-[234px]'
+            }`}
             quality={100}
             src={Logo}
           />
           <p
-            className={`text-center text-white ${isMobileOrTablet ? 'text-lg' : 'text-[22px]'} font-bold capitalize`}
+            className={`text-center text-white ${
+              isMobileOrTablet ? 'text-lg' : 'text-[22px]'
+            } font-bold capitalize`}
           >
             {t('PAGES.TRADE.SEND_TRADE.LOGIN_VIEW.TITLE')}
           </p>
           <p
-            className={`text-center text-white/70 ${isMobileOrTablet ? 'text-xs px-4' : 'text-sm'} font-normal`}
+            className={`text-center text-white/70 ${
+              isMobileOrTablet ? 'text-xs px-4' : 'text-sm'
+            } font-normal`}
           >
             {t('PAGES.TRADE.SEND_TRADE.LOGIN_VIEW.SUBTITLE')}
           </p>

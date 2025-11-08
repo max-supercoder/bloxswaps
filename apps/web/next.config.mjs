@@ -1,12 +1,13 @@
 import withBundleAnalyzer from '@next/bundle-analyzer';
-import { PrismaPlugin } from '@prisma/nextjs-monorepo-workaround-plugin';
 import withPlugins from 'next-compose-plugins';
 import createNextIntlPlugin from 'next-intl/plugin';
 import path from 'path';
 import { fileURLToPath } from 'url';
 import env from './env.mjs';
 
+// Explicitly point next-intl to the request config to ensure resolution in monorepos/Turbopack
 const withNextIntl = createNextIntlPlugin({
+  requestConfig: './src/i18n/request.ts',
   // Generate a messages.d.ts from your base locale for rich IntelliSense
   experimental: {
     createMessagesDeclaration: ['./messages/en.json'],
@@ -18,7 +19,7 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
  * @type {import('next').NextConfig}
  */
 const bundleAnalyzerEnabled = env.ANALYZE === 'true';
-const config = withPlugins(
+const composedConfig = withPlugins(
   [withNextIntl, [withBundleAnalyzer, { enabled: bundleAnalyzerEnabled }]],
   {
     productionBrowserSourceMaps: false,
@@ -50,31 +51,14 @@ const config = withPlugins(
     },
 
     pageExtensions: ['js', 'jsx', 'mdx', 'ts', 'tsx'],
-    webpack(webpackConfig, { isServer }) {
-      // Find and modify the SVG rule
-
-      if (isServer) {
-        webpackConfig.externals = [...webpackConfig.externals, '@prisma/client', 'prisma'];
-        // Add PrismaPlugin directly here for the server build
-        webpackConfig.plugins.push(new PrismaPlugin());
-      }
-
-      webpackConfig.resolve.extensions.push(
-        '.mjs',
-        '.js',
-        '.jsx',
-        '.ts',
-        '.tsx',
-        '.cjs',
-        '.md',
-        '.mdx',
-        '.json'
-      );
-      webpackConfig.resolve.alias['@'] = path.resolve(__dirname, '.');
-      webpackConfig.infrastructureLogging = {
-        level: 'error',
-      };
-      return webpackConfig;
+    // Align Turbopack with next-intl's virtual module resolution
+    turbopack: {
+      resolveAlias: {
+        '@': path.resolve(__dirname, '.'),
+        'next-intl/config': './src/i18n/request.ts',
+      },
+      resolveExtensions: ['.ts', '.tsx', '.mts', '.js', '.jsx', '.mjs', '.cjs'],
+      root: path.resolve(__dirname, '../..'), // adjust root to monorepo root
     },
     async rewrites() {
       return [
@@ -86,8 +70,8 @@ const config = withPlugins(
       ];
     },
     async headers() {
-      const isProd = process.env.VERCEL_ENV
-        ? process.env.VERCEL_ENV === 'production'
+      const isProd = env.VERCEL_ENV
+        ? env.VERCEL_ENV === 'production'
         : env.NODE_ENV === 'production';
 
       // If you prefer to only set these in prod:
@@ -116,9 +100,18 @@ const config = withPlugins(
         { source: '/:path*.map', headers: [{ key: 'X-Robots-Tag', value: 'noindex' }] },
       ];
     },
-
-    eslint: {},
   }
 );
+
+const config = async (phase, defaults) => {
+  const resolvedConfig = await composedConfig(phase, defaults);
+
+  if (resolvedConfig && 'amp' in resolvedConfig) {
+    // next-compose-plugins copies Next's defaults (including amp), so strip it to avoid warnings.
+    delete resolvedConfig.amp;
+  }
+
+  return resolvedConfig;
+};
 
 export default config;

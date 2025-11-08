@@ -446,7 +446,9 @@ export default function OfferTradeCard({
             </ScrollShadow>
             {items.length > 0 ? (
               <Button
-                className={`absolute bottom-0 right-0 w-fit h-7 bg-btn-grad rounded-tl-md rounded-tr-none rounded-bl-none rounded-br-md justify-center items-center flex border-[#fa4257] border-1 shadow-lg hover:shadow-[#D31027] transition-all saturate-0 ${hasActiveTrade ? 'opacity-50 cursor-not-allowed' : ''}`}
+                className={`absolute bottom-0 right-0 w-fit h-7 bg-btn-grad rounded-tl-md rounded-tr-none rounded-bl-none rounded-br-md justify-center items-center flex border-[#fa4257] border-1 shadow-lg hover:shadow-[#D31027] transition-all saturate-0 ${
+                  hasActiveTrade ? 'opacity-50 cursor-not-allowed' : ''
+                }`}
                 isDisabled={hasActiveTrade}
                 onPress={handleClearCart}
               >

@@ -12,7 +12,6 @@ import LoginModal from '@web/src/components/ui/modals/LoginModal';
 import { Locale } from '@web/src/i18n/request';
 import { useAuthStore } from '@web/src/stores/auth';
 import { AbstractIntlMessages, NextIntlClientProvider } from 'next-intl';
-import { ThemeProvider as NextThemesProvider } from 'next-themes';
 import { useEffect, useMemo, useState } from 'react';
 
 export interface ProvidersProps {
@@ -101,14 +100,7 @@ export default function Providers({ children, locale, messages, user }: Provider
                 shouldShowTimeoutProgress: true,
               }}
             />
-            <NextThemesProvider
-              disableTransitionOnChange
-              enableSystem
-              attribute="class"
-              defaultTheme="dark"
-            >
-              {children}
-            </NextThemesProvider>
+            {children}
             <LoginModal isOpen={isLoginModalOpen} onClose={closeLoginModal} />
           </HeroUIProvider>
         </NextIntlClientProvider>

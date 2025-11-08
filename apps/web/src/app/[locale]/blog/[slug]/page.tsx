@@ -18,9 +18,6 @@ import Link from 'next/link';
 
 export const revalidate = 3600;
 
-// Force static generation
-export const dynamic = 'force-static';
-
 interface BlogPostPageProps {
   params: Promise<{ slug: string; locale: Locale }>;
 }
@@ -467,7 +464,7 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
                 loading="eager"
                 src={image.url}
               />
-              <div className="absolute inset-0 bg-gradient-to-t from-dark to-transparent opacity-70" />
+              <div className="absolute inset-0 bg-linear-to-t from-dark to-transparent opacity-70" />
             </div>
           )}
 
@@ -480,7 +477,7 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
               <div className="flex flex-wrap items-center text-sm text-white/60 mb-8 pb-8 border-b border-blueGrey/20">
                 {author?.profileImage && (
                   <div className="flex items-center mr-6 mb-2">
-                    <div className="w-9 h-9 rounded-full overflow-hidden border-2 border-primary-500/30 mr-3 flex-shrink-0">
+                    <div className="w-9 h-9 rounded-full overflow-hidden border-2 border-primary-500/30 mr-3 shrink-0">
                       <Image
                         alt={author.name || tContent('DEFAULT_AUTHOR_IMAGE_ALT')}
                         className="object-cover w-full h-full"
@@ -542,7 +539,7 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
                 </div>
 
                 {/* Sidebar with Table of Contents */}
-                <div className={`${isRTL(locale) ? 'lg:order-1' : ''} lg:w-72 flex-shrink-0`}>
+                <div className={`${isRTL(locale) ? 'lg:order-1' : ''} lg:w-72 shrink-0`}>
                   <div className="lg:sticky lg:top-24">
                     {headings.length > 0 && (
                       <TableOfContents headings={headings} locale={locale} translations={tToc} />
@@ -606,7 +603,7 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
                             loading="lazy"
                             src={recPost.image.url}
                           />
-                          <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent opacity-70" />
+                          <div className="absolute inset-0 bg-linear-to-t from-black/60 to-transparent opacity-70" />
 
                           {/* Category badge */}
                           <div className="absolute top-3 left-3 z-10">
@@ -616,7 +613,7 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
                           </div>
                         </div>
                       )}
-                      <div className="flex-grow p-5 flex flex-col">
+                      <div className="grow p-5 flex flex-col">
                         {recPost && recPost.sys && (
                           <p className="text-xs text-primary-400 mb-2 font-medium flex items-center">
                             <time dateTime={String(recPost.sys.firstPublishedAt)}>

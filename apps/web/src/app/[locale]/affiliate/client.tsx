@@ -163,7 +163,9 @@ export default function Client({ affiliateCode }: { affiliateCode: string }) {
   };
 
   const handleCopy = async () => {
-    const fullUrl = `bloxswaps.com${locale === 'en' ? '' : `/${locale}`}/trade?ref=${referralCode || t('REFERRAL_LINK.INPUT.PLACEHOLDER')}`;
+    const fullUrl = `bloxswaps.com${locale === 'en' ? '' : `/${locale}`}/trade?ref=${
+      referralCode || t('REFERRAL_LINK.INPUT.PLACEHOLDER')
+    }`;
     try {
       await navigator.clipboard.writeText(fullUrl);
       setIsCopied(true);

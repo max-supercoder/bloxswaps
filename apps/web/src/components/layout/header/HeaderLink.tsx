@@ -32,7 +32,7 @@ const HeaderLink = function HeaderLink({ item, onDrawerClose }: Props) {
         className={cn(
           'cursor-pointer group inline-flex items-center justify-center gap-3 w-full',
           'relative h-16 px-5 transition-all duration-300 flex items-center overflow-hidden',
-          item.isActive ? 'bg-gradient-to-t from-transparent via-accent/[0.03] to-transparent' : ''
+          item.isActive ? 'bg-linear-to-t from-transparent via-accent/3 to-transparent' : ''
         )}
         onClick={() => {
           if (item.onClick) {
@@ -47,7 +47,7 @@ const HeaderLink = function HeaderLink({ item, onDrawerClose }: Props) {
           <div
             className={cn(
               'transition-all duration-300 h-[16px] w-[16px] relative z-10',
-              item.isActive ? '!text-accent scale-110' : '!text-white group-hover:!text-accent'
+              item.isActive ? 'text-accent! scale-110' : 'text-white! group-hover:text-accent!'
             )}
           >
             {item.icon}
@@ -77,9 +77,9 @@ const HeaderLink = function HeaderLink({ item, onDrawerClose }: Props) {
         {/* Premium active indicator */}
         {item.isActive && (
           <>
-            <div className="absolute top-0 inset-x-0 h-[1px] bg-gradient-to-r from-transparent via-accent/50 to-transparent" />
-            <div className="absolute bottom-0 inset-x-0 h-[1px] bg-gradient-to-r from-transparent via-accent/30 to-transparent" />
-            <div className="absolute -bottom-[1px] left-1/2 -translate-x-1/2 w-8 h-[1px] bg-accent/40" />
+            <div className="absolute top-0 inset-x-0 h-px bg-linear-to-r from-transparent via-accent/50 to-transparent" />
+            <div className="absolute bottom-0 inset-x-0 h-px bg-linear-to-r from-transparent via-accent/30 to-transparent" />
+            <div className="absolute -bottom-px left-1/2 -translate-x-1/2 w-8 h-px bg-accent/40" />
             <div className="absolute -bottom-[2px] left-1/2 -translate-x-1/2 w-4 h-[2px] bg-accent/20 blur-sm" />
           </>
         )}
@@ -94,7 +94,7 @@ const HeaderLink = function HeaderLink({ item, onDrawerClose }: Props) {
         className={cn(
           'group inline-flex items-center justify-start min-[456px]:justify-center gap-3 w-full',
           'relative h-16 px-5 transition-all duration-300 flex items-center overflow-hidden',
-          item.isActive ? 'bg-gradient-to-t from-transparent via-accent/[0.03] to-transparent' : ''
+          item.isActive ? 'bg-linear-to-t from-transparent via-accent/3 to-transparent' : ''
         )}
         href={item.path}
         // only prefetch the trade page for quicker navigation
@@ -109,7 +109,7 @@ const HeaderLink = function HeaderLink({ item, onDrawerClose }: Props) {
           <div
             className={cn(
               'transition-all duration-300 h-[16px] w-[16px] relative z-10',
-              item.isActive ? '!text-accent scale-110' : '!text-white group-hover:!text-accent'
+              item.isActive ? 'text-accent! scale-110' : 'text-white! group-hover:text-accent!'
             )}
           >
             {item.icon}
@@ -139,9 +139,9 @@ const HeaderLink = function HeaderLink({ item, onDrawerClose }: Props) {
         {/* Premium active indicator */}
         {item.isActive && (
           <>
-            <div className="absolute top-0 inset-x-0 h-[1px] bg-gradient-to-r from-transparent via-accent/50 to-transparent" />
-            <div className="absolute bottom-0 inset-x-0 h-[1px] bg-gradient-to-r from-transparent via-accent/30 to-transparent" />
-            <div className="absolute -bottom-[1px] left-1/2 -translate-x-1/2 w-8 h-[1px] bg-accent/40" />
+            <div className="absolute top-0 inset-x-0 h-px bg-linear-to-r from-transparent via-accent/50 to-transparent" />
+            <div className="absolute bottom-0 inset-x-0 h-px bg-linear-to-r from-transparent via-accent/30 to-transparent" />
+            <div className="absolute -bottom-px left-1/2 -translate-x-1/2 w-8 h-px bg-accent/40" />
             <div className="absolute -bottom-[2px] left-1/2 -translate-x-1/2 w-4 h-[2px] bg-accent/20 blur-sm" />
           </>
         )}

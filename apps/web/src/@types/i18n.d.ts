@@ -28,5 +28,3 @@ declare module 'next-intl/routing' {
     defaultLocale: Locale;
   }
 }
-
-

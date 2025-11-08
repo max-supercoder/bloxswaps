@@ -10,12 +10,8 @@
     "resolveJsonModule": true,
     "baseUrl": ".",
     "paths": {
-      "next-intl/*": [
-        "./node_modules/next-intl/*"
-      ],
-      "@web/*": [
-        "*"
-      ]
+      "next-intl/*": ["./node_modules/next-intl/*"],
+      "@web/*": ["*"]
     },
     "strictNullChecks": true,
     "skipLibCheck": true,
@@ -33,7 +29,5 @@
     "next-intl/**/*.d.ts",
     "scripts/mergeMessages.js"
   ],
-  "exclude": [
-    "node_modules"
-  ]
+  "exclude": ["node_modules"]
 }

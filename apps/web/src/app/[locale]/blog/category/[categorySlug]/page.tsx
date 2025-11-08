@@ -83,7 +83,9 @@ export async function generateMetadata({ params }: CategoryPageProps): Promise<M
 
   const title = `${category.title} - ${t('TITLE_SUFFIX')}`;
   const description = category.description || `${t('DESCRIPTION_PREFIX')} ${category.title}`;
-  const url = `${env.NEXT_PUBLIC_SITE_DOMAIN}/${locale === 'en' ? '' : `${locale}/`}blog/category/${categorySlug}`;
+  const url = `${env.NEXT_PUBLIC_SITE_DOMAIN}/${
+    locale === 'en' ? '' : `${locale}/`
+  }blog/category/${categorySlug}`;
 
   return {
     title,

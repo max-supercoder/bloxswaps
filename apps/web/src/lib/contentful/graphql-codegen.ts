@@ -7,7 +7,11 @@ const projectDir = process.cwd();
 loadEnvConfig(projectDir);
 
 const config: CodegenConfig = {
-  schema: `https://graphql.contentful.com/content/v1/spaces/${env.CONTENTFUL_SPACE_ID}/environments/${env.CONTENTFUL_ENVIRONMENT || 'master'}?access_token=${env.CONTENTFUL_ACCESS_TOKEN}`,
+  schema: `https://graphql.contentful.com/content/v1/spaces/${
+    env.CONTENTFUL_SPACE_ID
+  }/environments/${env.CONTENTFUL_ENVIRONMENT || 'master'}?access_token=${
+    env.CONTENTFUL_ACCESS_TOKEN
+  }`,
   documents: ['src/lib/contentful/queries/**/*.graphql'],
   overwrite: true,
   generates: {

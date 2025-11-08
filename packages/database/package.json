@@ -27,6 +27,6 @@
   "author": "",
   "license": "ISC",
   "dependencies": {
-    "@prisma/client": "6.4.1"
+    "@prisma/client": "6.5.0"
   }
 }
