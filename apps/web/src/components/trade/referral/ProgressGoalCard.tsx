@@ -17,8 +17,8 @@ export const ProgressGoalCard: React.FC<ProgressGoalCardProps> = ({
         isCompleted
           ? 'bg-gradient-to-r from-yellow-400/10 to-amber-600/10 border-yellow-500/30'
           : isCurrent
-          ? 'bg-gradient-to-r from-yellow-400/5 to-amber-600/5 border-yellow-500/20'
-          : 'bg-gray-800/30 border-gray-700/30'
+            ? 'bg-gradient-to-r from-yellow-400/5 to-amber-600/5 border-yellow-500/20'
+            : 'bg-gray-800/30 border-gray-700/30'
       }`}
     >
       <CardBody className="p-4">

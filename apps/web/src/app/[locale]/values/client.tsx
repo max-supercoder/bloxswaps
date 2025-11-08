@@ -49,7 +49,7 @@ export default function Client({ items }: Props) {
     }
 
     const marketValue = (i: InventoryItem) =>
-      new Decimal(i.currentPrices ? i.currentPrices.marketPrice ?? 0 : 0);
+      new Decimal(i.currentPrices ? (i.currentPrices.marketPrice ?? 0) : 0);
     const demandValue = (i: InventoryItem) => {
       const value = i.currentPrices?.demand;
       return typeof value === 'number' && !Number.isNaN(value) ? value : null;

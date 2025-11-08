@@ -21,7 +21,7 @@ const calculateMaxPrice = (items: InventoryItem[], priceField: 'sellPrice' | 'bu
   }
 
   const highestPriceDecimal = items.reduce((maxDecimal, item) => {
-    const raw = item.currentPrices ? item.currentPrices[priceField] ?? 0 : 0;
+    const raw = item.currentPrices ? (item.currentPrices[priceField] ?? 0) : 0;
     const currentPriceDecimal = new Decimal(raw || 0);
     return currentPriceDecimal.greaterThan(maxDecimal) ? currentPriceDecimal : maxDecimal;
   }, new Decimal(0));

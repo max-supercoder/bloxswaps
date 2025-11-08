@@ -557,8 +557,8 @@ export default function Client({ affiliateCode }: { affiliateCode: string }) {
                     validationError && isEditing
                       ? 'danger'
                       : isCodeValid && isEditing
-                      ? 'success'
-                      : 'default'
+                        ? 'success'
+                        : 'default'
                   }
                   description={
                     <TypewriterText
@@ -566,8 +566,8 @@ export default function Client({ affiliateCode }: { affiliateCode: string }) {
                         hasExistingCode
                           ? t('REFERRAL_LINK.INPUT.DESCRIPTION_LOCKED')
                           : isEditing
-                          ? t('REFERRAL_LINK.INPUT.DESCRIPTION_EDITING')
-                          : t('REFERRAL_LINK.INPUT.DESCRIPTION_CREATE')
+                            ? t('REFERRAL_LINK.INPUT.DESCRIPTION_EDITING')
+                            : t('REFERRAL_LINK.INPUT.DESCRIPTION_CREATE')
                       }
                     />
                   }

@@ -266,8 +266,8 @@ const TooltipContent = ({
   const netValueColor = netTradeValue.isPositive()
     ? 'text-green-400'
     : netTradeValue.isNegative()
-    ? 'text-red-400'
-    : 'text-gray-400';
+      ? 'text-red-400'
+      : 'text-gray-400';
 
   const labelText = useMemo(() => {
     return isTradeEligible
@@ -481,8 +481,8 @@ const CartModal = function CartModal({
                     netTradeValue.isPositive()
                       ? 'bg-green-900/50 text-green-400'
                       : netTradeValue.isZero()
-                      ? 'bg-gray-700 text-gray-300'
-                      : 'bg-red-900/50 text-red-400'
+                        ? 'bg-gray-700 text-gray-300'
+                        : 'bg-red-900/50 text-red-400'
                   }`}
                 >
                   <span className="text-gray-400 mr-0.5">

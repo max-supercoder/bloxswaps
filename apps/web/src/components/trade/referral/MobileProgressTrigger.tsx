@@ -158,8 +158,8 @@ export const MobileProgressTrigger: React.FC<MobileProgressTriggerProps> = ({
                       isCompleted
                         ? 'bg-green-400 shadow-sm shadow-green-400/50'
                         : isActive
-                        ? 'bg-yellow-400 animate-pulse'
-                        : 'bg-gray-600/50'
+                          ? 'bg-yellow-400 animate-pulse'
+                          : 'bg-gray-600/50'
                     }`}
                     initial={{ scale: 0 }}
                     transition={{ delay: index * 0.1 }}

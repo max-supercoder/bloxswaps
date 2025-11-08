@@ -430,10 +430,13 @@ export const useProgressAnimations = () => {
         });
 
         // Add finale particles after all checkpoints have exploded
-        const finaleTimeout = setTimeout(() => {
-          const finaleParticles = createFinaleParticles(canvas, positions);
-          particlesRef.current.push(...finaleParticles);
-        }, positions.length * 150 + 500);
+        const finaleTimeout = setTimeout(
+          () => {
+            const finaleParticles = createFinaleParticles(canvas, positions);
+            particlesRef.current.push(...finaleParticles);
+          },
+          positions.length * 150 + 500
+        );
 
         staggerTimeoutRefs.current.push(finaleTimeout);
       } catch (error) {

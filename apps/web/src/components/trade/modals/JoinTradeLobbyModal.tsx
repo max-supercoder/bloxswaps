@@ -191,10 +191,10 @@ const ChooseLobby = ({ onClose }: { onClose: () => void }) => {
               isActive
                 ? 'border-[#EA384D]/40 shadow-lg shadow-[#EA384D]/10'
                 : isCompleted
-                ? 'border-emerald-500/40'
-                : isFailed
-                ? 'border-[#EA384D]/40'
-                : 'border-[#323951]/40'
+                  ? 'border-emerald-500/40'
+                  : isFailed
+                    ? 'border-[#EA384D]/40'
+                    : 'border-[#323951]/40'
             )}
           >
             <button
@@ -223,10 +223,10 @@ const ChooseLobby = ({ onClose }: { onClose: () => void }) => {
                     isActive
                       ? 'text-[#EA384D]'
                       : isCompleted
-                      ? 'text-emerald-400'
-                      : isFailed
-                      ? 'text-[#EA384D]'
-                      : 'text-white/50'
+                        ? 'text-emerald-400'
+                        : isFailed
+                          ? 'text-[#EA384D]'
+                          : 'text-white/50'
                   )}
                 >
                   {isActive ? 'ACTIVE' : formatTradeStatus(step.status)}
@@ -445,7 +445,7 @@ interface TradeDetailRowProps {
 }
 
 function TradeDetailRow({ item, type, qtyLabel, unnamedLabel }: TradeDetailRowProps) {
-  const rarityKey = (item.chroma ? 'CHROMA' : item.rarity ?? 'COMMON') as ItemStyleKey;
+  const rarityKey = (item.chroma ? 'CHROMA' : (item.rarity ?? 'COMMON')) as ItemStyleKey;
   const { typeColor } = getItemCardStylings(rarityKey);
   const rarityLabel = item.chroma ? 'CHROMA' : item.rarity;
   const value = type === 'give' ? item.buyPrice * item.quantity : item.sellPrice * item.quantity;
@@ -502,7 +502,7 @@ function TradeDetailRow({ item, type, qtyLabel, unnamedLabel }: TradeDetailRowPr
 }
 
 function LobbyItemPreview({ item }: { item: TradeItemWithMeta }) {
-  const rarityKey = (item.chroma ? 'CHROMA' : item.rarity ?? 'COMMON') as ItemStyleKey;
+  const rarityKey = (item.chroma ? 'CHROMA' : (item.rarity ?? 'COMMON')) as ItemStyleKey;
   const { typeColor } = getItemCardStylings(rarityKey);
 
   return (
