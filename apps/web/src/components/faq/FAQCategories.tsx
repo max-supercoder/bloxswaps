@@ -1,9 +1,9 @@
-'use client';
+"use client";
 
-import { Accordion, AccordionItem, Button, Tab, Tabs } from '@heroui/react';
-import { env } from '@web/env.mjs';
-import { AnimatePresence, motion } from 'framer-motion';
-import parse from 'html-react-parser';
+import { Accordion, AccordionItem, Button, Tab, Tabs } from "@heroui/react";
+import { env } from "@web/env.mjs";
+import { AnimatePresence, motion } from "framer-motion";
+import parse from "html-react-parser";
 import {
   BarChartHorizontal,
   Cpu,
@@ -13,18 +13,18 @@ import {
   RefreshCw,
   Search,
   Shield,
-} from 'lucide-react';
-import { useTranslations } from 'next-intl';
-import { useMemo, useState } from 'react';
-import { FaDiscord } from 'react-icons/fa';
+} from "lucide-react";
+import { useTranslations } from "next-intl";
+import { useMemo, useState } from "react";
+import { FaDiscord } from "react-icons/fa";
 
 // Define categories for our FAQ
 const categoriesRaw = [
-  { key: 'general', labelKey: 'CATEGORY_GENERAL', icon: HelpCircle },
-  { key: 'trading', labelKey: 'CATEGORY_TRADING', icon: BarChartHorizontal },
-  { key: 'security', labelKey: 'CATEGORY_SECURITY', icon: Shield },
-  { key: 'items', labelKey: 'CATEGORY_ITEMS', icon: Package },
-  { key: 'bot', labelKey: 'CATEGORY_BOT', icon: Cpu },
+  { key: "general", labelKey: "CATEGORY_GENERAL", icon: HelpCircle },
+  { key: "trading", labelKey: "CATEGORY_TRADING", icon: BarChartHorizontal },
+  { key: "security", labelKey: "CATEGORY_SECURITY", icon: Shield },
+  { key: "items", labelKey: "CATEGORY_ITEMS", icon: Package },
+  { key: "bot", labelKey: "CATEGORY_BOT", icon: Cpu },
 ] as const;
 
 // Define type for a single FAQ item
@@ -42,18 +42,18 @@ interface FAQCategoriesProps {
 
 // Helper function to extract text content from an HTML string
 const getTextContentFromHTML = (htmlString: string): string => {
-  if (typeof document !== 'undefined') {
-    const div = document.createElement('div');
+  if (typeof document !== "undefined") {
+    const div = document.createElement("div");
     div.innerHTML = htmlString;
-    return div.textContent || div.innerText || '';
+    return div.textContent || div.innerText || "";
   }
   // Basic fallback for non-browser environments (e.g., SSR)
-  return htmlString.replace(/<[^>]+>/g, '').replace(/&nbsp;/g, ' ');
+  return htmlString.replace(/<[^>]+>/g, "").replace(/&nbsp;/g, " ");
 };
 
 export const FAQCategories = ({ searchTerm, setSearchTerm }: FAQCategoriesProps) => {
-  const t = useTranslations('PAGES.FAQ');
-  const [selectedCategory, setSelectedCategory] = useState('general');
+  const t = useTranslations("PAGES.FAQ");
+  const [selectedCategory, setSelectedCategory] = useState("general");
 
   const categories = useMemo(
     () =>
@@ -61,52 +61,52 @@ export const FAQCategories = ({ searchTerm, setSearchTerm }: FAQCategoriesProps)
         ...cat,
         label: t(cat.labelKey),
       })),
-    [t]
+    [t],
   );
 
   // Consolidate all FAQ items into a single array with category info
   const allFaqItems: FAQItem[] = useMemo(() => {
     const itemsByCategory = {
       general: [
-        { question: t('QUESTIONS.Q1'), answer: t.raw('QUESTIONS.A1') },
-        { question: t('QUESTIONS.Q4'), answer: t.raw('QUESTIONS.A4') },
-        { question: t('QUESTIONS.Q10'), answer: t.raw('QUESTIONS.A10') },
-        { question: t('QUESTIONS.Q11'), answer: t.raw('QUESTIONS.A11') },
-        { question: t('QUESTIONS.Q12'), answer: t.raw('QUESTIONS.A12') },
-        { question: t('QUESTIONS.Q17'), answer: t.raw('QUESTIONS.A17') },
-        { question: t('QUESTIONS.Q18'), answer: t.raw('QUESTIONS.A18') },
+        { question: t("QUESTIONS.Q1"), answer: t.raw("QUESTIONS.A1") },
+        { question: t("QUESTIONS.Q4"), answer: t.raw("QUESTIONS.A4") },
+        { question: t("QUESTIONS.Q10"), answer: t.raw("QUESTIONS.A10") },
+        { question: t("QUESTIONS.Q11"), answer: t.raw("QUESTIONS.A11") },
+        { question: t("QUESTIONS.Q12"), answer: t.raw("QUESTIONS.A12") },
+        { question: t("QUESTIONS.Q17"), answer: t.raw("QUESTIONS.A17") },
+        { question: t("QUESTIONS.Q18"), answer: t.raw("QUESTIONS.A18") },
       ],
       trading: [
-        { question: t('QUESTIONS.Q2'), answer: t.raw('QUESTIONS.A2') },
-        { question: t('QUESTIONS.Q3'), answer: t.raw('QUESTIONS.A3') },
-        { question: t('QUESTIONS.Q5'), answer: t.raw('QUESTIONS.A5') },
-        { question: t('QUESTIONS.Q13'), answer: t.raw('QUESTIONS.A13') },
-        { question: t('QUESTIONS.Q14'), answer: t.raw('QUESTIONS.A14') },
-        { question: t('QUESTIONS.Q21'), answer: t.raw('QUESTIONS.A21') },
-        { question: t('QUESTIONS.Q25'), answer: t.raw('QUESTIONS.A25') },
+        { question: t("QUESTIONS.Q2"), answer: t.raw("QUESTIONS.A2") },
+        { question: t("QUESTIONS.Q3"), answer: t.raw("QUESTIONS.A3") },
+        { question: t("QUESTIONS.Q5"), answer: t.raw("QUESTIONS.A5") },
+        { question: t("QUESTIONS.Q13"), answer: t.raw("QUESTIONS.A13") },
+        { question: t("QUESTIONS.Q14"), answer: t.raw("QUESTIONS.A14") },
+        { question: t("QUESTIONS.Q21"), answer: t.raw("QUESTIONS.A21") },
+        { question: t("QUESTIONS.Q25"), answer: t.raw("QUESTIONS.A25") },
       ],
       security: [
-        { question: t('QUESTIONS.Q6'), answer: t.raw('QUESTIONS.A6') },
-        { question: t('QUESTIONS.Q7'), answer: t.raw('QUESTIONS.A7') },
-        { question: t('QUESTIONS.Q15'), answer: t.raw('QUESTIONS.A15') },
+        { question: t("QUESTIONS.Q6"), answer: t.raw("QUESTIONS.A6") },
+        { question: t("QUESTIONS.Q7"), answer: t.raw("QUESTIONS.A7") },
+        { question: t("QUESTIONS.Q15"), answer: t.raw("QUESTIONS.A15") },
       ],
       items: [
-        { question: t('QUESTIONS.Q8'), answer: t.raw('QUESTIONS.A8') },
-        { question: t('QUESTIONS.Q9'), answer: t.raw('QUESTIONS.A9') },
+        { question: t("QUESTIONS.Q8"), answer: t.raw("QUESTIONS.A8") },
+        { question: t("QUESTIONS.Q9"), answer: t.raw("QUESTIONS.A9") },
       ],
       bot: [
-        { question: t('QUESTIONS.Q16'), answer: t.raw('QUESTIONS.A16') },
-        { question: t('QUESTIONS.Q19'), answer: t.raw('QUESTIONS.A19') },
-        { question: t('QUESTIONS.Q20'), answer: t.raw('QUESTIONS.A20') },
-        { question: t('QUESTIONS.Q22'), answer: t.raw('QUESTIONS.A22') },
-        { question: t('QUESTIONS.Q23'), answer: t.raw('QUESTIONS.A23') },
-        { question: t('QUESTIONS.Q24'), answer: t.raw('QUESTIONS.A24') },
+        { question: t("QUESTIONS.Q16"), answer: t.raw("QUESTIONS.A16") },
+        { question: t("QUESTIONS.Q19"), answer: t.raw("QUESTIONS.A19") },
+        { question: t("QUESTIONS.Q20"), answer: t.raw("QUESTIONS.A20") },
+        { question: t("QUESTIONS.Q22"), answer: t.raw("QUESTIONS.A22") },
+        { question: t("QUESTIONS.Q23"), answer: t.raw("QUESTIONS.A23") },
+        { question: t("QUESTIONS.Q24"), answer: t.raw("QUESTIONS.A24") },
       ],
     };
 
     // Flatten the structure and add category key
     return Object.entries(itemsByCategory).flatMap(([categoryKey, items]) =>
-      items.map((item) => ({ ...item, categoryKey }))
+      items.map((item) => ({ ...item, categoryKey })),
     );
   }, [t]);
 
@@ -118,7 +118,9 @@ export const FAQCategories = ({ searchTerm, setSearchTerm }: FAQCategoriesProps)
       (item) =>
         item.question.toLowerCase().includes(lowerCaseSearchTerm) ||
         // Simple check on answer string; consider parsing HTML for more robust search
-        getTextContentFromHTML(item.answer).toLowerCase().includes(lowerCaseSearchTerm)
+        getTextContentFromHTML(item.answer)
+          .toLowerCase()
+          .includes(lowerCaseSearchTerm),
     );
   }, [searchTerm, allFaqItems]);
 
@@ -133,7 +135,7 @@ export const FAQCategories = ({ searchTerm, setSearchTerm }: FAQCategoriesProps)
       y: 0,
       transition: {
         duration: 0.4,
-        ease: 'easeOut',
+        ease: "easeOut",
       },
     },
     exit: {
@@ -141,17 +143,17 @@ export const FAQCategories = ({ searchTerm, setSearchTerm }: FAQCategoriesProps)
       y: 0,
       transition: {
         duration: 0.3,
-        ease: 'easeIn',
+        ease: "easeIn",
       },
     },
   };
 
   // Custom accordion item style
   const accordionItemClass =
-    'py-3 sm:py-4 px-4 sm:px-6 mb-3 sm:mb-4 bg-dark-blue-two rounded-lg border border-grey/20 relative overflow-hidden';
+    "py-3 sm:py-4 px-4 sm:px-6 mb-3 sm:mb-4 bg-dark-blue-two rounded-lg border border-grey/20 relative overflow-hidden";
   const accordionTitleClass =
-    'text-white/90 text-base sm:text-lg md:text-xl font-medium relative z-10';
-  const accordionContentClass = 'faq-answer text-sm sm:text-base text-zinc-400 relative z-10';
+    "text-white/90 text-base sm:text-lg md:text-xl font-medium relative z-10";
+  const accordionContentClass = "faq-answer text-sm sm:text-base text-zinc-400 relative z-10";
 
   return (
     <section className="py-8 sm:py-10 md:py-12">
@@ -166,21 +168,21 @@ export const FAQCategories = ({ searchTerm, setSearchTerm }: FAQCategoriesProps)
           >
             <div className="mb-6 sm:mb-8 md:mb-10">
               <h2 className="text-xl sm:text-2xl md:text-3xl font-bold text-white mb-2 sm:mb-3 md:mb-4">
-                {t('ALL_QUESTIONS_TITLE')}
+                {t("ALL_QUESTIONS_TITLE")}
               </h2>
-              <p className="text-sm sm:text-base text-zinc-400">{t('BROWSE_BY_CATEGORY')}</p>
+              <p className="text-sm sm:text-base text-zinc-400">{t("BROWSE_BY_CATEGORY")}</p>
             </div>
 
             <div className="mb-6 sm:mb-8 md:mb-10">
               <Tabs
                 classNames={{
-                  base: 'w-full',
-                  tab: 'data-[selected=true]:text-accent data-[selected=true]:border-accent text-white text-sm sm:text-base min-w-fit px-3 sm:px-4',
-                  tabContent: 'group-data-[selected=true]:text-gray-500',
+                  base: "w-full",
+                  tab: "data-[selected=true]:text-accent data-[selected=true]:border-accent text-white text-sm sm:text-base min-w-fit px-3 sm:px-4",
+                  tabContent: "group-data-[selected=true]:text-gray-500",
                   tabList:
-                    'bg-dark-blue-two p-0 rounded-xl overflow-x-auto flex-nowrap w-full max-w-full',
-                  cursor: 'bg-accent',
-                  panel: 'py-4 sm:py-6',
+                    "bg-dark-blue-two p-0 rounded-xl overflow-x-auto flex-nowrap w-full max-w-full",
+                  cursor: "bg-accent",
+                  panel: "py-4 sm:py-6",
                 }}
                 color="primary"
                 selectedKey={selectedCategory}
@@ -225,11 +227,11 @@ export const FAQCategories = ({ searchTerm, setSearchTerm }: FAQCategoriesProps)
               <h2 className="text-xl sm:text-2xl md:text-3xl font-bold text-white mb-2 sm:mb-3 md:mb-4">
                 <div className="flex items-center">
                   <Search className="mr-3 h-5 w-5 text-accent" />
-                  {t('SEARCH_RESULTS_TITLE')}
+                  {t("SEARCH_RESULTS_TITLE")}
                 </div>
               </h2>
               <p className="text-sm sm:text-base text-zinc-400">
-                {t('SEARCH_RESULTS_COUNT', {
+                {t("SEARCH_RESULTS_COUNT", {
                   count: filteredFaqItems.length,
                   searchTerm,
                 })}
@@ -250,15 +252,15 @@ export const FAQCategories = ({ searchTerm, setSearchTerm }: FAQCategoriesProps)
               </Accordion>
             ) : (
               <div className="text-center py-8 sm:py-10">
-                <p className="text-zinc-400 text-sm sm:text-base mb-4">{t('NO_RESULTS_FOUND')}</p>
+                <p className="text-zinc-400 text-sm sm:text-base mb-4">{t("NO_RESULTS_FOUND")}</p>
                 <Button
                   className="text-accent bg-accent/10 hover:bg-accent/20"
                   color="primary"
                   startContent={<RefreshCw className="h-4 w-4" />}
                   variant="flat"
-                  onPress={() => setSearchTerm('')}
+                  onPress={() => setSearchTerm("")}
                 >
-                  {t('CLEAR_SEARCH_BUTTON_TEXT')}
+                  {t("CLEAR_SEARCH_BUTTON_TEXT")}
                 </Button>
               </div>
             )}
@@ -271,10 +273,10 @@ export const FAQCategories = ({ searchTerm, setSearchTerm }: FAQCategoriesProps)
         <div className="relative z-10 flex flex-col md:flex-row items-center justify-between gap-4 sm:gap-6">
           <div>
             <h3 className="text-lg sm:text-xl md:text-2xl font-bold text-white mb-1 sm:mb-2 text-center md:text-left">
-              {t('DISCORD_SUPPORT_TITLE')}
+              {t("DISCORD_SUPPORT_TITLE")}
             </h3>
             <p className="text-sm sm:text-base text-zinc-200 text-center md:text-left">
-              {t('DISCORD_SUPPORT_PROMPT')}
+              {t("DISCORD_SUPPORT_PROMPT")}
             </p>
           </div>
           <Button
@@ -287,7 +289,7 @@ export const FAQCategories = ({ searchTerm, setSearchTerm }: FAQCategoriesProps)
             startContent={<FaDiscord className="h-5 w-5" />}
             target="_blank"
           >
-            {t('DISCORD_SUPPORT_BUTTON')}
+            {t("DISCORD_SUPPORT_BUTTON")}
           </Button>
         </div>
       </div>

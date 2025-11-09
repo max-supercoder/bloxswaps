@@ -1,16 +1,16 @@
-'use client';
+"use client";
 
-import fallbackImage from '@web/public/images/fallbackItemImage.png';
-import CoinIcon from '@web/src/components/ui/icons/CoinIcon';
-import { abbreviatePrice } from '@web/src/lib/utils';
-import { SelectableItem, useCartStore } from '@web/src/stores/cart';
-import { useTradeStore } from '@web/src/stores/trade';
-import { ItemRarity } from '@web/src/utils/constants';
-import Decimal from 'decimal.js';
-import { useTranslations } from 'next-intl';
-import Image from 'next/image';
-import { memo, useCallback, useMemo } from 'react';
-import { IoMdCart } from 'react-icons/io';
+import fallbackImage from "@web/public/images/fallbackItemImage.png";
+import CoinIcon from "@web/src/components/ui/icons/CoinIcon";
+import { abbreviatePrice } from "@web/src/lib/utils";
+import { SelectableItem, useCartStore } from "@web/src/stores/cart";
+import { useTradeStore } from "@web/src/stores/trade";
+import { ItemRarity } from "@web/src/utils/constants";
+import Decimal from "decimal.js";
+import { useTranslations } from "next-intl";
+import Image from "next/image";
+import { memo, useCallback, useMemo } from "react";
+import { IoMdCart } from "react-icons/io";
 
 // ===== Component Parts =====
 
@@ -53,24 +53,24 @@ const CartItemCard = ({ item, isRight = false, disabled = false, onRemove }: Car
   const getRarityColor = (rarity: string): string => {
     switch (rarity) {
       case ItemRarity.UNIQUE:
-        return '#D4AF37';
+        return "#D4AF37";
       case ItemRarity.CHROMA:
-        return '#FE02D3';
+        return "#FE02D3";
       case ItemRarity.ANCIENT:
-        return '#7952c2';
+        return "#7952c2";
       case ItemRarity.GODLY:
-        return '#9932CC';
+        return "#9932CC";
       case ItemRarity.VINTAGE:
-        return '#FFD700';
+        return "#FFD700";
       case ItemRarity.LEGENDARY:
-        return '#B22222';
+        return "#B22222";
       case ItemRarity.RARE:
-        return '#3CB371';
+        return "#3CB371";
       case ItemRarity.UNCOMMON:
-        return '#4169E1';
+        return "#4169E1";
       case ItemRarity.COMMON:
       default:
-        return '#A9A9A9';
+        return "#A9A9A9";
     }
   };
 
@@ -78,41 +78,41 @@ const CartItemCard = ({ item, isRight = false, disabled = false, onRemove }: Car
   const getRarityGradient = (rarity: string): string => {
     switch (rarity) {
       case ItemRarity.UNIQUE:
-        return 'linear-gradient(180deg, rgba(10,12,20,0.95) 0%, rgba(212,175,55,0.05) 100%)';
+        return "linear-gradient(180deg, rgba(10,12,20,0.95) 0%, rgba(212,175,55,0.05) 100%)";
       case ItemRarity.CHROMA:
-        return 'linear-gradient(180deg, rgba(10,12,20,0.9) 0%, rgba(217,0,0,0.03) 20%, rgba(224,218,50,0.03) 40%, rgba(1,216,3,0.03) 60%, rgba(0,208,218,0.03) 80%, rgba(62,15,214,0.03) 100%)';
+        return "linear-gradient(180deg, rgba(10,12,20,0.9) 0%, rgba(217,0,0,0.03) 20%, rgba(224,218,50,0.03) 40%, rgba(1,216,3,0.03) 60%, rgba(0,208,218,0.03) 80%, rgba(62,15,214,0.03) 100%)";
       case ItemRarity.ANCIENT:
-        return 'linear-gradient(180deg, rgba(10,12,20,0.95) 0%, rgba(121,82,194,0.08) 100%)';
+        return "linear-gradient(180deg, rgba(10,12,20,0.95) 0%, rgba(121,82,194,0.08) 100%)";
       case ItemRarity.GODLY:
-        return 'linear-gradient(180deg, rgba(10,12,20,0.95) 0%, rgba(153,50,204,0.08) 100%)';
+        return "linear-gradient(180deg, rgba(10,12,20,0.95) 0%, rgba(153,50,204,0.08) 100%)";
       case ItemRarity.VINTAGE:
-        return 'linear-gradient(180deg, rgba(10,12,20,0.95) 0%, rgba(255,215,0,0.05) 100%)';
+        return "linear-gradient(180deg, rgba(10,12,20,0.95) 0%, rgba(255,215,0,0.05) 100%)";
       case ItemRarity.LEGENDARY:
-        return 'linear-gradient(180deg, rgba(10,12,20,0.95) 0%, rgba(178,34,34,0.08) 100%)';
+        return "linear-gradient(180deg, rgba(10,12,20,0.95) 0%, rgba(178,34,34,0.08) 100%)";
       case ItemRarity.RARE:
-        return 'linear-gradient(180deg, rgba(10,12,20,0.95) 0%, rgba(60,179,113,0.08) 100%)';
+        return "linear-gradient(180deg, rgba(10,12,20,0.95) 0%, rgba(60,179,113,0.08) 100%)";
       case ItemRarity.UNCOMMON:
-        return 'linear-gradient(180deg, rgba(10,12,20,0.95) 0%, rgba(65,105,225,0.08) 100%)';
+        return "linear-gradient(180deg, rgba(10,12,20,0.95) 0%, rgba(65,105,225,0.08) 100%)";
       case ItemRarity.COMMON:
       default:
-        return 'linear-gradient(180deg, rgba(10,12,20,0.95) 0%, rgba(169,169,169,0.05) 100%)';
+        return "linear-gradient(180deg, rgba(10,12,20,0.95) 0%, rgba(169,169,169,0.05) 100%)";
     }
   };
 
   // Special chroma properties
   const chromaBorder =
-    'linear-gradient(90deg, #D90000, #E0DA32, #01D803, #00D0DA, #3E0FD6, #DC06E0)';
+    "linear-gradient(90deg, #D90000, #E0DA32, #01D803, #00D0DA, #3E0FD6, #DC06E0)";
 
   const rarityColor = useMemo(
-    () => (item.chroma ? '#FE02D3' : getRarityColor(item.rarity)),
-    [item.rarity, item.chroma]
+    () => (item.chroma ? "#FE02D3" : getRarityColor(item.rarity)),
+    [item.rarity, item.chroma],
   );
 
   const rarityGradient = useMemo(() => getRarityGradient(item.rarity), [item.rarity]);
 
   const itemPrice = isRight
-    ? item.currentPrices?.sellPrice?.toString() || '0'
-    : item.currentPrices?.buyPrice?.toString() || '0';
+    ? item.currentPrices?.sellPrice?.toString() || "0"
+    : item.currentPrices?.buyPrice?.toString() || "0";
 
   const { removeItemFromSelectedSendItems, removeItemFromSelectedReceiveItems } = useCartStore();
   const { activeTrade } = useTradeStore();
@@ -146,7 +146,7 @@ const CartItemCard = ({ item, isRight = false, disabled = false, onRemove }: Car
         className="h-full w-full flex items-center justify-center relative overflow-hidden rounded-none"
         style={{
           background: rarityGradient,
-          borderBottom: item.chroma ? 'none' : `2px solid ${rarityColor}`,
+          borderBottom: item.chroma ? "none" : `2px solid ${rarityColor}`,
         }}
       >
         {/* Rainbow static border for chroma items */}
@@ -203,7 +203,7 @@ const CartItemCard = ({ item, isRight = false, disabled = false, onRemove }: Car
 
         {/* Hover overlay for removal */}
         {!disabled && !hasActiveTrade && (
-          <CartItemHoverOverlay clearText={t('PAGES.TRADE.COMMON.REMOVE')} onClick={handleRemove} />
+          <CartItemHoverOverlay clearText={t("PAGES.TRADE.COMMON.REMOVE")} onClick={handleRemove} />
         )}
       </div>
     </div>

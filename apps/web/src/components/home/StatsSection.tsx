@@ -1,5 +1,5 @@
-import { BarChart3, HeadphonesIcon, Package, Users2 } from 'lucide-react';
-import { StatisticCard } from './StatisticCard';
+import { BarChart3, HeadphonesIcon, Package, Users2 } from "lucide-react";
+import { StatisticCard } from "./StatisticCard";
 
 export const StatsSection = () => {
   return (

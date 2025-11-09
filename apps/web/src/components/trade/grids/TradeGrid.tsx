@@ -1,19 +1,19 @@
-'use client';
+"use client";
 
-import { cn } from '@heroui/theme';
-import { InventoryItem } from '@web/src/@types/api.responses';
-import { useDeviceType } from '@web/src/hooks/useDeviceType';
-import { InventoryViewMode } from '@web/src/hooks/useSendInventorySync';
-import { useInventoryStore } from '@web/src/stores/inventory';
-import { useTradeStore } from '@web/src/stores/trade';
-import { Decimal } from 'decimal.js';
-import { AlertOctagonIcon } from 'lucide-react';
-import { useTranslations } from 'next-intl';
-import React, { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { VirtuosoGrid } from 'react-virtuoso';
-import GridItemCard from '../cards/GridItemCard';
-import ResetFiltersButton from '../filters/ResetFiltersButton';
-import CustomScroller from './CustomScroller';
+import { cn } from "@heroui/theme";
+import { InventoryItem } from "@web/src/@types/api.responses";
+import { useDeviceType } from "@web/src/hooks/useDeviceType";
+import { InventoryViewMode } from "@web/src/hooks/useSendInventorySync";
+import { useInventoryStore } from "@web/src/stores/inventory";
+import { useTradeStore } from "@web/src/stores/trade";
+import { Decimal } from "decimal.js";
+import { AlertOctagonIcon } from "lucide-react";
+import { useTranslations } from "next-intl";
+import React, { memo, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { VirtuosoGrid } from "react-virtuoso";
+import GridItemCard from "../cards/GridItemCard";
+import ResetFiltersButton from "../filters/ResetFiltersButton";
+import CustomScroller from "./CustomScroller";
 
 interface TradeGridProps {
   data: InventoryItem[];
@@ -40,9 +40,9 @@ function TradeGrid(props: TradeGridProps): React.ReactNode {
     data,
     isRight = false,
     animateItems = false,
-    className = '',
+    className = "",
     customFirstItem,
-    usedKey = '',
+    usedKey = "",
   } = props;
   const { activeTrade } = useTradeStore();
   const { sendTradeActiveTab } = useInventoryStore();
@@ -59,9 +59,9 @@ function TradeGrid(props: TradeGridProps): React.ReactNode {
   // Set overscan based on device type
   const overscanCount = useMemo(() => {
     switch (deviceType) {
-      case 'mobile':
+      case "mobile":
         return MOBILE_OVERSCAN;
-      case 'tablet':
+      case "tablet":
         return TABLET_OVERSCAN;
       default:
         return DESKTOP_OVERSCAN;
@@ -88,15 +88,15 @@ function TradeGrid(props: TradeGridProps): React.ReactNode {
 
   // Grid configuration - defines CSS classes without hardcoded column counts
   const gridConfig = useMemo(() => {
-    if (deviceType === 'mobile') {
-      return { cssClasses: 'grid-cols-3 xs:grid-cols-4' };
+    if (deviceType === "mobile") {
+      return { cssClasses: "grid-cols-3 xs:grid-cols-4" };
     }
-    if (deviceType === 'tablet') {
-      return { cssClasses: 'grid-cols-6 md:grid-cols-7' };
+    if (deviceType === "tablet") {
+      return { cssClasses: "grid-cols-6 md:grid-cols-7" };
     }
     // For desktop with mobile layout
     return {
-      cssClasses: 'grid-cols-3 md:grid-cols-4 lg:grid-cols-5 2xl:grid-cols-6 3xl:grid-cols-7',
+      cssClasses: "grid-cols-3 md:grid-cols-4 lg:grid-cols-5 2xl:grid-cols-6 3xl:grid-cols-7",
     };
   }, [deviceType]);
 
@@ -108,14 +108,14 @@ function TradeGrid(props: TradeGridProps): React.ReactNode {
   const calculateColumnCount = useCallback(() => {
     if (!gridRef.current) return;
 
-    const gridElement = gridRef.current.querySelector('.grid');
+    const gridElement = gridRef.current.querySelector(".grid");
     if (!gridElement) return;
 
     const computedStyle = window.getComputedStyle(gridElement);
     const gridTemplateColumns = computedStyle.gridTemplateColumns;
 
-    if (gridTemplateColumns && gridTemplateColumns !== 'none') {
-      const newColumnCount = gridTemplateColumns.split(' ').length;
+    if (gridTemplateColumns && gridTemplateColumns !== "none") {
+      const newColumnCount = gridTemplateColumns.split(" ").length;
       if (newColumnCount !== columnCount && newColumnCount > 0) {
         setColumnCount(newColumnCount);
       }
@@ -130,8 +130,8 @@ function TradeGrid(props: TradeGridProps): React.ReactNode {
       calculateColumnCount();
     };
 
-    window.addEventListener('resize', handleResize);
-    return () => window.removeEventListener('resize', handleResize);
+    window.addEventListener("resize", handleResize);
+    return () => window.removeEventListener("resize", handleResize);
   }, [calculateColumnCount, gridConfig]);
 
   // Also calculate on mount and when data changes
@@ -182,15 +182,15 @@ function TradeGrid(props: TradeGridProps): React.ReactNode {
       const isLeftCol = col === 0;
       const isRightCol = col === columnCount - 1;
 
-      let positionType = 'center';
-      if (isTopRow && isLeftCol) positionType = 'top-left';
-      else if (isTopRow && isRightCol) positionType = 'top-right';
-      else if (isBottomRow && isLeftCol) positionType = 'bottom-left';
-      else if (isBottomRow && isRightCol) positionType = 'bottom-right';
-      else if (isTopRow) positionType = 'top';
-      else if (isBottomRow) positionType = 'bottom';
-      else if (isLeftCol) positionType = 'left';
-      else if (isRightCol) positionType = 'right';
+      let positionType = "center";
+      if (isTopRow && isLeftCol) positionType = "top-left";
+      else if (isTopRow && isRightCol) positionType = "top-right";
+      else if (isBottomRow && isLeftCol) positionType = "bottom-left";
+      else if (isBottomRow && isRightCol) positionType = "bottom-right";
+      else if (isTopRow) positionType = "top";
+      else if (isBottomRow) positionType = "bottom";
+      else if (isLeftCol) positionType = "left";
+      else if (isRightCol) positionType = "right";
 
       return (
         <div
@@ -212,7 +212,7 @@ function TradeGrid(props: TradeGridProps): React.ReactNode {
           data-row={row}
         >
           <GridItemCard
-            key={`${itemData.id}-${itemData.rarity}-${isRight ? 'right' : 'left'}-grid`}
+            key={`${itemData.id}-${itemData.rarity}-${isRight ? "right" : "left"}-grid`}
             isOverstock={isOverstock}
             isRight={isRight}
             item={itemData}
@@ -221,7 +221,7 @@ function TradeGrid(props: TradeGridProps): React.ReactNode {
         </div>
       );
     },
-    [customFirstItem, data, isRight, sendTradeActiveTab, columnCount]
+    [customFirstItem, data, isRight, sendTradeActiveTab, columnCount],
   );
 
   // Use a simple div for the scroller
@@ -229,7 +229,7 @@ function TradeGrid(props: TradeGridProps): React.ReactNode {
     (props: any) => {
       return <CustomScroller className="scrollbar-default" {...props} isRight={isRight} />;
     },
-    [isRight]
+    [isRight],
   );
 
   // Adjust total count for mobile layout first item
@@ -245,20 +245,20 @@ function TradeGrid(props: TradeGridProps): React.ReactNode {
 
   // Dynamic grid row height - force mobile layout for all devices
   const gridRowHeight = useMemo(() => {
-    return '[grid-auto-rows:8rem]';
+    return "[grid-auto-rows:8rem]";
   }, []);
 
   return (
-    <div key={`trade-grid-${usedKey.length > 0 ? usedKey : 'default'}`} className="relative h-full">
+    <div key={`trade-grid-${usedKey.length > 0 ? usedKey : "default"}`} className="relative h-full">
       {data.length === 0 && (
         <div className="h-full w-full flex flex-col items-center justify-center bg-dark-blue-two/30 rounded-md">
           <div className="p-6 text-center flex flex-col items-center justify-center">
             <AlertOctagonIcon className="h-10 w-10 text-yellow-500 mb-2" />
             <h3 className="text-lg font-semibold text-white/90 mb-2">
-              {t('PAGES.TRADE.TRADE_GRID.NO_ITEMS_FOUND')}
+              {t("PAGES.TRADE.TRADE_GRID.NO_ITEMS_FOUND")}
             </h3>
             <p className="text-white/60 text-sm">
-              {t('PAGES.TRADE.TRADE_GRID.TRY_ADJUSTING_FILTERS')}
+              {t("PAGES.TRADE.TRADE_GRID.TRY_ADJUSTING_FILTERS")}
             </p>
             <div className="mt-4">
               <ResetFiltersButton />
@@ -269,11 +269,11 @@ function TradeGrid(props: TradeGridProps): React.ReactNode {
       {data.length > 0 && (
         <div ref={gridRef} className="h-full w-full">
           <VirtuosoGrid
-            className={`h-full ${className} ${isLocked ? 'pointer-events-none opacity-70' : ''}`}
+            className={`h-full ${className} ${isLocked ? "pointer-events-none opacity-70" : ""}`}
             components={{
               Scroller: ScrollerComponent,
               Footer: () => {
-                if (deviceType !== 'mobile' && deviceType !== 'tablet') return null;
+                if (deviceType !== "mobile" && deviceType !== "tablet") return null;
                 return (
                   <div className="h-20">
                     <div className="h-20" />
@@ -281,9 +281,9 @@ function TradeGrid(props: TradeGridProps): React.ReactNode {
                 );
               },
             }}
-            itemClassName={`h-full w-full ${isLocked ? 'pointer-events-none opacity-70' : ''}`}
+            itemClassName={`h-full w-full ${isLocked ? "pointer-events-none opacity-70" : ""}`}
             itemContent={renderItem}
-            listClassName={cn('grid', gridColumns, gridRowHeight, 'place-items-start', 'gap-0.5')}
+            listClassName={cn("grid", gridColumns, gridRowHeight, "place-items-start", "gap-0.5")}
             overscan={overscanCount}
             totalCount={totalCount}
           />
@@ -293,10 +293,10 @@ function TradeGrid(props: TradeGridProps): React.ReactNode {
         <div className="absolute inset-0 flex items-center justify-center backdrop-blur-sm bg-black/30">
           <div className="bg-white/10 backdrop-blur-md p-6 rounded-lg text-center">
             <h3 className="text-xl font-semibold text-white mb-2">
-              {t('PAGES.TRADE.TRADE_GRID.ACTIVE_TRADE_IN_PROGRESS')}
+              {t("PAGES.TRADE.TRADE_GRID.ACTIVE_TRADE_IN_PROGRESS")}
             </h3>
             <p className="text-white/80">
-              {t('PAGES.TRADE.TRADE_GRID.ACTIVE_TRADE_IN_PROGRESS_DESCRIPTION')}
+              {t("PAGES.TRADE.TRADE_GRID.ACTIVE_TRADE_IN_PROGRESS_DESCRIPTION")}
             </p>
           </div>
         </div>
@@ -306,6 +306,6 @@ function TradeGrid(props: TradeGridProps): React.ReactNode {
 }
 
 // Set displayName for debugging
-TradeGrid.displayName = 'TradeGrid';
+TradeGrid.displayName = "TradeGrid";
 
 export default memo(TradeGrid);

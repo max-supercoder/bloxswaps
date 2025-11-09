@@ -2,8 +2,10 @@
   "recommendations": [
     // Tailwind CSS Intellisense
     "bradlc.vscode-tailwindcss",
+    // Biome – formatter + linter
+    "biomejs.biome",
+    // Optional: Prettier if you need non-Biome languages
     "esbenp.prettier-vscode",
-    "dbaeumer.vscode-eslint",
     "aaron-bond.better-comments"
   ]
 }

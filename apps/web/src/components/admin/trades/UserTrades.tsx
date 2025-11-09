@@ -1,8 +1,8 @@
-import { Button, Card, Divider, Input } from '@heroui/react';
-import { TradeWithItemDetails } from '@web/src/app/[locale]/admin/client';
-import { AdminSearchResultRobloxUser } from '@web/src/types/admin';
-import { motion } from 'framer-motion';
-import { ArrowDownCircle, ArrowUpCircle, BarChart2, User } from 'lucide-react';
+import { Button, Card, Divider, Input } from "@heroui/react";
+import { TradeWithItemDetails } from "@web/src/app/[locale]/admin/client";
+import { AdminSearchResultRobloxUser } from "@web/src/types/admin";
+import { motion } from "framer-motion";
+import { ArrowDownCircle, ArrowUpCircle, BarChart2, User } from "lucide-react";
 
 // Animation variants
 const containerVariants = {
@@ -21,7 +21,7 @@ const itemVariants = {
     opacity: 1,
     y: 0,
     transition: {
-      type: 'spring',
+      type: "spring",
       duration: 0.5,
     },
   },
@@ -36,21 +36,21 @@ interface UserTradesProps {
 
 // Custom input styles for consistency
 const inputStyles = {
-  base: 'w-full',
-  label: 'text-white text-xs font-bold mb-1.5',
+  base: "w-full",
+  label: "text-white text-xs font-bold mb-1.5",
   inputWrapper: [
-    'bg-[#060607]',
-    'border-[#1A1A1D]/50 border-1',
-    'data-[hover=true]:border-[#1A1A1D]/80',
-    'group-data-[focus=true]:border-accent/70',
-    'h-10',
-    'rounded-md',
-    'shadow-lg',
-    'shadow-black/10',
+    "bg-[#060607]",
+    "border-[#1A1A1D]/50 border-1",
+    "data-[hover=true]:border-[#1A1A1D]/80",
+    "group-data-[focus=true]:border-accent/70",
+    "h-10",
+    "rounded-md",
+    "shadow-lg",
+    "shadow-black/10",
   ],
-  input: ['text-white', 'placeholder:text-gray-500/70', 'text-xs', 'border-none'],
-  description: 'text-xs text-gray-400 mt-1.5',
-  errorMessage: 'text-tiny text-danger mt-1',
+  input: ["text-white", "placeholder:text-gray-500/70", "text-xs", "border-none"],
+  description: "text-xs text-gray-400 mt-1.5",
+  errorMessage: "text-tiny text-danger mt-1",
 };
 
 export default function UserTrades({
@@ -68,12 +68,12 @@ export default function UserTrades({
   // Get status color based on trade status
   const getStatusColors = (status: string) => {
     switch (status) {
-      case 'COMPLETED':
-        return { bg: 'bg-green-900/30', border: 'border-green-500/30', text: 'text-green-400' };
-      case 'CANCELLED':
-        return { bg: 'bg-red-900/30', border: 'border-red-500/30', text: 'text-red-400' };
+      case "COMPLETED":
+        return { bg: "bg-green-900/30", border: "border-green-500/30", text: "text-green-400" };
+      case "CANCELLED":
+        return { bg: "bg-red-900/30", border: "border-red-500/30", text: "text-red-400" };
       default:
-        return { bg: 'bg-yellow-900/30', border: 'border-yellow-500/30', text: 'text-yellow-300' };
+        return { bg: "bg-yellow-900/30", border: "border-yellow-500/30", text: "text-yellow-300" };
     }
   };
 
@@ -96,7 +96,7 @@ export default function UserTrades({
             startContent={
               <BarChart2 className="text-gray-500 pointer-events-none flex-shrink-0" size={14} />
             }
-            onKeyDown={(e) => e.key === 'Enter' && onFetchTrades()}
+            onKeyDown={(e) => e.key === "Enter" && onFetchTrades()}
           />
           <Button
             className="w-full sm:w-auto self-end bg-gradient-to-r from-[#EA384D] to-[#D31027] rounded-md justify-center items-center flex border-[#fa4257] border-1 shadow-lg hover:shadow-[#D31027] transition-all h-10"
@@ -113,7 +113,7 @@ export default function UserTrades({
           <div className="mt-4 bg-[#0F0F11] rounded-md border border-[#1A1A1D]/50 p-3 flex items-center">
             <User className="text-accent mr-2" size={16} />
             <span className="text-gray-400 text-sm">
-              Viewing trades for:{' '}
+              Viewing trades for:{" "}
               <span className="font-medium text-white">{selectedUser.username}</span>
             </span>
           </div>
@@ -154,12 +154,12 @@ export default function UserTrades({
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mt-3">
                     <div className="bg-[#060607] rounded-md p-3">
                       <div className="text-xs text-green-400 mb-2 font-medium flex items-center">
-                        <ArrowUpCircle className="mr-1.5" size={14} />{' '}
+                        <ArrowUpCircle className="mr-1.5" size={14} />{" "}
                         {/* TODO: Add translation key COMMON.GIVEN_ITEMS */}Given Items
                       </div>
                       <ul className="space-y-2">
                         {trade.items
-                          .filter((item) => item.tradeRole === 'GIVE')
+                          .filter((item) => item.tradeRole === "GIVE")
                           .map((item) => (
                             <li key={item.id} className="flex justify-between text-xs">
                               <span className="text-white">{item.itemDetails.displayName}</span>
@@ -167,7 +167,7 @@ export default function UserTrades({
                             </li>
                           ))}
                       </ul>
-                      {trade.items.filter((item) => item.tradeRole === 'GIVE').length === 0 && (
+                      {trade.items.filter((item) => item.tradeRole === "GIVE").length === 0 && (
                         <span className="text-xs text-gray-500 italic">No items given</span>
                       )}
                     </div>
@@ -177,7 +177,7 @@ export default function UserTrades({
                       </div>
                       <ul className="space-y-2">
                         {trade.items
-                          .filter((item) => item.tradeRole === 'RECEIVE')
+                          .filter((item) => item.tradeRole === "RECEIVE")
                           .map((item) => (
                             <li key={item.id} className="flex justify-between text-xs">
                               <span className="text-white">{item.itemDetails.displayName}</span>
@@ -185,7 +185,7 @@ export default function UserTrades({
                             </li>
                           ))}
                       </ul>
-                      {trade.items.filter((item) => item.tradeRole === 'RECEIVE').length === 0 && (
+                      {trade.items.filter((item) => item.tradeRole === "RECEIVE").length === 0 && (
                         <span className="text-xs text-gray-500 italic">No items received</span>
                       )}
                     </div>

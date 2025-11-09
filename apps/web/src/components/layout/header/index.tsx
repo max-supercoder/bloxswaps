@@ -1,30 +1,30 @@
 /* eslint-disable @next/next/no-img-element */
-'use client';
+"use client";
 
-import { addToast, Button, cn, useDisclosure } from '@heroui/react';
-import type { AuthUser } from '@web/src/@types/auth';
-import HamburgerMenu from '@web/src/components/ui/icons/svgs/menu.svg';
-import ModalContainer from '@web/src/components/ui/modals/ModalContainer';
-import { usePathname } from '@web/src/i18n/navigation';
-import { useAuthStore } from '@web/src/stores/auth';
-import { useReferralStore } from '@web/src/stores/referral';
-import { isAxiosError } from 'axios';
-import Decimal from 'decimal.js';
-import { X } from 'lucide-react';
-import { useTranslations } from 'next-intl';
-import Image from 'next/image';
-import { useCallback, useEffect, useRef } from 'react';
-import CodeRedemptionModal from '../../ui/modals/CodeRedemptionModal';
-import Balance from './Balance';
-import DiscordChip from './DiscordChip';
-import LanguageDropdown from './LanguageDropdown';
-import Logo from './Logo';
-import MobileLanguageDropdown from './mobile/MobileLanguageDropdown';
-import MobileLogo from './mobile/MobileLogo';
-import MobileNav from './mobile/MobileNav';
-import MobileUserSection from './mobile/MobileUserSection';
-import Navigation from './Navigation';
-import UserSection from './UserSection';
+import { addToast, Button, cn, useDisclosure } from "@heroui/react";
+import type { AuthUser } from "@web/src/@types/auth";
+import HamburgerMenu from "@web/src/components/ui/icons/svgs/menu.svg";
+import ModalContainer from "@web/src/components/ui/modals/ModalContainer";
+import { usePathname } from "@web/src/i18n/navigation";
+import { useAuthStore } from "@web/src/stores/auth";
+import { useReferralStore } from "@web/src/stores/referral";
+import { isAxiosError } from "axios";
+import Decimal from "decimal.js";
+import { X } from "lucide-react";
+import { useTranslations } from "next-intl";
+import Image from "next/image";
+import { useCallback, useEffect, useRef } from "react";
+import CodeRedemptionModal from "../../ui/modals/CodeRedemptionModal";
+import Balance from "./Balance";
+import DiscordChip from "./DiscordChip";
+import LanguageDropdown from "./LanguageDropdown";
+import Logo from "./Logo";
+import MobileLanguageDropdown from "./mobile/MobileLanguageDropdown";
+import MobileLogo from "./mobile/MobileLogo";
+import MobileNav from "./mobile/MobileNav";
+import MobileUserSection from "./mobile/MobileUserSection";
+import Navigation from "./Navigation";
+import UserSection from "./UserSection";
 
 export default function Header({ user = null }: { user?: AuthUser | null }): React.ReactNode {
   const { isOpen, onOpen, onClose } = useDisclosure();
@@ -60,7 +60,7 @@ export default function Header({ user = null }: { user?: AuthUser | null }): Rea
   }, [user, setUser, setInitialized]);
 
   // Check if we're on the trade page - use simplified check since all paths use the same structure now
-  const isTradePage = pathname.includes('/trade');
+  const isTradePage = pathname.includes("/trade");
 
   const handleDrawerClose = useCallback(() => {
     onClose();
@@ -73,25 +73,25 @@ export default function Header({ user = null }: { user?: AuthUser | null }): Rea
       await submitReferralCode();
       closeReferralModal();
       addToast({
-        title: t('REFERRAL.SUCCESS.TITLE'),
-        description: t('REFERRAL.SUCCESS.DESCRIPTION'),
-        color: 'success',
+        title: t("REFERRAL.SUCCESS.TITLE"),
+        description: t("REFERRAL.SUCCESS.DESCRIPTION"),
+        color: "success",
       });
     } catch (error) {
       if (isAxiosError(error)) {
         const errorMessage = Array.isArray(error.response?.data.message)
-          ? error.response?.data.message.join('\n')
+          ? error.response?.data.message.join("\n")
           : error.response?.data.message;
         addToast({
-          title: t('REFERRAL.ERROR.TITLE'),
+          title: t("REFERRAL.ERROR.TITLE"),
           description: errorMessage,
-          color: 'danger',
+          color: "danger",
         });
       } else {
         addToast({
-          title: t('REFERRAL.ERROR.TITLE'),
-          description: t('REFERRAL.ERROR.DESCRIPTION'),
-          color: 'danger',
+          title: t("REFERRAL.ERROR.TITLE"),
+          description: t("REFERRAL.ERROR.DESCRIPTION"),
+          color: "danger",
         });
       }
     }
@@ -102,16 +102,16 @@ export default function Header({ user = null }: { user?: AuthUser | null }): Rea
       <header
         className="w-full fixed top-0 left-0 z-50"
         style={{
-          transition: 'max-width 0.3s ease-in-out',
+          transition: "max-width 0.3s ease-in-out",
         }}
       >
         <div
           className={cn(
-            'h-16 fixed top-0 z-40 w-full flex items-center backdrop-blur-md',
-            !isTradePage && 'border-b border-[#EA384D]/10'
+            "h-16 fixed top-0 z-40 w-full flex items-center backdrop-blur-md",
+            !isTradePage && "border-b border-[#EA384D]/10",
           )}
           style={{
-            transition: 'background-color 0.3s ease-in-out',
+            transition: "background-color 0.3s ease-in-out",
           }}
         >
           <div className="w-full max-md:h-16 p-4 flex xl:space-x-0 items-center mx-auto justify-between gap-2 lg:px-4 xl:px-5 max-w-full">
@@ -142,22 +142,22 @@ export default function Header({ user = null }: { user?: AuthUser | null }): Rea
                   <UserSection user={effectiveUser} />
                 ) : (
                   <Button
-                    aria-label={t('HEADER.START_TRADING')}
+                    aria-label={t("HEADER.START_TRADING")}
                     className="px-[18px] py-[11px] bg-btn-grad border-roblox border rounded-md shadow justify-center items-center gap-[9px] inline-flex"
                     onPress={openLoginModal}
                   >
-                    <p className="text-white text-sm font-semibold">{t('HEADER.START_TRADING')}</p>
+                    <p className="text-white text-sm font-semibold">{t("HEADER.START_TRADING")}</p>
                   </Button>
                 )}
               </div>
 
               <button
-                aria-label={t('COMMON.MENU')}
+                aria-label={t("COMMON.MENU")}
                 className="min-w-0! w-fit h-fit p-0 lg:hidden block"
                 onClick={onOpen}
               >
                 <Image
-                  alt={t('COMMON.MENU')}
+                  alt={t("COMMON.MENU")}
                   className="object-cover min-h-6 min-w-6"
                   src={HamburgerMenu}
                 />
@@ -170,8 +170,8 @@ export default function Header({ user = null }: { user?: AuthUser | null }): Rea
       <ModalContainer
         backdrop="opaque"
         classNames={{
-          base: '!my-0 !mx-0 bg-gradient rounded-t-none rounded-b-2xl bg-gradient-to-b from-black to-black',
-          wrapper: 'items-start sm:items-start',
+          base: "!my-0 !mx-0 bg-gradient rounded-t-none rounded-b-2xl bg-gradient-to-b from-black to-black",
+          wrapper: "items-start sm:items-start",
         }}
         hideCloseButton={true}
         isDrawerOpened={isOpen}
@@ -187,7 +187,7 @@ export default function Header({ user = null }: { user?: AuthUser | null }): Rea
             )}
             <Button
               isIconOnly
-              aria-label={t('COMMON.CLOSE')}
+              aria-label={t("COMMON.CLOSE")}
               className="block min-w-0! w-fit h-fit p-2"
               onPress={onClose}
             >

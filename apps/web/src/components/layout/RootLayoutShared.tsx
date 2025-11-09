@@ -1,7 +1,7 @@
-import type { AuthUser } from '@web/src/@types/auth';
-import Footer from '@web/src/components/layout/footer';
-import Header from '@web/src/components/layout/header';
-import React from 'react';
+import type { AuthUser } from "@web/src/@types/auth";
+import Footer from "@web/src/components/layout/footer";
+import Header from "@web/src/components/layout/header";
+import React from "react";
 
 // Main content layout with header and footer
 export interface ContentLayoutProps {

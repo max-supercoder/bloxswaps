@@ -1,7 +1,7 @@
-import { Button } from '@heroui/react';
-import Logo from '@web/src/components/layout/header/Logo';
-import { useTranslations } from 'next-intl';
-import React from 'react';
+import { Button } from "@heroui/react";
+import Logo from "@web/src/components/layout/header/Logo";
+import { useTranslations } from "next-intl";
+import React from "react";
 
 interface StartTradeButtonProps {
   onPress: () => void;
@@ -19,7 +19,7 @@ const StartTradeButton: React.FC<StartTradeButtonProps> = ({ onPress }) => {
       >
         <Logo />
         <div className="text-white text-[13px] leading-4 font-semibold ">
-          {t('COMMON.START_TRADE')}
+          {t("COMMON.START_TRADE")}
         </div>
       </Button>
     </div>

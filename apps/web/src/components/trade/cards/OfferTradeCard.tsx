@@ -1,19 +1,19 @@
-import { Accordion, AccordionItem, Button, cn, ScrollShadow } from '@heroui/react';
-import LeftTradeMascot from '@web/public/images/offer-trade-bg.png';
-import RightTradeMascot from '@web/public/images/receive-trade-bg.png';
-import CartItemCard from '@web/src/components/trade/cards/CartItemCard';
-import SearchCard from '@web/src/components/trade/cards/SearchCard';
-import { useSendInventorySync } from '@web/src/hooks/useSendInventorySync';
-import { useInventoryStore } from '@web/src/stores/inventory';
-import { SelectableItem, useCartStore } from '@web/src/stores/cart';
-import { useTradeStore } from '@web/src/stores/trade';
-import Decimal from 'decimal.js';
-import { animate, AnimatePresence, motion } from 'framer-motion';
-import { useTranslations } from 'next-intl';
-import Image from 'next/image';
-import React, { useCallback, useEffect, useMemo, useRef } from 'react';
-import { FaTrash } from 'react-icons/fa';
-import { IoMdCart } from 'react-icons/io';
+import { Accordion, AccordionItem, Button, cn, ScrollShadow } from "@heroui/react";
+import LeftTradeMascot from "@web/public/images/offer-trade-bg.png";
+import RightTradeMascot from "@web/public/images/receive-trade-bg.png";
+import CartItemCard from "@web/src/components/trade/cards/CartItemCard";
+import SearchCard from "@web/src/components/trade/cards/SearchCard";
+import { useSendInventorySync } from "@web/src/hooks/useSendInventorySync";
+import { useInventoryStore } from "@web/src/stores/inventory";
+import { SelectableItem, useCartStore } from "@web/src/stores/cart";
+import { useTradeStore } from "@web/src/stores/trade";
+import Decimal from "decimal.js";
+import { animate, AnimatePresence, motion } from "framer-motion";
+import { useTranslations } from "next-intl";
+import Image from "next/image";
+import React, { useCallback, useEffect, useMemo, useRef } from "react";
+import { FaTrash } from "react-icons/fa";
+import { IoMdCart } from "react-icons/io";
 
 const itemVariants = {
   hidden: { opacity: 0, scale: 0.8, y: 20 },
@@ -22,7 +22,7 @@ const itemVariants = {
     scale: 1,
     y: 0,
     transition: {
-      type: 'spring',
+      type: "spring",
       stiffness: 300,
       damping: 24,
     },
@@ -64,7 +64,7 @@ const emptyStateChildVariants = {
     opacity: 1,
     y: 0,
     transition: {
-      type: 'spring',
+      type: "spring",
       stiffness: 300,
       damping: 30,
     },
@@ -78,7 +78,7 @@ const useCartItems = (isRight: boolean) => {
 
 const useClearCart = (isRight: boolean) => {
   return useCartStore((state) =>
-    isRight ? state.clearSelectedReceiveItems : state.clearSelectedSendItems
+    isRight ? state.clearSelectedReceiveItems : state.clearSelectedSendItems,
   );
 };
 
@@ -96,7 +96,7 @@ const useCartCalculations = (items: CartItem[], isRight: boolean) => {
               : acc +
                 (new Decimal(item.currentPrices.buyPrice || 0).toNumber() || 0) *
                   item.selectedQuantity,
-          0
+          0,
         )
       : 0;
   }, [items, isRight]);
@@ -136,7 +136,7 @@ const Counter = React.memo(function Counter({
   return (
     <div
       ref={nodeRef}
-      className={cn('max-w-[70px] min-w-10', isRight ? 'text-right' : 'text-left')}
+      className={cn("max-w-[70px] min-w-10", isRight ? "text-right" : "text-left")}
     >
       0.00
     </div>
@@ -158,9 +158,9 @@ const CartItemCardWrapper = React.memo(
         <CartItemCard disabled={disabled} isRight={isRight} item={item} />
       </motion.div>
     );
-  }
+  },
 );
-CartItemCardWrapper.displayName = 'CartItemCardWrapper';
+CartItemCardWrapper.displayName = "CartItemCardWrapper";
 
 const EmptyState = React.memo(function EmptyState({
   title,
@@ -177,8 +177,8 @@ const EmptyState = React.memo(function EmptyState({
     <motion.div
       animate="visible"
       className={cn(
-        'flex h-full z-10 relative w-full justify-center flex-col overflow-hidden px-7 select-none',
-        isRight ? 'items-end' : 'items-start'
+        "flex h-full z-10 relative w-full justify-center flex-col overflow-hidden px-7 select-none",
+        isRight ? "items-end" : "items-start",
       )}
       exit="exit"
       initial="hidden"
@@ -206,8 +206,8 @@ const EmptyState = React.memo(function EmptyState({
       <motion.div
         animate={{ opacity: 1 }}
         className={cn(
-          'bg-custom-radial absolute bottom-0 h-full w-[274px] opacity-100',
-          isRight ? 'left-0 transform-gpu rotate-180' : 'right-0'
+          "bg-custom-radial absolute bottom-0 h-full w-[274px] opacity-100",
+          isRight ? "left-0 transform-gpu rotate-180" : "right-0",
         )}
         exit={{ opacity: 0 }}
         initial={{ opacity: 0 }}
@@ -220,7 +220,7 @@ const EmptyState = React.memo(function EmptyState({
           opacity: 0.3,
           scale: 1,
           transition: {
-            type: 'spring',
+            type: "spring",
             stiffness: 200,
             damping: 20,
             delay: 0.2,
@@ -239,8 +239,8 @@ const EmptyState = React.memo(function EmptyState({
           scale: 0.8,
         }}
         style={{
-          right: !isRight ? '-16px' : 'auto',
-          left: isRight ? '-16px' : 'auto',
+          right: !isRight ? "-16px" : "auto",
+          left: isRight ? "-16px" : "auto",
         }}
       >
         <Image
@@ -257,8 +257,8 @@ const EmptyState = React.memo(function EmptyState({
       <motion.div
         animate={{ scaleX: 1 }}
         className={cn(
-          'w-full h-[3px] bg-bright-red absolute bottom-0 left-0',
-          !isRight ? 'rotate-0 rounded-b-md' : 'rotate-180 rounded-t-md'
+          "w-full h-[3px] bg-bright-red absolute bottom-0 left-0",
+          !isRight ? "rotate-0 rounded-b-md" : "rotate-180 rounded-t-md",
         )}
         exit={{ scaleX: 0 }}
         initial={{ scaleX: 0 }}
@@ -273,8 +273,8 @@ const CartItemsGrid = React.memo(
     return (
       <div
         className={cn(
-          'h-full w-full grid grid-cols-[repeat(auto-fill,minmax(6rem,_1fr))] [grid-auto-rows:8rem] items-center gap-1 justify-center p-2',
-          disabled && 'opacity-50 cursor-not-allowed pointer-events-none'
+          "h-full w-full grid grid-cols-[repeat(auto-fill,minmax(6rem,_1fr))] [grid-auto-rows:8rem] items-center gap-1 justify-center p-2",
+          disabled && "opacity-50 cursor-not-allowed pointer-events-none",
         )}
       >
         <AnimatePresence mode="popLayout">
@@ -289,9 +289,9 @@ const CartItemsGrid = React.memo(
         </AnimatePresence>
       </div>
     );
-  }
+  },
 );
-CartItemsGrid.displayName = 'CartItemsGrid';
+CartItemsGrid.displayName = "CartItemsGrid";
 
 const CartHeader = React.memo(
   ({
@@ -306,8 +306,8 @@ const CartHeader = React.memo(
     return (
       <div
         className={cn(
-          'flex items-center justify-center gap-[10px]',
-          isRight ? 'flex-row-reverse' : 'flex-row'
+          "flex items-center justify-center gap-[10px]",
+          isRight ? "flex-row-reverse" : "flex-row",
         )}
       >
         {totalQuantity > 0 && (
@@ -320,22 +320,22 @@ const CartHeader = React.memo(
 
         <div
           className={cn(
-            'gap-[5px] flex items-center justify-center',
-            isRight ? 'flex-row' : 'flex-row-reverse'
+            "gap-[5px] flex items-center justify-center",
+            isRight ? "flex-row" : "flex-row-reverse",
           )}
         >
-          <IoMdCart className={cn(isRight ? 'scale-x-[-1]' : '')} size={18} />
+          <IoMdCart className={cn(isRight ? "scale-x-[-1]" : "")} size={18} />
           <div
             className={cn(
-              'text-right text-white text-sm font-semibold inline-flex items-center justify-center gap-1',
-              isRight ? 'flex-row-reverse' : 'flex-row'
+              "text-right text-white text-sm font-semibold inline-flex items-center justify-center gap-1",
+              isRight ? "flex-row-reverse" : "flex-row",
             )}
           >
             <Image alt="coin" className="w-4 h-4" height={16} src="/images/coin.png" width={16} />
             <motion.div
               className={cn(
-                'text-white text-sm font-semibold',
-                isRight ? 'text-right' : 'text-left'
+                "text-white text-sm font-semibold",
+                isRight ? "text-right" : "text-left",
               )}
             >
               <Counter isRight={isRight} value={totalValue} />
@@ -344,9 +344,9 @@ const CartHeader = React.memo(
         </div>
       </div>
     );
-  }
+  },
 );
-CartHeader.displayName = 'CartHeader';
+CartHeader.displayName = "CartHeader";
 
 export default function OfferTradeCard({
   title,
@@ -380,7 +380,7 @@ export default function OfferTradeCard({
     (index: number) => {
       setSendTradeActiveTab(index);
     },
-    [setSendTradeActiveTab]
+    [setSendTradeActiveTab],
   );
 
   const handleClearCart = useCallback(() => {
@@ -392,7 +392,7 @@ export default function OfferTradeCard({
 
   const headerContent = useMemo(
     () => <CartHeader isRight={isRight} totalQuantity={totalQuantity} totalValue={totalValue} />,
-    [totalValue, totalQuantity, isRight]
+    [totalValue, totalQuantity, isRight],
   );
 
   return (
@@ -408,25 +408,25 @@ export default function OfferTradeCard({
             key={`${title}-${isRight}`}
             aria-label={title}
             classNames={{
-              base: 'bg-dark rounded-b-md rounded-t-md min-[912px]:rounded-bl-0 min-[912px]:rounded-b-none min-[912px]:rounded-t-md px-0 relative',
-              title: 'px-0',
+              base: "bg-dark rounded-b-md rounded-t-md min-[912px]:rounded-bl-0 min-[912px]:rounded-b-none min-[912px]:rounded-t-md px-0 relative",
+              title: "px-0",
               trigger: cn(
-                'px-2 py-0 h-[50px] !shadow-lg !shadow-black/70',
-                isRight ? 'flex-row' : 'flex-row-reverse'
+                "px-2 py-0 h-[50px] !shadow-lg !shadow-black/70",
+                isRight ? "flex-row" : "flex-row-reverse",
               ),
-              content: 'p-0',
+              content: "p-0",
             }}
             title={
               <div
                 className={cn(
-                  'w-full flex justify-between items-center',
-                  isRight ? 'flex-row-reverse' : 'flex-row'
+                  "w-full flex justify-between items-center",
+                  isRight ? "flex-row-reverse" : "flex-row",
                 )}
               >
                 <div
                   className={cn(
-                    'text-white text-sm font-semibold ',
-                    isRight ? 'flex-row-reverse' : 'flex-row'
+                    "text-white text-sm font-semibold ",
+                    isRight ? "flex-row-reverse" : "flex-row",
                   )}
                 >
                   {title}
@@ -447,13 +447,13 @@ export default function OfferTradeCard({
             {items.length > 0 ? (
               <Button
                 className={`absolute bottom-0 right-0 w-fit h-7 bg-btn-grad rounded-tl-md rounded-tr-none rounded-bl-none rounded-br-md justify-center items-center flex border-[#fa4257] border-1 shadow-lg hover:shadow-[#D31027] transition-all saturate-0 ${
-                  hasActiveTrade ? 'opacity-50 cursor-not-allowed' : ''
+                  hasActiveTrade ? "opacity-50 cursor-not-allowed" : ""
                 }`}
                 isDisabled={hasActiveTrade}
                 onPress={handleClearCart}
               >
                 <FaTrash className="text-sm" />
-                {t('PAGES.TRADE.COMMON.CLEAR_CART')}
+                {t("PAGES.TRADE.COMMON.CLEAR_CART")}
               </Button>
             ) : null}
           </AccordionItem>
@@ -463,7 +463,7 @@ export default function OfferTradeCard({
       {React.createElement(SearchCard, {
         activeTab: sendTradeActiveTab,
         isRight,
-        tabs: [t('PAGES.TRADE.COMMON.MY_SKINS'), t('PAGES.TRADE.COMMON.ALL_SKINS')],
+        tabs: [t("PAGES.TRADE.COMMON.MY_SKINS"), t("PAGES.TRADE.COMMON.ALL_SKINS")],
         onTabChange: handleTabChange,
       })}
     </div>

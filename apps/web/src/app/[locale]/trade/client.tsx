@@ -1,34 +1,34 @@
-'use client';
-import { BotTradeStatus } from '@bloxswaps/database';
-import { addToast, useDisclosure } from '@heroui/react';
-import { InventoryItem } from '@web/src/@types/api.responses';
-import MidFilters from '@web/src/components/trade/filters/MidFilters';
-import ReceiveTrade from '@web/src/components/trade/grids/ReceiveTrade';
-import SendTrade from '@web/src/components/trade/grids/SendTrade';
-import MobileStartTradeButton from '@web/src/components/trade/MobileStartTradeButton';
-import MobileTradeBottomNav from '@web/src/components/trade/MobileTradeBottomNav';
-import TradeTabs from '@web/src/components/trade/MobileTradeTabs';
-import CartModal from '@web/src/components/trade/modals/CartModal';
-import CartReplacementModal from '@web/src/components/trade/modals/CartReplacementModal';
-import JoinTradeLobbyModal from '@web/src/components/trade/modals/JoinTradeLobbyModal';
-import ViewTradeModal from '@web/src/components/trade/modals/ViewTradeModal';
-import CreatorProgressPopover from '@web/src/components/trade/referral/CreatorProgressPopover';
-import { useActiveInventoryRequestQuery } from '@web/src/hooks/useActiveInventoryRequestQuery';
-import { useActiveTradeQuery } from '@web/src/hooks/useActiveTradeQuery';
-import { useDeviceType } from '@web/src/hooks/useDeviceType';
-import { useInventoryRequestPolling } from '@web/src/hooks/useInventoryRequestPolling';
-import { useCreateTrade } from '@web/src/hooks/useTrade';
-import { useTradePolling } from '@web/src/hooks/useTradePolling';
-import { useAuthStore } from '@web/src/stores/auth';
-import { useCartStore } from '@web/src/stores/cart';
-import { useInventoryStore } from '@web/src/stores/inventory';
-import { useProductsStore } from '@web/src/stores/products';
-import { useReferralStore } from '@web/src/stores/referral';
-import { useTradeStore } from '@web/src/stores/trade';
-import { isAxiosError } from 'axios';
-import { useTranslations } from 'next-intl';
-import { useSearchParams } from 'next/navigation';
-import { useEffect, useMemo } from 'react';
+"use client";
+import { BotTradeStatus } from "@bloxswaps/database";
+import { addToast, useDisclosure } from "@heroui/react";
+import { InventoryItem } from "@web/src/@types/api.responses";
+import MidFilters from "@web/src/components/trade/filters/MidFilters";
+import ReceiveTrade from "@web/src/components/trade/grids/ReceiveTrade";
+import SendTrade from "@web/src/components/trade/grids/SendTrade";
+import MobileStartTradeButton from "@web/src/components/trade/MobileStartTradeButton";
+import MobileTradeBottomNav from "@web/src/components/trade/MobileTradeBottomNav";
+import TradeTabs from "@web/src/components/trade/MobileTradeTabs";
+import CartModal from "@web/src/components/trade/modals/CartModal";
+import CartReplacementModal from "@web/src/components/trade/modals/CartReplacementModal";
+import JoinTradeLobbyModal from "@web/src/components/trade/modals/JoinTradeLobbyModal";
+import ViewTradeModal from "@web/src/components/trade/modals/ViewTradeModal";
+import CreatorProgressPopover from "@web/src/components/trade/referral/CreatorProgressPopover";
+import { useActiveInventoryRequestQuery } from "@web/src/hooks/useActiveInventoryRequestQuery";
+import { useActiveTradeQuery } from "@web/src/hooks/useActiveTradeQuery";
+import { useDeviceType } from "@web/src/hooks/useDeviceType";
+import { useInventoryRequestPolling } from "@web/src/hooks/useInventoryRequestPolling";
+import { useCreateTrade } from "@web/src/hooks/useTrade";
+import { useTradePolling } from "@web/src/hooks/useTradePolling";
+import { useAuthStore } from "@web/src/stores/auth";
+import { useCartStore } from "@web/src/stores/cart";
+import { useInventoryStore } from "@web/src/stores/inventory";
+import { useProductsStore } from "@web/src/stores/products";
+import { useReferralStore } from "@web/src/stores/referral";
+import { useTradeStore } from "@web/src/stores/trade";
+import { isAxiosError } from "axios";
+import { useTranslations } from "next-intl";
+import { useSearchParams } from "next/navigation";
+import { useEffect, useMemo } from "react";
 
 interface ClientProps {
   items: InventoryItem[];
@@ -39,7 +39,7 @@ export default function Client(props: ClientProps) {
   const { items, userInventory: initialUserInventory } = props;
   const t = useTranslations();
   const searchParams = useSearchParams();
-  const refCode = searchParams.get('ref');
+  const refCode = searchParams.get("ref");
 
   const openReferralModal = useReferralStore((state) => state.openModal);
 
@@ -77,7 +77,7 @@ export default function Client(props: ClientProps) {
     setAllReceiveItems(
       items
         .filter((item) => item.availableQuantity > 0)
-        .filter((item) => item.currentPrices.sellPrice)
+        .filter((item) => item.currentPrices.sellPrice),
     );
   }, [items, setAllReceiveItems, setAllItems]);
 
@@ -105,8 +105,8 @@ export default function Client(props: ClientProps) {
   useActiveTradeQuery();
 
   const deviceType = useDeviceType();
-  const isMobileOrTablet = deviceType === 'mobile' || deviceType === 'tablet';
-  const isDesktop = deviceType === 'desktop';
+  const isMobileOrTablet = deviceType === "mobile" || deviceType === "tablet";
+  const isDesktop = deviceType === "desktop";
 
   // Use store data instead of props for UI rendering
   // This allows polling hooks to update the UI automatically
@@ -128,9 +128,9 @@ export default function Client(props: ClientProps) {
     async (responseData) => {
       // On success
       addToast({
-        title: t('PAGES.TRADE.CREATE.SUCCESS.TITLE'),
-        description: t('PAGES.TRADE.CREATE.SUCCESS.DESCRIPTION'),
-        color: 'success',
+        title: t("PAGES.TRADE.CREATE.SUCCESS.TITLE"),
+        description: t("PAGES.TRADE.CREATE.SUCCESS.DESCRIPTION"),
+        color: "success",
       });
       const currentStep = responseData.botTrades
         .filter((bt) => bt.status === BotTradeStatus.IN_PROGRESS)
@@ -148,21 +148,21 @@ export default function Client(props: ClientProps) {
 
       if (isAxiosError(error)) {
         const errorMessage = Array.isArray(error.response?.data.message)
-          ? error.response?.data.message.join('\n')
+          ? error.response?.data.message.join("\n")
           : error.response?.data.message;
         addToast({
-          title: t('PAGES.TRADE.CREATE.ERROR.TITLE'),
+          title: t("PAGES.TRADE.CREATE.ERROR.TITLE"),
           description: errorMessage,
-          color: 'danger',
+          color: "danger",
         });
       } else {
         addToast({
-          title: t('PAGES.TRADE.CREATE.ERROR.GENERIC.TITLE'),
+          title: t("PAGES.TRADE.CREATE.ERROR.GENERIC.TITLE"),
           description: error.message,
-          color: 'danger',
+          color: "danger",
         });
       }
-    }
+    },
   );
 
   const onStartTrade = () => {
@@ -187,7 +187,7 @@ export default function Client(props: ClientProps) {
       className="w-full h-[calc(100dvh-4rem)] relative overflow-hidden bg-[#06080DCC] bg-cover scroll-pt-36 will-change-[transform]"
       style={{
         // this is to enable GPU acceleration for the page on Safari
-        transform: 'translate3d(0, 0, 0)',
+        transform: "translate3d(0, 0, 0)",
       }}
     >
       {isMobileOrTablet && (

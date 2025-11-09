@@ -1,9 +1,9 @@
-import { Button, Card, Input } from '@heroui/react';
-import CoinIcon from '@web/src/components/ui/icons/CoinIcon';
-import { AdminSearchResultRobloxUser } from '@web/src/types/admin';
-import { motion } from 'framer-motion';
-import { ArrowDownCircle, ArrowUpCircle, User, Wallet } from 'lucide-react';
-import { ADMIN_ANIMATION_VARIANTS, ADMIN_INPUT_CLASSNAMES } from '../constants';
+import { Button, Card, Input } from "@heroui/react";
+import CoinIcon from "@web/src/components/ui/icons/CoinIcon";
+import { AdminSearchResultRobloxUser } from "@web/src/types/admin";
+import { motion } from "framer-motion";
+import { ArrowDownCircle, ArrowUpCircle, User, Wallet } from "lucide-react";
+import { ADMIN_ANIMATION_VARIANTS, ADMIN_INPUT_CLASSNAMES } from "../constants";
 
 interface BalanceManagementProps {
   selectedUser: AdminSearchResultRobloxUser | null;
@@ -24,8 +24,8 @@ export default function BalanceManagement({
 }: BalanceManagementProps) {
   const inputStyles = {
     ...ADMIN_INPUT_CLASSNAMES,
-    inputWrapper: [...ADMIN_INPUT_CLASSNAMES.inputWrapper, 'h-10'],
-    input: [...ADMIN_INPUT_CLASSNAMES.input, 'text-xs'],
+    inputWrapper: [...ADMIN_INPUT_CLASSNAMES.inputWrapper, "h-10"],
+    input: [...ADMIN_INPUT_CLASSNAMES.input, "text-xs"],
   };
   const isUserSelected = !!selectedUser;
 

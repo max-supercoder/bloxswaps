@@ -1,12 +1,12 @@
-import FranceFlag from '@web/public/svg/countries/france.svg';
-import GermanyFlag from '@web/public/svg/countries/germany.svg';
-import PolandFlag from '@web/public/svg/countries/poland.svg';
-import PortugalFlag from '@web/public/svg/countries/portugal.svg';
-import RussiaFlag from '@web/public/svg/countries/russia.svg';
-import SpainFlag from '@web/public/svg/countries/spain.svg';
-import USFlag from '@web/public/svg/countries/usa.svg';
-import { Locale } from '@web/src/i18n/request';
-import { StaticImport } from 'next/dist/shared/lib/get-img-props';
+import FranceFlag from "@web/public/svg/countries/france.svg";
+import GermanyFlag from "@web/public/svg/countries/germany.svg";
+import PolandFlag from "@web/public/svg/countries/poland.svg";
+import PortugalFlag from "@web/public/svg/countries/portugal.svg";
+import RussiaFlag from "@web/public/svg/countries/russia.svg";
+import SpainFlag from "@web/public/svg/countries/spain.svg";
+import USFlag from "@web/public/svg/countries/usa.svg";
+import { Locale } from "@web/src/i18n/request";
+import { StaticImport } from "next/dist/shared/lib/get-img-props";
 
 export interface Flag {
   locale: Locale;
@@ -15,20 +15,20 @@ export interface Flag {
 }
 
 export const DEFAULT_FLAG = {
-  locale: 'en',
+  locale: "en",
   flag: USFlag,
-  name: 'English',
+  name: "English",
 };
 
 const flags: Flag[] = [
-  { locale: 'en', flag: USFlag, name: 'English' },
-  { locale: 'pt', flag: PortugalFlag, name: 'Português' },
-  { locale: 'fr', flag: FranceFlag, name: 'Français' },
-  { locale: 'es', flag: SpainFlag, name: 'Español' },
-  { locale: 'de', flag: GermanyFlag, name: 'Deutsch' },
+  { locale: "en", flag: USFlag, name: "English" },
+  { locale: "pt", flag: PortugalFlag, name: "Português" },
+  { locale: "fr", flag: FranceFlag, name: "Français" },
+  { locale: "es", flag: SpainFlag, name: "Español" },
+  { locale: "de", flag: GermanyFlag, name: "Deutsch" },
   // { locale: 'ar', flag: ArabicFlag, name: 'العربية' },
-  { locale: 'pl', flag: PolandFlag, name: 'Polski' },
-  { locale: 'ru', flag: RussiaFlag, name: 'Pусский' },
+  { locale: "pl", flag: PolandFlag, name: "Polski" },
+  { locale: "ru", flag: RussiaFlag, name: "Pусский" },
 ];
 
 export default flags;

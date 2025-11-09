@@ -1,4 +1,4 @@
-'use client';
+"use client";
 
 import {
   Avatar,
@@ -8,16 +8,16 @@ import {
   PopoverContent,
   PopoverTrigger,
   useDisclosure,
-} from '@heroui/react';
-import { AuthUser } from '@web/src/@types/auth';
-import { useAuthStore } from '@web/src/stores/auth';
-import Decimal from 'decimal.js';
-import { AnimatePresence, motion } from 'framer-motion';
-import { ChevronDown, LogOut, Shield, User } from 'lucide-react';
-import { useTranslations } from 'next-intl';
-import { useCallback, useEffect, useMemo } from 'react';
-import { SiRoblox } from 'react-icons/si';
-import Balance from './Balance';
+} from "@heroui/react";
+import { AuthUser } from "@web/src/@types/auth";
+import { useAuthStore } from "@web/src/stores/auth";
+import Decimal from "decimal.js";
+import { AnimatePresence, motion } from "framer-motion";
+import { ChevronDown, LogOut, Shield, User } from "lucide-react";
+import { useTranslations } from "next-intl";
+import { useCallback, useEffect, useMemo } from "react";
+import { SiRoblox } from "react-icons/si";
+import Balance from "./Balance";
 
 // Animation variants with more robust configurations
 const containerVariants = {
@@ -36,7 +36,7 @@ const itemVariants = {
   hidden: { opacity: 0 },
   visible: {
     opacity: 1,
-    transition: { duration: 0.15, ease: 'easeOut' },
+    transition: { duration: 0.15, ease: "easeOut" },
   },
 };
 
@@ -46,11 +46,11 @@ export default function UserSection({ user }: { user: AuthUser }) {
 
   const { onClose: closeLogout } = useDisclosure();
   const { isOpen: isUserMenuOpen, onOpen: openUserMenu, onClose: closeUserMenu } = useDisclosure();
-  const t = useTranslations('HEADER');
+  const t = useTranslations("HEADER");
 
   const showRealUsername = useMemo(() => {
     if (!user) return false;
-    return user.robloxUsername && !user.robloxUsername.startsWith('user_');
+    return user.robloxUsername && !user.robloxUsername.startsWith("user_");
   }, [user]);
 
   const handleLogout = useCallback(async () => {
@@ -65,10 +65,10 @@ export default function UserSection({ user }: { user: AuthUser }) {
 
   const openRobloxProfile = useCallback(() => {
     if (user?.robloxUserId) {
-      window.open(`https://www.roblox.com/users/${user.robloxUserId}/profile`, '_blank');
+      window.open(`https://www.roblox.com/users/${user.robloxUserId}/profile`, "_blank");
       closeUserMenu();
     } else {
-      window.open('https://www.roblox.com/my/profile', '_blank');
+      window.open("https://www.roblox.com/my/profile", "_blank");
     }
   }, [user?.robloxUserId, closeUserMenu]);
 
@@ -92,9 +92,9 @@ export default function UserSection({ user }: { user: AuthUser }) {
             transition={{ duration: 0.15 }}
             onAnimationComplete={() => {
               // Ensure final opacity is set
-              const element = document.querySelector('[data-loading-skeleton]');
+              const element = document.querySelector("[data-loading-skeleton]");
               if (element) {
-                (element as HTMLElement).style.opacity = '1';
+                (element as HTMLElement).style.opacity = "1";
               }
             }}
           >
@@ -121,9 +121,9 @@ export default function UserSection({ user }: { user: AuthUser }) {
             transition={{ duration: 0.2 }}
             onAnimationComplete={() => {
               // Ensure final opacity is set
-              const element = document.querySelector('[data-content-section]');
+              const element = document.querySelector("[data-content-section]");
               if (element) {
-                (element as HTMLElement).style.opacity = '1';
+                (element as HTMLElement).style.opacity = "1";
               }
             }}
           >
@@ -141,9 +141,9 @@ export default function UserSection({ user }: { user: AuthUser }) {
                 variants={containerVariants}
                 onAnimationComplete={() => {
                   // Ensure final opacity is set
-                  const element = document.querySelector('[data-user-menu]');
+                  const element = document.querySelector("[data-user-menu]");
                   if (element) {
-                    (element as HTMLElement).style.opacity = '1';
+                    (element as HTMLElement).style.opacity = "1";
                   }
                 }}
               >
@@ -151,8 +151,8 @@ export default function UserSection({ user }: { user: AuthUser }) {
                   <Popover
                     classNames={{
                       content:
-                        'bg-darkBlue border border-[#fa4257]/20 shadow-xl rounded-xl z-50 overflow-hidden p-2',
-                      backdrop: 'bg-black/50',
+                        "bg-darkBlue border border-[#fa4257]/20 shadow-xl rounded-xl z-50 overflow-hidden p-2",
+                      backdrop: "bg-black/50",
                     }}
                     isOpen={isUserMenuOpen}
                     motionProps={{
@@ -163,7 +163,7 @@ export default function UserSection({ user }: { user: AuthUser }) {
                           scale: 1,
                           transition: {
                             duration: 0.15,
-                            ease: 'easeOut',
+                            ease: "easeOut",
                           },
                         },
                         exit: {
@@ -172,13 +172,13 @@ export default function UserSection({ user }: { user: AuthUser }) {
                           scale: 0.98,
                           transition: {
                             duration: 0.1,
-                            ease: 'easeIn',
+                            ease: "easeIn",
                           },
                         },
                       },
-                      initial: 'exit',
-                      animate: 'enter',
-                      exit: 'exit',
+                      initial: "exit",
+                      animate: "enter",
+                      exit: "exit",
                     }}
                     placement="bottom-end"
                     onOpenChange={(open) => (open ? openUserMenu() : closeUserMenu())}
@@ -189,10 +189,10 @@ export default function UserSection({ user }: { user: AuthUser }) {
                         variants={itemVariants}
                       >
                         <Avatar
-                          alt={user?.robloxUsername || 'User avatar'}
+                          alt={user?.robloxUsername || "User avatar"}
                           className="w-6 h-6 my-auto"
                           fallback={
-                            !user?.avatar || user.avatar === '' ? (
+                            !user?.avatar || user.avatar === "" ? (
                               <div className="w-6 h-6 rounded-full bg-[#1A1D26] flex items-center justify-center">
                                 <SiRoblox className="h-4 w-4 text-roblox" />
                               </div>
@@ -200,7 +200,7 @@ export default function UserSection({ user }: { user: AuthUser }) {
                               <SiRoblox className="h-4 w-4" />
                             )
                           }
-                          src={user?.avatar || ''}
+                          src={user?.avatar || ""}
                         />
                         {showRealUsername && user?.robloxUsername && (
                           <span className="text-white text-sm font-medium ml-2">
@@ -214,10 +214,10 @@ export default function UserSection({ user }: { user: AuthUser }) {
                       <div className="flex flex-col items-center relative z-10 p-1 w-full">
                         <div className="flex items-center justify-start gap-3 pb-2 w-full">
                           <Avatar
-                            alt={user?.robloxUsername || 'User avatar'}
+                            alt={user?.robloxUsername || "User avatar"}
                             className="w-10 h-10"
                             fallback={
-                              !user?.avatar || user.avatar === '' ? (
+                              !user?.avatar || user.avatar === "" ? (
                                 <div className="w-10 h-10 rounded-full bg-[#1A1D26] flex items-center justify-center">
                                   <SiRoblox className="h-5 w-5 text-roblox" />
                                 </div>
@@ -225,7 +225,7 @@ export default function UserSection({ user }: { user: AuthUser }) {
                                 <SiRoblox className="h-5 w-5" />
                               )
                             }
-                            src={user?.avatar || ''}
+                            src={user?.avatar || ""}
                           />
                           <div className="flex flex-col">
                             <p className="text-white text-sm font-semibold">
@@ -244,10 +244,10 @@ export default function UserSection({ user }: { user: AuthUser }) {
                             onPress={openRobloxProfile}
                           >
                             <User className="h-3.5 w-3.5" />
-                            <span>{t('VIEW_ROBLOX_PROFILE')}</span>
+                            <span>{t("VIEW_ROBLOX_PROFILE")}</span>
                           </Button>
 
-                          {user?.roles.includes('ADMIN') && (
+                          {user?.roles.includes("ADMIN") && (
                             <Button
                               as="a"
                               className="flex items-center justify-start gap-2 text-amber-400 hover:text-amber-300 text-xs py-1.5 transition-colors hover:bg-white/5 w-full"
@@ -264,7 +264,7 @@ export default function UserSection({ user }: { user: AuthUser }) {
                             onPress={handleLogout}
                           >
                             <LogOut className="h-3.5 w-3.5" />
-                            <span>{t('LOGOUT')}</span>
+                            <span>{t("LOGOUT")}</span>
                           </Button>
                         </div>
                       </div>

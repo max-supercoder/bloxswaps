@@ -1,6 +1,6 @@
-import { Button, cn, Modal, ModalContent } from '@heroui/react';
-import { useInventoryStore } from '@web/src/stores/inventory';
-import { CheckCircle2Icon } from 'lucide-react';
+import { Button, cn, Modal, ModalContent } from "@heroui/react";
+import { useInventoryStore } from "@web/src/stores/inventory";
+import { CheckCircle2Icon } from "lucide-react";
 
 interface ViewModalProps {
   isOpen: boolean;
@@ -22,8 +22,8 @@ export default function ViewModal({
   return (
     <Modal
       classNames={{
-        closeButton: 'hidden',
-        base: 'bg-transparent',
+        closeButton: "hidden",
+        base: "bg-transparent",
       }}
       closeButton={false}
       isOpen={isOpen}
@@ -37,9 +37,9 @@ export default function ViewModal({
               <Button
                 key={view}
                 className={cn(
-                  'flex justify-between items-center border-b border-zinc-800',
-                  sendTradeActiveTab === index && 'bg-zinc-800',
-                  views.length - 1 === index ? 'rounded-b-lg rounded-t-none' : 'rounded-none'
+                  "flex justify-between items-center border-b border-zinc-800",
+                  sendTradeActiveTab === index && "bg-zinc-800",
+                  views.length - 1 === index ? "rounded-b-lg rounded-t-none" : "rounded-none",
                 )}
                 onPress={() => {
                   setSendTradeActiveTab(index);

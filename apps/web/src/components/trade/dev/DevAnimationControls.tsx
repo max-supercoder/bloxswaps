@@ -1,9 +1,9 @@
-'use client';
+"use client";
 
-import { Button, Card, Input } from '@heroui/react';
-import { AnimatePresence, motion } from 'framer-motion';
-import { Crown, Gift, Sparkles, TrendingUp, X, Zap } from 'lucide-react';
-import { useCallback, useState } from 'react';
+import { Button, Card, Input } from "@heroui/react";
+import { AnimatePresence, motion } from "framer-motion";
+import { Crown, Gift, Sparkles, TrendingUp, X, Zap } from "lucide-react";
+import { useCallback, useState } from "react";
 
 interface DevAnimationControlsProps {
   isVisible: boolean;
@@ -20,7 +20,7 @@ export const DevAnimationControls: React.FC<DevAnimationControlsProps> = ({
   onTriggerCheckpoint,
   onTriggerFinale,
 }) => {
-  const [customAmount, setCustomAmount] = useState('50');
+  const [customAmount, setCustomAmount] = useState("50");
 
   const handleTriggerCustomProgress = useCallback(() => {
     const amount = parseInt(customAmount);
@@ -45,7 +45,7 @@ export const DevAnimationControls: React.FC<DevAnimationControlsProps> = ({
             animate={{ scale: 1, opacity: 1 }}
             exit={{ scale: 0.9, opacity: 0 }}
             initial={{ scale: 0.9, opacity: 0 }}
-            transition={{ type: 'spring', duration: 0.3 }}
+            transition={{ type: "spring", duration: 0.3 }}
           >
             <Card className="w-full max-w-md bg-gradient-to-br from-[#1A1D26] to-[#0F121C] border border-yellow-500/30 p-6">
               {/* Header */}
@@ -95,8 +95,8 @@ export const DevAnimationControls: React.FC<DevAnimationControlsProps> = ({
                 <div className="flex gap-2">
                   <Input
                     classNames={{
-                      input: 'text-white',
-                      inputWrapper: 'border-yellow-500/30 bg-black/20',
+                      input: "text-white",
+                      inputWrapper: "border-yellow-500/30 bg-black/20",
                     }}
                     placeholder="Custom amount"
                     size="sm"
@@ -128,7 +128,7 @@ export const DevAnimationControls: React.FC<DevAnimationControlsProps> = ({
                       <TrendingUp key="trending" className="w-4 h-4" />,
                       <Crown key="crown" className="w-4 h-4" />,
                     ];
-                    const colors = ['text-yellow-400', 'text-orange-400', 'text-amber-400'];
+                    const colors = ["text-yellow-400", "text-orange-400", "text-amber-400"];
 
                     return (
                       <Button
@@ -165,10 +165,10 @@ export const DevAnimationControls: React.FC<DevAnimationControlsProps> = ({
               {/* Footer */}
               <div className="mt-6 pt-4 border-t border-gray-700/50">
                 <p className="text-gray-500 text-xs text-center">
-                  💡 Tip: Press{' '}
+                  💡 Tip: Press{" "}
                   <kbd className="px-1.5 py-0.5 bg-gray-800 rounded text-yellow-400">
                     Ctrl+Shift+A
-                  </kbd>{' '}
+                  </kbd>{" "}
                   to toggle this panel
                 </p>
               </div>

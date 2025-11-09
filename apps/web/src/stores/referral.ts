@@ -1,7 +1,7 @@
-import { create } from 'zustand';
-import { createJSONStorage, persist } from 'zustand/middleware';
-import { apiService } from '../lib/api';
-import { useAuthStore } from './auth';
+import { create } from "zustand";
+import { createJSONStorage, persist } from "zustand/middleware";
+import { apiService } from "../lib/api";
+import { useAuthStore } from "./auth";
 
 interface ReferralState {
   isModalOpen: boolean;
@@ -31,14 +31,14 @@ export const useReferralStore = create<ReferralState & ReferralActions>()(
   persist(
     (set, get) => ({
       isModalOpen: false,
-      code: '',
+      code: "",
       isLoading: false,
       error: null,
       previousProgress: 0,
       lastCheckpoint: 0,
       lastProgressUpdate: 0,
 
-      openModal: (code = '') => {
+      openModal: (code = "") => {
         const { isAuthenticated, user } = useAuthStore.getState();
 
         if (user?.appliedCode) {
@@ -50,7 +50,7 @@ export const useReferralStore = create<ReferralState & ReferralActions>()(
         }
       },
 
-      closeModal: () => set({ isModalOpen: false, code: '' }),
+      closeModal: () => set({ isModalOpen: false, code: "" }),
 
       setCode: (code) => set({ code }),
 
@@ -61,12 +61,12 @@ export const useReferralStore = create<ReferralState & ReferralActions>()(
         set({ isLoading: true, error: null });
         try {
           await apiService.affiliate.applyAffiliateCode(code);
-          set({ isLoading: false, isModalOpen: false, code: '' });
+          set({ isLoading: false, isModalOpen: false, code: "" });
           // set the code in the user store
           useAuthStore.getState().setAppliedCode(code);
           // Potentially add a success toast here
         } catch (error: any) {
-          set({ isLoading: false, error: error.response?.data?.message || 'Failed to apply code' });
+          set({ isLoading: false, error: error.response?.data?.message || "Failed to apply code" });
           throw error;
         }
       },
@@ -112,7 +112,7 @@ export const useReferralStore = create<ReferralState & ReferralActions>()(
       },
     }),
     {
-      name: 'referral-storage',
+      name: "referral-storage",
       storage: createJSONStorage(() => localStorage),
       partialize: (state) => ({
         // Only persist progress-related data
@@ -120,6 +120,6 @@ export const useReferralStore = create<ReferralState & ReferralActions>()(
         lastCheckpoint: state.lastCheckpoint,
         lastProgressUpdate: state.lastProgressUpdate,
       }),
-    }
-  )
+    },
+  ),
 );

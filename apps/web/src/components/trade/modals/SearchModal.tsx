@@ -1,7 +1,7 @@
-import { Input, Modal, ModalContent } from '@heroui/react';
-import { Search } from 'lucide-react';
-import { useTranslations } from 'next-intl';
-import { useEffect, useRef } from 'react';
+import { Input, Modal, ModalContent } from "@heroui/react";
+import { Search } from "lucide-react";
+import { useTranslations } from "next-intl";
+import { useEffect, useRef } from "react";
 
 export default function SearchModal({
   isOpen,
@@ -40,10 +40,10 @@ export default function SearchModal({
     <Modal
       backdrop="opaque"
       classNames={{
-        base: 'bg-transparent',
-        body: '!border-none',
-        backdrop: 'bg-gradient-to-b from-zinc-950 to-zinc-900/10',
-        closeButton: 'hidden',
+        base: "bg-transparent",
+        body: "!border-none",
+        backdrop: "bg-gradient-to-b from-zinc-950 to-zinc-900/10",
+        closeButton: "hidden",
       }}
       closeButton={false}
       isOpen={isOpen}
@@ -56,13 +56,13 @@ export default function SearchModal({
           ref={inputRef}
           autoFocus
           classNames={{
-            base: 'h-full w-full max-h-full rounded-t-md justify-start items-center gap-2.5 flex overflow-hidden',
-            mainWrapper: 'h-full w-full',
-            inputWrapper: 'min-h-full h-12 w-full rounded-md p-0',
+            base: "h-full w-full max-h-full rounded-t-md justify-start items-center gap-2.5 flex overflow-hidden",
+            mainWrapper: "h-full w-full",
+            inputWrapper: "min-h-full h-12 w-full rounded-md p-0",
             input:
-              'h-full text-[11px] placeholder:text-[12px] px-1 placeholder:leading-4 leading-4 placeholder:text-white !outline-none',
+              "h-full text-[11px] placeholder:text-[12px] px-1 placeholder:leading-4 leading-4 placeholder:text-white !outline-none",
           }}
-          placeholder={t('PAGES.TRADE.SEARCH_CARD.PLACEHOLDER')}
+          placeholder={t("PAGES.TRADE.SEARCH_CARD.PLACEHOLDER")}
           startContent={
             <div className="h-7 w-7 ml-1 flex items-center justify-center">
               <Search height={15} width={15} />

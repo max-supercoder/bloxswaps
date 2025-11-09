@@ -1,33 +1,33 @@
-import { User as UserType } from '@bloxswaps/database';
-import { AdminSearchResultRobloxUser } from '@web/src/types/admin';
-import { ReactNode } from 'react';
+import { User as UserType } from "@bloxswaps/database";
+import { AdminSearchResultRobloxUser } from "@web/src/types/admin";
+import { ReactNode } from "react";
 
 // Tab types for main categories
 export enum MainTab {
-  TRADES = 'trades',
-  USERS = 'users',
-  SYSTEM = 'system',
+  TRADES = "trades",
+  USERS = "users",
+  SYSTEM = "system",
 }
 
 // Subtab types for each main tab
 export enum TradeTab {
-  RECENT = 'recent-trades',
-  USER = 'user-trades',
+  RECENT = "recent-trades",
+  USER = "user-trades",
 }
 
 export enum UserTab {
-  BALANCE = 'balance-management',
-  USER_TRADES = 'user-trades',
-  ACTIONS = 'user-actions',
+  BALANCE = "balance-management",
+  USER_TRADES = "user-trades",
+  ACTIONS = "user-actions",
 }
 
 export enum SystemTab {
-  BOT = 'bot-management',
-  PRICES = 'price-management',
+  BOT = "bot-management",
+  PRICES = "price-management",
 }
 
 // Import and re-export TradeWithItemDetails from admin API
-import type { TradeWithItemDetails as TradeWithItemDetailsType } from '@web/src/lib/api/admin';
+import type { TradeWithItemDetails as TradeWithItemDetailsType } from "@web/src/lib/api/admin";
 export type TradeWithItemDetails = TradeWithItemDetailsType;
 
 // Loading state type

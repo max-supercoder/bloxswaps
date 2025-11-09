@@ -1,10 +1,10 @@
-import { Button, Divider, Modal, ModalContent } from '@heroui/react';
-import PriceSelector from '@web/src/components/trade/filters/PriceSelector';
-import RarityFilters from '@web/src/components/trade/filters/RarityFilters';
-import { DEFAULT_SORT_OPTION, useProductFiltersStore } from '@web/src/stores/productFilters';
-import { XIcon } from 'lucide-react';
-import { useTranslations } from 'next-intl';
-import { useMemo } from 'react';
+import { Button, Divider, Modal, ModalContent } from "@heroui/react";
+import PriceSelector from "@web/src/components/trade/filters/PriceSelector";
+import RarityFilters from "@web/src/components/trade/filters/RarityFilters";
+import { DEFAULT_SORT_OPTION, useProductFiltersStore } from "@web/src/stores/productFilters";
+import { XIcon } from "lucide-react";
+import { useTranslations } from "next-intl";
+import { useMemo } from "react";
 
 interface Props {
   isDrawerOpened: boolean;
@@ -32,9 +32,9 @@ export default function MobileFilter({ isDrawerOpened, onClose, isRight = false 
         receive: {
           rarity: [],
           price: { min: 0, max: receiveHighestPrice },
-          searchQuery: '',
+          searchQuery: "",
           sortBy: DEFAULT_SORT_OPTION,
-          displayedSearchQuery: '',
+          displayedSearchQuery: "",
         },
       });
     } else {
@@ -43,9 +43,9 @@ export default function MobileFilter({ isDrawerOpened, onClose, isRight = false 
         send: {
           rarity: [],
           price: { min: 0, max: sendHighestPrice },
-          searchQuery: '',
+          searchQuery: "",
           sortBy: DEFAULT_SORT_OPTION,
-          displayedSearchQuery: '',
+          displayedSearchQuery: "",
         },
         receive: currentFilters.receive,
       });
@@ -57,9 +57,9 @@ export default function MobileFilter({ isDrawerOpened, onClose, isRight = false 
       <ModalContent className="border-transparent outline-none">
         <div className=" z-50 bg-dark w-full h-full pb-[48px]">
           <div className="w-full flex justify-between items-center p-4 border-b-1 border-[#161A26]">
-            <p className="text-white text-lg font-bold ">{t('PAGES.TRADE.FILTERS.TITLE')}</p>
+            <p className="text-white text-lg font-bold ">{t("PAGES.TRADE.FILTERS.TITLE")}</p>
             <Button
-              aria-label={isDrawerOpened ? 'Close Menu' : 'Open Menu'}
+              aria-label={isDrawerOpened ? "Close Menu" : "Open Menu"}
               className="min-w-0 w-fit h-fit p-0"
               onPress={onClose}
             >
@@ -70,15 +70,15 @@ export default function MobileFilter({ isDrawerOpened, onClose, isRight = false 
             <div className="flex w-full justify-between items-center">
               <p className="text-white text-xs font-bold ">
                 {isRight
-                  ? t('PAGES.TRADE.FILTERS.FILTER_RECEIVE_ITEMS')
-                  : t('PAGES.TRADE.FILTERS.FILTER_SEND_ITEMS')}
+                  ? t("PAGES.TRADE.FILTERS.FILTER_RECEIVE_ITEMS")
+                  : t("PAGES.TRADE.FILTERS.FILTER_SEND_ITEMS")}
               </p>
               <Button
                 className="h-fit min-w-[46px] bg-dark-red py-1 px-2.5 rounded-md"
                 onPress={handleResetFilters}
               >
                 <p className="text-white text-[10px] leading-3 font-semibold ">
-                  {t('COMMON.RESET')}
+                  {t("COMMON.RESET")}
                 </p>
               </Button>
             </div>

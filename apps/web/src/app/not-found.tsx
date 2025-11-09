@@ -1,10 +1,10 @@
-'use client';
+"use client";
 
-import { Button, Chip } from '@heroui/react';
-import fallbackImage from '@web/public/images/fallbackItemImage.png';
-import { motion } from 'framer-motion';
-import Image from 'next/image';
-import Link from 'next/link';
+import { Button, Chip } from "@heroui/react";
+import fallbackImage from "@web/public/images/fallbackItemImage.png";
+import { motion } from "framer-motion";
+import Image from "next/image";
+import Link from "next/link";
 
 export default function NotFound() {
   return (

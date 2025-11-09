@@ -1,6 +1,6 @@
-import { useTranslations } from 'next-intl';
-import { IoMdCart } from 'react-icons/io';
-import { MdLogin } from 'react-icons/md';
+import { useTranslations } from "next-intl";
+import { IoMdCart } from "react-icons/io";
+import { MdLogin } from "react-icons/md";
 
 interface MobileTradeBottomNavProps {
   itemCount: number;
@@ -24,14 +24,14 @@ const MobileTradeBottomNav = ({
           {itemCount}
         </span>
         <IoMdCart className="text-[#EA384D]" size={22} />
-        <span className="text-white/90 font-medium truncate">{t('COMMON.VIEW_TRADE')}</span>
+        <span className="text-white/90 font-medium truncate">{t("COMMON.VIEW_TRADE")}</span>
       </button>
       <button
         className="flex flex-col items-center gap-1.5 text-sm font-medium w-[30%] xs:w-[33%] max-w-[120px] px-3 py-2 rounded-xl bg-[#1A1D26]/80 hover:bg-[#1A1D26] active:bg-[#1A1D26]/90 transition-all duration-200 backdrop-blur-sm"
         onClick={onJoinTrade}
       >
         <MdLogin className="text-[#EA384D]" size={22} />
-        <span className="text-white/90 font-medium truncate">{t('COMMON.JOIN_TRADE')}</span>
+        <span className="text-white/90 font-medium truncate">{t("COMMON.JOIN_TRADE")}</span>
       </button>
       {/* <button
         className="flex flex-col items-center gap-1.5 text-sm font-medium w-[30%] xs:w-[33%] max-w-[120px] px-3 py-2 rounded-xl bg-[#1A1D26]/80 hover:bg-[#1A1D26] active:bg-[#1A1D26]/90 transition-all duration-200 backdrop-blur-sm disabled:opacity-50 disabled:hover:bg-transparent"

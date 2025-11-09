@@ -1,30 +1,30 @@
-import { Messages } from '@web/src/@types/i18n';
-import { Locale } from '@web/src/i18n/request';
-import generateSEO from '@web/src/utils/seo';
-import { getMessages, getTranslations } from 'next-intl/server';
-import FAQPageClient from './client'; // Renamed import for clarity
+import { Messages } from "@web/src/@types/i18n";
+import { Locale } from "@web/src/i18n/request";
+import generateSEO from "@web/src/utils/seo";
+import { getMessages, getTranslations } from "next-intl/server";
+import FAQPageClient from "./client"; // Renamed import for clarity
 
 // Helper function to strip HTML tags for plain text answers in schema
 const stripHtml = (html: string) => {
   // For server-side, DOMParser is not available directly, so a regex-based approach is more reliable here.
   // This is a simplified version; for complex HTML, a more robust library might be needed.
   return html
-    .replace(/<[^>]+>/g, '')
-    .replace(/&nbsp;/g, ' ')
+    .replace(/<[^>]+>/g, "")
+    .replace(/&nbsp;/g, " ")
     .trim();
 };
 
 interface FAQQuestionSchema {
-  '@type': 'Question';
+  "@type": "Question";
   name: string;
   acceptedAnswer: {
-    '@type': 'Answer';
+    "@type": "Answer";
     text: string;
   };
 }
 
 const generateFaqSchema = async (locale: Locale) => {
-  const t = await getTranslations({ locale, namespace: 'PAGES.FAQ.QUESTIONS' });
+  const t = await getTranslations({ locale, namespace: "PAGES.FAQ.QUESTIONS" });
   const messages = await getMessages({ locale }); // Get all messages for the locale
   const faqMessages = messages.PAGES?.FAQ.QUESTIONS as Record<string, any> | undefined; // Access the FAQ namespace
 
@@ -43,14 +43,14 @@ const generateFaqSchema = async (locale: Locale) => {
       Object.prototype.hasOwnProperty.call(faqMessages, questionKey) &&
       Object.prototype.hasOwnProperty.call(faqMessages, answerKey)
     ) {
-      const question = t(questionKey as keyof Messages['PAGES']['FAQ']['QUESTIONS']);
-      const rawAnswer = t.raw(answerKey as keyof Messages['PAGES']['FAQ']['QUESTIONS']);
+      const question = t(questionKey as keyof Messages["PAGES"]["FAQ"]["QUESTIONS"]);
+      const rawAnswer = t.raw(answerKey as keyof Messages["PAGES"]["FAQ"]["QUESTIONS"]);
 
       mainEntity.push({
-        '@type': 'Question',
+        "@type": "Question",
         name: question,
         acceptedAnswer: {
-          '@type': 'Answer',
+          "@type": "Answer",
           text: stripHtml(rawAnswer),
         },
       });
@@ -65,8 +65,8 @@ const generateFaqSchema = async (locale: Locale) => {
   }
 
   return {
-    '@context': 'https://schema.org',
-    '@type': 'FAQPage',
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
     mainEntity,
   };
 };
@@ -74,13 +74,13 @@ const generateFaqSchema = async (locale: Locale) => {
 export const generateMetadata = async ({ params }: { params: Promise<{ locale: Locale }> }) => {
   const { locale } = await params;
   // Fetch translations for metadata
-  const t = await getTranslations({ locale, namespace: 'PAGES.FAQ' });
+  const t = await getTranslations({ locale, namespace: "PAGES.FAQ" });
   const faqSchema = await generateFaqSchema(locale);
 
   const baseMetadata = generateSEO({
-    title: t('META_TITLE'),
-    description: t('META_DESCRIPTION'),
-    keywords: t('META_KEYWORDS'),
+    title: t("META_TITLE"),
+    description: t("META_DESCRIPTION"),
+    keywords: t("META_KEYWORDS"),
   });
 
   if (faqSchema) {
@@ -90,7 +90,7 @@ export const generateMetadata = async ({ params }: { params: Promise<{ locale: L
         ...baseMetadata.other,
         structuredData: [
           {
-            type: 'application/ld+json',
+            type: "application/ld+json",
             innerHTML: JSON.stringify(faqSchema),
           },
         ],

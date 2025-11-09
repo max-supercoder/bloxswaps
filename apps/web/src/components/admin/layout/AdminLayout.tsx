@@ -1,11 +1,11 @@
-'use client';
+"use client";
 
-import { motion } from 'framer-motion';
-import { Menu, X } from 'lucide-react';
-import { ReactNode, useEffect, useRef } from 'react';
-import { MOBILE_BUTTON_CONFIG, Z_INDEX } from '../constants';
-import Sidebar from '../Sidebar';
-import { AdminLayoutProps } from '../types';
+import { motion } from "framer-motion";
+import { Menu, X } from "lucide-react";
+import { ReactNode, useEffect, useRef } from "react";
+import { MOBILE_BUTTON_CONFIG, Z_INDEX } from "../constants";
+import Sidebar from "../Sidebar";
+import { AdminLayoutProps } from "../types";
 
 interface AdminLayoutPropsExtended extends AdminLayoutProps {
   navigationItems: Array<{
@@ -40,8 +40,8 @@ export default function AdminLayout({
       }
     };
 
-    window.addEventListener('resize', handleResize);
-    return () => window.removeEventListener('resize', handleResize);
+    window.addEventListener("resize", handleResize);
+    return () => window.removeEventListener("resize", handleResize);
   }, [mobileMenuOpen, onToggleMobileMenu]);
 
   // Handle mobile tab change
@@ -54,13 +54,13 @@ export default function AdminLayout({
     width: MOBILE_BUTTON_CONFIG.SIZE,
     height: MOBILE_BUTTON_CONFIG.SIZE,
     borderRadius: MOBILE_BUTTON_CONFIG.BORDER_RADIUS,
-    display: 'flex',
-    alignItems: 'center',
-    justifyContent: 'center',
-    cursor: 'pointer',
+    display: "flex",
+    alignItems: "center",
+    justifyContent: "center",
+    cursor: "pointer",
     boxShadow: MOBILE_BUTTON_CONFIG.SHADOW,
-    pointerEvents: 'auto' as const,
-    position: 'absolute' as const,
+    pointerEvents: "auto" as const,
+    position: "absolute" as const,
     top: MOBILE_BUTTON_CONFIG.POSITION.TOP,
     right: MOBILE_BUTTON_CONFIG.POSITION.RIGHT,
   };
@@ -97,7 +97,7 @@ export default function AdminLayout({
       {/* Sidebar - hidden on mobile unless menu is open */}
       <div
         className={`
-          ${mobileMenuOpen ? 'translate-x-0' : '-translate-x-full'}
+          ${mobileMenuOpen ? "translate-x-0" : "-translate-x-full"}
           md:translate-x-0 fixed md:relative z-40 transition-transform duration-300 ease-in-out
           h-screen bg-[#0A0A0B] border-r border-[#1A1A1D]/30
         `}
@@ -126,7 +126,7 @@ interface AdminContentWrapperProps {
   className?: string;
 }
 
-export function AdminContentWrapper({ children, className = '' }: AdminContentWrapperProps) {
+export function AdminContentWrapper({ children, className = "" }: AdminContentWrapperProps) {
   return <div className={`p-3 md:p-5 ${className} [scrollbar-gutter:stable]`}>{children}</div>;
 }
 
@@ -136,14 +136,14 @@ export function AdminContentWrapper({ children, className = '' }: AdminContentWr
 interface AdminCardProps {
   children: ReactNode;
   className?: string;
-  padding?: 'sm' | 'md' | 'lg';
+  padding?: "sm" | "md" | "lg";
 }
 
-export function AdminCard({ children, className = '', padding = 'md' }: AdminCardProps) {
+export function AdminCard({ children, className = "", padding = "md" }: AdminCardProps) {
   const paddingClasses = {
-    sm: 'p-2 md:p-3',
-    md: 'p-3 md:p-4',
-    lg: 'p-4 md:p-6',
+    sm: "p-2 md:p-3",
+    md: "p-3 md:p-4",
+    lg: "p-4 md:p-6",
   };
 
   return (
@@ -168,14 +168,14 @@ export function AdminCard({ children, className = '', padding = 'md' }: AdminCar
 interface AdminSectionProps {
   children: ReactNode;
   className?: string;
-  spacing?: 'sm' | 'md' | 'lg';
+  spacing?: "sm" | "md" | "lg";
 }
 
-export function AdminSection({ children, className = '', spacing = 'md' }: AdminSectionProps) {
+export function AdminSection({ children, className = "", spacing = "md" }: AdminSectionProps) {
   const spacingClasses = {
-    sm: 'space-y-2',
-    md: 'space-y-4',
-    lg: 'space-y-6',
+    sm: "space-y-2",
+    md: "space-y-4",
+    lg: "space-y-6",
   };
 
   return <div className={`${spacingClasses[spacing]} ${className}`}>{children}</div>;

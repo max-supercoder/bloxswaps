@@ -1,4 +1,4 @@
-'use client';
+"use client";
 
 import {
   Avatar,
@@ -7,13 +7,13 @@ import {
   PopoverContent,
   PopoverTrigger,
   useDisclosure,
-} from '@heroui/react';
-import { useAuthStore } from '@web/src/stores/auth';
-import Decimal from 'decimal.js';
-import { ExternalLink, LogOut } from 'lucide-react';
-import { useCallback } from 'react';
-import { SiRoblox } from 'react-icons/si';
-import CoinIcon from '../../../ui/icons/CoinIcon';
+} from "@heroui/react";
+import { useAuthStore } from "@web/src/stores/auth";
+import Decimal from "decimal.js";
+import { ExternalLink, LogOut } from "lucide-react";
+import { useCallback } from "react";
+import { SiRoblox } from "react-icons/si";
+import CoinIcon from "../../../ui/icons/CoinIcon";
 
 export default function MobileUserSection() {
   const { user, isAuthenticated, logout, isLoading, openLoginModal } = useAuthStore();
@@ -31,9 +31,9 @@ export default function MobileUserSection() {
 
   const openRobloxProfile = useCallback(() => {
     if (user?.robloxUserId) {
-      window.open(`https://www.roblox.com/users/${user.robloxUserId}/profile`, '_blank');
+      window.open(`https://www.roblox.com/users/${user.robloxUserId}/profile`, "_blank");
     } else {
-      window.open('https://www.roblox.com/my/profile', '_blank');
+      window.open("https://www.roblox.com/my/profile", "_blank");
     }
     closeProfile();
   }, [user?.robloxUserId, closeProfile]);
@@ -80,9 +80,9 @@ export default function MobileUserSection() {
             showArrow
             backdrop="opaque"
             classNames={{
-              content: 'bg-[#171b2d] border border-accent/20 rounded-xl overflow-hidden shadow-xl',
-              base: 'z-50',
-              arrow: 'border-accent/20',
+              content: "bg-[#171b2d] border border-accent/20 rounded-xl overflow-hidden shadow-xl",
+              base: "z-50",
+              arrow: "border-accent/20",
             }}
             isOpen={isProfileOpen}
             offset={8}
@@ -92,10 +92,10 @@ export default function MobileUserSection() {
             <PopoverTrigger>
               <div className="flex items-center gap-2">
                 <Avatar
-                  alt={user?.robloxUsername || 'User avatar'}
+                  alt={user?.robloxUsername || "User avatar"}
                   className="w-12 h-12 border-2 border-accent/20 shadow-lg shadow-accent/5 cursor-pointer"
                   fallback={
-                    !user?.avatar || user.avatar === '' ? (
+                    !user?.avatar || user.avatar === "" ? (
                       <div className="w-12 h-12 rounded-full bg-[#1A1D26] flex items-center justify-center">
                         <SiRoblox className="h-6 w-6 text-[#fa4257]" />
                       </div>
@@ -103,8 +103,8 @@ export default function MobileUserSection() {
                       <SiRoblox className="h-6 w-6" />
                     )
                   }
-                  src={user?.avatar || ''}
-                />{' '}
+                  src={user?.avatar || ""}
+                />{" "}
                 <div className="flex-1">
                   <h3 className="text-white font-semibold text-lg">
                     {user?.robloxDisplayName || user?.robloxUsername}
@@ -128,9 +128,9 @@ export default function MobileUserSection() {
             showArrow
             backdrop="opaque"
             classNames={{
-              content: 'bg-[#171b2d] border border-red-500/20 rounded-xl overflow-hidden shadow-xl',
-              base: 'z-50',
-              arrow: 'border-red-500/20',
+              content: "bg-[#171b2d] border border-red-500/20 rounded-xl overflow-hidden shadow-xl",
+              base: "z-50",
+              arrow: "border-red-500/20",
             }}
             isOpen={isLogoutOpen}
             offset={8}

@@ -1,7 +1,7 @@
-import { routing } from '@web/src/i18n/routing';
-import createMiddleware from 'next-intl/middleware';
+import { routing } from "@web/src/i18n/routing";
+import createMiddleware from "next-intl/middleware";
 
-import { NextRequest } from 'next/server';
+import { NextRequest } from "next/server";
 
 const intlMiddleware = createMiddleware(routing);
 
@@ -11,6 +11,6 @@ export function middleware(request: NextRequest) {
 
 export const config = {
   matcher: [
-    '/((?!api|_next/.*|favicon.ico|sitemap.xml|robots.txt|.*\\.(?:png|jpg|jpeg|svg|webp|ico|css|js|woff2?|ttf|otf|mp4|webm)).*)',
+    "/((?!api|_next/.*|favicon.ico|sitemap.xml|robots.txt|.*\\.(?:png|jpg|jpeg|svg|webp|ico|css|js|woff2?|ttf|otf|mp4|webm)).*)",
   ],
 };

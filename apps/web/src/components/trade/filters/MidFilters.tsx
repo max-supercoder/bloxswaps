@@ -1,16 +1,16 @@
-import { Button, Divider, ScrollShadow } from '@heroui/react';
-import PriceSelector from '@web/src/components/trade/filters/PriceSelector';
-import RarityFilters from '@web/src/components/trade/filters/RarityFilters';
-import Logo from '@web/src/components/ui/icons/Logo';
-import { useCartStore } from '@web/src/stores/cart';
-import { useProductFiltersStore } from '@web/src/stores/productFilters';
-import { useTradeStore } from '@web/src/stores/trade';
-import { AnimatePresence, motion } from 'framer-motion';
-import { useTranslations } from 'next-intl';
-import { memo, useMemo } from 'react';
-import { ImEnter } from 'react-icons/im';
-import MidTradeCalculation from '../MidTradeCalculations';
-import ResetFiltersButton from './ResetFiltersButton';
+import { Button, Divider, ScrollShadow } from "@heroui/react";
+import PriceSelector from "@web/src/components/trade/filters/PriceSelector";
+import RarityFilters from "@web/src/components/trade/filters/RarityFilters";
+import Logo from "@web/src/components/ui/icons/Logo";
+import { useCartStore } from "@web/src/stores/cart";
+import { useProductFiltersStore } from "@web/src/stores/productFilters";
+import { useTradeStore } from "@web/src/stores/trade";
+import { AnimatePresence, motion } from "framer-motion";
+import { useTranslations } from "next-intl";
+import { memo, useMemo } from "react";
+import { ImEnter } from "react-icons/im";
+import MidTradeCalculation from "../MidTradeCalculations";
+import ResetFiltersButton from "./ResetFiltersButton";
 
 interface IMidFilters {
   startTradeLoading: boolean;
@@ -65,7 +65,7 @@ function MidFilters({ onStartTrade, startTradeLoading, onJoinTradeLobbyModalOpen
                   <>
                     <Logo />
                     <div className="text-white text-[13px] leading-4 font-semibold ">
-                      {t('COMMON.START_TRADE')}
+                      {t("COMMON.START_TRADE")}
                     </div>
                   </>
                 )}
@@ -190,7 +190,7 @@ function MidFilters({ onStartTrade, startTradeLoading, onJoinTradeLobbyModalOpen
             >
               <ImEnter className="text-white mr-1" size={14} />
               <div className="text-white text-[13px] leading-4 font-semibold">
-                {t('PAGES.TRADE.COMMON.JOIN_LOBBY')}
+                {t("PAGES.TRADE.COMMON.JOIN_LOBBY")}
               </div>
             </Button>
           )}
@@ -206,7 +206,7 @@ function MidFilters({ onStartTrade, startTradeLoading, onJoinTradeLobbyModalOpen
               exit={{ opacity: 0, y: -10, transition: { duration: 0.2 } }}
               initial={{ opacity: 0, y: -20 }}
               transition={{
-                type: 'spring',
+                type: "spring",
                 stiffness: 300,
                 damping: 20,
               }}
@@ -220,7 +220,7 @@ function MidFilters({ onStartTrade, startTradeLoading, onJoinTradeLobbyModalOpen
         <motion.div layout className="flex flex-col flex-1 min-h-0">
           {/* Filters Heading + Divider */}
           <div className="mt-5 flex items-center justify-between px-4 ">
-            <p className="text-white text-xs font-bold ">{t('PAGES.TRADE.FILTERS.TITLE')}</p>
+            <p className="text-white text-xs font-bold ">{t("PAGES.TRADE.FILTERS.TITLE")}</p>
           </div>
 
           <div className="w-full px-4">

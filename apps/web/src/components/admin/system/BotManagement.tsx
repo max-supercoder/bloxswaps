@@ -1,6 +1,6 @@
-import { Button, Card } from '@heroui/react';
-import { motion } from 'framer-motion';
-import { RefreshCw } from 'lucide-react';
+import { Button, Card } from "@heroui/react";
+import { motion } from "framer-motion";
+import { RefreshCw } from "lucide-react";
 
 interface BotManagementProps {
   tradingEnabled: boolean;
@@ -32,18 +32,18 @@ export default function BotManagement({
 
             <div className="bg-[#060607] rounded-md p-4 mb-5 flex items-center">
               <div
-                className={`w-3 h-3 rounded-full ${tradingEnabled ? 'bg-green-500' : 'bg-red-500'}`}
+                className={`w-3 h-3 rounded-full ${tradingEnabled ? "bg-green-500" : "bg-red-500"}`}
               >
                 <div
                   className={`w-3 h-3 rounded-full ${
-                    tradingEnabled ? 'bg-green-500' : 'bg-red-500'
+                    tradingEnabled ? "bg-green-500" : "bg-red-500"
                   } animate-ping opacity-75 absolute`}
                 />
               </div>
               <span className="text-white text-sm ml-3">
-                Trading is currently{' '}
-                <span className={tradingEnabled ? 'text-green-400' : 'text-red-400'}>
-                  {tradingEnabled ? 'Enabled' : 'Disabled'}
+                Trading is currently{" "}
+                <span className={tradingEnabled ? "text-green-400" : "text-red-400"}>
+                  {tradingEnabled ? "Enabled" : "Disabled"}
                 </span>
               </span>
             </div>
@@ -51,15 +51,15 @@ export default function BotManagement({
             <Button
               className={
                 tradingEnabled
-                  ? 'bg-gradient-to-r from-red-600 to-red-800 w-full'
-                  : 'bg-gradient-to-r from-green-600 to-green-800 w-full'
+                  ? "bg-gradient-to-r from-red-600 to-red-800 w-full"
+                  : "bg-gradient-to-r from-green-600 to-green-800 w-full"
               }
               isLoading={isLoading.toggleTrading}
               radius="sm"
               variant="shadow"
               onPress={onToggleTrading}
             >
-              {tradingEnabled ? 'Disable Trading' : 'Enable Trading'}
+              {tradingEnabled ? "Disable Trading" : "Enable Trading"}
             </Button>
           </motion.div>
 

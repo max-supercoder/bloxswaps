@@ -1,8 +1,8 @@
-import { InventoryRequestBotResponseDto } from '@bloxswaps/dto';
-import { InventoryItem } from '@web/src/@types/api.responses';
-import { create } from 'zustand';
-import { createJSONStorage, persist } from 'zustand/middleware';
-import { InventoryViewMode } from '../hooks/useSendInventorySync';
+import { InventoryRequestBotResponseDto } from "@bloxswaps/dto";
+import { InventoryItem } from "@web/src/@types/api.responses";
+import { create } from "zustand";
+import { createJSONStorage, persist } from "zustand/middleware";
+import { InventoryViewMode } from "../hooks/useSendInventorySync";
 
 // State
 interface InventoryState {
@@ -43,9 +43,9 @@ export const useInventoryStore = create<InventoryState & InventoryActions>()(
         }),
     }),
     {
-      name: 'inventory',
+      name: "inventory",
       storage: createJSONStorage(() => localStorage),
       partialize: (state) => ({ sendTradeActiveTab: state.sendTradeActiveTab }),
-    }
-  )
+    },
+  ),
 );

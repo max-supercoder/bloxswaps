@@ -1,18 +1,18 @@
-'use client';
+"use client";
 
-import { InventoryItem } from '@web/src/@types/api.responses';
-import OfferTradeCard from '@web/src/components/trade/cards/OfferTradeCard';
-import TradeGrid from '@web/src/components/trade/grids/TradeGrid';
-import { useDeviceType } from '@web/src/hooks/useDeviceType';
-import { useFilteredItems } from '@web/src/hooks/useFilteredItems';
-import { useProductFiltersStore } from '@web/src/stores/productFilters';
-import { useProductsStore } from '@web/src/stores/products';
-import { useTranslations } from 'next-intl';
-import React, { useMemo } from 'react';
+import { InventoryItem } from "@web/src/@types/api.responses";
+import OfferTradeCard from "@web/src/components/trade/cards/OfferTradeCard";
+import TradeGrid from "@web/src/components/trade/grids/TradeGrid";
+import { useDeviceType } from "@web/src/hooks/useDeviceType";
+import { useFilteredItems } from "@web/src/hooks/useFilteredItems";
+import { useProductFiltersStore } from "@web/src/stores/productFilters";
+import { useProductsStore } from "@web/src/stores/products";
+import { useTranslations } from "next-intl";
+import React, { useMemo } from "react";
 
 export default function ReceiveTrade({ items }: { items?: InventoryItem[] }) {
   const deviceType = useDeviceType();
-  const isMobileOrTablet = deviceType === 'mobile' || deviceType === 'tablet';
+  const isMobileOrTablet = deviceType === "mobile" || deviceType === "tablet";
   const t = useTranslations();
   // Selectively subscribe to only the receive filters
   const { allReceiveItems } = useProductsStore();
@@ -23,12 +23,12 @@ export default function ReceiveTrade({ items }: { items?: InventoryItem[] }) {
 
   const offerCardProps = useMemo(
     () => ({
-      body: t('PAGES.TRADE.RECEIVE_TRADE.BODY'),
+      body: t("PAGES.TRADE.RECEIVE_TRADE.BODY"),
       isRight: true,
-      subtitle: t('PAGES.TRADE.RECEIVE_TRADE.SUBTITLE'),
-      title: t('PAGES.TRADE.RECEIVE_TRADE.TITLE'),
+      subtitle: t("PAGES.TRADE.RECEIVE_TRADE.SUBTITLE"),
+      title: t("PAGES.TRADE.RECEIVE_TRADE.TITLE"),
     }),
-    [t]
+    [t],
   );
 
   return (

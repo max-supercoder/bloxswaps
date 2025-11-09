@@ -12,7 +12,7 @@ export function openGraph({
   templateTitle,
   description,
   // !STARTERCONF Or, you can use my server with your own logo.
-  logo = '/images/og.jpg',
+  logo = "/images/og.jpg",
 }: OpenGraphType): string {
   const ogLogo = encodeURIComponent(logo);
   const ogSiteName = encodeURIComponent(siteName.trim());
@@ -20,6 +20,6 @@ export function openGraph({
   const ogDesc = encodeURIComponent(description.trim());
 
   return `https://og.<your-domain>/api/general?siteName=${ogSiteName}&description=${ogDesc}&logo=${ogLogo}${
-    ogTemplateTitle ? `&templateTitle=${ogTemplateTitle}` : ''
+    ogTemplateTitle ? `&templateTitle=${ogTemplateTitle}` : ""
   }`;
 }

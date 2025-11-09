@@ -1,32 +1,32 @@
-import env from '@web/env.mjs';
-import { routing } from '@web/src/i18n/routing';
-import { getContentfulClient } from '@web/src/lib/contentful/contentfulClient';
-import { BreadcrumbItem } from '@web/src/types/breadcrumbs';
+import env from "@web/env.mjs";
+import { routing } from "@web/src/i18n/routing";
+import { getContentfulClient } from "@web/src/lib/contentful/contentfulClient";
+import { BreadcrumbItem } from "@web/src/types/breadcrumbs";
 import generateSEO, {
   generateBreadcrumbListSchema,
   generateCanonicalUrl,
   generateHreflangAlternates,
-} from '@web/src/utils/seo';
-import { Metadata } from 'next';
-import { Locale } from 'next-intl';
-import { getTranslations } from 'next-intl/server';
-import Image from 'next/image';
-import Link from 'next/link';
+} from "@web/src/utils/seo";
+import { Metadata } from "next";
+import { Locale } from "next-intl";
+import { getTranslations } from "next-intl/server";
+import Image from "next/image";
+import Link from "next/link";
 
 export async function generateMetadata({ params }: BlogIndexPageProps): Promise<Metadata> {
   const { locale } = await params;
-  const t = await getTranslations({ locale, namespace: 'PAGES.BLOG_INDEX.METADATA' });
+  const t = await getTranslations({ locale, namespace: "PAGES.BLOG_INDEX.METADATA" });
   const posts = await getAllBlogPosts(locale, false);
   const latestPost = posts[0];
 
-  const title = t('DEFAULT_TITLE');
-  const description = t('DESCRIPTION');
-  const url = generateCanonicalUrl('/blog', locale, routing.defaultLocale);
+  const title = t("DEFAULT_TITLE");
+  const description = t("DESCRIPTION");
+  const url = generateCanonicalUrl("/blog", locale, routing.defaultLocale);
 
   // Get the OG image from the latest post or fallback
   const ogImage = latestPost?.image?.url || `${env.NEXT_PUBLIC_SITE_DOMAIN}/images/og.jpg`;
 
-  const languages = generateHreflangAlternates('/blog', routing.locales, routing.defaultLocale);
+  const languages = generateHreflangAlternates("/blog", routing.locales, routing.defaultLocale);
 
   return {
     ...generateSEO({
@@ -51,14 +51,14 @@ export async function generateMetadata({ params }: BlogIndexPageProps): Promise<
           url: ogImage,
           width: 1200,
           height: 630,
-          alt: t('OG_IMAGE_ALT'),
+          alt: t("OG_IMAGE_ALT"),
         },
       ],
       locale,
-      type: 'website',
+      type: "website",
     },
     twitter: {
-      card: 'summary_large_image',
+      card: "summary_large_image",
       title,
       description,
       images: [ogImage],
@@ -96,10 +96,10 @@ interface BlogIndexPageProps {
 
 export default async function BlogIndexPage({ params }: BlogIndexPageProps) {
   const { locale } = await params;
-  const tHeadings = await getTranslations({ locale, namespace: 'PAGES.BLOG_INDEX.HEADINGS' });
-  const tNoPosts = await getTranslations({ locale, namespace: 'PAGES.BLOG_INDEX.NO_POSTS' });
-  const tPostCard = await getTranslations({ locale, namespace: 'PAGES.BLOG_INDEX.POST_CARD' });
-  const tBreadcrumbs = await getTranslations({ locale, namespace: 'PAGES.BLOG_INDEX.BREADCRUMBS' });
+  const tHeadings = await getTranslations({ locale, namespace: "PAGES.BLOG_INDEX.HEADINGS" });
+  const tNoPosts = await getTranslations({ locale, namespace: "PAGES.BLOG_INDEX.NO_POSTS" });
+  const tPostCard = await getTranslations({ locale, namespace: "PAGES.BLOG_INDEX.POST_CARD" });
+  const tBreadcrumbs = await getTranslations({ locale, namespace: "PAGES.BLOG_INDEX.BREADCRUMBS" });
 
   // Get all posts (static, no preview mode)
   const allPosts = await getAllBlogPosts(locale, false);
@@ -119,32 +119,32 @@ export default async function BlogIndexPage({ params }: BlogIndexPageProps) {
   // Generate JSON-LD structured data
   const breadcrumbItems: BreadcrumbItem[] = [
     {
-      label: tBreadcrumbs('HOME'),
-      href: '/', // Use root-relative paths
+      label: tBreadcrumbs("HOME"),
+      href: "/", // Use root-relative paths
     },
     {
-      label: tBreadcrumbs('BLOG'),
-      href: '/blog', // Use root-relative paths
+      label: tBreadcrumbs("BLOG"),
+      href: "/blog", // Use root-relative paths
     },
   ];
   const breadcrumbSchema = generateBreadcrumbListSchema(breadcrumbItems, locale);
 
   const jsonLd = {
-    '@context': 'https://schema.org',
-    '@graph': [
+    "@context": "https://schema.org",
+    "@graph": [
       breadcrumbSchema, // Use the generated schema
       {
-        '@type': 'Blog',
-        name: env.NEXT_PUBLIC_SITE_NAME + ' Blog',
-        url: generateCanonicalUrl('/blog', locale, routing.defaultLocale),
+        "@type": "Blog",
+        name: env.NEXT_PUBLIC_SITE_NAME + " Blog",
+        url: generateCanonicalUrl("/blog", locale, routing.defaultLocale),
         inLanguage: locale,
         isPartOf: {
-          '@type': 'WebSite',
+          "@type": "WebSite",
           name: env.NEXT_PUBLIC_SITE_NAME,
           url: env.NEXT_PUBLIC_SITE_DOMAIN,
         },
         blogPost: sortedPosts.map((post) => ({
-          '@type': 'BlogPosting',
+          "@type": "BlogPosting",
           headline: post.title,
           datePublished: post.sys.firstPublishedAt,
           image: post.image?.url,
@@ -152,7 +152,7 @@ export default async function BlogIndexPage({ params }: BlogIndexPageProps) {
           inLanguage: locale,
           ...(post.author && {
             author: {
-              '@type': 'Person',
+              "@type": "Person",
               name: post.author.name,
               image: post.author.profileImage?.url,
             },
@@ -175,19 +175,19 @@ export default async function BlogIndexPage({ params }: BlogIndexPageProps) {
             <div className="absolute inset-0 bg-custom-radial opacity-30 z-0" />
             <div className="relative z-10 max-w-4xl mx-auto text-center">
               <h1 className="text-4xl md:text-5xl lg:text-6xl font-bold text-center text-white mb-6 leading-tight">
-                {tHeadings('MAIN_TITLE_PART_1')}{' '}
-                <span className="text-primary-500">{tHeadings('MAIN_TITLE_PART_2')}</span>
+                {tHeadings("MAIN_TITLE_PART_1")}{" "}
+                <span className="text-primary-500">{tHeadings("MAIN_TITLE_PART_2")}</span>
               </h1>
               <p className="text-lg md:text-xl text-center max-w-3xl mx-auto text-white/70 leading-relaxed">
-                {tHeadings('MAIN_SUBTITLE')}
+                {tHeadings("MAIN_SUBTITLE")}
               </p>
             </div>
           </div>
 
           {allPosts.length === 0 ? (
             <div className="flex flex-col items-center justify-center py-20 bg-blueGrey/5 rounded-xl border border-blueGrey/10">
-              <p className="text-xl text-white/70 mb-4">{tNoPosts('MESSAGE')}</p>
-              <p className="text-primary-400">{tNoPosts('CHECK_BACK')}</p>
+              <p className="text-xl text-white/70 mb-4">{tNoPosts("MESSAGE")}</p>
+              <p className="text-primary-400">{tNoPosts("CHECK_BACK")}</p>
             </div>
           ) : (
             <div className="flex flex-col space-y-16">
@@ -195,9 +195,9 @@ export default async function BlogIndexPage({ params }: BlogIndexPageProps) {
               {featuredPost && (
                 <div className="w-full max-w-6xl mx-auto">
                   <h2 className="text-2xl font-bold text-white mb-8 pb-2 border-b border-blueGrey/20">
-                    {tHeadings('LATEST_POST_TITLE_PART_1')}{' '}
+                    {tHeadings("LATEST_POST_TITLE_PART_1")}{" "}
                     <span className="text-primary-500">
-                      {tHeadings('LATEST_POST_TITLE_PART_2')}
+                      {tHeadings("LATEST_POST_TITLE_PART_2")}
                     </span>
                   </h2>
                   <div className="bg-dark-blue-two rounded-xl overflow-hidden border border-blueGrey/10 hover:border-primary-500/20 transition-all duration-300 shadow-lg hover:shadow-[0_0_20px_rgba(234,56,77,0.15)]">
@@ -207,14 +207,14 @@ export default async function BlogIndexPage({ params }: BlogIndexPageProps) {
                         {featuredPost.image?.url ? (
                           <Link
                             className="block h-full"
-                            href={`/${locale === routing.defaultLocale ? '' : `${locale}/`}blog/${
+                            href={`/${locale === routing.defaultLocale ? "" : `${locale}/`}blog/${
                               featuredPost.slug
                             }`}
                           >
                             <div className="relative w-full h-full group overflow-hidden">
                               <Image
                                 fill
-                                alt={featuredPost.image.title || featuredPost.title || ''}
+                                alt={featuredPost.image.title || featuredPost.title || ""}
                                 className="object-contain transition-transform duration-700 group-hover:scale-105"
                                 sizes="(max-width: 768px) 100vw, 50vw"
                                 src={featuredPost.image.url}
@@ -231,7 +231,7 @@ export default async function BlogIndexPage({ params }: BlogIndexPageProps) {
                       <div className="p-6 md:p-8 flex flex-col">
                         {/* Category badge if available */}
                         {featuredPost.category &&
-                          'title' in featuredPost.category &&
+                          "title" in featuredPost.category &&
                           featuredPost.category.title && (
                             <div className="mb-4">
                               <span className="px-3 py-1 bg-primary-500/20 text-primary-400 text-xs uppercase tracking-wider rounded-full font-medium">
@@ -261,10 +261,10 @@ export default async function BlogIndexPage({ params }: BlogIndexPageProps) {
                                 {new Date(featuredPost.sys.firstPublishedAt).toLocaleDateString(
                                   locale,
                                   {
-                                    year: 'numeric',
-                                    month: 'long',
-                                    day: 'numeric',
-                                  }
+                                    year: "numeric",
+                                    month: "long",
+                                    day: "numeric",
+                                  },
                                 )}
                               </time>
                             </p>
@@ -284,7 +284,7 @@ export default async function BlogIndexPage({ params }: BlogIndexPageProps) {
                                 </span>
                               )}
                               <span className="text-white/80">
-                                {tPostCard('BY_AUTHOR_PREFIX')}
+                                {tPostCard("BY_AUTHOR_PREFIX")}
                                 {featuredPost.author.name}
                               </span>
                             </p>
@@ -293,7 +293,7 @@ export default async function BlogIndexPage({ params }: BlogIndexPageProps) {
 
                         <Link
                           className="block group"
-                          href={`/${locale === routing.defaultLocale ? '' : `${locale}/`}blog/${
+                          href={`/${locale === routing.defaultLocale ? "" : `${locale}/`}blog/${
                             featuredPost.slug
                           }`}
                         >
@@ -309,7 +309,7 @@ export default async function BlogIndexPage({ params }: BlogIndexPageProps) {
 
                           <div className="mt-auto">
                             <span className="inline-flex items-center text-primary-500 font-medium group-hover:text-primary-400 transition-all duration-300">
-                              {tPostCard('READ_ARTICLE')}
+                              {tPostCard("READ_ARTICLE")}
                               <svg
                                 className="w-4 h-4 ml-2 transition-transform duration-300 group-hover:translate-x-1"
                                 fill="none"
@@ -336,9 +336,9 @@ export default async function BlogIndexPage({ params }: BlogIndexPageProps) {
               {gridPosts.length > 0 && (
                 <div className="w-full max-w-6xl mx-auto">
                   <h2 className="text-2xl font-bold text-white mb-8 pb-2 border-b border-blueGrey/20">
-                    {tHeadings('MORE_ARTICLES_TITLE_PART_1')}{' '}
+                    {tHeadings("MORE_ARTICLES_TITLE_PART_1")}{" "}
                     <span className="text-primary-500">
-                      {tHeadings('MORE_ARTICLES_TITLE_PART_2')}
+                      {tHeadings("MORE_ARTICLES_TITLE_PART_2")}
                     </span>
                   </h2>
                   <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
@@ -350,7 +350,7 @@ export default async function BlogIndexPage({ params }: BlogIndexPageProps) {
                         <Link
                           key={post.sys.id}
                           className="block group"
-                          href={`/${locale === routing.defaultLocale ? '' : `${locale}/`}blog/${
+                          href={`/${locale === routing.defaultLocale ? "" : `${locale}/`}blog/${
                             post.slug
                           }`}
                         >
@@ -360,7 +360,7 @@ export default async function BlogIndexPage({ params }: BlogIndexPageProps) {
                               {post.image?.url ? (
                                 <Image
                                   fill
-                                  alt={post.image.title || post.title || ''}
+                                  alt={post.image.title || post.title || ""}
                                   className="object-contain transition-transform duration-700 group-hover:scale-105"
                                   sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
                                   src={post.image.url}
@@ -380,10 +380,10 @@ export default async function BlogIndexPage({ params }: BlogIndexPageProps) {
                                       {new Date(post.sys.firstPublishedAt).toLocaleDateString(
                                         locale,
                                         {
-                                          year: 'numeric',
-                                          month: 'short',
-                                          day: 'numeric',
-                                        }
+                                          year: "numeric",
+                                          month: "short",
+                                          day: "numeric",
+                                        },
                                       )}
                                     </time>
                                   </p>
@@ -394,7 +394,7 @@ export default async function BlogIndexPage({ params }: BlogIndexPageProps) {
                                 </h2>
 
                                 <div className="inline-block mt-2 px-4 py-1.5 rounded-lg bg-primary-500/30 text-white group-hover:bg-primary-500 transition-all duration-300 text-xs font-medium">
-                                  {tPostCard('READ_ARTICLE')}
+                                  {tPostCard("READ_ARTICLE")}
                                 </div>
                               </div>
                             </div>

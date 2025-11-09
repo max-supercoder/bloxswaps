@@ -1,4 +1,4 @@
-import { Card } from '@heroui/react';
+import { Card } from "@heroui/react";
 
 interface ProcessStepProps {
   number: number;

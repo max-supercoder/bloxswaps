@@ -1,8 +1,8 @@
-'use client';
+"use client";
 
-import { Button, Card } from '@heroui/react';
-import { motion } from 'framer-motion';
-import { RefreshCcw, Sparkles } from 'lucide-react';
+import { Button, Card } from "@heroui/react";
+import { motion } from "framer-motion";
+import { RefreshCcw, Sparkles } from "lucide-react";
 
 interface PriceManagementProps {
   isLoading: boolean;
@@ -46,7 +46,7 @@ export default function PriceManagement({ isLoading, onRescrapePrices }: PriceMa
             startContent={!isLoading && <RefreshCcw size={18} />}
             onPress={onRescrapePrices}
           >
-            {!isLoading && 'Rescrape Prices'}
+            {!isLoading && "Rescrape Prices"}
           </Button>
         </div>
       </Card>

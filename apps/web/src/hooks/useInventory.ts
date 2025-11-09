@@ -1,7 +1,7 @@
-import { InventoryRequestBotResponseDto } from '@bloxswaps/dto';
-import { useMutation, useQuery } from '@tanstack/react-query';
-import { apiService } from '../lib/api';
-import { useInventoryStore } from '../stores/inventory';
+import { InventoryRequestBotResponseDto } from "@bloxswaps/dto";
+import { useMutation, useQuery } from "@tanstack/react-query";
+import { apiService } from "../lib/api";
+import { useInventoryStore } from "../stores/inventory";
 
 export function useFetchUserInventory() {
   const { setUserInventory } = useInventoryStore();
@@ -11,7 +11,7 @@ export function useFetchUserInventory() {
     isFetching,
     data: userInventory,
   } = useQuery({
-    queryKey: ['user-inventory'],
+    queryKey: ["user-inventory"],
     queryFn: async () => {
       const fetchedUserInventory = await apiService.inventory.get();
       setUserInventory(fetchedUserInventory);
@@ -29,7 +29,7 @@ export function useFetchUserInventory() {
 
 export function useMakeInventoryRequest(
   onSuccess: (data: InventoryRequestBotResponseDto) => void,
-  onError: (error: Error) => void
+  onError: (error: Error) => void,
 ) {
   return useMutation<InventoryRequestBotResponseDto, Error, void>({
     mutationFn: async () => {

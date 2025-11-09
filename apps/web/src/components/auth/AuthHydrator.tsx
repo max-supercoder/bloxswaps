@@ -1,8 +1,8 @@
-'use client';
+"use client";
 
-import type { AuthUser } from '@web/src/@types/auth';
-import { useAuthStore } from '@web/src/stores/auth';
-import { useEffect } from 'react';
+import type { AuthUser } from "@web/src/@types/auth";
+import { useAuthStore } from "@web/src/stores/auth";
+import { useEffect } from "react";
 
 export function AuthHydrator({ user }: { user: AuthUser | null }) {
   const { setUser, clearUser, setInitialized } = useAuthStore();

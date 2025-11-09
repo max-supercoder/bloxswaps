@@ -1,7 +1,7 @@
-import { SelectableItem, useCartStore } from '@web/src/stores/cart';
-import Decimal from 'decimal.js';
-import { useMemo } from 'react';
-import { useAuthStore } from '../stores/auth';
+import { SelectableItem, useCartStore } from "@web/src/stores/cart";
+import Decimal from "decimal.js";
+import { useMemo } from "react";
+import { useAuthStore } from "../stores/auth";
 
 export function useTradeCalculations() {
   const { selectedReceiveItems, selectedSendItems } = useCartStore();
@@ -16,7 +16,7 @@ export function useTradeCalculations() {
     return selectedSendItems.reduce(
       (acc, item: SelectableItem) =>
         acc.plus(new Decimal(item.currentPrices.buyPrice).times(item.selectedQuantity)),
-      new Decimal(0)
+      new Decimal(0),
     );
   }, [selectedSendItems]);
 
@@ -24,7 +24,7 @@ export function useTradeCalculations() {
     return selectedReceiveItems.reduce(
       (acc, item: SelectableItem) =>
         acc.plus(new Decimal(item.currentPrices.sellPrice).times(item.selectedQuantity)),
-      new Decimal(0)
+      new Decimal(0),
     );
   }, [selectedReceiveItems]);
 

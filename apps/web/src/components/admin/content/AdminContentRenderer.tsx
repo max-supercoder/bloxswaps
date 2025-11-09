@@ -1,13 +1,13 @@
-﻿'use client';
+﻿"use client";
 
-import { AdminSearchResultRobloxUser } from '@web/src/types/admin';
-import { ReactNode } from 'react';
-import TabNavigation from '../TabNavigation';
-import { SYSTEM_TAB_ITEMS, TRADE_TAB_ITEMS, USER_TAB_ITEMS } from '../constants';
-import BotManagement from '../system/BotManagement';
-import PriceManagement from '../system/PriceManagement';
-import RecentTrades from '../trades/RecentTrades';
-import UserTrades from '../trades/UserTrades';
+import { AdminSearchResultRobloxUser } from "@web/src/types/admin";
+import { ReactNode } from "react";
+import TabNavigation from "../TabNavigation";
+import { SYSTEM_TAB_ITEMS, TRADE_TAB_ITEMS, USER_TAB_ITEMS } from "../constants";
+import BotManagement from "../system/BotManagement";
+import PriceManagement from "../system/PriceManagement";
+import RecentTrades from "../trades/RecentTrades";
+import UserTrades from "../trades/UserTrades";
 import {
   LoadingState,
   MainTab,
@@ -15,10 +15,10 @@ import {
   TradeTab,
   TradeWithItemDetails,
   UserTab,
-} from '../types';
-import BalanceManagement from '../users/BalanceManagement';
-import UserActions from '../users/UserActions';
-import UserSearch from '../users/UserSearch';
+} from "../types";
+import BalanceManagement from "../users/BalanceManagement";
+import UserActions from "../users/UserActions";
+import UserSearch from "../users/UserSearch";
 
 // Grouped prop interfaces for better organization
 interface TabState {
@@ -275,8 +275,8 @@ function UsersContent({
           <h3 className="text-lg font-bold">User Trades</h3>
           <p className="text-gray-500">
             {selectedUser
-              ? 'This feature is coming soon.'
-              : 'Please select a user to view their trades.'}
+              ? "This feature is coming soon."
+              : "Please select a user to view their trades."}
           </p>
         </div>
       )}

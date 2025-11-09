@@ -1,7 +1,7 @@
-import { InventoryItem } from '@web/src/@types/api.responses';
-import Decimal from 'decimal.js';
-import { create } from 'zustand';
-import { useProductFiltersStore } from './productFilters';
+import { InventoryItem } from "@web/src/@types/api.responses";
+import Decimal from "decimal.js";
+import { create } from "zustand";
+import { useProductFiltersStore } from "./productFilters";
 
 interface ProductsState {
   allItems: InventoryItem[];
@@ -15,7 +15,7 @@ interface ProductsActions {
   setAllReceiveItems: (items: InventoryItem[]) => void;
 }
 
-const calculateMaxPrice = (items: InventoryItem[], priceField: 'sellPrice' | 'buyPrice') => {
+const calculateMaxPrice = (items: InventoryItem[], priceField: "sellPrice" | "buyPrice") => {
   if (!items || items.length === 0) {
     return 100;
   }
@@ -37,13 +37,13 @@ export const useProductsStore = create<ProductsState & ProductsActions>((set) =>
   setAllItems: (items: InventoryItem[]) => set(() => ({ allItems: items })),
   setAllSendItems: (items: InventoryItem[]) =>
     set(() => {
-      const newHighestPrice = calculateMaxPrice(items, 'buyPrice');
+      const newHighestPrice = calculateMaxPrice(items, "buyPrice");
       useProductFiltersStore.getState().setSendHighestPrice(newHighestPrice);
       return { allSendItems: items };
     }),
   setAllReceiveItems: (items: InventoryItem[]) =>
     set(() => {
-      const newHighestPrice = calculateMaxPrice(items, 'sellPrice');
+      const newHighestPrice = calculateMaxPrice(items, "sellPrice");
       useProductFiltersStore.getState().setReceiveHighestPrice(newHighestPrice);
       return { allReceiveItems: items };
     }),

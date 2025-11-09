@@ -1,4 +1,4 @@
-'use client';
+"use client";
 
 import {
   addToast,
@@ -13,20 +13,20 @@ import {
   ModalFooter,
   ModalHeader,
   Tooltip,
-} from '@heroui/react';
-import AnimatedNumber from '@web/src/components/ui/common/AnimatedNumber';
-import CoinIcon from '@web/src/components/ui/icons/CoinIcon';
+} from "@heroui/react";
+import AnimatedNumber from "@web/src/components/ui/common/AnimatedNumber";
+import CoinIcon from "@web/src/components/ui/icons/CoinIcon";
 import {
   useAffiliateStats,
   useClaimAffiliate,
   useUpdateAffiliateCode,
-} from '@web/src/hooks/useAffiliateQueries';
-import { useUserBalance } from '@web/src/hooks/useUserBalance';
-import { Decimal } from 'decimal.js';
-import { AnimatePresence, motion } from 'framer-motion';
-import { AlertCircle, AlertTriangle, Check, Copy, Edit, Info, Link, Lock, X } from 'lucide-react';
-import { useLocale, useTranslations } from 'next-intl';
-import { useEffect, useMemo, useState } from 'react';
+} from "@web/src/hooks/useAffiliateQueries";
+import { useUserBalance } from "@web/src/hooks/useUserBalance";
+import { Decimal } from "decimal.js";
+import { AnimatePresence, motion } from "framer-motion";
+import { AlertCircle, AlertTriangle, Check, Copy, Edit, Info, Link, Lock, X } from "lucide-react";
+import { useLocale, useTranslations } from "next-intl";
+import { useEffect, useMemo, useState } from "react";
 
 const IconWrapper = motion.div;
 
@@ -53,7 +53,7 @@ const cardVariants = {
     opacity: 1,
     y: 0,
     transition: {
-      type: 'spring',
+      type: "spring",
       duration: 0.5,
     },
   },
@@ -77,7 +77,7 @@ const itemVariants = {
     opacity: 1,
     y: 0,
     transition: {
-      type: 'spring',
+      type: "spring",
       duration: 0.6,
     },
   },
@@ -85,11 +85,11 @@ const itemVariants = {
 
 // Typewriter effect component
 const TypewriterText = ({ text, speed = 25 }: { text: string; speed?: number }) => {
-  const [displayedText, setDisplayedText] = useState('');
+  const [displayedText, setDisplayedText] = useState("");
   const [isComplete, setIsComplete] = useState(false);
 
   useEffect(() => {
-    setDisplayedText('');
+    setDisplayedText("");
     setIsComplete(false);
     let i = 0;
     const timer = setInterval(() => {
@@ -112,8 +112,8 @@ const TypewriterText = ({ text, speed = 25 }: { text: string; speed?: number }) 
         <motion.span
           animate={{ opacity: [1, 0] }}
           className="inline-block w-0.5 bg-accent ml-0.5 align-baseline"
-          style={{ height: '1em' }}
-          transition={{ duration: 0.5, repeat: Infinity, repeatType: 'reverse' }}
+          style={{ height: "1em" }}
+          transition={{ duration: 0.5, repeat: Infinity, repeatType: "reverse" }}
         />
       )}
     </span>
@@ -124,7 +124,7 @@ export default function Client({ affiliateCode }: { affiliateCode: string }) {
   const { data: stats } = useAffiliateStats();
   const { updateUserBalance } = useUserBalance();
   const locale = useLocale();
-  const t = useTranslations('AFFILIATE');
+  const t = useTranslations("AFFILIATE");
 
   const { mutate: claim, isLoading: isClaiming } = useClaimAffiliate();
   const { mutate: updateCode, isLoading: isUpdating } = useUpdateAffiliateCode();
@@ -151,27 +151,27 @@ export default function Client({ affiliateCode }: { affiliateCode: string }) {
   // Real-time validation function - matches backend AffiliateCodeRequestDto
   const validateCode = (code: string): string | null => {
     if (!code.trim()) {
-      return t('REFERRAL_LINK.VALIDATION.EMPTY_ERROR');
+      return t("REFERRAL_LINK.VALIDATION.EMPTY_ERROR");
     }
     if (code.length > 25) {
-      return t('REFERRAL_LINK.VALIDATION.LENGTH_ERROR');
+      return t("REFERRAL_LINK.VALIDATION.LENGTH_ERROR");
     }
     if (!/^[a-zA-Z0-9]+$/.test(code)) {
-      return t('REFERRAL_LINK.VALIDATION.INVALID_CHARS_ERROR');
+      return t("REFERRAL_LINK.VALIDATION.INVALID_CHARS_ERROR");
     }
     return null;
   };
 
   const handleCopy = async () => {
-    const fullUrl = `bloxswaps.com${locale === 'en' ? '' : `/${locale}`}/trade?ref=${
-      referralCode || t('REFERRAL_LINK.INPUT.PLACEHOLDER')
+    const fullUrl = `bloxswaps.com${locale === "en" ? "" : `/${locale}`}/trade?ref=${
+      referralCode || t("REFERRAL_LINK.INPUT.PLACEHOLDER")
     }`;
     try {
       await navigator.clipboard.writeText(fullUrl);
       setIsCopied(true);
       setTimeout(() => setIsCopied(false), 2000);
     } catch (error) {
-      console.error('Failed to copy:', error);
+      console.error("Failed to copy:", error);
     }
   };
 
@@ -179,9 +179,9 @@ export default function Client({ affiliateCode }: { affiliateCode: string }) {
     // Prevent editing if user already has a code
     if (hasExistingCode) {
       addToast({
-        title: t('TOASTS.CANNOT_EDIT.TITLE'),
-        description: t('TOASTS.CANNOT_EDIT.DESCRIPTION'),
-        color: 'warning',
+        title: t("TOASTS.CANNOT_EDIT.TITLE"),
+        description: t("TOASTS.CANNOT_EDIT.DESCRIPTION"),
+        color: "warning",
       });
       return;
     }
@@ -210,17 +210,17 @@ export default function Client({ affiliateCode }: { affiliateCode: string }) {
           setReferralCode(data.code);
         }
         addToast({
-          title: t('TOASTS.CREATE_SUCCESS.TITLE'),
-          description: t('TOASTS.CREATE_SUCCESS.DESCRIPTION'),
-          color: 'success',
+          title: t("TOASTS.CREATE_SUCCESS.TITLE"),
+          description: t("TOASTS.CREATE_SUCCESS.DESCRIPTION"),
+          color: "success",
         });
       },
       onError: (error: any) => {
         setShowSaveConfirmation(false);
         addToast({
-          title: t('TOASTS.CREATE_ERROR.TITLE'),
-          description: error.response?.data?.message || t('TOASTS.CREATE_ERROR.DESCRIPTION'),
-          color: 'danger',
+          title: t("TOASTS.CREATE_ERROR.TITLE"),
+          description: error.response?.data?.message || t("TOASTS.CREATE_ERROR.DESCRIPTION"),
+          color: "danger",
         });
       },
     });
@@ -237,23 +237,23 @@ export default function Client({ affiliateCode }: { affiliateCode: string }) {
     claim(undefined, {
       onSuccess: async () => {
         addToast({
-          title: t('TOASTS.CLAIM_SUCCESS.TITLE'),
-          description: t('TOASTS.CLAIM_SUCCESS.DESCRIPTION'),
-          color: 'success',
+          title: t("TOASTS.CLAIM_SUCCESS.TITLE"),
+          description: t("TOASTS.CLAIM_SUCCESS.DESCRIPTION"),
+          color: "success",
         });
 
         // Update user balance immediately after successful claim
         try {
           await updateUserBalance();
         } catch (error) {
-          console.error('Failed to update balance after claim:', error);
+          console.error("Failed to update balance after claim:", error);
         }
       },
       onError: (error: any) => {
         addToast({
-          title: t('TOASTS.CLAIM_ERROR.TITLE'),
-          description: error.response?.data?.message || t('TOASTS.CLAIM_ERROR.DESCRIPTION'),
-          color: 'danger',
+          title: t("TOASTS.CLAIM_ERROR.TITLE"),
+          description: error.response?.data?.message || t("TOASTS.CLAIM_ERROR.DESCRIPTION"),
+          color: "danger",
         });
       },
     });
@@ -261,11 +261,11 @@ export default function Client({ affiliateCode }: { affiliateCode: string }) {
 
   const isCodeValid = useMemo(
     () => !validationError && referralCode?.trim().length > 0,
-    [validationError, referralCode]
+    [validationError, referralCode],
   );
   const canSave = useMemo(
     () => isEditing && hasUnsavedChanges && isCodeValid,
-    [isEditing, hasUnsavedChanges, isCodeValid]
+    [isEditing, hasUnsavedChanges, isCodeValid],
   );
 
   return (
@@ -277,8 +277,8 @@ export default function Client({ affiliateCode }: { affiliateCode: string }) {
         variants={pageVariants}
       >
         <motion.div className="text-center mb-2" variants={itemVariants}>
-          <h1 className="text-2xl font-bold text-white">{t('PAGE.TITLE')}</h1>
-          <p className="text-gray-400 text-sm mt-0.5">{t('PAGE.SUBTITLE')}</p>
+          <h1 className="text-2xl font-bold text-white">{t("PAGE.TITLE")}</h1>
+          <p className="text-gray-400 text-sm mt-0.5">{t("PAGE.SUBTITLE")}</p>
         </motion.div>
 
         <motion.div
@@ -288,7 +288,7 @@ export default function Client({ affiliateCode }: { affiliateCode: string }) {
           <motion.div variants={cardVariants}>
             <Card className="p-5 bg-[#1F2937]/40 backdrop-blur-sm rounded-xl border-t border-white/5">
               <div className="flex flex-col">
-                <p className="text-gray-400 text-xs font-medium">{t('STATS.TOTAL_TRADES')}</p>
+                <p className="text-gray-400 text-xs font-medium">{t("STATS.TOTAL_TRADES")}</p>
                 <AnimatedNumber
                   className="text-2xl font-bold text-white mt-1"
                   decimals={0}
@@ -303,7 +303,7 @@ export default function Client({ affiliateCode }: { affiliateCode: string }) {
           <motion.div variants={cardVariants}>
             <Card className="p-5 bg-[#1F2937]/40 backdrop-blur-sm rounded-xl border-t border-white/5">
               <div className="flex flex-col">
-                <p className="text-gray-400 text-xs font-medium">{t('STATS.TOTAL_PROFIT')}</p>
+                <p className="text-gray-400 text-xs font-medium">{t("STATS.TOTAL_PROFIT")}</p>
                 <AnimatedNumber
                   className="text-2xl font-bold text-white mt-1"
                   decimals={2}
@@ -318,7 +318,7 @@ export default function Client({ affiliateCode }: { affiliateCode: string }) {
           <motion.div variants={cardVariants}>
             <Card className="p-5 bg-[#1F2937]/40 backdrop-blur-sm rounded-xl border-t border-white/5">
               <div className="flex flex-col">
-                <p className="text-gray-400 text-xs font-medium">{t('STATS.UNCLAIMED_PROFIT')}</p>
+                <p className="text-gray-400 text-xs font-medium">{t("STATS.UNCLAIMED_PROFIT")}</p>
                 <div className="flex items-center gap-2 mt-1">
                   <div className="w-[140px]">
                     <AnimatedNumber
@@ -346,7 +346,7 @@ export default function Client({ affiliateCode }: { affiliateCode: string }) {
                   size="sm"
                   onPress={handleClaim}
                 >
-                  {t('STATS.CLAIM_BUTTON')}
+                  {t("STATS.CLAIM_BUTTON")}
                 </Button>
               </div>
             </Card>
@@ -365,38 +365,38 @@ export default function Client({ affiliateCode }: { affiliateCode: string }) {
                 <div className="flex items-center gap-2">
                   <h2 className="text-lg font-medium text-white">
                     {hasExistingCode
-                      ? t('REFERRAL_LINK.TITLE_EXISTING')
-                      : t('REFERRAL_LINK.TITLE_CREATE')}
+                      ? t("REFERRAL_LINK.TITLE_EXISTING")
+                      : t("REFERRAL_LINK.TITLE_CREATE")}
                   </h2>
                   <Tooltip
                     showArrow
                     classNames={{
                       content:
-                        'py-2 px-4 shadow-xl bg-gradient-to-br from-slate-900/95 to-slate-800/95 backdrop-blur-xl border border-slate-700/50',
-                      arrow: 'bg-slate-800',
+                        "py-2 px-4 shadow-xl bg-gradient-to-br from-slate-900/95 to-slate-800/95 backdrop-blur-xl border border-slate-700/50",
+                      arrow: "bg-slate-800",
                     }}
                     content={
                       <div className="p-2 max-w-xs">
                         <p className="text-sm font-semibold mb-2 text-white">
-                          {t('REFERRAL_LINK.GUIDELINES.TITLE')}
+                          {t("REFERRAL_LINK.GUIDELINES.TITLE")}
                         </p>
                         <ul className="text-xs space-y-1.5 text-slate-300">
                           <li className="flex items-center gap-2">
                             <div className="w-1 h-1 bg-accent rounded-full flex-shrink-0" />
-                            {t('REFERRAL_LINK.GUIDELINES.MAX_LENGTH')}
+                            {t("REFERRAL_LINK.GUIDELINES.MAX_LENGTH")}
                           </li>
                           <li className="flex items-center gap-2">
                             <div className="w-1 h-1 bg-accent rounded-full flex-shrink-0" />
-                            {t('REFERRAL_LINK.GUIDELINES.ALPHANUMERIC_ONLY')}
+                            {t("REFERRAL_LINK.GUIDELINES.ALPHANUMERIC_ONLY")}
                           </li>
                           <li className="flex items-center gap-2">
                             <div className="w-1 h-1 bg-accent rounded-full flex-shrink-0" />
-                            {t('REFERRAL_LINK.GUIDELINES.NO_SPECIAL_CHARS')}
+                            {t("REFERRAL_LINK.GUIDELINES.NO_SPECIAL_CHARS")}
                           </li>
                           {!hasExistingCode && (
                             <li className="flex items-center gap-2 text-yellow-300 font-medium mt-2 pt-2 border-t border-slate-600">
                               <div className="w-1 h-1 bg-yellow-300 rounded-full flex-shrink-0" />
-                              {t('REFERRAL_LINK.GUIDELINES.CANNOT_EDIT_WARNING')}
+                              {t("REFERRAL_LINK.GUIDELINES.CANNOT_EDIT_WARNING")}
                             </li>
                           )}
                         </ul>
@@ -415,7 +415,7 @@ export default function Client({ affiliateCode }: { affiliateCode: string }) {
                       initial={{ opacity: 0, scale: 0.8 }}
                     >
                       <AlertCircle className="h-3 w-3" />
-                      <span>{t('REFERRAL_LINK.STATUS.UNSAVED_CHANGES')}</span>
+                      <span>{t("REFERRAL_LINK.STATUS.UNSAVED_CHANGES")}</span>
                     </motion.div>
                   )}
                 </div>
@@ -425,11 +425,11 @@ export default function Client({ affiliateCode }: { affiliateCode: string }) {
               <Modal
                 backdrop="blur"
                 classNames={{
-                  backdrop: 'bg-black/60 backdrop-blur-sm',
-                  base: 'bg-gradient-to-bl from-black to-dark border border-slate-800 shadow-xl',
-                  header: 'border-b border-slate-700 pb-4',
-                  body: 'py-6',
-                  footer: 'border-t border-slate-700 pt-4',
+                  backdrop: "bg-black/60 backdrop-blur-sm",
+                  base: "bg-gradient-to-bl from-black to-dark border border-slate-800 shadow-xl",
+                  header: "border-b border-slate-700 pb-4",
+                  body: "py-6",
+                  footer: "border-t border-slate-700 pt-4",
                 }}
                 isOpen={showSaveConfirmation}
                 placement="center"
@@ -442,10 +442,10 @@ export default function Client({ affiliateCode }: { affiliateCode: string }) {
                     </div>
                     <div>
                       <h3 className="text-lg font-semibold text-white">
-                        {t('CONFIRMATION_MODAL.TITLE')}
+                        {t("CONFIRMATION_MODAL.TITLE")}
                       </h3>
                       <p className="text-sm text-slate-400 font-normal">
-                        {t('CONFIRMATION_MODAL.SUBTITLE')}
+                        {t("CONFIRMATION_MODAL.SUBTITLE")}
                       </p>
                     </div>
                   </ModalHeader>
@@ -458,7 +458,7 @@ export default function Client({ affiliateCode }: { affiliateCode: string }) {
                           </div>
                           <div>
                             <h4 className="text-white font-medium">
-                              {t('CONFIRMATION_MODAL.REFERRAL_CODE_SECTION')}
+                              {t("CONFIRMATION_MODAL.REFERRAL_CODE_SECTION")}
                             </h4>
                             <p className="text-slate-300 text-sm">
                               bloxswaps.com/r/
@@ -471,10 +471,10 @@ export default function Client({ affiliateCode }: { affiliateCode: string }) {
                       <div className="p-4 rounded-lg bg-slate-800/50 border border-slate-700">
                         <h4 className="text-white font-medium mb-2 flex items-center gap-2">
                           <AlertTriangle className="h-4 w-4 text-roblox" />
-                          {t('CONFIRMATION_MODAL.NOTICE_SECTION')}
+                          {t("CONFIRMATION_MODAL.NOTICE_SECTION")}
                         </h4>
                         <p className="text-slate-300 text-sm leading-relaxed">
-                          {t('CONFIRMATION_MODAL.NOTICE_TEXT')}
+                          {t("CONFIRMATION_MODAL.NOTICE_TEXT")}
                         </p>
                       </div>
                     </div>
@@ -485,14 +485,14 @@ export default function Client({ affiliateCode }: { affiliateCode: string }) {
                       variant="bordered"
                       onPress={() => setShowSaveConfirmation(false)}
                     >
-                      {t('CONFIRMATION_MODAL.CANCEL_BUTTON')}
+                      {t("CONFIRMATION_MODAL.CANCEL_BUTTON")}
                     </Button>
                     <Button
                       className="bg-gradient-to-r from-accent to-roblox text-white font-medium shadow-lg hover:from-accent/90 hover:to-roblox/90"
                       isLoading={isUpdating}
                       onPress={confirmSave}
                     >
-                      {t('CONFIRMATION_MODAL.CREATE_BUTTON')}
+                      {t("CONFIRMATION_MODAL.CREATE_BUTTON")}
                     </Button>
                   </ModalFooter>
                 </ModalContent>
@@ -509,9 +509,9 @@ export default function Client({ affiliateCode }: { affiliateCode: string }) {
                   <div className="flex items-start gap-2">
                     <Lock className="h-4 w-4 text-accent mt-0.5 flex-shrink-0" />
                     <div className="text-sm">
-                      <p className="text-white font-medium mb-1">{t('CODE_LOCKED_NOTICE.TITLE')}</p>
+                      <p className="text-white font-medium mb-1">{t("CODE_LOCKED_NOTICE.TITLE")}</p>
                       <p className="text-slate-300 text-xs leading-relaxed">
-                        {t('CODE_LOCKED_NOTICE.DESCRIPTION')}
+                        {t("CODE_LOCKED_NOTICE.DESCRIPTION")}
                       </p>
                     </div>
                   </div>
@@ -519,55 +519,55 @@ export default function Client({ affiliateCode }: { affiliateCode: string }) {
               )}
               <div className="relative">
                 <Input
-                  aria-label={t('REFERRAL_LINK.INPUT.ARIA_LABEL')}
+                  aria-label={t("REFERRAL_LINK.INPUT.ARIA_LABEL")}
                   classNames={{
-                    base: 'bg-black/20 group',
-                    mainWrapper: 'h-full',
+                    base: "bg-black/20 group",
+                    mainWrapper: "h-full",
                     inputWrapper: cn(
                       // Base styles
-                      'h-12 bg-dark/80 rounded-xl shadow-xl backdrop-blur-xl transition-all duration-200',
+                      "h-12 bg-dark/80 rounded-xl shadow-xl backdrop-blur-xl transition-all duration-200",
                       // Border states
-                      'border-1',
+                      "border-1",
                       {
-                        'border-roblox/40 [&:hover:not(:has(button:hover))]:border-roblox/60':
+                        "border-roblox/40 [&:hover:not(:has(button:hover))]:border-roblox/60":
                           validationError && isEditing,
-                        'border-green-500/40 [&:hover:not(:has(button:hover))]:border-green-500/60':
+                        "border-green-500/40 [&:hover:not(:has(button:hover))]:border-green-500/60":
                           isCodeValid && isEditing,
-                        'border-accent/40 [&:hover:not(:has(button:hover))]:border-accent/60':
+                        "border-accent/40 [&:hover:not(:has(button:hover))]:border-accent/60":
                           (isEditing && !validationError && !isCodeValid) || !isEditing,
-                        'border-slate-700 [&:hover:not(:has(button:hover))]:border-slate-600':
+                        "border-slate-700 [&:hover:not(:has(button:hover))]:border-slate-600":
                           !isEditing && !validationError && !isCodeValid,
                       },
                       // Focus state
-                      isEditing && 'group-data-[focused=true]:border-accent/40',
+                      isEditing && "group-data-[focused=true]:border-accent/40",
                       // Disabled state
-                      'data-[disabled=true]:opacity-70'
+                      "data-[disabled=true]:opacity-70",
                     ),
-                    innerWrapper: 'focus:outline-none',
+                    innerWrapper: "focus:outline-none",
                     input: cn(
                       // Base text styles
-                      'text-xs sm:text-sm font-mono text-white/90',
+                      "text-xs sm:text-sm font-mono text-white/90",
                       // Placeholder and disabled states
-                      'placeholder:text-slate-500 group-data-[disabled=true]:text-slate-400',
+                      "placeholder:text-slate-500 group-data-[disabled=true]:text-slate-400",
                       // Remove all default borders and outlines
-                      'outline-none focus:outline-none focus:ring-0 !border-none'
+                      "outline-none focus:outline-none focus:ring-0 !border-none",
                     ),
                   }}
                   color={
                     validationError && isEditing
-                      ? 'danger'
+                      ? "danger"
                       : isCodeValid && isEditing
-                        ? 'success'
-                        : 'default'
+                        ? "success"
+                        : "default"
                   }
                   description={
                     <TypewriterText
                       text={
                         hasExistingCode
-                          ? t('REFERRAL_LINK.INPUT.DESCRIPTION_LOCKED')
+                          ? t("REFERRAL_LINK.INPUT.DESCRIPTION_LOCKED")
                           : isEditing
-                            ? t('REFERRAL_LINK.INPUT.DESCRIPTION_EDITING')
-                            : t('REFERRAL_LINK.INPUT.DESCRIPTION_CREATE')
+                            ? t("REFERRAL_LINK.INPUT.DESCRIPTION_EDITING")
+                            : t("REFERRAL_LINK.INPUT.DESCRIPTION_CREATE")
                       }
                     />
                   }
@@ -584,18 +584,18 @@ export default function Client({ affiliateCode }: { affiliateCode: string }) {
                         <Tooltip
                           classNames={{
                             content:
-                              'py-2 px-3 shadow-xl bg-gradient-to-br from-slate-900/95 to-slate-800/95 backdrop-blur-xl border border-slate-700/50',
-                            arrow: 'bg-slate-800',
+                              "py-2 px-3 shadow-xl bg-gradient-to-br from-slate-900/95 to-slate-800/95 backdrop-blur-xl border border-slate-700/50",
+                            arrow: "bg-slate-800",
                           }}
                           content={
                             <span className="text-sm">
                               {isCopied ? (
                                 <span className="text-green-400 flex items-center gap-1.5">
                                   <Check className="h-3 w-3" />
-                                  {t('REFERRAL_LINK.COPY.COPIED_TOOLTIP')}
+                                  {t("REFERRAL_LINK.COPY.COPIED_TOOLTIP")}
                                 </span>
                               ) : (
-                                t('REFERRAL_LINK.COPY.TOOLTIP')
+                                t("REFERRAL_LINK.COPY.TOOLTIP")
                               )}
                             </span>
                           }
@@ -605,8 +605,8 @@ export default function Client({ affiliateCode }: { affiliateCode: string }) {
                             isIconOnly
                             aria-label={
                               isCopied
-                                ? t('REFERRAL_LINK.COPY.COPIED_ARIA')
-                                : t('REFERRAL_LINK.COPY.COPY_ARIA')
+                                ? t("REFERRAL_LINK.COPY.COPIED_ARIA")
+                                : t("REFERRAL_LINK.COPY.COPY_ARIA")
                             }
                             className="w-7 h-7 bg-dark/80 hover:bg-accent/10 data-[pressed=true]:bg-accent/20 transition-all"
                             radius="lg"
@@ -616,11 +616,11 @@ export default function Client({ affiliateCode }: { affiliateCode: string }) {
                           >
                             <AnimatePresence initial={false} mode="wait">
                               <IconWrapper
-                                key={isCopied ? 'check' : 'copy'}
+                                key={isCopied ? "check" : "copy"}
                                 animate="animate"
                                 exit="exit"
                                 initial="initial"
-                                transition={{ duration: 0.15, ease: 'easeOut' }}
+                                transition={{ duration: 0.15, ease: "easeOut" }}
                                 variants={iconVariants}
                               >
                                 {isCopied ? (
@@ -640,16 +640,16 @@ export default function Client({ affiliateCode }: { affiliateCode: string }) {
                           <Tooltip
                             classNames={{
                               content:
-                                'py-2 px-3 shadow-xl bg-gradient-to-br from-slate-900/95 to-slate-800/95 backdrop-blur-xl border border-slate-700/50',
-                              arrow: 'bg-slate-800',
+                                "py-2 px-3 shadow-xl bg-gradient-to-br from-slate-900/95 to-slate-800/95 backdrop-blur-xl border border-slate-700/50",
+                              arrow: "bg-slate-800",
                             }}
                             content={
                               <span className="text-sm">
                                 {isEditing
                                   ? canSave
-                                    ? t('REFERRAL_LINK.EDIT.SAVE_TOOLTIP')
-                                    : t('REFERRAL_LINK.EDIT.CANCEL_TOOLTIP')
-                                  : t('REFERRAL_LINK.EDIT.CREATE_TOOLTIP')}
+                                    ? t("REFERRAL_LINK.EDIT.SAVE_TOOLTIP")
+                                    : t("REFERRAL_LINK.EDIT.CANCEL_TOOLTIP")
+                                  : t("REFERRAL_LINK.EDIT.CREATE_TOOLTIP")}
                               </span>
                             }
                             placement="top"
@@ -658,13 +658,13 @@ export default function Client({ affiliateCode }: { affiliateCode: string }) {
                               isIconOnly
                               aria-label={
                                 isEditing
-                                  ? t('REFERRAL_LINK.EDIT.SAVE_CANCEL_ARIA')
-                                  : t('REFERRAL_LINK.EDIT.CREATE_ARIA')
+                                  ? t("REFERRAL_LINK.EDIT.SAVE_CANCEL_ARIA")
+                                  : t("REFERRAL_LINK.EDIT.CREATE_ARIA")
                               }
                               className={`w-7 h-7 bg-dark/80 transition-all ${
                                 canSave
-                                  ? 'hover:bg-accent/20 data-[pressed=true]:bg-accent/30'
-                                  : 'hover:bg-slate-800/50 data-[pressed=true]:bg-slate-700/50'
+                                  ? "hover:bg-accent/20 data-[pressed=true]:bg-accent/30"
+                                  : "hover:bg-slate-800/50 data-[pressed=true]:bg-slate-700/50"
                               }`}
                               isDisabled={hasExistingCode || isUpdating}
                               isLoading={isUpdating}
@@ -684,11 +684,11 @@ export default function Client({ affiliateCode }: { affiliateCode: string }) {
                             >
                               <AnimatePresence initial={false} mode="wait">
                                 <IconWrapper
-                                  key={isEditing ? 'save' : 'edit'}
+                                  key={isEditing ? "save" : "edit"}
                                   animate="animate"
                                   exit="exit"
                                   initial="initial"
-                                  transition={{ duration: 0.15, ease: 'easeOut' }}
+                                  transition={{ duration: 0.15, ease: "easeOut" }}
                                   variants={iconVariants}
                                 >
                                   {isEditing ? (
@@ -719,12 +719,12 @@ export default function Client({ affiliateCode }: { affiliateCode: string }) {
                   isReadOnly={hasExistingCode || !isEditing}
                   maxLength={25}
                   pattern="[a-zA-Z0-9]+"
-                  placeholder={t('REFERRAL_LINK.INPUT.PLACEHOLDER')}
+                  placeholder={t("REFERRAL_LINK.INPUT.PLACEHOLDER")}
                   radius="lg"
                   spellCheck="false"
                   startContent={
                     <div className="flex-none pl-2 sm:pl-3 pr-2 text-slate-500 font-mono text-xs sm:text-sm border-r border-slate-700 py-1.5">
-                      bloxswaps.com{locale === 'en' ? '' : `/${locale}`}/trade?ref=
+                      bloxswaps.com{locale === "en" ? "" : `/${locale}`}/trade?ref=
                     </div>
                   }
                   validate={isEditing ? validateCode : undefined}
