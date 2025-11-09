@@ -1,6 +1,6 @@
-import { automatedSync } from '../services/automated-sync.js';
-import { quantityCalculator } from '../services/quantity-calculator.js';
-import { wsManager } from '../websocket/utils/websocket.utils.js';
+import { automatedSync } from "../services/automated-sync.js";
+import { quantityCalculator } from "../services/quantity-calculator.js";
+import { wsManager } from "../websocket/utils/websocket.utils.js";
 
 /**
  * Socket.IO inventory handler for admin/web interface
@@ -13,48 +13,50 @@ export const inventoryHandler = {
       const availableBot = await wsManager.getAvailableBot();
 
       if (availableBot) {
-        wsManager.sendMessage(availableBot.botId, { type: 'get_item_details' });
+        wsManager.sendMessage(availableBot.botId, { type: "get_item_details" });
 
         return {
           success: true,
-          message: `Found available bot`
+          message: `Found available bot`,
         };
       } else {
         console.warn(`No active bot found for item details update`);
         return {
           success: false,
-          message: `No active bot found for item details update`
+          message: `No active bot found for item details update`,
         };
       }
     } catch (error: any) {
-      console.error('Failed to update item details', { error });
+      console.error("Failed to update item details", { error });
       return { success: false, error: error.message };
     }
   },
-
 
   /**
    * Run full quantity recalculation using the new quantity calculator
    */
   recalculateAllQuantities: async () => {
     try {
-      console.log('Full quantity recalculation request received');
+      console.log("Full quantity recalculation request received");
       const result = await quantityCalculator.updateAllItemQuantities();
-      
+
       if (result.success) {
-        console.log('Full quantity recalculation successful:', `${result.itemsProcessed} items processed`);
+        console.log(
+          "Full quantity recalculation successful:",
+          `${result.itemsProcessed} items processed`,
+        );
       } else {
-        console.error('Full quantity recalculation failed:', result.error);
+        console.error("Full quantity recalculation failed:", result.error);
       }
-      
+
       return result;
     } catch (error: any) {
-      console.error('Failed to recalculate quantities', { error });
-      return { 
-        success: false, 
+      console.error("Failed to recalculate quantities", { error });
+      return {
+        success: false,
         error: error.message,
         itemsProcessed: 0,
-        corrections: 0
+        corrections: 0,
       };
     }
   },
@@ -64,23 +66,23 @@ export const inventoryHandler = {
    */
   getQuantityDiscrepancies: async () => {
     try {
-      console.log('Quantity discrepancy check request received');
+      console.log("Quantity discrepancy check request received");
       const discrepancies = await quantityCalculator.getQuantityDiscrepancies();
-      
+
       console.log(`Found ${discrepancies.length} quantity discrepancies`);
-      
+
       return {
         success: true,
         discrepanciesCount: discrepancies.length,
-        discrepancies
+        discrepancies,
       };
     } catch (error: any) {
-      console.error('Failed to check quantity discrepancies', { error });
-      return { 
-        success: false, 
+      console.error("Failed to check quantity discrepancies", { error });
+      return {
+        success: false,
         error: error.message,
         discrepanciesCount: 0,
-        discrepancies: []
+        discrepancies: [],
       };
     }
   },
@@ -91,17 +93,17 @@ export const inventoryHandler = {
   getAutomatedSyncStatus: async () => {
     try {
       const status = automatedSync.getStatus();
-      console.log('Automated sync status requested:', status);
+      console.log("Automated sync status requested:", status);
       return {
         success: true,
-        ...status
+        ...status,
       };
     } catch (error: any) {
-      console.error('Failed to get automated sync status', { error });
-      return { 
-        success: false, 
-        error: error.message
+      console.error("Failed to get automated sync status", { error });
+      return {
+        success: false,
+        error: error.message,
       };
     }
-  }
+  },
 };

@@ -1,9 +1,9 @@
-import { z } from 'zod';
-import { BaseMessageSchema, GameDataSchema, TradeItemSchema } from './base.js';
+import { z } from "zod";
+import { BaseMessageSchema, GameDataSchema, TradeItemSchema } from "./base.js";
 
 // Trade event schemas (from Lua trade-handler.luau)
 export const TradeStartedSchema = BaseMessageSchema.extend({
-  type: z.literal('trade_started'),
+  type: z.literal("trade_started"),
   botId: z.string(),
   userId: z.string(),
   username: z.string(),
@@ -13,7 +13,7 @@ export const TradeStartedSchema = BaseMessageSchema.extend({
 export type TradeStartedMessage = z.infer<typeof TradeStartedSchema>;
 
 export const TradeUpdatedSchema = BaseMessageSchema.extend({
-  type: z.literal('trade_updated'),
+  type: z.literal("trade_updated"),
   botId: z.string(),
   userId: z.string(),
   userItems: z.array(TradeItemSchema),
@@ -23,7 +23,7 @@ export const TradeUpdatedSchema = BaseMessageSchema.extend({
 export type TradeUpdatedMessage = z.infer<typeof TradeUpdatedSchema>;
 
 export const TradeAcceptRequestedSchema = BaseMessageSchema.extend({
-  type: z.literal('trade_accept_requested'),
+  type: z.literal("trade_accept_requested"),
   botId: z.string(),
   tradeItems: z.object({
     receiveItems: z.array(TradeItemSchema),
@@ -34,17 +34,15 @@ export const TradeAcceptRequestedSchema = BaseMessageSchema.extend({
 export type TradeAcceptRequestedMessage = z.infer<typeof TradeAcceptRequestedSchema>;
 
 export const TradeCompletedSchema = BaseMessageSchema.extend({
-  type: z.literal('trade_completed'),
+  type: z.literal("trade_completed"),
   botId: z.string(),
 });
 
 export type TradeCompletedMessage = z.infer<typeof TradeCompletedSchema>;
 
 export const TradeCancelledSchema = BaseMessageSchema.extend({
-  type: z.literal('trade_cancelled'),
+  type: z.literal("trade_cancelled"),
   botId: z.string(),
 });
 
 export type TradeCancelledMessage = z.infer<typeof TradeCancelledSchema>;
-
- 

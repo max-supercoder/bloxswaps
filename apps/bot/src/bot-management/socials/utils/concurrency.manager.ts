@@ -36,7 +36,7 @@ export class ConcurrencyManager {
             console.error(`Error processing item:`, error);
             throw error;
           }
-        })
+        }),
       );
 
       results.push(...batchResults);
@@ -54,7 +54,7 @@ export class ConcurrencyManager {
    */
   async processBatchWithErrorHandling<T, R>(
     items: T[],
-    processFn: (item: T) => Promise<R>
+    processFn: (item: T) => Promise<R>,
   ): Promise<R[]> {
     const results: R[] = [];
 
@@ -70,12 +70,12 @@ export class ConcurrencyManager {
             console.error(`Error processing item:`, error);
             throw error;
           }
-        })
+        }),
       );
 
       // Extract successful results
       for (const result of batchResults) {
-        if (result.status === 'fulfilled') {
+        if (result.status === "fulfilled") {
           results.push(result.value);
         }
       }
@@ -118,7 +118,7 @@ export class ConcurrencyManager {
   async processBatchWithDelay<T, R>(
     items: T[],
     processFn: (item: T) => Promise<R>,
-    delayMs: number = 1000
+    delayMs: number = 1000,
   ): Promise<R[]> {
     const results: R[] = [];
 
@@ -134,7 +134,7 @@ export class ConcurrencyManager {
             console.error(`Error processing item:`, error);
             throw error;
           }
-        })
+        }),
       );
 
       results.push(...batchResults);

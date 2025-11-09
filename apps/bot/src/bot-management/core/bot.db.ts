@@ -1,10 +1,9 @@
-import { prisma, Bot, BotCookie } from '@bloxswaps/database';
+import { prisma, Bot, BotCookie } from "@bloxswaps/database";
 
 /**
  * Service for database operations related to bot management
  */
 export class BotDatabaseService {
-
   /**
    * Get bot details by ID
    * @param botId The ID of the bot
@@ -13,7 +12,7 @@ export class BotDatabaseService {
   async getBotById(botId: string): Promise<Bot | null> {
     try {
       const bot = await prisma.bot.findUnique({
-        where: { id: botId }
+        where: { id: botId },
       });
 
       return bot;
@@ -32,7 +31,7 @@ export class BotDatabaseService {
       const bots = await prisma.bot.findMany();
       return bots;
     } catch (error) {
-      console.error('Error fetching all bots:', error);
+      console.error("Error fetching all bots:", error);
       throw error;
     }
   }
@@ -43,11 +42,11 @@ export class BotDatabaseService {
   async getLobbyOwner(): Promise<Bot[]> {
     try {
       const bots = await prisma.bot.findMany({
-        where: { lobbyOwner: true }
+        where: { lobbyOwner: true },
       });
-      return bots
+      return bots;
     } catch (error) {
-      console.error('Error fetching lobby owner:', error);
+      console.error("Error fetching lobby owner:", error);
       throw error;
     }
   }
@@ -64,8 +63,8 @@ export class BotDatabaseService {
         select: {
           id: true,
           cookie: true,
-          botId: true
-        }
+          botId: true,
+        },
       });
       return cookies;
     } catch (error) {
@@ -73,4 +72,4 @@ export class BotDatabaseService {
       throw error;
     }
   }
-} 
+}

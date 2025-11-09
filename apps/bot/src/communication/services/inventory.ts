@@ -1,9 +1,9 @@
-import { ItemDetails, ItemRarity, prisma } from '@bloxswaps/database';
-import { z } from 'zod';
-import { getAssetThumbnails } from '../../bot-management/socials/index.js';
-import { BotInventorySchema, ItemDetailsSchema } from '../../schemas/index.js';
-import { IncomingItemDetails } from '../websocket/schemas/inventory.js';
-import { quantityCalculator } from './quantity-calculator.js';
+import { ItemDetails, ItemRarity, prisma } from "@bloxswaps/database";
+import { z } from "zod";
+import { getAssetThumbnails } from "../../bot-management/socials/index.js";
+import { BotInventorySchema, ItemDetailsSchema } from "../../schemas/index.js";
+import { IncomingItemDetails } from "../websocket/schemas/inventory.js";
+import { quantityCalculator } from "./quantity-calculator.js";
 
 export const inventoryService = {
   /**
@@ -14,7 +14,7 @@ export const inventoryService = {
   storeItemDetails: async (data: { items: Record<string, IncomingItemDetails> }) => {
     try {
       if (!data.items) {
-        throw new Error('Invalid items format - no items provided');
+        throw new Error("Invalid items format - no items provided");
       }
 
       // Extract all assetIds for thumbnail fetching
@@ -47,7 +47,7 @@ export const inventoryService = {
         const assetId = Number(itemDetails.assetId);
 
         // Get thumbnail directly using the asset ID
-        const imageUrl = thumbnailMap.get(assetId) || '';
+        const imageUrl = thumbnailMap.get(assetId) || "";
         // Add the item with its image URL
         updatedItems[itemName] = {
           ...itemDetails,
@@ -114,11 +114,11 @@ export const inventoryService = {
         }
         return { success: true };
       } catch (error) {
-        console.error('Failed to update item details:', error);
+        console.error("Failed to update item details:", error);
         throw error;
       }
     } catch (error: any) {
-      console.error('Failed to sync item details', { error, data });
+      console.error("Failed to sync item details", { error, data });
       return { success: false, error: error.message };
     }
   },
@@ -210,7 +210,7 @@ export const inventoryService = {
       }
       return { success: true };
     } catch (error) {
-      console.error('Failed to update user inventory', { error });
+      console.error("Failed to update user inventory", { error });
       return { success: false };
     }
   },
@@ -221,12 +221,12 @@ export const inventoryService = {
    * @returns Boolean indicating if user has a recent request
    */
   recentInventoryRequest: async (
-    robloxUserId: string
+    robloxUserId: string,
   ): Promise<{ recentRequestId?: string; hasPendingRequest: boolean }> => {
     try {
       const recentRequest = await prisma.inventoryRequest.findFirst({
         where: { user: { robloxUserId }, completedAt: null },
-        orderBy: { createdAt: 'desc' },
+        orderBy: { createdAt: "desc" },
       });
 
       // Only return true if we found a request AND it's not completed
@@ -237,7 +237,7 @@ export const inventoryService = {
         hasPendingRequest,
       };
     } catch (error) {
-      console.error('Failed to check inventory request status', { error, robloxUserId });
+      console.error("Failed to check inventory request status", { error, robloxUserId });
       return { hasPendingRequest: false };
     }
   },
@@ -268,16 +268,16 @@ export const inventoryService = {
             currentQuantity: item.quantity,
             itemDetails: item.itemDetails,
           },
-        ])
+        ]),
       );
 
       const receivedItemNames = new Set(
-        Object.keys(validatedData.inventory as Record<string, number>)
+        Object.keys(validatedData.inventory as Record<string, number>),
       );
 
       // Find items to remove (exist in DB but not in received inventory)
       const itemsToRemove = currentBotItems.filter(
-        (item) => !receivedItemNames.has(item.itemDetails.inGameName)
+        (item) => !receivedItemNames.has(item.itemDetails.inGameName),
       );
 
       const removedItemDetailsIds: string[] = [];
@@ -297,7 +297,7 @@ export const inventoryService = {
 
       // Find items we need to fetch details for (new items not in current inventory)
       const newItemNames = Object.keys(validatedData.inventory as Record<string, number>).filter(
-        (name) => !currentItemsMap.has(name)
+        (name) => !currentItemsMap.has(name),
       );
 
       // Fetch details for new items only
@@ -327,7 +327,7 @@ export const inventoryService = {
       const upsertOperations = [];
 
       for (const [inGameName, quantity] of Object.entries(
-        validatedData.inventory as Record<string, number>
+        validatedData.inventory as Record<string, number>,
       )) {
         const itemDetails = allItemDetailsMap.get(inGameName);
 
@@ -364,7 +364,7 @@ export const inventoryService = {
                 itemDetailsId: operation.itemDetailsId,
                 quantity: operation.quantity,
               },
-            })
+            }),
           );
 
           await Promise.all(batchPromises);
@@ -380,10 +380,10 @@ export const inventoryService = {
         // Use the centralized quantity calculator to update all affected items
         await quantityCalculator.updateMultipleItemQuantities(allAffectedItemIds);
 
-        console.log('Quantity update completed for all affected items');
+        console.log("Quantity update completed for all affected items");
       }
     } catch (error) {
-      console.error('Failed to sync bot inventory:', error);
+      console.error("Failed to sync bot inventory:", error);
       throw error;
     }
   },
@@ -414,7 +414,7 @@ export const inventoryService = {
 
       return inventoryDict;
     } catch (error) {
-      console.error('Error getting bot inventory:', error);
+      console.error("Error getting bot inventory:", error);
       return null;
     }
   },
@@ -446,7 +446,7 @@ export const inventoryService = {
 
       return inventoryDict;
     } catch (error) {
-      console.error('Error getting user inventory:', error);
+      console.error("Error getting user inventory:", error);
       return null;
     }
   },

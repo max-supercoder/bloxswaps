@@ -1,8 +1,8 @@
-import { getBotManager } from '../../bot-management/core/bot.manager.js';
-import { MessageType } from '../../constants/messaging.constants.js';
-import { GameData } from './schemas/index.js';
-import { createBotActionRequest, generateMessageId } from './utils/communication.js';
-import { wsManager } from './utils/websocket.utils.js';
+import { getBotManager } from "../../bot-management/core/bot.manager.js";
+import { MessageType } from "../../constants/messaging.constants.js";
+import { GameData } from "./schemas/index.js";
+import { createBotActionRequest, generateMessageId } from "./utils/communication.js";
+import { wsManager } from "./utils/websocket.utils.js";
 
 // Bot State Management Types
 export interface BotState {
@@ -20,7 +20,7 @@ export interface TradeState {
   userId: string;
   robloxUserId: string;
   robloxUsername: string;
-  status: 'PENDING' | 'ACTIVE' | 'COMPLETED' | 'CANCELLED' | 'DECLINED';
+  status: "PENDING" | "ACTIVE" | "COMPLETED" | "CANCELLED" | "DECLINED";
   startTime: number;
   lastInteractionTime: number;
   botItemsAdded: boolean;
@@ -36,16 +36,16 @@ export interface GameTradeItem {
 }
 
 export const BOT_ACTIONS = {
-  ACCEPT_TRADE: 'accept_trade',
-  DECLINE_TRADE: 'decline_trade',
-  ADD_ITEMS_TO_TRADE: 'add_items_to_trade',
-  REMOVE_ITEMS_FROM_TRADE: 'remove_items_from_trade',
-  UPDATE_TRADE: 'update_trade',
-  CANCEL_TRADE: 'cancel_trade',
-  COMPLETE_TRADE: 'complete_trade',
-  SEND_USER_MESSAGE: 'send_user_message',
-  GET_USER_INVENTORY: 'get_user_inventory',
-  UPDATE_ITEM_DETAILS: 'update_item_details',
+  ACCEPT_TRADE: "accept_trade",
+  DECLINE_TRADE: "decline_trade",
+  ADD_ITEMS_TO_TRADE: "add_items_to_trade",
+  REMOVE_ITEMS_FROM_TRADE: "remove_items_from_trade",
+  UPDATE_TRADE: "update_trade",
+  CANCEL_TRADE: "cancel_trade",
+  COMPLETE_TRADE: "complete_trade",
+  SEND_USER_MESSAGE: "send_user_message",
+  GET_USER_INVENTORY: "get_user_inventory",
+  UPDATE_ITEM_DETAILS: "update_item_details",
 } as const;
 
 export type BotAction = (typeof BOT_ACTIONS)[keyof typeof BOT_ACTIONS];
@@ -60,7 +60,7 @@ export interface BotActionMessage {
 export interface GetUserInventoryResponse {
   success: boolean;
   data?: {
-    action: 'get_user_inventory';
+    action: "get_user_inventory";
     inventory?: Record<string, number>;
     playerName?: string;
     requestId?: string;
@@ -71,7 +71,7 @@ export interface GetUserInventoryResponse {
 export interface AcceptTradeResponse {
   success: boolean;
   data?: {
-    action: 'accept_trade';
+    action: "accept_trade";
   };
   error?: string;
 }
@@ -79,7 +79,7 @@ export interface AcceptTradeResponse {
 export interface DeclineTradeResponse {
   success: boolean;
   data?: {
-    action: 'decline_trade';
+    action: "decline_trade";
   };
   error?: string;
 }
@@ -87,7 +87,7 @@ export interface DeclineTradeResponse {
 export interface CompleteTradeResponse {
   success: boolean;
   data?: {
-    action: 'complete_trade';
+    action: "complete_trade";
   };
   error?: string;
 }
@@ -95,7 +95,7 @@ export interface CompleteTradeResponse {
 export interface CancelTradeResponse {
   success: boolean;
   data?: {
-    action: 'cancel_trade';
+    action: "cancel_trade";
   };
   error?: string;
 }
@@ -103,7 +103,7 @@ export interface CancelTradeResponse {
 export interface AddItemsToTradeResponse {
   success: boolean;
   data?: {
-    action: 'add_items_to_trade';
+    action: "add_items_to_trade";
     itemsAdded: number;
     itemsFailed: number;
     totalItems: number;
@@ -114,7 +114,7 @@ export interface AddItemsToTradeResponse {
 export interface SendUserMessageResponse {
   success: boolean;
   data?: {
-    action: 'send_user_message';
+    action: "send_user_message";
   };
   error?: string;
 }
@@ -122,7 +122,7 @@ export interface SendUserMessageResponse {
 export interface UpdateItemDetailsResponse {
   success: boolean;
   data?: {
-    action: 'update_item_details';
+    action: "update_item_details";
   };
   error?: string;
 }
@@ -194,7 +194,7 @@ export class GameSessionManager {
     botId: string,
     action: BotAction,
     data?: any,
-    timeoutMs = 30000
+    timeoutMs = 30000,
   ): Promise<any> {
     // eslint-disable-next-line no-useless-catch
     try {
@@ -216,10 +216,10 @@ export class GameSessionManager {
    */
   async sendStateUpdate(
     botId: string,
-    updates: { shouldAcceptRequests?: boolean; autoAcceptEnabled?: boolean }
+    updates: { shouldAcceptRequests?: boolean; autoAcceptEnabled?: boolean },
   ): Promise<void> {
     wsManager.sendMessage(botId, {
-      type: 'bot_state_update',
+      type: "bot_state_update",
       ...updates,
     });
 
@@ -251,7 +251,7 @@ export class GameSessionManager {
     botId: string,
     action: BotAction,
     data?: any,
-    timeoutMs?: number
+    timeoutMs?: number,
   ): Promise<T> {
     try {
       const response = await this.sendBotAction(botId, action, data, timeoutMs);
@@ -265,41 +265,41 @@ export class GameSessionManager {
   // Async method for getting user inventory
   async getUserInventory(botId: string, playerName: string): Promise<GetUserInventoryResponse> {
     return this.executeBotAction<GetUserInventoryResponse>(
-      'get user inventory',
+      "get user inventory",
       botId,
-      'get_user_inventory',
+      "get_user_inventory",
       { playerName },
-      45000 // Increased timeout to 45 seconds to account for player loading wait
+      45000, // Increased timeout to 45 seconds to account for player loading wait
     );
   }
 
   // Async method for accepting trade
   async acceptTrade(botId: string): Promise<AcceptTradeResponse> {
-    return this.executeBotAction<AcceptTradeResponse>('accept trade', botId, 'accept_trade');
+    return this.executeBotAction<AcceptTradeResponse>("accept trade", botId, "accept_trade");
   }
 
   // Async method for declining trade
   async declineTrade(botId: string): Promise<DeclineTradeResponse> {
-    return this.executeBotAction<DeclineTradeResponse>('decline trade', botId, 'decline_trade');
+    return this.executeBotAction<DeclineTradeResponse>("decline trade", botId, "decline_trade");
   }
 
   // Async method for completing trade
   async completeTrade(botId: string): Promise<CompleteTradeResponse> {
-    return this.executeBotAction<CompleteTradeResponse>('complete trade', botId, 'complete_trade');
+    return this.executeBotAction<CompleteTradeResponse>("complete trade", botId, "complete_trade");
   }
 
   // Async method for canceling trade
   async cancelTrade(botId: string): Promise<CancelTradeResponse> {
-    return this.executeBotAction<CancelTradeResponse>('cancel trade', botId, 'cancel_trade');
+    return this.executeBotAction<CancelTradeResponse>("cancel trade", botId, "cancel_trade");
   }
 
   // Async method for adding items to trade
   async addItemsToTrade(botId: string, items: any[]): Promise<AddItemsToTradeResponse> {
     return this.executeBotAction<AddItemsToTradeResponse>(
-      'add items to trade',
+      "add items to trade",
       botId,
-      'add_items_to_trade',
-      { items }
+      "add_items_to_trade",
+      { items },
     );
   }
 
@@ -308,20 +308,20 @@ export class GameSessionManager {
     botId: string,
     messageType: MessageType,
     playerName: string,
-    extraData?: string
+    extraData?: string,
   ): Promise<SendUserMessageResponse> {
     try {
       const botManager = getBotManager();
       const message = botManager.messaging.generateMessage(messageType, playerName, extraData);
 
       return this.executeBotAction<SendUserMessageResponse>(
-        'send user message',
+        "send user message",
         botId,
-        'send_user_message',
+        "send_user_message",
         {
           message,
           playerName,
-        }
+        },
       );
     } catch (error) {
       console.error(`Failed to generate message for bot ${botId}:`, error);

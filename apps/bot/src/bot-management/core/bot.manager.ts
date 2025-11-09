@@ -1,9 +1,9 @@
-import { validateBotConnection } from '../../schemas/bot/bot.schema.js';
-import { BotWebSocket } from '../../types/connection.types.js';
+import { validateBotConnection } from "../../schemas/bot/bot.schema.js";
+import { BotWebSocket } from "../../types/connection.types.js";
 
-import { AdbService } from './adb.js';
-import { BotDatabaseService } from './bot.db.js';
-import { MessagingService } from './messaging.js';
+import { AdbService } from "./adb.js";
+import { BotDatabaseService } from "./bot.db.js";
+import { MessagingService } from "./messaging.js";
 // Import socials module but don't initialize it yet
 
 /**
@@ -49,7 +49,7 @@ export class BotManager {
    */
   public static getInstance(): BotManager {
     if (!BotManager.instance) {
-      throw new Error('Bot manager not initialized');
+      throw new Error("Bot manager not initialized");
     }
     return BotManager.instance;
   }
@@ -75,7 +75,7 @@ export class BotManager {
       BotManager.checkInterval = null;
     }
     BotManager.instance = null;
-    console.log('Bot manager shut down');
+    console.log("Bot manager shut down");
   }
 
   /**
@@ -118,14 +118,14 @@ export class BotManager {
     if (ws) {
       this.activeBots.set(botId, ws);
       console.log(
-        `[HANDLE_CONNECTION] Bot ${botId} WebSocket connection established and registered`
+        `[HANDLE_CONNECTION] Bot ${botId} WebSocket connection established and registered`,
       );
       console.log(`[HANDLE_CONNECTION] Active bots count: ${this.activeBots.size}`);
     } else {
       // If no WebSocket is provided but we're being told the bot is connected,
       // we need to wait for the WebSocket connection to be established
       console.log(
-        `[HANDLE_CONNECTION] Bot ${botId} connection reported but WebSocket not yet available`
+        `[HANDLE_CONNECTION] Bot ${botId} connection reported but WebSocket not yet available`,
       );
     }
   }
@@ -158,7 +158,7 @@ export class BotManager {
         await new Promise((r) => setTimeout(r, 5000)); // 5 second delay between bots
       }
     } catch (error) {
-      console.error('Failed to start bots:', error);
+      console.error("Failed to start bots:", error);
     }
   }
 
@@ -193,7 +193,7 @@ export class BotManager {
         this.tryReconnect(bot.id);
       }
     } catch (error) {
-      console.error('Error checking bots:', error);
+      console.error("Error checking bots:", error);
     }
   }
 
@@ -213,7 +213,7 @@ export class BotManager {
     const attempts = this.reconnectAttempts.get(botId) || 0;
     if (attempts >= this.maxReconnectAttempts) {
       console.warn(
-        `Maximum reconnect attempts (${this.maxReconnectAttempts}) reached for bot ${botId}`
+        `Maximum reconnect attempts (${this.maxReconnectAttempts}) reached for bot ${botId}`,
       );
       return false;
     }
@@ -235,7 +235,7 @@ export class BotManager {
       this.lastReconnectTime.set(botId, Date.now());
 
       console.log(
-        `[RECONNECT] Starting reconnect attempt for bot ${botId} (attempt ${attempts + 1}/${this.maxReconnectAttempts})`
+        `[RECONNECT] Starting reconnect attempt for bot ${botId} (attempt ${attempts + 1}/${this.maxReconnectAttempts})`,
       );
 
       // Try to launch the bot
@@ -243,7 +243,7 @@ export class BotManager {
 
       if (launched) {
         console.log(
-          `[RECONNECT] Bot ${botId} launched successfully, waiting for WebSocket connection...`
+          `[RECONNECT] Bot ${botId} launched successfully, waiting for WebSocket connection...`,
         );
 
         // Wait for WebSocket connection (reasonable timeout, e.g., 30 seconds)
@@ -263,7 +263,7 @@ export class BotManager {
         const timeoutPromise = new Promise<boolean>((resolve) => {
           timeoutId = setTimeout(() => {
             console.log(
-              `[RECONNECT] Bot ${botId} WebSocket connection timeout after ${connectionTimeout}ms`
+              `[RECONNECT] Bot ${botId} WebSocket connection timeout after ${connectionTimeout}ms`,
             );
             resolve(false);
           }, connectionTimeout);
@@ -373,12 +373,12 @@ export const handleSuccessfulConnection = (botId: string, ws?: BotWebSocket): vo
   try {
     getBotManager().handleConnection(botId, ws);
     console.log(
-      `[HANDLE_SUCCESSFUL_CONNECTION] Successfully called handleConnection for bot ${botId}`
+      `[HANDLE_SUCCESSFUL_CONNECTION] Successfully called handleConnection for bot ${botId}`,
     );
   } catch (error) {
     console.error(
       `[HANDLE_SUCCESSFUL_CONNECTION] Error handling connection for bot ${botId}:`,
-      error
+      error,
     );
   }
 };

@@ -3,5 +3,5 @@
  * General utility functions for bot management
  */
 
-export * from './notify.js';
-export * from './proxy.js';
+export * from "./notify.js";
+export * from "./proxy.js";

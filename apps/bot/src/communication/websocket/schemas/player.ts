@@ -1,8 +1,8 @@
-import { z } from 'zod';
-import { BaseMessageSchema } from './base.js';
+import { z } from "zod";
+import { BaseMessageSchema } from "./base.js";
 
 export const PlayerJoinedSchema = BaseMessageSchema.extend({
-  type: z.literal('player_joined'),
+  type: z.literal("player_joined"),
   botId: z.string(),
   displayName: z.string(),
   username: z.string(),
@@ -12,7 +12,7 @@ export const PlayerJoinedSchema = BaseMessageSchema.extend({
 export type PlayerJoinedMessage = z.infer<typeof PlayerJoinedSchema>;
 
 export const PlayerLeftSchema = BaseMessageSchema.extend({
-  type: z.literal('player_left'),
+  type: z.literal("player_left"),
   botId: z.string(),
   displayName: z.string(),
   username: z.string(),

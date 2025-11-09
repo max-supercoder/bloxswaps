@@ -1,5 +1,5 @@
-import { z } from 'zod';
-import { BaseMessageSchema } from './base.js';
+import { z } from "zod";
+import { BaseMessageSchema } from "./base.js";
 
 // Incoming item details (from bot) keyed by inGameName
 export const IncomingItemDetailsSchema = z.object({
@@ -13,7 +13,7 @@ export const IncomingItemDetailsSchema = z.object({
 
 // Inventory update message (bot -> server)
 export const UpdateItemDetailsSchema = BaseMessageSchema.extend({
-  type: z.literal('update_item_details'),
+  type: z.literal("update_item_details"),
   items: z.record(IncomingItemDetailsSchema),
 });
 

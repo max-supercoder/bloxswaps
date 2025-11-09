@@ -3,7 +3,7 @@
  * Unified error handling, logging, and formatting service
  */
 
-import { NotificationService } from './notification.service.js';
+import { NotificationService } from "./notification.service.js";
 
 /**
  * Error context information
@@ -21,7 +21,7 @@ interface ErrorContext {
 /**
  * Error severity levels
  */
-type ErrorSeverity = 'low' | 'medium' | 'high' | 'critical';
+type ErrorSeverity = "low" | "medium" | "high" | "critical";
 
 /**
  * Structured error information
@@ -65,17 +65,17 @@ export class ErrorService {
   async logError(
     error: any,
     context: ErrorContext = {},
-    severity: ErrorSeverity = 'medium',
-    sendNotification = true
+    severity: ErrorSeverity = "medium",
+    sendNotification = true,
   ): Promise<void> {
     const structuredError = this.createStructuredError(error, context, severity);
-    
+
     // Log to console with structured format
     this.logToConsole(structuredError);
-    
+
     // Track error frequency
     this.trackErrorFrequency(structuredError);
-    
+
     // Send notification if requested and severity warrants it
     if (sendNotification && this.shouldNotify(structuredError)) {
       await this.sendErrorNotification(structuredError);
@@ -92,10 +92,10 @@ export class ErrorService {
   private createStructuredError(
     error: any,
     context: ErrorContext,
-    severity: ErrorSeverity
+    severity: ErrorSeverity,
   ): StructuredError {
     const message = error instanceof Error ? error.message : String(error);
-    const code = (error as any)?.code || 'UNKNOWN_ERROR';
+    const code = (error as any)?.code || "UNKNOWN_ERROR";
     const stack = error instanceof Error ? error.stack : undefined;
 
     return {
@@ -117,28 +117,27 @@ export class ErrorService {
    */
   private logToConsole(structuredError: StructuredError): void {
     const { message, code, severity, context } = structuredError;
-    
+
     const severityEmoji = {
-      low: '🟡',
-      medium: '🟠',
-      high: '🔴',
-      critical: '💥',
+      low: "🟡",
+      medium: "🟠",
+      high: "🔴",
+      critical: "💥",
     };
 
     const prefix = `${severityEmoji[severity]} [${severity.toUpperCase()}]`;
-    const operation = context.operation ? ` [${context.operation}]` : '';
-    const botInfo = context.botId ? ` Bot:${context.botId}` : '';
-    const userInfo = context.userId ? ` User:${context.userId}` : '';
-    const attemptInfo = context.attempt && context.maxAttempts 
-      ? ` (${context.attempt}/${context.maxAttempts})` 
-      : '';
+    const operation = context.operation ? ` [${context.operation}]` : "";
+    const botInfo = context.botId ? ` Bot:${context.botId}` : "";
+    const userInfo = context.userId ? ` User:${context.userId}` : "";
+    const attemptInfo =
+      context.attempt && context.maxAttempts ? ` (${context.attempt}/${context.maxAttempts})` : "";
 
     console.error(`${prefix}${operation}${botInfo}${userInfo}${attemptInfo}: ${message}`);
-    
-    if (code && code !== 'UNKNOWN_ERROR') {
+
+    if (code && code !== "UNKNOWN_ERROR") {
       console.error(`  Code: ${code}`);
     }
-    
+
     if (Object.keys(context).length > 1) {
       const filteredContext = { ...context };
       delete filteredContext.timestamp;
@@ -147,7 +146,7 @@ export class ErrorService {
       delete filteredContext.userId;
       delete filteredContext.attempt;
       delete filteredContext.maxAttempts;
-      
+
       if (Object.keys(filteredContext).length > 0) {
         console.error(`  Context:`, filteredContext);
       }
@@ -159,14 +158,14 @@ export class ErrorService {
    * @param structuredError Structured error object
    */
   private trackErrorFrequency(structuredError: StructuredError): void {
-    const errorKey = `${structuredError.code}-${structuredError.context.operation || 'unknown'}`;
+    const errorKey = `${structuredError.code}-${structuredError.context.operation || "unknown"}`;
     const now = new Date();
-    
+
     // Increment error count
     const currentCount = this.errorCounts.get(errorKey) || 0;
     this.errorCounts.set(errorKey, currentCount + 1);
     this.lastErrors.set(errorKey, now);
-    
+
     // Clean up old error tracking (older than 1 hour)
     const oneHourAgo = new Date(now.getTime() - 60 * 60 * 1000);
     for (const [key, lastTime] of this.lastErrors.entries()) {
@@ -184,27 +183,27 @@ export class ErrorService {
    */
   private shouldNotify(structuredError: StructuredError): boolean {
     const { severity, context } = structuredError;
-    
+
     // Always notify for critical errors
-    if (severity === 'critical') return true;
-    
+    if (severity === "critical") return true;
+
     // Don't notify for low severity errors
-    if (severity === 'low') return false;
-    
+    if (severity === "low") return false;
+
     // Rate limit notifications for repeated errors
-    const errorKey = `${structuredError.code}-${context.operation || 'unknown'}`;
+    const errorKey = `${structuredError.code}-${context.operation || "unknown"}`;
     const errorCount = this.errorCounts.get(errorKey) || 0;
-    
+
     // Notify on first occurrence, then every 10th occurrence for medium severity
-    if (severity === 'medium') {
+    if (severity === "medium") {
       return errorCount === 1 || errorCount % 10 === 0;
     }
-    
+
     // Notify on first occurrence, then every 5th occurrence for high severity
-    if (severity === 'high') {
+    if (severity === "high") {
       return errorCount === 1 || errorCount % 5 === 0;
     }
-    
+
     return false;
   }
 
@@ -214,22 +213,20 @@ export class ErrorService {
    */
   private async sendErrorNotification(structuredError: StructuredError): Promise<void> {
     const { message, severity, context } = structuredError;
-    const operation = context.operation || 'Unknown Operation';
-    
+    const operation = context.operation || "Unknown Operation";
+
     try {
-      if (severity === 'critical') {
+      if (severity === "critical") {
         await this.notificationService.sendAlertNotification(
-          `CRITICAL ERROR in ${operation}: ${message}`
+          `CRITICAL ERROR in ${operation}: ${message}`,
         );
-      } else if (severity === 'high') {
+      } else if (severity === "high") {
         await this.notificationService.sendErrorNotification(operation, message, context);
       } else {
-        await this.notificationService.sendWarningNotification(
-          `${operation}: ${message}`
-        );
+        await this.notificationService.sendWarningNotification(`${operation}: ${message}`);
       }
     } catch (notificationError) {
-      console.error('Failed to send error notification:', notificationError);
+      console.error("Failed to send error notification:", notificationError);
     }
   }
 
@@ -242,12 +239,13 @@ export class ErrorService {
    */
   formatErrorMessage(operation: string, error: any, context: ErrorContext = {}): string {
     const message = error instanceof Error ? error.message : String(error);
-    const botInfo = context.botId ? ` (Bot: ${context.botId})` : '';
-    const userInfo = context.userId ? ` (User: ${context.userId})` : '';
-    const attemptInfo = context.attempt && context.maxAttempts 
-      ? ` (Attempt ${context.attempt}/${context.maxAttempts})` 
-      : '';
-    
+    const botInfo = context.botId ? ` (Bot: ${context.botId})` : "";
+    const userInfo = context.userId ? ` (User: ${context.userId})` : "";
+    const attemptInfo =
+      context.attempt && context.maxAttempts
+        ? ` (Attempt ${context.attempt}/${context.maxAttempts})`
+        : "";
+
     return `${operation} failed${botInfo}${userInfo}${attemptInfo}: ${message}`;
   }
 
@@ -256,18 +254,24 @@ export class ErrorService {
    * @returns Error tracking statistics
    */
   getErrorStats() {
-    const totalErrors = Array.from(this.errorCounts.values()).reduce((sum, count) => sum + count, 0);
+    const totalErrors = Array.from(this.errorCounts.values()).reduce(
+      (sum, count) => sum + count,
+      0,
+    );
     const uniqueErrors = this.errorCounts.size;
-    const mostFrequentError = Array.from(this.errorCounts.entries())
-      .sort(([, a], [, b]) => b - a)[0];
-    
+    const mostFrequentError = Array.from(this.errorCounts.entries()).sort(
+      ([, a], [, b]) => b - a,
+    )[0];
+
     return {
       totalErrors,
       uniqueErrors,
-      mostFrequentError: mostFrequentError ? {
-        type: mostFrequentError[0],
-        count: mostFrequentError[1],
-      } : null,
+      mostFrequentError: mostFrequentError
+        ? {
+            type: mostFrequentError[0],
+            count: mostFrequentError[1],
+          }
+        : null,
       recentErrors: Array.from(this.lastErrors.entries())
         .sort(([, a], [, b]) => b.getTime() - a.getTime())
         .slice(0, 10)

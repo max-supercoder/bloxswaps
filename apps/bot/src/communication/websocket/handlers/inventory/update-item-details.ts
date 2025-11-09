@@ -1,19 +1,19 @@
-import { UpdateItemDetailsMessage } from '../../schemas/index.js';
-import { BaseEventHandler, EventContext } from '../base-handler.js';
+import { UpdateItemDetailsMessage } from "../../schemas/index.js";
+import { BaseEventHandler, EventContext } from "../base-handler.js";
 
 export class UpdateItemDetailsHandler extends BaseEventHandler<UpdateItemDetailsMessage> {
-  readonly eventName = 'update_item_details';
+  readonly eventName = "update_item_details";
 
   async handle(message: UpdateItemDetailsMessage, context: EventContext): Promise<void> {
     try {
       const itemCount = Object.keys(message.items || {}).length;
 
       if (itemCount === 0) {
-        this.log('warn', 'Received empty item details payload', { botId: context.botId });
+        this.log("warn", "Received empty item details payload", { botId: context.botId });
         return;
       }
 
-      this.log('info', 'Processing item details update', {
+      this.log("info", "Processing item details update", {
         botId: context.botId,
         itemCount,
       });
@@ -23,15 +23,15 @@ export class UpdateItemDetailsHandler extends BaseEventHandler<UpdateItemDetails
         items: message.items,
       });
 
-      this.log('info', 'Item details update processed successfully', { itemCount });
+      this.log("info", "Item details update processed successfully", { itemCount });
     } catch (error) {
       await this.handleError(error, context);
     }
   }
 
   async validate(message: UpdateItemDetailsMessage): Promise<boolean> {
-    if (!message.items || typeof message.items !== 'object') {
-      this.log('warn', 'Invalid item details payload');
+    if (!message.items || typeof message.items !== "object") {
+      this.log("warn", "Invalid item details payload");
       return false;
     }
     return true;

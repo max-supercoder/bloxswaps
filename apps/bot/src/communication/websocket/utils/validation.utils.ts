@@ -1,5 +1,5 @@
-import { z } from 'zod';
-import { EventType, schemaRegistry, WebSocketMessage } from '../schemas/index.js';
+import { z } from "zod";
+import { EventType, schemaRegistry, WebSocketMessage } from "../schemas/index.js";
 
 export interface ValidationResult<T = WebSocketMessage> {
   success: boolean;
@@ -16,8 +16,8 @@ export interface ValidationResult<T = WebSocketMessage> {
  */
 export function validateMessage<T extends EventType>(
   messageType: T,
-  message: unknown
-): ValidationResult<z.infer<typeof schemaRegistry[T]>> {
+  message: unknown,
+): ValidationResult<z.infer<(typeof schemaRegistry)[T]>> {
   try {
     const schema = schemaRegistry[messageType];
     if (!schema) {
@@ -28,7 +28,7 @@ export function validateMessage<T extends EventType>(
     }
 
     const result = schema.safeParse(message);
-    
+
     if (result.success) {
       return {
         success: true,
@@ -37,14 +37,14 @@ export function validateMessage<T extends EventType>(
     } else {
       return {
         success: false,
-        error: 'Validation failed',
+        error: "Validation failed",
         details: result.error,
       };
     }
   } catch (error) {
     return {
       success: false,
-      error: `Validation error: ${error instanceof Error ? error.message : 'Unknown error'}`,
+      error: `Validation error: ${error instanceof Error ? error.message : "Unknown error"}`,
     };
   }
 }
@@ -54,10 +54,12 @@ export function validateMessage<T extends EventType>(
  * @param message The message to validate
  * @returns ValidationResult with success status and typed data or error
  */
-export function validateMessageUnion(message: { type: EventType }): ValidationResult<WebSocketMessage> {
+export function validateMessageUnion(message: {
+  type: EventType;
+}): ValidationResult<WebSocketMessage> {
   try {
     const result = schemaRegistry[message.type]?.safeParse(message);
-    
+
     if (result?.success) {
       return {
         success: true,
@@ -66,14 +68,14 @@ export function validateMessageUnion(message: { type: EventType }): ValidationRe
     } else {
       return {
         success: false,
-        error: 'Message does not match any known schema',
+        error: "Message does not match any known schema",
         details: result?.error,
       };
     }
   } catch (error) {
     return {
       success: false,
-      error: `Validation error: ${error instanceof Error ? error.message : 'Unknown error'}`,
+      error: `Validation error: ${error instanceof Error ? error.message : "Unknown error"}`,
     };
   }
 }
@@ -102,8 +104,10 @@ export function isValidMessageType(messageType: string): messageType is EventTyp
  * @returns Formatted error string
  */
 export function formatValidationError(error: z.ZodError): string {
-  return error.errors.map(err => {
-    const path = err.path.join('.');
-    return `${path}: ${err.message}`;
-  }).join(', ');
-} 
+  return error.errors
+    .map((err) => {
+      const path = err.path.join(".");
+      return `${path}: ${err.message}`;
+    })
+    .join(", ");
+}

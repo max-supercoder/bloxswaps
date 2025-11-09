@@ -1,19 +1,19 @@
-import { inventoryService } from '../services/inventory.js';
-import { tradeService } from '../services/trade.js';
-import { userService } from '../services/user.js';
-import { gameSessionManager } from './game-session-manager.js';
-import { EventContext, EventHandler } from './handlers/base-handler.js';
-import { OnConnectHandler } from './handlers/connection/index.js';
-import { UpdateItemDetailsHandler } from './handlers/inventory/update-item-details.js';
-import { PlayerJoinedHandler, PlayerLeftHandler } from './handlers/player/index.js';
+import { inventoryService } from "../services/inventory.js";
+import { tradeService } from "../services/trade.js";
+import { userService } from "../services/user.js";
+import { gameSessionManager } from "./game-session-manager.js";
+import { EventContext, EventHandler } from "./handlers/base-handler.js";
+import { OnConnectHandler } from "./handlers/connection/index.js";
+import { UpdateItemDetailsHandler } from "./handlers/inventory/update-item-details.js";
+import { PlayerJoinedHandler, PlayerLeftHandler } from "./handlers/player/index.js";
 import {
   TradeAcceptRequestedHandler,
   TradeCancelledHandler,
   TradeCompletedHandler,
   TradeStartedHandler,
   TradeUpdatedHandler,
-} from './handlers/trade/index.js';
-import { EventType, WebSocketMessage } from './schemas/index.js';
+} from "./handlers/trade/index.js";
+import { EventType, WebSocketMessage } from "./schemas/index.js";
 
 /**
  * Modern Event Manager
@@ -31,21 +31,21 @@ export class EventManager {
    */
   private registerHandlers(): void {
     // Connection events
-    this.registerHandler('on_connect', new OnConnectHandler());
+    this.registerHandler("on_connect", new OnConnectHandler());
 
     // Trade events
-    this.registerHandler('trade_started', new TradeStartedHandler());
-    this.registerHandler('trade_updated', new TradeUpdatedHandler());
-    this.registerHandler('trade_accept_requested', new TradeAcceptRequestedHandler());
-    this.registerHandler('trade_completed', new TradeCompletedHandler());
-    this.registerHandler('trade_cancelled', new TradeCancelledHandler());
+    this.registerHandler("trade_started", new TradeStartedHandler());
+    this.registerHandler("trade_updated", new TradeUpdatedHandler());
+    this.registerHandler("trade_accept_requested", new TradeAcceptRequestedHandler());
+    this.registerHandler("trade_completed", new TradeCompletedHandler());
+    this.registerHandler("trade_cancelled", new TradeCancelledHandler());
 
     // Player events
-    this.registerHandler('player_joined', new PlayerJoinedHandler());
-    this.registerHandler('player_left', new PlayerLeftHandler());
+    this.registerHandler("player_joined", new PlayerJoinedHandler());
+    this.registerHandler("player_left", new PlayerLeftHandler());
 
     // Inventory events
-    this.registerHandler('update_item_details', new UpdateItemDetailsHandler());
+    this.registerHandler("update_item_details", new UpdateItemDetailsHandler());
 
     console.log(`[EVENT_MANAGER] Registered ${this.handlers.size} event handlers`);
   }
@@ -65,8 +65,8 @@ export class EventManager {
     message: WebSocketMessage,
     context: Omit<
       EventContext,
-      'tradeService' | 'inventoryService' | 'userService' | 'gameSessionManager'
-    >
+      "tradeService" | "inventoryService" | "userService" | "gameSessionManager"
+    >,
   ): Promise<boolean> {
     const handler = this.handlers.get(eventType);
 

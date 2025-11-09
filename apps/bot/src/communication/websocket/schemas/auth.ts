@@ -1,11 +1,11 @@
-import { z } from 'zod';
-import { BaseMessageSchema } from './base.js';
+import { z } from "zod";
+import { BaseMessageSchema } from "./base.js";
 
 // Auth schemas
 export const OnConnectSchema = BaseMessageSchema.extend({
-  type: z.literal('on_connect'),
+  type: z.literal("on_connect"),
   id: z.string(),
   authToken: z.string(),
 });
 
-export type OnConnectMessage = z.infer<typeof OnConnectSchema>; 
+export type OnConnectMessage = z.infer<typeof OnConnectSchema>;

@@ -1,24 +1,24 @@
-import { TradeUpdatedMessage } from '../../schemas/index.js';
-import { BaseEventHandler, EventContext } from '../base-handler.js';
+import { TradeUpdatedMessage } from "../../schemas/index.js";
+import { BaseEventHandler, EventContext } from "../base-handler.js";
 
 /**
  * Handles trade update events when items are added/removed
  */
 export class TradeUpdatedHandler extends BaseEventHandler<TradeUpdatedMessage> {
-  readonly eventName = 'trade_updated';
+  readonly eventName = "trade_updated";
 
   async handle(message: TradeUpdatedMessage, context: EventContext): Promise<void> {
     try {
       const { botId, userItems, gameData } = message;
 
-      this.log('info', `Trade updated`, {
+      this.log("info", `Trade updated`, {
         botId,
         userItemsCount: userItems?.length || 0,
       });
 
       const botState = context.gameSessionManager.getBotState(botId);
       if (!botState?.currentTrade) {
-        this.log('warn', `No active trade found for bot`, { botId });
+        this.log("warn", `No active trade found for bot`, { botId });
         return;
       }
 
@@ -32,7 +32,7 @@ export class TradeUpdatedHandler extends BaseEventHandler<TradeUpdatedMessage> {
 
       context.gameSessionManager.setBotTrade(botId, updatedTradeState);
 
-      this.log('info', `Trade state updated`, {
+      this.log("info", `Trade state updated`, {
         tradeId: updatedTradeState.tradeId,
         botId,
         userItemsCount: updatedTradeState.userItems.length,
@@ -44,7 +44,7 @@ export class TradeUpdatedHandler extends BaseEventHandler<TradeUpdatedMessage> {
 
   async validate(message: TradeUpdatedMessage, context: EventContext): Promise<boolean> {
     if (!message.botId) {
-      this.log('warn', 'Missing botId in trade update message');
+      this.log("warn", "Missing botId in trade update message");
       return false;
     }
 

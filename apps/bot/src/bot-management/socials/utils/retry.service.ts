@@ -3,7 +3,11 @@
  * Provides robust retry logic with exponential backoff and network error detection
  */
 
-import { SOCIALS_CONFIG, RETRIABLE_ERROR_CODES, RETRIABLE_ERROR_MESSAGES } from '../constants/index.js';
+import {
+  SOCIALS_CONFIG,
+  RETRIABLE_ERROR_CODES,
+  RETRIABLE_ERROR_MESSAGES,
+} from "../constants/index.js";
 
 /**
  * Service for handling operation retries with exponential backoff
@@ -21,7 +25,7 @@ export class RetryService {
     operation: () => Promise<T>,
     maxRetries = SOCIALS_CONFIG.retry.maxAttempts,
     initialDelay = SOCIALS_CONFIG.retry.initialDelay,
-    isRetriable: (error: any) => boolean = () => true
+    isRetriable: (error: any) => boolean = () => true,
   ): Promise<T> {
     let lastError: Error | null = null;
 
@@ -51,7 +55,7 @@ export class RetryService {
    */
   static async withTimeout<T>(operation: () => Promise<T>, timeoutMs: number): Promise<T> {
     const timeoutPromise = new Promise<never>((_, reject) => {
-      setTimeout(() => reject(new Error('Operation timeout')), timeoutMs);
+      setTimeout(() => reject(new Error("Operation timeout")), timeoutMs);
     });
 
     return Promise.race([operation(), timeoutPromise]);
@@ -64,9 +68,9 @@ export class RetryService {
    */
   static isNetworkError(error: any): boolean {
     if (!error) return false;
-    
-    const errorMessage = error.message || '';
-    const errorCode = error.code || '';
+
+    const errorMessage = error.message || "";
+    const errorCode = error.code || "";
 
     const isRetriableCode = RETRIABLE_ERROR_CODES.includes(errorCode as any);
     const isRetriableMessage = RETRIABLE_ERROR_MESSAGES.some((msg) => errorMessage.includes(msg));
@@ -93,7 +97,7 @@ export class RetryService {
   static async withSimpleRetry<T>(
     operation: () => Promise<T>,
     maxRetries = SOCIALS_CONFIG.retry.maxAttempts,
-    delay = SOCIALS_CONFIG.retry.initialDelay
+    delay = SOCIALS_CONFIG.retry.initialDelay,
   ): Promise<T> {
     let lastError: Error | null = null;
 

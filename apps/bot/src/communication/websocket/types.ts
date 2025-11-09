@@ -1,7 +1,7 @@
-import { BotWebSocket } from '../../types/connection.types.js';
-import { inventoryService } from '../services/inventory.js';
-import { tradeService } from '../services/trade.js';
-import { EventType, WebSocketMessage } from './schemas/index.js';
+import { BotWebSocket } from "../../types/connection.types.js";
+import { inventoryService } from "../services/inventory.js";
+import { tradeService } from "../services/trade.js";
+import { EventType, WebSocketMessage } from "./schemas/index.js";
 
 export interface EventHandlerContext {
   ws: BotWebSocket;
@@ -28,7 +28,7 @@ export interface HandlerRegistry {
   handleEvent: (
     eventType: string,
     message: WebSocketMessage,
-    context: EventHandlerContext
+    context: EventHandlerContext,
   ) => Promise<boolean>;
   getRegisteredEvents: () => string[];
 }
@@ -101,23 +101,23 @@ export interface IncomingMessage extends BaseMessage {
  * Available bot actions
  */
 export type BotAction =
-  | 'accept_trade'
-  | 'decline_trade'
-  | 'add_items_to_trade'
-  | 'remove_items_from_trade'
-  | 'update_trade'
-  | 'cancel_trade'
-  | 'complete_trade'
-  | 'send_user_message'
-  | 'get_user_inventory'
-  | 'get_user_game_data'
-  | 'update_item_details';
+  | "accept_trade"
+  | "decline_trade"
+  | "add_items_to_trade"
+  | "remove_items_from_trade"
+  | "update_trade"
+  | "cancel_trade"
+  | "complete_trade"
+  | "send_user_message"
+  | "get_user_inventory"
+  | "get_user_game_data"
+  | "update_item_details";
 
 /**
  * Bot action request structure
  */
 export interface BotActionRequest extends OutgoingMessage {
-  type: 'bot_action';
+  type: "bot_action";
   action: BotAction;
   data?: MessageData;
 }
@@ -134,7 +134,7 @@ export interface BotActionResponseData {
  * Bot action response structure
  */
 export interface BotActionResponse extends IncomingMessage {
-  type: 'bot_action_response';
+  type: "bot_action_response";
   data?: BotActionResponseData;
 }
 
@@ -155,7 +155,7 @@ export interface GetUserInventoryParams {
  */
 export interface GetUserInventoryResponse extends BotActionResponse {
   data: {
-    action: 'get_user_inventory';
+    action: "get_user_inventory";
     inventory?: Record<string, { quantity: number }>;
     playerName: string;
   };
@@ -180,7 +180,7 @@ export interface TradeActionResponse extends BotActionResponse {
  */
 export interface AddItemsToTradeResponse extends BotActionResponse {
   data: {
-    action: 'add_items_to_trade';
+    action: "add_items_to_trade";
     itemsAdded: number;
     itemsFailed: number;
     totalItems: number;

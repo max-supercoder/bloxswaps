@@ -1,48 +1,48 @@
 // Re-export base schemas
-export * from './base.js';
+export * from "./base.js";
 
 // Re-export auth schemas
-export * from './auth.js';
+export * from "./auth.js";
 
 // Re-export trade schemas
-export * from './trade.js';
+export * from "./trade.js";
 
 // Re-export trade status schemas
-export * from './trade-status.js';
+export * from "./trade-status.js";
 
 // Re-export user schemas
-export * from './user.js';
+export * from "./user.js";
 
 // Re-export bot schemas
-export * from './bot.js';
+export * from "./bot.js";
 
 // Re-export player schemas
-export * from './player.js';
+export * from "./player.js";
 
 // Re-export inventory schemas
-export * from './inventory.js';
+export * from "./inventory.js";
 
 // Re-export response schemas
-export * from './responses.js';
+export * from "./responses.js";
 
-import { z } from 'zod';
-import { OnConnectSchema } from './auth.js';
-import { BotActionSchema } from './bot.js';
-import { UpdateItemDetailsSchema } from './inventory.js';
-import { PlayerJoinedSchema, PlayerLeftSchema } from './player.js';
-import { BotActionResponseSchema, TradeResponseSchema } from './responses.js';
-import { CheckTradeStatusSchema, UpdateTradeStatusSchema } from './trade-status.js';
+import { z } from "zod";
+import { OnConnectSchema } from "./auth.js";
+import { BotActionSchema } from "./bot.js";
+import { UpdateItemDetailsSchema } from "./inventory.js";
+import { PlayerJoinedSchema, PlayerLeftSchema } from "./player.js";
+import { BotActionResponseSchema, TradeResponseSchema } from "./responses.js";
+import { CheckTradeStatusSchema, UpdateTradeStatusSchema } from "./trade-status.js";
 import {
   TradeAcceptRequestedSchema,
   TradeCancelledSchema,
   TradeCompletedSchema,
   TradeStartedSchema,
   TradeUpdatedSchema,
-} from './trade.js';
-import { UserStatusSchema } from './user.js';
+} from "./trade.js";
+import { UserStatusSchema } from "./user.js";
 
 // Union type for all valid message schemas
-export const MessageSchema = z.discriminatedUnion('type', [
+export const MessageSchema = z.discriminatedUnion("type", [
   OnConnectSchema,
   CheckTradeStatusSchema,
   UpdateTradeStatusSchema,

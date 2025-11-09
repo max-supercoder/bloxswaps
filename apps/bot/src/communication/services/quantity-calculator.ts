@@ -1,4 +1,4 @@
-import { BotTradeStatus, Prisma, prisma, TradeRole, TradeStatus } from '@bloxswaps/database';
+import { BotTradeStatus, Prisma, prisma, TradeRole, TradeStatus } from "@bloxswaps/database";
 
 /**
  * QuantityCalculator Service
@@ -15,7 +15,7 @@ export const quantityCalculator = {
    */
   calculateAvailableQuantity: async (
     itemDetailsId: string,
-    transaction?: Prisma.TransactionClient
+    transaction?: Prisma.TransactionClient,
   ): Promise<number> => {
     const client = transaction || prisma;
 
@@ -52,7 +52,7 @@ export const quantityCalculator = {
    */
   calculateTotalQuantity: async (
     itemDetailsId: string,
-    transaction?: Prisma.TransactionClient
+    transaction?: Prisma.TransactionClient,
   ): Promise<number> => {
     const client = transaction || prisma;
 
@@ -85,7 +85,7 @@ export const quantityCalculator = {
       // Validation: Available quantity should never exceed total quantity
       if (availableQuantity > totalQuantity)
         throw new Error(
-          `Available quantity (${availableQuantity}) cannot exceed total quantity (${totalQuantity})`
+          `Available quantity (${availableQuantity}) cannot exceed total quantity (${totalQuantity})`,
         );
 
       await tx.itemDetails.update({
@@ -131,7 +131,7 @@ export const quantityCalculator = {
           // Validation: Available quantity should never exceed total quantity
           if (availableQuantity > totalQuantity)
             throw new Error(
-              `Available quantity (${availableQuantity}) cannot exceed total quantity (${totalQuantity})`
+              `Available quantity (${availableQuantity}) cannot exceed total quantity (${totalQuantity})`,
             );
 
           await tx.itemDetails.update({
@@ -167,7 +167,7 @@ export const quantityCalculator = {
 
       // Update all items using optimized batch processing
       const results = await quantityCalculator.updateMultipleItemQuantities(
-        allItems.map((item) => item.id)
+        allItems.map((item) => item.id),
       );
 
       // Calculate corrections made
@@ -185,10 +185,10 @@ export const quantityCalculator = {
         results,
       };
     } catch (error) {
-      console.error('Failed to update all item quantities:', error);
+      console.error("Failed to update all item quantities:", error);
       return {
         success: false,
-        error: error instanceof Error ? error.message : 'Unknown error occurred',
+        error: error instanceof Error ? error.message : "Unknown error occurred",
         itemsProcessed: 0,
         corrections: 0,
         results: [],
@@ -243,10 +243,10 @@ export const quantityCalculator = {
             });
           }
 
-          if (item.inGameName === 'Sorry') {
+          if (item.inGameName === "Sorry") {
             console.log(
               `Sorry: ${calculatedTotal} - ${item.totalQuantity} = ${calculatedTotal - item.totalQuantity}\n
-              Available: ${calculatedAvailable} - ${item.availableQuantity} = ${calculatedAvailable - item.availableQuantity}`
+              Available: ${calculatedAvailable} - ${item.availableQuantity} = ${calculatedAvailable - item.availableQuantity}`,
             );
           }
         }

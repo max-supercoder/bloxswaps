@@ -1,1 +1,2 @@
-export const FRAUD_CHANNEL_WEBHOOK_URL = "https://discord.com/api/webhooks/1397951792192688151/CbTN8XGy758S0jb7zSUYWufVE594GN3ZjE9dyx72npR7T8uDgXCYkzvceOptCmxT77SU"
+export const FRAUD_CHANNEL_WEBHOOK_URL =
+  "https://discord.com/api/webhooks/1397951792192688151/CbTN8XGy758S0jb7zSUYWufVE594GN3ZjE9dyx72npR7T8uDgXCYkzvceOptCmxT77SU";

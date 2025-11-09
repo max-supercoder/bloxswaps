@@ -1,4 +1,4 @@
-import { z } from 'zod';
+import { z } from "zod";
 
 // Base message schema that all messages must have
 export const BaseMessageSchema = z.object({
@@ -24,4 +24,4 @@ export const TradeItemSchema = z.object({
   category: z.string(),
 });
 
-export type TradeItem = z.infer<typeof TradeItemSchema>; 
+export type TradeItem = z.infer<typeof TradeItemSchema>;

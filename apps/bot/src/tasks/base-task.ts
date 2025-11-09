@@ -1,4 +1,4 @@
-import { TaskContext, TaskResult, TaskStatus } from '../types/task.types.js';
+import { TaskContext, TaskResult, TaskStatus } from "../types/task.types.js";
 
 /**
  * Abstract base class for all tasks
@@ -27,12 +27,12 @@ export abstract class BaseTask<TContext extends TaskContext = TaskContext, TResu
   async execute(): Promise<TaskResult<TResult>> {
     // Prevent multiple executions
     if (this.isExecuting) {
-      return this.completionPromise || this.createFailureResult('Task is already executing');
+      return this.completionPromise || this.createFailureResult("Task is already executing");
     }
 
     // Check if task was cancelled before execution
     if (this.isCancelled) {
-      return this.createFailureResult('Task was cancelled before execution');
+      return this.createFailureResult("Task was cancelled before execution");
     }
 
     this.isExecuting = true;
@@ -45,11 +45,11 @@ export abstract class BaseTask<TContext extends TaskContext = TaskContext, TResu
 
       // Update context status based on result
       this.context.status = result.success ? TaskStatus.COMPLETED : TaskStatus.FAILED;
-      
+
       return result;
     } catch (error) {
       this.context.status = TaskStatus.FAILED;
-      const errorMessage = error instanceof Error ? error.message : 'Unknown error occurred';
+      const errorMessage = error instanceof Error ? error.message : "Unknown error occurred";
       return this.createFailureResult(errorMessage);
     } finally {
       this.isExecuting = false;
@@ -76,7 +76,7 @@ export abstract class BaseTask<TContext extends TaskContext = TaskContext, TResu
   private async executeWithCancellationCheck(): Promise<TaskResult<TResult>> {
     // Double-check cancellation before starting actual work
     if (this.isCancelled) {
-      return this.createFailureResult('Task was cancelled during execution');
+      return this.createFailureResult("Task was cancelled during execution");
     }
 
     return await this.executeTask();
@@ -88,7 +88,7 @@ export abstract class BaseTask<TContext extends TaskContext = TaskContext, TResu
    */
   protected checkCancellation(): void {
     if (this.isCancelled) {
-      throw new Error('Task was cancelled');
+      throw new Error("Task was cancelled");
     }
   }
 
@@ -110,7 +110,9 @@ export abstract class BaseTask<TContext extends TaskContext = TaskContext, TResu
    * Check if task is in a terminal state (completed, failed, or cancelled)
    */
   isTerminal(): boolean {
-    return [TaskStatus.COMPLETED, TaskStatus.FAILED, TaskStatus.CANCELLED].includes(this.context.status);
+    return [TaskStatus.COMPLETED, TaskStatus.FAILED, TaskStatus.CANCELLED].includes(
+      this.context.status,
+    );
   }
 
   /**
@@ -119,7 +121,7 @@ export abstract class BaseTask<TContext extends TaskContext = TaskContext, TResu
   protected createFailureResult(error: string): TaskResult<TResult> {
     return {
       success: false,
-      error
+      error,
     };
   }
 
@@ -129,7 +131,7 @@ export abstract class BaseTask<TContext extends TaskContext = TaskContext, TResu
   protected createSuccessResult(data?: TResult): TaskResult<TResult> {
     return {
       success: true,
-      data
+      data,
     };
   }
 }

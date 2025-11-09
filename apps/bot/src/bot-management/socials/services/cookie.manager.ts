@@ -3,11 +3,11 @@
  * Handles cookie validation, rotation, and caching for bot authentication
  */
 
-import noblox from 'noblox.js';
-import { BotManager } from '../../core/bot.manager.js';
-import { SOCIALS_CONFIG } from '../constants/index.js';
-import type { CookieInfo } from '../types/index.js';
-import { CacheManager, NotificationService } from '../utils/index.js';
+import noblox from "noblox.js";
+import { BotManager } from "../../core/bot.manager.js";
+import { SOCIALS_CONFIG } from "../constants/index.js";
+import type { CookieInfo } from "../types/index.js";
+import { CacheManager, NotificationService } from "../utils/index.js";
 
 /**
  * Enhanced Cookie Management System
@@ -17,7 +17,9 @@ export class CookieManager {
   private ownerCookies = new Map<string, CookieInfo[]>();
   private currentIndexes = new Map<string, number>();
   private readonly notificationService = NotificationService.getInstance();
-  private readonly validCookieCache = new CacheManager<CookieInfo>(SOCIALS_CONFIG.cache.validCookies);
+  private readonly validCookieCache = new CacheManager<CookieInfo>(
+    SOCIALS_CONFIG.cache.validCookies,
+  );
 
   /**
    * Get database service lazily to avoid circular dependency
@@ -146,7 +148,7 @@ export class CookieManager {
   async executeWithCookieRetry<T>(
     botId: string,
     operation: (cookie: CookieInfo) => Promise<T>,
-    maxAttempts = SOCIALS_CONFIG.retry.maxAttempts
+    maxAttempts = SOCIALS_CONFIG.retry.maxAttempts,
   ): Promise<T | null> {
     for (let attempt = 0; attempt < maxAttempts; attempt++) {
       const cookie = await this.getValidCookie(botId);
@@ -187,7 +189,7 @@ export class CookieManager {
       ownersWithCookies: this.ownerCookies.size,
       totalCookiesInRotation: Array.from(this.ownerCookies.values()).reduce(
         (total, cookies) => total + cookies.length,
-        0
+        0,
       ),
     };
   }

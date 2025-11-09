@@ -3,7 +3,7 @@
  * Generic caching utility with TTL (Time To Live) support
  */
 
-import type { CacheEntry } from '../types/index.js';
+import type { CacheEntry } from "../types/index.js";
 
 /**
  * Generic cache manager with TTL support

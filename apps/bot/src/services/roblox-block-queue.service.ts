@@ -1,6 +1,10 @@
-import noblox from 'noblox.js';
-import { userService } from '../communication/services/user.js';
-import { ROBLOX_BLOCK_DURATION, ROBLOX_BLOCK_RATE_LIMIT, ROBLOX_UNBLOCK_RATE_LIMIT } from '../constants/bot.constants.js';
+import noblox from "noblox.js";
+import { userService } from "../communication/services/user.js";
+import {
+  ROBLOX_BLOCK_DURATION,
+  ROBLOX_BLOCK_RATE_LIMIT,
+  ROBLOX_UNBLOCK_RATE_LIMIT,
+} from "../constants/bot.constants.js";
 
 interface BlockRequest {
   userId: number;
@@ -16,7 +20,7 @@ interface UnblockRequest {
   timestamp: number;
 }
 
-type QueueType = 'block' | 'unblock';
+type QueueType = "block" | "unblock";
 
 /**
  * Service to manage Roblox blocking and unblocking with rate limiting
@@ -49,7 +53,12 @@ export class RobloxBlockQueueService {
   /**
    * Add a user to the block queue (with admin check)
    */
-  public async blockUser(userId: number, cookie: string, botId: string, context?: { robloxUsername?: string }): Promise<boolean> {
+  public async blockUser(
+    userId: number,
+    cookie: string,
+    botId: string,
+    context?: { robloxUsername?: string },
+  ): Promise<boolean> {
     try {
       // Check if user is an admin before blocking
       const isAdmin = await userService.isAdmin(userId.toString());
@@ -72,10 +81,15 @@ export class RobloxBlockQueueService {
       this.blockQueue.push(blockRequest);
       this.blockedUsers.set(userId, { timestamp: Date.now(), botId });
 
-      console.log(`[RobloxBlockQueue] Added user ${userId} to block queue. Queue length: ${this.blockQueue.length}`);
+      console.log(
+        `[RobloxBlockQueue] Added user ${userId} to block queue. Queue length: ${this.blockQueue.length}`,
+      );
       return true; // Indicate that blocking was queued
     } catch (error) {
-      console.error(`[RobloxBlockQueue] Error checking admin status or adding to block queue:`, error);
+      console.error(
+        `[RobloxBlockQueue] Error checking admin status or adding to block queue:`,
+        error,
+      );
       return false;
     }
   }
@@ -94,25 +108,27 @@ export class RobloxBlockQueueService {
     this.unblockQueue.push(unblockRequest);
     this.blockedUsers.delete(userId);
 
-    console.log(`[RobloxBlockQueue] Added user ${userId} to unblock queue. Queue length: ${this.unblockQueue.length}`);
+    console.log(
+      `[RobloxBlockQueue] Added user ${userId} to unblock queue. Queue length: ${this.unblockQueue.length}`,
+    );
   }
 
   /**
    * Generic queue processor for both block and unblock queues
    */
   private async processQueue(type: QueueType): Promise<void> {
-    const isProcessing = type === 'block' ? this.isProcessingBlocks : this.isProcessingUnblocks;
-    const queue = type === 'block' ? this.blockQueue : this.unblockQueue;
-    const rateLimit = type === 'block' ? ROBLOX_BLOCK_RATE_LIMIT : ROBLOX_UNBLOCK_RATE_LIMIT;
-    const requestCount = type === 'block' ? this.blockRequestCount : this.unblockRequestCount;
-    const lastReset = type === 'block' ? this.lastBlockReset : this.lastUnblockReset;
+    const isProcessing = type === "block" ? this.isProcessingBlocks : this.isProcessingUnblocks;
+    const queue = type === "block" ? this.blockQueue : this.unblockQueue;
+    const rateLimit = type === "block" ? ROBLOX_BLOCK_RATE_LIMIT : ROBLOX_UNBLOCK_RATE_LIMIT;
+    const requestCount = type === "block" ? this.blockRequestCount : this.unblockRequestCount;
+    const lastReset = type === "block" ? this.lastBlockReset : this.lastUnblockReset;
 
     if (isProcessing || queue.length === 0) {
       return;
     }
 
     // Set processing flag
-    if (type === 'block') {
+    if (type === "block") {
       this.isProcessingBlocks = true;
     } else {
       this.isProcessingUnblocks = true;
@@ -122,7 +138,7 @@ export class RobloxBlockQueueService {
       // Reset counter if a minute has passed
       const now = Date.now();
       if (now - lastReset >= 60000) {
-        if (type === 'block') {
+        if (type === "block") {
           this.blockRequestCount = 0;
           this.lastBlockReset = now;
         } else {
@@ -143,32 +159,39 @@ export class RobloxBlockQueueService {
       }
 
       try {
-        if (type === 'block') {
-          await noblox.block(request.userId, 'apis.roblox.com', {
+        if (type === "block") {
+          await noblox.block(request.userId, "apis.roblox.com", {
             session: request.cookie,
           });
           this.blockRequestCount++;
-          console.log(`[RobloxBlockQueue] Successfully blocked user ${request.userId} (${this.blockRequestCount}/${rateLimit})`);
+          console.log(
+            `[RobloxBlockQueue] Successfully blocked user ${request.userId} (${this.blockRequestCount}/${rateLimit})`,
+          );
         } else {
           // Check if user is actually blocked before attempting to unblock
-          const isBlocked = await noblox.isBlocked(request.userId, 'apis.roblox.com', {
+          const isBlocked = await noblox.isBlocked(request.userId, "apis.roblox.com", {
             session: request.cookie,
           });
 
           if (isBlocked) {
-            await noblox.unblock(request.userId, 'apis.roblox.com', {
+            await noblox.unblock(request.userId, "apis.roblox.com", {
               session: request.cookie,
             });
             this.unblockRequestCount++;
-            console.log(`[RobloxBlockQueue] Successfully unblocked user ${request.userId} (${this.unblockRequestCount}/${rateLimit})`);
+            console.log(
+              `[RobloxBlockQueue] Successfully unblocked user ${request.userId} (${this.unblockRequestCount}/${rateLimit})`,
+            );
           } else {
-            console.log(`[RobloxBlockQueue] User ${request.userId} is already unblocked, skipping unblock request`);
+            console.log(
+              `[RobloxBlockQueue] User ${request.userId} is already unblocked, skipping unblock request`,
+            );
           }
         }
       } catch (error) {
         console.error(`[RobloxBlockQueue] Failed to ${type} user ${request.userId}:`, error);
         // Re-add to queue for retry (with exponential backoff)
-        if (queue.length < 100) { // Prevent infinite queue growth
+        if (queue.length < 100) {
+          // Prevent infinite queue growth
           setTimeout(() => {
             queue.unshift(request);
           }, 5000);
@@ -176,7 +199,7 @@ export class RobloxBlockQueueService {
       }
     } finally {
       // Clear processing flag
-      if (type === 'block') {
+      if (type === "block") {
         this.isProcessingBlocks = false;
       } else {
         this.isProcessingUnblocks = false;
@@ -188,14 +211,14 @@ export class RobloxBlockQueueService {
    * Process the block queue with rate limiting
    */
   private async processBlockQueue(): Promise<void> {
-    await this.processQueue('block');
+    await this.processQueue("block");
   }
 
   /**
    * Process the unblock queue with rate limiting
    */
   private async processUnblockQueue(): Promise<void> {
-    await this.processQueue('unblock');
+    await this.processQueue("unblock");
   }
 
   /**
@@ -241,14 +264,19 @@ export class RobloxBlockQueueService {
    */
   private scheduleUnblockTask(userId: number, botId: string, blockTimestamp: number): void {
     // Import the task dynamically to avoid circular dependencies
-    import('../tasks/roblox-unblock-task.js').then(({ RobloxUnblockTask }) => {
-      const unblockTask = new RobloxUnblockTask(botId, userId, blockTimestamp);
-      unblockTask.execute().catch((error) => {
-        console.error(`[RobloxBlockQueue] Failed to execute unblock task for user ${userId}:`, error);
+    import("../tasks/roblox-unblock-task.js")
+      .then(({ RobloxUnblockTask }) => {
+        const unblockTask = new RobloxUnblockTask(botId, userId, blockTimestamp);
+        unblockTask.execute().catch((error) => {
+          console.error(
+            `[RobloxBlockQueue] Failed to execute unblock task for user ${userId}:`,
+            error,
+          );
+        });
+      })
+      .catch((error) => {
+        console.error(`[RobloxBlockQueue] Failed to import RobloxUnblockTask:`, error);
       });
-    }).catch((error) => {
-      console.error(`[RobloxBlockQueue] Failed to import RobloxUnblockTask:`, error);
-    });
   }
 
   /**
@@ -276,4 +304,4 @@ export class RobloxBlockQueueService {
   public isUserBlocked(userId: number): boolean {
     return this.blockedUsers.has(userId);
   }
-} 
+}

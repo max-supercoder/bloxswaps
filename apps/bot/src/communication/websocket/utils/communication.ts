@@ -1,5 +1,3 @@
-
-
 // ============================================================================
 // MESSAGE GENERATION UTILITIES
 // ============================================================================
@@ -15,18 +13,15 @@ export function generateMessageId(): string {
 
 /**
  * Create a bot action request message
- * 
+ *
  * @param action - The bot action to perform
  * @param data - Action-specific data
  */
-export function createBotActionRequest(
-  action: BotAction,
-  data?: MessageData
-): BotActionRequest {
+export function createBotActionRequest(action: BotAction, data?: MessageData): BotActionRequest {
   return {
     messageId: generateMessageId(),
-    botId: '', // Will be set by the sender
-    type: 'bot_action',
+    botId: "", // Will be set by the sender
+    type: "bot_action",
     action,
     data,
     timestamp: Date.now(),
@@ -40,12 +35,12 @@ export function createBotActionResponse(
   originalMessage: BotActionRequest,
   success: boolean,
   responseData?: Record<string, unknown>,
-  error?: string
+  error?: string,
 ): BotActionResponse {
   return {
     messageId: originalMessage.messageId,
     botId: originalMessage.botId,
-    type: 'bot_action_response',
+    type: "bot_action_response",
     success,
     data: {
       action: originalMessage.action,
@@ -54,4 +49,4 @@ export function createBotActionResponse(
     error,
     timestamp: Date.now(),
   };
-} 
+}

@@ -1,47 +1,44 @@
-import { BotManager } from '../../../../bot-management/index.js';
-import { ServiceFactory } from '../../../../bot-management/socials/utils/service.factory.js';
-import { MESSAGE_TYPES } from '../../../../constants/messaging.constants.js';
-import { RobloxBlockQueueService } from '../../../../services/roblox-block-queue.service.js';
-import { PlayerJoinedMessage } from '../../schemas/index.js';
-import { isImpersonator } from '../../utils/impersonation-detection.js';
-import { BaseEventHandler, EventContext } from '../base-handler.js';
+import { BotManager } from "../../../../bot-management/index.js";
+import { ServiceFactory } from "../../../../bot-management/socials/utils/service.factory.js";
+import { MESSAGE_TYPES } from "../../../../constants/messaging.constants.js";
+import { RobloxBlockQueueService } from "../../../../services/roblox-block-queue.service.js";
+import { PlayerJoinedMessage } from "../../schemas/index.js";
+import { isImpersonator } from "../../utils/impersonation-detection.js";
+import { BaseEventHandler, EventContext } from "../base-handler.js";
 
 /**
  * Handles player join events in the game
  */
 export class PlayerJoinedHandler extends BaseEventHandler<PlayerJoinedMessage> {
-  readonly eventName = 'player_joined';
+  readonly eventName = "player_joined";
 
   async handle(message: PlayerJoinedMessage, context: EventContext): Promise<void> {
     try {
       const { botId, displayName, username, playerId } = message;
 
-      this.log('info', `Player joined`, { botId, displayName, username, playerId });
+      this.log("info", `Player joined`, { botId, displayName, username, playerId });
 
       // Check if this player is a registered user
       const user = await context.userService.getUser(playerId.toString());
       const cookie = await ServiceFactory.getInstance()
-        .getService('cookieManager')
+        .getService("cookieManager")
         .getValidCookie(botId);
-
 
       // Check if user has an active trade
       const userTrade = await context.tradeService.getUserTrade(playerId.toString());
 
       // Check if user needs inventory request
       const { recentRequestId } = await context.inventoryService.recentInventoryRequest(
-        playerId.toString()
+        playerId.toString(),
       );
 
       const isLikelyImpersonator = isImpersonator(username) || isImpersonator(displayName);
 
       const isBot = await BotManager.getInstance().db.getBotById(playerId.toString());
 
-
-
       // If user has no active trade and no inventory request, block them (unless they're an admin or a bot)
       if (((!userTrade && !recentRequestId) || isLikelyImpersonator || !user) && !isBot) {
-        this.log('info', `Checking if user should be blocked`, {
+        this.log("info", `Checking if user should be blocked`, {
           robloxUsername: username,
           displayName,
           playerId,
@@ -50,7 +47,7 @@ export class PlayerJoinedHandler extends BaseEventHandler<PlayerJoinedMessage> {
 
         try {
           // Get valid cookie for blocking
-          const cookieManager = ServiceFactory.getInstance().getService('cookieManager');
+          const cookieManager = ServiceFactory.getInstance().getService("cookieManager");
           const cookie = await cookieManager.getValidCookie(botId);
 
           if (cookie) {
@@ -58,25 +55,25 @@ export class PlayerJoinedHandler extends BaseEventHandler<PlayerJoinedMessage> {
               playerId,
               cookie.cookie,
               botId,
-              { robloxUsername: username }
+              { robloxUsername: username },
             );
 
             if (wasBlocked) {
-              this.log('info', `Successfully queued block for user`, {
+              this.log("info", `Successfully queued block for user`, {
                 robloxUsername: username,
                 playerId,
               });
             } else {
-              this.log('info', `Skipped blocking admin user`, {
+              this.log("info", `Skipped blocking admin user`, {
                 robloxUsername: username,
                 playerId,
               });
             }
           } else {
-            this.log('error', `No valid cookie found for bot ${botId}`);
+            this.log("error", `No valid cookie found for bot ${botId}`);
           }
         } catch (error) {
-          this.log('error', `Failed to block user`, {
+          this.log("error", `Failed to block user`, {
             robloxUsername: username,
             playerId,
             error,
@@ -91,13 +88,13 @@ export class PlayerJoinedHandler extends BaseEventHandler<PlayerJoinedMessage> {
           botId,
           MESSAGE_TYPES.TRADE_REQUEST,
           username,
-          userTrade.id
+          userTrade.id,
         );
       }
 
       // Handle inventory request
       if (recentRequestId) {
-        this.log('info', `Requesting inventory for user`, { robloxUsername: username });
+        this.log("info", `Requesting inventory for user`, { robloxUsername: username });
         // Request user inventory
         context.gameSessionManager
           .getUserInventory(botId, username)
@@ -105,7 +102,7 @@ export class PlayerJoinedHandler extends BaseEventHandler<PlayerJoinedMessage> {
             if (inventoryResponse.success && inventoryResponse.data?.inventory) {
               context.inventoryService.updateUserInventory(
                 playerId.toString(),
-                inventoryResponse.data.inventory
+                inventoryResponse.data.inventory,
               );
               if (!userTrade) {
                 if (cookie) {
@@ -117,7 +114,7 @@ export class PlayerJoinedHandler extends BaseEventHandler<PlayerJoinedMessage> {
             }
           })
           .catch((error) => {
-            this.log('error', `Failed to get inventory for user`, {
+            this.log("error", `Failed to get inventory for user`, {
               robloxUsername: username,
               error,
             });
@@ -130,7 +127,7 @@ export class PlayerJoinedHandler extends BaseEventHandler<PlayerJoinedMessage> {
 
   async validate(message: PlayerJoinedMessage, context: EventContext): Promise<boolean> {
     if (!message.botId || !message.playerId || !message.displayName || !message.username) {
-      this.log('warn', 'Missing required fields in player joined message', {
+      this.log("warn", "Missing required fields in player joined message", {
         hasBotId: !!message.botId,
         hasPlayerId: !!message.playerId,
         hasDisplayName: !!message.displayName,
