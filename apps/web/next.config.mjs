@@ -26,9 +26,7 @@ const composedConfig = withPlugins(
     reactStrictMode: true,
     typedRoutes: true,
     experimental: {
-      webpackBuildWorker: true,
       externalDir: true,
-      optimizeCss: true,
       viewTransition: true,
       optimizePackageImports: ["@heroui/react"],
     },
