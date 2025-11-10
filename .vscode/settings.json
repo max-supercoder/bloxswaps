@@ -1,12 +1,10 @@
 {
   "editor.formatOnSave": true,
   "editor.codeActionsOnSave": {
-    "source.fixAll.biome": true,
-    "source.organizeImports": true
+    "source.fixAll.biome": "explicit",
+    "source.organizeImports": "explicit"
   },
   "biome.enabled": true,
-  "biome.requireConfig": true,
-  "biome.useWorkspaceDependencies": false,
   "typescript.tsdk": "node_modules/typescript/lib",
   "files.eol": "\n",
 
