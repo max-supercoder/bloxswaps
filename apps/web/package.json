@@ -6,7 +6,7 @@
     "dev": "next dev --turbopack",
     "dev:https": "cross-env NODE_ENV=development node server.js",
     "postinstall": "cd ../../packages/database && pnpm run db:generate",
-    "build": "cd ../../packages/database && pnpm run db:generate && cd ../../apps/web && next build --turbopack",
+    "build": "cd ../../packages/database && pnpm run db:generate && cd ../../apps/web && next build",
     "start": "next start",
     "start:https": "cross-env NODE_ENV=production node server.js",
     "lint": "biome lint --reporter=summary .",
