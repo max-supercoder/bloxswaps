@@ -2,13 +2,13 @@
 
 import { Card, CardBody } from "@heroui/react";
 import { AnimatePresence, motion } from "framer-motion";
-import parse from "html-react-parser";
 import { BarChart3, InfoIcon, ShieldCheck } from "lucide-react";
 import { useTranslations } from "next-intl";
+import { ReactNode } from "react";
 
 interface FeaturedQuestionProps {
   title: string;
-  content: string;
+  content: ReactNode;
   iconType: "info" | "chart" | "shield";
 }
 
@@ -43,7 +43,7 @@ const FeaturedQuestion = ({ title, content, iconType }: FeaturedQuestionProps) =
 
       <CardBody className="p-4 sm:p-5 md:p-6 relative z-10">
         <h3 className="text-lg sm:text-xl font-semibold text-white mb-2 sm:mb-3">{title}</h3>
-        <div className="text-sm sm:text-base text-zinc-400 line-clamp-6">{parse(content)}</div>
+        <div className="text-sm sm:text-base text-zinc-400 line-clamp-6">{content}</div>
       </CardBody>
     </Card>
   );
@@ -55,17 +55,27 @@ export const FAQFeatured = ({ searchTerm }: FAQFeaturedProps) => {
   const featuredQuestions = [
     {
       title: t("QUESTIONS.Q1"),
-      content: t.raw("QUESTIONS.A1"),
+      content: t.rich("QUESTIONS.A1", {
+        b: (text) => <strong className="text-white">{text}</strong>,
+        br: (text) => <br />,
+      }),
       iconType: "info" as const,
     },
     {
       title: t("QUESTIONS.Q2"),
-      content: t.raw("QUESTIONS.A2"),
+      content: t.rich("QUESTIONS.A2", {
+        b: (text) => <strong className="text-white">{text}</strong>,
+        br: (text) => <br />,
+        ol: (children) => <ol className="list-decimal">{children}</ol>,
+        li: (children) => <li className="text-white/90">{children}</li>,
+      }),
       iconType: "chart" as const,
     },
     {
       title: t("QUESTIONS.Q4"),
-      content: t.raw("QUESTIONS.A4"),
+      content: t.rich("QUESTIONS.A4", {
+        br: (text) => <br />,
+      }),
       iconType: "shield" as const,
     },
   ];
@@ -114,9 +124,9 @@ export const FAQFeatured = ({ searchTerm }: FAQFeaturedProps) => {
             <p className="text-sm sm:text-base text-zinc-400">{t("POPULAR_QUESTIONS_SUBTITLE")}</p>
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6">
-            {featuredQuestions.map((question, index) => (
+            {featuredQuestions.map((question) => (
               <FeaturedQuestion
-                key={`featured-question-${index}`}
+                key={question.title}
                 content={question.content}
                 iconType={question.iconType}
                 title={question.title}

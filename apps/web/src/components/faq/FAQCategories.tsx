@@ -3,7 +3,6 @@
 import { Accordion, AccordionItem, Button, Tab, Tabs } from "@heroui/react";
 import { env } from "@web/env.mjs";
 import { AnimatePresence, motion } from "framer-motion";
-import parse from "html-react-parser";
 import {
   BarChartHorizontal,
   Cpu,
@@ -40,17 +39,6 @@ interface FAQCategoriesProps {
   setSearchTerm: (searchTerm: string) => void;
 }
 
-// Helper function to extract text content from an HTML string
-const getTextContentFromHTML = (htmlString: string): string => {
-  if (typeof document !== "undefined") {
-    const div = document.createElement("div");
-    div.innerHTML = htmlString;
-    return div.textContent || div.innerText || "";
-  }
-  // Basic fallback for non-browser environments (e.g., SSR)
-  return htmlString.replace(/<[^>]+>/g, "").replace(/&nbsp;/g, " ");
-};
-
 export const FAQCategories = ({ searchTerm, setSearchTerm }: FAQCategoriesProps) => {
   const t = useTranslations("PAGES.FAQ");
   const [selectedCategory, setSelectedCategory] = useState("general");
@@ -68,27 +56,54 @@ export const FAQCategories = ({ searchTerm, setSearchTerm }: FAQCategoriesProps)
   const allFaqItems: FAQItem[] = useMemo(() => {
     const itemsByCategory = {
       general: [
-        { question: t("QUESTIONS.Q1"), answer: t.raw("QUESTIONS.A1") },
-        { question: t("QUESTIONS.Q4"), answer: t.raw("QUESTIONS.A4") },
-        { question: t("QUESTIONS.Q10"), answer: t.raw("QUESTIONS.A10") },
-        { question: t("QUESTIONS.Q11"), answer: t.raw("QUESTIONS.A11") },
-        { question: t("QUESTIONS.Q12"), answer: t.raw("QUESTIONS.A12") },
-        { question: t("QUESTIONS.Q17"), answer: t.raw("QUESTIONS.A17") },
-        { question: t("QUESTIONS.Q18"), answer: t.raw("QUESTIONS.A18") },
+        {
+          question: t("QUESTIONS.Q1"),
+          answer: t.rich("QUESTIONS.A1", {
+            b: (text) => <strong className="text-white">{text}</strong>,
+            br: (text) => <br />,
+          }),
+        },
+        {
+          question: t("QUESTIONS.Q4"),
+          answer: t.rich("QUESTIONS.A4", {
+            br: (text) => <br />,
+          }),
+        },
+        { question: t("QUESTIONS.Q10"), answer: t.rich("QUESTIONS.A10") },
+        { question: t("QUESTIONS.Q11"), answer: t.rich("QUESTIONS.A11") },
+        { question: t("QUESTIONS.Q12"), answer: t.rich("QUESTIONS.A12") },
+        { question: t("QUESTIONS.Q17"), answer: t.rich("QUESTIONS.A17") },
+        { question: t("QUESTIONS.Q18"), answer: t.rich("QUESTIONS.A18") },
       ],
       trading: [
-        { question: t("QUESTIONS.Q2"), answer: t.raw("QUESTIONS.A2") },
-        { question: t("QUESTIONS.Q3"), answer: t.raw("QUESTIONS.A3") },
-        { question: t("QUESTIONS.Q5"), answer: t.raw("QUESTIONS.A5") },
-        { question: t("QUESTIONS.Q13"), answer: t.raw("QUESTIONS.A13") },
-        { question: t("QUESTIONS.Q14"), answer: t.raw("QUESTIONS.A14") },
-        { question: t("QUESTIONS.Q21"), answer: t.raw("QUESTIONS.A21") },
-        { question: t("QUESTIONS.Q25"), answer: t.raw("QUESTIONS.A25") },
+        {
+          question: t("QUESTIONS.Q2"),
+          answer: t.rich("QUESTIONS.A2", {
+            br: (text) => <br />, // maps <br></br> → <br />
+            b: (chunks) => <b>{chunks}</b>, // maps {b}...{/b}
+            ol: (chunks) => <ol type="1">{chunks}</ol>, // add attributes here, not in the ICU text
+            li: (chunks) => <li>{chunks}</li>,
+          }),
+        },
+        {
+          question: t("QUESTIONS.Q3"),
+          answer: t.rich("QUESTIONS.A3", {
+            br: (text) => <br />,
+            ol: (children) => <ol className="list-decimal">{children}</ol>,
+            li: (children) => <li className="text-white/90">{children}</li>,
+            b: (text) => <strong className="text-white">{text}</strong>,
+          }),
+        },
+        { question: t("QUESTIONS.Q5"), answer: t.rich("QUESTIONS.A5") },
+        { question: t("QUESTIONS.Q13"), answer: t.rich("QUESTIONS.A13") },
+        { question: t("QUESTIONS.Q14"), answer: t.rich("QUESTIONS.A14") },
+        { question: t("QUESTIONS.Q21"), answer: t.rich("QUESTIONS.A21") },
+        { question: t("QUESTIONS.Q25"), answer: t.rich("QUESTIONS.A25") },
       ],
       security: [
-        { question: t("QUESTIONS.Q6"), answer: t.raw("QUESTIONS.A6") },
-        { question: t("QUESTIONS.Q7"), answer: t.raw("QUESTIONS.A7") },
-        { question: t("QUESTIONS.Q15"), answer: t.raw("QUESTIONS.A15") },
+        { question: t("QUESTIONS.Q6"), answer: t.rich("QUESTIONS.A6") },
+        { question: t("QUESTIONS.Q7"), answer: t.rich("QUESTIONS.A7") },
+        { question: t("QUESTIONS.Q15"), answer: t.rich("QUESTIONS.A15") },
       ],
       items: [
         { question: t("QUESTIONS.Q8"), answer: t.raw("QUESTIONS.A8") },
@@ -118,7 +133,8 @@ export const FAQCategories = ({ searchTerm, setSearchTerm }: FAQCategoriesProps)
       (item) =>
         item.question.toLowerCase().includes(lowerCaseSearchTerm) ||
         // Simple check on answer string; consider parsing HTML for more robust search
-        getTextContentFromHTML(item.answer)
+        item.answer
+          .toString()
           .toLowerCase()
           .includes(lowerCaseSearchTerm),
     );
@@ -205,7 +221,7 @@ export const FAQCategories = ({ searchTerm, setSearchTerm }: FAQCategoriesProps)
                               className={accordionItemClass}
                               title={<p className={accordionTitleClass}>{item.question}</p>}
                             >
-                              <div className={accordionContentClass}>{parse(item.answer)}</div>
+                              <div className={accordionContentClass}>{item.answer}</div>
                             </AccordionItem>
                           ))}
                       </Accordion>
@@ -239,14 +255,14 @@ export const FAQCategories = ({ searchTerm, setSearchTerm }: FAQCategoriesProps)
             </div>
             {filteredFaqItems.length > 0 ? (
               <Accordion className="p-0" showDivider={false}>
-                {filteredFaqItems.map((item, index) => (
+                {filteredFaqItems.map((item) => (
                   <AccordionItem
-                    key={`search-result-${index}`}
+                    key={item.question}
                     aria-label={item.question}
                     className={accordionItemClass}
                     title={<p className={accordionTitleClass}>{item.question}</p>}
                   >
-                    <div className={accordionContentClass}>{parse(item.answer)}</div>
+                    <div className={accordionContentClass}>{item.answer}</div>
                   </AccordionItem>
                 ))}
               </Accordion>
