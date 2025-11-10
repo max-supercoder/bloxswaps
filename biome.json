@@ -11,9 +11,9 @@
   "linter": {
     "enabled": true,
     "rules": {
-      "recommended": false,
+      "recommended": true,
       "suspicious": {
-        "recommended": false,
+        "recommended": true,
         "noExplicitAny": "off"
       },
       "correctness": {
@@ -27,19 +27,19 @@
   "files": {
     "includes": [
       "**",
-      "!node_modules/**",
-      "!**/node_modules/**",
-      "!**/.next/**",
-      "!**/.turbo/**",
-      "!**/dist/**",
-      "!**/build/**",
-      "!**/out/**",
-      "!**/coverage/**",
-      "!apps/api/**",
-      "!apps/web/public/**/fonts/**",
-      "!apps/web/public/**/images/**",
+      "!node_modules",
+      "!**/node_modules",
+      "!**/.next",
+      "!**/.turbo",
+      "!**/dist",
+      "!**/build",
+      "!**/out",
+      "!**/coverage",
+      "!apps/api",
+      "!apps/web/public/**/fonts",
+      "!apps/web/public/**/images",
       "!apps/web/src/styles/**/*.css",
-      "!packages/tsconfig/**"
+      "!packages/tsconfig"
     ]
   }
 }
