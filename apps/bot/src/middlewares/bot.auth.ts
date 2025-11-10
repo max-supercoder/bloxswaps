@@ -1,5 +1,5 @@
-import { Request, Response, NextFunction } from 'express';
-  
+import { Request, Response, NextFunction } from "express";
+
 /**
  * Middleware to authenticate bot requests
  * @param req Express Request object containing bot_auth_key header

@@ -3,7 +3,7 @@
  * Centralized configuration for timeouts, intervals, retry logic, etc.
  */
 
-import type { SocialsConfig } from '../types/index.js';
+import type { SocialsConfig } from "../types/index.js";
 
 /**
  * Main configuration object for the socials module
@@ -40,30 +40,30 @@ export const SOCIALS_CONFIG: SocialsConfig = {
  * Network error codes that should trigger retries
  */
 export const RETRIABLE_ERROR_CODES = [
-  'ECONNRESET',
-  'ETIMEDOUT',
-  'EHOSTUNREACH',
-  'ECONNABORTED',
+  "ECONNRESET",
+  "ETIMEDOUT",
+  "EHOSTUNREACH",
+  "ECONNABORTED",
 ] as const;
 
 /**
  * Network error messages that should trigger retries
  */
 export const RETRIABLE_ERROR_MESSAGES = [
-  'ECONNRESET',
-  'ETIMEDOUT',
-  'EHOSTUNREACH',
-  'ECONNABORTED',
-  'read ECONNRESET',
+  "ECONNRESET",
+  "ETIMEDOUT",
+  "EHOSTUNREACH",
+  "ECONNABORTED",
+  "read ECONNRESET",
 ] as const;
 
 /**
  * Roblox API endpoints
  */
 export const ROBLOX_ENDPOINTS = {
-  thumbnails: 'https://thumbnails.roproxy.com/v1/users/avatar-headshot',
-  assetThumbnails: 'https://thumbnails.roproxy.com/v1/assets',
-  privateServers: 'https://games.roblox.com/v1/games',
+  thumbnails: "https://thumbnails.roproxy.com/v1/users/avatar-headshot",
+  assetThumbnails: "https://thumbnails.roproxy.com/v1/assets",
+  privateServers: "https://games.roblox.com/v1/games",
 } as const;
 
 /**
@@ -73,28 +73,28 @@ export const DEFAULTS = {
   maxUnblockRetries: 5,
   oneHourMs: 60 * 60 * 1000,
   baseUnblockDelay: 60000, // 1 minute
-  thumbnailSize: '180x180',
-  assetThumbnailSize: '250x250',
+  thumbnailSize: "180x180",
+  assetThumbnailSize: "250x250",
 } as const;
 
 /**
  * Error messages for common scenarios
  */
 export const ERROR_MESSAGES = {
-  alreadyBlocked: 'Target user already blocked',
-  notBlocked: 'Target user for unblock request is not currently blocked',
-  operationTimeout: 'Operation timeout',
-  noCookiesFound: 'No valid cookies found',
-  maxRetriesExceeded: 'Max unblock retries exceeded',
+  alreadyBlocked: "Target user already blocked",
+  notBlocked: "Target user for unblock request is not currently blocked",
+  operationTimeout: "Operation timeout",
+  noCookiesFound: "No valid cookies found",
+  maxRetriesExceeded: "Max unblock retries exceeded",
 } as const;
 
 /**
  * Discord notification prefixes
  */
 export const NOTIFICATION_PREFIXES = {
-  error: '❌',
-  warning: '⚠️',
-  success: '✅',
-  alert: '🚨',
-  info: 'ℹ️',
+  error: "❌",
+  warning: "⚠️",
+  success: "✅",
+  alert: "🚨",
+  info: "ℹ️",
 } as const;

@@ -1,8 +1,8 @@
-import { ServiceFactory } from '../bot-management/socials/utils/service.factory.js';
-import { ROBLOX_BLOCK_DURATION } from '../constants/bot.constants.js';
-import { RobloxBlockQueueService } from '../services/roblox-block-queue.service.js';
-import { TaskContext, TaskResult, TaskStatus } from '../types/task.types.js';
-import { BaseTask } from './base-task.js';
+import { ServiceFactory } from "../bot-management/socials/utils/service.factory.js";
+import { ROBLOX_BLOCK_DURATION } from "../constants/bot.constants.js";
+import { RobloxBlockQueueService } from "../services/roblox-block-queue.service.js";
+import { TaskContext, TaskResult, TaskStatus } from "../types/task.types.js";
+import { BaseTask } from "./base-task.js";
 
 interface RobloxUnblockTaskContext extends TaskContext {
   botId: string;
@@ -45,7 +45,7 @@ export class RobloxUnblockTask extends BaseTask<RobloxUnblockTaskContext, Roblox
           new RobloxUnblockTask(botId, userId, blockTimestamp);
           // Note: In a real implementation, you'd want to add this to a task manager
           console.log(
-            `[RobloxUnblockTask] Rescheduling unblock for user ${userId} in ${remainingTime}ms`
+            `[RobloxUnblockTask] Rescheduling unblock for user ${userId} in ${remainingTime}ms`,
           );
         }, remainingTime);
 
@@ -57,7 +57,7 @@ export class RobloxUnblockTask extends BaseTask<RobloxUnblockTaskContext, Roblox
       }
 
       // Get a valid cookie for the bot
-      const cookieManager = ServiceFactory.getInstance().getService('cookieManager');
+      const cookieManager = ServiceFactory.getInstance().getService("cookieManager");
       const cookie = await cookieManager.getValidCookie(botId);
 
       if (!cookie) {
@@ -69,7 +69,7 @@ export class RobloxUnblockTask extends BaseTask<RobloxUnblockTaskContext, Roblox
       await RobloxBlockQueueService.getInstance().unblockUser(userId, cookie.cookie, botId);
 
       console.log(
-        `[RobloxUnblockTask] Successfully queued unblock for user ${userId} from bot ${botId}`
+        `[RobloxUnblockTask] Successfully queued unblock for user ${userId} from bot ${botId}`,
       );
 
       return this.createSuccessResult({
@@ -78,7 +78,7 @@ export class RobloxUnblockTask extends BaseTask<RobloxUnblockTaskContext, Roblox
         unblocked: true,
       });
     } catch (error) {
-      const errorMessage = error instanceof Error ? error.message : 'Unknown error occurred';
+      const errorMessage = error instanceof Error ? error.message : "Unknown error occurred";
       console.error(`[RobloxUnblockTask] Error unblocking user ${this.context.userId}:`, error);
       return this.createFailureResult(errorMessage);
     }

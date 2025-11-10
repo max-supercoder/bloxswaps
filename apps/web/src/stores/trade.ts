@@ -1,5 +1,5 @@
-import { TradeBotStepDto, TradeResponseDto } from '@bloxswaps/dto';
-import { create } from 'zustand';
+import { TradeBotStepDto, TradeResponseDto } from "@bloxswaps/dto";
+import { create } from "zustand";
 
 // State
 interface TradeState {

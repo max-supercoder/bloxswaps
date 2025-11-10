@@ -1,8 +1,8 @@
-import { Server as HTTPServer } from 'http';
-import { Server as SocketIOServer } from 'socket.io';
-import { socketConfig } from '../../config/index.js';
+import { Server as HTTPServer } from "http";
+import { Server as SocketIOServer } from "socket.io";
+import { socketConfig } from "../../config/index.js";
 // wsManager will be imported dynamically to avoid circular dependencies
-import { inventoryHandlers } from './handlers/inventory.js';
+import { inventoryHandlers } from "./handlers/inventory.js";
 
 /**
  * Socket.IO Manager for Admin Panel Communication
@@ -16,34 +16,34 @@ export class SocketIOManager {
     this.io = new SocketIOServer(server, {
       cors: {
         origin: socketConfig.allowedOrigins,
-        methods: ['GET', 'POST'],
+        methods: ["GET", "POST"],
         credentials: true,
       },
-      path: '/socket.io/',
-      transports: ['websocket', 'polling'],
+      path: "/socket.io/",
+      transports: ["websocket", "polling"],
     });
 
     this.setupEventHandlers();
-    console.log('[SOCKETIO_MANAGER] Socket.IO server initialized');
+    console.log("[SOCKETIO_MANAGER] Socket.IO server initialized");
   }
 
   /**
    * Set up Socket.IO event handlers
    */
   private setupEventHandlers(): void {
-    this.io.on('connection', (socket) => {
+    this.io.on("connection", (socket) => {
       console.log(`[SOCKETIO] Admin client connected: ${socket.id}`);
 
       // Register inventory handlers
       this.registerInventoryHandlers(socket);
 
       // Handle disconnection
-      socket.on('disconnect', (reason) => {
+      socket.on("disconnect", (reason) => {
         console.log(`[SOCKETIO] Admin client disconnected: ${socket.id}, reason: ${reason}`);
       });
 
       // Handle errors
-      socket.on('error', (error) => {
+      socket.on("error", (error) => {
         console.error(`[SOCKETIO] Socket error for ${socket.id}:`, error);
       });
     });
@@ -54,18 +54,18 @@ export class SocketIOManager {
    */
   private registerInventoryHandlers(socket: any): void {
     // Bot inventory management
-    socket.on('getBotInventory', inventoryHandlers.getBotInventory);
-    socket.on('syncBotInventory', inventoryHandlers.syncBotInventory);
-    socket.on('syncAllBotInventories', inventoryHandlers.syncAllBotInventories);
-    socket.on('syncAvailableQuantity', inventoryHandlers.syncAvailableQuantity);
-    socket.on('triggerItemDetailsSync', inventoryHandlers.triggerItemDetailsSync);
+    socket.on("getBotInventory", inventoryHandlers.getBotInventory);
+    socket.on("syncBotInventory", inventoryHandlers.syncBotInventory);
+    socket.on("syncAllBotInventories", inventoryHandlers.syncAllBotInventories);
+    socket.on("syncAvailableQuantity", inventoryHandlers.syncAvailableQuantity);
+    socket.on("triggerItemDetailsSync", inventoryHandlers.triggerItemDetailsSync);
 
     // User inventory management
-    socket.on('getUserInventory', inventoryHandlers.getUserInventory);
+    socket.on("getUserInventory", inventoryHandlers.getUserInventory);
 
     // Automated sync
-    socket.on('getAutomatedSyncStatus', inventoryHandlers.getAutomatedSyncStatus);
-    socket.on('toggleAutomatedSync', inventoryHandlers.toggleAutomatedSync);
+    socket.on("getAutomatedSyncStatus", inventoryHandlers.getAutomatedSyncStatus);
+    socket.on("toggleAutomatedSync", inventoryHandlers.toggleAutomatedSync);
 
     console.log(`[SOCKETIO] Registered inventory handlers for ${socket.id}`);
   }
@@ -96,7 +96,7 @@ export class SocketIOManager {
    */
   public close(): void {
     this.io.close();
-    console.log('[SOCKETIO_MANAGER] Socket.IO server closed');
+    console.log("[SOCKETIO_MANAGER] Socket.IO server closed");
   }
 }
 

@@ -1,13 +1,13 @@
-import { Tooltip } from '@heroui/react';
-import Logo3D from '@web/public/images/tradeArrows.png';
-import CoinIcon from '@web/src/components/ui/icons/CoinIcon';
-import { useTradeCalculations } from '@web/src/hooks/useTradeCalculations';
-import Decimal from 'decimal.js';
-import { HelpCircle } from 'lucide-react';
-import { useTranslations } from 'next-intl';
-import Image from 'next/image';
-import { useMemo } from 'react';
-import AnimatedNumber from '../ui/common/AnimatedNumber';
+import { Tooltip } from "@heroui/react";
+import Logo3D from "@web/public/images/tradeArrows.png";
+import CoinIcon from "@web/src/components/ui/icons/CoinIcon";
+import { useTradeCalculations } from "@web/src/hooks/useTradeCalculations";
+import Decimal from "decimal.js";
+import { HelpCircle } from "lucide-react";
+import { useTranslations } from "next-intl";
+import Image from "next/image";
+import { useMemo } from "react";
+import AnimatedNumber from "../ui/common/AnimatedNumber";
 
 interface TooltipContentProps {
   siteBalance: Decimal;
@@ -29,23 +29,23 @@ const TooltipContent = ({
   const t = useTranslations();
   const isTradeEligible = amountNeeded.isZero();
   const netValueColor = netTradeValue.isPositive()
-    ? 'text-green-400'
+    ? "text-green-400"
     : netTradeValue.isNegative()
-      ? 'text-red-400'
-      : 'text-gray-400';
+      ? "text-red-400"
+      : "text-gray-400";
 
   return (
     <div className="flex flex-col gap-1.5 p-2 text-xs text-white rounded shadow-lg w-60">
       {/* Items Values */}
       <div className="flex justify-between items-center gap-2">
-        <span>{t('PAGES.TRADE.TRADE_CALCULATIONS.YOUR_OFFER')}:</span>
+        <span>{t("PAGES.TRADE.TRADE_CALCULATIONS.YOUR_OFFER")}:</span>
         <span className="font-semibold flex items-center gap-1">
           <CoinIcon />
           {giveItemsValue.toFixed(2)}
         </span>
       </div>
       <div className="flex justify-between items-center gap-2">
-        <span>{t('PAGES.TRADE.TRADE_CALCULATIONS.YOU_RECEIVE')}:</span>
+        <span>{t("PAGES.TRADE.TRADE_CALCULATIONS.YOU_RECEIVE")}:</span>
         <span className="font-semibold flex items-center gap-1">
           <CoinIcon />
           {receiveItemsValue.toFixed(2)}
@@ -54,11 +54,11 @@ const TooltipContent = ({
 
       {/* Net Trade Value */}
       <div className={`flex justify-between items-center gap-2 ${netValueColor}`}>
-        <span>{t('PAGES.TRADE.COMMON.NET_ITEMS_VALUE', { abbreviated: 'false' })}</span>
+        <span>{t("PAGES.TRADE.COMMON.NET_ITEMS_VALUE", { abbreviated: "false" })}</span>
         <span className="font-semibold flex items-center gap-1">
           <CoinIcon />
           {/* Show + sign for positive values */}
-          {netTradeValue.isPositive() ? '+' : ''}
+          {netTradeValue.isPositive() ? "+" : ""}
           {netTradeValue.toFixed(2)}
         </span>
       </div>
@@ -67,7 +67,7 @@ const TooltipContent = ({
 
       {/* Balance Info */}
       <div className="flex justify-between items-center gap-2">
-        <span>{t('PAGES.TRADE.TRADE_CALCULATIONS.CURRENT_BALANCE')}:</span>
+        <span>{t("PAGES.TRADE.TRADE_CALCULATIONS.CURRENT_BALANCE")}:</span>
         <span className="font-semibold flex items-center gap-1">
           <CoinIcon />
           {siteBalance.toFixed(2)}
@@ -77,7 +77,7 @@ const TooltipContent = ({
       {/* Outcome */}
       {isTradeEligible ? (
         <div className="flex justify-between items-center gap-2 text-green-400">
-          <span>{t('PAGES.TRADE.TRADE_CALCULATIONS.BALANCE_AFTER')}:</span>
+          <span>{t("PAGES.TRADE.TRADE_CALCULATIONS.BALANCE_AFTER")}:</span>
           <span className="font-semibold flex items-center gap-1">
             <CoinIcon />
             {siteBalanceAfterTrade.toFixed(2)}
@@ -85,7 +85,7 @@ const TooltipContent = ({
         </div>
       ) : (
         <div className="flex justify-between items-center gap-2 text-red-400">
-          <span>{t('PAGES.TRADE.TRADE_CALCULATIONS.DEPOSIT_NEEDED')}:</span>
+          <span>{t("PAGES.TRADE.TRADE_CALCULATIONS.DEPOSIT_NEEDED")}:</span>
           <span className="font-semibold flex items-center gap-1">
             <CoinIcon />
             {amountNeeded.toFixed(2)}
@@ -115,8 +115,8 @@ export default function MidTradeCalculation() {
 
   const labelText = useMemo(() => {
     return isTradeEligible
-      ? t('PAGES.TRADE.TRADE_CALCULATIONS.BALANCE_AFTER')
-      : t('PAGES.TRADE.TRADE_CALCULATIONS.DEPOSIT_NEEDED');
+      ? t("PAGES.TRADE.TRADE_CALCULATIONS.BALANCE_AFTER")
+      : t("PAGES.TRADE.TRADE_CALCULATIONS.DEPOSIT_NEEDED");
   }, [isTradeEligible, t]);
 
   return (

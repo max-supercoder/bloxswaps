@@ -1,7 +1,7 @@
-'use client';
-import dynamic from 'next/dynamic';
+"use client";
+import dynamic from "next/dynamic";
 
-const CrispChat = dynamic(() => import('@web/src/components/layout/Crisp'), {
+const CrispChat = dynamic(() => import("@web/src/components/layout/Crisp"), {
   ssr: false,
 });
 

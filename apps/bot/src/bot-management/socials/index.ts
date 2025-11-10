@@ -4,15 +4,15 @@
  * user blocking/unblocking, and recovery services
  */
 
-import { Bot } from '@bloxswaps/database';
-import noblox from 'noblox.js';
-import { BotManager } from '../core/bot.manager.js';
+import { Bot } from "@bloxswaps/database";
+import noblox from "noblox.js";
+import { BotManager } from "../core/bot.manager.js";
 
 // Import types and constants
-import { SOCIALS_CONFIG } from './constants/index.js';
+import { SOCIALS_CONFIG } from "./constants/index.js";
 
 // Import utilities
-import { ServiceFactory } from './utils/index.js';
+import { ServiceFactory } from "./utils/index.js";
 
 // Initialize services using the factory
 const serviceFactory = ServiceFactory.getInstance();
@@ -30,7 +30,7 @@ function getServices() {
  * @returns Array of lobby owner bots
  */
 async function getLobbyOwners(forceRefresh = false): Promise<Bot[]> {
-  const cacheKey = 'lobby_owners';
+  const cacheKey = "lobby_owners";
 
   if (!forceRefresh) {
     const cached = getServices().lobbyOwnersCache.get(cacheKey);
@@ -46,8 +46,8 @@ async function getLobbyOwners(forceRefresh = false): Promise<Bot[]> {
   } catch (error) {
     await getServices().errorService.logError(
       error,
-      { operation: 'Get Lobby Owners', forceRefresh },
-      'high'
+      { operation: "Get Lobby Owners", forceRefresh },
+      "high",
     );
 
     const cached = getServices().lobbyOwnersCache.get(cacheKey);
@@ -84,27 +84,27 @@ async function cleanFriends(): Promise<void> {
             } catch (error) {
               await getServices().errorService.logError(
                 error,
-                { operation: 'Remove Friend', botId: owner.id, friendId: friend.id },
-                'low',
-                false
+                { operation: "Remove Friend", botId: owner.id, friendId: friend.id },
+                "low",
+                false,
               );
             }
           }
 
           return true;
-        }
+        },
       );
 
       if (!success) {
         await getServices().errorService.logError(
-          new Error('Failed to clean friends after trying multiple cookies'),
-          { operation: 'Friend Cleanup', botId: owner.id },
-          'medium'
+          new Error("Failed to clean friends after trying multiple cookies"),
+          { operation: "Friend Cleanup", botId: owner.id },
+          "medium",
         );
       }
     });
   } catch (error) {
-    await getServices().errorService.logError(error, { operation: 'Friend Cleanup Batch' }, 'high');
+    await getServices().errorService.logError(error, { operation: "Friend Cleanup Batch" }, "high");
   }
 }
 
@@ -114,12 +114,12 @@ async function cleanFriends(): Promise<void> {
 async function clearBlocklist(botId: string): Promise<void> {
   const cookie = await getServices().cookieManager.getValidCookie(botId);
   if (!cookie) {
-    throw new Error('No valid cookie found for bot');
+    throw new Error("No valid cookie found for bot");
   }
 
   const currentUser = await noblox.setCookie(cookie.cookie);
   if (!currentUser || !currentUser.id) {
-    throw new Error('Failed to authenticate with cookie');
+    throw new Error("Failed to authenticate with cookie");
   }
 
   // Retry getBlockedUsers up to 3 times
@@ -133,7 +133,7 @@ async function clearBlocklist(botId: string): Promise<void> {
     } catch (error) {
       if (attempt === 3) {
         throw new Error(
-          `Failed to get blocked users after 3 attempts: ${error instanceof Error ? error.message : 'Unknown error'}`
+          `Failed to get blocked users after 3 attempts: ${error instanceof Error ? error.message : "Unknown error"}`,
         );
       }
       await new Promise((resolve) => setTimeout(resolve, 1000 * attempt));
@@ -162,8 +162,8 @@ async function clearBlocklist(botId: string): Promise<void> {
           if (attempt === 3) {
             await getServices().errorService.logError(
               error,
-              { operation: 'Unblock User', botId, userId: userId.toString() },
-              'low'
+              { operation: "Unblock User", botId, userId: userId.toString() },
+              "low",
             );
             return { userId, success: false, error };
           }
@@ -189,7 +189,7 @@ async function clearBlocklist(botId: string): Promise<void> {
   }
 
   console.log(
-    `Blocklist cleared for bot ${botId}: ${successCount} unblocked, ${failureCount} failed`
+    `Blocklist cleared for bot ${botId}: ${successCount} unblocked, ${failureCount} failed`,
   );
 }
 
@@ -203,8 +203,8 @@ function startFriendCleanupInterval(): void {
     } catch (error) {
       await getServices().errorService.logError(
         error,
-        { operation: 'Friend Cleanup Interval' },
-        'critical'
+        { operation: "Friend Cleanup Interval" },
+        "critical",
       );
     }
   }, SOCIALS_CONFIG.intervals.friendCleanup);
@@ -217,10 +217,10 @@ function startFriendCleanupInterval(): void {
 async function checkBotInLobby(owner: Bot): Promise<void> {
   if (!owner.placeId) {
     await getServices().errorService.logError(
-      new Error('Bot has no placeId configured'),
-      { operation: 'Lobby Check', botId: owner.id },
-      'medium',
-      false
+      new Error("Bot has no placeId configured"),
+      { operation: "Lobby Check", botId: owner.id },
+      "medium",
+      false,
     );
     return;
   }
@@ -231,18 +231,18 @@ async function checkBotInLobby(owner: Bot): Promise<void> {
       const isBotInLobby = await getServices().httpService.isBotInLobby(
         owner.placeId!,
         owner.id,
-        cookie.cookie
+        cookie.cookie,
       );
 
       if (!isBotInLobby) {
         await getServices().errorService.logError(
-          new Error('Bot not found in lobby'),
-          { operation: 'Lobby Check', botId: owner.id, placeId: owner.placeId },
-          'high'
+          new Error("Bot not found in lobby"),
+          { operation: "Lobby Check", botId: owner.id, placeId: owner.placeId },
+          "high",
         );
 
         await getServices().notificationService.sendAlertNotification(
-          `Lobby Check: Bot ${owner.id} NOT found in the lobby for game ${owner.placeId}! Initiating reconnect or requires check.`
+          `Lobby Check: Bot ${owner.id} NOT found in the lobby for game ${owner.placeId}! Initiating reconnect or requires check.`,
         );
 
         // Import BotManager here to avoid circular dependency
@@ -250,14 +250,14 @@ async function checkBotInLobby(owner: Bot): Promise<void> {
       }
 
       return true;
-    }
+    },
   );
 
   if (!result) {
     await getServices().errorService.logError(
-      new Error('Error fetching lobby status after trying multiple cookies'),
-      { operation: 'Lobby Check', botId: owner.id },
-      'high'
+      new Error("Error fetching lobby status after trying multiple cookies"),
+      { operation: "Lobby Check", botId: owner.id },
+      "high",
     );
   }
 }
@@ -273,7 +273,7 @@ function startLobbyStatusPolling(): void {
         await checkBotInLobby(owner);
       }
     } catch (error) {
-      console.error('Error in lobby status polling:', error);
+      console.error("Error in lobby status polling:", error);
     }
   }, SOCIALS_CONFIG.intervals.lobbyStatusPoll);
 }
@@ -292,9 +292,9 @@ async function sendFriendRequest(botId: string, targetUserId: string): Promise<b
 
   if (!result) {
     await getServices().errorService.logError(
-      new Error('Failed to send friend request after trying multiple cookies'),
-      { operation: 'Send Friend Request', botId, targetUserId },
-      'medium'
+      new Error("Failed to send friend request after trying multiple cookies"),
+      { operation: "Send Friend Request", botId, targetUserId },
+      "medium",
     );
   }
 
@@ -315,37 +315,37 @@ async function getAssetThumbnails(assetIds: number[]): Promise<string[]> {
  * This should be called after BotManager is fully initialized
  */
 function initializeSocials(): void {
-  console.log('Starting socials initialization...');
+  console.log("Starting socials initialization...");
 
   // Ensure services are initialized
   serviceFactory.initializeServices();
-  console.log('Services initialized');
+  console.log("Services initialized");
 
   // Ensure BotManager is ready before proceeding
   try {
     BotManager.getInstance();
-    console.log('BotManager is ready');
+    console.log("BotManager is ready");
   } catch (error) {
-    console.error('BotManager not ready, cannot initialize socials:', error);
+    console.error("BotManager not ready, cannot initialize socials:", error);
     return;
   }
 
-  console.log('Getting lobby owners...');
+  console.log("Getting lobby owners...");
   getLobbyOwners(true)
     .then(async (lobbyOwners) => {
       console.log(`Found ${lobbyOwners.length} lobby owners`);
       const ownerIds = lobbyOwners.map((bot) => bot.id);
-      console.log('Owner IDs:', ownerIds);
+      console.log("Owner IDs:", ownerIds);
 
       getServices().friendRequestManager.setupAllListeners(ownerIds);
       getServices().friendRequestManager.startRefreshInterval(() =>
-        getLobbyOwners().then((owners) => owners.map((o) => o.id))
+        getLobbyOwners().then((owners) => owners.map((o) => o.id)),
       );
 
       startFriendCleanupInterval();
       cleanFriends();
       startLobbyStatusPolling();
-      console.log('Starting blocklist clearing...');
+      console.log("Starting blocklist clearing...");
       const TEN_MINUTES = 1000 * 60 * 10;
       for (const ownerId of ownerIds) {
         try {
@@ -358,8 +358,8 @@ function initializeSocials(): void {
               console.error(`Error in periodic blocklist clearing for bot ${ownerId}:`, error);
               await getServices().errorService.logError(
                 error,
-                { operation: 'Periodic Blocklist Clearing', botId: ownerId },
-                'medium'
+                { operation: "Periodic Blocklist Clearing", botId: ownerId },
+                "medium",
               );
             }
           }, TEN_MINUTES);
@@ -367,20 +367,20 @@ function initializeSocials(): void {
           console.error(`Error clearing blocklist for bot ${ownerId}:`, error);
           await getServices().errorService.logError(
             error,
-            { operation: 'Initial Blocklist Clearing', botId: ownerId },
-            'medium'
+            { operation: "Initial Blocklist Clearing", botId: ownerId },
+            "medium",
           );
           // Continue with other bots even if one fails
         }
       }
-      console.log('Blocklist clearing setup complete');
+      console.log("Blocklist clearing setup complete");
     })
     .catch((error) => {
-      console.error('Error in socials initialization:', error);
+      console.error("Error in socials initialization:", error);
       getServices().errorService.logError(
         error,
-        { operation: 'Socials Module Initialization' },
-        'critical'
+        { operation: "Socials Module Initialization" },
+        "critical",
       );
     });
 }

@@ -1,4 +1,9 @@
-import { ANTI_CENSORSHIP_VARIATIONS, MESSAGE_TEMPLATES, MESSAGE_TYPES, MessageType } from '../../constants/messaging.constants.js';
+import {
+  ANTI_CENSORSHIP_VARIATIONS,
+  MESSAGE_TEMPLATES,
+  MESSAGE_TYPES,
+  MessageType,
+} from "../../constants/messaging.constants.js";
 
 /**
  * Messaging Service - Handles message decision logic and anti-censorship variations
@@ -68,14 +73,14 @@ export class MessagingService {
     if (extraData) {
       // For messages with extraData, replace placeholders in correct order
       // Split by %s and join with values
-      const parts = message.split('%s');
+      const parts = message.split("%s");
       if (parts.length >= 3) {
         message = parts[0] + playerName + parts[1] + extraData + parts[2];
       } else if (parts.length === 2) {
         message = parts[0] + playerName + parts[1];
       }
     } else {
-      message = message.replace('%s', playerName);
+      message = message.replace("%s", playerName);
     }
 
     return message;

@@ -1,4 +1,4 @@
-import { TaskManager, TradeTimeoutTask } from '../tasks/index.js';
+import { TaskManager, TradeTimeoutTask } from "../tasks/index.js";
 
 /**
  * Trade Timeout Service
@@ -83,7 +83,7 @@ export class TradeTimeoutService {
   cancelUserTimeouts(userId: string): number {
     return this.taskManager.cancelTasksMatching((taskId) => {
       // Check if this is a trade timeout task
-      if (!taskId.startsWith('trade-timeout-')) {
+      if (!taskId.startsWith("trade-timeout-")) {
         return false;
       }
 
@@ -101,9 +101,9 @@ export class TradeTimeoutService {
     const activeTasks = this.taskManager.getActiveTasks();
 
     return activeTasks
-      .filter((task) => task.taskId.startsWith('trade-timeout-'))
+      .filter((task) => task.taskId.startsWith("trade-timeout-"))
       .map((task) => ({
-        botTradeId: Number(task.taskId.replace('trade-timeout-', '')),
+        botTradeId: Number(task.taskId.replace("trade-timeout-", "")),
         status: task.status,
       }));
   }
@@ -114,7 +114,7 @@ export class TradeTimeoutService {
   shutdown(): void {
     // Cancel all active timeout tasks
     const cancelled = this.taskManager.cancelTasksMatching((taskId) =>
-      taskId.startsWith('trade-timeout-')
+      taskId.startsWith("trade-timeout-"),
     );
 
     console.log(`Trade timeout service shutdown: cancelled ${cancelled} timeout tasks`);

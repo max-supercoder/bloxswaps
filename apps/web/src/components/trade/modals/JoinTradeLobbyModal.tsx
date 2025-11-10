@@ -1,4 +1,4 @@
-import { BotTradeStatus } from '@bloxswaps/database';
+import { BotTradeStatus } from "@bloxswaps/database";
 import {
   addToast,
   Avatar,
@@ -7,26 +7,26 @@ import {
   Popover,
   PopoverContent,
   PopoverTrigger,
-} from '@heroui/react';
-import ModalContainer from '@web/src/components/ui/modals/ModalContainer';
-import { useIsMobile } from '@web/src/hooks/useDeviceType';
-import { useCancelTrade } from '@web/src/hooks/useTrade';
-import { useProductsStore } from '@web/src/stores/products';
-import { useTradeStore } from '@web/src/stores/trade';
-import { getItemCardStylings } from '@web/src/utils/itemStyles';
-import { ArrowRight, Link2Icon, UserPlus } from 'lucide-react';
-import { useTranslations } from 'next-intl';
-import Image from 'next/image';
-import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { IoChevronDown, IoChevronUp } from 'react-icons/io5';
-import CoinIcon from '../../ui/icons/CoinIcon';
+} from "@heroui/react";
+import ModalContainer from "@web/src/components/ui/modals/ModalContainer";
+import { useIsMobile } from "@web/src/hooks/useDeviceType";
+import { useCancelTrade } from "@web/src/hooks/useTrade";
+import { useProductsStore } from "@web/src/stores/products";
+import { useTradeStore } from "@web/src/stores/trade";
+import { getItemCardStylings } from "@web/src/utils/itemStyles";
+import { ArrowRight, Link2Icon, UserPlus } from "lucide-react";
+import { useTranslations } from "next-intl";
+import Image from "next/image";
+import { memo, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { IoChevronDown, IoChevronUp } from "react-icons/io5";
+import CoinIcon from "../../ui/icons/CoinIcon";
 interface IStartTradeModal {
   isDrawerOpened: boolean;
   onOpenChange: () => void;
   onClose: () => void;
 }
 
-type TradeRoleLiteral = 'USER' | 'APP';
+type TradeRoleLiteral = "USER" | "APP";
 
 interface TradeItemWithMeta {
   id: number | string;
@@ -52,11 +52,11 @@ const ChooseLobby = ({ onClose }: { onClose: () => void }) => {
 
   const steps = useMemo(
     () => [...(activeTrade?.botTrades ?? [])].sort((a, b) => a.executionOrder - b.executionOrder),
-    [activeTrade]
+    [activeTrade],
   );
 
   const current = currentStep?.executionOrder;
-  const initialExpandedOrder = typeof current === 'number' ? current : null;
+  const initialExpandedOrder = typeof current === "number" ? current : null;
 
   const [expandedOrder, setExpandedOrder] = useState<number | null>(() => initialExpandedOrder);
   const hasInitialised = useRef(false);
@@ -67,7 +67,7 @@ const ChooseLobby = ({ onClose }: { onClose: () => void }) => {
   }, [initialExpandedOrder, tradeId]);
 
   useEffect(() => {
-    if (typeof current === 'number') {
+    if (typeof current === "number") {
       setExpandedOrder(current);
       hasInitialised.current = true;
       return;
@@ -97,7 +97,7 @@ const ChooseLobby = ({ onClose }: { onClose: () => void }) => {
         ? `roblox://experiences/start?placeId=142823291&linkCode=${linkCode}`
         : `https://www.roblox.com/games/142823291/Murder-Mystery-2?privateServerLinkCode=${linkCode}#!/game-instances`;
     },
-    [isMobile]
+    [isMobile],
   );
 
   const getProfileUrl = useCallback(
@@ -105,19 +105,19 @@ const ChooseLobby = ({ onClose }: { onClose: () => void }) => {
       isMobile
         ? `roblox://navigation/profile_card?userId=${botId}`
         : `https://www.roblox.com/users/${botId}/profile`,
-    [isMobile]
+    [isMobile],
   );
 
   const getItemDetails = useCallback(
     (itemDetailsId: string) => {
       return allItems.find((i) => i.id === itemDetailsId);
     },
-    [allItems]
+    [allItems],
   );
 
-  const fallbackName = t('PAGES.TRADE.VIEW_TRADE.UNNAMED_ITEM');
-  const noItemsText = t('PAGES.TRADE.VIEW_TRADE.NO_ITEMS_SELECTED');
-  const qtyLabel = t('PAGES.TRADE.VIEW_TRADE.QTY');
+  const fallbackName = t("PAGES.TRADE.VIEW_TRADE.UNNAMED_ITEM");
+  const noItemsText = t("PAGES.TRADE.VIEW_TRADE.NO_ITEMS_SELECTED");
+  const qtyLabel = t("PAGES.TRADE.VIEW_TRADE.QTY");
 
   const decoratedSteps = useMemo(
     () =>
@@ -133,7 +133,7 @@ const ChooseLobby = ({ onClose }: { onClose: () => void }) => {
           return {
             id: item.id,
             quantity,
-            tradeRole: (item.tradeRole as TradeRoleLiteral) ?? 'USER',
+            tradeRole: (item.tradeRole as TradeRoleLiteral) ?? "USER",
             displayName: details?.displayName || fallbackName,
             image: details?.image ?? null,
             rarity: details?.rarity ?? null,
@@ -144,16 +144,16 @@ const ChooseLobby = ({ onClose }: { onClose: () => void }) => {
         });
 
         const giveItems = itemsWithDetails
-          .filter((item) => item.tradeRole === 'USER')
+          .filter((item) => item.tradeRole === "USER")
           .sort((a, b) => b.buyPrice - a.buyPrice);
         const receiveItems = itemsWithDetails
-          .filter((item) => item.tradeRole === 'APP')
+          .filter((item) => item.tradeRole === "APP")
           .sort((a, b) => b.sellPrice - a.sellPrice);
 
         const giveValue = giveItems.reduce((acc, item) => acc + item.buyPrice * item.quantity, 0);
         const receiveValue = receiveItems.reduce(
           (acc, item) => acc + item.sellPrice * item.quantity,
-          0
+          0,
         );
 
         return {
@@ -166,7 +166,7 @@ const ChooseLobby = ({ onClose }: { onClose: () => void }) => {
           receiveValue,
         };
       }),
-    [fallbackName, getItemDetails, getJoinUrl, getProfileUrl, steps]
+    [fallbackName, getItemDetails, getJoinUrl, getProfileUrl, steps],
   );
 
   return (
@@ -187,14 +187,14 @@ const ChooseLobby = ({ onClose }: { onClose: () => void }) => {
           <div
             key={`${step.executionOrder}-${step.bot.id}`}
             className={cn(
-              'w-full rounded-xl border bg-[#161A26]/80 backdrop-blur-sm transition-colors',
+              "w-full rounded-xl border bg-[#161A26]/80 backdrop-blur-sm transition-colors",
               isActive
-                ? 'border-[#EA384D]/40 shadow-lg shadow-[#EA384D]/10'
+                ? "border-[#EA384D]/40 shadow-lg shadow-[#EA384D]/10"
                 : isCompleted
-                  ? 'border-emerald-500/40'
+                  ? "border-emerald-500/40"
                   : isFailed
-                    ? 'border-[#EA384D]/40'
-                    : 'border-[#323951]/40'
+                    ? "border-[#EA384D]/40"
+                    : "border-[#323951]/40",
             )}
           >
             <button
@@ -203,14 +203,14 @@ const ChooseLobby = ({ onClose }: { onClose: () => void }) => {
               type="button"
               onClick={() =>
                 setExpandedOrder((prev) =>
-                  prev === step.executionOrder ? null : step.executionOrder
+                  prev === step.executionOrder ? null : step.executionOrder,
                 )
               }
             >
               <Avatar
                 alt={step.bot.name}
                 className="h-9 w-9 shrink-0 object-cover"
-                src={step.bot.image || ''}
+                src={step.bot.image || ""}
               />
               <div className="flex min-w-0 flex-col">
                 <span className="truncate text-sm font-semibold text-white">{step.bot.name}</span>
@@ -219,17 +219,17 @@ const ChooseLobby = ({ onClose }: { onClose: () => void }) => {
               <div className="ml-auto flex items-center gap-2">
                 <span
                   className={cn(
-                    'text-[11px] font-medium uppercase tracking-wide',
+                    "text-[11px] font-medium uppercase tracking-wide",
                     isActive
-                      ? 'text-[#EA384D]'
+                      ? "text-[#EA384D]"
                       : isCompleted
-                        ? 'text-emerald-400'
+                        ? "text-emerald-400"
                         : isFailed
-                          ? 'text-[#EA384D]'
-                          : 'text-white/50'
+                          ? "text-[#EA384D]"
+                          : "text-white/50",
                   )}
                 >
-                  {isActive ? 'ACTIVE' : formatTradeStatus(step.status)}
+                  {isActive ? "ACTIVE" : formatTradeStatus(step.status)}
                 </span>
                 {isExpanded ? (
                   <IoChevronUp className="text-white/70" size={18} />
@@ -240,22 +240,22 @@ const ChooseLobby = ({ onClose }: { onClose: () => void }) => {
             </button>
 
             <div
-              className={cn('space-y-3 bg-[#0C0E15]/60 px-4 py-3', isExpanded ? 'hidden' : 'block')}
+              className={cn("space-y-3 bg-[#0C0E15]/60 px-4 py-3", isExpanded ? "hidden" : "block")}
             >
               <TradeSummaryRow
                 accentClass="text-emerald-500"
-                badge={t('COMMON.ITEM', { count: totalGiveCount })}
+                badge={t("COMMON.ITEM", { count: totalGiveCount })}
                 emptyLabel={noItemsText}
                 items={step.giveItems}
-                label={t('PAGES.TRADE.COMMON.YOU_PROVIDE').toUpperCase()}
+                label={t("PAGES.TRADE.COMMON.YOU_PROVIDE").toUpperCase()}
                 totalValue={step.giveValue}
               />
               <TradeSummaryRow
                 accentClass="text-[#EA384D]"
-                badge={t('COMMON.ITEM', { count: totalReceiveCount })}
+                badge={t("COMMON.ITEM", { count: totalReceiveCount })}
                 emptyLabel={noItemsText}
                 items={step.receiveItems}
-                label={t('PAGES.TRADE.COMMON.YOU_RECEIVE').toUpperCase()}
+                label={t("PAGES.TRADE.COMMON.YOU_RECEIVE").toUpperCase()}
                 totalValue={step.receiveValue}
               />
             </div>
@@ -266,7 +266,7 @@ const ChooseLobby = ({ onClose }: { onClose: () => void }) => {
                   emptyLabel={noItemsText}
                   items={step.giveItems}
                   qtyLabel={qtyLabel}
-                  title={t('PAGES.TRADE.COMMON.YOU_PROVIDE').toUpperCase()}
+                  title={t("PAGES.TRADE.COMMON.YOU_PROVIDE").toUpperCase()}
                   type="give"
                   unnamedLabel={fallbackName}
                 />
@@ -274,7 +274,7 @@ const ChooseLobby = ({ onClose }: { onClose: () => void }) => {
                   emptyLabel={noItemsText}
                   items={step.receiveItems}
                   qtyLabel={qtyLabel}
-                  title={t('PAGES.TRADE.COMMON.YOU_RECEIVE').toUpperCase()}
+                  title={t("PAGES.TRADE.COMMON.YOU_RECEIVE").toUpperCase()}
                   type="receive"
                   unnamedLabel={fallbackName}
                 />
@@ -286,16 +286,16 @@ const ChooseLobby = ({ onClose }: { onClose: () => void }) => {
                 <Button
                   aria-label="Join Private Lobby"
                   className={cn(
-                    'bg-btn-grad',
-                    'flex h-10 w-fit items-center justify-center gap-2 rounded-md px-[18px] font-semibold shadow'
+                    "bg-btn-grad",
+                    "flex h-10 w-fit items-center justify-center gap-2 rounded-md px-[18px] font-semibold shadow",
                   )}
                   disabled={isJoinDisabled}
                   onPress={() => {
-                    if (step.joinUrl) window.open(step.joinUrl, '_blank');
+                    if (step.joinUrl) window.open(step.joinUrl, "_blank");
                     onClose();
                   }}
                 >
-                  <span className={cn('text-white', 'flex items-center gap-2 text-[13px]')}>
+                  <span className={cn("text-white", "flex items-center gap-2 text-[13px]")}>
                     <Link2Icon className="text-current" size={16} />
                     <span>Join Lobby</span>
                   </span>
@@ -304,21 +304,21 @@ const ChooseLobby = ({ onClose }: { onClose: () => void }) => {
                   aria-label="Add Bot"
                   className={cn(
                     !isAddDisabled
-                      ? 'border border-white'
-                      : 'border border-zinc-500 cursor-not-allowed',
-                    'flex h-10 w-fit items-center justify-center gap-2 rounded-md px-[18px] font-semibold shadow'
+                      ? "border border-white"
+                      : "border border-zinc-500 cursor-not-allowed",
+                    "flex h-10 w-fit items-center justify-center gap-2 rounded-md px-[18px] font-semibold shadow",
                   )}
                   disabled={isAddDisabled}
                   variant="bordered"
                   onPress={() => {
-                    if (step.addUrl) window.open(step.addUrl, '_blank');
+                    if (step.addUrl) window.open(step.addUrl, "_blank");
                     onClose();
                   }}
                 >
                   <span
                     className={cn(
-                      !isAddDisabled ? 'text-white' : 'text-white/70',
-                      'flex items-center gap-2 text-[13px]'
+                      !isAddDisabled ? "text-white" : "text-white/70",
+                      "flex items-center gap-2 text-[13px]",
                     )}
                   >
                     <UserPlus className="text-current" size={16} />
@@ -357,7 +357,7 @@ function TradeSummaryRow({
   return (
     <div className="flex flex-col gap-2">
       <div className="flex items-center text-xs uppercase">
-        <span className={cn('font-semibold', accentClass)}>{label}</span>
+        <span className={cn("font-semibold", accentClass)}>{label}</span>
         <span className="ml-2 rounded-full bg-[#0C0E15]/70 px-1.5 py-0.5 text-[10px] text-white/60">
           {badge}
         </span>
@@ -390,7 +390,7 @@ function TradeSummaryRow({
 interface TradeDetailSectionProps {
   title: string;
   items: TradeItemWithMeta[];
-  type: 'give' | 'receive';
+  type: "give" | "receive";
   emptyLabel: string;
   qtyLabel: string;
   unnamedLabel: string;
@@ -411,8 +411,8 @@ function TradeDetailSection({
       <div className="flex items-center justify-between border-b border-[#323951]/40 px-3 py-2">
         <span
           className={cn(
-            'text-xs font-semibold uppercase tracking-wider',
-            type === 'give' ? 'text-emerald-500' : 'text-[#EA384D]'
+            "text-xs font-semibold uppercase tracking-wider",
+            type === "give" ? "text-emerald-500" : "text-[#EA384D]",
           )}
         >
           {title}
@@ -439,16 +439,16 @@ function TradeDetailSection({
 
 interface TradeDetailRowProps {
   item: TradeItemWithMeta;
-  type: 'give' | 'receive';
+  type: "give" | "receive";
   qtyLabel: string;
   unnamedLabel: string;
 }
 
 function TradeDetailRow({ item, type, qtyLabel, unnamedLabel }: TradeDetailRowProps) {
-  const rarityKey = (item.chroma ? 'CHROMA' : (item.rarity ?? 'COMMON')) as ItemStyleKey;
+  const rarityKey = (item.chroma ? "CHROMA" : (item.rarity ?? "COMMON")) as ItemStyleKey;
   const { typeColor } = getItemCardStylings(rarityKey);
-  const rarityLabel = item.chroma ? 'CHROMA' : item.rarity;
-  const value = type === 'give' ? item.buyPrice * item.quantity : item.sellPrice * item.quantity;
+  const rarityLabel = item.chroma ? "CHROMA" : item.rarity;
+  const value = type === "give" ? item.buyPrice * item.quantity : item.sellPrice * item.quantity;
 
   return (
     <div className="flex items-center gap-3 rounded-lg border border-[#323951]/40 bg-[#1A1D26]/80 px-2 py-2">
@@ -479,7 +479,7 @@ function TradeDetailRow({ item, type, qtyLabel, unnamedLabel }: TradeDetailRowPr
           {item.displayName || unnamedLabel}
         </p>
         <div className="flex items-center gap-2 text-[11px] text-white/50">
-          {rarityLabel && <span className={cn('font-semibold', typeColor)}>{rarityLabel}</span>}
+          {rarityLabel && <span className={cn("font-semibold", typeColor)}>{rarityLabel}</span>}
           {item.quantity > 1 && (
             <span>
               {qtyLabel}: {item.quantity}
@@ -490,8 +490,8 @@ function TradeDetailRow({ item, type, qtyLabel, unnamedLabel }: TradeDetailRowPr
 
       <div
         className={cn(
-          'flex items-center gap-1 text-xs font-semibold',
-          type === 'give' ? 'text-emerald-500' : 'text-[#EA384D]'
+          "flex items-center gap-1 text-xs font-semibold",
+          type === "give" ? "text-emerald-500" : "text-[#EA384D]",
         )}
       >
         <CoinIcon />
@@ -502,7 +502,7 @@ function TradeDetailRow({ item, type, qtyLabel, unnamedLabel }: TradeDetailRowPr
 }
 
 function LobbyItemPreview({ item }: { item: TradeItemWithMeta }) {
-  const rarityKey = (item.chroma ? 'CHROMA' : (item.rarity ?? 'COMMON')) as ItemStyleKey;
+  const rarityKey = (item.chroma ? "CHROMA" : (item.rarity ?? "COMMON")) as ItemStyleKey;
   const { typeColor } = getItemCardStylings(rarityKey);
 
   return (
@@ -531,13 +531,13 @@ function LobbyItemPreview({ item }: { item: TradeItemWithMeta }) {
 }
 
 function formatTradeStatus(status?: string | null) {
-  if (!status) return 'PENDING';
-  return status.replace(/_/g, ' ').toUpperCase();
+  if (!status) return "PENDING";
+  return status.replace(/_/g, " ").toUpperCase();
 }
 
 function formatNumber(value: number) {
-  if (!Number.isFinite(value)) return '0';
-  return new Intl.NumberFormat('en-US', { maximumFractionDigits: 2 }).format(value);
+  if (!Number.isFinite(value)) return "0";
+  return new Intl.NumberFormat("en-US", { maximumFractionDigits: 2 }).format(value);
 }
 
 const CancelTradePopOver = function CancelTradePopOver({
@@ -557,15 +557,15 @@ const CancelTradePopOver = function CancelTradePopOver({
           className="bg-btn-grad border-[#fa4257] border-1 text-white font-semibold"
           isLoading={isCancelTradeLoading}
         >
-          {t('COMMON.CANCEL_TRADE')}
+          {t("COMMON.CANCEL_TRADE")}
         </Button>
       </PopoverTrigger>
       <PopoverContent className="px-4 py-2 flex flex-col gap-2">
         <p className="text-white font-semibold">
-          {t('PAGES.TRADE.CANCEL.CONFIRM_CANCELLATION.TITLE')}
+          {t("PAGES.TRADE.CANCEL.CONFIRM_CANCELLATION.TITLE")}
         </p>
         <p className="text-white/70 text-sm font-normal">
-          {t('PAGES.TRADE.CANCEL.CONFIRM_CANCELLATION.DESCRIPTION')}
+          {t("PAGES.TRADE.CANCEL.CONFIRM_CANCELLATION.DESCRIPTION")}
         </p>
         <div className="flex justify-end gap-2">
           <Button
@@ -577,7 +577,7 @@ const CancelTradePopOver = function CancelTradePopOver({
               setIsOpen(false);
             }}
           >
-            {t('COMMON.CONFIRM')}
+            {t("COMMON.CONFIRM")}
           </Button>
         </div>
       </PopoverContent>
@@ -620,13 +620,13 @@ const JoinTradeLobbyModal = function JoinTradeLobbyModal({
       clearActiveTrade();
     },
     (error) => {
-      console.log('cancel trade error', error);
+      console.log("cancel trade error", error);
       addToast({
-        title: t('PAGES.TRADE.CANCEL.ERROR.TITLE'),
-        description: t('PAGES.TRADE.CANCEL.ERROR.GENERIC.DESCRIPTION'),
-        color: 'danger',
+        title: t("PAGES.TRADE.CANCEL.ERROR.TITLE"),
+        description: t("PAGES.TRADE.CANCEL.ERROR.GENERIC.DESCRIPTION"),
+        color: "danger",
       });
-    }
+    },
   );
 
   const handleCancelTrade = useCallback(() => {
@@ -647,10 +647,10 @@ const JoinTradeLobbyModal = function JoinTradeLobbyModal({
         <div className="w-full grid justify-center items-start grid-cols-[1fr_22px] gap-4 min-[786px]:gap-16">
           <div className="flex-col justify-start items-start gap-3 flex">
             <p className="text-white text-lg font-bold ">
-              {t('PAGES.TRADE.JOIN_TRADE_LOBBY.TITLE')}
+              {t("PAGES.TRADE.JOIN_TRADE_LOBBY.TITLE")}
             </p>
             <p className="text-white/70 text-sm font-normal ">
-              {t('PAGES.TRADE.JOIN_TRADE_LOBBY.DESCRIPTION')}
+              {t("PAGES.TRADE.JOIN_TRADE_LOBBY.DESCRIPTION")}
             </p>
           </div>
           <Button

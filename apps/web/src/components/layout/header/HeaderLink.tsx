@@ -1,11 +1,11 @@
-'use client';
+"use client";
 
-import { cn } from '@heroui/react';
-import { NavigationItem } from '@web/data/Navigation';
-import { Link } from '@web/src/i18n/navigation';
-import { useLocaleStore } from '@web/src/stores/locale';
-import { useLocale } from 'next-intl';
-import { useEffect } from 'react';
+import { cn } from "@heroui/react";
+import { NavigationItem } from "@web/data/Navigation";
+import { Link } from "@web/src/i18n/navigation";
+import { useLocaleStore } from "@web/src/stores/locale";
+import { useLocale } from "next-intl";
+import { useEffect } from "react";
 
 interface Props {
   item: NavigationItem;
@@ -26,13 +26,13 @@ const HeaderLink = function HeaderLink({ item, onDrawerClose }: Props) {
     }
   }, [locale, setPreferredLocale, isEnglishOnlyRoute]);
 
-  if (item.kind === 'action') {
+  if (item.kind === "action") {
     return (
       <button
         className={cn(
-          'cursor-pointer group inline-flex items-center justify-center gap-3 w-full',
-          'relative h-16 px-5 transition-all duration-300 flex items-center overflow-hidden',
-          item.isActive ? 'bg-linear-to-t from-transparent via-accent/3 to-transparent' : ''
+          "cursor-pointer group inline-flex items-center justify-center gap-3 w-full",
+          "relative h-16 px-5 transition-all duration-300 flex items-center overflow-hidden",
+          item.isActive ? "bg-linear-to-t from-transparent via-accent/3 to-transparent" : "",
         )}
         onClick={() => {
           if (item.onClick) {
@@ -46,8 +46,8 @@ const HeaderLink = function HeaderLink({ item, onDrawerClose }: Props) {
         <div className="relative">
           <div
             className={cn(
-              'transition-all duration-300 h-[16px] w-[16px] relative z-10',
-              item.isActive ? 'text-accent! scale-110' : 'text-white! group-hover:text-accent!'
+              "transition-all duration-300 h-[16px] w-[16px] relative z-10",
+              item.isActive ? "text-accent! scale-110" : "text-white! group-hover:text-accent!",
             )}
           >
             {item.icon}
@@ -56,19 +56,19 @@ const HeaderLink = function HeaderLink({ item, onDrawerClose }: Props) {
           {/* Fancy glow effect */}
           <div
             className={cn(
-              'absolute -inset-1 rounded-full opacity-0 blur-md bg-accent/20',
-              'transition-all duration-500 ease-in-out',
-              item.isActive ? 'opacity-100 animate-pulse' : 'group-hover:opacity-40'
+              "absolute -inset-1 rounded-full opacity-0 blur-md bg-accent/20",
+              "transition-all duration-500 ease-in-out",
+              item.isActive ? "opacity-100 animate-pulse" : "group-hover:opacity-40",
             )}
           />
         </div>
 
         <p
           className={cn(
-            'text-sm font-medium tracking-wide transition-all duration-300 whitespace-nowrap relative z-10',
+            "text-sm font-medium tracking-wide transition-all duration-300 whitespace-nowrap relative z-10",
             item.isActive
-              ? 'text-accent font-bold scale-105'
-              : 'text-white/90 group-hover:text-accent/90'
+              ? "text-accent font-bold scale-105"
+              : "text-white/90 group-hover:text-accent/90",
           )}
         >
           {item.name}
@@ -87,18 +87,18 @@ const HeaderLink = function HeaderLink({ item, onDrawerClose }: Props) {
     );
   }
 
-  if (item.kind === 'link') {
+  if (item.kind === "link") {
     // For normal navigation links using Next.js Link but with localized routing
     return (
       <Link
         className={cn(
-          'group inline-flex items-center justify-start min-[456px]:justify-center gap-3 w-full',
-          'relative h-16 px-5 transition-all duration-300 flex items-center overflow-hidden',
-          item.isActive ? 'bg-linear-to-t from-transparent via-accent/3 to-transparent' : ''
+          "group inline-flex items-center justify-start min-[456px]:justify-center gap-3 w-full",
+          "relative h-16 px-5 transition-all duration-300 flex items-center overflow-hidden",
+          item.isActive ? "bg-linear-to-t from-transparent via-accent/3 to-transparent" : "",
         )}
         href={item.path}
         // only prefetch the trade page for quicker navigation
-        prefetch={item.path === '/trade'}
+        prefetch={item.path === "/trade"}
         onClick={() => {
           if (onDrawerClose) {
             onDrawerClose();
@@ -108,8 +108,8 @@ const HeaderLink = function HeaderLink({ item, onDrawerClose }: Props) {
         <div className="relative">
           <div
             className={cn(
-              'transition-all duration-300 h-[16px] w-[16px] relative z-10',
-              item.isActive ? 'text-accent! scale-110' : 'text-white! group-hover:text-accent!'
+              "transition-all duration-300 h-[16px] w-[16px] relative z-10",
+              item.isActive ? "text-accent! scale-110" : "text-white! group-hover:text-accent!",
             )}
           >
             {item.icon}
@@ -118,19 +118,19 @@ const HeaderLink = function HeaderLink({ item, onDrawerClose }: Props) {
           {/* Fancy glow effect */}
           <div
             className={cn(
-              'absolute -inset-1 rounded-full opacity-0 blur-md bg-accent/20',
-              'transition-all duration-500 ease-in-out',
-              item.isActive ? 'opacity-100 animate-pulse' : 'group-hover:opacity-40'
+              "absolute -inset-1 rounded-full opacity-0 blur-md bg-accent/20",
+              "transition-all duration-500 ease-in-out",
+              item.isActive ? "opacity-100 animate-pulse" : "group-hover:opacity-40",
             )}
           />
         </div>
 
         <p
           className={cn(
-            'text-sm font-medium tracking-wide transition-all duration-300 whitespace-nowrap relative z-10',
+            "text-sm font-medium tracking-wide transition-all duration-300 whitespace-nowrap relative z-10",
             item.isActive
-              ? 'text-accent font-bold scale-105'
-              : 'text-white/90 group-hover:text-accent/90'
+              ? "text-accent font-bold scale-105"
+              : "text-white/90 group-hover:text-accent/90",
           )}
         >
           {item.name}
@@ -150,6 +150,6 @@ const HeaderLink = function HeaderLink({ item, onDrawerClose }: Props) {
   }
 };
 
-HeaderLink.displayName = 'HeaderLink';
+HeaderLink.displayName = "HeaderLink";
 
 export default HeaderLink;

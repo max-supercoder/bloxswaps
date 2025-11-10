@@ -1,5 +1,5 @@
-import { Button, Divider } from '@heroui/react';
-import { CheckCircle2Icon, LucideIcon } from 'lucide-react';
+import { Button, Divider } from "@heroui/react";
+import { CheckCircle2Icon, LucideIcon } from "lucide-react";
 
 export default function SortModalItem({
   title,
@@ -18,7 +18,7 @@ export default function SortModalItem({
     <div className="w-full">
       <Button
         className={`w-full gap-1.5 flex justify-between rounded-none items-center p-4 ${
-          isSelected ? 'bg-zinc-800' : ''
+          isSelected ? "bg-zinc-800" : ""
         }`}
         onPress={onPress}
       >

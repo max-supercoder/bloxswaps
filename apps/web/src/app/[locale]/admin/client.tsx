@@ -1,23 +1,23 @@
-'use client';
+"use client";
 
-import { useRouter } from '@web/src/i18n/navigation';
-import { useEffect } from 'react';
+import { useRouter } from "@web/src/i18n/navigation";
+import { useEffect } from "react";
 
-import AdminContent from '@web/src/components/admin/content/AdminContent';
-import { AdminErrorBoundary } from '@web/src/components/admin/error/AdminErrorBoundary';
-import AdminHeader from '@web/src/components/admin/layout/AdminHeader';
+import AdminContent from "@web/src/components/admin/content/AdminContent";
+import { AdminErrorBoundary } from "@web/src/components/admin/error/AdminErrorBoundary";
+import AdminHeader from "@web/src/components/admin/layout/AdminHeader";
 import AdminLayout, {
   AdminContentWrapper,
   AdminSection,
-} from '@web/src/components/admin/layout/AdminLayout';
-import { AdminProvider, useAdminContext } from '@web/src/components/admin/providers/AdminProvider';
+} from "@web/src/components/admin/layout/AdminLayout";
+import { AdminProvider, useAdminContext } from "@web/src/components/admin/providers/AdminProvider";
 
-import { DEFAULT_VALUES, MAIN_NAVIGATION_ITEMS } from '@web/src/components/admin/constants';
-import { MainTab } from '@web/src/components/admin/types';
-import { useAuthStore } from '@web/src/stores/auth';
+import { DEFAULT_VALUES, MAIN_NAVIGATION_ITEMS } from "@web/src/components/admin/constants";
+import { MainTab } from "@web/src/components/admin/types";
+import { useAuthStore } from "@web/src/stores/auth";
 
 // Re-export type for backward compatibility
-export type { TradeWithItemDetails } from '@web/src/lib/api/admin';
+export type { TradeWithItemDetails } from "@web/src/lib/api/admin";
 
 /**
  * Admin Client Component
@@ -31,11 +31,11 @@ export default function AdminClient() {
 
   // Authentication guard with proper hydration handling
   useEffect(() => {
-    if (typeof window === 'undefined') return;
+    if (typeof window === "undefined") return;
 
     const checkAuth = () => {
-      if (!isAuthenticated || !user?.roles.includes('ADMIN')) {
-        router.push('/trade');
+      if (!isAuthenticated || !user?.roles.includes("ADMIN")) {
+        router.push("/trade");
       }
     };
 
@@ -45,7 +45,7 @@ export default function AdminClient() {
   }, [isAuthenticated, user, router]);
 
   // Don't render admin interface if not authenticated
-  if (!isAuthenticated || !user?.roles.includes('ADMIN')) {
+  if (!isAuthenticated || !user?.roles.includes("ADMIN")) {
     return null;
   }
 

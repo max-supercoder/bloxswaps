@@ -1,30 +1,30 @@
-import { Href } from '@web/data/Navigation';
-import { env } from '@web/env.mjs';
-import { Locale } from '@web/src/i18n/request';
-import { Metadata } from 'next';
+import { Href } from "@web/data/Navigation";
+import { env } from "@web/env.mjs";
+import { Locale } from "@web/src/i18n/request";
+import { Metadata } from "next";
 
 const defaultSEO: Metadata = {
-  metadataBase: new URL(env.NEXT_PUBLIC_SITE_DOMAIN ?? 'http://localhost:3000'),
+  metadataBase: new URL(env.NEXT_PUBLIC_SITE_DOMAIN ?? "http://localhost:3000"),
   title: env.NEXT_PUBLIC_SITE_NAME,
   description: env.NEXT_PUBLIC_SITE_DESCRIPTION,
   openGraph: {
-    type: 'website',
+    type: "website",
     url: env.NEXT_PUBLIC_SITE_DOMAIN,
     title: env.NEXT_PUBLIC_SITE_TITLE,
     siteName: env.NEXT_PUBLIC_SITE_NAME,
     description: env.NEXT_PUBLIC_SITE_DESCRIPTION,
-    locale: 'en_US',
+    locale: "en_US",
     images: [
       {
-        url: '/images/og.jpg',
-        alt: 'bloxswaps Logo',
+        url: "/images/og.jpg",
+        alt: "bloxswaps Logo",
       },
     ],
   },
   twitter: {
     creator: process.env.NEXT_PUBLIC_SITE_TWITTER,
     site: process.env.NEXT_PUBLIC_SITE_DOMAIN,
-    card: 'summary_large_image',
+    card: "summary_large_image",
   },
   // themeColor: '#2e40db'
 };
@@ -36,24 +36,24 @@ export interface BreadcrumbItemSchema {
 
 export function generateBreadcrumbListSchema(
   items: BreadcrumbItemSchema[],
-  locale: Locale
+  locale: Locale,
 ): object {
   const siteUrl = env.NEXT_PUBLIC_SITE_DOMAIN
     ? `https://${env.NEXT_PUBLIC_SITE_DOMAIN}`
-    : 'http://localhost:3000';
+    : "http://localhost:3000";
 
-  const localePrefix = locale === 'en' || !locale ? '' : `/${locale}`;
+  const localePrefix = locale === "en" || !locale ? "" : `/${locale}`;
 
   return {
-    '@context': 'https://schema.org',
-    '@type': 'BreadcrumbList',
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
     itemListElement: items.map((item, index) => {
-      const itemHref = item.href.toString().startsWith('/') ? item.href : `/${item.href}`;
+      const itemHref = item.href.toString().startsWith("/") ? item.href : `/${item.href}`;
 
-      const path = itemHref === '/' ? localePrefix || '/' : `${localePrefix}${itemHref}`;
+      const path = itemHref === "/" ? localePrefix || "/" : `${localePrefix}${itemHref}`;
 
       return {
-        '@type': 'ListItem',
+        "@type": "ListItem",
         position: index + 1,
         name: item.label,
         item: `${siteUrl}${path}`,
@@ -72,19 +72,19 @@ export function generateBreadcrumbListSchema(
 export function generateHreflangAlternates(
   pathname: string,
   locales: string[],
-  defaultLocale = 'en'
+  defaultLocale = "en",
 ): Record<string, string> {
-  const baseUrl = env.NEXT_PUBLIC_SITE_DOMAIN?.startsWith('http')
+  const baseUrl = env.NEXT_PUBLIC_SITE_DOMAIN?.startsWith("http")
     ? env.NEXT_PUBLIC_SITE_DOMAIN
-    : `https://${env.NEXT_PUBLIC_SITE_DOMAIN || 'localhost:3000'}`;
+    : `https://${env.NEXT_PUBLIC_SITE_DOMAIN || "localhost:3000"}`;
 
-  const cleanBaseUrl = baseUrl.replace(/\/$/, ''); // Remove trailing slash
-  const cleanPathname = pathname === '/' ? '' : pathname;
+  const cleanBaseUrl = baseUrl.replace(/\/$/, ""); // Remove trailing slash
+  const cleanPathname = pathname === "/" ? "" : pathname;
 
   const alternates: Record<string, string> = {};
 
   for (const locale of locales) {
-    const localePrefix = locale === defaultLocale ? '' : `/${locale}`;
+    const localePrefix = locale === defaultLocale ? "" : `/${locale}`;
     alternates[locale] = `${cleanBaseUrl}${localePrefix}${cleanPathname}`;
   }
 
@@ -101,15 +101,15 @@ export function generateHreflangAlternates(
 export function generateCanonicalUrl(
   pathname: string,
   locale: string,
-  defaultLocale = 'en'
+  defaultLocale = "en",
 ): string {
-  const baseUrl = env.NEXT_PUBLIC_SITE_DOMAIN?.startsWith('http')
+  const baseUrl = env.NEXT_PUBLIC_SITE_DOMAIN?.startsWith("http")
     ? env.NEXT_PUBLIC_SITE_DOMAIN
-    : `https://${env.NEXT_PUBLIC_SITE_DOMAIN || 'localhost:3000'}`;
+    : `https://${env.NEXT_PUBLIC_SITE_DOMAIN || "localhost:3000"}`;
 
-  const cleanBaseUrl = baseUrl.replace(/\/$/, ''); // Remove trailing slash
-  const cleanPathname = pathname === '/' ? '' : pathname;
-  const localePrefix = locale === defaultLocale ? '' : `/${locale}`;
+  const cleanBaseUrl = baseUrl.replace(/\/$/, ""); // Remove trailing slash
+  const cleanPathname = pathname === "/" ? "" : pathname;
+  const localePrefix = locale === defaultLocale ? "" : `/${locale}`;
 
   return `${cleanBaseUrl}${localePrefix}${cleanPathname}`;
 }
@@ -136,7 +136,7 @@ export default function generateSEO(props: Metadata = {}): Metadata {
   };
 
   // Disable indexing for development environments
-  if (process.env.NEXT_PUBLIC_API_HOST?.includes('dev')) {
+  if (process.env.NEXT_PUBLIC_API_HOST?.includes("dev")) {
     seo.robots = {
       index: false,
       follow: false,

@@ -1,17 +1,17 @@
-import { useCallback, useEffect, useRef } from 'react';
-import { getItems } from '../app/actions';
-import { apiService } from '../lib/api';
-import { useCartStore } from '../stores/cart';
-import { useInventoryStore } from '../stores/inventory';
-import { useProductsStore } from '../stores/products';
-import { useTradeStore } from '../stores/trade';
-import { useFetchUserInventory } from './useInventory';
-import { useUserBalance } from './useUserBalance';
+import { useCallback, useEffect, useRef } from "react";
+import { getItems } from "../app/actions";
+import { apiService } from "../lib/api";
+import { useCartStore } from "../stores/cart";
+import { useInventoryStore } from "../stores/inventory";
+import { useProductsStore } from "../stores/products";
+import { useTradeStore } from "../stores/trade";
+import { useFetchUserInventory } from "./useInventory";
+import { useUserBalance } from "./useUserBalance";
 
-import { BotTradeStatus, TradeStatus } from '@bloxswaps/database';
-import { addToast } from '@heroui/react';
+import { BotTradeStatus, TradeStatus } from "@bloxswaps/database";
+import { addToast } from "@heroui/react";
 // Helper type for cleaner toast messages
-type ToastType = 'success' | 'foreground' | 'danger' | 'warning';
+type ToastType = "success" | "foreground" | "danger" | "warning";
 
 export const useTradePolling = () => {
   const pollingIntervalRef = useRef<NodeJS.Timeout | null>(null);
@@ -52,18 +52,18 @@ export const useTradePolling = () => {
       if (userInventoryResponse.data) {
         setUserInventory(userInventoryResponse.data);
       } else {
-        console.warn('No data received from user inventory refetch.');
+        console.warn("No data received from user inventory refetch.");
       }
 
       setAllItems(siteInventoryResponse);
       // Optimization: Filter only once
       setAllReceiveItems(
         siteInventoryResponse.filter(
-          (item) => item.availableQuantity > 0 && item.currentPrices.sellPrice
-        )
+          (item) => item.availableQuantity > 0 && item.currentPrices.sellPrice,
+        ),
       );
     } catch (error) {
-      console.error('Failed to update inventories:', error);
+      console.error("Failed to update inventories:", error);
     }
   }, [fetchUserInventory, setUserInventory, setAllItems, setAllReceiveItems]);
 
@@ -94,17 +94,17 @@ export const useTradePolling = () => {
         await updateInventories();
 
         // Only update balance on successful completion
-        if (type === 'success') {
+        if (type === "success") {
           await updateUserBalance();
         }
 
         // console.log('Inventories and balance updated after trade end.'); // Uncomment for debugging
       } catch (error) {
-        console.error('Error during post-trade updates:', error);
+        console.error("Error during post-trade updates:", error);
         addToast({
-          title: 'Update Error',
-          description: 'Failed to update inventory or balance after trade.',
-          color: 'danger',
+          title: "Update Error",
+          description: "Failed to update inventory or balance after trade.",
+          color: "danger",
         });
       }
     },
@@ -116,7 +116,7 @@ export const useTradePolling = () => {
       setCurrentStep,
       updateInventories,
       updateUserBalance, // Ensure this dependency is included
-    ]
+    ],
   );
 
   // Function to poll trade status - memoized
@@ -139,7 +139,7 @@ export const useTradePolling = () => {
       setActiveTrade(tradeData);
 
       const sortedBotTrades = [...(tradeData.botTrades ?? [])].sort(
-        (a, b) => a.executionOrder - b.executionOrder
+        (a, b) => a.executionOrder - b.executionOrder,
       );
 
       const activeBotTrade =
@@ -150,19 +150,19 @@ export const useTradePolling = () => {
       switch (tradeData.status) {
         case TradeStatus.COMPLETED:
           return await handleTradeEnd(
-            'Trade completed',
-            'Your trade has completed successfully',
-            'success'
+            "Trade completed",
+            "Your trade has completed successfully",
+            "success",
           );
         case TradeStatus.CANCELLED:
           return await handleTradeEnd(
-            'Trade cancelled',
-            'Your trade has been cancelled',
-            'foreground'
+            "Trade cancelled",
+            "Your trade has been cancelled",
+            "foreground",
           );
         case TradeStatus.PARTIALLY_COMPLETED:
         case TradeStatus.TIMED_OUT:
-          return await handleTradeEnd('Trade timed out', 'Your trade has timed out', 'foreground');
+          return await handleTradeEnd("Trade timed out", "Your trade has timed out", "foreground");
         default:
           break;
       }
@@ -188,7 +188,7 @@ export const useTradePolling = () => {
       return;
     }
 
-    const isMobile = typeof window !== 'undefined' && window.innerWidth < 768;
+    const isMobile = typeof window !== "undefined" && window.innerWidth < 768;
     const pollingInterval = isMobile ? 15000 : 5000;
 
     const tick = () => {

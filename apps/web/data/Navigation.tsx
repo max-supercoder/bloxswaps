@@ -1,9 +1,9 @@
-import FAQIcon from '@web/src/components/ui/icons/FaqIcon';
-import TradeIcon from '@web/src/components/ui/icons/TradeIcon';
-import { Link } from '@web/src/i18n/navigation';
-import { Coins, Sparkles } from 'lucide-react';
-import { ComponentProps } from 'react';
-export type Href = ComponentProps<typeof Link>['href'];
+import FAQIcon from "@web/src/components/ui/icons/FaqIcon";
+import TradeIcon from "@web/src/components/ui/icons/TradeIcon";
+import { Link } from "@web/src/i18n/navigation";
+import { Coins, Sparkles } from "lucide-react";
+import { ComponentProps } from "react";
+export type Href = ComponentProps<typeof Link>["href"];
 
 type BaseItem = {
   name: string;
@@ -13,12 +13,12 @@ type BaseItem = {
 };
 
 export type NavLinkItem = BaseItem & {
-  kind: 'link';
+  kind: "link";
   path: Href;
 };
 
 export type NavActionItem = BaseItem & {
-  kind: 'action';
+  kind: "action";
   onClick: () => void;
 };
 
@@ -28,41 +28,41 @@ export const Header = (
   path: string,
   onCodeModalOpen: () => void,
   hasAppliedCode: boolean,
-  t: (key: string) => string
+  t: (key: string) => string,
 ) => {
   const isPathActive = (segment: string) => path.includes(segment);
 
   const navItems: NavigationItem[] = [
     {
-      kind: 'link',
-      name: t('COMMON.TRADE'),
-      path: '/trade',
+      kind: "link",
+      name: t("COMMON.TRADE"),
+      path: "/trade",
       icon: <TradeIcon />,
-      isActive: isPathActive('trade'),
+      isActive: isPathActive("trade"),
       perms: 0,
     },
     {
-      kind: 'link',
-      name: t('NAV.FAQ'),
-      path: '/faq',
+      kind: "link",
+      name: t("NAV.FAQ"),
+      path: "/faq",
       icon: <FAQIcon />,
-      isActive: isPathActive('faq'),
+      isActive: isPathActive("faq"),
       perms: 0,
     },
     {
-      kind: 'link',
-      name: t('PAGES.VALUE_SHEET.TITLE'),
-      path: '/values',
+      kind: "link",
+      name: t("PAGES.VALUE_SHEET.TITLE"),
+      path: "/values",
       icon: <Coins className="h-4 w-4" />,
-      isActive: isPathActive('values'),
+      isActive: isPathActive("values"),
       perms: 0,
     },
   ];
 
   if (!hasAppliedCode) {
     navItems.push({
-      kind: 'action',
-      name: t('NAV.FREE_GODLY'),
+      kind: "action",
+      name: t("NAV.FREE_GODLY"),
       onClick: onCodeModalOpen,
       icon: <Sparkles className="h-4 w-4" />,
       isActive: false,

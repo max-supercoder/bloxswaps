@@ -1,18 +1,18 @@
-'use client';
+"use client";
 
-import { HeroUIProvider, ToastProvider } from '@heroui/react';
-import { hydrate, QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import type { AuthUser } from '@web/src/@types/auth';
-import AuthHydrator from '@web/src/components/auth/AuthHydrator';
-import { ReactScanInit } from '@web/src/components/core/ReactScanInit';
-import { GoogleAnalytics } from 'nextjs-google-analytics';
+import { HeroUIProvider, ToastProvider } from "@heroui/react";
+import { hydrate, QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import type { AuthUser } from "@web/src/@types/auth";
+import AuthHydrator from "@web/src/components/auth/AuthHydrator";
+import { ReactScanInit } from "@web/src/components/core/ReactScanInit";
+import { GoogleAnalytics } from "nextjs-google-analytics";
 
-import MicrosoftClarity from '@web/src/components/analytics/Clarity';
-import LoginModal from '@web/src/components/ui/modals/LoginModal';
-import { Locale } from '@web/src/i18n/request';
-import { useAuthStore } from '@web/src/stores/auth';
-import { AbstractIntlMessages, NextIntlClientProvider } from 'next-intl';
-import { useEffect, useMemo, useState } from 'react';
+import MicrosoftClarity from "@web/src/components/analytics/Clarity";
+import LoginModal from "@web/src/components/ui/modals/LoginModal";
+import { Locale } from "@web/src/i18n/request";
+import { useAuthStore } from "@web/src/stores/auth";
+import { AbstractIntlMessages, NextIntlClientProvider } from "next-intl";
+import { useEffect, useMemo, useState } from "react";
 
 export interface ProvidersProps {
   children: React.ReactNode;
@@ -36,21 +36,21 @@ export default function Providers({ children, locale, messages, user }: Provider
           },
         },
       }),
-    []
+    [],
   );
 
   useEffect(() => {
     const checkMobile = () => setIsMobile(window.innerWidth < 768);
     checkMobile();
 
-    window.addEventListener('resize', checkMobile);
-    return () => window.removeEventListener('resize', checkMobile);
+    window.addEventListener("resize", checkMobile);
+    return () => window.removeEventListener("resize", checkMobile);
   }, []);
 
   useEffect(() => {
     hydrate(queryClient, {
       onSuccess: () => {
-        console.log('hydrated');
+        console.log("hydrated");
       },
     });
   }, [queryClient]);
@@ -70,7 +70,7 @@ export default function Providers({ children, locale, messages, user }: Provider
           messages={messages}
           timeZone={Intl.DateTimeFormat().resolvedOptions().timeZone}
         >
-          <HeroUIProvider reducedMotion={isMobile ? 'always' : 'user'}>
+          <HeroUIProvider reducedMotion={isMobile ? "always" : "user"}>
             {/* Hydrate auth store from server session */}
             <AuthHydrator user={user ?? null} />
             <ToastProvider
@@ -79,8 +79,8 @@ export default function Providers({ children, locale, messages, user }: Provider
               toastProps={{
                 classNames: {
                   closeButton:
-                    'opacity-100 absolute right-4 top-1/2 -translate-y-1/2 !pointer-events-auto',
-                  content: 'pr-2',
+                    "opacity-100 absolute right-4 top-1/2 -translate-y-1/2 !pointer-events-auto",
+                  content: "pr-2",
                 },
                 closeIcon: (
                   <svg

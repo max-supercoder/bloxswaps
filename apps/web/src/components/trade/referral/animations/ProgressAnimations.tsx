@@ -1,7 +1,7 @@
-'use client';
+"use client";
 
-import CoinPng from '@web/public/images/coin.png';
-import { useCallback, useEffect, useRef } from 'react';
+import CoinPng from "@web/public/images/coin.png";
+import { useCallback, useEffect, useRef } from "react";
 
 interface Particle {
   x: number;
@@ -13,7 +13,7 @@ interface Particle {
   scale: number;
   rotation: number;
   rotationSpeed: number;
-  type: 'coin' | 'spark' | 'text';
+  type: "coin" | "spark" | "text";
   text?: string;
   color?: string;
 }
@@ -27,7 +27,7 @@ export const useProgressAnimations = () => {
   const particlesRef = useRef<Particle[]>([]);
   const coinImageRef = useRef<HTMLImageElement | undefined>(undefined);
   const startTimeRef = useRef<number>(0);
-  const animationTypeRef = useRef<'progress' | 'checkpoint' | 'finale' | null>(null);
+  const animationTypeRef = useRef<"progress" | "checkpoint" | "finale" | null>(null);
   const animationDataRef = useRef<any>(null);
   const staggerTimeoutRefs = useRef<NodeJS.Timeout[]>([]);
 
@@ -58,7 +58,7 @@ export const useProgressAnimations = () => {
           scale: 0.3 + Math.random() * 0.2,
           rotation: 0,
           rotationSpeed: (Math.random() - 0.5) * 0.1,
-          type: 'coin',
+          type: "coin",
         });
       }
 
@@ -73,14 +73,14 @@ export const useProgressAnimations = () => {
         scale: 1,
         rotation: 0,
         rotationSpeed: 0,
-        type: 'text',
+        type: "text",
         text: `+${amount}`,
-        color: '#FFD700',
+        color: "#FFD700",
       });
 
       return particles;
     },
-    []
+    [],
   );
 
   const createCheckpointParticles = useCallback(
@@ -103,7 +103,7 @@ export const useProgressAnimations = () => {
           scale: 0.2 + Math.random() * 0.3,
           rotation: 0,
           rotationSpeed: (Math.random() - 0.5) * 0.2,
-          type: 'coin',
+          type: "coin",
         });
       }
 
@@ -121,7 +121,7 @@ export const useProgressAnimations = () => {
           scale: 0.5 + Math.random() * 0.5,
           rotation: 0,
           rotationSpeed: 0,
-          type: 'spark',
+          type: "spark",
           color: `hsl(${45 + Math.random() * 30}, 100%, ${60 + Math.random() * 30}%)`,
         });
       }
@@ -137,14 +137,14 @@ export const useProgressAnimations = () => {
         scale: 1.2,
         rotation: 0,
         rotationSpeed: 0,
-        type: 'text',
+        type: "text",
         text: `${checkpoint} Goal!`,
-        color: '#FFD700',
+        color: "#FFD700",
       });
 
       return particles;
     },
-    []
+    [],
   );
 
   const createFinaleParticles = useCallback(
@@ -167,7 +167,7 @@ export const useProgressAnimations = () => {
             scale: 0.3 + Math.random() * 0.4,
             rotation: 0,
             rotationSpeed: (Math.random() - 0.5) * 0.3,
-            type: 'coin',
+            type: "coin",
           });
         }
 
@@ -185,7 +185,7 @@ export const useProgressAnimations = () => {
             scale: 0.6 + Math.random() * 0.8,
             rotation: 0,
             rotationSpeed: 0,
-            type: 'spark',
+            type: "spark",
             color: `hsl(${45 + Math.random() * 30}, 100%, ${70 + Math.random() * 30}%)`,
           });
         }
@@ -202,14 +202,14 @@ export const useProgressAnimations = () => {
         scale: 2,
         rotation: 0,
         rotationSpeed: 0,
-        type: 'text',
-        text: 'ALL GOALS COMPLETE!',
-        color: '#FFD700',
+        type: "text",
+        text: "ALL GOALS COMPLETE!",
+        color: "#FFD700",
       });
 
       return particles;
     },
-    []
+    [],
   );
 
   const updateParticles = useCallback((deltaTime: number) => {
@@ -221,7 +221,7 @@ export const useProgressAnimations = () => {
       particle.y += particle.vy;
 
       // Apply gravity to coins
-      if (particle.type === 'coin') {
+      if (particle.type === "coin") {
         particle.vy += 0.02;
       }
 
@@ -230,7 +230,7 @@ export const useProgressAnimations = () => {
 
       // Update scale based on life
       const lifeRatio = particle.life / particle.maxLife;
-      if (particle.type === 'text') {
+      if (particle.type === "text") {
         // Text scaling animation
         if (lifeRatio < 0.2) {
           particle.scale = 1.2 + (lifeRatio / 0.2) * 0.3; // Scale up
@@ -249,7 +249,7 @@ export const useProgressAnimations = () => {
     particlesRef.current.forEach((particle) => {
       const lifeRatio = particle.life / particle.maxLife;
       const alpha =
-        particle.type === 'text'
+        particle.type === "text"
           ? lifeRatio < 0.8
             ? 1
             : 1 - (lifeRatio - 0.8) / 0.2
@@ -261,23 +261,23 @@ export const useProgressAnimations = () => {
       ctx.rotate(particle.rotation);
       ctx.scale(particle.scale, particle.scale);
 
-      if (particle.type === 'coin' && coinImageRef.current) {
+      if (particle.type === "coin" && coinImageRef.current) {
         const size = 24;
         ctx.drawImage(coinImageRef.current, -size / 2, -size / 2, size, size);
-      } else if (particle.type === 'spark') {
-        ctx.fillStyle = particle.color || '#FFD700';
+      } else if (particle.type === "spark") {
+        ctx.fillStyle = particle.color || "#FFD700";
         ctx.beginPath();
         ctx.arc(0, 0, 3, 0, Math.PI * 2);
         ctx.fill();
-      } else if (particle.type === 'text' && particle.text) {
-        ctx.fillStyle = particle.color || '#FFD700';
-        ctx.font = 'bold 16px var(--font-rubik), Rubik, sans-serif';
-        ctx.textAlign = 'center';
-        ctx.textBaseline = 'middle';
+      } else if (particle.type === "text" && particle.text) {
+        ctx.fillStyle = particle.color || "#FFD700";
+        ctx.font = "bold 16px var(--font-rubik), Rubik, sans-serif";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
         ctx.fillText(particle.text, 0, 0);
 
         // Add glow effect
-        ctx.shadowColor = particle.color || '#FFD700';
+        ctx.shadowColor = particle.color || "#FFD700";
         ctx.shadowBlur = 10;
         ctx.fillText(particle.text, 0, 0);
       }
@@ -295,7 +295,7 @@ export const useProgressAnimations = () => {
       const canvas = canvasRef.current;
       if (!canvas) return;
 
-      const ctx = canvas.getContext('2d');
+      const ctx = canvas.getContext("2d");
       if (!ctx) return;
 
       // Clear canvas
@@ -312,7 +312,7 @@ export const useProgressAnimations = () => {
         animationTypeRef.current = null;
       }
     },
-    [updateParticles, renderParticles]
+    [updateParticles, renderParticles],
   );
 
   const triggerProgressAnimation = useCallback(
@@ -330,7 +330,7 @@ export const useProgressAnimations = () => {
           };
         }
 
-        animationTypeRef.current = 'progress';
+        animationTypeRef.current = "progress";
         animationDataRef.current = { amount, position };
         particlesRef.current = createProgressParticles(amount, canvas, position);
         startTimeRef.current = 0;
@@ -340,11 +340,11 @@ export const useProgressAnimations = () => {
         }
         animationRef.current = requestAnimationFrame(animate);
       } catch (error) {
-        console.error('Progress animation failed:', error);
+        console.error("Progress animation failed:", error);
         // Graceful degradation - animation fails silently
       }
     },
-    [createProgressParticles, animate]
+    [createProgressParticles, animate],
   );
 
   const triggerCheckpointAnimation = useCallback(
@@ -367,18 +367,18 @@ export const useProgressAnimations = () => {
           cancelAnimationFrame(animationRef.current);
         }
 
-        animationTypeRef.current = 'checkpoint';
+        animationTypeRef.current = "checkpoint";
         animationDataRef.current = { checkpoint, position };
         particlesRef.current = createCheckpointParticles(checkpoint, canvas, position);
         startTimeRef.current = 0;
 
         animationRef.current = requestAnimationFrame(animate);
       } catch (error) {
-        console.error('Checkpoint animation failed:', error);
+        console.error("Checkpoint animation failed:", error);
         // Graceful degradation - animation fails silently
       }
     },
-    [createCheckpointParticles, animate]
+    [createCheckpointParticles, animate],
   );
 
   const triggerFinaleAnimation = useCallback(
@@ -403,7 +403,7 @@ export const useProgressAnimations = () => {
         }));
 
         // Start staggered finale effect
-        animationTypeRef.current = 'finale';
+        animationTypeRef.current = "finale";
         animationDataRef.current = { positions };
 
         // Create initial particles (will be added to by staggered effects)
@@ -416,7 +416,7 @@ export const useProgressAnimations = () => {
             const checkpointParticles = createCheckpointParticles(
               [100, 500, 1000][index] || 1000,
               canvas,
-              pos
+              pos,
             );
             particlesRef.current.push(...checkpointParticles);
 
@@ -435,16 +435,16 @@ export const useProgressAnimations = () => {
             const finaleParticles = createFinaleParticles(canvas, positions);
             particlesRef.current.push(...finaleParticles);
           },
-          positions.length * 150 + 500
+          positions.length * 150 + 500,
         );
 
         staggerTimeoutRefs.current.push(finaleTimeout);
       } catch (error) {
-        console.error('Finale animation failed:', error);
+        console.error("Finale animation failed:", error);
         // Graceful degradation - animation fails silently
       }
     },
-    [createCheckpointParticles, createFinaleParticles, animate]
+    [createCheckpointParticles, createFinaleParticles, animate],
   );
 
   // Cleanup on unmount
@@ -470,7 +470,7 @@ interface ProgressAnimationCanvasProps {
 }
 
 export const ProgressAnimationCanvas: React.FC<ProgressAnimationCanvasProps> = ({
-  className = '',
+  className = "",
 }) => {
   const { canvasRef } = useProgressAnimations();
   const containerRef = useRef<HTMLDivElement>(null);
@@ -488,13 +488,13 @@ export const ProgressAnimationCanvas: React.FC<ProgressAnimationCanvasProps> = (
     };
 
     resizeCanvas();
-    window.addEventListener('resize', resizeCanvas);
-    return () => window.removeEventListener('resize', resizeCanvas);
+    window.addEventListener("resize", resizeCanvas);
+    return () => window.removeEventListener("resize", resizeCanvas);
   }, [canvasRef]);
 
   return (
     <div ref={containerRef} className={`absolute inset-0 pointer-events-none ${className}`}>
-      <canvas ref={canvasRef} className="w-full h-full" style={{ imageRendering: 'auto' }} />
+      <canvas ref={canvasRef} className="w-full h-full" style={{ imageRendering: "auto" }} />
     </div>
   );
 };

@@ -1,29 +1,29 @@
-'use client';
+"use client";
 
-import { FAQCategories } from '@web/src/components/faq/FAQCategories';
-import { FAQFeatured } from '@web/src/components/faq/FAQFeatured';
-import { FAQHero } from '@web/src/components/faq/FAQHero';
-import { useState } from 'react';
+import { FAQCategories } from "@web/src/components/faq/FAQCategories";
+import { FAQFeatured } from "@web/src/components/faq/FAQFeatured";
+import { FAQHero } from "@web/src/components/faq/FAQHero";
+import { useState } from "react";
 
 interface FAQQuestionSchemaItem {
-  '@type': 'Question';
+  "@type": "Question";
   name: string;
   acceptedAnswer: {
-    '@type': 'Answer';
+    "@type": "Answer";
     text: string;
   };
 }
 
 interface FAQPageClientProps {
   faqSchema: {
-    '@context': string;
-    '@type': string;
+    "@context": string;
+    "@type": string;
     mainEntity: FAQQuestionSchemaItem[];
   } | null;
 }
 
 export default function FAQPageClient({ faqSchema }: FAQPageClientProps) {
-  const [searchTerm, setSearchTerm] = useState('');
+  const [searchTerm, setSearchTerm] = useState("");
 
   return (
     <main className="bg-primary min-h-screen pb-16 px-0 md:px-4 lg:px-8 relative">

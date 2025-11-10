@@ -1,14 +1,14 @@
-'use client';
+"use client";
 
-import { cn, Divider } from '@heroui/react';
-import { Header as NavigationData, NavigationItem } from '@web/data/Navigation';
-import HeaderLink from '@web/src/components/layout/header/HeaderLink';
-import { usePathname } from '@web/src/i18n/navigation';
-import { useAuthStore } from '@web/src/stores/auth';
-import { useReferralStore } from '@web/src/stores/referral';
-import { motion } from 'framer-motion';
-import { useTranslations } from 'next-intl';
-import React, { useCallback, useMemo } from 'react';
+import { cn, Divider } from "@heroui/react";
+import { Header as NavigationData, NavigationItem } from "@web/data/Navigation";
+import HeaderLink from "@web/src/components/layout/header/HeaderLink";
+import { usePathname } from "@web/src/i18n/navigation";
+import { useAuthStore } from "@web/src/stores/auth";
+import { useReferralStore } from "@web/src/stores/referral";
+import { motion } from "framer-motion";
+import { useTranslations } from "next-intl";
+import React, { useCallback, useMemo } from "react";
 
 interface Props {
   hasAppliedCode: boolean;
@@ -31,23 +31,23 @@ export default function Navigation({ hasAppliedCode, onDrawerClose }: Props) {
 
   const baseNavigationItems = useMemo(
     () => NavigationData(pathname, freeGodlyOnClick, hasAppliedCode, t),
-    [pathname, freeGodlyOnClick, hasAppliedCode, t]
+    [pathname, freeGodlyOnClick, hasAppliedCode, t],
   );
 
   return (
     <div className="flex flex-col h-full w-full items-start gap-1 xl:gap-3 text-sm font-medium leading-5 tracking-wider text-white lg:flex-row lg:items-center">
       {baseNavigationItems.map((item: NavigationItem, index: number) => (
         <React.Fragment
-          key={`Fragment-${index}-${item.kind}-${item.kind === 'link' ? item.path : ''}`}
+          key={`Fragment-${index}-${item.kind}-${item.kind === "link" ? item.path : ""}`}
         >
           <motion.div
-            key={`Link-${index}-${item.kind}-${item.kind === 'link' ? item.path : ''}`}
+            key={`Link-${index}-${item.kind}-${item.kind === "link" ? item.path : ""}`}
             animate={{ opacity: 1, x: 0 }}
             className={cn(
-              'relative h-fit',
+              "relative h-fit",
               item.icon === null
-                ? 'inline-flex md:hidden'
-                : 'flex items-start justify-start lg:justify-center lg:items-center'
+                ? "inline-flex md:hidden"
+                : "flex items-start justify-start lg:justify-center lg:items-center",
             )}
             initial={{ opacity: 0, x: -20 }}
             transition={{ duration: 0.3, delay: index * 0.1 }}
@@ -56,7 +56,7 @@ export default function Navigation({ hasAppliedCode, onDrawerClose }: Props) {
           </motion.div>
           {index !== baseNavigationItems.length - 1 && (
             <Divider
-              key={`Divider-${index}-${item.kind}-${item.kind === 'link' ? item.path : ''}`}
+              key={`Divider-${index}-${item.kind}-${item.kind === "link" ? item.path : ""}`}
               className="w-full lg:hidden"
             />
           )}

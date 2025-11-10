@@ -1,6 +1,6 @@
-import { env } from '@web/env.mjs';
-import { fetchWithRetry } from '@web/src/utils/roblox';
-import { NextRequest, NextResponse } from 'next/server';
+import { env } from "@web/env.mjs";
+import { fetchWithRetry } from "@web/src/utils/roblox";
+import { NextRequest, NextResponse } from "next/server";
 
 export interface RobloxIdentityResponse {
   username: string;
@@ -15,15 +15,15 @@ export interface RobloxIdentityResponse {
  * @returns User identity information including username, display name, user ID, and avatar URL
  */
 export async function GET(
-  request: NextRequest
+  request: NextRequest,
 ): Promise<NextResponse<RobloxIdentityResponse | { error: string }>> {
   try {
     const { searchParams } = new URL(request.url);
-    const username = searchParams.get('username');
-    const userId = searchParams.get('userId');
+    const username = searchParams.get("username");
+    const userId = searchParams.get("userId");
 
     if (!username && !userId) {
-      return NextResponse.json({ error: 'Either username or userId is required' }, { status: 400 });
+      return NextResponse.json({ error: "Either username or userId is required" }, { status: 400 });
     }
 
     let userData;
@@ -31,13 +31,13 @@ export async function GET(
     if (username) {
       // Get user data by username
       const userResponse = await fetchWithRetry(`${env.ROBLOX_PROXY_URL}/v1/usernames/users`, {
-        method: 'POST',
+        method: "POST",
         headers: {
-          'Content-Type': 'application/json',
-          Accept: 'application/json',
+          "Content-Type": "application/json",
+          Accept: "application/json",
           proxykey: env.ROBLOX_PROXY_KEY,
-          hostname: 'users.roblox.com',
-          'x-country': 'ca',
+          hostname: "users.roblox.com",
+          "x-country": "ca",
         },
         body: JSON.stringify({
           usernames: [username],
@@ -47,8 +47,8 @@ export async function GET(
 
       if (!userResponse.ok) {
         return NextResponse.json(
-          { error: 'Failed to fetch user from Roblox API' },
-          { status: userResponse.status }
+          { error: "Failed to fetch user from Roblox API" },
+          { status: userResponse.status },
         );
       }
 
@@ -59,14 +59,14 @@ export async function GET(
           {
             username,
             displayName: username,
-            userId: '',
-            avatarUrl: '',
+            userId: "",
+            avatarUrl: "",
           },
           {
             headers: {
-              'Cache-Control': 'public, s-maxage=3600, stale-while-revalidate=59',
+              "Cache-Control": "public, s-maxage=3600, stale-while-revalidate=59",
             },
-          }
+          },
         );
       }
 
@@ -75,17 +75,17 @@ export async function GET(
       // Get user data by ID
       const userResponse = await fetchWithRetry(`${env.ROBLOX_PROXY_URL}/v1/users/${userId}`, {
         headers: {
-          Accept: 'application/json',
+          Accept: "application/json",
           proxykey: env.ROBLOX_PROXY_KEY,
-          hostname: 'users.roblox.com',
-          'x-country': 'ca',
+          hostname: "users.roblox.com",
+          "x-country": "ca",
         },
       });
 
       if (!userResponse.ok) {
         return NextResponse.json(
-          { error: 'Failed to fetch user from Roblox API' },
-          { status: userResponse.status }
+          { error: "Failed to fetch user from Roblox API" },
+          { status: userResponse.status },
         );
       }
 
@@ -100,18 +100,18 @@ export async function GET(
       `${env.ROBLOX_PROXY_URL}/v1/users/avatar-headshot?userIds=${resolvedUserId}&size=150x150&format=Png&isCircular=false`,
       {
         headers: {
-          Accept: 'application/json',
+          Accept: "application/json",
           proxykey: env.ROBLOX_PROXY_KEY,
-          hostname: 'thumbnails.roblox.com',
-          'x-country': 'ca',
+          hostname: "thumbnails.roblox.com",
+          "x-country": "ca",
         },
-      }
+      },
     );
 
-    let avatarUrl = '';
+    let avatarUrl = "";
     if (avatarResponse.ok) {
       const avatarData = await avatarResponse.json();
-      avatarUrl = avatarData.data?.[0]?.imageUrl || '';
+      avatarUrl = avatarData.data?.[0]?.imageUrl || "";
     }
 
     return NextResponse.json(
@@ -123,12 +123,12 @@ export async function GET(
       },
       {
         headers: {
-          'Cache-Control': 'public, s-maxage=3600, stale-while-revalidate=59',
+          "Cache-Control": "public, s-maxage=3600, stale-while-revalidate=59",
         },
-      }
+      },
     );
   } catch (error) {
-    console.error('Error proxying Roblox identity:', error);
-    return NextResponse.json({ error: 'Internal server error' }, { status: 500 });
+    console.error("Error proxying Roblox identity:", error);
+    return NextResponse.json({ error: "Internal server error" }, { status: 500 });
   }
 }

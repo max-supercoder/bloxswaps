@@ -1,12 +1,12 @@
-import { Decimal } from 'decimal.js';
-import { create } from 'zustand';
-import { createJSONStorage, persist } from 'zustand/middleware';
-import { AuthUser } from '../@types/auth';
-import { deleteAuthCookie } from '../app/actions';
-import { apiService } from '../lib/api';
-import { api } from '../lib/api/instance';
-import { fetchRobloxAvatar } from '../utils/roblox';
-import { useInventoryStore } from './inventory';
+import { Decimal } from "decimal.js";
+import { create } from "zustand";
+import { createJSONStorage, persist } from "zustand/middleware";
+import { AuthUser } from "../@types/auth";
+import { deleteAuthCookie } from "../app/actions";
+import { apiService } from "../lib/api";
+import { api } from "../lib/api/instance";
+import { fetchRobloxAvatar } from "../utils/roblox";
+import { useInventoryStore } from "./inventory";
 
 interface AuthState {
   user: AuthUser | null;
@@ -27,7 +27,7 @@ interface AuthActions {
   verifyLogin: (username: string) => Promise<boolean>;
   logout: () => Promise<void>;
   updateBalance: () => Promise<void>;
-  setUser: (user: Omit<AuthUser, 'avatar'> | null) => void;
+  setUser: (user: Omit<AuthUser, "avatar"> | null) => void;
   clearUser: () => void;
   fetchAvatar: () => Promise<void>;
   setLoading: (isLoading: boolean) => void;
@@ -60,7 +60,7 @@ export const useAuthStore = create<AuthState & AuthActions>()(
 
       setUser: async (user) => {
         if (user) {
-          let avatarUrl = '';
+          let avatarUrl = "";
           const robloxUsername = user.robloxUsername || user.id;
 
           if (user.robloxUserId) {
@@ -100,16 +100,16 @@ export const useAuthStore = create<AuthState & AuthActions>()(
       getPassphrase: async (username: string) => {
         set({ isPassphraseLoading: true, error: null, passphrase: null });
         try {
-          const response = await api.post('/auth/passphrase', { username });
+          const response = await api.post("/auth/passphrase", { username });
           const passphraseValue = response.data.data?.passphrase || response.data.passphrase;
           if (!passphraseValue) {
-            throw new Error('No passphrase received from server');
+            throw new Error("No passphrase received from server");
           }
           set({ isPassphraseLoading: false, passphrase: passphraseValue });
           return passphraseValue;
         } catch (error: any) {
           console.error(error);
-          set({ error: error.message || 'Failed to get passphrase' });
+          set({ error: error.message || "Failed to get passphrase" });
           throw error;
         } finally {
           set({ isPassphraseLoading: false });
@@ -119,7 +119,7 @@ export const useAuthStore = create<AuthState & AuthActions>()(
       verifyLogin: async (username: string) => {
         set({ isLoading: true, error: null });
         try {
-          const response = await api.post('/auth/login', { username });
+          const response = await api.post("/auth/login", { username });
 
           const [balance, appliedCode] = await Promise.all([
             apiService.user.getBalance(),
@@ -149,7 +149,7 @@ export const useAuthStore = create<AuthState & AuthActions>()(
           }
           return true;
         } catch (error: any) {
-          set({ error: error.message || 'Login verification failed', isAuthenticated: false });
+          set({ error: error.message || "Login verification failed", isAuthenticated: false });
           throw error;
         } finally {
           set({ isLoading: false });
@@ -159,12 +159,12 @@ export const useAuthStore = create<AuthState & AuthActions>()(
       logout: async () => {
         set({ isLoading: true, error: null });
         try {
-          await api.post('/auth/logout');
+          await api.post("/auth/logout");
           useInventoryStore.getState().resetUserState();
           await deleteAuthCookie();
           get().clearUser();
         } catch (error: any) {
-          set({ error: error.response?.data?.message || 'Logout failed' });
+          set({ error: error.response?.data?.message || "Logout failed" });
         } finally {
           set({ isLoading: false });
         }
@@ -177,7 +177,7 @@ export const useAuthStore = create<AuthState & AuthActions>()(
           const balance = await apiService.user.getBalance();
           set({ user: { ...user, siteBalance: balance } });
         } catch (error) {
-          console.error('Failed to update balance', error);
+          console.error("Failed to update balance", error);
         }
       },
 
@@ -211,8 +211,8 @@ export const useAuthStore = create<AuthState & AuthActions>()(
             ...user,
             robloxUsername: identity.username || user.robloxUsername,
             robloxDisplayName: identity.displayName || user.robloxDisplayName || identity.username,
-            robloxUserId: identity.userId || user.robloxUserId || '',
-            avatar: identity.avatarUrl || user.avatar || '',
+            robloxUserId: identity.userId || user.robloxUserId || "",
+            avatar: identity.avatarUrl || user.avatar || "",
           };
           set({ user: updatedUser, isAuthenticated: true });
           return true;
@@ -224,9 +224,9 @@ export const useAuthStore = create<AuthState & AuthActions>()(
       },
     }),
     {
-      name: 'auth',
+      name: "auth",
       storage: createJSONStorage(() => sessionStorage),
       partialize: (state) => ({ user: state.user, isAuthenticated: state.isAuthenticated }),
-    }
-  )
+    },
+  ),
 );

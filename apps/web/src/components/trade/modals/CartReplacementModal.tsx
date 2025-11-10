@@ -1,14 +1,14 @@
-import { Button, Modal, ModalBody, ModalContent, ModalFooter, ModalHeader } from '@heroui/react';
-import CoinIcon from '@web/src/components/ui/icons/CoinIcon';
-import { SelectableItem, useCartStore } from '@web/src/stores/cart';
-import { useTranslations } from 'next-intl';
-import Image from 'next/image';
-import { useCallback, useEffect, useState } from 'react';
+import { Button, Modal, ModalBody, ModalContent, ModalFooter, ModalHeader } from "@heroui/react";
+import CoinIcon from "@web/src/components/ui/icons/CoinIcon";
+import { SelectableItem, useCartStore } from "@web/src/stores/cart";
+import { useTranslations } from "next-intl";
+import Image from "next/image";
+import { useCallback, useEffect, useState } from "react";
 
-type CartSide = 'send' | 'receive';
+type CartSide = "send" | "receive";
 
 const getItemPrice = (item: SelectableItem, side: CartSide): number => {
-  const price = side === 'send' ? item.currentPrices?.buyPrice : item.currentPrices?.sellPrice;
+  const price = side === "send" ? item.currentPrices?.buyPrice : item.currentPrices?.sellPrice;
   return Number(price ?? 0);
 };
 
@@ -19,10 +19,10 @@ const CartReplacementModal = () => {
   const replaceItem = useCartStore((state) => state.replaceItem);
   const closeReplacementPrompt = useCartStore((state) => state.closeReplacementPrompt);
 
-  const tCartLimit = useTranslations('PAGES.TRADE.CART_LIMIT_MODAL');
-  const tCommon = useTranslations('COMMON');
-  const tTradeCommon = useTranslations('PAGES.TRADE.COMMON');
-  const tViewTrade = useTranslations('PAGES.TRADE.VIEW_TRADE');
+  const tCartLimit = useTranslations("PAGES.TRADE.CART_LIMIT_MODAL");
+  const tCommon = useTranslations("COMMON");
+  const tTradeCommon = useTranslations("PAGES.TRADE.COMMON");
+  const tViewTrade = useTranslations("PAGES.TRADE.VIEW_TRADE");
 
   const [selectedItemId, setSelectedItemId] = useState<string | null>(null);
 
@@ -32,7 +32,7 @@ const CartReplacementModal = () => {
 
   const isOpen = !!replacementPrompt;
   const side: CartSide | null = replacementPrompt ? replacementPrompt.side : null;
-  const items = side === 'send' ? selectedSendItems : selectedReceiveItems;
+  const items = side === "send" ? selectedSendItems : selectedReceiveItems;
   const newItem = replacementPrompt?.newItem ?? null;
 
   const handleClose = useCallback(() => {
@@ -49,11 +49,11 @@ const CartReplacementModal = () => {
     return null;
   }
 
-  const sideLabel = side === 'send' ? tTradeCommon('YOUR_OFFER') : tTradeCommon('YOU_RECEIVE');
-  const description = tCartLimit('DESCRIPTION', { sideLabel });
-  const incomingLabel = tCartLimit('INCOMING_ITEM_LABEL');
-  const replacePromptLabel = tCartLimit('REPLACE_PROMPT');
-  const replaceButtonLabel = tCartLimit('REPLACE_BUTTON');
+  const sideLabel = side === "send" ? tTradeCommon("YOUR_OFFER") : tTradeCommon("YOU_RECEIVE");
+  const description = tCartLimit("DESCRIPTION", { sideLabel });
+  const incomingLabel = tCartLimit("INCOMING_ITEM_LABEL");
+  const replacePromptLabel = tCartLimit("REPLACE_PROMPT");
+  const replaceButtonLabel = tCartLimit("REPLACE_BUTTON");
 
   const renderItemPreview = (item: SelectableItem, priceSide: CartSide) => {
     const price = getItemPrice(item, priceSide);
@@ -62,7 +62,7 @@ const CartReplacementModal = () => {
         <div className="flex h-14 w-14 items-center justify-center rounded-md bg-[#141823]">
           {item.image ? (
             <Image
-              alt={item.displayName || 'Item'}
+              alt={item.displayName || "Item"}
               className="object-cover"
               height={64}
               src={item.image}
@@ -70,18 +70,18 @@ const CartReplacementModal = () => {
             />
           ) : (
             <span className="text-lg font-semibold text-white/70">
-              {item.displayName?.charAt(0) || '?'}
+              {item.displayName?.charAt(0) || "?"}
             </span>
           )}
         </div>
         <div className="min-w-0 flex-1">
           <p className="truncate text-sm font-semibold text-white">
-            {item.displayName || tViewTrade('UNNAMED_ITEM')}
+            {item.displayName || tViewTrade("UNNAMED_ITEM")}
           </p>
           <div className="mt-0.5 flex items-center gap-3 text-xs text-gray-400">
             {item.rarity && (
               <span className="uppercase tracking-wide">
-                {item.chroma ? 'CHROMA' : item.rarity}
+                {item.chroma ? "CHROMA" : item.rarity}
               </span>
             )}
             <span className="flex items-center gap-1 text-white">
@@ -108,7 +108,7 @@ const CartReplacementModal = () => {
     >
       <ModalContent className="border border-[#1E2435] bg-[#0C0E15] text-white">
         <ModalHeader className="flex flex-col items-start gap-1">
-          <p className="text-lg font-semibold">{tCartLimit('TITLE')}</p>
+          <p className="text-lg font-semibold">{tCartLimit("TITLE")}</p>
           <p className="text-xs text-gray-400">{description}</p>
         </ModalHeader>
         <ModalBody className="space-y-4">
@@ -131,8 +131,8 @@ const CartReplacementModal = () => {
                     key={item.id}
                     className={`w-full rounded-lg border p-3 text-left transition-colors ${
                       isSelected
-                        ? 'border-[#EA384D] bg-[#191F30]'
-                        : 'border-[#1E2435] bg-[#101523] hover:border-[#293147]'
+                        ? "border-[#EA384D] bg-[#191F30]"
+                        : "border-[#1E2435] bg-[#101523] hover:border-[#293147]"
                     }`}
                     type="button"
                     onClick={() => setSelectedItemId(item.id)}
@@ -153,7 +153,7 @@ const CartReplacementModal = () => {
         </ModalBody>
         <ModalFooter className="flex justify-end gap-2">
           <Button className="bg-transparent text-gray-300" variant="flat" onPress={handleClose}>
-            {tCommon('CANCEL')}
+            {tCommon("CANCEL")}
           </Button>
           <Button
             className="bg-btn-grad text-white"

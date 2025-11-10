@@ -1,8 +1,8 @@
-import { Accordion, AccordionItem, cn, Divider, Input, Slider } from '@heroui/react';
-import { useProductFiltersStore } from '@web/src/stores/productFilters';
-import { useTranslations } from 'next-intl';
-import { ChangeEvent, useCallback, useEffect, useRef, useState } from 'react';
-import AnimatedImage from '../../ui/common/AnimatedImage';
+import { Accordion, AccordionItem, cn, Divider, Input, Slider } from "@heroui/react";
+import { useProductFiltersStore } from "@web/src/stores/productFilters";
+import { useTranslations } from "next-intl";
+import { ChangeEvent, useCallback, useEffect, useRef, useState } from "react";
+import AnimatedImage from "../../ui/common/AnimatedImage";
 
 interface PriceSelectorProps {
   highestPrice: number;
@@ -22,8 +22,8 @@ export default function PriceSelector({ highestPrice, isRight = false }: PriceSe
   const storePriceFilter = useProductFiltersStore(
     useCallback(
       (state) => (isRight ? state.filters.receive.price : state.filters.send.price),
-      [isRight]
-    )
+      [isRight],
+    ),
   );
 
   // --- State Synchronization Effects ---
@@ -89,7 +89,7 @@ export default function PriceSelector({ highestPrice, isRight = false }: PriceSe
         setFilters(newFilters);
       }
     },
-    [isRight, setFilters, highestPrice]
+    [isRight, setFilters, highestPrice],
   );
 
   // --- User Input Handlers ---
@@ -113,12 +113,12 @@ export default function PriceSelector({ highestPrice, isRight = false }: PriceSe
         updateStore(finalValue);
       }, 150); // Debounce for slider
     },
-    [updateStore, highestPrice] // Depend on highestPrice for clamping
+    [updateStore, highestPrice], // Depend on highestPrice for clamping
   );
 
   // Handle input changes -> Update local state immediately, debounce store update
   const handleInputChange = useCallback(
-    (type: 'min' | 'max') => (event: ChangeEvent<HTMLInputElement>) => {
+    (type: "min" | "max") => (event: ChangeEvent<HTMLInputElement>) => {
       const inputVal = isNaN(parseFloat(event.target.value)) ? 0 : parseFloat(event.target.value);
       // Use current LOCAL state for comparison/clamping, providing defaults
       const currentMin = value[0] ?? 0;
@@ -127,7 +127,7 @@ export default function PriceSelector({ highestPrice, isRight = false }: PriceSe
       let newMin = currentMin;
       let newMax = currentMax;
 
-      if (type === 'min') {
+      if (type === "min") {
         // Clamp new min: >= 0, <= currentMax, <= highestPrice
         newMin = Math.max(0, Math.min(inputVal, currentMax, highestPrice));
       } else {
@@ -147,7 +147,7 @@ export default function PriceSelector({ highestPrice, isRight = false }: PriceSe
         updateStore(updatedValue);
       }, 300); // Longer debounce for inputs
     },
-    [value, updateStore, highestPrice]
+    [value, updateStore, highestPrice],
   );
 
   // Clean up debounce timer on unmount
@@ -161,29 +161,29 @@ export default function PriceSelector({ highestPrice, isRight = false }: PriceSe
 
   // --- Render ---
   return (
-    <Accordion className="!px-0 bg-transparent" defaultExpandedKeys={['1']}>
+    <Accordion className="!px-0 bg-transparent" defaultExpandedKeys={["1"]}>
       <AccordionItem
         key="1"
         aria-label="Price"
         className="mt-5 rounded-lg !shadow-none"
         classNames={{
-          heading: 'font-semibold text-xs leading-4',
-          trigger: '!py-0 pb-2 justify-between data-[focus-visible=true]:outline-none',
-          indicator: 'data-[open=true]:-rotate-90 transition',
-          content: 'py-0 text-foreground-foreground text-left flex flex-col gap-2.5',
-          title: 'text-white text-[14px] font-semibold ',
-          base: 'py-2.5 mt-5 w-full !bg-dark-blue-two !shadow-custom-light rounded-md px-4',
+          heading: "font-semibold text-xs leading-4",
+          trigger: "!py-0 pb-2 justify-between data-[focus-visible=true]:outline-none",
+          indicator: "data-[open=true]:-rotate-90 transition",
+          content: "py-0 text-foreground-foreground text-left flex flex-col gap-2.5",
+          title: "text-white text-[14px] font-semibold ",
+          base: "py-2.5 mt-5 w-full !bg-dark-blue-two !shadow-custom-light rounded-md px-4",
         }}
-        title={t('PAGES.TRADE.FILTERS.PRICE_SELECTOR.TITLE')}
+        title={t("PAGES.TRADE.FILTERS.PRICE_SELECTOR.TITLE")}
       >
         <div className="mt-2.5 flex gap-2 items-center w-full justify-between max-w-full">
           <Input
             classNames={{
-              base: 'bg-custom-gray rounded-md border border-grey text-white/80  h-7 shadow-md',
+              base: "bg-custom-gray rounded-md border border-grey text-white/80  h-7 shadow-md",
               input:
-                '!outline-none border-transparent !focus:border-transparent !focus:ring-0 !border-0 placeholder:text-white h-7 !px-[0.25rem] text-sm',
-              innerWrapper: 'h-full',
-              inputWrapper: 'h-full min-h-7 pl-2 pr-0',
+                "!outline-none border-transparent !focus:border-transparent !focus:ring-0 !border-0 placeholder:text-white h-7 !px-[0.25rem] text-sm",
+              innerWrapper: "h-full",
+              inputWrapper: "h-full min-h-7 pl-2 pr-0",
             }}
             id="min-input"
             max={highestPrice}
@@ -197,17 +197,17 @@ export default function PriceSelector({ highestPrice, isRight = false }: PriceSe
             step={1}
             type="number"
             value={Math.round(value[0] ?? 0).toString()}
-            onChange={handleInputChange('min')}
+            onChange={handleInputChange("min")}
           />
           <Divider className="bg-white w-full max-w-2 h-[2px]" />
           <Input
             classNames={{
-              base: 'bg-gray-900/40 rounded-md border border-slate-700 text-white/80  h-7 shadow-md',
+              base: "bg-gray-900/40 rounded-md border border-slate-700 text-white/80  h-7 shadow-md",
               input:
-                '!outline-none border-transparent !focus:border-transparent !focus:ring-0 !border-0 placeholder:text-white h-7 !px-[0.25rem] text-sm',
-              innerWrapper: 'h-full',
+                "!outline-none border-transparent !focus:border-transparent !focus:ring-0 !border-0 placeholder:text-white h-7 !px-[0.25rem] text-sm",
+              innerWrapper: "h-full",
               inputWrapper:
-                'h-full rounded-md min-h-7 pl-2 pr-0 w-full border-1 border-[#FFFFFF05] shadow-input bg-[#191D2973]',
+                "h-full rounded-md min-h-7 pl-2 pr-0 w-full border-1 border-[#FFFFFF05] shadow-input bg-[#191D2973]",
             }}
             id="max-input"
             max={highestPrice}
@@ -221,16 +221,16 @@ export default function PriceSelector({ highestPrice, isRight = false }: PriceSe
             step={1}
             type="number"
             value={Math.round(value[1] ?? 0).toString()}
-            onChange={handleInputChange('max')}
+            onChange={handleInputChange("max")}
           />
         </div>
 
         <Slider
           className="w-full transition-all"
           classNames={{
-            trackWrapper: 'w-full p-0',
-            track: 'w-full px-0 bg-deep-blue/60 h-[6px] bg-[#323951] rounded-md border-x-0',
-            filler: 'w-full bg-[#ea384d] transition-transform',
+            trackWrapper: "w-full p-0",
+            track: "w-full px-0 bg-deep-blue/60 h-[6px] bg-[#323951] rounded-md border-x-0",
+            filler: "w-full bg-[#ea384d] transition-transform",
           }}
           isDisabled={highestPrice === 0}
           maxValue={highestPrice}
@@ -246,10 +246,10 @@ export default function PriceSelector({ highestPrice, isRight = false }: PriceSe
               <div className="absolute -inset-0.5 rounded-full bg-gradient-to-r from-[#EA384D] to-[#952f3b] opacity-15" />
               <span
                 className={cn(
-                  'transition-transform shadow-xl rounded-full w-2 h-2 block group-data-[dragging=true]:scale-[1.8] relative z-10 opacity-50',
+                  "transition-transform shadow-xl rounded-full w-2 h-2 block group-data-[dragging=true]:scale-[1.8] relative z-10 opacity-50",
                   index === 0
-                    ? 'bg-gradient-to-br from-[#EA384D] to-[#952f3b] shadow-[0_0_25px_rgba(234,56,77,0.2)]'
-                    : 'bg-gradient-to-br from-[#952f3b] to-[#EA384D] shadow-[0_0_25px_rgba(234,56,77,0.2)]'
+                    ? "bg-gradient-to-br from-[#EA384D] to-[#952f3b] shadow-[0_0_25px_rgba(234,56,77,0.2)]"
+                    : "bg-gradient-to-br from-[#952f3b] to-[#EA384D] shadow-[0_0_25px_rgba(234,56,77,0.2)]",
                 )}
               />
             </div>

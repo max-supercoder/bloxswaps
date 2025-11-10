@@ -1,13 +1,13 @@
-import { Modal, ModalBody, ModalContent, ModalHeader } from '@heroui/react';
-import { useTradeCalculations } from '@web/src/hooks/useTradeCalculations';
-import { SelectableItem } from '@web/src/stores/cart';
-import { useTradeStore } from '@web/src/stores/trade';
-import { getItemCardStylings } from '@web/src/utils/itemStyles';
-import { useTranslations } from 'next-intl';
-import Image from 'next/image';
-import { useEffect, useState } from 'react';
-import { IoArrowDown, IoArrowUp, IoChevronDown, IoChevronUp, IoClose } from 'react-icons/io5';
-import CoinIcon from '../../ui/icons/CoinIcon';
+import { Modal, ModalBody, ModalContent, ModalHeader } from "@heroui/react";
+import { useTradeCalculations } from "@web/src/hooks/useTradeCalculations";
+import { SelectableItem } from "@web/src/stores/cart";
+import { useTradeStore } from "@web/src/stores/trade";
+import { getItemCardStylings } from "@web/src/utils/itemStyles";
+import { useTranslations } from "next-intl";
+import Image from "next/image";
+import { useEffect, useState } from "react";
+import { IoArrowDown, IoArrowUp, IoChevronDown, IoChevronUp, IoClose } from "react-icons/io5";
+import CoinIcon from "../../ui/icons/CoinIcon";
 
 interface ViewTradeModalProps {
   isOpen: boolean;
@@ -62,7 +62,7 @@ const ViewTradeModal = ({ isOpen, onClose, sendItems, receiveItems }: ViewTradeM
       <ModalContent className="bg-[#0C0E15] border border-[#EA384D]/20 text-white max-w-md w-full rounded-xl overflow-hidden shadow-2xl mx-auto">
         <ModalHeader className="flex items-center justify-between border-b border-[#323951] pb-2">
           <h3 className="text-xl font-bold text-white flex items-center gap-2">
-            {t('PAGES.TRADE.VIEW_TRADE.TITLE')}
+            {t("PAGES.TRADE.VIEW_TRADE.TITLE")}
           </h3>
           <button
             className="p-1.5 rounded-full hover:bg-[#1A1D26] transition-colors"
@@ -78,7 +78,7 @@ const ViewTradeModal = ({ isOpen, onClose, sendItems, receiveItems }: ViewTradeM
             <div className="flex justify-between items-center mb-4">
               <div className="flex flex-col">
                 <span className="text-xs text-gray-400">
-                  {t('PAGES.TRADE.TRADE_CALCULATIONS.CURRENT_BALANCE')}
+                  {t("PAGES.TRADE.TRADE_CALCULATIONS.CURRENT_BALANCE")}
                 </span>
                 <div className="flex items-center mt-1 gap-1">
                   <CoinIcon />
@@ -88,15 +88,15 @@ const ViewTradeModal = ({ isOpen, onClose, sendItems, receiveItems }: ViewTradeM
 
               <div className="flex flex-col items-end">
                 <span className="text-xs text-gray-400">
-                  {t('PAGES.TRADE.TRADE_CALCULATIONS.AFTER_TRADE')}
+                  {t("PAGES.TRADE.TRADE_CALCULATIONS.AFTER_TRADE")}
                 </span>
                 <div className="flex items-center mt-1 gap-1">
                   <CoinIcon />
                   <span
                     className={`font-medium ${
                       Number(siteBalanceAfterTrade) >= Number(siteBalance)
-                        ? 'text-emerald-500'
-                        : 'text-white'
+                        ? "text-emerald-500"
+                        : "text-white"
                     }`}
                   >
                     {String(siteBalanceAfterTrade)}
@@ -108,7 +108,7 @@ const ViewTradeModal = ({ isOpen, onClose, sendItems, receiveItems }: ViewTradeM
             <div className="grid grid-cols-3 bg-[#0C0E15]/50 rounded-lg p-3 gap-2">
               <div className="flex flex-col items-center">
                 <span className="text-xs text-emerald-500 font-medium">
-                  {t('PAGES.TRADE.COMMON.SEND')}
+                  {t("PAGES.TRADE.COMMON.SEND")}
                 </span>
                 <div className="flex items-center mt-1">
                   <CoinIcon />
@@ -118,7 +118,7 @@ const ViewTradeModal = ({ isOpen, onClose, sendItems, receiveItems }: ViewTradeM
 
               <div className="flex flex-col items-center border-x border-[#323951]">
                 <span className="text-xs text-white font-medium">
-                  {t('PAGES.TRADE.COMMON.NET_ITEMS_VALUE', {
+                  {t("PAGES.TRADE.COMMON.NET_ITEMS_VALUE", {
                     abbreviated: String(false),
                   })}
                 </span>
@@ -135,7 +135,7 @@ const ViewTradeModal = ({ isOpen, onClose, sendItems, receiveItems }: ViewTradeM
 
               <div className="flex flex-col items-center">
                 <span className="text-xs text-[#EA384D] font-medium">
-                  {t('PAGES.TRADE.COMMON.RECEIVE')}
+                  {t("PAGES.TRADE.COMMON.RECEIVE")}
                 </span>
                 <div className="flex items-center mt-1">
                   <CoinIcon />
@@ -147,7 +147,7 @@ const ViewTradeModal = ({ isOpen, onClose, sendItems, receiveItems }: ViewTradeM
             {Number(amountNeeded) > 0 && (
               <div className="mt-3 px-3 py-2 bg-[#EA384D]/10 border border-[#EA384D]/20 rounded-md flex items-center justify-between">
                 <span className="text-sm text-[#EA384D]">
-                  {t('PAGES.TRADE.TRADE_CALCULATIONS.ADDITIONAL_COINS_NEEDED')}
+                  {t("PAGES.TRADE.TRADE_CALCULATIONS.ADDITIONAL_COINS_NEEDED")}
                 </span>
                 <div className="flex items-center">
                   <CoinIcon />
@@ -167,10 +167,10 @@ const ViewTradeModal = ({ isOpen, onClose, sendItems, receiveItems }: ViewTradeM
               >
                 <div className="flex items-center">
                   <h4 className="text-emerald-500 font-medium text-sm">
-                    {t('PAGES.TRADE.COMMON.YOU_PROVIDE').toUpperCase()}
+                    {t("PAGES.TRADE.COMMON.YOU_PROVIDE").toUpperCase()}
                   </h4>
                   <span className="ml-2 text-xs text-gray-400 px-1.5 py-0.5 rounded-full bg-[#0C0E15]/70">
-                    {t('COMMON.ITEM', {
+                    {t("COMMON.ITEM", {
                       count: sendItems.reduce((acc, item) => acc + item.selectedQuantity, 0),
                     })}
                   </span>
@@ -192,7 +192,7 @@ const ViewTradeModal = ({ isOpen, onClose, sendItems, receiveItems }: ViewTradeM
                       ))
                   ) : (
                     <div className="text-center py-2 text-gray-400 italic text-xs w-full">
-                      {t('PAGES.TRADE.VIEW_TRADE.NO_ITEMS_SELECTED')}
+                      {t("PAGES.TRADE.VIEW_TRADE.NO_ITEMS_SELECTED")}
                     </div>
                   )}
                   {sortedSendItems.length > 5 && (
@@ -209,7 +209,7 @@ const ViewTradeModal = ({ isOpen, onClose, sendItems, receiveItems }: ViewTradeM
                     ))
                   ) : (
                     <div className="text-center py-4 text-gray-400 italic">
-                      {t('PAGES.TRADE.VIEW_TRADE.NO_ITEMS_SELECTED')}
+                      {t("PAGES.TRADE.VIEW_TRADE.NO_ITEMS_SELECTED")}
                     </div>
                   )}
                 </div>
@@ -224,10 +224,10 @@ const ViewTradeModal = ({ isOpen, onClose, sendItems, receiveItems }: ViewTradeM
               >
                 <div className="flex items-center">
                   <h4 className="text-[#EA384D] font-medium text-sm">
-                    {t('PAGES.TRADE.COMMON.YOU_RECEIVE').toUpperCase()}
+                    {t("PAGES.TRADE.COMMON.YOU_RECEIVE").toUpperCase()}
                   </h4>
                   <span className="ml-2 text-xs text-gray-400 px-1.5 py-0.5 rounded-full bg-[#0C0E15]/70">
-                    {t('COMMON.ITEM', {
+                    {t("COMMON.ITEM", {
                       count: receiveItems.reduce((acc, item) => acc + item.selectedQuantity, 0),
                     })}
                   </span>
@@ -249,7 +249,7 @@ const ViewTradeModal = ({ isOpen, onClose, sendItems, receiveItems }: ViewTradeM
                       ))
                   ) : (
                     <div className="text-center py-2 text-gray-400 italic text-xs w-full">
-                      {t('PAGES.TRADE.VIEW_TRADE.NO_ITEMS_SELECTED')}
+                      {t("PAGES.TRADE.VIEW_TRADE.NO_ITEMS_SELECTED")}
                     </div>
                   )}
                   {sortedReceiveItems.length > 5 && (
@@ -266,7 +266,7 @@ const ViewTradeModal = ({ isOpen, onClose, sendItems, receiveItems }: ViewTradeM
                     ))
                   ) : (
                     <div className="text-center py-4 text-gray-400 italic">
-                      {t('PAGES.TRADE.VIEW_TRADE.NO_ITEMS_SELECTED')}
+                      {t("PAGES.TRADE.VIEW_TRADE.NO_ITEMS_SELECTED")}
                     </div>
                   )}
                 </div>
@@ -275,7 +275,7 @@ const ViewTradeModal = ({ isOpen, onClose, sendItems, receiveItems }: ViewTradeM
 
             {/* Trade Info */}
             <div className="text-xs text-gray-400 text-center p-1">
-              {t('PAGES.TRADE.VIEW_TRADE.CLICK_ON_SECTION_TO_VIEW_ALL_ITEMS')}
+              {t("PAGES.TRADE.VIEW_TRADE.CLICK_ON_SECTION_TO_VIEW_ALL_ITEMS")}
             </div>
           </div>
         </ModalBody>
@@ -287,13 +287,13 @@ const ViewTradeModal = ({ isOpen, onClose, sendItems, receiveItems }: ViewTradeM
 // Compact preview for items
 const ItemPreview = ({ item }: { item: SelectableItem }) => {
   const t = useTranslations();
-  const { typeColor } = getItemCardStylings(item.chroma ? 'CHROMA' : item.rarity);
+  const { typeColor } = getItemCardStylings(item.chroma ? "CHROMA" : item.rarity);
 
   return (
     <div className="min-w-[40px] w-10 h-10 bg-[#0C0E15] rounded-md overflow-hidden flex flex-col items-center justify-center relative">
       {item.image ? (
         <Image
-          alt={item.displayName || t('PAGES.TRADE.VIEW_TRADE.ITEM_ALT')}
+          alt={item.displayName || t("PAGES.TRADE.VIEW_TRADE.ITEM_ALT")}
           className="w-full h-full object-cover"
           height={64}
           src={item.image}
@@ -301,7 +301,7 @@ const ItemPreview = ({ item }: { item: SelectableItem }) => {
         />
       ) : (
         <div className="w-full h-full bg-gradient-to-br from-[#1A1D26] to-[#323951] flex items-center justify-center text-[#EA384D] text-xs">
-          {item.displayName?.charAt(0) || '?'}
+          {item.displayName?.charAt(0) || "?"}
         </div>
       )}
       {item.selectedQuantity && item.selectedQuantity > 1 && (
@@ -316,13 +316,13 @@ const ItemPreview = ({ item }: { item: SelectableItem }) => {
 
 interface TradeItemCardProps {
   item: SelectableItem;
-  type: 'send' | 'receive';
+  type: "send" | "receive";
 }
 
 const TradeItemCard = ({ item, type }: TradeItemCardProps) => {
   const t = useTranslations();
   // Helper function to get color class based on rarity
-  const { typeColor } = getItemCardStylings(item.chroma ? 'CHROMA' : item.rarity);
+  const { typeColor } = getItemCardStylings(item.chroma ? "CHROMA" : item.rarity);
 
   return (
     <div className="flex items-center p-2 rounded-lg bg-[#1A1D26]/80 hover:bg-[#1A1D26] border border-[#323951]/50 transition-all">
@@ -330,7 +330,7 @@ const TradeItemCard = ({ item, type }: TradeItemCardProps) => {
       <div className="w-10 h-10 bg-[#0C0E15] rounded-md overflow-hidden flex items-center justify-center">
         {item.image ? (
           <Image
-            alt={item.displayName || t('PAGES.TRADE.VIEW_TRADE.ITEM_ALT')}
+            alt={item.displayName || t("PAGES.TRADE.VIEW_TRADE.ITEM_ALT")}
             className="w-full h-full object-cover"
             height={64}
             src={item.image}
@@ -338,7 +338,7 @@ const TradeItemCard = ({ item, type }: TradeItemCardProps) => {
           />
         ) : (
           <div className="w-full h-full bg-gradient-to-br from-[#1A1D26] to-[#323951] flex items-center justify-center text-[#EA384D]">
-            {item.displayName?.charAt(0) || '?'}
+            {item.displayName?.charAt(0) || "?"}
           </div>
         )}
       </div>
@@ -346,17 +346,17 @@ const TradeItemCard = ({ item, type }: TradeItemCardProps) => {
       {/* Item Details */}
       <div className="ml-2 flex-1 min-w-0">
         <p className="font-medium text-white truncate text-sm">
-          {item.displayName || t('PAGES.TRADE.VIEW_TRADE.UNNAMED_ITEM')}
+          {item.displayName || t("PAGES.TRADE.VIEW_TRADE.UNNAMED_ITEM")}
         </p>
         <div className="flex items-center text-xs text-gray-400">
           {item.rarity && (
             <span className={`mr-2 font-medium ${typeColor} text-[10px]`}>
-              {item.chroma ? 'CHROMA' : item.rarity}
+              {item.chroma ? "CHROMA" : item.rarity}
             </span>
           )}
           {item.selectedQuantity && item.selectedQuantity > 1 && (
             <span className="text-white/70 text-[10px]">
-              {t('PAGES.TRADE.VIEW_TRADE.QTY')}: {item.selectedQuantity}
+              {t("PAGES.TRADE.VIEW_TRADE.QTY")}: {item.selectedQuantity}
             </span>
           )}
         </div>
@@ -365,15 +365,15 @@ const TradeItemCard = ({ item, type }: TradeItemCardProps) => {
       {/* Item Price */}
       <div className="text-right ml-2">
         <p
-          className={`font-bold text-xs ${type === 'send' ? 'text-emerald-500' : 'text-[#EA384D]'}`}
+          className={`font-bold text-xs ${type === "send" ? "text-emerald-500" : "text-[#EA384D]"}`}
         >
-          {type === 'send' && item.currentPrices?.buyPrice && (
+          {type === "send" && item.currentPrices?.buyPrice && (
             <span className="flex items-center gap-1">
               <CoinIcon />
               {String(item.currentPrices.buyPrice)}
             </span>
           )}
-          {type === 'receive' && item.currentPrices?.sellPrice && (
+          {type === "receive" && item.currentPrices?.sellPrice && (
             <span className="flex items-center gap-1">
               <CoinIcon />
               {String(item.currentPrices.sellPrice)}

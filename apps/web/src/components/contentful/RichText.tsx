@@ -1,10 +1,10 @@
-import { documentToReactComponents, Options } from '@contentful/rich-text-react-renderer';
-import { BLOCKS, INLINES, MARKS } from '@contentful/rich-text-types';
-import env from '@web/env.mjs';
-import { LinkIcon } from 'lucide-react';
-import Image from 'next/image';
-import { default as Link, default as NextLink } from 'next/link';
-import React from 'react';
+import { documentToReactComponents, Options } from "@contentful/rich-text-react-renderer";
+import { BLOCKS, INLINES, MARKS } from "@contentful/rich-text-types";
+import env from "@web/env.mjs";
+import { LinkIcon } from "lucide-react";
+import Image from "next/image";
+import { default as Link, default as NextLink } from "next/link";
+import React from "react";
 
 // Define a type for your asset links if you have specific fields you rely on
 interface AssetLink {
@@ -39,7 +39,7 @@ interface RichTextProps {
   options?: Partial<Options>;
 }
 
-function getAsset(id: string, links?: RichTextProps['links']): AssetLink | undefined {
+function getAsset(id: string, links?: RichTextProps["links"]): AssetLink | undefined {
   return links?.assets?.block?.find((asset) => asset.sys.id === id);
 }
 
@@ -47,7 +47,7 @@ function getAsset(id: string, links?: RichTextProps['links']): AssetLink | undef
 //   return links?.entries?.block?.find((entry: any) => entry.sys.id === id);
 // }
 
-const defaultOptions = (links?: RichTextProps['links']): Options => ({
+const defaultOptions = (links?: RichTextProps["links"]): Options => ({
   renderMark: {
     [MARKS.BOLD]: (text) => <strong className="font-bold text-white">{text}</strong>,
     [MARKS.ITALIC]: (text) => <em className="italic text-white/90">{text}</em>,
@@ -63,7 +63,7 @@ const defaultOptions = (links?: RichTextProps['links']): Options => ({
   renderNode: {
     [INLINES.HYPERLINK]: (node, children) => {
       const uri = node.data.uri;
-      const isInternal = uri.startsWith('/') || uri.startsWith(env.NEXT_PUBLIC_SITE_DOMAIN);
+      const isInternal = uri.startsWith("/") || uri.startsWith(env.NEXT_PUBLIC_SITE_DOMAIN);
       if (isInternal) {
         return (
           <Link
@@ -114,22 +114,22 @@ const defaultOptions = (links?: RichTextProps['links']): Options => ({
       // Contentful lets you set `start` and `type` on an ordered-list node
       const { start, type } = node.data as {
         start?: number;
-        type?: '1' | 'a' | 'A' | 'i' | 'I';
+        type?: "1" | "a" | "A" | "i" | "I";
       };
 
       // pick the right Tailwind list-style-type class
       const listStyleClass = (() => {
         switch (type) {
-          case 'a':
-            return 'list-[lower-alpha]';
-          case 'A':
-            return 'list-[upper-alpha]';
-          case 'i':
-            return 'list-[lower-roman]';
-          case 'I':
-            return 'list-[upper-roman]';
+          case "a":
+            return "list-[lower-alpha]";
+          case "A":
+            return "list-[upper-alpha]";
+          case "i":
+            return "list-[lower-roman]";
+          case "I":
+            return "list-[upper-roman]";
           default:
-            return 'list-decimal';
+            return "list-decimal";
         }
       })();
 
@@ -160,7 +160,7 @@ const defaultOptions = (links?: RichTextProps['links']): Options => ({
           <div className="my-6 overflow-hidden rounded-lg shadow-lg bg-dark-blue-two p-1">
             <div className="relative overflow-hidden rounded-lg">
               <Image
-                alt={asset.title || asset.description || 'Embedded asset'}
+                alt={asset.title || asset.description || "Embedded asset"}
                 className="max-w-full h-auto hover:scale-105 transition-transform duration-500"
                 height={asset.height}
                 src={asset.url}

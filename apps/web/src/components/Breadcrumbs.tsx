@@ -1,6 +1,6 @@
-import { Link } from '@web/src/i18n/navigation';
-import { BreadcrumbItemSchema, generateBreadcrumbListSchema } from '@web/src/utils/seo';
-import { Locale } from '../i18n/request';
+import { Link } from "@web/src/i18n/navigation";
+import { BreadcrumbItemSchema, generateBreadcrumbListSchema } from "@web/src/utils/seo";
+import { Locale } from "../i18n/request";
 
 interface BreadcrumbsProps {
   items: BreadcrumbItemSchema[];

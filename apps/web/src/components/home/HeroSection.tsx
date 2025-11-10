@@ -1,17 +1,17 @@
-import { Button, Chip } from '@heroui/react';
-import { Link } from '@web/src/i18n/navigation';
-import { motion } from 'framer-motion';
-import Image from 'next/image';
-import batWingImage from 'public/images/batwing.png';
-import darkbringerImage from 'public/images/darkbringer.png';
-import vampiresAxe from 'public/images/vampiresAxe.png';
-import vampireGun from 'public/images/vampiresGun.png';
+import { Button, Chip } from "@heroui/react";
+import { Link } from "@web/src/i18n/navigation";
+import { motion } from "framer-motion";
+import Image from "next/image";
+import batWingImage from "public/images/batwing.png";
+import darkbringerImage from "public/images/darkbringer.png";
+import vampiresAxe from "public/images/vampiresAxe.png";
+import vampireGun from "public/images/vampiresGun.png";
 
 const FLOATING_ITEMS = [
   {
     image: batWingImage,
-    alt: 'Batwing',
-    position: 'top-1/4 right-[60%]',
+    alt: "Batwing",
+    position: "top-1/4 right-[60%]",
     initial: { y: 0, rotate: 45, scale: 1 },
     animate: {
       y: [-10, 10],
@@ -19,15 +19,15 @@ const FLOATING_ITEMS = [
       scale: [1, 1.05, 1],
     },
     transition: {
-      y: { duration: 4, repeat: Infinity, repeatType: 'reverse', ease: 'easeInOut' },
-      rotate: { duration: 6, repeat: Infinity, repeatType: 'reverse', ease: 'easeInOut' },
-      scale: { duration: 8, repeat: Infinity, repeatType: 'reverse', ease: 'easeInOut' },
+      y: { duration: 4, repeat: Infinity, repeatType: "reverse", ease: "easeInOut" },
+      rotate: { duration: 6, repeat: Infinity, repeatType: "reverse", ease: "easeInOut" },
+      scale: { duration: 8, repeat: Infinity, repeatType: "reverse", ease: "easeInOut" },
     },
   },
   {
     image: darkbringerImage,
-    alt: 'Darkbringer',
-    position: 'top-[45%] right-[12%]',
+    alt: "Darkbringer",
+    position: "top-[45%] right-[12%]",
     initial: { y: 0, rotate: -130, scaleX: -1 },
     animate: {
       y: [10, -10],
@@ -35,15 +35,15 @@ const FLOATING_ITEMS = [
       scale: [1, 1.05, 1],
     },
     transition: {
-      y: { duration: 4.5, repeat: Infinity, repeatType: 'reverse', ease: 'easeInOut' },
-      rotate: { duration: 7, repeat: Infinity, repeatType: 'reverse', ease: 'easeInOut' },
-      scale: { duration: 9, repeat: Infinity, repeatType: 'reverse', ease: 'easeInOut' },
+      y: { duration: 4.5, repeat: Infinity, repeatType: "reverse", ease: "easeInOut" },
+      rotate: { duration: 7, repeat: Infinity, repeatType: "reverse", ease: "easeInOut" },
+      scale: { duration: 9, repeat: Infinity, repeatType: "reverse", ease: "easeInOut" },
     },
   },
   {
     image: vampiresAxe,
-    alt: 'Vampires Axe',
-    position: 'top-1/4 right-1/4 translate-x-16',
+    alt: "Vampires Axe",
+    position: "top-1/4 right-1/4 translate-x-16",
     initial: { y: 0, rotate: -40, scaleX: -1 },
     animate: {
       y: [-10, 10],
@@ -51,15 +51,15 @@ const FLOATING_ITEMS = [
       scale: [1, 1.05, 1],
     },
     transition: {
-      y: { duration: 5, repeat: Infinity, repeatType: 'reverse', ease: 'easeInOut' },
-      rotate: { duration: 8, repeat: Infinity, repeatType: 'reverse', ease: 'easeInOut' },
-      scale: { duration: 10, repeat: Infinity, repeatType: 'reverse', ease: 'easeInOut' },
+      y: { duration: 5, repeat: Infinity, repeatType: "reverse", ease: "easeInOut" },
+      rotate: { duration: 8, repeat: Infinity, repeatType: "reverse", ease: "easeInOut" },
+      scale: { duration: 10, repeat: Infinity, repeatType: "reverse", ease: "easeInOut" },
     },
   },
   {
     image: vampireGun,
-    alt: 'Vampire Gun',
-    position: 'top-1/2 right-[50%]',
+    alt: "Vampire Gun",
+    position: "top-1/2 right-[50%]",
     initial: { y: 0, rotate: 40, scale: 1 },
     animate: {
       y: [-10, 10],
@@ -67,9 +67,9 @@ const FLOATING_ITEMS = [
       scale: [1, 1.05, 1],
     },
     transition: {
-      y: { duration: 4.8, repeat: Infinity, repeatType: 'reverse', ease: 'easeInOut' },
-      rotate: { duration: 7.5, repeat: Infinity, repeatType: 'reverse', ease: 'easeInOut' },
-      scale: { duration: 9.5, repeat: Infinity, repeatType: 'reverse', ease: 'easeInOut' },
+      y: { duration: 4.8, repeat: Infinity, repeatType: "reverse", ease: "easeInOut" },
+      rotate: { duration: 7.5, repeat: Infinity, repeatType: "reverse", ease: "easeInOut" },
+      scale: { duration: 9.5, repeat: Infinity, repeatType: "reverse", ease: "easeInOut" },
     },
   },
 ];
@@ -119,7 +119,7 @@ export const HeroSection = () => {
           animate={{ opacity: 1, scale: 1 }}
           className="relative hidden lg:block h-0 lg:h-[700px]"
           initial={{ opacity: 0, scale: 0.9 }}
-          transition={{ duration: 0.8, ease: 'easeOut' }}
+          transition={{ duration: 0.8, ease: "easeOut" }}
         >
           <div className="absolute inset-0 bg-[linear-gradient(270deg,_#EA384D_0%,_rgba(9,_11,_18,_0.00)_67%)] opacity-20 blur-3xl rounded-full" />
 

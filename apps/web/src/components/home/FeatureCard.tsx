@@ -1,5 +1,5 @@
-import { Card } from '@heroui/react';
-import { LucideIcon } from 'lucide-react';
+import { Card } from "@heroui/react";
+import { LucideIcon } from "lucide-react";
 
 interface FeatureCardProps {
   icon: LucideIcon;

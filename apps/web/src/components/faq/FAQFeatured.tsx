@@ -1,15 +1,15 @@
-'use client';
+"use client";
 
-import { Card, CardBody } from '@heroui/react';
-import { AnimatePresence, motion } from 'framer-motion';
-import parse from 'html-react-parser';
-import { BarChart3, InfoIcon, ShieldCheck } from 'lucide-react';
-import { useTranslations } from 'next-intl';
+import { Card, CardBody } from "@heroui/react";
+import { AnimatePresence, motion } from "framer-motion";
+import { BarChart3, InfoIcon, ShieldCheck } from "lucide-react";
+import { useTranslations } from "next-intl";
+import { ReactNode } from "react";
 
 interface FeaturedQuestionProps {
   title: string;
-  content: string;
-  iconType: 'info' | 'chart' | 'shield';
+  content: ReactNode;
+  iconType: "info" | "chart" | "shield";
 }
 
 interface FAQFeaturedProps {
@@ -17,16 +17,16 @@ interface FAQFeaturedProps {
 }
 
 // Large watermark icons
-const WatermarkIcon = ({ type }: { type: 'info' | 'chart' | 'shield' }) => {
-  const iconSize = 'w-[140px] h-[140px] sm:w-[160px] sm:h-[160px] md:w-[180px] md:h-[180px]';
+const WatermarkIcon = ({ type }: { type: "info" | "chart" | "shield" }) => {
+  const iconSize = "w-[140px] h-[140px] sm:w-[160px] sm:h-[160px] md:w-[180px] md:h-[180px]";
   const iconClasses = `${iconSize} opacity-[0.25] stroke-[1.2] text-accent`;
 
   switch (type) {
-    case 'info':
+    case "info":
       return <InfoIcon className={iconClasses} />;
-    case 'chart':
+    case "chart":
       return <BarChart3 className={iconClasses} />;
-    case 'shield':
+    case "shield":
       return <ShieldCheck className={iconClasses} />;
     default:
       return null;
@@ -43,30 +43,40 @@ const FeaturedQuestion = ({ title, content, iconType }: FeaturedQuestionProps) =
 
       <CardBody className="p-4 sm:p-5 md:p-6 relative z-10">
         <h3 className="text-lg sm:text-xl font-semibold text-white mb-2 sm:mb-3">{title}</h3>
-        <div className="text-sm sm:text-base text-zinc-400 line-clamp-6">{parse(content)}</div>
+        <div className="text-sm sm:text-base text-zinc-400 line-clamp-6">{content}</div>
       </CardBody>
     </Card>
   );
 };
 
 export const FAQFeatured = ({ searchTerm }: FAQFeaturedProps) => {
-  const t = useTranslations('PAGES.FAQ');
+  const t = useTranslations("PAGES.FAQ");
 
   const featuredQuestions = [
     {
-      title: t('QUESTIONS.Q1'),
-      content: t.raw('QUESTIONS.A1'),
-      iconType: 'info' as const,
+      title: t("QUESTIONS.Q1"),
+      content: t.rich("QUESTIONS.A1", {
+        b: (text) => <strong className="text-white">{text}</strong>,
+        br: (text) => <br />,
+      }),
+      iconType: "info" as const,
     },
     {
-      title: t('QUESTIONS.Q2'),
-      content: t.raw('QUESTIONS.A2'),
-      iconType: 'chart' as const,
+      title: t("QUESTIONS.Q2"),
+      content: t.rich("QUESTIONS.A2", {
+        b: (text) => <strong className="text-white">{text}</strong>,
+        br: (text) => <br />,
+        ol: (children) => <ol className="list-decimal">{children}</ol>,
+        li: (children) => <li className="text-white/90">{children}</li>,
+      }),
+      iconType: "chart" as const,
     },
     {
-      title: t('QUESTIONS.Q4'),
-      content: t.raw('QUESTIONS.A4'),
-      iconType: 'shield' as const,
+      title: t("QUESTIONS.Q4"),
+      content: t.rich("QUESTIONS.A4", {
+        br: (text) => <br />,
+      }),
+      iconType: "shield" as const,
     },
   ];
 
@@ -79,7 +89,7 @@ export const FAQFeatured = ({ searchTerm }: FAQFeaturedProps) => {
     },
     visible: {
       opacity: 1,
-      height: 'auto',
+      height: "auto",
       marginBottom: 48,
       transition: {
         opacity: { duration: 0.3 },
@@ -109,14 +119,14 @@ export const FAQFeatured = ({ searchTerm }: FAQFeaturedProps) => {
         >
           <div className="mb-5 sm:mb-6 md:mb-8">
             <h2 className="text-xl sm:text-2xl md:text-3xl font-bold text-white mb-2 sm:mb-3 md:mb-4">
-              {t('POPULAR_QUESTIONS_TITLE')}
+              {t("POPULAR_QUESTIONS_TITLE")}
             </h2>
-            <p className="text-sm sm:text-base text-zinc-400">{t('POPULAR_QUESTIONS_SUBTITLE')}</p>
+            <p className="text-sm sm:text-base text-zinc-400">{t("POPULAR_QUESTIONS_SUBTITLE")}</p>
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6">
-            {featuredQuestions.map((question, index) => (
+            {featuredQuestions.map((question) => (
               <FeaturedQuestion
-                key={`featured-question-${index}`}
+                key={question.title}
                 content={question.content}
                 iconType={question.iconType}
                 title={question.title}

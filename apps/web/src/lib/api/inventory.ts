@@ -1,29 +1,29 @@
-import env from '@web/env.mjs';
+import env from "@web/env.mjs";
 import {
   InventoryItem,
   InventoryRequestApiResponse,
   InventoryRequestPollApiResponse,
   ItemResponseApiResponse,
   UserInventoryApiResponse,
-} from '../../@types/api.responses';
-import { api } from './instance';
+} from "../../@types/api.responses";
+import { api } from "./instance";
 
 export const inventory = {
   get: async () => {
-    const response = await api.get<UserInventoryApiResponse>('/inventory');
+    const response = await api.get<UserInventoryApiResponse>("/inventory");
     return response.data.data;
   },
   request: async () => {
-    const response = await api.post<InventoryRequestApiResponse>('/inventory/request');
+    const response = await api.post<InventoryRequestApiResponse>("/inventory/request");
     return response.data.data;
   },
   getRequest: async () => {
-    const response = await api.get<InventoryRequestApiResponse>('/inventory/request');
+    const response = await api.get<InventoryRequestApiResponse>("/inventory/request");
     return response.data.data;
   },
   getRequestById: async (requestId: string) => {
     const response = await api.get<InventoryRequestPollApiResponse>(
-      `/inventory/request/${requestId}`
+      `/inventory/request/${requestId}`,
     );
     return response.data.data;
   },
@@ -32,7 +32,7 @@ export const inventory = {
 export async function getSiteItemsCached(revalidateSeconds = 3600): Promise<InventoryItem[]> {
   const res = await fetch(`${env.NEXT_PUBLIC_API_BASE_URI}/items`, {
     next: { revalidate: revalidateSeconds },
-    cache: 'force-cache',
+    cache: "force-cache",
   });
 
   if (!res.ok) {

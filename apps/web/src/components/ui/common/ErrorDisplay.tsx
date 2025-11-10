@@ -1,10 +1,10 @@
-'use client';
+"use client";
 
-import { Button, Chip, cn } from '@heroui/react';
-import { motion } from 'framer-motion';
-import Image from 'next/image';
-import Link from 'next/link';
-import { PropsWithChildren } from 'react';
+import { Button, Chip, cn } from "@heroui/react";
+import { motion } from "framer-motion";
+import Image from "next/image";
+import Link from "next/link";
+import { PropsWithChildren } from "react";
 
 interface ErrorDisplayProps {
   title?: string;
@@ -22,7 +22,7 @@ export default function ErrorDisplay({
   message,
   error,
   showDetails = false,
-  returnLink = '/',
+  returnLink = "/",
   returnText,
   className,
   onClick,
@@ -51,8 +51,8 @@ export default function ErrorDisplay({
   return (
     <div
       className={cn(
-        'w-full h-screen flex flex-col items-center justify-center bg-gradient-to-b from-black/90 to-[#0a0b13] px-4 py-8 relative overflow-hidden',
-        className
+        "w-full h-screen flex flex-col items-center justify-center bg-gradient-to-b from-black/90 to-[#0a0b13] px-4 py-8 relative overflow-hidden",
+        className,
       )}
     >
       {/* Background elements */}

@@ -1,5 +1,5 @@
-import { Prisma, TradeRole } from '@bloxswaps/database';
-import { Decimal } from 'decimal.js';
+import { Prisma, TradeRole } from "@bloxswaps/database";
+import { Decimal } from "decimal.js";
 
 type TradeItemWithDetails = Prisma.TradeItemGetPayload<{
   include: {
@@ -21,7 +21,7 @@ export interface FraudCheckResult {
  */
 export async function performFraudCheck(
   botTradeItems: TradeItemWithDetails[],
-  userSiteBalance: Decimal
+  userSiteBalance: Decimal,
 ): Promise<FraudCheckResult> {
   try {
     // Separate items by trade role
@@ -58,12 +58,12 @@ export async function performFraudCheck(
     }
     return {
       isFraud: false,
-      reason: 'Trade balance check passed',
+      reason: "Trade balance check passed",
       newBalance,
     };
   } catch (error) {
     throw new Error(
-      `[FRAUD_CHECK] Error during fraud check: ${error instanceof Error ? error.message : 'Unknown error'}`
+      `[FRAUD_CHECK] Error during fraud check: ${error instanceof Error ? error.message : "Unknown error"}`,
     );
   }
 }

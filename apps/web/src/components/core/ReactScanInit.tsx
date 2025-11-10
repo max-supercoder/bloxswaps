@@ -1,12 +1,12 @@
-'use client';
+"use client";
 
-import React from 'react';
-import { scan } from 'react-scan';
+import React from "react";
+import { scan } from "react-scan";
 
 if (
-  typeof window !== 'undefined' &&
-  process.env.NODE_ENV !== 'production' &&
-  process.env.NEXT_PUBLIC_REACT_SCAN === 'true'
+  typeof window !== "undefined" &&
+  process.env.NODE_ENV !== "production" &&
+  process.env.NEXT_PUBLIC_REACT_SCAN === "true"
 ) {
   scan({
     enabled: true,

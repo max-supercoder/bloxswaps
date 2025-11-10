@@ -3,9 +3,9 @@
  * Unified service for all database operations with consistent patterns and error handling
  */
 
-import { Bot, prisma } from '@bloxswaps/database';
-import { BotManager } from '../../core/bot.manager.js';
-import { NotificationService } from './notification.service.js';
+import { Bot, prisma } from "@bloxswaps/database";
+import { BotManager } from "../../core/bot.manager.js";
+import { NotificationService } from "./notification.service.js";
 
 /**
  * Bot update data interface
@@ -55,11 +55,7 @@ export class DatabaseService {
       return bot;
     } catch (error) {
       console.error(`Failed to get bot ${botId}:`, error);
-      await this.notificationService.sendErrorNotification(
-        'Database - Get Bot',
-        error,
-        { botId }
-      );
+      await this.notificationService.sendErrorNotification("Database - Get Bot", error, { botId });
       return null;
     }
   }
@@ -72,8 +68,8 @@ export class DatabaseService {
     try {
       return await this.getBotManagerDb().getLobbyOwner();
     } catch (error) {
-      console.error('Failed to get lobby owners:', error);
-      await this.notificationService.sendErrorNotification('Database - Get Lobby Owners', error);
+      console.error("Failed to get lobby owners:", error);
+      await this.notificationService.sendErrorNotification("Database - Get Lobby Owners", error);
       throw error;
     }
   }
@@ -88,11 +84,9 @@ export class DatabaseService {
       return await this.getBotManagerDb().getBotCookies(botId);
     } catch (error) {
       console.error(`Failed to get cookies for bot ${botId}:`, error);
-      await this.notificationService.sendErrorNotification(
-        'Database - Get Bot Cookies',
-        error,
-        { botId }
-      );
+      await this.notificationService.sendErrorNotification("Database - Get Bot Cookies", error, {
+        botId,
+      });
       return [];
     }
   }
@@ -112,11 +106,10 @@ export class DatabaseService {
       return updatedBot;
     } catch (error) {
       console.error(`Failed to update bot ${botId}:`, error);
-      await this.notificationService.sendErrorNotification(
-        'Database - Update Bot',
-        error,
-        { botId, updateData: data }
-      );
+      await this.notificationService.sendErrorNotification("Database - Update Bot", error, {
+        botId,
+        updateData: data,
+      });
       return null;
     }
   }
@@ -183,11 +176,9 @@ export class DatabaseService {
       });
     } catch (error) {
       console.error(`Failed to get bots with filter:`, error);
-      await this.notificationService.sendErrorNotification(
-        'Database - Get Bots Where',
-        error,
-        { whereClause }
-      );
+      await this.notificationService.sendErrorNotification("Database - Get Bots Where", error, {
+        whereClause,
+      });
       return [];
     }
   }
@@ -222,7 +213,7 @@ export class DatabaseService {
         lastUpdated: new Date().toISOString(),
       };
     } catch (error) {
-      console.error('Failed to get database stats:', error);
+      console.error("Failed to get database stats:", error);
       return {
         totalBots: 0,
         lobbyOwnersCount: 0,
@@ -240,8 +231,8 @@ export class DatabaseService {
       await prisma.$queryRaw`SELECT 1`;
       return true;
     } catch (error) {
-      console.error('Database health check failed:', error);
-      await this.notificationService.sendErrorNotification('Database Health Check', error);
+      console.error("Database health check failed:", error);
+      await this.notificationService.sendErrorNotification("Database Health Check", error);
       return false;
     }
   }

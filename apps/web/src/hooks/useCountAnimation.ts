@@ -1,5 +1,5 @@
-import { useMotionValue, useSpring } from 'framer-motion';
-import { useEffect, useState } from 'react';
+import { useMotionValue, useSpring } from "framer-motion";
+import { useEffect, useState } from "react";
 
 export const useCountAnimation = (endValue: number) => {
   const [currentValue, setCurrentValue] = useState(0);
@@ -8,7 +8,7 @@ export const useCountAnimation = (endValue: number) => {
 
   useEffect(() => {
     motionValue.set(endValue);
-    const unsubscribe = springValue.on('change', (latest) => {
+    const unsubscribe = springValue.on("change", (latest) => {
       setCurrentValue(Math.round(latest));
     });
     return () => unsubscribe();

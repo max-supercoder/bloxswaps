@@ -1,6 +1,6 @@
-import { Chip } from '@heroui/react';
-import { CheckCircle2, Clock, Users } from 'lucide-react';
-import { FeatureCard } from './FeatureCard';
+import { Chip } from "@heroui/react";
+import { CheckCircle2, Clock, Users } from "lucide-react";
+import { FeatureCard } from "./FeatureCard";
 
 export const FeaturesSection = () => {
   return (

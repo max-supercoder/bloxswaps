@@ -1,6 +1,6 @@
-import { env } from '@web/env.mjs';
-import { fetchWithRetry } from '@web/src/utils/roblox';
-import { NextRequest, NextResponse } from 'next/server';
+import { env } from "@web/env.mjs";
+import { fetchWithRetry } from "@web/src/utils/roblox";
+import { NextRequest, NextResponse } from "next/server";
 
 /**
  * Proxy API to fetch Roblox avatar images without CORS issues
@@ -17,18 +17,18 @@ export async function GET(request: NextRequest, props: { params: Promise<{ userI
       `${env.ROBLOX_PROXY_URL}/v1/users/avatar-headshot?userIds=${userId}&size=150x150&format=Png&isCircular=false`,
       {
         headers: {
-          Accept: 'application/json',
+          Accept: "application/json",
           proxykey: env.ROBLOX_PROXY_KEY,
-          hostname: 'thumbnails.roblox.com',
-          'x-country': 'ca',
+          hostname: "thumbnails.roblox.com",
+          "x-country": "ca",
         },
-      }
+      },
     );
 
     if (!response.ok) {
       return NextResponse.json(
-        { error: 'Failed to fetch from Roblox API' },
-        { status: response.status }
+        { error: "Failed to fetch from Roblox API" },
+        { status: response.status },
       );
     }
 
@@ -39,22 +39,22 @@ export async function GET(request: NextRequest, props: { params: Promise<{ userI
         { imageUrl: data.data[0].imageUrl },
         {
           headers: {
-            'Cache-Control': 'public, s-maxage=3600, stale-while-revalidate=59',
+            "Cache-Control": "public, s-maxage=3600, stale-while-revalidate=59",
           },
-        }
+        },
       );
     } else {
       return NextResponse.json(
-        { imageUrl: '' },
+        { imageUrl: "" },
         {
           headers: {
-            'Cache-Control': 'public, s-maxage=3600, stale-while-revalidate=59',
+            "Cache-Control": "public, s-maxage=3600, stale-while-revalidate=59",
           },
-        }
+        },
       );
     }
   } catch (error) {
-    console.error('Error proxying Roblox avatar:', error);
-    return NextResponse.json({ error: 'Internal server error' }, { status: 500 });
+    console.error("Error proxying Roblox avatar:", error);
+    return NextResponse.json({ error: "Internal server error" }, { status: 500 });
   }
 }

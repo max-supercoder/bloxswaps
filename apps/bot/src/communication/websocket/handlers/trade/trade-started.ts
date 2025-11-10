@@ -1,12 +1,12 @@
-import { Bot, BotTradeStatus, Prisma, prisma, TradeRole, TradeStatus } from '@bloxswaps/database';
-import { BotManager } from '../../../../bot-management/index.js';
-import { MESSAGE_TYPES } from '../../../../constants/messaging.constants.js';
-import { TradeTimeoutService } from '../../../../services/trade-timeout.service.js';
-import { TradeWithAllRelations } from '../../../services/trade.js';
-import { TradeState } from '../../game-session-manager.js';
-import { TradeStartedMessage } from '../../schemas/index.js';
-import { performFraudCheck } from '../../utils/fraud-detection.js';
-import { BaseEventHandler, EventContext } from '../base-handler.js';
+import { Bot, BotTradeStatus, Prisma, prisma, TradeRole, TradeStatus } from "@bloxswaps/database";
+import { BotManager } from "../../../../bot-management/index.js";
+import { MESSAGE_TYPES } from "../../../../constants/messaging.constants.js";
+import { TradeTimeoutService } from "../../../../services/trade-timeout.service.js";
+import { TradeWithAllRelations } from "../../../services/trade.js";
+import { TradeState } from "../../game-session-manager.js";
+import { TradeStartedMessage } from "../../schemas/index.js";
+import { performFraudCheck } from "../../utils/fraud-detection.js";
+import { BaseEventHandler, EventContext } from "../base-handler.js";
 
 type TradeItemWithDetails = Prisma.TradeItemGetPayload<{
   include: {
@@ -20,7 +20,7 @@ const ALL_ITEM_DETAILS = await prisma.itemDetails.findMany();
  * Handles trade initiation events
  */
 export class TradeStartedHandler extends BaseEventHandler<TradeStartedMessage> {
-  readonly eventName = 'trade_started';
+  readonly eventName = "trade_started";
 
   async handle(message: TradeStartedMessage, context: EventContext): Promise<void> {
     try {
@@ -29,19 +29,19 @@ export class TradeStartedHandler extends BaseEventHandler<TradeStartedMessage> {
       const botManager = BotManager.getInstance();
       const bot = await botManager.db.getBotById(botId);
       if (!bot) {
-        this.log('error', `Bot not found`, { botId });
+        this.log("error", `Bot not found`, { botId });
         return;
       }
 
-      this.log('info', `Trade started`, { botId, userId, username });
+      this.log("info", `Trade started`, { botId, userId, username });
 
       // Get user's active trade
       const userTrade = await context.tradeService.getUserTrade(userId);
 
-      this.log('info', `User trade`, { userTrade });
+      this.log("info", `User trade`, { userTrade });
 
       if (!userTrade) {
-        this.log('warn', `No active USER_TRADE found for user`, { userId, username });
+        this.log("warn", `No active USER_TRADE found for user`, { userId, username });
         await Promise.all([
           context.gameSessionManager.declineTrade(botId),
           context.gameSessionManager.clearBotTrade(botId),
@@ -53,7 +53,7 @@ export class TradeStartedHandler extends BaseEventHandler<TradeStartedMessage> {
       const botTrade = userTrade.botTrades.find((bt) => bt.status === BotTradeStatus.IN_PROGRESS);
 
       if (botTrade && botTrade.botId !== botId) {
-        this.log('error', `No active bot trade found for bot`, {
+        this.log("error", `No active bot trade found for bot`, {
           botId,
           userId,
           username,
@@ -67,7 +67,7 @@ export class TradeStartedHandler extends BaseEventHandler<TradeStartedMessage> {
             botId,
             MESSAGE_TYPES.CHAT_MESSAGE,
             username,
-            `You should be trading with ${nextBot?.name} next, not ${bot.name}. Please trade with the next bot in the sequence.`
+            `You should be trading with ${nextBot?.name} next, not ${bot.name}. Please trade with the next bot in the sequence.`,
           ),
           context.gameSessionManager.declineTrade(botId),
           context.gameSessionManager.clearBotTrade(botId),
@@ -76,7 +76,7 @@ export class TradeStartedHandler extends BaseEventHandler<TradeStartedMessage> {
       }
 
       if (!botTrade) {
-        this.log('error', `No active BOT_TRADE found for bot`, {
+        this.log("error", `No active BOT_TRADE found for bot`, {
           botId,
           userId,
           username,
@@ -86,11 +86,11 @@ export class TradeStartedHandler extends BaseEventHandler<TradeStartedMessage> {
 
       const { isFraud, reason, newBalance } = await performFraudCheck(
         botTrade.items,
-        userTrade.user.siteBalance
+        userTrade.user.siteBalance,
       );
 
       if (isFraud) {
-        this.log('warn', `Fraud detected`, { botId, userId, username, reason, newBalance });
+        this.log("warn", `Fraud detected`, { botId, userId, username, reason, newBalance });
         await Promise.all([
           context.tradeService.cancelEntireTrade(userTrade.id, reason),
           context.gameSessionManager.declineTrade(botId),
@@ -107,17 +107,17 @@ export class TradeStartedHandler extends BaseEventHandler<TradeStartedMessage> {
         .find((bt) => bt.status === BotTradeStatus.IN_PROGRESS);
 
       if (nextPending && nextPending.botId !== botId) {
-        this.log('warn', `Next pending bot is not the current bot`, {
+        this.log("warn", `Next pending bot is not the current bot`, {
           botId,
           nextPendingBotId: nextPending.botId,
         });
         const nextBot = await botManager.db.getBotById(nextPending.botId);
-        const nextBotName = nextBot?.name || 'the next bot';
+        const nextBotName = nextBot?.name || "the next bot";
         await context.gameSessionManager.sendUserMessage(
           botId,
           MESSAGE_TYPES.GENERAL_MESSAGE,
           nextBotName,
-          'is next. Please trade with this bot first.'
+          "is next. Please trade with this bot first.",
         );
         await Promise.all([
           context.gameSessionManager.declineTrade(botId),
@@ -132,7 +132,7 @@ export class TradeStartedHandler extends BaseEventHandler<TradeStartedMessage> {
         userId: userTrade.user.id,
         robloxUserId: userTrade.user.robloxUserId,
         robloxUsername: username,
-        status: 'PENDING',
+        status: "PENDING",
         startTime: Date.now(),
         lastInteractionTime: Date.now(),
         botItemsAdded: false,
@@ -201,25 +201,25 @@ export class TradeStartedHandler extends BaseEventHandler<TradeStartedMessage> {
         const itemsNeeded = botTrade.items
           .filter((item) => item.tradeRole === TradeRole.USER)
           .map((item) => `${item.quantity}x${this.getDisplayName(item.itemDetails.inGameName)}`)
-          .join(', ');
+          .join(", ");
 
         context.gameSessionManager.sendUserMessage(
           botId,
           MESSAGE_TYPES.ITEMS_NEEDED,
           username,
-          itemsNeeded
+          itemsNeeded,
         );
         context.gameSessionManager.sendUserMessage(
           botId,
           MESSAGE_TYPES.GENERAL_MESSAGE,
           bot.name,
-          'is now busy with a trade.'
+          "is now busy with a trade.",
         );
       }
 
       TradeTimeoutService.getInstance().startTradeTimeout(botTrade.id, tradeState.userId, botId);
 
-      this.log('info', `Trade setup completed`, {
+      this.log("info", `Trade setup completed`, {
         tradeId: tradeState.tradeId,
         botId,
         userId,
@@ -235,20 +235,20 @@ export class TradeStartedHandler extends BaseEventHandler<TradeStartedMessage> {
     botId: string,
     userTrade: TradeWithAllRelations,
     missingItems: any[],
-    context: EventContext
+    context: EventContext,
   ): Promise<void> {
     const missingItemsText = missingItems
       .map((item) => `${item.quantity}x${this.getDisplayName(item.name)}`)
-      .join(', ');
+      .join(", ");
 
     await Promise.all([
       context.gameSessionManager.sendUserMessage(
         botId,
         MESSAGE_TYPES.MISSING_ITEMS,
         userTrade.user.robloxUsername,
-        missingItemsText
+        missingItemsText,
       ),
-      context.tradeService.cancelEntireTrade(userTrade.id, 'User missing required items'),
+      context.tradeService.cancelEntireTrade(userTrade.id, "User missing required items"),
       context.gameSessionManager.declineTrade(botId),
       context.gameSessionManager.clearBotTrade(botId),
       context.gameSessionManager
@@ -257,12 +257,12 @@ export class TradeStartedHandler extends BaseEventHandler<TradeStartedMessage> {
           if (response.success && response.data?.inventory) {
             context.inventoryService.updateUserInventory(
               userTrade.user.robloxUserId,
-              response.data.inventory
+              response.data.inventory,
             );
           }
         })
         .catch((error) => {
-          this.log('error', `Failed to get user inventory for trade`, {
+          this.log("error", `Failed to get user inventory for trade`, {
             botId,
             tradeId: userTrade.id,
             error,
@@ -275,13 +275,13 @@ export class TradeStartedHandler extends BaseEventHandler<TradeStartedMessage> {
     bot: Bot,
     userTrade: TradeWithAllRelations,
     missingItems: TradeItemWithDetails[],
-    context: EventContext
+    context: EventContext,
   ): Promise<void> {
     const missingItemsText = missingItems
       .map((item) => `${item.quantity}x ${this.getDisplayName(item.itemDetails.inGameName)}`)
-      .join(', ');
+      .join(", ");
 
-    this.log('warn', `Bot missing required items for trade`, {
+    this.log("warn", `Bot missing required items for trade`, {
       botId: bot.id,
       tradeId: userTrade.id,
       missingItems: missingItems.length,
@@ -293,7 +293,7 @@ export class TradeStartedHandler extends BaseEventHandler<TradeStartedMessage> {
         bot.id,
         MESSAGE_TYPES.CHAT_MESSAGE,
         userTrade.user.robloxUsername,
-        `Sorry, I'm missing the following items: ${missingItemsText}`
+        `Sorry, I'm missing the following items: ${missingItemsText}`,
       ),
       context.tradeService.updateTradeStatus({
         id: userTrade.id,
@@ -311,12 +311,12 @@ export class TradeStartedHandler extends BaseEventHandler<TradeStartedMessage> {
             id: bot.id,
             name: bot.name,
             inventory: inventory.data.inventory,
-            game: 'MM2',
+            game: "MM2",
           });
         }
       })
       .catch((error) => {
-        this.log('error', `Failed to get bot inventory for trade`, {
+        this.log("error", `Failed to get bot inventory for trade`, {
           botId: bot.id,
           tradeId: userTrade.id,
           error,
@@ -326,7 +326,7 @@ export class TradeStartedHandler extends BaseEventHandler<TradeStartedMessage> {
 
   private getDisplayName(inGameName: string): string {
     const itemDetails = ALL_ITEM_DETAILS.find((i) => i.inGameName === inGameName);
-    const isChroma = itemDetails?.chroma ? ' (Chroma) ' : '';
+    const isChroma = itemDetails?.chroma ? " (Chroma) " : "";
     return (isChroma + itemDetails?.displayName)?.toLowerCase() || inGameName.toLowerCase();
   }
 }

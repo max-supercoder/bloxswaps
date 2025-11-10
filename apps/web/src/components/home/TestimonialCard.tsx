@@ -1,5 +1,5 @@
-import { Card } from '@heroui/react';
-import { Star } from 'lucide-react';
+import { Card } from "@heroui/react";
+import { Star } from "lucide-react";
 
 interface TestimonialCardProps {
   name: string;

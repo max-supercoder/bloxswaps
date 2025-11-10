@@ -1,9 +1,9 @@
-import { getBotManager } from '../bot-management/core/bot.manager.js';
-import { inventoryService } from '../communication/services/index.js';
-import { gameSessionManager } from '../communication/websocket/game-session-manager.js';
-import { BOT_INVENTORY_SYNC_MAX_RETRIES } from '../constants/bot.constants.js';
-import { InventorySyncContext, TaskResult, TaskStatus } from '../types/task.types.js';
-import { BaseTask } from './base-task.js';
+import { getBotManager } from "../bot-management/core/bot.manager.js";
+import { inventoryService } from "../communication/services/index.js";
+import { gameSessionManager } from "../communication/websocket/game-session-manager.js";
+import { BOT_INVENTORY_SYNC_MAX_RETRIES } from "../constants/bot.constants.js";
+import { InventorySyncContext, TaskResult, TaskStatus } from "../types/task.types.js";
+import { BaseTask } from "./base-task.js";
 
 /**
  * Bot Inventory Sync Task
@@ -26,7 +26,9 @@ export class InventorySyncTask extends BaseTask<InventorySyncContext, boolean> {
     const { botId, retryCount } = this.context;
 
     try {
-      console.log(`Starting inventory sync for bot ${botId} (attempt ${retryCount + 1}/${BOT_INVENTORY_SYNC_MAX_RETRIES})`);
+      console.log(
+        `Starting inventory sync for bot ${botId} (attempt ${retryCount + 1}/${BOT_INVENTORY_SYNC_MAX_RETRIES})`,
+      );
 
       // Check for cancellation before making API call
       this.checkCancellation();
@@ -34,7 +36,7 @@ export class InventorySyncTask extends BaseTask<InventorySyncContext, boolean> {
       // Get bot details first to get the bot name
       const botManager = getBotManager();
       const bot = await botManager.db.getBotById(botId);
-      
+
       if (!bot) {
         throw new Error(`Bot ${botId} not found in database`);
       }
@@ -43,7 +45,7 @@ export class InventorySyncTask extends BaseTask<InventorySyncContext, boolean> {
       const inventoryResponse = await this.requestBotInventory(botId);
 
       if (!inventoryResponse) {
-        throw new Error('Failed to get inventory response from bot');
+        throw new Error("Failed to get inventory response from bot");
       }
 
       // Check for cancellation before database operations
@@ -54,21 +56,24 @@ export class InventorySyncTask extends BaseTask<InventorySyncContext, boolean> {
         id: botId,
         name: bot.name,
         inventory: inventoryResponse,
-        game: 'MM2', // Add game parameter like in trade-completed.ts
+        game: "MM2", // Add game parameter like in trade-completed.ts
       });
 
       console.log(`Successfully synced inventory for bot ${botId}`);
       return this.createSuccessResult(true);
-
     } catch (error) {
-      const errorMessage = error instanceof Error ? error.message : 'Unknown error during inventory sync';
-      
+      const errorMessage =
+        error instanceof Error ? error.message : "Unknown error during inventory sync";
+
       // If this was a cancellation, don't retry
-      if (errorMessage.includes('cancelled')) {
+      if (errorMessage.includes("cancelled")) {
         return this.createFailureResult(errorMessage);
       }
 
-      console.error(`Inventory sync failed for bot ${botId} (attempt ${retryCount + 1}):`, errorMessage);
+      console.error(
+        `Inventory sync failed for bot ${botId} (attempt ${retryCount + 1}):`,
+        errorMessage,
+      );
 
       // If we haven't exceeded max retries, we could create a new task for retry
       // But for now, just fail this attempt
@@ -90,7 +95,7 @@ export class InventorySyncTask extends BaseTask<InventorySyncContext, boolean> {
       // Get bot details to get the bot name
       const botManager = getBotManager();
       const bot = await botManager.db.getBotById(botId);
-      
+
       if (!bot) {
         console.error(`Bot ${botId} not found in database`);
         return null;
@@ -107,41 +112,48 @@ export class InventorySyncTask extends BaseTask<InventorySyncContext, boolean> {
         console.log(`Successfully retrieved fresh inventory for bot ${botId}`);
         return inventoryResponse.data.inventory as Record<string, number>;
       } else {
-        console.warn(`Bot ${botId} returned unsuccessful response or no inventory data:`, inventoryResponse);
-        
+        console.warn(
+          `Bot ${botId} returned unsuccessful response or no inventory data:`,
+          inventoryResponse,
+        );
+
         // Fallback to database inventory if bot request fails
         console.log(`Falling back to database inventory for bot ${botId}`);
         const existingInventory = await inventoryService.getBotInventory(botId);
-        
+
         if (existingInventory) {
           console.log(`Retrieved fallback inventory from database for bot ${botId}`);
           return existingInventory;
         }
-        
+
         return null;
       }
-      
     } catch (error) {
       console.error(`Error requesting fresh inventory for bot ${botId}:`, error);
-      
+
       // If the request failed due to cancellation, don't fallback
-      if (error instanceof Error && error.message.includes('cancelled')) {
+      if (error instanceof Error && error.message.includes("cancelled")) {
         throw error;
       }
-      
+
       try {
         // Fallback to database inventory if bot communication fails
-        console.log(`Bot communication failed, falling back to database inventory for bot ${botId}`);
+        console.log(
+          `Bot communication failed, falling back to database inventory for bot ${botId}`,
+        );
         const existingInventory = await inventoryService.getBotInventory(botId);
-        
+
         if (existingInventory) {
           console.log(`Retrieved fallback inventory from database for bot ${botId}`);
           return existingInventory;
         }
-        
+
         return null;
       } catch (fallbackError) {
-        console.error(`Both bot request and database fallback failed for bot ${botId}:`, fallbackError);
+        console.error(
+          `Both bot request and database fallback failed for bot ${botId}:`,
+          fallbackError,
+        );
         return null;
       }
     }

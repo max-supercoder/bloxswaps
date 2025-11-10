@@ -1,24 +1,24 @@
-import { MESSAGE_TYPES } from '../../../../constants/messaging.constants.js';
-import { TradeAcceptRequestedMessage } from '../../schemas/index.js';
-import { performFraudCheck } from '../../utils/fraud-detection.js';
-import { BaseEventHandler, EventContext } from '../base-handler.js';
+import { MESSAGE_TYPES } from "../../../../constants/messaging.constants.js";
+import { TradeAcceptRequestedMessage } from "../../schemas/index.js";
+import { performFraudCheck } from "../../utils/fraud-detection.js";
+import { BaseEventHandler, EventContext } from "../base-handler.js";
 
 /**
  * Handles trade accept requests from users
  * This happens when a user accepts a trade request
  */
 export class TradeAcceptRequestedHandler extends BaseEventHandler<TradeAcceptRequestedMessage> {
-  readonly eventName = 'trade_accept_requested';
+  readonly eventName = "trade_accept_requested";
 
   async handle(message: TradeAcceptRequestedMessage, context: EventContext): Promise<void> {
     try {
       const { botId, tradeItems } = message;
 
-      this.log('info', `Trade accept requested`, { botId });
+      this.log("info", `Trade accept requested`, { botId });
 
       const botState = context.gameSessionManager.getBotState(botId);
       if (!botState?.currentTrade) {
-        this.log('error', `No active trade found for bot`, { botId });
+        this.log("error", `No active trade found for bot`, { botId });
         return;
       }
 
@@ -27,7 +27,7 @@ export class TradeAcceptRequestedHandler extends BaseEventHandler<TradeAcceptReq
       // First, check if the trade is still active in the database
       const botTrade = await context.tradeService.getBotTradeById(tradeState.tradeId, true);
       if (!botTrade) {
-        this.log('warn', `Trade no longer active in database`, {
+        this.log("warn", `Trade no longer active in database`, {
           botId,
           tradeId: tradeState.tradeId,
         });
@@ -37,7 +37,7 @@ export class TradeAcceptRequestedHandler extends BaseEventHandler<TradeAcceptReq
         await context.gameSessionManager.sendUserMessage(
           botId,
           MESSAGE_TYPES.TRADE_CANCELLED,
-          tradeState.robloxUsername
+          tradeState.robloxUsername,
         );
         context.gameSessionManager.clearBotTrade(botId);
         return;
@@ -46,7 +46,7 @@ export class TradeAcceptRequestedHandler extends BaseEventHandler<TradeAcceptReq
       // Secondly, we check if the parent trade is still active
       const parentTrade = await context.tradeService.getTradeById(botTrade.trade.id, true);
       if (!parentTrade) {
-        this.log('warn', `Parent trade no longer active in database`, {
+        this.log("warn", `Parent trade no longer active in database`, {
           botId,
           tradeId: botTrade.trade.id,
         });
@@ -55,7 +55,7 @@ export class TradeAcceptRequestedHandler extends BaseEventHandler<TradeAcceptReq
           context.gameSessionManager.clearBotTrade(botId),
           context.tradeService.cancelEntireTrade(
             botTrade.trade.id,
-            'Parent trade no longer active in database'
+            "Parent trade no longer active in database",
           ),
         ]);
         return;
@@ -71,7 +71,7 @@ export class TradeAcceptRequestedHandler extends BaseEventHandler<TradeAcceptReq
       });
 
       if (!hasAllItems) {
-        this.log('warn', `User missing required items`, {
+        this.log("warn", `User missing required items`, {
           botId,
           tradeId: tradeState.tradeId,
           expectedItems: expectedItems.length,
@@ -82,35 +82,35 @@ export class TradeAcceptRequestedHandler extends BaseEventHandler<TradeAcceptReq
           botId,
           MESSAGE_TYPES.EXTRA_ITEMS,
           tradeState.robloxUsername,
-          'Please add the correct items to the trade.'
+          "Please add the correct items to the trade.",
         );
         return;
       }
 
       // if the user is giving extra items, send a message to the user
       const extraItems = userItems.filter(
-        (item) => !expectedItems.some((expectedItem) => expectedItem.name === item.name)
+        (item) => !expectedItems.some((expectedItem) => expectedItem.name === item.name),
       );
 
       if (extraItems.length > 0) {
         await context.gameSessionManager.sendUserMessage(
           botId,
           MESSAGE_TYPES.EXTRA_ITEMS,
-          tradeState.robloxUsername
+          tradeState.robloxUsername,
         );
         return;
       }
 
       const { isFraud, reason, newBalance } = await performFraudCheck(
         botTrade.items,
-        botTrade.trade.user.siteBalance
+        botTrade.trade.user.siteBalance,
       );
       if (isFraud) {
-        this.log('warn', `Fraud detected`, { botId, reason, newBalance });
+        this.log("warn", `Fraud detected`, { botId, reason, newBalance });
         await Promise.all([
           context.gameSessionManager.declineTrade(botId),
           context.gameSessionManager.clearBotTrade(botId),
-          context.tradeService.cancelEntireTrade(botTrade.trade.id, reason ?? 'Fraud detected'),
+          context.tradeService.cancelEntireTrade(botTrade.trade.id, reason ?? "Fraud detected"),
         ]);
         return;
       }
@@ -124,7 +124,7 @@ export class TradeAcceptRequestedHandler extends BaseEventHandler<TradeAcceptReq
 
   async validate(message: TradeAcceptRequestedMessage, context: EventContext): Promise<boolean> {
     if (!message.botId || !message.tradeItems) {
-      this.log('warn', 'Missing required fields in trade accept request', {
+      this.log("warn", "Missing required fields in trade accept request", {
         hasBotId: !!message.botId,
         hasTradeItems: !!message.tradeItems,
       });

@@ -1,8 +1,8 @@
-'use client';
+"use client";
 
-import { useAdminOperations } from '../hooks/useAdminOperations';
-import { useAdminContext } from '../providers/AdminProvider';
-import AdminContentRenderer from './AdminContentRenderer';
+import { useAdminOperations } from "../hooks/useAdminOperations";
+import { useAdminContext } from "../providers/AdminProvider";
+import AdminContentRenderer from "./AdminContentRenderer";
 
 /**
  * Admin Content Component
@@ -51,8 +51,8 @@ function AdminContent() {
       formState={{
         balanceAmount,
         tradingEnabled,
-        searchUsername: '',
-        userId: '',
+        searchUsername: "",
+        userId: "",
       }}
       isLoading={isLoading}
       operations={{

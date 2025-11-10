@@ -10,7 +10,8 @@ export class Resolvable<T = any> {
   private _isResolved = false;
   private messageId?: string; // For debugging
 
-  constructor(timeoutMs = 10000, messageId?: string) { // Reduced default timeout from 30s to 10s
+  constructor(timeoutMs = 10000, messageId?: string) {
+    // Reduced default timeout from 30s to 10s
     this.messageId = messageId;
     this.promise = new Promise<T>((resolve, reject) => {
       this.resolvePromise = resolve;
@@ -31,13 +32,14 @@ export class Resolvable<T = any> {
    */
   resolve(value: T): void {
     if (this._isResolved) {
-      if (process.env.NODE_ENV === 'development') {
-        console.warn(`[RESOLVABLE] Attempted to resolve already resolved promise for messageId: ${this.messageId}`);
+      if (process.env.NODE_ENV === "development") {
+        console.warn(
+          `[RESOLVABLE] Attempted to resolve already resolved promise for messageId: ${this.messageId}`,
+        );
       }
       return;
     }
-    
-    
+
     this._isResolved = true;
     this.clearTimeout();
     this.resolvePromise(value);
@@ -48,13 +50,14 @@ export class Resolvable<T = any> {
    */
   reject(reason: any): void {
     if (this._isResolved) {
-      if (process.env.NODE_ENV === 'development') {
-        console.warn(`[RESOLVABLE] Attempted to reject already resolved promise for messageId: ${this.messageId}`);
+      if (process.env.NODE_ENV === "development") {
+        console.warn(
+          `[RESOLVABLE] Attempted to reject already resolved promise for messageId: ${this.messageId}`,
+        );
       }
       return;
     }
-    
-    
+
     this._isResolved = true;
     this.clearTimeout();
     this.rejectPromise(reason);
@@ -90,4 +93,4 @@ export class Resolvable<T = any> {
   destroy(): void {
     this.clearTimeout();
   }
-} 
+}

@@ -1,5 +1,5 @@
-import AnimatedNumber from '@web/src/components/ui/common/AnimatedNumber';
-import CoinIcon from '@web/src/components/ui/icons/CoinIcon';
+import AnimatedNumber from "@web/src/components/ui/common/AnimatedNumber";
+import CoinIcon from "@web/src/components/ui/icons/CoinIcon";
 
 export default function Balance({ balance }: { balance: number }) {
   return (

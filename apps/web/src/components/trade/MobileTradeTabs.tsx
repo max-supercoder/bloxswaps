@@ -1,12 +1,12 @@
-import { Button } from '@heroui/react';
-import { InventoryItem } from '@web/src/@types/api.responses';
-import ReceiveTrade from '@web/src/components/trade/grids/ReceiveTrade';
-import SendTrade from '@web/src/components/trade/grids/SendTrade';
-import { InventoryViewMode } from '@web/src/hooks/useSendInventorySync';
-import { useInventoryStore } from '@web/src/stores/inventory';
-import { useTranslations } from 'next-intl';
-import React, { Key, memo, useEffect, useMemo, useRef, useState } from 'react';
-import SearchCard from './cards/SearchCard';
+import { Button } from "@heroui/react";
+import { InventoryItem } from "@web/src/@types/api.responses";
+import ReceiveTrade from "@web/src/components/trade/grids/ReceiveTrade";
+import SendTrade from "@web/src/components/trade/grids/SendTrade";
+import { InventoryViewMode } from "@web/src/hooks/useSendInventorySync";
+import { useInventoryStore } from "@web/src/stores/inventory";
+import { useTranslations } from "next-intl";
+import React, { Key, memo, useEffect, useMemo, useRef, useState } from "react";
+import SearchCard from "./cards/SearchCard";
 
 interface MobileTradeTabsProps {
   onStartInventorySync: () => void;
@@ -21,7 +21,7 @@ const MobileTradeTabs = ({
   receiveItems,
   userItems,
 }: MobileTradeTabsProps) => {
-  const [selectedTab, setSelectedTab] = useState<Key>('you-offer');
+  const [selectedTab, setSelectedTab] = useState<Key>("you-offer");
   const { setSendTradeActiveTab, sendTradeActiveTab } = useInventoryStore();
   const scrollContainerRef = useRef<HTMLDivElement>(null);
   const t = useTranslations();
@@ -37,20 +37,20 @@ const MobileTradeTabs = ({
   useEffect(() => {
     if (scrollContainerRef.current) {
       const containerWidth = scrollContainerRef.current.offsetWidth;
-      const scrollPosition = selectedTab === 'you-offer' ? 0 : containerWidth;
+      const scrollPosition = selectedTab === "you-offer" ? 0 : containerWidth;
       scrollContainerRef.current.scrollTo({
         left: scrollPosition,
-        behavior: 'smooth',
+        behavior: "smooth",
       });
     }
   }, [selectedTab]);
 
   const buttonStyles = useMemo(
     () => ({
-      offer: selectedTab === 'you-offer' ? 'text-white' : 'text-[#636F9B]',
-      receive: selectedTab === 'you-receive' ? 'text-white' : 'text-[#636F9B]',
+      offer: selectedTab === "you-offer" ? "text-white" : "text-[#636F9B]",
+      receive: selectedTab === "you-receive" ? "text-white" : "text-[#636F9B]",
     }),
-    [selectedTab]
+    [selectedTab],
   );
 
   return (
@@ -60,32 +60,32 @@ const MobileTradeTabs = ({
           <div
             className="absolute h-8 w-[calc(50%-0.5rem)] bg-btn-grad rounded-md z-0 left-2"
             style={{
-              transform: `translateX(${selectedTab === 'you-offer' ? '0' : '100%'})`,
+              transform: `translateX(${selectedTab === "you-offer" ? "0" : "100%"})`,
             }}
           />
           <Button
             className={`w-full ${buttonStyles.offer}`}
             size="sm"
             variant="light"
-            onPress={() => handleTabChange('you-offer')}
+            onPress={() => handleTabChange("you-offer")}
           >
-            {t('PAGES.TRADE.COMMON.YOUR_OFFER')}
+            {t("PAGES.TRADE.COMMON.YOUR_OFFER")}
           </Button>
           <Button
             className={`w-full ${buttonStyles.receive}`}
             size="sm"
             variant="light"
-            onPress={() => handleTabChange('you-receive')}
+            onPress={() => handleTabChange("you-receive")}
           >
-            {t('PAGES.TRADE.COMMON.YOU_RECEIVE')}
+            {t("PAGES.TRADE.COMMON.YOU_RECEIVE")}
           </Button>
         </div>
       </div>
 
       {React.createElement(SearchCard, {
         activeTab: sendTradeActiveTab,
-        isRight: selectedTab === 'you-receive',
-        tabs: [t('PAGES.TRADE.COMMON.MY_SKINS'), t('PAGES.TRADE.COMMON.ALL_SKINS')],
+        isRight: selectedTab === "you-receive",
+        tabs: [t("PAGES.TRADE.COMMON.MY_SKINS"), t("PAGES.TRADE.COMMON.ALL_SKINS")],
         onTabChange: (index: number) => {
           handleViewChange(index);
         },

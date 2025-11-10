@@ -1,8 +1,8 @@
-import { BotTradeStatus, prisma, Prisma, TradeRole, TradeStatus } from '@bloxswaps/database';
-import { Decimal } from 'decimal.js';
-import { TradeItems } from '../../types/structure.types.js';
-import { GameTradeItem } from '../websocket/game-session-manager.js';
-import { quantityCalculator } from './quantity-calculator.js';
+import { BotTradeStatus, prisma, Prisma, TradeRole, TradeStatus } from "@bloxswaps/database";
+import { Decimal } from "decimal.js";
+import { TradeItems } from "../../types/structure.types.js";
+import { GameTradeItem } from "../websocket/game-session-manager.js";
+import { quantityCalculator } from "./quantity-calculator.js";
 
 const tradeInclude = {
   botTrades: {
@@ -15,7 +15,7 @@ const tradeInclude = {
         },
       },
     },
-    orderBy: { executionOrder: 'asc' as const },
+    orderBy: { executionOrder: "asc" as const },
   },
   affiliateTrade: true,
   user: {
@@ -55,7 +55,7 @@ export type UserTrade = {
   roles: string[];
   hasTrade: boolean;
   status: TradeStatus;
-  trade: (Omit<TradeWithAllRelations, 'items'> & { items: TradeItems }) | null;
+  trade: (Omit<TradeWithAllRelations, "items"> & { items: TradeItems }) | null;
 };
 
 const PROGRESS_GOALS = [
@@ -76,7 +76,7 @@ async function acquireTradeLock(tradeId: string): Promise<() => void> {
   const lock = new Promise<void>((resolve) => (release = resolve));
   tradeStatusLocks.set(
     tradeId,
-    prev.then(() => lock)
+    prev.then(() => lock),
   );
   return prev.then(() => release);
 }
@@ -122,13 +122,13 @@ export const tradeService = {
             .filter((i) => i.tradeRole === TradeRole.USER)
             .reduce(
               (acc, i) => acc.plus(new Decimal(i.price.buyPrice).times(i.quantity)),
-              new Decimal(0)
+              new Decimal(0),
             );
           const receivedItemsValue = botTrade.items
             .filter((i) => i.tradeRole === TradeRole.APP)
             .reduce(
               (acc, i) => acc.plus(new Decimal(i.price.sellPrice).times(i.quantity)),
-              new Decimal(0)
+              new Decimal(0),
             );
           const net = givenItemsValue.minus(receivedItemsValue);
 
@@ -152,7 +152,7 @@ export const tradeService = {
         }
 
         return { shouldCompleteParent: false, parentTradeId: parent.id };
-      }
+      },
     );
 
     if (completionDecision?.shouldCompleteParent) {
@@ -205,7 +205,7 @@ export const tradeService = {
    */
   getTradeById: async (
     tradeId: string,
-    inProgressOnly = false
+    inProgressOnly = false,
   ): Promise<TradeWithAllRelations | null> => {
     if (inProgressOnly) {
       const trade = await prisma.trade.findFirst({
@@ -227,7 +227,7 @@ export const tradeService = {
    */
   getBotTradeById: async (
     botTradeId: number,
-    inProgressOnly = false
+    inProgressOnly = false,
   ): Promise<BotTradeWithAllRelations | null> => {
     if (inProgressOnly) {
       const botTrade = await prisma.botTrade.findFirst({
@@ -277,7 +277,7 @@ export const tradeService = {
       itemDetails: { inGameName: string };
       tradeRole: TradeRole;
       quantity: number;
-    }[]
+    }[],
   ): TradeItems {
     // Create the expected format with giveItems and receiveItems categories
     const result: TradeItems = {
@@ -308,13 +308,13 @@ export const tradeService = {
         result.giveItems.push({
           name: itemName,
           quantity,
-          category: 'Weapons',
+          category: "Weapons",
         });
       } else if (tradeRole === TradeRole.APP) {
         result.receiveItems.push({
           name: itemName,
           quantity,
-          category: 'Weapons',
+          category: "Weapons",
         });
       } else {
         console.warn(`Unknown trade role for item: ${itemName}`, tradeRole);
@@ -371,7 +371,7 @@ export const tradeService = {
 
       if (allAffectedItemIds.length > 0) {
         console.log(
-          `Recalculating quantities for ${allAffectedItemIds.length} items affected by trade ${id} status change to ${status}`
+          `Recalculating quantities for ${allAffectedItemIds.length} items affected by trade ${id} status change to ${status}`,
         );
         await quantityCalculator.updateMultipleItemQuantities(allAffectedItemIds);
         console.log(`Quantity recalculation completed for trade ${id}`);
@@ -433,7 +433,7 @@ export const tradeService = {
                   data: { siteBalance: currentBalance.plus(goal.reward) },
                 });
                 console.log(
-                  `User ${user.id} reached milestone of ${goal.amount} and earned a bonus of ${goal.reward}`
+                  `User ${user.id} reached milestone of ${goal.amount} and earned a bonus of ${goal.reward}`,
                 );
               }
             }
@@ -451,7 +451,7 @@ export const tradeService = {
 
       return { success: true };
     } catch (error: any) {
-      console.error('Trade status update error:', error);
+      console.error("Trade status update error:", error);
       return { success: false, error: error.message };
     } finally {
       releaseLock();
@@ -466,7 +466,7 @@ export const tradeService = {
     tx: Prisma.TransactionClient,
     trade: TradeWithAllRelations,
     totalProfit: Decimal,
-    givenItemsValue: Decimal
+    givenItemsValue: Decimal,
   ) => {
     console.log(
       `[handleAffiliateCalculations] Starting affiliate calculations for trade ${trade.id}`,
@@ -477,7 +477,7 @@ export const tradeService = {
         givenItemsValue: givenItemsValue.toString(),
         hasAffiliateCode: !!trade.user.appliedAffiliateCode,
         affiliateCodeId: trade.user.appliedAffiliateCode?.id || null,
-      }
+      },
     );
 
     try {
@@ -486,10 +486,10 @@ export const tradeService = {
         console.log(
           `[handleAffiliateCalculations] Skipping affiliate calculations for trade ${trade.id}:`,
           {
-            reason: 'No affiliate code applied',
+            reason: "No affiliate code applied",
             hasAffiliateCode: !!trade.user.appliedAffiliateCode,
             tradeId: trade.id,
-          }
+          },
         );
         return;
       }
@@ -507,7 +507,7 @@ export const tradeService = {
           totalProfit: totalProfit.toString(),
           affiliateProfit: affiliateProfit.toString(),
           affiliateCodeId: trade.user.appliedAffiliateCode.id,
-        }
+        },
       );
 
       const affiliateTradeResult = await tx.affiliateTrade.create({
@@ -527,7 +527,7 @@ export const tradeService = {
           tradeId: trade.id,
           affiliateCodeId: trade.user.appliedAffiliateCode.id,
           affiliateProfit: affiliateProfit.toString(),
-        }
+        },
       );
     } catch (error) {
       console.error(
@@ -539,7 +539,7 @@ export const tradeService = {
           userId: trade.userId,
           givenItemsValue: givenItemsValue.toString(),
           totalProfit: totalProfit.toString(),
-        }
+        },
       );
       // Don't throw error to prevent trade completion from failing
     }
@@ -548,7 +548,7 @@ export const tradeService = {
   validateTradeItems: async (tradeId: string, actualItems: GameTradeItem[]) => {
     const trade = await tradeService.getTradeById(tradeId);
     if (!trade) {
-      return { isValid: false, reason: 'Trade not found' };
+      return { isValid: false, reason: "Trade not found" };
     }
 
     const flatItems = trade.botTrades.flatMap((bt) => bt.items);
@@ -557,14 +557,14 @@ export const tradeService = {
     for (const item of expectedItems) {
       const actualItem = actualItems.find((i) => i.name === item.itemDetails.inGameName);
       if (!actualItem) {
-        return { isValid: false, reason: 'Missing item' };
+        return { isValid: false, reason: "Missing item" };
       }
 
       if (actualItem.quantity < item.quantity) {
-        return { isValid: false, reason: 'Insufficient quantity' };
+        return { isValid: false, reason: "Insufficient quantity" };
       }
     }
 
-    return { isValid: true, reason: 'Trade items match expected items' };
+    return { isValid: true, reason: "Trade items match expected items" };
   },
 };

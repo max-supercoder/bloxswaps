@@ -1,9 +1,9 @@
-'use client';
+"use client";
 
-import { CTASection } from '@web/src/components/home/CTASection';
-import { FeaturesSection } from '@web/src/components/home/FeaturesSection';
-import { HeroSection } from '@web/src/components/home/HeroSection';
-import { ProcessSection } from '@web/src/components/home/ProcessSection';
+import { CTASection } from "@web/src/components/home/CTASection";
+import { FeaturesSection } from "@web/src/components/home/FeaturesSection";
+import { HeroSection } from "@web/src/components/home/HeroSection";
+import { ProcessSection } from "@web/src/components/home/ProcessSection";
 
 const Client = () => {
   return (

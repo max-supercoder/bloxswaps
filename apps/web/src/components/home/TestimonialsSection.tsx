@@ -1,5 +1,5 @@
-import { Chip } from '@heroui/react';
-import { TestimonialCard } from './TestimonialCard';
+import { Chip } from "@heroui/react";
+import { TestimonialCard } from "./TestimonialCard";
 
 export const TestimonialsSection = () => {
   return (

@@ -1,7 +1,7 @@
-import { Button, Divider } from '@heroui/react';
-import { TradeWithItemDetails } from '@web/src/app/[locale]/admin/client';
-import { motion } from 'framer-motion';
-import { ArrowDownCircle, ArrowUpCircle, BarChart2, RefreshCw } from 'lucide-react';
+import { Button, Divider } from "@heroui/react";
+import { TradeWithItemDetails } from "@web/src/app/[locale]/admin/client";
+import { motion } from "framer-motion";
+import { ArrowDownCircle, ArrowUpCircle, BarChart2, RefreshCw } from "lucide-react";
 
 // Animation variants
 const containerVariants = {
@@ -20,7 +20,7 @@ const itemVariants = {
     opacity: 1,
     y: 0,
     transition: {
-      type: 'spring',
+      type: "spring",
       duration: 0.5,
     },
   },
@@ -42,12 +42,12 @@ export default function RecentTrades({ trades, isLoading, onRefresh }: RecentTra
   // Get status color based on trade status
   const getStatusColors = (status: string) => {
     switch (status) {
-      case 'COMPLETED':
-        return { bg: 'bg-green-900/30', border: 'border-green-500/30', text: 'text-green-400' };
-      case 'CANCELLED':
-        return { bg: 'bg-red-900/30', border: 'border-red-500/30', text: 'text-red-400' };
+      case "COMPLETED":
+        return { bg: "bg-green-900/30", border: "border-green-500/30", text: "text-green-400" };
+      case "CANCELLED":
+        return { bg: "bg-red-900/30", border: "border-red-500/30", text: "text-red-400" };
       default:
-        return { bg: 'bg-yellow-900/30', border: 'border-yellow-500/30', text: 'text-yellow-300' };
+        return { bg: "bg-yellow-900/30", border: "border-yellow-500/30", text: "text-yellow-300" };
     }
   };
 
@@ -111,7 +111,7 @@ export default function RecentTrades({ trades, isLoading, onRefresh }: RecentTra
                     </div>
                     <ul className="space-y-2">
                       {trade.items
-                        .filter((item) => item.tradeRole === 'GIVE')
+                        .filter((item) => item.tradeRole === "GIVE")
                         .map((item) => (
                           <li key={item.id} className="flex justify-between text-xs">
                             <span className="text-white">{item.itemDetails.displayName}</span>
@@ -119,7 +119,7 @@ export default function RecentTrades({ trades, isLoading, onRefresh }: RecentTra
                           </li>
                         ))}
                     </ul>
-                    {trade.items.filter((item) => item.tradeRole === 'GIVE').length === 0 && (
+                    {trade.items.filter((item) => item.tradeRole === "GIVE").length === 0 && (
                       <span className="text-xs text-gray-500 italic">No items given</span>
                     )}
                   </div>
@@ -129,7 +129,7 @@ export default function RecentTrades({ trades, isLoading, onRefresh }: RecentTra
                     </div>
                     <ul className="space-y-2">
                       {trade.items
-                        .filter((item) => item.tradeRole === 'RECEIVE')
+                        .filter((item) => item.tradeRole === "RECEIVE")
                         .map((item) => (
                           <li key={item.id} className="flex justify-between text-xs">
                             <span className="text-white">{item.itemDetails.displayName}</span>
@@ -137,7 +137,7 @@ export default function RecentTrades({ trades, isLoading, onRefresh }: RecentTra
                           </li>
                         ))}
                     </ul>
-                    {trade.items.filter((item) => item.tradeRole === 'RECEIVE').length === 0 && (
+                    {trade.items.filter((item) => item.tradeRole === "RECEIVE").length === 0 && (
                       <span className="text-xs text-gray-500 italic">No items received</span>
                     )}
                   </div>

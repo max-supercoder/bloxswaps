@@ -3,21 +3,21 @@
  * Centralized factory for creating and managing service instances with proper dependency injection
  */
 
-import { Bot } from '@bloxswaps/database';
-import { SOCIALS_CONFIG } from '../constants/index.js';
+import { Bot } from "@bloxswaps/database";
+import { SOCIALS_CONFIG } from "../constants/index.js";
 
 // Import utility services
-import { CacheManager } from './cache.manager.js';
-import { ConcurrencyManager } from './concurrency.manager.js';
-import { DatabaseService } from './database.service.js';
-import { ErrorService } from './error.service.js';
-import { HttpService } from './http.service.js';
-import { NotificationService } from './notification.service.js';
+import { CacheManager } from "./cache.manager.js";
+import { ConcurrencyManager } from "./concurrency.manager.js";
+import { DatabaseService } from "./database.service.js";
+import { ErrorService } from "./error.service.js";
+import { HttpService } from "./http.service.js";
+import { NotificationService } from "./notification.service.js";
 
 // Import business services
-import { CookieManager } from '../services/cookie.manager.js';
-import { FriendRequestManager } from '../services/friend-request.manager.js';
-import { ThumbnailService } from '../services/thumbnail.service.js';
+import { CookieManager } from "../services/cookie.manager.js";
+import { FriendRequestManager } from "../services/friend-request.manager.js";
+import { ThumbnailService } from "../services/thumbnail.service.js";
 
 /**
  * Service container interface
@@ -30,7 +30,7 @@ export interface ServiceContainer {
   errorService: ErrorService;
   concurrencyManager: ConcurrencyManager;
   lobbyOwnersCache: CacheManager<Bot[]>;
-  
+
   // Business services
   cookieManager: CookieManager;
   friendRequestManager: FriendRequestManager;
@@ -91,7 +91,7 @@ export class ServiceFactory {
     const httpService = HttpService.getInstance();
     const databaseService = DatabaseService.getInstance();
     const errorService = ErrorService.getInstance();
-    
+
     // Initialize managers with configuration
     const concurrencyManager = new ConcurrencyManager(this.config.maxConcurrency!);
     const lobbyOwnersCache = new CacheManager<Bot[]>(this.config.lobbyOwnersCacheTTL!);
@@ -110,7 +110,7 @@ export class ServiceFactory {
       errorService,
       concurrencyManager,
       lobbyOwnersCache,
-      
+
       // Business services
       cookieManager,
       friendRequestManager,
@@ -126,7 +126,7 @@ export class ServiceFactory {
    */
   getServices(): ServiceContainer {
     if (!this.services) {
-      throw new Error('Services not initialized. Call initializeServices() first.');
+      throw new Error("Services not initialized. Call initializeServices() first.");
     }
     return this.services;
   }
@@ -168,18 +168,13 @@ export class ServiceFactory {
    */
   async getHealthStatus(): Promise<Record<string, any>> {
     if (!this.services) {
-      return { status: 'not_initialized' };
+      return { status: "not_initialized" };
     }
 
     const { databaseService, httpService, errorService, thumbnailService } = this.services;
 
     try {
-      const [
-        dbHealth,
-        httpStats,
-        errorStats,
-        thumbnailStats,
-      ] = await Promise.all([
+      const [dbHealth, httpStats, errorStats, thumbnailStats] = await Promise.all([
         databaseService.healthCheck(),
         Promise.resolve(httpService.getStats()),
         Promise.resolve(errorService.getErrorStats()),
@@ -187,7 +182,7 @@ export class ServiceFactory {
       ]);
 
       return {
-        status: 'healthy',
+        status: "healthy",
         database: { healthy: dbHealth },
         http: httpStats,
         errors: errorStats,
@@ -196,7 +191,7 @@ export class ServiceFactory {
       };
     } catch (error) {
       return {
-        status: 'unhealthy',
+        status: "unhealthy",
         error: error instanceof Error ? error.message : String(error),
         timestamp: new Date().toISOString(),
       };
@@ -225,20 +220,20 @@ export class ServiceFactory {
   async shutdown(): Promise<void> {
     if (!this.services) return;
 
-    try {      
+    try {
       // Clean up friend request listeners
       this.services.friendRequestManager.cleanupAllListeners();
-      
+
       // Clear caches
       this.services.lobbyOwnersCache.clear();
       this.services.thumbnailService.clearCaches();
-      
+
       // Clear error tracking
       this.services.errorService.clearErrorTracking();
-      
-      console.log('All services shut down gracefully');
+
+      console.log("All services shut down gracefully");
     } catch (error) {
-      console.error('Error during service shutdown:', error);
+      console.error("Error during service shutdown:", error);
     } finally {
       this.services = null;
     }
@@ -252,7 +247,7 @@ export class ServiceFactory {
     const notificationService = NotificationService.getInstance();
     const concurrencyManager = new ConcurrencyManager(1);
     const lobbyOwnersCache = new CacheManager<Bot[]>(60000);
-    
+
     return {
       notificationService,
       concurrencyManager,

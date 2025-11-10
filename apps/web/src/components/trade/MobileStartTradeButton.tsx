@@ -1,12 +1,12 @@
-import { Divider } from '@heroui/react';
-import CoinIcon from '@web/src/components/ui/icons/CoinIcon';
-import Logo from '@web/src/components/ui/icons/Logo';
-import { MobileCartTab, useCartStore } from '@web/src/stores/cart';
-import { motion } from 'framer-motion';
-import { useTranslations } from 'next-intl';
-import { memo, useCallback, useMemo } from 'react';
-import { PiHandTapDuotone } from 'react-icons/pi';
-import AnimatedNumber from '../ui/common/AnimatedNumber';
+import { Divider } from "@heroui/react";
+import CoinIcon from "@web/src/components/ui/icons/CoinIcon";
+import Logo from "@web/src/components/ui/icons/Logo";
+import { MobileCartTab, useCartStore } from "@web/src/stores/cart";
+import { motion } from "framer-motion";
+import { useTranslations } from "next-intl";
+import { memo, useCallback, useMemo } from "react";
+import { PiHandTapDuotone } from "react-icons/pi";
+import AnimatedNumber from "../ui/common/AnimatedNumber";
 
 interface MobileTradeButtonProps {
   openCartModal: () => void;
@@ -18,14 +18,14 @@ const MobileTradeButton: React.FC<MobileTradeButtonProps> = ({ openCartModal }) 
   const totalSendValue = useMemo(() => {
     return selectedSendItems.reduce(
       (acc, item) => acc + (Number(item.currentPrices.buyPrice) || 0) * item.selectedQuantity,
-      0
+      0,
     );
   }, [selectedSendItems]);
 
   const totalReceiveValue = useMemo(() => {
     return selectedReceiveItems.reduce(
       (acc, item) => acc + (Number(item.currentPrices.sellPrice) || 0) * item.selectedQuantity,
-      0
+      0,
     );
   }, [selectedReceiveItems]);
 
@@ -39,10 +39,10 @@ const MobileTradeButton: React.FC<MobileTradeButtonProps> = ({ openCartModal }) 
 
   const handleOpenCartModal = useCallback(
     (tab?: MobileCartTab) => {
-      setMobileCartTab(tab ?? 'you-offer');
+      setMobileCartTab(tab ?? "you-offer");
       openCartModal();
     },
-    [openCartModal, setMobileCartTab]
+    [openCartModal, setMobileCartTab],
   );
 
   return (
@@ -54,9 +54,9 @@ const MobileTradeButton: React.FC<MobileTradeButtonProps> = ({ openCartModal }) 
             <button
               className="relative flex flex-col items-start text-xs justify-center w-full bg-transparent p-0 text-left cursor-pointer"
               type="button"
-              onClick={() => handleOpenCartModal('you-offer')}
+              onClick={() => handleOpenCartModal("you-offer")}
             >
-              <p className="text-gray-300">{t('PAGES.TRADE.COMMON.YOU_PROVIDE')}</p>
+              <p className="text-gray-300">{t("PAGES.TRADE.COMMON.YOU_PROVIDE")}</p>
               <div className="flex items-center gap-1">
                 <span className="min-w-[80px] inline-block text-left">
                   <AnimatedNumber className="gap-1" prefix={<CoinIcon />} value={totalSendValue} />
@@ -77,7 +77,7 @@ const MobileTradeButton: React.FC<MobileTradeButtonProps> = ({ openCartModal }) 
               onClick={() => handleOpenCartModal()}
             >
               <Logo className="text-white" />
-              <p className="text-white text-xs font-medium">{t('COMMON.START_TRADE')}</p>
+              <p className="text-white text-xs font-medium">{t("COMMON.START_TRADE")}</p>
               <motion.div
                 animate={{
                   scale: [1, 1.2, 1],
@@ -85,8 +85,8 @@ const MobileTradeButton: React.FC<MobileTradeButtonProps> = ({ openCartModal }) 
                   transition: {
                     duration: 1.5,
                     repeat: Infinity,
-                    repeatType: 'loop',
-                    ease: 'easeInOut',
+                    repeatType: "loop",
+                    ease: "easeInOut",
                   },
                 }}
               >
@@ -97,9 +97,9 @@ const MobileTradeButton: React.FC<MobileTradeButtonProps> = ({ openCartModal }) 
             <button
               className="relative flex flex-col items-end text-xs justify-center w-full bg-transparent p-0 text-right cursor-pointer"
               type="button"
-              onClick={() => handleOpenCartModal('you-receive')}
+              onClick={() => handleOpenCartModal("you-receive")}
             >
-              <p className="text-gray-300">{t('PAGES.TRADE.COMMON.YOU_RECEIVE')}</p>
+              <p className="text-gray-300">{t("PAGES.TRADE.COMMON.YOU_RECEIVE")}</p>
               <div className="flex items-center gap-1">
                 <div className="h-5 w-5 flex items-center justify-center rounded-full bg-gray-700">
                   <p className="text-center text-white text-xs font-bold">

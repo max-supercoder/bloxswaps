@@ -1,8 +1,8 @@
-import { InventoryItem } from '@web/src/@types/api.responses';
-import { SortOption } from '@web/src/stores/productFilters';
-import { ItemRarity } from '@web/src/utils/constants';
-import Decimal from 'decimal.js';
-import { useMemo } from 'react';
+import { InventoryItem } from "@web/src/@types/api.responses";
+import { SortOption } from "@web/src/stores/productFilters";
+import { ItemRarity } from "@web/src/utils/constants";
+import Decimal from "decimal.js";
+import { useMemo } from "react";
 
 // Define the type for the filter arguments, mirroring the unexported Filter interface
 export interface FilterInput {
@@ -24,7 +24,7 @@ export interface FilteredItemsResult {
 export function useFilteredItems(
   items: InventoryItem[] | undefined | null,
   filters: FilterInput,
-  options?: { priceField?: 'sellPrice' | 'buyPrice' }
+  options?: { priceField?: "sellPrice" | "buyPrice" },
 ): InventoryItem[] {
   // Return just the array now
   const filteredData = useMemo((): InventoryItem[] => {
@@ -35,9 +35,9 @@ export function useFilteredItems(
 
     // Extract filter values
     const { rarity, searchQuery, price, sortBy } = filters;
-    const priceField = options?.priceField ?? 'sellPrice';
+    const priceField = options?.priceField ?? "sellPrice";
     const hasRarityFilter = rarity && rarity.length > 0;
-    const hasSearchFilter = searchQuery && searchQuery.trim() !== '';
+    const hasSearchFilter = searchQuery && searchQuery.trim() !== "";
 
     // --- REMOVED Max Price Calculation ---
 
@@ -67,9 +67,9 @@ export function useFilteredItems(
         // Apply search filter
         if (hasSearchFilter) {
           const query = searchQuery.toLowerCase().trim();
-          const title = (item.displayName || '').toLowerCase();
-          const type = (item.type || '').toLowerCase();
-          const itemRarity = (item.rarity || '').toLowerCase();
+          const title = (item.displayName || "").toLowerCase();
+          const type = (item.type || "").toLowerCase();
+          const itemRarity = (item.rarity || "").toLowerCase();
           if (!title.includes(query) && !type.includes(query) && !itemRarity.includes(query)) {
             return false;
           }
@@ -103,7 +103,7 @@ export function useFilteredItems(
     }
 
     // Apply sorting if sortBy is provided
-    if (sortBy && typeof sortBy.sortFn === 'function') {
+    if (sortBy && typeof sortBy.sortFn === "function") {
       finalFilteredData = [...finalFilteredData].sort(sortBy.sortFn);
     }
 

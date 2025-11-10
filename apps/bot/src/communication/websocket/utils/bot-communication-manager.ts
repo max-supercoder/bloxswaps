@@ -1,5 +1,5 @@
-import { WebSocketMessage } from '../schemas/index.js';
-import { Resolvable } from './resolvable.js';
+import { WebSocketMessage } from "../schemas/index.js";
+import { Resolvable } from "./resolvable.js";
 
 /**
  * Bot communication manager using Resolvable
@@ -30,7 +30,7 @@ export class BotCommunicationManager {
       resolvable.resolve(response);
     } else {
       // Only log warnings in development
-      if (process.env.NODE_ENV === 'development') {
+      if (process.env.NODE_ENV === "development") {
         console.warn(`[BOT_COMM] No pending operation found for messageId: ${messageId}`);
       }
     }
@@ -45,7 +45,7 @@ export class BotCommunicationManager {
       resolvable.reject(error);
     } else {
       // Only log warnings in development
-      if (process.env.NODE_ENV === 'development') {
+      if (process.env.NODE_ENV === "development") {
         console.warn(`[BOT_COMM] No pending operation found for messageId: ${messageId}`);
       }
     }
@@ -63,10 +63,15 @@ export class BotCommunicationManager {
         removedCount++;
       }
     }
-    
+
     // Only log if there are many operations or in development
-    if (removedCount > 0 || (process.env.NODE_ENV === 'development' && this.pendingOperations.size > 5)) {
-      console.log(`[BOT_COMM] Cleanup: removed ${removedCount}, remaining: ${this.pendingOperations.size}`);
+    if (
+      removedCount > 0 ||
+      (process.env.NODE_ENV === "development" && this.pendingOperations.size > 5)
+    ) {
+      console.log(
+        `[BOT_COMM] Cleanup: removed ${removedCount}, remaining: ${this.pendingOperations.size}`,
+      );
     }
   }
 
@@ -93,4 +98,4 @@ export class BotCommunicationManager {
 }
 
 // Export singleton instance
-export const botCommunicationManager = BotCommunicationManager.getInstance(); 
+export const botCommunicationManager = BotCommunicationManager.getInstance();

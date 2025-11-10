@@ -1,9 +1,9 @@
-import { exec } from 'child_process';
-import { writeFile } from 'fs/promises';
-import { join } from 'path';
-import { promisify } from 'util';
-import { adbConfig, luaConfig } from '../../config/index.js';
-import { getBotConfig } from './bot.lua.config.js';
+import { exec } from "child_process";
+import { writeFile } from "fs/promises";
+import { join } from "path";
+import { promisify } from "util";
+import { adbConfig, luaConfig } from "../../config/index.js";
+import { getBotConfig } from "./bot.lua.config.js";
 
 /**
  * Service for handling ADB operations to reconnect bots
@@ -45,7 +45,7 @@ export class AdbService {
   async connectToDevice(adbPort: number): Promise<boolean> {
     try {
       // Check if already connected
-      const devices = await this.executeAdbCommand('devices');
+      const devices = await this.executeAdbCommand("devices");
 
       if (devices.includes(`127.0.0.1:${adbPort}`)) {
         return true;
@@ -55,7 +55,7 @@ export class AdbService {
       await this.executeAdbCommand(`connect 127.0.0.1:${adbPort}`);
 
       // Verify connection was successful
-      const result = await this.executeAdbCommand('devices');
+      const result = await this.executeAdbCommand("devices");
       return result.includes(`127.0.0.1:${adbPort}`);
     } catch (error) {
       console.error(`Failed to connect to device on adbPort ${adbPort}:`, error);
@@ -74,10 +74,12 @@ export class AdbService {
     try {
       await this.executeAdbCommand(`-s 127.0.0.1:${adbPort} shell am force-stop com.roblox.client`);
 
-      await new Promise(resolve => setTimeout(resolve, 3000));
+      await new Promise((resolve) => setTimeout(resolve, 3000));
 
       const fullLink = `"roblox://experiences/start?placeId=${placeId}\\&linkCode=${linkCode}"`;
-      await this.executeAdbCommand(`-s 127.0.0.1:${adbPort} shell am start -a android.intent.action.VIEW -d ${fullLink}`);
+      await this.executeAdbCommand(
+        `-s 127.0.0.1:${adbPort} shell am start -a android.intent.action.VIEW -d ${fullLink}`,
+      );
 
       return true;
     } catch (error) {
@@ -95,26 +97,40 @@ export class AdbService {
     try {
       // Inject config before pushing
       const configScript = getBotConfig();
-      
+
       // Write config to a separate file
       const configFile = join(this.luaBasePath, `config.lua`);
       await writeFile(configFile, configScript);
-      
-      // Push modular bot files
-      const websocketModule = join(this.luaBasePath, 'games/MM2/modules/websocket.luau');
-      const tradeHandlerModule = join(this.luaBasePath, 'games/MM2/modules/tradeHandler.luau');
-      const messagingModule = join(this.luaBasePath, 'games/MM2/modules/messaging.luau');
-      const playerEventsModule = join(this.luaBasePath, 'games/MM2/modules/playerEvents.luau');
-      const botActionsModule = join(this.luaBasePath, 'games/MM2/modules/botActions.luau');
-      const mainScript = join(this.luaBasePath, 'games/MM2/index.luau');
 
-      await this.executeAdbCommand(`-s 127.0.0.1:${adbPort} push "${configFile}" /storage/emulated/0/Delta/Autoexecute/`);
-      await this.executeAdbCommand(`-s 127.0.0.1:${adbPort} push "${websocketModule}" /storage/emulated/0/Delta/Autoexecute/`);
-      await this.executeAdbCommand(`-s 127.0.0.1:${adbPort} push "${tradeHandlerModule}" /storage/emulated/0/Delta/Autoexecute/`);
-      await this.executeAdbCommand(`-s 127.0.0.1:${adbPort} push "${messagingModule}" /storage/emulated/0/Delta/Autoexecute/`);
-      await this.executeAdbCommand(`-s 127.0.0.1:${adbPort} push "${playerEventsModule}" /storage/emulated/0/Delta/Autoexecute/`);
-      await this.executeAdbCommand(`-s 127.0.0.1:${adbPort} push "${botActionsModule}" /storage/emulated/0/Delta/Autoexecute/`);
-      await this.executeAdbCommand(`-s 127.0.0.1:${adbPort} push "${mainScript}" /storage/emulated/0/Delta/Autoexecute/`);
+      // Push modular bot files
+      const websocketModule = join(this.luaBasePath, "games/MM2/modules/websocket.luau");
+      const tradeHandlerModule = join(this.luaBasePath, "games/MM2/modules/tradeHandler.luau");
+      const messagingModule = join(this.luaBasePath, "games/MM2/modules/messaging.luau");
+      const playerEventsModule = join(this.luaBasePath, "games/MM2/modules/playerEvents.luau");
+      const botActionsModule = join(this.luaBasePath, "games/MM2/modules/botActions.luau");
+      const mainScript = join(this.luaBasePath, "games/MM2/index.luau");
+
+      await this.executeAdbCommand(
+        `-s 127.0.0.1:${adbPort} push "${configFile}" /storage/emulated/0/Delta/Autoexecute/`,
+      );
+      await this.executeAdbCommand(
+        `-s 127.0.0.1:${adbPort} push "${websocketModule}" /storage/emulated/0/Delta/Autoexecute/`,
+      );
+      await this.executeAdbCommand(
+        `-s 127.0.0.1:${adbPort} push "${tradeHandlerModule}" /storage/emulated/0/Delta/Autoexecute/`,
+      );
+      await this.executeAdbCommand(
+        `-s 127.0.0.1:${adbPort} push "${messagingModule}" /storage/emulated/0/Delta/Autoexecute/`,
+      );
+      await this.executeAdbCommand(
+        `-s 127.0.0.1:${adbPort} push "${playerEventsModule}" /storage/emulated/0/Delta/Autoexecute/`,
+      );
+      await this.executeAdbCommand(
+        `-s 127.0.0.1:${adbPort} push "${botActionsModule}" /storage/emulated/0/Delta/Autoexecute/`,
+      );
+      await this.executeAdbCommand(
+        `-s 127.0.0.1:${adbPort} push "${mainScript}" /storage/emulated/0/Delta/Autoexecute/`,
+      );
       return true;
     } catch (error) {
       console.error(`Failed to push Lua file to device on adbPort ${adbPort}:`, error);
@@ -122,4 +138,3 @@ export class AdbService {
     }
   }
 }
-

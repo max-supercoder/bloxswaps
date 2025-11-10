@@ -3,5 +3,5 @@
  * All player-related WebSocket event handlers
  */
 
-export { PlayerJoinedHandler } from './player-joined.js';
-export { PlayerLeftHandler } from './player-left.js';
+export { PlayerJoinedHandler } from "./player-joined.js";
+export { PlayerLeftHandler } from "./player-left.js";

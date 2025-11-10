@@ -1,37 +1,37 @@
-'use client';
+"use client";
 
-import type { InventoryItem } from '@web/src/@types/api.responses';
-import FiltersBar, { SortDir, SortKey } from '@web/src/components/value-sheet/FiltersBar';
-import ItemsTable from '@web/src/components/value-sheet/ItemsTable';
-import PageHeader from '@web/src/components/value-sheet/PageHeader';
-import PaginationFooter from '@web/src/components/value-sheet/PaginationFooter';
-import type { Locale } from '@web/src/i18n/request';
-import Decimal from 'decimal.js';
-import { useLocale } from 'next-intl';
-import { useEffect, useMemo, useState } from 'react';
-import { useDebounce } from 'use-debounce';
+import type { InventoryItem } from "@web/src/@types/api.responses";
+import FiltersBar, { SortDir, SortKey } from "@web/src/components/value-sheet/FiltersBar";
+import ItemsTable from "@web/src/components/value-sheet/ItemsTable";
+import PageHeader from "@web/src/components/value-sheet/PageHeader";
+import PaginationFooter from "@web/src/components/value-sheet/PaginationFooter";
+import type { Locale } from "@web/src/i18n/request";
+import Decimal from "decimal.js";
+import { useLocale } from "next-intl";
+import { useEffect, useMemo, useState } from "react";
+import { useDebounce } from "use-debounce";
 
 type Props = {
   items: InventoryItem[];
 };
 
 export default function Client({ items }: Props) {
-  const [query, setQuery] = useState('');
+  const [query, setQuery] = useState("");
   const [selectedRarities, setSelectedRarities] = useState<string[]>([]);
   const [type, setType] = useState<string | null>(null);
-  const [sort, setSort] = useState<SortKey>(() => 'market');
-  const [dir, setDir] = useState<SortDir>(() => 'desc');
+  const [sort, setSort] = useState<SortKey>(() => "market");
+  const [dir, setDir] = useState<SortDir>(() => "desc");
   const [debouncedQuery] = useDebounce(query, 300);
 
   const locale = useLocale() as Locale;
 
   const types = useMemo(
     () => Array.from(new Set(items.map((i) => i.type).filter(Boolean))).sort(),
-    [items]
+    [items],
   );
   const rarities = useMemo(
     () => Array.from(new Set(items.map((i) => i.rarity).filter(Boolean))).sort(),
-    [items]
+    [items],
   );
 
   const filtered = useMemo(() => {
@@ -42,36 +42,36 @@ export default function Client({ items }: Props) {
     }
     if (selectedRarities.length) {
       const raritySet = new Set(selectedRarities.map((r) => r.toLowerCase()));
-      out = out.filter((i) => raritySet.has((i.rarity || '').toLowerCase()));
+      out = out.filter((i) => raritySet.has((i.rarity || "").toLowerCase()));
     }
     if (type) {
-      out = out.filter((i) => (i.type || '').toLowerCase() === type.toLowerCase());
+      out = out.filter((i) => (i.type || "").toLowerCase() === type.toLowerCase());
     }
 
     const marketValue = (i: InventoryItem) =>
       new Decimal(i.currentPrices ? (i.currentPrices.marketPrice ?? 0) : 0);
     const demandValue = (i: InventoryItem) => {
       const value = i.currentPrices?.demand;
-      return typeof value === 'number' && !Number.isNaN(value) ? value : null;
+      return typeof value === "number" && !Number.isNaN(value) ? value : null;
     };
 
     out = [...out].sort((a, b) => {
       switch (sort) {
-        case 'name':
-          return dir === 'asc'
+        case "name":
+          return dir === "asc"
             ? a.displayName.localeCompare(b.displayName)
             : b.displayName.localeCompare(a.displayName);
-        case 'demand': {
+        case "demand": {
           const aDemand = demandValue(a);
           const bDemand = demandValue(b);
           if (aDemand === null && bDemand === null) return 0;
           if (aDemand === null) return 1;
           if (bDemand === null) return -1;
-          return dir === 'asc' ? aDemand - bDemand : bDemand - aDemand;
+          return dir === "asc" ? aDemand - bDemand : bDemand - aDemand;
         }
-        case 'market':
+        case "market":
         default:
-          return dir === 'asc'
+          return dir === "asc"
             ? marketValue(a).comparedTo(marketValue(b))
             : marketValue(b).comparedTo(marketValue(a));
       }

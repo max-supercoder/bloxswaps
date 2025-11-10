@@ -1,9 +1,9 @@
-﻿import { addToast } from '@heroui/react';
-import { AdminSearchResultRobloxUser } from '@web/src/types/admin';
-import { useCallback } from 'react';
-import { useAdminContext } from '../providers/AdminProvider';
-import { MainTab, TradeTab, UserTab } from '../types';
-import { useAdminApi } from './useAdminApi';
+﻿import { addToast } from "@heroui/react";
+import { AdminSearchResultRobloxUser } from "@web/src/types/admin";
+import { useCallback } from "react";
+import { useAdminContext } from "../providers/AdminProvider";
+import { MainTab, TradeTab, UserTab } from "../types";
+import { useAdminApi } from "./useAdminApi";
 
 /**
  * Hook for admin operations with enhanced UX and state management
@@ -31,9 +31,9 @@ export function useAdminOperations() {
     const username = selectedUser?.username?.trim();
     if (!username) {
       addToast({
-        title: 'Error',
-        description: 'Please select a user first',
-        color: 'danger',
+        title: "Error",
+        description: "Please select a user first",
+        color: "danger",
       });
       return null;
     }
@@ -69,54 +69,54 @@ export function useAdminOperations() {
         const absoluteAmount = Math.abs(amount);
         const operation = amount > 0 ? `added ${absoluteAmount}` : `removed ${absoluteAmount}`;
         addToast({
-          title: 'Success!',
+          title: "Success!",
           description: `Successfully ${operation} from ${username}'s balance.`,
-          color: 'success',
+          color: "success",
         });
-        setBalanceAmount('');
+        setBalanceAmount("");
       } catch (err: any) {
         addToast({
-          title: 'Error',
-          description: err?.message || 'Failed to adjust balance.',
-          color: 'danger',
+          title: "Error",
+          description: err?.message || "Failed to adjust balance.",
+          color: "danger",
         });
       }
     },
-    [api, ensureUserSelected, setBalanceAmount]
+    [api, ensureUserSelected, setBalanceAmount],
   );
 
   const banUser = useCallback(
     async (username?: string, reason?: string) => {
-      const targetUsername = (username ?? selectedUser?.username ?? '').trim();
+      const targetUsername = (username ?? selectedUser?.username ?? "").trim();
       if (!targetUsername) {
         addToast({
-          title: 'Error',
-          description: 'Please select a user first',
-          color: 'danger',
+          title: "Error",
+          description: "Please select a user first",
+          color: "danger",
         });
         return;
       }
 
       await api.banUser(targetUsername, reason);
     },
-    [api, selectedUser]
+    [api, selectedUser],
   );
 
   const unbanUser = useCallback(
     async (username?: string) => {
-      const targetUsername = (username ?? selectedUser?.username ?? '').trim();
+      const targetUsername = (username ?? selectedUser?.username ?? "").trim();
       if (!targetUsername) {
         addToast({
-          title: 'Error',
-          description: 'Please select a user first',
-          color: 'danger',
+          title: "Error",
+          description: "Please select a user first",
+          color: "danger",
         });
         return;
       }
 
       await api.unbanUser(targetUsername);
     },
-    [api, selectedUser]
+    [api, selectedUser],
   );
 
   // System operations
@@ -140,7 +140,7 @@ export function useAdminOperations() {
       setActiveMainTab(MainTab.USERS);
       setActiveUserTab(tab);
     },
-    [setActiveMainTab, setActiveUserTab]
+    [setActiveMainTab, setActiveUserTab],
   );
 
   const navigateToTradeTab = useCallback(
@@ -148,14 +148,14 @@ export function useAdminOperations() {
       setActiveMainTab(MainTab.TRADES);
       setActiveTradeTab(tab);
     },
-    [setActiveMainTab, setActiveTradeTab]
+    [setActiveMainTab, setActiveTradeTab],
   );
 
   const handleUserSelection = useCallback(
     (user: AdminSearchResultRobloxUser | null) => {
       setSelectedUser(user);
     },
-    [setSelectedUser]
+    [setSelectedUser],
   );
 
   return {

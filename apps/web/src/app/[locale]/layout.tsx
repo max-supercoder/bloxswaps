@@ -1,24 +1,24 @@
-import ENGLISH_ONLY_ROUTES from '@web/data/englishOnlyRoutes';
-import { AuthUser } from '@web/src/@types/auth';
-import LocaleParams from '@web/src/@types/locale-params';
-import Providers from '@web/src/app/[locale]/providers';
+import ENGLISH_ONLY_ROUTES from "@web/data/englishOnlyRoutes";
+import { AuthUser } from "@web/src/@types/auth";
+import LocaleParams from "@web/src/@types/locale-params";
+import Providers from "@web/src/app/[locale]/providers";
 import {
   getSession,
   getUserAppliedCode,
   getUserBalance,
   hasAuthCookie,
-} from '@web/src/app/actions';
-import { ContentLayout } from '@web/src/components/layout/RootLayoutShared';
-import ErrorDisplay from '@web/src/components/ui/common/ErrorDisplay';
-import { Locale } from '@web/src/i18n/request';
-import { routing } from '@web/src/i18n/routing';
-import generateSEO, { generateHreflangAlternates } from '@web/src/utils/seo';
-import { Decimal } from 'decimal.js';
-import { Metadata } from 'next';
-import { getMessages, getTranslations, setRequestLocale } from 'next-intl/server';
-import { notFound } from 'next/navigation';
+} from "@web/src/app/actions";
+import { ContentLayout } from "@web/src/components/layout/RootLayoutShared";
+import ErrorDisplay from "@web/src/components/ui/common/ErrorDisplay";
+import { Locale } from "@web/src/i18n/request";
+import { routing } from "@web/src/i18n/routing";
+import generateSEO, { generateHreflangAlternates } from "@web/src/utils/seo";
+import { Decimal } from "decimal.js";
+import { Metadata } from "next";
+import { getMessages, getTranslations, setRequestLocale } from "next-intl/server";
+import { notFound } from "next/navigation";
 
-export const dynamic = 'force-dynamic';
+export const dynamic = "force-dynamic";
 
 // Precompute the static params to improve loading time
 export function generateStaticParams() {
@@ -35,12 +35,12 @@ export async function generateMetadata(props: LocaleParams): Promise<Metadata> {
   const { locale } = params;
 
   // Extract path without TypeScript errors
-  let path = '';
+  let path = "";
   // Use same path extraction logic as in isEnglishOnlyRoute
-  if ('rest' in params && Array.isArray(params.rest)) {
-    path = `/${params.rest.join('/')}`;
+  if ("rest" in params && Array.isArray(params.rest)) {
+    path = `/${params.rest.join("/")}`;
   } else {
-    const segments = Object.keys(params).filter((key) => key !== 'locale');
+    const segments = Object.keys(params).filter((key) => key !== "locale");
     if (segments.length > 0) {
       path = `/${segments[0]}`;
     }
@@ -50,33 +50,33 @@ export async function generateMetadata(props: LocaleParams): Promise<Metadata> {
   const isEnglishOnly = isEnglishOnlyRoute(params);
 
   // Generate optimized hreflang alternates
-  const supportedLocales = isEnglishOnly ? ['en'] : routing.locales;
+  const supportedLocales = isEnglishOnly ? ["en"] : routing.locales;
   const alternateLanguages = generateHreflangAlternates(
     path,
     supportedLocales,
-    routing.defaultLocale
+    routing.defaultLocale,
   );
 
   // Add x-default pointing to English version
-  if (alternateLanguages['en']) {
-    alternateLanguages['x-default'] = alternateLanguages['en'];
+  if (alternateLanguages["en"]) {
+    alternateLanguages["x-default"] = alternateLanguages["en"];
   }
 
   // For English-only routes, use default English metadata
-  if (locale !== 'en' && isEnglishOnlyRoute(params)) {
+  if (locale !== "en" && isEnglishOnlyRoute(params)) {
     return {
-      title: 'BloxSwaps',
-      description: 'A decentralized exchange platform',
+      title: "BloxSwaps",
+      description: "A decentralized exchange platform",
       alternates: {
         languages: alternateLanguages,
       },
     };
   }
 
-  const t = await getTranslations<'PAGES.SEO.DEFAULT'>({ locale, namespace: 'PAGES.SEO.DEFAULT' });
+  const t = await getTranslations<"PAGES.SEO.DEFAULT">({ locale, namespace: "PAGES.SEO.DEFAULT" });
   return generateSEO({
-    title: t('TITLE'),
-    description: t('DESC'),
+    title: t("TITLE"),
+    description: t("DESC"),
     alternates: {
       languages: alternateLanguages,
     },
@@ -87,14 +87,14 @@ export async function generateMetadata(props: LocaleParams): Promise<Metadata> {
 function isEnglishOnlyRoute(params: any): boolean {
   try {
     // Get the current pathname from params if available
-    let pathname = '';
+    let pathname = "";
 
     // If we can extract route information from params
     if (params.rest) {
-      pathname = `/${params.rest.join('/')}`;
+      pathname = `/${params.rest.join("/")}`;
     } else {
       // Check if there are segments in params that might indicate the current route
-      const segments = Object.keys(params).filter((key) => key !== 'locale');
+      const segments = Object.keys(params).filter((key) => key !== "locale");
       if (segments.length > 0) {
         pathname = `/${segments[0]}`;
       }
@@ -117,7 +117,7 @@ function isEnglishOnlyRoute(params: any): boolean {
 
     return false;
   } catch (e) {
-    console.error('Error determining if route is English-only:', e);
+    console.error("Error determining if route is English-only:", e);
     return false;
   }
 }
@@ -139,7 +139,7 @@ export default async function Layout({
   setRequestLocale(locale);
 
   const isEnglishOnly = isEnglishOnlyRoute(await params);
-  const effectiveLocale = locale !== 'en' && isEnglishOnly ? 'en' : locale;
+  const effectiveLocale = locale !== "en" && isEnglishOnly ? "en" : locale;
   const messages = await getMessages({ locale: effectiveLocale });
 
   // Prepare initial auth state from server
@@ -169,7 +169,7 @@ export default async function Layout({
   try {
     return (
       <Providers
-        locale={isEnglishOnly && locale !== 'en' ? ('en' as Locale) : (locale as Locale)}
+        locale={isEnglishOnly && locale !== "en" ? ("en" as Locale) : (locale as Locale)}
         messages={messages}
         user={user}
       >
@@ -183,7 +183,7 @@ export default async function Layout({
     // Note: In this error boundary, we can't use translations since the error might be in the translation system itself
     return (
       <ErrorDisplay
-        message={e?.toString() ?? 'Unknown error'}
+        message={e?.toString() ?? "Unknown error"}
         returnLink="/"
         returnText="Return to Home"
         showDetails={false}

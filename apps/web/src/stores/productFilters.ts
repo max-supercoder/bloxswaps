@@ -1,16 +1,16 @@
-import { InventoryItem } from '@web/src/@types/api.responses';
-import Decimal from 'decimal.js';
-import type { LucideIcon } from 'lucide-react';
+import { InventoryItem } from "@web/src/@types/api.responses";
+import Decimal from "decimal.js";
+import type { LucideIcon } from "lucide-react";
 import {
   ArrowDownAZ,
   ArrowDownNarrowWide,
   ArrowUpAZ,
   ArrowUpNarrowWide,
   Boxes,
-} from 'lucide-react';
+} from "lucide-react";
 
-import { MessageKeys, Messages } from 'next-intl';
-import { create } from 'zustand';
+import { MessageKeys, Messages } from "next-intl";
+import { create } from "zustand";
 
 export interface Filter {
   rarity: string[];
@@ -24,12 +24,12 @@ export type SortOption = {
   id: string;
   labelKey: MessageKeys<
     Messages,
-    | 'PAGES.TRADE.SEARCH_CARD.SORT.PRICE_HIGH'
-    | 'PAGES.TRADE.SEARCH_CARD.SORT.PRICE_LOW'
-    | 'PAGES.TRADE.SEARCH_CARD.SORT.NAME_ASC'
-    | 'PAGES.TRADE.SEARCH_CARD.SORT.NAME_DESC'
-    | 'PAGES.TRADE.SEARCH_CARD.SORT.STOCK_HIGH'
-    | 'PAGES.TRADE.SEARCH_CARD.SORT.STOCK_LOW'
+    | "PAGES.TRADE.SEARCH_CARD.SORT.PRICE_HIGH"
+    | "PAGES.TRADE.SEARCH_CARD.SORT.PRICE_LOW"
+    | "PAGES.TRADE.SEARCH_CARD.SORT.NAME_ASC"
+    | "PAGES.TRADE.SEARCH_CARD.SORT.NAME_DESC"
+    | "PAGES.TRADE.SEARCH_CARD.SORT.STOCK_HIGH"
+    | "PAGES.TRADE.SEARCH_CARD.SORT.STOCK_LOW"
   >;
   sortFn: (a: InventoryItem, b: InventoryItem) => number;
   icon?: LucideIcon;
@@ -38,46 +38,46 @@ export type SortOption = {
 export const createSortOptions = (isBuyingSide = false): SortOption[] =>
   [
     {
-      id: 'price_high',
-      labelKey: 'PAGES.TRADE.SEARCH_CARD.SORT.PRICE_HIGH',
+      id: "price_high",
+      labelKey: "PAGES.TRADE.SEARCH_CARD.SORT.PRICE_HIGH",
       icon: ArrowUpNarrowWide,
       sortFn: (a, b) => {
-        const priceField = isBuyingSide ? 'buyPrice' : 'sellPrice';
+        const priceField = isBuyingSide ? "buyPrice" : "sellPrice";
         const priceA = new Decimal(a.currentPrices ? a.currentPrices[priceField] : 0);
         const priceB = new Decimal(b.currentPrices ? b.currentPrices[priceField] : 0);
         return priceB.comparedTo(priceA);
       },
     },
     {
-      id: 'price_low',
-      labelKey: 'PAGES.TRADE.SEARCH_CARD.SORT.PRICE_LOW',
+      id: "price_low",
+      labelKey: "PAGES.TRADE.SEARCH_CARD.SORT.PRICE_LOW",
       icon: ArrowDownNarrowWide,
       sortFn: (a, b) => {
-        const priceField = isBuyingSide ? 'buyPrice' : 'sellPrice';
+        const priceField = isBuyingSide ? "buyPrice" : "sellPrice";
         const priceA = new Decimal(a.currentPrices ? a.currentPrices[priceField] : 0);
         const priceB = new Decimal(b.currentPrices ? b.currentPrices[priceField] : 0);
         return priceA.comparedTo(priceB);
       },
     },
     {
-      id: 'name_asc',
-      labelKey: 'PAGES.TRADE.SEARCH_CARD.SORT.NAME_ASC',
+      id: "name_asc",
+      labelKey: "PAGES.TRADE.SEARCH_CARD.SORT.NAME_ASC",
       icon: ArrowDownAZ,
       sortFn: (a, b) => a.displayName.localeCompare(b.displayName),
     },
     {
-      id: 'name_desc',
-      labelKey: 'PAGES.TRADE.SEARCH_CARD.SORT.NAME_DESC',
+      id: "name_desc",
+      labelKey: "PAGES.TRADE.SEARCH_CARD.SORT.NAME_DESC",
       icon: ArrowUpAZ,
       sortFn: (a, b) => b.displayName.localeCompare(a.displayName),
     },
     {
-      id: 'stock_high',
-      labelKey: 'PAGES.TRADE.SEARCH_CARD.SORT.STOCK_HIGH',
+      id: "stock_high",
+      labelKey: "PAGES.TRADE.SEARCH_CARD.SORT.STOCK_HIGH",
       icon: Boxes,
       sortFn: (a, b) => {
-        const quantityA = typeof a.availableQuantity === 'number' ? a.availableQuantity : 0;
-        const quantityB = typeof b.availableQuantity === 'number' ? b.availableQuantity : 0;
+        const quantityA = typeof a.availableQuantity === "number" ? a.availableQuantity : 0;
+        const quantityB = typeof b.availableQuantity === "number" ? b.availableQuantity : 0;
         if (quantityA === quantityB) {
           return 0;
         }
@@ -85,12 +85,12 @@ export const createSortOptions = (isBuyingSide = false): SortOption[] =>
       },
     },
     {
-      id: 'stock_low',
-      labelKey: 'PAGES.TRADE.SEARCH_CARD.SORT.STOCK_LOW',
+      id: "stock_low",
+      labelKey: "PAGES.TRADE.SEARCH_CARD.SORT.STOCK_LOW",
       icon: Boxes,
       sortFn: (a, b) => {
-        const quantityA = typeof a.availableQuantity === 'number' ? a.availableQuantity : 0;
-        const quantityB = typeof b.availableQuantity === 'number' ? b.availableQuantity : 0;
+        const quantityA = typeof a.availableQuantity === "number" ? a.availableQuantity : 0;
+        const quantityB = typeof b.availableQuantity === "number" ? b.availableQuantity : 0;
         if (quantityA === quantityB) {
           return 0;
         }
@@ -102,15 +102,15 @@ export const createSortOptions = (isBuyingSide = false): SortOption[] =>
 export const SORT_OPTIONS = createSortOptions();
 export const DEFAULT_SORT_OPTION: SortOption = SORT_OPTIONS.at(0) as SortOption;
 
-const DEFAULT_FILTER: Omit<Filter, 'price' | 'displayedSearchQuery'> & {
+const DEFAULT_FILTER: Omit<Filter, "price" | "displayedSearchQuery"> & {
   price: { min: number };
   displayedSearchQuery: string;
 } = {
   rarity: [],
   price: { min: 0 },
-  searchQuery: '',
+  searchQuery: "",
   sortBy: DEFAULT_SORT_OPTION,
-  displayedSearchQuery: '',
+  displayedSearchQuery: "",
 };
 
 interface ProductFiltersState {
@@ -137,12 +137,12 @@ export const useProductFiltersStore = create<ProductFiltersState & ProductFilter
       send: {
         ...DEFAULT_FILTER,
         price: { ...DEFAULT_FILTER.price, max: 100 },
-        displayedSearchQuery: '',
+        displayedSearchQuery: "",
       },
       receive: {
         ...DEFAULT_FILTER,
         price: { ...DEFAULT_FILTER.price, max: 100 },
-        displayedSearchQuery: '',
+        displayedSearchQuery: "",
       },
     },
     sendHighestPrice: 100,
@@ -157,7 +157,7 @@ export const useProductFiltersStore = create<ProductFiltersState & ProductFilter
               min: 0,
               max: state.sendHighestPrice,
             },
-            displayedSearchQuery: '',
+            displayedSearchQuery: "",
           },
           receive: {
             ...DEFAULT_FILTER,
@@ -165,7 +165,7 @@ export const useProductFiltersStore = create<ProductFiltersState & ProductFilter
               min: 0,
               max: state.receiveHighestPrice,
             },
-            displayedSearchQuery: '',
+            displayedSearchQuery: "",
           },
         },
       })),
@@ -199,5 +199,5 @@ export const useProductFiltersStore = create<ProductFiltersState & ProductFilter
           },
         },
       })),
-  })
+  }),
 );

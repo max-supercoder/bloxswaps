@@ -1,9 +1,9 @@
-import { Button, Input, Modal, ModalBody, ModalContent } from '@heroui/react';
-import Batwing from '@web/public/images/batwing.png';
-import Corrupt from '@web/public/images/knife.png';
-import AnimatedImage from '@web/src/components/ui/common/AnimatedImage';
-import { Sparkles } from 'lucide-react';
-import { useTranslations } from 'next-intl';
+import { Button, Input, Modal, ModalBody, ModalContent } from "@heroui/react";
+import Batwing from "@web/public/images/batwing.png";
+import Corrupt from "@web/public/images/knife.png";
+import AnimatedImage from "@web/src/components/ui/common/AnimatedImage";
+import { Sparkles } from "lucide-react";
+import { useTranslations } from "next-intl";
 
 interface CodeRedemptionModalProps {
   isOpen: boolean;
@@ -20,16 +20,16 @@ export default function CodeRedemptionModal({
   onCodeChange,
   onSubmit,
 }: CodeRedemptionModalProps): React.ReactNode {
-  const t = useTranslations('REFERRAL.CODE_REDEMPTION');
+  const t = useTranslations("REFERRAL.CODE_REDEMPTION");
 
   return (
     <Modal
       classNames={{
-        base: 'bg-dark border border-dark/50 h-[20.3125rem] max-w-full lg:max-w-[40.625rem] flex justify-center items-center relative overflow-visible m-0 rounded-b-none rounded-t-md sm:rounded-b-md',
-        header: 'border-b border-dark/50',
-        body: 'h-full w-full lg:w-[60%] flex flex-col gap-6 items-center justify-center py-4 px-6  ',
-        footer: 'border-t border-[#EA384D]/20',
-        closeButton: 'text-white text-2xl font-bold top-4 right-4',
+        base: "bg-dark border border-dark/50 h-[20.3125rem] max-w-full lg:max-w-[40.625rem] flex justify-center items-center relative overflow-visible m-0 rounded-b-none rounded-t-md sm:rounded-b-md",
+        header: "border-b border-dark/50",
+        body: "h-full w-full lg:w-[60%] flex flex-col gap-6 items-center justify-center py-4 px-6  ",
+        footer: "border-t border-[#EA384D]/20",
+        closeButton: "text-white text-2xl font-bold top-4 right-4",
       }}
       isOpen={isOpen}
       shouldBlockScroll={false}
@@ -52,18 +52,18 @@ export default function CodeRedemptionModal({
           <div className="w-full flex flex-col items-center justify-start gap-4">
             <h1 className="bg-btn-grad bg-clip-text text-transparent text-3xl font-bold uppercase inline-flex items-center justify-center">
               <Sparkles className="mr-1 h-5 w-5 text-[#EA384D]" />
-              {t('TITLE')}
+              {t("TITLE")}
             </h1>
-            <p className="text-gray-400 text-sm font-medium text-center">{t('DESCRIPTION')}</p>
+            <p className="text-gray-400 text-sm font-medium text-center">{t("DESCRIPTION")}</p>
           </div>
           <div className="w-full flex flex-col items-center justify-start gap-6">
             <Input
               classNames={{
-                input: 'bg-black/50 border-none text-center',
-                inputWrapper: 'bg-white/5 shadow-sm shadow-black/50 rounded-md px-1',
-                innerWrapper: 'border-none',
+                input: "bg-black/50 border-none text-center",
+                inputWrapper: "bg-white/5 shadow-sm shadow-black/50 rounded-md px-1",
+                innerWrapper: "border-none",
               }}
-              placeholder={t('INPUT_PLACEHOLDER')}
+              placeholder={t("INPUT_PLACEHOLDER")}
               value={code}
               onChange={(e) => onCodeChange(e.target.value)}
             />
@@ -71,7 +71,7 @@ export default function CodeRedemptionModal({
               className="bg-btn-grad border border-[#EA384D]/20 text-white text-sm font-medium w-full rounded-md"
               onPress={onSubmit}
             >
-              {t('CLAIM_BUTTON')}
+              {t("CLAIM_BUTTON")}
             </Button>
           </div>
         </ModalBody>

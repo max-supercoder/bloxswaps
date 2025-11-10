@@ -1,4 +1,3 @@
-
 export const IMPERSONATION = {
   CORE_PATTERN: /(blox|box|bot)/, // run against a lowercased, normalized name
   SWAP_PATTERN: /s(?:w|vv)[ao]?p|s[ao]w?p/,

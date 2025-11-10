@@ -1,15 +1,15 @@
-import { addToast } from '@heroui/react';
-import { InventoryItem } from '@web/src/@types/api.responses';
-import { create } from 'zustand';
+import { addToast } from "@heroui/react";
+import { InventoryItem } from "@web/src/@types/api.responses";
+import { create } from "zustand";
 
 export interface SelectableItem extends InventoryItem {
   maxQuantity: number;
   selectedQuantity: number;
 }
 
-export type MobileCartTab = 'you-offer' | 'you-receive';
+export type MobileCartTab = "you-offer" | "you-receive";
 
-type CartSide = 'send' | 'receive';
+type CartSide = "send" | "receive";
 
 interface CartReplacementPrompt {
   side: CartSide;
@@ -56,7 +56,7 @@ const createReceiveSelectable = (item: InventoryItem): SelectableItem => ({
 export const useCartStore = create<CartState & CartActions>((set) => ({
   selectedSendItems: [],
   selectedReceiveItems: [],
-  mobileCartTab: 'you-offer',
+  mobileCartTab: "you-offer",
   replacementPrompt: null,
   setSelectedSendItems: (items) => set(() => ({ selectedSendItems: items })),
   setSelectedReceiveItems: (items) => set(() => ({ selectedReceiveItems: items })),
@@ -118,18 +118,18 @@ export const useCartStore = create<CartState & CartActions>((set) => ({
 
       if (existingItem.selectedQuantity >= existingItem.maxQuantity) {
         addToast({
-          title: 'Max items reached',
-          description: 'You do not have any more of this item in your inventory',
-          color: 'danger',
+          title: "Max items reached",
+          description: "You do not have any more of this item in your inventory",
+          color: "danger",
         });
         return state;
       }
 
       if (existingItem.selectedQuantity >= existingItem.stockLimit) {
         addToast({
-          title: 'Overstock limit reached',
+          title: "Overstock limit reached",
           description: `You can only have ${existingItem.stockLimit}x${existingItem.displayName} in your cart`,
-          color: 'danger',
+          color: "danger",
         });
         return state;
       }
@@ -168,16 +168,16 @@ export const useCartStore = create<CartState & CartActions>((set) => ({
       const exists = state.selectedSendItems.some((it) => it.id === item.id);
       if (exists) {
         addToast({
-          title: 'Item already added',
+          title: "Item already added",
           description: `${item.displayName} is already in your offer`,
-          color: 'warning',
+          color: "warning",
         });
         return state;
       }
 
       const selectable = createSendSelectable(item);
       if (state.selectedSendItems.length >= 4) {
-        return { replacementPrompt: { side: 'send', newItem: selectable } };
+        return { replacementPrompt: { side: "send", newItem: selectable } };
       }
 
       return {
@@ -190,16 +190,16 @@ export const useCartStore = create<CartState & CartActions>((set) => ({
       const exists = state.selectedReceiveItems.some((it) => it.id === item.id);
       if (exists) {
         addToast({
-          title: 'Item already added',
+          title: "Item already added",
           description: `${item.displayName} is already in your receive list`,
-          color: 'warning',
+          color: "warning",
         });
         return state;
       }
 
       const selectable = createReceiveSelectable(item);
       if (state.selectedReceiveItems.length >= 4) {
-        return { replacementPrompt: { side: 'receive', newItem: selectable } };
+        return { replacementPrompt: { side: "receive", newItem: selectable } };
       }
 
       return {
@@ -217,7 +217,7 @@ export const useCartStore = create<CartState & CartActions>((set) => ({
       }
 
       const { side, newItem } = prompt;
-      if (side === 'send') {
+      if (side === "send") {
         const index = state.selectedSendItems.findIndex((item) => item.id === targetItemId);
         if (index === -1) {
           return { replacementPrompt: null };

@@ -1,5 +1,5 @@
-import { TaskStatus } from '../types/task.types.js';
-import { BaseTask } from './base-task.js';
+import { TaskStatus } from "../types/task.types.js";
+import { BaseTask } from "./base-task.js";
 
 /**
  * Task Manager - Manages concurrent tasks and handles cleanup
@@ -170,6 +170,6 @@ export class TaskManager {
     // Clear all tasks
     this.tasks.clear();
 
-    console.log('Task manager shutdown completed');
+    console.log("Task manager shutdown completed");
   }
 }

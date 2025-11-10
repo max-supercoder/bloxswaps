@@ -6,13 +6,13 @@ import {
   DropdownTrigger,
   Input,
   useDisclosure,
-} from '@heroui/react';
-import MobileFilter from '@web/src/components/trade/modals/MobileFilter';
-import SortModal from '@web/src/components/trade/modals/SortModal';
-import { InventoryViewMode, useSendInventorySync } from '@web/src/hooks/useSendInventorySync';
-import { useInventoryStore } from '@web/src/stores/inventory';
-import { SORT_OPTIONS, SortOption, useProductFiltersStore } from '@web/src/stores/productFilters';
-import { motion } from 'framer-motion';
+} from "@heroui/react";
+import MobileFilter from "@web/src/components/trade/modals/MobileFilter";
+import SortModal from "@web/src/components/trade/modals/SortModal";
+import { InventoryViewMode, useSendInventorySync } from "@web/src/hooks/useSendInventorySync";
+import { useInventoryStore } from "@web/src/stores/inventory";
+import { SORT_OPTIONS, SortOption, useProductFiltersStore } from "@web/src/stores/productFilters";
+import { motion } from "framer-motion";
 import {
   ArrowUpNarrowWideIcon,
   ChevronDown,
@@ -21,11 +21,11 @@ import {
   RefreshCcwIcon,
   Search,
   X,
-} from 'lucide-react';
-import { useTranslations } from 'next-intl';
-import { ChangeEvent, memo, useCallback, useEffect, useMemo, useRef } from 'react';
-import SearchModal from '../modals/SearchModal';
-import ViewModal from '../modals/ViewModal';
+} from "lucide-react";
+import { useTranslations } from "next-intl";
+import { ChangeEvent, memo, useCallback, useEffect, useMemo, useRef } from "react";
+import SearchModal from "../modals/SearchModal";
+import ViewModal from "../modals/ViewModal";
 
 interface Props {
   isRight: boolean | undefined;
@@ -45,22 +45,22 @@ const SearchInput = ({ searchText, handleSearchChange }: SearchInputProps) => {
   return (
     <Input
       classNames={{
-        base: 'h-full w-full max-h-full bg-[#111827] rounded-l-md rounded-r-none justify-start items-center gap-2.5 flex',
-        mainWrapper: 'h-full w-full',
-        innerWrapper: 'max-h-[40px]',
+        base: "h-full w-full max-h-full bg-[#111827] rounded-l-md rounded-r-none justify-start items-center gap-2.5 flex",
+        mainWrapper: "h-full w-full",
+        innerWrapper: "max-h-[40px]",
         inputWrapper:
-          'h-full w-full rounded-l-md rounded-r-none p-0 data-[focus]:ring-1 data-[focus]:ring-[#ea384d]/30',
+          "h-full w-full rounded-l-md rounded-r-none p-0 data-[focus]:ring-1 data-[focus]:ring-[#ea384d]/30",
         input:
-          'h-full text-[11px] placeholder:text-[11px] px-1 placeholder:leading-3 leading-3 placeholder:text-white',
+          "h-full text-[11px] placeholder:text-[11px] px-1 placeholder:leading-3 leading-3 placeholder:text-white",
       }}
       endContent={
         searchText && (
-          <Button isIconOnly onPress={() => handleSearchChange('')}>
+          <Button isIconOnly onPress={() => handleSearchChange("")}>
             <X height={15} width={15} />
           </Button>
         )
       }
-      placeholder={t('PAGES.TRADE.SEARCH_CARD.PLACEHOLDER')}
+      placeholder={t("PAGES.TRADE.SEARCH_CARD.PLACEHOLDER")}
       startContent={
         <div className="h-7 w-7 ml-1 flex items-center justify-center">
           <Search height={15} width={15} />
@@ -115,12 +115,12 @@ function SearchCard({ isRight, tabs, activeTab, onTabChange }: Props) {
     (index: number) => {
       onTabChange(index);
     },
-    [onTabChange]
+    [onTabChange],
   );
 
   // Get the current sort option from store
   const sortBy = useProductFiltersStore((state) =>
-    isRight ? state.filters.receive.sortBy : state.filters.send.sortBy
+    isRight ? state.filters.receive.sortBy : state.filters.send.sortBy,
   );
   // Get the selected icon using PascalCase for JSX
   const SelectedIcon = sortBy.icon ?? ArrowUpNarrowWideIcon;
@@ -128,7 +128,7 @@ function SearchCard({ isRight, tabs, activeTab, onTabChange }: Props) {
   // We don't need to subscribe to filters anymore since we use getState()
   const { setFilters } = useProductFiltersStore();
   const displayedSearchQuery = useProductFiltersStore((state) =>
-    isRight ? state.filters.receive.displayedSearchQuery : state.filters.send.displayedSearchQuery
+    isRight ? state.filters.receive.displayedSearchQuery : state.filters.send.displayedSearchQuery,
   );
 
   // Only update the specific side's filter to prevent both sides from re-rendering
@@ -158,7 +158,7 @@ function SearchCard({ isRight, tabs, activeTab, onTabChange }: Props) {
         });
       }
     },
-    [isRight, setFilters]
+    [isRight, setFilters],
   );
 
   const updateDisplayedSearchQuery = useCallback(
@@ -187,7 +187,7 @@ function SearchCard({ isRight, tabs, activeTab, onTabChange }: Props) {
         });
       }
     },
-    [isRight, setFilters]
+    [isRight, setFilters],
   );
   // Update sort option
   const updateSortOption = useCallback(
@@ -216,7 +216,7 @@ function SearchCard({ isRight, tabs, activeTab, onTabChange }: Props) {
         });
       }
     },
-    [isRight, setFilters]
+    [isRight, setFilters],
   );
 
   // Handle input change with debounce
@@ -234,15 +234,15 @@ function SearchCard({ isRight, tabs, activeTab, onTabChange }: Props) {
         updateStoreSearch(value);
       }, 300);
     },
-    [updateStoreSearch, updateDisplayedSearchQuery]
+    [updateStoreSearch, updateDisplayedSearchQuery],
   );
 
   // Clear search and reset
   const handleResetSide = useCallback(() => {
-    updateStoreSearch('');
-    updateDisplayedSearchQuery('');
+    updateStoreSearch("");
+    updateDisplayedSearchQuery("");
     // default sort
-    const defaultSort = SORT_OPTIONS.find((option) => option.id === 'price_high');
+    const defaultSort = SORT_OPTIONS.find((option) => option.id === "price_high");
     if (defaultSort) {
       updateSortOption(defaultSort);
     }
@@ -259,7 +259,7 @@ function SearchCard({ isRight, tabs, activeTab, onTabChange }: Props) {
 
   const selectedSortOptionLabel = useMemo(() => {
     const labelKey = SORT_OPTIONS.find((option) => option.id === sortBy.id)?.labelKey;
-    return labelKey ? t(labelKey) : '';
+    return labelKey ? t(labelKey) : "";
   }, [sortBy.id, t]);
 
   return (
@@ -291,7 +291,7 @@ function SearchCard({ isRight, tabs, activeTab, onTabChange }: Props) {
 
         <motion.div
           className="justify-end items-center flex gap-1 h-full"
-          transition={{ duration: 0.3, ease: 'easeInOut' }}
+          transition={{ duration: 0.3, ease: "easeInOut" }}
         >
           <MobileFilter isDrawerOpened={isOpenFilter} isRight={isRight} onClose={onCloseFilter} />
 
@@ -301,9 +301,9 @@ function SearchCard({ isRight, tabs, activeTab, onTabChange }: Props) {
                 <Dropdown
                   shouldCloseOnScroll
                   classNames={{
-                    base: 'min-[912px]:block', // change arrow background
-                    content: 'p-1 rounded-lg bg-gray-900 w-full  min-w-[175px]',
-                    trigger: 'hidden min-[912px]:flex justify-between items-center',
+                    base: "min-[912px]:block", // change arrow background
+                    content: "p-1 rounded-lg bg-gray-900 w-full  min-w-[175px]",
+                    trigger: "hidden min-[912px]:flex justify-between items-center",
                   }}
                   shouldBlockScroll={false}
                 >
@@ -317,7 +317,7 @@ function SearchCard({ isRight, tabs, activeTab, onTabChange }: Props) {
                   <DropdownMenu
                     disallowEmptySelection
                     aria-label="View options"
-                    selectedKeys={[tabs[activeTab] ?? '']}
+                    selectedKeys={[tabs[activeTab] ?? ""]}
                     selectionMode="single"
                     variant="flat"
                   >
@@ -349,9 +349,9 @@ function SearchCard({ isRight, tabs, activeTab, onTabChange }: Props) {
           <Dropdown
             shouldCloseOnScroll
             classNames={{
-              base: 'min-[912px]:block', // change arrow background
-              content: 'p-1 rounded-lg bg-gray-900 w-full  min-w-[175px]',
-              trigger: 'hidden min-[912px]:flex justify-between items-center',
+              base: "min-[912px]:block", // change arrow background
+              content: "p-1 rounded-lg bg-gray-900 w-full  min-w-[175px]",
+              trigger: "hidden min-[912px]:flex justify-between items-center",
             }}
             shouldBlockScroll={false}
           >

@@ -3,8 +3,8 @@
  * Centralized service for sending Discord notifications with consistent error handling
  */
 
-import { sendDiscordNotification } from '../../utils/notify.js';
-import { NOTIFICATION_PREFIXES } from '../constants/index.js';
+import { sendDiscordNotification } from "../../utils/notify.js";
+import { NOTIFICATION_PREFIXES } from "../constants/index.js";
 
 /**
  * Singleton service for handling all Discord notifications
@@ -31,7 +31,7 @@ export class NotificationService {
     try {
       await sendDiscordNotification(message);
     } catch (error) {
-      console.error('Failed to send Discord notification:', error);
+      console.error("Failed to send Discord notification:", error);
     }
   }
 
@@ -41,10 +41,16 @@ export class NotificationService {
    * @param error The error that occurred
    * @param context Optional additional context
    */
-  async sendErrorNotification(operation: string, error: any, context?: Record<string, any>): Promise<void> {
+  async sendErrorNotification(
+    operation: string,
+    error: any,
+    context?: Record<string, any>,
+  ): Promise<void> {
     const errorMsg = error instanceof Error ? error.message : String(error);
-    const contextStr = context ? ` Context: ${JSON.stringify(context)}` : '';
-    await this.sendNotification(`${NOTIFICATION_PREFIXES.error} ${operation} failed: ${errorMsg}${contextStr}`);
+    const contextStr = context ? ` Context: ${JSON.stringify(context)}` : "";
+    await this.sendNotification(
+      `${NOTIFICATION_PREFIXES.error} ${operation} failed: ${errorMsg}${contextStr}`,
+    );
   }
 
   /**

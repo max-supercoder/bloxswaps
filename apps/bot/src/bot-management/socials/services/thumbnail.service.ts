@@ -3,11 +3,11 @@
  * Unified service for all thumbnail operations (bot avatars and asset thumbnails)
  */
 
-import { DEFAULTS } from '../constants/index.js';
-import { CacheManager } from '../utils/cache.manager.js';
-import { DatabaseService } from '../utils/database.service.js';
-import { ErrorService } from '../utils/error.service.js';
-import { HttpService } from '../utils/http.service.js';
+import { DEFAULTS } from "../constants/index.js";
+import { CacheManager } from "../utils/cache.manager.js";
+import { DatabaseService } from "../utils/database.service.js";
+import { ErrorService } from "../utils/error.service.js";
+import { HttpService } from "../utils/http.service.js";
 
 /**
  * Thumbnail cache configuration
@@ -56,7 +56,7 @@ export class ThumbnailService {
   async getBotAvatar(
     botId: string,
     size: string = DEFAULTS.thumbnailSize,
-    useCache = true
+    useCache = true,
   ): Promise<string | null> {
     const cacheKey = `${botId}-${size}`;
 
@@ -79,9 +79,9 @@ export class ThumbnailService {
     } catch (error) {
       await this.errorService.logError(
         error,
-        { operation: 'Get Bot Avatar', botId, size },
-        'medium',
-        false
+        { operation: "Get Bot Avatar", botId, size },
+        "medium",
+        false,
       );
       return null;
     }
@@ -97,7 +97,7 @@ export class ThumbnailService {
   async getBotAvatarsBatch(
     botIds: string[],
     size: string = DEFAULTS.thumbnailSize,
-    useCache = true
+    useCache = true,
   ): Promise<Map<string, string>> {
     const results = new Map<string, string>();
     const uncachedBotIds: string[] = [];
@@ -132,8 +132,8 @@ export class ThumbnailService {
       } catch (error) {
         await this.errorService.logError(
           error,
-          { operation: 'Get Bot Avatars Batch', botCount: uncachedBotIds.length, size },
-          'medium'
+          { operation: "Get Bot Avatars Batch", botCount: uncachedBotIds.length, size },
+          "medium",
         );
       }
     }
@@ -149,7 +149,7 @@ export class ThumbnailService {
    */
   async updateBotAvatar(
     botId: string,
-    size: string = DEFAULTS.thumbnailSize
+    size: string = DEFAULTS.thumbnailSize,
   ): Promise<ThumbnailUpdateResult> {
     try {
       const imageUrl = await this.getBotAvatar(botId, size, false); // Force fresh fetch
@@ -158,7 +158,7 @@ export class ThumbnailService {
         return {
           botId,
           success: false,
-          error: 'Failed to fetch avatar thumbnail',
+          error: "Failed to fetch avatar thumbnail",
         };
       }
 
@@ -168,13 +168,13 @@ export class ThumbnailService {
         botId,
         success,
         imageUrl: success ? imageUrl : undefined,
-        error: success ? undefined : 'Failed to update database',
+        error: success ? undefined : "Failed to update database",
       };
     } catch (error) {
       await this.errorService.logError(
         error,
-        { operation: 'Update Bot Avatar', botId, size },
-        'medium'
+        { operation: "Update Bot Avatar", botId, size },
+        "medium",
       );
 
       return {
@@ -193,7 +193,7 @@ export class ThumbnailService {
    */
   async updateBotAvatarsBatch(
     botIds: string[],
-    size: string = DEFAULTS.thumbnailSize
+    size: string = DEFAULTS.thumbnailSize,
   ): Promise<ThumbnailUpdateResult[]> {
     const results: ThumbnailUpdateResult[] = [];
 
@@ -212,7 +212,7 @@ export class ThumbnailService {
           results.push({
             botId,
             success: false,
-            error: 'Failed to fetch avatar thumbnail',
+            error: "Failed to fetch avatar thumbnail",
           });
         }
       }
@@ -228,15 +228,15 @@ export class ThumbnailService {
           botId,
           success,
           imageUrl: success ? imageUrl : undefined,
-          error: success ? undefined : 'Failed to update database',
+          error: success ? undefined : "Failed to update database",
         });
         if (success) successIndex++;
       }
     } catch (error) {
       await this.errorService.logError(
         error,
-        { operation: 'Update Bot Avatars Batch', botCount: botIds.length, size },
-        'high'
+        { operation: "Update Bot Avatars Batch", botCount: botIds.length, size },
+        "high",
       );
 
       // Add error results for any remaining bots
@@ -264,7 +264,7 @@ export class ThumbnailService {
   async getAssetThumbnails(
     assetIds: number[],
     size: string = DEFAULTS.assetThumbnailSize,
-    useCache = true
+    useCache = true,
   ): Promise<string[]> {
     const results: string[] = [];
     const uncachedAssetIds: number[] = [];
@@ -306,14 +306,14 @@ export class ThumbnailService {
       } catch (error) {
         await this.errorService.logError(
           error,
-          { operation: 'Get Asset Thumbnails', assetCount: uncachedAssetIds.length, size },
-          'medium'
+          { operation: "Get Asset Thumbnails", assetCount: uncachedAssetIds.length, size },
+          "medium",
         );
       }
     }
 
     // Fill in empty results with empty strings
-    return assetIds.map((_, index) => results[index] || '');
+    return assetIds.map((_, index) => results[index] || "");
   }
 
   /**
@@ -341,7 +341,7 @@ export class ThumbnailService {
    */
   getStats() {
     return {
-      service: 'ThumbnailService',
+      service: "ThumbnailService",
       caches: this.getCacheStats(),
       config: {
         cacheTTL: THUMBNAIL_CACHE_TTL,

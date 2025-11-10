@@ -11,7 +11,7 @@ export interface BlockedUserInfo {
   robloxUsername?: string;
   botId: string;
   blockedAt: Date;
-  reason: 'KICK_OPERATION' | 'PERMANENT_BLOCK';
+  reason: "KICK_OPERATION" | "PERMANENT_BLOCK";
   unblockAttempts: number;
   lastUnblockAttempt?: Date;
   shouldRemainBlocked: boolean; // true for bot impersonators, false for kick operations

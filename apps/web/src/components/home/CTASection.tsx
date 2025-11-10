@@ -1,8 +1,8 @@
-import { Button, Card } from '@heroui/react';
-import { Link } from '@web/src/i18n/navigation';
-import { motion } from 'framer-motion';
-import { ArrowRight } from 'lucide-react';
-import Image from 'next/image';
+import { Button, Card } from "@heroui/react";
+import { Link } from "@web/src/i18n/navigation";
+import { motion } from "framer-motion";
+import { ArrowRight } from "lucide-react";
+import Image from "next/image";
 
 export const CTASection = () => {
   return (
@@ -33,7 +33,7 @@ export const CTASection = () => {
                 initial={{ opacity: 0 }}
                 transition={{
                   duration: 0.8,
-                  ease: 'easeOut',
+                  ease: "easeOut",
                 }}
                 whileInView={{ opacity: 1 }}
               >

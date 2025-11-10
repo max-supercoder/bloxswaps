@@ -1,7 +1,7 @@
-import { apiService } from '@web/src/lib/api';
-import { useAuthStore } from '@web/src/stores/auth';
-import { useCallback } from 'react';
-import { hasAuthCookie } from '../app/actions';
+import { apiService } from "@web/src/lib/api";
+import { useAuthStore } from "@web/src/stores/auth";
+import { useCallback } from "react";
+import { hasAuthCookie } from "../app/actions";
 
 export const useUserBalance = () => {
   const { setUser } = useAuthStore();
@@ -27,15 +27,15 @@ export const useUserBalance = () => {
           });
           return returnBalance ? userBalance : undefined;
         } else {
-          console.warn('Failed to update balance: Missing session data or user balance.');
+          console.warn("Failed to update balance: Missing session data or user balance.");
           return returnBalance ? null : undefined;
         }
       } catch (error) {
-        console.error('Failed to update user balance:', error);
+        console.error("Failed to update user balance:", error);
         return returnBalance ? null : undefined;
       }
     },
-    [setUser]
+    [setUser],
   );
 
   return { updateUserBalance };

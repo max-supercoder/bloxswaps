@@ -3,9 +3,9 @@
  * Unified service for all HTTP requests with consistent configuration and error handling
  */
 
-import axios, { AxiosRequestConfig, AxiosResponse } from 'axios';
-import { DEFAULTS, ROBLOX_ENDPOINTS, SOCIALS_CONFIG } from '../constants/index.js';
-import { RetryService } from './retry.service.js';
+import axios, { AxiosRequestConfig, AxiosResponse } from "axios";
+import { DEFAULTS, ROBLOX_ENDPOINTS, SOCIALS_CONFIG } from "../constants/index.js";
+import { RetryService } from "./retry.service.js";
 
 /**
  * Configuration for HTTP requests
@@ -78,7 +78,7 @@ export class HttpService {
         },
         retries,
         retryDelay,
-        RetryService.isNetworkError
+        RetryService.isNetworkError,
       );
     } else {
       const response: AxiosResponse<T> = await axios(axiosConfig);
@@ -96,13 +96,13 @@ export class HttpService {
   async makeAuthenticatedRequest<T = any>(
     url: string,
     cookie: string,
-    config: HttpRequestConfig = {}
+    config: HttpRequestConfig = {},
   ): Promise<T> {
     return await this.makeRequest<T>({
       url,
       headers: {
         Cookie: `.ROBLOSECURITY=${cookie}`,
-        Accept: 'application/json',
+        Accept: "application/json",
         ...config.headers,
       },
       ...config,
@@ -117,7 +117,7 @@ export class HttpService {
    */
   async fetchUserAvatars(
     userIds: string[],
-    size: string = DEFAULTS.thumbnailSize
+    size: string = DEFAULTS.thumbnailSize,
   ): Promise<Map<string, string>> {
     const thumbnailMap = new Map<string, string>();
 
@@ -125,8 +125,8 @@ export class HttpService {
 
     try {
       const response = await this.makeRequest<ThumbnailResponse>({
-        url: `${ROBLOX_ENDPOINTS.thumbnails}?size=${size}&format=png&userIds=${userIds.join(',')}`,
-        method: 'GET',
+        url: `${ROBLOX_ENDPOINTS.thumbnails}?size=${size}&format=png&userIds=${userIds.join(",")}`,
+        method: "GET",
       });
 
       response.data?.forEach(({ targetId, imageUrl }) => {
@@ -135,7 +135,7 @@ export class HttpService {
         }
       });
     } catch (error) {
-      console.error('Failed to fetch user avatars:', error);
+      console.error("Failed to fetch user avatars:", error);
     }
 
     return thumbnailMap;
@@ -149,7 +149,7 @@ export class HttpService {
    */
   async fetchAssetThumbnails(
     assetIds: number[],
-    size: string = DEFAULTS.assetThumbnailSize
+    size: string = DEFAULTS.assetThumbnailSize,
   ): Promise<Map<number, string>> {
     const thumbnailMap = new Map<number, string>();
 
@@ -162,8 +162,8 @@ export class HttpService {
 
         try {
           const response = await this.makeRequest<ThumbnailResponse>({
-            url: `${ROBLOX_ENDPOINTS.assetThumbnails}?assetIds=${batch.join(',')}&size=${size}&format=Png`,
-            method: 'GET',
+            url: `${ROBLOX_ENDPOINTS.assetThumbnails}?assetIds=${batch.join(",")}&size=${size}&format=Png`,
+            method: "GET",
           });
 
           response.data?.forEach(({ targetId, imageUrl }) => {
@@ -172,11 +172,14 @@ export class HttpService {
             }
           });
         } catch (batchError) {
-          console.error(`Error fetching asset thumbnail batch ${i}-${i + SOCIALS_CONFIG.concurrency.thumbnailBatchSize}:`, batchError);
+          console.error(
+            `Error fetching asset thumbnail batch ${i}-${i + SOCIALS_CONFIG.concurrency.thumbnailBatchSize}:`,
+            batchError,
+          );
         }
       }
     } catch (error) {
-      console.error('Failed to fetch asset thumbnails:', error);
+      console.error("Failed to fetch asset thumbnails:", error);
     }
 
     return thumbnailMap;
@@ -191,7 +194,7 @@ export class HttpService {
   async fetchPrivateServers(placeId: string, cookie: string): Promise<PrivateServerResponse> {
     return await this.makeAuthenticatedRequest<PrivateServerResponse>(
       `${ROBLOX_ENDPOINTS.privateServers}/${placeId}/private-servers?cursor=&sortOrder=Desc&excludeFullGames=false`,
-      cookie
+      cookie,
     );
   }
 
@@ -227,7 +230,7 @@ export class HttpService {
    */
   getStats() {
     return {
-      service: 'HttpService',
+      service: "HttpService",
       endpoints: {
         thumbnails: ROBLOX_ENDPOINTS.thumbnails,
         assetThumbnails: ROBLOX_ENDPOINTS.assetThumbnails,

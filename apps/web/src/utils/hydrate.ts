@@ -1,4 +1,4 @@
-import Deferred from './deferred';
+import Deferred from "./deferred";
 
 export let hydrated = false;
 export const hydration = new Deferred<void>();
