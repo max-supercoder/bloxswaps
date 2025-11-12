@@ -205,7 +205,7 @@ model Ban {
 
 model ItemDetails {
   id                String          @id @default(cuid())
-  inGameName        String          @unique @map("in_game_name")
+  inGameName        String          @map("in_game_name")
   displayName       String          @map("display_name")
   rarity            ItemRarity
   assetId           String          @map("asset_id")
@@ -221,6 +221,7 @@ model ItemDetails {
   prices            Price[]
   userInventories   UserInventory[]
 
+  @@unique([inGameName, type], name: "inGameName_type")
   @@map("item_details")
 }
 
