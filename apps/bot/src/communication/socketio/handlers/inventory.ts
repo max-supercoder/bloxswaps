@@ -1,6 +1,8 @@
+import { getBotManager } from "../../../bot-management/index.js";
 import { automatedSync } from "../../services/automated-sync.js";
 import { inventoryService } from "../../services/inventory.js";
 import { quantityCalculator } from "../../services/quantity-calculator.js";
+import { gameSessionManager } from "../../websocket/game-session-manager.js";
 import { createBotActionRequest } from "../../websocket/utils/communication.js";
 import { wsManager } from "../../websocket/utils/websocket.utils.js";
 
@@ -29,7 +31,6 @@ export const inventoryHandlers = {
       }
     } catch (error) {
       console.error("Error getting bot inventory:", error);
-      throw error;
     }
   },
 
@@ -43,10 +44,32 @@ export const inventoryHandlers = {
     try {
       console.log("Sync bot inventory request received for bot:", data.botId);
 
+      const botManager = getBotManager();
+      const bot = await botManager.db.getBotById(data.botId);
+      if (!bot) {
+        if (callback) {
+          callback({
+            success: false,
+            message: `Bot ${data.botId} not found`,
+          });
+        }
+        return;
+      }
+
+      const invRequest = await gameSessionManager.getUserInventory(data.botId, bot.name);
+      if (!invRequest.success) {
+        if (callback) {
+          callback({
+            success: false,
+            message: `Failed to get inventory for bot ${data.botId}`,
+          });
+        }
+      }
+
       await inventoryService.syncBotInventory({
         id: data.botId,
         name: `Bot-${data.botId}`,
-        inventory: {},
+        items: invRequest.data?.items || [],
         game: "MM2",
       });
 
@@ -58,7 +81,6 @@ export const inventoryHandlers = {
       }
     } catch (error) {
       console.error("Error syncing bot inventory:", error);
-      throw error;
     }
   },
 
@@ -77,10 +99,30 @@ export const inventoryHandlers = {
 
       for (const [botId] of connectedBots) {
         try {
+          const botManager = getBotManager();
+          const bot = await botManager.db.getBotById(botId);
+          if (!bot) {
+            results.push({
+              botId,
+              success: false,
+              error: `Bot ${botId} not found`,
+            });
+            continue;
+          }
+
+          const invRequest = await gameSessionManager.getUserInventory(botId, bot.name);
+          if (!invRequest.success) {
+            results.push({
+              botId,
+              success: false,
+              error: `Failed to get inventory for bot ${botId}`,
+            });
+          }
+
           await inventoryService.syncBotInventory({
             id: botId,
-            name: `Bot-${botId}`,
-            inventory: {},
+            name: bot.name,
+            items: invRequest.data?.items || [],
             game: "MM2",
           });
           results.push({
@@ -106,7 +148,6 @@ export const inventoryHandlers = {
       }
     } catch (error) {
       console.error("Error syncing all bot inventories:", error);
-      throw error;
     }
   },
 
@@ -146,7 +187,6 @@ export const inventoryHandlers = {
       }
     } catch (error) {
       console.error("Error syncing available quantity:", error);
-      throw error;
     }
   },
 
@@ -170,7 +210,6 @@ export const inventoryHandlers = {
       }
     } catch (error) {
       console.error("Error getting user inventory:", error);
-      throw error;
     }
   },
 
@@ -189,7 +228,6 @@ export const inventoryHandlers = {
       }
     } catch (error) {
       console.error("Error getting automated sync status:", error);
-      throw error;
     }
   },
 
@@ -218,7 +256,6 @@ export const inventoryHandlers = {
       }
     } catch (error) {
       console.error("Error toggling automated sync:", error);
-      throw error;
     }
   },
 

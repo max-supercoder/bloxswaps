@@ -1,9 +1,8 @@
-import { ITEM_ENDPOINT_DETAILS } from '@api/src/constants/endpoints.constants';
+import { COSMIC_VALUES_API_ENDPOINT, COSMIC_VALUES_REFERER } from '@api/src/constants/endpoints.constants';
 import { PRICE_RANGES } from '@api/src/constants/price.constants';
 import { ItemRarity } from '@bloxswaps/database';
 import { Injectable, Logger } from '@nestjs/common';
 import { Cron, CronExpression } from '@nestjs/schedule';
-import * as cheerio from 'cheerio';
 import Decimal from 'decimal.js';
 import { PrismaService } from '../prisma/prisma.service';
 import { ScrapedPrice } from './interfaces/price.interface';
@@ -15,74 +14,92 @@ export class ScraperService {
   constructor(private prisma: PrismaService) {}
 
   /**
-   * Fetches and extracts item prices from a given webpage endpoint.
+   * Infers item type from name and category
    */
-  private async getScrapedPrices({
-    endpoint,
-    rarity,
-    chroma,
-  }: {
-    endpoint: string;
-    rarity?: ItemRarity;
-    chroma: boolean;
-  }): Promise<ScrapedPrice[]> {
-    const $ = await cheerio.fromURL(endpoint);
+  private inferItemType(name: string, category: string): string | undefined {
+    // Check category first
+    if (category === 'Pet') return 'Pet';
+    if (category === 'Misc') return 'Misc';
 
-    const { prices }: { prices: Partial<ScrapedPrice>[] } = $.extract({
-      prices: [
-        {
-          selector: '.itemcell',
-          value: {
-            displayName: {
-              selector: '.itemhead',
-              value: (el) =>
-                $(el)
-                  .text()
-                  .replace(/\(.*\)/, '') // Remove type if in brackets
-                  .replace(/\d{4}/, '') // Remove year if given
-                  .replace(/Chroma\s|(C\.)/, '') // Remove chroma indicators to get just the display name
-                  .trim(), // Remove trailing whitespace
-            },
-            type: {
-              selector: '.itemhead',
-              value: (el) => {
-                const match = $(el)
-                  .text()
-                  .match(/\((.*?)\)/); // Get type from brackets
-                return match ? match[1] : undefined;
-              },
-            },
-            marketPrice: {
-              selector: '.itemvalue',
-              value: (el) => {
-                const price = Number($(el).text().replaceAll(',', '')); // Remove commas then parse to number, is sometimes NaN
-                return isNaN(price) ? undefined : price;
-              },
-            },
-            year: {
-              selector: '.itemorigin',
-              value: (el) => {
-                const match = $(el)
-                  .text()
-                  .match(/(\d{4})/);
-                return match ? Number(match[1]) : undefined;
-              },
-            },
-            demand: {
-              selector: '.itembody',
-              value: (el) => {
-                const match = $(el)
-                  .text()
-                  .match(/Demand - (\d)/);
-                return match ? Number(match[1]) : undefined;
-              },
-            },
-          },
-        },
-      ],
+    // Extract type from parentheses (same as old scraper)
+    const match = name.match(/\((.*?)\)/);
+
+    return match ? match[1] : undefined;
+  }
+
+  /**
+   * Maps API rarity string to ItemRarity enum
+   */
+  private mapRarity(rarityString: string): ItemRarity | undefined {
+    const upperRarity = rarityString.toUpperCase();
+    
+    // Check if it's a valid ItemRarity enum value
+    if (Object.values(ItemRarity).includes(upperRarity as ItemRarity)) {
+      return upperRarity as ItemRarity;
+    }
+
+    return undefined;
+  }
+
+  /**
+   * Fetches and extracts item prices from Cosmic Values API.
+   */
+  private async getScrapedPrices(): Promise<ScrapedPrice[]> {
+    const response = await fetch(COSMIC_VALUES_API_ENDPOINT, {
+      headers: {
+        'Referer': COSMIC_VALUES_REFERER,
+      },
     });
 
-    return prices.map((price) => ({ ...price, rarity, chroma }));
+    if (!response.ok) {
+      throw new Error(`Failed to fetch from Cosmic Values API: ${response.status} ${response.statusText}`);
+    }
+
+    const data: CosmicValuesApi.CosmicValuesResponse = await response.json();
+    const scrapedPrices: ScrapedPrice[] = [];
+
+    for (const item of data.items) {
+      // Skip Set category items and non-tradable items
+      if (item.category === 'Set') {
+        continue;
+      }
+
+      // Map rarity
+      const rarity = this.mapRarity(item.rarity);
+
+      // Infer type first (before modifying name)
+      const type = this.inferItemType(item.name, item.category);
+
+      // Detect chroma and strip prefix from name
+      const isChroma = item.name.startsWith('Chroma ');
+      let displayName = isChroma ? item.name.replace(/^Chroma\s+/, '') : item.name;
+      
+      // Remove type from parentheses
+      displayName = displayName.replace(/\(.*\)/, '').trim();
+
+      // Parse market price
+      const marketPrice = Number(item.value);
+      if (isNaN(marketPrice)) {
+        this.logger.warn(`Invalid price for item: ${item.name} (${item.value})`);
+        continue;
+      }
+
+      // Extract year from origin
+      const yearMatch = item.metadata.origin.match(/(\d{4})/);
+      const year = yearMatch ? Number(yearMatch[1]) : undefined;
+
+      scrapedPrices.push({
+        displayName,
+        type,
+        marketPrice,
+        rarity,
+        demand: item.demand,
+        chroma: isChroma,
+        year,
+      });
+    }
+
+    return scrapedPrices;
   }
 
   /**
@@ -184,11 +201,7 @@ export class ScraperService {
    */
   @Cron(CronExpression.EVERY_DAY_AT_MIDNIGHT)
   async scrapeAndUpdatePrices() {
-    const scrapedPrices = (
-      await Promise.all(
-        ITEM_ENDPOINT_DETAILS.map((endpointDetails) => this.getScrapedPrices(endpointDetails))
-      )
-    ).flat();
+    const scrapedPrices = await this.getScrapedPrices();
 
     await Promise.all(
       scrapedPrices.map((scrapedPrice) => this.updateFromScrapedPrice(scrapedPrice))

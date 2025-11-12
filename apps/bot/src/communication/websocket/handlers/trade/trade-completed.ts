@@ -87,10 +87,10 @@ export class TradeCompletedHandler extends BaseEventHandler<TradeCompletedMessag
         context.gameSessionManager
           .getUserInventory(botId, tradeState.robloxUsername)
           .then((inventoryResponse) => {
-            if (inventoryResponse.success && inventoryResponse.data?.inventory) {
+            if (inventoryResponse.success && inventoryResponse.data?.items) {
               context.inventoryService.updateUserInventory(
                 tradeState.robloxUserId,
-                inventoryResponse.data.inventory,
+                inventoryResponse.data.items,
               );
             }
           })
@@ -100,11 +100,11 @@ export class TradeCompletedHandler extends BaseEventHandler<TradeCompletedMessag
         context.gameSessionManager
           .getUserInventory(botId, bot.name)
           .then((inventoryResponse) => {
-            if (inventoryResponse.success && inventoryResponse.data?.inventory) {
+            if (inventoryResponse.success && inventoryResponse.data?.items) {
               context.inventoryService.syncBotInventory({
                 id: botId,
                 name: bot.name,
-                inventory: inventoryResponse.data.inventory,
+                items: inventoryResponse.data.items,
                 game: "MM2",
               });
             }

@@ -99,10 +99,10 @@ export class PlayerJoinedHandler extends BaseEventHandler<PlayerJoinedMessage> {
         context.gameSessionManager
           .getUserInventory(botId, username)
           .then((inventoryResponse) => {
-            if (inventoryResponse.success && inventoryResponse.data?.inventory) {
+            if (inventoryResponse.success && inventoryResponse.data?.items) {
               context.inventoryService.updateUserInventory(
                 playerId.toString(),
-                inventoryResponse.data.inventory,
+                inventoryResponse.data.items,
               );
               if (!userTrade) {
                 if (cookie) {

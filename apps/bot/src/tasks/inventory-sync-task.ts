@@ -1,6 +1,9 @@
 import { getBotManager } from "../bot-management/core/bot.manager.js";
 import { inventoryService } from "../communication/services/index.js";
-import { gameSessionManager } from "../communication/websocket/game-session-manager.js";
+import {
+  gameSessionManager,
+  GetUserInventoryResponse,
+} from "../communication/websocket/game-session-manager.js";
 import { BOT_INVENTORY_SYNC_MAX_RETRIES } from "../constants/bot.constants.js";
 import { InventorySyncContext, TaskResult, TaskStatus } from "../types/task.types.js";
 import { BaseTask } from "./base-task.js";
@@ -55,7 +58,7 @@ export class InventorySyncTask extends BaseTask<InventorySyncContext, boolean> {
       await inventoryService.syncBotInventory({
         id: botId,
         name: bot.name,
-        inventory: inventoryResponse,
+        items: inventoryResponse.items || [],
         game: "MM2", // Add game parameter like in trade-completed.ts
       });
 
@@ -85,7 +88,9 @@ export class InventorySyncTask extends BaseTask<InventorySyncContext, boolean> {
    * Request fresh inventory from bot via GameSessionManager
    * Uses the same pattern as trade-completed.ts
    */
-  private async requestBotInventory(botId: string): Promise<Record<string, number> | null> {
+  private async requestBotInventory(
+    botId: string,
+  ): Promise<GetUserInventoryResponse["data"] | null> {
     try {
       console.log(`Requesting fresh inventory from bot ${botId}...`);
 
@@ -108,9 +113,9 @@ export class InventorySyncTask extends BaseTask<InventorySyncContext, boolean> {
       // Check for cancellation after the request
       this.checkCancellation();
 
-      if (inventoryResponse.success && inventoryResponse.data?.inventory) {
+      if (inventoryResponse.success && inventoryResponse.data?.items) {
         console.log(`Successfully retrieved fresh inventory for bot ${botId}`);
-        return inventoryResponse.data.inventory as Record<string, number>;
+        return inventoryResponse.data;
       } else {
         console.warn(
           `Bot ${botId} returned unsuccessful response or no inventory data:`,
@@ -123,39 +128,14 @@ export class InventorySyncTask extends BaseTask<InventorySyncContext, boolean> {
 
         if (existingInventory) {
           console.log(`Retrieved fallback inventory from database for bot ${botId}`);
-          return existingInventory;
+          return;
         }
 
         return null;
       }
     } catch (error) {
       console.error(`Error requesting fresh inventory for bot ${botId}:`, error);
-
-      // If the request failed due to cancellation, don't fallback
-      if (error instanceof Error && error.message.includes("cancelled")) {
-        throw error;
-      }
-
-      try {
-        // Fallback to database inventory if bot communication fails
-        console.log(
-          `Bot communication failed, falling back to database inventory for bot ${botId}`,
-        );
-        const existingInventory = await inventoryService.getBotInventory(botId);
-
-        if (existingInventory) {
-          console.log(`Retrieved fallback inventory from database for bot ${botId}`);
-          return existingInventory;
-        }
-
-        return null;
-      } catch (fallbackError) {
-        console.error(
-          `Both bot request and database fallback failed for bot ${botId}:`,
-          fallbackError,
-        );
-        return null;
-      }
+      throw error;
     }
   }
 

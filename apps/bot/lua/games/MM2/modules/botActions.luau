@@ -211,21 +211,9 @@ local actionHandlers = {
 				local inventory = getgenv().TradeHandlerModule.getUserInventoryFromGame(Player)
 				print("[BOT_ACTION] Got inventory:", inventory)
 
-				-- Convert inventory to the expected format with quantity objects
-				local formattedInventory = {}
-				if inventory and type(inventory) == "table" then
-					for itemName, quantity in pairs(inventory) do
-						if type(quantity) == "number" then
-							formattedInventory[itemName] = quantity
-						elseif type(quantity) == "table" and quantity.quantity then
-							formattedInventory[itemName] = quantity.quantity
-						end
-					end
-				end
-
 				sendResponse(messageId, true, {
 					action = "get_user_inventory",
-					inventory = formattedInventory,
+					items = inventory,
 					playerName = data.playerName,
 				})
 			else
@@ -252,10 +240,13 @@ local actionHandlers = {
 	end,
 
 	update_item_details = function(messageId: string, data: any)
-		local success, weaponModule = pcall(function()
-			local module = ReplicatedStorage:FindFirstChild("Database")
-			if module and module:FindFirstChild("Sync") and module.Sync:FindFirstChild("Item") then
-				local itemModule = module.Sync.Item
+		local itemsTable = {}
+		local petsTable = {}
+
+		local itemsSuccess, itemsModule = pcall(function()
+			local db = ReplicatedStorage:FindFirstChild("Database")
+			if db and db:FindFirstChild("Sync") and db.Sync:FindFirstChild("Item") then
+				local itemModule = db.Sync.Item
 				if itemModule and itemModule:IsA("ModuleScript") then
 					return require(itemModule)
 				end
@@ -263,15 +254,56 @@ local actionHandlers = {
 			return nil
 		end)
 
-		local itemData = success and weaponModule or {}
+		if itemsSuccess and itemsModule ~= nil then
+			itemsTable = itemsModule
+		end
+
+		local petsSuccess, petsModule = pcall(function()
+			local db = ReplicatedStorage:FindFirstChild("Database")
+			if db and db:FindFirstChild("Sync") and db.Sync:FindFirstChild("Pets") then
+				local petModule = db.Sync.Pets
+				if petModule and petModule:IsA("ModuleScript") then
+					local pets = require(petModule)
+					-- replace all the types to "Pets"
+					local newPets = {}
+					for k, v in pairs(pets) do
+						newPets[k] = {}
+						for k2, v2 in pairs(v) do
+							newPets[k][k2] = v2
+						end
+						-- Always set ItemType to "Pet" (even if it didn't exist)
+						newPets[k]["ItemType"] = "Pet"
+					end
+					return newPets
+				end
+			end
+		end)
+
+		if petsSuccess and petsModule ~= nil then
+			petsTable = petsModule
+		end
+
+		-- Concatenate item and pet tables
+		local function concatTables(t1, t2)
+			local res = {}
+			for k, v in pairs(t1) do
+				res[k] = v
+			end
+			for k, v in pairs(t2) do
+				res[k] = v
+			end
+			return res
+		end
+
+		local itemData = concatTables(itemsTable, petsTable)
 
 		local formattedItems = {}
 		local count = 0
 
 		for inGameName, itemInfo in pairs(itemData) do
 			local itemType = itemInfo and itemInfo.ItemType
-			if itemType == "Knife" or itemType == "Gun" then
-				local displayName = itemInfo.ItemName
+			if itemType then
+				local displayName = itemInfo.ItemName or itemInfo.Name
 				local imageStr = tostring(itemInfo.Image)
 				local assetId = string.match(imageStr, "%d+$") or ""
 				local rarity = itemInfo.Rarity == "Classic" and "VINTAGE" or tostring(itemInfo.Rarity):upper()
@@ -287,6 +319,8 @@ local actionHandlers = {
 					chroma = chroma,
 				}
 				count += 1
+			else
+				warn("[BOT_ACTION] Unknown item type:", itemType, "for item:", inGameName)
 			end
 		end
 

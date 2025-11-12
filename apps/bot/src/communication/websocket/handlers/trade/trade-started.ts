@@ -150,9 +150,13 @@ export class TradeStartedHandler extends BaseEventHandler<TradeStartedMessage> {
       context.gameSessionManager.setBotTrade(botId, tradeState);
 
       // Validate user has required items
-      const userInventory = gameData?.userInventory || {};
+      const userInventory = gameData?.userInventory || [];
       const userMissingItems = tradeState.expectedItems.filter((expectedItem) => {
-        const userQuantity = userInventory[expectedItem.name] || 0;
+        console.log("expectedItem", expectedItem);
+        const userQuantity =
+          userInventory.find(
+            (i) => i.inGameName === expectedItem.name && i.type === expectedItem.category,
+          )?.quantity || 0;
         return userQuantity < expectedItem.quantity;
       });
 
@@ -164,10 +168,15 @@ export class TradeStartedHandler extends BaseEventHandler<TradeStartedMessage> {
       // Validate bot has required items before adding them to trade
       const botItemsToReceive = botTrade.items.filter((item) => item.tradeRole === TradeRole.APP);
       if (botItemsToReceive.length > 0) {
-        const botInventory = gameData?.botInventory || {};
+        const botInventory = gameData?.botInventory || [];
 
         const botMissingItems = botItemsToReceive.filter((item) => {
-          const botQuantity = botInventory[item.itemDetails.inGameName] || 0;
+          const botQuantity =
+            botInventory.find(
+              (i) =>
+                i.inGameName === item.itemDetails.inGameName && i.type === item.itemDetails.type,
+            )?.quantity || 0;
+
           return botQuantity < item.quantity;
         });
 
@@ -254,10 +263,10 @@ export class TradeStartedHandler extends BaseEventHandler<TradeStartedMessage> {
       context.gameSessionManager
         .getUserInventory(botId, userTrade.user.robloxUsername)
         .then((response) => {
-          if (response.success && response.data?.inventory) {
+          if (response.success && response.data?.items) {
             context.inventoryService.updateUserInventory(
               userTrade.user.robloxUserId,
-              response.data.inventory,
+              response.data.items,
             );
           }
         })
@@ -306,11 +315,11 @@ export class TradeStartedHandler extends BaseEventHandler<TradeStartedMessage> {
     context.gameSessionManager
       .getUserInventory(bot.id, bot.name)
       .then((inventory) => {
-        if (inventory.success && inventory.data?.inventory) {
+        if (inventory.success && inventory.data?.items) {
           context.inventoryService.syncBotInventory({
             id: bot.id,
             name: bot.name,
-            inventory: inventory.data.inventory,
+            items: inventory.data.items,
             game: "MM2",
           });
         }
