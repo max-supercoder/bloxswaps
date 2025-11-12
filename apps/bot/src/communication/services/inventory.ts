@@ -97,7 +97,7 @@ const inventoryServiceBase = {
                     assetId: validItem.assetId,
                     rarity: validItem.rarity,
                     chroma: validItem.chroma,
-                    stockLimit: 189,
+                    stockLimit: validItem.type === "Pet" || validItem.type === "Misc" ? 10 : 189,
                   },
                 });
 
