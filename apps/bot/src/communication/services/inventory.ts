@@ -80,9 +80,10 @@ const inventoryServiceBase = {
                 // Use upsert to handle both create and update cases
                 const item = await tx.itemDetails.upsert({
                   where: {
-                    inGameName: validItem.inGameName,
-                    // some items have the same inGameName but different types, so we need to add the type to the where clause
-                    type: validItem.type,
+                    inGameName_type: {
+                      inGameName: validItem.inGameName,
+                      type: validItem.type,
+                    },
                   },
                   update: {
                     assetId: validItem.assetId,
