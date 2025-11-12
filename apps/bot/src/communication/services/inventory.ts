@@ -1,11 +1,11 @@
 import { ItemDetails, ItemRarity, prisma } from "@bloxswaps/database";
 import { z } from "zod";
 import { getAssetThumbnails } from "../../bot-management/socials/index.js";
-import { BotInventorySchema, ItemDetailsSchema } from "../../schemas/index.js";
+import { BotInventorySchema, ItemDetailsSchema, ItemsMapSchema } from "../../schemas/index.js";
 import { IncomingItemDetails } from "../websocket/schemas/inventory.js";
 import { quantityCalculator } from "./quantity-calculator.js";
 
-export const inventoryService = {
+const inventoryServiceBase = {
   /**
    * Bulk create or update item details without touching bot inventory
    * @param data Dictionary of item details
@@ -23,7 +23,7 @@ export const inventoryService = {
       // Collect all asset IDs
       Object.entries(data.items).forEach(([_, item]) => {
         const assetId = Number(item.assetId);
-        if (!isNaN(assetId) && assetId > 0) {
+        if (!Number.isNaN(assetId) && assetId > 0) {
           assetIds.push(assetId);
         }
       });
@@ -81,6 +81,8 @@ export const inventoryService = {
                 const item = await tx.itemDetails.upsert({
                   where: {
                     inGameName: validItem.inGameName,
+                    // some items have the same inGameName but different types, so we need to add the type to the where clause
+                    type: validItem.type,
                   },
                   update: {
                     assetId: validItem.assetId,
@@ -110,7 +112,7 @@ export const inventoryService = {
           });
 
           // Collect all updated item IDs
-          batchResults.forEach((item) => updatedItemIds.push(item.id));
+          updatedItemIds.push(...batchResults.map((item) => item.id));
         }
         return { success: true };
       } catch (error) {
@@ -128,7 +130,7 @@ export const inventoryService = {
    * @param robloxUserId User ID
    * @param inventory Dictionary of inventory items
    */
-  updateUserInventory: async (robloxUserId: string, inventory: Record<string, number>) => {
+  updateUserInventory: async (robloxUserId: string, items: z.infer<typeof ItemsMapSchema>) => {
     try {
       // Find the user by robloxUserId
       const user = await prisma.user.findUnique({
@@ -155,20 +157,31 @@ export const inventoryService = {
         });
       }
 
-      // Track item names in the new inventory for later comparison
-      const newInventoryItemNames = new Set(Object.keys(inventory || {}));
-
       // Get all existing items that are in the inventory
-      const existingItems = await prisma.itemDetails.findMany({
-        where: {
-          inGameName: {
-            in: Array.from(newInventoryItemNames),
-          },
-        },
+      const [existingWeaponsAndMiscItems, existingPets] = await prisma.$transaction(async (tx) => {
+        const weaponsAndMiscItems = [];
+        const pets = [];
+        for (const item of items) {
+          if (item.type === "Pet") {
+            pets.push(item.inGameName);
+          } else {
+            weaponsAndMiscItems.push(item.inGameName);
+          }
+        }
+
+        return Promise.all([
+          tx.itemDetails.findMany({
+            where: {
+              inGameName: { in: weaponsAndMiscItems },
+            },
+          }),
+          tx.itemDetails.findMany({
+            where: { inGameName: { in: pets }, type: "Pet" },
+          }),
+        ]);
       });
 
       // Create a map for quick lookup
-      const existingItemsMap = new Map(existingItems.map((item) => [item.inGameName, item]));
 
       // Delete all existing user inventory items for this user
       await prisma.userInventory.deleteMany({
@@ -181,16 +194,26 @@ export const inventoryService = {
 
       // Create new inventory entries for each item
       const userInventoryCreate = [];
-      for (const [inGameName, quantity] of Object.entries(inventory || {})) {
+      for (const item of items || []) {
         // Skip if item doesn't exist
-        if (!existingItemsMap.has(inGameName)) {
-          console.log(`item not found in item details: ${inGameName}`);
+        const existsInPets = existingPets.some((pet) => pet.inGameName === item.inGameName);
+        const existsInWeaponsAndMiscItems = existingWeaponsAndMiscItems.some(
+          (existingItem) => existingItem.inGameName === item.inGameName,
+        );
+
+        if (!existsInPets && !existsInWeaponsAndMiscItems) {
+          console.log(`item not found in item details: ${item.inGameName}`);
           continue;
         }
 
-        const itemDetails = existingItemsMap.get(inGameName);
+        const itemDetails = existsInPets
+          ? existingPets.find((pet) => pet.inGameName === item.inGameName)
+          : existingWeaponsAndMiscItems.find(
+              (existingItem) => existingItem.inGameName === item.inGameName,
+            );
+
         if (!itemDetails) {
-          console.error(`item not found in item details: ${inGameName}`);
+          console.error(`item not found in item details: ${item.inGameName}`);
           continue;
         }
 
@@ -198,7 +221,7 @@ export const inventoryService = {
         userInventoryCreate.push({
           itemDetailsId: itemDetails.id,
           userId: user.id,
-          quantity,
+          quantity: item.quantity,
         });
       }
 
@@ -241,6 +264,228 @@ export const inventoryService = {
       return { hasPendingRequest: false };
     }
   },
+};
+
+// Helper types and functions for inventory sync
+
+type ReceivedItem = {
+  quantity: number;
+  type: string;
+  inGameName: string;
+};
+
+/**
+ * Creates a composite key for uniquely identifying items (inGameName + type)
+ */
+function createItemKey(inGameName: string, type: string): string {
+  return `${inGameName}:${type}`;
+}
+
+/**
+ * Builds a map of current inventory items using composite keys
+ */
+function buildCurrentItemsMap(
+  currentBotItems: Array<{
+    id: number;
+    itemDetailsId: string;
+    quantity: number;
+    itemDetails: {
+      id: string;
+      inGameName: string;
+      type: string;
+    };
+  }>,
+) {
+  const currentItemsMap = new Map<
+    string,
+    {
+      botInventoryId: number;
+      itemDetailsId: string;
+      currentQuantity: number;
+      itemDetails: {
+        id: string;
+        inGameName: string;
+        type: string;
+      };
+    }
+  >();
+
+  for (const item of currentBotItems) {
+    const key = createItemKey(item.itemDetails.inGameName, item.itemDetails.type);
+    currentItemsMap.set(key, {
+      botInventoryId: item.id,
+      itemDetailsId: item.itemDetailsId,
+      currentQuantity: item.quantity,
+      itemDetails: item.itemDetails,
+    });
+  }
+
+  return currentItemsMap;
+}
+
+/**
+ * Builds a map of received items using composite keys
+ */
+function buildReceivedItemsMap(receivedData: ReceivedItem[]) {
+  const receivedItemsMap = new Map<string, ReceivedItem>();
+
+  for (const item of receivedData) {
+    const key = createItemKey(item.inGameName, item.type);
+    receivedItemsMap.set(key, item);
+  }
+
+  return receivedItemsMap;
+}
+
+/**
+ * Finds items that need to be removed (exist in DB but not in received inventory)
+ */
+function findItemsToRemove(
+  currentBotItems: Array<{
+    id: number;
+    itemDetailsId: string;
+    itemDetails: {
+      inGameName: string;
+      type: string;
+    };
+  }>,
+  receivedItemsMap: Map<string, ReceivedItem>,
+) {
+  return currentBotItems.filter((item) => {
+    const key = createItemKey(item.itemDetails.inGameName, item.itemDetails.type);
+    return !receivedItemsMap.has(key);
+  });
+}
+
+/**
+ * Finds new items that need details fetched from database
+ */
+function findNewItems(
+  currentItemsMap: Map<string, { itemDetailsId: string }>,
+  receivedItemsMap: Map<string, ReceivedItem>,
+) {
+  const newItems: Array<{ inGameName: string; type: string }> = [];
+
+  for (const [key, item] of receivedItemsMap.entries()) {
+    if (!currentItemsMap.has(key)) {
+      newItems.push({ inGameName: item.inGameName, type: item.type });
+    }
+  }
+
+  return newItems;
+}
+
+/**
+ * Fetches item details for new items from database
+ */
+async function fetchNewItemDetails(items: Array<{ inGameName: string; type: string }>) {
+  if (items.length === 0) {
+    return [];
+  }
+
+  // Fetch all items in a single query using OR conditions
+  return prisma.itemDetails.findMany({
+    where: {
+      OR: items.map(({ inGameName, type }) => ({
+        inGameName,
+        type,
+      })),
+    },
+    select: { id: true, inGameName: true, type: true },
+  });
+}
+
+/**
+ * Builds a map of item details using composite keys
+ */
+function buildItemDetailsMap(
+  currentItemsMap: Map<string, { itemDetails: { id: string; inGameName: string; type: string } }>,
+  newItemDetails: Array<{
+    id: string;
+    inGameName: string;
+    type: string;
+  }>,
+) {
+  const itemDetailsMap = new Map<string, { id: string; inGameName: string; type: string }>();
+
+  // Add existing items
+  for (const [key, info] of currentItemsMap.entries()) {
+    itemDetailsMap.set(key, info.itemDetails);
+  }
+
+  // Add new items
+  for (const item of newItemDetails) {
+    const key = createItemKey(item.inGameName, item.type);
+    itemDetailsMap.set(key, item);
+  }
+
+  return itemDetailsMap;
+}
+
+/**
+ * Processes inventory upserts in batches
+ */
+async function processInventoryUpserts(
+  botId: string,
+  receivedItemsMap: Map<string, ReceivedItem>,
+  itemDetailsMap: Map<string, { id: string; inGameName: string; type: string }>,
+) {
+  const affectedItemDetailsIds = new Set<string>();
+  const upsertOperations: Array<{
+    botId: string;
+    itemDetailsId: string;
+    quantity: number;
+  }> = [];
+
+  // Process all items
+  for (const [key, item] of receivedItemsMap.entries()) {
+    const itemDetails = itemDetailsMap.get(key);
+
+    if (!itemDetails) {
+      console.warn(`Item ${item.inGameName} (${item.type}) not found in database`);
+      continue;
+    }
+
+    affectedItemDetailsIds.add(itemDetails.id);
+    upsertOperations.push({
+      botId,
+      itemDetailsId: itemDetails.id,
+      quantity: item.quantity,
+    });
+  }
+
+  // Execute upserts in batches
+  const BATCH_SIZE = 20;
+  for (let i = 0; i < upsertOperations.length; i += BATCH_SIZE) {
+    const batch = upsertOperations.slice(i, i + BATCH_SIZE);
+
+    await prisma.$transaction(async (tx) => {
+      const batchPromises = batch.map((operation) =>
+        tx.botInventory.upsert({
+          where: {
+            botId_itemDetailsId: {
+              botId: operation.botId,
+              itemDetailsId: operation.itemDetailsId,
+            },
+          },
+          update: { quantity: operation.quantity },
+          create: {
+            botId: operation.botId,
+            itemDetailsId: operation.itemDetailsId,
+            quantity: operation.quantity,
+          },
+        }),
+      );
+
+      await Promise.all(batchPromises);
+    });
+  }
+
+  return affectedItemDetailsIds;
+}
+
+export const inventoryService = {
+  ...inventoryServiceBase,
 
   /**
    * Sync bot inventory - gets current items, compares with received items, deletes missing items, and updates/creates remaining items
@@ -252,33 +497,18 @@ export const inventoryService = {
 
       // Get all current items for this bot
       const currentBotItems = await prisma.botInventory.findMany({
-        where: { botId: validatedData.id as string },
+        where: { botId: validatedData.id },
         include: {
           itemDetails: true,
         },
       });
 
-      // Create maps for efficient lookups
-      const currentItemsMap = new Map(
-        currentBotItems.map((item) => [
-          item.itemDetails.inGameName,
-          {
-            botInventoryId: item.id,
-            itemDetailsId: item.itemDetailsId,
-            currentQuantity: item.quantity,
-            itemDetails: item.itemDetails,
-          },
-        ]),
-      );
-
-      const receivedItemNames = new Set(
-        Object.keys(validatedData.inventory as Record<string, number>),
-      );
+      // Build maps using composite keys (inGameName:type)
+      const currentItemsMap = buildCurrentItemsMap(currentBotItems);
+      const receivedItemsMap = buildReceivedItemsMap(validatedData.items);
 
       // Find items to remove (exist in DB but not in received inventory)
-      const itemsToRemove = currentBotItems.filter(
-        (item) => !receivedItemNames.has(item.itemDetails.inGameName),
-      );
+      const itemsToRemove = findItemsToRemove(currentBotItems, receivedItemsMap);
 
       const removedItemDetailsIds: string[] = [];
 
@@ -286,100 +516,36 @@ export const inventoryService = {
       if (itemsToRemove.length > 0) {
         removedItemDetailsIds.push(...itemsToRemove.map((item) => item.itemDetailsId));
 
-        // Delete removed items from bot inventory
         await prisma.botInventory.deleteMany({
           where: {
-            botId: validatedData.id as string,
-            id: { in: itemsToRemove.map((item) => Number(item.id)) },
+            botId: validatedData.id,
+            id: {
+              in: itemsToRemove.map((item) => Number(item.id)),
+            },
           },
         });
       }
 
-      // Find items we need to fetch details for (new items not in current inventory)
-      const newItemNames = Object.keys(validatedData.inventory as Record<string, number>).filter(
-        (name) => !currentItemsMap.has(name),
+      // Find and fetch new items
+      const newItemsToFetch = findNewItems(currentItemsMap, receivedItemsMap);
+      const newItemDetails = await fetchNewItemDetails(newItemsToFetch);
+
+      // Build complete item details map
+      const itemDetailsMap = buildItemDetailsMap(currentItemsMap, newItemDetails);
+
+      // Process upserts
+      const affectedItemDetailsIds = await processInventoryUpserts(
+        validatedData.id,
+        receivedItemsMap,
+        itemDetailsMap,
       );
 
-      // Fetch details for new items only
-      const newItemDetails =
-        newItemNames.length > 0
-          ? await prisma.itemDetails.findMany({
-              where: { inGameName: { in: newItemNames } },
-              select: { id: true, inGameName: true },
-            })
-          : [];
-
-      // Create combined item details map
-      const allItemDetailsMap = new Map<string, { id: string; inGameName: string }>();
-
-      // Add existing items
-      currentItemsMap.forEach(({ itemDetails }, name) => {
-        allItemDetailsMap.set(name, itemDetails);
-      });
-
-      // Add new items
-      newItemDetails.forEach((item) => {
-        allItemDetailsMap.set(item.inGameName, item);
-      });
-
-      // Process upserts for all received items using batched transactions
-      const affectedItemDetailsIds = new Set<string>();
-      const upsertOperations = [];
-
-      for (const [inGameName, quantity] of Object.entries(
-        validatedData.inventory as Record<string, number>,
-      )) {
-        const itemDetails = allItemDetailsMap.get(inGameName);
-
-        if (!itemDetails) {
-          console.warn(`Item with inGameName ${inGameName} not found in database`);
-          continue;
-        }
-
-        affectedItemDetailsIds.add(itemDetails.id);
-        upsertOperations.push({
-          botId: validatedData.id,
-          itemDetailsId: itemDetails.id,
-          quantity,
-        });
-      }
-
-      // Execute upserts in batches to avoid connection pool exhaustion
-      const BATCH_SIZE = 20;
-      for (let i = 0; i < upsertOperations.length; i += BATCH_SIZE) {
-        const batch = upsertOperations.slice(i, i + BATCH_SIZE);
-
-        await prisma.$transaction(async (tx) => {
-          const batchPromises = batch.map((operation) =>
-            tx.botInventory.upsert({
-              where: {
-                botId_itemDetailsId: {
-                  botId: operation.botId,
-                  itemDetailsId: operation.itemDetailsId,
-                },
-              },
-              update: { quantity: operation.quantity },
-              create: {
-                botId: operation.botId,
-                itemDetailsId: operation.itemDetailsId,
-                quantity: operation.quantity,
-              },
-            }),
-          );
-
-          await Promise.all(batchPromises);
-        });
-      }
-
-      // Use quantityCalculator to update quantities for all affected items
+      // Update quantities for all affected items
       const allAffectedItemIds = [...removedItemDetailsIds, ...Array.from(affectedItemDetailsIds)];
 
       if (allAffectedItemIds.length > 0) {
         console.log(`Updating quantities for ${allAffectedItemIds.length} affected items`);
-
-        // Use the centralized quantity calculator to update all affected items
         await quantityCalculator.updateMultipleItemQuantities(allAffectedItemIds);
-
         console.log("Quantity update completed for all affected items");
       }
     } catch (error) {
@@ -401,15 +567,19 @@ export const inventoryService = {
           itemDetails: {
             select: {
               inGameName: true,
+              type: true,
             },
           },
         },
       });
 
-      const inventoryDict: Record<string, number> = {};
+      const inventoryDict: Record<string, { quantity: number; type: string }> = {};
 
       for (const item of botInventory) {
-        inventoryDict[item.itemDetails.inGameName] = item.quantity;
+        inventoryDict[item.itemDetails.inGameName] = {
+          quantity: item.quantity,
+          type: item.itemDetails.type,
+        };
       }
 
       return inventoryDict;

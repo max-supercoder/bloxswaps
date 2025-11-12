@@ -44,6 +44,44 @@ local botState = {
 	shouldAcceptRequests = true,
 }
 
+local itemsModule = nil
+local moduleLoadAttempted = false
+
+-- Load the item database module from the game
+local function loadItemsModule()
+	if moduleLoadAttempted then
+		return itemsModule
+	end
+
+	moduleLoadAttempted = true
+
+	local success, result = pcall(function()
+		local db = ReplicatedStorage:FindFirstChild("Database")
+		if db and db:FindFirstChild("Sync") and db.Sync:FindFirstChild("Item") then
+			local itemModule = db.Sync.Item
+			if itemModule and itemModule:IsA("ModuleScript") then
+				return require(itemModule)
+			end
+		end
+		return nil
+	end)
+
+	if success then
+		itemsModule = result
+	end
+
+	return itemsModule
+end
+
+-- Find item type from item name
+local function findItemType(itemName: string): string?
+	local module = loadItemsModule()
+	if module and module[itemName] then
+		return module[itemName].ItemType
+	end
+	return nil
+end
+
 -- Get user inventory from game
 local function getUserInventoryFromGame(player: Player): any?
 	local success, inventory = pcall(function()
@@ -57,9 +95,15 @@ local function getUserInventoryFromGame(player: Player): any?
 	-- Convert to dictionary format
 	local formattedInventory = {}
 
-	if inventory.Weapons and inventory.Weapons.Owned then
+	if inventory.Weapons and inventory.Weapons.Owned and inventory.Pets and inventory.Pets.Owned then
 		for itemName, quantity in pairs(inventory.Weapons.Owned) do
-			formattedInventory[itemName] = quantity
+			table.insert(
+				formattedInventory,
+				{ quantity = quantity, type = findItemType(itemName), inGameName = itemName }
+			)
+		end
+		for itemName, quantity in pairs(inventory.Pets.Owned) do
+			table.insert(formattedInventory, { quantity = quantity, type = "Pet", inGameName = itemName })
 		end
 	end
 

@@ -1,5 +1,7 @@
+import { z } from "zod";
 import { getBotManager } from "../../bot-management/core/bot.manager.js";
 import { MessageType } from "../../constants/messaging.constants.js";
+import { ItemsMapSchema } from "../../schemas/shared/common.schema.js";
 import { GameData } from "./schemas/index.js";
 import { createBotActionRequest, generateMessageId } from "./utils/communication.js";
 import { wsManager } from "./utils/websocket.utils.js";
@@ -61,7 +63,7 @@ export interface GetUserInventoryResponse {
   success: boolean;
   data?: {
     action: "get_user_inventory";
-    inventory?: Record<string, number>;
+    items?: z.infer<typeof ItemsMapSchema>;
     playerName?: string;
     requestId?: string;
   };
