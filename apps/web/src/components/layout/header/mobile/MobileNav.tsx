@@ -63,26 +63,24 @@ export default function MobileNav({ onDrawerClose, hasAppliedCode }: Props) {
         <DiscordChip />
       </div>
 
-      <div className="bg-gradient-to-r from-[#1A1D26]/70 to-[#1A1D26]/20 rounded-xl backdrop-blur-sm border border-accent/10 p-2">
+      <div className="bg-linear-to-r from-[#1A1D26]/70 to-[#1A1D26]/20 rounded-xl backdrop-blur-sm border border-accent/10 p-2">
         <AnimatePresence initial={false}>
           <div className="grid grid-cols-1 gap-1">
             {navigationItems.map((item: NavigationItem, index: number) => (
-              <>
-                <motion.div
-                  key={`nav-${item.kind === "link" ? item.path : item.name}-${index}`}
-                  animate={{ opacity: 1, y: 0 }}
-                  className="w-full"
-                  exit={{ opacity: 0, y: 10 }}
-                  initial={{ opacity: 0, y: -5 }}
-                  transition={{
-                    duration: 0.2,
-                    delay: index * 0.05,
-                    ease: "easeOut",
-                  }}
-                >
-                  <NavLink item={item} onDrawerClose={onDrawerClose} />
-                </motion.div>
-              </>
+              <motion.div
+                key={`nav-${item.kind === "link" ? item.path : item.name}-${index}`}
+                animate={{ opacity: 1, y: 0 }}
+                className="w-full"
+                exit={{ opacity: 0, y: 10 }}
+                initial={{ opacity: 0, y: -5 }}
+                transition={{
+                  duration: 0.2,
+                  delay: index * 0.05,
+                  ease: "easeOut",
+                }}
+              >
+                <NavLink item={item} onDrawerClose={onDrawerClose} />
+              </motion.div>
             ))}
           </div>
         </AnimatePresence>
@@ -107,6 +105,7 @@ function NavLink({ item, onDrawerClose }: NavLinkProps) {
           hover:bg-[#1A1D26]/50 border-l-2 border-transparent hover:border-accent/30
         `}
         onClick={item.onClick}
+        type="button"
       >
         <div className="relative flex items-center justify-center">
           <div
