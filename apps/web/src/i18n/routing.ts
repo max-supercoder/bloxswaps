@@ -1,5 +1,5 @@
+import config from "@web/data/i18n-shared.config";
 import { defineRouting } from "next-intl/routing";
-import config from "../../data/i18n-shared.config";
 
 export const routing = defineRouting({
   // A list of all locales that are supported

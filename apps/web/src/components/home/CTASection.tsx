@@ -1,7 +1,7 @@
 import { Button, Card } from "@heroui/react";
 import { Link } from "@web/src/i18n/navigation";
 import { motion } from "framer-motion";
-import { ArrowRight } from "lucide-react";
+import { ArrowRightIcon } from "@phosphor-icons/react";
 import Image from "next/image";
 
 export const CTASection = () => {
@@ -21,7 +21,7 @@ export const CTASection = () => {
 
               <Button
                 className="bg-white text-[#EA384D] font-bold hover:bg-white/90 w-full sm:w-auto"
-                endContent={<ArrowRight className="w-4 h-4" />}
+                endContent={<ArrowRightIcon className="w-4 h-4" />}
                 size="lg"
               >
                 Start Trading Now

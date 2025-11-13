@@ -1,6 +1,6 @@
 import { Button, cn } from "@heroui/react";
 import { motion } from "framer-motion";
-import { ChevronLeft, ChevronRight } from "lucide-react";
+import { CaretLeftIcon, CaretRightIcon } from "@phosphor-icons/react";
 
 // Animation variants
 const sidebarVariants = {
@@ -100,7 +100,7 @@ export default function Sidebar({
   return (
     <motion.div
       animate={collapsed ? "collapsed" : "expanded"}
-      className="h-full bg-black border-r border-[#1A1A1D]/70 shadow-lg relative flex-shrink-0"
+      className="h-full bg-black border-r border-[#1A1A1D]/70 shadow-lg relative shrink-0"
       initial="expanded"
       layout="position"
       transition={{
@@ -129,11 +129,11 @@ export default function Sidebar({
 
         <Button
           isIconOnly
-          className="border border-accent/50 bg-btn-grad backdrop-blur-sm translate-x-1/2 text-white h-7 w-7 min-w-0 flex-shrink-0 z-10 absolute right-0 top-1/2 -translate-y-1/2 hidden md:flex"
+          className="border border-accent/50 bg-btn-grad backdrop-blur-sm translate-x-1/2 text-white h-7 w-7 min-w-0 shrink-0 z-10 absolute right-0 top-1/2 -translate-y-1/2 hidden md:flex"
           size="sm"
           onPress={onToggleCollapse}
         >
-          {collapsed ? <ChevronRight size={14} /> : <ChevronLeft size={14} />}
+          {collapsed ? <CaretRightIcon size={14} /> : <CaretLeftIcon size={14} />}
         </Button>
       </div>
     </motion.div>

@@ -66,7 +66,7 @@ export const createAdminApiService = (): AdminApiService => {
       if (!robloxUsername.trim()) {
         throw new AdminApiError("INVALID_INPUT", "Username is required");
       }
-      if (isNaN(amount)) {
+      if (Number.isNaN(amount)) {
         throw new AdminApiError("INVALID_INPUT", "Amount must be a number");
       }
       if (amount === 0) {

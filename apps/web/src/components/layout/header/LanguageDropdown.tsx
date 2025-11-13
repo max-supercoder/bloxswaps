@@ -7,10 +7,10 @@ import {
   Tooltip,
 } from "@heroui/react";
 import flags, { DEFAULT_FLAG } from "@web/src/constants/flags";
-import { usePathname } from "@web/src/i18n/navigation";
+import { permanentRedirect, usePathname } from "@web/src/i18n/navigation";
 import { Locale } from "@web/src/i18n/request";
 import { useLocaleStore } from "@web/src/stores/locale";
-import { ChevronDown } from "lucide-react";
+import { CaretDown as CaretDownIcon } from "@phosphor-icons/react";
 import { useLocale, useTranslations } from "next-intl";
 import Image from "next/image";
 import { useEffect, useMemo, useState } from "react";
@@ -24,7 +24,7 @@ export default function LanguageDropdown() {
   const t = useTranslations("COMMON");
 
   // Connect to our locale store
-  const { setPreferredLocale, isEnglishOnlyRoute } = useLocaleStore();
+  const { setPreferredLocale, isEnglishOnlyRoute, switchToLocale } = useLocaleStore();
 
   // Check if current route is English-only
   const isEnglishOnly = isEnglishOnlyRoute(pathname);
@@ -46,7 +46,7 @@ export default function LanguageDropdown() {
     if (!isEnglishOnly) {
       setPreferredLocale(currentLocale);
     }
-  }, [currentLocale, pathname, setPreferredLocale, isEnglishOnly]);
+  }, [currentLocale, isEnglishOnly, setPreferredLocale]);
 
   const onAction = (key: React.Key) => {
     if (isEnglishOnly) return;
@@ -57,7 +57,7 @@ export default function LanguageDropdown() {
     setSelectedLocale(locale);
 
     // Use the unified switchToLocale method
-    const targetPath = useLocaleStore.getState().switchToLocale(locale, pathname);
+    const href = switchToLocale(locale, pathname);
 
     // For English, we need to force a page reload
     // if (locale === 'en') {
@@ -71,7 +71,10 @@ export default function LanguageDropdown() {
     //   router.push(pathname, { locale });
     // }
     // we do this because we want to fully reload cuz of the server components (e.g. footer) not being updated
-    window.location.href = targetPath;
+    permanentRedirect({
+      href,
+      locale,
+    });
   };
 
   const renderLanguageButton = function languageButton() {
@@ -93,7 +96,7 @@ export default function LanguageDropdown() {
         <span className="text-white text-sm font-semibold ">
           {currentFlag.name.substring(0, 3).toUpperCase()}
         </span>
-        <ChevronDown className="h-3 w-3" />
+        <CaretDownIcon className="h-3 w-3" />
       </Button>
     );
   };

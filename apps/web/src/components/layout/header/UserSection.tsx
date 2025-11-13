@@ -9,11 +9,11 @@ import {
   PopoverTrigger,
   useDisclosure,
 } from "@heroui/react";
+import { CaretDownIcon, ShieldIcon, SignOutIcon, UserIcon } from "@phosphor-icons/react";
 import { AuthUser } from "@web/src/@types/auth";
 import { useAuthStore } from "@web/src/stores/auth";
 import Decimal from "decimal.js";
 import { AnimatePresence, motion } from "framer-motion";
-import { ChevronDown, LogOut, Shield, User } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useCallback, useEffect, useMemo } from "react";
 import { SiRoblox } from "react-icons/si";
@@ -207,7 +207,7 @@ export default function UserSection({ user }: { user: AuthUser }) {
                             {user.robloxUsername}
                           </span>
                         )}
-                        <ChevronDown className="h-4 w-4 ml-1" />
+                        <CaretDownIcon className="h-4 w-4 ml-1" />
                       </motion.div>
                     </PopoverTrigger>
                     <PopoverContent className="bg-[#1A1D26]/40 backdrop-blur-sm">
@@ -243,7 +243,7 @@ export default function UserSection({ user }: { user: AuthUser }) {
                             className="flex items-center justify-start gap-2 text-slate-300 hover:text-white text-xs py-1.5 transition-colors hover:bg-white/5 w-full"
                             onPress={openRobloxProfile}
                           >
-                            <User className="h-3.5 w-3.5" />
+                            <UserIcon className="h-3.5 w-3.5" />
                             <span>{t("VIEW_ROBLOX_PROFILE")}</span>
                           </Button>
 
@@ -253,7 +253,7 @@ export default function UserSection({ user }: { user: AuthUser }) {
                               className="flex items-center justify-start gap-2 text-amber-400 hover:text-amber-300 text-xs py-1.5 transition-colors hover:bg-white/5 w-full"
                               href="/admin"
                             >
-                              <Shield className="h-3.5 w-3.5" />
+                              <ShieldIcon className="h-3.5 w-3.5" />
                               <span>Admin Panel</span>
                             </Button>
                           )}
@@ -263,7 +263,7 @@ export default function UserSection({ user }: { user: AuthUser }) {
                             className="flex items-center justify-start gap-2 text-roblox hover:text-roblox/80 text-xs py-1.5 transition-colors hover:bg-white/5 w-full"
                             onPress={handleLogout}
                           >
-                            <LogOut className="h-3.5 w-3.5" />
+                            <SignOutIcon className="h-3.5 w-3.5" />
                             <span>{t("LOGOUT")}</span>
                           </Button>
                         </div>

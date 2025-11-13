@@ -1,29 +1,29 @@
 "use client";
 
 import { Accordion, AccordionItem, Button, Tab, Tabs } from "@heroui/react";
+import {
+  ArrowSquareOutIcon,
+  ArrowsClockwiseIcon,
+  ChartBarIcon,
+  CpuIcon,
+  MagnifyingGlassIcon,
+  PackageIcon,
+  QuestionIcon,
+  ShieldCheckIcon,
+} from "@phosphor-icons/react";
 import { env } from "@web/env.mjs";
 import { AnimatePresence, motion } from "framer-motion";
-import {
-  BarChartHorizontal,
-  Cpu,
-  ExternalLink,
-  HelpCircle,
-  Package,
-  RefreshCw,
-  Search,
-  Shield,
-} from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useMemo, useState } from "react";
 import { FaDiscord } from "react-icons/fa";
 
 // Define categories for our FAQ
 const categoriesRaw = [
-  { key: "general", labelKey: "CATEGORY_GENERAL", icon: HelpCircle },
-  { key: "trading", labelKey: "CATEGORY_TRADING", icon: BarChartHorizontal },
-  { key: "security", labelKey: "CATEGORY_SECURITY", icon: Shield },
-  { key: "items", labelKey: "CATEGORY_ITEMS", icon: Package },
-  { key: "bot", labelKey: "CATEGORY_BOT", icon: Cpu },
+  { key: "general", labelKey: "CATEGORY_GENERAL", icon: QuestionIcon },
+  { key: "trading", labelKey: "CATEGORY_TRADING", icon: ChartBarIcon },
+  { key: "security", labelKey: "CATEGORY_SECURITY", icon: ShieldCheckIcon },
+  { key: "items", labelKey: "CATEGORY_ITEMS", icon: PackageIcon },
+  { key: "bot", labelKey: "CATEGORY_BOT", icon: CpuIcon },
 ] as const;
 
 // Define type for a single FAQ item
@@ -242,7 +242,7 @@ export const FAQCategories = ({ searchTerm, setSearchTerm }: FAQCategoriesProps)
             <div className="mb-6 sm:mb-8 md:mb-10">
               <h2 className="text-xl sm:text-2xl md:text-3xl font-bold text-white mb-2 sm:mb-3 md:mb-4">
                 <div className="flex items-center">
-                  <Search className="mr-3 h-5 w-5 text-accent" />
+                  <MagnifyingGlassIcon className="mr-3 h-5 w-5 text-accent" />
                   {t("SEARCH_RESULTS_TITLE")}
                 </div>
               </h2>
@@ -272,7 +272,7 @@ export const FAQCategories = ({ searchTerm, setSearchTerm }: FAQCategoriesProps)
                 <Button
                   className="text-accent bg-accent/10 hover:bg-accent/20"
                   color="primary"
-                  startContent={<RefreshCw className="h-4 w-4" />}
+                  startContent={<ArrowsClockwiseIcon className="h-4 w-4" />}
                   variant="flat"
                   onPress={() => setSearchTerm("")}
                 >
@@ -299,7 +299,7 @@ export const FAQCategories = ({ searchTerm, setSearchTerm }: FAQCategoriesProps)
             as="a"
             className="w-full md:w-auto bg-[#5865F2] hover:bg-[#404EED] text-white font-semibold"
             color="primary"
-            endContent={<ExternalLink className="h-4 w-4 ml-1" />}
+            endContent={<ArrowSquareOutIcon className="h-4 w-4 ml-1" />}
             href={env.NEXT_PUBLIC_SITE_DISCORD}
             rel="noopener noreferrer"
             startContent={<FaDiscord className="h-5 w-5" />}

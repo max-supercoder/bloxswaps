@@ -1,7 +1,5 @@
-import FAQIcon from "@web/src/components/ui/icons/FaqIcon";
-import TradeIcon from "@web/src/components/ui/icons/TradeIcon";
+import { CoinsIcon, LifebuoyIcon, SparkleIcon, SwapIcon } from "@phosphor-icons/react";
 import { Link } from "@web/src/i18n/navigation";
-import { Coins, Sparkles } from "lucide-react";
 import { ComponentProps } from "react";
 export type Href = ComponentProps<typeof Link>["href"];
 
@@ -37,7 +35,7 @@ export const Header = (
       kind: "link",
       name: t("COMMON.TRADE"),
       path: "/trade",
-      icon: <TradeIcon />,
+      icon: <SwapIcon size={18} weight="duotone" />,
       isActive: isPathActive("trade"),
       perms: 0,
     },
@@ -45,7 +43,7 @@ export const Header = (
       kind: "link",
       name: t("NAV.FAQ"),
       path: "/faq",
-      icon: <FAQIcon />,
+      icon: <LifebuoyIcon size={18} weight="duotone" />,
       isActive: isPathActive("faq"),
       perms: 0,
     },
@@ -53,7 +51,7 @@ export const Header = (
       kind: "link",
       name: t("PAGES.VALUE_SHEET.TITLE"),
       path: "/values",
-      icon: <Coins className="h-4 w-4" />,
+      icon: <CoinsIcon size={18} weight="duotone" />,
       isActive: isPathActive("values"),
       perms: 0,
     },
@@ -64,7 +62,7 @@ export const Header = (
       kind: "action",
       name: t("NAV.FREE_GODLY"),
       onClick: onCodeModalOpen,
-      icon: <Sparkles className="h-4 w-4" />,
+      icon: <SparkleIcon size={18} weight="duotone" />,
       isActive: false,
       perms: 0,
     });

@@ -1,7 +1,7 @@
 "use client";
 
 import { Button, Chip, Input } from "@heroui/react";
-import { Search, X } from "lucide-react";
+import { MagnifyingGlassIcon, XIcon } from "@phosphor-icons/react";
 import { useTranslations } from "next-intl";
 import { Dispatch, SetStateAction } from "react";
 
@@ -47,13 +47,13 @@ export const FAQHero = ({ searchTerm, setSearchTerm }: FAQHeroProps) => {
                     variant="light"
                     onPress={() => setSearchTerm("")}
                   >
-                    <X className="w-4 h-4" />
+                    <XIcon className="w-4 h-4" />
                   </Button>
                 )
               }
               placeholder={t("SEARCH_PLACEHOLDER")}
               startContent={
-                <Search className="text-zinc-500 w-4 h-4 sm:w-5 sm:h-5 flex-shrink-0" />
+                <MagnifyingGlassIcon className="text-zinc-500 w-4 h-4 sm:w-5 sm:h-5 shrink-0" />
               }
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}

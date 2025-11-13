@@ -5,7 +5,7 @@ import { Link, usePathname } from "@web/src/i18n/navigation";
 import { useAuthStore } from "@web/src/stores/auth";
 import { useReferralStore } from "@web/src/stores/referral";
 import { AnimatePresence, motion } from "framer-motion";
-import { Shield } from "lucide-react";
+import { Shield as ShieldIcon } from "@phosphor-icons/react";
 import { useTranslations } from "next-intl";
 import { useCallback, useMemo } from "react";
 import DiscordChip from "../DiscordChip";
@@ -40,7 +40,7 @@ export default function MobileNav({ onDrawerClose, hasAppliedCode }: Props) {
       const adminNavItem = {
         name: "Admin Panel",
         path: "/admin",
-        icon: <Shield className="h-4 w-4" />,
+        icon: <ShieldIcon className="h-4 w-4" />,
         isActive: pathname.startsWith("/admin"),
         perms: 1,
         kind: "link",
@@ -63,26 +63,24 @@ export default function MobileNav({ onDrawerClose, hasAppliedCode }: Props) {
         <DiscordChip />
       </div>
 
-      <div className="bg-gradient-to-r from-[#1A1D26]/70 to-[#1A1D26]/20 rounded-xl backdrop-blur-sm border border-accent/10 p-2">
+      <div className="bg-linear-to-r from-[#1A1D26]/70 to-[#1A1D26]/20 rounded-xl backdrop-blur-sm border border-accent/10 p-2">
         <AnimatePresence initial={false}>
           <div className="grid grid-cols-1 gap-1">
             {navigationItems.map((item: NavigationItem, index: number) => (
-              <>
-                <motion.div
-                  key={`nav-${item.kind === "link" ? item.path : item.name}-${index}`}
-                  animate={{ opacity: 1, y: 0 }}
-                  className="w-full"
-                  exit={{ opacity: 0, y: 10 }}
-                  initial={{ opacity: 0, y: -5 }}
-                  transition={{
-                    duration: 0.2,
-                    delay: index * 0.05,
-                    ease: "easeOut",
-                  }}
-                >
-                  <NavLink item={item} onDrawerClose={onDrawerClose} />
-                </motion.div>
-              </>
+              <motion.div
+                key={`nav-${item.kind === "link" ? item.path : item.name}-${index}`}
+                animate={{ opacity: 1, y: 0 }}
+                className="w-full"
+                exit={{ opacity: 0, y: 10 }}
+                initial={{ opacity: 0, y: -5 }}
+                transition={{
+                  duration: 0.2,
+                  delay: index * 0.05,
+                  ease: "easeOut",
+                }}
+              >
+                <NavLink item={item} onDrawerClose={onDrawerClose} />
+              </motion.div>
             ))}
           </div>
         </AnimatePresence>
@@ -107,6 +105,7 @@ function NavLink({ item, onDrawerClose }: NavLinkProps) {
           hover:bg-[#1A1D26]/50 border-l-2 border-transparent hover:border-accent/30
         `}
         onClick={item.onClick}
+        type="button"
       >
         <div className="relative flex items-center justify-center">
           <div

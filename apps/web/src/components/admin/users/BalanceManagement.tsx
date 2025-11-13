@@ -2,7 +2,7 @@ import { Button, Card, Input } from "@heroui/react";
 import CoinIcon from "@web/src/components/ui/icons/CoinIcon";
 import { AdminSearchResultRobloxUser } from "@web/src/types/admin";
 import { motion } from "framer-motion";
-import { ArrowDownCircle, ArrowUpCircle, User, Wallet } from "lucide-react";
+import { ArrowCircleDownIcon, ArrowCircleUpIcon, UserIcon, WalletIcon } from "@phosphor-icons/react";
 import { ADMIN_ANIMATION_VARIANTS, ADMIN_INPUT_CLASSNAMES } from "../constants";
 
 interface BalanceManagementProps {
@@ -41,7 +41,7 @@ export default function BalanceManagement({
           <div className="mb-6">
             <div className="flex items-center gap-3 mb-4">
               <div className="p-2 bg-gradient-to-r from-[#EA384D]/20 to-[#D31027]/20 rounded-lg">
-                <Wallet className="text-[#EA384D] text-xl" />
+                <WalletIcon className="text-[#EA384D] text-xl" />
               </div>
               <div>
                 <h3 className="text-white text-lg font-bold">Balance Management</h3>
@@ -74,7 +74,7 @@ export default function BalanceManagement({
                   isLoading={isLoading.addBalance}
                   radius="md"
                   size="lg"
-                  startContent={<ArrowUpCircle size={20} />}
+                  startContent={<ArrowCircleUpIcon size={20} />}
                   onPress={() => onAdjustBalance(parseFloat(balanceAmount))}
                 >
                   Add
@@ -85,7 +85,7 @@ export default function BalanceManagement({
                   isLoading={isLoading.addBalance}
                   radius="md"
                   size="lg"
-                  startContent={<ArrowDownCircle size={20} />}
+                  startContent={<ArrowCircleDownIcon size={20} />}
                   onPress={() => onAdjustBalance(-1 * parseFloat(balanceAmount))}
                 >
                   Subtract
@@ -95,7 +95,7 @@ export default function BalanceManagement({
           ) : (
             <div className="text-center py-12 flex flex-col items-center justify-center">
               <div className="p-4 bg-gradient-to-r from-[#EA384D]/10 to-[#D31027]/10 rounded-full mb-4">
-                <User className="text-[#EA384D]" size={32} />
+                <UserIcon className="text-[#EA384D]" size={32} />
               </div>
               <h4 className="text-white font-medium mb-2">No User Selected</h4>
               <p className="text-gray-400 text-sm mb-6 max-w-sm">

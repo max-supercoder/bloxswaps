@@ -39,10 +39,7 @@ const generateFaqSchema = async (locale: Locale) => {
     const questionKey = `Q${i}`;
     const answerKey = `A${i}`;
 
-    if (
-      Object.prototype.hasOwnProperty.call(faqMessages, questionKey) &&
-      Object.prototype.hasOwnProperty.call(faqMessages, answerKey)
-    ) {
+    if (Object.hasOwn(faqMessages, questionKey) && Object.hasOwn(faqMessages, answerKey)) {
       const question = t(questionKey as keyof Messages["PAGES"]["FAQ"]["QUESTIONS"]);
       const rawAnswer = t.raw(answerKey as keyof Messages["PAGES"]["FAQ"]["QUESTIONS"]);
 

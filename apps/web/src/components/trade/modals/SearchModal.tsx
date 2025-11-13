@@ -1,5 +1,5 @@
 import { Input, Modal, ModalContent } from "@heroui/react";
-import { Search } from "lucide-react";
+import { MagnifyingGlassIcon } from "@phosphor-icons/react";
 import { useTranslations } from "next-intl";
 import { useEffect, useRef } from "react";
 
@@ -65,7 +65,7 @@ export default function SearchModal({
           placeholder={t("PAGES.TRADE.SEARCH_CARD.PLACEHOLDER")}
           startContent={
             <div className="h-7 w-7 ml-1 flex items-center justify-center">
-              <Search height={15} width={15} />
+              <MagnifyingGlassIcon height={15} width={15} />
             </div>
           }
           value={search}

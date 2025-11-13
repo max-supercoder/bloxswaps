@@ -116,9 +116,9 @@ export default function FooterItems() {
     <>
       {menuItems.map((menu, index) => {
         return (
-          <div key={index} className="w-full lg:w-auto">
+          <div key={`${menu.colLabel}-column`} className="w-full lg:w-auto">
             <div className="mb-8 lg:mb-0">
-              <h3 className="text-white text-lg font-semibold mb-6 relative before:absolute before:w-8 before:h-[2px] before:bg-accent before:-bottom-2 before:left-0">
+              <h3 className="text-white text-lg font-semibold mb-6 relative before:absolute before:w-8 before:h-0.5 before:bg-accent before:-bottom-2 before:left-0">
                 {menu.colLabel}
               </h3>
               <ul className="space-y-4">
@@ -164,13 +164,13 @@ export default function FooterItems() {
 
       <div className="w-full lg:w-auto">
         <div className="mb-8 lg:mb-0">
-          <h3 className="text-white text-lg font-semibold mb-6 relative before:absolute before:w-8 before:h-[2px] before:bg-accent before:-bottom-2 before:left-0">
+          <h3 className="text-white text-lg font-semibold mb-6 relative before:absolute before:w-8 before:h-0.5 before:bg-accent before:-bottom-2 before:left-0">
             {t("SOCIALS.TITLE")}
           </h3>
           <div className="flex items-center gap-3 flex-wrap">
-            {socialHandles.map((item, idx) => (
+            {socialHandles.map((item) => (
               <a
-                key={idx}
+                key={`${item.label}-footer-social-btn`}
                 className="group"
                 href={item.link.toString()}
                 rel="noopener noreferrer nofollow"

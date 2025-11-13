@@ -10,11 +10,19 @@ import {
   ModalFooter,
   ModalHeader,
 } from "@heroui/react";
+import {
+  ArrowRightIcon,
+  ArrowsClockwiseIcon,
+  ArrowSquareOutIcon,
+  CopyIcon,
+  SignOutIcon,
+  UserIcon,
+  XIcon,
+} from "@phosphor-icons/react";
 import { useIsMobile } from "@web/src/hooks/useDeviceType";
 import { useRouter } from "@web/src/i18n/navigation";
 import { useAuthStore } from "@web/src/stores/auth";
 import { motion } from "framer-motion";
-import { ArrowRight, Copy, ExternalLink, LogOut, RefreshCw, User, X } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
@@ -285,7 +293,7 @@ export default function LoginModal({ isOpen, onClose }: LoginModalProps) {
             variant="light"
             onPress={resetAndClose}
           >
-            <X size={18} />
+            <XIcon size={18} />
           </Button>
         </ModalHeader>
 
@@ -374,7 +382,7 @@ export default function LoginModal({ isOpen, onClose }: LoginModalProps) {
                   {/* View profile button */}
                   <Button
                     className="mt-2 bg-transparent border border-slate-700 text-slate-300 hover:bg-slate-800/50"
-                    endContent={<User size={14} />}
+                    endContent={<UserIcon size={14} />}
                     onPress={openRobloxProfile}
                   >
                     <span>{t("VIEW_ROBLOX_PROFILE")}</span>
@@ -409,10 +417,10 @@ export default function LoginModal({ isOpen, onClose }: LoginModalProps) {
                 </div>
 
                 <div className="relative">
-                  <div
+                  <button
                     className="p-4 bg-slate-800/50 border border-slate-700 rounded-md flex flex-wrap gap-2 cursor-pointer"
-                    role="button"
                     tabIndex={0}
+                    type="button"
                     onClick={copyPassphraseToClipboard}
                     onKeyUp={() => {
                       return false;
@@ -421,9 +429,9 @@ export default function LoginModal({ isOpen, onClose }: LoginModalProps) {
                     {passphraseWords.length > 0 ? (
                       passphraseWords.map((word, index) => (
                         <motion.span
-                          key={`${word}-${index}`}
+                          key={`${word}-passphrase-word`}
                           animate={{ opacity: 1, scale: 1 }}
-                          className="bg-gradient-to-r from-[#fa4257]/30 to-[#fa4257]/10 text-[#fa4257] px-2.5 py-1 rounded-md text-sm font-medium border border-[#fa4257]/20 shadow-sm"
+                          className="bg-linear-to-r from-roblox/30 to-roblox/10 text-roblox px-2.5 py-1 rounded-md text-sm font-medium border border-[#fa4257]/20 shadow-sm"
                           initial={{ opacity: 0, scale: 0.8 }}
                           transition={{ delay: index * 0.05 }}
                         >
@@ -434,18 +442,19 @@ export default function LoginModal({ isOpen, onClose }: LoginModalProps) {
                       <div className="w-full flex gap-2 flex-wrap">
                         {[...Array(12)].map((_, index) => (
                           <div
-                            key={index}
+                            // biome-ignore lint/suspicious/noArrayIndexKey: <It's already a unique key for this case>
+                            key={`passphrase-skeleton-${index}`}
                             className="h-8 bg-slate-700/30 animate-pulse rounded-md w-16"
                           />
                         ))}
                       </div>
                     )}
-                  </div>
+                  </button>
 
                   <Button
                     isIconOnly
                     aria-label="Copy passphrase"
-                    className="absolute -top-2 -right-2 bg-[#fa4257] text-white shadow-md hover:bg-[#fa4257]/90 p-1.5 rounded-full"
+                    className="absolute -top-2 -right-2 bg-roblox text-white shadow-md hover:bg-roblox/90 p-1.5 rounded-full"
                     onPress={copyPassphraseToClipboard}
                   >
                     {copiedToClipboard ? (
@@ -453,7 +462,7 @@ export default function LoginModal({ isOpen, onClose }: LoginModalProps) {
                         <ImCheckmark size={14} />
                       </span>
                     ) : (
-                      <Copy size={14} />
+                      <CopyIcon size={14} />
                     )}
                   </Button>
                 </div>
@@ -467,7 +476,7 @@ export default function LoginModal({ isOpen, onClose }: LoginModalProps) {
                   >
                     {!refreshingPassphrase && (
                       <>
-                        <RefreshCw size={14} />
+                        <ArrowsClockwiseIcon size={14} />
                         <span>{t("GET_NEW_PASSPHRASE")}</span>
                       </>
                     )}
@@ -496,7 +505,7 @@ export default function LoginModal({ isOpen, onClose }: LoginModalProps) {
 
                 <Button
                   className="mt-2 bg-transparent border border-slate-700 text-slate-300 hover:bg-slate-800/50"
-                  endContent={<ExternalLink size={14} />}
+                  endContent={<ArrowSquareOutIcon size={14} />}
                   onPress={openRobloxProfile}
                 >
                   <span>{t("OPEN_ROBLOX_PROFILE")}</span>
@@ -524,7 +533,7 @@ export default function LoginModal({ isOpen, onClose }: LoginModalProps) {
             <Button
               fullWidth
               className="bg-btn-grad border-[#fa4257] border-1 text-white font-semibold"
-              endContent={<ArrowRight size={16} />}
+              endContent={<ArrowRightIcon size={16} />}
               isLoading={isLoading || fetchingIdentity}
               onPress={handleUsernameSubmit}
             >
@@ -536,7 +545,7 @@ export default function LoginModal({ isOpen, onClose }: LoginModalProps) {
             <div className="w-full flex flex-col gap-2">
               <Button
                 fullWidth
-                className="bg-btn-grad border-[#fa4257] border-1 text-white font-semibold"
+                className="bg-btn-grad border-roblox border-1 text-white font-semibold"
                 isLoading={isPassphraseLoading}
                 onPress={handleConfirmIdentity}
               >
@@ -544,7 +553,7 @@ export default function LoginModal({ isOpen, onClose }: LoginModalProps) {
               </Button>
               <Button
                 className="text-slate-300"
-                endContent={<LogOut size={14} />}
+                endContent={<SignOutIcon size={14} />}
                 variant="light"
                 onPress={() => {
                   setStep("username");
@@ -560,7 +569,7 @@ export default function LoginModal({ isOpen, onClose }: LoginModalProps) {
             <div className="w-full flex flex-col gap-2">
               <Button
                 fullWidth
-                className="bg-btn-grad border-[#fa4257] border-1 text-white font-semibold"
+                className="bg-btn-grad border-roblox border-1 text-white font-semibold"
                 isLoading={isLoading}
                 onPress={handleVerifyLogin}
               >

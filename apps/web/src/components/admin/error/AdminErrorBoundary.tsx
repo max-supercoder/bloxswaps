@@ -1,7 +1,7 @@
 "use client";
 
 import { Button } from "@heroui/react";
-import { AlertTriangle, RefreshCw } from "lucide-react";
+import { ArrowsClockwiseIcon, WarningIcon } from "@phosphor-icons/react";
 import { Component, ErrorInfo, ReactNode } from "react";
 import { AdminCard } from "../layout/AdminLayout";
 
@@ -79,7 +79,7 @@ export class AdminErrorBoundary extends Component<
         <AdminCard className="text-center py-8">
           <div className="flex flex-col items-center space-y-4">
             <div className="bg-red-500/20 p-3 rounded-full">
-              <AlertTriangle className="w-8 h-8 text-red-400" />
+              <WarningIcon className="w-8 h-8 text-red-400" />
             </div>
 
             <div>
@@ -92,7 +92,7 @@ export class AdminErrorBoundary extends Component<
             <div className="flex space-x-3">
               <Button
                 color="primary"
-                startContent={<RefreshCw size={16} />}
+                startContent={<ArrowsClockwiseIcon size={16} />}
                 onPress={this.handleRetry}
               >
                 Try Again
@@ -177,7 +177,7 @@ export function AdminErrorFallback({
     <AdminCard className="text-center py-6">
       <div className="flex flex-col items-center space-y-3">
         <div className="bg-red-500/20 p-2 rounded-full">
-          <AlertTriangle className="w-6 h-6 text-red-400" />
+          <WarningIcon className="w-6 h-6 text-red-400" />
         </div>
 
         <div>
@@ -189,7 +189,7 @@ export function AdminErrorFallback({
           <Button
             color="primary"
             size="sm"
-            startContent={<RefreshCw size={14} />}
+            startContent={<ArrowsClockwiseIcon size={14} />}
             onPress={onRetry}
           >
             Try Again
@@ -240,7 +240,7 @@ export function AdminNotFoundError({ resource = "resource", onGoBack }: AdminNot
     <AdminCard className="text-center py-6">
       <div className="flex flex-col items-center space-y-3">
         <div className="bg-yellow-500/20 p-2 rounded-full">
-          <AlertTriangle className="w-6 h-6 text-yellow-400" />
+          <WarningIcon className="w-6 h-6 text-yellow-400" />
         </div>
 
         <div>

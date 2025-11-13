@@ -1,7 +1,7 @@
 import { Button, Modal, ModalContent } from "@heroui/react";
+import { ArrowsDownUpIcon } from "@phosphor-icons/react";
 import SortModalItem from "@web/src/components/trade/modals/SortModalItem";
 import { SortOption } from "@web/src/stores/productFilters";
-import { ArrowUpNarrowWideIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
 
 interface Props {
@@ -43,7 +43,7 @@ export default function SortModal({
             <SortModalItem
               key={option.id}
               hideDivider={index === sortOptions.length - 1}
-              Icon={option.icon || ArrowUpNarrowWideIcon}
+              Icon={option.icon || ArrowsDownUpIcon}
               isSelected={option.id === selectedSortId}
               title={t(option.labelKey)}
               onPress={() => {

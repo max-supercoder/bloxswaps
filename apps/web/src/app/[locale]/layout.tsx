@@ -58,8 +58,8 @@ export async function generateMetadata(props: LocaleParams): Promise<Metadata> {
   );
 
   // Add x-default pointing to English version
-  if (alternateLanguages["en"]) {
-    alternateLanguages["x-default"] = alternateLanguages["en"];
+  if (alternateLanguages.en) {
+    alternateLanguages["x-default"] = alternateLanguages.en;
   }
 
   // For English-only routes, use default English metadata
@@ -143,7 +143,7 @@ export default async function Layout({
   const messages = await getMessages({ locale: effectiveLocale });
 
   // Prepare initial auth state from server
-  let user: AuthUser | null = null;
+  let user: AuthUser | undefined;
 
   try {
     const cookiePresent = await hasAuthCookie();
@@ -163,7 +163,6 @@ export default async function Layout({
     }
   } catch (e) {
     // Ignore session errors; render unauthenticated
-    user = null;
   }
 
   try {

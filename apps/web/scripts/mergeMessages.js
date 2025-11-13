@@ -135,7 +135,7 @@ function writeJson(locale, data) {
 // Get fallback translation if available
 function getFallbackTranslation(text, targetLang) {
   const fallbacks = FALLBACK_TRANSLATIONS[targetLang];
-  return fallbacks && fallbacks[text] ? fallbacks[text] : null;
+  return fallbacks?.[text] ? fallbacks[text] : null;
 }
 
 // Enhanced translation function with retries and fallbacks

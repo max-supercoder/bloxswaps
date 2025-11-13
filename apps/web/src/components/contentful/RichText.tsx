@@ -1,7 +1,8 @@
 import { documentToReactComponents, Options } from "@contentful/rich-text-react-renderer";
 import { BLOCKS, INLINES, MARKS } from "@contentful/rich-text-types";
 import env from "@web/env.mjs";
-import { LinkIcon } from "lucide-react";
+// Use SSR-compatible icon variant to avoid React context on the server
+import { LinkSimpleIcon } from "@phosphor-icons/react/ssr";
 import Image from "next/image";
 import { default as Link, default as NextLink } from "next/link";
 import React from "react";
@@ -71,7 +72,7 @@ const defaultOptions = (links?: RichTextProps["links"]): Options => ({
             href={uri}
             rel="dofollow"
           >
-            {children} <LinkIcon className="w-4 h-4 inline-block" />
+            {children} <LinkSimpleIcon className="w-4 h-4 inline-block" weight="duotone" />
           </Link>
         );
       }
@@ -82,7 +83,7 @@ const defaultOptions = (links?: RichTextProps["links"]): Options => ({
           rel="noopener noreferrer"
           target="_blank"
         >
-          {children} <LinkIcon className="w-4 h-4 inline-block" />
+          {children} <LinkSimpleIcon className="w-4 h-4 inline-block" />
         </NextLink>
       );
     },

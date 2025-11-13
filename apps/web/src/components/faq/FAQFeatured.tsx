@@ -1,8 +1,8 @@
 "use client";
 
 import { Card, CardBody } from "@heroui/react";
+import { ChartBarIcon, InfoIcon, ShieldCheckIcon } from "@phosphor-icons/react";
 import { AnimatePresence, motion } from "framer-motion";
-import { BarChart3, InfoIcon, ShieldCheck } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { ReactNode } from "react";
 
@@ -25,9 +25,9 @@ const WatermarkIcon = ({ type }: { type: "info" | "chart" | "shield" }) => {
     case "info":
       return <InfoIcon className={iconClasses} />;
     case "chart":
-      return <BarChart3 className={iconClasses} />;
+      return <ChartBarIcon className={iconClasses} />;
     case "shield":
-      return <ShieldCheck className={iconClasses} />;
+      return <ShieldCheckIcon className={iconClasses} />;
     default:
       return null;
   }

@@ -6,12 +6,10 @@ import MidFilters from "@web/src/components/trade/filters/MidFilters";
 import ReceiveTrade from "@web/src/components/trade/grids/ReceiveTrade";
 import SendTrade from "@web/src/components/trade/grids/SendTrade";
 import MobileStartTradeButton from "@web/src/components/trade/MobileStartTradeButton";
-import MobileTradeBottomNav from "@web/src/components/trade/MobileTradeBottomNav";
 import TradeTabs from "@web/src/components/trade/MobileTradeTabs";
 import CartModal from "@web/src/components/trade/modals/CartModal";
 import CartReplacementModal from "@web/src/components/trade/modals/CartReplacementModal";
 import JoinTradeLobbyModal from "@web/src/components/trade/modals/JoinTradeLobbyModal";
-import ViewTradeModal from "@web/src/components/trade/modals/ViewTradeModal";
 import CreatorProgressPopover from "@web/src/components/trade/referral/CreatorProgressPopover";
 import { useActiveInventoryRequestQuery } from "@web/src/hooks/useActiveInventoryRequestQuery";
 import { useActiveTradeQuery } from "@web/src/hooks/useActiveTradeQuery";
@@ -208,21 +206,23 @@ export default function Client(props: ClientProps) {
               onStartTrade={onStartTrade}
             />
           )}
-          {isViewTradeModalOpen && (
+          {/*We retired teh components below because @JoinTradeModal basically does everything now */}
+          {/* {isViewTradeModalOpen && (
             <ViewTradeModal
               isOpen={isViewTradeModalOpen}
               receiveItems={selectedReceiveItems}
               sendItems={selectedSendItems}
               onClose={onViewTradeModalClose}
             />
-          )}
-          {activeTrade && (
+          )} */}
+
+          {/* {activeTrade && (
             <MobileTradeBottomNav
               itemCount={selectedReceiveItems.length + selectedSendItems.length}
               onJoinTrade={onJoinTradeLobbyModalOpen}
               onViewTrade={onViewTradeModalOpen}
             />
-          )}
+          )} */}
         </div>
       )}
       {isDesktop && (

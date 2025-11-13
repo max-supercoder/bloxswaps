@@ -1,6 +1,7 @@
 import { Href } from "@web/data/Navigation";
 import env from "@web/env.mjs";
 import { Breadcrumbs } from "@web/src/components/Breadcrumbs";
+import JsonLd from "@web/src/components/JsonLd";
 import { routing } from "@web/src/i18n/routing";
 import { Blog, Category } from "@web/src/lib/contentful/__generated/sdk";
 import { getContentfulClient } from "@web/src/lib/contentful/contentfulClient";
@@ -160,10 +161,7 @@ export default async function CategoryPage({ params }: CategoryPageProps) {
 
   return (
     <div className="min-h-screen bg-dark -mt-24 pt-16 pb-24">
-      <script
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
-        type="application/ld+json"
-      />
+      <JsonLd data={jsonLd} />
       <div className="relative">
         <div className="absolute inset-0 bg-custom-radial opacity-10 pointer-events-none" />
 
@@ -182,7 +180,7 @@ export default async function CategoryPage({ params }: CategoryPageProps) {
               src={category.featuredImage.url}
             />
           )}
-          <div className="absolute inset-0 bg-gradient-to-b from-dark/80 via-dark/60 to-dark" />
+          <div className="absolute inset-0 bg-linear-to-b from-dark/80 via-dark/60 to-dark" />
           <div className="absolute inset-0 flex items-center">
             <div className="container mx-auto px-4 sm:px-6">
               <h1 className="text-4xl md:text-5xl lg:text-6xl font-bold text-white mb-4">
@@ -267,6 +265,7 @@ export default async function CategoryPage({ params }: CategoryPageProps) {
                             stroke="currentColor"
                             viewBox="0 0 24 24"
                           >
+                            <title>Read article arrow</title>
                             <path
                               d="M14 5l7 7m0 0l-7 7m7-7H3"
                               strokeLinecap="round"
@@ -291,6 +290,7 @@ export default async function CategoryPage({ params }: CategoryPageProps) {
                 href={`/${locale === "en" ? "" : `${locale}/`}blog`}
               >
                 <svg className="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <title>Back to blog arrow</title>
                   <path
                     d="M10 19l-7-7m0 0l7-7m-7 7h18"
                     strokeLinecap="round"

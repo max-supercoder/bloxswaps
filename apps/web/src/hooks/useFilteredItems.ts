@@ -10,6 +10,7 @@ export interface FilterInput {
   price: { min: number; max: number };
   searchQuery: string;
   sortBy: SortOption;
+  type: string[];
 }
 
 // Define the return type for the hook - REMOVED
@@ -34,9 +35,10 @@ export function useFilteredItems(
     }
 
     // Extract filter values
-    const { rarity, searchQuery, price, sortBy } = filters;
+    const { rarity, searchQuery, price, sortBy, type } = filters;
     const priceField = options?.priceField ?? "sellPrice";
     const hasRarityFilter = rarity && rarity.length > 0;
+    const hasTypeFilter = type && type.length > 0;
     const hasSearchFilter = searchQuery && searchQuery.trim() !== "";
 
     // --- REMOVED Max Price Calculation ---
@@ -48,7 +50,7 @@ export function useFilteredItems(
     // Filter items based on ALL filters (including price)
     let finalFilteredData = items; // Start with all items
 
-    if (hasRarityFilter || hasSearchFilter || hasPriceFilter) {
+    if (hasRarityFilter || hasSearchFilter || hasPriceFilter || hasTypeFilter) {
       finalFilteredData = items.filter((item): item is InventoryItem => {
         if (!item) return false;
 
@@ -96,6 +98,13 @@ export function useFilteredItems(
           // Apply comparisons using Decimal
           if (itemPriceD.lt(minD)) return false;
           if (maxD.gt(0) && itemPriceD.gt(maxD)) return false;
+        }
+
+        // Apply type filter
+        if (hasTypeFilter) {
+          if (!item.type || !type.includes(item.type)) {
+            return false;
+          }
         }
 
         return true; // Passed filters

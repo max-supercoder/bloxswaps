@@ -1,16 +1,16 @@
 import { Button } from "@heroui/react";
+import { MinusIcon, PlusIcon, WarningOctagonIcon } from "@phosphor-icons/react";
 import fallbackImage from "@web/public/images/fallbackItemImage.png";
 import { InventoryItem } from "@web/src/@types/api.responses";
 import CoinIcon from "@web/src/components/ui/icons/CoinIcon";
 import { abbreviatePrice } from "@web/src/lib/utils";
 import { useCartStore } from "@web/src/stores/cart";
 import { useTradeStore } from "@web/src/stores/trade";
-import { ItemRarity } from "@web/src/utils/constants";
 import Decimal from "decimal.js";
-import { AlertOctagonIcon, MinusIcon, PlusIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
 import Image from "next/image";
 import { memo, useCallback, useMemo } from "react";
+import { getRarityColor, getRarityGradient } from "./utils/color";
 
 // ===== Component Parts =====
 
@@ -43,7 +43,7 @@ function GridOverstockOverlay() {
   return (
     <div className="absolute inset-0 bg-black/60 flex items-center justify-center">
       <div className="flex flex-col items-center justify-center">
-        <AlertOctagonIcon className="h-5 w-5 text-yellow-500 mb-1" />
+        <WarningOctagonIcon className="h-5 w-5 text-yellow-500 mb-1" />
         <div className="bg-zinc-800/80 px-2 py-1 border-x-2 border-yellow-500/80 text-center">
           <span className="text-xs text-white/90 font-medium tracking-wider uppercase">
             {t("PAGES.TRADE.COMMON.OVERSTOCK")}
@@ -66,7 +66,7 @@ function GridQuantityControls({
   disabled?: boolean;
 }) {
   return (
-    <div className="bg-gradient-to-r from-[#191D29] to-[#323A51] rounded-sm w-[90%] flex items-center h-6 outline outline-offset-[0px] outline-[1px] outline-[#323A51]">
+    <div className="bg-linear-to-r from-[#191D29] to-[#323A51] rounded-sm w-[90%] flex items-center h-6 outline outline-offset-0 outline-[#323A51]">
       <Button
         isIconOnly
         className="h-full w-6 rounded-l-sm rounded-r-none flex items-center justify-center min-w-0 p-0"
@@ -74,9 +74,9 @@ function GridQuantityControls({
         variant="light"
         onPress={onDecrease}
       >
-        <MinusIcon className="h-3 w-3" />
+        <MinusIcon className="h-3 w-3" weight="bold" />
       </Button>
-      <p className="flex-1 flex items-center justify-center text-white text-xs font-medium bg-gradient-to-r from-white to-gray-400 text-transparent bg-clip-text z-10 min-w-0">
+      <p className="flex-1 flex items-center justify-center text-white text-xs font-medium bg-linear-to-r from-white to-gray-400 bg-clip-text z-10 min-w-0">
         {quantity}
       </p>
       <Button
@@ -86,7 +86,7 @@ function GridQuantityControls({
         variant="light"
         onPress={onIncrease}
       >
-        <PlusIcon className="h-3 w-3" />
+        <PlusIcon className="h-3 w-3" weight="bold" />
       </Button>
     </div>
   );
@@ -152,56 +152,6 @@ const GridItemCard = ({
   disabled?: boolean;
   isOverstock?: boolean;
 }) => {
-  // Simple rarity colors
-  const getRarityColor = (rarity: string): string => {
-    switch (rarity) {
-      case ItemRarity.UNIQUE:
-        return "#D4AF37";
-      case ItemRarity.CHROMA:
-        return "#FE02D3";
-      case ItemRarity.ANCIENT:
-        return "#7952c2";
-      case ItemRarity.GODLY:
-        return "#9932CC";
-      case ItemRarity.VINTAGE:
-        return "#FFD700";
-      case ItemRarity.LEGENDARY:
-        return "#B22222";
-      case ItemRarity.RARE:
-        return "#3CB371";
-      case ItemRarity.UNCOMMON:
-        return "#4169E1";
-      case ItemRarity.COMMON:
-      default:
-        return "#A9A9A9";
-    }
-  };
-
-  // Get gradient based on rarity
-  const getRarityGradient = (rarity: string): string => {
-    switch (rarity) {
-      case ItemRarity.UNIQUE:
-        return "linear-gradient(180deg, rgba(10,12,20,0.95) 0%, rgba(212,175,55,0.05) 100%)";
-      case ItemRarity.CHROMA:
-        return "linear-gradient(180deg, rgba(10,12,20,0.9) 0%, rgba(217,0,0,0.03) 20%, rgba(224,218,50,0.03) 40%, rgba(1,216,3,0.03) 60%, rgba(0,208,218,0.03) 80%, rgba(62,15,214,0.03) 100%)";
-      case ItemRarity.ANCIENT:
-        return "linear-gradient(180deg, rgba(10,12,20,0.95) 0%, rgba(121,82,194,0.08) 100%)";
-      case ItemRarity.GODLY:
-        return "linear-gradient(180deg, rgba(10,12,20,0.95) 0%, rgba(153,50,204,0.08) 100%)";
-      case ItemRarity.VINTAGE:
-        return "linear-gradient(180deg, rgba(10,12,20,0.95) 0%, rgba(255,215,0,0.05) 100%)";
-      case ItemRarity.LEGENDARY:
-        return "linear-gradient(180deg, rgba(10,12,20,0.95) 0%, rgba(178,34,34,0.08) 100%)";
-      case ItemRarity.RARE:
-        return "linear-gradient(180deg, rgba(10,12,20,0.95) 0%, rgba(60,179,113,0.08) 100%)";
-      case ItemRarity.UNCOMMON:
-        return "linear-gradient(180deg, rgba(10,12,20,0.95) 0%, rgba(65,105,225,0.08) 100%)";
-      case ItemRarity.COMMON:
-      default:
-        return "linear-gradient(180deg, rgba(10,12,20,0.95) 0%, rgba(169,169,169,0.05) 100%)";
-    }
-  };
-
   // Special chroma properties
   const chromaBorder =
     "linear-gradient(90deg, #D90000, #E0DA32, #01D803, #00D0DA, #3E0FD6, #DC06E0)";
@@ -314,7 +264,7 @@ const GridItemCard = ({
         {/* Rainbow static border for chroma items */}
         {item.chroma && (
           <div
-            className="absolute bottom-0 left-0 right-0 h-[2px]"
+            className="absolute bottom-0 left-0 right-0 h-0.5"
             style={{
               background: chromaBorder,
             }}
@@ -328,12 +278,13 @@ const GridItemCard = ({
           className={`h-full w-full text-start flex flex-col relative overflow-hidden ${
             disabled || isOverstock ? "cursor-not-allowed opacity-70" : "cursor-pointer"
           }`}
+          type="button"
           disabled={disabled || hasActiveTrade || isOverstock}
           onClick={handleClick}
         >
           <div className="h-full w-full flex flex-col p-1.5">
             {/* Image section - centered and larger */}
-            <div className="flex justify-center items-center flex-grow-0 mb-0.5 w-full">
+            <div className="flex justify-center items-center grow-0 mb-0.5 w-full">
               <div className="relative w-16 h-16">
                 <Image
                   unoptimized

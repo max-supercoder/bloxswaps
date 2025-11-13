@@ -147,7 +147,7 @@ export const useAdminApi = ({ setIsLoading, setError }: UseAdminApiProps): UseAd
           return;
         }
 
-        if (isNaN(amount)) {
+        if (Number.isNaN(amount)) {
           addToast({
             title: "Error",
             description: ERROR_MESSAGES.INVALID_AMOUNT,

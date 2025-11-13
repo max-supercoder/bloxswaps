@@ -8,13 +8,13 @@ import {
   PopoverContent,
   PopoverTrigger,
 } from "@heroui/react";
+import { ArrowRightIcon, LinkSimpleIcon, UserPlusIcon } from "@phosphor-icons/react";
 import ModalContainer from "@web/src/components/ui/modals/ModalContainer";
 import { useIsMobile } from "@web/src/hooks/useDeviceType";
 import { useCancelTrade } from "@web/src/hooks/useTrade";
 import { useProductsStore } from "@web/src/stores/products";
 import { useTradeStore } from "@web/src/stores/trade";
 import { getItemCardStylings } from "@web/src/utils/itemStyles";
-import { ArrowRight, Link2Icon, UserPlus } from "lucide-react";
 import { useTranslations } from "next-intl";
 import Image from "next/image";
 import { memo, useCallback, useEffect, useMemo, useRef, useState } from "react";
@@ -48,8 +48,6 @@ const ChooseLobby = ({ onClose }: { onClose: () => void }) => {
   const isMobile = useIsMobile();
   const { allItems } = useProductsStore();
 
-  const tradeId = activeTrade?.id;
-
   const steps = useMemo(
     () => [...(activeTrade?.botTrades ?? [])].sort((a, b) => a.executionOrder - b.executionOrder),
     [activeTrade],
@@ -64,7 +62,7 @@ const ChooseLobby = ({ onClose }: { onClose: () => void }) => {
   useEffect(() => {
     hasInitialised.current = false;
     setExpandedOrder(initialExpandedOrder);
-  }, [initialExpandedOrder, tradeId]);
+  }, [initialExpandedOrder]);
 
   useEffect(() => {
     if (typeof current === "number") {
@@ -296,7 +294,7 @@ const ChooseLobby = ({ onClose }: { onClose: () => void }) => {
                   }}
                 >
                   <span className={cn("text-white", "flex items-center gap-2 text-[13px]")}>
-                    <Link2Icon className="text-current" size={16} />
+                    <LinkSimpleIcon className="text-current" size={16} />
                     <span>Join Lobby</span>
                   </span>
                 </Button>
@@ -321,7 +319,7 @@ const ChooseLobby = ({ onClose }: { onClose: () => void }) => {
                       "flex items-center gap-2 text-[13px]",
                     )}
                   >
-                    <UserPlus className="text-current" size={16} />
+                    <UserPlusIcon className="text-current" size={16} />
                     <span>Add Bot</span>
                   </span>
                 </Button>
@@ -407,7 +405,7 @@ function TradeDetailSection({
   const hasItems = items.length > 0;
 
   return (
-    <div className="rounded-lg border border-[#323951]/40 bg-[#0C0E15]/80 overflow-y-scroll">
+    <div className="rounded-lg border border-[#323951]/40 bg-[#0C0E15]/80">
       <div className="flex items-center justify-between border-b border-[#323951]/40 px-3 py-2">
         <span
           className={cn(
@@ -418,7 +416,7 @@ function TradeDetailSection({
           {title}
         </span>
       </div>
-      <div className="space-y-2 overflow-y-auto p-2">
+      <div className="space-y-2 p-2">
         {hasItems ? (
           items.map((item, idx) => (
             <TradeDetailRow
@@ -659,7 +657,7 @@ const JoinTradeLobbyModal = function JoinTradeLobbyModal({
             disabled={isTradeActive}
             onPress={handleClose}
           >
-            <ArrowRight color="#ffffff" height={22} width={22} />
+            <ArrowRightIcon color="#ffffff" height={22} width={22} />
           </Button>
         </div>
         <div className="flex-1 w-full overflow-y-scroll max-h-[calc(100dvh-20rem)]">

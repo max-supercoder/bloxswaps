@@ -1,7 +1,12 @@
 import { Button, Divider } from "@heroui/react";
 import { TradeWithItemDetails } from "@web/src/app/[locale]/admin/client";
 import { motion } from "framer-motion";
-import { ArrowDownCircle, ArrowUpCircle, BarChart2, RefreshCw } from "lucide-react";
+import {
+  ArrowCircleDownIcon,
+  ArrowCircleUpIcon,
+  ArrowsClockwiseIcon,
+  ChartBarIcon,
+} from "@phosphor-icons/react";
 
 // Animation variants
 const containerVariants = {
@@ -62,11 +67,11 @@ export default function RecentTrades({ trades, isLoading, onRefresh }: RecentTra
         </div>
         <Button
           className="bg-gradient-to-r from-[#EA384D] to-[#D31027] w-full sm:w-auto"
-          endContent={!isLoading && <RefreshCw size={16} />}
+          endContent={!isLoading && <ArrowsClockwiseIcon size={16} />}
           isLoading={isLoading}
           radius="sm"
           size="sm"
-          spinner={<RefreshCw className="animate-spin" size={16} />}
+          spinner={<ArrowsClockwiseIcon className="animate-spin" size={16} />}
           variant="shadow"
           onPress={onRefresh}
         >
@@ -107,7 +112,7 @@ export default function RecentTrades({ trades, isLoading, onRefresh }: RecentTra
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mt-3">
                   <div className="bg-[#060607] rounded-md p-3">
                     <div className="text-xs text-green-400 mb-2 font-medium flex items-center">
-                      <ArrowUpCircle className="mr-1.5" size={14} /> Given Items
+                      <ArrowCircleUpIcon className="mr-1.5" size={14} /> Given Items
                     </div>
                     <ul className="space-y-2">
                       {trade.items
@@ -125,7 +130,7 @@ export default function RecentTrades({ trades, isLoading, onRefresh }: RecentTra
                   </div>
                   <div className="bg-[#060607] rounded-md p-3">
                     <div className="text-xs text-red-400 mb-2 font-medium flex items-center">
-                      <ArrowDownCircle className="mr-1.5" size={14} /> Received Items
+                      <ArrowCircleDownIcon className="mr-1.5" size={14} /> Received Items
                     </div>
                     <ul className="space-y-2">
                       {trade.items
@@ -148,7 +153,7 @@ export default function RecentTrades({ trades, isLoading, onRefresh }: RecentTra
         </div>
       ) : (
         <div className="text-center py-16 px-6 bg-[#0A0A0B] rounded-lg border border-[#1A1A1D]/30">
-          <BarChart2 className="mx-auto text-gray-500 mb-3" size={32} />
+          <ChartBarIcon className="mx-auto text-gray-500 mb-3" size={32} />
           <p className="text-gray-400 mb-2">No recent trades found</p>
           <p className="text-xs text-gray-500 mb-4">Click Refresh to load recent platform trades</p>
           <Button className="bg-[#0F0F11] text-white" size="sm" onPress={onRefresh}>

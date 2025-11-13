@@ -60,7 +60,7 @@ export const useAdminState = (): UseAdminStateReturn => {
 
   const isValidBalanceAmount = useMemo(() => {
     const amount = parseFloat(balanceAmount);
-    return !isNaN(amount) && amount > 0;
+    return !Number.isNaN(amount) && amount > 0;
   }, [balanceAmount]);
 
   const isLoading = useMemo(

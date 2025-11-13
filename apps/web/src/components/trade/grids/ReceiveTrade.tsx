@@ -32,9 +32,9 @@ export default function ReceiveTrade({ items }: { items?: InventoryItem[] }) {
   );
 
   return (
-    <div className="h-full flex-shrink-0 w-full flex flex-col overflow-hidden">
+    <div className="h-full shrink-0 w-full flex flex-col overflow-hidden">
       {!isMobileOrTablet && (
-        <div className="flex-shrink-0">
+        <div className="shrink-0">
           <OfferTradeCard {...offerCardProps} />
         </div>
       )}

@@ -1,8 +1,8 @@
 import { Card } from "@heroui/react";
-import { LucideIcon } from "lucide-react";
+import type { Icon as PhosphorIcon } from "@phosphor-icons/react";
 
 interface FeatureCardProps {
-  icon: LucideIcon;
+  icon: PhosphorIcon;
   title: string;
   description: string;
 }

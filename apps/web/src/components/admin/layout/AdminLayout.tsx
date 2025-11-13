@@ -1,7 +1,7 @@
 "use client";
 
 import { motion } from "framer-motion";
-import { Menu, X } from "lucide-react";
+import { List as MenuIcon, X as XIcon } from "@phosphor-icons/react";
 import { ReactNode, useEffect, useRef } from "react";
 import { MOBILE_BUTTON_CONFIG, Z_INDEX } from "../constants";
 import Sidebar from "../Sidebar";
@@ -66,7 +66,7 @@ export default function AdminLayout({
   };
 
   return (
-    <div className="flex flex-col md:flex-row h-screen bg-[#030304] overflow-hidden bg-transparent">
+    <div className="flex flex-col md:flex-row h-screen bg-[#030304] overflow-hidden">
       {/* Floating draggable button for mobile */}
       <motion.div
         ref={constraintsRef}
@@ -81,15 +81,20 @@ export default function AdminLayout({
           style={buttonStyles}
           onClick={onToggleMobileMenu}
         >
-          {mobileMenuOpen ? <X color="#fff" size={24} /> : <Menu color="#fff" size={24} />}
+          {mobileMenuOpen ? (
+            <XIcon color="#fff" size={24} />
+          ) : (
+            <MenuIcon color="#fff" size={24} />
+          )}
         </motion.div>
       </motion.div>
 
       {/* Mobile menu overlay */}
       {mobileMenuOpen && (
-        <div
+        <button
           className="md:hidden fixed inset-0 bg-black/50 z-40"
           style={{ zIndex: Z_INDEX.MOBILE_OVERLAY }}
+          type="button"
           onClick={onToggleMobileMenu}
         />
       )}

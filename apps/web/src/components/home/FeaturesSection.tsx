@@ -1,5 +1,5 @@
 import { Chip } from "@heroui/react";
-import { CheckCircle2, Clock, Users } from "lucide-react";
+import { CheckCircleIcon, ClockIcon, UsersThreeIcon } from "@phosphor-icons/react";
 import { FeatureCard } from "./FeatureCard";
 
 export const FeaturesSection = () => {
@@ -15,17 +15,17 @@ export const FeaturesSection = () => {
       <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6">
         <FeatureCard
           description="Get your items delivered instantly through our automated system"
-          icon={Clock}
+          icon={ClockIcon}
           title="Instant Trades"
         />
         <FeatureCard
           description="All items are verified and guaranteed to be legitimate"
-          icon={CheckCircle2}
+          icon={CheckCircleIcon}
           title="Verified Items"
         />
         <FeatureCard
           description="Join thousands of active traders in our growing community"
-          icon={Users}
+          icon={UsersThreeIcon}
           title="Active Community"
         />
       </div>

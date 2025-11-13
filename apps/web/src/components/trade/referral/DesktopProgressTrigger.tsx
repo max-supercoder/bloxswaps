@@ -1,9 +1,9 @@
 "use client";
 
 import { Chip, Progress, Tooltip } from "@heroui/react";
+import { CaretDownIcon, CaretUpIcon, SparkleIcon } from "@phosphor-icons/react";
 import CoinPile from "@web/public/images/coinPile.png";
 import { motion } from "framer-motion";
-import { ChevronDown, ChevronUp, Sparkles } from "lucide-react";
 import { useTranslations } from "next-intl";
 import Image from "next/image";
 import React from "react";
@@ -81,16 +81,16 @@ export const DesktopProgressTrigger = React.forwardRef<
                   <Chip
                     className="bg-yellow-400/20 text-yellow-400 font-bold"
                     size="sm"
-                    startContent={<Sparkles className="w-2.5 h-2.5" />}
+                    startContent={<SparkleIcon className="w-2.5 h-2.5" />}
                     variant="flat"
                   >
                     +{totalRewardsEarned}
                   </Chip>
                 )}
                 {isExpanded ? (
-                  <ChevronDown className="w-3 h-3 text-yellow-400" />
+                  <CaretDownIcon className="w-3 h-3 text-yellow-400" />
                 ) : (
-                  <ChevronUp className="w-3 h-3 text-yellow-400" />
+                  <CaretUpIcon className="w-3 h-3 text-yellow-400" />
                 )}
               </div>
             </div>

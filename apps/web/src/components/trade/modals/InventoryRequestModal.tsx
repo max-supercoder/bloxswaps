@@ -8,9 +8,9 @@ import {
   ModalFooter,
   ModalHeader,
 } from "@heroui/react";
+import { ArrowSquareOutIcon, ArrowsClockwiseIcon } from "@phosphor-icons/react";
 import { useIsMobile } from "@web/src/hooks/useDeviceType";
 import { motion } from "framer-motion";
-import { ExternalLink, RefreshCw } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useCallback, useMemo } from "react";
 import { SiRoblox } from "react-icons/si";
@@ -87,7 +87,7 @@ export default function InventoryRequestModal({
       <ModalContent>
         <ModalHeader className="flex justify-between items-center">
           <div className="flex items-center gap-2">
-            <SiRoblox className="h-6 w-6 text-[#fa4257]" />
+            <SiRoblox className="h-6 w-6 text-roblox" />
             <span className="text-white font-bold text-lg">
               {t("PAGES.TRADE.INVENTORY_REQUEST.TITLE")}
             </span>
@@ -108,12 +108,13 @@ export default function InventoryRequestModal({
                 <p className="text-slate-300 text-sm mb-4">
                   {t("PAGES.TRADE.INVENTORY_REQUEST.STEP_1.BODY")}
                 </p>
-                <div
+                <button
+                  type="button"
                   className="flex items-center gap-4 bg-slate-900/50 p-3 rounded-lg border border-slate-600 mb-4 hover:cursor-pointer"
                   onClick={handleViewBotProfile}
                 >
                   <Avatar
-                    className="h-12 w-12 ring-2 ring-[#fa4257] ring-offset-2 ring-offset-slate-900"
+                    className="h-12 w-12 ring-2 ring-roblox ring-offset-2 ring-offset-slate-900"
                     src={botAvatar}
                   />
                   <div className="flex-1">
@@ -126,20 +127,20 @@ export default function InventoryRequestModal({
                     <Button
                       isIconOnly
                       aria-label="View Bot Profile on Roblox"
-                      className="bg-gradient-to-r from-[#fa4257] to-[#d70308] border-none text-white"
+                      className="bg-linear-to-r from-roblox to-[#d70308] border-none text-white"
                       size="sm"
                       onPress={handleViewBotProfile}
                     >
-                      <ExternalLink size={16} />
+                      <ArrowSquareOutIcon size={16} />
                     </Button>
                   )}
-                </div>
+                </button>
                 <p className="text-slate-300 text-sm mb-3">
                   {t("PAGES.TRADE.INVENTORY_REQUEST.STEP_1.TRADING_BOT_DESCRIPTION")}
                 </p>
                 <Button
-                  className="bg-btn-grad border-[#fa4257] border-1 text-white font-semibold"
-                  endContent={<ExternalLink size={16} />}
+                  className="bg-btn-grad border-roblox border-1 text-white font-semibold"
+                  endContent={<ArrowSquareOutIcon size={16} />}
                   onPress={handleJoinLobby}
                 >
                   {t("PAGES.TRADE.INVENTORY_REQUEST.STEP_1.TRADING_BOT_LINK")}
@@ -157,8 +158,8 @@ export default function InventoryRequestModal({
                   {t("PAGES.TRADE.INVENTORY_REQUEST.STEP_2.BODY_2")}
                 </p>
                 <Button
-                  className="bg-btn-grad border-[#fa4257] border-1 text-white font-semibold"
-                  endContent={<RefreshCw size={16} />}
+                  className="bg-btn-grad border-roblox border-1 text-white font-semibold"
+                  endContent={<ArrowsClockwiseIcon size={16} />}
                   onPress={handleRefreshPage}
                 >
                   {t("PAGES.TRADE.INVENTORY_REQUEST.STEP_2.REFRESH_INVENTORY")}
@@ -171,7 +172,7 @@ export default function InventoryRequestModal({
         <ModalFooter>
           <Button
             fullWidth
-            className="bg-btn-grad border-[#fa4257] border-1 text-white font-semibold"
+            className="bg-btn-grad border-roblox border-1 text-white font-semibold"
             onPress={() => onClose(false)}
           >
             {t("COMMON.CLOSE")}

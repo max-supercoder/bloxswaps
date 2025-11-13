@@ -1,7 +1,10 @@
 import ENGLISH_ONLY_ROUTES from "@web/data/englishOnlyRoutes";
 import { Locale } from "@web/src/i18n/request";
+import { routing } from "@web/src/i18n/routing";
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
+
+type Pathname = keyof typeof routing.pathnames;
 
 // State
 interface LocaleState {
@@ -11,13 +14,17 @@ interface LocaleState {
   persistLocalePreference: boolean;
 }
 
+export function isPathname(value: string): value is keyof typeof routing.pathnames {
+  return value in routing.pathnames;
+}
+
 // Actions
 interface LocaleActions {
   setPreferredLocale: (locale: Locale) => void;
-  getEffectiveLocale: (pathname: string) => Locale;
-  isEnglishOnlyRoute: (pathname: string) => boolean;
+  getEffectiveLocale: (pathname: Pathname) => Locale;
+  isEnglishOnlyRoute: (pathname: Pathname) => boolean;
   togglePersistLocalePreference: () => void;
-  switchToLocale: (locale: Locale, pathname: string) => string;
+  switchToLocale: (locale: Locale, pathname: Pathname) => Pathname;
 }
 
 export const useLocaleStore = create<LocaleState & LocaleActions>()(
@@ -56,7 +63,7 @@ export const useLocaleStore = create<LocaleState & LocaleActions>()(
         );
       },
 
-      getEffectiveLocale: (pathname: string) => {
+      getEffectiveLocale: (pathname: Pathname) => {
         const { preferredLocale, isEnglishOnlyRoute } = get();
 
         // If it's an English-only route, return 'en'
@@ -72,7 +79,7 @@ export const useLocaleStore = create<LocaleState & LocaleActions>()(
         set((state) => ({ persistLocalePreference: !state.persistLocalePreference })),
 
       // Unified method for switching locales
-      switchToLocale: (locale: Locale, pathname: string): string => {
+      switchToLocale: (locale: Locale, pathname: Pathname) => {
         const { setPreferredLocale, isEnglishOnlyRoute } = get();
 
         // Don't allow switching if on English-only route
@@ -96,7 +103,9 @@ export const useLocaleStore = create<LocaleState & LocaleActions>()(
             document.cookie = `locale-preference=; path=/; max-age=0; SameSite=Lax`;
           }
 
-          return targetPath;
+          if (isPathname(targetPath)) {
+            return targetPath as Pathname;
+          }
         }
 
         // For non-English locales, return the current path (router will handle locale)
