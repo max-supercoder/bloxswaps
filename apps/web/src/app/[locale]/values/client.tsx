@@ -8,7 +8,7 @@ import PaginationFooter from "@web/src/components/value-sheet/PaginationFooter";
 import type { Locale } from "@web/src/i18n/request";
 import Decimal from "decimal.js";
 import { useLocale } from "next-intl";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useDebounce } from "use-debounce";
 
 type Props = {
@@ -69,7 +69,6 @@ export default function Client({ items }: Props) {
           if (bDemand === null) return -1;
           return dir === "asc" ? aDemand - bDemand : bDemand - aDemand;
         }
-        case "market":
         default:
           return dir === "asc"
             ? marketValue(a).comparedTo(marketValue(b))
@@ -83,7 +82,15 @@ export default function Client({ items }: Props) {
   // Pagination
   const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = useState(50);
-  useEffect(() => setPage(1), [query, selectedRarities, type, sort, dir]);
+  const prevFilteredRef = useRef<InventoryItem[]>(filtered);
+
+  useEffect(() => {
+    if (prevFilteredRef.current !== filtered) {
+      setPage(1);
+      prevFilteredRef.current = filtered;
+    }
+  });
+
   const pageCount = Math.max(1, Math.ceil(filtered.length / pageSize));
 
   // Clamp or reset page when page size or filtered length changes
@@ -98,7 +105,7 @@ export default function Client({ items }: Props) {
   }, [filtered, page, pageSize]);
 
   return (
-    <div className="px-4 sm:px-6 lg:px-16 py-4 sm:py-6 mx-auto max-w-[120rem]">
+    <div className="px-4 sm:px-6 lg:px-16 py-4 sm:py-6 mx-auto max-w-480">
       <PageHeader locale={locale} />
 
       <div className="flex flex-col gap-6 mt-2">
