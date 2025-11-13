@@ -19,6 +19,7 @@ const MobileTradeBottomNav = ({
       <button
         className="relative flex flex-col items-center gap-1.5 text-sm font-medium w-[30%] xs:w-[33%] max-w-[120px] px-3 py-2 rounded-xl bg-[#1A1D26]/80 hover:bg-[#1A1D26] active:bg-[#1A1D26]/90 transition-all duration-200 backdrop-blur-sm"
         onClick={onViewTrade}
+        type="button"
       >
         <span className="absolute -top-1 -right-1 w-5 h-5 flex justify-center items-center bg-[#fa4257] text-white text-xs rounded-full">
           {itemCount}
@@ -29,6 +30,7 @@ const MobileTradeBottomNav = ({
       <button
         className="flex flex-col items-center gap-1.5 text-sm font-medium w-[30%] xs:w-[33%] max-w-[120px] px-3 py-2 rounded-xl bg-[#1A1D26]/80 hover:bg-[#1A1D26] active:bg-[#1A1D26]/90 transition-all duration-200 backdrop-blur-sm"
         onClick={onJoinTrade}
+        type="button"
       >
         <MdLogin className="text-[#EA384D]" size={22} />
         <span className="text-white/90 font-medium truncate">{t("COMMON.JOIN_TRADE")}</span>
