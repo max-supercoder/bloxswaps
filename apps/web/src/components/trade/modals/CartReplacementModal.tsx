@@ -3,7 +3,7 @@ import CoinIcon from "@web/src/components/ui/icons/CoinIcon";
 import { SelectableItem, useCartStore } from "@web/src/stores/cart";
 import { useTranslations } from "next-intl";
 import Image from "next/image";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 
 type CartSide = "send" | "receive";
 
@@ -26,8 +26,13 @@ const CartReplacementModal = () => {
 
   const [selectedItemId, setSelectedItemId] = useState<string | null>(null);
 
+  const prevReplacementPrompt = useRef(replacementPrompt);
+
   useEffect(() => {
-    setSelectedItemId(null);
+    if (prevReplacementPrompt.current !== replacementPrompt) {
+      setSelectedItemId(null);
+      prevReplacementPrompt.current = replacementPrompt;
+    }
   }, [replacementPrompt]);
 
   const isOpen = !!replacementPrompt;
