@@ -8,7 +8,7 @@ export default function RarityFilterItem({
   isLast,
 }: {
   name: string;
-  value: ItemRarity;
+  value: ItemRarity | string;
   count: number;
   isLast?: boolean;
 }) {
@@ -26,7 +26,7 @@ export default function RarityFilterItem({
       >
         {name} ({count})
       </Checkbox>
-      {!isLast && <div className="w-full h-[1px] bg-solid-grad" />}
+      {!isLast && <div className="w-full h-px bg-solid-grad" />}
     </>
   );
 }

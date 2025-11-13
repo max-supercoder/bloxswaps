@@ -1,6 +1,6 @@
 import { Button, Divider, ScrollShadow } from "@heroui/react";
+import RarityFilter from "@web/src/components/trade/filters/CheckboxFilters/RarityFilter";
 import PriceSelector from "@web/src/components/trade/filters/PriceSelector";
-import RarityFilters from "@web/src/components/trade/filters/RarityFilters";
 import Logo from "@web/src/components/ui/icons/Logo";
 import { useCartStore } from "@web/src/stores/cart";
 import { useProductFiltersStore } from "@web/src/stores/productFilters";
@@ -10,6 +10,7 @@ import { useTranslations } from "next-intl";
 import { memo, useMemo } from "react";
 import { ImEnter } from "react-icons/im";
 import MidTradeCalculation from "../MidTradeCalculations";
+import TypeFilter from "./CheckboxFilters/TypeFilter";
 import ResetFiltersButton from "./ResetFiltersButton";
 
 interface IMidFilters {
@@ -125,9 +126,13 @@ function MidFilters({ onStartTrade, startTradeLoading, onJoinTradeLobbyModalOpen
           </div>
 
           {/* SCROLLABLE AREA for the Rarity Filters */}
-          <ScrollShadow hideScrollBar className="flex-1 min-h-0 px-3 pb-1">
-            <RarityFilters isRight={true} />
+          <ScrollShadow hideScrollBar className="min-h-0 px-3 pb-1">
+            <RarityFilter isRight={true} />
           </ScrollShadow>
+
+          <div className="px-3">
+            <TypeFilter isRight={true} />
+          </div>
         </motion.div>
 
         <div className="px-4">

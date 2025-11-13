@@ -14,6 +14,7 @@ import { create } from "zustand";
 
 export interface Filter {
   rarity: string[];
+  type: string[];
   price: { min: number; max: number };
   searchQuery: string;
   sortBy: SortOption;
@@ -107,6 +108,7 @@ const DEFAULT_FILTER: Omit<Filter, "price" | "displayedSearchQuery"> & {
   displayedSearchQuery: string;
 } = {
   rarity: [],
+  type: [],
   price: { min: 0 },
   searchQuery: "",
   sortBy: DEFAULT_SORT_OPTION,

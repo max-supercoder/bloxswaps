@@ -1,10 +1,11 @@
 import { Button, Divider, Modal, ModalContent } from "@heroui/react";
+import RarityFilters from "@web/src/components/trade/filters/CheckboxFilters/RarityFilter";
 import PriceSelector from "@web/src/components/trade/filters/PriceSelector";
-import RarityFilters from "@web/src/components/trade/filters/RarityFilters";
 import { DEFAULT_SORT_OPTION, useProductFiltersStore } from "@web/src/stores/productFilters";
 import { XIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useMemo } from "react";
+import TypeFilter from "../filters/CheckboxFilters/TypeFilter";
 
 interface Props {
   isDrawerOpened: boolean;
@@ -31,6 +32,7 @@ export default function MobileFilter({ isDrawerOpened, onClose, isRight = false 
         send: currentFilters.send,
         receive: {
           rarity: [],
+          type: [],
           price: { min: 0, max: receiveHighestPrice },
           searchQuery: "",
           sortBy: DEFAULT_SORT_OPTION,
@@ -42,6 +44,7 @@ export default function MobileFilter({ isDrawerOpened, onClose, isRight = false 
       setFilters({
         send: {
           rarity: [],
+          type: [],
           price: { min: 0, max: sendHighestPrice },
           searchQuery: "",
           sortBy: DEFAULT_SORT_OPTION,
@@ -85,6 +88,7 @@ export default function MobileFilter({ isDrawerOpened, onClose, isRight = false 
             <Divider className="mt-2.5 w-full border-[#323951]" />
             <PriceSelector highestPrice={highestPrice} isRight={isRight} />
             <RarityFilters isRight={isRight} />
+            <TypeFilter isRight={isRight} />
           </div>
         </div>
       </ModalContent>

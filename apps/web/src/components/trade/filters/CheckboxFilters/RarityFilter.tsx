@@ -1,31 +1,26 @@
 import { Accordion, AccordionItem, CheckboxGroup } from "@heroui/react";
-import { useProductsStore } from "@web/src/stores/products";
 import { useProductFiltersStore } from "@web/src/stores/productFilters";
+import { useProductsStore } from "@web/src/stores/products";
 import { ItemRarity } from "@web/src/utils/constants";
 import { useCallback, useEffect, useRef, useState } from "react";
-import RarityFilterItem from "./RarityFilterItem";
+import CheckboxFilterItem from "./CheckboxFilterItem";
 
 interface RarityFiltersProps {
   isRight?: boolean;
 }
 
-export default function RarityFilters({ isRight = false }: RarityFiltersProps) {
-  // Subscribe to the relevant filters directly from the store
+export default function RarityFilter({ isRight = false }: RarityFiltersProps) {
   const rarityFilters = useProductFiltersStore((state) =>
     isRight ? state.filters.receive.rarity : state.filters.send.rarity,
   );
 
-  // Get items from the store based on which side we're on
   const items = useProductsStore((state) => (isRight ? state.allReceiveItems : state.allSendItems));
 
-  // Local state for selected values
   const [selected, setSelected] = useState<string[]>(rarityFilters);
   const setFilters = useProductFiltersStore((state) => state.setFilters);
 
-  // Reference to prevent circular updates
   const isUpdatingRef = useRef(false);
 
-  // Update local state when store changes
   useEffect(() => {
     if (isUpdatingRef.current) return;
     setSelected(rarityFilters);
@@ -33,16 +28,12 @@ export default function RarityFilters({ isRight = false }: RarityFiltersProps) {
 
   const handleRarityChange = useCallback(
     (rarity: string[]) => {
-      // Set flag to prevent circular updates
       isUpdatingRef.current = true;
 
-      // Update local state
       setSelected(rarity);
 
-      // Get current filters
       const currentFilters = useProductFiltersStore.getState().filters;
 
-      // Create new filters object that only updates the relevant side
       const newFilters = { ...currentFilters };
 
       if (isRight) {
@@ -57,10 +48,8 @@ export default function RarityFilters({ isRight = false }: RarityFiltersProps) {
         };
       }
 
-      // Update store
       setFilters(newFilters);
 
-      // Reset flag
       setTimeout(() => {
         isUpdatingRef.current = false;
       }, 0);
@@ -68,7 +57,6 @@ export default function RarityFilters({ isRight = false }: RarityFiltersProps) {
     [isRight, setFilters],
   );
 
-  // Generate counts dynamically from the store items
   const counts: Record<string, number> =
     items.length > 0
       ? items.reduce((acc: Record<string, number>, item) => {
@@ -157,7 +145,7 @@ export default function RarityFilters({ isRight = false }: RarityFiltersProps) {
             onValueChange={handleRarityChange}
           >
             {filterData.map((item, index) => (
-              <RarityFilterItem
+              <CheckboxFilterItem
                 key={item.name}
                 count={item.count}
                 isLast={index === filterData.length - 1}
