@@ -66,7 +66,7 @@ export default function AdminLayout({
   };
 
   return (
-    <div className="flex flex-col md:flex-row h-screen bg-[#030304] overflow-hidden bg-transparent">
+    <div className="flex flex-col md:flex-row h-screen bg-[#030304] overflow-hidden">
       {/* Floating draggable button for mobile */}
       <motion.div
         ref={constraintsRef}
@@ -87,9 +87,10 @@ export default function AdminLayout({
 
       {/* Mobile menu overlay */}
       {mobileMenuOpen && (
-        <div
+        <button
           className="md:hidden fixed inset-0 bg-black/50 z-40"
           style={{ zIndex: Z_INDEX.MOBILE_OVERLAY }}
+          type="button"
           onClick={onToggleMobileMenu}
         />
       )}
