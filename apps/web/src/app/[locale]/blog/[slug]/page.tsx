@@ -8,7 +8,7 @@ import { BLOCKS } from "@contentful/rich-text-types";
 import { Href } from "@web/data/Navigation";
 import env from "@web/env.mjs";
 import { Breadcrumbs } from "@web/src/components/Breadcrumbs";
-import { JsonLd } from "@web/src/components/Jsonld";
+import JsonLd from "@web/src/components/JsonLd";
 import { redirect } from "@web/src/i18n/navigation";
 import { Locale } from "@web/src/i18n/request";
 import { BreadcrumbItem } from "@web/src/types/breadcrumbs";
@@ -614,7 +614,7 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
                         </div>
                       )}
                       <div className="grow p-5 flex flex-col">
-                        {recPost && recPost.sys && (
+                        {recPost?.sys && (
                           <p className="text-xs text-primary-400 mb-2 font-medium flex items-center">
                             <time dateTime={String(recPost.sys.firstPublishedAt)}>
                               {new Date(String(recPost.sys.firstPublishedAt)).toLocaleDateString(

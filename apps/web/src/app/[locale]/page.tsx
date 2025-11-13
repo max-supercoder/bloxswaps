@@ -1,3 +1,4 @@
+import { SessionResponseDto } from "@bloxswaps/dto";
 import env from "@web/env.mjs";
 import Client from "@web/src/app/[locale]/client";
 import { getSession } from "@web/src/app/actions";
@@ -76,7 +77,7 @@ export const generateMetadata = async ({ params }: PageProps): Promise<Metadata>
 
 const Index = async ({ params }: PageProps) => {
   const { locale } = await params;
-  let session;
+  let session: SessionResponseDto | null = null;
 
   try {
     session = await getSession();
@@ -90,7 +91,7 @@ const Index = async ({ params }: PageProps) => {
     }
   }
 
-  if (session && session.user) {
+  if (session?.user) {
     redirect(`/${locale === "en" ? "" : `${locale}/`}trade`);
   }
 

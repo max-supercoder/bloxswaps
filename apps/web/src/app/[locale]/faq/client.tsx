@@ -3,7 +3,7 @@
 import { FAQCategories } from "@web/src/components/faq/FAQCategories";
 import { FAQFeatured } from "@web/src/components/faq/FAQFeatured";
 import { FAQHero } from "@web/src/components/faq/FAQHero";
-import { JsonLd } from "@web/src/components/Jsonld";
+import JsonLd from "@web/src/components/JsonLd";
 import { useState } from "react";
 
 interface FAQQuestionSchemaItem {

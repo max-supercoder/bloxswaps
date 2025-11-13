@@ -1,5 +1,5 @@
 import env from "@web/env.mjs";
-import { JsonLd } from "@web/src/components/Jsonld";
+import JsonLd from "@web/src/components/JsonLd";
 import { routing } from "@web/src/i18n/routing";
 import { getContentfulClient } from "@web/src/lib/contentful/contentfulClient";
 import { BreadcrumbItem } from "@web/src/types/breadcrumbs";

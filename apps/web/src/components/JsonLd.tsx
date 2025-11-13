@@ -1,4 +1,4 @@
-export function JsonLd({ data }: { data: object }) {
+function JsonLd({ data }: { data: object }) {
   return (
     <script
       // biome-ignore lint/security/noDangerouslySetInnerHtml: <We use this to inject JSON-LD structured data into the head>
@@ -7,3 +7,5 @@ export function JsonLd({ data }: { data: object }) {
     />
   );
 }
+
+export default JsonLd;

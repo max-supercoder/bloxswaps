@@ -1,7 +1,7 @@
 import { env } from "@web/env.mjs";
 import { InventoryItem } from "@web/src/@types/api.responses";
 import Client from "@web/src/app/[locale]/values/client";
-import { JsonLd } from "@web/src/components/Jsonld";
+import JsonLd from "@web/src/components/JsonLd";
 import { getSiteItemsCached } from "@web/src/lib/api/inventory";
 import generateSEO from "@web/src/utils/seo";
 import { getTranslations } from "next-intl/server";

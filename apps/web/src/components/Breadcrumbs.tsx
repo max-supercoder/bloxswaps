@@ -1,7 +1,7 @@
 import { Link } from "@web/src/i18n/navigation";
 import { BreadcrumbItemSchema, generateBreadcrumbListSchema } from "@web/src/utils/seo";
 import { Locale } from "../i18n/request";
-import { JsonLd } from "./Jsonld";
+import JsonLd from "./JsonLd";
 
 interface BreadcrumbsProps {
   items: BreadcrumbItemSchema[];
