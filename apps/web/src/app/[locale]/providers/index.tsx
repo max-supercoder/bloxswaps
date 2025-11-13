@@ -18,7 +18,7 @@ export interface ProvidersProps {
   children: React.ReactNode;
   locale: Locale;
   messages: AbstractIntlMessages;
-  user?: AuthUser | null;
+  user?: AuthUser;
 }
 
 export default function Providers({ children, locale, messages, user }: ProvidersProps) {
