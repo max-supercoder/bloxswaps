@@ -3,7 +3,7 @@
 import { Button, Card, Textarea } from "@heroui/react";
 import { AdminSearchResultRobloxUser } from "@web/src/types/admin";
 import { motion } from "framer-motion";
-import { Ban, ShieldCheck, User as UserIcon } from "lucide-react";
+import { ProhibitIcon, ShieldCheckIcon, UserIcon } from "@phosphor-icons/react";
 import { useState } from "react";
 
 interface UserActionsProps {
@@ -86,7 +86,7 @@ export default function UserActions({
             <div className="flex items-center justify-between gap-4 flex-wrap">
               <div className="flex items-center gap-3">
                 <div className="p-2 bg-gradient-to-r from-[#EA384D]/20 to-[#D31027]/20 rounded-lg">
-                  <ShieldCheck className="text-[#EA384D] text-xl" />
+                  <ShieldCheckIcon className="text-[#EA384D] text-xl" />
                 </div>
                 <div>
                   <h3 className="text-white text-lg font-bold">User Actions</h3>
@@ -109,7 +109,7 @@ export default function UserActions({
                   />
                   <div className="bg-[#060607] border border-[#1A1A1D]/40 rounded-md p-4 text-sm text-gray-300 space-y-2">
                     <div className="flex items-center gap-2 text-white font-semibold">
-                      <ShieldCheck className="text-[#EA384D]" size={16} />
+                      <ShieldCheckIcon className="text-[#EA384D]" size={16} />
                       <span>Moderation Notes</span>
                     </div>
                     <p className="text-xs text-gray-400">
@@ -126,7 +126,7 @@ export default function UserActions({
                   <Button
                     className="bg-gradient-to-r from-red-600 to-red-500 h-11 text-white font-medium border border-red-400/30 shadow-lg hover:shadow-red-600/30 transition-all"
                     isLoading={isLoading.banUser}
-                    startContent={<Ban size={18} />}
+                    startContent={<ProhibitIcon size={18} />}
                     onPress={handleBan}
                   >
                     Ban User
@@ -134,7 +134,7 @@ export default function UserActions({
                   <Button
                     className="bg-gradient-to-r from-emerald-600 to-emerald-500 h-11 text-white font-medium border border-emerald-400/30 shadow-lg hover:shadow-emerald-600/30 transition-all"
                     isLoading={isLoading.unbanUser}
-                    startContent={<ShieldCheck size={18} />}
+                    startContent={<ShieldCheckIcon size={18} />}
                     variant="shadow"
                     onPress={handleUnban}
                   >

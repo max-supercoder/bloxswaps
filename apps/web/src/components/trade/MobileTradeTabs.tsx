@@ -95,14 +95,14 @@ const MobileTradeTabs = ({
         ref={scrollContainerRef}
         className="relative flex flex-row overflow-hidden flex-1 scroll-smooth"
       >
-        <div className="w-full flex-shrink-0 scroll-snap-align-start">
+        <div className="w-full shrink-0 scroll-snap-align-start">
           <SendTrade
             siteItems={siteItems}
             userItems={userItems}
             onStartInventorySync={onStartInventorySync}
           />
         </div>
-        <div className="w-full flex-shrink-0 scroll-snap-align-start">
+        <div className="w-full shrink-0 scroll-snap-align-start">
           <ReceiveTrade items={receiveItems} />
         </div>
       </div>

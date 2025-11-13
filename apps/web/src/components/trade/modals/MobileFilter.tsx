@@ -2,7 +2,7 @@ import { Button, Divider, Modal, ModalContent } from "@heroui/react";
 import RarityFilters from "@web/src/components/trade/filters/CheckboxFilters/RarityFilter";
 import PriceSelector from "@web/src/components/trade/filters/PriceSelector";
 import { DEFAULT_SORT_OPTION, useProductFiltersStore } from "@web/src/stores/productFilters";
-import { XIcon } from "lucide-react";
+import { X as XIcon } from "@phosphor-icons/react";
 import { useTranslations } from "next-intl";
 import { useMemo } from "react";
 import TypeFilter from "../filters/CheckboxFilters/TypeFilter";

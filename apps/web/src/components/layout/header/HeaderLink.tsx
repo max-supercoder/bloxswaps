@@ -46,7 +46,7 @@ const HeaderLink = function HeaderLink({ item, onDrawerClose }: Props) {
           }
         }}
       >
-        <div className="relative">
+        <div className="relative flex items-center justify-center">
           <div
             className={cn(
               "transition-all duration-300 h-4 w-4 relative z-10",
@@ -95,23 +95,22 @@ const HeaderLink = function HeaderLink({ item, onDrawerClose }: Props) {
     return (
       <Link
         className={cn(
-          "group inline-flex items-center justify-start min-[456px]:justify-center gap-3 w-full",
+          "group inline-flex items-center justify-start min-[456px]:justify-center gap-2 w-full",
           "relative h-16 px-5 transition-all duration-300 flex items-center overflow-hidden",
           item.isActive ? "bg-linear-to-t from-transparent via-accent/3 to-transparent" : "",
         )}
         href={item.path}
-        // only prefetch the trade page for quicker navigation
-        prefetch={item.path === "/trade"}
+        prefetch={true}
         onClick={() => {
           if (onDrawerClose) {
             onDrawerClose();
           }
         }}
       >
-        <div className="relative">
+        <div className="relative flex items-center justify-center gap-1">
           <div
             className={cn(
-              "transition-all duration-300 h-4 w-4 relative z-10",
+              "transition-all duration-300 relative z-10",
               item.isActive ? "text-accent! scale-110" : "text-white! group-hover:text-accent!",
             )}
           >

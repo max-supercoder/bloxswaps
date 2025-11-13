@@ -14,6 +14,17 @@ import {
   ModalHeader,
   Tooltip,
 } from "@heroui/react";
+import {
+  CheckIcon,
+  CopyIcon,
+  InfoIcon,
+  LinkSimpleIcon,
+  LockIcon,
+  PencilSimpleIcon,
+  WarningCircleIcon,
+  WarningIcon,
+  XIcon,
+} from "@phosphor-icons/react";
 import AnimatedNumber from "@web/src/components/ui/common/AnimatedNumber";
 import CoinIcon from "@web/src/components/ui/icons/CoinIcon";
 import {
@@ -24,7 +35,6 @@ import {
 import { useUserBalance } from "@web/src/hooks/useUserBalance";
 import { Decimal } from "decimal.js";
 import { AnimatePresence, motion } from "framer-motion";
-import { AlertCircle, AlertTriangle, Check, Copy, Edit, Info, Link, Lock, X } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { useEffect, useMemo, useState } from "react";
 
@@ -382,20 +392,20 @@ export default function Client({ affiliateCode }: { affiliateCode: string }) {
                         </p>
                         <ul className="text-xs space-y-1.5 text-slate-300">
                           <li className="flex items-center gap-2">
-                            <div className="w-1 h-1 bg-accent rounded-full flex-shrink-0" />
+                            <div className="w-1 h-1 bg-accent rounded-full shrink-0" />
                             {t("REFERRAL_LINK.GUIDELINES.MAX_LENGTH")}
                           </li>
                           <li className="flex items-center gap-2">
-                            <div className="w-1 h-1 bg-accent rounded-full flex-shrink-0" />
+                            <div className="w-1 h-1 bg-accent rounded-full shrink-0" />
                             {t("REFERRAL_LINK.GUIDELINES.ALPHANUMERIC_ONLY")}
                           </li>
                           <li className="flex items-center gap-2">
-                            <div className="w-1 h-1 bg-accent rounded-full flex-shrink-0" />
+                            <div className="w-1 h-1 bg-accent rounded-full shrink-0" />
                             {t("REFERRAL_LINK.GUIDELINES.NO_SPECIAL_CHARS")}
                           </li>
                           {!hasExistingCode && (
                             <li className="flex items-center gap-2 text-yellow-300 font-medium mt-2 pt-2 border-t border-slate-600">
-                              <div className="w-1 h-1 bg-yellow-300 rounded-full flex-shrink-0" />
+                              <div className="w-1 h-1 bg-yellow-300 rounded-full shrink-0" />
                               {t("REFERRAL_LINK.GUIDELINES.CANNOT_EDIT_WARNING")}
                             </li>
                           )}
@@ -404,7 +414,7 @@ export default function Client({ affiliateCode }: { affiliateCode: string }) {
                     }
                     placement="top"
                   >
-                    <Info className="h-4 w-4 text-gray-400 hover:text-white transition-colors cursor-help" />
+                    <InfoIcon className="h-4 w-4 text-gray-400 hover:text-white transition-colors cursor-help" />
                   </Tooltip>
                 </div>
                 <div className="flex items-center gap-2">
@@ -414,7 +424,7 @@ export default function Client({ affiliateCode }: { affiliateCode: string }) {
                       className="flex items-center gap-1 text-xs text-roblox"
                       initial={{ opacity: 0, scale: 0.8 }}
                     >
-                      <AlertCircle className="h-3 w-3" />
+                      <WarningCircleIcon className="h-3 w-3" />
                       <span>{t("REFERRAL_LINK.STATUS.UNSAVED_CHANGES")}</span>
                     </motion.div>
                   )}
@@ -438,7 +448,7 @@ export default function Client({ affiliateCode }: { affiliateCode: string }) {
                 <ModalContent>
                   <ModalHeader className="flex items-center gap-3">
                     <div className="flex items-center justify-center w-10 h-10 rounded-full bg-gradient-to-br from-accent/20 to-roblox/20 border border-accent/30">
-                      <Lock className="h-5 w-5 text-accent" />
+                      <LockIcon className="h-5 w-5 text-accent" />
                     </div>
                     <div>
                       <h3 className="text-lg font-semibold text-white">
@@ -454,7 +464,7 @@ export default function Client({ affiliateCode }: { affiliateCode: string }) {
                       <div className="p-4 rounded-lg bg-slate-800/30 border border-slate-700">
                         <div className="flex items-center gap-3 mb-3">
                           <div className="flex items-center justify-center w-8 h-8 rounded-full bg-accent/20 border border-accent/30">
-                            <Link className="h-4 w-4 text-accent" />
+                            <LinkSimpleIcon className="h-4 w-4 text-accent" />
                           </div>
                           <div>
                             <h4 className="text-white font-medium">
@@ -470,7 +480,7 @@ export default function Client({ affiliateCode }: { affiliateCode: string }) {
 
                       <div className="p-4 rounded-lg bg-slate-800/50 border border-slate-700">
                         <h4 className="text-white font-medium mb-2 flex items-center gap-2">
-                          <AlertTriangle className="h-4 w-4 text-roblox" />
+                          <WarningIcon className="h-4 w-4 text-roblox" />
                           {t("CONFIRMATION_MODAL.NOTICE_SECTION")}
                         </h4>
                         <p className="text-slate-300 text-sm leading-relaxed">
@@ -507,7 +517,7 @@ export default function Client({ affiliateCode }: { affiliateCode: string }) {
                   transition={{ duration: 0.3 }}
                 >
                   <div className="flex items-start gap-2">
-                    <Lock className="h-4 w-4 text-accent mt-0.5 flex-shrink-0" />
+                    <LockIcon className="h-4 w-4 text-accent mt-0.5 shrink-0" />
                     <div className="text-sm">
                       <p className="text-white font-medium mb-1">{t("CODE_LOCKED_NOTICE.TITLE")}</p>
                       <p className="text-slate-300 text-xs leading-relaxed">
@@ -591,7 +601,7 @@ export default function Client({ affiliateCode }: { affiliateCode: string }) {
                             <span className="text-sm">
                               {isCopied ? (
                                 <span className="text-green-400 flex items-center gap-1.5">
-                                  <Check className="h-3 w-3" />
+                                  <CheckIcon className="h-3 w-3" />
                                   {t("REFERRAL_LINK.COPY.COPIED_TOOLTIP")}
                                 </span>
                               ) : (
@@ -625,11 +635,11 @@ export default function Client({ affiliateCode }: { affiliateCode: string }) {
                               >
                                 {isCopied ? (
                                   <div className="text-green-500">
-                                    <Check className="h-4 w-4" />
+                                    <CheckIcon className="h-4 w-4" />
                                   </div>
                                 ) : (
                                   <div className="text-slate-400 hover:text-accent transition-colors">
-                                    <Copy className="h-4 w-4" />
+                                    <CopyIcon className="h-4 w-4" />
                                   </div>
                                 )}
                               </IconWrapper>
@@ -694,16 +704,16 @@ export default function Client({ affiliateCode }: { affiliateCode: string }) {
                                   {isEditing ? (
                                     canSave ? (
                                       <div className="text-green-500">
-                                        <Check className="h-4 w-4" />
+                                        <CheckIcon className="h-4 w-4" />
                                       </div>
                                     ) : (
                                       <div className="text-red-400">
-                                        <X className="h-4 w-4" />
+                                        <XIcon className="h-4 w-4" />
                                       </div>
                                     )
                                   ) : (
                                     <div className="text-slate-400 hover:text-accent transition-colors">
-                                      <Edit className="h-4 w-4" />
+                                      <PencilSimpleIcon className="h-4 w-4" />
                                     </div>
                                   )}
                                 </IconWrapper>

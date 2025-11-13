@@ -2,6 +2,7 @@
 "use client";
 
 import { addToast, Button, cn, useDisclosure } from "@heroui/react";
+import { XIcon } from "@phosphor-icons/react";
 import type { AuthUser } from "@web/src/@types/auth";
 import HamburgerMenu from "@web/src/components/ui/icons/svgs/menu.svg";
 import ModalContainer from "@web/src/components/ui/modals/ModalContainer";
@@ -10,7 +11,6 @@ import { useAuthStore } from "@web/src/stores/auth";
 import { useReferralStore } from "@web/src/stores/referral";
 import { isAxiosError } from "axios";
 import Decimal from "decimal.js";
-import { X } from "lucide-react";
 import { useTranslations } from "next-intl";
 import dynamic from "next/dynamic";
 import Image from "next/image";
@@ -199,7 +199,7 @@ export default function Header({ user }: { user?: AuthUser }): React.ReactNode {
               className="block min-w-0! w-fit h-fit p-2"
               onPress={onClose}
             >
-              <X className="w-[16.67px] h-[16.67px]" />
+              <XIcon className="w-[16.67px] h-[16.67px]" />
             </Button>
           </div>
         </div>

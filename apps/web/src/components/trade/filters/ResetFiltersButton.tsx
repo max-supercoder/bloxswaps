@@ -1,6 +1,6 @@
 import { Button } from "@heroui/react";
+import { ArrowCounterClockwiseIcon } from "@phosphor-icons/react";
 import { useProductFiltersStore } from "@web/src/stores/productFilters";
-import { RefreshCcw } from "lucide-react";
 import { useTranslations } from "next-intl";
 
 const ResetFiltersButton = () => {
@@ -12,7 +12,7 @@ const ResetFiltersButton = () => {
       className="rounded-md flex justify-center items-center mb-4 w-full bg-gray-900"
       onPress={() => resetFilters()}
     >
-      <RefreshCcw size={14} />
+      <ArrowCounterClockwiseIcon size={14} />
       {t("PAGES.TRADE.COMMON.RESET_FILTERS")}
     </Button>
   );

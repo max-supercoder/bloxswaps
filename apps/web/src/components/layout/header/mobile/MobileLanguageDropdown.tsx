@@ -8,12 +8,12 @@ import {
   DropdownTrigger,
   Tooltip,
 } from "@heroui/react";
+import { GlobeIcon } from "@phosphor-icons/react";
 import flags from "@web/src/constants/flags";
 import { usePathname } from "@web/src/i18n/navigation";
 import { Locale } from "@web/src/i18n/request";
 import { useLocaleStore } from "@web/src/stores/locale";
 import { AnimatePresence, motion } from "framer-motion";
-import { Globe } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import Image from "next/image";
 import { useCallback, useEffect, useMemo, useState } from "react";
@@ -95,7 +95,7 @@ export default function MobileLanguageDropdown() {
                     src={currentLanguage.flag}
                   />
                 ) : (
-                  <Globe className="h-5 w-5" />
+                  <GlobeIcon className="h-5 w-5" />
                 )}
                 <span className="text-sm font-medium">{currentLanguage?.name || "English"}</span>
               </div>
@@ -117,7 +117,7 @@ export default function MobileLanguageDropdown() {
                       src={currentLanguage.flag}
                     />
                   ) : (
-                    <Globe className="h-5 w-5" />
+                    <GlobeIcon className="h-5 w-5" />
                   )}
                   <span className="text-sm font-medium">{currentLanguage?.name || "English"}</span>
                 </div>

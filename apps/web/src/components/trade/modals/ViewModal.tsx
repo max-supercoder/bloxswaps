@@ -1,6 +1,6 @@
 import { Button, cn, Modal, ModalContent } from "@heroui/react";
+import { CheckCircleIcon } from "@phosphor-icons/react";
 import { useInventoryStore } from "@web/src/stores/inventory";
-import { CheckCircle2Icon } from "lucide-react";
 
 interface ViewModalProps {
   isOpen: boolean;
@@ -49,7 +49,7 @@ export default function ViewModal({
               >
                 {view}
                 {sendTradeActiveTab === index && (
-                  <CheckCircle2Icon className="h-5 w-5 text-ellipsis" />
+                  <CheckCircleIcon className="h-5 w-5 text-ellipsis" />
                 )}
               </Button>
             ))}

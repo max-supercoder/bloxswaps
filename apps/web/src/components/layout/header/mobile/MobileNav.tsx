@@ -5,7 +5,7 @@ import { Link, usePathname } from "@web/src/i18n/navigation";
 import { useAuthStore } from "@web/src/stores/auth";
 import { useReferralStore } from "@web/src/stores/referral";
 import { AnimatePresence, motion } from "framer-motion";
-import { Shield } from "lucide-react";
+import { Shield as ShieldIcon } from "@phosphor-icons/react";
 import { useTranslations } from "next-intl";
 import { useCallback, useMemo } from "react";
 import DiscordChip from "../DiscordChip";
@@ -40,7 +40,7 @@ export default function MobileNav({ onDrawerClose, hasAppliedCode }: Props) {
       const adminNavItem = {
         name: "Admin Panel",
         path: "/admin",
-        icon: <Shield className="h-4 w-4" />,
+        icon: <ShieldIcon className="h-4 w-4" />,
         isActive: pathname.startsWith("/admin"),
         perms: 1,
         kind: "link",

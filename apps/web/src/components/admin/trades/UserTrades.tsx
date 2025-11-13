@@ -1,8 +1,13 @@
 import { Button, Card, Divider, Input } from "@heroui/react";
+import {
+  ArrowCircleDownIcon,
+  ArrowCircleUpIcon,
+  ChartBarIcon,
+  UserIcon,
+} from "@phosphor-icons/react";
 import { TradeWithItemDetails } from "@web/src/app/[locale]/admin/client";
 import { AdminSearchResultRobloxUser } from "@web/src/types/admin";
 import { motion } from "framer-motion";
-import { ArrowDownCircle, ArrowUpCircle, BarChart2, User } from "lucide-react";
 
 // Animation variants
 const containerVariants = {
@@ -94,7 +99,7 @@ export default function UserTrades({
             labelPlacement="outside"
             placeholder="Enter User ID"
             startContent={
-              <BarChart2 className="text-gray-500 pointer-events-none flex-shrink-0" size={14} />
+              <ChartBarIcon className="text-gray-500 pointer-events-none shrink-0" size={14} />
             }
             onKeyDown={(e) => e.key === "Enter" && onFetchTrades()}
           />
@@ -111,7 +116,7 @@ export default function UserTrades({
 
         {selectedUser && (
           <div className="mt-4 bg-[#0F0F11] rounded-md border border-[#1A1A1D]/50 p-3 flex items-center">
-            <User className="text-accent mr-2" size={16} />
+            <UserIcon className="text-accent mr-2" size={16} />
             <span className="text-gray-400 text-sm">
               Viewing trades for:{" "}
               <span className="font-medium text-white">{selectedUser.username}</span>
@@ -154,7 +159,7 @@ export default function UserTrades({
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mt-3">
                     <div className="bg-[#060607] rounded-md p-3">
                       <div className="text-xs text-green-400 mb-2 font-medium flex items-center">
-                        <ArrowUpCircle className="mr-1.5" size={14} />{" "}
+                        <ArrowCircleUpIcon className="mr-1.5" size={14} />{" "}
                         {/* TODO: Add translation key COMMON.GIVEN_ITEMS */}Given Items
                       </div>
                       <ul className="space-y-2">
@@ -173,7 +178,7 @@ export default function UserTrades({
                     </div>
                     <div className="bg-[#060607] rounded-md p-3">
                       <div className="text-xs text-red-400 mb-2 font-medium flex items-center">
-                        <ArrowDownCircle className="mr-1.5" size={14} /> Received Items
+                        <ArrowCircleDownIcon className="mr-1.5" size={14} /> Received Items
                       </div>
                       <ul className="space-y-2">
                         {trade.items
@@ -196,7 +201,7 @@ export default function UserTrades({
           </div>
         ) : (
           <div className="text-center py-14 px-6 bg-[#060607] rounded-md border border-[#1A1A1D]/30">
-            <BarChart2 className="mx-auto text-gray-500 mb-3" size={32} />
+            <ChartBarIcon className="mx-auto text-gray-500 mb-3" size={32} />
             <p className="text-gray-400 mb-1">No trades found</p>
             <p className="text-xs text-gray-500 mb-4">
               Enter a user ID and fetch their trade history

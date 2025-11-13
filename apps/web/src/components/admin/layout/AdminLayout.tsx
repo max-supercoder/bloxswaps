@@ -1,7 +1,7 @@
 "use client";
 
 import { motion } from "framer-motion";
-import { Menu, X } from "lucide-react";
+import { List as MenuIcon, X as XIcon } from "@phosphor-icons/react";
 import { ReactNode, useEffect, useRef } from "react";
 import { MOBILE_BUTTON_CONFIG, Z_INDEX } from "../constants";
 import Sidebar from "../Sidebar";
@@ -81,7 +81,11 @@ export default function AdminLayout({
           style={buttonStyles}
           onClick={onToggleMobileMenu}
         >
-          {mobileMenuOpen ? <X color="#fff" size={24} /> : <Menu color="#fff" size={24} />}
+          {mobileMenuOpen ? (
+            <XIcon color="#fff" size={24} />
+          ) : (
+            <MenuIcon color="#fff" size={24} />
+          )}
         </motion.div>
       </motion.div>
 

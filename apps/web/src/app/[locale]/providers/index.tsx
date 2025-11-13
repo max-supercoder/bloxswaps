@@ -1,6 +1,7 @@
 "use client";
 
 import { HeroUIProvider, ToastProvider } from "@heroui/react";
+import { IconContext, XIcon } from "@phosphor-icons/react";
 import { hydrate, QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import type { AuthUser } from "@web/src/@types/auth";
 import AuthHydrator from "@web/src/components/auth/AuthHydrator";
@@ -70,40 +71,27 @@ export default function Providers({ children, locale, messages, user }: Provider
           messages={messages}
           timeZone={Intl.DateTimeFormat().resolvedOptions().timeZone}
         >
-          <HeroUIProvider reducedMotion={isMobile ? "always" : "user"}>
-            {/* Hydrate auth store from server session */}
-            <AuthHydrator user={user ?? null} />
-            <ToastProvider
-              placement="bottom-right"
-              toastOffset={isMobile ? 69 : 0}
-              toastProps={{
-                classNames: {
-                  closeButton:
-                    "opacity-100 absolute right-4 top-1/2 -translate-y-1/2 !pointer-events-auto",
-                  content: "pr-2",
-                },
-                closeIcon: (
-                  <svg
-                    fill="none"
-                    height="32"
-                    stroke="currentColor"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    strokeWidth="2"
-                    viewBox="0 0 24 24"
-                    width="32"
-                  >
-                    <title>Close</title>
-                    <path d="M18 6 6 18" />
-                    <path d="m6 6 12 12" />
-                  </svg>
-                ),
-                shouldShowTimeoutProgress: true,
-              }}
-            />
-            {children}
-            <LoginModal isOpen={isLoginModalOpen} onClose={closeLoginModal} />
-          </HeroUIProvider>
+          <IconContext.Provider value={{ weight: "duotone" }}>
+            <HeroUIProvider reducedMotion={isMobile ? "always" : "user"}>
+              {/* Hydrate auth store from server session */}
+              <AuthHydrator user={user ?? null} />
+              <ToastProvider
+                placement="bottom-right"
+                toastOffset={isMobile ? 69 : 0}
+                toastProps={{
+                  classNames: {
+                    closeButton:
+                      "opacity-100 absolute right-4 top-1/2 -translate-y-1/2 !pointer-events-auto",
+                    content: "pr-2",
+                  },
+                  closeIcon: <XIcon className="h-7 w-7" weight="duotone" />,
+                  shouldShowTimeoutProgress: true,
+                }}
+              />
+              {children}
+              <LoginModal isOpen={isLoginModalOpen} onClose={closeLoginModal} />
+            </HeroUIProvider>
+          </IconContext.Provider>
         </NextIntlClientProvider>
       </QueryClientProvider>
     </>

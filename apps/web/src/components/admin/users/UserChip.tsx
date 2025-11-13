@@ -3,7 +3,7 @@
 import { Avatar, Chip } from "@heroui/react";
 import { AdminSearchResultRobloxUser } from "@web/src/types/admin";
 import { motion } from "framer-motion";
-import { User as UserIcon, X } from "lucide-react";
+import { User as UserIcon, X as XIcon } from "@phosphor-icons/react";
 
 interface UserChipProps {
   user: AdminSearchResultRobloxUser;
@@ -66,7 +66,7 @@ export default function UserChip({
               onClick={onRemove}
               type="button"
             >
-              <X size={size === "sm" ? 10 : size === "md" ? 12 : 14} />
+              <XIcon size={size === "sm" ? 10 : size === "md" ? 12 : 14} />
             </button>
           )
         }

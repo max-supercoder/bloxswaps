@@ -1,4 +1,4 @@
-import { Crown, Gift, TrendingUp } from "lucide-react";
+import { CrownIcon, GiftIcon, TrendUpIcon } from "@phosphor-icons/react";
 
 export interface ProgressGoalConfig {
   amount: number;
@@ -33,9 +33,9 @@ export const PROGRESS_GOALS_CONFIG: ProgressGoalConfig[] = [
 ];
 
 export const ICON_MAP = {
-  Gift,
-  TrendingUp,
-  Crown,
+  Gift: GiftIcon,
+  TrendingUp: TrendUpIcon,
+  Crown: CrownIcon,
 };
 
 export const MAX_PROGRESS = 1000; // Maximum for visual progress bar

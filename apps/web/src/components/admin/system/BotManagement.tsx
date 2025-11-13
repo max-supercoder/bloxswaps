@@ -1,6 +1,6 @@
 import { Button, Card } from "@heroui/react";
+import { ArrowsClockwiseIcon } from "@phosphor-icons/react";
 import { motion } from "framer-motion";
-import { RefreshCw } from "lucide-react";
 
 interface BotManagementProps {
   tradingEnabled: boolean;
@@ -78,7 +78,7 @@ export default function BotManagement({
               className="bg-gradient-to-r from-amber-600 to-amber-800 text-white w-full"
               isLoading={isLoading.restartBot}
               radius="sm"
-              startContent={<RefreshCw size={16} />}
+              startContent={<ArrowsClockwiseIcon size={16} />}
               variant="shadow"
               onPress={onRestartBot}
             >

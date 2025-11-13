@@ -1,13 +1,7 @@
+import type { Icon } from "@phosphor-icons/react";
+import { SortAscendingIcon, SortDescendingIcon, SquaresFourIcon } from "@phosphor-icons/react";
 import { InventoryItem } from "@web/src/@types/api.responses";
 import Decimal from "decimal.js";
-import type { LucideIcon } from "lucide-react";
-import {
-  ArrowDownAZ,
-  ArrowDownNarrowWide,
-  ArrowUpAZ,
-  ArrowUpNarrowWide,
-  Boxes,
-} from "lucide-react";
 
 import { MessageKeys, Messages } from "next-intl";
 import { create } from "zustand";
@@ -33,7 +27,7 @@ export type SortOption = {
     | "PAGES.TRADE.SEARCH_CARD.SORT.STOCK_LOW"
   >;
   sortFn: (a: InventoryItem, b: InventoryItem) => number;
-  icon?: LucideIcon;
+  icon?: Icon;
 };
 
 export const createSortOptions = (isBuyingSide = false): SortOption[] =>
@@ -41,7 +35,7 @@ export const createSortOptions = (isBuyingSide = false): SortOption[] =>
     {
       id: "price_high",
       labelKey: "PAGES.TRADE.SEARCH_CARD.SORT.PRICE_HIGH",
-      icon: ArrowUpNarrowWide,
+      icon: SortAscendingIcon,
       sortFn: (a, b) => {
         const priceField = isBuyingSide ? "buyPrice" : "sellPrice";
         const priceA = new Decimal(a.currentPrices ? a.currentPrices[priceField] : 0);
@@ -52,7 +46,7 @@ export const createSortOptions = (isBuyingSide = false): SortOption[] =>
     {
       id: "price_low",
       labelKey: "PAGES.TRADE.SEARCH_CARD.SORT.PRICE_LOW",
-      icon: ArrowDownNarrowWide,
+      icon: SortDescendingIcon,
       sortFn: (a, b) => {
         const priceField = isBuyingSide ? "buyPrice" : "sellPrice";
         const priceA = new Decimal(a.currentPrices ? a.currentPrices[priceField] : 0);
@@ -63,19 +57,19 @@ export const createSortOptions = (isBuyingSide = false): SortOption[] =>
     {
       id: "name_asc",
       labelKey: "PAGES.TRADE.SEARCH_CARD.SORT.NAME_ASC",
-      icon: ArrowDownAZ,
+      icon: SortAscendingIcon,
       sortFn: (a, b) => a.displayName.localeCompare(b.displayName),
     },
     {
       id: "name_desc",
       labelKey: "PAGES.TRADE.SEARCH_CARD.SORT.NAME_DESC",
-      icon: ArrowUpAZ,
+      icon: SortDescendingIcon,
       sortFn: (a, b) => b.displayName.localeCompare(a.displayName),
     },
     {
       id: "stock_high",
       labelKey: "PAGES.TRADE.SEARCH_CARD.SORT.STOCK_HIGH",
-      icon: Boxes,
+      icon: SquaresFourIcon,
       sortFn: (a, b) => {
         const quantityA = typeof a.availableQuantity === "number" ? a.availableQuantity : 0;
         const quantityB = typeof b.availableQuantity === "number" ? b.availableQuantity : 0;
@@ -88,7 +82,7 @@ export const createSortOptions = (isBuyingSide = false): SortOption[] =>
     {
       id: "stock_low",
       labelKey: "PAGES.TRADE.SEARCH_CARD.SORT.STOCK_LOW",
-      icon: Boxes,
+      icon: SquaresFourIcon,
       sortFn: (a, b) => {
         const quantityA = typeof a.availableQuantity === "number" ? a.availableQuantity : 0;
         const quantityB = typeof b.availableQuantity === "number" ? b.availableQuantity : 0;

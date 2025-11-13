@@ -1,4 +1,5 @@
 import { Button, cn, Modal, ModalBody, ModalContent, ModalHeader } from "@heroui/react";
+import { SwapIcon, TrashIcon } from "@phosphor-icons/react";
 import Logo3D from "@web/public/images/tradeArrows.png";
 import AnimatedNumber from "@web/src/components/ui/common/AnimatedNumber";
 import CoinIcon from "@web/src/components/ui/icons/CoinIcon";
@@ -8,11 +9,10 @@ import { MobileCartTab, SelectableItem, useCartStore } from "@web/src/stores/car
 import { useTradeStore } from "@web/src/stores/trade";
 import { getItemCardStylings } from "@web/src/utils/itemStyles";
 import Decimal from "decimal.js";
-import { TrendingUp } from "lucide-react";
 import { useTranslations } from "next-intl";
 import Image from "next/image";
 import { memo, useCallback, useEffect, useMemo, useState } from "react";
-import { FaBoxOpen, FaTrash } from "react-icons/fa";
+import { FaBoxOpen } from "react-icons/fa";
 import { PiHandTapDuotone } from "react-icons/pi";
 
 interface CartModalProps {
@@ -147,6 +147,7 @@ const ItemGrid = memo(function ItemGrid({
                 className={`p-1 rounded-full bg-[#0C0E15] text-gray-400 hover:text-white hover:bg-[#323951] ${
                   hasActiveTrade ? "opacity-50 cursor-not-allowed" : ""
                 }`}
+                type="button"
                 disabled={hasActiveTrade}
                 onClick={(e) => {
                   e.stopPropagation();
@@ -160,6 +161,7 @@ const ItemGrid = memo(function ItemGrid({
                   viewBox="0 0 24 24"
                   xmlns="http://www.w3.org/2000/svg"
                 >
+                  <title>Decrease quantity</title>
                   <path d="M20 12H4" strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} />
                 </svg>
               </button>
@@ -168,6 +170,7 @@ const ItemGrid = memo(function ItemGrid({
                 className={`p-1 rounded-full bg-[#0C0E15] text-gray-400 hover:text-white hover:bg-[#323951] ${
                   hasActiveTrade ? "opacity-50 cursor-not-allowed" : ""
                 }`}
+                type="button"
                 disabled={hasActiveTrade}
                 onClick={(e) => {
                   e.stopPropagation();
@@ -181,6 +184,7 @@ const ItemGrid = memo(function ItemGrid({
                   viewBox="0 0 24 24"
                   xmlns="http://www.w3.org/2000/svg"
                 >
+                  <title>Increase quantity</title>
                   <path
                     d="M12 4v16m8-8H4"
                     strokeLinecap="round"
@@ -194,6 +198,7 @@ const ItemGrid = memo(function ItemGrid({
                 className={`p-1 rounded-full bg-[#0C0E15] text-red-400 hover:text-red-500 hover:bg-[#323951] ${
                   hasActiveTrade ? "opacity-50 cursor-not-allowed" : ""
                 }`}
+                type="button"
                 disabled={hasActiveTrade}
                 onClick={(e) => {
                   e.stopPropagation();
@@ -207,6 +212,7 @@ const ItemGrid = memo(function ItemGrid({
                   viewBox="0 0 24 24"
                   xmlns="http://www.w3.org/2000/svg"
                 >
+                  <title>Remove item</title>
                   <path
                     d="M6 18L18 6M6 6l12 12"
                     strokeLinecap="round"
@@ -507,6 +513,7 @@ const CartModal = function CartModal({
                 className={`flex-1 h-full min-h-7 p-1 rounded relative ${
                   selectedTab === "you-offer" ? "text-white" : "text-[#636F9B]"
                 }`}
+                type="button"
                 onClick={() => handleTabClick("you-offer")}
               >
                 {selectedTab === "you-offer" && (
@@ -520,6 +527,7 @@ const CartModal = function CartModal({
                 className={`flex-1 h-full min-h-7 p-1 rounded relative ${
                   selectedTab === "you-receive" ? "text-white" : "text-[#636F9B]"
                 }`}
+                type="button"
                 onClick={() => handleTabClick("you-receive")}
               >
                 {selectedTab === "you-receive" && (
@@ -531,7 +539,7 @@ const CartModal = function CartModal({
               </button>
             </div>
 
-            <div className="flex-grow overflow-auto p-0">
+            <div className="grow overflow-auto p-0">
               <div className={`h-full ${selectedTab === "you-offer" ? "block" : "hidden"}`}>
                 {selectedSendItems.length > 0 ? (
                   <ItemGrid
@@ -560,8 +568,9 @@ const CartModal = function CartModal({
           <div className="h-px bg-gray-800 my-1" />
 
           {hasItems && (
-            <div
+            <button
               className="w-full h-[60px] px-[15px] py-2.5 bg-grad-1 shadow-custom rounded-md mb-2 justify-between items-center flex cursor-pointer relative overflow-hidden"
+              type="button"
               onClick={() => setShowDetailsModal(true)}
             >
               <div className="flex-col justify-start items-start inline-flex gap-0.5">
@@ -580,7 +589,7 @@ const CartModal = function CartModal({
                 </div>
               </div>
               <Image alt="logo-3d" height={40} src={Logo3D} width={40} />
-            </div>
+            </button>
           )}
 
           {hasItems && (
@@ -613,27 +622,29 @@ const CartModal = function CartModal({
 
           <div className="w-full grid grid-cols-3 gap-1">
             <button
-              className={`w-full py-3 bg-btn-grad saturate-0 flex justify-center items-center gap-2 text-white rounded-md ${
+              className={`w-full py-3 bg-btn-grad saturate-0 flex justify-center items-center gap-1 text-white rounded-md ${
                 hasActiveTrade ? "opacity-50 cursor-not-allowed" : ""
               }`}
+              type="button"
               onClick={clearSelectedItems}
             >
-              <FaTrash className="text-md" />
+              <TrashIcon size={18} weight="duotone" />
               {t("PAGES.TRADE.COMMON.CLEAR_CART")}
             </button>
             <button
               className={cn(
-                `w-full py-3 bg-btn-grad flex justify-center items-center gap-2 text-white col-span-2 rounded-md`,
+                `w-full py-3 bg-btn-grad flex justify-center items-center gap-1 text-white col-span-2 rounded-md`,
                 isAuthenticated ? "bg-btn-grad" : "bg-gray-500",
                 isDisabled && "opacity-50 cursor-not-allowed",
               )}
               disabled={isDisabled}
+              type="button"
               onClick={() => {
                 onClose();
                 onStartTrade();
               }}
             >
-              <TrendingUp className="text-sm" />
+              <SwapIcon size={18} weight="duotone" />
               {t("COMMON.START_TRADE")}
             </button>
           </div>

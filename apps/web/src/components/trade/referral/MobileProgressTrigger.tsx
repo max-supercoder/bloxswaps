@@ -1,8 +1,8 @@
 "use client";
 
 import { Progress } from "@heroui/react";
+import { CrownIcon } from "@phosphor-icons/react";
 import { motion } from "framer-motion";
-import { Crown } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useRef, useState } from "react";
 import { MOBILE_TRIGGER_CONFIG } from "./constants/progress.constants";
@@ -126,7 +126,7 @@ export const MobileProgressTrigger: React.FC<MobileProgressTriggerProps> = ({
           {/* Left Side - Crown Icon */}
           <div className="absolute left-2 top-0 bottom-0 flex items-center justify-center">
             <div className="relative">
-              <Crown
+              <CrownIcon
                 className={`w-4 h-4 transition-all duration-300 ${
                   hasActiveProgress ? "text-yellow-300 drop-shadow-sm" : "text-yellow-500/60"
                 }`}
@@ -137,7 +137,7 @@ export const MobileProgressTrigger: React.FC<MobileProgressTriggerProps> = ({
                   className="absolute inset-0"
                   transition={{ duration: 2, repeat: Infinity }}
                 >
-                  <Crown className="w-4 h-4 text-yellow-200/50" />
+                  <CrownIcon className="w-4 h-4 text-yellow-200/50" />
                 </motion.div>
               )}
             </div>
@@ -177,7 +177,7 @@ export const MobileProgressTrigger: React.FC<MobileProgressTriggerProps> = ({
               className="absolute -top-1.5 -right-1.5 w-5 h-5 bg-gradient-to-br from-green-500 to-emerald-600 rounded-full flex items-center justify-center border-2 border-[#1A1D26] shadow-lg"
               transition={{ duration: 2, repeat: Infinity }}
             >
-              <Crown className="w-2.5 h-2.5 text-white" />
+              <CrownIcon className="w-2.5 h-2.5 text-white" />
             </motion.div>
           )}
 

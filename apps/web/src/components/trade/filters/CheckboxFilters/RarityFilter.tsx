@@ -2,6 +2,7 @@ import { Accordion, AccordionItem, CheckboxGroup } from "@heroui/react";
 import { useProductFiltersStore } from "@web/src/stores/productFilters";
 import { useProductsStore } from "@web/src/stores/products";
 import { ItemRarity } from "@web/src/utils/constants";
+import { useTranslations } from "next-intl";
 import { useCallback, useEffect, useRef, useState } from "react";
 import CheckboxFilterItem from "./CheckboxFilterItem";
 
@@ -10,6 +11,7 @@ interface RarityFiltersProps {
 }
 
 export default function RarityFilter({ isRight = false }: RarityFiltersProps) {
+  const t = useTranslations("PAGES.VALUE_SHEET.FILTERS");
   const rarityFilters = useProductFiltersStore((state) =>
     isRight ? state.filters.receive.rarity : state.filters.send.rarity,
   );
@@ -120,11 +122,11 @@ export default function RarityFilter({ isRight = false }: RarityFiltersProps) {
   ];
 
   return (
-    <Accordion className="!px-0 bg-transparent" defaultExpandedKeys={["1"]}>
+    <Accordion className="px-0! bg-transparent" defaultExpandedKeys={["1"]}>
       <AccordionItem
         key="1"
         aria-label="Rarity"
-        className="mt-5 rounded-lg !shadow-none"
+        className="mt-5 rounded-lg shadow-none!"
         classNames={{
           heading: "font-semibold text-xs leading-4",
           trigger: "!py-0 pb-2 justify-between data-[focus-visible=true]:outline-none",
@@ -133,7 +135,7 @@ export default function RarityFilter({ isRight = false }: RarityFiltersProps) {
           title: "text-white text-[14px] font-semibold ",
           base: "p-2.5 mt-5 w-full !bg-dark-blue-two !shadow-custom-light rounded-md",
         }}
-        title="Rarity:"
+        title={t("RARITY")}
       >
         <div className="mt-2.5 w-full">
           <CheckboxGroup

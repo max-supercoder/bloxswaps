@@ -7,7 +7,7 @@ import { InventoryViewMode } from "@web/src/hooks/useSendInventorySync";
 import { useInventoryStore } from "@web/src/stores/inventory";
 import { useTradeStore } from "@web/src/stores/trade";
 import { Decimal } from "decimal.js";
-import { AlertOctagonIcon } from "lucide-react";
+import { WarningOctagon as WarningOctagonIcon } from "@phosphor-icons/react";
 import { useTranslations } from "next-intl";
 import React, { memo, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { VirtuosoGrid } from "react-virtuoso";
@@ -253,7 +253,7 @@ function TradeGrid(props: TradeGridProps): React.ReactNode {
       {data.length === 0 && (
         <div className="h-full w-full flex flex-col items-center justify-center bg-dark-blue-two/30 rounded-md">
           <div className="p-6 text-center flex flex-col items-center justify-center">
-            <AlertOctagonIcon className="h-10 w-10 text-yellow-500 mb-2" />
+            <WarningOctagonIcon className="h-10 w-10 text-yellow-500 mb-2" />
             <h3 className="text-lg font-semibold text-white/90 mb-2">
               {t("PAGES.TRADE.TRADE_GRID.NO_ITEMS_FOUND")}
             </h3>

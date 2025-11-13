@@ -1,9 +1,9 @@
 "use client";
 
 import { Autocomplete, AutocompleteItem, Avatar, Card, CardBody } from "@heroui/react";
+import { MagnifyingGlassIcon } from "@phosphor-icons/react";
 import { AdminSearchResultRobloxUser } from "@web/src/types/admin";
 import { motion } from "framer-motion";
-import { Search } from "lucide-react";
 import { useState } from "react";
 import { useDebouncedCallback } from "use-debounce";
 import { ADMIN_ANIMATION_VARIANTS } from "../constants";
@@ -75,12 +75,12 @@ export default function UserSearch({ selectedUser, onUserSelect, onUserRemove }:
       variants={ADMIN_ANIMATION_VARIANTS.containerWithDelay}
     >
       {/* Search Interface */}
-      <Card className="bg-gradient-to-br from-[#0A0A0B] to-[#1A1A1D]/20 border border-[#1A1A1D]/50 shadow-2xl shadow-black/25">
+      <Card className="bg-linear-to-br from-[#0A0A0B] to-[#1A1A1D]/20 border border-[#1A1A1D]/50 shadow-2xl shadow-black/25">
         <CardBody className="p-6">
           <div className="mb-6">
             <div className="flex items-center gap-3 mb-4">
-              <div className="p-2 bg-gradient-to-r from-[#EA384D]/20 to-[#D31027]/20 rounded-lg">
-                <Search className="text-[#EA384D] text-xl" />
+              <div className="p-2 bg-linear-to-r from-[#EA384D]/20 to-[#D31027]/20 rounded-lg">
+                <MagnifyingGlassIcon className="text-[#EA384D] text-xl" />
               </div>
               <div>
                 <h3 className="text-white text-lg font-bold">User Search</h3>
@@ -116,7 +116,7 @@ export default function UserSearch({ selectedUser, onUserSelect, onUserRemove }:
                 isLoading={isSearching}
                 items={searchResults}
                 placeholder="Start searching for a user..."
-                startContent={<Search className="text-[#EA384D] text-xl" />}
+                startContent={<MagnifyingGlassIcon className="text-[#EA384D] text-xl" />}
                 onInputChange={performRobloxSearch}
                 onSelectionChange={(key) => {
                   if (key) {

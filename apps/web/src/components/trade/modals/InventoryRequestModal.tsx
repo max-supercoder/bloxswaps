@@ -8,9 +8,9 @@ import {
   ModalFooter,
   ModalHeader,
 } from "@heroui/react";
+import { ArrowSquareOutIcon, ArrowsClockwiseIcon } from "@phosphor-icons/react";
 import { useIsMobile } from "@web/src/hooks/useDeviceType";
 import { motion } from "framer-motion";
-import { ExternalLink, RefreshCw } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useCallback, useMemo } from "react";
 import { SiRoblox } from "react-icons/si";
@@ -131,7 +131,7 @@ export default function InventoryRequestModal({
                       size="sm"
                       onPress={handleViewBotProfile}
                     >
-                      <ExternalLink size={16} />
+                      <ArrowSquareOutIcon size={16} />
                     </Button>
                   )}
                 </button>
@@ -140,7 +140,7 @@ export default function InventoryRequestModal({
                 </p>
                 <Button
                   className="bg-btn-grad border-roblox border-1 text-white font-semibold"
-                  endContent={<ExternalLink size={16} />}
+                  endContent={<ArrowSquareOutIcon size={16} />}
                   onPress={handleJoinLobby}
                 >
                   {t("PAGES.TRADE.INVENTORY_REQUEST.STEP_1.TRADING_BOT_LINK")}
@@ -159,7 +159,7 @@ export default function InventoryRequestModal({
                 </p>
                 <Button
                   className="bg-btn-grad border-roblox border-1 text-white font-semibold"
-                  endContent={<RefreshCw size={16} />}
+                  endContent={<ArrowsClockwiseIcon size={16} />}
                   onPress={handleRefreshPage}
                 >
                   {t("PAGES.TRADE.INVENTORY_REQUEST.STEP_2.REFRESH_INVENTORY")}

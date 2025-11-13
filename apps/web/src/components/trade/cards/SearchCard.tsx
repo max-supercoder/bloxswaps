@@ -7,21 +7,21 @@ import {
   Input,
   useDisclosure,
 } from "@heroui/react";
+import {
+  ArrowsClockwiseIcon,
+  CaretDownIcon,
+  EyeIcon,
+  FunnelIcon,
+  MagnifyingGlassIcon,
+  SortAscendingIcon,
+  XIcon,
+} from "@phosphor-icons/react";
 import MobileFilter from "@web/src/components/trade/modals/MobileFilter";
 import SortModal from "@web/src/components/trade/modals/SortModal";
 import { InventoryViewMode, useSendInventorySync } from "@web/src/hooks/useSendInventorySync";
 import { useInventoryStore } from "@web/src/stores/inventory";
 import { SORT_OPTIONS, SortOption, useProductFiltersStore } from "@web/src/stores/productFilters";
 import { motion } from "framer-motion";
-import {
-  ArrowUpNarrowWideIcon,
-  ChevronDown,
-  EyeIcon,
-  Filter,
-  RefreshCcwIcon,
-  Search,
-  X,
-} from "lucide-react";
 import { useTranslations } from "next-intl";
 import { ChangeEvent, memo, useCallback, useEffect, useMemo, useRef } from "react";
 import SearchModal from "../modals/SearchModal";
@@ -56,14 +56,14 @@ const SearchInput = ({ searchText, handleSearchChange }: SearchInputProps) => {
       endContent={
         searchText && (
           <Button isIconOnly onPress={() => handleSearchChange("")}>
-            <X height={15} width={15} />
+            <XIcon height={15} width={15} />
           </Button>
         )
       }
       placeholder={t("PAGES.TRADE.SEARCH_CARD.PLACEHOLDER")}
       startContent={
         <div className="h-7 w-7 ml-1 flex items-center justify-center">
-          <Search height={15} width={15} />
+          <MagnifyingGlassIcon height={15} width={15} />
         </div>
       }
       value={searchText}
@@ -123,7 +123,7 @@ function SearchCard({ isRight, tabs, activeTab, onTabChange }: Props) {
     isRight ? state.filters.receive.sortBy : state.filters.send.sortBy,
   );
   // Get the selected icon using PascalCase for JSX
-  const SelectedIcon = sortBy.icon ?? ArrowUpNarrowWideIcon;
+  const SelectedIcon = sortBy.icon ?? SortAscendingIcon;
 
   // We don't need to subscribe to filters anymore since we use getState()
   const { setFilters } = useProductFiltersStore();
@@ -272,12 +272,12 @@ function SearchCard({ isRight, tabs, activeTab, onTabChange }: Props) {
             className="min-w-[37px] h-full p-0 rounded-md justify-center items-center flex"
             onPress={handleResetSide}
           >
-            <RefreshCcwIcon className="h-4 w-4" />
+            <ArrowsClockwiseIcon className="h-4 w-4" />
           </Button>
           <Button
             aria-label="sort"
             className="max-w-48 min-w-[36px] h-full w-28 px-1 rounded-none flex justify-between items-center gap-2 shrink-0"
-            endContent={<ChevronDown className="block" size={15} />}
+            endContent={<CaretDownIcon className="block" size={15} />}
             startContent={<SelectedIcon size={15} />}
             onPress={onOpenSort}
           >
@@ -311,7 +311,7 @@ function SearchCard({ isRight, tabs, activeTab, onTabChange }: Props) {
                     <Button className="max-w-48 min-w-[36px] min-[1476px]:min-w-[140px] h-full w-fit p-2 bg-gray-900 rounded-none items-center gap-2">
                       <EyeIcon className="" size={15} />
                       <p>{tabs[activeTab]}</p>
-                      <ChevronDown className="block" size={15} />
+                      <CaretDownIcon className="block" size={15} />
                     </Button>
                   </DropdownTrigger>
                   <DropdownMenu
@@ -340,7 +340,7 @@ function SearchCard({ isRight, tabs, activeTab, onTabChange }: Props) {
               >
                 <EyeIcon size={15} />
                 <p className="xs:block hidden">{tabs[activeTab]}</p>
-                <ChevronDown className="xs:block hidden" size={15} />
+                <CaretDownIcon className="xs:block hidden" size={15} />
               </Button>
             </>
           )}
@@ -360,7 +360,7 @@ function SearchCard({ isRight, tabs, activeTab, onTabChange }: Props) {
                 aria-label="sort"
                 className="max-w-48 min-w-[36px] min-[1476px]:min-w-[140px] h-full w-fit p-2 bg-gray-900 rounded-none items-center gap-2"
                 endContent={
-                  <ChevronDown className="min-[1476px]:block hidden" height={15} width={15} />
+                  <CaretDownIcon className="min-[1476px]:block hidden" height={15} width={15} />
                 }
                 startContent={<SelectedIcon size={15} />}
               >
@@ -378,7 +378,7 @@ function SearchCard({ isRight, tabs, activeTab, onTabChange }: Props) {
             >
               {SORT_OPTIONS.map((option) => {
                 // Get icon for item using PascalCase
-                const ItemIcon = option.icon ?? ArrowUpNarrowWideIcon;
+                const ItemIcon = option.icon ?? SortAscendingIcon;
                 const label = t(option.labelKey);
                 return (
                   <DropdownItem
@@ -404,7 +404,7 @@ function SearchCard({ isRight, tabs, activeTab, onTabChange }: Props) {
             className="min-[912px]:flex hidden bg-gray-900 rounded-l-none rounded-r-md"
             onPress={handleResetSide}
           >
-            <RefreshCcwIcon className="h-4 w-4" />
+            <ArrowsClockwiseIcon className="h-4 w-4" />
           </Button>
         </motion.div>
         {/* Mobile Filter Button - Hidden on Desktop */}
@@ -415,7 +415,7 @@ function SearchCard({ isRight, tabs, activeTab, onTabChange }: Props) {
             className="md:hidden h-full items-center justify-start px-3 gap-2"
             onPress={onOpenFilter}
           >
-            <Filter size={15} />
+            <FunnelIcon size={15} />
           </Button>
 
           {/* Mobile Search Button - Hidden on Desktop */}
@@ -425,7 +425,7 @@ function SearchCard({ isRight, tabs, activeTab, onTabChange }: Props) {
             className="md:hidden h-full items-center justify-start px-3 gap-2"
             onPress={onOpenSearchModal}
           >
-            <Search size={15} />
+            <MagnifyingGlassIcon size={15} />
           </Button>
         </div>
       </div>

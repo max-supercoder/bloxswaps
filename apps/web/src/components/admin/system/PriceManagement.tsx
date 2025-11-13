@@ -2,7 +2,7 @@
 
 import { Button, Card } from "@heroui/react";
 import { motion } from "framer-motion";
-import { RefreshCcw, Sparkles } from "lucide-react";
+import { ArrowCounterClockwiseIcon, SparkleIcon } from "@phosphor-icons/react";
 
 interface PriceManagementProps {
   isLoading: boolean;
@@ -21,7 +21,7 @@ export default function PriceManagement({ isLoading, onRescrapePrices }: PriceMa
         <div className="flex flex-col gap-6">
           <div className="flex items-center gap-3">
             <div className="p-2 bg-gradient-to-r from-[#EA384D]/20 to-[#D31027]/20 rounded-lg">
-              <Sparkles className="text-[#EA384D]" size={20} />
+              <SparkleIcon className="text-[#EA384D]" size={20} />
             </div>
             <div>
               <h3 className="text-white text-lg font-semibold">Price Management</h3>
@@ -43,7 +43,7 @@ export default function PriceManagement({ isLoading, onRescrapePrices }: PriceMa
             className="bg-gradient-to-r from-accent to-red-600 h-11 text-white font-medium border border-accent/30 shadow-lg hover:shadow-accent/30 transition-all"
             isLoading={isLoading}
             radius="sm"
-            startContent={!isLoading && <RefreshCcw size={18} />}
+            startContent={!isLoading && <ArrowCounterClockwiseIcon size={18} />}
             onPress={onRescrapePrices}
           >
             {!isLoading && "Rescrape Prices"}

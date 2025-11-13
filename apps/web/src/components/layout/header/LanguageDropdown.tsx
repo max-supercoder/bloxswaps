@@ -10,7 +10,7 @@ import flags, { DEFAULT_FLAG } from "@web/src/constants/flags";
 import { permanentRedirect, usePathname } from "@web/src/i18n/navigation";
 import { Locale } from "@web/src/i18n/request";
 import { useLocaleStore } from "@web/src/stores/locale";
-import { ChevronDown } from "lucide-react";
+import { CaretDown as CaretDownIcon } from "@phosphor-icons/react";
 import { useLocale, useTranslations } from "next-intl";
 import Image from "next/image";
 import { useEffect, useMemo, useState } from "react";
@@ -96,7 +96,7 @@ export default function LanguageDropdown() {
         <span className="text-white text-sm font-semibold ">
           {currentFlag.name.substring(0, 3).toUpperCase()}
         </span>
-        <ChevronDown className="h-3 w-3" />
+        <CaretDownIcon className="h-3 w-3" />
       </Button>
     );
   };

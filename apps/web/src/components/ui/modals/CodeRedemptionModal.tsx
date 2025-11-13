@@ -1,8 +1,8 @@
 import { Button, Input, Modal, ModalBody, ModalContent } from "@heroui/react";
+import { SparkleIcon } from "@phosphor-icons/react";
 import Batwing from "@web/public/images/batwing.png";
 import Corrupt from "@web/public/images/knife.png";
 import AnimatedImage from "@web/src/components/ui/common/AnimatedImage";
-import { Sparkles } from "lucide-react";
 import { useTranslations } from "next-intl";
 
 interface CodeRedemptionModalProps {
@@ -51,7 +51,7 @@ export default function CodeRedemptionModal({
           />
           <div className="w-full flex flex-col items-center justify-start gap-4">
             <h1 className="bg-btn-grad bg-clip-text text-transparent text-3xl font-bold uppercase inline-flex items-center justify-center">
-              <Sparkles className="mr-1 h-5 w-5 text-[#EA384D]" />
+              <SparkleIcon className="mr-1 h-5 w-5 text-[#EA384D]" />
               {t("TITLE")}
             </h1>
             <p className="text-gray-400 text-sm font-medium text-center">{t("DESCRIPTION")}</p>

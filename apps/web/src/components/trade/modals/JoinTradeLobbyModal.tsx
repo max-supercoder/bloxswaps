@@ -8,13 +8,13 @@ import {
   PopoverContent,
   PopoverTrigger,
 } from "@heroui/react";
+import { ArrowRightIcon, LinkSimpleIcon, UserPlusIcon } from "@phosphor-icons/react";
 import ModalContainer from "@web/src/components/ui/modals/ModalContainer";
 import { useIsMobile } from "@web/src/hooks/useDeviceType";
 import { useCancelTrade } from "@web/src/hooks/useTrade";
 import { useProductsStore } from "@web/src/stores/products";
 import { useTradeStore } from "@web/src/stores/trade";
 import { getItemCardStylings } from "@web/src/utils/itemStyles";
-import { ArrowRight, Link2Icon, UserPlus } from "lucide-react";
 import { useTranslations } from "next-intl";
 import Image from "next/image";
 import { memo, useCallback, useEffect, useMemo, useRef, useState } from "react";
@@ -294,7 +294,7 @@ const ChooseLobby = ({ onClose }: { onClose: () => void }) => {
                   }}
                 >
                   <span className={cn("text-white", "flex items-center gap-2 text-[13px]")}>
-                    <Link2Icon className="text-current" size={16} />
+                    <LinkSimpleIcon className="text-current" size={16} />
                     <span>Join Lobby</span>
                   </span>
                 </Button>
@@ -319,7 +319,7 @@ const ChooseLobby = ({ onClose }: { onClose: () => void }) => {
                       "flex items-center gap-2 text-[13px]",
                     )}
                   >
-                    <UserPlus className="text-current" size={16} />
+                    <UserPlusIcon className="text-current" size={16} />
                     <span>Add Bot</span>
                   </span>
                 </Button>
@@ -657,7 +657,7 @@ const JoinTradeLobbyModal = function JoinTradeLobbyModal({
             disabled={isTradeActive}
             onPress={handleClose}
           >
-            <ArrowRight color="#ffffff" height={22} width={22} />
+            <ArrowRightIcon color="#ffffff" height={22} width={22} />
           </Button>
         </div>
         <div className="flex-1 w-full overflow-y-scroll max-h-[calc(100dvh-20rem)]">

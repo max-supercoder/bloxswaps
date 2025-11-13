@@ -3,7 +3,7 @@ import Logo3D from "@web/public/images/tradeArrows.png";
 import CoinIcon from "@web/src/components/ui/icons/CoinIcon";
 import { useTradeCalculations } from "@web/src/hooks/useTradeCalculations";
 import Decimal from "decimal.js";
-import { HelpCircle } from "lucide-react";
+import { Question as QuestionIcon } from "@phosphor-icons/react";
 import { useTranslations } from "next-intl";
 import Image from "next/image";
 import { useMemo } from "react";
@@ -147,7 +147,7 @@ export default function MidTradeCalculation() {
           </div>
           <div className="justify-center items-center gap-1.5 inline-flex">
             <p className="text-white text-xs leading-3 font-medium ">{labelText}</p>
-            <HelpCircle height={12.6} width={12.6} />
+            <QuestionIcon height={12.6} width={12.6} />
           </div>
         </div>
         <Image alt="logo-3d" height={40} src={Logo3D} width={40} />

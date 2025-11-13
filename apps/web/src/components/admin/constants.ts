@@ -1,4 +1,4 @@
-﻿import { BarChart2, Settings, User } from "lucide-react";
+﻿import { ChartBarIcon, GearIcon, UserIcon } from "@phosphor-icons/react";
 import { createElement } from "react";
 import { MainTab, NavigationItem, SystemTab, TabItem, TradeTab, UserTab } from "./types";
 
@@ -7,18 +7,18 @@ export const MAIN_NAVIGATION_ITEMS: NavigationItem[] = [
   {
     key: MainTab.TRADES,
     label: "Trades",
-    icon: createElement(BarChart2, { size: 20 }),
+    icon: createElement(ChartBarIcon, { size: 20 }),
     disabled: true,
   },
   {
     key: MainTab.USERS,
     label: "Users",
-    icon: createElement(User, { size: 20 }),
+    icon: createElement(UserIcon, { size: 20 }),
   },
   {
     key: MainTab.SYSTEM,
     label: "System",
-    icon: createElement(Settings, { size: 20 }),
+    icon: createElement(GearIcon, { size: 20 }),
   },
 ];
 

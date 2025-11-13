@@ -1,4 +1,5 @@
 import { Button } from "@heroui/react";
+import { MinusIcon, PlusIcon, WarningOctagonIcon } from "@phosphor-icons/react";
 import fallbackImage from "@web/public/images/fallbackItemImage.png";
 import { InventoryItem } from "@web/src/@types/api.responses";
 import CoinIcon from "@web/src/components/ui/icons/CoinIcon";
@@ -6,7 +7,6 @@ import { abbreviatePrice } from "@web/src/lib/utils";
 import { useCartStore } from "@web/src/stores/cart";
 import { useTradeStore } from "@web/src/stores/trade";
 import Decimal from "decimal.js";
-import { AlertOctagonIcon, MinusIcon, PlusIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
 import Image from "next/image";
 import { memo, useCallback, useMemo } from "react";
@@ -43,7 +43,7 @@ function GridOverstockOverlay() {
   return (
     <div className="absolute inset-0 bg-black/60 flex items-center justify-center">
       <div className="flex flex-col items-center justify-center">
-        <AlertOctagonIcon className="h-5 w-5 text-yellow-500 mb-1" />
+        <WarningOctagonIcon className="h-5 w-5 text-yellow-500 mb-1" />
         <div className="bg-zinc-800/80 px-2 py-1 border-x-2 border-yellow-500/80 text-center">
           <span className="text-xs text-white/90 font-medium tracking-wider uppercase">
             {t("PAGES.TRADE.COMMON.OVERSTOCK")}
@@ -66,7 +66,7 @@ function GridQuantityControls({
   disabled?: boolean;
 }) {
   return (
-    <div className="bg-gradient-to-r from-[#191D29] to-[#323A51] rounded-sm w-[90%] flex items-center h-6 outline outline-offset-[0px] outline-[1px] outline-[#323A51]">
+    <div className="bg-linear-to-r from-[#191D29] to-[#323A51] rounded-sm w-[90%] flex items-center h-6 outline outline-offset-0 outline-[#323A51]">
       <Button
         isIconOnly
         className="h-full w-6 rounded-l-sm rounded-r-none flex items-center justify-center min-w-0 p-0"
@@ -74,9 +74,9 @@ function GridQuantityControls({
         variant="light"
         onPress={onDecrease}
       >
-        <MinusIcon className="h-3 w-3" />
+        <MinusIcon className="h-3 w-3" weight="bold" />
       </Button>
-      <p className="flex-1 flex items-center justify-center text-white text-xs font-medium bg-gradient-to-r from-white to-gray-400 text-transparent bg-clip-text z-10 min-w-0">
+      <p className="flex-1 flex items-center justify-center text-white text-xs font-medium bg-linear-to-r from-white to-gray-400 bg-clip-text z-10 min-w-0">
         {quantity}
       </p>
       <Button
@@ -86,7 +86,7 @@ function GridQuantityControls({
         variant="light"
         onPress={onIncrease}
       >
-        <PlusIcon className="h-3 w-3" />
+        <PlusIcon className="h-3 w-3" weight="bold" />
       </Button>
     </div>
   );

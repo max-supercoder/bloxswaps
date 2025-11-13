@@ -10,11 +10,19 @@ import {
   ModalFooter,
   ModalHeader,
 } from "@heroui/react";
+import {
+  ArrowRightIcon,
+  ArrowsClockwiseIcon,
+  ArrowSquareOutIcon,
+  CopyIcon,
+  SignOutIcon,
+  UserIcon,
+  XIcon,
+} from "@phosphor-icons/react";
 import { useIsMobile } from "@web/src/hooks/useDeviceType";
 import { useRouter } from "@web/src/i18n/navigation";
 import { useAuthStore } from "@web/src/stores/auth";
 import { motion } from "framer-motion";
-import { ArrowRight, Copy, ExternalLink, LogOut, RefreshCw, User, X } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
@@ -285,7 +293,7 @@ export default function LoginModal({ isOpen, onClose }: LoginModalProps) {
             variant="light"
             onPress={resetAndClose}
           >
-            <X size={18} />
+            <XIcon size={18} />
           </Button>
         </ModalHeader>
 
@@ -374,7 +382,7 @@ export default function LoginModal({ isOpen, onClose }: LoginModalProps) {
                   {/* View profile button */}
                   <Button
                     className="mt-2 bg-transparent border border-slate-700 text-slate-300 hover:bg-slate-800/50"
-                    endContent={<User size={14} />}
+                    endContent={<UserIcon size={14} />}
                     onPress={openRobloxProfile}
                   >
                     <span>{t("VIEW_ROBLOX_PROFILE")}</span>
@@ -454,7 +462,7 @@ export default function LoginModal({ isOpen, onClose }: LoginModalProps) {
                         <ImCheckmark size={14} />
                       </span>
                     ) : (
-                      <Copy size={14} />
+                      <CopyIcon size={14} />
                     )}
                   </Button>
                 </div>
@@ -468,7 +476,7 @@ export default function LoginModal({ isOpen, onClose }: LoginModalProps) {
                   >
                     {!refreshingPassphrase && (
                       <>
-                        <RefreshCw size={14} />
+                        <ArrowsClockwiseIcon size={14} />
                         <span>{t("GET_NEW_PASSPHRASE")}</span>
                       </>
                     )}
@@ -497,7 +505,7 @@ export default function LoginModal({ isOpen, onClose }: LoginModalProps) {
 
                 <Button
                   className="mt-2 bg-transparent border border-slate-700 text-slate-300 hover:bg-slate-800/50"
-                  endContent={<ExternalLink size={14} />}
+                  endContent={<ArrowSquareOutIcon size={14} />}
                   onPress={openRobloxProfile}
                 >
                   <span>{t("OPEN_ROBLOX_PROFILE")}</span>
@@ -525,7 +533,7 @@ export default function LoginModal({ isOpen, onClose }: LoginModalProps) {
             <Button
               fullWidth
               className="bg-btn-grad border-[#fa4257] border-1 text-white font-semibold"
-              endContent={<ArrowRight size={16} />}
+              endContent={<ArrowRightIcon size={16} />}
               isLoading={isLoading || fetchingIdentity}
               onPress={handleUsernameSubmit}
             >
@@ -545,7 +553,7 @@ export default function LoginModal({ isOpen, onClose }: LoginModalProps) {
               </Button>
               <Button
                 className="text-slate-300"
-                endContent={<LogOut size={14} />}
+                endContent={<SignOutIcon size={14} />}
                 variant="light"
                 onPress={() => {
                   setStep("username");
