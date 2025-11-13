@@ -1,6 +1,7 @@
 import { env } from "@web/env.mjs";
 import { InventoryItem } from "@web/src/@types/api.responses";
 import Client from "@web/src/app/[locale]/values/client";
+import { JsonLd } from "@web/src/components/Jsonld";
 import { getSiteItemsCached } from "@web/src/lib/api/inventory";
 import generateSEO from "@web/src/utils/seo";
 import { getTranslations } from "next-intl/server";
@@ -57,10 +58,7 @@ export default async function ValueSheetPage() {
 
   return (
     <>
-      <script
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
-        type="application/ld+json"
-      />
+      <JsonLd data={jsonLd} />
 
       <Client items={items} />
     </>

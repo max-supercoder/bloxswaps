@@ -1,4 +1,5 @@
 import env from "@web/env.mjs";
+import { JsonLd } from "@web/src/components/Jsonld";
 import { routing } from "@web/src/i18n/routing";
 import { getContentfulClient } from "@web/src/lib/contentful/contentfulClient";
 import { BreadcrumbItem } from "@web/src/types/breadcrumbs";
@@ -164,10 +165,7 @@ export default async function BlogIndexPage({ params }: BlogIndexPageProps) {
 
   return (
     <>
-      <script
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
-        type="application/ld+json"
-      />
+      <JsonLd data={jsonLd} />
       <div className="min-h-screen bg-dark -mt-16 py-24">
         <div className="container mx-auto px-4 sm:px-6">
           {/* Header section with enhanced visuals */}
@@ -250,6 +248,7 @@ export default async function BlogIndexPage({ params }: BlogIndexPageProps) {
                                 stroke="currentColor"
                                 viewBox="0 0 24 24"
                               >
+                                <title>Publication date</title>
                                 <path
                                   d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"
                                   strokeLinecap="round"
@@ -316,6 +315,7 @@ export default async function BlogIndexPage({ params }: BlogIndexPageProps) {
                                 stroke="currentColor"
                                 viewBox="0 0 24 24"
                               >
+                                <title>Read article arrow</title>
                                 <path
                                   d="M14 5l7 7m0 0l-7 7m7-7H3"
                                   strokeLinecap="round"

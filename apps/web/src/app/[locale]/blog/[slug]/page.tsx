@@ -8,6 +8,7 @@ import { BLOCKS } from "@contentful/rich-text-types";
 import { Href } from "@web/data/Navigation";
 import env from "@web/env.mjs";
 import { Breadcrumbs } from "@web/src/components/Breadcrumbs";
+import { JsonLd } from "@web/src/components/Jsonld";
 import { redirect } from "@web/src/i18n/navigation";
 import { Locale } from "@web/src/i18n/request";
 import { BreadcrumbItem } from "@web/src/types/breadcrumbs";
@@ -191,12 +192,12 @@ function extractHeadings(richTextJson: any) {
 
     // Process child nodes
     if (node.content && Array.isArray(node.content)) {
-      node.content.forEach((childNode: any) => processNode(childNode, level + 1));
+      node.content.forEach((childNode: any) => void processNode(childNode, level + 1));
     }
   };
 
   // Process all top-level nodes
-  richTextJson.content.forEach((node: any) => processNode(node));
+  richTextJson.content.forEach((node: any) => void processNode(node));
 
   return headings;
 }
@@ -427,10 +428,7 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
 
         <article className="relative z-10 max-w-full lg:max-w-6xl mx-auto px-4">
           {/* Structured Data */}
-          <script
-            dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
-            type="application/ld+json"
-          />
+          <JsonLd data={jsonLd} />
 
           <Breadcrumbs items={breadcrumbItemsForVisual} locale={locale} renderSchema={false} />
 
@@ -445,6 +443,7 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
               viewBox="0 0 24 24"
               xmlns="http://www.w3.org/2000/svg"
             >
+              <title>Back to blogs arrow</title>
               <path
                 d="M10 19l-7-7m0 0l7-7m-7 7h18"
                 strokeLinecap="round"
@@ -504,6 +503,7 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
                       viewBox="0 0 24 24"
                       xmlns="http://www.w3.org/2000/svg"
                     >
+                      <title>Publication date</title>
                       <path
                         d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"
                         strokeLinecap="round"
@@ -642,6 +642,7 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
                               viewBox="0 0 24 24"
                               xmlns="http://www.w3.org/2000/svg"
                             >
+                              <title>Read article arrow</title>
                               <path
                                 d="M14 5l7 7m0 0l-7 7m7-7H3"
                                 strokeLinecap="round"

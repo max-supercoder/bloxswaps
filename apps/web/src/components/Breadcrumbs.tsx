@@ -1,6 +1,7 @@
 import { Link } from "@web/src/i18n/navigation";
 import { BreadcrumbItemSchema, generateBreadcrumbListSchema } from "@web/src/utils/seo";
 import { Locale } from "../i18n/request";
+import { JsonLd } from "./Jsonld";
 
 interface BreadcrumbsProps {
   items: BreadcrumbItemSchema[];
@@ -14,12 +15,7 @@ export function Breadcrumbs({ items, locale, renderSchema = true }: BreadcrumbsP
 
   return (
     <>
-      {renderSchema && (
-        <script
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
-          type="application/ld+json"
-        />
-      )}
+      {renderSchema && <JsonLd data={jsonLd} />}
       <nav aria-label="Breadcrumb" className="mb-2 sm:mb-3">
         <ol className="flex flex-wrap items-center space-x-2 text-sm">
           {items.map((item, index) => (
@@ -31,6 +27,7 @@ export function Breadcrumbs({ items, locale, renderSchema = true }: BreadcrumbsP
                   stroke="currentColor"
                   viewBox="0 0 24 24"
                 >
+                  <title>Breadcrumb separator</title>
                   <path
                     d="M9 5l7 7-7 7"
                     strokeLinecap="round"
