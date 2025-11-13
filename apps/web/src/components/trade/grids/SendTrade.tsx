@@ -76,7 +76,8 @@ const TradeGridBackgroundSkeleton = React.memo(function TradeGridBackgroundSkele
         )}
       >
         {Array.from({ length: gridConfig.itemCount }).map((_, index) => (
-          <TradeGridSkeletonItem key={index} />
+          // biome-ignore lint/suspicious/noArrayIndexKey: <it's ok here cuz it's just skeletons>
+          <TradeGridSkeletonItem key={`trade-item-skeleton-loading-${index}`} />
         ))}
       </div>
     </div>
@@ -91,7 +92,7 @@ const LoginButton = React.memo(function LoginButton() {
   return (
     <Button
       aria-label="sign in via roblox"
-      className="w-full max-w-md py-[16px] bg-btn-grad border-[#fa4257] border-1 rounded-md shadow justify-center items-center flex"
+      className="w-full max-w-md py-4 bg-btn-grad border-roblox border-1 rounded-md shadow justify-center items-center flex"
       onPress={openLoginModal}
     >
       <Image alt="roblox-logo" height={18} src={RobloxIcon} width={18} />
@@ -118,10 +119,9 @@ const LogInView = React.memo(function LogInView() {
         >
           <Image
             alt="bloxswaps-logo"
-            className={`object-cover ${
-              isMobileOrTablet ? "h-[32px] w-[187px]" : "h-[40px] w-[234px]"
-            }`}
-            quality={100}
+            className={`object-cover ${isMobileOrTablet ? "h-8 w-[187px]" : "h-10 w-[234px]"}`}
+            loading="lazy"
+            unoptimized
             src={Logo}
           />
           <p
@@ -139,12 +139,6 @@ const LogInView = React.memo(function LogInView() {
             {t("PAGES.TRADE.SEND_TRADE.LOGIN_VIEW.SUBTITLE")}
           </p>
           <LoginButton />
-          {/* <div className="flex items-center justify-center w-[75%]">
-            <TrustPilotBadge
-              numberOfReviews={trustpilotData.numberOfReviews}
-              stars={trustpilotData.stars}
-            />
-          </div> */}
         </div>
         <TradeGridBackgroundSkeleton />
       </div>
@@ -228,9 +222,9 @@ const SendTrade = function SendTrade({
   );
 
   return (
-    <div className="h-full flex-shrink-0 w-full flex flex-col">
+    <div className="h-full shrink-0 w-full flex flex-col">
       {!isMobileOrTablet && (
-        <div className="flex-shrink-0">
+        <div className="shrink-0">
           <OfferTradeCard {...offerCardProps} />
         </div>
       )}
