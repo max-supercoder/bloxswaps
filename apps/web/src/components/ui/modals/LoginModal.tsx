@@ -409,10 +409,10 @@ export default function LoginModal({ isOpen, onClose }: LoginModalProps) {
                 </div>
 
                 <div className="relative">
-                  <div
+                  <button
                     className="p-4 bg-slate-800/50 border border-slate-700 rounded-md flex flex-wrap gap-2 cursor-pointer"
-                    role="button"
                     tabIndex={0}
+                    type="button"
                     onClick={copyPassphraseToClipboard}
                     onKeyUp={() => {
                       return false;
@@ -421,9 +421,9 @@ export default function LoginModal({ isOpen, onClose }: LoginModalProps) {
                     {passphraseWords.length > 0 ? (
                       passphraseWords.map((word, index) => (
                         <motion.span
-                          key={`${word}-${index}`}
+                          key={`${word}-passphrase-word`}
                           animate={{ opacity: 1, scale: 1 }}
-                          className="bg-gradient-to-r from-[#fa4257]/30 to-[#fa4257]/10 text-[#fa4257] px-2.5 py-1 rounded-md text-sm font-medium border border-[#fa4257]/20 shadow-sm"
+                          className="bg-linear-to-r from-roblox/30 to-roblox/10 text-roblox px-2.5 py-1 rounded-md text-sm font-medium border border-[#fa4257]/20 shadow-sm"
                           initial={{ opacity: 0, scale: 0.8 }}
                           transition={{ delay: index * 0.05 }}
                         >
@@ -434,18 +434,19 @@ export default function LoginModal({ isOpen, onClose }: LoginModalProps) {
                       <div className="w-full flex gap-2 flex-wrap">
                         {[...Array(12)].map((_, index) => (
                           <div
-                            key={index}
+                            // biome-ignore lint/suspicious/noArrayIndexKey: <It's already a unique key for this case>
+                            key={`passphrase-skeleton-${index}`}
                             className="h-8 bg-slate-700/30 animate-pulse rounded-md w-16"
                           />
                         ))}
                       </div>
                     )}
-                  </div>
+                  </button>
 
                   <Button
                     isIconOnly
                     aria-label="Copy passphrase"
-                    className="absolute -top-2 -right-2 bg-[#fa4257] text-white shadow-md hover:bg-[#fa4257]/90 p-1.5 rounded-full"
+                    className="absolute -top-2 -right-2 bg-roblox text-white shadow-md hover:bg-roblox/90 p-1.5 rounded-full"
                     onPress={copyPassphraseToClipboard}
                   >
                     {copiedToClipboard ? (
@@ -536,7 +537,7 @@ export default function LoginModal({ isOpen, onClose }: LoginModalProps) {
             <div className="w-full flex flex-col gap-2">
               <Button
                 fullWidth
-                className="bg-btn-grad border-[#fa4257] border-1 text-white font-semibold"
+                className="bg-btn-grad border-roblox border-1 text-white font-semibold"
                 isLoading={isPassphraseLoading}
                 onPress={handleConfirmIdentity}
               >
@@ -560,7 +561,7 @@ export default function LoginModal({ isOpen, onClose }: LoginModalProps) {
             <div className="w-full flex flex-col gap-2">
               <Button
                 fullWidth
-                className="bg-btn-grad border-[#fa4257] border-1 text-white font-semibold"
+                className="bg-btn-grad border-roblox border-1 text-white font-semibold"
                 isLoading={isLoading}
                 onPress={handleVerifyLogin}
               >
