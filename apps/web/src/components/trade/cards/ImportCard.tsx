@@ -69,16 +69,16 @@ export default function MobileImportCard({ onClick }: IMobileImportCard) {
 
   return (
     <>
-      <div
+      <button
         className={cn(
           "h-full w-full flex flex-col relative overflow-hidden",
           isLoading && "opacity-70 cursor-wait",
         )}
-        role="button"
         style={{
           background: "linear-gradient(to right top, rgba(215,3,8,0.9), transparent, black)",
           borderBottom: "2px solid #D70308",
         }}
+        type="button"
         tabIndex={0}
         onClick={handleClick}
         onKeyDown={(e) => {
@@ -112,7 +112,7 @@ export default function MobileImportCard({ onClick }: IMobileImportCard) {
             </p>
           </div>
         </div>
-      </div>
+      </button>
 
       <InventoryRequestModal botInfo={botInfo} isOpen={isModalOpen} onClose={handleCloseModal} />
     </>

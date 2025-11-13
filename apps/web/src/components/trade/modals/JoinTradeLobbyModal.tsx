@@ -48,8 +48,6 @@ const ChooseLobby = ({ onClose }: { onClose: () => void }) => {
   const isMobile = useIsMobile();
   const { allItems } = useProductsStore();
 
-  const tradeId = activeTrade?.id;
-
   const steps = useMemo(
     () => [...(activeTrade?.botTrades ?? [])].sort((a, b) => a.executionOrder - b.executionOrder),
     [activeTrade],
@@ -64,7 +62,7 @@ const ChooseLobby = ({ onClose }: { onClose: () => void }) => {
   useEffect(() => {
     hasInitialised.current = false;
     setExpandedOrder(initialExpandedOrder);
-  }, [initialExpandedOrder, tradeId]);
+  }, [initialExpandedOrder]);
 
   useEffect(() => {
     if (typeof current === "number") {
@@ -407,7 +405,7 @@ function TradeDetailSection({
   const hasItems = items.length > 0;
 
   return (
-    <div className="rounded-lg border border-[#323951]/40 bg-[#0C0E15]/80 overflow-y-scroll">
+    <div className="rounded-lg border border-[#323951]/40 bg-[#0C0E15]/80">
       <div className="flex items-center justify-between border-b border-[#323951]/40 px-3 py-2">
         <span
           className={cn(
@@ -418,7 +416,7 @@ function TradeDetailSection({
           {title}
         </span>
       </div>
-      <div className="space-y-2 overflow-y-auto p-2">
+      <div className="space-y-2 p-2">
         {hasItems ? (
           items.map((item, idx) => (
             <TradeDetailRow

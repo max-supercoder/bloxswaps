@@ -45,8 +45,7 @@ export default function ItemsTable({ items }: Props) {
                       {/* Ring wrapper around thumbnail to indicate rarity/chroma */}
 
                       <div
-                        aria-label={i.chroma ? "Chroma item" : `Rarity: ${i.rarity || "Common"}`}
-                        className="shrink-0 rounded-l-none pl-[1px] flex items-center justify-center"
+                        className="shrink-0 rounded-l-none pl-px flex items-center justify-center"
                         style={{
                           background: i.chroma
                             ? "linear-gradient(45deg, #D90000, #E0DA32, #01D803, #00D0DA, #3E0FD6, #DC06E0)"
@@ -54,7 +53,7 @@ export default function ItemsTable({ items }: Props) {
                         }}
                         title={i.chroma ? "Chroma" : i.rarity || "Common"}
                       >
-                        <div className="bg-black/90 rounded-l-none pl-[1px] shrink-0">
+                        <div className="bg-black/90 rounded-l-none pl-px shrink-0">
                           <div className="h-10 w-10 relative overflow-hidden rounded-l-none shrink">
                             {i.image ? (
                               <Image
@@ -167,7 +166,7 @@ export default function ItemsTable({ items }: Props) {
                     <TableCell className="hidden lg:table-cell">
                       {i.chroma ? (
                         <div
-                          className="inline-flex rounded-xl bg-opacity-50 p-[1px]"
+                          className="inline-flex rounded-xl bg-opacity-50 p-px"
                           style={{
                             background:
                               "linear-gradient(45deg, #D90000, #E0DA32, #01D803, #00D0DA, #3E0FD6, #DC06E0)",

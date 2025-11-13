@@ -41,7 +41,7 @@ export default function PriceSelector({ highestPrice, isRight = false }: PriceSe
 
     setValue([finalInitialMin, finalInitialMax]);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [isRight]); // Run only when the side changes
+  }, [highestPrice, storePriceFilter.max, storePriceFilter.min]); // Run only when the side changes
 
   // Effect 2: Sync local state FROM store changes (e.g., after resetFilters) OR when highestPrice changes
   useEffect(() => {
@@ -59,7 +59,7 @@ export default function PriceSelector({ highestPrice, isRight = false }: PriceSe
     }
     // Intentionally not depending on `value` here, as this effect syncs FROM store/props TO local state
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [storePriceFilter, highestPrice]);
+  }, [storePriceFilter, highestPrice, value[0]]);
 
   // --- Store Update Logic ---
 
@@ -119,7 +119,9 @@ export default function PriceSelector({ highestPrice, isRight = false }: PriceSe
   // Handle input changes -> Update local state immediately, debounce store update
   const handleInputChange = useCallback(
     (type: "min" | "max") => (event: ChangeEvent<HTMLInputElement>) => {
-      const inputVal = isNaN(parseFloat(event.target.value)) ? 0 : parseFloat(event.target.value);
+      const inputVal = Number.isNaN(parseFloat(event.target.value))
+        ? 0
+        : parseFloat(event.target.value);
       // Use current LOCAL state for comparison/clamping, providing defaults
       const currentMin = value[0] ?? 0;
       const currentMax = value[1] ?? highestPrice;

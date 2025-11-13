@@ -52,7 +52,7 @@ export default function UserChip({
     >
       <Chip
         className={`
-          bg-gradient-to-r from-[#EA384D]/10 to-[#D31027]/10 
+          bg-linear-to-r from-[#EA384D]/10 to-[#D31027]/10 
           border border-[#EA384D]/30 
           text-white
           ${chipSizes[size]}
@@ -64,6 +64,7 @@ export default function UserChip({
               aria-label="Remove user"
               className="ml-1 hover:bg-[#EA384D]/20 rounded-full p-0.5 transition-colors"
               onClick={onRemove}
+              type="button"
             >
               <X size={size === "sm" ? 10 : size === "md" ? 12 : 14} />
             </button>
