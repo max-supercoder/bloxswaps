@@ -130,7 +130,7 @@ local function authenticateBot()
 	getgenv().SocketConfig.isAuthenticated = true
 	task.spawn(function()
 		local Loading = PlayerGui.Loading
-		local DeviceSelect = PlayerGui.DeviceSelect
+		local DeviceSelect = PlayerGui:FindFirstChild("DeviceSelect", true)
 		if DeviceSelect then
 			DeviceSelect:Destroy()
 		end
