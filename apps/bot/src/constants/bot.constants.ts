@@ -15,3 +15,4 @@ export const TRADE_TIMEOUT_CHECK_INTERVAL = 5;
 export const ROBLOX_BLOCK_RATE_LIMIT = 20; // requests per minute
 export const ROBLOX_UNBLOCK_RATE_LIMIT = 40; // requests per minute
 export const ROBLOX_BLOCK_DURATION = 0.5 * 60 * 1000; // 0.5 minutes in milliseconds
+export const UNBLOCK_SCHEDULER_INTERVAL = 15000; // 15 seconds
