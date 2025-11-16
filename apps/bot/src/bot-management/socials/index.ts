@@ -6,7 +6,7 @@
 
 import { Bot } from "@bloxswaps/database";
 import noblox from "noblox.js";
-import { BotManager } from "../core/bot.manager.js";
+import { botManager } from "../core/bot.manager.js";
 
 // Import types and constants
 import { SOCIALS_CONFIG } from "./constants/index.js";
@@ -246,7 +246,7 @@ async function checkBotInLobby(owner: Bot): Promise<void> {
         );
 
         // Import BotManager here to avoid circular dependency
-        BotManager.getInstance().handleDisconnection(owner.id);
+        botManager.handleDisconnection(owner.id);
       }
 
       return true;
@@ -321,15 +321,6 @@ function initializeSocials(): void {
   serviceFactory.initializeServices();
   console.log("Services initialized");
 
-  // Ensure BotManager is ready before proceeding
-  try {
-    BotManager.getInstance();
-    console.log("BotManager is ready");
-  } catch (error) {
-    console.error("BotManager not ready, cannot initialize socials:", error);
-    return;
-  }
-
   console.log("Getting lobby owners...");
   getLobbyOwners(true)
     .then(async (lobbyOwners) => {
@@ -346,7 +337,7 @@ function initializeSocials(): void {
       cleanFriends();
       startLobbyStatusPolling();
       console.log("Starting blocklist clearing...");
-      const TEN_MINUTES = 1000 * 60 * 10;
+      const CLEAR_BLOCKLIST_INTERVAL = 1000 * 60 * 5;
       for (const ownerId of ownerIds) {
         try {
           console.log(`Clearing blocklist for bot ${ownerId}`);
@@ -362,7 +353,7 @@ function initializeSocials(): void {
                 "medium",
               );
             }
-          }, TEN_MINUTES);
+          }, CLEAR_BLOCKLIST_INTERVAL);
         } catch (error) {
           console.error(`Error clearing blocklist for bot ${ownerId}:`, error);
           await getServices().errorService.logError(

@@ -120,3 +120,5 @@ export class TradeTimeoutService {
     console.log(`Trade timeout service shutdown: cancelled ${cancelled} timeout tasks`);
   }
 }
+
+export const tradeTimeoutService = TradeTimeoutService.getInstance();

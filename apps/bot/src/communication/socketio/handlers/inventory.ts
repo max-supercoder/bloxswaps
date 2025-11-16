@@ -1,10 +1,10 @@
-import { getBotManager } from "../../../bot-management/index.js";
+import { botManager } from "../../../bot-management/index.js";
 import { automatedSync } from "../../services/automated-sync.js";
 import { inventoryService } from "../../services/inventory.js";
 import { quantityCalculator } from "../../services/quantity-calculator.js";
+import { wsManager } from "../../websocket/classes/websocket-manager.js";
 import { gameSessionManager } from "../../websocket/game-session-manager.js";
 import { createBotActionRequest } from "../../websocket/utils/communication.js";
-import { wsManager } from "../../websocket/utils/websocket.utils.js";
 
 /**
  * Socket.IO Inventory Handlers for Admin Panel
@@ -44,7 +44,6 @@ export const inventoryHandlers = {
     try {
       console.log("Sync bot inventory request received for bot:", data.botId);
 
-      const botManager = getBotManager();
       const bot = await botManager.db.getBotById(data.botId);
       if (!bot) {
         if (callback) {
@@ -99,7 +98,6 @@ export const inventoryHandlers = {
 
       for (const [botId] of connectedBots) {
         try {
-          const botManager = getBotManager();
           const bot = await botManager.db.getBotById(botId);
           if (!bot) {
             results.push({
@@ -277,8 +275,7 @@ export const inventoryHandlers = {
         targetBotId = available.botId;
       }
 
-      const request = createBotActionRequest("update_item_details");
-      request.botId = targetBotId;
+      const request = createBotActionRequest("update_item_details", targetBotId);
 
       const response = await wsManager.sendMessage(targetBotId, request, {
         messageId: request.messageId,

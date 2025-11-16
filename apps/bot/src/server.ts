@@ -3,14 +3,12 @@ import { createServer } from "http";
 import noblox from "noblox.js";
 import { WebSocketServer } from "ws";
 import app from "./app.js";
-import { BotManager } from "./bot-management/core/bot.manager.js";
 import { automatedSync } from "./communication/services/automated-sync.js";
 import { SocketIOManager } from "./communication/socketio/manager.js";
 import { WSManager } from "./communication/websocket/manager.js";
 import { proxyConfig, serverConfig } from "./config/index.js";
 import { TradeTimeoutService } from "./services/index.js";
 import { TaskManager } from "./tasks/index.js";
-import { BotWebSocket } from "./types/connection.types.js";
 
 // 1. Create HTTP server first
 export const server = createServer(app);
@@ -35,10 +33,6 @@ export const wsManager = new WSManager(wss);
 
 // 4. Initialize Socket.IO manager for admin panel
 export const socketIOManager = new SocketIOManager(server);
-
-// 5. Create active bots map for BotManager
-const activeBots = new Map<string, BotWebSocket>();
-
 noblox.configure({
   proxy: {
     url: proxyConfig.url,
@@ -46,9 +40,6 @@ noblox.configure({
     enabled: proxyConfig.enabled,
   },
 });
-
-// 3. Initialize bot manager
-BotManager.init(activeBots);
 
 // 4. Initialize task management and services
 console.log("Initializing task management and bot services...");

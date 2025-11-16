@@ -1,6 +1,6 @@
 import { Bot } from "@bloxswaps/database";
 import * as WebSocket from "ws";
-import { BotManager } from "../../../bot-management/core/bot.manager.js";
+import { botManager, BotManager } from "../../../bot-management/core/bot.manager.js";
 import { BotWebSocket } from "../../../types/connection.types.js";
 import { botCommunicationManager } from "./bot-communication-manager.js";
 import { Resolvable } from "./resolvable.js";
@@ -20,7 +20,7 @@ export class WebSocketManager {
   // Lazy accessor for BotManager instance
   private get botManager(): BotManager {
     if (!this._botManager) {
-      this._botManager = BotManager.getInstance();
+      this._botManager = botManager;
     }
     return this._botManager;
   }
@@ -166,7 +166,7 @@ export const validateMessage = (ws: WebSocket | BotWebSocket, rawData: WebSocket
   try {
     // Parse the message
     const messageStr = Buffer.from(rawData.toString()).toString("utf-8");
-    let message;
+    let message: any;
 
     try {
       message = JSON.parse(messageStr);

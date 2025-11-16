@@ -31,7 +31,7 @@ export class BotManager {
   private reconnectDelay = 30000; // 30 seconds between reconnect attempts
   private checkInterval = 30000; // 30 seconds between periodic checks
 
-  private constructor(activeBots: Map<string, BotWebSocket>) {
+  constructor(activeBots: Map<string, BotWebSocket>) {
     this.dbService = new BotDatabaseService();
     this.adbService = new AdbService();
     this.messagingService = MessagingService.getInstance();
@@ -42,16 +42,6 @@ export class BotManager {
 
     // Start all bots
     this.startAllBots();
-  }
-
-  /**
-   * Get the BotManager instance
-   */
-  public static getInstance(): BotManager {
-    if (!BotManager.instance) {
-      throw new Error("Bot manager not initialized");
-    }
-    return BotManager.instance;
   }
 
   /**
@@ -362,16 +352,16 @@ export class BotManager {
 }
 
 // Helper functions for external access
-export const getBotManager = (): BotManager => BotManager.getInstance();
+export const botManager = new BotManager(new Map<string, BotWebSocket>());
 
 export const attemptReconnect = async (botId: string): Promise<boolean> => {
-  return getBotManager().tryReconnect(botId);
+  return botManager.tryReconnect(botId);
 };
 
 export const handleSuccessfulConnection = (botId: string, ws?: BotWebSocket): void => {
   console.log(`[HANDLE_SUCCESSFUL_CONNECTION] Called for bot ${botId}, ws provided: ${!!ws}`);
   try {
-    getBotManager().handleConnection(botId, ws);
+    botManager.handleConnection(botId, ws);
     console.log(
       `[HANDLE_SUCCESSFUL_CONNECTION] Successfully called handleConnection for bot ${botId}`,
     );

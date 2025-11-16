@@ -4,7 +4,11 @@ import {
   ROBLOX_BLOCK_DURATION,
   ROBLOX_BLOCK_RATE_LIMIT,
   ROBLOX_UNBLOCK_RATE_LIMIT,
+  UNBLOCK_SCHEDULER_INTERVAL,
 } from "../constants/bot.constants.js";
+
+import { RobloxUnblockTask } from "../tasks/roblox-unblock-task.js";
+import { taskManager } from "../tasks/task-manager.js";
 
 interface BlockRequest {
   userId: number;
@@ -137,7 +141,8 @@ export class RobloxBlockQueueService {
     try {
       // Reset counter if a minute has passed
       const now = Date.now();
-      if (now - lastReset >= 60000) {
+      const RATE_LIMIT_RESET_INTERVAL = 60000;
+      if (now - lastReset >= RATE_LIMIT_RESET_INTERVAL) {
         if (type === "block") {
           this.blockRequestCount = 0;
           this.lastBlockReset = now;
@@ -256,27 +261,21 @@ export class RobloxBlockQueueService {
         this.scheduleUnblockTask(user.userId, user.botId, user.timestamp);
         this.blockedUsers.delete(user.userId);
       }
-    }, 30000); // Check every 30 seconds
+    }, UNBLOCK_SCHEDULER_INTERVAL); // Check every 30 seconds
   }
 
   /**
    * Schedule an unblock task for a user
    */
-  private scheduleUnblockTask(userId: number, botId: string, blockTimestamp: number): void {
+  private async scheduleUnblockTask(
+    userId: number,
+    botId: string,
+    blockTimestamp: number,
+  ): Promise<void> {
     // Import the task dynamically to avoid circular dependencies
-    import("../tasks/roblox-unblock-task.js")
-      .then(({ RobloxUnblockTask }) => {
-        const unblockTask = new RobloxUnblockTask(botId, userId, blockTimestamp);
-        unblockTask.execute().catch((error) => {
-          console.error(
-            `[RobloxBlockQueue] Failed to execute unblock task for user ${userId}:`,
-            error,
-          );
-        });
-      })
-      .catch((error) => {
-        console.error(`[RobloxBlockQueue] Failed to import RobloxUnblockTask:`, error);
-      });
+    const unblockTask = new RobloxUnblockTask(botId, userId, blockTimestamp);
+    taskManager.executeTask(unblockTask);
+    console.log(`[RobloxBlockQueue] Scheduled unblock task for user ${userId} from bot ${botId}`);
   }
 
   /**
@@ -305,3 +304,5 @@ export class RobloxBlockQueueService {
     return this.blockedUsers.has(userId);
   }
 }
+
+export const robloxBlockQueueService = RobloxBlockQueueService.getInstance();

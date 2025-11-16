@@ -1,9 +1,9 @@
 import { BotTradeStatus } from "@bloxswaps/database";
-import { BotManager } from "../../../../bot-management/core/bot.manager.js";
-import { ServiceFactory } from "../../../../bot-management/socials/utils/service.factory.js";
+import { botManager } from "../../../../bot-management/core/bot.manager.js";
+import { serviceFactory } from "../../../../bot-management/socials/utils/service.factory.js";
 import { MESSAGE_TYPES } from "../../../../constants/messaging.constants.js";
-import { RobloxBlockQueueService } from "../../../../services/roblox-block-queue.service.js";
-import { TradeTimeoutService } from "../../../../services/trade-timeout.service.js";
+import { robloxBlockQueueService } from "../../../../services/roblox-block-queue.service.js";
+import { tradeTimeoutService } from "../../../../services/trade-timeout.service.js";
 import { TradeCompletedMessage } from "../../schemas/index.js";
 import { BaseEventHandler, EventContext } from "../base-handler.js";
 
@@ -22,8 +22,8 @@ export class TradeCompletedHandler extends BaseEventHandler<TradeCompletedMessag
 
       const [botState, bot, cookie] = await Promise.all([
         context.gameSessionManager.getBotState(botId),
-        BotManager.getInstance().db.getBotById(botId),
-        ServiceFactory.getInstance().getService("cookieManager").getValidCookie(botId),
+        botManager.db.getBotById(botId),
+        serviceFactory.getService("cookieManager").getValidCookie(botId),
       ]);
 
       if (!botState?.currentTrade || !bot) {
@@ -38,12 +38,12 @@ export class TradeCompletedHandler extends BaseEventHandler<TradeCompletedMessag
       const tradeState = botState.currentTrade;
 
       // Cancel trade timeout - trade completed successfully
-      TradeTimeoutService.getInstance().cancelTradeTimeout(tradeState.tradeId);
+      tradeTimeoutService.cancelTradeTimeout(tradeState.tradeId);
 
       if (cookie) {
         console.log("blocking user", tradeState.robloxUserId);
         try {
-          const wasBlocked = await RobloxBlockQueueService.getInstance().blockUser(
+          const wasBlocked = await robloxBlockQueueService.blockUser(
             Number(tradeState.robloxUserId),
             cookie.cookie,
             botId,
@@ -133,7 +133,7 @@ export class TradeCompletedHandler extends BaseEventHandler<TradeCompletedMessag
           this.log("info", `Next pending bot`, { nextPending });
 
           if (nextPending) {
-            const nextBot = await BotManager.getInstance().db.getBotById(nextPending.botId);
+            const nextBot = await botManager.db.getBotById(nextPending.botId);
             this.log("info", `Next bot`, { nextBot });
             const nextBotName = nextBot?.name || "the next bot";
             this.log("info", `Next bot name`, { nextBotName });

@@ -22,7 +22,7 @@ export class PlayerLeftHandler extends BaseEventHandler<PlayerLeftMessage> {
       const tradeState = botState.currentTrade;
 
       // Check if the player who left was involved in the current trade
-      if (tradeState.userId === playerId.toString()) {
+      if (tradeState.robloxUserId === playerId.toString()) {
         this.log("warn", `Player involved in trade left the game`, {
           botId,
           playerId,

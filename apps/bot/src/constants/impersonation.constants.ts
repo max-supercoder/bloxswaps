@@ -1,6 +1,6 @@
 export const IMPERSONATION = {
-  CORE_PATTERN: /(blox|box|bot)/, // run against a lowercased, normalized name
-  SWAP_PATTERN: /s(?:w|vv)[ao]?p|s[ao]w?p/,
+  CORE_PATTERN: /(blox|box|bot|plox|pox)/, // run against a lowercased, normalized name
+  SWAP_PATTERN: /(?:s(?:w|vv)(?:a|o)?(?:p|b)|s[ao]w?p)/,
 } as const;
 
 export const NORMALIZATION_MAP = {

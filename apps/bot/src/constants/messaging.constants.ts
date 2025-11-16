@@ -5,7 +5,7 @@
 export const MESSAGE_TEMPLATES = {
   INVENTORY_COMPLETE: "Hi %s | your inventory import has been completed",
   TRADE_CANCELLED: "Hi %s | your trade has been cancelled",
-  EXTRA_ITEMS: "Hi %s | Please only add the exact items requested in the trade.",
+  EXTRA_ITEMS: "Hi %s | Please remove: %s",
   LEVEL_REQUIREMENT: "Hi %s | Please level up to 10 unlock trade",
   TRADE_REQUEST: "Hi %s | Please send me a trade request until I accept it",
   THANK_YOU: "Hi %s | Thanks you for using BloxSwaps!",

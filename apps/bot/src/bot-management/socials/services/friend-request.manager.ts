@@ -67,18 +67,9 @@ export class FriendRequestManager {
         await this.handleListenerError(lobbyOwnerId, "close", `code: ${code || "unknown"}`);
       });
 
-      (friendRequestEvent as any).on("closed", async () => {
-        await this.handleListenerError(lobbyOwnerId, "closed", "fully closed");
-      });
-
       friendRequestEvent.on("connect", () => {
         console.log(`Friend request listener for ${lobbyOwnerId} connected`);
       });
-
-      // Add cleanup method
-      (friendRequestEvent as any).cleanup = () => {
-        this.cleanupListener(lobbyOwnerId);
-      };
     } catch (error) {
       console.error(`Failed to set up friend request listener for ${lobbyOwnerId}:`, error);
       await this.notificationService.sendErrorNotification("Friend request listener setup", error, {

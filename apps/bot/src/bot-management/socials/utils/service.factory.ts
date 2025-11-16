@@ -262,3 +262,5 @@ export class ServiceFactory {
     ServiceFactory.instance = null as any;
   }
 }
+
+export const serviceFactory = ServiceFactory.getInstance();

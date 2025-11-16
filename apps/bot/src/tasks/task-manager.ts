@@ -173,3 +173,5 @@ export class TaskManager {
     console.log("Task manager shutdown completed");
   }
 }
+
+export const taskManager = TaskManager.getInstance();

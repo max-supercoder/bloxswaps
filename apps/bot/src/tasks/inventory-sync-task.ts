@@ -1,9 +1,7 @@
-import { getBotManager } from "../bot-management/core/bot.manager.js";
+import { botManager } from "../bot-management/core/bot.manager.js";
 import { inventoryService } from "../communication/services/index.js";
-import {
-  gameSessionManager,
-  GetUserInventoryResponse,
-} from "../communication/websocket/game-session-manager.js";
+import { gameSessionManager } from "../communication/websocket/game-session-manager.js";
+import { BotActionResponse } from "../communication/websocket/types.js";
 import { BOT_INVENTORY_SYNC_MAX_RETRIES } from "../constants/bot.constants.js";
 import { InventorySyncContext, TaskResult, TaskStatus } from "../types/task.types.js";
 import { BaseTask } from "./base-task.js";
@@ -37,7 +35,6 @@ export class InventorySyncTask extends BaseTask<InventorySyncContext, boolean> {
       this.checkCancellation();
 
       // Get bot details first to get the bot name
-      const botManager = getBotManager();
       const bot = await botManager.db.getBotById(botId);
 
       if (!bot) {
@@ -90,7 +87,7 @@ export class InventorySyncTask extends BaseTask<InventorySyncContext, boolean> {
    */
   private async requestBotInventory(
     botId: string,
-  ): Promise<GetUserInventoryResponse["data"] | null> {
+  ): Promise<BotActionResponse<"get_user_inventory">["data"] | null> {
     try {
       console.log(`Requesting fresh inventory from bot ${botId}...`);
 
@@ -98,7 +95,6 @@ export class InventorySyncTask extends BaseTask<InventorySyncContext, boolean> {
       this.checkCancellation();
 
       // Get bot details to get the bot name
-      const botManager = getBotManager();
       const bot = await botManager.db.getBotById(botId);
 
       if (!bot) {
