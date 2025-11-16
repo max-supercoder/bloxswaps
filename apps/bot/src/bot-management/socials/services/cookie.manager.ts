@@ -4,7 +4,7 @@
  */
 
 import noblox from "noblox.js";
-import { BotManager } from "../../core/bot.manager.js";
+import { botManager } from "../../core/bot.manager.js";
 import { SOCIALS_CONFIG } from "../constants/index.js";
 import type { CookieInfo } from "../types/index.js";
 import { CacheManager, NotificationService } from "../utils/index.js";
@@ -25,7 +25,7 @@ export class CookieManager {
    * Get database service lazily to avoid circular dependency
    */
   private getDb() {
-    return BotManager.getInstance().db;
+    return botManager.db;
   }
 
   /**

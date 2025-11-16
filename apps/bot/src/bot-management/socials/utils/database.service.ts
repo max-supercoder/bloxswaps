@@ -4,7 +4,7 @@
  */
 
 import { Bot, prisma } from "@bloxswaps/database";
-import { BotManager } from "../../core/bot.manager.js";
+import { botManager } from "../../core/bot.manager.js";
 import { NotificationService } from "./notification.service.js";
 
 /**
@@ -39,7 +39,7 @@ export class DatabaseService {
    * Get database service from BotManager (lazy loading to avoid circular dependency)
    */
   private getBotManagerDb() {
-    return BotManager.getInstance().db;
+    return botManager.db;
   }
 
   /**
