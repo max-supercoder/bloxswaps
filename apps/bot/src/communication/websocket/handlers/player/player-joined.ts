@@ -1,7 +1,10 @@
-import { BotManager } from "../../../../bot-management/index.js";
-import { ServiceFactory } from "../../../../bot-management/socials/utils/service.factory.js";
+import { botManager } from "../../../../bot-management/index.js";
+import {
+  serviceFactory,
+  ServiceFactory,
+} from "../../../../bot-management/socials/utils/service.factory.js";
 import { MESSAGE_TYPES } from "../../../../constants/messaging.constants.js";
-import { RobloxBlockQueueService } from "../../../../services/roblox-block-queue.service.js";
+import { robloxBlockQueueService } from "../../../../services/roblox-block-queue.service.js";
 import { PlayerJoinedMessage } from "../../schemas/index.js";
 import { isImpersonator } from "../../utils/impersonation-detection.js";
 import { BaseEventHandler, EventContext } from "../base-handler.js";
@@ -34,7 +37,7 @@ export class PlayerJoinedHandler extends BaseEventHandler<PlayerJoinedMessage> {
 
       const isLikelyImpersonator = isImpersonator(username) || isImpersonator(displayName);
 
-      const isBot = await BotManager.getInstance().db.getBotById(playerId.toString());
+      const isBot = await botManager.db.getBotById(playerId.toString());
 
       // If user has no active trade and no inventory request, block them (unless they're an admin or a bot)
       if (((!userTrade && !recentRequestId) || isLikelyImpersonator || !user) && !isBot) {
@@ -47,11 +50,11 @@ export class PlayerJoinedHandler extends BaseEventHandler<PlayerJoinedMessage> {
 
         try {
           // Get valid cookie for blocking
-          const cookieManager = ServiceFactory.getInstance().getService("cookieManager");
+          const cookieManager = serviceFactory.getService("cookieManager");
           const cookie = await cookieManager.getValidCookie(botId);
 
           if (cookie) {
-            const wasBlocked = await RobloxBlockQueueService.getInstance().blockUser(
+            const wasBlocked = await robloxBlockQueueService.blockUser(
               playerId,
               cookie.cookie,
               botId,
@@ -106,7 +109,7 @@ export class PlayerJoinedHandler extends BaseEventHandler<PlayerJoinedMessage> {
               );
               if (!userTrade) {
                 if (cookie) {
-                  RobloxBlockQueueService.getInstance().blockUser(playerId, cookie.cookie, botId, {
+                  robloxBlockQueueService.blockUser(playerId, cookie.cookie, botId, {
                     robloxUsername: username,
                   });
                 }

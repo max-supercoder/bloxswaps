@@ -1,6 +1,6 @@
-import { ServiceFactory } from "../bot-management/socials/utils/service.factory.js";
+import { serviceFactory } from "../bot-management/socials/utils/service.factory.js";
 import { ROBLOX_BLOCK_DURATION } from "../constants/bot.constants.js";
-import { RobloxBlockQueueService } from "../services/roblox-block-queue.service.js";
+import { robloxBlockQueueService } from "../services/roblox-block-queue.service.js";
 import { TaskContext, TaskResult, TaskStatus } from "../types/task.types.js";
 import { BaseTask } from "./base-task.js";
 
@@ -57,7 +57,7 @@ export class RobloxUnblockTask extends BaseTask<RobloxUnblockTaskContext, Roblox
       }
 
       // Get a valid cookie for the bot
-      const cookieManager = ServiceFactory.getInstance().getService("cookieManager");
+      const cookieManager = serviceFactory.getService("cookieManager");
       const cookie = await cookieManager.getValidCookie(botId);
 
       if (!cookie) {
@@ -66,7 +66,7 @@ export class RobloxUnblockTask extends BaseTask<RobloxUnblockTaskContext, Roblox
       }
 
       // Add user to unblock queue
-      await RobloxBlockQueueService.getInstance().unblockUser(userId, cookie.cookie, botId);
+      await robloxBlockQueueService.unblockUser(userId, cookie.cookie, botId);
 
       console.log(
         `[RobloxUnblockTask] Successfully queued unblock for user ${userId} from bot ${botId}`,
