@@ -32,12 +32,10 @@ export class TradeStartedHandler extends BaseEventHandler<TradeStartedMessage> {
         return;
       }
 
-      this.log("info", `Trade started`, { botId, userId, username });
-
       // Get user's active trade
       const userTrade = await context.tradeService.getUserTrade(userId);
 
-      this.log("info", `User trade`, { userTrade });
+      this.log("info", `Trade started - user trade`, { userTrade });
 
       if (!userTrade) {
         this.log("warn", `No active USER_TRADE found for user`, { userId, username });
@@ -125,6 +123,19 @@ export class TradeStartedHandler extends BaseEventHandler<TradeStartedMessage> {
         return;
       }
 
+      // check if there's already a trade state for this bot
+      const currentTradeState = context.gameSessionManager.getBotState(botId)?.currentTrade;
+      if (currentTradeState) {
+        this.log("warn", `Trade already started for bot`, {
+          botId,
+          tradeId: currentTradeState.tradeId,
+        });
+        // clear the trade state because we're starting a new trade
+        this.log("info", `Clearing trade state for bot`, { currentTradeState });
+        context.gameSessionManager.clearBotTrade(botId);
+        // we don't decline the trade because we're starting a new trade
+      }
+
       // Create trade state
       const tradeState: TradeState = {
         tradeId: botTrade.id,
@@ -195,13 +206,15 @@ export class TradeStartedHandler extends BaseEventHandler<TradeStartedMessage> {
             category: item.itemDetails.type,
           }));
 
-        await Promise.all([
-          context.gameSessionManager.addItemsToTrade(botId, botItems),
-          context.gameSessionManager.setBotTrade(botId, {
-            ...tradeState,
-            botItemsAdded: true,
-          }),
-        ]);
+        if (!tradeState.botItemsAdded) {
+          await Promise.all([
+            context.gameSessionManager.addItemsToTrade(botId, botItems),
+            context.gameSessionManager.setBotTrade(botId, {
+              ...tradeState,
+              botItemsAdded: true,
+            }),
+          ]);
+        }
       }
 
       // Send items needed message
@@ -217,13 +230,13 @@ export class TradeStartedHandler extends BaseEventHandler<TradeStartedMessage> {
           username,
           itemsNeeded,
         );
-        context.gameSessionManager.sendUserMessage(
-          botId,
-          MESSAGE_TYPES.GENERAL_MESSAGE,
-          bot.name,
-          "is now busy with a trade.",
-        );
       }
+      context.gameSessionManager.sendUserMessage(
+        botId,
+        MESSAGE_TYPES.GENERAL_MESSAGE,
+        bot.name,
+        "is now busy with a trade.",
+      );
 
       tradeTimeoutService.startTradeTimeout(botTrade.id, tradeState.userId, botId);
 
