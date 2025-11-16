@@ -111,6 +111,7 @@ export interface TradeState {
   robloxUsername: string;
   botItemsAdded: boolean;
   userItems: GameTradeItem[];
+  botItems: GameTradeItem[];
   expectedItems: GameTradeItem[];
   gameData: GameData;
 }

@@ -1,5 +1,6 @@
 import { TradeUpdatedMessage } from "../../schemas/index.js";
 import { TradeState } from "../../types.js";
+import { getDisplayName } from "../../utils/items.js";
 import { BaseEventHandler, EventContext } from "../base-handler.js";
 
 /**
@@ -10,11 +11,12 @@ export class TradeUpdatedHandler extends BaseEventHandler<TradeUpdatedMessage> {
 
   async handle(message: TradeUpdatedMessage, context: EventContext): Promise<void> {
     try {
-      const { botId, userItems, gameData } = message;
+      const { botId, userItems, botItems } = message;
 
       this.log("info", `Trade updated`, {
         botId,
         userItemsCount: userItems?.length || 0,
+        botItemsCount: botItems?.length || 0,
       });
 
       const botState = context.gameSessionManager.getBotState(botId);
@@ -29,8 +31,8 @@ export class TradeUpdatedHandler extends BaseEventHandler<TradeUpdatedMessage> {
       // Update trade state with new information
       const updatedTradeState: TradeState = {
         ...botState.currentTrade,
+        botItems: botItems || [],
         userItems: userItems || [],
-        gameData,
       };
 
       context.gameSessionManager.setBotTrade(botId, updatedTradeState);
@@ -39,10 +41,10 @@ export class TradeUpdatedHandler extends BaseEventHandler<TradeUpdatedMessage> {
         tradeId: updatedTradeState.tradeId,
         botId,
         expectedItems: updatedTradeState.expectedItems
-          .map((item) => `${item.name} x ${item.quantity}`)
+          .map((item) => `${getDisplayName(item.name)} (${item.name}) x ${item.quantity}`)
           .join(", "),
         userItems: updatedTradeState.userItems
-          .map((item) => `${item.name} x ${item.quantity}`)
+          .map((item) => `${getDisplayName(item.name)} (${item.name}) x ${item.quantity}`)
           .join(", "),
       });
     } catch (error) {

@@ -1,4 +1,4 @@
-import { Bot, BotTradeStatus, Prisma, prisma, TradeRole, TradeStatus } from "@bloxswaps/database";
+import { Bot, BotTradeStatus, Prisma, TradeRole, TradeStatus } from "@bloxswaps/database";
 import { botManager } from "../../../../bot-management/index.js";
 import { MESSAGE_TYPES } from "../../../../constants/messaging.constants.js";
 import { tradeTimeoutService } from "../../../../services/trade-timeout.service.js";
@@ -6,6 +6,7 @@ import { TradeWithAllRelations } from "../../../services/trade.js";
 import { TradeStartedMessage } from "../../schemas/index.js";
 import { TradeState } from "../../types.js";
 import { performFraudCheck } from "../../utils/fraud-detection.js";
+import { getDisplayName } from "../../utils/items.js";
 import { BaseEventHandler, EventContext } from "../base-handler.js";
 
 type TradeItemWithDetails = Prisma.TradeItemGetPayload<{
@@ -13,8 +14,6 @@ type TradeItemWithDetails = Prisma.TradeItemGetPayload<{
     itemDetails: true;
   };
 }>;
-
-const ALL_ITEM_DETAILS = await prisma.itemDetails.findMany();
 
 /**
  * Handles trade initiation events
@@ -144,6 +143,7 @@ export class TradeStartedHandler extends BaseEventHandler<TradeStartedMessage> {
         robloxUsername: username,
         botItemsAdded: false,
         userItems: [],
+        botItems: [],
         expectedItems: botTrade.items
           .filter((item) => item.tradeRole === TradeRole.USER)
           .map((item) => ({
@@ -218,7 +218,7 @@ export class TradeStartedHandler extends BaseEventHandler<TradeStartedMessage> {
       if (botTrade.items.filter((item) => item.tradeRole === TradeRole.USER).length > 0) {
         const itemsNeeded = botTrade.items
           .filter((item) => item.tradeRole === TradeRole.USER)
-          .map((item) => `${item.quantity}x${this.getDisplayName(item.itemDetails.inGameName)}`)
+          .map((item) => `${item.quantity}x${getDisplayName(item.itemDetails.inGameName)}`)
           .join(", ");
 
         context.gameSessionManager.sendUserMessage(
@@ -256,7 +256,7 @@ export class TradeStartedHandler extends BaseEventHandler<TradeStartedMessage> {
     context: EventContext,
   ): Promise<void> {
     const missingItemsText = missingItems
-      .map((item) => `${item.quantity}x${this.getDisplayName(item.name)}`)
+      .map((item) => `${item.quantity}x${getDisplayName(item.name)}`)
       .join(", ");
 
     await Promise.all([
@@ -296,7 +296,7 @@ export class TradeStartedHandler extends BaseEventHandler<TradeStartedMessage> {
     context: EventContext,
   ): Promise<void> {
     const missingItemsText = missingItems
-      .map((item) => `${item.quantity}x ${this.getDisplayName(item.itemDetails.inGameName)}`)
+      .map((item) => `${item.quantity}x ${getDisplayName(item.itemDetails.inGameName)}`)
       .join(", ");
 
     this.log("warn", `Bot missing required items for trade`, {
@@ -340,11 +340,5 @@ export class TradeStartedHandler extends BaseEventHandler<TradeStartedMessage> {
           error,
         });
       });
-  }
-
-  private getDisplayName(inGameName: string): string {
-    const itemDetails = ALL_ITEM_DETAILS.find((i) => i.inGameName === inGameName);
-    const isChroma = itemDetails?.chroma ? " (Chroma) " : "";
-    return (isChroma + itemDetails?.displayName)?.toLowerCase() || inGameName.toLowerCase();
   }
 }

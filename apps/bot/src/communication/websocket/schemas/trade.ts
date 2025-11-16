@@ -17,7 +17,7 @@ export const TradeUpdatedSchema = BaseMessageSchema.extend({
   botId: z.string(),
   userId: z.string(),
   userItems: z.array(TradeItemSchema),
-  gameData: GameDataSchema,
+  botItems: z.array(TradeItemSchema),
 });
 
 export type TradeUpdatedMessage = z.infer<typeof TradeUpdatedSchema>;
@@ -26,8 +26,8 @@ export const TradeAcceptRequestedSchema = BaseMessageSchema.extend({
   type: z.literal("trade_accept_requested"),
   botId: z.string(),
   tradeItems: z.object({
-    receiveItems: z.array(TradeItemSchema),
-    giveItems: z.array(TradeItemSchema),
+    userItems: z.array(TradeItemSchema),
+    botItems: z.array(TradeItemSchema),
   }),
 });
 

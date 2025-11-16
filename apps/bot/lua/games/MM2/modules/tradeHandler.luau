@@ -168,15 +168,34 @@ end
 
 -- Handle trade updates
 local function handleTradeUpdate(data: any)
-	local user = data.Player1.Player.UserId == getgenv().botId and data.Player2 or data.Player1
-	local theirOffer = user.Offer
+	local user
+	local bot
+	if data.Player1.Player.UserId == LocalPlayer.UserId then
+		user = data.Player2
+		bot = data.Player1
+	else
+		user = data.Player1
+		bot = data.Player2
+	end
 
 	-- Convert user items to format for API
 	local userItems = {}
-	if theirOffer then
-		for i = 1, #theirOffer do
-			local item = theirOffer[i]
+	if user.Offer then
+		for i = 1, #user.Offer do
+			local item = user.Offer[i]
 			userItems[i] = {
+				name = item[1],
+				quantity = item[2],
+				category = item[3],
+			}
+		end
+	end
+
+	local botItems = {}
+	if bot.Offer then
+		for i = 1, #bot.Offer do
+			local item = bot.Offer[i]
+			botItems[i] = {
 				name = item[1],
 				quantity = item[2],
 				category = item[3],
@@ -192,10 +211,7 @@ local function handleTradeUpdate(data: any)
 			botId = tostring(getgenv().botId),
 			userId = tostring(user.Player.UserId),
 			userItems = userItems,
-			gameData = {
-				userInventory = getUserInventoryFromGame(user),
-				botInventory = getUserInventoryFromGame(LocalPlayer),
-			},
+			botItems = botItems,
 		})
 	end
 end
@@ -220,12 +236,18 @@ local function handleTradeAccept(complete: boolean)
 	-- Send trade accept event to API for decision
 	if getgenv().WebSocketModule then
 		local _getTradeStatus: string, tradeState: TradeStatus = GetTradeStatus:InvokeServer()
-		local user = getgenv().botId == tradeState.Player1.Player.UserId and tradeState.Player2 or tradeState.Player1
+		local user
+		local bot
+		if tradeState.Player1.Player.UserId == LocalPlayer.UserId then
+			user = tradeState.Player2
+			bot = tradeState.Player1
+		else
+			user = tradeState.Player1
+			bot = tradeState.Player2
+		end
 
 		local userOfferedItems: { OfferItem } = user.Offer
-		local botOfferedItems: { OfferItem } = getgenv().botId == tradeState.Player1.Player.UserId
-				and tradeState.Player2.Offer
-			or tradeState.Player1.Offer
+		local botOfferedItems: { OfferItem } = bot.Offer
 
 		local formattedUserOfferedItems = {}
 
@@ -249,8 +271,8 @@ local function handleTradeAccept(complete: boolean)
 		end
 
 		local tradeItems = {
-			receiveItems = formattedUserOfferedItems,
-			giveItems = formattedBotOfferedItems,
+			userItems = formattedUserOfferedItems,
+			botItems = formattedBotOfferedItems,
 		}
 		getgenv().WebSocketModule.sendWSMessage("trade_accept_requested", {
 			botId = tostring(getgenv().botId),
