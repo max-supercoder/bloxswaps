@@ -1,4 +1,5 @@
 import { TradeUpdatedMessage } from "../../schemas/index.js";
+import { TradeState } from "../../types.js";
 import { BaseEventHandler, EventContext } from "../base-handler.js";
 
 /**
@@ -26,11 +27,10 @@ export class TradeUpdatedHandler extends BaseEventHandler<TradeUpdatedMessage> {
       }
 
       // Update trade state with new information
-      const updatedTradeState = {
+      const updatedTradeState: TradeState = {
         ...botState.currentTrade,
         userItems: userItems || [],
         gameData,
-        lastInteractionTime: Date.now(),
       };
 
       context.gameSessionManager.setBotTrade(botId, updatedTradeState);
@@ -40,10 +40,10 @@ export class TradeUpdatedHandler extends BaseEventHandler<TradeUpdatedMessage> {
         botId,
         expectedItems: updatedTradeState.expectedItems
           .map((item) => `${item.name} x ${item.quantity}`)
-          .join("\n"),
+          .join(", "),
         userItems: updatedTradeState.userItems
           .map((item) => `${item.name} x ${item.quantity}`)
-          .join("\n"),
+          .join(", "),
       });
     } catch (error) {
       await this.handleError(error, context);

@@ -1,7 +1,9 @@
+import { z } from "zod";
+import { ItemsMapSchema } from "../../schemas/shared/common.schema.js";
 import { BotWebSocket } from "../../types/connection.types.js";
 import { inventoryService } from "../services/inventory.js";
 import { tradeService } from "../services/trade.js";
-import { EventType, WebSocketMessage } from "./schemas/index.js";
+import { EventType, GameData, WebSocketMessage } from "./schemas/index.js";
 
 export interface EventHandlerContext {
   ws: BotWebSocket;
@@ -70,18 +72,6 @@ export interface BaseMessage {
 export type MessageData = Record<string, unknown> | string | number | boolean | null;
 
 /**
- * Outgoing message from API to Bot
- */
-export interface OutgoingMessage extends BaseMessage {
-  /** Action to be performed by the bot */
-  action?: string;
-  /** Data payload for the action */
-  data?: MessageData;
-  /** Target bot ID (if different from sender) */
-  targetBotId?: string;
-}
-
-/**
  * Incoming message from Bot to API
  */
 export interface IncomingMessage extends BaseMessage {
@@ -111,78 +101,89 @@ export type BotAction =
   | "send_user_message"
   | "get_user_inventory"
   | "get_user_game_data"
+  | "get_all_players"
   | "update_item_details";
+
+export interface TradeState {
+  tradeId: number; // this no longer refers to the trade id, but the bot trade id
+  userId: string; // this refers to the user id in the database
+  robloxUserId: string;
+  robloxUsername: string;
+  botItemsAdded: boolean;
+  userItems: GameTradeItem[];
+  expectedItems: GameTradeItem[];
+  gameData: GameData;
+}
+
+export interface GameTradeItem {
+  name: string;
+  quantity: number;
+  category: string;
+}
 
 /**
  * Bot action request structure
  */
-export interface BotActionRequest extends OutgoingMessage {
+export interface BotActionRequest extends BaseMessage {
   type: "bot_action";
   action: BotAction;
   data?: MessageData;
 }
 
-/**
- * Bot action response data
- */
-export interface BotActionResponseData {
-  action: BotAction;
-  [key: string]: unknown;
-}
-
-/**
- * Bot action response structure
- */
-export interface BotActionResponse extends IncomingMessage {
-  type: "bot_action_response";
-  data?: BotActionResponseData;
-}
-
-// ============================================================================
-// INVENTORY SPECIFIC TYPES
-// ============================================================================
-
-/**
- * Get user inventory request parameters
- */
-export interface GetUserInventoryParams {
-  playerName: string;
-  messageId: string; // For WebSocket async communication
-}
-
-/**
- * Get user inventory response
- */
-export interface GetUserInventoryResponse extends BotActionResponse {
-  data: {
-    action: "get_user_inventory";
-    inventory?: Record<string, { quantity: number }>;
-    playerName: string;
-  };
-}
-
-// ============================================================================
-// TRADE SPECIFIC TYPES
-// ============================================================================
-
-/**
- * Trade action response base
- */
-export interface TradeActionResponse extends BotActionResponse {
-  data: {
-    action: BotAction;
+type PreciseBotActionPayloads = {
+  cancel_trade: {
+    executionTime: number;
     error?: string;
   };
-}
-
-/**
- * Add items to trade response
- */
-export interface AddItemsToTradeResponse extends BotActionResponse {
-  data: {
-    action: "add_items_to_trade";
+  accept_trade: {
+    error?: string;
+  };
+  decline_trade: {
+    error?: string;
+  };
+  add_items_to_trade: {
     itemsAdded: number;
     itemsFailed: number;
     totalItems: number;
   };
+  send_user_message: {
+    error?: string;
+  };
+  get_user_inventory: {
+    items?: z.infer<typeof ItemsMapSchema>;
+    playerName: string;
+  };
+  get_all_players: {
+    players: unknown[];
+  };
+  update_item_details: {
+    itemCount: number;
+    error?: string;
+  };
+};
+
+type GenericBotActionPayloads = {
+  [Action in Exclude<BotAction, keyof PreciseBotActionPayloads>]: Record<string, unknown>;
+};
+
+export type BotActionResponsePayloadMap = PreciseBotActionPayloads & GenericBotActionPayloads;
+
+export type BotActionResponsePayload<Action extends BotAction> =
+  BotActionResponsePayloadMap[Action];
+
+/**
+ * Bot action response data
+ */
+export type BotActionResponseData<Action extends BotAction = BotAction> = {
+  action: Action;
+} & BotActionResponsePayload<Action>;
+
+/**
+ * Bot action response structure
+ */
+export interface BotActionResponse<Action extends BotAction = BotAction> extends BaseMessage {
+  type: "bot_action_response";
+  success: boolean;
+  data?: BotActionResponseData<Action>;
+  error?: string;
 }

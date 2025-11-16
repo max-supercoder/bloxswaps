@@ -3,8 +3,8 @@ import { botManager } from "../../../../bot-management/index.js";
 import { MESSAGE_TYPES } from "../../../../constants/messaging.constants.js";
 import { tradeTimeoutService } from "../../../../services/trade-timeout.service.js";
 import { TradeWithAllRelations } from "../../../services/trade.js";
-import { TradeState } from "../../game-session-manager.js";
 import { TradeStartedMessage } from "../../schemas/index.js";
+import { TradeState } from "../../types.js";
 import { performFraudCheck } from "../../utils/fraud-detection.js";
 import { BaseEventHandler, EventContext } from "../base-handler.js";
 
@@ -142,9 +142,6 @@ export class TradeStartedHandler extends BaseEventHandler<TradeStartedMessage> {
         userId: userTrade.user.id,
         robloxUserId: userTrade.user.robloxUserId,
         robloxUsername: username,
-        status: "PENDING",
-        startTime: Date.now(),
-        lastInteractionTime: Date.now(),
         botItemsAdded: false,
         userItems: [],
         expectedItems: botTrade.items

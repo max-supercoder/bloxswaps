@@ -4,8 +4,8 @@ import {
 } from "../../../../bot-management/core/bot.manager.js";
 import { botConfig } from "../../../../config/index.js";
 import { InventorySyncTask, TaskManager } from "../../../../tasks/index.js";
+import { wsManager } from "../../classes/websocket-manager.js";
 import { OnConnectMessage } from "../../schemas/index.js";
-import { wsManager } from "../../utils/websocket.utils.js";
 import { BaseEventHandler, EventContext } from "../base-handler.js";
 
 /**

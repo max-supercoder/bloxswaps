@@ -1,7 +1,7 @@
 import { BotTradeStatus, prisma, Prisma, TradeRole, TradeStatus } from "@bloxswaps/database";
 import { Decimal } from "decimal.js";
 import { TradeItems } from "../../types/structure.types.js";
-import { GameTradeItem } from "../websocket/game-session-manager.js";
+import { GameTradeItem } from "../websocket/types.js";
 import { quantityCalculator } from "./quantity-calculator.js";
 
 const tradeInclude = {
@@ -73,7 +73,9 @@ const tradeStatusLocks = new Map<string, Promise<void>>();
 async function acquireTradeLock(tradeId: string): Promise<() => void> {
   let release: () => void;
   const prev = tradeStatusLocks.get(tradeId) || Promise.resolve();
-  const lock = new Promise<void>((resolve) => (release = resolve));
+  const lock = new Promise<void>((resolve) => {
+    release = resolve;
+  });
   tradeStatusLocks.set(
     tradeId,
     prev.then(() => lock),

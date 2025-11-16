@@ -2,12 +2,12 @@ import { WebSocket, WebSocketServer } from "ws";
 import { botManager } from "../../bot-management/core/bot.manager.js";
 import { BotWebSocket } from "../../types/connection.types.js";
 import { inventoryService, tradeService } from "../services/index.js";
+import { botCommunicationManager } from "./classes/bot-communication-manager.js";
+import { wsManager } from "./classes/websocket-manager.js";
 import { gameSessionManager } from "./game-session-manager.js";
 import { handlerRegistry } from "./registry.js";
 import { WebSocketMessage } from "./schemas/index.js";
-import { botCommunicationManager } from "./utils/bot-communication-manager.js";
-import { formatValidationError, validateMessageUnion } from "./utils/validation.utils.js";
-import { wsManager } from "./utils/websocket.utils.js";
+import { formatValidationError, validateMessageUnion } from "./utils/websocket-validation.js";
 
 /**
  * WebSocket Manager for bot communication
