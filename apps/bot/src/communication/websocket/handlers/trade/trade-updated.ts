@@ -19,6 +19,9 @@ export class TradeUpdatedHandler extends BaseEventHandler<TradeUpdatedMessage> {
       const botState = context.gameSessionManager.getBotState(botId);
       if (!botState?.currentTrade) {
         this.log("warn", `No active trade found for bot`, { botId });
+        context.gameSessionManager.clearBotTrade(botId);
+        context.gameSessionManager.declineTrade(botId);
+        this.log("info", `Trade cancelled due to no active trade`, { botId });
         return;
       }
 
@@ -35,7 +38,12 @@ export class TradeUpdatedHandler extends BaseEventHandler<TradeUpdatedMessage> {
       this.log("info", `Trade state updated`, {
         tradeId: updatedTradeState.tradeId,
         botId,
-        userItemsCount: updatedTradeState.userItems.length,
+        expectedItems: updatedTradeState.expectedItems
+          .map((item) => `${item.name} x ${item.quantity}`)
+          .join("\n"),
+        userItems: updatedTradeState.userItems
+          .map((item) => `${item.name} x ${item.quantity}`)
+          .join("\n"),
       });
     } catch (error) {
       await this.handleError(error, context);
