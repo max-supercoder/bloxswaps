@@ -19,7 +19,7 @@ export interface BotState {
 
 export interface TradeState {
   tradeId: number; // this no longer refers to the trade id, but the bot trade id
-  userId: string;
+  userId: string; // this refers to the user id in the database
   robloxUserId: string;
   robloxUsername: string;
   status: "PENDING" | "ACTIVE" | "COMPLETED" | "CANCELLED" | "DECLINED";
