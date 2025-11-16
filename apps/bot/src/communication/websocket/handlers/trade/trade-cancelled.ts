@@ -1,7 +1,7 @@
 import { serviceFactory } from "../../../../bot-management/socials/utils/service.factory.js";
 import { MESSAGE_TYPES } from "../../../../constants/messaging.constants.js";
 import { robloxBlockQueueService } from "../../../../services/roblox-block-queue.service.js";
-import { TradeTimeoutService } from "../../../../services/trade-timeout.service.js";
+import { tradeTimeoutService } from "../../../../services/trade-timeout.service.js";
 import { TradeCancelledMessage } from "../../schemas/index.js";
 import { BaseEventHandler, EventContext } from "../base-handler.js";
 
@@ -27,7 +27,7 @@ export class TradeCancelledHandler extends BaseEventHandler<TradeCancelledMessag
       const tradeState = botState.currentTrade;
 
       // Cancel trade timeout - trade was cancelled/declined
-      TradeTimeoutService.getInstance().cancelTradeTimeout(tradeState.tradeId);
+      tradeTimeoutService.cancelTradeTimeout(tradeState.tradeId);
 
       // Update trade status in database and trigger centralized recalculation
       if (tradeState.tradeId) {
@@ -35,6 +35,7 @@ export class TradeCancelledHandler extends BaseEventHandler<TradeCancelledMessag
         const botTrade = await context.tradeService.getBotTradeById(tradeState.tradeId);
         if (!botTrade) {
           this.log("error", `No bot trade found for trade`, { tradeId: tradeState.tradeId });
+          context.gameSessionManager.clearBotTrade(botId);
           return;
         }
 
@@ -89,11 +90,8 @@ export class TradeCancelledHandler extends BaseEventHandler<TradeCancelledMessag
         });
       }
 
-      // Clear trade state after a delay
-      setTimeout(() => {
-        context.gameSessionManager.clearBotTrade(botId);
-        this.log("info", `Trade state cleared after decline`, { botId });
-      }, 5000);
+      context.gameSessionManager.clearBotTrade(botId);
+      this.log("info", `Trade state cleared after decline`, { botId });
     } catch (error) {
       await this.handleError(error, context);
     }
