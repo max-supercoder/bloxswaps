@@ -166,7 +166,7 @@ export const validateMessage = (ws: WebSocket | BotWebSocket, rawData: WebSocket
   try {
     // Parse the message
     const messageStr = Buffer.from(rawData.toString()).toString("utf-8");
-    let message;
+    let message: any;
 
     try {
       message = JSON.parse(messageStr);

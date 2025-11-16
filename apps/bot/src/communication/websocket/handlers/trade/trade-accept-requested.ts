@@ -19,6 +19,10 @@ export class TradeAcceptRequestedHandler extends BaseEventHandler<TradeAcceptReq
       const botState = context.gameSessionManager.getBotState(botId);
       if (!botState?.currentTrade) {
         this.log("error", `No active trade found for bot`, { botId });
+        await Promise.all([
+          context.gameSessionManager.declineTrade(botId),
+          context.gameSessionManager.clearBotTrade(botId),
+        ]);
         return;
       }
 

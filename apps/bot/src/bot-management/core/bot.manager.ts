@@ -362,16 +362,16 @@ export class BotManager {
 }
 
 // Helper functions for external access
-export const getBotManager = (): BotManager => BotManager.getInstance();
+export const botManager = BotManager.getInstance();
 
 export const attemptReconnect = async (botId: string): Promise<boolean> => {
-  return getBotManager().tryReconnect(botId);
+  return botManager.tryReconnect(botId);
 };
 
 export const handleSuccessfulConnection = (botId: string, ws?: BotWebSocket): void => {
   console.log(`[HANDLE_SUCCESSFUL_CONNECTION] Called for bot ${botId}, ws provided: ${!!ws}`);
   try {
-    getBotManager().handleConnection(botId, ws);
+    botManager.handleConnection(botId, ws);
     console.log(
       `[HANDLE_SUCCESSFUL_CONNECTION] Successfully called handleConnection for bot ${botId}`,
     );

@@ -1,6 +1,6 @@
-import { ServiceFactory } from "../../../../bot-management/socials/utils/service.factory.js";
+import { serviceFactory } from "../../../../bot-management/socials/utils/service.factory.js";
 import { MESSAGE_TYPES } from "../../../../constants/messaging.constants.js";
-import { RobloxBlockQueueService } from "../../../../services/roblox-block-queue.service.js";
+import { robloxBlockQueueService } from "../../../../services/roblox-block-queue.service.js";
 import { TradeTimeoutService } from "../../../../services/trade-timeout.service.js";
 import { TradeCancelledMessage } from "../../schemas/index.js";
 import { BaseEventHandler, EventContext } from "../base-handler.js";
@@ -56,11 +56,11 @@ export class TradeCancelledHandler extends BaseEventHandler<TradeCancelledMessag
 
       // Block user after trade cancellation/completion (unless they're an admin)
       try {
-        const cookieManager = ServiceFactory.getInstance().getService("cookieManager");
+        const cookieManager = serviceFactory.getService("cookieManager");
         const cookie = await cookieManager.getValidCookie(botId);
 
         if (cookie) {
-          const wasBlocked = await RobloxBlockQueueService.getInstance().blockUser(
+          const wasBlocked = await robloxBlockQueueService.blockUser(
             Number(tradeState.robloxUserId),
             cookie.cookie,
             botId,

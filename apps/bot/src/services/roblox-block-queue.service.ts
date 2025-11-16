@@ -305,3 +305,5 @@ export class RobloxBlockQueueService {
     return this.blockedUsers.has(userId);
   }
 }
+
+export const robloxBlockQueueService = RobloxBlockQueueService.getInstance();

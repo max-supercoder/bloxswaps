@@ -1,4 +1,4 @@
-import { getBotManager } from "../bot-management/core/bot.manager.js";
+import { botManager } from "../bot-management/core/bot.manager.js";
 import { inventoryService } from "../communication/services/index.js";
 import {
   gameSessionManager,
@@ -37,7 +37,6 @@ export class InventorySyncTask extends BaseTask<InventorySyncContext, boolean> {
       this.checkCancellation();
 
       // Get bot details first to get the bot name
-      const botManager = getBotManager();
       const bot = await botManager.db.getBotById(botId);
 
       if (!bot) {
@@ -98,7 +97,6 @@ export class InventorySyncTask extends BaseTask<InventorySyncContext, boolean> {
       this.checkCancellation();
 
       // Get bot details to get the bot name
-      const botManager = getBotManager();
       const bot = await botManager.db.getBotById(botId);
 
       if (!bot) {

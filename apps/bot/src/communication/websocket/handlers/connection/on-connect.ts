@@ -1,5 +1,5 @@
 import {
-  getBotManager,
+  botManager,
   handleSuccessfulConnection,
 } from "../../../../bot-management/core/bot.manager.js";
 import { botConfig } from "../../../../config/index.js";
@@ -29,7 +29,6 @@ export class OnConnectHandler extends BaseEventHandler<OnConnectMessage> {
       }
 
       // Get bot manager and validate bot
-      const botManager = getBotManager();
       const bot = await botManager.db.getBotById(botId);
 
       if (!bot) {
@@ -51,9 +50,12 @@ export class OnConnectHandler extends BaseEventHandler<OnConnectMessage> {
       // Create bot state in game session manager
       context.gameSessionManager.createBotState(botId);
 
-      // Send initial state update
-      await context.gameSessionManager.sendStateUpdate(botId, {
-        shouldAcceptRequests: true,
+      // Initialize bot state and notify Lua bot:
+      // - autoAcceptEnabled is true by default
+      // - no active trade yet, so shouldAcceptRequests will be true
+      context.gameSessionManager.updateBotStateAndNotify(botId, {
+        isConnected: true,
+        isAuthenticated: true,
       });
 
       // Trigger inventory sync immediately upon successful authentication

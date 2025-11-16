@@ -1,4 +1,4 @@
-import { getBotManager } from "../../../bot-management/index.js";
+import { botManager } from "../../../bot-management/index.js";
 import { automatedSync } from "../../services/automated-sync.js";
 import { inventoryService } from "../../services/inventory.js";
 import { quantityCalculator } from "../../services/quantity-calculator.js";
@@ -44,7 +44,6 @@ export const inventoryHandlers = {
     try {
       console.log("Sync bot inventory request received for bot:", data.botId);
 
-      const botManager = getBotManager();
       const bot = await botManager.db.getBotById(data.botId);
       if (!bot) {
         if (callback) {
@@ -99,7 +98,6 @@ export const inventoryHandlers = {
 
       for (const [botId] of connectedBots) {
         try {
-          const botManager = getBotManager();
           const bot = await botManager.db.getBotById(botId);
           if (!bot) {
             results.push({

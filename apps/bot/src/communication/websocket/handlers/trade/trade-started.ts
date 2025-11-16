@@ -1,7 +1,7 @@
 import { Bot, BotTradeStatus, Prisma, prisma, TradeRole, TradeStatus } from "@bloxswaps/database";
-import { BotManager } from "../../../../bot-management/index.js";
+import { botManager } from "../../../../bot-management/index.js";
 import { MESSAGE_TYPES } from "../../../../constants/messaging.constants.js";
-import { TradeTimeoutService } from "../../../../services/trade-timeout.service.js";
+import { tradeTimeoutService } from "../../../../services/trade-timeout.service.js";
 import { TradeWithAllRelations } from "../../../services/trade.js";
 import { TradeState } from "../../game-session-manager.js";
 import { TradeStartedMessage } from "../../schemas/index.js";
@@ -26,7 +26,6 @@ export class TradeStartedHandler extends BaseEventHandler<TradeStartedMessage> {
     try {
       const { botId, userId, username, gameData } = message;
 
-      const botManager = BotManager.getInstance();
       const bot = await botManager.db.getBotById(botId);
       if (!bot) {
         this.log("error", `Bot not found`, { botId });
@@ -226,7 +225,7 @@ export class TradeStartedHandler extends BaseEventHandler<TradeStartedMessage> {
         );
       }
 
-      TradeTimeoutService.getInstance().startTradeTimeout(botTrade.id, tradeState.userId, botId);
+      tradeTimeoutService.startTradeTimeout(botTrade.id, tradeState.userId, botId);
 
       this.log("info", `Trade setup completed`, {
         tradeId: tradeState.tradeId,

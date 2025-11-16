@@ -4,4 +4,3 @@
  */
 
 export * from "./notify.js";
-export * from "./proxy.js";

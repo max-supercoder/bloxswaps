@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { getBotManager } from "../../bot-management/core/bot.manager.js";
+import { botManager } from "../../bot-management/core/bot.manager.js";
 import { MessageType } from "../../constants/messaging.constants.js";
 import { ItemsMapSchema } from "../../schemas/shared/common.schema.js";
 import { GameData } from "./schemas/index.js";
@@ -171,19 +171,11 @@ export class GameSessionManager {
   }
 
   setBotTrade(botId: string, tradeState: TradeState): void {
-    const state = this.getBotState(botId);
-    if (state) {
-      state.currentTrade = tradeState;
-      state.lastActivity = Date.now();
-    }
+    this.updateBotStateAndNotify(botId, { currentTrade: tradeState });
   }
 
   clearBotTrade(botId: string): void {
-    const state = this.getBotState(botId);
-    if (state) {
-      state.currentTrade = null;
-      state.lastActivity = Date.now();
-    }
+    this.updateBotStateAndNotify(botId, { currentTrade: null });
   }
 
   shouldBotAcceptRequests(botId: string): boolean {
@@ -220,12 +212,15 @@ export class GameSessionManager {
     botId: string,
     updates: { shouldAcceptRequests?: boolean; autoAcceptEnabled?: boolean },
   ): Promise<void> {
-    wsManager.sendMessage(botId, {
-      type: "bot_state_update",
-      ...updates,
-    });
-
-    console.log(`[BOT_STATE] Sent state update to bot ${botId}:`, updates);
+    try {
+      await wsManager.sendMessage(botId, {
+        type: "bot_state_update",
+        ...updates,
+      });
+      console.log(`[BOT_STATE] Sent state update to bot ${botId}:`, updates);
+    } catch (error) {
+      console.error(`[BOT_STATE] Failed to send state update to bot ${botId}:`, error);
+    }
   }
 
   /**
@@ -313,7 +308,6 @@ export class GameSessionManager {
     extraData?: string,
   ): Promise<SendUserMessageResponse> {
     try {
-      const botManager = getBotManager();
       const message = botManager.messaging.generateMessage(messageType, playerName, extraData);
 
       return this.executeBotAction<SendUserMessageResponse>(
