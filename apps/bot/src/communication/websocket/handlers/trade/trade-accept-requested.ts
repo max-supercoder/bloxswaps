@@ -75,18 +75,26 @@ export class TradeAcceptRequestedHandler extends BaseEventHandler<TradeAcceptReq
       });
 
       if (!hasAllItems) {
-        this.log("warn", `User missing required items`, {
+        this.log("warn", `Certain items are needed to complete the trade`, {
           botId,
           tradeId: tradeState.tradeId,
           expectedItems: expectedItems.length,
           userItems: userItems.length,
         });
 
+        const neededItems = expectedItems.map((item) => {
+          const userItem = userItems.find((i) => i.name === item.name);
+          return {
+            name: item.name,
+            quantity: item.quantity - (userItem?.quantity || 0),
+          };
+        });
+
         await context.gameSessionManager.sendUserMessage(
           botId,
-          MESSAGE_TYPES.EXTRA_ITEMS,
+          MESSAGE_TYPES.NEEDED_ITEMS,
           tradeState.robloxUsername,
-          "Please add the correct items to the trade.",
+          neededItems.map((item) => `${item.quantity}x${item.name}`).join(", "),
         );
         return;
       }

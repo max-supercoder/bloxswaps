@@ -13,6 +13,7 @@ export const MESSAGE_TEMPLATES = {
   MISSING_ITEMS: "Hi %s | You don't have the required items: %s",
   BOT_BUSY: "Hi %s | I'm busy with another trade, please send me a trade request in a few minutes",
   CHAT_MESSAGE: "Hi %s | %s",
+  NEEDED_ITEMS: "Hi %s | Items needed: %s",
   GENERAL_MESSAGE: "%s %s",
 } as const;
 
@@ -28,6 +29,7 @@ export const MESSAGE_TYPES = {
   INVENTORY_COMPLETE: "inventory_complete",
   TRADE_CANCELLED: "trade_cancelled",
   EXTRA_ITEMS: "extra_items",
+  NEEDED_ITEMS: "needed_items",
   LEVEL_REQUIREMENT: "level_requirement",
   TRADE_REQUEST: "trade_request",
   THANK_YOU: "thank_you",
