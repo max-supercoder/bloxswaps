@@ -80,7 +80,7 @@ export default function UserSearch({ selectedUser, onUserSelect, onUserRemove }:
           <div className="mb-6">
             <div className="flex items-center gap-3 mb-4">
               <div className="p-2 bg-linear-to-r from-[#EA384D]/20 to-[#D31027]/20 rounded-lg">
-                <MagnifyingGlassIcon className="text-[#EA384D] text-xl" />
+                <MagnifyingGlassIcon className="text-roblox text-xl" size={24} />
               </div>
               <div>
                 <h3 className="text-white text-lg font-bold">User Search</h3>
@@ -116,7 +116,7 @@ export default function UserSearch({ selectedUser, onUserSelect, onUserRemove }:
                 isLoading={isSearching}
                 items={searchResults}
                 placeholder="Start searching for a user..."
-                startContent={<MagnifyingGlassIcon className="text-[#EA384D] text-xl" />}
+                startContent={<MagnifyingGlassIcon className="text-[#EA384D] text-xl" size={24} />}
                 onInputChange={performRobloxSearch}
                 onSelectionChange={(key) => {
                   if (key) {
