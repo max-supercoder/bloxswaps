@@ -1,9 +1,9 @@
 "use client";
 
 import { Button, Card, Textarea } from "@heroui/react";
+import { ProhibitIcon, ShieldCheckIcon, UserIcon } from "@phosphor-icons/react";
 import { AdminSearchResultRobloxUser } from "@web/src/types/admin";
 import { motion } from "framer-motion";
-import { ProhibitIcon, ShieldCheckIcon, UserIcon } from "@phosphor-icons/react";
 import { useState } from "react";
 
 interface UserActionsProps {
@@ -81,12 +81,12 @@ export default function UserActions({
   return (
     <motion.div animate="show" className="space-y-6" initial="hidden" variants={containerVariants}>
       <motion.div variants={cardVariants}>
-        <Card className="bg-gradient-to-br from-[#0A0A0B] to-[#1A1A1D]/20 border border-[#1A1A1D]/50 shadow-2xl shadow-black/25">
+        <Card className="bg-linear-to-br from-[#0A0A0B] to-[#1A1A1D]/20 border border-[#1A1A1D]/50 shadow-2xl shadow-black/25">
           <div className="p-6 space-y-6">
             <div className="flex items-center justify-between gap-4 flex-wrap">
               <div className="flex items-center gap-3">
-                <div className="p-2 bg-gradient-to-r from-[#EA384D]/20 to-[#D31027]/20 rounded-lg">
-                  <ShieldCheckIcon className="text-[#EA384D] text-xl" />
+                <div className="p-2 bg-linear-to-r from-[#EA384D]/20 to-[#D31027]/20 rounded-lg">
+                  <ShieldCheckIcon className="text-[#EA384D] text-xl" size={24} />
                 </div>
                 <div>
                   <h3 className="text-white text-lg font-bold">User Actions</h3>
@@ -124,7 +124,7 @@ export default function UserActions({
 
                 <div className="grid gap-4 md:grid-cols-2">
                   <Button
-                    className="bg-gradient-to-r from-red-600 to-red-500 h-11 text-white font-medium border border-red-400/30 shadow-lg hover:shadow-red-600/30 transition-all"
+                    className="bg-linear-to-r from-red-600 to-red-500 h-11 text-white font-medium border border-red-400/30 shadow-lg hover:shadow-red-600/30 transition-all"
                     isLoading={isLoading.banUser}
                     startContent={<ProhibitIcon size={18} />}
                     onPress={handleBan}
@@ -132,7 +132,7 @@ export default function UserActions({
                     Ban User
                   </Button>
                   <Button
-                    className="bg-gradient-to-r from-emerald-600 to-emerald-500 h-11 text-white font-medium border border-emerald-400/30 shadow-lg hover:shadow-emerald-600/30 transition-all"
+                    className="bg-linear-to-r from-emerald-600 to-emerald-500 h-11 text-white font-medium border border-emerald-400/30 shadow-lg hover:shadow-emerald-600/30 transition-all"
                     isLoading={isLoading.unbanUser}
                     startContent={<ShieldCheckIcon size={18} />}
                     variant="shadow"
@@ -143,8 +143,8 @@ export default function UserActions({
                 </div>
               </>
             ) : (
-              <Card className="bg-gradient-to-br from-[#0A0A0B] to-[#1A1A1D]/20 border border-[#1A1A1D]/50 shadow-2xl shadow-black/25 py-12 flex flex-col items-center">
-                <div className="p-4 bg-gradient-to-r from-[#EA384D]/10 to-[#D31027]/10 rounded-full mb-4">
+              <Card className="bg-linear-to-br from-[#0A0A0B] to-[#1A1A1D]/20 border border-[#1A1A1D]/50 shadow-2xl shadow-black/25 py-12 flex flex-col items-center">
+                <div className="p-4 bg-linear-to-r from-[#EA384D]/10 to-[#D31027]/10 rounded-full mb-4">
                   <UserIcon className="text-[#EA384D]" size={32} />
                 </div>
                 <h4 className="text-white font-medium mb-2">No User Selected</h4>
