@@ -8,15 +8,16 @@ export const ROBLOX_USERNAME_LOOKUP_ENDPOINT = ROBLOX_USER_API_ROOT_ENDPOINT + '
 // GET this endpoint with an :id URL parameter to get user details
 export const ROBLOX_USER_ID_LOOKUP_ENDPOINT = ROBLOX_USER_API_ROOT_ENDPOINT + 'users/';
 
-export const UNIQUES_ITEM_ENDPOINT = 'https://supremevaluelist.com/mm2/uniques.html';
-export const ANCIENTS_ITEM_ENDPOINT = 'https://supremevaluelist.com/mm2/ancients.html';
-export const VINTAGES_ITEM_ENDPOINT = 'https://supremevaluelist.com/mm2/vintages.html';
-export const GODLIES_ITEM_ENDPOINT = 'https://supremevaluelist.com/mm2/godlies.html';
-export const LEGENDARIES_ITEM_ENDPOINT = 'https://supremevaluelist.com/mm2/legendaries.html';
-export const RARES_ITEM_ENDPOINT = 'https://supremevaluelist.com/mm2/rares.html';
-export const UNCOMMONS_ITEM_ENDPOINT = 'https://supremevaluelist.com/mm2/uncommons.html';
-export const COMMONS_ITEM_ENDPOINT = 'https://supremevaluelist.com/mm2/commons.html';
-export const CHROMAS_ITEM_ENDPOINT = 'https://supremevaluelist.com/mm2/chromas.html';
+export const SUPREME_VALUES_BASE_URL = 'https://supremevalues.com/mm2/'
+export const UNIQUES_ITEM_ENDPOINT = SUPREME_VALUES_BASE_URL + 'uniques.html';
+export const ANCIENTS_ITEM_ENDPOINT = SUPREME_VALUES_BASE_URL + 'ancients.html';
+export const VINTAGES_ITEM_ENDPOINT = SUPREME_VALUES_BASE_URL + 'vintages.html';
+export const GODLIES_ITEM_ENDPOINT = SUPREME_VALUES_BASE_URL + 'godlies.html';
+export const LEGENDARIES_ITEM_ENDPOINT = SUPREME_VALUES_BASE_URL + 'legendaries.html';
+export const RARES_ITEM_ENDPOINT = SUPREME_VALUES_BASE_URL + 'rares.html';
+export const UNCOMMONS_ITEM_ENDPOINT = SUPREME_VALUES_BASE_URL + 'uncommons.html';
+export const COMMONS_ITEM_ENDPOINT = SUPREME_VALUES_BASE_URL + 'commons.html';
+export const CHROMAS_ITEM_ENDPOINT = SUPREME_VALUES_BASE_URL + 'chromas.html';
 
 export const ITEM_ENDPOINT_DETAILS = [
   {
