@@ -1,5 +1,10 @@
 import { ITEM_ENDPOINT_DETAILS } from '@api/src/constants/endpoints.constants';
 import { PRICE_RANGES } from '@api/src/constants/price.constants';
+import {
+  PAGE_SCRAPE_DELAY,
+  PAGE_SCRAPE_RETRIES,
+  USER_AGENTS,
+} from '@api/src/constants/scraper.constants';
 import { ItemRarity } from '@bloxswaps/database';
 import { Injectable, Logger } from '@nestjs/common';
 import { Cron, CronExpression } from '@nestjs/schedule';
@@ -14,6 +19,31 @@ export class ScraperService {
 
   constructor(private prisma: PrismaService) {}
 
+  private getRandomUserAgent() {
+    const index = Math.floor(Math.random() * USER_AGENTS.length);
+    return USER_AGENTS[index];
+  }
+
+  /**
+   * Get dynamically generated cheerio request options. Generated to avoid fingerprint blocking.
+   */
+  private getCheerioRequestOptions(): cheerio.CheerioRequestOptions {
+    return {
+      requestOptions: {
+        method: 'GET',
+        maxRedirections: 5,
+        throwOnError: true,
+        headers: {
+          accept: 'text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8',
+          'accept-language': 'en-US,en;q=0.9',
+          connection: 'close',
+          referer: 'https://www.google.com/',
+          'user-agent': this.getRandomUserAgent(),
+        },
+      },
+    };
+  }
+
   /**
    * Fetches and extracts item prices from a given webpage endpoint.
    */
@@ -26,63 +56,70 @@ export class ScraperService {
     rarity?: ItemRarity;
     chroma: boolean;
   }): Promise<ScrapedPrice[]> {
-    const $ = await cheerio.fromURL(endpoint);
+    try {
+      this.logger.log(`Fetching ${endpoint}`);
+      const $ = await cheerio.fromURL(endpoint, this.getCheerioRequestOptions());
+      this.logger.log(`Fetched ${endpoint} successfully`);
 
-    const { prices }: { prices: Partial<ScrapedPrice>[] } = $.extract({
-      prices: [
-        {
-          selector: '.itemcell',
-          value: {
-            displayName: {
-              selector: '.itemhead',
-              value: (el) =>
-                $(el)
-                  .text()
-                  .replace(/\(.*\)/, '') // Remove type if in brackets
-                  .replace(/\d{4}/, '') // Remove year if given
-                  .replace(/Chroma\s|(C\.)/, '') // Remove chroma indicators to get just the display name
-                  .trim(), // Remove trailing whitespace
-            },
-            type: {
-              selector: '.itemhead',
-              value: (el) => {
-                const match = $(el)
-                  .text()
-                  .match(/\((.*?)\)/); // Get type from brackets
-                return match ? match[1] : undefined;
+      const { prices }: { prices: Partial<ScrapedPrice>[] } = $.extract({
+        prices: [
+          {
+            selector: '.itemcell',
+            value: {
+              displayName: {
+                selector: '.itemhead',
+                value: (el) =>
+                  $(el)
+                    .text()
+                    .replace(/\(.*\)/, '') // Remove type if in brackets
+                    .replace(/\d{4}/, '') // Remove year if given
+                    .replace(/Chroma\s|(C\.)/, '') // Remove chroma indicators to get just the display name
+                    .trim(), // Remove trailing whitespace
               },
-            },
-            marketPrice: {
-              selector: '.itemvalue',
-              value: (el) => {
-                const price = Number($(el).text().replaceAll(',', '')); // Remove commas then parse to number, is sometimes NaN
-                return isNaN(price) ? undefined : price;
+              type: {
+                selector: '.itemhead',
+                value: (el) => {
+                  const match = $(el)
+                    .text()
+                    .match(/\((.*?)\)/); // Get type from brackets
+                  return match ? match[1] : undefined;
+                },
               },
-            },
-            year: {
-              selector: '.itemorigin',
-              value: (el) => {
-                const match = $(el)
-                  .text()
-                  .match(/(\d{4})/);
-                return match ? Number(match[1]) : undefined;
+              marketPrice: {
+                selector: '.itemvalue',
+                value: (el) => {
+                  const price = Number($(el).text().replaceAll(',', '')); // Remove commas then parse to number, is sometimes NaN
+                  return isNaN(price) ? undefined : price;
+                },
               },
-            },
-            demand: {
-              selector: '.itembody',
-              value: (el) => {
-                const match = $(el)
-                  .text()
-                  .match(/Demand - (\d)/);
-                return match ? Number(match[1]) : undefined;
+              year: {
+                selector: '.itemorigin',
+                value: (el) => {
+                  const match = $(el)
+                    .text()
+                    .match(/(\d{4})/);
+                  return match ? Number(match[1]) : undefined;
+                },
+              },
+              demand: {
+                selector: '.itembody',
+                value: (el) => {
+                  const match = $(el)
+                    .text()
+                    .match(/Demand - (\d)/);
+                  return match ? Number(match[1]) : undefined;
+                },
               },
             },
           },
-        },
-      ],
-    });
+        ],
+      });
 
-    return prices.map((price) => ({ ...price, rarity, chroma }));
+      return prices.map((price) => ({ ...price, rarity, chroma }));
+    } catch (error) {
+      this.logger.error(`Error while fetching ${endpoint}\n ${error}`);
+      throw error;
+    }
   }
 
   /**
@@ -175,8 +212,37 @@ export class ScraperService {
         this.logger.log(`Price unchanged for: ${JSON.stringify(scrapedPrice)}.`);
       }
     } catch (error) {
-      this.logger.warn(error);
+      this.logger.warn(error.message);
     }
+  }
+
+  private async sleep(delay: number) {
+    return new Promise((resolve) => setTimeout(resolve, delay));
+  }
+
+  /**
+   * Run a series of functions with some base delay (and randomness between delays) betweem them, instant retries if they fail.
+   * Run the functions in order.
+   */
+  private async randomSequentialStaggerWithRetries<T>(
+    funcs: Array<() => Promise<T>>,
+    delay: number,
+    retries: number = PAGE_SCRAPE_RETRIES
+  ): Promise<T[]> {
+    const results: Array<T> = [];
+    for (const fn of funcs) {
+      let tries = 0;
+      while (tries < retries) {
+        try {
+          results.push(await fn());
+          await this.sleep(delay + ((Math.random() * 2 - 1) * delay) / 4);
+          break;
+        } catch {
+          tries++;
+        }
+      }
+    }
+    return results;
   }
 
   /**
@@ -185,8 +251,11 @@ export class ScraperService {
   @Cron(CronExpression.EVERY_DAY_AT_MIDNIGHT)
   async scrapeAndUpdatePrices() {
     const scrapedPrices = (
-      await Promise.all(
-        ITEM_ENDPOINT_DETAILS.map((endpointDetails) => this.getScrapedPrices(endpointDetails))
+      await this.randomSequentialStaggerWithRetries(
+        ITEM_ENDPOINT_DETAILS.map(
+          (endpointDetails) => () => this.getScrapedPrices(endpointDetails)
+        ),
+        PAGE_SCRAPE_DELAY
       )
     ).flat();
 
