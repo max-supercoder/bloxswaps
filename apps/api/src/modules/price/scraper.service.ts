@@ -162,6 +162,7 @@ export class ScraperService {
     });
 
     if (matchingItems.length === 0) {
+      this.logger.log(scrapedPrice);
       throw new Error(`No matching item details found for: ${JSON.stringify(scrapedPrice)}`);
     }
     if (matchingItems.length > 1) {
@@ -209,7 +210,11 @@ export class ScraperService {
           },
         });
       } else {
-        this.logger.log(`Price unchanged for: ${JSON.stringify(scrapedPrice)}.`);
+        this.logger.log(
+          `Price unchanged for: ${JSON.stringify(
+            scrapedPrice
+          )} with most recent prices ${JSON.stringify(mostRecentPrices)}`
+        );
       }
     } catch (error) {
       this.logger.warn(error.message);
