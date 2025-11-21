@@ -126,11 +126,14 @@ export class ScraperService {
    * Calculates buy and sell prices based on market price.
    */
   private getPrices(marketPrice: number) {
+    const spreadModifier = new Decimal(PRICE_SPREAD).div(2);
+    const midPrice = new Decimal(marketPrice);
+
     // Do DP conversion here to avoid Postgres Banker's rounding
     return {
-      buyPrice: new Decimal(marketPrice * (1 - PRICE_SPREAD / 2)).toDP(2),
-      sellPrice: new Decimal(marketPrice).toDP(2),
-      marketPrice: new Decimal(marketPrice * (1 + PRICE_SPREAD / 2)).toDP(2),
+      buyPrice: midPrice.times(new Decimal(1).minus(spreadModifier)).toDP(2),
+      sellPrice: midPrice.times(new Decimal(1).plus(spreadModifier)).toDP(2),
+      marketPrice: midPrice.toDP(2),
     };
   }
 
