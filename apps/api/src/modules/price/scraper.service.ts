@@ -1,5 +1,5 @@
 import { ITEM_ENDPOINT_DETAILS } from '@api/src/constants/endpoints.constants';
-import { PRICE_SPREAD } from '@api/src/constants/price.constants';
+import { MIN_BUY_PRICE, MIN_SELL_PRICE, PRICE_SPREAD } from '@api/src/constants/price.constants';
 import {
   PAGE_SCRAPE_DELAY,
   PAGE_SCRAPE_RETRIES,
@@ -126,13 +126,18 @@ export class ScraperService {
    * Calculates buy and sell prices based on market price.
    */
   private getPrices(marketPrice: number) {
-    const spreadModifier = new Decimal(PRICE_SPREAD).div(2);
+    const spreadModifier = PRICE_SPREAD.div(2);
     const midPrice = new Decimal(marketPrice);
-
     // Do DP conversion here to avoid Postgres Banker's rounding
     return {
-      buyPrice: midPrice.times(new Decimal(1).minus(spreadModifier)).toDP(2),
-      sellPrice: midPrice.times(new Decimal(1).plus(spreadModifier)).toDP(2),
+      buyPrice: Decimal.max(
+        midPrice.times(new Decimal(1).minus(spreadModifier)).toDP(2),
+        MIN_BUY_PRICE
+      ),
+      sellPrice: Decimal.max(
+        midPrice.times(new Decimal(1).plus(spreadModifier)).toDP(2),
+        MIN_SELL_PRICE
+      ),
       marketPrice: midPrice.toDP(2),
     };
   }
