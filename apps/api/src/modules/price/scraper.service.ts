@@ -213,7 +213,9 @@ export class ScraperService {
         this.logger.log(
           `Price unchanged for: ${JSON.stringify(
             scrapedPrice
-          )} with most recent prices ${JSON.stringify(mostRecentPrices)}`
+          )} with most recent prices ${JSON.stringify(
+            mostRecentPrices
+          )}, new prices ${JSON.stringify(newPrices)}`
         );
       }
     } catch (error) {
