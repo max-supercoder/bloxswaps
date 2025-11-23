@@ -1,0 +1,64 @@
+resource "aws_security_group" "db" {
+  name        = "bloxswaps-${var.environment}-db-sg"
+  description = "Allow inbound traffic from API and VPN"
+  vpc_id      = var.vpc_id
+
+  ingress {
+    from_port       = 5432
+    to_port         = 5432
+    protocol        = "tcp"
+    security_groups = [var.api_sg_id, var.vpn_sg_id]
+  }
+
+  tags = {
+    Terraform   = "true"
+    Environment = var.environment
+    Name        = "bloxswaps-${var.environment}-db-sg"
+  }
+}
+
+module "db" {
+  source  = "terraform-aws-modules/rds/aws"
+  version = "6.13.1"
+
+  identifier = "bloxswaps-${var.environment}-db"
+
+  engine               = "postgres"
+  engine_version       = "17"
+  family               = "postgres17"
+  major_engine_version = "17"
+  instance_class       = var.instance_class
+
+  allocated_storage     = 20
+  max_allocated_storage = 100
+  storage_type          = "gp3"
+
+  publicly_accessible = false
+  multi_az            = false
+
+  db_name  = var.db_name
+  username = var.db_username
+  password = var.db_password
+
+
+  create_db_subnet_group = true
+  subnet_ids             = var.private_subnets
+
+  monitoring_interval    = 60
+  create_monitoring_role = true
+  monitoring_role_name   = "bloxswaps-${var.environment}-db-monitoring-role"
+
+  performance_insights_enabled = true
+
+  vpc_security_group_ids = [aws_security_group.db.id]
+
+  deletion_protection      = var.environment == "production"
+  delete_automated_backups = var.environment != "production"
+  backup_retention_period  = 7
+  skip_final_snapshot      = var.environment != "production"
+
+  tags = {
+    Terraform   = "true"
+    Environment = var.environment
+  }
+}
