@@ -29,6 +29,12 @@ variable "db_name" {
   default     = "bloxswaps"
 }
 
+variable "instance_class" {
+  description = "The instance class of the DB"
+  type        = string
+  default     = "db.t4g.micro"
+}
+
 variable "db_username" {
   description = "The DB admin user username"
   type        = string
