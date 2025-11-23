@@ -1,0 +1,41 @@
+variable "environment" {
+  description = "The deployment environment"
+  type        = string
+}
+
+variable "vpc_id" {
+  description = "The VPC to place the DB in"
+  type        = string
+}
+
+variable "private_subnets" {
+  description = "The private subnets to place the DB in"
+  type        = string
+}
+
+variable "api_sg_id" {
+  description = "The security group ID for the API service"
+  type        = string
+}
+
+variable "vpn_sg_id" {
+  description = "The security group ID for the VPN"
+  type        = string
+}
+
+variable "db_name" {
+  description = "The default DB database name"
+  type        = string
+  default     = "bloxswaps"
+}
+
+variable "db_username" {
+  description = "The DB admin user username"
+  type        = string
+  default     = "postgres"
+}
+
+variable "db_password" {
+  description = "The DB admin user password"
+  type        = string
+}
