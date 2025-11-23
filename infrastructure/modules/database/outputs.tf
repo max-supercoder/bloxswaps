@@ -1,0 +1,19 @@
+output "db_address" {
+  description = "The hostname of the RDS isntance (no port)"
+  value       = module.db.db_instance_address
+}
+
+output "db_port" {
+  description = "The listening port"
+  value       = module.db.db_instance_port
+}
+
+output "db_name" {
+  description = "The name of the database"
+  value       = module.db.db_instance_name
+}
+
+output "db_sg_id" {
+  description = "The DB security group ID"
+  value       = aws_security_group.db.id
+}
