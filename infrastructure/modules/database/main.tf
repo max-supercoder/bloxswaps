@@ -40,7 +40,6 @@ module "db" {
   username = var.db_username
   password = var.db_password
 
-
   create_db_subnet_group = true
   subnet_ids             = var.private_subnets
 
