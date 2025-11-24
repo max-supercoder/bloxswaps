@@ -17,3 +17,8 @@ output "db_sg_id" {
   description = "The DB security group ID"
   value       = aws_security_group.db.id
 }
+
+output "db_secret_arn" {
+  description = "The ARN of the AWS-managed secret containing the password"
+  value       = module.db.db_instance_master_user_secret_arn
+}

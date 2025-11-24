@@ -33,12 +33,13 @@ module "db" {
   max_allocated_storage = 100
   storage_type          = "gp3"
 
+  manage_master_user_password = true
+
   publicly_accessible = false
   multi_az            = false
 
   db_name  = var.db_name
   username = var.db_username
-  password = var.db_password
 
   create_db_subnet_group = true
   subnet_ids             = var.private_subnets
