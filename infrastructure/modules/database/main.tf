@@ -3,18 +3,31 @@ resource "aws_security_group" "db" {
   description = "Allow inbound traffic from API and VPN"
   vpc_id      = var.vpc_id
 
-  ingress {
-    from_port       = 5432
-    to_port         = 5432
-    protocol        = "tcp"
-    security_groups = [var.api_sg_id, var.vpn_sg_id]
-  }
-
   tags = {
     Terraform   = "true"
     Environment = var.environment
     Name        = "bloxswaps-${var.environment}-db-sg"
   }
+}
+
+resource "aws_vpc_security_group_ingress_rule" "db_from_api" {
+  security_group_id = aws_security_group.db.id
+
+  referenced_security_group_id = var.api_sg_id
+  from_port                    = 5432
+  to_port                      = 5432
+  ip_protocol                  = "tcp"
+  description                  = "Allow PostgreSQL access from API ECS Service"
+}
+
+resource "aws_vpc_security_group_ingress_rule" "db_from_vpn" {
+  security_group_id = aws_security_group.db.id
+
+  referenced_security_group_id = var.vpn_sg_id
+  from_port                    = 5432
+  to_port                      = 5432
+  ip_protocol                  = "tcp"
+  description                  = "Allow PostgreSQL access from VPN"
 }
 
 module "db" {
