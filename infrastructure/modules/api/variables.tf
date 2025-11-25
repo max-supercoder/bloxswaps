@@ -18,3 +18,13 @@ variable "api_port" {
   type        = string
   default     = "3000"
 }
+
+variable "public_subnets" {
+  description = "List of public subnet CIDR blocks"
+  type        = list(string)
+}
+
+variable "certificate_arn" {
+  description = "SSL certificate ARN for API instance"
+  type        = string
+}

@@ -85,6 +85,63 @@ resource "aws_vpc_security_group_egress_rule" "api_outbound" {
   description = "Allow traffic from API to anywhere"
 }
 
+module "alb" {
+  source  = "terraform-aws-modules/alb/aws"
+  version = "10.3.0"
+
+  name    = "bloxswaps-${var.environment}-api-alb"
+  vpc_id  = var.vpc_id
+  subnets = var.public_subnets
+
+  security_groups = [aws_security_group.alb.id]
+
+  listeners = {
+    api-http-https-redirect = {
+      port     = 80
+      protocol = "HTTP"
+      redirect = {
+        port        = "443"
+        protocol    = "HTTPS"
+        status_code = "HTTP_301"
+      }
+    }
+    api-https = {
+      port            = 443
+      protocol        = "HTTPS"
+      certificate_arn = var.certificate_arn
+      forward = {
+        target_group_key = "api-tg"
+      }
+    }
+  }
+
+  target_groups = {
+    api-tg = {
+      name        = "bloxswaps-${var.environment}-api-tg"
+      protocol    = "HTTP"
+      target_type = "ip"
+      port        = var.api_port
+
+      health_check = {
+        enabled             = true
+        path                = "/health"
+        matcher             = "200"
+        interval            = 30
+        timeout             = 5
+        healthy_threshold   = 2
+        unhealthy_threshold = 2
+      }
+
+      deregistration_delay = 10
+    }
+  }
+
+  tags = {
+    Terraform   = "true"
+    Environment = var.environment
+  }
+}
+
 
 module "ecs" {
   source  = "terraform-aws-modules/ecs/aws"
