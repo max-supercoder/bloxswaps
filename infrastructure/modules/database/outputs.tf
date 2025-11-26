@@ -22,3 +22,8 @@ output "db_secret_arn" {
   description = "The ARN of the AWS-managed secret containing the password"
   value       = module.db.db_instance_master_user_secret_arn
 }
+
+output "db_engine" {
+  description = "The engine of the DB"
+  value       = module.db.db_instance_engine
+}

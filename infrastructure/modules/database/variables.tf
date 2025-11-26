@@ -10,7 +10,7 @@ variable "vpc_id" {
 
 variable "private_subnets" {
   description = "The private subnets to place the DB in"
-  type        = string
+  type        = list(string)
 }
 
 variable "api_sg_id" {
