@@ -64,7 +64,7 @@ const composedConfig = withPlugins(
         { source: "/api/healthz", destination: "/api/health" },
         { source: "/health", destination: "/api/health" },
         { source: "/ping", destination: "/api/health" },
-        { source: "/prices", destination: "/values" },
+        { source: "/prices", destination: "/" },
       ];
     },
     async headers() {
