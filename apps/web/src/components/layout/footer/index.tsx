@@ -6,8 +6,11 @@ import FooterItems from "./FooterItems";
 
 // import Logo from '/svg/logo.svg';
 
-// Note: Footer must be client-side rendered as it is in the footer of the page, meaning it will not be re-rendered on navigation if statically generated
-export default async function Footer() {
+export interface FooterProps {
+  isAuthenticated: boolean;
+}
+
+export default async function Footer(props: FooterProps) {
   const t = await getTranslations("FOOTER");
   const currentYear = new Date().getFullYear();
 
@@ -40,7 +43,7 @@ export default async function Footer() {
 
             {/* Navigation and social links */}
             <div className="w-full flex justify-between flex-wrap xl:flex-nowrap gap-8 2xl:gap-20">
-              <FooterItems />
+              <FooterItems isAuthenticated={props.isAuthenticated} />
             </div>
           </div>
 

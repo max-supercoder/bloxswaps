@@ -13,8 +13,8 @@ export const generateMetadata = async () => {
     description: t("META.DESCRIPTION"),
     keywords: t("META.KEYWORDS").split(","),
     robots: {
-      index: true,
-      follow: true,
+      index: false,
+      follow: false,
     },
   });
 };
