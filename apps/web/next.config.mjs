@@ -103,6 +103,7 @@ const composedConfig = withPlugins(
       return [
         { source: "/&", destination: "/", permanent: true },
         { source: "/$", destination: "/", permanent: true },
+        { source: "/BloxSwaps", destination: "/", permanent: true },
       ];
     },
   },
