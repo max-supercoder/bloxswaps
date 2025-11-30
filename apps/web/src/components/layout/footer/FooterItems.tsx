@@ -10,11 +10,14 @@ import { Link } from "@web/src/i18n/navigation";
 import env from "env.mjs";
 import { useTranslations } from "next-intl";
 import React from "react";
+import { FooterProps } from ".";
+
 type InternalFooterItem = {
   kind: "internal";
   href: Href;
   label: string;
   prefetch?: boolean;
+  authorized?: boolean;
 };
 
 type ExternalFooterItem = {
@@ -38,8 +41,10 @@ interface SocialMedia {
   link: string;
 }
 
-export default function FooterItems() {
+export default function FooterItems(props: FooterProps) {
   const t = useTranslations("FOOTER");
+
+  const isAuthenticated = props.isAuthenticated ?? false;
 
   const menuItems: FooterColumn[] = [
     {
@@ -54,7 +59,12 @@ export default function FooterItems() {
       items: [
         { kind: "internal", href: "/blog", label: t("ROUTES.BLOG") },
         { kind: "internal", href: "/trade", label: t("ROUTES.TRADE") },
-        { kind: "internal", href: "/affiliate", label: t("ROUTES.AFFILIATE") },
+        {
+          kind: "internal",
+          href: "/affiliate",
+          label: t("ROUTES.AFFILIATE"),
+          authorized: true,
+        },
       ],
     },
   ];
@@ -114,7 +124,7 @@ export default function FooterItems() {
 
   return (
     <>
-      {menuItems.map((menu, index) => {
+      {menuItems.map((menu) => {
         return (
           <div key={`${menu.colLabel}-column`} className="w-full lg:w-auto">
             <div className="mb-8 lg:mb-0">
@@ -122,40 +132,47 @@ export default function FooterItems() {
                 {menu.colLabel}
               </h3>
               <ul className="space-y-4">
-                {menu.items.map((item) => (
-                  <React.Fragment
-                    key={item.kind === "internal" ? item.href.toString() : item.url.toString()}
-                  >
-                    {item.kind === "internal" ? (
-                      <li className="group">
+                {menu.items.map((item) => {
+                  const isInternal = item.kind === "internal";
+                  const shouldHideItem = isInternal && item.authorized && !isAuthenticated;
+
+                  if (shouldHideItem) {
+                    return null;
+                  }
+
+                  if (isInternal) {
+                    return (
+                      <li key={item.href.toString()} className="group">
                         <Link
                           className="text-white/70 hover:text-accent transition-all duration-300 block relative"
                           href={item.href}
-                          prefetch={item.href === "/trade"}
+                          prefetch={item.prefetch ?? item.href === "/trade"}
                           target="_parent"
                         >
                           <span className="absolute -left-4 opacity-0 transform -translate-x-2 group-hover:opacity-100 group-hover:translate-x-0 transition-all duration-300 text-accent">
-                            ›
+                            {">"}
                           </span>
                           <span className="inline-block group-hover:translate-x-1 transition-all duration-300">
                             {item.label}
                           </span>
                         </Link>
                       </li>
-                    ) : (
-                      <li key={item.url} className="group">
-                        <a
-                          className="text-white/70 hover:text-accent transition-all duration-300 block relative"
-                          href={item.url.toString()}
-                          rel="noopener noreferrer nofollow"
-                          target="_blank"
-                        >
-                          {item.label}
-                        </a>
-                      </li>
-                    )}
-                  </React.Fragment>
-                ))}
+                    );
+                  }
+
+                  return (
+                    <li key={item.url.toString()} className="group">
+                      <a
+                        className="text-white/70 hover:text-accent transition-all duration-300 block relative"
+                        href={item.url.toString()}
+                        rel="noopener noreferrer nofollow"
+                        target="_blank"
+                      >
+                        {item.label}
+                      </a>
+                    </li>
+                  );
+                })}
               </ul>
             </div>
           </div>

@@ -9,7 +9,7 @@ import { Href } from "@web/data/Navigation";
 import env from "@web/env.mjs";
 import { Breadcrumbs } from "@web/src/components/Breadcrumbs";
 import JsonLd from "@web/src/components/JsonLd";
-import { redirect } from "@web/src/i18n/navigation";
+import { permanentRedirect } from "@web/src/i18n/navigation";
 import { Locale } from "@web/src/i18n/request";
 import { BreadcrumbItem } from "@web/src/types/breadcrumbs";
 import { Metadata } from "next";
@@ -96,20 +96,11 @@ export async function generateMetadata({ params }: BlogPostPageProps): Promise<M
   const publishedTime = post.sys.firstPublishedAt;
   const authorName = post.author?.name;
 
-  // Generate language-specific URLs
-  const languages = Object.fromEntries(
-    routing.locales.map((lang) => [
-      lang,
-      `${env.NEXT_PUBLIC_SITE_DOMAIN}/${lang === "en" ? "" : `${lang}/`}blog/${slug}`,
-    ]),
-  );
-
   return {
     title,
     description,
     alternates: {
       canonical: url,
-      languages,
     },
     robots: {
       index: true,
@@ -343,7 +334,7 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
   const post = await getBlogPost(slug, locale, false);
 
   if (!post) {
-    return redirect({ href: "/blog", locale });
+    return permanentRedirect({ href: "/blog", locale });
   }
 
   const latestPosts = await getLatestPosts(locale, slug, false);

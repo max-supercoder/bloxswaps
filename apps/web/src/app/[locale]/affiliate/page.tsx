@@ -1,9 +1,12 @@
 import Client from "@web/src/app/[locale]/affiliate/client";
+import { redirect } from "@web/src/i18n/navigation";
+import { Locale } from "@web/src/i18n/request";
 import generateSEO from "@web/src/utils/seo";
 import { isAxiosError } from "axios";
 import { getTranslations } from "next-intl/server";
-import { redirect } from "next/navigation";
+import { unauthorized } from "next/navigation";
 import { getSession, getUserAffiliateCode } from "../../actions";
+import ErrorPage from "../error";
 
 export const generateMetadata = async () => {
   const t = await getTranslations("AFFILIATE");
@@ -13,14 +16,14 @@ export const generateMetadata = async () => {
     description: t("META.DESCRIPTION"),
     keywords: t("META.KEYWORDS").split(","),
     robots: {
-      index: true,
-      follow: true,
+      index: false,
+      follow: false,
     },
   });
 };
 
 interface PageProps {
-  params: Promise<{ locale: string }>;
+  params: Promise<{ locale: Locale }>;
 }
 
 const Index = async ({ params }: PageProps) => {
@@ -28,13 +31,14 @@ const Index = async ({ params }: PageProps) => {
   try {
     const session = await getSession();
     if (!session?.user) {
-      redirect(`/${locale === "en" ? "" : `${locale}/`}not-found`);
+      return unauthorized();
     }
   } catch (error) {
     if (isAxiosError(error)) {
       if (error.response?.status === 403) {
-        redirect(`/${locale === "en" ? "" : `${locale}/`}not-found`);
+        return unauthorized();
       }
+      return <ErrorPage error={error} reset={() => redirect({ href: "/", locale })} />;
     }
     throw error;
   }
@@ -45,9 +49,7 @@ const Index = async ({ params }: PageProps) => {
     return <Client affiliateCode={affiliateCode || ""} />;
   } catch (error) {
     if (isAxiosError(error)) {
-      if (error.response?.status === 403) {
-        redirect(`/${locale === "en" ? "" : `${locale}/`}not-found`);
-      }
+      return <ErrorPage error={error} reset={() => redirect({ href: "/", locale })} />;
     }
     // For new users without affiliate codes, just render with empty string
     return <Client affiliateCode="" />;

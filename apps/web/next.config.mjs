@@ -27,6 +27,7 @@ const composedConfig = withPlugins(
     typedRoutes: true,
     experimental: {
       externalDir: true,
+      authInterrupts: true,
       viewTransition: true,
       optimizePackageImports: ["@heroui/react", "@phosphor-icons/react"],
     },
@@ -64,7 +65,7 @@ const composedConfig = withPlugins(
         { source: "/api/healthz", destination: "/api/health" },
         { source: "/health", destination: "/api/health" },
         { source: "/ping", destination: "/api/health" },
-        { source: "/prices", destination: "/values" },
+        { source: "/prices", destination: "/" },
       ];
     },
     async headers() {
@@ -96,6 +97,13 @@ const composedConfig = withPlugins(
         { source: "/:path*.css", headers: [{ key: "X-Robots-Tag", value: "noindex" }] },
         // (Optional) in case a sourcemap slips through
         { source: "/:path*.map", headers: [{ key: "X-Robots-Tag", value: "noindex" }] },
+      ];
+    },
+    async redirects() {
+      return [
+        { source: "/&", destination: "/", permanent: true },
+        { source: "/$", destination: "/", permanent: true },
+        { source: "/BloxSwaps", destination: "/", permanent: true },
       ];
     },
   },

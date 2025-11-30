@@ -1,3 +1,4 @@
+import env from "@web/env.mjs";
 import { Messages } from "@web/src/@types/i18n";
 import { Locale } from "@web/src/i18n/request";
 import generateSEO from "@web/src/utils/seo";
@@ -73,11 +74,15 @@ export const generateMetadata = async ({ params }: { params: Promise<{ locale: L
   // Fetch translations for metadata
   const t = await getTranslations({ locale, namespace: "PAGES.FAQ" });
   const faqSchema = await generateFaqSchema(locale);
+  const url = `${env.NEXT_PUBLIC_SITE_DOMAIN}/${locale === "en" ? "" : `${locale}/`}faq`;
 
   const baseMetadata = generateSEO({
     title: t("META_TITLE"),
     description: t("META_DESCRIPTION"),
     keywords: t("META_KEYWORDS"),
+    alternates: {
+      canonical: url,
+    },
   });
 
   if (faqSchema) {

@@ -15,7 +15,7 @@ export function ContentLayout({ children, user }: ContentLayoutProps) {
       <div className="relative h-full w-full">
         <Header user={user} />
         <main className="h-full w-full relative z-10 pt-16">{children}</main>
-        <Footer />
+        <Footer isAuthenticated={Boolean(user)} />
       </div>
     </div>
   );
