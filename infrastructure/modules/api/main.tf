@@ -265,9 +265,9 @@ module "ecs" {
         }
       }
     }
-
-    create_cloudwatch_log_group            = true
-    cloudwatch_log_group_name              = "/ecs/bloxswaps-${var.environment}-api"
-    cloudwatch_log_group_retention_in_days = var.environment == "production" ? 90 : 7
   }
+
+  create_cloudwatch_log_group            = true
+  cloudwatch_log_group_name              = "/ecs/bloxswaps-${var.environment}-api"
+  cloudwatch_log_group_retention_in_days = var.environment == "production" ? 90 : 7
 }
