@@ -20,7 +20,7 @@ variable "api_port" {
 }
 
 variable "public_subnets" {
-  description = "List of public subnet CIDR blocks"
+  description = "List of public subnets"
   type        = list(string)
 }
 
