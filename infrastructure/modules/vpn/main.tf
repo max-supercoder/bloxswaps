@@ -4,9 +4,7 @@ resource "aws_security_group" "vpn" {
   vpc_id      = var.vpc_id
 
   tags = {
-    Name        = "bloxswaps-${var.environment}-vpn-sg"
-    Terraform   = "true"
-    Environment = var.environment
+    Name = "bloxswaps-${var.environment}-vpn-sg"
   }
 }
 
@@ -64,9 +62,7 @@ resource "aws_instance" "vpn" {
               EOF
 
   tags = {
-    Name        = "bloxswaps-${var.environment}-vpn"
-    Environment = var.environment
-    Terraform   = "true"
+    Name = "bloxswaps-${var.environment}-vpn"
   }
 }
 
@@ -75,7 +71,6 @@ resource "aws_eip" "vpn" {
   domain   = "vpc"
 
   tags = {
-    Name        = "bloxswaps-${var.environment}-vpn-eip"
-    Environment = var.environment
+    Name = "bloxswaps-${var.environment}-vpn-eip"
   }
 }

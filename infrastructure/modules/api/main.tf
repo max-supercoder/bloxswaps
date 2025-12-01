@@ -8,11 +8,6 @@ resource "random_password" "session_secret" {
 resource "aws_secretsmanager_secret" "session_secret" {
   name        = "bloxswaps/${var.environment}/session-secret"
   description = "Bloxswaps ${var.environment} session secret env variable"
-
-  tags = {
-    Terraform   = "true"
-    Environment = var.environment
-  }
 }
 
 resource "aws_secretsmanager_secret_version" "session_secret" {
@@ -30,9 +25,7 @@ resource "aws_security_group" "alb" {
   vpc_id = var.vpc_id
 
   tags = {
-    Terraform   = "true"
-    Environment = var.environment
-    Name        = "bloxswaps-${var.environment}-api-alb-sg"
+    Name = "bloxswaps-${var.environment}-api-alb-sg"
   }
 }
 
@@ -276,10 +269,5 @@ module "ecs" {
     create_cloudwatch_log_group            = true
     cloudwatch_log_group_name              = "/ecs/bloxswaps-${var.environment}-api"
     cloudwatch_log_group_retention_in_days = var.environment == "production" ? 90 : 7
-  }
-
-  tags = {
-    terraform   = "true"
-    Environment = var.environment
   }
 }

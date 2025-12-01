@@ -4,9 +4,7 @@ resource "aws_security_group" "db" {
   vpc_id      = var.vpc_id
 
   tags = {
-    Terraform   = "true"
-    Environment = var.environment
-    Name        = "bloxswaps-${var.environment}-db-sg"
+    Name = "bloxswaps-${var.environment}-db-sg"
   }
 }
 
@@ -69,9 +67,4 @@ module "db" {
   delete_automated_backups = var.environment != "production"
   backup_retention_period  = var.environment == "production" ? 7 : 0
   skip_final_snapshot      = var.environment != "production"
-
-  tags = {
-    Terraform   = "true"
-    Environment = var.environment
-  }
 }

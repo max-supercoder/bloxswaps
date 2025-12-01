@@ -11,9 +11,4 @@ module "vpc" {
 
   enable_nat_gateway = true
   single_nat_gateway = true
-
-  tags = {
-    Terraform   = "true"
-    Environment = var.environment
-  }
 }
