@@ -59,6 +59,14 @@ resource "aws_instance" "vpn" {
               systemctl start docker
               systemctl enable docker
               usermod -aG docker ec2-user
+
+              docker pull kylemanna/openvpn
+              docker volume create --name ovpn-data
+
+              # 'ovpn' is now the command for running any of the OVPN config commands in docker once SSHd in
+              echo "alias ovpn='docker run -v ovpn-data:/etc/openvpn --rm -it kylemanna/openvpn'" >> /home/ec2-user/.bashrc
+              # Set environment as a permanent env var for when generating 
+              echo "export ENVIRONMENT=${var.environment}" >> /home/ec2-user/.bashrc
               EOF
 
   tags = {
