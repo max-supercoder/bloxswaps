@@ -1,0 +1,62 @@
+variable "environment" {
+  description = "The deployment environment"
+  type        = string
+}
+
+variable "vpc_id" {
+  description = "The VPC ID that the API is contained within"
+  type        = string
+}
+
+variable "db_secret_arn" {
+  description = "Secret ARN for DB"
+  type        = string
+}
+
+variable "api_port" {
+  description = "The port for the API to run from"
+  type        = string
+  default     = "3000"
+}
+
+variable "public_subnets" {
+  description = "List of public subnets"
+  type        = list(string)
+}
+
+variable "certificate_arn" {
+  description = "SSL certificate ARN for API instance"
+  type        = string
+}
+
+variable "private_subnets" {
+  description = "The private subnets to place the DB in"
+  type        = list(string)
+}
+
+variable "container_image" {
+  description = "Built image URI for API container"
+  type        = string
+  # Placeholder image for first run
+  default = "public.ecr.aws/nginx/nginx:latest"
+}
+
+variable "db_address" {
+  description = "The hostname of the RDS isntance (no port)"
+  type        = string
+}
+
+variable "db_port" {
+  description = "The listening port"
+  type        = string
+}
+
+variable "db_name" {
+  description = "The name of the database"
+  type        = string
+}
+
+variable "db_engine" {
+  description = "The engine of the database"
+  type        = string
+}
