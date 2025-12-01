@@ -37,9 +37,11 @@ variable "public_subnets" {
 variable "certificate_arn" {
   description = "SSL certificate ARN for API instance"
   type        = string
+  default     = "arn:aws:acm:us-east-2:225135750159:certificate/939f5dea-1f95-4f04-9669-c5d877dba62b"
 }
 
 variable "ssh_key_name" {
   description = "The name of the AWS Key Pair to use for SSH access"
   type        = string
+  default     = "bloxswaps-staging-vpn-server-key-pair"
 }
