@@ -11,7 +11,7 @@ module "database" {
   source = "../../modules/database"
 
   environment     = var.environment
-  private_subnets = var.private_subnets
+  private_subnets = module.network.private_subnets
   vpc_id          = module.network.vpc_id
   vpn_sg_id       = module.vpn.vpn_sg_id
   api_sg_id       = module.api.api_sg_id

@@ -15,8 +15,8 @@ variable "db_secret_arn" {
 
 variable "api_port" {
   description = "The port for the API to run from"
-  type        = string
-  default     = "3000"
+  type        = number
+  default     = 3000
 }
 
 variable "public_subnets" {

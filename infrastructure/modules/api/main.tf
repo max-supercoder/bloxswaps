@@ -136,10 +136,11 @@ module "alb" {
 
   target_groups = {
     api-tg = {
-      name        = "bloxswaps-${var.environment}-api-tg"
-      protocol    = "HTTP"
-      target_type = "ip"
-      port        = var.api_port
+      name              = "bloxswaps-${var.environment}-api-tg"
+      protocol          = "HTTP"
+      target_type       = "ip"
+      port              = var.api_port
+      create_attachment = false
 
       health_check = {
         enabled             = true
@@ -220,7 +221,7 @@ module "ecs" {
           memory    = 1024
           essential = true
 
-          port_mappings = [
+          portMappings = [
             {
               name          = "bloxswaps-api-http"
               containerPort = var.api_port
