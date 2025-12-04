@@ -75,6 +75,12 @@ local function initializeBot()
 	-- Wait for WebSocket connection
 	task.wait(3)
 
+	if getconnections then
+		for i, v in pairs(getconnections(Players.LocalPlayer.Idled)) do
+			v:Disable()
+		end
+	end
+
 	-- Initialize trade handlers
 	if getgenv().TradeHandlerModule then
 		getgenv().TradeHandlerModule.setupTradeHandlers()
