@@ -26,10 +26,17 @@ module "vpn" {
   public_subnet = module.network.public_subnets[0]
 }
 
+module "cluster" {
+  source = "../../modules/cluster"
+
+  environment = var.environment
+}
+
 module "api" {
   source = "../../modules/api"
 
   environment     = var.environment
+  cluster_arn     = module.cluster.cluster_arn
   vpc_id          = module.network.vpc_id
   private_subnets = module.network.private_subnets
   public_subnets  = module.network.public_subnets
