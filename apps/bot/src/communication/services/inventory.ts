@@ -21,47 +21,45 @@ const inventoryServiceBase = {
       const assetIds: number[] = [];
 
       // Collect all asset IDs
-      Object.entries(data.items).forEach(([_, item]) => {
+      for (const [_, item] of Object.entries(data.items)) {
         const assetId = Number(item.assetId);
         if (!Number.isNaN(assetId) && assetId > 0) {
           assetIds.push(assetId);
         }
-      });
+      }
 
       // Get thumbnails for all assets at once
       const thumbnailResults = await getAssetThumbnails(assetIds);
 
-      // Create a Map for efficient asset ID to thumbnail lookup
-      const thumbnailMap = new Map<number, string>();
+      if (!thumbnailResults) {
+        throw new Error("Failed to fetch thumbnails for item details");
+      }
 
-      // Map each assetId to its thumbnail
-      assetIds.forEach((assetId, index) => {
-        thumbnailMap.set(assetId, thumbnailResults[index]);
-      });
 
       // Prepare items with image URLs
       const updatedItems: Record<string, Partial<ItemDetails>> = {};
 
       // Process each item using the asset ID for direct lookup
-      Object.entries(data.items).forEach(([itemName, itemDetails]) => {
+      for (const [itemName, itemDetails] of Object.entries(data.items)) {
         const assetId = Number(itemDetails.assetId);
 
         // Get thumbnail directly using the asset ID
-        const imageUrl = thumbnailMap.get(assetId) || "";
+        const imageUrl = thumbnailResults.get(assetId) || "";
+
         // Add the item with its image URL
         updatedItems[itemName] = {
           ...itemDetails,
           image: imageUrl,
           rarity: ItemRarity[itemDetails.rarity as keyof typeof ItemRarity] ?? ItemRarity.COMMON,
         };
-      });
+      }
 
       // Database operations (Previously in bulkUpsertItemDetails)
       try {
         // Convert dictionary to array with inGameName
         const itemsArray = Object.entries(updatedItems).map(([inGameName, details]) => ({
           inGameName,
-          ...(details as object),
+          ...details,
         }));
 
         const validatedItems = itemsArray.map((item) => ItemDetailsSchema.parse(item));
@@ -115,7 +113,7 @@ const inventoryServiceBase = {
           // Collect all updated item IDs
           updatedItemIds.push(...batchResults.map((item) => item.id));
         }
-        return { success: true };
+        return { success: true , };
       } catch (error) {
         console.error("Failed to update item details:", error);
         throw error;
