@@ -51,14 +51,14 @@ const composedConfig = withPlugins(
 
     pageExtensions: ["js", "jsx", "mdx", "ts", "tsx"],
     // Align Turbopack with next-intl's virtual module resolution
-    turbopack: {
-      resolveAlias: {
-        "@": path.resolve(__dirname, "."),
-        "next-intl/config": "./src/i18n/request.ts",
-      },
-      resolveExtensions: [".ts", ".tsx", ".mts", ".js", ".jsx", ".mjs", ".cjs"],
-      root: path.resolve(__dirname, "../.."), // adjust root to monorepo root
-    },
+    // turbopack: {
+    //   resolveAlias: {
+    //     "@": path.resolve(__dirname, "."),
+    //     "next-intl/config": "./src/i18n/request.ts",
+    //   },
+    //   resolveExtensions: [".ts", ".tsx", ".mts", ".js", ".jsx", ".mjs", ".cjs"],
+    //   root: path.resolve(__dirname, "../.."), // adjust root to monorepo root
+    // },
     async rewrites() {
       return [
         { source: "/healthz", destination: "/api/health" },
