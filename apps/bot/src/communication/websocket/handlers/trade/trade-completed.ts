@@ -97,21 +97,6 @@ export class TradeCompletedHandler extends BaseEventHandler<TradeCompletedMessag
           .catch((error) => {
             this.log("error", `Failed to update user inventory after trade`, { botId, error });
           }),
-        context.gameSessionManager
-          .getUserInventory(botId, bot.name)
-          .then((inventoryResponse) => {
-            if (inventoryResponse.success && inventoryResponse.data?.items) {
-              context.inventoryService.syncBotInventory({
-                id: botId,
-                name: bot.name,
-                items: inventoryResponse.data.items,
-                game: "MM2",
-              });
-            }
-          })
-          .catch((error) => {
-            this.log("error", `Failed to update bot inventory after trade`, { botId, error });
-          }),
         (async () => {
           // Notify user which bot is next after completion
           const updatedTrade = await context.tradeService.getBotTradeById(tradeState.tradeId, true);

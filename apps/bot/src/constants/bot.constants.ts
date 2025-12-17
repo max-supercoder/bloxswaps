@@ -2,6 +2,8 @@
  * Bot Management Constants
  */
 
+export const BOT_AUTO_INVENTORY_SYNC_INTERVAL = 60; // in minutes
+
 // Maximum retries for bot inventory sync
 export const BOT_INVENTORY_SYNC_MAX_RETRIES = 3;
 
