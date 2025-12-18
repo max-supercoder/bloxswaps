@@ -121,6 +121,7 @@ function MidFilters({ onStartTrade, startTradeLoading, onJoinTradeLobbyModalOpen
           <div className="w-full px-3 mt-4">
             <PriceSelector
               highestPrice={useProductFiltersStore((state) => state.receiveHighestPrice)}
+              lowestPrice={useProductFiltersStore((state) => state.receiveLowestPrice)}
               isRight={true}
             />
           </div>
