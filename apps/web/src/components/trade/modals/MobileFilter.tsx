@@ -2,7 +2,7 @@ import { Button, Divider, Modal, ModalContent } from "@heroui/react";
 import { X as XIcon } from "@phosphor-icons/react";
 import RarityFilters from "@web/src/components/trade/filters/CheckboxFilters/RarityFilter";
 import PriceSelector from "@web/src/components/trade/filters/PriceSelector";
-import { DEFAULT_SORT_OPTION, useProductFiltersStore } from "@web/src/stores/productFilters";
+import { useProductFiltersStore } from "@web/src/stores/productFilters";
 import { useTranslations } from "next-intl";
 import { useMemo } from "react";
 import TypeFilter from "../filters/CheckboxFilters/TypeFilter";
@@ -15,51 +15,21 @@ interface Props {
 
 export default function MobileFilter({ isDrawerOpened, onClose, isRight = false }: Props) {
   const t = useTranslations();
-  const { setFilters, receiveHighestPrice, sendHighestPrice, receiveLowestPrice, sendLowestPrice } = useProductFiltersStore();
+  const {
+    receiveHighestPrice,
+    sendHighestPrice,
+    receiveLowestPrice,
+    sendLowestPrice,
+    resetFilters,
+  } = useProductFiltersStore();
 
   const highestPrice = useMemo(() => {
     return isRight ? receiveHighestPrice : sendHighestPrice;
   }, [isRight, receiveHighestPrice, sendHighestPrice]);
 
   const lowestPrice = useMemo(() => {
-    return isRight
-      ? receiveLowestPrice
-      : sendLowestPrice;
+    return isRight ? receiveLowestPrice : sendLowestPrice;
   }, [isRight, receiveLowestPrice, sendLowestPrice]);
-
-  // we have a custom handler for mobile because we need to preserve the non-reset side
-  const handleResetFilters = () => {
-    // Get current filters to preserve the non-reset side
-    const currentFilters = useProductFiltersStore.getState().filters;
-
-    if (isRight) {
-      // Only reset receive filters
-      setFilters({
-        send: currentFilters.send,
-        receive: {
-          rarity: [],
-          type: [],
-          price: { min: receiveLowestPrice, max: receiveHighestPrice },
-          searchQuery: "",
-          sortBy: DEFAULT_SORT_OPTION,
-          displayedSearchQuery: "",
-        },
-      });
-    } else {
-      // Only reset send filters
-      setFilters({
-        send: {
-          rarity: [],
-          type: [],
-          price: { min: sendLowestPrice, max: sendHighestPrice },
-          searchQuery: "",
-          sortBy: DEFAULT_SORT_OPTION,
-          displayedSearchQuery: "",
-        },
-        receive: currentFilters.receive,
-      });
-    }
-  };
 
   return (
     <Modal isOpen={isDrawerOpened} size="full" onClose={onClose}>
@@ -84,7 +54,7 @@ export default function MobileFilter({ isDrawerOpened, onClose, isRight = false 
               </p>
               <Button
                 className="h-fit min-w-[46px] bg-dark-red py-1 px-2.5 rounded-md"
-                onPress={handleResetFilters}
+                onPress={() => resetFilters(isRight ? "APP" : "USER")}
               >
                 <p className="text-white text-[10px] leading-3 font-semibold ">
                   {t("COMMON.RESET")}

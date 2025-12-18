@@ -50,7 +50,7 @@ export default function PriceSelector({
     setValue([finalInitialMin, finalInitialMax]);
   }, []); // Run only when the side changes
 
-    // Effect 2: Sync local state FROM store changes (e.g., after resetFilters) OR when highestPrice changes
+  // Effect 2: Sync local state FROM store changes (e.g., after resetFilters) OR when highestPrice changes
   useEffect(() => {
     const storeMin = storePriceFilter.min ?? 1;
     // Clamp store max against the current highestPrice prop
@@ -81,12 +81,6 @@ export default function PriceSelector({
       const targetFilter = isRight ? currentFilters.receive : currentFilters.send;
 
       // Update store only if values actually changed
-      console.log({
-        currentMin: targetFilter.price.min,
-        currentMax: targetFilter.price.max,
-        clampedMin,
-        clampedMax,
-      });
       if (targetFilter.price.min !== clampedMin || targetFilter.price.max !== clampedMax) {
         const newFilters = { ...currentFilters };
         if (isRight) {
@@ -114,7 +108,7 @@ export default function PriceSelector({
       const newMin = Math.max(1, sliderValue[0] ?? lowestPrice, lowestPrice);
       const newMax = Math.min(sliderValue[1] ?? highestPrice, highestPrice);
       // Ensure min <= max
-      const finalValue = [Math.min(newMin, newMax-1), newMax];
+      const finalValue = [Math.min(newMin, newMax - 1), newMax];
 
       setValue(finalValue);
 
@@ -134,7 +128,6 @@ export default function PriceSelector({
         ? 1
         : parseFloat(event.target.value);
 
-      console.log(event.target.value);
       // Use current LOCAL state for comparison/clamping, providing defaults
       const currentMin = value[0] ?? lowestPrice;
       const currentMax = value[1] ?? highestPrice;
@@ -173,12 +166,6 @@ export default function PriceSelector({
       }
     };
   }, []);
-
-  console.log("PriceSelector Render:", {
-    highestPrice,
-    lowestPrice,
-    value,
-  });
 
   // --- Render ---
   return (
