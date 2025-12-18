@@ -116,6 +116,8 @@ interface ProductFiltersState {
   };
   sendHighestPrice: number;
   receiveHighestPrice: number;
+  sendLowestPrice: number;
+  receiveLowestPrice: number;
 }
 
 interface ProductFiltersActions {
@@ -123,9 +125,11 @@ interface ProductFiltersActions {
   resetFilters: () => void;
   setSendHighestPrice: (price: number) => void;
   setReceiveHighestPrice: (price: number) => void;
+  setSendLowestPrice: (price: number) => void;
+  setReceiveLowestPrice: (price: number) => void;
 }
 
-const clampMin = (min: number, max: number) => (min > max ? 0 : min);
+const clampMin = (min: number, max: number) => (min > max ? 1 : min);
 
 export const useProductFiltersStore = create<ProductFiltersState & ProductFiltersActions>(
   (set) => ({
@@ -143,6 +147,8 @@ export const useProductFiltersStore = create<ProductFiltersState & ProductFilter
     },
     sendHighestPrice: 100,
     receiveHighestPrice: 100,
+    sendLowestPrice: 1,
+    receiveLowestPrice: 1,
     setFilters: (filters) => set(() => ({ filters })),
     resetFilters: () =>
       set((state) => ({
@@ -194,6 +200,14 @@ export const useProductFiltersStore = create<ProductFiltersState & ProductFilter
             },
           },
         },
+      })),
+    setSendLowestPrice: (price) =>
+      set(() => ({
+        sendLowestPrice: price,
+      })),
+    setReceiveLowestPrice: (price) =>
+      set(() => ({
+        receiveLowestPrice: price,
       })),
   }),
 );

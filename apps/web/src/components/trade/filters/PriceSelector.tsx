@@ -6,19 +6,27 @@ import AnimatedImage from "../../ui/common/AnimatedImage";
 
 interface PriceSelectorProps {
   highestPrice: number;
+  lowestPrice: number;
   isRight?: boolean;
 }
 
-export default function PriceSelector({ highestPrice, isRight = false }: PriceSelectorProps) {
+export default function PriceSelector({
+  highestPrice,
+  lowestPrice,
+  isRight = false,
+}: PriceSelectorProps) {
   const t = useTranslations();
   // Local state for UI control, initialized simply
-  const [value, setValue] = useState<number[]>([0, highestPrice]);
+  const [value, setValue] = useState<number[]>([lowestPrice, highestPrice]);
 
   // Ref for debounce timer
   const debounceTimerRef = useRef<NodeJS.Timeout | null>(null);
 
   // Store access: select the specific filter price object and the setter
-  const setFilters = useProductFiltersStore((state) => state.setFilters);
+  const setFilters = useCallback(
+    useProductFiltersStore((state) => state.setFilters),
+    [],
+  );
   const storePriceFilter = useProductFiltersStore(
     useCallback(
       (state) => (isRight ? state.filters.receive.price : state.filters.send.price),
@@ -30,27 +38,26 @@ export default function PriceSelector({ highestPrice, isRight = false }: PriceSe
 
   // Effect 1: Initialize local state FROM store ONCE on mount/side change
   useEffect(() => {
-    const initialMin = storePriceFilter.min ?? 0;
+    const initialMin = Math.min(storePriceFilter.min ?? lowestPrice, lowestPrice);
     // Clamp initial max against the highestPrice prop passed during initialization
     const initialMax = Math.min(storePriceFilter.max ?? highestPrice, highestPrice);
     // Ensure min <= max
-    const clampedInitialMin = Math.min(initialMin, initialMax);
+    const clampedInitialMin = Math.min(initialMin, initialMax - 1);
     // Ensure value is not negative
-    const finalInitialMin = Math.max(0, clampedInitialMin);
-    const finalInitialMax = Math.max(0, initialMax);
+    const finalInitialMin = Math.max(1, clampedInitialMin);
+    const finalInitialMax = Math.max(1, initialMax);
 
     setValue([finalInitialMin, finalInitialMax]);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [highestPrice, storePriceFilter.max, storePriceFilter.min]); // Run only when the side changes
+  }, []); // Run only when the side changes
 
-  // Effect 2: Sync local state FROM store changes (e.g., after resetFilters) OR when highestPrice changes
+    // Effect 2: Sync local state FROM store changes (e.g., after resetFilters) OR when highestPrice changes
   useEffect(() => {
-    const storeMin = storePriceFilter.min ?? 0;
+    const storeMin = storePriceFilter.min ?? 1;
     // Clamp store max against the current highestPrice prop
     const storeMax = Math.min(storePriceFilter.max ?? highestPrice, highestPrice);
     // Ensure min <= max and >= 0
-    const clampedStoreMin = Math.max(0, Math.min(storeMin, storeMax));
-    const clampedStoreMax = Math.max(0, storeMax); // Ensure max is not negative
+    const clampedStoreMin = Math.max(1, Math.min(storeMin, storeMax));
+    const clampedStoreMax = Math.max(1, storeMax); // Ensure max is not negative
 
     // Update local state ONLY if it differs from the (clamped) store state
     // Prevents loops and unnecessary re-renders
@@ -59,23 +66,27 @@ export default function PriceSelector({ highestPrice, isRight = false }: PriceSe
     }
     // Intentionally not depending on `value` here, as this effect syncs FROM store/props TO local state
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [storePriceFilter, highestPrice, value[0]]);
-
-  // --- Store Update Logic ---
+  }, [storePriceFilter, highestPrice]);
 
   // Debounced function to update the Zustand store
   const updateStore = useCallback(
     (newValue: number[]) => {
       // Ensure values are numbers and properly ordered/clamped before sending
-      const min = Math.max(0, newValue[0] ?? 0);
-      const max = Math.max(0, newValue[1] ?? highestPrice);
-      const clampedMin = Math.min(min, max);
+      const min = Math.max(1, newValue[0] ?? lowestPrice);
+      const max = Math.max(1, newValue[1] ?? highestPrice);
+      const clampedMin = Math.max(min, lowestPrice);
       const clampedMax = Math.min(Math.max(min, max), highestPrice); // Ensure max <= highestPrice
 
       const currentFilters = useProductFiltersStore.getState().filters;
       const targetFilter = isRight ? currentFilters.receive : currentFilters.send;
 
       // Update store only if values actually changed
+      console.log({
+        currentMin: targetFilter.price.min,
+        currentMax: targetFilter.price.max,
+        clampedMin,
+        clampedMax,
+      });
       if (targetFilter.price.min !== clampedMin || targetFilter.price.max !== clampedMax) {
         const newFilters = { ...currentFilters };
         if (isRight) {
@@ -89,7 +100,7 @@ export default function PriceSelector({ highestPrice, isRight = false }: PriceSe
         setFilters(newFilters);
       }
     },
-    [isRight, setFilters, highestPrice],
+    [isRight, highestPrice],
   );
 
   // --- User Input Handlers ---
@@ -100,10 +111,10 @@ export default function PriceSelector({ highestPrice, isRight = false }: PriceSe
       if (!Array.isArray(sliderValue)) return;
 
       // Clamp incoming slider values, providing defaults
-      const newMin = Math.max(0, sliderValue[0] ?? 0);
+      const newMin = Math.max(1, sliderValue[0] ?? lowestPrice, lowestPrice);
       const newMax = Math.min(sliderValue[1] ?? highestPrice, highestPrice);
       // Ensure min <= max
-      const finalValue = [Math.min(newMin, newMax), newMax];
+      const finalValue = [Math.min(newMin, newMax-1), newMax];
 
       setValue(finalValue);
 
@@ -120,18 +131,20 @@ export default function PriceSelector({ highestPrice, isRight = false }: PriceSe
   const handleInputChange = useCallback(
     (type: "min" | "max") => (event: ChangeEvent<HTMLInputElement>) => {
       const inputVal = Number.isNaN(parseFloat(event.target.value))
-        ? 0
+        ? 1
         : parseFloat(event.target.value);
+
+      console.log(event.target.value);
       // Use current LOCAL state for comparison/clamping, providing defaults
-      const currentMin = value[0] ?? 0;
+      const currentMin = value[0] ?? lowestPrice;
       const currentMax = value[1] ?? highestPrice;
 
       let newMin = currentMin;
       let newMax = currentMax;
 
       if (type === "min") {
-        // Clamp new min: >= 0, <= currentMax, <= highestPrice
-        newMin = Math.max(0, Math.min(inputVal, currentMax, highestPrice));
+        // Clamp new min: >= lowestPrice, <= currentMax, <= highestPrice
+        newMin = Math.max(lowestPrice, Math.min(inputVal, currentMax, highestPrice));
       } else {
         // type === 'max'
         // Clamp new max: >= currentMin, <= highestPrice
@@ -161,6 +174,12 @@ export default function PriceSelector({ highestPrice, isRight = false }: PriceSe
     };
   }, []);
 
+  console.log("PriceSelector Render:", {
+    highestPrice,
+    lowestPrice,
+    value,
+  });
+
   // --- Render ---
   return (
     <Accordion className="!px-0 bg-transparent" defaultExpandedKeys={["1"]}>
@@ -189,8 +208,8 @@ export default function PriceSelector({ highestPrice, isRight = false }: PriceSe
             }}
             id="min-input"
             max={highestPrice}
-            min={0}
-            placeholder="0"
+            min={lowestPrice}
+            placeholder="1"
             startContent={
               <div className="pointer-events-none flex h-full items-center">
                 <AnimatedImage alt="coin" height={20} src="/images/coin.png" width={20} />
@@ -198,7 +217,7 @@ export default function PriceSelector({ highestPrice, isRight = false }: PriceSe
             }
             step={1}
             type="number"
-            value={Math.round(value[0] ?? 0).toString()}
+            value={Math.round(value[0] ?? 1).toString()}
             onChange={handleInputChange("min")}
           />
           <Divider className="bg-white w-full max-w-2 h-[2px]" />
@@ -213,8 +232,8 @@ export default function PriceSelector({ highestPrice, isRight = false }: PriceSe
             }}
             id="max-input"
             max={highestPrice}
-            min={0}
-            placeholder="0"
+            min={lowestPrice}
+            placeholder="1"
             startContent={
               <div className="pointer-events-none flex h-full items-center">
                 <AnimatedImage alt="coin" height={20} src="/images/coin.png" width={20} />
@@ -222,7 +241,7 @@ export default function PriceSelector({ highestPrice, isRight = false }: PriceSe
             }
             step={1}
             type="number"
-            value={Math.round(value[1] ?? 0).toString()}
+            value={Math.round(value[1] ?? 1).toString()}
             onChange={handleInputChange("max")}
           />
         </div>
@@ -236,7 +255,7 @@ export default function PriceSelector({ highestPrice, isRight = false }: PriceSe
           }}
           isDisabled={highestPrice === 0}
           maxValue={highestPrice}
-          minValue={0}
+          minValue={lowestPrice}
           renderThumb={({ index, ...props }) => (
             <div
               {...props}

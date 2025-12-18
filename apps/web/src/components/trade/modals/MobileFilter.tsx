@@ -1,8 +1,8 @@
 import { Button, Divider, Modal, ModalContent } from "@heroui/react";
+import { X as XIcon } from "@phosphor-icons/react";
 import RarityFilters from "@web/src/components/trade/filters/CheckboxFilters/RarityFilter";
 import PriceSelector from "@web/src/components/trade/filters/PriceSelector";
 import { DEFAULT_SORT_OPTION, useProductFiltersStore } from "@web/src/stores/productFilters";
-import { X as XIcon } from "@phosphor-icons/react";
 import { useTranslations } from "next-intl";
 import { useMemo } from "react";
 import TypeFilter from "../filters/CheckboxFilters/TypeFilter";
@@ -15,11 +15,17 @@ interface Props {
 
 export default function MobileFilter({ isDrawerOpened, onClose, isRight = false }: Props) {
   const t = useTranslations();
-  const { setFilters, receiveHighestPrice, sendHighestPrice } = useProductFiltersStore();
+  const { setFilters, receiveHighestPrice, sendHighestPrice, receiveLowestPrice, sendLowestPrice } = useProductFiltersStore();
 
   const highestPrice = useMemo(() => {
     return isRight ? receiveHighestPrice : sendHighestPrice;
   }, [isRight, receiveHighestPrice, sendHighestPrice]);
+
+  const lowestPrice = useMemo(() => {
+    return isRight
+      ? receiveLowestPrice
+      : sendLowestPrice;
+  }, [isRight, receiveLowestPrice, sendLowestPrice]);
 
   // we have a custom handler for mobile because we need to preserve the non-reset side
   const handleResetFilters = () => {
@@ -33,7 +39,7 @@ export default function MobileFilter({ isDrawerOpened, onClose, isRight = false 
         receive: {
           rarity: [],
           type: [],
-          price: { min: 0, max: receiveHighestPrice },
+          price: { min: receiveLowestPrice, max: receiveHighestPrice },
           searchQuery: "",
           sortBy: DEFAULT_SORT_OPTION,
           displayedSearchQuery: "",
@@ -45,7 +51,7 @@ export default function MobileFilter({ isDrawerOpened, onClose, isRight = false 
         send: {
           rarity: [],
           type: [],
-          price: { min: 0, max: sendHighestPrice },
+          price: { min: sendLowestPrice, max: sendHighestPrice },
           searchQuery: "",
           sortBy: DEFAULT_SORT_OPTION,
           displayedSearchQuery: "",
@@ -86,7 +92,11 @@ export default function MobileFilter({ isDrawerOpened, onClose, isRight = false 
               </Button>
             </div>
             <Divider className="mt-2.5 w-full border-[#323951]" />
-            <PriceSelector highestPrice={highestPrice} isRight={isRight} />
+            <PriceSelector
+              highestPrice={highestPrice}
+              lowestPrice={lowestPrice}
+              isRight={isRight}
+            />
             <RarityFilters isRight={isRight} />
             <TypeFilter isRight={isRight} />
           </div>
