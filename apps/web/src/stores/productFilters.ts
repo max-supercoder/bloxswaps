@@ -142,12 +142,12 @@ export const useProductFiltersStore = create<ProductFiltersState & ProductFilter
     filters: {
       send: {
         ...DEFAULT_FILTER,
-        price: { ...DEFAULT_FILTER.price, max: 100 },
+        price: { ...DEFAULT_FILTER.price },
         displayedSearchQuery: "",
       },
       receive: {
         ...DEFAULT_FILTER,
-        price: { ...DEFAULT_FILTER.price, max: 100 },
+        price: { ...DEFAULT_FILTER.price },
         displayedSearchQuery: "",
       },
     },

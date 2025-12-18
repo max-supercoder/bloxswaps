@@ -34,7 +34,7 @@ const calculatePriceRanges = (items: InventoryItem[], priceField: "sellPrice" | 
       : minDecimal;
   }, new Decimal(1));
 
-  const highestPriceNumber = highestPriceDecimal.toNumber() || 100;
+  const highestPriceNumber = highestPriceDecimal.toNearest(1, Decimal.ROUND_UP).toNumber() || 100;
   const lowestPriceNumber = lowestPriceDecimal.toNumber() || 1;
 
   return { highestPrice: highestPriceNumber, lowestPrice: lowestPriceNumber };
