@@ -5,7 +5,6 @@ import { BotResponseDto } from "@bloxswaps/dto/dist/dtos/bot/bot-response.dto";
 import { Button, Card, CardBody, CardHeader, addToast } from "@heroui/react";
 import { cn } from "@heroui/theme";
 import { ArrowSquareOutIcon, WarningOctagonIcon } from "@phosphor-icons/react";
-import env from "@web/env.mjs";
 import { InventoryItem } from "@web/src/@types/api.responses";
 import { useDeviceType, useIsMobile } from "@web/src/hooks/useDeviceType";
 import { useMakeInventoryRequest } from "@web/src/hooks/useInventory";
@@ -186,7 +185,7 @@ function RequestUserInventoryStepper() {
 
               <div className="w-full h-full grow">
                 <iframe
-                  src={env.NEXT_PUBLIC_TUTORIAL_VIDEO_URL}
+                  src={process.env.NEXT_PUBLIC_TUTORIAL_VIDEO_URL}
                   title="Trading bot tutorial"
                   className="w-full h-full"
                   allowFullScreen
