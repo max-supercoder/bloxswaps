@@ -1,4 +1,4 @@
-import { Bot, BotTradeStatus, Prisma, TradeRole, TradeStatus } from "@bloxswaps/database";
+import { Bot, BotTradeStatus, Prisma, TradeRole } from "@bloxswaps/database";
 import { botManager } from "../../../../bot-management/index.js";
 import { MESSAGE_TYPES } from "../../../../constants/messaging.constants.js";
 import { tradeTimeoutService } from "../../../../services/trade-timeout.service.js";
@@ -313,10 +313,7 @@ export class TradeStartedHandler extends BaseEventHandler<TradeStartedMessage> {
         userTrade.user.robloxUsername,
         `Sorry, I'm missing the following items: ${missingItemsText}`,
       ),
-      context.tradeService.updateTradeStatus({
-        id: userTrade.id,
-        status: TradeStatus.CANCELLED,
-      }),
+      context.tradeService.cancelEntireTrade(userTrade.id, "Bot missing required items"),
       context.gameSessionManager.declineTrade(bot.id),
       context.gameSessionManager.clearBotTrade(bot.id),
     ]);
