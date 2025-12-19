@@ -108,7 +108,6 @@ function RequestUserInventoryStepper() {
 
   const joinLink = useMemo(() => buildJoinLink(botInfo), [botInfo, buildJoinLink]);
   const profileLink = useMemo(() => buildProfileLink(botInfo), [botInfo, buildProfileLink]);
-  const hasActiveRequest = Boolean(inventoryRequest);
 
   const handleJoinClick = useCallback(() => {
     if (joinLink) {
@@ -118,31 +117,6 @@ function RequestUserInventoryStepper() {
     setPendingAction("join");
     makeInventoryRequest();
   }, [joinLink, makeInventoryRequest, openLink]);
-
-  const handleRequestClick = useCallback(() => {
-    setPendingAction("none");
-    makeInventoryRequest();
-  }, [makeInventoryRequest]);
-
-  const handleRefreshInventory = useCallback(() => {
-    window.location.reload();
-  }, []);
-
-  const steps = useMemo(
-    () => [
-      {
-        title: t("PAGES.TRADE.INVENTORY_REQUEST.STEP_1.TITLE"),
-        description: t("PAGES.TRADE.INVENTORY_REQUEST.STEP_1.BODY"),
-        status: joinLink ? "ready" : "action",
-      },
-      {
-        title: t("PAGES.TRADE.INVENTORY_REQUEST.STEP_2.TITLE"),
-        description: t("PAGES.TRADE.INVENTORY_REQUEST.STEP_2.BODY_2"),
-        status: hasActiveRequest ? "pending" : "idle",
-      },
-    ],
-    [hasActiveRequest, joinLink, t],
-  );
 
   return (
     <div className="h-full w-full flex items-center justify-center px-4 pb-20 lg:p-4">
@@ -427,6 +401,7 @@ function TradeGrid(props: TradeGridProps): React.ReactNode {
     [isRight],
   );
 
+  console.log(data);
   // Adjust total count for mobile layout first item
   const totalCount = useMemo(() => {
     if (!isRight) {
@@ -445,14 +420,14 @@ function TradeGrid(props: TradeGridProps): React.ReactNode {
 
   const isEmpty = data.length === 0;
 
-  const notEmptyWithFilters = !isEmpty && isFiltered(isRight ? "APP" : "USER");
+  const isEmptyWithFilters = isEmpty && isFiltered(isRight ? "APP" : "USER");
 
   const isEmptyUserInventory = !isRight && sendTradeActiveTab === InventoryViewMode.USER && isEmpty;
 
   return (
     <div key={`trade-grid-${usedKey.length > 0 ? usedKey : "default"}`} className="relative h-full">
       {isEmptyUserInventory && <RequestUserInventoryStepper />}
-      {notEmptyWithFilters && (
+      {isEmptyWithFilters && (
         <div className="h-full w-full flex flex-col items-center justify-center bg-dark-blue-two/30 rounded-md">
           <div className="p-6 text-center flex flex-col items-center justify-center">
             <WarningOctagonIcon className="h-10 w-10 text-yellow-500 mb-2" />
