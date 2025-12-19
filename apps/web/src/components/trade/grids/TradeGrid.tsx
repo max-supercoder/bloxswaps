@@ -401,7 +401,6 @@ function TradeGrid(props: TradeGridProps): React.ReactNode {
     [isRight],
   );
 
-  console.log(data);
   // Adjust total count for mobile layout first item
   const totalCount = useMemo(() => {
     if (!isRight) {
