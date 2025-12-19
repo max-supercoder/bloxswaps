@@ -32,7 +32,7 @@ export default function MobileLogo({ showSiteName = true }: MobileLogoProps) {
   );
 
   return (
-    <LocaleLink className="flex lg:hidden items-center gap-2" href={linkHref}>
+    <LocaleLink className="flex items-center gap-2" href={linkHref}>
       {logoContent}
     </LocaleLink>
   );
