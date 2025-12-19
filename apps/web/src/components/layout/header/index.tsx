@@ -18,7 +18,6 @@ import { useCallback, useEffect, useRef } from "react";
 import CodeRedemptionModal from "../../ui/modals/CodeRedemptionModal";
 import Balance from "./Balance";
 import DiscordChip from "./DiscordChip";
-import Logo from "./Logo";
 import MobileLanguageDropdown from "./mobile/MobileLanguageDropdown";
 import MobileNav from "./mobile/MobileNav";
 import MobileUserSection from "./mobile/MobileUserSection";
@@ -123,8 +122,7 @@ export default function Header({ user }: { user?: AuthUser }): React.ReactNode {
         >
           <div className="w-full max-md:h-16 p-4 flex xl:space-x-0 items-center mx-auto justify-between gap-2 lg:px-4 xl:px-5 max-w-full">
             <div className="h-full items-center justify-start gap-8 xl:gap-12 flex">
-              <Logo />
-              <MobileLogo showSiteName={false} />
+              <MobileLogo showSiteName={true} />
               <div className="hidden lg:flex items-center justify-start">
                 <Navigation
                   // if the user passed from the server or the store is hydrated, show the free godly button
