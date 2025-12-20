@@ -1,9 +1,9 @@
-import { serviceFactory } from "../../../../bot-management/socials/utils/service.factory.js";
+import { SECONDS_BEFORE_BLOCK_USER_IS_CONSIDERED } from "../../../../constants/bot.constants.js";
 import { MESSAGE_TYPES } from "../../../../constants/messaging.constants.js";
 import { robloxBlockQueueService } from "../../../../services/roblox-block-queue.service.js";
 import { tradeTimeoutService } from "../../../../services/trade-timeout.service.js";
 import { TradeCancelledMessage } from "../../schemas/index.js";
-import { BaseEventHandler, EventContext } from "../base-handler.js";
+import { BaseEventHandler } from "../base-handler.js";
 
 /**
  * Handles trade cancellation events
@@ -12,13 +12,13 @@ import { BaseEventHandler, EventContext } from "../base-handler.js";
 export class TradeCancelledHandler extends BaseEventHandler<TradeCancelledMessage> {
   readonly eventName = "trade_cancelled";
 
-  async handle(message: TradeCancelledMessage, context: EventContext): Promise<void> {
+  async handle(message: TradeCancelledMessage): Promise<void> {
     try {
       const { botId } = message;
 
       this.log("info", `Trade cancelled`, { botId });
 
-      const botState = context.gameSessionManager.getBotState(botId);
+      const botState = this.gameSessionManager.getBotState(botId);
       if (!botState?.currentTrade) {
         this.log("warn", `No active trade found for bot`, { botId });
         return;
@@ -32,16 +32,16 @@ export class TradeCancelledHandler extends BaseEventHandler<TradeCancelledMessag
       // Update trade status in database and trigger centralized recalculation
       if (tradeState.tradeId) {
         // tradeState.tradeId is a botTrade id; fetch to get the parent trade id
-        const botTrade = await context.tradeService.getBotTradeById(tradeState.tradeId);
+        const botTrade = await this.tradeService.getBotTradeById(tradeState.tradeId);
         if (!botTrade) {
           this.log("error", `No bot trade found for trade`, { tradeId: tradeState.tradeId });
-          context.gameSessionManager.clearBotTrade(botId);
+          this.gameSessionManager.clearBotTrade(botId);
           return;
         }
 
         await Promise.all([
-          context.tradeService.cancelEntireTrade(botTrade.trade.id, "Trade cancelled/declined"),
-          context.gameSessionManager.sendUserMessage(
+          this.tradeService.cancelEntireTrade(botTrade.trade.id, "Trade cancelled/declined"),
+          this.gameSessionManager.sendUserMessage(
             botId,
             MESSAGE_TYPES.TRADE_CANCELLED,
             tradeState.robloxUsername,
@@ -55,49 +55,18 @@ export class TradeCancelledHandler extends BaseEventHandler<TradeCancelledMessag
         });
       }
 
-      // Block user after trade cancellation/completion (unless they're an admin)
-      try {
-        const cookieManager = serviceFactory.getService("cookieManager");
-        const cookie = await cookieManager.getValidCookie(botId);
+      setTimeout(() => {
+        robloxBlockQueueService.blockUser(Number(tradeState.userId), botId);
+      }, SECONDS_BEFORE_BLOCK_USER_IS_CONSIDERED * 1000);
 
-        if (cookie) {
-          const wasBlocked = await robloxBlockQueueService.blockUser(
-            Number(tradeState.robloxUserId),
-            cookie.cookie,
-            botId,
-            { robloxUsername: tradeState.robloxUsername },
-          );
-
-          if (wasBlocked) {
-            this.log("info", `Successfully queued block for user after trade cancellation`, {
-              robloxUsername: tradeState.robloxUsername,
-              userId: tradeState.userId,
-            });
-          } else {
-            this.log("info", `Skipped blocking admin user after trade cancellation`, {
-              robloxUsername: tradeState.robloxUsername,
-              userId: tradeState.userId,
-            });
-          }
-        } else {
-          this.log("error", `No valid cookie found for bot ${botId}`);
-        }
-      } catch (error) {
-        this.log("error", `Failed to block user after trade cancellation`, {
-          robloxUsername: tradeState.robloxUsername,
-          userId: tradeState.userId,
-          error,
-        });
-      }
-
-      context.gameSessionManager.clearBotTrade(botId);
+      this.gameSessionManager.clearBotTrade(botId);
       this.log("info", `Trade state cleared after decline`, { botId });
     } catch (error) {
-      await this.handleError(error, context);
+      this.log("error", `Error handling trade cancelled event`, { error });
     }
   }
 
-  async validate(message: TradeCancelledMessage, _context: EventContext): Promise<boolean> {
+  async validate(message: TradeCancelledMessage): Promise<boolean> {
     if (!message.botId) {
       this.log("warn", "Missing botId in trade cancelled message");
       return false;

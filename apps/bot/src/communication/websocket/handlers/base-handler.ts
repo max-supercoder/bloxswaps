@@ -1,3 +1,4 @@
+import { Bot } from "@bloxswaps/database";
 import { BotWebSocket } from "../../../types/connection.types.js";
 import { inventoryService } from "../../services/inventory.js";
 import { tradeService } from "../../services/trade.js";
@@ -22,39 +23,56 @@ export interface EventContext {
 /**
  * Base interface for all event handlers
  */
-export interface EventHandler<TMessage = any> {
-  /**
-   * Handle the incoming event
-   */
-  handle(message: TMessage, context: EventContext): Promise<void>;
-
-  /**
-   * Optional validation before handling
-   */
-  validate?(message: TMessage, context: EventContext): Promise<boolean>;
-
-  /**
-   * Event name for logging/debugging
-   */
-  readonly eventName: string;
-}
-
 /**
  * Abstract base class for event handlers
  * Provides common functionality and structure
  */
-export abstract class BaseEventHandler<TMessage = any> implements EventHandler<TMessage> {
+export abstract class BaseEventHandler<TMessage = any> {
   abstract readonly eventName: string;
+  protected gameSessionManager = gameSessionManager;
+  protected tradeService = tradeService;
+  protected inventoryService = inventoryService;
+  protected userService = userService;
+
+  public fetchAndUpdateUserInventory(botId: string, username: string): void {
+    this.gameSessionManager
+      .getUserInventory(botId, username)
+      .then((inventoryResponse) => {
+        if (inventoryResponse.success && inventoryResponse.data?.items) {
+          this.inventoryService.updateUserInventory(username, inventoryResponse.data.items);
+        }
+      })
+      .catch((error) => {
+        this.log("error", `Failed to fetch and update user inventory`, {
+          botId,
+          username,
+          error,
+        });
+      });
+  }
+
+  public async updateBotInventory(bot: Bot) {
+    this.gameSessionManager.getUserInventory(bot.id, bot.name).then((inventory) => {
+      if (inventory.success && inventory.data?.items) {
+        this.inventoryService.syncBotInventory({
+          id: bot.id,
+          name: bot.name,
+          items: inventory.data.items,
+          game: "MM2",
+        });
+      }
+    });
+  }
 
   /**
    * Main handler method - must be implemented by subclasses
    */
-  abstract handle(message: TMessage, context: EventContext): Promise<void>;
+  abstract handle(message: TMessage, ctx?: BotWebSocket): Promise<void>;
 
   /**
    * Optional validation - override if needed
    */
-  async validate(message: TMessage, context: EventContext): Promise<boolean> {
+  async validate(message: TMessage): Promise<boolean> {
     return true;
   }
 
@@ -75,23 +93,5 @@ export abstract class BaseEventHandler<TMessage = any> implements EventHandler<T
         console.error(`${prefix} ${message}`, data || "");
         break;
     }
-  }
-
-  /**
-   * Helper method for error handling
-   */
-  protected async handleError(
-    error: unknown,
-    context: EventContext,
-    customMessage?: string,
-  ): Promise<void> {
-    const errorMessage = error instanceof Error ? error.message : "Unknown error";
-    const message = customMessage || `Error in ${this.eventName} handler`;
-
-    this.log("error", `${message}: ${errorMessage}`, {
-      botId: context.botId,
-      messageId: context.messageId,
-      error,
-    });
   }
 }

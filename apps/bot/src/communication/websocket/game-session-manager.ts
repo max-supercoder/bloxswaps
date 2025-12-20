@@ -2,7 +2,7 @@ import { botManager } from "../../bot-management/core/bot.manager.js";
 import { MessageType } from "../../constants/messaging.constants.js";
 import { wsManager } from "./classes/websocket-manager.js";
 import { GameData } from "./schemas/index.js";
-import { BotAction, BotActionResponse, TradeState } from "./types.js";
+import { BotAction, BotActionResponse, GameTradeItem, TradeState } from "./types.js";
 import { createBotActionRequest, generateMessageId } from "./utils/communication.js";
 
 // Bot State Management Types
@@ -17,8 +17,13 @@ interface BotState {
 }
 
 // Bot State Manager
+/**
+ * Game Session Manager
+ * Manages the state and actions of bots during game sessions
+ */
 export class GameSessionManager {
   private botStates: Map<string, BotState> = new Map();
+  #LOADING_TIMEOUT_MS = 45000;
 
   getBotState(botId: string): BotState | null {
     return this.botStates.get(botId) || null;
@@ -59,14 +64,12 @@ export class GameSessionManager {
     return state?.autoAcceptEnabled === true && !state?.currentTrade;
   }
 
-  // Modern async method using Resolvable system
   async sendBotAction(
     botId: string,
     action: BotAction,
     data?: any,
     timeoutMs = 30000,
   ): Promise<any> {
-    // eslint-disable-next-line no-useless-catch
     try {
       // Create bot action request and send directly via WebSocket manager
       const messageId = generateMessageId();
@@ -80,9 +83,6 @@ export class GameSessionManager {
     }
   }
 
-  /**
-   * Send state update to bot
-   */
   async sendStateUpdate(
     botId: string,
     updates: { shouldAcceptRequests?: boolean; autoAcceptEnabled?: boolean },
@@ -92,7 +92,6 @@ export class GameSessionManager {
         type: "bot_state_update",
         ...updates,
       });
-      console.log(`[BOT_STATE] Sent state update to bot ${botId}:`, updates);
     } catch (error) {
       console.error(`[BOT_STATE] Failed to send state update to bot ${botId}:`, error);
     }
@@ -102,10 +101,8 @@ export class GameSessionManager {
    * Update bot state and notify bot of changes
    */
   updateBotStateAndNotify(botId: string, updates: Partial<BotState>): void {
-    // Update the state
     this.updateBotState(botId, updates);
 
-    // Send state update to bot if it affects auto-accept behavior
     const state = this.getBotState(botId);
     if (state) {
       const shouldAccept = this.shouldBotAcceptRequests(botId);
@@ -117,9 +114,7 @@ export class GameSessionManager {
     }
   }
 
-  // Wrapper method to handle errors consistently for all bot actions
   private async executeBotAction<T extends BotActionResponse>(
-    actionName: string,
     botId: string,
     action: BotAction,
     data?: any,
@@ -129,7 +124,7 @@ export class GameSessionManager {
       const response = await this.sendBotAction(botId, action, data, timeoutMs);
       return response as T;
     } catch (error) {
-      console.error(`Failed to execute bot action ${actionName} for bot ${botId}:`, error);
+      console.error(`Failed to execute bot action ${action} for bot ${botId}:`, error);
       throw error;
     }
   }
@@ -140,75 +135,47 @@ export class GameSessionManager {
     playerName: string,
   ): Promise<BotActionResponse<"get_user_inventory">> {
     return this.executeBotAction<BotActionResponse<"get_user_inventory">>(
-      "get user inventory",
       botId,
       "get_user_inventory",
       { playerName },
-      45000, // Increased timeout to 45 seconds to account for player loading wait
+      this.#LOADING_TIMEOUT_MS, // Increased timeout to 45 seconds to account for player loading wait
     );
   }
 
-  // Async method for accepting trade
   async acceptTrade(botId: string): Promise<BotActionResponse<"accept_trade">> {
-    return this.executeBotAction<BotActionResponse<"accept_trade">>(
-      "accept trade",
-      botId,
-      "accept_trade",
-    );
+    return this.executeBotAction<BotActionResponse<"accept_trade">>(botId, "accept_trade");
   }
 
-  // Async method for declining trade
   async declineTrade(botId: string): Promise<BotActionResponse<"decline_trade">> {
-    return this.executeBotAction<BotActionResponse<"decline_trade">>(
-      "decline trade",
-      botId,
-      "decline_trade",
-    );
+    return this.executeBotAction<BotActionResponse<"decline_trade">>(botId, "decline_trade");
   }
 
-  // Async method for completing trade
   async completeTrade(botId: string): Promise<BotActionResponse<"complete_trade">> {
-    return this.executeBotAction<BotActionResponse<"complete_trade">>(
-      "complete trade",
-      botId,
-      "complete_trade",
-    );
+    return this.executeBotAction<BotActionResponse<"complete_trade">>(botId, "complete_trade");
   }
 
-  // Async method for canceling trade
   async cancelTrade(botId: string): Promise<BotActionResponse<"cancel_trade">> {
-    return this.executeBotAction<BotActionResponse<"cancel_trade">>(
-      "cancel trade",
-      botId,
-      "cancel_trade",
-    );
+    return this.executeBotAction<BotActionResponse<"cancel_trade">>(botId, "cancel_trade");
   }
 
-  // Async method for adding items to trade
-  async addItemsToTrade(
-    botId: string,
-    items: any[],
-  ): Promise<BotActionResponse<"add_items_to_trade">> {
+  async addItemsToTrade(botId: string, items: GameTradeItem[]) {
     return this.executeBotAction<BotActionResponse<"add_items_to_trade">>(
-      "add items to trade",
       botId,
       "add_items_to_trade",
       { items },
     );
   }
 
-  // Async method for sending user message
   async sendUserMessage(
     botId: string,
     messageType: MessageType,
     playerName: string,
     extraData?: string,
-  ): Promise<BotActionResponse<"send_user_message">> {
+  ) {
     try {
       const message = botManager.messaging.generateMessage(messageType, playerName, extraData);
 
       return this.executeBotAction<BotActionResponse<"send_user_message">>(
-        "send user message",
         botId,
         "send_user_message",
         {
@@ -220,6 +187,13 @@ export class GameSessionManager {
       console.error(`Failed to generate message for bot ${botId}:`, error);
       throw error;
     }
+  }
+
+  async getAllLobbyPlayers(botId: string) {
+    return (
+      (await this.executeBotAction<BotActionResponse<"get_all_players">>(botId, "get_all_players"))
+        .data?.players || []
+    );
   }
 }
 

@@ -4,9 +4,10 @@ import {
 } from "../../../../bot-management/core/bot.manager.js";
 import { botConfig } from "../../../../config/index.js";
 import { InventorySyncTask, TaskManager } from "../../../../tasks/index.js";
+import { BotWebSocket } from "../../../../types/connection.types.js";
 import { wsManager } from "../../classes/websocket-manager.js";
 import { OnConnectMessage } from "../../schemas/index.js";
-import { BaseEventHandler, EventContext } from "../base-handler.js";
+import { BaseEventHandler } from "../base-handler.js";
 
 /**
  * Handles bot connection and authentication
@@ -15,7 +16,7 @@ import { BaseEventHandler, EventContext } from "../base-handler.js";
 export class OnConnectHandler extends BaseEventHandler<OnConnectMessage> {
   readonly eventName = "on_connect";
 
-  async handle(message: OnConnectMessage, context: EventContext): Promise<void> {
+  async handle(message: OnConnectMessage, ws: BotWebSocket): Promise<void> {
     try {
       const { id: botId, authToken } = message;
 
@@ -24,7 +25,7 @@ export class OnConnectHandler extends BaseEventHandler<OnConnectMessage> {
       // Validate auth token
       if (!this.isValidAuthToken(authToken)) {
         this.log("warn", `Invalid auth token for bot ${botId}`);
-        context.ws.close(1008, "Invalid authentication token");
+        ws.close(1008, "Invalid authentication token");
         return;
       }
 
@@ -33,27 +34,26 @@ export class OnConnectHandler extends BaseEventHandler<OnConnectMessage> {
 
       if (!bot) {
         this.log("warn", `Bot not found in database`, { botId });
-        context.ws.close(1008, "Bot not found");
+        ws.close(1008, "Bot not found");
         return;
       }
 
       // Set up WebSocket properties
-      context.ws.id = botId;
-      context.ws.isAuthenticated = true;
+      ws.id = botId;
+      ws.isAuthenticated = true;
 
       // Register with WebSocket manager
-      wsManager.addBot(botId, context.ws);
-
+      wsManager.addBot(botId, ws);
       // Handle successful connection
-      handleSuccessfulConnection(botId, context.ws);
+      handleSuccessfulConnection(botId, ws);
 
       // Create bot state in game session manager
-      context.gameSessionManager.createBotState(botId);
+      this.gameSessionManager.createBotState(botId);
 
       // Initialize bot state and notify Lua bot:
       // - autoAcceptEnabled is true by default
       // - no active trade yet, so shouldAcceptRequests will be true
-      context.gameSessionManager.updateBotStateAndNotify(botId, {
+      this.gameSessionManager.updateBotStateAndNotify(botId, {
         isConnected: true,
         isAuthenticated: true,
       });
@@ -67,12 +67,12 @@ export class OnConnectHandler extends BaseEventHandler<OnConnectMessage> {
         isAuthenticated: true,
       });
     } catch (error) {
-      await this.handleError(error, context, "Failed to handle bot connection");
-      context.ws.close(1011, "Internal server error");
+      this.log("error", `Error handling bot connection`, { error });
+      ws.close(1011, "Internal server error");
     }
   }
 
-  async validate(message: OnConnectMessage, _context: EventContext): Promise<boolean> {
+  async validate(message: OnConnectMessage): Promise<boolean> {
     if (!message.id || !message.authToken) {
       this.log("warn", "Missing required fields in connection message", {
         hasId: !!message.id,
