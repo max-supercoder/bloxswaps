@@ -58,9 +58,8 @@ export class PlayerJoinedHandler extends BaseEventHandler<PlayerJoinedMessage> {
               `Your inventory has been fetched. ${BLOCK_WARN_MESSAGE}`,
             );
         }, 10000);
-
-        robloxBlockQueueService.blockUser(playerId, botId);
-        this.fetchAndUpdateUserInventory(botId, username);
+        await this.fetchAndUpdateUserInventory(botId, username);
+        await robloxBlockQueueService.blockUser(playerId, botId);
       }
     } catch (error) {
       this.log("error", `Error handling player joined event`, { error });
