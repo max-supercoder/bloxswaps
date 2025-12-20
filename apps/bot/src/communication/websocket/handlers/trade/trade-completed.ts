@@ -38,7 +38,7 @@ export class TradeCompletedHandler extends BaseEventHandler<TradeCompletedMessag
 
     this.log("info", `Next pending bot`, { nextPending });
 
-    const username = parentTrade.user.robloxDisplayName ?? parentTrade.user.robloxUsername;
+    const username = parentTrade.user.robloxUsername ?? parentTrade.user.robloxDisplayName;
 
     if (nextPending) {
       const nextBot = await botManager.db.getBotById(nextPending.botId);
