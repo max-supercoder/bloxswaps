@@ -2,7 +2,6 @@ import { BotTradeStatus, prisma, Prisma, TradeRole, TradeStatus } from "@bloxswa
 import { Decimal } from "decimal.js";
 import { TradeItems } from "../../types/structure.types.js";
 import { inventoryService } from "./inventory.js";
-import { quantityCalculator } from "./quantity-calculator.js";
 
 const tradeInclude = {
   botTrades: {
@@ -272,40 +271,11 @@ export const tradeService = {
       // Separate items by role (flatten across bot trades)
       const flatItems = trade.botTrades.flatMap((bt) => bt.items);
       const userItems = flatItems.filter((item) => item.tradeRole === TradeRole.USER);
-      const appItems = flatItems.filter((item) => item.tradeRole === TradeRole.APP);
 
-      // Format items for inventory updates
-      const userItemsForInventory =
-        userItems?.map((item) => ({
-          itemDetailsId: item.itemDetailsId,
-          quantity: item.quantity,
-        })) || [];
-
-      const appItemsForInventory =
-        appItems?.map((item) => ({
-          itemDetailsId: item.itemDetailsId,
-          quantity: item.quantity,
-        })) || [];
-
-      // Use a transaction to ensure all operations complete together
       await prisma.trade.update({
         where: { id },
         data: { status: status, reason },
       });
-
-      // After the transaction, recalculate quantities for all affected items
-      const allAffectedItemIds = [
-        ...userItemsForInventory.map((item) => item.itemDetailsId),
-        ...appItemsForInventory.map((item) => item.itemDetailsId),
-      ];
-
-      if (allAffectedItemIds.length > 0) {
-        console.log(
-          `Recalculating quantities for ${allAffectedItemIds.length} items affected by trade ${id} status change to ${status}`,
-        );
-        await quantityCalculator.updateMultipleItemQuantities(allAffectedItemIds);
-        console.log(`Quantity recalculation completed for trade ${id}`);
-      }
 
       if (trade.user.appliedAffiliateCode && status === TradeStatus.COMPLETED) {
         await prisma.$transaction(async (tx) => {
