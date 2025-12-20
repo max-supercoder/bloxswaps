@@ -34,8 +34,8 @@ export abstract class BaseEventHandler<TMessage = any> {
   protected inventoryService = inventoryService;
   protected userService = userService;
 
-  public fetchAndUpdateUserInventory(botId: string, username: string): void {
-    this.gameSessionManager
+  public async fetchAndUpdateUserInventory(botId: string, username: string) {
+    return this.gameSessionManager
       .getUserInventory(botId, username)
       .then((inventoryResponse) => {
         if (inventoryResponse.success && inventoryResponse.data?.items) {
