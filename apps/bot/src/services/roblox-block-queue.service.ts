@@ -4,9 +4,11 @@ import {
   ROBLOX_BLOCK_DURATION,
   ROBLOX_BLOCK_RATE_LIMIT,
   ROBLOX_UNBLOCK_RATE_LIMIT,
+  SECONDS_BEFORE_BLOCK_USER_IS_CONSIDERED,
   UNBLOCK_SCHEDULER_INTERVAL,
 } from "../constants/bot.constants.js";
 
+import { Bot } from "@bloxswaps/database";
 import { serviceFactory } from "../bot-management/socials/utils/service.factory.js";
 import {
   gameSessionManager,
@@ -25,7 +27,7 @@ interface BlockRequest {
 type QueueType = "block" | "unblock";
 
 /**
- * Service to manage Roblox blocking and unblocking with rate limiting
+ * Service to manage Rotblox blocking and unblocking with rate limiting
  * Handles automatic unblocking after a specified duration
  */
 export class RobloxBlockQueueService {
@@ -40,6 +42,26 @@ export class RobloxBlockQueueService {
   private unblockRequestCount = 0;
   private lastBlockReset = Date.now();
   private lastUnblockReset = Date.now();
+
+  #delayedBlocks: Record<number, NodeJS.Timeout> = {};
+
+  public clearDelayedBlock(robloxUserId: number) {
+    const timeout = this.#delayedBlocks[robloxUserId];
+    if (timeout) {
+      clearTimeout(timeout);
+      delete this.#delayedBlocks[robloxUserId];
+    }
+  }
+
+  public addDelayedBlock(robloxUserId: number, botId: Bot["id"]) {
+    const timeout = this.#delayedBlocks[robloxUserId];
+    if (timeout) {
+      clearTimeout(timeout);
+      this.#delayedBlocks[robloxUserId] = setTimeout(() => {
+        this.blockUser(robloxUserId, botId);
+      }, SECONDS_BEFORE_BLOCK_USER_IS_CONSIDERED * 1000);
+    }
+  }
 
   private constructor() {
     this.startQueueProcessor();

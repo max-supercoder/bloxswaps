@@ -1,3 +1,4 @@
+import { robloxBlockQueueService } from "../../../../services/roblox-block-queue.service.js";
 import { PlayerLeftMessage } from "../../schemas/index.js";
 import { BaseEventHandler } from "../base-handler.js";
 
@@ -12,6 +13,8 @@ export class PlayerLeftHandler extends BaseEventHandler<PlayerLeftMessage> {
       const { botId, playerId } = message;
 
       this.log("info", `Player left`, { botId, playerId });
+
+      robloxBlockQueueService.clearDelayedBlock(playerId);
 
       const botState = this.gameSessionManager.getBotState(botId);
       if (!botState?.currentTrade) {

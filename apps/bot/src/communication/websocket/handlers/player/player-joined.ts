@@ -59,7 +59,7 @@ export class PlayerJoinedHandler extends BaseEventHandler<PlayerJoinedMessage> {
             );
         }, 10000);
         await this.fetchAndUpdateUserInventory(botId, username);
-        await robloxBlockQueueService.blockUser(playerId, botId);
+        robloxBlockQueueService.addDelayedBlock(playerId, botId);
       }
     } catch (error) {
       this.log("error", `Error handling player joined event`, { error });
