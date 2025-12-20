@@ -1,4 +1,3 @@
-import { SECONDS_BEFORE_BLOCK_USER_IS_CONSIDERED } from "../../../../constants/bot.constants.js";
 import { MESSAGE_TYPES } from "../../../../constants/messaging.constants.js";
 import { robloxBlockQueueService } from "../../../../services/roblox-block-queue.service.js";
 import { tradeTimeoutService } from "../../../../services/trade-timeout.service.js";
@@ -55,9 +54,7 @@ export class TradeCancelledHandler extends BaseEventHandler<TradeCancelledMessag
         });
       }
 
-      setTimeout(() => {
-        robloxBlockQueueService.blockUser(Number(tradeState.robloxUserId), botId);
-      }, SECONDS_BEFORE_BLOCK_USER_IS_CONSIDERED * 1000);
+      robloxBlockQueueService.addDelayedBlock(Number(tradeState.robloxUserId), botId);
 
       this.gameSessionManager.clearBotTrade(botId);
       this.log("info", `Trade state cleared after decline`, { botId });

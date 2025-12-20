@@ -19,6 +19,6 @@ export const ROBLOX_UNBLOCK_RATE_LIMIT = 40; // requests per minute
 export const ROBLOX_BLOCK_DURATION = 0.5 * 60 * 1000; // 0.5 minutes in milliseconds
 export const UNBLOCK_SCHEDULER_INTERVAL = 15000; // 15 seconds
 
-export const SECONDS_BEFORE_BLOCK_USER_IS_CONSIDERED = 30; // 30 seconds
+export const SECONDS_BEFORE_BLOCK_USER_IS_CONSIDERED = 15;
 
 export const BLOCK_WARN_MESSAGE = `Please leave to avoid getting blocked, you have ${SECONDS_BEFORE_BLOCK_USER_IS_CONSIDERED} seconds`;
