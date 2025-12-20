@@ -352,20 +352,20 @@ export const inventoryService = {
    * @param robloxUserId User ID
    * @param inventory Dictionary of inventory items
    */
-  updateUserInventory: async (robloxUserId: string, items: z.infer<typeof ItemsMapSchema>) => {
+  updateUserInventory: async (robloxUsername: string, items: z.infer<typeof ItemsMapSchema>) => {
     try {
       // Find the user by robloxUserId
       const user = await prisma.user.findUnique({
-        where: { robloxUserId },
+        where: { robloxUsername },
       });
 
       if (!user) {
-        console.error(`User not found for robloxUserId: ${robloxUserId}`);
+        console.error(`User not found for robloxUsername: ${robloxUsername}`);
         return { success: false };
       }
 
       // Find the most recent pending inventory request
-      const { recentRequestId } = await inventoryService.recentInventoryRequest(robloxUserId);
+      const { recentRequestId } = await inventoryService.recentInventoryRequest(robloxUsername);
 
       // Update the inventory request to mark it as completed
       if (recentRequestId) {
@@ -409,7 +409,7 @@ export const inventoryService = {
       await prisma.userInventory.deleteMany({
         where: {
           user: {
-            robloxUserId,
+            robloxUsername,
           },
         },
       });
@@ -466,11 +466,11 @@ export const inventoryService = {
    * @returns Boolean indicating if user has a recent request
    */
   recentInventoryRequest: async (
-    robloxUserId: string,
+    robloxUsername: string,
   ): Promise<{ recentRequestId?: string; hasPendingRequest: boolean }> => {
     try {
       const recentRequest = await prisma.inventoryRequest.findFirst({
-        where: { user: { robloxUserId }, completedAt: null },
+        where: { user: { robloxUsername }, completedAt: null },
         orderBy: { createdAt: "desc" },
       });
 
@@ -482,7 +482,7 @@ export const inventoryService = {
         hasPendingRequest,
       };
     } catch (error) {
-      console.error("Failed to check inventory request status", { error, robloxUserId });
+      console.error("Failed to check inventory request status", { error, robloxUsername });
       return { hasPendingRequest: false };
     }
   },

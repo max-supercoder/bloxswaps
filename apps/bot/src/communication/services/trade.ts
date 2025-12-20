@@ -232,15 +232,15 @@ export const tradeService = {
 
   /**
    * Get trade details for a specific user
-   * @param robloxUserId - The Roblox ID of the user to get the trade for
+   * @param robloxUsername - The Roblox ID of the user to get the trade for
    * @returns The trade with all relations if found, otherwise null
    */
-  getUserTrade: async (robloxUserId: string): Promise<TradeWithAllRelations | null> => {
+  getUserTrade: async (robloxUsername: string): Promise<TradeWithAllRelations | null> => {
     try {
       const trade = await prisma.trade.findFirst({
         where: {
           user: {
-            robloxUserId,
+            robloxUsername,
           },
           status: TradeStatus.IN_PROGRESS,
         },
@@ -249,7 +249,7 @@ export const tradeService = {
 
       return trade;
     } catch (error) {
-      console.error(`Failed to get trade for user ${robloxUserId}:`, error);
+      console.error(`Failed to get trade for user ${robloxUsername}:`, error);
       return null;
     }
   },
