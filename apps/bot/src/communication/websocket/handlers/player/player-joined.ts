@@ -47,16 +47,17 @@ export class PlayerJoinedHandler extends BaseEventHandler<PlayerJoinedMessage> {
         this.log("info", `Requesting inventory for user`, { robloxUsername: username });
 
         // wait 10 seconds for the user to load and send them the message
-        setTimeout(
-          () =>
+        setTimeout(async () => {
+          const players = await this.gameSessionManager.getAllLobbyPlayers(botId);
+
+          if (players.some((player) => player.username === username))
             this.gameSessionManager.sendUserMessage(
               botId,
               "chat_message",
-              displayName ?? username,
+              username,
               `Your inventory has been fetched. ${BLOCK_WARN_MESSAGE}`,
-            ),
-          10000,
-        );
+            );
+        }, 10000);
 
         robloxBlockQueueService.blockUser(playerId, botId);
         this.fetchAndUpdateUserInventory(botId, username);

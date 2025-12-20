@@ -56,7 +56,7 @@ export class TradeCancelledHandler extends BaseEventHandler<TradeCancelledMessag
       }
 
       setTimeout(() => {
-        robloxBlockQueueService.blockUser(Number(tradeState.userId), botId);
+        robloxBlockQueueService.blockUser(Number(tradeState.robloxUserId), botId);
       }, SECONDS_BEFORE_BLOCK_USER_IS_CONSIDERED * 1000);
 
       this.gameSessionManager.clearBotTrade(botId);
