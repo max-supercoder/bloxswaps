@@ -639,10 +639,9 @@ export class TradeService {
     userId: User['id']
   ) {
     // Only enforce when the trade value meets the threshold
-    if (
-      receiveItemsValue.greaterThanOrEqualTo(Decimal(INVENTORY_VERIFY_THRESHOLD)) &&
-      !(await this.userService.userHasImportedInventory(userId))
-    )
+    if (!receiveItemsValue.greaterThanOrEqualTo(Decimal(INVENTORY_VERIFY_THRESHOLD))) return;
+
+    if (!(await this.userService.userHasImportedInventory(userId)))
       throw new BadRequestException('Import your inventory first to continue with this trade');
 
     // Aggregate required quantities per item
