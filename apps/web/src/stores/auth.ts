@@ -1,4 +1,3 @@
-import { Decimal } from "decimal.js";
 import { create } from "zustand";
 import { createJSONStorage, persist } from "zustand/middleware";
 import { AuthUser } from "../@types/auth";
@@ -10,6 +9,7 @@ import { useInventoryStore } from "./inventory";
 
 interface AuthState {
   user: AuthUser | null;
+  siteBalance: number;
   isAuthenticated: boolean;
   isLoginModalOpen: boolean;
   isLoading: boolean;
@@ -28,8 +28,9 @@ interface AuthActions {
   logout: () => Promise<void>;
   updateBalance: () => Promise<void>;
   setUser: (user: Omit<AuthUser, "avatar"> | null) => void;
+  setSiteBalance: (siteBalance: number) => void;
   clearUser: () => void;
-  fetchAvatar: () => Promise<void>;
+  fetchAvatar: () => Promise<string | undefined>;
   setLoading: (isLoading: boolean) => void;
   setInitialized: (isInitialized: boolean) => void;
   setAppliedCode: (code: string | null) => void;
@@ -46,6 +47,7 @@ export const useAuthStore = create<AuthState & AuthActions>()(
     (set, get) => ({
       // Initial State
       user: null,
+      siteBalance: 0,
       isAuthenticated: false,
       isLoginModalOpen: false,
       isLoading: false,
@@ -65,7 +67,7 @@ export const useAuthStore = create<AuthState & AuthActions>()(
 
           if (user.robloxUserId) {
             try {
-              avatarUrl = await fetchRobloxAvatar(user.robloxUserId);
+              avatarUrl = (await get().fetchAvatar()) || "";
             } catch (error) {
               // Silent fail
             }
@@ -75,7 +77,7 @@ export const useAuthStore = create<AuthState & AuthActions>()(
             ...user,
             robloxUsername: robloxUsername,
             robloxDisplayName: user.robloxDisplayName || robloxUsername,
-            siteBalance: user.siteBalance,
+            // siteBalance: user.siteBalance,
             avatar: avatarUrl,
           };
 
@@ -84,6 +86,8 @@ export const useAuthStore = create<AuthState & AuthActions>()(
           set({ user: null, isAuthenticated: false });
         }
       },
+
+      setSiteBalance: (siteBalance: number) => set({ siteBalance }),
 
       clearUser: () => {
         set({ user: null, isAuthenticated: false, passphrase: null });
@@ -138,7 +142,7 @@ export const useAuthStore = create<AuthState & AuthActions>()(
             robloxDisplayName: userData.robloxDisplayName || username,
             robloxUserId: userData.robloxUserId,
             roles: userData.roles || [],
-            siteBalance: balance ?? new Decimal(0),
+            // siteBalance: balance ?? new Decimal(0),
             appliedCode: appliedCode?.code || null,
           };
           set({ user, isAuthenticated: true, passphrase: null });
@@ -174,8 +178,8 @@ export const useAuthStore = create<AuthState & AuthActions>()(
         const { user } = get();
         if (!user) return;
         try {
-          const balance = await apiService.user.getBalance();
-          set({ user: { ...user, siteBalance: balance } });
+          const siteBalance = (await apiService.user.getBalance()).toNumber();
+          set({ siteBalance });
         } catch (error) {
           console.error("Failed to update balance", error);
         }
@@ -186,10 +190,25 @@ export const useAuthStore = create<AuthState & AuthActions>()(
         if (!user || !user.robloxUserId) return;
         set({ isLoading: true });
         try {
-          const avatarUrl = await fetchRobloxAvatar(user.robloxUserId);
+          const avatarUrl: string = await fetch(
+            `https://thumbnails.roproxy.com/v1/users/avatar-headshot?userIds=${user.robloxUserId}&size=150x150&format=Png&isCircular=false`,
+            {
+              method: "GET",
+              referrerPolicy: "no-referrer",
+            },
+          )
+            .then(async (response) => {
+              return (await response.json()).data[0].imageUrl;
+            })
+            .catch((e: Error) => {
+              throw Error(e.message);
+            });
+
           if (avatarUrl) {
             set({ user: { ...user, avatar: avatarUrl } });
           }
+
+          return avatarUrl;
         } catch (error) {
           // Silent fail
         } finally {
@@ -226,7 +245,11 @@ export const useAuthStore = create<AuthState & AuthActions>()(
     {
       name: "auth",
       storage: createJSONStorage(() => sessionStorage),
-      partialize: (state) => ({ user: state.user, isAuthenticated: state.isAuthenticated }),
+      partialize: ({ isAuthenticated, user, siteBalance }) => ({
+        user,
+        isAuthenticated,
+        siteBalance,
+      }),
     },
   ),
 );

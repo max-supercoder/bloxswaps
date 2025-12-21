@@ -7,13 +7,14 @@ import React from "react";
 export interface ContentLayoutProps {
   children: React.ReactNode;
   user?: AuthUser;
+  siteBalance: number;
 }
 
-export function ContentLayout({ children, user }: ContentLayoutProps) {
+export function ContentLayout({ children, user, siteBalance }: ContentLayoutProps) {
   return (
     <div className="bg-black/90 relative min-h-[calc(100dvh-4rem)] w-full">
       <div className="relative h-full w-full">
-        <Header user={user} />
+        <Header user={user} siteBalance={siteBalance} />
         <main className="h-full w-full relative z-10 pt-16">{children}</main>
         <Footer isAuthenticated={Boolean(user)} />
       </div>

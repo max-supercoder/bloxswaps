@@ -4,7 +4,6 @@ import { HeroUIProvider, ToastProvider } from "@heroui/react";
 import { IconContext, XIcon } from "@phosphor-icons/react";
 import { hydrate, QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import type { AuthUser } from "@web/src/@types/auth";
-import AuthHydrator from "@web/src/components/auth/AuthHydrator";
 import { ReactScanInit } from "@web/src/components/core/ReactScanInit";
 import { GoogleAnalytics } from "nextjs-google-analytics";
 
@@ -73,8 +72,6 @@ export default function Providers({ children, locale, messages, user }: Provider
         >
           <IconContext.Provider value={{ weight: "duotone" }}>
             <HeroUIProvider reducedMotion={isMobile ? "always" : "user"}>
-              {/* Hydrate auth store from server session */}
-              <AuthHydrator user={user ?? null} />
               <ToastProvider
                 placement="bottom-right"
                 toastOffset={isMobile ? 69 : 0}

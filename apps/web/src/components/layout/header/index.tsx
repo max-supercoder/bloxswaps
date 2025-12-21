@@ -11,11 +11,10 @@ import { usePathname } from "@web/src/i18n/navigation";
 import { useAuthStore } from "@web/src/stores/auth";
 import { useReferralStore } from "@web/src/stores/referral";
 import { isAxiosError } from "axios";
-import Decimal from "decimal.js";
 import { useTranslations } from "next-intl";
 import dynamic from "next/dynamic";
 import Image from "next/image";
-import { useCallback, useEffect, useRef } from "react";
+import { useCallback, useEffect, useMemo, useRef } from "react";
 import CodeRedemptionModal from "../../ui/modals/CodeRedemptionModal";
 import Balance from "./Balance";
 import DiscordChip from "./DiscordChip";
@@ -33,7 +32,12 @@ const LanguageDropdown = dynamic(() => import("./LanguageDropdown").then((mod) =
   ssr: false,
 });
 
-export default function Header({ user }: { user?: AuthUser }): React.ReactNode {
+interface HeaderProps {
+  user?: AuthUser;
+  siteBalance: number;
+}
+
+export default function Header({ user, siteBalance }: HeaderProps): React.ReactNode {
   const { isOpen, onOpen, onClose } = useDisclosure();
   const pathname = usePathname();
   const t = useTranslations();
@@ -44,7 +48,11 @@ export default function Header({ user }: { user?: AuthUser }): React.ReactNode {
     setUser,
     setInitialized,
     openLoginModal,
+    siteBalance: siteBalanceStore,
+    setSiteBalance,
   } = useAuthStore();
+
+  const balance = useMemo(() => siteBalance || siteBalanceStore, [siteBalanceStore, siteBalance]);
 
   const isMobile = useIsMobile();
 
@@ -67,6 +75,10 @@ export default function Header({ user }: { user?: AuthUser }): React.ReactNode {
       setInitialized(true);
     }
   }, [user, setUser, setInitialized]);
+
+  console.log({ siteBalance });
+
+  useEffect(() => setSiteBalance(siteBalance), [siteBalance]);
 
   // Check if we're on the trade page - use simplified check since all paths use the same structure now
   const isTradePage = pathname.includes("/trade");
@@ -137,9 +149,7 @@ export default function Header({ user }: { user?: AuthUser }): React.ReactNode {
 
             {/* Center balance for mobile view */}
             <div className="flex-1 flex lg:hidden items-center justify-center">
-              {isAuthenticated && (
-                <Balance balance={new Decimal(effectiveUser?.siteBalance || 0).toNumber()} />
-              )}
+              {isAuthenticated && <Balance balance={siteBalance} />}
             </div>
 
             <div className="flex items-center gap-4">
@@ -147,7 +157,7 @@ export default function Header({ user }: { user?: AuthUser }): React.ReactNode {
                 <DiscordChip />
                 <LanguageDropdown />
                 {effectiveUser ? (
-                  <UserSection user={effectiveUser} />
+                  <UserSection user={effectiveUser} balance={balance} />
                 ) : (
                   <Button
                     aria-label={t("HEADER.START_TRADING")}
@@ -191,9 +201,7 @@ export default function Header({ user }: { user?: AuthUser }): React.ReactNode {
           <MobileLogo />
 
           <div className="flex items-center justify-center gap-3">
-            {isAuthenticated && (
-              <Balance balance={new Decimal(effectiveUser?.siteBalance || 0).toNumber()} />
-            )}
+            {isAuthenticated && <Balance balance={Number(balance)} />}
             <Button
               isIconOnly
               aria-label={t("COMMON.CLOSE")}

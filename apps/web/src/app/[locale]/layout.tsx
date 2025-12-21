@@ -13,7 +13,7 @@ import ErrorDisplay from "@web/src/components/ui/common/ErrorDisplay";
 import { Locale } from "@web/src/i18n/request";
 import { routing } from "@web/src/i18n/routing";
 import generateSEO, { generateHreflangAlternates } from "@web/src/utils/seo";
-import { Decimal } from "decimal.js";
+import Decimal from "decimal.js";
 import { Metadata } from "next";
 import { getMessages, getTranslations, setRequestLocale } from "next-intl/server";
 import { notFound } from "next/navigation";
@@ -144,6 +144,7 @@ export default async function Layout({
 
   // Prepare initial auth state from server
   let user: AuthUser | undefined;
+  let balance = 0;
 
   try {
     const cookiePresent = await hasAuthCookie();
@@ -151,19 +152,23 @@ export default async function Layout({
       const session = await getSession();
       if (session?.user) {
         const [siteBalance, appliedCode] = await Promise.all([
-          getUserBalance().catch(() => new Decimal(0)),
+          getUserBalance(),
           getUserAppliedCode().catch(() => null),
         ]);
+
         user = {
           ...session.user,
-          siteBalance,
           appliedCode: appliedCode ?? null,
         };
+        balance = new Decimal(siteBalance).toNumber();
       }
     }
   } catch (e) {
+    // console.log(e);
     // Ignore session errors; render unauthenticated
   }
+
+  console.log({ balance });
 
   try {
     return (
@@ -172,7 +177,9 @@ export default async function Layout({
         messages={messages}
         user={user}
       >
-        <ContentLayout user={user}>{children}</ContentLayout>
+        <ContentLayout user={user} siteBalance={balance}>
+          {children}
+        </ContentLayout>
         <div className="absolute inset-0 h-screen w-full pointer-events-none overflow-auto no-scrollbar">
           <div className="absolute inset-0 h-fit w-fit" id="portal-root" />
         </div>
