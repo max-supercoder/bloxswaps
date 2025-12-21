@@ -71,11 +71,6 @@ export default function UserSection({ user, balance }: { user: AuthUser; balance
     }
   }, [user?.robloxUserId, closeUserMenu]);
 
-  // Fetch avatar when authenticated and user ID is available
-  // useEffect(() => {
-  //   user?.robloxUserId && fetchAvatar();
-  // }, [user?.robloxUserId, fetchAvatar]);
-
   return (
     <div className="flex items-center h-full">
       <AnimatePresence initial={false} mode="wait">

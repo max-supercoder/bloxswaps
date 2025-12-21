@@ -168,8 +168,6 @@ export default async function Layout({
     // Ignore session errors; render unauthenticated
   }
 
-  console.log({ balance });
-
   try {
     return (
       <Providers

@@ -14,7 +14,7 @@ import { isAxiosError } from "axios";
 import { useTranslations } from "next-intl";
 import dynamic from "next/dynamic";
 import Image from "next/image";
-import { useCallback, useEffect, useMemo, useRef } from "react";
+import { useCallback, useEffect, useMemo } from "react";
 import CodeRedemptionModal from "../../ui/modals/CodeRedemptionModal";
 import Balance from "./Balance";
 import DiscordChip from "./DiscordChip";
@@ -64,19 +64,16 @@ export default function Header({ user, siteBalance }: HeaderProps): React.ReactN
     submitCode: submitReferralCode,
   } = useReferralStore();
 
-  // Hydrate auth store from header to keep global animations relying on store state,
-  // while still rendering HTML via props.
-  const hydratedRef = useRef(false);
   useEffect(() => {
-    if (hydratedRef.current) return;
-    hydratedRef.current = true;
-    if (user) {
-      setUser(user);
-      setInitialized(true);
-    }
+    const unsub = useAuthStore.persist.onFinishHydration(() => {
+      const hydratedUser = useAuthStore.getState().user;
+      if (user && !hydratedUser) {
+        setUser(user);
+        setInitialized(true);
+      }
+    });
+    return unsub;
   }, [user, setUser, setInitialized]);
-
-  console.log({ siteBalance });
 
   useEffect(() => setSiteBalance(siteBalance), [siteBalance]);
 

@@ -4,7 +4,7 @@ import { useCallback } from "react";
 import { hasAuthCookie } from "../app/actions";
 
 export const useUserBalance = () => {
-  const { setUser } = useAuthStore();
+  const { setUser, setSiteBalance } = useAuthStore();
 
   // Function to update user balance - memoized
   const updateUserBalance = useCallback(
@@ -23,8 +23,8 @@ export const useUserBalance = () => {
           setUser({
             appliedCode: appliedCode?.code,
             ...sessionData.user, // Spread existing user data
-            siteBalance: userBalance, // Update balance
           });
+          setSiteBalance(userBalance.toNumber());
           return returnBalance ? userBalance : undefined;
         } else {
           console.warn("Failed to update balance: Missing session data or user balance.");
