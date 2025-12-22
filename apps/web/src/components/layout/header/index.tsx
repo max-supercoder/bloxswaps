@@ -7,7 +7,7 @@ import type { AuthUser } from "@web/src/@types/auth";
 import HamburgerMenu from "@web/src/components/ui/icons/svgs/menu.svg";
 import ModalContainer from "@web/src/components/ui/modals/ModalContainer";
 import { useIsMobile } from "@web/src/hooks/useDeviceType";
-import { usePathname } from "@web/src/i18n/navigation";
+// import { usePathname } from "@web/src/i18n/navigation";
 import { useAuthStore } from "@web/src/stores/auth";
 import { useReferralStore } from "@web/src/stores/referral";
 import { isAxiosError } from "axios";
@@ -39,7 +39,7 @@ interface HeaderProps {
 
 export default function Header({ user, siteBalance }: HeaderProps): React.ReactNode {
   const { isOpen, onOpen, onClose } = useDisclosure();
-  const pathname = usePathname();
+  // const pathname = usePathname();
   const t = useTranslations();
 
   const {
@@ -75,10 +75,10 @@ export default function Header({ user, siteBalance }: HeaderProps): React.ReactN
     return unsub;
   }, [user, setUser, setInitialized]);
 
-  useEffect(() => setSiteBalance(siteBalance), [siteBalance]);
+  useEffect(() => setSiteBalance(siteBalance), [siteBalance, setSiteBalance]);
 
   // Check if we're on the trade page - use simplified check since all paths use the same structure now
-  const isTradePage = pathname.includes("/trade");
+  // const isTradePage = pathname.includes("/trade");
 
   const handleDrawerClose = useCallback(() => {
     onClose();
@@ -125,8 +125,8 @@ export default function Header({ user, siteBalance }: HeaderProps): React.ReactN
       >
         <div
           className={cn(
-            "h-16 fixed top-0 z-40 w-full flex items-center backdrop-blur-md",
-            !isTradePage && "border-b border-[#EA384D]/10",
+            "h-16 fixed top-0 z-40 w-full flex items-center backdrop-blur-md"
+            // !isTradePage && "border-b border-[#EA384D]/10",
           )}
           style={{
             transition: "background-color 0.3s ease-in-out",
@@ -210,7 +210,7 @@ export default function Header({ user, siteBalance }: HeaderProps): React.ReactN
           </div>
         </div>
         <div className="flex flex-col items-start justify-start gap-3 p-3 lg:hidden">
-          <MobileUserSection />
+          <MobileUserSection balance={balance} />
           <MobileNav hasAppliedCode={!!user?.appliedCode} onDrawerClose={handleDrawerClose} />
           <MobileLanguageDropdown />
         </div>

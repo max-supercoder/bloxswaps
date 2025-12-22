@@ -5,12 +5,7 @@ import { useAuthStore } from "../stores/auth";
 
 export function useTradeCalculations() {
   const { selectedReceiveItems, selectedSendItems } = useCartStore();
-  const { user, isAuthenticated } = useAuthStore();
-
-  const siteBalance = useMemo(() => {
-    if (!isAuthenticated) return new Decimal(0);
-    return new Decimal(user?.siteBalance ?? 0);
-  }, [isAuthenticated, user?.siteBalance]);
+  const siteBalance = useAuthStore((state) => state.siteBalance);
 
   const giveItemsValue = useMemo(() => {
     return selectedSendItems.reduce(
@@ -34,7 +29,7 @@ export function useTradeCalculations() {
   }, [giveItemsValue, receiveItemsValue]);
 
   const siteBalanceAfterTrade = useMemo(() => {
-    return siteBalance.plus(netTradeValue);
+    return new Decimal(siteBalance).plus(netTradeValue);
   }, [siteBalance, netTradeValue]);
 
   // Amount needed if siteBalanceAfterTrade is negative

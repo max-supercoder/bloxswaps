@@ -10,12 +10,15 @@ import {
 } from "@heroui/react";
 import { ArrowSquareOutIcon, SignOutIcon } from "@phosphor-icons/react";
 import { useAuthStore } from "@web/src/stores/auth";
-import Decimal from "decimal.js";
 import { useCallback } from "react";
 import { SiRoblox } from "react-icons/si";
 import CoinIcon from "../../../ui/icons/CoinIcon";
 
-export default function MobileUserSection() {
+interface MobileUserSectionProps {
+  balance: number;
+}
+
+export default function MobileUserSection({ balance }: MobileUserSectionProps) {
   const { user, isAuthenticated, logout, isLoading, openLoginModal } = useAuthStore();
   const { isOpen: isLogoutOpen, onOpen: openLogout, onClose: closeLogout } = useDisclosure();
   const { isOpen: isProfileOpen, onOpen: openProfile, onClose: closeProfile } = useDisclosure();
@@ -177,7 +180,7 @@ export default function MobileUserSection() {
             </div>
             <span className="text-white text-sm font-bold flex items-center gap-2">
               <CoinIcon />
-              {new Decimal(user?.siteBalance || 0).toNumber()}
+              {balance}
             </span>
           </div>
         </div>

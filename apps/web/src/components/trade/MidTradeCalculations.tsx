@@ -1,16 +1,16 @@
 import { Tooltip } from "@heroui/react";
+import { Question as QuestionIcon } from "@phosphor-icons/react";
 import Logo3D from "@web/public/images/tradeArrows.png";
 import CoinIcon from "@web/src/components/ui/icons/CoinIcon";
 import { useTradeCalculations } from "@web/src/hooks/useTradeCalculations";
 import Decimal from "decimal.js";
-import { Question as QuestionIcon } from "@phosphor-icons/react";
 import { useTranslations } from "next-intl";
 import Image from "next/image";
 import { useMemo } from "react";
 import AnimatedNumber from "../ui/common/AnimatedNumber";
 
 interface TooltipContentProps {
-  siteBalance: Decimal;
+  siteBalance: number;
   amountNeeded: Decimal;
   giveItemsValue: Decimal;
   receiveItemsValue: Decimal;

@@ -100,7 +100,7 @@ const ItemGrid = memo(function ItemGrid({
                   width={64}
                 />
               ) : (
-                <div className="w-full h-full bg-gradient-to-br from-[#1A1D26] to-[#323951] flex items-center justify-center text-[#EA384D]">
+                <div className="w-full h-full bg-linear-to-br from-[#1A1D26] to-[#323951] flex items-center justify-center text-[#EA384D]">
                   {item.displayName?.charAt(0) || "?"}
                 </div>
               )}
@@ -249,7 +249,7 @@ const TabValue = memo(function TabValue({ title, value, count }: TabValueProps) 
 });
 
 interface TooltipContentProps {
-  siteBalance: Decimal;
+  siteBalance: number;
   amountNeeded: Decimal;
   giveItemsValue: Decimal;
   receiveItemsValue: Decimal;
@@ -507,7 +507,7 @@ const CartModal = function CartModal({
           </div>
         </ModalHeader>
         <ModalBody className="h-full w-full flex flex-col">
-          <div className="flex-grow flex flex-col overflow-hidden">
+          <div className="grow flex flex-col overflow-hidden">
             <div className="w-full min-h-7 flex bg-inputColor rounded-md mb-1">
               <button
                 className={`flex-1 h-full min-h-7 p-1 rounded relative ${
