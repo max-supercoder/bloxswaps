@@ -1,5 +1,5 @@
 import { Bot, BotTradeStatus, Prisma, TradeRole } from "@bloxswaps/database";
-import { botManager } from "../../../../bot-management/index.js";
+import { botManager, sendFriendRequest } from "../../../../bot-management/index.js";
 import { MESSAGE_TYPES } from "../../../../constants/messaging.constants.js";
 import { tradeTimeoutService } from "../../../../services/trade-timeout.service.js";
 import { TradeWithAllRelations } from "../../../services/trade.js";
@@ -64,6 +64,16 @@ export class TradeStartedHandler extends BaseEventHandler<TradeStartedMessage> {
             MESSAGE_TYPES.CHAT_MESSAGE,
             username,
             `You should be trading with ${nextBot?.name} next, not ${bot.name}. Please trade with the next bot in the sequence.`,
+          ),
+          sendFriendRequest(botTrade.botId, userId).then(() =>
+            this.gameSessionManager
+              .sendUserMessage(
+                botId,
+                MESSAGE_TYPES.CHAT_MESSAGE,
+                username,
+                `${nextBot?.name} tried sending you a connection request`,
+              )
+              .catch((e) => console.error(e)),
           ),
           this.gameSessionManager.declineTrade(botId),
           this.gameSessionManager.clearBotTrade(botId),

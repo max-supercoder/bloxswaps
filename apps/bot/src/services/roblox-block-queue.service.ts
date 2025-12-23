@@ -63,6 +63,10 @@ export class RobloxBlockQueueService {
     }
   }
 
+  public hasDelayedBlock(robloxUserId: number) {
+    return Boolean(this.#delayedBlocks[robloxUserId]);
+  }
+
   private constructor() {
     this.startQueueProcessor();
     this.startUnblockScheduler();

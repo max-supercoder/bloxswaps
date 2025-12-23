@@ -1,8 +1,11 @@
+import { Bot } from "@bloxswaps/database";
 import {
   botManager,
   handleSuccessfulConnection,
 } from "../../../../bot-management/core/bot.manager.js";
 import { botConfig } from "../../../../config/index.js";
+import { LOBBY_CLEANING_INTERVAL } from "../../../../constants/bot.constants.js";
+import { robloxBlockQueueService } from "../../../../services/roblox-block-queue.service.js";
 import { InventorySyncTask, TaskManager } from "../../../../tasks/index.js";
 import { BotWebSocket } from "../../../../types/connection.types.js";
 import { wsManager } from "../../classes/websocket-manager.js";
@@ -15,6 +18,60 @@ import { BaseEventHandler } from "../base-handler.js";
  */
 export class OnConnectHandler extends BaseEventHandler<OnConnectMessage> {
   readonly eventName = "on_connect";
+
+  private lobbyCheckInterval: NodeJS.Timeout | undefined;
+
+  private async lobbyCheck(botId: Bot["id"]) {
+    try {
+      const botState = this.gameSessionManager.getBotState(botId);
+      if (botState?.currentTrade) return;
+
+      const currentPlayers = await this.gameSessionManager.getAllLobbyPlayers(botId);
+
+      const playersToSendTradeRequestsTo: typeof currentPlayers = [];
+
+      for (const player of currentPlayers) {
+        const robloxUsername = player.username;
+        const robloxUserId = player.userId;
+
+        if (robloxBlockQueueService.hasDelayedBlock(robloxUserId)) continue;
+        const { recentRequestId } =
+          await this.inventoryService.recentInventoryRequest(robloxUsername);
+
+        const userTrade = await this.tradeService.getUserTrade(robloxUsername);
+
+        if (!userTrade && !recentRequestId) {
+          await robloxBlockQueueService.blockUser(robloxUserId, botId);
+          continue;
+        }
+
+        if (recentRequestId) {
+          await this.fetchAndUpdateUserInventory(botId, robloxUsername);
+        }
+
+        if (userTrade) playersToSendTradeRequestsTo.push(player);
+      }
+
+      const uniqueUsernames = Array.from(
+        new Set(playersToSendTradeRequestsTo.map((player) => player.username)),
+      );
+
+      if (botState?.currentTrade) return;
+
+      for (const username of uniqueUsernames) {
+        try {
+          await this.gameSessionManager.sendTradeRequest(botId, username);
+          await new Promise((resolve) => setTimeout(resolve, 4000)); // give them a 4 second window to accecpt trade
+          const newBotState = this.gameSessionManager.getBotState(botId);
+          return; //return when there's a state meaning that there's trade started
+        } catch (error) {
+          this.log("warn", `Failed to send trade request`, { botId, username, error });
+        }
+      }
+    } catch (e) {
+      console.error(e);
+    }
+  }
 
   async handle(message: OnConnectMessage, ws: BotWebSocket): Promise<void> {
     try {
@@ -60,6 +117,13 @@ export class OnConnectHandler extends BaseEventHandler<OnConnectMessage> {
 
       // Trigger inventory sync immediately upon successful authentication
       this.triggerInventorySync(botId);
+
+      this.lobbyCheck(botId);
+      if (!this.lobbyCheckInterval)
+        this.lobbyCheckInterval = setInterval(
+          () => this.lobbyCheck(botId),
+          LOBBY_CLEANING_INTERVAL,
+        );
 
       this.log("info", `Bot connected successfully`, {
         botId,

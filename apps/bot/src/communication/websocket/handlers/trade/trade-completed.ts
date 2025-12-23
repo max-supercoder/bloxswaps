@@ -1,5 +1,6 @@
 import { Bot, BotTradeStatus } from "@bloxswaps/database";
 import { botManager } from "../../../../bot-management/core/bot.manager.js";
+import { sendFriendRequest } from "../../../../bot-management/index.js";
 import { BLOCK_WARN_MESSAGE } from "../../../../constants/bot.constants.js";
 import { MESSAGE_TYPES } from "../../../../constants/messaging.constants.js";
 import { robloxBlockQueueService } from "../../../../services/roblox-block-queue.service.js";
@@ -47,6 +48,16 @@ export class TradeCompletedHandler extends BaseEventHandler<TradeCompletedMessag
         MESSAGE_TYPES.CHAT_MESSAGE,
         username,
         `The next trade is with ${nextBotName}. Please join that bot next. `,
+      );
+      sendFriendRequest(nextPending.botId, parentTrade.user.robloxUserId).then(() =>
+        this.gameSessionManager
+          .sendUserMessage(
+            botId,
+            MESSAGE_TYPES.CHAT_MESSAGE,
+            username,
+            `${nextBotName} tried sending you a connection request`,
+          )
+          .catch((e) => console.error(e)),
       );
     } else {
       await this.gameSessionManager.sendUserMessage(
