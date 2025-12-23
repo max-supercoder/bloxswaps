@@ -135,7 +135,7 @@ function NavLink({ item, onDrawerClose }: NavLinkProps) {
         w-full flex items-center gap-3 p-3 rounded-lg transition-all duration-300 group
         ${
           item.isActive
-            ? "bg-gradient-to-r from-accent/10 to-transparent border-l-2 border-accent"
+            ? "bg-linear-to-r from-accent/10 to-transparent border-l-2 border-accent"
             : "hover:bg-[#1A1D26]/50 border-l-2 border-transparent hover:border-accent/30"
         }
       `}

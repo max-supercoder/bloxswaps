@@ -150,6 +150,7 @@ export default function Header() {
       </header>
 
       <ModalContainer
+        disableAnimation
         backdrop="opaque"
         classNames={{
           base: "!my-0 !mx-0 bg-gradient rounded-t-none rounded-b-2xl bg-gradient-to-b from-black to-black",
@@ -162,18 +163,15 @@ export default function Header() {
       >
         <div className="flex w-full justify-between items-center p-4 border-b border-[#161A26] ">
           <MobileLogo showSiteName={false} />
-
-          <div className="flex items-center justify-center gap-3">
-            {isAuthenticated && <Balance />}
-            <Button
-              isIconOnly
-              aria-label={t("COMMON.CLOSE")}
-              className="block min-w-0! w-fit h-fit p-2"
-              onPress={onClose}
-            >
-              <XIcon className="w-[16.67px] h-[16.67px]" />
-            </Button>
-          </div>
+          {isAuthenticated && <Balance />}
+          <Button
+            isIconOnly
+            aria-label={t("COMMON.CLOSE")}
+            className="block min-w-6 min-h-6 w-fit h-fit"
+            onPress={onClose}
+          >
+            <XIcon className="h-6 w-6" />
+          </Button>
         </div>
         <div className="flex flex-col items-start justify-start gap-3 p-3 lg:hidden">
           <MobileUserSection />
