@@ -9,10 +9,17 @@ import {
   PopoverTrigger,
   useDisclosure,
 } from "@heroui/react";
-import { CaretDownIcon, ShieldIcon, SignOutIcon, UserIcon } from "@phosphor-icons/react";
+import {
+  BroadcastIcon,
+  CaretDownIcon,
+  ShieldIcon,
+  SignOutIcon,
+  UserIcon,
+} from "@phosphor-icons/react";
+import { Link } from "@web/src/i18n/navigation";
 import { useAuthStore } from "@web/src/stores/auth";
 import { AnimatePresence, motion } from "framer-motion";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { useCallback, useMemo } from "react";
 import { SiRoblox } from "react-icons/si";
 import Balance from "./Balance";
@@ -45,6 +52,7 @@ export default function UserSection() {
   const { onClose: closeLogout } = useDisclosure();
   const { isOpen: isUserMenuOpen, onOpen: openUserMenu, onClose: closeUserMenu } = useDisclosure();
   const t = useTranslations("HEADER");
+  const locale = useLocale();
 
   const showRealUsername = useMemo(() => {
     if (!user) return false;
@@ -248,6 +256,16 @@ export default function UserSection() {
                           >
                             <UserIcon className="h-3.5 w-3.5" />
                             <span>{t("VIEW_ROBLOX_PROFILE")}</span>
+                          </Button>
+
+                          <Button
+                            as={Link}
+                            className="flex items-center justify-start gap-2 text-slate-300 hover:text-white text-xs py-1.5 transition-colors hover:bg-white/5 w-full"
+                            href="/affiliate"
+                            locale={locale}
+                          >
+                            <BroadcastIcon className="h-3.5 w-3.5" />
+                            <span>Affiliate</span>
                           </Button>
 
                           {user?.roles.includes("ADMIN") && (
