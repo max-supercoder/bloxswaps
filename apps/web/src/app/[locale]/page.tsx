@@ -88,7 +88,7 @@ const Index = async ({ params }: PageProps<"/[locale]">) => {
 
   if (session?.user) {
     redirect({
-      href: "/",
+      href: "/trade",
       locale: isValidLocale(locale) ? locale : "en",
     });
   }
