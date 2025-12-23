@@ -1,12 +1,12 @@
-import Client from "@web/src/app/[locale]/affiliate/client";
+import Client from "@web/src/app/[locale]/(protected)/affiliate/client";
 import { redirect } from "@web/src/i18n/navigation";
 import { Locale } from "@web/src/i18n/request";
 import generateSEO from "@web/src/utils/seo";
 import { isAxiosError } from "axios";
 import { getTranslations } from "next-intl/server";
 import { unauthorized } from "next/navigation";
-import { getSession, getUserAffiliateCode } from "../../actions";
-import ErrorPage from "../error";
+import { getSession, getUserAffiliateCode } from "../../../actions";
+import ErrorPage from "../../error";
 
 export const generateMetadata = async () => {
   const t = await getTranslations("AFFILIATE");

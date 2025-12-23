@@ -1,6 +1,6 @@
 import { env } from "@web/env.mjs";
 import { InventoryItem } from "@web/src/@types/api.responses";
-import Client from "@web/src/app/[locale]/values/client";
+import Client from "@web/src/app/[locale]/(static)/values/client";
 import JsonLd from "@web/src/components/JsonLd";
 import { getSiteItemsCached } from "@web/src/lib/api/inventory";
 import generateSEO from "@web/src/utils/seo";
@@ -34,6 +34,7 @@ export default async function ValueSheetPage() {
   try {
     items = await getSiteItemsCached(3600);
   } catch (e) {
+    console.error(e);
     // If the API fails, render an empty table; the layout already handles errors globally
     items = [];
   }
@@ -59,7 +60,6 @@ export default async function ValueSheetPage() {
   return (
     <>
       <JsonLd data={jsonLd} />
-
       <Client items={items} />
     </>
   );

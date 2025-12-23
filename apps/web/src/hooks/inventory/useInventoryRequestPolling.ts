@@ -1,7 +1,7 @@
 import { addToast } from "@heroui/react";
 import { useCallback, useEffect, useRef } from "react";
-import { apiService } from "../lib/api";
-import { useInventoryStore } from "../stores/inventory";
+import { apiService } from "../../lib/api";
+import { useInventoryStore } from "../../stores/inventory";
 import { useFetchUserInventory } from "./useInventory";
 import { InventoryViewMode } from "./useSendInventorySync";
 

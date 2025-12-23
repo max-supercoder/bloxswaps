@@ -1,10 +1,8 @@
-import { ContentfulRichText } from "@web/src/components/contentful/RichText";
+import { ContentfulRichText } from "@web/src/app/[locale]/(static)/blog/_components/RichText";
 import { routing } from "@web/src/i18n/routing";
-import { GetBlogPostBySlugQuery } from "@web/src/lib/contentful/__generated/sdk"; // For typing the post
 import { getContentfulClient } from "@web/src/lib/contentful/contentfulClient";
 import { generateBreadcrumbListSchema } from "@web/src/utils/seo"; // Import for breadcrumbs
 // Assuming your seo utils are here
-import { BLOCKS } from "@contentful/rich-text-types";
 import { Href } from "@web/data/Navigation";
 import env from "@web/env.mjs";
 import { Breadcrumbs } from "@web/src/components/Breadcrumbs";
@@ -13,68 +11,22 @@ import { permanentRedirect } from "@web/src/i18n/navigation";
 import { Locale } from "@web/src/i18n/request";
 import { BreadcrumbItem } from "@web/src/types/breadcrumbs";
 import { Metadata } from "next";
+import { hasLocale } from "next-intl";
 import { getTranslations } from "next-intl/server"; // Import getTranslations
 import Image from "next/image";
 import Link from "next/link";
+import { notFound } from "next/navigation";
+import { getBlogPost, getLatestPosts } from "../_utils";
+import { extractHeadings, isRTL, richTextOptions, TableOfContents } from "../_utils/BlogRenderer";
 
 export const revalidate = 3600;
 
-interface BlogPostPageProps {
-  params: Promise<{ slug: string; locale: Locale }>;
-}
-
-type BlogPageItem = NonNullable<GetBlogPostBySlugQuery["blogCollection"]>["items"][number];
-
-async function getBlogPost(
-  slug: string,
-  locale: string,
-  preview = false,
-): Promise<BlogPageItem | null> {
-  const client = getContentfulClient({ preview });
-  try {
-    const result = await client.GetBlogPostBySlug({ slug, preview, locale });
-    const post = result.blogCollection?.items?.[0];
-    return post as BlogPageItem | null;
-  } catch (error) {
-    console.error(
-      `Error fetching blog post by slug (slug: ${slug}, locale: ${locale}, preview: ${preview}):`,
-      error,
-    );
-    return null;
-  }
-}
-
-async function getLatestPosts(
-  locale: string,
-  currentPostSlug: string,
-  preview = false,
-): Promise<BlogPageItem[]> {
-  const client = getContentfulClient({ preview });
-
-  try {
-    const result = await client.GetBlogPostCollection({
-      limit: 4,
-      preview,
-      locale,
-    });
-
-    const filteredPosts =
-      result.blogCollection?.items
-        ?.filter((item) => item?.slug !== currentPostSlug && !!item)
-        .slice(0, 3) || [];
-
-    return filteredPosts as BlogPageItem[];
-  } catch (error) {
-    console.error(
-      `Error fetching latest blog posts (locale: ${locale}, preview: ${preview}):`,
-      error,
-    );
-    return [];
-  }
-}
-
-export async function generateMetadata({ params }: BlogPostPageProps): Promise<Metadata> {
+export async function generateMetadata({
+  params,
+}: PageProps<"/[locale]/blog/[slug]">): Promise<Metadata> {
   const { slug, locale } = await params;
+  if (!hasLocale(routing.locales as readonly Locale[], locale)) return notFound();
+
   const t = await getTranslations({ locale, namespace: "PAGES.BLOG_POST.METADATA" });
   const post = await getBlogPost(slug, locale, false);
 
@@ -159,177 +111,10 @@ export async function generateStaticParams() {
   return staticParams;
 }
 
-function extractHeadings(richTextJson: any) {
-  const headings: { id: string; text: string; level: number }[] = [];
-
-  if (!richTextJson || !richTextJson.content) {
-    return headings;
-  }
-
-  // Recursively process content nodes
-  const processNode = (node: any, level = 0) => {
-    // Check if node is a heading (h1-h6)
-    if (node.nodeType.startsWith("heading-")) {
-      const headingLevel = parseInt(node.nodeType.split("-")[1]);
-      const text = node.content?.[0]?.value || "";
-      // Create ID from heading text (slug-like format)
-      const id = text
-        .toLowerCase()
-        .replace(/[^\w\s]/g, "")
-        .replace(/\s+/g, "-");
-
-      headings.push({ id, text, level: headingLevel });
-    }
-
-    // Process child nodes
-    if (node.content && Array.isArray(node.content)) {
-      node.content.forEach((childNode: any) => void processNode(childNode, level + 1));
-    }
-  };
-
-  // Process all top-level nodes
-  richTextJson.content.forEach((node: any) => void processNode(node));
-
-  return headings;
-}
-
-// Helper function to check if locale is RTL
-function isRTL(locale: string): boolean {
-  // Common RTL languages
-  const rtlLocales = ["ar", "he", "fa", "ur"];
-  return rtlLocales.includes(locale);
-}
-
-// Table of Contents component
-function TableOfContents({
-  headings,
-  locale,
-  translations,
-}: {
-  headings: { id: string; text: string; level: number }[];
-  locale: string;
-  translations: any;
-}) {
-  if (headings.length === 0) {
-    return null;
-  }
-
-  const rtl = isRTL(locale);
-
-  // Function to get the proper padding class based on heading level and direction
-  const getPaddingClass = (level: number) => {
-    const padding =
-      {
-        1: 0,
-        2: 3,
-        3: 6,
-        4: 9,
-        5: 12,
-        6: 16,
-      }[level] || 0;
-
-    return rtl ? `pr-${padding}` : `pl-${padding}`;
-  };
-
-  return (
-    <div className="hidden lg:block bg-dark-blue-two border border-blueGrey/10 rounded-xl p-6 max-h-[calc(100vh-10rem)] overflow-y-auto">
-      <h3 className="text-xl font-bold mb-4 text-white">{translations("TITLE")}</h3>
-      <ul className={`space-y-2 ${rtl ? "text-right" : "text-left"}`}>
-        {headings.map((heading) => (
-          <li key={heading.id} className={`${getPaddingClass(heading.level)}`}>
-            <a
-              className="text-white/70 hover:text-primary-400 transition-colors block py-1 text-sm font-medium"
-              href={`#${heading.id}`}
-            >
-              {heading.text}
-            </a>
-          </li>
-        ))}
-      </ul>
-    </div>
-  );
-}
-
-// Custom renderer for headings that adds IDs for scrolling
-const richTextOptions = {
-  renderNode: {
-    [BLOCKS.HEADING_1]: (node: any, children: any) => {
-      const text = node.content?.[0]?.value || "";
-      const id = text
-        .toLowerCase()
-        .replace(/[^\w\s]/g, "")
-        .replace(/\s+/g, "-");
-      return (
-        <h1 className="scroll-mt-24" id={id}>
-          {children}
-        </h1>
-      );
-    },
-    [BLOCKS.HEADING_2]: (node: any, children: any) => {
-      const text = node.content?.[0]?.value || "";
-      const id = text
-        .toLowerCase()
-        .replace(/[^\w\s]/g, "")
-        .replace(/\s+/g, "-");
-      return (
-        <h2 className="scroll-mt-24" id={id}>
-          {children}
-        </h2>
-      );
-    },
-    [BLOCKS.HEADING_3]: (node: any, children: any) => {
-      const text = node.content?.[0]?.value || "";
-      const id = text
-        .toLowerCase()
-        .replace(/[^\w\s]/g, "")
-        .replace(/\s+/g, "-");
-      return (
-        <h3 className="scroll-mt-24" id={id}>
-          {children}
-        </h3>
-      );
-    },
-    [BLOCKS.HEADING_4]: (node: any, children: any) => {
-      const text = node.content?.[0]?.value || "";
-      const id = text
-        .toLowerCase()
-        .replace(/[^\w\s]/g, "")
-        .replace(/\s+/g, "-");
-      return (
-        <h4 className="scroll-mt-24" id={id}>
-          {children}
-        </h4>
-      );
-    },
-    [BLOCKS.HEADING_5]: (node: any, children: any) => {
-      const text = node.content?.[0]?.value || "";
-      const id = text
-        .toLowerCase()
-        .replace(/[^\w\s]/g, "")
-        .replace(/\s+/g, "-");
-      return (
-        <h5 className="scroll-mt-24" id={id}>
-          {children}
-        </h5>
-      );
-    },
-    [BLOCKS.HEADING_6]: (node: any, children: any) => {
-      const text = node.content?.[0]?.value || "";
-      const id = text
-        .toLowerCase()
-        .replace(/[^\w\s]/g, "")
-        .replace(/\s+/g, "-");
-      return (
-        <h6 className="scroll-mt-24" id={id}>
-          {children}
-        </h6>
-      );
-    },
-  },
-};
-
-export default async function BlogPostPage({ params }: BlogPostPageProps) {
+export default async function BlogPostPage({ params }: PageProps<"/[locale]/blog/[slug]">) {
   const { slug, locale } = await params;
+
+  if (!hasLocale(routing.locales as readonly Locale[], locale)) return notFound();
 
   const post = await getBlogPost(slug, locale, false);
 
@@ -580,7 +365,7 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
                     className="block group"
                     href={`/${locale === "en" ? "" : `${locale}/`}blog/${recPost.slug}`}
                   >
-                    <article className="h-full flex flex-col overflow-hidden bg-dark-blue-two rounded-xl transition-all duration-300 hover:shadow-[0_0_20px_rgba(234,56,77,0.15)] border border-blueGrey/10 hover:border-primary-500/20 group-hover:translate-y-[-4px]">
+                    <article className="h-full flex flex-col overflow-hidden bg-dark-blue-two rounded-xl transition-all duration-300 hover:shadow-[0_0_20px_rgba(234,56,77,0.15)] border border-blueGrey/10 hover:border-primary-500/20 group-hover:-translate-y-1">
                       {recPost.image?.url && (
                         <div className="relative w-full h-44 overflow-hidden">
                           <Image

@@ -2,11 +2,11 @@ import { BotTradeStatus, TradeRole } from "@bloxswaps/database";
 import { TradeBotStepDto } from "@bloxswaps/dto";
 import { useQuery } from "@tanstack/react-query";
 
-import { apiService } from "../lib/api";
-import { useAuthStore } from "../stores/auth";
-import { SelectableItem, useCartStore } from "../stores/cart";
-import { useProductsStore } from "../stores/products";
-import { useTradeStore } from "../stores/trade";
+import { apiService } from "../../lib/api";
+import { useAuthStore } from "../../stores/auth";
+import { SelectableItem, useCartStore } from "../../stores/cart";
+import { useProductsStore } from "../../stores/products";
+import { useTradeStore } from "../../stores/trade";
 
 export interface ActiveTradeItem extends SelectableItem {
   tradeRole: TradeRole;

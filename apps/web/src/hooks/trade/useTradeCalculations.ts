@@ -1,7 +1,7 @@
 import { SelectableItem, useCartStore } from "@web/src/stores/cart";
 import Decimal from "decimal.js";
 import { useMemo } from "react";
-import { useAuthStore } from "../stores/auth";
+import { useAuthStore } from "../../stores/auth";
 
 export function useTradeCalculations() {
   const { selectedReceiveItems, selectedSendItems } = useCartStore();

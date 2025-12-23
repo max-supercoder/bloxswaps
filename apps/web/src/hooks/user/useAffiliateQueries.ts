@@ -45,3 +45,17 @@ export const useAffiliateProgressQuery = () => {
     staleTime: 60 * 1000, // 1 minute
   });
 };
+
+export const useGetAppliedAffiliateCode = () => {
+  const { isAuthenticated } = useAuthStore();
+
+  const { data } = useQuery({
+    queryKey: ["affiliateCode"],
+    queryFn: affiliate.getAppliedCode,
+    enabled: isAuthenticated,
+    refetchOnWindowFocus: false,
+    staleTime: 60 * 1000, // 1 minute
+  });
+
+  return data?.code;
+};

@@ -1,9 +1,9 @@
 import { useQuery } from "@tanstack/react-query";
 
-import { apiService } from "../lib/api";
-import { ApiError } from "../lib/api/instance";
-import { useAuthStore } from "../stores/auth";
-import { useInventoryStore } from "../stores/inventory";
+import { apiService } from "../../lib/api";
+import { ApiError } from "../../lib/api/instance";
+import { useAuthStore } from "../../stores/auth";
+import { useInventoryStore } from "../../stores/inventory";
 import { useInventoryRequestPolling } from "./useInventoryRequestPolling";
 
 export const useActiveInventoryRequestQuery = () => {

@@ -31,8 +31,8 @@ import {
   useAffiliateStats,
   useClaimAffiliate,
   useUpdateAffiliateCode,
-} from "@web/src/hooks/useAffiliateQueries";
-import { useUserBalance } from "@web/src/hooks/useUserBalance";
+} from "@web/src/hooks/user/useAffiliateQueries";
+import { useUserBalance } from "@web/src/hooks/user/useUserBalance";
 import { Decimal } from "decimal.js";
 import { AnimatePresence, motion } from "framer-motion";
 import { useLocale, useTranslations } from "next-intl";

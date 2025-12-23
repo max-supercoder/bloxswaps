@@ -13,9 +13,9 @@ export default function PrivacyPolicyPage() {
     <main className="bg-primary min-h-screen pb-16 px-0 md:px-4 lg:px-8 relative">
       {/* Background elements */}
       <div className="absolute inset-0 bg-custom-radial opacity-50 z-0" />
-      <div className="absolute bottom-0 left-0 right-0 h-1/2 bg-gradient-to-t from-primary to-transparent z-0" />
+      <div className="absolute bottom-0 left-0 right-0 h-1/2 bg-linear-to-t from-primary to-transparent z-0" />
       <div className="absolute top-0 left-0 w-full h-full bg-[url('/images/shadowed-bg.png')] bg-cover opacity-40" />
-      <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[90%] h-[90%] rounded-full bg-gradient-to-r from-[#EA384D]/5 via-transparent to-[#EA384D]/5 blur-3xl" />
+      <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[90%] h-[90%] rounded-full bg-linear-to-r from-[#EA384D]/5 via-transparent to-[#EA384D]/5 blur-3xl" />
 
       {/* Content container */}
       <section className="relative z-10 container mx-auto px-4 py-12 sm:py-16 md:py-20 max-w-4xl">
@@ -37,7 +37,7 @@ export default function PrivacyPolicyPage() {
           <div className="space-y-8">
             <div>
               <h2 className="text-xl sm:text-2xl font-bold text-white mb-4 flex items-center">
-                <span className="bg-[linear-gradient(to_right,_#EA384D,_#D31027)] bg-clip-text text-transparent">
+                <span className="bg-[linear-gradient(to_right,#EA384D,#D31027)] bg-clip-text text-transparent">
                   1. What We Collect
                 </span>
               </h2>
@@ -58,7 +58,7 @@ export default function PrivacyPolicyPage() {
 
             <div>
               <h2 className="text-xl sm:text-2xl font-bold text-white mb-4 flex items-center">
-                <span className="bg-[linear-gradient(to_right,_#EA384D,_#D31027)] bg-clip-text text-transparent">
+                <span className="bg-[linear-gradient(to_right,#EA384D,#D31027)] bg-clip-text text-transparent">
                   2. How We Use Your Information
                 </span>
               </h2>
@@ -76,7 +76,7 @@ export default function PrivacyPolicyPage() {
 
             <div>
               <h2 className="text-xl sm:text-2xl font-bold text-white mb-4 flex items-center">
-                <span className="bg-[linear-gradient(to_right,_#EA384D,_#D31027)] bg-clip-text text-transparent">
+                <span className="bg-[linear-gradient(to_right,#EA384D,#D31027)] bg-clip-text text-transparent">
                   3. Cookies
                 </span>
               </h2>
@@ -93,7 +93,7 @@ export default function PrivacyPolicyPage() {
 
             <div>
               <h2 className="text-xl sm:text-2xl font-bold text-white mb-4 flex items-center">
-                <span className="bg-[linear-gradient(to_right,_#EA384D,_#D31027)] bg-clip-text text-transparent">
+                <span className="bg-[linear-gradient(to_right,#EA384D,#D31027)] bg-clip-text text-transparent">
                   4. Data Protection
                 </span>
               </h2>
@@ -105,7 +105,7 @@ export default function PrivacyPolicyPage() {
 
             <div>
               <h2 className="text-xl sm:text-2xl font-bold text-white mb-4 flex items-center">
-                <span className="bg-[linear-gradient(to_right,_#EA384D,_#D31027)] bg-clip-text text-transparent">
+                <span className="bg-[linear-gradient(to_right,#EA384D,#D31027)] bg-clip-text text-transparent">
                   5. Third-Party Links
                 </span>
               </h2>
@@ -117,7 +117,7 @@ export default function PrivacyPolicyPage() {
 
             <div>
               <h2 className="text-xl sm:text-2xl font-bold text-white mb-4 flex items-center">
-                <span className="bg-[linear-gradient(to_right,_#EA384D,_#D31027)] bg-clip-text text-transparent">
+                <span className="bg-[linear-gradient(to_right,#EA384D,#D31027)] bg-clip-text text-transparent">
                   6. Children's Privacy
                 </span>
               </h2>
@@ -129,7 +129,7 @@ export default function PrivacyPolicyPage() {
 
             <div>
               <h2 className="text-xl sm:text-2xl font-bold text-white mb-4 flex items-center">
-                <span className="bg-[linear-gradient(to_right,_#EA384D,_#D31027)] bg-clip-text text-transparent">
+                <span className="bg-[linear-gradient(to_right,#EA384D,#D31027)]g-clip-text text-transparent">
                   7. Changes to This Policy
                 </span>
               </h2>
@@ -141,7 +141,7 @@ export default function PrivacyPolicyPage() {
 
             <div>
               <h2 className="text-xl sm:text-2xl font-bold text-white mb-4 flex items-center">
-                <span className="bg-[linear-gradient(to_right,_#EA384D,_#D31027)] bg-clip-text text-transparent">
+                <span className="bg-[linear-gradient(to_right,#EA384D,#D31027)] bg-clip-text text-transparent">
                   8. Contact Us
                 </span>
               </h2>

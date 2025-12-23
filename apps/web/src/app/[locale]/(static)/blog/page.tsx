@@ -1,7 +1,6 @@
 import env from "@web/env.mjs";
 import JsonLd from "@web/src/components/JsonLd";
 import { routing } from "@web/src/i18n/routing";
-import { getContentfulClient } from "@web/src/lib/contentful/contentfulClient";
 import { BreadcrumbItem } from "@web/src/types/breadcrumbs";
 import generateSEO, {
   generateBreadcrumbListSchema,
@@ -13,6 +12,7 @@ import { Locale } from "next-intl";
 import { getTranslations } from "next-intl/server";
 import Image from "next/image";
 import Link from "next/link";
+import { getAllBlogPosts } from "./_utils";
 
 export async function generateMetadata({ params }: BlogIndexPageProps): Promise<Metadata> {
   const { locale } = await params;
@@ -73,23 +73,6 @@ export function generateStaticParams() {
 }
 
 export const revalidate = 3600;
-
-async function getAllBlogPosts(locale: string, preview = false) {
-  const client = getContentfulClient({ preview });
-  try {
-    const result = await client.GetBlogPostCollection({
-      limit: 100,
-      preview,
-      locale,
-    });
-
-    // Filter out null/undefined items
-    return result.blogCollection?.items?.filter((item) => !!item) || [];
-  } catch (error) {
-    console.error(`Error fetching blog posts (locale: ${locale}, preview: ${preview}):`, error);
-    return []; // Return empty array on error
-  }
-}
 
 interface BlogIndexPageProps {
   params: Promise<{ locale: Locale }>;

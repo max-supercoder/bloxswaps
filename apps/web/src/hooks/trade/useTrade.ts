@@ -1,6 +1,6 @@
 import { CreateTradeDto, TradeResponseDto } from "@bloxswaps/dto";
 import { useMutation } from "@tanstack/react-query";
-import { apiService } from "../lib/api";
+import { apiService } from "../../lib/api";
 export type CreateTradeRequest = InstanceType<typeof CreateTradeDto>;
 
 export function useCreateTrade(

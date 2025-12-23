@@ -3,26 +3,27 @@
 import { HeroUIProvider, ToastProvider } from "@heroui/react";
 import { IconContext, XIcon } from "@phosphor-icons/react";
 import { hydrate, QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import type { AuthUser } from "@web/src/@types/auth";
 import { ReactScanInit } from "@web/src/components/core/ReactScanInit";
 import { GoogleAnalytics } from "nextjs-google-analytics";
 
 import MicrosoftClarity from "@web/src/components/analytics/Clarity";
-import LoginModal from "@web/src/components/ui/modals/LoginModal";
+import CrispChat from "@web/src/components/layout/Crisp";
 import { Locale } from "@web/src/i18n/request";
-import { useAuthStore } from "@web/src/stores/auth";
 import { AbstractIntlMessages, NextIntlClientProvider } from "next-intl";
+import dynamic from "next/dynamic";
 import { useEffect, useMemo, useState } from "react";
+
+const LoginModalNoSSR = dynamic(() => import("@web/src/components/ui/modals/LoginModal"), {
+  ssr: false,
+});
 
 export interface ProvidersProps {
   children: React.ReactNode;
   locale: Locale;
   messages: AbstractIntlMessages;
-  user?: AuthUser;
 }
 
-export default function Providers({ children, locale, messages, user }: ProvidersProps) {
-  const { isLoginModalOpen, closeLoginModal } = useAuthStore();
+export default function Providers({ children, locale, messages }: ProvidersProps) {
   const [isMobile, setIsMobile] = useState(false);
 
   // Memoize the QueryClient to prevent unnecessary re-creations
@@ -32,7 +33,7 @@ export default function Providers({ children, locale, messages, user }: Provider
         defaultOptions: {
           queries: {
             refetchOnWindowFocus: false,
-            retry: 1,
+            retry: false,
           },
         },
       }),
@@ -48,15 +49,12 @@ export default function Providers({ children, locale, messages, user }: Provider
   }, []);
 
   useEffect(() => {
-    hydrate(queryClient, {
-      onSuccess: () => {
-        console.log("hydrated");
-      },
-    });
+    hydrate(queryClient, {});
   }, [queryClient]);
 
   return (
     <>
+      <CrispChat />
       <ReactScanInit />
       <MicrosoftClarity />
       <GoogleAnalytics
@@ -86,7 +84,7 @@ export default function Providers({ children, locale, messages, user }: Provider
                 }}
               />
               {children}
-              <LoginModal isOpen={isLoginModalOpen} onClose={closeLoginModal} />
+              <LoginModalNoSSR />
             </HeroUIProvider>
           </IconContext.Provider>
         </NextIntlClientProvider>

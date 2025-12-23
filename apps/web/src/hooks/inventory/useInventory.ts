@@ -1,7 +1,7 @@
 import { InventoryRequestBotResponseDto } from "@bloxswaps/dto";
 import { useMutation, useQuery } from "@tanstack/react-query";
-import { apiService } from "../lib/api";
-import { useInventoryStore } from "../stores/inventory";
+import { apiService } from "../../lib/api";
+import { useInventoryStore } from "../../stores/inventory";
 
 export function useFetchUserInventory() {
   const { setUserInventory } = useInventoryStore();

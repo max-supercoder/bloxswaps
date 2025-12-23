@@ -1,10 +1,10 @@
 import { apiService } from "@web/src/lib/api";
 import { useAuthStore } from "@web/src/stores/auth";
 import { useCallback } from "react";
-import { hasAuthCookie } from "../app/actions";
+import { hasAuthCookie } from "../../app/actions";
 
 export const useUserBalance = () => {
-  const { setUser, setSiteBalance } = useAuthStore();
+  const { setUser, setSiteBalance, isAuthenticated } = useAuthStore();
 
   // Function to update user balance - memoized
   const updateUserBalance = useCallback(
@@ -35,7 +35,7 @@ export const useUserBalance = () => {
         return returnBalance ? null : undefined;
       }
     },
-    [setUser],
+    [setUser, setSiteBalance],
   );
 
   return { updateUserBalance };
