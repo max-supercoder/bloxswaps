@@ -1,87 +1,32 @@
 import ENGLISH_ONLY_ROUTES from "@web/data/englishOnlyRoutes";
-import { AuthUser } from "@web/src/@types/auth";
-import LocaleParams from "@web/src/@types/locale-params";
 import Providers from "@web/src/app/[locale]/providers";
-import {
-  getSession,
-  getUserAppliedCode,
-  getUserBalance,
-  hasAuthCookie,
-} from "@web/src/app/actions";
-import { ContentLayout } from "@web/src/components/layout/RootLayoutShared";
+import { ContentLayout } from "@web/src/components/layout/ContentLayout";
 import ErrorDisplay from "@web/src/components/ui/common/ErrorDisplay";
 import { Locale } from "@web/src/i18n/request";
 import { routing } from "@web/src/i18n/routing";
-import generateSEO, { generateHreflangAlternates } from "@web/src/utils/seo";
-import Decimal from "decimal.js";
-import { Metadata } from "next";
-import { getMessages, getTranslations, setRequestLocale } from "next-intl/server";
+import { getMessages, setRequestLocale } from "next-intl/server";
 import { notFound } from "next/navigation";
 
-export const dynamic = "force-dynamic";
+import { cn } from "@heroui/theme";
+import { isValidLocale } from "@web/src/i18n/utils";
+import { Rubik } from "next/font/google";
+// Define Rubik font at the module scope for optimal loading
+const rubik = Rubik({
+  subsets: ["latin"],
+  variable: "--font-rubik",
+  display: "swap",
+  preload: true,
+});
 
 // Precompute the static params to improve loading time
 export function generateStaticParams() {
   return routing.locales.map((locale: Locale) => ({ locale }));
 }
 
+// there's not gonna be any other params other than the locales we provide
+export const dynamicParams = false;
+
 // This is used to verify if the locale is supported
-function isValidLocale(locale: string): locale is Locale {
-  return routing.locales.includes(locale);
-}
-
-export async function generateMetadata(props: LocaleParams): Promise<Metadata> {
-  const params = await props.params;
-  const { locale } = params;
-
-  // Extract path without TypeScript errors
-  let path = "";
-  // Use same path extraction logic as in isEnglishOnlyRoute
-  if ("rest" in params && Array.isArray(params.rest)) {
-    path = `/${params.rest.join("/")}`;
-  } else {
-    const segments = Object.keys(params).filter((key) => key !== "locale");
-    if (segments.length > 0) {
-      path = `/${segments[0]}`;
-    }
-  }
-
-  // Check if current path is English-only
-  const isEnglishOnly = isEnglishOnlyRoute(params);
-
-  // Generate optimized hreflang alternates
-  const supportedLocales = isEnglishOnly ? ["en"] : routing.locales;
-  const alternateLanguages = generateHreflangAlternates(
-    path,
-    supportedLocales,
-    routing.defaultLocale,
-  );
-
-  // Add x-default pointing to English version
-  if (alternateLanguages.en) {
-    alternateLanguages["x-default"] = alternateLanguages.en;
-  }
-
-  // For English-only routes, use default English metadata
-  if (locale !== "en" && isEnglishOnlyRoute(params)) {
-    return {
-      title: "BloxSwaps",
-      description: "A decentralized exchange platform",
-      alternates: {
-        languages: alternateLanguages,
-      },
-    };
-  }
-
-  const t = await getTranslations<"PAGES.SEO.DEFAULT">({ locale, namespace: "PAGES.SEO.DEFAULT" });
-  return generateSEO({
-    title: t("TITLE"),
-    description: t("DESC"),
-    alternates: {
-      languages: alternateLanguages,
-    },
-  });
-}
 
 // Check if the current path is in the English-only list
 function isEnglishOnlyRoute(params: any): boolean {
@@ -122,13 +67,7 @@ function isEnglishOnlyRoute(params: any): boolean {
   }
 }
 
-export default async function Layout({
-  children,
-  params,
-}: {
-  children: React.ReactNode;
-  params: Promise<{ locale: string }>;
-}) {
+export default async function Layout({ children, params }: LayoutProps<"/[locale]">) {
   const { locale } = await params;
 
   if (!isValidLocale(locale)) {
@@ -142,46 +81,25 @@ export default async function Layout({
   const effectiveLocale = locale !== "en" && isEnglishOnly ? "en" : locale;
   const messages = await getMessages({ locale: effectiveLocale });
 
-  // Prepare initial auth state from server
-  let user: AuthUser | undefined;
-  let balance = 0;
-
-  try {
-    const cookiePresent = await hasAuthCookie();
-    if (cookiePresent) {
-      const session = await getSession();
-      if (session?.user) {
-        const [siteBalance, appliedCode] = await Promise.all([
-          getUserBalance(),
-          getUserAppliedCode().catch(() => null),
-        ]);
-
-        user = {
-          ...session.user,
-          appliedCode: appliedCode ?? null,
-        };
-        balance = new Decimal(siteBalance).toNumber();
-      }
-    }
-  } catch (e) {
-    // console.log(e);
-    // Ignore session errors; render unauthenticated
-  }
-
   try {
     return (
-      <Providers
-        locale={isEnglishOnly && locale !== "en" ? ("en" as Locale) : (locale as Locale)}
-        messages={messages}
-        user={user}
+      <html
+        className={cn(rubik.variable, "font-sans", "subpixel-antialiased", "dark")}
+        dir="ltr"
+        lang={locale}
       >
-        <ContentLayout user={user} siteBalance={balance}>
-          {children}
-        </ContentLayout>
-        <div className="absolute inset-0 h-screen w-full pointer-events-none overflow-auto no-scrollbar">
-          <div className="absolute inset-0 h-fit w-fit" id="portal-root" />
-        </div>
-      </Providers>
+        <body className="min-h-screen bg-black/90" dir="ltr">
+          <Providers
+            locale={isEnglishOnly && locale !== "en" ? ("en" as Locale) : (locale as Locale)}
+            messages={messages}
+          >
+            <ContentLayout>{children}</ContentLayout>
+            <div className="absolute inset-0 h-screen w-full pointer-events-none overflow-auto no-scrollbar">
+              <div className="absolute inset-0 h-fit w-fit" id="portal-root" />
+            </div>
+          </Providers>
+        </body>
+      </html>
     );
   } catch (e) {
     // Note: In this error boundary, we can't use translations since the error might be in the translation system itself
