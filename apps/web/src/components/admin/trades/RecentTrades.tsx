@@ -1,12 +1,12 @@
 import { Button, Divider } from "@heroui/react";
-import { TradeWithItemDetails } from "@web/src/app/[locale]/admin/client";
-import { motion } from "framer-motion";
 import {
   ArrowCircleDownIcon,
   ArrowCircleUpIcon,
   ArrowsClockwiseIcon,
   ChartBarIcon,
 } from "@phosphor-icons/react";
+import { TradeWithItemDetails } from "@web/src/app/[locale]/(protected)/admin/client";
+import { motion } from "framer-motion";
 
 // Animation variants
 const containerVariants = {

@@ -3,6 +3,7 @@
 import { cn, Divider } from "@heroui/react";
 import { Header as NavigationData, NavigationItem } from "@web/data/Navigation";
 import HeaderLink from "@web/src/components/layout/header/HeaderLink";
+import { useGetAppliedAffiliateCode } from "@web/src/hooks/user/useAffiliateQueries";
 import { usePathname } from "@web/src/i18n/navigation";
 import { useAuthStore } from "@web/src/stores/auth";
 import { useReferralStore } from "@web/src/stores/referral";
@@ -11,15 +12,15 @@ import { useTranslations } from "next-intl";
 import React, { useCallback, useMemo } from "react";
 
 interface Props {
-  hasAppliedCode: boolean;
   onDrawerClose?: () => void;
 }
 
-export default function Navigation({ hasAppliedCode, onDrawerClose }: Props) {
+export default function Navigation({ onDrawerClose }: Props) {
   const pathname = usePathname();
   const t = useTranslations();
   const { openModal: onCodeModalOpen } = useReferralStore();
   const { isAuthenticated, isLoading, openLoginModal } = useAuthStore();
+  const code = useGetAppliedAffiliateCode();
 
   const freeGodlyOnClick = useCallback(() => {
     if (isAuthenticated && !isLoading) {
@@ -30,8 +31,8 @@ export default function Navigation({ hasAppliedCode, onDrawerClose }: Props) {
   }, [isAuthenticated, isLoading, onCodeModalOpen, openLoginModal]);
 
   const baseNavigationItems = useMemo(
-    () => NavigationData(pathname, freeGodlyOnClick, hasAppliedCode, t),
-    [pathname, freeGodlyOnClick, hasAppliedCode, t],
+    () => NavigationData(pathname, freeGodlyOnClick, !!code, t),
+    [pathname, freeGodlyOnClick, code, t],
   );
 
   return (

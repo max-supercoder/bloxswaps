@@ -5,7 +5,7 @@ import {
   ChartBarIcon,
   UserIcon,
 } from "@phosphor-icons/react";
-import { TradeWithItemDetails } from "@web/src/app/[locale]/admin/client";
+import { TradeWithItemDetails } from "@web/src/app/[locale]/(protected)/admin/client";
 import { AdminSearchResultRobloxUser } from "@web/src/types/admin";
 import { motion } from "framer-motion";
 

@@ -13,35 +13,35 @@ import {
 import axios from "axios";
 import { cookies } from "next/headers";
 
-// Helper to forward cookies in server actions
-async function serverApiAxios() {
+axios.interceptors.request.use(async (req) => {
   const cookieStore = await cookies();
   const sessionCookie = cookieStore.get("bloxswaps.sid");
 
-  return axios.create({
+  if (sessionCookie?.value) {
+    req.headers.set("Cookie", `${sessionCookie.name}=${sessionCookie.value}`, true);
+  }
+  req.withCredentials = true;
+  req.baseURL = env.NEXT_PUBLIC_API_BASE_URI;
+
+  return {
+    ...req,
     baseURL: env.NEXT_PUBLIC_API_BASE_URI,
     withCredentials: true,
-    headers: {
-      Cookie: sessionCookie ? `bloxswaps.sid=${sessionCookie.value}` : "",
-    },
-  });
-}
+  };
+});
 
 export async function getItems(): Promise<InventoryItem[]> {
-  const serverApi = await serverApiAxios();
-  const { data } = await serverApi.get<ItemResponseApiResponse>("items");
+  const { data } = await axios.get<ItemResponseApiResponse>("items");
   return data.data;
 }
 
 export async function getUserItems(): Promise<InventoryItem[]> {
-  const serverApi = await serverApiAxios();
-  const { data } = await serverApi.get<UserInventoryApiResponse>("inventory");
+  const { data } = await axios.get<UserInventoryApiResponse>("inventory");
   return data.data;
 }
 
 export async function getSession() {
-  const serverApi = await serverApiAxios();
-  const { data } = await serverApi.get<SessionApiResponse>("auth/session");
+  const { data } = await axios.get<SessionApiResponse>("auth/session");
   return data.data;
 }
 
@@ -68,21 +68,16 @@ export async function updateLocaleCookie(locale: string) {
 }
 
 export async function getUserAffiliateCode() {
-  const serverApi = await serverApiAxios();
-  const { data } = await serverApi.get<{ data: AffiliateCodeResponseDto }>("affiliate/codes/owned");
+  const { data } = await axios.get<{ data: AffiliateCodeResponseDto }>("affiliate/codes/owned");
   return data.data.code;
 }
 
 export async function getUserAppliedCode() {
-  const serverApi = await serverApiAxios();
-  const { data } = await serverApi.get<{ data: AffiliateCodeResponseDto }>(
-    "affiliate/codes/applied",
-  );
+  const { data } = await axios.get<{ data: AffiliateCodeResponseDto }>("affiliate/codes/applied");
   return data.data.code;
 }
 
 export async function getUserBalance() {
-  const serverApi = await serverApiAxios();
-  const { data } = await serverApi.get<UserBalanceApiResponse>("user/balance");
+  const { data } = await axios.get<UserBalanceApiResponse>("user/balance");
   return data.data.siteBalance;
 }

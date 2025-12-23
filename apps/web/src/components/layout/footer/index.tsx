@@ -1,3 +1,4 @@
+"use server";
 import Logo from "@web/public/svg/Logo.svg";
 import { Link } from "@web/src/i18n/navigation";
 import { getTranslations } from "next-intl/server";
@@ -10,7 +11,7 @@ export interface FooterProps {
   isAuthenticated: boolean;
 }
 
-export default async function Footer(props: FooterProps) {
+export default async function Footer() {
   const t = await getTranslations("FOOTER");
   const currentYear = new Date().getFullYear();
 
@@ -43,7 +44,7 @@ export default async function Footer(props: FooterProps) {
 
             {/* Navigation and social links */}
             <div className="w-full flex justify-between flex-wrap xl:flex-nowrap gap-8 2xl:gap-20">
-              <FooterItems isAuthenticated={props.isAuthenticated} />
+              <FooterItems />
             </div>
           </div>
 

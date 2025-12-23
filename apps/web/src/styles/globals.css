@@ -67,8 +67,8 @@
   --background-image-btn-grad: linear-gradient(to right, #ea384d, #d31027);
   --background-image-solid-grad: linear-gradient(to left, transparent, #323951 100%);
   --background-image-yellow-shine: radial-gradient(
-      90.45% 100.94% at -0.4% 28.75%,
-      rgba(249, 198, 56, 0.1) 0%,
+      90.45% 100.94% at 100% 28.75%,
+      rgba(249, 198, 56, 0.3) 0%,
       rgba(249, 198, 56, 0) 100%
     ),
     linear-gradient(101deg, #161720 0.08%, rgba(22, 23, 32, 0.55) 50%, #161720 99.92%);

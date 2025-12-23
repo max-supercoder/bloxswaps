@@ -19,7 +19,7 @@ export const generateMetadata = async () => {
   });
 };
 
-export const revalidate = 5;
+export const dynamic = "auto";
 
 const Index = async () => {
   const t = await getTranslations();

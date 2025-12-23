@@ -23,6 +23,7 @@ const composedConfig = withPlugins(
   [withNextIntl, [withBundleAnalyzer, { enabled: bundleAnalyzerEnabled }]],
   {
     productionBrowserSourceMaps: false,
+    htmlLimitedBots: /.*/,
     reactStrictMode: true,
     typedRoutes: true,
     experimental: {
@@ -32,6 +33,7 @@ const composedConfig = withPlugins(
       optimizePackageImports: ["@heroui/react", "@phosphor-icons/react"],
     },
     images: {
+      qualities: [100, 70, 75],
       deviceSizes: [640, 750, 828, 1080, 1200, 1920],
       imageSizes: [16, 32, 48, 64, 96, 128, 200, 256, 384],
       minimumCacheTTL: 86400, // 24 hours

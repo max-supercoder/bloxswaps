@@ -6,16 +6,15 @@ import { XIcon } from "@phosphor-icons/react";
 import type { AuthUser } from "@web/src/@types/auth";
 import HamburgerMenu from "@web/src/components/ui/icons/svgs/menu.svg";
 import ModalContainer from "@web/src/components/ui/modals/ModalContainer";
-import { useIsMobile } from "@web/src/hooks/useDeviceType";
-import { usePathname } from "@web/src/i18n/navigation";
+import { useIsMobile } from "@web/src/hooks/util/useDeviceType";
+// import { usePathname } from "@web/src/i18n/navigation";
 import { useAuthStore } from "@web/src/stores/auth";
 import { useReferralStore } from "@web/src/stores/referral";
 import { isAxiosError } from "axios";
-import Decimal from "decimal.js";
 import { useTranslations } from "next-intl";
 import dynamic from "next/dynamic";
 import Image from "next/image";
-import { useCallback, useEffect, useRef } from "react";
+import { useCallback, useEffect } from "react";
 import CodeRedemptionModal from "../../ui/modals/CodeRedemptionModal";
 import Balance from "./Balance";
 import DiscordChip from "./DiscordChip";
@@ -33,18 +32,22 @@ const LanguageDropdown = dynamic(() => import("./LanguageDropdown").then((mod) =
   ssr: false,
 });
 
-export default function Header({ user }: { user?: AuthUser }): React.ReactNode {
+interface HeaderProps {
+  user?: AuthUser;
+  siteBalance: number;
+}
+
+export default function Header() {
   const { isOpen, onOpen, onClose } = useDisclosure();
-  const pathname = usePathname();
+
+  // const pathname = usePathname();
   const t = useTranslations();
 
-  const {
-    user: userStore,
-    isAuthenticated,
-    setUser,
-    setInitialized,
-    openLoginModal,
-  } = useAuthStore();
+  const { isAuthenticated, initializeUser } = useAuthStore();
+
+  useEffect(() => {
+    initializeUser();
+  }, [initializeUser]);
 
   const isMobile = useIsMobile();
 
@@ -56,26 +59,12 @@ export default function Header({ user }: { user?: AuthUser }): React.ReactNode {
     submitCode: submitReferralCode,
   } = useReferralStore();
 
-  // Hydrate auth store from header to keep global animations relying on store state,
-  // while still rendering HTML via props.
-  const hydratedRef = useRef(false);
-  useEffect(() => {
-    if (hydratedRef.current) return;
-    hydratedRef.current = true;
-    if (user) {
-      setUser(user);
-      setInitialized(true);
-    }
-  }, [user, setUser, setInitialized]);
-
   // Check if we're on the trade page - use simplified check since all paths use the same structure now
-  const isTradePage = pathname.includes("/trade");
+  // const isTradePage = pathname.includes("/trade");
 
   const handleDrawerClose = useCallback(() => {
     onClose();
   }, [onClose]);
-
-  const effectiveUser: AuthUser | null = userStore ?? user ?? null;
 
   const handleSubmitReferralCode = async () => {
     try {
@@ -117,7 +106,7 @@ export default function Header({ user }: { user?: AuthUser }): React.ReactNode {
         <div
           className={cn(
             "h-16 fixed top-0 z-40 w-full flex items-center backdrop-blur-md",
-            !isTradePage && "border-b border-[#EA384D]/10",
+            // !isTradePage && "border-b border-[#EA384D]/10",
           )}
           style={{
             transition: "background-color 0.3s ease-in-out",
@@ -127,36 +116,20 @@ export default function Header({ user }: { user?: AuthUser }): React.ReactNode {
             <div className="h-full items-center justify-start gap-8 xl:gap-12 flex">
               <MobileLogo showSiteName={isMobile ? false : true} />
               <div className="hidden lg:flex items-center justify-start">
-                <Navigation
-                  // if the user passed from the server or the store is hydrated, show the free godly button
-                  hasAppliedCode={!!user?.appliedCode || !!userStore?.appliedCode}
-                  onDrawerClose={handleDrawerClose}
-                />
+                <Navigation onDrawerClose={handleDrawerClose} />
               </div>
             </div>
 
             {/* Center balance for mobile view */}
             <div className="flex-1 flex lg:hidden items-center justify-center">
-              {isAuthenticated && (
-                <Balance balance={new Decimal(effectiveUser?.siteBalance || 0).toNumber()} />
-              )}
+              {isAuthenticated && <Balance />}
             </div>
 
             <div className="flex items-center gap-4">
               <div className="hidden lg:flex items-center gap-2">
                 <DiscordChip />
                 <LanguageDropdown />
-                {effectiveUser ? (
-                  <UserSection user={effectiveUser} />
-                ) : (
-                  <Button
-                    aria-label={t("HEADER.START_TRADING")}
-                    className="px-[18px] py-[11px] bg-btn-grad border-roblox border rounded-md shadow justify-center items-center gap-[9px] inline-flex"
-                    onPress={openLoginModal}
-                  >
-                    <p className="text-white text-sm font-semibold">{t("HEADER.START_TRADING")}</p>
-                  </Button>
-                )}
+                <UserSection />
               </div>
 
               <button
@@ -177,6 +150,7 @@ export default function Header({ user }: { user?: AuthUser }): React.ReactNode {
       </header>
 
       <ModalContainer
+        disableAnimation
         backdrop="opaque"
         classNames={{
           base: "!my-0 !mx-0 bg-gradient rounded-t-none rounded-b-2xl bg-gradient-to-b from-black to-black",
@@ -188,25 +162,20 @@ export default function Header({ user }: { user?: AuthUser }): React.ReactNode {
         onOpenChange={onOpen}
       >
         <div className="flex w-full justify-between items-center p-4 border-b border-[#161A26] ">
-          <MobileLogo />
-
-          <div className="flex items-center justify-center gap-3">
-            {isAuthenticated && (
-              <Balance balance={new Decimal(effectiveUser?.siteBalance || 0).toNumber()} />
-            )}
-            <Button
-              isIconOnly
-              aria-label={t("COMMON.CLOSE")}
-              className="block min-w-0! w-fit h-fit p-2"
-              onPress={onClose}
-            >
-              <XIcon className="w-[16.67px] h-[16.67px]" />
-            </Button>
-          </div>
+          <MobileLogo showSiteName={false} />
+          {isAuthenticated && <Balance />}
+          <Button
+            isIconOnly
+            aria-label={t("COMMON.CLOSE")}
+            className="block min-w-6 min-h-6 w-fit h-fit"
+            onPress={onClose}
+          >
+            <XIcon className="h-6 w-6" />
+          </Button>
         </div>
         <div className="flex flex-col items-start justify-start gap-3 p-3 lg:hidden">
           <MobileUserSection />
-          <MobileNav hasAppliedCode={!!user?.appliedCode} onDrawerClose={handleDrawerClose} />
+          <MobileNav onDrawerClose={handleDrawerClose} />
           <MobileLanguageDropdown />
         </div>
       </ModalContainer>

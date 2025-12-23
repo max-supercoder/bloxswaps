@@ -9,13 +9,18 @@ import {
   PopoverTrigger,
   useDisclosure,
 } from "@heroui/react";
-import { CaretDownIcon, ShieldIcon, SignOutIcon, UserIcon } from "@phosphor-icons/react";
-import { AuthUser } from "@web/src/@types/auth";
+import {
+  BroadcastIcon,
+  CaretDownIcon,
+  ShieldIcon,
+  SignOutIcon,
+  UserIcon,
+} from "@phosphor-icons/react";
+import { Link } from "@web/src/i18n/navigation";
 import { useAuthStore } from "@web/src/stores/auth";
-import Decimal from "decimal.js";
 import { AnimatePresence, motion } from "framer-motion";
-import { useTranslations } from "next-intl";
-import { useCallback, useEffect, useMemo } from "react";
+import { useLocale, useTranslations } from "next-intl";
+import { useCallback, useMemo } from "react";
 import { SiRoblox } from "react-icons/si";
 import Balance from "./Balance";
 
@@ -40,17 +45,18 @@ const itemVariants = {
   },
 };
 
-export default function UserSection({ user }: { user: AuthUser }) {
-  const { logout, fetchAvatar, isLoading: storeLoading } = useAuthStore();
-  const showSkeleton = storeLoading && !user;
+export default function UserSection() {
+  const { logout, isLoading: storeLoading, openLoginModal, isInitialized, user } = useAuthStore();
+  const isUserLoading = storeLoading && !user;
 
   const { onClose: closeLogout } = useDisclosure();
   const { isOpen: isUserMenuOpen, onOpen: openUserMenu, onClose: closeUserMenu } = useDisclosure();
   const t = useTranslations("HEADER");
+  const locale = useLocale();
 
   const showRealUsername = useMemo(() => {
     if (!user) return false;
-    return user.robloxUsername && !user.robloxUsername.startsWith("user_");
+    return user.robloxUsername;
   }, [user]);
 
   const handleLogout = useCallback(async () => {
@@ -68,21 +74,26 @@ export default function UserSection({ user }: { user: AuthUser }) {
       window.open(`https://www.roblox.com/users/${user.robloxUserId}/profile`, "_blank");
       closeUserMenu();
     } else {
-      window.open("https://www.roblox.com/my/profile", "_blank");
+      // window.open("https://www.roblox.com/my/profile", "_blank");
     }
   }, [user?.robloxUserId, closeUserMenu]);
 
-  // Fetch avatar when authenticated and user ID is available
-  useEffect(() => {
-    if (user?.robloxUserId) {
-      fetchAvatar();
-    }
-  }, [user?.robloxUserId, fetchAvatar]);
+  const loginButton = (
+    <Button
+      aria-label={t("START_TRADING")}
+      className="px-[18px] py-[11px] bg-btn-grad border-roblox border rounded-md shadow justify-center items-center gap-[9px] inline-flex"
+      onPress={openLoginModal}
+    >
+      <p className="text-white text-sm font-semibold">{t("START_TRADING")}</p>
+    </Button>
+  );
+
+  if (!storeLoading && isInitialized && !user) return loginButton;
 
   return (
     <div className="flex items-center h-full">
       <AnimatePresence initial={false} mode="wait">
-        {showSkeleton ? (
+        {isUserLoading ? (
           <motion.div
             key="loading"
             animate={{ opacity: 1 }}
@@ -128,9 +139,9 @@ export default function UserSection({ user }: { user: AuthUser }) {
             }}
           >
             <div data-content-section className="flex items-center h-full w-full">
-              {user && (
+              {!isUserLoading && (
                 <div className="hidden lg:block mr-2 opacity-100">
-                  <Balance balance={new Decimal(user.siteBalance || 0).toNumber()} />
+                  <Balance />
                 </div>
               )}
 
@@ -245,6 +256,16 @@ export default function UserSection({ user }: { user: AuthUser }) {
                           >
                             <UserIcon className="h-3.5 w-3.5" />
                             <span>{t("VIEW_ROBLOX_PROFILE")}</span>
+                          </Button>
+
+                          <Button
+                            as={Link}
+                            className="flex items-center justify-start gap-2 text-slate-300 hover:text-white text-xs py-1.5 transition-colors hover:bg-white/5 w-full"
+                            href="/affiliate"
+                            locale={locale}
+                          >
+                            <BroadcastIcon className="h-3.5 w-3.5" />
+                            <span>Affiliate</span>
                           </Button>
 
                           {user?.roles.includes("ADMIN") && (

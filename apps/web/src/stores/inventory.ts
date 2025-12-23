@@ -2,7 +2,7 @@ import { InventoryRequestBotResponseDto } from "@bloxswaps/dto";
 import { InventoryItem } from "@web/src/@types/api.responses";
 import { create } from "zustand";
 import { createJSONStorage, persist } from "zustand/middleware";
-import { InventoryViewMode } from "../hooks/useSendInventorySync";
+import { InventoryViewMode } from "../hooks/inventory/useSendInventorySync";
 
 // State
 interface InventoryState {

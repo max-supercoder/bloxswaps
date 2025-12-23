@@ -9,9 +9,9 @@ import {
   PopoverContent,
   PopoverTrigger,
 } from "@heroui/react";
-import { useAffiliateProgressQuery } from "@web/src/hooks/useAffiliateQueries";
-import { useIsMobile } from "@web/src/hooks/useDeviceType";
-import { useUserBalance } from "@web/src/hooks/useUserBalance";
+import { useAffiliateProgressQuery } from "@web/src/hooks/user/useAffiliateQueries";
+import { useUserBalance } from "@web/src/hooks/user/useUserBalance";
+import { useIsMobile } from "@web/src/hooks/util/useDeviceType";
 import { useAuthStore } from "@web/src/stores/auth";
 import { useReferralStore } from "@web/src/stores/referral";
 import Decimal from "decimal.js";

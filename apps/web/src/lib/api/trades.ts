@@ -3,7 +3,7 @@ import {
   CreateTradeApiResponse,
   TradePollApiResponse,
 } from "../../@types/api.responses";
-import { CreateTradeRequest } from "../../hooks/useTrade";
+import { CreateTradeRequest } from "../../hooks/trade/useTrade";
 import { api } from "./instance";
 
 export const trades = {

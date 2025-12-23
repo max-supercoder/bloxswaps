@@ -1,0 +1,67 @@
+import { BotTradeStatus, TradeRole } from "@bloxswaps/database";
+import { TradeBotStepDto } from "@bloxswaps/dto";
+import { useQuery } from "@tanstack/react-query";
+
+import { apiService } from "../../lib/api";
+import { useAuthStore } from "../../stores/auth";
+import { SelectableItem, useCartStore } from "../../stores/cart";
+import { useProductsStore } from "../../stores/products";
+import { useTradeStore } from "../../stores/trade";
+
+export interface ActiveTradeItem extends SelectableItem {
+  tradeRole: TradeRole;
+}
+
+export const useActiveTradeQuery = () => {
+  const { isAuthenticated } = useAuthStore();
+  const { setActiveTrade, setCurrentStep } = useTradeStore();
+  const allItems = useProductsStore((state) => state.allItems);
+  const setSelectedReceiveItems = useCartStore((state) => state.setSelectedReceiveItems);
+  const setSelectedSendItems = useCartStore((state) => state.setSelectedSendItems);
+
+  const parseTradeItems = (items: TradeBotStepDto["items"]): ActiveTradeItem[] => {
+    if (!items || items.length === 0) return [];
+    const allItemsMap = new Map(allItems.map((item) => [item.id, item]));
+    return items
+      .map((item) => {
+        const itemDetails = allItemsMap.get(item.itemDetailsId);
+        if (!itemDetails) {
+          return undefined;
+        }
+        return {
+          ...itemDetails,
+          selectedQuantity: item.quantity,
+          maxQuantity: itemDetails.userQuantity ?? itemDetails.availableQuantity ?? 0,
+          tradeRole: item.tradeRole,
+        };
+      })
+      .filter((item): item is ActiveTradeItem => !!item);
+  };
+
+  return useQuery({
+    queryKey: ["activeTrade"],
+    queryFn: () => apiService.trades.getActive(),
+    enabled: isAuthenticated,
+    onSuccess: (data) => {
+      if (data) {
+        const botTrades = data.botTrades;
+        const tradeItems = parseTradeItems(botTrades.flatMap((bt) => bt.items));
+        setSelectedSendItems(tradeItems.filter((item) => item.tradeRole === TradeRole.USER));
+        setSelectedReceiveItems(tradeItems.filter((item) => item.tradeRole === TradeRole.APP));
+        setActiveTrade(data);
+        const currentStep = botTrades
+          .filter((bt) => bt.status === BotTradeStatus.IN_PROGRESS)
+          .sort((a, b) => a.executionOrder - b.executionOrder) // sort by execution order in ascending order
+          .at(0);
+
+        setCurrentStep(currentStep ?? null);
+      } else {
+        setActiveTrade(null);
+      }
+    },
+    onError: () => {
+      setActiveTrade(null);
+    },
+    retry: false,
+  });
+};

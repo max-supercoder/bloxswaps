@@ -19,7 +19,7 @@ import {
   UserIcon,
   XIcon,
 } from "@phosphor-icons/react";
-import { useIsMobile } from "@web/src/hooks/useDeviceType";
+import { useIsMobile } from "@web/src/hooks/util/useDeviceType";
 import { useRouter } from "@web/src/i18n/navigation";
 import { useAuthStore } from "@web/src/stores/auth";
 import { motion } from "framer-motion";
@@ -28,11 +28,6 @@ import { useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 import { ImCheckmark } from "react-icons/im";
 import { SiRoblox } from "react-icons/si";
-
-interface LoginModalProps {
-  isOpen: boolean;
-  onClose: () => void;
-}
 
 // Define a type for the multi-step login process
 type LoginStep = "username" | "verification" | "confirm-identity";
@@ -45,10 +40,19 @@ interface UserIdentity {
   userId?: string;
 }
 
-export default function LoginModal({ isOpen, onClose }: LoginModalProps) {
+export default function LoginModal() {
   const t = useTranslations("LOGIN_MODAL");
-  const { getPassphrase, verifyLogin, isLoading, passphrase, setIdentity, isPassphraseLoading } =
-    useAuthStore();
+  const {
+    getPassphrase,
+    verifyLogin,
+    isLoading,
+    passphrase,
+    setIdentity,
+    isPassphraseLoading,
+    closeLoginModal,
+    isLoginModalOpen,
+  } = useAuthStore();
+
   const [username, setUsername] = useState("");
   const [step, setStep] = useState<LoginStep>("username");
   const [copiedToClipboard, setCopiedToClipboard] = useState(false);
@@ -158,7 +162,7 @@ export default function LoginModal({ isOpen, onClose }: LoginModalProps) {
 
         if (success) {
           // Complete the login process
-          onClose();
+          closeLoginModal();
           // Reset the step to the username step
           setStep("username");
           // Redirect to trade page after successful login
@@ -174,7 +178,7 @@ export default function LoginModal({ isOpen, onClose }: LoginModalProps) {
     } catch (error) {
       console.error("Error verifying login:", error);
     }
-  }, [userIdentity, verifyLogin, setIdentity, onClose, router, searchParams, locale]);
+  }, [userIdentity, verifyLogin, setIdentity, closeLoginModal, router, searchParams, locale]);
 
   const isMobile = useIsMobile();
 
@@ -204,7 +208,7 @@ export default function LoginModal({ isOpen, onClose }: LoginModalProps) {
     setUsername("");
     setUserIdentity(null);
     setDisplayedError(null);
-    onClose();
+    closeLoginModal();
   };
 
   // Refresh passphrase
@@ -243,14 +247,14 @@ export default function LoginModal({ isOpen, onClose }: LoginModalProps) {
 
   // Set up keyboard listener when modal is open
   useEffect(() => {
-    if (isOpen) {
+    if (isLoginModalOpen) {
       document.addEventListener("keydown", handleKeyDown);
     }
 
     return () => {
       document.removeEventListener("keydown", handleKeyDown);
     };
-  }, [isOpen, handleKeyDown]);
+  }, [isLoginModalOpen, handleKeyDown]);
 
   // Handle Enter key for the username input
   const handleInputKeyDown = (e: React.KeyboardEvent) => {
@@ -276,7 +280,7 @@ export default function LoginModal({ isOpen, onClose }: LoginModalProps) {
       }}
       isDismissable={false}
       isKeyboardDismissDisabled={true}
-      isOpen={isOpen}
+      isOpen={isLoginModalOpen}
       placement="center"
       onClose={resetAndClose}
     >

@@ -9,7 +9,7 @@ import {
   ModalHeader,
 } from "@heroui/react";
 import { ArrowSquareOutIcon, ArrowsClockwiseIcon } from "@phosphor-icons/react";
-import { useIsMobile } from "@web/src/hooks/useDeviceType";
+import { useIsMobile } from "@web/src/hooks/util/useDeviceType";
 import { motion } from "framer-motion";
 import { useTranslations } from "next-intl";
 import { useCallback, useMemo } from "react";

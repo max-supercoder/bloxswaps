@@ -10,8 +10,8 @@ import {
 } from "@heroui/react";
 import { ArrowRightIcon, LinkSimpleIcon, UserPlusIcon } from "@phosphor-icons/react";
 import ModalContainer from "@web/src/components/ui/modals/ModalContainer";
-import { useIsMobile } from "@web/src/hooks/useDeviceType";
-import { useCancelTrade } from "@web/src/hooks/useTrade";
+import { useCancelTrade } from "@web/src/hooks/trade/useTrade";
+import { useIsMobile } from "@web/src/hooks/util/useDeviceType";
 import { useProductsStore } from "@web/src/stores/products";
 import { useTradeStore } from "@web/src/stores/trade";
 import { getItemCardStylings } from "@web/src/utils/itemStyles";

@@ -10,14 +10,11 @@ import { Link } from "@web/src/i18n/navigation";
 import env from "env.mjs";
 import { useTranslations } from "next-intl";
 import React from "react";
-import { FooterProps } from ".";
 
 type InternalFooterItem = {
   kind: "internal";
   href: Href;
   label: string;
-  prefetch?: boolean;
-  authorized?: boolean;
 };
 
 type ExternalFooterItem = {
@@ -41,10 +38,8 @@ interface SocialMedia {
   link: string;
 }
 
-export default function FooterItems(props: FooterProps) {
+export default function FooterItems() {
   const t = useTranslations("FOOTER");
-
-  const isAuthenticated = props.isAuthenticated ?? false;
 
   const menuItems: FooterColumn[] = [
     {
@@ -59,12 +54,6 @@ export default function FooterItems(props: FooterProps) {
       items: [
         { kind: "internal", href: "/blog", label: t("ROUTES.BLOG") },
         { kind: "internal", href: "/trade", label: t("ROUTES.TRADE") },
-        {
-          kind: "internal",
-          href: "/affiliate",
-          label: t("ROUTES.AFFILIATE"),
-          authorized: true,
-        },
       ],
     },
   ];
@@ -134,11 +123,6 @@ export default function FooterItems(props: FooterProps) {
               <ul className="space-y-4">
                 {menu.items.map((item) => {
                   const isInternal = item.kind === "internal";
-                  const shouldHideItem = isInternal && item.authorized && !isAuthenticated;
-
-                  if (shouldHideItem) {
-                    return null;
-                  }
 
                   if (isInternal) {
                     return (
@@ -146,8 +130,7 @@ export default function FooterItems(props: FooterProps) {
                         <Link
                           className="text-white/70 hover:text-accent transition-all duration-300 block relative"
                           href={item.href}
-                          prefetch={item.prefetch ?? item.href === "/trade"}
-                          target="_parent"
+                          prefetch
                         >
                           <span className="absolute -left-4 opacity-0 transform -translate-x-2 group-hover:opacity-100 group-hover:translate-x-0 transition-all duration-300 text-accent">
                             {">"}
