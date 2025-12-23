@@ -16,7 +16,15 @@ import { useTradeStore } from "@web/src/stores/trade";
 import { isAxiosError } from "axios";
 import { Decimal } from "decimal.js";
 import { useTranslations } from "next-intl";
-import React, { memo, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import React, {
+  memo,
+  startTransition,
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 import { VirtuosoGrid } from "react-virtuoso";
 import MobileLogo from "../../layout/header/mobile/MobileLogo";
 import GridItemCard from "../cards/GridItemCard";
@@ -218,6 +226,30 @@ function TradeGrid(props: TradeGridProps): React.ReactNode {
   const deviceType = useDeviceType();
   const t = useTranslations();
   const isLocked = !!activeTrade; // Lock the grid if there's an active trade
+  const [renderedData, setRenderedData] = useState<InventoryItem[]>(data);
+
+  const items = animateItems ? renderedData : data;
+
+  useEffect(() => {
+    if (!animateItems) {
+      setRenderedData(data);
+      return;
+    }
+
+    const applyUpdate = () => startTransition(() => setRenderedData(data));
+
+    // Wrap updates in a View Transition when supported to animate list changes
+    if (typeof document !== "undefined") {
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      const startVT = (document as any)?.startViewTransition;
+      if (typeof startVT === "function") {
+        startVT.call(document, () => applyUpdate());
+        return;
+      }
+    }
+
+    applyUpdate();
+  }, [animateItems, data]);
 
   // Use ref to ensure animation only happens on initial mount
   const hasAnimated = useRef(false);
@@ -241,9 +273,9 @@ function TradeGrid(props: TradeGridProps): React.ReactNode {
   useEffect(() => {
     const preloadImages = () => {
       const itemsToPreload = overscanCount * 2;
-      const endIndex = Math.min(data.length, itemsToPreload);
+      const endIndex = Math.min(items.length, itemsToPreload);
 
-      data.slice(0, endIndex).forEach((item) => {
+      items.slice(0, endIndex).forEach((item) => {
         if (item.image) {
           const img = new Image();
           img.src = item.image;
@@ -253,7 +285,7 @@ function TradeGrid(props: TradeGridProps): React.ReactNode {
 
     const timer = setTimeout(preloadImages, 0);
     return () => clearTimeout(timer);
-  }, [data, overscanCount]);
+  }, [items, overscanCount]);
 
   // Grid configuration - defines CSS classes without hardcoded column counts
   const gridConfig = useMemo(() => {
@@ -309,22 +341,27 @@ function TradeGrid(props: TradeGridProps): React.ReactNode {
   // }, [calculateColumnCount, data.length]);
 
   // Memoize the renderItem function to prevent re-renders
+  const resolveItemAtIndex = useCallback(
+    (index: number) => {
+      const hasFirstItem = !isRight || (customFirstItem && index === 0);
+      const isCustomFirst = !!customFirstItem && index === 0;
+      const dataIndex = hasFirstItem && index > 0 ? index - 1 : index;
+      const itemData = items[dataIndex];
+
+      return { hasFirstItem, dataIndex, itemData, isCustomFirst };
+    },
+    [customFirstItem, isRight, items],
+  );
+
   const renderItem = useCallback(
     (index: number) => {
-      // Check if we have a first item (import card for left grid, or custom first item)
-      const hasFirstItem = !isRight || (customFirstItem && index === 0);
+      const { hasFirstItem, dataIndex, itemData, isCustomFirst } = resolveItemAtIndex(index);
 
-      // If there's a custom first item and this is the first index
-      if (customFirstItem && index === 0) {
+      if (isCustomFirst) {
         return customFirstItem;
       }
 
-      // Adjust data index based on whether we're showing a first item
-      const dataIndex = hasFirstItem && index > 0 ? index - 1 : index;
-
-      if (dataIndex >= data.length || !data[dataIndex]) return null;
-
-      const itemData = data[dataIndex];
+      if (dataIndex >= items.length || !itemData) return null;
 
       const isOverstock =
         (itemData.availableQuantity >= itemData.stockLimit || !itemData.currentPrices
@@ -342,7 +379,7 @@ function TradeGrid(props: TradeGridProps): React.ReactNode {
       const row = Math.floor(index / columnCount);
       const col = index % columnCount;
       // Calculate total rows based on the actual total count (including import card)
-      const actualTotalCount = hasFirstItem ? data.length + 1 : data.length;
+      const actualTotalCount = hasFirstItem ? items.length + 1 : items.length;
       const totalRows = Math.ceil(actualTotalCount / columnCount);
 
       // Determine position type for CSS custom properties
@@ -379,6 +416,15 @@ function TradeGrid(props: TradeGridProps): React.ReactNode {
           data-col={col}
           data-position={positionType}
           data-row={row}
+          style={
+            animateItems
+              ? {
+                  viewTransitionName: `trade-card-${itemData.id}-${isRight ? "r" : "l"}`,
+                  transitionDelay: `${dataIndex * 20}ms`,
+                  animationDelay: `${dataIndex * 20}ms`,
+                }
+              : undefined
+          }
         >
           <GridItemCard
             key={`${itemData.id}-${itemData.rarity}-${isRight ? "right" : "left"}-grid`}
@@ -390,7 +436,7 @@ function TradeGrid(props: TradeGridProps): React.ReactNode {
         </div>
       );
     },
-    [customFirstItem, data, isRight, sendTradeActiveTab, columnCount],
+    [animateItems, customFirstItem, resolveItemAtIndex, isRight, sendTradeActiveTab, columnCount],
   );
 
   // Use a simple div for the scroller
@@ -404,10 +450,10 @@ function TradeGrid(props: TradeGridProps): React.ReactNode {
   // Adjust total count for mobile layout first item
   const totalCount = useMemo(() => {
     if (!isRight) {
-      return data.length + 1; // Add one for the mobile import card
+      return items.length + 1; // Add one for the mobile import card
     }
-    return customFirstItem ? data.length + 1 : data.length;
-  }, [data.length, customFirstItem, isRight]);
+    return customFirstItem ? items.length + 1 : items.length;
+  }, [items.length, customFirstItem, isRight]);
 
   // Use the CSS classes from gridConfig
   const gridColumns = gridConfig.cssClasses;
@@ -417,7 +463,7 @@ function TradeGrid(props: TradeGridProps): React.ReactNode {
     return "[grid-auto-rows:8rem]";
   }, []);
 
-  const isEmpty = data.length === 0;
+  const isEmpty = items.length === 0;
 
   const isEmptyWithFilters = isEmpty && isFiltered(isRight ? "APP" : "USER");
 
@@ -442,7 +488,7 @@ function TradeGrid(props: TradeGridProps): React.ReactNode {
           </div>
         </div>
       )}
-      {data.length > 0 && (
+      {items.length > 0 && (
         <div ref={gridRef} className="h-full w-full">
           <VirtuosoGrid
             className={`h-full ${className} ${isLocked ? "pointer-events-none opacity-70" : ""}`}
@@ -456,6 +502,11 @@ function TradeGrid(props: TradeGridProps): React.ReactNode {
                   </div>
                 );
               },
+            }}
+            computeItemKey={(index) => {
+              const { dataIndex, isCustomFirst, itemData } = resolveItemAtIndex(index);
+              if (isCustomFirst) return `custom-first-${isRight ? "r" : "l"}`;
+              return itemData ? `${itemData.id}-${isRight ? "r" : "l"}` : `fallback-${dataIndex}`;
             }}
             itemClassName={`h-full w-full ${isLocked ? "pointer-events-none opacity-70" : ""}`}
             itemContent={renderItem}
