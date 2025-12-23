@@ -47,7 +47,7 @@ ENCODED_PASSWORD=$(DB_PASSWORD_VAL="$DB_PASSWORD" node -e "process.stdout.write(
 
 # 3. Construct the DATABASE_URL
 # Format: DB_ENGINE://USER:PASSWORD@HOST:PORT/DB_NAME
-DATABASE_URL="${DB_ENGINE}://${ENCODED_USER}:${ENCODED_PASSWORD}@${DB_HOST}:${DB_PORT}/${DB_NAME}?connection_limit=10"
+DATABASE_URL="${DB_ENGINE}://${ENCODED_USER}:${ENCODED_PASSWORD}@${DB_HOST}:${DB_PORT}/${DB_NAME}?connection_limit=20"
 
 # 4. Export the DATABASE_URL so it's available to the application
 export DATABASE_URL
