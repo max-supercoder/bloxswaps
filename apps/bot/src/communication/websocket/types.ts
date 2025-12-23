@@ -103,7 +103,7 @@ export type BotAction =
   | "get_user_game_data"
   | "get_all_players"
   | "update_item_details"
-  | "get_all_players";
+  | "send_trade_request";
 
 export interface TradeState {
   tradeId: number; // this no longer refers to the trade id, but the bot trade id
@@ -169,6 +169,10 @@ type PreciseBotActionPayloads = {
   };
   update_item_details: {
     itemCount: number;
+    error?: string;
+  };
+  send_trade_request: {
+    playerName: string;
     error?: string;
   };
 };

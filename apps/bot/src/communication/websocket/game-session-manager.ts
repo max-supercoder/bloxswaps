@@ -190,6 +190,17 @@ export class GameSessionManager {
     }
   }
 
+  async sendTradeRequest(
+    botId: string,
+    playerName: string,
+  ): Promise<BotActionResponse<"send_trade_request">> {
+    return this.executeBotAction<BotActionResponse<"send_trade_request">>(
+      botId,
+      "send_trade_request",
+      { playerName },
+    );
+  }
+
   async getAllLobbyPlayers(botId: Bot["id"]) {
     return (
       (await this.executeBotAction<BotActionResponse<"get_all_players">>(botId, "get_all_players"))

@@ -22,6 +22,7 @@ export type BotAction =
 	| "get_user_inventory"
 	| "get_user_game_data"
 	| "update_item_details"
+	| "send_trade_request"
 
 -- Clean communication types
 type MessageId = string -- WebSocket message ID for async communication
@@ -161,6 +162,37 @@ local actionHandlers = {
 		else
 			warn("[BOT_ACTION] Messaging module not available")
 			sendResponse(messageId, false, {}, "Messaging module not available")
+		end
+	end,
+
+	send_trade_request = function(messageId: string, data: any)
+		local playerName = data and data.playerName
+
+		if type(playerName) ~= "string" or playerName == "" then
+			sendResponse(messageId, false, { action = "send_trade_request" }, "Player name is required")
+			return
+		end
+
+		if getgenv().TradeHandlerModule and getgenv().TradeHandlerModule.sendTradeRequest then
+			local success, err = pcall(function()
+				local wasSent = getgenv().TradeHandlerModule.sendTradeRequest(playerName)
+				if not wasSent then
+					error("Player not found: " .. tostring(playerName))
+				end
+			end)
+
+			sendResponse(messageId, success, {
+				action = "send_trade_request",
+				playerName = playerName,
+				error = not success and err or nil,
+			}, not success and err or nil)
+		else
+			sendResponse(
+				messageId,
+				false,
+				{ action = "send_trade_request", playerName = playerName },
+				"Trade handler module not available"
+			)
 		end
 	end,
 

@@ -16,7 +16,19 @@ local AcceptTrade = Trade:WaitForChild("AcceptTrade")
 local DeclineTrade = Trade:WaitForChild("DeclineTrade")
 local OfferItem = Trade:WaitForChild("OfferItem")
 local GetTradeStatus = Trade:WaitForChild("GetTradeStatus")
+local SendRequest = Trade:WaitForChild("SendRequest")
 
+local function findPlayerByName(playerName: string): Player?
+	local targetName = string.lower(playerName)
+	for _, player in ipairs(Players:GetPlayers()) do
+		local nameLower = string.lower(player.Name)
+		local displayLower = string.lower(player.DisplayName)
+		if nameLower == targetName or displayLower == targetName then
+			return player
+		end
+	end
+	return nil
+end
 type OfferItem = {
 	Name: string,
 	Quantity: number,
@@ -293,6 +305,15 @@ local function handleTradeDecline()
 	end
 end
 
+local function sendTradeRequest(playerName: string): boolean
+	local player = findPlayerByName(playerName)
+	if player then
+		SendRequest:InvokeServer(player)
+		return true
+	end
+	return false
+end
+
 -- Set up trade event handlers
 local function setupTradeHandlers()
 	-- Disconnect existing handlers
@@ -325,4 +346,5 @@ getgenv().TradeHandlerModule = {
 	startAutoAcceptLoop = startAutoAcceptLoop,
 	setupTradeHandlers = setupTradeHandlers,
 	getUserInventoryFromGame = getUserInventoryFromGame,
+	sendTradeRequest = sendTradeRequest
 }
