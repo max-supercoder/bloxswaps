@@ -23,6 +23,7 @@ const composedConfig = withPlugins(
   [withNextIntl, [withBundleAnalyzer, { enabled: bundleAnalyzerEnabled }]],
   {
     productionBrowserSourceMaps: false,
+    htmlLimitedBots: /.*/,
     reactStrictMode: true,
     typedRoutes: true,
     experimental: {
