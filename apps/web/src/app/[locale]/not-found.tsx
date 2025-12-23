@@ -3,9 +3,26 @@
 import { Button, Chip } from "@heroui/react";
 import fallbackImage from "@web/public/images/fallbackItemImage.png";
 import { Link } from "@web/src/i18n/navigation";
+import { routing } from "@web/src/i18n/routing";
 import { motion } from "framer-motion";
-import { useTranslations } from "next-intl";
+import { Metadata } from "next";
+import { hasLocale, Locale, useTranslations } from "next-intl";
+import { getTranslations } from "next-intl/server";
 import Image from "next/image";
+
+export async function generateMetadata({ params }: PageProps<"/[locale]">): Promise<Metadata> {
+  const { locale: localeParam } = await params;
+  const locale = hasLocale(routing.locales as readonly Locale[], localeParam) ? localeParam : "en";
+  const t = await getTranslations({ locale });
+  return {
+    title: t("PAGES.NOT_FOUND.ERROR_CODE"),
+    description: t("PAGES.NOT_FOUND.MESSAGE"),
+    robots: {
+      index: false,
+      follow: false,
+    },
+  };
+}
 
 export default function NotFound() {
   const t = useTranslations("PAGES.NOT_FOUND");
