@@ -1,8 +1,11 @@
+import { Bot } from "@bloxswaps/database";
 import {
   botManager,
   handleSuccessfulConnection,
 } from "../../../../bot-management/core/bot.manager.js";
 import { botConfig } from "../../../../config/index.js";
+import { LOBBY_CLEANING_INTERVAL } from "../../../../constants/bot.constants.js";
+import { robloxBlockQueueService } from "../../../../services/roblox-block-queue.service.js";
 import { InventorySyncTask, TaskManager } from "../../../../tasks/index.js";
 import { BotWebSocket } from "../../../../types/connection.types.js";
 import { wsManager } from "../../classes/websocket-manager.js";
@@ -15,6 +18,30 @@ import { BaseEventHandler } from "../base-handler.js";
  */
 export class OnConnectHandler extends BaseEventHandler<OnConnectMessage> {
   readonly eventName = "on_connect";
+
+  private lobbyCheckInterval: NodeJS.Timeout | undefined;
+
+  private async cleanUpTheLobby(botId: Bot["id"]) {
+    try {
+      const currentPlayers = await this.gameSessionManager.getAllLobbyPlayers(botId);
+
+      for (const player of currentPlayers) {
+        const robloxUsername = player.username;
+        const robloxUserId = player.userId;
+
+        if (robloxBlockQueueService.hasDelayedBlock(robloxUserId)) continue;
+        const { recentRequestId } =
+          await this.inventoryService.recentInventoryRequest(robloxUsername);
+
+        const userTrade = await this.tradeService.getUserTrade(robloxUsername);
+
+        if (!userTrade && !recentRequestId)
+          await robloxBlockQueueService.blockUser(robloxUserId, botId);
+      }
+    } catch (e) {
+      console.error(e);
+    }
+  }
 
   async handle(message: OnConnectMessage, ws: BotWebSocket): Promise<void> {
     try {
@@ -60,6 +87,10 @@ export class OnConnectHandler extends BaseEventHandler<OnConnectMessage> {
 
       // Trigger inventory sync immediately upon successful authentication
       this.triggerInventorySync(botId);
+
+      this.cleanUpTheLobby(botId);
+      if (!this.lobbyCheckInterval)
+        setInterval(() => this.cleanUpTheLobby(botId), LOBBY_CLEANING_INTERVAL);
 
       this.log("info", `Bot connected successfully`, {
         botId,

@@ -1,3 +1,4 @@
+import { Bot } from "@bloxswaps/database";
 import { botManager } from "../../bot-management/core/bot.manager.js";
 import { MessageType } from "../../constants/messaging.constants.js";
 import { wsManager } from "./classes/websocket-manager.js";
@@ -189,7 +190,7 @@ export class GameSessionManager {
     }
   }
 
-  async getAllLobbyPlayers(botId: string) {
+  async getAllLobbyPlayers(botId: Bot["id"]) {
     return (
       (await this.executeBotAction<BotActionResponse<"get_all_players">>(botId, "get_all_players"))
         .data?.players || []
