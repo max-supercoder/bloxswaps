@@ -10,7 +10,6 @@ import {
   useDisclosure,
 } from "@heroui/react";
 import { CaretDownIcon, ShieldIcon, SignOutIcon, UserIcon } from "@phosphor-icons/react";
-import { AuthUser } from "@web/src/@types/auth";
 import { useAuthStore } from "@web/src/stores/auth";
 import { AnimatePresence, motion } from "framer-motion";
 import { useTranslations } from "next-intl";
@@ -39,8 +38,8 @@ const itemVariants = {
   },
 };
 
-export default function UserSection({ user, balance }: { user: AuthUser; balance: number }) {
-  const { logout, isLoading: storeLoading } = useAuthStore();
+export default function UserSection() {
+  const { logout, isLoading: storeLoading, openLoginModal, isInitialized, user } = useAuthStore();
   const isUserLoading = storeLoading && !user;
 
   const { onClose: closeLogout } = useDisclosure();
@@ -70,6 +69,18 @@ export default function UserSection({ user, balance }: { user: AuthUser; balance
       // window.open("https://www.roblox.com/my/profile", "_blank");
     }
   }, [user?.robloxUserId, closeUserMenu]);
+
+  const loginButton = (
+    <Button
+      aria-label={t("START_TRADING")}
+      className="px-[18px] py-[11px] bg-btn-grad border-roblox border rounded-md shadow justify-center items-center gap-[9px] inline-flex"
+      onPress={openLoginModal}
+    >
+      <p className="text-white text-sm font-semibold">{t("START_TRADING")}</p>
+    </Button>
+  );
+
+  if (!storeLoading && isInitialized && !user) return loginButton;
 
   return (
     <div className="flex items-center h-full">
@@ -122,7 +133,7 @@ export default function UserSection({ user, balance }: { user: AuthUser; balance
             <div data-content-section className="flex items-center h-full w-full">
               {!isUserLoading && (
                 <div className="hidden lg:block mr-2 opacity-100">
-                  <Balance balance={balance} />
+                  <Balance />
                 </div>
               )}
 

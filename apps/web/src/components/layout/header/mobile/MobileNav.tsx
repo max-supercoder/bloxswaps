@@ -1,24 +1,23 @@
 "use client";
 
+import { ShieldIcon } from "@phosphor-icons/react";
 import { Header as NavigationData, type NavigationItem } from "@web/data/Navigation";
 import { Link, usePathname } from "@web/src/i18n/navigation";
 import { useAuthStore } from "@web/src/stores/auth";
 import { useReferralStore } from "@web/src/stores/referral";
 import { AnimatePresence, motion } from "framer-motion";
-import { Shield as ShieldIcon } from "@phosphor-icons/react";
 import { useTranslations } from "next-intl";
 import { useCallback, useMemo } from "react";
 import DiscordChip from "../DiscordChip";
 
 interface Props {
   onDrawerClose: () => void;
-  hasAppliedCode: boolean;
 }
 
-export default function MobileNav({ onDrawerClose, hasAppliedCode }: Props) {
+export default function MobileNav({ onDrawerClose }: Props) {
   const pathname = usePathname();
   const t = useTranslations();
-  const { user, isAuthenticated, isLoading, openLoginModal } = useAuthStore();
+  const { user, isAuthenticated, isLoading, openLoginModal, isInitialized } = useAuthStore();
   const { openModal: onCodeModalOpen } = useReferralStore();
 
   const freeGodlyOnClick = useCallback(() => {
@@ -30,8 +29,8 @@ export default function MobileNav({ onDrawerClose, hasAppliedCode }: Props) {
   }, [isAuthenticated, isLoading, onCodeModalOpen, openLoginModal]);
 
   const baseNavigationItems = useMemo(
-    () => NavigationData(pathname, freeGodlyOnClick, hasAppliedCode, t),
-    [pathname, freeGodlyOnClick, hasAppliedCode, t],
+    () => NavigationData(pathname, freeGodlyOnClick, !!user?.appliedCode, t),
+    [pathname, freeGodlyOnClick, user?.appliedCode, t],
   );
 
   const navigationItems = useMemo(() => {
@@ -55,6 +54,8 @@ export default function MobileNav({ onDrawerClose, hasAppliedCode }: Props) {
     }
     return items;
   }, [baseNavigationItems, user, pathname, t]);
+
+  if (isLoading || !isInitialized) return;
 
   return (
     <div className="w-full">

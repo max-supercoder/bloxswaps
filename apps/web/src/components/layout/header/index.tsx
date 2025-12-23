@@ -161,7 +161,7 @@ export default function Header() {
         onOpenChange={onOpen}
       >
         <div className="flex w-full justify-between items-center p-4 border-b border-[#161A26] ">
-          <MobileLogo />
+          <MobileLogo showSiteName={false} />
 
           <div className="flex items-center justify-center gap-3">
             {isAuthenticated && <Balance />}

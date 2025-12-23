@@ -14,12 +14,8 @@ import { useCallback } from "react";
 import { SiRoblox } from "react-icons/si";
 import CoinIcon from "../../../ui/icons/CoinIcon";
 
-interface MobileUserSectionProps {
-  balance: number;
-}
-
-export default function MobileUserSection({ balance }: MobileUserSectionProps) {
-  const { user, isAuthenticated, logout, isLoading, openLoginModal } = useAuthStore();
+export default function MobileUserSection() {
+  const { user, isAuthenticated, logout, isLoading, openLoginModal, siteBalance } = useAuthStore();
   const { isOpen: isLogoutOpen, onOpen: openLogout, onClose: closeLogout } = useDisclosure();
   const { isOpen: isProfileOpen, onOpen: openProfile, onClose: closeProfile } = useDisclosure();
 
@@ -180,7 +176,7 @@ export default function MobileUserSection({ balance }: MobileUserSectionProps) {
             </div>
             <span className="text-white text-sm font-bold flex items-center gap-2">
               <CoinIcon />
-              {balance}
+              {siteBalance}
             </span>
           </div>
         </div>
