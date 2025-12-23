@@ -10,7 +10,7 @@ import {
   TableRow,
 } from "@heroui/react";
 import type { InventoryItem } from "@web/src/@types/api.responses";
-import { useDeviceType } from "@web/src/hooks/useDeviceType";
+import { useDeviceType } from "@web/src/hooks/util/useDeviceType";
 import { useTranslations } from "next-intl";
 import Image from "next/image";
 import React from "react";

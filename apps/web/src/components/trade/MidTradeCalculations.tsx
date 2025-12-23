@@ -2,7 +2,7 @@ import { Tooltip } from "@heroui/react";
 import { Question as QuestionIcon } from "@phosphor-icons/react";
 import Logo3D from "@web/public/images/tradeArrows.png";
 import CoinIcon from "@web/src/components/ui/icons/CoinIcon";
-import { useTradeCalculations } from "@web/src/hooks/useTradeCalculations";
+import { useTradeCalculations } from "@web/src/hooks/trade/useTradeCalculations";
 import Decimal from "decimal.js";
 import { useTranslations } from "next-intl";
 import Image from "next/image";

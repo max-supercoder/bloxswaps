@@ -1,5 +1,5 @@
 import { Modal, ModalBody, ModalContent, ModalHeader } from "@heroui/react";
-import { useTradeCalculations } from "@web/src/hooks/useTradeCalculations";
+import { useTradeCalculations } from "@web/src/hooks/trade/useTradeCalculations";
 import { SelectableItem } from "@web/src/stores/cart";
 import { useTradeStore } from "@web/src/stores/trade";
 import { getItemCardStylings } from "@web/src/utils/itemStyles";

@@ -3,7 +3,7 @@ import { cn } from "@heroui/theme";
 import RightTradeMascot from "@web/public/images/receive-trade-bg.png";
 import InventoryRequestModal from "@web/src/components/trade/modals/InventoryRequestModal";
 import RobloxImport from "@web/src/components/ui/icons/svgs/import.svg";
-import { useMakeInventoryRequest } from "@web/src/hooks/useInventory";
+import { useMakeInventoryRequest } from "@web/src/hooks/inventory/useInventory";
 import { useInventoryStore } from "@web/src/stores/inventory";
 import { isAxiosError } from "axios";
 import Image from "next/image";

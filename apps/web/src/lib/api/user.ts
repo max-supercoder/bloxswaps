@@ -1,6 +1,6 @@
+import { Decimal } from "decimal.js";
 import { UserBalanceApiResponse } from "../../@types/api.responses";
 import { api, handleError } from "./instance";
-import { Decimal } from "decimal.js";
 
 export const user = {
   getBalance: async () => {

@@ -1,5 +1,5 @@
 import { Card } from "@heroui/react";
-import { useCountAnimation } from "@web/src/hooks/useCountAnimation";
+import { useCountAnimation } from "@web/src/hooks/util/useCountAnimation";
 import { motion } from "framer-motion";
 
 interface StatisticCardProps {

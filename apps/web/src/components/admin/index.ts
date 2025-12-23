@@ -1,5 +1,5 @@
 // Main admin components
-export { default as AdminClient } from "@web/src/app/[locale]/admin/client";
+export { default as AdminClient } from "@web/src/app/[locale]/(protected)/admin/client";
 
 // Layout components
 export {

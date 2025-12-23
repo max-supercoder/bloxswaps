@@ -18,7 +18,10 @@ import {
 } from "@phosphor-icons/react";
 import MobileFilter from "@web/src/components/trade/modals/MobileFilter";
 import SortModal from "@web/src/components/trade/modals/SortModal";
-import { InventoryViewMode, useSendInventorySync } from "@web/src/hooks/useSendInventorySync";
+import {
+  InventoryViewMode,
+  useSendInventorySync,
+} from "@web/src/hooks/inventory/useSendInventorySync";
 import { useInventoryStore } from "@web/src/stores/inventory";
 import { SORT_OPTIONS, SortOption, useProductFiltersStore } from "@web/src/stores/productFilters";
 import { motion } from "framer-motion";
