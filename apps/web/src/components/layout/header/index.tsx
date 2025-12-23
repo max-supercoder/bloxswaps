@@ -6,7 +6,7 @@ import { XIcon } from "@phosphor-icons/react";
 import type { AuthUser } from "@web/src/@types/auth";
 import HamburgerMenu from "@web/src/components/ui/icons/svgs/menu.svg";
 import ModalContainer from "@web/src/components/ui/modals/ModalContainer";
-import { useIsMobile } from "@web/src/hooks/useDeviceType";
+import { useIsMobile } from "@web/src/hooks/util/useDeviceType";
 // import { usePathname } from "@web/src/i18n/navigation";
 import { useAuthStore } from "@web/src/stores/auth";
 import { useReferralStore } from "@web/src/stores/referral";
@@ -14,7 +14,7 @@ import { isAxiosError } from "axios";
 import { useTranslations } from "next-intl";
 import dynamic from "next/dynamic";
 import Image from "next/image";
-import { useCallback, useEffect, useMemo } from "react";
+import { useCallback, useEffect } from "react";
 import CodeRedemptionModal from "../../ui/modals/CodeRedemptionModal";
 import Balance from "./Balance";
 import DiscordChip from "./DiscordChip";
@@ -37,22 +37,17 @@ interface HeaderProps {
   siteBalance: number;
 }
 
-export default function Header({ user, siteBalance }: HeaderProps): React.ReactNode {
+export default function Header() {
   const { isOpen, onOpen, onClose } = useDisclosure();
+
   // const pathname = usePathname();
   const t = useTranslations();
 
-  const {
-    user: userStore,
-    isAuthenticated,
-    setUser,
-    setInitialized,
-    openLoginModal,
-    siteBalance: siteBalanceStore,
-    setSiteBalance,
-  } = useAuthStore();
+  const { isAuthenticated, initializeUser } = useAuthStore();
 
-  const balance = useMemo(() => siteBalance || siteBalanceStore, [siteBalanceStore, siteBalance]);
+  useEffect(() => {
+    initializeUser();
+  }, [initializeUser]);
 
   const isMobile = useIsMobile();
 
@@ -64,27 +59,12 @@ export default function Header({ user, siteBalance }: HeaderProps): React.ReactN
     submitCode: submitReferralCode,
   } = useReferralStore();
 
-  useEffect(() => {
-    const unsub = useAuthStore.persist.onFinishHydration(() => {
-      const hydratedUser = useAuthStore.getState().user;
-      if (user && !hydratedUser) {
-        setUser(user);
-        setInitialized(true);
-      }
-    });
-    return unsub;
-  }, [user, setUser, setInitialized]);
-
-  useEffect(() => setSiteBalance(siteBalance), [siteBalance, setSiteBalance]);
-
   // Check if we're on the trade page - use simplified check since all paths use the same structure now
   // const isTradePage = pathname.includes("/trade");
 
   const handleDrawerClose = useCallback(() => {
     onClose();
   }, [onClose]);
-
-  const effectiveUser: AuthUser | null = userStore ?? user ?? null;
 
   const handleSubmitReferralCode = async () => {
     try {
@@ -125,7 +105,7 @@ export default function Header({ user, siteBalance }: HeaderProps): React.ReactN
       >
         <div
           className={cn(
-            "h-16 fixed top-0 z-40 w-full flex items-center backdrop-blur-md"
+            "h-16 fixed top-0 z-40 w-full flex items-center backdrop-blur-md",
             // !isTradePage && "border-b border-[#EA384D]/10",
           )}
           style={{
@@ -136,34 +116,20 @@ export default function Header({ user, siteBalance }: HeaderProps): React.ReactN
             <div className="h-full items-center justify-start gap-8 xl:gap-12 flex">
               <MobileLogo showSiteName={isMobile ? false : true} />
               <div className="hidden lg:flex items-center justify-start">
-                <Navigation
-                  // if the user passed from the server or the store is hydrated, show the free godly button
-                  hasAppliedCode={!!user?.appliedCode || !!userStore?.appliedCode}
-                  onDrawerClose={handleDrawerClose}
-                />
+                <Navigation onDrawerClose={handleDrawerClose} />
               </div>
             </div>
 
             {/* Center balance for mobile view */}
             <div className="flex-1 flex lg:hidden items-center justify-center">
-              {isAuthenticated && <Balance balance={siteBalance} />}
+              {isAuthenticated && <Balance />}
             </div>
 
             <div className="flex items-center gap-4">
               <div className="hidden lg:flex items-center gap-2">
                 <DiscordChip />
                 <LanguageDropdown />
-                {effectiveUser ? (
-                  <UserSection user={effectiveUser} balance={balance} />
-                ) : (
-                  <Button
-                    aria-label={t("HEADER.START_TRADING")}
-                    className="px-[18px] py-[11px] bg-btn-grad border-roblox border rounded-md shadow justify-center items-center gap-[9px] inline-flex"
-                    onPress={openLoginModal}
-                  >
-                    <p className="text-white text-sm font-semibold">{t("HEADER.START_TRADING")}</p>
-                  </Button>
-                )}
+                <UserSection />
               </div>
 
               <button
@@ -198,7 +164,7 @@ export default function Header({ user, siteBalance }: HeaderProps): React.ReactN
           <MobileLogo />
 
           <div className="flex items-center justify-center gap-3">
-            {isAuthenticated && <Balance balance={Number(balance)} />}
+            {isAuthenticated && <Balance />}
             <Button
               isIconOnly
               aria-label={t("COMMON.CLOSE")}
@@ -210,8 +176,8 @@ export default function Header({ user, siteBalance }: HeaderProps): React.ReactN
           </div>
         </div>
         <div className="flex flex-col items-start justify-start gap-3 p-3 lg:hidden">
-          <MobileUserSection balance={balance} />
-          <MobileNav hasAppliedCode={!!user?.appliedCode} onDrawerClose={handleDrawerClose} />
+          <MobileUserSection />
+          <MobileNav onDrawerClose={handleDrawerClose} />
           <MobileLanguageDropdown />
         </div>
       </ModalContainer>

@@ -1,9 +1,12 @@
 import { create } from "zustand";
-import { createJSONStorage, persist } from "zustand/middleware";
+import { createJSONStorage, persist, type StateStorage } from "zustand/middleware";
 import { AuthUser } from "../@types/auth";
 import { deleteAuthCookie } from "../app/actions";
 import { apiService } from "../lib/api";
+import { affiliate } from "../lib/api/affiliate";
+import { auth } from "../lib/api/auth";
 import { api } from "../lib/api/instance";
+import { user as userApi } from "../lib/api/user";
 import { fetchRobloxAvatar } from "../utils/roblox";
 import { useInventoryStore } from "./inventory";
 
@@ -32,7 +35,7 @@ interface AuthActions {
   clearUser: () => void;
   fetchAvatar: () => Promise<string | undefined>;
   setLoading: (isLoading: boolean) => void;
-  setInitialized: (isInitialized: boolean) => void;
+  initializeUser: () => void;
   setAppliedCode: (code: string | null) => void;
   setIdentity: (identity: {
     username: string;
@@ -42,6 +45,12 @@ interface AuthActions {
   }) => Promise<boolean>;
 }
 
+const createNoopStorage = (): StateStorage => ({
+  getItem: () => null,
+  setItem: () => {},
+  removeItem: () => {},
+});
+
 export const useAuthStore = create<AuthState & AuthActions>()(
   persist(
     (set, get) => ({
@@ -50,7 +59,7 @@ export const useAuthStore = create<AuthState & AuthActions>()(
       siteBalance: 0,
       isAuthenticated: false,
       isLoginModalOpen: false,
-      isLoading: false,
+      isLoading: true,
       error: null,
       passphrase: null,
       isPassphraseLoading: false,
@@ -241,10 +250,45 @@ export const useAuthStore = create<AuthState & AuthActions>()(
           set({ isLoading: false });
         }
       },
+      initializeUser: async () => {
+        const isInitialized = get().isInitialized;
+        const isClient = typeof window !== "undefined";
+
+        if (isInitialized || !isClient) return;
+        try {
+          const user = (await auth.getSession()).user;
+          const appliedCodeData = await affiliate.getAppliedCode();
+          const balance = await userApi.getBalance();
+
+          get().setUser({
+            ...user,
+            appliedCode: appliedCodeData ? appliedCodeData.code : null,
+          });
+
+          console.log({
+            ...user,
+            appliedCodeData,
+          });
+
+          get().setSiteBalance(balance.toNumber());
+          get().setLoading(false);
+          set({
+            isInitialized: true,
+          });
+        } catch (e) {
+          set({
+            isInitialized: true,
+            isLoading: false,
+          });
+          console.error(e);
+        }
+      },
     }),
     {
       name: "auth",
-      storage: createJSONStorage(() => sessionStorage),
+      storage: createJSONStorage(() =>
+        typeof window !== "undefined" ? sessionStorage : createNoopStorage(),
+      ),
       partialize: ({ isAuthenticated, user, siteBalance }) => ({
         user,
         isAuthenticated,
