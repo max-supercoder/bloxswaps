@@ -32,7 +32,7 @@ export const SOCIALS_CONFIG: SocialsConfig = {
   },
   concurrency: {
     maxParallel: 3,
-    thumbnailBatchSize: 80,
+    thumbnailBatchSize: 15,
   },
 } as const;
 

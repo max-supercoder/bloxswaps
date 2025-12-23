@@ -1,7 +1,7 @@
 import { TradeUpdatedMessage } from "../../schemas/index.js";
 import { TradeState } from "../../types.js";
 import { getDisplayName } from "../../utils/items.js";
-import { BaseEventHandler, EventContext } from "../base-handler.js";
+import { BaseEventHandler } from "../base-handler.js";
 
 /**
  * Handles trade update events when items are added/removed
@@ -9,7 +9,7 @@ import { BaseEventHandler, EventContext } from "../base-handler.js";
 export class TradeUpdatedHandler extends BaseEventHandler<TradeUpdatedMessage> {
   readonly eventName = "trade_updated";
 
-  async handle(message: TradeUpdatedMessage, context: EventContext): Promise<void> {
+  async handle(message: TradeUpdatedMessage): Promise<void> {
     try {
       const { botId, userItems, botItems } = message;
 
@@ -19,11 +19,11 @@ export class TradeUpdatedHandler extends BaseEventHandler<TradeUpdatedMessage> {
         botItemsCount: botItems?.length || 0,
       });
 
-      const botState = context.gameSessionManager.getBotState(botId);
+      const botState = this.gameSessionManager.getBotState(botId);
       if (!botState?.currentTrade) {
         this.log("warn", `No active trade found for bot`, { botId });
-        context.gameSessionManager.clearBotTrade(botId);
-        context.gameSessionManager.declineTrade(botId);
+        this.gameSessionManager.clearBotTrade(botId);
+        this.gameSessionManager.declineTrade(botId);
         this.log("info", `Trade cancelled due to no active trade`, { botId });
         return;
       }
@@ -35,8 +35,7 @@ export class TradeUpdatedHandler extends BaseEventHandler<TradeUpdatedMessage> {
         userItems: userItems || [],
       };
 
-      context.gameSessionManager.setBotTrade(botId, updatedTradeState);
-
+      this.gameSessionManager.setBotTrade(botId, updatedTradeState);
       this.log("info", `Trade state updated`, {
         tradeId: updatedTradeState.tradeId,
         botId,
@@ -48,11 +47,11 @@ export class TradeUpdatedHandler extends BaseEventHandler<TradeUpdatedMessage> {
           .join(", "),
       });
     } catch (error) {
-      await this.handleError(error, context);
+      this.log("error", `Error handling trade updated event`, { error });
     }
   }
 
-  async validate(message: TradeUpdatedMessage, context: EventContext): Promise<boolean> {
+  async validate(message: TradeUpdatedMessage): Promise<boolean> {
     if (!message.botId) {
       this.log("warn", "Missing botId in trade update message");
       return false;

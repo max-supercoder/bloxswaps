@@ -6,6 +6,7 @@ import { XIcon } from "@phosphor-icons/react";
 import type { AuthUser } from "@web/src/@types/auth";
 import HamburgerMenu from "@web/src/components/ui/icons/svgs/menu.svg";
 import ModalContainer from "@web/src/components/ui/modals/ModalContainer";
+import { useIsMobile } from "@web/src/hooks/useDeviceType";
 import { usePathname } from "@web/src/i18n/navigation";
 import { useAuthStore } from "@web/src/stores/auth";
 import { useReferralStore } from "@web/src/stores/referral";
@@ -18,7 +19,6 @@ import { useCallback, useEffect, useRef } from "react";
 import CodeRedemptionModal from "../../ui/modals/CodeRedemptionModal";
 import Balance from "./Balance";
 import DiscordChip from "./DiscordChip";
-import Logo from "./Logo";
 import MobileLanguageDropdown from "./mobile/MobileLanguageDropdown";
 import MobileNav from "./mobile/MobileNav";
 import MobileUserSection from "./mobile/MobileUserSection";
@@ -45,6 +45,8 @@ export default function Header({ user }: { user?: AuthUser }): React.ReactNode {
     setInitialized,
     openLoginModal,
   } = useAuthStore();
+
+  const isMobile = useIsMobile();
 
   const {
     isModalOpen: isReferralModalOpen,
@@ -123,8 +125,7 @@ export default function Header({ user }: { user?: AuthUser }): React.ReactNode {
         >
           <div className="w-full max-md:h-16 p-4 flex xl:space-x-0 items-center mx-auto justify-between gap-2 lg:px-4 xl:px-5 max-w-full">
             <div className="h-full items-center justify-start gap-8 xl:gap-12 flex">
-              <Logo />
-              <MobileLogo showSiteName={false} />
+              <MobileLogo showSiteName={isMobile ? false : true} />
               <div className="hidden lg:flex items-center justify-start">
                 <Navigation
                   // if the user passed from the server or the store is hydrated, show the free godly button

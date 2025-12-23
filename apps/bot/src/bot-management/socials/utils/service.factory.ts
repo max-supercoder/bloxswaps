@@ -226,7 +226,6 @@ export class ServiceFactory {
 
       // Clear caches
       this.services.lobbyOwnersCache.clear();
-      this.services.thumbnailService.clearCaches();
 
       // Clear error tracking
       this.services.errorService.clearErrorTracking();

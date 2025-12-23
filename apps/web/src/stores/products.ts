@@ -15,19 +15,29 @@ interface ProductsActions {
   setAllReceiveItems: (items: InventoryItem[]) => void;
 }
 
-const calculateMaxPrice = (items: InventoryItem[], priceField: "sellPrice" | "buyPrice") => {
+const calculatePriceRanges = (items: InventoryItem[], priceField: "sellPrice" | "buyPrice") => {
   if (!items || items.length === 0) {
-    return 100;
+    return { highestPrice: 100, lowestPrice: 1 };
   }
 
   const highestPriceDecimal = items.reduce((maxDecimal, item) => {
-    const raw = item.currentPrices ? (item.currentPrices[priceField] ?? 0) : 0;
-    const currentPriceDecimal = new Decimal(raw || 0);
+    const raw = item.currentPrices ? (item.currentPrices[priceField] ?? 1) : 1;
+    const currentPriceDecimal = new Decimal(raw || 1);
     return currentPriceDecimal.greaterThan(maxDecimal) ? currentPriceDecimal : maxDecimal;
-  }, new Decimal(0));
+  }, new Decimal(1));
 
-  const highestPriceNumber = highestPriceDecimal.toNumber();
-  return Math.max(1, Math.ceil(highestPriceNumber));
+  const lowestPriceDecimal = items.reduce((minDecimal, item) => {
+    const raw = item.currentPrices ? (item.currentPrices[priceField] ?? 1) : 1;
+    const currentPriceDecimal = new Decimal(raw || 1);
+    return currentPriceDecimal.lessThan(minDecimal) && currentPriceDecimal.greaterThan(0)
+      ? currentPriceDecimal
+      : minDecimal;
+  }, new Decimal(1));
+
+  const highestPriceNumber = highestPriceDecimal.toNearest(1, Decimal.ROUND_UP).toNumber() || 100;
+  const lowestPriceNumber = lowestPriceDecimal.toNumber() || 1;
+
+  return { highestPrice: highestPriceNumber, lowestPrice: lowestPriceNumber };
 };
 
 export const useProductsStore = create<ProductsState & ProductsActions>((set) => ({
@@ -37,14 +47,22 @@ export const useProductsStore = create<ProductsState & ProductsActions>((set) =>
   setAllItems: (items: InventoryItem[]) => set(() => ({ allItems: items })),
   setAllSendItems: (items: InventoryItem[]) =>
     set(() => {
-      const newHighestPrice = calculateMaxPrice(items, "buyPrice");
+      const { highestPrice: newHighestPrice, lowestPrice: newLowestPrice } = calculatePriceRanges(
+        items,
+        "buyPrice",
+      );
       useProductFiltersStore.getState().setSendHighestPrice(newHighestPrice);
+      useProductFiltersStore.getState().setSendLowestPrice(newLowestPrice);
       return { allSendItems: items };
     }),
   setAllReceiveItems: (items: InventoryItem[]) =>
     set(() => {
-      const newHighestPrice = calculateMaxPrice(items, "sellPrice");
+      const { highestPrice: newHighestPrice, lowestPrice: newLowestPrice } = calculatePriceRanges(
+        items,
+        "sellPrice",
+      );
       useProductFiltersStore.getState().setReceiveHighestPrice(newHighestPrice);
+      useProductFiltersStore.getState().setReceiveLowestPrice(newLowestPrice);
       return { allReceiveItems: items };
     }),
 }));

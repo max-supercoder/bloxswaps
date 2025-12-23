@@ -1,274 +1,18 @@
-import { ItemDetails, ItemRarity, prisma } from "@bloxswaps/database";
+import {
+  BotTrade,
+  BotTradeStatus,
+  ItemDetails,
+  ItemRarity,
+  Prisma,
+  prisma,
+} from "@bloxswaps/database";
 import { z } from "zod";
 import { getAssetThumbnails } from "../../bot-management/socials/index.js";
 import { BotInventorySchema, ItemDetailsSchema, ItemsMapSchema } from "../../schemas/index.js";
 import { IncomingItemDetails } from "../websocket/schemas/inventory.js";
 import { quantityCalculator } from "./quantity-calculator.js";
 
-const inventoryServiceBase = {
-  /**
-   * Bulk create or update item details without touching bot inventory
-   * @param data Dictionary of item details
-   * @returns Boolean indicating success
-   */
-  storeItemDetails: async (data: { items: Record<string, IncomingItemDetails> }) => {
-    try {
-      if (!data.items) {
-        throw new Error("Invalid items format - no items provided");
-      }
-
-      // Extract all assetIds for thumbnail fetching
-      const assetIds: number[] = [];
-
-      // Collect all asset IDs
-      Object.entries(data.items).forEach(([_, item]) => {
-        const assetId = Number(item.assetId);
-        if (!Number.isNaN(assetId) && assetId > 0) {
-          assetIds.push(assetId);
-        }
-      });
-
-      // Get thumbnails for all assets at once
-      const thumbnailResults = await getAssetThumbnails(assetIds);
-
-      // Create a Map for efficient asset ID to thumbnail lookup
-      const thumbnailMap = new Map<number, string>();
-
-      // Map each assetId to its thumbnail
-      assetIds.forEach((assetId, index) => {
-        thumbnailMap.set(assetId, thumbnailResults[index]);
-      });
-
-      // Prepare items with image URLs
-      const updatedItems: Record<string, Partial<ItemDetails>> = {};
-
-      // Process each item using the asset ID for direct lookup
-      Object.entries(data.items).forEach(([itemName, itemDetails]) => {
-        const assetId = Number(itemDetails.assetId);
-
-        // Get thumbnail directly using the asset ID
-        const imageUrl = thumbnailMap.get(assetId) || "";
-        // Add the item with its image URL
-        updatedItems[itemName] = {
-          ...itemDetails,
-          image: imageUrl,
-          rarity: ItemRarity[itemDetails.rarity as keyof typeof ItemRarity] ?? ItemRarity.COMMON,
-        };
-      });
-
-      // Database operations (Previously in bulkUpsertItemDetails)
-      try {
-        // Convert dictionary to array with inGameName
-        const itemsArray = Object.entries(updatedItems).map(([inGameName, details]) => ({
-          inGameName,
-          ...(details as object),
-        }));
-
-        const validatedItems = itemsArray.map((item) => ItemDetailsSchema.parse(item));
-        const updatedItemIds: string[] = [];
-
-        // Process all items with batched upsert operations
-        const validItemsToProcess = validatedItems.filter((item) => !!item.inGameName);
-        const BATCH_SIZE = 15; // Smaller batch size for item details upserts
-
-        for (let i = 0; i < validItemsToProcess.length; i += BATCH_SIZE) {
-          const batch = validItemsToProcess.slice(i, i + BATCH_SIZE);
-
-          const batchResults = await prisma.$transaction(async (tx) => {
-            const batchPromises = batch.map(async (validItem) => {
-              try {
-                // Use upsert to handle both create and update cases
-                const item = await tx.itemDetails.upsert({
-                  where: {
-                    inGameName_type: {
-                      inGameName: validItem.inGameName,
-                      type: validItem.type,
-                    },
-                  },
-                  update: {
-                    assetId: validItem.assetId,
-                    image: validItem.image,
-                  },
-                  create: {
-                    inGameName: validItem.inGameName,
-                    displayName: validItem.displayName,
-                    type: validItem.type,
-                    year: validItem.year,
-                    image: validItem.image,
-                    assetId: validItem.assetId,
-                    rarity: validItem.rarity,
-                    chroma: validItem.chroma,
-                    stockLimit: validItem.type === "Pet" || validItem.type === "Misc" ? 10 : 189,
-                  },
-                });
-
-                return item;
-              } catch (error) {
-                console.error(`Failed to upsert item ${validItem.inGameName}:`, error);
-                throw error;
-              }
-            });
-
-            return Promise.all(batchPromises);
-          });
-
-          // Collect all updated item IDs
-          updatedItemIds.push(...batchResults.map((item) => item.id));
-        }
-        return { success: true };
-      } catch (error) {
-        console.error("Failed to update item details:", error);
-        throw error;
-      }
-    } catch (error: any) {
-      console.error("Failed to sync item details", { error, data });
-      return { success: false, error: error.message };
-    }
-  },
-
-  /**
-   * Set user inventory
-   * @param robloxUserId User ID
-   * @param inventory Dictionary of inventory items
-   */
-  updateUserInventory: async (robloxUserId: string, items: z.infer<typeof ItemsMapSchema>) => {
-    try {
-      // Find the user by robloxUserId
-      const user = await prisma.user.findUnique({
-        where: { robloxUserId },
-      });
-
-      if (!user) {
-        console.error(`User not found for robloxUserId: ${robloxUserId}`);
-        return { success: false };
-      }
-
-      // Find the most recent pending inventory request
-      const { recentRequestId } = await inventoryService.recentInventoryRequest(robloxUserId);
-
-      // Update the inventory request to mark it as completed
-      if (recentRequestId) {
-        await prisma.inventoryRequest.update({
-          where: {
-            id: recentRequestId,
-          },
-          data: {
-            completedAt: new Date(),
-          },
-        });
-      }
-
-      // Get all existing items that are in the inventory
-      const [existingWeaponsAndMiscItems, existingPets] = await prisma.$transaction(async (tx) => {
-        const weaponsAndMiscItems = [];
-        const pets = [];
-        for (const item of items) {
-          if (item.type === "Pet") {
-            pets.push(item.inGameName);
-          } else {
-            weaponsAndMiscItems.push(item.inGameName);
-          }
-        }
-
-        return Promise.all([
-          tx.itemDetails.findMany({
-            where: {
-              inGameName: { in: weaponsAndMiscItems },
-            },
-          }),
-          tx.itemDetails.findMany({
-            where: { inGameName: { in: pets }, type: "Pet" },
-          }),
-        ]);
-      });
-
-      // Create a map for quick lookup
-
-      // Delete all existing user inventory items for this user
-      await prisma.userInventory.deleteMany({
-        where: {
-          user: {
-            robloxUserId,
-          },
-        },
-      });
-
-      // Create new inventory entries for each item
-      const userInventoryCreate = [];
-      for (const item of items || []) {
-        // Skip if item doesn't exist
-        const existsInPets = existingPets.some((pet) => pet.inGameName === item.inGameName);
-        const existsInWeaponsAndMiscItems = existingWeaponsAndMiscItems.some(
-          (existingItem) => existingItem.inGameName === item.inGameName,
-        );
-
-        if (!existsInPets && !existsInWeaponsAndMiscItems) {
-          console.log(`item not found in item details: ${item.inGameName}`);
-          continue;
-        }
-
-        const itemDetails = existsInPets
-          ? existingPets.find((pet) => pet.inGameName === item.inGameName)
-          : existingWeaponsAndMiscItems.find(
-              (existingItem) => existingItem.inGameName === item.inGameName,
-            );
-
-        if (!itemDetails) {
-          console.error(`item not found in item details: ${item.inGameName}`);
-          continue;
-        }
-
-        // Create new user inventory entry
-        userInventoryCreate.push({
-          itemDetailsId: itemDetails.id,
-          userId: user.id,
-          quantity: item.quantity,
-        });
-      }
-
-      // Batch create all new inventory items
-      if (userInventoryCreate.length > 0) {
-        await prisma.userInventory.createMany({
-          data: userInventoryCreate,
-        });
-      }
-      return { success: true };
-    } catch (error) {
-      console.error("Failed to update user inventory", { error });
-      return { success: false };
-    }
-  },
-
-  /**
-   * Check if user has a recent inventory request
-   * @param userId User ID
-   * @returns Boolean indicating if user has a recent request
-   */
-  recentInventoryRequest: async (
-    robloxUserId: string,
-  ): Promise<{ recentRequestId?: string; hasPendingRequest: boolean }> => {
-    try {
-      const recentRequest = await prisma.inventoryRequest.findFirst({
-        where: { user: { robloxUserId }, completedAt: null },
-        orderBy: { createdAt: "desc" },
-      });
-
-      // Only return true if we found a request AND it's not completed
-      const hasPendingRequest = recentRequest !== null && recentRequest.completedAt === null;
-
-      return {
-        recentRequestId: recentRequest?.id,
-        hasPendingRequest,
-      };
-    } catch (error) {
-      console.error("Failed to check inventory request status", { error, robloxUserId });
-      return { hasPendingRequest: false };
-    }
-  },
-};
-
 // Helper types and functions for inventory sync
-
 type ReceivedItem = {
   quantity: number;
   type: string;
@@ -486,7 +230,262 @@ async function processInventoryUpserts(
 }
 
 export const inventoryService = {
-  ...inventoryServiceBase,
+  /**
+   * Bulk create or update item details without touching bot inventory
+   * @param data Dictionary of item details
+   * @returns Boolean indicating success
+   */
+  storeItemDetails: async (data: { items: Record<string, IncomingItemDetails> }) => {
+    try {
+      if (!data.items) {
+        throw new Error("Invalid items format - no items provided");
+      }
+
+      // Extract all assetIds for thumbnail fetching
+      const assetIds: number[] = [];
+
+      // Collect all asset IDs
+      for (const [_, item] of Object.entries(data.items)) {
+        const assetId = Number(item.assetId);
+        if (!Number.isNaN(assetId) && assetId > 0) {
+          assetIds.push(assetId);
+        }
+      }
+
+      // Get thumbnails for all assets at once
+      const thumbnailResults = await getAssetThumbnails(assetIds);
+
+      if (!thumbnailResults) {
+        throw new Error("Failed to fetch thumbnails for item details");
+      }
+
+      // Prepare items with image URLs
+      const updatedItems: Record<string, Partial<ItemDetails>> = {};
+
+      // Process each item using the asset ID for direct lookup
+      for (const [itemName, itemDetails] of Object.entries(data.items)) {
+        const assetId = Number(itemDetails.assetId);
+
+        // Get thumbnail directly using the asset ID
+        const imageUrl = thumbnailResults.get(assetId) || "";
+
+        // Add the item with its image URL
+        updatedItems[itemName] = {
+          ...itemDetails,
+          image: imageUrl,
+          rarity: ItemRarity[itemDetails.rarity as keyof typeof ItemRarity] ?? ItemRarity.COMMON,
+        };
+      }
+
+      // Database operations (Previously in bulkUpsertItemDetails)
+      try {
+        // Convert dictionary to array with inGameName
+        const itemsArray = Object.entries(updatedItems).map(([inGameName, details]) => ({
+          inGameName,
+          ...details,
+        }));
+
+        const validatedItems = itemsArray.map((item) => ItemDetailsSchema.parse(item));
+        const updatedItemIds: string[] = [];
+
+        // Process all items with batched upsert operations
+        const validItemsToProcess = validatedItems.filter((item) => !!item.inGameName);
+        const BATCH_SIZE = 15; // Smaller batch size for item details upserts
+
+        for (let i = 0; i < validItemsToProcess.length; i += BATCH_SIZE) {
+          const batch = validItemsToProcess.slice(i, i + BATCH_SIZE);
+
+          const batchResults = await prisma.$transaction(async (tx) => {
+            const batchPromises = batch.map(async (validItem) => {
+              try {
+                // Use upsert to handle both create and update cases
+                const item = await tx.itemDetails.upsert({
+                  where: {
+                    inGameName_type: {
+                      inGameName: validItem.inGameName,
+                      type: validItem.type,
+                    },
+                  },
+                  update: {
+                    assetId: validItem.assetId,
+                    image: validItem.image,
+                  },
+                  create: {
+                    inGameName: validItem.inGameName,
+                    displayName: validItem.displayName,
+                    type: validItem.type,
+                    year: validItem.year,
+                    image: validItem.image,
+                    assetId: validItem.assetId,
+                    rarity: validItem.rarity,
+                    chroma: validItem.chroma,
+                    stockLimit: validItem.type === "Pet" || validItem.type === "Misc" ? 10 : 189,
+                  },
+                });
+
+                return item;
+              } catch (error) {
+                console.error(`Failed to upsert item ${validItem.inGameName}:`, error);
+                throw error;
+              }
+            });
+
+            return Promise.all(batchPromises);
+          });
+
+          // Collect all updated item IDs
+          updatedItemIds.push(...batchResults.map((item) => item.id));
+        }
+        return { success: true };
+      } catch (error) {
+        console.error("Failed to update item details:", error);
+        throw error;
+      }
+    } catch (error: any) {
+      console.error("Failed to sync item details", { error, data });
+      return { success: false, error: error.message };
+    }
+  },
+
+  /**
+   * Set user inventory
+   * @param robloxUserId User ID
+   * @param inventory Dictionary of inventory items
+   */
+  updateUserInventory: async (robloxUsername: string, items: z.infer<typeof ItemsMapSchema>) => {
+    try {
+      // Find the user by robloxUserId
+      const user = await prisma.user.findUnique({
+        where: { robloxUsername },
+      });
+
+      if (!user) {
+        console.error(`User not found for robloxUsername: ${robloxUsername}`);
+        return { success: false };
+      }
+
+      // Find the most recent pending inventory request
+      const { recentRequestId } = await inventoryService.recentInventoryRequest(robloxUsername);
+
+      // Update the inventory request to mark it as completed
+      if (recentRequestId) {
+        await prisma.inventoryRequest.update({
+          where: {
+            id: recentRequestId,
+          },
+          data: {
+            completedAt: new Date(),
+          },
+        });
+      }
+
+      // Get all existing items that are in the inventory
+      const [existingWeaponsAndMiscItems, existingPets] = await prisma.$transaction(async (tx) => {
+        const weaponsAndMiscItems = [];
+        const pets = [];
+        for (const item of items) {
+          if (item.type === "Pet") {
+            pets.push(item.inGameName);
+          } else {
+            weaponsAndMiscItems.push(item.inGameName);
+          }
+        }
+
+        return Promise.all([
+          tx.itemDetails.findMany({
+            where: {
+              inGameName: { in: weaponsAndMiscItems },
+            },
+          }),
+          tx.itemDetails.findMany({
+            where: { inGameName: { in: pets }, type: "Pet" },
+          }),
+        ]);
+      });
+
+      // Create a map for quick lookup
+
+      // Delete all existing user inventory items for this user
+      await prisma.userInventory.deleteMany({
+        where: {
+          user: {
+            robloxUsername,
+          },
+        },
+      });
+
+      // Create new inventory entries for each item
+      const userInventoryCreate = [];
+      for (const item of items || []) {
+        // Skip if item doesn't exist
+        const existsInPets = existingPets.some((pet) => pet.inGameName === item.inGameName);
+        const existsInWeaponsAndMiscItems = existingWeaponsAndMiscItems.some(
+          (existingItem) => existingItem.inGameName === item.inGameName,
+        );
+
+        if (!existsInPets && !existsInWeaponsAndMiscItems) {
+          console.log(`item not found in item details: ${item.inGameName}`);
+          continue;
+        }
+
+        const itemDetails = existsInPets
+          ? existingPets.find((pet) => pet.inGameName === item.inGameName)
+          : existingWeaponsAndMiscItems.find(
+              (existingItem) => existingItem.inGameName === item.inGameName,
+            );
+
+        if (!itemDetails) {
+          console.error(`item not found in item details: ${item.inGameName}`);
+          continue;
+        }
+
+        // Create new user inventory entry
+        userInventoryCreate.push({
+          itemDetailsId: itemDetails.id,
+          userId: user.id,
+          quantity: item.quantity,
+        });
+      }
+
+      // Batch create all new inventory items
+      if (userInventoryCreate.length > 0) {
+        await prisma.userInventory.createMany({
+          data: userInventoryCreate,
+        });
+      }
+      return { success: true };
+    } catch (error) {
+      console.error("Failed to update user inventory", { error });
+      return { success: false };
+    }
+  },
+
+  /**
+   * Check if user has a recent inventory request
+   * @param userId User ID
+   * @returns Boolean indicating if user has a recent request
+   */
+  recentInventoryRequest: async (
+    robloxUsername: string,
+  ): Promise<{ recentRequestId?: string; hasPendingRequest: boolean }> => {
+    try {
+      const recentRequest = await prisma.inventoryRequest.findFirst({
+        where: { user: { robloxUsername }, completedAt: null },
+        orderBy: { createdAt: "desc" },
+      });
+
+      // Only return true if we found a request AND it's not completed
+      const hasPendingRequest = recentRequest !== null && recentRequest.completedAt === null;
+
+      return {
+        recentRequestId: recentRequest?.id,
+        hasPendingRequest,
+      };
+    } catch (error) {
+      console.error("Failed to check inventory request status", { error, robloxUsername });
+      return { hasPendingRequest: false };
+    }
+  },
 
   /**
    * Sync bot inventory - gets current items, compares with received items, deletes missing items, and updates/creates remaining items
@@ -619,6 +618,161 @@ export const inventoryService = {
     } catch (error) {
       console.error("Error getting user inventory:", error);
       return null;
+    }
+  },
+  settleTradeItemQuantitiesOnComplete: async (botTradeId: BotTrade["id"]) => {
+    try {
+      await prisma.$transaction(async (tx) => {
+        const botTrade = await tx.botTrade.findUnique({
+          where: { id: botTradeId },
+          select: {
+            id: true,
+            botId: true,
+            items: {
+              select: {
+                itemDetailsId: true,
+                quantity: true,
+                tradeRole: true,
+              },
+            },
+          },
+        });
+
+        if (!botTrade) {
+          console.log("error", `No bot trade found for trade`, { tradeId: botTradeId });
+          return;
+        }
+
+        const botId = botTrade.botId;
+        const items = botTrade.items;
+
+        // Aggregate quantities per itemDetailsId to reduce queries
+        const decByItem = new Map<string, number>(); // APP -> decrement
+        const incByItem = new Map<string, number>(); // non-APP -> increment
+
+        for (const it of items) {
+          if (!it.itemDetailsId || it.quantity <= 0) continue;
+
+          const map = it.tradeRole === "APP" ? decByItem : incByItem;
+          map.set(it.itemDetailsId, (map.get(it.itemDetailsId) ?? 0) + it.quantity);
+        }
+
+        if (decByItem.size === 0 && incByItem.size === 0) return; // somehow no items to process
+
+        // 1) Handle APP decrements (botInventory + itemDetails)
+        for (const [itemDetailsId, decQty] of decByItem) {
+          // --- botInventory: decrement if possible, then delete if it hits 0
+          // Decrement only if quantity >= decQty.
+          const invDec = await tx.botInventory.updateMany({
+            where: {
+              botId,
+              itemDetailsId,
+              quantity: { gte: decQty },
+            },
+            data: {
+              quantity: { decrement: decQty },
+            },
+          });
+
+          if (invDec.count === 0) {
+            // Either inventory row missing, or not enough qty -> inconsistent state.
+            throw new Error(
+              `Invariant failed: botInventory insufficient for botId=${botId}, itemDetailsId=${itemDetailsId}, needed=${decQty}`,
+            );
+          }
+
+          // Clean up zero rows
+          await tx.botInventory.deleteMany({
+            where: { botId, itemDetailsId, quantity: 0 },
+          });
+
+          // --- itemDetails: decrement totalQuantity, clamp availableQuantity to >= 0
+          // Case A: enough available -> decrement both
+          const a = await tx.itemDetails.updateMany({
+            where: {
+              id: itemDetailsId,
+              totalQuantity: { gte: decQty },
+              availableQuantity: { gte: decQty },
+            },
+            data: {
+              totalQuantity: { decrement: decQty },
+              availableQuantity: { decrement: decQty },
+            },
+          });
+
+          // Case B: not enough available (but enough total) -> decrement total, set available=0
+          const b = await tx.itemDetails.updateMany({
+            where: {
+              id: itemDetailsId,
+              totalQuantity: { gte: decQty },
+              availableQuantity: { lt: decQty },
+            },
+            data: {
+              totalQuantity: { decrement: decQty },
+              availableQuantity: 0,
+            },
+          });
+
+          if (a.count + b.count === 0) {
+            // totalQuantity < decQty (or row missing) -> inconsistent state
+            throw new Error(
+              `Invariant failed: itemDetails insufficient totalQuantity for itemDetailsId=${itemDetailsId}, needed=${decQty}`,
+            );
+          }
+        }
+
+        // 2) Handle USER increments (botInventory + itemDetails)
+        for (const [itemDetailsId, incQty] of incByItem) {
+          await tx.botInventory.upsert({
+            where: { botId_itemDetailsId: { botId, itemDetailsId } },
+            update: { quantity: { increment: incQty } },
+            create: { botId, itemDetailsId, quantity: incQty },
+          });
+
+          await tx.itemDetails.update({
+            where: { id: itemDetailsId },
+            data: {
+              totalQuantity: { increment: incQty },
+              availableQuantity: { increment: incQty },
+            },
+          });
+        }
+      });
+    } catch (error) {
+      console.error("Error revalidating trade items:", error);
+    }
+  },
+  releaseReservedItems: async (tx: Prisma.TransactionClient, botTradeId: BotTrade["id"]) => {
+    try {
+      const botTrade = await tx.botTrade.findUnique({
+        where: { id: botTradeId, status: BotTradeStatus.IN_PROGRESS },
+        select: {
+          items: { select: { itemDetailsId: true, quantity: true, tradeRole: true } },
+        },
+      });
+      if (!botTrade) return;
+
+      const releaseByItem = new Map<string, number>();
+
+      for (const it of botTrade.items) {
+        if (!it.itemDetailsId || it.quantity <= 0) continue;
+        if (it.tradeRole !== "APP") continue; // only APP stock was reserved
+        releaseByItem.set(
+          it.itemDetailsId,
+          (releaseByItem.get(it.itemDetailsId) ?? 0) + it.quantity,
+        );
+      }
+
+      if (releaseByItem.size === 0) return; // all the items were USER role
+
+      for (const [itemDetailsId, qty] of releaseByItem) {
+        await tx.itemDetails.update({
+          where: { id: itemDetailsId },
+          data: { availableQuantity: { increment: qty } },
+        });
+      }
+    } catch (e) {
+      console.error("Error releasing reservation:", e);
     }
   },
 };

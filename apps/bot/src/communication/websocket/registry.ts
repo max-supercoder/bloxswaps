@@ -1,6 +1,6 @@
+import { BotWebSocket } from "../../types/connection.types.js";
 import { eventManager } from "./event-manager.js";
 import { EventType, WebSocketMessage } from "./schemas/index.js";
-import { EventHandlerContext } from "./types.js";
 
 /**
  * Modern Event Handler Registry
@@ -19,7 +19,7 @@ class EventHandlerRegistry {
   async handleEvent(
     eventType: string,
     message: WebSocketMessage,
-    context: EventHandlerContext,
+    ws: BotWebSocket,
   ): Promise<boolean> {
     if (!eventManager.supportsEvent(eventType)) {
       console.warn(`[HANDLER_REGISTRY] No handler found for event: ${eventType}`);
@@ -27,11 +27,7 @@ class EventHandlerRegistry {
     }
 
     try {
-      return await eventManager.handleEvent(eventType as EventType, message, {
-        ws: context.ws,
-        botId: context.senderId,
-        messageId: context.messageId,
-      });
+      return await eventManager.handleEvent(eventType as EventType, message, ws);
     } catch (error) {
       console.error(`[HANDLER_REGISTRY] Error handling ${eventType}:`, error);
       return false;

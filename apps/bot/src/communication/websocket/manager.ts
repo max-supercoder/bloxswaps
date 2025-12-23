@@ -1,7 +1,6 @@
 import { WebSocket, WebSocketServer } from "ws";
 import { botManager } from "../../bot-management/core/bot.manager.js";
 import { BotWebSocket } from "../../types/connection.types.js";
-import { inventoryService, tradeService } from "../services/index.js";
 import { botCommunicationManager } from "./classes/bot-communication-manager.js";
 import { wsManager } from "./classes/websocket-manager.js";
 import { gameSessionManager } from "./game-session-manager.js";
@@ -96,18 +95,9 @@ export class WSManager {
           return ws.close(4003, "Not authenticated");
         }
 
-        // Create context for handlers
-        const context = {
-          ws,
-          senderId: ws.id,
-          messageId: message.messageId,
-          tradeService,
-          inventoryService,
-        };
-
         // Handle the event using the registry
         try {
-          const handled = await handlerRegistry.handleEvent(message.type, message, context);
+          const handled = await handlerRegistry.handleEvent(message.type, message, ws);
           if (!handled && process.env.NODE_ENV === "development") {
             console.warn(`[WS] Unhandled event type: ${message.type}`);
           }

@@ -61,54 +61,6 @@ export class TradeTimeoutService {
   }
 
   /**
-   * Get timeout status for a trade
-   */
-  getTimeoutStatus(botTradeId: number): string | null {
-    const taskId = `trade-timeout-${botTradeId}`;
-    const status = this.taskManager.getTaskStatus(taskId);
-    return status || null;
-  }
-
-  /**
-   * Check if timeout monitoring is active for a trade
-   */
-  isTimeoutActive(botTradeId: number): boolean {
-    const taskId = `trade-timeout-${botTradeId}`;
-    return this.taskManager.isTaskActive(taskId);
-  }
-
-  /**
-   * Cancel all timeout tasks for a specific user (e.g., when user logs out)
-   */
-  cancelUserTimeouts(userId: string): number {
-    return this.taskManager.cancelTasksMatching((taskId) => {
-      // Check if this is a trade timeout task
-      if (!taskId.startsWith("trade-timeout-")) {
-        return false;
-      }
-
-      // We don't have direct access to userId from taskId,
-      // so this would require more sophisticated tracking
-      // For now, we'll leave this as a placeholder
-      return false;
-    });
-  }
-
-  /**
-   * Get all active timeout tasks
-   */
-  getActiveTimeouts(): Array<{ botTradeId: number; status: string }> {
-    const activeTasks = this.taskManager.getActiveTasks();
-
-    return activeTasks
-      .filter((task) => task.taskId.startsWith("trade-timeout-"))
-      .map((task) => ({
-        botTradeId: Number(task.taskId.replace("trade-timeout-", "")),
-        status: task.status,
-      }));
-  }
-
-  /**
    * Cleanup method for graceful shutdown
    */
   shutdown(): void {

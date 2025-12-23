@@ -34,7 +34,6 @@ export class ThumbnailService {
   private readonly databaseService = DatabaseService.getInstance();
   private readonly errorService = ErrorService.getInstance();
   private readonly avatarCache = new CacheManager<string>(THUMBNAIL_CACHE_TTL);
-  private readonly assetCache = new CacheManager<string>(THUMBNAIL_CACHE_TTL);
 
   /**
    * Get the singleton instance
@@ -258,71 +257,28 @@ export class ThumbnailService {
    * Get asset thumbnails with caching
    * @param assetIds Array of asset IDs
    * @param size Thumbnail size (default: 250x250)
-   * @param useCache Whether to use cached results
    * @returns Array of thumbnail URLs in the same order as input
    */
   async getAssetThumbnails(
     assetIds: number[],
     size: string = DEFAULTS.assetThumbnailSize,
-    useCache = true,
-  ): Promise<string[]> {
-    const results: string[] = [];
-    const uncachedAssetIds: number[] = [];
-    const assetIndexMap = new Map<number, number>();
-
-    // Check cache and build index map
-    for (let i = 0; i < assetIds.length; i++) {
-      const assetId = assetIds[i];
-      const cacheKey = `${assetId}-${size}`;
-      assetIndexMap.set(assetId, i);
-
-      if (useCache) {
-        const cached = this.assetCache.get(cacheKey);
-        if (cached) {
-          results[i] = cached;
-        } else {
-          uncachedAssetIds.push(assetId);
-        }
-      } else {
-        uncachedAssetIds.push(assetId);
-      }
-    }
-
+  ): Promise<Map<number, string> | undefined> {
     // Fetch uncached thumbnails (prefer Roblox API via HttpService; noblox is configured globally)
-    if (uncachedAssetIds.length > 0) {
+    if (assetIds.length > 0) {
       try {
-        const thumbnailMap = await this.httpService.fetchAssetThumbnails(uncachedAssetIds, size);
+        const thumbnailMap = await this.httpService.fetchAssetThumbnails(assetIds, size);
 
-        for (const [assetId, imageUrl] of thumbnailMap.entries()) {
-          const index = assetIndexMap.get(assetId);
-          if (index !== undefined) {
-            results[index] = imageUrl;
-
-            // Cache the result
-            const cacheKey = `${assetId}-${size}`;
-            this.assetCache.set(cacheKey, imageUrl);
-          }
-        }
+        return thumbnailMap;
       } catch (error) {
         await this.errorService.logError(
           error,
-          { operation: "Get Asset Thumbnails", assetCount: uncachedAssetIds.length, size },
+          { operation: "Get Asset Thumbnails", assetCount: assetIds.length, size },
           "medium",
         );
       }
     }
-
-    // Fill in empty results with empty strings
-    return assetIds.map((_, index) => results[index] || "");
   }
 
-  /**
-   * Clear thumbnail caches
-   */
-  clearCaches(): void {
-    this.avatarCache.clear();
-    this.assetCache.clear();
-  }
 
   /**
    * Get cache statistics
@@ -331,7 +287,6 @@ export class ThumbnailService {
   getCacheStats() {
     return {
       avatarCache: this.avatarCache.getStats(),
-      assetCache: this.assetCache.getStats(),
     };
   }
 

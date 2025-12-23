@@ -48,12 +48,13 @@ const tradeTimeoutService = TradeTimeoutService.getInstance();
 
 // 5. Initialize socials module after BotManager is ready
 import { initializeSocials } from "./bot-management/socials/index.js";
+import { BOT_AUTO_INVENTORY_SYNC_INTERVAL } from "./constants/bot.constants.js";
 
 // Initialize socials after BotManager is fully ready
 initializeSocials();
 
-// 6. Start automated quantity sync (every 30 minutes)
-automatedSync.start(30);
+// 6. Start automated quantity sync
+automatedSync.start(BOT_AUTO_INVENTORY_SYNC_INTERVAL);
 
 // 7. Start server
 server.listen(serverConfig.port);
