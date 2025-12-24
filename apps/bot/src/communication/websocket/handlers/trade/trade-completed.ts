@@ -1,11 +1,12 @@
-import { BotTradeStatus } from "@bloxswaps/database";
+import { Bot, BotTradeStatus } from "@bloxswaps/database";
 import { botManager } from "../../../../bot-management/core/bot.manager.js";
-import { serviceFactory } from "../../../../bot-management/socials/utils/service.factory.js";
+import { BLOCK_WARN_MESSAGE } from "../../../../constants/bot.constants.js";
 import { MESSAGE_TYPES } from "../../../../constants/messaging.constants.js";
 import { robloxBlockQueueService } from "../../../../services/roblox-block-queue.service.js";
 import { tradeTimeoutService } from "../../../../services/trade-timeout.service.js";
 import { TradeCompletedMessage } from "../../schemas/index.js";
-import { BaseEventHandler, EventContext } from "../base-handler.js";
+import { TradeState } from "../../types.js";
+import { BaseEventHandler } from "../base-handler.js";
 
 /**
  * Handles trade completion events
@@ -14,16 +15,64 @@ import { BaseEventHandler, EventContext } from "../base-handler.js";
 export class TradeCompletedHandler extends BaseEventHandler<TradeCompletedMessage> {
   readonly eventName = "trade_completed";
 
-  async handle(message: TradeCompletedMessage, context: EventContext): Promise<void> {
+  private informIfMoreTrades = async (tradeState: TradeState, botId: Bot["id"]) => {
+    // Notify user which bot is next after completion
+    const updatedTrade = await this.tradeService.getBotTradeById(tradeState.tradeId, true);
+    if (!updatedTrade) {
+      this.log("error", `Missing updated trade`, { botId, tradeId: tradeState.tradeId });
+      return;
+    }
+    const parentTrade = await this.tradeService.getTradeById(updatedTrade?.tradeId, true);
+    if (!parentTrade) {
+      this.log("error", `Missing parent trade`, { botId, tradeId: updatedTrade?.tradeId });
+      return;
+    }
+    const nextPending = parentTrade.botTrades.find(
+      (bt) =>
+        bt.executionOrder === updatedTrade.executionOrder + 1 &&
+        bt.status === BotTradeStatus.IN_PROGRESS,
+    );
+
+    this.log("info", `Next pending bot`, { nextPending });
+
+    const username = parentTrade.user.robloxUsername ?? parentTrade.user.robloxDisplayName;
+
+    if (nextPending) {
+      const nextBot = await botManager.db.getBotById(nextPending.botId);
+      this.log("info", `Next bot`, { nextBot });
+      const nextBotName = nextBot?.name || "the next bot";
+      this.log("info", `Next bot name`, { nextBotName });
+      await this.gameSessionManager.sendUserMessage(
+        botId,
+        MESSAGE_TYPES.CHAT_MESSAGE,
+        username,
+        `The next trade is with ${nextBotName}. Please join that bot next. `,
+      );
+    } else {
+      await this.gameSessionManager.sendUserMessage(
+        botId,
+        MESSAGE_TYPES.CHAT_MESSAGE,
+        username,
+        `The trade sequence is complete. Thank you for using BloxSwaps!`,
+      );
+    }
+    await this.gameSessionManager.sendUserMessage(
+      botId,
+      MESSAGE_TYPES.CHAT_MESSAGE,
+      username,
+      BLOCK_WARN_MESSAGE,
+    );
+  };
+
+  async handle(message: TradeCompletedMessage): Promise<void> {
     try {
       const { botId } = message;
 
       this.log("info", `Trade completed`, { botId });
 
-      const [botState, bot, cookie] = await Promise.all([
-        context.gameSessionManager.getBotState(botId),
+      const [botState, bot] = await Promise.all([
+        this.gameSessionManager.getBotState(botId),
         botManager.db.getBotById(botId),
-        serviceFactory.getService("cookieManager").getValidCookie(botId),
       ]);
 
       if (!botState?.currentTrade || !bot) {
@@ -40,34 +89,12 @@ export class TradeCompletedHandler extends BaseEventHandler<TradeCompletedMessag
       // Cancel trade timeout - trade completed successfully
       tradeTimeoutService.cancelTradeTimeout(tradeState.tradeId);
 
-      if (cookie) {
-        console.log("blocking user", tradeState.robloxUserId);
-        try {
-          const wasBlocked = await robloxBlockQueueService.blockUser(
-            Number(tradeState.robloxUserId),
-            cookie.cookie,
-            botId,
-            { robloxUsername: tradeState.robloxUsername },
-          );
+      /**
+       * Inform user if there are more trades in the sequence
+       */
 
-          if (wasBlocked) {
-            this.log("info", `Successfully queued block for user after trade completion`, {
-              robloxUsername: tradeState.robloxUsername,
-              userId: tradeState.userId,
-            });
-          } else {
-            this.log("info", `Skipped blocking admin user after trade completion`, {
-              robloxUsername: tradeState.robloxUsername,
-              userId: tradeState.userId,
-            });
-          }
-        } catch (error) {
-          this.log("error", `Failed to add user to block queue`, { botId, error });
-        }
-      }
-
-      Promise.all([
-        context.tradeService
+      await Promise.all([
+        this.tradeService
           .completeBotTrade(tradeState.tradeId, botId)
           .then(() => {
             this.log("info", `Bot trade completed`, {
@@ -84,83 +111,19 @@ export class TradeCompletedHandler extends BaseEventHandler<TradeCompletedMessag
               error,
             });
           }),
-        context.gameSessionManager
-          .getUserInventory(botId, tradeState.robloxUsername)
-          .then((inventoryResponse) => {
-            if (inventoryResponse.success && inventoryResponse.data?.items) {
-              context.inventoryService.updateUserInventory(
-                tradeState.robloxUserId,
-                inventoryResponse.data.items,
-              );
-            }
-          })
-          .catch((error) => {
-            this.log("error", `Failed to update user inventory after trade`, { botId, error });
-          }),
-        context.gameSessionManager
-          .getUserInventory(botId, bot.name)
-          .then((inventoryResponse) => {
-            if (inventoryResponse.success && inventoryResponse.data?.items) {
-              context.inventoryService.syncBotInventory({
-                id: botId,
-                name: bot.name,
-                items: inventoryResponse.data.items,
-                game: "MM2",
-              });
-            }
-          })
-          .catch((error) => {
-            this.log("error", `Failed to update bot inventory after trade`, { botId, error });
-          }),
-        (async () => {
-          // Notify user which bot is next after completion
-          const updatedTrade = await context.tradeService.getBotTradeById(tradeState.tradeId, true);
-          if (!updatedTrade) {
-            this.log("error", `Missing updated trade`, { botId, tradeId: tradeState.tradeId });
-            return;
-          }
-          const parentTrade = await context.tradeService.getTradeById(updatedTrade?.tradeId, true);
-          if (!parentTrade) {
-            this.log("error", `Missing parent trade`, { botId, tradeId: updatedTrade?.tradeId });
-            return;
-          }
-          const nextPending = parentTrade.botTrades.find(
-            (bt) =>
-              bt.executionOrder === updatedTrade.executionOrder + 1 &&
-              bt.status === BotTradeStatus.IN_PROGRESS,
-          );
-
-          this.log("info", `Next pending bot`, { nextPending });
-
-          if (nextPending) {
-            const nextBot = await botManager.db.getBotById(nextPending.botId);
-            this.log("info", `Next bot`, { nextBot });
-            const nextBotName = nextBot?.name || "the next bot";
-            this.log("info", `Next bot name`, { nextBotName });
-            await context.gameSessionManager.sendUserMessage(
-              botId,
-              MESSAGE_TYPES.CHAT_MESSAGE,
-              parentTrade.user.robloxUsername,
-              `The next trade is with ${nextBotName}. Please join that bot next.`,
-            );
-          } else {
-            await context.gameSessionManager.sendUserMessage(
-              botId,
-              MESSAGE_TYPES.CHAT_MESSAGE,
-              parentTrade.user.robloxUsername,
-              "The trade sequence is complete. Thank you for using BloxSwaps!",
-            );
-          }
-        })(),
+        this.fetchAndUpdateUserInventory(botId, tradeState.robloxUsername),
+        this.informIfMoreTrades(tradeState, botId),
       ]);
 
-      context.gameSessionManager.clearBotTrade(botId);
+      robloxBlockQueueService.addDelayedBlock(Number(tradeState.robloxUserId), botId);
+
+      this.gameSessionManager.clearBotTrade(botId);
     } catch (error) {
-      await this.handleError(error, context);
+      this.log("error", `Error handling trade completed event`, { error });
     }
   }
 
-  async validate(message: TradeCompletedMessage, _context: EventContext): Promise<boolean> {
+  async validate(message: TradeCompletedMessage): Promise<boolean> {
     if (!message.botId) {
       this.log("warn", "Missing botId in trade completed message");
       return false;

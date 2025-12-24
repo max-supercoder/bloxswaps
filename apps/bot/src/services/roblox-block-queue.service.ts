@@ -4,9 +4,16 @@ import {
   ROBLOX_BLOCK_DURATION,
   ROBLOX_BLOCK_RATE_LIMIT,
   ROBLOX_UNBLOCK_RATE_LIMIT,
+  SECONDS_BEFORE_BLOCK_USER_IS_CONSIDERED,
   UNBLOCK_SCHEDULER_INTERVAL,
 } from "../constants/bot.constants.js";
 
+import { Bot } from "@bloxswaps/database";
+import { serviceFactory } from "../bot-management/socials/utils/service.factory.js";
+import {
+  gameSessionManager,
+  GameSessionManager,
+} from "../communication/websocket/game-session-manager.js";
 import { RobloxUnblockTask } from "../tasks/roblox-unblock-task.js";
 import { taskManager } from "../tasks/task-manager.js";
 
@@ -17,23 +24,17 @@ interface BlockRequest {
   timestamp: number;
 }
 
-interface UnblockRequest {
-  userId: number;
-  cookie: string;
-  botId: string;
-  timestamp: number;
-}
-
 type QueueType = "block" | "unblock";
 
 /**
- * Service to manage Roblox blocking and unblocking with rate limiting
+ * Service to manage Rotblox blocking and unblocking with rate limiting
  * Handles automatic unblocking after a specified duration
  */
 export class RobloxBlockQueueService {
   private static instance: RobloxBlockQueueService;
+  private gameSessionManager: GameSessionManager = gameSessionManager;
   private blockQueue: BlockRequest[] = [];
-  private unblockQueue: UnblockRequest[] = [];
+  private unblockQueue: BlockRequest[] = [];
   private blockedUsers: Map<number, { timestamp: number; botId: string }> = new Map();
   private isProcessingBlocks = false;
   private isProcessingUnblocks = false;
@@ -41,6 +42,26 @@ export class RobloxBlockQueueService {
   private unblockRequestCount = 0;
   private lastBlockReset = Date.now();
   private lastUnblockReset = Date.now();
+
+  #delayedBlocks: Record<number, NodeJS.Timeout> = {};
+
+  public clearDelayedBlock(robloxUserId: number) {
+    const timeout = this.#delayedBlocks[robloxUserId];
+    if (timeout) {
+      clearTimeout(timeout);
+      delete this.#delayedBlocks[robloxUserId];
+    }
+  }
+
+  public addDelayedBlock(robloxUserId: number, botId: Bot["id"]) {
+    const timeout = this.#delayedBlocks[robloxUserId];
+    if (timeout) {
+      clearTimeout(timeout);
+      this.#delayedBlocks[robloxUserId] = setTimeout(() => {
+        this.blockUser(robloxUserId, botId);
+      }, SECONDS_BEFORE_BLOCK_USER_IS_CONSIDERED * 1000);
+    }
+  }
 
   private constructor() {
     this.startQueueProcessor();
@@ -55,66 +76,74 @@ export class RobloxBlockQueueService {
   }
 
   /**
+   * The goal of blocking someone is to free up lobby space after a trade.
+   * To conserve resources and avoid unnecessary block attempts.
+   * We ensure block preconditions are met
+   * - not an admin (cannot block admins)
+   * - already left the lobby (no need to block someone not in the game)
+   */
+  private async checkBlockPreconditions(userId: number, botId: string) {
+    const isAdmin = await userService.isAdmin(userId.toString());
+
+    if (isAdmin) {
+      throw new Error(`User ${userId} is an admin, skipping block`);
+    }
+
+    const players = await this.gameSessionManager.getAllLobbyPlayers(botId);
+
+    const isInGame = players?.some((player) => player.userId === userId);
+
+    if (!isInGame) {
+      throw new Error(`User ${userId} is not in the game, skipping block`);
+    }
+  }
+
+  /**
    * Add a user to the block queue (with admin check)
    */
-  public async blockUser(
-    userId: number,
-    cookie: string,
-    botId: string,
-    context?: { robloxUsername?: string },
-  ): Promise<boolean> {
+  public async blockUser(userId: number, botId: string) {
     try {
-      // Check if user is an admin before blocking
-      const isAdmin = await userService.isAdmin(userId.toString());
+      await this.checkBlockPreconditions(userId, botId);
 
-      if (isAdmin) {
-        console.log(`[RobloxBlockQueue] Skipping block for admin user`, {
-          userId,
-          robloxUsername: context?.robloxUsername,
-        });
-        return false; // Indicate that blocking was skipped
-      }
-
-      const blockRequest: BlockRequest = {
+      const cookieInfo = await serviceFactory.getService("cookieManager").getValidCookie(botId);
+      const blockRequest = {
         userId,
-        cookie,
+        cookie: cookieInfo.cookie,
         botId,
         timestamp: Date.now(),
       };
 
       this.blockQueue.push(blockRequest);
       this.blockedUsers.set(userId, { timestamp: Date.now(), botId });
-
-      console.log(
-        `[RobloxBlockQueue] Added user ${userId} to block queue. Queue length: ${this.blockQueue.length}`,
-      );
-      return true; // Indicate that blocking was queued
     } catch (error) {
-      console.error(
-        `[RobloxBlockQueue] Error checking admin status or adding to block queue:`,
-        error,
-      );
-      return false;
+      // because we know the reasons admin or not ingame, or no cookie (no surprises)
+      return;
     }
   }
 
   /**
    * Add a user to the unblock queue
    */
-  public async unblockUser(userId: number, cookie: string, botId: string): Promise<void> {
-    const unblockRequest: UnblockRequest = {
-      userId,
-      cookie,
-      botId,
-      timestamp: Date.now(),
-    };
+  public async unblockUser(userId: number, botId: string) {
+    try {
+      const cookieInfo = await serviceFactory.getService("cookieManager").getValidCookie(botId);
 
-    this.unblockQueue.push(unblockRequest);
-    this.blockedUsers.delete(userId);
+      const unblockRequest = {
+        userId,
+        cookie: cookieInfo.cookie,
+        botId,
+        timestamp: Date.now(),
+      };
 
-    console.log(
-      `[RobloxBlockQueue] Added user ${userId} to unblock queue. Queue length: ${this.unblockQueue.length}`,
-    );
+      this.unblockQueue.push(unblockRequest);
+      this.blockedUsers.delete(userId);
+
+      console.log(
+        `[RobloxBlockQueue] Added user ${userId} to unblock queue. Queue length: ${this.unblockQueue.length}`,
+      );
+    } catch (error) {
+      throw error;
+    }
   }
 
   /**

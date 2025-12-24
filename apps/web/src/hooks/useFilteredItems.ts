@@ -80,18 +80,18 @@ export function useFilteredItems(
         // Apply price filter if active
         if (hasPriceFilter) {
           // Build Decimal representations
-          const minD = new Decimal(price?.min ?? 0);
-          const maxD = new Decimal(price?.max ?? 0);
+          const minD = new Decimal(price?.min ?? 1);
+          const maxD = new Decimal(price?.max ?? 1);
 
           // Resolve item price from the chosen field
-          let itemPriceD = new Decimal(0);
+          let itemPriceD = new Decimal(1);
           if (item.currentPrices) {
             const raw = item.currentPrices[priceField];
             // Decimal can take number or string directly; fall back to 0 if falsy
             try {
-              itemPriceD = new Decimal(raw ?? 0);
+              itemPriceD = new Decimal(raw ?? 1);
             } catch {
-              itemPriceD = new Decimal(0);
+              itemPriceD = new Decimal(1);
             }
           }
 

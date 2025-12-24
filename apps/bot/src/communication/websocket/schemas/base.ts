@@ -4,6 +4,7 @@ import { ItemsMapSchema } from "../../../schemas/shared/common.schema.js";
 // Base message schema that all messages must have
 export const BaseMessageSchema = z.object({
   type: z.string(),
+  botId: z.string(),
   messageId: z.string().optional(),
   timestamp: z.number().optional(),
 });

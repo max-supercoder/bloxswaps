@@ -102,7 +102,8 @@ export type BotAction =
   | "get_user_inventory"
   | "get_user_game_data"
   | "get_all_players"
-  | "update_item_details";
+  | "update_item_details"
+  | "get_all_players";
 
 export interface TradeState {
   tradeId: number; // this no longer refers to the trade id, but the bot trade id
@@ -131,6 +132,15 @@ export interface BotActionRequest extends BaseMessage {
   data?: MessageData;
 }
 
+type Player = {
+  displayName: string;
+  username: string;
+  userId: number;
+  isLoaded: boolean;
+  Level?: number;
+  Prestige?: number;
+};
+
 type PreciseBotActionPayloads = {
   cancel_trade: {
     executionTime: number;
@@ -155,7 +165,7 @@ type PreciseBotActionPayloads = {
     playerName: string;
   };
   get_all_players: {
-    players: unknown[];
+    players: Player[];
   };
   update_item_details: {
     itemCount: number;

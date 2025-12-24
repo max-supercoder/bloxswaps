@@ -166,11 +166,11 @@ export class HttpService {
             method: "GET",
           });
 
-          response.data?.forEach(({ targetId, imageUrl }) => {
+          for (const { targetId, imageUrl } of response.data) {
             if (imageUrl) {
               thumbnailMap.set(targetId, imageUrl);
             }
-          });
+          }
         } catch (batchError) {
           console.error(
             `Error fetching asset thumbnail batch ${i}-${i + SOCIALS_CONFIG.concurrency.thumbnailBatchSize}:`,

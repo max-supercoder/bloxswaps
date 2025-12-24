@@ -1,16 +1,24 @@
 "use client";
 
+import { InventoryRequestBotResponseDto } from "@bloxswaps/dto";
+import { BotResponseDto } from "@bloxswaps/dto/dist/dtos/bot/bot-response.dto";
+import { Button, Card, CardBody, CardHeader, addToast } from "@heroui/react";
 import { cn } from "@heroui/theme";
+import { ArrowSquareOutIcon, WarningOctagonIcon } from "@phosphor-icons/react";
 import { InventoryItem } from "@web/src/@types/api.responses";
-import { useDeviceType } from "@web/src/hooks/useDeviceType";
+import { useDeviceType, useIsMobile } from "@web/src/hooks/useDeviceType";
+import { useMakeInventoryRequest } from "@web/src/hooks/useInventory";
+import { useInventoryRequestPolling } from "@web/src/hooks/useInventoryRequestPolling";
 import { InventoryViewMode } from "@web/src/hooks/useSendInventorySync";
 import { useInventoryStore } from "@web/src/stores/inventory";
+import { useProductFiltersStore } from "@web/src/stores/productFilters";
 import { useTradeStore } from "@web/src/stores/trade";
+import { isAxiosError } from "axios";
 import { Decimal } from "decimal.js";
-import { WarningOctagon as WarningOctagonIcon } from "@phosphor-icons/react";
 import { useTranslations } from "next-intl";
 import React, { memo, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { VirtuosoGrid } from "react-virtuoso";
+import MobileLogo from "../../layout/header/mobile/MobileLogo";
 import GridItemCard from "../cards/GridItemCard";
 import ResetFiltersButton from "../filters/ResetFiltersButton";
 import CustomScroller from "./CustomScroller";
@@ -28,6 +36,166 @@ const DESKTOP_OVERSCAN = 20;
 const MOBILE_OVERSCAN = 14;
 const TABLET_OVERSCAN = 16;
 
+function RequestUserInventoryStepper() {
+  const t = useTranslations();
+  const { inventoryRequest, setInventoryRequest } = useInventoryStore();
+  const { startPolling } = useInventoryRequestPolling();
+  const isMobile = useIsMobile();
+  const [botInfo, setBotInfo] = useState<BotResponseDto | null>(inventoryRequest?.bot ?? null);
+  const [pendingAction, setPendingAction] = useState<"none" | "join">("none");
+
+  useEffect(() => {
+    if (inventoryRequest?.bot) {
+      setBotInfo(inventoryRequest.bot);
+    }
+  }, [inventoryRequest]);
+
+  const buildJoinLink = useCallback(
+    (bot?: BotResponseDto | null) => {
+      if (!bot) return null;
+      if (isMobile) {
+        return `roblox://experiences/start?placeId=142823291&linkCode=${bot.linkCode}`;
+      }
+      return `https://www.roblox.com/games/142823291/Murder-Mystery-2?privateServerLinkCode=${bot.linkCode}#!/game-instances`;
+    },
+    [isMobile],
+  );
+
+  const buildProfileLink = useCallback(
+    (bot?: BotResponseDto | null) => {
+      if (!bot) return null;
+      if (isMobile) {
+        return `roblox://navigation/profile_card?userId=${bot.id}`;
+      }
+      return `https://www.roblox.com/users/${bot.id}/profile`;
+    },
+    [isMobile],
+  );
+
+  const openLink = useCallback((link: string | null) => {
+    if (link) {
+      window.open(link, "_blank");
+    }
+  }, []);
+
+  const handleSuccess = useCallback(
+    (data: InventoryRequestBotResponseDto) => {
+      setInventoryRequest(data);
+      setBotInfo(data.bot);
+      startPolling();
+
+      if (pendingAction === "join") {
+        openLink(buildJoinLink(data.bot));
+      }
+      setPendingAction("none");
+    },
+    [buildJoinLink, openLink, pendingAction, setInventoryRequest, startPolling],
+  );
+
+  const handleError = useCallback((error: Error) => {
+    addToast({
+      title: "Failed to make inventory request",
+      description: isAxiosError(error) ? error.response?.data.message : error.message,
+      color: "danger",
+    });
+    setPendingAction("none");
+  }, []);
+
+  const { mutate: makeInventoryRequest, isLoading } = useMakeInventoryRequest(
+    handleSuccess,
+    handleError,
+  );
+
+  const joinLink = useMemo(() => buildJoinLink(botInfo), [botInfo, buildJoinLink]);
+  const profileLink = useMemo(() => buildProfileLink(botInfo), [botInfo, buildProfileLink]);
+
+  const handleJoinClick = useCallback(() => {
+    if (joinLink) {
+      openLink(joinLink);
+      return;
+    }
+    setPendingAction("join");
+    makeInventoryRequest();
+  }, [joinLink, makeInventoryRequest, openLink]);
+
+  return (
+    <div className="h-full w-full flex items-center justify-center px-4 pb-20 lg:p-4">
+      <Card className="w-full h-full max-w-5xl border border-white/10 bg-linear-to-br from-[#0c1224] via-[#0a0f1c] to-[#05080f] shadow-[0_20px_90px_rgba(0,0,0,0.45)]">
+        <CardHeader className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex items-center justify-start gap-3 w-full">
+            <div className="flex h-11 w-11 items-center justify-center rounded-2xl border border-roblox/40 bg-roblox/15 text-roblox">
+              <MobileLogo showSiteName={false} />
+            </div>
+            <div className="space-y-1">
+              <h3 className="text-medium lg:text-xl font-semibold text-white">
+                {t("PAGES.TRADE.INVENTORY_REQUEST.TITLE")}
+              </h3>
+            </div>
+          </div>
+        </CardHeader>
+
+        <CardBody className="w-full h-full px-4">
+          <div className="flex flex-col gap-4 h-full w-full">
+            <div className="flex flex-col w-full h-full items-center gap-3 space-y-4">
+              <div className="flex items-center gap-3">
+                {/* <Avatar
+                  className="h-12 w-12 ring-2 ring-roblox ring-offset-2 ring-offset-[#0b0f1c]"
+                  src={botInfo?.image || undefined}
+                /> */}
+                <div className="flex-1 space-y-2">
+                  {/* <p className="text-white font-semibold">{botInfo?.name ?? "BloxSwaps Bot"}</p> */}
+                  {/* <p className="text-xs font-semibold uppercase tracking-[0.16em] text-white/60">
+                    {t("PAGES.TRADE.INVENTORY_REQUEST.TITLE")}
+                  </p> */}
+
+                  <p className="text-xs text-white/60">
+                    {t("PAGES.TRADE.INVENTORY_REQUEST.STEP_2.BODY")}
+                  </p>
+                  <p className="text-xs text-white/60">
+                    {t("PAGES.TRADE.INVENTORY_REQUEST.STEP_1.TRADING_BOT_DESCRIPTION")}
+                  </p>
+                </div>
+              </div>
+
+              <div className="w-full h-full grow">
+                <iframe
+                  src={process.env.NEXT_PUBLIC_TUTORIAL_VIDEO_URL}
+                  title="Trading bot tutorial"
+                  className="w-full h-full"
+                  allowFullScreen
+                />
+              </div>
+
+              <div className="flex self-center lg:self-end gap-2 w-full max-w-xs">
+                <Button
+                  isDisabled={!profileLink}
+                  variant="bordered"
+                  fullWidth
+                  className="border-white/20 bg-white/5 text-white min-w-fit"
+                  startContent={<ArrowSquareOutIcon size={16} className="shrink-0" />}
+                  onPress={() => openLink(profileLink)}
+                >
+                  {t("LOGIN_MODAL.OPEN_ROBLOX_PROFILE")}
+                </Button>
+                <Button
+                  className="bg-btn-grad border border-roblox/70 text-white shadow-[0_12px_45px_rgba(215,3,8,0.35)]"
+                  fullWidth
+                  isLoading={isLoading && pendingAction === "join"}
+                  onPress={handleJoinClick}
+                >
+                  {joinLink
+                    ? t("PAGES.TRADE.COMMON.JOIN_LOBBY")
+                    : t("PAGES.TRADE.INVENTORY_REQUEST.STEP_1.TRADING_BOT_LINK")}
+                </Button>
+              </div>
+            </div>
+          </div>
+        </CardBody>
+      </Card>
+    </div>
+  );
+}
+
 /**
  * Trade Grid
  * @param data - The data to display in the grid
@@ -44,8 +212,9 @@ function TradeGrid(props: TradeGridProps): React.ReactNode {
     customFirstItem,
     usedKey = "",
   } = props;
-  const { activeTrade } = useTradeStore();
-  const { sendTradeActiveTab } = useInventoryStore();
+  const activeTrade = useTradeStore((state) => state.activeTrade);
+  const sendTradeActiveTab = useInventoryStore((state) => state.sendTradeActiveTab);
+  const isFiltered = useProductFiltersStore((state) => state.isFiltered);
   const deviceType = useDeviceType();
   const t = useTranslations();
   const isLocked = !!activeTrade; // Lock the grid if there's an active trade
@@ -132,12 +301,12 @@ function TradeGrid(props: TradeGridProps): React.ReactNode {
 
     window.addEventListener("resize", handleResize);
     return () => window.removeEventListener("resize", handleResize);
-  }, [calculateColumnCount, gridConfig]);
+  }, [calculateColumnCount]);
 
   // Also calculate on mount and when data changes
-  useEffect(() => {
-    calculateColumnCount();
-  }, [calculateColumnCount, data.length]);
+  // useEffect(() => {
+  //   calculateColumnCount();
+  // }, [calculateColumnCount, data.length]);
 
   // Memoize the renderItem function to prevent re-renders
   const renderItem = useCallback(
@@ -248,9 +417,16 @@ function TradeGrid(props: TradeGridProps): React.ReactNode {
     return "[grid-auto-rows:8rem]";
   }, []);
 
+  const isEmpty = data.length === 0;
+
+  const isEmptyWithFilters = isEmpty && isFiltered(isRight ? "APP" : "USER");
+
+  const isEmptyUserInventory = !isRight && sendTradeActiveTab === InventoryViewMode.USER && isEmpty;
+
   return (
     <div key={`trade-grid-${usedKey.length > 0 ? usedKey : "default"}`} className="relative h-full">
-      {data.length === 0 && (
+      {isEmptyUserInventory && <RequestUserInventoryStepper />}
+      {isEmptyWithFilters && (
         <div className="h-full w-full flex flex-col items-center justify-center bg-dark-blue-two/30 rounded-md">
           <div className="p-6 text-center flex flex-col items-center justify-center">
             <WarningOctagonIcon className="h-10 w-10 text-yellow-500 mb-2" />

@@ -1,3 +1,4 @@
+import { TradeRole } from "@bloxswaps/database";
 import type { Icon } from "@phosphor-icons/react";
 import { SortAscendingIcon, SortDescendingIcon, SquaresFourIcon } from "@phosphor-icons/react";
 import { InventoryItem } from "@web/src/@types/api.responses";
@@ -98,12 +99,12 @@ export const SORT_OPTIONS = createSortOptions();
 export const DEFAULT_SORT_OPTION: SortOption = SORT_OPTIONS.at(0) as SortOption;
 
 const DEFAULT_FILTER: Omit<Filter, "price" | "displayedSearchQuery"> & {
-  price: { min: number };
+  price: { min: number; max: number };
   displayedSearchQuery: string;
 } = {
   rarity: [],
   type: [],
-  price: { min: 0 },
+  price: { min: 1, max: 100 },
   searchQuery: "",
   sortBy: DEFAULT_SORT_OPTION,
   displayedSearchQuery: "",
@@ -116,55 +117,64 @@ interface ProductFiltersState {
   };
   sendHighestPrice: number;
   receiveHighestPrice: number;
+  sendLowestPrice: number;
+  receiveLowestPrice: number;
 }
 
 interface ProductFiltersActions {
+  isFiltered: (side: TradeRole) => boolean;
   setFilters: (filters: { send: Filter; receive: Filter }) => void;
-  resetFilters: () => void;
+  resetFilters: (side?: TradeRole) => void;
   setSendHighestPrice: (price: number) => void;
   setReceiveHighestPrice: (price: number) => void;
+  setSendLowestPrice: (price: number) => void;
+  setReceiveLowestPrice: (price: number) => void;
 }
 
-const clampMin = (min: number, max: number) => (min > max ? 0 : min);
+const clampMin = (min: number, max: number) => (min > max ? 1 : min);
 
 export const useProductFiltersStore = create<ProductFiltersState & ProductFiltersActions>(
-  (set) => ({
+  (set, get) => ({
+    sendHighestPrice: 100,
+    receiveHighestPrice: 100,
+    sendLowestPrice: 1,
+    receiveLowestPrice: 1,
     filters: {
       send: {
         ...DEFAULT_FILTER,
-        price: { ...DEFAULT_FILTER.price, max: 100 },
+        price: { ...DEFAULT_FILTER.price },
         displayedSearchQuery: "",
       },
       receive: {
         ...DEFAULT_FILTER,
-        price: { ...DEFAULT_FILTER.price, max: 100 },
+        price: { ...DEFAULT_FILTER.price },
         displayedSearchQuery: "",
       },
     },
-    sendHighestPrice: 100,
-    receiveHighestPrice: 100,
+
     setFilters: (filters) => set(() => ({ filters })),
-    resetFilters: () =>
-      set((state) => ({
-        filters: {
-          send: {
-            ...DEFAULT_FILTER,
-            price: {
-              min: 0,
-              max: state.sendHighestPrice,
-            },
-            displayedSearchQuery: "",
+    resetFilters: (side: TradeRole = "APP") =>
+      set((state) => {
+        const resetState = {
+          rarity: [],
+          type: [],
+          price: {
+            min: side === "APP" ? state.receiveLowestPrice : state.sendLowestPrice,
+            max: side === "APP" ? state.receiveHighestPrice : state.sendHighestPrice,
           },
-          receive: {
-            ...DEFAULT_FILTER,
-            price: {
-              min: 0,
-              max: state.receiveHighestPrice,
-            },
-            displayedSearchQuery: "",
+          searchQuery: "",
+          sortBy: DEFAULT_SORT_OPTION,
+          displayedSearchQuery: "",
+        };
+
+        return {
+          ...state,
+          filters: {
+            send: side === "USER" ? resetState : state.filters.send,
+            receive: side === "APP" ? resetState : state.filters.receive,
           },
-        },
-      })),
+        };
+      }),
     setSendHighestPrice: (price) =>
       set((state) => ({
         sendHighestPrice: price,
@@ -195,5 +205,32 @@ export const useProductFiltersStore = create<ProductFiltersState & ProductFilter
           },
         },
       })),
+    setSendLowestPrice: (price) =>
+      set(() => ({
+        sendLowestPrice: price,
+      })),
+    setReceiveLowestPrice: (price) =>
+      set(() => ({
+        receiveLowestPrice: price,
+      })),
+    isFiltered: (side: TradeRole) => {
+      const currentState = get();
+      const resetState = {
+        rarity: [],
+        type: [],
+        price: {
+          min: side === "APP" ? currentState.receiveLowestPrice : currentState.sendLowestPrice,
+          max: side === "APP" ? currentState.receiveHighestPrice : currentState.sendHighestPrice,
+        },
+        searchQuery: "",
+        sortBy: DEFAULT_SORT_OPTION,
+        displayedSearchQuery: "",
+      };
+
+      const filtersToCheck =
+        side === "APP" ? currentState.filters.receive : currentState.filters.send;
+
+      return JSON.stringify(filtersToCheck) !== JSON.stringify(resetState);
+    },
   }),
 );

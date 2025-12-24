@@ -117,7 +117,10 @@ export class TradeService {
   private checkStockLimit({ quantity, itemDetails }: TradeMapEntry) {
     if (quantity + itemDetails.totalQuantity > itemDetails.stockLimit) {
       throw new BadRequestException(
-        `Stock limit exceeded. A maximum of ${Math.max(0, itemDetails.stockLimit - itemDetails.totalQuantity)} ${itemDetails.displayName} (${itemDetails.type}) are currently being accepted in trades`
+        `Stock limit exceeded. A maximum of ${Math.max(
+          0,
+          itemDetails.stockLimit - itemDetails.totalQuantity
+        )} ${itemDetails.displayName} (${itemDetails.type}) are currently being accepted in trades`
       );
     }
   }
@@ -368,14 +371,15 @@ export class TradeService {
 
     const { giveItemsValue, receiveItemsValue, netTradeValue } = this.composeTradeValues(tradeMap);
 
-    // Check inventory import requirement if needed
-    await this.checkInventoryImportQualification(receiveItemsValue, userId);
+    await this.ensureUserInventoryCoversGiveItems(tradeMap.giveItems, receiveItemsValue, userId);
 
     // Ensure the user has sufficient site balance after trade
     const siteBalance = await this.userService.getUserSiteBalance(userId);
     if (siteBalance.plus(netTradeValue).lessThan(0))
       throw new BadRequestException(
-        `Insufficient site balance to complete trade. You need ${siteBalance.plus(netTradeValue).absoluteValue()} more balance`
+        `Insufficient site balance to complete trade. You need ${siteBalance
+          .plus(netTradeValue)
+          .absoluteValue()} more balance`
       );
 
     const trade = await this.trade(tradeMap, userId, giveItemsValue, receiveItemsValue);
@@ -629,14 +633,43 @@ export class TradeService {
     return trade;
   }
 
-  /**
-   * Require the user to import their inventory first in order to create a trade if it is greater than or equal to a given value.
-   */
-  private async checkInventoryImportQualification(receiveItemsValue: Decimal, userId: User['id']) {
-    if (
-      receiveItemsValue.greaterThanOrEqualTo(Decimal(INVENTORY_VERIFY_THRESHOLD)) &&
-      !(await this.userService.userHasImportedInventory(userId))
-    )
+  private async ensureUserInventoryCoversGiveItems(
+    giveItems: TradeMapEntry[],
+    receiveItemsValue: Decimal,
+    userId: User['id']
+  ) {
+    // Only enforce when the trade value meets the threshold
+    if (!receiveItemsValue.greaterThanOrEqualTo(Decimal(INVENTORY_VERIFY_THRESHOLD))) return;
+
+    if (!(await this.userService.userHasImportedInventory(userId)))
       throw new BadRequestException('Import your inventory first to continue with this trade');
+
+    // Aggregate required quantities per item
+    const required = new Map<string, { qty: number; details: PricedItemDetails }>();
+    for (const entry of giveItems) {
+      const current = required.get(entry.itemDetails.id)?.qty ?? 0;
+      required.set(entry.itemDetails.id, {
+        qty: current + entry.quantity,
+        details: entry.itemDetails,
+      });
+    }
+
+    // Fetch the user's imported inventory for those items
+    const userInventory = await this.prisma.userInventory.findMany({
+      where: { userId, itemDetailsId: { in: [...required.keys()] } },
+      select: { itemDetailsId: true, quantity: true },
+    });
+
+    const owned = new Map(userInventory.map((i) => [i.itemDetailsId, i.quantity]));
+
+    // Fail if any required quantity exceeds the imported inventory
+    for (const [itemDetailsId, { qty, details }] of required.entries()) {
+      const have = owned.get(itemDetailsId) ?? 0;
+      if (have < qty) {
+        throw new BadRequestException(
+          `Your imported inventory shows ${have} ${details.displayName} (${details.type}); this trade needs ${qty}.`
+        );
+      }
+    }
   }
 }

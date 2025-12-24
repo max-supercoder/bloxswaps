@@ -1,8 +1,5 @@
-import { inventoryService } from "../services/inventory.js";
-import { tradeService } from "../services/trade.js";
-import { userService } from "../services/user.js";
-import { gameSessionManager } from "./game-session-manager.js";
-import { EventContext, EventHandler } from "./handlers/base-handler.js";
+import { BotWebSocket } from "../../types/connection.types.js";
+import { BaseEventHandler } from "./handlers/base-handler.js";
 import { OnConnectHandler } from "./handlers/connection/index.js";
 import { UpdateItemDetailsHandler } from "./handlers/inventory/update-item-details.js";
 import { PlayerJoinedHandler, PlayerLeftHandler } from "./handlers/player/index.js";
@@ -20,7 +17,7 @@ import { EventType, WebSocketMessage } from "./schemas/index.js";
  * Clean, scalable event handling system with categorized handlers
  */
 export class EventManager {
-  private handlers = new Map<EventType, EventHandler>();
+  private handlers = new Map<EventType, BaseEventHandler>();
 
   constructor() {
     this.registerHandlers();
@@ -53,7 +50,7 @@ export class EventManager {
   /**
    * Register a single event handler
    */
-  private registerHandler(eventType: EventType, handler: EventHandler): void {
+  private registerHandler(eventType: EventType, handler: BaseEventHandler): void {
     this.handlers.set(eventType, handler);
   }
 
@@ -63,10 +60,7 @@ export class EventManager {
   async handleEvent(
     eventType: EventType,
     message: WebSocketMessage,
-    context: Omit<
-      EventContext,
-      "tradeService" | "inventoryService" | "userService" | "gameSessionManager"
-    >,
+    ws: BotWebSocket,
   ): Promise<boolean> {
     const handler = this.handlers.get(eventType);
 
@@ -76,18 +70,9 @@ export class EventManager {
     }
 
     try {
-      // Create full context with services
-      const fullContext: EventContext = {
-        ...context,
-        tradeService,
-        inventoryService,
-        userService,
-        gameSessionManager,
-      };
-
       // Validate message if handler supports it
       if (handler.validate) {
-        const isValid = await handler.validate(message, fullContext);
+        const isValid = await handler.validate(message);
         if (!isValid) {
           console.warn(`[EVENT_MANAGER] Validation failed for ${eventType}`);
           return false;
@@ -95,7 +80,7 @@ export class EventManager {
       }
 
       // Handle the event
-      await handler.handle(message, fullContext);
+      await handler.handle(message, ws);
 
       console.log(`[EVENT_MANAGER] Successfully handled ${eventType} event`);
       return true;
@@ -122,7 +107,7 @@ export class EventManager {
   /**
    * Get handler for a specific event type
    */
-  getHandler(eventType: EventType): EventHandler | undefined {
+  getHandler(eventType: EventType): BaseEventHandler | undefined {
     return this.handlers.get(eventType);
   }
 }

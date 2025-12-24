@@ -2,10 +2,10 @@ import {
   ROBLOX_USER_ID_LOOKUP_ENDPOINT,
   ROBLOX_USERNAME_LOOKUP_ENDPOINT,
 } from '@api/src/constants/endpoints.constants';
+import { User } from '@bloxswaps/database';
+import { Decimal } from '@bloxswaps/database/generated/client/runtime/library';
 import { BadRequestException, Injectable, InternalServerErrorException } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
-import { Decimal } from '@bloxswaps/database/generated/client/runtime/library';
-import { User } from '@bloxswaps/database';
 
 @Injectable()
 export class UserService {

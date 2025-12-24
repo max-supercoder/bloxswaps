@@ -1,31 +1,31 @@
 import { UpdateItemDetailsMessage } from "../../schemas/index.js";
-import { BaseEventHandler, EventContext } from "../base-handler.js";
+import { BaseEventHandler } from "../base-handler.js";
 
 export class UpdateItemDetailsHandler extends BaseEventHandler<UpdateItemDetailsMessage> {
   readonly eventName = "update_item_details";
 
-  async handle(message: UpdateItemDetailsMessage, context: EventContext): Promise<void> {
+  async handle(message: UpdateItemDetailsMessage): Promise<void> {
     try {
       const itemCount = Object.keys(message.items || {}).length;
 
       if (itemCount === 0) {
-        this.log("warn", "Received empty item details payload", { botId: context.botId });
+        this.log("warn", "Received empty item details payload", { botId: message.botId });
         return;
       }
 
       this.log("info", "Processing item details update", {
-        botId: context.botId,
+        botId: message.botId,
         itemCount,
       });
 
       // Forward to inventory service: expects Record<inGameName, ItemDetails>
-      await context.inventoryService.storeItemDetails({
+      await this.inventoryService.storeItemDetails({
         items: message.items,
       });
 
       this.log("info", "Item details update processed successfully", { itemCount });
     } catch (error) {
-      await this.handleError(error, context);
+      this.log("error", "Error processing item details update", { error });
     }
   }
 

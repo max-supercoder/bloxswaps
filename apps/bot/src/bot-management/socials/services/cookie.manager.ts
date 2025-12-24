@@ -108,7 +108,7 @@ export class CookieManager {
    * @param lobbyOwnerId Owner ID
    * @returns Valid cookie information or null if none available
    */
-  async getValidCookie(lobbyOwnerId: string): Promise<CookieInfo | null> {
+  async getValidCookie(lobbyOwnerId: string) {
     // Check cache first
     const cached = this.validCookieCache.get(lobbyOwnerId);
     if (cached) {
@@ -130,11 +130,9 @@ export class CookieManager {
         return firstValid;
       }
 
-      console.error(`No valid cookies found for ${lobbyOwnerId}`);
-      return null;
+      throw new Error(`No cookies found for owner ${lobbyOwnerId}`);
     } catch (error) {
-      console.error(`Error getting valid cookie for ${lobbyOwnerId}:`, error);
-      return null;
+      throw error;
     }
   }
 
@@ -152,7 +150,6 @@ export class CookieManager {
   ): Promise<T | null> {
     for (let attempt = 0; attempt < maxAttempts; attempt++) {
       const cookie = await this.getValidCookie(botId);
-      if (!cookie) return null;
 
       try {
         return await operation(cookie);

@@ -66,7 +66,7 @@ export class RobloxUnblockTask extends BaseTask<RobloxUnblockTaskContext, Roblox
       }
 
       // Add user to unblock queue
-      await robloxBlockQueueService.unblockUser(userId, cookie.cookie, botId);
+      await robloxBlockQueueService.unblockUser(userId, botId);
 
       console.log(
         `[RobloxUnblockTask] Successfully queued unblock for user ${userId} from bot ${botId}`,

@@ -175,13 +175,13 @@ async function clearBlocklist(botId: string): Promise<void> {
 
     const batchResults = await Promise.all(batchPromises);
 
-    batchResults.forEach((result) => {
+    for (const result of batchResults) {
       if (result.success) {
         successCount++;
       } else {
         failureCount++;
       }
-    });
+    }
 
     if (i + BATCH_SIZE < blockedUserIds.length) {
       await new Promise((resolve) => setTimeout(resolve, 500));
@@ -306,7 +306,7 @@ async function sendFriendRequest(botId: string, targetUserId: string): Promise<b
  * @param assetIds Array of Asset IDs to get thumbnails for
  * @returns Array of Thumbnail URLs in the same order as input assetIds
  */
-async function getAssetThumbnails(assetIds: number[]): Promise<string[]> {
+async function getAssetThumbnails(assetIds: number[]) {
   return await getServices().thumbnailService.getAssetThumbnails(assetIds);
 }
 
@@ -391,5 +391,6 @@ export {
   // Core functionality
   initializeSocials,
   // Game operations
-  sendFriendRequest,
+  sendFriendRequest
 };
+
