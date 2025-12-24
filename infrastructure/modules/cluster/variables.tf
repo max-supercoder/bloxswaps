@@ -8,3 +8,9 @@ variable "region" {
   type        = string
   default     = "us-east-2"
 }
+
+variable "vpc_id" {
+  description = "The VPC ID that the cluster is contained within"
+  type        = string
+}
+
