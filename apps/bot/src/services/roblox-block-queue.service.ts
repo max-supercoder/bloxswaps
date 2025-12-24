@@ -197,11 +197,10 @@ export class RobloxBlockQueueService {
       }
 
       try {
+        const isBlocked = await noblox.isBlocked(request.userId, "apis.roblox.com", {
+          session: request.cookie,
+        });
         if (type === "block") {
-          const isBlocked = await noblox.isBlocked(request.userId, "apis.roblox.com", {
-            session: request.cookie,
-          });
-
           if (!isBlocked)
             await noblox.block(request.userId, "apis.roblox.com", {
               session: request.cookie,
@@ -211,11 +210,6 @@ export class RobloxBlockQueueService {
             `[RobloxBlockQueue] Successfully blocked user ${request.userId} (${this.blockRequestCount}/${rateLimit})`,
           );
         } else {
-          // Check if user is actually blocked before attempting to unblock
-          const isBlocked = await noblox.isBlocked(request.userId, "apis.roblox.com", {
-            session: request.cookie,
-          });
-
           if (isBlocked) {
             await noblox.unblock(request.userId, "apis.roblox.com", {
               session: request.cookie,
