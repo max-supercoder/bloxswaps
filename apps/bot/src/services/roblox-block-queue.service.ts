@@ -198,9 +198,14 @@ export class RobloxBlockQueueService {
 
       try {
         if (type === "block") {
-          await noblox.block(request.userId, "apis.roblox.com", {
+          const isBlocked = await noblox.isBlocked(request.userId, "apis.roblox.com", {
             session: request.cookie,
           });
+
+          if (!isBlocked)
+            await noblox.block(request.userId, "apis.roblox.com", {
+              session: request.cookie,
+            });
           this.blockRequestCount++;
           console.log(
             `[RobloxBlockQueue] Successfully blocked user ${request.userId} (${this.blockRequestCount}/${rateLimit})`,
