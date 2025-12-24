@@ -45,3 +45,13 @@ variable "ssh_key_name" {
   type        = string
   default     = "bloxswaps-staging-vpn-server-key-pair"
 }
+
+variable "proxy_username_base" {
+  description = "Proxy username base"
+  type        = string
+}
+
+variable "proxy_password" {
+  description = "Proxy username password"
+  type        = string
+}

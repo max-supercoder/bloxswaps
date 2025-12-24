@@ -6,7 +6,7 @@ resource "aws_security_group" "proxy" {
   vpc_id = var.vpc_id
 
   tags = {
-    Name = "bloxswaps-${var.environment}-api-fargate-sg"
+    Name = "bloxswaps-${var.environment}-proxy-fargate-sg"
   }
 }
 
@@ -19,13 +19,13 @@ resource "aws_vpc_security_group_ingress_rule" "proxy_from_api" {
   description                  = "Allow API to use proxy"
 }
 
-resource "aws_vpc_security_group_ingress_rule" "proxy_from_api" {
+resource "aws_vpc_security_group_ingress_rule" "proxy_from_vpn" {
   security_group_id            = aws_security_group.proxy.id
   referenced_security_group_id = var.vpn_sg_id
   from_port                    = var.port
   to_port                      = var.port
   ip_protocol                  = "tcp"
-  description                  = "Allow API to use proxy"
+  description                  = "Allow VPN to use proxy"
 }
 
 resource "aws_vpc_security_group_egress_rule" "internet" {
@@ -44,36 +44,52 @@ resource "aws_ecr_repository" "ecr" {
   }
 }
 
+resource "aws_service_discovery_service" "proxy" {
+  name = "proxy"
+
+  dns_config {
+    namespace_id = var.service_discovery_namespace_id
+
+    dns_records {
+      ttl  = 10
+      type = "A"
+    }
+
+    routing_policy = "MULTIVALUE"
+  }
+
+  health_check_config {
+    failure_threshold = 1
+  }
+}
+
+
 module "ecs" {
   source  = "terraform-aws-modules/ecs/aws//modules/service"
   version = "6.10.0"
 
-  name = "bloxswaps-${var.environment}-api-service"
+  name        = "bloxswaps-${var.environment}-proxy-service"
+  cluster_arn = var.cluster_arn
 
   cpu    = 512
   memory = 1024
 
   subnet_ids         = var.private_subnets
-  security_group_ids = [aws_security_group.api.id]
+  security_group_ids = [aws_security_group.proxy.id]
 
-
-  load_balancer = {
-    service = {
-      target_group_arn = module.alb.target_groups["api-tg"].arn
-      container_name   = "bloxswaps-${var.environment}-api-container"
-      container_port   = var.port
-    }
-  }
-
-  capacity_provider_strategy = [
-    {
+  capacity_provider_strategy = {
+    spot = {
       capacity_provider = "FARGATE_SPOT"
       weight            = 100
       base              = 0
     }
-  ]
+  }
 
   create_tasks_iam_role = true
+
+  service_registries = {
+    registry_arn = aws_service_discovery_service.proxy.arn
+  }
 
   container_definitions = {
     "bloxswaps-${var.environment}-proxy-container" = {

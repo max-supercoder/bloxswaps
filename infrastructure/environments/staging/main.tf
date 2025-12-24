@@ -30,6 +30,7 @@ module "cluster" {
   source = "../../modules/cluster"
 
   environment = var.environment
+  vpc_id      = module.network.vpc_id
 }
 
 module "api" {
@@ -47,4 +48,18 @@ module "api" {
   db_name       = module.database.db_name
   db_port       = module.database.db_port
   db_secret_arn = module.database.db_secret_arn
+}
+
+module "proxy" {
+  source = "../../modules/proxy"
+
+  environment                    = var.environment
+  vpc_id                         = module.network.vpc_id
+  cluster_arn                    = module.cluster.cluster_arn
+  private_subnets                = module.network.private_subnets
+  service_discovery_namespace_id = module.cluster.service_discovery_namespace_id
+  proxy_username_base            = var.proxy_username_base
+  proxy_password                 = var.proxy_password
+  api_sg_id                      = module.api.api_sg_id
+  vpn_sg_id                      = module.vpn.vpn_sg_id
 }

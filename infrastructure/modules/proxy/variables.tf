@@ -8,6 +8,11 @@ variable "vpc_id" {
   type        = string
 }
 
+variable "cluster_arn" {
+  description = "The ECS Cluster ARN"
+  type        = string
+}
+
 variable "api_sg_id" {
   description = "API security group ID"
   type        = string
@@ -21,6 +26,11 @@ variable "vpn_sg_id" {
 variable "private_subnets" {
   description = "The private subnets to place the DB in"
   type        = list(string)
+}
+
+variable "service_discovery_namespace_id" {
+  description = "Service discovery namespace ID"
+  type        = string
 }
 
 variable "container_image" {
