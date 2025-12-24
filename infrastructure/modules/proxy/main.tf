@@ -1,3 +1,7 @@
+resource "aws_secretsmanager_secret" "proxy_secret" {
+  name        = "bloxswaps/${var.environment}/proxy-secret"
+  description = "Bloxswaps ${var.environment} proxy secret env variable"
+}
 
 resource "aws_security_group" "proxy" {
   name        = "bloxswaps-${var.environment}-proxy-fargate-sg"
@@ -87,6 +91,21 @@ module "ecs" {
 
   create_tasks_iam_role = true
 
+  task_exec_iam_statements = [
+    {
+      effect  = "Allow"
+      actions = ["secretsmanager:GetSecretValue"]
+      resources = [
+        aws_secretsmanager_secret.proxy_secret.arn
+      ]
+    },
+    {
+      effect    = "Allow"
+      actions   = ["ecr:GetAuthorizationToken", "ecr:BatchCheckLayerAvailability", "ecr:GetDownloadUrlForLayer", "ecr:BatchGetImage"]
+      resources = ["*"]
+    }
+  ]
+
   service_registries = {
     registry_arn = aws_service_discovery_service.proxy.arn
   }
@@ -109,11 +128,20 @@ module "ecs" {
       environment = [
         { name = "PROXY_HOST", value = var.proxy_host },
         { name = "PROXY_PORT", value = tostring(var.proxy_port) },
-        { name = "PROXY_USERNAME_BASE", value = var.proxy_username_base },
-        { name = "PROXY_PASSWORD", value = var.proxy_password },
         { name = "PROXY_COUNTRY", value = var.proxy_country },
         { name = "PORT", value = tostring(var.port) },
         { name = "NODE_ENV", value = var.environment }
+      ]
+
+      secrets = [
+        {
+          name      = "PROXY_USERNAME_BASE"
+          valueFrom = "${aws_secretsmanager_secret.proxy_secret.arn}:usernameBase::"
+        },
+        {
+          name      = "PROXY_PASSWORD"
+          valueFrom = "${aws_secretsmanager_secret.proxy_secret.arn}:password::"
+        }
       ]
 
       cloudwatch_log_group_name              = "/ecs/bloxswaps-${var.environment}-proxy"

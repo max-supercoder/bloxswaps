@@ -58,16 +58,6 @@ variable "proxy_country" {
   default     = "eg"
 }
 
-variable "proxy_username_base" {
-  description = "Webshare username base"
-  type        = string
-}
-
-variable "proxy_password" {
-  description = "Webshare proxy password"
-  type        = string
-}
-
 variable "port" {
   description = "Port to run the service on"
   type        = number

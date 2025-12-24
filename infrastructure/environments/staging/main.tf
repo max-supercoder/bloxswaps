@@ -58,8 +58,6 @@ module "proxy" {
   cluster_arn                    = module.cluster.cluster_arn
   private_subnets                = module.network.private_subnets
   service_discovery_namespace_id = module.cluster.service_discovery_namespace_id
-  proxy_username_base            = var.proxy_username_base
-  proxy_password                 = var.proxy_password
   api_sg_id                      = module.api.api_sg_id
   vpn_sg_id                      = module.vpn.vpn_sg_id
 }
