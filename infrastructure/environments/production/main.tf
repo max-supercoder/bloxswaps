@@ -15,6 +15,7 @@ module "database" {
   vpc_id          = module.network.vpc_id
   vpn_sg_id       = module.vpn.vpn_sg_id
   api_sg_id       = module.api.api_sg_id
+  instance_class  = "db.t4g.small"
 }
 
 module "vpn" {
@@ -30,6 +31,7 @@ module "cluster" {
   source = "../../modules/cluster"
 
   environment = var.environment
+  vpc_id      = module.network.vpc_id
 }
 
 module "api" {
