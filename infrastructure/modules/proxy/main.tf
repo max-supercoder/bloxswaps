@@ -38,16 +38,6 @@ resource "aws_vpc_security_group_egress_rule" "internet" {
   ip_protocol       = "-1"
 }
 
-resource "aws_ecr_repository" "ecr" {
-  name                 = "bloxswaps/${var.environment}/proxy"
-  image_tag_mutability = "MUTABLE"
-  force_delete         = var.environment != "production"
-
-  image_scanning_configuration {
-    scan_on_push = true
-  }
-}
-
 resource "aws_service_discovery_service" "proxy" {
   name = "proxy"
 
@@ -80,6 +70,8 @@ module "ecs" {
 
   subnet_ids         = var.private_subnets
   security_group_ids = [aws_security_group.proxy.id]
+
+  ignore_task_definition_changes = true
 
   capacity_provider_strategy = {
     spot = {

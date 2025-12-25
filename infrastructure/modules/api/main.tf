@@ -162,16 +162,6 @@ module "alb" {
   }
 }
 
-resource "aws_ecr_repository" "ecr" {
-  name                 = "bloxswaps/${var.environment}/api"
-  image_tag_mutability = "MUTABLE"
-  force_delete         = var.environment != "production"
-
-  image_scanning_configuration {
-    scan_on_push = true
-  }
-}
-
 module "ecs_service" {
   source  = "terraform-aws-modules/ecs/aws//modules/service"
   version = "6.10.0"
@@ -184,6 +174,8 @@ module "ecs_service" {
 
   subnet_ids         = var.private_subnets
   security_group_ids = [aws_security_group.api.id]
+
+  ignore_task_definition_changes = true
 
 
   load_balancer = {
