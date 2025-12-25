@@ -5,10 +5,9 @@
   "main": "build/index.js",
   "scripts": {
     "test": "echo \"Error: no test specified\" && exit 1",
-    "clean": "rimraf build",
     "start": "node build/index.js",
-    "build": "npm run clean && tsc",
-    "watch": "npm run clean && tsc --watch"
+    "build": "tsc",
+    "watch": "tsc --watch"
   },
   "author": "",
   "license": "ISC",

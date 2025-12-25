@@ -1,10 +1,9 @@
 {
-  "$schema": "http://json.schemastore.org/tsconfig",
   "compilerOptions": {
-      "outDir": "./build",
+      "outDir": "./dist",
       "target": "ESNext",
       "module": "ESNext",
-      "typeRoots": ["./node_modules/@types", "./src/@types"],
+      "typeRoots": ["./node_modules/@types"],
       "strictPropertyInitialization": false,
       "sourceMap": true,
       "moduleResolution": "Node",
@@ -20,5 +19,4 @@
       "lib": ["ESNext"]
   },
   "include": ["src/**/*.ts"],
-  "exclude": ["node_modules"]
 }
