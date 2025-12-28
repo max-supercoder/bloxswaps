@@ -35,10 +35,13 @@ export class OnConnectHandler extends BaseEventHandler<OnConnectMessage> {
         const robloxUserId = player.userId;
 
         if (robloxBlockQueueService.hasDelayedBlock(robloxUserId)) continue;
-        const { recentRequestId } =
-          await this.inventoryService.recentInventoryRequest(robloxUsername);
 
-        const userTrade = await this.tradeService.getUserTrade(robloxUsername);
+        const [userTrade, recentRequestId] = await Promise.all([
+          this.tradeService.getUserTrade(robloxUsername),
+          this.inventoryService
+            .recentInventoryRequest(robloxUsername)
+            .then((r) => r.recentRequestId),
+        ]);
 
         if (!userTrade && !recentRequestId) {
           await robloxBlockQueueService.blockUser(robloxUserId, botId);
@@ -46,7 +49,7 @@ export class OnConnectHandler extends BaseEventHandler<OnConnectMessage> {
         }
 
         if (recentRequestId) {
-          await this.fetchAndUpdateUserInventory(botId, robloxUsername);
+          this.fetchAndUpdateUserInventory(botId, robloxUsername);
         }
 
         if (userTrade) playersToSendTradeRequestsTo.push(player);
@@ -56,14 +59,12 @@ export class OnConnectHandler extends BaseEventHandler<OnConnectMessage> {
         new Set(playersToSendTradeRequestsTo.map((player) => player.username)),
       );
 
-      if (botState?.currentTrade) return;
-
       for (const username of uniqueUsernames) {
         try {
+          const botState = this.gameSessionManager.getBotState(botId);
+          if (botState?.currentTrade) break;
           await this.gameSessionManager.sendTradeRequest(botId, username);
           await new Promise((resolve) => setTimeout(resolve, 4000)); // give them a 4 second window to accecpt trade
-          const newBotState = this.gameSessionManager.getBotState(botId);
-          return; //return when there's a state meaning that there's trade started
         } catch (error) {
           this.log("warn", `Failed to send trade request`, { botId, username, error });
         }

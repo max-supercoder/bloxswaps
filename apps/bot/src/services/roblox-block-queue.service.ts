@@ -54,13 +54,11 @@ export class RobloxBlockQueueService {
   }
 
   public addDelayedBlock(robloxUserId: number, botId: Bot["id"]) {
-    const timeout = this.#delayedBlocks[robloxUserId];
-    if (timeout) {
-      clearTimeout(timeout);
-      this.#delayedBlocks[robloxUserId] = setTimeout(() => {
-        this.blockUser(robloxUserId, botId);
-      }, SECONDS_BEFORE_BLOCK_USER_IS_CONSIDERED * 1000);
-    }
+    this.clearDelayedBlock(robloxUserId);
+    this.#delayedBlocks[robloxUserId] = setTimeout(() => {
+      this.blockUser(robloxUserId, botId);
+      delete this.#delayedBlocks[robloxUserId];
+    }, SECONDS_BEFORE_BLOCK_USER_IS_CONSIDERED * 1000);
   }
 
   public hasDelayedBlock(robloxUserId: number) {
