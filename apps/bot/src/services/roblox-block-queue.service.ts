@@ -224,13 +224,6 @@ export class RobloxBlockQueueService {
         }
       } catch (error) {
         console.error(`[RobloxBlockQueue] Failed to ${type} user ${request.userId}:`, error);
-        // Re-add to queue for retry (with exponential backoff)
-        if (queue.length < 100) {
-          // Prevent infinite queue growth
-          setTimeout(() => {
-            queue.unshift(request);
-          }, 5000);
-        }
       }
     } finally {
       // Clear processing flag
