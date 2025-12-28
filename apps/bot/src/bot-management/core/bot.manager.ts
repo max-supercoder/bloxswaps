@@ -1,3 +1,4 @@
+import { BOT_CONNECTION_TIMEOUT_DURATION } from "../../constants/bot.constants.js";
 import { validateBotConnection } from "../../schemas/bot/bot.schema.js";
 import { BotWebSocket } from "../../types/connection.types.js";
 
@@ -237,7 +238,6 @@ export class BotManager {
         );
 
         // Wait for WebSocket connection (reasonable timeout, e.g., 30 seconds)
-        const connectionTimeout = 30000;
         const connectionPromise = new Promise<boolean>((resolve) => {
           const checkInterval = setInterval(() => {
             const hasBot = this.activeBots.has(botId);
@@ -253,10 +253,10 @@ export class BotManager {
         const timeoutPromise = new Promise<boolean>((resolve) => {
           timeoutId = setTimeout(() => {
             console.log(
-              `[RECONNECT] Bot ${botId} WebSocket connection timeout after ${connectionTimeout}ms`,
+              `[RECONNECT] Bot ${botId} WebSocket connection timeout after ${BOT_CONNECTION_TIMEOUT_DURATION}ms`,
             );
             resolve(false);
-          }, connectionTimeout);
+          }, BOT_CONNECTION_TIMEOUT_DURATION);
         });
 
         const connected = await Promise.race([connectionPromise, timeoutPromise]);

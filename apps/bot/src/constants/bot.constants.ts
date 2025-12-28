@@ -2,6 +2,8 @@
  * Bot Management Constants
  */
 
+export const BOT_CONNECTION_TIMEOUT_DURATION = 60 * 1000;
+
 export const BOT_AUTO_INVENTORY_SYNC_INTERVAL = 60; // in minutes
 
 // Maximum retries for bot inventory sync
