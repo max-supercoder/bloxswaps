@@ -38,6 +38,8 @@ export class TradeStartedHandler extends BaseEventHandler<TradeStartedMessage> {
 
       if (!userTrade) {
         this.log("warn", `No active USER_TRADE found for user`, { userId, username });
+
+        // decline and clear if there's no user trade
         await Promise.all([
           this.gameSessionManager.declineTrade(botId),
           this.gameSessionManager.clearBotTrade(botId),
@@ -47,39 +49,6 @@ export class TradeStartedHandler extends BaseEventHandler<TradeStartedMessage> {
 
       // check if the bot trade is in progress
       const botTrade = userTrade.botTrades.find((bt) => bt.status === BotTradeStatus.IN_PROGRESS);
-
-      if (botTrade && botTrade.botId !== botId) {
-        this.log("error", `No active bot trade found for bot`, {
-          botId,
-          userId,
-          username,
-          botTrade,
-        });
-
-        const nextBot = await botManager.db.getBotById(botTrade.botId);
-
-        await Promise.all([
-          this.gameSessionManager.sendUserMessage(
-            botId,
-            MESSAGE_TYPES.CHAT_MESSAGE,
-            username,
-            `You should be trading with ${nextBot?.name} next, not ${bot.name}. Please trade with the next bot in the sequence.`,
-          ),
-          sendFriendRequest(botTrade.botId, userId).then(() =>
-            this.gameSessionManager
-              .sendUserMessage(
-                botId,
-                MESSAGE_TYPES.CHAT_MESSAGE,
-                username,
-                `${nextBot?.name} tried sending you a connection request`,
-              )
-              .catch((e) => console.error(e)),
-          ),
-          this.gameSessionManager.declineTrade(botId),
-          this.gameSessionManager.clearBotTrade(botId),
-        ]);
-        return;
-      }
 
       if (!botTrade) {
         this.log("error", `No active BOT_TRADE found for bot`, {
@@ -113,19 +82,26 @@ export class TradeStartedHandler extends BaseEventHandler<TradeStartedMessage> {
         .find((bt) => bt.status === BotTradeStatus.IN_PROGRESS);
 
       if (nextPending && nextPending.botId !== botId) {
-        this.log("warn", `Next pending bot is not the current bot`, {
-          botId,
-          nextPendingBotId: nextPending.botId,
-        });
         const nextBot = await botManager.db.getBotById(nextPending.botId);
-        const nextBotName = nextBot?.name || "the next bot";
-        await this.gameSessionManager.sendUserMessage(
-          botId,
-          MESSAGE_TYPES.GENERAL_MESSAGE,
-          nextBotName,
-          "is next. Please trade with this bot first.",
-        );
+
         await Promise.all([
+          this.gameSessionManager.sendUserMessage(
+            botId,
+            MESSAGE_TYPES.CHAT_MESSAGE,
+            username,
+            `You should be trading with ${nextBot?.name} next, not ${bot.name}. Please trade with the next bot in the sequence.`,
+          ),
+          sendFriendRequest(botTrade.botId, userId).then(() =>
+            this.gameSessionManager
+              .sendUserMessage(
+                botId,
+                MESSAGE_TYPES.CHAT_MESSAGE,
+                username,
+                `${nextBot?.name} tried sending you a connection request`,
+              )
+              .catch((e) => console.error(e)),
+          ),
+          // decline and clear if  they DO HAVE A TRADE but it's the wrong bot
           this.gameSessionManager.declineTrade(botId),
           this.gameSessionManager.clearBotTrade(botId),
         ]);
@@ -276,6 +252,7 @@ export class TradeStartedHandler extends BaseEventHandler<TradeStartedMessage> {
         missingItemsText,
       ),
       this.tradeService.cancelEntireTrade(userTrade.id, "User missing required items"),
+      // decline if they're missing the items they are supposed to give
       this.gameSessionManager.declineTrade(botId),
       this.gameSessionManager.clearBotTrade(botId),
       this.fetchAndUpdateUserInventory(botId, userTrade.user.robloxUsername),
@@ -305,6 +282,7 @@ export class TradeStartedHandler extends BaseEventHandler<TradeStartedMessage> {
         userTrade.user.robloxUsername,
         `Sorry, I'm missing the following items: ${missingItemsText}`,
       ),
+      // decline if the bot is missing items
       this.tradeService.cancelEntireTrade(userTrade.id, "Bot missing required items"),
       this.gameSessionManager.declineTrade(bot.id),
       this.gameSessionManager.clearBotTrade(bot.id),
