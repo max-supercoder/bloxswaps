@@ -1,11 +1,4 @@
-import {
-  BotTrade,
-  BotTradeStatus,
-  ItemDetails,
-  ItemRarity,
-  Prisma,
-  prisma,
-} from "@bloxswaps/database";
+import { BotTrade, ItemDetails, ItemRarity, Prisma, prisma } from "@bloxswaps/database";
 import { z } from "zod";
 import { getAssetThumbnails } from "../../bot-management/socials/index.js";
 import { BotInventorySchema, ItemDetailsSchema, ItemsMapSchema } from "../../schemas/index.js";
@@ -744,8 +737,9 @@ export const inventoryService = {
   },
   releaseReservedItems: async (tx: Prisma.TransactionClient, botTradeId: BotTrade["id"]) => {
     try {
-      const botTrade = await tx.botTrade.findUnique({
-        where: { id: botTradeId, status: BotTradeStatus.IN_PROGRESS },
+      // use the prisma client for the read operation
+      const botTrade = await prisma.botTrade.findUnique({
+        where: { id: botTradeId },
         select: {
           items: { select: { itemDetailsId: true, quantity: true, tradeRole: true } },
         },
