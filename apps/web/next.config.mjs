@@ -29,7 +29,6 @@ const composedConfig = withPlugins(
     experimental: {
       externalDir: true,
       authInterrupts: true,
-      viewTransition: true,
       optimizePackageImports: ["@heroui/react", "@phosphor-icons/react"],
     },
     images: {

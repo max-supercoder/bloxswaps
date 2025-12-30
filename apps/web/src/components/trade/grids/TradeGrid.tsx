@@ -16,15 +16,7 @@ import { useTradeStore } from "@web/src/stores/trade";
 import { isAxiosError } from "axios";
 import { Decimal } from "decimal.js";
 import { useTranslations } from "next-intl";
-import React, {
-  memo,
-  startTransition,
-  useCallback,
-  useEffect,
-  useMemo,
-  useRef,
-  useState,
-} from "react";
+import React, { memo, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { VirtuosoGrid } from "react-virtuoso";
 import MobileLogo from "../../layout/header/mobile/MobileLogo";
 import GridItemCard from "../cards/GridItemCard";
@@ -226,30 +218,8 @@ function TradeGrid(props: TradeGridProps): React.ReactNode {
   const deviceType = useDeviceType();
   const t = useTranslations();
   const isLocked = !!activeTrade; // Lock the grid if there's an active trade
-  const [renderedData, setRenderedData] = useState<InventoryItem[]>(data);
 
-  const items = animateItems ? renderedData : data;
-
-  useEffect(() => {
-    if (!animateItems) {
-      setRenderedData(data);
-      return;
-    }
-
-    const applyUpdate = () => startTransition(() => setRenderedData(data));
-
-    // Wrap updates in a View Transition when supported to animate list changes
-    if (typeof document !== "undefined") {
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      const startVT = (document as any)?.startViewTransition;
-      if (typeof startVT === "function") {
-        startVT.call(document, () => applyUpdate());
-        return;
-      }
-    }
-
-    applyUpdate();
-  }, [animateItems, data]);
+  const items = data;
 
   // Use ref to ensure animation only happens on initial mount
   const hasAnimated = useRef(false);
@@ -419,7 +389,6 @@ function TradeGrid(props: TradeGridProps): React.ReactNode {
           style={
             animateItems
               ? {
-                  viewTransitionName: `trade-card-${itemData.id}-${isRight ? "r" : "l"}`,
                   transitionDelay: `${dataIndex * 20}ms`,
                   animationDelay: `${dataIndex * 20}ms`,
                 }
