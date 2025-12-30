@@ -1,6 +1,7 @@
 import { Accordion, AccordionItem, CheckboxGroup } from "@heroui/react";
 import { useProductFiltersStore } from "@web/src/stores/productFilters";
 import { useProductsStore } from "@web/src/stores/products";
+import { useTranslations } from "next-intl";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import CheckboxFilterItem from "./CheckboxFilterItem";
 
@@ -11,6 +12,8 @@ interface TypeFilterProps {
 export default function TypeFilter({ isRight = false }: TypeFilterProps) {
   // Get items from the store based on which side we're on
   const items = useProductsStore((state) => (isRight ? state.allReceiveItems : state.allSendItems));
+
+  const t = useTranslations();
 
   // Subscribe to the relevant filters directly from the store
   const typeFilters = useProductFiltersStore((state) =>
@@ -106,7 +109,7 @@ export default function TypeFilter({ isRight = false }: TypeFilterProps) {
           title: "text-white text-[14px] font-semibold ",
           base: "p-2.5 mt-5 w-full !bg-dark-blue-two !shadow-custom-light rounded-md",
         }}
-        title="Type:"
+        title={t("PAGES.VALUE_SHEET.FILTERS.TYPE")}
       >
         <div className="mt-2.5 w-full">
           <CheckboxGroup

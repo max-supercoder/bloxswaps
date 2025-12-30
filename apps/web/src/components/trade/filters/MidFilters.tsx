@@ -126,11 +126,10 @@ function MidFilters({ onStartTrade, startTradeLoading, onJoinTradeLobbyModalOpen
             />
           </div>
 
-          <div className="px-3">
-            <TypeFilter isRight={true} />
-          </div>
           {/* SCROLLABLE AREA for the Rarity Filters */}
           <ScrollShadow hideScrollBar className="min-h-0 px-3 pb-1 flex-1">
+            <TypeFilter isRight={true} />
+
             <RarityFilter isRight={true} />
           </ScrollShadow>
         </motion.div>
