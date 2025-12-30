@@ -34,7 +34,7 @@ export default function AdminClient() {
     if (typeof window === "undefined") return;
 
     const checkAuth = () => {
-      if (!isAuthenticated || !user?.roles.includes("ADMIN")) {
+      if (!isAuthenticated || !user?.roles?.includes("ADMIN")) {
         router.push("/trade");
       }
     };
@@ -45,7 +45,7 @@ export default function AdminClient() {
   }, [isAuthenticated, user, router]);
 
   // Don't render admin interface if not authenticated
-  if (!isAuthenticated || !user?.roles.includes("ADMIN")) {
+  if (!isAuthenticated || !user?.roles?.includes("ADMIN")) {
     return null;
   }
 

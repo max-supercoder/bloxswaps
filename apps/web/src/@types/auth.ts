@@ -1,9 +1,5 @@
-export interface AuthUser {
-  id: string;
-  robloxUsername: string;
-  robloxDisplayName: string;
-  robloxUserId: string;
-  roles: string[];
-  avatar?: string;
-  appliedCode?: string | null;
+import { User } from "@bloxswaps/database";
+
+export interface AuthUser extends Partial<User> {
+  appliedCode?: string;
 }

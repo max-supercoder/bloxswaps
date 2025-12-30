@@ -18,7 +18,8 @@ import { SiRoblox } from "react-icons/si";
 import CoinIcon from "../../../ui/icons/CoinIcon";
 
 export default function MobileUserSection() {
-  const { user, isAuthenticated, logout, isLoading, openLoginModal, siteBalance } = useAuthStore();
+  const { user, isAuthenticated, logout, isLoading, openLoginModal, siteBalance, avatarUrl } =
+    useAuthStore();
   const { isOpen: isLogoutOpen, onOpen: openLogout, onClose: closeLogout } = useDisclosure();
   const { isOpen: isProfileOpen, onOpen: openProfile, onClose: closeProfile } = useDisclosure();
   const t = useTranslations();
@@ -102,7 +103,7 @@ export default function MobileUserSection() {
                   alt={user?.robloxUsername || "User avatar"}
                   className="w-8 h-8 border-2 border-accent/20 shadow-lg shadow-accent/5 cursor-pointer"
                   fallback={
-                    !user?.avatar || user.avatar === "" ? (
+                    !avatarUrl ? (
                       <div className="w-12 h-12 rounded-full bg-[#1A1D26] flex items-center justify-center">
                         <SiRoblox className="h-6 w-6 text-roblox" />
                       </div>
@@ -110,8 +111,8 @@ export default function MobileUserSection() {
                       <SiRoblox className="h-6 w-6" />
                     )
                   }
-                  src={user?.avatar || ""}
-                />{" "}
+                  src={avatarUrl}
+                />
                 <div className="h-10">
                   <h3 className="text-white font-semibold text-sm">
                     {user?.robloxDisplayName || user?.robloxUsername}

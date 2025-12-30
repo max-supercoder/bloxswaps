@@ -35,7 +35,7 @@ export default function MobileNav({ onDrawerClose }: Props) {
 
   const navigationItems = useMemo(() => {
     const items = [...baseNavigationItems];
-    if (user?.roles.includes("ADMIN")) {
+    if (user?.roles?.includes("ADMIN")) {
       const adminNavItem = {
         name: "Admin Panel",
         path: "/admin",
