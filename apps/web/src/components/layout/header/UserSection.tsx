@@ -46,7 +46,14 @@ const itemVariants = {
 };
 
 export default function UserSection() {
-  const { logout, isLoading: storeLoading, openLoginModal, isInitialized, user } = useAuthStore();
+  const {
+    logout,
+    isLoading: storeLoading,
+    openLoginModal,
+    isInitialized,
+    user,
+    avatarUrl,
+  } = useAuthStore();
   const isUserLoading = storeLoading && !user;
 
   const { onClose: closeLogout } = useDisclosure();
@@ -203,7 +210,7 @@ export default function UserSection() {
                           alt={user?.robloxUsername || "User avatar"}
                           className="w-6 h-6 my-auto"
                           fallback={
-                            !user?.avatar || user.avatar === "" ? (
+                            !avatarUrl ? (
                               <div className="w-6 h-6 rounded-full bg-[#1A1D26] flex items-center justify-center">
                                 <SiRoblox className="h-4 w-4 text-roblox" />
                               </div>
@@ -211,7 +218,7 @@ export default function UserSection() {
                               <SiRoblox className="h-4 w-4" />
                             )
                           }
-                          src={user?.avatar || ""}
+                          src={avatarUrl}
                         />
                         {showRealUsername && user?.robloxUsername && (
                           <span className="text-white text-sm font-medium ml-2">
@@ -228,7 +235,7 @@ export default function UserSection() {
                             alt={user?.robloxUsername || "User avatar"}
                             className="w-10 h-10"
                             fallback={
-                              !user?.avatar || user.avatar === "" ? (
+                              !avatarUrl ? (
                                 <div className="w-10 h-10 rounded-full bg-[#1A1D26] flex items-center justify-center">
                                   <SiRoblox className="h-5 w-5 text-roblox" />
                                 </div>
@@ -236,7 +243,7 @@ export default function UserSection() {
                                 <SiRoblox className="h-5 w-5" />
                               )
                             }
-                            src={user?.avatar || ""}
+                            src={avatarUrl}
                           />
                           <div className="flex flex-col">
                             <p className="text-white text-sm font-semibold">
@@ -268,7 +275,7 @@ export default function UserSection() {
                             <span>Affiliate</span>
                           </Button>
 
-                          {user?.roles.includes("ADMIN") && (
+                          {user?.roles?.includes("ADMIN") && (
                             <Button
                               as="a"
                               className="flex items-center justify-start gap-2 text-amber-400 hover:text-amber-300 text-xs py-1.5 transition-colors hover:bg-white/5 w-full"

@@ -13,6 +13,7 @@ import { useInventoryStore } from "./inventory";
 interface AuthState {
   user: AuthUser | null;
   siteBalance: number;
+  avatarUrl?: string;
   isAuthenticated: boolean;
   isLoginModalOpen: boolean;
   isLoading: boolean;
@@ -57,6 +58,7 @@ export const useAuthStore = create<AuthState & AuthActions>()(
       // Initial State
       user: null,
       siteBalance: 0,
+      avatarUrl: undefined,
       isAuthenticated: false,
       isLoginModalOpen: false,
       isLoading: true,
@@ -71,8 +73,8 @@ export const useAuthStore = create<AuthState & AuthActions>()(
 
       setUser: async (user) => {
         if (user) {
-          let avatarUrl = "";
-          const robloxUsername = user.robloxUsername || user.id;
+          let avatarUrl;
+          const robloxUsername = user.robloxUsername;
 
           if (user.robloxUserId) {
             try {
@@ -86,8 +88,6 @@ export const useAuthStore = create<AuthState & AuthActions>()(
             ...user,
             robloxUsername: robloxUsername,
             robloxDisplayName: user.robloxDisplayName || robloxUsername,
-            // siteBalance: user.siteBalance,
-            avatar: avatarUrl,
           };
 
           set({ user: userWithExtras, isAuthenticated: true });
@@ -104,7 +104,7 @@ export const useAuthStore = create<AuthState & AuthActions>()(
 
       setLoading: (isLoading: boolean) => set({ isLoading }),
       setInitialized: (isInitialized: boolean) => set({ isInitialized }),
-      setAppliedCode: (code: string | null) => {
+      setAppliedCode: (code: string) => {
         set((state) => ({
           user: state.user ? { ...state.user, appliedCode: code } : null,
         }));
@@ -139,11 +139,6 @@ export const useAuthStore = create<AuthState & AuthActions>()(
             apiService.affiliate.getAppliedCode(),
           ]);
 
-          console.log({
-            balance,
-            appliedCode,
-          });
-
           const userData = response.data.data.user || {};
           const user: AuthUser = {
             id: userData.id,
@@ -152,13 +147,13 @@ export const useAuthStore = create<AuthState & AuthActions>()(
             robloxUserId: userData.robloxUserId,
             roles: userData.roles || [],
             // siteBalance: balance ?? new Decimal(0),
-            appliedCode: appliedCode?.code || null,
+            appliedCode: appliedCode ? appliedCode.code : undefined,
           };
           set({ user, isAuthenticated: true, passphrase: null });
 
           if (user.robloxUserId) {
             const avatarUrl = await fetchRobloxAvatar(user.robloxUserId);
-            set({ user: { ...user, avatar: avatarUrl } });
+            set({ user, avatarUrl });
           }
           return true;
         } catch (error: any) {
@@ -214,7 +209,7 @@ export const useAuthStore = create<AuthState & AuthActions>()(
             });
 
           if (avatarUrl) {
-            set({ user: { ...user, avatar: avatarUrl } });
+            set({ avatarUrl });
           }
 
           return avatarUrl;
@@ -240,9 +235,12 @@ export const useAuthStore = create<AuthState & AuthActions>()(
             robloxUsername: identity.username || user.robloxUsername,
             robloxDisplayName: identity.displayName || user.robloxDisplayName || identity.username,
             robloxUserId: identity.userId || user.robloxUserId || "",
-            avatar: identity.avatarUrl || user.avatar || "",
           };
-          set({ user: updatedUser, isAuthenticated: true });
+          set({
+            user: updatedUser,
+            isAuthenticated: true,
+            avatarUrl: identity.avatarUrl || get().avatarUrl || "",
+          });
           return true;
         } catch (error) {
           return false;
@@ -262,12 +260,7 @@ export const useAuthStore = create<AuthState & AuthActions>()(
 
           get().setUser({
             ...user,
-            appliedCode: appliedCodeData ? appliedCodeData.code : null,
-          });
-
-          console.log({
-            ...user,
-            appliedCodeData,
+            appliedCode: appliedCodeData ? appliedCodeData.code : undefined,
           });
 
           get().setSiteBalance(balance.toNumber());
@@ -289,10 +282,11 @@ export const useAuthStore = create<AuthState & AuthActions>()(
       storage: createJSONStorage(() =>
         typeof window !== "undefined" ? sessionStorage : createNoopStorage(),
       ),
-      partialize: ({ isAuthenticated, user, siteBalance }) => ({
+      partialize: ({ isAuthenticated, user, siteBalance, avatarUrl }) => ({
         user,
         isAuthenticated,
         siteBalance,
+        avatarUrl,
       }),
     },
   ),
