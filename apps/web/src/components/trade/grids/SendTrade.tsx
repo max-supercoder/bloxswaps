@@ -14,6 +14,7 @@ import { useAuthStore } from "@web/src/stores/auth";
 import { useInventoryStore } from "@web/src/stores/inventory";
 import { useProductFiltersStore } from "@web/src/stores/productFilters";
 import { useProductsStore } from "@web/src/stores/products";
+import { motion } from "framer-motion";
 import { useTranslations } from "next-intl";
 import Image from "next/image";
 import React, { useMemo } from "react";
@@ -222,7 +223,13 @@ const SendTrade = function SendTrade({
   );
 
   return (
-    <div className="h-full shrink-0 w-full flex flex-col">
+    <motion.div
+      key="SendTradeWrapper"
+      initial={{ opacity: 0, translateX: -100 }}
+      animate={{ opacity: 1, translateX: 0 }}
+      exit={{ opacity: 0, translateX: -100 }}
+      className="h-full shrink-0 w-full flex flex-col"
+    >
       {!isMobileOrTablet && (
         <div className="shrink-0">
           <OfferTradeCard {...offerCardProps} />
@@ -237,7 +244,7 @@ const SendTrade = function SendTrade({
       ) : (
         <LogInView />
       )}
-    </div>
+    </motion.div>
   );
 };
 

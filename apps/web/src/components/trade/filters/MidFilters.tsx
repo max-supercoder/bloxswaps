@@ -32,7 +32,11 @@ function MidFilters({ onStartTrade, startTradeLoading, onJoinTradeLobbyModalOpen
   }, [activeTrade, selectedReceiveItems, selectedSendItems]);
 
   return (
-    <div
+    <motion.div
+      key="DesktopMidFilters"
+      initial={{ opacity: 0, translateY: 100 }}
+      animate={{ opacity: 1, translateY: 0 }}
+      exit={{ opacity: 0, translateY: 100 }}
       className="
         hidden
         min-[912px]:flex
@@ -162,7 +166,7 @@ function MidFilters({ onStartTrade, startTradeLoading, onJoinTradeLobbyModalOpen
           </div>
         </div> */}
       </div>
-    </div>
+    </motion.div>
   );
 }
 
