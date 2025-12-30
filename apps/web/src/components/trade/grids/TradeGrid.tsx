@@ -334,15 +334,13 @@ function TradeGrid(props: TradeGridProps): React.ReactNode {
       if (dataIndex >= items.length || !itemData) return null;
 
       const isOverstock =
-        (itemData.availableQuantity >= itemData.stockLimit || !itemData.currentPrices
+        (itemData.totalQuantity >= itemData.stockLimit || !itemData.currentPrices
           ? true
           : new Decimal(itemData.currentPrices.buyPrice).equals(0)) && !isRight;
 
-      const shownQuantity = isRight
-        ? itemData.availableQuantity
-        : sendTradeActiveTab === InventoryViewMode.USER
-          ? itemData.userQuantity
-          : 0;
+      const userSideQuantity =
+        sendTradeActiveTab === InventoryViewMode.USER ? itemData.userQuantity : 0;
+      const shownQuantity = isRight ? itemData.availableQuantity : userSideQuantity;
 
       // Calculate position in grid for data attributes
       // Use the actual index in the grid (including import card if present)

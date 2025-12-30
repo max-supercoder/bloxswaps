@@ -1,34 +1,37 @@
-import { ItemDetails, Price } from '@bloxswaps/database';
-import { Expose, Transform, Type } from 'class-transformer';
-import { PriceResponseDto } from '../price/price-response.dto';
+import { ItemDetails, Price } from "@bloxswaps/database";
+import { Expose, Transform, Type } from "class-transformer";
+import { PriceResponseDto } from "../price/price-response.dto";
 @Expose()
 export class ItemDetailsResponseDto implements Partial<ItemDetails> {
   @Type(() => PriceResponseDto)
   prices: Price[];
 
   @Expose()
-  id: ItemDetails['id'];
+  id: ItemDetails["id"];
 
   @Expose()
-  availableQuantity: ItemDetails['availableQuantity'];
+  availableQuantity: ItemDetails["availableQuantity"];
 
   @Expose()
-  image: ItemDetails['image'];
+  totalQuantity: ItemDetails["totalQuantity"];
 
   @Expose()
-  displayName: ItemDetails['displayName'];
+  image: ItemDetails["image"];
 
   @Expose()
-  chroma: ItemDetails['chroma'];
+  displayName: ItemDetails["displayName"];
 
   @Expose()
-  rarity: ItemDetails['rarity'];
+  chroma: ItemDetails["chroma"];
 
   @Expose()
-  type: ItemDetails['type'];
+  rarity: ItemDetails["rarity"];
 
   @Expose()
-  stockLimit: ItemDetails['stockLimit'];
+  type: ItemDetails["type"];
+
+  @Expose()
+  stockLimit: ItemDetails["stockLimit"];
 
   @Expose()
   @Type(() => PriceResponseDto)
