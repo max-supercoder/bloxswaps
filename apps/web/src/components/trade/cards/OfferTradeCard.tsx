@@ -245,10 +245,10 @@ const EmptyState = React.memo(function EmptyState({
       >
         <Image
           priority
+          unoptimized
           alt="trade-mascot"
           className="h-[261px] w-[268px] mix-blend-color-dodge object-cover rounded-xl"
           height={261}
-          quality={85}
           src={isRight ? RightTradeMascot : LeftTradeMascot}
           width={268}
         />
@@ -273,7 +273,7 @@ const CartItemsGrid = React.memo(
     return (
       <div
         className={cn(
-          "h-full w-full grid grid-cols-[repeat(auto-fill,minmax(6rem,_1fr))] [grid-auto-rows:8rem] items-center gap-1 justify-center p-2",
+          "h-full w-full grid grid-cols-[repeat(auto-fill,minmax(6rem,1fr))] auto-rows-[8rem] items-center gap-1 justify-center p-2",
           disabled && "opacity-50 cursor-not-allowed pointer-events-none",
         )}
       >
@@ -306,7 +306,7 @@ const CartHeader = React.memo(
     return (
       <div
         className={cn(
-          "flex items-center justify-center gap-[10px]",
+          "flex items-center justify-center gap-2.5",
           isRight ? "flex-row-reverse" : "flex-row",
         )}
       >
@@ -446,7 +446,7 @@ export default function OfferTradeCard({
             </ScrollShadow>
             {items.length > 0 ? (
               <Button
-                className={`absolute bottom-0 right-0 w-fit h-7 bg-btn-grad rounded-tl-md rounded-tr-none rounded-bl-none rounded-br-md justify-center items-center flex border-[#fa4257] border-1 shadow-lg hover:shadow-[#D31027] transition-all saturate-0 ${
+                className={`absolute bottom-0 right-0 w-fit h-7 bg-btn-grad rounded-tl-md rounded-tr-none rounded-bl-none rounded-br-md justify-center items-center flex border-roblox border-1 shadow-lg hover:shadow-[#D31027] transition-all saturate-0 ${
                   hasActiveTrade ? "opacity-50 cursor-not-allowed" : ""
                 }`}
                 isDisabled={hasActiveTrade}

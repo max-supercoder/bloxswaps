@@ -2,9 +2,7 @@
 import { BotTradeStatus } from "@bloxswaps/database";
 import { addToast, useDisclosure } from "@heroui/react";
 import { InventoryItem } from "@web/src/@types/api.responses";
-import MidFilters from "@web/src/components/trade/filters/MidFilters";
-import ReceiveTrade from "@web/src/components/trade/grids/ReceiveTrade";
-import SendTrade from "@web/src/components/trade/grids/SendTrade";
+
 import MobileStartTradeButton from "@web/src/components/trade/MobileStartTradeButton";
 import TradeTabs from "@web/src/components/trade/MobileTradeTabs";
 import CartModal from "@web/src/components/trade/modals/CartModal";
@@ -24,9 +22,17 @@ import { useProductsStore } from "@web/src/stores/products";
 import { useReferralStore } from "@web/src/stores/referral";
 import { useTradeStore } from "@web/src/stores/trade";
 import { isAxiosError } from "axios";
+import { AnimatePresence, motion } from "framer-motion";
 import { useTranslations } from "next-intl";
+import dynamic from "next/dynamic";
 import { useSearchParams } from "next/navigation";
 import { useEffect, useMemo } from "react";
+
+const ReceiveTrade = dynamic(() => import("@web/src/components/trade/grids/ReceiveTrade"));
+
+const SendTrade = dynamic(() => import("@web/src/components/trade/grids/SendTrade"));
+
+const MidFilters = dynamic(() => import("@web/src/components/trade/filters/MidFilters"));
 
 interface ClientProps {
   items: InventoryItem[];
@@ -227,19 +233,23 @@ export default function Client(props: ClientProps) {
       )}
       {isDesktop && (
         // Desktop View
-        <div className="grid grid-cols-[1fr_260px_1fr] gap-5 justify-center h-full px-4">
-          <SendTrade
-            siteItems={currentItems}
-            userItems={currentUserInventory}
-            onStartInventorySync={startInventoryRequestPolling}
-          />
-          <MidFilters
-            startTradeLoading={isCreateTradeLoading}
-            onJoinTradeLobbyModalOpen={onJoinTradeLobbyModalOpen}
-            onStartTrade={onStartTrade}
-          />
-          <ReceiveTrade items={receiveItems} />
-        </div>
+        <motion.div className="grid grid-cols-[1fr_260px_1fr] gap-5 justify-center h-full px-4">
+          <AnimatePresence initial={true}>
+            <SendTrade
+              key="trade-send"
+              siteItems={currentItems}
+              userItems={currentUserInventory}
+              onStartInventorySync={startInventoryRequestPolling}
+            />
+            <MidFilters
+              key="trade-filters"
+              startTradeLoading={isCreateTradeLoading}
+              onJoinTradeLobbyModalOpen={onJoinTradeLobbyModalOpen}
+              onStartTrade={onStartTrade}
+            />
+            <ReceiveTrade key="trade-receive" items={receiveItems} />
+          </AnimatePresence>
+        </motion.div>
       )}
 
       {/* Creator Progress Popover - Always present for logged-in users */}

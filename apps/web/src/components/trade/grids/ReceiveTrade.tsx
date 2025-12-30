@@ -7,6 +7,7 @@ import { useDeviceType } from "@web/src/hooks/util/useDeviceType";
 import { useFilteredItems } from "@web/src/hooks/util/useFilteredItems";
 import { useProductFiltersStore } from "@web/src/stores/productFilters";
 import { useProductsStore } from "@web/src/stores/products";
+import { motion } from "framer-motion";
 import { useTranslations } from "next-intl";
 import React, { useMemo } from "react";
 
@@ -32,7 +33,13 @@ export default function ReceiveTrade({ items }: { items?: InventoryItem[] }) {
   );
 
   return (
-    <div className="h-full shrink-0 w-full flex flex-col overflow-hidden">
+    <motion.div
+      key="ReceiveTradeWrapper"
+      initial={{ opacity: 0, translateX: 100 }}
+      animate={{ opacity: 1, translateX: 0 }}
+      exit={{ opacity: 0, translateX: 100 }}
+      className="h-full shrink-0 w-full flex flex-col overflow-hidden"
+    >
       {!isMobileOrTablet && (
         <div className="shrink-0">
           <OfferTradeCard {...offerCardProps} />
@@ -46,6 +53,6 @@ export default function ReceiveTrade({ items }: { items?: InventoryItem[] }) {
           usedKey: `receive-trade-${deviceType}`,
         })}
       </div>
-    </div>
+    </motion.div>
   );
 }
