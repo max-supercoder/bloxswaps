@@ -30,6 +30,7 @@ interface CartActions {
   removeItemFromSelectedReceiveItems: (item: InventoryItem) => void;
   clearSelectedSendItems: () => void;
   clearSelectedReceiveItems: () => void;
+  setItemQuantity: (side: CartSide, item: InventoryItem, quantity: number) => void;
   reduceSendItemQuantity: (item: InventoryItem) => void;
   reduceReceiveItemQuantity: (item: InventoryItem) => void;
   increaseReceiveItemQuantity: (item: InventoryItem) => void;
@@ -53,6 +54,73 @@ const createReceiveSelectable = (item: InventoryItem): SelectableItem => ({
   selectedQuantity: 1,
 });
 
+const normalizeQuantity = (quantity: number) => {
+  if (!Number.isFinite(quantity)) return NaN;
+  return Math.floor(quantity);
+};
+
+const applyQuantityChange = (
+  state: CartState,
+  side: CartSide,
+  item: InventoryItem,
+  nextQuantity: number,
+): CartState | Partial<CartState> => {
+  const isSend = side === "send";
+  const itemsKey = isSend ? "selectedSendItems" : "selectedReceiveItems";
+  const items = state[itemsKey];
+  const index = items.findIndex((itm) => itm.id === item.id);
+  const existingItem = items[index];
+
+  if (index === -1 || !existingItem) return state;
+
+  const normalizedQuantity = normalizeQuantity(nextQuantity);
+  if (!Number.isFinite(normalizedQuantity)) return state;
+
+  if (normalizedQuantity <= 0) {
+    return { [itemsKey]: items.filter((_, i) => i !== index) } as Partial<CartState>;
+  }
+
+  const maxQuantity = isSend ? item.userQuantity : item.availableQuantity;
+
+  if (isSend) {
+    if (normalizedQuantity > maxQuantity) {
+      addToast({
+        title: "Max items reached",
+        description: "You do not have any more of this item in your inventory",
+        color: "danger",
+      });
+      return state;
+    }
+
+    if (normalizedQuantity > existingItem.stockLimit) {
+      addToast({
+        title: "Overstock limit reached",
+        description: `You can only have ${existingItem.stockLimit}x${existingItem.displayName} in your cart`,
+        color: "danger",
+      });
+      return state;
+    }
+  } else if (normalizedQuantity > maxQuantity) {
+    return state;
+  }
+
+  if (
+    normalizedQuantity === existingItem.selectedQuantity &&
+    maxQuantity === existingItem.maxQuantity
+  ) {
+    return state;
+  }
+
+  const updatedItems = [...items];
+  updatedItems[index] = {
+    ...item,
+    maxQuantity,
+    selectedQuantity: normalizedQuantity,
+  };
+
+  return { [itemsKey]: updatedItems } as Partial<CartState>;
+};
+
 export const useCartStore = create<CartState & CartActions>((set) => ({
   selectedSendItems: [],
   selectedReceiveItems: [],
@@ -70,98 +138,31 @@ export const useCartStore = create<CartState & CartActions>((set) => ({
     })),
   clearSelectedSendItems: () => set(() => ({ selectedSendItems: [] })),
   clearSelectedReceiveItems: () => set(() => ({ selectedReceiveItems: [] })),
+  setItemQuantity: (side, item, quantity) =>
+    set((state) => applyQuantityChange(state, side, item, quantity)),
   reduceSendItemQuantity: (item) =>
     set((state) => {
-      const index = state.selectedSendItems.findIndex((itm) => itm.id === item.id);
-      const existingItem = state.selectedSendItems[index];
-      if (index === -1 || !existingItem) return state;
-
-      if (existingItem.selectedQuantity > 1) {
-        const newItems = [...state.selectedSendItems];
-        newItems[index] = {
-          ...item,
-          maxQuantity: item.userQuantity,
-          selectedQuantity: existingItem.selectedQuantity - 1,
-        };
-        return { selectedSendItems: newItems };
-      }
-
-      return {
-        selectedSendItems: state.selectedSendItems.filter((_, i) => i !== index),
-      };
+      const existingItem = state.selectedSendItems.find((itm) => itm.id === item.id);
+      if (!existingItem) return state;
+      return applyQuantityChange(state, "send", item, existingItem.selectedQuantity - 1);
     }),
   reduceReceiveItemQuantity: (item) =>
     set((state) => {
-      const index = state.selectedReceiveItems.findIndex((itm) => itm.id === item.id);
-      const existingItem = state.selectedReceiveItems[index];
-      if (index === -1 || !existingItem) return state;
-
-      if (existingItem.selectedQuantity > 1) {
-        const newItems = [...state.selectedReceiveItems];
-        newItems[index] = {
-          ...item,
-          selectedQuantity: existingItem.selectedQuantity - 1,
-          maxQuantity: item.availableQuantity,
-        };
-        return { selectedReceiveItems: newItems };
-      }
-
-      return {
-        selectedReceiveItems: state.selectedReceiveItems.filter((_, i) => i !== index),
-      };
+      const existingItem = state.selectedReceiveItems.find((itm) => itm.id === item.id);
+      if (!existingItem) return state;
+      return applyQuantityChange(state, "receive", item, existingItem.selectedQuantity - 1);
     }),
   increaseSendItemQuantity: (item) =>
     set((state) => {
-      const index = state.selectedSendItems.findIndex((itm) => itm.id === item.id);
-      const existingItem = state.selectedSendItems[index];
-      if (index === -1 || !existingItem) return state;
-
-      if (existingItem.selectedQuantity >= existingItem.maxQuantity) {
-        addToast({
-          title: "Max items reached",
-          description: "You do not have any more of this item in your inventory",
-          color: "danger",
-        });
-        return state;
-      }
-
-      if (existingItem.selectedQuantity >= existingItem.stockLimit) {
-        addToast({
-          title: "Overstock limit reached",
-          description: `You can only have ${existingItem.stockLimit}x${existingItem.displayName} in your cart`,
-          color: "danger",
-        });
-        return state;
-      }
-
-      const newItems = [...state.selectedSendItems];
-      newItems[index] = {
-        ...item,
-        selectedQuantity: existingItem.selectedQuantity + 1,
-        maxQuantity: item.userQuantity,
-      };
-      return { selectedSendItems: newItems };
+      const existingItem = state.selectedSendItems.find((itm) => itm.id === item.id);
+      if (!existingItem) return state;
+      return applyQuantityChange(state, "send", item, existingItem.selectedQuantity + 1);
     }),
   increaseReceiveItemQuantity: (item) =>
     set((state) => {
-      const index = state.selectedReceiveItems.findIndex((itm) => itm.id === item.id);
-      const existingItem = state.selectedReceiveItems[index];
-
-      if (
-        index === -1 ||
-        !existingItem ||
-        existingItem.selectedQuantity >= existingItem.maxQuantity
-      ) {
-        return state;
-      }
-
-      const newItems = [...state.selectedReceiveItems];
-      newItems[index] = {
-        ...item,
-        maxQuantity: item.availableQuantity,
-        selectedQuantity: existingItem.selectedQuantity + 1,
-      };
-      return { selectedReceiveItems: newItems };
+      const existingItem = state.selectedReceiveItems.find((itm) => itm.id === item.id);
+      if (!existingItem) return state;
+      return applyQuantityChange(state, "receive", item, existingItem.selectedQuantity + 1);
     }),
   addSendItem: (item) =>
     set((state) => {

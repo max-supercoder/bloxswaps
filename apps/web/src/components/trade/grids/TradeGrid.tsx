@@ -333,14 +333,22 @@ function TradeGrid(props: TradeGridProps): React.ReactNode {
 
       if (dataIndex >= items.length || !itemData) return null;
 
+      const totalQuantity = itemData.totalQuantity;
+      const stockLimit = itemData.stockLimit;
+      const availableQuantity = itemData.availableQuantity;
+      const userQuantity = itemData.userQuantity;
+
+      const allSkinsQuantity = Math.max(0, stockLimit - totalQuantity);
+
       const isOverstock =
-        (itemData.totalQuantity >= itemData.stockLimit || !itemData.currentPrices
+        (totalQuantity >= stockLimit || !itemData.currentPrices
           ? true
           : new Decimal(itemData.currentPrices.buyPrice).equals(0)) && !isRight;
 
       const userSideQuantity =
-        sendTradeActiveTab === InventoryViewMode.USER ? itemData.userQuantity : 0;
-      const shownQuantity = isRight ? itemData.availableQuantity : userSideQuantity;
+        sendTradeActiveTab === InventoryViewMode.USER ? userQuantity : allSkinsQuantity;
+
+      const shownQuantity = isRight ? availableQuantity : userSideQuantity;
 
       // Calculate position in grid for data attributes
       // Use the actual index in the grid (including import card if present)
@@ -384,14 +392,6 @@ function TradeGrid(props: TradeGridProps): React.ReactNode {
           data-col={col}
           data-position={positionType}
           data-row={row}
-          style={
-            animateItems
-              ? {
-                  transitionDelay: `${dataIndex * 20}ms`,
-                  animationDelay: `${dataIndex * 20}ms`,
-                }
-              : undefined
-          }
         >
           <GridItemCard
             key={`${itemData.id}-${itemData.rarity}-${isRight ? "right" : "left"}-grid`}
@@ -403,7 +403,7 @@ function TradeGrid(props: TradeGridProps): React.ReactNode {
         </div>
       );
     },
-    [animateItems, customFirstItem, resolveItemAtIndex, isRight, sendTradeActiveTab, columnCount],
+    [customFirstItem, resolveItemAtIndex, isRight, sendTradeActiveTab, columnCount, items.length],
   );
 
   // Use a simple div for the scroller
