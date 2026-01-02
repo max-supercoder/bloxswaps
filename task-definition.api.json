@@ -57,6 +57,10 @@
         {
           "name": "SESSION_SECRET",
           "valueFrom": "arn:aws:secretsmanager:us-east-2:225135750159:secret:bloxswaps-prod-api-session-secret-xapJeb:secret::"
+        },
+        {
+          "name": "PROXY_KEY",
+          "valueFrom": "arn:aws:secretsmanager:us-east-2:225135750159:secret:proxy-key-3pZxhK:key::"
         }
       ],
       "logConfiguration": {

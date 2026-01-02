@@ -1,6 +1,10 @@
 import { ItemRarity } from '@bloxswaps/database';
 
 export const ROBLOX_USER_API_ROOT_ENDPOINT = 'https://users.roproxy.com/v1/';
+export const BLOXSWAPS_PROXY_URL = 'https://proxy.bloxswaps.com/';
+
+export const PROXIED_USERNAME_LOOKUP_ENDPOINT = BLOXSWAPS_PROXY_URL + 'v1/usernames/users/';
+export const PROXIED_USER_ID_LOOKUP_ENDPOINT = BLOXSWAPS_PROXY_URL + 'v1/users/';
 
 // POST this endpoint with an array of usernames in the body {usernames: [...]} to get details
 export const ROBLOX_USERNAME_LOOKUP_ENDPOINT = ROBLOX_USER_API_ROOT_ENDPOINT + 'usernames/users/';

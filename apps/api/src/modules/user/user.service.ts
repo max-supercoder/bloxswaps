@@ -1,15 +1,22 @@
 import {
-  ROBLOX_USER_ID_LOOKUP_ENDPOINT,
-  ROBLOX_USERNAME_LOOKUP_ENDPOINT,
+  PROXIED_USER_ID_LOOKUP_ENDPOINT,
+  PROXIED_USERNAME_LOOKUP_ENDPOINT,
 } from '@api/src/constants/endpoints.constants';
 import { User } from '@bloxswaps/database';
 import { Decimal } from '@bloxswaps/database/generated/client/runtime/library';
 import { BadRequestException, Injectable, InternalServerErrorException } from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
 import { PrismaService } from '../prisma/prisma.service';
 
 @Injectable()
 export class UserService {
-  constructor(private prisma: PrismaService) {}
+  private USERS_API_PROXY_HEADERS = {
+    hostname: 'users.roblox.com',
+    proxykey: this.configService.get('PROXY_KEY'),
+    'x-country': 'ca',
+  };
+
+  constructor(private prisma: PrismaService, private configService: ConfigService) {}
   async getRobloxUserByUsername(username: string): Promise<RobloxApi.GetUserResponse> {
     // Have to do double calls because the first endpoint does not return all user details (description, created,  etc.)
     const partialUser = await this.getPartialRobloxUserByUsername(username);
@@ -19,8 +26,9 @@ export class UserService {
   async getPartialRobloxUserByUsername(
     username: string
   ): Promise<RobloxApi.MultiGetByUsernameRequest> {
-    const response = await fetch(ROBLOX_USERNAME_LOOKUP_ENDPOINT, {
+    const response = await fetch(PROXIED_USERNAME_LOOKUP_ENDPOINT, {
       method: 'POST',
+      headers: this.USERS_API_PROXY_HEADERS,
       body: JSON.stringify({
         usernames: [username],
       }),
@@ -35,7 +43,9 @@ export class UserService {
   }
 
   async getRobloxUserByUserId(robloxId: number): Promise<RobloxApi.GetUserResponse> {
-    const response = await fetch(ROBLOX_USER_ID_LOOKUP_ENDPOINT + robloxId);
+    const response = await fetch(PROXIED_USER_ID_LOOKUP_ENDPOINT + robloxId, {
+      headers: this.USERS_API_PROXY_HEADERS,
+    });
 
     this.checkForUserFetchError(response);
 
@@ -127,6 +137,8 @@ export class UserService {
 
   private checkForUserFetchError(response: Response) {
     if (!response.ok) {
+      const body = response.json().then((b) => console.log(b));
+      console.log(response.url);
       throw new InternalServerErrorException('Could not get user details from Roblox');
     }
   }
