@@ -1,4 +1,4 @@
-import { Button } from "@heroui/react";
+import { Button, NumberInput } from "@heroui/react";
 import { MinusIcon, PlusIcon, WarningOctagonIcon } from "@phosphor-icons/react";
 import fallbackImage from "@web/public/images/fallbackItemImage.png";
 import { InventoryItem } from "@web/src/@types/api.responses";
@@ -9,7 +9,7 @@ import { useTradeStore } from "@web/src/stores/trade";
 import Decimal from "decimal.js";
 import { useTranslations } from "next-intl";
 import Image from "next/image";
-import { memo, useCallback, useMemo } from "react";
+import { FocusEvent, memo, useCallback, useMemo } from "react";
 import { getRarityColor, getRarityGradient } from "./utils/color";
 
 // ===== Component Parts =====
@@ -56,15 +56,25 @@ function GridOverstockOverlay() {
 
 function GridQuantityControls({
   quantity,
+  maxQuantity,
   onIncrease,
   onDecrease,
+  onValueChange,
   disabled = false,
 }: {
   quantity: number;
+  maxQuantity: number;
   onIncrease: () => void;
   onDecrease: () => void;
+  onValueChange: (value: number) => void;
   disabled?: boolean;
 }) {
+  function putCursorAtEnd(e: FocusEvent<HTMLInputElement>) {
+    const length = e.target.value.length + 1;
+    e.target.focus();
+    e.target.setSelectionRange(length, length);
+  }
+
   return (
     <div className="bg-linear-to-r from-[#191D29] to-[#323A51] rounded-sm w-[90%] flex items-center h-6 outline outline-offset-0 outline-[#323A51]">
       <Button
@@ -76,9 +86,23 @@ function GridQuantityControls({
       >
         <MinusIcon className="h-3 w-3" weight="bold" />
       </Button>
-      <p className="flex-1 flex items-center justify-center text-white text-xs font-medium bg-linear-to-r from-white to-gray-400 bg-clip-text z-10 min-w-0">
-        {quantity}
-      </p>
+      <NumberInput
+        isDisabled={disabled}
+        value={quantity}
+        hideStepper
+        minValue={0}
+        maxValue={maxQuantity}
+        classNames={{
+          base: "flex-1 flex items-center justify-center z-10 min-w-0 w-full h-full",
+          innerWrapper: "w-full h-full",
+          input: "w-full h-full !leading-0 text-[16px] !ring-0 !outline-0 text-center",
+          inputWrapper: "w-full p-0 h-full !ring-0 !outline-0 min-h-full p-0",
+          mainWrapper: "h-full items-center justify-center",
+        }}
+        onFocusCapture={putCursorAtEnd}
+        onValueChange={onValueChange}
+      />
+
       <Button
         isIconOnly
         className="h-full w-6 rounded-l-none rounded-r-sm flex items-center justify-center min-w-0 p-0"
@@ -172,10 +196,7 @@ const GridItemCard = ({
     selectedSendItems,
     removeItemFromSelectedSendItems,
     removeItemFromSelectedReceiveItems,
-    reduceSendItemQuantity,
-    reduceReceiveItemQuantity,
-    increaseReceiveItemQuantity,
-    increaseSendItemQuantity,
+    setItemQuantity,
     addSendItem,
     addReceiveItem,
   } = useCartStore();
@@ -189,26 +210,34 @@ const GridItemCard = ({
   }, [isRight, item.id, selectedReceiveItems, selectedSendItems]);
 
   const isSelected = !!selectedItem;
+  const selectedMaxQuantity = useMemo(() => {
+    if (selectedItem?.maxQuantity) {
+      return selectedItem.maxQuantity;
+    }
+    return isRight ? item.availableQuantity : item.userQuantity;
+  }, [isRight, item.availableQuantity, item.userQuantity, selectedItem?.maxQuantity]);
 
   const handleReduceQty = useCallback(() => {
     if (hasActiveTrade) return;
+    if (!selectedItem) return;
 
-    if (isRight) {
-      reduceReceiveItemQuantity(item);
-    } else {
-      reduceSendItemQuantity(item);
-    }
-  }, [isRight, item, reduceReceiveItemQuantity, reduceSendItemQuantity, hasActiveTrade]);
+    setItemQuantity(isRight ? "receive" : "send", item, selectedItem.selectedQuantity - 1);
+  }, [isRight, item, selectedItem, setItemQuantity, hasActiveTrade]);
 
   const handleIncreaseQty = useCallback(() => {
     if (hasActiveTrade) return;
+    if (!selectedItem) return;
 
-    if (isRight) {
-      increaseReceiveItemQuantity(item);
-    } else {
-      increaseSendItemQuantity(item);
-    }
-  }, [isRight, item, increaseReceiveItemQuantity, increaseSendItemQuantity, hasActiveTrade]);
+    setItemQuantity(isRight ? "receive" : "send", item, selectedItem.selectedQuantity + 1);
+  }, [isRight, item, selectedItem, setItemQuantity, hasActiveTrade]);
+
+  const handleSetQty = useCallback(
+    (value: number) => {
+      if (hasActiveTrade) return;
+      setItemQuantity(isRight ? "receive" : "send", item, value);
+    },
+    [hasActiveTrade, isRight, item, setItemQuantity],
+  );
 
   const handleClick = useCallback(() => {
     if (hasActiveTrade || disabled || isOverstock) return;
@@ -319,9 +348,11 @@ const GridItemCard = ({
           <div className="absolute inset-0 bg-black/60 flex flex-col items-center justify-center p-1">
             <GridQuantityControls
               disabled={hasActiveTrade}
+              maxQuantity={selectedMaxQuantity}
               quantity={selectedItem?.selectedQuantity || quantity}
               onDecrease={handleReduceQty}
               onIncrease={handleIncreaseQty}
+              onValueChange={handleSetQty}
             />
           </div>
         )}

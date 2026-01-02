@@ -392,14 +392,6 @@ function TradeGrid(props: TradeGridProps): React.ReactNode {
           data-col={col}
           data-position={positionType}
           data-row={row}
-          style={
-            animateItems
-              ? {
-                  transitionDelay: `${dataIndex * 20}ms`,
-                  animationDelay: `${dataIndex * 20}ms`,
-                }
-              : undefined
-          }
         >
           <GridItemCard
             key={`${itemData.id}-${itemData.rarity}-${isRight ? "right" : "left"}-grid`}
@@ -411,15 +403,7 @@ function TradeGrid(props: TradeGridProps): React.ReactNode {
         </div>
       );
     },
-    [
-      animateItems,
-      customFirstItem,
-      resolveItemAtIndex,
-      isRight,
-      sendTradeActiveTab,
-      columnCount,
-      items.length,
-    ],
+    [customFirstItem, resolveItemAtIndex, isRight, sendTradeActiveTab, columnCount, items.length],
   );
 
   // Use a simple div for the scroller
