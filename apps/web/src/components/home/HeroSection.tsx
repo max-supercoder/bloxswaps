@@ -76,7 +76,7 @@ const FLOATING_ITEMS = [
 
 export const HeroSection = () => {
   return (
-    <section className="container flex items-center justify-center mx-auto min-h-[100dvh] lg:min-h-max px-16 md:px-36 py-8 sm:py-12 md:py-16 lg:pt-24 lg:pb-0">
+    <section className="container flex items-center justify-center mx-auto min-h-dvh lg:min-h-max px-16 md:px-36 py-8 sm:py-12 md:py-16 lg:pt-24 lg:pb-0">
       <div className="flex lg:min-h-max justify-center lg:grid lg:grid-cols-2 gap-6 md:gap-8 items-center h-full max-h-[650px]">
         <motion.div
           animate={{ opacity: 1, x: 0 }}
@@ -84,12 +84,12 @@ export const HeroSection = () => {
           initial={{ opacity: 0, x: -20 }}
           transition={{ duration: 0.5 }}
         >
-          <Chip className="bg-[linear-gradient(95deg,_rgba(234,_56,_77,_0.15)_0.03%,_rgba(211,_16,_39,_0.15)_99.97%)] text-[#EA384D] hover:bg-[#EA384D]/20 transition-colors py-2 px-4">
+          <Chip className="bg-dark-red text-[#EA384D] hover:bg-[#EA384D]/20 transition-colors py-2 px-4">
             Premium Trading Platform
           </Chip>
           <h1 className="text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-bold text-white">
             Unleash Your
-            <span className="block bg-[linear-gradient(to_right,_#EA384D,_#D31027)] bg-clip-text text-transparent py-2">
+            <span className="block bg-[linear-gradient(to_right,#EA384D,#D31027)] bg-clip-text text-transparent py-2">
               Trading Power
             </span>
           </h1>
@@ -121,7 +121,7 @@ export const HeroSection = () => {
           initial={{ opacity: 0, scale: 0.9 }}
           transition={{ duration: 0.8, ease: "easeOut" }}
         >
-          <div className="absolute inset-0 bg-[linear-gradient(270deg,_#EA384D_0%,_rgba(9,_11,_18,_0.00)_67%)] opacity-20 blur-3xl rounded-full" />
+          <div className="absolute inset-0 bg-[linear-gradient(270deg,#EA384D_0%,rgba(9,11,18,0.00)_67%)] opacity-20 blur-3xl rounded-full" />
 
           {FLOATING_ITEMS.map((item, _index) => (
             <motion.div

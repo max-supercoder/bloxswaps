@@ -34,7 +34,7 @@ export default function MobileFilter({ isDrawerOpened, onClose, isRight = false 
   return (
     <Modal isOpen={isDrawerOpened} size="full" onClose={onClose}>
       <ModalContent className="border-transparent outline-none">
-        <div className=" z-50 bg-dark w-full h-full pb-[48px]">
+        <div className=" z-50 bg-dark w-full h-full pb-12">
           <div className="w-full flex justify-between items-center p-4 border-b-1 border-[#161A26]">
             <p className="text-white text-lg font-bold ">{t("PAGES.TRADE.FILTERS.TITLE")}</p>
             <Button

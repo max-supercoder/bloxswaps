@@ -1,8 +1,8 @@
-"use client";
+'use client';
 
-import { env } from "@web/env.mjs";
-import { Crisp } from "crisp-sdk-web";
-import { useEffect } from "react";
+import { env } from '@web/env.mjs';
+import { Crisp } from 'crisp-sdk-web';
+import { useEffect } from 'react';
 
 const CrispChat = () => {
   useEffect(() => {

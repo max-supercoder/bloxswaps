@@ -1,4 +1,4 @@
-import axios, { isAxiosError } from "axios";
+import axios, { isAxiosError } from 'axios';
 
 // Create API client with response cache control
 export const api = axios.create({
@@ -6,8 +6,8 @@ export const api = axios.create({
   withCredentials: true,
   timeout: 10000, // 10 second timeout
   headers: {
-    "Cache-Control": "no-cache",
-    Pragma: "no-cache",
+    'Cache-Control': 'no-cache',
+    Pragma: 'no-cache',
   },
 });
 
@@ -23,7 +23,7 @@ api.interceptors.response.use(
       // (e.g., 404 Not Found, 401 Unauthorized) and should be handled
       // gracefully in the UI without cluttering the logs.
       if (status && status >= 500) {
-        console.error("API Server Error:", error.config?.url, status);
+        console.error('API Server Error:', error.config?.url, status);
         return Promise.reject(error);
       }
 
@@ -45,11 +45,11 @@ api.interceptors.response.use(
       return Promise.reject(error);
     } else {
       // Log any non-Axios errors that may have occurred.
-      console.error("Unexpected Error:", error);
+      console.error('Unexpected Error:', error);
     }
 
     return Promise.reject(error);
-  },
+  }
 );
 
 export class ApiError extends Error {
@@ -57,7 +57,7 @@ export class ApiError extends Error {
 
   constructor(message: string, status?: number) {
     super(message);
-    this.name = "ApiError";
+    this.name = 'ApiError';
     this.status = status;
   }
 }
@@ -67,13 +67,13 @@ export const handleError = (error: unknown, message?: string): ApiError => {
     const errorMessage =
       message && error.response?.data?.message
         ? `${message}: ${error.response.data.message}`
-        : error.response?.data?.message || message || "An unknown API error occurred";
+        : error.response?.data?.message || message || 'An unknown API error occurred';
 
     return new ApiError(errorMessage, error.response?.status);
   }
   const errorMessage =
     message && (error as Error).message
       ? `${message}: ${(error as Error).message}`
-      : (error as Error).message || message || "An unknown error occurred";
+      : (error as Error).message || message || 'An unknown error occurred';
   return new ApiError(errorMessage);
 };

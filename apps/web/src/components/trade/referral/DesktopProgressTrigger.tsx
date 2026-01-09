@@ -1,13 +1,13 @@
-"use client";
+'use client';
 
-import { Chip, Progress, Tooltip } from "@heroui/react";
-import { CaretDownIcon, CaretUpIcon, SparkleIcon } from "@phosphor-icons/react";
-import CoinPile from "@web/public/images/coinPile.png";
-import { motion } from "framer-motion";
-import { useTranslations } from "next-intl";
-import Image from "next/image";
-import React from "react";
-import type { DesktopProgressTriggerProps } from "./types/progress.types";
+import { Chip, Progress, Tooltip } from '@heroui/react';
+import { CaretDownIcon, CaretUpIcon, SparkleIcon } from '@phosphor-icons/react';
+import CoinPile from '@web/public/images/coinPile.png';
+import { motion } from 'framer-motion';
+import { useTranslations } from 'next-intl';
+import Image from 'next/image';
+import React from 'react';
+import type { DesktopProgressTriggerProps } from './types/progress.types';
 
 export const DesktopProgressTrigger = React.forwardRef<
   HTMLDivElement,
@@ -23,9 +23,9 @@ export const DesktopProgressTrigger = React.forwardRef<
       isExpanded,
       onClick,
     },
-    ref,
+    ref
   ) => {
-    const t = useTranslations("REFERRAL.PROGRESS");
+    const t = useTranslations('REFERRAL.PROGRESS');
 
     return (
       <motion.div
@@ -51,7 +51,7 @@ export const DesktopProgressTrigger = React.forwardRef<
               <canvas
                 ref={canvasRef}
                 className="w-full h-full"
-                style={{ imageRendering: "auto" }}
+                style={{ imageRendering: 'auto' }}
               />
             </div>
 
@@ -68,10 +68,10 @@ export const DesktopProgressTrigger = React.forwardRef<
               <div className="flex items-center gap-2">
                 <div className="flex flex-col">
                   <span className="text-yellow-400 font-semibold text-xs">
-                    {t("HEADER.DEFAULT_TITLE")}
+                    {t('HEADER.DEFAULT_TITLE')}
                   </span>
                   <span className="text-white text-[10px]">
-                    {currentProgress.toLocaleString()} {t("UNITS.COINS")}
+                    {currentProgress.toLocaleString()} {t('UNITS.COINS')}
                   </span>
                 </div>
               </div>
@@ -98,13 +98,13 @@ export const DesktopProgressTrigger = React.forwardRef<
             {/* Progress Bar */}
             <div className="relative z-10 mb-2">
               <Progress
-                aria-label={t("ARIA_LABELS.CREATOR_CODE_PROGRESS")}
+                aria-label={t('ARIA_LABELS.CREATOR_CODE_PROGRESS')}
                 classNames={{
-                  base: "relative",
+                  base: 'relative',
                   track:
-                    "h-2.5 bg-gradient-to-r from-gray-800/50 to-gray-700/50 rounded-full shadow-inner",
+                    'h-2.5 bg-gradient-to-r from-gray-800/50 to-gray-700/50 rounded-full shadow-inner',
                   indicator:
-                    "bg-gradient-to-r from-yellow-400 via-amber-500 to-yellow-600 rounded-full relative overflow-hidden",
+                    'bg-gradient-to-r from-yellow-400 via-amber-500 to-yellow-600 rounded-full relative overflow-hidden',
                 }}
                 value={overallProgressPercentage}
               />
@@ -113,18 +113,18 @@ export const DesktopProgressTrigger = React.forwardRef<
               <div className="absolute inset-0 pointer-events-none rounded-full overflow-hidden">
                 <motion.div
                   animate={{
-                    x: ["-100%", "100%"],
+                    x: ['-100%', '100%'],
                   }}
                   className="absolute inset-0 bg-gradient-to-r from-transparent via-white/30 to-transparent"
                   style={{
                     width: `${overallProgressPercentage}%`,
-                    height: "10px",
+                    height: '10px',
                   }}
                   transition={{
                     duration: 2,
                     repeat: Infinity,
                     repeatDelay: 3,
-                    ease: "easeInOut",
+                    ease: 'easeInOut',
                   }}
                 />
               </div>
@@ -139,7 +139,7 @@ export const DesktopProgressTrigger = React.forwardRef<
                   >
                     <Tooltip
                       classNames={{
-                        content: "p-0 border-none bg-transparent shadow-none",
+                        content: 'p-0 border-none bg-transparent shadow-none',
                       }}
                       closeDelay={0}
                       content={
@@ -153,11 +153,11 @@ export const DesktopProgressTrigger = React.forwardRef<
                             </span>
                           </div>
                           <div className="text-gray-300 text-[10px]">
-                            +{checkpoint.reward} {t("UNITS.COINS")}
+                            +{checkpoint.reward} {t('UNITS.COINS')}
                           </div>
                           {checkpoint.isCompleted && (
                             <div className="text-green-400 text-[10px] mt-0.5">
-                              ✓ {t("STATUS.COMPLETE")}
+                              ✓ {t('STATUS.COMPLETE')}
                             </div>
                           )}
                         </div>
@@ -168,13 +168,13 @@ export const DesktopProgressTrigger = React.forwardRef<
                       <div
                         className={`relative z-10 w-5 h-5 rounded-full border-2 flex items-center justify-center transition-all duration-300 cursor-pointer ${
                           checkpoint.isCompleted
-                            ? "bg-yellow-400 border-yellow-300 shadow-lg shadow-yellow-400/50 hover:shadow-yellow-400/70"
+                            ? 'bg-yellow-400 border-yellow-300 shadow-lg shadow-yellow-400/50 hover:shadow-yellow-400/70'
                             : checkpoint.isActive
-                              ? "bg-yellow-400/20 border-yellow-400 animate-pulse hover:bg-yellow-400/30"
-                              : "bg-gray-600 border-gray-500 hover:bg-gray-500"
+                              ? 'bg-yellow-400/20 border-yellow-400 animate-pulse hover:bg-yellow-400/30'
+                              : 'bg-gray-600 border-gray-500 hover:bg-gray-500'
                         }`}
                         style={{
-                          marginLeft: "-10px",
+                          marginLeft: '-10px',
                         }}
                       >
                         {checkpoint.isCompleted ? (
@@ -182,7 +182,7 @@ export const DesktopProgressTrigger = React.forwardRef<
                         ) : (
                           <div
                             style={{
-                              color: checkpoint.isActive ? checkpoint.color : "#6B7280",
+                              color: checkpoint.isActive ? checkpoint.color : '#6B7280',
                             }}
                           >
                             {checkpoint.icon}
@@ -199,15 +199,15 @@ export const DesktopProgressTrigger = React.forwardRef<
             <div className="relative z-10 flex justify-between items-center text-[10px]">
               <span className="text-gray-400">
                 {Math.round(overallProgressPercentage)}
-                {t("STATUS.PERCENT_COMPLETE")}
+                {t('STATUS.PERCENT_COMPLETE')}
               </span>
               <span className="text-yellow-400 font-medium">
                 {/* Calculate remaining to next goal */}
                 {(() => {
                   const nextGoal = checkpoints.find((c) => !c.isCompleted);
                   return nextGoal
-                    ? `${(nextGoal.amount - currentProgress).toLocaleString()} ${t("STATUS.TO_GO")}`
-                    : t("STATUS.MAX");
+                    ? `${(nextGoal.amount - currentProgress).toLocaleString()} ${t('STATUS.TO_GO')}`
+                    : t('STATUS.MAX');
                 })()}
               </span>
             </div>
@@ -215,7 +215,7 @@ export const DesktopProgressTrigger = React.forwardRef<
         </div>
       </motion.div>
     );
-  },
+  }
 );
 
-DesktopProgressTrigger.displayName = "DesktopProgressTrigger";
+DesktopProgressTrigger.displayName = 'DesktopProgressTrigger';

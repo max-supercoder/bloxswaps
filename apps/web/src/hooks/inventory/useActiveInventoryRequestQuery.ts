@@ -1,10 +1,10 @@
-import { useQuery } from "@tanstack/react-query";
+import { useQuery } from '@tanstack/react-query';
 
-import { apiService } from "../../lib/api";
-import { ApiError } from "../../lib/api/instance";
-import { useAuthStore } from "../../stores/auth";
-import { useInventoryStore } from "../../stores/inventory";
-import { useInventoryRequestPolling } from "./useInventoryRequestPolling";
+import { apiService } from '../../lib/api';
+import { ApiError } from '../../lib/api/instance';
+import { useAuthStore } from '../../stores/auth';
+import { useInventoryStore } from '../../stores/inventory';
+import { useInventoryRequestPolling } from './useInventoryRequestPolling';
 
 export const useActiveInventoryRequestQuery = () => {
   const { isAuthenticated } = useAuthStore();
@@ -12,7 +12,7 @@ export const useActiveInventoryRequestQuery = () => {
   const { startPolling } = useInventoryRequestPolling();
 
   return useQuery({
-    queryKey: ["activeInventoryRequest"],
+    queryKey: ['activeInventoryRequest'],
     queryFn: () => apiService.inventory.getRequest(),
     enabled: isAuthenticated,
     onSuccess: (data) => {

@@ -1,11 +1,11 @@
 import { Button } from "@heroui/react";
-import { InventoryItem } from "@web/src/@types/api.responses";
+import type { InventoryItem } from "@web/src/@types/api.responses";
 import ReceiveTrade from "@web/src/components/trade/grids/ReceiveTrade";
 import SendTrade from "@web/src/components/trade/grids/SendTrade";
-import { InventoryViewMode } from "@web/src/hooks/inventory/useSendInventorySync";
+import type { InventoryViewMode } from "@web/src/hooks/inventory/useSendInventorySync";
 import { useInventoryStore } from "@web/src/stores/inventory";
 import { useTranslations } from "next-intl";
-import React, { Key, memo, useEffect, useMemo, useRef, useState } from "react";
+import React, { type Key, memo, useEffect, useMemo, useRef, useState } from "react";
 import SearchCard from "./cards/SearchCard";
 
 interface MobileTradeTabsProps {

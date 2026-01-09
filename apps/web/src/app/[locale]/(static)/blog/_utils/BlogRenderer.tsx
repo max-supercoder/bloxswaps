@@ -1,6 +1,14 @@
-import { BLOCKS } from "@contentful/rich-text-types";
+import type { Options } from "@contentful/rich-text-react-renderer";
+import {
+  type Block,
+  BLOCKS,
+  type Document,
+  type Inline,
+  type Text,
+} from "@contentful/rich-text-types";
+import type { getTranslations } from "next-intl/server";
 
-function extractHeadings(richTextJson: any) {
+function extractHeadings(richTextJson: Document) {
   const headings: { id: string; text: string; level: number }[] = [];
 
   if (!richTextJson || !richTextJson.content) {
@@ -8,11 +16,15 @@ function extractHeadings(richTextJson: any) {
   }
 
   // Recursively process content nodes
-  const processNode = (node: any, level = 0) => {
+  const processNode = (node: Block | Inline | Text, level = 0) => {
     // Check if node is a heading (h1-h6)
-    if (node.nodeType.startsWith("heading-")) {
-      const headingLevel = parseInt(node.nodeType.split("-")[1]);
-      const text = node.content?.[0]?.value || "";
+    if (
+      String(node.nodeType).startsWith("heading-") &&
+      "content" in node &&
+      Array.isArray(node.content)
+    ) {
+      const headingLevel = parseInt(node.nodeType.toString().split("-")[1] || "0", 10);
+      const text = node.content.map((child) => ("value" in child ? child.value : "")).join("");
       // Create ID from heading text (slug-like format)
       const id = text
         .toLowerCase()
@@ -23,13 +35,13 @@ function extractHeadings(richTextJson: any) {
     }
 
     // Process child nodes
-    if (node.content && Array.isArray(node.content)) {
-      node.content.forEach((childNode: any) => void processNode(childNode, level + 1));
+    if (node.data && Array.isArray(node.data)) {
+      node.data.forEach((childNode) => void processNode(childNode, level + 1));
     }
   };
 
   // Process all top-level nodes
-  richTextJson.content.forEach((node: any) => void processNode(node));
+  richTextJson.content.forEach((node) => void processNode(node));
 
   return headings;
 }
@@ -49,7 +61,7 @@ function TableOfContents({
 }: {
   headings: { id: string; text: string; level: number }[];
   locale: string;
-  translations: any;
+  translations: Awaited<ReturnType<typeof getTranslations<"PAGES.BLOG_POST.TABLE_OF_CONTENTS">>>;
 }) {
   if (headings.length === 0) {
     return null;
@@ -92,10 +104,12 @@ function TableOfContents({
 }
 
 // Custom renderer for headings that adds IDs for scrolling
-const richTextOptions = {
+const richTextOptions: {
+  renderNode: Options["renderNode"];
+} = {
   renderNode: {
-    [BLOCKS.HEADING_1]: (node: any, children: any) => {
-      const text = node.content?.[0]?.value || "";
+    [BLOCKS.HEADING_1]: (node, children) => {
+      const text = node.content.map((child) => ("value" in child ? child.value : "")).join("");
       const id = text
         .toLowerCase()
         .replace(/[^\w\s]/g, "")
@@ -106,8 +120,9 @@ const richTextOptions = {
         </h1>
       );
     },
-    [BLOCKS.HEADING_2]: (node: any, children: any) => {
-      const text = node.content?.[0]?.value || "";
+    [BLOCKS.HEADING_2]: (node, children) => {
+      const text =
+        node.content?.map((child) => ("value" in child ? child.value : "")).join("") || "";
       const id = text
         .toLowerCase()
         .replace(/[^\w\s]/g, "")
@@ -118,8 +133,9 @@ const richTextOptions = {
         </h2>
       );
     },
-    [BLOCKS.HEADING_3]: (node: any, children: any) => {
-      const text = node.content?.[0]?.value || "";
+    [BLOCKS.HEADING_3]: (node, children) => {
+      const text =
+        node.content?.map((child) => ("value" in child ? child.value : "")).join("") || "";
       const id = text
         .toLowerCase()
         .replace(/[^\w\s]/g, "")
@@ -130,8 +146,9 @@ const richTextOptions = {
         </h3>
       );
     },
-    [BLOCKS.HEADING_4]: (node: any, children: any) => {
-      const text = node.content?.[0]?.value || "";
+    [BLOCKS.HEADING_4]: (node, children) => {
+      const text =
+        node.content?.map((child) => ("value" in child ? child.value : "")).join("") || "";
       const id = text
         .toLowerCase()
         .replace(/[^\w\s]/g, "")
@@ -142,8 +159,9 @@ const richTextOptions = {
         </h4>
       );
     },
-    [BLOCKS.HEADING_5]: (node: any, children: any) => {
-      const text = node.content?.[0]?.value || "";
+    [BLOCKS.HEADING_5]: (node, children) => {
+      const text =
+        node.content?.map((child) => ("value" in child ? child.value : "")).join("") || "";
       const id = text
         .toLowerCase()
         .replace(/[^\w\s]/g, "")
@@ -154,8 +172,9 @@ const richTextOptions = {
         </h5>
       );
     },
-    [BLOCKS.HEADING_6]: (node: any, children: any) => {
-      const text = node.content?.[0]?.value || "";
+    [BLOCKS.HEADING_6]: (node, children) => {
+      const text =
+        node.content?.map((child) => ("value" in child ? child.value : "")).join("") || "";
       const id = text
         .toLowerCase()
         .replace(/[^\w\s]/g, "")

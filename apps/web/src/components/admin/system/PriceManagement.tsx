@@ -1,8 +1,8 @@
 "use client";
 
 import { Button, Card } from "@heroui/react";
-import { motion } from "framer-motion";
 import { ArrowCounterClockwiseIcon, SparkleIcon } from "@phosphor-icons/react";
+import { motion } from "framer-motion";
 
 interface PriceManagementProps {
   isLoading: boolean;
@@ -20,7 +20,7 @@ export default function PriceManagement({ isLoading, onRescrapePrices }: PriceMa
       <Card className="bg-[#0A0A0B] p-6 border border-[#1A1A1D]/50 shadow-2xl shadow-black/30">
         <div className="flex flex-col gap-6">
           <div className="flex items-center gap-3">
-            <div className="p-2 bg-gradient-to-r from-[#EA384D]/20 to-[#D31027]/20 rounded-lg">
+            <div className="p-2 bg-linear-to-r from-[#EA384D]/20 to-[#D31027]/20 rounded-lg">
               <SparkleIcon className="text-[#EA384D]" size={20} />
             </div>
             <div>
@@ -40,7 +40,7 @@ export default function PriceManagement({ isLoading, onRescrapePrices }: PriceMa
           </div>
 
           <Button
-            className="bg-gradient-to-r from-accent to-red-600 h-11 text-white font-medium border border-accent/30 shadow-lg hover:shadow-accent/30 transition-all"
+            className="bg-linear-to-r from-accent to-red-600 h-11 text-white font-medium border border-accent/30 shadow-lg hover:shadow-accent/30 transition-all"
             isLoading={isLoading}
             radius="sm"
             startContent={!isLoading && <ArrowCounterClockwiseIcon size={18} />}

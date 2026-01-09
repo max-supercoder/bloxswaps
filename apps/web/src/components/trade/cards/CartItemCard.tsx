@@ -3,7 +3,7 @@
 import fallbackImage from "@web/public/images/fallbackItemImage.png";
 import CoinIcon from "@web/src/components/ui/icons/CoinIcon";
 import { abbreviatePrice } from "@web/src/lib/utils";
-import { SelectableItem, useCartStore } from "@web/src/stores/cart";
+import { type SelectableItem, useCartStore } from "@web/src/stores/cart";
 import { useTradeStore } from "@web/src/stores/trade";
 import Decimal from "decimal.js";
 import { useTranslations } from "next-intl";
@@ -103,7 +103,7 @@ const CartItemCard = ({ item, isRight = false, disabled = false, onRemove }: Car
         {/* Rainbow static border for chroma items */}
         {item.chroma && (
           <div
-            className="absolute bottom-0 left-0 right-0 h-[2px]"
+            className="absolute bottom-0 left-0 right-0 h-0.5"
             style={{
               background: chromaBorder,
             }}

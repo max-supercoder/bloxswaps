@@ -1,4 +1,4 @@
-import type { Asset, Entry, EntrySkeletonType } from "contentful";
+import type { Asset, Entry, EntrySkeletonType } from 'contentful';
 
 export interface AuthorFields {
   name: string;
@@ -6,7 +6,7 @@ export interface AuthorFields {
 }
 
 export interface AuthorSkeleton extends EntrySkeletonType {
-  contentTypeId: "author"; // Assuming 'author' is the content type ID
+  contentTypeId: 'author'; // Assuming 'author' is the content type ID
   fields: AuthorFields;
 }
 

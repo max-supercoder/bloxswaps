@@ -1,9 +1,9 @@
-"use client";
+'use client';
 
-import { Input, Select, SelectItem } from "@heroui/react";
-import { useTranslations } from "next-intl";
+import { Input, Select, SelectItem } from '@heroui/react';
+import { useTranslations } from 'next-intl';
 
-import type { Key } from "react";
+import type { Key } from 'react';
 
 const formatEnumLabel = (value: string) =>
   value
@@ -11,9 +11,9 @@ const formatEnumLabel = (value: string) =>
     .split(/[_\s]+/)
     .filter(Boolean)
     .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
-    .join(" ");
-export type SortKey = "name" | "market" | "demand";
-export type SortDir = "asc" | "desc";
+    .join(' ');
+export type SortKey = 'name' | 'market' | 'demand';
+export type SortDir = 'asc' | 'desc';
 
 type Props = {
   query: string;
@@ -46,10 +46,10 @@ export default function FiltersBar(props: Props) {
     onDirChange,
   } = props;
 
-  const t = useTranslations("PAGES.VALUE_SHEET");
+  const t = useTranslations('PAGES.VALUE_SHEET');
 
-  const handleRaritySelectionChange = (keys: "all" | Set<Key>) => {
-    if (keys === "all") {
+  const handleRaritySelectionChange = (keys: 'all' | Set<Key>) => {
+    if (keys === 'all') {
       onRarityChange([...rarities]);
       return;
     }
@@ -63,16 +63,16 @@ export default function FiltersBar(props: Props) {
     <div className="flex items-end flex-wrap gap-3">
       <Input
         isClearable
-        aria-label={t("FILTERS.SEARCH_PLACEHOLDER")}
+        aria-label={t('FILTERS.SEARCH_PLACEHOLDER')}
         className="w-full sm:w-72"
         classNames={{
-          base: "h-10",
-          mainWrapper: "h-10",
+          base: 'h-10',
+          mainWrapper: 'h-10',
           inputWrapper:
-            "h-10 rounded-md bg-[#191D29B3] border border-[#FFFFFF14] data-[hover=true]:border-[#FFFFFF26] data-[focus=true]:border-[#ea384d80] shadow-none",
-          input: "text-white placeholder:text-white/40 border-none text-[14px] md:text-[16px]",
+            'h-10 rounded-md bg-[#191D29B3] border border-[#FFFFFF14] data-[hover=true]:border-[#FFFFFF26] data-[focus=true]:border-[#ea384d80] shadow-none',
+          input: 'text-white placeholder:text-white/40 border-none text-[14px] md:text-[16px]',
         }}
-        placeholder={t("FILTERS.SEARCH_PLACEHOLDER")}
+        placeholder={t('FILTERS.SEARCH_PLACEHOLDER')}
         value={query}
         variant="bordered"
         onValueChange={onQueryChange}
@@ -81,16 +81,16 @@ export default function FiltersBar(props: Props) {
       <Select
         fullWidth
         isClearable
-        aria-label={t("FILTERS.RARITY")}
+        aria-label={t('FILTERS.RARITY')}
         className="w-full sm:w-52"
         classNames={{
           trigger:
-            "min-h-10 rounded-md bg-[#191D29B3] border border-[#FFFFFF14] data-[hover=true]:border-[#FFFFFF26] data-[focus-visible=true]:ring-0 data-[focus=true]:border-[#ea384d80] text-white max-w-50",
-          value: "text-white",
-          listbox: "text-white",
-          popoverContent: "bg-[#0B0F17] border border-[#FFFFFF12]",
+            'min-h-10 rounded-md bg-[#191D29B3] border border-[#FFFFFF14] data-[hover=true]:border-[#FFFFFF26] data-[focus-visible=true]:ring-0 data-[focus=true]:border-[#ea384d80] text-white max-w-50',
+          value: 'text-white',
+          listbox: 'text-white',
+          popoverContent: 'bg-[#0B0F17] border border-[#FFFFFF12]',
         }}
-        placeholder={t("FILTERS.RARITY")}
+        placeholder={t('FILTERS.RARITY')}
         selectedKeys={selectedRarities ? new Set(selectedRarities) : new Set()}
         selectionMode="multiple"
         variant="bordered"
@@ -106,16 +106,16 @@ export default function FiltersBar(props: Props) {
       <Select
         fullWidth
         isClearable
-        aria-label={t("FILTERS.TYPE")}
+        aria-label={t('FILTERS.TYPE')}
         className="w-full sm:w-40"
         classNames={{
           trigger:
-            "h-10 rounded-md bg-[#191D29B3] border border-[#FFFFFF14] data-[hover=true]:border-[#FFFFFF26] data-[focus-visible=true]:ring-0 data-[focus=true]:border-[#ea384d80] text-white",
-          value: "text-white",
-          listbox: "text-white",
-          popoverContent: "bg-[#0B0F17] border border-[#FFFFFF12]",
+            'h-10 rounded-md bg-[#191D29B3] border border-[#FFFFFF14] data-[hover=true]:border-[#FFFFFF26] data-[focus-visible=true]:ring-0 data-[focus=true]:border-[#ea384d80] text-white',
+          value: 'text-white',
+          listbox: 'text-white',
+          popoverContent: 'bg-[#0B0F17] border border-[#FFFFFF12]',
         }}
-        placeholder={t("FILTERS.TYPE")}
+        placeholder={t('FILTERS.TYPE')}
         selectedKeys={selectedType ? [selectedType] : []}
         selectionMode="single"
         variant="bordered"
@@ -127,32 +127,32 @@ export default function FiltersBar(props: Props) {
       </Select>
 
       <Select
-        aria-label={t("FILTERS.SORT")}
+        aria-label={t('FILTERS.SORT')}
         className="w-full sm:w-44"
         classNames={{
           trigger:
-            "h-10 rounded-md bg-[#191D29B3] border border-[#FFFFFF14] data-[hover=true]:border-[#FFFFFF26] data-[focus-visible=true]:ring-0 data-[focus=true]:border-[#ea384d80] text-white",
-          value: "text-white",
-          listbox: "text-white",
-          popoverContent: "bg-[#0B0F17] border border-[#FFFFFF12]",
+            'h-10 rounded-md bg-[#191D29B3] border border-[#FFFFFF14] data-[hover=true]:border-[#FFFFFF26] data-[focus-visible=true]:ring-0 data-[focus=true]:border-[#ea384d80] text-white',
+          value: 'text-white',
+          listbox: 'text-white',
+          popoverContent: 'bg-[#0B0F17] border border-[#FFFFFF12]',
         }}
-        placeholder={t("FILTERS.SORT")}
+        placeholder={t('FILTERS.SORT')}
         selectedKeys={[`${sort}:${dir}`]}
         selectionMode="single"
         variant="bordered"
         onChange={(e) => {
           const v = e.target.value as string;
-          const [s, d] = (v || "").split(":") as [SortKey, SortDir];
+          const [s, d] = (v || '').split(':') as [SortKey, SortDir];
           if (s) onSortChange(s);
-          if (d === "asc" || d === "desc") onDirChange(d);
+          if (d === 'asc' || d === 'desc') onDirChange(d);
         }}
       >
-        <SelectItem key="market:desc">{t("SORT.MARKET_DESC")}</SelectItem>
-        <SelectItem key="market:asc">{t("SORT.MARKET_ASC")}</SelectItem>
-        <SelectItem key="demand:desc">{t("SORT.DEMAND_DESC")}</SelectItem>
-        <SelectItem key="demand:asc">{t("SORT.DEMAND_ASC")}</SelectItem>
-        <SelectItem key="name:asc">{t("SORT.NAME_ASC")}</SelectItem>
-        <SelectItem key="name:desc">{t("SORT.NAME_DESC")}</SelectItem>
+        <SelectItem key="market:desc">{t('SORT.MARKET_DESC')}</SelectItem>
+        <SelectItem key="market:asc">{t('SORT.MARKET_ASC')}</SelectItem>
+        <SelectItem key="demand:desc">{t('SORT.DEMAND_DESC')}</SelectItem>
+        <SelectItem key="demand:asc">{t('SORT.DEMAND_ASC')}</SelectItem>
+        <SelectItem key="name:asc">{t('SORT.NAME_ASC')}</SelectItem>
+        <SelectItem key="name:desc">{t('SORT.NAME_DESC')}</SelectItem>
       </Select>
     </div>
   );

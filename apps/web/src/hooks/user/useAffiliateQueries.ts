@@ -1,10 +1,10 @@
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { affiliate } from "@web/src/lib/api/affiliate";
-import { useAuthStore } from "@web/src/stores/auth";
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { affiliate } from '@web/src/lib/api/affiliate';
+import { useAuthStore } from '@web/src/stores/auth';
 
 const affiliateKeys = {
-  all: ["affiliate"] as const,
-  stats: () => [...affiliateKeys.all, "stats"] as const,
+  all: ['affiliate'] as const,
+  stats: () => [...affiliateKeys.all, 'stats'] as const,
 };
 
 export const useAffiliateStats = () => {
@@ -38,7 +38,7 @@ export const useAffiliateProgressQuery = () => {
   const { isAuthenticated } = useAuthStore();
 
   return useQuery({
-    queryKey: ["affiliateProgress"],
+    queryKey: ['affiliateProgress'],
     queryFn: affiliate.getProgress,
     enabled: isAuthenticated,
     refetchOnWindowFocus: false,
@@ -50,7 +50,7 @@ export const useGetAppliedAffiliateCode = () => {
   const { isAuthenticated } = useAuthStore();
 
   const { data } = useQuery({
-    queryKey: ["affiliateCode"],
+    queryKey: ['affiliateCode'],
     queryFn: affiliate.getAppliedCode,
     enabled: isAuthenticated,
     refetchOnWindowFocus: false,

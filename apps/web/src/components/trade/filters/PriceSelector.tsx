@@ -1,7 +1,7 @@
 import { Accordion, AccordionItem, cn, Divider, Input, Slider } from "@heroui/react";
 import { useProductFiltersStore } from "@web/src/stores/productFilters";
 import { useTranslations } from "next-intl";
-import { ChangeEvent, useCallback, useEffect, useRef, useState } from "react";
+import { type ChangeEvent, useCallback, useEffect, useRef, useState } from "react";
 import AnimatedImage from "../../ui/common/AnimatedImage";
 
 interface PriceSelectorProps {
@@ -48,7 +48,7 @@ export default function PriceSelector({
     const finalInitialMax = Math.max(1, initialMax);
 
     setValue([finalInitialMin, finalInitialMax]);
-  }, []); // Run only when the side changes
+  }, [highestPrice, lowestPrice, storePriceFilter.max, storePriceFilter.min]); // Run only when the side changes
 
   // Effect 2: Sync local state FROM store changes (e.g., after resetFilters) OR when highestPrice changes
   useEffect(() => {
@@ -66,7 +66,7 @@ export default function PriceSelector({
     }
     // Intentionally not depending on `value` here, as this effect syncs FROM store/props TO local state
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [storePriceFilter, highestPrice]);
+  }, [storePriceFilter, highestPrice, value[0]]);
 
   // Debounced function to update the Zustand store
   const updateStore = useCallback(
@@ -94,7 +94,7 @@ export default function PriceSelector({
         setFilters(newFilters);
       }
     },
-    [isRight, highestPrice],
+    [isRight, highestPrice, lowestPrice, setFilters],
   );
 
   // --- User Input Handlers ---
@@ -118,7 +118,7 @@ export default function PriceSelector({
         updateStore(finalValue);
       }, 150); // Debounce for slider
     },
-    [updateStore, highestPrice], // Depend on highestPrice for clamping
+    [updateStore, highestPrice, lowestPrice], // Depend on highestPrice for clamping
   );
 
   // Handle input changes -> Update local state immediately, debounce store update
@@ -155,7 +155,7 @@ export default function PriceSelector({
         updateStore(updatedValue);
       }, 300); // Longer debounce for inputs
     },
-    [value, updateStore, highestPrice],
+    [value, updateStore, highestPrice, lowestPrice],
   );
 
   // Clean up debounce timer on unmount
@@ -169,11 +169,11 @@ export default function PriceSelector({
 
   // --- Render ---
   return (
-    <Accordion className="!px-0 bg-transparent" defaultExpandedKeys={["1"]}>
+    <Accordion className="px-0! bg-transparent" defaultExpandedKeys={["1"]}>
       <AccordionItem
         key="1"
         aria-label="Price"
-        className="mt-5 rounded-lg !shadow-none"
+        className="mt-5 rounded-lg shadow-none!"
         classNames={{
           heading: "font-semibold text-xs leading-4",
           trigger: "!py-0 pb-2 justify-between data-[focus-visible=true]:outline-none",
@@ -207,7 +207,7 @@ export default function PriceSelector({
             value={Math.round(value[0] ?? 1).toString()}
             onChange={handleInputChange("min")}
           />
-          <Divider className="bg-white w-full max-w-2 h-[2px]" />
+          <Divider className="bg-white w-full max-w-2 h-0.5" />
           <Input
             classNames={{
               base: "bg-gray-900/40 rounded-md border border-slate-700 text-white/80  h-7 shadow-md",
@@ -251,13 +251,13 @@ export default function PriceSelector({
               <div className="absolute inset-0 rounded-full bg-[#EA384D]/20 blur-lg transition-opacity" />
               <div className="absolute -inset-1 rounded-full bg-[#EA384D]/10 blur-lg" />
               <div className="absolute -inset-0.5 rounded-full bg-[#191D29]" />
-              <div className="absolute -inset-0.5 rounded-full bg-gradient-to-r from-[#EA384D] to-[#952f3b] opacity-15" />
+              <div className="absolute -inset-0.5 rounded-full bg-linear-to-r from-[#EA384D] to-[#952f3b] opacity-15" />
               <span
                 className={cn(
                   "transition-transform shadow-xl rounded-full w-2 h-2 block group-data-[dragging=true]:scale-[1.8] relative z-10 opacity-50",
                   index === 0
-                    ? "bg-gradient-to-br from-[#EA384D] to-[#952f3b] shadow-[0_0_25px_rgba(234,56,77,0.2)]"
-                    : "bg-gradient-to-br from-[#952f3b] to-[#EA384D] shadow-[0_0_25px_rgba(234,56,77,0.2)]",
+                    ? "bg-linear-to-br from-[#EA384D] to-[#952f3b] shadow-[0_0_25px_rgba(234,56,77,0.2)]"
+                    : "bg-linear-to-br from-[#952f3b] to-[#EA384D] shadow-[0_0_25px_rgba(234,56,77,0.2)]",
                 )}
               />
             </div>

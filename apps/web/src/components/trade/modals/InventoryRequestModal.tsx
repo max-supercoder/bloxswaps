@@ -1,4 +1,4 @@
-import { BotResponseDto } from "@bloxswaps/dto/dist/dtos/bot/bot-response.dto";
+import type { BotResponseDto } from '@bloxswaps/dto/dist/dtos/bot/bot-response.dto';
 import {
   Avatar,
   Button,
@@ -7,13 +7,13 @@ import {
   ModalContent,
   ModalFooter,
   ModalHeader,
-} from "@heroui/react";
-import { ArrowSquareOutIcon, ArrowsClockwiseIcon } from "@phosphor-icons/react";
-import { useIsMobile } from "@web/src/hooks/util/useDeviceType";
-import { motion } from "framer-motion";
-import { useTranslations } from "next-intl";
-import { useCallback, useMemo } from "react";
-import { SiRoblox } from "react-icons/si";
+} from '@heroui/react';
+import { ArrowSquareOutIcon, ArrowsClockwiseIcon } from '@phosphor-icons/react';
+import { useIsMobile } from '@web/src/hooks/util/useDeviceType';
+import { motion } from 'framer-motion';
+import { useTranslations } from 'next-intl';
+import { useCallback, useMemo } from 'react';
+import { SiRoblox } from 'react-icons/si';
 interface InventoryRequestModalProps {
   botInfo: BotResponseDto | null;
   isOpen: boolean;
@@ -28,11 +28,11 @@ export default function InventoryRequestModal({
   const t = useTranslations();
   const isMobile = useIsMobile();
   const botName = useMemo(() => {
-    return botInfo?.name || "BLOXSWAP_BOT";
+    return botInfo?.name || 'BLOXSWAP_BOT';
   }, [botInfo]);
 
   const botAvatar = useMemo(() => {
-    return botInfo?.image || "";
+    return botInfo?.image || '';
   }, [botInfo]);
 
   const botProfileLink = useMemo(() => {
@@ -53,13 +53,13 @@ export default function InventoryRequestModal({
 
   const handleJoinLobby = useCallback(() => {
     if (linkCode) {
-      window.open(linkCode, "_blank");
+      window.open(linkCode, '_blank');
     }
   }, [linkCode]);
 
   const handleViewBotProfile = useCallback(() => {
     if (botProfileLink) {
-      window.open(botProfileLink, "_blank");
+      window.open(botProfileLink, '_blank');
     }
   }, [botProfileLink]);
 
@@ -71,17 +71,17 @@ export default function InventoryRequestModal({
     <Modal
       backdrop="blur"
       classNames={{
-        backdrop: "bg-black/60 backdrop-blur-sm",
-        base: "bg-gradient-to-bl from-black to-dark border border-slate-800 shadow-xl",
-        body: "p-6",
-        header: "border-b border-slate-700",
-        footer: "border-t border-slate-700",
+        backdrop: 'bg-black/60 backdrop-blur-sm',
+        base: 'bg-gradient-to-bl from-black to-dark border border-slate-800 shadow-xl',
+        body: 'p-6',
+        header: 'border-b border-slate-700',
+        footer: 'border-t border-slate-700',
       }}
       isDismissable={true}
       isKeyboardDismissDisabled={false}
       isOpen={isOpen}
       placement="center"
-      size={isMobile ? "full" : "lg"}
+      size={isMobile ? 'full' : 'lg'}
       onClose={onClose}
     >
       <ModalContent>
@@ -89,7 +89,7 @@ export default function InventoryRequestModal({
           <div className="flex items-center gap-2">
             <SiRoblox className="h-6 w-6 text-roblox" />
             <span className="text-white font-bold text-lg">
-              {t("PAGES.TRADE.INVENTORY_REQUEST.TITLE")}
+              {t('PAGES.TRADE.INVENTORY_REQUEST.TITLE')}
             </span>
           </div>
         </ModalHeader>
@@ -103,10 +103,10 @@ export default function InventoryRequestModal({
             <div className="flex flex-col gap-4">
               <div className="bg-slate-800/30 p-4 rounded-lg border border-slate-700">
                 <h3 className="text-white font-semibold mb-3">
-                  {t("PAGES.TRADE.INVENTORY_REQUEST.STEP_1.TITLE")}
+                  {t('PAGES.TRADE.INVENTORY_REQUEST.STEP_1.TITLE')}
                 </h3>
                 <p className="text-slate-300 text-sm mb-4">
-                  {t("PAGES.TRADE.INVENTORY_REQUEST.STEP_1.BODY")}
+                  {t('PAGES.TRADE.INVENTORY_REQUEST.STEP_1.BODY')}
                 </p>
                 <button
                   type="button"
@@ -120,7 +120,7 @@ export default function InventoryRequestModal({
                   <div className="flex-1">
                     <h4 className="text-white font-bold">{botName}</h4>
                     <p className="text-slate-300 text-xs">
-                      {t("PAGES.TRADE.INVENTORY_REQUEST.STEP_1.TRADING_BOT_NAME")}
+                      {t('PAGES.TRADE.INVENTORY_REQUEST.STEP_1.TRADING_BOT_NAME')}
                     </p>
                   </div>
                   {botProfileLink && (
@@ -136,33 +136,33 @@ export default function InventoryRequestModal({
                   )}
                 </button>
                 <p className="text-slate-300 text-sm mb-3">
-                  {t("PAGES.TRADE.INVENTORY_REQUEST.STEP_1.TRADING_BOT_DESCRIPTION")}
+                  {t('PAGES.TRADE.INVENTORY_REQUEST.STEP_1.TRADING_BOT_DESCRIPTION')}
                 </p>
                 <Button
                   className="bg-btn-grad border-roblox border-1 text-white font-semibold"
                   endContent={<ArrowSquareOutIcon size={16} />}
                   onPress={handleJoinLobby}
                 >
-                  {t("PAGES.TRADE.INVENTORY_REQUEST.STEP_1.TRADING_BOT_LINK")}
+                  {t('PAGES.TRADE.INVENTORY_REQUEST.STEP_1.TRADING_BOT_LINK')}
                 </Button>
               </div>
 
               <div className="bg-slate-800/30 p-4 rounded-lg border border-slate-700">
                 <h3 className="text-white font-semibold mb-2">
-                  {t("PAGES.TRADE.INVENTORY_REQUEST.STEP_2.TITLE")}
+                  {t('PAGES.TRADE.INVENTORY_REQUEST.STEP_2.TITLE')}
                 </h3>
                 <p className="text-slate-300 text-sm mb-3">
-                  {t("PAGES.TRADE.INVENTORY_REQUEST.STEP_2.BODY")}
+                  {t('PAGES.TRADE.INVENTORY_REQUEST.STEP_2.BODY')}
                 </p>
                 <p className="text-slate-300 text-sm mb-4">
-                  {t("PAGES.TRADE.INVENTORY_REQUEST.STEP_2.BODY_2")}
+                  {t('PAGES.TRADE.INVENTORY_REQUEST.STEP_2.BODY_2')}
                 </p>
                 <Button
                   className="bg-btn-grad border-roblox border-1 text-white font-semibold"
                   endContent={<ArrowsClockwiseIcon size={16} />}
                   onPress={handleRefreshPage}
                 >
-                  {t("PAGES.TRADE.INVENTORY_REQUEST.STEP_2.REFRESH_INVENTORY")}
+                  {t('PAGES.TRADE.INVENTORY_REQUEST.STEP_2.REFRESH_INVENTORY')}
                 </Button>
               </div>
             </div>
@@ -175,7 +175,7 @@ export default function InventoryRequestModal({
             className="bg-btn-grad border-roblox border-1 text-white font-semibold"
             onPress={() => onClose(false)}
           >
-            {t("COMMON.CLOSE")}
+            {t('COMMON.CLOSE')}
           </Button>
         </ModalFooter>
       </ModalContent>

@@ -1,14 +1,14 @@
-"use client";
+'use client';
 
-import { cn } from "@heroui/theme";
+import { cn } from '@heroui/theme';
 import {
   animate,
   AnimatePresence,
   motion,
   useAnimationControls,
   useMotionValue,
-} from "framer-motion";
-import { useEffect, useRef, useState } from "react";
+} from 'framer-motion';
+import { useEffect, useRef, useState } from 'react';
 
 interface AnimatedNumberProps {
   value: number;
@@ -17,13 +17,13 @@ interface AnimatedNumberProps {
   decimals?: number;
   prefix?: string | React.ReactNode;
   suffix?: string | React.ReactNode;
-  ease?: "easeOut" | "easeIn" | "easeInOut" | "linear";
+  ease?: 'easeOut' | 'easeIn' | 'easeInOut' | 'linear';
   formatter?: (value: number) => string;
   scaleUpOnChange?: boolean;
   glowOnChange?: boolean;
   showChangeIndicator?: boolean;
   changeIndicatorDuration?: number;
-  indicatorDirection?: "up" | "down";
+  indicatorDirection?: 'up' | 'down';
 }
 
 export default function AnimatedNumber({
@@ -35,14 +35,14 @@ export default function AnimatedNumber({
   glowOnChange = false,
   showChangeIndicator = false,
   changeIndicatorDuration = 0.8,
-  indicatorDirection = "up",
-  prefix = "$",
-  suffix = "",
-  ease = "easeOut",
+  indicatorDirection = 'up',
+  prefix = '$',
+  suffix = '',
+  ease = 'easeOut',
   formatter,
 }: AnimatedNumberProps) {
   const [displayValue, setDisplayValue] = useState(
-    formatter ? formatter(value) : value.toFixed(decimals),
+    formatter ? formatter(value) : value.toFixed(decimals)
   );
   const motionValue = useMotionValue(value);
   const controls = useAnimationControls();
@@ -51,28 +51,28 @@ export default function AnimatedNumber({
 
   const [changeInfo, setChangeInfo] = useState<{
     amount: number;
-    direction: "increase" | "decrease";
+    direction: 'increase' | 'decrease';
   } | null>(null);
 
   const spanRef = useRef<HTMLSpanElement>(null);
   useEffect(() => {
     if (spanRef.current && !initialColor.current) {
-      initialColor.current = window.getComputedStyle(spanRef.current).color || "inherit";
+      initialColor.current = window.getComputedStyle(spanRef.current).color || 'inherit';
     }
   }, []);
 
   useEffect(() => {
     const oldValue = motionValue.get();
     const change = value - oldValue;
-    const direction = change > 0 ? "increase" : change < 0 ? "decrease" : null;
+    const direction = change > 0 ? 'increase' : change < 0 ? 'decrease' : null;
     let indicatorTimeoutId: NodeJS.Timeout | null = null;
 
     if (!isInitialMount.current && direction) {
-      const targetColor = direction === "increase" ? "rgb(34 197 94)" : "rgb(239 68 68)";
+      const targetColor = direction === 'increase' ? 'rgb(34 197 94)' : 'rgb(239 68 68)';
       const targetShadow =
-        direction === "increase"
-          ? "0 0 10px rgba(34, 197, 94, 1)"
-          : "0 0 10px rgba(239, 68, 68, 1)";
+        direction === 'increase'
+          ? '0 0 10px rgba(34, 197, 94, 1)'
+          : '0 0 10px rgba(239, 68, 68, 1)';
 
       let scaleAnimation = {};
       if (scaleUpOnChange) {
@@ -90,7 +90,7 @@ export default function AnimatedNumber({
       if (glowOnChange && initialColor.current) {
         colorAnimation = {
           color: [initialColor.current, targetColor, initialColor.current],
-          textShadow: ["none", targetShadow, "none"],
+          textShadow: ['none', targetShadow, 'none'],
         };
       }
       // } else if (glowOnChange) {
@@ -100,7 +100,7 @@ export default function AnimatedNumber({
       controls.start({
         ...scaleAnimation,
         ...colorAnimation,
-        transition: { duration: duration * 0.8, ease: "easeOut", times: [0, 0.5, 1] },
+        transition: { duration: duration * 0.8, ease: 'easeOut', times: [0, 0.5, 1] },
       });
 
       if (showChangeIndicator) {
@@ -139,33 +139,33 @@ export default function AnimatedNumber({
     controls,
   ]);
 
-  const yMovement = indicatorDirection === "up" ? -1 : 1;
+  const yMovement = indicatorDirection === 'up' ? -1 : 1;
   const changeIndicatorVariants = {
     initial: { opacity: 0, y: 0 },
     animate: {
       opacity: 1,
       y: 35 * yMovement,
-      transition: { duration: changeIndicatorDuration, ease: "easeOut" },
+      transition: { duration: changeIndicatorDuration, ease: 'easeOut' },
     },
     exit: {
       opacity: 0,
       y: 50 * yMovement,
-      transition: { duration: changeIndicatorDuration * 0.5, ease: "easeIn" },
+      transition: { duration: changeIndicatorDuration * 0.5, ease: 'easeIn' },
     },
   };
 
   const indicatorPositionStyle =
-    indicatorDirection === "up"
-      ? { top: "-1.6em", textShadow: "0 1px 2px rgba(0,0,0,0.5)" }
-      : { bottom: "-1.6em", textShadow: "0 1px 2px rgba(0,0,0,0.5)" };
+    indicatorDirection === 'up'
+      ? { top: '-1.6em', textShadow: '0 1px 2px rgba(0,0,0,0.5)' }
+      : { bottom: '-1.6em', textShadow: '0 1px 2px rgba(0,0,0,0.5)' };
 
   return (
-    <div className="relative inline-flex items-center" style={{ fontSize: "inherit" }}>
+    <div className="relative inline-flex items-center" style={{ fontSize: 'inherit' }}>
       <motion.span
         ref={spanRef}
         animate={controls}
-        className={cn("inline-flex font-medium items-center", className)}
-        style={{ color: initialColor.current ?? "inherit" }}
+        className={cn('inline-flex font-medium items-center', className)}
+        style={{ color: initialColor.current ?? 'inherit' }}
       >
         {prefix}
         {displayValue}
@@ -177,18 +177,18 @@ export default function AnimatedNumber({
           <motion.span
             animate="animate"
             className={cn(
-              "absolute left-1/2 -translate-x-1/2 whitespace-nowrap px-2 py-0.5 z-[1000]",
-              "text-xl font-black z-10",
-              changeInfo.direction === "increase"
-                ? "text-emerald-400 drop-shadow-[0_0_8px_rgba(52,211,153,0.7)]"
-                : "text-rose-400 drop-shadow-[0_0_8px_rgba(251,113,133,0.7)]",
+              'absolute left-1/2 -translate-x-1/2 whitespace-nowrap px-2 py-0.5 z-[1000]',
+              'text-xl font-black z-10',
+              changeInfo.direction === 'increase'
+                ? 'text-emerald-400 drop-shadow-[0_0_8px_rgba(52,211,153,0.7)]'
+                : 'text-rose-400 drop-shadow-[0_0_8px_rgba(251,113,133,0.7)]'
             )}
             exit="exit"
             initial="initial"
             style={indicatorPositionStyle}
             variants={changeIndicatorVariants}
           >
-            {changeInfo.direction === "increase" ? "+" : ""}
+            {changeInfo.direction === 'increase' ? '+' : ''}
             {formatter ? formatter(changeInfo.amount) : changeInfo.amount.toFixed(decimals)}
           </motion.span>
         )}

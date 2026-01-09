@@ -1,6 +1,6 @@
 import { CoinsIcon, LifebuoyIcon, SparkleIcon, SwapIcon } from "@phosphor-icons/react";
-import { Link } from "@web/src/i18n/navigation";
-import { ComponentProps } from "react";
+import type { Link } from "@web/src/i18n/navigation";
+import type { ComponentProps } from "react";
 export type Href = ComponentProps<typeof Link>["href"];
 
 type BaseItem = {

@@ -14,13 +14,25 @@
       "recommended": true,
       "suspicious": {
         "recommended": true,
-        "noExplicitAny": "off"
+        "noExplicitAny": "error"
       },
       "correctness": {
-        "recommended": false
+        "noUnusedVariables": {
+          "level": "error",
+          "fix": "unsafe"
+        },
+        "noUnusedFunctionParameters": {
+          "fix": "unsafe",
+          "level": "error"
+        },
+        "recommended": true
       },
       "style": {
-        "recommended": false
+        "useConst": {
+          "level": "warn",
+          "fix": "unsafe"
+        },
+        "recommended": true
       }
     }
   },
@@ -37,6 +49,7 @@
       "!**/coverage",
       "!apps/api",
       "!apps/web/public/**/fonts",
+      "!apps/web/src/lib/contentful/__generated",
       "!apps/web/public/**/images",
       "!apps/web/src/styles/**/*.css",
       "!packages/tsconfig"

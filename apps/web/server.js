@@ -1,8 +1,8 @@
-const { createServer } = require("https");
-const { parse } = require("url");
+const { createServer } = require("node:https");
+const { parse } = require("node:url");
 const next = require("next");
-const fs = require("fs");
-const path = require("path");
+const fs = require("node:fs");
+const path = require("node:path");
 
 const dev = process.env.NODE_ENV !== "production";
 const app = next({ dev });

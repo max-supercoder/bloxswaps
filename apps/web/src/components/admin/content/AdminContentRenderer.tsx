@@ -1,21 +1,12 @@
 ﻿"use client";
 
-import { AdminSearchResultRobloxUser } from "@web/src/types/admin";
-import { ReactNode } from "react";
+import type { AdminSearchResultRobloxUser } from "@web/src/types/admin";
+import type { ReactNode } from "react";
 import TabNavigation from "../TabNavigation";
 import { SYSTEM_TAB_ITEMS, TRADE_TAB_ITEMS, USER_TAB_ITEMS } from "../constants";
 import BotManagement from "../system/BotManagement";
 import PriceManagement from "../system/PriceManagement";
-import RecentTrades from "../trades/RecentTrades";
-import UserTrades from "../trades/UserTrades";
-import {
-  LoadingState,
-  MainTab,
-  SystemTab,
-  TradeTab,
-  TradeWithItemDetails,
-  UserTab,
-} from "../types";
+import { type LoadingState, MainTab, SystemTab, type TradeTab, UserTab } from "../types";
 import BalanceManagement from "../users/BalanceManagement";
 import UserActions from "../users/UserActions";
 import UserSearch from "../users/UserSearch";
@@ -29,8 +20,6 @@ interface TabState {
 }
 
 interface AdminData {
-  recentTrades: TradeWithItemDetails[];
-  userTrades: TradeWithItemDetails[];
   selectedUser: AdminSearchResultRobloxUser | null;
 }
 
@@ -52,8 +41,6 @@ interface FormHandlers {
 }
 
 interface ApiOperations {
-  onFetchRecentTrades: () => void;
-  onFetchUserTrades: () => void;
   onAdjustBalance: (amount: number) => void;
   onBanUser: (username?: string, reason?: string) => void;
   onUnbanUser: (username?: string) => void;
@@ -88,13 +75,11 @@ export default function AdminContentRenderer({
 }: AdminContentRendererProps): ReactNode {
   // Destructure for easier access
   const { activeMainTab, activeTradeTab, activeUserTab, activeSystemTab } = tabState;
-  const { recentTrades, userTrades, selectedUser } = data;
+  const { selectedUser } = data;
   const { balanceAmount, tradingEnabled } = formState;
   const { onTradeTabChange, onUserTabChange, onSystemTabChange } = tabHandlers;
   const { setBalanceAmount } = formHandlers;
   const {
-    onFetchRecentTrades,
-    onFetchUserTrades,
     onAdjustBalance,
     onBanUser,
     onUnbanUser,
@@ -110,11 +95,7 @@ export default function AdminContentRenderer({
         <TradesContent
           activeTradeTab={activeTradeTab}
           isLoading={isLoading}
-          recentTrades={recentTrades}
           selectedUser={selectedUser}
-          userTrades={userTrades}
-          onFetchRecentTrades={onFetchRecentTrades}
-          onFetchUserTrades={onFetchUserTrades}
           onTradeTabChange={onTradeTabChange}
         />
       );
@@ -129,7 +110,6 @@ export default function AdminContentRenderer({
           setBalanceAmount={setBalanceAmount}
           onAdjustBalance={onAdjustBalance}
           onBanUser={onBanUser}
-          onFetchUserTrades={onFetchUserTrades}
           onNavigateToUserTab={onNavigateToUserTab}
           onUnbanUser={onUnbanUser}
           onUserSelection={onUserSelection}
@@ -160,25 +140,12 @@ export default function AdminContentRenderer({
  */
 interface TradesContentProps {
   activeTradeTab: TradeTab;
-  recentTrades: TradeWithItemDetails[];
-  userTrades: TradeWithItemDetails[];
   selectedUser: AdminSearchResultRobloxUser | null;
   isLoading: LoadingState;
   onTradeTabChange: (tab: TradeTab) => void;
-  onFetchRecentTrades: () => void;
-  onFetchUserTrades: () => void;
 }
 
-function TradesContent({
-  activeTradeTab,
-  recentTrades,
-  selectedUser,
-  userTrades,
-  isLoading,
-  onTradeTabChange,
-  onFetchRecentTrades,
-  onFetchUserTrades,
-}: TradesContentProps) {
+function TradesContent({ activeTradeTab, onTradeTabChange }: TradesContentProps) {
   return (
     <>
       <TabNavigation
@@ -189,7 +156,7 @@ function TradesContent({
         onSelectionChange={(key) => onTradeTabChange(key as TradeTab)}
       />
 
-      {activeTradeTab === TradeTab.RECENT ? (
+      {/* {activeTradeTab === TradeTab.RECENT ? (
         <RecentTrades
           isLoading={isLoading.recentTrades}
           trades={recentTrades}
@@ -202,7 +169,7 @@ function TradesContent({
           trades={userTrades}
           onFetchTrades={onFetchUserTrades}
         />
-      )}
+      )} */}
     </>
   );
 }
@@ -221,7 +188,6 @@ interface UsersContentProps {
   onBanUser: (username?: string, reason?: string) => void;
   onUnbanUser: (username?: string) => void;
   onNavigateToUserTab: (tab: UserTab) => void;
-  onFetchUserTrades: () => void;
   onUserSelection: (user: AdminSearchResultRobloxUser | null) => void;
 }
 

@@ -19,14 +19,18 @@ import {
 import MobileFilter from "@web/src/components/trade/modals/MobileFilter";
 import SortModal from "@web/src/components/trade/modals/SortModal";
 import {
-  InventoryViewMode,
+  type InventoryViewMode,
   useSendInventorySync,
 } from "@web/src/hooks/inventory/useSendInventorySync";
 import { useInventoryStore } from "@web/src/stores/inventory";
-import { SORT_OPTIONS, SortOption, useProductFiltersStore } from "@web/src/stores/productFilters";
+import {
+  SORT_OPTIONS,
+  type SortOption,
+  useProductFiltersStore,
+} from "@web/src/stores/productFilters";
 import { motion } from "framer-motion";
 import { useTranslations } from "next-intl";
-import { ChangeEvent, memo, useCallback, useEffect, useMemo, useRef } from "react";
+import { type ChangeEvent, memo, useCallback, useEffect, useMemo, useRef } from "react";
 import SearchModal from "../modals/SearchModal";
 import ViewModal from "../modals/ViewModal";
 
@@ -279,7 +283,7 @@ function SearchCard({ isRight, tabs, activeTab, onTabChange }: Props) {
           </Button>
           <Button
             aria-label="sort"
-            className="max-w-48 min-w-[36px] h-full w-28 px-1 rounded-none flex justify-between items-center gap-2 shrink-0"
+            className="max-w-48 min-w-9 h-full w-28 px-1 rounded-none flex justify-between items-center gap-2 shrink-0"
             endContent={<CaretDownIcon className="block" size={15} />}
             startContent={<SelectedIcon size={15} />}
             onPress={onOpenSort}
@@ -311,7 +315,7 @@ function SearchCard({ isRight, tabs, activeTab, onTabChange }: Props) {
                   shouldBlockScroll={false}
                 >
                   <DropdownTrigger>
-                    <Button className="max-w-48 min-w-[36px] min-[1476px]:min-w-[140px] h-full w-fit p-2 bg-gray-900 rounded-none items-center gap-2">
+                    <Button className="max-w-48 min-w-9 min-[1476px]:min-w-[140px] h-full w-fit p-2 bg-gray-900 rounded-none items-center gap-2">
                       <EyeIcon className="" size={15} />
                       <p>{tabs[activeTab]}</p>
                       <CaretDownIcon className="block" size={15} />
@@ -361,7 +365,7 @@ function SearchCard({ isRight, tabs, activeTab, onTabChange }: Props) {
             <DropdownTrigger>
               <Button
                 aria-label="sort"
-                className="max-w-48 min-w-[36px] min-[1476px]:min-w-[140px] h-full w-fit p-2 bg-gray-900 rounded-none items-center gap-2"
+                className="max-w-48 min-w-9 min-[1476px]:min-w-[140px] h-full w-fit p-2 bg-gray-900 rounded-none items-center gap-2"
                 endContent={
                   <CaretDownIcon className="min-[1476px]:block hidden" height={15} width={15} />
                 }

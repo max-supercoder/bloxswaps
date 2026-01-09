@@ -1,9 +1,9 @@
-"use client";
+'use client';
 
-import Logo3D from "@web/public/images/tradeArrows.png";
-import { Link as LocaleLink } from "@web/src/i18n/navigation";
-import { useAuthStore } from "@web/src/stores/auth";
-import Image from "next/image";
+import Logo3D from '@web/public/images/tradeArrows.png';
+import { Link as LocaleLink } from '@web/src/i18n/navigation';
+import { useAuthStore } from '@web/src/stores/auth';
+import Image from 'next/image';
 
 interface MobileLogoProps {
   showSiteName?: boolean;
@@ -11,7 +11,7 @@ interface MobileLogoProps {
 
 export default function MobileLogo({ showSiteName = true }: MobileLogoProps) {
   const { isAuthenticated } = useAuthStore();
-  const linkHref = isAuthenticated ? "/trade" : "/";
+  const linkHref = isAuthenticated ? '/trade' : '/';
 
   const logoContent = (
     <div className="flex items-center gap-2">

@@ -1,13 +1,13 @@
-"use client";
+'use client';
 
-import { Autocomplete, AutocompleteItem, Avatar, Card, CardBody } from "@heroui/react";
-import { MagnifyingGlassIcon } from "@phosphor-icons/react";
-import { AdminSearchResultRobloxUser } from "@web/src/types/admin";
-import { motion } from "framer-motion";
-import { useState } from "react";
-import { useDebouncedCallback } from "use-debounce";
-import { ADMIN_ANIMATION_VARIANTS } from "../constants";
-import UserChip from "./UserChip";
+import { Autocomplete, AutocompleteItem, Avatar, Card, CardBody } from '@heroui/react';
+import { MagnifyingGlassIcon } from '@phosphor-icons/react';
+import type { AdminSearchResultRobloxUser } from '@web/src/types/admin';
+import { motion } from 'framer-motion';
+import { useState } from 'react';
+import { useDebouncedCallback } from 'use-debounce';
+import { ADMIN_ANIMATION_VARIANTS } from '../constants';
+import UserChip from './UserChip';
 
 interface UserSearchProps {
   selectedUser: AdminSearchResultRobloxUser | null;
@@ -41,7 +41,7 @@ export default function UserSearch({ selectedUser, onUserSelect, onUserRemove }:
       const data = await results.json();
       setSearchResults([data]);
     } catch (error) {
-      console.error("Search failed:", error);
+      console.error('Search failed:', error);
       setSearchResults([]);
     } finally {
       setIsSearching(false);
@@ -50,21 +50,21 @@ export default function UserSearch({ selectedUser, onUserSelect, onUserRemove }:
 
   // Input styles
   const inputStyles = {
-    base: "w-full",
-    label: "text-white text-xs font-bold mb-1.5",
+    base: 'w-full',
+    label: 'text-white text-xs font-bold mb-1.5',
     inputWrapper: [
-      "bg-[#060607]",
-      "border-[#1A1A1D]/50 border-1",
-      "data-[hover=true]:border-[#1A1A1D]/80",
-      "group-data-[focus=true]:border-accent/70",
-      "h-10",
-      "rounded-md",
-      "shadow-lg",
-      "shadow-black/10",
+      'bg-[#060607]',
+      'border-[#1A1A1D]/50 border-1',
+      'data-[hover=true]:border-[#1A1A1D]/80',
+      'group-data-[focus=true]:border-accent/70',
+      'h-10',
+      'rounded-md',
+      'shadow-lg',
+      'shadow-black/10',
     ],
-    input: ["text-white", "placeholder:text-gray-500/70", "text-xs", "border-none", "text-[16px]"],
-    description: "text-xs text-gray-400 mt-1.5",
-    errorMessage: "text-tiny text-danger mt-1",
+    input: ['text-white', 'placeholder:text-gray-500/70', 'text-xs', 'border-none', 'text-[16px]'],
+    description: 'text-xs text-gray-400 mt-1.5',
+    errorMessage: 'text-tiny text-danger mt-1',
   };
 
   return (
@@ -85,7 +85,7 @@ export default function UserSearch({ selectedUser, onUserSelect, onUserRemove }:
               <div>
                 <h3 className="text-white text-lg font-bold">User Search</h3>
                 <p className="text-sm text-gray-400">
-                  {selectedUser ? "Selected User" : "Search for any user on Roblox"}
+                  {selectedUser ? 'Selected User' : 'Search for any user on Roblox'}
                 </p>
               </div>
             </div>
@@ -105,9 +105,9 @@ export default function UserSearch({ selectedUser, onUserSelect, onUserRemove }:
               {/* Search Input */}
               <Autocomplete
                 classNames={{
-                  base: "w-full",
-                  listbox: "bg-[#0A0A0B] border-[#1A1A1D]/50 rounded-lg shadow-2xl",
-                  popoverContent: "bg-[#0A0A0B] border-[#1A1A1D]/50 rounded-lg shadow-2xl",
+                  base: 'w-full',
+                  listbox: 'bg-[#0A0A0B] border-[#1A1A1D]/50 rounded-lg shadow-2xl',
+                  popoverContent: 'bg-[#0A0A0B] border-[#1A1A1D]/50 rounded-lg shadow-2xl',
                 }}
                 defaultItems={searchResults}
                 inputProps={{
@@ -121,7 +121,7 @@ export default function UserSearch({ selectedUser, onUserSelect, onUserRemove }:
                 onSelectionChange={(key) => {
                   if (key) {
                     const user = searchResults.find(
-                      (u) => `${u.id}-${u.username}` === key.toString(),
+                      (u) => `${u.id}-${u.username}` === key.toString()
                     );
                     if (user) {
                       onUserSelect(user);
@@ -136,7 +136,7 @@ export default function UserSearch({ selectedUser, onUserSelect, onUserRemove }:
                       <Avatar
                         alt={item.username}
                         className="w-8 h-8"
-                        src={item.avatarUrl || "/images/roblox-placeholder.png"}
+                        src={item.avatarUrl || '/images/roblox-placeholder.png'}
                       />
                     }
                     textValue={item.username}

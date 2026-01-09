@@ -1,11 +1,11 @@
-import { documentToReactComponents, Options } from "@contentful/rich-text-react-renderer";
-import { BLOCKS, INLINES, MARKS } from "@contentful/rich-text-types";
+import { documentToReactComponents, type Options } from "@contentful/rich-text-react-renderer";
+import { BLOCKS, INLINES, MARKS, type Document } from "@contentful/rich-text-types";
 import env from "@web/env.mjs";
 // Use SSR-compatible icon variant to avoid React context on the server
 import { LinkSimpleIcon } from "@phosphor-icons/react/ssr";
 import Image from "next/image";
 import { default as Link, default as NextLink } from "next/link";
-import React from "react";
+import type React from "react";
 
 // Define a type for your asset links if you have specific fields you rely on
 interface AssetLink {
@@ -26,7 +26,7 @@ interface AssetLink {
 
 interface RichTextProps {
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  json: any; // The JSON output from Contentful Rich Text field
+  json: Document; // The JSON output from Contentful Rich Text field
   links?: {
     assets?: {
       block?: AssetLink[];
@@ -87,31 +87,31 @@ const defaultOptions = (links?: RichTextProps["links"]): Options => ({
         </NextLink>
       );
     },
-    [BLOCKS.HEADING_1]: (node, children) => (
+    [BLOCKS.HEADING_1]: (_node, children) => (
       <h1 className="text-4xl font-bold my-6 text-white/95 leading-tight">{children}</h1>
     ),
-    [BLOCKS.HEADING_2]: (node, children) => (
+    [BLOCKS.HEADING_2]: (_node, children) => (
       <h2 className="text-3xl font-bold my-5 text-white/95 leading-tight">{children}</h2>
     ),
-    [BLOCKS.HEADING_3]: (node, children) => (
+    [BLOCKS.HEADING_3]: (_node, children) => (
       <h3 className="text-2xl font-bold my-4 text-white/90 leading-tight">{children}</h3>
     ),
-    [BLOCKS.HEADING_4]: (node, children) => (
+    [BLOCKS.HEADING_4]: (_node, children) => (
       <h4 className="text-xl font-bold my-3 text-white/90 leading-tight">{children}</h4>
     ),
-    [BLOCKS.HEADING_5]: (node, children) => (
+    [BLOCKS.HEADING_5]: (_node, children) => (
       <h5 className="text-lg font-bold my-2 text-white/85 leading-tight">{children}</h5>
     ),
-    [BLOCKS.HEADING_6]: (node, children) => (
+    [BLOCKS.HEADING_6]: (_node, children) => (
       <h6 className="text-base font-bold my-2 text-white/85 leading-tight">{children}</h6>
     ),
-    [BLOCKS.PARAGRAPH]: (node, children) => (
+    [BLOCKS.PARAGRAPH]: (_node, children) => (
       <p className="my-4 leading-relaxed text-white/80">{children}</p>
     ),
-    [BLOCKS.UL_LIST]: (node, children) => (
+    [BLOCKS.UL_LIST]: (_node, children) => (
       <ul className="list-disc list-inside my-4 pl-4 text-white/80">{children}</ul>
     ),
-    [BLOCKS.OL_LIST]: (node: any, children) => {
+    [BLOCKS.OL_LIST]: (node, children) => {
       // Contentful lets you set `start` and `type` on an ordered-list node
       const { start, type } = node.data as {
         start?: number;
@@ -148,7 +148,7 @@ const defaultOptions = (links?: RichTextProps["links"]): Options => ({
     [BLOCKS.LIST_ITEM]: (_node, children) => (
       <li className="list-item my-2 [&>p]:inline [&>p]:m-0">{children}</li>
     ),
-    [BLOCKS.QUOTE]: (node, children) => (
+    [BLOCKS.QUOTE]: (_node, children) => (
       <blockquote className="border-l-4 border-primary-500/70 pl-4 my-6 py-2 bg-blueGrey/10 italic text-white/75 rounded-r">
         {children}
       </blockquote>
@@ -173,7 +173,7 @@ const defaultOptions = (links?: RichTextProps["links"]): Options => ({
       }
       return null;
     },
-    [BLOCKS.TABLE]: (node, children) => {
+    [BLOCKS.TABLE]: (_node, children) => {
       return (
         <div className="my-6 w-full overflow-x-auto">
           <table className="w-full border-collapse bg-dark-blue-two/50 rounded-lg overflow-hidden">
@@ -182,13 +182,13 @@ const defaultOptions = (links?: RichTextProps["links"]): Options => ({
         </div>
       );
     },
-    [BLOCKS.TABLE_ROW]: (node, children) => (
+    [BLOCKS.TABLE_ROW]: (_node, children) => (
       <tr className="border-b border-blueGrey/30">{children}</tr>
     ),
-    [BLOCKS.TABLE_CELL]: (node, children) => (
+    [BLOCKS.TABLE_CELL]: (_node, children) => (
       <td className="p-3 border-r border-blueGrey/30 text-white/80">{children}</td>
     ),
-    [BLOCKS.TABLE_HEADER_CELL]: (node, children) => (
+    [BLOCKS.TABLE_HEADER_CELL]: (_node, children) => (
       <th className="p-3 border-r border-blueGrey/30 font-bold text-white bg-blueGrey/20">
         {children}
       </th>

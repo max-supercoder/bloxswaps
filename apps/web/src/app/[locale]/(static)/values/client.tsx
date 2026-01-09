@@ -1,7 +1,7 @@
 "use client";
 
 import type { InventoryItem } from "@web/src/@types/api.responses";
-import FiltersBar, { SortDir, SortKey } from "@web/src/components/value-sheet/FiltersBar";
+import FiltersBar, { type SortDir, type SortKey } from "@web/src/components/value-sheet/FiltersBar";
 import ItemsTable from "@web/src/components/value-sheet/ItemsTable";
 import PageHeader from "@web/src/components/value-sheet/PageHeader";
 import PaginationFooter from "@web/src/components/value-sheet/PaginationFooter";

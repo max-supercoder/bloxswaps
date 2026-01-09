@@ -2,7 +2,7 @@ import ENGLISH_ONLY_ROUTES from "@web/data/englishOnlyRoutes";
 import Providers from "@web/src/app/[locale]/providers";
 import { ContentLayout } from "@web/src/components/layout/ContentLayout";
 import ErrorDisplay from "@web/src/components/ui/common/ErrorDisplay";
-import { Locale } from "@web/src/i18n/request";
+import type { Locale } from "@web/src/i18n/request";
 import { routing } from "@web/src/i18n/routing";
 import { getMessages, setRequestLocale } from "next-intl/server";
 import { notFound } from "next/navigation";
@@ -29,20 +29,16 @@ export const dynamicParams = false;
 // This is used to verify if the locale is supported
 
 // Check if the current path is in the English-only list
-function isEnglishOnlyRoute(params: any): boolean {
+async function isEnglishOnlyRoute(params: LayoutProps<"/[locale]">["params"]): Promise<boolean> {
   try {
+    const resolvedParams = await params;
     // Get the current pathname from params if available
     let pathname = "";
 
-    // If we can extract route information from params
-    if (params.rest) {
-      pathname = `/${params.rest.join("/")}`;
-    } else {
-      // Check if there are segments in params that might indicate the current route
-      const segments = Object.keys(params).filter((key) => key !== "locale");
-      if (segments.length > 0) {
-        pathname = `/${segments[0]}`;
-      }
+    // Check if there are segments in params that might indicate the current route
+    const segments = Object.keys(resolvedParams).filter((key) => key !== "locale");
+    if (segments.length > 0) {
+      pathname = `/${segments[0]}`;
     }
 
     // Check if any of the English-only routes match the current pathname
@@ -77,14 +73,14 @@ export default async function Layout({ children, params }: LayoutProps<"/[locale
   // Set the locale for requests - using next-intl 4.0.2
   setRequestLocale(locale);
 
-  const isEnglishOnly = isEnglishOnlyRoute(await params);
+  const isEnglishOnly = await isEnglishOnlyRoute(params);
   const effectiveLocale = locale !== "en" && isEnglishOnly ? "en" : locale;
   const messages = await getMessages({ locale: effectiveLocale });
 
   try {
     return (
       <html
-        className={cn(rubik.variable, "font-sans", "subpixel-antialiased", "dark")}
+        className={cn(rubik.variable, "font-sans", "subpixel-antialiased", "dark", "scroll-smooth")}
         dir="ltr"
         lang={locale}
       >

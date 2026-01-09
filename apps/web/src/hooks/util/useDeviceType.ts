@@ -1,6 +1,6 @@
-"use client";
+'use client';
 
-import { useEffect, useState } from "react";
+import { useEffect, useState } from 'react';
 
 // Adjusted breakpoints for more standard device sizes
 const BREAKPOINTS = {
@@ -8,7 +8,7 @@ const BREAKPOINTS = {
   TABLET: 1024, // Standard tablet breakpoint
 } as const;
 
-type DeviceType = "mobile" | "tablet" | "desktop";
+type DeviceType = 'mobile' | 'tablet' | 'desktop';
 
 // Helper function to determine device type using both width and user agent.
 // This logic now runs safely on the client side.
@@ -22,17 +22,17 @@ function determineDeviceType(): DeviceType {
 
   // If screen width is very small, it's definitely a mobile device.
   if (width < BREAKPOINTS.MOBILE) {
-    return "mobile";
+    return 'mobile';
   }
 
   // If the user agent identifies it as a tablet, or the width is in the tablet range,
   // classify it as a tablet.
   if (isTabletUA || width < BREAKPOINTS.TABLET) {
-    return "tablet";
+    return 'tablet';
   }
 
   // Otherwise, it's a desktop.
-  return "desktop";
+  return 'desktop';
 }
 
 export function useDeviceType(): DeviceType | undefined {
@@ -40,7 +40,7 @@ export function useDeviceType(): DeviceType | undefined {
 
   useEffect(() => {
     // This check ensures the device detection logic only runs in the browser.
-    if (typeof window === "undefined") {
+    if (typeof window === 'undefined') {
       return;
     }
 
@@ -52,8 +52,8 @@ export function useDeviceType(): DeviceType | undefined {
 
     calculateAndSetCurrentDeviceType(); // Set the initial device type
 
-    window.addEventListener("resize", calculateAndSetCurrentDeviceType);
-    return () => window.removeEventListener("resize", calculateAndSetCurrentDeviceType);
+    window.addEventListener('resize', calculateAndSetCurrentDeviceType);
+    return () => window.removeEventListener('resize', calculateAndSetCurrentDeviceType);
   }, []); // Empty dependency array ensures this runs once after the component mounts
 
   return currentDeviceType;
@@ -62,5 +62,5 @@ export function useDeviceType(): DeviceType | undefined {
 // For backward compatibility
 export function useIsMobile(): boolean {
   const deviceType = useDeviceType();
-  return deviceType === "mobile" || deviceType === "tablet";
+  return deviceType === 'mobile' || deviceType === 'tablet';
 }

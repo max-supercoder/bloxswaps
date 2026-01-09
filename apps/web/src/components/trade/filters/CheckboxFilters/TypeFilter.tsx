@@ -1,9 +1,9 @@
-import { Accordion, AccordionItem, CheckboxGroup } from "@heroui/react";
-import { useProductFiltersStore } from "@web/src/stores/productFilters";
-import { useProductsStore } from "@web/src/stores/products";
-import { useTranslations } from "next-intl";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import CheckboxFilterItem from "./CheckboxFilterItem";
+import { Accordion, AccordionItem, CheckboxGroup } from '@heroui/react';
+import { useProductFiltersStore } from '@web/src/stores/productFilters';
+import { useProductsStore } from '@web/src/stores/products';
+import { useTranslations } from 'next-intl';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import CheckboxFilterItem from './CheckboxFilterItem';
 
 interface TypeFilterProps {
   isRight?: boolean;
@@ -17,7 +17,7 @@ export default function TypeFilter({ isRight = false }: TypeFilterProps) {
 
   // Subscribe to the relevant filters directly from the store
   const typeFilters = useProductFiltersStore((state) =>
-    isRight ? state.filters.receive.type : state.filters.send.type,
+    isRight ? state.filters.receive.type : state.filters.send.type
   );
 
   // Local state for selected values
@@ -67,7 +67,7 @@ export default function TypeFilter({ isRight = false }: TypeFilterProps) {
         isUpdatingRef.current = false;
       }, 0);
     },
-    [isRight, setFilters],
+    [isRight, setFilters]
   );
 
   // Generate counts dynamically from the store items
@@ -85,7 +85,7 @@ export default function TypeFilter({ isRight = false }: TypeFilterProps) {
   // Generate unique sorted types
   const types = useMemo(
     () => Array.from(new Set(items.map((i) => i.type).filter(Boolean))).sort(),
-    [items],
+    [items]
   );
 
   // Generate filter data array
@@ -96,26 +96,26 @@ export default function TypeFilter({ isRight = false }: TypeFilterProps) {
   }));
 
   return (
-    <Accordion className="px-0! bg-transparent" defaultExpandedKeys={["1"]}>
+    <Accordion className="px-0! bg-transparent" defaultExpandedKeys={['1']}>
       <AccordionItem
         key="1"
         aria-label="Type"
         className="mt-5 rounded-lg shadow-none!"
         classNames={{
-          heading: "font-semibold text-xs leading-4",
-          trigger: "!py-0 pb-2 justify-between data-[focus-visible=true]:outline-none",
-          indicator: "data-[open=true]:-rotate-90 transition",
-          content: "py-0 text-foreground-foreground text-left flex flex-col gap-2.5",
-          title: "text-white text-[14px] font-semibold ",
-          base: "p-2.5 mt-5 w-full !bg-dark-blue-two !shadow-custom-light rounded-md",
+          heading: 'font-semibold text-xs leading-4',
+          trigger: '!py-0 pb-2 justify-between data-[focus-visible=true]:outline-none',
+          indicator: 'data-[open=true]:-rotate-90 transition',
+          content: 'py-0 text-foreground-foreground text-left flex flex-col gap-2.5',
+          title: 'text-white text-[14px] font-semibold ',
+          base: 'p-2.5 mt-5 w-full !bg-dark-blue-two !shadow-custom-light rounded-md',
         }}
-        title={t("PAGES.VALUE_SHEET.FILTERS.TYPE")}
+        title={t('PAGES.VALUE_SHEET.FILTERS.TYPE')}
       >
         <div className="mt-2.5 w-full">
           <CheckboxGroup
             classNames={{
-              base: "w-full",
-              wrapper: "flex flex-col gap-0",
+              base: 'w-full',
+              wrapper: 'flex flex-col gap-0',
             }}
             value={selected}
             onValueChange={handleTypeChange}

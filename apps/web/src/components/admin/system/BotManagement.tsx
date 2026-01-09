@@ -51,8 +51,8 @@ export default function BotManagement({
             <Button
               className={
                 tradingEnabled
-                  ? "bg-gradient-to-r from-red-600 to-red-800 w-full"
-                  : "bg-gradient-to-r from-green-600 to-green-800 w-full"
+                  ? "bg-linear-to-r from-red-600 to-red-800 w-full"
+                  : "bg-linear-to-r from-green-600 to-green-800 w-full"
               }
               isLoading={isLoading.toggleTrading}
               radius="sm"
@@ -75,7 +75,7 @@ export default function BotManagement({
             </div>
 
             <Button
-              className="bg-gradient-to-r from-amber-600 to-amber-800 text-white w-full"
+              className="bg-linear-to-r from-amber-600 to-amber-800 text-white w-full"
               isLoading={isLoading.restartBot}
               radius="sm"
               startContent={<ArrowsClockwiseIcon size={16} />}

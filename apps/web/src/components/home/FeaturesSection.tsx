@@ -1,6 +1,6 @@
-import { Chip } from "@heroui/react";
-import { CheckCircleIcon, ClockIcon, UsersThreeIcon } from "@phosphor-icons/react";
-import { FeatureCard } from "./FeatureCard";
+import { Chip } from '@heroui/react';
+import { CheckCircleIcon, ClockIcon, UsersThreeIcon } from '@phosphor-icons/react';
+import { FeatureCard } from './FeatureCard';
 
 export const FeaturesSection = () => {
   return (

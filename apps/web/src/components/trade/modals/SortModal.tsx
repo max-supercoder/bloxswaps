@@ -1,7 +1,7 @@
 import { Button, Modal, ModalContent } from "@heroui/react";
 import { ArrowsDownUpIcon } from "@phosphor-icons/react";
 import SortModalItem from "@web/src/components/trade/modals/SortModalItem";
-import { SortOption } from "@web/src/stores/productFilters";
+import type { SortOption } from "@web/src/stores/productFilters";
 import { useTranslations } from "next-intl";
 
 interface Props {
@@ -36,7 +36,7 @@ export default function SortModal({
       onClose={onClose}
       onOpenChange={onOpenChange}
     >
-      <ModalContent className="border-transparent outline-none !m-0 shadow-none bg-transparent">
+      <ModalContent className="border-transparent outline-none m-0! shadow-none bg-transparent">
         {/* <div className="w-full p-2 flex min-[912px]:hidden rounded-lg flex-col bg-neutral-900/75 h-screen items-center justify-end"> */}
         <div className="bg-zinc-950 h-fit w-full self-stretch flex-col justify-center items-center flex rounded-lg">
           {sortOptions.map((option, index) => (

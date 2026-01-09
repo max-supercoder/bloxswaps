@@ -5,15 +5,15 @@ import {
   DropdownMenu,
   DropdownTrigger,
   Tooltip,
-} from "@heroui/react";
-import flags, { DEFAULT_FLAG } from "@web/src/constants/flags";
-import { permanentRedirect, usePathname } from "@web/src/i18n/navigation";
-import { Locale } from "@web/src/i18n/request";
-import { useLocaleStore } from "@web/src/stores/locale";
-import { CaretDown as CaretDownIcon } from "@phosphor-icons/react";
-import { useLocale, useTranslations } from "next-intl";
-import Image from "next/image";
-import { useEffect, useMemo, useState } from "react";
+} from '@heroui/react';
+import flags, { DEFAULT_FLAG } from '@web/src/constants/flags';
+import { permanentRedirect, usePathname } from '@web/src/i18n/navigation';
+import type { Locale } from '@web/src/i18n/request';
+import { useLocaleStore } from '@web/src/stores/locale';
+import { CaretDown as CaretDownIcon } from '@phosphor-icons/react';
+import { useLocale, useTranslations } from 'next-intl';
+import Image from 'next/image';
+import { useEffect, useMemo, useState } from 'react';
 
 // Wrap in tooltip if English-only
 
@@ -21,7 +21,7 @@ export default function LanguageDropdown() {
   const pathname = usePathname();
   const currentLocale = useLocale() as Locale;
   const [selectedLocale, setSelectedLocale] = useState<Locale>(currentLocale);
-  const t = useTranslations("COMMON");
+  const t = useTranslations('COMMON');
 
   // Connect to our locale store
   const { setPreferredLocale, isEnglishOnlyRoute, switchToLocale } = useLocaleStore();
@@ -30,12 +30,12 @@ export default function LanguageDropdown() {
   const isEnglishOnly = isEnglishOnlyRoute(pathname);
 
   // Calculate the effective locale
-  const effectiveLocale = isEnglishOnly ? ("en" as Locale) : selectedLocale;
+  const effectiveLocale = isEnglishOnly ? ('en' as Locale) : selectedLocale;
 
   // Memoize the current flag to prevent unnecessary re-renders
   const currentFlag = useMemo(
     () => flags.find((flag) => flag.locale === effectiveLocale) ?? DEFAULT_FLAG,
-    [effectiveLocale],
+    [effectiveLocale]
   );
 
   // Update local state when the URL locale changes
@@ -82,9 +82,9 @@ export default function LanguageDropdown() {
       <Button
         aria-label="Select language"
         className={`w-fit flex p-[11px] ${
-          isEnglishOnly ? "bg-grad-1/50 opacity-70" : "bg-grad-1"
+          isEnglishOnly ? 'bg-grad-1/50 opacity-70' : 'bg-grad-1'
         } shadow-custom-light rounded-md ${
-          isEnglishOnly ? "cursor-not-allowed" : "cursor-pointer"
+          isEnglishOnly ? 'cursor-not-allowed' : 'cursor-pointer'
         } items-center justify-center`}
         disabled={isEnglishOnly}
       >
@@ -104,7 +104,7 @@ export default function LanguageDropdown() {
   return (
     <>
       {isEnglishOnly ? (
-        <Tooltip content={t("ENGLISH_ONLY_TOOLTIP") || "This page is only available in English"}>
+        <Tooltip content={t('ENGLISH_ONLY_TOOLTIP') || 'This page is only available in English'}>
           {renderLanguageButton()}
         </Tooltip>
       ) : (
