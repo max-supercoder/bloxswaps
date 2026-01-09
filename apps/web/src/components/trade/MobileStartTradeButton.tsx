@@ -1,7 +1,7 @@
 import { Divider } from "@heroui/react";
 import CoinIcon from "@web/src/components/ui/icons/CoinIcon";
 import Logo from "@web/src/components/ui/icons/Logo";
-import { MobileCartTab, useCartStore } from "@web/src/stores/cart";
+import { type MobileCartTab, useCartStore } from "@web/src/stores/cart";
 import { motion } from "framer-motion";
 import { useTranslations } from "next-intl";
 import { memo, useCallback, useMemo } from "react";
@@ -58,7 +58,7 @@ const MobileTradeButton: React.FC<MobileTradeButtonProps> = ({ openCartModal }) 
             >
               <p className="text-gray-300">{t("PAGES.TRADE.COMMON.YOU_PROVIDE")}</p>
               <div className="flex items-center gap-1">
-                <span className="min-w-[80px] inline-block text-left">
+                <span className="min-w-20 inline-block text-left">
                   <AnimatedNumber className="gap-1" prefix={<CoinIcon />} value={totalSendValue} />
                 </span>
                 <div className="h-5 w-5 flex items-center justify-center rounded-full bg-gray-700">
@@ -106,7 +106,7 @@ const MobileTradeButton: React.FC<MobileTradeButtonProps> = ({ openCartModal }) 
                     {totalReceiveItemCount}
                   </p>
                 </div>
-                <span className="min-w-[80px] inline-block text-right">
+                <span className="min-w-20 inline-block text-right">
                   <AnimatedNumber
                     className="gap-1"
                     prefix={null}

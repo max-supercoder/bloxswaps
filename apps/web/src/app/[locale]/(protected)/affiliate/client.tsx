@@ -225,11 +225,12 @@ export default function Client({ affiliateCode }: { affiliateCode: string }) {
           color: "success",
         });
       },
-      onError: (error: any) => {
+      onError: (error: unknown) => {
         setShowSaveConfirmation(false);
         addToast({
           title: t("TOASTS.CREATE_ERROR.TITLE"),
-          description: error.response?.data?.message || t("TOASTS.CREATE_ERROR.DESCRIPTION"),
+          description:
+            error instanceof Error ? error.message : t("TOASTS.CREATE_ERROR.DESCRIPTION"),
           color: "danger",
         });
       },
@@ -259,10 +260,10 @@ export default function Client({ affiliateCode }: { affiliateCode: string }) {
           console.error("Failed to update balance after claim:", error);
         }
       },
-      onError: (error: any) => {
+      onError: (error: unknown) => {
         addToast({
           title: t("TOASTS.CLAIM_ERROR.TITLE"),
-          description: error.response?.data?.message || t("TOASTS.CLAIM_ERROR.DESCRIPTION"),
+          description: error instanceof Error ? error.message : t("TOASTS.CLAIM_ERROR.DESCRIPTION"),
           color: "danger",
         });
       },
@@ -279,7 +280,7 @@ export default function Client({ affiliateCode }: { affiliateCode: string }) {
   );
 
   return (
-    <div className="w-full min-h-screen mx-auto px-2 sm:px-4 py-8 bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-[#EA384D]/20 via-[#0F121C] to-[#0F121C] flex items-center justify-center -mt-16 pt-20">
+    <div className="w-full min-h-screen mx-auto px-2 sm:px-4 py-8 bg-[radial-gradient(ellipse_at_top,var(--tw-gradient-stops))] from-[#EA384D]/20 via-[#0F121C] to-[#0F121C] flex items-center justify-center -mt-16 pt-20">
       <motion.div
         animate="show"
         className="p-2 sm:p-4 flex flex-col gap-3 w-full max-w-5xl h-full"
@@ -447,7 +448,7 @@ export default function Client({ affiliateCode }: { affiliateCode: string }) {
               >
                 <ModalContent>
                   <ModalHeader className="flex items-center gap-3">
-                    <div className="flex items-center justify-center w-10 h-10 rounded-full bg-gradient-to-br from-accent/20 to-roblox/20 border border-accent/30">
+                    <div className="flex items-center justify-center w-10 h-10 rounded-full bg-linear-to-br from-accent/20 to-roblox/20 border border-accent/30">
                       <LockIcon className="h-5 w-5 text-accent" />
                     </div>
                     <div>
@@ -498,7 +499,7 @@ export default function Client({ affiliateCode }: { affiliateCode: string }) {
                       {t("CONFIRMATION_MODAL.CANCEL_BUTTON")}
                     </Button>
                     <Button
-                      className="bg-gradient-to-r from-accent to-roblox text-white font-medium shadow-lg hover:from-accent/90 hover:to-roblox/90"
+                      className="bg-linear-to-r from-accent to-roblox text-white font-medium shadow-lg hover:from-accent/90 hover:to-roblox/90"
                       isLoading={isUpdating}
                       onPress={confirmSave}
                     >

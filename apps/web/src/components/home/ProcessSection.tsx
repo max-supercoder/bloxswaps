@@ -1,5 +1,5 @@
-import { Chip } from "@heroui/react";
-import { ProcessStep } from "./ProcessStep";
+import { Chip } from '@heroui/react';
+import { ProcessStep } from './ProcessStep';
 
 export const ProcessSection = () => {
   return (

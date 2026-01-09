@@ -1,6 +1,6 @@
 import { Modal, ModalBody, ModalContent, ModalHeader } from "@heroui/react";
 import { useTradeCalculations } from "@web/src/hooks/trade/useTradeCalculations";
-import { SelectableItem } from "@web/src/stores/cart";
+import type { SelectableItem } from "@web/src/stores/cart";
 import { useTradeStore } from "@web/src/stores/trade";
 import { getItemCardStylings } from "@web/src/utils/itemStyles";
 import { useTranslations } from "next-intl";
@@ -65,6 +65,7 @@ const ViewTradeModal = ({ isOpen, onClose, sendItems, receiveItems }: ViewTradeM
             {t("PAGES.TRADE.VIEW_TRADE.TITLE")}
           </h3>
           <button
+            type="button"
             className="p-1.5 rounded-full hover:bg-[#1A1D26] transition-colors"
             onClick={onClose}
           >
@@ -74,7 +75,7 @@ const ViewTradeModal = ({ isOpen, onClose, sendItems, receiveItems }: ViewTradeM
 
         <ModalBody className="p-0 w-full overflow-x-hidden pb-1">
           {/* Main Stats Card */}
-          <div className="bg-gradient-to-r from-[#161A26]/90 to-[#1A1D26]/80 px-4 py-4 border-b border-[#323951]/50">
+          <div className="bg-linear-to-r from-[#161A26]/90 to-[#1A1D26]/80 px-4 py-4 border-b border-[#323951]/50">
             <div className="flex justify-between items-center mb-4">
               <div className="flex flex-col">
                 <span className="text-xs text-gray-400">
@@ -161,7 +162,8 @@ const ViewTradeModal = ({ isOpen, onClose, sendItems, receiveItems }: ViewTradeM
           <div className="px-4 py-3">
             {/* Send Items Section */}
             <div className="mb-3 bg-[#161A26]/50 rounded-lg overflow-hidden">
-              <div
+              <button
+                type="button"
                 className="flex items-center justify-between p-2 border-b border-[#323951]/50 cursor-pointer"
                 onClick={() => setShowSendItems(!showSendItems)}
               >
@@ -180,7 +182,7 @@ const ViewTradeModal = ({ isOpen, onClose, sendItems, receiveItems }: ViewTradeM
                 ) : (
                   <IoChevronDown className="text-gray-400" />
                 )}
-              </div>
+              </button>
 
               {!showSendItems ? (
                 <div className="p-2 flex overflow-x-auto gap-2 scrollbar-hide">
@@ -196,7 +198,7 @@ const ViewTradeModal = ({ isOpen, onClose, sendItems, receiveItems }: ViewTradeM
                     </div>
                   )}
                   {sortedSendItems.length > 5 && (
-                    <div className="min-w-[40px] flex items-center justify-center text-gray-400 font-medium rounded-md bg-[#0C0E15]/70">
+                    <div className="min-w-10 flex items-center justify-center text-gray-400 font-medium rounded-md bg-[#0C0E15]/70">
                       +{sortedSendItems.length - 5}
                     </div>
                   )}
@@ -218,7 +220,8 @@ const ViewTradeModal = ({ isOpen, onClose, sendItems, receiveItems }: ViewTradeM
 
             {/* Receive Items Section */}
             <div className="mb-3 bg-[#161A26]/50 rounded-lg overflow-hidden">
-              <div
+              <button
+                type="button"
                 className="flex items-center justify-between p-2 border-b border-[#323951]/50 cursor-pointer"
                 onClick={() => setShowReceiveItems(!showReceiveItems)}
               >
@@ -237,7 +240,7 @@ const ViewTradeModal = ({ isOpen, onClose, sendItems, receiveItems }: ViewTradeM
                 ) : (
                   <IoChevronDown className="text-gray-400" />
                 )}
-              </div>
+              </button>
 
               {!showReceiveItems ? (
                 <div className="p-2 flex overflow-x-auto gap-2 scrollbar-hide">
@@ -253,7 +256,7 @@ const ViewTradeModal = ({ isOpen, onClose, sendItems, receiveItems }: ViewTradeM
                     </div>
                   )}
                   {sortedReceiveItems.length > 5 && (
-                    <div className="min-w-[40px] flex items-center justify-center text-gray-400 font-medium rounded-md bg-[#0C0E15]/70">
+                    <div className="min-w-10 flex items-center justify-center text-gray-400 font-medium rounded-md bg-[#0C0E15]/70">
                       +{sortedReceiveItems.length - 5}
                     </div>
                   )}
@@ -290,7 +293,7 @@ const ItemPreview = ({ item }: { item: SelectableItem }) => {
   const { typeColor } = getItemCardStylings(item.chroma ? "CHROMA" : item.rarity);
 
   return (
-    <div className="min-w-[40px] w-10 h-10 bg-[#0C0E15] rounded-md overflow-hidden flex flex-col items-center justify-center relative">
+    <div className="min-w-10 w-10 h-10 bg-[#0C0E15] rounded-md overflow-hidden flex flex-col items-center justify-center relative">
       {item.image ? (
         <Image
           alt={item.displayName || t("PAGES.TRADE.VIEW_TRADE.ITEM_ALT")}
@@ -300,7 +303,7 @@ const ItemPreview = ({ item }: { item: SelectableItem }) => {
           width={64}
         />
       ) : (
-        <div className="w-full h-full bg-gradient-to-br from-[#1A1D26] to-[#323951] flex items-center justify-center text-[#EA384D] text-xs">
+        <div className="w-full h-full bg-linear-to-br from-[#1A1D26] to-[#323951] flex items-center justify-center text-[#EA384D] text-xs">
           {item.displayName?.charAt(0) || "?"}
         </div>
       )}
@@ -337,7 +340,7 @@ const TradeItemCard = ({ item, type }: TradeItemCardProps) => {
             width={64}
           />
         ) : (
-          <div className="w-full h-full bg-gradient-to-br from-[#1A1D26] to-[#323951] flex items-center justify-center text-[#EA384D]">
+          <div className="w-full h-full bg-linear-to-br from-[#1A1D26] to-[#323951] flex items-center justify-center text-[#EA384D]">
             {item.displayName?.charAt(0) || "?"}
           </div>
         )}

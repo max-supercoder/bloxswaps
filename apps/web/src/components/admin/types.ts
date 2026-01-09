@@ -1,34 +1,33 @@
-import { User as UserType } from "@bloxswaps/database";
-import { AdminSearchResultRobloxUser } from "@web/src/types/admin";
-import { ReactNode } from "react";
+import type { User as UserType } from '@bloxswaps/database';
+import type { AdminSearchResultRobloxUser } from '@web/src/types/admin';
+import type { ReactNode } from 'react';
 
 // Tab types for main categories
 export enum MainTab {
-  TRADES = "trades",
-  USERS = "users",
-  SYSTEM = "system",
+  TRADES = 'trades',
+  USERS = 'users',
+  SYSTEM = 'system',
 }
 
 // Subtab types for each main tab
 export enum TradeTab {
-  RECENT = "recent-trades",
-  USER = "user-trades",
+  RECENT = 'recent-trades',
+  USER = 'user-trades',
 }
 
 export enum UserTab {
-  BALANCE = "balance-management",
-  USER_TRADES = "user-trades",
-  ACTIONS = "user-actions",
+  BALANCE = 'balance-management',
+  USER_TRADES = 'user-trades',
+  ACTIONS = 'user-actions',
 }
 
 export enum SystemTab {
-  BOT = "bot-management",
-  PRICES = "price-management",
+  BOT = 'bot-management',
+  PRICES = 'price-management',
 }
 
 // Import and re-export TradeWithItemDetails from admin API
-import type { TradeWithItemDetails as TradeWithItemDetailsType } from "@web/src/lib/api/admin";
-export type TradeWithItemDetails = TradeWithItemDetailsType;
+import type { AxiosError } from 'axios';
 
 // Loading state type
 export interface LoadingState {
@@ -68,8 +67,6 @@ export interface AdminState {
   activeSystemTab: SystemTab;
 
   // Data states
-  recentTrades: TradeWithItemDetails[];
-  userTrades: TradeWithItemDetails[];
   selectedUser: AdminSearchResultRobloxUser | null;
 
   // Form states
@@ -96,8 +93,6 @@ export interface AdminActions {
   setActiveSystemTab: (tab: SystemTab) => void;
 
   // Data actions
-  setRecentTrades: (trades: TradeWithItemDetails[]) => void;
-  setUserTrades: (trades: TradeWithItemDetails[]) => void;
   setSelectedUser: (user: AdminSearchResultRobloxUser | null) => void;
 
   // Form actions
@@ -114,7 +109,7 @@ export interface AdminActions {
 }
 
 // API response types
-export interface ApiResponse<T = any> {
+export interface ApiResponse<T> {
   success: boolean;
   message?: string;
   data: T;
@@ -123,8 +118,6 @@ export interface ApiResponse<T = any> {
 
 // Admin API service interface
 export interface AdminApiService {
-  fetchRecentTrades: () => Promise<TradeWithItemDetails[]>;
-  fetchUserTrades: (userId: string) => Promise<TradeWithItemDetails[]>;
   findUser: (username: string) => Promise<UserType | null>;
   adjustBalance: (robloxUsername: string, amount: number) => Promise<void>;
   toggleTrading: (enabled: boolean) => Promise<void>;
@@ -138,7 +131,7 @@ export interface AdminApiService {
 export interface AdminError {
   code: string;
   message: string;
-  details?: any;
+  details?: Error | AxiosError;
 }
 
 // Component prop types

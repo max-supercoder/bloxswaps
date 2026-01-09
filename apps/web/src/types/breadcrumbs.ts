@@ -1,4 +1,4 @@
-import { Href } from "@web/data/Navigation";
+import type { Href } from '@web/data/Navigation';
 
 export type BreadcrumbItem = {
   label: string;

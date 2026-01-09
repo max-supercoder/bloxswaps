@@ -38,7 +38,7 @@ export const StatisticCard = ({
           </div>
           <div>
             <div className={`${compact ? "text-xl" : "text-3xl"} font-bold text-white mb-1`}>
-              <motion.span className="bg-[linear-gradient(to_right,_#EA384D,_#D31027)] bg-clip-text text-transparent">
+              <motion.span className="bg-[linear-gradient(to_right,#EA384D,#D31027)] bg-clip-text text-transparent">
                 {displayValue}
               </motion.span>
             </div>

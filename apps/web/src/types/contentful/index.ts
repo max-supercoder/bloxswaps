@@ -1,3 +1,3 @@
-export * from "./Author";
-export * from "./Post";
-export * from "./Tag";
+export * from './Author';
+export * from './Post';
+export * from './Tag';

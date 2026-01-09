@@ -1,12 +1,19 @@
-import { Button, Divider } from "@heroui/react";
-import {
-  ArrowCircleDownIcon,
-  ArrowCircleUpIcon,
-  ArrowsClockwiseIcon,
-  ChartBarIcon,
-} from "@phosphor-icons/react";
-import { TradeWithItemDetails } from "@web/src/app/[locale]/(protected)/admin/client";
+import type { Prisma } from "@bloxswaps/database";
+import { Button } from "@heroui/react";
+import { ArrowsClockwiseIcon } from "@phosphor-icons/react";
 import { motion } from "framer-motion";
+
+type TradeWithItemDetails = Prisma.TradeGetPayload<{
+  include: {
+    botTrades: {
+      include: {
+        items: {
+          include: { itemDetails: true };
+        };
+      };
+    };
+  };
+}>;
 
 // Animation variants
 const containerVariants = {
@@ -19,17 +26,17 @@ const containerVariants = {
   },
 };
 
-const itemVariants = {
-  hidden: { opacity: 0, y: 20 },
-  show: {
-    opacity: 1,
-    y: 0,
-    transition: {
-      type: "spring",
-      duration: 0.5,
-    },
-  },
-};
+// const itemVariants = {
+//   hidden: { opacity: 0, y: 20 },
+//   show: {
+//     opacity: 1,
+//     y: 0,
+//     transition: {
+//       type: "spring",
+//       duration: 0.5,
+//     },
+//   },
+// };
 
 interface RecentTradesProps {
   trades: TradeWithItemDetails[];
@@ -37,24 +44,24 @@ interface RecentTradesProps {
   onRefresh: () => void;
 }
 
-export default function RecentTrades({ trades, isLoading, onRefresh }: RecentTradesProps) {
+export default function RecentTrades({ isLoading, onRefresh }: RecentTradesProps) {
   // Format date for display
-  const formatDate = (dateString: string) => {
-    const date = new Date(dateString);
-    return date.toLocaleString();
-  };
+  // const formatDate = (dateString: string) => {
+  //   const date = new Date(dateString);
+  //   return date.toLocaleString();
+  // };
 
-  // Get status color based on trade status
-  const getStatusColors = (status: string) => {
-    switch (status) {
-      case "COMPLETED":
-        return { bg: "bg-green-900/30", border: "border-green-500/30", text: "text-green-400" };
-      case "CANCELLED":
-        return { bg: "bg-red-900/30", border: "border-red-500/30", text: "text-red-400" };
-      default:
-        return { bg: "bg-yellow-900/30", border: "border-yellow-500/30", text: "text-yellow-300" };
-    }
-  };
+  // // Get status color based on trade status
+  // const getStatusColors = (status: string) => {
+  //   switch (status) {
+  //     case "COMPLETED":
+  //       return { bg: "bg-green-900/30", border: "border-green-500/30", text: "text-green-400" };
+  //     case "CANCELLED":
+  //       return { bg: "bg-red-900/30", border: "border-red-500/30", text: "text-red-400" };
+  //     default:
+  //       return { bg: "bg-yellow-900/30", border: "border-yellow-500/30", text: "text-yellow-300" };
+  //   }
+  // };
 
   return (
     <motion.div animate="show" className="space-y-6" initial="hidden" variants={containerVariants}>
@@ -66,7 +73,7 @@ export default function RecentTrades({ trades, isLoading, onRefresh }: RecentTra
           </p>
         </div>
         <Button
-          className="bg-gradient-to-r from-[#EA384D] to-[#D31027] w-full sm:w-auto"
+          className="bg-linear-to-r from-[#EA384D] to-[#D31027] w-full sm:w-auto"
           endContent={!isLoading && <ArrowsClockwiseIcon size={16} />}
           isLoading={isLoading}
           radius="sm"
@@ -79,10 +86,11 @@ export default function RecentTrades({ trades, isLoading, onRefresh }: RecentTra
         </Button>
       </div>
 
-      {trades.length > 0 ? (
+      {/* {trades.length > 0 ? (
         <div className="space-y-4">
           {trades.map((trade) => {
             const statusColors = getStatusColors(trade.status);
+            const botTrades = trade.botTrades || [];
             return (
               <motion.div
                 key={trade.id}
@@ -115,16 +123,16 @@ export default function RecentTrades({ trades, isLoading, onRefresh }: RecentTra
                       <ArrowCircleUpIcon className="mr-1.5" size={14} /> Given Items
                     </div>
                     <ul className="space-y-2">
-                      {trade.items
+                      {botTrades
                         .filter((item) => item.tradeRole === "GIVE")
                         .map((item) => (
                           <li key={item.id} className="flex justify-between text-xs">
-                            <span className="text-white">{item.itemDetails.displayName}</span>
+                            <span className="text-white">{item.displayName}</span>
                             <span className="text-gray-400 font-medium">×{item.quantity}</span>
                           </li>
                         ))}
                     </ul>
-                    {trade.items.filter((item) => item.tradeRole === "GIVE").length === 0 && (
+                    {trade.botTrades.filter((item) => item.tradeRole === "GIVE").length === 0 && (
                       <span className="text-xs text-gray-500 italic">No items given</span>
                     )}
                   </div>
@@ -160,7 +168,7 @@ export default function RecentTrades({ trades, isLoading, onRefresh }: RecentTra
             Load Trades
           </Button>
         </div>
-      )}
+      )} */}
     </motion.div>
   );
 }

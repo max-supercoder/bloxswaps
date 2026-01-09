@@ -1,9 +1,9 @@
-"use client";
+'use client';
 
-import { createContext, ReactNode, useContext } from "react";
-import { useAdminApi } from "../hooks/useAdminApi";
-import { useAdminState } from "../hooks/useAdminState";
-import { AdminApiService, AdminError, LoadingState, UseAdminStateReturn } from "../types";
+import { createContext, type ReactNode, useContext } from 'react';
+import { useAdminApi } from '../hooks/useAdminApi';
+import { useAdminState } from '../hooks/useAdminState';
+import type { AdminApiService, AdminError, LoadingState, UseAdminStateReturn } from '../types';
 
 interface AdminContextValue extends UseAdminStateReturn {
   // Additional API properties
@@ -51,7 +51,7 @@ export function useAdminContext(): AdminContextValue {
   const context = useContext(AdminContext);
 
   if (!context) {
-    throw new Error("useAdminContext must be used within an AdminProvider");
+    throw new Error('useAdminContext must be used within an AdminProvider');
   }
 
   return context;

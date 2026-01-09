@@ -1,14 +1,14 @@
-import { getSession } from "@web/src/app/actions";
-import { Metadata } from "next";
-import { redirect } from "next/navigation";
-import AdminClient from "./client";
+import { getSession } from '@web/src/app/actions';
+import type { Metadata } from 'next';
+import { redirect } from 'next/navigation';
+import AdminClient from './client';
 
 // Force dynamic rendering for this page
-export const dynamic = "force-dynamic";
+export const dynamic = 'force-dynamic';
 
 export const metadata: Metadata = {
-  title: "BloxSwaps Admin Panel",
-  description: "BloxSwaps Admin Panel",
+  title: 'BloxSwaps Admin Panel',
+  description: 'BloxSwaps Admin Panel',
   robots: {
     index: false,
     follow: false,
@@ -19,11 +19,11 @@ export default async function AdminPage() {
   try {
     const session = await getSession();
 
-    if (!session.user || !session.user.roles.includes("ADMIN")) {
-      redirect("/not-found");
+    if (!session.user || !session.user.roles.includes('ADMIN')) {
+      redirect('/not-found');
     }
-  } catch (error) {
-    redirect("/not-found");
+  } catch (_error) {
+    redirect('/not-found');
   }
 
   return (

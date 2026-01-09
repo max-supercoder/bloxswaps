@@ -1,7 +1,7 @@
-"use client";
-import AnimatedNumber from "@web/src/components/ui/common/AnimatedNumber";
-import CoinIcon from "@web/src/components/ui/icons/CoinIcon";
-import { useAuthStore } from "@web/src/stores/auth";
+'use client';
+import AnimatedNumber from '@web/src/components/ui/common/AnimatedNumber';
+import CoinIcon from '@web/src/components/ui/icons/CoinIcon';
+import { useAuthStore } from '@web/src/stores/auth';
 
 export default function Balance() {
   const { siteBalance } = useAuthStore();

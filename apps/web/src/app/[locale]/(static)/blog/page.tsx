@@ -1,14 +1,14 @@
 import env from "@web/env.mjs";
 import JsonLd from "@web/src/components/JsonLd";
 import { routing } from "@web/src/i18n/routing";
-import { BreadcrumbItem } from "@web/src/types/breadcrumbs";
+import type { BreadcrumbItem } from "@web/src/types/breadcrumbs";
 import generateSEO, {
   generateBreadcrumbListSchema,
   generateCanonicalUrl,
   generateHreflangAlternates,
 } from "@web/src/utils/seo";
-import { Metadata } from "next";
-import { Locale } from "next-intl";
+import type { Metadata } from "next";
+import type { Locale } from "next-intl";
 import { getTranslations } from "next-intl/server";
 import Image from "next/image";
 import Link from "next/link";
@@ -119,7 +119,7 @@ export default async function BlogIndexPage({ params }: BlogIndexPageProps) {
       breadcrumbSchema, // Use the generated schema
       {
         "@type": "Blog",
-        name: env.NEXT_PUBLIC_SITE_NAME + " Blog",
+        name: `${env.NEXT_PUBLIC_SITE_NAME} Blog`,
         url: generateCanonicalUrl("/blog", locale, routing.defaultLocale),
         inLanguage: locale,
         isPartOf: {
@@ -337,7 +337,7 @@ export default async function BlogIndexPage({ params }: BlogIndexPageProps) {
                             post.slug
                           }`}
                         >
-                          <article className="overflow-hidden rounded-xl transition-all duration-300 group-hover:translate-y-[-4px] shadow-lg group-hover:shadow-[0_8px_30px_rgba(234,56,77,0.2)]">
+                          <article className="overflow-hidden rounded-xl transition-all duration-300 group-hover:-translate-y-1 shadow-lg group-hover:shadow-[0_8px_30px_rgba(234,56,77,0.2)]">
                             {/* Image with content overlay */}
                             <div className="relative aspect-square w-full">
                               {post.image?.url ? (

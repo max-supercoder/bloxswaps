@@ -1,15 +1,9 @@
-import { User as UserType } from "@bloxswaps/database";
-import { addToast } from "@heroui/react";
-import { useCallback } from "react";
-import { ERROR_MESSAGES, SUCCESS_MESSAGES } from "../constants";
-import { adminApiService, getErrorMessage, isAdminApiError } from "../services/adminApiService";
-import {
-  AdminApiService,
-  AdminError,
-  LoadingState,
-  TradeWithItemDetails,
-  UseAdminApiReturn,
-} from "../types";
+import type { User as UserType } from '@bloxswaps/database';
+import { addToast } from '@heroui/react';
+import { useCallback } from 'react';
+import { ERROR_MESSAGES, SUCCESS_MESSAGES } from '../constants';
+import { adminApiService, getErrorMessage, isAdminApiError } from '../services/adminApiService';
+import type { AdminApiService, AdminError, LoadingState, UseAdminApiReturn } from '../types';
 
 interface UseAdminApiProps {
   setIsLoading: (loading: Partial<LoadingState>) => void;
@@ -25,7 +19,7 @@ export const useAdminApi = ({ setIsLoading, setError }: UseAdminApiProps): UseAd
     async <T>(
       operation: keyof LoadingState,
       apiCall: () => Promise<T>,
-      successMessage?: string,
+      successMessage?: string
     ): Promise<T | null> => {
       try {
         setIsLoading({ [operation]: true });
@@ -35,9 +29,9 @@ export const useAdminApi = ({ setIsLoading, setError }: UseAdminApiProps): UseAd
 
         if (successMessage) {
           addToast({
-            title: "Success",
+            title: 'Success',
             description: successMessage,
-            color: "success",
+            color: 'success',
           });
         }
 
@@ -49,23 +43,23 @@ export const useAdminApi = ({ setIsLoading, setError }: UseAdminApiProps): UseAd
           setError(err);
         } else {
           setError({
-            code: "UNKNOWN_ERROR",
+            code: 'UNKNOWN_ERROR',
             message: errorMessage,
             details: err,
           });
         }
 
         addToast({
-          title: "Error",
+          title: 'Error',
           description: errorMessage,
-          color: "danger",
+          color: 'danger',
         });
         return null;
       } finally {
         setIsLoading({ [operation]: false });
       }
     },
-    [setIsLoading, setError],
+    [setIsLoading, setError]
   );
 
   // Clear error state
@@ -75,48 +69,20 @@ export const useAdminApi = ({ setIsLoading, setError }: UseAdminApiProps): UseAd
 
   // API service with enhanced error handling and loading states
   const api: AdminApiService = {
-    fetchRecentTrades: useCallback(async (): Promise<TradeWithItemDetails[]> => {
-      const result = await withLoading(
-        "recentTrades",
-        () => adminApiService.fetchRecentTrades(),
-        SUCCESS_MESSAGES.TRADES_LOADED,
-      );
-      return result || [];
-    }, [withLoading]),
-
-    fetchUserTrades: useCallback(
-      async (userId: string): Promise<TradeWithItemDetails[]> => {
-        if (!userId.trim()) {
-          addToast({
-            title: "Error",
-            description: ERROR_MESSAGES.INVALID_USER_ID,
-            color: "danger",
-          });
-          return [];
-        }
-
-        const result = await withLoading("userTrades", () =>
-          adminApiService.fetchUserTrades(userId),
-        );
-        return result || [];
-      },
-      [withLoading],
-    ),
-
     findUser: useCallback(
       async (username: string): Promise<UserType | null> => {
         if (!username.trim()) {
           addToast({
-            title: "Error",
+            title: 'Error',
             description: ERROR_MESSAGES.INVALID_USERNAME,
-            color: "danger",
+            color: 'danger',
           });
           return null;
         }
 
         const result = await withLoading(
-          "findUser",
-          () => adminApiService.findUser(username),
+          'findUser',
+          () => adminApiService.findUser(username)
           // Don't show success message for user not found case
         );
 
@@ -127,87 +93,87 @@ export const useAdminApi = ({ setIsLoading, setError }: UseAdminApiProps): UseAd
 
         // Only show success message when user is actually found
         addToast({
-          title: "Success",
+          title: 'Success',
           description: SUCCESS_MESSAGES.USER_FOUND(username),
-          color: "success",
+          color: 'success',
         });
         return result;
       },
-      [withLoading],
+      [withLoading]
     ),
 
     adjustBalance: useCallback(
       async (robloxUsername: string, amount: number): Promise<void> => {
         if (!robloxUsername.trim()) {
           addToast({
-            title: "Error",
-            description: "Please select a user first",
-            color: "danger",
+            title: 'Error',
+            description: 'Please select a user first',
+            color: 'danger',
           });
           return;
         }
 
         if (Number.isNaN(amount)) {
           addToast({
-            title: "Error",
+            title: 'Error',
             description: ERROR_MESSAGES.INVALID_AMOUNT,
-            color: "danger",
+            color: 'danger',
           });
           return;
         }
 
-        const loadingKey = amount > 0 ? "addBalance" : "subtractBalance";
+        const loadingKey = amount > 0 ? 'addBalance' : 'subtractBalance';
 
         await withLoading(loadingKey, () => adminApiService.adjustBalance(robloxUsername, amount));
       },
-      [withLoading],
+      [withLoading]
     ),
 
     banUser: useCallback(
       async (robloxUsername: string, reason?: string): Promise<void> => {
         if (!robloxUsername.trim()) {
           addToast({
-            title: "Error",
+            title: 'Error',
             description: ERROR_MESSAGES.INVALID_USERNAME,
-            color: "danger",
+            color: 'danger',
           });
           return;
         }
 
         await withLoading(
-          "banUser",
+          'banUser',
           () => adminApiService.banUser(robloxUsername, reason),
-          SUCCESS_MESSAGES.USER_BANNED(robloxUsername),
+          SUCCESS_MESSAGES.USER_BANNED(robloxUsername)
         );
       },
-      [withLoading],
+      [withLoading]
     ),
 
     unbanUser: useCallback(
       async (robloxUsername: string): Promise<void> => {
         if (!robloxUsername.trim()) {
           addToast({
-            title: "Error",
+            title: 'Error',
             description: ERROR_MESSAGES.INVALID_USERNAME,
-            color: "danger",
+            color: 'danger',
           });
           return;
         }
 
         await withLoading(
-          "unbanUser",
+          'unbanUser',
           () => adminApiService.unbanUser(robloxUsername),
-          SUCCESS_MESSAGES.USER_UNBANNED(robloxUsername),
+          SUCCESS_MESSAGES.USER_UNBANNED(robloxUsername)
         );
       },
-      [withLoading],
+      [withLoading]
     ),
 
     rescrapePrices: useCallback(async (): Promise<void> => {
       await withLoading(
-        "rescrapePrices",
+        'rescrapePrices',
         () => adminApiService.rescrapePrices(),
-        SUCCESS_MESSAGES.PRICES_SCRAPE_STARTED,
+        SUCCESS_MESSAGES.PRICES_SCRAPE_STARTED
       );
     }, [withLoading]),
 
@@ -218,19 +184,19 @@ export const useAdminApi = ({ setIsLoading, setError }: UseAdminApiProps): UseAd
           : SUCCESS_MESSAGES.TRADING_DISABLED;
 
         await withLoading(
-          "toggleTrading",
+          'toggleTrading',
           () => adminApiService.toggleTrading(enabled),
-          successMessage,
+          successMessage
         );
       },
-      [withLoading],
+      [withLoading]
     ),
 
     restartBot: useCallback(async (): Promise<void> => {
       await withLoading(
-        "restartBot",
+        'restartBot',
         () => adminApiService.restartBot(),
-        SUCCESS_MESSAGES.BOT_RESTART_INITIATED,
+        SUCCESS_MESSAGES.BOT_RESTART_INITIATED
       );
     }, [withLoading]),
   };

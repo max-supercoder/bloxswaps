@@ -1,5 +1,5 @@
-import { GraphQLClient, RequestOptions } from "graphql-request";
-import gql from "graphql-tag";
+import type { GraphQLClient, RequestOptions } from 'graphql-request';
+import gql from 'graphql-tag';
 export type Maybe<T> = T | null;
 export type InputMaybe<T> = Maybe<T>;
 export type Exact<T extends { [key: string]: unknown }> = { [K in keyof T]: T[K] };
@@ -10,8 +10,8 @@ export type MakeEmpty<T extends { [key: string]: unknown }, K extends keyof T> =
 };
 export type Incremental<T> =
   | T
-  | { [P in keyof T]?: P extends " $fragmentName" | "__typename" ? T[P] : never };
-type GraphQLClientRequestHeaders = RequestOptions["requestHeaders"];
+  | { [P in keyof T]?: P extends ' $fragmentName' | '__typename' ? T[P] : never };
+type GraphQLClientRequestHeaders = RequestOptions['requestHeaders'];
 /** All built-in and custom scalars, mapped to their actual values */
 export type Scalars = {
   ID: { input: string; output: string };
@@ -28,145 +28,145 @@ export type Scalars = {
 
 /** Represents a binary file in a space. An asset can be any file type. */
 export type Asset = {
-  __typename?: "Asset";
-  contentType?: Maybe<Scalars["String"]["output"]>;
+  __typename?: 'Asset';
+  contentType?: Maybe<Scalars['String']['output']>;
   contentfulMetadata: ContentfulMetadata;
-  description?: Maybe<Scalars["String"]["output"]>;
-  fileName?: Maybe<Scalars["String"]["output"]>;
-  height?: Maybe<Scalars["Int"]["output"]>;
+  description?: Maybe<Scalars['String']['output']>;
+  fileName?: Maybe<Scalars['String']['output']>;
+  height?: Maybe<Scalars['Int']['output']>;
   linkedFrom?: Maybe<AssetLinkingCollections>;
-  size?: Maybe<Scalars["Int"]["output"]>;
+  size?: Maybe<Scalars['Int']['output']>;
   sys: Sys;
-  title?: Maybe<Scalars["String"]["output"]>;
-  url?: Maybe<Scalars["String"]["output"]>;
-  width?: Maybe<Scalars["Int"]["output"]>;
+  title?: Maybe<Scalars['String']['output']>;
+  url?: Maybe<Scalars['String']['output']>;
+  width?: Maybe<Scalars['Int']['output']>;
 };
 
 /** Represents a binary file in a space. An asset can be any file type. */
 export type AssetContentTypeArgs = {
-  locale?: InputMaybe<Scalars["String"]["input"]>;
+  locale?: InputMaybe<Scalars['String']['input']>;
 };
 
 /** Represents a binary file in a space. An asset can be any file type. */
 export type AssetDescriptionArgs = {
-  locale?: InputMaybe<Scalars["String"]["input"]>;
+  locale?: InputMaybe<Scalars['String']['input']>;
 };
 
 /** Represents a binary file in a space. An asset can be any file type. */
 export type AssetFileNameArgs = {
-  locale?: InputMaybe<Scalars["String"]["input"]>;
+  locale?: InputMaybe<Scalars['String']['input']>;
 };
 
 /** Represents a binary file in a space. An asset can be any file type. */
 export type AssetHeightArgs = {
-  locale?: InputMaybe<Scalars["String"]["input"]>;
+  locale?: InputMaybe<Scalars['String']['input']>;
 };
 
 /** Represents a binary file in a space. An asset can be any file type. */
 export type AssetLinkedFromArgs = {
-  allowedLocales?: InputMaybe<Array<InputMaybe<Scalars["String"]["input"]>>>;
+  allowedLocales?: InputMaybe<Array<InputMaybe<Scalars['String']['input']>>>;
 };
 
 /** Represents a binary file in a space. An asset can be any file type. */
 export type AssetSizeArgs = {
-  locale?: InputMaybe<Scalars["String"]["input"]>;
+  locale?: InputMaybe<Scalars['String']['input']>;
 };
 
 /** Represents a binary file in a space. An asset can be any file type. */
 export type AssetTitleArgs = {
-  locale?: InputMaybe<Scalars["String"]["input"]>;
+  locale?: InputMaybe<Scalars['String']['input']>;
 };
 
 /** Represents a binary file in a space. An asset can be any file type. */
 export type AssetUrlArgs = {
-  locale?: InputMaybe<Scalars["String"]["input"]>;
+  locale?: InputMaybe<Scalars['String']['input']>;
   transform?: InputMaybe<ImageTransformOptions>;
 };
 
 /** Represents a binary file in a space. An asset can be any file type. */
 export type AssetWidthArgs = {
-  locale?: InputMaybe<Scalars["String"]["input"]>;
+  locale?: InputMaybe<Scalars['String']['input']>;
 };
 
 export type AssetCollection = {
-  __typename?: "AssetCollection";
+  __typename?: 'AssetCollection';
   items: Array<Maybe<Asset>>;
-  limit: Scalars["Int"]["output"];
-  skip: Scalars["Int"]["output"];
-  total: Scalars["Int"]["output"];
+  limit: Scalars['Int']['output'];
+  skip: Scalars['Int']['output'];
+  total: Scalars['Int']['output'];
 };
 
 export type AssetFilter = {
   AND?: InputMaybe<Array<InputMaybe<AssetFilter>>>;
   OR?: InputMaybe<Array<InputMaybe<AssetFilter>>>;
-  contentType?: InputMaybe<Scalars["String"]["input"]>;
-  contentType_contains?: InputMaybe<Scalars["String"]["input"]>;
-  contentType_exists?: InputMaybe<Scalars["Boolean"]["input"]>;
-  contentType_in?: InputMaybe<Array<InputMaybe<Scalars["String"]["input"]>>>;
-  contentType_not?: InputMaybe<Scalars["String"]["input"]>;
-  contentType_not_contains?: InputMaybe<Scalars["String"]["input"]>;
-  contentType_not_in?: InputMaybe<Array<InputMaybe<Scalars["String"]["input"]>>>;
+  contentType?: InputMaybe<Scalars['String']['input']>;
+  contentType_contains?: InputMaybe<Scalars['String']['input']>;
+  contentType_exists?: InputMaybe<Scalars['Boolean']['input']>;
+  contentType_in?: InputMaybe<Array<InputMaybe<Scalars['String']['input']>>>;
+  contentType_not?: InputMaybe<Scalars['String']['input']>;
+  contentType_not_contains?: InputMaybe<Scalars['String']['input']>;
+  contentType_not_in?: InputMaybe<Array<InputMaybe<Scalars['String']['input']>>>;
   contentfulMetadata?: InputMaybe<ContentfulMetadataFilter>;
-  description?: InputMaybe<Scalars["String"]["input"]>;
-  description_contains?: InputMaybe<Scalars["String"]["input"]>;
-  description_exists?: InputMaybe<Scalars["Boolean"]["input"]>;
-  description_in?: InputMaybe<Array<InputMaybe<Scalars["String"]["input"]>>>;
-  description_not?: InputMaybe<Scalars["String"]["input"]>;
-  description_not_contains?: InputMaybe<Scalars["String"]["input"]>;
-  description_not_in?: InputMaybe<Array<InputMaybe<Scalars["String"]["input"]>>>;
-  fileName?: InputMaybe<Scalars["String"]["input"]>;
-  fileName_contains?: InputMaybe<Scalars["String"]["input"]>;
-  fileName_exists?: InputMaybe<Scalars["Boolean"]["input"]>;
-  fileName_in?: InputMaybe<Array<InputMaybe<Scalars["String"]["input"]>>>;
-  fileName_not?: InputMaybe<Scalars["String"]["input"]>;
-  fileName_not_contains?: InputMaybe<Scalars["String"]["input"]>;
-  fileName_not_in?: InputMaybe<Array<InputMaybe<Scalars["String"]["input"]>>>;
-  height?: InputMaybe<Scalars["Int"]["input"]>;
-  height_exists?: InputMaybe<Scalars["Boolean"]["input"]>;
-  height_gt?: InputMaybe<Scalars["Int"]["input"]>;
-  height_gte?: InputMaybe<Scalars["Int"]["input"]>;
-  height_in?: InputMaybe<Array<InputMaybe<Scalars["Int"]["input"]>>>;
-  height_lt?: InputMaybe<Scalars["Int"]["input"]>;
-  height_lte?: InputMaybe<Scalars["Int"]["input"]>;
-  height_not?: InputMaybe<Scalars["Int"]["input"]>;
-  height_not_in?: InputMaybe<Array<InputMaybe<Scalars["Int"]["input"]>>>;
-  size?: InputMaybe<Scalars["Int"]["input"]>;
-  size_exists?: InputMaybe<Scalars["Boolean"]["input"]>;
-  size_gt?: InputMaybe<Scalars["Int"]["input"]>;
-  size_gte?: InputMaybe<Scalars["Int"]["input"]>;
-  size_in?: InputMaybe<Array<InputMaybe<Scalars["Int"]["input"]>>>;
-  size_lt?: InputMaybe<Scalars["Int"]["input"]>;
-  size_lte?: InputMaybe<Scalars["Int"]["input"]>;
-  size_not?: InputMaybe<Scalars["Int"]["input"]>;
-  size_not_in?: InputMaybe<Array<InputMaybe<Scalars["Int"]["input"]>>>;
+  description?: InputMaybe<Scalars['String']['input']>;
+  description_contains?: InputMaybe<Scalars['String']['input']>;
+  description_exists?: InputMaybe<Scalars['Boolean']['input']>;
+  description_in?: InputMaybe<Array<InputMaybe<Scalars['String']['input']>>>;
+  description_not?: InputMaybe<Scalars['String']['input']>;
+  description_not_contains?: InputMaybe<Scalars['String']['input']>;
+  description_not_in?: InputMaybe<Array<InputMaybe<Scalars['String']['input']>>>;
+  fileName?: InputMaybe<Scalars['String']['input']>;
+  fileName_contains?: InputMaybe<Scalars['String']['input']>;
+  fileName_exists?: InputMaybe<Scalars['Boolean']['input']>;
+  fileName_in?: InputMaybe<Array<InputMaybe<Scalars['String']['input']>>>;
+  fileName_not?: InputMaybe<Scalars['String']['input']>;
+  fileName_not_contains?: InputMaybe<Scalars['String']['input']>;
+  fileName_not_in?: InputMaybe<Array<InputMaybe<Scalars['String']['input']>>>;
+  height?: InputMaybe<Scalars['Int']['input']>;
+  height_exists?: InputMaybe<Scalars['Boolean']['input']>;
+  height_gt?: InputMaybe<Scalars['Int']['input']>;
+  height_gte?: InputMaybe<Scalars['Int']['input']>;
+  height_in?: InputMaybe<Array<InputMaybe<Scalars['Int']['input']>>>;
+  height_lt?: InputMaybe<Scalars['Int']['input']>;
+  height_lte?: InputMaybe<Scalars['Int']['input']>;
+  height_not?: InputMaybe<Scalars['Int']['input']>;
+  height_not_in?: InputMaybe<Array<InputMaybe<Scalars['Int']['input']>>>;
+  size?: InputMaybe<Scalars['Int']['input']>;
+  size_exists?: InputMaybe<Scalars['Boolean']['input']>;
+  size_gt?: InputMaybe<Scalars['Int']['input']>;
+  size_gte?: InputMaybe<Scalars['Int']['input']>;
+  size_in?: InputMaybe<Array<InputMaybe<Scalars['Int']['input']>>>;
+  size_lt?: InputMaybe<Scalars['Int']['input']>;
+  size_lte?: InputMaybe<Scalars['Int']['input']>;
+  size_not?: InputMaybe<Scalars['Int']['input']>;
+  size_not_in?: InputMaybe<Array<InputMaybe<Scalars['Int']['input']>>>;
   sys?: InputMaybe<SysFilter>;
-  title?: InputMaybe<Scalars["String"]["input"]>;
-  title_contains?: InputMaybe<Scalars["String"]["input"]>;
-  title_exists?: InputMaybe<Scalars["Boolean"]["input"]>;
-  title_in?: InputMaybe<Array<InputMaybe<Scalars["String"]["input"]>>>;
-  title_not?: InputMaybe<Scalars["String"]["input"]>;
-  title_not_contains?: InputMaybe<Scalars["String"]["input"]>;
-  title_not_in?: InputMaybe<Array<InputMaybe<Scalars["String"]["input"]>>>;
-  url?: InputMaybe<Scalars["String"]["input"]>;
-  url_contains?: InputMaybe<Scalars["String"]["input"]>;
-  url_exists?: InputMaybe<Scalars["Boolean"]["input"]>;
-  url_in?: InputMaybe<Array<InputMaybe<Scalars["String"]["input"]>>>;
-  url_not?: InputMaybe<Scalars["String"]["input"]>;
-  url_not_contains?: InputMaybe<Scalars["String"]["input"]>;
-  url_not_in?: InputMaybe<Array<InputMaybe<Scalars["String"]["input"]>>>;
-  width?: InputMaybe<Scalars["Int"]["input"]>;
-  width_exists?: InputMaybe<Scalars["Boolean"]["input"]>;
-  width_gt?: InputMaybe<Scalars["Int"]["input"]>;
-  width_gte?: InputMaybe<Scalars["Int"]["input"]>;
-  width_in?: InputMaybe<Array<InputMaybe<Scalars["Int"]["input"]>>>;
-  width_lt?: InputMaybe<Scalars["Int"]["input"]>;
-  width_lte?: InputMaybe<Scalars["Int"]["input"]>;
-  width_not?: InputMaybe<Scalars["Int"]["input"]>;
-  width_not_in?: InputMaybe<Array<InputMaybe<Scalars["Int"]["input"]>>>;
+  title?: InputMaybe<Scalars['String']['input']>;
+  title_contains?: InputMaybe<Scalars['String']['input']>;
+  title_exists?: InputMaybe<Scalars['Boolean']['input']>;
+  title_in?: InputMaybe<Array<InputMaybe<Scalars['String']['input']>>>;
+  title_not?: InputMaybe<Scalars['String']['input']>;
+  title_not_contains?: InputMaybe<Scalars['String']['input']>;
+  title_not_in?: InputMaybe<Array<InputMaybe<Scalars['String']['input']>>>;
+  url?: InputMaybe<Scalars['String']['input']>;
+  url_contains?: InputMaybe<Scalars['String']['input']>;
+  url_exists?: InputMaybe<Scalars['Boolean']['input']>;
+  url_in?: InputMaybe<Array<InputMaybe<Scalars['String']['input']>>>;
+  url_not?: InputMaybe<Scalars['String']['input']>;
+  url_not_contains?: InputMaybe<Scalars['String']['input']>;
+  url_not_in?: InputMaybe<Array<InputMaybe<Scalars['String']['input']>>>;
+  width?: InputMaybe<Scalars['Int']['input']>;
+  width_exists?: InputMaybe<Scalars['Boolean']['input']>;
+  width_gt?: InputMaybe<Scalars['Int']['input']>;
+  width_gte?: InputMaybe<Scalars['Int']['input']>;
+  width_in?: InputMaybe<Array<InputMaybe<Scalars['Int']['input']>>>;
+  width_lt?: InputMaybe<Scalars['Int']['input']>;
+  width_lte?: InputMaybe<Scalars['Int']['input']>;
+  width_not?: InputMaybe<Scalars['Int']['input']>;
+  width_not_in?: InputMaybe<Array<InputMaybe<Scalars['Int']['input']>>>;
 };
 
 export type AssetLinkingCollections = {
-  __typename?: "AssetLinkingCollections";
+  __typename?: 'AssetLinkingCollections';
   authorCollection?: Maybe<AuthorCollection>;
   blogCollection?: Maybe<BlogCollection>;
   categoryCollection?: Maybe<CategoryCollection>;
@@ -174,571 +174,571 @@ export type AssetLinkingCollections = {
 };
 
 export type AssetLinkingCollectionsAuthorCollectionArgs = {
-  limit?: InputMaybe<Scalars["Int"]["input"]>;
-  locale?: InputMaybe<Scalars["String"]["input"]>;
-  preview?: InputMaybe<Scalars["Boolean"]["input"]>;
-  skip?: InputMaybe<Scalars["Int"]["input"]>;
+  limit?: InputMaybe<Scalars['Int']['input']>;
+  locale?: InputMaybe<Scalars['String']['input']>;
+  preview?: InputMaybe<Scalars['Boolean']['input']>;
+  skip?: InputMaybe<Scalars['Int']['input']>;
 };
 
 export type AssetLinkingCollectionsBlogCollectionArgs = {
-  limit?: InputMaybe<Scalars["Int"]["input"]>;
-  locale?: InputMaybe<Scalars["String"]["input"]>;
-  preview?: InputMaybe<Scalars["Boolean"]["input"]>;
-  skip?: InputMaybe<Scalars["Int"]["input"]>;
+  limit?: InputMaybe<Scalars['Int']['input']>;
+  locale?: InputMaybe<Scalars['String']['input']>;
+  preview?: InputMaybe<Scalars['Boolean']['input']>;
+  skip?: InputMaybe<Scalars['Int']['input']>;
 };
 
 export type AssetLinkingCollectionsCategoryCollectionArgs = {
-  limit?: InputMaybe<Scalars["Int"]["input"]>;
-  locale?: InputMaybe<Scalars["String"]["input"]>;
-  preview?: InputMaybe<Scalars["Boolean"]["input"]>;
-  skip?: InputMaybe<Scalars["Int"]["input"]>;
+  limit?: InputMaybe<Scalars['Int']['input']>;
+  locale?: InputMaybe<Scalars['String']['input']>;
+  preview?: InputMaybe<Scalars['Boolean']['input']>;
+  skip?: InputMaybe<Scalars['Int']['input']>;
 };
 
 export type AssetLinkingCollectionsEntryCollectionArgs = {
-  limit?: InputMaybe<Scalars["Int"]["input"]>;
-  locale?: InputMaybe<Scalars["String"]["input"]>;
-  preview?: InputMaybe<Scalars["Boolean"]["input"]>;
-  skip?: InputMaybe<Scalars["Int"]["input"]>;
+  limit?: InputMaybe<Scalars['Int']['input']>;
+  locale?: InputMaybe<Scalars['String']['input']>;
+  preview?: InputMaybe<Scalars['Boolean']['input']>;
+  skip?: InputMaybe<Scalars['Int']['input']>;
 };
 
 export enum AssetOrder {
-  ContentTypeAsc = "contentType_ASC",
-  ContentTypeDesc = "contentType_DESC",
-  FileNameAsc = "fileName_ASC",
-  FileNameDesc = "fileName_DESC",
-  HeightAsc = "height_ASC",
-  HeightDesc = "height_DESC",
-  SizeAsc = "size_ASC",
-  SizeDesc = "size_DESC",
-  SysFirstPublishedAtAsc = "sys_firstPublishedAt_ASC",
-  SysFirstPublishedAtDesc = "sys_firstPublishedAt_DESC",
-  SysIdAsc = "sys_id_ASC",
-  SysIdDesc = "sys_id_DESC",
-  SysPublishedAtAsc = "sys_publishedAt_ASC",
-  SysPublishedAtDesc = "sys_publishedAt_DESC",
-  SysPublishedVersionAsc = "sys_publishedVersion_ASC",
-  SysPublishedVersionDesc = "sys_publishedVersion_DESC",
-  UrlAsc = "url_ASC",
-  UrlDesc = "url_DESC",
-  WidthAsc = "width_ASC",
-  WidthDesc = "width_DESC",
+  ContentTypeAsc = 'contentType_ASC',
+  ContentTypeDesc = 'contentType_DESC',
+  FileNameAsc = 'fileName_ASC',
+  FileNameDesc = 'fileName_DESC',
+  HeightAsc = 'height_ASC',
+  HeightDesc = 'height_DESC',
+  SizeAsc = 'size_ASC',
+  SizeDesc = 'size_DESC',
+  SysFirstPublishedAtAsc = 'sys_firstPublishedAt_ASC',
+  SysFirstPublishedAtDesc = 'sys_firstPublishedAt_DESC',
+  SysIdAsc = 'sys_id_ASC',
+  SysIdDesc = 'sys_id_DESC',
+  SysPublishedAtAsc = 'sys_publishedAt_ASC',
+  SysPublishedAtDesc = 'sys_publishedAt_DESC',
+  SysPublishedVersionAsc = 'sys_publishedVersion_ASC',
+  SysPublishedVersionDesc = 'sys_publishedVersion_DESC',
+  UrlAsc = 'url_ASC',
+  UrlDesc = 'url_DESC',
+  WidthAsc = 'width_ASC',
+  WidthDesc = 'width_DESC',
 }
 
 /** The blog author [See type definition](https://app.contentful.com/spaces/yfg71skopev5/content_types/author) */
 export type Author = Entry &
   _Node & {
-    __typename?: "Author";
-    _id: Scalars["ID"]["output"];
+    __typename?: 'Author';
+    _id: Scalars['ID']['output'];
     contentfulMetadata: ContentfulMetadata;
     linkedFrom?: Maybe<AuthorLinkingCollections>;
-    name?: Maybe<Scalars["String"]["output"]>;
+    name?: Maybe<Scalars['String']['output']>;
     profileImage?: Maybe<Asset>;
     sys: Sys;
   };
 
 /** The blog author [See type definition](https://app.contentful.com/spaces/yfg71skopev5/content_types/author) */
 export type AuthorLinkedFromArgs = {
-  allowedLocales?: InputMaybe<Array<InputMaybe<Scalars["String"]["input"]>>>;
+  allowedLocales?: InputMaybe<Array<InputMaybe<Scalars['String']['input']>>>;
 };
 
 /** The blog author [See type definition](https://app.contentful.com/spaces/yfg71skopev5/content_types/author) */
 export type AuthorNameArgs = {
-  locale?: InputMaybe<Scalars["String"]["input"]>;
+  locale?: InputMaybe<Scalars['String']['input']>;
 };
 
 /** The blog author [See type definition](https://app.contentful.com/spaces/yfg71skopev5/content_types/author) */
 export type AuthorProfileImageArgs = {
-  locale?: InputMaybe<Scalars["String"]["input"]>;
-  preview?: InputMaybe<Scalars["Boolean"]["input"]>;
+  locale?: InputMaybe<Scalars['String']['input']>;
+  preview?: InputMaybe<Scalars['Boolean']['input']>;
 };
 
 export type AuthorCollection = {
-  __typename?: "AuthorCollection";
+  __typename?: 'AuthorCollection';
   items: Array<Maybe<Author>>;
-  limit: Scalars["Int"]["output"];
-  skip: Scalars["Int"]["output"];
-  total: Scalars["Int"]["output"];
+  limit: Scalars['Int']['output'];
+  skip: Scalars['Int']['output'];
+  total: Scalars['Int']['output'];
 };
 
 export type AuthorFilter = {
   AND?: InputMaybe<Array<InputMaybe<AuthorFilter>>>;
   OR?: InputMaybe<Array<InputMaybe<AuthorFilter>>>;
   contentfulMetadata?: InputMaybe<ContentfulMetadataFilter>;
-  name?: InputMaybe<Scalars["String"]["input"]>;
-  name_contains?: InputMaybe<Scalars["String"]["input"]>;
-  name_exists?: InputMaybe<Scalars["Boolean"]["input"]>;
-  name_in?: InputMaybe<Array<InputMaybe<Scalars["String"]["input"]>>>;
-  name_not?: InputMaybe<Scalars["String"]["input"]>;
-  name_not_contains?: InputMaybe<Scalars["String"]["input"]>;
-  name_not_in?: InputMaybe<Array<InputMaybe<Scalars["String"]["input"]>>>;
-  profileImage_exists?: InputMaybe<Scalars["Boolean"]["input"]>;
+  name?: InputMaybe<Scalars['String']['input']>;
+  name_contains?: InputMaybe<Scalars['String']['input']>;
+  name_exists?: InputMaybe<Scalars['Boolean']['input']>;
+  name_in?: InputMaybe<Array<InputMaybe<Scalars['String']['input']>>>;
+  name_not?: InputMaybe<Scalars['String']['input']>;
+  name_not_contains?: InputMaybe<Scalars['String']['input']>;
+  name_not_in?: InputMaybe<Array<InputMaybe<Scalars['String']['input']>>>;
+  profileImage_exists?: InputMaybe<Scalars['Boolean']['input']>;
   sys?: InputMaybe<SysFilter>;
 };
 
 export type AuthorLinkingCollections = {
-  __typename?: "AuthorLinkingCollections";
+  __typename?: 'AuthorLinkingCollections';
   blogCollection?: Maybe<BlogCollection>;
   entryCollection?: Maybe<EntryCollection>;
 };
 
 export type AuthorLinkingCollectionsBlogCollectionArgs = {
-  limit?: InputMaybe<Scalars["Int"]["input"]>;
-  locale?: InputMaybe<Scalars["String"]["input"]>;
+  limit?: InputMaybe<Scalars['Int']['input']>;
+  locale?: InputMaybe<Scalars['String']['input']>;
   order?: InputMaybe<Array<InputMaybe<AuthorLinkingCollectionsBlogCollectionOrder>>>;
-  preview?: InputMaybe<Scalars["Boolean"]["input"]>;
-  skip?: InputMaybe<Scalars["Int"]["input"]>;
+  preview?: InputMaybe<Scalars['Boolean']['input']>;
+  skip?: InputMaybe<Scalars['Int']['input']>;
 };
 
 export type AuthorLinkingCollectionsEntryCollectionArgs = {
-  limit?: InputMaybe<Scalars["Int"]["input"]>;
-  locale?: InputMaybe<Scalars["String"]["input"]>;
-  preview?: InputMaybe<Scalars["Boolean"]["input"]>;
-  skip?: InputMaybe<Scalars["Int"]["input"]>;
+  limit?: InputMaybe<Scalars['Int']['input']>;
+  locale?: InputMaybe<Scalars['String']['input']>;
+  preview?: InputMaybe<Scalars['Boolean']['input']>;
+  skip?: InputMaybe<Scalars['Int']['input']>;
 };
 
 export enum AuthorLinkingCollectionsBlogCollectionOrder {
-  DescriptionAsc = "description_ASC",
-  DescriptionDesc = "description_DESC",
-  LocaleAsc = "locale_ASC",
-  LocaleDesc = "locale_DESC",
-  SlugAsc = "slug_ASC",
-  SlugDesc = "slug_DESC",
-  SysFirstPublishedAtAsc = "sys_firstPublishedAt_ASC",
-  SysFirstPublishedAtDesc = "sys_firstPublishedAt_DESC",
-  SysIdAsc = "sys_id_ASC",
-  SysIdDesc = "sys_id_DESC",
-  SysPublishedAtAsc = "sys_publishedAt_ASC",
-  SysPublishedAtDesc = "sys_publishedAt_DESC",
-  SysPublishedVersionAsc = "sys_publishedVersion_ASC",
-  SysPublishedVersionDesc = "sys_publishedVersion_DESC",
-  TitleAsc = "title_ASC",
-  TitleDesc = "title_DESC",
+  DescriptionAsc = 'description_ASC',
+  DescriptionDesc = 'description_DESC',
+  LocaleAsc = 'locale_ASC',
+  LocaleDesc = 'locale_DESC',
+  SlugAsc = 'slug_ASC',
+  SlugDesc = 'slug_DESC',
+  SysFirstPublishedAtAsc = 'sys_firstPublishedAt_ASC',
+  SysFirstPublishedAtDesc = 'sys_firstPublishedAt_DESC',
+  SysIdAsc = 'sys_id_ASC',
+  SysIdDesc = 'sys_id_DESC',
+  SysPublishedAtAsc = 'sys_publishedAt_ASC',
+  SysPublishedAtDesc = 'sys_publishedAt_DESC',
+  SysPublishedVersionAsc = 'sys_publishedVersion_ASC',
+  SysPublishedVersionDesc = 'sys_publishedVersion_DESC',
+  TitleAsc = 'title_ASC',
+  TitleDesc = 'title_DESC',
 }
 
 export enum AuthorOrder {
-  NameAsc = "name_ASC",
-  NameDesc = "name_DESC",
-  SysFirstPublishedAtAsc = "sys_firstPublishedAt_ASC",
-  SysFirstPublishedAtDesc = "sys_firstPublishedAt_DESC",
-  SysIdAsc = "sys_id_ASC",
-  SysIdDesc = "sys_id_DESC",
-  SysPublishedAtAsc = "sys_publishedAt_ASC",
-  SysPublishedAtDesc = "sys_publishedAt_DESC",
-  SysPublishedVersionAsc = "sys_publishedVersion_ASC",
-  SysPublishedVersionDesc = "sys_publishedVersion_DESC",
+  NameAsc = 'name_ASC',
+  NameDesc = 'name_DESC',
+  SysFirstPublishedAtAsc = 'sys_firstPublishedAt_ASC',
+  SysFirstPublishedAtDesc = 'sys_firstPublishedAt_DESC',
+  SysIdAsc = 'sys_id_ASC',
+  SysIdDesc = 'sys_id_DESC',
+  SysPublishedAtAsc = 'sys_publishedAt_ASC',
+  SysPublishedAtDesc = 'sys_publishedAt_DESC',
+  SysPublishedVersionAsc = 'sys_publishedVersion_ASC',
+  SysPublishedVersionDesc = 'sys_publishedVersion_DESC',
 }
 
 /** [See type definition](https://app.contentful.com/spaces/yfg71skopev5/content_types/blog) */
 export type Blog = Entry &
   _Node & {
-    __typename?: "Blog";
-    _id: Scalars["ID"]["output"];
+    __typename?: 'Blog';
+    _id: Scalars['ID']['output'];
     author?: Maybe<Author>;
     body?: Maybe<BlogBody>;
     category?: Maybe<Entry>;
     contentfulMetadata: ContentfulMetadata;
-    description?: Maybe<Scalars["String"]["output"]>;
+    description?: Maybe<Scalars['String']['output']>;
     image?: Maybe<Asset>;
     linkedFrom?: Maybe<BlogLinkingCollections>;
-    locale?: Maybe<Scalars["String"]["output"]>;
-    slug?: Maybe<Scalars["String"]["output"]>;
+    locale?: Maybe<Scalars['String']['output']>;
+    slug?: Maybe<Scalars['String']['output']>;
     sys: Sys;
-    title?: Maybe<Scalars["String"]["output"]>;
+    title?: Maybe<Scalars['String']['output']>;
   };
 
 /** [See type definition](https://app.contentful.com/spaces/yfg71skopev5/content_types/blog) */
 export type BlogAuthorArgs = {
-  locale?: InputMaybe<Scalars["String"]["input"]>;
-  preview?: InputMaybe<Scalars["Boolean"]["input"]>;
+  locale?: InputMaybe<Scalars['String']['input']>;
+  preview?: InputMaybe<Scalars['Boolean']['input']>;
   where?: InputMaybe<AuthorFilter>;
 };
 
 /** [See type definition](https://app.contentful.com/spaces/yfg71skopev5/content_types/blog) */
 export type BlogBodyArgs = {
-  locale?: InputMaybe<Scalars["String"]["input"]>;
+  locale?: InputMaybe<Scalars['String']['input']>;
 };
 
 /** [See type definition](https://app.contentful.com/spaces/yfg71skopev5/content_types/blog) */
 export type BlogCategoryArgs = {
-  locale?: InputMaybe<Scalars["String"]["input"]>;
-  preview?: InputMaybe<Scalars["Boolean"]["input"]>;
+  locale?: InputMaybe<Scalars['String']['input']>;
+  preview?: InputMaybe<Scalars['Boolean']['input']>;
 };
 
 /** [See type definition](https://app.contentful.com/spaces/yfg71skopev5/content_types/blog) */
 export type BlogDescriptionArgs = {
-  locale?: InputMaybe<Scalars["String"]["input"]>;
+  locale?: InputMaybe<Scalars['String']['input']>;
 };
 
 /** [See type definition](https://app.contentful.com/spaces/yfg71skopev5/content_types/blog) */
 export type BlogImageArgs = {
-  locale?: InputMaybe<Scalars["String"]["input"]>;
-  preview?: InputMaybe<Scalars["Boolean"]["input"]>;
+  locale?: InputMaybe<Scalars['String']['input']>;
+  preview?: InputMaybe<Scalars['Boolean']['input']>;
 };
 
 /** [See type definition](https://app.contentful.com/spaces/yfg71skopev5/content_types/blog) */
 export type BlogLinkedFromArgs = {
-  allowedLocales?: InputMaybe<Array<InputMaybe<Scalars["String"]["input"]>>>;
+  allowedLocales?: InputMaybe<Array<InputMaybe<Scalars['String']['input']>>>;
 };
 
 /** [See type definition](https://app.contentful.com/spaces/yfg71skopev5/content_types/blog) */
 export type BlogLocaleArgs = {
-  locale?: InputMaybe<Scalars["String"]["input"]>;
+  locale?: InputMaybe<Scalars['String']['input']>;
 };
 
 /** [See type definition](https://app.contentful.com/spaces/yfg71skopev5/content_types/blog) */
 export type BlogSlugArgs = {
-  locale?: InputMaybe<Scalars["String"]["input"]>;
+  locale?: InputMaybe<Scalars['String']['input']>;
 };
 
 /** [See type definition](https://app.contentful.com/spaces/yfg71skopev5/content_types/blog) */
 export type BlogTitleArgs = {
-  locale?: InputMaybe<Scalars["String"]["input"]>;
+  locale?: InputMaybe<Scalars['String']['input']>;
 };
 
 export type BlogBody = {
-  __typename?: "BlogBody";
-  json: Scalars["JSON"]["output"];
+  __typename?: 'BlogBody';
+  json: Scalars['JSON']['output'];
   links: BlogBodyLinks;
 };
 
 export type BlogBodyAssets = {
-  __typename?: "BlogBodyAssets";
+  __typename?: 'BlogBodyAssets';
   block: Array<Maybe<Asset>>;
   hyperlink: Array<Maybe<Asset>>;
 };
 
 export type BlogBodyEntries = {
-  __typename?: "BlogBodyEntries";
+  __typename?: 'BlogBodyEntries';
   block: Array<Maybe<Entry>>;
   hyperlink: Array<Maybe<Entry>>;
   inline: Array<Maybe<Entry>>;
 };
 
 export type BlogBodyLinks = {
-  __typename?: "BlogBodyLinks";
+  __typename?: 'BlogBodyLinks';
   assets: BlogBodyAssets;
   entries: BlogBodyEntries;
   resources: BlogBodyResources;
 };
 
 export type BlogBodyResources = {
-  __typename?: "BlogBodyResources";
+  __typename?: 'BlogBodyResources';
   block: Array<BlogBodyResourcesBlock>;
   hyperlink: Array<BlogBodyResourcesHyperlink>;
   inline: Array<BlogBodyResourcesInline>;
 };
 
 export type BlogBodyResourcesBlock = ResourceLink & {
-  __typename?: "BlogBodyResourcesBlock";
+  __typename?: 'BlogBodyResourcesBlock';
   sys: ResourceSys;
 };
 
 export type BlogBodyResourcesHyperlink = ResourceLink & {
-  __typename?: "BlogBodyResourcesHyperlink";
+  __typename?: 'BlogBodyResourcesHyperlink';
   sys: ResourceSys;
 };
 
 export type BlogBodyResourcesInline = ResourceLink & {
-  __typename?: "BlogBodyResourcesInline";
+  __typename?: 'BlogBodyResourcesInline';
   sys: ResourceSys;
 };
 
 export type BlogCollection = {
-  __typename?: "BlogCollection";
+  __typename?: 'BlogCollection';
   items: Array<Maybe<Blog>>;
-  limit: Scalars["Int"]["output"];
-  skip: Scalars["Int"]["output"];
-  total: Scalars["Int"]["output"];
+  limit: Scalars['Int']['output'];
+  skip: Scalars['Int']['output'];
+  total: Scalars['Int']['output'];
 };
 
 export type BlogFilter = {
   AND?: InputMaybe<Array<InputMaybe<BlogFilter>>>;
   OR?: InputMaybe<Array<InputMaybe<BlogFilter>>>;
   author?: InputMaybe<CfAuthorNestedFilter>;
-  author_exists?: InputMaybe<Scalars["Boolean"]["input"]>;
-  body_contains?: InputMaybe<Scalars["String"]["input"]>;
-  body_exists?: InputMaybe<Scalars["Boolean"]["input"]>;
-  body_not_contains?: InputMaybe<Scalars["String"]["input"]>;
-  category_exists?: InputMaybe<Scalars["Boolean"]["input"]>;
+  author_exists?: InputMaybe<Scalars['Boolean']['input']>;
+  body_contains?: InputMaybe<Scalars['String']['input']>;
+  body_exists?: InputMaybe<Scalars['Boolean']['input']>;
+  body_not_contains?: InputMaybe<Scalars['String']['input']>;
+  category_exists?: InputMaybe<Scalars['Boolean']['input']>;
   contentfulMetadata?: InputMaybe<ContentfulMetadataFilter>;
-  description?: InputMaybe<Scalars["String"]["input"]>;
-  description_contains?: InputMaybe<Scalars["String"]["input"]>;
-  description_exists?: InputMaybe<Scalars["Boolean"]["input"]>;
-  description_in?: InputMaybe<Array<InputMaybe<Scalars["String"]["input"]>>>;
-  description_not?: InputMaybe<Scalars["String"]["input"]>;
-  description_not_contains?: InputMaybe<Scalars["String"]["input"]>;
-  description_not_in?: InputMaybe<Array<InputMaybe<Scalars["String"]["input"]>>>;
-  image_exists?: InputMaybe<Scalars["Boolean"]["input"]>;
-  locale?: InputMaybe<Scalars["String"]["input"]>;
-  locale_contains?: InputMaybe<Scalars["String"]["input"]>;
-  locale_exists?: InputMaybe<Scalars["Boolean"]["input"]>;
-  locale_in?: InputMaybe<Array<InputMaybe<Scalars["String"]["input"]>>>;
-  locale_not?: InputMaybe<Scalars["String"]["input"]>;
-  locale_not_contains?: InputMaybe<Scalars["String"]["input"]>;
-  locale_not_in?: InputMaybe<Array<InputMaybe<Scalars["String"]["input"]>>>;
-  slug?: InputMaybe<Scalars["String"]["input"]>;
-  slug_contains?: InputMaybe<Scalars["String"]["input"]>;
-  slug_exists?: InputMaybe<Scalars["Boolean"]["input"]>;
-  slug_in?: InputMaybe<Array<InputMaybe<Scalars["String"]["input"]>>>;
-  slug_not?: InputMaybe<Scalars["String"]["input"]>;
-  slug_not_contains?: InputMaybe<Scalars["String"]["input"]>;
-  slug_not_in?: InputMaybe<Array<InputMaybe<Scalars["String"]["input"]>>>;
+  description?: InputMaybe<Scalars['String']['input']>;
+  description_contains?: InputMaybe<Scalars['String']['input']>;
+  description_exists?: InputMaybe<Scalars['Boolean']['input']>;
+  description_in?: InputMaybe<Array<InputMaybe<Scalars['String']['input']>>>;
+  description_not?: InputMaybe<Scalars['String']['input']>;
+  description_not_contains?: InputMaybe<Scalars['String']['input']>;
+  description_not_in?: InputMaybe<Array<InputMaybe<Scalars['String']['input']>>>;
+  image_exists?: InputMaybe<Scalars['Boolean']['input']>;
+  locale?: InputMaybe<Scalars['String']['input']>;
+  locale_contains?: InputMaybe<Scalars['String']['input']>;
+  locale_exists?: InputMaybe<Scalars['Boolean']['input']>;
+  locale_in?: InputMaybe<Array<InputMaybe<Scalars['String']['input']>>>;
+  locale_not?: InputMaybe<Scalars['String']['input']>;
+  locale_not_contains?: InputMaybe<Scalars['String']['input']>;
+  locale_not_in?: InputMaybe<Array<InputMaybe<Scalars['String']['input']>>>;
+  slug?: InputMaybe<Scalars['String']['input']>;
+  slug_contains?: InputMaybe<Scalars['String']['input']>;
+  slug_exists?: InputMaybe<Scalars['Boolean']['input']>;
+  slug_in?: InputMaybe<Array<InputMaybe<Scalars['String']['input']>>>;
+  slug_not?: InputMaybe<Scalars['String']['input']>;
+  slug_not_contains?: InputMaybe<Scalars['String']['input']>;
+  slug_not_in?: InputMaybe<Array<InputMaybe<Scalars['String']['input']>>>;
   sys?: InputMaybe<SysFilter>;
-  title?: InputMaybe<Scalars["String"]["input"]>;
-  title_contains?: InputMaybe<Scalars["String"]["input"]>;
-  title_exists?: InputMaybe<Scalars["Boolean"]["input"]>;
-  title_in?: InputMaybe<Array<InputMaybe<Scalars["String"]["input"]>>>;
-  title_not?: InputMaybe<Scalars["String"]["input"]>;
-  title_not_contains?: InputMaybe<Scalars["String"]["input"]>;
-  title_not_in?: InputMaybe<Array<InputMaybe<Scalars["String"]["input"]>>>;
+  title?: InputMaybe<Scalars['String']['input']>;
+  title_contains?: InputMaybe<Scalars['String']['input']>;
+  title_exists?: InputMaybe<Scalars['Boolean']['input']>;
+  title_in?: InputMaybe<Array<InputMaybe<Scalars['String']['input']>>>;
+  title_not?: InputMaybe<Scalars['String']['input']>;
+  title_not_contains?: InputMaybe<Scalars['String']['input']>;
+  title_not_in?: InputMaybe<Array<InputMaybe<Scalars['String']['input']>>>;
 };
 
 export type BlogLinkingCollections = {
-  __typename?: "BlogLinkingCollections";
+  __typename?: 'BlogLinkingCollections';
   entryCollection?: Maybe<EntryCollection>;
 };
 
 export type BlogLinkingCollectionsEntryCollectionArgs = {
-  limit?: InputMaybe<Scalars["Int"]["input"]>;
-  locale?: InputMaybe<Scalars["String"]["input"]>;
-  preview?: InputMaybe<Scalars["Boolean"]["input"]>;
-  skip?: InputMaybe<Scalars["Int"]["input"]>;
+  limit?: InputMaybe<Scalars['Int']['input']>;
+  locale?: InputMaybe<Scalars['String']['input']>;
+  preview?: InputMaybe<Scalars['Boolean']['input']>;
+  skip?: InputMaybe<Scalars['Int']['input']>;
 };
 
 export enum BlogOrder {
-  DescriptionAsc = "description_ASC",
-  DescriptionDesc = "description_DESC",
-  LocaleAsc = "locale_ASC",
-  LocaleDesc = "locale_DESC",
-  SlugAsc = "slug_ASC",
-  SlugDesc = "slug_DESC",
-  SysFirstPublishedAtAsc = "sys_firstPublishedAt_ASC",
-  SysFirstPublishedAtDesc = "sys_firstPublishedAt_DESC",
-  SysIdAsc = "sys_id_ASC",
-  SysIdDesc = "sys_id_DESC",
-  SysPublishedAtAsc = "sys_publishedAt_ASC",
-  SysPublishedAtDesc = "sys_publishedAt_DESC",
-  SysPublishedVersionAsc = "sys_publishedVersion_ASC",
-  SysPublishedVersionDesc = "sys_publishedVersion_DESC",
-  TitleAsc = "title_ASC",
-  TitleDesc = "title_DESC",
+  DescriptionAsc = 'description_ASC',
+  DescriptionDesc = 'description_DESC',
+  LocaleAsc = 'locale_ASC',
+  LocaleDesc = 'locale_DESC',
+  SlugAsc = 'slug_ASC',
+  SlugDesc = 'slug_DESC',
+  SysFirstPublishedAtAsc = 'sys_firstPublishedAt_ASC',
+  SysFirstPublishedAtDesc = 'sys_firstPublishedAt_DESC',
+  SysIdAsc = 'sys_id_ASC',
+  SysIdDesc = 'sys_id_DESC',
+  SysPublishedAtAsc = 'sys_publishedAt_ASC',
+  SysPublishedAtDesc = 'sys_publishedAt_DESC',
+  SysPublishedVersionAsc = 'sys_publishedVersion_ASC',
+  SysPublishedVersionDesc = 'sys_publishedVersion_DESC',
+  TitleAsc = 'title_ASC',
+  TitleDesc = 'title_DESC',
 }
 
 /** [See type definition](https://app.contentful.com/spaces/yfg71skopev5/content_types/category) */
 export type Category = Entry &
   _Node & {
-    __typename?: "Category";
-    _id: Scalars["ID"]["output"];
+    __typename?: 'Category';
+    _id: Scalars['ID']['output'];
     contentfulMetadata: ContentfulMetadata;
-    description?: Maybe<Scalars["String"]["output"]>;
+    description?: Maybe<Scalars['String']['output']>;
     featuredImage?: Maybe<Asset>;
     linkedFrom?: Maybe<CategoryLinkingCollections>;
-    locale?: Maybe<Scalars["String"]["output"]>;
+    locale?: Maybe<Scalars['String']['output']>;
     parentCategory?: Maybe<Category>;
-    seoMetaDescription?: Maybe<Scalars["String"]["output"]>;
-    seoMetaTitle?: Maybe<Scalars["String"]["output"]>;
-    slug?: Maybe<Scalars["String"]["output"]>;
+    seoMetaDescription?: Maybe<Scalars['String']['output']>;
+    seoMetaTitle?: Maybe<Scalars['String']['output']>;
+    slug?: Maybe<Scalars['String']['output']>;
     sys: Sys;
-    title?: Maybe<Scalars["String"]["output"]>;
+    title?: Maybe<Scalars['String']['output']>;
   };
 
 /** [See type definition](https://app.contentful.com/spaces/yfg71skopev5/content_types/category) */
 export type CategoryDescriptionArgs = {
-  locale?: InputMaybe<Scalars["String"]["input"]>;
+  locale?: InputMaybe<Scalars['String']['input']>;
 };
 
 /** [See type definition](https://app.contentful.com/spaces/yfg71skopev5/content_types/category) */
 export type CategoryFeaturedImageArgs = {
-  locale?: InputMaybe<Scalars["String"]["input"]>;
-  preview?: InputMaybe<Scalars["Boolean"]["input"]>;
+  locale?: InputMaybe<Scalars['String']['input']>;
+  preview?: InputMaybe<Scalars['Boolean']['input']>;
 };
 
 /** [See type definition](https://app.contentful.com/spaces/yfg71skopev5/content_types/category) */
 export type CategoryLinkedFromArgs = {
-  allowedLocales?: InputMaybe<Array<InputMaybe<Scalars["String"]["input"]>>>;
+  allowedLocales?: InputMaybe<Array<InputMaybe<Scalars['String']['input']>>>;
 };
 
 /** [See type definition](https://app.contentful.com/spaces/yfg71skopev5/content_types/category) */
 export type CategoryLocaleArgs = {
-  locale?: InputMaybe<Scalars["String"]["input"]>;
+  locale?: InputMaybe<Scalars['String']['input']>;
 };
 
 /** [See type definition](https://app.contentful.com/spaces/yfg71skopev5/content_types/category) */
 export type CategoryParentCategoryArgs = {
-  locale?: InputMaybe<Scalars["String"]["input"]>;
-  preview?: InputMaybe<Scalars["Boolean"]["input"]>;
+  locale?: InputMaybe<Scalars['String']['input']>;
+  preview?: InputMaybe<Scalars['Boolean']['input']>;
   where?: InputMaybe<CategoryFilter>;
 };
 
 /** [See type definition](https://app.contentful.com/spaces/yfg71skopev5/content_types/category) */
 export type CategorySeoMetaDescriptionArgs = {
-  locale?: InputMaybe<Scalars["String"]["input"]>;
+  locale?: InputMaybe<Scalars['String']['input']>;
 };
 
 /** [See type definition](https://app.contentful.com/spaces/yfg71skopev5/content_types/category) */
 export type CategorySeoMetaTitleArgs = {
-  locale?: InputMaybe<Scalars["String"]["input"]>;
+  locale?: InputMaybe<Scalars['String']['input']>;
 };
 
 /** [See type definition](https://app.contentful.com/spaces/yfg71skopev5/content_types/category) */
 export type CategorySlugArgs = {
-  locale?: InputMaybe<Scalars["String"]["input"]>;
+  locale?: InputMaybe<Scalars['String']['input']>;
 };
 
 /** [See type definition](https://app.contentful.com/spaces/yfg71skopev5/content_types/category) */
 export type CategoryTitleArgs = {
-  locale?: InputMaybe<Scalars["String"]["input"]>;
+  locale?: InputMaybe<Scalars['String']['input']>;
 };
 
 export type CategoryCollection = {
-  __typename?: "CategoryCollection";
+  __typename?: 'CategoryCollection';
   items: Array<Maybe<Category>>;
-  limit: Scalars["Int"]["output"];
-  skip: Scalars["Int"]["output"];
-  total: Scalars["Int"]["output"];
+  limit: Scalars['Int']['output'];
+  skip: Scalars['Int']['output'];
+  total: Scalars['Int']['output'];
 };
 
 export type CategoryFilter = {
   AND?: InputMaybe<Array<InputMaybe<CategoryFilter>>>;
   OR?: InputMaybe<Array<InputMaybe<CategoryFilter>>>;
   contentfulMetadata?: InputMaybe<ContentfulMetadataFilter>;
-  description?: InputMaybe<Scalars["String"]["input"]>;
-  description_contains?: InputMaybe<Scalars["String"]["input"]>;
-  description_exists?: InputMaybe<Scalars["Boolean"]["input"]>;
-  description_in?: InputMaybe<Array<InputMaybe<Scalars["String"]["input"]>>>;
-  description_not?: InputMaybe<Scalars["String"]["input"]>;
-  description_not_contains?: InputMaybe<Scalars["String"]["input"]>;
-  description_not_in?: InputMaybe<Array<InputMaybe<Scalars["String"]["input"]>>>;
-  featuredImage_exists?: InputMaybe<Scalars["Boolean"]["input"]>;
-  locale?: InputMaybe<Scalars["String"]["input"]>;
-  locale_contains?: InputMaybe<Scalars["String"]["input"]>;
-  locale_exists?: InputMaybe<Scalars["Boolean"]["input"]>;
-  locale_in?: InputMaybe<Array<InputMaybe<Scalars["String"]["input"]>>>;
-  locale_not?: InputMaybe<Scalars["String"]["input"]>;
-  locale_not_contains?: InputMaybe<Scalars["String"]["input"]>;
-  locale_not_in?: InputMaybe<Array<InputMaybe<Scalars["String"]["input"]>>>;
+  description?: InputMaybe<Scalars['String']['input']>;
+  description_contains?: InputMaybe<Scalars['String']['input']>;
+  description_exists?: InputMaybe<Scalars['Boolean']['input']>;
+  description_in?: InputMaybe<Array<InputMaybe<Scalars['String']['input']>>>;
+  description_not?: InputMaybe<Scalars['String']['input']>;
+  description_not_contains?: InputMaybe<Scalars['String']['input']>;
+  description_not_in?: InputMaybe<Array<InputMaybe<Scalars['String']['input']>>>;
+  featuredImage_exists?: InputMaybe<Scalars['Boolean']['input']>;
+  locale?: InputMaybe<Scalars['String']['input']>;
+  locale_contains?: InputMaybe<Scalars['String']['input']>;
+  locale_exists?: InputMaybe<Scalars['Boolean']['input']>;
+  locale_in?: InputMaybe<Array<InputMaybe<Scalars['String']['input']>>>;
+  locale_not?: InputMaybe<Scalars['String']['input']>;
+  locale_not_contains?: InputMaybe<Scalars['String']['input']>;
+  locale_not_in?: InputMaybe<Array<InputMaybe<Scalars['String']['input']>>>;
   parentCategory?: InputMaybe<CfCategoryNestedFilter>;
-  parentCategory_exists?: InputMaybe<Scalars["Boolean"]["input"]>;
-  seoMetaDescription?: InputMaybe<Scalars["String"]["input"]>;
-  seoMetaDescription_contains?: InputMaybe<Scalars["String"]["input"]>;
-  seoMetaDescription_exists?: InputMaybe<Scalars["Boolean"]["input"]>;
-  seoMetaDescription_in?: InputMaybe<Array<InputMaybe<Scalars["String"]["input"]>>>;
-  seoMetaDescription_not?: InputMaybe<Scalars["String"]["input"]>;
-  seoMetaDescription_not_contains?: InputMaybe<Scalars["String"]["input"]>;
-  seoMetaDescription_not_in?: InputMaybe<Array<InputMaybe<Scalars["String"]["input"]>>>;
-  seoMetaTitle?: InputMaybe<Scalars["String"]["input"]>;
-  seoMetaTitle_contains?: InputMaybe<Scalars["String"]["input"]>;
-  seoMetaTitle_exists?: InputMaybe<Scalars["Boolean"]["input"]>;
-  seoMetaTitle_in?: InputMaybe<Array<InputMaybe<Scalars["String"]["input"]>>>;
-  seoMetaTitle_not?: InputMaybe<Scalars["String"]["input"]>;
-  seoMetaTitle_not_contains?: InputMaybe<Scalars["String"]["input"]>;
-  seoMetaTitle_not_in?: InputMaybe<Array<InputMaybe<Scalars["String"]["input"]>>>;
-  slug?: InputMaybe<Scalars["String"]["input"]>;
-  slug_contains?: InputMaybe<Scalars["String"]["input"]>;
-  slug_exists?: InputMaybe<Scalars["Boolean"]["input"]>;
-  slug_in?: InputMaybe<Array<InputMaybe<Scalars["String"]["input"]>>>;
-  slug_not?: InputMaybe<Scalars["String"]["input"]>;
-  slug_not_contains?: InputMaybe<Scalars["String"]["input"]>;
-  slug_not_in?: InputMaybe<Array<InputMaybe<Scalars["String"]["input"]>>>;
+  parentCategory_exists?: InputMaybe<Scalars['Boolean']['input']>;
+  seoMetaDescription?: InputMaybe<Scalars['String']['input']>;
+  seoMetaDescription_contains?: InputMaybe<Scalars['String']['input']>;
+  seoMetaDescription_exists?: InputMaybe<Scalars['Boolean']['input']>;
+  seoMetaDescription_in?: InputMaybe<Array<InputMaybe<Scalars['String']['input']>>>;
+  seoMetaDescription_not?: InputMaybe<Scalars['String']['input']>;
+  seoMetaDescription_not_contains?: InputMaybe<Scalars['String']['input']>;
+  seoMetaDescription_not_in?: InputMaybe<Array<InputMaybe<Scalars['String']['input']>>>;
+  seoMetaTitle?: InputMaybe<Scalars['String']['input']>;
+  seoMetaTitle_contains?: InputMaybe<Scalars['String']['input']>;
+  seoMetaTitle_exists?: InputMaybe<Scalars['Boolean']['input']>;
+  seoMetaTitle_in?: InputMaybe<Array<InputMaybe<Scalars['String']['input']>>>;
+  seoMetaTitle_not?: InputMaybe<Scalars['String']['input']>;
+  seoMetaTitle_not_contains?: InputMaybe<Scalars['String']['input']>;
+  seoMetaTitle_not_in?: InputMaybe<Array<InputMaybe<Scalars['String']['input']>>>;
+  slug?: InputMaybe<Scalars['String']['input']>;
+  slug_contains?: InputMaybe<Scalars['String']['input']>;
+  slug_exists?: InputMaybe<Scalars['Boolean']['input']>;
+  slug_in?: InputMaybe<Array<InputMaybe<Scalars['String']['input']>>>;
+  slug_not?: InputMaybe<Scalars['String']['input']>;
+  slug_not_contains?: InputMaybe<Scalars['String']['input']>;
+  slug_not_in?: InputMaybe<Array<InputMaybe<Scalars['String']['input']>>>;
   sys?: InputMaybe<SysFilter>;
-  title?: InputMaybe<Scalars["String"]["input"]>;
-  title_contains?: InputMaybe<Scalars["String"]["input"]>;
-  title_exists?: InputMaybe<Scalars["Boolean"]["input"]>;
-  title_in?: InputMaybe<Array<InputMaybe<Scalars["String"]["input"]>>>;
-  title_not?: InputMaybe<Scalars["String"]["input"]>;
-  title_not_contains?: InputMaybe<Scalars["String"]["input"]>;
-  title_not_in?: InputMaybe<Array<InputMaybe<Scalars["String"]["input"]>>>;
+  title?: InputMaybe<Scalars['String']['input']>;
+  title_contains?: InputMaybe<Scalars['String']['input']>;
+  title_exists?: InputMaybe<Scalars['Boolean']['input']>;
+  title_in?: InputMaybe<Array<InputMaybe<Scalars['String']['input']>>>;
+  title_not?: InputMaybe<Scalars['String']['input']>;
+  title_not_contains?: InputMaybe<Scalars['String']['input']>;
+  title_not_in?: InputMaybe<Array<InputMaybe<Scalars['String']['input']>>>;
 };
 
 export type CategoryLinkingCollections = {
-  __typename?: "CategoryLinkingCollections";
+  __typename?: 'CategoryLinkingCollections';
   categoryCollection?: Maybe<CategoryCollection>;
   entryCollection?: Maybe<EntryCollection>;
 };
 
 export type CategoryLinkingCollectionsCategoryCollectionArgs = {
-  limit?: InputMaybe<Scalars["Int"]["input"]>;
-  locale?: InputMaybe<Scalars["String"]["input"]>;
+  limit?: InputMaybe<Scalars['Int']['input']>;
+  locale?: InputMaybe<Scalars['String']['input']>;
   order?: InputMaybe<Array<InputMaybe<CategoryLinkingCollectionsCategoryCollectionOrder>>>;
-  preview?: InputMaybe<Scalars["Boolean"]["input"]>;
-  skip?: InputMaybe<Scalars["Int"]["input"]>;
+  preview?: InputMaybe<Scalars['Boolean']['input']>;
+  skip?: InputMaybe<Scalars['Int']['input']>;
 };
 
 export type CategoryLinkingCollectionsEntryCollectionArgs = {
-  limit?: InputMaybe<Scalars["Int"]["input"]>;
-  locale?: InputMaybe<Scalars["String"]["input"]>;
-  preview?: InputMaybe<Scalars["Boolean"]["input"]>;
-  skip?: InputMaybe<Scalars["Int"]["input"]>;
+  limit?: InputMaybe<Scalars['Int']['input']>;
+  locale?: InputMaybe<Scalars['String']['input']>;
+  preview?: InputMaybe<Scalars['Boolean']['input']>;
+  skip?: InputMaybe<Scalars['Int']['input']>;
 };
 
 export enum CategoryLinkingCollectionsCategoryCollectionOrder {
-  LocaleAsc = "locale_ASC",
-  LocaleDesc = "locale_DESC",
-  SeoMetaTitleAsc = "seoMetaTitle_ASC",
-  SeoMetaTitleDesc = "seoMetaTitle_DESC",
-  SlugAsc = "slug_ASC",
-  SlugDesc = "slug_DESC",
-  SysFirstPublishedAtAsc = "sys_firstPublishedAt_ASC",
-  SysFirstPublishedAtDesc = "sys_firstPublishedAt_DESC",
-  SysIdAsc = "sys_id_ASC",
-  SysIdDesc = "sys_id_DESC",
-  SysPublishedAtAsc = "sys_publishedAt_ASC",
-  SysPublishedAtDesc = "sys_publishedAt_DESC",
-  SysPublishedVersionAsc = "sys_publishedVersion_ASC",
-  SysPublishedVersionDesc = "sys_publishedVersion_DESC",
-  TitleAsc = "title_ASC",
-  TitleDesc = "title_DESC",
+  LocaleAsc = 'locale_ASC',
+  LocaleDesc = 'locale_DESC',
+  SeoMetaTitleAsc = 'seoMetaTitle_ASC',
+  SeoMetaTitleDesc = 'seoMetaTitle_DESC',
+  SlugAsc = 'slug_ASC',
+  SlugDesc = 'slug_DESC',
+  SysFirstPublishedAtAsc = 'sys_firstPublishedAt_ASC',
+  SysFirstPublishedAtDesc = 'sys_firstPublishedAt_DESC',
+  SysIdAsc = 'sys_id_ASC',
+  SysIdDesc = 'sys_id_DESC',
+  SysPublishedAtAsc = 'sys_publishedAt_ASC',
+  SysPublishedAtDesc = 'sys_publishedAt_DESC',
+  SysPublishedVersionAsc = 'sys_publishedVersion_ASC',
+  SysPublishedVersionDesc = 'sys_publishedVersion_DESC',
+  TitleAsc = 'title_ASC',
+  TitleDesc = 'title_DESC',
 }
 
 export enum CategoryOrder {
-  LocaleAsc = "locale_ASC",
-  LocaleDesc = "locale_DESC",
-  SeoMetaTitleAsc = "seoMetaTitle_ASC",
-  SeoMetaTitleDesc = "seoMetaTitle_DESC",
-  SlugAsc = "slug_ASC",
-  SlugDesc = "slug_DESC",
-  SysFirstPublishedAtAsc = "sys_firstPublishedAt_ASC",
-  SysFirstPublishedAtDesc = "sys_firstPublishedAt_DESC",
-  SysIdAsc = "sys_id_ASC",
-  SysIdDesc = "sys_id_DESC",
-  SysPublishedAtAsc = "sys_publishedAt_ASC",
-  SysPublishedAtDesc = "sys_publishedAt_DESC",
-  SysPublishedVersionAsc = "sys_publishedVersion_ASC",
-  SysPublishedVersionDesc = "sys_publishedVersion_DESC",
-  TitleAsc = "title_ASC",
-  TitleDesc = "title_DESC",
+  LocaleAsc = 'locale_ASC',
+  LocaleDesc = 'locale_DESC',
+  SeoMetaTitleAsc = 'seoMetaTitle_ASC',
+  SeoMetaTitleDesc = 'seoMetaTitle_DESC',
+  SlugAsc = 'slug_ASC',
+  SlugDesc = 'slug_DESC',
+  SysFirstPublishedAtAsc = 'sys_firstPublishedAt_ASC',
+  SysFirstPublishedAtDesc = 'sys_firstPublishedAt_DESC',
+  SysIdAsc = 'sys_id_ASC',
+  SysIdDesc = 'sys_id_DESC',
+  SysPublishedAtAsc = 'sys_publishedAt_ASC',
+  SysPublishedAtDesc = 'sys_publishedAt_DESC',
+  SysPublishedVersionAsc = 'sys_publishedVersion_ASC',
+  SysPublishedVersionDesc = 'sys_publishedVersion_DESC',
+  TitleAsc = 'title_ASC',
+  TitleDesc = 'title_DESC',
 }
 
 export type ContentfulMetadata = {
-  __typename?: "ContentfulMetadata";
+  __typename?: 'ContentfulMetadata';
   concepts: Array<Maybe<TaxonomyConcept>>;
   tags: Array<Maybe<ContentfulTag>>;
 };
 
 export type ContentfulMetadataConceptsDescendantsFilter = {
-  id_contains_all?: InputMaybe<Array<InputMaybe<Scalars["String"]["input"]>>>;
-  id_contains_none?: InputMaybe<Array<InputMaybe<Scalars["String"]["input"]>>>;
-  id_contains_some?: InputMaybe<Array<InputMaybe<Scalars["String"]["input"]>>>;
+  id_contains_all?: InputMaybe<Array<InputMaybe<Scalars['String']['input']>>>;
+  id_contains_none?: InputMaybe<Array<InputMaybe<Scalars['String']['input']>>>;
+  id_contains_some?: InputMaybe<Array<InputMaybe<Scalars['String']['input']>>>;
 };
 
 export type ContentfulMetadataConceptsFilter = {
   descendants?: InputMaybe<ContentfulMetadataConceptsDescendantsFilter>;
-  id_contains_all?: InputMaybe<Array<InputMaybe<Scalars["String"]["input"]>>>;
-  id_contains_none?: InputMaybe<Array<InputMaybe<Scalars["String"]["input"]>>>;
-  id_contains_some?: InputMaybe<Array<InputMaybe<Scalars["String"]["input"]>>>;
+  id_contains_all?: InputMaybe<Array<InputMaybe<Scalars['String']['input']>>>;
+  id_contains_none?: InputMaybe<Array<InputMaybe<Scalars['String']['input']>>>;
+  id_contains_some?: InputMaybe<Array<InputMaybe<Scalars['String']['input']>>>;
 };
 
 export type ContentfulMetadataFilter = {
   concepts?: InputMaybe<ContentfulMetadataConceptsFilter>;
-  concepts_exists?: InputMaybe<Scalars["Boolean"]["input"]>;
+  concepts_exists?: InputMaybe<Scalars['Boolean']['input']>;
   tags?: InputMaybe<ContentfulMetadataTagsFilter>;
-  tags_exists?: InputMaybe<Scalars["Boolean"]["input"]>;
+  tags_exists?: InputMaybe<Scalars['Boolean']['input']>;
 };
 
 export type ContentfulMetadataTagsFilter = {
-  id_contains_all?: InputMaybe<Array<InputMaybe<Scalars["String"]["input"]>>>;
-  id_contains_none?: InputMaybe<Array<InputMaybe<Scalars["String"]["input"]>>>;
-  id_contains_some?: InputMaybe<Array<InputMaybe<Scalars["String"]["input"]>>>;
+  id_contains_all?: InputMaybe<Array<InputMaybe<Scalars['String']['input']>>>;
+  id_contains_none?: InputMaybe<Array<InputMaybe<Scalars['String']['input']>>>;
+  id_contains_some?: InputMaybe<Array<InputMaybe<Scalars['String']['input']>>>;
 };
 
 /**
@@ -746,9 +746,9 @@ export type ContentfulMetadataTagsFilter = {
  *       Find out more here: https://www.contentful.com/developers/docs/references/content-delivery-api/#/reference/content-tags
  */
 export type ContentfulTag = {
-  __typename?: "ContentfulTag";
-  id?: Maybe<Scalars["String"]["output"]>;
-  name?: Maybe<Scalars["String"]["output"]>;
+  __typename?: 'ContentfulTag';
+  id?: Maybe<Scalars['String']['output']>;
+  name?: Maybe<Scalars['String']['output']>;
 };
 
 export type Entry = {
@@ -757,11 +757,11 @@ export type Entry = {
 };
 
 export type EntryCollection = {
-  __typename?: "EntryCollection";
+  __typename?: 'EntryCollection';
   items: Array<Maybe<Entry>>;
-  limit: Scalars["Int"]["output"];
-  skip: Scalars["Int"]["output"];
-  total: Scalars["Int"]["output"];
+  limit: Scalars['Int']['output'];
+  skip: Scalars['Int']['output'];
+  total: Scalars['Int']['output'];
 };
 
 export type EntryFilter = {
@@ -772,80 +772,80 @@ export type EntryFilter = {
 };
 
 export enum EntryOrder {
-  SysFirstPublishedAtAsc = "sys_firstPublishedAt_ASC",
-  SysFirstPublishedAtDesc = "sys_firstPublishedAt_DESC",
-  SysIdAsc = "sys_id_ASC",
-  SysIdDesc = "sys_id_DESC",
-  SysPublishedAtAsc = "sys_publishedAt_ASC",
-  SysPublishedAtDesc = "sys_publishedAt_DESC",
-  SysPublishedVersionAsc = "sys_publishedVersion_ASC",
-  SysPublishedVersionDesc = "sys_publishedVersion_DESC",
+  SysFirstPublishedAtAsc = 'sys_firstPublishedAt_ASC',
+  SysFirstPublishedAtDesc = 'sys_firstPublishedAt_DESC',
+  SysIdAsc = 'sys_id_ASC',
+  SysIdDesc = 'sys_id_DESC',
+  SysPublishedAtAsc = 'sys_publishedAt_ASC',
+  SysPublishedAtDesc = 'sys_publishedAt_DESC',
+  SysPublishedVersionAsc = 'sys_publishedVersion_ASC',
+  SysPublishedVersionDesc = 'sys_publishedVersion_DESC',
 }
 
 export enum ImageFormat {
   /** AVIF image format. */
-  Avif = "AVIF",
+  Avif = 'AVIF',
   /** JPG image format. */
-  Jpg = "JPG",
+  Jpg = 'JPG',
   /**
    * Progressive JPG format stores multiple passes of an image in progressively higher detail.
    *         When a progressive image is loading, the viewer will first see a lower quality pixelated version which
    *         will gradually improve in detail, until the image is fully downloaded. This is to display an image as
    *         early as possible to make the layout look as designed.
    */
-  JpgProgressive = "JPG_PROGRESSIVE",
+  JpgProgressive = 'JPG_PROGRESSIVE',
   /** PNG image format */
-  Png = "PNG",
+  Png = 'PNG',
   /**
    * 8-bit PNG images support up to 256 colors and weigh less than the standard 24-bit PNG equivalent.
    *         The 8-bit PNG format is mostly used for simple images, such as icons or logos.
    */
-  Png8 = "PNG8",
+  Png8 = 'PNG8',
   /** WebP image format. */
-  Webp = "WEBP",
+  Webp = 'WEBP',
 }
 
 export enum ImageResizeFocus {
   /** Focus the resizing on the bottom. */
-  Bottom = "BOTTOM",
+  Bottom = 'BOTTOM',
   /** Focus the resizing on the bottom left. */
-  BottomLeft = "BOTTOM_LEFT",
+  BottomLeft = 'BOTTOM_LEFT',
   /** Focus the resizing on the bottom right. */
-  BottomRight = "BOTTOM_RIGHT",
+  BottomRight = 'BOTTOM_RIGHT',
   /** Focus the resizing on the center. */
-  Center = "CENTER",
+  Center = 'CENTER',
   /** Focus the resizing on the largest face. */
-  Face = "FACE",
+  Face = 'FACE',
   /** Focus the resizing on the area containing all the faces. */
-  Faces = "FACES",
+  Faces = 'FACES',
   /** Focus the resizing on the left. */
-  Left = "LEFT",
+  Left = 'LEFT',
   /** Focus the resizing on the right. */
-  Right = "RIGHT",
+  Right = 'RIGHT',
   /** Focus the resizing on the top. */
-  Top = "TOP",
+  Top = 'TOP',
   /** Focus the resizing on the top left. */
-  TopLeft = "TOP_LEFT",
+  TopLeft = 'TOP_LEFT',
   /** Focus the resizing on the top right. */
-  TopRight = "TOP_RIGHT",
+  TopRight = 'TOP_RIGHT',
 }
 
 export enum ImageResizeStrategy {
   /** Crops a part of the original image to fit into the specified dimensions. */
-  Crop = "CROP",
+  Crop = 'CROP',
   /** Resizes the image to the specified dimensions, cropping the image if needed. */
-  Fill = "FILL",
+  Fill = 'FILL',
   /** Resizes the image to fit into the specified dimensions. */
-  Fit = "FIT",
+  Fit = 'FIT',
   /**
    * Resizes the image to the specified dimensions, padding the image if needed.
    *         Uses desired background color as padding color.
    */
-  Pad = "PAD",
+  Pad = 'PAD',
   /** Resizes the image to the specified dimensions, changing the original aspect ratio if needed. */
-  Scale = "SCALE",
+  Scale = 'SCALE',
   /** Creates a thumbnail from the image. */
-  Thumb = "THUMB",
+  Thumb = 'THUMB',
 }
 
 export type ImageTransformOptions = {
@@ -853,33 +853,33 @@ export type ImageTransformOptions = {
    * Desired background color, used with corner radius or `PAD` resize strategy.
    *         Defaults to transparent (for `PNG`, `PNG8` and `WEBP`) or white (for `JPG` and `JPG_PROGRESSIVE`).
    */
-  backgroundColor?: InputMaybe<Scalars["HexColor"]["input"]>;
+  backgroundColor?: InputMaybe<Scalars['HexColor']['input']>;
   /**
    * Desired corner radius in pixels.
    *         Results in an image with rounded corners (pass `-1` for a full circle/ellipse).
    *         Defaults to `0`. Uses desired background color as padding color,
    *         unless the format is `JPG` or `JPG_PROGRESSIVE` and resize strategy is `PAD`, then defaults to white.
    */
-  cornerRadius?: InputMaybe<Scalars["Int"]["input"]>;
+  cornerRadius?: InputMaybe<Scalars['Int']['input']>;
   /** Desired image format. Defaults to the original image format. */
   format?: InputMaybe<ImageFormat>;
   /** Desired height in pixels. Defaults to the original image height. */
-  height?: InputMaybe<Scalars["Dimension"]["input"]>;
+  height?: InputMaybe<Scalars['Dimension']['input']>;
   /**
    * Desired quality of the image in percents.
    *         Used for `PNG8`, `JPG`, `JPG_PROGRESSIVE` and `WEBP` formats.
    */
-  quality?: InputMaybe<Scalars["Quality"]["input"]>;
+  quality?: InputMaybe<Scalars['Quality']['input']>;
   /** Desired resize focus area. Defaults to `CENTER`. */
   resizeFocus?: InputMaybe<ImageResizeFocus>;
   /** Desired resize strategy. Defaults to `FIT`. */
   resizeStrategy?: InputMaybe<ImageResizeStrategy>;
   /** Desired width in pixels. Defaults to the original image width. */
-  width?: InputMaybe<Scalars["Dimension"]["input"]>;
+  width?: InputMaybe<Scalars['Dimension']['input']>;
 };
 
 export type Query = {
-  __typename?: "Query";
+  __typename?: 'Query';
   _node?: Maybe<_Node>;
   _nodes: Array<Maybe<_Node>>;
   asset?: Maybe<Asset>;
@@ -894,83 +894,83 @@ export type Query = {
 };
 
 export type Query_NodeArgs = {
-  id: Scalars["ID"]["input"];
-  locale?: InputMaybe<Scalars["String"]["input"]>;
-  preview?: InputMaybe<Scalars["Boolean"]["input"]>;
+  id: Scalars['ID']['input'];
+  locale?: InputMaybe<Scalars['String']['input']>;
+  preview?: InputMaybe<Scalars['Boolean']['input']>;
 };
 
 export type Query_NodesArgs = {
-  ids: Array<Scalars["ID"]["input"]>;
-  locale?: InputMaybe<Scalars["String"]["input"]>;
-  preview?: InputMaybe<Scalars["Boolean"]["input"]>;
+  ids: Array<Scalars['ID']['input']>;
+  locale?: InputMaybe<Scalars['String']['input']>;
+  preview?: InputMaybe<Scalars['Boolean']['input']>;
 };
 
 export type QueryAssetArgs = {
-  id: Scalars["String"]["input"];
-  locale?: InputMaybe<Scalars["String"]["input"]>;
-  preview?: InputMaybe<Scalars["Boolean"]["input"]>;
+  id: Scalars['String']['input'];
+  locale?: InputMaybe<Scalars['String']['input']>;
+  preview?: InputMaybe<Scalars['Boolean']['input']>;
 };
 
 export type QueryAssetCollectionArgs = {
-  limit?: InputMaybe<Scalars["Int"]["input"]>;
-  locale?: InputMaybe<Scalars["String"]["input"]>;
+  limit?: InputMaybe<Scalars['Int']['input']>;
+  locale?: InputMaybe<Scalars['String']['input']>;
   order?: InputMaybe<Array<InputMaybe<AssetOrder>>>;
-  preview?: InputMaybe<Scalars["Boolean"]["input"]>;
-  skip?: InputMaybe<Scalars["Int"]["input"]>;
+  preview?: InputMaybe<Scalars['Boolean']['input']>;
+  skip?: InputMaybe<Scalars['Int']['input']>;
   where?: InputMaybe<AssetFilter>;
 };
 
 export type QueryAuthorArgs = {
-  id: Scalars["String"]["input"];
-  locale?: InputMaybe<Scalars["String"]["input"]>;
-  preview?: InputMaybe<Scalars["Boolean"]["input"]>;
+  id: Scalars['String']['input'];
+  locale?: InputMaybe<Scalars['String']['input']>;
+  preview?: InputMaybe<Scalars['Boolean']['input']>;
 };
 
 export type QueryAuthorCollectionArgs = {
-  limit?: InputMaybe<Scalars["Int"]["input"]>;
-  locale?: InputMaybe<Scalars["String"]["input"]>;
+  limit?: InputMaybe<Scalars['Int']['input']>;
+  locale?: InputMaybe<Scalars['String']['input']>;
   order?: InputMaybe<Array<InputMaybe<AuthorOrder>>>;
-  preview?: InputMaybe<Scalars["Boolean"]["input"]>;
-  skip?: InputMaybe<Scalars["Int"]["input"]>;
+  preview?: InputMaybe<Scalars['Boolean']['input']>;
+  skip?: InputMaybe<Scalars['Int']['input']>;
   where?: InputMaybe<AuthorFilter>;
 };
 
 export type QueryBlogArgs = {
-  id: Scalars["String"]["input"];
-  locale?: InputMaybe<Scalars["String"]["input"]>;
-  preview?: InputMaybe<Scalars["Boolean"]["input"]>;
+  id: Scalars['String']['input'];
+  locale?: InputMaybe<Scalars['String']['input']>;
+  preview?: InputMaybe<Scalars['Boolean']['input']>;
 };
 
 export type QueryBlogCollectionArgs = {
-  limit?: InputMaybe<Scalars["Int"]["input"]>;
-  locale?: InputMaybe<Scalars["String"]["input"]>;
+  limit?: InputMaybe<Scalars['Int']['input']>;
+  locale?: InputMaybe<Scalars['String']['input']>;
   order?: InputMaybe<Array<InputMaybe<BlogOrder>>>;
-  preview?: InputMaybe<Scalars["Boolean"]["input"]>;
-  skip?: InputMaybe<Scalars["Int"]["input"]>;
+  preview?: InputMaybe<Scalars['Boolean']['input']>;
+  skip?: InputMaybe<Scalars['Int']['input']>;
   where?: InputMaybe<BlogFilter>;
 };
 
 export type QueryCategoryArgs = {
-  id: Scalars["String"]["input"];
-  locale?: InputMaybe<Scalars["String"]["input"]>;
-  preview?: InputMaybe<Scalars["Boolean"]["input"]>;
+  id: Scalars['String']['input'];
+  locale?: InputMaybe<Scalars['String']['input']>;
+  preview?: InputMaybe<Scalars['Boolean']['input']>;
 };
 
 export type QueryCategoryCollectionArgs = {
-  limit?: InputMaybe<Scalars["Int"]["input"]>;
-  locale?: InputMaybe<Scalars["String"]["input"]>;
+  limit?: InputMaybe<Scalars['Int']['input']>;
+  locale?: InputMaybe<Scalars['String']['input']>;
   order?: InputMaybe<Array<InputMaybe<CategoryOrder>>>;
-  preview?: InputMaybe<Scalars["Boolean"]["input"]>;
-  skip?: InputMaybe<Scalars["Int"]["input"]>;
+  preview?: InputMaybe<Scalars['Boolean']['input']>;
+  skip?: InputMaybe<Scalars['Int']['input']>;
   where?: InputMaybe<CategoryFilter>;
 };
 
 export type QueryEntryCollectionArgs = {
-  limit?: InputMaybe<Scalars["Int"]["input"]>;
-  locale?: InputMaybe<Scalars["String"]["input"]>;
+  limit?: InputMaybe<Scalars['Int']['input']>;
+  locale?: InputMaybe<Scalars['String']['input']>;
   order?: InputMaybe<Array<InputMaybe<EntryOrder>>>;
-  preview?: InputMaybe<Scalars["Boolean"]["input"]>;
-  skip?: InputMaybe<Scalars["Int"]["input"]>;
+  preview?: InputMaybe<Scalars['Boolean']['input']>;
+  skip?: InputMaybe<Scalars['Int']['input']>;
   where?: InputMaybe<EntryFilter>;
 };
 
@@ -979,58 +979,58 @@ export type ResourceLink = {
 };
 
 export type ResourceSys = {
-  __typename?: "ResourceSys";
-  linkType: Scalars["String"]["output"];
-  urn: Scalars["String"]["output"];
+  __typename?: 'ResourceSys';
+  linkType: Scalars['String']['output'];
+  urn: Scalars['String']['output'];
 };
 
 export type Sys = {
-  __typename?: "Sys";
-  environmentId: Scalars["String"]["output"];
-  firstPublishedAt?: Maybe<Scalars["DateTime"]["output"]>;
-  id: Scalars["String"]["output"];
+  __typename?: 'Sys';
+  environmentId: Scalars['String']['output'];
+  firstPublishedAt?: Maybe<Scalars['DateTime']['output']>;
+  id: Scalars['String']['output'];
   /** The locale that was requested. */
-  locale?: Maybe<Scalars["String"]["output"]>;
-  publishedAt?: Maybe<Scalars["DateTime"]["output"]>;
-  publishedVersion?: Maybe<Scalars["Int"]["output"]>;
-  spaceId: Scalars["String"]["output"];
+  locale?: Maybe<Scalars['String']['output']>;
+  publishedAt?: Maybe<Scalars['DateTime']['output']>;
+  publishedVersion?: Maybe<Scalars['Int']['output']>;
+  spaceId: Scalars['String']['output'];
 };
 
 export type SysFilter = {
-  firstPublishedAt?: InputMaybe<Scalars["DateTime"]["input"]>;
-  firstPublishedAt_exists?: InputMaybe<Scalars["Boolean"]["input"]>;
-  firstPublishedAt_gt?: InputMaybe<Scalars["DateTime"]["input"]>;
-  firstPublishedAt_gte?: InputMaybe<Scalars["DateTime"]["input"]>;
-  firstPublishedAt_in?: InputMaybe<Array<InputMaybe<Scalars["DateTime"]["input"]>>>;
-  firstPublishedAt_lt?: InputMaybe<Scalars["DateTime"]["input"]>;
-  firstPublishedAt_lte?: InputMaybe<Scalars["DateTime"]["input"]>;
-  firstPublishedAt_not?: InputMaybe<Scalars["DateTime"]["input"]>;
-  firstPublishedAt_not_in?: InputMaybe<Array<InputMaybe<Scalars["DateTime"]["input"]>>>;
-  id?: InputMaybe<Scalars["String"]["input"]>;
-  id_contains?: InputMaybe<Scalars["String"]["input"]>;
-  id_exists?: InputMaybe<Scalars["Boolean"]["input"]>;
-  id_in?: InputMaybe<Array<InputMaybe<Scalars["String"]["input"]>>>;
-  id_not?: InputMaybe<Scalars["String"]["input"]>;
-  id_not_contains?: InputMaybe<Scalars["String"]["input"]>;
-  id_not_in?: InputMaybe<Array<InputMaybe<Scalars["String"]["input"]>>>;
-  publishedAt?: InputMaybe<Scalars["DateTime"]["input"]>;
-  publishedAt_exists?: InputMaybe<Scalars["Boolean"]["input"]>;
-  publishedAt_gt?: InputMaybe<Scalars["DateTime"]["input"]>;
-  publishedAt_gte?: InputMaybe<Scalars["DateTime"]["input"]>;
-  publishedAt_in?: InputMaybe<Array<InputMaybe<Scalars["DateTime"]["input"]>>>;
-  publishedAt_lt?: InputMaybe<Scalars["DateTime"]["input"]>;
-  publishedAt_lte?: InputMaybe<Scalars["DateTime"]["input"]>;
-  publishedAt_not?: InputMaybe<Scalars["DateTime"]["input"]>;
-  publishedAt_not_in?: InputMaybe<Array<InputMaybe<Scalars["DateTime"]["input"]>>>;
-  publishedVersion?: InputMaybe<Scalars["Float"]["input"]>;
-  publishedVersion_exists?: InputMaybe<Scalars["Boolean"]["input"]>;
-  publishedVersion_gt?: InputMaybe<Scalars["Float"]["input"]>;
-  publishedVersion_gte?: InputMaybe<Scalars["Float"]["input"]>;
-  publishedVersion_in?: InputMaybe<Array<InputMaybe<Scalars["Float"]["input"]>>>;
-  publishedVersion_lt?: InputMaybe<Scalars["Float"]["input"]>;
-  publishedVersion_lte?: InputMaybe<Scalars["Float"]["input"]>;
-  publishedVersion_not?: InputMaybe<Scalars["Float"]["input"]>;
-  publishedVersion_not_in?: InputMaybe<Array<InputMaybe<Scalars["Float"]["input"]>>>;
+  firstPublishedAt?: InputMaybe<Scalars['DateTime']['input']>;
+  firstPublishedAt_exists?: InputMaybe<Scalars['Boolean']['input']>;
+  firstPublishedAt_gt?: InputMaybe<Scalars['DateTime']['input']>;
+  firstPublishedAt_gte?: InputMaybe<Scalars['DateTime']['input']>;
+  firstPublishedAt_in?: InputMaybe<Array<InputMaybe<Scalars['DateTime']['input']>>>;
+  firstPublishedAt_lt?: InputMaybe<Scalars['DateTime']['input']>;
+  firstPublishedAt_lte?: InputMaybe<Scalars['DateTime']['input']>;
+  firstPublishedAt_not?: InputMaybe<Scalars['DateTime']['input']>;
+  firstPublishedAt_not_in?: InputMaybe<Array<InputMaybe<Scalars['DateTime']['input']>>>;
+  id?: InputMaybe<Scalars['String']['input']>;
+  id_contains?: InputMaybe<Scalars['String']['input']>;
+  id_exists?: InputMaybe<Scalars['Boolean']['input']>;
+  id_in?: InputMaybe<Array<InputMaybe<Scalars['String']['input']>>>;
+  id_not?: InputMaybe<Scalars['String']['input']>;
+  id_not_contains?: InputMaybe<Scalars['String']['input']>;
+  id_not_in?: InputMaybe<Array<InputMaybe<Scalars['String']['input']>>>;
+  publishedAt?: InputMaybe<Scalars['DateTime']['input']>;
+  publishedAt_exists?: InputMaybe<Scalars['Boolean']['input']>;
+  publishedAt_gt?: InputMaybe<Scalars['DateTime']['input']>;
+  publishedAt_gte?: InputMaybe<Scalars['DateTime']['input']>;
+  publishedAt_in?: InputMaybe<Array<InputMaybe<Scalars['DateTime']['input']>>>;
+  publishedAt_lt?: InputMaybe<Scalars['DateTime']['input']>;
+  publishedAt_lte?: InputMaybe<Scalars['DateTime']['input']>;
+  publishedAt_not?: InputMaybe<Scalars['DateTime']['input']>;
+  publishedAt_not_in?: InputMaybe<Array<InputMaybe<Scalars['DateTime']['input']>>>;
+  publishedVersion?: InputMaybe<Scalars['Float']['input']>;
+  publishedVersion_exists?: InputMaybe<Scalars['Boolean']['input']>;
+  publishedVersion_gt?: InputMaybe<Scalars['Float']['input']>;
+  publishedVersion_gte?: InputMaybe<Scalars['Float']['input']>;
+  publishedVersion_in?: InputMaybe<Array<InputMaybe<Scalars['Float']['input']>>>;
+  publishedVersion_lt?: InputMaybe<Scalars['Float']['input']>;
+  publishedVersion_lte?: InputMaybe<Scalars['Float']['input']>;
+  publishedVersion_not?: InputMaybe<Scalars['Float']['input']>;
+  publishedVersion_not_in?: InputMaybe<Array<InputMaybe<Scalars['Float']['input']>>>;
 };
 
 /**
@@ -1038,26 +1038,26 @@ export type SysFilter = {
  *         Find out more here: https://www.contentful.com/developers/docs/references/content-delivery-api/#/reference/content-concepts
  */
 export type TaxonomyConcept = {
-  __typename?: "TaxonomyConcept";
-  id?: Maybe<Scalars["String"]["output"]>;
+  __typename?: 'TaxonomyConcept';
+  id?: Maybe<Scalars['String']['output']>;
 };
 
 export type _Node = {
-  _id: Scalars["ID"]["output"];
+  _id: Scalars['ID']['output'];
 };
 
 export type CfAuthorNestedFilter = {
   AND?: InputMaybe<Array<InputMaybe<CfAuthorNestedFilter>>>;
   OR?: InputMaybe<Array<InputMaybe<CfAuthorNestedFilter>>>;
   contentfulMetadata?: InputMaybe<ContentfulMetadataFilter>;
-  name?: InputMaybe<Scalars["String"]["input"]>;
-  name_contains?: InputMaybe<Scalars["String"]["input"]>;
-  name_exists?: InputMaybe<Scalars["Boolean"]["input"]>;
-  name_in?: InputMaybe<Array<InputMaybe<Scalars["String"]["input"]>>>;
-  name_not?: InputMaybe<Scalars["String"]["input"]>;
-  name_not_contains?: InputMaybe<Scalars["String"]["input"]>;
-  name_not_in?: InputMaybe<Array<InputMaybe<Scalars["String"]["input"]>>>;
-  profileImage_exists?: InputMaybe<Scalars["Boolean"]["input"]>;
+  name?: InputMaybe<Scalars['String']['input']>;
+  name_contains?: InputMaybe<Scalars['String']['input']>;
+  name_exists?: InputMaybe<Scalars['Boolean']['input']>;
+  name_in?: InputMaybe<Array<InputMaybe<Scalars['String']['input']>>>;
+  name_not?: InputMaybe<Scalars['String']['input']>;
+  name_not_contains?: InputMaybe<Scalars['String']['input']>;
+  name_not_in?: InputMaybe<Array<InputMaybe<Scalars['String']['input']>>>;
+  profileImage_exists?: InputMaybe<Scalars['Boolean']['input']>;
   sys?: InputMaybe<SysFilter>;
 };
 
@@ -1065,69 +1065,69 @@ export type CfCategoryNestedFilter = {
   AND?: InputMaybe<Array<InputMaybe<CfCategoryNestedFilter>>>;
   OR?: InputMaybe<Array<InputMaybe<CfCategoryNestedFilter>>>;
   contentfulMetadata?: InputMaybe<ContentfulMetadataFilter>;
-  description?: InputMaybe<Scalars["String"]["input"]>;
-  description_contains?: InputMaybe<Scalars["String"]["input"]>;
-  description_exists?: InputMaybe<Scalars["Boolean"]["input"]>;
-  description_in?: InputMaybe<Array<InputMaybe<Scalars["String"]["input"]>>>;
-  description_not?: InputMaybe<Scalars["String"]["input"]>;
-  description_not_contains?: InputMaybe<Scalars["String"]["input"]>;
-  description_not_in?: InputMaybe<Array<InputMaybe<Scalars["String"]["input"]>>>;
-  featuredImage_exists?: InputMaybe<Scalars["Boolean"]["input"]>;
-  locale?: InputMaybe<Scalars["String"]["input"]>;
-  locale_contains?: InputMaybe<Scalars["String"]["input"]>;
-  locale_exists?: InputMaybe<Scalars["Boolean"]["input"]>;
-  locale_in?: InputMaybe<Array<InputMaybe<Scalars["String"]["input"]>>>;
-  locale_not?: InputMaybe<Scalars["String"]["input"]>;
-  locale_not_contains?: InputMaybe<Scalars["String"]["input"]>;
-  locale_not_in?: InputMaybe<Array<InputMaybe<Scalars["String"]["input"]>>>;
-  parentCategory_exists?: InputMaybe<Scalars["Boolean"]["input"]>;
-  seoMetaDescription?: InputMaybe<Scalars["String"]["input"]>;
-  seoMetaDescription_contains?: InputMaybe<Scalars["String"]["input"]>;
-  seoMetaDescription_exists?: InputMaybe<Scalars["Boolean"]["input"]>;
-  seoMetaDescription_in?: InputMaybe<Array<InputMaybe<Scalars["String"]["input"]>>>;
-  seoMetaDescription_not?: InputMaybe<Scalars["String"]["input"]>;
-  seoMetaDescription_not_contains?: InputMaybe<Scalars["String"]["input"]>;
-  seoMetaDescription_not_in?: InputMaybe<Array<InputMaybe<Scalars["String"]["input"]>>>;
-  seoMetaTitle?: InputMaybe<Scalars["String"]["input"]>;
-  seoMetaTitle_contains?: InputMaybe<Scalars["String"]["input"]>;
-  seoMetaTitle_exists?: InputMaybe<Scalars["Boolean"]["input"]>;
-  seoMetaTitle_in?: InputMaybe<Array<InputMaybe<Scalars["String"]["input"]>>>;
-  seoMetaTitle_not?: InputMaybe<Scalars["String"]["input"]>;
-  seoMetaTitle_not_contains?: InputMaybe<Scalars["String"]["input"]>;
-  seoMetaTitle_not_in?: InputMaybe<Array<InputMaybe<Scalars["String"]["input"]>>>;
-  slug?: InputMaybe<Scalars["String"]["input"]>;
-  slug_contains?: InputMaybe<Scalars["String"]["input"]>;
-  slug_exists?: InputMaybe<Scalars["Boolean"]["input"]>;
-  slug_in?: InputMaybe<Array<InputMaybe<Scalars["String"]["input"]>>>;
-  slug_not?: InputMaybe<Scalars["String"]["input"]>;
-  slug_not_contains?: InputMaybe<Scalars["String"]["input"]>;
-  slug_not_in?: InputMaybe<Array<InputMaybe<Scalars["String"]["input"]>>>;
+  description?: InputMaybe<Scalars['String']['input']>;
+  description_contains?: InputMaybe<Scalars['String']['input']>;
+  description_exists?: InputMaybe<Scalars['Boolean']['input']>;
+  description_in?: InputMaybe<Array<InputMaybe<Scalars['String']['input']>>>;
+  description_not?: InputMaybe<Scalars['String']['input']>;
+  description_not_contains?: InputMaybe<Scalars['String']['input']>;
+  description_not_in?: InputMaybe<Array<InputMaybe<Scalars['String']['input']>>>;
+  featuredImage_exists?: InputMaybe<Scalars['Boolean']['input']>;
+  locale?: InputMaybe<Scalars['String']['input']>;
+  locale_contains?: InputMaybe<Scalars['String']['input']>;
+  locale_exists?: InputMaybe<Scalars['Boolean']['input']>;
+  locale_in?: InputMaybe<Array<InputMaybe<Scalars['String']['input']>>>;
+  locale_not?: InputMaybe<Scalars['String']['input']>;
+  locale_not_contains?: InputMaybe<Scalars['String']['input']>;
+  locale_not_in?: InputMaybe<Array<InputMaybe<Scalars['String']['input']>>>;
+  parentCategory_exists?: InputMaybe<Scalars['Boolean']['input']>;
+  seoMetaDescription?: InputMaybe<Scalars['String']['input']>;
+  seoMetaDescription_contains?: InputMaybe<Scalars['String']['input']>;
+  seoMetaDescription_exists?: InputMaybe<Scalars['Boolean']['input']>;
+  seoMetaDescription_in?: InputMaybe<Array<InputMaybe<Scalars['String']['input']>>>;
+  seoMetaDescription_not?: InputMaybe<Scalars['String']['input']>;
+  seoMetaDescription_not_contains?: InputMaybe<Scalars['String']['input']>;
+  seoMetaDescription_not_in?: InputMaybe<Array<InputMaybe<Scalars['String']['input']>>>;
+  seoMetaTitle?: InputMaybe<Scalars['String']['input']>;
+  seoMetaTitle_contains?: InputMaybe<Scalars['String']['input']>;
+  seoMetaTitle_exists?: InputMaybe<Scalars['Boolean']['input']>;
+  seoMetaTitle_in?: InputMaybe<Array<InputMaybe<Scalars['String']['input']>>>;
+  seoMetaTitle_not?: InputMaybe<Scalars['String']['input']>;
+  seoMetaTitle_not_contains?: InputMaybe<Scalars['String']['input']>;
+  seoMetaTitle_not_in?: InputMaybe<Array<InputMaybe<Scalars['String']['input']>>>;
+  slug?: InputMaybe<Scalars['String']['input']>;
+  slug_contains?: InputMaybe<Scalars['String']['input']>;
+  slug_exists?: InputMaybe<Scalars['Boolean']['input']>;
+  slug_in?: InputMaybe<Array<InputMaybe<Scalars['String']['input']>>>;
+  slug_not?: InputMaybe<Scalars['String']['input']>;
+  slug_not_contains?: InputMaybe<Scalars['String']['input']>;
+  slug_not_in?: InputMaybe<Array<InputMaybe<Scalars['String']['input']>>>;
   sys?: InputMaybe<SysFilter>;
-  title?: InputMaybe<Scalars["String"]["input"]>;
-  title_contains?: InputMaybe<Scalars["String"]["input"]>;
-  title_exists?: InputMaybe<Scalars["Boolean"]["input"]>;
-  title_in?: InputMaybe<Array<InputMaybe<Scalars["String"]["input"]>>>;
-  title_not?: InputMaybe<Scalars["String"]["input"]>;
-  title_not_contains?: InputMaybe<Scalars["String"]["input"]>;
-  title_not_in?: InputMaybe<Array<InputMaybe<Scalars["String"]["input"]>>>;
+  title?: InputMaybe<Scalars['String']['input']>;
+  title_contains?: InputMaybe<Scalars['String']['input']>;
+  title_exists?: InputMaybe<Scalars['Boolean']['input']>;
+  title_in?: InputMaybe<Array<InputMaybe<Scalars['String']['input']>>>;
+  title_not?: InputMaybe<Scalars['String']['input']>;
+  title_not_contains?: InputMaybe<Scalars['String']['input']>;
+  title_not_in?: InputMaybe<Array<InputMaybe<Scalars['String']['input']>>>;
 };
 
 export type GetBlogByIdQueryVariables = Exact<{
-  id: Scalars["String"]["input"];
+  id: Scalars['String']['input'];
 }>;
 
 export type GetBlogByIdQuery = {
-  __typename?: "Query";
+  __typename?: 'Query';
   blogCollection?: {
-    __typename?: "BlogCollection";
+    __typename?: 'BlogCollection';
     items: Array<{
-      __typename?: "Blog";
+      __typename?: 'Blog';
       title?: string | null;
       slug?: string | null;
       description?: string | null;
       locale?: string | null;
       image?: {
-        __typename?: "Asset";
+        __typename?: 'Asset';
         url?: string | null;
         title?: string | null;
         description?: string | null;
@@ -1139,42 +1139,42 @@ export type GetBlogByIdQuery = {
 };
 
 export type GetBlogPostBySlugQueryVariables = Exact<{
-  slug: Scalars["String"]["input"];
-  preview?: InputMaybe<Scalars["Boolean"]["input"]>;
-  locale: Scalars["String"]["input"];
+  slug: Scalars['String']['input'];
+  preview?: InputMaybe<Scalars['Boolean']['input']>;
+  locale: Scalars['String']['input'];
 }>;
 
 export type GetBlogPostBySlugQuery = {
-  __typename?: "Query";
+  __typename?: 'Query';
   blogCollection?: {
-    __typename?: "BlogCollection";
+    __typename?: 'BlogCollection';
     items: Array<{
-      __typename?: "Blog";
+      __typename?: 'Blog';
       title?: string | null;
       description?: string | null;
       slug?: string | null;
       locale?: string | null;
       body?: {
-        __typename?: "BlogBody";
+        __typename?: 'BlogBody';
         json: any;
         links: {
-          __typename?: "BlogBodyLinks";
+          __typename?: 'BlogBodyLinks';
           assets: {
-            __typename?: "BlogBodyAssets";
+            __typename?: 'BlogBodyAssets';
             block: Array<{
-              __typename?: "Asset";
+              __typename?: 'Asset';
               url?: string | null;
               title?: string | null;
               description?: string | null;
               width?: number | null;
               height?: number | null;
-              sys: { __typename?: "Sys"; id: string };
+              sys: { __typename?: 'Sys'; id: string };
             } | null>;
           };
         };
       } | null;
       image?: {
-        __typename?: "Asset";
+        __typename?: 'Asset';
         url?: string | null;
         title?: string | null;
         width?: number | null;
@@ -1182,27 +1182,27 @@ export type GetBlogPostBySlugQuery = {
         description?: string | null;
       } | null;
       author?: {
-        __typename?: "Author";
+        __typename?: 'Author';
         name?: string | null;
         profileImage?: {
-          __typename?: "Asset";
+          __typename?: 'Asset';
           url?: string | null;
           title?: string | null;
           description?: string | null;
         } | null;
       } | null;
       category?:
-        | { __typename?: "Author" }
-        | { __typename?: "Blog" }
+        | { __typename?: 'Author' }
+        | { __typename?: 'Blog' }
         | {
-            __typename?: "Category";
+            __typename?: 'Category';
             title?: string | null;
             slug?: string | null;
             description?: string | null;
             seoMetaTitle?: string | null;
             seoMetaDescription?: string | null;
             featuredImage?: {
-              __typename?: "Asset";
+              __typename?: 'Asset';
               url?: string | null;
               title?: string | null;
               description?: string | null;
@@ -1210,42 +1210,42 @@ export type GetBlogPostBySlugQuery = {
               height?: number | null;
             } | null;
             parentCategory?: {
-              __typename?: "Category";
+              __typename?: 'Category';
               title?: string | null;
               slug?: string | null;
             } | null;
           }
         | null;
-      sys: { __typename?: "Sys"; id: string; firstPublishedAt?: any | null };
+      sys: { __typename?: 'Sys'; id: string; firstPublishedAt?: any | null };
     } | null>;
   } | null;
 };
 
 export type GetBlogPostCollectionQueryVariables = Exact<{
-  limit?: InputMaybe<Scalars["Int"]["input"]>;
-  preview?: InputMaybe<Scalars["Boolean"]["input"]>;
-  locale: Scalars["String"]["input"];
-  skip?: InputMaybe<Scalars["Int"]["input"]>;
+  limit?: InputMaybe<Scalars['Int']['input']>;
+  preview?: InputMaybe<Scalars['Boolean']['input']>;
+  locale: Scalars['String']['input'];
+  skip?: InputMaybe<Scalars['Int']['input']>;
 }>;
 
 export type GetBlogPostCollectionQuery = {
-  __typename?: "Query";
+  __typename?: 'Query';
   blogCollection?: {
-    __typename?: "BlogCollection";
+    __typename?: 'BlogCollection';
     items: Array<{
-      __typename?: "Blog";
+      __typename?: 'Blog';
       title?: string | null;
       description?: string | null;
       slug?: string | null;
       locale?: string | null;
-      sys: { __typename?: "Sys"; id: string; firstPublishedAt?: any | null };
+      sys: { __typename?: 'Sys'; id: string; firstPublishedAt?: any | null };
       category?:
-        | { __typename?: "Author" }
-        | { __typename?: "Blog" }
-        | { __typename?: "Category"; title?: string | null; slug?: string | null }
+        | { __typename?: 'Author' }
+        | { __typename?: 'Blog' }
+        | { __typename?: 'Category'; title?: string | null; slug?: string | null }
         | null;
       image?: {
-        __typename?: "Asset";
+        __typename?: 'Asset';
         url?: string | null;
         title?: string | null;
         width?: number | null;
@@ -1253,10 +1253,10 @@ export type GetBlogPostCollectionQuery = {
         description?: string | null;
       } | null;
       author?: {
-        __typename?: "Author";
+        __typename?: 'Author';
         name?: string | null;
         profileImage?: {
-          __typename?: "Asset";
+          __typename?: 'Asset';
           url?: string | null;
           title?: string | null;
           description?: string | null;
@@ -1267,55 +1267,55 @@ export type GetBlogPostCollectionQuery = {
 };
 
 export type GetBlogPostsByCategoryQueryVariables = Exact<{
-  categorySlug: Scalars["String"]["input"];
-  preview?: InputMaybe<Scalars["Boolean"]["input"]>;
-  limit?: InputMaybe<Scalars["Int"]["input"]>;
-  skip?: InputMaybe<Scalars["Int"]["input"]>;
-  locale?: InputMaybe<Scalars["String"]["input"]>;
+  categorySlug: Scalars['String']['input'];
+  preview?: InputMaybe<Scalars['Boolean']['input']>;
+  limit?: InputMaybe<Scalars['Int']['input']>;
+  skip?: InputMaybe<Scalars['Int']['input']>;
+  locale?: InputMaybe<Scalars['String']['input']>;
 }>;
 
 export type GetBlogPostsByCategoryQuery = {
-  __typename?: "Query";
+  __typename?: 'Query';
   categoryCollection?: {
-    __typename?: "CategoryCollection";
+    __typename?: 'CategoryCollection';
     items: Array<{
-      __typename?: "Category";
+      __typename?: 'Category';
       title?: string | null;
       slug?: string | null;
       locale?: string | null;
-      sys: { __typename?: "Sys"; id: string };
+      sys: { __typename?: 'Sys'; id: string };
       linkedFrom?: {
-        __typename?: "CategoryLinkingCollections";
+        __typename?: 'CategoryLinkingCollections';
         entryCollection?: {
-          __typename?: "EntryCollection";
+          __typename?: 'EntryCollection';
           items: Array<
-            | { __typename?: "Author" }
+            | { __typename?: 'Author' }
             | {
-                __typename?: "Blog";
+                __typename?: 'Blog';
                 title?: string | null;
                 slug?: string | null;
                 description?: string | null;
                 locale?: string | null;
-                sys: { __typename?: "Sys"; id: string; firstPublishedAt?: any | null };
+                sys: { __typename?: 'Sys'; id: string; firstPublishedAt?: any | null };
                 image?: {
-                  __typename?: "Asset";
+                  __typename?: 'Asset';
                   url?: string | null;
                   title?: string | null;
                   width?: number | null;
                   height?: number | null;
                 } | null;
                 category?:
-                  | { __typename?: "Author" }
-                  | { __typename?: "Blog" }
+                  | { __typename?: 'Author' }
+                  | { __typename?: 'Blog' }
                   | {
-                      __typename?: "Category";
+                      __typename?: 'Category';
                       title?: string | null;
                       slug?: string | null;
                       locale?: string | null;
                     }
                   | null;
               }
-            | { __typename?: "Category" }
+            | { __typename?: 'Category' }
             | null
           >;
         } | null;
@@ -1325,17 +1325,17 @@ export type GetBlogPostsByCategoryQuery = {
 };
 
 export type GetCategoryBySlugQueryVariables = Exact<{
-  slug: Scalars["String"]["input"];
-  preview?: InputMaybe<Scalars["Boolean"]["input"]>;
-  locale?: InputMaybe<Scalars["String"]["input"]>;
+  slug: Scalars['String']['input'];
+  preview?: InputMaybe<Scalars['Boolean']['input']>;
+  locale?: InputMaybe<Scalars['String']['input']>;
 }>;
 
 export type GetCategoryBySlugQuery = {
-  __typename?: "Query";
+  __typename?: 'Query';
   categoryCollection?: {
-    __typename?: "CategoryCollection";
+    __typename?: 'CategoryCollection';
     items: Array<{
-      __typename?: "Category";
+      __typename?: 'Category';
       title?: string | null;
       slug?: string | null;
       description?: string | null;
@@ -1343,7 +1343,7 @@ export type GetCategoryBySlugQuery = {
       seoMetaTitle?: string | null;
       seoMetaDescription?: string | null;
       featuredImage?: {
-        __typename?: "Asset";
+        __typename?: 'Asset';
         url?: string | null;
         title?: string | null;
         description?: string | null;
@@ -1355,25 +1355,25 @@ export type GetCategoryBySlugQuery = {
 };
 
 export type GetCategoryCollectionQueryVariables = Exact<{
-  limit?: InputMaybe<Scalars["Int"]["input"]>;
-  preview?: InputMaybe<Scalars["Boolean"]["input"]>;
-  locale: Scalars["String"]["input"];
-  skip?: InputMaybe<Scalars["Int"]["input"]>;
+  limit?: InputMaybe<Scalars['Int']['input']>;
+  preview?: InputMaybe<Scalars['Boolean']['input']>;
+  locale: Scalars['String']['input'];
+  skip?: InputMaybe<Scalars['Int']['input']>;
 }>;
 
 export type GetCategoryCollectionQuery = {
-  __typename?: "Query";
+  __typename?: 'Query';
   categoryCollection?: {
-    __typename?: "CategoryCollection";
+    __typename?: 'CategoryCollection';
     items: Array<{
-      __typename?: "Category";
+      __typename?: 'Category';
       title?: string | null;
       slug?: string | null;
       locale?: string | null;
       description?: string | null;
-      sys: { __typename?: "Sys"; id: string };
+      sys: { __typename?: 'Sys'; id: string };
       featuredImage?: {
-        __typename?: "Asset";
+        __typename?: 'Asset';
         url?: string | null;
         title?: string | null;
         description?: string | null;
@@ -1628,7 +1628,7 @@ export type SdkFunctionWrapper = <T>(
   action: (requestHeaders?: Record<string, string>) => Promise<T>,
   operationName: string,
   operationType?: string,
-  variables?: any,
+  variables?: any
 ) => Promise<T>;
 
 const defaultWrapper: SdkFunctionWrapper = (action, _operationName, _operationType, _variables) =>
@@ -1638,7 +1638,7 @@ export function getSdk(client: GraphQLClient, withWrapper: SdkFunctionWrapper = 
   return {
     GetBlogById(
       variables: GetBlogByIdQueryVariables,
-      requestHeaders?: GraphQLClientRequestHeaders,
+      requestHeaders?: GraphQLClientRequestHeaders
     ): Promise<GetBlogByIdQuery> {
       return withWrapper(
         (wrappedRequestHeaders) =>
@@ -1646,14 +1646,14 @@ export function getSdk(client: GraphQLClient, withWrapper: SdkFunctionWrapper = 
             ...requestHeaders,
             ...wrappedRequestHeaders,
           }),
-        "GetBlogById",
-        "query",
-        variables,
+        'GetBlogById',
+        'query',
+        variables
       );
     },
     GetBlogPostBySlug(
       variables: GetBlogPostBySlugQueryVariables,
-      requestHeaders?: GraphQLClientRequestHeaders,
+      requestHeaders?: GraphQLClientRequestHeaders
     ): Promise<GetBlogPostBySlugQuery> {
       return withWrapper(
         (wrappedRequestHeaders) =>
@@ -1661,14 +1661,14 @@ export function getSdk(client: GraphQLClient, withWrapper: SdkFunctionWrapper = 
             ...requestHeaders,
             ...wrappedRequestHeaders,
           }),
-        "GetBlogPostBySlug",
-        "query",
-        variables,
+        'GetBlogPostBySlug',
+        'query',
+        variables
       );
     },
     GetBlogPostCollection(
       variables: GetBlogPostCollectionQueryVariables,
-      requestHeaders?: GraphQLClientRequestHeaders,
+      requestHeaders?: GraphQLClientRequestHeaders
     ): Promise<GetBlogPostCollectionQuery> {
       return withWrapper(
         (wrappedRequestHeaders) =>
@@ -1676,14 +1676,14 @@ export function getSdk(client: GraphQLClient, withWrapper: SdkFunctionWrapper = 
             ...requestHeaders,
             ...wrappedRequestHeaders,
           }),
-        "GetBlogPostCollection",
-        "query",
-        variables,
+        'GetBlogPostCollection',
+        'query',
+        variables
       );
     },
     GetBlogPostsByCategory(
       variables: GetBlogPostsByCategoryQueryVariables,
-      requestHeaders?: GraphQLClientRequestHeaders,
+      requestHeaders?: GraphQLClientRequestHeaders
     ): Promise<GetBlogPostsByCategoryQuery> {
       return withWrapper(
         (wrappedRequestHeaders) =>
@@ -1691,14 +1691,14 @@ export function getSdk(client: GraphQLClient, withWrapper: SdkFunctionWrapper = 
             ...requestHeaders,
             ...wrappedRequestHeaders,
           }),
-        "GetBlogPostsByCategory",
-        "query",
-        variables,
+        'GetBlogPostsByCategory',
+        'query',
+        variables
       );
     },
     GetCategoryBySlug(
       variables: GetCategoryBySlugQueryVariables,
-      requestHeaders?: GraphQLClientRequestHeaders,
+      requestHeaders?: GraphQLClientRequestHeaders
     ): Promise<GetCategoryBySlugQuery> {
       return withWrapper(
         (wrappedRequestHeaders) =>
@@ -1706,14 +1706,14 @@ export function getSdk(client: GraphQLClient, withWrapper: SdkFunctionWrapper = 
             ...requestHeaders,
             ...wrappedRequestHeaders,
           }),
-        "GetCategoryBySlug",
-        "query",
-        variables,
+        'GetCategoryBySlug',
+        'query',
+        variables
       );
     },
     GetCategoryCollection(
       variables: GetCategoryCollectionQueryVariables,
-      requestHeaders?: GraphQLClientRequestHeaders,
+      requestHeaders?: GraphQLClientRequestHeaders
     ): Promise<GetCategoryCollectionQuery> {
       return withWrapper(
         (wrappedRequestHeaders) =>
@@ -1721,9 +1721,9 @@ export function getSdk(client: GraphQLClient, withWrapper: SdkFunctionWrapper = 
             ...requestHeaders,
             ...wrappedRequestHeaders,
           }),
-        "GetCategoryCollection",
-        "query",
-        variables,
+        'GetCategoryCollection',
+        'query',
+        variables
       );
     },
   };

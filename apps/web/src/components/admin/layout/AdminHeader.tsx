@@ -1,16 +1,16 @@
-"use client";
+'use client';
 
-import { ReactNode } from "react";
-import { TAB_DESCRIPTIONS } from "../constants";
-import { AdminHeaderProps } from "../types";
-import { AdminCard } from "./AdminLayout";
+import type { ReactNode } from 'react';
+import { TAB_DESCRIPTIONS } from '../constants';
+import type { AdminHeaderProps } from '../types';
+import { AdminCard } from './AdminLayout';
 
 /**
  * Admin header component that displays current section information
  */
 export default function AdminHeader({ activeTab, navigationItems }: AdminHeaderProps) {
   const currentItem = navigationItems.find((item) => item.key === activeTab);
-  const description = TAB_DESCRIPTIONS[activeTab as keyof typeof TAB_DESCRIPTIONS] || "";
+  const description = TAB_DESCRIPTIONS[activeTab as keyof typeof TAB_DESCRIPTIONS] || '';
 
   if (!currentItem) {
     return null;
@@ -74,7 +74,7 @@ interface AdminBreadcrumbProps {
   separator?: ReactNode;
 }
 
-export function AdminBreadcrumb({ items, separator = "/" }: AdminBreadcrumbProps) {
+export function AdminBreadcrumb({ items, separator = '/' }: AdminBreadcrumbProps) {
   return (
     <nav className="flex items-center space-x-2 text-sm text-gray-400 mb-4">
       {items.map((item, index) => (
@@ -82,8 +82,8 @@ export function AdminBreadcrumb({ items, separator = "/" }: AdminBreadcrumbProps
           {index > 0 && <span className="text-gray-600">{separator}</span>}
           <span
             className={`
-              ${item.isActive ? "text-white font-medium" : "text-gray-400 hover:text-gray-300"}
-              ${item.href ? "cursor-pointer" : ""}
+              ${item.isActive ? 'text-white font-medium' : 'text-gray-400 hover:text-gray-300'}
+              ${item.href ? 'cursor-pointer' : ''}
             `}
           >
             {item.label}
@@ -115,7 +115,7 @@ export function AdminStatsCard({
   subtitle,
   icon,
   trend,
-  className = "",
+  className = '',
 }: AdminStatsCardProps) {
   return (
     <AdminCard className={`${className}`}>
@@ -129,10 +129,10 @@ export function AdminStatsCard({
               <span
                 className={`
                   text-xs font-medium
-                  ${trend.isPositive ? "text-green-400" : "text-red-400"}
+                  ${trend.isPositive ? 'text-green-400' : 'text-red-400'}
                 `}
               >
-                {trend.isPositive ? "+" : ""}
+                {trend.isPositive ? '+' : ''}
                 {trend.value}%
               </span>
               <span className="text-gray-500 text-xs ml-1">vs last period</span>
@@ -149,7 +149,7 @@ export function AdminStatsCard({
  * Admin alert component
  */
 interface AdminAlertProps {
-  type: "info" | "success" | "warning" | "error";
+  type: 'info' | 'success' | 'warning' | 'error';
   title?: string;
   message: string;
   dismissible?: boolean;
@@ -163,13 +163,13 @@ export function AdminAlert({
   message,
   dismissible = false,
   onDismiss,
-  className = "",
+  className = '',
 }: AdminAlertProps) {
   const typeStyles = {
-    info: "bg-blue-500/10 border-blue-500/20 text-blue-400",
-    success: "bg-green-500/10 border-green-500/20 text-green-400",
-    warning: "bg-yellow-500/10 border-yellow-500/20 text-yellow-400",
-    error: "bg-red-500/10 border-red-500/20 text-red-400",
+    info: 'bg-blue-500/10 border-blue-500/20 text-blue-400',
+    success: 'bg-green-500/10 border-green-500/20 text-green-400',
+    warning: 'bg-yellow-500/10 border-yellow-500/20 text-yellow-400',
+    error: 'bg-red-500/10 border-red-500/20 text-red-400',
   };
 
   return (

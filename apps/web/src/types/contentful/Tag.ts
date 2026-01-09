@@ -1,4 +1,4 @@
-import type { Entry, EntrySkeletonType } from "contentful";
+import type { Entry, EntrySkeletonType } from 'contentful';
 
 export interface TagFields {
   title: string;
@@ -6,7 +6,7 @@ export interface TagFields {
 }
 
 export interface TagSkeleton extends EntrySkeletonType {
-  contentTypeId: "tag";
+  contentTypeId: 'tag';
   fields: TagFields;
 }
 

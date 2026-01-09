@@ -1,14 +1,14 @@
 import { Button, Card } from "@heroui/react";
+import { ArrowRightIcon } from "@phosphor-icons/react";
 import { Link } from "@web/src/i18n/navigation";
 import { motion } from "framer-motion";
-import { ArrowRightIcon } from "@phosphor-icons/react";
 import Image from "next/image";
 
 export const CTASection = () => {
   return (
     <section className="container mx-auto px-4 py-8 sm:py-12 md:py-16 lg:py-24 max-w-6xl relative">
       <Link prefetch href="/trade">
-        <Card className="p-6 sm:p-8 md:p-12 bg-gradient-to-r from-[#EA384D] to-[#D31027] border-none overflow-hidden">
+        <Card className="p-6 sm:p-8 md:p-12 bg-linear-to-r from-[#EA384D] to-[#D31027] border-none overflow-hidden">
           <div className="grid md:grid-cols-2 gap-6 sm:gap-8 items-center">
             <div className="text-left relative z-10">
               <h2 className="text-2xl sm:text-3xl md:text-4xl font-bold text-white mb-4 drop-shadow-[0_2px_2px_rgba(0,0,0,0.8)]">
@@ -45,7 +45,7 @@ export const CTASection = () => {
                   src="/images/bloxswaps-mascot.png"
                   width={400}
                 />
-                <div className="absolute inset-0 bg-gradient-to-t from-[#D31027] to-transparent opacity-30" />
+                <div className="absolute inset-0 bg-linear-to-t from-[#D31027] to-transparent opacity-30" />
               </motion.div>
             </div>
           </div>

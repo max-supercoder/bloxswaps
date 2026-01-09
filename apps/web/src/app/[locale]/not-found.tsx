@@ -5,8 +5,8 @@ import fallbackImage from "@web/public/images/fallbackItemImage.png";
 import { Link } from "@web/src/i18n/navigation";
 import { routing } from "@web/src/i18n/routing";
 import { motion } from "framer-motion";
-import { Metadata } from "next";
-import { hasLocale, Locale, useTranslations } from "next-intl";
+import type { Metadata } from "next";
+import { hasLocale, type Locale, useTranslations } from "next-intl";
 import { getTranslations } from "next-intl/server";
 import Image from "next/image";
 
@@ -87,7 +87,7 @@ export default function NotFound() {
         <div className="md:w-1/2 flex justify-center md:justify-end order-1 md:order-2 mb-8 md:mb-0">
           <div className="relative w-64 h-64 sm:w-72 sm:h-72 md:w-[400px] md:h-[400px] lg:w-[500px] lg:h-[500px]">
             <div className="absolute -inset-8 rounded-full bg-linear-to-r from-[#EA384D]/20 via-[#EA384D]/10 to-[#EA384D]/20 blur-xl -z-10" />
-            <div className="absolute bottom-[-10px] left-1/2 transform -translate-x-1/2 w-[70%] h-5 bg-radial-gradient opacity-20 rounded-full -z-5" />
+            <div className="absolute -bottom-2.5 left-1/2 transform -translate-x-1/2 w-[70%] h-5 bg-radial-gradient opacity-20 rounded-full -z-5" />
             <div className="w-full h-full">
               <Image
                 fill

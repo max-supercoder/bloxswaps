@@ -1,6 +1,6 @@
 /* eslint-disable @typescript-eslint/no-var-requires */
-const fs = require("fs");
-const path = require("path");
+const fs = require("node:fs");
+const path = require("node:path");
 const axios = require("axios");
 const dotenv = require("dotenv");
 
@@ -145,7 +145,7 @@ async function translateWithDeepL(text, targetLang, retryCount = 0) {
 
   // Calculate delay for exponential backoff
   const delay = Math.min(
-    RETRY_CONFIG.baseDelay * Math.pow(RETRY_CONFIG.backoffMultiplier, retryCount),
+    RETRY_CONFIG.baseDelay * RETRY_CONFIG.backoffMultiplier ** retryCount,
     RETRY_CONFIG.maxDelay,
   );
 

@@ -1,7 +1,7 @@
 import { routing } from '@web/src/i18n/routing';
 import createMiddleware from 'next-intl/middleware';
 
-import { NextRequest, NextResponse } from 'next/server';
+import { type NextRequest, NextResponse } from 'next/server';
 
 const intlMiddleware = createMiddleware(routing);
 

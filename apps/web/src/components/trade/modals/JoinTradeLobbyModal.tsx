@@ -460,7 +460,7 @@ function TradeDetailRow({ item, type, qtyLabel, unnamedLabel }: TradeDetailRowPr
             width={56}
           />
         ) : (
-          <div className="flex h-full w-full items-center justify-center bg-gradient-to-br from-[#1A1D26] to-[#323951] text-sm font-semibold text-[#EA384D]">
+          <div className="flex h-full w-full items-center justify-center bg-linear-to-br from-[#1A1D26] to-[#323951] text-sm font-semibold text-[#EA384D]">
             {(item.displayName || unnamedLabel).charAt(0).toUpperCase()}
           </div>
         )}
@@ -504,7 +504,7 @@ function LobbyItemPreview({ item }: { item: TradeItemWithMeta }) {
   const { typeColor } = getItemCardStylings(rarityKey);
 
   return (
-    <div className="relative flex h-11 w-11 min-w-[44px] items-center justify-center overflow-hidden rounded-md bg-[#0C0E15]">
+    <div className="relative flex h-11 w-11 min-w-11 items-center justify-center overflow-hidden rounded-md bg-[#0C0E15]">
       {item.image ? (
         <Image
           alt={item.displayName}
@@ -514,7 +514,7 @@ function LobbyItemPreview({ item }: { item: TradeItemWithMeta }) {
           width={60}
         />
       ) : (
-        <div className="flex h-full w-full items-center justify-center bg-gradient-to-br from-[#1A1D26] to-[#323951] text-xs font-semibold text-[#EA384D]">
+        <div className="flex h-full w-full items-center justify-center bg-linear-to-br from-[#1A1D26] to-[#323951] text-xs font-semibold text-[#EA384D]">
           {item.displayName.charAt(0).toUpperCase()}
         </div>
       )}
@@ -552,7 +552,7 @@ const CancelTradePopOver = function CancelTradePopOver({
     <Popover showArrow backdrop="blur" isOpen={isOpen} onOpenChange={setIsOpen}>
       <PopoverTrigger>
         <Button
-          className="bg-btn-grad border-[#fa4257] border-1 text-white font-semibold"
+          className="bg-btn-grad border-roblox border-1 text-white font-semibold"
           isLoading={isCancelTradeLoading}
         >
           {t("COMMON.CANCEL_TRADE")}

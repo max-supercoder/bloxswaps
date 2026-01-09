@@ -1,6 +1,6 @@
-import Footer from "@web/src/components/layout/footer";
-import Header from "@web/src/components/layout/header";
-import React from "react";
+import Footer from '@web/src/components/layout/footer';
+import Header from '@web/src/components/layout/header';
+import type React from 'react';
 
 // Main content layout with header and footer
 export interface ContentLayoutProps {

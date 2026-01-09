@@ -21,8 +21,7 @@ function AdminContent() {
     activeTradeTab,
     activeUserTab,
     activeSystemTab,
-    recentTrades,
-    userTrades,
+
     selectedUser,
     balanceAmount,
     tradingEnabled,
@@ -41,8 +40,6 @@ function AdminContent() {
   return (
     <AdminContentRenderer
       data={{
-        recentTrades,
-        userTrades,
         selectedUser,
       }}
       formHandlers={{
@@ -56,8 +53,6 @@ function AdminContent() {
       }}
       isLoading={isLoading}
       operations={{
-        onFetchRecentTrades: operations.fetchRecentTrades,
-        onFetchUserTrades: operations.fetchUserTrades,
         onAdjustBalance: operations.adjustBalance,
         onBanUser: operations.banUser,
         onUnbanUser: operations.unbanUser,

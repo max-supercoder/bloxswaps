@@ -1,4 +1,4 @@
-"use client";
+'use client';
 
 import {
   Chip,
@@ -8,22 +8,22 @@ import {
   TableColumn,
   TableHeader,
   TableRow,
-} from "@heroui/react";
-import type { InventoryItem } from "@web/src/@types/api.responses";
-import { useDeviceType } from "@web/src/hooks/util/useDeviceType";
-import { useTranslations } from "next-intl";
-import Image from "next/image";
-import React from "react";
-import { formatValue, hexToRgba, rarityHex } from "./utils";
+} from '@heroui/react';
+import type { InventoryItem } from '@web/src/@types/api.responses';
+import { useDeviceType } from '@web/src/hooks/util/useDeviceType';
+import { useTranslations } from 'next-intl';
+import Image from 'next/image';
+import type React from 'react';
+import { formatValue, hexToRgba, rarityHex } from './utils';
 
 type Props = {
   items: InventoryItem[];
 };
 
 export default function ItemsTable({ items }: Props) {
-  const t = useTranslations("PAGES.VALUE_SHEET.TABLE");
+  const t = useTranslations('PAGES.VALUE_SHEET.TABLE');
   const device = useDeviceType();
-  const isMobileOrTablet = device === "mobile" || device === "tablet";
+  const isMobileOrTablet = device === 'mobile' || device === 'tablet';
   return (
     <>
       {/* Desktop/Tablets: Table view */}
@@ -32,13 +32,13 @@ export default function ItemsTable({ items }: Props) {
       {isMobileOrTablet ? (
         <div className="rounded-xl ring-1 ring-white/10">
           {items.length === 0 ? (
-            <div className="py-10 text-center text-white/60">{t("EMPTY")}</div>
+            <div className="py-10 text-center text-white/60">{t('EMPTY')}</div>
           ) : (
             <ul className="divide-y divide-white/10">
               {items.map((i) => {
                 const rarityColor = rarityHex(i.rarity, false);
                 const demand = i.currentPrices?.demand;
-                const hasDemand = typeof demand === "number" && !Number.isNaN(demand);
+                const hasDemand = typeof demand === 'number' && !Number.isNaN(demand);
                 return (
                   <li key={i.id} className="flex items-center justify-between gap-3 p-3">
                     <div className="flex items-center gap-3 min-w-0">
@@ -48,10 +48,10 @@ export default function ItemsTable({ items }: Props) {
                         className="shrink-0 rounded-l-none pl-px flex items-center justify-center"
                         style={{
                           background: i.chroma
-                            ? "linear-gradient(45deg, #D90000, #E0DA32, #01D803, #00D0DA, #3E0FD6, #DC06E0)"
+                            ? 'linear-gradient(45deg, #D90000, #E0DA32, #01D803, #00D0DA, #3E0FD6, #DC06E0)'
                             : hexToRgba(rarityColor, 0.7),
                         }}
-                        title={i.chroma ? "Chroma" : i.rarity || "Common"}
+                        title={i.chroma ? 'Chroma' : i.rarity || 'Common'}
                       >
                         <div className="bg-black/90 rounded-l-none pl-px shrink-0">
                           <div className="h-10 w-10 relative overflow-hidden rounded-l-none shrink">
@@ -77,7 +77,7 @@ export default function ItemsTable({ items }: Props) {
                         <div className="text-white font-medium truncate flex items-center gap-1">
                           {i.displayName}
                         </div>
-                        <div className="text-white/60 text-xs truncate">{i.type || "-"}</div>
+                        <div className="text-white/60 text-xs truncate">{i.type || '-'}</div>
                       </div>
                     </div>
                     <div className="text-right shrink-0">
@@ -90,8 +90,8 @@ export default function ItemsTable({ items }: Props) {
                           size="sm"
                           variant="flat"
                         >
-                          {t("COL_DEMAND")}{" "}
-                          <span className="text-white font-medium">{hasDemand ? demand : "-"}</span>
+                          {t('COL_DEMAND')}{' '}
+                          <span className="text-white font-medium">{hasDemand ? demand : '-'}</span>
                         </Chip>
                       </div>
                     </div>
@@ -107,30 +107,30 @@ export default function ItemsTable({ items }: Props) {
             removeWrapper
             aria-label="Item values table"
             classNames={{
-              table: "min-w-full",
-              tr: "rounded-none",
-              th: "bg-white/5 text-white/80 rounded-none first:rounded-none last:rounded-none",
-              thead: "rounded-none [&>tr]:first:rounded-none",
+              table: 'min-w-full',
+              tr: 'rounded-none',
+              th: 'bg-white/5 text-white/80 rounded-none first:rounded-none last:rounded-none',
+              thead: 'rounded-none [&>tr]:first:rounded-none',
             }}
           >
             <TableHeader>
-              <TableColumn className="w-14">{t("COL_ITEM")}</TableColumn>
-              <TableColumn>{t("COL_NAME")}</TableColumn>
-              <TableColumn className="hidden md:table-cell">{t("COL_TYPE")}</TableColumn>
-              <TableColumn className="hidden lg:table-cell">{t("COL_RARITY")}</TableColumn>
-              <TableColumn className="text-center">{t("COL_DEMAND")}</TableColumn>
-              <TableColumn className="text-right">{t("COL_MARKET")}</TableColumn>
+              <TableColumn className="w-14">{t('COL_ITEM')}</TableColumn>
+              <TableColumn>{t('COL_NAME')}</TableColumn>
+              <TableColumn className="hidden md:table-cell">{t('COL_TYPE')}</TableColumn>
+              <TableColumn className="hidden lg:table-cell">{t('COL_RARITY')}</TableColumn>
+              <TableColumn className="text-center">{t('COL_DEMAND')}</TableColumn>
+              <TableColumn className="text-right">{t('COL_MARKET')}</TableColumn>
             </TableHeader>
             <TableBody
-              emptyContent={<div className="py-10 text-center text-white/60">{t("EMPTY")}</div>}
+              emptyContent={<div className="py-10 text-center text-white/60">{t('EMPTY')}</div>}
             >
               {items.map((i) => {
                 const color = rarityHex(i.rarity, i.chroma);
                 const gradient = i.chroma
-                  ? "linear-gradient(45deg, #D90000, #E0DA32, #01D803, #00D0DA, #3E0FD6, #DC06E0)"
+                  ? 'linear-gradient(45deg, #D90000, #E0DA32, #01D803, #00D0DA, #3E0FD6, #DC06E0)'
                   : `linear-gradient(90deg, ${hexToRgba(color, 0.6)}, ${hexToRgba(color, 0.1)})`;
                 const demand = i.currentPrices?.demand;
-                const hasDemand = typeof demand === "number" && !Number.isNaN(demand);
+                const hasDemand = typeof demand === 'number' && !Number.isNaN(demand);
                 return (
                   <TableRow key={i.id} className="hover:bg-white/5">
                     <TableCell>
@@ -155,13 +155,13 @@ export default function ItemsTable({ items }: Props) {
                         <span className="text-white font-medium">{i.displayName}</span>
                         {i.chroma && (
                           <Chip className="bg-white/10 text-white/70" size="sm" variant="flat">
-                            {t("CHROMA")}
+                            {t('CHROMA')}
                           </Chip>
                         )}
                       </div>
                     </TableCell>
                     <TableCell className="hidden md:table-cell">
-                      <span className="text-white/80">{i.type || "-"}</span>
+                      <span className="text-white/80">{i.type || '-'}</span>
                     </TableCell>
                     <TableCell className="hidden lg:table-cell">
                       {i.chroma ? (
@@ -169,16 +169,16 @@ export default function ItemsTable({ items }: Props) {
                           className="inline-flex rounded-xl bg-opacity-50 p-px"
                           style={{
                             background:
-                              "linear-gradient(45deg, #D90000, #E0DA32, #01D803, #00D0DA, #3E0FD6, #DC06E0)",
+                              'linear-gradient(45deg, #D90000, #E0DA32, #01D803, #00D0DA, #3E0FD6, #DC06E0)',
                           }}
                         >
                           <Chip
                             className="text-white bg-[#0B0F17]/70"
                             size="sm"
-                            style={{ border: "1px solid transparent" }}
+                            style={{ border: '1px solid transparent' }}
                             variant="flat"
                           >
-                            {i.rarity || "-"}
+                            {i.rarity || '-'}
                           </Chip>
                         </div>
                       ) : (
@@ -188,12 +188,12 @@ export default function ItemsTable({ items }: Props) {
                           style={
                             {
                               background: gradient,
-                              "--tw-ring-color": hexToRgba(color, 5),
+                              '--tw-ring-color': hexToRgba(color, 5),
                             } as React.CSSProperties
                           }
                           variant="flat"
                         >
-                          {i.rarity || "-"}
+                          {i.rarity || '-'}
                         </Chip>
                       )}
                     </TableCell>

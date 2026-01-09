@@ -1,12 +1,6 @@
 import { Button, Card, Divider, Input } from "@heroui/react";
-import {
-  ArrowCircleDownIcon,
-  ArrowCircleUpIcon,
-  ChartBarIcon,
-  UserIcon,
-} from "@phosphor-icons/react";
-import { TradeWithItemDetails } from "@web/src/app/[locale]/(protected)/admin/client";
-import { AdminSearchResultRobloxUser } from "@web/src/types/admin";
+import { ChartBarIcon, UserIcon } from "@phosphor-icons/react";
+import type { AdminSearchResultRobloxUser } from "@web/src/types/admin";
 import { motion } from "framer-motion";
 
 // Animation variants
@@ -20,21 +14,21 @@ const containerVariants = {
   },
 };
 
-const itemVariants = {
-  hidden: { opacity: 0, y: 20 },
-  show: {
-    opacity: 1,
-    y: 0,
-    transition: {
-      type: "spring",
-      duration: 0.5,
-    },
-  },
-};
+// const itemVariants = {
+//   hidden: { opacity: 0, y: 20 },
+//   show: {
+//     opacity: 1,
+//     y: 0,
+//     transition: {
+//       type: "spring",
+//       duration: 0.5,
+//     },
+//   },
+// };
 
 interface UserTradesProps {
   selectedUser: AdminSearchResultRobloxUser | null;
-  trades: TradeWithItemDetails[];
+  trades: unknown[];
   isLoading: boolean;
   onFetchTrades: () => void;
 }
@@ -58,29 +52,24 @@ const inputStyles = {
   errorMessage: "text-tiny text-danger mt-1",
 };
 
-export default function UserTrades({
-  selectedUser,
-  trades,
-  isLoading,
-  onFetchTrades,
-}: UserTradesProps) {
-  // Format date for display
-  const formatDate = (dateString: string) => {
-    const date = new Date(dateString);
-    return date.toLocaleString();
-  };
+export default function UserTrades({ selectedUser, isLoading, onFetchTrades }: UserTradesProps) {
+  // // Format date for display
+  // const formatDate = (dateString: string) => {
+  //   const date = new Date(dateString);
+  //   return date.toLocaleString();
+  // };
 
-  // Get status color based on trade status
-  const getStatusColors = (status: string) => {
-    switch (status) {
-      case "COMPLETED":
-        return { bg: "bg-green-900/30", border: "border-green-500/30", text: "text-green-400" };
-      case "CANCELLED":
-        return { bg: "bg-red-900/30", border: "border-red-500/30", text: "text-red-400" };
-      default:
-        return { bg: "bg-yellow-900/30", border: "border-yellow-500/30", text: "text-yellow-300" };
-    }
-  };
+  // // Get status color based on trade status
+  // const getStatusColors = (status: string) => {
+  //   switch (status) {
+  //     case "COMPLETED":
+  //       return { bg: "bg-green-900/30", border: "border-green-500/30", text: "text-green-400" };
+  //     case "CANCELLED":
+  //       return { bg: "bg-red-900/30", border: "border-red-500/30", text: "text-red-400" };
+  //     default:
+  //       return { bg: "bg-yellow-900/30", border: "border-yellow-500/30", text: "text-yellow-300" };
+  //   }
+  // };
 
   return (
     <motion.div animate="show" className="space-y-6" initial="hidden" variants={containerVariants}>
@@ -92,7 +81,7 @@ export default function UserTrades({
 
         <div className="flex flex-col sm:flex-row items-start sm:items-center gap-3">
           <Input
-            className="flex-grow w-full sm:w-auto"
+            className="grow w-full sm:w-auto"
             classNames={inputStyles}
             color="default"
             label="User ID"
@@ -104,7 +93,7 @@ export default function UserTrades({
             onKeyDown={(e) => e.key === "Enter" && onFetchTrades()}
           />
           <Button
-            className="w-full sm:w-auto self-end bg-gradient-to-r from-[#EA384D] to-[#D31027] rounded-md justify-center items-center flex border-[#fa4257] border-1 shadow-lg hover:shadow-[#D31027] transition-all h-10"
+            className="w-full sm:w-auto self-end bg-linear-to-r from-[#EA384D] to-[#D31027] rounded-md justify-center items-center flex border-roblox border-1 shadow-lg hover:shadow-[#D31027] transition-all h-10"
             isLoading={isLoading}
             radius="sm"
             variant="shadow"
@@ -125,7 +114,7 @@ export default function UserTrades({
         )}
 
         <Divider className="my-5 bg-[#1A1A1D]/50" />
-
+        {/* 
         {trades.length > 0 ? (
           <div className="space-y-4">
             {trades.map((trade) => {
@@ -160,7 +149,6 @@ export default function UserTrades({
                     <div className="bg-[#060607] rounded-md p-3">
                       <div className="text-xs text-green-400 mb-2 font-medium flex items-center">
                         <ArrowCircleUpIcon className="mr-1.5" size={14} />{" "}
-                        {/* TODO: Add translation key COMMON.GIVEN_ITEMS */}Given Items
                       </div>
                       <ul className="space-y-2">
                         {trade.items
@@ -212,7 +200,7 @@ export default function UserTrades({
               </Button>
             )}
           </div>
-        )}
+        )} */}
       </Card>
     </motion.div>
   );

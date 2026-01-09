@@ -1,4 +1,4 @@
-import Decimal from "decimal.js";
+import Decimal from 'decimal.js';
 
 export const abbreviatePrice = (price: string) => {
   const decimaledPrice = new Decimal(price);

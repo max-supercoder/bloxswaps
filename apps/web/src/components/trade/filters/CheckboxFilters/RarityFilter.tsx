@@ -1,19 +1,19 @@
-import { Accordion, AccordionItem, CheckboxGroup } from "@heroui/react";
-import { useProductFiltersStore } from "@web/src/stores/productFilters";
-import { useProductsStore } from "@web/src/stores/products";
-import { ItemRarity } from "@web/src/utils/constants";
-import { useTranslations } from "next-intl";
-import { useCallback, useEffect, useRef, useState } from "react";
-import CheckboxFilterItem from "./CheckboxFilterItem";
+import { Accordion, AccordionItem, CheckboxGroup } from '@heroui/react';
+import { useProductFiltersStore } from '@web/src/stores/productFilters';
+import { useProductsStore } from '@web/src/stores/products';
+import { ItemRarity } from '@web/src/utils/constants';
+import { useTranslations } from 'next-intl';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import CheckboxFilterItem from './CheckboxFilterItem';
 
 interface RarityFiltersProps {
   isRight?: boolean;
 }
 
 export default function RarityFilter({ isRight = false }: RarityFiltersProps) {
-  const t = useTranslations("PAGES.VALUE_SHEET.FILTERS");
+  const t = useTranslations('PAGES.VALUE_SHEET.FILTERS');
   const rarityFilters = useProductFiltersStore((state) =>
-    isRight ? state.filters.receive.rarity : state.filters.send.rarity,
+    isRight ? state.filters.receive.rarity : state.filters.send.rarity
   );
 
   const items = useProductsStore((state) => (isRight ? state.allReceiveItems : state.allSendItems));
@@ -56,7 +56,7 @@ export default function RarityFilter({ isRight = false }: RarityFiltersProps) {
         isUpdatingRef.current = false;
       }, 0);
     },
-    [isRight, setFilters],
+    [isRight, setFilters]
   );
 
   const counts: Record<string, number> =
@@ -75,73 +75,73 @@ export default function RarityFilter({ isRight = false }: RarityFiltersProps) {
 
   const filterData = [
     {
-      name: "Unique",
+      name: 'Unique',
       value: ItemRarity.UNIQUE,
       count: counts[ItemRarity.UNIQUE] || 0,
     },
     {
-      name: "Chroma",
+      name: 'Chroma',
       value: ItemRarity.CHROMA,
       count: counts[ItemRarity.CHROMA] || 0,
     },
     {
-      name: "Vintage",
+      name: 'Vintage',
       value: ItemRarity.VINTAGE,
       count: counts[ItemRarity.VINTAGE] || 0,
     },
     {
-      name: "Ancient",
+      name: 'Ancient',
       value: ItemRarity.ANCIENT,
       count: counts[ItemRarity.ANCIENT] || 0,
     },
     {
-      name: "Godly",
+      name: 'Godly',
       value: ItemRarity.GODLY,
       count: counts[ItemRarity.GODLY] || 0,
     },
     {
-      name: "Legendary",
+      name: 'Legendary',
       value: ItemRarity.LEGENDARY,
       count: counts[ItemRarity.LEGENDARY] || 0,
     },
     {
-      name: "Rare",
+      name: 'Rare',
       value: ItemRarity.RARE,
       count: counts[ItemRarity.RARE] || 0,
     },
     {
-      name: "Uncommon",
+      name: 'Uncommon',
       value: ItemRarity.UNCOMMON,
       count: counts[ItemRarity.UNCOMMON] || 0,
     },
     {
-      name: "Common",
+      name: 'Common',
       value: ItemRarity.COMMON,
       count: counts[ItemRarity.COMMON] || 0,
     },
   ];
 
   return (
-    <Accordion className="px-0! bg-transparent" defaultExpandedKeys={["1"]}>
+    <Accordion className="px-0! bg-transparent" defaultExpandedKeys={['1']}>
       <AccordionItem
         key="1"
         aria-label="Rarity"
         className="mt-5 rounded-lg shadow-none!"
         classNames={{
-          heading: "font-semibold text-xs leading-4",
-          trigger: "!py-0 pb-2 justify-between data-[focus-visible=true]:outline-none",
-          indicator: "data-[open=true]:-rotate-90 transition",
-          content: "py-0 text-foreground-foreground text-left flex flex-col gap-2.5",
-          title: "text-white text-[14px] font-semibold ",
-          base: "p-2.5 mt-5 w-full !bg-dark-blue-two !shadow-custom-light rounded-md",
+          heading: 'font-semibold text-xs leading-4',
+          trigger: '!py-0 pb-2 justify-between data-[focus-visible=true]:outline-none',
+          indicator: 'data-[open=true]:-rotate-90 transition',
+          content: 'py-0 text-foreground-foreground text-left flex flex-col gap-2.5',
+          title: 'text-white text-[14px] font-semibold ',
+          base: 'p-2.5 mt-5 w-full !bg-dark-blue-two !shadow-custom-light rounded-md',
         }}
-        title={t("RARITY")}
+        title={t('RARITY')}
       >
         <div className="mt-2.5 w-full">
           <CheckboxGroup
             classNames={{
-              base: "w-full",
-              wrapper: "flex flex-col gap-0",
+              base: 'w-full',
+              wrapper: 'flex flex-col gap-0',
             }}
             value={selected}
             onValueChange={handleRarityChange}

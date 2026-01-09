@@ -1,7 +1,7 @@
 import { Button } from "@heroui/react";
 import Logo from "@web/src/components/layout/header/Logo";
 import { useTranslations } from "next-intl";
-import React from "react";
+import type React from "react";
 
 interface StartTradeButtonProps {
   onPress: () => void;

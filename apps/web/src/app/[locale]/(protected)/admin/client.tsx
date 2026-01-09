@@ -13,11 +13,8 @@ import AdminLayout, {
 import { AdminProvider, useAdminContext } from "@web/src/components/admin/providers/AdminProvider";
 
 import { DEFAULT_VALUES, MAIN_NAVIGATION_ITEMS } from "@web/src/components/admin/constants";
-import { MainTab } from "@web/src/components/admin/types";
+import type { MainTab } from "@web/src/components/admin/types";
 import { useAuthStore } from "@web/src/stores/auth";
-
-// Re-export type for backward compatibility
-export type { TradeWithItemDetails } from "@web/src/lib/api/admin";
 
 /**
  * Admin Client Component

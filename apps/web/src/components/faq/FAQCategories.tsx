@@ -60,13 +60,13 @@ export const FAQCategories = ({ searchTerm, setSearchTerm }: FAQCategoriesProps)
           question: t("QUESTIONS.Q1"),
           answer: t.rich("QUESTIONS.A1", {
             b: (text) => <strong className="text-white">{text}</strong>,
-            br: (text) => <br />,
+            br: (_text) => <br />,
           }),
         },
         {
           question: t("QUESTIONS.Q4"),
           answer: t.rich("QUESTIONS.A4", {
-            br: (text) => <br />,
+            br: (_text) => <br />,
           }),
         },
         { question: t("QUESTIONS.Q10"), answer: t.rich("QUESTIONS.A10") },
@@ -79,7 +79,7 @@ export const FAQCategories = ({ searchTerm, setSearchTerm }: FAQCategoriesProps)
         {
           question: t("QUESTIONS.Q2"),
           answer: t.rich("QUESTIONS.A2", {
-            br: (text) => <br />, // maps <br></br> → <br />
+            br: (_text) => <br />, // maps <br></br> → <br />
             b: (chunks) => <b>{chunks}</b>, // maps {b}...{/b}
             ol: (chunks) => <ol type="1">{chunks}</ol>, // add attributes here, not in the ICU text
             li: (chunks) => <li>{chunks}</li>,
@@ -88,7 +88,7 @@ export const FAQCategories = ({ searchTerm, setSearchTerm }: FAQCategoriesProps)
         {
           question: t("QUESTIONS.Q3"),
           answer: t.rich("QUESTIONS.A3", {
-            br: (text) => <br />,
+            br: (_text) => <br />,
             ol: (children) => <ol className="list-decimal">{children}</ol>,
             li: (children) => <li className="text-white/90">{children}</li>,
             b: (text) => <strong className="text-white">{text}</strong>,
@@ -285,7 +285,7 @@ export const FAQCategories = ({ searchTerm, setSearchTerm }: FAQCategoriesProps)
       </AnimatePresence>
 
       {/* Contact Support section */}
-      <div className="mt-10 sm:mt-12 md:mt-16 p-4 sm:p-6 bg-gradient-to-r from-[#5865F2]/80 to-[#404EED]/80 rounded-xl border border-[#5865F2]/30 relative overflow-hidden">
+      <div className="mt-10 sm:mt-12 md:mt-16 p-4 sm:p-6 bg-linear-to-r from-[#5865F2]/80 to-[#404EED]/80 rounded-xl border border-[#5865F2]/30 relative overflow-hidden">
         <div className="relative z-10 flex flex-col md:flex-row items-center justify-between gap-4 sm:gap-6">
           <div>
             <h3 className="text-lg sm:text-xl md:text-2xl font-bold text-white mb-1 sm:mb-2 text-center md:text-left">

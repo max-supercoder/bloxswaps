@@ -1,7 +1,7 @@
-"use client";
-import { InventoryItem } from "@web/src/@types/api.responses";
-import { useProductsStore } from "@web/src/stores/products";
-import { useEffect } from "react";
+'use client';
+import type { InventoryItem } from '@web/src/@types/api.responses';
+import { useProductsStore } from '@web/src/stores/products';
+import { useEffect } from 'react';
 
 export enum InventoryViewMode {
   USER = 0,

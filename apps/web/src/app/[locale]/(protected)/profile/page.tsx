@@ -1,6 +1,6 @@
-import { permanentRedirect } from "@web/src/i18n/navigation";
-import { isValidLocale } from "@web/src/i18n/utils";
-import { Metadata } from "next";
+import { permanentRedirect } from '@web/src/i18n/navigation';
+import { isValidLocale } from '@web/src/i18n/utils';
+import type { Metadata } from 'next';
 
 export const metadata: Metadata = {
   robots: {
@@ -9,11 +9,11 @@ export const metadata: Metadata = {
   },
 };
 
-export default async function ProfilePage({ params }: PageProps<"/[locale]/profile">) {
+export default async function ProfilePage({ params }: PageProps<'/[locale]/profile'>) {
   const { locale } = await params;
   permanentRedirect({
-    href: "/",
-    locale: isValidLocale(locale) ? locale : "en",
+    href: '/',
+    locale: isValidLocale(locale) ? locale : 'en',
   });
   return <></>;
 }

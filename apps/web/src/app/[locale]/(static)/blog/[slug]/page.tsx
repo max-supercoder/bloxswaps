@@ -3,14 +3,14 @@ import { routing } from "@web/src/i18n/routing";
 import { getContentfulClient } from "@web/src/lib/contentful/contentfulClient";
 import { generateBreadcrumbListSchema } from "@web/src/utils/seo"; // Import for breadcrumbs
 // Assuming your seo utils are here
-import { Href } from "@web/data/Navigation";
+import type { Href } from "@web/data/Navigation";
 import env from "@web/env.mjs";
 import { Breadcrumbs } from "@web/src/components/Breadcrumbs";
 import JsonLd from "@web/src/components/JsonLd";
 import { permanentRedirect } from "@web/src/i18n/navigation";
-import { Locale } from "@web/src/i18n/request";
-import { BreadcrumbItem } from "@web/src/types/breadcrumbs";
-import { Metadata } from "next";
+import type { Locale } from "@web/src/i18n/request";
+import type { BreadcrumbItem } from "@web/src/types/breadcrumbs";
+import type { Metadata } from "next";
 import { hasLocale } from "next-intl";
 import { getTranslations } from "next-intl/server"; // Import getTranslations
 import Image from "next/image";
@@ -98,11 +98,15 @@ export async function generateStaticParams() {
       const allPosts = await client.GetBlogPostCollection({ limit: 100, locale });
       const localePosts =
         allPosts.blogCollection?.items
-          .filter((item) => !!item?.slug)
-          .map((item) => ({
-            slug: item!.slug!,
-            locale: locale,
-          })) || [];
+          .flatMap((item) =>
+            item?.slug
+              ? {
+                  slug: item.slug,
+                  locale: locale,
+                }
+              : [],
+          )
+          .filter((item) => Boolean(item)) || [];
       staticParams.push(...localePosts);
     } catch (error) {
       console.error(`Error fetching slugs for locale '${locale}' in generateStaticParams:`, error);
@@ -306,7 +310,22 @@ export default async function BlogPostPage({ params }: PageProps<"/[locale]/blog
                       json={body.json}
                       links={{
                         assets: {
-                          block: body.links?.assets?.block?.filter(Boolean) as any,
+                          block:
+                            body.links?.assets?.block
+                              ?.filter(
+                                (b): b is NonNullable<typeof b> =>
+                                  !!b && !!b.url && typeof b.url === "string",
+                              )
+                              .map((b) => ({
+                                __typename: b.__typename,
+                                // biome-ignore lint/style/noNonNullAssertion: <we know it's not null here>
+                                url: b.url!,
+                                title: b.title ?? undefined,
+                                description: b.description ?? undefined,
+                                width: b.width ?? undefined,
+                                height: b.height ?? undefined,
+                                sys: b.sys,
+                              })) || [],
                         },
                       }}
                       options={richTextOptions}
@@ -349,7 +368,7 @@ export default async function BlogPostPage({ params }: PageProps<"/[locale]/blog
             </h2>
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
               {/* Display recommended posts if available, otherwise show latest posts */}
-              {latestPosts.map((recPost: any) => {
+              {latestPosts.map((recPost: Awaited<ReturnType<typeof getBlogPost>>) => {
                 // Skip items that are not valid blog posts
                 if (!recPost || !("sys" in recPost) || !("slug" in recPost)) return null;
 

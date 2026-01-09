@@ -1,9 +1,9 @@
-"use client";
+'use client';
 
-import { Button } from "@heroui/react";
-import { ArrowsClockwiseIcon, WarningIcon } from "@phosphor-icons/react";
-import { Component, ErrorInfo, ReactNode } from "react";
-import { AdminCard } from "../layout/AdminLayout";
+import { Button } from '@heroui/react';
+import { ArrowsClockwiseIcon, WarningIcon } from '@phosphor-icons/react';
+import { Component, type ErrorInfo, type ReactNode } from 'react';
+import { AdminCard } from '../layout/AdminLayout';
 
 interface AdminErrorBoundaryState {
   hasError: boolean;
@@ -49,8 +49,8 @@ export class AdminErrorBoundary extends Component<
     });
 
     // Log error to console in development
-    if (process.env.NODE_ENV === "development") {
-      console.error("Admin Error Boundary caught an error:", error, errorInfo);
+    if (process.env.NODE_ENV === 'development') {
+      console.error('Admin Error Boundary caught an error:', error, errorInfo);
     }
 
     // Call custom error handler if provided
@@ -105,7 +105,7 @@ export class AdminErrorBoundary extends Component<
 
             {/* Show error details in development */}
             {this.props.showDetails &&
-              process.env.NODE_ENV === "development" &&
+              process.env.NODE_ENV === 'development' &&
               this.state.error && (
                 <details className="mt-6 w-full">
                   <summary className="cursor-pointer text-gray-400 hover:text-white">
@@ -142,7 +142,7 @@ export class AdminErrorBoundary extends Component<
  */
 export function withAdminErrorBoundary<P extends object>(
   Component: React.ComponentType<P>,
-  errorBoundaryProps?: Omit<AdminErrorBoundaryProps, "children">,
+  errorBoundaryProps?: Omit<AdminErrorBoundaryProps, 'children'>
 ) {
   const WrappedComponent = (props: P) => (
     <AdminErrorBoundary {...errorBoundaryProps}>
@@ -170,8 +170,8 @@ interface AdminErrorFallbackProps {
 export function AdminErrorFallback({
   error,
   onRetry,
-  title = "Error",
-  message = "Something went wrong. Please try again.",
+  title = 'Error',
+  message = 'Something went wrong. Please try again.',
 }: AdminErrorFallbackProps) {
   return (
     <AdminCard className="text-center py-6">
@@ -197,7 +197,7 @@ export function AdminErrorFallback({
         )}
 
         {/* Show error message in development */}
-        {process.env.NODE_ENV === "development" && error && (
+        {process.env.NODE_ENV === 'development' && error && (
           <details className="mt-4 w-full">
             <summary className="cursor-pointer text-gray-500 hover:text-gray-400 text-xs">
               Error Details
@@ -222,7 +222,7 @@ interface AdminNetworkErrorProps {
 
 export function AdminNetworkError({
   onRetry,
-  message = "Network error. Please check your connection and try again.",
+  message = 'Network error. Please check your connection and try again.',
 }: AdminNetworkErrorProps) {
   return <AdminErrorFallback message={message} title="Connection Error" onRetry={onRetry} />;
 }
@@ -235,7 +235,7 @@ interface AdminNotFoundErrorProps {
   onGoBack?: () => void;
 }
 
-export function AdminNotFoundError({ resource = "resource", onGoBack }: AdminNotFoundErrorProps) {
+export function AdminNotFoundError({ resource = 'resource', onGoBack }: AdminNotFoundErrorProps) {
   return (
     <AdminCard className="text-center py-6">
       <div className="flex flex-col items-center space-y-3">

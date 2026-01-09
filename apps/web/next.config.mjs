@@ -1,8 +1,8 @@
 import withBundleAnalyzer from "@next/bundle-analyzer";
 import withPlugins from "next-compose-plugins";
 import createNextIntlPlugin from "next-intl/plugin";
-import path from "path";
-import { fileURLToPath } from "url";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
 import env from "./env.mjs";
 
 // Explicitly point next-intl to the request config to ensure resolution in monorepos/Turbopack
@@ -27,6 +27,7 @@ const composedConfig = withPlugins(
     reactStrictMode: true,
     typedRoutes: true,
     experimental: {
+      typedEnv: true,
       externalDir: true,
       authInterrupts: true,
       optimizePackageImports: ["@heroui/react", "@phosphor-icons/react"],
