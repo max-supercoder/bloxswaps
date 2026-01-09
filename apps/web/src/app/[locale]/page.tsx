@@ -1,14 +1,9 @@
-import type { SessionResponseDto } from "@bloxswaps/dto";
 import env from "@web/env.mjs";
 import Client from "@web/src/app/[locale]/client";
-import { redirect } from "@web/src/i18n/navigation";
 import { routing } from "@web/src/i18n/routing";
-import { isValidLocale } from "@web/src/i18n/utils";
 import generateSEO from "@web/src/utils/seo";
-import { isAxiosError } from "axios";
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
-import { getSession } from "../actions";
 
 export const generateMetadata = async ({ params }: PageProps<"/[locale]">): Promise<Metadata> => {
   const t = await getTranslations("PAGES.SEO.DEFAULT");
@@ -68,29 +63,7 @@ export const generateMetadata = async ({ params }: PageProps<"/[locale]">): Prom
   });
 };
 
-const Index = async ({ params }: PageProps<"/[locale]">) => {
-  const { locale } = await params;
-  let session: SessionResponseDto | null = null;
-
-  try {
-    session = await getSession();
-  } catch (error) {
-    if (isAxiosError(error)) {
-      if (error.response?.status === 403) {
-        session = null;
-      } else {
-        throw error;
-      }
-    }
-  }
-
-  if (session?.user) {
-    redirect({
-      href: "/trade",
-      locale: isValidLocale(locale) ? locale : "en",
-    });
-  }
-
+const Index = async () => {
   return <Client />;
 };
 
