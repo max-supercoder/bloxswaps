@@ -1,13 +1,13 @@
-import { Card, CardBody } from '@heroui/react';
-import { CrownIcon } from '@phosphor-icons/react';
-import { useTranslations } from 'next-intl';
-import type { ProgressHeaderProps } from './types/progress.types';
+import { Card, CardBody } from "@heroui/react";
+import { CrownIcon } from "@phosphor-icons/react";
+import { useTranslations } from "next-intl";
+import type { ProgressHeaderProps } from "./types/progress.types";
 
 export const ProgressHeader: React.FC<ProgressHeaderProps> = ({ title, subtitle }) => {
-  const t = useTranslations('REFERRAL.PROGRESS.HEADER');
+  const t = useTranslations("REFERRAL.PROGRESS.HEADER");
 
-  const displayTitle = title || t('DEFAULT_TITLE');
-  const displaySubtitle = subtitle || t('DEFAULT_SUBTITLE');
+  const displayTitle = title || t("DEFAULT_TITLE");
+  const displaySubtitle = subtitle || t("DEFAULT_SUBTITLE");
 
   return (
     <Card className="bg-linear-to-r from-yellow-400/5 to-amber-600/5 border-yellow-500/20">

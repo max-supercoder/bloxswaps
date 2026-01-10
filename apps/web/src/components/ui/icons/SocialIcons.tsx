@@ -1,4 +1,4 @@
-import { FaDiscord, FaInstagram, FaTiktok, FaTwitter, FaYoutube } from 'react-icons/fa';
+import { FaDiscord, FaInstagram, FaTiktok, FaTwitter, FaYoutube } from "react-icons/fa";
 
 const DiscordIcon = FaDiscord;
 const InstagramIcon = FaInstagram;

@@ -1,7 +1,7 @@
-import { Button } from '@heroui/react';
-import { ArrowCounterClockwiseIcon } from '@phosphor-icons/react';
-import { useProductFiltersStore } from '@web/src/stores/productFilters';
-import { useTranslations } from 'next-intl';
+import { Button } from "@heroui/react";
+import { ArrowCounterClockwiseIcon } from "@phosphor-icons/react";
+import { useProductFiltersStore } from "@web/src/stores/productFilters";
+import { useTranslations } from "next-intl";
 
 const ResetFiltersButton = () => {
   const { resetFilters } = useProductFiltersStore();
@@ -13,7 +13,7 @@ const ResetFiltersButton = () => {
       onPress={() => resetFilters()}
     >
       <ArrowCounterClockwiseIcon size={14} />
-      {t('PAGES.TRADE.COMMON.RESET_FILTERS')}
+      {t("PAGES.TRADE.COMMON.RESET_FILTERS")}
     </Button>
   );
 };

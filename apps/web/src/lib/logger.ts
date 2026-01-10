@@ -1,6 +1,6 @@
 /* eslint-disable no-console */
 
-import { showLogger } from '@web/src/constants/env';
+import { showLogger } from "@web/src/constants/env";
 
 /**
  * A logger function that will only logs on development
@@ -11,10 +11,10 @@ export default function logger(object: unknown, comment?: string): void {
   if (!showLogger) return;
 
   console.log(
-    '%c ============== INFO LOG \n',
-    'color: #22D3EE',
-    `${typeof window !== 'undefined' && window?.location.pathname}\n`,
-    `=== ${comment ?? ''}\n`,
-    object
+    "%c ============== INFO LOG \n",
+    "color: #22D3EE",
+    `${typeof window !== "undefined" && window?.location.pathname}\n`,
+    `=== ${comment ?? ""}\n`,
+    object,
   );
 }

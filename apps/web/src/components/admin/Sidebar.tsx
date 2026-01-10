@@ -1,17 +1,17 @@
-import { Button, cn } from '@heroui/react';
-import { motion } from 'framer-motion';
-import { CaretLeftIcon, CaretRightIcon } from '@phosphor-icons/react';
+import { Button, cn } from "@heroui/react";
+import { motion } from "framer-motion";
+import { CaretLeftIcon, CaretRightIcon } from "@phosphor-icons/react";
 
 // Animation variants
 const sidebarVariants = {
-  expanded: { width: '240px' },
-  collapsed: { width: '70px' },
+  expanded: { width: "240px" },
+  collapsed: { width: "70px" },
 };
 
 const textVariants = {
   expanded: {
     opacity: 1,
-    display: 'block',
+    display: "block",
     transition: {
       delay: 0.1,
       duration: 0.15,
@@ -19,7 +19,7 @@ const textVariants = {
   },
   collapsed: {
     opacity: 0,
-    display: 'none',
+    display: "none",
     transition: {
       duration: 0.15,
     },
@@ -51,10 +51,10 @@ interface SidebarProps {
 const SidebarItem = ({ icon, label, isActive, collapsed, disabled, onClick }: SidebarItemProps) => (
   <motion.div
     className={cn(
-      'flex items-center cursor-pointer p-3 my-1 rounded-md overflow-hidden whitespace-nowrap relative',
-      isActive && 'bg-gradient-to-r from-accent/20 to-accent/5 shadow-sm',
-      disabled && 'opacity-50 cursor-not-allowed',
-      !disabled && 'hover:bg-[#101010] cursor-pointer'
+      "flex items-center cursor-pointer p-3 my-1 rounded-md overflow-hidden whitespace-nowrap relative",
+      isActive && "bg-gradient-to-r from-accent/20 to-accent/5 shadow-sm",
+      disabled && "opacity-50 cursor-not-allowed",
+      !disabled && "hover:bg-[#101010] cursor-pointer",
     )}
     onClick={disabled ? undefined : onClick}
   >
@@ -69,7 +69,7 @@ const SidebarItem = ({ icon, label, isActive, collapsed, disabled, onClick }: Si
     <div
       className={`
         relative flex items-center justify-center min-w-[24px]
-        ${isActive ? 'text-accent' : 'text-white/80'}
+        ${isActive ? "text-accent" : "text-white/80"}
       `}
     >
       {icon}
@@ -77,10 +77,10 @@ const SidebarItem = ({ icon, label, isActive, collapsed, disabled, onClick }: Si
     </div>
 
     <motion.span
-      animate={collapsed ? 'collapsed' : 'expanded'}
+      animate={collapsed ? "collapsed" : "expanded"}
       className={`
         ml-4 text-sm font-medium overflow-hidden
-        ${isActive ? 'text-white font-semibold' : 'text-white/80'}
+        ${isActive ? "text-white font-semibold" : "text-white/80"}
       `}
       initial="expanded"
       variants={textVariants}
@@ -99,12 +99,12 @@ export default function Sidebar({
 }: SidebarProps) {
   return (
     <motion.div
-      animate={collapsed ? 'collapsed' : 'expanded'}
+      animate={collapsed ? "collapsed" : "expanded"}
       className="h-full bg-black border-r border-[#1A1A1D]/70 shadow-lg relative shrink-0"
       initial="expanded"
       layout="position"
       transition={{
-        type: 'spring',
+        type: "spring",
         stiffness: 300,
         damping: 30,
         duration: 0.3,

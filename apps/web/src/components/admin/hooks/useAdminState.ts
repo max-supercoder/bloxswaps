@@ -1,6 +1,6 @@
-import type { AdminSearchResultRobloxUser } from '@web/src/types/admin';
-import { useCallback, useMemo, useState } from 'react';
-import { DEFAULT_VALUES, INITIAL_LOADING_STATE, MAIN_NAVIGATION_ITEMS } from '../constants';
+import type { AdminSearchResultRobloxUser } from "@web/src/types/admin";
+import { useCallback, useMemo, useState } from "react";
+import { DEFAULT_VALUES, INITIAL_LOADING_STATE, MAIN_NAVIGATION_ITEMS } from "../constants";
 import type {
   AdminActions,
   AdminError,
@@ -11,7 +11,7 @@ import type {
   TradeTab,
   UseAdminStateReturn,
   UserTab,
-} from '../types';
+} from "../types";
 
 /**
  * Custom hook for managing the admin panel's state.
@@ -25,19 +25,19 @@ export const useAdminState = (): UseAdminStateReturn => {
   const [activeTradeTab, setActiveTradeTab] = useState<TradeTab>(DEFAULT_VALUES.ACTIVE_TRADE_TAB);
   const [activeUserTab, setActiveUserTab] = useState<UserTab>(DEFAULT_VALUES.ACTIVE_USER_TAB);
   const [activeSystemTab, setActiveSystemTab] = useState<SystemTab>(
-    DEFAULT_VALUES.ACTIVE_SYSTEM_TAB
+    DEFAULT_VALUES.ACTIVE_SYSTEM_TAB,
   );
 
   // Data states
   const [selectedUser, setSelectedUser] = useState<AdminSearchResultRobloxUser | null>(null);
 
   // Form states
-  const [balanceAmount, setBalanceAmount] = useState<string>('');
+  const [balanceAmount, setBalanceAmount] = useState<string>("");
 
   // System states
   const [tradingEnabled, setTradingEnabled] = useState<boolean>(false);
   const [sidebarCollapsed, setSidebarCollapsed] = useState<boolean>(
-    DEFAULT_VALUES.SIDEBAR_COLLAPSED
+    DEFAULT_VALUES.SIDEBAR_COLLAPSED,
   );
   const [mobileMenuOpen, setMobileMenuOpen] = useState<boolean>(DEFAULT_VALUES.MOBILE_MENU_OPEN);
 
@@ -52,7 +52,7 @@ export const useAdminState = (): UseAdminStateReturn => {
   // Memoized computed values
   const currentNavigationItem = useMemo(
     () => MAIN_NAVIGATION_ITEMS.find((item) => item.key === activeMainTab),
-    [activeMainTab]
+    [activeMainTab],
   );
 
   const isValidBalanceAmount = useMemo(() => {
@@ -65,7 +65,7 @@ export const useAdminState = (): UseAdminStateReturn => {
       ...INITIAL_LOADING_STATE,
       ...loadingState,
     }),
-    [loadingState]
+    [loadingState],
   );
 
   // State and actions bundled together
@@ -137,7 +137,7 @@ export const useMobileMenu = () => {
  */
 export const useSidebar = () => {
   const [sidebarCollapsed, setSidebarCollapsed] = useState<boolean>(
-    DEFAULT_VALUES.SIDEBAR_COLLAPSED
+    DEFAULT_VALUES.SIDEBAR_COLLAPSED,
   );
 
   const toggleSidebar = useCallback(() => {

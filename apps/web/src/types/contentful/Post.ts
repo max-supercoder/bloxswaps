@@ -1,7 +1,7 @@
-import type { Document } from '@contentful/rich-text-types';
-import type { Asset, Entry, EntrySkeletonType } from 'contentful';
-import type { AuthorEntry } from './Author';
-import type { TagEntry } from './Tag';
+import type { Document } from "@contentful/rich-text-types";
+import type { Asset, Entry, EntrySkeletonType } from "contentful";
+import type { AuthorEntry } from "./Author";
+import type { TagEntry } from "./Tag";
 
 export interface PostFields {
   title: string;
@@ -16,7 +16,7 @@ export interface PostFields {
 }
 
 export interface PostSkeleton extends EntrySkeletonType {
-  contentTypeId: 'post';
+  contentTypeId: "post";
   fields: PostFields;
 }
 

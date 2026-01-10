@@ -1,16 +1,16 @@
-import { addToast } from '@heroui/react';
-import { cn } from '@heroui/theme';
-import RightTradeMascot from '@web/public/images/receive-trade-bg.png';
-import InventoryRequestModal from '@web/src/components/trade/modals/InventoryRequestModal';
-import RobloxImport from '@web/src/components/ui/icons/svgs/import.svg';
-import { useMakeInventoryRequest } from '@web/src/hooks/inventory/useInventory';
-import { useInventoryStore } from '@web/src/stores/inventory';
-import { isAxiosError } from 'axios';
-import Image from 'next/image';
-import { useEffect, useState } from 'react';
+import { addToast } from "@heroui/react";
+import { cn } from "@heroui/theme";
+import RightTradeMascot from "@web/public/images/receive-trade-bg.png";
+import InventoryRequestModal from "@web/src/components/trade/modals/InventoryRequestModal";
+import RobloxImport from "@web/src/components/ui/icons/svgs/import.svg";
+import { useMakeInventoryRequest } from "@web/src/hooks/inventory/useInventory";
+import { useInventoryStore } from "@web/src/stores/inventory";
+import { isAxiosError } from "axios";
+import Image from "next/image";
+import { useEffect, useState } from "react";
 // eslint-disable-next-line unused-imports/no-unused-imports
-import type { BotResponseDto } from '@bloxswaps/dto/dist/dtos/bot/bot-response.dto';
-import { useTranslations } from 'next-intl';
+import type { BotResponseDto } from "@bloxswaps/dto/dist/dtos/bot/bot-response.dto";
+import { useTranslations } from "next-intl";
 
 interface IMobileImportCard {
   onClick?: () => void;
@@ -48,11 +48,11 @@ export default function MobileImportCard({ onClick }: IMobileImportCard) {
     },
     (error) => {
       addToast({
-        title: 'Failed to make inventory request',
+        title: "Failed to make inventory request",
         description: isAxiosError(error) ? error.response?.data.message : error.message,
-        color: 'danger',
+        color: "danger",
       });
-    }
+    },
   );
 
   const handleClick = () => {
@@ -71,18 +71,18 @@ export default function MobileImportCard({ onClick }: IMobileImportCard) {
     <>
       <button
         className={cn(
-          'h-full w-full flex flex-col relative overflow-hidden',
-          isLoading && 'opacity-70 cursor-wait'
+          "h-full w-full flex flex-col relative overflow-hidden",
+          isLoading && "opacity-70 cursor-wait",
         )}
         style={{
-          background: 'linear-gradient(to right top, rgba(215,3,8,0.9), transparent, black)',
-          borderBottom: '2px solid #D70308',
+          background: "linear-gradient(to right top, rgba(215,3,8,0.9), transparent, black)",
+          borderBottom: "2px solid #D70308",
         }}
         type="button"
         tabIndex={0}
         onClick={handleClick}
         onKeyDown={(e) => {
-          if (e.key === 'Enter' || e.key === ' ') {
+          if (e.key === "Enter" || e.key === " ") {
             handleClick();
           }
         }}
@@ -106,7 +106,7 @@ export default function MobileImportCard({ onClick }: IMobileImportCard) {
               width={30}
             />
             <p className="text-white text-sm font-medium text-center">
-              {t.rich('PAGES.TRADE.COMMON.IMPORT_INVENTORY', {
+              {t.rich("PAGES.TRADE.COMMON.IMPORT_INVENTORY", {
                 br: () => <br />,
               })}
             </p>

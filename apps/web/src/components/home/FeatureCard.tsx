@@ -1,5 +1,5 @@
-import { Card } from '@heroui/react';
-import type { Icon as PhosphorIcon } from '@phosphor-icons/react';
+import { Card } from "@heroui/react";
+import type { Icon as PhosphorIcon } from "@phosphor-icons/react";
 
 interface FeatureCardProps {
   icon: PhosphorIcon;

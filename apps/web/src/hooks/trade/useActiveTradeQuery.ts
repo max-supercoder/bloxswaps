@@ -1,12 +1,12 @@
-import { BotTradeStatus, TradeRole } from '@bloxswaps/database';
-import type { TradeBotStepDto } from '@bloxswaps/dto';
-import { useQuery } from '@tanstack/react-query';
+import { BotTradeStatus, TradeRole } from "@bloxswaps/database";
+import type { TradeBotStepDto } from "@bloxswaps/dto";
+import { useQuery } from "@tanstack/react-query";
 
-import { apiService } from '../../lib/api';
-import { useAuthStore } from '../../stores/auth';
-import { type SelectableItem, useCartStore } from '../../stores/cart';
-import { useProductsStore } from '../../stores/products';
-import { useTradeStore } from '../../stores/trade';
+import { apiService } from "../../lib/api";
+import { useAuthStore } from "../../stores/auth";
+import { type SelectableItem, useCartStore } from "../../stores/cart";
+import { useProductsStore } from "../../stores/products";
+import { useTradeStore } from "../../stores/trade";
 
 export interface ActiveTradeItem extends SelectableItem {
   tradeRole: TradeRole;
@@ -19,7 +19,7 @@ export const useActiveTradeQuery = () => {
   const setSelectedReceiveItems = useCartStore((state) => state.setSelectedReceiveItems);
   const setSelectedSendItems = useCartStore((state) => state.setSelectedSendItems);
 
-  const parseTradeItems = (items: TradeBotStepDto['items']): ActiveTradeItem[] => {
+  const parseTradeItems = (items: TradeBotStepDto["items"]): ActiveTradeItem[] => {
     if (!items || items.length === 0) return [];
     const allItemsMap = new Map(allItems.map((item) => [item.id, item]));
     return items
@@ -39,7 +39,7 @@ export const useActiveTradeQuery = () => {
   };
 
   return useQuery({
-    queryKey: ['activeTrade'],
+    queryKey: ["activeTrade"],
     queryFn: () => apiService.trades.getActive(),
     enabled: isAuthenticated,
     onSuccess: (data) => {

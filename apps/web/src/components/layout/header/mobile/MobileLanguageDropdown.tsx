@@ -1,4 +1,4 @@
-'use client';
+"use client";
 
 import {
   Button,
@@ -7,16 +7,16 @@ import {
   DropdownMenu,
   DropdownTrigger,
   Tooltip,
-} from '@heroui/react';
-import { GlobeIcon } from '@phosphor-icons/react';
-import flags from '@web/src/constants/flags';
-import { usePathname } from '@web/src/i18n/navigation';
-import type { Locale } from '@web/src/i18n/request';
-import { useLocaleStore } from '@web/src/stores/locale';
-import { AnimatePresence, motion } from 'framer-motion';
-import { useLocale, useTranslations } from 'next-intl';
-import Image from 'next/image';
-import { useCallback, useEffect, useMemo, useState } from 'react';
+} from "@heroui/react";
+import { GlobeIcon } from "@phosphor-icons/react";
+import flags from "@web/src/constants/flags";
+import { usePathname } from "@web/src/i18n/navigation";
+import type { Locale } from "@web/src/i18n/request";
+import { useLocaleStore } from "@web/src/stores/locale";
+import { AnimatePresence, motion } from "framer-motion";
+import { useLocale, useTranslations } from "next-intl";
+import Image from "next/image";
+import { useCallback, useEffect, useMemo, useState } from "react";
 
 export default function MobileLanguageDropdown() {
   const locale = useLocale() as Locale;
@@ -27,12 +27,12 @@ export default function MobileLanguageDropdown() {
   const { setPreferredLocale, isEnglishOnlyRoute } = useLocaleStore();
 
   // Determine the effective locale based on the path
-  const effectiveLocale = isEnglishOnlyRoute(pathname) ? ('en' as Locale) : selectedLocale;
+  const effectiveLocale = isEnglishOnlyRoute(pathname) ? ("en" as Locale) : selectedLocale;
 
   // Get the current language display information
   const currentLanguage = useMemo(() => {
     const found = flags.find((l) => l.locale === effectiveLocale);
-    return found || flags.find((l) => l.locale === 'en');
+    return found || flags.find((l) => l.locale === "en");
   }, [effectiveLocale]);
 
   // Update local state when the URL locale changes
@@ -64,11 +64,11 @@ export default function MobileLanguageDropdown() {
       // we do this because we want to fully reload cuz of the server components (e.g. footer) not being updated
       window.location.href = targetPath;
     },
-    [pathname]
+    [pathname],
   );
 
   // Add translation hook
-  const t = useTranslations('COMMON');
+  const t = useTranslations("COMMON");
 
   // Check if current route is English-only
   const isEnglishOnly = isEnglishOnlyRoute(pathname);
@@ -81,7 +81,7 @@ export default function MobileLanguageDropdown() {
 
       <div className="bg-gradient-to-r from-[#1A1D26]/70 to-[#1A1D26]/20 rounded-xl backdrop-blur-sm border border-accent/10 p-3">
         {isEnglishOnly ? (
-          <Tooltip content={t('ENGLISH_ONLY_TOOLTIP') || 'This page is only available in English'}>
+          <Tooltip content={t("ENGLISH_ONLY_TOOLTIP") || "This page is only available in English"}>
             <Button
               disabled
               className="flex items-center justify-between w-full bg-[#1A1D26]/80 text-white/70 p-3 rounded-lg border border-white/5 opacity-70 cursor-not-allowed"
@@ -97,7 +97,7 @@ export default function MobileLanguageDropdown() {
                 ) : (
                   <GlobeIcon className="h-5 w-5" />
                 )}
-                <span className="text-sm font-medium">{currentLanguage?.name || 'English'}</span>
+                <span className="text-sm font-medium">{currentLanguage?.name || "English"}</span>
               </div>
               <span className="text-xs text-white/60">English Only</span>
             </Button>
@@ -119,7 +119,7 @@ export default function MobileLanguageDropdown() {
                   ) : (
                     <GlobeIcon className="h-5 w-5" />
                   )}
-                  <span className="text-sm font-medium">{currentLanguage?.name || 'English'}</span>
+                  <span className="text-sm font-medium">{currentLanguage?.name || "English"}</span>
                 </div>
                 <span className="text-xs text-white/60">Change</span>
               </Button>
@@ -133,7 +133,7 @@ export default function MobileLanguageDropdown() {
                   key={item.locale}
                   className={`
                     flex items-center gap-2 px-3 py-2 text-white/80 hover:text-white hover:bg-accent/10 rounded-lg transition-all duration-300
-                    ${effectiveLocale === item.locale ? 'bg-accent/10 text-accent' : ''}
+                    ${effectiveLocale === item.locale ? "bg-accent/10 text-accent" : ""}
                   `}
                   textValue={item.name}
                   onPress={() => changeLanguage(item.locale)}

@@ -1,18 +1,16 @@
-'use server';
-import Logo from '@web/public/svg/Logo.svg';
-import { Link } from '@web/src/i18n/navigation';
-import { getTranslations } from 'next-intl/server';
-import Image from 'next/image';
-import FooterItems from './FooterItems';
-
-// import Logo from '/svg/logo.svg';
+"use server";
+import Logo from "@web/public/svg/Logo.svg";
+import { Link } from "@web/src/i18n/navigation";
+import { getTranslations } from "next-intl/server";
+import Image from "next/image";
+import FooterItems from "./FooterItems";
 
 export interface FooterProps {
   isAuthenticated: boolean;
 }
 
 export default async function Footer() {
-  const t = await getTranslations('FOOTER');
+  const t = await getTranslations("FOOTER");
   const currentYear = new Date().getFullYear();
 
   return (
@@ -38,7 +36,7 @@ export default async function Footer() {
                 </Link>
               </div>
               <p className="text-white/60 text-sm leading-relaxed mt-4 max-w-xs">
-                {t('COMPANY_DESCRIPTION')}
+                {t("COMPANY_DESCRIPTION")}
               </p>
             </div>
 
@@ -51,13 +49,13 @@ export default async function Footer() {
           {/* Bottom copyright section with gradient border */}
           <div className="w-full py-6 border-t border-white/10 flex flex-col md:flex-row justify-between items-center text-sm text-white/50">
             <div>
-              © {currentYear} BloxSwaps.{' '}
+              © {currentYear} BloxSwaps.{" "}
               <Link
                 className="hover:text-accent transition-colors duration-200"
                 href="/terms-of-service"
                 prefetch={false}
               >
-                {t('LEGAL_LINKS.TERMS_OF_USER')}
+                {t("LEGAL_LINKS.TERMS_OF_USER")}
               </Link>
             </div>
             <div className="flex gap-6 mt-4 md:mt-0">
@@ -66,14 +64,14 @@ export default async function Footer() {
                 href="/privacy-policy"
                 prefetch={false}
               >
-                {t('LEGAL_LINKS.PRIVACY_POLICY')}
+                {t("LEGAL_LINKS.PRIVACY_POLICY")}
               </Link>
               <Link
                 className="hover:text-accent transition-colors duration-200"
                 href="/refund-policy"
                 prefetch={false}
               >
-                {t('LEGAL_LINKS.REFUND_POLICY')}
+                {t("LEGAL_LINKS.REFUND_POLICY")}
               </Link>
             </div>
           </div>

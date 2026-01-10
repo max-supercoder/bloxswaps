@@ -1,5 +1,5 @@
-import { ChartBarIcon, HeadphonesIcon, PackageIcon, UsersThreeIcon } from '@phosphor-icons/react';
-import { StatisticCard } from './StatisticCard';
+import { ChartBarIcon, HeadphonesIcon, PackageIcon, UsersThreeIcon } from "@phosphor-icons/react";
+import { StatisticCard } from "./StatisticCard";
 
 export const StatsSection = () => {
   return (

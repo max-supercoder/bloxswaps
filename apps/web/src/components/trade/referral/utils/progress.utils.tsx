@@ -1,10 +1,10 @@
-import React from 'react';
+import React from "react";
 import {
   ICON_MAP,
   PROGRESS_GOALS_CONFIG,
   type ProgressGoalConfig,
-} from '../constants/progress.constants';
-import type { ProgressGoal } from '../types/progress.types';
+} from "../constants/progress.constants";
+import type { ProgressGoal } from "../types/progress.types";
 
 /**
  * Convert progress goal config to actual ProgressGoal with JSX icons
@@ -12,7 +12,7 @@ import type { ProgressGoal } from '../types/progress.types';
 export const createProgressGoalsFromConfig = (configs: ProgressGoalConfig[]): ProgressGoal[] => {
   return configs.map((config) => ({
     ...config,
-    icon: React.createElement(ICON_MAP[config.iconName], { className: 'w-3 h-3' }),
+    icon: React.createElement(ICON_MAP[config.iconName], { className: "w-3 h-3" }),
   }));
 };
 

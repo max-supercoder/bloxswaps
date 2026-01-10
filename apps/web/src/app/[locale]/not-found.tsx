@@ -33,7 +33,6 @@ export default function NotFound() {
         <div className="absolute top-0 left-0 w-full h-full bg-[url('/images/shadowed-bg.png')] bg-cover opacity-40" />
         <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[90%] h-[90%] rounded-full bg-linear-to-r from-[#EA384D]/5 via-transparent to-[#EA384D]/5 blur-3xl" />
       </div>
-
       {/* Content container */}
       <div className="relative z-10 w-full max-w-6xl mx-auto flex flex-col md:flex-row items-center md:items-start justify-between">
         {/* Left side - content */}

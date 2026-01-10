@@ -1,10 +1,10 @@
-import generateSEO from '@web/src/utils/seo';
+import generateSEO from "@web/src/utils/seo";
 
 export const generateMetadata = async () => {
   return generateSEO({
-    title: 'Bloxswaps - Terms of Service',
+    title: "Bloxswaps - Terms of Service",
     description:
-      'Review our terms of service before using the MM2 bot. Understand your rights, responsibilities, and how we handle disputes or misuse.',
+      "Review our terms of service before using the MM2 bot. Understand your rights, responsibilities, and how we handle disputes or misuse.",
   });
 };
 
@@ -158,7 +158,7 @@ export default function TermsOfServicePage() {
                 </span>
               </h2>
               <p className="text-zinc-300">
-                For questions or concerns, contact us at:{' '}
+                For questions or concerns, contact us at:{" "}
                 <a
                   className="text-[#EA384D] hover:text-[#EA384D]/80 hover:underline transition-all"
                   href="mailto:Support@bloxswaps.com"

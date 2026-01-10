@@ -1,8 +1,8 @@
-﻿import type { User as UserType } from '@bloxswaps/database';
-import { apiService } from '@web/src/lib/api';
-import { ApiError } from '@web/src/lib/api/instance';
-import type { AxiosError } from 'axios';
-import type { AdminApiService, AdminError } from '../types';
+﻿import type { User as UserType } from "@bloxswaps/database";
+import { apiService } from "@web/src/lib/api";
+import { ApiError } from "@web/src/lib/api/instance";
+import type { AxiosError } from "axios";
+import type { AdminApiService, AdminError } from "../types";
 
 /**
  * Custom error class for admin API operations
@@ -13,7 +13,7 @@ export class AdminApiError extends Error implements AdminError {
 
   constructor(code: string, message: string, details?: Error | AxiosError) {
     super(message);
-    this.name = 'AdminApiError';
+    this.name = "AdminApiError";
     this.code = code;
     this.details = details;
   }
@@ -24,14 +24,14 @@ export class AdminApiError extends Error implements AdminError {
  */
 const convertApiError = (error: unknown, operation: string): AdminApiError => {
   if (error instanceof ApiError) {
-    return new AdminApiError(error.status ? `HTTP_${error.status}` : 'API_ERROR', error.message, {
+    return new AdminApiError(error.status ? `HTTP_${error.status}` : "API_ERROR", error.message, {
       ...error,
       status: error.status,
     });
   }
 
   if (error instanceof Error) {
-    return new AdminApiError('NETWORK_ERROR', error.message, error);
+    return new AdminApiError("NETWORK_ERROR", error.message, error);
   }
 
   throw Error(`Unknown error occurred during ${operation} operation`, {
@@ -47,49 +47,49 @@ export const createAdminApiService = (): AdminApiService => {
   return {
     // DISABLED: Backend not implemented yet - keeping for UI compatibility
     async findUser(username: string): Promise<UserType | null> {
-      console.warn('findUser: Backend not implemented, returning null for username:', username);
+      console.warn("findUser: Backend not implemented, returning null for username:", username);
       return null;
     },
 
     async adjustBalance(robloxUsername: string, amount: number): Promise<void> {
       if (!robloxUsername.trim()) {
-        throw new AdminApiError('INVALID_INPUT', 'Username is required');
+        throw new AdminApiError("INVALID_INPUT", "Username is required");
       }
       if (Number.isNaN(amount)) {
-        throw new AdminApiError('INVALID_INPUT', 'Amount must be a number');
+        throw new AdminApiError("INVALID_INPUT", "Amount must be a number");
       }
       if (amount === 0) {
-        throw new AdminApiError('INVALID_INPUT', 'Amount must be non-zero');
+        throw new AdminApiError("INVALID_INPUT", "Amount must be non-zero");
       }
 
       try {
         await apiService.admin.incrementUserBalance(robloxUsername, amount);
       } catch (error: unknown) {
-        throw convertApiError(error, 'adjust balance');
+        throw convertApiError(error, "adjust balance");
       }
     },
 
     async banUser(robloxUsername: string, reason?: string): Promise<void> {
       if (!robloxUsername.trim()) {
-        throw new AdminApiError('INVALID_INPUT', 'Username is required');
+        throw new AdminApiError("INVALID_INPUT", "Username is required");
       }
 
       try {
         await apiService.admin.banUser(robloxUsername, reason);
       } catch (error: unknown) {
-        throw convertApiError(error, 'ban user');
+        throw convertApiError(error, "ban user");
       }
     },
 
     async unbanUser(robloxUsername: string): Promise<void> {
       if (!robloxUsername.trim()) {
-        throw new AdminApiError('INVALID_INPUT', 'Username is required');
+        throw new AdminApiError("INVALID_INPUT", "Username is required");
       }
 
       try {
         await apiService.admin.unbanUser(robloxUsername);
       } catch (error: unknown) {
-        throw convertApiError(error, 'unban user');
+        throw convertApiError(error, "unban user");
       }
     },
 
@@ -97,13 +97,13 @@ export const createAdminApiService = (): AdminApiService => {
       try {
         await apiService.admin.rescrapePrices();
       } catch (error: unknown) {
-        throw convertApiError(error, 'rescrape prices');
+        throw convertApiError(error, "rescrape prices");
       }
     },
 
     // DISABLED: Backend not implemented yet - keeping for UI compatibility
     async toggleTrading(_enabled: boolean): Promise<void> {
-      console.warn('toggleTrading: Backend not implemented, operation disabled');
+      console.warn("toggleTrading: Backend not implemented, operation disabled");
       // Simulate success for UI feedback
       return new Promise((resolve) => {
         setTimeout(() => resolve(), 500);
@@ -112,7 +112,7 @@ export const createAdminApiService = (): AdminApiService => {
 
     // DISABLED: Backend not implemented yet - keeping for UI compatibility
     async restartBot(): Promise<void> {
-      console.warn('restartBot: Backend not implemented, operation disabled');
+      console.warn("restartBot: Backend not implemented, operation disabled");
       // Simulate success for UI feedback
       return new Promise((resolve) => {
         setTimeout(() => resolve(), 1000);
@@ -145,7 +145,7 @@ export const getErrorMessage = (error: AdminApiError | Error): string => {
     return error.message;
   }
 
-  return 'An unexpected error occurred';
+  return "An unexpected error occurred";
 };
 
 /**
@@ -156,5 +156,5 @@ export const getErrorCode = (error): string => {
     return error.code;
   }
 
-  return 'UNKNOWN_ERROR';
+  return "UNKNOWN_ERROR";
 };

@@ -1,4 +1,4 @@
-'use client';
+"use client";
 
 import {
   Avatar,
@@ -8,14 +8,14 @@ import {
   PopoverContent,
   PopoverTrigger,
   useDisclosure,
-} from '@heroui/react';
-import { ArrowSquareOutIcon, BroadcastIcon, HandTapIcon, SignOutIcon } from '@phosphor-icons/react';
-import { Link } from '@web/src/i18n/navigation';
-import { useAuthStore } from '@web/src/stores/auth';
-import { useLocale, useTranslations } from 'next-intl';
-import { useCallback } from 'react';
-import { SiRoblox } from 'react-icons/si';
-import CoinIcon from '../../../ui/icons/CoinIcon';
+} from "@heroui/react";
+import { ArrowSquareOutIcon, BroadcastIcon, HandTapIcon, SignOutIcon } from "@phosphor-icons/react";
+import { Link } from "@web/src/i18n/navigation";
+import { useAuthStore } from "@web/src/stores/auth";
+import { useLocale, useTranslations } from "next-intl";
+import { useCallback } from "react";
+import { SiRoblox } from "react-icons/si";
+import CoinIcon from "../../../ui/icons/CoinIcon";
 
 export default function MobileUserSection() {
   const { user, isAuthenticated, logout, isLoading, openLoginModal, siteBalance, avatarUrl } =
@@ -36,9 +36,9 @@ export default function MobileUserSection() {
 
   const openRobloxProfile = useCallback(() => {
     if (user?.robloxUserId) {
-      window.open(`https://www.roblox.com/users/${user.robloxUserId}/profile`, '_blank');
+      window.open(`https://www.roblox.com/users/${user.robloxUserId}/profile`, "_blank");
     } else {
-      window.open('https://www.roblox.com/my/profile', '_blank');
+      window.open("https://www.roblox.com/my/profile", "_blank");
     }
     closeProfile();
   }, [user?.robloxUserId, closeProfile]);
@@ -85,9 +85,9 @@ export default function MobileUserSection() {
             showArrow
             backdrop="opaque"
             classNames={{
-              content: 'bg-[#171b2d] border border-accent/20 rounded-xl overflow-hidden shadow-xl',
-              base: 'z-50',
-              arrow: 'border-accent/20',
+              content: "bg-[#171b2d] border border-accent/20 rounded-xl overflow-hidden shadow-xl",
+              base: "z-50",
+              arrow: "border-accent/20",
             }}
             isOpen={isProfileOpen}
             offset={8}
@@ -100,7 +100,7 @@ export default function MobileUserSection() {
                 className=" text-white p-4 rounded-lg flex items-center gap-2 justify-start shadow-inner"
               >
                 <Avatar
-                  alt={user?.robloxUsername || 'User avatar'}
+                  alt={user?.robloxUsername || "User avatar"}
                   className="w-8 h-8 border-2 border-accent/20 shadow-lg shadow-accent/5 cursor-pointer"
                   fallback={
                     !avatarUrl ? (
@@ -132,7 +132,7 @@ export default function MobileUserSection() {
                   startContent={<ArrowSquareOutIcon className="h-4 w-4 text-accent" />}
                   onPress={openRobloxProfile}
                 >
-                  <span className="text-xs font-medium"> {t('HEADER.VIEW_ROBLOX_PROFILE')}</span>
+                  <span className="text-xs font-medium"> {t("HEADER.VIEW_ROBLOX_PROFILE")}</span>
                 </Button>
                 <Button
                   as={Link}
@@ -141,7 +141,7 @@ export default function MobileUserSection() {
                   href="/affiliate"
                   locale={locale}
                 >
-                  <span className="text-xs font-medium"> {t('FOOTER.ROUTES.AFFILIATE')}</span>
+                  <span className="text-xs font-medium"> {t("FOOTER.ROUTES.AFFILIATE")}</span>
                 </Button>
               </ButtonGroup>
             </PopoverContent>
@@ -151,9 +151,9 @@ export default function MobileUserSection() {
             showArrow
             backdrop="opaque"
             classNames={{
-              content: 'bg-[#171b2d] border border-red-500/20 rounded-xl overflow-hidden shadow-xl',
-              base: 'z-50',
-              arrow: 'border-red-500/20',
+              content: "bg-[#171b2d] border border-red-500/20 rounded-xl overflow-hidden shadow-xl",
+              base: "z-50",
+              arrow: "border-red-500/20",
             }}
             isOpen={isLogoutOpen}
             offset={8}
@@ -165,12 +165,12 @@ export default function MobileUserSection() {
                 className="h-auto flex items-center justify-center gap-2 bg-[#1A1D26]/80 hover:bg-[#1A1D26] text-red-500 hover:text-red-400 p-3 rounded-lg border border-white/5 hover:border-red-500/20 transition-all duration-300"
                 startContent={<SignOutIcon className="h-5 w-5" />}
               >
-                <span className="text-xs font-medium">{t('HEADER.LOGOUT')}</span>
+                <span className="text-xs font-medium">{t("HEADER.LOGOUT")}</span>
               </Button>
             </PopoverTrigger>
             <PopoverContent className="p-3">
               <div className="text-center">
-                <h4 className="text-white font-medium mb-2">{t('HEADER.LOGOUT')}</h4>
+                <h4 className="text-white font-medium mb-2">{t("HEADER.LOGOUT")}</h4>
                 <p className="text-gray-400 text-sm mb-3">Are you sure you want to logout?</p>
                 <div className="flex gap-2">
                   <Button

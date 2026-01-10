@@ -6,7 +6,7 @@ import type {
   TradeBotStepDto,
   TradeResponseDto,
   UserBalanceResponseDto,
-} from '@bloxswaps/dto';
+} from "@bloxswaps/dto";
 
 export type InventoryItem = InventoryItemDetailsResponseDto;
 
@@ -16,7 +16,7 @@ export interface ApiResponse<T> {
   data: T;
 }
 
-export type BotResponse = TradeBotStepDto['bot'];
+export type BotResponse = TradeBotStepDto["bot"];
 
 export type SessionResponse = SessionResponseDto;
 export type UserInventoryItem = InventoryItemDetailsResponseDto;

@@ -1,14 +1,14 @@
-'use client';
+"use client";
 
-import { ShieldIcon } from '@phosphor-icons/react';
-import { Header as NavigationData, type NavigationItem } from '@web/data/Navigation';
-import { Link, usePathname } from '@web/src/i18n/navigation';
-import { useAuthStore } from '@web/src/stores/auth';
-import { useReferralStore } from '@web/src/stores/referral';
-import { AnimatePresence, motion } from 'framer-motion';
-import { useTranslations } from 'next-intl';
-import { useCallback, useMemo } from 'react';
-import DiscordChip from '../DiscordChip';
+import { ShieldIcon } from "@phosphor-icons/react";
+import { Header as NavigationData, type NavigationItem } from "@web/data/Navigation";
+import { Link, usePathname } from "@web/src/i18n/navigation";
+import { useAuthStore } from "@web/src/stores/auth";
+import { useReferralStore } from "@web/src/stores/referral";
+import { AnimatePresence, motion } from "framer-motion";
+import { useTranslations } from "next-intl";
+import { useCallback, useMemo } from "react";
+import DiscordChip from "../DiscordChip";
 
 interface Props {
   onDrawerClose: () => void;
@@ -30,22 +30,22 @@ export default function MobileNav({ onDrawerClose }: Props) {
 
   const baseNavigationItems = useMemo(
     () => NavigationData(pathname, freeGodlyOnClick, !!user?.appliedCode, t),
-    [pathname, freeGodlyOnClick, user?.appliedCode, t]
+    [pathname, freeGodlyOnClick, user?.appliedCode, t],
   );
 
   const navigationItems = useMemo(() => {
     const items = [...baseNavigationItems];
-    if (user?.roles?.includes('ADMIN')) {
+    if (user?.roles?.includes("ADMIN")) {
       const adminNavItem = {
-        name: 'Admin Panel',
-        path: '/admin',
+        name: "Admin Panel",
+        path: "/admin",
         icon: <ShieldIcon className="h-4 w-4" />,
-        isActive: pathname.startsWith('/admin'),
+        isActive: pathname.startsWith("/admin"),
         perms: 1,
-        kind: 'link',
+        kind: "link",
       } as const satisfies NavigationItem;
 
-      const tradeIndex = items.findIndex((item) => item.name === t('COMMON.TRADE'));
+      const tradeIndex = items.findIndex((item) => item.name === t("COMMON.TRADE"));
       if (tradeIndex !== -1) {
         items.splice(tradeIndex + 1, 0, adminNavItem);
       } else {
@@ -60,7 +60,7 @@ export default function MobileNav({ onDrawerClose }: Props) {
   return (
     <div className="w-full">
       <div className="mb-4 flex items-center justify-between">
-        <h2 className="text-white font-semibold text-lg">{t('COMMON.NAVIGATION')}</h2>
+        <h2 className="text-white font-semibold text-lg">{t("COMMON.NAVIGATION")}</h2>
         <DiscordChip />
       </div>
 
@@ -69,7 +69,7 @@ export default function MobileNav({ onDrawerClose }: Props) {
           <div className="grid grid-cols-1 gap-1">
             {navigationItems.map((item: NavigationItem, index: number) => (
               <motion.div
-                key={`nav-${item.kind === 'link' ? item.path : item.name}-${index}`}
+                key={`nav-${item.kind === "link" ? item.path : item.name}-${index}`}
                 animate={{ opacity: 1, y: 0 }}
                 className="w-full"
                 exit={{ opacity: 0, y: 10 }}
@@ -77,7 +77,7 @@ export default function MobileNav({ onDrawerClose }: Props) {
                 transition={{
                   duration: 0.2,
                   delay: index * 0.05,
-                  ease: 'easeOut',
+                  ease: "easeOut",
                 }}
               >
                 <NavLink item={item} onDrawerClose={onDrawerClose} />
@@ -96,9 +96,9 @@ interface NavLinkProps {
 }
 
 function NavLink({ item, onDrawerClose }: NavLinkProps) {
-  const isAdminLink = item.name === 'Admin Panel';
+  const isAdminLink = item.name === "Admin Panel";
 
-  if (item.kind === 'action') {
+  if (item.kind === "action") {
     return (
       <button
         className={`
@@ -128,19 +128,19 @@ function NavLink({ item, onDrawerClose }: NavLinkProps) {
     );
   }
 
-  if (item.kind === 'link') {
+  if (item.kind === "link") {
     return (
       <Link
         className={`
         w-full flex items-center gap-3 p-3 rounded-lg transition-all duration-300 group
         ${
           item.isActive
-            ? 'bg-linear-to-r from-accent/10 to-transparent border-l-2 border-accent'
-            : 'hover:bg-[#1A1D26]/50 border-l-2 border-transparent hover:border-accent/30'
+            ? "bg-linear-to-r from-accent/10 to-transparent border-l-2 border-accent"
+            : "hover:bg-[#1A1D26]/50 border-l-2 border-transparent hover:border-accent/30"
         }
       `}
         href={item.path}
-        prefetch={item.path === '/trade'}
+        prefetch={item.path === "/trade"}
         onClick={onDrawerClose}
       >
         <div className="relative flex items-center justify-center">
@@ -149,10 +149,10 @@ function NavLink({ item, onDrawerClose }: NavLinkProps) {
           h-auto w-auto transition-all duration-300
           ${
             item.isActive
-              ? 'text-accent'
+              ? "text-accent"
               : isAdminLink
-                ? 'text-amber-400 group-hover:text-amber-300'
-                : 'text-white/80 group-hover:text-white'
+                ? "text-amber-400 group-hover:text-amber-300"
+                : "text-white/80 group-hover:text-white"
           }
         `}
           >
@@ -169,10 +169,10 @@ function NavLink({ item, onDrawerClose }: NavLinkProps) {
         text-sm font-medium transition-all duration-300
         ${
           item.isActive
-            ? 'text-accent'
+            ? "text-accent"
             : isAdminLink
-              ? 'text-amber-400 group-hover:text-amber-300'
-              : 'text-white/80 group-hover:text-white/90'
+              ? "text-amber-400 group-hover:text-amber-300"
+              : "text-white/80 group-hover:text-white/90"
         }
       `}
         >

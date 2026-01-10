@@ -1,10 +1,10 @@
-'use client';
+"use client";
 
-import { Button, Card, Textarea } from '@heroui/react';
-import { ProhibitIcon, ShieldCheckIcon, UserIcon } from '@phosphor-icons/react';
-import type { AdminSearchResultRobloxUser } from '@web/src/types/admin';
-import { motion } from 'framer-motion';
-import { useState } from 'react';
+import { Button, Card, Textarea } from "@heroui/react";
+import { ProhibitIcon, ShieldCheckIcon, UserIcon } from "@phosphor-icons/react";
+import type { AdminSearchResultRobloxUser } from "@web/src/types/admin";
+import { motion } from "framer-motion";
+import { useState } from "react";
 
 interface UserActionsProps {
   selectedUser: AdminSearchResultRobloxUser | null;
@@ -32,7 +32,7 @@ const cardVariants = {
     opacity: 1,
     y: 0,
     transition: {
-      type: 'spring',
+      type: "spring",
       stiffness: 180,
       damping: 20,
     },
@@ -45,29 +45,29 @@ export default function UserActions({
   onBanUser,
   onUnbanUser,
 }: UserActionsProps) {
-  const [reason, setReason] = useState('');
+  const [reason, setReason] = useState("");
 
   const inputStyles = {
-    base: 'w-full',
-    label: 'text-white text-xs font-bold mb-1.5',
+    base: "w-full",
+    label: "text-white text-xs font-bold mb-1.5",
     inputWrapper: [
-      'bg-[#060607]',
-      'border-[#1A1A1D]/50 border-1',
-      'data-[hover=true]:border-[#1A1A1D]/80',
-      'group-data-[focus=true]:border-accent/70',
-      'min-h-[42px]',
-      'rounded-md',
-      'shadow-lg',
-      'shadow-black/10',
+      "bg-[#060607]",
+      "border-[#1A1A1D]/50 border-1",
+      "data-[hover=true]:border-[#1A1A1D]/80",
+      "group-data-[focus=true]:border-accent/70",
+      "min-h-[42px]",
+      "rounded-md",
+      "shadow-lg",
+      "shadow-black/10",
     ],
-    input: ['text-white', 'placeholder:text-gray-500/70', 'text-sm', 'border-none'],
-    description: 'text-xs text-gray-400 mt-1.5',
+    input: ["text-white", "placeholder:text-gray-500/70", "text-sm", "border-none"],
+    description: "text-xs text-gray-400 mt-1.5",
   };
 
   const textareaStyles = {
     ...inputStyles,
-    inputWrapper: [...inputStyles.inputWrapper, 'min-h-[96px]'],
-    input: [...inputStyles.input, 'resize-none', 'py-2'],
+    inputWrapper: [...inputStyles.inputWrapper, "min-h-[96px]"],
+    input: [...inputStyles.input, "resize-none", "py-2"],
   };
 
   const handleBan = () => {

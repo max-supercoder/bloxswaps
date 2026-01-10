@@ -5,7 +5,7 @@ import {
   type ModalProps,
   type ModalSlots,
   type SlotsToClasses,
-} from '@heroui/react';
+} from "@heroui/react";
 
 interface ISendItemsModal extends ModalProps {
   isDrawerOpened: boolean;
@@ -32,10 +32,10 @@ export default function ModalContainer({
       classNames={{
         ...classNames,
         base: cn(
-          'w-full max-w-full border-transparent outline-none will-change-[auto]',
-          classNames?.base
+          "w-full max-w-full border-transparent outline-none will-change-[auto]",
+          classNames?.base,
         ),
-        wrapper: cn('w-full overflow-y-hidden', classNames?.wrapper),
+        wrapper: cn("w-full overflow-y-hidden", classNames?.wrapper),
       }}
       isOpen={isDrawerOpened}
       onClose={onClose}

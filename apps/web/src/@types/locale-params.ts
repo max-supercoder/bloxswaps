@@ -1,4 +1,4 @@
-import type { Locale } from '@web/src/i18n/request';
+import type { Locale } from "@web/src/i18n/request";
 
 interface LocaleParams {
   params: Promise<{
