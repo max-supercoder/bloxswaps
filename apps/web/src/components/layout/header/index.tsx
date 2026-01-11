@@ -99,7 +99,7 @@ export default function Header() {
       >
         <div
           className={cn(
-            "h-16 fixed top-0 z-40 w-full flex items-center backdrop-blur-md",
+            "h-16 fixed top-0 z-40 w-full flex items-center",
             // !isTradePage && "border-b border-[#EA384D]/10",
           )}
           style={{

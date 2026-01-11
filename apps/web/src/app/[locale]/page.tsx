@@ -1,9 +1,12 @@
+import { cn } from "@heroui/theme";
 import env from "@web/env.mjs";
-import Client from "@web/src/app/[locale]/client";
+import WeaponsImage from "@web/public/images/homepage/Weapons.png";
 import { routing } from "@web/src/i18n/routing";
 import generateSEO from "@web/src/utils/seo";
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
+import Image from "next/image";
+import { SiRoblox } from "react-icons/si";
 
 export const generateMetadata = async ({ params }: PageProps<"/[locale]">): Promise<Metadata> => {
   const t = await getTranslations("PAGES.SEO.DEFAULT");
@@ -63,8 +66,124 @@ export const generateMetadata = async ({ params }: PageProps<"/[locale]">): Prom
   });
 };
 
-const Index = async () => {
-  return <Client />;
+const BackgroundEffects = () => {
+  return (
+    <>
+      <div className="absolute overflow-x-visible min-h-dvh top-0 lg:top-0 lg:right-0 w-1/2 pointer-events-none">
+        <div className="absolute bottom-0 left-0 w-full h-full pointer-events-none">
+          <div className="absolute lg:-bottom-[30%] lg:-left-[30%] w-[150%] h-[150%] mix-blend-color">
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              viewBox="0 0 759 823"
+              fill="none"
+              className="w-full h-full"
+            >
+              <title>circle</title>
+              {/* Your SVG content */}
+              <g filter="url(#b)">
+                <path
+                  fill="url(#c)"
+                  fillRule="evenodd"
+                  d="M88-40h169.355C230.722 23.187 216 92.624 216 165.5 216 457.935 453.065 695 745.5 695c4.513 0 9.014-.057 13.5-.169v127.95c-4.503.091-9.016.137-13.541.137C382.355 822.918 88 528.564 88 165.459V-40Zm227 205c0-74.228 18.808-144.063 51.919-205h98.982c-42.232 57.4-67.185 128.3-67.185 205.027 0 191.262 155.049 346.31 346.311 346.31 4.68 0 9.338-.093 13.973-.277v83.716c-4.648.149-9.315.224-14 .224-237.482 0-430-192.518-430-430Z"
+                  clipRule="evenodd"
+                />
+              </g>
+              <defs>
+                <linearGradient
+                  id="c"
+                  x1="423.5"
+                  x2="423.5"
+                  y1="-40"
+                  y2="823"
+                  gradientUnits="userSpaceOnUse"
+                >
+                  <stop stopColor="#06080D" stopOpacity="0" />
+                  <stop offset=".505" stopColor="#D31027" stopOpacity="0.5" />
+                  <stop offset="1" stopColor="#06080D" stopOpacity="0" />
+                </linearGradient>
+              </defs>
+            </svg>
+          </div>
+        </div>
+      </div>
+      <span className="absolute inset-0 -z-10 lines-grid-diamonds-bg" />
+    </>
+  );
 };
 
-export default Index;
+const Weapons = () => {
+  return (
+    <div className="dotted-pattern-circular-grid-bg relative h-200 w-1/2 flex-1">
+      <Image
+        fill
+        src={WeaponsImage}
+        alt="weapons"
+        className="h-full w-full object-cover scale-200 saturate-0 opacity-5 -translate-y-1/5 translate-x-1/5"
+      />
+      <div
+        className="w-full h-full opacity-20"
+        style={{
+          background:
+            "radial-gradient(66.49% 66.49% at 26.94% 19.89%, rgba(234, 56, 77, 0) 0%, #EA384D 43.5%)",
+          filter: "blur(125.705px)",
+        }}
+      />
+      <Image fill src={WeaponsImage} alt="weapons" className="h-full w-full object-cover" />
+      <div className="absolute w-[401px] h-[401px] left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 -ml-[68.5px] mt-2"></div>
+    </div>
+  );
+};
+
+export default async function HomePage() {
+  // const t = await getTranslations();
+  return (
+    <div className="h-full w-full min-h-dvh pb-16 ">
+      {/* <div className="absolute inset-0 bg-linear-to-br from-red-900/30 via-pink-900/20 to-transparent blur-3xl" /> */}
+      <BackgroundEffects />
+      <section className="relative min-h-dvh w-full flex items-center justify-center">
+        <div className="container mx-auto px-16 lg:px-36">
+          <div className="flex flex-col lg:flex-row items-center justify-between gap-8">
+            {/* Left side - Text */}
+            <div className="w-full lg:w-1/2 z-10">
+              <h1 className="text-white text-4xl md:text-5xl font-extrabold leading-[120%]">
+                <span className="text-accent">SAFE & INSTANT</span> MM2 ITEMS TRADING!
+              </h1>
+              <p className="text-white">
+                Get the MM2 items you want with{" "}
+                <span className="text-accent underline">no scams, fast and easy.</span>
+              </p>
+              <p className="mt-2 text-gray-500 font-normal">
+                Bloxswaps offer the fastest MM2 item trades using secure trading bots. No waiting,
+                no scams - get your dream items today.
+              </p>
+              <button
+                type="button"
+                className={cn(
+                  "mt-8    h-11 w-44 py-3 px-4 rounded-md flex items-center justify-center text-white font-semibold relative z-0 cursor-pointer",
+                  "before:absolute before:inset-0 before:-z-2 before:bg-[linear-gradient(135deg,#df9ea5_0%,#df9ea5_20%,#D31027_30%)] before:rounded-md ",
+                  "after:content-[''] after:bg-linear-to-l after:from-[#D31027] after:to-[#EA384D] after:absolute after:inset-0 after:-z-1 after:m-px after:rounded-md",
+                )}
+              >
+                <SiRoblox size={20} className="text-white mr-2" />
+                Start Trading
+              </button>
+              <div
+                className="w-40 h-40 opacity-20 absolute"
+                style={{
+                  background:
+                    "radial-gradient(66.49% 66.49% at 26.94% 19.89%, rgba(234, 56, 77, 0) 0%, #EA384D 43.5%)",
+                  filter: "blur(125.705px)",
+                }}
+              />
+            </div>
+
+            {/* Right side - Weapons */}
+            <div className="flex items-center justify-center w-full lg:w-1/2">
+              <Weapons />
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+  );
+}

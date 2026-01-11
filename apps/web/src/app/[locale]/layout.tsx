@@ -84,7 +84,7 @@ export default async function Layout({ children, params }: LayoutProps<"/[locale
         dir="ltr"
         lang={locale}
       >
-        <body className="min-h-screen bg-black/90" dir="ltr">
+        <body className="min-h-screen bg-black/90 overflow-x-hidden" dir="ltr">
           <Providers
             locale={isEnglishOnly && locale !== "en" ? ("en" as Locale) : (locale as Locale)}
             messages={messages}
