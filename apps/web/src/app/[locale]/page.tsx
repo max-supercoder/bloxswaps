@@ -69,9 +69,9 @@ export const generateMetadata = async ({ params }: PageProps<"/[locale]">): Prom
 const BackgroundEffects = () => {
   return (
     <>
-      <div className="absolute overflow-x-visible min-h-dvh top-0 lg:top-0 lg:right-0 w-1/2 pointer-events-none">
+      <div className="absolute overflow-x-visible min-h-dvh top-0 right-0 w-1/2 pointer-events-none">
         <div className="absolute bottom-0 left-0 w-full h-full pointer-events-none">
-          <div className="absolute lg:-bottom-[30%] lg:-left-[30%] w-[150%] h-[150%] mix-blend-color">
+          <div className="absolute md:-bottom-[30%] md:-left-[30%] -left-3/4 w-[200%] h-[200%] md:w-[150%] md:h-[150%] mix-blend-color">
             <svg
               xmlns="http://www.w3.org/2000/svg"
               viewBox="0 0 759 823"
@@ -113,12 +113,12 @@ const BackgroundEffects = () => {
 
 const Weapons = () => {
   return (
-    <div className="dotted-pattern-circular-grid-bg relative h-200 w-1/2 flex-1">
+    <div className="dotted-pattern-circular-grid-bg relative h-140 xl:h-200 max-w-md md:max-w-full md:w-1/2 flex-1 overflow-visible">
       <Image
         fill
         src={WeaponsImage}
         alt="weapons"
-        className="h-full w-full object-cover scale-200 saturate-0 opacity-5 -translate-y-1/5 translate-x-1/5"
+        className="object-contain scale-200 saturate-0 opacity-5 -translate-y-1/5 translate-x-1/5"
       />
       <div
         className="w-full h-full opacity-20"
@@ -128,7 +128,12 @@ const Weapons = () => {
           filter: "blur(125.705px)",
         }}
       />
-      <Image fill src={WeaponsImage} alt="weapons" className="h-full w-full object-cover" />
+      <Image
+        fill
+        src={WeaponsImage}
+        alt="weapons"
+        className="object-contain scale-150 top-0 h-200"
+      />
       <div className="absolute w-[401px] h-[401px] left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 -ml-[68.5px] mt-2"></div>
     </div>
   );
@@ -141,10 +146,10 @@ export default async function HomePage() {
       {/* <div className="absolute inset-0 bg-linear-to-br from-red-900/30 via-pink-900/20 to-transparent blur-3xl" /> */}
       <BackgroundEffects />
       <section className="relative min-h-dvh w-full flex items-center justify-center">
-        <div className="container mx-auto px-16 lg:px-36">
-          <div className="flex flex-col lg:flex-row items-center justify-between gap-8">
+        <div className="container mx-auto px-0 xl:px-40 2xl:px-60">
+          <div className="flex flex-col lg:flex-row items-center justify-between gap-8 xl:px-8">
             {/* Left side - Text */}
-            <div className="w-full lg:w-1/2 z-10">
+            <div className="w-full xl:w-1/2 z-10 h-full">
               <h1 className="text-white text-4xl md:text-5xl font-extrabold leading-[120%]">
                 <span className="text-accent">SAFE & INSTANT</span> MM2 ITEMS TRADING!
               </h1>
@@ -152,19 +157,35 @@ export default async function HomePage() {
                 Get the MM2 items you want with{" "}
                 <span className="text-accent underline">no scams, fast and easy.</span>
               </p>
-              <p className="mt-2 text-gray-500 font-normal">
+              <p className="mt-2 text-gray-500 font-normal mb-10">
                 Bloxswaps offer the fastest MM2 item trades using secure trading bots. No waiting,
                 no scams - get your dream items today.
               </p>
+
+              {/* base: "relative before:absolute before:inset-0 before:p-[1px] before:rounded-full before:bg-gradient-to-b before:from-[#7289DA]/50 before:via-[#7289DA]/25 to-[#7289DA]/15 before:-z-10 after:absolute after:inset-[1px] after:rounded-full after:bg-black/90 after:-z-[5] bg-[#7289DA]/15 text-[#7289DA] hover:before:opacity-75 transition-all p-2 flex items-center justify-center cursor-pointer", // Adjusted Discord colors
+                  content: "flex items-center justify-center uppercase font-bold text-xs", */}
               <button
                 type="button"
                 className={cn(
-                  "mt-8    h-11 w-44 py-3 px-4 rounded-md flex items-center justify-center text-white font-semibold relative z-0 cursor-pointer",
-                  "before:absolute before:inset-0 before:-z-2 before:bg-[linear-gradient(135deg,#df9ea5_0%,#df9ea5_20%,#D31027_30%)] before:rounded-md ",
-                  "after:content-[''] after:bg-linear-to-l after:from-[#D31027] after:to-[#EA384D] after:absolute after:inset-0 after:-z-1 after:m-px after:rounded-md",
+                  //"relative",
+
+                  // Gradient border (outer layer)
+                  "before:absolute before:inset-0 before:rounded-md",
+                  "before:bg-linear-to-r/srgb before:from-[#f88794] before:from-[0.03%]  before:via-[#EA384D] before:via-30%  before:to-[99.97%] before:to-[#D31027] before:shadow-lg",
+                  "before:-z-10", // Gradient background (inner layer) - inset creates the border
+                  "after:absolute after:inset-px", // 2px = border thickness
+                  "after:rounded-sm",
+                  "after:bg-linear-to-l after:from-[#D31027] via-[#EA384D] after:to-[#EA384D] ",
+                  "after:-z-5",
+
+                  // Content layer
+                  "relative z-10",
+                  "px-6 py-2 flex items-center justify-center",
+                  "text-white font-bold cursor-pointer",
+                  "hover:before:opacity-75 transition-all",
                 )}
               >
-                <SiRoblox size={20} className="text-white mr-2" />
+                <SiRoblox className="mr-2" size={20} />
                 Start Trading
               </button>
               <div
@@ -178,7 +199,7 @@ export default async function HomePage() {
             </div>
 
             {/* Right side - Weapons */}
-            <div className="flex items-center justify-center w-full lg:w-1/2">
+            <div className="flex items-center justify-center w-full xl:w-1/2 overflow-visible">
               <Weapons />
             </div>
           </div>

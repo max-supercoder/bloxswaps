@@ -86,7 +86,7 @@
   inset: 0;
   background-image: url('/svg/patterns/dotted-pattern-circular-grid.svg');
   background-repeat: no-repeat;
-  background-size: contain;
+  background-size: cover;
   background-position: center;
   opacity: 0.1;
 }
