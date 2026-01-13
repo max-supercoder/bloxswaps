@@ -1,6 +1,13 @@
 import { cn } from "@heroui/theme";
+import {
+  ArrowsLeftRightIcon,
+  HeadsetIcon,
+  PackageIcon,
+  UsersIcon,
+} from "@phosphor-icons/react/dist/ssr";
 import env from "@web/env.mjs";
 import WeaponsImage from "@web/public/images/homepage/Weapons.png";
+import CountUp from "@web/src/components/ui/common/Count";
 import { routing } from "@web/src/i18n/routing";
 import generateSEO from "@web/src/utils/seo";
 import type { Metadata } from "next";
@@ -139,17 +146,79 @@ const Weapons = () => {
   );
 };
 
+const HeroStats = () => {
+  const ICON_SIZE = 60;
+  const HeroData = [
+    {
+      label: "Trades Completed",
+      icon: <ArrowsLeftRightIcon className="text-accent" size={ICON_SIZE} />,
+      value: 400000,
+    },
+    {
+      label: "Registered Users",
+      icon: <UsersIcon className="text-accent" size={ICON_SIZE} />,
+      value: 95000,
+    },
+    {
+      label: "MM2 Items Available",
+      icon: <PackageIcon className="text-accent" size={ICON_SIZE} />,
+      value: 10000,
+    },
+    {
+      label: "Live Support",
+      icon: <HeadsetIcon className="text-accent" size={ICON_SIZE} />,
+      value: "24/7",
+    },
+  ];
+
+  return (
+    <div className="absolute -bottom-36 xl:bottom-0 left-0 h-32 w-full flex items-center justify-center">
+      <div className="w-full flex flex-wrap items-center justify-center gap-5 px-8  z-5">
+        {HeroData.map((item) => (
+          <div
+            key={item.label}
+            className={cn(
+              "text-center w-[19.3rem] flex items-center justify-center gap-4 bg-linear-to-b from-white/5  to-accent/5 px-2 py-4 rounded-md backdrop-blur-3xl shadow-black",
+              "before:content-[''] before:absolute before:inset-0 before:bg-linear-to-b before:from-white/5  before:to-[#06080D]/5 before:blur-3xl before:rounded-md before:-z-10",
+              "after:content-[''] after:w-full after:scale-50 after:h-1 after:absolute after:bottom-0 after:translate-y-1 after:bg-accent after:-z-15",
+            )}
+          >
+            {item.icon}
+            <div className="row-span-2">
+              <h3 className="text-white text-2xl md:text-3xl font-bold row-span-1 text-start">
+                {typeof item.value === "number" ? <CountUp to={item.value} /> : item.value}
+              </h3>
+              <p className="text-gray-400 text-sm md:text-base row-span-1">{item.label}</p>
+            </div>
+          </div>
+        ))}
+      </div>
+      <div
+        className={cn(
+          "absolute bottom-0 left-0 rotate-180 w-full h-24 z-0",
+          " bg-[#06080D]",
+          "mask-[url('data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%201440%20100%22%20preserveAspectRatio%3D%22none%22%3E%3Cpath%20d%3D%22M0%2C100%20C480%2C0%20960%2C0%201440%2C100%20L1440%2C0%20L0%2C0%20Z%22%20fill%3D%22black%22%2F%3E%3C%2Fsvg%3E')] ",
+          "mask-size-[100%%_100%%] ",
+          "mask-no-repeat",
+        )}
+      />
+    </div>
+  );
+};
+
 export default async function HomePage() {
   // const t = await getTranslations();
   return (
-    <div className="h-full w-full min-h-dvh pb-16 ">
+    <div className="h-full w-full">
       {/* <div className="absolute inset-0 bg-linear-to-br from-red-900/30 via-pink-900/20 to-transparent blur-3xl" /> */}
-      <BackgroundEffects />
-      <section className="relative min-h-dvh w-full flex items-center justify-center">
-        <div className="container mx-auto px-0 xl:px-40 2xl:px-60">
-          <div className="flex flex-col lg:flex-row items-center justify-between gap-8 xl:px-8">
+      <section className="relative h-[calc(100dvh)] w-full flex items-center justify-center 2xl:-mt-16">
+        <div className="absolute inset-0 overflow-hidden pointer-events-none">
+          <BackgroundEffects />
+        </div>
+        <div className="px-0 xl:px-40 2xl:px-60 w-full h-full lg:h-fit">
+          <div className=" flex flex-col lg:flex-row items-center justify-between gap-0 lg:gap-8 p-16 w-full">
             {/* Left side - Text */}
-            <div className="w-full xl:w-1/2 z-10 h-full">
+            <div className="w-full xl:w-1/2 max-w-lg z-10 h-full self-start lg:self-center">
               <h1 className="text-white text-4xl md:text-5xl font-extrabold leading-[120%]">
                 <span className="text-accent">SAFE & INSTANT</span> MM2 ITEMS TRADING!
               </h1>
@@ -157,7 +226,7 @@ export default async function HomePage() {
                 Get the MM2 items you want with{" "}
                 <span className="text-accent underline">no scams, fast and easy.</span>
               </p>
-              <p className="mt-2 text-gray-500 font-normal mb-10">
+              <p className="mt-2 text-gray-500 font-normal mb-18">
                 Bloxswaps offer the fastest MM2 item trades using secure trading bots. No waiting,
                 no scams - get your dream items today.
               </p>
@@ -171,21 +240,22 @@ export default async function HomePage() {
 
                   // Gradient border (outer layer)
                   "before:absolute before:inset-0 before:rounded-md",
-                  "before:bg-linear-to-r/srgb before:from-[#f88794] before:from-[0.03%]  before:via-[#EA384D] before:via-30%  before:to-[99.97%] before:to-[#D31027] before:shadow-lg",
+                  "before:bg-linear-to-tl/srgb before:to-[#f87f8d] to:from-[0.03%]  before:via-[#D31027] before:via-50%  before:to-[99.97%] before:from-[#D31027] before:shadow-lg",
                   "before:-z-10", // Gradient background (inner layer) - inset creates the border
                   "after:absolute after:inset-px", // 2px = border thickness
-                  "after:rounded-sm",
-                  "after:bg-linear-to-l after:from-[#D31027] via-[#EA384D] after:to-[#EA384D] ",
+                  "after:rounded-md after:bg-white after:inset-shadow-2xs/5",
+                  "after:-bg-linear-[94deg] after:from-[#D31027] via-[#EA384D] after:to-[#EA384D] ",
                   "after:-z-5",
+                  "rounded-md",
 
                   // Content layer
                   "relative z-10",
-                  "px-6 py-2 flex items-center justify-center",
-                  "text-white font-bold cursor-pointer",
+                  "px-5 py-3 flex items-center justify-center",
+                  "text-white font-semibold text-lg cursor-pointer",
                   "hover:before:opacity-75 transition-all",
                 )}
               >
-                <SiRoblox className="mr-2" size={20} />
+                <SiRoblox className="mr-2 -translate-y-0.5" size={21} />
                 Start Trading
               </button>
               <div
@@ -204,7 +274,9 @@ export default async function HomePage() {
             </div>
           </div>
         </div>
+        <HeroStats />
       </section>
+      <section className="h-96 w-full"></section>
     </div>
   );
 }

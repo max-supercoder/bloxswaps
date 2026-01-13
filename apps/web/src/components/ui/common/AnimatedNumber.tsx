@@ -42,7 +42,12 @@ export default function AnimatedNumber({
   formatter,
 }: AnimatedNumberProps) {
   const [displayValue, setDisplayValue] = useState(
-    formatter ? formatter(value) : value.toFixed(decimals),
+    formatter
+      ? formatter(value)
+      : value.toLocaleString("en-US", {
+          minimumFractionDigits: decimals,
+          maximumFractionDigits: decimals,
+        }),
   );
   const motionValue = useMotionValue(value);
   const controls = useAnimationControls();
@@ -113,7 +118,14 @@ export default function AnimatedNumber({
       duration,
       ease,
       onUpdate: (latest) => {
-        setDisplayValue(formatter ? formatter(latest) : latest.toFixed(decimals));
+        setDisplayValue(
+          formatter
+            ? formatter(latest)
+            : latest.toLocaleString("en-US", {
+                minimumFractionDigits: decimals,
+                maximumFractionDigits: decimals,
+              }),
+        );
       },
     });
 
@@ -189,7 +201,12 @@ export default function AnimatedNumber({
             variants={changeIndicatorVariants}
           >
             {changeInfo.direction === "increase" ? "+" : ""}
-            {formatter ? formatter(changeInfo.amount) : changeInfo.amount.toFixed(decimals)}
+            {formatter
+              ? formatter(changeInfo.amount)
+              : changeInfo.amount.toLocaleString("en-US", {
+                  minimumFractionDigits: decimals,
+                  maximumFractionDigits: decimals,
+                })}
           </motion.span>
         )}
       </AnimatePresence>
