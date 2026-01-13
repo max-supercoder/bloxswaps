@@ -110,7 +110,7 @@ const HeroStats = () => {
   ];
 
   return (
-    <div className="h-44  sm:h-fit -translate-y-3/4 sm:translate-y-0 w-full flex items-center justify-center">
+    <div className="h-44 sm:h-fit -translate-y-3/4 w-full flex items-center justify-center">
       <div className="w-full grid grid-cols-1 sm:grid-cols-2 2xl:grid-cols-4 gap-5  z-5">
         {HeroData.map((item) => (
           <div
