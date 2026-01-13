@@ -184,8 +184,8 @@ const HeroStats = () => {
             )}
           >
             {item.icon}
-            <div className="row-span-2">
-              <h3 className="text-white text-2xl md:text-3xl font-bold row-span-1 text-start">
+            <div className="min-w-40 text-start">
+              <h3 className="text-white text-2xl md:text-3xl font-bold w-full">
                 {typeof item.value === "number" ? <CountUp to={item.value} /> : item.value}
               </h3>
               <p className="text-gray-400 text-sm md:text-base row-span-1">{item.label}</p>
