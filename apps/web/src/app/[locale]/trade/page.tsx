@@ -2,6 +2,7 @@ import Client from "@web/src/app/[locale]/trade/client";
 import { getItems, getUserItems } from "@web/src/app/actions";
 import generateSEO from "@web/src/utils/seo";
 import { getTranslations } from "next-intl/server";
+import { Suspense } from "react";
 
 export const generateMetadata = async () => {
   const t = await getTranslations("PAGES.SEO.DEFAULT");
@@ -41,7 +42,11 @@ const Index = async () => {
 
   const items = await resolveSiteItems();
 
-  return <Client items={items} userInventory={userInventory} />;
+  return (
+    <Suspense fallback={<div>Loading trade...</div>}>
+      <Client items={items} userInventory={userInventory} />
+    </Suspense>
+  );
 };
 
 export default Index;
