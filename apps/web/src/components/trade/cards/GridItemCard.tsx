@@ -1,3 +1,4 @@
+"use client";
 import { Button, NumberInput } from "@heroui/react";
 import { MinusIcon, PlusIcon, WarningOctagonIcon } from "@phosphor-icons/react";
 import fallbackImage from "@web/public/images/fallbackItemImage.png";

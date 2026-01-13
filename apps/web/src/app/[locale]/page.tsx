@@ -3,8 +3,8 @@ import { routing } from "@web/src/i18n/routing";
 import generateSEO from "@web/src/utils/seo";
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
-import { MdChevronLeft, MdChevronRight } from "react-icons/md";
 import HeroSection from "./_components/HeroSection";
+import MostTradedSection from "./_components/MostTradedSection";
 
 export const generateMetadata = async ({ params }: PageProps<"/[locale]">): Promise<Metadata> => {
   const t = await getTranslations("PAGES.SEO.DEFAULT");
@@ -70,27 +70,7 @@ export default async function HomePage() {
     <div className="h-full w-full">
       {/* <div className="absolute inset-0 bg-linear-to-br from-red-900/30 via-pink-900/20 to-transparent blur-3xl" /> */}
       <HeroSection />
-      <section className="h-96 w-full px-16 xl:px-56 2xl:px-72 py-16">
-        <div className="h-fit flex items-start justify-between">
-          <h2 className="text-2xl font-semibold max-w-3/4">
-            OUR <span className="text-accent">MOST TRADED MM2</span> ITEMS
-          </h2>
-          <div className="h-10 flex gap-3">
-            <button
-              className="h-full w-10 bg-[#23283A] rounded-md flex items-center justify-center cursor-pointer"
-              type="button"
-            >
-              <MdChevronLeft size={16} />
-            </button>
-            <button
-              className="h-full w-10 bg-[#23283A] rounded-md flex items-center justify-center cursor-pointer"
-              type="button"
-            >
-              <MdChevronRight size={16} />
-            </button>
-          </div>
-        </div>
-      </section>
+      <MostTradedSection />
     </div>
   );
 }
