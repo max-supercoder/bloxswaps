@@ -1,9 +1,9 @@
 "use client";
-import { ScrollShadow } from "@heroui/react";
+import { Button, ScrollShadow } from "@heroui/react";
 import type { InventoryItem } from "@web/src/@types/api.responses";
 import GridItemCard from "@web/src/components/trade/cards/GridItemCard";
-import { motion, useMotionValue, type PanInfo } from "framer-motion";
-import { useEffect, useRef, useState } from "react";
+import { motion, type PanInfo } from "framer-motion";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { MdChevronLeft, MdChevronRight } from "react-icons/md";
 
 const MOST_TRADED_ITEM_DATA = [
@@ -461,26 +461,41 @@ const MOST_TRADED_ITEM_DATA = [
 export default function MostTradedSection() {
   const scrollRef = useRef<HTMLDivElement>(null);
   const [isDragging, setIsDragging] = useState(false);
-  const x = useMotionValue(0);
+  const [isAtStart, setIsAtStart] = useState(true);
+  const [isAtEnd, setIsAtEnd] = useState(false);
+  const dragStartX = useRef(0);
+  const scrollStartLeft = useRef(0);
 
-  // Sync x motion value with scroll
+  const checkScrollPosition = useCallback(() => {
+    if (!scrollRef.current) return;
+
+    const element = scrollRef.current;
+    const maxScroll = element.scrollWidth - element.clientWidth;
+    const currentScroll = element.scrollLeft;
+
+    setIsAtStart(currentScroll <= 0);
+    setIsAtEnd(currentScroll >= maxScroll - 1); // -1 for floating point tolerance
+  }, []);
+
+  // Listen for scroll events and window resize
   useEffect(() => {
     const element = scrollRef.current;
     if (!element) return;
 
-    const handleScroll = () => {
-      if (!isDragging) {
-        x.set(-element.scrollLeft);
-      }
-    };
+    checkScrollPosition();
 
-    element.addEventListener("scroll", handleScroll);
-    return () => element.removeEventListener("scroll", handleScroll);
-  }, [isDragging, x]);
+    element.addEventListener("scroll", checkScrollPosition);
+    window.addEventListener("resize", checkScrollPosition);
+
+    return () => {
+      element.removeEventListener("scroll", checkScrollPosition);
+      window.removeEventListener("resize", checkScrollPosition);
+    };
+  }, [checkScrollPosition]);
 
   const scroll = (direction: "left" | "right") => {
     if (scrollRef.current) {
-      const scrollAmount = 300;
+      const scrollAmount = 220;
       scrollRef.current.scrollBy({
         left: direction === "left" ? -scrollAmount : scrollAmount,
         behavior: "smooth",
@@ -488,19 +503,23 @@ export default function MostTradedSection() {
     }
   };
 
-  const handleDragStart = () => {
+  const handleDragStart = (_: MouseEvent | TouchEvent | PointerEvent, info: PanInfo) => {
     setIsDragging(true);
     if (scrollRef.current) {
-      // Stop any ongoing scroll
       scrollRef.current.style.scrollBehavior = "auto";
-      x.set(-scrollRef.current.scrollLeft);
+      dragStartX.current = info.point.x;
+      scrollStartLeft.current = scrollRef.current.scrollLeft;
     }
   };
 
-  const handleDrag = (_: MouseEvent | TouchEvent | PointerEvent) => {
+  const handleDrag = (_: MouseEvent | TouchEvent | PointerEvent, info: PanInfo) => {
     if (scrollRef.current) {
-      const newScrollLeft = -x.get();
-      scrollRef.current.scrollLeft = newScrollLeft;
+      const element = scrollRef.current;
+      const dragDelta = dragStartX.current - info.point.x;
+      const newScrollLeft = scrollStartLeft.current + dragDelta;
+      const maxScroll = element.scrollWidth - element.clientWidth;
+
+      element.scrollLeft = Math.max(0, Math.min(newScrollLeft, maxScroll));
     }
   };
 
@@ -509,7 +528,6 @@ export default function MostTradedSection() {
 
     if (!scrollRef.current) return;
 
-    // Re-enable smooth scrolling
     scrollRef.current.style.scrollBehavior = "smooth";
 
     // Add momentum based on velocity
@@ -530,20 +548,22 @@ export default function MostTradedSection() {
           OUR <span className="text-accent">MOST TRADED MM2</span> ITEMS
         </h2>
         <div className="h-10 flex gap-3">
-          <button
-            onClick={() => scroll("left")}
+          <Button
+            onPress={() => scroll("left")}
             className="h-full w-10 bg-[#23283A] rounded-md flex items-center justify-center cursor-pointer hover:bg-[#2a3044] transition-colors"
-            type="button"
+            isIconOnly
+            isDisabled={isAtStart}
           >
-            <MdChevronLeft size={16} />
-          </button>
-          <button
-            onClick={() => scroll("right")}
+            <MdChevronLeft size={24} />
+          </Button>
+          <Button
+            onPress={() => scroll("right")}
             className="h-full w-10 bg-[#23283A] rounded-md flex items-center justify-center cursor-pointer hover:bg-[#2a3044] transition-colors"
-            type="button"
+            isIconOnly
+            isDisabled={isAtEnd}
           >
-            <MdChevronRight size={16} />
-          </button>
+            <MdChevronRight size={24} />
+          </Button>
         </div>
       </div>
 
@@ -558,17 +578,17 @@ export default function MostTradedSection() {
           drag="x"
           dragElastic={0}
           dragMomentum={false}
-          dragSnapToOrigin={false}
-          style={{ x }}
+          dragConstraints={{ left: 0, right: 0 }}
+          dragTransition={{ power: 0 }}
           onDragStart={handleDragStart}
           onDrag={handleDrag}
           onDragEnd={handleDragEnd}
-          className={`flex items-center gap-1 py-2 select-none ${
+          className={`flex items-center gap-1 py-2 select-none w-fit overflow-visible ${
             isDragging ? "cursor-grabbing" : "cursor-grab"
           }`}
         >
           {MOST_TRADED_ITEM_DATA.map((item) => (
-            <div key={item.id} className="w-28 h-32 shrink-0">
+            <div key={item.id} className="w-28 h-32 shrink-0 pointer-events-none">
               <GridItemCard isRight quantity={0} item={item as unknown as InventoryItem} />
             </div>
           ))}
