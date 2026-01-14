@@ -254,12 +254,12 @@ importers:
       next:
         specifier: 16.0.10
         version: 16.0.10(@babel/core@7.26.10)(@opentelemetry/api@1.9.0)(react-dom@19.2.3(react@19.2.3))(react@19.2.3)(sass@1.86.0)
-      next-compose-plugins:
-        specifier: ^2.2.1
-        version: 2.2.1
       next-intl:
         specifier: ^4.6.0
         version: 4.6.0(@swc/helpers@0.5.17)(next@16.0.10(@babel/core@7.26.10)(@opentelemetry/api@1.9.0)(react-dom@19.2.3(react@19.2.3))(react@19.2.3)(sass@1.86.0))(react@19.2.3)(typescript@5.8.2)
+      next-recompose-plugins:
+        specifier: ^3.0.1
+        version: 3.0.1(next@16.0.10(@babel/core@7.26.10)(@opentelemetry/api@1.9.0)(react-dom@19.2.3(react@19.2.3))(react@19.2.3)(sass@1.86.0))
       nextjs-google-analytics:
         specifier: ^2.3.7
         version: 2.3.7(next@16.0.10(@babel/core@7.26.10)(@opentelemetry/api@1.9.0)(react-dom@19.2.3(react@19.2.3))(react@19.2.3)(sass@1.86.0))(react@19.2.3)
@@ -4568,6 +4568,9 @@ packages:
     resolution: {integrity: sha512-ZCkIjSYNDyGn0R6ewHDtXgns/Zre/NT6Agvq1/WobF7JXgFff4SeDroKiCO3fNJreU9YG429Sc81o4w5ok/W5g==}
     engines: {node: '>=10.2.0'}
 
+  enhanced-exception@1.0.3:
+    resolution: {integrity: sha512-A44Iwwlu7rHbzZGZDtSltLmqrn+pgiLnG9629v/sju8Cxus1FBTLCsZYJkhOhScI6tcXf5K9HTrW4jPuAQAe0g==}
+
   enhanced-resolve@5.18.1:
     resolution: {integrity: sha512-ZSW3ma5GkcQBIpwZTSRAI8N71Uuwgs93IezB7mf7R60tC8ZbJideoDNKjHn2O9KIlx6rkGTTEk1xUCK2E1Y2Yg==}
     engines: {node: '>=10.13.0'}
@@ -5885,9 +5888,6 @@ packages:
   nerf-dart@1.0.0:
     resolution: {integrity: sha512-EZSPZB70jiVsivaBLYDCyntd5eH8NTSMOn3rB+HxwdmKThGELLdYv8qVIMWvZEFy9w8ZZpW9h9OB32l1rGtj7g==}
 
-  next-compose-plugins@2.2.1:
-    resolution: {integrity: sha512-OjJ+fV15FXO2uQXQagLD4C0abYErBjyjE0I0FHpOEIB8upw0hg1ldFP6cqHTJBH1cZqy96OeR3u1dJ+Ez2D4Bg==}
-
   next-intl-swc-plugin-extractor@4.6.0:
     resolution: {integrity: sha512-H0Qd44LfvVWRidzmtDHicWPANrAsiLIR2jPwCVck3tNuf7H/F6g4JwucmR1TWrd/X6wOJe8pbYHRA9THhjc4vQ==}
 
@@ -5900,6 +5900,11 @@ packages:
     peerDependenciesMeta:
       typescript:
         optional: true
+
+  next-recompose-plugins@3.0.1:
+    resolution: {integrity: sha512-bhA9PaAyWI74anm2z0LTglDU/QTzANK8PDaWEPlT1v2jW/r0BMJ+Nk9pJ1qhIGPKqLeBx+3uBLrkbFdiim2SxA==}
+    peerDependencies:
+      next: '>=14'
 
   next@16.0.10:
     resolution: {integrity: sha512-RtWh5PUgI+vxlV3HdR+IfWA1UUHu0+Ram/JBO4vWB54cVPentCD0e+lxyAYEsDTqGGMg7qpjhKh6dc6aW7W/sA==}
@@ -6736,11 +6741,6 @@ packages:
     engines: {node: '>=10'}
     hasBin: true
 
-  semver@7.7.2:
-    resolution: {integrity: sha512-RF0Fw+rO5AMf9MAyaRXI4AV0Ulj5lMHqVxxdSgiVbixSCXoEmmX/jk0CuJw4+3SqroYO9VoUh+HcuJivvtJemA==}
-    engines: {node: '>=10'}
-    hasBin: true
-
   semver@7.7.3:
     resolution: {integrity: sha512-SdsKMrI9TdgjdweUSR9MweHA4EJ8YxHn8DFaDisvhVlUOe4BF1tLD7GAj0lIqWVl+dPb/rExr0Btby5loQm20Q==}
     engines: {node: '>=10'}
@@ -7064,6 +7064,9 @@ packages:
 
   tailwindcss@4.1.17:
     resolution: {integrity: sha512-j9Ee2YjuQqYT9bbRTfTZht9W/ytp5H+jJpZKiYdP/bpnXARAuELt9ofP0lPnmHjbga7SNQIxdTAXCmtKVYjN+Q==}
+
+  take-n-pipe@1.1.2:
+    resolution: {integrity: sha512-PFkCips2WFAToQ6x+qcOKdOV6/OV28di1axYJzSkSuwWPOFjqflwFficMzNoxJwoKm2AcwmCMEgp+kgjWDVTUw==}
 
   tapable@2.2.1:
     resolution: {integrity: sha512-GNzQvQTOIP6RyTfE2Qxb8ZVlNmw0n88vp1szwWRimP02mnTsx3Wtn5qRdqY9w2XduFNUgvOwhNnQsjwCp+kqaQ==}
@@ -13063,6 +13066,8 @@ snapshots:
       - supports-color
       - utf-8-validate
 
+  enhanced-exception@1.0.3: {}
+
   enhanced-resolve@5.18.1:
     dependencies:
       graceful-fs: 4.2.11
@@ -14427,8 +14432,6 @@ snapshots:
 
   nerf-dart@1.0.0: {}
 
-  next-compose-plugins@2.2.1: {}
-
   next-intl-swc-plugin-extractor@4.6.0: {}
 
   next-intl@4.6.0(@swc/helpers@0.5.17)(next@16.0.10(@babel/core@7.26.10)(@opentelemetry/api@1.9.0)(react-dom@19.2.3(react@19.2.3))(react@19.2.3)(sass@1.86.0))(react@19.2.3)(typescript@5.8.2):
@@ -14446,6 +14449,15 @@ snapshots:
       typescript: 5.8.2
     transitivePeerDependencies:
       - '@swc/helpers'
+
+  next-recompose-plugins@3.0.1(next@16.0.10(@babel/core@7.26.10)(@opentelemetry/api@1.9.0)(react-dom@19.2.3(react@19.2.3))(react@19.2.3)(sass@1.86.0)):
+    dependencies:
+      deepmerge: 4.3.1
+      enhanced-exception: 1.0.3
+      is-promise: 4.0.0
+      next: 16.0.10(@babel/core@7.26.10)(@opentelemetry/api@1.9.0)(react-dom@19.2.3(react@19.2.3))(react@19.2.3)(sass@1.86.0)
+      semver: 7.7.3
+      take-n-pipe: 1.1.2
 
   next@16.0.10(@babel/core@7.26.10)(@opentelemetry/api@1.9.0)(react-dom@19.2.3(react@19.2.3))(react@19.2.3)(sass@1.86.0):
     dependencies:
@@ -14554,13 +14566,13 @@ snapshots:
     dependencies:
       hosted-git-info: 4.1.0
       is-core-module: 2.16.1
-      semver: 7.7.2
+      semver: 7.7.3
       validate-npm-package-license: 3.0.4
 
   normalize-package-data@6.0.2:
     dependencies:
       hosted-git-info: 7.0.2
-      semver: 7.7.1
+      semver: 7.7.3
       validate-npm-package-license: 3.0.4
 
   normalize-path@2.1.1:
@@ -15255,10 +15267,7 @@ snapshots:
 
   semver@7.7.1: {}
 
-  semver@7.7.2: {}
-
-  semver@7.7.3:
-    optional: true
+  semver@7.7.3: {}
 
   send@0.19.0:
     dependencies:
@@ -15657,6 +15666,8 @@ snapshots:
       tailwind-merge: 3.3.1
 
   tailwindcss@4.1.17: {}
+
+  take-n-pipe@1.1.2: {}
 
   tapable@2.2.1: {}
 
