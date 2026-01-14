@@ -555,7 +555,7 @@ export default function MostTradedSection() {
   };
 
   return (
-    <section className="h-96 w-full px-16 xl:px-56 2xl:px-72 py-16 relative">
+    <section className="h-fit w-full px-9 sm:px-16 sm:py-16 xl:px-56 2xl:px-72 relative">
       {/* Header and controls */}
       <div className="h-fit flex items-start justify-between">
         <h2 className="text-2xl font-semibold max-w-3/4">

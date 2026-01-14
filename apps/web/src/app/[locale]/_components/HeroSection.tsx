@@ -103,7 +103,7 @@ const HeroStats = () => {
   ];
 
   return (
-    <div className="h-44 sm:h-fit -translate-y-3/4 w-full flex items-center justify-center">
+    <div className="h-44 -translate-y-3/4 lg:translate-y-0 w-full flex items-center justify-center">
       <div className="w-full grid grid-cols-1 sm:grid-cols-2 2xl:grid-cols-4 gap-5  z-5">
         {HeroData.map((item) => (
           <div
@@ -130,12 +130,12 @@ const HeroStats = () => {
 
 export default function HeroSection() {
   return (
-    <section className="relative h-full w-full flex flex-col items-center justify-center 2xl:-mt-16 px-16 xl:px-56 2xl:px-72 py-16 overflow-hidden">
+    <section className="relative min-h-dvh h-full w-full flex flex-col gap-24 items-center justify-center -mt-16 px-8 sm:px-16 pb-8 xl:px-56 2xl:px-72 pt-32 lg:pb-1 overflow-hidden">
       <div className="absolute inset-0 overflow-hidden pointer-events-none">
         <BackgroundEffects />
       </div>
-      <div className=" w-full h-full lg:h-fit">
-        <div className=" flex flex-col lg:flex-row items-center justify-between gap-0 lg:gap-8 w-full">
+      <div className="w-full h-full lg:h-fit">
+        <div className="flex flex-col lg:flex-row items-center justify-between gap-0 lg:gap-8 w-full">
           {/* Left side - Text */}
           <div className="w-full xl:w-1/2 max-w-lg z-10 h-full self-start lg:self-center">
             <h1 className="text-white text-4xl md:text-5xl font-extrabold leading-[120%]">
@@ -181,7 +181,7 @@ export default function HeroSection() {
           </div>
 
           {/* Right side - Weapons */}
-          <div className="flex items-center justify-center w-full xl:w-1/2 overflow-visible">
+          <div className="flex items-center justify-center w-full max-h-[420px] xl:w-1/2 overflow-visible">
             <Weapons />
           </div>
         </div>
