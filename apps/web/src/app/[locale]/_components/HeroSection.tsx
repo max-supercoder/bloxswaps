@@ -65,14 +65,7 @@ const Weapons = () => {
         alt="weapons"
         className="object-contain scale-200 saturate-0 opacity-5 -translate-y-1/5 translate-x-1/5"
       />
-      <div
-        className="w-full h-full opacity-20"
-        style={{
-          background:
-            "radial-gradient(66.49% 66.49% at 26.94% 19.89%, rgba(234, 56, 77, 0) 0%, #EA384D 43.5%)",
-          filter: "blur(125.705px)",
-        }}
-      />
+      <RadialGlow className="w-full h-full opacity-20" />
       <Image
         fill
         src={WeaponsImage}
@@ -116,13 +109,13 @@ const HeroStats = () => {
           <div
             key={item.label}
             className={cn(
-              "text-center w-full flex items-center justify-center gap-4 bg-linear-to-b from-white/5  to-accent/5 px-2 py-4 rounded-md backdrop-blur-3xl shadow-black",
-              "before:content-[''] before:absolute before:inset-0 before:bg-linear-to-b before:from-white/5  before:to-[#06080D]/5 before:blur-3xl before:rounded-md before:-z-10",
+              "text-center w-full grid grid-cols-3 bg-linear-to-b from-white/5  to-accent/5 px-8 py-4 rounded-md relative backdrop-blur-md will-change-contents shadow-black",
+              "before:content-[''] before:absolute before:inset-0 before:bg-linear-to-b before:from-white/5  before:to-[#06080D]/5 before:rounded-md before:-z-10",
               "after:content-[''] after:w-full after:scale-50 after:h-1 after:absolute after:bottom-0 after:translate-y-1 after:bg-accent after:-z-15",
             )}
           >
             {item.icon}
-            <div className="xl:min-w-40 text-start">
+            <div className="xl:min-w-40 text-start col-span-2">
               <h3 className="text-white text-2xl xl:text-3xl font-bold w-full">
                 {typeof item.value === "number" ? <CountUp to={item.value} /> : item.value}
               </h3>
