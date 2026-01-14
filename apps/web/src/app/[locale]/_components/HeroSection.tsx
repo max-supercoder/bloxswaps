@@ -201,7 +201,7 @@ export default function HeroSection() {
         </div>
       </div>
       <HeroStats />
-      <div
+      {/* <div
         className={cn(
           "absolute bottom-0 left-0 rotate-180 w-full h-24 z-0",
           " bg-[#06080D]",
@@ -209,7 +209,7 @@ export default function HeroSection() {
           "mask-size-[100%%_100%%] ",
           "mask-no-repeat",
         )}
-      />
+      /> */}
     </section>
   );
 }
