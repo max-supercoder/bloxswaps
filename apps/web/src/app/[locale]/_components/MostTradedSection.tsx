@@ -2,6 +2,7 @@
 import { Button, ScrollShadow } from "@heroui/react";
 import type { InventoryItem } from "@web/src/@types/api.responses";
 import GridItemCard from "@web/src/components/trade/cards/GridItemCard";
+import { useIsMobile } from "@web/src/hooks/util/useDeviceType";
 import { motion, type PanInfo } from "framer-motion";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { MdChevronLeft, MdChevronRight } from "react-icons/md";
@@ -463,6 +464,7 @@ export default function MostTradedSection() {
   const [isDragging, setIsDragging] = useState(false);
   const [isAtStart, setIsAtStart] = useState(true);
   const [isAtEnd, setIsAtEnd] = useState(false);
+  const isMobile = useIsMobile();
   const dragStartX = useRef(0);
   const scrollStartLeft = useRef(0);
 
@@ -544,6 +546,14 @@ export default function MostTradedSection() {
     });
   };
 
+  const mapMostTradedItems = () => {
+    return MOST_TRADED_ITEM_DATA.map((item) => (
+      <div key={item.id} className="w-28 h-32 shrink-0 pointer-events-none">
+        <GridItemCard isRight quantity={0} item={item as unknown as InventoryItem} />
+      </div>
+    ));
+  };
+
   return (
     <section className="h-96 w-full px-16 xl:px-56 2xl:px-72 py-16 relative">
       {/* Header and controls */}
@@ -577,31 +587,30 @@ export default function MostTradedSection() {
       {/* Items carousel */}
       <ScrollShadow
         ref={scrollRef}
-        //hideScrollBar
         size={10}
-        className="max-w-full max-h-36 mt-6 lg:scrollbar-hide"
+        className="max-w-full max-h-36 mt-6 lg:scrollbar-hide overflow-x-auto"
         orientation="horizontal"
       >
-        <motion.div
-          drag="x"
-          dragDirectionLock
-          dragElastic={0}
-          dragMomentum={true}
-          dragConstraints={{ left: 0, right: 0 }}
-          dragTransition={{ power: 1 }}
-          onDragStart={handleDragStart}
-          onDrag={handleDrag}
-          onDragEnd={handleDragEnd}
-          className={`flex items-center gap-1 py-2 select-none w-fit overflow-visible ${
-            isDragging ? "cursor-grabbing" : "cursor-grab"
-          }`}
-        >
-          {MOST_TRADED_ITEM_DATA.map((item) => (
-            <div key={item.id} className="w-28 h-32 shrink-0 pointer-events-none">
-              <GridItemCard isRight quantity={0} item={item as unknown as InventoryItem} />
-            </div>
-          ))}
-        </motion.div>
+        {isMobile ? (
+          <div className="flex items-center gap-1 py-2 w-fit">{mapMostTradedItems()}</div>
+        ) : (
+          <motion.div
+            drag="x"
+            dragDirectionLock
+            dragElastic={0}
+            dragMomentum={true}
+            dragConstraints={{ left: 0, right: 0 }}
+            dragTransition={{ power: 1 }}
+            onDragStart={handleDragStart}
+            onDrag={handleDrag}
+            onDragEnd={handleDragEnd}
+            className={`flex items-center gap-1 py-2 select-none w-fit overflow-visible ${
+              isDragging ? "cursor-grabbing" : "cursor-grab"
+            }`}
+          >
+            {mapMostTradedItems()}
+          </motion.div>
+        )}
       </ScrollShadow>
     </section>
   );
