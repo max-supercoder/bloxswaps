@@ -4,6 +4,7 @@ import generateSEO from "@web/src/utils/seo";
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 import HeroSection from "./_components/HeroSection";
+import HowItWorksSection from "./_components/HowItWorksSection";
 import MostTradedSection from "./_components/MostTradedSection";
 
 export const generateMetadata = async ({ params }: PageProps<"/[locale]">): Promise<Metadata> => {
@@ -71,6 +72,7 @@ export default async function HomePage() {
       {/* <div className="absolute inset-0 bg-linear-to-br from-red-900/30 via-pink-900/20 to-transparent blur-3xl" /> */}
       <HeroSection />
       <MostTradedSection />
+      <HowItWorksSection />
     </div>
   );
 }
