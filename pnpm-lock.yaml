@@ -236,6 +236,9 @@ importers:
       contentful:
         specifier: ^10.12.2
         version: 10.15.2
+      countup.js:
+        specifier: ^2.9.0
+        version: 2.9.0
       crisp-sdk-web:
         specifier: ^1.0.25
         version: 1.0.25
@@ -4306,6 +4309,9 @@ packages:
     peerDependenciesMeta:
       typescript:
         optional: true
+
+  countup.js@2.9.0:
+    resolution: {integrity: sha512-llqrvyXztRFPp6+i8jx25phHWcVWhrHO4Nlt0uAOSKHB8778zzQswa4MU3qKBvkXfJKftRYFJuVHez67lyKdHg==}
 
   create-require@1.1.1:
     resolution: {integrity: sha512-dcKFX3jn0MpIaXjisoRvexIJVEKzaq7z2rZKxf+MSr9TkdmHmsU4m2lcLojrj/FHl8mk5VxMmYA+ftRkP/3oKQ==}
@@ -12835,6 +12841,8 @@ snapshots:
       parse-json: 5.2.0
     optionalDependencies:
       typescript: 5.8.2
+
+  countup.js@2.9.0: {}
 
   create-require@1.1.1: {}
 
