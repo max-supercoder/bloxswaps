@@ -67,7 +67,7 @@ export const generateMetadata = async ({ params }: PageProps<"/[locale]">): Prom
 export default async function HomePage() {
   // const t = await getTranslations();
   return (
-    <div className="h-full w-full">
+    <div className="h-full w-full flex flex-col items-center justify-center gap-16">
       {/* <div className="absolute inset-0 bg-linear-to-br from-red-900/30 via-pink-900/20 to-transparent blur-3xl" /> */}
       <HeroSection />
       <MostTradedSection />

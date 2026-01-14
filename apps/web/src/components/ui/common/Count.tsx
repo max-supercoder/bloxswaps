@@ -10,5 +10,7 @@ export default function CountUp({ to }: { to: number }) {
     setCount(to);
   }, [to]);
 
-  return <AnimatedNumber value={count} decimals={0} prefix="" suffix="+" duration={1} />;
+  return (
+    <AnimatedNumber scaleUpOnChange value={count} decimals={0} prefix="" suffix="+" duration={1} />
+  );
 }

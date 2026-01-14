@@ -503,7 +503,8 @@ export default function MostTradedSection() {
     }
   };
 
-  const handleDragStart = (_: MouseEvent | TouchEvent | PointerEvent, info: PanInfo) => {
+  const handleDragStart = (e: MouseEvent | TouchEvent | PointerEvent, info: PanInfo) => {
+    e.preventDefault();
     setIsDragging(true);
     if (scrollRef.current) {
       scrollRef.current.style.scrollBehavior = "auto";
@@ -512,10 +513,12 @@ export default function MostTradedSection() {
     }
   };
 
-  const handleDrag = (_: MouseEvent | TouchEvent | PointerEvent, info: PanInfo) => {
+  const handleDrag = (e: MouseEvent | TouchEvent | PointerEvent, info: PanInfo) => {
+    e.preventDefault();
     if (scrollRef.current) {
       const element = scrollRef.current;
       const dragDelta = dragStartX.current - info.point.x;
+      console.log(dragDelta);
       const newScrollLeft = scrollStartLeft.current + dragDelta;
       const maxScroll = element.scrollWidth - element.clientWidth;
 
@@ -523,7 +526,8 @@ export default function MostTradedSection() {
     }
   };
 
-  const handleDragEnd = (_: MouseEvent | TouchEvent | PointerEvent, info: PanInfo) => {
+  const handleDragEnd = (e: MouseEvent | TouchEvent | PointerEvent, info: PanInfo) => {
+    e.preventDefault();
     setIsDragging(false);
 
     if (!scrollRef.current) return;
@@ -541,7 +545,7 @@ export default function MostTradedSection() {
   };
 
   return (
-    <section className="h-96 w-full px-16 xl:px-56 2xl:px-72 py-16">
+    <section className="h-96 w-full px-16 xl:px-56 2xl:px-72 py-16 relative">
       {/* Header and controls */}
       <div className="h-fit flex items-start justify-between">
         <h2 className="text-2xl font-semibold max-w-3/4">
@@ -567,19 +571,24 @@ export default function MostTradedSection() {
         </div>
       </div>
 
+      <div className="absolute h-120 w-120 -left-1/2 top-0 z-10 md:left-0 md:top-0 dotted-pattern-circular-grid-bg opacity-5 before:opacity-50 pointer-events-none"></div>
+      <div className="h-20 w-20 bg-[#EA384D]/50 blur-[280px] absolute rounded-full z-0 pointer-events-none"></div>
+      {/* <RadialGlow className="-left-1/4 -top-1/4 z-0" /> */}
       {/* Items carousel */}
       <ScrollShadow
         ref={scrollRef}
-        hideScrollBar
-        className="max-w-full max-h-36 mt-6"
+        //hideScrollBar
+        size={10}
+        className="max-w-full max-h-36 mt-6 lg:scrollbar-hide"
         orientation="horizontal"
       >
         <motion.div
           drag="x"
+          dragDirectionLock
           dragElastic={0}
-          dragMomentum={false}
+          dragMomentum={true}
           dragConstraints={{ left: 0, right: 0 }}
-          dragTransition={{ power: 0 }}
+          dragTransition={{ power: 1 }}
           onDragStart={handleDragStart}
           onDrag={handleDrag}
           onDragEnd={handleDragEnd}

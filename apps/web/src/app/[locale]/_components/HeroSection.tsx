@@ -9,11 +9,12 @@ import WeaponsImage from "@web/public/images/homepage/Weapons.png";
 import CountUp from "@web/src/components/ui/common/Count";
 import Image from "next/image";
 import { SiRoblox } from "react-icons/si";
+import RadialGlow from "./common/RadialGlow";
 
 const BackgroundEffects = () => {
   return (
     <>
-      <div className="absolute overflow-x-visible min-h-dvh top-0 right-0 w-1/2 pointer-events-none">
+      <div className="absolute overflow-x-visible min-h-dvh top-0 right-0 w-1/2 pointer-events-none z-0 select-none mix-blend-color">
         <div className="absolute bottom-0 left-0 w-full h-full pointer-events-none">
           <div className="absolute md:-bottom-[30%] md:-left-[30%] -left-3/4 w-[200%] h-[200%] md:w-[150%] md:h-[150%] mix-blend-color">
             <svg
@@ -57,7 +58,7 @@ const BackgroundEffects = () => {
 
 const Weapons = () => {
   return (
-    <div className="dotted-pattern-circular-grid-bg relative h-140 xl:h-200 max-w-md md:max-w-full md:w-1/2 flex-1 overflow-visible">
+    <div className="dotted-pattern-circular-grid-bg before:opacity-30 before:w-3/4 before:translate-1/4 after:bg-accent after:h-full after:w-full after:content-[''] before:h-3/4 relative h-140 xl:h-200 max-w-md md:max-w-full md:w-1/2 flex-1 overflow-visible">
       <Image
         fill
         src={WeaponsImage}
@@ -78,7 +79,6 @@ const Weapons = () => {
         alt="weapons"
         className="object-contain scale-150 top-0 h-200"
       />
-      <div className="absolute w-[401px] h-[401px] left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 -ml-[68.5px] mt-2"></div>
     </div>
   );
 };
@@ -137,7 +137,7 @@ const HeroStats = () => {
 
 export default function HeroSection() {
   return (
-    <section className="relative h-full w-full flex flex-col items-center justify-center 2xl:-mt-16 px-16 xl:px-56 2xl:px-72 py-16">
+    <section className="relative h-full w-full flex flex-col items-center justify-center 2xl:-mt-16 px-16 xl:px-56 2xl:px-72 py-16 overflow-hidden">
       <div className="absolute inset-0 overflow-hidden pointer-events-none">
         <BackgroundEffects />
       </div>
@@ -184,14 +184,7 @@ export default function HeroSection() {
               <SiRoblox className="mr-2 -translate-y-0.5" size={21} />
               Start Trading
             </button>
-            <div
-              className="w-40 h-40 opacity-20 absolute"
-              style={{
-                background:
-                  "radial-gradient(66.49% 66.49% at 26.94% 19.89%, rgba(234, 56, 77, 0) 0%, #EA384D 43.5%)",
-                filter: "blur(125.705px)",
-              }}
-            />
+            <RadialGlow />
           </div>
 
           {/* Right side - Weapons */}
