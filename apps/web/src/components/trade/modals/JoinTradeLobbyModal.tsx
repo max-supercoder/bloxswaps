@@ -663,12 +663,12 @@ const JoinTradeLobbyModal = function JoinTradeLobbyModal({
         <div className="flex-1 w-full overflow-y-scroll max-h-[calc(100dvh-20rem)]">
           <ChooseLobby onClose={handleClose} />
         </div>
-        <div className="w-full flex justify-end">
+        {/* <div className="w-full flex justify-end">
           <CancelTradePopOver
             isCancelTradeLoading={isCancelTradeLoading}
             onCancelTrade={handleCancelTrade}
           />
-        </div>
+        </div> */}
       </div>
     </ModalContainer>
   );
