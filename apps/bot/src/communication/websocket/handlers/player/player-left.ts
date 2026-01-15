@@ -1,5 +1,5 @@
 import { robloxBlockQueueService } from "../../../../services/roblox-block-queue.service.js";
-import { PlayerLeftMessage } from "../../schemas/index.js";
+import type { PlayerLeftMessage } from "../../schemas/index.js";
 import { BaseEventHandler } from "../base-handler.js";
 
 /**
@@ -36,8 +36,6 @@ export class PlayerLeftHandler extends BaseEventHandler<PlayerLeftMessage> {
         // Cancel the trade since the user left
         this.gameSessionManager.sendBotAction(botId, "cancel_trade");
 
-        // Clear the trade state
-        this.gameSessionManager.clearBotTrade(botId);
         this.log("info", `Trade cancelled due to player leaving`, {
           tradeId: tradeState.tradeId,
           botId,
