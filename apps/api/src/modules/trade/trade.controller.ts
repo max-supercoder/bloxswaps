@@ -3,13 +3,12 @@ import { CreateTradeDto, TradeResponseDto } from '@bloxswaps/dto';
 import {
   Body,
   Controller,
-  Delete,
   Get,
   Param,
   Post,
   SerializeOptions,
   Session,
-  ValidationPipe,
+  ValidationPipe
 } from '@nestjs/common';
 import { TradeService } from './trade.service';
 
@@ -26,10 +25,10 @@ export class TradeController {
     return await this.tradeService.createTrade(args, session.user.id, session.user.roles);
   }
 
-  @Delete()
-  async cancelOngoingTrades(@Session() session: AuthenticatedSession) {
-    return await this.tradeService.cancelOngoingTrades(session.user.id);
-  }
+  // @Delete()
+  // async cancelOngoingTrades(@Session() session: AuthenticatedSession) {
+  //   return await this.tradeService.cancelOngoingTrades(session.user.id);
+  // }
 
   @Get('active')
   @SerializeOptions({ type: TradeResponseDto })
