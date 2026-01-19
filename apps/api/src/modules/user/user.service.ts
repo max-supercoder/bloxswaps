@@ -16,7 +16,10 @@ export class UserService {
     'x-country': 'ca',
   };
 
-  constructor(private prisma: PrismaService, private configService: ConfigService) {}
+  constructor(
+    private prisma: PrismaService,
+    private configService: ConfigService
+  ) {}
   async getRobloxUserByUsername(username: string): Promise<RobloxApi.GetUserResponse> {
     // Have to do double calls because the first endpoint does not return all user details (description, created,  etc.)
     const partialUser = await this.getPartialRobloxUserByUsername(username);
@@ -136,10 +139,7 @@ export class UserService {
   }
 
   private checkForUserFetchError(response: Response) {
-    if (!response.ok) {
-      const body = response.json().then((b) => console.log(b));
-      console.log(response.url);
+    if (!response.ok)
       throw new InternalServerErrorException('Could not get user details from Roblox');
-    }
   }
 }
