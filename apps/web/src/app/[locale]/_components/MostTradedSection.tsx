@@ -6,6 +6,7 @@ import { useIsMobile } from "@web/src/hooks/util/useDeviceType";
 import { motion, type PanInfo } from "framer-motion";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { MdChevronLeft, MdChevronRight } from "react-icons/md";
+import RadialGlow from "./common/RadialGlow";
 
 const MOST_TRADED_ITEM_DATA = [
   {
@@ -582,8 +583,7 @@ export default function MostTradedSection() {
       </div>
 
       <div className="absolute h-120 w-120 -left-1/2 top-0 z-10 md:left-0 md:top-0 dotted-pattern-circular-grid-bg opacity-5 before:opacity-50 pointer-events-none"></div>
-      <div className="h-20 w-20 bg-[#EA384D]/50 blur-[280px] absolute rounded-full z-0 pointer-events-none"></div>
-      {/* <RadialGlow className="-left-1/4 -top-1/4 z-0" /> */}
+      <RadialGlow className="left-0" />
       {/* Items carousel */}
       <ScrollShadow
         ref={scrollRef}
@@ -612,6 +612,7 @@ export default function MostTradedSection() {
           </motion.div>
         )}
       </ScrollShadow>
+      <RadialGlow className="bottom-4 -right-4 w-20 h-20" />
     </section>
   );
 }

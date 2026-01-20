@@ -1,7 +1,9 @@
 "use client";
-import { Progress } from "@heroui/react";
+import { cn, Progress } from "@heroui/react";
 import { YouTubeEmbed } from "@next/third-parties/google";
-import { memo, useEffect, useState } from "react";
+import { ArrowsLeftRightIcon, CursorClickIcon, UserIcon } from "@phosphor-icons/react";
+import { type CSSProperties, memo, type SVGProps, useEffect, useState } from "react";
+import RadialGlow from "./common/RadialGlow";
 
 type YouTubePlayer = {
   playVideo: () => void;
@@ -15,6 +17,29 @@ type YouTubePlayer = {
 interface YouTubePlayerElement extends Element {
   getYTPlayer: () => Promise<YouTubePlayer>;
 }
+
+const Triangle = (props: {
+  height: SVGProps<SVGSVGElement>["height"];
+  width: SVGProps<SVGSVGElement>["width"];
+  className: HTMLElement["className"];
+  style: CSSProperties;
+}) => (
+  <svg
+    width={props.width}
+    height={props.height}
+    viewBox="0 0 17 23"
+    fill="none"
+    xmlns="http://www.w3.org/2000/svg"
+    style={props.style}
+  >
+    <title>Triangle progress</title>
+    <path
+      d="M14.0557 7.02787C17.741 8.87049 17.741 14.1295 14.0557 15.9721L9.01987e-07 23L1.90735e-06 -1.00536e-06L14.0557 7.02787Z"
+      fill="currentColor"
+      className={props.className}
+    />
+  </svg>
+);
 
 const Header = () => (
   <div className="w-full h-16 md:h-9 relative">
@@ -49,7 +74,7 @@ const videoParams = Object.entries(youtubeEmbedParamsMap)
 
 const VideoPlayer = memo(() => {
   return (
-    <div className="bg-[#131522] flex justify-center items-center relative h-[452px] w-3xl p-2 rounded-xl">
+    <div className="bg-[#131522] flex justify-center items-center relative aspect-video w-md sm:w-xl md:w-3xl p-2 rounded-xl shrink-0">
       <YouTubeEmbed
         style="position: absolute; inset: 0rem; margin: 1rem; max-width: 100%;"
         videoid="mA2AcTbuTzI"
@@ -59,6 +84,123 @@ const VideoPlayer = memo(() => {
     </div>
   );
 });
+
+const PROGRESS_CHECKPOINTS = [10, 45, 75];
+
+const HowItWorksStepsCheckpoints = (props: { progress: number }) => {
+  return (
+    <div className="flex flex-col w-4 h-full -translate-x-0.5 justify-start relative">
+      {PROGRESS_CHECKPOINTS.map((percentage) => {
+        const triangleDimensions = {
+          height: 23,
+          width: 17,
+        };
+        const isActive = props.progress >= percentage;
+        const topPosition = `calc(${percentage}% - ${triangleDimensions.height / 2}px)`;
+        return (
+          <Triangle
+            key={`${percentage}-triangle-checkpoint`}
+            height={triangleDimensions.height}
+            width={triangleDimensions.width}
+            style={{
+              position: "absolute",
+              top: topPosition,
+              translate: "0 -60%",
+            }}
+            className={cn(
+              isActive ? "text-accent" : "text-[#1F222A]",
+              "transition-colors delay-75",
+            )}
+          />
+        );
+      })}
+    </div>
+  );
+};
+
+const HowItWorksStepsProgressBar = (props: { progress: number }) => (
+  <div className="h-full w-2 relative">
+    <Progress
+      classNames={{
+        base: "w-[650px] h-2 absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 rotate-90 origin-center",
+        track: "drop-shadow-md border border-default bg-default-100 bg-[#8A95AC2E]",
+        indicator: "bg-accent transition-all duration-[10ms] ease-linear",
+        label: "hidden",
+        value: "hidden",
+      }}
+      aria-label="Video progress"
+      value={props.progress}
+    />
+  </div>
+);
+
+const HowItWorksStepsParagraphs = () => {
+  const ICON_SIZE = 34;
+  const paragraphs = [
+    {
+      icon: <UserIcon className="text-accent" size={ICON_SIZE} weight="fill" />,
+      heading: "Connect Your Account",
+      description:
+        "Sign in with your Roblox username to get started. It is 100% safe (we never ask for your password!) and scan your inventory instantly.",
+    },
+    {
+      icon: <CursorClickIcon className="text-accent" size={ICON_SIZE} weight="fill" />,
+      heading: "Choose Your Trade",
+      description:
+        "Select the old items you want to trade away, and then pick your new dream items you want to receive from our huge shop.",
+    },
+    {
+      icon: <ArrowsLeftRightIcon className="text-accent" size={ICON_SIZE} weight="fill" />,
+      heading: "Instantly Swap",
+      description:
+        "Click confirm and add our bot as a friend on Roblox or join the game server directly and the bot will trade your new items to you instantly!",
+    },
+  ];
+
+  return (
+    <div className="w-full h-[650px] py-4 flex flex-col relative">
+      {PROGRESS_CHECKPOINTS.map((percentage, progressIndex) => {
+        const paragraph = paragraphs[progressIndex];
+
+        if (!paragraph) return null;
+
+        const { description, heading, icon } = paragraph;
+
+        // Match the triangle positioning: percentage position minus half the icon height, with the same -60% translate offset
+        const topPosition = `calc(${percentage}% - ${ICON_SIZE}px)`;
+
+        return (
+          <div
+            key={`${percentage}-paragraph`}
+            className="flex flex-col text-center items-center justify-center 2xl:items-start 2xl:text-start 2xl:justify-start absolute gap-2 w-full"
+            style={{
+              top: topPosition,
+            }}
+          >
+            {icon}
+            <h3 className="font-semibold text-xl uppercase">
+              {heading.split(" ").map((word, index, wordsArray) =>
+                progressIndex !== PROGRESS_CHECKPOINTS.length - 1 ? (
+                  <span key={`highlited-${word}`} className={`${index === 0 && "text-accent"} `}>
+                    {word}{" "}
+                  </span>
+                ) : (
+                  <span
+                    key={`highlited-${word}`}
+                    className={`${index === wordsArray.length - 1 && "text-accent"}`}
+                  >
+                    {word}{" "}
+                  </span>
+                ),
+              )}
+            </h3>
+            <p className="whitespace-normal text-md text-gray-500"> {description}</p>
+          </div>
+        );
+      })}
+    </div>
+  );
+};
 
 const Body = () => {
   const [videoProgress, setVideoProgress] = useState(0);
@@ -83,23 +225,16 @@ const Body = () => {
   }, []);
 
   return (
-    <div className="w-full h-full flex gap-6">
-      <div className="flex justify-center items-center h-[500px]">
-        <div className="h-full w-4 relative">
-          <Progress
-            classNames={{
-              base: "w-[500px] h-4 absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 rotate-90 origin-center",
-              track: "drop-shadow-md border border-default bg-default-100",
-              indicator: "bg-accent transition-all duration-[10ms] ease-linear",
-              label: "hidden",
-              value: "hidden",
-            }}
-            aria-label="Video progress"
-            value={videoProgress}
-          />
-        </div>
+    <div className="w-full h-full flex flex-col items-center 2xl:flex-row gap-6">
+      <RadialGlow className="top-1/2 right-0" />
+      <div className="hidden 2xl:flex justify-center items-center h-[650px]">
+        <HowItWorksStepsProgressBar progress={videoProgress} />
+        <HowItWorksStepsCheckpoints progress={videoProgress} />
       </div>
+      <HowItWorksStepsParagraphs />
+
       <VideoPlayer />
+      <div className="absolute h-120 w-120 right-0 bottom-0 z-10 dotted-pattern-circular-grid-bg opacity-5 before:opacity-50 pointer-events-none"></div>
     </div>
   );
 };
