@@ -80,7 +80,14 @@ export default async function Layout({ children, params }: LayoutProps<"/[locale
   try {
     return (
       <html
-        className={cn(rubik.variable, "font-sans", "subpixel-antialiased", "dark", "scroll-smooth")}
+        className={cn(
+          rubik.variable,
+          "font-sans",
+          "subpixel-antialiased",
+          "dark",
+          "scroll-smooth",
+          "overflow-x-hidden",
+        )}
         dir="ltr"
         lang={locale}
       >
