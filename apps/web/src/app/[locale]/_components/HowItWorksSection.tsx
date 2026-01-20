@@ -74,7 +74,7 @@ const videoParams = Object.entries(youtubeEmbedParamsMap)
 
 const VideoPlayer = memo(() => {
   return (
-    <div className="bg-[#131522] flex justify-center items-center relative aspect-video w-md sm:w-xl md:w-3xl p-2 rounded-xl shrink-0">
+    <div className="bg-[#131522] flex justify-center items-center relative aspect-video w-xs sm:w-xl md:w-3xl p-2 rounded-xl shrink-0 z-10">
       <YouTubeEmbed
         style="position: absolute; inset: 0rem; margin: 1rem; max-width: 100%;"
         videoid="mA2AcTbuTzI"
@@ -225,23 +225,23 @@ const Body = () => {
   }, []);
 
   return (
-    <div className="w-full h-full flex flex-col items-center 2xl:flex-row gap-6">
+    <div className="w-full h-full flex flex-col items-center 2xl:items-start 2xl:flex-row gap-6">
       <RadialGlow className="top-1/2 right-0" />
-      <div className="hidden 2xl:flex justify-center items-center h-[650px]">
+      <div className="hidden 2xl:flex justify-start h-[650px]">
         <HowItWorksStepsProgressBar progress={videoProgress} />
         <HowItWorksStepsCheckpoints progress={videoProgress} />
       </div>
       <HowItWorksStepsParagraphs />
 
       <VideoPlayer />
-      <div className="absolute h-120 w-120 right-0 bottom-0 z-10 dotted-pattern-circular-grid-bg opacity-5 before:opacity-50 pointer-events-none"></div>
+      <div className="absolute h-120 w-120 right-0 bottom-0 z-0 dotted-pattern-circular-grid-bg opacity-5 before:opacity-50 pointer-events-none" />
     </div>
   );
 };
 
 export default function HowItWorksSection() {
   return (
-    <section className="h-fit w-full px-9 sm:px-16 pb-16 xl:px-56 2xl:px-72 relative flex flex-col gap-9">
+    <section className="h-fit w-full px-9 sm:px-16 pb-16 xl:px-56 2xl:px-72 relative flex flex-col gap-9 overflow-hidden">
       <Header />
       <Body />
     </section>
