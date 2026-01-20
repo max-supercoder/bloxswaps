@@ -18,6 +18,9 @@
     "gql:watch": "graphql-codegen --config ./src/lib/contentful/graphql-codegen.ts --watch",
     "sync:messages": "node ./scripts/mergeMessages.js"
   },
+  "engines": {
+    "node": ">=22.18.0"
+  },
   "dependencies": {
     "@bloxswaps/dto": "workspace:^",
     "@contentful/rich-text-react-renderer": "^15.20.0",
