@@ -1,7 +1,7 @@
 import { botManager } from "../../../../bot-management/index.js";
 import { BLOCK_WARN_MESSAGE } from "../../../../constants/bot.constants.js";
 import { robloxBlockQueueService } from "../../../../services/roblox-block-queue.service.js";
-import { PlayerJoinedMessage } from "../../schemas/index.js";
+import type { PlayerJoinedMessage } from "../../schemas/index.js";
 import { isImpersonator } from "../../utils/impersonation-detection.js";
 import { BaseEventHandler } from "../base-handler.js";
 
@@ -71,7 +71,7 @@ export class PlayerJoinedHandler extends BaseEventHandler<PlayerJoinedMessage> {
 
   async validate(message: PlayerJoinedMessage): Promise<boolean> {
     if (!message.botId || !message.playerId || !message.displayName || !message.username) {
-      this.log("warn", "Missing required fields in player joined message", {
+      this.log("info", "Missing required fields in player joined message", {
         hasBotId: !!message.botId,
         hasPlayerId: !!message.playerId,
         hasDisplayName: !!message.displayName,

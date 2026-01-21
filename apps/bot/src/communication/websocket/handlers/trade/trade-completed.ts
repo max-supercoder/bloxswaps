@@ -1,12 +1,12 @@
-import { Bot, BotTradeStatus } from "@bloxswaps/database";
+import { type Bot, BotTradeStatus } from "@bloxswaps/database";
 import { botManager } from "../../../../bot-management/core/bot.manager.js";
 import { sendFriendRequest } from "../../../../bot-management/index.js";
 import { BLOCK_WARN_MESSAGE } from "../../../../constants/bot.constants.js";
 import { MESSAGE_TYPES } from "../../../../constants/messaging.constants.js";
 import { robloxBlockQueueService } from "../../../../services/roblox-block-queue.service.js";
 import { tradeTimeoutService } from "../../../../services/trade-timeout.service.js";
-import { TradeCompletedMessage } from "../../schemas/index.js";
-import { TradeState } from "../../types.js";
+import type { TradeCompletedMessage } from "../../schemas/index.js";
+import type { TradeState } from "../../types.js";
 import { BaseEventHandler } from "../base-handler.js";
 
 /**
@@ -136,7 +136,7 @@ export class TradeCompletedHandler extends BaseEventHandler<TradeCompletedMessag
 
   async validate(message: TradeCompletedMessage): Promise<boolean> {
     if (!message.botId) {
-      this.log("warn", "Missing botId in trade completed message");
+      this.log("info", "Missing botId in trade completed message");
       return false;
     }
 

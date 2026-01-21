@@ -1,4 +1,4 @@
-import { UpdateItemDetailsMessage } from "../../schemas/index.js";
+import type { UpdateItemDetailsMessage } from "../../schemas/index.js";
 import { BaseEventHandler } from "../base-handler.js";
 
 export class UpdateItemDetailsHandler extends BaseEventHandler<UpdateItemDetailsMessage> {
@@ -9,7 +9,7 @@ export class UpdateItemDetailsHandler extends BaseEventHandler<UpdateItemDetails
       const itemCount = Object.keys(message.items || {}).length;
 
       if (itemCount === 0) {
-        this.log("warn", "Received empty item details payload", { botId: message.botId });
+        this.log("info", "Received empty item details payload", { botId: message.botId });
         return;
       }
 
@@ -31,7 +31,7 @@ export class UpdateItemDetailsHandler extends BaseEventHandler<UpdateItemDetails
 
   async validate(message: UpdateItemDetailsMessage): Promise<boolean> {
     if (!message.items || typeof message.items !== "object") {
-      this.log("warn", "Invalid item details payload");
+      this.log("info", "Invalid item details payload");
       return false;
     }
     return true;

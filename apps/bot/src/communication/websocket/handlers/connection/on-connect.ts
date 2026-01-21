@@ -1,4 +1,4 @@
-import { Bot } from "@bloxswaps/database";
+import type { Bot } from "@bloxswaps/database";
 import {
   botManager,
   handleSuccessfulConnection,
@@ -7,9 +7,9 @@ import { botConfig } from "../../../../config/index.js";
 import { LOBBY_CLEANING_INTERVAL } from "../../../../constants/bot.constants.js";
 import { robloxBlockQueueService } from "../../../../services/roblox-block-queue.service.js";
 import { InventorySyncTask, TaskManager } from "../../../../tasks/index.js";
-import { BotWebSocket } from "../../../../types/connection.types.js";
+import type { BotWebSocket } from "../../../../types/connection.types.js";
 import { wsManager } from "../../classes/websocket-manager.js";
-import { OnConnectMessage } from "../../schemas/index.js";
+import type { OnConnectMessage } from "../../schemas/index.js";
 import { BaseEventHandler } from "../base-handler.js";
 
 /**
@@ -66,7 +66,7 @@ export class OnConnectHandler extends BaseEventHandler<OnConnectMessage> {
           await this.gameSessionManager.sendTradeRequest(botId, username);
           await new Promise((resolve) => setTimeout(resolve, 4000)); // give them a 4 second window to accecpt trade
         } catch (error) {
-          this.log("warn", `Failed to send trade request`, { botId, username, error });
+          this.log("info", `Failed to send trade request`, { botId, username, error });
         }
       }
     } catch (e) {
@@ -82,7 +82,7 @@ export class OnConnectHandler extends BaseEventHandler<OnConnectMessage> {
 
       // Validate auth token
       if (!this.isValidAuthToken(authToken)) {
-        this.log("warn", `Invalid auth token for bot ${botId}`);
+        this.log("info", `Invalid auth token for bot ${botId}`);
         ws.close(1008, "Invalid authentication token");
         return;
       }
@@ -91,7 +91,7 @@ export class OnConnectHandler extends BaseEventHandler<OnConnectMessage> {
       const bot = await botManager.db.getBotById(botId);
 
       if (!bot) {
-        this.log("warn", `Bot not found in database`, { botId });
+        this.log("info", `Bot not found in database`, { botId });
         ws.close(1008, "Bot not found");
         return;
       }
@@ -139,7 +139,7 @@ export class OnConnectHandler extends BaseEventHandler<OnConnectMessage> {
 
   async validate(message: OnConnectMessage): Promise<boolean> {
     if (!message.id || !message.authToken) {
-      this.log("warn", "Missing required fields in connection message", {
+      this.log("info", "Missing required fields in connection message", {
         hasId: !!message.id,
         hasToken: !!message.authToken,
       });

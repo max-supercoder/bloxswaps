@@ -1,7 +1,7 @@
 import { MESSAGE_TYPES } from "../../../../constants/messaging.constants.js";
 import { robloxBlockQueueService } from "../../../../services/roblox-block-queue.service.js";
 import { tradeTimeoutService } from "../../../../services/trade-timeout.service.js";
-import { TradeCancelledMessage } from "../../schemas/index.js";
+import type { TradeCancelledMessage } from "../../schemas/index.js";
 import { BaseEventHandler } from "../base-handler.js";
 
 /**
@@ -19,7 +19,7 @@ export class TradeCancelledHandler extends BaseEventHandler<TradeCancelledMessag
 
       const botState = this.gameSessionManager.getBotState(botId);
       if (!botState?.currentTrade) {
-        this.log("warn", `No active trade found for bot`, { botId });
+        this.log("info", `No active trade found for bot`, { botId });
         return;
       }
 
@@ -31,11 +31,12 @@ export class TradeCancelledHandler extends BaseEventHandler<TradeCancelledMessag
       // Update trade status in database and trigger centralized recalculation
       if (tradeState.tradeId) {
         // tradeState.tradeId is a botTrade id; fetch to get the parent trade id
+        this.gameSessionManager.clearBotTrade(botId);
         const botTrade = await this.tradeService.getBotTradeById(tradeState.tradeId);
         if (!botTrade) {
-          this.log("error", `No bot trade found for trade`, { tradeId: tradeState.tradeId });
-          this.gameSessionManager.clearBotTrade(botId);
-          return;
+          throw Error(
+            `No bot trade found in the database for trade BOT TRADE ID: ${tradeState.tradeId}`,
+          );
         }
 
         await Promise.all([
@@ -65,7 +66,7 @@ export class TradeCancelledHandler extends BaseEventHandler<TradeCancelledMessag
 
   async validate(message: TradeCancelledMessage): Promise<boolean> {
     if (!message.botId) {
-      this.log("warn", "Missing botId in trade cancelled message");
+      this.log("info", "Missing botId in trade cancelled message");
       return false;
     }
 
