@@ -1,5 +1,5 @@
-import { TradeUpdatedMessage } from "../../schemas/index.js";
-import { TradeState } from "../../types.js";
+import type { TradeUpdatedMessage } from "../../schemas/index.js";
+import type { TradeState } from "../../types.js";
 import { getDisplayName } from "../../utils/items.js";
 import { BaseEventHandler } from "../base-handler.js";
 
@@ -21,7 +21,7 @@ export class TradeUpdatedHandler extends BaseEventHandler<TradeUpdatedMessage> {
 
       const botState = this.gameSessionManager.getBotState(botId);
       if (!botState?.currentTrade) {
-        this.log("warn", `No active trade found for bot`, { botId });
+        this.log("info", `No active trade found for bot`, { botId });
         this.gameSessionManager.clearBotTrade(botId);
         this.gameSessionManager.declineTrade(botId);
         this.log("info", `Trade cancelled due to no active trade`, { botId });
@@ -53,7 +53,7 @@ export class TradeUpdatedHandler extends BaseEventHandler<TradeUpdatedMessage> {
 
   async validate(message: TradeUpdatedMessage): Promise<boolean> {
     if (!message.botId) {
-      this.log("warn", "Missing botId in trade update message");
+      this.log("info", "Missing botId in trade update message");
       return false;
     }
 

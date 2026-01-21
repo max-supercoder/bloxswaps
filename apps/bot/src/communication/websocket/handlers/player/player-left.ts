@@ -26,7 +26,7 @@ export class PlayerLeftHandler extends BaseEventHandler<PlayerLeftMessage> {
 
       // Check if the player who left was involved in the current trade
       if (tradeState.robloxUserId === playerId.toString()) {
-        this.log("warn", `Player involved in trade left the game`, {
+        this.log("info", `Player involved in trade left the game`, {
           botId,
           playerId,
           tradeId: tradeState.tradeId,
@@ -55,7 +55,7 @@ export class PlayerLeftHandler extends BaseEventHandler<PlayerLeftMessage> {
 
   async validate(message: PlayerLeftMessage): Promise<boolean> {
     if (!message.botId || !message.playerId) {
-      this.log("warn", "Missing required fields in player left message", {
+      this.log("info", "Missing required fields in player left message", {
         hasBotId: !!message.botId,
         hasPlayerId: !!message.playerId,
       });
