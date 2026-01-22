@@ -1,15 +1,7 @@
-import { User } from '@bloxswaps/database';
-import { Expose } from 'class-transformer';
-import { IsDefined, IsNotEmpty, IsOptional, IsString } from 'class-validator';
+import { IsNotEmpty, IsOptional, IsString } from 'class-validator';
+import { RobloxUsernameRequestDto } from './roblox-username-request.dto';
 
-export class BanUserRequestDto {
-  @Expose()
-  @IsDefined()
-  @IsString()
-  @IsNotEmpty()
-  robloxUsername: User['robloxUsername'];
-
-  @Expose()
+export class BanUserRequestDto extends RobloxUsernameRequestDto {
   @IsOptional()
   @IsString()
   @IsNotEmpty()
