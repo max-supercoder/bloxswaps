@@ -1,7 +1,14 @@
 "use client";
 import { cn, Progress } from "@heroui/react";
 import { YouTubeEmbed } from "@next/third-parties/google";
-import { ArrowsLeftRightIcon, CursorClickIcon, UserIcon } from "@phosphor-icons/react";
+import {
+  ArrowsLeftRightIcon,
+  CursorClickIcon,
+  HouseLineIcon,
+  LightningIcon,
+  UserIcon,
+} from "@phosphor-icons/react";
+import { HandshakeIcon } from "@phosphor-icons/react/dist/ssr";
 import { type CSSProperties, memo, type SVGProps, useEffect, useState } from "react";
 import RadialGlow from "./common/RadialGlow";
 
@@ -239,11 +246,63 @@ const Body = () => {
   );
 };
 
+const ICON_SIZE = 38;
+const cards = [
+  {
+    icon: <HandshakeIcon size={ICON_SIZE} weight="fill" />,
+    title: "NO MORE\nSCAMMERS",
+    description:
+      "Trading with strangers can be scary. Our trading bots are programmed to be fair every single time. You never have to worry about getting scammed here.",
+  },
+  {
+    icon: <HouseLineIcon size={ICON_SIZE} weight="fill" />,
+    title: "HUGE\nINVENTORY",
+    description:
+      "We have thousands of items and millions of value in stock right now! You name it and we'll probably have exactly what you are looking for.",
+  },
+  {
+    icon: <LightningIcon size={ICON_SIZE} weight="fill" />,
+    title: "LIGHTNING\nFAST",
+    description:
+      "Don't waste time looking for people to trade with. Our system works automatically 24/7. You get your new items as soon as you hit the button.",
+  },
+];
+
+const Footer = () => {
+  return (
+    <>
+      <div className="w-full grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        {cards.map((card) => (
+          <div
+            key={`${card.title}-card`}
+            className="flex flex-col items-start gap-4 rounded-[13px]  "
+          >
+            <div className="w-full h-[38px] flex items-center gap-2.5 justify-start text-white">
+              {card.icon}
+              <h4 className="font-semibold text-lg leading-[112%] text-white uppercase whitespace-pre-line">
+                {card.title}
+              </h4>
+            </div>
+
+            <p className="font-normal text-sm leading-[140%] text-[#CEDDFF]/66">
+              {card.description}
+            </p>
+          </div>
+        ))}
+      </div>
+
+      {/* Gradient Divider */}
+      <div className="w-full h-px bg-linear-to-r from-transparent via-accent to-transparent mt-6" />
+    </>
+  );
+};
+
 export default function HowItWorksSection() {
   return (
     <section className="h-fit w-full px-9 sm:px-16 pb-16 xl:px-56 2xl:px-72 relative flex flex-col gap-9 overflow-hidden">
       <Header />
       <Body />
+      <Footer />
     </section>
   );
 }
