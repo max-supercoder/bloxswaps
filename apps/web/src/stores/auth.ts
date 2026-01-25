@@ -5,7 +5,6 @@ import { deleteAuthCookie } from '../app/actions';
 import { apiService } from '../lib/api';
 import { affiliate } from '../lib/api/affiliate';
 import { auth } from '../lib/api/auth';
-import { api } from '../lib/api/instance';
 import { user as userApi } from '../lib/api/user';
 import { fetchRobloxAvatar } from '../utils/roblox';
 import { useInventoryStore } from './inventory';
@@ -73,15 +72,12 @@ export const useAuthStore = create<AuthState & AuthActions>()(
 
       setUser: async (user) => {
         if (user) {
-          let _avatarUrl: string | undefined;
           const robloxUsername = user.robloxUsername;
 
           if (user.robloxUserId) {
-            try {
-              _avatarUrl = (await get().fetchAvatar()) || '';
-            } catch (_error) {
-              // Silent fail
-            }
+            get()
+              .fetchAvatar()
+              .catch(() => {}); //silently fail
           }
 
           const userWithExtras: AuthUser = {
@@ -113,8 +109,7 @@ export const useAuthStore = create<AuthState & AuthActions>()(
       getPassphrase: async (username: string) => {
         set({ isPassphraseLoading: true, error: null, passphrase: null });
         try {
-          const response = await api.post('/auth/passphrase', { username });
-          const passphraseValue = response.data.data?.passphrase || response.data.passphrase;
+          const passphraseValue = await auth.getPassphrase(username);
           if (!passphraseValue) {
             throw new Error('No passphrase received from server');
           }
@@ -132,14 +127,14 @@ export const useAuthStore = create<AuthState & AuthActions>()(
       verifyLogin: async (username: string) => {
         set({ isLoading: true, error: null });
         try {
-          const response = await api.post('/auth/login', { username });
+          const loginData = await auth.login(username);
 
-          const [_balance, appliedCode] = await Promise.all([
+          const [balance, appliedCode] = await Promise.all([
             apiService.user.getBalance(),
             apiService.affiliate.getAppliedCode(),
           ]);
 
-          const userData = response.data.data.user || {};
+          const userData = loginData.user || {};
           const user: AuthUser = {
             id: userData.id,
             robloxUsername: username,
@@ -149,7 +144,7 @@ export const useAuthStore = create<AuthState & AuthActions>()(
             // siteBalance: balance ?? new Decimal(0),
             appliedCode: appliedCode ? appliedCode.code : undefined,
           };
-          set({ user, isAuthenticated: true, passphrase: null });
+          set({ user, siteBalance: balance.toNumber(), isAuthenticated: true, passphrase: null });
 
           if (user.robloxUserId) {
             const avatarUrl = await fetchRobloxAvatar(user.robloxUserId);
@@ -170,7 +165,7 @@ export const useAuthStore = create<AuthState & AuthActions>()(
       logout: async () => {
         set({ isLoading: true, error: null });
         try {
-          await api.post('/auth/logout');
+          await auth.logout();
           useInventoryStore.getState().resetUserState();
           await deleteAuthCookie();
           get().clearUser();

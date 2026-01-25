@@ -60,7 +60,7 @@ export const Header = (
   if (!hasAppliedCode) {
     navItems.push({
       kind: "action",
-      name: t("NAV.FREE_GODLY"),
+      name: t("NAV.CREATOR_CODE"),
       onClick: onCodeModalOpen,
       icon: <SparkleIcon size={18} weight="duotone" />,
       isActive: false,
