@@ -1,10 +1,10 @@
 import { Role } from '@bloxswaps/database';
 import {
-  UserBalanceResponseDto,
-  IncrementUserBalanceRequestDto,
-  UserResponseDto,
   BanUserRequestDto,
-  UnbanUserRequestDto,
+  IncrementUserBalanceRequestDto,
+  RobloxUsernameRequestDto,
+  UserBalanceResponseDto,
+  UserResponseDto,
 } from '@bloxswaps/dto';
 import { Body, Controller, Post, SerializeOptions, ValidationPipe } from '@nestjs/common';
 import Decimal from 'decimal.js';
@@ -40,7 +40,7 @@ export class UserAdminController {
   @Roles(Role.ADMIN)
   async unbanUser(
     @Body(new ValidationPipe())
-    args: UnbanUserRequestDto
+    args: RobloxUsernameRequestDto
   ) {
     await this.userService.unbanUser(args.robloxUsername);
   }

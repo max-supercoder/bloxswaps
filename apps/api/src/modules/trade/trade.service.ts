@@ -572,11 +572,30 @@ export class TradeService {
   }
 
   /**
+   * Get all trades for a user, including active trades.
+   */
+  async getUserTradesByRobloxUsername(robloxUsername: User['robloxUsername']) {
+    return await this.prisma.trade.findMany({
+      where: {
+        user: {
+          robloxUsername: {
+            equals: robloxUsername,
+            mode: 'insensitive',
+          },
+        },
+      },
+      include: {
+        botTrades: { include: { items: true, bot: true } },
+      },
+    });
+  }
+
+  /**
    * Get all past trades for a user.
    */
   async getUserPastTrades(userId: User['id']) {
     try {
-      const trades = await this.prisma.trade.findMany({
+      return await this.prisma.trade.findMany({
         where: {
           userId,
           status: { not: TradeStatus.IN_PROGRESS },
@@ -585,19 +604,6 @@ export class TradeService {
           botTrades: { include: { items: true, bot: true } },
         },
       });
-      return trades.map((t) => ({
-        id: t.id,
-        userId: t.userId,
-        status: t.status,
-        createdAt: t.createdAt,
-        botTrades: t.botTrades.map((bt) => ({
-          id: bt.id,
-          executionOrder: bt.executionOrder,
-          status: bt.status,
-          bot: bt.bot,
-          items: bt.items,
-        })),
-      }));
     } catch (e) {
       throw new BadRequestException('Could not get user trades');
     }

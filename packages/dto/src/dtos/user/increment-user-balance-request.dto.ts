@@ -1,15 +1,7 @@
-import { User } from '@bloxswaps/database';
-import { Expose } from 'class-transformer';
-import { IsDefined, IsNotEmpty, IsNumber, IsString } from 'class-validator';
+import { IsDefined, IsNumber } from 'class-validator';
+import { RobloxUsernameRequestDto } from './roblox-username-request.dto';
 
-export class IncrementUserBalanceRequestDto {
-  @Expose()
-  @IsDefined()
-  @IsString()
-  @IsNotEmpty()
-  robloxUsername: User['robloxUsername'];
-
-  @Expose()
+export class IncrementUserBalanceRequestDto extends RobloxUsernameRequestDto {
   @IsDefined()
   @IsNumber()
   siteBalanceIncrement: number;
