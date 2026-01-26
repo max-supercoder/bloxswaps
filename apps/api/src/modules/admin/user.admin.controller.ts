@@ -28,7 +28,7 @@ export class UserAdminController {
   }
 
   @Post('ban')
-  @Roles(Role.ADMIN)
+  @Roles(Role.ADMIN, Role.MODERATOR)
   async banUser(
     @Body(new ValidationPipe())
     args: BanUserRequestDto
@@ -37,7 +37,7 @@ export class UserAdminController {
   }
 
   @Post('unban')
-  @Roles(Role.ADMIN)
+  @Roles(Role.ADMIN, Role.MODERATOR)
   async unbanUser(
     @Body(new ValidationPipe())
     args: RobloxUsernameRequestDto
