@@ -4,12 +4,12 @@ import type { AdminSearchResultRobloxUser } from "@web/src/types/admin";
 import type { ReactNode } from "react";
 import TabNavigation from "../TabNavigation";
 import { SYSTEM_TAB_ITEMS, TRADE_TAB_ITEMS, USER_TAB_ITEMS } from "../constants";
-import BotManagement from "../system/BotManagement";
-import PriceManagement from "../system/PriceManagement";
 import { type LoadingState, MainTab, SystemTab, type TradeTab, UserTab } from "../types";
-import BalanceManagement from "../users/BalanceManagement";
-import UserActions from "../users/UserActions";
-import UserSearch from "../users/UserSearch";
+import BotManagement from "./system/BotManagement";
+import PriceManagement from "./system/PriceManagement";
+import BalanceManagement from "./users/BalanceManagement";
+import UserActions from "./users/UserActions";
+import UserSearch from "./users/UserSearch";
 
 // Grouped prop interfaces for better organization
 interface TabState {
@@ -212,52 +212,54 @@ function UsersContent({
   };
 
   return (
-    <>
+    <div className="flex w-full gap-10">
       <UserSearch
         selectedUser={selectedUser}
         onUserRemove={() => handleUserSelect(null)}
         onUserSelect={handleUserSelect}
       />
 
-      <TabNavigation
-        ariaLabel="User options"
-        disabledKeys={USER_TAB_ITEMS.filter((tab) => tab.disabled).map((tab) => tab.key)}
-        selectedKey={activeUserTab}
-        tabs={USER_TAB_ITEMS}
-        onSelectionChange={(key) => onUserTabChange(key as UserTab)}
-      />
+      <div className="flex-1">
+        <TabNavigation
+          ariaLabel="User options"
+          disabledKeys={USER_TAB_ITEMS.filter((tab) => tab.disabled).map((tab) => tab.key)}
+          selectedKey={activeUserTab}
+          tabs={USER_TAB_ITEMS}
+          onSelectionChange={(key) => onUserTabChange(key as UserTab)}
+        />
 
-      {activeUserTab === UserTab.BALANCE && (
-        <BalanceManagement
-          balanceAmount={balanceAmount}
-          isLoading={isLoading}
-          selectedUser={selectedUser}
-          setBalanceAmount={setBalanceAmount}
-          onAdjustBalance={onAdjustBalance}
-        />
-      )}
-      {activeUserTab === UserTab.USER_TRADES && (
-        <div className="text-center p-8">
-          <h3 className="text-lg font-bold">User Trades</h3>
-          <p className="text-gray-500">
-            {selectedUser
-              ? "This feature is coming soon."
-              : "Please select a user to view their trades."}
-          </p>
-        </div>
-      )}
-      {activeUserTab === UserTab.ACTIONS && (
-        <UserActions
-          isLoading={{
-            banUser: isLoading.banUser,
-            unbanUser: isLoading.unbanUser,
-          }}
-          selectedUser={selectedUser}
-          onBanUser={onBanUser}
-          onUnbanUser={onUnbanUser}
-        />
-      )}
-    </>
+        {activeUserTab === UserTab.BALANCE && (
+          <BalanceManagement
+            balanceAmount={balanceAmount}
+            isLoading={isLoading}
+            selectedUser={selectedUser}
+            setBalanceAmount={setBalanceAmount}
+            onAdjustBalance={onAdjustBalance}
+          />
+        )}
+        {activeUserTab === UserTab.USER_TRADES && (
+          <div className="text-center p-8">
+            <h3 className="text-lg font-bold">User Trades</h3>
+            <p className="text-gray-500">
+              {selectedUser
+                ? "This feature is coming soon."
+                : "Please select a user to view their trades."}
+            </p>
+          </div>
+        )}
+        {activeUserTab === UserTab.ACTIONS && (
+          <UserActions
+            isLoading={{
+              banUser: isLoading.banUser,
+              unbanUser: isLoading.unbanUser,
+            }}
+            selectedUser={selectedUser}
+            onBanUser={onBanUser}
+            onUnbanUser={onUnbanUser}
+          />
+        )}
+      </div>
+    </div>
   );
 }
 
