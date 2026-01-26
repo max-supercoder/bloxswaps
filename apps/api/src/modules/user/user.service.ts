@@ -16,10 +16,8 @@ export class UserService {
     'x-country': 'ca',
   };
 
-  constructor(
-    private prisma: PrismaService,
-    private configService: ConfigService
-  ) {}
+  constructor(private prisma: PrismaService, private configService: ConfigService) {}
+
   async getRobloxUserByUsername(username: string): Promise<RobloxApi.GetUserResponse> {
     // Have to do double calls because the first endpoint does not return all user details (description, created,  etc.)
     const partialUser = await this.getPartialRobloxUserByUsername(username);

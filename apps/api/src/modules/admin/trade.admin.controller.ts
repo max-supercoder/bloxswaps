@@ -11,6 +11,7 @@ export class TradeAdminController {
 
   @Get('user')
   @SerializeOptions({ type: TradeResponseDto })
+  @Roles(Role.ADMIN, Role.MODERATOR)
   async getUserTradeHistory(
     @Body(new ValidationPipe())
     args: RobloxUsernameRequestDto
