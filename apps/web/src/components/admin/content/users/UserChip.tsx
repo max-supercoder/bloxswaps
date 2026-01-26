@@ -1,16 +1,16 @@
-'use client';
+"use client";
 
-import { Avatar, Chip } from '@heroui/react';
-import type { AdminSearchResultRobloxUser } from '@web/src/types/admin';
-import { motion } from 'framer-motion';
-import { User as UserIcon, X as XIcon } from '@phosphor-icons/react';
+import { Avatar, Chip } from "@heroui/react";
+import { UserIcon, XIcon } from "@phosphor-icons/react";
+import type { AdminSearchResultRobloxUser } from "@web/src/types/admin";
+import { motion } from "framer-motion";
 
 interface UserChipProps {
   user: AdminSearchResultRobloxUser;
   onRemove?: () => void;
   isRemovable?: boolean;
-  size?: 'sm' | 'md' | 'lg';
-  variant?: 'flat' | 'solid' | 'bordered' | 'light' | 'faded' | 'shadow' | 'dot';
+  size?: "sm" | "md" | "lg";
+  variant?: "flat" | "solid" | "bordered" | "light" | "faded" | "shadow" | "dot";
 }
 
 /**
@@ -24,23 +24,23 @@ export default function UserChip({
   user,
   onRemove,
   isRemovable = false,
-  size = 'md',
-  variant = 'flat',
+  size = "md",
+  variant = "flat",
 }: UserChipProps) {
   const displayName = user.displayName || user.username;
   const username = user.username;
-  const avatarUrl = user.avatarUrl || '';
+  const avatarUrl = user.avatarUrl || "";
 
   const chipSizes = {
-    sm: 'h-6 px-2 text-xs',
-    md: 'h-8 px-3 text-sm',
-    lg: 'h-10 px-4 text-base',
+    sm: "h-6 px-2 text-xs",
+    md: "h-8 px-3 text-sm",
+    lg: "h-10 px-4 text-base",
   };
 
   const avatarSizes = {
-    sm: 'w-4 h-4',
-    md: 'w-6 h-6',
-    lg: 'w-8 h-8',
+    sm: "w-4 h-4",
+    md: "w-6 h-6",
+    lg: "w-8 h-8",
   };
 
   return (
@@ -62,11 +62,11 @@ export default function UserChip({
           onRemove && (
             <button
               aria-label="Remove user"
-              className="ml-1 hover:bg-[#EA384D]/20 rounded-full p-0.5 transition-colors"
+              className="ml-1 hover:bg-[#EA384D]/20 rounded-full p-0.5 transition-colors cursor-pointer"
               onClick={onRemove}
               type="button"
             >
-              <XIcon size={size === 'sm' ? 10 : size === 'md' ? 12 : 14} />
+              <XIcon weight="light" size={size === "sm" ? 10 : size === "md" ? 12 : 14} />
             </button>
           )
         }
@@ -74,7 +74,7 @@ export default function UserChip({
         startContent={
           <Avatar
             className={`${avatarSizes[size]} border border-[#EA384D]/20`}
-            fallback={<UserIcon size={size === 'sm' ? 12 : size === 'md' ? 16 : 20} />}
+            fallback={<UserIcon size={size === "sm" ? 12 : size === "md" ? 16 : 20} />}
             src={avatarUrl}
           />
         }
