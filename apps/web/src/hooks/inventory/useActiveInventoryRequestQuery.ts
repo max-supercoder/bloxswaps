@@ -27,7 +27,7 @@ export const useActiveInventoryRequestQuery = () => {
   const { isSuccess, isError, data } = queryResult;
 
   useEffect(() => {
-    if (isSuccess) {
+    if (isSuccess && data) {
       setInventoryRequest(data);
       if (!data.inventoryRequest.completedAt) {
         startPolling();
