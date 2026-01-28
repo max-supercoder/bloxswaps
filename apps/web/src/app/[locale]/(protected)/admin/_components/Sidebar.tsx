@@ -68,7 +68,7 @@ const SidebarItem = ({ icon, label, isActive, collapsed, disabled, onClick }: Si
     )}
     <div
       className={`
-        relative flex items-center justify-center min-w-[24px]
+        relative flex items-center justify-center min-w-6
         ${isActive ? "text-accent" : "text-white/80"}
       `}
     >

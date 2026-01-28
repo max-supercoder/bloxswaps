@@ -1,17 +1,20 @@
 "use client";
 
+import { Role } from "@bloxswaps/database";
 import { ListIcon, XIcon } from "@phosphor-icons/react";
 import { motion } from "framer-motion";
-import { useEffect, useRef } from "react";
+import { useEffect, useMemo, useRef } from "react";
 
 import { useAdminStore } from "@web/src/stores/admin";
 import { useAuthStore } from "@web/src/stores/auth";
 import { usePathname, useRouter } from "next/navigation";
 
-import AdminHeader from "./AdminHeader";
+import { cn } from "@heroui/theme";
 import Sidebar from "../Sidebar";
 import { DEFAULT_VALUES, MAIN_NAVIGATION_ITEMS, MOBILE_BUTTON_CONFIG, Z_INDEX } from "../constants";
+import { filterByRoles } from "../permissions";
 import type { MainTab } from "../types";
+import AdminHeader from "./AdminHeader";
 
 export default function AdminLayoutClient({ children }: { children: React.ReactNode }) {
   const { user, isAuthenticated } = useAuthStore();
@@ -20,20 +23,27 @@ export default function AdminLayoutClient({ children }: { children: React.ReactN
   const router = useRouter();
   const pathname = usePathname();
   const constraintsRef = useRef<HTMLDivElement>(null);
+  const userRoles = (user?.roles || []) as Role[];
+  const navigationItems = useMemo(
+    () => filterByRoles(MAIN_NAVIGATION_ITEMS, userRoles),
+    [userRoles],
+  );
+
+  const hasPanelAccess = userRoles.some((role) => role === Role.ADMIN || role === Role.MODERATOR);
 
   // Client-side auth guard
   useEffect(() => {
     if (typeof window === "undefined") return;
 
     const checkAuth = () => {
-      if (!isAuthenticated || !user?.roles?.includes("ADMIN")) {
+      if (!isAuthenticated || !hasPanelAccess) {
         router.push("/trade");
       }
     };
 
     const timer = setTimeout(checkAuth, DEFAULT_VALUES.AUTH_CHECK_DELAY);
     return () => clearTimeout(timer);
-  }, [isAuthenticated, user, router]);
+  }, [isAuthenticated, hasPanelAccess, router]);
 
   // Close mobile menu on resize
   useEffect(() => {
@@ -47,13 +57,30 @@ export default function AdminLayoutClient({ children }: { children: React.ReactN
     return () => window.removeEventListener("resize", handleResize);
   }, [mobileMenuOpen, setMobileMenuOpen]);
 
-  if (!isAuthenticated || !user?.roles?.includes("ADMIN")) {
-    return null;
-  }
-
   // Extract active tab from pathname (e.g., /admin/users -> users)
   const pathSegments = pathname.split("/");
-  const activeTab = pathSegments[pathSegments.length - 1] || "users";
+  const requestedTab = pathSegments[pathSegments.length - 1] || "users";
+  const activeTab =
+    navigationItems.find((item) => item.key === requestedTab)?.key ||
+    navigationItems[0]?.key ||
+    requestedTab;
+
+  // Redirect to first allowed section if current path is not permitted
+  useEffect(() => {
+    if (!navigationItems.some((item) => item.key === requestedTab) && navigationItems[0]) {
+      router.replace(`/admin/${navigationItems[0].key}`);
+    }
+  }, [
+    navigationItems.some,
+    navigationItems[0]?.key,
+    requestedTab,
+    navigationItems[0],
+    router.replace,
+  ]);
+
+  if (!isAuthenticated || !hasPanelAccess || navigationItems.length === 0) {
+    return null;
+  }
 
   const handleTabChange = (tab: string) => {
     router.push(`/admin/${tab}`);
@@ -79,7 +106,7 @@ export default function AdminLayoutClient({ children }: { children: React.ReactN
 
   return (
     <div className="min-h-screen bg-[#06080D]">
-      <div className="flex flex-col md:flex-row h-screen bg-[#030304] overflow-hidden">
+      <div className="flex flex-col md:flex-row min-h-screen bg-[#030304] overflow-hidden">
         {/* Floating draggable button for mobile */}
         <motion.div
           ref={constraintsRef}
@@ -116,7 +143,7 @@ export default function AdminLayoutClient({ children }: { children: React.ReactN
         <div
           className={`
             ${mobileMenuOpen ? "translate-x-0" : "-translate-x-full"}
-            md:translate-x-0 fixed md:relative z-40 transition-transform duration-300 ease-in-out
+            md:translate-x-0 absolute md:fixed z-40 transition-transform duration-300 ease-in-out
             h-screen bg-[#0A0A0B] border-r border-[#1A1A1D]/30
           `}
           style={{ zIndex: Z_INDEX.SIDEBAR }}
@@ -124,7 +151,7 @@ export default function AdminLayoutClient({ children }: { children: React.ReactN
           <Sidebar
             activeTab={activeTab}
             collapsed={sidebarCollapsed}
-            items={MAIN_NAVIGATION_ITEMS}
+            items={navigationItems}
             onTabChange={handleTabChange}
             onToggleCollapse={toggleSidebar}
           />
@@ -132,8 +159,13 @@ export default function AdminLayoutClient({ children }: { children: React.ReactN
 
         {/* Main content */}
         <div className="flex-1 overflow-auto h-screen md:h-auto">
-          <div className="p-3 md:p-5 [scrollbar-gutter:stable]">
-            <AdminHeader activeTab={activeTab as MainTab} navigationItems={MAIN_NAVIGATION_ITEMS} />
+          <div
+            className={cn(
+              "p-3 [scrollbar-gutter:stable] transition-[padding-left] duration-300 ease-out",
+              sidebarCollapsed ? "md:pl-24" : "md:pl-64",
+            )}
+          >
+            <AdminHeader activeTab={activeTab as MainTab} navigationItems={navigationItems} />
             {children}
           </div>
         </div>

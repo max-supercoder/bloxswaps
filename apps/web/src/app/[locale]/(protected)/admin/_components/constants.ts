@@ -1,4 +1,5 @@
-﻿import { ChartBarIcon, GearIcon, UserIcon } from '@phosphor-icons/react';
+﻿import { Role } from '@bloxswaps/database';
+import { ChartBarIcon, GearIcon, UserIcon } from '@phosphor-icons/react';
 import { createElement } from 'react';
 import { MainTab, type NavigationItem, SystemTab, type TabItem, TradeTab, UserTab } from './types';
 
@@ -8,17 +9,19 @@ export const MAIN_NAVIGATION_ITEMS: NavigationItem[] = [
     key: MainTab.TRADES,
     label: 'Trades',
     icon: createElement(ChartBarIcon, { size: 20 }),
-    disabled: true,
+    allowedRoles: [Role.ADMIN, Role.MODERATOR],
   },
   {
     key: MainTab.USERS,
     label: 'Users',
     icon: createElement(UserIcon, { size: 20 }),
+    allowedRoles: [Role.ADMIN, Role.MODERATOR],
   },
   {
     key: MainTab.SYSTEM,
     label: 'System',
     icon: createElement(GearIcon, { size: 20 }),
+    allowedRoles: [Role.ADMIN],
   },
 ];
 
@@ -27,10 +30,13 @@ export const TRADE_TAB_ITEMS: TabItem[] = [
   {
     key: TradeTab.RECENT,
     title: 'Recent Trades',
+    disabled: true,
+    allowedRoles: [Role.ADMIN, Role.MODERATOR],
   },
   {
     key: TradeTab.USER,
     title: 'User Trades',
+    allowedRoles: [Role.ADMIN, Role.MODERATOR],
   },
 ];
 
@@ -38,15 +44,12 @@ export const USER_TAB_ITEMS: TabItem[] = [
   {
     key: UserTab.BALANCE,
     title: 'Balance Management',
-  },
-  {
-    key: UserTab.USER_TRADES,
-    title: 'User Trades',
-    disabled: true,
+    allowedRoles: [Role.ADMIN],
   },
   {
     key: UserTab.ACTIONS,
     title: 'User Actions',
+    allowedRoles: [Role.ADMIN, Role.MODERATOR],
   },
 ];
 
@@ -55,10 +58,12 @@ export const SYSTEM_TAB_ITEMS: TabItem[] = [
     key: SystemTab.BOT,
     title: 'Bot Management',
     disabled: true,
+    allowedRoles: [Role.ADMIN],
   },
   {
     key: SystemTab.PRICES,
     title: 'Price Management',
+    allowedRoles: [Role.ADMIN],
   },
 ];
 

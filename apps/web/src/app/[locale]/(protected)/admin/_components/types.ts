@@ -1,3 +1,4 @@
+import type { Role } from '@bloxswaps/database';
 import type { ReactNode } from 'react';
 
 // Tab types for main categories
@@ -30,6 +31,7 @@ export interface NavigationItem {
   label: string;
   icon: ReactNode;
   disabled?: boolean;
+  allowedRoles?: Role[];
 }
 
 // Tab item interface
@@ -37,6 +39,7 @@ export interface TabItem {
   key: string;
   title: string;
   disabled?: boolean;
+  allowedRoles?: Role[];
 }
 
 // Component prop types
