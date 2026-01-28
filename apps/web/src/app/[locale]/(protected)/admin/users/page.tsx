@@ -1,11 +1,15 @@
 'use client';
 
+import { Role } from '@bloxswaps/database';
 import { useDisclosure } from '@heroui/react';
+import { useMemo } from 'react';
 import { useSearchParams, useRouter } from 'next/navigation';
 import { useAdminStore } from '@web/src/stores/admin';
+import { useAuthStore } from '@web/src/stores/auth';
 
 import TabNavigation from '../_components/TabNavigation';
 import { USER_TAB_ITEMS } from '../_components/constants';
+import { filterByRoles } from '../_components/permissions';
 import { UserTab } from '../_components/types';
 
 import BalanceManagement from '../_components/content/users/BalanceManagement';
@@ -19,8 +23,12 @@ export default function UsersPage() {
   const router = useRouter();
   const { isOpen, onOpen, onOpenChange } = useDisclosure();
   const { selectedUser } = useAdminStore();
+  const { user } = useAuthStore();
+  const userRoles = (user?.roles || []) as Role[];
+  const tabs = useMemo(() => filterByRoles(USER_TAB_ITEMS, userRoles), [userRoles]);
 
-  const activeTab = (searchParams.get('tab') as UserTab) || UserTab.BALANCE;
+  const requestedTab = (searchParams.get('tab') as UserTab) || UserTab.BALANCE;
+  const activeTab = tabs.find((tab) => tab.key === requestedTab)?.key || tabs[0]?.key || requestedTab;
 
   const handleTabChange = (tab: string) => {
     router.push(`/admin/users?tab=${tab}`);
@@ -32,9 +40,9 @@ export default function UsersPage() {
 
       <TabNavigation
         ariaLabel="User options"
-        disabledKeys={USER_TAB_ITEMS.filter((tab) => tab.disabled).map((tab) => tab.key)}
+        disabledKeys={tabs.filter((tab) => tab.disabled).map((tab) => tab.key)}
         selectedKey={activeTab}
-        tabs={USER_TAB_ITEMS}
+        tabs={tabs}
         onSelectionChange={handleTabChange}
       />
 
