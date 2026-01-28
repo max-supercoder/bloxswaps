@@ -1,4 +1,4 @@
-'use client';
+"use client";
 
 import {
   Avatar,
@@ -8,21 +8,21 @@ import {
   PopoverContent,
   PopoverTrigger,
   useDisclosure,
-} from '@heroui/react';
+} from "@heroui/react";
 import {
   BroadcastIcon,
   CaretDownIcon,
   ShieldIcon,
   SignOutIcon,
   UserIcon,
-} from '@phosphor-icons/react';
-import { Link } from '@web/src/i18n/navigation';
-import { useAuthStore } from '@web/src/stores/auth';
-import { AnimatePresence, motion } from 'framer-motion';
-import { useLocale, useTranslations } from 'next-intl';
-import { useCallback, useMemo } from 'react';
-import { SiRoblox } from 'react-icons/si';
-import Balance from './Balance';
+} from "@phosphor-icons/react";
+import { Link } from "@web/src/i18n/navigation";
+import { useAuthStore } from "@web/src/stores/auth";
+import { AnimatePresence, motion } from "framer-motion";
+import { useLocale, useTranslations } from "next-intl";
+import { useCallback, useMemo } from "react";
+import { SiRoblox } from "react-icons/si";
+import Balance from "./Balance";
 
 // Animation variants with more robust configurations
 const containerVariants = {
@@ -41,7 +41,7 @@ const itemVariants = {
   hidden: { opacity: 0 },
   visible: {
     opacity: 1,
-    transition: { duration: 0.15, ease: 'easeOut' },
+    transition: { duration: 0.15, ease: "easeOut" },
   },
 };
 
@@ -58,7 +58,7 @@ export default function UserSection() {
 
   const { onClose: closeLogout } = useDisclosure();
   const { isOpen: isUserMenuOpen, onOpen: openUserMenu, onClose: closeUserMenu } = useDisclosure();
-  const t = useTranslations('HEADER');
+  const t = useTranslations("HEADER");
   const locale = useLocale();
 
   const showRealUsername = useMemo(() => {
@@ -78,7 +78,7 @@ export default function UserSection() {
 
   const openRobloxProfile = useCallback(() => {
     if (user?.robloxUserId) {
-      window.open(`https://www.roblox.com/users/${user.robloxUserId}/profile`, '_blank');
+      window.open(`https://www.roblox.com/users/${user.robloxUserId}/profile`, "_blank");
       closeUserMenu();
     } else {
       // window.open("https://www.roblox.com/my/profile", "_blank");
@@ -87,11 +87,11 @@ export default function UserSection() {
 
   const loginButton = (
     <Button
-      aria-label={t('START_TRADING')}
+      aria-label={t("START_TRADING")}
       className="px-[18px] py-[11px] bg-btn-grad border-roblox border rounded-md shadow justify-center items-center gap-[9px] inline-flex"
       onPress={openLoginModal}
     >
-      <p className="text-white text-sm font-semibold">{t('START_TRADING')}</p>
+      <p className="text-white text-sm font-semibold">{t("START_TRADING")}</p>
     </Button>
   );
 
@@ -110,9 +110,9 @@ export default function UserSection() {
             transition={{ duration: 0.15 }}
             onAnimationComplete={() => {
               // Ensure final opacity is set
-              const element = document.querySelector('[data-loading-skeleton]');
+              const element = document.querySelector("[data-loading-skeleton]");
               if (element) {
-                (element as HTMLElement).style.opacity = '1';
+                (element as HTMLElement).style.opacity = "1";
               }
             }}
           >
@@ -139,9 +139,9 @@ export default function UserSection() {
             transition={{ duration: 0.2 }}
             onAnimationComplete={() => {
               // Ensure final opacity is set
-              const element = document.querySelector('[data-content-section]');
+              const element = document.querySelector("[data-content-section]");
               if (element) {
-                (element as HTMLElement).style.opacity = '1';
+                (element as HTMLElement).style.opacity = "1";
               }
             }}
           >
@@ -159,9 +159,9 @@ export default function UserSection() {
                 variants={containerVariants}
                 onAnimationComplete={() => {
                   // Ensure final opacity is set
-                  const element = document.querySelector('[data-user-menu]');
+                  const element = document.querySelector("[data-user-menu]");
                   if (element) {
-                    (element as HTMLElement).style.opacity = '1';
+                    (element as HTMLElement).style.opacity = "1";
                   }
                 }}
               >
@@ -169,8 +169,8 @@ export default function UserSection() {
                   <Popover
                     classNames={{
                       content:
-                        'bg-darkBlue border border-[#fa4257]/20 shadow-xl rounded-xl z-50 overflow-hidden p-2',
-                      backdrop: 'bg-black/50',
+                        "bg-darkBlue border border-[#fa4257]/20 shadow-xl rounded-xl z-50 overflow-hidden p-2",
+                      backdrop: "bg-black/50",
                     }}
                     isOpen={isUserMenuOpen}
                     motionProps={{
@@ -181,7 +181,7 @@ export default function UserSection() {
                           scale: 1,
                           transition: {
                             duration: 0.15,
-                            ease: 'easeOut',
+                            ease: "easeOut",
                           },
                         },
                         exit: {
@@ -190,13 +190,13 @@ export default function UserSection() {
                           scale: 0.98,
                           transition: {
                             duration: 0.1,
-                            ease: 'easeIn',
+                            ease: "easeIn",
                           },
                         },
                       },
-                      initial: 'exit',
-                      animate: 'enter',
-                      exit: 'exit',
+                      initial: "exit",
+                      animate: "enter",
+                      exit: "exit",
                     }}
                     placement="bottom-end"
                     onOpenChange={(open) => (open ? openUserMenu() : closeUserMenu())}
@@ -207,7 +207,7 @@ export default function UserSection() {
                         variants={itemVariants}
                       >
                         <Avatar
-                          alt={user?.robloxUsername || 'User avatar'}
+                          alt={user?.robloxUsername || "User avatar"}
                           className="w-6 h-6 my-auto"
                           fallback={
                             !avatarUrl ? (
@@ -232,7 +232,7 @@ export default function UserSection() {
                       <div className="flex flex-col items-center relative z-10 p-1 w-full">
                         <div className="flex items-center justify-start gap-3 pb-2 w-full">
                           <Avatar
-                            alt={user?.robloxUsername || 'User avatar'}
+                            alt={user?.robloxUsername || "User avatar"}
                             className="w-10 h-10"
                             fallback={
                               !avatarUrl ? (
@@ -262,7 +262,7 @@ export default function UserSection() {
                             onPress={openRobloxProfile}
                           >
                             <UserIcon className="h-3.5 w-3.5" />
-                            <span>{t('VIEW_ROBLOX_PROFILE')}</span>
+                            <span>{t("VIEW_ROBLOX_PROFILE")}</span>
                           </Button>
 
                           <Button
@@ -275,7 +275,7 @@ export default function UserSection() {
                             <span>Affiliate</span>
                           </Button>
 
-                          {user?.roles?.includes('ADMIN') && (
+                          {user?.roles?.length && (
                             <Button
                               as="a"
                               className="flex items-center justify-start gap-2 text-amber-400 hover:text-amber-300 text-xs py-1.5 transition-colors hover:bg-white/5 w-full"
@@ -292,7 +292,7 @@ export default function UserSection() {
                             onPress={handleLogout}
                           >
                             <SignOutIcon className="h-3.5 w-3.5" />
-                            <span>{t('LOGOUT')}</span>
+                            <span>{t("LOGOUT")}</span>
                           </Button>
                         </div>
                       </div>
