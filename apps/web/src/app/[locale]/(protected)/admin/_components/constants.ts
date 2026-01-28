@@ -69,16 +69,6 @@ export const TAB_DESCRIPTIONS: Record<MainTab, string> = {
   [MainTab.SYSTEM]: 'Control bot settings and system operations',
 };
 
-// API endpoints (now handled by the admin API service)
-export const ADMIN_API_ENDPOINTS = {
-  RECENT_TRADES: '/admin/recent-trades',
-  USER_TRADES: '/admin/user-trades',
-  FIND_USER: '/admin/user',
-  ADJUST_BALANCE: '/admin/adjust-balance',
-  TOGGLE_TRADING: '/admin/toggle-trading',
-  RESTART_BOT: '/admin/restart-bot',
-} as const;
-
 // Default values
 export const DEFAULT_VALUES = {
   ACTIVE_MAIN_TAB: MainTab.USERS,

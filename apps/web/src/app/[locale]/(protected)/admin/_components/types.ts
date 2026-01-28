@@ -1,0 +1,46 @@
+import type { ReactNode } from 'react';
+
+// Tab types for main categories
+export enum MainTab {
+  TRADES = 'trades',
+  USERS = 'users',
+  SYSTEM = 'system',
+}
+
+// Subtab types for each main tab
+export enum TradeTab {
+  RECENT = 'recent-trades',
+  USER = 'user-trades',
+}
+
+export enum UserTab {
+  BALANCE = 'balance-management',
+  USER_TRADES = 'user-trades',
+  ACTIONS = 'user-actions',
+}
+
+export enum SystemTab {
+  BOT = 'bot-management',
+  PRICES = 'price-management',
+}
+
+// Navigation item interface
+export interface NavigationItem {
+  key: string;
+  label: string;
+  icon: ReactNode;
+  disabled?: boolean;
+}
+
+// Tab item interface
+export interface TabItem {
+  key: string;
+  title: string;
+  disabled?: boolean;
+}
+
+// Component prop types
+export interface AdminHeaderProps {
+  activeTab: MainTab;
+  navigationItems: NavigationItem[];
+}
