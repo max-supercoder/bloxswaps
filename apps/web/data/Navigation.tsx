@@ -28,7 +28,8 @@ export const Header = (
   hasAppliedCode: boolean,
   t: (key: string) => string,
 ) => {
-  const isPathActive = (segment: string) => path.includes(segment);
+  const isPathActive = (segment: string) =>
+    path.split("/")[0] === segment || path.split("/")[1] === segment;
 
   const navItems: NavigationItem[] = [
     {
