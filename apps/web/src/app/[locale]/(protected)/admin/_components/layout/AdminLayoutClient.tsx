@@ -143,7 +143,7 @@ export default function AdminLayoutClient({ children }: { children: React.ReactN
         <div
           className={`
             ${mobileMenuOpen ? "translate-x-0" : "-translate-x-full"}
-            md:translate-x-0 absolute md:fixed z-40 transition-transform duration-300 ease-in-out
+            md:translate-x-0 fixed z-40 transition-transform duration-300 ease-in-out
             h-screen bg-[#0A0A0B] border-r border-[#1A1A1D]/30
           `}
           style={{ zIndex: Z_INDEX.SIDEBAR }}
