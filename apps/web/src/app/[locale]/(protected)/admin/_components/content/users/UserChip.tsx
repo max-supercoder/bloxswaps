@@ -32,9 +32,9 @@ export default function UserChip({
   const avatarUrl = user.avatarUrl || "";
 
   const chipSizes = {
-    sm: "h-6 px-2 text-xs",
-    md: "h-8 px-3 text-sm",
-    lg: "h-10 px-4 text-base",
+    sm: "h-8 px-2 text-xs",
+    md: "h-10 px-3 text-sm",
+    lg: "h-12 px-4 text-base",
   };
 
   const avatarSizes = {
@@ -71,7 +71,7 @@ export default function UserChip({
           )
         }
         size={size}
-        startContent={
+        avatar={
           <Avatar
             className={`${avatarSizes[size]} border border-[#EA384D]/20`}
             fallback={<UserIcon size={size === "sm" ? 12 : size === "md" ? 16 : 20} />}
