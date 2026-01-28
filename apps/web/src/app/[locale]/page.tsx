@@ -3,6 +3,7 @@ import { routing } from "@web/src/i18n/routing";
 import generateSEO from "@web/src/utils/seo";
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
+import CTASection from "./_components/CTASection";
 import HeroSection from "./_components/HeroSection";
 import HowItWorksSection from "./_components/HowItWorksSection";
 import MostTradedSection from "./_components/MostTradedSection";
@@ -73,6 +74,7 @@ export default async function HomePage() {
       <HeroSection />
       <MostTradedSection />
       <HowItWorksSection />
+      <CTASection />
     </div>
   );
 }
