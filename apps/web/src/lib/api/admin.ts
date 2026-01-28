@@ -1,13 +1,16 @@
 import type { UserBalanceResponseDto } from '@bloxswaps/dto';
-import type { TradeHistoryResponse } from '@web/src/@types/api.responses';
+import type { ApiResponse, TradeHistoryResponse } from '@web/src/@types/api.responses';
 import { api, handleError } from './instance';
 
 const incrementUserBalance = async (robloxUsername: string, siteBalanceIncrement: number) => {
   try {
-    const { data } = await api.post<UserBalanceResponseDto>('/admin/user/increment-balance', {
-      robloxUsername,
-      siteBalanceIncrement,
-    });
+    const { data } = await api.post<ApiResponse<UserBalanceResponseDto>>(
+      '/admin/user/increment-balance',
+      {
+        robloxUsername,
+        siteBalanceIncrement,
+      }
+    );
     return data;
   } catch (error) {
     throw handleError(error, 'Failed to increment user balance');
