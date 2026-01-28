@@ -1,6 +1,7 @@
 import { BotTradeStatus, TradeRole } from '@bloxswaps/database';
 import type { TradeBotStepDto } from '@bloxswaps/dto';
 import { useQuery } from '@tanstack/react-query';
+import { useCallback, useEffect } from 'react';
 
 import { apiService } from '../../lib/api';
 import { useAuthStore } from '../../stores/auth';
@@ -19,7 +20,7 @@ export const useActiveTradeQuery = () => {
   const setSelectedReceiveItems = useCartStore((state) => state.setSelectedReceiveItems);
   const setSelectedSendItems = useCartStore((state) => state.setSelectedSendItems);
 
-  const parseTradeItems = (items: TradeBotStepDto['items']): ActiveTradeItem[] => {
+  const parseTradeItems = useCallback((items: TradeBotStepDto['items']): ActiveTradeItem[] => {
     if (!items || items.length === 0) return [];
     const allItemsMap = new Map(allItems.map((item) => [item.id, item]));
     return items
@@ -36,32 +37,49 @@ export const useActiveTradeQuery = () => {
         };
       })
       .filter((item): item is ActiveTradeItem => !!item);
-  };
+  }, [allItems]);
 
-  return useQuery({
+  const queryResult = useQuery({
     queryKey: ['activeTrade'],
     queryFn: () => apiService.trades.getActive(),
     enabled: isAuthenticated,
-    onSuccess: (data) => {
-      if (data) {
-        const botTrades = data.botTrades;
-        const tradeItems = parseTradeItems(botTrades.flatMap((bt) => bt.items));
-        setSelectedSendItems(tradeItems.filter((item) => item.tradeRole === TradeRole.USER));
-        setSelectedReceiveItems(tradeItems.filter((item) => item.tradeRole === TradeRole.APP));
-        setActiveTrade(data);
-        const currentStep = botTrades
-          .filter((bt) => bt.status === BotTradeStatus.IN_PROGRESS)
-          .sort((a, b) => a.executionOrder - b.executionOrder) // sort by execution order in ascending order
-          .at(0);
-
-        setCurrentStep(currentStep ?? null);
-      } else {
-        setActiveTrade(null);
-      }
-    },
-    onError: () => {
-      setActiveTrade(null);
-    },
     retry: false,
   });
+
+  useEffect(() => {
+    const data = queryResult.data;
+    if (data) {
+      const botTrades = data.botTrades;
+      const tradeItems = parseTradeItems(botTrades.flatMap((bt) => bt.items));
+      setSelectedSendItems(tradeItems.filter((item) => item.tradeRole === TradeRole.USER));
+      setSelectedReceiveItems(tradeItems.filter((item) => item.tradeRole === TradeRole.APP));
+      setActiveTrade(data);
+      const currentStep = botTrades
+        .filter((bt) => bt.status === BotTradeStatus.IN_PROGRESS)
+        .sort((a, b) => a.executionOrder - b.executionOrder)
+        .at(0);
+
+      setCurrentStep(currentStep ?? null);
+    } else if (queryResult.isSuccess) {
+      setActiveTrade(null);
+      setCurrentStep(null);
+    }
+  }, [
+    parseTradeItems,
+    queryResult.data,
+    queryResult.isSuccess,
+    setActiveTrade,
+    setCurrentStep,
+    setSelectedReceiveItems,
+    setSelectedSendItems,
+  ]);
+
+  useEffect(() => {
+    if (queryResult.isError) {
+      setActiveTrade(null);
+      setCurrentStep(null);
+    }
+  }, [queryResult.isError, setActiveTrade, setCurrentStep]);
+
+  return queryResult;
 };

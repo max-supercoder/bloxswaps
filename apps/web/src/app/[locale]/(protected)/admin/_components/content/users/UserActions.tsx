@@ -1,10 +1,10 @@
-'use client';
+"use client";
 
-import { Button, Card, Textarea } from '@heroui/react';
-import { ProhibitIcon, ShieldCheckIcon } from '@phosphor-icons/react';
-import { useBanUser, useUnbanUser } from '@web/src/hooks/admin/useAdminMutations';
-import { motion } from 'framer-motion';
-import { useState } from 'react';
+import { Button, Card, Textarea } from "@heroui/react";
+import { ProhibitIcon, ShieldCheckIcon } from "@phosphor-icons/react";
+import { useBanUser, useUnbanUser } from "@web/src/hooks/admin/useAdminMutations";
+import { motion } from "framer-motion";
+import { useState } from "react";
 
 const containerVariants = {
   hidden: { opacity: 0 },
@@ -22,7 +22,7 @@ const cardVariants = {
     opacity: 1,
     y: 0,
     transition: {
-      type: 'spring',
+      type: "spring",
       stiffness: 180,
       damping: 20,
     },
@@ -32,29 +32,29 @@ const cardVariants = {
 export default function UserActions() {
   const banUser = useBanUser();
   const unbanUser = useUnbanUser();
-  const [reason, setReason] = useState('');
+  const [reason, setReason] = useState("");
 
   const inputStyles = {
-    base: 'w-full',
-    label: 'text-white text-xs font-bold mb-1.5',
+    base: "w-full",
+    label: "text-white text-xs font-bold mb-1.5",
     inputWrapper: [
-      'bg-[#060607]',
-      'border-[#1A1A1D]/50 border-1',
-      'data-[hover=true]:border-[#1A1A1D]/80',
-      'group-data-[focus=true]:border-accent/70',
-      'min-h-[42px]',
-      'rounded-md',
-      'shadow-lg',
-      'shadow-black/10',
+      "bg-[#060607]",
+      "border-[#1A1A1D]/50 border-1",
+      "data-[hover=true]:border-[#1A1A1D]/80",
+      "group-data-[focus=true]:border-accent/70",
+      "min-h-[42px]",
+      "rounded-md",
+      "shadow-lg",
+      "shadow-black/10",
     ],
-    input: ['text-white', 'placeholder:text-gray-500/70', 'text-sm', 'border-none'],
-    description: 'text-xs text-gray-400 mt-1.5',
+    input: ["text-white", "placeholder:text-gray-500/70", "text-sm", "border-none"],
+    description: "text-xs text-gray-400 mt-1.5",
   };
 
   const textareaStyles = {
     ...inputStyles,
-    inputWrapper: [...inputStyles.inputWrapper, 'min-h-[96px]'],
-    input: [...inputStyles.input, 'resize-none', 'py-2'],
+    inputWrapper: [...inputStyles.inputWrapper, "min-h-[96px]"],
+    input: [...inputStyles.input, "resize-none", "py-2"],
   };
 
   const handleBan = () => {
@@ -98,8 +98,8 @@ export default function UserActions() {
                   <span>Moderation Notes</span>
                 </div>
                 <p className="text-xs text-gray-400">
-                  Bans apply instantly and prevent the user from accessing trading features
-                  until they are unbanned.
+                  Bans apply instantly and prevent the user from accessing trading features until
+                  they are unbanned.
                 </p>
                 <p className="text-xs text-gray-500">
                   Reasons help the team keep track of enforcement history but are not required.
@@ -110,7 +110,7 @@ export default function UserActions() {
             <div className="grid gap-4 md:grid-cols-2">
               <Button
                 className="bg-linear-to-r from-red-600 to-red-500 h-11 text-white font-medium border border-red-400/30 shadow-lg hover:shadow-red-600/30 transition-all"
-                isLoading={banUser.isLoading}
+                isLoading={banUser.isPending}
                 startContent={<ProhibitIcon size={18} />}
                 onPress={handleBan}
               >
@@ -118,7 +118,7 @@ export default function UserActions() {
               </Button>
               <Button
                 className="bg-linear-to-r from-emerald-600 to-emerald-500 h-11 text-white font-medium border border-emerald-400/30 shadow-lg hover:shadow-emerald-600/30 transition-all"
-                isLoading={unbanUser.isLoading}
+                isLoading={unbanUser.isPending}
                 startContent={<ShieldCheckIcon size={18} />}
                 variant="shadow"
                 onPress={handleUnban}

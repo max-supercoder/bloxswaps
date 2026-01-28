@@ -122,7 +122,7 @@ export default function Client(props: ClientProps) {
     setUserInventory(initialUserInventory);
   }, [initialUserInventory, setUserInventory]);
 
-  const { mutate: createTrade, isLoading: isCreateTradeLoading } = useCreateTrade(
+  const { mutate: createTrade, isPending: isCreateTradeLoading } = useCreateTrade(
     async (responseData) => {
       // On success
       addToast({

@@ -612,7 +612,7 @@ const JoinTradeLobbyModal = function JoinTradeLobbyModal({
     }
   }, [isTradeActive, isDrawerOpened, onClose]);
 
-  const { mutate: cancelTrade, isLoading: isCancelTradeLoading } = useCancelTrade(
+  const { mutate: cancelTrade, isPending: isCancelTradeLoading } = useCancelTrade(
     () => {
       handleClose();
       clearActiveTrade();

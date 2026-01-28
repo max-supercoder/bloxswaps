@@ -1,4 +1,4 @@
-'use client';
+"use client";
 
 import {
   Modal,
@@ -8,35 +8,35 @@ import {
   Popover,
   PopoverContent,
   PopoverTrigger,
-} from '@heroui/react';
-import { useAffiliateProgressQuery } from '@web/src/hooks/user/useAffiliateQueries';
-import { useUserBalance } from '@web/src/hooks/user/useUserBalance';
-import { useIsMobile } from '@web/src/hooks/util/useDeviceType';
-import { useAuthStore } from '@web/src/stores/auth';
-import { useReferralStore } from '@web/src/stores/referral';
-import Decimal from 'decimal.js';
-import { useTranslations } from 'next-intl';
-import { useEffect, useMemo, useState } from 'react';
+} from "@heroui/react";
+import { useAffiliateProgressQuery } from "@web/src/hooks/user/useAffiliateQueries";
+import { useUserBalance } from "@web/src/hooks/user/useUserBalance";
+import { useIsMobile } from "@web/src/hooks/util/useDeviceType";
+import { useAuthStore } from "@web/src/stores/auth";
+import { useReferralStore } from "@web/src/stores/referral";
+import Decimal from "decimal.js";
+import { useTranslations } from "next-intl";
+import { useEffect, useMemo, useState } from "react";
 import {
   DesktopProgressTrigger,
   MobileProgressTrigger,
   ProgressGoalCard,
   ProgressHeader,
   ProgressSummary,
-} from '.';
-import { useProgressAnimations } from './animations/ProgressAnimations';
-import { MAX_PROGRESS } from './constants/progress.constants';
-import type { CheckpointData } from './types/progress.types';
-import { getProgressGoals } from './utils/progress.utils';
+} from ".";
+import { useProgressAnimations } from "./animations/ProgressAnimations";
+import { MAX_PROGRESS } from "./constants/progress.constants";
+import type { CheckpointData } from "./types/progress.types";
+import { getProgressGoals } from "./utils/progress.utils";
 
 export default function CreatorProgressPopover() {
   const { user } = useAuthStore();
-  const { data: progressData, isLoading: isProgressLoading } = useAffiliateProgressQuery();
+  const { data: progressData, isPending: isProgressLoading } = useAffiliateProgressQuery();
   const { updateProgress } = useReferralStore();
   const { updateUserBalance } = useUserBalance();
   const [isDesktopExpanded, setIsDesktopExpanded] = useState(false);
   const [isMobileExpanded, setIsMobileExpanded] = useState(false);
-  const t = useTranslations('REFERRAL.PROGRESS');
+  const t = useTranslations("REFERRAL.PROGRESS");
   const isMobile = useIsMobile();
 
   // Get progress goals from utility
@@ -85,7 +85,7 @@ export default function CreatorProgressPopover() {
 
       // Check if all checkpoints are completed for finale
       const allCheckpointsCompleted = PROGRESS_GOALS.every(
-        (goal) => currentProgress >= goal.amount
+        (goal) => currentProgress >= goal.amount,
       );
       const checkpointPositions = PROGRESS_GOALS.map((goal) => (goal.amount / MAX_PROGRESS) * 100);
 
@@ -188,9 +188,9 @@ export default function CreatorProgressPopover() {
             backdrop="blur"
             classNames={{
               content:
-                'bg-gradient-to-br from-[#1A1D26]/95 to-[#0F121C]/95 border border-yellow-500/20 rounded-2xl overflow-hidden shadow-2xl backdrop-blur-sm',
-              base: 'z-50',
-              arrow: 'border-yellow-500/30',
+                "bg-gradient-to-br from-[#1A1D26]/95 to-[#0F121C]/95 border border-yellow-500/20 rounded-2xl overflow-hidden shadow-2xl backdrop-blur-sm",
+              base: "z-50",
+              arrow: "border-yellow-500/30",
             }}
             isOpen={isDesktopExpanded}
             motionProps={{
@@ -201,7 +201,7 @@ export default function CreatorProgressPopover() {
                   scale: 1,
                   transition: {
                     duration: 0.3,
-                    ease: 'easeOut',
+                    ease: "easeOut",
                   },
                 },
                 exit: {
@@ -210,13 +210,13 @@ export default function CreatorProgressPopover() {
                   scale: 0.95,
                   transition: {
                     duration: 0.2,
-                    ease: 'easeIn',
+                    ease: "easeIn",
                   },
                 },
               },
-              initial: 'exit',
-              animate: 'enter',
-              exit: 'exit',
+              initial: "exit",
+              animate: "enter",
+              exit: "exit",
             }}
             offset={12}
             placement="top-end"
@@ -242,7 +242,7 @@ export default function CreatorProgressPopover() {
 
                 {/* Detailed Goals */}
                 <div className="space-y-3 mt-4">
-                  <h4 className="text-white font-semibold text-sm mb-3">{t('TRADING_GOALS')}</h4>
+                  <h4 className="text-white font-semibold text-sm mb-3">{t("TRADING_GOALS")}</h4>
                   {PROGRESS_GOALS.map((goal) => {
                     const isCompleted = currentProgress >= goal.amount;
                     const isCurrent = currentGoal?.amount === goal.amount;
@@ -281,10 +281,10 @@ export default function CreatorProgressPopover() {
           <Modal
             backdrop="blur"
             classNames={{
-              wrapper: 'z-50',
-              base: 'bg-gradient-to-br from-[#1A1D26]/95 to-[#0F121C]/95 border-t border-yellow-500/20 shadow-2xl backdrop-blur-sm mx-0 mb-0 mt-16 rounded-t-2xl max-h-[85vh]',
-              backdrop: 'bg-black/50',
-              closeButton: 'hidden',
+              wrapper: "z-50",
+              base: "bg-gradient-to-br from-[#1A1D26]/95 to-[#0F121C]/95 border-t border-yellow-500/20 shadow-2xl backdrop-blur-sm mx-0 mb-0 mt-16 rounded-t-2xl max-h-[85vh]",
+              backdrop: "bg-black/50",
+              closeButton: "hidden",
             }}
             isOpen={isMobileExpanded}
             motionProps={{
@@ -294,15 +294,15 @@ export default function CreatorProgressPopover() {
                   opacity: 1,
                   transition: {
                     duration: 0.3,
-                    ease: 'easeOut',
+                    ease: "easeOut",
                   },
                 },
                 exit: {
-                  y: '100%',
+                  y: "100%",
                   opacity: 0,
                   transition: {
                     duration: 0.2,
-                    ease: 'easeIn',
+                    ease: "easeIn",
                   },
                 },
               },
@@ -319,7 +319,7 @@ export default function CreatorProgressPopover() {
 
               <ModalBody className="px-4 pb-6">
                 <div className="space-y-3">
-                  <h4 className="text-white font-semibold text-sm mb-3">{t('TRADING_GOALS')}</h4>
+                  <h4 className="text-white font-semibold text-sm mb-3">{t("TRADING_GOALS")}</h4>
                   {PROGRESS_GOALS.map((goal) => {
                     const isCompleted = currentProgress >= goal.amount;
                     const isCurrent = currentGoal?.amount === goal.amount;
