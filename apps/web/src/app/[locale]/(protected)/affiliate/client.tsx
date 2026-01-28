@@ -136,8 +136,8 @@ export default function Client({ affiliateCode }: { affiliateCode: string }) {
   const locale = useLocale();
   const t = useTranslations("AFFILIATE");
 
-  const { mutate: claim, isLoading: isClaiming } = useClaimAffiliate();
-  const { mutate: updateCode, isLoading: isUpdating } = useUpdateAffiliateCode();
+  const { mutate: claim, isPending: isClaiming } = useClaimAffiliate();
+  const { mutate: updateCode, isPending: isUpdating } = useUpdateAffiliateCode();
   const [isCopied, setIsCopied] = useState(false);
   const [isEditing, setIsEditing] = useState(false);
   const [referralCode, setReferralCode] = useState(affiliateCode);

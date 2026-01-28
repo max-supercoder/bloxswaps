@@ -1,9 +1,9 @@
-'use client';
+"use client";
 
-import { Button, Card } from '@heroui/react';
-import { ArrowCounterClockwiseIcon, SparkleIcon } from '@phosphor-icons/react';
-import { useRescrapePrices } from '@web/src/hooks/admin/useAdminMutations';
-import { motion } from 'framer-motion';
+import { Button, Card } from "@heroui/react";
+import { ArrowCounterClockwiseIcon, SparkleIcon } from "@phosphor-icons/react";
+import { useRescrapePrices } from "@web/src/hooks/admin/useAdminMutations";
+import { motion } from "framer-motion";
 
 export default function PriceManagement() {
   const rescrapePrices = useRescrapePrices();
@@ -39,12 +39,12 @@ export default function PriceManagement() {
 
           <Button
             className="bg-linear-to-r from-accent to-red-600 h-11 text-white font-medium border border-accent/30 shadow-lg hover:shadow-accent/30 transition-all"
-            isLoading={rescrapePrices.isLoading}
+            isLoading={rescrapePrices.isPending}
             radius="sm"
-            startContent={!rescrapePrices.isLoading && <ArrowCounterClockwiseIcon size={18} />}
+            startContent={!rescrapePrices.isPending && <ArrowCounterClockwiseIcon size={18} />}
             onPress={() => rescrapePrices.mutate()}
           >
-            {!rescrapePrices.isLoading && 'Rescrape Prices'}
+            {!rescrapePrices.isPending && "Rescrape Prices"}
           </Button>
         </div>
       </Card>
