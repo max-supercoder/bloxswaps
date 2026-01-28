@@ -1,23 +1,10 @@
-import { Button, Card } from "@heroui/react";
-import { ArrowsClockwiseIcon } from "@phosphor-icons/react";
-import { motion } from "framer-motion";
+'use client';
 
-interface BotManagementProps {
-  tradingEnabled: boolean;
-  isLoading: {
-    toggleTrading: boolean;
-    restartBot: boolean;
-  };
-  onToggleTrading: () => void;
-  onRestartBot: () => void;
-}
+import { Button, Card } from '@heroui/react';
+import { ArrowsClockwiseIcon } from '@phosphor-icons/react';
+import { motion } from 'framer-motion';
 
-export default function BotManagement({
-  tradingEnabled,
-  isLoading,
-  onToggleTrading,
-  onRestartBot,
-}: BotManagementProps) {
+export default function BotManagement() {
   return (
     <motion.div animate="show" className="space-y-6">
       <Card className="bg-[#0A0A0B] p-5 border border-[#1A1A1D]/50">
@@ -31,35 +18,17 @@ export default function BotManagement({
             <h4 className="text-white text-sm font-medium mb-4">Trading Status</h4>
 
             <div className="bg-[#060607] rounded-md p-4 mb-5 flex items-center">
-              <div
-                className={`w-3 h-3 rounded-full ${tradingEnabled ? "bg-green-500" : "bg-red-500"}`}
-              >
-                <div
-                  className={`w-3 h-3 rounded-full ${
-                    tradingEnabled ? "bg-green-500" : "bg-red-500"
-                  } animate-ping opacity-75 absolute`}
-                />
-              </div>
-              <span className="text-white text-sm ml-3">
-                Trading is currently{" "}
-                <span className={tradingEnabled ? "text-green-400" : "text-red-400"}>
-                  {tradingEnabled ? "Enabled" : "Disabled"}
-                </span>
-              </span>
+              <div className="w-3 h-3 rounded-full bg-gray-500" />
+              <span className="text-white text-sm ml-3">Feature coming soon</span>
             </div>
 
             <Button
-              className={
-                tradingEnabled
-                  ? "bg-linear-to-r from-red-600 to-red-800 w-full"
-                  : "bg-linear-to-r from-green-600 to-green-800 w-full"
-              }
-              isLoading={isLoading.toggleTrading}
+              className="bg-linear-to-r from-gray-600 to-gray-800 w-full"
+              isDisabled
               radius="sm"
               variant="shadow"
-              onPress={onToggleTrading}
             >
-              {tradingEnabled ? "Disable Trading" : "Enable Trading"}
+              Toggle Trading
             </Button>
           </motion.div>
 
@@ -68,19 +37,15 @@ export default function BotManagement({
 
             <div className="bg-[#060607] rounded-md p-4 mb-5">
               <p className="text-sm text-gray-200 mb-1">Restart Trading Bot</p>
-              <p className="text-xs text-gray-400 mb-0">
-                If the trading bot is not responding or experiencing issues, you can restart it
-                here. This will restart all active bot processes.
-              </p>
+              <p className="text-xs text-gray-400 mb-0">Feature coming soon</p>
             </div>
 
             <Button
-              className="bg-linear-to-r from-amber-600 to-amber-800 text-white w-full"
-              isLoading={isLoading.restartBot}
+              className="bg-linear-to-r from-gray-600 to-gray-800 text-white w-full"
+              isDisabled
               radius="sm"
               startContent={<ArrowsClockwiseIcon size={16} />}
               variant="shadow"
-              onPress={onRestartBot}
             >
               Restart Bot
             </Button>

@@ -1,0 +1,143 @@
+"use client";
+
+import { ListIcon, XIcon } from "@phosphor-icons/react";
+import { motion } from "framer-motion";
+import { useEffect, useRef } from "react";
+
+import { useAdminStore } from "@web/src/stores/admin";
+import { useAuthStore } from "@web/src/stores/auth";
+import { usePathname, useRouter } from "next/navigation";
+
+import AdminHeader from "./AdminHeader";
+import Sidebar from "../Sidebar";
+import { DEFAULT_VALUES, MAIN_NAVIGATION_ITEMS, MOBILE_BUTTON_CONFIG, Z_INDEX } from "../constants";
+import type { MainTab } from "../types";
+
+export default function AdminLayoutClient({ children }: { children: React.ReactNode }) {
+  const { user, isAuthenticated } = useAuthStore();
+  const { sidebarCollapsed, mobileMenuOpen, toggleSidebar, toggleMobileMenu, setMobileMenuOpen } =
+    useAdminStore();
+  const router = useRouter();
+  const pathname = usePathname();
+  const constraintsRef = useRef<HTMLDivElement>(null);
+
+  // Client-side auth guard
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+
+    const checkAuth = () => {
+      if (!isAuthenticated || !user?.roles?.includes("ADMIN")) {
+        router.push("/trade");
+      }
+    };
+
+    const timer = setTimeout(checkAuth, DEFAULT_VALUES.AUTH_CHECK_DELAY);
+    return () => clearTimeout(timer);
+  }, [isAuthenticated, user, router]);
+
+  // Close mobile menu on resize
+  useEffect(() => {
+    const handleResize = () => {
+      if (window.innerWidth >= 768 && mobileMenuOpen) {
+        setMobileMenuOpen(false);
+      }
+    };
+
+    window.addEventListener("resize", handleResize);
+    return () => window.removeEventListener("resize", handleResize);
+  }, [mobileMenuOpen, setMobileMenuOpen]);
+
+  if (!isAuthenticated || !user?.roles?.includes("ADMIN")) {
+    return null;
+  }
+
+  // Extract active tab from pathname (e.g., /admin/users -> users)
+  const pathSegments = pathname.split("/");
+  const activeTab = pathSegments[pathSegments.length - 1] || "users";
+
+  const handleTabChange = (tab: string) => {
+    router.push(`/admin/${tab}`);
+    if (mobileMenuOpen) {
+      setMobileMenuOpen(false);
+    }
+  };
+
+  const buttonStyles = {
+    width: MOBILE_BUTTON_CONFIG.SIZE,
+    height: MOBILE_BUTTON_CONFIG.SIZE,
+    borderRadius: MOBILE_BUTTON_CONFIG.BORDER_RADIUS,
+    display: "flex",
+    alignItems: "center",
+    justifyContent: "center",
+    cursor: "pointer",
+    boxShadow: MOBILE_BUTTON_CONFIG.SHADOW,
+    pointerEvents: "auto" as const,
+    position: "absolute" as const,
+    top: MOBILE_BUTTON_CONFIG.POSITION.TOP,
+    right: MOBILE_BUTTON_CONFIG.POSITION.RIGHT,
+  };
+
+  return (
+    <div className="min-h-screen bg-[#06080D]">
+      <div className="flex flex-col md:flex-row h-screen bg-[#030304] overflow-hidden">
+        {/* Floating draggable button for mobile */}
+        <motion.div
+          ref={constraintsRef}
+          className="h-3/4 w-screen fixed mt-16 z-10 md:hidden pointer-events-none"
+          style={{ zIndex: Z_INDEX.MOBILE_BUTTON_CONTAINER }}
+        >
+          <motion.div
+            drag
+            className="bg-btn-grad border-2 border-accent"
+            dragConstraints={constraintsRef}
+            dragElastic={0.1}
+            style={buttonStyles}
+            onClick={toggleMobileMenu}
+          >
+            {mobileMenuOpen ? (
+              <XIcon color="#fff" size={24} />
+            ) : (
+              <ListIcon color="#fff" size={24} />
+            )}
+          </motion.div>
+        </motion.div>
+
+        {/* Mobile menu overlay */}
+        {mobileMenuOpen && (
+          <button
+            className="md:hidden fixed inset-0 bg-black/50 z-40"
+            style={{ zIndex: Z_INDEX.MOBILE_OVERLAY }}
+            type="button"
+            onClick={toggleMobileMenu}
+          />
+        )}
+
+        {/* Sidebar */}
+        <div
+          className={`
+            ${mobileMenuOpen ? "translate-x-0" : "-translate-x-full"}
+            md:translate-x-0 fixed md:relative z-40 transition-transform duration-300 ease-in-out
+            h-screen bg-[#0A0A0B] border-r border-[#1A1A1D]/30
+          `}
+          style={{ zIndex: Z_INDEX.SIDEBAR }}
+        >
+          <Sidebar
+            activeTab={activeTab}
+            collapsed={sidebarCollapsed}
+            items={MAIN_NAVIGATION_ITEMS}
+            onTabChange={handleTabChange}
+            onToggleCollapse={toggleSidebar}
+          />
+        </div>
+
+        {/* Main content */}
+        <div className="flex-1 overflow-auto h-screen md:h-auto">
+          <div className="p-3 md:p-5 [scrollbar-gutter:stable]">
+            <AdminHeader activeTab={activeTab as MainTab} navigationItems={MAIN_NAVIGATION_ITEMS} />
+            {children}
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}

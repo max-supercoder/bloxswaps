@@ -1,20 +1,10 @@
 'use client';
 
 import { Button, Card, Textarea } from '@heroui/react';
-import { ProhibitIcon, ShieldCheckIcon, UserIcon } from '@phosphor-icons/react';
-import type { AdminSearchResultRobloxUser } from '@web/src/types/admin';
+import { ProhibitIcon, ShieldCheckIcon } from '@phosphor-icons/react';
+import { useBanUser, useUnbanUser } from '@web/src/hooks/admin/useAdminMutations';
 import { motion } from 'framer-motion';
 import { useState } from 'react';
-
-interface UserActionsProps {
-  selectedUser: AdminSearchResultRobloxUser | null;
-  isLoading: {
-    banUser: boolean;
-    unbanUser: boolean;
-  };
-  onBanUser: (username?: string, reason?: string) => void;
-  onUnbanUser: (username?: string) => void;
-}
 
 const containerVariants = {
   hidden: { opacity: 0 },
@@ -39,12 +29,9 @@ const cardVariants = {
   },
 };
 
-export default function UserActions({
-  selectedUser,
-  isLoading,
-  onBanUser,
-  onUnbanUser,
-}: UserActionsProps) {
+export default function UserActions() {
+  const banUser = useBanUser();
+  const unbanUser = useUnbanUser();
   const [reason, setReason] = useState('');
 
   const inputStyles = {
@@ -71,11 +58,11 @@ export default function UserActions({
   };
 
   const handleBan = () => {
-    onBanUser(selectedUser?.username, reason.trim() || undefined);
+    banUser.mutate(reason.trim() || undefined);
   };
 
   const handleUnban = () => {
-    onUnbanUser(selectedUser?.username);
+    unbanUser.mutate();
   };
 
   return (
@@ -97,62 +84,48 @@ export default function UserActions({
               </div>
             </div>
 
-            {selectedUser ? (
-              <>
-                <div className="grid gap-4 md:grid-cols-2">
-                  <Textarea
-                    classNames={textareaStyles}
-                    label="Ban Reason"
-                    placeholder="Provide an optional reason for the ban"
-                    value={reason}
-                    onValueChange={setReason}
-                  />
-                  <div className="bg-[#060607] border border-[#1A1A1D]/40 rounded-md p-4 text-sm text-gray-300 space-y-2">
-                    <div className="flex items-center gap-2 text-white font-semibold">
-                      <ShieldCheckIcon className="text-[#EA384D]" size={16} />
-                      <span>Moderation Notes</span>
-                    </div>
-                    <p className="text-xs text-gray-400">
-                      Bans apply instantly and prevent the user from accessing trading features
-                      until they are unbanned.
-                    </p>
-                    <p className="text-xs text-gray-500">
-                      Reasons help the team keep track of enforcement history but are not required.
-                    </p>
-                  </div>
+            <div className="grid gap-4 md:grid-cols-2">
+              <Textarea
+                classNames={textareaStyles}
+                label="Ban Reason"
+                placeholder="Provide an optional reason for the ban"
+                value={reason}
+                onValueChange={setReason}
+              />
+              <div className="bg-[#060607] border border-[#1A1A1D]/40 rounded-md p-4 text-sm text-gray-300 space-y-2">
+                <div className="flex items-center gap-2 text-white font-semibold">
+                  <ShieldCheckIcon className="text-[#EA384D]" size={16} />
+                  <span>Moderation Notes</span>
                 </div>
-
-                <div className="grid gap-4 md:grid-cols-2">
-                  <Button
-                    className="bg-linear-to-r from-red-600 to-red-500 h-11 text-white font-medium border border-red-400/30 shadow-lg hover:shadow-red-600/30 transition-all"
-                    isLoading={isLoading.banUser}
-                    startContent={<ProhibitIcon size={18} />}
-                    onPress={handleBan}
-                  >
-                    Ban User
-                  </Button>
-                  <Button
-                    className="bg-linear-to-r from-emerald-600 to-emerald-500 h-11 text-white font-medium border border-emerald-400/30 shadow-lg hover:shadow-emerald-600/30 transition-all"
-                    isLoading={isLoading.unbanUser}
-                    startContent={<ShieldCheckIcon size={18} />}
-                    variant="shadow"
-                    onPress={handleUnban}
-                  >
-                    Unban User
-                  </Button>
-                </div>
-              </>
-            ) : (
-              <Card className="bg-linear-to-br from-[#0A0A0B] to-[#1A1A1D]/20 border border-[#1A1A1D]/50 shadow-2xl shadow-black/25 py-12 flex flex-col items-center">
-                <div className="p-4 bg-linear-to-r from-[#EA384D]/10 to-[#D31027]/10 rounded-full mb-4">
-                  <UserIcon className="text-[#EA384D]" size={32} />
-                </div>
-                <h4 className="text-white font-medium mb-2">No User Selected</h4>
-                <p className="text-gray-400 text-sm max-w-sm text-center">
-                  Select a user to manage moderation actions like bans and unbans.
+                <p className="text-xs text-gray-400">
+                  Bans apply instantly and prevent the user from accessing trading features
+                  until they are unbanned.
                 </p>
-              </Card>
-            )}
+                <p className="text-xs text-gray-500">
+                  Reasons help the team keep track of enforcement history but are not required.
+                </p>
+              </div>
+            </div>
+
+            <div className="grid gap-4 md:grid-cols-2">
+              <Button
+                className="bg-linear-to-r from-red-600 to-red-500 h-11 text-white font-medium border border-red-400/30 shadow-lg hover:shadow-red-600/30 transition-all"
+                isLoading={banUser.isLoading}
+                startContent={<ProhibitIcon size={18} />}
+                onPress={handleBan}
+              >
+                Ban User
+              </Button>
+              <Button
+                className="bg-linear-to-r from-emerald-600 to-emerald-500 h-11 text-white font-medium border border-emerald-400/30 shadow-lg hover:shadow-emerald-600/30 transition-all"
+                isLoading={unbanUser.isLoading}
+                startContent={<ShieldCheckIcon size={18} />}
+                variant="shadow"
+                onPress={handleUnban}
+              >
+                Unban User
+              </Button>
+            </div>
           </div>
         </Card>
       </motion.div>
