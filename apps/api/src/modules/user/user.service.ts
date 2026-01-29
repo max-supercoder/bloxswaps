@@ -4,7 +4,12 @@ import {
 } from '@api/src/constants/endpoints.constants';
 import { User } from '@bloxswaps/database';
 import { Decimal } from '@bloxswaps/database/generated/client/runtime/library';
-import { BadRequestException, Injectable, InternalServerErrorException } from '@nestjs/common';
+import {
+  BadRequestException,
+  Injectable,
+  InternalServerErrorException,
+  NotFoundException,
+} from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { PrismaService } from '../prisma/prisma.service';
 
@@ -54,7 +59,7 @@ export class UserService {
   }
 
   async getUserByRobloxUsername(robloxUsername: User['robloxUsername']): Promise<User> {
-    return await this.prisma.user.findFirstOrThrow({
+    const user = await this.prisma.user.findFirst({
       where: {
         robloxUsername: {
           equals: robloxUsername,
@@ -62,6 +67,10 @@ export class UserService {
         },
       },
     });
+
+    if (!user) throw new NotFoundException('User not found');
+
+    return user;
   }
 
   async incrementUserBalance(userId: string, siteBalanceDifference: Decimal) {

@@ -1,7 +1,6 @@
 import { IsDefined, IsNumber } from 'class-validator';
-import { RobloxUsernameRequestDto } from './roblox-username-request.dto';
 
-export class IncrementUserBalanceRequestDto extends RobloxUsernameRequestDto {
+export class IncrementUserBalanceRequestDto {
   @IsDefined()
   @IsNumber()
   siteBalanceIncrement: number;
