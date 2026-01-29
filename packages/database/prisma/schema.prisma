@@ -326,9 +326,9 @@ model SiteBalanceTransaction {
   user                User                         @relation(fields: [userId], references: [id])
   tradeId             String?                      @map("trade_id")
   trade               Trade?                       @relation(fields: [tradeId], references: [id])
-  amount              Decimal
-  startingSiteBalance Decimal
-  endingSiteBalance   Decimal
+  amount              Decimal                      @db.Decimal(1000, 2)
+  startingSiteBalance Decimal                      @map("starting_site_balance") @db.Decimal(1000, 2)
+  endingSiteBalance   Decimal                      @map("ending_site_balance") @db.Decimal(1000, 2)
   reason              SiteBalanceTransactionReason
   createdAt           DateTime                     @default(now()) @map("created_at")
 
