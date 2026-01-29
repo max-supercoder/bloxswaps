@@ -480,6 +480,20 @@
         "EMPTY": "No items to display.",
         "CHROMA": "CHROMA"
       }
+    },
+    "HOME_PAGE": {
+      "HERO_SECTION": {
+        "HEADING": "<accent>SAFE & INSTANT</accent> MM2 ITEMS TRADING!",
+        "SUBTITLE": "Get the MM2 items you want with <accent>no scams, fast and easy.</accent>",
+        "DESCRIPTION": "Bloxswaps offer the fastest MM2 item trades using secure trading bots. No waiting, no scams - get your dream items today.",
+        "CTA_BUTTON": "Start Trading",
+        "STATS": {
+          "TRADES_COMPLETED": "Trades Completed",
+          "REGISTERED_USERS": "Registered Users",
+          "MM2_ITEMS_AVAILABLE": "MM2 Items Available",
+          "LIVE_SUPPORT": "Live Support"
+        }
+      }
     }
   },
   "REFERRAL": {

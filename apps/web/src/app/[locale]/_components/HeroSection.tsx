@@ -7,6 +7,7 @@ import {
 } from "@phosphor-icons/react/dist/ssr";
 import WeaponsImage from "@web/public/images/homepage/Weapons.png";
 import CountUp from "@web/src/components/ui/common/Count";
+import { getTranslations } from "next-intl/server";
 import Image from "next/image";
 import { SiRoblox } from "react-icons/si";
 import RadialGlow from "./common/RadialGlow";
@@ -76,27 +77,28 @@ const Weapons = () => {
   );
 };
 
-const HeroStats = () => {
+const HeroStats = async () => {
+  const t = await getTranslations("PAGES.HOME_PAGE.HERO_SECTION.STATS");
   const ICON_SIZE = 60;
   const ICON_CLASSNAME = "text-accent min-w-[60px]";
   const HeroData = [
     {
-      label: "Trades Completed",
+      label: t("TRADES_COMPLETED"),
       icon: <ArrowsLeftRightIcon className={ICON_CLASSNAME} size={ICON_SIZE} />,
       value: 400000,
     },
     {
-      label: "Registered Users",
+      label: t("REGISTERED_USERS"),
       icon: <UsersIcon className={ICON_CLASSNAME} size={ICON_SIZE} />,
       value: 95000,
     },
     {
-      label: "MM2 Items Available",
+      label: t("MM2_ITEMS_AVAILABLE"),
       icon: <PackageIcon className={ICON_CLASSNAME} size={ICON_SIZE} />,
       value: 10000,
     },
     {
-      label: "Live Support",
+      label: t("LIVE_SUPPORT"),
       icon: <HeadsetIcon className={ICON_CLASSNAME} size={ICON_SIZE} />,
       value: "24/7",
     },
@@ -109,7 +111,7 @@ const HeroStats = () => {
           <div
             key={item.label}
             className={cn(
-              "text-center w-full grid grid-cols-3 bg-linear-to-b from-white/5  to-accent/5 px-8 py-4 rounded-md relative backdrop-blur-md will-change-contents shadow-black",
+              "text-center w-full grid grid-cols-3 bg-linear-to-b from-white/5  to-accent/5 p-4 rounded-md relative backdrop-blur-md will-change-contents shadow-black",
               "before:content-[''] before:absolute before:inset-0 before:bg-linear-to-b before:from-white/5  before:to-[#06080D]/5 before:rounded-md before:-z-10",
               "after:content-[''] after:w-full after:scale-50 after:h-1 after:absolute after:bottom-0 after:translate-y-1 after:bg-accent after:-z-15",
             )}
@@ -128,7 +130,8 @@ const HeroStats = () => {
   );
 };
 
-export default function HeroSection() {
+export default async function HeroSection() {
+  const t = await getTranslations("PAGES.HOME_PAGE.HERO_SECTION");
   return (
     <section className="relative min-h-dvh h-full w-full flex flex-col gap-24 items-center justify-center -mt-16 px-8 sm:px-16 pb-8 xl:px-56 2xl:px-72 pt-32 lg:pb-1 overflow-hidden">
       <div className="absolute inset-0 overflow-hidden pointer-events-none">
@@ -139,16 +142,16 @@ export default function HeroSection() {
           {/* Left side - Text */}
           <div className="w-full xl:w-1/2 max-w-lg z-10 h-full self-start lg:self-center">
             <h1 className="text-white text-4xl md:text-5xl font-extrabold leading-[120%]">
-              <span className="text-accent">SAFE & INSTANT</span> MM2 ITEMS TRADING!
+              {t.rich("HEADING", {
+                accent: (chunks) => <span className="text-accent">{chunks}</span>,
+              })}
             </h1>
             <p className="text-white">
-              Get the MM2 items you want with{" "}
-              <span className="text-accent underline">no scams, fast and easy.</span>
+              {t.rich("SUBTITLE", {
+                accent: (chunks) => <span className="text-accent underline">{chunks}</span>,
+              })}
             </p>
-            <p className="mt-2 text-gray-500 font-normal mb-18">
-              Bloxswaps offer the fastest MM2 item trades using secure trading bots. No waiting, no
-              scams - get your dream items today.
-            </p>
+            <p className="mt-2 text-gray-500 font-normal mb-18">{t("DESCRIPTION")}</p>
 
             {/* base: "relative before:absolute before:inset-0 before:p-[1px] before:rounded-full before:bg-gradient-to-b before:from-[#7289DA]/50 before:via-[#7289DA]/25 to-[#7289DA]/15 before:-z-10 after:absolute after:inset-[1px] after:rounded-full after:bg-black/90 after:-z-[5] bg-[#7289DA]/15 text-[#7289DA] hover:before:opacity-75 transition-all p-2 flex items-center justify-center cursor-pointer", // Adjusted Discord colors
                   content: "flex items-center justify-center uppercase font-bold text-xs", */}
@@ -175,7 +178,7 @@ export default function HeroSection() {
               )}
             >
               <SiRoblox className="mr-2 -translate-y-0.5" size={21} />
-              Start Trading
+              {t("CTA_BUTTON")}
             </button>
             <RadialGlow />
           </div>
