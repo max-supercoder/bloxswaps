@@ -162,6 +162,7 @@ async function translateWithDeepL(text, targetLang, retryCount = 0) {
       {
         headers: {
           "Content-Type": "application/x-www-form-urlencoded",
+          Authorization: `DeepL-Auth-Key ${deeplApiKey}`,
         },
         timeout: 10000, // 10 second timeout
       },
@@ -191,7 +192,9 @@ async function translateWithDeepL(text, targetLang, retryCount = 0) {
     // Last resort: return original text (better than [TODO])
     console.error(`❌ DeepL translation failed after ${retryCount + 1} attempts: ${err.message}`);
     console.log(`📝 Keeping original text: "${text}"`);
-    return text; // Return original text instead of [TODO]
+
+    throw Error(`Translation process failed ${err.message}`);
+    // return text; // Return original text instead of [TODO]
   }
 }
 
