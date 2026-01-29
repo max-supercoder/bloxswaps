@@ -1,7 +1,6 @@
 import { IsNotEmpty, IsOptional, IsString } from 'class-validator';
-import { RobloxUsernameRequestDto } from './roblox-username-request.dto';
 
-export class BanUserRequestDto extends RobloxUsernameRequestDto {
+export class BanUserRequestDto {
   @IsOptional()
   @IsString()
   @IsNotEmpty()
