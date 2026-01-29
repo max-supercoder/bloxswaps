@@ -4,6 +4,7 @@ import generateSEO from "@web/src/utils/seo";
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 import CTASection from "./_components/CTASection";
+import ExpandedFAQsSEOSection from "./_components/ExpandedFAQsSEOSection";
 import HeroSection from "./_components/HeroSection";
 import HowItWorksSection from "./_components/HowItWorksSection";
 import MostTradedSection from "./_components/MostTradedSection";
@@ -75,6 +76,7 @@ export default async function HomePage() {
       <MostTradedSection />
       <HowItWorksSection />
       <CTASection />
+      <ExpandedFAQsSEOSection />
     </div>
   );
 }
