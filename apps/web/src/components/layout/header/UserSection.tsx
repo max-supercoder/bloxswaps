@@ -275,7 +275,7 @@ export default function UserSection() {
                             <span>Affiliate</span>
                           </Button>
 
-                          {user?.roles?.includes("ADMIN") && (
+                          {user?.roles?.length ? (
                             <Button
                               as="a"
                               className="flex items-center justify-start gap-2 text-amber-400 hover:text-amber-300 text-xs py-1.5 transition-colors hover:bg-white/5 w-full"
@@ -284,7 +284,7 @@ export default function UserSection() {
                               <ShieldIcon className="h-3.5 w-3.5" />
                               <span>Admin Panel</span>
                             </Button>
-                          )}
+                          ) : null}
 
                           {/* Logout option */}
                           <Button

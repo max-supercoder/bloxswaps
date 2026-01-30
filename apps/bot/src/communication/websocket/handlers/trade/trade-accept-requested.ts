@@ -1,7 +1,7 @@
 import { TradeRole } from "@bloxswaps/database";
 import { botManager } from "../../../../bot-management/index.js";
 import { MESSAGE_TYPES } from "../../../../constants/messaging.constants.js";
-import { TradeAcceptRequestedMessage } from "../../schemas/index.js";
+import type { TradeAcceptRequestedMessage } from "../../schemas/index.js";
 import { performFraudCheck } from "../../utils/fraud-detection.js";
 import { getDisplayName } from "../../utils/items.js";
 import { BaseEventHandler } from "../base-handler.js";
@@ -35,7 +35,7 @@ export class TradeAcceptRequestedHandler extends BaseEventHandler<TradeAcceptReq
       // First, check if the trade is still active in the database
       const botTrade = await this.tradeService.getBotTradeById(tradeState.tradeId, true);
       if (!botTrade) {
-        this.log("warn", `Trade no longer active in database`, {
+        this.log("info", `Trade no longer active in database`, {
           botId,
           tradeId: tradeState.tradeId,
         });
@@ -54,7 +54,7 @@ export class TradeAcceptRequestedHandler extends BaseEventHandler<TradeAcceptReq
       // Secondly, we check if the parent trade is still active
       const parentTrade = await this.tradeService.getTradeById(botTrade.trade.id, true);
       if (!parentTrade) {
-        this.log("warn", `Parent trade no longer active in database`, {
+        this.log("info", `Parent trade no longer active in database`, {
           botId,
           tradeId: botTrade.trade.id,
         });
@@ -85,7 +85,7 @@ export class TradeAcceptRequestedHandler extends BaseEventHandler<TradeAcceptReq
       });
 
       if (!hasAllItems) {
-        this.log("warn", `Certain items are needed to complete the trade`, {
+        this.log("info", `Certain items are needed to complete the trade`, {
           botId,
           tradeId: tradeState.tradeId,
           expectedItems: expectedItems.length,
@@ -151,7 +151,7 @@ export class TradeAcceptRequestedHandler extends BaseEventHandler<TradeAcceptReq
         botTrade.trade.user.siteBalance,
       );
       if (isFraud) {
-        this.log("warn", `Fraud detected`, { botId, reason, newBalance });
+        this.log("info", `Fraud detected`, { botId, reason, newBalance });
         await Promise.all([
           this.gameSessionManager.declineTrade(botId),
           this.gameSessionManager.clearBotTrade(botId),
@@ -174,7 +174,7 @@ export class TradeAcceptRequestedHandler extends BaseEventHandler<TradeAcceptReq
         );
 
       if (botItemsMismatched) {
-        this.log("warn", `Bot items mismatched`, {
+        this.log("info", `Bot items mismatched`, {
           botId,
           tradeId: tradeState.tradeId,
           botItems,
@@ -205,7 +205,7 @@ export class TradeAcceptRequestedHandler extends BaseEventHandler<TradeAcceptReq
 
   async validate(message: TradeAcceptRequestedMessage): Promise<boolean> {
     if (!message.botId || !message.tradeItems) {
-      this.log("warn", "Missing required fields in trade accept request", {
+      this.log("info", "Missing required fields in trade accept request", {
         hasBotId: !!message.botId,
         hasTradeItems: !!message.tradeItems,
       });

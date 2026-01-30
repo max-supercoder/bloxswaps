@@ -8,6 +8,7 @@ import { TradeService } from './trade.service';
 
 @Module({
   imports: [UserModule, SettingsModule, BotModule],
+  exports: [TradeService],
   providers: [TradeService, TradeCleanupService],
   controllers: [TradeController],
 })

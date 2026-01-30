@@ -1,5 +1,6 @@
 import { PartialSession } from '@api/src/common/types/session.types';
 import { SESSION_COOKIE_NAME } from '@api/src/constants/auth.constants';
+import { RobloxUsernameRequestDto, SessionResponseDto } from '@bloxswaps/dto';
 import {
   BadRequestException,
   Body,
@@ -14,7 +15,6 @@ import {
 import type { Response } from 'express';
 import { AuthService } from './auth.service';
 import { Public } from './public.decorator';
-import { UsernameDto, SessionResponseDto } from '@bloxswaps/dto';
 
 @Controller('auth')
 export class AuthController {
@@ -22,19 +22,22 @@ export class AuthController {
 
   @Post('passphrase')
   @Public()
-  createPassphrase(@Body(new ValidationPipe()) args: UsernameDto) {
-    return this.authService.createPassphrase(args);
+  createPassphrase(@Body(new ValidationPipe()) args: RobloxUsernameRequestDto) {
+    return this.authService.createPassphrase(args.robloxUsername);
   }
 
   @Post('login')
   @Public()
   @SerializeOptions({ type: SessionResponseDto })
-  async login(@Body(new ValidationPipe()) args: UsernameDto, @Session() session: PartialSession) {
+  async login(
+    @Body(new ValidationPipe()) args: RobloxUsernameRequestDto,
+    @Session() session: PartialSession
+  ) {
     // If the user already has a valid session, just return that don't create another.
     if (session.user) return session;
 
     // Otherwise, create a new session and return it.
-    const user = await this.authService.verifyLogin(args);
+    const user = await this.authService.verifyLogin(args.robloxUsername);
     session.user = user;
     session.expires = session.cookie.expires || undefined;
     return session;

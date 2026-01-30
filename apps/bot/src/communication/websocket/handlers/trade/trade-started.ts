@@ -1,10 +1,10 @@
-import { Bot, BotTradeStatus, Prisma, TradeRole } from "@bloxswaps/database";
+import { type Bot, BotTradeStatus, type Prisma, TradeRole } from "@bloxswaps/database";
 import { botManager, sendFriendRequest } from "../../../../bot-management/index.js";
 import { MESSAGE_TYPES } from "../../../../constants/messaging.constants.js";
 import { tradeTimeoutService } from "../../../../services/trade-timeout.service.js";
-import { TradeWithAllRelations } from "../../../services/trade.js";
-import { TradeStartedMessage } from "../../schemas/index.js";
-import { TradeState } from "../../types.js";
+import type { TradeWithAllRelations } from "../../../services/trade.js";
+import type { TradeStartedMessage } from "../../schemas/index.js";
+import type { TradeState } from "../../types.js";
 import { performFraudCheck } from "../../utils/fraud-detection.js";
 import { getDisplayName } from "../../utils/items.js";
 import { BaseEventHandler } from "../base-handler.js";
@@ -37,7 +37,7 @@ export class TradeStartedHandler extends BaseEventHandler<TradeStartedMessage> {
       this.log("info", `Trade started - user trade`, { userTrade });
 
       if (!userTrade) {
-        this.log("warn", `No active USER_TRADE found for user`, { userId, username });
+        this.log("info", `No active USER_TRADE found for user`, { userId, username });
 
         // decline and clear if there's no user trade
         await Promise.all([
@@ -65,7 +65,7 @@ export class TradeStartedHandler extends BaseEventHandler<TradeStartedMessage> {
       );
 
       if (isFraud) {
-        this.log("warn", `Fraud detected`, { botId, userId, username, reason, newBalance });
+        this.log("info", `Fraud detected`, { botId, userId, username, reason, newBalance });
         await Promise.all([
           this.tradeService.cancelEntireTrade(userTrade.id, reason),
           this.gameSessionManager.declineTrade(botId),
@@ -111,7 +111,7 @@ export class TradeStartedHandler extends BaseEventHandler<TradeStartedMessage> {
       // check if there's already a trade state for this bot
       const currentTradeState = this.gameSessionManager.getBotState(botId)?.currentTrade;
       if (currentTradeState) {
-        this.log("warn", `Trade already started for bot`, {
+        this.log("info", `Trade already started for bot`, {
           botId,
           tradeId: currentTradeState.tradeId,
         });
@@ -268,7 +268,7 @@ export class TradeStartedHandler extends BaseEventHandler<TradeStartedMessage> {
       .map((item) => `${item.quantity}x ${getDisplayName(item.itemDetails.inGameName)}`)
       .join(", ");
 
-    this.log("warn", `Bot missing required items for trade`, {
+    this.log("info", `Bot missing required items for trade`, {
       botId: bot.id,
       tradeId: userTrade.id,
       missingItems: missingItems.length,

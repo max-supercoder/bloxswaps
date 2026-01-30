@@ -1,14 +1,13 @@
-import { create } from "zustand";
-import { createJSONStorage, persist, type StateStorage } from "zustand/middleware";
-import type { AuthUser } from "../@types/auth";
-import { deleteAuthCookie } from "../app/actions";
-import { apiService } from "../lib/api";
-import { affiliate } from "../lib/api/affiliate";
-import { auth } from "../lib/api/auth";
-import { api } from "../lib/api/instance";
-import { user as userApi } from "../lib/api/user";
-import { fetchRobloxAvatar } from "../utils/roblox";
-import { useInventoryStore } from "./inventory";
+import { create } from 'zustand';
+import { createJSONStorage, persist, type StateStorage } from 'zustand/middleware';
+import type { AuthUser } from '../@types/auth';
+import { deleteAuthCookie } from '../app/actions';
+import { apiService } from '../lib/api';
+import { affiliate } from '../lib/api/affiliate';
+import { auth } from '../lib/api/auth';
+import { user as userApi } from '../lib/api/user';
+import { fetchRobloxAvatar } from '../utils/roblox';
+import { useInventoryStore } from './inventory';
 
 interface AuthState {
   user: AuthUser | null;
@@ -31,7 +30,7 @@ interface AuthActions {
   verifyLogin: (username: string) => Promise<boolean>;
   logout: () => Promise<void>;
   updateBalance: () => Promise<void>;
-  setUser: (user: Omit<AuthUser, "avatar"> | null) => void;
+  setUser: (user: Omit<AuthUser, 'avatar'> | null) => void;
   setSiteBalance: (siteBalance: number) => void;
   clearUser: () => void;
   fetchAvatar: () => Promise<string | undefined>;
@@ -73,15 +72,12 @@ export const useAuthStore = create<AuthState & AuthActions>()(
 
       setUser: async (user) => {
         if (user) {
-          let _avatarUrl: string | undefined;
           const robloxUsername = user.robloxUsername;
 
           if (user.robloxUserId) {
-            try {
-              _avatarUrl = (await get().fetchAvatar()) || "";
-            } catch (_error) {
-              // Silent fail
-            }
+            get()
+              .fetchAvatar()
+              .catch(() => {}); //silently fail
           }
 
           const userWithExtras: AuthUser = {
@@ -113,16 +109,15 @@ export const useAuthStore = create<AuthState & AuthActions>()(
       getPassphrase: async (username: string) => {
         set({ isPassphraseLoading: true, error: null, passphrase: null });
         try {
-          const response = await api.post("/auth/passphrase", { username });
-          const passphraseValue = response.data.data?.passphrase || response.data.passphrase;
+          const passphraseValue = await auth.getPassphrase(username);
           if (!passphraseValue) {
-            throw new Error("No passphrase received from server");
+            throw new Error('No passphrase received from server');
           }
           set({ isPassphraseLoading: false, passphrase: passphraseValue });
           return passphraseValue;
         } catch (error: unknown) {
           console.error(error);
-          set({ error: error instanceof Error ? error.message : "Failed to get passphrase" });
+          set({ error: error instanceof Error ? error.message : 'Failed to get passphrase' });
           throw error;
         } finally {
           set({ isPassphraseLoading: false });
@@ -132,14 +127,14 @@ export const useAuthStore = create<AuthState & AuthActions>()(
       verifyLogin: async (username: string) => {
         set({ isLoading: true, error: null });
         try {
-          const response = await api.post("/auth/login", { username });
+          const loginData = await auth.login(username);
 
-          const [_balance, appliedCode] = await Promise.all([
+          const [balance, appliedCode] = await Promise.all([
             apiService.user.getBalance(),
             apiService.affiliate.getAppliedCode(),
           ]);
 
-          const userData = response.data.data.user || {};
+          const userData = loginData.user || {};
           const user: AuthUser = {
             id: userData.id,
             robloxUsername: username,
@@ -149,7 +144,7 @@ export const useAuthStore = create<AuthState & AuthActions>()(
             // siteBalance: balance ?? new Decimal(0),
             appliedCode: appliedCode ? appliedCode.code : undefined,
           };
-          set({ user, isAuthenticated: true, passphrase: null });
+          set({ user, siteBalance: balance.toNumber(), isAuthenticated: true, passphrase: null });
 
           if (user.robloxUserId) {
             const avatarUrl = await fetchRobloxAvatar(user.robloxUserId);
@@ -158,7 +153,7 @@ export const useAuthStore = create<AuthState & AuthActions>()(
           return true;
         } catch (error: unknown) {
           set({
-            error: error instanceof Error ? error.message : "Login verification failed",
+            error: error instanceof Error ? error.message : 'Login verification failed',
             isAuthenticated: false,
           });
           throw error;
@@ -170,12 +165,12 @@ export const useAuthStore = create<AuthState & AuthActions>()(
       logout: async () => {
         set({ isLoading: true, error: null });
         try {
-          await api.post("/auth/logout");
+          await auth.logout();
           useInventoryStore.getState().resetUserState();
           await deleteAuthCookie();
           get().clearUser();
         } catch (error: unknown) {
-          set({ error: error instanceof Error ? error.message : "Unknown logout error" });
+          set({ error: error instanceof Error ? error.message : 'Unknown logout error' });
         } finally {
           set({ isLoading: false });
         }
@@ -188,7 +183,7 @@ export const useAuthStore = create<AuthState & AuthActions>()(
           const siteBalance = (await apiService.user.getBalance()).toNumber();
           set({ siteBalance });
         } catch (error) {
-          console.error("Failed to update balance", error);
+          console.error('Failed to update balance', error);
         }
       },
 
@@ -200,9 +195,9 @@ export const useAuthStore = create<AuthState & AuthActions>()(
           const avatarUrl: string = await fetch(
             `https://thumbnails.roproxy.com/v1/users/avatar-headshot?userIds=${user.robloxUserId}&size=150x150&format=Png&isCircular=false`,
             {
-              method: "GET",
-              referrerPolicy: "no-referrer",
-            },
+              method: 'GET',
+              referrerPolicy: 'no-referrer',
+            }
           )
             .then(async (response) => {
               return (await response.json()).data[0].imageUrl;
@@ -237,12 +232,12 @@ export const useAuthStore = create<AuthState & AuthActions>()(
             ...user,
             robloxUsername: identity.username || user.robloxUsername,
             robloxDisplayName: identity.displayName || user.robloxDisplayName || identity.username,
-            robloxUserId: identity.userId || user.robloxUserId || "",
+            robloxUserId: identity.userId || user.robloxUserId || '',
           };
           set({
             user: updatedUser,
             isAuthenticated: true,
-            avatarUrl: identity.avatarUrl || get().avatarUrl || "",
+            avatarUrl: identity.avatarUrl || get().avatarUrl || '',
           });
           return true;
         } catch (_error) {
@@ -253,7 +248,7 @@ export const useAuthStore = create<AuthState & AuthActions>()(
       },
       initializeUser: async () => {
         const isInitialized = get().isInitialized;
-        const isClient = typeof window !== "undefined";
+        const isClient = typeof window !== 'undefined';
 
         if (isInitialized || !isClient) return;
         try {
@@ -281,9 +276,9 @@ export const useAuthStore = create<AuthState & AuthActions>()(
       },
     }),
     {
-      name: "auth",
+      name: 'auth',
       storage: createJSONStorage(() =>
-        typeof window !== "undefined" ? sessionStorage : createNoopStorage(),
+        typeof window !== 'undefined' ? sessionStorage : createNoopStorage()
       ),
       partialize: ({ isAuthenticated, user, siteBalance, avatarUrl }) => ({
         user,
@@ -291,6 +286,6 @@ export const useAuthStore = create<AuthState & AuthActions>()(
         siteBalance,
         avatarUrl,
       }),
-    },
-  ),
+    }
+  )
 );

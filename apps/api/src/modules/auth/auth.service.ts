@@ -3,34 +3,31 @@ import {
   PASSPHRASE_TTL,
   PASSPHRASE_WORDS,
 } from '@api/src/constants/auth.constants';
+import { User } from '@bloxswaps/database';
 import { Injectable, InternalServerErrorException, UnauthorizedException } from '@nestjs/common';
-import { PrismaService } from '../prisma/prisma.service';
-import { UsernameDto } from '@bloxswaps/dto';
-import { UserService } from '../user/user.service';
 import { addMilliseconds } from 'date-fns';
+import { PrismaService } from '../prisma/prisma.service';
+import { UserService } from '../user/user.service';
 
 @Injectable()
 export class AuthService {
-  constructor(
-    private prisma: PrismaService,
-    private userService: UserService
-  ) {}
+  constructor(private prisma: PrismaService, private userService: UserService) {}
 
-  async createPassphrase({ username }: UsernameDto) {
+  async createPassphrase(robloxUsername: User['robloxUsername']) {
     try {
       const passphrase = this.generatePassphrase();
 
       // If the user has an existing passphrase, replace it, otherwise give them a new one
       await this.prisma.passphrase.upsert({
         where: {
-          username,
+          username: robloxUsername,
         },
         update: {
           passphrase,
           createdAt: new Date(),
         },
         create: {
-          username,
+          username: robloxUsername,
           passphrase,
         },
       });
@@ -43,11 +40,11 @@ export class AuthService {
     }
   }
 
-  async verifyLogin({ username }: UsernameDto) {
+  async verifyLogin(robloxUsername: User['robloxUsername']) {
     // Get their passphrase and check if it is expired
     const passphrase = await this.prisma.passphrase.findUnique({
       where: {
-        username,
+        username: robloxUsername,
       },
     });
 
@@ -56,7 +53,7 @@ export class AuthService {
       throw new UnauthorizedException("Passphrase has expired or doesn't exist");
     }
 
-    const robloxUser = await this.userService.getRobloxUserByUsername(username);
+    const robloxUser = await this.userService.getRobloxUserByUsername(robloxUsername);
 
     // Check if user exists in the db / has logged in with us before. Must identify by roblox ID as username can change.
     // If not found, create a user with the given roblox user id

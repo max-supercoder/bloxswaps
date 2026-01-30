@@ -31,7 +31,7 @@ import { getProgressGoals } from "./utils/progress.utils";
 
 export default function CreatorProgressPopover() {
   const { user } = useAuthStore();
-  const { data: progressData, isLoading: isProgressLoading } = useAffiliateProgressQuery();
+  const { data: progressData, isPending: isProgressLoading } = useAffiliateProgressQuery();
   const { updateProgress } = useReferralStore();
   const { updateUserBalance } = useUserBalance();
   const [isDesktopExpanded, setIsDesktopExpanded] = useState(false);

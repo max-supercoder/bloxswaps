@@ -102,7 +102,7 @@ function RequestUserInventoryStepper() {
     setPendingAction("none");
   }, []);
 
-  const { mutate: makeInventoryRequest, isLoading } = useMakeInventoryRequest(
+  const { mutate: makeInventoryRequest, isPending } = useMakeInventoryRequest(
     handleSuccess,
     handleError,
   );
@@ -181,7 +181,7 @@ function RequestUserInventoryStepper() {
                 <Button
                   className="bg-btn-grad border border-roblox/70 text-white shadow-[0_12px_45px_rgba(215,3,8,0.35)]"
                   fullWidth
-                  isLoading={isLoading && pendingAction === "join"}
+                  isLoading={isPending && pendingAction === "join"}
                   onPress={handleJoinClick}
                 >
                   {joinLink

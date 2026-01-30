@@ -1,4 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
+import { useEffect } from "react";
 
 import { apiService } from "../../lib/api";
 import { ApiError } from "../../lib/api/instance";
@@ -11,19 +12,10 @@ export const useActiveInventoryRequestQuery = () => {
   const { setInventoryRequest } = useInventoryStore();
   const { startPolling } = useInventoryRequestPolling();
 
-  return useQuery({
+  const queryResult = useQuery({
     queryKey: ["activeInventoryRequest"],
     queryFn: () => apiService.inventory.getRequest(),
     enabled: isAuthenticated,
-    onSuccess: (data) => {
-      setInventoryRequest(data);
-      if (data && !data.inventoryRequest.completedAt) {
-        startPolling();
-      }
-    },
-    onError: () => {
-      setInventoryRequest(null);
-    },
     retry: (failureCount, error) => {
       if (error instanceof ApiError && error.status === 404) {
         return false;
@@ -31,4 +23,23 @@ export const useActiveInventoryRequestQuery = () => {
       return failureCount < 2;
     },
   });
+
+  const { isSuccess, isError, data } = queryResult;
+
+  useEffect(() => {
+    if (isSuccess && data) {
+      setInventoryRequest(data);
+      if (!data.inventoryRequest.completedAt) {
+        startPolling();
+      }
+    }
+  }, [isSuccess, setInventoryRequest, startPolling, data]);
+
+  useEffect(() => {
+    if (isError) {
+      setInventoryRequest(null);
+    }
+  }, [isError, setInventoryRequest]);
+
+  return queryResult;
 };

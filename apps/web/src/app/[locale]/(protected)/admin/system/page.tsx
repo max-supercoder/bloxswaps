@@ -1,0 +1,45 @@
+'use client';
+
+import { Role } from '@bloxswaps/database';
+import { useMemo } from 'react';
+import { useSearchParams, useRouter } from 'next/navigation';
+import { useAuthStore } from '@web/src/stores/auth';
+
+import TabNavigation from '../_components/TabNavigation';
+import { SYSTEM_TAB_ITEMS } from '../_components/constants';
+import { filterByRoles } from '../_components/permissions';
+import { SystemTab } from '../_components/types';
+
+import BotManagement from '../_components/content/system/BotManagement';
+import PriceManagement from '../_components/content/system/PriceManagement';
+
+export default function SystemPage() {
+  const searchParams = useSearchParams();
+  const router = useRouter();
+  const { user } = useAuthStore();
+  const userRoles = (user?.roles || []) as Role[];
+  const tabs = useMemo(() => filterByRoles(SYSTEM_TAB_ITEMS, userRoles), [userRoles]);
+
+  const requestedTab = (searchParams.get('tab') as SystemTab) || SystemTab.PRICES;
+  const activeTab = tabs.find((tab) => tab.key === requestedTab)?.key || tabs[0]?.key || requestedTab;
+
+  const handleTabChange = (tab: string) => {
+    router.push(`/admin/system?tab=${tab}`);
+  };
+
+  return (
+    <>
+      <TabNavigation
+        ariaLabel="System options"
+        disabledKeys={tabs.filter((tab) => tab.disabled).map((tab) => tab.key)}
+        selectedKey={activeTab}
+        tabs={tabs}
+        onSelectionChange={handleTabChange}
+      />
+
+      {activeTab === SystemTab.BOT && <BotManagement />}
+
+      {activeTab === SystemTab.PRICES && <PriceManagement />}
+    </>
+  );
+}

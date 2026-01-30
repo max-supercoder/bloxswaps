@@ -36,7 +36,7 @@ export default function MobileImportCard({ onClick }: IMobileImportCard) {
     }
   }, [inventoryRequest, isModalOpen]);
 
-  const { mutate: makeInventoryRequest, isLoading } = useMakeInventoryRequest(
+  const { mutate: makeInventoryRequest, isPending } = useMakeInventoryRequest(
     (data) => {
       // On success, show the modal
       setIsModalOpen(true);
@@ -72,7 +72,7 @@ export default function MobileImportCard({ onClick }: IMobileImportCard) {
       <button
         className={cn(
           "h-full w-full flex flex-col relative overflow-hidden",
-          isLoading && "opacity-70 cursor-wait",
+          isPending && "opacity-70 cursor-wait",
         )}
         style={{
           background: "linear-gradient(to right top, rgba(215,3,8,0.9), transparent, black)",

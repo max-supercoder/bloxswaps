@@ -21,6 +21,7 @@ datasource db {
 
 enum Role {
   ADMIN
+  MODERATOR
 }
 
 enum TradeStatus {
