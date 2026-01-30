@@ -42,7 +42,7 @@ export default function CTASection() {
           />
 
           {/* Text Content (Frame 108) */}
-          <div className="relative z-20 flex flex-col items-center md:items-start gap-4 md:gap-[21px] px-6 sm:px-8 md:px-16 py-8 md:py-12 w-full md:max-w-[506px]">
+          <div className="relative z-20 flex flex-col items-center md:items-start gap-4 md:gap-[21px] px-6 sm:px-8 md:px-16 py-8 md:py-12 w-full md:max-w-2xl">
             {/* Frame 107 - heading + subtitle */}
             <div className="flex flex-col items-center md:items-start gap-2.5 text-center md:text-left">
               <h2 className="font-extrabold uppercase text-white leading-[120%] text-[24px] sm:text-[32px] lg:text-[44.9px]">
