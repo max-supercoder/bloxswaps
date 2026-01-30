@@ -8,7 +8,7 @@ import {
   PopoverContent,
   PopoverTrigger,
 } from "@heroui/react";
-import { ArrowRightIcon, LinkSimpleIcon, UserPlusIcon } from "@phosphor-icons/react";
+import { ArrowRightIcon, CopyIcon, LinkSimpleIcon, UserPlusIcon } from "@phosphor-icons/react";
 import ModalContainer from "@web/src/components/ui/modals/ModalContainer";
 import { useCancelTrade } from "@web/src/hooks/trade/useTrade";
 import { useIsMobile } from "@web/src/hooks/util/useDeviceType";
@@ -650,6 +650,26 @@ const JoinTradeLobbyModal = function JoinTradeLobbyModal({
             <p className="text-white/70 text-sm font-normal ">
               {t("PAGES.TRADE.JOIN_TRADE_LOBBY.DESCRIPTION")}
             </p>
+            {activeTrade?.id && (
+              <button
+                className="flex items-center gap-2 px-3 py-1.5 rounded-md bg-[#1A1D26] border border-[#323951]/40 hover:bg-[#232837] transition-colors group"
+                type="button"
+                onClick={() => {
+                  navigator.clipboard.writeText(activeTrade.id);
+                  addToast({
+                    title: "Copied!",
+                    color: "success",
+                  });
+                }}
+              >
+                <span className="text-xs text-white/60">Trade ID:</span>
+                <span className="text-xs font-mono text-white/90">{activeTrade.id}</span>
+                <CopyIcon
+                  className="text-white/40 group-hover:text-white/70 transition-colors"
+                  size={14}
+                />
+              </button>
+            )}
           </div>
           <Button
             aria-label="Close"
