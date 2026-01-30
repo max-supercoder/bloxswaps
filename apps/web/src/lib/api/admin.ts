@@ -4,10 +4,9 @@ import { api, handleError } from './instance';
 
 const incrementUserBalance = async (robloxUsername: string, siteBalanceIncrement: number) => {
   try {
-    const { data } = await api.post<ApiResponse<UserBalanceResponseDto>>(
-      '/admin/user/increment-balance',
+    const { data } = await api.patch<ApiResponse<UserBalanceResponseDto>>(
+      `/admin/users/${robloxUsername}/increment-balance`,
       {
-        robloxUsername,
         siteBalanceIncrement,
       }
     );
@@ -17,10 +16,19 @@ const incrementUserBalance = async (robloxUsername: string, siteBalanceIncrement
   }
 };
 
+const getUserBalance = async (robloxUsername: string) => {
+  try {
+    const { data } = await api.get<ApiResponse<UserBalanceResponseDto>>(
+      `/admin/users/${robloxUsername}/balance`
+    );
+    return data;
+  } catch (error) {
+    throw handleError(error, 'Failed to get user balance');
+  }
+};
 const banUser = async (robloxUsername: string, reason?: string) => {
   try {
-    await api.post('/admin/user/ban', {
-      robloxUsername,
+    await api.post(`/admin/users/${robloxUsername}/ban`, {
       reason,
     });
   } catch (error) {
@@ -30,9 +38,7 @@ const banUser = async (robloxUsername: string, reason?: string) => {
 
 const unbanUser = async (robloxUsername: string) => {
   try {
-    await api.post('/admin/user/unban', {
-      robloxUsername,
-    });
+    await api.post(`/admin/users/${robloxUsername}/unban`);
   } catch (error) {
     throw handleError(error, 'Failed to unban user');
   }
@@ -61,4 +67,5 @@ export const admin = {
   unbanUser,
   rescrapePrices,
   fetchUserTrades,
+  getUserBalance,
 };
