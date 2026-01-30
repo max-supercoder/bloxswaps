@@ -1,11 +1,14 @@
-'use client';
+"use client";
 
-import { Button } from '@heroui/react';
-import { MagnifyingGlassIcon } from '@phosphor-icons/react';
-import { useAdminStore } from '@web/src/stores/admin';
-import { motion } from 'framer-motion';
-import { ADMIN_ANIMATION_VARIANTS } from '../../constants';
-import UserChip from './UserChip';
+import { Avatar, Button, Spinner } from "@heroui/react";
+import { MagnifyingGlassIcon, XIcon } from "@phosphor-icons/react";
+import { useQuery } from "@tanstack/react-query";
+import AnimatedNumber from "@web/src/components/ui/common/AnimatedNumber";
+import CoinIcon from "@web/src/components/ui/icons/CoinIcon";
+import { admin } from "@web/src/lib/api/admin";
+import { useAdminStore } from "@web/src/stores/admin";
+import { AnimatePresence, motion } from "framer-motion";
+import { ADMIN_ANIMATION_VARIANTS } from "../../constants";
 
 interface UserSelectionBarProps {
   onOpenSearch: () => void;
@@ -14,31 +17,66 @@ interface UserSelectionBarProps {
 export default function UserSelectionBar({ onOpenSearch }: UserSelectionBarProps) {
   const { selectedUser, clearSelectedUser } = useAdminStore();
 
-  return (
-    <motion.div
-      animate="show"
-      className="flex items-center justify-between gap-4 p-4 bg-linear-to-r from-[#0A0A0B] to-[#1A1A1D]/20 border border-[#1A1A1D]/50 rounded-lg mb-6"
-      initial="hidden"
-      variants={ADMIN_ANIMATION_VARIANTS.listItem}
-    >
-      <div className="flex items-center gap-3">
-        <span className="text-sm text-gray-400">Selected User:</span>
-        {selectedUser ? (
-          <UserChip isRemovable size="md" user={selectedUser} onRemove={clearSelectedUser} />
-        ) : (
-          <span className="text-sm text-gray-500 italic">None</span>
-        )}
-      </div>
+  const { data: balanceData, isPending: isLoadingBalance } = useQuery({
+    queryKey: ["userBalance", selectedUser?.username],
+    queryFn: async () => {
+      if (!selectedUser) return null;
+      return admin.getUserBalance(selectedUser.username);
+    },
+    enabled: !!selectedUser,
+    staleTime: 30 * 1000
+  });
 
-      <Button
-        className="bg-linear-to-r from-[#EA384D]/10 to-[#D31027]/10 border border-[#EA384D]/30 text-white hover:border-[#EA384D]/50"
-        size="sm"
-        startContent={<MagnifyingGlassIcon size={16} />}
-        variant="bordered"
-        onPress={onOpenSearch}
-      >
-        {selectedUser ? 'Change User' : 'Search User'}
-      </Button>
-    </motion.div>
+  const balance = Number(balanceData?.data?.siteBalance || 0);
+
+  return (
+    <AnimatePresence>
+      {selectedUser && (
+        <motion.div
+          animate="show"
+          className="flex items-center justify-between gap-4 p-4 bg-linear-to-r from-[#0A0A0B] to-[#1A1A1D]/20 border border-[#1A1A1D]/50 rounded-lg mb-6"
+          exit="hidden"
+          initial="hidden"
+          variants={ADMIN_ANIMATION_VARIANTS.listItem}
+        >
+          <div className="flex items-center gap-4">
+            <Avatar className="w-12 h-12" radius="md" src={selectedUser.avatarUrl} />
+            <div className="flex flex-col">
+              <span className="text-white font-semibold">{selectedUser.displayName}</span>
+              <span className="text-sm text-gray-400">@{selectedUser.username}</span>
+            </div>
+            <div className="flex items-center gap-2 ml-4">
+              <span className="text-sm text-gray-400">Balance:</span>
+              {isLoadingBalance ? (
+                <Spinner color="current" size="sm" />
+              ) : (
+                <AnimatedNumber className="gap-1" prefix={<CoinIcon />} value={balance} />
+              )}
+            </div>
+          </div>
+
+          <div className="flex items-center gap-2">
+            <Button
+              className="bg-linear-to-r from-[#EA384D]/10 to-[#D31027]/10 border border-[#EA384D]/30 text-white hover:border-[#EA384D]/50"
+              size="sm"
+              startContent={<MagnifyingGlassIcon size={16} />}
+              variant="bordered"
+              onPress={onOpenSearch}
+            >
+              Change User
+            </Button>
+            <Button
+              isIconOnly
+              className="border border-[#1A1A1D]/50 text-gray-400 hover:text-white hover:border-[#1A1A1D]"
+              size="sm"
+              variant="bordered"
+              onPress={clearSelectedUser}
+            >
+              <XIcon size={16} />
+            </Button>
+          </div>
+        </motion.div>
+      )}
+    </AnimatePresence>
   );
 }
