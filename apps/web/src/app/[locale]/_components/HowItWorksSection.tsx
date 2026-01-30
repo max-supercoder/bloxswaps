@@ -299,7 +299,7 @@ const Footer = () => {
 
 export default function HowItWorksSection() {
   return (
-    <section className="h-fit w-full px-9 sm:px-16 pb-16 xl:px-56 2xl:px-72 relative flex flex-col gap-9 overflow-hidden">
+    <section className="h-fit w-full px-9 sm:px-16 xl:px-56 2xl:px-72 relative flex flex-col gap-9 overflow-hidden">
       <Header />
       <Body />
       <Footer />

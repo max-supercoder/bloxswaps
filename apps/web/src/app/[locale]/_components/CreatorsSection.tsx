@@ -74,14 +74,12 @@ const Header = () => {
 
   return (
     <div className="w-full flex flex-col items-center gap-3 mb-8">
-      <div className="flex items-center gap-4 w-full">
-        <div className="h-px flex-1 bg-linear-to-r from-transparent via-white/20 to-white/50" />
+      <div className="flex items-center justify-center gap-4 w-full">
         <h3 className="font-semibold text-2xl lg:text-3xl text-center shrink-0">
           {t.rich("HEADING", {
             accent: (chunks) => <span className="text-accent">{chunks}</span>,
           })}
         </h3>
-        <div className="h-px flex-1 bg-linear-to-l from-transparent via-accent/20 to-accent/50" />
       </div>
     </div>
   );
@@ -97,7 +95,7 @@ export default function CreatorsSection() {
   }));
 
   return (
-    <section className="h-fit w-full px-9 sm:px-16 py-16 xl:px-56 2xl:px-72 relative overflow-visible">
+    <section className="h-fit w-full px-9 sm:px-16 py-6 xl:px-56 2xl:px-72 relative overflow-visible">
       <Header />
 
       <div className="py-4 overflow-hidden">
