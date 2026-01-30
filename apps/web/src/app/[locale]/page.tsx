@@ -3,6 +3,7 @@ import { routing } from "@web/src/i18n/routing";
 import generateSEO from "@web/src/utils/seo";
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
+import CreatorsSection from "./_components/CreatorsSection";
 import CTASection from "./_components/CTASection";
 import ExpandedFAQsSEOSection from "./_components/ExpandedFAQsSEOSection";
 import HeroSection from "./_components/HeroSection";
@@ -75,6 +76,7 @@ export default async function HomePage() {
       <HeroSection />
       <MostTradedSection />
       <HowItWorksSection />
+      <CreatorsSection />
       <CTASection />
       <ExpandedFAQsSEOSection />
     </div>

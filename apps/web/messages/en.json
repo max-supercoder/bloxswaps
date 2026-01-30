@@ -493,6 +493,9 @@
           "MM2_ITEMS_AVAILABLE": "MM2 Items Available",
           "LIVE_SUPPORT": "Live Support"
         }
+      },
+      "CREATORS_SECTION": {
+        "HEADING": "TRUSTED BY YOUR <accent>FAVORITE CREATORS</accent>"
       }
     }
   },
