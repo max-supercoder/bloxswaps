@@ -1,155 +1,128 @@
+import { Link } from "@web/src/i18n/navigation";
+
 export default function ExpandedFAQsSEOSection() {
   return (
     <section className="w-full bg-[#0F1219] pt-[280px] pb-[115px] -mt-[296px] px-9 sm:px-16 xl:px-56 2xl:px-72">
       <div className="mx-auto max-w-7xl">
         <div className="font-rubik text-base leading-[100%] space-y-8">
-          {/* Main Title & Intro */}
+          {/* What is BloxSwaps? */}
           <div className="space-y-6">
-            <h2 className="font-semibold text-white">
-              The World of Murder Mystery 2 (MM2) on Roblox
-            </h2>
+            <h2 className="font-semibold text-white">What is BloxSwaps?</h2>
             <p className="font-normal text-[#CEDDFF]/66">
-              Since Murder Mystery 2 was created by Nikilis, the game has become one of the most
-              popular games on all of Roblox. Millions of players join every single day to run,
-              hide, and solve the mystery. But the best part of the game is not just winning; it is
-              looking cool while you do it. Over the years, the game has added hundreds of amazing
-              skins, knives, and guns that players can collect. Everyone wants to show up in the
-              lobby holding the best MM2 Godly skins or a super rare Ancient item.
+              BloxSwaps is the first fully automated MM2 trading website. The platform gives you
+              instant access to thousands of verified knives, guns, and other MM2 weapons through a
+              24/7 automated bot system.
             </p>
             <p className="font-normal text-[#CEDDFF]/66">
-              These items are cosmetic skins in MM2. This means they make your character look
-              awesome, but they don&apos;t change how the game is played. Even though they are just
-              for looks, players love them! From the very first update, players realized that
-              collecting rare MM2 knives was super fun. Soon, people started trading their extra
-              items for the ones they really wanted. This created a huge economy where even the
-              cheapest MM2 skins have value, and players can trade their way up to the best items in
-              the game.
+              BloxSwaps serves thousands of MM2 players daily who want quick, safe trades without
+              dealing with scammers or wasting hours finding and negotiating with individual
+              traders. The platform provides transparent pricing based on real market values, so you
+              know exactly what you're trading without lowball offers or unfair deals.
             </p>
           </div>
 
-          {/* What is MM2 Trading? */}
+          {/* How can I use BloxSwaps? */}
           <div className="space-y-6">
-            <h3 className="font-semibold text-white">What is MM2 Trading?</h3>
+            <h3 className="font-semibold text-white">How can I use BloxSwaps?</h3>
             <p className="font-normal text-[#CEDDFF]/66">
-              Trading in Murder Mystery 2 works just like trading cards or toys in real life.
-              Players can meet up in the game and swap their items with each other. If you have two
-              of the same gun, you can trade one for a knife you don&apos;t have yet. This system
-              makes the game exciting because you are always hunting for the next big upgrade.
-            </p>
-            <p className="font-normal text-[#CEDDFF]/66">
-              Today, you don&apos;t have to wait in a game lobby to find a trade. There are online
-              MM2 trading sites like BloxSwaps that make it super easy. Instead of arguing with
-              people in the chat, you can just use a website. First, you look at your own inventory
-              to see what you have. Then, you look at the website&apos;s shop to see what you want.
-              If you want to trade safely and quickly, using a trusted site like BloxSwaps is the
-              best way to do it. It takes the stress out of trading and lets you focus on having
-              fun.
-            </p>
-          </div>
-
-          {/* Is MM2 Trading Safe and Legit? */}
-          <div className="space-y-6">
-            <h3 className="font-semibold text-white">Is MM2 Trading Safe and Legit?</h3>
-            <p className="font-normal text-[#CEDDFF]/66">
-              It is very rare to find an MM2 player who doesn&apos;t know about MM2 skin trading.
-              The whole game is built around collecting cool stuff! However, some players worry
-              about safety. In the past, people would try to trick others in the game chat. But now,
-              things are different. MM2 trading is 100% legit and is a huge part of the Roblox
-              community. Many players even treat trading like a fun hobby or a way to learn about
-              value and business.
-            </p>
-            <p className="font-normal text-[#CEDDFF]/66">
-              You can trade MM2 skins just for fun, or you can try to become a pro trader who
-              collects every single Godly in the game. The possibilities are endless! The most
-              important thing is to use a safe platform. When you use a proper trading site, you
-              remove the risk of getting tricked by bad players. So to answer your question: Yes,
-              trading in Murder Mystery 2 is very safe as long as you use a trusted website like
-              BloxSwaps that protects your items.
-            </p>
-          </div>
-
-          {/* How to Trade MM2 Skins on BloxSwaps? */}
-          <div className="space-y-6">
-            <h3 className="font-semibold text-white">How to Trade MM2 Skins on BloxSwaps?</h3>
-            <p className="font-normal text-[#CEDDFF]/66">
-              Trading MM2 skins is a very simple process, but you need to be ready first.
-              Fortunately, it is not hard at all! Preparing your Roblox account for trading takes
-              just a few seconds. Here is a step-by-step explanation of exactly what you need to do
-              to start trading:
+              Using BloxSwaps is straightforward. The platform handles all the technical work while
+              you focus on selecting the items you want. Here's how you can use it:
             </p>
             <ol className="list-decimal list-inside space-y-4 text-[#CEDDFF]/66">
               <li>
-                <span className="font-semibold text-white">Set Your Inventory to Public</span> -
-                Before you can use any trading site, you must let our bots see what items you have.
-                Go to your Roblox Privacy Settings. Find the button that says &quot;Who can see my
-                inventory?&quot; and change it to Everyone. This is safe and lets us load your items
-                on the screen.
+                {" "}
+                Go to the{" "}
+                <Link className="text-accent" href="/trade">
+                  BloxSwaps trading page
+                </Link>
+                .
+              </li>
+              <li>Click on "Start Trading."</li>
+              <li>Enter your Roblox username and click "Continue."</li>
+              <li>
+                If it's the correct username, select "Yes, it's me." Otherwise, try again with the
+                correct username.
               </li>
               <li>
-                <span className="font-semibold text-white">Log In to BloxSwaps</span> - Simply type
-                in your Roblox username on our site. We never ask for your password, so your account
-                is always safe.
+                Verify your account by copying the displayed keywords into your Roblox account's
+                about section.
               </li>
+              <li>Click "Verify."</li>
               <li>
-                <span className="font-semibold text-white">Pick Your Items</span> - Once you are
-                logged in, you will see your items on the left and our huge shop on the right. Click
-                the items you want to trade away, and click the new items you want to get.
+                Select the items you need from our collection (You Receive) and the items you're
+                going to trade (Your Offer), and then click on “Start Trade.”
               </li>
-              <li>
-                <span className="font-semibold text-white">Accept the Bot Friend Request</span> -
-                When you click &quot;Trade,&quot; our automated bot will send you a friend request
-                on Roblox. Accept it, join the game server, and the bot will trade the items with
-                you instantly!
-              </li>
+              <li>Join the bot's lobby to finalise the trade.</li>
             </ol>
             <p className="font-normal text-[#CEDDFF]/66">
-              Now you are ready to enjoy your brand-new items. It is that easy! You don&apos;t have
-              to wait for hours or talk to strangers. Our system does all the hard work for you.
+              Make sure the trade is even. If you're overpaying, the rest will be converted into
+              website coins that you can use in your future trades. Most trades are completed in
+              under two minutes from verification to receiving your items, eliminating the hours
+              spent finding traders and negotiating deals on other platforms.
             </p>
           </div>
 
-          {/* Best MM2 Skin Trading Website */}
+          {/* How can I use my BloxSwaps Coins? */}
           <div className="space-y-6">
-            <h3 className="font-semibold text-white">Best MM2 Skin Trading Website</h3>
+            <h3 className="font-semibold text-white">How can I use my BloxSwaps Coins?</h3>
             <p className="font-normal text-[#CEDDFF]/66">
-              After many years of Murder Mystery 2, there are so many skins to collect. Popular MM2
-              Godlys are what every player dreams of having. Because the game is so big, there are
-              many places to trade, but not all of them are good. If players want to be safe and
-              successful, they need to know the top online platform. Using only the most trusted
-              site is the key to trading your skins successfully.
+              When trading, sometimes the trade might not be even. The value of the items you're
+              giving might not match the value of the items you're receiving. BloxSwaps handles this
+              automatically by converting the difference into coins that you can use in any of your
+              future trades.
             </p>
+            <p className="font-normal text-[#CEDDFF]/66">Using your coins is simple:</p>
+            <ol className="list-decimal list-inside space-y-4 text-[#CEDDFF]/66">
+              <li> Select the items you desire from our inventory.</li>
+              <li>Check if the "Net Items Value" is either positive or equal to zero.</li>
+              <li>Click "Start Trade."</li>
+              <li>Join the bot's lobby to finalise the trade.</li>
+            </ol>
             <p className="font-normal text-[#CEDDFF]/66">
-              BloxSwaps is the best place to trade MM2 skins. We built this site for players who
-              want great deals and easy trades. We offer amazing 24/7 support, a huge marketplace
-              that is easy to use, and very low fees. Plus, our site looks awesome with its cool red
-              and black design! When you browse skins on BloxSwaps, you can easily search for the
-              best knives of your favorite color, style, or season. We have made sure that your
-              trading experience will be as smooth and fast as possible!
-            </p>
-            <p className="font-normal text-[#CEDDFF]/66">
-              Our platform provides the best conditions for all Murder Mystery 2 players. So whether
-              you have been playing since 2014 or you just started playing today, you will find the
-              best deals with us.
+              Once the trade is completed, the coins will be deducted from your balance. Any
+              leftovers remain in your account and can be used in future trades. This system ensures
+              you never lose value when trading items of different prices, giving you the
+              flexibility to get the exact items you want without worrying about perfectly matching
+              values every time.
             </p>
           </div>
 
-          {/* How to Know What Your MM2 Skins Are Worth? */}
+          {/* Is BloxSwaps safe to use? */}
           <div className="space-y-6">
-            <h3 className="font-semibold text-white">How to Know What Your MM2 Skins Are Worth?</h3>
+            <h3 className="font-semibold text-white">Is BloxSwaps safe to use?</h3>
             <p className="font-normal text-[#CEDDFF]/66">
-              Thanks to the popularity of Murder Mystery 2, anyone who wants to make their inventory
-              better can do it by making smart trades. But how do you know if a trade is good? The
-              value of MM2 skins is decided by &quot;Supply and Demand.&quot;
+              BloxSwaps operates in full compliance with Roblox's Terms of Service. Traditional
+              player-to-player trading exposes you to scammers, duplicated items, and unfair deals.
+              BloxSwaps removes these risks entirely through automation and verification. The bot
+              handles all trades instantly with transparent pricing based on real market values, so
+              you know exactly what you're getting before confirming any transaction.
+            </p>
+          </div>
+
+          {/* I need help with my trade. What should I do? */}
+          <div className="space-y-6">
+            <h3 className="font-semibold text-white">
+              I need help with my trade. What should I do?
+            </h3>
+            <p className="font-normal text-[#CEDDFF]/66">
+              Whenever you need help, you can always reach out to us through Discord. Join our
+              server and send a message explaining the issue you're experiencing, and we'll get back
+              to you as soon as possible.
+            </p>
+          </div>
+
+          {/* Bloxswaps - Best MM2 Value List! */}
+          <div className="space-y-6">
+            <h3 className="font-semibold text-white">Bloxswaps - Best MM2 Value List!</h3>
+            <p className="font-normal text-[#CEDDFF]/66">
+              Understanding MM2 item values is key to making good trades. At BloxSwaps, we provide
+              up-to-date MM2 values based on the most reliable value lists and supply and demand.
+              These lists are regularly updated to reflect the current trading market in Murder
+              Mystery 2, so you’ll always know if you’re getting a fair trade.
             </p>
             <p className="font-normal text-[#CEDDFF]/66">
-              Supply means how many of those items exist in the game. If an item is very old or very
-              rare, the supply is low. Demand means how many people want that item. If an item looks
-              really cool or is a &quot;Godly&quot; tier, the demand is high. If you have a knife
-              that has low supply and high demand, it is worth a lot! On BloxSwaps, we calculate all
-              these prices for you automatically. You don&apos;t have to guess. We show you the fair
-              price for every single item so you know you are getting a great deal. Stop immediately
-              if you are unsure, and check our prices first! If your items are worth exchanging, you
-              are sure to succeed and have fun in the process.
+              From Godly knives to rare guns, we help you understand the worth of each item so you
+              can trade with confidence!
             </p>
           </div>
         </div>
