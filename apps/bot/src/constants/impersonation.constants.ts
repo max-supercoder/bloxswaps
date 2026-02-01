@@ -1,6 +1,6 @@
 export const IMPERSONATION = {
   CORE_PATTERN: /(blox|box|bot|plox|pox)/,
-  SWAP_PATTERN: /(?:s?(?:w|vv)(?:a|o)?(?:p|b)s?|s?[ao]w?(?:p|b)s?)/,
+  SWAP_PATTERN: /(?:s?(?:w|vv)(?:a|o)?(?:p|b)s?|s[ao]w?(?:p|b)s?)/,
 } as const;
 
 export const NORMALIZATION_MAP = {
