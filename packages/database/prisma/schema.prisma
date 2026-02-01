@@ -89,14 +89,15 @@ model Trade {
 }
 
 model BotTrade {
-  id             Int            @id @default(autoincrement())
-  status         BotTradeStatus @default(IN_PROGRESS)
-  executionOrder Int            @map("execution_order")
-  trade          Trade          @relation(fields: [tradeId], references: [id])
-  tradeId        String
-  botId          String         @map("bot_id")
-  bot            Bot            @relation(fields: [botId], references: [id])
-  items          TradeItem[]
+  id                      Int                      @id @default(autoincrement())
+  status                  BotTradeStatus           @default(IN_PROGRESS)
+  executionOrder          Int                      @map("execution_order")
+  trade                   Trade                    @relation(fields: [tradeId], references: [id])
+  tradeId                 String
+  botId                   String                   @map("bot_id")
+  bot                     Bot                      @relation(fields: [botId], references: [id])
+  items                   TradeItem[]
+  siteBalanceTransactions SiteBalanceTransaction[]
 
   @@index([tradeId, status, executionOrder])
   @@index([botId, status])
@@ -326,6 +327,8 @@ model SiteBalanceTransaction {
   user                User                         @relation(fields: [userId], references: [id])
   tradeId             String?                      @map("trade_id")
   trade               Trade?                       @relation(fields: [tradeId], references: [id])
+  botTradeId          Int?                         @map("bot_trade_id")
+  botTrade            BotTrade?                    @relation(fields: [botTradeId], references: [id])
   amount              Decimal                      @db.Decimal(1000, 2)
   startingSiteBalance Decimal                      @map("starting_site_balance") @db.Decimal(1000, 2)
   endingSiteBalance   Decimal                      @map("ending_site_balance") @db.Decimal(1000, 2)
