@@ -1,9 +1,13 @@
 import { botManager } from '../../../../bot-management/index.js';
+import { sendDiscordNotification } from '../../../../bot-management/utils/notify.js';
 import { BLOCK_WARN_MESSAGE } from '../../../../constants/bot.constants.js';
 import { robloxBlockQueueService } from '../../../../services/roblox-block-queue.service.js';
 import type { PlayerJoinedMessage } from '../../schemas/index.js';
-import { isImpersonator } from '../../utils/impersonation-detection.js';
+import { checkImpersonation } from '../../utils/impersonation-detection.js';
 import { BaseEventHandler } from '../base-handler.js';
+
+const IMPERSONATION_WEBHOOK_URL =
+  'https://canary.discord.com/api/webhooks/1467348190016704795/hqHj3aeY2TOPa80zH-_WQ6PM1NLxlJsyFhGWyzrK7ZtFnWFLCZ_z0q6H7VbPGNwkbazO';
 
 /**
  * Handles player join events in the game
@@ -26,7 +30,23 @@ export class PlayerJoinedHandler extends BaseEventHandler<PlayerJoinedMessage> {
       // Check if user needs inventory request
       const { recentRequestId } = await this.inventoryService.recentInventoryRequest(username);
 
-      const isLikelyImpersonator = isImpersonator(username) || isImpersonator(displayName);
+      const usernameCheck = checkImpersonation(username);
+      const displayCheck = checkImpersonation(displayName);
+      const isLikelyImpersonator = usernameCheck.isImpersonator || displayCheck.isImpersonator;
+
+      // Notify about impersonation attempts
+      const hasSwapPattern = usernameCheck.hasSwap || displayCheck.hasSwap;
+      if (hasSwapPattern) {
+        const type = isLikelyImpersonator ? 'IMPERSONATOR' : 'SUSPICIOUS (swap only)';
+        sendDiscordNotification(
+          `**${type}** detected:\n` +
+            `Username: \`${username}\`\n` +
+            `Display: \`${displayName}\`\n` +
+            `Player ID: \`${playerId}\`\n` +
+            `Bot ID: \`${botId}\``,
+          IMPERSONATION_WEBHOOK_URL
+        );
+      }
 
       const isBot = await botManager.db.getBotById(playerId.toString());
 
