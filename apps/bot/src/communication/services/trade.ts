@@ -133,13 +133,30 @@ export const tradeService = {
             (acc, i) => acc.plus(new Decimal(i.price.sellPrice).times(i.quantity)),
             new Decimal(0)
           );
-        const net = givenItemsValue.minus(receivedItemsValue);
+
+        const net = givenItemsValue
+          .minus(receivedItemsValue)
+          .toDecimalPlaces(2, Decimal.ROUND_HALF_UP);
 
         console.log(`Net value for bot trade ${botTrade.id}: ${net.toString()}`);
 
-        await tx.user.update({
+        const { siteBalance: endingSiteBalance } = await tx.user.update({
           where: { id: parent.userId },
           data: { siteBalance: { increment: net } },
+        });
+
+        await tx.siteBalanceTransaction.create({
+          data: {
+            userId: parent.userId,
+            amount: net,
+            startingSiteBalance: endingSiteBalance
+              .minus(net)
+              .toDecimalPlaces(2, Decimal.ROUND_HALF_UP),
+            endingSiteBalance,
+            tradeId: botTrade.tradeId,
+            botTradeId: botTrade.id,
+            reason: SiteBalanceTransactionReason.TRADE,
+          },
         });
       }
 
