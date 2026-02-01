@@ -1,7 +1,9 @@
-import { BadRequestException, Injectable } from '@nestjs/common';
-import { PrismaService } from '../prisma/prisma.service';
+import { SiteBalanceTransactionReason } from '@bloxswaps/database';
 import { AffiliateProgressResponseDto, AffiliateStatsResponseDto } from '@bloxswaps/dto';
+import { BadRequestException, Injectable } from '@nestjs/common';
+import { Prisma, PrismaClient } from '@prisma/client';
 import { Decimal } from 'decimal.js';
+import { PrismaService } from '../prisma/prisma.service';
 
 @Injectable()
 export class AffiliateService {
@@ -94,16 +96,21 @@ export class AffiliateService {
     return { totalTradeValue };
   }
 
-  async getTotalUnclaimedProfit(userId: string): Promise<Decimal> {
+  async getTotalUnclaimedProfit(
+    userId: string,
+    tx: PrismaClient | Prisma.TransactionClient = this.prisma,
+    cutoffDate?: Date
+  ): Promise<Decimal> {
     return (
       (
-        await this.prisma.affiliateTrade.aggregate({
+        await tx.affiliateTrade.aggregate({
           _sum: {
             affiliateProfit: true,
           },
           where: {
             affiliateCode: { ownerUserId: userId },
             claimed: false,
+            createdAt: cutoffDate ? { lte: cutoffDate } : undefined,
           },
         })
       )._sum.affiliateProfit || new Decimal(0)
@@ -136,17 +143,44 @@ export class AffiliateService {
   }
 
   async claimAffiliateProfit(userId: string) {
-    const totalUnclaimedProfit = await this.getTotalUnclaimedProfit(userId);
-    await this.prisma.$transaction([
-      this.prisma.affiliateTrade.updateMany({
-        where: { affiliateCode: { ownerUserId: userId }, claimed: false },
+    await this.prisma.$transaction(async (tx) => {
+      // Add a cutoff date / time to avoid race conditions in which an affiliate trade completes
+      // while we are claiming from all trades. Means we don't have to store the IDs of all trades we wish to claim
+      // affiliate profits from while meaning that if new affiliate trades are created while executing a claim they aren't claimed.
+      const cutoffDate = new Date();
+      const totalUnclaimedProfit = await this.getTotalUnclaimedProfit(userId, tx, cutoffDate);
+
+      if (totalUnclaimedProfit.equals(0)) return;
+
+      // Can't parallelise these queries because prisma just queues them anyway in a manual transaction
+      const batchResult = await tx.affiliateTrade.updateMany({
+        where: {
+          affiliateCode: { ownerUserId: userId },
+          claimed: false,
+          createdAt: { lte: cutoffDate },
+        },
         data: { claimed: true },
-      }),
-      this.prisma.user.update({
+      });
+
+      // If we didn't update any affiliate trades some other call to this claim endpoint has made, so don't do anything
+      // further to prevent users from double claiming affiliate profits by doing multiple requests in a short period of time
+      if (batchResult.count === 0) return;
+
+      const { siteBalance: endingSiteBalance } = await tx.user.update({
         where: { id: userId },
         data: { siteBalance: { increment: totalUnclaimedProfit } },
-      }),
-    ]);
+      });
+
+      await tx.siteBalanceTransaction.create({
+        data: {
+          userId,
+          amount: totalUnclaimedProfit,
+          startingSiteBalance: endingSiteBalance.minus(totalUnclaimedProfit),
+          endingSiteBalance,
+          reason: SiteBalanceTransactionReason.AFFILIATE,
+        },
+      });
+    });
     return await this.getAffiliateStats(userId);
   }
 }
