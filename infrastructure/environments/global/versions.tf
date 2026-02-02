@@ -5,6 +5,14 @@ terraform {
       version = "~> 6.0"
     }
   }
+
+  backend "s3" {
+    bucket         = "bloxswaps-terraform-state"
+    key            = "global/terraform.tfstate"
+    region         = "us-east-2"
+    encrypt        = true
+    dynamodb_table = "bloxswaps-terraform-locks"
+  }
 }
 
 provider "aws" {
