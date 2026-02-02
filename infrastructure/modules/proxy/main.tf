@@ -51,10 +51,6 @@ resource "aws_service_discovery_service" "proxy" {
 
     routing_policy = "MULTIVALUE"
   }
-
-  health_check_config {
-    failure_threshold = 1
-  }
 }
 
 
