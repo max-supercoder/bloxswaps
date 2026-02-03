@@ -3,16 +3,16 @@ import { ConfigModule } from '@nestjs/config';
 import { APP_INTERCEPTOR } from '@nestjs/core';
 import { ScheduleModule } from '@nestjs/schedule';
 import { ResponseInterceptor } from './common/interceptors/response.interceptor';
+import { AdminModule } from './modules/admin/admin.module';
+import { AffiliateModule } from './modules/affiliate/affiliate.module';
 import { AuthModule } from './modules/auth/auth.module';
+import { HealthModule } from './modules/health/health.module';
 import { InventoryModule } from './modules/inventory/inventory.module';
 import { ItemsModule } from './modules/item/item.module';
 import { PriceModule } from './modules/price/price.module';
 import { PrismaModule } from './modules/prisma/prisma.module';
+import { SettingModule } from './modules/setting/setting.module';
 import { TradeModule } from './modules/trade/trade.module';
-import { HealthModule } from './modules/health/health.module';
-import { AffiliateModule } from './modules/affiliate/affiliate.module';
-import { SettingsModule } from './modules/setting/setting.module';
-import { AdminModule } from './modules/admin/admin.module';
 
 @Module({
   imports: [
@@ -25,7 +25,7 @@ import { AdminModule } from './modules/admin/admin.module';
     TradeModule,
     ItemsModule,
     InventoryModule,
-    SettingsModule,
+    SettingModule,
     AdminModule,
     HealthModule,
   ],
