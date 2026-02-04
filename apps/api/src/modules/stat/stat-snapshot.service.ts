@@ -8,6 +8,9 @@ import { PrismaService } from '../prisma/prisma.service';
 export class StatSnapshotService {
   constructor(private prisma: PrismaService) {}
 
+  /**
+   * Gets the total site balance for non-admin users
+   */
   async getTotalNonAdminSiteBalance() {
     const {
       _sum: { siteBalance: totalNonAdminSiteBalance },
@@ -20,6 +23,9 @@ export class StatSnapshotService {
     return totalNonAdminSiteBalance || Decimal(0);
   }
 
+  /**
+   * Gets the total value of all items currently held in our inventory by current sell price
+   */
   async getTotalInventoryValue() {
     const [{ total_inventory_value: totalInventoryValue }] = await this.prisma.$queryRaw<
       Array<{ total_inventory_value: Decimal | null }>
@@ -36,6 +42,9 @@ export class StatSnapshotService {
     return totalInventoryValue || Decimal(0);
   }
 
+  /**
+   * Update the database with a snapshot of the current state of statistics
+   */
   @Cron(CronExpression.EVERY_5_MINUTES)
   async takeSnapshot() {
     const [totalInventoryValue, totalNonAdminSiteBalance] = await Promise.all([
