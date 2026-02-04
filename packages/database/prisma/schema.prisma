@@ -335,5 +335,6 @@ model SiteBalanceTransaction {
   reason              SiteBalanceTransactionReason
   createdAt           DateTime                     @default(now()) @map("created_at")
 
+  @@index([userId, createdAt(sort: Desc)])
   @@map("site_balance_transaction")
 }
