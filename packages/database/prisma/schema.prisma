@@ -339,12 +339,12 @@ model SiteBalanceTransaction {
   @@map("site_balance_transaction")
 }
 
-model StatsSnapshot {
+model StatSnapshot {
   id                       Int      @id @default(autoincrement())
   createdAt                DateTime @default(now()) @map("created_at")
   totalNonAdminSiteBalance Decimal  @map("total_non_admin_site_balance") @db.Decimal(1000, 2) // The total site balance of all users who aren't admins
   totalInventoryValue      Decimal  @map("total_inventory_value") @db.Decimal(1000, 2)
 
   @@index([createdAt(sort: Desc)])
-  @@map("stats_snapshot")
+  @@map("stat_snapshot")
 }
