@@ -322,7 +322,7 @@ export class TradeService {
         include: {
           botTrades: {
             include: {
-              items: true,
+              items: { include: { price: true } },
               bot: true,
             },
           },
@@ -561,7 +561,7 @@ export class TradeService {
           userId,
         },
         include: {
-          botTrades: { include: { items: true, bot: true } },
+          botTrades: { include: { items: { include: { price: true } }, bot: true } },
         },
       });
 
@@ -585,7 +585,7 @@ export class TradeService {
         },
       },
       include: {
-        botTrades: { include: { items: true, bot: true } },
+        botTrades: { include: { items: { include: { price: true } }, bot: true } },
       },
     });
   }
@@ -601,7 +601,7 @@ export class TradeService {
           status: { not: TradeStatus.IN_PROGRESS },
         },
         include: {
-          botTrades: { include: { items: true, bot: true } },
+          botTrades: { include: { items: { include: { price: true } }, bot: true } },
         },
       });
     } catch (e) {
@@ -624,17 +624,14 @@ export class TradeService {
       include: {
         botTrades: {
           include: {
-            items: true,
-            bot: {
-              select: { id: true, name: true, linkCode: true, image: true },
-            },
+            items: { include: { price: true } },
+            bot: true,
           },
         },
       },
     });
-    if (!trade) {
-      throw new NotFoundException('Invalid trade');
-    }
+
+    if (!trade) throw new NotFoundException('Invalid trade');
 
     return trade;
   }
