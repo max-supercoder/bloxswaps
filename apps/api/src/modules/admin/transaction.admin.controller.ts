@@ -9,7 +9,7 @@ import { TransactionService } from '../transaction/transaction.service';
 export class TransactionAdminController {
   constructor(private transactionService: TransactionService) {}
 
-  @Get(':robloxUsername')
+  @Get('user/:robloxUsername')
   @SerializeOptions({ type: TransactionResponseDto })
   @Roles(Role.ADMIN, Role.MODERATOR)
   async getUserTransactions(@Param('robloxUsername') robloxUsername: User['robloxUsername']) {
