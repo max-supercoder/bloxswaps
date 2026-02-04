@@ -11,6 +11,7 @@ export class TransactionAdminController {
 
   @Get(':robloxUsername')
   @SerializeOptions({ type: TransactionResponseDto })
+  @Roles(Role.ADMIN, Role.MODERATOR)
   async getUserTransactions(@Param('robloxUsername') robloxUsername: User['robloxUsername']) {
     return await this.transactionService.getUserTransactionsByRobloxUsername(robloxUsername);
   }
