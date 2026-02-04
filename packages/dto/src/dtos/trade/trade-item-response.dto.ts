@@ -1,5 +1,6 @@
-import { Expose } from 'class-transformer';
-import { TradeItem } from '@bloxswaps/database';
+import { Price, TradeItem } from '@bloxswaps/database';
+import { Expose, Type } from 'class-transformer';
+import { PriceResponseDto } from '../price/price-response.dto';
 
 export class TradeItemResponseDto {
   @Expose()
@@ -14,4 +15,8 @@ export class TradeItemResponseDto {
 
   @Expose()
   tradeRole: TradeItem['tradeRole'];
+
+  @Expose()
+  @Type(() => PriceResponseDto)
+  price: Price;
 }
