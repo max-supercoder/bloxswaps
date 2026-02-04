@@ -1,11 +1,13 @@
 import { Role } from '@bloxswaps/database';
-import { Decimal } from '@bloxswaps/database/generated/client/runtime/library';
-import { Injectable } from '@nestjs/common';
+import { Injectable, Logger } from '@nestjs/common';
 import { Cron, CronExpression } from '@nestjs/schedule';
+import Decimal from 'decimal.js';
 import { PrismaService } from '../prisma/prisma.service';
 
 @Injectable()
 export class StatSnapshotService {
+  private readonly logger = new Logger(StatSnapshotService.name);
+
   constructor(private prisma: PrismaService) {}
 
   /**
@@ -47,16 +49,20 @@ export class StatSnapshotService {
    */
   @Cron(CronExpression.EVERY_5_MINUTES)
   async takeSnapshot() {
-    const [totalInventoryValue, totalNonAdminSiteBalance] = await Promise.all([
-      this.getTotalInventoryValue(),
-      this.getTotalNonAdminSiteBalance(),
-    ]);
+    try {
+      const [totalInventoryValue, totalNonAdminSiteBalance] = await Promise.all([
+        this.getTotalInventoryValue(),
+        this.getTotalNonAdminSiteBalance(),
+      ]);
 
-    await this.prisma.statSnapshot.create({
-      data: {
-        totalInventoryValue,
-        totalNonAdminSiteBalance,
-      },
-    });
+      await this.prisma.statSnapshot.create({
+        data: {
+          totalInventoryValue,
+          totalNonAdminSiteBalance,
+        },
+      });
+    } catch (error) {
+      this.logger.error('Failed to take stats snapshot', error);
+    }
   }
 }
