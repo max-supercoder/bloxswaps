@@ -64,8 +64,8 @@ export function TradesTable({ trades, itemsMap }: TradesTableProps) {
 
   const sortedTrades = useMemo(() => {
     return [...filteredTrades].sort((a, b) => {
-      const aVal = new Date(a.createdAt ?? 0).getTime();
-      const bVal = new Date(b.createdAt ?? 0).getTime();
+      const aVal = new Date(a.updatedAt ?? a.createdAt ?? 0).getTime();
+      const bVal = new Date(b.updatedAt ?? b.createdAt ?? 0).getTime();
       return sortDir === "asc" ? aVal - bVal : bVal - aVal;
     });
   }, [filteredTrades, sortDir]);
@@ -147,10 +147,12 @@ export function TradesTable({ trades, itemsMap }: TradesTableProps) {
                 type="button"
                 onClick={toggleSort}
               >
-                Created
+                Updated
                 <CaretUpDownIcon className="text-accent" size={14} />
               </button>
             </TableColumn>
+            <TableColumn className="text-right">User Items Value</TableColumn>
+            <TableColumn className="text-right">App Items Value</TableColumn>
             <TableColumn className="text-center">Bot Trades</TableColumn>
           </TableHeader>
           <TableBody>
@@ -182,7 +184,21 @@ export function TradesTable({ trades, itemsMap }: TradesTableProps) {
                     </span>
                   </TableCell>
                   <TableCell>
-                    <span className="text-gray-400 text-xs">{formatDate(trade.createdAt)}</span>
+                    <span className="text-gray-400 text-xs">{formatDate(trade.updatedAt ?? trade.createdAt)}</span>
+                  </TableCell>
+                  <TableCell className="text-right">
+                    <span className="text-white text-xs">
+                      {trade.userItemsValue != null
+                        ? Number(trade.userItemsValue).toLocaleString(undefined, { maximumFractionDigits: 2 })
+                        : "—"}
+                    </span>
+                  </TableCell>
+                  <TableCell className="text-right">
+                    <span className="text-white text-xs">
+                      {trade.appItemsValue != null
+                        ? Number(trade.appItemsValue).toLocaleString(undefined, { maximumFractionDigits: 2 })
+                        : "—"}
+                    </span>
                   </TableCell>
                   <TableCell className="text-center">
                     <div className="flex items-center justify-center gap-1">
@@ -196,7 +212,7 @@ export function TradesTable({ trades, itemsMap }: TradesTableProps) {
               if (isExpanded) {
                 rows.push(
                   <TableRow key={`${trade.id}-expanded`} className="bg-[#060607]">
-                    <TableCell className="p-0" colSpan={5}>
+                    <TableCell className="p-0" colSpan={7}>
                       <BotTradeDetails botTrades={trade.botTrades} itemsMap={itemsMap} />
                     </TableCell>
                   </TableRow>,
