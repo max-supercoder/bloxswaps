@@ -550,6 +550,16 @@ export class TradeService {
     );
   }
 
+  async getTrade(tradeId: Trade['id']) {
+    const trade = await this.prisma.trade.findFirst({
+      where: { id: tradeId },
+    });
+
+    if (!trade) throw new NotFoundException('Trade not found');
+
+    return trade;
+  }
+
   /**
    * Get a user's trade. A user can only access their own trades.
    */

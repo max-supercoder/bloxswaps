@@ -9,6 +9,13 @@ import { TradeService } from '../trade/trade.service';
 export class TradeAdminController {
   constructor(private tradeService: TradeService) {}
 
+  @Get(':tradeId')
+  @SerializeOptions({ type: TradeResponseDto })
+  @Roles(Role.ADMIN, Role.MODERATOR)
+  async getTrade(@Param('tradeId') tradeId: string) {
+    return await this.tradeService.getTrade(tradeId);
+  }
+
   @Get('user/:robloxUsername')
   @SerializeOptions({ type: TradeResponseDto })
   @Roles(Role.ADMIN, Role.MODERATOR)
