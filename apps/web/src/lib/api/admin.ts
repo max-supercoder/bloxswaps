@@ -81,6 +81,23 @@ const fetchTradeById = async (tradeId: string) => {
   }
 };
 
+const getSettings = async () => {
+  try {
+    const { data } = await api.get<ApiResponse<{ 'trade.active': boolean }>>('/admin/settings');
+    return data;
+  } catch (error) {
+    throw handleError(error, 'Failed to fetch settings');
+  }
+};
+
+const updateSettings = async (settings: { 'trade.active'?: boolean }) => {
+  try {
+    await api.patch('/admin/settings', settings);
+  } catch (error) {
+    throw handleError(error, 'Failed to update settings');
+  }
+};
+
 export const admin = {
   incrementUserBalance,
   banUser,
@@ -90,4 +107,6 @@ export const admin = {
   fetchUserTransactions,
   getUserBalance,
   fetchTradeById,
+  getSettings,
+  updateSettings,
 };

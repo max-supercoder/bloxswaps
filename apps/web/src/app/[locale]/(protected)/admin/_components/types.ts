@@ -21,7 +21,7 @@ export enum UserTab {
 }
 
 export enum SystemTab {
-  BOT = 'bot-management',
+  TRADING = 'trading',
   PRICES = 'price-management',
 }
 
