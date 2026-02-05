@@ -1,6 +1,6 @@
 import { CoinsIcon, LifebuoyIcon, SparkleIcon, SwapIcon } from "@phosphor-icons/react";
 import type { Link } from "@web/src/i18n/navigation";
-import { useLocale } from "next-intl";
+import type { Locale } from "@web/src/i18n/request";
 import type { ComponentProps } from "react";
 export type Href = ComponentProps<typeof Link>["href"];
 
@@ -28,11 +28,10 @@ export const Header = (
   onCodeModalOpen: () => void,
   hasAppliedCode: boolean,
   t: (key: string) => string,
+  locale: Locale,
 ) => {
-  const locale = useLocale();
-
   const isPathActive = (segment: string) =>
-    locale === "en" ? path.split("/")[0] === segment : path.split("/")[1] === segment;
+    locale === "en" ? path.split("/")[1] === segment : path.split("/")[2] === segment;
 
   const navItems: NavigationItem[] = [
     {
