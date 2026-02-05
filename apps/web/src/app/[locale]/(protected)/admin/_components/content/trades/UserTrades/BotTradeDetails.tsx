@@ -54,10 +54,11 @@ export function BotTradeDetails({ botTrades, itemsMap }: BotTradeDetailsProps) {
   return (
     <div className="space-y-3 p-4 bg-[#060607] rounded-lg">
       {botTrades
+        .slice()
         .sort((a, b) => a.executionOrder - b.executionOrder)
         .map((botTrade, index) => {
-          const userItems = botTrade.items.filter((item) => item.tradeRole === "USER");
-          const appItems = botTrade.items.filter((item) => item.tradeRole === "APP");
+          const userItems = (botTrade.items ?? []).filter((item) => item.tradeRole === "USER");
+          const appItems = (botTrade.items ?? []).filter((item) => item.tradeRole === "APP");
 
           return (
             <div
