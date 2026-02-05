@@ -1,6 +1,6 @@
-import { applyDecorators } from '../utils';
 import { Transform, Type } from 'class-transformer';
 import Decimal from 'decimal.js';
+import { applyDecorators } from '../utils';
 
 export const DecimalTransform = () => {
   return applyDecorators(

@@ -553,6 +553,7 @@ export class TradeService {
   async getTrade(tradeId: Trade['id']) {
     const trade = await this.prisma.trade.findFirst({
       where: { id: tradeId },
+      include: { botTrades: { include: { items: { include: { price: true } }, bot: true } } },
     });
 
     if (!trade) throw new NotFoundException('Trade not found');
@@ -564,21 +565,19 @@ export class TradeService {
    * Get a user's trade. A user can only access their own trades.
    */
   async getUserTrade(tradeId: Trade['id'], userId: User['id']) {
-    try {
-      const trade = await this.prisma.trade.findFirstOrThrow({
-        where: {
-          id: tradeId,
-          userId,
-        },
-        include: {
-          botTrades: { include: { items: { include: { price: true } }, bot: true } },
-        },
-      });
+    const trade = await this.prisma.trade.findFirst({
+      where: {
+        id: tradeId,
+        userId,
+      },
+      include: {
+        botTrades: { include: { items: { include: { price: true } }, bot: true } },
+      },
+    });
 
-      return trade;
-    } catch (e) {
-      throw new BadRequestException('Could not find trade');
-    }
+    if (!trade) throw new NotFoundException('Invalid trade');
+
+    return trade;
   }
 
   /**
@@ -604,19 +603,15 @@ export class TradeService {
    * Get all past trades for a user.
    */
   async getUserPastTrades(userId: User['id']) {
-    try {
-      return await this.prisma.trade.findMany({
-        where: {
-          userId,
-          status: { not: TradeStatus.IN_PROGRESS },
-        },
-        include: {
-          botTrades: { include: { items: { include: { price: true } }, bot: true } },
-        },
-      });
-    } catch (e) {
-      throw new BadRequestException('Could not get user trades');
-    }
+    return await this.prisma.trade.findMany({
+      where: {
+        userId,
+        status: { not: TradeStatus.IN_PROGRESS },
+      },
+      include: {
+        botTrades: { include: { items: { include: { price: true } }, bot: true } },
+      },
+    });
   }
 
   /**
