@@ -1,4 +1,4 @@
-'use client';
+"use client";
 
 import {
   Button,
@@ -10,32 +10,32 @@ import {
   ModalHeader,
   Spinner,
   useDisclosure,
-} from '@heroui/react';
-import { PowerIcon, WarningCircleIcon } from '@phosphor-icons/react';
-import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { motion } from 'framer-motion';
-import { admin } from '@web/src/lib/api/admin';
-import { useToggleTradingStatus } from '@web/src/hooks/admin/useAdminMutations';
+} from "@heroui/react";
+import { PowerIcon, WarningCircleIcon } from "@phosphor-icons/react";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useToggleTradingStatus } from "@web/src/hooks/admin/useAdminMutations";
+import { admin } from "@web/src/lib/api/admin";
+import { motion } from "framer-motion";
 
 export default function TradingManagement() {
-  const { isOpen, onOpen, onOpenChange } = useDisclosure();
+  const { isOpen, onOpen, onClose, onOpenChange } = useDisclosure();
   const queryClient = useQueryClient();
 
   const { data: settingsData, isPending: isLoadingSettings } = useQuery({
-    queryKey: ['adminSettings'],
+    queryKey: ["adminSettings"],
     queryFn: () => admin.getSettings(),
     staleTime: 30 * 1000,
   });
 
-  const tradingEnabled = settingsData?.data?.['trade.active'] ?? true;
+  const tradingEnabled = settingsData?.data?.["trade.active"] ?? true;
 
   const toggleTrading = useToggleTradingStatus();
 
   const handleToggleConfirm = () => {
     toggleTrading.mutate(!tradingEnabled, {
       onSuccess: () => {
-        queryClient.invalidateQueries({ queryKey: ['adminSettings'] });
-        onOpenChange(false);
+        queryClient.invalidateQueries({ queryKey: ["adminSettings"] });
+        onClose();
       },
     });
   };
@@ -62,11 +62,11 @@ export default function TradingManagement() {
                 <>
                   <div
                     className={`w-3 h-3 rounded-full ${
-                      tradingEnabled ? 'bg-emerald-500' : 'bg-red-500'
+                      tradingEnabled ? "bg-emerald-500" : "bg-red-500"
                     }`}
                   />
                   <span className="text-white text-sm ml-3">
-                    Trading is {tradingEnabled ? 'Enabled' : 'Disabled'}
+                    Trading is {tradingEnabled ? "Enabled" : "Disabled"}
                   </span>
                 </>
               )}
@@ -75,8 +75,8 @@ export default function TradingManagement() {
             <Button
               className={
                 tradingEnabled
-                  ? 'bg-linear-to-r from-red-600 to-red-500 w-full'
-                  : 'bg-linear-to-r from-emerald-600 to-emerald-500 w-full'
+                  ? "bg-linear-to-r from-red-600 to-red-500 w-full"
+                  : "bg-linear-to-r from-emerald-600 to-emerald-500 w-full"
               }
               isDisabled={isLoadingSettings}
               radius="sm"
@@ -84,7 +84,7 @@ export default function TradingManagement() {
               startContent={<PowerIcon size={16} />}
               onPress={onOpen}
             >
-              {tradingEnabled ? 'Disable Trading' : 'Enable Trading'}
+              {tradingEnabled ? "Disable Trading" : "Enable Trading"}
             </Button>
           </motion.div>
         </div>
@@ -93,9 +93,9 @@ export default function TradingManagement() {
       <Modal
         backdrop="opaque"
         classNames={{
-          base: 'bg-[#0A0A0B] border border-[#1A1A1D]/50',
-          backdrop: 'bg-black/80',
-          header: 'border-b border-[#1A1A1D]/50',
+          base: "bg-[#0A0A0B] border border-[#1A1A1D]/50",
+          backdrop: "bg-black/80",
+          header: "border-b border-[#1A1A1D]/50",
         }}
         isOpen={isOpen}
         placement="center"
@@ -110,7 +110,7 @@ export default function TradingManagement() {
             <div>
               <h3 className="text-white text-lg font-bold">Confirm Trading Status Change</h3>
               <p className="text-sm text-gray-400 font-normal">
-                You are about to {tradingEnabled ? 'disable' : 'enable'} trading
+                You are about to {tradingEnabled ? "disable" : "enable"} trading
               </p>
             </div>
           </ModalHeader>
@@ -118,8 +118,8 @@ export default function TradingManagement() {
             <div className="bg-[#060607] border border-[#1A1A1D]/40 rounded-md p-4 text-sm text-gray-300 space-y-3">
               <p>
                 {tradingEnabled
-                  ? 'Disabling trading will prevent all users from creating new trades on the platform.'
-                  : 'Enabling trading will allow users to create new trades on the platform.'}
+                  ? "Disabling trading will prevent all users from creating new trades on the platform."
+                  : "Enabling trading will allow users to create new trades on the platform."}
               </p>
               {tradingEnabled && (
                 <p className="text-amber-400 bg-amber-500/10 border border-amber-500/20 rounded-md p-3">
@@ -134,7 +134,7 @@ export default function TradingManagement() {
             <Button
               className="bg-transparent text-gray-300"
               variant="flat"
-              onPress={() => onOpenChange(false)}
+              onPress={onClose}
               isDisabled={toggleTrading.isPending}
             >
               Cancel
@@ -142,13 +142,13 @@ export default function TradingManagement() {
             <Button
               className={
                 tradingEnabled
-                  ? 'bg-linear-to-r from-red-600 to-red-500 text-white'
-                  : 'bg-linear-to-r from-emerald-600 to-emerald-500 text-white'
+                  ? "bg-linear-to-r from-red-600 to-red-500 text-white"
+                  : "bg-linear-to-r from-emerald-600 to-emerald-500 text-white"
               }
               isLoading={toggleTrading.isPending}
               onPress={handleToggleConfirm}
             >
-              {tradingEnabled ? 'Disable' : 'Enable'} Trading
+              {tradingEnabled ? "Disable" : "Enable"} Trading
             </Button>
           </ModalFooter>
         </ModalContent>
