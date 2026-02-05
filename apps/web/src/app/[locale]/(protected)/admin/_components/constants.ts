@@ -47,6 +47,11 @@ export const USER_TAB_ITEMS: TabItem[] = [
     allowedRoles: [Role.ADMIN],
   },
   {
+    key: UserTab.TRANSACTIONS,
+    title: 'Transactions',
+    allowedRoles: [Role.ADMIN, Role.MODERATOR],
+  },
+  {
     key: UserTab.ACTIONS,
     title: 'User Actions',
     allowedRoles: [Role.ADMIN, Role.MODERATOR],
@@ -203,6 +208,7 @@ export const ERROR_MESSAGES = {
   TOGGLE_TRADING_FAILED: 'Failed to toggle trading status',
   RESTART_BOT_FAILED: 'Failed to restart bot',
   FETCH_USER_TRADES_FAILED: 'Failed to fetch user trades',
+  FETCH_USER_TRANSACTIONS_FAILED: 'Failed to fetch user transactions',
   API_ENDPOINT_NOT_FOUND: 'API endpoint not implemented yet',
   DEVELOPMENT_MODE_NOTICE: 'Using mock data in development mode',
   BAN_USER_FAILED: 'Failed to ban user',

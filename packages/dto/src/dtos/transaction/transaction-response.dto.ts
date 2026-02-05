@@ -27,5 +27,6 @@ export class TransactionResponseDto implements Partial<SiteBalanceTransaction> {
   @DecimalTransform()
   endingSiteBalance: SiteBalanceTransaction['endingSiteBalance'];
 
+  @Expose()
   reason: SiteBalanceTransaction['reason'];
 }

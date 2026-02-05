@@ -1,5 +1,6 @@
 import { Trade } from '@bloxswaps/database';
 import { Expose, Type } from 'class-transformer';
+import { DecimalTransform } from '../../decorators/decimal-transform.decorator';
 import { BotTradeResponseDto } from './bot-trade-response';
 
 export class TradeResponseDto implements Partial<Trade> {
@@ -19,9 +20,11 @@ export class TradeResponseDto implements Partial<Trade> {
   updatedAt: Trade['updatedAt'];
 
   @Expose()
+  @DecimalTransform()
   userItemsValue: Trade['userItemsValue'];
 
   @Expose()
+  @DecimalTransform()
   appItemsValue: Trade['appItemsValue'];
 
   @Expose()

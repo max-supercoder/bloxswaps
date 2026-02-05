@@ -6,7 +6,7 @@ import {
   TradeRole,
   TradeStatus,
 } from '@bloxswaps/database';
-import { Decimal } from 'decimal.js';
+import Decimal from 'decimal.js';
 import { TradeItems } from '../../types/structure.types.js';
 import { inventoryService } from './inventory.js';
 

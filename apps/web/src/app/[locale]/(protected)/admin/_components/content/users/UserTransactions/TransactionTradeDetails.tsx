@@ -1,0 +1,46 @@
+"use client";
+
+import { Spinner } from "@heroui/react";
+import { WarningIcon } from "@phosphor-icons/react";
+import type { InventoryItem } from "@web/src/@types/api.responses";
+import { useTradeDetailsQuery } from "@web/src/hooks/admin/useTradeDetailsQuery";
+import { BotTradeDetails } from "../../trades/UserTrades/BotTradeDetails";
+
+interface TransactionTradeDetailsProps {
+  tradeId: string;
+  itemsMap: Map<string, InventoryItem>;
+}
+
+export function TransactionTradeDetails({ tradeId, itemsMap }: TransactionTradeDetailsProps) {
+  const { data: trade, isLoading, isError, error } = useTradeDetailsQuery(tradeId);
+
+  if (isLoading) {
+    return (
+      <div className="flex justify-center items-center py-8 bg-[#060607]">
+        <Spinner color="danger" size="sm" />
+        <span className="ml-2 text-gray-400 text-xs">Loading trade details...</span>
+      </div>
+    );
+  }
+
+  if (isError) {
+    return (
+      <div className="flex items-center justify-center gap-2 py-8 bg-[#060607] text-red-400">
+        <WarningIcon size={16} />
+        <span className="text-xs">
+          Failed to load trade details: {error?.message || "Unknown error"}
+        </span>
+      </div>
+    );
+  }
+
+  if (!trade) {
+    return (
+      <div className="flex items-center justify-center py-8 bg-[#060607] text-gray-500">
+        <span className="text-xs">Trade not found</span>
+      </div>
+    );
+  }
+
+  return <BotTradeDetails botTrades={trade.botTrades} itemsMap={itemsMap} />;
+}

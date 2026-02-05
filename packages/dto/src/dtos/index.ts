@@ -8,7 +8,7 @@ export * from './inventory/inventory-request-bot-response.dto';
 export * from './inventory/inventory-request-response.dto';
 export * from './item/item-details-response.dto';
 export * from './price/price-response.dto';
-export * from './setting/update-setting-request.dto';
+export * from './setting/setting-request-response.dto';
 export * from './trade/bot-trade-response';
 export * from './trade/create-trade-request.dto';
 export * from './trade/trade-item-request.dto';
