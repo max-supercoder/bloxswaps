@@ -96,12 +96,12 @@ export function TradesTable({ trades, itemsMap }: TradesTableProps) {
 
   return (
     <>
-      <div className="rounded-xl ring-1 ring-white/10 overflow-hidden">
+      <div className="rounded-xl ring-1 ring-white/10 overflow-x-scroll">
         <Table
           removeWrapper
           aria-label="User trades table"
           classNames={{
-            table: "min-w-full",
+            table: "min-w-screen md:min-w-full",
             tr: "rounded-none",
             th: "bg-white/5 text-white/80 rounded-none first:rounded-none last:rounded-none",
             thead: "rounded-none [&>tr]:first:rounded-none",
@@ -141,6 +141,7 @@ export function TradesTable({ trades, itemsMap }: TradesTableProps) {
                 </PopoverContent>
               </Popover>
             </TableColumn>
+            <TableColumn>Reason</TableColumn>
             <TableColumn>
               <button
                 className="flex items-center gap-1 hover:text-white transition-colors"
@@ -184,19 +185,28 @@ export function TradesTable({ trades, itemsMap }: TradesTableProps) {
                     </span>
                   </TableCell>
                   <TableCell>
-                    <span className="text-gray-400 text-xs">{formatDate(trade.updatedAt ?? trade.createdAt)}</span>
+                    <span className="text-gray-400 text-xs">{trade.reason ?? "—"}</span>
+                  </TableCell>
+                  <TableCell>
+                    <span className="text-gray-400 text-xs">
+                      {formatDate(trade.updatedAt ?? trade.createdAt)}
+                    </span>
                   </TableCell>
                   <TableCell className="text-right">
                     <span className="text-white text-xs">
                       {trade.userItemsValue != null
-                        ? Number(trade.userItemsValue).toLocaleString(undefined, { maximumFractionDigits: 2 })
+                        ? Number(trade.userItemsValue).toLocaleString(undefined, {
+                            maximumFractionDigits: 2,
+                          })
                         : "—"}
                     </span>
                   </TableCell>
                   <TableCell className="text-right">
                     <span className="text-white text-xs">
                       {trade.appItemsValue != null
-                        ? Number(trade.appItemsValue).toLocaleString(undefined, { maximumFractionDigits: 2 })
+                        ? Number(trade.appItemsValue).toLocaleString(undefined, {
+                            maximumFractionDigits: 2,
+                          })
                         : "—"}
                     </span>
                   </TableCell>
@@ -212,7 +222,7 @@ export function TradesTable({ trades, itemsMap }: TradesTableProps) {
               if (isExpanded) {
                 rows.push(
                   <TableRow key={`${trade.id}-expanded`} className="bg-[#060607]">
-                    <TableCell className="p-0" colSpan={7}>
+                    <TableCell className="p-0" colSpan={8}>
                       <BotTradeDetails botTrades={trade.botTrades} itemsMap={itemsMap} />
                     </TableCell>
                   </TableRow>,

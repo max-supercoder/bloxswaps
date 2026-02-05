@@ -10,7 +10,7 @@ import { SYSTEM_TAB_ITEMS } from '../_components/constants';
 import { filterByRoles } from '../_components/permissions';
 import { SystemTab } from '../_components/types';
 
-import BotManagement from '../_components/content/system/BotManagement';
+import TradingManagement from '../_components/content/system/TradingManagement';
 import PriceManagement from '../_components/content/system/PriceManagement';
 
 export default function SystemPage() {
@@ -37,7 +37,7 @@ export default function SystemPage() {
         onSelectionChange={handleTabChange}
       />
 
-      {activeTab === SystemTab.BOT && <BotManagement />}
+      {activeTab === SystemTab.TRADING && <TradingManagement />}
 
       {activeTab === SystemTab.PRICES && <PriceManagement />}
     </>

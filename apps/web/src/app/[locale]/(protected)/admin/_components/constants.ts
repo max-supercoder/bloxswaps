@@ -60,9 +60,8 @@ export const USER_TAB_ITEMS: TabItem[] = [
 
 export const SYSTEM_TAB_ITEMS: TabItem[] = [
   {
-    key: SystemTab.BOT,
-    title: 'Bot Management',
-    disabled: true,
+    key: SystemTab.TRADING,
+    title: 'Trading',
     allowedRoles: [Role.ADMIN],
   },
   {
