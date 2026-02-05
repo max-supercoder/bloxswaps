@@ -15,8 +15,9 @@ import {
   TableHeader,
   TableRow,
 } from "@heroui/react";
-import { CaretUpDownIcon, FunnelIcon } from "@phosphor-icons/react";
-import type { TransactionResponseDto } from "@web/src/@types/api.responses";
+import { CaretDownIcon, CaretRightIcon, CaretUpDownIcon, FunnelIcon } from "@phosphor-icons/react";
+import type { InventoryItem, TransactionResponseDto } from "@web/src/@types/api.responses";
+import { TransactionTradeDetails } from "./TransactionTradeDetails";
 import CoinIcon from "@web/src/components/ui/icons/CoinIcon";
 import { useMemo, useState } from "react";
 
@@ -33,13 +34,31 @@ type SortDir = "asc" | "desc";
 
 interface TransactionsTableProps {
   transactions: TransactionResponseDto[];
+  itemsMap: Map<string, InventoryItem>;
 }
 
-export function TransactionsTable({ transactions }: TransactionsTableProps) {
+export function TransactionsTable({ transactions, itemsMap }: TransactionsTableProps) {
   const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = useState(10);
   const [sortDir, setSortDir] = useState<SortDir>("desc");
   const [selectedReasons, setSelectedReasons] = useState<Set<string>>(new Set(ALL_REASONS));
+  const [expandedRows, setExpandedRows] = useState<Set<string>>(new Set());
+
+  const toggleExpand = (txId: number, tradeId: string | null) => {
+    if (!tradeId) return;
+    const key = String(txId);
+    setExpandedRows((prev) => {
+      const next = new Set(prev);
+      if (next.has(key)) {
+        next.delete(key);
+      } else {
+        next.add(key);
+      }
+      return next;
+    });
+  };
+
+  const isExpandable = (tx: TransactionResponseDto) => !!tx.tradeId;
 
   const toggleSort = () => {
     setSortDir((prev) => (prev === "asc" ? "desc" : "asc"));
@@ -95,6 +114,7 @@ export function TransactionsTable({ transactions }: TransactionsTableProps) {
           }}
         >
           <TableHeader>
+            <TableColumn className="w-10"> </TableColumn>
             <TableColumn className="w-16">ID</TableColumn>
             <TableColumn>
               <button
@@ -143,12 +163,29 @@ export function TransactionsTable({ transactions }: TransactionsTableProps) {
             <TableColumn>Related</TableColumn>
           </TableHeader>
           <TableBody>
-            {pagedTransactions.map((tx) => {
+            {pagedTransactions.flatMap((tx) => {
               const reasonColors = getReasonColor(tx.reason);
               const amountColor = getAmountColor(tx.amount);
+              const expandable = isExpandable(tx);
+              const isExpanded = expandedRows.has(String(tx.id));
 
-              return (
-                <TableRow key={tx.id} className="hover:bg-white/5">
+              const rows = [
+                <TableRow
+                  key={tx.id}
+                  className={`hover:bg-white/5 ${expandable ? "cursor-pointer" : ""}`}
+                  onClick={() => expandable && toggleExpand(tx.id, tx.tradeId)}
+                >
+                  <TableCell>
+                    {expandable ? (
+                      isExpanded ? (
+                        <CaretDownIcon className="text-gray-400" size={16} />
+                      ) : (
+                        <CaretRightIcon className="text-gray-400" size={16} />
+                      )
+                    ) : (
+                      <span className="w-4" />
+                    )}
+                  </TableCell>
                   <TableCell>
                     <span className="text-white font-mono text-xs">{tx.id}</span>
                   </TableCell>
@@ -197,8 +234,20 @@ export function TransactionsTable({ transactions }: TransactionsTableProps) {
                       <span className="text-gray-500 text-xs">-</span>
                     )}
                   </TableCell>
-                </TableRow>
-              );
+                </TableRow>,
+              ];
+
+              if (isExpanded && tx.tradeId) {
+                rows.push(
+                  <TableRow key={`${tx.id}-expanded`} className="bg-[#060607]">
+                    <TableCell className="p-0" colSpan={8}>
+                      <TransactionTradeDetails tradeId={tx.tradeId} itemsMap={itemsMap} />
+                    </TableCell>
+                  </TableRow>,
+                );
+              }
+
+              return rows;
             })}
           </TableBody>
         </Table>

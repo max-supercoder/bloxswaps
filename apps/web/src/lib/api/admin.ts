@@ -1,4 +1,4 @@
-import type { UserBalanceResponseDto } from '@bloxswaps/dto';
+import type { TradeResponseDto, UserBalanceResponseDto } from '@bloxswaps/dto';
 import type { ApiResponse, TradeHistoryResponse, UserTransactionsApiResponse } from '@web/src/@types/api.responses';
 import { api, handleError } from './instance';
 
@@ -72,6 +72,15 @@ const fetchUserTransactions = async (robloxUsername: string) => {
   }
 };
 
+const fetchTradeById = async (tradeId: string) => {
+  try {
+    const { data } = await api.get<ApiResponse<TradeResponseDto>>(`/admin/trades/${tradeId}`);
+    return data.data;
+  } catch (error) {
+    throw handleError(error, 'Failed to fetch trade details');
+  }
+};
+
 export const admin = {
   incrementUserBalance,
   banUser,
@@ -80,4 +89,5 @@ export const admin = {
   fetchUserTrades,
   fetchUserTransactions,
   getUserBalance,
+  fetchTradeById,
 };

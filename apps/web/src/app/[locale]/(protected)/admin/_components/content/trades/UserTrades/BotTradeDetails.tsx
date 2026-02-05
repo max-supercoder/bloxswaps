@@ -20,7 +20,7 @@ function ItemRow({
   itemsMap: Map<string, InventoryItem>;
 }) {
   const itemDetails = itemsMap.get(item.itemDetailsId);
-  const price = itemDetails?.currentPrices?.buyPrice;
+  const price = item.tradeRole === "APP" ? item.price?.sellPrice : item.price?.buyPrice;
 
   return (
     <li className="flex items-center gap-2 py-1">
