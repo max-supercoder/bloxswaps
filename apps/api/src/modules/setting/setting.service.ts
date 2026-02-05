@@ -33,18 +33,21 @@ export class SettingService implements OnModuleInit {
     this.settingsCache = settingsSchema.parse(objectifiedOverridenSettings);
   }
 
-  async get<K extends keyof Settings>(key: K): Promise<Settings[K]> {
-    // Refresh the cache if necessary
+  async getSettings(): Promise<Settings> {
     const now = new Date();
+    // Refresh the cache if necessary
     if (differenceInMilliseconds(now, this.lastCacheRefresh) > SETTINGS_CACHE_TTL) {
       await this.refreshSettings();
       this.lastCacheRefresh = now;
     }
-    // Return the value
-    return this.settingsCache[key];
+    return this.settingsCache;
   }
 
-  async update(rawSettings: Partial<Settings>) {
+  async getSetting<K extends keyof Settings>(key: K): Promise<Settings[K]> {
+    return (await this.getSettings())[key];
+  }
+
+  async updateSettings(rawSettings: Partial<Settings>) {
     const validatedSettings = settingsSchema.partial().parse(rawSettings);
     const keys = Object.keys(validatedSettings) as Array<keyof Settings>;
 
@@ -61,9 +64,5 @@ export class SettingService implements OnModuleInit {
 
     // Update the local cache
     Object.assign(this.settingsCache, validatedSettings);
-  }
-
-  async set<K extends keyof Settings>(key: K, value: Settings[K]) {
-    await this.update({ [key]: value });
   }
 }

@@ -397,7 +397,7 @@ export class TradeService {
     if (await this.userService.userIsBanned(userId))
       throw new BadRequestException('You are banned from trading for misconduct');
 
-    if (!userRoles.includes(Role.ADMIN) && !(await this.settingService.get('trade.active')))
+    if (!userRoles.includes(Role.ADMIN) && !(await this.settingService.getSetting('trade.active')))
       throw new ServiceUnavailableException(
         'Trading is currently unavailable. Please try again later.'
       );

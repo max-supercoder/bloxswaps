@@ -1,6 +1,6 @@
 import { Role } from '@bloxswaps/database';
-import { UpdateSettingRequestDto } from '@bloxswaps/dto';
-import { Body, Controller, Patch, ValidationPipe } from '@nestjs/common';
+import { SettingRequestResponseDto } from '@bloxswaps/dto';
+import { Body, Controller, Get, Patch, SerializeOptions, ValidationPipe } from '@nestjs/common';
 import { Roles } from '../auth/role.decorator';
 import { SettingService } from '../setting/setting.service';
 
@@ -9,7 +9,13 @@ import { SettingService } from '../setting/setting.service';
 export class SettingAdminController {
   constructor(private settingService: SettingService) {}
 
-  @Patch('update')
+  @Get()
+  @SerializeOptions({ type: SettingRequestResponseDto })
+  async getSettings() {
+    return await this.settingService.getSettings();
+  }
+
+  @Patch()
   async updateSettings(
     @Body(
       // Stop from submitting non-existent settings
@@ -19,8 +25,8 @@ export class SettingAdminController {
         transform: true,
       })
     )
-    args: UpdateSettingRequestDto
+    args: SettingRequestResponseDto
   ) {
-    await this.settingService.update(args);
+    await this.settingService.updateSettings(args);
   }
 }
