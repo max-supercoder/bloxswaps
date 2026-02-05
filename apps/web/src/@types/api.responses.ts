@@ -1,11 +1,11 @@
-import type { BotTradeStatus, TradeStatus } from '@bloxswaps/database';
 import type {
+  BotTradeResponseDto,
   InventoryItemDetailsResponseDto,
   InventoryRequestBotResponseDto,
   InventoryRequestResponseDto,
   SessionResponseDto,
-  TradeBotStepDto,
   TradeResponseDto,
+  TransactionResponseDto,
   UserBalanceResponseDto,
   UserResponseDto,
 } from '@bloxswaps/dto';
@@ -18,7 +18,7 @@ export interface ApiResponse<T> {
   data: T;
 }
 
-export type BotResponse = TradeBotStepDto['bot'];
+export type BotResponse = BotTradeResponseDto['bot'];
 
 export type SessionResponse = SessionResponseDto;
 export type UserInventoryItem = InventoryItemDetailsResponseDto;
@@ -58,5 +58,9 @@ export type LoginApiResponse = ApiResponse<LoginResponse>;
 export type UserTradesResponse = TradeResponseDto[];
 export type UserTradesApiResponse = ApiResponse<UserTradesResponse>;
 
-// Re-export status enums for component usage
-export type { BotTradeStatus, TradeBotStepDto, TradeResponseDto, TradeStatus };
+// Admin transaction types
+export type UserTransactionsResponse = TransactionResponseDto[];
+export type UserTransactionsApiResponse = ApiResponse<UserTransactionsResponse>;
+
+// Re-export types for component usage
+export type { TradeResponseDto, TransactionResponseDto };

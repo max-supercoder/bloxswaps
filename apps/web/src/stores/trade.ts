@@ -1,16 +1,16 @@
-import type { TradeBotStepDto, TradeResponseDto } from '@bloxswaps/dto';
+import type { BotTradeResponseDto, TradeResponseDto } from '@bloxswaps/dto';
 import { create } from 'zustand';
 
 // State
 interface TradeState {
   activeTrade: TradeResponseDto | null;
-  currentStep: TradeBotStepDto | null;
+  currentStep: BotTradeResponseDto | null;
 }
 
 // Actions
 interface TradeActions {
   setActiveTrade: (trade: TradeResponseDto | null) => void;
-  setCurrentStep: (step: TradeBotStepDto | null) => void;
+  setCurrentStep: (step: BotTradeResponseDto | null) => void;
   clearActiveTrade: () => void;
 }
 

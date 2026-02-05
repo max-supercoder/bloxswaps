@@ -1,5 +1,5 @@
 import { BotTradeStatus, TradeRole } from '@bloxswaps/database';
-import type { TradeBotStepDto } from '@bloxswaps/dto';
+import type { BotTradeResponseDto } from '@bloxswaps/dto';
 import { useQuery } from '@tanstack/react-query';
 import { useCallback, useEffect } from 'react';
 
@@ -20,7 +20,7 @@ export const useActiveTradeQuery = () => {
   const setSelectedReceiveItems = useCartStore((state) => state.setSelectedReceiveItems);
   const setSelectedSendItems = useCartStore((state) => state.setSelectedSendItems);
 
-  const parseTradeItems = useCallback((items: TradeBotStepDto['items']): ActiveTradeItem[] => {
+  const parseTradeItems = useCallback((items: BotTradeResponseDto['items']): ActiveTradeItem[] => {
     if (!items || items.length === 0) return [];
     const allItemsMap = new Map(allItems.map((item) => [item.id, item]));
     return items
