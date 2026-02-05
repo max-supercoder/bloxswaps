@@ -18,7 +18,7 @@ import {
   ServiceUnavailableException,
 } from '@nestjs/common';
 import { differenceInSeconds, subSeconds } from 'date-fns';
-import { Decimal } from 'decimal.js';
+import Decimal from 'decimal.js';
 import {
   Allocation,
   ItemInput,

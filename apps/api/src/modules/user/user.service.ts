@@ -3,7 +3,6 @@ import {
   ROBLOX_USERNAME_LOOKUP_ENDPOINT,
 } from '@api/src/constants/endpoints.constants';
 import { SiteBalanceTransactionReason, User } from '@bloxswaps/database';
-import { Decimal } from '@bloxswaps/database/generated/client/runtime/library';
 import {
   BadRequestException,
   Injectable,
@@ -11,6 +10,7 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
+import Decimal from 'decimal.js';
 import { PrismaService } from '../prisma/prisma.service';
 
 @Injectable()

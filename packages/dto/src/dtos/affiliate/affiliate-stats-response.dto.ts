@@ -1,6 +1,6 @@
-import { Decimal } from '@bloxswaps/database/generated/client/runtime/library';
-import { DecimalTransform } from '../../decorators/decimal-transform.decorator';
 import { Expose } from 'class-transformer';
+import Decimal from 'decimal.js';
+import { DecimalTransform } from '../../decorators/decimal-transform.decorator';
 
 export class AffiliateStatsResponseDto {
   @Expose()

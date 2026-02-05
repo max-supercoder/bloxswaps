@@ -1,4 +1,4 @@
-import { Decimal } from 'decimal.js';
+import Decimal from 'decimal.js';
 import type { UserBalanceApiResponse } from '../../@types/api.responses';
 import { api, handleError } from './instance';
 
