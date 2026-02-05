@@ -34,18 +34,18 @@ export default function UserSelectionBar({ onOpenSearch }: UserSelectionBarProps
       {selectedUser && (
         <motion.div
           animate="show"
-          className="flex items-center justify-between gap-4 p-4 bg-linear-to-r from-[#0A0A0B] to-[#1A1A1D]/20 border border-[#1A1A1D]/50 rounded-lg mb-6"
+          className="flex flex-wrap items-center justify-between gap-4 p-4 bg-linear-to-r from-[#0A0A0B] to-[#1A1A1D]/20 border border-[#1A1A1D]/50 rounded-lg mb-6"
           exit="hidden"
           initial="hidden"
           variants={ADMIN_ANIMATION_VARIANTS.listItem}
         >
-          <div className="flex items-center gap-4">
-            <Avatar className="w-12 h-12" radius="md" src={selectedUser.avatarUrl} />
-            <div className="flex flex-col">
-              <span className="text-white font-semibold">{selectedUser.displayName}</span>
-              <span className="text-sm text-gray-400">@{selectedUser.username}</span>
+          <div className="flex flex-wrap items-center gap-4 min-w-0">
+            <Avatar className="w-12 h-12 shrink-0" radius="md" src={selectedUser.avatarUrl} />
+            <div className="flex flex-col min-w-0">
+              <span className="text-white font-semibold truncate">{selectedUser.displayName}</span>
+              <span className="text-sm text-gray-400 truncate">@{selectedUser.username}</span>
             </div>
-            <div className="flex items-center gap-2 ml-4">
+            <div className="flex items-center gap-2">
               <span className="text-sm text-gray-400">Balance:</span>
               {isLoadingBalance ? (
                 <Spinner color="current" size="sm" />
@@ -55,7 +55,7 @@ export default function UserSelectionBar({ onOpenSearch }: UserSelectionBarProps
             </div>
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-2 shrink-0">
             <Button
               className="bg-linear-to-r from-[#EA384D]/10 to-[#D31027]/10 border border-[#EA384D]/30 text-white hover:border-[#EA384D]/50"
               size="sm"
