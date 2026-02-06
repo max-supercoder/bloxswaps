@@ -3,6 +3,7 @@ import { Button, ScrollShadow } from "@heroui/react";
 import type { InventoryItem } from "@web/src/@types/api.responses";
 import GridItemCard from "@web/src/components/trade/cards/GridItemCard";
 import { useIsMobile } from "@web/src/hooks/util/useDeviceType";
+import { Link } from "@web/src/i18n/navigation";
 import { motion, type PanInfo } from "framer-motion";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { MdChevronLeft, MdChevronRight } from "react-icons/md";
@@ -468,6 +469,7 @@ export default function MostTradedSection() {
   const isMobile = useIsMobile();
   const dragStartX = useRef(0);
   const scrollStartLeft = useRef(0);
+  const dragEndTimestamp = useRef(0);
 
   const checkScrollPosition = useCallback(() => {
     if (!scrollRef.current) return;
@@ -532,6 +534,7 @@ export default function MostTradedSection() {
   const handleDragEnd = (e: MouseEvent | TouchEvent | PointerEvent, info: PanInfo) => {
     e.preventDefault();
     setIsDragging(false);
+    dragEndTimestamp.current = Date.now();
 
     if (!scrollRef.current) return;
 
@@ -547,11 +550,29 @@ export default function MostTradedSection() {
     });
   };
 
+  const handleCardClick = (e: React.MouseEvent) => {
+    // Suppress navigation if the click immediately followed a drag gesture
+    if (Date.now() - dragEndTimestamp.current < 200) {
+      e.preventDefault();
+    }
+  };
+
   const mapMostTradedItems = () => {
     return MOST_TRADED_ITEM_DATA.map((item) => (
-      <div key={item.id} className="w-28 h-32 shrink-0 pointer-events-none">
-        <GridItemCard isRight quantity={0} item={item as unknown as InventoryItem} />
-      </div>
+      <Link
+        key={item.id}
+        href={{ pathname: "/trade-mm2", query: { search: item.displayName } }}
+        className="w-28 h-32 shrink-0"
+        onClickCapture={handleCardClick}
+        prefetch={false}
+      >
+        <GridItemCard
+          isRight
+          quantity={0}
+          onClick={() => {}}
+          item={item as unknown as InventoryItem}
+        />
+      </Link>
     ));
   };
 
