@@ -17,7 +17,7 @@ import { useReferralStore } from "@web/src/stores/referral";
 import { isAxiosError } from "axios";
 import { useLocale, useTranslations } from "next-intl";
 import dynamic from "next/dynamic";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import CodeRedemptionModal from "../../ui/modals/CodeRedemptionModal";
 import Balance from "./Balance";
 import DiscordChip from "./DiscordChip";
@@ -48,7 +48,6 @@ const resolveHeaderMode = (pathname: string, locale: string): HeaderMode => {
 
 export default function Header() {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
-  const [animateNavItems, setAnimateNavItems] = useState(false);
 
   const pathname = usePathname();
   const locale = useLocale();
@@ -62,7 +61,6 @@ export default function Header() {
 
   const headerMode = useMemo(() => resolveHeaderMode(pathname, locale), [pathname, locale]);
   const isExpanded = headerMode === "expanded";
-  const previousModeRef = useRef<HeaderMode | null>(null);
 
   const {
     isModalOpen: isReferralModalOpen,
@@ -78,28 +76,6 @@ export default function Header() {
     }
     setIsMenuOpen(false);
   }, [pathname]);
-
-  useEffect(() => {
-    const previousMode = previousModeRef.current;
-    const shouldAnimate = previousMode === "compact" && headerMode === "expanded";
-
-    previousModeRef.current = headerMode;
-
-    if (!shouldAnimate) {
-      setAnimateNavItems(false);
-      return;
-    }
-
-    setAnimateNavItems(true);
-
-    const timeoutId = window.setTimeout(() => {
-      setAnimateNavItems(false);
-    }, 420);
-
-    return () => {
-      window.clearTimeout(timeoutId);
-    };
-  }, [headerMode]);
 
   const handleMenuClose = useCallback(() => {
     setIsMenuOpen(false);
@@ -140,7 +116,7 @@ export default function Header() {
         className={cn("h-full transition-all duration-300 ease-out")}
         classNames={{
           base: cn(
-            "bg-transparent backdrop-blur-none shadow-none backdrop-saturate-100 absolute top-0 w-full !h-16 z-50 transition-all duration-300 ease-out px-8",
+            "bg-transparent backdrop-blur-none shadow-none backdrop-saturate-100 absolute top-0 w-full !h-16 z-50 transition-all duration-300 ease-out px-8 md:px-4",
             isExpanded ? "xl:translate-y-2" : "sm:px-16 xl:px-56 2xl:px-72 xl:translate-y-8",
           ),
           wrapper: cn("h-20 max-w-full px-0 py-4"),
@@ -150,7 +126,7 @@ export default function Header() {
         isMenuOpen={isMenuOpen}
         onMenuOpenChange={setIsMenuOpen}
       >
-        <NavbarContent className="lg:hidden" justify="start">
+        <NavbarContent className="xl:hidden" justify="start">
           <NavbarBrand className="m-0">
             <MobileLogo showSiteName={false} />
           </NavbarBrand>
@@ -160,28 +136,18 @@ export default function Header() {
           {isAuthenticated && <Balance />}
         </NavbarContent>
 
-        <NavbarContent className="lg:hidden" justify="end">
+        <NavbarContent className="xl:hidden" justify="end">
           <NavbarMenuToggle aria-label={isMenuOpen ? t("COMMON.CLOSE") : t("COMMON.MENU")} />
         </NavbarContent>
 
-        <NavbarContent className="hidden lg:flex items-center gap-6 xl:gap-8" justify="start">
-          <NavbarBrand className="m-0">
+        <NavbarContent className="hidden xl:flex items-center gap-6 xl:gap-2" justify="start">
+          <NavbarBrand className="mr-4 grow-0 shrink-0 basis-auto w-max">
             <MobileLogo />
           </NavbarBrand>
+          <Navigation mode={headerMode} onDrawerClose={handleMenuClose} />
         </NavbarContent>
 
-        <NavbarContent
-          className="hidden lg:flex items-center justify-center! gap-6 xl:gap-8"
-          justify="start"
-        >
-          <Navigation
-            animateItems={animateNavItems}
-            mode={headerMode}
-            onDrawerClose={handleMenuClose}
-          />
-        </NavbarContent>
-
-        <NavbarContent className="hidden lg:flex items-center gap-2" justify="end">
+        <NavbarContent className="hidden xl:flex items-center gap-2" justify="end">
           {isExpanded && (
             <NavbarItem>
               <DiscordChip />
@@ -195,7 +161,7 @@ export default function Header() {
           </NavbarItem>
         </NavbarContent>
 
-        <NavbarMenu className="flex flex-col items-start justify-start gap-3 bg-black pt-4 lg:hidden">
+        <NavbarMenu className="flex flex-col items-start justify-start gap-3 bg-black pt-4 xl:hidden">
           <NavbarMenuItem className="w-full">
             <MobileUserSection />
           </NavbarMenuItem>
