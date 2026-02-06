@@ -1,11 +1,11 @@
-import { ItemsService } from './item.service';
-import { Public } from '../auth/public.decorator';
-import { Controller, Get, SerializeOptions } from '@nestjs/common';
 import { ItemDetailsResponseDto } from '@bloxswaps/dto';
+import { Controller, Get, SerializeOptions } from '@nestjs/common';
+import { Public } from '../auth/public.decorator';
+import { ItemService } from './item.service';
 
 @Controller('items')
-export class ItemsController {
-  constructor(private itemsService: ItemsService) {}
+export class ItemController {
+  constructor(private itemsService: ItemService) {}
 
   @Get()
   @Public()
