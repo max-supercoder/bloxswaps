@@ -113,7 +113,7 @@ model TradeItem {
   priceId       Int         @map("price_id")
   price         Price       @relation(fields: [priceId], references: [id]) // Will be set when the trade item is created
   botTrade      BotTrade    @relation(fields: [botTradeId], references: [id])
-  botTradeId    Int
+  botTradeId    Int         @map("bot_trade_id")
 
   @@index([itemDetailsId])
   @@index([botTradeId])
