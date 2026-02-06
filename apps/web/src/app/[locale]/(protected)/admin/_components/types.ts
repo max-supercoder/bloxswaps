@@ -16,12 +16,12 @@ export enum TradeTab {
 
 export enum UserTab {
   BALANCE = 'balance-management',
-  USER_TRADES = 'user-trades',
+  TRANSACTIONS = 'transactions',
   ACTIONS = 'user-actions',
 }
 
 export enum SystemTab {
-  BOT = 'bot-management',
+  TRADING = 'trading',
   PRICES = 'price-management',
 }
 

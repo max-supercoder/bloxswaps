@@ -8,6 +8,11 @@ variable "vpc_id" {
   type        = string
 }
 
+variable "cluster_arn" {
+  description = "The ECS Cluster ARN"
+  type        = string
+}
+
 variable "db_secret_arn" {
   description = "Secret ARN for DB"
   type        = string

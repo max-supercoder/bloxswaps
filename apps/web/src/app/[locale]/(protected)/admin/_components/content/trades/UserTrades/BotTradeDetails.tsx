@@ -1,14 +1,14 @@
+import type { BotTradeResponseDto } from "@bloxswaps/dto";
 import { Avatar, Chip } from "@heroui/react";
 import { ArrowCircleDownIcon, ArrowCircleUpIcon } from "@phosphor-icons/react";
-import type { InventoryItem, TradeBotStepDto } from "@web/src/@types/api.responses";
+import type { InventoryItem } from "@web/src/@types/api.responses";
 import { getRarityColor } from "@web/src/components/trade/cards/utils/color";
-import Image from "next/image";
-
 import CoinIcon from "@web/src/components/ui/icons/CoinIcon";
+import Image from "next/image";
 import { getBotTradeStatusColor } from "./utils";
 
 interface BotTradeDetailsProps {
-  botTrades: TradeBotStepDto[];
+  botTrades: BotTradeResponseDto[];
   itemsMap: Map<string, InventoryItem>;
 }
 
@@ -16,11 +16,11 @@ function ItemRow({
   item,
   itemsMap,
 }: {
-  item: TradeBotStepDto["items"][number];
+  item: BotTradeResponseDto["items"][number];
   itemsMap: Map<string, InventoryItem>;
 }) {
   const itemDetails = itemsMap.get(item.itemDetailsId);
-  const price = itemDetails?.currentPrices?.buyPrice;
+  const price = item.tradeRole === "APP" ? item.price?.sellPrice : item.price?.buyPrice;
 
   return (
     <li className="flex items-center gap-2 py-1">
@@ -54,10 +54,11 @@ export function BotTradeDetails({ botTrades, itemsMap }: BotTradeDetailsProps) {
   return (
     <div className="space-y-3 p-4 bg-[#060607] rounded-lg">
       {botTrades
+        .slice()
         .sort((a, b) => a.executionOrder - b.executionOrder)
         .map((botTrade, index) => {
-          const userItems = botTrade.items.filter((item) => item.tradeRole === "USER");
-          const appItems = botTrade.items.filter((item) => item.tradeRole === "APP");
+          const userItems = (botTrade.items ?? []).filter((item) => item.tradeRole === "USER");
+          const appItems = (botTrade.items ?? []).filter((item) => item.tradeRole === "APP");
 
           return (
             <div

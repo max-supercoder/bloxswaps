@@ -1,9 +1,8 @@
 import {
-  PROXIED_USER_ID_LOOKUP_ENDPOINT,
-  PROXIED_USERNAME_LOOKUP_ENDPOINT,
+  ROBLOX_USER_ID_LOOKUP_ENDPOINT,
+  ROBLOX_USERNAME_LOOKUP_ENDPOINT,
 } from '@api/src/constants/endpoints.constants';
-import { User } from '@bloxswaps/database';
-import { Decimal } from '@bloxswaps/database/generated/client/runtime/library';
+import { SiteBalanceTransactionReason, User } from '@bloxswaps/database';
 import {
   BadRequestException,
   Injectable,
@@ -11,6 +10,7 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
+import Decimal from 'decimal.js';
 import { PrismaService } from '../prisma/prisma.service';
 
 @Injectable()
@@ -21,7 +21,10 @@ export class UserService {
     'x-country': 'ca',
   };
 
-  constructor(private prisma: PrismaService, private configService: ConfigService) {}
+  constructor(
+    private prisma: PrismaService,
+    private configService: ConfigService
+  ) {}
 
   async getRobloxUserByUsername(username: string): Promise<RobloxApi.GetUserResponse> {
     // Have to do double calls because the first endpoint does not return all user details (description, created,  etc.)
@@ -32,7 +35,7 @@ export class UserService {
   async getPartialRobloxUserByUsername(
     username: string
   ): Promise<RobloxApi.MultiGetByUsernameRequest> {
-    const response = await fetch(PROXIED_USERNAME_LOOKUP_ENDPOINT, {
+    const response = await fetch(ROBLOX_USERNAME_LOOKUP_ENDPOINT, {
       method: 'POST',
       headers: this.USERS_API_PROXY_HEADERS,
       body: JSON.stringify({
@@ -49,7 +52,7 @@ export class UserService {
   }
 
   async getRobloxUserByUserId(robloxId: number): Promise<RobloxApi.GetUserResponse> {
-    const response = await fetch(PROXIED_USER_ID_LOOKUP_ENDPOINT + robloxId, {
+    const response = await fetch(ROBLOX_USER_ID_LOOKUP_ENDPOINT + robloxId, {
       headers: this.USERS_API_PROXY_HEADERS,
     });
 
@@ -74,15 +77,34 @@ export class UserService {
   }
 
   async incrementUserBalance(userId: string, siteBalanceDifference: Decimal) {
-    return await this.prisma.user.update({
-      where: {
-        id: userId,
-      },
-      data: {
-        siteBalance: {
-          increment: siteBalanceDifference.toDecimalPlaces(2, Decimal.ROUND_HALF_UP),
+    return await this.prisma.$transaction(async (tx) => {
+      const roundedSiteBalanceDifference = siteBalanceDifference.toDecimalPlaces(
+        2,
+        Decimal.ROUND_HALF_UP
+      );
+
+      const user = await tx.user.update({
+        where: {
+          id: userId,
         },
-      },
+        data: {
+          siteBalance: {
+            increment: roundedSiteBalanceDifference,
+          },
+        },
+      });
+
+      await tx.siteBalanceTransaction.create({
+        data: {
+          userId,
+          amount: roundedSiteBalanceDifference,
+          startingSiteBalance: user.siteBalance.minus(roundedSiteBalanceDifference),
+          endingSiteBalance: user.siteBalance,
+          reason: SiteBalanceTransactionReason.ADMIN,
+        },
+      });
+
+      return user;
     });
   }
 

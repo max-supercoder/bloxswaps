@@ -57,23 +57,31 @@ enum ItemRarity {
   CHRISTMAS
 }
 
+enum SiteBalanceTransactionReason {
+  TRADE // The user is granted the site balance to make up for a trade value deficit
+  AFFILIATE // The user claimed their affiliate earnings
+  ADMIN // An administrator granted or subtraced this site balance  manually
+  BONUS // The user is granted the site balance as a trade bonus
+}
+
 // =========================================
 // Trade Related Models
 // =========================================
 
 model Trade {
-  id             String          @id @default(cuid())
-  userId         String          @map("user_id")
-  user           User            @relation(fields: [userId], references: [id])
-  status         TradeStatus     @default(IN_PROGRESS)
-  createdAt      DateTime        @default(now()) @map("created_at") // When the trade was created from the front-end
-  updatedAt      DateTime?       @updatedAt @map("updated_at") // When the trade was last updated
-  reason         String?         @map("reason") // The reason for the trade
-  userItemsValue Decimal         @map("user_items_value") @db.Decimal(1000, 2) // The total value of the items the user gives in the trade based on buy price
-  appItemsValue  Decimal         @map("app_items_value") @db.Decimal(1000, 2) // The total value of the items the user receives in the trade based on sell price
-  netValue       Decimal         @map("net_value") @db.Decimal(1000, 2) // The net value of the trade based on the above two fields
-  affiliateTrade AffiliateTrade?
-  botTrades      BotTrade[]
+  id                      String                   @id @default(cuid())
+  userId                  String                   @map("user_id")
+  user                    User                     @relation(fields: [userId], references: [id])
+  status                  TradeStatus              @default(IN_PROGRESS)
+  createdAt               DateTime                 @default(now()) @map("created_at") // When the trade was created from the front-end
+  updatedAt               DateTime?                @updatedAt @map("updated_at") // When the trade was last updated
+  reason                  String?                  @map("reason") // The reason for the trade
+  userItemsValue          Decimal                  @map("user_items_value") @db.Decimal(1000, 2) // The total value of the items the user gives in the trade based on buy price
+  appItemsValue           Decimal                  @map("app_items_value") @db.Decimal(1000, 2) // The total value of the items the user receives in the trade based on sell price
+  netValue                Decimal                  @map("net_value") @db.Decimal(1000, 2) // The net value of the trade based on the above two fields
+  affiliateTrade          AffiliateTrade?
+  botTrades               BotTrade[]
+  siteBalanceTransactions SiteBalanceTransaction[]
 
   @@index([userId, status, createdAt])
   @@index([status])
@@ -81,14 +89,15 @@ model Trade {
 }
 
 model BotTrade {
-  id             Int            @id @default(autoincrement())
-  status         BotTradeStatus @default(IN_PROGRESS)
-  executionOrder Int            @map("execution_order")
-  trade          Trade          @relation(fields: [tradeId], references: [id])
-  tradeId        String
-  botId          String         @map("bot_id")
-  bot            Bot            @relation(fields: [botId], references: [id])
-  items          TradeItem[]
+  id                      Int                      @id @default(autoincrement())
+  status                  BotTradeStatus           @default(IN_PROGRESS)
+  executionOrder          Int                      @map("execution_order")
+  trade                   Trade                    @relation(fields: [tradeId], references: [id])
+  tradeId                 String
+  botId                   String                   @map("bot_id")
+  bot                     Bot                      @relation(fields: [botId], references: [id])
+  items                   TradeItem[]
+  siteBalanceTransactions SiteBalanceTransaction[]
 
   @@index([tradeId, status, executionOrder])
   @@index([botId, status])
@@ -140,21 +149,22 @@ model Session {
 }
 
 model User {
-  id                     String             @id @default(cuid())
-  createdAt              DateTime           @default(now()) @map("created_at")
-  robloxUserId           String             @unique @map("roblox_user_id")
-  robloxUsername         String             @unique @map("roblox_username")
-  robloxDisplayName      String             @map("roblox_display_name")
-  siteBalance            Decimal            @default(0) @map("site_balance") @db.Decimal(1000, 2)
-  roles                  Role[]             @default([])
-  appliedAffiliateCodeId Int?               @map("applied_affiliate_code_id")
-  appliedAffiliateCode   AffiliateCode?     @relation(name: "affiliate_code_applier", fields: [appliedAffiliateCodeId], references: [id])
-  ownedAffiliateCode     AffiliateCode?     @relation(name: "affiliate_code_owner")
-  trades                 Trade[]
-  userInventories        UserInventory[]
-  inventoryRequests      InventoryRequest[]
-  affiliateTrades        AffiliateTrade[]
-  ban                    Ban?
+  id                      String                   @id @default(cuid())
+  createdAt               DateTime                 @default(now()) @map("created_at")
+  robloxUserId            String                   @unique @map("roblox_user_id")
+  robloxUsername          String                   @unique @map("roblox_username")
+  robloxDisplayName       String                   @map("roblox_display_name")
+  siteBalance             Decimal                  @default(0) @map("site_balance") @db.Decimal(1000, 2)
+  roles                   Role[]                   @default([])
+  appliedAffiliateCodeId  Int?                     @map("applied_affiliate_code_id")
+  appliedAffiliateCode    AffiliateCode?           @relation(name: "affiliate_code_applier", fields: [appliedAffiliateCodeId], references: [id])
+  ownedAffiliateCode      AffiliateCode?           @relation(name: "affiliate_code_owner")
+  trades                  Trade[]
+  userInventories         UserInventory[]
+  inventoryRequests       InventoryRequest[]
+  affiliateTrades         AffiliateTrade[]
+  ban                     Ban?
+  siteBalanceTransactions SiteBalanceTransaction[]
 
   @@map("user")
 }
@@ -309,4 +319,32 @@ model Setting {
   updatedAt DateTime @default(now()) @updatedAt @map("updated_at")
 
   @@map("setting")
+}
+
+model SiteBalanceTransaction {
+  id                  Int                          @id @default(autoincrement())
+  userId              String                       @map("user_id")
+  user                User                         @relation(fields: [userId], references: [id])
+  tradeId             String?                      @map("trade_id")
+  trade               Trade?                       @relation(fields: [tradeId], references: [id])
+  botTradeId          Int?                         @map("bot_trade_id")
+  botTrade            BotTrade?                    @relation(fields: [botTradeId], references: [id])
+  amount              Decimal                      @db.Decimal(1000, 2)
+  startingSiteBalance Decimal                      @map("starting_site_balance") @db.Decimal(1000, 2)
+  endingSiteBalance   Decimal                      @map("ending_site_balance") @db.Decimal(1000, 2)
+  reason              SiteBalanceTransactionReason
+  createdAt           DateTime                     @default(now()) @map("created_at")
+
+  @@index([userId, createdAt(sort: Desc)])
+  @@map("site_balance_transaction")
+}
+
+model StatSnapshot {
+  id                       Int      @id @default(autoincrement())
+  createdAt                DateTime @default(now()) @map("created_at")
+  totalNonAdminSiteBalance Decimal  @map("total_non_admin_site_balance") @db.Decimal(1000, 2) // The total site balance of all users who aren't admins
+  totalInventoryValue      Decimal  @map("total_inventory_value") @db.Decimal(1000, 2)
+
+  @@index([createdAt(sort: Desc)])
+  @@map("stat_snapshot")
 }

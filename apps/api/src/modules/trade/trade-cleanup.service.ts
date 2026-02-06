@@ -7,14 +7,10 @@ import { Injectable } from '@nestjs/common';
 import { Cron } from '@nestjs/schedule';
 import { subSeconds } from 'date-fns';
 import { PrismaService } from '../prisma/prisma.service';
-import { TradeService } from './trade.service';
 
 @Injectable()
 export class TradeCleanupService {
-  constructor(
-    private prisma: PrismaService,
-    private tradeService: TradeService
-  ) {}
+  constructor(private prisma: PrismaService) {}
   /**
    * For all trades which are still ongoing but older than the given timeout,
    * set their status to cancelled. Run periodically.

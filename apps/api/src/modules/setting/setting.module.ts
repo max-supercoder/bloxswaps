@@ -5,4 +5,4 @@ import { SettingService } from './setting.service';
   providers: [SettingService],
   exports: [SettingService],
 })
-export class SettingsModule {}
+export class SettingModule {}

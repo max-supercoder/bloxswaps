@@ -120,3 +120,17 @@ export function useRescrapePrices() {
     onError,
   });
 }
+
+export function useToggleTradingStatus() {
+  return useMutation({
+    mutationFn: (active: boolean) => admin.updateSettings({ "trade.active": active }),
+    onSuccess: (_, active) => {
+      addToast({
+        title: "Trading status updated",
+        description: active ? "Trading has been enabled" : "Trading has been disabled",
+        color: "success",
+      });
+    },
+    onError,
+  });
+}

@@ -1,4 +1,4 @@
-import { prisma } from "@bloxswaps/database";
+import { prisma } from '@bloxswaps/database';
 
 export const userService = {
   /**
@@ -38,10 +38,21 @@ export const userService = {
         },
       });
 
-      return user?.roles?.includes("ADMIN") || false;
+      return user?.roles?.includes('ADMIN') || false;
     } catch (error) {
-      console.error("Error checking admin status:", error);
+      console.error('Error checking admin status:', error);
       return false;
     }
+  },
+
+  isBanned: async (robloxUserId: string): Promise<boolean> => {
+    const ban = await prisma.ban.findFirst({
+      where: {
+        user: {
+          robloxUserId,
+        },
+      },
+    });
+    return ban !== null;
   },
 };

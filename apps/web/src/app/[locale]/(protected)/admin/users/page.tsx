@@ -17,6 +17,7 @@ import NoUserSelected from '../_components/content/users/NoUserSelected';
 import UserActions from '../_components/content/users/UserActions';
 import UserSearchModal from '../_components/content/users/UserSearchModal';
 import UserSelectionBar from '../_components/content/users/UserSelectionBar';
+import UserTransactions from '../_components/content/users/UserTransactions';
 
 export default function UsersPage() {
   const searchParams = useSearchParams();
@@ -53,14 +54,11 @@ export default function UsersPage() {
           <NoUserSelected message="Select a user to manage their balance" onOpenSearch={onOpen} />
         ))}
 
-      {activeTab === UserTab.USER_TRADES &&
+      {activeTab === UserTab.TRANSACTIONS &&
         (selectedUser ? (
-          <div className="text-center p-8">
-            <h3 className="text-lg font-bold text-white">User Trades</h3>
-            <p className="text-gray-500">This feature is coming soon.</p>
-          </div>
+          <UserTransactions />
         ) : (
-          <NoUserSelected message="Select a user to view their trades" onOpenSearch={onOpen} />
+          <NoUserSelected message="Select a user to view their transactions" onOpenSearch={onOpen} />
         ))}
 
       {activeTab === UserTab.ACTIONS &&

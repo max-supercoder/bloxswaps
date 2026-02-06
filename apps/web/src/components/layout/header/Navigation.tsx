@@ -8,7 +8,7 @@ import { usePathname } from "@web/src/i18n/navigation";
 import { useAuthStore } from "@web/src/stores/auth";
 import { useReferralStore } from "@web/src/stores/referral";
 import { motion } from "framer-motion";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import React, { useCallback, useMemo } from "react";
 
 interface Props {
@@ -18,6 +18,7 @@ interface Props {
 export default function Navigation({ onDrawerClose }: Props) {
   const pathname = usePathname();
   const t = useTranslations();
+  const locale = useLocale();
   const { openModal: onCodeModalOpen } = useReferralStore();
   const { isAuthenticated, isLoading, openLoginModal } = useAuthStore();
   const code = useGetAppliedAffiliateCode();
@@ -31,8 +32,8 @@ export default function Navigation({ onDrawerClose }: Props) {
   }, [isAuthenticated, isLoading, onCodeModalOpen, openLoginModal]);
 
   const baseNavigationItems = useMemo(
-    () => NavigationData(pathname, freeGodlyOnClick, !!code, t),
-    [pathname, freeGodlyOnClick, code, t],
+    () => NavigationData(pathname, freeGodlyOnClick, !!code, t, locale),
+    [pathname, freeGodlyOnClick, code, t, locale],
   );
 
   return (

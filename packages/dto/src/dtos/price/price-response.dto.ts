@@ -1,20 +1,20 @@
+import { Price } from '@bloxswaps/database';
 import { Expose } from 'class-transformer';
-import Decimal from 'decimal.js';
 import { DecimalTransform } from '../../decorators/decimal-transform.decorator';
 
 export class PriceResponseDto {
   @Expose()
   @DecimalTransform()
-  sellPrice: Decimal;
+  sellPrice: Price['sellPrice'];
 
   @Expose()
   @DecimalTransform()
-  marketPrice: Decimal;
+  marketPrice: Price['marketPrice'];
 
   @Expose()
   @DecimalTransform()
-  buyPrice: Decimal;
+  buyPrice: Price['buyPrice'];
 
   @Expose()
-  demand: number;
+  demand: Price['demand'];
 }

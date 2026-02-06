@@ -9,7 +9,6 @@ import { useAdminStore } from '@web/src/stores/admin';
 import { motion } from 'framer-motion';
 import { useEffect, useMemo, useState } from 'react';
 
-import { AdminAlert } from '../../../layout/AdminHeader';
 import { TradesTable } from './TradesTable';
 
 const containerVariants = {
@@ -66,13 +65,6 @@ export default function UserTrades() {
         </div>
 
         <Divider className="my-5 bg-[#1A1A1D]/50" />
-
-        <AdminAlert
-          className="mb-4"
-          message="Item prices shown in trade details reflect the latest available values, not the prices at the time the trade occurred."
-          title="Prices shown are current"
-          type="warning"
-        />
 
         {isFetching ? (
           <div className="flex justify-center items-center py-12">

@@ -11,10 +11,11 @@ module "database" {
   source = "../../modules/database"
 
   environment     = var.environment
-  private_subnets = var.private_subnets
+  private_subnets = module.network.private_subnets
   vpc_id          = module.network.vpc_id
   vpn_sg_id       = module.vpn.vpn_sg_id
   api_sg_id       = module.api.api_sg_id
+  instance_class  = "db.t4g.small"
 }
 
 module "vpn" {
@@ -26,10 +27,18 @@ module "vpn" {
   public_subnet = module.network.public_subnets[0]
 }
 
+module "cluster" {
+  source = "../../modules/cluster"
+
+  environment = var.environment
+  vpc_id      = module.network.vpc_id
+}
+
 module "api" {
   source = "../../modules/api"
 
   environment     = var.environment
+  cluster_arn     = module.cluster.cluster_arn
   vpc_id          = module.network.vpc_id
   private_subnets = module.network.private_subnets
   public_subnets  = module.network.public_subnets
@@ -40,4 +49,16 @@ module "api" {
   db_name       = module.database.db_name
   db_port       = module.database.db_port
   db_secret_arn = module.database.db_secret_arn
+}
+
+module "proxy" {
+  source = "../../modules/proxy"
+
+  environment                    = var.environment
+  vpc_id                         = module.network.vpc_id
+  cluster_arn                    = module.cluster.cluster_arn
+  private_subnets                = module.network.private_subnets
+  service_discovery_namespace_id = module.cluster.service_discovery_namespace_id
+  api_sg_id                      = module.api.api_sg_id
+  vpn_sg_id                      = module.vpn.vpn_sg_id
 }

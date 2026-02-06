@@ -6,7 +6,7 @@ import { Link, usePathname } from "@web/src/i18n/navigation";
 import { useAuthStore } from "@web/src/stores/auth";
 import { useReferralStore } from "@web/src/stores/referral";
 import { AnimatePresence, motion } from "framer-motion";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { useCallback, useMemo } from "react";
 import DiscordChip from "../DiscordChip";
 
@@ -17,6 +17,7 @@ interface Props {
 export default function MobileNav({ onDrawerClose }: Props) {
   const pathname = usePathname();
   const t = useTranslations();
+  const locale = useLocale();
   const { user, isAuthenticated, isLoading, openLoginModal, isInitialized } = useAuthStore();
   const { openModal: onCodeModalOpen } = useReferralStore();
 
@@ -29,13 +30,13 @@ export default function MobileNav({ onDrawerClose }: Props) {
   }, [isAuthenticated, isLoading, onCodeModalOpen, openLoginModal]);
 
   const baseNavigationItems = useMemo(
-    () => NavigationData(pathname, freeGodlyOnClick, !!user?.appliedCode, t),
-    [pathname, freeGodlyOnClick, user?.appliedCode, t],
+    () => NavigationData(pathname, freeGodlyOnClick, !!user?.appliedCode, t, locale),
+    [pathname, freeGodlyOnClick, user?.appliedCode, t, locale],
   );
 
   const navigationItems = useMemo(() => {
     const items = [...baseNavigationItems];
-    if (user?.roles?.includes("ADMIN")) {
+    if (user?.roles?.length) {
       const adminNavItem = {
         name: "Admin Panel",
         path: "/admin",
