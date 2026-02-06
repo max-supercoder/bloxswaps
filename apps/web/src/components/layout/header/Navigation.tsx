@@ -13,24 +13,7 @@ import { useCallback, useMemo } from "react";
 interface Props {
   onDrawerClose?: () => void;
   mode?: "compact" | "expanded";
-  animateItems?: boolean;
 }
-
-const listVariants: Variants = {
-  hidden: {},
-  visible: {
-    transition: {
-      staggerChildren: 0.06,
-      delayChildren: 0.03,
-    },
-  },
-  exit: {
-    transition: {
-      staggerChildren: 0.04,
-      staggerDirection: -1,
-    },
-  },
-};
 
 const itemVariants: Variants = {
   hidden: { opacity: 0, y: -20 },
@@ -46,7 +29,7 @@ const itemVariants: Variants = {
   },
 };
 
-export default function Navigation({ onDrawerClose, mode = "expanded", animateItems }: Props) {
+export default function Navigation({ onDrawerClose, mode = "expanded" }: Props) {
   const pathname = usePathname();
   const t = useTranslations();
   const locale = useLocale();
@@ -82,65 +65,54 @@ export default function Navigation({ onDrawerClose, mode = "expanded", animateIt
     return baseNavigationItems;
   }, [baseNavigationItems, mode, isHomePage]);
 
-  const shouldAnimate = Boolean(animateItems);
-
   return (
-    <motion.ul
-      aria-label={t("COMMON.NAVIGATION")}
-      animate="visible"
-      className="m-0 flex h-full w-full list-none items-center gap-1 p-0 lg:w-auto lg:gap-1.5"
-      exit="exit"
-      initial={shouldAnimate ? "hidden" : false}
-      variants={listVariants}
-    >
-      <AnimatePresence initial={false}>
-        {navigationItems.map((item: NavigationItem, index: number) => {
-          const key = `${item.kind}-${item.kind === "link" ? item.path : item.name}-${index}`;
+    <AnimatePresence initial={false}>
+      {navigationItems.map((item: NavigationItem, index: number) => {
+        const key = `${item.kind}-${item.kind === "link" ? item.path : item.name}-${index}`;
 
-          if (item.kind === "action") {
-            return (
-              <motion.li key={key} className="list-none" exit="exit" variants={itemVariants}>
-                <Button
-                  className={cn(
-                    "h-9 min-w-0 rounded-md px-3 text-sm font-medium",
-                    "bg-transparent text-white/80 hover:bg-transparent hover:text-white",
-                  )}
-                  onPress={() => {
-                    item.onClick();
-                    onDrawerClose?.();
-                  }}
-                >
-                  <span className="inline-flex items-center gap-2">
-                    <span className="text-base text-white/70">{item.icon}</span>
-                    <span>{item.name}</span>
-                  </span>
-                </Button>
-              </motion.li>
-            );
-          }
-
+        if (item.kind === "action") {
           return (
-            <motion.li key={key} className="list-none" exit="exit" variants={itemVariants}>
-              <Link
-                aria-current={item.isActive ? "page" : undefined}
+            <motion.li key={key} className="list-none w-fit" exit="exit" variants={itemVariants}>
+              <Button
                 className={cn(
-                  "inline-flex h-9 items-center gap-2 rounded-md px-3 text-sm transition-colors",
-                  item.isActive
-                    ? "font-semibold text-white"
-                    : "font-medium text-white/80 hover:text-white",
+                  "h-9 min-w-0 rounded-md px-3 text-sm font-medium",
+                  "bg-transparent text-white/80 hover:bg-transparent hover:text-white",
                 )}
-                href={item.path}
-                onClick={() => onDrawerClose?.()}
+                onPress={() => {
+                  item.onClick();
+                  onDrawerClose?.();
+                }}
               >
-                <span className={cn("text-base", item.isActive ? "text-white" : "text-white/70")}>
-                  {item.icon}
+                <span className="inline-flex items-center gap-2">
+                  <span className="text-base text-white/70">{item.icon}</span>
+                  <span>{item.name}</span>
                 </span>
-                <span>{item.name}</span>
-              </Link>
+              </Button>
             </motion.li>
           );
-        })}
-      </AnimatePresence>
-    </motion.ul>
+        }
+
+        return (
+          <motion.li key={key} className="list-none w-max" exit="exit" variants={itemVariants}>
+            <Link
+              aria-current={item.isActive ? "page" : undefined}
+              className={cn(
+                "inline-flex h-9 items-center gap-2 rounded-md px-3 text-sm transition-colors",
+                item.isActive
+                  ? "font-semibold text-white"
+                  : "font-medium text-white/80 hover:text-white",
+              )}
+              href={item.path}
+              onClick={() => onDrawerClose?.()}
+            >
+              <span className={cn("text-base", item.isActive ? "text-white" : "text-white/70")}>
+                {item.icon}
+              </span>
+              <span>{item.name}</span>
+            </Link>
+          </motion.li>
+        );
+      })}
+    </AnimatePresence>
   );
 }
