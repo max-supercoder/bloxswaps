@@ -134,7 +134,7 @@ const HeroStats = async () => {
 export default async function HeroSection() {
   const t = await getTranslations("PAGES.HOME_PAGE.HERO_SECTION");
   return (
-    <section className="relative min-h-dvh h-full w-full flex flex-col gap-24 items-center justify-center -mt-16 px-8 sm:px-16 pb-8 xl:px-56 2xl:px-72 pt-32 lg:pb-1 overflow-hidden">
+    <section className="relative min-h-dvh h-full w-full flex flex-col gap-24 items-center justify-center -mt-18 px-8 sm:px-16 pb-8 xl:px-56 2xl:px-72 pt-32 lg:pb-1 overflow-hidden">
       <div className="absolute inset-0 overflow-hidden pointer-events-none">
         <BackgroundEffects />
       </div>
