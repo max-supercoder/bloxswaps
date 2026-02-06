@@ -9,10 +9,10 @@ export interface ContentLayoutProps {
 
 export async function ContentLayout({ children }: ContentLayoutProps) {
   return (
-    <div className="bg-black/90 relative min-h-[calc(100dvh-4rem)] w-full ">
-      <div className="relative h-full w-full">
-        <Header />
-        <main className="h-full w-full relative z-10 pt-16">{children}</main>
+    <div className="bg-black/90 min-h-[calc(100dvh-4rem)] w-full relative pt-18">
+      <Header />
+      <div className="h-full w-full">
+        <main className="h-full w-full relative z-10">{children}</main>
         <Footer />
       </div>
     </div>

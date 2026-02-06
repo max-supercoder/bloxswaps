@@ -15,10 +15,10 @@ export default function MobileLogo({ showSiteName = true }: MobileLogoProps) {
 
   const logoContent = (
     <div className="flex items-center gap-2">
-      <div>
+      <div className="shrink-0">
         <Image
           alt="BloxSwaps Logo"
-          className="object-cover h-full w-full max-w-[30px]"
+          className="object-cover h-full w-full max-w-10"
           priority={isAuthenticated}
           src={Logo3D}
         />

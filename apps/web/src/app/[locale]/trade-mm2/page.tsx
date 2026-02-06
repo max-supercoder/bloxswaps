@@ -4,6 +4,7 @@ import generateSEO from "@web/src/utils/seo";
 import { getTranslations } from "next-intl/server";
 import { Suspense } from "react";
 import TradeSEOContent from "./_components/TradeSEOContent";
+import TradePageLoader from "./_components/TradePageLoader";
 
 export const generateMetadata = async () => {
   const t = await getTranslations("PAGES.SEO.DEFAULT");
@@ -45,7 +46,7 @@ const Index = async () => {
 
   return (
     <>
-      <Suspense fallback={<div>Loading trade...</div>}>
+      <Suspense fallback={<TradePageLoader />}>
         <Client items={items} userInventory={userInventory} />
       </Suspense>
       <TradeSEOContent />
