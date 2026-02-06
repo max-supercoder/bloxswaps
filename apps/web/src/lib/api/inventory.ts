@@ -9,6 +9,10 @@ import type {
 import { api } from "./instance";
 
 export const inventory = {
+  getItems: async () => {
+    const response = await api.get<ItemResponseApiResponse>("/items");
+    return response.data.data ?? [];
+  },
   get: async () => {
     const response = await api.get<UserInventoryApiResponse>("/inventory");
     return response.data.data;
