@@ -7,6 +7,7 @@ import {
 } from "@phosphor-icons/react/dist/ssr";
 import WeaponsImage from "@web/public/images/homepage/Weapons.png";
 import CountUp from "@web/src/components/ui/common/Count";
+import { Link } from "@web/src/i18n/navigation";
 import { getTranslations } from "next-intl/server";
 import Image from "next/image";
 import { SiRoblox } from "react-icons/si";
@@ -155,7 +156,8 @@ export default async function HeroSection() {
 
             {/* base: "relative before:absolute before:inset-0 before:p-[1px] before:rounded-full before:bg-gradient-to-b before:from-[#7289DA]/50 before:via-[#7289DA]/25 to-[#7289DA]/15 before:-z-10 after:absolute after:inset-[1px] after:rounded-full after:bg-black/90 after:-z-[5] bg-[#7289DA]/15 text-[#7289DA] hover:before:opacity-75 transition-all p-2 flex items-center justify-center cursor-pointer", // Adjusted Discord colors
                   content: "flex items-center justify-center uppercase font-bold text-xs", */}
-            <button
+            <Link
+              href={"/trade"}
               type="button"
               className={cn(
                 //"relative",
@@ -174,12 +176,12 @@ export default async function HeroSection() {
                 "relative z-10",
                 "px-5 py-3 flex items-center justify-center",
                 "text-white font-semibold text-lg cursor-pointer",
-                "hover:before:opacity-75 transition-all",
+                "hover:before:opacity-75 transition-all max-w-[250px]",
               )}
             >
               <SiRoblox className="mr-2 -translate-y-0.5" size={21} />
               {t("CTA_BUTTON")}
-            </button>
+            </Link>
             <RadialGlow />
           </div>
 
