@@ -22,6 +22,9 @@ export default function robots(): MetadataRoute.Robots {
         disallow: [
           "/admin",
           "/api",
+          // Block querystring variants of trade-mm2 to avoid crawl duplicates
+          "/trade-mm2?*",
+          "/*/trade-mm2?*",
           // add any private routes here
         ],
       },
