@@ -18,6 +18,7 @@ import { useDeviceType } from "@web/src/hooks/util/useDeviceType";
 import { useAuthStore } from "@web/src/stores/auth";
 import { useCartStore } from "@web/src/stores/cart";
 import { useInventoryStore } from "@web/src/stores/inventory";
+import { useProductFiltersStore } from "@web/src/stores/productFilters";
 import { useProductsStore } from "@web/src/stores/products";
 import { useReferralStore } from "@web/src/stores/referral";
 import { useTradeStore } from "@web/src/stores/trade";
@@ -44,6 +45,7 @@ export default function Client(props: ClientProps) {
   const t = useTranslations();
   const searchParams = useSearchParams();
   const refCode = searchParams.get("ref");
+  const searchQuery = searchParams.get("search");
 
   const openReferralModal = useReferralStore((state) => state.openModal);
 
@@ -67,6 +69,21 @@ export default function Client(props: ClientProps) {
       openLoginModal();
     }
   }, [refCode, isAuthenticated, isInitialized, openReferralModal, openLoginModal]);
+
+  // Initialize receive filters from search query param (e.g. from homepage carousel)
+  useEffect(() => {
+    if (searchQuery) {
+      const { filters, setFilters } = useProductFiltersStore.getState();
+      setFilters({
+        ...filters,
+        receive: {
+          ...filters.receive,
+          searchQuery,
+          displayedSearchQuery: searchQuery,
+        },
+      });
+    }
+  }, [searchQuery]);
 
   // Initialize stores with server data on mount
   useEffect(() => {

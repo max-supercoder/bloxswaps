@@ -37,7 +37,7 @@ export default function AdminLayoutClient({ children }: { children: React.ReactN
 
     const checkAuth = () => {
       if (!isAuthenticated || !hasPanelAccess) {
-        router.push("/trade");
+        router.push("/trade-mm2");
       }
     };
 

@@ -131,9 +131,9 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
             changeFrequency = "daily";
             priority = 0.9;
             break;
-          case "/trade":
-            changeFrequency = "yearly";
-            priority = 0.3;
+          case "/trade-mm2":
+            changeFrequency = "weekly";
+            priority = 0.8;
             break;
           case "/terms-of-service":
             changeFrequency = "yearly";

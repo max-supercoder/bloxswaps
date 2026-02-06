@@ -173,7 +173,7 @@ export default function Client({ affiliateCode }: { affiliateCode: string }) {
   };
 
   const handleCopy = async () => {
-    const fullUrl = `bloxswaps.com${locale === "en" ? "" : `/${locale}`}/trade?ref=${
+    const fullUrl = `bloxswaps.com${locale === "en" ? "" : `/${locale}`}/trade-mm2?ref=${
       referralCode || t("REFERRAL_LINK.INPUT.PLACEHOLDER")
     }`;
     try {
@@ -735,7 +735,7 @@ export default function Client({ affiliateCode }: { affiliateCode: string }) {
                   spellCheck="false"
                   startContent={
                     <div className="flex-none pl-2 sm:pl-3 pr-2 text-slate-500 font-mono text-xs sm:text-sm border-r border-slate-700 py-1.5">
-                      bloxswaps.com{locale === "en" ? "" : `/${locale}`}/trade?ref=
+                      bloxswaps.com{locale === "en" ? "" : `/${locale}`}/trade-mm2?ref=
                     </div>
                   }
                   validate={isEditing ? validateCode : undefined}

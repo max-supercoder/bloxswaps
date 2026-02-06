@@ -10,7 +10,7 @@ export const routing = defineRouting({
   localePrefix: 'as-needed',
 
   pathnames: {
-    '/trade': '/trade',
+    '/trade-mm2': '/trade-mm2',
     '/': '/',
     '/faq': '/faq',
     '/admin': '/admin',

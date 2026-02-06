@@ -37,9 +37,9 @@ export const Header = (
     {
       kind: "link",
       name: t("COMMON.TRADE"),
-      path: "/trade",
+      path: "/trade-mm2",
       icon: <SwapIcon size={18} weight="duotone" />,
-      isActive: isPathActive("trade"),
+      isActive: isPathActive("trade-mm2"),
       perms: 0,
     },
     {

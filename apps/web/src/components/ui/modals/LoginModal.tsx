@@ -168,7 +168,7 @@ export default function LoginModal() {
           // Redirect to trade page after successful login
           router.push(
             {
-              pathname: "/trade",
+              pathname: "/trade-mm2",
               query: { ...Object.fromEntries(searchParams.entries()) },
             },
             { locale },

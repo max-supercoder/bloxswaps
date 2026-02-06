@@ -141,7 +141,7 @@ function NavLink({ item, onDrawerClose }: NavLinkProps) {
         }
       `}
         href={item.path}
-        prefetch={item.path === "/trade"}
+        prefetch={item.path === "/trade-mm2"}
         onClick={onDrawerClose}
       >
         <div className="relative flex items-center justify-center">

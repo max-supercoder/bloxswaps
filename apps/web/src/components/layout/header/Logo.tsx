@@ -20,7 +20,7 @@ const textAnimation = {
 
 export default function Logo() {
   const { isAuthenticated } = useAuthStore();
-  const linkHref = isAuthenticated ? "/trade" : "/";
+  const linkHref = isAuthenticated ? "/trade-mm2" : "/";
 
   return (
     <LocaleLink

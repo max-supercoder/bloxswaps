@@ -11,7 +11,7 @@ interface MobileLogoProps {
 
 export default function MobileLogo({ showSiteName = true }: MobileLogoProps) {
   const { isAuthenticated } = useAuthStore();
-  const linkHref = isAuthenticated ? "/trade" : "/";
+  const linkHref = isAuthenticated ? "/trade-mm2" : "/";
 
   const logoContent = (
     <div className="flex items-center gap-2">

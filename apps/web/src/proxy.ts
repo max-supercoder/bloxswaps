@@ -23,7 +23,7 @@ export function proxy(request: NextRequest) {
       : "/" + (pathParts.join("/") || "");
 
   if (hasSessionCookie && pathWithoutLocale === "/") {
-    const tradeUrl = new URL(`${locale === "en" ? "" : `/${locale}`}/trade`, request.url);
+    const tradeUrl = new URL(`${locale === "en" ? "" : `/${locale}`}/trade-mm2`, request.url);
     return NextResponse.redirect(tradeUrl, { status: 301 });
   }
 

@@ -32,7 +32,7 @@ export default function ExpandedFAQsSEOSection() {
               <li>
                 {" "}
                 Go to the{" "}
-                <Link className="text-accent" href="/trade">
+                <Link className="text-accent" href="/trade-mm2">
                   BloxSwaps trading page
                 </Link>
                 .
