@@ -1,3 +1,4 @@
+import JsonLd from "@web/src/components/JsonLd";
 import TradeFAQAccordion from "./TradeFAQAccordion";
 import { TRADE_FAQ_CONTENT, blocksToPlainText } from "./tradeFaqContent";
 
@@ -17,10 +18,7 @@ export default function TradeSEOContent() {
 
   return (
     <section className="w-full bg-[#0F1219] px-9 sm:px-16 xl:px-56 2xl:px-72 py-16">
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd) }}
-      />
+      <JsonLd data={faqJsonLd} />
 
       <div className="mx-auto max-w-7xl">
         <div className="font-rubik text-base leading-relaxed space-y-8">
