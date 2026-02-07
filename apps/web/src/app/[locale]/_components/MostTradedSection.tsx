@@ -177,7 +177,8 @@ const MOST_TRADED_ITEM_DATA = [
     id: "cmj8e3mb700f9fozokd2yxxwh",
     availableQuantity: 0,
     totalQuantity: 0,
-    image: "https://t4.rbxcdn.com/180DAY-8bdcd57878e4ba66da6fad1b4c3b94f3",
+    image:
+      "https://tr.rbxcdn.com/180DAY-739f9f30f9fa44ea05d1222d5cb1a8ee/250/250/Decal/Png/noFilter",
     displayName: "Snow Dagger",
     chroma: true,
     rarity: "GODLY",
