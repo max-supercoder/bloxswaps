@@ -70,7 +70,7 @@ export const config = {
   matcher: [
     {
       source:
-        "/((?!api|_next/.*|favicon.ico|sitemap.xml|robots.txt|.*\\.(?:png|jpg|jpeg|svg|webp|ico|css|js|woff2?|ttf|otf|mp4|webm)).*)",
+        "/((?!api|_next/.*|favicon.ico|sitemap-index\\.xml|sitemap\\.xml|sitemap/.*|robots\\.txt|.*\\.(?:png|jpg|jpeg|svg|webp|ico|css|js|woff2?|ttf|otf|mp4|webm)).*)",
       missing: [
         { type: "header", key: "next-router-prefetch" },
         { type: "header", key: "purpose", value: "prefetch" },
@@ -79,17 +79,17 @@ export const config = {
     },
     {
       source:
-        "/((?!api|_next/.*|favicon.ico|sitemap.xml|robots.txt|.*\\.(?:png|jpg|jpeg|svg|webp|ico|css|js|woff2?|ttf|otf|mp4|webm)).*)",
+        "/((?!api|_next/.*|favicon.ico|sitemap-index\\.xml|sitemap\\.xml|sitemap/.*|robots\\.txt|.*\\.(?:png|jpg|jpeg|svg|webp|ico|css|js|woff2?|ttf|otf|mp4|webm)).*)",
       has: [{ type: "header", key: "next-router-prefetch" }],
     },
     {
       source:
-        "/((?!api|_next/.*|favicon.ico|sitemap.xml|robots.txt|.*\\.(?:png|jpg|jpeg|svg|webp|ico|css|js|woff2?|ttf|otf|mp4|webm)).*)",
+        "/((?!api|_next/.*|favicon.ico|sitemap-index\\.xml|sitemap\\.xml|sitemap/.*|robots\\.txt|.*\\.(?:png|jpg|jpeg|svg|webp|ico|css|js|woff2?|ttf|otf|mp4|webm)).*)",
       has: [{ type: "header", key: "purpose", value: "prefetch" }],
     },
     {
       source:
-        "/((?!api|_next/.*|favicon.ico|sitemap.xml|robots.txt|.*\\.(?:png|jpg|jpeg|svg|webp|ico|css|js|woff2?|ttf|otf|mp4|webm)).*)",
+        "/((?!api|_next/.*|favicon.ico|sitemap-index\\.xml|sitemap\\.xml|sitemap/.*|robots\\.txt|.*\\.(?:png|jpg|jpeg|svg|webp|ico|css|js|woff2?|ttf|otf|mp4|webm)).*)",
       has: [{ type: "header", key: "next-router-segment-prefetch" }],
     },
   ],
