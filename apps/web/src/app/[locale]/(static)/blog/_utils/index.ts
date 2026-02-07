@@ -1,6 +1,6 @@
-import { getContentfulClient } from '@web/src/lib/contentful/contentfulClient';
-import { cache } from 'react';
-import type { BlogPageItem } from './types';
+import { getContentfulClient } from "@web/src/lib/contentful/contentfulClient";
+import { cache } from "react";
+import type { BlogPageItem } from "./types";
 
 const getAllBlogPosts = cache(async (locale: string, preview = false) => {
   const client = getContentfulClient({ preview });
@@ -25,7 +25,7 @@ const getBlogPost = cache(
     const result = await client.GetBlogPostBySlug({ slug, preview, locale });
     const post = result.blogCollection?.items?.[0];
     return (post as BlogPageItem | null) ?? null;
-  }
+  },
 );
 
 const getLatestPosts = cache(
@@ -48,11 +48,11 @@ const getLatestPosts = cache(
     } catch (error) {
       console.error(
         `Error fetching latest blog posts (locale: ${locale}, preview: ${preview}):`,
-        error
+        error,
       );
       return [];
     }
-  }
+  },
 );
 
 const getCategory = cache(async (categorySlug: string, locale: string, preview = false) => {

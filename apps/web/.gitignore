@@ -47,3 +47,5 @@ sitemap-*.xml
 certificates
 
 messages/en.d.json.ts
+.vercel
+.env*.local

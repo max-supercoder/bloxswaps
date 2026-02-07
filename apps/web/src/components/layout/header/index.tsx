@@ -1,40 +1,58 @@
-/* eslint-disable @next/next/no-img-element */
-'use client';
+"use client";
 
-import { addToast, Button, cn, useDisclosure } from '@heroui/react';
-import { XIcon } from '@phosphor-icons/react';
-import HamburgerMenu from '@web/src/components/ui/icons/svgs/menu.svg';
-import ModalContainer from '@web/src/components/ui/modals/ModalContainer';
-import { useIsMobile } from '@web/src/hooks/util/useDeviceType';
-// import { usePathname } from "@web/src/i18n/navigation";
-import { useAuthStore } from '@web/src/stores/auth';
-import { useReferralStore } from '@web/src/stores/referral';
-import { isAxiosError } from 'axios';
-import { useTranslations } from 'next-intl';
-import dynamic from 'next/dynamic';
-import Image from 'next/image';
-import { useCallback, useEffect } from 'react';
-import CodeRedemptionModal from '../../ui/modals/CodeRedemptionModal';
-import Balance from './Balance';
-import DiscordChip from './DiscordChip';
-import MobileLanguageDropdown from './mobile/MobileLanguageDropdown';
-import MobileNav from './mobile/MobileNav';
-import MobileUserSection from './mobile/MobileUserSection';
-import Navigation from './Navigation';
-import UserSection from './UserSection';
+import {
+  Navbar,
+  NavbarBrand,
+  NavbarContent,
+  NavbarItem,
+  NavbarMenu,
+  NavbarMenuItem,
+  NavbarMenuToggle,
+  addToast,
+  cn,
+} from "@heroui/react";
+import { usePathname } from "@web/src/i18n/navigation";
+import { useAuthStore } from "@web/src/stores/auth";
+import { useReferralStore } from "@web/src/stores/referral";
+import { isAxiosError } from "axios";
+import { useLocale, useTranslations } from "next-intl";
+import dynamic from "next/dynamic";
+import { useCallback, useEffect, useMemo, useState } from "react";
+import CodeRedemptionModal from "../../ui/modals/CodeRedemptionModal";
+import Balance from "./Balance";
+import DiscordChip from "./DiscordChip";
+import MobileLanguageDropdown from "./mobile/MobileLanguageDropdown";
+import MobileNav from "./mobile/MobileNav";
+import MobileUserSection from "./mobile/MobileUserSection";
+import Navigation from "./Navigation";
+import UserSection from "./UserSection";
 
-const MobileLogo = dynamic(() => import('./mobile/MobileLogo'), {
+const MobileLogo = dynamic(() => import("./mobile/MobileLogo"), {
   ssr: false,
 });
 
-const LanguageDropdown = dynamic(() => import('./LanguageDropdown').then((mod) => mod.default), {
+const LanguageDropdown = dynamic(() => import("./LanguageDropdown").then((mod) => mod.default), {
   ssr: false,
 });
+
+type HeaderMode = "compact" | "expanded";
+
+const EXPANDED_SEGMENTS = ["trade-mm2", "admin", "values"];
+
+const resolveHeaderMode = (pathname: string, locale: string): HeaderMode => {
+  const [normalizedPathname = ""] = pathname.split("?");
+  const segments = normalizedPathname.split("/").filter(Boolean);
+  const routeStartIndex = segments[0] === locale ? 1 : 0;
+  return segments[routeStartIndex] && EXPANDED_SEGMENTS.includes(segments[routeStartIndex])
+    ? "expanded"
+    : "compact";
+};
 
 export default function Header() {
-  const { isOpen, onOpen, onClose } = useDisclosure();
+  const [isMenuOpen, setIsMenuOpen] = useState(false);
 
-  // const pathname = usePathname();
+  const pathname = usePathname();
+  const locale = useLocale();
   const t = useTranslations();
 
   const { isAuthenticated, initializeUser } = useAuthStore();
@@ -43,7 +61,8 @@ export default function Header() {
     initializeUser();
   }, [initializeUser]);
 
-  const isMobile = useIsMobile();
+  const headerMode = useMemo(() => resolveHeaderMode(pathname, locale), [pathname, locale]);
+  const isExpanded = headerMode === "expanded";
 
   const {
     isModalOpen: isReferralModalOpen,
@@ -53,37 +72,41 @@ export default function Header() {
     submitCode: submitReferralCode,
   } = useReferralStore();
 
-  // Check if we're on the trade page - use simplified check since all paths use the same structure now
-  // const isTradePage = pathname.includes("/trade");
+  useEffect(() => {
+    if (!pathname) {
+      return;
+    }
+    setIsMenuOpen(false);
+  }, [pathname]);
 
-  const handleDrawerClose = useCallback(() => {
-    onClose();
-  }, [onClose]);
+  const handleMenuClose = useCallback(() => {
+    setIsMenuOpen(false);
+  }, []);
 
   const handleSubmitReferralCode = async () => {
     try {
       await submitReferralCode();
       closeReferralModal();
       addToast({
-        title: t('REFERRAL.SUCCESS.TITLE'),
-        description: t('REFERRAL.SUCCESS.DESCRIPTION'),
-        color: 'success',
+        title: t("REFERRAL.SUCCESS.TITLE"),
+        description: t("REFERRAL.SUCCESS.DESCRIPTION"),
+        color: "success",
       });
     } catch (error) {
       if (isAxiosError(error)) {
         const errorMessage = Array.isArray(error.response?.data.message)
-          ? error.response?.data.message.join('\n')
+          ? error.response?.data.message.join("\n")
           : error.response?.data.message;
         addToast({
-          title: t('REFERRAL.ERROR.TITLE'),
+          title: t("REFERRAL.ERROR.TITLE"),
           description: errorMessage,
-          color: 'danger',
+          color: "danger",
         });
       } else {
         addToast({
-          title: t('REFERRAL.ERROR.TITLE'),
-          description: t('REFERRAL.ERROR.DESCRIPTION'),
-          color: 'danger',
+          title: t("REFERRAL.ERROR.TITLE"),
+          description: t("REFERRAL.ERROR.DESCRIPTION"),
+          color: "danger",
         });
       }
     }
@@ -91,88 +114,67 @@ export default function Header() {
 
   return (
     <>
-      <header
-        className="w-full fixed top-0 left-0 z-50"
-        style={{
-          transition: 'max-width 0.3s ease-in-out',
-        }}
-      >
-        <div
-          className={cn(
-            'h-16 fixed top-0 z-40 w-full flex items-center backdrop-blur-md'
-            // !isTradePage && "border-b border-[#EA384D]/10",
-          )}
-          style={{
-            transition: 'background-color 0.3s ease-in-out',
-          }}
-        >
-          <div className="w-full max-md:h-16 p-4 flex xl:space-x-0 items-center mx-auto justify-between gap-2 lg:px-4 xl:px-5 max-w-full">
-            <div className="h-full items-center justify-start gap-8 xl:gap-12 flex">
-              <MobileLogo showSiteName={!isMobile} />
-              <div className="hidden lg:flex items-center justify-start">
-                <Navigation onDrawerClose={handleDrawerClose} />
-              </div>
-            </div>
-
-            {/* Center balance for mobile view */}
-            <div className="flex-1 flex lg:hidden items-center justify-center">
-              {isAuthenticated && <Balance />}
-            </div>
-
-            <div className="flex items-center gap-4">
-              <div className="hidden lg:flex items-center gap-2">
-                <DiscordChip />
-                <LanguageDropdown />
-                <UserSection />
-              </div>
-
-              <button
-                aria-label={t('COMMON.MENU')}
-                className="min-w-0! w-fit h-fit p-0 lg:hidden block"
-                onClick={onOpen}
-                type="button"
-              >
-                <Image
-                  alt={t('COMMON.MENU')}
-                  className="object-cover min-h-6 min-w-6"
-                  src={HamburgerMenu}
-                />
-              </button>
-            </div>
-          </div>
-        </div>
-      </header>
-
-      <ModalContainer
-        disableAnimation
-        backdrop="opaque"
+      <Navbar
+        className={cn("h-full transition-all duration-300 ease-out")}
         classNames={{
-          base: '!my-0 !mx-0 bg-gradient rounded-t-none rounded-b-2xl bg-gradient-to-b from-black to-black',
-          wrapper: 'items-start sm:items-start',
+          base: cn(
+            "bg-transparent backdrop-blur-none shadow-none backdrop-saturate-100 absolute top-0 w-full !h-16 z-50 transition-all duration-300 ease-out px-8 md:px-4",
+            isExpanded ? "xl:translate-y-2" : "sm:px-16 xl:px-56 2xl:px-72 xl:translate-y-8",
+          ),
+          wrapper: cn("h-20 max-w-full px-0 py-4"),
+          toggle: "text-white",
+          toggleIcon: "text-white",
         }}
-        hideCloseButton={true}
-        isDrawerOpened={isOpen}
-        onClose={onClose}
-        onOpenChange={onOpen}
+        isMenuOpen={isMenuOpen}
+        onMenuOpenChange={setIsMenuOpen}
       >
-        <div className="flex w-full justify-between items-center p-4 border-b border-[#161A26] ">
-          <MobileLogo showSiteName={false} />
+        <NavbarContent className="xl:hidden" justify="start">
+          <NavbarBrand className="m-0">
+            <MobileLogo showSiteName={false} />
+          </NavbarBrand>
+        </NavbarContent>
+
+        <NavbarContent className="flex-1 lg:hidden" justify="center">
           {isAuthenticated && <Balance />}
-          <Button
-            isIconOnly
-            aria-label={t('COMMON.CLOSE')}
-            className="block min-w-6 min-h-6 w-fit h-fit"
-            onPress={onClose}
-          >
-            <XIcon className="h-6 w-6" />
-          </Button>
-        </div>
-        <div className="flex flex-col items-start justify-start gap-3 p-3 lg:hidden">
-          <MobileUserSection />
-          <MobileNav onDrawerClose={handleDrawerClose} />
-          <MobileLanguageDropdown />
-        </div>
-      </ModalContainer>
+        </NavbarContent>
+
+        <NavbarContent className="xl:hidden" justify="end">
+          <NavbarMenuToggle aria-label={isMenuOpen ? t("COMMON.CLOSE") : t("COMMON.MENU")} />
+        </NavbarContent>
+
+        <NavbarContent className="hidden xl:flex items-center gap-6 xl:gap-2" justify="start">
+          <NavbarBrand className="mr-4 grow-0 shrink-0 basis-auto w-max">
+            <MobileLogo />
+          </NavbarBrand>
+          <Navigation mode={headerMode} onDrawerClose={handleMenuClose} />
+        </NavbarContent>
+
+        <NavbarContent className="hidden xl:flex items-center gap-2" justify="end">
+          {isExpanded && (
+            <NavbarItem>
+              <DiscordChip />
+            </NavbarItem>
+          )}
+          <NavbarItem>
+            <LanguageDropdown />
+          </NavbarItem>
+          <NavbarItem>
+            <UserSection />
+          </NavbarItem>
+        </NavbarContent>
+
+        <NavbarMenu className="flex flex-col items-start justify-start gap-3 bg-black pt-4 xl:hidden">
+          <NavbarMenuItem className="w-full">
+            <MobileUserSection />
+          </NavbarMenuItem>
+          <NavbarMenuItem className="w-full">
+            <MobileNav onDrawerClose={handleMenuClose} />
+          </NavbarMenuItem>
+          <NavbarMenuItem className="w-full">
+            <MobileLanguageDropdown />
+          </NavbarMenuItem>
+        </NavbarMenu>
+      </Navbar>
 
       <CodeRedemptionModal
         code={code}

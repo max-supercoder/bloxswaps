@@ -1,21 +1,35 @@
 "use client";
 
-import { cn, Divider } from "@heroui/react";
+import { Button, cn } from "@heroui/react";
 import { Header as NavigationData, type NavigationItem } from "@web/data/Navigation";
-import HeaderLink from "@web/src/components/layout/header/HeaderLink";
 import { useGetAppliedAffiliateCode } from "@web/src/hooks/user/useAffiliateQueries";
-import { usePathname } from "@web/src/i18n/navigation";
+import { Link, usePathname } from "@web/src/i18n/navigation";
 import { useAuthStore } from "@web/src/stores/auth";
 import { useReferralStore } from "@web/src/stores/referral";
-import { motion } from "framer-motion";
+import { AnimatePresence, motion, type Variants } from "framer-motion";
 import { useLocale, useTranslations } from "next-intl";
-import React, { useCallback, useMemo } from "react";
+import { useCallback, useMemo } from "react";
 
 interface Props {
   onDrawerClose?: () => void;
+  mode?: "compact" | "expanded";
 }
 
-export default function Navigation({ onDrawerClose }: Props) {
+const itemVariants: Variants = {
+  hidden: { opacity: 0, y: -20 },
+  visible: {
+    opacity: 1,
+    y: 0,
+    transition: { duration: 0.22, ease: "easeIn" },
+  },
+  exit: {
+    opacity: 0,
+    y: -20,
+    transition: { duration: 0.16, ease: "easeIn" },
+  },
+};
+
+export default function Navigation({ onDrawerClose, mode = "expanded" }: Props) {
   const pathname = usePathname();
   const t = useTranslations();
   const locale = useLocale();
@@ -36,34 +50,69 @@ export default function Navigation({ onDrawerClose }: Props) {
     [pathname, freeGodlyOnClick, code, t, locale],
   );
 
+  const isHomePage = useMemo(() => {
+    const [normalizedPathname = ""] = pathname.split("?");
+    const segments = normalizedPathname.split("/").filter(Boolean);
+    const routeStartIndex = segments[0] === locale ? 1 : 0;
+    return segments[routeStartIndex] == null;
+  }, [pathname, locale]);
+
+  const navigationItems = useMemo(() => {
+    if (mode === "compact" && isHomePage) {
+      return [];
+    }
+
+    return baseNavigationItems;
+  }, [baseNavigationItems, mode, isHomePage]);
+
   return (
-    <div className="flex flex-col h-full w-full items-start gap-1 xl:gap-3 text-sm font-medium leading-5 tracking-wider text-white lg:flex-row lg:items-center">
-      {baseNavigationItems.map((item: NavigationItem, index: number) => (
-        <React.Fragment
-          key={`Fragment-${index}-${item.kind}-${item.kind === "link" ? item.path : ""}`}
-        >
-          <motion.div
-            key={`Link-${index}-${item.kind}-${item.kind === "link" ? item.path : ""}`}
-            animate={{ opacity: 1, x: 0 }}
-            className={cn(
-              "relative h-fit",
-              item.icon === null
-                ? "inline-flex md:hidden"
-                : "flex items-start justify-start lg:justify-center lg:items-center",
-            )}
-            initial={{ opacity: 0, x: -20 }}
-            transition={{ duration: 0.3, delay: index * 0.1 }}
-          >
-            <HeaderLink item={item} onDrawerClose={onDrawerClose} />
-          </motion.div>
-          {index !== baseNavigationItems.length - 1 && (
-            <Divider
-              key={`Divider-${index}-${item.kind}-${item.kind === "link" ? item.path : ""}`}
-              className="w-full lg:hidden"
-            />
-          )}
-        </React.Fragment>
-      ))}
-    </div>
+    <AnimatePresence initial={false}>
+      {navigationItems.map((item: NavigationItem, index: number) => {
+        const key = `${item.kind}-${item.kind === "link" ? item.path : item.name}-${index}`;
+
+        if (item.kind === "action") {
+          return (
+            <motion.li key={key} className="list-none w-fit" exit="exit" variants={itemVariants}>
+              <Button
+                className={cn(
+                  "h-9 min-w-0 rounded-md px-3 text-sm font-medium",
+                  "bg-transparent text-white/80 hover:bg-transparent hover:text-white",
+                )}
+                onPress={() => {
+                  item.onClick();
+                  onDrawerClose?.();
+                }}
+              >
+                <span className="inline-flex items-center gap-2">
+                  <span className="text-base text-white/70">{item.icon}</span>
+                  <span>{item.name}</span>
+                </span>
+              </Button>
+            </motion.li>
+          );
+        }
+
+        return (
+          <motion.li key={key} className="list-none w-max" exit="exit" variants={itemVariants}>
+            <Link
+              aria-current={item.isActive ? "page" : undefined}
+              className={cn(
+                "inline-flex h-9 items-center gap-2 rounded-md px-3 text-sm transition-colors",
+                item.isActive
+                  ? "font-semibold text-white"
+                  : "font-medium text-white/80 hover:text-white",
+              )}
+              href={item.path}
+              onClick={() => onDrawerClose?.()}
+            >
+              <span className={cn("text-base", item.isActive ? "text-white" : "text-white/70")}>
+                {item.icon}
+              </span>
+              <span>{item.name}</span>
+            </Link>
+          </motion.li>
+        );
+      })}
+    </AnimatePresence>
   );
 }

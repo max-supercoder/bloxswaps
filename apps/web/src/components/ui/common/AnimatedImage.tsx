@@ -1,8 +1,8 @@
-'use client';
+"use client";
 
-import { motion } from 'framer-motion';
-import Image, { getImageProps } from 'next/image';
-import { useEffect } from 'react';
+import { motion } from "framer-motion";
+import Image, { getImageProps } from "next/image";
+import { useEffect } from "react";
 
 interface AnimatedImageProps {
   src: string;
@@ -14,7 +14,7 @@ interface AnimatedImageProps {
   quality?: number;
   className?: string;
   containerClassName?: string;
-  animation?: 'fade' | 'scale' | 'slideUp';
+  animation?: "fade" | "scale" | "slideUp";
   prefetch?: boolean;
   shouldAnimate?: boolean;
   unoptimized?: boolean;
@@ -46,9 +46,9 @@ const AnimatedImage = ({
   fill = false,
   priority = false,
   quality = 65,
-  className = '',
-  containerClassName = '',
-  animation = 'fade',
+  className = "",
+  containerClassName = "",
+  animation = "fade",
   prefetch = false,
   shouldAnimate = false,
   unoptimized = false,
@@ -68,14 +68,14 @@ const AnimatedImage = ({
         }).props;
 
         const img = new (window.Image as { new (): HTMLImageElement })();
-        img.fetchPriority = 'low';
-        img.decoding = 'async';
+        img.fetchPriority = "low";
+        img.decoding = "async";
 
         if (prefetchProps.sizes) img.sizes = prefetchProps.sizes;
         if (prefetchProps.srcSet) img.srcset = prefetchProps.srcSet;
         if (prefetchProps.src) img.src = prefetchProps.src;
       } catch (e) {
-        console.error('Failed to preload image:', src, e);
+        console.error("Failed to preload image:", src, e);
       }
     }, 100); // Small delay to avoid blocking initial render
 
@@ -91,13 +91,13 @@ const AnimatedImage = ({
       <Image
         alt={alt}
         className={className}
-        decoding={priority ? 'sync' : 'async'}
+        decoding={priority ? "sync" : "async"}
         fill={fill}
         height={height}
-        loading={priority ? 'eager' : 'lazy'}
+        loading={priority ? "eager" : "lazy"}
         priority={priority}
         quality={quality}
-        sizes={fill ? '100vw' : `(max-width: 768px) ${width}px, ${Math.min(width * 1.2, 400)}px`}
+        sizes={fill ? "100vw" : `(max-width: 768px) ${width}px, ${Math.min(width * 1.2, 400)}px`}
         src={src}
         unoptimized={unoptimized}
         width={width}
@@ -106,6 +106,6 @@ const AnimatedImage = ({
   );
 };
 
-AnimatedImage.displayName = 'AnimatedImage';
+AnimatedImage.displayName = "AnimatedImage";
 
 export default AnimatedImage;

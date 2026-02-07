@@ -1,14 +1,14 @@
-import type { SessionResponseDto } from "@bloxswaps/dto";
 import env from "@web/env.mjs";
-import Client from "@web/src/app/[locale]/client";
-import { redirect } from "@web/src/i18n/navigation";
 import { routing } from "@web/src/i18n/routing";
-import { isValidLocale } from "@web/src/i18n/utils";
 import generateSEO from "@web/src/utils/seo";
-import { isAxiosError } from "axios";
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
-import { getSession } from "../actions";
+import CreatorsSection from "./_components/CreatorsSection";
+import CTASection from "./_components/CTASection";
+import ExpandedFAQsSEOSection from "./_components/ExpandedFAQsSEOSection";
+import HeroSection from "./_components/HeroSection";
+import HowItWorksSection from "./_components/HowItWorksSection";
+import MostTradedSection from "./_components/MostTradedSection";
 
 export const generateMetadata = async ({ params }: PageProps<"/[locale]">): Promise<Metadata> => {
   const t = await getTranslations("PAGES.SEO.DEFAULT");
@@ -68,30 +68,17 @@ export const generateMetadata = async ({ params }: PageProps<"/[locale]">): Prom
   });
 };
 
-const Index = async ({ params }: PageProps<"/[locale]">) => {
-  const { locale } = await params;
-  let session: SessionResponseDto | null = null;
-
-  try {
-    session = await getSession();
-  } catch (error) {
-    if (isAxiosError(error)) {
-      if (error.response?.status === 403) {
-        session = null;
-      } else {
-        throw error;
-      }
-    }
-  }
-
-  if (session?.user) {
-    redirect({
-      href: "/trade",
-      locale: isValidLocale(locale) ? locale : "en",
-    });
-  }
-
-  return <Client />;
-};
-
-export default Index;
+export default async function HomePage() {
+  // const t = await getTranslations();
+  return (
+    <div className="h-full w-full flex flex-col items-center justify-center gap-16">
+      {/* <div className="absolute inset-0 bg-linear-to-br from-red-900/30 via-pink-900/20 to-transparent blur-3xl" /> */}
+      <HeroSection />
+      <MostTradedSection />
+      <HowItWorksSection />
+      <CreatorsSection />
+      <CTASection />
+      <ExpandedFAQsSEOSection />
+    </div>
+  );
+}

@@ -1,6 +1,7 @@
 "use client";
 import { BotTradeStatus } from "@bloxswaps/database";
 import { addToast, useDisclosure } from "@heroui/react";
+import { useQuery } from "@tanstack/react-query";
 import type { InventoryItem } from "@web/src/@types/api.responses";
 
 import MobileStartTradeButton from "@web/src/components/trade/MobileStartTradeButton";
@@ -15,9 +16,11 @@ import { useActiveTradeQuery } from "@web/src/hooks/trade/useActiveTradeQuery";
 import { useCreateTrade } from "@web/src/hooks/trade/useTrade";
 import { useTradePolling } from "@web/src/hooks/trade/useTradePolling";
 import { useDeviceType } from "@web/src/hooks/util/useDeviceType";
+import { apiService } from "@web/src/lib/api";
 import { useAuthStore } from "@web/src/stores/auth";
 import { useCartStore } from "@web/src/stores/cart";
 import { useInventoryStore } from "@web/src/stores/inventory";
+import { useProductFiltersStore } from "@web/src/stores/productFilters";
 import { useProductsStore } from "@web/src/stores/products";
 import { useReferralStore } from "@web/src/stores/referral";
 import { useTradeStore } from "@web/src/stores/trade";
@@ -27,23 +30,20 @@ import { useTranslations } from "next-intl";
 import dynamic from "next/dynamic";
 import { useSearchParams } from "next/navigation";
 import { useEffect, useMemo } from "react";
+import TradePageLoader from "./_components/TradePageLoader";
 
 const ReceiveTrade = dynamic(() => import("@web/src/components/trade/grids/ReceiveTrade"));
 
 const SendTrade = dynamic(() => import("@web/src/components/trade/grids/SendTrade"));
 
 const MidFilters = dynamic(() => import("@web/src/components/trade/filters/MidFilters"));
+const EMPTY_ITEMS: InventoryItem[] = [];
 
-interface ClientProps {
-  items: InventoryItem[];
-  userInventory: InventoryItem[];
-}
-
-export default function Client(props: ClientProps) {
-  const { items, userInventory: initialUserInventory } = props;
+export default function Client() {
   const t = useTranslations();
   const searchParams = useSearchParams();
   const refCode = searchParams.get("ref");
+  const searchQuery = searchParams.get("search");
 
   const openReferralModal = useReferralStore((state) => state.openModal);
 
@@ -52,6 +52,35 @@ export default function Client(props: ClientProps) {
   const { setAllReceiveItems, setAllItems, allItems, allReceiveItems } = useProductsStore();
   const { startPolling: startTradePolling } = useTradePolling();
   const { startPolling: startInventoryRequestPolling } = useInventoryRequestPolling();
+
+  const siteItemsQuery = useQuery({
+    queryKey: ["trade-mm2", "site-items"],
+    queryFn: async () => {
+      try {
+        return await apiService.inventory.getItems();
+      } catch {
+        return [];
+      }
+    },
+  });
+
+  const userInventoryQuery = useQuery({
+    queryKey: ["user-inventory"],
+    queryFn: async () => {
+      try {
+        return await apiService.inventory.get();
+      } catch {
+        return [];
+      }
+    },
+    enabled: isInitialized && isAuthenticated,
+  });
+
+  const siteItems = useMemo(() => siteItemsQuery.data ?? EMPTY_ITEMS, [siteItemsQuery.data]);
+  const fetchedUserInventory = useMemo(
+    () => userInventoryQuery.data ?? EMPTY_ITEMS,
+    [userInventoryQuery.data],
+  );
 
   useActiveInventoryRequestQuery();
 
@@ -68,22 +97,30 @@ export default function Client(props: ClientProps) {
     }
   }, [refCode, isAuthenticated, isInitialized, openReferralModal, openLoginModal]);
 
-  // Initialize stores with server data on mount
+  // Initialize receive filters from search query param (e.g. from homepage carousel)
   useEffect(() => {
-    setSiteInventory(items);
-  }, [items, setSiteInventory]);
+    if (searchQuery) {
+      const { filters, setFilters } = useProductFiltersStore.getState();
+      setFilters({
+        ...filters,
+        receive: {
+          ...filters.receive,
+          searchQuery,
+          displayedSearchQuery: searchQuery,
+        },
+      });
+    }
+  }, [searchQuery]);
 
   useEffect(() => {
-    // Always update the primary item list
-    setAllItems(items);
-
-    // Always update the source list for the RECEIVE side (based on sellPrice)
+    setSiteInventory(siteItems);
+    setAllItems(siteItems);
     setAllReceiveItems(
-      items
+      siteItems
         .filter((item) => item.availableQuantity > 0)
         .filter((item) => item.currentPrices.sellPrice),
     );
-  }, [items, setAllReceiveItems, setAllItems]);
+  }, [setAllItems, setAllReceiveItems, setSiteInventory, siteItems]);
 
   const {
     isOpen: isJoinTradeLobbyModalOpen,
@@ -106,21 +143,34 @@ export default function Client(props: ClientProps) {
   const isMobileOrTablet = deviceType === "mobile" || deviceType === "tablet";
   const isDesktop = deviceType === "desktop";
 
-  // Use store data instead of props for UI rendering
-  // This allows polling hooks to update the UI automatically
-  const currentItems = allItems.length > 0 ? allItems : items;
-  const currentUserInventory = userInventory.length > 0 ? userInventory : initialUserInventory;
+  useEffect(() => {
+    if (isInitialized && !isAuthenticated) {
+      setUserInventory([]);
+      return;
+    }
+
+    if (isAuthenticated) {
+      setUserInventory(fetchedUserInventory);
+    }
+  }, [fetchedUserInventory, isAuthenticated, isInitialized, setUserInventory]);
+
+  const currentItems = allItems.length > 0 ? allItems : siteItems;
+  const currentUserInventory = isAuthenticated
+    ? userInventory.length > 0
+      ? userInventory
+      : fetchedUserInventory
+    : [];
   const currentReceiveItems =
     allReceiveItems.length > 0
       ? allReceiveItems
-      : items.filter((i) => i.availableQuantity > 0).filter((i) => i.currentPrices.sellPrice);
+      : currentItems
+          .filter((item) => item.availableQuantity > 0)
+          .filter((item) => item.currentPrices.sellPrice);
 
   const receiveItems = useMemo(() => currentReceiveItems, [currentReceiveItems]);
 
-  //Fetch the user inventory on component mount
-  useEffect(() => {
-    setUserInventory(initialUserInventory);
-  }, [initialUserInventory, setUserInventory]);
+  const shouldShowInitialLoader =
+    (siteItemsQuery.isPending || siteItemsQuery.isFetching) && currentItems.length === 0;
 
   const { mutate: createTrade, isPending: isCreateTradeLoading } = useCreateTrade(
     async (responseData) => {
@@ -180,9 +230,13 @@ export default function Client(props: ClientProps) {
     }
   };
 
+  if (shouldShowInitialLoader) {
+    return <TradePageLoader />;
+  }
+
   return (
     <div
-      className="w-full h-[calc(100dvh-4rem)] relative overflow-hidden bg-[#06080DCC] bg-cover scroll-pt-36 will-change-transform"
+      className="w-full h-full md:h-dvh relative overflow-hidden bg-[#06080DCC] bg-cover scroll-pt-36 will-change-transform"
       style={{
         // this is to enable GPU acceleration for the page on Safari
         transform: "translate3d(0, 0, 0)",

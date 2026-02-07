@@ -1,19 +1,19 @@
-'use client';
+"use client";
 
-import { HeroUIProvider, ToastProvider } from '@heroui/react';
-import { IconContext, XIcon } from '@phosphor-icons/react';
-import { hydrate, QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { ReactScanInit } from '@web/src/components/core/ReactScanInit';
-import { GoogleAnalytics } from 'nextjs-google-analytics';
+import { HeroUIProvider, ToastProvider } from "@heroui/react";
+import { IconContext, XIcon } from "@phosphor-icons/react";
+import { hydrate, QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { ReactScanInit } from "@web/src/components/core/ReactScanInit";
+import { GoogleAnalytics } from "nextjs-google-analytics";
 
-import MicrosoftClarity from '@web/src/components/analytics/Clarity';
-import CrispChat from '@web/src/components/layout/Crisp';
-import type { Locale } from '@web/src/i18n/request';
-import { type AbstractIntlMessages, NextIntlClientProvider } from 'next-intl';
-import dynamic from 'next/dynamic';
-import { useEffect, useMemo, useState } from 'react';
+import MicrosoftClarity from "@web/src/components/analytics/Clarity";
+import CrispChat from "@web/src/components/layout/Crisp";
+import type { Locale } from "@web/src/i18n/request";
+import { type AbstractIntlMessages, NextIntlClientProvider } from "next-intl";
+import dynamic from "next/dynamic";
+import { useEffect, useMemo, useState } from "react";
 
-const LoginModalNoSSR = dynamic(() => import('@web/src/components/ui/modals/LoginModal'), {
+const LoginModalNoSSR = dynamic(() => import("@web/src/components/ui/modals/LoginModal"), {
   ssr: false,
 });
 
@@ -37,15 +37,15 @@ export default function Providers({ children, locale, messages }: ProvidersProps
           },
         },
       }),
-    []
+    [],
   );
 
   useEffect(() => {
     const checkMobile = () => setIsMobile(window.innerWidth < 768);
     checkMobile();
 
-    window.addEventListener('resize', checkMobile);
-    return () => window.removeEventListener('resize', checkMobile);
+    window.addEventListener("resize", checkMobile);
+    return () => window.removeEventListener("resize", checkMobile);
   }, []);
 
   useEffect(() => {
@@ -68,16 +68,16 @@ export default function Providers({ children, locale, messages }: ProvidersProps
           messages={messages}
           timeZone={Intl.DateTimeFormat().resolvedOptions().timeZone}
         >
-          <IconContext.Provider value={{ weight: 'duotone' }}>
-            <HeroUIProvider reducedMotion={isMobile ? 'always' : 'user'}>
+          <IconContext.Provider value={{ weight: "duotone" }}>
+            <HeroUIProvider reducedMotion={isMobile ? "always" : "user"}>
               <ToastProvider
                 placement="bottom-right"
                 toastOffset={isMobile ? 69 : 0}
                 toastProps={{
                   classNames: {
                     closeButton:
-                      'opacity-100 absolute right-4 top-1/2 -translate-y-1/2 !pointer-events-auto',
-                    content: 'pr-2',
+                      "opacity-100 absolute right-4 top-1/2 -translate-y-1/2 !pointer-events-auto",
+                    content: "pr-2",
                   },
                   closeIcon: <XIcon className="h-7 w-7" weight="duotone" />,
                   shouldShowTimeoutProgress: true,

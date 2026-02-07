@@ -8,7 +8,7 @@ import { AffiliateModule } from './modules/affiliate/affiliate.module';
 import { AuthModule } from './modules/auth/auth.module';
 import { HealthModule } from './modules/health/health.module';
 import { InventoryModule } from './modules/inventory/inventory.module';
-import { ItemsModule } from './modules/item/item.module';
+import { ItemModule } from './modules/item/item.module';
 import { PriceModule } from './modules/price/price.module';
 import { PrismaModule } from './modules/prisma/prisma.module';
 import { SettingModule } from './modules/setting/setting.module';
@@ -24,7 +24,7 @@ import { TradeModule } from './modules/trade/trade.module';
     AffiliateModule,
     PriceModule,
     TradeModule,
-    ItemsModule,
+    ItemModule,
     InventoryModule,
     SettingModule,
     AdminModule,

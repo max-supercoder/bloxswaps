@@ -1,4 +1,4 @@
-'use client';
+"use client";
 
 import {
   Avatar,
@@ -9,7 +9,7 @@ import {
   ModalContent,
   ModalFooter,
   ModalHeader,
-} from '@heroui/react';
+} from "@heroui/react";
 import {
   ArrowRightIcon,
   ArrowsClockwiseIcon,
@@ -18,19 +18,19 @@ import {
   SignOutIcon,
   UserIcon,
   XIcon,
-} from '@phosphor-icons/react';
-import { useIsMobile } from '@web/src/hooks/util/useDeviceType';
-import { useRouter } from '@web/src/i18n/navigation';
-import { useAuthStore } from '@web/src/stores/auth';
-import { motion } from 'framer-motion';
-import { useLocale, useTranslations } from 'next-intl';
-import { useSearchParams } from 'next/navigation';
-import { useCallback, useEffect, useState } from 'react';
-import { ImCheckmark } from 'react-icons/im';
-import { SiRoblox } from 'react-icons/si';
+} from "@phosphor-icons/react";
+import { useIsMobile } from "@web/src/hooks/util/useDeviceType";
+import { useRouter } from "@web/src/i18n/navigation";
+import { useAuthStore } from "@web/src/stores/auth";
+import { motion } from "framer-motion";
+import { useLocale, useTranslations } from "next-intl";
+import { useSearchParams } from "next/navigation";
+import { useCallback, useEffect, useState } from "react";
+import { ImCheckmark } from "react-icons/im";
+import { SiRoblox } from "react-icons/si";
 
 // Define a type for the multi-step login process
-type LoginStep = 'username' | 'verification' | 'confirm-identity';
+type LoginStep = "username" | "verification" | "confirm-identity";
 
 // Interface for user identity verification
 interface UserIdentity {
@@ -41,7 +41,7 @@ interface UserIdentity {
 }
 
 export default function LoginModal() {
-  const t = useTranslations('LOGIN_MODAL');
+  const t = useTranslations("LOGIN_MODAL");
   const {
     getPassphrase,
     verifyLogin,
@@ -53,8 +53,8 @@ export default function LoginModal() {
     isLoginModalOpen,
   } = useAuthStore();
 
-  const [username, setUsername] = useState('');
-  const [step, setStep] = useState<LoginStep>('username');
+  const [username, setUsername] = useState("");
+  const [step, setStep] = useState<LoginStep>("username");
   const [copiedToClipboard, setCopiedToClipboard] = useState(false);
   const [userIdentity, setUserIdentity] = useState<UserIdentity | null>(null);
   const [fetchingIdentity, setFetchingIdentity] = useState(false);
@@ -70,31 +70,31 @@ export default function LoginModal() {
       setDisplayedError(null);
       try {
         const response = await fetch(
-          `/api/roblox/identity?username=${encodeURIComponent(username)}`
+          `/api/roblox/identity?username=${encodeURIComponent(username)}`,
         );
         if (response.ok) {
           const data = await response.json();
           if (!data.userId || data.userId.length === 0) {
-            setDisplayedError(t('USER_NOT_FOUND_ERROR'));
+            setDisplayedError(t("USER_NOT_FOUND_ERROR"));
             return null;
           }
           return {
             username: data.username || username,
             displayName: data.displayName || username,
-            avatarUrl: data.avatarUrl || '',
-            userId: data.userId || '',
+            avatarUrl: data.avatarUrl || "",
+            userId: data.userId || "",
           };
         } else {
-          setDisplayedError(t('FETCH_IDENTITY_ERROR', { status: response.status.toString() }));
+          setDisplayedError(t("FETCH_IDENTITY_ERROR", { status: response.status.toString() }));
           return null;
         }
       } catch (error) {
-        console.error('Error fetching Roblox identity:', error);
-        setDisplayedError(t('CONNECTION_ERROR'));
+        console.error("Error fetching Roblox identity:", error);
+        setDisplayedError(t("CONNECTION_ERROR"));
         return null;
       }
     },
-    [t]
+    [t],
   );
 
   const handleUsernameSubmit = useCallback(async () => {
@@ -109,7 +109,7 @@ export default function LoginModal() {
       const identity = await fetchRobloxIdentity(username);
 
       if (!identity || !identity.userId || !identity.userId.length) {
-        setDisplayedError(t('INVALID_USERNAME_ERROR'));
+        setDisplayedError(t("INVALID_USERNAME_ERROR"));
         setFetchingIdentity(false);
         return;
       }
@@ -117,10 +117,10 @@ export default function LoginModal() {
       setUserIdentity(identity);
 
       // Move to identity confirmation step instead of directly to verification
-      setStep('confirm-identity');
+      setStep("confirm-identity");
     } catch (error) {
-      console.error('Error fetching identity:', error);
-      setDisplayedError(t('FETCH_PROFILE_ERROR'));
+      console.error("Error fetching identity:", error);
+      setDisplayedError(t("FETCH_PROFILE_ERROR"));
     } finally {
       setFetchingIdentity(false);
     }
@@ -138,9 +138,9 @@ export default function LoginModal() {
       // We'll use it when logging in after verification
 
       // Move to verification step
-      setStep('verification');
+      setStep("verification");
     } catch (error) {
-      console.error('Error getting passphrase:', error);
+      console.error("Error getting passphrase:", error);
     }
   }, [userIdentity, getPassphrase]);
 
@@ -164,19 +164,19 @@ export default function LoginModal() {
           // Complete the login process
           closeLoginModal();
           // Reset the step to the username step
-          setStep('username');
+          setStep("username");
           // Redirect to trade page after successful login
           router.push(
             {
-              pathname: '/trade',
+              pathname: "/trade-mm2",
               query: { ...Object.fromEntries(searchParams.entries()) },
             },
-            { locale }
+            { locale },
           );
         }
       }
     } catch (error) {
-      console.error('Error verifying login:', error);
+      console.error("Error verifying login:", error);
     }
   }, [userIdentity, verifyLogin, setIdentity, closeLoginModal, router, searchParams, locale]);
 
@@ -185,13 +185,13 @@ export default function LoginModal() {
   const openRobloxProfile = useCallback(() => {
     if (userIdentity?.userId) {
       if (isMobile) {
-        window.open(`roblox://navigation/profile_card?userId=${userIdentity.userId}`, '_blank');
+        window.open(`roblox://navigation/profile_card?userId=${userIdentity.userId}`, "_blank");
       } else {
-        window.open(`https://www.roblox.com/users/${userIdentity.userId}/profile`, '_blank');
+        window.open(`https://www.roblox.com/users/${userIdentity.userId}/profile`, "_blank");
       }
     } else {
       // If we don't have the ID, fall back to the general profile page
-      window.open('https://www.roblox.com/my/profile', '_blank');
+      window.open("https://www.roblox.com/my/profile", "_blank");
     }
   }, [userIdentity, isMobile]);
 
@@ -204,8 +204,8 @@ export default function LoginModal() {
   };
 
   const resetAndClose = () => {
-    setStep('username');
-    setUsername('');
+    setStep("username");
+    setUsername("");
     setUserIdentity(null);
     setDisplayedError(null);
     closeLoginModal();
@@ -220,7 +220,7 @@ export default function LoginModal() {
       // Request a new passphrase from the auth store
       await getPassphrase(userIdentity.username);
     } catch (error) {
-      console.error('Error refreshing passphrase:', error);
+      console.error("Error refreshing passphrase:", error);
     } finally {
       setRefreshingPassphrase(false);
     }
@@ -230,53 +230,53 @@ export default function LoginModal() {
   const handleKeyDown = useCallback(
     (e: KeyboardEvent) => {
       // If Enter key is pressed
-      if (e.key === 'Enter') {
+      if (e.key === "Enter") {
         e.preventDefault();
 
-        if (step === 'username' && username.trim()) {
+        if (step === "username" && username.trim()) {
           handleUsernameSubmit();
-        } else if (step === 'confirm-identity' && userIdentity) {
+        } else if (step === "confirm-identity" && userIdentity) {
           handleConfirmIdentity();
-        } else if (step === 'verification' && userIdentity) {
+        } else if (step === "verification" && userIdentity) {
           handleVerifyLogin();
         }
       }
     },
-    [step, username, userIdentity, handleUsernameSubmit, handleConfirmIdentity, handleVerifyLogin]
+    [step, username, userIdentity, handleUsernameSubmit, handleConfirmIdentity, handleVerifyLogin],
   );
 
   // Set up keyboard listener when modal is open
   useEffect(() => {
     if (isLoginModalOpen) {
-      document.addEventListener('keydown', handleKeyDown);
+      document.addEventListener("keydown", handleKeyDown);
     }
 
     return () => {
-      document.removeEventListener('keydown', handleKeyDown);
+      document.removeEventListener("keydown", handleKeyDown);
     };
   }, [isLoginModalOpen, handleKeyDown]);
 
   // Handle Enter key for the username input
   const handleInputKeyDown = (e: React.KeyboardEvent) => {
-    if (e.key === 'Enter') {
+    if (e.key === "Enter") {
       e.preventDefault();
       handleUsernameSubmit();
     }
   };
 
   // Split passphrase into individual words
-  const passphraseWords = passphrase ? passphrase.split(' ') : [];
+  const passphraseWords = passphrase ? passphrase.split(" ") : [];
 
   return (
     <Modal
       hideCloseButton
       backdrop="blur"
       classNames={{
-        backdrop: 'bg-black/60 backdrop-blur-sm',
-        base: 'bg-gradient-to-bl from-black to-dark border border-slate-800 shadow-xl',
-        body: 'p-6',
-        header: 'border-b border-slate-700',
-        footer: 'border-t border-slate-700',
+        backdrop: "bg-black/60 backdrop-blur-sm",
+        base: "bg-gradient-to-bl from-black to-dark border border-slate-800 shadow-xl",
+        body: "p-6",
+        header: "border-b border-slate-700",
+        footer: "border-t border-slate-700",
       }}
       isDismissable={false}
       isKeyboardDismissDisabled={true}
@@ -288,7 +288,7 @@ export default function LoginModal() {
         <ModalHeader className="flex justify-between items-center">
           <div className="flex items-center gap-2">
             <SiRoblox className="h-6 w-6 text-[#fa4257]" />
-            <span className="text-white font-bold text-lg">{t('TITLE')}</span>
+            <span className="text-white font-bold text-lg">{t("TITLE")}</span>
           </div>
           <Button
             isIconOnly
@@ -302,17 +302,17 @@ export default function LoginModal() {
         </ModalHeader>
 
         <ModalBody>
-          {step === 'username' && (
+          {step === "username" && (
             <motion.div
               animate={{ opacity: 1, y: 0 }}
               className="flex flex-col gap-6"
               initial={{ opacity: 0, y: 10 }}
             >
-              <span className="text-slate-300 text-sm">{t('ENTER_USERNAME')}</span>
+              <span className="text-slate-300 text-sm">{t("ENTER_USERNAME")}</span>
 
               <div className="flex flex-col gap-2">
                 <label className="text-sm font-medium text-slate-300" htmlFor="roblox-username">
-                  <span className="text-white text-sm">{t('ROBLOX_USERNAME')}</span>
+                  <span className="text-white text-sm">{t("ROBLOX_USERNAME")}</span>
                 </label>
                 <div className="relative">
                   <div className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400">
@@ -322,7 +322,7 @@ export default function LoginModal() {
                     autoComplete="off"
                     className="w-full bg-black/30 border border-slate-700 rounded-lg py-3 pl-10 pr-4 text-white placeholder:text-slate-500 focus:border-[#fa4257] focus:outline-none focus:ring-1 focus:ring-[#fa4257]"
                     id="roblox-username"
-                    placeholder={t('USERNAME_PLACEHOLDER')}
+                    placeholder={t("USERNAME_PLACEHOLDER")}
                     type="text"
                     value={username}
                     onChange={(e) => {
@@ -334,7 +334,7 @@ export default function LoginModal() {
                 </div>
                 <div className="hidden lg:flex justify-end mt-1">
                   <div className="flex items-center gap-1 text-xs text-slate-400">
-                    <span>{t('PRESS_ENTER_TO_CONTINUE')}</span>
+                    <span>{t("PRESS_ENTER_TO_CONTINUE")}</span>
                     <Kbd className="bg-slate-800/60 border-slate-700 text-[#fa4257]" keys="enter" />
                   </div>
                 </div>
@@ -342,7 +342,7 @@ export default function LoginModal() {
             </motion.div>
           )}
 
-          {step === 'confirm-identity' && userIdentity && (
+          {step === "confirm-identity" && userIdentity && (
             <motion.div
               animate={{ opacity: 1, y: 0 }}
               className="flex flex-col gap-6"
@@ -350,7 +350,7 @@ export default function LoginModal() {
             >
               <div className="flex flex-col items-center gap-4">
                 <p className="text-slate-300 text-sm text-center">
-                  <span>{t('IS_THIS_YOUR_ACCOUNT')}</span>
+                  <span>{t("IS_THIS_YOUR_ACCOUNT")}</span>
                 </p>
 
                 <div className="flex flex-col items-center gap-4 bg-slate-800/30 p-6 rounded-lg border border-slate-700">
@@ -389,17 +389,17 @@ export default function LoginModal() {
                     endContent={<UserIcon size={14} />}
                     onPress={openRobloxProfile}
                   >
-                    <span>{t('VIEW_ROBLOX_PROFILE')}</span>
+                    <span>{t("VIEW_ROBLOX_PROFILE")}</span>
                   </Button>
                 </div>
 
                 <p className="text-slate-300 text-sm text-center mt-2">
-                  <span>{t('CONFIRM_ACCOUNT_MESSAGE')}</span>
+                  <span>{t("CONFIRM_ACCOUNT_MESSAGE")}</span>
                 </p>
 
                 <div className="hidden lg:flex justify-center mt-1">
                   <div className="flex items-center gap-1 text-xs text-slate-400">
-                    <span>{t('PRESS_ENTER_TO_CONFIRM')}</span>
+                    <span>{t("PRESS_ENTER_TO_CONFIRM")}</span>
                     <Kbd className="bg-slate-800/60 border-slate-700 text-[#fa4257]" keys="enter" />
                   </div>
                 </div>
@@ -407,7 +407,7 @@ export default function LoginModal() {
             </motion.div>
           )}
 
-          {step === 'verification' && (
+          {step === "verification" && (
             <motion.div
               animate={{ opacity: 1, y: 0 }}
               className="flex flex-col gap-6"
@@ -416,7 +416,7 @@ export default function LoginModal() {
               <div className="flex flex-col gap-3">
                 <div className="flex justify-between items-center">
                   <p className="text-slate-300 text-sm">
-                    <span>{t('VERIFICATION_INSTRUCTIONS')}</span>
+                    <span>{t("VERIFICATION_INSTRUCTIONS")}</span>
                   </p>
                 </div>
 
@@ -481,7 +481,7 @@ export default function LoginModal() {
                     {!refreshingPassphrase && (
                       <>
                         <ArrowsClockwiseIcon size={14} />
-                        <span>{t('GET_NEW_PASSPHRASE')}</span>
+                        <span>{t("GET_NEW_PASSPHRASE")}</span>
                       </>
                     )}
                   </Button>
@@ -490,20 +490,20 @@ export default function LoginModal() {
 
               <div className="flex flex-col gap-3">
                 <p className="text-slate-300 text-sm font-medium">
-                  <span>{t('INSTRUCTIONS')}</span>
+                  <span>{t("INSTRUCTIONS")}</span>
                 </p>
                 <ol className="list-decimal list-inside text-slate-300 text-sm space-y-2 ml-1">
                   <li>
-                    <span>{t('STEP_1')}</span>
+                    <span>{t("STEP_1")}</span>
                   </li>
                   <li>
-                    <span>{t('STEP_2')}</span>
+                    <span>{t("STEP_2")}</span>
                   </li>
                   <li>
-                    <span>{t('STEP_3')}</span>
+                    <span>{t("STEP_3")}</span>
                   </li>
                   <li>
-                    <span>{t('STEP_4')}</span>
+                    <span>{t("STEP_4")}</span>
                   </li>
                 </ol>
 
@@ -512,12 +512,12 @@ export default function LoginModal() {
                   endContent={<ArrowSquareOutIcon size={14} />}
                   onPress={openRobloxProfile}
                 >
-                  <span>{t('OPEN_ROBLOX_PROFILE')}</span>
+                  <span>{t("OPEN_ROBLOX_PROFILE")}</span>
                 </Button>
 
                 <div className="hidden lg:flex justify-center mt-3">
                   <div className="flex items-center gap-1 text-xs text-slate-400">
-                    <span>{t('PRESS_ENTER_TO_VERIFY')}</span>
+                    <span>{t("PRESS_ENTER_TO_VERIFY")}</span>
                     <Kbd className="bg-slate-800/60 border-slate-700 text-[#fa4257]" keys="enter" />
                   </div>
                 </div>
@@ -533,7 +533,7 @@ export default function LoginModal() {
         </ModalBody>
 
         <ModalFooter>
-          {step === 'username' && (
+          {step === "username" && (
             <Button
               fullWidth
               className="bg-btn-grad border-[#fa4257] border-1 text-white font-semibold"
@@ -541,11 +541,11 @@ export default function LoginModal() {
               isLoading={isLoading || fetchingIdentity}
               onPress={handleUsernameSubmit}
             >
-              <span>{t('CONTINUE')}</span>
+              <span>{t("CONTINUE")}</span>
             </Button>
           )}
 
-          {step === 'confirm-identity' && (
+          {step === "confirm-identity" && (
             <div className="w-full flex flex-col gap-2">
               <Button
                 fullWidth
@@ -553,23 +553,23 @@ export default function LoginModal() {
                 isLoading={isPassphraseLoading}
                 onPress={handleConfirmIdentity}
               >
-                <span>{t('YES_ITS_ME')}</span>
+                <span>{t("YES_ITS_ME")}</span>
               </Button>
               <Button
                 className="text-slate-300"
                 endContent={<SignOutIcon size={14} />}
                 variant="light"
                 onPress={() => {
-                  setStep('username');
+                  setStep("username");
                   setUserIdentity(null);
                 }}
               >
-                <span>{t('NO_TRY_AGAIN')}</span>
+                <span>{t("NO_TRY_AGAIN")}</span>
               </Button>
             </div>
           )}
 
-          {step === 'verification' && (
+          {step === "verification" && (
             <div className="w-full flex flex-col gap-2">
               <Button
                 fullWidth
@@ -577,14 +577,14 @@ export default function LoginModal() {
                 isLoading={isLoading}
                 onPress={handleVerifyLogin}
               >
-                <span>{t('VERIFY')}</span>
+                <span>{t("VERIFY")}</span>
               </Button>
               <Button
                 className="text-slate-300"
                 variant="light"
-                onPress={() => setStep('confirm-identity')}
+                onPress={() => setStep("confirm-identity")}
               >
-                <span>{t('BACK')}</span>
+                <span>{t("BACK")}</span>
               </Button>
             </div>
           )}

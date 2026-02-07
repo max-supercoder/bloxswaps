@@ -80,6 +80,7 @@ const config = new Config({
       { source: '/&', destination: '/', permanent: true },
       { source: '/$', destination: '/', permanent: true },
       { source: '/BloxSwaps', destination: '/', permanent: true },
+      { source: '/trade', destination: '/trade-mm2', permanent: true },
     ];
   },
 })

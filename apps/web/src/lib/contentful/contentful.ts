@@ -1,14 +1,14 @@
-import { createClient } from 'contentful';
-import { env } from '../../../env.mjs';
+import { createClient } from "contentful";
+import { env } from "../../../env.mjs";
 
 const space = env.CONTENTFUL_SPACE_ID;
 const accessToken = env.CONTENTFUL_ACCESS_TOKEN;
 const previewAccessToken = env.CONTENTFUL_PREVIEW_ACCESS_TOKEN;
-const host = 'cdn.contentful.com';
+const host = "cdn.contentful.com";
 
 if (!space || !accessToken) {
   throw new Error(
-    'Contentful space ID and access token must be provided in environment variables.'
+    "Contentful space ID and access token must be provided in environment variables.",
   );
 }
 
@@ -24,7 +24,7 @@ if (previewAccessToken) {
   contentfulPreviewClient = createClient({
     space: space,
     accessToken: previewAccessToken,
-    host: 'preview.contentful.com',
+    host: "preview.contentful.com",
   });
 }
 

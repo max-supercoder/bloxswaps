@@ -1,9 +1,9 @@
-import { addToast } from '@heroui/react';
-import { useCallback, useEffect, useRef } from 'react';
-import { apiService } from '../../lib/api';
-import { useInventoryStore } from '../../stores/inventory';
-import { useFetchUserInventory } from './useInventory';
-import { InventoryViewMode } from './useSendInventorySync';
+import { addToast } from "@heroui/react";
+import { useCallback, useEffect, useRef } from "react";
+import { apiService } from "../../lib/api";
+import { useInventoryStore } from "../../stores/inventory";
+import { useFetchUserInventory } from "./useInventory";
+import { InventoryViewMode } from "./useSendInventorySync";
 
 export const useInventoryRequestPolling = () => {
   const store = useInventoryStore();
@@ -37,7 +37,7 @@ export const useInventoryRequestPolling = () => {
 
       try {
         const response = await apiService.inventory.getRequestById(
-          inventoryRequest.inventoryRequest.id
+          inventoryRequest.inventoryRequest.id,
         );
 
         if (response.completedAt) {
@@ -48,9 +48,9 @@ export const useInventoryRequestPolling = () => {
           setInventoryRequest(null);
 
           addToast({
-            title: 'Inventory request completed',
-            description: 'Your inventory has been updated',
-            color: 'success',
+            title: "Inventory request completed",
+            description: "Your inventory has been updated",
+            color: "success",
           });
           setSendTradeActiveTab(InventoryViewMode.USER);
           const userInventoryResponseData = await latestDependencies.current.fetchUserInventory();
@@ -59,7 +59,7 @@ export const useInventoryRequestPolling = () => {
           }
         }
       } catch (error) {
-        console.error('Failed to poll inventory request:', error);
+        console.error("Failed to poll inventory request:", error);
       }
     };
 

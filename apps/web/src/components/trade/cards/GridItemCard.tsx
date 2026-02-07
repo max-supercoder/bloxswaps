@@ -1,16 +1,17 @@
-import { Button, NumberInput } from '@heroui/react';
-import { MinusIcon, PlusIcon, WarningOctagonIcon } from '@phosphor-icons/react';
-import fallbackImage from '@web/public/images/fallbackItemImage.png';
-import type { InventoryItem } from '@web/src/@types/api.responses';
-import CoinIcon from '@web/src/components/ui/icons/CoinIcon';
-import { abbreviatePrice } from '@web/src/lib/utils';
-import { useCartStore } from '@web/src/stores/cart';
-import { useTradeStore } from '@web/src/stores/trade';
-import Decimal from 'decimal.js';
-import { useTranslations } from 'next-intl';
-import Image from 'next/image';
-import { type FocusEvent, memo, useCallback, useMemo } from 'react';
-import { getRarityColor, getRarityGradient } from './utils/color';
+"use client";
+import { Button, NumberInput } from "@heroui/react";
+import { MinusIcon, PlusIcon, WarningOctagonIcon } from "@phosphor-icons/react";
+import fallbackImage from "@web/public/images/fallbackItemImage.png";
+import type { InventoryItem } from "@web/src/@types/api.responses";
+import CoinIcon from "@web/src/components/ui/icons/CoinIcon";
+import { abbreviatePrice } from "@web/src/lib/utils";
+import { useCartStore } from "@web/src/stores/cart";
+import { useTradeStore } from "@web/src/stores/trade";
+import Decimal from "decimal.js";
+import { useTranslations } from "next-intl";
+import Image from "next/image";
+import { type FocusEvent, memo, useCallback, useMemo } from "react";
+import { getRarityColor, getRarityGradient } from "./utils/color";
 
 // ===== Component Parts =====
 
@@ -29,10 +30,10 @@ function GridInCartOverlay({ isChroma, rarityColor }: { isChroma: boolean; rarit
       <div
         className="bg-zinc-800 px-2 py-1 border-l-2"
         style={{
-          borderColor: isChroma ? '#FE02D3' : rarityColor,
+          borderColor: isChroma ? "#FE02D3" : rarityColor,
         }}
       >
-        <span className="text-xs text-white">{t('PAGES.TRADE.COMMON.IN_CART')}</span>
+        <span className="text-xs text-white">{t("PAGES.TRADE.COMMON.IN_CART")}</span>
       </div>
     </div>
   );
@@ -46,7 +47,7 @@ function GridOverstockOverlay() {
         <WarningOctagonIcon className="h-5 w-5 text-yellow-500 mb-1" />
         <div className="bg-zinc-800/80 px-2 py-1 border-x-2 border-yellow-500/80 text-center">
           <span className="text-xs text-white/90 font-medium tracking-wider uppercase">
-            {t('PAGES.TRADE.COMMON.OVERSTOCK')}
+            {t("PAGES.TRADE.COMMON.OVERSTOCK")}
           </span>
         </div>
       </div>
@@ -93,11 +94,11 @@ function GridQuantityControls({
         minValue={0}
         maxValue={maxQuantity}
         classNames={{
-          base: 'flex-1 flex items-center justify-center z-10 min-w-0 w-full h-full',
-          innerWrapper: 'w-full h-full',
-          input: 'w-full h-full !leading-0 text-[16px] !ring-0 !outline-0 text-center',
-          inputWrapper: 'w-full p-0 h-full !ring-0 !outline-0 min-h-full p-0',
-          mainWrapper: 'h-full items-center justify-center',
+          base: "flex-1 flex items-center justify-center z-10 min-w-0 w-full h-full",
+          innerWrapper: "w-full h-full",
+          input: "w-full h-full !leading-0 text-[16px] !ring-0 !outline-0 text-center",
+          inputWrapper: "w-full p-0 h-full !ring-0 !outline-0 min-h-full p-0",
+          mainWrapper: "h-full items-center justify-center",
         }}
         onFocusCapture={putCursorAtEnd}
         onValueChange={onValueChange}
@@ -178,18 +179,18 @@ const GridItemCard = ({
 }) => {
   // Special chroma properties
   const chromaBorder =
-    'linear-gradient(90deg, #D90000, #E0DA32, #01D803, #00D0DA, #3E0FD6, #DC06E0)';
+    "linear-gradient(90deg, #D90000, #E0DA32, #01D803, #00D0DA, #3E0FD6, #DC06E0)";
 
   const rarityColor = useMemo(
-    () => (item.chroma ? '#FE02D3' : getRarityColor(item.rarity)),
-    [item.rarity, item.chroma]
+    () => (item.chroma ? "#FE02D3" : getRarityColor(item.rarity)),
+    [item.rarity, item.chroma],
   );
 
   const rarityGradient = useMemo(() => getRarityGradient(item.rarity), [item.rarity]);
 
   const itemPrice = isRight
-    ? item.currentPrices?.sellPrice?.toString() || '0'
-    : item.currentPrices?.buyPrice?.toString() || '0';
+    ? item.currentPrices?.sellPrice?.toString() || "0"
+    : item.currentPrices?.buyPrice?.toString() || "0";
 
   const {
     selectedReceiveItems,
@@ -221,22 +222,22 @@ const GridItemCard = ({
     if (hasActiveTrade) return;
     if (!selectedItem) return;
 
-    setItemQuantity(isRight ? 'receive' : 'send', item, selectedItem.selectedQuantity - 1);
+    setItemQuantity(isRight ? "receive" : "send", item, selectedItem.selectedQuantity - 1);
   }, [isRight, item, selectedItem, setItemQuantity, hasActiveTrade]);
 
   const handleIncreaseQty = useCallback(() => {
     if (hasActiveTrade) return;
     if (!selectedItem) return;
 
-    setItemQuantity(isRight ? 'receive' : 'send', item, selectedItem.selectedQuantity + 1);
+    setItemQuantity(isRight ? "receive" : "send", item, selectedItem.selectedQuantity + 1);
   }, [isRight, item, selectedItem, setItemQuantity, hasActiveTrade]);
 
   const handleSetQty = useCallback(
     (value: number) => {
       if (hasActiveTrade) return;
-      setItemQuantity(isRight ? 'receive' : 'send', item, value);
+      setItemQuantity(isRight ? "receive" : "send", item, value);
     },
-    [hasActiveTrade, isRight, item, setItemQuantity]
+    [hasActiveTrade, isRight, item, setItemQuantity],
   );
 
   const handleClick = useCallback(() => {
@@ -280,14 +281,14 @@ const GridItemCard = ({
   return (
     <div
       className={`relative h-full w-full select-none ${
-        disabled || isOverstock ? 'cursor-not-allowed opacity-70' : 'cursor-pointer'
+        disabled || isOverstock ? "cursor-not-allowed opacity-70" : "cursor-pointer"
       }`}
     >
       <div
         className="h-full w-full flex flex-col relative overflow-hidden"
         style={{
           background: rarityGradient,
-          borderBottom: item.chroma ? 'none' : `2px solid ${rarityColor}`,
+          borderBottom: item.chroma ? "none" : `2px solid ${rarityColor}`,
         }}
       >
         {/* Rainbow static border for chroma items */}
@@ -305,7 +306,7 @@ const GridItemCard = ({
 
         <button
           className={`h-full w-full text-start flex flex-col relative overflow-hidden ${
-            disabled || isOverstock ? 'cursor-not-allowed opacity-70' : 'cursor-pointer'
+            disabled || isOverstock ? "cursor-not-allowed opacity-70" : "cursor-pointer"
           }`}
           type="button"
           disabled={disabled || hasActiveTrade || isOverstock}

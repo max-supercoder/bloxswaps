@@ -1,6 +1,6 @@
-type ScrollerProps = React.ComponentPropsWithRef<'div'> & {
+type ScrollerProps = React.ComponentPropsWithRef<"div"> & {
   isRight?: boolean;
-  'data-virtuoso-scroller'?: boolean;
+  "data-virtuoso-scroller"?: boolean;
 };
 
 /**
@@ -19,18 +19,18 @@ const CustomScroller = (props: ScrollerProps) => {
         className="custom-scroller transition-all h-full w-full"
         style={{
           ...restProps.style,
-          scrollbarWidth: 'thin',
-          scrollbarColor: isRight ? '#EA384D80 transparent' : '#EA384D80 transparent',
-          overflow: 'auto',
-          direction: isRight ? 'ltr' : 'rtl',
+          scrollbarWidth: "thin",
+          scrollbarColor: isRight ? "#EA384D80 transparent" : "#EA384D80 transparent",
+          overflow: "auto",
+          direction: isRight ? "ltr" : "rtl",
         }}
       >
-        <div style={{ direction: 'ltr' }}>{restProps.children}</div>
+        <div style={{ direction: "ltr" }}>{restProps.children}</div>
       </div>
     </div>
   );
 };
 
-CustomScroller.displayName = 'CustomScroller';
+CustomScroller.displayName = "CustomScroller";
 
 export default CustomScroller;

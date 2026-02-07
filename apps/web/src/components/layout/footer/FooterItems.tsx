@@ -1,28 +1,28 @@
-import type { Href } from '@web/data/Navigation';
+import type { Href } from "@web/data/Navigation";
 import {
   DiscordIcon,
   InstagramIcon,
   TikTokIcon,
   TwitterIcon,
   YoutubeIcon,
-} from '@web/src/components/ui/icons/SocialIcons';
-import { Link } from '@web/src/i18n/navigation';
-import env from 'env.mjs';
-import { useTranslations } from 'next-intl';
-import type React from 'react';
+} from "@web/src/components/ui/icons/SocialIcons";
+import { Link } from "@web/src/i18n/navigation";
+import env from "env.mjs";
+import { useTranslations } from "next-intl";
+import type React from "react";
 
 type InternalFooterItem = {
-  kind: 'internal';
+  kind: "internal";
   href: Href;
   label: string;
 };
 
 type ExternalFooterItem = {
-  kind: 'external';
+  kind: "external";
   url: string;
   label: string;
   rel?: string;
-  target?: '_blank' | '_self' | '_parent' | '_top';
+  target?: "_blank" | "_self" | "_parent" | "_top";
 };
 
 type FooterItem = InternalFooterItem | ExternalFooterItem;
@@ -39,71 +39,71 @@ interface SocialMedia {
 }
 
 export default function FooterItems() {
-  const t = useTranslations('FOOTER');
+  const t = useTranslations("FOOTER");
 
   const menuItems: FooterColumn[] = [
     {
-      colLabel: t('SUPPORT'),
+      colLabel: t("SUPPORT"),
       items: [
-        { kind: 'internal', href: '/faq', label: t('ROUTES.FAQ') },
-        { kind: 'external', url: env.NEXT_PUBLIC_SITE_DISCORD, label: t('SOCIALS.DISCORD') },
+        { kind: "internal", href: "/faq", label: t("ROUTES.FAQ") },
+        { kind: "external", url: env.NEXT_PUBLIC_SITE_DISCORD, label: t("SOCIALS.DISCORD") },
       ],
     },
     {
-      colLabel: t('RESOURCES'),
+      colLabel: t("RESOURCES"),
       items: [
-        { kind: 'internal', href: '/blog', label: t('ROUTES.BLOG') },
-        { kind: 'internal', href: '/trade', label: t('ROUTES.TRADE') },
+        { kind: "internal", href: "/blog", label: t("ROUTES.BLOG") },
+        { kind: "internal", href: "/trade-mm2", label: t("ROUTES.TRADE") },
       ],
     },
   ];
 
   const socialHandles: SocialMedia[] = [
     {
-      label: t('SOCIALS.INSTAGRAM'),
+      label: t("SOCIALS.INSTAGRAM"),
       icon: (
         <InstagramIcon
-          aria-label={t('SOCIALS.INSTAGRAM')}
+          aria-label={t("SOCIALS.INSTAGRAM")}
           className="text-white group-hover:text-accent group-hover:scale-110 transition-all h-4 w-4"
         />
       ),
       link: env.NEXT_PUBLIC_SITE_INSTAGRAM,
     },
     {
-      label: t('SOCIALS.TWITTER'),
+      label: t("SOCIALS.TWITTER"),
       icon: (
         <TwitterIcon
-          aria-label={t('SOCIALS.TWITTER')}
+          aria-label={t("SOCIALS.TWITTER")}
           className="text-white group-hover:text-accent group-hover:scale-110 transition-all h-5 w-5"
         />
       ),
       link: env.NEXT_PUBLIC_SITE_X,
     },
     {
-      label: t('SOCIALS.TIKTOK'),
+      label: t("SOCIALS.TIKTOK"),
       icon: (
         <TikTokIcon
-          aria-label={t('SOCIALS.TIKTOK')}
+          aria-label={t("SOCIALS.TIKTOK")}
           className="text-white group-hover:text-accent group-hover:scale-110 transition-all h-5 w-5"
         />
       ),
       link: env.NEXT_PUBLIC_SITE_TIKTOK,
     },
     {
-      label: t('SOCIALS.YOUTUBE'),
+      label: t("SOCIALS.YOUTUBE"),
       icon: (
         <YoutubeIcon
-          aria-label={t('SOCIALS.YOUTUBE')}
+          aria-label={t("SOCIALS.YOUTUBE")}
           className="text-white group-hover:text-accent group-hover:scale-110 transition-all h-5 w-5"
         />
       ),
       link: env.NEXT_PUBLIC_SITE_YOUTUBE,
     },
     {
-      label: t('SOCIALS.DISCORD'),
+      label: t("SOCIALS.DISCORD"),
       icon: (
         <DiscordIcon
-          aria-label={t('SOCIALS.DISCORD')}
+          aria-label={t("SOCIALS.DISCORD")}
           className="text-white group-hover:text-accent group-hover:scale-110 transition-all h-5 w-5"
         />
       ),
@@ -122,7 +122,7 @@ export default function FooterItems() {
               </h3>
               <ul className="space-y-4">
                 {menu.items.map((item) => {
-                  const isInternal = item.kind === 'internal';
+                  const isInternal = item.kind === "internal";
 
                   if (isInternal) {
                     return (
@@ -133,7 +133,7 @@ export default function FooterItems() {
                           prefetch
                         >
                           <span className="absolute -left-4 opacity-0 transform -translate-x-2 group-hover:opacity-100 group-hover:translate-x-0 transition-all duration-300 text-accent">
-                            {'>'}
+                            {">"}
                           </span>
                           <span className="inline-block group-hover:translate-x-1 transition-all duration-300">
                             {item.label}
@@ -165,7 +165,7 @@ export default function FooterItems() {
       <div className="w-full lg:w-auto">
         <div className="mb-8 lg:mb-0">
           <h3 className="text-white text-lg font-semibold mb-6 relative before:absolute before:w-8 before:h-0.5 before:bg-accent before:-bottom-2 before:left-0">
-            {t('SOCIALS.TITLE')}
+            {t("SOCIALS.TITLE")}
           </h3>
           <div className="flex items-center gap-3 flex-wrap">
             {socialHandles.map((item) => (

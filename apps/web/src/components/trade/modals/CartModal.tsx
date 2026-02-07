@@ -1,19 +1,19 @@
-import { Button, cn, Modal, ModalBody, ModalContent, ModalHeader } from '@heroui/react';
-import { SwapIcon, TrashIcon } from '@phosphor-icons/react';
-import Logo3D from '@web/public/images/tradeArrows.png';
-import AnimatedNumber from '@web/src/components/ui/common/AnimatedNumber';
-import CoinIcon from '@web/src/components/ui/icons/CoinIcon';
-import { useTradeCalculations } from '@web/src/hooks/trade/useTradeCalculations';
-import { useAuthStore } from '@web/src/stores/auth';
-import { type MobileCartTab, type SelectableItem, useCartStore } from '@web/src/stores/cart';
-import { useTradeStore } from '@web/src/stores/trade';
-import { getItemCardStylings } from '@web/src/utils/itemStyles';
-import type Decimal from 'decimal.js';
-import { useTranslations } from 'next-intl';
-import Image from 'next/image';
-import { memo, useCallback, useEffect, useMemo, useState } from 'react';
-import { FaBoxOpen } from 'react-icons/fa';
-import { PiHandTapDuotone } from 'react-icons/pi';
+import { Button, cn, Modal, ModalBody, ModalContent, ModalHeader } from "@heroui/react";
+import { SwapIcon, TrashIcon } from "@phosphor-icons/react";
+import Logo3D from "@web/public/images/tradeArrows.png";
+import AnimatedNumber from "@web/src/components/ui/common/AnimatedNumber";
+import CoinIcon from "@web/src/components/ui/icons/CoinIcon";
+import { useTradeCalculations } from "@web/src/hooks/trade/useTradeCalculations";
+import { useAuthStore } from "@web/src/stores/auth";
+import { type MobileCartTab, type SelectableItem, useCartStore } from "@web/src/stores/cart";
+import { useTradeStore } from "@web/src/stores/trade";
+import { getItemCardStylings } from "@web/src/utils/itemStyles";
+import type Decimal from "decimal.js";
+import { useTranslations } from "next-intl";
+import Image from "next/image";
+import { memo, useCallback, useEffect, useMemo, useState } from "react";
+import { FaBoxOpen } from "react-icons/fa";
+import { PiHandTapDuotone } from "react-icons/pi";
 
 interface CartModalProps {
   isOpen: boolean;
@@ -62,7 +62,7 @@ const ItemGrid = memo(function ItemGrid({
         reduceSendItemQuantity(item);
       }
     },
-    [isRight, reduceSendItemQuantity, reduceReceiveItemQuantity, hasActiveTrade]
+    [isRight, reduceSendItemQuantity, reduceReceiveItemQuantity, hasActiveTrade],
   );
 
   const handleIncreaseQty = useCallback(
@@ -75,14 +75,14 @@ const ItemGrid = memo(function ItemGrid({
         increaseSendItemQuantity(item);
       }
     },
-    [isRight, increaseSendItemQuantity, increaseReceiveItemQuantity, hasActiveTrade]
+    [isRight, increaseSendItemQuantity, increaseReceiveItemQuantity, hasActiveTrade],
   );
 
   // The main container that holds all items
   return (
     <div className="h-full w-full overflow-y-auto p-2">
       {items.map((item) => {
-        const { typeColor } = getItemCardStylings(item.chroma ? 'CHROMA' : item.rarity);
+        const { typeColor } = getItemCardStylings(item.chroma ? "CHROMA" : item.rarity);
 
         return (
           <div
@@ -93,7 +93,7 @@ const ItemGrid = memo(function ItemGrid({
             <div className="w-10 h-10 bg-[#0C0E15] rounded-md overflow-hidden flex items-center justify-center">
               {item.image ? (
                 <Image
-                  alt={item.displayName || 'Item'}
+                  alt={item.displayName || "Item"}
                   className="w-full h-full object-cover"
                   height={64}
                   src={item.image}
@@ -101,7 +101,7 @@ const ItemGrid = memo(function ItemGrid({
                 />
               ) : (
                 <div className="w-full h-full bg-linear-to-br from-[#1A1D26] to-[#323951] flex items-center justify-center text-[#EA384D]">
-                  {item.displayName?.charAt(0) || '?'}
+                  {item.displayName?.charAt(0) || "?"}
                 </div>
               )}
             </div>
@@ -109,12 +109,12 @@ const ItemGrid = memo(function ItemGrid({
             {/* Item Details */}
             <div className="ml-2 flex-1 min-w-0">
               <p className="font-medium text-white truncate text-sm">
-                {item.displayName || 'Unnamed Item'}
+                {item.displayName || "Unnamed Item"}
               </p>
               <div className="flex items-center text-xs text-gray-400">
                 {item.rarity && (
                   <span className={`mr-2 font-medium ${typeColor} text-[10px]`}>
-                    {item.chroma ? 'CHROMA' : item.rarity}
+                    {item.chroma ? "CHROMA" : item.rarity}
                   </span>
                 )}
                 {item.selectedQuantity && item.selectedQuantity > 1 && (
@@ -125,7 +125,7 @@ const ItemGrid = memo(function ItemGrid({
 
             {/* Item Price */}
             <div className="text-right ml-2">
-              <p className={`font-bold text-xs ${isRight ? 'text-[#EA384D]' : 'text-emerald-500'}`}>
+              <p className={`font-bold text-xs ${isRight ? "text-[#EA384D]" : "text-emerald-500"}`}>
                 {!isRight && item.currentPrices?.buyPrice && (
                   <span className="flex items-center gap-1">
                     <CoinIcon />
@@ -145,7 +145,7 @@ const ItemGrid = memo(function ItemGrid({
             <div className="flex items-center gap-1 ml-2">
               <button
                 className={`p-1 rounded-full bg-[#0C0E15] text-gray-400 hover:text-white hover:bg-[#323951] ${
-                  hasActiveTrade ? 'opacity-50 cursor-not-allowed' : ''
+                  hasActiveTrade ? "opacity-50 cursor-not-allowed" : ""
                 }`}
                 type="button"
                 disabled={hasActiveTrade}
@@ -168,7 +168,7 @@ const ItemGrid = memo(function ItemGrid({
 
               <button
                 className={`p-1 rounded-full bg-[#0C0E15] text-gray-400 hover:text-white hover:bg-[#323951] ${
-                  hasActiveTrade ? 'opacity-50 cursor-not-allowed' : ''
+                  hasActiveTrade ? "opacity-50 cursor-not-allowed" : ""
                 }`}
                 type="button"
                 disabled={hasActiveTrade}
@@ -196,7 +196,7 @@ const ItemGrid = memo(function ItemGrid({
 
               <button
                 className={`p-1 rounded-full bg-[#0C0E15] text-red-400 hover:text-red-500 hover:bg-[#323951] ${
-                  hasActiveTrade ? 'opacity-50 cursor-not-allowed' : ''
+                  hasActiveTrade ? "opacity-50 cursor-not-allowed" : ""
                 }`}
                 type="button"
                 disabled={hasActiveTrade}
@@ -270,29 +270,29 @@ const TooltipContent = ({
   const t = useTranslations();
   const isTradeEligible = amountNeeded.isZero();
   const netValueColor = netTradeValue.isPositive()
-    ? 'text-green-400'
+    ? "text-green-400"
     : netTradeValue.isNegative()
-      ? 'text-red-400'
-      : 'text-gray-400';
+      ? "text-red-400"
+      : "text-gray-400";
 
   const labelText = useMemo(() => {
     return isTradeEligible
-      ? t('PAGES.TRADE.TRADE_CALCULATIONS.BALANCE_AFTER')
-      : t('PAGES.TRADE.TRADE_CALCULATIONS.DEPOSIT_NEEDED');
+      ? t("PAGES.TRADE.TRADE_CALCULATIONS.BALANCE_AFTER")
+      : t("PAGES.TRADE.TRADE_CALCULATIONS.DEPOSIT_NEEDED");
   }, [isTradeEligible, t]);
 
   return (
     <div className="flex flex-col gap-1.5 p-2 text-xs text-white rounded shadow-lg w-full max-w-xs">
       {/* Items Values */}
       <div className="flex justify-between items-center gap-2">
-        <span>{t('PAGES.TRADE.COMMON.YOUR_OFFER')}:</span>
+        <span>{t("PAGES.TRADE.COMMON.YOUR_OFFER")}:</span>
         <span className="font-semibold flex items-center gap-1">
           <CoinIcon />
           {giveItemsValue.toFixed(2)}
         </span>
       </div>
       <div className="flex justify-between items-center gap-2">
-        <span>{t('PAGES.TRADE.COMMON.YOU_RECEIVE')}:</span>
+        <span>{t("PAGES.TRADE.COMMON.YOU_RECEIVE")}:</span>
         <span className="font-semibold flex items-center gap-1">
           <CoinIcon />
           {receiveItemsValue.toFixed(2)}
@@ -302,7 +302,7 @@ const TooltipContent = ({
       {/* Net Trade Value */}
       <div className={`flex justify-between items-center gap-2 ${netValueColor}`}>
         <span>
-          {t('PAGES.TRADE.COMMON.NET_ITEMS_VALUE', {
+          {t("PAGES.TRADE.COMMON.NET_ITEMS_VALUE", {
             abbreviated: String(false),
           })}
           :
@@ -310,7 +310,7 @@ const TooltipContent = ({
         <span className="font-semibold flex items-center gap-1">
           <CoinIcon />
           {/* Show + sign for positive values */}
-          {netTradeValue.isPositive() ? '+' : ''}
+          {netTradeValue.isPositive() ? "+" : ""}
           {netTradeValue.toFixed(2)}
         </span>
       </div>
@@ -337,7 +337,7 @@ const TooltipContent = ({
         </div>
       ) : (
         <div className="flex justify-between items-center gap-2 text-red-400">
-          <span>{t('PAGES.TRADE.TRADE_CALCULATIONS.DEPOSIT_NEEDED')}:</span>
+          <span>{t("PAGES.TRADE.TRADE_CALCULATIONS.DEPOSIT_NEEDED")}:</span>
           <span className="font-semibold flex items-center gap-1">
             <CoinIcon />
             {amountNeeded.toFixed(2)}
@@ -351,7 +351,7 @@ const TooltipContent = ({
           size="sm"
           onPress={onClose}
         >
-          {t('COMMON.CLOSE')}
+          {t("COMMON.CLOSE")}
         </Button>
       )}
     </div>
@@ -397,8 +397,8 @@ const CartModal = function CartModal({
 
   const labelText = useMemo(() => {
     return isTradeEligible
-      ? t('PAGES.TRADE.TRADE_CALCULATIONS.AFTER_TRADE')
-      : t('PAGES.TRADE.TRADE_CALCULATIONS.DEPOSIT_NEEDED');
+      ? t("PAGES.TRADE.TRADE_CALCULATIONS.AFTER_TRADE")
+      : t("PAGES.TRADE.TRADE_CALCULATIONS.DEPOSIT_NEEDED");
   }, [isTradeEligible, t]);
 
   const [selectedTab, setSelectedTab] = useState<MobileCartTab>(mobileCartTab);
@@ -413,40 +413,40 @@ const CartModal = function CartModal({
     () => (
       <TabValue
         count={selectedSendItems.length}
-        title={t('PAGES.TRADE.COMMON.YOUR_OFFER')}
+        title={t("PAGES.TRADE.COMMON.YOUR_OFFER")}
         value={giveItemsValue}
       />
     ),
-    [giveItemsValue, selectedSendItems.length, t]
+    [giveItemsValue, selectedSendItems.length, t],
   );
 
   const youReceiveTabTitle = useMemo(
     () => (
       <TabValue
         count={selectedReceiveItems.length}
-        title={t('PAGES.TRADE.COMMON.YOU_RECEIVE')}
+        title={t("PAGES.TRADE.COMMON.YOU_RECEIVE")}
         value={receiveItemsValue}
       />
     ),
-    [receiveItemsValue, selectedReceiveItems.length, t]
+    [receiveItemsValue, selectedReceiveItems.length, t],
   );
 
   const clearSelectedItems = useCallback(() => {
     if (hasActiveTrade) return;
 
-    if (selectedTab === 'you-offer') {
+    if (selectedTab === "you-offer") {
       clearSelectedSendItems();
-    } else if (selectedTab === 'you-receive') {
+    } else if (selectedTab === "you-receive") {
       clearSelectedReceiveItems();
     }
   }, [selectedTab, clearSelectedSendItems, clearSelectedReceiveItems, hasActiveTrade]);
 
   const modalClassNames = useMemo(
     () => ({
-      closeButton: 'right-2 top-2 h-10 w-10 text-3xl',
-      base: 'bg-dark/50',
+      closeButton: "right-2 top-2 h-10 w-10 text-3xl",
+      base: "bg-dark/50",
     }),
-    []
+    [],
   );
 
   const [showDetailsModal, setShowDetailsModal] = useState(false);
@@ -459,7 +459,7 @@ const CartModal = function CartModal({
       }
       setMobileCartTab(tab);
     },
-    [selectedTab, setMobileCartTab]
+    [selectedTab, setMobileCartTab],
   );
 
   const isDisabled = useMemo(() => {
@@ -479,26 +479,26 @@ const CartModal = function CartModal({
       <ModalContent className="h-full w-full bg-dark">
         <ModalHeader>
           <div className="flex justify-between items-center">
-            <span>{t('PAGES.TRADE.COMMON.CART')}</span>
+            <span>{t("PAGES.TRADE.COMMON.CART")}</span>
             {hasItems && (
               <div className="flex items-center gap-2 ml-4">
                 <div
                   className={`text-xs px-2 py-1 rounded-full flex items-center gap-1 ${
                     netTradeValue.isPositive()
-                      ? 'bg-green-900/50 text-green-400'
+                      ? "bg-green-900/50 text-green-400"
                       : netTradeValue.isZero()
-                        ? 'bg-gray-700 text-gray-300'
-                        : 'bg-red-900/50 text-red-400'
+                        ? "bg-gray-700 text-gray-300"
+                        : "bg-red-900/50 text-red-400"
                   }`}
                 >
                   <span className="text-gray-400 mr-0.5">
-                    {t('PAGES.TRADE.COMMON.NET_ITEMS_VALUE', {
+                    {t("PAGES.TRADE.COMMON.NET_ITEMS_VALUE", {
                       abbreviated: String(true),
                     })}
                   </span>
                   <CoinIcon className="w-3 h-3" />
                   <span className="font-semibold">
-                    {netTradeValue.isPositive() ? '+' : ''}
+                    {netTradeValue.isPositive() ? "+" : ""}
                     {netTradeValue.toFixed(2)}
                   </span>
                 </div>
@@ -511,12 +511,12 @@ const CartModal = function CartModal({
             <div className="w-full min-h-7 flex bg-inputColor rounded-md mb-1">
               <button
                 className={`flex-1 h-full min-h-7 p-1 rounded relative ${
-                  selectedTab === 'you-offer' ? 'text-white' : 'text-[#636F9B]'
+                  selectedTab === "you-offer" ? "text-white" : "text-[#636F9B]"
                 }`}
                 type="button"
-                onClick={() => handleTabClick('you-offer')}
+                onClick={() => handleTabClick("you-offer")}
               >
-                {selectedTab === 'you-offer' && (
+                {selectedTab === "you-offer" && (
                   <div className="absolute inset-0 bg-btn-grad rounded z-0" />
                 )}
                 <div className="relative z-10 text-[10px] font-medium leading-tight">
@@ -525,12 +525,12 @@ const CartModal = function CartModal({
               </button>
               <button
                 className={`flex-1 h-full min-h-7 p-1 rounded relative ${
-                  selectedTab === 'you-receive' ? 'text-white' : 'text-[#636F9B]'
+                  selectedTab === "you-receive" ? "text-white" : "text-[#636F9B]"
                 }`}
                 type="button"
-                onClick={() => handleTabClick('you-receive')}
+                onClick={() => handleTabClick("you-receive")}
               >
-                {selectedTab === 'you-receive' && (
+                {selectedTab === "you-receive" && (
                   <div className="absolute inset-0 bg-btn-grad rounded z-0" />
                 )}
                 <div className="relative z-10 text-[10px] font-medium leading-tight">
@@ -540,7 +540,7 @@ const CartModal = function CartModal({
             </div>
 
             <div className="grow overflow-auto p-0">
-              <div className={`h-full ${selectedTab === 'you-offer' ? 'block' : 'hidden'}`}>
+              <div className={`h-full ${selectedTab === "you-offer" ? "block" : "hidden"}`}>
                 {selectedSendItems.length > 0 ? (
                   <ItemGrid
                     isRight={false}
@@ -548,10 +548,10 @@ const CartModal = function CartModal({
                     onItemClick={removeItemFromSelectedSendItems}
                   />
                 ) : (
-                  <EmptyState message={t('PAGES.TRADE.SEND_TRADE.MOBILE_EMPTY_STATE')} />
+                  <EmptyState message={t("PAGES.TRADE.SEND_TRADE.MOBILE_EMPTY_STATE")} />
                 )}
               </div>
-              <div className={`h-full ${selectedTab === 'you-receive' ? 'block' : 'hidden'}`}>
+              <div className={`h-full ${selectedTab === "you-receive" ? "block" : "hidden"}`}>
                 {selectedReceiveItems.length > 0 ? (
                   <ItemGrid
                     isRight={true}
@@ -559,7 +559,7 @@ const CartModal = function CartModal({
                     onItemClick={removeItemFromSelectedReceiveItems}
                   />
                 ) : (
-                  <EmptyState message={t('PAGES.TRADE.RECEIVE_TRADE.MOBILE_EMPTY_STATE')} />
+                  <EmptyState message={t("PAGES.TRADE.RECEIVE_TRADE.MOBILE_EMPTY_STATE")} />
                 )}
               </div>
             </div>
@@ -596,8 +596,8 @@ const CartModal = function CartModal({
             <Modal
               backdrop="opaque"
               classNames={{
-                base: 'bg-dark/80 rounded-lg',
-                body: 'p-4',
+                base: "bg-dark/80 rounded-lg",
+                body: "p-4",
               }}
               isOpen={showDetailsModal}
               placement="center"
@@ -623,19 +623,19 @@ const CartModal = function CartModal({
           <div className="w-full grid grid-cols-3 gap-1">
             <button
               className={`w-full py-3 bg-btn-grad saturate-0 flex justify-center items-center gap-1 text-white rounded-md ${
-                hasActiveTrade ? 'opacity-50 cursor-not-allowed' : ''
+                hasActiveTrade ? "opacity-50 cursor-not-allowed" : ""
               }`}
               type="button"
               onClick={clearSelectedItems}
             >
               <TrashIcon size={18} weight="duotone" />
-              {t('PAGES.TRADE.COMMON.CLEAR_CART')}
+              {t("PAGES.TRADE.COMMON.CLEAR_CART")}
             </button>
             <button
               className={cn(
                 `w-full py-3 bg-btn-grad flex justify-center items-center gap-1 text-white col-span-2 rounded-md`,
-                isAuthenticated ? 'bg-btn-grad' : 'bg-gray-500',
-                isDisabled && 'opacity-50 cursor-not-allowed'
+                isAuthenticated ? "bg-btn-grad" : "bg-gray-500",
+                isDisabled && "opacity-50 cursor-not-allowed",
               )}
               disabled={isDisabled}
               type="button"
@@ -645,7 +645,7 @@ const CartModal = function CartModal({
               }}
             >
               <SwapIcon size={18} weight="duotone" />
-              {t('COMMON.START_TRADE')}
+              {t("COMMON.START_TRADE")}
             </button>
           </div>
         </ModalBody>

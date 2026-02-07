@@ -1,6 +1,6 @@
-import 'next';
+import "next";
 
-declare module 'next' {
+declare module "next" {
   interface LayoutProps {
     children: React.ReactNode;
     params?: Promise<{

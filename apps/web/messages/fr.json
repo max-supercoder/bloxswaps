@@ -94,6 +94,10 @@
       }
     },
     "TRADE": {
+      "SEO": {
+        "TITLE": "Négociez des articles MM2 instantanément - Trading 24h/24, 7j/7",
+        "DESC": "Parcourez des milliers d'articles MM2 et effectuez des transactions instantanées. Le système automatisé de bot effectue les transactions en moins de 2 minutes. Transactions sécurisées, rapides et sans fraude."
+      },
       "COMMON": {
         "YOUR_OFFER": "Votre Offre",
         "YOU_RECEIVE": "Vous Recevez",
@@ -267,6 +271,65 @@
         "KEYWORDS": "MM2 trading, Murder Mystery 2, échange d'objets, BloxSwaps, MM2 items, trade bot, MM2 weapons, godly, chroma, ancient, vintage",
         "SITE_NAME": "BloxSwaps",
         "OG_IMAGE_ALT_SUFFIX": "Image principale"
+      },
+      "SEO_CONTENT": {
+        "TITLE": "Échanger des objets MM2",
+        "FAQ_ITEMS": {
+          "ITEM_1": {
+            "QUESTION": "Quel est l'objet le plus rare dans MM2 ?",
+            "PARAGRAPH_1": "L'objet le plus rare dans MM2 est la faux de Nik, un couteau Ancient réservé au créateur du jeu, Nikilis, et à une poignée d'utilisateurs de confiance. Il n'a jamais été possible de l'obtenir dans des caisses, lors d'événements ou en le fabriquant.",
+            "PARAGRAPH_2": "Comme il n'existe que quelques exemplaires, il n'apparaît sur les sites de trading comme BloxSwaps que lorsqu'un propriétaire décide de le vendre, sa disponibilité est donc imprévisible."
+          },
+          "ITEM_2": {
+            "QUESTION": "Que sont les raretés des objets MM2 ?",
+            "PARAGRAPH_1": "Les objets MM2 sont classés en huit niveaux de rareté qui déterminent leur difficulté à trouver et leur valeur marchande.",
+            "LIST_ITEMS": {
+              "1": "Commun",
+              "2": "Peu courant",
+              "3": "Rare",
+              "4": "Légendaire",
+              "5": "Godly",
+              "6": "Ancient",
+              "7": "Vintage",
+              "8": "Unique"
+            },
+            "PARAGRAPH_2": "Les objets communs sont nombreux et de faible valeur. Les objets Godly et Ancient sont les objets rares standard, tandis que les objets uniques correspondent à des cadeaux ponctuels offerts par les développeurs."
+          },
+          "ITEM_3": {
+            "QUESTION": "Comment trader sur MM2 ?",
+            "PARAGRAPH_1": "Vous devez atteindre le niveau 10 avant que le bouton de trading ne se débloque. Une fois que vous pouvez trader, suivez ces étapes :",
+            "STEP_ITEMS": {
+              "1": "Lancez Roblox et rejoignez n'importe quel serveur MM2.",
+              "2": "Ouvrez la liste des joueurs (en haut à droite) et cliquez sur l'utilisateur avec lequel vous souhaitez échanger.",
+              "3": "Sélectionnez « Trade » et attendez qu'ils acceptent.",
+              "4": "Ajoutez jusqu'à quatre éléments à la fenêtre et examinez leur offre.",
+              "5": "Cliquez sur « Accepter » après le compte à rebours si la transaction vous semble équitable."
+            },
+            "PARAGRAPH_2": "MM2 limite les transactions à quatre éléments, donc les échanges plus importants nécessitent plusieurs fenêtres de transaction ou un service automatisé comme BloxSwaps."
+          },
+          "ITEM_4": {
+            "QUESTION": "Quelles sont les arnaques les plus courantes à surveiller dans Murder Mystery 2 ?",
+            "PARAGRAPH_1": "Restez vigilant face aux escroqueries qui exploitent les transactions précipitées ou les fausses informations.",
+            "LIST_ITEMS": {
+              "1": "Fausses listes de valeurs (sharking) qui vous convainquent que votre article vaut moins que sa valeur réelle.",
+              "2": "Changement de produit à la dernière seconde, juste avant la fin du délai d'acceptation.",
+              "3": "Liens de phishing ou logiciels de « duplication » qui volent votre cookie Roblox."
+            },
+            "PARAGRAPH_2": "Utilisez des plateformes fiables et vérifiez chaque offre afin d'éviter ces pièges."
+          },
+          "ITEM_5": {
+            "QUESTION": "Comment obtenir des Godlys dans Murder Mystery 2 (MM2) ?",
+            "PARAGRAPH_1": "Les objets Godly sont rares, c'est pourquoi la plupart des joueurs combinent plusieurs méthodes pour les obtenir :",
+            "LIST_ITEMS": {
+              "1": "Déballage de caisses d'armes spécifiques, bien que les chances soient inférieures à 1 %.",
+              "2": "Création de recettes qui utilisent des matériaux récupérables.",
+              "3": "Événements saisonniers ou à durée limitée qui permettent d'obtenir des Godlys exclusifs.",
+              "4": "Joueur négociant pour cibler un article spécifique que vous souhaitez.",
+              "5": "Négociez via BloxSwaps pour transformer instantanément les objets indésirables en objets divins."
+            },
+            "PARAGRAPH_2": "Combinez ces approches pour développer efficacement votre collection."
+          }
+        }
       }
     },
     "FAQ": {
@@ -479,6 +542,116 @@
         "COL_MARKET": "Valeur du marché",
         "EMPTY": "Aucun élément à afficher.",
         "CHROMA": "CHROMA"
+      }
+    },
+    "HOME_PAGE": {
+      "HERO_SECTION": {
+        "HEADING": "<accent>SÛR & INSTANTANÉ</accent> TRADE D'ITEMS MM2 !",
+        "SUBTITLE": "Obtiens les items MM2 que tu veux avec <accent>sans arnaques, rapide et simple.</accent>",
+        "DESCRIPTION": "Rejoins des milliers de traders sur le site MM2 le plus avancé. Trade instantanément avec notre système de bots 24h/24, accède à des armes rares et finalise des trades sécurisés en moins de 2 minutes.",
+        "CTA_BUTTON": "Démarrer trade",
+        "STATS": {
+          "TRADES_COMPLETED": "Trades réalisés",
+          "REGISTERED_USERS": "Joueurs inscrits",
+          "MM2_ITEMS_AVAILABLE": "Items MM2 en stock",
+          "LIVE_SUPPORT": "Support live"
+        }
+      },
+      "CREATORS_SECTION": {
+        "HEADING": "LA CONFIANCE DE VOS <accent>CRÉATEURS PRÉFÉRÉS</accent>"
+      },
+      "MOST_TRADED_SECTION": {
+        "HEADING": "NOS ARTICLES <accent>MM2 LES PLUS ÉCHANGÉS</accent>"
+      },
+      "HOW_IT_WORKS_SECTION": {
+        "HEADING": "COMMENCEZ À NÉGOCIER EN <accent>3 ÉTAPES SIMPLES !</accent>",
+        "VIDEO_PROGRESS_ARIA": "Progrès vidéo",
+        "STEPS": {
+          "STEP_1": {
+            "HEADING": "Connectez votre compte",
+            "DESCRIPTION": "Connectez-vous avec votre nom d'utilisateur Roblox pour commencer. C'est 100 % sécurisé (nous ne vous demandons jamais votre mot de passe !) et votre inventaire est analysé instantanément."
+          },
+          "STEP_2": {
+            "HEADING": "Choisir ton trade",
+            "DESCRIPTION": "Sélectionnez les articles anciens à échanger, puis choisissez les nouveaux items de vos rêves à recevoir dans notre boutique géante."
+          },
+          "STEP_3": {
+            "HEADING": "Échange instantané",
+            "DESCRIPTION": "Cliquez sur « Confirmer » et ajoutez notre bot comme ami sur Roblox ou rejoignez directement le serveur de jeu, et le bot vous échangera instantanément vos nouveaux objets !"
+          }
+        },
+        "CARDS": {
+          "CARD_1": {
+            "TITLE": "FINIS LES ARNAQUEURS",
+            "DESCRIPTION": "Négocier avec des inconnus peut être effrayant. Nos robots de trading sont programmés pour être équitables à chaque fois. Vous n'avez jamais à vous soucier d'être victime d'une arnaque ici."
+          },
+          "CARD_2": {
+            "TITLE": "ÉNORME STOCK",
+            "DESCRIPTION": "Nous avons actuellement des milliers d'articles et des millions de valeurs en stock ! Dites-nous ce que vous cherchez et nous aurons probablement exactement ce qu'il vous faut."
+          },
+          "CARD_3": {
+            "TITLE": "ULTRA RAPIDE",
+            "DESCRIPTION": "Ne perdez pas de temps à chercher des partenaires d'échange. Notre système fonctionne automatiquement 24h/24, 7j/7. Vous obtenez vos nouveaux objets dès que vous cliquez."
+          }
+        }
+      },
+      "CTA_SECTION": {
+        "HEADING_LINE_1": "COMMENCE UPGRADE",
+        "HEADING_LINE_2": "VOTRE INVENTAIRE",
+        "DESCRIPTION": "Ne perdez plus votre temps dans les salles d'attente. Utilisez notre bot pour obtenir instantanément les articles de vos rêves !",
+        "CTA_BUTTON": "Démarrer trade",
+        "IMAGES": {
+          "GINGERSCOPE_BEHIND_CHARACTER_ALT": "Gingerscope derrière le personnage",
+          "CHARACTER_ALT": "Caractère CTA",
+          "GINGERSCOPE_BACKGROUND_ALT": "Gingerscope en arrière-plan"
+        }
+      },
+      "EXPANDED_FAQS_SEO_SECTION": {
+        "WHAT_IS_BLOXSWAPS": {
+          "TITLE": "Qu'est-ce que BloxSwaps ?",
+          "PARAGRAPH_1": "BloxSwaps est le premier site de trading MM2 entièrement automatisé. La plateforme vous offre un accès instantané à des milliers de couteaux, pistolets et autres armes MM2 vérifiés, via un bot automatique disponible 24h/24 et 7j/7.",
+          "PARAGRAPH_2": "BloxSwaps sert chaque jour des milliers de joueurs MM2 qui veulent réaliser des transactions rapides et sécurisées sans tomber sur des escrocs ni perdre des heures à chercher et à négocier avec des traders individuels. La plateforme affiche des prix transparents, basés sur les valeurs réelles du marché, afin que vous sachiez exactement ce que vous échangez, sans offres trop basses ni transactions déloyales."
+        },
+        "HOW_CAN_I_USE_BLOXSWAPS": {
+          "TITLE": "Comment utiliser BloxSwaps ?",
+          "INTRO": "Utiliser BloxSwaps est très simple. La plateforme gère tout l'aspect technique pendant que vous choisissez les objets souhaités. Voici comment faire :",
+          "STEPS": {
+            "1": "Rends-toi sur la <tradePageLink>page de trade BloxSwaps</tradePageLink>.",
+            "2": "Cliquez sur « Commencer à trader ».",
+            "3": "Entrez votre nom d'utilisateur Roblox et cliquez sur « Continuer ».",
+            "4": "Si le nom d'utilisateur est correct, sélectionnez « Oui, c'est moi ». Sinon, réessayez avec le nom d'utilisateur correct.",
+            "5": "Vérifiez votre compte en copiant les mots-clés affichés dans la section « À propos » de votre compte Roblox.",
+            "6": "Cliquez \"Vérifier\".",
+            "7": "Sélectionnez les articles dont vous avez besoin dans notre collection (Vous recevez) et ceux que vous souhaitez échanger (Votre offre), puis cliquez sur « Commencer l'échange ».",
+            "8": "Rejoignez le lobby du bot pour finaliser la transaction."
+          },
+          "OUTRO": "Assurez-vous que l'échange est équitable. Si vous payez trop cher, le reste sera converti en pièces du site web que vous pourrez utiliser lors de vos futurs échanges. La plupart des échanges sont effectués en moins de deux minutes, de la vérification à la réception de vos articles, ce qui vous évite de passer des heures à rechercher des traders et à négocier des offres sur d'autres plateformes."
+        },
+        "HOW_CAN_I_USE_MY_BLOXSWAPS_COINS": {
+          "TITLE": "Comment utiliser mes BloxSwaps Coins ?",
+          "PARAGRAPH_1": "Lors d'une transaction, il arrive parfois que l'échange ne soit pas équilibré. La valeur des articles que vous donnez peut ne pas correspondre à la valeur des articles que vous recevez. BloxSwaps gère automatiquement cette situation en convertissant la différence en pièces que vous pouvez utiliser dans vos futures transactions.",
+          "INTRO": "L'utilisation de vos pièces est simple :",
+          "STEPS": {
+            "1": "Sélectionnez les articles que vous souhaitez dans notre inventaire.",
+            "2": "Vérifiez si la « valeur nette des articles » est positive ou égale à zéro.",
+            "3": "Cliquez \"Start Trade\".",
+            "4": "Rejoignez le lobby du bot pour finaliser la transaction."
+          },
+          "OUTRO": "Une fois la transaction terminée, les pièces seront déduites de votre solde. Tout solde restant sera conservé sur votre compte et pourra être utilisé lors de futures transactions. Ce système vous garantit de ne jamais perdre de valeur lorsque vous échangez des articles de prix différents, vous offrant ainsi la flexibilité d'obtenir exactement les articles que vous souhaitez sans avoir à vous soucier de faire correspondre parfaitement les valeurs à chaque fois."
+        },
+        "IS_BLOXSWAPS_SAFE": {
+          "TITLE": "BloxSwaps est-il sûr à utiliser ?",
+          "PARAGRAPH_1": "BloxSwaps fonctionne en totale conformité avec les conditions d'utilisation de Roblox. Le trading traditionnel entre joueurs vous expose à des escrocs, à des objets dupliqués et à des transactions déloyales. BloxSwaps élimine complètement ces risques grâce à l'automatisation et à la vérification. Le bot traite toutes les transactions instantanément avec des prix transparents basés sur les valeurs réelles du marché, ce qui vous permet de savoir exactement ce que vous obtenez avant de confirmer une transaction."
+        },
+        "TRADE_HELP": {
+          "TITLE": "J'ai besoin d'aide pour ma transaction. Que dois-je faire ?",
+          "PARAGRAPH_1": "Si vous avez besoin d'aide, contactez-nous sur Discord. Rejoignez notre serveur et envoyez-nous un message décrivant votre problème. Nous vous répondrons rapidement."
+        },
+        "VALUE_LIST": {
+          "TITLE": "Bloxswaps - Top liste MM2 !",
+          "PARAGRAPH_1": "Il est essentiel de bien comprendre la valeur des objets MM2 pour réaliser de bonnes transactions. Chez BloxSwaps, nous fournissons les valeurs MM2 actualisées en fonction des listes de valeurs les plus fiables et de l'offre et de la demande. Ces listes sont régulièrement mises à jour afin de refléter le marché actuel dans Murder Mystery 2. Vous saurez ainsi toujours si vous réalisez une transaction équitable.",
+          "PARAGRAPH_2": "Des couteaux Godly aux armes à feu rares, nous vous aidons à comprendre la valeur de chaque objet afin que vous puissiez échanger en toute confiance !"
+        }
       }
     }
   },
