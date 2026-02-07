@@ -545,6 +545,10 @@
       }
     },
     "HOME_PAGE": {
+      "SEO": {
+        "TITLE": "BloxSwaps – Website für sofortigen MM2-Handel",
+        "DESC": "Handeln Sie MM2-Artikel sofort mit BloxSwaps. Automatisiertes 24/7-Bot-System, Tausende von Artikeln und Transaktionen, die in weniger als 2 Minuten abgeschlossen sind. Sicher und zuverlässig."
+      },
       "HERO_SECTION": {
         "HEADING": "<accent>SICHER & SOFORT</accent> MM2-ITEM-HANDEL!",
         "SUBTITLE": "Hol dir die MM2-Items, die du willst, mit <accent>ohne Betrug, schnell und einfach.</accent>",

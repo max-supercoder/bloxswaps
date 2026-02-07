@@ -545,6 +545,10 @@
       }
     },
     "HOME_PAGE": {
+      "SEO": {
+        "TITLE": "BloxSwaps - Sitio web de trading instantáneo MM2",
+        "DESC": "Intercambia artículos MM2 al instante con BloxSwaps. Sistema automatizado 24/7, miles de artículos y transacciones completadas en menos de 2 minutos. Seguro y protegido."
+      },
       "HERO_SECTION": {
         "HEADING": "<accent>SEGURO E INSTANTÁNEO</accent> ¡TRADE DE ITEMS MM2!",
         "SUBTITLE": "Consigue los items MM2 que quieres con <accent>sin estafas, rápido y fácil.</accent>",
