@@ -8,7 +8,7 @@ export default function TradePageLoader() {
   return (
     <motion.div
       animate={{ opacity: 1, scale: 1 }}
-      className="relative h-[calc(100dvh-4rem)] w-full overflow-hidden bg-[#06080DCC] bg-cover"
+      className="relative h-dvh w-full overflow-hidden bg-[#06080DCC] bg-cover"
       exit={{ opacity: 0, scale: 0.5 }}
       initial={{ opacity: 0, scale: 1.01 }}
       transition={{ duration: 0.28, ease: "easeOut" }}
