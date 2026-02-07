@@ -267,6 +267,9 @@
         "KEYWORDS": "MM2 trading, Murder Mystery 2, troca de itens, BloxSwaps, itens MM2, bot de troca, armas MM2, godly, chroma, ancient, vintage",
         "SITE_NAME": "BloxSwaps",
         "OG_IMAGE_ALT_SUFFIX": "Imagem principal"
+      },
+      "SEO_CONTENT": {
+        "FAQ_TITLE": "Perguntas frequentes"
       }
     },
     "FAQ": {
@@ -479,6 +482,113 @@
         "COL_MARKET": "Valor de mercado",
         "EMPTY": "Não há itens a exibir.",
         "CHROMA": "CHROMA"
+      }
+    },
+    "HOME_PAGE": {
+      "MOST_TRADED_SECTION": {
+        "HEADING": "OS NOSSOS ITENS <accent>MM2 MAIS NEGOCIADOS</accent>"
+      },
+      "HOW_IT_WORKS_SECTION": {
+        "HEADING": "COMECE A NEGOCIAR EM <accent>3 PASSOS FÁCEIS!</accent>",
+        "VIDEO_PROGRESS_ARIA": "Progresso do vídeo",
+        "STEPS": {
+          "STEP_1": {
+            "HEADING": "Ligue a sua conta",
+            "DESCRIPTION": "Inicie sessão com o seu nome de utilizador Roblox para começar. É 100% seguro (nunca pedimos a sua palavra-passe!) e analisa o seu inventário instantaneamente."
+          },
+          "STEP_2": {
+            "HEADING": "Escolha seu trade",
+            "DESCRIPTION": "Selecione os itens antigos que deseja trocar e, em seguida, escolha os novos itens dos seus sonhos que deseja receber da nossa enorme loja."
+          },
+          "STEP_3": {
+            "HEADING": "Troca instantânea",
+            "DESCRIPTION": "Clique em confirmar e adicione o nosso bot como amigo no Roblox ou entre diretamente no servidor do jogo e o bot irá trocar os seus novos itens instantaneamente!"
+          }
+        },
+        "CARDS": {
+          "CARD_1": {
+            "TITLE": "NÃO MAIS\nGOLPISTAS",
+            "DESCRIPTION": "Negociar com estranhos pode ser assustador. Os nossos bots de negociação são programados para serem justos em todas as ocasiões. Aqui, nunca terá de se preocupar em ser enganado."
+          },
+          "CARD_2": {
+            "TITLE": "ENORME\nINVENTÁRIO",
+            "DESCRIPTION": "Temos milhares de itens e milhões em valor em stock neste momento! Diga o que deseja e provavelmente teremos exatamente o que procura."
+          },
+          "CARD_3": {
+            "TITLE": "SUPER\nRÁPIDO",
+            "DESCRIPTION": "Não perca tempo à procura de pessoas com quem negociar. O nosso sistema funciona automaticamente 24 horas por dia, 7 dias por semana. Receberá os seus novos itens assim que clicar no botão."
+          }
+        }
+      },
+      "CTA_SECTION": {
+        "HEADING_LINE_1": "COMECE A ATUALIZAR",
+        "HEADING_LINE_2": "O SEU INVENTÁRIO",
+        "DESCRIPTION": "Pare de perder tempo à espera em salas de espera. Use o nosso bot para obter os itens dos seus sonhos instantaneamente agora mesmo!",
+        "CTA_BUTTON": "Comece a negociar",
+        "IMAGES": {
+          "GINGERSCOPE_BEHIND_CHARACTER_ALT": "Gingerscope por trás do personagem",
+          "CHARACTER_ALT": "Caractere CTA",
+          "GINGERSCOPE_BACKGROUND_ALT": "Gingerscope no plano de fundo"
+        }
+      },
+      "EXPANDED_FAQS_SEO_SECTION": {
+        "WHAT_IS_BLOXSWAPS": {
+          "TITLE": "O que é o BloxSwaps?",
+          "PARAGRAPH_1": "A BloxSwaps é o primeiro site de negociação MM2 totalmente automatizado. A plataforma oferece acesso instantâneo a milhares de facas, armas e outras armas MM2 verificadas através de um sistema de bot automatizado 24 horas por dia, 7 dias por semana.",
+          "PARAGRAPH_2": "A BloxSwaps atende diariamente milhares de jogadores MM2 que desejam negociações rápidas e seguras, sem ter que lidar com golpistas ou perder horas procurando e negociando com traders individuais. A plataforma oferece preços transparentes com base nos valores reais de mercado, para que você saiba exatamente o que está a negociar, sem ofertas baixas ou negócios injustos."
+        },
+        "HOW_CAN_I_USE_BLOXSWAPS": {
+          "TITLE": "Como posso usar o BloxSwaps?",
+          "INTRO": "Usar o BloxSwaps é muito simples. A plataforma trata de todo o trabalho técnico enquanto você se concentra em selecionar os itens que deseja. Veja como você pode usá-la:",
+          "STEPS": {
+            "1": "Vá para a <tradePageLink>página de trade da BloxSwaps</tradePageLink>.",
+            "2": "Clique em «Começar a negociar».",
+            "3": "Introduza o seu nome de utilizador Roblox e clique em «Continuar».",
+            "4": "Se for o nome de utilizador correto, selecione «Sim, sou eu». Caso contrário, tente novamente com o nome de utilizador correto.",
+            "5": "Verifique a sua conta copiando as palavras-chave exibidas na secção «Sobre» da sua conta Roblox.",
+            "6": "Clique em \"Verificar\".",
+            "7": "Selecione os itens que precisa da nossa coleção (O que recebe) e os itens que vai negociar (A sua oferta) e, em seguida, clique em «Iniciar negociação».",
+            "8": "Entre no lobby do bot para finalizar a negociação."
+          },
+          "OUTRO": "Certifique-se de que a transação seja equilibrada. Se estiver a pagar a mais, o restante será convertido em moedas do site que poderá usar em suas transações futuras. A maioria das transações é concluída em menos de dois minutos, desde a verificação até o recebimento dos itens, eliminando as horas gastas procurando negociadores e negociando acordos em outras plataformas."
+        },
+        "HOW_CAN_I_USE_MY_BLOXSWAPS_COINS": {
+          "TITLE": "Como posso usar as minhas moedas BloxSwaps?",
+          "PARAGRAPH_1": "Ao negociar, por vezes a transação pode não ser equilibrada. O valor dos itens que está a dar pode não corresponder ao valor dos itens que está a receber. A BloxSwaps lida com isso automaticamente, convertendo a diferença em moedas que pode usar em qualquer uma das suas transações futuras.",
+          "INTRO": "Usar as suas moedas é simples:",
+          "STEPS": {
+            "1": "Selecione os itens que deseja do nosso inventário.",
+            "2": "Verifique se o «Valor líquido dos itens» é positivo ou igual a zero.",
+            "3": "Clique em \"Start Trade\".",
+            "4": "Entre no lobby do bot para finalizar a negociação."
+          },
+          "OUTRO": "Assim que a transação for concluída, as moedas serão deduzidas do seu saldo. Quaisquer sobras permanecerão na sua conta e poderão ser utilizadas em transações futuras. Este sistema garante que nunca perderá valor ao negociar itens com preços diferentes, dando-lhe a flexibilidade de obter exatamente os itens que deseja sem se preocupar em combinar valores perfeitamente todas as vezes."
+        },
+        "IS_BLOXSWAPS_SAFE": {
+          "TITLE": "A BloxSwaps é segura de usar?",
+          "PARAGRAPH_1": "A BloxSwaps opera em total conformidade com os Termos de Serviço da Roblox. As negociações tradicionais entre jogadores expõem-no a golpistas, itens duplicados e negócios injustos. A BloxSwaps elimina esses riscos por completo através da automação e verificação. O bot processa todas as negociações instantaneamente com preços transparentes baseados em valores reais de mercado, para que saiba exatamente o que está a adquirir antes de confirmar qualquer transação."
+        },
+        "TRADE_HELP": {
+          "TITLE": "Preciso de ajuda com a minha transação. O que devo fazer?",
+          "PARAGRAPH_1": "Sempre que precisar de ajuda, pode entrar em contacto connosco através do Discord. Junte-se ao nosso servidor e envie uma mensagem explicando o problema que está a enfrentar, e entraremos em contacto consigo o mais rápido possível."
+        },
+        "VALUE_LIST": {
+          "TITLE": "Bloxswaps - A melhor lista de valores MM2!",
+          "PARAGRAPH_1": "Compreender os valores dos itens MM2 é fundamental para fazer boas negociações. Na BloxSwaps, fornecemos valores MM2 atualizados com base nas listas de valores mais fiáveis e na oferta e procura. Estas listas são atualizadas regularmente para refletir o mercado de negociação atual no Murder Mystery 2, para que saiba sempre se está a fazer uma negociação justa.",
+          "PARAGRAPH_2": "De facas divinas a armas raras, ajudamos você a entender o valor de cada item para que possa negociar com confiança!"
+        }
+      },
+      "HERO_SECTION": {
+        "HEADING": "<accent>SEGURO E INSTANTÂNEO</accent> TRADE DE ITENS MM2!",
+        "SUBTITLE": "Recebe os itens MM2 que queres com <accent>sem fraudes, rápido e fácil.</accent>",
+        "DESCRIPTION": "Junta-te a milhares de traders no site MM2 mais avançado. Faz trade instantâneo com o nosso sistema de bots 24/7, acede a armas raras e conclui trocas seguras em menos de 2 minutos.",
+        "CTA_BUTTON": "Começar trade",
+        "STATS": {
+          "TRADES_COMPLETED": "Trades concluídos",
+          "REGISTERED_USERS": "Contas registadas",
+          "MM2_ITEMS_AVAILABLE": "Itens MM2 disponíveis",
+          "LIVE_SUPPORT": "Suporte ao vivo"
+        }
       }
     }
   },
