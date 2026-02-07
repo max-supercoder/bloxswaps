@@ -485,6 +485,21 @@
       }
     },
     "HOME_PAGE": {
+      "HERO_SECTION": {
+        "HEADING": "<accent>SEGURO E INSTANTÂNEO</accent> TRADE DE ITENS MM2!",
+        "SUBTITLE": "Recebe os itens MM2 que queres com <accent>sem fraudes, rápido e fácil.</accent>",
+        "DESCRIPTION": "Junta-te a milhares de traders no site MM2 mais avançado. Faz trade instantâneo com o nosso sistema de bots 24/7, acede a armas raras e conclui trocas seguras em menos de 2 minutos.",
+        "CTA_BUTTON": "Começar trade",
+        "STATS": {
+          "TRADES_COMPLETED": "Trades concluídos",
+          "REGISTERED_USERS": "Contas registadas",
+          "MM2_ITEMS_AVAILABLE": "Itens MM2 disponíveis",
+          "LIVE_SUPPORT": "Suporte ao vivo"
+        }
+      },
+      "CREATORS_SECTION": {
+        "HEADING": "CONFIADO PELOS SEUS <accent>CRIADORES FAVORITOS[[[P1]]"
+      },
       "MOST_TRADED_SECTION": {
         "HEADING": "OS NOSSOS ITENS <accent>MM2 MAIS NEGOCIADOS</accent>"
       },
@@ -576,18 +591,6 @@
           "TITLE": "Bloxswaps - A melhor lista de valores MM2!",
           "PARAGRAPH_1": "Compreender os valores dos itens MM2 é fundamental para fazer boas negociações. Na BloxSwaps, fornecemos valores MM2 atualizados com base nas listas de valores mais fiáveis e na oferta e procura. Estas listas são atualizadas regularmente para refletir o mercado de negociação atual no Murder Mystery 2, para que saiba sempre se está a fazer uma negociação justa.",
           "PARAGRAPH_2": "De facas divinas a armas raras, ajudamos você a entender o valor de cada item para que possa negociar com confiança!"
-        }
-      },
-      "HERO_SECTION": {
-        "HEADING": "<accent>SEGURO E INSTANTÂNEO</accent> TRADE DE ITENS MM2!",
-        "SUBTITLE": "Recebe os itens MM2 que queres com <accent>sem fraudes, rápido e fácil.</accent>",
-        "DESCRIPTION": "Junta-te a milhares de traders no site MM2 mais avançado. Faz trade instantâneo com o nosso sistema de bots 24/7, acede a armas raras e conclui trocas seguras em menos de 2 minutos.",
-        "CTA_BUTTON": "Começar trade",
-        "STATS": {
-          "TRADES_COMPLETED": "Trades concluídos",
-          "REGISTERED_USERS": "Contas registadas",
-          "MM2_ITEMS_AVAILABLE": "Itens MM2 disponíveis",
-          "LIVE_SUPPORT": "Suporte ao vivo"
         }
       }
     }

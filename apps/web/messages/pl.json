@@ -485,6 +485,21 @@
       }
     },
     "HOME_PAGE": {
+      "HERO_SECTION": {
+        "HEADING": "<accent>BEZPIECZNY I SZYBKI</accent> HANDEL ITEMAMI MM2!",
+        "SUBTITLE": "Zdobądź itemy MM2, które chcesz, <accent>bez scamu, szybko i łatwo.</accent>",
+        "DESCRIPTION": "Dołącz do tysięcy traderów na najbardziej zaawansowanej stronie MM2. Handluj od razu z naszym systemem botów 24/7, zdobywaj rzadkie bronie i kończ bezpieczne transakcje w mniej niż 2 minuty.",
+        "CTA_BUTTON": "Zacznij handel",
+        "STATS": {
+          "TRADES_COMPLETED": "Zakończone trade'y",
+          "REGISTERED_USERS": "Zarejestrowani gracze",
+          "MM2_ITEMS_AVAILABLE": "Dostępne itemy MM2",
+          "LIVE_SUPPORT": "Wsparcie live"
+        }
+      },
+      "CREATORS_SECTION": {
+        "HEADING": "ZAUFANY PRZEZ TWOICH [[[P0]] ULUBIONYCH TWÓRCÓW </accent>"
+      },
       "MOST_TRADED_SECTION": {
         "HEADING": "NASZE <accent>TOP MM2</accent> ITEMY"
       },
@@ -576,18 +591,6 @@
           "TITLE": "Bloxswaps – najlepsza lista wartości MM2!",
           "PARAGRAPH_1": "Zrozumienie wartości przedmiotów MM2 jest kluczem do zawierania dobrych transakcji. W BloxSwaps zapewniamy aktualne wartości MM2 oparte na najbardziej wiarygodnych listach wartości oraz podaży i popycie. Listy te są regularnie aktualizowane, aby odzwierciedlać aktualną sytuację na rynku handlowym w Murder Mystery 2, dzięki czemu zawsze będziesz wiedzieć, czy zawierasz uczciwą transakcję.",
           "PARAGRAPH_2": "Od boskich noży po rzadkie pistolety — pomagamy Ci zrozumieć wartość każdego przedmiotu, abyś mógł handlować z pewnością siebie!"
-        }
-      },
-      "HERO_SECTION": {
-        "HEADING": "<accent>BEZPIECZNY I SZYBKI</accent> HANDEL ITEMAMI MM2!",
-        "SUBTITLE": "Zdobądź itemy MM2, które chcesz, <accent>bez scamu, szybko i łatwo.</accent>",
-        "DESCRIPTION": "Dołącz do tysięcy traderów na najbardziej zaawansowanej stronie MM2. Handluj od razu z naszym systemem botów 24/7, zdobywaj rzadkie bronie i kończ bezpieczne transakcje w mniej niż 2 minuty.",
-        "CTA_BUTTON": "Zacznij handel",
-        "STATS": {
-          "TRADES_COMPLETED": "Zakończone trade'y",
-          "REGISTERED_USERS": "Zarejestrowani gracze",
-          "MM2_ITEMS_AVAILABLE": "Dostępne itemy MM2",
-          "LIVE_SUPPORT": "Wsparcie live"
         }
       }
     }

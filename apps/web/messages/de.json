@@ -485,6 +485,21 @@
       }
     },
     "HOME_PAGE": {
+      "HERO_SECTION": {
+        "HEADING": "<accent>SICHER & SOFORT</accent> MM2-ITEM-HANDEL!",
+        "SUBTITLE": "Hol dir die MM2-Items, die du willst, mit <accent>ohne Betrug, schnell und einfach.</accent>",
+        "DESCRIPTION": "Tritt Tausenden Tradern auf der modernsten MM2-Handelsseite bei. Handle sofort mit unserem 24/7-Bot-System, hol dir seltene Waffen und schließe sichere Trades in unter 2 Minuten ab.",
+        "CTA_BUTTON": "Trading starten",
+        "STATS": {
+          "TRADES_COMPLETED": "Trades erledigt",
+          "REGISTERED_USERS": "Registrierte User",
+          "MM2_ITEMS_AVAILABLE": "MM2-Items verfügbar",
+          "LIVE_SUPPORT": "Live-Support"
+        }
+      },
+      "CREATORS_SECTION": {
+        "HEADING": "VERTRAUEN SIE IHREN <accent>LIEBLINGS-KREATIVEN</accent>"
+      },
       "MOST_TRADED_SECTION": {
         "HEADING": "UNSERE <accent>MEISTGEHANDELTEN MM2</accent>-ARTIKEL"
       },
@@ -576,18 +591,6 @@
           "TITLE": "Bloxswaps – Die beste MM2-Werteliste!",
           "PARAGRAPH_1": "Das Verständnis der MM2-Werte ist der Schlüssel zu guten Trades. Bei BloxSwaps bieten wir aktuelle MM2-Werte, die auf den zuverlässigsten Wertelisten und dem Angebot und der Nachfrage basieren. Diese Listen werden regelmäßig aktualisiert, um den aktuellen Handelsmarkt in Murder Mystery 2 widerzuspiegeln, sodass Sie immer wissen, ob Sie einen fairen Trade erhalten.",
           "PARAGRAPH_2": "Von Godly Messern bis zu seltenen Waffen – wir helfen Ihnen, den Wert jedes Artikels zu verstehen, damit Sie mit Zuversicht handeln können!"
-        }
-      },
-      "HERO_SECTION": {
-        "HEADING": "<accent>SICHER & SOFORT</accent> MM2-ITEM-HANDEL!",
-        "SUBTITLE": "Hol dir die MM2-Items, die du willst, mit <accent>ohne Betrug, schnell und einfach.</accent>",
-        "DESCRIPTION": "Tritt Tausenden Tradern auf der modernsten MM2-Handelsseite bei. Handle sofort mit unserem 24/7-Bot-System, hol dir seltene Waffen und schließe sichere Trades in unter 2 Minuten ab.",
-        "CTA_BUTTON": "Trading starten",
-        "STATS": {
-          "TRADES_COMPLETED": "Trades erledigt",
-          "REGISTERED_USERS": "Registrierte User",
-          "MM2_ITEMS_AVAILABLE": "MM2-Items verfügbar",
-          "LIVE_SUPPORT": "Live-Support"
         }
       }
     }

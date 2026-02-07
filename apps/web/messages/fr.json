@@ -485,6 +485,21 @@
       }
     },
     "HOME_PAGE": {
+      "HERO_SECTION": {
+        "HEADING": "<accent>SÛR & INSTANTANÉ</accent> TRADE D'ITEMS MM2 !",
+        "SUBTITLE": "Obtiens les items MM2 que tu veux avec <accent>sans arnaques, rapide et simple.</accent>",
+        "DESCRIPTION": "Rejoins des milliers de traders sur le site MM2 le plus avancé. Trade instantanément avec notre système de bots 24h/24, accède à des armes rares et finalise des trades sécurisés en moins de 2 minutes.",
+        "CTA_BUTTON": "Démarrer trade",
+        "STATS": {
+          "TRADES_COMPLETED": "Trades réalisés",
+          "REGISTERED_USERS": "Joueurs inscrits",
+          "MM2_ITEMS_AVAILABLE": "Items MM2 en stock",
+          "LIVE_SUPPORT": "Support live"
+        }
+      },
+      "CREATORS_SECTION": {
+        "HEADING": "LA CONFIANCE DE VOS <accent>CRÉATEURS PRÉFÉRÉS</accent>"
+      },
       "MOST_TRADED_SECTION": {
         "HEADING": "NOS ARTICLES <accent>MM2 LES PLUS ÉCHANGÉS</accent>"
       },
@@ -576,18 +591,6 @@
           "TITLE": "Bloxswaps - Top liste MM2 !",
           "PARAGRAPH_1": "Il est essentiel de bien comprendre la valeur des objets MM2 pour réaliser de bonnes transactions. Chez BloxSwaps, nous fournissons les valeurs MM2 actualisées en fonction des listes de valeurs les plus fiables et de l'offre et de la demande. Ces listes sont régulièrement mises à jour afin de refléter le marché actuel dans Murder Mystery 2. Vous saurez ainsi toujours si vous réalisez une transaction équitable.",
           "PARAGRAPH_2": "Des couteaux Godly aux armes à feu rares, nous vous aidons à comprendre la valeur de chaque objet afin que vous puissiez échanger en toute confiance !"
-        }
-      },
-      "HERO_SECTION": {
-        "HEADING": "<accent>SÛR & INSTANTANÉ</accent> TRADE D'ITEMS MM2 !",
-        "SUBTITLE": "Obtiens les items MM2 que tu veux avec <accent>sans arnaques, rapide et simple.</accent>",
-        "DESCRIPTION": "Rejoins des milliers de traders sur le site MM2 le plus avancé. Trade instantanément avec notre système de bots 24h/24, accède à des armes rares et finalise des trades sécurisés en moins de 2 minutes.",
-        "CTA_BUTTON": "Démarrer trade",
-        "STATS": {
-          "TRADES_COMPLETED": "Trades réalisés",
-          "REGISTERED_USERS": "Joueurs inscrits",
-          "MM2_ITEMS_AVAILABLE": "Items MM2 en stock",
-          "LIVE_SUPPORT": "Support live"
         }
       }
     }

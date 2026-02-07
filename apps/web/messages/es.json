@@ -485,6 +485,21 @@
       }
     },
     "HOME_PAGE": {
+      "HERO_SECTION": {
+        "HEADING": "<accent>SEGURO E INSTANTÁNEO</accent> ¡TRADE DE ITEMS MM2!",
+        "SUBTITLE": "Consigue los items MM2 que quieres con <accent>sin estafas, rápido y fácil.</accent>",
+        "DESCRIPTION": "Únete a miles de traders en la web de trade MM2 más avanzada. Opera al instante con nuestro sistema de bots 24/7, consigue armas raras y completa trades seguros en menos de 2 minutos.",
+        "CTA_BUTTON": "Empezar trade",
+        "STATS": {
+          "TRADES_COMPLETED": "Trades completados",
+          "REGISTERED_USERS": "Usuarios registrados",
+          "MM2_ITEMS_AVAILABLE": "Items MM2 disponibles",
+          "LIVE_SUPPORT": "Soporte en vivo"
+        }
+      },
+      "CREATORS_SECTION": {
+        "HEADING": "CON LA CONFIANZA DE TUS <accent>CREADORES FAVORITOS</accent>"
+      },
       "MOST_TRADED_SECTION": {
         "HEADING": "NUESTROS ARTÍCULOS <accent>MM2 MÁS COMERCIALIZADOS</accent>"
       },
@@ -576,18 +591,6 @@
           "TITLE": "Bloxswaps: ¡la mejor lista de valores MM2!",
           "PARAGRAPH_1": "Comprender los valores de los artículos MM2 es clave para realizar buenas transacciones. En BloxSwaps, proporcionamos valores MM2 actualizados basados en las listas de valores más fiables y en la oferta y la demanda. Estas listas se actualizan periódicamente para reflejar el mercado actual de Murder Mystery 2, por lo que siempre sabrás si estás realizando una transacción justa.",
           "PARAGRAPH_2": "Desde cuchillos divinos hasta armas raras, ¡te ayudamos a comprender el valor de cada artículo para que puedas comerciar con confianza!"
-        }
-      },
-      "HERO_SECTION": {
-        "HEADING": "<accent>SEGURO E INSTANTÁNEO</accent> ¡TRADE DE ITEMS MM2!",
-        "SUBTITLE": "Consigue los items MM2 que quieres con <accent>sin estafas, rápido y fácil.</accent>",
-        "DESCRIPTION": "Únete a miles de traders en la web de trade MM2 más avanzada. Opera al instante con nuestro sistema de bots 24/7, consigue armas raras y completa trades seguros en menos de 2 minutos.",
-        "CTA_BUTTON": "Empezar trade",
-        "STATS": {
-          "TRADES_COMPLETED": "Trades completados",
-          "REGISTERED_USERS": "Usuarios registrados",
-          "MM2_ITEMS_AVAILABLE": "Items MM2 disponibles",
-          "LIVE_SUPPORT": "Soporte en vivo"
         }
       }
     }
