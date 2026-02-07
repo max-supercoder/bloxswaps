@@ -148,7 +148,7 @@ export default function FooterItems() {
                       <a
                         className="text-white/70 hover:text-accent transition-all duration-300 block relative"
                         href={item.url.toString()}
-                        rel="noopener noreferrer nofollow"
+                        rel="noopener noreferrer"
                         target="_blank"
                       >
                         {item.label}
@@ -173,7 +173,7 @@ export default function FooterItems() {
                 key={`${item.label}-footer-social-btn`}
                 className="group"
                 href={item.link.toString()}
-                rel="noopener noreferrer nofollow"
+                rel="noopener noreferrer"
                 target="_blank"
               >
                 <div className="w-10 h-10 bg-white/10 backdrop-blur-sm rounded-full flex items-center justify-center group-hover:bg-accent/20 transition-all duration-300 border border-transparent group-hover:border-accent/40 group-hover:-translate-y-1 group-hover:shadow-[0_0_15px_rgba(234,56,77,0.3)]">

@@ -15,7 +15,7 @@ export default async function ExpandedFAQsSEOSection() {
           </div>
 
           <div className="space-y-6">
-            <h3 className="font-semibold text-white">{t("HOW_CAN_I_USE_BLOXSWAPS.TITLE")}</h3>
+            <h2 className="font-semibold text-white">{t("HOW_CAN_I_USE_BLOXSWAPS.TITLE")}</h2>
             <p className="font-normal text-[#CEDDFF]/66">{t("HOW_CAN_I_USE_BLOXSWAPS.INTRO")}</p>
             <ol className="list-decimal list-inside space-y-4 text-[#CEDDFF]/66">
               <li>
@@ -39,9 +39,9 @@ export default async function ExpandedFAQsSEOSection() {
           </div>
 
           <div className="space-y-6">
-            <h3 className="font-semibold text-white">
+            <h2 className="font-semibold text-white">
               {t("HOW_CAN_I_USE_MY_BLOXSWAPS_COINS.TITLE")}
-            </h3>
+            </h2>
             <p className="font-normal text-[#CEDDFF]/66">
               {t("HOW_CAN_I_USE_MY_BLOXSWAPS_COINS.PARAGRAPH_1")}
             </p>
@@ -60,17 +60,17 @@ export default async function ExpandedFAQsSEOSection() {
           </div>
 
           <div className="space-y-6">
-            <h3 className="font-semibold text-white">{t("IS_BLOXSWAPS_SAFE.TITLE")}</h3>
+            <h2 className="font-semibold text-white">{t("IS_BLOXSWAPS_SAFE.TITLE")}</h2>
             <p className="font-normal text-[#CEDDFF]/66">{t("IS_BLOXSWAPS_SAFE.PARAGRAPH_1")}</p>
           </div>
 
           <div className="space-y-6">
-            <h3 className="font-semibold text-white">{t("TRADE_HELP.TITLE")}</h3>
+            <h2 className="font-semibold text-white">{t("TRADE_HELP.TITLE")}</h2>
             <p className="font-normal text-[#CEDDFF]/66">{t("TRADE_HELP.PARAGRAPH_1")}</p>
           </div>
 
           <div className="space-y-6">
-            <h3 className="font-semibold text-white">{t("VALUE_LIST.TITLE")}</h3>
+            <h2 className="font-semibold text-white">{t("VALUE_LIST.TITLE")}</h2>
             <p className="font-normal text-[#CEDDFF]/66">{t("VALUE_LIST.PARAGRAPH_1")}</p>
             <p className="font-normal text-[#CEDDFF]/66">{t("VALUE_LIST.PARAGRAPH_2")}</p>
           </div>
