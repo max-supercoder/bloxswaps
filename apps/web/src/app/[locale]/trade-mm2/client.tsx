@@ -236,7 +236,7 @@ export default function Client() {
 
   return (
     <div
-      className="w-full h-dvh relative overflow-hidden bg-[#06080DCC] bg-cover scroll-pt-36 will-change-transform"
+      className="w-full h-full md:h-dvh relative overflow-hidden bg-[#06080DCC] bg-cover scroll-pt-36 will-change-transform"
       style={{
         // this is to enable GPU acceleration for the page on Safari
         transform: "translate3d(0, 0, 0)",
