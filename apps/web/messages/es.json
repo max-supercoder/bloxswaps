@@ -269,7 +269,63 @@
         "OG_IMAGE_ALT_SUFFIX": "Imagen principal"
       },
       "SEO_CONTENT": {
-        "FAQ_TITLE": "Preguntas frecuentes"
+        "FAQ_TITLE": "Preguntas frecuentes",
+        "FAQ_ITEMS": {
+          "ITEM_1": {
+            "QUESTION": "¿Cuál es el objeto más raro de MM2?",
+            "PARAGRAPH_1": "El objeto más raro de MM2 es la guadaña de Nik, un cuchillo Ancient reservado para el creador del juego, Nikilis, y un puñado de usuarios de confianza. Nunca se ha podido obtener en cajas, eventos o mediante la creación.",
+            "PARAGRAPH_2": "Dado que solo existen unas pocas copias, solo aparece en sitios de comercio como BloxSwaps cuando un propietario decide comerciar con él, por lo que su disponibilidad es impredecible."
+          },
+          "ITEM_2": {
+            "QUESTION": "¿Qué son las rarezas de los artículos MM2?",
+            "PARAGRAPH_1": "Los artículos MM2 se clasifican en ocho niveles de rareza que determinan lo difíciles que son de encontrar y por cuánto se negocian.",
+            "LIST_ITEMS": {
+              "1": "Común",
+              "2": "Poco común",
+              "3": "Raro",
+              "4": "Legendario",
+              "5": "Godly",
+              "6": "Antiguo",
+              "7": "Vintage",
+              "8": "Único"
+            },
+            "PARAGRAPH_2": "Los objetos comunes son abundantes y de bajo valor. Los objetos Godly y Ancient son las rarezas máximas estándar, mientras que los únicos cubren los regalos únicos de los desarrolladores."
+          },
+          "ITEM_3": {
+            "QUESTION": "¿Cómo operar en MM2?",
+            "PARAGRAPH_1": "Debe alcanzar el nivel 10 antes de que se desbloquee el botón de negociación. Una vez que pueda negociar, siga estos pasos:",
+            "STEP_ITEMS": {
+              "1": "Inicie Roblox y únase a cualquier servidor MM2.",
+              "2": "Abre la lista de jugadores (arriba a la derecha) y haz clic en el usuario con el que deseas comerciar.",
+              "3": "Seleccione «Operar» y espere a que acepten.",
+              "4": "Añada hasta cuatro elementos a la ventana y revise su oferta.",
+              "5": "Haga clic en «Aceptar» después de la cuenta atrás si la operación le parece justa."
+            },
+            "PARAGRAPH_2": "MM2 limita las operaciones a cuatro elementos, por lo que los intercambios más grandes requieren múltiples ventanas de negociación o un servicio automatizado como BloxSwaps."
+          },
+          "ITEM_4": {
+            "QUESTION": "¿Cuáles son las estafas más comunes de Murder Mystery 2 a las que hay que prestar atención?",
+            "PARAGRAPH_1": "Manténgase alerta ante posibles estafas que se aprovechan de operaciones apresuradas o información errónea.",
+            "LIST_ITEMS": {
+              "1": "Listas de precios falsos (sharking) que le hacen creer que su artículo vale menos de lo que realmente vale.",
+              "2": "Cambio de artículo en el último momento, justo antes de que finalice el temporizador de aceptación.",
+              "3": "Enlaces de phishing o software de «duplicación» que roban tu cookie de Roblox."
+            },
+            "PARAGRAPH_2": "Utilice plataformas de confianza y compruebe dos veces cada oferta para evitar estas trampas."
+          },
+          "ITEM_5": {
+            "QUESTION": "¿Cómo conseguir Godlys en Murder Mystery 2 (MM2)?",
+            "PARAGRAPH_1": "Los objetos Godly son raros, por lo que la mayoría de los jugadores combinan varios métodos para obtenerlos:",
+            "LIST_ITEMS": {
+              "1": "Desempaquetar cajas de armas específicas, aunque las probabilidades son inferiores al 1 %.",
+              "2": "Recetas de artesanía que consumen materiales recuperables.",
+              "3": "Eventos festivos o de tiempo limitado en los que se pueden conseguir Godlys exclusivos.",
+              "4": "Operaciones de los jugadores para conseguir un artículo específico que desees.",
+              "5": "Opera a través de BloxSwaps para convertir al instante los artículos que no deseas en objetos divinos."
+            },
+            "PARAGRAPH_2": "Combine estos enfoques para hacer crecer su colección de manera eficiente."
+          }
+        }
       }
     },
     "FAQ": {

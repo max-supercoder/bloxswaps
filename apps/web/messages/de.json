@@ -269,7 +269,63 @@
         "OG_IMAGE_ALT_SUFFIX": "Hauptbild"
       },
       "SEO_CONTENT": {
-        "FAQ_TITLE": "Häufig gestellte Fragen"
+        "FAQ_TITLE": "Häufig gestellte Fragen",
+        "FAQ_ITEMS": {
+          "ITEM_1": {
+            "QUESTION": "Was ist der seltenste Gegenstand in MM2?",
+            "PARAGRAPH_1": "Der seltenste Gegenstand in MM2 ist Niks Sense, ein Messer der Seltenheitsstufe „Ancient“, das dem Schöpfer des Spiels, Nikilis, und einer Handvoll vertrauenswürdiger Nutzer vorbehalten ist. Es war noch nie in Kisten, Events oder durch Crafting erhältlich.",
+            "PARAGRAPH_2": "Da nur wenige Exemplare existieren, erscheint es nur dann auf Handelsplattformen wie BloxSwaps, wenn ein Eigentümer sich zum Handel entscheidet, sodass die Verfügbarkeit unvorhersehbar ist."
+          },
+          "ITEM_2": {
+            "QUESTION": "Was sind MM2-Item-Seltenheiten?",
+            "PARAGRAPH_1": "MM2-Artikel werden in acht Seltenheitsstufen eingeteilt, die bestimmen, wie schwer sie zu finden sind und zu welchem Preis sie gehandelt werden.",
+            "LIST_ITEMS": {
+              "1": "Allgemein",
+              "2": "Ungewöhnlich",
+              "3": "Selten",
+              "4": "Legendär",
+              "5": "Göttlich",
+              "6": "Ancient",
+              "7": "Vintage",
+              "8": "Einzigartig"
+            },
+            "PARAGRAPH_2": "Gewöhnliche Gegenstände sind reichlich vorhanden und von geringem Wert. Godly und Ancient Gegenstände sind die Standard-Top-Seltenheiten, während einzigartige Gegenstände einmalige Geschenke der Entwickler abdecken."
+          },
+          "ITEM_3": {
+            "QUESTION": "Wie handelt man in MM2?",
+            "PARAGRAPH_1": "Sie müssen Level 10 erreichen, bevor die Schaltfläche „Handeln” freigeschaltet wird. Sobald Sie handeln können, befolgen Sie diese Schritte:",
+            "STEP_ITEMS": {
+              "1": "Starten Sie Roblox und treten Sie einem beliebigen MM2-Server bei.",
+              "2": "Öffnen Sie die Spielerliste (oben rechts) und klicken Sie auf den Benutzer, mit dem Sie handeln möchten.",
+              "3": "Wählen Sie „Handeln” und warten Sie, bis sie akzeptieren.",
+              "4": "Fügen Sie bis zu vier Artikel zum Fenster hinzu und überprüfen Sie deren Angebot.",
+              "5": "Klicken Sie nach Ablauf des Countdowns auf „Akzeptieren“, wenn Ihnen der Handel fair erscheint."
+            },
+            "PARAGRAPH_2": "MM2 begrenzt Trades auf vier Items, daher benötigen größere Swaps mehrere Handelsfenster oder einen automatisierten Dienst wie BloxSwaps."
+          },
+          "ITEM_4": {
+            "QUESTION": "Was sind die häufigsten Betrugsmaschen bei Murder Mystery 2, auf die man achten sollte?",
+            "PARAGRAPH_1": "Seien Sie wachsam gegenüber Betrugsversuchen, die sich auf übereilte Handelsgeschäfte oder Fehlinformationen stützen.",
+            "LIST_ITEMS": {
+              "1": "Gefälschte Wertelisten (Sharking), die Sie davon überzeugen, dass Ihr Artikel weniger wert ist als er tatsächlich ist.",
+              "2": "Wechseln Sie den Artikel in letzter Sekunde, kurz bevor der Akzeptanz-Timer abläuft.",
+              "3": "Phishing-Links oder „Duplikationssoftware“, die Ihre Roblox-Cookies stehlen."
+            },
+            "PARAGRAPH_2": "Nutzen Sie vertrauenswürdige Plattformen und überprüfen Sie jedes Angebot doppelt, um diese Fallen zu vermeiden."
+          },
+          "ITEM_5": {
+            "QUESTION": "Wie bekommt man Godlys in Murder Mystery 2 (MM2)?",
+            "PARAGRAPH_1": "Godly-Gegenstände sind selten, daher kombinieren die meisten Spieler mehrere Methoden, um sie zu erhalten:",
+            "LIST_ITEMS": {
+              "1": "Das Auspacken bestimmter Waffenkisten ist möglich, allerdings liegt die Wahrscheinlichkeit dafür unter 1 %.",
+              "2": "Rezepte erstellen, die wiederverwertbare Materialien verbrauchen.",
+              "3": "Feiertags- oder zeitlich begrenzte Events, bei denen exklusive Godlys zu haben sind.",
+              "4": "Handeln Sie mit Spielern, um ein bestimmtes Item zu erhalten, das Sie möchten.",
+              "5": "Handeln Sie über BloxSwaps, um unerwünschte Gegenstände sofort in göttliche Gegenstände aufzuwerten."
+            },
+            "PARAGRAPH_2": "Kombinieren Sie diese Ansätze, um Ihre Sammlung effizient zu erweitern."
+          }
+        }
       }
     },
     "FAQ": {

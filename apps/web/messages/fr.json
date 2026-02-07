@@ -269,7 +269,63 @@
         "OG_IMAGE_ALT_SUFFIX": "Image principale"
       },
       "SEO_CONTENT": {
-        "FAQ_TITLE": "Foire aux questions"
+        "FAQ_TITLE": "Foire aux questions",
+        "FAQ_ITEMS": {
+          "ITEM_1": {
+            "QUESTION": "Quel est l'objet le plus rare dans MM2 ?",
+            "PARAGRAPH_1": "L'objet le plus rare dans MM2 est la faux de Nik, un couteau Ancient réservé au créateur du jeu, Nikilis, et à une poignée d'utilisateurs de confiance. Il n'a jamais été possible de l'obtenir dans des caisses, lors d'événements ou en le fabriquant.",
+            "PARAGRAPH_2": "Comme il n'existe que quelques exemplaires, il n'apparaît sur les sites de trading comme BloxSwaps que lorsqu'un propriétaire décide de le vendre, sa disponibilité est donc imprévisible."
+          },
+          "ITEM_2": {
+            "QUESTION": "Que sont les raretés des objets MM2 ?",
+            "PARAGRAPH_1": "Les objets MM2 sont classés en huit niveaux de rareté qui déterminent leur difficulté à trouver et leur valeur marchande.",
+            "LIST_ITEMS": {
+              "1": "Commun",
+              "2": "Peu courant",
+              "3": "Rare",
+              "4": "Légendaire",
+              "5": "Godly",
+              "6": "Ancient",
+              "7": "Vintage",
+              "8": "Unique"
+            },
+            "PARAGRAPH_2": "Les objets communs sont nombreux et de faible valeur. Les objets Godly et Ancient sont les objets rares standard, tandis que les objets uniques correspondent à des cadeaux ponctuels offerts par les développeurs."
+          },
+          "ITEM_3": {
+            "QUESTION": "Comment trader sur MM2 ?",
+            "PARAGRAPH_1": "Vous devez atteindre le niveau 10 avant que le bouton de trading ne se débloque. Une fois que vous pouvez trader, suivez ces étapes :",
+            "STEP_ITEMS": {
+              "1": "Lancez Roblox et rejoignez n'importe quel serveur MM2.",
+              "2": "Ouvrez la liste des joueurs (en haut à droite) et cliquez sur l'utilisateur avec lequel vous souhaitez échanger.",
+              "3": "Sélectionnez « Trade » et attendez qu'ils acceptent.",
+              "4": "Ajoutez jusqu'à quatre éléments à la fenêtre et examinez leur offre.",
+              "5": "Cliquez sur « Accepter » après le compte à rebours si la transaction vous semble équitable."
+            },
+            "PARAGRAPH_2": "MM2 limite les transactions à quatre éléments, donc les échanges plus importants nécessitent plusieurs fenêtres de transaction ou un service automatisé comme BloxSwaps."
+          },
+          "ITEM_4": {
+            "QUESTION": "Quelles sont les arnaques les plus courantes à surveiller dans Murder Mystery 2 ?",
+            "PARAGRAPH_1": "Restez vigilant face aux escroqueries qui exploitent les transactions précipitées ou les fausses informations.",
+            "LIST_ITEMS": {
+              "1": "Fausses listes de valeurs (sharking) qui vous convainquent que votre article vaut moins que sa valeur réelle.",
+              "2": "Changement de produit à la dernière seconde, juste avant la fin du délai d'acceptation.",
+              "3": "Liens de phishing ou logiciels de « duplication » qui volent votre cookie Roblox."
+            },
+            "PARAGRAPH_2": "Utilisez des plateformes fiables et vérifiez chaque offre afin d'éviter ces pièges."
+          },
+          "ITEM_5": {
+            "QUESTION": "Comment obtenir des Godlys dans Murder Mystery 2 (MM2) ?",
+            "PARAGRAPH_1": "Les objets Godly sont rares, c'est pourquoi la plupart des joueurs combinent plusieurs méthodes pour les obtenir :",
+            "LIST_ITEMS": {
+              "1": "Déballage de caisses d'armes spécifiques, bien que les chances soient inférieures à 1 %.",
+              "2": "Création de recettes qui utilisent des matériaux récupérables.",
+              "3": "Événements saisonniers ou à durée limitée qui permettent d'obtenir des Godlys exclusifs.",
+              "4": "Joueur négociant pour cibler un article spécifique que vous souhaitez.",
+              "5": "Négociez via BloxSwaps pour transformer instantanément les objets indésirables en objets divins."
+            },
+            "PARAGRAPH_2": "Combinez ces approches pour développer efficacement votre collection."
+          }
+        }
       }
     },
     "FAQ": {

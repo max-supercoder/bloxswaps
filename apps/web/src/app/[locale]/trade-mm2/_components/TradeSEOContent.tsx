@@ -1,14 +1,16 @@
 import JsonLd from "@web/src/components/JsonLd";
 import { getTranslations } from "next-intl/server";
 import TradeFAQAccordion from "./TradeFAQAccordion";
-import { TRADE_FAQ_CONTENT, blocksToPlainText } from "./tradeFaqContent";
+import { blocksToPlainText, buildTradeFaqContent } from "./tradeFaqContent";
 
 export default async function TradeSEOContent() {
   const t = await getTranslations("PAGES.TRADE.SEO_CONTENT");
+  const faqItems = buildTradeFaqContent(t);
+
   const faqJsonLd = {
     "@context": "https://schema.org",
     "@type": "FAQPage",
-    mainEntity: TRADE_FAQ_CONTENT.map((item) => ({
+    mainEntity: faqItems.map((item) => ({
       "@type": "Question",
       name: item.question,
       acceptedAnswer: {
@@ -28,7 +30,7 @@ export default async function TradeSEOContent() {
             <h2 className="font-semibold text-white text-2xl">{t("FAQ_TITLE")}</h2>
           </div>
 
-          <TradeFAQAccordion />
+          <TradeFAQAccordion items={faqItems} />
         </div>
       </div>
     </section>

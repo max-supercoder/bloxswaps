@@ -2,7 +2,7 @@
 
 import { Accordion, AccordionItem } from "@heroui/react";
 
-import { type AnswerBlock, TRADE_FAQ_CONTENT } from "./tradeFaqContent";
+import { type AnswerBlock, type TradeFaqItem } from "./tradeFaqContent";
 
 const accordionItemClass =
   "py-3 sm:py-4 px-4 sm:px-6 mb-3 sm:mb-4 bg-dark-blue-two rounded-lg border border-grey/20";
@@ -13,6 +13,10 @@ const accordionContentClass =
 const listClassNames = {
   unordered: "list-disc list-inside space-y-2 pl-1",
   ordered: "list-decimal list-inside space-y-2 pl-1",
+};
+
+type TradeFAQAccordionProps = {
+  items: TradeFaqItem[];
 };
 
 const renderBlock = (block: AnswerBlock, index: number) => {
@@ -31,10 +35,10 @@ const renderBlock = (block: AnswerBlock, index: number) => {
   );
 };
 
-export default function TradeFAQAccordion() {
+export default function TradeFAQAccordion({ items }: TradeFAQAccordionProps) {
   return (
     <Accordion className="p-0" showDivider={false} keepContentMounted>
-      {TRADE_FAQ_CONTENT.map((item) => (
+      {items.map((item) => (
         <AccordionItem
           key={`trade-faq-${item.question}`}
           aria-label={item.question}

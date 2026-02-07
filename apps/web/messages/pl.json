@@ -269,7 +269,63 @@
         "OG_IMAGE_ALT_SUFFIX": "Główny obraz"
       },
       "SEO_CONTENT": {
-        "FAQ_TITLE": "Często zadawane pytania"
+        "FAQ_TITLE": "Często zadawane pytania",
+        "FAQ_ITEMS": {
+          "ITEM_1": {
+            "QUESTION": "Jaki jest najrzadszy przedmiot w MM2?",
+            "PARAGRAPH_1": "Najrzadszym przedmiotem w MM2 jest kosa Nika, starożytny, rzadki nóż zarezerwowany dla twórcy gry, Nikilisa, i garstki zaufanych użytkowników. Nigdy nie można go było zdobyć ze skrzyń, wydarzeń lub przedmiotów rzemieślniczych.",
+            "PARAGRAPH_2": "Ponieważ istnieje tylko kilka kopii, pojawia się ona na stronach handlowych, takich jak BloxSwaps, tylko wtedy, gdy właściciel zdecyduje się nią handlować, więc dostępność jest nieprzewidywalna."
+          },
+          "ITEM_2": {
+            "QUESTION": "Czym są rzadkości przedmiotów MM2?",
+            "PARAGRAPH_1": "Przedmioty MM2 są podzielone na osiem poziomów rzadkości, które określają, jak trudno je znaleźć i za ile można nimi handlować.",
+            "LIST_ITEMS": {
+              "1": "Wspólne",
+              "2": "Nietypowe",
+              "3": "Rzadkie",
+              "4": "Legendarny",
+              "5": "Godly",
+              "6": "Starożytność",
+              "7": "Vintage",
+              "8": "Unikalny"
+            },
+            "PARAGRAPH_2": "Zwykłe przedmioty są obfite i mają niską wartość. Przedmioty boskie i starożytne to standardowe rarytasy, a przedmioty unikatowe to jednorazowe prezenty od deweloperów."
+          },
+          "ITEM_3": {
+            "QUESTION": "Jak handlować w MM2?",
+            "PARAGRAPH_1": "Musisz osiągnąć poziom 10, zanim przycisk handlu zostanie odblokowany. Gdy już będziesz mógł handlować, wykonaj następujące kroki:",
+            "STEP_ITEMS": {
+              "1": "Uruchom Roblox i dołącz do dowolnego serwera MM2.",
+              "2": "Otwórz listę graczy (w prawym górnym rogu) i kliknij użytkownika, z którym chcesz handlować.",
+              "3": "Wybierz opcję \"Handel\" i poczekaj na akceptację.",
+              "4": "Dodaj maksymalnie cztery pozycje do okna i przejrzyj ich ofertę.",
+              "5": "Kliknij \"Akceptuj\" po odliczaniu, jeśli transakcja wygląda na uczciwą."
+            },
+            "PARAGRAPH_2": "MM2 ogranicza transakcje do czterech pozycji, więc większe swapy wymagają wielu okien handlowych lub zautomatyzowanej usługi, takiej jak BloxSwaps."
+          },
+          "ITEM_4": {
+            "QUESTION": "Jakie są najczęstsze oszustwa w Murder Mystery 2, na które należy uważać?",
+            "PARAGRAPH_1": "Bądź czujny na oszustwa, które wykorzystują pośpieszne transakcje lub dezinformację.",
+            "LIST_ITEMS": {
+              "1": "Fałszywe listy wartości (sharking), które przekonują, że przedmiot jest wart mniej niż w rzeczywistości.",
+              "2": "Zmiana pozycji w ostatniej chwili tuż przed zakończeniem odliczania czasu akceptacji.",
+              "3": "Linki phishingowe lub oprogramowanie \"duplikujące\", które kradnie pliki cookie Roblox."
+            },
+            "PARAGRAPH_2": "Korzystaj z zaufanych platform i dokładnie sprawdzaj każdą ofertę, aby uniknąć tych pułapek."
+          },
+          "ITEM_5": {
+            "QUESTION": "Jak zdobyć Godlys w Murder Mystery 2 (MM2)?",
+            "PARAGRAPH_1": "Boskie przedmioty są rzadkie, więc większość graczy łączy kilka metod, aby je zdobyć:",
+            "LIST_ITEMS": {
+              "1": "Rozpakowywanie określonych skrzyń z bronią, choć szanse na to wynoszą poniżej 1%.",
+              "2": "Receptury rzemieślnicze zużywające materiały, które można odzyskać.",
+              "3": "Świąteczne lub ograniczone czasowo wydarzenia, które upuszczają ekskluzywne boskie przedmioty.",
+              "4": "Handel graczami w celu wybrania konkretnego przedmiotu.",
+              "5": "Handel za pośrednictwem BloxSwaps w celu natychmiastowego ulepszenia niechcianych przedmiotów w boskie."
+            },
+            "PARAGRAPH_2": "Mieszaj te podejścia, aby skutecznie rozwijać swoją kolekcję."
+          }
+        }
       }
     },
     "FAQ": {

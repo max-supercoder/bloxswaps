@@ -7,114 +7,116 @@ export type TradeFaqItem = {
   blocks: AnswerBlock[];
 };
 
-export const TRADE_FAQ_CONTENT: TradeFaqItem[] = [
+type Translator = (key: string) => string;
+
+export const buildTradeFaqContent = (t: Translator): TradeFaqItem[] => [
   {
-    question: "What is the rarest item in MM2?",
+    question: t("FAQ_ITEMS.ITEM_1.QUESTION"),
     blocks: [
       {
         type: "paragraph",
-        text: "The rarest item in MM2 is Nik's Scythe, an Ancient rarity knife reserved for the game's creator, Nikilis, and a handful of trusted users. It has never been obtainable from crates, events, or crafting.",
+        text: t("FAQ_ITEMS.ITEM_1.PARAGRAPH_1"),
       },
       {
         type: "paragraph",
-        text: "Because only a few copies exist, it appears on trading sites like BloxSwaps only when an owner chooses to trade it, so availability is unpredictable.",
+        text: t("FAQ_ITEMS.ITEM_1.PARAGRAPH_2"),
       },
     ],
   },
   {
-    question: "What are MM2 item rarities?",
+    question: t("FAQ_ITEMS.ITEM_2.QUESTION"),
     blocks: [
       {
         type: "paragraph",
-        text: "MM2 items are sorted into eight rarity tiers that dictate how hard they are to find and how much they trade for.",
+        text: t("FAQ_ITEMS.ITEM_2.PARAGRAPH_1"),
       },
       {
         type: "list",
         style: "unordered",
         items: [
-          "Common",
-          "Uncommon",
-          "Rare",
-          "Legendary",
-          "Godly",
-          "Ancient",
-          "Vintage",
-          "Unique",
+          t("FAQ_ITEMS.ITEM_2.LIST_ITEMS.1"),
+          t("FAQ_ITEMS.ITEM_2.LIST_ITEMS.2"),
+          t("FAQ_ITEMS.ITEM_2.LIST_ITEMS.3"),
+          t("FAQ_ITEMS.ITEM_2.LIST_ITEMS.4"),
+          t("FAQ_ITEMS.ITEM_2.LIST_ITEMS.5"),
+          t("FAQ_ITEMS.ITEM_2.LIST_ITEMS.6"),
+          t("FAQ_ITEMS.ITEM_2.LIST_ITEMS.7"),
+          t("FAQ_ITEMS.ITEM_2.LIST_ITEMS.8"),
         ],
       },
       {
         type: "paragraph",
-        text: "Common items are plentiful and low value. Godly and Ancient items are the standard top rarities, while Unique covers one-off developer gifts.",
+        text: t("FAQ_ITEMS.ITEM_2.PARAGRAPH_2"),
       },
     ],
   },
   {
-    question: "How to Trade in MM2?",
+    question: t("FAQ_ITEMS.ITEM_3.QUESTION"),
     blocks: [
       {
         type: "paragraph",
-        text: "You must reach level 10 before the trade button unlocks. Once you can trade, follow these steps:",
+        text: t("FAQ_ITEMS.ITEM_3.PARAGRAPH_1"),
       },
       {
         type: "list",
         style: "ordered",
         items: [
-          "Launch Roblox and join any MM2 server.",
-          "Open the player list (top right) and click the user you want to trade with.",
-          "Choose 'Trade' and wait for them to accept.",
-          "Add up to four items to the window and review their offer.",
-          "Click 'Accept' after the countdown if the trade looks fair.",
+          t("FAQ_ITEMS.ITEM_3.STEP_ITEMS.1"),
+          t("FAQ_ITEMS.ITEM_3.STEP_ITEMS.2"),
+          t("FAQ_ITEMS.ITEM_3.STEP_ITEMS.3"),
+          t("FAQ_ITEMS.ITEM_3.STEP_ITEMS.4"),
+          t("FAQ_ITEMS.ITEM_3.STEP_ITEMS.5"),
         ],
       },
       {
         type: "paragraph",
-        text: "MM2 caps trades at four items, so bigger swaps require multiple trade windows or an automated service like BloxSwaps.",
+        text: t("FAQ_ITEMS.ITEM_3.PARAGRAPH_2"),
       },
     ],
   },
   {
-    question: "What are the most common Murder Mystery 2 scams to look out for?",
+    question: t("FAQ_ITEMS.ITEM_4.QUESTION"),
     blocks: [
       {
         type: "paragraph",
-        text: "Stay alert for scams that exploit rushed trades or misinformation.",
+        text: t("FAQ_ITEMS.ITEM_4.PARAGRAPH_1"),
       },
       {
         type: "list",
         style: "unordered",
         items: [
-          "Fake value lists (sharking) that convince you your item is worth less than it is.",
-          "Last-second item switching just before the accept timer finishes.",
-          "Phishing links or 'duplication' software that steal your Roblox cookie.",
+          t("FAQ_ITEMS.ITEM_4.LIST_ITEMS.1"),
+          t("FAQ_ITEMS.ITEM_4.LIST_ITEMS.2"),
+          t("FAQ_ITEMS.ITEM_4.LIST_ITEMS.3"),
         ],
       },
       {
         type: "paragraph",
-        text: "Use trusted platforms and double-check every offer to avoid these traps.",
+        text: t("FAQ_ITEMS.ITEM_4.PARAGRAPH_2"),
       },
     ],
   },
   {
-    question: "How to get Godlys in Murder Mystery 2 (MM2)?",
+    question: t("FAQ_ITEMS.ITEM_5.QUESTION"),
     blocks: [
       {
         type: "paragraph",
-        text: "Godly items are rare, so most players combine several methods to obtain them:",
+        text: t("FAQ_ITEMS.ITEM_5.PARAGRAPH_1"),
       },
       {
         type: "list",
         style: "unordered",
         items: [
-          "Unboxing specific weapon crates, though odds are below 1%.",
-          "Crafting recipes that consume salvageable materials.",
-          "Holiday or limited-time events that drop exclusive Godlys.",
-          "Player trading to target a specific item you want.",
-          "Trading through BloxSwaps to upgrade unwanted items into a Godly instantly.",
+          t("FAQ_ITEMS.ITEM_5.LIST_ITEMS.1"),
+          t("FAQ_ITEMS.ITEM_5.LIST_ITEMS.2"),
+          t("FAQ_ITEMS.ITEM_5.LIST_ITEMS.3"),
+          t("FAQ_ITEMS.ITEM_5.LIST_ITEMS.4"),
+          t("FAQ_ITEMS.ITEM_5.LIST_ITEMS.5"),
         ],
       },
       {
         type: "paragraph",
-        text: "Mix these approaches to grow your collection efficiently.",
+        text: t("FAQ_ITEMS.ITEM_5.PARAGRAPH_2"),
       },
     ],
   },

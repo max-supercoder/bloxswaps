@@ -269,7 +269,63 @@
         "OG_IMAGE_ALT_SUFFIX": "Imagem principal"
       },
       "SEO_CONTENT": {
-        "FAQ_TITLE": "Perguntas frequentes"
+        "FAQ_TITLE": "Perguntas frequentes",
+        "FAQ_ITEMS": {
+          "ITEM_1": {
+            "QUESTION": "Qual é o item mais raro no MM2?",
+            "PARAGRAPH_1": "O item mais raro no MM2 é a Nik's Scythe, uma faca de raridade antiga reservada ao criador do jogo, Nikilis, e a um punhado de utilizadores de confiança. Nunca foi possível obtê-la em caixotes, eventos ou artesanato.",
+            "PARAGRAPH_2": "Como existem apenas algumas cópias, ele aparece em sites de troca como o BloxSwaps apenas quando um proprietário escolhe trocá-lo, então a disponibilidade é imprevisível."
+          },
+          "ITEM_2": {
+            "QUESTION": "O que são raridades de itens do MM2?",
+            "PARAGRAPH_1": "Os objectos da MM2 estão divididos em oito níveis de raridade que determinam a dificuldade de os encontrar e o seu valor de troca.",
+            "LIST_ITEMS": {
+              "1": "Comum",
+              "2": "Incomum",
+              "3": "Raro",
+              "4": "Lendário",
+              "5": "Piedoso",
+              "6": "Antiga",
+              "7": "Vintage",
+              "8": "Único"
+            },
+            "PARAGRAPH_2": "Os itens comuns são abundantes e de baixo valor. Os itens Divinos e Antigos são as raridades de topo, enquanto os Únicos abrangem presentes únicos dos criadores."
+          },
+          "ITEM_3": {
+            "QUESTION": "Como negociar na MM2?",
+            "PARAGRAPH_1": "Tens de atingir o nível 10 antes de desbloqueares o botão de troca. Quando puderes negociar, segue estes passos:",
+            "STEP_ITEMS": {
+              "1": "Abra o Roblox e entre em qualquer servidor MM2.",
+              "2": "Abre a lista de jogadores (canto superior direito) e clica no utilizador com quem queres negociar.",
+              "3": "Escolha \"Negociar\" e aguarde que aceitem.",
+              "4": "Adicione até quatro itens à janela e reveja a sua oferta.",
+              "5": "Clique em 'Aceitar' após a contagem regressiva se a troca parecer justa."
+            },
+            "PARAGRAPH_2": "A MM2 limita as transacções a quatro itens, pelo que as trocas maiores requerem várias janelas de negociação ou um serviço automatizado como o BloxSwaps."
+          },
+          "ITEM_4": {
+            "QUESTION": "Quais são os esquemas mais comuns de Murder Mystery 2 a ter em conta?",
+            "PARAGRAPH_1": "Fique atento a golpes que exploram negociações apressadas ou desinformação.",
+            "LIST_ITEMS": {
+              "1": "Listas de valores falsas (sharking) que o convencem de que o seu item vale menos do que vale.",
+              "2": "Troca de itens no último segundo, pouco antes do fim do tempo de aceitação.",
+              "3": "Links de phishing ou software de 'duplicação' que roubam seu cookie do Roblox."
+            },
+            "PARAGRAPH_2": "Utilize plataformas fiáveis e verifique todas as ofertas para evitar estas armadilhas."
+          },
+          "ITEM_5": {
+            "QUESTION": "Como obter Godlys em Murder Mystery 2 (MM2)?",
+            "PARAGRAPH_1": "Itens divinos são raros, então a maioria dos jogadores combina vários métodos para obtê-los:",
+            "LIST_ITEMS": {
+              "1": "Desencaixotar caixas de armas específicas, embora as probabilidades sejam inferiores a 1%.",
+              "2": "Receitas de criação que consomem materiais recuperáveis.",
+              "3": "Eventos de feriados ou por tempo limitado que lançam Godlys exclusivos.",
+              "4": "Troca de jogadores para atingir um item específico que você deseja.",
+              "5": "Negociar através do BloxSwaps para atualizar itens indesejados num instante divino."
+            },
+            "PARAGRAPH_2": "Misture estas abordagens para aumentar a sua coleção de forma eficiente."
+          }
+        }
       }
     },
     "FAQ": {

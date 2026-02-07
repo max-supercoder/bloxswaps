@@ -45,7 +45,7 @@
     "PAGINATION": {
       "ROWS_PER_PAGE": "Rows per page",
       "ROWS_LABEL": "{count} rows",
-      "SHOWING_RANGE": "Showing {start}\u2013{end} of {total} items"
+      "SHOWING_RANGE": "Showing {start}–{end} of {total} items"
     }
   },
   "LOGIN_MODAL": {
@@ -132,12 +132,12 @@
       "SEARCH_CARD": {
         "PLACEHOLDER": "Search for your items...",
         "SORT": {
-          "PRICE_HIGH": "Price: High \u2192 Low",
-          "PRICE_LOW": "Price: Low \u2192 High",
-          "NAME_ASC": "Name: A \u2192 Z",
-          "NAME_DESC": "Name: Z \u2192 A",
-          "STOCK_HIGH": "Stock: High \u2192 Low",
-          "STOCK_LOW": "Stock: Low \u2192 High"
+          "PRICE_HIGH": "Price: High → Low",
+          "PRICE_LOW": "Price: Low → High",
+          "NAME_ASC": "Name: A → Z",
+          "NAME_DESC": "Name: Z → A",
+          "STOCK_HIGH": "Stock: High → Low",
+          "STOCK_LOW": "Stock: Low → High"
         }
       },
       "CANCEL": {
@@ -269,7 +269,63 @@
         "OG_IMAGE_ALT_SUFFIX": "Main Image"
       },
       "SEO_CONTENT": {
-        "FAQ_TITLE": "Frequently Asked Questions"
+        "FAQ_TITLE": "Frequently Asked Questions",
+        "FAQ_ITEMS": {
+          "ITEM_1": {
+            "QUESTION": "What is the rarest item in MM2?",
+            "PARAGRAPH_1": "The rarest item in MM2 is Nik's Scythe, an Ancient rarity knife reserved for the game's creator, Nikilis, and a handful of trusted users. It has never been obtainable from crates, events, or crafting.",
+            "PARAGRAPH_2": "Because only a few copies exist, it appears on trading sites like BloxSwaps only when an owner chooses to trade it, so availability is unpredictable."
+          },
+          "ITEM_2": {
+            "QUESTION": "What are MM2 item rarities?",
+            "PARAGRAPH_1": "MM2 items are sorted into eight rarity tiers that dictate how hard they are to find and how much they trade for.",
+            "LIST_ITEMS": {
+              "1": "Common",
+              "2": "Uncommon",
+              "3": "Rare",
+              "4": "Legendary",
+              "5": "Godly",
+              "6": "Ancient",
+              "7": "Vintage",
+              "8": "Unique"
+            },
+            "PARAGRAPH_2": "Common items are plentiful and low value. Godly and Ancient items are the standard top rarities, while Unique covers one-off developer gifts."
+          },
+          "ITEM_3": {
+            "QUESTION": "How to Trade in MM2?",
+            "PARAGRAPH_1": "You must reach level 10 before the trade button unlocks. Once you can trade, follow these steps:",
+            "STEP_ITEMS": {
+              "1": "Launch Roblox and join any MM2 server.",
+              "2": "Open the player list (top right) and click the user you want to trade with.",
+              "3": "Choose 'Trade' and wait for them to accept.",
+              "4": "Add up to four items to the window and review their offer.",
+              "5": "Click 'Accept' after the countdown if the trade looks fair."
+            },
+            "PARAGRAPH_2": "MM2 caps trades at four items, so bigger swaps require multiple trade windows or an automated service like BloxSwaps."
+          },
+          "ITEM_4": {
+            "QUESTION": "What are the most common Murder Mystery 2 scams to look out for?",
+            "PARAGRAPH_1": "Stay alert for scams that exploit rushed trades or misinformation.",
+            "LIST_ITEMS": {
+              "1": "Fake value lists (sharking) that convince you your item is worth less than it is.",
+              "2": "Last-second item switching just before the accept timer finishes.",
+              "3": "Phishing links or 'duplication' software that steal your Roblox cookie."
+            },
+            "PARAGRAPH_2": "Use trusted platforms and double-check every offer to avoid these traps."
+          },
+          "ITEM_5": {
+            "QUESTION": "How to get Godlys in Murder Mystery 2 (MM2)?",
+            "PARAGRAPH_1": "Godly items are rare, so most players combine several methods to obtain them:",
+            "LIST_ITEMS": {
+              "1": "Unboxing specific weapon crates, though odds are below 1%.",
+              "2": "Crafting recipes that consume salvageable materials.",
+              "3": "Holiday or limited-time events that drop exclusive Godlys.",
+              "4": "Player trading to target a specific item you want.",
+              "5": "Trading through BloxSwaps to upgrade unwanted items into a Godly instantly."
+            },
+            "PARAGRAPH_2": "Mix these approaches to grow your collection efficiently."
+          }
+        }
       }
     },
     "FAQ": {
@@ -466,12 +522,12 @@
         "SORT": "Sort"
       },
       "SORT": {
-        "MARKET_DESC": "Market Value: High \u2192 Low",
-        "MARKET_ASC": "Market Value: Low \u2192 High",
-        "DEMAND_DESC": "Demand: High \u2192 Low",
-        "DEMAND_ASC": "Demand: Low \u2192 High",
-        "NAME_ASC": "Name: A \u2192 Z",
-        "NAME_DESC": "Name: Z \u2192 A"
+        "MARKET_DESC": "Market Value: High → Low",
+        "MARKET_ASC": "Market Value: Low → High",
+        "DEMAND_DESC": "Demand: High → Low",
+        "DEMAND_ASC": "Demand: Low → High",
+        "NAME_ASC": "Name: A → Z",
+        "NAME_DESC": "Name: Z → A"
       },
       "TABLE": {
         "COL_ITEM": "Item",
