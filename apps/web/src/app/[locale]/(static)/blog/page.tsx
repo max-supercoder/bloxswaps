@@ -149,7 +149,7 @@ export default async function BlogIndexPage({ params }: BlogIndexPageProps) {
   return (
     <>
       <JsonLd data={jsonLd} />
-      <div className="min-h-screen bg-dark py-24">
+      <div className="min-h-screen py-24 mt-10">
         <div className="container mx-auto px-4 sm:px-6">
           {/* Header section with enhanced visuals */}
           <div className="relative mb-16">

@@ -202,7 +202,7 @@ export default async function BlogPostPage({ params }: PageProps<"/[locale]/blog
   }));
 
   return (
-    <div className="min-h-screen bg-dark py-24">
+    <div className="min-h-screen py-24 mt-10">
       <div className="lg:container mx-auto px-0 sm:px-6 relative">
         <div className="absolute inset-0 bg-custom-radial opacity-10 pointer-events-none" />
 

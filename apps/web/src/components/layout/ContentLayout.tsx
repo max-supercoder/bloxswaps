@@ -12,7 +12,7 @@ export async function ContentLayout({ children }: ContentLayoutProps) {
     <div className="bg-black/90 min-h-dvh w-full flow-root">
       <Header />
       <div className="h-full w-full overflow-y-visible">
-        <main className="h-full w-full relative z-10 *:pt-16! ">{children}</main>
+        <main className="h-full w-full relative z-10 *:pt-20! ">{children}</main>
         <Footer />
       </div>
     </div>

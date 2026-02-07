@@ -14,10 +14,10 @@ export default function TradePageLoader() {
       transition={{ duration: 0.28, ease: "easeOut" }}
     >
       <motion.div
-        animate={{ opacity: 1 }}
-        className="absolute inset-0 bg-[radial-gradient(circle_at_center,rgba(234,56,77,0.18),transparent_62%)]"
-        exit={{ opacity: 0 }}
-        initial={{ opacity: 0 }}
+        animate={{ opacity: 0.5, scale: 1 }}
+        className="absolute inset-0  bg-[radial-gradient(circle_at_center,rgba(234,56,77,0.18),transparent_62%)]"
+        exit={{ opacity: 0, scale: 1.02 }}
+        initial={{ opacity: 0, scale: 0.78 }}
         transition={{ duration: 0.22, ease: "easeOut" }}
       />
       <div className="relative z-10 flex h-full items-center justify-center px-4">
@@ -48,7 +48,7 @@ export default function TradePageLoader() {
               />
             </motion.div>
           </div>
-          <p className="text-lg font-semibold uppercase text-white">Loading all the godlies...</p>
+          <p className="text-lg font-bold text-white uppercase">Loading all the godlies</p>
         </motion.div>
       </div>
     </motion.div>

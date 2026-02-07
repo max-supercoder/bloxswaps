@@ -133,7 +133,7 @@ export default async function CategoryPage({
   };
 
   return (
-    <div className="min-h-screen bg-dark -mt-24 pt-16 pb-24">
+    <div className="min-h-screen -mt-24 pt-16 pb-24">
       <JsonLd data={jsonLd} />
       <div className="relative">
         <div className="absolute inset-0 bg-custom-radial opacity-10 pointer-events-none" />
@@ -155,7 +155,7 @@ export default async function CategoryPage({
           )}
           <div className="absolute inset-0 bg-linear-to-b from-dark/80 via-dark/60 to-dark" />
           <div className="absolute inset-0 flex items-center">
-            <div className="container mx-auto px-4 sm:px-6">
+            <div className="container mx-auto px-4 sm:px-6 mt-10">
               <h1 className="text-4xl md:text-5xl lg:text-6xl font-bold text-white mb-4">
                 {category.title}
               </h1>
