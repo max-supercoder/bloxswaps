@@ -109,6 +109,7 @@ export default function TypeFilter({ isRight = false }: TypeFilterProps) {
           title: "text-white text-[14px] font-semibold ",
           base: "p-2.5 mt-5 w-full !bg-dark-blue-two !shadow-custom-light rounded-md",
         }}
+        HeadingComponent="div"
         title={t("PAGES.VALUE_SHEET.FILTERS.TYPE")}
       >
         <div className="mt-2.5 w-full">

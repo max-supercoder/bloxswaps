@@ -416,6 +416,7 @@ export default function OfferTradeCard({
               ),
               content: "p-0",
             }}
+            HeadingComponent="div"
             title={
               <div
                 className={cn(

@@ -545,6 +545,10 @@
       }
     },
     "HOME_PAGE": {
+      "SEO": {
+        "TITLE": "BloxSwaps - Natychmiastowa strona handlowa MM2",
+        "DESC": "Handluj przedmiotami MM2 natychmiast dzięki BloxSwaps. Zautomatyzowany system botów 24/7, tysiące przedmiotów i transakcje zakończone w mniej niż 2 minuty. Bezpiecznie i pewnie."
+      },
       "HERO_SECTION": {
         "HEADING": "<accent>BEZPIECZNY I SZYBKI</accent> HANDEL ITEMAMI MM2!",
         "SUBTITLE": "Zdobądź itemy MM2, które chcesz, <accent>bez scamu, szybko i łatwo.</accent>",

@@ -2,6 +2,7 @@ import { cn } from "@heroui/theme";
 import CTACharacter from "@web/public/images/homepage/cta-character.png";
 import CTAGingerscopeBehindCharacter from "@web/public/images/homepage/cta-gingerscope-2.png";
 import CTAGingerscope from "@web/public/images/homepage/cta-gingerscope.png";
+import { Link } from "@web/src/i18n/navigation";
 import { getTranslations } from "next-intl/server";
 import Image from "next/image";
 import { SiRoblox } from "react-icons/si";
@@ -49,11 +50,11 @@ export default async function CTASection() {
           <div className="relative z-20 flex flex-col items-center md:items-start gap-4 md:gap-[21px] px-6 sm:px-8 md:px-16 py-8 md:py-12 w-full md:max-w-2xl">
             {/* Frame 107 - heading + subtitle */}
             <div className="flex flex-col items-center md:items-start gap-2.5 text-center md:text-left">
-              <h2 className="font-extrabold uppercase text-white leading-[120%] text-[24px] sm:text-[32px] lg:text-[44.9px]">
+              <div className="font-extrabold uppercase text-white leading-[120%] text-[24px] sm:text-[32px] lg:text-[44.9px]">
                 <span className="whitespace-nowrap">{t("HEADING_LINE_1")}</span>
                 <br />
                 <span className="whitespace-nowrap">{t("HEADING_LINE_2")}</span>
-              </h2>
+              </div>
 
               <p className="text-white font-medium text-sm md:text-base leading-[144%]">
                 {t("DESCRIPTION")}
@@ -61,8 +62,8 @@ export default async function CTASection() {
             </div>
 
             {/* CTA Button */}
-            <button
-              type="button"
+            <Link
+              href="/trade-mm2"
               className={cn(
                 // Gradient border (outer layer)
                 "before:absolute before:inset-0 before:rounded-md",
@@ -83,7 +84,7 @@ export default async function CTASection() {
             >
               <SiRoblox className="mr-2 -translate-y-0.5" size={21} />
               {t("CTA_BUTTON")}
-            </button>
+            </Link>
             {/* Dotted pattern - bottom left */}
             <div className="hidden md:block absolute z-5 h-111 w-111 -left-63 opacity-60 -bottom-58 -rotate-180 dotted-pattern-circular-grid-bg pointer-events-none" />
           </div>

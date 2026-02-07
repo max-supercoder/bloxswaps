@@ -583,11 +583,11 @@ export default function MostTradedSection() {
     <section className="h-fit w-full px-9 sm:px-16 sm:py-16 xl:px-56 2xl:px-72 relative">
       {/* Header and controls */}
       <div className="h-fit flex items-start justify-between">
-        <h2 className="text-2xl font-semibold max-w-3/4">
+        <div className="text-2xl font-semibold max-w-3/4">
           {t.rich("HEADING", {
             accent: (chunks) => <span className="text-accent">{chunks}</span>,
           })}
-        </h2>
+        </div>
         <div className="h-10 flex gap-3">
           <Button
             onPress={() => scroll("left")}

@@ -545,6 +545,10 @@
       }
     },
     "HOME_PAGE": {
+      "SEO": {
+        "TITLE": "BloxSwaps - Instant MM2 Trading Website",
+        "DESC": "Trade MM2 items instantly with BloxSwaps. Automated 24/7 bot system, thousands of items, and trades complete in under 2 minutes. Safe and secure."
+      },
       "HERO_SECTION": {
         "HEADING": "<accent>SAFE & INSTANT</accent> MM2 ITEMS TRADING!",
         "SUBTITLE": "Get the MM2 items you want with <accent>no scams, fast and easy.</accent>",

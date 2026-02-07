@@ -545,6 +545,10 @@
       }
     },
     "HOME_PAGE": {
+      "SEO": {
+        "TITLE": "BloxSwaps - Site de Negociação Instantânea MM2",
+        "DESC": "Troque itens de MM2 instantaneamente com o BloxSwaps. Sistema automatizado de bots 24/7, milhares de itens e negociações concluídas em menos de 2 minutos. Seguro e protegido."
+      },
       "HERO_SECTION": {
         "HEADING": "<accent>SEGURO E INSTANTÂNEO</accent> TRADE DE ITENS MM2!",
         "SUBTITLE": "Recebe os itens MM2 que queres com <accent>sem fraudes, rápido e fácil.</accent>",

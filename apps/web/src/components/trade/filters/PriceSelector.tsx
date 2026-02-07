@@ -182,6 +182,7 @@ export default function PriceSelector({
           title: "text-white text-[14px] font-semibold ",
           base: "py-2.5 mt-5 w-full !bg-dark-blue-two !shadow-custom-light rounded-md px-4",
         }}
+        HeadingComponent="div"
         title={t("PAGES.TRADE.FILTERS.PRICE_SELECTOR.TITLE")}
       >
         <div className="mt-2.5 flex gap-2 items-center w-full justify-between max-w-full">

@@ -11,7 +11,7 @@ import HowItWorksSection from "./_components/HowItWorksSection";
 import MostTradedSection from "./_components/MostTradedSection";
 
 export const generateMetadata = async ({ params }: PageProps<"/[locale]">): Promise<Metadata> => {
-  const t = await getTranslations("PAGES.SEO.DEFAULT");
+  const t = await getTranslations("PAGES");
   const { locale } = await params;
   const currentLocale = locale;
 
@@ -28,8 +28,8 @@ export const generateMetadata = async ({ params }: PageProps<"/[locale]">): Prom
     routing.locales.map((lang) => [lang, `${siteDomain}${getLocalePath(lang)}`]),
   );
 
-  const title = t("TITLE");
-  const description = t("DESC");
+  const title = t("HOME_PAGE.SEO.TITLE");
+  const description = t("HOME_PAGE.SEO.DESC");
 
   return generateSEO({
     metadataBase: new URL(siteDomain),
@@ -47,13 +47,13 @@ export const generateMetadata = async ({ params }: PageProps<"/[locale]">): Prom
       title,
       description,
       url: canonicalUrl,
-      siteName: t("SITE_NAME"),
+      siteName: t("SEO.DEFAULT.SITE_NAME"),
       images: [
         {
           url: ogImageUrl,
           width: 1200,
           height: 630,
-          alt: `${title} - ${t("OG_IMAGE_ALT_SUFFIX")}`,
+          alt: `${title} - ${t("SEO.DEFAULT.OG_IMAGE_ALT_SUFFIX")}`,
         },
       ],
       type: "website",

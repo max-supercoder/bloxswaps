@@ -22,6 +22,7 @@ export default function robots(): MetadataRoute.Robots {
         disallow: [
           "/admin",
           "/api",
+          "/affiliate",
           // Block querystring variants of trade-mm2 to avoid crawl duplicates
           "/trade-mm2?*",
           "/*/trade-mm2?*",
@@ -29,7 +30,7 @@ export default function robots(): MetadataRoute.Robots {
         ],
       },
     ],
-    sitemap: `${baseUrl}/sitemap.xml`,
+    sitemap: `${baseUrl}/sitemap-index.xml`,
     host: new URL(baseUrl).host,
   };
 }

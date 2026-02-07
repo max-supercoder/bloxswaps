@@ -135,6 +135,7 @@ export default function RarityFilter({ isRight = false }: RarityFiltersProps) {
           title: "text-white text-[14px] font-semibold ",
           base: "p-2.5 mt-5 w-full !bg-dark-blue-two !shadow-custom-light rounded-md",
         }}
+        HeadingComponent="div"
         title={t("RARITY")}
       >
         <div className="mt-2.5 w-full">
