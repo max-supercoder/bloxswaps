@@ -57,6 +57,15 @@ export class DataCache<T> {
   }
 
   /**
+   * Manually refresh the data in the cache
+   */
+  async refresh(): Promise<T> {
+    if (this.activeRequest) return this.activeRequest;
+    this.activeRequest = this.fetchAndRefresh(new Date());
+    return this.activeRequest;
+  }
+
+  /**
    * Fetch the data and refresh the cache
    */
   private async fetchAndRefresh(requestTime: Date): Promise<T> {

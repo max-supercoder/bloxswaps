@@ -1,21 +1,24 @@
 import { Settings } from '@api/src/common/types/settings.types';
+import { DataCache } from '@api/src/common/utils/data-cache';
 import { SETTINGS_CACHE_TTL, settingsSchema } from '@api/src/constants/settings.constants';
 import { Injectable, OnModuleInit } from '@nestjs/common';
-import { differenceInMilliseconds } from 'date-fns';
 import { PrismaService } from '../prisma/prisma.service';
 
 @Injectable()
 export class SettingService implements OnModuleInit {
-  private lastCacheRefresh = new Date();
-  private settingsCache: Settings;
+  private settingsCache = new DataCache<Settings>(
+    async () => this.fetchSettings(),
+    SETTINGS_CACHE_TTL,
+    false
+  );
 
   constructor(private prisma: PrismaService) {}
 
   async onModuleInit() {
-    await this.refreshSettings();
+    await this.settingsCache.refresh();
   }
 
-  async refreshSettings() {
+  private async fetchSettings() {
     const overridenSettings = await this.prisma.setting.findMany();
     // Try to parse settings from the database using normal JSON parsing. Then, update the cache based on this
     // normal JSON parsing, or simply just use the string if the value cannot be parsed.
@@ -30,17 +33,11 @@ export class SettingService implements OnModuleInit {
     // Only store config values that are known keys - ignore others, we won't have any use for them in code
     // Additionally, if settings in the DB have been incorrectly manually edited, they will not be parsed correctly, so won't be
     // included in the cache, or their default value will be used instead for safety.
-    this.settingsCache = settingsSchema.parse(objectifiedOverridenSettings);
+    return settingsSchema.parse(objectifiedOverridenSettings);
   }
 
   async getSettings(): Promise<Settings> {
-    const now = new Date();
-    // Refresh the cache if necessary
-    if (differenceInMilliseconds(now, this.lastCacheRefresh) > SETTINGS_CACHE_TTL) {
-      await this.refreshSettings();
-      this.lastCacheRefresh = now;
-    }
-    return this.settingsCache;
+    return await this.settingsCache.get();
   }
 
   async getSetting<K extends keyof Settings>(key: K): Promise<Settings[K]> {
@@ -62,7 +59,7 @@ export class SettingService implements OnModuleInit {
       )
     );
 
-    // Update the local cache
-    Object.assign(this.settingsCache, validatedSettings);
+    // Update the local cache by force refresh
+    await this.settingsCache.refresh();
   }
 }
