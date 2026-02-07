@@ -119,9 +119,9 @@ const HeroStats = async () => {
           >
             {item.icon}
             <div className="xl:min-w-40 text-start col-span-2">
-              <h3 className="text-white text-2xl xl:text-3xl font-bold w-full">
+              <div className="text-white text-2xl xl:text-3xl font-bold w-full">
                 {typeof item.value === "number" ? <CountUp to={item.value} /> : item.value}
-              </h3>
+              </div>
               <p className="text-gray-400 text-sm xl:text-base row-span-1">{item.label}</p>
             </div>
           </div>

@@ -56,11 +56,11 @@ const Header = () => {
     <div className="w-full h-16 md:h-9 relative">
       <div className="w-full absolute inset-0 h-fit flex items-center justify-center max-w-full gap-6 px-1">
         <div className="h-divider w-full shrink bg-linear-to-l from-white/50 via-white/5 to-transparent  sm:max-w-full" />
-        <h3 className="font-semibold text-2xl lg:text-3xl text-center shrink-0 max-w-[218px] sm:max-w-full">
+        <div className="font-semibold text-2xl lg:text-3xl text-center shrink-0 max-w-[218px] sm:max-w-full">
           {t.rich("HEADING", {
             accent: (chunks) => <span className="text-accent">{chunks}</span>,
           })}
-        </h3>
+        </div>
         <div className="h-divider w-full shrink bg-linear-to-r from-accent/50 via-accent/5 to-transparent sm:max-w-full" />
       </div>
     </div>
@@ -194,7 +194,7 @@ const HowItWorksStepsParagraphs = () => {
             }}
           >
             {icon}
-            <h3 className="font-semibold text-xl uppercase">
+            <div className="font-semibold text-xl uppercase">
               {heading.split(" ").map((word, index, wordsArray) =>
                 progressIndex !== PROGRESS_CHECKPOINTS.length - 1 ? (
                   <span key={`highlited-${word}`} className={`${index === 0 && "text-accent"} `}>
@@ -209,7 +209,7 @@ const HowItWorksStepsParagraphs = () => {
                   </span>
                 ),
               )}
-            </h3>
+            </div>
             <p className="whitespace-normal text-md text-gray-500"> {description}</p>
           </div>
         );
@@ -287,9 +287,9 @@ const Footer = () => {
           >
             <div className="w-full h-[38px] flex items-center gap-2.5 justify-start text-white">
               {card.icon}
-              <h4 className="font-semibold text-lg leading-[112%] text-white uppercase whitespace-pre-line">
+              <div className="font-semibold text-lg leading-[112%] text-white uppercase whitespace-pre-line">
                 {card.title}
-              </h4>
+              </div>
             </div>
 
             <p className="font-normal text-sm leading-[140%] text-[#CEDDFF]/66">

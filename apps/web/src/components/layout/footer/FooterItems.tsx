@@ -117,9 +117,9 @@ export default function FooterItems() {
         return (
           <div key={`${menu.colLabel}-column`} className="w-full lg:w-auto">
             <div className="mb-8 lg:mb-0">
-              <h3 className="text-white text-lg font-semibold mb-6 relative before:absolute before:w-8 before:h-0.5 before:bg-accent before:-bottom-2 before:left-0">
+              <div className="text-white text-lg font-semibold mb-6 relative before:absolute before:w-8 before:h-0.5 before:bg-accent before:-bottom-2 before:left-0">
                 {menu.colLabel}
-              </h3>
+              </div>
               <ul className="space-y-4">
                 {menu.items.map((item) => {
                   const isInternal = item.kind === "internal";
@@ -164,9 +164,9 @@ export default function FooterItems() {
 
       <div className="w-full lg:w-auto">
         <div className="mb-8 lg:mb-0">
-          <h3 className="text-white text-lg font-semibold mb-6 relative before:absolute before:w-8 before:h-0.5 before:bg-accent before:-bottom-2 before:left-0">
+          <div className="text-white text-lg font-semibold mb-6 relative before:absolute before:w-8 before:h-0.5 before:bg-accent before:-bottom-2 before:left-0">
             {t("SOCIALS.TITLE")}
-          </h3>
+          </div>
           <div className="flex items-center gap-3 flex-wrap">
             {socialHandles.map((item) => (
               <a
