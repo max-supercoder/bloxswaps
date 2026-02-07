@@ -2,7 +2,7 @@
 
 import { Accordion, AccordionItem } from "@heroui/react";
 
-import { type AnswerBlock, type TradeFaqItem } from "./tradeFaqContent";
+import type { AnswerBlock, TradeFaqItem } from "./tradeFaqContent";
 
 const accordionItemClass =
   "py-3 sm:py-4 px-4 sm:px-6 mb-3 sm:mb-4 bg-dark-blue-two rounded-lg border border-grey/20";

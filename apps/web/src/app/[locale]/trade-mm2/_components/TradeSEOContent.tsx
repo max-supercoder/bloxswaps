@@ -27,7 +27,7 @@ export default async function TradeSEOContent() {
       <div className="mx-auto max-w-7xl">
         <div className="font-rubik text-base leading-relaxed space-y-8">
           <div className="space-y-4">
-            <h2 className="font-semibold text-white text-2xl">{t("FAQ_TITLE")}</h2>
+            <h1 className="font-semibold text-white text-2xl">{t("TITLE")}</h1>
           </div>
 
           <TradeFAQAccordion items={faqItems} />
