@@ -9,6 +9,7 @@ import {
   UserIcon,
 } from "@phosphor-icons/react";
 import { HandshakeIcon } from "@phosphor-icons/react/dist/ssr";
+import { useTranslations } from "next-intl";
 import { type CSSProperties, memo, type SVGProps, useEffect, useState } from "react";
 import RadialGlow from "./common/RadialGlow";
 
@@ -48,17 +49,23 @@ const Triangle = (props: {
   </svg>
 );
 
-const Header = () => (
-  <div className="w-full h-16 md:h-9 relative">
-    <div className="w-full absolute inset-0 h-fit flex items-center justify-center max-w-full gap-6 px-1">
-      <div className="h-divider w-full shrink bg-linear-to-l from-white/50 via-white/5 to-transparent  sm:max-w-full" />
-      <h3 className="font-semibold text-2xl lg:text-3xl text-center shrink-0 max-w-[218px] sm:max-w-full">
-        START TRADING IN <span className="text-accent">3 EASY STEPS!</span>
-      </h3>
-      <div className="h-divider w-full shrink bg-linear-to-r from-accent/50 via-accent/5 to-transparent sm:max-w-full" />
+const Header = () => {
+  const t = useTranslations("PAGES.HOME_PAGE.HOW_IT_WORKS_SECTION");
+
+  return (
+    <div className="w-full h-16 md:h-9 relative">
+      <div className="w-full absolute inset-0 h-fit flex items-center justify-center max-w-full gap-6 px-1">
+        <div className="h-divider w-full shrink bg-linear-to-l from-white/50 via-white/5 to-transparent  sm:max-w-full" />
+        <h3 className="font-semibold text-2xl lg:text-3xl text-center shrink-0 max-w-[218px] sm:max-w-full">
+          {t.rich("HEADING", {
+            accent: (chunks) => <span className="text-accent">{chunks}</span>,
+          })}
+        </h3>
+        <div className="h-divider w-full shrink bg-linear-to-r from-accent/50 via-accent/5 to-transparent sm:max-w-full" />
+      </div>
     </div>
-  </div>
-);
+  );
+};
 
 const youtubeEmbedParamsMap = {
   controls: false,
@@ -125,42 +132,44 @@ const HowItWorksStepsCheckpoints = (props: { progress: number }) => {
   );
 };
 
-const HowItWorksStepsProgressBar = (props: { progress: number }) => (
-  <div className="h-full w-2 relative">
-    <Progress
-      classNames={{
-        base: "w-[650px] h-2 absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 rotate-90 origin-center",
-        track: "drop-shadow-md border border-default bg-default-100 bg-[#8A95AC2E]",
-        indicator: "bg-accent transition-all duration-[10ms] ease-linear",
-        label: "hidden",
-        value: "hidden",
-      }}
-      aria-label="Video progress"
-      value={props.progress}
-    />
-  </div>
-);
+const HowItWorksStepsProgressBar = (props: { progress: number }) => {
+  const t = useTranslations("PAGES.HOME_PAGE.HOW_IT_WORKS_SECTION");
+
+  return (
+    <div className="h-full w-2 relative">
+      <Progress
+        classNames={{
+          base: "w-[650px] h-2 absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 rotate-90 origin-center",
+          track: "drop-shadow-md border border-default bg-default-100 bg-[#8A95AC2E]",
+          indicator: "bg-accent transition-all duration-[10ms] ease-linear",
+          label: "hidden",
+          value: "hidden",
+        }}
+        aria-label={t("VIDEO_PROGRESS_ARIA")}
+        value={props.progress}
+      />
+    </div>
+  );
+};
 
 const HowItWorksStepsParagraphs = () => {
+  const t = useTranslations("PAGES.HOME_PAGE.HOW_IT_WORKS_SECTION.STEPS");
   const ICON_SIZE = 34;
   const paragraphs = [
     {
       icon: <UserIcon className="text-accent" size={ICON_SIZE} weight="fill" />,
-      heading: "Connect Your Account",
-      description:
-        "Sign in with your Roblox username to get started. It is 100% safe (we never ask for your password!) and scan your inventory instantly.",
+      heading: t("STEP_1.HEADING"),
+      description: t("STEP_1.DESCRIPTION"),
     },
     {
       icon: <CursorClickIcon className="text-accent" size={ICON_SIZE} weight="fill" />,
-      heading: "Choose Your Trade",
-      description:
-        "Select the old items you want to trade away, and then pick your new dream items you want to receive from our huge shop.",
+      heading: t("STEP_2.HEADING"),
+      description: t("STEP_2.DESCRIPTION"),
     },
     {
       icon: <ArrowsLeftRightIcon className="text-accent" size={ICON_SIZE} weight="fill" />,
-      heading: "Instantly Swap",
-      description:
-        "Click confirm and add our bot as a friend on Roblox or join the game server directly and the bot will trade your new items to you instantly!",
+      heading: t("STEP_3.HEADING"),
+      description: t("STEP_3.DESCRIPTION"),
     },
   ];
 
@@ -246,29 +255,28 @@ const Body = () => {
   );
 };
 
-const ICON_SIZE = 38;
-const cards = [
-  {
-    icon: <HandshakeIcon size={ICON_SIZE} weight="fill" />,
-    title: "NO MORE\nSCAMMERS",
-    description:
-      "Trading with strangers can be scary. Our trading bots are programmed to be fair every single time. You never have to worry about getting scammed here.",
-  },
-  {
-    icon: <HouseLineIcon size={ICON_SIZE} weight="fill" />,
-    title: "HUGE\nINVENTORY",
-    description:
-      "We have thousands of items and millions of value in stock right now! You name it and we'll probably have exactly what you are looking for.",
-  },
-  {
-    icon: <LightningIcon size={ICON_SIZE} weight="fill" />,
-    title: "LIGHTNING\nFAST",
-    description:
-      "Don't waste time looking for people to trade with. Our system works automatically 24/7. You get your new items as soon as you hit the button.",
-  },
-];
+const CARD_ICON_SIZE = 38;
 
 const Footer = () => {
+  const t = useTranslations("PAGES.HOME_PAGE.HOW_IT_WORKS_SECTION.CARDS");
+  const cards = [
+    {
+      icon: <HandshakeIcon size={CARD_ICON_SIZE} weight="fill" />,
+      title: t("CARD_1.TITLE"),
+      description: t("CARD_1.DESCRIPTION"),
+    },
+    {
+      icon: <HouseLineIcon size={CARD_ICON_SIZE} weight="fill" />,
+      title: t("CARD_2.TITLE"),
+      description: t("CARD_2.DESCRIPTION"),
+    },
+    {
+      icon: <LightningIcon size={CARD_ICON_SIZE} weight="fill" />,
+      title: t("CARD_3.TITLE"),
+      description: t("CARD_3.DESCRIPTION"),
+    },
+  ];
+
   return (
     <>
       <div className="w-full grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">

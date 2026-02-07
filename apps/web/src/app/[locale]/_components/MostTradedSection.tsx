@@ -5,6 +5,7 @@ import GridItemCard from "@web/src/components/trade/cards/GridItemCard";
 import { useIsMobile } from "@web/src/hooks/util/useDeviceType";
 import { Link } from "@web/src/i18n/navigation";
 import { motion, type PanInfo } from "framer-motion";
+import { useTranslations } from "next-intl";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { MdChevronLeft, MdChevronRight } from "react-icons/md";
 import RadialGlow from "./common/RadialGlow";
@@ -462,6 +463,7 @@ const MOST_TRADED_ITEM_DATA = [
 ];
 
 export default function MostTradedSection() {
+  const t = useTranslations("PAGES.HOME_PAGE.MOST_TRADED_SECTION");
   const scrollRef = useRef<HTMLDivElement>(null);
   const [isDragging, setIsDragging] = useState(false);
   const [isAtStart, setIsAtStart] = useState(true);
@@ -581,7 +583,9 @@ export default function MostTradedSection() {
       {/* Header and controls */}
       <div className="h-fit flex items-start justify-between">
         <h2 className="text-2xl font-semibold max-w-3/4">
-          OUR <span className="text-accent">MOST TRADED MM2</span> ITEMS
+          {t.rich("HEADING", {
+            accent: (chunks) => <span className="text-accent">{chunks}</span>,
+          })}
         </h2>
         <div className="h-10 flex gap-3">
           <Button

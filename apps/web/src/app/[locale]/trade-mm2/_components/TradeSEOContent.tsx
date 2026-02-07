@@ -1,8 +1,10 @@
 import JsonLd from "@web/src/components/JsonLd";
+import { getTranslations } from "next-intl/server";
 import TradeFAQAccordion from "./TradeFAQAccordion";
 import { TRADE_FAQ_CONTENT, blocksToPlainText } from "./tradeFaqContent";
 
-export default function TradeSEOContent() {
+export default async function TradeSEOContent() {
+  const t = await getTranslations("PAGES.TRADE.SEO_CONTENT");
   const faqJsonLd = {
     "@context": "https://schema.org",
     "@type": "FAQPage",
@@ -23,9 +25,7 @@ export default function TradeSEOContent() {
       <div className="mx-auto max-w-7xl">
         <div className="font-rubik text-base leading-relaxed space-y-8">
           <div className="space-y-4">
-            <h2 className="font-semibold text-white text-2xl">
-              Frequently Asked Questions
-            </h2>
+            <h2 className="font-semibold text-white text-2xl">{t("FAQ_TITLE")}</h2>
           </div>
 
           <TradeFAQAccordion />

@@ -2,10 +2,14 @@ import { cn } from "@heroui/theme";
 import CTACharacter from "@web/public/images/homepage/cta-character.png";
 import CTAGingerscopeBehindCharacter from "@web/public/images/homepage/cta-gingerscope-2.png";
 import CTAGingerscope from "@web/public/images/homepage/cta-gingerscope.png";
+import { getTranslations } from "next-intl/server";
 import Image from "next/image";
 import { SiRoblox } from "react-icons/si";
 import RadialGlow from "./common/RadialGlow";
-export default function CTASection() {
+
+export default async function CTASection() {
+  const t = await getTranslations("PAGES.HOME_PAGE.CTA_SECTION");
+
   return (
     <section className="h-fit w-full px-9 sm:px-16 xl:px-56 2xl:px-72 pb-16 relative">
       {/* Wrapper for overflow */}
@@ -23,7 +27,7 @@ export default function CTASection() {
           {/* Gingerscope 2 - smaller rotated texture */}
           <Image
             src={CTAGingerscopeBehindCharacter}
-            alt="Gingerscope behind character"
+            alt={t("IMAGES.GINGERSCOPE_BEHIND_CHARACTER_ALT")}
             width={486}
             height={237}
             className="hidden lg:block absolute z-10 left-[755px] top-[74px] pointer-events-none select-none object-cover"
@@ -36,7 +40,7 @@ export default function CTASection() {
           {/* Character render image */}
           <Image
             src={CTACharacter}
-            alt="CTA Character"
+            alt={t("IMAGES.CHARACTER_ALT")}
             className="hidden md:block absolute pointer-events-none -right-[12%] -bottom-1/2 select-none z-10 h-[400px] md:h-[600px] md:w-[600px] w-auto object-contain rotate-6"
             aria-hidden="true"
           />
@@ -46,17 +50,13 @@ export default function CTASection() {
             {/* Frame 107 - heading + subtitle */}
             <div className="flex flex-col items-center md:items-start gap-2.5 text-center md:text-left">
               <h2 className="font-extrabold uppercase text-white leading-[120%] text-[24px] sm:text-[32px] lg:text-[44.9px]">
-                <span className="whitespace-nowrap">START UPGRADING</span>
+                <span className="whitespace-nowrap">{t("HEADING_LINE_1")}</span>
                 <br />
-                <span className="whitespace-nowrap">YOUR INVENTORY</span>
+                <span className="whitespace-nowrap">{t("HEADING_LINE_2")}</span>
               </h2>
 
               <p className="text-white font-medium text-sm md:text-base leading-[144%]">
-                Stop wasting time waiting in lobbies. Use our bot to get your{" "}
-                <span className="hidden lg:inline">
-                  <br />
-                </span>
-                dream items instantly right now!
+                {t("DESCRIPTION")}
               </p>
             </div>
 
@@ -82,7 +82,7 @@ export default function CTASection() {
               )}
             >
               <SiRoblox className="mr-2 -translate-y-0.5" size={21} />
-              Start Trading
+              {t("CTA_BUTTON")}
             </button>
             {/* Dotted pattern - bottom left */}
             <div className="hidden md:block absolute z-5 h-111 w-111 -left-63 opacity-60 -bottom-58 -rotate-180 dotted-pattern-circular-grid-bg pointer-events-none" />
@@ -91,7 +91,7 @@ export default function CTASection() {
         {/* Gingerscope 3 - large overlay texture (outside overflow-hidden container) */}
         <Image
           src={CTAGingerscope}
-          alt="Gingerscope in the background"
+          alt={t("IMAGES.GINGERSCOPE_BACKGROUND_ALT")}
           fill
           className="absolute mix-blend-overlay pointer-events-none select-none object-cover rounded-[18px]"
           aria-hidden="true"
