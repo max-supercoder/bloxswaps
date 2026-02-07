@@ -9,6 +9,17 @@ const intlMiddleware = createMiddleware(routing);
 
 export function proxy(request: NextRequest) {
   const hasSessionCookie = request.cookies.has("bloxswaps.sid");
+  const hasNextRouterPrefetchHeader = request.headers.has("next-router-prefetch");
+  const hasSegmentPrefetchHeader = request.headers.has("next-router-segment-prefetch");
+  const purposeHeader = request.headers.get("purpose");
+  const acceptHeader = request.headers.get("accept") ?? "";
+
+  const isPrefetch =
+    hasNextRouterPrefetchHeader ||
+    hasSegmentPrefetchHeader ||
+    purposeHeader?.toLowerCase() === "prefetch";
+  const isRsc = request.headers.has("rsc");
+  const isDocumentNavigation = acceptHeader.includes("text/html") && !isPrefetch && !isRsc;
 
   const pathname = request.nextUrl.pathname;
 
@@ -33,7 +44,7 @@ export function proxy(request: NextRequest) {
     return response;
   }
 
-  if (response.status === 307) {
+  if (response.status === 307 && isDocumentNavigation) {
     const location = response.headers.get("location");
 
     if (!location) return response;
@@ -63,7 +74,23 @@ export const config = {
       missing: [
         { type: "header", key: "next-router-prefetch" },
         { type: "header", key: "purpose", value: "prefetch" },
+        { type: "header", key: "next-router-segment-prefetch" },
       ],
+    },
+    {
+      source:
+        "/((?!api|_next/.*|favicon.ico|sitemap.xml|robots.txt|.*\\.(?:png|jpg|jpeg|svg|webp|ico|css|js|woff2?|ttf|otf|mp4|webm)).*)",
+      has: [{ type: "header", key: "next-router-prefetch" }],
+    },
+    {
+      source:
+        "/((?!api|_next/.*|favicon.ico|sitemap.xml|robots.txt|.*\\.(?:png|jpg|jpeg|svg|webp|ico|css|js|woff2?|ttf|otf|mp4|webm)).*)",
+      has: [{ type: "header", key: "purpose", value: "prefetch" }],
+    },
+    {
+      source:
+        "/((?!api|_next/.*|favicon.ico|sitemap.xml|robots.txt|.*\\.(?:png|jpg|jpeg|svg|webp|ico|css|js|woff2?|ttf|otf|mp4|webm)).*)",
+      has: [{ type: "header", key: "next-router-segment-prefetch" }],
     },
   ],
 };
