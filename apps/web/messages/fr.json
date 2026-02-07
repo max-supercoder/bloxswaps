@@ -94,6 +94,10 @@
       }
     },
     "TRADE": {
+      "SEO": {
+        "TITLE": "Négociez des articles MM2 instantanément - Trading 24h/24, 7j/7",
+        "DESC": "Parcourez des milliers d'articles MM2 et effectuez des transactions instantanées. Le système automatisé de bot effectue les transactions en moins de 2 minutes. Transactions sécurisées, rapides et sans fraude."
+      },
       "COMMON": {
         "YOUR_OFFER": "Votre Offre",
         "YOU_RECEIVE": "Vous Recevez",
