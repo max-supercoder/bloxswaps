@@ -280,7 +280,7 @@ export default function Client({ affiliateCode }: { affiliateCode: string }) {
   );
 
   return (
-    <div className="w-full min-h-screen mx-auto px-2 sm:px-4 py-8 bg-[radial-gradient(ellipse_at_top,var(--tw-gradient-stops))] from-[#EA384D]/20 via-[#0F121C] to-[#0F121C] flex items-center justify-center -mt-16 pt-20">
+    <div className="w-full min-h-screen mx-auto px-2 sm:px-4 py-8 bg-[radial-gradient(ellipse_at_top,var(--tw-gradient-stops))] from-[#EA384D]/20 via-[#0F121C] to-[#0F121C] flex items-center justify-center pt-20">
       <motion.div
         animate="show"
         className="p-2 sm:p-4 flex flex-col gap-3 w-full max-w-5xl h-full"

@@ -37,13 +37,15 @@ const LanguageDropdown = dynamic(() => import("./LanguageDropdown").then((mod) =
 
 type HeaderMode = "compact" | "expanded";
 
-const TRADE_SEGMENT = "trade-mm2";
+const EXPANDED_SEGMENTS = ["trade-mm2", "admin", "values"];
 
 const resolveHeaderMode = (pathname: string, locale: string): HeaderMode => {
   const [normalizedPathname = ""] = pathname.split("?");
   const segments = normalizedPathname.split("/").filter(Boolean);
   const routeStartIndex = segments[0] === locale ? 1 : 0;
-  return segments[routeStartIndex] === TRADE_SEGMENT ? "expanded" : "compact";
+  return segments[routeStartIndex] && EXPANDED_SEGMENTS.includes(segments[routeStartIndex])
+    ? "expanded"
+    : "compact";
 };
 
 export default function Header() {
