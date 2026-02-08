@@ -7,11 +7,11 @@ terraform {
   }
 
   backend "s3" {
-    bucket         = "bloxswaps-terraform-state"
-    key            = "production/terraform.tfstate"
-    region         = "us-east-2"
-    encrypt        = true
-    dynamodb_table = "bloxswaps-terraform-locks"
+    bucket       = "bloxswaps-terraform-state"
+    key          = "production/terraform.tfstate"
+    region       = "us-east-2"
+    encrypt      = true
+    use_lockfile = true
   }
 }
 
