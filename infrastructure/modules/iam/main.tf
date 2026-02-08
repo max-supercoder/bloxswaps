@@ -28,7 +28,7 @@ data "aws_iam_policy_document" "github_assume_role_policy" {
 }
 
 resource "aws_iam_role" "global_terraform" {
-  name               = "GithubActionsGlobalTerraform"
+  name               = "GithubActionsBloxswapsGlobalTerraform"
   description        = "Admin role for GitHub Actions to manage Bloxswaps global terraform infra"
   assume_role_policy = data.aws_iam_policy_document.github_assume_role_policy.json
 }
