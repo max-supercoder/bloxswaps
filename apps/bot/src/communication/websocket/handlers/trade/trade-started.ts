@@ -4,7 +4,7 @@ import { MESSAGE_TYPES } from "../../../../constants/messaging.constants.js";
 import { tradeTimeoutService } from "../../../../services/trade-timeout.service.js";
 import type { TradeWithAllRelations } from "../../../services/trade.js";
 import type { TradeStartedMessage } from "../../schemas/index.js";
-import type { TradeState } from "../../types.js";
+import type { GameTradeItem, TradeState } from "../../types.js";
 import { performFraudCheck } from "../../utils/fraud-detection.js";
 import { getDisplayName } from "../../utils/items.js";
 import { BaseEventHandler } from "../base-handler.js";
@@ -137,6 +137,13 @@ export class TradeStartedHandler extends BaseEventHandler<TradeStartedMessage> {
             quantity: item.quantity,
             category: item.itemDetails.type,
           })),
+        expectedBotItems: botTrade.items
+          .filter((item) => item.tradeRole === TradeRole.APP)
+          .map((item) => ({
+            name: item.itemDetails.inGameName,
+            quantity: item.quantity,
+            category: item.itemDetails.type,
+          })),
         gameData,
       };
 
@@ -238,7 +245,7 @@ export class TradeStartedHandler extends BaseEventHandler<TradeStartedMessage> {
   private async handleMissingItems(
     botId: string,
     userTrade: TradeWithAllRelations,
-    missingItems: any[],
+    missingItems: GameTradeItem[],
   ): Promise<void> {
     const missingItemsText = missingItems
       .map((item) => `${item.quantity}x${getDisplayName(item.name)}`)
