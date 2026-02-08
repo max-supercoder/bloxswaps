@@ -8,3 +8,7 @@ module "ecr_api" {
   source = "../../modules/ecr"
   name   = "bloxswaps-api"
 }
+
+module "iam_roles" {
+  source = "../../modules/iam"
+}
