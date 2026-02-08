@@ -32,7 +32,7 @@ jobs:
       - name: Configure AWS Credentials
         uses: aws-actions/configure-aws-credentials@v4
         with:
-          role-to-assume: arn:aws:iam::225135750159:role/GithubActionsBloxswapsProdMigrations
+          role-to-assume: arn:aws:iam::225135750159:role/GithubActionsBloxswapsGlobalTerraform
           role-session-name: gh-${{ github.run_id }}-${{ github.run_attempt }}
           aws-region: us-east-2
 
