@@ -6,99 +6,83 @@ interface InventoryItem {
   inGameName: string;
 }
 
+type ItemChange = {
+  name: string;
+  category: string;
+  expected: number;
+  actual: number;
+};
+
 export interface InventoryVerificationResult {
   itemsMoved: boolean;
   details: {
     userGaveItems: boolean;
     botGaveItems: boolean;
-    userItemChanges: Array<{ name: string; category: string; expected: number; actual: number }>;
-    botItemChanges: Array<{ name: string; category: string; expected: number; actual: number }>;
+    userItemChanges: ItemChange[];
+    botItemChanges: ItemChange[];
   };
 }
 
-/**
- * Compare user inventory snapshots to determine if trade items actually moved.
- *
- * For items the user was supposed to give (expectedUserItems):
- *   Check if user quantity DECREASED by at least the expected amount.
- *
- * For items the bot was supposed to give (expectedBotItems):
- *   Check if user quantity INCREASED by at least the expected amount.
- *
- * Returns itemsMoved=true if either direction shows full movement
- * (conservative — protects against item loss).
- */
+function getInventoryKey(name: string, category: string): string {
+  return `${name}:${category}`;
+}
+
+function createInventoryMap(inventory: InventoryItem[]): Map<string, number> {
+  const inventoryMap = new Map<string, number>();
+
+  for (const item of inventory) {
+    const key = getInventoryKey(item.inGameName, item.type);
+    inventoryMap.set(key, (inventoryMap.get(key) ?? 0) + item.quantity);
+  }
+
+  return inventoryMap;
+}
+
+function buildItemChanges(
+  expectedItems: GameTradeItem[],
+  initialMap: Map<string, number>,
+  currentMap: Map<string, number>,
+  direction: "increase" | "decrease",
+): ItemChange[] {
+  return expectedItems.map((expectedItem) => {
+    const key = getInventoryKey(expectedItem.name, expectedItem.category);
+    const initialQuantity = initialMap.get(key) ?? 0;
+    const currentQuantity = currentMap.get(key) ?? 0;
+    const actualChange =
+      direction === "decrease"
+        ? initialQuantity - currentQuantity
+        : currentQuantity - initialQuantity;
+
+    return {
+      name: expectedItem.name,
+      category: expectedItem.category,
+      expected: expectedItem.quantity,
+      actual: actualChange,
+    };
+  });
+}
+
+function hasExpectedChange(changes: ItemChange[]): boolean {
+  return changes.every((change) => change.actual >= change.expected);
+}
+
 export function verifyItemsMovement(
   initialInventory: InventoryItem[],
   currentInventory: InventoryItem[],
   expectedUserItems: GameTradeItem[],
   expectedBotItems: GameTradeItem[],
 ): InventoryVerificationResult {
-  const initialMap = new Map<string, number>();
-  for (const item of initialInventory) {
-    const key = `${item.inGameName}:${item.type}`;
-    initialMap.set(key, (initialMap.get(key) ?? 0) + item.quantity);
-  }
+  const initialMap = createInventoryMap(initialInventory);
+  const currentMap = createInventoryMap(currentInventory);
 
-  const currentMap = new Map<string, number>();
-  for (const item of currentInventory) {
-    const key = `${item.inGameName}:${item.type}`;
-    currentMap.set(key, (currentMap.get(key) ?? 0) + item.quantity);
-  }
+  const userItemChanges = buildItemChanges(expectedUserItems, initialMap, currentMap, "decrease");
+  const botItemChanges = buildItemChanges(expectedBotItems, initialMap, currentMap, "increase");
 
-  // Check items user was supposed to give: quantity should have DECREASED
-  const userItemChanges: InventoryVerificationResult["details"]["userItemChanges"] = [];
-  let userGaveItems = expectedUserItems.length > 0;
+  const userGaveItems = hasExpectedChange(userItemChanges);
+  const botGaveItems = hasExpectedChange(botItemChanges);
 
-  for (const expected of expectedUserItems) {
-    const key = `${expected.name}:${expected.category}`;
-    const initialQty = initialMap.get(key) ?? 0;
-    const currentQty = currentMap.get(key) ?? 0;
-    const actualDecrease = initialQty - currentQty;
-
-    userItemChanges.push({
-      name: expected.name,
-      category: expected.category,
-      expected: expected.quantity,
-      actual: actualDecrease,
-    });
-
-    if (actualDecrease < expected.quantity) {
-      userGaveItems = false;
-    }
-  }
-
-  if (expectedUserItems.length === 0) {
-    userGaveItems = true;
-  }
-
-  // Check items bot was supposed to give: user quantity should have INCREASED
-  const botItemChanges: InventoryVerificationResult["details"]["botItemChanges"] = [];
-  let botGaveItems = expectedBotItems.length > 0;
-
-  for (const expected of expectedBotItems) {
-    const key = `${expected.name}:${expected.category}`;
-    const initialQty = initialMap.get(key) ?? 0;
-    const currentQty = currentMap.get(key) ?? 0;
-    const actualIncrease = currentQty - initialQty;
-
-    botItemChanges.push({
-      name: expected.name,
-      category: expected.category,
-      expected: expected.quantity,
-      actual: actualIncrease,
-    });
-
-    if (actualIncrease < expected.quantity) {
-      botGaveItems = false;
-    }
-  }
-
-  if (expectedBotItems.length === 0) {
-    botGaveItems = true;
-  }
-
-  const itemsMoved = userGaveItems || botGaveItems;
+  const hasExpectedMovement = userItemChanges.length > 0 || botItemChanges.length > 0;
+  const itemsMoved = hasExpectedMovement && userGaveItems && botGaveItems;
 
   return {
     itemsMoved,
