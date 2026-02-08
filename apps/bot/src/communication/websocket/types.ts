@@ -114,6 +114,7 @@ export interface TradeState {
   userItems: GameTradeItem[];
   botItems: GameTradeItem[];
   expectedItems: GameTradeItem[];
+  expectedBotItems: GameTradeItem[];
   gameData: GameData;
 }
 

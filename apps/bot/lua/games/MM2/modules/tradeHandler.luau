@@ -54,6 +54,7 @@ type TradeStatus = {
 -- Bot state for auto-accept
 local botState = {
 	shouldAcceptRequests = true,
+	currentBotTradeId = nil :: number?,
 }
 
 local itemsModule = nil
@@ -143,6 +144,10 @@ local function handleStateUpdate(data)
 			botState.shouldAcceptRequests = data.shouldAcceptRequests
 			print("[BOT_STATE] Auto-accept updated:", botState.shouldAcceptRequests)
 		end
+		if data.currentBotTradeId ~= nil then
+			botState.currentBotTradeId = data.currentBotTradeId
+			print("[BOT_STATE] Current bot trade ID updated:", botState.currentBotTradeId)
+		end
 	end
 end
 
@@ -221,6 +226,7 @@ local function handleTradeUpdate(data: any)
 	if getgenv().WebSocketModule then
 		getgenv().WebSocketModule.sendWSMessage("trade_updated", {
 			botId = tostring(getgenv().botId),
+			botTradeId = botState.currentBotTradeId,
 			userId = tostring(user.Player.UserId),
 			userItems = userItems,
 			botItems = botItems,
@@ -240,8 +246,10 @@ local function handleTradeAccept(complete: boolean)
 		if getgenv().WebSocketModule then
 			getgenv().WebSocketModule.sendWSMessage("trade_completed", {
 				botId = tostring(getgenv().botId),
+				botTradeId = botState.currentBotTradeId,
 			})
 		end
+		botState.currentBotTradeId = nil
 		return
 	end
 
@@ -288,6 +296,7 @@ local function handleTradeAccept(complete: boolean)
 		}
 		getgenv().WebSocketModule.sendWSMessage("trade_accept_requested", {
 			botId = tostring(getgenv().botId),
+			botTradeId = botState.currentBotTradeId,
 			tradeItems = tradeItems,
 		})
 	end
@@ -301,8 +310,10 @@ local function handleTradeDecline()
 	if getgenv().WebSocketModule then
 		getgenv().WebSocketModule.sendWSMessage("trade_cancelled", {
 			botId = tostring(getgenv().botId),
+			botTradeId = botState.currentBotTradeId,
 		})
 	end
+	botState.currentBotTradeId = nil
 end
 
 local function sendTradeRequest(playerName: string): boolean

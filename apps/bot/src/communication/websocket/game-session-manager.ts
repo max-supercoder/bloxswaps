@@ -86,7 +86,7 @@ export class GameSessionManager {
 
   async sendStateUpdate(
     botId: string,
-    updates: { shouldAcceptRequests?: boolean; autoAcceptEnabled?: boolean },
+    updates: { shouldAcceptRequests?: boolean; autoAcceptEnabled?: boolean; currentBotTradeId?: number | null },
   ): Promise<void> {
     try {
       await wsManager.sendMessage(botId, {
@@ -111,6 +111,7 @@ export class GameSessionManager {
       this.sendStateUpdate(botId, {
         shouldAcceptRequests: shouldAccept,
         autoAcceptEnabled: state.autoAcceptEnabled,
+        currentBotTradeId: state.currentTrade?.tradeId ?? null,
       });
     }
   }
