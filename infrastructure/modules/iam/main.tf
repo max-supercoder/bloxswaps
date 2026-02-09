@@ -33,7 +33,18 @@ resource "aws_iam_role" "global_terraform" {
   assume_role_policy = data.aws_iam_policy_document.github_assume_role_policy.json
 }
 
-resource "aws_iam_role_policy_attachment" "terraform_admin" {
+resource "aws_iam_role_policy_attachment" "global_admin" {
   role       = aws_iam_role.global_terraform.name
+  policy_arn = "arn:aws:iam::aws:policy/AdministratorAccess"
+}
+
+resource "aws_iam_role" "production_terraform" {
+  name               = "GithubActionsBloxswapsProductionTerraform"
+  description        = "Admin role for GitHub Actions to manage Bloxswaps production terraform infra"
+  assume_role_policy = data.aws_iam_policy_document.github_assume_role_policy.json
+}
+
+resource "aws_iam_role_policy_attachment" "production_admin" {
+  role       = aws_iam_role.production_terraform.name
   policy_arn = "arn:aws:iam::aws:policy/AdministratorAccess"
 }
