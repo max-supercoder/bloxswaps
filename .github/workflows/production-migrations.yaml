@@ -1,4 +1,4 @@
-name: Bloxswaps Prod DB Migrations
+name: Bloxswaps Production DB Migrations
 
 on:
   workflow_dispatch:
