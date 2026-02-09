@@ -8,7 +8,8 @@ permissions:
   contents: read
 
 jobs:
-  migrate-prod:
+  migrate-production:
+    name: 'Deploy Production DB Migrations'
     runs-on: ubuntu-latest
     environment: Production
 
