@@ -68,7 +68,7 @@ jobs:
       - name: Connect to VPN
         run: |
           # Write cert to file
-          echo "${{ secrets.ACTIONS_OVPN_CLIENT_CERT }}" | base64 --decode > client-config.ovpn
+          echo "${{ secrets.ACTIONS_PRODUCTION_OVPN_CONFIG }}" | base64 --decode > client-config.ovpn
 
           # Start VPN in background
           sudo openvpn --config client-config.ovpn --daemon
