@@ -1,4 +1,4 @@
-name: Bloxswaps Global Infrastructure Terraform
+name: Bloxswaps Production Infrastructure Terraform
 
 on:
   workflow_dispatch:
@@ -18,7 +18,7 @@ permissions:
 
 jobs:
   global-terraform:
-    name: 'Deploy global infrastructure'
+    name: 'Deploy production infrastructure'
     runs-on: ubuntu-latest
 
     defaults:
