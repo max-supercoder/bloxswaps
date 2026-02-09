@@ -20,6 +20,7 @@ jobs:
   global-terraform:
     name: 'Deploy production infrastructure'
     runs-on: ubuntu-latest
+    environment: Production
 
     defaults:
       run:

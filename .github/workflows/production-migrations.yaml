@@ -9,6 +9,7 @@ permissions:
 
 jobs:
   migrate-production:
+    name: 'Deploy Production DB Migrations'
     runs-on: ubuntu-latest
     environment: Production
 
