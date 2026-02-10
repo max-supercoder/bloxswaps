@@ -2,12 +2,9 @@
 
 import { Button, Card, Divider, Spinner } from '@heroui/react';
 import { CurrencyCircleDollarIcon } from '@phosphor-icons/react';
-import type { InventoryItem } from '@web/src/@types/api.responses';
 import { useUserTransactionsQuery } from '@web/src/hooks/admin/useUserTransactionsQuery';
-import { getSiteItemsCached } from '@web/src/lib/api/inventory';
 import { useAdminStore } from '@web/src/stores/admin';
 import { motion } from 'framer-motion';
-import { useEffect, useMemo, useState } from 'react';
 
 import { TransactionsTable } from './TransactionsTable';
 
@@ -24,16 +21,6 @@ const containerVariants = {
 export default function UserTransactions() {
   const { selectedUser } = useAdminStore();
   const { data: transactions, isFetching, isFetched, refetch } = useUserTransactionsQuery();
-  const [items, setItems] = useState<InventoryItem[]>([]);
-
-  useEffect(() => {
-    getSiteItemsCached().then(setItems).catch(console.error);
-  }, []);
-
-  const itemsMap = useMemo(
-    () => new Map(items.map((item) => [item.id, item])),
-    [items]
-  );
 
   const handleFetchTransactions = () => {
     refetch();
@@ -71,7 +58,7 @@ export default function UserTransactions() {
             <Spinner color="danger" size="lg" />
           </div>
         ) : transactions && transactions.length > 0 ? (
-          <TransactionsTable transactions={transactions} itemsMap={itemsMap} />
+          <TransactionsTable transactions={transactions} />
         ) : isFetched ? (
           <div className="text-center py-14 px-6 bg-[#060607] rounded-md border border-[#1A1A1D]/30">
             <CurrencyCircleDollarIcon className="mx-auto text-gray-500 mb-3" size={32} />

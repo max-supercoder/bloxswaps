@@ -15,16 +15,15 @@ import {
   TableColumn,
   TableHeader,
   TableRow,
+  addToast,
 } from "@heroui/react";
 import { CaretDownIcon, CaretRightIcon, CaretUpDownIcon, FunnelIcon } from "@phosphor-icons/react";
-import type { InventoryItem } from "@web/src/@types/api.responses";
 import CoinIcon from "@web/src/components/ui/icons/CoinIcon";
 import { useUserTransactionsQuery } from "@web/src/hooks/user/useTransactionsQuery";
-import { getSiteItemsCached } from "@web/src/lib/api/inventory";
 import { SiteBalanceTransactionReason } from "@bloxswaps/database";
 import { motion } from "framer-motion";
 import { useLocale, useTranslations } from "next-intl";
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import TransactionTradeDetails from "./TransactionTradeDetails";
 
 const ALL_REASONS = Object.values(SiteBalanceTransactionReason);
@@ -64,18 +63,12 @@ export default function TransactionsTab() {
   const t = useTranslations("PROFILE");
   const locale = useLocale();
   const { data: transactions, isLoading } = useUserTransactionsQuery();
-  const [items, setItems] = useState<InventoryItem[]>([]);
   const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = useState(10);
   const [sortDir, setSortDir] = useState<SortDir>("desc");
   const [selectedReasons, setSelectedReasons] = useState<Set<string>>(new Set(ALL_REASONS));
   const [expandedRows, setExpandedRows] = useState<Set<string>>(new Set());
-
-  useEffect(() => {
-    getSiteItemsCached().then(setItems).catch(console.error);
-  }, []);
-
-  const itemsMap = useMemo(() => new Map(items.map((item) => [item.id, item])), [items]);
+  const [copiedTradeId, setCopiedTradeId] = useState<string | null>(null);
 
   const toggleExpand = (txId: number, tradeId: string | null) => {
     if (!tradeId) return;
@@ -122,6 +115,30 @@ export default function TransactionsTab() {
   const handlePageSizeChange = (size: number) => {
     setPageSize(size);
     setPage(1);
+  };
+
+  const copyTradeId = async (tradeId: string) => {
+    if (!navigator.clipboard) return;
+
+    try {
+      await navigator.clipboard.writeText(tradeId);
+      addToast({
+        title: "Copied!",
+        description: "Trade ID copied to clipboard.",
+        color: "success",
+      });
+      setCopiedTradeId(tradeId);
+      window.setTimeout(() => {
+        setCopiedTradeId((current) => (current === tradeId ? null : current));
+      }, 1500);
+    } catch (error) {
+      console.error("Failed to copy trade ID:", error);
+      addToast({
+        title: "Copy failed",
+        description: "Unable to copy trade ID.",
+        color: "danger",
+      });
+    }
   };
 
   if (isLoading) {
@@ -216,14 +233,15 @@ export default function TransactionsTab() {
             {pagedTransactions.flatMap((tx) => {
               const reasonColors = getReasonColor(tx.reason);
               const amountColor = getAmountColor(tx.amount);
-              const expandable = !!tx.tradeId;
+              const tradeId = tx.tradeId;
+              const expandable = !!tradeId;
               const isExpanded = expandedRows.has(String(tx.id));
 
               const rows = [
                 <TableRow
                   key={tx.id}
                   className={`hover:bg-white/5 ${expandable ? "cursor-pointer" : ""}`}
-                  onClick={() => expandable && toggleExpand(tx.id, tx.tradeId)}
+                  onClick={() => expandable && toggleExpand(tx.id, tradeId)}
                 >
                   <TableCell>
                     {expandable ? (
@@ -276,10 +294,18 @@ export default function TransactionsTab() {
                     </div>
                   </TableCell>
                   <TableCell>
-                    {tx.tradeId ? (
-                      <span className="text-gray-400 text-xs font-mono" title={tx.tradeId}>
-                        {tx.tradeId.slice(0, 8)}...
-                      </span>
+                    {tradeId ? (
+                      <button
+                        className="text-gray-400 text-xs font-mono hover:text-white transition-colors cursor-copy"
+                        title={copiedTradeId === tradeId ? "Copied" : tradeId}
+                        type="button"
+                        onClick={(event) => {
+                          event.stopPropagation();
+                          void copyTradeId(tradeId);
+                        }}
+                      >
+                        {tradeId.slice(0, 8)}...
+                      </button>
                     ) : tx.botTradeId ? (
                       <span className="text-gray-400 text-xs font-mono">
                         {t("TRANSACTIONS.RELATED_BOT", { id: String(tx.botTradeId) })}
@@ -295,7 +321,7 @@ export default function TransactionsTab() {
                 rows.push(
                   <TableRow key={`${tx.id}-expanded`} className="bg-[#060607]">
                     <TableCell className="p-0" colSpan={8}>
-                      <TransactionTradeDetails itemsMap={itemsMap} tradeId={tx.tradeId} />
+                      <TransactionTradeDetails tradeId={tx.tradeId} />
                     </TableCell>
                   </TableRow>,
                 );

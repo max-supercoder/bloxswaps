@@ -1,15 +1,12 @@
-'use client';
+"use client";
 
-import { Button, Card, Divider, Spinner } from '@heroui/react';
-import { ChartBarIcon } from '@phosphor-icons/react';
-import type { InventoryItem } from '@web/src/@types/api.responses';
-import { useUserTradesQuery } from '@web/src/hooks/admin/useUserTradesQuery';
-import { getSiteItemsCached } from '@web/src/lib/api/inventory';
-import { useAdminStore } from '@web/src/stores/admin';
-import { motion } from 'framer-motion';
-import { useEffect, useMemo, useState } from 'react';
+import { Button, Card, Divider, Spinner } from "@heroui/react";
+import { ChartBarIcon } from "@phosphor-icons/react";
+import { useUserTradesQuery } from "@web/src/hooks/admin/useUserTradesQuery";
+import { useAdminStore } from "@web/src/stores/admin";
+import { motion } from "framer-motion";
 
-import { TradesTable } from './TradesTable';
+import { TradesTable } from "./TradesTable";
 
 const containerVariants = {
   hidden: { opacity: 0 },
@@ -24,16 +21,6 @@ const containerVariants = {
 export default function UserTrades() {
   const { selectedUser } = useAdminStore();
   const { data: trades, isFetching, isFetched, refetch } = useUserTradesQuery();
-  const [items, setItems] = useState<InventoryItem[]>([]);
-
-  useEffect(() => {
-    getSiteItemsCached().then(setItems).catch(console.error);
-  }, []);
-
-  const itemsMap = useMemo(
-    () => new Map(items.map((item) => [item.id, item])),
-    [items]
-  );
 
   const handleFetchTrades = () => {
     refetch();
@@ -45,7 +32,7 @@ export default function UserTrades() {
         <div className="mb-4">
           <h3 className="text-white text-sm font-bold mb-1">Trade History</h3>
           <p className="text-xs text-gray-400">
-            View trade history for {selectedUser?.username || 'selected user'}
+            View trade history for {selectedUser?.username || "selected user"}
           </p>
         </div>
 
@@ -71,7 +58,7 @@ export default function UserTrades() {
             <Spinner color="danger" size="lg" />
           </div>
         ) : trades && trades.length > 0 ? (
-          <TradesTable itemsMap={itemsMap} trades={trades} />
+          <TradesTable trades={trades} />
         ) : isFetched ? (
           <div className="text-center py-14 px-6 bg-[#060607] rounded-md border border-[#1A1A1D]/30">
             <ChartBarIcon className="mx-auto text-gray-500 mb-3" size={32} />

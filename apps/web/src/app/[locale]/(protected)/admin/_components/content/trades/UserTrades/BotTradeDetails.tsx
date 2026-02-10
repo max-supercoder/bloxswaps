@@ -1,16 +1,20 @@
 import type { BotTradeResponseDto } from "@bloxswaps/dto";
 import { Avatar, Chip } from "@heroui/react";
 import { ArrowCircleDownIcon, ArrowCircleUpIcon } from "@phosphor-icons/react";
+import { useQuery } from "@tanstack/react-query";
 import type { InventoryItem } from "@web/src/@types/api.responses";
 import { getRarityColor } from "@web/src/components/trade/cards/utils/color";
 import CoinIcon from "@web/src/components/ui/icons/CoinIcon";
+import { inventory } from "@web/src/lib/api/inventory";
 import Image from "next/image";
+import { useMemo } from "react";
 import { getBotTradeStatusColor } from "./utils";
 
 interface BotTradeDetailsProps {
   botTrades: BotTradeResponseDto[];
-  itemsMap: Map<string, InventoryItem>;
 }
+
+const EMPTY_ITEMS: InventoryItem[] = [];
 
 function ItemRow({
   item,
@@ -44,13 +48,20 @@ function ItemRow({
       <CoinIcon />
       <div className="text-right shrink-0 ">
         <span className="text-gray-400 text-xs">{price?.toString() || "-"}</span>
-        <span className="text-gray-500 text-xs ml-1">×{item.quantity}</span>
+        <span className="text-gray-500 text-xs ml-1">x{item.quantity}</span>
       </div>
     </li>
   );
 }
 
-export function BotTradeDetails({ botTrades, itemsMap }: BotTradeDetailsProps) {
+export function BotTradeDetails({ botTrades }: BotTradeDetailsProps) {
+  const { data: items = EMPTY_ITEMS } = useQuery({
+    queryKey: ["trade-details", "site-items"],
+    queryFn: inventory.getItems,
+    staleTime: 1000 * 60 * 5,
+  });
+  const itemsMap = useMemo(() => new Map(items.map((item) => [item.id, item])), [items]);
+
   return (
     <div className="space-y-3 p-4 bg-[#060607] rounded-lg">
       {botTrades
