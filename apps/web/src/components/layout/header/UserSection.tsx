@@ -240,7 +240,7 @@ export default function UserSection() {
 
                         <Divider className="w-full" />
 
-                        <div className="flex flex-col gap-1 mt-1">
+                        <div className="flex flex-col gap-1 mt-1 w-full">
                           {/* Profile option */}
                           <Button
                             as={Link}
