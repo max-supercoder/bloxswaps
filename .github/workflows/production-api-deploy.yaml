@@ -1,4 +1,4 @@
-name: Deploy Bloxswaps Prod API
+name: Bloxswaps Production API Deploy
 
 on:
   workflow_dispatch:
