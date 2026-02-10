@@ -1,7 +1,19 @@
 "use client";
 
-import { Button, cn } from "@heroui/react";
-import { Header as NavigationData, type NavigationItem } from "@web/data/Navigation";
+import {
+  Button,
+  cn,
+  Dropdown,
+  DropdownItem,
+  DropdownMenu,
+  DropdownTrigger,
+} from "@heroui/react";
+import { CaretDownIcon } from "@phosphor-icons/react";
+import {
+  Header as NavigationData,
+  type NavDropdownItem,
+  type NavigationItem,
+} from "@web/data/Navigation";
 import { useGetAppliedAffiliateCode } from "@web/src/hooks/user/useAffiliateQueries";
 import { Link, usePathname } from "@web/src/i18n/navigation";
 import { useAuthStore } from "@web/src/stores/auth";
@@ -28,6 +40,54 @@ const itemVariants: Variants = {
     transition: { duration: 0.16, ease: "easeIn" },
   },
 };
+
+function DropdownNav({
+  item,
+  onDrawerClose,
+}: { item: NavDropdownItem; onDrawerClose?: () => void }) {
+  const hasActiveChild = item.children.some((child) => child.isActive);
+
+  return (
+    <Dropdown>
+      <DropdownTrigger>
+        <Button
+          disableRipple
+          className={cn(
+            "h-9 min-w-0 rounded-md px-3 text-sm font-medium gap-1",
+            "bg-transparent data-[hover=true]:bg-transparent",
+            hasActiveChild
+              ? "font-semibold text-white"
+              : "text-white/80 hover:text-white",
+          )}
+          endContent={<CaretDownIcon size={14} weight="bold" className="text-white/50" />}
+          variant="light"
+        >
+          {item.name}
+        </Button>
+      </DropdownTrigger>
+      <DropdownMenu
+        aria-label={item.name}
+        itemClasses={{
+          base: "gap-3",
+        }}
+      >
+        {item.children.map((child) => (
+          <DropdownItem
+            key={child.path as string}
+            startContent={
+              <span className="text-white/70">{child.icon}</span>
+            }
+            href={child.path as string}
+            onPress={() => onDrawerClose?.()}
+            className={cn(child.isActive && "font-semibold")}
+          >
+            {child.name}
+          </DropdownItem>
+        ))}
+      </DropdownMenu>
+    </Dropdown>
+  );
+}
 
 export default function Navigation({ onDrawerClose, mode = "expanded" }: Props) {
   const pathname = usePathname();
@@ -68,7 +128,18 @@ export default function Navigation({ onDrawerClose, mode = "expanded" }: Props) 
   return (
     <AnimatePresence initial={false}>
       {navigationItems.map((item: NavigationItem, index: number) => {
-        const key = `${item.kind}-${item.kind === "link" ? item.path : item.name}-${index}`;
+        const key =
+          item.kind === "dropdown"
+            ? `dropdown-${item.name}-${index}`
+            : `${item.kind}-${item.kind === "link" ? item.path : item.name}-${index}`;
+
+        if (item.kind === "dropdown") {
+          return (
+            <motion.li key={key} className="list-none w-fit" exit="exit" variants={itemVariants}>
+              <DropdownNav item={item} onDrawerClose={onDrawerClose} />
+            </motion.li>
+          );
+        }
 
         if (item.kind === "action") {
           return (

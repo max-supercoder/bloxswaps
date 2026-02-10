@@ -81,7 +81,9 @@
   },
   "NAV": {
     "FAQ": "FAQ",
-    "CREATOR_CODE": "Kod twórcy"
+    "CREATOR_CODE": "Kod twórcy",
+    "RESOURCES": "Resources",
+    "TRADE_CHECKER": "Trade Checker"
   },
   "PAGES": {
     "SEO": {

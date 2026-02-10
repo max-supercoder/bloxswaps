@@ -63,13 +63,24 @@ export default function MobileNav({ onDrawerClose }: Props) {
 
       <div className="rounded-lg border border-white/10 bg-[#0A0E17]/80 p-1.5">
         <div className="grid grid-cols-1 gap-1">
-          {navigationItems.map((item: NavigationItem, index: number) => (
-            <NavLink
-              key={`nav-${item.kind === "link" ? item.path : item.name}-${index}`}
-              item={item}
-              onDrawerClose={onDrawerClose}
-            />
-          ))}
+          {navigationItems.flatMap((item: NavigationItem, index: number) => {
+            if (item.kind === "dropdown") {
+              return item.children.map((child, childIndex) => (
+                <NavLink
+                  key={`nav-dropdown-${child.path}-${childIndex}`}
+                  item={child}
+                  onDrawerClose={onDrawerClose}
+                />
+              ));
+            }
+            return (
+              <NavLink
+                key={`nav-${item.kind === "link" ? item.path : item.name}-${index}`}
+                item={item}
+                onDrawerClose={onDrawerClose}
+              />
+            );
+          })}
         </div>
       </div>
     </div>

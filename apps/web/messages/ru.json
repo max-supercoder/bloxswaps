@@ -81,7 +81,9 @@
   },
   "NAV": {
     "FAQ": "Часто задаваемые вопросы",
-    "CREATOR_CODE": "Код создателя"
+    "CREATOR_CODE": "Код создателя",
+    "RESOURCES": "Resources",
+    "TRADE_CHECKER": "Trade Checker"
   },
   "PAGES": {
     "SEO": {
