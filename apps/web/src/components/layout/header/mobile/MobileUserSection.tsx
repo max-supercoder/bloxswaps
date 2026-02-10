@@ -3,13 +3,12 @@
 import {
   Avatar,
   Button,
-  ButtonGroup,
   Popover,
   PopoverContent,
   PopoverTrigger,
   useDisclosure,
 } from "@heroui/react";
-import { BroadcastIcon, HandTapIcon, SignOutIcon, UserIcon } from "@phosphor-icons/react";
+import { ArrowRightIcon, SignOutIcon, UserIcon } from "@phosphor-icons/react";
 import { Link } from "@web/src/i18n/navigation";
 import { useAuthStore } from "@web/src/stores/auth";
 import { useLocale, useTranslations } from "next-intl";
@@ -21,7 +20,6 @@ export default function MobileUserSection() {
   const { user, isAuthenticated, logout, isLoading, openLoginModal, siteBalance, avatarUrl } =
     useAuthStore();
   const { isOpen: isLogoutOpen, onOpen: openLogout, onClose: closeLogout } = useDisclosure();
-  const { isOpen: isProfileOpen, onOpen: openProfile, onClose: closeProfile } = useDisclosure();
   const t = useTranslations();
   const locale = useLocale();
 
@@ -72,74 +70,39 @@ export default function MobileUserSection() {
     <div className="w-full">
       <div className="p-4 bg-linear-to-r from-[#1A1D26]/70 to-[#1A1D26]/20 rounded-xl backdrop-blur-sm border border-accent/10">
         <div className="flex justify-between items-center gap-4">
-          <Popover
-            showArrow
-            backdrop="opaque"
-            classNames={{
-              content: "bg-[#171b2d] border border-accent/20 rounded-xl overflow-hidden shadow-xl",
-              base: "z-50",
-              arrow: "border-accent/20",
-            }}
-            isOpen={isProfileOpen}
-            offset={8}
-            placement="bottom"
-            onOpenChange={(open) => (open ? openProfile() : closeProfile())}
+          <Link
+            className="group text-white flex-1 min-w-0 p-2 rounded-lg border border-transparent hover:border-accent/20 hover:bg-accent/5 transition-colors"
+            href="/profile"
+            locale={locale}
           >
-            <PopoverTrigger>
-              <Button
-                variant="ghost"
-                className=" text-white p-4 rounded-lg flex items-center gap-2 justify-start shadow-inner"
-              >
-                <Avatar
-                  alt={user?.robloxUsername || "User avatar"}
-                  className="w-8 h-8 border-2 border-accent/20 shadow-lg shadow-accent/5 cursor-pointer"
-                  fallback={
-                    !avatarUrl ? (
-                      <div className="w-12 h-12 rounded-full bg-[#1A1D26] flex items-center justify-center">
-                        <SiRoblox className="h-6 w-6 text-roblox" />
-                      </div>
-                    ) : (
-                      <SiRoblox className="h-6 w-6" />
-                    )
-                  }
-                  src={avatarUrl}
-                />
-                <div className="h-10">
-                  <h3 className="text-white font-semibold text-sm">
-                    {user?.robloxDisplayName || user?.robloxUsername}
-                  </h3>
-                  <p className="text-gray-400 text-xs">@{user?.robloxUsername}</p>
-                </div>
-                <HandTapIcon
-                  className="absolute left-1/4 bottom-0 text-yellow-400 animate-pulse"
-                  size={16}
-                />
-              </Button>
-            </PopoverTrigger>
-            <PopoverContent className="p-0">
-              <ButtonGroup className="flex flex-col">
-                <Button
-                  as={Link}
-                  className="w-full bg-transparent hover:bg-accent/10 text-white p-3 rounded-lg flex items-center gap-2 justify-start"
-                  startContent={<UserIcon className="h-4 w-4 text-accent" />}
-                  href="/profile"
-                  locale={locale}
-                  onPress={closeProfile}
-                >
-                  <span className="text-xs font-medium"> {t("HEADER.VIEW_ROBLOX_PROFILE")}</span>
-                </Button>
-                <Button
-                  as={Link}
-                  className="w-full bg-transparent hover:bg-accent/10 text-white p-3 rounded-lg flex items-center gap-2 justify-start"
-                  startContent={<BroadcastIcon className="h-4 w-4 text-accent" />}
-                  href="/affiliate"
-                  locale={locale}
-                >
-                  <span className="text-xs font-medium"> {t("FOOTER.ROUTES.AFFILIATE")}</span>
-                </Button>
-              </ButtonGroup>
-            </PopoverContent>
-          </Popover>
+            <div className="flex items-center gap-2 justify-start">
+              <Avatar
+                alt={user?.robloxUsername || "User avatar"}
+                className="w-8 h-8 border-2 border-accent/20 shadow-lg shadow-accent/5 shrink-0"
+                fallback={
+                  !avatarUrl ? (
+                    <div className="w-12 h-12 rounded-full bg-[#1A1D26] flex items-center justify-center">
+                      <SiRoblox className="h-6 w-6 text-roblox" />
+                    </div>
+                  ) : (
+                    <SiRoblox className="h-6 w-6" />
+                  )
+                }
+                src={avatarUrl}
+              />
+              <div className="min-w-0 flex-1">
+                <h3 className="text-white font-semibold text-sm truncate">
+                  {user?.robloxDisplayName || user?.robloxUsername}
+                </h3>
+                <p className="text-gray-400 text-xs truncate">@{user?.robloxUsername}</p>
+                <p className="text-accent text-[11px] mt-0.5 inline-flex items-center gap-1">
+                  <UserIcon className="h-3 w-3" />
+                  {t("HEADER.VIEW_ROBLOX_PROFILE")}
+                  <ArrowRightIcon className="h-3 w-3 group-hover:translate-x-0.5 transition-transform" />
+                </p>
+              </div>
+            </div>
+          </Link>
 
           <Popover
             showArrow
