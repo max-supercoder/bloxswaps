@@ -70,6 +70,8 @@ export default function AnimatedNumber({
         decimal: ".",
         useEasing: true,
         easingFn: (t, b, c, d) => {
+          if (t <= 0) return b;
+          if (t >= d) return b + c;
           // easeOutExpo
           return c * (-(2 ** ((-10 * t) / d)) + 1) + b;
         },
