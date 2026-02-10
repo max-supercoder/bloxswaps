@@ -1,6 +1,7 @@
 import type {
   ActiveTradeApiResponse,
   CreateTradeApiResponse,
+  TradeHistoryResponse,
   TradePollApiResponse,
 } from "../../@types/api.responses";
 import type { CreateTradeRequest } from "../../hooks/trade/useTrade";
@@ -21,6 +22,10 @@ export const trades = {
   },
   cancel: async () => {
     const response = await api.delete(`/trades`);
+    return response.data.data;
+  },
+  getPastTrades: async () => {
+    const response = await api.get<TradeHistoryResponse>("/trades/past");
     return response.data.data;
   },
 };

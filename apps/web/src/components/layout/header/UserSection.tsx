@@ -76,15 +76,6 @@ export default function UserSection() {
     }
   }, [logout, closeLogout, closeUserMenu]);
 
-  const openRobloxProfile = useCallback(() => {
-    if (user?.robloxUserId) {
-      window.open(`https://www.roblox.com/users/${user.robloxUserId}/profile`, "_blank");
-      closeUserMenu();
-    } else {
-      // window.open("https://www.roblox.com/my/profile", "_blank");
-    }
-  }, [user?.robloxUserId, closeUserMenu]);
-
   const loginButton = (
     <Button
       aria-label={t("START_TRADING")}
@@ -258,8 +249,11 @@ export default function UserSection() {
                         <div className="flex flex-col gap-1 mt-1">
                           {/* Profile option */}
                           <Button
+                            as={Link}
                             className="flex items-center justify-start gap-2 text-slate-300 hover:text-white text-xs py-1.5 transition-colors hover:bg-white/5 w-full"
-                            onPress={openRobloxProfile}
+                            href="/profile"
+                            locale={locale}
+                            onPress={closeUserMenu}
                           >
                             <UserIcon className="h-3.5 w-3.5" />
                             <span>{t("VIEW_ROBLOX_PROFILE")}</span>

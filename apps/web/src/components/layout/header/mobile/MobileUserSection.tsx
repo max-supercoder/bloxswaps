@@ -9,7 +9,7 @@ import {
   PopoverTrigger,
   useDisclosure,
 } from "@heroui/react";
-import { ArrowSquareOutIcon, BroadcastIcon, HandTapIcon, SignOutIcon } from "@phosphor-icons/react";
+import { BroadcastIcon, HandTapIcon, SignOutIcon, UserIcon } from "@phosphor-icons/react";
 import { Link } from "@web/src/i18n/navigation";
 import { useAuthStore } from "@web/src/stores/auth";
 import { useLocale, useTranslations } from "next-intl";
@@ -33,15 +33,6 @@ export default function MobileUserSection() {
       // Error handled by auth store
     }
   }, [logout, closeLogout]);
-
-  const openRobloxProfile = useCallback(() => {
-    if (user?.robloxUserId) {
-      window.open(`https://www.roblox.com/users/${user.robloxUserId}/profile`, "_blank");
-    } else {
-      window.open("https://www.roblox.com/my/profile", "_blank");
-    }
-    closeProfile();
-  }, [user?.robloxUserId, closeProfile]);
 
   if (!isAuthenticated) {
     return (
@@ -128,9 +119,12 @@ export default function MobileUserSection() {
             <PopoverContent className="p-0">
               <ButtonGroup className="flex flex-col">
                 <Button
+                  as={Link}
                   className="w-full bg-transparent hover:bg-accent/10 text-white p-3 rounded-lg flex items-center gap-2 justify-start"
-                  startContent={<ArrowSquareOutIcon className="h-4 w-4 text-accent" />}
-                  onPress={openRobloxProfile}
+                  startContent={<UserIcon className="h-4 w-4 text-accent" />}
+                  href="/profile"
+                  locale={locale}
+                  onPress={closeProfile}
                 >
                   <span className="text-xs font-medium"> {t("HEADER.VIEW_ROBLOX_PROFILE")}</span>
                 </Button>
