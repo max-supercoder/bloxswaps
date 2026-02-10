@@ -115,6 +115,7 @@ export default function OverviewTab() {
     let totalValue = new Decimal(0);
 
     for (const trade of trades) {
+      if (trade.status !== "COMPLETED" && trade.status !== "PARTIALLY_COMPLETED") continue;
       counts[trade.status] = (counts[trade.status] || 0) + 1;
       if (trade.userItemsValue) {
         totalValue = totalValue.add(new Decimal(String(trade.userItemsValue)));
