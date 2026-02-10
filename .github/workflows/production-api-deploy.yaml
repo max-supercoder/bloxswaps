@@ -67,10 +67,10 @@ jobs:
 
       - name: Download current Task Definition
         run: |
-          aws ecs describe-task-definition --task-definition ${{ env.ECS_SERVICE }} --query taskDefinition > task-definition.json
+          aws ecs describe-task-definition --task-definition ${{ env.ECS_SERVICE }} --query taskDefinition > raw-task-definition.json
 
           # Delete keys that cause "Unexpected Parameter" error
-          jq 'del(.taskDefinitionArn, .revision, .status, .requiresAttributes, .compatibilities, .registeredAt, .registeredBy) | .containerDefinitions |= map(del(.restartPolicy, .versionConsistency))' raw-task-def.json > task-definition.json
+          jq 'del(.taskDefinitionArn, .revision, .status, .requiresAttributes, .compatibilities, .registeredAt, .registeredBy) | .containerDefinitions |= map(del(.restartPolicy, .versionConsistency))' raw-task-definition.json > task-definition.json
 
       - name: Update Image in Task Definition
         id: render-task-def
