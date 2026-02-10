@@ -2,6 +2,7 @@
   "COMMON": {
     "MENU": "Menú",
     "YES": "Sí",
+    "NO": "No",
     "CONFIRM": "Confirme",
     "CLOSE": "Cerrar",
     "NAVIGATION": "Navegación",
@@ -17,6 +18,7 @@
     "ENGLISH_ONLY_TOOLTIP": "Esta página sólo está disponible en inglés",
     "LOADING": "Cargando",
     "SUCCESS": "Éxito",
+    "ERROR": "Error",
     "FAILED": "Fallido",
     "NO_ITEMS_SELECTED": "No hay artículos seleccionados",
     "ERROR_ENCOUNTERED": "Error encontrado",
@@ -78,13 +80,16 @@
     "CONNECTION_ERROR": "Se ha producido un error al recuperar la identidad de Roblox. Comprueba tu conexión."
   },
   "NAV": {
-    "FAQ": "Preguntas Frecuentes"
+    "FAQ": "Preguntas Frecuentes",
+    "CREATOR_CODE": "Código del creador"
   },
   "PAGES": {
     "SEO": {
       "DEFAULT": {
         "TITLE": "BloxSwaps - Bot de Intercambio Instantáneo MM2 – Intercambia Artículos de Murder Mystery 2",
         "DESC": "Intercambia armas de MM2 al instante con nuestro bot automatizado 24/7. Intercambio de Murder Mystery 2 rápido, seguro y sin complicaciones.",
+        "KEYWORDS": "Comercio MM2, Murder Mystery 2, comercio de artículos, BloxSwaps, artículos MM2, bot de comercio, armas MM2, Godly, Chroma, Ancient, Vintage.",
+        "SITE_NAME": "BloxSwaps",
         "OG_IMAGE_ALT_SUFFIX": "Imagen principal"
       }
     },
@@ -263,6 +268,8 @@
       "DEFAULT": {
         "TITLE": "BloxSwaps - Instant MM2 Trading Bot - Intercambia objetos de Murder Mystery 2",
         "DESC": "Intercambia armas MM2 al instante con nuestro bot automático 24/7. Comercio de Murder Mystery 2 rápido, seguro y sin complicaciones.",
+        "KEYWORDS": "Comercio MM2, Murder Mystery 2, comercio de artículos, BloxSwaps, artículos MM2, bot de comercio, armas MM2, Godly, Chroma, Ancient, Vintage.",
+        "SITE_NAME": "BloxSwaps",
         "OG_IMAGE_ALT_SUFFIX": "Imagen principal"
       },
       "SEO_CONTENT": {
@@ -281,7 +288,9 @@
               "2": "Poco común",
               "3": "Raro",
               "4": "Legendario",
+              "5": "Divino",
               "6": "Antiguo",
+              "7": "Vintage",
               "8": "Único"
             },
             "PARAGRAPH_2": "Los objetos comunes son abundantes y de bajo valor. Los objetos Godly y Ancient son las rarezas máximas estándar, mientras que los únicos cubren los regalos únicos de los desarrolladores."
@@ -384,9 +393,11 @@
       "SEARCH_PLACEHOLDER": "Buscar preguntas...",
       "CLEAR_SEARCH_BUTTON_TEXT": "Búsqueda clara",
       "CHIP_TEXT": "PREGUNTAS FRECUENTES",
+      "CATEGORY_GENERAL": "General",
       "CATEGORY_TRADING": "Comercio",
       "CATEGORY_SECURITY": "Seguridad",
       "CATEGORY_ITEMS": "Artículos MM2",
+      "CATEGORY_BOT": "Bot",
       "ALL_QUESTIONS_TITLE": "Todas las preguntas",
       "BROWSE_BY_CATEGORY": "Examinar todas las preguntas frecuentes por categoría",
       "SEARCH_RESULTS_TITLE": "Resultados de la búsqueda",
@@ -419,6 +430,7 @@
       },
       "BREADCRUMBS": {
         "HOME": "Inicio",
+        "BLOG": "Blog",
         "UNTITLED_CATEGORY": "Categoría sin título",
         "UNTITLED_POST": "Puesto sin título"
       },
@@ -445,16 +457,19 @@
     },
     "BLOG_INDEX": {
       "METADATA": {
+        "DEFAULT_TITLE": "Blog",
         "DESCRIPTION": "Explore nuestras últimas ideas, actualizaciones e historias del equipo de BloxSwaps. Descubra consejos de negociación, actualizaciones de la plataforma y lo más destacado de la comunidad.",
         "DESCRIPTION_PREFIX": "Descubra nuestras últimas noticias, actualizaciones e historias. Artículos sobre",
         "DESCRIPTION_SUFFIX": "y mucho más.",
         "OG_IMAGE_ALT": "Imagen principal del blog"
       },
       "BREADCRUMBS": {
-        "HOME": "Inicio"
+        "HOME": "Inicio",
+        "BLOG": "Blog"
       },
       "HEADINGS": {
         "MAIN_TITLE_PART_1": "Nuestra",
+        "MAIN_TITLE_PART_2": "Blog",
         "MAIN_SUBTITLE": "Descubra las últimas ideas, actualizaciones e historias de nuestro equipo",
         "LATEST_POST_TITLE_PART_1": "Última",
         "LATEST_POST_TITLE_PART_2": "Publicar en",
@@ -485,6 +500,7 @@
       },
       "BREADCRUMBS": {
         "HOME": "Inicio",
+        "BLOG": "Blog",
         "DEFAULT_CATEGORY_TITLE": "Categoría"
       },
       "HERO": {
@@ -669,6 +685,7 @@
         "BONUS_COINS": "monedas de bonificación"
       },
       "STATUS": {
+        "COMPLETE": "Completa",
         "PERCENT_COMPLETE": "% Completo",
         "TO_GO": "ir",
         "MAX": "¡Max!",
@@ -685,6 +702,7 @@
     }
   },
   "HEADER": {
+    "VIEW_ROBLOX_PROFILE": "Perfil",
     "LOGOUT": "Cerrar sesión",
     "START_TRADING": "Comenzar a Intercambiar"
   },
@@ -699,11 +717,17 @@
     "SUPPORT": "Soporte",
     "ROUTES": {
       "FAQ": "Preguntas Frecuentes",
+      "BLOG": "Blog",
       "TRADE": "Intercambio",
       "AFFILIATE": "Afiliado"
     },
     "SOCIALS": {
-      "TITLE": "Redes Sociales"
+      "TITLE": "Redes Sociales",
+      "INSTAGRAM": "Instagram",
+      "TIKTOK": "TikTok",
+      "TWITTER": "X/Twitter",
+      "DISCORD": "Discord",
+      "YOUTUBE": "Youtube"
     }
   },
   "AFFILIATE": {
@@ -784,6 +808,7 @@
         "DESCRIPTION": "Su código de afiliado se ha creado correctamente."
       },
       "CREATE_ERROR": {
+        "TITLE": "Error",
         "DESCRIPTION": "Error al crear código de afiliado"
       },
       "CLAIM_SUCCESS": {
@@ -791,8 +816,68 @@
         "DESCRIPTION": "¡Ingresos de afiliación reclamados con éxito!"
       },
       "CLAIM_ERROR": {
+        "TITLE": "Error",
         "DESCRIPTION": "No declarar ingresos de afiliación"
       }
+    }
+  },
+  "PROFILE": {
+    "TAB_ARIA": "Secciones del perfil",
+    "TABS": {
+      "OVERVIEW": "Descripción general",
+      "TRANSACTIONS": "Transacciones",
+      "AFFILIATE": "Afiliado"
+    },
+    "HEADER": {
+      "AVATAR_ALT": "Avatar",
+      "TITLE_FALLBACK": "Perfil",
+      "OPEN_ROBLOX_PROFILE_ARIA": "Perfil abierto de Roblox",
+      "OPEN_ROBLOX_PROFILE_TITLE": "Ver perfil de Roblox",
+      "APPLIED_CODE_LABEL": "Código aplicado:"
+    },
+    "OVERVIEW": {
+      "APPLIED_AFFILIATE_CODE": "Código de afiliado aplicado",
+      "NO_CODE_APPLIED": "No se ha aplicado ningún código.",
+      "TOTAL_INVENTORY_VALUE": "Valor total del inventario",
+      "NO_TRADES": "Aún no hay operaciones. Empiece a operar para ver sus estadísticas aquí.",
+      "TOTAL_TRADES": "Total de operaciones",
+      "COMPLETION_RATE": "Índice de finalización",
+      "TOTAL_VALUE_TRADED": "Valor total negociado",
+      "TRADE_STATUS_BREAKDOWN": "Desglose del estado de la operación",
+      "TRADES_LABEL": "operaciones",
+      "STATUS": {
+        "COMPLETED": "Completado.",
+        "CANCELLED": "Cancelado",
+        "TIMED_OUT": "Tiempo agotado",
+        "PARTIALLY_COMPLETED": "Parcial",
+        "IN_PROGRESS": "En curso"
+      }
+    },
+    "TRANSACTIONS": {
+      "EMPTY": "Aún no hay transacciones.",
+      "TABLE_ARIA": "Tabla de transacciones",
+      "COLUMNS": {
+        "ID": "ID",
+        "DATE": "Fecha",
+        "AMOUNT": "Importe",
+        "REASON": "Motivo",
+        "STARTING": "Inicio",
+        "ENDING": "Final",
+        "RELATED": "Relacionado"
+      },
+      "FILTER_BY_REASON": "Filtrar por motivo",
+      "RELATED_BOT": "Bot #{id}",
+      "RELATED_NONE": "-",
+      "SHOWING_RANGE": "Mostrando {start} - {end} de {total}",
+      "SHOWING_TOTAL": "({total} total)",
+      "ROWS_PER_PAGE_ARIA": "Filas por página",
+      "ROWS_LABEL": "{count} filas"
+    },
+    "TRANSACTION_DETAILS": {
+      "LOADING": "Cargando detalles de la operación...",
+      "FAILED": "Error al cargar la operación: {message}",
+      "UNKNOWN_ERROR": "Error desconocido",
+      "NOT_FOUND": "Operación no encontrada."
     }
   }
 }

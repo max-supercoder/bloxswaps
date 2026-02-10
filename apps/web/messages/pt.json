@@ -1,5 +1,6 @@
 {
   "COMMON": {
+    "MENU": "Menu",
     "YES": "Sim",
     "NO": "Não",
     "CONFIRM": "Confirmar",
@@ -78,12 +79,17 @@
     "FETCH_IDENTITY_ERROR": "Não foi possível obter a identidade Roblox (Erro {status}). Por favor, tente novamente.",
     "CONNECTION_ERROR": "Ocorreu um erro ao obter a identidade do Roblox. Verifica a tua ligação."
   },
+  "NAV": {
+    "FAQ": "FAQ",
+    "CREATOR_CODE": "Código do Criador"
+  },
   "PAGES": {
     "SEO": {
       "DEFAULT": {
         "TITLE": "BloxSwaps - Bot de Troca Instantânea MM2 – Troque Itens de Murder Mystery 2",
         "DESC": "Troque armas MM2 instantaneamente com nosso bot automatizado 24/7. Trocas rápidas, seguras e sem complicações em Murder Mystery 2.",
         "KEYWORDS": "MM2 trading, Murder Mystery 2, troca de itens, BloxSwaps, itens MM2, bot de troca, armas MM2, godly, chroma, ancient, vintage",
+        "SITE_NAME": "BloxSwaps",
         "OG_IMAGE_ALT_SUFFIX": "Imagem principal"
       }
     },
@@ -256,12 +262,14 @@
         "NO_ITEMS_SELECTED": "Nenhum item selecionado",
         "CLICK_ON_SECTION_TO_VIEW_ALL_ITEMS": "Clique numa secção para ver todos os itens",
         "QTY": "Quantidade",
+        "ITEM_ALT": "Item",
         "UNNAMED_ITEM": "Item Sem Nome"
       },
       "DEFAULT": {
         "TITLE": "BloxSwaps - Bot de Troca Instantânea MM2 - Troque itens de Murder Mystery 2",
         "DESC": "Troque armas MM2 instantaneamente com nosso bot automatizado 24/7. Troca rápida, segura e sem complicações de Murder Mystery 2.",
         "KEYWORDS": "MM2 trading, Murder Mystery 2, troca de itens, BloxSwaps, itens MM2, bot de troca, armas MM2, godly, chroma, ancient, vintage",
+        "SITE_NAME": "BloxSwaps",
         "OG_IMAGE_ALT_SUFFIX": "Imagem principal"
       },
       "SEO_CONTENT": {
@@ -282,6 +290,7 @@
               "4": "Lendário",
               "5": "Piedoso",
               "6": "Antiga",
+              "7": "Vintage",
               "8": "Único"
             },
             "PARAGRAPH_2": "Os itens comuns são abundantes e de baixo valor. Os itens Divinos e Antigos são as raridades de topo, enquanto os Únicos abrangem presentes únicos dos criadores."
@@ -383,6 +392,7 @@
       "HERO_SUBTITLE": "Encontre respostas para todas as suas perguntas sobre o BloxSwaps - a melhor plataforma de negociação de Murder Mystery 2",
       "SEARCH_PLACEHOLDER": "Procurar perguntas...",
       "CLEAR_SEARCH_BUTTON_TEXT": "Pesquisa clara",
+      "CHIP_TEXT": "FAQ",
       "CATEGORY_GENERAL": "Geral",
       "CATEGORY_TRADING": "Comércio",
       "CATEGORY_SECURITY": "Segurança",
@@ -524,12 +534,14 @@
         "NAME_DESC": "Nome: Z → A"
       },
       "TABLE": {
+        "COL_ITEM": "Item",
         "COL_NAME": "Nome",
         "COL_TYPE": "Tipo",
         "COL_RARITY": "Raridade",
         "COL_DEMAND": "Procura",
         "COL_MARKET": "Valor de mercado",
-        "EMPTY": "Não há itens a exibir."
+        "EMPTY": "Não há itens a exibir.",
+        "CHROMA": "CROMA"
       }
     },
     "HOME_PAGE": {
@@ -676,6 +688,7 @@
         "COMPLETE": "Completo",
         "PERCENT_COMPLETE": "% Completo",
         "TO_GO": "para ir",
+        "MAX": "Máximo!",
         "REWARD": "Recompensa:"
       },
       "SUMMARY": {
@@ -689,6 +702,7 @@
     }
   },
   "HEADER": {
+    "VIEW_ROBLOX_PROFILE": "Perfil",
     "LOGOUT": "Sair",
     "START_TRADING": "Iniciar Troca"
   },
@@ -702,12 +716,18 @@
     "RESOURCES": "Recursos",
     "SUPPORT": "Suporte",
     "ROUTES": {
+      "FAQ": "FAQ",
       "BLOG": "Blogue",
       "TRADE": "Negociar",
       "AFFILIATE": "Filial"
     },
     "SOCIALS": {
-      "TITLE": "Mídia Social"
+      "TITLE": "Mídia Social",
+      "INSTAGRAM": "Instagram",
+      "TIKTOK": "TikTok",
+      "TWITTER": "X/Twitter",
+      "DISCORD": "Discórdia",
+      "YOUTUBE": "Youtube"
     }
   },
   "AFFILIATE": {
@@ -738,6 +758,7 @@
       },
       "INPUT": {
         "ARIA_LABEL": "Entrada do código de referência",
+        "PLACEHOLDER": "SeuCódigoCustomizado123",
         "DESCRIPTION_LOCKED": "O seu código de afiliado está bloqueado e não pode ser alterado. Partilhe esta ligação para ganhar comissões!",
         "DESCRIPTION_EDITING": "Clique na marca de verificação para guardar o seu código!",
         "DESCRIPTION_CREATE": "Crie o seu código de afiliado personalizado para começar a ganhar 10% de comissão sobre as transacções de referência"
@@ -770,6 +791,7 @@
       "REFERRAL_CODE_SECTION": "O seu código de referência",
       "NOTICE_SECTION": "Aviso importante",
       "NOTICE_TEXT": "Este código de afiliado não pode ser alterado ou eliminado depois de criado. Será o seu identificador de referência permanente para ganhar 10% de comissão nas transacções.",
+      "CANCEL_BUTTON": "Cancelar",
       "CREATE_BUTTON": "Criar código"
     },
     "CODE_LOCKED_NOTICE": {
@@ -797,6 +819,65 @@
         "TITLE": "Erro",
         "DESCRIPTION": "Não declaração de rendimentos de filiais"
       }
+    }
+  },
+  "PROFILE": {
+    "TAB_ARIA": "Secções de perfil",
+    "TABS": {
+      "OVERVIEW": "Visão geral",
+      "TRANSACTIONS": "Transacções",
+      "AFFILIATE": "Afiliado"
+    },
+    "HEADER": {
+      "AVATAR_ALT": "Avatar",
+      "TITLE_FALLBACK": "Perfil",
+      "OPEN_ROBLOX_PROFILE_ARIA": "Abrir perfil Roblox",
+      "OPEN_ROBLOX_PROFILE_TITLE": "Ver perfil Roblox",
+      "APPLIED_CODE_LABEL": "Código aplicado:"
+    },
+    "OVERVIEW": {
+      "APPLIED_AFFILIATE_CODE": "Código de afiliado aplicado",
+      "NO_CODE_APPLIED": "Nenhum código aplicado",
+      "TOTAL_INVENTORY_VALUE": "Valor total do inventário",
+      "NO_TRADES": "Ainda não há negociações. Comece a negociar para ver as suas estatísticas aqui.",
+      "TOTAL_TRADES": "Total de negócios",
+      "COMPLETION_RATE": "Taxa de conclusão",
+      "TOTAL_VALUE_TRADED": "Valor Total Negociado",
+      "TRADE_STATUS_BREAKDOWN": "Detalhamento do status da negociação",
+      "TRADES_LABEL": "negociações",
+      "STATUS": {
+        "COMPLETED": "Concluído",
+        "CANCELLED": "Cancelado",
+        "TIMED_OUT": "Tempo esgotado",
+        "PARTIALLY_COMPLETED": "Parcial",
+        "IN_PROGRESS": "Em andamento"
+      }
+    },
+    "TRANSACTIONS": {
+      "EMPTY": "Ainda não há transacções.",
+      "TABLE_ARIA": "Tabela de transacções",
+      "COLUMNS": {
+        "ID": "ID",
+        "DATE": "Data",
+        "AMOUNT": "Quantidade",
+        "REASON": "Motivo",
+        "STARTING": "Início",
+        "ENDING": "Fim",
+        "RELATED": "Relacionado"
+      },
+      "FILTER_BY_REASON": "Filtrar por motivo",
+      "RELATED_BOT": "Bot #[[[P0]]",
+      "RELATED_NONE": "-",
+      "SHOWING_RANGE": "Mostrando [[[P2]] - {end} de [[[P0]]",
+      "SHOWING_TOTAL": "({total} total)",
+      "ROWS_PER_PAGE_ARIA": "Linhas por página",
+      "ROWS_LABEL": "linhas {count}"
+    },
+    "TRANSACTION_DETAILS": {
+      "LOADING": "Carregando detalhes da negociação...",
+      "FAILED": "Falha ao carregar a transação: {message}",
+      "UNKNOWN_ERROR": "Erro desconhecido",
+      "NOT_FOUND": "Negociação não encontrada"
     }
   }
 }

@@ -80,7 +80,8 @@
     "CONNECTION_ERROR": "Произошла ошибка при получении идентификационных данных Roblox. Проверьте соединение."
   },
   "NAV": {
-    "FAQ": "Часто задаваемые вопросы"
+    "FAQ": "Часто задаваемые вопросы",
+    "CREATOR_CODE": "Код создателя"
   },
   "PAGES": {
     "SEO": {
@@ -88,6 +89,7 @@
         "TITLE": "BloxSwaps - Мгновенный торговый бот MM2 – Обмен предметами Murder Mystery 2",
         "DESC": "Обменивайте оружие MM2 мгновенно с нашим круглосуточным автоматическим ботом. Быстрая, безопасная и беззаботная торговля в Murder Mystery 2.",
         "KEYWORDS": "MM2 торговля, Murder Mystery 2, торговля предметами, BloxSwaps, предметы MM2, торговый бот, оружие MM2, godly, chroma, ancient, vintage",
+        "SITE_NAME": "BloxSwaps",
         "OG_IMAGE_ALT_SUFFIX": "Главное изображение"
       }
     },
@@ -267,6 +269,7 @@
         "TITLE": "BloxSwaps - мгновенный торговый бот MM2 - торговля предметами из Murder Mystery 2",
         "DESC": "Мгновенно обменивайте оружие MM2 с помощью нашего круглосуточного автоматического бота. Быстрая, безопасная и беспроблемная торговля оружием Murder Mystery 2.",
         "KEYWORDS": "MM2 торговля, Murder Mystery 2, торговля предметами, BloxSwaps, предметы MM2, торговый бот, оружие MM2, godly, chroma, ancient, vintage",
+        "SITE_NAME": "BloxSwaps",
         "OG_IMAGE_ALT_SUFFIX": "Главное изображение"
       },
       "SEO_CONTENT": {
@@ -285,6 +288,7 @@
               "2": "Необычный",
               "3": "Редкие",
               "4": "Легендарный",
+              "5": "Godly",
               "6": "Древний",
               "7": "Винтаж",
               "8": "Уникальный"
@@ -426,6 +430,7 @@
       },
       "BREADCRUMBS": {
         "HOME": "Главная",
+        "BLOG": "Блог",
         "UNTITLED_CATEGORY": "Категория без названия",
         "UNTITLED_POST": "Пост без названия"
       },
@@ -452,16 +457,19 @@
     },
     "BLOG_INDEX": {
       "METADATA": {
+        "DEFAULT_TITLE": "Блог",
         "DESCRIPTION": "Ознакомьтесь с нашими последними мнениями, обновлениями и историями от команды BloxSwaps. Откройте для себя советы по торговле, обновления платформы и основные моменты сообщества.",
         "DESCRIPTION_PREFIX": "Ознакомьтесь с нашими последними сведениями, обновлениями и историями. Найдите статьи о",
         "DESCRIPTION_SUFFIX": "и многое другое.",
         "OG_IMAGE_ALT": "Главное изображение блога"
       },
       "BREADCRUMBS": {
-        "HOME": "Главная"
+        "HOME": "Главная",
+        "BLOG": "Блог"
       },
       "HEADINGS": {
         "MAIN_TITLE_PART_1": "Наш сайт",
+        "MAIN_TITLE_PART_2": "Блог",
         "MAIN_SUBTITLE": "Узнайте последние новости, обновления и истории от нашей команды.",
         "LATEST_POST_TITLE_PART_1": "Последние",
         "LATEST_POST_TITLE_PART_2": "Пост",
@@ -492,6 +500,7 @@
       },
       "BREADCRUMBS": {
         "HOME": "Главная",
+        "BLOG": "Блог",
         "DEFAULT_CATEGORY_TITLE": "Категория"
       },
       "HERO": {
@@ -499,6 +508,7 @@
       },
       "POSTS_SECTION": {
         "TITLE_PREFIX": "Посты в",
+        "DEFAULT_POST_IMAGE_ALT": "Разместить изображение",
         "READ_ARTICLE_LINK": "Читать статью"
       },
       "NO_POSTS": {
@@ -596,6 +606,7 @@
         "CTA_BUTTON": "Начать торговлю",
         "IMAGES": {
           "GINGERSCOPE_BEHIND_CHARACTER_ALT": "Gingerscope за персонажем",
+          "CHARACTER_ALT": "CTA-символ",
           "GINGERSCOPE_BACKGROUND_ALT": "Gingerscope на заднем плане"
         }
       },
@@ -691,6 +702,7 @@
     }
   },
   "HEADER": {
+    "VIEW_ROBLOX_PROFILE": "Профиль",
     "LOGOUT": "Выйти",
     "START_TRADING": "Начать торговлю"
   },
@@ -705,11 +717,17 @@
     "SUPPORT": "Поддержка",
     "ROUTES": {
       "FAQ": "Часто задаваемые вопросы",
+      "BLOG": "Блог",
       "TRADE": "Торговля",
       "AFFILIATE": "Партнерская программа"
     },
     "SOCIALS": {
-      "TITLE": "Социальные сети"
+      "TITLE": "Социальные сети",
+      "INSTAGRAM": "Instagram",
+      "TIKTOK": "TikTok",
+      "TWITTER": "X/Twitter",
+      "DISCORD": "Дискорд",
+      "YOUTUBE": "Youtube"
     }
   },
   "AFFILIATE": {
@@ -740,6 +758,7 @@
       },
       "INPUT": {
         "ARIA_LABEL": "Ввод кода направления",
+        "PLACEHOLDER": "YourCustomCode123",
         "DESCRIPTION_LOCKED": "Ваш партнерский код заблокирован и не может быть изменен. Поделитесь этой ссылкой, чтобы получить комиссионные!",
         "DESCRIPTION_EDITING": "Нажмите на галочку, чтобы сохранить код!",
         "DESCRIPTION_CREATE": "Создайте свой собственный партнерский код, чтобы начать зарабатывать 10% комиссионных с реферальных сделок"
@@ -800,6 +819,65 @@
         "TITLE": "Ошибка",
         "DESCRIPTION": "Не заявили о доходах от аффилированных лиц"
       }
+    }
+  },
+  "PROFILE": {
+    "TAB_ARIA": "Разделы профиля",
+    "TABS": {
+      "OVERVIEW": "Обзор",
+      "TRANSACTIONS": "Сделки",
+      "AFFILIATE": "Партнер"
+    },
+    "HEADER": {
+      "AVATAR_ALT": "Аватар",
+      "TITLE_FALLBACK": "Профиль",
+      "OPEN_ROBLOX_PROFILE_ARIA": "Откройте профиль Roblox",
+      "OPEN_ROBLOX_PROFILE_TITLE": "Посмотреть профиль Roblox",
+      "APPLIED_CODE_LABEL": "Применяемый код:"
+    },
+    "OVERVIEW": {
+      "APPLIED_AFFILIATE_CODE": "Применяемый партнерский код",
+      "NO_CODE_APPLIED": "Код не применяется",
+      "TOTAL_INVENTORY_VALUE": "Общая стоимость инвентаря",
+      "NO_TRADES": "Пока нет сделок. Начните торговать, чтобы увидеть свою статистику здесь.",
+      "TOTAL_TRADES": "Всего сделок",
+      "COMPLETION_RATE": "Скорость выполнения",
+      "TOTAL_VALUE_TRADED": "Общая стоимость сделок",
+      "TRADE_STATUS_BREAKDOWN": "Разбивка торговых статусов",
+      "TRADES_LABEL": "сделки",
+      "STATUS": {
+        "COMPLETED": "Завершено",
+        "CANCELLED": "Отменено",
+        "TIMED_OUT": "Вышел срок",
+        "PARTIALLY_COMPLETED": "Частично",
+        "IN_PROGRESS": "В работе"
+      }
+    },
+    "TRANSACTIONS": {
+      "EMPTY": "Сделок пока нет.",
+      "TABLE_ARIA": "Таблица транзакций",
+      "COLUMNS": {
+        "ID": "ID",
+        "DATE": "Дата",
+        "AMOUNT": "Сумма",
+        "REASON": "Причина",
+        "STARTING": "Начало",
+        "ENDING": "Окончание",
+        "RELATED": "Похожие"
+      },
+      "FILTER_BY_REASON": "Фильтр по причине",
+      "RELATED_BOT": "Бот #[[[P0]]",
+      "RELATED_NONE": "-",
+      "SHOWING_RANGE": "Показывая [[[P2]] - [[[P1]] из [[[P0]]",
+      "SHOWING_TOTAL": "({total} всего)",
+      "ROWS_PER_PAGE_ARIA": "Строки на странице",
+      "ROWS_LABEL": "[[[P0]] ряды"
+    },
+    "TRANSACTION_DETAILS": {
+      "LOADING": "Загрузка информации о сделке...",
+      "FAILED": "Не удалось загрузить сделку: {message}",
+      "UNKNOWN_ERROR": "Неизвестная ошибка",
+      "NOT_FOUND": "Торговля не найдена"
     }
   }
 }

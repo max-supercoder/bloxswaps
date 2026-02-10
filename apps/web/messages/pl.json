@@ -1,5 +1,6 @@
 {
   "COMMON": {
+    "MENU": "Menu",
     "YES": "Tak",
     "NO": "Nie",
     "CONFIRM": "Potwierdzenie",
@@ -33,6 +34,8 @@
     "TRADE": "Handel",
     "TRADES": "Handel",
     "USERS": "Użytkownicy",
+    "SYSTEM": "System",
+    "VIEW_TRADE": "Wyświetl handel",
     "JOIN_TRADE": "Dołącz do handlu",
     "CANCEL_TRADE": "Anuluj transakcję",
     "START_TRADE": "Rozpocznij handel",
@@ -76,12 +79,17 @@
     "FETCH_IDENTITY_ERROR": "Nie udało się pobrać tożsamości Roblox (błąd {status}). Spróbuj ponownie.",
     "CONNECTION_ERROR": "Wystąpił błąd podczas pobierania tożsamości Roblox. Sprawdź połączenie."
   },
+  "NAV": {
+    "FAQ": "FAQ",
+    "CREATOR_CODE": "Kod twórcy"
+  },
   "PAGES": {
     "SEO": {
       "DEFAULT": {
         "TITLE": "BloxSwaps - Natychmiastowy Bot Handlowy MM2 – Wymieniaj Przedmioty Murder Mystery 2",
         "DESC": "Wymieniaj broń MM2 natychmiastowo z naszym całodobowym zautomatyzowanym botem. Szybki, bezpieczny i bezproblemowy handel Murder Mystery 2.",
         "KEYWORDS": "Handel MM2, Murder Mystery 2, handel przedmiotami, BloxSwaps, przedmioty MM2, bot handlowy, broń MM2, boska, chroma, starożytna, vintage",
+        "SITE_NAME": "BloxSwaps",
         "OG_IMAGE_ALT_SUFFIX": "Główny obraz"
       }
     },
@@ -261,6 +269,7 @@
         "TITLE": "BloxSwaps - Natychmiastowy bot handlowy MM2 - Handel przedmiotami z Murder Mystery 2",
         "DESC": "Handluj bronią MM2 natychmiast dzięki naszemu zautomatyzowanemu botowi 24/7. Szybki, bezpieczny i bezproblemowy handel w Murder Mystery 2.",
         "KEYWORDS": "Handel MM2, Murder Mystery 2, handel przedmiotami, BloxSwaps, przedmioty MM2, bot handlowy, broń MM2, boska, chroma, starożytna, vintage",
+        "SITE_NAME": "BloxSwaps",
         "OG_IMAGE_ALT_SUFFIX": "Główny obraz"
       },
       "SEO_CONTENT": {
@@ -279,7 +288,9 @@
               "2": "Nietypowe",
               "3": "Rzadkie",
               "4": "Legendarny",
+              "5": "Godly",
               "6": "Starożytność",
+              "7": "Vintage",
               "8": "Unikalny"
             },
             "PARAGRAPH_2": "Zwykłe przedmioty są obfite i mają niską wartość. Przedmioty boskie i starożytne to standardowe rarytasy, a przedmioty unikatowe to jednorazowe prezenty od deweloperów."
@@ -381,10 +392,12 @@
       "HERO_SUBTITLE": "Znajdź odpowiedzi na wszystkie pytania dotyczące BloxSwaps - najlepszej platformy handlowej Murder Mystery 2",
       "SEARCH_PLACEHOLDER": "Szukaj pytań...",
       "CLEAR_SEARCH_BUTTON_TEXT": "Wyczyść wyszukiwanie",
+      "CHIP_TEXT": "FAQ",
       "CATEGORY_GENERAL": "Ogólne",
       "CATEGORY_TRADING": "Handel",
       "CATEGORY_SECURITY": "Bezpieczeństwo",
       "CATEGORY_ITEMS": "Elementy MM2",
+      "CATEGORY_BOT": "Bot",
       "ALL_QUESTIONS_TITLE": "Wszystkie pytania",
       "BROWSE_BY_CATEGORY": "Przeglądaj wszystkie często zadawane pytania według kategorii",
       "SEARCH_RESULTS_TITLE": "Wyniki wyszukiwania",
@@ -417,6 +430,7 @@
       },
       "BREADCRUMBS": {
         "HOME": "Strona główna",
+        "BLOG": "Blog",
         "UNTITLED_CATEGORY": "Kategoria bez tytułu",
         "UNTITLED_POST": "Post bez tytułu"
       },
@@ -443,18 +457,22 @@
     },
     "BLOG_INDEX": {
       "METADATA": {
+        "DEFAULT_TITLE": "Blog",
         "DESCRIPTION": "Poznaj nasze najnowsze spostrzeżenia, aktualizacje i historie od zespołu BloxSwaps. Odkryj wskazówki handlowe, aktualizacje platformy i najważniejsze wydarzenia społeczności.",
         "DESCRIPTION_PREFIX": "Poznaj nasze najnowsze spostrzeżenia, aktualizacje i historie. Znajdź artykuły na temat",
         "DESCRIPTION_SUFFIX": "i nie tylko.",
         "OG_IMAGE_ALT": "Obraz główny bloga"
       },
       "BREADCRUMBS": {
-        "HOME": "Strona główna"
+        "HOME": "Strona główna",
+        "BLOG": "Blog"
       },
       "HEADINGS": {
         "MAIN_TITLE_PART_1": "Nasz",
+        "MAIN_TITLE_PART_2": "Blog",
         "MAIN_SUBTITLE": "Odkryj najnowsze spostrzeżenia, aktualizacje i historie od naszego zespołu",
         "LATEST_POST_TITLE_PART_1": "Najnowsze",
+        "LATEST_POST_TITLE_PART_2": "Post",
         "MORE_ARTICLES_TITLE_PART_1": "Więcej",
         "MORE_ARTICLES_TITLE_PART_2": "Artykuły",
         "PAGE_ARTICLES_TITLE_PART_1": "Strona",
@@ -482,6 +500,7 @@
       },
       "BREADCRUMBS": {
         "HOME": "Strona główna",
+        "BLOG": "Blog",
         "DEFAULT_CATEGORY_TITLE": "Kategoria"
       },
       "HERO": {
@@ -521,7 +540,8 @@
         "COL_RARITY": "Rzadkość",
         "COL_DEMAND": "Zapotrzebowanie",
         "COL_MARKET": "Wartość rynkowa",
-        "EMPTY": "Brak elementów do wyświetlenia."
+        "EMPTY": "Brak elementów do wyświetlenia.",
+        "CHROMA": "CHROMA"
       }
     },
     "HOME_PAGE": {
@@ -656,6 +676,7 @@
     },
     "PROGRESS": {
       "HEADER": {
+        "DEFAULT_TITLE": "Postęp kodu twórcy",
         "DEFAULT_SUBTITLE": "Śledź swoje kamienie milowe w handlu"
       },
       "TRADING_GOALS": "Cele handlowe",
@@ -667,6 +688,7 @@
         "COMPLETE": "Kompletny",
         "PERCENT_COMPLETE": "% ukończone",
         "TO_GO": "iść",
+        "MAX": "Max!",
         "REWARD": "Nagroda:"
       },
       "SUMMARY": {
@@ -680,6 +702,7 @@
     }
   },
   "HEADER": {
+    "VIEW_ROBLOX_PROFILE": "Profil",
     "LOGOUT": "Wyloguj się",
     "START_TRADING": "Rozpocznij Handel"
   },
@@ -693,11 +716,18 @@
     "RESOURCES": "Zasoby",
     "SUPPORT": "Wsparcie",
     "ROUTES": {
+      "FAQ": "FAQ",
+      "BLOG": "Blog",
       "TRADE": "Handel",
       "AFFILIATE": "Partner"
     },
     "SOCIALS": {
-      "TITLE": "Media Społecznościowe"
+      "TITLE": "Media Społecznościowe",
+      "INSTAGRAM": "Instagram",
+      "TIKTOK": "TikTok",
+      "TWITTER": "X/Twitter",
+      "DISCORD": "Discord",
+      "YOUTUBE": "Youtube"
     }
   },
   "AFFILIATE": {
@@ -728,6 +758,7 @@
       },
       "INPUT": {
         "ARIA_LABEL": "Wprowadzanie kodu skierowania",
+        "PLACEHOLDER": "YourCustomCode123",
         "DESCRIPTION_LOCKED": "Twój kod partnerski jest zablokowany i nie można go zmienić. Udostępnij ten link, aby zarabiać prowizje!",
         "DESCRIPTION_EDITING": "Kliknij znacznik wyboru, aby zapisać kod!",
         "DESCRIPTION_CREATE": "Stwórz swój własny kod partnerski, aby zacząć zarabiać 10% prowizji od transakcji poleconych."
@@ -788,6 +819,65 @@
         "TITLE": "Błąd",
         "DESCRIPTION": "Nie zgłosił dochodu z programu partnerskiego"
       }
+    }
+  },
+  "PROFILE": {
+    "TAB_ARIA": "Sekcje profilu",
+    "TABS": {
+      "OVERVIEW": "Przegląd",
+      "TRANSACTIONS": "Transakcje",
+      "AFFILIATE": "Partner"
+    },
+    "HEADER": {
+      "AVATAR_ALT": "Awatar",
+      "TITLE_FALLBACK": "Profil",
+      "OPEN_ROBLOX_PROFILE_ARIA": "Otwórz profil Roblox",
+      "OPEN_ROBLOX_PROFILE_TITLE": "Zobacz profil Roblox",
+      "APPLIED_CODE_LABEL": "Zastosowany kod:"
+    },
+    "OVERVIEW": {
+      "APPLIED_AFFILIATE_CODE": "Zastosowany kod partnerski",
+      "NO_CODE_APPLIED": "Nie zastosowano żadnego kodu",
+      "TOTAL_INVENTORY_VALUE": "Całkowita wartość zapasów",
+      "NO_TRADES": "Nie ma jeszcze transakcji. Zacznij handlować, aby zobaczyć swoje statystyki tutaj.",
+      "TOTAL_TRADES": "Całkowita liczba transakcji",
+      "COMPLETION_RATE": "Współczynnik ukończenia",
+      "TOTAL_VALUE_TRADED": "Całkowita wartość obrotu",
+      "TRADE_STATUS_BREAKDOWN": "Podział statusu transakcji",
+      "TRADES_LABEL": "transakcje",
+      "STATUS": {
+        "COMPLETED": "Zakończone",
+        "CANCELLED": "Anulowane",
+        "TIMED_OUT": "Limit czasu",
+        "PARTIALLY_COMPLETED": "Częściowe",
+        "IN_PROGRESS": "W toku"
+      }
+    },
+    "TRANSACTIONS": {
+      "EMPTY": "Brak transakcji.",
+      "TABLE_ARIA": "Tabela transakcji",
+      "COLUMNS": {
+        "ID": "ID",
+        "DATE": "Data",
+        "AMOUNT": "Kwota",
+        "REASON": "Powód",
+        "STARTING": "Rozpoczęcie",
+        "ENDING": "Zakończenie",
+        "RELATED": "Powiązane"
+      },
+      "FILTER_BY_REASON": "Filtruj według powodu",
+      "RELATED_BOT": "Bot #[[P0]]]",
+      "RELATED_NONE": "-",
+      "SHOWING_RANGE": "Wyświetlanie [[[P2]] - [[[P1]] z [[[P0]]",
+      "SHOWING_TOTAL": "([[P0]]] total)",
+      "ROWS_PER_PAGE_ARIA": "Wiersze na stronę",
+      "ROWS_LABEL": "wiersze {count}"
+    },
+    "TRANSACTION_DETAILS": {
+      "LOADING": "Ładowanie szczegółów transakcji...",
+      "FAILED": "Nie udało się załadować transakcji: {message}",
+      "UNKNOWN_ERROR": "Nieznany błąd",
+      "NOT_FOUND": "Nie znaleziono transakcji"
     }
   }
 }

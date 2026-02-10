@@ -1,5 +1,6 @@
 {
   "COMMON": {
+    "MENU": "Menu",
     "YES": "Oui",
     "NO": "Non",
     "CONFIRM": "Confirmer",
@@ -42,6 +43,7 @@
       "HOME": "Accueil"
     },
     "PAGINATION": {
+      "ROWS_PER_PAGE": "Lignes par page",
       "ROWS_LABEL": "rangs {count}",
       "SHOWING_RANGE": "Afficher {start}-{end} des éléments {total}"
     }
@@ -77,12 +79,17 @@
     "FETCH_IDENTITY_ERROR": "Échec de la récupération de l'identité Roblox (Erreur {état}). Veuillez réessayer.",
     "CONNECTION_ERROR": "Une erreur s'est produite lors de la récupération de l'identité Roblox. Vérifiez votre connexion."
   },
+  "NAV": {
+    "FAQ": "FAQ",
+    "CREATOR_CODE": "Code créateur"
+  },
   "PAGES": {
     "SEO": {
       "DEFAULT": {
         "TITLE": "BloxSwaps - Bot Échange MM2 Instantané",
         "DESC": "Échangez des armes MM2 instantanément avec notre bot 24/7. Échange rapide et sécurisé.",
         "KEYWORDS": "MM2 trading, Murder Mystery 2, échange d'objets, BloxSwaps, MM2 items, trade bot, MM2 weapons, godly, chroma, ancient, vintage",
+        "SITE_NAME": "BloxSwaps",
         "OG_IMAGE_ALT_SUFFIX": "Image principale"
       }
     },
@@ -262,6 +269,7 @@
         "TITLE": "BloxSwaps - Instant MM2 Trading Bot - Trade Murder Mystery 2 Items",
         "DESC": "Échangez des armes MM2 instantanément avec notre bot automatisé 24/7. Des échanges rapides, sécurisés et sans souci pour Murder Mystery 2.",
         "KEYWORDS": "MM2 trading, Murder Mystery 2, échange d'objets, BloxSwaps, MM2 items, trade bot, MM2 weapons, godly, chroma, ancient, vintage",
+        "SITE_NAME": "BloxSwaps",
         "OG_IMAGE_ALT_SUFFIX": "Image principale"
       },
       "SEO_CONTENT": {
@@ -278,7 +286,12 @@
             "LIST_ITEMS": {
               "1": "Commun",
               "2": "Peu courant",
-              "4": "Légendaire"
+              "3": "Rare",
+              "4": "Légendaire",
+              "5": "Godly",
+              "6": "Ancient",
+              "7": "Vintage",
+              "8": "Unique"
             },
             "PARAGRAPH_2": "Les objets communs sont nombreux et de faible valeur. Les objets Godly et Ancient sont les objets rares standard, tandis que les objets uniques correspondent à des cadeaux ponctuels offerts par les développeurs."
           },
@@ -379,9 +392,12 @@
       "HERO_SUBTITLE": "Trouvez les réponses à toutes vos questions sur BloxSwaps - la plateforme de trading ultime de Murder Mystery 2.",
       "SEARCH_PLACEHOLDER": "Recherche de questions...",
       "CLEAR_SEARCH_BUTTON_TEXT": "Recherche claire",
+      "CHIP_TEXT": "FAQ",
       "CATEGORY_GENERAL": "Général",
       "CATEGORY_TRADING": "Négociation",
       "CATEGORY_SECURITY": "Sécurité",
+      "CATEGORY_ITEMS": "Éléments MM2",
+      "CATEGORY_BOT": "Bot",
       "ALL_QUESTIONS_TITLE": "Toutes les questions",
       "BROWSE_BY_CATEGORY": "Parcourir toutes les questions fréquemment posées par catégorie",
       "SEARCH_RESULTS_TITLE": "Résultats de la recherche",
@@ -397,7 +413,8 @@
       "TITLE": "Page non trouvée",
       "ERROR_CODE": "404 Erreur",
       "MESSAGE": "Nous n'avons pas trouvé la page que vous recherchiez. Il se peut qu'elle ait été déplacée ou supprimée.",
-      "RETURN_TO_HOME": "Retour à l'accueil"
+      "RETURN_TO_HOME": "Retour à l'accueil",
+      "MASCOT_ALT": "404 Mascotte"
     },
     "ERROR": {
       "UNEXPECTED_ERROR_MESSAGE": "Une erreur inattendue s'est produite. Notre équipe en a été informée.",
@@ -413,6 +430,7 @@
       },
       "BREADCRUMBS": {
         "HOME": "Accueil",
+        "BLOG": "Blog",
         "UNTITLED_CATEGORY": "Catégorie sans titre",
         "UNTITLED_POST": "Poste sans titre"
       },
@@ -429,6 +447,7 @@
         "LATEST_ARTICLES_TITLE_PREFIX": "Derniers ",
         "LATEST_ARTICLES_TITLE_HIGHLIGHT": "articles",
         "READ_ARTICLE_LINK": "Lire l'article",
+        "ARTICLE_BADGE": "Article",
         "DEFAULT_RELATED_POST_IMAGE_ALT": "Image du poste connexe"
       },
       "PREVIEW_MODE": {
@@ -438,20 +457,26 @@
     },
     "BLOG_INDEX": {
       "METADATA": {
+        "DEFAULT_TITLE": "Blog",
         "DESCRIPTION": "Explorez nos dernières idées, mises à jour et histoires de l'équipe BloxSwaps. Découvrez les conseils de trading, les mises à jour de la plateforme et les points forts de la communauté.",
         "DESCRIPTION_PREFIX": "Découvrez nos dernières réflexions, mises à jour et histoires. Trouvez des articles sur",
         "DESCRIPTION_SUFFIX": "et plus encore.",
         "OG_IMAGE_ALT": "Image principale du blog"
       },
       "BREADCRUMBS": {
-        "HOME": "Accueil"
+        "HOME": "Accueil",
+        "BLOG": "Blog"
       },
       "HEADINGS": {
         "MAIN_TITLE_PART_1": "Notre",
+        "MAIN_TITLE_PART_2": "Blog",
         "MAIN_SUBTITLE": "Découvrez les dernières informations, mises à jour et histoires de notre équipe.",
         "LATEST_POST_TITLE_PART_1": "Dernières nouvelles",
         "LATEST_POST_TITLE_PART_2": "Poste",
-        "MORE_ARTICLES_TITLE_PART_1": "Plus d'informations"
+        "MORE_ARTICLES_TITLE_PART_1": "Plus d'informations",
+        "MORE_ARTICLES_TITLE_PART_2": "Articles",
+        "PAGE_ARTICLES_TITLE_PART_1": "Page",
+        "PAGE_ARTICLES_TITLE_PART_2": "Articles"
       },
       "NO_POSTS": {
         "MESSAGE": "Aucun article de blog n'a été trouvé pour le moment.",
@@ -475,6 +500,7 @@
       },
       "BREADCRUMBS": {
         "HOME": "Accueil",
+        "BLOG": "Blog",
         "DEFAULT_CATEGORY_TITLE": "Catégorie"
       },
       "HERO": {
@@ -482,6 +508,7 @@
       },
       "POSTS_SECTION": {
         "TITLE_PREFIX": "Postes en",
+        "DEFAULT_POST_IMAGE_ALT": "Image de publication",
         "READ_ARTICLE_LINK": "Lire l'article"
       },
       "NO_POSTS": {
@@ -495,6 +522,7 @@
       "FILTERS": {
         "SEARCH_PLACEHOLDER": "Recherche par nom...",
         "RARITY": "Rareté",
+        "TYPE": "Saisir",
         "SORT": "Trier"
       },
       "SORT": {
@@ -508,10 +536,12 @@
       "TABLE": {
         "COL_ITEM": "Objet",
         "COL_NAME": "Nom",
+        "COL_TYPE": "Saisir",
         "COL_RARITY": "Rareté",
         "COL_DEMAND": "Demande",
         "COL_MARKET": "Valeur du marché",
-        "EMPTY": "Aucun élément à afficher."
+        "EMPTY": "Aucun élément à afficher.",
+        "CHROMA": "CHROMA"
       }
     },
     "HOME_PAGE": {
@@ -672,6 +702,7 @@
     }
   },
   "HEADER": {
+    "VIEW_ROBLOX_PROFILE": "Profil",
     "LOGOUT": "Déconnexion",
     "START_TRADING": "Commencer Échange"
   },
@@ -683,12 +714,20 @@
       "REFUND_POLICY": "Politique de Remboursement"
     },
     "RESOURCES": "Ressources",
+    "SUPPORT": "Assistance",
     "ROUTES": {
+      "FAQ": "FAQ",
+      "BLOG": "Blog",
       "TRADE": "Échange",
       "AFFILIATE": "Affiliation"
     },
     "SOCIALS": {
-      "TITLE": "Réseaux Sociaux"
+      "TITLE": "Réseaux Sociaux",
+      "INSTAGRAM": "Instagram",
+      "TIKTOK": "TikTok",
+      "TWITTER": "X/Twitter",
+      "DISCORD": "Discord",
+      "YOUTUBE": "Youtube"
     }
   },
   "AFFILIATE": {
@@ -780,6 +819,65 @@
         "TITLE": "Erreur",
         "DESCRIPTION": "Omission de déclarer un revenu d'affiliation"
       }
+    }
+  },
+  "PROFILE": {
+    "TAB_ARIA": "Sections du profil",
+    "TABS": {
+      "OVERVIEW": "Présentation",
+      "TRANSACTIONS": "Transactions",
+      "AFFILIATE": "Affilié"
+    },
+    "HEADER": {
+      "AVATAR_ALT": "Avatar",
+      "TITLE_FALLBACK": "Profil",
+      "OPEN_ROBLOX_PROFILE_ARIA": "Ouvrir le profil Roblox",
+      "OPEN_ROBLOX_PROFILE_TITLE": "Voir le profil Roblox",
+      "APPLIED_CODE_LABEL": "Code appliqué :"
+    },
+    "OVERVIEW": {
+      "APPLIED_AFFILIATE_CODE": "Code d'affiliation appliqué",
+      "NO_CODE_APPLIED": "Aucun code appliqué.",
+      "TOTAL_INVENTORY_VALUE": "Valeur totale des stocks",
+      "NO_TRADES": "Aucune transaction pour le moment. Commencez à trader pour voir vos statistiques ici.",
+      "TOTAL_TRADES": "Total des transactions",
+      "COMPLETION_RATE": "Taux d'achèvement",
+      "TOTAL_VALUE_TRADED": "Valeur totale négociée",
+      "TRADE_STATUS_BREAKDOWN": "Répartition des statuts des transactions",
+      "TRADES_LABEL": "transactions",
+      "STATUS": {
+        "COMPLETED": "Terminé",
+        "CANCELLED": "Annulé",
+        "TIMED_OUT": "Délai expiré",
+        "PARTIALLY_COMPLETED": "Partiel",
+        "IN_PROGRESS": "En cours"
+      }
+    },
+    "TRANSACTIONS": {
+      "EMPTY": "Aucune transaction pour le moment.",
+      "TABLE_ARIA": "Tableau des transactions",
+      "COLUMNS": {
+        "ID": "ID",
+        "DATE": "Date",
+        "AMOUNT": "Montant",
+        "REASON": "Raison",
+        "STARTING": "Début",
+        "ENDING": "Fin",
+        "RELATED": "Connexes"
+      },
+      "FILTER_BY_REASON": "Filtrer par motif",
+      "RELATED_BOT": "Bot #{id}",
+      "RELATED_NONE": "-",
+      "SHOWING_RANGE": "Affichage de {start} - {end} de {total}",
+      "SHOWING_TOTAL": "({total} total)",
+      "ROWS_PER_PAGE_ARIA": "Lignes par page",
+      "ROWS_LABEL": "{count} lignes"
+    },
+    "TRANSACTION_DETAILS": {
+      "LOADING": "Chargement des détails de la transaction...",
+      "FAILED": "Échec du chargement de la transaction : {message}",
+      "UNKNOWN_ERROR": "Erreur inconnue",
+      "NOT_FOUND": "Transaction introuvable"
     }
   }
 }
