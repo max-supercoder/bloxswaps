@@ -562,7 +562,7 @@
         }
       },
       "CREATORS_SECTION": {
-        "HEADING": "ДОВЕРЯЮТ ВАШИМ <accent>ЛЮБИМЫМ СОЗДАТЕЛЯМ[[[P1]]</accent>"
+        "HEADING": "ДОВЕРЯЮТ ВАШИМ <accent>ЛЮБИМЫМ СОЗДАТЕЛЯМ</accent>"
       },
       "MOST_TRADED_SECTION": {
         "HEADING": "НАШИ <accent>ТОП MM2</accent> ПРЕДМЕТЫ"
@@ -866,12 +866,12 @@
         "RELATED": "Похожие"
       },
       "FILTER_BY_REASON": "Фильтр по причине",
-      "RELATED_BOT": "Бот #[[[P0]]",
+      "RELATED_BOT": "Бот #{id}",
       "RELATED_NONE": "-",
-      "SHOWING_RANGE": "Показывая [[[P2]] - [[[P1]] из [[[P0]]",
+      "SHOWING_RANGE": "Показывая {start} - {end} из {total}",
       "SHOWING_TOTAL": "({total} всего)",
       "ROWS_PER_PAGE_ARIA": "Строки на странице",
-      "ROWS_LABEL": "[[[P0]] ряды"
+      "ROWS_LABEL": "{count} рядов"
     },
     "TRANSACTION_DETAILS": {
       "LOADING": "Загрузка информации о сделке...",

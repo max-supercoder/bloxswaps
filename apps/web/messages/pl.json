@@ -562,7 +562,7 @@
         }
       },
       "CREATORS_SECTION": {
-        "HEADING": "ZAUFANY PRZEZ TWOICH <accent>ULUBIONYCH TW?RC?W</accent>"
+        "HEADING": "ZAUFANY PRZEZ TWOICH <accent>ULUBIONYCH TWÓRCÓW</accent>"
       },
       "MOST_TRADED_SECTION": {
         "HEADING": "NASZE <accent>TOP MM2</accent> ITEMY"
@@ -866,12 +866,12 @@
         "RELATED": "Powiązane"
       },
       "FILTER_BY_REASON": "Filtruj według powodu",
-      "RELATED_BOT": "Bot #[[P0]]]",
+      "RELATED_BOT": "Bot #{id}",
       "RELATED_NONE": "-",
-      "SHOWING_RANGE": "Wyświetlanie [[[P2]] - [[[P1]] z [[[P0]]",
-      "SHOWING_TOTAL": "([[P0]]] total)",
+      "SHOWING_RANGE": "Wyświetlanie {start} - {end} z {total}",
+      "SHOWING_TOTAL": "({total} total)",
       "ROWS_PER_PAGE_ARIA": "Wiersze na stronę",
-      "ROWS_LABEL": "wiersze {count}"
+      "ROWS_LABEL": "{count} wierszy"
     },
     "TRANSACTION_DETAILS": {
       "LOADING": "Ładowanie szczegółów transakcji...",

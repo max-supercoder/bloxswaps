@@ -866,12 +866,12 @@
         "RELATED": "Relacionado"
       },
       "FILTER_BY_REASON": "Filtrar por motivo",
-      "RELATED_BOT": "Bot #[[[P0]]",
+      "RELATED_BOT": "Bot #{id}",
       "RELATED_NONE": "-",
-      "SHOWING_RANGE": "Mostrando [[[P2]] - {end} de [[[P0]]",
+      "SHOWING_RANGE": "Mostrando {start} - {end} de {total}",
       "SHOWING_TOTAL": "({total} total)",
       "ROWS_PER_PAGE_ARIA": "Linhas por página",
-      "ROWS_LABEL": "linhas {count}"
+      "ROWS_LABEL": "{count} linhas"
     },
     "TRANSACTION_DETAILS": {
       "LOADING": "Carregando detalhes da negociação...",
