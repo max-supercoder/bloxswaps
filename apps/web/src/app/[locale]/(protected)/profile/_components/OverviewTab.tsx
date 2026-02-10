@@ -2,12 +2,12 @@
 
 import { Card, Spinner } from "@heroui/react";
 import { LinkSimpleIcon } from "@phosphor-icons/react";
+import { useQuery } from "@tanstack/react-query";
 import AnimatedNumber from "@web/src/components/ui/common/AnimatedNumber";
 import CoinIcon from "@web/src/components/ui/icons/CoinIcon";
 import { usePastTradesQuery } from "@web/src/hooks/user/useTradesQuery";
 import { inventory } from "@web/src/lib/api/inventory";
 import { useAuthStore } from "@web/src/stores/auth";
-import { useQuery } from "@tanstack/react-query";
 import { Decimal } from "decimal.js";
 import { motion } from "framer-motion";
 import { useTranslations } from "next-intl";
@@ -84,7 +84,7 @@ export default function OverviewTab() {
     if (!userInventory?.length) return 0;
     return userInventory
       .reduce((acc, item) => {
-        const quantity = item.totalQuantity ?? item.availableQuantity ?? 0;
+        const quantity = item.userQuantity ?? 0;
         const unitValue = marketPriceByItemId.get(item.id) ?? new Decimal(0);
         return acc.add(unitValue.mul(quantity));
       }, new Decimal(0))
@@ -173,7 +173,9 @@ export default function OverviewTab() {
         </motion.div>
         <motion.div className="will-change-transform" variants={cardVariants}>
           <Card className="p-5 bg-[#1F2937]/40 backdrop-blur-sm rounded-xl border-t border-white/5">
-            <p className="text-gray-400 text-xs font-medium">{t("OVERVIEW.TOTAL_INVENTORY_VALUE")}</p>
+            <p className="text-gray-400 text-xs font-medium">
+              {t("OVERVIEW.TOTAL_INVENTORY_VALUE")}
+            </p>
             <AnimatedNumber
               className="text-2xl font-bold text-white mt-1"
               decimals={2}
@@ -262,7 +264,9 @@ export default function OverviewTab() {
 
         <motion.div className="will-change-transform" variants={cardVariants}>
           <Card className="p-5 bg-[#1F2937]/40 backdrop-blur-sm rounded-xl border-t border-white/5">
-            <p className="text-gray-400 text-xs font-medium">{t("OVERVIEW.TOTAL_INVENTORY_VALUE")}</p>
+            <p className="text-gray-400 text-xs font-medium">
+              {t("OVERVIEW.TOTAL_INVENTORY_VALUE")}
+            </p>
             <AnimatedNumber
               className="text-2xl font-bold text-white mt-1"
               decimals={2}
