@@ -152,16 +152,17 @@ export default function TransactionsTab() {
       transition={{ duration: 0.3 }}
     >
       <div className="rounded-xl ring-1 ring-white/10 overflow-hidden">
-        <Table
-          removeWrapper
-          aria-label={t("TRANSACTIONS.TABLE_ARIA")}
-          classNames={{
-            table: "min-w-full",
-            tr: "rounded-none",
-            th: "bg-white/5 text-white/80 rounded-none first:rounded-none last:rounded-none",
-            thead: "rounded-none [&>tr]:first:rounded-none",
-          }}
-        >
+        <div className="overflow-x-auto">
+          <Table
+            removeWrapper
+            aria-label={t("TRANSACTIONS.TABLE_ARIA")}
+            classNames={{
+              table: "min-w-[860px] md:min-w-full",
+              tr: "rounded-none",
+              th: "bg-white/5 text-white/80 rounded-none first:rounded-none last:rounded-none",
+              thead: "rounded-none [&>tr]:first:rounded-none",
+            }}
+          >
           <TableHeader>
             <TableColumn className="w-10"> </TableColumn>
             <TableColumn className="w-16">{t("TRANSACTIONS.COLUMNS.ID")}</TableColumn>
@@ -211,7 +212,7 @@ export default function TransactionsTab() {
             <TableColumn>{t("TRANSACTIONS.COLUMNS.ENDING")}</TableColumn>
             <TableColumn>{t("TRANSACTIONS.COLUMNS.RELATED")}</TableColumn>
           </TableHeader>
-          <TableBody>
+            <TableBody>
             {pagedTransactions.flatMap((tx) => {
               const reasonColors = getReasonColor(tx.reason);
               const amountColor = getAmountColor(tx.amount);
@@ -302,8 +303,9 @@ export default function TransactionsTab() {
 
               return rows;
             })}
-          </TableBody>
-        </Table>
+            </TableBody>
+          </Table>
+        </div>
       </div>
 
       {/* Pagination */}
