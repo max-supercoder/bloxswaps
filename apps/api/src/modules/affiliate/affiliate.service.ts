@@ -1,7 +1,6 @@
-import { SiteBalanceTransactionReason } from '@bloxswaps/database';
+import { Prisma, PrismaClient, SiteBalanceTransactionReason } from '@bloxswaps/database';
 import { AffiliateProgressResponseDto, AffiliateStatsResponseDto } from '@bloxswaps/dto';
 import { BadRequestException, Injectable } from '@nestjs/common';
-import { Prisma, PrismaClient } from '@prisma/client';
 import Decimal from 'decimal.js';
 import { PrismaService } from '../prisma/prisma.service';
 
