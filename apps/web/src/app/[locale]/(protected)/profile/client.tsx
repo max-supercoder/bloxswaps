@@ -3,6 +3,7 @@
 import { Button, Tab, Tabs } from "@heroui/react";
 import {
   ArrowSquareOutIcon,
+  ChartBarIcon,
   ChartPieIcon,
   ClockCounterClockwiseIcon,
   UsersIcon,
@@ -16,6 +17,7 @@ import { useSearchParams } from "next/navigation";
 import { Suspense, useMemo } from "react";
 import AffiliateTab from "./_components/AffiliateTab";
 import OverviewTab from "./_components/OverviewTab";
+import TradeHistoryTab from "./_components/TradeHistoryTab";
 import TransactionsTab from "./_components/TransactionsTab";
 
 const PROFILE_TABS = [
@@ -28,6 +30,11 @@ const PROFILE_TABS = [
     key: "transactions",
     titleKey: "TABS.TRANSACTIONS",
     icon: <ClockCounterClockwiseIcon size={16} weight="duotone" />,
+  },
+  {
+    key: "trade-history",
+    titleKey: "TABS.TRADE_HISTORY",
+    icon: <ChartBarIcon size={16} weight="duotone" />,
   },
   {
     key: "affiliate",
@@ -169,6 +176,7 @@ function ProfileContent({ affiliateCode }: { affiliateCode: string }) {
         <motion.div className="will-change-transform" variants={itemVariants}>
           {activeTab === "overview" && <OverviewTab />}
           {activeTab === "transactions" && <TransactionsTab />}
+          {activeTab === "trade-history" && <TradeHistoryTab />}
           {activeTab === "affiliate" && <AffiliateTab affiliateCode={affiliateCode} />}
         </motion.div>
       </motion.div>

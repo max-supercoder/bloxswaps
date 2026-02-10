@@ -1,4 +1,10 @@
-import { CoinsIcon, LifebuoyIcon, SparkleIcon, SwapIcon } from "@phosphor-icons/react";
+import {
+  ArrowsLeftRightIcon,
+  CoinsIcon,
+  LifebuoyIcon,
+  SparkleIcon,
+  SwapIcon,
+} from "@phosphor-icons/react";
 import type { Link } from "@web/src/i18n/navigation";
 import type { Locale } from "@web/src/i18n/request";
 import type { ComponentProps } from "react";
@@ -21,7 +27,14 @@ export type NavActionItem = BaseItem & {
   onClick: () => void;
 };
 
-export type NavigationItem = NavLinkItem | NavActionItem;
+export type NavDropdownItem = {
+  kind: "dropdown";
+  name: string;
+  perms: number;
+  children: NavLinkItem[];
+};
+
+export type NavigationItem = NavLinkItem | NavActionItem | NavDropdownItem;
 
 export const Header = (
   path: string,
@@ -43,19 +56,34 @@ export const Header = (
       perms: 0,
     },
     {
+      kind: "dropdown",
+      name: t("NAV.VALUES"),
+      perms: 0,
+      children: [
+        {
+          kind: "link",
+          name: t("PAGES.VALUE_SHEET.TITLE"),
+          path: "/values",
+          icon: <CoinsIcon size={18} weight="duotone" />,
+          isActive: isPathActive("values"),
+          perms: 0,
+        },
+        {
+          kind: "link",
+          name: t("NAV.TRADE_CHECKER"),
+          path: "/trade-checker",
+          icon: <ArrowsLeftRightIcon size={18} weight="duotone" />,
+          isActive: isPathActive("trade-checker"),
+          perms: 0,
+        },
+      ],
+    },
+    {
       kind: "link",
       name: t("NAV.FAQ"),
       path: "/faq",
       icon: <LifebuoyIcon size={18} weight="duotone" />,
       isActive: isPathActive("faq"),
-      perms: 0,
-    },
-    {
-      kind: "link",
-      name: t("PAGES.VALUE_SHEET.TITLE"),
-      path: "/values",
-      icon: <CoinsIcon size={18} weight="duotone" />,
-      isActive: isPathActive("values"),
       perms: 0,
     },
   ];

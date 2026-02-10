@@ -14,6 +14,7 @@ import {
   TableColumn,
   TableHeader,
   TableRow,
+  addToast,
 } from "@heroui/react";
 import {
   CaretDownIcon,
@@ -22,7 +23,7 @@ import {
   FunnelIcon,
   PackageIcon,
 } from "@phosphor-icons/react";
-import type { InventoryItem, TradeResponseDto } from "@web/src/@types/api.responses";
+import type { TradeResponseDto } from "@web/src/@types/api.responses";
 import { useMemo, useState } from "react";
 
 import { BotTradeDetails } from "./BotTradeDetails";
@@ -32,15 +33,15 @@ type SortDir = "asc" | "desc";
 
 interface TradesTableProps {
   trades: TradeResponseDto[];
-  itemsMap: Map<string, InventoryItem>;
 }
 
-export function TradesTable({ trades, itemsMap }: TradesTableProps) {
+export function TradesTable({ trades }: TradesTableProps) {
   const [expandedRows, setExpandedRows] = useState<Set<string>>(new Set());
   const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = useState(10);
   const [sortDir, setSortDir] = useState<SortDir>("desc");
   const [selectedStatuses, setSelectedStatuses] = useState<Set<string>>(new Set(ALL_STATUSES));
+  const [copiedTradeId, setCopiedTradeId] = useState<string | null>(null);
 
   const toggleSort = () => {
     setSortDir((prev) => (prev === "asc" ? "desc" : "asc"));
@@ -92,6 +93,30 @@ export function TradesTable({ trades, itemsMap }: TradesTableProps) {
   const handlePageSizeChange = (size: number) => {
     setPageSize(size);
     setPage(1);
+  };
+
+  const copyTradeId = async (tradeId: string) => {
+    if (!navigator.clipboard) return;
+
+    try {
+      await navigator.clipboard.writeText(tradeId);
+      addToast({
+        title: "Copied!",
+        description: "Trade ID copied to clipboard.",
+        color: "success",
+      });
+      setCopiedTradeId(tradeId);
+      window.setTimeout(() => {
+        setCopiedTradeId((current) => (current === tradeId ? null : current));
+      }, 1500);
+    } catch (error) {
+      console.error("Failed to copy trade ID:", error);
+      addToast({
+        title: "Copy failed",
+        description: "Unable to copy trade ID.",
+        color: "danger",
+      });
+    }
   };
 
   return (
@@ -175,7 +200,17 @@ export function TradesTable({ trades, itemsMap }: TradesTableProps) {
                     )}
                   </TableCell>
                   <TableCell>
-                    <span className="text-white font-mono text-xs">{trade.id.slice(0, 12)}...</span>
+                    <button
+                      className="text-white font-mono text-xs hover:text-accent transition-colors cursor-copy"
+                      title={copiedTradeId === trade.id ? "Copied" : trade.id}
+                      type="button"
+                      onClick={(event) => {
+                        event.stopPropagation();
+                        void copyTradeId(trade.id);
+                      }}
+                    >
+                      {trade.id.slice(0, 12)}...
+                    </button>
                   </TableCell>
                   <TableCell>
                     <span
@@ -223,7 +258,7 @@ export function TradesTable({ trades, itemsMap }: TradesTableProps) {
                 rows.push(
                   <TableRow key={`${trade.id}-expanded`} className="bg-[#060607]">
                     <TableCell className="p-0" colSpan={8}>
-                      <BotTradeDetails botTrades={trade.botTrades} itemsMap={itemsMap} />
+                      <BotTradeDetails botTrades={trade.botTrades} />
                     </TableCell>
                   </TableRow>,
                 );

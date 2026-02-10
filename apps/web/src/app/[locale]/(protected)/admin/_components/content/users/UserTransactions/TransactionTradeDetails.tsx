@@ -2,16 +2,14 @@
 
 import { Spinner } from "@heroui/react";
 import { WarningIcon } from "@phosphor-icons/react";
-import type { InventoryItem } from "@web/src/@types/api.responses";
 import { useTradeDetailsQuery } from "@web/src/hooks/admin/useTradeDetailsQuery";
 import { BotTradeDetails } from "../../trades/UserTrades/BotTradeDetails";
 
 interface TransactionTradeDetailsProps {
   tradeId: string;
-  itemsMap: Map<string, InventoryItem>;
 }
 
-export function TransactionTradeDetails({ tradeId, itemsMap }: TransactionTradeDetailsProps) {
+export function TransactionTradeDetails({ tradeId }: TransactionTradeDetailsProps) {
   const { data: trade, isLoading, isError, error } = useTradeDetailsQuery(tradeId);
 
   if (isLoading) {
@@ -42,5 +40,5 @@ export function TransactionTradeDetails({ tradeId, itemsMap }: TransactionTradeD
     );
   }
 
-  return <BotTradeDetails botTrades={trade.botTrades} itemsMap={itemsMap} />;
+  return <BotTradeDetails botTrades={trade.botTrades} />;
 }

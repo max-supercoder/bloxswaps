@@ -48,8 +48,16 @@ const resolveHeaderMode = (pathname: string, locale: string): HeaderMode => {
     : "compact";
 };
 
+const isAdminPath = (pathname: string, locale: string): boolean => {
+  const [normalizedPathname = ""] = pathname.split("?");
+  const segments = normalizedPathname.split("/").filter(Boolean);
+  const routeStartIndex = segments[0] === locale ? 1 : 0;
+  return segments[routeStartIndex] === "admin";
+};
+
 export default function Header() {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const [isScrolled, setIsScrolled] = useState(false);
 
   const pathname = usePathname();
   const locale = useLocale();
@@ -63,6 +71,7 @@ export default function Header() {
 
   const headerMode = useMemo(() => resolveHeaderMode(pathname, locale), [pathname, locale]);
   const isExpanded = headerMode === "expanded";
+  const isAdminPanel = useMemo(() => isAdminPath(pathname, locale), [pathname, locale]);
 
   const {
     isModalOpen: isReferralModalOpen,
@@ -81,6 +90,13 @@ export default function Header() {
 
   const handleMenuClose = useCallback(() => {
     setIsMenuOpen(false);
+  }, []);
+
+  const handleScrollPositionChange = useCallback((scrollY: number) => {
+    setIsScrolled((prev) => {
+      const next = scrollY > 8;
+      return prev === next ? prev : next;
+    });
   }, []);
 
   const handleSubmitReferralCode = async () => {
@@ -115,11 +131,16 @@ export default function Header() {
   return (
     <>
       <Navbar
+        position="static"
+        shouldHideOnScroll={!isAdminPanel}
         className={cn("h-full transition-all duration-300 ease-out")}
         classNames={{
           base: cn(
-            "bg-transparent backdrop-blur-none shadow-none backdrop-saturate-100 absolute top-0 w-full !h-16 z-50 transition-all duration-300 ease-out px-8 md:px-4",
-            isExpanded ? "xl:translate-y-2" : "sm:px-16 xl:px-56 2xl:px-72 xl:translate-y-8",
+            "shadow-none backdrop-saturate-100 fixed top-0 inset-x-0 w-full !h-16 z-50 transition-all duration-300 ease-out px-8 md:px-4",
+            isScrolled
+              ? "bg-black/45 backdrop-blur-md supports-[backdrop-filter]:bg-black/35"
+              : "bg-transparent backdrop-blur-none",
+            !isExpanded && "sm:px-16 xl:px-56 2xl:px-72",
           ),
           wrapper: cn("h-20 max-w-full px-0 py-4"),
           toggle: "text-white",
@@ -127,6 +148,7 @@ export default function Header() {
         }}
         isMenuOpen={isMenuOpen}
         onMenuOpenChange={setIsMenuOpen}
+        onScrollPositionChange={handleScrollPositionChange}
       >
         <NavbarContent className="xl:hidden" justify="start">
           <NavbarBrand className="m-0">

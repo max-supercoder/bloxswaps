@@ -81,7 +81,9 @@
   },
   "NAV": {
     "FAQ": "Часто задаваемые вопросы",
-    "CREATOR_CODE": "Код создателя"
+    "CREATOR_CODE": "Код создателя",
+    "VALUES": "Values",
+    "TRADE_CHECKER": "Trade Checker"
   },
   "PAGES": {
     "SEO": {
@@ -874,6 +876,7 @@
     "TABS": {
       "OVERVIEW": "Обзор",
       "TRANSACTIONS": "Сделки",
+      "TRADE_HISTORY": "Trade History",
       "AFFILIATE": "Партнер"
     },
     "HEADER": {

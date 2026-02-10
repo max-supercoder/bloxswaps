@@ -2,7 +2,6 @@
 
 import { Spinner } from "@heroui/react";
 import { WarningIcon } from "@phosphor-icons/react";
-import type { InventoryItem } from "@web/src/@types/api.responses";
 import { trades } from "@web/src/lib/api/trades";
 import { useQuery } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
@@ -10,13 +9,9 @@ import { BotTradeDetails } from "../../admin/_components/content/trades/UserTrad
 
 interface TransactionTradeDetailsProps {
   tradeId: string;
-  itemsMap: Map<string, InventoryItem>;
 }
 
-export default function TransactionTradeDetails({
-  tradeId,
-  itemsMap,
-}: TransactionTradeDetailsProps) {
+export default function TransactionTradeDetails({ tradeId }: TransactionTradeDetailsProps) {
   const t = useTranslations("PROFILE");
   const {
     data: trade,
@@ -59,5 +54,5 @@ export default function TransactionTradeDetails({
     );
   }
 
-  return <BotTradeDetails botTrades={trade.botTrades ?? []} itemsMap={itemsMap} />;
+  return <BotTradeDetails botTrades={trade.botTrades ?? []} />;
 }

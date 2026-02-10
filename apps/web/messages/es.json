@@ -81,7 +81,9 @@
   },
   "NAV": {
     "FAQ": "Preguntas Frecuentes",
-    "CREATOR_CODE": "Código del creador"
+    "CREATOR_CODE": "Código del creador",
+    "VALUES": "Values",
+    "TRADE_CHECKER": "Trade Checker"
   },
   "PAGES": {
     "SEO": {
@@ -874,6 +876,7 @@
     "TABS": {
       "OVERVIEW": "Descripción general",
       "TRANSACTIONS": "Transacciones",
+      "TRADE_HISTORY": "Trade History",
       "AFFILIATE": "Afiliado"
     },
     "HEADER": {
