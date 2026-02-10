@@ -81,7 +81,7 @@
   },
   "NAV": {
     "FAQ": "Часто задаваемые вопросы",
-    "CREATOR_CODE": "Creator Code"
+    "CREATOR_CODE": "Код создателя"
   },
   "PAGES": {
     "SEO": {
@@ -430,7 +430,7 @@
       },
       "BREADCRUMBS": {
         "HOME": "Главная",
-        "BLOG": "Blog",
+        "BLOG": "Блог",
         "UNTITLED_CATEGORY": "Категория без названия",
         "UNTITLED_POST": "Пост без названия"
       },
@@ -457,7 +457,7 @@
     },
     "BLOG_INDEX": {
       "METADATA": {
-        "DEFAULT_TITLE": "Blog",
+        "DEFAULT_TITLE": "Блог",
         "DESCRIPTION": "Ознакомьтесь с нашими последними мнениями, обновлениями и историями от команды BloxSwaps. Откройте для себя советы по торговле, обновления платформы и основные моменты сообщества.",
         "DESCRIPTION_PREFIX": "Ознакомьтесь с нашими последними сведениями, обновлениями и историями. Найдите статьи о",
         "DESCRIPTION_SUFFIX": "и многое другое.",
@@ -465,11 +465,11 @@
       },
       "BREADCRUMBS": {
         "HOME": "Главная",
-        "BLOG": "Blog"
+        "BLOG": "Блог"
       },
       "HEADINGS": {
         "MAIN_TITLE_PART_1": "Наш сайт",
-        "MAIN_TITLE_PART_2": "Blog",
+        "MAIN_TITLE_PART_2": "Блог",
         "MAIN_SUBTITLE": "Узнайте последние новости, обновления и истории от нашей команды.",
         "LATEST_POST_TITLE_PART_1": "Последние",
         "LATEST_POST_TITLE_PART_2": "Пост",
@@ -500,7 +500,7 @@
       },
       "BREADCRUMBS": {
         "HOME": "Главная",
-        "BLOG": "Blog",
+        "BLOG": "Блог",
         "DEFAULT_CATEGORY_TITLE": "Категория"
       },
       "HERO": {
@@ -508,7 +508,7 @@
       },
       "POSTS_SECTION": {
         "TITLE_PREFIX": "Посты в",
-        "DEFAULT_POST_IMAGE_ALT": "Post image",
+        "DEFAULT_POST_IMAGE_ALT": "Разместить изображение",
         "READ_ARTICLE_LINK": "Читать статью"
       },
       "NO_POSTS": {
@@ -562,7 +562,7 @@
         }
       },
       "CREATORS_SECTION": {
-        "HEADING": "ДОВЕРЯЮТ ВАШИМ <accent>ЛЮБИМЫМ СОЗДАТЕЛЯМ[[[P1]]</accent>"
+        "HEADING": "ДОВЕРЯЮТ ВАШИМ <accent>ЛЮБИМЫМ СОЗДАТЕЛЯМ</accent>"
       },
       "MOST_TRADED_SECTION": {
         "HEADING": "НАШИ <accent>ТОП MM2</accent> ПРЕДМЕТЫ"
@@ -606,7 +606,7 @@
         "CTA_BUTTON": "Начать торговлю",
         "IMAGES": {
           "GINGERSCOPE_BEHIND_CHARACTER_ALT": "Gingerscope за персонажем",
-          "CHARACTER_ALT": "CTA Character",
+          "CHARACTER_ALT": "CTA-символ",
           "GINGERSCOPE_BACKGROUND_ALT": "Gingerscope на заднем плане"
         }
       },
@@ -702,7 +702,7 @@
     }
   },
   "HEADER": {
-    "VIEW_ROBLOX_PROFILE": "Просмотр профиля Roblox",
+    "VIEW_ROBLOX_PROFILE": "Профиль",
     "LOGOUT": "Выйти",
     "START_TRADING": "Начать торговлю"
   },
@@ -717,7 +717,7 @@
     "SUPPORT": "Поддержка",
     "ROUTES": {
       "FAQ": "Часто задаваемые вопросы",
-      "BLOG": "Blog",
+      "BLOG": "Блог",
       "TRADE": "Торговля",
       "AFFILIATE": "Партнерская программа"
     },
@@ -726,7 +726,7 @@
       "INSTAGRAM": "Instagram",
       "TIKTOK": "TikTok",
       "TWITTER": "X/Twitter",
-      "DISCORD": "Discord",
+      "DISCORD": "Дискорд",
       "YOUTUBE": "Youtube"
     }
   },
@@ -819,6 +819,65 @@
         "TITLE": "Ошибка",
         "DESCRIPTION": "Не заявили о доходах от аффилированных лиц"
       }
+    }
+  },
+  "PROFILE": {
+    "TAB_ARIA": "Разделы профиля",
+    "TABS": {
+      "OVERVIEW": "Обзор",
+      "TRANSACTIONS": "Сделки",
+      "AFFILIATE": "Партнер"
+    },
+    "HEADER": {
+      "AVATAR_ALT": "Аватар",
+      "TITLE_FALLBACK": "Профиль",
+      "OPEN_ROBLOX_PROFILE_ARIA": "Откройте профиль Roblox",
+      "OPEN_ROBLOX_PROFILE_TITLE": "Посмотреть профиль Roblox",
+      "APPLIED_CODE_LABEL": "Применяемый код:"
+    },
+    "OVERVIEW": {
+      "APPLIED_AFFILIATE_CODE": "Применяемый партнерский код",
+      "NO_CODE_APPLIED": "Код не применяется",
+      "TOTAL_INVENTORY_VALUE": "Общая стоимость инвентаря",
+      "NO_TRADES": "Пока нет сделок. Начните торговать, чтобы увидеть свою статистику здесь.",
+      "TOTAL_TRADES": "Всего сделок",
+      "COMPLETION_RATE": "Скорость выполнения",
+      "TOTAL_VALUE_TRADED": "Общая стоимость сделок",
+      "TRADE_STATUS_BREAKDOWN": "Разбивка торговых статусов",
+      "TRADES_LABEL": "сделки",
+      "STATUS": {
+        "COMPLETED": "Завершено",
+        "CANCELLED": "Отменено",
+        "TIMED_OUT": "Вышел срок",
+        "PARTIALLY_COMPLETED": "Частично",
+        "IN_PROGRESS": "В работе"
+      }
+    },
+    "TRANSACTIONS": {
+      "EMPTY": "Сделок пока нет.",
+      "TABLE_ARIA": "Таблица транзакций",
+      "COLUMNS": {
+        "ID": "ID",
+        "DATE": "Дата",
+        "AMOUNT": "Сумма",
+        "REASON": "Причина",
+        "STARTING": "Начало",
+        "ENDING": "Окончание",
+        "RELATED": "Похожие"
+      },
+      "FILTER_BY_REASON": "Фильтр по причине",
+      "RELATED_BOT": "Бот #{id}",
+      "RELATED_NONE": "-",
+      "SHOWING_RANGE": "Показывая {start} - {end} из {total}",
+      "SHOWING_TOTAL": "({total} всего)",
+      "ROWS_PER_PAGE_ARIA": "Строки на странице",
+      "ROWS_LABEL": "{count} рядов"
+    },
+    "TRANSACTION_DETAILS": {
+      "LOADING": "Загрузка информации о сделке...",
+      "FAILED": "Не удалось загрузить сделку: {message}",
+      "UNKNOWN_ERROR": "Неизвестная ошибка",
+      "NOT_FOUND": "Торговля не найдена"
     }
   }
 }

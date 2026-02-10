@@ -80,6 +80,12 @@ const config = new Config({
       { source: '/&', destination: '/', permanent: true },
       { source: '/$', destination: '/', permanent: true },
       { source: '/BloxSwaps', destination: '/', permanent: true },
+      { source: '/affiliate', destination: '/profile?tab=affiliate', permanent: true },
+      {
+        source: '/:locale/affiliate',
+        destination: '/:locale/profile?tab=affiliate',
+        permanent: true,
+      },
       { source: '/trade', destination: '/trade-mm2', permanent: true },
     ];
   },

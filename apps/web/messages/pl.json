@@ -35,7 +35,7 @@
     "TRADES": "Handel",
     "USERS": "Użytkownicy",
     "SYSTEM": "System",
-    "VIEW_TRADE": "View Trade",
+    "VIEW_TRADE": "Wyświetl handel",
     "JOIN_TRADE": "Dołącz do handlu",
     "CANCEL_TRADE": "Anuluj transakcję",
     "START_TRADE": "Rozpocznij handel",
@@ -81,7 +81,7 @@
   },
   "NAV": {
     "FAQ": "FAQ",
-    "CREATOR_CODE": "Creator Code"
+    "CREATOR_CODE": "Kod twórcy"
   },
   "PAGES": {
     "SEO": {
@@ -562,7 +562,7 @@
         }
       },
       "CREATORS_SECTION": {
-        "HEADING": "ZAUFANY PRZEZ TWOICH [[[P0]] ULUBIONYCH TWÓRCÓW </accent>"
+        "HEADING": "ZAUFANY PRZEZ TWOICH <accent>ULUBIONYCH TWÓRCÓW</accent>"
       },
       "MOST_TRADED_SECTION": {
         "HEADING": "NASZE <accent>TOP MM2</accent> ITEMY"
@@ -676,7 +676,7 @@
     },
     "PROGRESS": {
       "HEADER": {
-        "DEFAULT_TITLE": "Creator Code Progress",
+        "DEFAULT_TITLE": "Postęp kodu twórcy",
         "DEFAULT_SUBTITLE": "Śledź swoje kamienie milowe w handlu"
       },
       "TRADING_GOALS": "Cele handlowe",
@@ -702,7 +702,7 @@
     }
   },
   "HEADER": {
-    "VIEW_ROBLOX_PROFILE": "Zobacz Profil Roblox",
+    "VIEW_ROBLOX_PROFILE": "Profil",
     "LOGOUT": "Wyloguj się",
     "START_TRADING": "Rozpocznij Handel"
   },
@@ -819,6 +819,65 @@
         "TITLE": "Błąd",
         "DESCRIPTION": "Nie zgłosił dochodu z programu partnerskiego"
       }
+    }
+  },
+  "PROFILE": {
+    "TAB_ARIA": "Sekcje profilu",
+    "TABS": {
+      "OVERVIEW": "Przegląd",
+      "TRANSACTIONS": "Transakcje",
+      "AFFILIATE": "Partner"
+    },
+    "HEADER": {
+      "AVATAR_ALT": "Awatar",
+      "TITLE_FALLBACK": "Profil",
+      "OPEN_ROBLOX_PROFILE_ARIA": "Otwórz profil Roblox",
+      "OPEN_ROBLOX_PROFILE_TITLE": "Zobacz profil Roblox",
+      "APPLIED_CODE_LABEL": "Zastosowany kod:"
+    },
+    "OVERVIEW": {
+      "APPLIED_AFFILIATE_CODE": "Zastosowany kod partnerski",
+      "NO_CODE_APPLIED": "Nie zastosowano żadnego kodu",
+      "TOTAL_INVENTORY_VALUE": "Całkowita wartość zapasów",
+      "NO_TRADES": "Nie ma jeszcze transakcji. Zacznij handlować, aby zobaczyć swoje statystyki tutaj.",
+      "TOTAL_TRADES": "Całkowita liczba transakcji",
+      "COMPLETION_RATE": "Współczynnik ukończenia",
+      "TOTAL_VALUE_TRADED": "Całkowita wartość obrotu",
+      "TRADE_STATUS_BREAKDOWN": "Podział statusu transakcji",
+      "TRADES_LABEL": "transakcje",
+      "STATUS": {
+        "COMPLETED": "Zakończone",
+        "CANCELLED": "Anulowane",
+        "TIMED_OUT": "Limit czasu",
+        "PARTIALLY_COMPLETED": "Częściowe",
+        "IN_PROGRESS": "W toku"
+      }
+    },
+    "TRANSACTIONS": {
+      "EMPTY": "Brak transakcji.",
+      "TABLE_ARIA": "Tabela transakcji",
+      "COLUMNS": {
+        "ID": "ID",
+        "DATE": "Data",
+        "AMOUNT": "Kwota",
+        "REASON": "Powód",
+        "STARTING": "Rozpoczęcie",
+        "ENDING": "Zakończenie",
+        "RELATED": "Powiązane"
+      },
+      "FILTER_BY_REASON": "Filtruj według powodu",
+      "RELATED_BOT": "Bot #{id}",
+      "RELATED_NONE": "-",
+      "SHOWING_RANGE": "Wyświetlanie {start} - {end} z {total}",
+      "SHOWING_TOTAL": "({total} total)",
+      "ROWS_PER_PAGE_ARIA": "Wiersze na stronę",
+      "ROWS_LABEL": "{count} wierszy"
+    },
+    "TRANSACTION_DETAILS": {
+      "LOADING": "Ładowanie szczegółów transakcji...",
+      "FAILED": "Nie udało się załadować transakcji: {message}",
+      "UNKNOWN_ERROR": "Nieznany błąd",
+      "NOT_FOUND": "Nie znaleziono transakcji"
     }
   }
 }

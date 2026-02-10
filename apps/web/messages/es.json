@@ -81,14 +81,14 @@
   },
   "NAV": {
     "FAQ": "Preguntas Frecuentes",
-    "CREATOR_CODE": "Creator Code"
+    "CREATOR_CODE": "Código del creador"
   },
   "PAGES": {
     "SEO": {
       "DEFAULT": {
         "TITLE": "BloxSwaps - Bot de Intercambio Instantáneo MM2 – Intercambia Artículos de Murder Mystery 2",
         "DESC": "Intercambia armas de MM2 al instante con nuestro bot automatizado 24/7. Intercambio de Murder Mystery 2 rápido, seguro y sin complicaciones.",
-        "KEYWORDS": "MM2 trading, Murder Mystery 2, item trading, BloxSwaps, MM2 items, trade bot, MM2 weapons, godly, chroma, ancient, vintage",
+        "KEYWORDS": "Comercio MM2, Murder Mystery 2, comercio de artículos, BloxSwaps, artículos MM2, bot de comercio, armas MM2, Godly, Chroma, Ancient, Vintage.",
         "SITE_NAME": "BloxSwaps",
         "OG_IMAGE_ALT_SUFFIX": "Imagen principal"
       }
@@ -268,7 +268,7 @@
       "DEFAULT": {
         "TITLE": "BloxSwaps - Instant MM2 Trading Bot - Intercambia objetos de Murder Mystery 2",
         "DESC": "Intercambia armas MM2 al instante con nuestro bot automático 24/7. Comercio de Murder Mystery 2 rápido, seguro y sin complicaciones.",
-        "KEYWORDS": "MM2 trading, Murder Mystery 2, item trading, BloxSwaps, MM2 items, trade bot, MM2 weapons, godly, chroma, ancient, vintage",
+        "KEYWORDS": "Comercio MM2, Murder Mystery 2, comercio de artículos, BloxSwaps, artículos MM2, bot de comercio, armas MM2, Godly, Chroma, Ancient, Vintage.",
         "SITE_NAME": "BloxSwaps",
         "OG_IMAGE_ALT_SUFFIX": "Imagen principal"
       },
@@ -288,7 +288,7 @@
               "2": "Poco común",
               "3": "Raro",
               "4": "Legendario",
-              "5": "Godly",
+              "5": "Divino",
               "6": "Antiguo",
               "7": "Vintage",
               "8": "Único"
@@ -685,7 +685,7 @@
         "BONUS_COINS": "monedas de bonificación"
       },
       "STATUS": {
-        "COMPLETE": "Complete",
+        "COMPLETE": "Completa",
         "PERCENT_COMPLETE": "% Completo",
         "TO_GO": "ir",
         "MAX": "¡Max!",
@@ -702,7 +702,7 @@
     }
   },
   "HEADER": {
-    "VIEW_ROBLOX_PROFILE": "Ver Perfil de Roblox",
+    "VIEW_ROBLOX_PROFILE": "Perfil",
     "LOGOUT": "Cerrar sesión",
     "START_TRADING": "Comenzar a Intercambiar"
   },
@@ -819,6 +819,65 @@
         "TITLE": "Error",
         "DESCRIPTION": "No declarar ingresos de afiliación"
       }
+    }
+  },
+  "PROFILE": {
+    "TAB_ARIA": "Secciones del perfil",
+    "TABS": {
+      "OVERVIEW": "Descripción general",
+      "TRANSACTIONS": "Transacciones",
+      "AFFILIATE": "Afiliado"
+    },
+    "HEADER": {
+      "AVATAR_ALT": "Avatar",
+      "TITLE_FALLBACK": "Perfil",
+      "OPEN_ROBLOX_PROFILE_ARIA": "Perfil abierto de Roblox",
+      "OPEN_ROBLOX_PROFILE_TITLE": "Ver perfil de Roblox",
+      "APPLIED_CODE_LABEL": "Código aplicado:"
+    },
+    "OVERVIEW": {
+      "APPLIED_AFFILIATE_CODE": "Código de afiliado aplicado",
+      "NO_CODE_APPLIED": "No se ha aplicado ningún código.",
+      "TOTAL_INVENTORY_VALUE": "Valor total del inventario",
+      "NO_TRADES": "Aún no hay operaciones. Empiece a operar para ver sus estadísticas aquí.",
+      "TOTAL_TRADES": "Total de operaciones",
+      "COMPLETION_RATE": "Índice de finalización",
+      "TOTAL_VALUE_TRADED": "Valor total negociado",
+      "TRADE_STATUS_BREAKDOWN": "Desglose del estado de la operación",
+      "TRADES_LABEL": "operaciones",
+      "STATUS": {
+        "COMPLETED": "Completado.",
+        "CANCELLED": "Cancelado",
+        "TIMED_OUT": "Tiempo agotado",
+        "PARTIALLY_COMPLETED": "Parcial",
+        "IN_PROGRESS": "En curso"
+      }
+    },
+    "TRANSACTIONS": {
+      "EMPTY": "Aún no hay transacciones.",
+      "TABLE_ARIA": "Tabla de transacciones",
+      "COLUMNS": {
+        "ID": "ID",
+        "DATE": "Fecha",
+        "AMOUNT": "Importe",
+        "REASON": "Motivo",
+        "STARTING": "Inicio",
+        "ENDING": "Final",
+        "RELATED": "Relacionado"
+      },
+      "FILTER_BY_REASON": "Filtrar por motivo",
+      "RELATED_BOT": "Bot #{id}",
+      "RELATED_NONE": "-",
+      "SHOWING_RANGE": "Mostrando {start} - {end} de {total}",
+      "SHOWING_TOTAL": "({total} total)",
+      "ROWS_PER_PAGE_ARIA": "Filas por página",
+      "ROWS_LABEL": "{count} filas"
+    },
+    "TRANSACTION_DETAILS": {
+      "LOADING": "Cargando detalles de la operación...",
+      "FAILED": "Error al cargar la operación: {message}",
+      "UNKNOWN_ERROR": "Error desconocido",
+      "NOT_FOUND": "Operación no encontrada."
     }
   }
 }

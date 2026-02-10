@@ -81,7 +81,7 @@
   },
   "NAV": {
     "FAQ": "FAQ",
-    "CREATOR_CODE": "Creator Code"
+    "CREATOR_CODE": "Código do Criador"
   },
   "PAGES": {
     "SEO": {
@@ -541,7 +541,7 @@
         "COL_DEMAND": "Procura",
         "COL_MARKET": "Valor de mercado",
         "EMPTY": "Não há itens a exibir.",
-        "CHROMA": "CHROMA"
+        "CHROMA": "CROMA"
       }
     },
     "HOME_PAGE": {
@@ -562,7 +562,7 @@
         }
       },
       "CREATORS_SECTION": {
-        "HEADING": "CONFIADO PELOS SEUS <accent>CRIADORES FAVORITOS[[[P1]]"
+        "HEADING": "CONFIADO PELOS SEUS <accent>CRIADORES FAVORITOS</accent>"
       },
       "MOST_TRADED_SECTION": {
         "HEADING": "OS NOSSOS ITENS <accent>MM2 MAIS NEGOCIADOS</accent>"
@@ -688,7 +688,7 @@
         "COMPLETE": "Completo",
         "PERCENT_COMPLETE": "% Completo",
         "TO_GO": "para ir",
-        "MAX": "Max!",
+        "MAX": "Máximo!",
         "REWARD": "Recompensa:"
       },
       "SUMMARY": {
@@ -702,7 +702,7 @@
     }
   },
   "HEADER": {
-    "VIEW_ROBLOX_PROFILE": "Ver Perfil do Roblox",
+    "VIEW_ROBLOX_PROFILE": "Perfil",
     "LOGOUT": "Sair",
     "START_TRADING": "Iniciar Troca"
   },
@@ -726,7 +726,7 @@
       "INSTAGRAM": "Instagram",
       "TIKTOK": "TikTok",
       "TWITTER": "X/Twitter",
-      "DISCORD": "Discord",
+      "DISCORD": "Discórdia",
       "YOUTUBE": "Youtube"
     }
   },
@@ -758,7 +758,7 @@
       },
       "INPUT": {
         "ARIA_LABEL": "Entrada do código de referência",
-        "PLACEHOLDER": "YourCustomCode123",
+        "PLACEHOLDER": "SeuCódigoCustomizado123",
         "DESCRIPTION_LOCKED": "O seu código de afiliado está bloqueado e não pode ser alterado. Partilhe esta ligação para ganhar comissões!",
         "DESCRIPTION_EDITING": "Clique na marca de verificação para guardar o seu código!",
         "DESCRIPTION_CREATE": "Crie o seu código de afiliado personalizado para começar a ganhar 10% de comissão sobre as transacções de referência"
@@ -791,7 +791,7 @@
       "REFERRAL_CODE_SECTION": "O seu código de referência",
       "NOTICE_SECTION": "Aviso importante",
       "NOTICE_TEXT": "Este código de afiliado não pode ser alterado ou eliminado depois de criado. Será o seu identificador de referência permanente para ganhar 10% de comissão nas transacções.",
-      "CANCEL_BUTTON": "Cancel",
+      "CANCEL_BUTTON": "Cancelar",
       "CREATE_BUTTON": "Criar código"
     },
     "CODE_LOCKED_NOTICE": {
@@ -819,6 +819,65 @@
         "TITLE": "Erro",
         "DESCRIPTION": "Não declaração de rendimentos de filiais"
       }
+    }
+  },
+  "PROFILE": {
+    "TAB_ARIA": "Secções de perfil",
+    "TABS": {
+      "OVERVIEW": "Visão geral",
+      "TRANSACTIONS": "Transacções",
+      "AFFILIATE": "Afiliado"
+    },
+    "HEADER": {
+      "AVATAR_ALT": "Avatar",
+      "TITLE_FALLBACK": "Perfil",
+      "OPEN_ROBLOX_PROFILE_ARIA": "Abrir perfil Roblox",
+      "OPEN_ROBLOX_PROFILE_TITLE": "Ver perfil Roblox",
+      "APPLIED_CODE_LABEL": "Código aplicado:"
+    },
+    "OVERVIEW": {
+      "APPLIED_AFFILIATE_CODE": "Código de afiliado aplicado",
+      "NO_CODE_APPLIED": "Nenhum código aplicado",
+      "TOTAL_INVENTORY_VALUE": "Valor total do inventário",
+      "NO_TRADES": "Ainda não há negociações. Comece a negociar para ver as suas estatísticas aqui.",
+      "TOTAL_TRADES": "Total de negócios",
+      "COMPLETION_RATE": "Taxa de conclusão",
+      "TOTAL_VALUE_TRADED": "Valor Total Negociado",
+      "TRADE_STATUS_BREAKDOWN": "Detalhamento do status da negociação",
+      "TRADES_LABEL": "negociações",
+      "STATUS": {
+        "COMPLETED": "Concluído",
+        "CANCELLED": "Cancelado",
+        "TIMED_OUT": "Tempo esgotado",
+        "PARTIALLY_COMPLETED": "Parcial",
+        "IN_PROGRESS": "Em andamento"
+      }
+    },
+    "TRANSACTIONS": {
+      "EMPTY": "Ainda não há transacções.",
+      "TABLE_ARIA": "Tabela de transacções",
+      "COLUMNS": {
+        "ID": "ID",
+        "DATE": "Data",
+        "AMOUNT": "Quantidade",
+        "REASON": "Motivo",
+        "STARTING": "Início",
+        "ENDING": "Fim",
+        "RELATED": "Relacionado"
+      },
+      "FILTER_BY_REASON": "Filtrar por motivo",
+      "RELATED_BOT": "Bot #{id}",
+      "RELATED_NONE": "-",
+      "SHOWING_RANGE": "Mostrando {start} - {end} de {total}",
+      "SHOWING_TOTAL": "({total} total)",
+      "ROWS_PER_PAGE_ARIA": "Linhas por página",
+      "ROWS_LABEL": "{count} linhas"
+    },
+    "TRANSACTION_DETAILS": {
+      "LOADING": "Carregando detalhes da negociação...",
+      "FAILED": "Falha ao carregar a transação: {message}",
+      "UNKNOWN_ERROR": "Erro desconhecido",
+      "NOT_FOUND": "Negociação não encontrada"
     }
   }
 }

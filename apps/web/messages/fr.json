@@ -43,7 +43,7 @@
       "HOME": "Accueil"
     },
     "PAGINATION": {
-      "ROWS_PER_PAGE": "Rows per page",
+      "ROWS_PER_PAGE": "Lignes par page",
       "ROWS_LABEL": "rangs {count}",
       "SHOWING_RANGE": "Afficher {start}-{end} des éléments {total}"
     }
@@ -81,7 +81,7 @@
   },
   "NAV": {
     "FAQ": "FAQ",
-    "CREATOR_CODE": "Creator Code"
+    "CREATOR_CODE": "Code créateur"
   },
   "PAGES": {
     "SEO": {
@@ -396,7 +396,7 @@
       "CATEGORY_GENERAL": "Général",
       "CATEGORY_TRADING": "Négociation",
       "CATEGORY_SECURITY": "Sécurité",
-      "CATEGORY_ITEMS": "MM2 Items",
+      "CATEGORY_ITEMS": "Éléments MM2",
       "CATEGORY_BOT": "Bot",
       "ALL_QUESTIONS_TITLE": "Toutes les questions",
       "BROWSE_BY_CATEGORY": "Parcourir toutes les questions fréquemment posées par catégorie",
@@ -414,7 +414,7 @@
       "ERROR_CODE": "404 Erreur",
       "MESSAGE": "Nous n'avons pas trouvé la page que vous recherchiez. Il se peut qu'elle ait été déplacée ou supprimée.",
       "RETURN_TO_HOME": "Retour à l'accueil",
-      "MASCOT_ALT": "404 Mascot"
+      "MASCOT_ALT": "404 Mascotte"
     },
     "ERROR": {
       "UNEXPECTED_ERROR_MESSAGE": "Une erreur inattendue s'est produite. Notre équipe en a été informée.",
@@ -508,7 +508,7 @@
       },
       "POSTS_SECTION": {
         "TITLE_PREFIX": "Postes en",
-        "DEFAULT_POST_IMAGE_ALT": "Post image",
+        "DEFAULT_POST_IMAGE_ALT": "Image de publication",
         "READ_ARTICLE_LINK": "Lire l'article"
       },
       "NO_POSTS": {
@@ -522,7 +522,7 @@
       "FILTERS": {
         "SEARCH_PLACEHOLDER": "Recherche par nom...",
         "RARITY": "Rareté",
-        "TYPE": "Type",
+        "TYPE": "Saisir",
         "SORT": "Trier"
       },
       "SORT": {
@@ -536,7 +536,7 @@
       "TABLE": {
         "COL_ITEM": "Objet",
         "COL_NAME": "Nom",
-        "COL_TYPE": "Type",
+        "COL_TYPE": "Saisir",
         "COL_RARITY": "Rareté",
         "COL_DEMAND": "Demande",
         "COL_MARKET": "Valeur du marché",
@@ -702,7 +702,7 @@
     }
   },
   "HEADER": {
-    "VIEW_ROBLOX_PROFILE": "Voir Profil Roblox",
+    "VIEW_ROBLOX_PROFILE": "Profil",
     "LOGOUT": "Déconnexion",
     "START_TRADING": "Commencer Échange"
   },
@@ -714,7 +714,7 @@
       "REFUND_POLICY": "Politique de Remboursement"
     },
     "RESOURCES": "Ressources",
-    "SUPPORT": "Support",
+    "SUPPORT": "Assistance",
     "ROUTES": {
       "FAQ": "FAQ",
       "BLOG": "Blog",
@@ -819,6 +819,65 @@
         "TITLE": "Erreur",
         "DESCRIPTION": "Omission de déclarer un revenu d'affiliation"
       }
+    }
+  },
+  "PROFILE": {
+    "TAB_ARIA": "Sections du profil",
+    "TABS": {
+      "OVERVIEW": "Présentation",
+      "TRANSACTIONS": "Transactions",
+      "AFFILIATE": "Affilié"
+    },
+    "HEADER": {
+      "AVATAR_ALT": "Avatar",
+      "TITLE_FALLBACK": "Profil",
+      "OPEN_ROBLOX_PROFILE_ARIA": "Ouvrir le profil Roblox",
+      "OPEN_ROBLOX_PROFILE_TITLE": "Voir le profil Roblox",
+      "APPLIED_CODE_LABEL": "Code appliqué :"
+    },
+    "OVERVIEW": {
+      "APPLIED_AFFILIATE_CODE": "Code d'affiliation appliqué",
+      "NO_CODE_APPLIED": "Aucun code appliqué.",
+      "TOTAL_INVENTORY_VALUE": "Valeur totale des stocks",
+      "NO_TRADES": "Aucune transaction pour le moment. Commencez à trader pour voir vos statistiques ici.",
+      "TOTAL_TRADES": "Total des transactions",
+      "COMPLETION_RATE": "Taux d'achèvement",
+      "TOTAL_VALUE_TRADED": "Valeur totale négociée",
+      "TRADE_STATUS_BREAKDOWN": "Répartition des statuts des transactions",
+      "TRADES_LABEL": "transactions",
+      "STATUS": {
+        "COMPLETED": "Terminé",
+        "CANCELLED": "Annulé",
+        "TIMED_OUT": "Délai expiré",
+        "PARTIALLY_COMPLETED": "Partiel",
+        "IN_PROGRESS": "En cours"
+      }
+    },
+    "TRANSACTIONS": {
+      "EMPTY": "Aucune transaction pour le moment.",
+      "TABLE_ARIA": "Tableau des transactions",
+      "COLUMNS": {
+        "ID": "ID",
+        "DATE": "Date",
+        "AMOUNT": "Montant",
+        "REASON": "Raison",
+        "STARTING": "Début",
+        "ENDING": "Fin",
+        "RELATED": "Connexes"
+      },
+      "FILTER_BY_REASON": "Filtrer par motif",
+      "RELATED_BOT": "Bot #{id}",
+      "RELATED_NONE": "-",
+      "SHOWING_RANGE": "Affichage de {start} - {end} de {total}",
+      "SHOWING_TOTAL": "({total} total)",
+      "ROWS_PER_PAGE_ARIA": "Lignes par page",
+      "ROWS_LABEL": "{count} lignes"
+    },
+    "TRANSACTION_DETAILS": {
+      "LOADING": "Chargement des détails de la transaction...",
+      "FAILED": "Échec du chargement de la transaction : {message}",
+      "UNKNOWN_ERROR": "Erreur inconnue",
+      "NOT_FOUND": "Transaction introuvable"
     }
   }
 }

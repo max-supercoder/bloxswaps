@@ -1,9 +1,9 @@
-import { env } from '@web/env.mjs';
-import type { MetadataRoute } from 'next';
-import EnglishOnlyRoutes from '../../data/englishOnlyRoutes.js';
-import { routing } from '../i18n/routing';
-import type { Blog, Category, Sdk } from '../lib/contentful/__generated/sdk';
-import { getContentfulClient } from '../lib/contentful/contentfulClient';
+import { env } from "@web/env.mjs";
+import type { MetadataRoute } from "next";
+import EnglishOnlyRoutes from "../../data/englishOnlyRoutes.js";
+import { routing } from "../i18n/routing";
+import type { Blog, Category, Sdk } from "../lib/contentful/__generated/sdk";
+import { getContentfulClient } from "../lib/contentful/contentfulClient";
 
 export const revalidate = 3600;
 
@@ -20,13 +20,13 @@ export default async function sitemap(props: {
     return [];
   }
 
-  let baseUrl = env.NEXT_PUBLIC_SITE_DOMAIN?.startsWith('http')
+  let baseUrl = env.NEXT_PUBLIC_SITE_DOMAIN?.startsWith("http")
     ? env.NEXT_PUBLIC_SITE_DOMAIN
-    : `https://${env.NEXT_PUBLIC_SITE_DOMAIN || 'localhost:3000'}`;
-  baseUrl = baseUrl.replace(/\/$/, '');
+    : `https://${env.NEXT_PUBLIC_SITE_DOMAIN || "localhost:3000"}`;
+  baseUrl = baseUrl.replace(/\/$/, "");
 
   const buildUrl = (loc: string, routePath: string) =>
-    `${baseUrl}${loc === routing.defaultLocale ? '' : `/${loc}`}${routePath === '/' ? '' : routePath}`;
+    `${baseUrl}${loc === routing.defaultLocale ? "" : `/${loc}`}${routePath === "/" ? "" : routePath}`;
 
   const buildAlternates = (routePath: string): Record<string, string> => {
     const languages: Record<string, string> = {};
@@ -53,7 +53,7 @@ export default async function sitemap(props: {
         skip,
       });
       categories.push(
-        ...(result.categoryCollection?.items?.filter((item) => !!item) as unknown as Category[])
+        ...(result.categoryCollection?.items?.filter((item) => !!item) as unknown as Category[]),
       );
       const fetchedItems = result.categoryCollection?.items;
       if (!fetchedItems || fetchedItems.length < limit) {
@@ -90,61 +90,69 @@ export default async function sitemap(props: {
   const client = getContentfulClient({ preview: false });
 
   // --- Static routes ---
+  const excludedRoutePrefixes = ["/admin", "/affiliate", "/profile", "/profit"];
+  const isExcludedFromSitemap = (routePath: string) =>
+    excludedRoutePrefixes.some(
+      (prefix) => routePath === prefix || routePath.startsWith(`${prefix}/`),
+    );
+
   const pathsToProcess = [
-    ...new Set(Object.values(routing.pathnames).filter((p) => !p.includes('/admin'))),
+    ...new Set(
+      Object.values(routing.pathnames).filter((routePath) => !isExcludedFromSitemap(routePath)),
+    ),
   ];
 
   for (const routePath of pathsToProcess) {
     if (isRouteEnglishOnly(routePath)) {
       // English-only routes only appear in the English sitemap
-      if (locale !== 'en') continue;
+      if (locale !== "en") continue;
 
-      let changeFrequency: MetadataRoute.Sitemap[0]['changeFrequency'] = 'yearly';
+      let changeFrequency: MetadataRoute.Sitemap[0]["changeFrequency"] = "yearly";
       let priority = 0.3;
-      let lastModified = new Date('2025-05-29');
+      let lastModified = new Date("2025-05-29");
 
       switch (routePath) {
-        case '/terms-of-service':
-        case '/privacy-policy':
-        case '/refund-policy':
-          changeFrequency = 'yearly';
+        case "/terms-of-service":
+        case "/privacy-policy":
+        case "/refund-policy":
+          changeFrequency = "yearly";
           priority = 0.3;
-          lastModified = new Date('2025-05-29');
+          lastModified = new Date("2025-05-29");
           break;
         default:
-          changeFrequency = 'weekly';
+          changeFrequency = "weekly";
           priority = 0.1;
           lastModified = new Date();
           break;
       }
 
       sitemapEntries.push({
-        url: buildUrl('en', routePath),
+        url: buildUrl("en", routePath),
         lastModified,
         changeFrequency,
         priority,
       });
     } else {
-      let changeFrequency: MetadataRoute.Sitemap[0]['changeFrequency'] = 'weekly';
+      let changeFrequency: MetadataRoute.Sitemap[0]["changeFrequency"] = "weekly";
       let priority = 0.8;
       let lastModified = new Date();
 
       switch (routePath) {
-        case '/':
-          changeFrequency = 'daily';
+        case "/":
+          changeFrequency = "daily";
           priority = 1;
           break;
-        case '/faq':
-          changeFrequency = 'monthly';
+        case "/faq":
+          changeFrequency = "monthly";
           priority = 0.5;
-          lastModified = new Date('2025-05-29');
+          lastModified = new Date("2025-05-29");
           break;
-        case '/blog':
-          changeFrequency = 'daily';
+        case "/blog":
+          changeFrequency = "daily";
           priority = 0.9;
           break;
-        case '/trade-mm2':
-          changeFrequency = 'weekly';
+        case "/trade-mm2":
+          changeFrequency = "weekly";
           priority = 0.8;
           break;
         default:
@@ -167,9 +175,9 @@ export default async function sitemap(props: {
   const blogs = await getBlogs(client, locale);
   for (const blog of blogs) {
     sitemapEntries.push({
-      url: `${baseUrl}${locale === routing.defaultLocale ? '' : `/${locale}`}/blog/${blog.slug}`,
+      url: `${baseUrl}${locale === routing.defaultLocale ? "" : `/${locale}`}/blog/${blog.slug}`,
       lastModified: new Date(blog.sys.firstPublishedAt),
-      changeFrequency: 'weekly',
+      changeFrequency: "weekly",
       priority: 0.8,
     });
   }
@@ -186,13 +194,13 @@ export default async function sitemap(props: {
   }
 
   for (const categorySlug of allCategorySlugs) {
-    const categoryBasePath = '/blog/category';
+    const categoryBasePath = "/blog/category";
     const categoryRoutePath = `${categoryBasePath}/${categorySlug}`;
 
     sitemapEntries.push({
       url: buildUrl(locale, categoryRoutePath),
       lastModified: new Date(),
-      changeFrequency: 'weekly',
+      changeFrequency: "weekly",
       priority: 0.1,
       alternates: {
         languages: buildAlternates(categoryRoutePath),

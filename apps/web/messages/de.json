@@ -51,7 +51,7 @@
   "LOGIN_MODAL": {
     "TITLE": "Anmeldung bei Roblox",
     "ENTER_USERNAME": "Gib deinen Roblox-Benutzernamen ein, um fortzufahren",
-    "ROBLOX_USERNAME": "Roblox Username",
+    "ROBLOX_USERNAME": "Roblox-Benutzername",
     "USERNAME_PLACEHOLDER": "Geben Sie Ihren Benutzernamen ein",
     "PRESS_ENTER_TO_CONTINUE": "Drücken Sie die Eingabetaste, um fortzufahren.",
     "IS_THIS_YOUR_ACCOUNT": "Ist das dein Roblox-Konto?",
@@ -66,7 +66,7 @@
     "STEP_2": "Gehen Sie zu Ihrem Roblox-Profil",
     "STEP_3": "Fügen Sie es in den Abschnitt \"Über\" ein",
     "STEP_4": "Klicken Sie auf \"Bestätigen\", wenn Sie fertig sind",
-    "OPEN_ROBLOX_PROFILE": "Open Roblox Profile",
+    "OPEN_ROBLOX_PROFILE": "Roblox-Profil öffnen",
     "PRESS_ENTER_TO_VERIFY": "Drücken Sie die Eingabetaste, um die Eingabe zu bestätigen.",
     "CONTINUE": "Weiter",
     "YES_ITS_ME": "Ja, ich bin's",
@@ -414,7 +414,7 @@
       "ERROR_CODE": "404 Fehler",
       "MESSAGE": "Wir konnten die von Ihnen gesuchte Seite nicht finden. Möglicherweise wurde sie verschoben oder gelöscht.",
       "RETURN_TO_HOME": "Zurück zu Home",
-      "MASCOT_ALT": "404 Mascot"
+      "MASCOT_ALT": "404 Maskottchen"
     },
     "ERROR": {
       "UNEXPECTED_ERROR_MESSAGE": "Es ist ein unerwarteter Fehler aufgetreten. Unser Team wurde benachrichtigt.",
@@ -523,7 +523,7 @@
         "SEARCH_PLACEHOLDER": "Suche nach Namen...",
         "RARITY": "Rarität",
         "TYPE": "Typ",
-        "SORT": "Sort"
+        "SORT": "Sortieren"
       },
       "SORT": {
         "MARKET_DESC": "Marktwert: Hoch → Niedrig",
@@ -663,7 +663,7 @@
     "CODE_REDEMPTION": {
       "TITLE": "Frei göttlich",
       "DESCRIPTION": "Geben Sie unten Ihre Lieblingsschöpfer ein und beginnen Sie mit dem Tausch Ihrer Artikel.",
-      "INPUT_PLACEHOLDER": "Enter Code",
+      "INPUT_PLACEHOLDER": "Code eingeben",
       "CLAIM_BUTTON": "Anspruch"
     },
     "SUCCESS": {
@@ -702,7 +702,7 @@
     }
   },
   "HEADER": {
-    "VIEW_ROBLOX_PROFILE": "Roblox-Profil anzeigen",
+    "VIEW_ROBLOX_PROFILE": "Profil",
     "LOGOUT": "Abmelden",
     "START_TRADING": "Handel starten"
   },
@@ -819,6 +819,65 @@
         "TITLE": "Fehler",
         "DESCRIPTION": "Versäumnis, Einkommen aus verbundenen Unternehmen zu melden"
       }
+    }
+  },
+  "PROFILE": {
+    "TAB_ARIA": "Profilabschnitte",
+    "TABS": {
+      "OVERVIEW": "Übersicht",
+      "TRANSACTIONS": "Transaktionen",
+      "AFFILIATE": "Partner"
+    },
+    "HEADER": {
+      "AVATAR_ALT": "Avatar",
+      "TITLE_FALLBACK": "Profil",
+      "OPEN_ROBLOX_PROFILE_ARIA": "Roblox-Profil öffnen",
+      "OPEN_ROBLOX_PROFILE_TITLE": "Roblox-Profil anzeigen",
+      "APPLIED_CODE_LABEL": "Angewandter Code:"
+    },
+    "OVERVIEW": {
+      "APPLIED_AFFILIATE_CODE": "Angewandter Affiliate-Code",
+      "NO_CODE_APPLIED": "Kein Code angewendet",
+      "TOTAL_INVENTORY_VALUE": "Gesamtwert des Bestands",
+      "NO_TRADES": "Noch keine Trades. Beginnen Sie mit dem Handel, um Ihre Statistiken hier anzuzeigen.",
+      "TOTAL_TRADES": "Gesamtzahl der Trades",
+      "COMPLETION_RATE": "Fertigstellungsrate",
+      "TOTAL_VALUE_TRADED": "Gesamtwert des Handelsvolumens",
+      "TRADE_STATUS_BREAKDOWN": "Aufschlüsselung des Handelsstatus",
+      "TRADES_LABEL": "Trades",
+      "STATUS": {
+        "COMPLETED": "Fertiggestellt",
+        "CANCELLED": "Abgebrochen",
+        "TIMED_OUT": "Zeitüberschreitung",
+        "PARTIALLY_COMPLETED": "Teilweise",
+        "IN_PROGRESS": "In Bearbeitung"
+      }
+    },
+    "TRANSACTIONS": {
+      "EMPTY": "Noch keine Transaktionen.",
+      "TABLE_ARIA": "Transaktionstabelle",
+      "COLUMNS": {
+        "ID": "ID",
+        "DATE": "Datum",
+        "AMOUNT": "Betrag",
+        "REASON": "Grund",
+        "STARTING": "Start",
+        "ENDING": "Ende",
+        "RELATED": "Verwandte Themen"
+      },
+      "FILTER_BY_REASON": "Nach Grund filtern",
+      "RELATED_BOT": "Bot #{id}",
+      "RELATED_NONE": "-",
+      "SHOWING_RANGE": "Anzeige von {start} – {end} von {total}",
+      "SHOWING_TOTAL": "({total} insgesamt)",
+      "ROWS_PER_PAGE_ARIA": "Zeilen pro Seite",
+      "ROWS_LABEL": "{count} Zeilen"
+    },
+    "TRANSACTION_DETAILS": {
+      "LOADING": "Handelsdetails werden geladen...",
+      "FAILED": "Fehler beim Laden des Handels: {message}",
+      "UNKNOWN_ERROR": "Unbekannter Fehler",
+      "NOT_FOUND": "Handel nicht gefunden"
     }
   }
 }
