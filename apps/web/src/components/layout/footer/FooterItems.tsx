@@ -54,6 +54,7 @@ export default function FooterItems() {
       items: [
         { kind: "internal", href: "/blog", label: t("ROUTES.BLOG") },
         { kind: "internal", href: "/trade-mm2", label: t("ROUTES.TRADE") },
+        { kind: "internal", href: "/trade-checker", label: t("ROUTES.TRADE_CHECKER") },
       ],
     },
   ];
