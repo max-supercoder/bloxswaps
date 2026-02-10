@@ -47,10 +47,10 @@ function SidePanel({
       </div>
 
       {/* 2x2 Grid — on very small screens use tighter gap */}
-      <div className="grid grid-cols-2 gap-1.5 sm:gap-2">
+      <div className="grid grid-cols-4 gap-1.5 sm:grid-cols-2 sm:gap-2">
         {slots.map((slot, index) => (
           <TradeSlot
-            key={`${side}-${slot?.item.id}`}
+            key={`${side}-${slot?.item.id || "empty"}-${index}`}
             slot={slot}
             onClick={() => onSlotClick(side, index)}
           />

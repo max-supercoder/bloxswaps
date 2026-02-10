@@ -136,7 +136,7 @@ export default function Client({ items }: Props) {
   const hasItems = yourOffer.some((s) => s !== null) || theirOffer.some((s) => s !== null);
 
   return (
-    <div className="px-4 sm:px-6 lg:px-16 py-6 sm:py-10 mx-auto max-w-3xl mt-10 h-screen flex flex-col items-center justify-center">
+    <div className="px-4 sm:px-6 lg:px-16 py-6 sm:py-10 mx-auto max-w-3xl mt-10 min-h-screen flex flex-col items-center justify-center">
       {/* Header */}
       <div className="flex items-start justify-between mb-4 sm:mb-6 w-full">
         <div className="min-w-0">
