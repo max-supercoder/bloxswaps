@@ -702,7 +702,7 @@
     }
   },
   "HEADER": {
-    "VIEW_ROBLOX_PROFILE": "View Roblox Profile",
+    "VIEW_ROBLOX_PROFILE": "Profile",
     "LOGOUT": "Logout",
     "START_TRADING": "Start Trading"
   },
@@ -819,6 +819,65 @@
         "TITLE": "Error",
         "DESCRIPTION": "Failed to claim affiliate income"
       }
+    }
+  },
+  "PROFILE": {
+    "TAB_ARIA": "Profile sections",
+    "TABS": {
+      "OVERVIEW": "Overview",
+      "TRANSACTIONS": "Transactions",
+      "AFFILIATE": "Affiliate"
+    },
+    "HEADER": {
+      "AVATAR_ALT": "Avatar",
+      "TITLE_FALLBACK": "Profile",
+      "OPEN_ROBLOX_PROFILE_ARIA": "Open Roblox profile",
+      "OPEN_ROBLOX_PROFILE_TITLE": "View Roblox profile",
+      "APPLIED_CODE_LABEL": "Code applied:"
+    },
+    "OVERVIEW": {
+      "APPLIED_AFFILIATE_CODE": "Applied Affiliate Code",
+      "NO_CODE_APPLIED": "No code applied",
+      "TOTAL_INVENTORY_VALUE": "Total Inventory Value",
+      "NO_TRADES": "No trades yet. Start trading to see your stats here.",
+      "TOTAL_TRADES": "Total Trades",
+      "COMPLETION_RATE": "Completion Rate",
+      "TOTAL_VALUE_TRADED": "Total Value Traded",
+      "TRADE_STATUS_BREAKDOWN": "Trade Status Breakdown",
+      "TRADES_LABEL": "trades",
+      "STATUS": {
+        "COMPLETED": "Completed",
+        "CANCELLED": "Cancelled",
+        "TIMED_OUT": "Timed Out",
+        "PARTIALLY_COMPLETED": "Partial",
+        "IN_PROGRESS": "In Progress"
+      }
+    },
+    "TRANSACTIONS": {
+      "EMPTY": "No transactions yet.",
+      "TABLE_ARIA": "Transactions table",
+      "COLUMNS": {
+        "ID": "ID",
+        "DATE": "Date",
+        "AMOUNT": "Amount",
+        "REASON": "Reason",
+        "STARTING": "Starting",
+        "ENDING": "Ending",
+        "RELATED": "Related"
+      },
+      "FILTER_BY_REASON": "Filter by reason",
+      "RELATED_BOT": "Bot #{id}",
+      "RELATED_NONE": "-",
+      "SHOWING_RANGE": "Showing {start} - {end} of {total}",
+      "SHOWING_TOTAL": "({total} total)",
+      "ROWS_PER_PAGE_ARIA": "Rows per page",
+      "ROWS_LABEL": "{count} rows"
+    },
+    "TRANSACTION_DETAILS": {
+      "LOADING": "Loading trade details...",
+      "FAILED": "Failed to load trade: {message}",
+      "UNKNOWN_ERROR": "Unknown error",
+      "NOT_FOUND": "Trade not found"
     }
   }
 }
