@@ -544,6 +544,53 @@
         "CHROMA": "CROMA"
       }
     },
+    "TRADE_CHECKER": {
+      "SEO": {
+        "TITLE": "Verificador de Negociação MM2 | Calculadora de Negociação Murder Mystery 2",
+        "DESC": "Verifique instantaneamente os valores das trocas na MM2. Compare itens, veja se as trocas são justas e evite perdas com nosso preciso verificador de trocas do Murder Mystery 2."
+      },
+      "TITLE": "Verificador de Negociação MM2",
+      "SUBTITLE": "Calculadora de valores da MM2 - Verifique se as transacções são justas instantaneamente",
+      "YOUR_OFFER": "Sua oferta",
+      "THEIR_OFFER": "A sua oferta",
+      "ADD_ITEM": "Adicionar item",
+      "CLEAR_ALL": "Limpar",
+      "TOTAL_VALUE": "Valor",
+      "RESULT": {
+        "WIN": "Ganhar",
+        "FAIR": "Justo",
+        "LOSS": "Perda",
+        "EMPTY": "Adicionar itens a ambos os lados para verificar"
+      },
+      "SEARCH_MODAL": {
+        "TITLE": "Pesquisar itens",
+        "PLACEHOLDER": "Pesquisar por nome...",
+        "NO_RESULTS": "Nenhum item encontrado",
+        "ALREADY_ADDED": "Já adicionado"
+      },
+      "EDIT_MODAL": {
+        "TITLE": "Editar item",
+        "QUANTITY": "Quantidade",
+        "REMOVE": "Remover item"
+      },
+      "SEO_CONTENT": {
+        "HEADING_1": "Calculadora de valores da MM2",
+        "PARAGRAPH_1": "Os verificadores de trocas ajudam-te a verificar se uma troca vale a pena antes de a aceitares. Eles comparam o valor total dos objectos que estás a oferecer com o valor total dos objectos que o outro jogador está a oferecer e mostram-te se o negócio é um ganho, justo ou uma perda.",
+        "PARAGRAPH_1B": "O BloxSwaps Trade Checker usa os valores mais precisos com base na atividade atual do mercado, garantindo que você esteja trabalhando com dados em tempo real que refletem o que os itens realmente valem na negociação ativa. Pode testar diferentes combinações de trocas até encontrar um acordo que funcione a seu favor, facilitando a negociação de trocas inteligentes e evitando a perda de itens valiosos devido a más decisões.",
+        "HEADING_2": "Como usar o MM2 Trade Checker",
+        "PARAGRAPH_2_INTRO": "Usar o BloxSwaps Trade Checker é simples. Veja como fazer isso:",
+        "PARAGRAPH_2_STEPS": {
+          "1": "Ir para o nosso Verificador de Negociação MM2",
+          "2": "Introduza os itens que está a oferecer na secção \"A sua oferta\"",
+          "3": "Introduza os itens que o outro negociante está a oferecer na secção \"A sua oferta\"",
+          "4": "O valor total aparece no topo de cada secção"
+        },
+        "PARAGRAPH_2_OUTRO": "Quando vir os dois valores, compare-os para determinar se a troca vale a pena. Se o seu lado mostrar um valor mais baixo do que o lado deles, está a ganhar a troca. Se ambos os valores forem iguais ou muito próximos, é um negócio justo. Se o seu lado apresentar um valor mais elevado, está a perder e deve reconsiderar ou negociar artigos melhores. Utilize esta informação antes de aceitar qualquer troca para evitar dar objectos valiosos por menos do que valem.",
+        "HEADING_3": "Como verificar os valores dos itens",
+        "PARAGRAPH_3": "Os valores dos itens representam o quanto um item vale na comunidade de trocas da MM2. Esses valores são o que os sites usam nos verificadores de comércio para comparar e calcular os negócios. Os valores são determinados por vários factores, incluindo a raridade, a procura, a oferta e a dificuldade de obtenção do item.",
+        "PARAGRAPH_3B": "Os itens de alta demanda com disponibilidade limitada terão valores mais altos, enquanto os itens comuns que são fáceis de obter terão valores mais baixos. Os jogadores podem usar a lista de valores do BloxSwaps MM2 para se manterem actualizados com as tendências actuais do mercado e verificar o valor de um determinado item. A lista é actualizada regularmente para refletir a atividade comercial real, dando-lhe informações fiáveis."
+      }
+    },
     "HOME_PAGE": {
       "SEO": {
         "TITLE": "BloxSwaps - Site de Negociação Instantânea MM2",
@@ -719,7 +766,8 @@
       "FAQ": "FAQ",
       "BLOG": "Blogue",
       "TRADE": "Negociar",
-      "AFFILIATE": "Filial"
+      "AFFILIATE": "Filial",
+      "TRADE_CHECKER": "Verificador de Negociação"
     },
     "SOCIALS": {
       "TITLE": "Mídia Social",

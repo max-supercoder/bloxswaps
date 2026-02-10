@@ -24,5 +24,6 @@ export const routing = defineRouting({
     '/affiliate': '/affiliate',
     '/profile': '/profile',
     '/values': '/values',
+    '/trade-checker': '/trade-checker',
   },
 });

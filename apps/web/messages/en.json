@@ -544,6 +544,53 @@
         "CHROMA": "CHROMA"
       }
     },
+    "TRADE_CHECKER": {
+      "SEO": {
+        "TITLE": "MM2 Trade Checker | Murder Mystery 2 Trade Calculator",
+        "DESC": "Check MM2 trade values instantly. Compare items, see if trades are fair, and avoid losses with our accurate Murder Mystery 2 trade checker."
+      },
+      "TITLE": "MM2 Trade Checker",
+      "SUBTITLE": "MM2 value calculator - Check if trades are fair instantly",
+      "YOUR_OFFER": "Your Offer",
+      "THEIR_OFFER": "Their Offer",
+      "ADD_ITEM": "Add Item",
+      "CLEAR_ALL": "Clear",
+      "TOTAL_VALUE": "Value",
+      "RESULT": {
+        "WIN": "Win",
+        "FAIR": "Fair",
+        "LOSS": "Loss",
+        "EMPTY": "Add items to both sides to check"
+      },
+      "SEARCH_MODAL": {
+        "TITLE": "Search Items",
+        "PLACEHOLDER": "Search by name...",
+        "NO_RESULTS": "No items found",
+        "ALREADY_ADDED": "Already Added"
+      },
+      "EDIT_MODAL": {
+        "TITLE": "Edit Item",
+        "QUANTITY": "Quantity",
+        "REMOVE": "Remove Item"
+      },
+      "SEO_CONTENT": {
+        "HEADING_1": "MM2 Value Calculator",
+        "PARAGRAPH_1": "Trade checkers help you check if a trade is worth it before you accept it. They compare the total value of the items you're offering with the total value of the items the other player is offering and show you whether the deal is a win, fair, or a loss.",
+        "PARAGRAPH_1B": "BloxSwaps Trade Checker uses the most accurate values based on current market activity, ensuring you're working with real-time data that reflects what items are actually worth in active trading. You can test different trade combinations until you find a deal that works in your favor, making it easier to negotiate smart trades and avoid losing valuable items to poor decisions.",
+        "HEADING_2": "How to Use MM2 Trade Checker",
+        "PARAGRAPH_2_INTRO": "Using the BloxSwaps Trade Checker is simple. Here's how to do it:",
+        "PARAGRAPH_2_STEPS": {
+          "1": "Go to our MM2 Trade Checker",
+          "2": "Enter the items you're offering in the \"Your Offer\" section",
+          "3": "Enter the items the other trader is offering in the \"Their Offer\" section",
+          "4": "The total value appears on top of each section"
+        },
+        "PARAGRAPH_2_OUTRO": "Once you see both values, compare them to determine if the trade is worth it. If your side shows a lower value than their side, you're winning the trade. If both values are equal or very close, it's a fair deal. If your side shows a higher value, you're losing and should reconsider or negotiate for better items. Use this information before accepting any trade to avoid giving away valuable items for less than they're worth.",
+        "HEADING_3": "How to Check Item Values",
+        "PARAGRAPH_3": "Item values represent how much an item is worth in the MM2 trading community. These values are what websites use in trade checkers to compare and calculate trades. Values are determined by several factors, including rarity, demand, supply, and how difficult the item is to obtain.",
+        "PARAGRAPH_3B": "High-demand godlies with limited availability will have higher values, while common items that are easy to get will have lower values. Players can use the <valuesLink>MM2 Values list</valuesLink> to stay updated with current market trends and check how much any particular item is worth. The list updates regularly to reflect actual trading activity, giving you reliable information."
+      }
+    },
     "HOME_PAGE": {
       "SEO": {
         "TITLE": "BloxSwaps - Instant MM2 Trading Website",
@@ -719,7 +766,8 @@
       "FAQ": "FAQ",
       "BLOG": "Blog",
       "TRADE": "Trade",
-      "AFFILIATE": "Affiliate"
+      "AFFILIATE": "Affiliate",
+      "TRADE_CHECKER": "Trade Checker"
     },
     "SOCIALS": {
       "TITLE": "Social Media",

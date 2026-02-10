@@ -544,6 +544,53 @@
         "CHROMA": "CROMA"
       }
     },
+    "TRADE_CHECKER": {
+      "SEO": {
+        "TITLE": "MM2 Trade Checker | Calculadora de operaciones de Murder Mystery 2",
+        "DESC": "Comprueba al instante los valores de las transacciones de MM2. Compara artículos, verifica que las transacciones sean justas y evita pérdidas con nuestro preciso verificador de transacciones de Murder Mystery 2."
+      },
+      "TITLE": "MM2 Trade Checker",
+      "SUBTITLE": "Calculadora de valor MM2: comprueba al instante si las operaciones son justas.",
+      "YOUR_OFFER": "Tu oferta",
+      "THEIR_OFFER": "Su oferta",
+      "ADD_ITEM": "Añadir elemento",
+      "CLEAR_ALL": "Claro.",
+      "TOTAL_VALUE": "Valor",
+      "RESULT": {
+        "WIN": "Ganar",
+        "FAIR": "Justo",
+        "LOSS": "Pérdida",
+        "EMPTY": "Añada elementos a ambos lados para comprobarlos."
+      },
+      "SEARCH_MODAL": {
+        "TITLE": "Buscar artículos",
+        "PLACEHOLDER": "Buscar por nombre...",
+        "NO_RESULTS": "No se han encontrado elementos.",
+        "ALREADY_ADDED": "Ya añadido"
+      },
+      "EDIT_MODAL": {
+        "TITLE": "Editar elemento",
+        "QUANTITY": "Cantidad",
+        "REMOVE": "Eliminar elemento"
+      },
+      "SEO_CONTENT": {
+        "HEADING_1": "Calculadora de valor MM2",
+        "PARAGRAPH_1": "Los verificadores de operaciones te ayudan a comprobar si una operación merece la pena antes de aceptarla. Comparan el valor total de los artículos que ofreces con el valor total de los artículos que ofrece el otro jugador y te indican si la operación es beneficiosa, justa o perjudicial.",
+        "PARAGRAPH_1B": "BloxSwaps Trade Checker utiliza los valores más precisos basados en la actividad actual del mercado, lo que garantiza que trabajes con datos en tiempo real que reflejan el valor real de los artículos en el comercio activo. Puedes probar diferentes combinaciones comerciales hasta encontrar una oferta que te resulte favorable, lo que facilita la negociación de operaciones inteligentes y evita la pérdida de artículos valiosos por decisiones erróneas.",
+        "HEADING_2": "Cómo utilizar MM2 Trade Checker",
+        "PARAGRAPH_2_INTRO": "Usar el verificador de operaciones de BloxSwaps es muy sencillo. A continuación te explicamos cómo hacerlo:",
+        "PARAGRAPH_2_STEPS": {
+          "1": "Vaya a nuestro MM2 Trade Checker.",
+          "2": "Introduzca los artículos que ofrece en la sección «Su oferta».",
+          "3": "Introduzca los artículos que ofrece el otro operador en la sección «Su oferta».",
+          "4": "El valor total aparece en la parte superior de cada sección."
+        },
+        "PARAGRAPH_2_OUTRO": "Una vez que veas ambos valores, compáralos para determinar si el intercambio vale la pena. Si tu lado muestra un valor inferior al de ellos, estás ganando el intercambio. Si ambos valores son iguales o muy similares, es un trato justo. Si tu lado muestra un valor superior, estás perdiendo y deberías reconsiderar o negociar para obtener mejores artículos. Utiliza esta información antes de aceptar cualquier intercambio para evitar regalar artículos valiosos por menos de lo que valen.",
+        "HEADING_3": "Cómo comprobar los valores de los artículos",
+        "PARAGRAPH_3": "Los valores de los artículos representan cuánto vale un artículo en la comunidad comercial MM2. Estos valores son los que utilizan los sitios web en los verificadores comerciales para comparar y calcular las transacciones. Los valores se determinan en función de varios factores, entre los que se incluyen la rareza, la demanda, la oferta y la dificultad para obtener el artículo.",
+        "PARAGRAPH_3B": "Los artículos Godly muy demandados y con disponibilidad limitada tendrán un valor más alto, mientras que los artículos comunes y fáciles de conseguir tendrán un valor más bajo. Los jugadores pueden utilizar la lista de valores de BloxSwaps MM2 para mantenerse al día de las tendencias actuales del mercado y comprobar cuánto vale un artículo en concreto. La lista se actualiza periódicamente para reflejar la actividad comercial real, lo que le proporciona información fiable."
+      }
+    },
     "HOME_PAGE": {
       "SEO": {
         "TITLE": "BloxSwaps - Sitio web de trading instantáneo MM2",
@@ -719,7 +766,8 @@
       "FAQ": "Preguntas Frecuentes",
       "BLOG": "Blog",
       "TRADE": "Intercambio",
-      "AFFILIATE": "Afiliado"
+      "AFFILIATE": "Afiliado",
+      "TRADE_CHECKER": "Comprobador de operaciones"
     },
     "SOCIALS": {
       "TITLE": "Redes Sociales",

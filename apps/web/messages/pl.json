@@ -544,6 +544,53 @@
         "CHROMA": "CHROMA"
       }
     },
+    "TRADE_CHECKER": {
+      "SEO": {
+        "TITLE": "MM2 Trade Checker | Kalkulator handlowy Murder Mystery 2",
+        "DESC": "Natychmiastowe sprawdzanie wartości transakcji MM2. Porównuj przedmioty, sprawdzaj, czy transakcje są uczciwe i unikaj strat dzięki naszemu dokładnemu narzędziu do sprawdzania transakcji Murder Mystery 2."
+      },
+      "TITLE": "MM2 Trade Checker",
+      "SUBTITLE": "Kalkulator wartości MM2 - natychmiast sprawdź, czy transakcje są uczciwe",
+      "YOUR_OFFER": "Twoja oferta",
+      "THEIR_OFFER": "Ich oferta",
+      "ADD_ITEM": "Dodaj element",
+      "CLEAR_ALL": "Wyczyść",
+      "TOTAL_VALUE": "Wartość",
+      "RESULT": {
+        "WIN": "Wygrana",
+        "FAIR": "Uczciwy",
+        "LOSS": "Strata",
+        "EMPTY": "Dodaj elementy do obu stron, aby sprawdzić"
+      },
+      "SEARCH_MODAL": {
+        "TITLE": "Pozycje wyszukiwania",
+        "PLACEHOLDER": "Wyszukiwanie według nazwy...",
+        "NO_RESULTS": "Nie znaleziono żadnych elementów",
+        "ALREADY_ADDED": "Już dodane"
+      },
+      "EDIT_MODAL": {
+        "TITLE": "Edytuj element",
+        "QUANTITY": "Ilość",
+        "REMOVE": "Usuń element"
+      },
+      "SEO_CONTENT": {
+        "HEADING_1": "Kalkulator wartości MM2",
+        "PARAGRAPH_1": "Narzędzia do sprawdzania transakcji pomagają sprawdzić, czy transakcja jest opłacalna, zanim ją zaakceptujesz. Porównują one łączną wartość oferowanych przedmiotów z łączną wartością przedmiotów oferowanych przez drugiego gracza i pokazują, czy transakcja jest wygrana, uczciwa czy przegrana.",
+        "PARAGRAPH_1B": "BloxSwaps Trade Checker wykorzystuje najdokładniejsze wartości oparte na bieżącej aktywności rynkowej, zapewniając pracę z danymi w czasie rzeczywistym, które odzwierciedlają rzeczywistą wartość przedmiotów w aktywnym handlu. Możesz testować różne kombinacje transakcji, aż znajdziesz ofertę, która działa na Twoją korzyść, ułatwiając negocjowanie inteligentnych transakcji i unikanie utraty cennych przedmiotów w wyniku złych decyzji.",
+        "HEADING_2": "Jak korzystać z narzędzia MM2 Trade Checker",
+        "PARAGRAPH_2_INTRO": "Korzystanie z narzędzia BloxSwaps Trade Checker jest proste. Oto jak to zrobić:",
+        "PARAGRAPH_2_STEPS": {
+          "1": "Przejdź do naszego narzędzia do sprawdzania transakcji MM2",
+          "2": "Wprowadź przedmioty, które oferujesz w sekcji \"Twoja oferta\"",
+          "3": "W sekcji \"Oferta\" wprowadź pozycje, które oferuje inny inwestor",
+          "4": "Całkowita wartość pojawia się na górze każdej sekcji"
+        },
+        "PARAGRAPH_2_OUTRO": "Gdy zobaczysz obie wartości, porównaj je, aby określić, czy transakcja jest tego warta. Jeśli Twoja strona pokazuje niższą wartość niż ich strona, wygrywasz transakcję. Jeśli obie wartości są równe lub bardzo zbliżone, jest to uczciwa transakcja. Jeśli twoja strona pokazuje wyższą wartość, przegrywasz i powinieneś ponownie rozważyć lub negocjować lepsze przedmioty. Skorzystaj z tych informacji przed zaakceptowaniem jakiejkolwiek transakcji, aby uniknąć oddawania cennych przedmiotów za mniej niż są warte.",
+        "HEADING_3": "Jak sprawdzić wartości pozycji",
+        "PARAGRAPH_3": "Wartości przedmiotów reprezentują wartość przedmiotu w społeczności handlowej MM2. Wartości te są używane przez strony internetowe w narzędziach do sprawdzania transakcji w celu porównywania i obliczania transakcji. Wartości są określane przez kilka czynników, w tym rzadkość, popyt, podaż i trudność zdobycia przedmiotu.",
+        "PARAGRAPH_3B": "Boginie o wysokim popycie i ograniczonej dostępności będą miały wyższe wartości, podczas gdy powszechne przedmioty, które są łatwe do zdobycia, będą miały niższe wartości. Gracze mogą korzystać z listy wartości BloxSwaps MM2, aby być na bieżąco z aktualnymi trendami rynkowymi i sprawdzać, ile warte są poszczególne przedmioty. Lista jest regularnie aktualizowana, aby odzwierciedlić rzeczywistą aktywność handlową, zapewniając wiarygodne informacje."
+      }
+    },
     "HOME_PAGE": {
       "SEO": {
         "TITLE": "BloxSwaps - Natychmiastowa strona handlowa MM2",
@@ -719,7 +766,8 @@
       "FAQ": "FAQ",
       "BLOG": "Blog",
       "TRADE": "Handel",
-      "AFFILIATE": "Partner"
+      "AFFILIATE": "Partner",
+      "TRADE_CHECKER": "Trade Checker"
     },
     "SOCIALS": {
       "TITLE": "Media Społecznościowe",
