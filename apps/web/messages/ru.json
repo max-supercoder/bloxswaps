@@ -80,8 +80,7 @@
     "CONNECTION_ERROR": "Произошла ошибка при получении идентификационных данных Roblox. Проверьте соединение."
   },
   "NAV": {
-    "FAQ": "Часто задаваемые вопросы",
-    "CREATOR_CODE": "Creator Code"
+    "FAQ": "Часто задаваемые вопросы"
   },
   "PAGES": {
     "SEO": {
@@ -89,7 +88,6 @@
         "TITLE": "BloxSwaps - Мгновенный торговый бот MM2 – Обмен предметами Murder Mystery 2",
         "DESC": "Обменивайте оружие MM2 мгновенно с нашим круглосуточным автоматическим ботом. Быстрая, безопасная и беззаботная торговля в Murder Mystery 2.",
         "KEYWORDS": "MM2 торговля, Murder Mystery 2, торговля предметами, BloxSwaps, предметы MM2, торговый бот, оружие MM2, godly, chroma, ancient, vintage",
-        "SITE_NAME": "BloxSwaps",
         "OG_IMAGE_ALT_SUFFIX": "Главное изображение"
       }
     },
@@ -269,7 +267,6 @@
         "TITLE": "BloxSwaps - мгновенный торговый бот MM2 - торговля предметами из Murder Mystery 2",
         "DESC": "Мгновенно обменивайте оружие MM2 с помощью нашего круглосуточного автоматического бота. Быстрая, безопасная и беспроблемная торговля оружием Murder Mystery 2.",
         "KEYWORDS": "MM2 торговля, Murder Mystery 2, торговля предметами, BloxSwaps, предметы MM2, торговый бот, оружие MM2, godly, chroma, ancient, vintage",
-        "SITE_NAME": "BloxSwaps",
         "OG_IMAGE_ALT_SUFFIX": "Главное изображение"
       },
       "SEO_CONTENT": {
@@ -288,7 +285,6 @@
               "2": "Необычный",
               "3": "Редкие",
               "4": "Легендарный",
-              "5": "Godly",
               "6": "Древний",
               "7": "Винтаж",
               "8": "Уникальный"
@@ -430,7 +426,6 @@
       },
       "BREADCRUMBS": {
         "HOME": "Главная",
-        "BLOG": "Blog",
         "UNTITLED_CATEGORY": "Категория без названия",
         "UNTITLED_POST": "Пост без названия"
       },
@@ -457,19 +452,16 @@
     },
     "BLOG_INDEX": {
       "METADATA": {
-        "DEFAULT_TITLE": "Blog",
         "DESCRIPTION": "Ознакомьтесь с нашими последними мнениями, обновлениями и историями от команды BloxSwaps. Откройте для себя советы по торговле, обновления платформы и основные моменты сообщества.",
         "DESCRIPTION_PREFIX": "Ознакомьтесь с нашими последними сведениями, обновлениями и историями. Найдите статьи о",
         "DESCRIPTION_SUFFIX": "и многое другое.",
         "OG_IMAGE_ALT": "Главное изображение блога"
       },
       "BREADCRUMBS": {
-        "HOME": "Главная",
-        "BLOG": "Blog"
+        "HOME": "Главная"
       },
       "HEADINGS": {
         "MAIN_TITLE_PART_1": "Наш сайт",
-        "MAIN_TITLE_PART_2": "Blog",
         "MAIN_SUBTITLE": "Узнайте последние новости, обновления и истории от нашей команды.",
         "LATEST_POST_TITLE_PART_1": "Последние",
         "LATEST_POST_TITLE_PART_2": "Пост",
@@ -500,7 +492,6 @@
       },
       "BREADCRUMBS": {
         "HOME": "Главная",
-        "BLOG": "Blog",
         "DEFAULT_CATEGORY_TITLE": "Категория"
       },
       "HERO": {
@@ -508,7 +499,6 @@
       },
       "POSTS_SECTION": {
         "TITLE_PREFIX": "Посты в",
-        "DEFAULT_POST_IMAGE_ALT": "Post image",
         "READ_ARTICLE_LINK": "Читать статью"
       },
       "NO_POSTS": {
@@ -606,7 +596,6 @@
         "CTA_BUTTON": "Начать торговлю",
         "IMAGES": {
           "GINGERSCOPE_BEHIND_CHARACTER_ALT": "Gingerscope за персонажем",
-          "CHARACTER_ALT": "CTA Character",
           "GINGERSCOPE_BACKGROUND_ALT": "Gingerscope на заднем плане"
         }
       },
@@ -702,7 +691,6 @@
     }
   },
   "HEADER": {
-    "VIEW_ROBLOX_PROFILE": "Просмотр профиля Roblox",
     "LOGOUT": "Выйти",
     "START_TRADING": "Начать торговлю"
   },
@@ -717,17 +705,11 @@
     "SUPPORT": "Поддержка",
     "ROUTES": {
       "FAQ": "Часто задаваемые вопросы",
-      "BLOG": "Blog",
       "TRADE": "Торговля",
       "AFFILIATE": "Партнерская программа"
     },
     "SOCIALS": {
-      "TITLE": "Социальные сети",
-      "INSTAGRAM": "Instagram",
-      "TIKTOK": "TikTok",
-      "TWITTER": "X/Twitter",
-      "DISCORD": "Discord",
-      "YOUTUBE": "Youtube"
+      "TITLE": "Социальные сети"
     }
   },
   "AFFILIATE": {
@@ -758,7 +740,6 @@
       },
       "INPUT": {
         "ARIA_LABEL": "Ввод кода направления",
-        "PLACEHOLDER": "YourCustomCode123",
         "DESCRIPTION_LOCKED": "Ваш партнерский код заблокирован и не может быть изменен. Поделитесь этой ссылкой, чтобы получить комиссионные!",
         "DESCRIPTION_EDITING": "Нажмите на галочку, чтобы сохранить код!",
         "DESCRIPTION_CREATE": "Создайте свой собственный партнерский код, чтобы начать зарабатывать 10% комиссионных с реферальных сделок"

@@ -2,7 +2,6 @@
   "COMMON": {
     "MENU": "Menú",
     "YES": "Sí",
-    "NO": "No",
     "CONFIRM": "Confirme",
     "CLOSE": "Cerrar",
     "NAVIGATION": "Navegación",
@@ -18,7 +17,6 @@
     "ENGLISH_ONLY_TOOLTIP": "Esta página sólo está disponible en inglés",
     "LOADING": "Cargando",
     "SUCCESS": "Éxito",
-    "ERROR": "Error",
     "FAILED": "Fallido",
     "NO_ITEMS_SELECTED": "No hay artículos seleccionados",
     "ERROR_ENCOUNTERED": "Error encontrado",
@@ -80,16 +78,13 @@
     "CONNECTION_ERROR": "Se ha producido un error al recuperar la identidad de Roblox. Comprueba tu conexión."
   },
   "NAV": {
-    "FAQ": "Preguntas Frecuentes",
-    "CREATOR_CODE": "Creator Code"
+    "FAQ": "Preguntas Frecuentes"
   },
   "PAGES": {
     "SEO": {
       "DEFAULT": {
         "TITLE": "BloxSwaps - Bot de Intercambio Instantáneo MM2 – Intercambia Artículos de Murder Mystery 2",
         "DESC": "Intercambia armas de MM2 al instante con nuestro bot automatizado 24/7. Intercambio de Murder Mystery 2 rápido, seguro y sin complicaciones.",
-        "KEYWORDS": "MM2 trading, Murder Mystery 2, item trading, BloxSwaps, MM2 items, trade bot, MM2 weapons, godly, chroma, ancient, vintage",
-        "SITE_NAME": "BloxSwaps",
         "OG_IMAGE_ALT_SUFFIX": "Imagen principal"
       }
     },
@@ -268,8 +263,6 @@
       "DEFAULT": {
         "TITLE": "BloxSwaps - Instant MM2 Trading Bot - Intercambia objetos de Murder Mystery 2",
         "DESC": "Intercambia armas MM2 al instante con nuestro bot automático 24/7. Comercio de Murder Mystery 2 rápido, seguro y sin complicaciones.",
-        "KEYWORDS": "MM2 trading, Murder Mystery 2, item trading, BloxSwaps, MM2 items, trade bot, MM2 weapons, godly, chroma, ancient, vintage",
-        "SITE_NAME": "BloxSwaps",
         "OG_IMAGE_ALT_SUFFIX": "Imagen principal"
       },
       "SEO_CONTENT": {
@@ -288,9 +281,7 @@
               "2": "Poco común",
               "3": "Raro",
               "4": "Legendario",
-              "5": "Godly",
               "6": "Antiguo",
-              "7": "Vintage",
               "8": "Único"
             },
             "PARAGRAPH_2": "Los objetos comunes son abundantes y de bajo valor. Los objetos Godly y Ancient son las rarezas máximas estándar, mientras que los únicos cubren los regalos únicos de los desarrolladores."
@@ -393,11 +384,9 @@
       "SEARCH_PLACEHOLDER": "Buscar preguntas...",
       "CLEAR_SEARCH_BUTTON_TEXT": "Búsqueda clara",
       "CHIP_TEXT": "PREGUNTAS FRECUENTES",
-      "CATEGORY_GENERAL": "General",
       "CATEGORY_TRADING": "Comercio",
       "CATEGORY_SECURITY": "Seguridad",
       "CATEGORY_ITEMS": "Artículos MM2",
-      "CATEGORY_BOT": "Bot",
       "ALL_QUESTIONS_TITLE": "Todas las preguntas",
       "BROWSE_BY_CATEGORY": "Examinar todas las preguntas frecuentes por categoría",
       "SEARCH_RESULTS_TITLE": "Resultados de la búsqueda",
@@ -430,7 +419,6 @@
       },
       "BREADCRUMBS": {
         "HOME": "Inicio",
-        "BLOG": "Blog",
         "UNTITLED_CATEGORY": "Categoría sin título",
         "UNTITLED_POST": "Puesto sin título"
       },
@@ -457,19 +445,16 @@
     },
     "BLOG_INDEX": {
       "METADATA": {
-        "DEFAULT_TITLE": "Blog",
         "DESCRIPTION": "Explore nuestras últimas ideas, actualizaciones e historias del equipo de BloxSwaps. Descubra consejos de negociación, actualizaciones de la plataforma y lo más destacado de la comunidad.",
         "DESCRIPTION_PREFIX": "Descubra nuestras últimas noticias, actualizaciones e historias. Artículos sobre",
         "DESCRIPTION_SUFFIX": "y mucho más.",
         "OG_IMAGE_ALT": "Imagen principal del blog"
       },
       "BREADCRUMBS": {
-        "HOME": "Inicio",
-        "BLOG": "Blog"
+        "HOME": "Inicio"
       },
       "HEADINGS": {
         "MAIN_TITLE_PART_1": "Nuestra",
-        "MAIN_TITLE_PART_2": "Blog",
         "MAIN_SUBTITLE": "Descubra las últimas ideas, actualizaciones e historias de nuestro equipo",
         "LATEST_POST_TITLE_PART_1": "Última",
         "LATEST_POST_TITLE_PART_2": "Publicar en",
@@ -500,7 +485,6 @@
       },
       "BREADCRUMBS": {
         "HOME": "Inicio",
-        "BLOG": "Blog",
         "DEFAULT_CATEGORY_TITLE": "Categoría"
       },
       "HERO": {
@@ -685,7 +669,6 @@
         "BONUS_COINS": "monedas de bonificación"
       },
       "STATUS": {
-        "COMPLETE": "Complete",
         "PERCENT_COMPLETE": "% Completo",
         "TO_GO": "ir",
         "MAX": "¡Max!",
@@ -702,7 +685,6 @@
     }
   },
   "HEADER": {
-    "VIEW_ROBLOX_PROFILE": "Ver Perfil de Roblox",
     "LOGOUT": "Cerrar sesión",
     "START_TRADING": "Comenzar a Intercambiar"
   },
@@ -717,17 +699,11 @@
     "SUPPORT": "Soporte",
     "ROUTES": {
       "FAQ": "Preguntas Frecuentes",
-      "BLOG": "Blog",
       "TRADE": "Intercambio",
       "AFFILIATE": "Afiliado"
     },
     "SOCIALS": {
-      "TITLE": "Redes Sociales",
-      "INSTAGRAM": "Instagram",
-      "TIKTOK": "TikTok",
-      "TWITTER": "X/Twitter",
-      "DISCORD": "Discord",
-      "YOUTUBE": "Youtube"
+      "TITLE": "Redes Sociales"
     }
   },
   "AFFILIATE": {
@@ -808,7 +784,6 @@
         "DESCRIPTION": "Su código de afiliado se ha creado correctamente."
       },
       "CREATE_ERROR": {
-        "TITLE": "Error",
         "DESCRIPTION": "Error al crear código de afiliado"
       },
       "CLAIM_SUCCESS": {
@@ -816,7 +791,6 @@
         "DESCRIPTION": "¡Ingresos de afiliación reclamados con éxito!"
       },
       "CLAIM_ERROR": {
-        "TITLE": "Error",
         "DESCRIPTION": "No declarar ingresos de afiliación"
       }
     }
