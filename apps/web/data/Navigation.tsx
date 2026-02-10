@@ -57,7 +57,7 @@ export const Header = (
     },
     {
       kind: "dropdown",
-      name: t("NAV.RESOURCES"),
+      name: t("NAV.VALUES"),
       perms: 0,
       children: [
         {
@@ -70,14 +70,6 @@ export const Header = (
         },
         {
           kind: "link",
-          name: t("NAV.FAQ"),
-          path: "/faq",
-          icon: <LifebuoyIcon size={18} weight="duotone" />,
-          isActive: isPathActive("faq"),
-          perms: 0,
-        },
-        {
-          kind: "link",
           name: t("NAV.TRADE_CHECKER"),
           path: "/trade-checker",
           icon: <ArrowsLeftRightIcon size={18} weight="duotone" />,
@@ -85,6 +77,14 @@ export const Header = (
           perms: 0,
         },
       ],
+    },
+    {
+      kind: "link",
+      name: t("NAV.FAQ"),
+      path: "/faq",
+      icon: <LifebuoyIcon size={18} weight="duotone" />,
+      isActive: isPathActive("faq"),
+      perms: 0,
     },
   ];
 
