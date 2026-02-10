@@ -90,3 +90,66 @@ resource "aws_iam_role_policy_attachment" "production_migrations" {
   role       = aws_iam_role.production_migrations.name
   policy_arn = aws_iam_policy.bloxswaps_migrations.arn
 }
+
+
+resource "aws_iam_role" "production_api_deploy" {
+  name               = "GithubActionsBloxswapsProductionDeploy"
+  description        = "Role for GitHub Actions to build and deploy API"
+  assume_role_policy = data.aws_iam_policy_document.github_assume_role_policy.json
+}
+
+data "aws_iam_policy_document" "production_api_deploy" {
+  statement {
+    sid    = "ECRPush"
+    effect = "Allow"
+    actions = [
+      "ecr:GetAuthorizationToken",
+      "ecr:BatchCheckLayerAvailability",
+      "ecr:GetDownloadUrlForLayer",
+      "ecr:InitiateLayerUpload",
+      "ecr:UploadLayerPart",
+      "ecr:CompleteLayerUpload",
+      "ecr:PutImage"
+    ]
+    resources = ["*"]
+  }
+
+  statement {
+    sid    = "ECSUpdate"
+    effect = "Allow"
+    actions = [
+      "ecs:UpdateService",
+      "ecs:DescribeServices",
+      "ecs:RegisterTaskDefinition",
+      "ecs:DescribeTaskDefinition"
+    ]
+    resources = ["*"]
+  }
+
+  statement {
+    sid    = "PassECSRoles"
+    effect = "Allow"
+    actions = [
+      "iam:PassRole"
+    ]
+    resources = [
+      "arn:aws:iam::${var.account_id}:role/bloxswaps-production-api-service*"
+    ]
+    condition {
+      test     = "StringLike"
+      variable = "iam:PassedToService"
+      values   = ["ecs-tasks.amazonaws.com"]
+    }
+  }
+}
+
+resource "aws_iam_policy" "production_api_deploy" {
+  name        = "BloxswapsProductionDeploy-Policy"
+  description = "Permissions to build and deploy API"
+  policy      = data.aws_iam_policy_document.production_api_deploy.json
+}
+
+resource "aws_iam_role_policy_attachment" "production_api_deploy" {
+  role       = aws_iam_role.production_api_deploy.name
+  policy_arn = aws_iam_policy.production_api_deploy.arn
+}
