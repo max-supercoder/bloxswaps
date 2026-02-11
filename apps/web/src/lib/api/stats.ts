@@ -29,17 +29,14 @@ export async function getHomepageStatsCached(revalidateSeconds = 604800): Promis
       next: { revalidate: revalidateSeconds },
       // cache: "force-cache",
     });
-    console.log("Fetching homepage stats, response status:", res.status);
     if (!res.ok) return FALLBACK_STATS;
     const json = (await res.json()) as { data: HomepageStatsResponseDto };
 
-    console.log("Fetched homepage stats:", json.data);
     return {
       totalCompletedTrades: json.data?.totalCompletedTrades ?? FALLBACK_STATS.totalCompletedTrades,
       totalUsers: json.data?.totalUsers ?? FALLBACK_STATS.totalUsers,
     };
   } catch {
-    console.error("Error fetching homepage stats, using fallback values.");
     return FALLBACK_STATS;
   }
 }
