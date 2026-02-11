@@ -11,7 +11,7 @@ import { Cron, CronExpression } from '@nestjs/schedule';
 import * as cheerio from 'cheerio';
 import Decimal from 'decimal.js';
 import { PrismaService } from '../prisma/prisma.service';
-import { ScrapedPrice } from './interfaces/price.interface';
+import { ScrapedPrice } from './price.interface';
 
 @Injectable()
 export class ScraperService {
