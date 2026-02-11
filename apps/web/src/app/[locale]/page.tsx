@@ -1,5 +1,6 @@
 import env from "@web/env.mjs";
 import { routing } from "@web/src/i18n/routing";
+import { getHomepageStatsCached, getTopItemsCached } from "@web/src/lib/api/stats";
 import generateSEO from "@web/src/utils/seo";
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
@@ -9,6 +10,8 @@ import ExpandedFAQsSEOSection from "./_components/ExpandedFAQsSEOSection";
 import HeroSection from "./_components/HeroSection";
 import HowItWorksSection from "./_components/HowItWorksSection";
 import MostTradedSection from "./_components/MostTradedSection";
+
+export const revalidate = 604800;
 
 export const generateMetadata = async ({ params }: PageProps<"/[locale]">): Promise<Metadata> => {
   const t = await getTranslations("PAGES");
@@ -69,12 +72,17 @@ export const generateMetadata = async ({ params }: PageProps<"/[locale]">): Prom
 };
 
 export default async function HomePage() {
-  // const t = await getTranslations();
+  const [stats, topItems] = await Promise.all([getHomepageStatsCached(), getTopItemsCached()]);
+
+  console.log({
+    stats,
+    topItems,
+  });
   return (
     <div className="h-full w-full flex flex-col items-center justify-center gap-16">
       {/* <div className="absolute inset-0 bg-linear-to-br from-red-900/30 via-pink-900/20 to-transparent blur-3xl" /> */}
-      <HeroSection />
-      <MostTradedSection />
+      <HeroSection stats={stats} />
+      <MostTradedSection items={topItems} />
       <HowItWorksSection />
       <CreatorsSection />
       <CTASection />
