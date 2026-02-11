@@ -185,7 +185,7 @@ export default function Header() {
           </NavbarItem>
         </NavbarContent>
 
-        <NavbarMenu className="flex flex-col items-start justify-start gap-3 bg-black pt-4 xl:hidden">
+        <NavbarMenu className="flex flex-col items-start justify-start gap-3 bg-black h-[calc(100dvh-var(--navbar-height))]! pt-4 xl:hidden">
           <NavbarMenuItem className="w-full">
             <MobileUserSection />
           </NavbarMenuItem>
