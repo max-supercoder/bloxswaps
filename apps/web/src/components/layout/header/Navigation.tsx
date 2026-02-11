@@ -59,6 +59,13 @@ function DropdownNav({
               ? "font-semibold text-white"
               : "text-white/80 hover:text-white",
           )}
+          startContent={
+            item.icon ? (
+              <span className={cn(hasActiveChild ? "text-white" : "text-white/70")}>
+                {item.icon}
+              </span>
+            ) : undefined
+          }
           endContent={<CaretDownIcon size={14} weight="bold" className="text-white/50" />}
           variant="light"
         >

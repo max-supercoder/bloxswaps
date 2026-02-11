@@ -155,7 +155,7 @@ export default async function sitemap(props: {
           changeFrequency = "weekly";
           priority = 0.8;
           break;
-        case "/trade-checker":
+        case "/mm2-trade-checker":
           changeFrequency = "weekly";
           priority = 0.7;
           break;

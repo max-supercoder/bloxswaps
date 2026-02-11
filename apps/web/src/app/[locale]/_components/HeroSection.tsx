@@ -8,6 +8,7 @@ import {
 import WeaponsImage from "@web/public/images/homepage/Weapons.png";
 import CountUp from "@web/src/components/ui/common/Count";
 import { Link } from "@web/src/i18n/navigation";
+import type { HomepageStats } from "@web/src/lib/api/stats";
 import { getTranslations } from "next-intl/server";
 import Image from "next/image";
 import { SiRoblox } from "react-icons/si";
@@ -78,7 +79,7 @@ const Weapons = () => {
   );
 };
 
-const HeroStats = async () => {
+const HeroStats = async ({ stats }: { stats: HomepageStats }) => {
   const t = await getTranslations("PAGES.HOME_PAGE.HERO_SECTION.STATS");
   const ICON_SIZE = 60;
   const ICON_CLASSNAME = "text-accent min-w-[60px]";
@@ -86,12 +87,12 @@ const HeroStats = async () => {
     {
       label: t("TRADES_COMPLETED"),
       icon: <ArrowsLeftRightIcon className={ICON_CLASSNAME} size={ICON_SIZE} />,
-      value: 400000,
+      value: stats.totalCompletedTrades,
     },
     {
       label: t("REGISTERED_USERS"),
       icon: <UsersIcon className={ICON_CLASSNAME} size={ICON_SIZE} />,
-      value: 95000,
+      value: stats.totalUsers,
     },
     {
       label: t("MM2_ITEMS_AVAILABLE"),
@@ -131,7 +132,7 @@ const HeroStats = async () => {
   );
 };
 
-export default async function HeroSection() {
+export default async function HeroSection({ stats }: { stats: HomepageStats }) {
   const t = await getTranslations("PAGES.HOME_PAGE.HERO_SECTION");
   return (
     <section className="relative min-h-dvh h-full w-full flex flex-col gap-24 items-center justify-center -mt-18 px-8 sm:px-16 pb-8 xl:px-56 2xl:px-72 pt-32 lg:pb-1 overflow-hidden">
@@ -191,7 +192,7 @@ export default async function HeroSection() {
           </div>
         </div>
       </div>
-      <HeroStats />
+      <HeroStats stats={stats} />
       {/* <div
         className={cn(
           "absolute bottom-0 left-0 rotate-180 w-full h-24 z-0",
