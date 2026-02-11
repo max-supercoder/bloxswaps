@@ -89,8 +89,8 @@ export class StatService {
     ]);
 
     return {
-      totalUsers,
-      totalCompletedTrades,
+      totalUsers: NumberUtils.roundDownTo(totalUsers, 10000),
+      totalCompletedTrades: NumberUtils.roundDownTo(totalCompletedTrades, 10000),
     };
   }
 
