@@ -1,25 +1,35 @@
 import { DataCache } from '@api/src/common/utils/data-cache';
-import { ItemDetails } from '@bloxswaps/database';
+import { ItemDetails, TradeStatus } from '@bloxswaps/database';
 import { Injectable } from '@nestjs/common';
 import { ItemService } from '../item/item.service';
 import { PrismaService } from '../prisma/prisma.service';
+import { HomePageStats } from './stat.interface';
 
 @Injectable()
 export class StatService {
   private TOP_ITEMS_COUNT = 30;
   private DAY_MS = 24 * 60 * 60 * 1000;
   private topItemIdsCache = new DataCache<ItemDetails['id'][]>(
-    async () => this.getTopItemIds(),
+    async () => this.fetchTopItemIds(),
     this.DAY_MS,
     true
   );
 
-  constructor(private prisma: PrismaService, private itemService: ItemService) {}
+  private homePageStatsCache = new DataCache<HomePageStats>(
+    async () => this.fetchHomePageStats(),
+    this.DAY_MS,
+    true
+  );
+
+  constructor(
+    private prisma: PrismaService,
+    private itemService: ItemService
+  ) {}
 
   /**
    * Get the top traded item ids
    */
-  private async getTopItemIds() {
+  private async fetchTopItemIds() {
     const rows = await this.prisma.$queryRaw<{ item_details_id: string }[]>`
         SELECT 
             ti.item_details_id
@@ -35,10 +45,59 @@ export class StatService {
   }
 
   /**
-   * Get the top traded items with their prices
+   * Get the top traded items with their prices using cache
    */
   async getTopItems() {
     const topItemIds = await this.topItemIdsCache.get();
-    return await this.itemService.getItemsWithPricesByIds(topItemIds);
+    return this.itemService.getItemsWithPricesByIds(topItemIds);
+  }
+
+  /**
+   * Returns the number of registered users
+   */
+  private async getTotalUsers() {
+    const { _count: totalUsers } = await this.prisma.user.aggregate({
+      _count: true,
+    });
+
+    return totalUsers;
+  }
+
+  /**
+   * Returns the number of trades that were fully or partially completed
+   */
+  private async getTotalCompletedTrades() {
+    const { _count: totalCompletedTrades } = await this.prisma.trade.aggregate({
+      _count: true,
+      where: {
+        status: {
+          in: [TradeStatus.COMPLETED, TradeStatus.PARTIALLY_COMPLETED],
+        },
+      },
+    });
+
+    return totalCompletedTrades;
+  }
+
+  /**
+   * Fetches home page stats
+   */
+  private async fetchHomePageStats(): Promise<HomePageStats> {
+    const [totalUsers, totalCompletedTrades] = await Promise.all([
+      this.getTotalUsers(),
+      this.getTotalCompletedTrades(),
+    ]);
+
+    return {
+      totalUsers,
+      totalCompletedTrades,
+    };
+  }
+
+  /**
+   * Get home page stats using cache
+   */
+  async getHomePageStats(): Promise<HomePageStats> {
+    return this.homePageStatsCache.get();
   }
 }
