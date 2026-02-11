@@ -1,5 +1,5 @@
 import type { InventoryItem } from "@web/src/@types/api.responses";
-import Client from "@web/src/app/[locale]/(static)/trade-checker/client";
+import Client from "@web/src/app/[locale]/(static)/mm2-trade-checker/client";
 import { getSiteItemsCached } from "@web/src/lib/api/inventory";
 import { routing } from "@web/src/i18n/routing";
 import generateSEO, {
@@ -17,8 +17,8 @@ export const generateMetadata = async ({
 }: { params: Promise<{ locale: Locale }> }) => {
   const { locale } = await params;
   const t = await getTranslations({ locale, namespace: "PAGES.TRADE_CHECKER.SEO" });
-  const canonical = generateCanonicalUrl("/trade-checker", locale, routing.defaultLocale);
-  const languages = generateHreflangAlternates("/trade-checker", routing.locales, routing.defaultLocale);
+  const canonical = generateCanonicalUrl("/mm2-trade-checker", locale, routing.defaultLocale);
+  const languages = generateHreflangAlternates("/mm2-trade-checker", routing.locales, routing.defaultLocale);
 
   return generateSEO({
     title: t("TITLE"),

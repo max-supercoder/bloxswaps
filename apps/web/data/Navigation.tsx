@@ -30,6 +30,7 @@ export type NavActionItem = BaseItem & {
 export type NavDropdownItem = {
   kind: "dropdown";
   name: string;
+  icon?: React.ReactNode;
   perms: number;
   children: NavLinkItem[];
 };
@@ -58,6 +59,7 @@ export const Header = (
     {
       kind: "dropdown",
       name: t("NAV.VALUES"),
+      icon: <CoinsIcon size={18} weight="duotone" />,
       perms: 0,
       children: [
         {
@@ -71,9 +73,9 @@ export const Header = (
         {
           kind: "link",
           name: t("NAV.TRADE_CHECKER"),
-          path: "/trade-checker",
+          path: "/mm2-trade-checker",
           icon: <ArrowsLeftRightIcon size={18} weight="duotone" />,
-          isActive: isPathActive("trade-checker"),
+          isActive: isPathActive("mm2-trade-checker"),
           perms: 0,
         },
       ],
