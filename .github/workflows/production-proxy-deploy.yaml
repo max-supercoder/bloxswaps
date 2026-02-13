@@ -31,7 +31,7 @@ jobs:
       - name: Configure AWS credentials
         uses: aws-actions/configure-aws-credentials@v4
         with:
-          role-to-assume: arn:aws:iam::225135750159:role/GithubActionsBloxswapsProductionProxyDeploy
+          role-to-assume: arn:aws:iam::225135750159:role/GithubActionsBloxswapsProductionEcsDeploy
           role-session-name: gh-build-${{ github.run_id }}
           aws-region: ${{ env.AWS_REGION }}
 
@@ -61,7 +61,7 @@ jobs:
       - name: Configure AWS credentials
         uses: aws-actions/configure-aws-credentials@v4
         with:
-          role-to-assume: arn:aws:iam::225135750159:role/GithubActionsBloxswapsProductionProxyDeploy
+          role-to-assume: arn:aws:iam::225135750159:role/GithubActionsBloxswapsProductionEcsDeploy
           role-session-name: gh-deploy-${{ github.run_id }}
           aws-region: ${{ env.AWS_REGION }}
 
