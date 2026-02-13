@@ -1,5 +1,3 @@
-name: Bloxswaps Production Proxy Deploy
-
 on:
   workflow_dispatch:
 
@@ -9,12 +7,12 @@ permissions:
 
 env:
   AWS_REGION: us-east-2
-  ECR_REPOSITORY: bloxswaps-proxy
-  ECS_SERVICE: bloxswaps-production-proxy-service
+  ECR_REPOSITORY: bloxswaps-api
+  ECS_SERVICE: bloxswaps-production-api-service
   ECS_CLUSTER: bloxswaps-production-cluster
-  CONTAINER_NAME: bloxswaps-production-proxy-container
+  CONTAINER_NAME: bloxswaps-production-api-container
   DOCKER_BUILD_CONTEXT: .
-  DOCKERFILE_PATH: ./apps/proxy/Dockerfile
+  DOCKERFILE_PATH: ./apps/api/Dockerfile
 
 jobs:
   build:
@@ -31,7 +29,7 @@ jobs:
       - name: Configure AWS credentials
         uses: aws-actions/configure-aws-credentials@v4
         with:
-          role-to-assume: arn:aws:iam::225135750159:role/GithubActionsBloxswapsProductionProxyDeploy
+          role-to-assume: arn:aws:iam::225135750159:role/GithubActionsBloxswapsProductionDeploy
           role-session-name: gh-build-${{ github.run_id }}
           aws-region: ${{ env.AWS_REGION }}
 
@@ -61,7 +59,7 @@ jobs:
       - name: Configure AWS credentials
         uses: aws-actions/configure-aws-credentials@v4
         with:
-          role-to-assume: arn:aws:iam::225135750159:role/GithubActionsBloxswapsProductionProxyDeploy
+          role-to-assume: arn:aws:iam::225135750159:role/GithubActionsBloxswapsProductionDeploy
           role-session-name: gh-deploy-${{ github.run_id }}
           aws-region: ${{ env.AWS_REGION }}
 
