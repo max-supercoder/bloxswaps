@@ -116,7 +116,6 @@ module "ecs" {
       environment = [
         { name = "PROXY_HOST", value = var.proxy_host },
         { name = "PROXY_PORT", value = tostring(var.proxy_port) },
-        { name = "PROXY_COUNTRY", value = var.proxy_country },
         { name = "PORT", value = tostring(var.port) },
         { name = "NODE_ENV", value = var.environment }
       ]
@@ -129,6 +128,10 @@ module "ecs" {
         {
           name      = "PROXY_PASSWORD"
           valueFrom = "${aws_secretsmanager_secret.proxy_secret.arn}:password::"
+        },
+        {
+          name      = "PROXY_COUNTRY"
+          valueFrom = "${aws_secretsmanager_secret.proxy_secret.arn}:country::"
         }
       ]
 
