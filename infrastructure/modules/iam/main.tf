@@ -150,6 +150,6 @@ resource "aws_iam_policy" "production_ecs_deploy" {
 }
 
 resource "aws_iam_role_policy_attachment" "production_ecs_deploy" {
-  role       = data.aws_iam_role.production_ecs_deploy
-  policy_arn = data.aws_iam_policy.productionaws_iam_role.production_ecs_deploy.arn
+  role       = aws_iam_role.production_ecs_deploy.name
+  policy_arn = aws_iam_policy.production_ecs_deploy.arn
 }
