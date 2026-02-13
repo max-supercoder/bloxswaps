@@ -1,8 +1,14 @@
-import { BotTrade, ItemDetails, ItemRarity, Prisma, prisma } from "@bloxswaps/database";
-import { z } from "zod";
+import {
+  type BotTrade,
+  type ItemDetails,
+  ItemRarity,
+  type Prisma,
+  prisma,
+} from "@bloxswaps/database";
+import type { z } from "zod";
 import { getAssetThumbnails } from "../../bot-management/socials/index.js";
-import { BotInventorySchema, ItemDetailsSchema, ItemsMapSchema } from "../../schemas/index.js";
-import { IncomingItemDetails } from "../websocket/schemas/inventory.js";
+import { BotInventorySchema, ItemDetailsSchema, type ItemsMapSchema } from "../../schemas/index.js";
+import type { IncomingItemDetails } from "../websocket/schemas/inventory.js";
 import { quantityCalculator } from "./quantity-calculator.js";
 
 // Helper types and functions for inventory sync
@@ -347,9 +353,14 @@ export const inventoryService = {
    */
   updateUserInventory: async (robloxUsername: string, items: z.infer<typeof ItemsMapSchema>) => {
     try {
-      // Find the user by robloxUserId
-      const user = await prisma.user.findUnique({
-        where: { robloxUsername },
+      // Find the user by robloxUsername (case-insensitive)
+      const user = await prisma.user.findFirst({
+        where: {
+          robloxUsername: {
+            equals: robloxUsername,
+            mode: "insensitive",
+          },
+        },
       });
 
       if (!user) {
