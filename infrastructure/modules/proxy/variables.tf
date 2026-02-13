@@ -52,12 +52,6 @@ variable "proxy_host" {
   default     = "p.webshare.io"
 }
 
-variable "proxy_country" {
-  description = "The proxy country"
-  type        = string
-  default     = "eg"
-}
-
 variable "port" {
   description = "Port to run the service on"
   type        = number
