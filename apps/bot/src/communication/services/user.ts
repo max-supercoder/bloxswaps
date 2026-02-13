@@ -1,4 +1,4 @@
-import { prisma } from '@bloxswaps/database';
+import { prisma } from "@bloxswaps/database";
 
 export const userService = {
   /**
@@ -7,9 +7,12 @@ export const userService = {
    * @returns The user object if found, otherwise throws an error
    */
   getUser: async (robloxUsername: string) => {
-    const user = await prisma.user.findUnique({
+    const user = await prisma.user.findFirst({
       where: {
-        robloxUsername,
+        robloxUsername: {
+          equals: robloxUsername,
+          mode: "insensitive",
+        },
       },
       select: {
         id: true,
@@ -38,9 +41,9 @@ export const userService = {
         },
       });
 
-      return user?.roles?.includes('ADMIN') || false;
+      return user?.roles?.includes("ADMIN") || false;
     } catch (error) {
-      console.error('Error checking admin status:', error);
+      console.error("Error checking admin status:", error);
       return false;
     }
   },
