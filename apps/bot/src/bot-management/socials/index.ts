@@ -4,7 +4,7 @@
  * user blocking/unblocking, and recovery services
  */
 
-import type { Bot } from "@bloxswaps/database";
+import { Bot } from "@bloxswaps/database";
 import noblox from "noblox.js";
 import { botManager } from "../core/bot.manager.js";
 
@@ -70,7 +70,7 @@ async function cleanFriends(): Promise<void> {
       const success = await getServices().cookieManager.executeWithCookieRetry(
         owner.id,
         async (cookie) => {
-          const friends = await noblox.getFriends(Number(owner.id), "apis.roblox.com", {
+          const friends = await noblox.getFriends(Number(owner.id), undefined, {
             session: cookie.cookie,
           });
 
@@ -80,7 +80,7 @@ async function cleanFriends(): Promise<void> {
 
           for (const friend of friends.data) {
             try {
-              await noblox.removeFriend(friend.id, "apis.roblox.com", { session: cookie.cookie });
+              await noblox.removeFriend(friend.id, undefined, { session: cookie.cookie });
             } catch (error) {
               await getServices().errorService.logError(
                 error,
@@ -286,9 +286,7 @@ function startLobbyStatusPolling(): void {
  */
 async function sendFriendRequest(botId: string, targetUserId: string): Promise<boolean> {
   const result = await getServices().cookieManager.executeWithCookieRetry(botId, async (cookie) => {
-    await noblox.sendFriendRequest(Number(targetUserId), "apis.roblox.com", {
-      session: cookie.cookie,
-    });
+    await noblox.sendFriendRequest(Number(targetUserId), undefined, { session: cookie.cookie });
     return true;
   });
 
@@ -393,5 +391,6 @@ export {
   // Core functionality
   initializeSocials,
   // Game operations
-  sendFriendRequest,
+  sendFriendRequest
 };
+

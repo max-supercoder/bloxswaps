@@ -101,7 +101,7 @@ export class FriendRequestManager {
         async (currentCookie) => {
           await RetryService.withBackoff(
             async () => {
-              await noblox.acceptFriendRequest(userId, "apis.roblox.com", {
+              await noblox.acceptFriendRequest(userId, undefined, {
                 session: currentCookie.cookie,
               });
             },
