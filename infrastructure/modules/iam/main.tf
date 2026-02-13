@@ -109,7 +109,8 @@ data "aws_iam_policy_document" "production_ecs_deploy" {
       "ecr:InitiateLayerUpload",
       "ecr:UploadLayerPart",
       "ecr:CompleteLayerUpload",
-      "ecr:PutImage"
+      "ecr:PutImage",
+      "ecr:BatchGetImage"
     ]
     resources = ["*"]
   }
