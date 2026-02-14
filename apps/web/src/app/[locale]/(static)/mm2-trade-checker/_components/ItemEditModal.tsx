@@ -125,9 +125,9 @@ function ItemEditContent({
 
       {/* Quantity controls */}
       <div className="w-full">
-        <label className="text-xs font-medium text-white/60 mb-1.5 block">
+        <span className="text-xs font-medium text-white/60 mb-1.5 block">
           {t("EDIT_MODAL.QUANTITY")}
-        </label>
+        </span>
         <div className="flex items-center gap-2">
           <Button
             isIconOnly
@@ -142,7 +142,6 @@ function ItemEditContent({
           <NumberInput
             value={quantity}
             minValue={1}
-            maxValue={4}
             hideStepper
             onValueChange={onQuantityChange}
             classNames={{
@@ -156,7 +155,6 @@ function ItemEditContent({
             size="sm"
             variant="flat"
             className="bg-white/10 text-white"
-            isDisabled={quantity >= 4}
             onPress={() => onQuantityChange(quantity + 1)}
           >
             <PlusIcon className="h-4 w-4" weight="bold" />
