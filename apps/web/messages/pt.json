@@ -168,7 +168,9 @@
         "ACTIVE_TRADE_IN_PROGRESS": "Troca Ativa em Andamento",
         "ACTIVE_TRADE_IN_PROGRESS_DESCRIPTION": "Por favor, termine sua troca atual antes de iniciar uma nova.",
         "NO_ITEMS_FOUND": "Nenhum Item Encontrado",
-        "TRY_ADJUSTING_FILTERS": "Tente ajustar seus filtros ou critérios de busca."
+        "TRY_ADJUSTING_FILTERS": "Tente ajustar seus filtros ou critérios de busca.",
+        "FAILED_TO_LOAD": "Falha ao carregar itens",
+        "TRY_AGAIN": "Tente novamente"
       },
       "FILTERS": {
         "FILTER_RECEIVE_ITEMS": "Filtrar Itens Recebidos",

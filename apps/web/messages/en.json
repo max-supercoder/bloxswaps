@@ -168,7 +168,9 @@
         "ACTIVE_TRADE_IN_PROGRESS": "Active Trade in Progress",
         "ACTIVE_TRADE_IN_PROGRESS_DESCRIPTION": "Please finish your current trade before starting a new one.",
         "NO_ITEMS_FOUND": "No Items Found",
-        "TRY_ADJUSTING_FILTERS": "Try adjusting your filters or search criteria."
+        "TRY_ADJUSTING_FILTERS": "Try adjusting your filters or search criteria.",
+        "FAILED_TO_LOAD": "Failed to Load Items",
+        "TRY_AGAIN": "Try Again"
       },
       "FILTERS": {
         "FILTER_RECEIVE_ITEMS": "Filter Receive Items",

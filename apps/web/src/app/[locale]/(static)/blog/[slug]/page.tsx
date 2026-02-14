@@ -349,7 +349,7 @@ export default async function BlogPostPage({ params }: PageProps<"/[locale]/blog
         {/* Recommended Posts Section - show either recommended posts or latest posts */}
         {latestPosts.length > 0 && (
           <section className="relative z-10 mt-16 pt-12 border-t border-blueGrey/20 max-w-full lg:max-w-6xl mx-auto px-4">
-            <h2 className="text-2xl font-bold mb-8 text-white">
+            <div className="text-2xl font-bold mb-8 text-white">
               {latestPosts.length ? (
                 <>
                   {tContent("RECOMMENDED_POSTS_TITLE_PREFIX")}
@@ -365,7 +365,7 @@ export default async function BlogPostPage({ params }: PageProps<"/[locale]/blog
                   </span>
                 </>
               )}
-            </h2>
+            </div>
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
               {/* Display recommended posts if available, otherwise show latest posts */}
               {latestPosts.map((recPost: Awaited<ReturnType<typeof getBlogPost>>) => {

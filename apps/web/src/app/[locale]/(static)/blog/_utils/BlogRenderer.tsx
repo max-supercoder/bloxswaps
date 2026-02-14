@@ -86,7 +86,7 @@ function TableOfContents({
 
   return (
     <div className="hidden lg:block bg-dark-blue-two border border-blueGrey/10 rounded-xl p-6 max-h-[calc(100vh-10rem)] overflow-y-auto">
-      <h3 className="text-xl font-bold mb-4 text-white">{translations("TITLE")}</h3>
+      <div className="text-xl font-bold mb-4 text-white">{translations("TITLE")}</div>
       <ul className={`space-y-2 ${rtl ? "text-right" : "text-left"}`}>
         {headings.map((heading) => (
           <li key={heading.id} className={`${getPaddingClass(heading.level)}`}>

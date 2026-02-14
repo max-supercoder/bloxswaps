@@ -4,7 +4,7 @@ import type { InventoryRequestBotResponseDto } from "@bloxswaps/dto";
 import type { BotResponseDto } from "@bloxswaps/dto/dist/dtos/bot/bot-response.dto";
 import { Button, Card, CardBody, CardHeader, addToast } from "@heroui/react";
 import { cn } from "@heroui/theme";
-import { ArrowSquareOutIcon, WarningOctagonIcon } from "@phosphor-icons/react";
+import { ArrowClockwiseIcon, ArrowSquareOutIcon, WarningOctagonIcon } from "@phosphor-icons/react";
 import type { InventoryItem } from "@web/src/@types/api.responses";
 import { useMakeInventoryRequest } from "@web/src/hooks/inventory/useInventory";
 import { useInventoryRequestPolling } from "@web/src/hooks/inventory/useInventoryRequestPolling";
@@ -31,6 +31,8 @@ interface TradeGridProps {
   className?: string;
   customFirstItem?: React.ReactNode;
   usedKey?: string;
+  error?: Error | null;
+  onRetry?: () => void;
 }
 
 const DESKTOP_OVERSCAN = 20;
@@ -212,6 +214,8 @@ function TradeGrid(props: TradeGridProps): React.ReactNode {
     className = "",
     customFirstItem,
     usedKey = "",
+    error = null,
+    onRetry,
   } = props;
   const activeTrade = useTradeStore((state) => state.activeTrade);
   const sendTradeActiveTab = useInventoryStore((state) => state.sendTradeActiveTab);
@@ -453,6 +457,26 @@ function TradeGrid(props: TradeGridProps): React.ReactNode {
             <div className="mt-4">
               <ResetFiltersButton />
             </div>
+          </div>
+        </div>
+      )}
+      {error && (
+        <div className="h-full w-full flex flex-col items-center justify-center bg-dark-blue-two/30 rounded-md">
+          <div className="p-6 text-center flex flex-col items-center justify-center">
+            <WarningOctagonIcon className="h-10 w-10 text-red-500 mb-2" />
+            <h3 className="text-lg font-semibold text-white/90 mb-2">
+              {t("PAGES.TRADE.TRADE_GRID.FAILED_TO_LOAD")}
+            </h3>
+            <p className="text-white/60 text-sm mb-4">{error.message}</p>
+            {onRetry && (
+              <Button
+                className="bg-btn-grad text-white font-medium px-6"
+                onPress={onRetry}
+                startContent={<ArrowClockwiseIcon size={16} />}
+              >
+                {t("PAGES.TRADE.TRADE_GRID.TRY_AGAIN")}
+              </Button>
+            )}
           </div>
         </div>
       )}

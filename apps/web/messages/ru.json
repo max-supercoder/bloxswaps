@@ -168,7 +168,9 @@
         "ACTIVE_TRADE_IN_PROGRESS": "Активная торговля в процессе",
         "ACTIVE_TRADE_IN_PROGRESS_DESCRIPTION": "Пожалуйста, завершите текущую торговлю перед началом новой.",
         "NO_ITEMS_FOUND": "Предметы не найдены",
-        "TRY_ADJUSTING_FILTERS": "Попробуйте изменить фильтры или критерии поиска."
+        "TRY_ADJUSTING_FILTERS": "Попробуйте изменить фильтры или критерии поиска.",
+        "FAILED_TO_LOAD": "Не удалось загрузить элементы",
+        "TRY_AGAIN": "Попробуйте еще раз"
       },
       "FILTERS": {
         "FILTER_RECEIVE_ITEMS": "Фильтр получаемых предметов",

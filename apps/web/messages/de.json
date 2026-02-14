@@ -168,7 +168,9 @@
         "ACTIVE_TRADE_IN_PROGRESS": "Aktiver Handel im Gange",
         "ACTIVE_TRADE_IN_PROGRESS_DESCRIPTION": "Bitte beenden Sie Ihren aktuellen Handel, bevor Sie einen neuen starten.",
         "NO_ITEMS_FOUND": "Keine Artikel gefunden",
-        "TRY_ADJUSTING_FILTERS": "Versuchen Sie, Ihre Filter oder Suchkriterien anzupassen."
+        "TRY_ADJUSTING_FILTERS": "Versuchen Sie, Ihre Filter oder Suchkriterien anzupassen.",
+        "FAILED_TO_LOAD": "Fehler beim Laden der Elemente",
+        "TRY_AGAIN": "Erneut versuchen"
       },
       "FILTERS": {
         "FILTER_RECEIVE_ITEMS": "Erhaltene Artikel filtern",

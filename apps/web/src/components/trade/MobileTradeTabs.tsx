@@ -13,6 +13,10 @@ interface MobileTradeTabsProps {
   siteItems?: InventoryItem[];
   receiveItems?: InventoryItem[];
   userItems?: InventoryItem[];
+  userInventoryError?: Error | null;
+  onRetryUserInventory?: () => void;
+  siteItemsError?: Error | null;
+  onRetrySiteItems?: () => void;
 }
 
 const MobileTradeTabs = ({
@@ -20,6 +24,10 @@ const MobileTradeTabs = ({
   siteItems,
   receiveItems,
   userItems,
+  userInventoryError,
+  onRetryUserInventory,
+  siteItemsError,
+  onRetrySiteItems,
 }: MobileTradeTabsProps) => {
   const [selectedTab, setSelectedTab] = useState<Key>("you-offer");
   const { setSendTradeActiveTab, sendTradeActiveTab } = useInventoryStore();
@@ -100,10 +108,18 @@ const MobileTradeTabs = ({
             siteItems={siteItems}
             userItems={userItems}
             onStartInventorySync={onStartInventorySync}
+            userInventoryError={userInventoryError}
+            onRetryUserInventory={onRetryUserInventory}
+            siteItemsError={siteItemsError}
+            onRetrySiteItems={onRetrySiteItems}
           />
         </div>
         <div className="w-full shrink-0 scroll-snap-align-start">
-          <ReceiveTrade items={receiveItems} />
+          <ReceiveTrade
+            items={receiveItems}
+            siteItemsError={siteItemsError}
+            onRetrySiteItems={onRetrySiteItems}
+          />
         </div>
       </div>
     </div>
