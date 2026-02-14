@@ -29,7 +29,7 @@ const config: CodegenConfig = {
     },
   },
   hooks: {
-    afterAllFileWrite: ["prettier --write"],
+    afterAllFileWrite: ["biome format --write"],
   },
   ignoreNoDocuments: true,
 };

@@ -1,20 +1,32 @@
 directive @contentSourceMaps on QUERY
 
-"""
-Represents a binary file in a space. An asset can be any file type.
-"""
+directive @contentfulSchemaMetadata(contentTypePublishedCounters: JSON) on SCHEMA
+
+directive @delegatedResourceLink(contentTypeId: String, field: JSON) on FIELD_DEFINITION | OBJECT
+
+directive @enumMapper(value: JSON) on ENUM_VALUE
+
+directive @featureFlag(featureName: String) on FIELD
+
+directive @fieldResolver(data: JSON, kind: String) on FIELD_DEFINITION
+
+directive @timeline(where: TimelineFilterInput!) on QUERY
+
+directive @typeIdentifier(contentTypeId: String) on OBJECT
+
+"""Represents a binary file in a space. An asset can be any file type."""
 type Asset {
-  contentType(locale: String): String
+  contentType(locale: String, useFallbackLocale: Boolean): String
   contentfulMetadata: ContentfulMetadata!
-  description(locale: String): String
-  fileName(locale: String): String
-  height(locale: String): Int
+  description(locale: String, useFallbackLocale: Boolean): String
+  fileName(locale: String, useFallbackLocale: Boolean): String
+  height(locale: String, useFallbackLocale: Boolean): Int
   linkedFrom(allowedLocales: [String]): AssetLinkingCollections
-  size(locale: String): Int
+  size(locale: String, useFallbackLocale: Boolean): Int
   sys: Sys!
-  title(locale: String): String
-  url(locale: String, transform: ImageTransformOptions): String
-  width(locale: String): Int
+  title(locale: String, useFallbackLocale: Boolean): String
+  url(locale: String, transform: ImageTransformOptions, useFallbackLocale: Boolean): String
+  width(locale: String, useFallbackLocale: Boolean): Int
 }
 
 type AssetCollection {
@@ -94,25 +106,10 @@ input AssetFilter {
 }
 
 type AssetLinkingCollections {
-  authorCollection(
-    limit: Int = 100
-    locale: String
-    preview: Boolean
-    skip: Int = 0
-  ): AuthorCollection
-  blogCollection(limit: Int = 100, locale: String, preview: Boolean, skip: Int = 0): BlogCollection
-  categoryCollection(
-    limit: Int = 100
-    locale: String
-    preview: Boolean
-    skip: Int = 0
-  ): CategoryCollection
-  entryCollection(
-    limit: Int = 100
-    locale: String
-    preview: Boolean
-    skip: Int = 0
-  ): EntryCollection
+  authorCollection(limit: Int = 100, locale: String, preview: Boolean, skip: Int = 0, useFallbackLocale: Boolean): AuthorCollection
+  blogCollection(limit: Int = 100, locale: String, preview: Boolean, skip: Int = 0, useFallbackLocale: Boolean): BlogCollection
+  categoryCollection(limit: Int = 100, locale: String, preview: Boolean, skip: Int = 0, useFallbackLocale: Boolean): CategoryCollection
+  entryCollection(limit: Int = 100, locale: String, preview: Boolean, skip: Int = 0, useFallbackLocale: Boolean): EntryCollection
 }
 
 enum AssetOrder {
@@ -139,14 +136,14 @@ enum AssetOrder {
 }
 
 """
-The blog author [See type definition](https://app.contentful.com/spaces/yfg71skopev5/content_types/author)
+[See type definition](https://app.contentful.com/spaces/yfg71skopev5/content_types/author)
 """
 type Author implements Entry & _Node {
   _id: ID!
   contentfulMetadata: ContentfulMetadata!
   linkedFrom(allowedLocales: [String]): AuthorLinkingCollections
-  name(locale: String): String
-  profileImage(locale: String, preview: Boolean): Asset
+  name(locale: String, useFallbackLocale: Boolean): String
+  profileImage(locale: String, preview: Boolean, useFallbackLocale: Boolean): Asset
   sys: Sys!
 }
 
@@ -173,19 +170,8 @@ input AuthorFilter {
 }
 
 type AuthorLinkingCollections {
-  blogCollection(
-    limit: Int = 100
-    locale: String
-    order: [AuthorLinkingCollectionsBlogCollectionOrder]
-    preview: Boolean
-    skip: Int = 0
-  ): BlogCollection
-  entryCollection(
-    limit: Int = 100
-    locale: String
-    preview: Boolean
-    skip: Int = 0
-  ): EntryCollection
+  blogCollection(limit: Int = 100, locale: String, order: [AuthorLinkingCollectionsBlogCollectionOrder], preview: Boolean, skip: Int = 0, useFallbackLocale: Boolean): BlogCollection
+  entryCollection(limit: Int = 100, locale: String, preview: Boolean, skip: Int = 0, useFallbackLocale: Boolean): EntryCollection
 }
 
 enum AuthorLinkingCollectionsBlogCollectionOrder {
@@ -225,17 +211,17 @@ enum AuthorOrder {
 """
 type Blog implements Entry & _Node {
   _id: ID!
-  author(locale: String, preview: Boolean, where: AuthorFilter): Author
-  body(locale: String): BlogBody
-  category(locale: String, preview: Boolean): Entry
+  author(locale: String, preview: Boolean, useFallbackLocale: Boolean, where: AuthorFilter): Author
+  body(locale: String, useFallbackLocale: Boolean): BlogBody
+  category(locale: String, preview: Boolean, useFallbackLocale: Boolean): Entry
   contentfulMetadata: ContentfulMetadata!
-  description(locale: String): String
-  image(locale: String, preview: Boolean): Asset
+  description(locale: String, useFallbackLocale: Boolean): String
+  image(locale: String, preview: Boolean, useFallbackLocale: Boolean): Asset
   linkedFrom(allowedLocales: [String]): BlogLinkingCollections
-  locale(locale: String): String
-  slug(locale: String): String
+  locale(locale: String, useFallbackLocale: Boolean): String
+  slug(locale: String, useFallbackLocale: Boolean): String
   sys: Sys!
-  title(locale: String): String
+  title(locale: String, useFallbackLocale: Boolean): String
 }
 
 type BlogBody {
@@ -328,12 +314,7 @@ input BlogFilter {
 }
 
 type BlogLinkingCollections {
-  entryCollection(
-    limit: Int = 100
-    locale: String
-    preview: Boolean
-    skip: Int = 0
-  ): EntryCollection
+  entryCollection(limit: Int = 100, locale: String, preview: Boolean, skip: Int = 0, useFallbackLocale: Boolean): EntryCollection
 }
 
 enum BlogOrder {
@@ -361,16 +342,16 @@ enum BlogOrder {
 type Category implements Entry & _Node {
   _id: ID!
   contentfulMetadata: ContentfulMetadata!
-  description(locale: String): String
-  featuredImage(locale: String, preview: Boolean): Asset
+  description(locale: String, useFallbackLocale: Boolean): String
+  featuredImage(locale: String, preview: Boolean, useFallbackLocale: Boolean): Asset
   linkedFrom(allowedLocales: [String]): CategoryLinkingCollections
-  locale(locale: String): String
-  parentCategory(locale: String, preview: Boolean, where: CategoryFilter): Category
-  seoMetaDescription(locale: String): String
-  seoMetaTitle(locale: String): String
-  slug(locale: String): String
+  locale(locale: String, useFallbackLocale: Boolean): String
+  parentCategory(locale: String, preview: Boolean, useFallbackLocale: Boolean, where: CategoryFilter): Category
+  seoMetaDescription(locale: String, useFallbackLocale: Boolean): String
+  seoMetaTitle(locale: String, useFallbackLocale: Boolean): String
+  slug(locale: String, useFallbackLocale: Boolean): String
   sys: Sys!
-  title(locale: String): String
+  title(locale: String, useFallbackLocale: Boolean): String
 }
 
 type CategoryCollection {
@@ -433,19 +414,8 @@ input CategoryFilter {
 }
 
 type CategoryLinkingCollections {
-  categoryCollection(
-    limit: Int = 100
-    locale: String
-    order: [CategoryLinkingCollectionsCategoryCollectionOrder]
-    preview: Boolean
-    skip: Int = 0
-  ): CategoryCollection
-  entryCollection(
-    limit: Int = 100
-    locale: String
-    preview: Boolean
-    skip: Int = 0
-  ): EntryCollection
+  categoryCollection(limit: Int = 100, locale: String, order: [CategoryLinkingCollectionsCategoryCollectionOrder], preview: Boolean, skip: Int = 0, useFallbackLocale: Boolean): CategoryCollection
+  entryCollection(limit: Int = 100, locale: String, preview: Boolean, skip: Int = 0, useFallbackLocale: Boolean): EntryCollection
 }
 
 enum CategoryLinkingCollectionsCategoryCollectionOrder {
@@ -527,6 +497,99 @@ type ContentfulTag {
 }
 
 """
+[See type definition](https://app.contentful.com/spaces/yfg71skopev5/content_types/cta)
+"""
+type Cta implements Entry & _Node {
+  _id: ID!
+  content(locale: String, useFallbackLocale: Boolean): CtaContent
+  contentfulMetadata: ContentfulMetadata!
+  linkedFrom(allowedLocales: [String]): CtaLinkingCollections
+  sys: Sys!
+  url(locale: String, useFallbackLocale: Boolean): String
+}
+
+type CtaCollection {
+  items: [Cta]!
+  limit: Int!
+  skip: Int!
+  total: Int!
+}
+
+type CtaContent {
+  json: JSON!
+  links: CtaContentLinks!
+}
+
+type CtaContentAssets {
+  block: [Asset]!
+  hyperlink: [Asset]!
+}
+
+type CtaContentEntries {
+  block: [Entry]!
+  hyperlink: [Entry]!
+  inline: [Entry]!
+}
+
+type CtaContentLinks {
+  assets: CtaContentAssets!
+  entries: CtaContentEntries!
+  resources: CtaContentResources!
+}
+
+type CtaContentResources {
+  block: [CtaContentResourcesBlock!]!
+  hyperlink: [CtaContentResourcesHyperlink!]!
+  inline: [CtaContentResourcesInline!]!
+}
+
+type CtaContentResourcesBlock implements ResourceLink {
+  sys: ResourceSys!
+}
+
+type CtaContentResourcesHyperlink implements ResourceLink {
+  sys: ResourceSys!
+}
+
+type CtaContentResourcesInline implements ResourceLink {
+  sys: ResourceSys!
+}
+
+input CtaFilter {
+  AND: [CtaFilter]
+  OR: [CtaFilter]
+  content_contains: String
+  content_exists: Boolean
+  content_not_contains: String
+  contentfulMetadata: ContentfulMetadataFilter
+  sys: SysFilter
+  url: String
+  url_contains: String
+  url_exists: Boolean
+  url_in: [String]
+  url_not: String
+  url_not_contains: String
+  url_not_in: [String]
+}
+
+type CtaLinkingCollections {
+  entryCollection(limit: Int = 100, locale: String, preview: Boolean, skip: Int = 0, useFallbackLocale: Boolean): EntryCollection
+}
+
+enum CtaOrder {
+  sys_firstPublishedAt_ASC
+  sys_firstPublishedAt_DESC
+  sys_id_ASC
+  sys_id_DESC
+  sys_publishedAt_ASC
+  sys_publishedAt_DESC
+  sys_publishedVersion_ASC
+  sys_publishedVersion_DESC
+  url_ASC
+  url_DESC
+}
+
+"""
 A date-time string at UTC, such as 2007-12-03T10:15:30Z,
     compliant with the 'date-time' format outlined in section 5.6 of
     the RFC 3339 profile of the ISO 8601 standard for representation
@@ -569,20 +632,14 @@ enum EntryOrder {
   sys_publishedVersion_DESC
 }
 
-"""
-The 'HexColor' type represents color in `rgb:ffffff` string format.
-"""
+"""The 'HexColor' type represents color in `rgb:ffffff` string format."""
 scalar HexColor
 
 enum ImageFormat {
-  """
-  AVIF image format.
-  """
+  """AVIF image format."""
   AVIF
 
-  """
-  JPG image format.
-  """
+  """JPG image format."""
   JPG
 
   """
@@ -593,9 +650,7 @@ enum ImageFormat {
   """
   JPG_PROGRESSIVE
 
-  """
-  PNG image format
-  """
+  """PNG image format"""
   PNG
 
   """
@@ -604,66 +659,42 @@ enum ImageFormat {
   """
   PNG8
 
-  """
-  WebP image format.
-  """
+  """WebP image format."""
   WEBP
 }
 
 enum ImageResizeFocus {
-  """
-  Focus the resizing on the bottom.
-  """
+  """Focus the resizing on the bottom."""
   BOTTOM
 
-  """
-  Focus the resizing on the bottom left.
-  """
+  """Focus the resizing on the bottom left."""
   BOTTOM_LEFT
 
-  """
-  Focus the resizing on the bottom right.
-  """
+  """Focus the resizing on the bottom right."""
   BOTTOM_RIGHT
 
-  """
-  Focus the resizing on the center.
-  """
+  """Focus the resizing on the center."""
   CENTER
 
-  """
-  Focus the resizing on the largest face.
-  """
+  """Focus the resizing on the largest face."""
   FACE
 
-  """
-  Focus the resizing on the area containing all the faces.
-  """
+  """Focus the resizing on the area containing all the faces."""
   FACES
 
-  """
-  Focus the resizing on the left.
-  """
+  """Focus the resizing on the left."""
   LEFT
 
-  """
-  Focus the resizing on the right.
-  """
+  """Focus the resizing on the right."""
   RIGHT
 
-  """
-  Focus the resizing on the top.
-  """
+  """Focus the resizing on the top."""
   TOP
 
-  """
-  Focus the resizing on the top left.
-  """
+  """Focus the resizing on the top left."""
   TOP_LEFT
 
-  """
-  Focus the resizing on the top right.
-  """
+  """Focus the resizing on the top right."""
   TOP_RIGHT
 }
 
@@ -678,9 +709,7 @@ enum ImageResizeStrategy {
   """
   FILL
 
-  """
-  Resizes the image to fit into the specified dimensions.
-  """
+  """Resizes the image to fit into the specified dimensions."""
   FIT
 
   """
@@ -694,9 +723,7 @@ enum ImageResizeStrategy {
   """
   SCALE
 
-  """
-  Creates a thumbnail from the image.
-  """
+  """Creates a thumbnail from the image."""
   THUMB
 }
 
@@ -715,14 +742,10 @@ input ImageTransformOptions {
   """
   cornerRadius: Int
 
-  """
-  Desired image format. Defaults to the original image format.
-  """
+  """Desired image format. Defaults to the original image format."""
   format: ImageFormat
 
-  """
-  Desired height in pixels. Defaults to the original image height.
-  """
+  """Desired height in pixels. Defaults to the original image height."""
   height: Dimension
 
   """
@@ -731,19 +754,13 @@ input ImageTransformOptions {
   """
   quality: Quality
 
-  """
-  Desired resize focus area. Defaults to `CENTER`.
-  """
+  """Desired resize focus area. Defaults to `CENTER`."""
   resizeFocus: ImageResizeFocus
 
-  """
-  Desired resize strategy. Defaults to `FIT`.
-  """
+  """Desired resize strategy. Defaults to `FIT`."""
   resizeStrategy: ImageResizeStrategy
 
-  """
-  Desired width in pixels. Defaults to the original image width.
-  """
+  """Desired width in pixels. Defaults to the original image width."""
   width: Dimension
 }
 
@@ -758,52 +775,19 @@ The 'Quality' type represents quality as whole numeric values between `1` and `1
 scalar Quality
 
 type Query {
-  _node(id: ID!, locale: String, preview: Boolean): _Node
-  _nodes(ids: [ID!]!, locale: String, preview: Boolean): [_Node]!
-  asset(id: String!, locale: String, preview: Boolean): Asset
-  assetCollection(
-    limit: Int = 100
-    locale: String
-    order: [AssetOrder]
-    preview: Boolean
-    skip: Int = 0
-    where: AssetFilter
-  ): AssetCollection
-  author(id: String!, locale: String, preview: Boolean): Author
-  authorCollection(
-    limit: Int = 100
-    locale: String
-    order: [AuthorOrder]
-    preview: Boolean
-    skip: Int = 0
-    where: AuthorFilter
-  ): AuthorCollection
-  blog(id: String!, locale: String, preview: Boolean): Blog
-  blogCollection(
-    limit: Int = 100
-    locale: String
-    order: [BlogOrder]
-    preview: Boolean
-    skip: Int = 0
-    where: BlogFilter
-  ): BlogCollection
-  category(id: String!, locale: String, preview: Boolean): Category
-  categoryCollection(
-    limit: Int = 100
-    locale: String
-    order: [CategoryOrder]
-    preview: Boolean
-    skip: Int = 0
-    where: CategoryFilter
-  ): CategoryCollection
-  entryCollection(
-    limit: Int = 100
-    locale: String
-    order: [EntryOrder]
-    preview: Boolean
-    skip: Int = 0
-    where: EntryFilter
-  ): EntryCollection
+  _node(id: ID!, locale: String, preview: Boolean, useFallbackLocale: Boolean): _Node
+  _nodes(ids: [ID!]!, locale: String, preview: Boolean, useFallbackLocale: Boolean): [_Node]!
+  asset(id: String!, locale: String, preview: Boolean, useFallbackLocale: Boolean): Asset
+  assetCollection(limit: Int = 100, locale: String, order: [AssetOrder], preview: Boolean, skip: Int = 0, useFallbackLocale: Boolean, where: AssetFilter): AssetCollection
+  author(id: String!, locale: String, preview: Boolean, useFallbackLocale: Boolean): Author
+  authorCollection(limit: Int = 100, locale: String, order: [AuthorOrder], preview: Boolean, skip: Int = 0, useFallbackLocale: Boolean, where: AuthorFilter): AuthorCollection
+  blog(id: String!, locale: String, preview: Boolean, useFallbackLocale: Boolean): Blog
+  blogCollection(limit: Int = 100, locale: String, order: [BlogOrder], preview: Boolean, skip: Int = 0, useFallbackLocale: Boolean, where: BlogFilter): BlogCollection
+  category(id: String!, locale: String, preview: Boolean, useFallbackLocale: Boolean): Category
+  categoryCollection(limit: Int = 100, locale: String, order: [CategoryOrder], preview: Boolean, skip: Int = 0, useFallbackLocale: Boolean, where: CategoryFilter): CategoryCollection
+  cta(id: String!, locale: String, preview: Boolean, useFallbackLocale: Boolean): Cta
+  ctaCollection(limit: Int = 100, locale: String, order: [CtaOrder], preview: Boolean, skip: Int = 0, useFallbackLocale: Boolean, where: CtaFilter): CtaCollection
+  entryCollection(limit: Int = 100, locale: String, order: [EntryOrder], preview: Boolean, skip: Int = 0, useFallbackLocale: Boolean, where: EntryFilter): EntryCollection
 }
 
 interface ResourceLink {
@@ -820,9 +804,7 @@ type Sys {
   firstPublishedAt: DateTime
   id: String!
 
-  """
-  The locale that was requested.
-  """
+  """The locale that was requested."""
   locale: String
   publishedAt: DateTime
   publishedVersion: Int
@@ -872,6 +854,14 @@ Represents a taxonomy concept entity for finding and organizing content easily.
 """
 type TaxonomyConcept {
   id: String
+}
+
+input TimelineFilterInput {
+  """Preview content starting from a given release date"""
+  release_lte: String
+
+  """Preview content starting from a given timestamp"""
+  timestamp_lte: DateTime
 }
 
 interface _Node {

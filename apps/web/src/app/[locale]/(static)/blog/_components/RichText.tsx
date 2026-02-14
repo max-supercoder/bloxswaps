@@ -6,6 +6,7 @@ import { LinkSimpleIcon } from "@phosphor-icons/react/ssr";
 import Image from "next/image";
 import { default as Link, default as NextLink } from "next/link";
 import type React from "react";
+import { CtaButton } from "./CtaButton";
 
 // Define a type for your asset links if you have specific fields you rely on
 interface AssetLink {
@@ -18,11 +19,14 @@ interface AssetLink {
 }
 
 // Define a type for your entry links if you have specific fields you rely on
-// interface EntryLink {
-//   sys: { id: string };
-//   __typename?: string;
-//   // add other fields from your linked content types
-// }
+interface EntryLink {
+  sys: { id: string };
+  __typename?: string;
+  url?: string;
+  content?: {
+    json: Document;
+  };
+}
 
 interface RichTextProps {
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -33,8 +37,8 @@ interface RichTextProps {
       // inline?: AssetLink[]; // If you use inline assets
     };
     entries?: {
-      block?: unknown[]; // Replace unknown with your EntryLink type or a union of types
-      // inline?: unknown[]; // If you use inline entries
+      block?: EntryLink[]; // Replace unknown with your EntryLink type or a union of types
+      // inline?: EntryLink[]; // If you use inline entries
     };
   };
   options?: Partial<Options>;
@@ -44,9 +48,9 @@ function getAsset(id: string, links?: RichTextProps["links"]): AssetLink | undef
   return links?.assets?.block?.find((asset) => asset.sys.id === id);
 }
 
-// function getEntry(id: string, links?: RichTextProps['links']): unknown | undefined {
-//   return links?.entries?.block?.find((entry: any) => entry.sys.id === id);
-// }
+function getEntry(id: string, links?: RichTextProps["links"]): EntryLink | undefined {
+  return links?.entries?.block?.find((entry) => entry.sys.id === id);
+}
 
 const defaultOptions = (links?: RichTextProps["links"]): Options => ({
   renderMark: {
@@ -194,13 +198,23 @@ const defaultOptions = (links?: RichTextProps["links"]): Options => ({
       </th>
     ),
     // Example for embedded entries - you'll need to customize this based on your content models
-    // [BLOCKS.EMBEDDED_ENTRY]: (node) => {
-    //   const entry = getEntry(node.data.target.sys.id, links);
-    //   if (entry && entry.__typename === 'YourContentTypeName') {
-    //     return <YourReactComponentForThisContentType {...entry} />;
-    //   }
-    //   return null;
-    // },
+    [BLOCKS.EMBEDDED_ENTRY]: (node) => {
+      const entry = getEntry(node.data.target.sys.id, links);
+
+      if (!entry) {
+        console.warn(`Embedded entry not found: ${node.data.target.sys.id}`);
+        return null;
+      }
+
+      // Render CTA entries
+      if (entry.__typename === "Cta") {
+        return <CtaButton url={entry.url || "#"} content={entry.content} />;
+      }
+
+      // Log unknown entry types for debugging
+      console.warn(`Unknown embedded entry type: ${entry.__typename}`);
+      return null;
+    },
   },
 });
 

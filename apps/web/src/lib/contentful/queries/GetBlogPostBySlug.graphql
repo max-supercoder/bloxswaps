@@ -30,6 +30,20 @@ query GetBlogPostBySlug($slug: String!, $preview: Boolean, $locale: String!) {
                 height
               }
             }
+            entries {
+              block {
+                __typename
+                sys {
+                  id
+                }
+                ... on Cta {
+                  url
+                  content {
+                    json
+                  }
+                }
+              }
+            }
           }
         }
         image {

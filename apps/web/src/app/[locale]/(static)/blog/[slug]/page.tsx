@@ -327,6 +327,24 @@ export default async function BlogPostPage({ params }: PageProps<"/[locale]/blog
                                 sys: b.sys,
                               })) || [],
                         },
+                        entries: {
+                          block:
+                            body.links?.entries?.block
+                              ?.filter(
+                                (e): e is NonNullable<typeof e> =>
+                                  !!e && !!e.sys && !!e.__typename,
+                              )
+                              .map((e) => ({
+                                __typename: e.__typename,
+                                sys: e.sys,
+                                ...(e.__typename === "Cta" && "url" in e && "content" in e
+                                  ? {
+                                      url: e.url ?? undefined,
+                                      content: e.content ?? undefined,
+                                    }
+                                  : {}),
+                              })) || [],
+                        },
                       }}
                       options={richTextOptions}
                     />
@@ -334,13 +352,13 @@ export default async function BlogPostPage({ params }: PageProps<"/[locale]/blog
                 </div>
 
                 {/* Sidebar with Table of Contents */}
-                <div className={`${isRTL(locale) ? "lg:order-1" : ""} lg:w-72 shrink-0`}>
-                  <div className="lg:sticky lg:top-24">
+                <aside className={`${isRTL(locale) ? "lg:order-1" : ""} lg:w-72 shrink-0`}>
+                  <div className="lg:sticky lg:top-24 lg:will-change-transform">
                     {headings.length > 0 && (
                       <TableOfContents headings={headings} locale={locale} translations={tToc} />
                     )}
                   </div>
-                </div>
+                </aside>
               </div>
             </div>
           </div>
