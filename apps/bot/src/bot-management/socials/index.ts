@@ -4,7 +4,7 @@
  * user blocking/unblocking, and recovery services
  */
 
-import { Bot } from "@bloxswaps/database";
+import type { Bot } from "@bloxswaps/database";
 import noblox from "noblox.js";
 import { botManager } from "../core/bot.manager.js";
 
@@ -70,7 +70,7 @@ async function cleanFriends(): Promise<void> {
       const success = await getServices().cookieManager.executeWithCookieRetry(
         owner.id,
         async (cookie) => {
-          const friends = await noblox.getFriends(Number(owner.id), undefined, {
+          const friends = await noblox.getFriends(Number(owner.id), "friends.roblox.com", {
             session: cookie.cookie,
           });
 
@@ -80,7 +80,9 @@ async function cleanFriends(): Promise<void> {
 
           for (const friend of friends.data) {
             try {
-              await noblox.removeFriend(friend.id, undefined, { session: cookie.cookie });
+              await noblox.removeFriend(friend.id, "friends.roblox.com", {
+                session: cookie.cookie,
+              });
             } catch (error) {
               await getServices().errorService.logError(
                 error,
@@ -117,16 +119,13 @@ async function clearBlocklist(botId: string): Promise<void> {
     throw new Error("No valid cookie found for bot");
   }
 
-  const currentUser = await noblox.setCookie(cookie.cookie);
-  if (!currentUser || !currentUser.id) {
-    throw new Error("Failed to authenticate with cookie");
-  }
-
   // Retry getBlockedUsers up to 3 times
   let blockedUserIds: number[] = [];
   for (let attempt = 1; attempt <= 3; attempt++) {
     try {
-      const result = await noblox.getBlockedUsers();
+      const result = await noblox.getBlockedUsers(undefined, "apis.roblox.com", {
+        session: cookie.cookie,
+      });
       blockedUserIds = result.blockedUserIds;
       console.log(`Found ${blockedUserIds.length} blocked users for bot ${botId}`);
       break;
@@ -156,7 +155,7 @@ async function clearBlocklist(botId: string): Promise<void> {
     const batchPromises = batch.map(async (userId) => {
       for (let attempt = 1; attempt <= 3; attempt++) {
         try {
-          await noblox.unblock(userId);
+          await noblox.unblock(userId, "apis.roblox.com", { session: cookie.cookie });
           return { userId, success: true };
         } catch (error) {
           if (attempt === 3) {
@@ -286,7 +285,9 @@ function startLobbyStatusPolling(): void {
  */
 async function sendFriendRequest(botId: string, targetUserId: string): Promise<boolean> {
   const result = await getServices().cookieManager.executeWithCookieRetry(botId, async (cookie) => {
-    await noblox.sendFriendRequest(Number(targetUserId), undefined, { session: cookie.cookie });
+    await noblox.sendFriendRequest(Number(targetUserId), "friends.roblox.com", {
+      session: cookie.cookie,
+    });
     return true;
   });
 
@@ -337,7 +338,7 @@ function initializeSocials(): void {
       cleanFriends();
       startLobbyStatusPolling();
       console.log("Starting blocklist clearing...");
-      const CLEAR_BLOCKLIST_INTERVAL = 1000 * 60 * 5;
+      const CLEAR_BLOCKLIST_INTERVAL = 1000 * 60 * 2;
       for (const ownerId of ownerIds) {
         try {
           console.log(`Clearing blocklist for bot ${ownerId}`);
