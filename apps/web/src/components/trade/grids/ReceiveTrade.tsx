@@ -11,7 +11,15 @@ import { motion } from "framer-motion";
 import { useTranslations } from "next-intl";
 import React, { useMemo } from "react";
 
-export default function ReceiveTrade({ items }: { items?: InventoryItem[] }) {
+export default function ReceiveTrade({
+  items,
+  siteItemsError,
+  onRetrySiteItems,
+}: {
+  items?: InventoryItem[];
+  siteItemsError?: Error | null;
+  onRetrySiteItems?: () => void;
+}) {
   const deviceType = useDeviceType();
   const isMobileOrTablet = deviceType === "mobile" || deviceType === "tablet";
   const t = useTranslations();
@@ -51,6 +59,8 @@ export default function ReceiveTrade({ items }: { items?: InventoryItem[] }) {
           data: filteredData,
           isRight: true,
           usedKey: `receive-trade-${deviceType}`,
+          error: siteItemsError,
+          onRetry: onRetrySiteItems,
         })}
       </div>
     </motion.div>

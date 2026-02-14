@@ -55,25 +55,15 @@ export default function Client() {
 
   const siteItemsQuery = useQuery({
     queryKey: ["trade-mm2", "site-items"],
-    queryFn: async () => {
-      try {
-        return await apiService.inventory.getItems();
-      } catch {
-        return [];
-      }
-    },
+    queryFn: () => apiService.inventory.getItems(),
+    retry: 3,
   });
 
   const userInventoryQuery = useQuery({
     queryKey: ["user-inventory"],
-    queryFn: async () => {
-      try {
-        return await apiService.inventory.get();
-      } catch {
-        return [];
-      }
-    },
+    queryFn: () => apiService.inventory.get(),
     enabled: isInitialized && isAuthenticated,
+    retry: 3,
   });
 
   const siteItems = useMemo(() => siteItemsQuery.data ?? EMPTY_ITEMS, [siteItemsQuery.data]);
@@ -169,6 +159,11 @@ export default function Client() {
 
   const receiveItems = useMemo(() => currentReceiveItems, [currentReceiveItems]);
 
+  const siteItemsError = siteItemsQuery.error ?? null;
+  const userInventoryError = userInventoryQuery.error ?? null;
+  const onRetrySiteItems = () => siteItemsQuery.refetch();
+  const onRetryUserInventory = () => userInventoryQuery.refetch();
+
   const shouldShowInitialLoader =
     (siteItemsQuery.isPending || siteItemsQuery.isFetching) && currentItems.length === 0;
 
@@ -250,6 +245,10 @@ export default function Client() {
             siteItems={currentItems}
             userItems={currentUserInventory}
             onStartInventorySync={startInventoryRequestPolling}
+            userInventoryError={userInventoryError}
+            onRetryUserInventory={onRetryUserInventory}
+            siteItemsError={siteItemsError}
+            onRetrySiteItems={onRetrySiteItems}
           />
           {!activeTrade && <MobileStartTradeButton openCartModal={onCartModalOpen} />}
           {isCartModalOpen && (
@@ -288,6 +287,10 @@ export default function Client() {
               siteItems={currentItems}
               userItems={currentUserInventory}
               onStartInventorySync={startInventoryRequestPolling}
+              userInventoryError={userInventoryError}
+              onRetryUserInventory={onRetryUserInventory}
+              siteItemsError={siteItemsError}
+              onRetrySiteItems={onRetrySiteItems}
             />
             <MidFilters
               key="trade-filters"
@@ -295,7 +298,12 @@ export default function Client() {
               onJoinTradeLobbyModalOpen={onJoinTradeLobbyModalOpen}
               onStartTrade={onStartTrade}
             />
-            <ReceiveTrade key="trade-receive" items={receiveItems} />
+            <ReceiveTrade
+              key="trade-receive"
+              items={receiveItems}
+              siteItemsError={siteItemsError}
+              onRetrySiteItems={onRetrySiteItems}
+            />
           </AnimatePresence>
         </motion.div>
       )}

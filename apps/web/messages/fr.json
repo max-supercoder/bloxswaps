@@ -168,7 +168,9 @@
         "ACTIVE_TRADE_IN_PROGRESS": "Échange Actif",
         "ACTIVE_TRADE_IN_PROGRESS_DESCRIPTION": "Terminez l'échange actuel avant d'en commencer un nouveau.",
         "NO_ITEMS_FOUND": "Aucun Article",
-        "TRY_ADJUSTING_FILTERS": "Ajustez vos filtres ou critères."
+        "TRY_ADJUSTING_FILTERS": "Ajustez vos filtres ou critères.",
+        "FAILED_TO_LOAD": "Échec du chargement des éléments",
+        "TRY_AGAIN": "Réessayer"
       },
       "FILTERS": {
         "FILTER_RECEIVE_ITEMS": "Filtrer Articles Reçus",

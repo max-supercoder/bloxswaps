@@ -161,10 +161,18 @@ const TradeView = React.memo(function TradeView({
   onStartInventorySync,
   siteItems,
   userItems,
+  userInventoryError,
+  onRetryUserInventory,
+  siteItemsError,
+  onRetrySiteItems,
 }: {
   onStartInventorySync: () => void;
   siteItems?: InventoryItem[];
   userItems?: InventoryItem[];
+  userInventoryError?: Error | null;
+  onRetryUserInventory?: () => void;
+  siteItemsError?: Error | null;
+  onRetrySiteItems?: () => void;
 }) {
   // Select the raw source inventories and filters
   const storeSiteInventory = useProductsStore((state) => state.allSendItems);
@@ -188,12 +196,19 @@ const TradeView = React.memo(function TradeView({
     [onStartInventorySync],
   );
 
+  const activeError =
+    sendTradeActiveTab === InventoryViewMode.USER ? userInventoryError : siteItemsError;
+  const activeRetry =
+    sendTradeActiveTab === InventoryViewMode.USER ? onRetryUserInventory : onRetrySiteItems;
+
   return (
     <div className="flex-1 pt-2">
       {React.createElement(TradeGrid, {
         customFirstItem,
         data: filteredData,
         usedKey: "send-trade-desktop",
+        error: activeError,
+        onRetry: activeRetry,
       })}
     </div>
   );
@@ -203,10 +218,18 @@ const SendTrade = function SendTrade({
   onStartInventorySync,
   siteItems,
   userItems,
+  userInventoryError,
+  onRetryUserInventory,
+  siteItemsError,
+  onRetrySiteItems,
 }: {
   onStartInventorySync: () => void;
   siteItems?: InventoryItem[];
   userItems?: InventoryItem[];
+  userInventoryError?: Error | null;
+  onRetryUserInventory?: () => void;
+  siteItemsError?: Error | null;
+  onRetrySiteItems?: () => void;
 }) {
   const deviceType = useDeviceType();
   const isMobileOrTablet = deviceType === "mobile" || deviceType === "tablet";
@@ -240,6 +263,10 @@ const SendTrade = function SendTrade({
           siteItems={siteItems}
           userItems={userItems}
           onStartInventorySync={onStartInventorySync}
+          userInventoryError={userInventoryError}
+          onRetryUserInventory={onRetryUserInventory}
+          siteItemsError={siteItemsError}
+          onRetrySiteItems={onRetrySiteItems}
         />
       ) : (
         <LogInView />
