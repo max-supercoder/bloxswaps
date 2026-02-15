@@ -307,6 +307,11 @@ export class BotManager {
       return false;
     }
 
+    if (!bot.enabled) {
+      console.log(`Bot ${bot.name} is disabled, skipping initialization`);
+      return false;
+    }
+
     // Log attempt
     const attempts = this.reconnectAttempts.get(botId) || 0;
     console.log(`Reconnecting bot ${bot.name} (attempt ${attempts}/${this.maxReconnectAttempts})`);
@@ -319,25 +324,25 @@ export class BotManager {
     }
 
     // Extract validated data
-    const { adbPort, placeId, linkCode } = validationResult.data;
+    const { ip, adbPort, placeId, linkCode } = validationResult.data;
 
     try {
       // Connect to device
-      const connected = await this.adbService.connectToDevice(adbPort);
+      const connected = await this.adbService.connectToDevice(ip, adbPort);
       if (!connected) {
         console.error(`Failed to connect to device for bot ${bot.name}`);
         return false;
       }
 
       // Launch Roblox
-      const launched = await this.adbService.launchRoblox(adbPort, placeId, linkCode);
+      const launched = await this.adbService.launchRoblox(ip, adbPort, placeId, linkCode);
       if (!launched) {
         console.error(`Failed to launch Roblox for bot ${bot.name}`);
         return false;
       }
 
       // Push Lua script
-      const luaPushed = await this.adbService.pushLuaScript(adbPort);
+      const luaPushed = await this.adbService.pushLuaScript(ip, adbPort);
       if (!luaPushed) {
         console.error(`Failed to push Lua script for bot ${bot.name}`);
         return false;

@@ -3,6 +3,7 @@ import {
   botManager,
   handleSuccessfulConnection,
 } from "../../../../bot-management/core/bot.manager.js";
+import { initializeBotSocials } from "../../../../bot-management/socials/index.js";
 import { botConfig } from "../../../../config/index.js";
 import { LOBBY_CLEANING_INTERVAL } from "../../../../constants/bot.constants.js";
 import { robloxBlockQueueService } from "../../../../services/roblox-block-queue.service.js";
@@ -104,6 +105,9 @@ export class OnConnectHandler extends BaseEventHandler<OnConnectMessage> {
       wsManager.addBot(botId, ws);
       // Handle successful connection
       handleSuccessfulConnection(botId, ws);
+
+      // Initialize socials for this bot (friend listeners, blocklist clearing, etc.)
+      initializeBotSocials(botId);
 
       // Create bot state in game session manager
       this.gameSessionManager.createBotState(botId);
