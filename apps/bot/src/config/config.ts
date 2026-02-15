@@ -21,7 +21,10 @@ export const config = {
   },
   // Server configuration
   server: {
+    rootServerIP: process.env.ROOT_SERVER || "http://localhost:3000",
     port: parseInt(process.env.PORT || "3000"),
+    publicHost: process.env.PUBLIC_HOST || "127.0.0.1",
+    botWsUrl: process.env.BOT_WS_URL,
   },
   socket: {
     siteAuthKey: process.env.SITE_AUTH_KEY,

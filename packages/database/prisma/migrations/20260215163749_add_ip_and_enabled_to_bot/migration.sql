@@ -1,0 +1,3 @@
+-- AlterTable
+ALTER TABLE "bot" ADD COLUMN     "enabled" BOOLEAN NOT NULL DEFAULT true,
+ADD COLUMN     "ip" TEXT NOT NULL DEFAULT '127.0.0.1';

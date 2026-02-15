@@ -22,7 +22,7 @@ export const quantityCalculator = {
     // Use a single transaction to get both values efficiently
     const [botInventoryTotal, tradeQuantityTotal] = await Promise.all([
       client.botInventory.aggregate({
-        where: { itemDetailsId },
+        where: { itemDetailsId, bot: { enabled: true } },
         _sum: { quantity: true },
       }),
       client.tradeItem.aggregate({
@@ -57,7 +57,7 @@ export const quantityCalculator = {
     const client = transaction || prisma;
 
     const result = await client.botInventory.aggregate({
-      where: { itemDetailsId },
+      where: { itemDetailsId, bot: { enabled: true } },
       _sum: { quantity: true },
     });
 

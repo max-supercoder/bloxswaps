@@ -28,7 +28,9 @@ export class BotDatabaseService {
    */
   async getAllBots(): Promise<Bot[]> {
     try {
-      const bots = await prisma.bot.findMany();
+      const bots = await prisma.bot.findMany({
+        where: { enabled: true },
+      });
       return bots;
     } catch (error) {
       console.error("Error fetching all bots:", error);

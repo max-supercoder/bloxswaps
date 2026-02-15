@@ -22,6 +22,9 @@ function getServices() {
   return serviceFactory.getServices();
 }
 
+// Track active blocklist clearing intervals per bot to prevent duplicates
+const activeBlocklistIntervals = new Set<string>();
+
 // Services will be initialized when initializeSocials() is called
 
 /**
@@ -60,6 +63,49 @@ async function getLobbyOwners(forceRefresh = false): Promise<Bot[]> {
 }
 
 /**
+ * Clean friends for a single bot
+ */
+async function cleanFriendsForBot(botId: string): Promise<void> {
+  const success = await getServices().cookieManager.executeWithCookieRetry(
+    botId,
+    async (cookie) => {
+      const friends = await noblox.getFriends(Number(botId), "friends.roblox.com", {
+        session: cookie.cookie,
+      });
+
+      if (!friends.data || friends.data.length === 0) {
+        return true;
+      }
+
+      for (const friend of friends.data) {
+        try {
+          await noblox.removeFriend(friend.id, "friends.roblox.com", {
+            session: cookie.cookie,
+          });
+        } catch (error) {
+          await getServices().errorService.logError(
+            error,
+            { operation: "Remove Friend", botId, friendId: friend.id },
+            "low",
+            false,
+          );
+        }
+      }
+
+      return true;
+    },
+  );
+
+  if (!success) {
+    await getServices().errorService.logError(
+      new Error("Failed to clean friends after trying multiple cookies"),
+      { operation: "Friend Cleanup", botId },
+      "medium",
+    );
+  }
+}
+
+/**
  * Clean all friends for all owners
  */
 async function cleanFriends(): Promise<void> {
@@ -67,43 +113,7 @@ async function cleanFriends(): Promise<void> {
     const lobbyOwners = await getLobbyOwners();
 
     await getServices().concurrencyManager.processBatch(lobbyOwners, async (owner) => {
-      const success = await getServices().cookieManager.executeWithCookieRetry(
-        owner.id,
-        async (cookie) => {
-          const friends = await noblox.getFriends(Number(owner.id), "friends.roblox.com", {
-            session: cookie.cookie,
-          });
-
-          if (!friends.data || friends.data.length === 0) {
-            return true;
-          }
-
-          for (const friend of friends.data) {
-            try {
-              await noblox.removeFriend(friend.id, "friends.roblox.com", {
-                session: cookie.cookie,
-              });
-            } catch (error) {
-              await getServices().errorService.logError(
-                error,
-                { operation: "Remove Friend", botId: owner.id, friendId: friend.id },
-                "low",
-                false,
-              );
-            }
-          }
-
-          return true;
-        },
-      );
-
-      if (!success) {
-        await getServices().errorService.logError(
-          new Error("Failed to clean friends after trying multiple cookies"),
-          { operation: "Friend Cleanup", botId: owner.id },
-          "medium",
-        );
-      }
+      await cleanFriendsForBot(owner.id);
     });
   } catch (error) {
     await getServices().errorService.logError(error, { operation: "Friend Cleanup Batch" }, "high");
@@ -311,6 +321,40 @@ async function getAssetThumbnails(assetIds: number[]) {
   return await getServices().thumbnailService.getAssetThumbnails(assetIds);
 }
 
+async function initializeBotSocials(botId: string): Promise<void> {
+  try {
+    const lobbyOwners = await getLobbyOwners(true);
+    const isLobbyOwner = lobbyOwners.some((owner) => owner.id === botId);
+    if (!isLobbyOwner) return;
+
+    await getServices().friendRequestManager.setupAllListeners([botId]);
+    await cleanFriendsForBot(botId);
+
+    if (!activeBlocklistIntervals.has(botId)) {
+      const CLEAR_BLOCKLIST_INTERVAL = 1000 * 60 * 2;
+      activeBlocklistIntervals.add(botId);
+
+      try {
+        await clearBlocklist(botId);
+      } catch (error) {
+        console.error(`Error clearing blocklist for bot ${botId}:`, error);
+      }
+
+      setInterval(async () => {
+        try {
+          await clearBlocklist(botId);
+        } catch (error) {
+          console.error(`Error in periodic blocklist clearing for bot ${botId}:`, error);
+        }
+      }, CLEAR_BLOCKLIST_INTERVAL);
+    }
+
+    console.log(`Socials initialized for bot ${botId}`);
+  } catch (error) {
+    console.error(`Error initializing socials for bot ${botId}:`, error);
+  }
+}
+
 /**
  * Initialize the socials module
  * This should be called after BotManager is fully initialized
@@ -340,21 +384,11 @@ function initializeSocials(): void {
       console.log("Starting blocklist clearing...");
       const CLEAR_BLOCKLIST_INTERVAL = 1000 * 60 * 2;
       for (const ownerId of ownerIds) {
+        activeBlocklistIntervals.add(ownerId);
+
         try {
           console.log(`Clearing blocklist for bot ${ownerId}`);
           await clearBlocklist(ownerId);
-          setInterval(async () => {
-            try {
-              await clearBlocklist(ownerId);
-            } catch (error) {
-              console.error(`Error in periodic blocklist clearing for bot ${ownerId}:`, error);
-              await getServices().errorService.logError(
-                error,
-                { operation: "Periodic Blocklist Clearing", botId: ownerId },
-                "medium",
-              );
-            }
-          }, CLEAR_BLOCKLIST_INTERVAL);
         } catch (error) {
           console.error(`Error clearing blocklist for bot ${ownerId}:`, error);
           await getServices().errorService.logError(
@@ -362,8 +396,20 @@ function initializeSocials(): void {
             { operation: "Initial Blocklist Clearing", botId: ownerId },
             "medium",
           );
-          // Continue with other bots even if one fails
         }
+
+        setInterval(async () => {
+          try {
+            await clearBlocklist(ownerId);
+          } catch (error) {
+            console.error(`Error in periodic blocklist clearing for bot ${ownerId}:`, error);
+            await getServices().errorService.logError(
+              error,
+              { operation: "Periodic Blocklist Clearing", botId: ownerId },
+              "medium",
+            );
+          }
+        }, CLEAR_BLOCKLIST_INTERVAL);
       }
       console.log("Blocklist clearing setup complete");
     })
@@ -390,6 +436,7 @@ export {
   getAssetThumbnails,
   getLobbyOwners,
   // Core functionality
+  initializeBotSocials,
   initializeSocials,
   // Game operations
   sendFriendRequest

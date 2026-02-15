@@ -42,23 +42,23 @@ export class AdbService {
    * Connect to a device using ADB, or verify connection if already connected. Returns true if connection is successful.
    * @param adbPort The adb port to connect to
    */
-  async connectToDevice(adbPort: number): Promise<boolean> {
+  async connectToDevice(ip: string, adbPort: number): Promise<boolean> {
     try {
       // Check if already connected
       const devices = await this.executeAdbCommand("devices");
 
-      if (devices.includes(`127.0.0.1:${adbPort}`)) {
+      if (devices.includes(`${ip}:${adbPort}`)) {
         return true;
       }
 
       // Not connected, try to connect
-      await this.executeAdbCommand(`connect 127.0.0.1:${adbPort}`);
+      await this.executeAdbCommand(`connect ${ip}:${adbPort}`);
 
       // Verify connection was successful
       const result = await this.executeAdbCommand("devices");
-      return result.includes(`127.0.0.1:${adbPort}`);
+      return result.includes(`${ip}:${adbPort}`);
     } catch (error) {
-      console.error(`Failed to connect to device on adbPort ${adbPort}:`, error);
+      console.error(`Failed to connect to device on ${ip}:${adbPort}:`, error);
       return false;
     }
   }
@@ -70,20 +70,20 @@ export class AdbService {
    * @param linkCode The link code for joining the game
    * @returns True if the launch was successful
    */
-  async launchRoblox(adbPort: number, placeId: string, linkCode: string): Promise<boolean> {
+  async launchRoblox(ip: string, adbPort: number, placeId: string, linkCode: string): Promise<boolean> {
     try {
-      await this.executeAdbCommand(`-s 127.0.0.1:${adbPort} shell am force-stop com.roblox.client`);
+      await this.executeAdbCommand(`-s ${ip}:${adbPort} shell am force-stop com.roblox.client`);
 
       await new Promise((resolve) => setTimeout(resolve, 3000));
 
       const fullLink = `"roblox://experiences/start?placeId=${placeId}\\&linkCode=${linkCode}"`;
       await this.executeAdbCommand(
-        `-s 127.0.0.1:${adbPort} shell am start -a android.intent.action.VIEW -d ${fullLink}`,
+        `-s ${ip}:${adbPort} shell am start -a android.intent.action.VIEW -d ${fullLink}`,
       );
 
       return true;
     } catch (error) {
-      console.error(`Failed to launch Roblox on adbPort ${adbPort}:`, error);
+      console.error(`Failed to launch Roblox on ${ip}:${adbPort}:`, error);
       return false;
     }
   }
@@ -93,7 +93,7 @@ export class AdbService {
    * @param adbPort The adb port of the device
    * @returns True if the file was pushed successfully
    */
-  async pushLuaScript(adbPort: number): Promise<boolean> {
+  async pushLuaScript(ip: string, adbPort: number): Promise<boolean> {
     try {
       // Inject config before pushing
       const configScript = getBotConfig();
@@ -111,25 +111,25 @@ export class AdbService {
       const mainScript = join(this.luaBasePath, "games/MM2/index.luau");
 
       await this.executeAdbCommand(
-        `-s 127.0.0.1:${adbPort} push "${configFile}" /storage/emulated/0/Delta/Autoexecute/`,
+        `-s ${ip}:${adbPort} push "${configFile}" /storage/emulated/0/Delta/Autoexecute/`,
       );
       await this.executeAdbCommand(
-        `-s 127.0.0.1:${adbPort} push "${websocketModule}" /storage/emulated/0/Delta/Autoexecute/`,
+        `-s ${ip}:${adbPort} push "${websocketModule}" /storage/emulated/0/Delta/Autoexecute/`,
       );
       await this.executeAdbCommand(
-        `-s 127.0.0.1:${adbPort} push "${tradeHandlerModule}" /storage/emulated/0/Delta/Autoexecute/`,
+        `-s ${ip}:${adbPort} push "${tradeHandlerModule}" /storage/emulated/0/Delta/Autoexecute/`,
       );
       await this.executeAdbCommand(
-        `-s 127.0.0.1:${adbPort} push "${messagingModule}" /storage/emulated/0/Delta/Autoexecute/`,
+        `-s ${ip}:${adbPort} push "${messagingModule}" /storage/emulated/0/Delta/Autoexecute/`,
       );
       await this.executeAdbCommand(
-        `-s 127.0.0.1:${adbPort} push "${playerEventsModule}" /storage/emulated/0/Delta/Autoexecute/`,
+        `-s ${ip}:${adbPort} push "${playerEventsModule}" /storage/emulated/0/Delta/Autoexecute/`,
       );
       await this.executeAdbCommand(
-        `-s 127.0.0.1:${adbPort} push "${botActionsModule}" /storage/emulated/0/Delta/Autoexecute/`,
+        `-s ${ip}:${adbPort} push "${botActionsModule}" /storage/emulated/0/Delta/Autoexecute/`,
       );
       await this.executeAdbCommand(
-        `-s 127.0.0.1:${adbPort} push "${mainScript}" /storage/emulated/0/Delta/Autoexecute/`,
+        `-s ${ip}:${adbPort} push "${mainScript}" /storage/emulated/0/Delta/Autoexecute/`,
       );
       return true;
     } catch (error) {

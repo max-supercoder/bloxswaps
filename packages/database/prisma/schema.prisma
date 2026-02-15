@@ -261,8 +261,10 @@ model Bot {
   placeId     String?        @map("place_id")
   linkCode    String?        @map("link_code")
   adbPort     Int?           @map("adb_port")
+  ip          String         @default("127.0.0.1")
   cookie      BotCookie[]
   lobbyOwner  Boolean        @default(false) @map("lobby_owner")
+  enabled     Boolean        @default(true)
   botTrades   BotTrade[]
 
   @@map("bot")
