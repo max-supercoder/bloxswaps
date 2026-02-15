@@ -23,6 +23,7 @@ export class BotService {
   > {
     const [bots, inProgress] = await Promise.all([
       this.prisma.bot.findMany({
+        where: { enabled: true },
         select: {
           id: true,
           name: true,
