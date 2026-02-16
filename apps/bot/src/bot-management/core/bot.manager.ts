@@ -189,6 +189,16 @@ export class BotManager {
   }
 
   /**
+   * Clear all reconnection state for a bot, allowing a fresh restart
+   */
+  public clearReconnectState(botId: string): void {
+    this.reconnecting.delete(botId);
+    this.reconnectAttempts.delete(botId);
+    this.lastReconnectTime.delete(botId);
+    console.log(`[BOT_MANAGER] Cleared reconnect state for bot ${botId}`);
+  }
+
+  /**
    * Try to reconnect a bot
    * @param botId - The ID of the bot to reconnect
    * @returns True if the bot was successfully reconnected, false otherwise
@@ -309,6 +319,7 @@ export class BotManager {
 
     if (!bot.enabled) {
       console.log(`Bot ${bot.name} is disabled, skipping initialization`);
+      this.clearReconnectState(botId);
       return false;
     }
 
