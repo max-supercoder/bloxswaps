@@ -2,6 +2,7 @@ import { Server as HTTPServer } from "http";
 import { Server as SocketIOServer } from "socket.io";
 import { socketConfig } from "../../config/index.js";
 // wsManager will be imported dynamically to avoid circular dependencies
+import { botHandlers } from "./handlers/bot.js";
 import { inventoryHandlers } from "./handlers/inventory.js";
 
 /**
@@ -34,8 +35,9 @@ export class SocketIOManager {
     this.io.on("connection", (socket) => {
       console.log(`[SOCKETIO] Admin client connected: ${socket.id}`);
 
-      // Register inventory handlers
+      // Register handlers
       this.registerInventoryHandlers(socket);
+      this.registerBotHandlers(socket);
 
       // Handle disconnection
       socket.on("disconnect", (reason) => {
@@ -68,6 +70,15 @@ export class SocketIOManager {
     socket.on("toggleAutomatedSync", inventoryHandlers.toggleAutomatedSync);
 
     console.log(`[SOCKETIO] Registered inventory handlers for ${socket.id}`);
+  }
+
+  /**
+   * Register bot management event handlers
+   */
+  private registerBotHandlers(socket: any): void {
+    socket.on("restartBot", botHandlers.restartBot);
+
+    console.log(`[SOCKETIO] Registered bot handlers for ${socket.id}`);
   }
 
   /**
