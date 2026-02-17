@@ -40,3 +40,9 @@ variable "db_username" {
   type        = string
   default     = "postgres"
 }
+
+variable "grafana_sg_id" {
+  description = "Managed Grafana Security Group ID"
+  type        = string
+  default     = "sg-0e84a48362125815b"
+}
