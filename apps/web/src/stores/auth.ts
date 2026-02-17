@@ -1,3 +1,4 @@
+import { isAxiosError } from 'axios';
 import { create } from 'zustand';
 import { createJSONStorage, persist, type StateStorage } from 'zustand/middleware';
 import type { AuthUser } from '../@types/auth';
@@ -267,11 +268,15 @@ export const useAuthStore = create<AuthState & AuthActions>()(
             isInitialized: true,
           });
         } catch (e) {
+          if (isAxiosError(e) && e.response?.status === 403) {
+            useInventoryStore.getState().resetUserState();
+            await deleteAuthCookie();
+            get().clearUser();
+          }
           set({
             isInitialized: true,
             isLoading: false,
           });
-          console.error(e);
         }
       },
     }),
