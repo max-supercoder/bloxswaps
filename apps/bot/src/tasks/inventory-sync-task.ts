@@ -27,6 +27,7 @@ export class InventorySyncTask extends BaseTask<InventorySyncContext, boolean> {
 
   protected async executeTask(): Promise<TaskResult<boolean>> {
     const { botId, retryCount } = this.context;
+    let botName: string | undefined;
 
     try {
       console.log(
@@ -42,6 +43,7 @@ export class InventorySyncTask extends BaseTask<InventorySyncContext, boolean> {
       if (!bot) {
         throw new Error(`Bot ${botId} not found in database`);
       }
+      botName = bot.name;
 
       // Request inventory from bot with timeout
       const inventoryResponse = await this.requestBotInventory(botId);
@@ -75,6 +77,7 @@ export class InventorySyncTask extends BaseTask<InventorySyncContext, boolean> {
       void sendDiscordNotification(
         `**[INVENTORY_SYNC] Sync failed**\n` +
           `botId: ${botId}\n` +
+          `botName: ${botName || "unknown"}\n` +
           `attempt: ${retryCount + 1}/${BOT_INVENTORY_SYNC_MAX_RETRIES}\n` +
           `error: ${errorMessage}`,
         INVENTORY_DIAGNOSTICS_WEBHOOK,

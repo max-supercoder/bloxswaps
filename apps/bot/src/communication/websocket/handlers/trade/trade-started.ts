@@ -51,8 +51,12 @@ export class TradeStartedHandler extends BaseEventHandler<TradeStartedMessage> {
   }
 
   private sendInventoryDiagnosticsLog(title: string, details: Record<string, unknown>): void {
-    const payload = JSON.stringify(details);
-    const truncatedPayload = payload.length > 1200 ? `${payload.slice(0, 1200)}...` : payload;
+    const payload = JSON.stringify(details, null, 2);
+    const maxPayloadLength = 3000;
+    const truncatedPayload =
+      payload.length > maxPayloadLength
+        ? `${payload.slice(0, maxPayloadLength)}\n...`
+        : payload;
 
     void sendDiscordNotification(
       `**${this.inventoryLogPrefix} ${title}**\n\`\`\`json\n${truncatedPayload}\n\`\`\``,
@@ -71,6 +75,7 @@ export class TradeStartedHandler extends BaseEventHandler<TradeStartedMessage> {
       if (!inventoryResponse.success || !inventoryResponse.data?.items) {
         this.log("info", `Live bot inventory request failed during trade start`, {
           botId: bot.id,
+          botName: bot.name,
           tradeId,
           username,
           success: inventoryResponse.success,
@@ -78,6 +83,7 @@ export class TradeStartedHandler extends BaseEventHandler<TradeStartedMessage> {
         });
         this.sendInventoryDiagnosticsLog("Live inventory request failed", {
           botId: bot.id,
+          botName: bot.name,
           tradeId,
           username,
           success: inventoryResponse.success,
@@ -91,12 +97,14 @@ export class TradeStartedHandler extends BaseEventHandler<TradeStartedMessage> {
       const errorMessage = error instanceof Error ? error.message : "Unknown error";
       this.log("error", `Error requesting live bot inventory during trade start`, {
         botId: bot.id,
+        botName: bot.name,
         tradeId,
         username,
         error,
       });
       this.sendInventoryDiagnosticsLog("Live inventory request threw", {
         botId: bot.id,
+        botName: bot.name,
         tradeId,
         username,
         error: errorMessage,
@@ -149,10 +157,18 @@ export class TradeStartedHandler extends BaseEventHandler<TradeStartedMessage> {
       );
 
       if (isFraud) {
-        this.log("info", `Fraud detected`, { botId, userId, username, reason, newBalance });
+        this.log("info", `Fraud detected`, {
+          botId,
+          botName: bot.name,
+          userId,
+          username,
+          reason,
+          newBalance,
+        });
         void sendDiscordNotification(
           `**Fraud Detected (Trade Started)**\n` +
             `botId: ${botId}\n` +
+            `botName: ${bot.name}\n` +
             `tradeId: ${userTrade.id}\n` +
             `userId: ${userId}\n` +
             `username: ${username}\n` +
@@ -320,6 +336,7 @@ export class TradeStartedHandler extends BaseEventHandler<TradeStartedMessage> {
 
           this.log("info", `Bot inventory mismatch before cancellation`, {
             botId,
+            botName: bot.name,
             tradeId: userTrade.id,
             username,
             expectedBotItems: tradeState.expectedBotItems,
@@ -329,6 +346,7 @@ export class TradeStartedHandler extends BaseEventHandler<TradeStartedMessage> {
           });
           this.sendInventoryDiagnosticsLog("Bot inventory mismatch before cancellation", {
             botId,
+            botName: bot.name,
             tradeId: userTrade.id,
             username,
             expectedBotItems: tradeState.expectedBotItems,
@@ -432,6 +450,7 @@ export class TradeStartedHandler extends BaseEventHandler<TradeStartedMessage> {
 
     this.log("info", `Bot missing required items for trade`, {
       botId: bot.id,
+      botName: bot.name,
       tradeId: userTrade.id,
       missingItems: missingItems.length,
       missingItemsText,
@@ -464,10 +483,12 @@ export class TradeStartedHandler extends BaseEventHandler<TradeStartedMessage> {
   ): Promise<void> {
     this.log("info", `Bot inventory unavailable for trade start validation`, {
       botId: bot.id,
+      botName: bot.name,
       tradeId: userTrade.id,
     });
     this.sendInventoryDiagnosticsLog("Bot inventory unavailable for trade start validation", {
       botId: bot.id,
+      botName: bot.name,
       tradeId: userTrade.id,
       robloxUsername: userTrade.user.robloxUsername,
     });
