@@ -28,7 +28,11 @@ import {
 } from 'src/common/types/trade.types';
 import {
   INVENTORY_VERIFY_THRESHOLD,
+  TRADE_CANCELLATION_MAX_SECONDS,
   TRADE_CANCELLATION_COOLDOWN,
+  TRADE_CANCELLATION_STEP_SECONDS,
+  TRADE_CANCELLATION_WINDOW_SECONDS,
+  TRADE_USER_CANCEL_REASON,
   TRADE_VALIDITY_TIMEOUT,
 } from 'src/constants/trade.constants';
 import { BotService } from '../bot/bot.service';
@@ -436,19 +440,36 @@ export class TradeService {
   }
 
   /**
-   * Checks whether the user cancelled the last trade within a 30 second window
+   * Computes remaining cancellation cooldown based on user cancellation frequency
+   * over a rolling time window.
    */
   private async getCancellationCooldownRemainingSeconds(userId: User['id']) {
-    const lastCancelled = await this.prisma.trade.findFirst({
-      where: { userId, status: TradeStatus.CANCELLED },
+    const now = new Date();
+    const recentUserCancellations = await this.prisma.trade.findMany({
+      where: {
+        userId,
+        reason: TRADE_USER_CANCEL_REASON,
+        status: {
+          in: [TradeStatus.CANCELLED, TradeStatus.PARTIALLY_COMPLETED],
+        },
+        updatedAt: {
+          not: null,
+          gte: subSeconds(now, TRADE_CANCELLATION_WINDOW_SECONDS),
+        },
+      },
       orderBy: { updatedAt: 'desc' },
       select: { updatedAt: true },
     });
 
-    if (!lastCancelled?.updatedAt) return 0;
+    if (!recentUserCancellations.length || !recentUserCancellations[0].updatedAt) return 0;
 
-    const elapsed = differenceInSeconds(new Date(), lastCancelled.updatedAt);
-    return Math.max(0, TRADE_CANCELLATION_COOLDOWN - elapsed);
+    const cooldownSeconds = Math.min(
+      TRADE_CANCELLATION_MAX_SECONDS,
+      TRADE_CANCELLATION_COOLDOWN +
+        Math.max(0, recentUserCancellations.length - 1) * TRADE_CANCELLATION_STEP_SECONDS
+    );
+    const elapsed = differenceInSeconds(now, recentUserCancellations[0].updatedAt);
+    return Math.max(0, cooldownSeconds - elapsed);
   }
 
   async createTrade(args: CreateTradeDto, userId: User['id'], userRoles: User['roles'] = []) {
@@ -493,6 +514,8 @@ export class TradeService {
       throw new BadRequestException(
         'There is already a trade in progress. Cancel it to create a new trade'
       );
+
+    if (userRoles.includes(Role.ADMIN)) return;
 
     const cooldownRemaining = await this.getCancellationCooldownRemainingSeconds(userId);
     if (cooldownRemaining > 0) {
@@ -592,12 +615,12 @@ export class TradeService {
       data: {
         status,
         updatedAt: new Date(),
-        reason: 'Trade cancelled by user',
+        reason: TRADE_USER_CANCEL_REASON,
       },
     });
 
     // Return items back to the available pool
-    this.freeItemAvailibility(
+    await this.freeItemAvailibility(
       trades.flatMap((trade) =>
         trade.botTrades
           // Return items back to the available pool if the bot trade is not completed
@@ -631,7 +654,7 @@ export class TradeService {
       trade.botTrades.some((bt) => bt.status === BotTradeStatus.COMPLETED)
     );
 
-    this.cancelTrades(
+    await this.cancelTrades(
       ongoingTrades,
       hasCompletedBotTrades ? TradeStatus.PARTIALLY_COMPLETED : TradeStatus.CANCELLED
     );

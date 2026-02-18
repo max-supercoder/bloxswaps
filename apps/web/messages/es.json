@@ -164,6 +164,10 @@
           }
         }
       },
+      "COOLDOWN_BANNER": {
+        "TITLE": "Tiempo de espera activo",
+        "DESCRIPTION": "Puede iniciar una nueva operación en {seconds} segundos."
+      },
       "TRADE_GRID": {
         "ACTIVE_TRADE_IN_PROGRESS": "Intercambio Activo en Progreso",
         "ACTIVE_TRADE_IN_PROGRESS_DESCRIPTION": "Por favor, termina tu intercambio actual antes de comenzar uno nuevo.",

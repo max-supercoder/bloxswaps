@@ -1,4 +1,5 @@
-import { Button, Divider, ScrollShadow } from "@heroui/react";
+import { Button, Divider, ScrollShadow, cn } from "@heroui/react";
+import CooldownCircle from "@web/src/components/trade/CooldownCircle";
 import RarityFilter from "@web/src/components/trade/filters/CheckboxFilters/RarityFilter";
 import PriceSelector from "@web/src/components/trade/filters/PriceSelector";
 import Logo from "@web/src/components/ui/icons/Logo";
@@ -15,14 +16,23 @@ import ResetFiltersButton from "./ResetFiltersButton";
 
 interface IMidFilters {
   startTradeLoading: boolean;
+  cancelCooldownRemainingSeconds: number | null;
+  cancelCooldownInitialSeconds: number | null;
   onStartTrade: () => void;
   onJoinTradeLobbyModalOpen: () => void;
 }
 
-function MidFilters({ onStartTrade, startTradeLoading, onJoinTradeLobbyModalOpen }: IMidFilters) {
+function MidFilters({
+  onStartTrade,
+  startTradeLoading,
+  cancelCooldownRemainingSeconds,
+  cancelCooldownInitialSeconds,
+  onJoinTradeLobbyModalOpen,
+}: IMidFilters) {
   const t = useTranslations();
   const { selectedReceiveItems, selectedSendItems } = useCartStore();
   const { activeTrade } = useTradeStore();
+  const isCooldownActive = cancelCooldownRemainingSeconds != null;
 
   const shouldShowTradeCalculations = useMemo(() => {
     return (
@@ -59,14 +69,30 @@ function MidFilters({ onStartTrade, startTradeLoading, onJoinTradeLobbyModalOpen
           {!activeTrade && (
             <Button
               aria-label="start trade"
-              className="w-full bg-btn-grad rounded-md justify-center items-center flex border-roblox border-1 shadow-lg hover:shadow-[#D31027] transition-all"
+              className={cn(
+                "w-full bg-btn-grad rounded-md justify-center items-center flex border-roblox border-1 shadow-lg hover:shadow-[#D31027] transition-all",
+                isCooldownActive && "opacity-60 saturate-75 cursor-not-allowed",
+              )}
+              isDisabled={isCooldownActive}
               isLoading={startTradeLoading}
               onPress={onStartTrade}
             >
               <AnimatePresence mode="wait">
                 {!startTradeLoading && (
                   <>
-                    <Logo />
+                    {isCooldownActive ? (
+                      <CooldownCircle
+                        className="mr-1"
+                        seconds={cancelCooldownRemainingSeconds ?? 0}
+                        size={30}
+                        strokeWidth={3}
+                        totalSeconds={
+                          cancelCooldownInitialSeconds ?? cancelCooldownRemainingSeconds ?? 1
+                        }
+                      />
+                    ) : (
+                      <Logo />
+                    )}
                     <div className="text-white text-[13px] leading-4 font-semibold ">
                       {t("COMMON.START_TRADE")}
                     </div>

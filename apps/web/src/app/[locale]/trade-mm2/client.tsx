@@ -1,5 +1,5 @@
 "use client";
-import { BotTradeStatus } from "@bloxswaps/database";
+import { BotTradeStatus, Role } from "@bloxswaps/database";
 import { addToast, useDisclosure } from "@heroui/react";
 import { useQuery } from "@tanstack/react-query";
 import type { InventoryItem } from "@web/src/@types/api.responses";
@@ -12,6 +12,7 @@ import JoinTradeLobbyModal from "@web/src/components/trade/modals/JoinTradeLobby
 import CreatorProgressPopover from "@web/src/components/trade/referral/CreatorProgressPopover";
 import { useActiveInventoryRequestQuery } from "@web/src/hooks/inventory/useActiveInventoryRequestQuery";
 import { useInventoryRequestPolling } from "@web/src/hooks/inventory/useInventoryRequestPolling";
+import { getCancellationCooldownRemainingFromHistory } from "@web/src/hooks/trade/cancellationCooldown";
 import { useActiveTradeQuery } from "@web/src/hooks/trade/useActiveTradeQuery";
 import { useCreateTrade } from "@web/src/hooks/trade/useTrade";
 import { useTradePolling } from "@web/src/hooks/trade/useTradePolling";
@@ -24,12 +25,13 @@ import { useProductFiltersStore } from "@web/src/stores/productFilters";
 import { useProductsStore } from "@web/src/stores/products";
 import { useReferralStore } from "@web/src/stores/referral";
 import { useTradeStore } from "@web/src/stores/trade";
+import { trades } from "@web/src/lib/api/trades";
 import { isAxiosError } from "axios";
 import { AnimatePresence, motion } from "framer-motion";
 import { useTranslations } from "next-intl";
 import dynamic from "next/dynamic";
 import { useSearchParams } from "next/navigation";
-import { useEffect, useMemo } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import TradePageLoader from "./_components/TradePageLoader";
 
 const ReceiveTrade = dynamic(() => import("@web/src/components/trade/grids/ReceiveTrade"));
@@ -47,7 +49,7 @@ export default function Client() {
 
   const openReferralModal = useReferralStore((state) => state.openModal);
 
-  const { isAuthenticated, openLoginModal, isInitialized } = useAuthStore();
+  const { isAuthenticated, openLoginModal, isInitialized, user } = useAuthStore();
   const { setSiteInventory, setUserInventory, userInventory } = useInventoryStore();
   const { setAllReceiveItems, setAllItems, allItems, allReceiveItems } = useProductsStore();
   const { startPolling: startTradePolling } = useTradePolling();
@@ -126,12 +128,19 @@ export default function Client() {
 
   const { selectedReceiveItems, selectedSendItems } = useCartStore();
   const { activeTrade, setActiveTrade, setCurrentStep } = useTradeStore();
+  const [cancelCooldownRemainingSeconds, setCancelCooldownRemainingSeconds] = useState<
+    number | null
+  >(null);
+  const [cancelCooldownInitialSeconds, setCancelCooldownInitialSeconds] = useState<number | null>(
+    null,
+  );
 
   useActiveTradeQuery();
 
   const deviceType = useDeviceType();
   const isMobileOrTablet = deviceType === "mobile" || deviceType === "tablet";
   const isDesktop = deviceType === "desktop";
+  const isAdmin = user?.roles?.includes(Role.ADMIN) ?? false;
 
   useEffect(() => {
     if (isInitialized && !isAuthenticated) {
@@ -143,6 +152,65 @@ export default function Client() {
       setUserInventory(fetchedUserInventory);
     }
   }, [fetchedUserInventory, isAuthenticated, isInitialized, setUserInventory]);
+
+  useEffect(() => {
+    if (cancelCooldownRemainingSeconds == null) return;
+
+    const countdownInterval = window.setInterval(() => {
+      setCancelCooldownRemainingSeconds((current) => {
+        if (current == null || current <= 1) return null;
+        return current - 1;
+      });
+    }, 1000);
+
+    return () => {
+      window.clearInterval(countdownInterval);
+    };
+  }, [cancelCooldownRemainingSeconds]);
+
+  useEffect(() => {
+    if (cancelCooldownRemainingSeconds == null) {
+      setCancelCooldownInitialSeconds(null);
+    }
+  }, [cancelCooldownRemainingSeconds]);
+
+  useEffect(() => {
+    if (!isInitialized) return;
+
+    if (!isAuthenticated || isAdmin) {
+      setCancelCooldownRemainingSeconds(null);
+      setCancelCooldownInitialSeconds(null);
+      return;
+    }
+
+    let ignore = false;
+
+    const initializeCancelCooldown = async () => {
+      try {
+        const tradeHistory = await trades.getPastTrades();
+        if (ignore) return;
+
+        const cooldownRemaining = getCancellationCooldownRemainingFromHistory(tradeHistory);
+        if (cooldownRemaining > 0) {
+          setCancelCooldownInitialSeconds(cooldownRemaining);
+          setCancelCooldownRemainingSeconds(cooldownRemaining);
+          return;
+        }
+
+        setCancelCooldownInitialSeconds(null);
+        setCancelCooldownRemainingSeconds(null);
+      } catch (error) {
+        if (ignore) return;
+        console.error("Failed to initialize trade cancellation cooldown", error);
+      }
+    };
+
+    initializeCancelCooldown();
+
+    return () => {
+      ignore = true;
+    };
+  }, [isAdmin, isAuthenticated, isInitialized]);
 
   const currentItems = allItems.length > 0 ? allItems : siteItems;
   const currentUserInventory = isAuthenticated
@@ -209,6 +277,8 @@ export default function Client() {
   );
 
   const onStartTrade = () => {
+    if (cancelCooldownRemainingSeconds != null && !isAdmin) return;
+
     if (isAuthenticated) {
       createTrade({
         giveItems: selectedSendItems.map((item) => ({
@@ -225,65 +295,34 @@ export default function Client() {
     }
   };
 
+  const handleCancelCooldownResolved = useCallback(
+    (seconds: number) => {
+      if (isAdmin) return;
+
+      setCancelCooldownInitialSeconds(seconds);
+      setCancelCooldownRemainingSeconds(seconds);
+    },
+    [isAdmin],
+  );
+
   if (shouldShowInitialLoader) {
     return <TradePageLoader />;
   }
 
   return (
     <div
-      className="w-full h-dvh relative overflow-hidden bg-[#06080DCC] bg-cover scroll-pt-36 will-change-transform"
+      className="w-full h-dvh relative overflow-hidden bg-[#06080DCC] bg-cover scroll-pt-36 will-change-transform flex flex-col"
       style={{
         // this is to enable GPU acceleration for the page on Safari
         transform: "translate3d(0, 0, 0)",
       }}
     >
-      {isMobileOrTablet && (
-        // Mobile/Tablet View
-        <div className="h-full flex flex-col gap-2 relative">
-          <TradeTabs
-            receiveItems={receiveItems}
-            siteItems={currentItems}
-            userItems={currentUserInventory}
-            onStartInventorySync={startInventoryRequestPolling}
-            userInventoryError={userInventoryError}
-            onRetryUserInventory={onRetryUserInventory}
-            siteItemsError={siteItemsError}
-            onRetrySiteItems={onRetrySiteItems}
-          />
-          {!activeTrade && <MobileStartTradeButton openCartModal={onCartModalOpen} />}
-          {isCartModalOpen && (
-            <CartModal
-              isOpen={isCartModalOpen}
-              onClose={onCartModalClose}
-              onOpenChange={onCartModalOpen}
-              onStartTrade={onStartTrade}
-            />
-          )}
-          {/*We retired teh components below because @JoinTradeModal basically does everything now */}
-          {/* {isViewTradeModalOpen && (
-            <ViewTradeModal
-              isOpen={isViewTradeModalOpen}
-              receiveItems={selectedReceiveItems}
-              sendItems={selectedSendItems}
-              onClose={onViewTradeModalClose}
-            />
-          )} */}
-
-          {/* {activeTrade && (
-            <MobileTradeBottomNav
-              itemCount={selectedReceiveItems.length + selectedSendItems.length}
-              onJoinTrade={onJoinTradeLobbyModalOpen}
-              onViewTrade={onViewTradeModalOpen}
-            />
-          )} */}
-        </div>
-      )}
-      {isDesktop && (
-        // Desktop View
-        <motion.div className="grid grid-cols-[1fr_260px_1fr] gap-5 justify-center h-full px-4">
-          <AnimatePresence initial={true}>
-            <SendTrade
-              key="trade-send"
+      <div className="flex-1 min-h-0">
+        {isMobileOrTablet && (
+          // Mobile/Tablet View
+          <div className="h-full flex flex-col gap-2 relative">
+            <TradeTabs
+              receiveItems={receiveItems}
               siteItems={currentItems}
               userItems={currentUserInventory}
               onStartInventorySync={startInventoryRequestPolling}
@@ -292,21 +331,74 @@ export default function Client() {
               siteItemsError={siteItemsError}
               onRetrySiteItems={onRetrySiteItems}
             />
-            <MidFilters
-              key="trade-filters"
-              startTradeLoading={isCreateTradeLoading}
-              onJoinTradeLobbyModalOpen={onJoinTradeLobbyModalOpen}
-              onStartTrade={onStartTrade}
-            />
-            <ReceiveTrade
-              key="trade-receive"
-              items={receiveItems}
-              siteItemsError={siteItemsError}
-              onRetrySiteItems={onRetrySiteItems}
-            />
-          </AnimatePresence>
-        </motion.div>
-      )}
+            {!activeTrade && (
+              <MobileStartTradeButton
+                cancelCooldownInitialSeconds={cancelCooldownInitialSeconds}
+                cancelCooldownRemainingSeconds={cancelCooldownRemainingSeconds}
+                openCartModal={onCartModalOpen}
+              />
+            )}
+            {isCartModalOpen && (
+              <CartModal
+                cancelCooldownInitialSeconds={cancelCooldownInitialSeconds}
+                cancelCooldownRemainingSeconds={cancelCooldownRemainingSeconds}
+                isOpen={isCartModalOpen}
+                onClose={onCartModalClose}
+                onOpenChange={onCartModalOpen}
+                onStartTrade={onStartTrade}
+              />
+            )}
+            {/*We retired teh components below because @JoinTradeModal basically does everything now */}
+            {/* {isViewTradeModalOpen && (
+              <ViewTradeModal
+                isOpen={isViewTradeModalOpen}
+                receiveItems={selectedReceiveItems}
+                sendItems={selectedSendItems}
+                onClose={onViewTradeModalClose}
+              />
+            )} */}
+
+            {/* {activeTrade && (
+              <MobileTradeBottomNav
+                itemCount={selectedReceiveItems.length + selectedSendItems.length}
+                onJoinTrade={onJoinTradeLobbyModalOpen}
+                onViewTrade={onViewTradeModalOpen}
+              />
+            )} */}
+          </div>
+        )}
+        {isDesktop && (
+          // Desktop View
+          <motion.div className="grid grid-cols-[1fr_260px_1fr] gap-5 justify-center h-full px-4">
+            <AnimatePresence initial={true}>
+              <SendTrade
+                key="trade-send"
+                siteItems={currentItems}
+                userItems={currentUserInventory}
+                onStartInventorySync={startInventoryRequestPolling}
+                userInventoryError={userInventoryError}
+                onRetryUserInventory={onRetryUserInventory}
+                siteItemsError={siteItemsError}
+                onRetrySiteItems={onRetrySiteItems}
+              />
+              <MidFilters
+                key="trade-filters"
+                cancelCooldownInitialSeconds={cancelCooldownInitialSeconds}
+                cancelCooldownRemainingSeconds={cancelCooldownRemainingSeconds}
+                startTradeLoading={isCreateTradeLoading}
+                onJoinTradeLobbyModalOpen={onJoinTradeLobbyModalOpen}
+                onStartTrade={onStartTrade}
+              />
+              <ReceiveTrade
+                key="trade-receive"
+                items={receiveItems}
+                siteItemsError={siteItemsError}
+                onRetrySiteItems={onRetrySiteItems}
+              />
+            </AnimatePresence>
+          </motion.div>
+        )}
+      </div>
 
       {/* Creator Progress Popover - Always present for logged-in users */}
       {isAuthenticated && <CreatorProgressPopover />}
@@ -316,6 +408,7 @@ export default function Client() {
       {/* Common modal for both views */}
       <JoinTradeLobbyModal
         isDrawerOpened={isJoinTradeLobbyModalOpen}
+        onCancelCooldownResolved={handleCancelCooldownResolved}
         onClose={onJoinTradeLobbyModalClose}
         onOpenChange={onJoinTradeLobbyModalOpen}
       />

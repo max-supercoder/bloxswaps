@@ -2,6 +2,7 @@ import { Button, cn, Modal, ModalBody, ModalContent, ModalHeader } from "@heroui
 import { SwapIcon, TrashIcon } from "@phosphor-icons/react";
 import Logo3D from "@web/public/images/tradeArrows.png";
 import AnimatedNumber from "@web/src/components/ui/common/AnimatedNumber";
+import CooldownCircle from "@web/src/components/trade/CooldownCircle";
 import CoinIcon from "@web/src/components/ui/icons/CoinIcon";
 import { useTradeCalculations } from "@web/src/hooks/trade/useTradeCalculations";
 import { useAuthStore } from "@web/src/stores/auth";
@@ -20,6 +21,8 @@ interface CartModalProps {
   onClose: () => void;
   onOpenChange: () => void;
   onStartTrade: () => void;
+  cancelCooldownRemainingSeconds: number | null;
+  cancelCooldownInitialSeconds: number | null;
 }
 
 const EmptyState = memo(function EmptyState({ message }: { message: string }) {
@@ -363,6 +366,8 @@ const CartModal = function CartModal({
   onClose,
   onOpenChange,
   onStartTrade,
+  cancelCooldownRemainingSeconds,
+  cancelCooldownInitialSeconds,
 }: CartModalProps) {
   const {
     selectedSendItems,
@@ -465,6 +470,7 @@ const CartModal = function CartModal({
   const isDisabled = useMemo(() => {
     return !isAuthenticated;
   }, [isAuthenticated]);
+  const isCooldownActive = cancelCooldownRemainingSeconds != null;
 
   return (
     <Modal
@@ -633,19 +639,35 @@ const CartModal = function CartModal({
             </button>
             <button
               className={cn(
-                `w-full py-3 bg-btn-grad flex justify-center items-center gap-1 text-white col-span-2 rounded-md`,
+                "w-full py-3 bg-btn-grad flex justify-center items-center gap-1 text-white col-span-2 rounded-md",
                 isAuthenticated ? "bg-btn-grad" : "bg-gray-500",
-                isDisabled && "opacity-50 cursor-not-allowed",
+                (isDisabled || isCooldownActive) && "opacity-50 cursor-not-allowed",
               )}
-              disabled={isDisabled}
+              disabled={isDisabled || isCooldownActive}
               type="button"
               onClick={() => {
+                if (isCooldownActive) return;
                 onClose();
                 onStartTrade();
               }}
             >
-              <SwapIcon size={18} weight="duotone" />
-              {t("COMMON.START_TRADE")}
+              {isCooldownActive ? (
+                <>
+                  <CooldownCircle
+                    seconds={cancelCooldownRemainingSeconds ?? 0}
+                    size={28}
+                    strokeWidth={3}
+                    totalSeconds={cancelCooldownInitialSeconds ?? cancelCooldownRemainingSeconds ?? 1}
+                    valueClassName="text-[8px]"
+                  />
+                  <span className="hidden min-[360px]:inline text-white/90">{t("COMMON.START_TRADE")}</span>
+                </>
+              ) : (
+                <>
+                  <SwapIcon size={18} weight="duotone" />
+                  {t("COMMON.START_TRADE")}
+                </>
+              )}
             </button>
           </div>
         </ModalBody>

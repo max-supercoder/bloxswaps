@@ -10,7 +10,12 @@ import {
 } from "@heroui/react";
 import { ArrowRightIcon, CopyIcon, LinkSimpleIcon, UserPlusIcon } from "@phosphor-icons/react";
 import ModalContainer from "@web/src/components/ui/modals/ModalContainer";
+import {
+  getCancellationCooldownRemainingFromHistory,
+  getNextCancellationCooldownFromHistory,
+} from "@web/src/hooks/trade/cancellationCooldown";
 import { useCancelTrade } from "@web/src/hooks/trade/useTrade";
+import { trades } from "@web/src/lib/api/trades";
 import { useIsMobile } from "@web/src/hooks/util/useDeviceType";
 import { useProductsStore } from "@web/src/stores/products";
 import { useTradeStore } from "@web/src/stores/trade";
@@ -24,6 +29,7 @@ interface IStartTradeModal {
   isDrawerOpened: boolean;
   onOpenChange: () => void;
   onClose: () => void;
+  onCancelCooldownResolved?: (seconds: number) => void;
 }
 
 type TradeRoleLiteral = "USER" | "APP";
@@ -541,15 +547,34 @@ function formatNumber(value: number) {
 const CancelTradePopOver = function CancelTradePopOver({
   onCancelTrade,
   isCancelTradeLoading,
+  predictedCooldownSeconds,
+  isPredictingCooldown,
+  onPrepareCancelWarning,
 }: {
   onCancelTrade: () => void;
   isCancelTradeLoading: boolean;
+  predictedCooldownSeconds: number | null;
+  isPredictingCooldown: boolean;
+  onPrepareCancelWarning: () => void;
 }) {
   const t = useTranslations();
   const [isOpen, setIsOpen] = useState(false);
+  const cooldownText = isPredictingCooldown
+    ? "..."
+    : predictedCooldownSeconds != null
+      ? `${predictedCooldownSeconds}s`
+      : "?";
 
   return (
-    <Popover showArrow backdrop="blur" isOpen={isOpen} onOpenChange={setIsOpen}>
+    <Popover
+      showArrow
+      backdrop="blur"
+      isOpen={isOpen}
+      onOpenChange={(nextOpen) => {
+        setIsOpen(nextOpen);
+        if (nextOpen) onPrepareCancelWarning();
+      }}
+    >
       <PopoverTrigger>
         <Button
           className="bg-btn-grad border-roblox border-1 text-white font-semibold"
@@ -565,6 +590,18 @@ const CancelTradePopOver = function CancelTradePopOver({
         <p className="text-white/70 text-sm font-normal">
           {t("PAGES.TRADE.CANCEL.CONFIRM_CANCELLATION.DESCRIPTION")}
         </p>
+        <div className="rounded-md border border-[#f5a52466] bg-[#f5a5241a] p-3">
+          <p className="text-[#f5a524] text-[11px] font-semibold uppercase tracking-wide">
+            Warning
+          </p>
+          <p className="mt-1 text-white/90 text-sm leading-tight">
+            After cancelling, you must wait{" "}
+            <span className="inline-block text-[#f5a524] text-xl font-black leading-none">
+              {cooldownText}
+            </span>{" "}
+            before starting a new trade.
+          </p>
+        </div>
         <div className="flex justify-end gap-2">
           <Button
             className="h-fit w-fit px-4 py-2 bg-btn-grad hover:to-black"
@@ -587,12 +624,15 @@ const JoinTradeLobbyModal = function JoinTradeLobbyModal({
   isDrawerOpened,
   onOpenChange,
   onClose,
+  onCancelCooldownResolved,
 }: IStartTradeModal) {
   const t = useTranslations();
   const activeTrade = useTradeStore((state) => state.activeTrade);
   const clearActiveTrade = useTradeStore((state) => state.clearActiveTrade);
   const isTradeActive = Boolean(activeTrade);
   const isModalOpen = isTradeActive || isDrawerOpened;
+  const [predictedCooldownSeconds, setPredictedCooldownSeconds] = useState<number | null>(null);
+  const [isPredictingCooldown, setIsPredictingCooldown] = useState(false);
 
   const handleClose = useCallback(() => {
     if (!isTradeActive) {
@@ -612,10 +652,35 @@ const JoinTradeLobbyModal = function JoinTradeLobbyModal({
     }
   }, [isTradeActive, isDrawerOpened, onClose]);
 
+  const prepareCancelWarning = useCallback(async () => {
+    setIsPredictingCooldown(true);
+    try {
+      const tradeHistory = await trades.getPastTrades();
+      setPredictedCooldownSeconds(getNextCancellationCooldownFromHistory(tradeHistory));
+    } catch (error) {
+      console.error("Failed to calculate next cancellation cooldown", error);
+      setPredictedCooldownSeconds(null);
+    } finally {
+      setIsPredictingCooldown(false);
+    }
+  }, []);
+
   const { mutate: cancelTrade, isPending: isCancelTradeLoading } = useCancelTrade(
-    () => {
+    async () => {
       handleClose();
       clearActiveTrade();
+
+      if (!onCancelCooldownResolved) return;
+
+      try {
+        const tradeHistory = await trades.getPastTrades();
+        const cooldownRemaining = getCancellationCooldownRemainingFromHistory(tradeHistory);
+        if (cooldownRemaining > 0) {
+          onCancelCooldownResolved(cooldownRemaining);
+        }
+      } catch (error) {
+        console.error("Failed to fetch cooldown from trade history", error);
+      }
     },
     (error) => {
       console.log("cancel trade error", error);
@@ -687,6 +752,9 @@ const JoinTradeLobbyModal = function JoinTradeLobbyModal({
           <CancelTradePopOver
             isCancelTradeLoading={isCancelTradeLoading}
             onCancelTrade={handleCancelTrade}
+            isPredictingCooldown={isPredictingCooldown}
+            onPrepareCancelWarning={prepareCancelWarning}
+            predictedCooldownSeconds={predictedCooldownSeconds}
           />
         </div>
       </div>

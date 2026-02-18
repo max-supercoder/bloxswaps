@@ -164,6 +164,10 @@
           }
         }
       },
+      "COOLDOWN_BANNER": {
+        "TITLE": "Cooldown Active",
+        "DESCRIPTION": "You can start a new trade in {seconds} seconds"
+      },
       "TRADE_GRID": {
         "ACTIVE_TRADE_IN_PROGRESS": "Active Trade in Progress",
         "ACTIVE_TRADE_IN_PROGRESS_DESCRIPTION": "Please finish your current trade before starting a new one.",

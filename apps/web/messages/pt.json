@@ -164,6 +164,10 @@
           }
         }
       },
+      "COOLDOWN_BANNER": {
+        "TITLE": "Arrefecimento ativo",
+        "DESCRIPTION": "Pode iniciar uma nova transação em {seconds} segundos"
+      },
       "TRADE_GRID": {
         "ACTIVE_TRADE_IN_PROGRESS": "Troca Ativa em Andamento",
         "ACTIVE_TRADE_IN_PROGRESS_DESCRIPTION": "Por favor, termine sua troca atual antes de iniciar uma nova.",
