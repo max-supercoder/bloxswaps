@@ -21,6 +21,22 @@ type TradeItemWithDetails = Prisma.TradeItemGetPayload<{
 }>;
 
 type InventoryItem = NonNullable<GameData["botInventory"]>[number];
+type InventoryDebug = NonNullable<GameData["botInventoryDebug"]>;
+type InventoryDebugEntry = InventoryDebug["rawItems"][number];
+
+type MissingItemDiagnostic = {
+  expectedName: string;
+  expectedType: string;
+  expectedQuantity: number;
+  availableQuantity: number;
+  totalQuantity: number;
+  snapshotAvailableQuantity: number;
+  snapshotTotalQuantity: number;
+  rawKeyMatches: InventoryDebugEntry[];
+  droppedUnknownTypeMatches: InventoryDebugEntry[];
+  sameNameDifferentType: Array<Pick<InventoryItem, "inGameName" | "type" | "quantity">>;
+  similarRawNames: string[];
+};
 
 /**
  * Handles trade initiation events
@@ -50,14 +66,199 @@ export class TradeStartedHandler extends BaseEventHandler<TradeStartedMessage> {
       .reduce((total, item) => total + item.quantity, 0);
   }
 
+  private getInventoryQuantityByName(inventory: InventoryItem[], expectedName: string): number {
+    const normalizedName = this.normalizeInventoryField(expectedName);
+
+    return inventory
+      .filter((item) => this.normalizeInventoryField(item.inGameName) === normalizedName)
+      .reduce((total, item) => total + item.quantity, 0);
+  }
+
   private sendInventoryDiagnosticsLog(title: string, details: Record<string, unknown>): void {
-    const payload = JSON.stringify(details);
-    const truncatedPayload = payload.length > 1200 ? `${payload.slice(0, 1200)}...` : payload;
+    const payload = JSON.stringify(details, null, 2);
+    const maxPayloadLength = 3000;
+    const truncatedPayload =
+      payload.length > maxPayloadLength ? `${payload.slice(0, maxPayloadLength)}\n...` : payload;
 
     void sendDiscordNotification(
       `**${this.inventoryLogPrefix} ${title}**\n\`\`\`json\n${truncatedPayload}\n\`\`\``,
       INVENTORY_DIAGNOSTICS_WEBHOOK,
     );
+  }
+
+  private sendInventoryDiagnosticsText(title: string, lines: string[]): void {
+    const payload = lines.join("\n");
+    const maxPayloadLength = 3200;
+    const truncatedPayload =
+      payload.length > maxPayloadLength ? `${payload.slice(0, maxPayloadLength)}\n...` : payload;
+
+    void sendDiscordNotification(
+      `**${this.inventoryLogPrefix} ${title}**\n${truncatedPayload}`,
+      INVENTORY_DIAGNOSTICS_WEBHOOK,
+    );
+  }
+
+  private normalizeForSimilarity(value: string): string {
+    return this.normalizeInventoryField(value).replace(/[^a-z0-9]/g, "");
+  }
+
+  private findSimilarRawNames(expectedName: string, rawItems: InventoryDebugEntry[]): string[] {
+    const expected = this.normalizeForSimilarity(expectedName);
+    if (!expected) {
+      return [];
+    }
+
+    const uniqueNames = Array.from(new Set(rawItems.map((entry) => entry.name)));
+    const similarNames = uniqueNames.filter((name) => {
+      const normalized = this.normalizeForSimilarity(name);
+      if (!normalized || normalized === expected) {
+        return false;
+      }
+      return normalized.includes(expected) || expected.includes(normalized);
+    });
+
+    return similarNames.slice(0, 3);
+  }
+
+  private buildMissingItemDiagnostics(
+    botMissingItems: TradeItemWithDetails[],
+    botInventory: InventoryItem[],
+    botInventoryDebug?: GameData["botInventoryDebug"],
+  ): MissingItemDiagnostic[] {
+    const rawItems = botInventoryDebug?.rawItems ?? [];
+    const droppedUnknownType = botInventoryDebug?.droppedUnknownType ?? [];
+
+    return botMissingItems.map((item) => {
+      const expectedName = item.itemDetails.inGameName;
+      const expectedType = item.itemDetails.type;
+      const normalizedExpectedName = this.normalizeInventoryField(expectedName);
+      const snapshotAvailableQuantity = this.getInventoryQuantity(
+        botInventory,
+        expectedName,
+        expectedType,
+      );
+
+      const rawKeyMatches = rawItems.filter(
+        (entry) => this.normalizeInventoryField(entry.name) === normalizedExpectedName,
+      );
+      const droppedUnknownTypeMatches = droppedUnknownType.filter(
+        (entry) => this.normalizeInventoryField(entry.name) === normalizedExpectedName,
+      );
+      const sameNameDifferentType = botInventory
+        .filter(
+          (inv) =>
+            this.normalizeInventoryField(inv.inGameName) === normalizedExpectedName &&
+            this.normalizeInventoryField(inv.type) !== this.normalizeInventoryField(expectedType),
+        )
+        .map((inv) => ({
+          inGameName: inv.inGameName,
+          type: inv.type,
+          quantity: inv.quantity,
+        }));
+      const rawTotalQuantity = rawKeyMatches.reduce((total, entry) => total + entry.quantity, 0);
+      const snapshotTotalQuantity =
+        rawItems.length > 0
+          ? rawTotalQuantity
+          : this.getInventoryQuantityByName(botInventory, expectedName);
+
+      return {
+        expectedName,
+        expectedType,
+        expectedQuantity: item.quantity,
+        availableQuantity: item.itemDetails.availableQuantity,
+        totalQuantity: item.itemDetails.totalQuantity,
+        snapshotAvailableQuantity,
+        snapshotTotalQuantity,
+        rawKeyMatches,
+        droppedUnknownTypeMatches,
+        sameNameDifferentType,
+        similarRawNames: this.findSimilarRawNames(expectedName, rawItems),
+      };
+    });
+  }
+
+  private formatDebugEntryList(entries: InventoryDebugEntry[], limit = 3): string {
+    if (entries.length === 0) {
+      return "none";
+    }
+
+    const shownEntries = entries
+      .slice(0, limit)
+      .map((entry) => `${entry.section}:${entry.name}x${entry.quantity}`);
+    const hiddenCount = entries.length - shownEntries.length;
+    if (hiddenCount > 0) {
+      shownEntries.push(`+${hiddenCount} more`);
+    }
+
+    return shownEntries.join(", ");
+  }
+
+  private formatTypeMismatchList(
+    entries: MissingItemDiagnostic["sameNameDifferentType"],
+    limit = 3,
+  ): string {
+    if (entries.length === 0) {
+      return "none";
+    }
+
+    const shownEntries = entries.slice(0, limit).map((entry) => `${entry.type}x${entry.quantity}`);
+    const hiddenCount = entries.length - shownEntries.length;
+    if (hiddenCount > 0) {
+      shownEntries.push(`+${hiddenCount} more`);
+    }
+
+    return shownEntries.join(", ");
+  }
+
+  private buildMismatchDiscordLines(params: {
+    botId: string;
+    botName: string;
+    tradeId: string;
+    username: string;
+    botInventoryCount: number;
+    diagnostics: MissingItemDiagnostic[];
+    botInventoryDebug?: GameData["botInventoryDebug"];
+  }): string[] {
+    const { botId, botName, tradeId, username, botInventoryCount, diagnostics, botInventoryDebug } =
+      params;
+
+    const lines = [
+      `botId: ${botId}`,
+      `botName: ${botName}`,
+      `tradeId: ${tradeId}`,
+      `username: ${username}`,
+      `snapshotItems: ${botInventoryCount}`,
+      `rawInventoryKeys: ${botInventoryDebug?.rawItems.length ?? 0}`,
+      `droppedUnknownType: ${botInventoryDebug?.droppedUnknownType.length ?? 0}`,
+      `missingItems: ${diagnostics.length}`,
+      "",
+      "missing diagnostics:",
+    ];
+
+    const maxItems = 5;
+    diagnostics.slice(0, maxItems).forEach((diagnostic) => {
+      lines.push(
+        `- ${diagnostic.expectedName} (${diagnostic.expectedType}) need ${diagnostic.expectedQuantity}, db available ${diagnostic.availableQuantity}, db total ${diagnostic.totalQuantity}, snapshot available ${diagnostic.snapshotAvailableQuantity}`,
+      );
+      lines.push(`  rawKeys: ${this.formatDebugEntryList(diagnostic.rawKeyMatches, 2)}`);
+      lines.push(
+        `  droppedUnknownType: ${this.formatDebugEntryList(diagnostic.droppedUnknownTypeMatches, 2)}`,
+      );
+      lines.push(
+        `  sameNameDifferentType: ${this.formatTypeMismatchList(diagnostic.sameNameDifferentType, 2)}`,
+      );
+      lines.push(
+        `  similarRawNames: ${
+          diagnostic.similarRawNames.length > 0 ? diagnostic.similarRawNames.join(", ") : "none"
+        }`,
+      );
+    });
+
+    if (diagnostics.length > maxItems) {
+      lines.push(`...and ${diagnostics.length - maxItems} more missing item(s)`);
+    }
+
+    return lines;
   }
 
   private async requestLiveBotInventory(
@@ -71,6 +272,7 @@ export class TradeStartedHandler extends BaseEventHandler<TradeStartedMessage> {
       if (!inventoryResponse.success || !inventoryResponse.data?.items) {
         this.log("info", `Live bot inventory request failed during trade start`, {
           botId: bot.id,
+          botName: bot.name,
           tradeId,
           username,
           success: inventoryResponse.success,
@@ -78,6 +280,7 @@ export class TradeStartedHandler extends BaseEventHandler<TradeStartedMessage> {
         });
         this.sendInventoryDiagnosticsLog("Live inventory request failed", {
           botId: bot.id,
+          botName: bot.name,
           tradeId,
           username,
           success: inventoryResponse.success,
@@ -91,12 +294,14 @@ export class TradeStartedHandler extends BaseEventHandler<TradeStartedMessage> {
       const errorMessage = error instanceof Error ? error.message : "Unknown error";
       this.log("error", `Error requesting live bot inventory during trade start`, {
         botId: bot.id,
+        botName: bot.name,
         tradeId,
         username,
         error,
       });
       this.sendInventoryDiagnosticsLog("Live inventory request threw", {
         botId: bot.id,
+        botName: bot.name,
         tradeId,
         username,
         error: errorMessage,
@@ -149,10 +354,18 @@ export class TradeStartedHandler extends BaseEventHandler<TradeStartedMessage> {
       );
 
       if (isFraud) {
-        this.log("info", `Fraud detected`, { botId, userId, username, reason, newBalance });
+        this.log("info", `Fraud detected`, {
+          botId,
+          botName: bot.name,
+          userId,
+          username,
+          reason,
+          newBalance,
+        });
         void sendDiscordNotification(
           `**Fraud Detected (Trade Started)**\n` +
             `botId: ${botId}\n` +
+            `botName: ${bot.name}\n` +
             `tradeId: ${userTrade.id}\n` +
             `userId: ${userId}\n` +
             `username: ${username}\n` +
@@ -299,42 +512,40 @@ export class TradeStartedHandler extends BaseEventHandler<TradeStartedMessage> {
         });
 
         if (botMissingItems.length > 0) {
-          const missingItemDiagnostics = botMissingItems.map((item) => {
-            const expectedName = item.itemDetails.inGameName;
-            const expectedType = item.itemDetails.type;
-
-            return {
-              expectedName,
-              expectedType,
-              expectedQuantity: item.quantity,
-              matchedQuantity: this.getInventoryQuantity(botInventory, expectedName, expectedType),
-              sameNameDifferentType: botInventory.filter(
-                (inv) =>
-                  this.normalizeInventoryField(inv.inGameName) ===
-                    this.normalizeInventoryField(expectedName) &&
-                  this.normalizeInventoryField(inv.type) !==
-                    this.normalizeInventoryField(expectedType),
-              ),
-            };
-          });
+          const botInventoryDebug = gameData?.botInventoryDebug;
+          const missingItemDiagnostics = this.buildMissingItemDiagnostics(
+            botMissingItems,
+            botInventory,
+            botInventoryDebug,
+          );
 
           this.log("info", `Bot inventory mismatch before cancellation`, {
             botId,
+            botName: bot.name,
             tradeId: userTrade.id,
             username,
             expectedBotItems: tradeState.expectedBotItems,
             botInventoryCount: botInventory.length,
             botInventorySnapshot: botInventory,
+            botInventoryDebugSummary: {
+              rawInventoryKeys: botInventoryDebug?.rawItems.length ?? 0,
+              droppedUnknownType: botInventoryDebug?.droppedUnknownType.length ?? 0,
+            },
+            droppedUnknownTypeItems: botInventoryDebug?.droppedUnknownType ?? [],
             missingItemDiagnostics,
           });
-          this.sendInventoryDiagnosticsLog("Bot inventory mismatch before cancellation", {
-            botId,
-            tradeId: userTrade.id,
-            username,
-            expectedBotItems: tradeState.expectedBotItems,
-            botInventoryCount: botInventory.length,
-            missingItemDiagnostics,
-          });
+          this.sendInventoryDiagnosticsText(
+            "Bot inventory mismatch before cancellation",
+            this.buildMismatchDiscordLines({
+              botId,
+              botName: bot.name,
+              tradeId: userTrade.id,
+              username,
+              botInventoryCount: botInventory.length,
+              diagnostics: missingItemDiagnostics,
+              botInventoryDebug,
+            }),
+          );
 
           await this.handleBotMissingItems(bot, userTrade, botMissingItems);
           return;
@@ -432,6 +643,7 @@ export class TradeStartedHandler extends BaseEventHandler<TradeStartedMessage> {
 
     this.log("info", `Bot missing required items for trade`, {
       botId: bot.id,
+      botName: bot.name,
       tradeId: userTrade.id,
       missingItems: missingItems.length,
       missingItemsText,
@@ -464,10 +676,12 @@ export class TradeStartedHandler extends BaseEventHandler<TradeStartedMessage> {
   ): Promise<void> {
     this.log("info", `Bot inventory unavailable for trade start validation`, {
       botId: bot.id,
+      botName: bot.name,
       tradeId: userTrade.id,
     });
     this.sendInventoryDiagnosticsLog("Bot inventory unavailable for trade start validation", {
       botId: bot.id,
+      botName: bot.name,
       tradeId: userTrade.id,
       robloxUsername: userTrade.user.robloxUsername,
     });

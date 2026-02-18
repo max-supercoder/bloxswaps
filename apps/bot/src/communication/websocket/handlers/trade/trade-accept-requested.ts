@@ -157,6 +157,7 @@ export class TradeAcceptRequestedHandler extends BaseEventHandler<TradeAcceptReq
         void sendDiscordNotification(
           `**Fraud Detected (Accept Requested)**\n` +
             `botId: ${botId}\n` +
+            `botName: ${bot.name}\n` +
             `tradeId: ${botTrade.trade.id}\n` +
             `botTradeId: ${botTrade.id}\n` +
             `username: ${tradeState.robloxUsername}\n` +
