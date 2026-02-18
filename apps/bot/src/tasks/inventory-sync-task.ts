@@ -1,9 +1,11 @@
 import { botManager } from "../bot-management/core/bot.manager.js";
+import { sendDiscordNotification } from "../bot-management/utils/notify.js";
 import { inventoryService } from "../communication/services/index.js";
 import { gameSessionManager } from "../communication/websocket/game-session-manager.js";
-import { BotActionResponse } from "../communication/websocket/types.js";
+import type { BotActionResponse } from "../communication/websocket/types.js";
 import { BOT_INVENTORY_SYNC_MAX_RETRIES } from "../constants/bot.constants.js";
-import { InventorySyncContext, TaskResult, TaskStatus } from "../types/task.types.js";
+import { INVENTORY_DIAGNOSTICS_WEBHOOK } from "../constants/webhook.constants.js";
+import { type InventorySyncContext, type TaskResult, TaskStatus } from "../types/task.types.js";
 import { BaseTask } from "./base-task.js";
 
 /**
@@ -44,10 +46,6 @@ export class InventorySyncTask extends BaseTask<InventorySyncContext, boolean> {
       // Request inventory from bot with timeout
       const inventoryResponse = await this.requestBotInventory(botId);
 
-      if (!inventoryResponse) {
-        throw new Error("Failed to get inventory response from bot");
-      }
-
       // Check for cancellation before database operations
       this.checkCancellation();
 
@@ -74,6 +72,13 @@ export class InventorySyncTask extends BaseTask<InventorySyncContext, boolean> {
         `Inventory sync failed for bot ${botId} (attempt ${retryCount + 1}):`,
         errorMessage,
       );
+      void sendDiscordNotification(
+        `**[INVENTORY_SYNC] Sync failed**\n` +
+          `botId: ${botId}\n` +
+          `attempt: ${retryCount + 1}/${BOT_INVENTORY_SYNC_MAX_RETRIES}\n` +
+          `error: ${errorMessage}`,
+        INVENTORY_DIAGNOSTICS_WEBHOOK,
+      );
 
       // If we haven't exceeded max retries, we could create a new task for retry
       // But for now, just fail this attempt
@@ -87,7 +92,7 @@ export class InventorySyncTask extends BaseTask<InventorySyncContext, boolean> {
    */
   private async requestBotInventory(
     botId: string,
-  ): Promise<BotActionResponse<"get_user_inventory">["data"] | null> {
+  ): Promise<NonNullable<BotActionResponse<"get_user_inventory">["data"]>> {
     try {
       console.log(`Requesting fresh inventory from bot ${botId}...`);
 
@@ -98,8 +103,7 @@ export class InventorySyncTask extends BaseTask<InventorySyncContext, boolean> {
       const bot = await botManager.db.getBotById(botId);
 
       if (!bot) {
-        console.error(`Bot ${botId} not found in database`);
-        return null;
+        throw new Error(`Bot ${botId} not found in database`);
       }
 
       // Use GameSessionManager.getUserInventory() like in trade-completed.ts
@@ -109,25 +113,16 @@ export class InventorySyncTask extends BaseTask<InventorySyncContext, boolean> {
       // Check for cancellation after the request
       this.checkCancellation();
 
-      if (inventoryResponse.success && inventoryResponse.data?.items) {
+      const data = inventoryResponse.data;
+      if (inventoryResponse.success && data?.items) {
         console.log(`Successfully retrieved fresh inventory for bot ${botId}`);
-        return inventoryResponse.data;
+        return data;
       } else {
-        console.warn(
-          `Bot ${botId} returned unsuccessful response or no inventory data:`,
-          inventoryResponse,
+        throw new Error(
+          `Bot ${botId} inventory request failed: ${
+            inventoryResponse.error || "unsuccessful response or missing inventory data"
+          }`,
         );
-
-        // Fallback to database inventory if bot request fails
-        console.log(`Falling back to database inventory for bot ${botId}`);
-        const existingInventory = await inventoryService.getBotInventory(botId);
-
-        if (existingInventory) {
-          console.log(`Retrieved fallback inventory from database for bot ${botId}`);
-          return;
-        }
-
-        return null;
       }
     } catch (error) {
       console.error(`Error requesting fresh inventory for bot ${botId}:`, error);
