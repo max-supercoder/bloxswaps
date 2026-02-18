@@ -1,8 +1,11 @@
 import {
   type BotTrade,
+  BotTradeStatus,
   type ItemDetails,
   ItemRarity,
   type Prisma,
+  TradeRole,
+  TradeStatus,
   prisma,
 } from "@bloxswaps/database";
 import type { z } from "zod";
@@ -516,18 +519,46 @@ export const inventoryService = {
 
       const removedItemDetailsIds: string[] = [];
 
-      // Handle item removal
+      // Handle item removal - skip items allocated to active trades
       if (itemsToRemove.length > 0) {
-        removedItemDetailsIds.push(...itemsToRemove.map((item) => item.itemDetailsId));
-
-        await prisma.botInventory.deleteMany({
+        // Find item details IDs that are currently allocated to in-progress trades for this bot
+        const itemsInActiveTrades = await prisma.tradeItem.findMany({
           where: {
-            botId: validatedData.id,
-            id: {
-              in: itemsToRemove.map((item) => Number(item.id)),
+            tradeRole: TradeRole.APP,
+            itemDetailsId: { in: itemsToRemove.map((item) => item.itemDetailsId) },
+            botTrade: {
+              botId: validatedData.id,
+              status: BotTradeStatus.IN_PROGRESS,
+              trade: { status: TradeStatus.IN_PROGRESS },
             },
           },
+          select: { itemDetailsId: true },
         });
+
+        const activeTradeItemIds = new Set(itemsInActiveTrades.map((item) => item.itemDetailsId));
+
+        const safeToRemove = itemsToRemove.filter(
+          (item) => !activeTradeItemIds.has(item.itemDetailsId),
+        );
+
+        if (safeToRemove.length < itemsToRemove.length) {
+          console.log(
+            `Skipping deletion of ${itemsToRemove.length - safeToRemove.length} items allocated to active trades for bot ${validatedData.id}`,
+          );
+        }
+
+        removedItemDetailsIds.push(...safeToRemove.map((item) => item.itemDetailsId));
+
+        if (safeToRemove.length > 0) {
+          await prisma.botInventory.deleteMany({
+            where: {
+              botId: validatedData.id,
+              id: {
+                in: safeToRemove.map((item) => Number(item.id)),
+              },
+            },
+          });
+        }
       }
 
       // Find and fetch new items

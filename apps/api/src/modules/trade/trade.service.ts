@@ -231,25 +231,34 @@ export class TradeService {
     giveItemsValue: Decimal,
     receiveItemsValue: Decimal
   ) {
-    const botsByLoad = await this.botService.getBotsOrderedByLoad();
-    if (botsByLoad.length === 0)
-      throw new InternalServerErrorException('No bots available to trade with');
-
-    // Choose the least loaded bot to give the items to
-    const giveBot = botsByLoad[0];
-    // Allocate the receive items to the bots by load, prioritizing the give bot
-    const allocation = this.allocateReceiveItems(tradeMap.receiveItems, botsByLoad, giveBot.id);
-
     const netValue = giveItemsValue.minus(receiveItemsValue);
 
-    // Execute transaction
+    // Execute transaction - bot load query and allocation are inside
+    // to prevent concurrent trades from seeing stale bot state
     return await this.prisma.$transaction(async (tx) => {
-      // Decrement availableQuantity for APP items
+      const botsByLoad = await this.botService.getBotsOrderedByLoad(tx);
+      if (botsByLoad.length === 0)
+        throw new InternalServerErrorException('No bots available to trade with');
+
+      // Choose the least loaded bot to give the items to
+      const giveBot = botsByLoad[0];
+      // Allocate the receive items to the bots by load, prioritizing the give bot
+      const allocation = this.allocateReceiveItems(tradeMap.receiveItems, botsByLoad, giveBot.id);
+      // Decrement availableQuantity for APP items, ensuring it doesn't go negative
       for (const item of tradeMap.receiveItems) {
-        await tx.itemDetails.update({
-          where: { id: item.id },
+        const updated = await tx.itemDetails.updateMany({
+          where: {
+            id: item.id,
+            availableQuantity: { gte: item.quantity },
+          },
           data: { availableQuantity: { decrement: item.quantity } },
         });
+
+        if (updated.count === 0) {
+          throw new BadRequestException(
+            `${item.itemDetails.displayName} (${item.itemDetails.type}) is no longer available in the requested quantity`
+          );
+        }
       }
 
       // Create bot trades
