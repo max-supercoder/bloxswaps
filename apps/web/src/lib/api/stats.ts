@@ -1,14 +1,14 @@
-import type { HomepageStatsResponseDto, ItemDetailsResponseDto } from '@bloxswaps/dto';
-import env from '@web/env.mjs';
-import { api, handleError } from './instance';
+import type { HomepageStatsResponseDto, ItemDetailsResponseDto } from "@bloxswaps/dto";
+import env from "@web/env.mjs";
+import { api, handleError } from "./instance";
 
 export const stats = {
   getHomepageStats: async () => {
     try {
-      const response = await api.get<{ data: HomepageStatsResponseDto }>('/stats/homepage');
+      const response = await api.get<{ data: HomepageStatsResponseDto }>("/stats/homepage");
       return response.data.data;
     } catch (error) {
-      throw handleError(error, 'Failed to fetch homepage stats');
+      throw handleError(error, "Failed to fetch homepage stats");
     }
   },
 };
@@ -23,11 +23,12 @@ const FALLBACK_STATS: HomepageStats = {
   totalUsers: 95000,
 };
 
-export async function getHomepageStatsCached(revalidateSeconds = 86400): Promise<HomepageStats> {
+const ONE_HOUR_SECONDS = 3600;
+
+export async function getHomepageStatsCached(): Promise<HomepageStats> {
   try {
     const res = await fetch(`${env.NEXT_PUBLIC_API_BASE_URI}/stats/homepage`, {
-      next: { revalidate: revalidateSeconds },
-      // cache: "force-cache",
+      next: { revalidate: ONE_HOUR_SECONDS },
     });
     if (!res.ok) return FALLBACK_STATS;
     const json = (await res.json()) as { data: HomepageStatsResponseDto };
@@ -41,13 +42,10 @@ export async function getHomepageStatsCached(revalidateSeconds = 86400): Promise
   }
 }
 
-export async function getTopItemsCached(
-  revalidateSeconds = 604800
-): Promise<ItemDetailsResponseDto[]> {
+export async function getTopItemsCached(): Promise<ItemDetailsResponseDto[]> {
   try {
     const res = await fetch(`${env.NEXT_PUBLIC_API_BASE_URI}/stats/top-items`, {
-      next: { revalidate: revalidateSeconds },
-      cache: 'force-cache',
+      next: { revalidate: ONE_HOUR_SECONDS },
     });
     if (!res.ok) return [];
     const json = (await res.json()) as { data: ItemDetailsResponseDto[] };
