@@ -11,7 +11,7 @@ import HeroSection from "./_components/HeroSection";
 import HowItWorksSection from "./_components/HowItWorksSection";
 import MostTradedSection from "./_components/MostTradedSection";
 
-export const revalidate = 86400;
+export const revalidate = 3600;
 
 export const generateMetadata = async ({ params }: PageProps<"/[locale]">): Promise<Metadata> => {
   const t = await getTranslations("PAGES");
