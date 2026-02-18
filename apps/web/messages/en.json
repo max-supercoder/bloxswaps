@@ -525,8 +525,12 @@
       }
     },
     "VALUE_SHEET": {
-      "TITLE": "Value Sheet",
+      "TITLE": "MM2 Value List",
       "SUBTITLE": "Live values, availability, and market insights for all items.",
+      "SEO": {
+        "TITLE": "MM2 Value List - Complete Item List",
+        "DESC": "Check current values for all MM2 items. Updated prices for knives, guns, and pets. Use accurate values to make fair trades and grow your collection."
+      },
       "FILTERS": {
         "SEARCH_PLACEHOLDER": "Search by name...",
         "RARITY": "Rarity",

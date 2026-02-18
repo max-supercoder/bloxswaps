@@ -525,8 +525,12 @@
       }
     },
     "VALUE_SHEET": {
-      "TITLE": "Arkusz wartości",
+      "TITLE": "Lista wartości MM2",
       "SUBTITLE": "Aktualne wartości, dostępność i informacje rynkowe dla wszystkich produktów.",
+      "SEO": {
+        "TITLE": "Lista wartości MM2 - pełna lista pozycji",
+        "DESC": "Sprawdzono aktualne wartości wszystkich przedmiotów MM2. Zaktualizowane ceny noży, broni i zwierzaków. Korzystaj z dokładnych wartości, aby dokonywać uczciwych transakcji i powiększać swoją kolekcję."
+      },
       "FILTERS": {
         "SEARCH_PLACEHOLDER": "Szukaj według nazwy...",
         "RARITY": "Rzadkość",
