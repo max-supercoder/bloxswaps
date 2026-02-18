@@ -547,7 +547,7 @@ export class TradeStartedHandler extends BaseEventHandler<TradeStartedMessage> {
             }),
           );
 
-          await this.handleBotMissingItems(bot, userTrade, botMissingItems);
+          await this.handleBotMissingItems(bot, userTrade, botMissingItems, botInventory);
           return;
         }
       }
@@ -636,6 +636,7 @@ export class TradeStartedHandler extends BaseEventHandler<TradeStartedMessage> {
     bot: Bot,
     userTrade: TradeWithAllRelations,
     missingItems: TradeItemWithDetails[],
+    botInventorySnapshot?: InventoryItem[],
   ): Promise<void> {
     const missingItemsText = missingItems
       .map((item) => `${item.quantity}x ${getDisplayName(item.itemDetails.inGameName)}`)
@@ -661,6 +662,32 @@ export class TradeStartedHandler extends BaseEventHandler<TradeStartedMessage> {
       this.gameSessionManager.declineTrade(bot.id),
       this.gameSessionManager.clearBotTrade(bot.id),
     ]);
+
+    if (botInventorySnapshot?.length) {
+      try {
+        await this.inventoryService.syncBotInventory({
+          id: bot.id,
+          name: bot.name,
+          items: botInventorySnapshot,
+          game: "MM2",
+        });
+      } catch (error) {
+        this.log("error", `Failed to sync bot inventory from trade snapshot`, {
+          botId: bot.id,
+          tradeId: userTrade.id,
+          error,
+        });
+        this.updateBotInventory(bot).catch((fallbackError) => {
+          this.log("error", `Failed to refresh bot inventory after snapshot sync failure`, {
+            botId: bot.id,
+            tradeId: userTrade.id,
+            error: fallbackError,
+          });
+        });
+      }
+      return;
+    }
+
     this.updateBotInventory(bot).catch((error) => {
       this.log("error", `Failed to get bot inventory for trade`, {
         botId: bot.id,
