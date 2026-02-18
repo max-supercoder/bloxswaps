@@ -22,8 +22,7 @@ local function findPlayerByName(playerName: string): Player?
 	local targetName = string.lower(playerName)
 	for _, player in ipairs(Players:GetPlayers()) do
 		local nameLower = string.lower(player.Name)
-		local displayLower = string.lower(player.DisplayName)
-		if nameLower == targetName or displayLower == targetName then
+		if nameLower == targetName then
 			return player
 		end
 	end
@@ -32,7 +31,7 @@ end
 type OfferItem = {
 	Name: string,
 	Quantity: number,
-	Type: "Weapons" | "Pets",
+	Type: "Weapons" | "Pets" | "Misc",
 }
 
 type TradePlayer = {
@@ -58,15 +57,12 @@ local botState = {
 }
 
 local itemsModule = nil
-local moduleLoadAttempted = false
 
 -- Load the item database module from the game
 local function loadItemsModule()
-	if moduleLoadAttempted then
+	if itemsModule then
 		return itemsModule
 	end
-
-	moduleLoadAttempted = true
 
 	local success, result = pcall(function()
 		local db = ReplicatedStorage:FindFirstChild("Database")
@@ -79,7 +75,7 @@ local function loadItemsModule()
 		return nil
 	end)
 
-	if success then
+	if success and result then
 		itemsModule = result
 	end
 
@@ -105,18 +101,46 @@ local function getUserInventoryFromGame(player: Player): any?
 		return nil
 	end
 
-	-- Convert to dictionary format
 	local formattedInventory = {}
+	local inventoryByKey = {}
 
-	if inventory.Weapons and inventory.Weapons.Owned and inventory.Pets and inventory.Pets.Owned then
-		for itemName, quantity in pairs(inventory.Weapons.Owned) do
-			table.insert(
-				formattedInventory,
-				{ quantity = quantity, type = findItemType(itemName), inGameName = itemName }
-			)
+	local function addItem(itemName: string, itemType: string, quantity: number)
+		local key = itemName .. ":" .. itemType
+		local existing = inventoryByKey[key]
+		if existing then
+			existing.quantity += quantity
+			return
 		end
-		for itemName, quantity in pairs(inventory.Pets.Owned) do
-			table.insert(formattedInventory, { quantity = quantity, type = "Pet", inGameName = itemName })
+
+		local entry = { quantity = quantity, type = itemType, inGameName = itemName }
+		inventoryByKey[key] = entry
+		table.insert(formattedInventory, entry)
+	end
+
+	local function appendOwnedItems(ownedItems: any, forcedType: string?)
+		if type(ownedItems) ~= "table" then
+			return
+		end
+
+		for itemName, quantity in pairs(ownedItems) do
+			if type(itemName) == "string" and type(quantity) == "number" and quantity > 0 then
+				local itemType = forcedType or findItemType(itemName)
+				if itemType then
+					addItem(itemName, itemType, quantity)
+				end
+			end
+		end
+	end
+
+	appendOwnedItems(inventory.Weapons and inventory.Weapons.Owned, nil)
+	appendOwnedItems(inventory.Pets and inventory.Pets.Owned, "Pet")
+	appendOwnedItems(inventory.Misc and inventory.Misc.Owned, "Misc")
+
+	for sectionName, sectionData in pairs(inventory) do
+		if sectionName ~= "Weapons" and sectionName ~= "Pets" and sectionName ~= "Misc" then
+			if type(sectionData) == "table" and sectionData.Owned then
+				appendOwnedItems(sectionData.Owned, nil)
+			end
 		end
 	end
 

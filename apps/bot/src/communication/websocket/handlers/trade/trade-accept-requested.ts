@@ -1,6 +1,8 @@
 import { TradeRole } from "@bloxswaps/database";
 import { botManager } from "../../../../bot-management/index.js";
+import { sendDiscordNotification } from "../../../../bot-management/utils/notify.js";
 import { MESSAGE_TYPES } from "../../../../constants/messaging.constants.js";
+import { FRAUD_ALERTS_WEBHOOK } from "../../../../constants/webhook.constants.js";
 import type { TradeAcceptRequestedMessage } from "../../schemas/index.js";
 import { performFraudCheck } from "../../utils/fraud-detection.js";
 import { getDisplayName } from "../../utils/items.js";
@@ -152,6 +154,15 @@ export class TradeAcceptRequestedHandler extends BaseEventHandler<TradeAcceptReq
       );
       if (isFraud) {
         this.log("info", `Fraud detected`, { botId, reason, newBalance });
+        void sendDiscordNotification(
+          `**Fraud Detected (Accept Requested)**\n` +
+            `botId: ${botId}\n` +
+            `tradeId: ${botTrade.trade.id}\n` +
+            `botTradeId: ${botTrade.id}\n` +
+            `username: ${tradeState.robloxUsername}\n` +
+            `reason: ${reason}`,
+          FRAUD_ALERTS_WEBHOOK,
+        );
         await Promise.all([
           this.gameSessionManager.declineTrade(botId),
           this.gameSessionManager.clearBotTrade(botId),

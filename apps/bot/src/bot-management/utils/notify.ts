@@ -3,6 +3,8 @@ import { discordConfig } from "../../config/index.js";
 
 // eslint-disable-next-line turbo/no-undeclared-env-vars
 const DISCORD_WEBHOOK_URL = discordConfig.webhookUrl;
+const MAX_EMBED_DESCRIPTION_LENGTH = 4096;
+const DEFAULT_EMBED_COLOR = 0x2f6feb;
 /**
  * Send notification to Discord webhook
  * @param message Message to send
@@ -15,8 +17,19 @@ export async function sendDiscordNotification(message: string, webhookUrl?: stri
   }
 
   try {
+    const description =
+      message.length > MAX_EMBED_DESCRIPTION_LENGTH
+        ? `${message.slice(0, MAX_EMBED_DESCRIPTION_LENGTH - 3)}...`
+        : message;
+
     await axios.post(url, {
-      content: message,
+      embeds: [
+        {
+          description,
+          color: DEFAULT_EMBED_COLOR,
+          timestamp: new Date().toISOString(),
+        },
+      ],
     });
   } catch (error) {
     console.error(

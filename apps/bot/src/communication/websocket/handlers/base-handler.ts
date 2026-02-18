@@ -56,16 +56,22 @@ export abstract class BaseEventHandler<TMessage = any> {
       });
   }
 
-  public async updateBotInventory(bot: Bot) {
-    this.gameSessionManager.getUserInventory(bot.id, bot.name).then((inventory) => {
-      if (inventory.success && inventory.data?.items) {
-        this.inventoryService.syncBotInventory({
-          id: bot.id,
-          name: bot.name,
-          items: inventory.data.items,
-          game: "MM2",
-        });
-      }
+  public async updateBotInventory(bot: Bot): Promise<void> {
+    const inventoryResponse = await this.gameSessionManager.getUserInventory(bot.id, bot.name);
+
+    if (!inventoryResponse.success) {
+      throw new Error(inventoryResponse.error || "Failed to fetch bot inventory from game");
+    }
+
+    if (!inventoryResponse.data?.items) {
+      throw new Error("Bot inventory response did not include items");
+    }
+
+    await this.inventoryService.syncBotInventory({
+      id: bot.id,
+      name: bot.name,
+      items: inventoryResponse.data.items,
+      game: "MM2",
     });
   }
 
