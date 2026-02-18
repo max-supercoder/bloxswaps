@@ -164,6 +164,10 @@
           }
         }
       },
+      "COOLDOWN_BANNER": {
+        "TITLE": "Temps de recharge actif",
+        "DESCRIPTION": "Vous pouvez démarrer une nouvelle transaction dans {seconds} secondes."
+      },
       "TRADE_GRID": {
         "ACTIVE_TRADE_IN_PROGRESS": "Échange Actif",
         "ACTIVE_TRADE_IN_PROGRESS_DESCRIPTION": "Terminez l'échange actuel avant d'en commencer un nouveau.",

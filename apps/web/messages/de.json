@@ -164,6 +164,10 @@
           }
         }
       },
+      "COOLDOWN_BANNER": {
+        "TITLE": "Abklingzeit aktiv",
+        "DESCRIPTION": "Sie können in {seconds} Sekunden einen neuen Handel starten."
+      },
       "TRADE_GRID": {
         "ACTIVE_TRADE_IN_PROGRESS": "Aktiver Handel im Gange",
         "ACTIVE_TRADE_IN_PROGRESS_DESCRIPTION": "Bitte beenden Sie Ihren aktuellen Handel, bevor Sie einen neuen starten.",

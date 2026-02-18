@@ -164,6 +164,10 @@
           }
         }
       },
+      "COOLDOWN_BANNER": {
+        "TITLE": "Активное охлаждение",
+        "DESCRIPTION": "Вы можете начать новую сделку в {seconds} секунды"
+      },
       "TRADE_GRID": {
         "ACTIVE_TRADE_IN_PROGRESS": "Активная торговля в процессе",
         "ACTIVE_TRADE_IN_PROGRESS_DESCRIPTION": "Пожалуйста, завершите текущую торговлю перед началом новой.",

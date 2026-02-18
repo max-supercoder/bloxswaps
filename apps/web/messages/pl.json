@@ -164,6 +164,10 @@
           }
         }
       },
+      "COOLDOWN_BANNER": {
+        "TITLE": "Aktywny czas odnowienia",
+        "DESCRIPTION": "Możesz rozpocząć nową transakcję w {seconds} sekundach"
+      },
       "TRADE_GRID": {
         "ACTIVE_TRADE_IN_PROGRESS": "Aktywny Handel w Toku",
         "ACTIVE_TRADE_IN_PROGRESS_DESCRIPTION": "Proszę zakończyć bieżący handel przed rozpoczęciem nowego.",

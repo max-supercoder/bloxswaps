@@ -1,4 +1,5 @@
 import { Divider } from "@heroui/react";
+import CooldownCircle from "@web/src/components/trade/CooldownCircle";
 import CoinIcon from "@web/src/components/ui/icons/CoinIcon";
 import Logo from "@web/src/components/ui/icons/Logo";
 import { type MobileCartTab, useCartStore } from "@web/src/stores/cart";
@@ -10,11 +11,18 @@ import AnimatedNumber from "../ui/common/AnimatedNumber";
 
 interface MobileTradeButtonProps {
   openCartModal: () => void;
+  cancelCooldownRemainingSeconds: number | null;
+  cancelCooldownInitialSeconds: number | null;
 }
 
-const MobileTradeButton: React.FC<MobileTradeButtonProps> = ({ openCartModal }) => {
+const MobileTradeButton: React.FC<MobileTradeButtonProps> = ({
+  openCartModal,
+  cancelCooldownRemainingSeconds,
+  cancelCooldownInitialSeconds,
+}) => {
   const { selectedSendItems, selectedReceiveItems, setMobileCartTab } = useCartStore();
   const t = useTranslations();
+  const isCooldownActive = cancelCooldownRemainingSeconds != null;
   const totalSendValue = useMemo(() => {
     return selectedSendItems.reduce(
       (acc, item) => acc + (Number(item.currentPrices.buyPrice) || 0) * item.selectedQuantity,
@@ -48,7 +56,11 @@ const MobileTradeButton: React.FC<MobileTradeButtonProps> = ({ openCartModal }) 
   return (
     <div className="flex justify-center items-center bg-transparent p-2 absolute bottom-0 left-0 w-full h-[4.325rem] z-50">
       <div className="relative w-full h-full">
-        <div className="absolute inset-0 mb-2 rounded-md ring-2 ring-accent h-full w-full animate-pulse" />
+        <div
+          className={`absolute inset-0 mb-2 rounded-md ring-2 h-full w-full ${
+            isCooldownActive ? "ring-white/15" : "ring-accent animate-pulse"
+          }`}
+        />
         <div className="mb-2 bg-btn-grad w-full shadow-md shadow-black/50 rounded-md h-full overflow-visible relative">
           <div className="grid grid-cols-3 w-full h-full py-1 px-2">
             <button
@@ -72,26 +84,44 @@ const MobileTradeButton: React.FC<MobileTradeButtonProps> = ({ openCartModal }) 
             </button>
 
             <button
-              className="flex flex-col items-center justify-center w-full bg-transparent p-0 cursor-pointer"
+              className={`flex flex-col items-center justify-center w-full min-w-0 bg-transparent p-0 ${
+                isCooldownActive ? "cursor-not-allowed opacity-65" : "cursor-pointer"
+              }`}
+              disabled={isCooldownActive}
               type="button"
-              onClick={() => handleOpenCartModal()}
+              onClick={() => {
+                if (isCooldownActive) return;
+                handleOpenCartModal();
+              }}
             >
-              <Logo className="text-white" />
-              <p className="text-white text-xs font-medium">{t("COMMON.START_TRADE")}</p>
-              <motion.div
-                animate={{
-                  scale: [1, 1.2, 1],
-                  opacity: [1, 0.8, 1],
-                  transition: {
-                    duration: 1.5,
-                    repeat: Infinity,
-                    repeatType: "loop",
-                    ease: "easeInOut",
-                  },
-                }}
-              >
-                <PiHandTapDuotone className="text-white" size={16} />
-              </motion.div>
+              {isCooldownActive ? (
+                <CooldownCircle
+                  seconds={cancelCooldownRemainingSeconds ?? 0}
+                  size={30}
+                  strokeWidth={3}
+                  totalSeconds={cancelCooldownInitialSeconds ?? cancelCooldownRemainingSeconds ?? 1}
+                  valueClassName="text-[8px]"
+                />
+              ) : (
+                <>
+                  <Logo className="text-white" />
+                  <p className="text-white text-xs font-medium">{t("COMMON.START_TRADE")}</p>
+                  <motion.div
+                    animate={{
+                      scale: [1, 1.2, 1],
+                      opacity: [1, 0.8, 1],
+                      transition: {
+                        duration: 1.5,
+                        repeat: Infinity,
+                        repeatType: "loop",
+                        ease: "easeInOut",
+                      },
+                    }}
+                  >
+                    <PiHandTapDuotone className="text-white" size={16} />
+                  </motion.div>
+                </>
+              )}
             </button>
 
             <button
