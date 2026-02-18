@@ -9,22 +9,26 @@ import { getTranslations } from "next-intl/server";
 export const revalidate = 3600;
 
 export const generateMetadata = async () => {
-  const tDefault = await getTranslations("PAGES.SEO.DEFAULT");
   const tValueSheet = await getTranslations("PAGES.VALUE_SHEET");
+  const title = tValueSheet.has("SEO.TITLE") ? tValueSheet("SEO.TITLE") : tValueSheet("TITLE");
+  const description = tValueSheet.has("SEO.DESC")
+    ? tValueSheet("SEO.DESC")
+    : tValueSheet("SUBTITLE");
+
   return generateSEO({
-    title: `${tDefault("TITLE")} | ${tValueSheet("TITLE")}`,
-    description: tValueSheet("SUBTITLE"),
+    title,
+    description,
     robots: {
       index: true,
       follow: true,
     },
     openGraph: {
-      title: tValueSheet("TITLE"),
-      description: tValueSheet("SUBTITLE"),
+      title,
+      description,
     },
     twitter: {
-      title: tValueSheet("TITLE"),
-      description: tValueSheet("SUBTITLE"),
+      title,
+      description,
     },
   });
 };
