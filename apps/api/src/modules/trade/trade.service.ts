@@ -222,6 +222,70 @@ export class TradeService {
     return allocation;
   }
 
+  private async getInProgressReservationsByBotAndItem(
+    tx: Prisma.TransactionClient,
+    itemDetailsIds: string[]
+  ) {
+    if (itemDetailsIds.length === 0) {
+      return new Map<string, Map<string, number>>();
+    }
+
+    const rows = await tx.tradeItem.findMany({
+      where: {
+        tradeRole: TradeRole.APP,
+        itemDetailsId: { in: itemDetailsIds },
+        botTrade: {
+          status: BotTradeStatus.IN_PROGRESS,
+        },
+      },
+      select: {
+        itemDetailsId: true,
+        quantity: true,
+        botTrade: {
+          select: {
+            botId: true,
+          },
+        },
+      },
+    });
+
+    const reservationsByBot = new Map<string, Map<string, number>>();
+    for (const row of rows) {
+      const botId = row.botTrade.botId;
+      const byItem = reservationsByBot.get(botId) ?? new Map<string, number>();
+      byItem.set(row.itemDetailsId, (byItem.get(row.itemDetailsId) ?? 0) + row.quantity);
+      reservationsByBot.set(botId, byItem);
+    }
+
+    return reservationsByBot;
+  }
+
+  private applyReservationsToBotInventories(
+    botsByLoad: Array<{
+      id: Bot['id'];
+      inventories: { itemDetailsId: string; quantity: number }[];
+    }>,
+    reservationsByBot: Map<string, Map<string, number>>
+  ) {
+    return botsByLoad.map((bot) => {
+      const reservedByItem = reservationsByBot.get(bot.id);
+      if (!reservedByItem) {
+        return bot;
+      }
+
+      return {
+        ...bot,
+        inventories: bot.inventories.map((inventory) => ({
+          ...inventory,
+          quantity: Math.max(
+            0,
+            inventory.quantity - (reservedByItem.get(inventory.itemDetailsId) ?? 0)
+          ),
+        })),
+      };
+    });
+  }
+
   /**
    * Updates item available quantities, creates a new trade and its bot trades
    */
@@ -240,10 +304,24 @@ export class TradeService {
       if (botsByLoad.length === 0)
         throw new InternalServerErrorException('No bots available to trade with');
 
+      const receiveItemDetailsIds = [...new Set(tradeMap.receiveItems.map((item) => item.itemDetails.id))];
+      const reservationsByBot = await this.getInProgressReservationsByBotAndItem(
+        tx,
+        receiveItemDetailsIds
+      );
+      const botsWithEffectiveInventory = this.applyReservationsToBotInventories(
+        botsByLoad,
+        reservationsByBot
+      );
+
       // Choose the least loaded bot to give the items to
       const giveBot = botsByLoad[0];
       // Allocate the receive items to the bots by load, prioritizing the give bot
-      const allocation = this.allocateReceiveItems(tradeMap.receiveItems, botsByLoad, giveBot.id);
+      const allocation = this.allocateReceiveItems(
+        tradeMap.receiveItems,
+        botsWithEffectiveInventory,
+        giveBot.id
+      );
       // Decrement availableQuantity for APP items, ensuring it doesn't go negative
       for (const item of tradeMap.receiveItems) {
         const updated = await tx.itemDetails.updateMany({
