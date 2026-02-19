@@ -1,6 +1,6 @@
 import {
-  ROBLOX_USER_ID_LOOKUP_ENDPOINT,
-  ROBLOX_USERNAME_LOOKUP_ENDPOINT,
+  PROXIED_USER_ID_LOOKUP_ENDPOINT,
+  PROXIED_USERNAME_LOOKUP_ENDPOINT,
 } from '@api/src/constants/endpoints.constants';
 import { SiteBalanceTransactionReason, User } from '@bloxswaps/database';
 import {
@@ -35,7 +35,7 @@ export class UserService {
   async getPartialRobloxUserByUsername(
     username: string
   ): Promise<RobloxApi.MultiGetByUsernameRequest> {
-    const response = await fetch(ROBLOX_USERNAME_LOOKUP_ENDPOINT, {
+    const response = await fetch(PROXIED_USERNAME_LOOKUP_ENDPOINT, {
       method: 'POST',
       headers: this.USERS_API_PROXY_HEADERS,
       body: JSON.stringify({
@@ -52,7 +52,7 @@ export class UserService {
   }
 
   async getRobloxUserByUserId(robloxId: number): Promise<RobloxApi.GetUserResponse> {
-    const response = await fetch(ROBLOX_USER_ID_LOOKUP_ENDPOINT + robloxId, {
+    const response = await fetch(PROXIED_USER_ID_LOOKUP_ENDPOINT + robloxId, {
       headers: this.USERS_API_PROXY_HEADERS,
     });
 
