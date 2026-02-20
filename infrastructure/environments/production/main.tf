@@ -49,6 +49,8 @@ module "api" {
   db_name       = module.database.db_name
   db_port       = module.database.db_port
   db_secret_arn = module.database.db_secret_arn
+
+  proxy_secret_arn = module.proxy.proxy_secret_arn
 }
 
 module "proxy" {
