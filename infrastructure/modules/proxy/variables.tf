@@ -55,5 +55,5 @@ variable "proxy_host" {
 variable "port" {
   description = "Port to run the service on"
   type        = number
-  default     = 3000
+  default     = 80
 }
