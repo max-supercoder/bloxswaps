@@ -193,6 +193,7 @@ module "ecs_service" {
       actions = ["secretsmanager:GetSecretValue"]
       resources = [
         var.db_secret_arn,
+        var.proxy_secret_arn,
         aws_secretsmanager_secret.session_secret.arn
       ]
     },
@@ -239,6 +240,10 @@ module "ecs_service" {
         {
           name      = "SESSION_SECRET"
           valueFrom = "${aws_secretsmanager_secret.session_secret.arn}:secret::"
+        },
+        {
+          name      = "PROXY_KEY"
+          valueFrom = "${var.proxy_secret_arn}:key::"
         }
       ]
 

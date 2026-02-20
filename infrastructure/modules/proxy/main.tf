@@ -1,6 +1,6 @@
 resource "aws_secretsmanager_secret" "proxy_secret" {
   name        = "bloxswaps/${var.environment}/proxy-secret"
-  description = "Bloxswaps ${var.environment} proxy secret env variable"
+  description = "Bloxswaps ${var.environment} proxy secret"
 }
 
 resource "aws_security_group" "proxy" {
@@ -132,6 +132,10 @@ module "ecs" {
         {
           name      = "PROXY_COUNTRY"
           valueFrom = "${aws_secretsmanager_secret.proxy_secret.arn}:country::"
+        },
+        {
+          name      = "KEY"
+          valueFrom = "${aws_secretsmanager_secret.proxy_secret.arn}:key::"
         }
       ]
 

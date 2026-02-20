@@ -65,3 +65,8 @@ variable "db_engine" {
   description = "The engine of the database"
   type        = string
 }
+
+variable "proxy_secret_arn" {
+  description = "The proxy secret ARN"
+  type        = string
+}
