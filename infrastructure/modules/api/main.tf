@@ -207,8 +207,8 @@ module "ecs_service" {
   container_definitions = {
     "bloxswaps-${var.environment}-api-container" = {
       image     = var.container_image
-      cpu       = 512
-      memory    = 1024
+      cpu       = 1024
+      memory    = 2048
       essential = true
 
       portMappings = [
