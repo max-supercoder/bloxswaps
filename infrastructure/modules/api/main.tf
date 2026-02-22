@@ -169,8 +169,8 @@ module "ecs_service" {
   name        = "bloxswaps-${var.environment}-api-service"
   cluster_arn = var.cluster_arn
 
-  cpu    = 512
-  memory = 1024
+  cpu    = 1024
+  memory = 2048
 
   subnet_ids         = var.private_subnets
   security_group_ids = [aws_security_group.api.id]
