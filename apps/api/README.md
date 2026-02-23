@@ -1,5 +1,7 @@
 # API
 
+A NestJS REST API that serves as the backend for the platform, handling requests from the frontend and coordinating with the database.
+
 ## Setup
 
 ### 1. Configure environment variables
