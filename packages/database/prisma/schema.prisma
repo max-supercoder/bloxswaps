@@ -153,7 +153,7 @@ model User {
   id                      String                   @id @default(cuid())
   createdAt               DateTime                 @default(now()) @map("created_at")
   robloxUserId            String                   @unique @map("roblox_user_id")
-  robloxUsername          String                   @unique @map("roblox_username") @db.Citext
+  robloxUsername          String                   @unique @map("roblox_username") @db.Citext // Make case insensitive text for efficient lookups
   robloxDisplayName       String                   @map("roblox_display_name")
   siteBalance             Decimal                  @default(0) @map("site_balance") @db.Decimal(1000, 2)
   roles                   Role[]                   @default([])
