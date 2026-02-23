@@ -4,7 +4,7 @@
 
 ### Prerequisites
 
-- [Node.js](https://nodejs.org/) ≥ 18
+- [Node.js](https://nodejs.org/) v22.15.0 (use [nvm](https://github.com/nvm-sh/nvm): `nvm use`)
 - [pnpm](https://pnpm.io/) 9
 - [Docker](https://www.docker.com/)
 
