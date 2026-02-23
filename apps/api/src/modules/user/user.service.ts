@@ -66,7 +66,6 @@ export class UserService {
       where: {
         robloxUsername: {
           equals: robloxUsername,
-          mode: 'insensitive',
         },
       },
     });

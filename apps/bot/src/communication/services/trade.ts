@@ -5,10 +5,10 @@ import {
   SiteBalanceTransactionReason,
   TradeRole,
   TradeStatus,
-} from "@bloxswaps/database";
-import { Decimal } from "decimal.js";
-import type { TradeItems } from "../../types/structure.types.js";
-import { inventoryService } from "./inventory.js";
+} from '@bloxswaps/database';
+import { Decimal } from 'decimal.js';
+import type { TradeItems } from '../../types/structure.types.js';
+import { inventoryService } from './inventory.js';
 
 const tradeInclude = {
   botTrades: {
@@ -21,7 +21,7 @@ const tradeInclude = {
         },
       },
     },
-    orderBy: { executionOrder: "asc" as const },
+    orderBy: { executionOrder: 'asc' as const },
   },
   affiliateTrade: true,
   user: {
@@ -61,7 +61,7 @@ export type UserTrade = {
   roles: string[];
   hasTrade: boolean;
   status: TradeStatus;
-  trade: (Omit<TradeWithAllRelations, "items"> & { items: TradeItems }) | null;
+  trade: (Omit<TradeWithAllRelations, 'items'> & { items: TradeItems }) | null;
 };
 
 const PROGRESS_GOALS = [
@@ -84,7 +84,7 @@ async function acquireTradeLock(tradeId: string): Promise<() => void> {
   });
   tradeStatusLocks.set(
     tradeId,
-    prev.then(() => lock),
+    prev.then(() => lock)
   );
   return prev.then(() => release);
 }
@@ -125,13 +125,13 @@ export const tradeService = {
           .filter((i) => i.tradeRole === TradeRole.USER)
           .reduce(
             (acc, i) => acc.plus(new Decimal(i.price.buyPrice).times(i.quantity)),
-            new Decimal(0),
+            new Decimal(0)
           );
         const receivedItemsValue = botTrade.items
           .filter((i) => i.tradeRole === TradeRole.APP)
           .reduce(
             (acc, i) => acc.plus(new Decimal(i.price.sellPrice).times(i.quantity)),
-            new Decimal(0),
+            new Decimal(0)
           );
 
         const net = givenItemsValue
@@ -171,7 +171,7 @@ export const tradeService = {
     }
 
     inventoryService.settleTradeItemQuantitiesOnComplete(botTradeId).catch((error) => {
-      console.error("error", `Failed to revalidate trade item quantities after trade`, {
+      console.error('error', `Failed to revalidate trade item quantities after trade`, {
         botId,
         tradeId: botTradeId,
         error,
@@ -215,7 +215,7 @@ export const tradeService = {
    */
   getTradeById: async (
     tradeId: string,
-    inProgressOnly = false,
+    inProgressOnly = false
   ): Promise<TradeWithAllRelations | null> => {
     if (inProgressOnly) {
       const trade = await prisma.trade.findFirst({
@@ -237,7 +237,7 @@ export const tradeService = {
    */
   getBotTradeById: async (
     botTradeId: number,
-    inProgressOnly = false,
+    inProgressOnly = false
   ): Promise<BotTradeWithAllRelations | null> => {
     if (inProgressOnly) {
       const botTrade = await prisma.botTrade.findFirst({
@@ -261,7 +261,7 @@ export const tradeService = {
     return prisma.botTrade.findFirst({
       where: { botId, status: { not: BotTradeStatus.COMPLETED } },
       include: botTradeInclude,
-      orderBy: { id: "desc" },
+      orderBy: { id: 'desc' },
     });
   },
 
@@ -277,7 +277,6 @@ export const tradeService = {
           user: {
             robloxUsername: {
               equals: robloxUsername,
-              mode: "insensitive",
             },
           },
           status: TradeStatus.IN_PROGRESS,
@@ -388,7 +387,7 @@ export const tradeService = {
                 });
 
                 console.log(
-                  `User ${user.id} reached milestone of ${goal.amount} and earned a bonus of ${goal.reward}`,
+                  `User ${user.id} reached milestone of ${goal.amount} and earned a bonus of ${goal.reward}`
                 );
               }
             }
@@ -406,7 +405,7 @@ export const tradeService = {
 
       return { success: true };
     } catch (error: any) {
-      console.error("Trade status update error:", error);
+      console.error('Trade status update error:', error);
       return { success: false, error: error.message };
     } finally {
       releaseLock();
@@ -421,7 +420,7 @@ export const tradeService = {
     tx: Prisma.TransactionClient,
     trade: TradeWithAllRelations,
     totalProfit: Decimal,
-    givenItemsValue: Decimal,
+    givenItemsValue: Decimal
   ) => {
     console.log(
       `[handleAffiliateCalculations] Starting affiliate calculations for trade ${trade.id}`,
@@ -432,7 +431,7 @@ export const tradeService = {
         givenItemsValue: givenItemsValue.toString(),
         hasAffiliateCode: !!trade.user.appliedAffiliateCode,
         affiliateCodeId: trade.user.appliedAffiliateCode?.id || null,
-      },
+      }
     );
 
     try {
@@ -441,10 +440,10 @@ export const tradeService = {
         console.log(
           `[handleAffiliateCalculations] Skipping affiliate calculations for trade ${trade.id}:`,
           {
-            reason: "No affiliate code applied",
+            reason: 'No affiliate code applied',
             hasAffiliateCode: !!trade.user.appliedAffiliateCode,
             tradeId: trade.id,
-          },
+          }
         );
         return;
       }
@@ -462,7 +461,7 @@ export const tradeService = {
           totalProfit: totalProfit.toString(),
           affiliateProfit: affiliateProfit.toString(),
           affiliateCodeId: trade.user.appliedAffiliateCode.id,
-        },
+        }
       );
 
       const affiliateTradeResult = await tx.affiliateTrade.create({
@@ -482,7 +481,7 @@ export const tradeService = {
           tradeId: trade.id,
           affiliateCodeId: trade.user.appliedAffiliateCode.id,
           affiliateProfit: affiliateProfit.toString(),
-        },
+        }
       );
     } catch (error) {
       console.error(
@@ -494,7 +493,7 @@ export const tradeService = {
           userId: trade.userId,
           givenItemsValue: givenItemsValue.toString(),
           totalProfit: totalProfit.toString(),
-        },
+        }
       );
       // Don't throw error to prevent trade completion from failing
     }
