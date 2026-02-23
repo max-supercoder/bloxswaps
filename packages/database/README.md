@@ -1,5 +1,7 @@
 # Database
 
+A PostgreSQL database that serves as the primary data store for the platform. Both the backend API and the bots interact with it via a shared Prisma client generated from this package.
+
 ## Setup
 
 ### 1. Configure environment variables
