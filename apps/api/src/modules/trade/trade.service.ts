@@ -28,8 +28,8 @@ import {
 } from 'src/common/types/trade.types';
 import {
   INVENTORY_VERIFY_THRESHOLD,
-  TRADE_CANCELLATION_MAX_SECONDS,
   TRADE_CANCELLATION_COOLDOWN,
+  TRADE_CANCELLATION_MAX_SECONDS,
   TRADE_CANCELLATION_STEP_SECONDS,
   TRADE_CANCELLATION_WINDOW_SECONDS,
   TRADE_USER_CANCEL_REASON,
@@ -308,7 +308,9 @@ export class TradeService {
       if (botsByLoad.length === 0)
         throw new InternalServerErrorException('No bots available to trade with');
 
-      const receiveItemDetailsIds = [...new Set(tradeMap.receiveItems.map((item) => item.itemDetails.id))];
+      const receiveItemDetailsIds = [
+        ...new Set(tradeMap.receiveItems.map((item) => item.itemDetails.id)),
+      ];
       const reservationsByBot = await this.getInProgressReservationsByBotAndItem(
         tx,
         receiveItemDetailsIds
@@ -697,10 +699,7 @@ export class TradeService {
     return await this.prisma.trade.findMany({
       where: {
         user: {
-          robloxUsername: {
-            equals: robloxUsername,
-            mode: 'insensitive',
-          },
+          robloxUsername: { equals: robloxUsername },
         },
       },
       include: {

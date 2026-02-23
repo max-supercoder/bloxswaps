@@ -1,4 +1,4 @@
-import { prisma } from "@bloxswaps/database";
+import { prisma } from '@bloxswaps/database';
 
 export const userService = {
   /**
@@ -11,7 +11,6 @@ export const userService = {
       where: {
         robloxUsername: {
           equals: robloxUsername,
-          mode: "insensitive",
         },
       },
       select: {
@@ -41,9 +40,9 @@ export const userService = {
         },
       });
 
-      return user?.roles?.includes("ADMIN") || false;
+      return user?.roles?.includes('ADMIN') || false;
     } catch (error) {
-      console.error("Error checking admin status:", error);
+      console.error('Error checking admin status:', error);
       return false;
     }
   },
