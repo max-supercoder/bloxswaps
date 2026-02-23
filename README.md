@@ -28,7 +28,7 @@ To stop them:
 pnpm db:stop:dev
 ```
 
-### 3. App-specific setup
+### App-specific setup
 
 - [apps/api/README.md](apps/api/README.md) — API environment and dev server
 - [packages/database/README.md](packages/database/README.md) — migrations and seeding

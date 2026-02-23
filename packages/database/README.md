@@ -16,6 +16,12 @@ The defaults match the local Docker database — no changes needed for local dev
 pnpm db:migrate
 ```
 
+After running migrations, re-run `pnpm install`. This rebuilds the generated Prisma client and its TypeScript types, ensuring all packages that depend on `@bloxswaps/database` (such as the API) pick up the latest schema changes.
+
+```bash
+pnpm install
+```
+
 ### 3. Seed item data
 
 Populates the database with default MM2 item data (names, rarities, asset IDs, etc.), which is required for prices to be scraped, trades to be created, and so on.
