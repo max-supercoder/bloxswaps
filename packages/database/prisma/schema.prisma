@@ -115,6 +115,8 @@ model TradeItem {
   botTrade      BotTrade    @relation(fields: [botTradeId], references: [id])
   botTradeId    Int         @map("bot_trade_id")
 
+  @@index([itemDetailsId])
+  @@index([botTradeId])
   @@index([tradeRole, itemDetailsId, botTradeId])
   @@map("trade_item")
 }
