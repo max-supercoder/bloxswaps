@@ -13,7 +13,6 @@ export function normalizeRobloxName(name: string): string {
     .replace(NORMALIZATION_MAP.fiveToS, "s")
     .replace(NORMALIZATION_MAP.oneLikeToL, "l")
     .replace(NORMALIZATION_MAP.vToW, "w")
-    .replace(NORMALIZATION_MAP.qToP, "p")
     .replace(NORMALIZATION_MAP.eToA, "a")
     .replace(NORMALIZATION_MAP.cToS, "s")
     .replace(NORMALIZATION_MAP.repeatLetters, "$1");

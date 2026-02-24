@@ -9,7 +9,6 @@ export const NORMALIZATION_MAP = {
   fiveToS: /5/g,
   oneLikeToL: /[1li]/g,
   vToW: /v/g,
-  qToP: /q/g,
   eToA: /e/g,
   cToS: /c/g,
   repeatLetters: /([a-z])\1+/g,

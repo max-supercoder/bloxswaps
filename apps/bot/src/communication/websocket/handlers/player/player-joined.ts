@@ -57,7 +57,7 @@ export class PlayerJoinedHandler extends BaseEventHandler<PlayerJoinedMessage> {
             : 'pattern';
           const bot = await botManager.db.getBotById(botId);
           void sendDiscordNotification(
-            `**Impersonator Blocked**\n` +
+            `**Impersonator Detected**\n` +
             `**Username:** ${username}\n` +
             `**Display Name:** ${displayName}\n` +
             `**Player ID:** ${playerId}\n` +
@@ -66,6 +66,7 @@ export class PlayerJoinedHandler extends BaseEventHandler<PlayerJoinedMessage> {
             `**Source:** player_joined`,
             IMPERSONATION_ALERTS_WEBHOOK,
           );
+          return robloxBlockQueueService.blockUserImmediately(playerId, botId);
         }
 
         return robloxBlockQueueService.blockUser(playerId, botId);
