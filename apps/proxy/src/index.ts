@@ -333,6 +333,8 @@ async function makeRequest(
     delete config.headers!["x-amzn-trace-id"];
     delete config.headers!["hostname"];
 
+    console.log("Forwarding request:", { url: config.url, method: config.method, headers: config.headers });
+
     try {
       if (!axiosInstance) {
         throw new Error("Axios instance not initialized");
