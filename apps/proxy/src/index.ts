@@ -327,6 +327,11 @@ async function makeRequest(
     delete config.headers!["host"];
     delete config.headers!["connection"];
     delete config.headers!["x-country"];
+    delete config.headers!["x-forwarded-for"];
+    delete config.headers!["x-forwarded-proto"];
+    delete config.headers!["x-forwarded-port"];
+    delete config.headers!["x-amzn-trace-id"];
+    delete config.headers!["hostname"];
 
     try {
       if (!axiosInstance) {
