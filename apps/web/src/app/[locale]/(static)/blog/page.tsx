@@ -72,7 +72,7 @@ export function generateStaticParams() {
   return routing.locales.map((locale) => ({ locale }));
 }
 
-export const revalidate = 3600;
+export const revalidate = 86400;
 
 interface BlogIndexPageProps {
   params: Promise<{ locale: Locale }>;

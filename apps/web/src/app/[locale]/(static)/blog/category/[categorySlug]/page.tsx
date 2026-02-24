@@ -4,7 +4,7 @@ import { Breadcrumbs } from "@web/src/components/Breadcrumbs";
 import JsonLd from "@web/src/components/JsonLd";
 import { permanentRedirect } from "@web/src/i18n/navigation";
 import { routing } from "@web/src/i18n/routing";
-import type { Blog, Category } from "@web/src/lib/contentful/__generated/sdk";
+import type { Blog } from "@web/src/lib/contentful/__generated/sdk";
 import { getContentfulClient } from "@web/src/lib/contentful/contentfulClient";
 import type { BreadcrumbItem } from "@web/src/types/breadcrumbs";
 import { generateBreadcrumbListSchema } from "@web/src/utils/seo";
@@ -25,10 +25,8 @@ interface BlogPost extends Blog {
   };
 }
 
-export const revalidate = 3600;
-
-// Force static generation
-// export const dynamic = 'force-static';
+export const revalidate = 86400;
+export const dynamicParams = true;
 
 interface CategoryPageProps {
   params: Promise<{ categorySlug: string; locale: Locale }>;
@@ -281,40 +279,17 @@ export default async function CategoryPage({
   );
 }
 
-async function getAllCategories(locale: string) {
-  const client = getContentfulClient({ preview: false });
-  let skip = 0;
-  const categories: Category[] = [];
-  const limit = 100;
-  let hasMore = true;
-
-  while (hasMore) {
-    const result = await client.GetCategoryCollection({
-      limit,
-      preview: false,
-      locale,
-      skip,
-    });
-    const categoryCollection = result.categoryCollection;
-    if (categoryCollection?.items) {
-      categories.push(
-        ...(categoryCollection.items.filter((item) => !!item) as unknown as Category[]),
-      );
-    }
-
-    if (!categoryCollection?.items || categoryCollection.items.length < limit) {
-      hasMore = false;
-    }
-    skip += limit;
-  }
-  return categories;
-}
-
 export async function generateStaticParams() {
-  const allCategories = await getAllCategories("en");
-  const slugs = allCategories.map((c) => c.slug).filter((s): s is string => !!s);
-
-  return routing.locales.flatMap((locale) =>
-    slugs.map((categorySlug) => ({ locale, categorySlug })),
-  );
+  try {
+    const client = getContentfulClient({ preview: false });
+    const result = await client.GetCategoryCollection({ limit: 100, preview: false, locale: "en" });
+    const slugs = (result.categoryCollection?.items ?? [])
+      .filter((c): c is NonNullable<typeof c> => !!c?.slug)
+      .map((c) => c.slug!);
+    return routing.locales.flatMap((locale) =>
+      slugs.map((categorySlug) => ({ locale, categorySlug })),
+    );
+  } catch {
+    return [];
+  }
 }
