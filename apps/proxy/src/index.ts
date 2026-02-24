@@ -332,6 +332,7 @@ async function makeRequest(
     delete config.headers!["x-forwarded-port"];
     delete config.headers!["x-amzn-trace-id"];
     delete config.headers!["hostname"];
+    delete config.headers!["referer"];
 
     console.log("Forwarding request:", { url: config.url, method: config.method, headers: config.headers });
 
