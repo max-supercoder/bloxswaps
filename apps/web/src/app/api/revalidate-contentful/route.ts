@@ -1,12 +1,9 @@
-// app/api/revalidate/route.ts
 import config from "@web/data/i18n-shared.config";
 import { env } from "@web/env.mjs";
-import { getContentfulClient } from "@web/src/lib/contentful/contentfulClient";
-import { revalidatePath } from "next/cache";
+import { revalidatePath, revalidateTag } from "next/cache";
 import { NextResponse } from "next/server";
 
 export async function POST(request: Request) {
-  // Verify the secret from Contentful webhook
   const secret = request.headers.get("secret");
   if (secret !== env.REVALIDATE_SECRET) {
     return NextResponse.json({ message: "Unauthorized" }, { status: 401 });
@@ -14,21 +11,19 @@ export async function POST(request: Request) {
 
   const body = await request.json();
 
-  // Check if this is a deleted entry
+  revalidateTag("contentful", { expire: 0 });
+
   const isDeleted = body.sys?.type === "DeletedEntry";
 
-  // For deleted entries, revalidate all blog pages
   if (isDeleted) {
     try {
-      // Revalidate all blog index pages for all locales
       for (const locale of config.locales) {
-        // Add all your supported locales
-        await revalidatePath(`/${locale === "en" ? "" : `${locale}/`}blog`);
+        revalidatePath(`/${locale === "en" ? "" : `${locale}/`}blog`);
       }
-      await revalidatePath("/sitemap.xml");
+      revalidatePath("/sitemap.xml");
       return NextResponse.json({
         revalidated: true,
-        message: "Blog index pages revalidated due to deleted content",
+        message: "All Contentful cache and blog index pages revalidated due to deleted content",
       });
     } catch (error) {
       return NextResponse.json(
@@ -38,67 +33,42 @@ export async function POST(request: Request) {
     }
   }
 
-  // For published entries, extract locale and slug directly from the webhook payload if possible
-  if (body.fields?.slug && body.fields?.locale) {
+  const slug =
+    body.fields?.slug?.["en-US"] ??
+    body.fields?.slug?.en ??
+    body.sys?.slug;
+  const locale =
+    body.fields?.locale?.["en-US"] ??
+    body.fields?.locale?.en ??
+    "en";
+
+  if (slug) {
     try {
-      const slug = body.fields.slug["en-US"];
-      const locale = body.fields.locale["en-US"];
+      const path = locale === "en" ? `/blog/${slug}` : `/${locale}/blog/${slug}`;
 
-      if (slug && locale) {
-        const path = locale === "en" ? `/blog/${slug}` : `/${locale}/blog/${slug}`;
-
-        await revalidatePath(path);
-        await revalidatePath(`/${locale === "en" ? "" : `${locale}/`}blog`);
-        await revalidatePath("/sitemap.xml");
-
-        return NextResponse.json({
-          revalidated: true,
-          path,
-          source: "webhook-payload",
-        });
-      }
-    } catch (error) {
-      // If we can't extract from webhook payload, continue to fallback method
-      console.error("Failed to extract from webhook payload:", error);
-    }
-  }
-
-  // Fallback: Query Contentful API to get the entry details
-  try {
-    const contentfulClient = await getContentfulClient();
-    const entry = await contentfulClient.GetBlogById({
-      id: body.sys.id,
-    });
-
-    if (!entry || !entry.blogCollection?.items?.length) {
-      // If entry not found, revalidate all blog pages
-      for (const locale of ["en", "es", "fr"]) {
-        await revalidatePath(`/${locale === "en" ? "" : `${locale}/`}blog`);
-      }
-      await revalidatePath("/sitemap.xml");
+      revalidatePath(path);
+      revalidatePath(`/${locale === "en" ? "" : `${locale}/`}blog`);
+      revalidatePath("/sitemap.xml");
 
       return NextResponse.json({
         revalidated: true,
-        message: "Blog index pages revalidated (entry not found in API)",
+        path,
+        source: "webhook-payload",
       });
+    } catch (error) {
+      console.error("Failed to revalidate specific path:", error);
     }
+  }
 
-    const slug = entry.blogCollection?.items[0]?.slug;
-    if (!slug) {
-      throw new Error("Slug not found");
+  try {
+    for (const locale of config.locales) {
+      revalidatePath(`/${locale === "en" ? "" : `${locale}/`}blog`);
     }
-    const locale = entry.blogCollection?.items[0]?.locale;
-
-    const path = locale === "en" ? `/blog/${slug}` : `/${locale}/blog/${slug}`;
-
-    await revalidatePath(path);
-    await revalidatePath(`/${locale === "en" ? "" : `${locale}/`}blog`);
-    await revalidatePath("/sitemap.xml");
+    revalidatePath("/sitemap.xml");
 
     return NextResponse.json({
       revalidated: true,
-      path,
-      source: "contentful-api",
+      message: "All Contentful cache and blog pages revalidated (slug not in webhook payload)",
     });
   } catch (error) {
     return NextResponse.json(

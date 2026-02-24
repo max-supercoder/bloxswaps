@@ -1,16 +1,86 @@
 import { env } from "@web/env.mjs";
+import { unstable_cache } from "next/cache";
 import type { MetadataRoute } from "next";
 import EnglishOnlyRoutes from "../../data/englishOnlyRoutes.js";
 import { routing } from "../i18n/routing";
 import type { Blog, Category, Sdk } from "../lib/contentful/__generated/sdk";
 import { getContentfulClient } from "../lib/contentful/contentfulClient";
 
-export const revalidate = 3600;
+export const revalidate = 86400;
 
-// Generate one sitemap per locale: /sitemap/en.xml, /sitemap/es.xml, etc.
 export async function generateSitemaps() {
   return routing.locales.map((locale) => ({ id: locale }));
 }
+
+async function fetchCategories(locale: string) {
+  try {
+    const client = getContentfulClient({ preview: false });
+    let skip = 0;
+    const categories: Category[] = [];
+    const limit = 1000;
+    let hasMore = true;
+    while (hasMore) {
+      const result = await client.GetCategoryCollection({
+        limit,
+        preview: false,
+        locale,
+        skip,
+      });
+      categories.push(
+        ...(result.categoryCollection?.items?.filter((item) => !!item) as unknown as Category[]),
+      );
+      const fetchedItems = result.categoryCollection?.items;
+      if (!fetchedItems || fetchedItems.length < limit) {
+        hasMore = false;
+      }
+      skip += limit;
+    }
+    return categories;
+  } catch (error) {
+    console.error(`Error fetching categories for sitemap (locale: ${locale}):`, error);
+    return [];
+  }
+}
+
+async function fetchBlogs(locale: string) {
+  try {
+    const client = getContentfulClient({ preview: false });
+    let skip = 0;
+    const blogs: Blog[] = [];
+    const limit = 1000;
+    let hasMore = true;
+    while (hasMore) {
+      const result = await client.GetBlogPostCollection({
+        limit,
+        preview: false,
+        locale,
+        skip,
+      });
+      blogs.push(...(result.blogCollection?.items?.filter((item) => !!item) as unknown as Blog[]));
+      const fetchedBlogItems = result.blogCollection?.items;
+      if (!fetchedBlogItems || fetchedBlogItems.length < limit) {
+        hasMore = false;
+      }
+      skip += limit;
+    }
+    return blogs;
+  } catch (error) {
+    console.error(`Error fetching blogs for sitemap (locale: ${locale}):`, error);
+    return [];
+  }
+}
+
+const cachedGetCategories = unstable_cache(
+  fetchCategories,
+  ["sitemap-categories"],
+  { tags: ["contentful", "contentful-categories"], revalidate: 86400 },
+);
+
+const cachedGetBlogs = unstable_cache(
+  fetchBlogs,
+  ["sitemap-blogs"],
+  { tags: ["contentful", "contentful-blogs"], revalidate: 86400 },
+);
 
 export default async function sitemap(props: {
   id: Promise<string>;
@@ -40,56 +110,8 @@ export default async function sitemap(props: {
     return EnglishOnlyRoutes.includes(route);
   };
 
-  const getCategories = async (client: Sdk, loc: string) => {
-    let skip = 0;
-    const categories: Category[] = [];
-    const limit = 1000;
-    let hasMore = true;
-    while (hasMore) {
-      const result = await client.GetCategoryCollection({
-        limit,
-        preview: false,
-        locale: loc,
-        skip,
-      });
-      categories.push(
-        ...(result.categoryCollection?.items?.filter((item) => !!item) as unknown as Category[]),
-      );
-      const fetchedItems = result.categoryCollection?.items;
-      if (!fetchedItems || fetchedItems.length < limit) {
-        hasMore = false;
-      }
-      skip += limit;
-    }
-    return categories;
-  };
-
-  const getBlogs = async (client: Sdk, loc: string) => {
-    let skip = 0;
-    const blogs: Blog[] = [];
-    const limit = 1000;
-    let hasMore = true;
-    while (hasMore) {
-      const result = await client.GetBlogPostCollection({
-        limit,
-        preview: false,
-        locale: loc,
-        skip,
-      });
-      blogs.push(...(result.blogCollection?.items?.filter((item) => !!item) as unknown as Blog[]));
-      const fetchedBlogItems = result.blogCollection?.items;
-      if (!fetchedBlogItems || fetchedBlogItems.length < limit) {
-        hasMore = false;
-      }
-      skip += limit;
-    }
-    return blogs;
-  };
-
   const sitemapEntries: MetadataRoute.Sitemap = [];
-  const client = getContentfulClient({ preview: false });
 
-  // --- Static routes ---
   const excludedRoutePrefixes = ["/admin", "/affiliate", "/profile", "/profit"];
   const isExcludedFromSitemap = (routePath: string) =>
     excludedRoutePrefixes.some(
@@ -104,7 +126,6 @@ export default async function sitemap(props: {
 
   for (const routePath of pathsToProcess) {
     if (isRouteEnglishOnly(routePath)) {
-      // English-only routes only appear in the English sitemap
       if (locale !== "en") continue;
 
       let changeFrequency: MetadataRoute.Sitemap[0]["changeFrequency"] = "yearly";
@@ -175,8 +196,7 @@ export default async function sitemap(props: {
     }
   }
 
-  // --- Blog posts (locale-specific, no alternates) ---
-  const blogs = await getBlogs(client, locale);
+  const blogs = await cachedGetBlogs(locale);
   for (const blog of blogs) {
     sitemapEntries.push({
       url: `${baseUrl}${locale === routing.defaultLocale ? "" : `/${locale}`}/blog/${blog.slug}`,
@@ -186,10 +206,9 @@ export default async function sitemap(props: {
     });
   }
 
-  // --- Blog categories (all slugs across locales, with alternates) ---
   const allCategorySlugs = new Set<string>();
   for (const loc of routing.locales) {
-    const categoriesInLocale = await getCategories(client, loc);
+    const categoriesInLocale = await cachedGetCategories(loc);
     for (const category of categoriesInLocale) {
       if (category.slug) {
         allCategorySlugs.add(category.slug);
