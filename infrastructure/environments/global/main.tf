@@ -12,3 +12,8 @@ module "ecr_api" {
 module "iam_roles" {
   source = "../../modules/iam"
 }
+
+module "certificate" {
+  source      = "../../modules/certificate"
+  domain_name = "bloxswaps.com"
+}
