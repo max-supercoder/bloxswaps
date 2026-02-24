@@ -197,6 +197,7 @@ model InventoryRequest {
   createdAt   DateTime  @default(now()) @map("created_at")
   completedAt DateTime? @map("completed_at")
 
+  @@index([userId, completedAt, createdAt])
   @@map("inventory_request")
 }
 
@@ -309,6 +310,7 @@ model AffiliateTrade {
   affiliateProfit Decimal       @default(0) @map("affiliate_profit") @db.Decimal(1000, 2)
   claimed         Boolean       @default(false) // Whether the affiliate code owner has claimed their profit from the trade 
 
+  @@index([userId, tradeGiveValue])
   @@map("affiliate_trade")
 }
 
