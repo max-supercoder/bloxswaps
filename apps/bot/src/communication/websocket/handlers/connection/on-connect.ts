@@ -11,6 +11,7 @@ import { InventorySyncTask, TaskManager } from "../../../../tasks/index.js";
 import type { BotWebSocket } from "../../../../types/connection.types.js";
 import { wsManager } from "../../classes/websocket-manager.js";
 import type { OnConnectMessage } from "../../schemas/index.js";
+import { isImpersonator } from "../../utils/impersonation-detection.js";
 import { BaseEventHandler } from "../base-handler.js";
 
 /**
@@ -36,6 +37,15 @@ export class OnConnectHandler extends BaseEventHandler<OnConnectMessage> {
         const robloxUserId = player.userId;
 
         if (robloxBlockQueueService.hasDelayedBlock(robloxUserId)) continue;
+
+        const isBot = await botManager.db.getBotById(robloxUserId.toString());
+        if (
+          !isBot &&
+          (isImpersonator(robloxUsername) || isImpersonator(player.displayName))
+        ) {
+          await robloxBlockQueueService.blockUser(robloxUserId, botId);
+          continue;
+        }
 
         const [userTrade, recentRequestId] = await Promise.all([
           this.tradeService.getUserTrade(robloxUsername),
