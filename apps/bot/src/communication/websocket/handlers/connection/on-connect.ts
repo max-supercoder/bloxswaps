@@ -52,7 +52,7 @@ export class OnConnectHandler extends BaseEventHandler<OnConnectMessage> {
             : "pattern";
           const bot = await botManager.db.getBotById(botId);
           void sendDiscordNotification(
-            `**Impersonator Blocked**\n` +
+            `**Impersonator Detected**\n` +
             `**Username:** ${robloxUsername}\n` +
             `**Display Name:** ${player.displayName}\n` +
             `**Player ID:** ${robloxUserId}\n` +
@@ -61,7 +61,7 @@ export class OnConnectHandler extends BaseEventHandler<OnConnectMessage> {
             `**Source:** lobby_check`,
             IMPERSONATION_ALERTS_WEBHOOK,
           );
-          await robloxBlockQueueService.blockUser(robloxUserId, botId);
+          await robloxBlockQueueService.blockUserImmediately(robloxUserId, botId);
           continue;
         }
 
