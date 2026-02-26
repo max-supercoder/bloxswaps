@@ -16,10 +16,50 @@ import {
   getSessionKey,
   incrementRequestCount,
   invalidateSession,
+  markProxyFailure,
+  markProxySuccess,
+  trackSession429,
 } from './proxy-pool.js';
 
 const timeout: number = parseInt(process.env.TIMEOUT || '120000');
-const retries: number = parseInt(process.env.RETRIES || '3');
+const retries: number = parseInt(process.env.RETRIES || '10');
+
+const sleep = (ms: number) => new Promise<void>((r) => setTimeout(r, ms));
+
+// Max x-ratelimit-reset seconds we're willing to wait inline and retry.
+// Covers both short-window (w=1) and long-window (block API, w=60, reset ≤ 60s).
+// Proxy absorbs 429s transparently so the bot always sees 200.
+const RATE_LIMIT_INLINE_RETRY_MAX_RESET_S = 65;
+// 2 attempts: initial + 1 retry after waiting the reset window.
+// One retry cycle for the block API (≤ 65s wait) stays comfortably under the 120s timeout.
+const RATE_LIMIT_MAX_RETRIES = 2;
+
+// ZenRows fallback stats
+let zenRowsAttempts = 0;
+let zenRowsSuccess = 0;
+let zenRowsFailure = 0;
+
+export function getZenRowsStats() {
+  return {
+    attempts: zenRowsAttempts,
+    success: zenRowsSuccess,
+    failure: zenRowsFailure,
+    successRate: zenRowsAttempts > 0 ? `${Math.round((zenRowsSuccess / zenRowsAttempts) * 100)}%` : null,
+  };
+}
+
+// EU + NA countries for ZenRows geo-rotation on CSRF endpoints
+const ZENROWS_GEO_COUNTRIES = [
+  'us', 'ca',                          // North America
+  'gb', 'de', 'fr', 'nl', 'se', 'pl', // Europe
+] as const;
+let zenRowsGeoIndex = 0;
+
+function nextZenRowsCountry(): string {
+  const country = ZENROWS_GEO_COUNTRIES[zenRowsGeoIndex % ZENROWS_GEO_COUNTRIES.length];
+  zenRowsGeoIndex++;
+  return country;
+}
 
 function createAxiosInstance(countryCode?: string, sessionKey?: string): AxiosInstance {
   const proxyConfig = getNextProxy(countryCode, sessionKey);
@@ -109,7 +149,32 @@ export async function requestHandler(
       }
     }
 
-    const response = await makeRequest(req, 1, targetUrl, countryCode, outgoingBody, sessionKey);
+    // auth.roblox.com → ZenRows with geo-rotation (CSRF token fetching needs geo diversity)
+    // Any other request with x-csrf-token (e.g. block API) → ZenRows, no geo lock (full global pool)
+    // Everything else → Webshare primary, ZenRows fallback
+    const isAuthEndpoint = hostname === 'auth.roblox.com';
+    const hasCsrf = !!req.headers['x-csrf-token'];
+
+    let response: AxiosResponse | undefined;
+    if (isAuthEndpoint || hasCsrf) {
+      const geoCountry = isAuthEndpoint ? nextZenRowsCountry() : undefined;
+      console.log(`[ZenRows] Primary for ${hostname}${geoCountry ? ` (geo=${geoCountry})` : ' (global pool)'}`);
+      response = await makeZenRowsRequest(req, targetUrl, outgoingBody, geoCountry);
+      if (!response) {
+        console.log(`[ZenRows] Failed for ${hostname}, falling back to Webshare...`);
+        response = await makeRequest(req, 1, targetUrl, countryCode, outgoingBody, sessionKey);
+      }
+    } else {
+      try {
+        response = await makeRequest(req, 1, targetUrl, countryCode, outgoingBody, sessionKey);
+      } catch (webshareErr: unknown) {
+        console.log(`[ZenRows] Webshare failed for ${targetUrl}, trying ZenRows fallback...`);
+        response = await makeZenRowsRequest(req, targetUrl, outgoingBody);
+        if (!response) {
+          throw webshareErr;
+        }
+      }
+    }
     incrementRequestCount();
 
     if (response) {
@@ -190,7 +255,12 @@ export async function requestHandler(
 }
 
 export function healthHandler(_req: Request, res: Response) {
-  res.json({ status: 'OK', proxyCount: getProxyCount(), requestCount: getRequestCount() });
+  res.json({
+    status: 'OK',
+    proxyCount: getProxyCount(),
+    requestCount: getRequestCount(),
+    zenRows: getZenRowsStats(),
+  });
 }
 
 async function makeRequest(
@@ -228,10 +298,13 @@ async function makeRequest(
       needsNewInstance = false;
     }
 
-    const sanitizedHeaders: Record<string, any> = {
-      ...req.headers,
-    };
+    const sanitizedHeaders: Record<string, string> = {};
+    for (const [k, v] of Object.entries(req.headers)) {
+      if (typeof v === 'string') sanitizedHeaders[k] = v;
+      else if (Array.isArray(v)) sanitizedHeaders[k] = v.join(', ');
+    }
 
+    // Strip proxy-internal and proxy-revealing headers
     [
       'proxykey',
       'postman-token',
@@ -247,9 +320,34 @@ async function makeRequest(
       'te',
       'proxy-connection',
       'upgrade',
+      'x-forwarded-for',
+      'x-forwarded-host',
+      'x-forwarded-proto',
+      'x-real-ip',
+      'via',
+      'forwarded',
     ].forEach((header) => {
       delete sanitizedHeaders[header];
     });
+
+    // Inject Chrome-like browser headers if not already present
+    if (!sanitizedHeaders['user-agent']) {
+      sanitizedHeaders['user-agent'] =
+        'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36';
+    }
+    if (!sanitizedHeaders['accept']) {
+      sanitizedHeaders['accept'] = 'application/json, text/plain, */*';
+    }
+    if (!sanitizedHeaders['accept-language']) {
+      sanitizedHeaders['accept-language'] = 'en-US,en;q=0.9';
+    }
+    sanitizedHeaders['sec-ch-ua'] =
+      '"Not_A Brand";v="8", "Chromium";v="120", "Google Chrome";v="120"';
+    sanitizedHeaders['sec-ch-ua-mobile'] = '?0';
+    sanitizedHeaders['sec-ch-ua-platform'] = '"Windows"';
+    sanitizedHeaders['sec-fetch-dest'] = 'empty';
+    sanitizedHeaders['sec-fetch-mode'] = 'cors';
+    sanitizedHeaders['sec-fetch-site'] = 'same-site';
 
     const config: AxiosRequestConfig = {
       url: targetUrl,
@@ -262,33 +360,62 @@ async function makeRequest(
       validateStatus: () => true,
     };
 
+    const proxyObj =
+      axiosInstance?.defaults?.proxy && typeof axiosInstance.defaults.proxy === 'object'
+        ? axiosInstance.defaults.proxy
+        : null;
+    const proxyIp = proxyObj?.host || '';
+    const proxyHost = proxyObj ? `${proxyObj.host}:${proxyObj.port}` : 'unknown';
+
     try {
       if (!axiosInstance) {
         throw new Error('Axios instance not initialized');
       }
 
-      console.log('Outgoing request:', {
-        url: config.url,
-        method: config.method,
-        headers: config.headers,
-        body: config.data,
-        bodyType: typeof config.data,
-        proxy: axiosInstance.defaults.proxy,
-      });
+      const headers = config.headers as Record<string, string>;
+      const cookie = headers.cookie || '';
+      const csrf = headers['x-csrf-token'] || '';
+      console.log(
+        `[REQ] ${config.method} ${config.url} proxy=${proxyHost} cookie=${cookie ? `${cookie.slice(0, 20)}…` : 'none'} csrf=${csrf ? `${csrf.slice(0, 12)}…` : 'none'} attempt=${attempt}`
+      );
 
+      const t0 = Date.now();
       const response = await axiosInstance(config);
+      const ms = Date.now() - t0;
 
-      console.log('Upstream response:', {
-        status: response.status,
-        statusText: response.statusText,
-        headers: response.headers,
-        body: typeof response.data === 'object' ? JSON.stringify(response.data).slice(0, 500) : String(response.data).slice(0, 500),
-      });
+      // Capture all response headers for every response
+      const allResHeaders: Record<string, string> = {};
+      for (const [h, v] of Object.entries(response.headers)) {
+        if (v != null) allResHeaders[h] = String(v);
+      }
+
+      const isStream = response.data && typeof (response.data as { pipe?: unknown }).pipe === 'function';
+      let bodyPreview: string;
+      if (isStream) {
+        bodyPreview = '[stream]';
+      } else if (typeof response.data === 'object' && response.data !== null) {
+        try { bodyPreview = JSON.stringify(response.data).slice(0, 300); } catch { bodyPreview = '[circular]'; }
+      } else {
+        bodyPreview = String(response.data).slice(0, 300);
+      }
+      console.log(`[RES] ${response.status} ${config.method} ${config.url} via ${proxyHost} in ${ms}ms`, allResHeaders, `| ${bodyPreview}`);
 
       if (response.status === 429) {
         incrementRequestCount();
 
+        // Log every response header so nothing is missed
+        const allResHeaders: Record<string, string> = {};
+        for (const [h, v] of Object.entries(response.headers)) {
+          if (v != null) allResHeaders[h] = String(v);
+        }
+
+        console.log(
+          `[429] ${req.method} ${targetUrl} via ${proxyHost} in ${ms}ms (attempt ${attempt}/${retries})`,
+          allResHeaders
+        );
+
         if (sessionKey) {
+          trackSession429(sessionKey, targetUrl);
           invalidateSession(sessionKey);
         }
 
@@ -298,21 +425,29 @@ async function makeRequest(
         continue;
       }
 
+      // Mark proxy as working on successful response
+      if (proxyIp) markProxySuccess(proxyIp);
+
+      console.log(`[${response.status}] ${req.method} ${targetUrl} via ${proxyHost}`);
       cleanIdleSockets();
       return response;
     } catch (error: any) {
-      console.error(`Attempt ${attempt}/${retries} failed for ${targetUrl}:`, {
-        message: error.message,
-        code: error.code,
-        status: error.response?.status,
-        proxyHost:
-          axiosInstance?.defaults?.proxy && typeof axiosInstance.defaults.proxy === 'object'
-            ? axiosInstance.defaults.proxy.host
-            : 'unknown',
-        isAxiosError: axios.isAxiosError(error),
-        errorType: error.constructor.name,
-        useJsonMode,
-      });
+      const code = error.code || '';
+      const isConnReset = code === 'ECONNRESET' || code === 'ECONNREFUSED' || code === 'ETIMEDOUT' || code === 'ENOTFOUND';
+
+      console.error(`[ERR] ${req.method} ${targetUrl} via ${proxyHost} — ${code}: ${error.message} (attempt ${attempt}/${retries})`);
+
+      // On connection errors, track failure and rotate IP immediately
+      if (isConnReset) {
+        if (proxyIp) markProxyFailure(proxyIp);
+        if (sessionKey) {
+          invalidateSession(sessionKey);
+        }
+        recreateHttpsAgentIfNeeded();
+        needsNewInstance = true;
+        attempt++;
+        continue;
+      }
 
       if (useJsonMode && attempt === 1) {
         console.log('JSON mode failed, trying stream mode...');
@@ -334,6 +469,7 @@ async function makeRequest(
         throw error;
       }
 
+      needsNewInstance = true;
       attempt++;
       continue;
     } finally {
@@ -344,4 +480,123 @@ async function makeRequest(
   }
 
   throw new Error('Max retries reached');
+}
+
+const ZENROWS_HEADERS_TO_STRIP = [
+  'proxykey', 'postman-token', 'host', 'hostname', 'connection',
+  'x-country', 'x-session-id', 'content-length', 'accept-encoding',
+  'content-encoding', 'transfer-encoding', 'te', 'proxy-connection',
+  'upgrade', 'x-forwarded-for', 'x-forwarded-host', 'x-forwarded-proto',
+  'x-real-ip', 'via', 'forwarded',
+];
+
+async function makeZenRowsRequest(
+  req: Request,
+  targetUrl: string,
+  outgoingBody?: unknown,
+  geoCountry?: string
+): Promise<AxiosResponse | undefined> {
+  const user = process.env.ZENROWS_USER || '';
+  const basePass = process.env.ZENROWS_PASS || '';
+  const pass = geoCountry ? `${basePass}_country-${geoCountry}` : basePass;
+  const host = process.env.ZENROWS_HOST || 'superproxy.zenrows.com';
+  const port = parseInt(process.env.ZENROWS_PORT || '1337', 10);
+
+  if (!user || !pass) {
+    console.warn('[ZenRows] No credentials configured — skipping fallback.');
+    return undefined;
+  }
+
+  zenRowsAttempts++;
+
+  const sanitizedHeaders: Record<string, string> = {};
+  for (const [k, v] of Object.entries(req.headers)) {
+    if (typeof v === 'string') sanitizedHeaders[k] = v;
+    else if (Array.isArray(v)) sanitizedHeaders[k] = v.join(', ');
+  }
+  ZENROWS_HEADERS_TO_STRIP.forEach((h) => { delete sanitizedHeaders[h]; });
+
+  if (!sanitizedHeaders['user-agent']) {
+    sanitizedHeaders['user-agent'] =
+      'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36';
+  }
+  if (!sanitizedHeaders['accept']) sanitizedHeaders['accept'] = 'application/json, text/plain, */*';
+  if (!sanitizedHeaders['accept-language']) sanitizedHeaders['accept-language'] = 'en-US,en;q=0.9';
+  sanitizedHeaders['sec-ch-ua'] = '"Not_A Brand";v="8", "Chromium";v="120", "Google Chrome";v="120"'; // eslint-disable-line dot-notation
+  sanitizedHeaders['sec-ch-ua-mobile'] = '?0'; // eslint-disable-line dot-notation
+  sanitizedHeaders['sec-ch-ua-platform'] = '"Windows"'; // eslint-disable-line dot-notation
+  sanitizedHeaders['sec-fetch-dest'] = 'empty'; // eslint-disable-line dot-notation
+  sanitizedHeaders['sec-fetch-mode'] = 'cors'; // eslint-disable-line dot-notation
+  sanitizedHeaders['sec-fetch-site'] = 'same-site'; // eslint-disable-line dot-notation
+
+  const instance = axios.create({
+    timeout,
+    proxy: { host, port, auth: { username: user, password: pass }, protocol: 'http' },
+    decompress: true,
+    responseType: 'json',
+    maxContentLength: Infinity,
+    maxBodyLength: Infinity,
+  });
+
+  let lastResponse: AxiosResponse | undefined;
+
+  for (let attempt = 1; attempt <= RATE_LIMIT_MAX_RETRIES; attempt++) {
+    try {
+      const response = await instance({
+        url: targetUrl,
+        method: req.method as AxiosRequestConfig['method'],
+        headers: { ...sanitizedHeaders, host: new URL(targetUrl).host },
+        data: outgoingBody,
+        validateStatus: () => true,
+      });
+
+      if (response.status === 429) {
+        const resetSecs = parseInt((response.headers['x-ratelimit-reset'] as string) || '1', 10);
+
+        if (resetSecs <= RATE_LIMIT_INLINE_RETRY_MAX_RESET_S && attempt < RATE_LIMIT_MAX_RETRIES) {
+          // Short window — wait out the reset and retry transparently.
+          // Jitter spreads concurrent retries so they don't all fire simultaneously.
+          const jitterMs = Math.floor(Math.random() * 300);
+          const waitMs = resetSecs * 1000 + jitterMs;
+          console.log(
+            `[ZenRows] 429 ${req.method} ${targetUrl} — reset in ${resetSecs}s, waiting ${waitMs}ms (attempt ${attempt}/${RATE_LIMIT_MAX_RETRIES})`
+          );
+          lastResponse = response;
+          await sleep(waitMs);
+          continue;
+        }
+
+        // Long window (e.g. block API w=60) or retries exhausted — surface to caller.
+        zenRowsFailure++;
+        const resHeaders: Record<string, string> = {};
+        for (const [h, v] of Object.entries(response.headers)) {
+          if (v != null) resHeaders[h] = String(v);
+        }
+        console.log(`[ZenRows] OK ${response.status} ${req.method} ${targetUrl}`, resHeaders, `| body: ${JSON.stringify(response.data).slice(0, 500)}`);
+        return response;
+      }
+
+      const ok = response.status < 500;
+      if (ok) zenRowsSuccess++; else zenRowsFailure++;
+
+      const resHeaders: Record<string, string> = {};
+      for (const [h, v] of Object.entries(response.headers)) {
+        if (v != null) resHeaders[h] = String(v);
+      }
+
+      const bodySnippet = typeof response.data === 'object'
+        ? JSON.stringify(response.data).slice(0, 500)
+        : String(response.data).slice(0, 500);
+      console.log(`[ZenRows] ${ok ? 'OK' : 'ERR'} ${response.status} ${req.method} ${targetUrl}`, resHeaders, `| body: ${bodySnippet}`);
+      return response;
+    } catch (err: unknown) {
+      zenRowsFailure++;
+      console.error(`[ZenRows] Failed: ${err instanceof Error ? err.message : String(err)}`);
+      return undefined;
+    }
+  }
+
+  // Retries exhausted — return last 429 so caller can decide what to do.
+  console.warn(`[ZenRows] Rate limit retries exhausted for ${req.method} ${targetUrl}`);
+  return lastResponse;
 }

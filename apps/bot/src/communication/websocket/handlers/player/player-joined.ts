@@ -69,6 +69,11 @@ export class PlayerJoinedHandler extends BaseEventHandler<PlayerJoinedMessage> {
           return robloxBlockQueueService.blockUserImmediately(playerId, botId);
         }
 
+        // Banned users get blocked on every bot so they can't enter any lobby
+        if (isBanned) {
+          return robloxBlockQueueService.blockUserOnAllBots(playerId);
+        }
+
         return robloxBlockQueueService.blockUser(playerId, botId);
       }
 
