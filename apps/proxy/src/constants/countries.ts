@@ -225,7 +225,7 @@ export function getCountryCode(input: string): string | null {
   const normalizedInput = input.trim().toLowerCase();
 
   const countryNameKey = Object.keys(countryNameToCode).find(
-    (name) => name.toLowerCase() === normalizedInput
+    (name) => name.toLowerCase() === normalizedInput,
   );
   if (countryNameKey) {
     return countryNameToCode[countryNameKey];

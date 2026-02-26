@@ -1,0 +1,208 @@
+import axios, { type AxiosInstance, type AxiosRequestConfig, type AxiosResponse } from "axios";
+import type { Request } from "express";
+
+import {
+  cleanIdleSockets,
+  getOrCreateHttpsAgent,
+  httpAgent,
+  recreateHttpsAgentIfNeeded,
+} from "./agents.js";
+import {
+  getNextProxy,
+  incrementRequestCount,
+  invalidateSession,
+  markProxyFailure,
+  markProxySuccess,
+  trackSession429,
+} from "./proxy-pool.js";
+
+const timeout: number = parseInt(process.env.TIMEOUT || "120000", 10);
+const retries: number = parseInt(process.env.RETRIES || "10", 10);
+
+const HEADERS_TO_STRIP = [
+  "proxykey",
+  "postman-token",
+  "host",
+  "hostname",
+  "connection",
+  "x-country",
+  "x-session-id",
+  "content-length",
+  "accept-encoding",
+  "content-encoding",
+  "transfer-encoding",
+  "te",
+  "proxy-connection",
+  "upgrade",
+  "x-forwarded-for",
+  "x-forwarded-host",
+  "x-forwarded-proto",
+  "x-real-ip",
+  "via",
+  "forwarded",
+];
+
+function createJsonInstance(countryCode?: string, sessionKey?: string): AxiosInstance {
+  return axios.create({
+    timeout,
+    httpAgent,
+    httpsAgent: getOrCreateHttpsAgent(),
+    proxy: getNextProxy(countryCode, sessionKey),
+    decompress: true,
+    responseType: "json",
+    maxContentLength: Infinity,
+    maxBodyLength: Infinity,
+  });
+}
+
+function createStreamInstance(countryCode?: string, sessionKey?: string): AxiosInstance {
+  return axios.create({
+    timeout,
+    httpAgent,
+    httpsAgent: getOrCreateHttpsAgent(),
+    proxy: getNextProxy(countryCode, sessionKey),
+    decompress: true,
+    responseType: "stream",
+    maxContentLength: Infinity,
+    maxBodyLength: Infinity,
+  });
+}
+
+function buildHeaders(req: Request): Record<string, string> {
+  const headers: Record<string, string> = {};
+  for (const [k, v] of Object.entries(req.headers)) {
+    if (typeof v === "string") headers[k] = v;
+    else if (Array.isArray(v)) headers[k] = v.join(", ");
+  }
+  for (const h of HEADERS_TO_STRIP) delete headers[h];
+  if (!headers["user-agent"])
+    headers["user-agent"] =
+      "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36";
+  if (!headers.accept) headers.accept = "application/json, text/plain, */*";
+  if (!headers["accept-language"]) headers["accept-language"] = "en-US,en;q=0.9";
+  headers["sec-ch-ua"] = '"Not_A Brand";v="8", "Chromium";v="120", "Google Chrome";v="120"';
+  headers["sec-ch-ua-mobile"] = "?0";
+  headers["sec-ch-ua-platform"] = '"Windows"';
+  headers["sec-fetch-dest"] = "empty";
+  headers["sec-fetch-mode"] = "cors";
+  headers["sec-fetch-site"] = "same-site";
+  return headers;
+}
+
+export async function makeWebshareRequest(
+  req: Request,
+  initialAttempt: number,
+  targetUrl: string,
+  countryCode?: string,
+  // biome-ignore lint/suspicious/noExplicitAny: request body can be any type
+  outgoingBody?: any,
+  sessionKey?: string,
+): Promise<AxiosResponse | undefined> {
+  let attempt = initialAttempt;
+  let axiosInstance: AxiosInstance | null = null;
+  let needsNewInstance = true;
+  let useJsonMode = !sessionKey;
+
+  while (attempt <= retries) {
+    if (needsNewInstance) {
+      if (sessionKey) {
+        axiosInstance = createStreamInstance(countryCode, sessionKey);
+        useJsonMode = false;
+      } else if (
+        targetUrl.includes("/v1/") ||
+        targetUrl.includes("/v2/") ||
+        targetUrl.includes("/api/")
+      ) {
+        axiosInstance = createJsonInstance(countryCode);
+        useJsonMode = true;
+      } else {
+        axiosInstance = createStreamInstance(countryCode);
+        useJsonMode = false;
+      }
+      needsNewInstance = false;
+    }
+
+    const config: AxiosRequestConfig = {
+      url: targetUrl,
+      method: req.method as AxiosRequestConfig["method"],
+      headers: { ...buildHeaders(req), host: new URL(targetUrl).host },
+      data: outgoingBody,
+      validateStatus: () => true,
+    };
+
+    const proxyObj =
+      axiosInstance?.defaults?.proxy && typeof axiosInstance.defaults.proxy === "object"
+        ? axiosInstance.defaults.proxy
+        : null;
+    const proxyIp = proxyObj?.host || "";
+    const proxyHost = proxyObj ? `${proxyObj.host}:${proxyObj.port}` : "unknown";
+
+    try {
+      if (!axiosInstance) throw new Error("Axios instance not initialized");
+
+      const response = await axiosInstance(config);
+
+      if (response.status === 429) {
+        incrementRequestCount();
+        if (sessionKey) {
+          trackSession429(sessionKey, targetUrl);
+          invalidateSession(sessionKey);
+        }
+        recreateHttpsAgentIfNeeded();
+        needsNewInstance = true;
+        attempt++;
+        continue;
+      }
+
+      if (proxyIp) markProxySuccess(proxyIp);
+      cleanIdleSockets();
+      return response;
+    } catch (error: unknown) {
+      const err = error as { code?: string; message?: string };
+      const code = err.code || "";
+      const isConnReset =
+        code === "ECONNRESET" ||
+        code === "ECONNREFUSED" ||
+        code === "ETIMEDOUT" ||
+        code === "ENOTFOUND";
+      console.error(
+        `[ERR] ${req.method} ${targetUrl} via ${proxyHost} — ${code}: ${err.message} (attempt ${attempt}/${retries})`,
+      );
+
+      if (isConnReset) {
+        if (proxyIp) markProxyFailure(proxyIp);
+        if (sessionKey) invalidateSession(sessionKey);
+        recreateHttpsAgentIfNeeded();
+        needsNewInstance = true;
+        attempt++;
+        continue;
+      }
+
+      if (useJsonMode && attempt === 1) {
+        useJsonMode = false;
+        needsNewInstance = true;
+        attempt = 1;
+        continue;
+      }
+
+      if (axios.isAxiosError(error)) {
+        if (error.response) {
+          cleanIdleSockets();
+          return error.response;
+        }
+      }
+
+      if (attempt >= retries) {
+        console.error(`Max retries reached for ${targetUrl}. Final error:`, err.message);
+        throw error;
+      }
+
+      needsNewInstance = true;
+      attempt++;
+    } finally {
+      if (attempt > retries) axiosInstance = null;
+    }
+  }
+
+  throw new Error("Max retries reached");
+}
