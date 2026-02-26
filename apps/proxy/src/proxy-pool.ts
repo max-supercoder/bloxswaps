@@ -86,17 +86,31 @@ async function fetchProxyList(): Promise<WebshareProxy[]> {
     throw new Error('WEBSHARE_API_TOKEN is not set.');
   }
 
+  console.log(`Fetching proxy list (token: ${WEBSHARE_API_TOKEN.slice(0, 6)}...)`);
+
   const allProxies: WebshareProxy[] = [];
   let url: string | null =
     'https://proxy.webshare.io/api/v2/proxy/list/?mode=direct&page=1&page_size=100';
 
   while (url) {
-    const response: { data: WebshareApiResponse } = await axios.get(url, {
-      headers: { Authorization: `Token ${WEBSHARE_API_TOKEN}` },
-      timeout: 15000,
-    });
-    allProxies.push(...response.data.results);
-    url = response.data.next;
+    try {
+      const response: { data: WebshareApiResponse } = await axios.get(url, {
+        headers: { Authorization: `Token ${WEBSHARE_API_TOKEN}` },
+        timeout: 30000,
+      });
+      allProxies.push(...response.data.results);
+      url = response.data.next;
+    } catch (error: any) {
+      console.error('Webshare API request failed:', {
+        url,
+        code: error.code,
+        message: error.message,
+        status: error.response?.status,
+        statusText: error.response?.statusText,
+        isAxiosError: axios.isAxiosError(error),
+      });
+      throw error;
+    }
   }
 
   const validProxies = allProxies.filter((p) => p.valid);
