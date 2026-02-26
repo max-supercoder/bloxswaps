@@ -1,347 +1,155 @@
-import axios, { AxiosInstance, AxiosRequestConfig, AxiosResponse } from 'axios';
-import { NextFunction, Request, Response } from 'express';
+import type { AxiosResponse } from "axios";
+import type { NextFunction, Request, Response } from "express";
 
+import { getCountryCode } from "./constants/countries.js";
+import { isValidHostname } from "./constants/hostnames.js";
 import {
-  cleanIdleSockets,
-  getOrCreateHttpsAgent,
-  httpAgent,
-  recreateHttpsAgentIfNeeded,
-} from './agents.js';
-import { getCountryCode } from './constants/countries.js';
-import { isValidHostname } from './constants/hostnames.js';
-import {
-  getNextProxy,
   getProxyCount,
   getRequestCount,
   getSessionKey,
   incrementRequestCount,
-  invalidateSession,
-} from './proxy-pool.js';
+} from "./proxy-pool.js";
+import { makeWebshareRequest } from "./webshare.js";
+import { getZenRowsStats, makeZenRowsRequest, nextGeoCountry } from "./zenrows.js";
 
-const timeout: number = parseInt(process.env.TIMEOUT || '120000');
-const retries: number = parseInt(process.env.RETRIES || '3');
-
-function createAxiosInstance(countryCode?: string, sessionKey?: string): AxiosInstance {
-  const proxyConfig = getNextProxy(countryCode, sessionKey);
-
-  return axios.create({
-    timeout,
-    httpAgent,
-    httpsAgent: getOrCreateHttpsAgent(),
-    proxy: proxyConfig,
-    decompress: true,
-    responseType: 'json',
-    maxContentLength: Infinity,
-    maxBodyLength: Infinity,
-  });
-}
-
-function createAxiosInstanceStream(countryCode?: string, sessionKey?: string): AxiosInstance {
-  const proxyConfig = getNextProxy(countryCode, sessionKey);
-
-  return axios.create({
-    timeout,
-    httpAgent,
-    httpsAgent: getOrCreateHttpsAgent(),
-    proxy: proxyConfig,
-    decompress: true,
-    responseType: 'stream',
-    maxContentLength: Infinity,
-    maxBodyLength: Infinity,
-  });
-}
+type RawBodyRequest = Request & { rawBody?: Buffer };
 
 export async function requestHandler(
   req: Request,
   res: Response,
-  next: NextFunction
-): Promise<any> {
+  next: NextFunction,
+): Promise<void> {
   try {
     let targetUrl: string;
     let countryCode: string | undefined;
 
     const key = process.env.PROXY_KEY;
-    const proxyKey = req.headers['proxykey'] as string | undefined;
+    const proxyKey = req.headers.proxykey as string | undefined;
+    if (key && proxyKey !== key)
+      return void res.status(407).send("Missing or invalid PROXYKEY header.");
 
-    if (key && proxyKey !== key) {
-      return res.status(407).send('Missing or invalid PROXYKEY header.');
-    }
+    const hostname = req.headers.hostname as string | undefined;
+    if (!hostname) return void res.status(400).send("Missing 'hostname' header.");
+    if (!isValidHostname(hostname)) return void res.status(400).send("Invalid 'hostname' header.");
 
-    const hostname = req.headers['hostname'] as string | undefined;
-
-    if (!hostname) {
-      return res.status(400).send("Missing 'hostname' header.");
-    }
-
-    if (!isValidHostname(hostname)) {
-      return res.status(400).send("Invalid 'hostname' header.");
-    }
-
-    const countryHeader = req.headers['x-country'] as string | undefined;
+    const countryHeader = req.headers["x-country"] as string | undefined;
     if (countryHeader) {
       const retrievedCountryCode = getCountryCode(countryHeader);
-      if (retrievedCountryCode) {
-        countryCode = retrievedCountryCode;
-      } else {
-        return res.status(400).send("Invalid 'x-country' header.");
-      }
+      if (retrievedCountryCode) countryCode = retrievedCountryCode;
+      else return void res.status(400).send("Invalid 'x-country' header.");
     }
 
     const sessionKey = getSessionKey(req.headers.cookie);
-
-    const query = req.url.includes('?') ? req.url.substring(req.url.indexOf('?')) : '';
+    const query = req.url.includes("?") ? req.url.substring(req.url.indexOf("?")) : "";
     targetUrl = `https://${hostname}${req.path}${query}`;
 
+    const rawReq = req as RawBodyRequest;
+    // biome-ignore lint/suspicious/noExplicitAny: req.body is typed as any by Express
     let outgoingBody: any = req.body;
     const isEmptyObject =
-      typeof outgoingBody === 'object' &&
+      typeof outgoingBody === "object" &&
       outgoingBody !== null &&
-      Object.keys(outgoingBody).length === 0;
+      Object.keys(outgoingBody as Record<string, unknown>).length === 0;
     if (
       (outgoingBody === undefined || outgoingBody === null || isEmptyObject) &&
-      (req as any).rawBody?.length
+      rawReq.rawBody?.length
     ) {
-      const raw = (req as any).rawBody;
       try {
-        outgoingBody = JSON.parse(raw.toString());
+        outgoingBody = JSON.parse(rawReq.rawBody.toString());
       } catch {
-        outgoingBody = raw;
+        outgoingBody = rawReq.rawBody;
       }
     }
 
-    const response = await makeRequest(req, 1, targetUrl, countryCode, outgoingBody, sessionKey);
+    // auth.roblox.com → ZenRows with geo-rotation (CSRF token fetching needs geo diversity)
+    // Any other request with x-csrf-token (e.g. block API) → ZenRows, no geo lock (full global pool)
+    // Everything else → Webshare primary, ZenRows fallback
+    const isAuthEndpoint = hostname === "auth.roblox.com";
+    const hasCsrf = !!req.headers["x-csrf-token"];
+
+    let response: AxiosResponse | undefined;
+    if (isAuthEndpoint || hasCsrf) {
+      const geoCountry = isAuthEndpoint ? nextGeoCountry() : undefined;
+      response = await makeZenRowsRequest(req, targetUrl, outgoingBody, geoCountry);
+      if (!response)
+        response = await makeWebshareRequest(
+          req,
+          targetUrl,
+          countryCode,
+          outgoingBody,
+          sessionKey,
+        );
+    } else {
+      try {
+        response = await makeWebshareRequest(
+          req,
+          targetUrl,
+          countryCode,
+          outgoingBody,
+          sessionKey,
+        );
+      } catch (webshareErr: unknown) {
+        response = await makeZenRowsRequest(req, targetUrl, outgoingBody);
+        if (!response) throw webshareErr;
+      }
+    }
     incrementRequestCount();
 
     if (response) {
       const hopByHopHeaders = [
-        'connection',
-        'keep-alive',
-        'proxy-authenticate',
-        'proxy-authorization',
-        'te',
-        'trailer',
-        'transfer-encoding',
-        'upgrade',
-        'proxy-connection',
+        "connection",
+        "keep-alive",
+        "proxy-authenticate",
+        "proxy-authorization",
+        "te",
+        "trailer",
+        "transfer-encoding",
+        "upgrade",
+        "proxy-connection",
       ];
-
       const responseHeaders = { ...response.headers };
-
       hopByHopHeaders.forEach((header) => {
         delete responseHeaders[header];
         delete responseHeaders[header.toLowerCase()];
       });
-
       res.set(responseHeaders);
 
       const validStatus =
-        typeof response.status === 'number' && response.status >= 100 && response.status <= 599
+        typeof response.status === "number" && response.status >= 100 && response.status <= 599
           ? response.status
           : 502;
-      if (validStatus !== response.status) {
+      if (validStatus !== response.status)
         console.warn(
-          `Upstream returned invalid status (${response.status}); using ${validStatus} instead`
+          `Upstream returned invalid status (${response.status}); using ${validStatus} instead`,
         );
-      }
       res.status(validStatus);
 
-      if (response.data && typeof (response.data as any).pipe === 'function') {
-        console.log('Sending stream response');
-        response.data.pipe(res);
-      } else if (Buffer.isBuffer(response.data)) {
-        console.log('Sending buffer response');
-        res.type('application/octet-stream').send(response.data);
-      } else if (typeof response.data === 'object' && response.data !== null) {
-        let jsonLength: number | null = null;
-        try {
-          jsonLength = JSON.stringify(response.data).length;
-        } catch (err: any) {
-          console.warn(
-            'Could not stringify response data for logging (possible circular structure)',
-            err?.message || err
-          );
-        }
-
-        if (jsonLength !== null) {
-          console.log(`Sending JSON response: ${jsonLength} characters`);
-        } else {
-          console.log('Sending JSON response');
-        }
-
-        res.json(response.data);
+      const data = response.data as unknown;
+      if (data && typeof (data as { pipe?: unknown }).pipe === "function") {
+        (data as NodeJS.ReadableStream).pipe(res);
+      } else if (Buffer.isBuffer(data)) {
+        res.type("application/octet-stream").send(data);
+      } else if (typeof data === "object" && data !== null) {
+        res.json(data);
       } else {
-        const dataType = typeof response.data;
-        console.log(`Sending other response type: ${dataType}`);
-
-        if (dataType === 'number') {
-          res.type('text/plain').send(String(response.data));
-        } else {
-          res.send(response.data);
-        }
+        if (typeof data === "number") res.type("text/plain").send(String(data));
+        else res.send(data as string);
       }
     } else {
-      res.status(500).send('Internal server error. Response is undefined.');
+      res.status(500).send("Internal server error. Response is undefined.");
     }
-  } catch (error: any) {
+  } catch (error: unknown) {
     incrementRequestCount();
-    console.error('An error occurred in requestHandler:', error);
+    console.error("An error occurred in requestHandler:", error);
     next(error);
   }
 }
 
-export function healthHandler(_req: Request, res: Response) {
-  res.json({ status: 'OK', proxyCount: getProxyCount(), requestCount: getRequestCount() });
-}
-
-async function makeRequest(
-  req: Request,
-  initialAttempt: number,
-  targetUrl: string,
-  countryCode?: string,
-  outgoingBody?: any,
-  sessionKey?: string
-): Promise<AxiosResponse | undefined> {
-  let attempt = initialAttempt;
-  let axiosInstance: AxiosInstance | null = null;
-  let needsNewInstance = true;
-  let useJsonMode = !sessionKey;
-
-  while (attempt <= retries) {
-    if (needsNewInstance) {
-      if (sessionKey) {
-        axiosInstance = createAxiosInstanceStream(countryCode, sessionKey);
-        useJsonMode = false;
-        console.log('Using stream mode for sticky session');
-      } else if (
-        targetUrl.includes('/v1/') ||
-        targetUrl.includes('/v2/') ||
-        targetUrl.includes('/api/')
-      ) {
-        axiosInstance = createAxiosInstance(countryCode);
-        useJsonMode = true;
-        console.log('Using JSON mode for API response');
-      } else {
-        axiosInstance = createAxiosInstanceStream(countryCode);
-        useJsonMode = false;
-        console.log('Using stream mode for non-API response');
-      }
-      needsNewInstance = false;
-    }
-
-    const sanitizedHeaders: Record<string, any> = {
-      ...req.headers,
-    };
-
-    [
-      'proxykey',
-      'postman-token',
-      'host',
-      'hostname',
-      'connection',
-      'x-country',
-      'x-session-id',
-      'content-length',
-      'accept-encoding',
-      'content-encoding',
-      'transfer-encoding',
-      'te',
-      'proxy-connection',
-      'upgrade',
-    ].forEach((header) => {
-      delete sanitizedHeaders[header];
-    });
-
-    const config: AxiosRequestConfig = {
-      url: targetUrl,
-      method: req.method as AxiosRequestConfig['method'],
-      headers: {
-        ...sanitizedHeaders,
-        host: new URL(targetUrl).host,
-      },
-      data: outgoingBody,
-      validateStatus: () => true,
-    };
-
-    try {
-      if (!axiosInstance) {
-        throw new Error('Axios instance not initialized');
-      }
-
-      console.log('Outgoing request:', {
-        url: config.url,
-        method: config.method,
-        headers: config.headers,
-        body: config.data,
-        bodyType: typeof config.data,
-        proxy: axiosInstance.defaults.proxy,
-      });
-
-      const response = await axiosInstance(config);
-
-      console.log('Upstream response:', {
-        status: response.status,
-        statusText: response.statusText,
-        headers: response.headers,
-        body: typeof response.data === 'object' ? JSON.stringify(response.data).slice(0, 500) : String(response.data).slice(0, 500),
-      });
-
-      if (response.status === 429) {
-        incrementRequestCount();
-
-        if (sessionKey) {
-          invalidateSession(sessionKey);
-        }
-
-        recreateHttpsAgentIfNeeded();
-        needsNewInstance = true;
-        attempt++;
-        continue;
-      }
-
-      cleanIdleSockets();
-      return response;
-    } catch (error: any) {
-      console.error(`Attempt ${attempt}/${retries} failed for ${targetUrl}:`, {
-        message: error.message,
-        code: error.code,
-        status: error.response?.status,
-        proxyHost:
-          axiosInstance?.defaults?.proxy && typeof axiosInstance.defaults.proxy === 'object'
-            ? axiosInstance.defaults.proxy.host
-            : 'unknown',
-        isAxiosError: axios.isAxiosError(error),
-        errorType: error.constructor.name,
-        useJsonMode,
-      });
-
-      if (useJsonMode && attempt === 1) {
-        console.log('JSON mode failed, trying stream mode...');
-        useJsonMode = false;
-        needsNewInstance = true;
-        attempt = 1;
-        continue;
-      }
-
-      if (axios.isAxiosError(error)) {
-        if (error.response) {
-          cleanIdleSockets();
-          return error.response;
-        }
-      }
-
-      if (attempt >= retries) {
-        console.error(`Max retries reached for ${targetUrl}. Final error:`, error.message);
-        throw error;
-      }
-
-      attempt++;
-      continue;
-    } finally {
-      if (attempt > retries) {
-        axiosInstance = null;
-      }
-    }
-  }
-
-  throw new Error('Max retries reached');
+export function healthHandler(_req: Request, res: Response): void {
+  res.json({
+    status: "OK",
+    proxyCount: getProxyCount(),
+    requestCount: getRequestCount(),
+    zenRows: getZenRowsStats(),
+  });
 }

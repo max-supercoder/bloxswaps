@@ -61,8 +61,10 @@ export class OnConnectHandler extends BaseEventHandler<OnConnectMessage> {
             `**Source:** lobby_check`,
             IMPERSONATION_ALERTS_WEBHOOK,
           );
-          await robloxBlockQueueService.blockUserImmediately(robloxUserId, botId);
-          continue;
+          if (match.isCloseToBotName) {
+            await robloxBlockQueueService.blockUserImmediately(robloxUserId, botId);
+            continue;
+          }
         }
 
         const [userTrade, recentRequestId] = await Promise.all([
