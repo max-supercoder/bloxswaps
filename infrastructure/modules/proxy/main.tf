@@ -209,14 +209,15 @@ module "ecs" {
       environment = [
         { name = "PORT", value = tostring(var.port) },
         { name = "NODE_ENV", value = var.environment },
-        { name = "PROXY_REFRESH_INTERVAL", value = tostring(var.proxy_refresh_interval) }
+        { name = "PROXY_REFRESH_INTERVAL", value = tostring(var.proxy_refresh_interval) },
+        { name = "PROXY_COUNTRY", value = var.proxy_country },
+        { name = "TIMEOUT", value = tostring(var.timeout) },
+        { name = "RETRIES", value = tostring(var.retries) },
+        { name = "ZENROWS_HOST", value = var.zenrows_host },
+        { name = "ZENROWS_PORT", value = tostring(var.zenrows_port) }
       ]
 
       secrets = [
-        {
-          name      = "PROXY_COUNTRY"
-          valueFrom = "${aws_secretsmanager_secret.proxy_secret.arn}:country::"
-        },
         {
           name      = "PROXY_KEY"
           valueFrom = "${aws_secretsmanager_secret.proxy_secret.arn}:key::"
@@ -224,6 +225,14 @@ module "ecs" {
         {
           name      = "WEBSHARE_API_TOKEN"
           valueFrom = "${aws_secretsmanager_secret.proxy_secret.arn}:webshareApiToken::"
+        },
+        {
+          name      = "ZENROWS_USER"
+          valueFrom = "${aws_secretsmanager_secret.proxy_secret.arn}:zenrowsUser::"
+        },
+        {
+          name      = "ZENROWS_PASS"
+          valueFrom = "${aws_secretsmanager_secret.proxy_secret.arn}:zenrowsPass::"
         }
       ]
 
