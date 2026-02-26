@@ -193,6 +193,24 @@ export function healthHandler(_req: Request, res: Response) {
   res.json({ status: 'OK', proxyCount: getProxyCount(), requestCount: getRequestCount() });
 }
 
+export async function debugProxyHandler(_req: Request, res: Response) {
+  try {
+    const instance = createAxiosInstance();
+    const response = await instance.get('https://httpbin.org/get', {
+      headers: { 'User-Agent': 'Mozilla/5.0', Accept: 'application/json' },
+      validateStatus: () => true,
+    });
+    res.json({
+      httpbin: { status: response.status, origin: response.data?.origin },
+    });
+  } catch (error: any) {
+    res.status(500).json({
+      error: error.message,
+      code: error.code,
+    });
+  }
+}
+
 async function makeRequest(
   req: Request,
   initialAttempt: number,

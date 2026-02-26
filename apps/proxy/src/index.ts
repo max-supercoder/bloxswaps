@@ -5,7 +5,7 @@ import morgan from 'morgan';
 
 import { destroyAgents } from './agents.js';
 import { initializeProxyPool, stopTimers } from './proxy-pool.js';
-import { healthHandler, requestHandler } from './request.js';
+import { debugProxyHandler, healthHandler, requestHandler } from './request.js';
 
 const app = express();
 const port: string | number = process.env.PORT || '3000';
@@ -40,6 +40,7 @@ app.use(morgan('combined'));
 
 // Routes
 app.get('/health', healthHandler);
+app.get('/debug/proxy', debugProxyHandler);
 app.all('*', requestHandler);
 
 app.use((err: any, _req: Request, res: Response, _next: NextFunction) => {
