@@ -194,21 +194,51 @@ export function healthHandler(_req: Request, res: Response) {
 }
 
 export async function debugProxyHandler(_req: Request, res: Response) {
+  const results: Record<string, any> = {};
+  const instance = createAxiosInstance();
+
+  // Test 1: httpbin (general proxy connectivity)
   try {
-    const instance = createAxiosInstance();
-    const response = await instance.get('https://httpbin.org/get', {
+    const httpbinRes = await instance.get('https://httpbin.org/get', {
       headers: { 'User-Agent': 'Mozilla/5.0', Accept: 'application/json' },
       validateStatus: () => true,
     });
-    res.json({
-      httpbin: { status: response.status, origin: response.data?.origin },
-    });
+    results.httpbin = { status: httpbinRes.status, origin: httpbinRes.data?.origin };
   } catch (error: any) {
-    res.status(500).json({
-      error: error.message,
-      code: error.code,
-    });
+    results.httpbin = { error: error.message, code: error.code };
   }
+
+  // Test 2: Roblox API through proxy
+  try {
+    const robloxRes = await instance.get('https://users.roblox.com/v1/users/1', {
+      headers: {
+        'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36',
+        Accept: 'application/json',
+        host: 'users.roblox.com',
+      },
+      validateStatus: () => true,
+    });
+    results.roblox = { status: robloxRes.status, body: robloxRes.data };
+  } catch (error: any) {
+    results.roblox = { error: error.message, code: error.code };
+  }
+
+  // Test 3: Roblox API WITHOUT proxy (direct from container)
+  try {
+    const directRes = await axios.get('https://users.roblox.com/v1/users/1', {
+      headers: {
+        'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36',
+        Accept: 'application/json',
+      },
+      timeout: 10000,
+      validateStatus: () => true,
+    });
+    results.robloxDirect = { status: directRes.status, body: directRes.data };
+  } catch (error: any) {
+    results.robloxDirect = { error: error.message, code: error.code };
+  }
+
+  res.json(results);
 }
 
 async function makeRequest(
