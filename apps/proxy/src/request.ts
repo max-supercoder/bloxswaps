@@ -247,6 +247,11 @@ async function makeRequest(
       'te',
       'proxy-connection',
       'upgrade',
+      'x-forwarded-for',
+      'x-forwarded-proto',
+      'x-forwarded-port',
+      'x-amzn-trace-id',
+      'referer',
     ].forEach((header) => {
       delete sanitizedHeaders[header];
     });
