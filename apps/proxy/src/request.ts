@@ -1,16 +1,21 @@
 import axios, { AxiosInstance, AxiosRequestConfig, AxiosResponse } from 'axios';
 import { NextFunction, Request, Response } from 'express';
 
-import { httpAgent, getOrCreateHttpsAgent, recreateHttpsAgentIfNeeded, cleanIdleSockets } from './agents.js';
+import {
+  cleanIdleSockets,
+  getOrCreateHttpsAgent,
+  httpAgent,
+  recreateHttpsAgentIfNeeded,
+} from './agents.js';
 import { getCountryCode } from './constants/countries.js';
 import { isValidHostname } from './constants/hostnames.js';
 import {
   getNextProxy,
-  getSessionKey,
-  invalidateSession,
-  incrementRequestCount,
-  getRequestCount,
   getProxyCount,
+  getRequestCount,
+  getSessionKey,
+  incrementRequestCount,
+  invalidateSession,
 } from './proxy-pool.js';
 
 const timeout: number = parseInt(process.env.TIMEOUT || '120000');
@@ -46,12 +51,16 @@ function createAxiosInstanceStream(countryCode?: string, sessionKey?: string): A
   });
 }
 
-export async function requestHandler(req: Request, res: Response, next: NextFunction): Promise<any> {
+export async function requestHandler(
+  req: Request,
+  res: Response,
+  next: NextFunction
+): Promise<any> {
   try {
     let targetUrl: string;
     let countryCode: string | undefined;
 
-    const key = process.env.KEY;
+    const key = process.env.PROXY_KEY;
     const proxyKey = req.headers['proxykey'] as string | undefined;
 
     if (key && proxyKey !== key) {
@@ -203,7 +212,11 @@ async function makeRequest(
         axiosInstance = createAxiosInstanceStream(countryCode, sessionKey);
         useJsonMode = false;
         console.log('Using stream mode for sticky session');
-      } else if (targetUrl.includes('/v1/') || targetUrl.includes('/v2/') || targetUrl.includes('/api/')) {
+      } else if (
+        targetUrl.includes('/v1/') ||
+        targetUrl.includes('/v2/') ||
+        targetUrl.includes('/api/')
+      ) {
         axiosInstance = createAxiosInstance(countryCode);
         useJsonMode = true;
         console.log('Using JSON mode for API response');
