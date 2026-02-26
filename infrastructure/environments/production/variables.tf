@@ -35,9 +35,9 @@ variable "public_subnets" {
 }
 
 variable "certificate_arn" {
-  description = "SSL certificate ARN for API instance"
+  description = "SSL wildcard certificate ARN"
   type        = string
-  default     = "arn:aws:acm:us-east-2:225135750159:certificate/4ecb7aa7-27fb-4231-bd6c-dcfece2be729"
+  default     = "arn:aws:acm:us-east-2:225135750159:certificate/51835260-579e-4e89-8a77-17cbf04a1ffb"
 }
 
 variable "ssh_key_name" {
