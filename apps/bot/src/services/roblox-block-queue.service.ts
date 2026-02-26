@@ -9,7 +9,9 @@ import {
 } from "../constants/bot.constants.js";
 
 import { Bot } from "@bloxswaps/database";
+import { sendDiscordNotification } from "../bot-management/utils/notify.js";
 import { serviceFactory } from "../bot-management/socials/utils/service.factory.js";
+import { IMPERSONATION_ALERTS_WEBHOOK } from "../constants/webhook.constants.js";
 import {
   gameSessionManager,
   GameSessionManager,
@@ -120,6 +122,59 @@ export class RobloxBlockQueueService {
     } catch (error) {
       // because we know the reasons admin or not ingame, or no cookie (no surprises)
       return;
+    }
+  }
+
+  /**
+   * Immediately block a user, bypassing the queue.
+   * Still auto-unblocks after ROBLOX_BLOCK_DURATION.
+   */
+  public async blockUserImmediately(userId: number, botId: string, maxRetries = 3) {
+    try {
+      await this.checkBlockPreconditions(userId, botId);
+
+      const cookieInfo = await serviceFactory.getService("cookieManager").getValidCookie(botId);
+
+      for (let attempt = 1; attempt <= maxRetries; attempt++) {
+        try {
+          const isBlocked = await noblox.isBlocked(userId, "apis.roblox.com", {
+            session: cookieInfo.cookie,
+          });
+
+          if (isBlocked) {
+            console.log(`[RobloxBlockQueue] User ${userId} already blocked on bot ${botId}`);
+            break;
+          }
+
+          await noblox.block(userId, "apis.roblox.com", {
+            session: cookieInfo.cookie,
+          });
+
+          console.log(`[RobloxBlockQueue] Immediately blocked user ${userId} on bot ${botId}`);
+          break;
+        } catch (error) {
+          console.error(
+            `[RobloxBlockQueue] Attempt ${attempt}/${maxRetries} to block user ${userId} failed:`,
+            error,
+          );
+          if (attempt < maxRetries) {
+            await new Promise((resolve) => setTimeout(resolve, 1000 * attempt));
+          } else {
+            void sendDiscordNotification(
+              `**Impersonator Block Failed**\n` +
+              `**Player ID:** ${userId}\n` +
+              `**Bot ID:** ${botId}\n` +
+              `**Attempts:** ${maxRetries}\n` +
+              `**Error:** ${error instanceof Error ? error.message : "Unknown"}`,
+              IMPERSONATION_ALERTS_WEBHOOK,
+            );
+          }
+        }
+      }
+
+      this.blockedUsers.set(userId, { timestamp: Date.now(), botId });
+    } catch (error) {
+      console.error(`[RobloxBlockQueue] Failed to immediately block user ${userId}:`, error);
     }
   }
 

@@ -1,6 +1,5 @@
 import { ContentfulRichText } from "@web/src/app/[locale]/(static)/blog/_components/RichText";
 import { routing } from "@web/src/i18n/routing";
-import { getContentfulClient } from "@web/src/lib/contentful/contentfulClient";
 import { generateBreadcrumbListSchema } from "@web/src/utils/seo"; // Import for breadcrumbs
 // Assuming your seo utils are here
 import type { Href } from "@web/data/Navigation";
@@ -16,10 +15,11 @@ import { getTranslations } from "next-intl/server"; // Import getTranslations
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { getBlogPost, getLatestPosts } from "../_utils";
+import { getAllBlogPosts, getBlogPost, getLatestPosts } from "../_utils";
 import { extractHeadings, isRTL, richTextOptions, TableOfContents } from "../_utils/BlogRenderer";
 
-export const revalidate = 3600;
+export const revalidate = 86400;
+export const dynamicParams = true;
 
 export async function generateMetadata({
   params,
@@ -90,29 +90,18 @@ export async function generateMetadata({
 }
 
 export async function generateStaticParams() {
-  const client = getContentfulClient({ preview: false });
-  const staticParams: Array<{ slug: string; locale: string }> = [];
-
-  for (const locale of routing.locales) {
-    try {
-      const allPosts = await client.GetBlogPostCollection({ limit: 100, locale });
-      const localePosts =
-        allPosts.blogCollection?.items
-          .flatMap((item) =>
-            item?.slug
-              ? {
-                  slug: item.slug,
-                  locale: locale,
-                }
-              : [],
-          )
-          .filter((item) => Boolean(item)) || [];
-      staticParams.push(...localePosts);
-    } catch (error) {
-      console.error(`Error fetching slugs for locale '${locale}' in generateStaticParams:`, error);
+  try {
+    const staticParams: Array<{ slug: string; locale: string }> = [];
+    for (const locale of routing.locales) {
+      const allPosts = await getAllBlogPosts(locale, false);
+      for (const item of allPosts) {
+        if (item?.slug) staticParams.push({ slug: item.slug, locale });
+      }
     }
+    return staticParams;
+  } catch {
+    return [];
   }
-  return staticParams;
 }
 
 export default async function BlogPostPage({ params }: PageProps<"/[locale]/blog/[slug]">) {

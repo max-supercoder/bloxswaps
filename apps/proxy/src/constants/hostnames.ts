@@ -42,6 +42,8 @@ export function isValidHostname(hostname: string): boolean {
     "textfilter.roblox.com",
     "translations.roblox.com",
     "voice.roblox.com",
+    "apis.rbxcdn.com",
+    "arkoselabs.roblox.com",
   ];
 
   const normalizedHostname = hostname.toLowerCase();

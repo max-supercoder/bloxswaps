@@ -2,7 +2,7 @@ import { env } from '@web/env.mjs';
 import { routing } from '@web/src/i18n/routing';
 import { NextResponse } from 'next/server';
 
-export const revalidate = 3600;
+export const revalidate = 86400;
 
 export async function GET() {
   let baseUrl = env.NEXT_PUBLIC_SITE_DOMAIN?.startsWith('http')

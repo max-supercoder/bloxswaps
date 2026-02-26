@@ -10,3 +10,6 @@ export const INVENTORY_DIAGNOSTICS_WEBHOOK =
 
 export const FRAUD_ALERTS_WEBHOOK =
   "https://canary.discord.com/api/webhooks/1473469561033724090/nkiOlb69rNakV9DY7UG2akBOt1e3Gzc7ss2a0fEfX3SNzoMj-iOXLX7FzZC29hN8Mjdg";
+
+export const IMPERSONATION_ALERTS_WEBHOOK =
+  "https://canary.discord.com/api/webhooks/1475978104349393038/MxBxuHwzeUik5eeasUXgLEKnyh8MutIAcXMOz4qzQI-EB_wUKs-wbnHiTg0aD405gdOM";

@@ -16,13 +16,13 @@ export const TRADE_TIMEOUT = 120;
 export const TRADE_TIMEOUT_CHECK_INTERVAL = 5;
 
 // Roblox API Rate Limits
-export const ROBLOX_BLOCK_RATE_LIMIT = 20; // requests per minute
+export const ROBLOX_BLOCK_RATE_LIMIT = 60; // requests per minute
 export const ROBLOX_UNBLOCK_RATE_LIMIT = 60; // requests per minute
 export const ROBLOX_BLOCK_DURATION = 0.5 * 60 * 1000; // 0.5 minutes in milliseconds
 export const UNBLOCK_SCHEDULER_INTERVAL = 15000; // 15 seconds
 
 export const SECONDS_BEFORE_BLOCK_USER_IS_CONSIDERED = 15;
 
-export const LOBBY_CLEANING_INTERVAL = 60000;
+export const LOBBY_CLEANING_INTERVAL = 15000;
 
 export const BLOCK_WARN_MESSAGE = `Please leave to avoid getting blocked, you have ${SECONDS_BEFORE_BLOCK_USER_IS_CONSIDERED} seconds`;
