@@ -15,8 +15,8 @@ export const TRADE_TIMEOUT = 120;
 // Trade timeout check interval in seconds - every 5 seconds
 export const TRADE_TIMEOUT_CHECK_INTERVAL = 5;
 
-// Roblox API Rate Limits
-export const ROBLOX_BLOCK_RATE_LIMIT = 60; // requests per minute
+// Roblox API Rate Limits — confirmed from x-ratelimit-limit response headers is 20 but we're lowering below that
+export const ROBLOX_BLOCK_RATE_LIMIT = 10; // requests per 60s window
 export const ROBLOX_UNBLOCK_RATE_LIMIT = 60; // requests per minute
 export const ROBLOX_BLOCK_DURATION = 0.5 * 60 * 1000; // 0.5 minutes in milliseconds
 export const UNBLOCK_SCHEDULER_INTERVAL = 15000; // 15 seconds

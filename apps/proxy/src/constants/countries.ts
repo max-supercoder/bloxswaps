@@ -201,17 +201,12 @@ export const countryNameToCode: { [key: string]: string } = {
   "All countries": "all",
 };
 
-export const countryCodeToName: { [key: string]: string } = {};
-for (const [name, code] of Object.entries(countryNameToCode)) {
-  countryCodeToName[code.toLowerCase()] = name;
-}
-
 /**
  * Validates if the provided country code is valid.
  * @param code - The ISO 3166-1 alpha-2 country code to validate.
  * @returns Boolean indicating if the country code is valid.
  */
-export function isValidCountryCode(code: string): boolean {
+function isValidCountryCode(code: string): boolean {
   const allowedCountryCodes = Object.values(countryNameToCode);
   return allowedCountryCodes.includes(code.toLowerCase());
 }
@@ -225,7 +220,7 @@ export function getCountryCode(input: string): string | null {
   const normalizedInput = input.trim().toLowerCase();
 
   const countryNameKey = Object.keys(countryNameToCode).find(
-    (name) => name.toLowerCase() === normalizedInput
+    (name) => name.toLowerCase() === normalizedInput,
   );
   if (countryNameKey) {
     return countryNameToCode[countryNameKey];

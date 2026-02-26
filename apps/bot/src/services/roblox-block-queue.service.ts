@@ -40,10 +40,11 @@ export class RobloxBlockQueueService {
   private blockedUsers: Map<number, { timestamp: number; botId: string }> = new Map();
   private isProcessingBlocks = false;
   private isProcessingUnblocks = false;
-  private blockRequestCount = 0;
-  private unblockRequestCount = 0;
-  private lastBlockReset = Date.now();
-  private lastUnblockReset = Date.now();
+  // Per-bot counters so each account's 3/60s budget is tracked independently
+  private blockCountByBot: Map<string, number> = new Map();
+  private unblockCountByBot: Map<string, number> = new Map();
+  private blockResetByBot: Map<string, number> = new Map();
+  private unblockResetByBot: Map<string, number> = new Map();
 
   #delayedBlocks: Record<number, NodeJS.Timeout> = {};
 
@@ -109,6 +110,9 @@ export class RobloxBlockQueueService {
     try {
       await this.checkBlockPreconditions(userId, botId);
 
+      // Deduplicate: skip if already queued for this bot
+      if (this.blockQueue.some((r) => r.userId === userId && r.botId === botId)) return;
+
       const cookieInfo = await serviceFactory.getService("cookieManager").getValidCookie(botId);
       const blockRequest = {
         userId,
@@ -122,6 +126,34 @@ export class RobloxBlockQueueService {
     } catch (error) {
       // because we know the reasons admin or not ingame, or no cookie (no surprises)
       return;
+    }
+  }
+
+  /**
+   * Block a user on all lobby-owner bots.
+   * Used for banned users so they cannot enter any bot's game.
+   * Bypasses the isInGame check since the user may not be in every bot's lobby yet.
+   */
+  public async blockUserOnAllBots(userId: number): Promise<void> {
+    const isAdmin = await userService.isAdmin(userId.toString());
+    if (isAdmin) return;
+
+    try {
+      const lobbyOwners = await serviceFactory.getService("databaseService").getLobbyOwners();
+      for (const owner of lobbyOwners) {
+        if (this.blockQueue.some((r) => r.userId === userId && r.botId === owner.id)) continue;
+        try {
+          const cookieInfo = await serviceFactory.getService("cookieManager").getValidCookie(owner.id);
+          this.blockQueue.push({ userId, cookie: cookieInfo.cookie, botId: owner.id, timestamp: Date.now() });
+        } catch {
+          // No valid cookie for this bot, skip
+        }
+      }
+      if (lobbyOwners.length > 0) {
+        this.blockedUsers.set(userId, { timestamp: Date.now(), botId: lobbyOwners[0].id });
+      }
+    } catch (error) {
+      console.error(`[RobloxBlockQueue] Failed to queue cross-bot block for user ${userId}:`, error);
     }
   }
 
@@ -204,20 +236,17 @@ export class RobloxBlockQueueService {
   }
 
   /**
-   * Generic queue processor for both block and unblock queues
+   * Generic queue processor for both block and unblock queues.
+   * Rate limiting is tracked per botId so each account's independent budget is respected.
    */
   private async processQueue(type: QueueType): Promise<void> {
     const isProcessing = type === "block" ? this.isProcessingBlocks : this.isProcessingUnblocks;
     const queue = type === "block" ? this.blockQueue : this.unblockQueue;
-    const rateLimit = type === "block" ? ROBLOX_BLOCK_RATE_LIMIT : ROBLOX_UNBLOCK_RATE_LIMIT;
-    const requestCount = type === "block" ? this.blockRequestCount : this.unblockRequestCount;
-    const lastReset = type === "block" ? this.lastBlockReset : this.lastUnblockReset;
 
     if (isProcessing || queue.length === 0) {
       return;
     }
 
-    // Set processing flag
     if (type === "block") {
       this.isProcessingBlocks = true;
     } else {
@@ -225,55 +254,59 @@ export class RobloxBlockQueueService {
     }
 
     try {
-      // Reset counter if a minute has passed
+      const rateLimit = type === "block" ? ROBLOX_BLOCK_RATE_LIMIT : ROBLOX_UNBLOCK_RATE_LIMIT;
+      const countMap = type === "block" ? this.blockCountByBot : this.unblockCountByBot;
+      const resetMap = type === "block" ? this.blockResetByBot : this.unblockResetByBot;
       const now = Date.now();
-      const RATE_LIMIT_RESET_INTERVAL = 60000;
-      if (now - lastReset >= RATE_LIMIT_RESET_INTERVAL) {
-        if (type === "block") {
-          this.blockRequestCount = 0;
-          this.lastBlockReset = now;
-        } else {
-          this.unblockRequestCount = 0;
-          this.lastUnblockReset = now;
+
+      // Find the first queued request whose bot still has budget in the current window
+      let requestIdx = -1;
+      for (let i = 0; i < queue.length; i++) {
+        const { botId } = queue[i];
+        // Reset this bot's counter if the 60s window has rolled over
+        if (now - (resetMap.get(botId) ?? now) >= 60000) {
+          countMap.set(botId, 0);
+          resetMap.set(botId, now);
+        }
+        if ((countMap.get(botId) ?? 0) < rateLimit) {
+          requestIdx = i;
+          break;
         }
       }
 
-      // Check rate limit
-      if (requestCount >= rateLimit) {
-        console.log(`[RobloxBlockQueue] ${type} rate limit reached (${rateLimit}/min). Waiting...`);
+      if (requestIdx === -1) {
+        console.log(`[RobloxBlockQueue] All bots at ${type} rate limit (${rateLimit}/60s). Waiting...`);
         return;
       }
 
-      const request = queue.shift();
-      if (!request) {
-        return;
-      }
+      const request = queue.splice(requestIdx, 1)[0];
 
       try {
         const isBlocked = await noblox.isBlocked(request.userId, "apis.roblox.com", {
           session: request.cookie,
         });
         if (type === "block") {
-          if (!isBlocked)
-            await noblox.block(request.userId, "apis.roblox.com", {
-              session: request.cookie,
-            });
-          this.blockRequestCount++;
+          if (!isBlocked) {
+            await noblox.block(request.userId, "apis.roblox.com", { session: request.cookie });
+          }
+          const newCount = (countMap.get(request.botId) ?? 0) + 1;
+          countMap.set(request.botId, newCount);
+          if (!resetMap.has(request.botId)) resetMap.set(request.botId, now);
           console.log(
-            `[RobloxBlockQueue] Successfully blocked user ${request.userId} (${this.blockRequestCount}/${rateLimit})`,
+            `[RobloxBlockQueue] Blocked user ${request.userId} via bot ${request.botId} (${newCount}/${rateLimit})`,
           );
         } else {
           if (isBlocked) {
-            await noblox.unblock(request.userId, "apis.roblox.com", {
-              session: request.cookie,
-            });
-            this.unblockRequestCount++;
+            await noblox.unblock(request.userId, "apis.roblox.com", { session: request.cookie });
+            const newCount = (countMap.get(request.botId) ?? 0) + 1;
+            countMap.set(request.botId, newCount);
+            if (!resetMap.has(request.botId)) resetMap.set(request.botId, now);
             console.log(
-              `[RobloxBlockQueue] Successfully unblocked user ${request.userId} (${this.unblockRequestCount}/${rateLimit})`,
+              `[RobloxBlockQueue] Unblocked user ${request.userId} via bot ${request.botId} (${newCount}/${rateLimit})`,
             );
           } else {
             console.log(
-              `[RobloxBlockQueue] User ${request.userId} is already unblocked, skipping unblock request`,
+              `[RobloxBlockQueue] User ${request.userId} is already unblocked, skipping`,
             );
           }
         }
@@ -281,7 +314,6 @@ export class RobloxBlockQueueService {
         console.error(`[RobloxBlockQueue] Failed to ${type} user ${request.userId}:`, error);
       }
     } finally {
-      // Clear processing flag
       if (type === "block") {
         this.isProcessingBlocks = false;
       } else {
@@ -320,26 +352,32 @@ export class RobloxBlockQueueService {
   }
 
   /**
-   * Start the unblock scheduler to automatically unblock users after the specified duration
+   * Start the unblock scheduler to automatically unblock users after the specified duration.
+   * Banned users are never auto-unblocked — their block persists until the ban is removed.
    */
   private startUnblockScheduler(): void {
-    setInterval(() => {
+    setInterval(async () => {
       const now = Date.now();
-      const usersToUnblock: Array<{ userId: number; botId: string; timestamp: number }> = [];
 
-      // Find users that need to be unblocked
+      // Collect all users whose block duration has elapsed
+      const expired: Array<{ userId: number; botId: string; timestamp: number }> = [];
       for (const [userId, data] of this.blockedUsers.entries()) {
         if (now - data.timestamp >= ROBLOX_BLOCK_DURATION) {
-          usersToUnblock.push({ userId, botId: data.botId, timestamp: data.timestamp });
+          expired.push({ userId, botId: data.botId, timestamp: data.timestamp });
         }
       }
 
-      // Schedule unblock tasks for users that need to be unblocked
-      for (const user of usersToUnblock) {
+      if (expired.length === 0) return;
+
+      // Single query to find which of these users are banned
+      const bannedIds = await userService.getBannedUserIds(expired.map((u) => String(u.userId)));
+
+      for (const user of expired) {
+        if (bannedIds.has(String(user.userId))) continue; // never auto-unblock banned users
         this.scheduleUnblockTask(user.userId, user.botId, user.timestamp);
         this.blockedUsers.delete(user.userId);
       }
-    }, UNBLOCK_SCHEDULER_INTERVAL); // Check every 30 seconds
+    }, UNBLOCK_SCHEDULER_INTERVAL);
   }
 
   /**
@@ -366,12 +404,13 @@ export class RobloxBlockQueueService {
     blockRequestCount: number;
     unblockRequestCount: number;
   } {
+    const sum = (map: Map<string, number>) => [...map.values()].reduce((a, b) => a + b, 0);
     return {
       blockQueueLength: this.blockQueue.length,
       unblockQueueLength: this.unblockQueue.length,
       blockedUsersCount: this.blockedUsers.size,
-      blockRequestCount: this.blockRequestCount,
-      unblockRequestCount: this.unblockRequestCount,
+      blockRequestCount: sum(this.blockCountByBot),
+      unblockRequestCount: sum(this.unblockCountByBot),
     };
   }
 
