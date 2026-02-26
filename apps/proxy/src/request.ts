@@ -267,7 +267,23 @@ async function makeRequest(
         throw new Error('Axios instance not initialized');
       }
 
+      console.log('Outgoing request:', {
+        url: config.url,
+        method: config.method,
+        headers: config.headers,
+        body: config.data,
+        bodyType: typeof config.data,
+        proxy: axiosInstance.defaults.proxy,
+      });
+
       const response = await axiosInstance(config);
+
+      console.log('Upstream response:', {
+        status: response.status,
+        statusText: response.statusText,
+        headers: response.headers,
+        body: typeof response.data === 'object' ? JSON.stringify(response.data).slice(0, 500) : String(response.data).slice(0, 500),
+      });
 
       if (response.status === 429) {
         incrementRequestCount();
