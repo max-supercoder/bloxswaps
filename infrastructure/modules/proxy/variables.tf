@@ -35,20 +35,14 @@ variable "container_image" {
   default = "public.ecr.aws/nginx/nginx:latest"
 }
 
-variable "proxy_port" {
-  description = "The port of the proxy"
-  type        = number
-  default     = 80
-}
-
-variable "proxy_host" {
-  description = "The hostname of the proxy"
-  type        = string
-  default     = "p.webshare.io"
-}
-
 variable "port" {
   description = "Port to run the service on"
   type        = number
   default     = 80
+}
+
+variable "proxy_refresh_interval" {
+  description = "How often to refresh proxies in milliseconds"
+  type        = number
+  default     = 300000
 }

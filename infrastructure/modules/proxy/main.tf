@@ -207,28 +207,23 @@ module "ecs" {
       ]
 
       environment = [
-        { name = "PROXY_HOST", value = var.proxy_host },
-        { name = "PROXY_PORT", value = tostring(var.proxy_port) },
         { name = "PORT", value = tostring(var.port) },
-        { name = "NODE_ENV", value = var.environment }
+        { name = "NODE_ENV", value = var.environment },
+        { name = "PROXY_REFRESH_INTERVAL", value = tostring(var.proxy_refresh_interval) }
       ]
 
       secrets = [
-        {
-          name      = "PROXY_USERNAME_BASE"
-          valueFrom = "${aws_secretsmanager_secret.proxy_secret.arn}:usernameBase::"
-        },
-        {
-          name      = "PROXY_PASSWORD"
-          valueFrom = "${aws_secretsmanager_secret.proxy_secret.arn}:password::"
-        },
         {
           name      = "PROXY_COUNTRY"
           valueFrom = "${aws_secretsmanager_secret.proxy_secret.arn}:country::"
         },
         {
-          name      = "KEY"
+          name      = "PROXY_KEY"
           valueFrom = "${aws_secretsmanager_secret.proxy_secret.arn}:key::"
+        },
+        {
+          name      = "WEBSHARE_API_TOKEN"
+          valueFrom = "${aws_secretsmanager_secret.proxy_secret.arn}:webshareApiToken::"
         }
       ]
 
