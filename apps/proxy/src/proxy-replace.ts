@@ -5,10 +5,6 @@ const ALERT_DEBOUNCE_MS = 30_000;
 
 let debounceTimer: ReturnType<typeof setTimeout> | null = null;
 
-export async function initReplacementTracker(): Promise<void> {
-  // Monitoring only — auto-replacement is disabled.
-}
-
 /**
  * Called by proxy-pool when a proxy is marked dead.
  * Debounces alerts to avoid spamming Discord during burst failures.
@@ -29,6 +25,3 @@ export function scheduleReplacement(deadCount: number): void {
   }, ALERT_DEBOUNCE_MS);
 }
 
-export function getReplacementBudget() {
-  return { dead: getDeadProxyDetails().length };
-}

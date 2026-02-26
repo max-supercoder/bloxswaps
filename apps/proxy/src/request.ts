@@ -74,7 +74,6 @@ export async function requestHandler(
       if (!response)
         response = await makeWebshareRequest(
           req,
-          1,
           targetUrl,
           countryCode,
           outgoingBody,
@@ -84,7 +83,6 @@ export async function requestHandler(
       try {
         response = await makeWebshareRequest(
           req,
-          1,
           targetUrl,
           countryCode,
           outgoingBody,

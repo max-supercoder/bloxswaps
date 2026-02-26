@@ -6,7 +6,7 @@ import morgan from "morgan";
 
 import { destroyAgents } from "./agents.js";
 import { initializeProxyPool, setOnProxyDead, stopTimers } from "./proxy-pool.js";
-import { initReplacementTracker, scheduleReplacement } from "./proxy-replace.js";
+import { scheduleReplacement } from "./proxy-replace.js";
 import { healthHandler, requestHandler } from "./request.js";
 
 type RawBodyRequest = Request & { rawBody?: Buffer };
@@ -53,7 +53,6 @@ let server: http.Server;
 
 async function bootstrap() {
   await initializeProxyPool();
-  await initReplacementTracker();
 
   setOnProxyDead((deadCount) => scheduleReplacement(deadCount));
 

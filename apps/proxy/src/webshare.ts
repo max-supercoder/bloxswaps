@@ -91,14 +91,13 @@ function buildHeaders(req: Request): Record<string, string> {
 
 export async function makeWebshareRequest(
   req: Request,
-  initialAttempt: number,
   targetUrl: string,
   countryCode?: string,
   // biome-ignore lint/suspicious/noExplicitAny: request body can be any type
   outgoingBody?: any,
   sessionKey?: string,
 ): Promise<AxiosResponse | undefined> {
-  let attempt = initialAttempt;
+  let attempt = 1;
   let axiosInstance: AxiosInstance | null = null;
   let needsNewInstance = true;
   let useJsonMode = !sessionKey;
@@ -134,7 +133,7 @@ export async function makeWebshareRequest(
       axiosInstance?.defaults?.proxy && typeof axiosInstance.defaults.proxy === "object"
         ? axiosInstance.defaults.proxy
         : null;
-    const proxyIp = proxyObj?.host || "";
+    const proxyIp = proxyObj?.host;
     const proxyHost = proxyObj ? `${proxyObj.host}:${proxyObj.port}` : "unknown";
 
     try {
@@ -183,13 +182,6 @@ export async function makeWebshareRequest(
         needsNewInstance = true;
         attempt = 1;
         continue;
-      }
-
-      if (axios.isAxiosError(error)) {
-        if (error.response) {
-          cleanIdleSockets();
-          return error.response;
-        }
       }
 
       if (attempt >= retries) {

@@ -96,8 +96,8 @@ export async function makeZenRowsRequest(
   outgoingBody?: unknown,
   geoCountry?: string,
 ): Promise<AxiosResponse | undefined> {
-  const user = process.env.ZENROWS_USER || "";
-  const basePass = process.env.ZENROWS_PASS || "";
+  const user = process.env.ZENROWS_USER;
+  const basePass = process.env.ZENROWS_PASS;
   const pass = geoCountry ? `${basePass}_country-${geoCountry}` : basePass;
   const host = process.env.ZENROWS_HOST || "superproxy.zenrows.com";
   const port = parseInt(process.env.ZENROWS_PORT || "1337", 10);

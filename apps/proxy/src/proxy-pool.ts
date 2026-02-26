@@ -34,9 +34,9 @@ interface StickySession {
 }
 
 // --- Pool state ---
-const WEBSHARE_API_TOKEN = process.env.WEBSHARE_API_TOKEN || "";
+const WEBSHARE_API_TOKEN = process.env.WEBSHARE_API_TOKEN;
 const PROXY_REFRESH_INTERVAL_MS = Number(process.env.PROXY_REFRESH_INTERVAL || 5 * 60 * 1000);
-const DEFAULT_PROXY_COUNTRY = process.env.PROXY_COUNTRY || "";
+const DEFAULT_PROXY_COUNTRY = process.env.PROXY_COUNTRY;
 
 let proxyPool: WebshareProxy[] = [];
 let roundRobinIndex = 0;
@@ -67,20 +67,6 @@ function cleanStaleSessions() {
   const now = Date.now();
   for (const [key, session] of sessionMap)
     if (now - session.lastUsed > SESSION_TTL_MS) sessionMap.delete(key);
-}
-
-export function getSessionStats() {
-  const now = Date.now();
-  return [...sessionMap.entries()].map(([key, s]) => ({
-    key: `${key.slice(0, 8)}…`,
-    proxy: `${s.proxy.proxy_address}:${s.proxy.port}`,
-    country: s.proxy.country_code,
-    ageSec: Math.round((now - s.createdAt) / 1000),
-    idleSec: Math.round((now - s.lastUsed) / 1000),
-    requestCount: s.requestCount,
-    hit429Count: s.hit429Count,
-    lastUrl: s.lastUrl,
-  }));
 }
 
 /**
@@ -255,36 +241,6 @@ export function markProxySuccess(ip: string): void {
  */
 export function getDeadProxyDetails(): WebshareProxy[] {
   return proxyPool.filter((p) => deadSet.has(p.proxy_address));
-}
-
-/**
- * Removes IPs from the dead set after they've been replaced.
- */
-export function clearDeadProxies(ips: string[]): void {
-  for (const ip of ips) {
-    deadSet.delete(ip);
-    failureMap.delete(ip);
-  }
-}
-
-/**
- * Returns the raw proxy pool array.
- */
-export function getProxyPool(): WebshareProxy[] {
-  return proxyPool;
-}
-
-/**
- * Force-refreshes the proxy pool (called after replacement).
- */
-export async function forceRefreshPool(): Promise<void> {
-  await refreshProxyPool();
-  for (const ip of deadSet) {
-    if (!proxyPool.some((p) => p.proxy_address === ip)) {
-      deadSet.delete(ip);
-      failureMap.delete(ip);
-    }
-  }
 }
 
 export function stopTimers() {
