@@ -102,7 +102,7 @@ module "alb" {
       redirect = {
         port        = "443"
         protocol    = "HTTPS"
-        status_code = "HTTP_308"
+        status_code = "HTTP_301"
       }
     }
     proxy-https = {
