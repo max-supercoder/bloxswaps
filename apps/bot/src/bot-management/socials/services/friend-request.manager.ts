@@ -4,6 +4,7 @@
  */
 
 import noblox from "noblox.js";
+import { userService } from "../../../communication/services/user.js";
 import { SOCIALS_CONFIG } from "../constants/index.js";
 import { ConcurrencyManager, NotificationService, RetryService } from "../utils/index.js";
 import type { CookieManager } from "./cookie.manager.js";
@@ -92,6 +93,12 @@ export class FriendRequestManager {
   private async handleFriendRequest(lobbyOwnerId: string, userId: number): Promise<void> {
     if (!userId) {
       console.error("Could not determine requester ID from data:", userId);
+      return;
+    }
+
+    const isRegistered = await userService.isUser(userId.toString());
+    if (!isRegistered) {
+      console.log(`[FriendRequest] Ignoring friend request from non-user ${userId}`);
       return;
     }
 
