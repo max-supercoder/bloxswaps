@@ -56,6 +56,10 @@ export class PlayerJoinedHandler extends BaseEventHandler<PlayerJoinedMessage> {
           IMPERSONATION_ALERTS_WEBHOOK,
         );
         if (isHighConfidence) {
+          return robloxBlockQueueService.blockUserOnAllBots(playerId, true);
+        }
+        // Pattern-only + unregistered: block on this bot
+        if (!user) {
           return robloxBlockQueueService.blockUserImmediately(playerId, botId);
         }
       }
