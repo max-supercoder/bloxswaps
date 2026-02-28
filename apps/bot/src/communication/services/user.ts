@@ -47,6 +47,14 @@ export const userService = {
     }
   },
 
+  isUser: async (robloxUserId: string): Promise<boolean> => {
+    const user = await prisma.user.findUnique({
+      where: { robloxUserId },
+      select: { id: true },
+    });
+    return user !== null;
+  },
+
   isBanned: async (robloxUserId: string): Promise<boolean> => {
     const ban = await prisma.ban.findFirst({
       where: {
