@@ -52,6 +52,7 @@ export class PlayerJoinedHandler extends BaseEventHandler<PlayerJoinedMessage> {
           `**Player ID:** ${playerId}\n` +
           `**Bot:** ${bot?.name ?? botId}\n` +
           `**Detection:** ${method}\n` +
+          `**BloxSwaps User:** ${user ? 'Yes' : 'No'}\n` +
           `**Source:** player_joined`,
           IMPERSONATION_ALERTS_WEBHOOK,
         );
