@@ -53,7 +53,7 @@ const MobileTradeButton: React.FC<MobileTradeButtonProps> = ({
   );
 
   return (
-    <div className="flex justify-center items-center bg-transparent px-3 pb-2 absolute bottom-0 left-0 w-full h-18 z-50">
+    <div className="flex justify-center items-center bg-transparent px-3 pb-2 absolute bottom-0 left-0 w-full h-18 z-50 will-change-transform">
       <div className="relative w-full h-full">
         {/* Animated pulsing ring */}
         <div
@@ -75,7 +75,7 @@ const MobileTradeButton: React.FC<MobileTradeButtonProps> = ({
                 <span className="min-w-20 inline-block text-left">
                   <AnimatedNumber className="gap-1" prefix={<CoinIcon />} value={totalSendValue} />
                 </span>
-                <div className="h-5 w-5 flex items-center justify-center rounded-full bg-black/25 backdrop-blur-sm">
+                <div className="h-5 w-5 flex items-center justify-center rounded-full bg-black/30">
                   <p className="text-center text-white text-xs font-bold">{totalSendItemCount}</p>
                 </div>
               </div>
@@ -131,7 +131,7 @@ const MobileTradeButton: React.FC<MobileTradeButtonProps> = ({
             >
               <p className="text-white/60 text-[10px] uppercase tracking-wider font-medium">{t("PAGES.TRADE.COMMON.YOU_RECEIVE")}</p>
               <div className="flex items-center gap-1.5 mt-0.5">
-                <div className="h-5 w-5 flex items-center justify-center rounded-full bg-black/25 backdrop-blur-sm">
+                <div className="h-5 w-5 flex items-center justify-center rounded-full bg-black/30">
                   <p className="text-center text-white text-xs font-bold">
                     {totalReceiveItemCount}
                   </p>

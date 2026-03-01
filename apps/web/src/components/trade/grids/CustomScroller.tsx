@@ -16,7 +16,7 @@ const CustomScroller = (props: ScrollerProps) => {
     <div className="relative w-full h-full">
       <div
         {...restProps}
-        className="custom-scroller transition-all h-full w-full"
+        className="custom-scroller h-full w-full will-change-transform"
         style={{
           ...restProps.style,
           scrollbarWidth: "thin",

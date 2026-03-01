@@ -302,7 +302,7 @@ function TradeGrid(props: TradeGridProps): React.ReactNode {
 
       return (
         <div
-          className="h-full w-full relative md:hover:brightness-125 transition-[filter] duration-150"
+          className="h-full w-full relative md:hover:brightness-125 md:transition-[filter] md:duration-150"
         >
           <GridItemCard
             key={`${itemData.id}-${itemData.rarity}-${isRight ? "right" : "left"}-grid`}
