@@ -12,6 +12,7 @@
     "KEEP": "Zachowaj",
     "NEXT": "Dalej",
     "RESET": "Zresetuj",
+    "REFRESH": "Odśwież",
     "CANCEL": "Anuluj",
     "HOW_IT_WORKS": "Jak to działa",
     "CLICK": "Kliknij",
@@ -46,6 +47,23 @@
       "ROWS_PER_PAGE": "Wiersze na stronę",
       "ROWS_LABEL": "{count} wierszy",
       "SHOWING_RANGE": "Wyświetlanie {start}-{end} z {total} pozycji"
+    }
+  },
+  "EARN_COINS_MODAL": {
+    "TITLE": "Zarabianie monet",
+    "SUBTITLE": "Sposoby na zdobycie monet na BloxSwaps",
+    "DISCORD": {
+      "TITLE": "Prezenty Discord",
+      "DESCRIPTION": "Dołącz do naszego Discorda, aby regularnie rozdawać monety i uczestniczyć w wydarzeniach społeczności."
+    },
+    "CREATOR": {
+      "TITLE": "Program partnerski",
+      "DESCRIPTION": "Zastosuj kod twórcy i handluj, aby osiągnąć kamienie milowe. Udostępnij własny link, aby zarabiać na transakcjach innych.",
+      "CREATE_CODE": "Lub stwórz własny kod i zarabiaj na transakcjach innych."
+    },
+    "DEPOSIT": {
+      "TITLE": "Pozycje depozytu",
+      "DESCRIPTION": "Zdeponuj przedmioty MM2, aby otrzymać monety na podstawie ich wartości."
     }
   },
   "LOGIN_MODAL": {
@@ -231,7 +249,7 @@
           "TITLE": "Krok 1: Znajdź i Dołącz do Naszego Bota",
           "BODY": "Najpierw musisz znaleźć i dołączyć do naszego bota w Murder Mystery 2. To bot, który zeskanuje twój ekwipunek i wyśle ci przedmioty, które chcesz.",
           "TRADING_BOT_NAME": "Bot Handlowy",
-          "TRADING_BOT_DESCRIPTION": "Użyj przycisku poniżej, aby uzyskać bezpośredni link, lub znajdź bota przez jego profil i dołącz ręcznie.",
+          "TRADING_BOT_DESCRIPTION": "Dodaj bota do znajomych za pośrednictwem jego profilu i dołącz do jego gry.",
           "TRADING_BOT_LINK": "Dołącz do Prywatnego Lobby"
         },
         "STEP_2": {
@@ -246,24 +264,11 @@
         }
       },
       "JOIN_TRADE_LOBBY": {
-        "RECOMMENDED_FOR_13_PLUS_PLAYERS": "Zalecane dla graczy 13+",
-        "JOIN_VIA_PROFILE_OR_PRIVATE_SERVERS": "Dołącz przez profil lub prywatne serwery",
-        "ADD_BOT_TO_FRIENDS": "Dodaj Bota {botName} do Znajomych",
-        "JOIN_PRIVATE_LOBBY": "Dołącz do Prywatnego Lobby",
-        "TRY_ANOTHER_VERSION": "Spróbuj innej wersji",
-        "I_VE_SENT_FRIEND_REQUEST": "Wysłałem Zaproszenie do Znajomych",
-        "ENSURE_YOU_ARE_TRADING_WITH_OUR_BOTS": "Upewnij się, że handlujesz z naszymi botami",
-        "JOIN_OR_ADD": {
-          "LIST": {
-            "1": "Wyślij Zaproszenie do Znajomych",
-            "2": "Wróć na tę stronę i kliknij \"{friendRequest}\""
-          }
-        },
         "MOBILE_TRADE_BOTTOM_NAV": {
           "CANCEL_TRADE_LOADING": "Anulowanie..."
         },
-        "TITLE": "Wyślij Przedmioty",
-        "DESCRIPTION": "Sugerujemy 2 opcje depozytu. Jeśli jedna opcja nie działa, spróbuj innej"
+        "TITLE": "Aktywny handel",
+        "DESCRIPTION": "Dodaj bota i zaakceptuj żądanie handlu w grze."
       },
       "VIEW_TRADE": {
         "TITLE": "Przegląd handlu",

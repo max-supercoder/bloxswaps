@@ -12,6 +12,7 @@
     "KEEP": "Manter",
     "NEXT": "Próximo",
     "RESET": "Redefinir",
+    "REFRESH": "Atualizar",
     "CANCEL": "Cancelar",
     "HOW_IT_WORKS": "Como funciona",
     "CLICK": "Clique",
@@ -46,6 +47,23 @@
       "ROWS_PER_PAGE": "Linhas por página",
       "ROWS_LABEL": "{count} linhas",
       "SHOWING_RANGE": "Mostrar {start}-{end} de {total} itens"
+    }
+  },
+  "EARN_COINS_MODAL": {
+    "TITLE": "Ganhar Moedas",
+    "SUBTITLE": "Formas de obter moedas no BloxSwaps",
+    "DISCORD": {
+      "TITLE": "Brindes do Discord",
+      "DESCRIPTION": "Junta-te ao nosso Discord para receberes regularmente ofertas de moedas e eventos da comunidade."
+    },
+    "CREATOR": {
+      "TITLE": "Programa de Afiliados",
+      "DESCRIPTION": "Aplique um código de criador e negoceie para atingir marcos. Partilhe o seu próprio link para ganhar com as trocas dos outros.",
+      "CREATE_CODE": "Ou crie o seu próprio código e ganhe com as transacções dos outros."
+    },
+    "DEPOSIT": {
+      "TITLE": "Itens de Depósito",
+      "DESCRIPTION": "Deposite itens da MM2 para receber moedas com base no seu valor."
     }
   },
   "LOGIN_MODAL": {
@@ -231,7 +249,7 @@
           "TITLE": "Passo 1: Encontre e Junte-se ao Nosso Bot",
           "BODY": "Primeiro, você precisa encontrar e se juntar ao nosso bot no Murder Mystery 2. Este é o bot que irá escanear seu inventário e enviar os itens que você deseja.",
           "TRADING_BOT_NAME": "Bot de Troca",
-          "TRADING_BOT_DESCRIPTION": "Use o botão abaixo para um link direto, ou encontre o bot através do perfil e junte-se manualmente.",
+          "TRADING_BOT_DESCRIPTION": "Adicione o bot como amigo através do seu perfil e junte-se ao seu jogo.",
           "TRADING_BOT_LINK": "Juntar-se ao Lobby Privado"
         },
         "STEP_2": {
@@ -246,24 +264,11 @@
         }
       },
       "JOIN_TRADE_LOBBY": {
-        "RECOMMENDED_FOR_13_PLUS_PLAYERS": "Recomendado para Jogadores com 13+ Anos",
-        "JOIN_VIA_PROFILE_OR_PRIVATE_SERVERS": "Junte-se via perfil ou servidores privados",
-        "ADD_BOT_TO_FRIENDS": "Adicione o Bot {botName} aos Amigos",
-        "JOIN_PRIVATE_LOBBY": "Juntar-se ao Lobby Privado",
-        "TRY_ANOTHER_VERSION": "Tente outra versão",
-        "I_VE_SENT_FRIEND_REQUEST": "Enviei Pedido de Amizade",
-        "ENSURE_YOU_ARE_TRADING_WITH_OUR_BOTS": "Certifique-se de que está trocando com nossos bots",
-        "JOIN_OR_ADD": {
-          "LIST": {
-            "1": "Enviar Pedido de Amizade",
-            "2": "Retorne a esta página e clique em \"{friendRequest}\""
-          }
-        },
         "MOBILE_TRADE_BOTTOM_NAV": {
           "CANCEL_TRADE_LOADING": "Cancelando..."
         },
-        "TITLE": "Enviar Itens",
-        "DESCRIPTION": "Sugerimos 2 opções para depósito. Se uma opção não funcionar, tente outra"
+        "TITLE": "Comércio ativo",
+        "DESCRIPTION": "Adicione o bot e aceite o pedido de troca no jogo."
       },
       "VIEW_TRADE": {
         "TITLE": "Visão geral do comércio",
