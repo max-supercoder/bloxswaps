@@ -424,14 +424,6 @@ const AddBotWarningPopover = function AddBotWarningPopover({
   const hideAddBotWarning = usePreferencesStore((s) => s.hideAddBotWarning);
   const setHideAddBotWarning = usePreferencesStore((s) => s.setHideAddBotWarning);
 
-  const handleAddBot = useCallback(() => {
-    if (hideAddBotWarning) {
-      onConfirm();
-      return;
-    }
-    setIsOpen(true);
-  }, [hideAddBotWarning, onConfirm]);
-
   const handleConfirm = useCallback(() => {
     if (dontShowAgain) {
       setHideAddBotWarning(true);
@@ -440,24 +432,42 @@ const AddBotWarningPopover = function AddBotWarningPopover({
     onConfirm();
   }, [dontShowAgain, onConfirm, setHideAddBotWarning]);
 
+  const buttonClassName = cn(
+    "h-9 px-4 text-xs font-semibold rounded-lg transition-colors",
+    !isDisabled
+      ? "bg-btn-grad text-white shadow-sm"
+      : "bg-white/2 border border-white/6 text-white/20 cursor-not-allowed",
+  );
+
+  const buttonContent = (
+    <span className="flex items-center gap-1.5">
+      <UserPlusIcon size={14} />
+      <span>Add Bot</span>
+    </span>
+  );
+
+  if (hideAddBotWarning) {
+    return (
+      <Button
+        aria-label="Add Bot"
+        className={buttonClassName}
+        disabled={isDisabled}
+        onPress={onConfirm}
+      >
+        {buttonContent}
+      </Button>
+    );
+  }
+
   return (
     <Popover showArrow backdrop="blur" isOpen={isOpen} onOpenChange={setIsOpen} placement="top">
       <PopoverTrigger>
         <Button
           aria-label="Add Bot"
-          className={cn(
-            "h-9 px-4 text-xs font-semibold rounded-lg transition-colors",
-            !isDisabled
-              ? "bg-btn-grad text-white shadow-sm"
-              : "bg-white/2 border border-white/6 text-white/20 cursor-not-allowed",
-          )}
+          className={buttonClassName}
           disabled={isDisabled}
-          onPress={handleAddBot}
         >
-          <span className="flex items-center gap-1.5">
-            <UserPlusIcon size={14} />
-            <span>Add Bot</span>
-          </span>
+          {buttonContent}
         </Button>
       </PopoverTrigger>
       <PopoverContent className="bg-[#0c0f18] border border-white/8 px-4 py-3 flex flex-col gap-2.5 rounded-xl max-w-[300px]">

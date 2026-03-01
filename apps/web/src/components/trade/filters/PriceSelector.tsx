@@ -188,11 +188,11 @@ export default function PriceSelector({
         <div className="mt-2.5 flex gap-2 items-center w-full justify-between max-w-full">
           <Input
             classNames={{
-              base: "rounded-lg text-white/80 h-7",
+              base: "rounded-lg text-white/80 h-7 flex-1 min-w-0",
               input:
-                "outline-none! border-none! ring-0! placeholder:text-white/30 h-7 px-1! text-sm no-spinners caret-white/50",
+                "outline-none! border-none! ring-0! placeholder:text-white/30 h-7 px-1! text-xs no-spinners caret-white/50",
               innerWrapper: "h-full",
-              inputWrapper: "h-full min-h-7 pl-2 pr-0 bg-white/4! border border-white/6 rounded-lg shadow-none! after:hidden! group-data-[focus=true]:border-white/10!",
+              inputWrapper: "h-full min-h-7 pl-2 pr-1 bg-white/4! border border-white/6 rounded-lg shadow-none! after:hidden! group-data-[focus=true]:border-white/10!",
             }}
             id="min-input"
             max={highestPrice}
@@ -211,11 +211,11 @@ export default function PriceSelector({
           <Divider className="bg-white/15 w-full max-w-2 h-0.5" />
           <Input
             classNames={{
-              base: "rounded-lg text-white/80 h-7",
+              base: "rounded-lg text-white/80 h-7 flex-1 min-w-0",
               input:
-                "outline-none! border-none! ring-0! placeholder:text-white/30 h-7 px-1! text-sm no-spinners caret-white/50",
+                "outline-none! border-none! ring-0! placeholder:text-white/30 h-7 px-1! text-xs no-spinners caret-white/50",
               innerWrapper: "h-full",
-              inputWrapper: "h-full min-h-7 pl-2 pr-0 bg-white/4! border border-white/6 rounded-lg shadow-none! after:hidden! group-data-[focus=true]:border-white/10!",
+              inputWrapper: "h-full min-h-7 pl-2 pr-1 bg-white/4! border border-white/6 rounded-lg shadow-none! after:hidden! group-data-[focus=true]:border-white/10!",
             }}
             id="max-input"
             max={highestPrice}
