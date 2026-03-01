@@ -291,7 +291,7 @@ function SearchCard({ isRight, tabs, activeTab, onTabChange }: Props) {
     <>
       <div className="w-full px-2 justify-between items-center gap-1 flex h-10 min-[912px]:h-10 border-b border-white/5 min-[912px]:border-t min-[912px]:border-accent/8 min-[912px]:bg-[#0c0f18]">
         {/* Mobile left: sort icon + view tabs */}
-        <div className="min-[912px]:hidden flex items-center h-full min-w-0">
+        <div className="min-[912px]:hidden flex items-center h-full min-w-0 flex-1">
           <button
             type="button"
             aria-label="sort"
@@ -303,7 +303,7 @@ function SearchCard({ isRight, tabs, activeTab, onTabChange }: Props) {
           {!isRight && (
             <>
               <div className="w-px h-3 bg-white/6 shrink-0" />
-              <div className="flex items-center h-6 rounded-md bg-white/5 p-0.5 gap-px mx-1 min-w-0">
+              <div className="flex items-center h-6 rounded-md bg-white/5 p-0.5 gap-px mx-1 min-w-0 flex-1">
                 {tabs.map((tab, index) => (
                   <button
                     key={tab}
