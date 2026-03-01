@@ -1,18 +1,26 @@
-import { Button, ScrollShadow, cn } from "@heroui/react";
+import {
+  Button,
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+  ScrollShadow,
+  cn,
+} from "@heroui/react";
+import { ArrowCounterClockwiseIcon } from "@phosphor-icons/react";
 import CooldownCircle from "@web/src/components/trade/CooldownCircle";
 import RarityFilter from "@web/src/components/trade/filters/CheckboxFilters/RarityFilter";
 import PriceSelector from "@web/src/components/trade/filters/PriceSelector";
 import Logo from "@web/src/components/ui/icons/Logo";
 import { useCartStore } from "@web/src/stores/cart";
+import { useFavoritesStore } from "@web/src/stores/favorites";
 import { useProductFiltersStore } from "@web/src/stores/productFilters";
 import { useTradeStore } from "@web/src/stores/trade";
 import { AnimatePresence, motion } from "framer-motion";
 import { useTranslations } from "next-intl";
-import { memo, useMemo } from "react";
+import { memo, useCallback, useMemo, useState } from "react";
 import { ImEnter } from "react-icons/im";
 import MidTradeCalculation from "../MidTradeCalculations";
 import TypeFilter from "./CheckboxFilters/TypeFilter";
-import ResetFiltersButton from "./ResetFiltersButton";
 
 interface IMidFilters {
   startTradeLoading: boolean;
@@ -32,7 +40,18 @@ function MidFilters({
   const t = useTranslations();
   const { selectedReceiveItems, selectedSendItems } = useCartStore();
   const { activeTrade } = useTradeStore();
+  const resetFilters = useProductFiltersStore((state) => state.resetFilters);
+  const setShowFavoritesOnly = useFavoritesStore((state) => state.setShowFavoritesOnly);
   const isCooldownActive = cancelCooldownRemainingSeconds != null;
+  const [isResetPopoverOpen, setIsResetPopoverOpen] = useState(false);
+
+  const handleResetAll = useCallback(() => {
+    resetFilters("APP");
+    resetFilters("USER");
+    setShowFavoritesOnly("send", false);
+    setShowFavoritesOnly("receive", false);
+    setIsResetPopoverOpen(false);
+  }, [resetFilters, setShowFavoritesOnly]);
 
   const shouldShowTradeCalculations = useMemo(() => {
     return (
@@ -133,16 +152,7 @@ function MidFilters({
 
         {/* Filters section */}
         <motion.div layout className="flex flex-col flex-1 min-h-0">
-          {/* Section divider with label */}
-          <div className="mt-4 px-3.5">
-            <div className="flex items-center gap-2">
-              <div className="h-px flex-1 bg-linear-to-r from-transparent to-accent/15" />
-              <p className="text-accent/40 text-[9px] font-bold uppercase tracking-[0.2em] shrink-0">{t("PAGES.TRADE.FILTERS.TITLE")}</p>
-              <div className="h-px flex-1 bg-linear-to-l from-transparent to-accent/15" />
-            </div>
-          </div>
-
-          <div className="w-full px-3.5 mt-2">
+          <div className="w-full px-3.5">
             <PriceSelector
               highestPrice={useProductFiltersStore((state) => state.receiveHighestPrice)}
               lowestPrice={useProductFiltersStore((state) => state.receiveLowestPrice)}
@@ -163,7 +173,44 @@ function MidFilters({
         {/* Bottom divider + reset */}
         <div className="px-3.5 pb-3">
           <div className="w-full h-px bg-white/5 mb-2.5" />
-          <ResetFiltersButton />
+          <Popover
+            isOpen={isResetPopoverOpen}
+            onOpenChange={setIsResetPopoverOpen}
+            placement="top"
+            classNames={{
+              content: "bg-[#0c0f18] border border-white/10 shadow-xl rounded-lg p-3",
+            }}
+          >
+            <PopoverTrigger>
+              <Button className="rounded-lg flex justify-center items-center mb-4 w-full bg-white/5 border border-white/8 text-white/60 hover:text-white hover:bg-white/8 transition-all text-xs font-medium tracking-wide">
+                <ArrowCounterClockwiseIcon size={13} />
+                {t("PAGES.TRADE.COMMON.RESET_FILTERS")}
+              </Button>
+            </PopoverTrigger>
+            <PopoverContent>
+              <div className="flex flex-col gap-2">
+                <p className="text-white/60 text-xs text-center">
+                  {t("PAGES.TRADE.FILTERS.RESET_ALL_WARNING")}
+                </p>
+                <div className="flex gap-2">
+                  <Button
+                    size="sm"
+                    className="flex-1 bg-white/5 border border-white/8 text-white/60 hover:text-white text-xs"
+                    onPress={() => setIsResetPopoverOpen(false)}
+                  >
+                    {t("COMMON.CANCEL")}
+                  </Button>
+                  <Button
+                    size="sm"
+                    className="flex-1 bg-linear-to-r from-[#D31027] to-[#EA384D] border border-white/10 text-white text-xs"
+                    onPress={handleResetAll}
+                  >
+                    {t("COMMON.CONFIRM")}
+                  </Button>
+                </div>
+              </div>
+            </PopoverContent>
+          </Popover>
         </div>
       </div>
     </motion.div>

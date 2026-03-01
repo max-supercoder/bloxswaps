@@ -2,6 +2,7 @@ import { Button, Divider, Modal, ModalContent } from "@heroui/react";
 import { X as XIcon } from "@phosphor-icons/react";
 import RarityFilters from "@web/src/components/trade/filters/CheckboxFilters/RarityFilter";
 import PriceSelector from "@web/src/components/trade/filters/PriceSelector";
+import { useFavoritesStore } from "@web/src/stores/favorites";
 import { useProductFiltersStore } from "@web/src/stores/productFilters";
 import { useTranslations } from "next-intl";
 import { useMemo } from "react";
@@ -22,6 +23,7 @@ export default function MobileFilter({ isDrawerOpened, onClose, isRight = false 
     sendLowestPrice,
     resetFilters,
   } = useProductFiltersStore();
+  const setShowFavoritesOnly = useFavoritesStore((state) => state.setShowFavoritesOnly);
 
   const highestPrice = useMemo(() => {
     return isRight ? receiveHighestPrice : sendHighestPrice;
@@ -54,7 +56,11 @@ export default function MobileFilter({ isDrawerOpened, onClose, isRight = false 
               </p>
               <Button
                 className="h-fit min-w-[46px] bg-dark-red py-1 px-2.5 rounded-md"
-                onPress={() => resetFilters(isRight ? "APP" : "USER")}
+                onPress={() => {
+                  const side = isRight ? "APP" : "USER";
+                  resetFilters(side);
+                  setShowFavoritesOnly(isRight ? "receive" : "send", false);
+                }}
               >
                 <p className="text-white text-[10px] leading-3 font-semibold ">
                   {t("COMMON.RESET")}
