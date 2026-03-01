@@ -6,9 +6,6 @@ export class BotResponseDto {
   id: Bot['id'];
 
   @Expose()
-  linkCode: Bot['linkCode'];
-
-  @Expose()
   name: Bot['name'];
 
   @Expose()
