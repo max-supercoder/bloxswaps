@@ -6,6 +6,7 @@ import Decimal from "decimal.js";
 
 import type { MessageKeys, Messages } from "next-intl";
 import { create } from "zustand";
+import { createJSONStorage, persist } from "zustand/middleware";
 
 export interface Filter {
   rarity: string[];
@@ -115,6 +116,9 @@ interface ProductFiltersState {
     send: Filter;
     receive: Filter;
   };
+  pinFilters: { send: boolean; receive: boolean };
+  hideOutOfStock: boolean;
+  hideOverstock: boolean;
   sendHighestPrice: number;
   receiveHighestPrice: number;
   sendLowestPrice: number;
@@ -125,6 +129,9 @@ interface ProductFiltersActions {
   isFiltered: (side: TradeRole) => boolean;
   setFilters: (filters: { send: Filter; receive: Filter }) => void;
   resetFilters: (side?: TradeRole) => void;
+  setPinFilters: (side: TradeRole, pin: boolean) => void;
+  setHideOutOfStock: (hide: boolean) => void;
+  setHideOverstock: (hide: boolean) => void;
   setSendHighestPrice: (price: number) => void;
   setReceiveHighestPrice: (price: number) => void;
   setSendLowestPrice: (price: number) => void;
@@ -133,104 +140,178 @@ interface ProductFiltersActions {
 
 const clampMin = (min: number, max: number) => (min > max ? 1 : min);
 
-export const useProductFiltersStore = create<ProductFiltersState & ProductFiltersActions>(
-  (set, get) => ({
-    sendHighestPrice: 100,
-    receiveHighestPrice: 100,
-    sendLowestPrice: 1,
-    receiveLowestPrice: 1,
-    filters: {
-      send: {
-        ...DEFAULT_FILTER,
-        price: { ...DEFAULT_FILTER.price },
-        displayedSearchQuery: "",
-      },
-      receive: {
-        ...DEFAULT_FILTER,
-        price: { ...DEFAULT_FILTER.price },
-        displayedSearchQuery: "",
-      },
-    },
+const serializeFilter = (filter: Filter) => ({
+  rarity: filter.rarity,
+  type: filter.type,
+  price: filter.price,
+  searchQuery: filter.searchQuery,
+  displayedSearchQuery: filter.displayedSearchQuery,
+  sortById: filter.sortBy.id,
+});
 
-    setFilters: (filters) => set(() => ({ filters })),
-    resetFilters: (side: TradeRole = "APP") =>
-      set((state) => {
+const deserializeFilter = (saved: ReturnType<typeof serializeFilter>): Filter => ({
+  rarity: saved.rarity ?? [],
+  type: saved.type ?? [],
+  price: saved.price ?? { min: 1, max: 100 },
+  searchQuery: saved.searchQuery ?? "",
+  displayedSearchQuery: saved.displayedSearchQuery ?? "",
+  sortBy: SORT_OPTIONS.find((o) => o.id === saved.sortById) ?? DEFAULT_SORT_OPTION,
+});
+
+export const useProductFiltersStore = create<ProductFiltersState & ProductFiltersActions>()(
+  persist(
+    (set, get) => ({
+      sendHighestPrice: 100,
+      receiveHighestPrice: 100,
+      sendLowestPrice: 1,
+      receiveLowestPrice: 1,
+      pinFilters: { send: false, receive: false },
+      hideOutOfStock: true,
+      hideOverstock: true,
+      filters: {
+        send: {
+          ...DEFAULT_FILTER,
+          price: { ...DEFAULT_FILTER.price },
+          displayedSearchQuery: "",
+        },
+        receive: {
+          ...DEFAULT_FILTER,
+          price: { ...DEFAULT_FILTER.price },
+          displayedSearchQuery: "",
+        },
+      },
+
+      setFilters: (filters) => set(() => ({ filters })),
+      setHideOutOfStock: (hide) => set(() => ({ hideOutOfStock: hide })),
+      setHideOverstock: (hide) => set(() => ({ hideOverstock: hide })),
+      setPinFilters: (side, pin) =>
+        set((state) => ({
+          pinFilters: {
+            ...state.pinFilters,
+            [side === "APP" ? "receive" : "send"]: pin,
+          },
+        })),
+      resetFilters: (side: TradeRole = "APP") =>
+        set((state) => {
+          const resetState = {
+            rarity: [],
+            type: [],
+            price: {
+              min: side === "APP" ? state.receiveLowestPrice : state.sendLowestPrice,
+              max: side === "APP" ? state.receiveHighestPrice : state.sendHighestPrice,
+            },
+            searchQuery: "",
+            sortBy: DEFAULT_SORT_OPTION,
+            displayedSearchQuery: "",
+          };
+
+          return {
+            ...state,
+            pinFilters: {
+              ...state.pinFilters,
+              [side === "APP" ? "receive" : "send"]: false,
+            },
+            filters: {
+              send: side === "USER" ? resetState : state.filters.send,
+              receive: side === "APP" ? resetState : state.filters.receive,
+            },
+            // Reset visibility toggles to defaults
+            ...(side === "APP" ? { hideOutOfStock: true } : {}),
+            ...(side === "USER" ? { hideOverstock: true } : {}),
+          };
+        }),
+      setSendHighestPrice: (price) =>
+        set((state) => ({
+          sendHighestPrice: price,
+          filters: {
+            ...state.filters,
+            send: {
+              ...state.filters.send,
+              price: {
+                ...state.filters.send.price,
+                max: price,
+                min: clampMin(state.filters.send.price.min, price),
+              },
+            },
+          },
+        })),
+      setReceiveHighestPrice: (price) =>
+        set((state) => ({
+          receiveHighestPrice: price,
+          filters: {
+            ...state.filters,
+            receive: {
+              ...state.filters.receive,
+              price: {
+                ...state.filters.receive.price,
+                max: price,
+                min: clampMin(state.filters.receive.price.min, price),
+              },
+            },
+          },
+        })),
+      setSendLowestPrice: (price) =>
+        set(() => ({
+          sendLowestPrice: price,
+        })),
+      setReceiveLowestPrice: (price) =>
+        set(() => ({
+          receiveLowestPrice: price,
+        })),
+      isFiltered: (side: TradeRole) => {
+        const currentState = get();
         const resetState = {
           rarity: [],
           type: [],
           price: {
-            min: side === "APP" ? state.receiveLowestPrice : state.sendLowestPrice,
-            max: side === "APP" ? state.receiveHighestPrice : state.sendHighestPrice,
+            min: side === "APP" ? currentState.receiveLowestPrice : currentState.sendLowestPrice,
+            max: side === "APP" ? currentState.receiveHighestPrice : currentState.sendHighestPrice,
           },
           searchQuery: "",
           sortBy: DEFAULT_SORT_OPTION,
           displayedSearchQuery: "",
         };
 
-        return {
-          ...state,
-          filters: {
-            send: side === "USER" ? resetState : state.filters.send,
-            receive: side === "APP" ? resetState : state.filters.receive,
-          },
-        };
+        const filtersToCheck =
+          side === "APP" ? currentState.filters.receive : currentState.filters.send;
+
+        return JSON.stringify(filtersToCheck) !== JSON.stringify(resetState);
+      },
+    }),
+    {
+      name: "product-filters",
+      storage: createJSONStorage(() => localStorage),
+      partialize: (state) => ({
+        pinFilters: state.pinFilters,
+        hideOutOfStock: state.hideOutOfStock,
+        hideOverstock: state.hideOverstock,
+        ...(state.pinFilters.send ? { _sendFilter: serializeFilter(state.filters.send) } : {}),
+        ...(state.pinFilters.receive
+          ? { _receiveFilter: serializeFilter(state.filters.receive) }
+          : {}),
       }),
-    setSendHighestPrice: (price) =>
-      set((state) => ({
-        sendHighestPrice: price,
-        filters: {
-          ...state.filters,
-          send: {
-            ...state.filters.send,
-            price: {
-              ...state.filters.send.price,
-              max: price,
-              min: clampMin(state.filters.send.price.min, price),
-            },
-          },
-        },
-      })),
-    setReceiveHighestPrice: (price) =>
-      set((state) => ({
-        receiveHighestPrice: price,
-        filters: {
-          ...state.filters,
-          receive: {
-            ...state.filters.receive,
-            price: {
-              ...state.filters.receive.price,
-              max: price,
-              min: clampMin(state.filters.receive.price.min, price),
-            },
-          },
-        },
-      })),
-    setSendLowestPrice: (price) =>
-      set(() => ({
-        sendLowestPrice: price,
-      })),
-    setReceiveLowestPrice: (price) =>
-      set(() => ({
-        receiveLowestPrice: price,
-      })),
-    isFiltered: (side: TradeRole) => {
-      const currentState = get();
-      const resetState = {
-        rarity: [],
-        type: [],
-        price: {
-          min: side === "APP" ? currentState.receiveLowestPrice : currentState.sendLowestPrice,
-          max: side === "APP" ? currentState.receiveHighestPrice : currentState.sendHighestPrice,
-        },
-        searchQuery: "",
-        sortBy: DEFAULT_SORT_OPTION,
-        displayedSearchQuery: "",
-      };
-
-      const filtersToCheck =
-        side === "APP" ? currentState.filters.receive : currentState.filters.send;
-
-      return JSON.stringify(filtersToCheck) !== JSON.stringify(resetState);
+      merge: (persisted, current) => {
+        const p = persisted as Record<string, unknown> | undefined;
+        if (!p) return current as ProductFiltersState & ProductFiltersActions;
+        const pin = (p.pinFilters as { send: boolean; receive: boolean }) ?? {
+          send: false,
+          receive: false,
+        };
+        const result = {
+          ...current,
+          pinFilters: pin,
+          hideOutOfStock: (p.hideOutOfStock as boolean) ?? true,
+          hideOverstock: (p.hideOverstock as boolean) ?? true,
+        };
+        const savedSend = p._sendFilter as ReturnType<typeof serializeFilter> | undefined;
+        const savedReceive = p._receiveFilter as ReturnType<typeof serializeFilter> | undefined;
+        result.filters = {
+          send: pin.send && savedSend ? deserializeFilter(savedSend) : current.filters.send,
+          receive:
+            pin.receive && savedReceive ? deserializeFilter(savedReceive) : current.filters.receive,
+        };
+        return result as ProductFiltersState & ProductFiltersActions;
+      },
     },
-  }),
+  ),
 );
