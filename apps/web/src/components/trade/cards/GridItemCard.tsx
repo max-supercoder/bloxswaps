@@ -30,7 +30,7 @@ function GridInCartOverlay({ isChroma, rarityColor }: { isChroma: boolean; rarit
   return (
     <div className="absolute inset-0 bg-black/60 flex items-center justify-center">
       <div
-        className="bg-white/10 backdrop-blur-xs px-2.5 py-1 rounded border-l-2"
+        className="bg-white/12 px-2.5 py-1 rounded border-l-2"
         style={{
           borderColor: isChroma ? "#FE02D3" : rarityColor,
         }}
@@ -46,7 +46,7 @@ function GridOverstockOverlay() {
   return (
     <div className="absolute inset-0 bg-black/65 flex flex-col items-center justify-center gap-1">
       <WarningOctagonIcon className="h-4 w-4 text-yellow-500" />
-      <div className="bg-white/10 backdrop-blur-xs px-2.5 py-0.5 rounded border border-yellow-500/40 flex items-center justify-center">
+      <div className="bg-white/12 px-2.5 py-0.5 rounded border border-yellow-500/40 flex items-center justify-center">
         <span className="text-[9px] text-white/90 font-semibold tracking-wider uppercase leading-none">
           {t("PAGES.TRADE.COMMON.OVERSTOCK")}
         </span>
@@ -60,7 +60,7 @@ function GridOutOfStockOverlay() {
   return (
     <div className="absolute inset-0 bg-black/65 flex flex-col items-center justify-center gap-1">
       <ProhibitIcon className="h-4 w-4 text-red-400" />
-      <div className="bg-white/10 backdrop-blur-xs px-2.5 py-0.5 rounded border border-red-400/40 flex items-center justify-center">
+      <div className="bg-white/12 px-2.5 py-0.5 rounded border border-red-400/40 flex items-center justify-center">
         <span className="text-[9px] text-white/90 font-semibold tracking-wider uppercase leading-none">
           {t("PAGES.TRADE.COMMON.OUT_OF_STOCK")}
         </span>

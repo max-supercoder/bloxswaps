@@ -290,25 +290,25 @@ function SearchCard({ isRight, tabs, activeTab, onTabChange }: Props) {
   return (
     <>
       <div className="w-full px-2 justify-between items-center gap-1 flex h-10 min-[912px]:h-10 border-b border-white/5 min-[912px]:border-t min-[912px]:border-accent/8 min-[912px]:bg-[#0c0f18]">
-        {/* Mobile left: sort + view as minimal text links */}
-        <div className="min-[912px]:hidden flex items-center h-full">
+        {/* Mobile left: sort icon + view tabs */}
+        <div className="min-[912px]:hidden flex items-center h-full min-w-0 flex-1">
           <button
             type="button"
-            className="h-full px-2 flex items-center gap-1 text-white/35 active:text-white/60 transition-colors cursor-pointer"
+            aria-label="sort"
+            className="h-10 w-9 flex items-center justify-center text-white/20 active:text-white/50 transition-colors cursor-pointer shrink-0"
             onClick={onOpenSort}
           >
-            <SelectedIcon size={11} />
-            <span className="text-[10px] font-semibold max-w-20 truncate">{selectedSortOptionLabel}</span>
+            <SelectedIcon size={14} />
           </button>
           {!isRight && (
             <>
               <div className="w-px h-3 bg-white/6 shrink-0" />
-              <div className="flex items-center h-6 rounded-md bg-white/5 p-0.5 gap-px mx-1 flex-1">
+              <div className="flex items-center h-6 rounded-md bg-white/5 p-0.5 gap-px mx-1 min-w-0 flex-1">
                 {tabs.map((tab, index) => (
                   <button
                     key={tab}
                     type="button"
-                    className={`h-full flex-1 px-2 text-[10px] font-medium rounded-sm transition-colors cursor-pointer whitespace-nowrap ${
+                    className={`h-full flex-1 px-1.5 text-[10px] font-medium rounded-sm transition-colors cursor-pointer whitespace-nowrap truncate ${
                       activeTab === index ? "bg-white/10 text-white/80" : "text-white/30"
                     }`}
                     onClick={() => handleTabChange(index)}
@@ -432,12 +432,12 @@ function SearchCard({ isRight, tabs, activeTab, onTabChange }: Props) {
           </Tooltip>
         </motion.div>
 
-        {/* Mobile right: minimal icon actions */}
-        <div className="min-[912px]:hidden flex items-center gap-2">
+        {/* Mobile right: individual action buttons */}
+        <div className="min-[912px]:hidden flex items-center shrink-0">
           <button
             type="button"
             aria-label="item visibility settings"
-            className="h-8 w-8 flex items-center justify-center text-white/20 active:text-white/50 transition-colors cursor-pointer"
+            className="h-10 w-9 flex items-center justify-center text-white/20 active:text-white/50 transition-colors cursor-pointer"
             onClick={onOpenVisibility}
           >
             <GearIcon size={14} strokeWidth={1.5} />
@@ -445,7 +445,7 @@ function SearchCard({ isRight, tabs, activeTab, onTabChange }: Props) {
           <button
             type="button"
             aria-label="pin filters"
-            className={`h-8 w-8 flex items-center justify-center transition-colors cursor-pointer ${isPinned ? "text-accent" : "text-white/20 active:text-white/50"}`}
+            className={`h-10 w-9 flex items-center justify-center transition-colors cursor-pointer ${isPinned ? "text-accent" : "text-white/20 active:text-white/50"}`}
             onClick={handleTogglePin}
           >
             <PushPinIcon size={14} weight={isPinned ? "fill" : "regular"} />
@@ -453,15 +453,15 @@ function SearchCard({ isRight, tabs, activeTab, onTabChange }: Props) {
           <button
             type="button"
             aria-label="refresh"
-            className="h-8 w-8 flex items-center justify-center text-white/20 active:text-white/50 transition-colors cursor-pointer"
+            className="h-10 w-9 flex items-center justify-center text-white/20 active:text-white/50 transition-colors cursor-pointer"
             onClick={handleReloadItems}
           >
-            <ArrowsClockwiseIcon className={`h-3.5 w-3.5 transition-transform duration-700 ${isReloading ? "animate-spin" : ""}`} />
+            <ArrowsClockwiseIcon size={14} className={isReloading ? "animate-spin" : ""} />
           </button>
           <button
             type="button"
             aria-label="filter"
-            className="h-8 w-8 flex items-center justify-center text-white/20 active:text-white/50 transition-colors cursor-pointer"
+            className="h-10 w-9 flex items-center justify-center text-white/20 active:text-white/50 transition-colors cursor-pointer"
             onClick={onOpenFilter}
           >
             <FunnelIcon size={14} />
@@ -469,7 +469,7 @@ function SearchCard({ isRight, tabs, activeTab, onTabChange }: Props) {
           <button
             type="button"
             aria-label="search"
-            className="h-8 w-8 flex items-center justify-center text-accent/50 active:text-accent transition-colors cursor-pointer"
+            className="h-10 w-9 flex items-center justify-center text-accent/50 active:text-accent transition-colors cursor-pointer"
             onClick={onOpenSearchModal}
           >
             <MagnifyingGlassIcon size={14} />

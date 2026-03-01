@@ -252,11 +252,28 @@ function TradeGrid(props: TradeGridProps): React.ReactNode {
   }, [deviceType]);
 
   const gridRef = useRef<HTMLDivElement>(null);
+  const [columnCount, setColumnCount] = useState(4);
 
-  // Also calculate on mount and when data changes
-  // useEffect(() => {
-  //   calculateColumnCount();
-  // }, [calculateColumnCount, data.length]);
+  const calculateColumnCount = useCallback(() => {
+    if (!gridRef.current) return;
+    const gridElement = gridRef.current.querySelector(".grid");
+    if (!gridElement) return;
+    const computedStyle = window.getComputedStyle(gridElement);
+    const gridTemplateColumns = computedStyle.gridTemplateColumns;
+    if (gridTemplateColumns && gridTemplateColumns !== "none") {
+      const newColumnCount = gridTemplateColumns.split(" ").length;
+      if (newColumnCount !== columnCount && newColumnCount > 0) {
+        setColumnCount(newColumnCount);
+      }
+    }
+  }, [columnCount]);
+
+  useEffect(() => {
+    calculateColumnCount();
+    const handleResize = () => calculateColumnCount();
+    window.addEventListener("resize", handleResize);
+    return () => window.removeEventListener("resize", handleResize);
+  }, [calculateColumnCount]);
 
   // Memoize the renderItem function to prevent re-renders
   const resolveItemAtIndex = useCallback(
@@ -273,7 +290,7 @@ function TradeGrid(props: TradeGridProps): React.ReactNode {
 
   const renderItem = useCallback(
     (index: number) => {
-      const { dataIndex, itemData, isCustomFirst } = resolveItemAtIndex(index);
+      const { hasFirstItem, dataIndex, itemData, isCustomFirst } = resolveItemAtIndex(index);
 
       if (isCustomFirst) {
         return customFirstItem;
@@ -300,9 +317,44 @@ function TradeGrid(props: TradeGridProps): React.ReactNode {
 
       const shownQuantity = isRight ? availableQuantity : userSideQuantity;
 
+      const row = Math.floor(index / columnCount);
+      const col = index % columnCount;
+      const actualTotalCount = hasFirstItem ? items.length + 1 : items.length;
+      const totalRows = Math.ceil(actualTotalCount / columnCount);
+
+      const isTopRow = row === 0;
+      const isBottomRow = row >= totalRows - 1;
+      const isLeftCol = col === 0;
+      const isRightCol = col === columnCount - 1;
+
+      let positionType = "center";
+      if (isTopRow && isLeftCol) positionType = "top-left";
+      else if (isTopRow && isRightCol) positionType = "top-right";
+      else if (isBottomRow && isLeftCol) positionType = "bottom-left";
+      else if (isBottomRow && isRightCol) positionType = "bottom-right";
+      else if (isTopRow) positionType = "top";
+      else if (isBottomRow) positionType = "bottom";
+      else if (isLeftCol) positionType = "left";
+      else if (isRightCol) positionType = "right";
+
       return (
         <div
-          className="h-full w-full relative md:hover:brightness-125 transition-[filter] duration-150"
+          className="h-full w-full transition-all duration-300 relative z-10
+                     md:hover:scale-105 md:hover:z-50 md:hover:shadow-[0_25px_50px_rgba(255,255,255,0.05)]
+                     md:hover:before:absolute md:hover:before:inset-0 md:hover:before:-z-10
+                     md:hover:before:bg-black/40 md:hover:before:backdrop-blur-sm md:hover:before:rounded-md
+                     data-[position=top-left]:md:hover:translate-x-2 data-[position=top-left]:md:hover:translate-y-2
+                     data-[position=top-right]:md:hover:-translate-x-2 data-[position=top-right]:md:hover:translate-y-2
+                     data-[position=bottom-left]:md:hover:translate-x-2 data-[position=bottom-left]:md:hover:-translate-y-2
+                     data-[position=bottom-right]:md:hover:-translate-x-2 data-[position=bottom-right]:md:hover:-translate-y-2
+                     data-[position=top]:md:hover:translate-y-2
+                     data-[position=bottom]:md:hover:-translate-y-2
+                     data-[position=left]:md:hover:translate-x-2
+                     data-[position=right]:md:hover:-translate-x-2
+                     data-[position=center]:md:hover:-translate-y-1.5"
+          data-col={col}
+          data-position={positionType}
+          data-row={row}
         >
           <GridItemCard
             key={`${itemData.id}-${itemData.rarity}-${isRight ? "right" : "left"}-grid`}
@@ -315,7 +367,7 @@ function TradeGrid(props: TradeGridProps): React.ReactNode {
         </div>
       );
     },
-    [customFirstItem, resolveItemAtIndex, isRight, sendTradeActiveTab, items.length],
+    [customFirstItem, resolveItemAtIndex, isRight, sendTradeActiveTab, columnCount, items.length],
   );
 
   // Use a simple div for the scroller
