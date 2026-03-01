@@ -45,24 +45,11 @@ function RequestUserInventoryStepper() {
   const { startPolling } = useInventoryRequestPolling();
   const isMobile = useIsMobile();
   const [botInfo, setBotInfo] = useState<BotResponseDto | null>(inventoryRequest?.bot ?? null);
-  const [pendingAction, setPendingAction] = useState<"none" | "join">("none");
-
   useEffect(() => {
     if (inventoryRequest?.bot) {
       setBotInfo(inventoryRequest.bot);
     }
   }, [inventoryRequest]);
-
-  const buildJoinLink = useCallback(
-    (bot?: BotResponseDto | null) => {
-      if (!bot) return null;
-      if (isMobile) {
-        return `roblox://experiences/start?placeId=142823291&linkCode=${bot.linkCode}`;
-      }
-      return `https://www.roblox.com/games/142823291/Murder-Mystery-2?privateServerLinkCode=${bot.linkCode}#!/game-instances`;
-    },
-    [isMobile],
-  );
 
   const buildProfileLink = useCallback(
     (bot?: BotResponseDto | null) => {
@@ -86,13 +73,8 @@ function RequestUserInventoryStepper() {
       setInventoryRequest(data);
       setBotInfo(data.bot);
       startPolling();
-
-      if (pendingAction === "join") {
-        openLink(buildJoinLink(data.bot));
-      }
-      setPendingAction("none");
     },
-    [buildJoinLink, openLink, pendingAction, setInventoryRequest, startPolling],
+    [setInventoryRequest, startPolling],
   );
 
   const handleError = useCallback((error: Error) => {
@@ -101,7 +83,6 @@ function RequestUserInventoryStepper() {
       description: isAxiosError(error) ? error.response?.data.message : error.message,
       color: "danger",
     });
-    setPendingAction("none");
   }, []);
 
   const { mutate: makeInventoryRequest, isPending } = useMakeInventoryRequest(
@@ -109,21 +90,15 @@ function RequestUserInventoryStepper() {
     handleError,
   );
 
-  const joinLink = useMemo(() => buildJoinLink(botInfo), [botInfo, buildJoinLink]);
   const profileLink = useMemo(() => buildProfileLink(botInfo), [botInfo, buildProfileLink]);
 
-  const handleJoinClick = useCallback(() => {
-    if (joinLink) {
-      openLink(joinLink);
-      return;
-    }
-    setPendingAction("join");
+  const handleRequestInventory = useCallback(() => {
     makeInventoryRequest();
-  }, [joinLink, makeInventoryRequest, openLink]);
+  }, [makeInventoryRequest]);
 
   return (
     <div className="h-full w-full flex items-center justify-center px-4 pb-20 lg:p-4">
-      <Card className="w-full h-full max-w-5xl border border-white/10 bg-linear-to-br from-[#0c1224] via-[#0a0f1c] to-[#05080f] shadow-[0_20px_90px_rgba(0,0,0,0.45)]">
+      <Card className="w-full h-full max-w-5xl border border-white/10 bg-[#0c0f18]">
         <CardHeader className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex items-center justify-start gap-3 w-full">
             <div className="flex h-11 w-11 items-center justify-center rounded-2xl border border-roblox/40 bg-roblox/15 text-roblox">
@@ -183,12 +158,10 @@ function RequestUserInventoryStepper() {
                 <Button
                   className="bg-btn-grad border border-roblox/70 text-white shadow-[0_12px_45px_rgba(215,3,8,0.35)]"
                   fullWidth
-                  isLoading={isPending && pendingAction === "join"}
-                  onPress={handleJoinClick}
+                  isLoading={isPending}
+                  onPress={handleRequestInventory}
                 >
-                  {joinLink
-                    ? t("PAGES.TRADE.COMMON.JOIN_LOBBY")
-                    : t("PAGES.TRADE.INVENTORY_REQUEST.STEP_1.TRADING_BOT_LINK")}
+                  {t("PAGES.TRADE.INVENTORY_REQUEST.STEP_1.TRADING_BOT_LINK")}
                 </Button>
               </div>
             </div>
@@ -276,39 +249,7 @@ function TradeGrid(props: TradeGridProps): React.ReactNode {
     };
   }, [deviceType]);
 
-  // Dynamic column count calculation
   const gridRef = useRef<HTMLDivElement>(null);
-  const [columnCount, setColumnCount] = useState(4); // Default fallback
-
-  // Calculate actual column count from rendered grid
-  const calculateColumnCount = useCallback(() => {
-    if (!gridRef.current) return;
-
-    const gridElement = gridRef.current.querySelector(".grid");
-    if (!gridElement) return;
-
-    const computedStyle = window.getComputedStyle(gridElement);
-    const gridTemplateColumns = computedStyle.gridTemplateColumns;
-
-    if (gridTemplateColumns && gridTemplateColumns !== "none") {
-      const newColumnCount = gridTemplateColumns.split(" ").length;
-      if (newColumnCount !== columnCount && newColumnCount > 0) {
-        setColumnCount(newColumnCount);
-      }
-    }
-  }, [columnCount]);
-
-  // Recalculate column count when grid config or window size changes
-  useEffect(() => {
-    calculateColumnCount();
-
-    const handleResize = () => {
-      calculateColumnCount();
-    };
-
-    window.addEventListener("resize", handleResize);
-    return () => window.removeEventListener("resize", handleResize);
-  }, [calculateColumnCount]);
 
   // Also calculate on mount and when data changes
   // useEffect(() => {
@@ -330,7 +271,7 @@ function TradeGrid(props: TradeGridProps): React.ReactNode {
 
   const renderItem = useCallback(
     (index: number) => {
-      const { hasFirstItem, dataIndex, itemData, isCustomFirst } = resolveItemAtIndex(index);
+      const { dataIndex, itemData, isCustomFirst } = resolveItemAtIndex(index);
 
       if (isCustomFirst) {
         return customFirstItem;
@@ -355,48 +296,9 @@ function TradeGrid(props: TradeGridProps): React.ReactNode {
 
       const shownQuantity = isRight ? availableQuantity : userSideQuantity;
 
-      // Calculate position in grid for data attributes
-      // Use the actual index in the grid (including import card if present)
-      const row = Math.floor(index / columnCount);
-      const col = index % columnCount;
-      // Calculate total rows based on the actual total count (including import card)
-      const actualTotalCount = hasFirstItem ? items.length + 1 : items.length;
-      const totalRows = Math.ceil(actualTotalCount / columnCount);
-
-      // Determine position type for CSS custom properties
-      const isTopRow = row === 0;
-      const isBottomRow = row >= totalRows - 1;
-      const isLeftCol = col === 0;
-      const isRightCol = col === columnCount - 1;
-
-      let positionType = "center";
-      if (isTopRow && isLeftCol) positionType = "top-left";
-      else if (isTopRow && isRightCol) positionType = "top-right";
-      else if (isBottomRow && isLeftCol) positionType = "bottom-left";
-      else if (isBottomRow && isRightCol) positionType = "bottom-right";
-      else if (isTopRow) positionType = "top";
-      else if (isBottomRow) positionType = "bottom";
-      else if (isLeftCol) positionType = "left";
-      else if (isRightCol) positionType = "right";
-
       return (
         <div
-          className="h-full w-full transition-all duration-300 relative z-10
-                     md:hover:scale-105 md:hover:z-50 md:hover:shadow-[0_25px_50px_rgba(255,255,255,0.05)]
-                     md:hover:before:absolute md:hover:before:inset-0 md:hover:before:-z-10
-                     md:hover:before:bg-black/40 md:hover:before:backdrop-blur-sm md:hover:before:rounded-md
-                     data-[position=top-left]:md:hover:translate-x-2 data-[position=top-left]:md:hover:translate-y-2
-                     data-[position=top-right]:md:hover:-translate-x-2 data-[position=top-right]:md:hover:translate-y-2
-                     data-[position=bottom-left]:md:hover:translate-x-2 data-[position=bottom-left]:md:hover:-translate-y-2
-                     data-[position=bottom-right]:md:hover:-translate-x-2 data-[position=bottom-right]:md:hover:-translate-y-2
-                     data-[position=top]:md:hover:translate-y-2
-                     data-[position=bottom]:md:hover:-translate-y-2
-                     data-[position=left]:md:hover:translate-x-2
-                     data-[position=right]:md:hover:-translate-x-2
-                     data-[position=center]:md:hover:-translate-y-1.5"
-          data-col={col}
-          data-position={positionType}
-          data-row={row}
+          className="h-full w-full relative md:hover:brightness-125 transition-[filter] duration-150"
         >
           <GridItemCard
             key={`${itemData.id}-${itemData.rarity}-${isRight ? "right" : "left"}-grid`}
@@ -408,7 +310,7 @@ function TradeGrid(props: TradeGridProps): React.ReactNode {
         </div>
       );
     },
-    [customFirstItem, resolveItemAtIndex, isRight, sendTradeActiveTab, columnCount, items.length],
+    [customFirstItem, resolveItemAtIndex, isRight, sendTradeActiveTab, items.length],
   );
 
   // Use a simple div for the scroller
@@ -445,32 +347,34 @@ function TradeGrid(props: TradeGridProps): React.ReactNode {
     <div key={`trade-grid-${usedKey.length > 0 ? usedKey : "default"}`} className="relative h-full">
       {isEmptyUserInventory && <RequestUserInventoryStepper />}
       {isEmptyWithFilters && (
-        <div className="h-full w-full flex flex-col items-center justify-center bg-dark-blue-two/30 rounded-md">
-          <div className="p-6 text-center flex flex-col items-center justify-center">
-            <WarningOctagonIcon className="h-10 w-10 text-yellow-500 mb-2" />
-            <h3 className="text-lg font-semibold text-white/90 mb-2">
+        <div className="h-full w-full flex flex-col items-center justify-center rounded-xl">
+          <div className="p-8 text-center flex flex-col items-center justify-center">
+            <div className="w-14 h-14 rounded-2xl bg-yellow-500/10 border border-yellow-500/20 flex items-center justify-center mb-4">
+              <WarningOctagonIcon className="h-7 w-7 text-yellow-500" />
+            </div>
+            <h3 className="text-lg font-semibold text-white/90 mb-1">
               {t("PAGES.TRADE.TRADE_GRID.NO_ITEMS_FOUND")}
             </h3>
-            <p className="text-white/60 text-sm">
+            <p className="text-white/40 text-sm mb-5">
               {t("PAGES.TRADE.TRADE_GRID.TRY_ADJUSTING_FILTERS")}
             </p>
-            <div className="mt-4">
-              <ResetFiltersButton />
-            </div>
+            <ResetFiltersButton />
           </div>
         </div>
       )}
       {error && (
-        <div className="h-full w-full flex flex-col items-center justify-center bg-dark-blue-two/30 rounded-md">
-          <div className="p-6 text-center flex flex-col items-center justify-center">
-            <WarningOctagonIcon className="h-10 w-10 text-red-500 mb-2" />
-            <h3 className="text-lg font-semibold text-white/90 mb-2">
+        <div className="h-full w-full flex flex-col items-center justify-center rounded-xl">
+          <div className="p-8 text-center flex flex-col items-center justify-center">
+            <div className="w-14 h-14 rounded-2xl bg-red-500/10 border border-red-500/20 flex items-center justify-center mb-4">
+              <WarningOctagonIcon className="h-7 w-7 text-red-500" />
+            </div>
+            <h3 className="text-lg font-semibold text-white/90 mb-1">
               {t("PAGES.TRADE.TRADE_GRID.FAILED_TO_LOAD")}
             </h3>
-            <p className="text-white/60 text-sm mb-4">{error.message}</p>
+            <p className="text-white/40 text-sm mb-5">{error.message}</p>
             {onRetry && (
               <Button
-                className="bg-btn-grad text-white font-medium px-6"
+                className="bg-linear-to-r from-[#D31027] to-[#EA384D] text-white font-medium px-6 rounded-lg border border-white/10"
                 onPress={onRetry}
                 startContent={<ArrowClockwiseIcon size={16} />}
               >
@@ -509,12 +413,12 @@ function TradeGrid(props: TradeGridProps): React.ReactNode {
         </div>
       )}
       {isLocked && (
-        <div className="absolute inset-0 flex items-center justify-center backdrop-blur-sm bg-black/30">
-          <div className="bg-white/10 backdrop-blur-md p-6 rounded-lg text-center">
-            <h3 className="text-xl font-semibold text-white mb-2">
+        <div className="absolute inset-0 flex items-center justify-center bg-black/40">
+          <div className="p-6 rounded-lg text-center border border-white/8 bg-[#0c0f18] max-w-xs mx-4">
+            <h3 className="text-lg font-semibold text-white mb-1.5">
               {t("PAGES.TRADE.TRADE_GRID.ACTIVE_TRADE_IN_PROGRESS")}
             </h3>
-            <p className="text-white/80">
+            <p className="text-white/50 text-sm">
               {t("PAGES.TRADE.TRADE_GRID.ACTIVE_TRADE_IN_PROGRESS_DESCRIPTION")}
             </p>
           </div>

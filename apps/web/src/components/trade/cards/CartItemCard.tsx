@@ -122,8 +122,8 @@ const CartItemCard = ({ item, isRight = false, disabled = false, onRemove }: Car
                 alt={item.displayName}
                 className="object-contain"
                 height={200}
-                quality={70}
                 src={item.image || fallbackImage}
+                unoptimized
                 width={200}
               />
             </div>

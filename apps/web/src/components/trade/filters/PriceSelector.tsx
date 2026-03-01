@@ -177,10 +177,10 @@ export default function PriceSelector({
         classNames={{
           heading: "font-semibold text-xs leading-4",
           trigger: "!py-0 pb-2 justify-between data-[focus-visible=true]:outline-none",
-          indicator: "data-[open=true]:-rotate-90 transition",
-          content: "py-0 text-foreground-foreground text-left flex flex-col gap-2.5",
-          title: "text-white text-[14px] font-semibold ",
-          base: "py-2.5 mt-5 w-full !bg-dark-blue-two !shadow-custom-light rounded-md px-4",
+          indicator: "data-[open=true]:-rotate-90 transition text-white/30",
+          content: "py-0 text-left flex flex-col gap-2.5",
+          title: "text-white/80 text-[13px] font-semibold tracking-wide",
+          base: "py-2.5 mt-5 w-full rounded-lg px-4 bg-transparent! shadow-none!",
         }}
         HeadingComponent="div"
         title={t("PAGES.TRADE.FILTERS.PRICE_SELECTOR.TITLE")}
@@ -188,11 +188,11 @@ export default function PriceSelector({
         <div className="mt-2.5 flex gap-2 items-center w-full justify-between max-w-full">
           <Input
             classNames={{
-              base: "bg-custom-gray rounded-md border border-grey text-white/80  h-7 shadow-md",
+              base: "rounded-lg text-white/80 h-7",
               input:
-                "!outline-none border-transparent !focus:border-transparent !focus:ring-0 !border-0 placeholder:text-white h-7 !px-[0.25rem] text-sm",
+                "outline-none! border-none! ring-0! placeholder:text-white/30 h-7 px-1! text-sm no-spinners caret-white/50",
               innerWrapper: "h-full",
-              inputWrapper: "h-full min-h-7 pl-2 pr-0",
+              inputWrapper: "h-full min-h-7 pl-2 pr-0 bg-white/4! border border-white/6 rounded-lg shadow-none! after:hidden! group-data-[focus=true]:border-white/10!",
             }}
             id="min-input"
             max={highestPrice}
@@ -200,7 +200,7 @@ export default function PriceSelector({
             placeholder="1"
             startContent={
               <div className="pointer-events-none flex h-full items-center">
-                <AnimatedImage alt="coin" height={20} src="/images/coin.png" width={20} />
+                <AnimatedImage alt="coin" height={16} src="/images/coin.png" width={16} />
               </div>
             }
             step={1}
@@ -208,15 +208,14 @@ export default function PriceSelector({
             value={Math.round(value[0] ?? 1).toString()}
             onChange={handleInputChange("min")}
           />
-          <Divider className="bg-white w-full max-w-2 h-0.5" />
+          <Divider className="bg-white/15 w-full max-w-2 h-0.5" />
           <Input
             classNames={{
-              base: "bg-gray-900/40 rounded-md border border-slate-700 text-white/80  h-7 shadow-md",
+              base: "rounded-lg text-white/80 h-7",
               input:
-                "!outline-none border-transparent !focus:border-transparent !focus:ring-0 !border-0 placeholder:text-white h-7 !px-[0.25rem] text-sm",
+                "outline-none! border-none! ring-0! placeholder:text-white/30 h-7 px-1! text-sm no-spinners caret-white/50",
               innerWrapper: "h-full",
-              inputWrapper:
-                "h-full rounded-md min-h-7 pl-2 pr-0 w-full border-1 border-[#FFFFFF05] shadow-input bg-[#191D2973]",
+              inputWrapper: "h-full min-h-7 pl-2 pr-0 bg-white/4! border border-white/6 rounded-lg shadow-none! after:hidden! group-data-[focus=true]:border-white/10!",
             }}
             id="max-input"
             max={highestPrice}
@@ -224,7 +223,7 @@ export default function PriceSelector({
             placeholder="1"
             startContent={
               <div className="pointer-events-none flex h-full items-center">
-                <AnimatedImage alt="coin" height={20} src="/images/coin.png" width={20} />
+                <AnimatedImage alt="coin" height={16} src="/images/coin.png" width={16} />
               </div>
             }
             step={1}
@@ -238,8 +237,8 @@ export default function PriceSelector({
           className="w-full transition-all"
           classNames={{
             trackWrapper: "w-full p-0",
-            track: "w-full px-0 bg-deep-blue/60 h-[6px] bg-[#323951] rounded-md border-x-0",
-            filler: "w-full bg-[#ea384d] transition-transform",
+            track: "w-full px-0 h-[5px] bg-white/10 rounded-full border-x-0",
+            filler: "w-full bg-linear-to-r from-[#D31027] to-[#EA384D] transition-transform rounded-full",
           }}
           isDisabled={highestPrice === 0}
           maxValue={highestPrice}
@@ -247,18 +246,14 @@ export default function PriceSelector({
           renderThumb={({ index, ...props }) => (
             <div
               {...props}
-              className="group relative p-1 top-1/2 bg-[#191D29] border-[#323951] shadow-xl rounded-full cursor-grab data-[dragging=true]:cursor-grabbing"
+              className="group relative p-0.5 top-1/2 rounded-full cursor-grab data-[dragging=true]:cursor-grabbing"
             >
-              <div className="absolute inset-0 rounded-full bg-[#EA384D]/20 blur-lg transition-opacity" />
-              <div className="absolute -inset-1 rounded-full bg-[#EA384D]/10 blur-lg" />
-              <div className="absolute -inset-0.5 rounded-full bg-[#191D29]" />
-              <div className="absolute -inset-0.5 rounded-full bg-linear-to-r from-[#EA384D] to-[#952f3b] opacity-15" />
+              <div className="absolute -inset-1 rounded-full bg-[#EA384D]/20 blur-md opacity-0 group-data-[dragging=true]:opacity-100 transition-opacity" />
               <span
                 className={cn(
-                  "transition-transform shadow-xl rounded-full w-2 h-2 block group-data-[dragging=true]:scale-[1.8] relative z-10 opacity-50",
-                  index === 0
-                    ? "bg-linear-to-br from-[#EA384D] to-[#952f3b] shadow-[0_0_25px_rgba(234,56,77,0.2)]"
-                    : "bg-linear-to-br from-[#952f3b] to-[#EA384D] shadow-[0_0_25px_rgba(234,56,77,0.2)]",
+                  "block w-3.5 h-3.5 rounded-full border-2 border-white/20 shadow-lg transition-transform group-data-[dragging=true]:scale-125 relative z-10",
+                  "bg-linear-to-br from-[#EA384D] to-[#D31027]",
+                  "shadow-[0_0_12px_rgba(234,56,77,0.3)]",
                 )}
               />
             </div>

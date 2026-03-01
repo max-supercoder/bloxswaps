@@ -1,4 +1,3 @@
-import { Divider } from "@heroui/react";
 import CooldownCircle from "@web/src/components/trade/CooldownCircle";
 import CoinIcon from "@web/src/components/ui/icons/CoinIcon";
 import Logo from "@web/src/components/ui/icons/Logo";
@@ -54,33 +53,34 @@ const MobileTradeButton: React.FC<MobileTradeButtonProps> = ({
   );
 
   return (
-    <div className="flex justify-center items-center bg-transparent p-2 absolute bottom-0 left-0 w-full h-[4.325rem] z-50">
+    <div className="flex justify-center items-center bg-transparent px-3 pb-2 absolute bottom-0 left-0 w-full h-18 z-50">
       <div className="relative w-full h-full">
+        {/* Animated pulsing ring */}
         <div
-          className={`absolute inset-0 mb-2 rounded-md ring-2 h-full w-full ${
+          className={`absolute inset-0 mb-1 rounded-lg h-full w-full ring-2 ${
             isCooldownActive ? "ring-white/15" : "ring-accent animate-pulse"
           }`}
         />
-        <div className="mb-2 bg-btn-grad w-full shadow-md shadow-black/50 rounded-md h-full overflow-visible relative">
-          <div className="grid grid-cols-3 w-full h-full py-1 px-2">
+        <div
+          className="mb-1 w-full rounded-lg h-full overflow-visible relative border border-white/8 bg-linear-to-r from-[#D31027] to-[#EA384D]"
+        >
+          <div className="grid grid-cols-3 w-full h-full py-1.5 px-3">
             <button
               className="relative flex flex-col items-start text-xs justify-center w-full bg-transparent p-0 text-left cursor-pointer"
               type="button"
               onClick={() => handleOpenCartModal("you-offer")}
             >
-              <p className="text-gray-300">{t("PAGES.TRADE.COMMON.YOU_PROVIDE")}</p>
-              <div className="flex items-center gap-1">
+              <p className="text-white/60 text-[10px] uppercase tracking-wider font-medium">{t("PAGES.TRADE.COMMON.YOU_PROVIDE")}</p>
+              <div className="flex items-center gap-1.5 mt-0.5">
                 <span className="min-w-20 inline-block text-left">
                   <AnimatedNumber className="gap-1" prefix={<CoinIcon />} value={totalSendValue} />
                 </span>
-                <div className="h-5 w-5 flex items-center justify-center rounded-full bg-gray-700">
+                <div className="h-5 w-5 flex items-center justify-center rounded-full bg-black/25 backdrop-blur-sm">
                   <p className="text-center text-white text-xs font-bold">{totalSendItemCount}</p>
                 </div>
               </div>
-              <Divider
-                className="absolute -translate-y-1/2 top-1/2 right-0 h-8 opacity-50"
-                orientation="vertical"
-              />
+              {/* Divider line */}
+              <div className="absolute -translate-y-1/2 top-1/2 right-0 h-8 w-px bg-white/20" />
             </button>
 
             <button
@@ -105,7 +105,7 @@ const MobileTradeButton: React.FC<MobileTradeButtonProps> = ({
               ) : (
                 <>
                   <Logo className="text-white" />
-                  <p className="text-white text-xs font-medium">{t("COMMON.START_TRADE")}</p>
+                  <p className="text-white text-[11px] font-semibold tracking-wide">{t("COMMON.START_TRADE")}</p>
                   <motion.div
                     animate={{
                       scale: [1, 1.2, 1],
@@ -118,7 +118,7 @@ const MobileTradeButton: React.FC<MobileTradeButtonProps> = ({
                       },
                     }}
                   >
-                    <PiHandTapDuotone className="text-white" size={16} />
+                    <PiHandTapDuotone className="text-white/80" size={14} />
                   </motion.div>
                 </>
               )}
@@ -129,9 +129,9 @@ const MobileTradeButton: React.FC<MobileTradeButtonProps> = ({
               type="button"
               onClick={() => handleOpenCartModal("you-receive")}
             >
-              <p className="text-gray-300">{t("PAGES.TRADE.COMMON.YOU_RECEIVE")}</p>
-              <div className="flex items-center gap-1">
-                <div className="h-5 w-5 flex items-center justify-center rounded-full bg-gray-700">
+              <p className="text-white/60 text-[10px] uppercase tracking-wider font-medium">{t("PAGES.TRADE.COMMON.YOU_RECEIVE")}</p>
+              <div className="flex items-center gap-1.5 mt-0.5">
+                <div className="h-5 w-5 flex items-center justify-center rounded-full bg-black/25 backdrop-blur-sm">
                   <p className="text-center text-white text-xs font-bold">
                     {totalReceiveItemCount}
                   </p>
@@ -145,10 +145,8 @@ const MobileTradeButton: React.FC<MobileTradeButtonProps> = ({
                   />
                 </span>
               </div>
-              <Divider
-                className="absolute -translate-y-1/2 top-1/2 left-0 h-8 opacity-50"
-                orientation="vertical"
-              />
+              {/* Divider line */}
+              <div className="absolute -translate-y-1/2 top-1/2 left-0 h-8 w-px bg-white/20" />
             </button>
           </div>
         </div>

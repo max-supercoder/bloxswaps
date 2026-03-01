@@ -53,7 +53,7 @@ export default function ReceiveTrade({
           <OfferTradeCard {...offerCardProps} />
         </div>
       )}
-      <div className="flex-1 pt-2">
+      <div className="flex-1 pt-0.5">
         {React.createElement(TradeGrid, {
           animateItems: true,
           data: filteredData,

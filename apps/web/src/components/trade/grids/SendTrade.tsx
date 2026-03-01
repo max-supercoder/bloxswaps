@@ -93,11 +93,11 @@ const LoginButton = React.memo(function LoginButton() {
   return (
     <Button
       aria-label="sign in via roblox"
-      className="w-full max-w-md py-4 bg-btn-grad border-roblox border-1 rounded-md shadow justify-center items-center flex"
+      className="w-full max-w-md py-4 bg-linear-to-r from-[#D31027] to-[#EA384D] border border-white/10 rounded-lg justify-center items-center flex gap-2 hover:brightness-110 transition-colors"
       onPress={openLoginModal}
     >
       <Image alt="roblox-logo" height={18} src={RobloxIcon} width={18} />
-      <div className="text-white text-[13px] leading-4 font-semibold">
+      <div className="text-white text-sm leading-4 font-semibold tracking-wide">
         {t("COMMON.SIGN_IN_VIA_ROBLOX")}
       </div>
     </Button>
@@ -126,16 +126,16 @@ const LogInView = React.memo(function LogInView() {
             src={Logo}
           />
           <p
-            className={`text-center text-white ${
-              isMobileOrTablet ? "text-lg" : "text-[22px]"
-            } font-bold capitalize`}
+            className={`text-center text-white/90 ${
+              isMobileOrTablet ? "text-lg" : "text-xl"
+            } font-bold`}
           >
             {t("PAGES.TRADE.SEND_TRADE.LOGIN_VIEW.TITLE")}
           </p>
           <p
-            className={`text-center text-white/70 ${
+            className={`text-center text-white/40 ${
               isMobileOrTablet ? "text-xs px-4" : "text-sm"
-            } font-normal`}
+            } font-normal max-w-sm`}
           >
             {t("PAGES.TRADE.SEND_TRADE.LOGIN_VIEW.SUBTITLE")}
           </p>
@@ -202,7 +202,7 @@ const TradeView = React.memo(function TradeView({
     sendTradeActiveTab === InventoryViewMode.USER ? onRetryUserInventory : onRetrySiteItems;
 
   return (
-    <div className="flex-1 pt-2">
+    <div className="flex-1 pt-0.5">
       {React.createElement(TradeGrid, {
         customFirstItem,
         data: filteredData,

@@ -32,9 +32,9 @@ export default function MobileFilter({ isDrawerOpened, onClose, isRight = false 
   }, [isRight, receiveLowestPrice, sendLowestPrice]);
 
   return (
-    <Modal isOpen={isDrawerOpened} size="full" onClose={onClose}>
-      <ModalContent className="border-transparent outline-none">
-        <div className=" z-50 bg-dark w-full h-full pb-12">
+    <Modal isOpen={isDrawerOpened} scrollBehavior="inside" size="full" onClose={onClose}>
+      <ModalContent className="border-transparent outline-none max-h-dvh!">
+        <div className="z-50 bg-dark w-full h-dvh flex flex-col overflow-hidden">
           <div className="w-full flex justify-between items-center p-4 border-b-1 border-[#161A26]">
             <p className="text-white text-lg font-bold ">{t("PAGES.TRADE.FILTERS.TITLE")}</p>
             <Button
@@ -45,7 +45,7 @@ export default function MobileFilter({ isDrawerOpened, onClose, isRight = false 
               <XIcon className="h-6 w-6" color="#FFFFFF" />
             </Button>
           </div>
-          <div className="flex flex-col items-center mt-4  w-full p-4">
+          <div className="flex flex-col mt-4 w-full p-4 pb-0">
             <div className="flex w-full justify-between items-center">
               <p className="text-white text-xs font-bold ">
                 {isRight
@@ -62,6 +62,8 @@ export default function MobileFilter({ isDrawerOpened, onClose, isRight = false 
               </Button>
             </div>
             <Divider className="mt-2.5 w-full border-[#323951]" />
+          </div>
+          <div className="flex-1 overflow-y-auto px-4 pb-4">
             <PriceSelector
               highestPrice={highestPrice}
               lowestPrice={lowestPrice}

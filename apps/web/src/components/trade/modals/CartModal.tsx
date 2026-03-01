@@ -27,11 +27,11 @@ interface CartModalProps {
 
 const EmptyState = memo(function EmptyState({ message }: { message: string }) {
   return (
-    <div className="h-full w-full flex flex-col items-center justify-center space-y-2">
-      <div>
-        <FaBoxOpen className="text-6xl text-gray-400" />
+    <div className="h-full w-full flex flex-col items-center justify-center space-y-3">
+      <div className="w-16 h-16 rounded-2xl bg-white/5 border border-white/6 flex items-center justify-center">
+        <FaBoxOpen className="text-3xl text-white/20" />
       </div>
-      <p className="text-white text-xl font-semibold leading-tight text-center">{message}</p>
+      <p className="text-white/50 text-base font-medium leading-tight text-center max-w-xs">{message}</p>
     </div>
   );
 });
@@ -90,10 +90,10 @@ const ItemGrid = memo(function ItemGrid({
         return (
           <div
             key={item.id}
-            className="flex items-center p-2 rounded-lg bg-[#1A1D26]/80 hover:bg-[#1A1D26] border border-[#323951]/50 mb-2"
+            className="flex items-center p-2.5 rounded-xl bg-white/3 hover:bg-white/5 border border-white/6 mb-2 transition-colors"
           >
             {/* Item Image */}
-            <div className="w-10 h-10 bg-[#0C0E15] rounded-md overflow-hidden flex items-center justify-center">
+            <div className="w-10 h-10 bg-[#0a0d15] rounded-lg overflow-hidden flex items-center justify-center border border-white/5">
               {item.image ? (
                 <Image
                   alt={item.displayName || "Item"}
@@ -103,7 +103,7 @@ const ItemGrid = memo(function ItemGrid({
                   width={64}
                 />
               ) : (
-                <div className="w-full h-full bg-linear-to-br from-[#1A1D26] to-[#323951] flex items-center justify-center text-[#EA384D]">
+                <div className="w-full h-full bg-linear-to-br from-[#1A1D26] to-[#323951] flex items-center justify-center text-accent">
                   {item.displayName?.charAt(0) || "?"}
                 </div>
               )}
@@ -147,7 +147,7 @@ const ItemGrid = memo(function ItemGrid({
             {/* Item Actions */}
             <div className="flex items-center gap-1 ml-2">
               <button
-                className={`p-1 rounded-full bg-[#0C0E15] text-gray-400 hover:text-white hover:bg-[#323951] ${
+                className={`p-1.5 rounded-lg bg-white/5 text-white/40 hover:text-white hover:bg-white/10 transition-colors ${
                   hasActiveTrade ? "opacity-50 cursor-not-allowed" : ""
                 }`}
                 type="button"
@@ -170,7 +170,7 @@ const ItemGrid = memo(function ItemGrid({
               </button>
 
               <button
-                className={`p-1 rounded-full bg-[#0C0E15] text-gray-400 hover:text-white hover:bg-[#323951] ${
+                className={`p-1.5 rounded-lg bg-white/5 text-white/40 hover:text-white hover:bg-white/10 transition-colors ${
                   hasActiveTrade ? "opacity-50 cursor-not-allowed" : ""
                 }`}
                 type="button"
@@ -198,7 +198,7 @@ const ItemGrid = memo(function ItemGrid({
               </button>
 
               <button
-                className={`p-1 rounded-full bg-[#0C0E15] text-red-400 hover:text-red-500 hover:bg-[#323951] ${
+                className={`p-1.5 rounded-lg bg-red-500/10 text-red-400 hover:text-red-300 hover:bg-red-500/20 transition-colors ${
                   hasActiveTrade ? "opacity-50 cursor-not-allowed" : ""
                 }`}
                 type="button"
@@ -241,11 +241,11 @@ interface TabValueProps {
 const TabValue = memo(function TabValue({ title, value, count }: TabValueProps) {
   return (
     <div className="flex flex-col items-center">
-      <div className="text-inherit">{title}</div>
+      <div className="text-inherit font-medium">{title}</div>
       <div className="flex items-center gap-1 text-[10px] font-medium">
         <CoinIcon />
         <span>{value.toFixed(2)}</span>
-        <span className="px-1 rounded-full text-[8px] bg-gray-700 text-white">{count}</span>
+        <span className="px-1.5 rounded-full text-[8px] bg-black/30 text-white/80 font-semibold">{count}</span>
       </div>
     </div>
   );
@@ -448,8 +448,8 @@ const CartModal = function CartModal({
 
   const modalClassNames = useMemo(
     () => ({
-      closeButton: "right-2 top-2 h-10 w-10 text-3xl",
-      base: "bg-dark/50",
+      closeButton: "right-2 top-2 h-10 w-10 text-3xl text-white/40 hover:text-white",
+      base: "bg-[#06080D]/95",
     }),
     [],
   );
@@ -482,22 +482,22 @@ const CartModal = function CartModal({
       onClose={onClose}
       onOpenChange={onOpenChange}
     >
-      <ModalContent className="h-full w-full bg-dark">
+      <ModalContent className="h-full w-full bg-[#06080D]">
         <ModalHeader>
           <div className="flex justify-between items-center">
-            <span>{t("PAGES.TRADE.COMMON.CART")}</span>
+            <span className="text-white/90 font-semibold">{t("PAGES.TRADE.COMMON.CART")}</span>
             {hasItems && (
               <div className="flex items-center gap-2 ml-4">
                 <div
-                  className={`text-xs px-2 py-1 rounded-full flex items-center gap-1 ${
+                  className={`text-xs px-2.5 py-1 rounded-lg flex items-center gap-1 border ${
                     netTradeValue.isPositive()
-                      ? "bg-green-900/50 text-green-400"
+                      ? "bg-emerald-500/10 border-emerald-500/20 text-emerald-400"
                       : netTradeValue.isZero()
-                        ? "bg-gray-700 text-gray-300"
-                        : "bg-red-900/50 text-red-400"
+                        ? "bg-white/5 border-white/10 text-white/60"
+                        : "bg-red-500/10 border-red-500/20 text-red-400"
                   }`}
                 >
-                  <span className="text-gray-400 mr-0.5">
+                  <span className="text-white/40 mr-0.5 text-[10px] uppercase tracking-wider">
                     {t("PAGES.TRADE.COMMON.NET_ITEMS_VALUE", {
                       abbreviated: String(true),
                     })}
@@ -514,32 +514,47 @@ const CartModal = function CartModal({
         </ModalHeader>
         <ModalBody className="h-full w-full flex flex-col">
           <div className="grow flex flex-col overflow-hidden">
-            <div className="w-full min-h-7 flex bg-inputColor rounded-md mb-1">
+            <div
+              className="w-full min-h-8 flex rounded-xl p-1 mb-1 border border-white/6"
+              style={{ background: "linear-gradient(180deg, rgba(14,17,27,0.9) 0%, rgba(10,13,20,0.95) 100%)" }}
+            >
               <button
-                className={`flex-1 h-full min-h-7 p-1 rounded relative ${
-                  selectedTab === "you-offer" ? "text-white" : "text-[#636F9B]"
+                className={`flex-1 h-full min-h-7 p-1 rounded-lg relative transition-colors ${
+                  selectedTab === "you-offer" ? "text-white" : "text-white/40"
                 }`}
                 type="button"
                 onClick={() => handleTabClick("you-offer")}
               >
                 {selectedTab === "you-offer" && (
-                  <div className="absolute inset-0 bg-btn-grad rounded z-0" />
+                  <div
+                    className="absolute inset-0 rounded-lg z-0"
+                    style={{
+                      background: "linear-gradient(135deg, #D31027 0%, #EA384D 100%)",
+                      boxShadow: "0 4px 15px rgba(211,16,39,0.3)",
+                    }}
+                  />
                 )}
-                <div className="relative z-10 text-[10px] font-medium leading-tight">
+                <div className="relative z-1 text-[10px] font-medium leading-tight">
                   {yourOfferTabTitle}
                 </div>
               </button>
               <button
-                className={`flex-1 h-full min-h-7 p-1 rounded relative ${
-                  selectedTab === "you-receive" ? "text-white" : "text-[#636F9B]"
+                className={`flex-1 h-full min-h-7 p-1 rounded-lg relative transition-colors ${
+                  selectedTab === "you-receive" ? "text-white" : "text-white/40"
                 }`}
                 type="button"
                 onClick={() => handleTabClick("you-receive")}
               >
                 {selectedTab === "you-receive" && (
-                  <div className="absolute inset-0 bg-btn-grad rounded z-0" />
+                  <div
+                    className="absolute inset-0 rounded-lg z-0"
+                    style={{
+                      background: "linear-gradient(135deg, #D31027 0%, #EA384D 100%)",
+                      boxShadow: "0 4px 15px rgba(211,16,39,0.3)",
+                    }}
+                  />
                 )}
-                <div className="relative z-10 text-[10px] font-medium leading-tight">
+                <div className="relative z-1 text-[10px] font-medium leading-tight">
                   {youReceiveTabTitle}
                 </div>
               </button>
@@ -571,11 +586,11 @@ const CartModal = function CartModal({
             </div>
           </div>
 
-          <div className="h-px bg-gray-800 my-1" />
+          <div className="h-px bg-linear-to-r from-transparent via-white/8 to-transparent my-1" />
 
           {hasItems && (
             <button
-              className="w-full h-[60px] px-[15px] py-2.5 bg-grad-1 shadow-custom rounded-md mb-2 justify-between items-center flex cursor-pointer relative overflow-hidden"
+              className="w-full h-[60px] px-[15px] py-2.5 bg-grad-1 shadow-custom rounded-xl mb-2 justify-between items-center flex cursor-pointer relative overflow-hidden border border-white/5"
               type="button"
               onClick={() => setShowDetailsModal(true)}
             >
@@ -602,7 +617,7 @@ const CartModal = function CartModal({
             <Modal
               backdrop="opaque"
               classNames={{
-                base: "bg-dark/80 rounded-lg",
+                base: "bg-[#0e111b]/95 border border-white/6 rounded-xl",
                 body: "p-4",
               }}
               isOpen={showDetailsModal}
@@ -626,21 +641,23 @@ const CartModal = function CartModal({
             </Modal>
           )}
 
-          <div className="w-full grid grid-cols-3 gap-1">
+          <div className="w-full grid grid-cols-3 gap-1.5">
             <button
-              className={`w-full py-3 bg-btn-grad saturate-0 flex justify-center items-center gap-1 text-white rounded-md ${
+              className={`w-full py-3 bg-white/5 border border-white/8 flex justify-center items-center gap-1.5 text-white/70 rounded-xl hover:bg-white/8 transition-colors text-sm font-medium ${
                 hasActiveTrade ? "opacity-50 cursor-not-allowed" : ""
               }`}
               type="button"
               onClick={clearSelectedItems}
             >
-              <TrashIcon size={18} weight="duotone" />
+              <TrashIcon size={16} weight="duotone" />
               {t("PAGES.TRADE.COMMON.CLEAR_CART")}
             </button>
             <button
               className={cn(
-                "w-full py-3 bg-btn-grad flex justify-center items-center gap-1 text-white col-span-2 rounded-md",
-                isAuthenticated ? "bg-btn-grad" : "bg-gray-500",
+                "w-full py-3 flex justify-center items-center gap-1.5 text-white col-span-2 rounded-xl text-sm font-semibold border border-white/10 transition-all",
+                isAuthenticated
+                  ? "bg-linear-to-r from-[#D31027] to-[#EA384D] hover:shadow-[0_8px_30px_rgba(211,16,39,0.3)]"
+                  : "bg-white/10",
                 (isDisabled || isCooldownActive) && "opacity-50 cursor-not-allowed",
               )}
               disabled={isDisabled || isCooldownActive}

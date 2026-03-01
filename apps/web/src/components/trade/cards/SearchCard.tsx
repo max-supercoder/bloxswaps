@@ -5,12 +5,11 @@ import {
   DropdownMenu,
   DropdownTrigger,
   Input,
+  Tooltip,
   useDisclosure,
 } from "@heroui/react";
 import {
   ArrowsClockwiseIcon,
-  CaretDownIcon,
-  EyeIcon,
   FunnelIcon,
   MagnifyingGlassIcon,
   SortAscendingIcon,
@@ -28,11 +27,11 @@ import {
   type SortOption,
   useProductFiltersStore,
 } from "@web/src/stores/productFilters";
+import { useQueryClient } from "@tanstack/react-query";
 import { motion } from "framer-motion";
 import { useTranslations } from "next-intl";
-import { type ChangeEvent, memo, useCallback, useEffect, useMemo, useRef } from "react";
+import { type ChangeEvent, memo, useCallback, useEffect, useMemo, useRef, useState, useTransition } from "react";
 import SearchModal from "../modals/SearchModal";
-import ViewModal from "../modals/ViewModal";
 
 interface Props {
   isRight: boolean | undefined;
@@ -52,25 +51,25 @@ const SearchInput = ({ searchText, handleSearchChange }: SearchInputProps) => {
   return (
     <Input
       classNames={{
-        base: "h-full w-full max-h-full bg-[#111827] rounded-l-md rounded-r-none justify-start items-center gap-2.5 flex",
+        base: "h-full w-full max-h-full justify-start items-center gap-2 flex",
         mainWrapper: "h-full w-full",
-        innerWrapper: "max-h-[40px]",
+        innerWrapper: "max-h-[36px]",
         inputWrapper:
-          "h-full w-full rounded-l-md rounded-r-none p-0 data-[focus]:ring-1 data-[focus]:ring-[#ea384d]/30",
+          "h-full w-full bg-transparent! !shadow-none p-0 rounded-none",
         input:
-          "h-full text-[11px] placeholder:text-[11px] px-1 placeholder:leading-3 leading-3 placeholder:text-white",
+          "h-full text-xs placeholder:text-xs px-1 placeholder:leading-3 leading-3 placeholder:text-white/30 text-white/80",
       }}
       endContent={
         searchText && (
-          <Button isIconOnly onPress={() => handleSearchChange("")}>
-            <XIcon height={15} width={15} />
+          <Button isIconOnly size="sm" className="min-w-5 w-5 h-5 bg-transparent! text-white/30 hover:text-white/60" onPress={() => handleSearchChange("")}>
+            <XIcon height={12} width={12} />
           </Button>
         )
       }
       placeholder={t("PAGES.TRADE.SEARCH_CARD.PLACEHOLDER")}
       startContent={
-        <div className="h-7 w-7 ml-1 flex items-center justify-center">
-          <MagnifyingGlassIcon height={15} width={15} />
+        <div className="h-6 w-6 ml-0.5 flex items-center justify-center text-white/30">
+          <MagnifyingGlassIcon height={13} width={13} />
         </div>
       }
       value={searchText}
@@ -93,6 +92,7 @@ function SearchCard({ isRight, tabs, activeTab, onTabChange }: Props) {
   // Local state for input value - completely decoupled from store initially
   const debounceTimerRef = useRef<NodeJS.Timeout | null>(null);
   const { siteInventory, userInventory } = useInventoryStore();
+  const queryClient = useQueryClient();
   const t = useTranslations();
   const { isOpen: isOpenFilter, onOpen: onOpenFilter, onClose: onCloseFilter } = useDisclosure();
   const {
@@ -100,13 +100,6 @@ function SearchCard({ isRight, tabs, activeTab, onTabChange }: Props) {
     onOpenChange: onOpenChangeSort,
     onOpen: onOpenSort,
     onClose: onCloseSort,
-  } = useDisclosure();
-
-  const {
-    isOpen: isOpenView,
-    onOpenChange: onOpenChangeView,
-    onOpen: onOpenView,
-    onClose: onCloseView,
   } = useDisclosure();
 
   // Search modal for mobile
@@ -118,9 +111,12 @@ function SearchCard({ isRight, tabs, activeTab, onTabChange }: Props) {
 
   useSendInventorySync({ activeTab: activeTab, siteInventory, userInventory });
 
+  const [, startTransition] = useTransition();
   const handleTabChange = useCallback(
     (index: number) => {
-      onTabChange(index);
+      startTransition(() => {
+        onTabChange(index);
+      });
     },
     [onTabChange],
   );
@@ -244,16 +240,21 @@ function SearchCard({ isRight, tabs, activeTab, onTabChange }: Props) {
     [updateStoreSearch, updateDisplayedSearchQuery],
   );
 
-  // Clear search and reset
-  const handleResetSide = useCallback(() => {
-    updateStoreSearch("");
-    updateDisplayedSearchQuery("");
-    // default sort
-    const defaultSort = SORT_OPTIONS.find((option) => option.id === "price_high");
-    if (defaultSort) {
-      updateSortOption(defaultSort);
+  // Reload items for the current side and view
+  const [isReloading, setIsReloading] = useState(false);
+  const handleReloadItems = useCallback(() => {
+    setIsReloading(true);
+    if (isRight) {
+      queryClient.refetchQueries({ queryKey: ["trade-mm2", "site-items"] });
+    } else {
+      if (activeTab === 0) {
+        queryClient.refetchQueries({ queryKey: ["user-inventory"] });
+      } else {
+        queryClient.refetchQueries({ queryKey: ["trade-mm2", "site-items"] });
+      }
     }
-  }, [updateStoreSearch, updateSortOption, updateDisplayedSearchQuery]);
+    setTimeout(() => setIsReloading(false), 750);
+  }, [isRight, activeTab, queryClient]);
 
   // Cleanup on unmount
   useEffect(() => {
@@ -271,93 +272,75 @@ function SearchCard({ isRight, tabs, activeTab, onTabChange }: Props) {
 
   return (
     <>
-      <div className="lg:mt-2 w-full px-4 py-2 lg:p-2 lg:bg-dark rounded-md justify-between min-[912px]:justify-between items-center gap-1 flex h-14">
-        {/* mobile sort button */}
-        <div className="min-[912px]:hidden flex justify-center items-center gap-1 h-full">
-          <Button
-            aria-label="refresh"
-            className="min-w-[37px] h-full p-0 rounded-md justify-center items-center flex"
-            onPress={handleResetSide}
+      <div className="w-full px-2 justify-between items-center gap-1 flex h-10 min-[912px]:h-10 border-b border-white/5 min-[912px]:border-t min-[912px]:border-accent/8 min-[912px]:bg-[#0c0f18]">
+        {/* Mobile left: sort + view as minimal text links */}
+        <div className="min-[912px]:hidden flex items-center h-full">
+          <button
+            type="button"
+            className="h-full px-2 flex items-center gap-1 text-white/35 active:text-white/60 transition-colors cursor-pointer"
+            onClick={onOpenSort}
           >
-            <ArrowsClockwiseIcon className="h-4 w-4" />
-          </Button>
-          <Button
-            aria-label="sort"
-            className="max-w-48 min-w-9 h-full w-28 px-1 rounded-none flex justify-between items-center gap-2 shrink-0"
-            endContent={<CaretDownIcon className="block" size={15} />}
-            startContent={<SelectedIcon size={15} />}
-            onPress={onOpenSort}
-          >
-            <p className="block text-[11px] leading-3 ">{selectedSortOptionLabel}</p>
-          </Button>
+            <SelectedIcon size={11} />
+            <span className="text-[10px] font-semibold max-w-20 truncate">{selectedSortOptionLabel}</span>
+          </button>
+          {!isRight && (
+            <>
+              <div className="w-px h-3 bg-white/6 shrink-0" />
+              <div className="flex items-center h-6 rounded-md bg-white/5 p-0.5 gap-px mx-1 flex-1">
+                {tabs.map((tab, index) => (
+                  <button
+                    key={tab}
+                    type="button"
+                    className={`h-full flex-1 px-2 text-[10px] font-medium rounded-sm transition-colors cursor-pointer whitespace-nowrap ${
+                      activeTab === index ? "bg-white/10 text-white/80" : "text-white/30"
+                    }`}
+                    onClick={() => handleTabChange(index)}
+                  >
+                    {tab}
+                  </button>
+                ))}
+              </div>
+            </>
+          )}
         </div>
-        {/* Desktop Search - Hidden on Mobile */}
-        <div className="hidden md:flex justify-start items-center h-full flex-1 w-full">
+
+        {/* Desktop: search input blends into bar */}
+        <div className="hidden min-[912px]:flex justify-start items-center h-full flex-1 w-full">
           <SearchInput handleSearchChange={handleSearchChange} searchText={displayedSearchQuery} />
         </div>
 
+        {/* Desktop: divider */}
+        <div className="hidden min-[912px]:block w-px h-4 bg-white/6 shrink-0 mx-0.5" />
+
         <motion.div
-          className="justify-end items-center flex gap-1 h-full"
+          className="hidden min-[912px]:flex justify-end items-center gap-0.5 h-full"
           transition={{ duration: 0.3, ease: "easeInOut" }}
         >
           <MobileFilter isDrawerOpened={isOpenFilter} isRight={isRight} onClose={onCloseFilter} />
 
           {!isRight && (
-            <>
-              <div className="min-[912px]:flex hidden justify-center items-center h-full">
-                <Dropdown
-                  shouldCloseOnScroll
-                  classNames={{
-                    base: "min-[912px]:block", // change arrow background
-                    content: "p-1 rounded-lg bg-gray-900 w-full  min-w-[175px]",
-                    trigger: "hidden min-[912px]:flex justify-between items-center",
-                  }}
-                  shouldBlockScroll={false}
+            <div className="hidden min-[912px]:flex items-center h-6 rounded-md bg-white/5 p-0.5 gap-px">
+              {tabs.map((tab, index) => (
+                <button
+                  key={tab}
+                  type="button"
+                  className={`h-full px-2 text-[10px] font-medium rounded-sm transition-colors cursor-pointer whitespace-nowrap ${
+                    activeTab === index ? "bg-white/10 text-white/80" : "text-white/30 hover:text-white/50"
+                  }`}
+                  onClick={() => handleTabChange(index)}
                 >
-                  <DropdownTrigger>
-                    <Button className="max-w-48 min-w-9 min-[1476px]:min-w-[140px] h-full w-fit p-2 bg-gray-900 rounded-none items-center gap-2">
-                      <EyeIcon className="" size={15} />
-                      <p>{tabs[activeTab]}</p>
-                      <CaretDownIcon className="block" size={15} />
-                    </Button>
-                  </DropdownTrigger>
-                  <DropdownMenu
-                    disallowEmptySelection
-                    aria-label="View options"
-                    selectedKeys={[tabs[activeTab] ?? ""]}
-                    selectionMode="single"
-                    variant="flat"
-                  >
-                    {tabs.map((tab, index) => (
-                      <DropdownItem
-                        key={tab}
-                        aria-label={tab}
-                        onPress={() => handleTabChange(index)}
-                      >
-                        <p className="text-white text-sm font-medium ">{tab}</p>
-                      </DropdownItem>
-                    ))}
-                  </DropdownMenu>
-                </Dropdown>
-              </div>
-
-              <Button
-                className="h-full min-w-fit flex min-[912px]:hidden shrink-0 px-1"
-                onPress={onOpenView}
-              >
-                <EyeIcon size={15} />
-                <p className="xs:block hidden">{tabs[activeTab]}</p>
-                <CaretDownIcon className="xs:block hidden" size={15} />
-              </Button>
-            </>
+                  {tab}
+                </button>
+              ))}
+            </div>
           )}
 
-          {/* non-mobile sort */}
+          {/* Desktop sort */}
           <Dropdown
             shouldCloseOnScroll
             classNames={{
-              base: "min-[912px]:block", // change arrow background
-              content: "p-1 rounded-lg bg-gray-900 w-full  min-w-[175px]",
+              base: "min-[912px]:block",
+              content: "p-1 rounded-lg bg-[#0c0f18] border border-white/6 w-full min-w-[175px]",
               trigger: "hidden min-[912px]:flex justify-between items-center",
             }}
             shouldBlockScroll={false}
@@ -365,13 +348,10 @@ function SearchCard({ isRight, tabs, activeTab, onTabChange }: Props) {
             <DropdownTrigger>
               <Button
                 aria-label="sort"
-                className="max-w-48 min-w-9 min-[1476px]:min-w-[140px] h-full w-fit p-2 bg-gray-900 rounded-none items-center gap-2"
-                endContent={
-                  <CaretDownIcon className="min-[1476px]:block hidden" height={15} width={15} />
-                }
-                startContent={<SelectedIcon size={15} />}
+                className="max-w-48 min-w-7 h-7 w-fit px-1.5 bg-transparent! rounded-lg items-center gap-1 text-white/35 hover:text-white/60 transition-colors cursor-pointer"
+                startContent={<SelectedIcon size={12} />}
               >
-                <p className="min-[1476px]:block hidden text-[11px] leading-3 ">
+                <p className="text-[11px] font-medium">
                   {selectedSortOptionLabel}
                 </p>
               </Button>
@@ -384,19 +364,13 @@ function SearchCard({ isRight, tabs, activeTab, onTabChange }: Props) {
               variant="flat"
             >
               {SORT_OPTIONS.map((option) => {
-                // Get icon for item using PascalCase
                 const ItemIcon = option.icon ?? SortAscendingIcon;
                 const label = t(option.labelKey);
                 return (
-                  <DropdownItem
-                    key={option.id}
-                    aria-label={label}
-                    onPress={() => updateSortOption(option)}
-                  >
+                  <DropdownItem key={option.id} aria-label={label} onPress={() => updateSortOption(option)}>
                     <div className="flex items-center justify-start gap-2">
-                      {/* Render item icon using PascalCase */}
-                      <ItemIcon size={15} />
-                      <p className="text-white text-sm font-medium ">{label}</p>
+                      <ItemIcon size={13} className="text-white/40" />
+                      <p className="text-white/80 text-xs font-medium">{label}</p>
                     </div>
                   </DropdownItem>
                 );
@@ -404,36 +378,45 @@ function SearchCard({ isRight, tabs, activeTab, onTabChange }: Props) {
             </DropdownMenu>
           </Dropdown>
 
-          {/* desktop reset button  */}
-          <Button
-            isIconOnly
-            aria-label="reset"
-            className="min-[912px]:flex hidden bg-gray-900 rounded-l-none rounded-r-md"
-            onPress={handleResetSide}
-          >
-            <ArrowsClockwiseIcon className="h-4 w-4" />
-          </Button>
+          {/* Desktop reset */}
+          <Tooltip content={t("COMMON.REFRESH")} delay={400}>
+            <button
+              type="button"
+              aria-label="reset"
+              className="hidden min-[912px]:flex h-7 w-7 items-center justify-center rounded-lg text-white/20 hover:text-white/50 transition-colors cursor-pointer"
+              onClick={handleReloadItems}
+            >
+              <ArrowsClockwiseIcon className={`h-3 w-3 transition-transform duration-700 ${isReloading ? "animate-spin" : ""}`} />
+            </button>
+          </Tooltip>
         </motion.div>
-        {/* Mobile Filter Button - Hidden on Desktop */}
-        <div className="flex items-center gap-1">
-          <Button
-            isIconOnly
-            aria-label="filter"
-            className="md:hidden h-full items-center justify-start px-3 gap-2"
-            onPress={onOpenFilter}
-          >
-            <FunnelIcon size={15} />
-          </Button>
 
-          {/* Mobile Search Button - Hidden on Desktop */}
-          <Button
-            isIconOnly
-            aria-label="search"
-            className="md:hidden h-full items-center justify-start px-3 gap-2"
-            onPress={onOpenSearchModal}
+        {/* Mobile right: minimal icon actions */}
+        <div className="min-[912px]:hidden flex items-center gap-2">
+          <button
+            type="button"
+            aria-label="refresh"
+            className="h-8 w-8 flex items-center justify-center text-white/20 active:text-white/50 transition-colors cursor-pointer"
+            onClick={handleReloadItems}
           >
-            <MagnifyingGlassIcon size={15} />
-          </Button>
+            <ArrowsClockwiseIcon className={`h-3.5 w-3.5 transition-transform duration-700 ${isReloading ? "animate-spin" : ""}`} />
+          </button>
+          <button
+            type="button"
+            aria-label="filter"
+            className="h-8 w-8 flex items-center justify-center text-white/20 active:text-white/50 transition-colors cursor-pointer"
+            onClick={onOpenFilter}
+          >
+            <FunnelIcon size={14} />
+          </button>
+          <button
+            type="button"
+            aria-label="search"
+            className="h-8 w-8 flex items-center justify-center text-accent/50 active:text-accent transition-colors cursor-pointer"
+            onClick={onOpenSearchModal}
+          >
+            <MagnifyingGlassIcon size={14} />
+          </button>
         </div>
       </div>
 
@@ -453,13 +436,6 @@ function SearchCard({ isRight, tabs, activeTab, onTabChange }: Props) {
         onClose={onCloseSort}
         onOpenChange={onOpenChangeSort}
         onSortChange={updateSortOption}
-      />
-      <ViewModal
-        isOpen={isOpenView}
-        views={tabs}
-        onClose={onCloseView}
-        onOpenChange={onOpenChangeView}
-        onViewChange={handleTabChange}
       />
     </>
   );
