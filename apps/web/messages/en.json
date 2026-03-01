@@ -12,6 +12,7 @@
     "KEEP": "Keep",
     "NEXT": "Next",
     "RESET": "Reset",
+    "REFRESH": "Refresh",
     "CANCEL": "Cancel",
     "HOW_IT_WORKS": "How it works",
     "CLICK": "Click",
@@ -46,6 +47,23 @@
       "ROWS_PER_PAGE": "Rows per page",
       "ROWS_LABEL": "{count} rows",
       "SHOWING_RANGE": "Showing {start}–{end} of {total} items"
+    }
+  },
+  "EARN_COINS_MODAL": {
+    "TITLE": "Earn Coins",
+    "SUBTITLE": "Ways to get coins on BloxSwaps",
+    "DISCORD": {
+      "TITLE": "Discord Giveaways",
+      "DESCRIPTION": "Join our Discord for regular coin giveaways and community events."
+    },
+    "CREATOR": {
+      "TITLE": "Affiliate Program",
+      "DESCRIPTION": "Apply a creator code and trade to hit milestones.",
+      "CREATE_CODE": "Or create your own code and earn from others' trades."
+    },
+    "DEPOSIT": {
+      "TITLE": "Deposit Items",
+      "DESCRIPTION": "Deposit MM2 items to receive coins based on their value."
     }
   },
   "LOGIN_MODAL": {
@@ -113,6 +131,7 @@
         "CART": "Cart",
         "IMPORT_INVENTORY": "Import<br></br> Inventory",
         "OVERSTOCK": "Overstock",
+        "OUT_OF_STOCK": "Out of Stock",
         "CLEAR_CART": "Clear Cart",
         "NET_ITEMS_VALUE": "{abbreviated, select, true {Net:} other {Net Items Value}}",
         "IN_CART": "In Cart",
@@ -137,6 +156,7 @@
       },
       "SEARCH_CARD": {
         "PLACEHOLDER": "Search for your items...",
+        "PIN_FILTERS": "Pin filters on reload",
         "SORT": {
           "PRICE_HIGH": "Price: High → Low",
           "PRICE_LOW": "Price: Low → High",
@@ -180,6 +200,15 @@
         "FILTER_RECEIVE_ITEMS": "Filter Receive Items",
         "FILTER_SEND_ITEMS": "Filter Send Items",
         "TITLE": "Filter Items",
+        "HIDE_OUT_OF_STOCK": "Hide out of stock",
+        "HIDE_OVERSTOCK": "Hide overstock",
+        "RESET_ALL_WARNING": "This will reset filters on both sides.",
+        "FAVORITES": {
+          "ITEM_VISIBILITY": "Item Visibility",
+          "SHOW_FAVORITES_ONLY": "Show favorites only",
+          "FAVORITES_INFO": "Tap the heart icon on items to favorite them. Enable this to only show favorited items.",
+          "FAVORITES_INFO_DESKTOP": "Click the heart icon on items to favorite them. Enable this to only show favorited items."
+        },
         "PRICE_SELECTOR": {
           "TITLE": "Price Selector",
           "DESCRIPTION": "Select the price range you want to trade for."
@@ -231,7 +260,7 @@
           "TITLE": "Step 1: Find & Join Our Bot",
           "BODY": "First, you need to find and join our bot in Murder Mystery 2. This is the bot that will scan your inventory and send you the items you want.",
           "TRADING_BOT_NAME": "Trading Bot",
-          "TRADING_BOT_DESCRIPTION": "Use the button below for a direct link, or find the bot via its profile and join manually.",
+          "TRADING_BOT_DESCRIPTION": "Add the bot as a friend via its profile and join its game.",
           "TRADING_BOT_LINK": "Join Private Lobby"
         },
         "STEP_2": {
@@ -245,25 +274,18 @@
           "BODY": "Once the bot has scanned your inventory, you will receive the items you want."
         }
       },
+      "ADD_BOT_WARNING": {
+        "TITLE": "Verify Before Adding",
+        "DESCRIPTION": "Beware of scammers and impersonators. Always double-check that you are adding the correct bot and trading with the right account.",
+        "VERIFY_BOT": "You are about to add:",
+        "NEVER_SHOW_AGAIN": "Never show this again"
+      },
       "JOIN_TRADE_LOBBY": {
-        "RECOMMENDED_FOR_13_PLUS_PLAYERS": "Recommended for 13+ Players",
-        "JOIN_VIA_PROFILE_OR_PRIVATE_SERVERS": "Join via the profile or private servers",
-        "ADD_BOT_TO_FRIENDS": "Add {botName} Bot to Friends",
-        "JOIN_PRIVATE_LOBBY": "Join Private Lobby",
-        "TRY_ANOTHER_VERSION": "Try another version",
-        "I_VE_SENT_FRIEND_REQUEST": "I've sent Friend Request",
-        "ENSURE_YOU_ARE_TRADING_WITH_OUR_BOTS": "Ensure you are trading with our bots",
-        "JOIN_OR_ADD": {
-          "LIST": {
-            "1": "Send Friend Request",
-            "2": "Return to this page and click \"{friendRequest}\""
-          }
-        },
         "MOBILE_TRADE_BOTTOM_NAV": {
           "CANCEL_TRADE_LOADING": "Cancelling..."
         },
-        "TITLE": "Send Items",
-        "DESCRIPTION": "We suggest 2 options to deposit. If one option doesn't work, try another one"
+        "TITLE": "Active Trade",
+        "DESCRIPTION": "Add the bot and accept the trade request in-game."
       },
       "VIEW_TRADE": {
         "TITLE": "Trade Overview",

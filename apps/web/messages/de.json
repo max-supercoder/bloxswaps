@@ -12,6 +12,7 @@
     "KEEP": "Behalten",
     "NEXT": "Weiter",
     "RESET": "Zurücksetzen",
+    "REFRESH": "Aktualisieren",
     "CANCEL": "Abbrechen",
     "HOW_IT_WORKS": "Wie es funktioniert",
     "CLICK": "Klicken",
@@ -46,6 +47,23 @@
       "ROWS_PER_PAGE": "Rows pro Seite",
       "ROWS_LABEL": "{count} Zeilen",
       "SHOWING_RANGE": "Zeigt {start}-{end} von {total} Artikeln"
+    }
+  },
+  "EARN_COINS_MODAL": {
+    "TITLE": "Coins verdienen",
+    "SUBTITLE": "Möglichkeiten, Coins auf BloxSwaps zu erhalten",
+    "DISCORD": {
+      "TITLE": "Discord-Gewinnspiele",
+      "DESCRIPTION": "Treten Sie unserem Discord bei, um regelmäßig an Coin-Verlosungen und Community-Events teilzunehmen."
+    },
+    "CREATOR": {
+      "TITLE": "Partnerprogramm",
+      "DESCRIPTION": "Wenden Sie einen Creator-Code an und handeln Sie, um Meilensteine zu erreichen. Teilen Sie Ihren Link, um von den Trades anderer zu profitieren.",
+      "CREATE_CODE": "Oder erstellen Sie Ihren eigenen Code und verdienen Sie an den Trades anderer."
+    },
+    "DEPOSIT": {
+      "TITLE": "Einzahlungsartikel",
+      "DESCRIPTION": "Zahlen Sie MM2-Artikel ein, um Coins entsprechend ihrem Wert zu erhalten."
     }
   },
   "LOGIN_MODAL": {
@@ -113,6 +131,7 @@
         "CART": "Warenkorb",
         "IMPORT_INVENTORY": "Inventar<br></br> importieren",
         "OVERSTOCK": "Überbestand",
+        "OUT_OF_STOCK": "Nicht vorrätig",
         "CLEAR_CART": "Warenkorb leeren",
         "NET_ITEMS_VALUE": "{abbreviated, select, true {Netto:} other {Netto-Wert der Artikel}}",
         "IN_CART": "Im Warenkorb",
@@ -137,6 +156,7 @@
       },
       "SEARCH_CARD": {
         "PLACEHOLDER": "Suchen Sie nach Ihren Artikeln...",
+        "PIN_FILTERS": "Filter beim Neuladen fixieren",
         "SORT": {
           "PRICE_HIGH": "Preis: Hoch → Niedrig",
           "PRICE_LOW": "Preis: Niedrig → Hoch",
@@ -180,6 +200,15 @@
         "FILTER_RECEIVE_ITEMS": "Erhaltene Artikel filtern",
         "FILTER_SEND_ITEMS": "Gesendete Artikel filtern",
         "TITLE": "Artikel filtern",
+        "HIDE_OUT_OF_STOCK": "Ausverkaufte Artikel ausblenden",
+        "HIDE_OVERSTOCK": "Überbestände ausblenden",
+        "RESET_ALL_WARNING": "Dadurch werden die Filter auf beiden Seiten zurückgesetzt.",
+        "FAVORITES": {
+          "ITEM_VISIBILITY": "Sichtbarkeit der Artikel",
+          "SHOW_FAVORITES_ONLY": "Nur Favoriten anzeigen",
+          "FAVORITES_INFO": "Tippen Sie auf das Herz-Symbol, um Elemente als Favoriten zu markieren. Aktivieren Sie diese Option, um nur favorisierte Elemente anzuzeigen.",
+          "FAVORITES_INFO_DESKTOP": "Klicken Sie auf das Herz-Symbol, um Artikel als Favoriten zu markieren. Aktivieren Sie diese Option, um nur favorisierte Artikel anzuzeigen."
+        },
         "PRICE_SELECTOR": {
           "TITLE": "Preisauswahl",
           "DESCRIPTION": "Wählen Sie den Preisbereich, für den Sie handeln möchten."
@@ -231,7 +260,7 @@
           "TITLE": "Schritt 1: Finden & Treten Sie unserem Bot bei",
           "BODY": "Zuerst müssen Sie unseren Bot in Murder Mystery 2 finden und beitreten. Dies ist der Bot, der Ihr Inventar scannt und Ihnen die gewünschten Artikel sendet.",
           "TRADING_BOT_NAME": "Handelsbot",
-          "TRADING_BOT_DESCRIPTION": "Verwenden Sie die Schaltfläche unten für einen direkten Link oder finden Sie den Bot über sein Profil und treten Sie manuell bei.",
+          "TRADING_BOT_DESCRIPTION": "Fügen Sie den Bot über sein Profil als Freund hinzu und nehmen Sie an seinem Spiel teil.",
           "TRADING_BOT_LINK": "Privates Lobby beitreten"
         },
         "STEP_2": {
@@ -245,25 +274,18 @@
           "BODY": "Sobald der Bot Ihr Inventar gescannt hat, erhalten Sie die gewünschten Artikel."
         }
       },
+      "ADD_BOT_WARNING": {
+        "TITLE": "Vor dem Hinzufügen überprüfen",
+        "DESCRIPTION": "Hüten Sie sich vor Betrügern und Imitatoren. Überprüfen Sie immer zweimal, ob Sie den richtigen Bot hinzufügen und mit dem richtigen Konto handeln.",
+        "VERIFY_BOT": "Sie sind dabei, Folgendes hinzuzufügen:",
+        "NEVER_SHOW_AGAIN": "Nie wieder anzeigen"
+      },
       "JOIN_TRADE_LOBBY": {
-        "RECOMMENDED_FOR_13_PLUS_PLAYERS": "Empfohlen für Spieler ab 13 Jahren",
-        "JOIN_VIA_PROFILE_OR_PRIVATE_SERVERS": "Treten Sie über das Profil oder private Server bei",
-        "ADD_BOT_TO_FRIENDS": "Fügen Sie {botName} Bot zu Freunden hinzu",
-        "JOIN_PRIVATE_LOBBY": "Privates Lobby beitreten",
-        "TRY_ANOTHER_VERSION": "Versuchen Sie eine andere Version",
-        "I_VE_SENT_FRIEND_REQUEST": "Ich habe eine Freundschaftsanfrage gesendet",
-        "ENSURE_YOU_ARE_TRADING_WITH_OUR_BOTS": "Stellen Sie sicher, dass Sie mit unseren Bots handeln",
-        "JOIN_OR_ADD": {
-          "LIST": {
-            "1": "Freundschaftsanfrage senden",
-            "2": "Kehren Sie zu dieser Seite zurück und klicken Sie auf \"{friendRequest}\""
-          }
-        },
         "MOBILE_TRADE_BOTTOM_NAV": {
           "CANCEL_TRADE_LOADING": "Abbrechen..."
         },
-        "TITLE": "Artikel senden",
-        "DESCRIPTION": "Wir schlagen 2 Optionen zum Einzahlen vor. Wenn eine Option nicht funktioniert, versuchen Sie eine andere"
+        "TITLE": "Aktiver Handel",
+        "DESCRIPTION": "Fügen Sie den Bot hinzu und akzeptieren Sie die Handelsanfrage im Spiel."
       },
       "VIEW_TRADE": {
         "TITLE": "Überblick über den Handel",

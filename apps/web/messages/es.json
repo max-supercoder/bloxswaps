@@ -12,6 +12,7 @@
     "KEEP": "Mantener",
     "NEXT": "Siguiente",
     "RESET": "Restablecer",
+    "REFRESH": "Actualizar",
     "CANCEL": "Cancelar",
     "HOW_IT_WORKS": "Cómo funciona",
     "CLICK": "Hacer clic",
@@ -46,6 +47,23 @@
       "ROWS_PER_PAGE": "Filas por página",
       "ROWS_LABEL": "{count} filas",
       "SHOWING_RANGE": "Mostrar {start}-{end} de {total} artículos"
+    }
+  },
+  "EARN_COINS_MODAL": {
+    "TITLE": "Gana monedas",
+    "SUBTITLE": "Formas de obtener monedas en BloxSwaps",
+    "DISCORD": {
+      "TITLE": "Sorteos de Discord",
+      "DESCRIPTION": "Únete a nuestro Discord para participar en sorteos periódicos de monedas y eventos comunitarios."
+    },
+    "CREATOR": {
+      "TITLE": "Programa de afiliados",
+      "DESCRIPTION": "Aplica un código de creador y opera para alcanzar hitos. Comparte tu enlace para ganar con las operaciones de otros.",
+      "CREATE_CODE": "O crea tu propio código y gana dinero con las operaciones de otros."
+    },
+    "DEPOSIT": {
+      "TITLE": "Depositar artículos",
+      "DESCRIPTION": "Deposita artículos MM2 para recibir monedas según su valor."
     }
   },
   "LOGIN_MODAL": {
@@ -113,6 +131,7 @@
         "CART": "Carrito",
         "IMPORT_INVENTORY": "Importar<br></br> Inventario",
         "OVERSTOCK": "Exceso de Stock",
+        "OUT_OF_STOCK": "Agotado",
         "CLEAR_CART": "Vaciar Carrito",
         "NET_ITEMS_VALUE": "{abbreviated, select, true {Neto:} other {Valor Neto de Artículos}}",
         "IN_CART": "En el Carrito",
@@ -137,6 +156,7 @@
       },
       "SEARCH_CARD": {
         "PLACEHOLDER": "Busca tus artículos...",
+        "PIN_FILTERS": "Filtros de fijación al recargar.",
         "SORT": {
           "PRICE_HIGH": "Precio: Alto → Bajo",
           "PRICE_LOW": "Precio: Bajo → Alto",
@@ -180,6 +200,15 @@
         "FILTER_RECEIVE_ITEMS": "Filtrar Artículos Recibidos",
         "FILTER_SEND_ITEMS": "Filtrar Artículos Enviados",
         "TITLE": "Filtrar Artículos",
+        "HIDE_OUT_OF_STOCK": "Ocultar productos agotados.",
+        "HIDE_OVERSTOCK": "Ocultar exceso de existencias",
+        "RESET_ALL_WARNING": "Esto restablecerá los filtros en ambos lados.",
+        "FAVORITES": {
+          "ITEM_VISIBILITY": "Visibilidad del artículo",
+          "SHOW_FAVORITES_ONLY": "Mostrar solo favoritos.",
+          "FAVORITES_INFO": "Toque el ícono del corazón en los artículos para marcarlos como favoritos. Active esta opción para mostrar solo los artículos favoritos.",
+          "FAVORITES_INFO_DESKTOP": "Haga clic en el icono del corazón de los artículos para añadirlos a favoritos. Active esta opción para mostrar solo los artículos favoritos."
+        },
         "PRICE_SELECTOR": {
           "TITLE": "Selector de Precio",
           "DESCRIPTION": "Selecciona el rango de precios por el que deseas intercambiar."
@@ -231,7 +260,7 @@
           "TITLE": "Paso 1: Encuentra y Únete a Nuestro Bot",
           "BODY": "Primero, necesitas encontrar y unirte a nuestro bot en Murder Mystery 2. Este es el bot que escaneará tu inventario y te enviará los artículos que deseas.",
           "TRADING_BOT_NAME": "Bot de Intercambio",
-          "TRADING_BOT_DESCRIPTION": "Usa el botón de abajo para un enlace directo, o encuentra el bot a través de su perfil y únete manualmente.",
+          "TRADING_BOT_DESCRIPTION": "Añada el bot como amigo a través de su perfil y únase a su juego.",
           "TRADING_BOT_LINK": "Unirse al Lobby Privado"
         },
         "STEP_2": {
@@ -245,25 +274,18 @@
           "BODY": "Una vez que el bot haya escaneado tu inventario, recibirás los artículos que deseas."
         }
       },
+      "ADD_BOT_WARNING": {
+        "TITLE": "Verificar antes de añadir.",
+        "DESCRIPTION": "Ten cuidado con los estafadores y los impostores. Comprueba siempre que estás añadiendo el bot correcto y operando con la cuenta adecuada.",
+        "VERIFY_BOT": "Estás a punto de añadir:",
+        "NEVER_SHOW_AGAIN": "No volver a mostrar esto nunca más."
+      },
       "JOIN_TRADE_LOBBY": {
-        "RECOMMENDED_FOR_13_PLUS_PLAYERS": "Recomendado para Jugadores de 13+",
-        "JOIN_VIA_PROFILE_OR_PRIVATE_SERVERS": "Únete a través del perfil o servidores privados",
-        "ADD_BOT_TO_FRIENDS": "Agregar Bot {botName} a Amigos",
-        "JOIN_PRIVATE_LOBBY": "Unirse al Lobby Privado",
-        "TRY_ANOTHER_VERSION": "Prueba otra versión",
-        "I_VE_SENT_FRIEND_REQUEST": "He enviado una Solicitud de Amistad",
-        "ENSURE_YOU_ARE_TRADING_WITH_OUR_BOTS": "Asegúrate de estar intercambiando con nuestros bots",
-        "JOIN_OR_ADD": {
-          "LIST": {
-            "1": "Enviar Solicitud de Amistad",
-            "2": "Regresa a esta página y haz clic en \"{friendRequest}\""
-          }
-        },
         "MOBILE_TRADE_BOTTOM_NAV": {
           "CANCEL_TRADE_LOADING": "Cancelando..."
         },
-        "TITLE": "Enviar Artículos",
-        "DESCRIPTION": "Sugerimos 2 opciones para depositar. Si una opción no funciona, prueba otra"
+        "TITLE": "Operación activa",
+        "DESCRIPTION": "Añada el bot y acepte la solicitud de intercambio en el juego."
       },
       "VIEW_TRADE": {
         "TITLE": "Panorama comercial",

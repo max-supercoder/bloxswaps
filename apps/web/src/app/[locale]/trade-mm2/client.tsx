@@ -104,15 +104,17 @@ export default function Client() {
     }
   }, [searchQuery]);
 
+  const hideOutOfStock = useProductFiltersStore((state) => state.hideOutOfStock);
+
   useEffect(() => {
     setSiteInventory(siteItems);
     setAllItems(siteItems);
     setAllReceiveItems(
       siteItems
-        .filter((item) => item.availableQuantity > 0)
+        .filter((item) => (hideOutOfStock ? item.availableQuantity > 0 : true))
         .filter((item) => item.currentPrices.sellPrice),
     );
-  }, [setAllItems, setAllReceiveItems, setSiteInventory, siteItems]);
+  }, [setAllItems, setAllReceiveItems, setSiteInventory, siteItems, hideOutOfStock]);
 
   const {
     isOpen: isJoinTradeLobbyModalOpen,
@@ -222,7 +224,7 @@ export default function Client() {
     allReceiveItems.length > 0
       ? allReceiveItems
       : currentItems
-          .filter((item) => item.availableQuantity > 0)
+          .filter((item) => (hideOutOfStock ? item.availableQuantity > 0 : true))
           .filter((item) => item.currentPrices.sellPrice);
 
   const receiveItems = useMemo(() => currentReceiveItems, [currentReceiveItems]);
@@ -311,13 +313,20 @@ export default function Client() {
 
   return (
     <div
-      className="w-full h-dvh relative overflow-hidden bg-[#06080DCC] bg-cover scroll-pt-36 will-change-transform flex flex-col"
+      className="w-full h-dvh relative overflow-hidden bg-[#080b12] flex flex-col"
       style={{
-        // this is to enable GPU acceleration for the page on Safari
         transform: "translate3d(0, 0, 0)",
       }}
     >
-      <div className="flex-1 min-h-0">
+      {/* Subtle accent ambient glow */}
+      <div
+        className="absolute inset-0 pointer-events-none z-0"
+        style={{
+          background: "radial-gradient(ellipse 60% 40% at 50% 0%, rgba(234,56,77,0.04) 0%, transparent 70%)",
+        }}
+      />
+
+      <div className="flex-1 min-h-0 relative z-1">
         {isMobileOrTablet && (
           // Mobile/Tablet View
           <div className="h-full flex flex-col gap-2 relative">
@@ -348,28 +357,11 @@ export default function Client() {
                 onStartTrade={onStartTrade}
               />
             )}
-            {/*We retired teh components below because @JoinTradeModal basically does everything now */}
-            {/* {isViewTradeModalOpen && (
-              <ViewTradeModal
-                isOpen={isViewTradeModalOpen}
-                receiveItems={selectedReceiveItems}
-                sendItems={selectedSendItems}
-                onClose={onViewTradeModalClose}
-              />
-            )} */}
-
-            {/* {activeTrade && (
-              <MobileTradeBottomNav
-                itemCount={selectedReceiveItems.length + selectedSendItems.length}
-                onJoinTrade={onJoinTradeLobbyModalOpen}
-                onViewTrade={onViewTradeModalOpen}
-              />
-            )} */}
           </div>
         )}
         {isDesktop && (
           // Desktop View
-          <motion.div className="grid grid-cols-[1fr_260px_1fr] gap-5 justify-center h-full px-4">
+          <motion.div className="grid grid-cols-[1fr_260px_1fr] gap-2 justify-center h-full px-3">
             <AnimatePresence initial={true}>
               <SendTrade
                 key="trade-send"

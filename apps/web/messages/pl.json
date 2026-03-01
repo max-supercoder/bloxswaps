@@ -12,6 +12,7 @@
     "KEEP": "Zachowaj",
     "NEXT": "Dalej",
     "RESET": "Zresetuj",
+    "REFRESH": "Odśwież",
     "CANCEL": "Anuluj",
     "HOW_IT_WORKS": "Jak to działa",
     "CLICK": "Kliknij",
@@ -46,6 +47,23 @@
       "ROWS_PER_PAGE": "Wiersze na stronę",
       "ROWS_LABEL": "{count} wierszy",
       "SHOWING_RANGE": "Wyświetlanie {start}-{end} z {total} pozycji"
+    }
+  },
+  "EARN_COINS_MODAL": {
+    "TITLE": "Zarabianie monet",
+    "SUBTITLE": "Sposoby na zdobycie monet na BloxSwaps",
+    "DISCORD": {
+      "TITLE": "Prezenty Discord",
+      "DESCRIPTION": "Dołącz do naszego Discorda, aby regularnie rozdawać monety i uczestniczyć w wydarzeniach społeczności."
+    },
+    "CREATOR": {
+      "TITLE": "Program partnerski",
+      "DESCRIPTION": "Zastosuj kod twórcy i handluj, aby osiągnąć kamienie milowe. Udostępnij własny link, aby zarabiać na transakcjach innych.",
+      "CREATE_CODE": "Lub stwórz własny kod i zarabiaj na transakcjach innych."
+    },
+    "DEPOSIT": {
+      "TITLE": "Pozycje depozytu",
+      "DESCRIPTION": "Zdeponuj przedmioty MM2, aby otrzymać monety na podstawie ich wartości."
     }
   },
   "LOGIN_MODAL": {
@@ -113,6 +131,7 @@
         "CART": "Koszyk",
         "IMPORT_INVENTORY": "Importuj<br></br> Ekwipunek",
         "OVERSTOCK": "Nadmiar",
+        "OUT_OF_STOCK": "Brak w magazynie",
         "CLEAR_CART": "Wyczyść Koszyk",
         "NET_ITEMS_VALUE": "{abbreviated, select, true {Netto:} other {Wartość Netto Przedmiotów}}",
         "IN_CART": "W Koszyku",
@@ -137,6 +156,7 @@
       },
       "SEARCH_CARD": {
         "PLACEHOLDER": "Szukaj swoich przedmiotów...",
+        "PIN_FILTERS": "Przypinanie filtrów przy przeładowaniu",
         "SORT": {
           "PRICE_HIGH": "Cena: wysoka → niska",
           "PRICE_LOW": "Cena: Niska → Wysoka",
@@ -180,6 +200,15 @@
         "FILTER_RECEIVE_ITEMS": "Filtruj Przedmioty do Otrzymania",
         "FILTER_SEND_ITEMS": "Filtruj Przedmioty do Wysłania",
         "TITLE": "Filtruj Przedmioty",
+        "HIDE_OUT_OF_STOCK": "Ukryj brak w magazynie",
+        "HIDE_OVERSTOCK": "Ukryj nadmierne zapasy",
+        "RESET_ALL_WARNING": "Spowoduje to zresetowanie filtrów po obu stronach.",
+        "FAVORITES": {
+          "ITEM_VISIBILITY": "Widoczność pozycji",
+          "SHOW_FAVORITES_ONLY": "Pokaż tylko ulubione",
+          "FAVORITES_INFO": "Dotknij ikony serca na przedmiotach, aby je polubić. Włącz tę opcję, aby wyświetlać tylko ulubione przedmioty.",
+          "FAVORITES_INFO_DESKTOP": "Kliknij ikonę serca na pozycjach, aby je polubić. Włącz tę opcję, aby wyświetlać tylko ulubione przedmioty."
+        },
         "PRICE_SELECTOR": {
           "TITLE": "Wybór Ceny",
           "DESCRIPTION": "Wybierz zakres cenowy, za który chcesz handlować."
@@ -231,7 +260,7 @@
           "TITLE": "Krok 1: Znajdź i Dołącz do Naszego Bota",
           "BODY": "Najpierw musisz znaleźć i dołączyć do naszego bota w Murder Mystery 2. To bot, który zeskanuje twój ekwipunek i wyśle ci przedmioty, które chcesz.",
           "TRADING_BOT_NAME": "Bot Handlowy",
-          "TRADING_BOT_DESCRIPTION": "Użyj przycisku poniżej, aby uzyskać bezpośredni link, lub znajdź bota przez jego profil i dołącz ręcznie.",
+          "TRADING_BOT_DESCRIPTION": "Dodaj bota do znajomych za pośrednictwem jego profilu i dołącz do jego gry.",
           "TRADING_BOT_LINK": "Dołącz do Prywatnego Lobby"
         },
         "STEP_2": {
@@ -245,25 +274,18 @@
           "BODY": "Gdy bot zeskanuje twój ekwipunek, otrzymasz przedmioty, które chcesz."
         }
       },
+      "ADD_BOT_WARNING": {
+        "TITLE": "Weryfikacja przed dodaniem",
+        "DESCRIPTION": "Uważaj na oszustów i podszywających się. Zawsze dokładnie sprawdzaj, czy dodajesz właściwego bota i handlujesz na właściwym koncie.",
+        "VERIFY_BOT": "Zamierzasz dodać:",
+        "NEVER_SHOW_AGAIN": "Nigdy więcej tego nie pokazuj"
+      },
       "JOIN_TRADE_LOBBY": {
-        "RECOMMENDED_FOR_13_PLUS_PLAYERS": "Zalecane dla graczy 13+",
-        "JOIN_VIA_PROFILE_OR_PRIVATE_SERVERS": "Dołącz przez profil lub prywatne serwery",
-        "ADD_BOT_TO_FRIENDS": "Dodaj Bota {botName} do Znajomych",
-        "JOIN_PRIVATE_LOBBY": "Dołącz do Prywatnego Lobby",
-        "TRY_ANOTHER_VERSION": "Spróbuj innej wersji",
-        "I_VE_SENT_FRIEND_REQUEST": "Wysłałem Zaproszenie do Znajomych",
-        "ENSURE_YOU_ARE_TRADING_WITH_OUR_BOTS": "Upewnij się, że handlujesz z naszymi botami",
-        "JOIN_OR_ADD": {
-          "LIST": {
-            "1": "Wyślij Zaproszenie do Znajomych",
-            "2": "Wróć na tę stronę i kliknij \"{friendRequest}\""
-          }
-        },
         "MOBILE_TRADE_BOTTOM_NAV": {
           "CANCEL_TRADE_LOADING": "Anulowanie..."
         },
-        "TITLE": "Wyślij Przedmioty",
-        "DESCRIPTION": "Sugerujemy 2 opcje depozytu. Jeśli jedna opcja nie działa, spróbuj innej"
+        "TITLE": "Aktywny handel",
+        "DESCRIPTION": "Dodaj bota i zaakceptuj żądanie handlu w grze."
       },
       "VIEW_TRADE": {
         "TITLE": "Przegląd handlu",

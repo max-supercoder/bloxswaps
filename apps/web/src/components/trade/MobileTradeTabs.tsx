@@ -5,7 +5,7 @@ import SendTrade from "@web/src/components/trade/grids/SendTrade";
 import type { InventoryViewMode } from "@web/src/hooks/inventory/useSendInventorySync";
 import { useInventoryStore } from "@web/src/stores/inventory";
 import { useTranslations } from "next-intl";
-import React, { type Key, memo, useEffect, useMemo, useRef, useState } from "react";
+import React, { type Key, memo, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import SearchCard from "./cards/SearchCard";
 
 interface MobileTradeTabsProps {
@@ -42,7 +42,10 @@ const MobileTradeTabs = ({
     setSendTradeActiveTab(view);
   };
 
+  const isUserSwiping = useRef(false);
+
   useEffect(() => {
+    if (isUserSwiping.current) return;
     if (scrollContainerRef.current) {
       const containerWidth = scrollContainerRef.current.offsetWidth;
       const scrollPosition = selectedTab === "you-offer" ? 0 : containerWidth;
@@ -52,6 +55,25 @@ const MobileTradeTabs = ({
       });
     }
   }, [selectedTab]);
+
+  const handleScrollEnd = useCallback(() => {
+    const container = scrollContainerRef.current;
+    if (!container) return;
+    const scrollRatio = container.scrollLeft / container.offsetWidth;
+    const snappedTab = scrollRatio > 0.5 ? "you-receive" : "you-offer";
+    if (snappedTab !== selectedTab) {
+      isUserSwiping.current = true;
+      setSelectedTab(snappedTab);
+      setTimeout(() => { isUserSwiping.current = false; }, 100);
+    }
+  }, [selectedTab]);
+
+  useEffect(() => {
+    const container = scrollContainerRef.current;
+    if (!container) return;
+    container.addEventListener("scrollend", handleScrollEnd);
+    return () => container.removeEventListener("scrollend", handleScrollEnd);
+  }, [handleScrollEnd]);
 
   const buttonStyles = useMemo(
     () => ({
@@ -64,15 +86,17 @@ const MobileTradeTabs = ({
   return (
     <div className="w-full h-full flex flex-col gap-0 relative">
       <div className="w-full px-4 mt-2">
-        <div className="w-full h-10 rounded-md p-2 flex items-center justify-around relative bg-gray-900">
+        <div
+          className="w-full h-11 rounded-lg p-1.5 flex items-center justify-around relative border border-white/5 bg-[#0c0f18]"
+        >
           <div
-            className="absolute h-8 w-[calc(50%-0.5rem)] bg-btn-grad rounded-md z-0 left-2"
+            className="absolute h-8 w-[calc(50%-0.375rem)] rounded-md z-0 left-1.5 transition-transform duration-300 ease-out bg-linear-to-r from-[#D31027] to-[#EA384D]"
             style={{
               transform: `translateX(${selectedTab === "you-offer" ? "0" : "100%"})`,
             }}
           />
           <Button
-            className={`w-full ${buttonStyles.offer}`}
+            className={`w-full z-1 font-semibold text-sm tracking-wide ${buttonStyles.offer}`}
             size="sm"
             variant="light"
             onPress={() => handleTabChange("you-offer")}
@@ -80,7 +104,7 @@ const MobileTradeTabs = ({
             {t("PAGES.TRADE.COMMON.YOUR_OFFER")}
           </Button>
           <Button
-            className={`w-full ${buttonStyles.receive}`}
+            className={`w-full z-1 font-semibold text-sm tracking-wide ${buttonStyles.receive}`}
             size="sm"
             variant="light"
             onPress={() => handleTabChange("you-receive")}
@@ -101,9 +125,9 @@ const MobileTradeTabs = ({
 
       <div
         ref={scrollContainerRef}
-        className="relative flex flex-row overflow-hidden flex-1 scroll-smooth"
+        className="relative flex flex-row gap-2 overflow-x-auto snap-x snap-mandatory flex-1 scroll-smooth [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
       >
-        <div className="w-full shrink-0 scroll-snap-align-start">
+        <div className="w-full shrink-0 snap-start">
           <SendTrade
             siteItems={siteItems}
             userItems={userItems}
@@ -114,7 +138,7 @@ const MobileTradeTabs = ({
             onRetrySiteItems={onRetrySiteItems}
           />
         </div>
-        <div className="w-full shrink-0 scroll-snap-align-start">
+        <div className="w-full shrink-0 snap-start">
           <ReceiveTrade
             items={receiveItems}
             siteItemsError={siteItemsError}

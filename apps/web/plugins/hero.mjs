@@ -9,11 +9,15 @@ export const heroUiPlugin = heroui({
     dark: {
       layout: {},
       colors: {
-        background: "#202020",
-        divider: "#303030",
-        primary: "#20CE70",
+        background: "#06080D",
+        divider: "#1a1f2e",
+        primary: "#EA384D",
         focus: "#EA384D",
         default: "transparent",
+        content1: "#0e111b",
+        content2: "#151824",
+        content3: "#1a1f2e",
+        content4: "#23283a",
       },
     },
   },

@@ -81,22 +81,20 @@ export default function LanguageDropdown() {
     return (
       <Button
         aria-label="Select language"
-        className={`w-fit flex p-[11px] ${
-          isEnglishOnly ? "bg-grad-1/50 opacity-70" : "bg-grad-1"
-        } shadow-custom-light rounded-md ${
-          isEnglishOnly ? "cursor-not-allowed" : "cursor-pointer"
-        } items-center justify-center`}
+        className={`w-fit h-9 min-h-9 flex gap-1.5 px-3 ${
+          isEnglishOnly ? "opacity-50 cursor-not-allowed" : "cursor-pointer hover:bg-white/8"
+        } bg-white/4 border border-white/6 rounded-lg items-center justify-center transition-colors`}
         disabled={isEnglishOnly}
       >
         <Image
           alt={currentFlag.locale}
-          className="h-full w-full max-h-[18px] max-w-[18px]"
+          className="h-4 w-4 rounded-sm"
           src={currentFlag.flag}
         />
-        <span className="text-white text-sm font-semibold ">
+        <span className="text-white/80 text-xs font-semibold tracking-wide">
           {currentFlag.name.substring(0, 3).toUpperCase()}
         </span>
-        <CaretDownIcon className="h-3 w-3" />
+        <CaretDownIcon className="h-2.5 w-2.5 text-white/30" />
       </Button>
     );
   };
@@ -108,11 +106,16 @@ export default function LanguageDropdown() {
           {renderLanguageButton()}
         </Tooltip>
       ) : (
-        <Dropdown shouldBlockScroll={false}>
+        <Dropdown
+          shouldBlockScroll={false}
+          classNames={{
+            content: "bg-[#0c0f18] border border-white/6 rounded-lg p-1 min-w-[160px]",
+          }}
+        >
           <DropdownTrigger>{renderLanguageButton()}</DropdownTrigger>
           <DropdownMenu
             aria-label="Language selection"
-            className="overflow-auto max-h-96 text-white rounded-lg"
+            className="overflow-auto max-h-96"
             items={flags}
             selectedKeys={[effectiveLocale]}
             selectionMode="single"
@@ -125,13 +128,13 @@ export default function LanguageDropdown() {
                 startContent={
                   <Image
                     alt={item.locale}
-                    className="max-w-4 max-h-4 md:max-w-5 md:max-h-5"
+                    className="w-4 h-4 rounded-sm"
                     src={item.flag}
                   />
                 }
                 textValue={item.name}
               >
-                <span className="text-white text-xs md:text-sm font-semibold leading-tight">
+                <span className="text-white/70 text-xs font-medium">
                   {item.name}
                 </span>
               </DropdownItem>
