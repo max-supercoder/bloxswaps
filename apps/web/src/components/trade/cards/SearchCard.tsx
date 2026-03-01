@@ -12,11 +12,14 @@ import {
   ArrowsClockwiseIcon,
   FunnelIcon,
   MagnifyingGlassIcon,
+  PushPinIcon,
   SortAscendingIcon,
   XIcon,
 } from "@phosphor-icons/react";
+import ItemVisibilityModal from "@web/src/components/trade/modals/ItemVisibilityModal";
 import MobileFilter from "@web/src/components/trade/modals/MobileFilter";
 import SortModal from "@web/src/components/trade/modals/SortModal";
+import GearIcon from "@web/src/components/ui/icons/GearIcon";
 import {
   type InventoryViewMode,
   useSendInventorySync,
@@ -109,6 +112,13 @@ function SearchCard({ isRight, tabs, activeTab, onTabChange }: Props) {
     onClose: onCloseSearchModal,
   } = useDisclosure();
 
+  // Item visibility modal (gear icon)
+  const {
+    isOpen: isVisibilityOpen,
+    onOpenChange: onVisibilityOpenChange,
+    onOpen: onOpenVisibility,
+  } = useDisclosure();
+
   useSendInventorySync({ activeTab: activeTab, siteInventory, userInventory });
 
   const [, startTransition] = useTransition();
@@ -128,8 +138,15 @@ function SearchCard({ isRight, tabs, activeTab, onTabChange }: Props) {
   // Get the selected icon using PascalCase for JSX
   const SelectedIcon = sortBy.icon ?? SortAscendingIcon;
 
-  // We don't need to subscribe to filters anymore since we use getState()
-  const { setFilters } = useProductFiltersStore();
+  const { setFilters, setPinFilters } = useProductFiltersStore();
+  const isPinned = useProductFiltersStore((state) =>
+    isRight ? state.pinFilters.receive : state.pinFilters.send,
+  );
+  const side = isRight ? "APP" : "USER";
+
+  const handleTogglePin = useCallback(() => {
+    setPinFilters(side, !isPinned);
+  }, [setPinFilters, side, isPinned]);
   const displayedSearchQuery = useProductFiltersStore((state) =>
     isRight ? state.filters.receive.displayedSearchQuery : state.filters.send.displayedSearchQuery,
   );
@@ -378,6 +395,30 @@ function SearchCard({ isRight, tabs, activeTab, onTabChange }: Props) {
             </DropdownMenu>
           </Dropdown>
 
+          {/* Desktop item visibility */}
+          <Tooltip content={t("PAGES.TRADE.FILTERS.FAVORITES.ITEM_VISIBILITY")} delay={400}>
+            <button
+              type="button"
+              aria-label="item visibility settings"
+              className="hidden min-[912px]:flex h-7 w-7 items-center justify-center rounded-lg text-white/20 hover:text-white/50 transition-colors cursor-pointer"
+              onClick={onOpenVisibility}
+            >
+              <GearIcon size={13} strokeWidth={1.5} />
+            </button>
+          </Tooltip>
+
+          {/* Desktop pin filters */}
+          <Tooltip content={t("PAGES.TRADE.SEARCH_CARD.PIN_FILTERS")} delay={400}>
+            <button
+              type="button"
+              aria-label="pin filters"
+              className={`hidden min-[912px]:flex h-7 w-7 items-center justify-center rounded-lg transition-colors cursor-pointer ${isPinned ? "text-accent" : "text-white/20 hover:text-white/50"}`}
+              onClick={handleTogglePin}
+            >
+              <PushPinIcon className="h-3 w-3" weight={isPinned ? "fill" : "regular"} />
+            </button>
+          </Tooltip>
+
           {/* Desktop reset */}
           <Tooltip content={t("COMMON.REFRESH")} delay={400}>
             <button
@@ -393,6 +434,22 @@ function SearchCard({ isRight, tabs, activeTab, onTabChange }: Props) {
 
         {/* Mobile right: minimal icon actions */}
         <div className="min-[912px]:hidden flex items-center gap-2">
+          <button
+            type="button"
+            aria-label="item visibility settings"
+            className="h-8 w-8 flex items-center justify-center text-white/20 active:text-white/50 transition-colors cursor-pointer"
+            onClick={onOpenVisibility}
+          >
+            <GearIcon size={14} strokeWidth={1.5} />
+          </button>
+          <button
+            type="button"
+            aria-label="pin filters"
+            className={`h-8 w-8 flex items-center justify-center transition-colors cursor-pointer ${isPinned ? "text-accent" : "text-white/20 active:text-white/50"}`}
+            onClick={handleTogglePin}
+          >
+            <PushPinIcon size={14} weight={isPinned ? "fill" : "regular"} />
+          </button>
           <button
             type="button"
             aria-label="refresh"
@@ -436,6 +493,12 @@ function SearchCard({ isRight, tabs, activeTab, onTabChange }: Props) {
         onClose={onCloseSort}
         onOpenChange={onOpenChangeSort}
         onSortChange={updateSortOption}
+      />
+
+      <ItemVisibilityModal
+        isOpen={isVisibilityOpen}
+        onOpenChange={onVisibilityOpenChange}
+        isRight={!!isRight}
       />
     </>
   );
