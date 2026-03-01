@@ -33,6 +33,7 @@ interface TradeGridProps {
   usedKey?: string;
   error?: Error | null;
   onRetry?: () => void;
+  hasVisibilityFilters?: boolean;
 }
 
 const DESKTOP_OVERSCAN = 20;
@@ -189,6 +190,7 @@ function TradeGrid(props: TradeGridProps): React.ReactNode {
     usedKey = "",
     error = null,
     onRetry,
+    hasVisibilityFilters = false,
   } = props;
   const activeTrade = useTradeStore((state) => state.activeTrade);
   const sendTradeActiveTab = useInventoryStore((state) => state.sendTradeActiveTab);
@@ -291,6 +293,8 @@ function TradeGrid(props: TradeGridProps): React.ReactNode {
           ? true
           : new Decimal(itemData.currentPrices.buyPrice).equals(0)) && !isRight;
 
+      const isOutOfStock = isRight && itemData.availableQuantity === 0;
+
       const userSideQuantity =
         sendTradeActiveTab === InventoryViewMode.USER ? userQuantity : allSkinsQuantity;
 
@@ -303,6 +307,7 @@ function TradeGrid(props: TradeGridProps): React.ReactNode {
           <GridItemCard
             key={`${itemData.id}-${itemData.rarity}-${isRight ? "right" : "left"}-grid`}
             isOverstock={isOverstock}
+            isOutOfStock={isOutOfStock}
             isRight={isRight}
             item={itemData}
             quantity={shownQuantity}
@@ -338,31 +343,13 @@ function TradeGrid(props: TradeGridProps): React.ReactNode {
   }, []);
 
   const isEmpty = items.length === 0;
-
-  const isEmptyWithFilters = isEmpty && isFiltered(isRight ? "APP" : "USER");
-
-  const isEmptyUserInventory = !isRight && sendTradeActiveTab === InventoryViewMode.USER && isEmpty;
+  const hasActiveFilters = isFiltered(isRight ? "APP" : "USER") || hasVisibilityFilters;
+  const isEmptyUserInventory =
+    !isRight && sendTradeActiveTab === InventoryViewMode.USER && isEmpty && !hasActiveFilters;
 
   return (
     <div key={`trade-grid-${usedKey.length > 0 ? usedKey : "default"}`} className="relative h-full">
-      {isEmptyUserInventory && <RequestUserInventoryStepper />}
-      {isEmptyWithFilters && (
-        <div className="h-full w-full flex flex-col items-center justify-center rounded-xl">
-          <div className="p-8 text-center flex flex-col items-center justify-center">
-            <div className="w-14 h-14 rounded-2xl bg-yellow-500/10 border border-yellow-500/20 flex items-center justify-center mb-4">
-              <WarningOctagonIcon className="h-7 w-7 text-yellow-500" />
-            </div>
-            <h3 className="text-lg font-semibold text-white/90 mb-1">
-              {t("PAGES.TRADE.TRADE_GRID.NO_ITEMS_FOUND")}
-            </h3>
-            <p className="text-white/40 text-sm mb-5">
-              {t("PAGES.TRADE.TRADE_GRID.TRY_ADJUSTING_FILTERS")}
-            </p>
-            <ResetFiltersButton />
-          </div>
-        </div>
-      )}
-      {error && (
+      {error ? (
         <div className="h-full w-full flex flex-col items-center justify-center rounded-xl">
           <div className="p-8 text-center flex flex-col items-center justify-center">
             <div className="w-14 h-14 rounded-2xl bg-red-500/10 border border-red-500/20 flex items-center justify-center mb-4">
@@ -383,8 +370,24 @@ function TradeGrid(props: TradeGridProps): React.ReactNode {
             )}
           </div>
         </div>
-      )}
-      {items.length > 0 && (
+      ) : isEmpty && hasActiveFilters ? (
+        <div className="h-full w-full flex flex-col items-center justify-center rounded-xl">
+          <div className="p-8 text-center flex flex-col items-center justify-center">
+            <div className="w-14 h-14 rounded-2xl bg-yellow-500/10 border border-yellow-500/20 flex items-center justify-center mb-4">
+              <WarningOctagonIcon className="h-7 w-7 text-yellow-500" />
+            </div>
+            <h3 className="text-lg font-semibold text-white/90 mb-1">
+              {t("PAGES.TRADE.TRADE_GRID.NO_ITEMS_FOUND")}
+            </h3>
+            <p className="text-white/40 text-sm mb-5">
+              {t("PAGES.TRADE.TRADE_GRID.TRY_ADJUSTING_FILTERS")}
+            </p>
+            <ResetFiltersButton side={isRight ? "APP" : "USER"} />
+          </div>
+        </div>
+      ) : isEmptyUserInventory ? (
+        <RequestUserInventoryStepper />
+      ) : items.length > 0 ? (
         <div ref={gridRef} className="h-full w-full">
           <VirtuosoGrid
             className={`h-full ${className} ${isLocked ? "pointer-events-none opacity-70" : ""}`}
@@ -411,7 +414,7 @@ function TradeGrid(props: TradeGridProps): React.ReactNode {
             totalCount={totalCount}
           />
         </div>
-      )}
+      ) : null}
       {isLocked && (
         <div className="absolute inset-0 flex items-center justify-center bg-black/40">
           <div className="p-6 rounded-lg text-center border border-white/8 bg-[#0c0f18] max-w-xs mx-4">

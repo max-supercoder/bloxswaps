@@ -11,9 +11,11 @@ import { InventoryViewMode } from "@web/src/hooks/inventory/useSendInventorySync
 import { useDeviceType } from "@web/src/hooks/util/useDeviceType";
 import { useFilteredItems } from "@web/src/hooks/util/useFilteredItems";
 import { useAuthStore } from "@web/src/stores/auth";
+import { useFavoritesStore } from "@web/src/stores/favorites";
 import { useInventoryStore } from "@web/src/stores/inventory";
 import { useProductFiltersStore } from "@web/src/stores/productFilters";
 import { useProductsStore } from "@web/src/stores/products";
+import { Decimal } from "decimal.js";
 import { motion } from "framer-motion";
 import { useTranslations } from "next-intl";
 import Image from "next/image";
@@ -190,6 +192,27 @@ const TradeView = React.memo(function TradeView({
   // Use the centralized hook for filtering the selected source data (use buyPrice on send side)
   const filteredData = useFilteredItems(sourceInventory, filters.send, { priceField: "buyPrice" });
 
+  // Apply favorites filter if enabled
+  const sendFavorites = useFavoritesStore((state) => state.favorites.send);
+  const showFavoritesOnly = useFavoritesStore((state) => state.showFavoritesOnly.send);
+  const hideOverstock = useProductFiltersStore((state) => state.hideOverstock);
+  const finalData = useMemo(() => {
+    let result = filteredData;
+    if (showFavoritesOnly) {
+      result = result.filter((item) => sendFavorites.includes(item.id));
+    }
+    if (hideOverstock) {
+      result = result.filter((item) => {
+        const isOverstock =
+          item.totalQuantity >= item.stockLimit ||
+          !item.currentPrices ||
+          new Decimal(item.currentPrices.buyPrice).equals(0);
+        return !isOverstock;
+      });
+    }
+    return result;
+  }, [showFavoritesOnly, filteredData, sendFavorites, hideOverstock]);
+
   // Memoize the custom first item - only show on desktop
   const customFirstItem = useMemo(
     () => <MemoizedImportCard onStartInventorySync={onStartInventorySync} />,
@@ -205,10 +228,11 @@ const TradeView = React.memo(function TradeView({
     <div className="flex-1 pt-0.5">
       {React.createElement(TradeGrid, {
         customFirstItem,
-        data: filteredData,
+        data: finalData,
         usedKey: "send-trade-desktop",
         error: activeError,
         onRetry: activeRetry,
+        hasVisibilityFilters: showFavoritesOnly || hideOverstock,
       })}
     </div>
   );

@@ -104,15 +104,17 @@ export default function Client() {
     }
   }, [searchQuery]);
 
+  const hideOutOfStock = useProductFiltersStore((state) => state.hideOutOfStock);
+
   useEffect(() => {
     setSiteInventory(siteItems);
     setAllItems(siteItems);
     setAllReceiveItems(
       siteItems
-        .filter((item) => item.availableQuantity > 0)
+        .filter((item) => (hideOutOfStock ? item.availableQuantity > 0 : true))
         .filter((item) => item.currentPrices.sellPrice),
     );
-  }, [setAllItems, setAllReceiveItems, setSiteInventory, siteItems]);
+  }, [setAllItems, setAllReceiveItems, setSiteInventory, siteItems, hideOutOfStock]);
 
   const {
     isOpen: isJoinTradeLobbyModalOpen,
@@ -222,7 +224,7 @@ export default function Client() {
     allReceiveItems.length > 0
       ? allReceiveItems
       : currentItems
-          .filter((item) => item.availableQuantity > 0)
+          .filter((item) => (hideOutOfStock ? item.availableQuantity > 0 : true))
           .filter((item) => item.currentPrices.sellPrice);
 
   const receiveItems = useMemo(() => currentReceiveItems, [currentReceiveItems]);
