@@ -3,6 +3,7 @@ import {
   addToast,
   Avatar,
   Button,
+  Checkbox,
   cn,
   Popover,
   PopoverContent,
@@ -14,6 +15,7 @@ import {
   CaretRightIcon,
   CheckCircleIcon,
   CopyIcon,
+  ShieldWarningIcon,
   UserPlusIcon,
   WarningCircleIcon,
   XCircleIcon,
@@ -27,6 +29,7 @@ import { useCancelTrade } from "@web/src/hooks/trade/useTrade";
 import { useIsMobile } from "@web/src/hooks/util/useDeviceType";
 import { trades } from "@web/src/lib/api/trades";
 import { abbreviatePrice } from "@web/src/lib/utils";
+import { usePreferencesStore } from "@web/src/stores/preferences";
 import { useProductsStore } from "@web/src/stores/products";
 import { useTradeStore } from "@web/src/stores/trade";
 import Decimal from "decimal.js";
@@ -404,6 +407,126 @@ const CancelTradePopOver = function CancelTradePopOver({
   );
 };
 
+/* ─── Add Bot Warning Popover ─── */
+
+const AddBotWarningPopover = function AddBotWarningPopover({
+  onConfirm,
+  isDisabled,
+  botName,
+}: {
+  onConfirm: () => void;
+  isDisabled: boolean;
+  botName?: string;
+}) {
+  const t = useTranslations();
+  const [isOpen, setIsOpen] = useState(false);
+  const [dontShowAgain, setDontShowAgain] = useState(false);
+  const hideAddBotWarning = usePreferencesStore((s) => s.hideAddBotWarning);
+  const setHideAddBotWarning = usePreferencesStore((s) => s.setHideAddBotWarning);
+
+  const handleAddBot = useCallback(() => {
+    if (hideAddBotWarning) {
+      onConfirm();
+      return;
+    }
+    setIsOpen(true);
+  }, [hideAddBotWarning, onConfirm]);
+
+  const handleConfirm = useCallback(() => {
+    if (dontShowAgain) {
+      setHideAddBotWarning(true);
+    }
+    setIsOpen(false);
+    onConfirm();
+  }, [dontShowAgain, onConfirm, setHideAddBotWarning]);
+
+  return (
+    <Popover showArrow backdrop="blur" isOpen={isOpen} onOpenChange={setIsOpen} placement="top">
+      <PopoverTrigger>
+        <Button
+          aria-label="Add Bot"
+          className={cn(
+            "h-9 px-4 text-xs font-semibold rounded-lg transition-colors",
+            !isDisabled
+              ? "bg-btn-grad text-white shadow-sm"
+              : "bg-white/2 border border-white/6 text-white/20 cursor-not-allowed",
+          )}
+          disabled={isDisabled}
+          onPress={handleAddBot}
+        >
+          <span className="flex items-center gap-1.5">
+            <UserPlusIcon size={14} />
+            <span>Add Bot</span>
+          </span>
+        </Button>
+      </PopoverTrigger>
+      <PopoverContent className="bg-[#0c0f18] border border-white/8 px-4 py-3 flex flex-col gap-2.5 rounded-xl max-w-[300px]">
+        {/* Header */}
+        <div className="flex items-center gap-2">
+          <div className="w-7 h-7 rounded-full bg-amber-500/10 flex items-center justify-center shrink-0">
+            <ShieldWarningIcon className="text-amber-500" size={16} weight="fill" />
+          </div>
+          <p className="text-white/90 text-sm font-semibold">
+            {t("PAGES.TRADE.ADD_BOT_WARNING.TITLE")}
+          </p>
+        </div>
+
+        {/* Warning body */}
+        <p className="text-white/40 text-xs leading-relaxed">
+          {t("PAGES.TRADE.ADD_BOT_WARNING.DESCRIPTION")}
+        </p>
+
+        {/* Bot name callout */}
+        {botName && (
+          <div className="rounded-lg border border-amber-500/15 bg-amber-500/5 p-2.5">
+            <div className="flex items-center gap-1.5">
+              <WarningCircleIcon className="text-amber-500/70 shrink-0" size={14} weight="fill" />
+              <p className="text-white/70 text-[11px] leading-snug">
+                {t("PAGES.TRADE.ADD_BOT_WARNING.VERIFY_BOT")}{" "}
+                <span className="text-amber-400 font-bold">{botName}</span>
+              </p>
+            </div>
+          </div>
+        )}
+
+        {/* Never show again */}
+        <Checkbox
+          size="sm"
+          isSelected={dontShowAgain}
+          onValueChange={setDontShowAgain}
+          classNames={{
+            base: "m-0 py-0.5",
+            wrapper:
+              "bg-transparent ring-white/15 ring-1 group-data-[selected=true]:ring-transparent rounded h-3.5 w-3.5 group-data-[selected=true]:bg-linear-to-r group-data-[selected=true]:from-[#D31027] group-data-[selected=true]:to-[#EA384D] after:rounded after:absolute after:w-full after:h-full after:bg-transparent",
+            label: "text-[11px] text-white/30 group-data-[selected=true]:text-white/60 transition-colors",
+            icon: "w-2 h-2 text-white",
+          }}
+        >
+          {t("PAGES.TRADE.ADD_BOT_WARNING.NEVER_SHOW_AGAIN")}
+        </Checkbox>
+
+        {/* Actions */}
+        <div className="flex justify-end gap-2 mt-0.5">
+          <Button
+            className="h-8 px-3 text-xs bg-white/4 border border-white/8 text-white/50 rounded-lg"
+            variant="flat"
+            onPress={() => setIsOpen(false)}
+          >
+            {t("COMMON.CANCEL")}
+          </Button>
+          <Button
+            className="h-8 px-3 text-xs bg-btn-grad text-white font-semibold rounded-lg"
+            variant="solid"
+            onPress={handleConfirm}
+          >
+            {t("COMMON.CONFIRM")}
+          </Button>
+        </div>
+      </PopoverContent>
+    </Popover>
+  );
+};
+
 /* ─── Helpers ─── */
 
 function formatNumber(value: number) {
@@ -734,27 +857,16 @@ const JoinTradeLobbyModal = function JoinTradeLobbyModal({
 
           <div className="flex items-center gap-2">
             {/* Add Bot */}
-            <Button
-              aria-label="Add Bot"
-              className={cn(
-                "h-9 px-4 text-xs font-semibold rounded-lg transition-colors",
-                isViewingActiveStep && viewedStep?.addUrl
-                  ? "bg-btn-grad text-white shadow-sm"
-                  : "bg-white/2 border border-white/6 text-white/20 cursor-not-allowed",
-              )}
-              disabled={!isViewingActiveStep || !viewedStep?.addUrl}
-              onPress={() => {
+            <AddBotWarningPopover
+              isDisabled={!isViewingActiveStep || !viewedStep?.addUrl}
+              botName={viewedStep?.bot.name}
+              onConfirm={() => {
                 if (viewedStep?.addUrl) {
                   window.open(viewedStep.addUrl, "_blank");
                   handleClose();
                 }
               }}
-            >
-              <span className="flex items-center gap-1.5">
-                <UserPlusIcon size={14} />
-                <span>Add Bot</span>
-              </span>
-            </Button>
+            />
           </div>
         </div>
       </div>

@@ -131,6 +131,7 @@
         "CART": "Cart",
         "IMPORT_INVENTORY": "Import<br></br> Inventory",
         "OVERSTOCK": "Overstock",
+        "OUT_OF_STOCK": "Out of Stock",
         "CLEAR_CART": "Clear Cart",
         "NET_ITEMS_VALUE": "{abbreviated, select, true {Net:} other {Net Items Value}}",
         "IN_CART": "In Cart",
@@ -155,6 +156,7 @@
       },
       "SEARCH_CARD": {
         "PLACEHOLDER": "Search for your items...",
+        "PIN_FILTERS": "Pin filters on reload",
         "SORT": {
           "PRICE_HIGH": "Price: High → Low",
           "PRICE_LOW": "Price: Low → High",
@@ -198,6 +200,14 @@
         "FILTER_RECEIVE_ITEMS": "Filter Receive Items",
         "FILTER_SEND_ITEMS": "Filter Send Items",
         "TITLE": "Filter Items",
+        "HIDE_OUT_OF_STOCK": "Hide out of stock",
+        "RESET_ALL_WARNING": "This will reset filters on both sides.",
+        "FAVORITES": {
+          "ITEM_VISIBILITY": "Item Visibility",
+          "SHOW_FAVORITES_ONLY": "Show favorites only",
+          "FAVORITES_INFO": "Double-tap items to favorite them. Enable this to only show favorited items.",
+          "FAVORITES_INFO_DESKTOP": "Click the heart on items to favorite them. Enable this to only show favorited items."
+        },
         "PRICE_SELECTOR": {
           "TITLE": "Price Selector",
           "DESCRIPTION": "Select the price range you want to trade for."
@@ -262,6 +272,12 @@
           "TITLE": "Step 3: Receive Your Items",
           "BODY": "Once the bot has scanned your inventory, you will receive the items you want."
         }
+      },
+      "ADD_BOT_WARNING": {
+        "TITLE": "Verify Before Adding",
+        "DESCRIPTION": "Beware of scammers and impersonators. Always double-check that you are adding the correct bot and trading with the right account.",
+        "VERIFY_BOT": "You are about to add:",
+        "NEVER_SHOW_AGAIN": "Never show this again"
       },
       "JOIN_TRADE_LOBBY": {
         "MOBILE_TRADE_BOTTOM_NAV": {
