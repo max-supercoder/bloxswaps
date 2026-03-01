@@ -131,6 +131,7 @@
         "CART": "Warenkorb",
         "IMPORT_INVENTORY": "Inventar<br></br> importieren",
         "OVERSTOCK": "Überbestand",
+        "OUT_OF_STOCK": "Nicht vorrätig",
         "CLEAR_CART": "Warenkorb leeren",
         "NET_ITEMS_VALUE": "{abbreviated, select, true {Netto:} other {Netto-Wert der Artikel}}",
         "IN_CART": "Im Warenkorb",
@@ -155,6 +156,7 @@
       },
       "SEARCH_CARD": {
         "PLACEHOLDER": "Suchen Sie nach Ihren Artikeln...",
+        "PIN_FILTERS": "Filter beim Neuladen fixieren",
         "SORT": {
           "PRICE_HIGH": "Preis: Hoch → Niedrig",
           "PRICE_LOW": "Preis: Niedrig → Hoch",
@@ -198,6 +200,15 @@
         "FILTER_RECEIVE_ITEMS": "Erhaltene Artikel filtern",
         "FILTER_SEND_ITEMS": "Gesendete Artikel filtern",
         "TITLE": "Artikel filtern",
+        "HIDE_OUT_OF_STOCK": "Ausverkaufte Artikel ausblenden",
+        "HIDE_OVERSTOCK": "Überbestände ausblenden",
+        "RESET_ALL_WARNING": "Dadurch werden die Filter auf beiden Seiten zurückgesetzt.",
+        "FAVORITES": {
+          "ITEM_VISIBILITY": "Sichtbarkeit der Artikel",
+          "SHOW_FAVORITES_ONLY": "Nur Favoriten anzeigen",
+          "FAVORITES_INFO": "Tippen Sie auf das Herz-Symbol, um Elemente als Favoriten zu markieren. Aktivieren Sie diese Option, um nur favorisierte Elemente anzuzeigen.",
+          "FAVORITES_INFO_DESKTOP": "Klicken Sie auf das Herz-Symbol, um Artikel als Favoriten zu markieren. Aktivieren Sie diese Option, um nur favorisierte Artikel anzuzeigen."
+        },
         "PRICE_SELECTOR": {
           "TITLE": "Preisauswahl",
           "DESCRIPTION": "Wählen Sie den Preisbereich, für den Sie handeln möchten."
@@ -262,6 +273,12 @@
           "TITLE": "Schritt 3: Erhalten Sie Ihre Artikel",
           "BODY": "Sobald der Bot Ihr Inventar gescannt hat, erhalten Sie die gewünschten Artikel."
         }
+      },
+      "ADD_BOT_WARNING": {
+        "TITLE": "Vor dem Hinzufügen überprüfen",
+        "DESCRIPTION": "Hüten Sie sich vor Betrügern und Imitatoren. Überprüfen Sie immer zweimal, ob Sie den richtigen Bot hinzufügen und mit dem richtigen Konto handeln.",
+        "VERIFY_BOT": "Sie sind dabei, Folgendes hinzuzufügen:",
+        "NEVER_SHOW_AGAIN": "Nie wieder anzeigen"
       },
       "JOIN_TRADE_LOBBY": {
         "MOBILE_TRADE_BOTTOM_NAV": {

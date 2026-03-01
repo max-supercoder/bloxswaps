@@ -131,6 +131,7 @@
         "CART": "Carrito",
         "IMPORT_INVENTORY": "Importar<br></br> Inventario",
         "OVERSTOCK": "Exceso de Stock",
+        "OUT_OF_STOCK": "Agotado",
         "CLEAR_CART": "Vaciar Carrito",
         "NET_ITEMS_VALUE": "{abbreviated, select, true {Neto:} other {Valor Neto de Artículos}}",
         "IN_CART": "En el Carrito",
@@ -155,6 +156,7 @@
       },
       "SEARCH_CARD": {
         "PLACEHOLDER": "Busca tus artículos...",
+        "PIN_FILTERS": "Filtros de fijación al recargar.",
         "SORT": {
           "PRICE_HIGH": "Precio: Alto → Bajo",
           "PRICE_LOW": "Precio: Bajo → Alto",
@@ -198,6 +200,15 @@
         "FILTER_RECEIVE_ITEMS": "Filtrar Artículos Recibidos",
         "FILTER_SEND_ITEMS": "Filtrar Artículos Enviados",
         "TITLE": "Filtrar Artículos",
+        "HIDE_OUT_OF_STOCK": "Ocultar productos agotados.",
+        "HIDE_OVERSTOCK": "Ocultar exceso de existencias",
+        "RESET_ALL_WARNING": "Esto restablecerá los filtros en ambos lados.",
+        "FAVORITES": {
+          "ITEM_VISIBILITY": "Visibilidad del artículo",
+          "SHOW_FAVORITES_ONLY": "Mostrar solo favoritos.",
+          "FAVORITES_INFO": "Toque el ícono del corazón en los artículos para marcarlos como favoritos. Active esta opción para mostrar solo los artículos favoritos.",
+          "FAVORITES_INFO_DESKTOP": "Haga clic en el icono del corazón de los artículos para añadirlos a favoritos. Active esta opción para mostrar solo los artículos favoritos."
+        },
         "PRICE_SELECTOR": {
           "TITLE": "Selector de Precio",
           "DESCRIPTION": "Selecciona el rango de precios por el que deseas intercambiar."
@@ -262,6 +273,12 @@
           "TITLE": "Paso 3: Recibe tus Artículos",
           "BODY": "Una vez que el bot haya escaneado tu inventario, recibirás los artículos que deseas."
         }
+      },
+      "ADD_BOT_WARNING": {
+        "TITLE": "Verificar antes de añadir.",
+        "DESCRIPTION": "Ten cuidado con los estafadores y los impostores. Comprueba siempre que estás añadiendo el bot correcto y operando con la cuenta adecuada.",
+        "VERIFY_BOT": "Estás a punto de añadir:",
+        "NEVER_SHOW_AGAIN": "No volver a mostrar esto nunca más."
       },
       "JOIN_TRADE_LOBBY": {
         "MOBILE_TRADE_BOTTOM_NAV": {

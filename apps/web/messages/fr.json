@@ -131,6 +131,7 @@
         "CART": "Panier",
         "IMPORT_INVENTORY": "Importer<br></br> Inventaire",
         "OVERSTOCK": "Surstock",
+        "OUT_OF_STOCK": "Rupture de stock",
         "CLEAR_CART": "Vider Panier",
         "NET_ITEMS_VALUE": "{abbreviated, select, true {Net:} other {Valeur Nette}}",
         "IN_CART": "Dans Panier",
@@ -155,6 +156,7 @@
       },
       "SEARCH_CARD": {
         "PLACEHOLDER": "Recherchez vos articles...",
+        "PIN_FILTERS": "Épingler les filtres lors du rechargement",
         "SORT": {
           "PRICE_HIGH": "Prix : haut → bas",
           "PRICE_LOW": "Prix : Bas → Haut",
@@ -198,6 +200,15 @@
         "FILTER_RECEIVE_ITEMS": "Filtrer Articles Reçus",
         "FILTER_SEND_ITEMS": "Filtrer Articles Envoyés",
         "TITLE": "Filtrer Articles",
+        "HIDE_OUT_OF_STOCK": "Masquer les produits en rupture de stock",
+        "HIDE_OVERSTOCK": "Masquer les stocks excédentaires",
+        "RESET_ALL_WARNING": "Cela réinitialisera les filtres des deux côtés.",
+        "FAVORITES": {
+          "ITEM_VISIBILITY": "Visibilité des articles",
+          "SHOW_FAVORITES_ONLY": "Afficher uniquement les favoris",
+          "FAVORITES_INFO": "Appuyez sur l'icône en forme de cœur sur les éléments pour les ajouter à vos favoris. Activez cette option pour n'afficher que les éléments ajoutés à vos favoris.",
+          "FAVORITES_INFO_DESKTOP": "Cliquez sur l'icône en forme de cœur sur les éléments pour les ajouter à vos favoris. Activez cette option pour n'afficher que les éléments ajoutés à vos favoris."
+        },
         "PRICE_SELECTOR": {
           "TITLE": "Sélecteur Prix",
           "DESCRIPTION": "Sélectionnez la gamme de prix."
@@ -262,6 +273,12 @@
           "TITLE": "Étape 3 : Recevez Vos Articles",
           "BODY": "Après le scan, vous recevrez les articles souhaités."
         }
+      },
+      "ADD_BOT_WARNING": {
+        "TITLE": "Vérifier avant d'ajouter",
+        "DESCRIPTION": "Méfiez-vous des escrocs et des imposteurs. Vérifiez toujours que vous ajoutez le bon bot et que vous négociez avec le bon compte.",
+        "VERIFY_BOT": "Vous êtes sur le point d'ajouter :",
+        "NEVER_SHOW_AGAIN": "Ne plus afficher ce message"
       },
       "JOIN_TRADE_LOBBY": {
         "MOBILE_TRADE_BOTTOM_NAV": {

@@ -131,6 +131,7 @@
         "CART": "Koszyk",
         "IMPORT_INVENTORY": "Importuj<br></br> Ekwipunek",
         "OVERSTOCK": "Nadmiar",
+        "OUT_OF_STOCK": "Brak w magazynie",
         "CLEAR_CART": "Wyczyść Koszyk",
         "NET_ITEMS_VALUE": "{abbreviated, select, true {Netto:} other {Wartość Netto Przedmiotów}}",
         "IN_CART": "W Koszyku",
@@ -155,6 +156,7 @@
       },
       "SEARCH_CARD": {
         "PLACEHOLDER": "Szukaj swoich przedmiotów...",
+        "PIN_FILTERS": "Przypinanie filtrów przy przeładowaniu",
         "SORT": {
           "PRICE_HIGH": "Cena: wysoka → niska",
           "PRICE_LOW": "Cena: Niska → Wysoka",
@@ -198,6 +200,15 @@
         "FILTER_RECEIVE_ITEMS": "Filtruj Przedmioty do Otrzymania",
         "FILTER_SEND_ITEMS": "Filtruj Przedmioty do Wysłania",
         "TITLE": "Filtruj Przedmioty",
+        "HIDE_OUT_OF_STOCK": "Ukryj brak w magazynie",
+        "HIDE_OVERSTOCK": "Ukryj nadmierne zapasy",
+        "RESET_ALL_WARNING": "Spowoduje to zresetowanie filtrów po obu stronach.",
+        "FAVORITES": {
+          "ITEM_VISIBILITY": "Widoczność pozycji",
+          "SHOW_FAVORITES_ONLY": "Pokaż tylko ulubione",
+          "FAVORITES_INFO": "Dotknij ikony serca na przedmiotach, aby je polubić. Włącz tę opcję, aby wyświetlać tylko ulubione przedmioty.",
+          "FAVORITES_INFO_DESKTOP": "Kliknij ikonę serca na pozycjach, aby je polubić. Włącz tę opcję, aby wyświetlać tylko ulubione przedmioty."
+        },
         "PRICE_SELECTOR": {
           "TITLE": "Wybór Ceny",
           "DESCRIPTION": "Wybierz zakres cenowy, za który chcesz handlować."
@@ -262,6 +273,12 @@
           "TITLE": "Krok 3: Odbierz Swoje Przedmioty",
           "BODY": "Gdy bot zeskanuje twój ekwipunek, otrzymasz przedmioty, które chcesz."
         }
+      },
+      "ADD_BOT_WARNING": {
+        "TITLE": "Weryfikacja przed dodaniem",
+        "DESCRIPTION": "Uważaj na oszustów i podszywających się. Zawsze dokładnie sprawdzaj, czy dodajesz właściwego bota i handlujesz na właściwym koncie.",
+        "VERIFY_BOT": "Zamierzasz dodać:",
+        "NEVER_SHOW_AGAIN": "Nigdy więcej tego nie pokazuj"
       },
       "JOIN_TRADE_LOBBY": {
         "MOBILE_TRADE_BOTTOM_NAV": {

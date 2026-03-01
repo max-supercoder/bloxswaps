@@ -201,12 +201,13 @@
         "FILTER_SEND_ITEMS": "Filter Send Items",
         "TITLE": "Filter Items",
         "HIDE_OUT_OF_STOCK": "Hide out of stock",
+        "HIDE_OVERSTOCK": "Hide overstock",
         "RESET_ALL_WARNING": "This will reset filters on both sides.",
         "FAVORITES": {
           "ITEM_VISIBILITY": "Item Visibility",
           "SHOW_FAVORITES_ONLY": "Show favorites only",
-          "FAVORITES_INFO": "Double-tap items to favorite them. Enable this to only show favorited items.",
-          "FAVORITES_INFO_DESKTOP": "Click the heart on items to favorite them. Enable this to only show favorited items."
+          "FAVORITES_INFO": "Tap the heart icon on items to favorite them. Enable this to only show favorited items.",
+          "FAVORITES_INFO_DESKTOP": "Click the heart icon on items to favorite them. Enable this to only show favorited items."
         },
         "PRICE_SELECTOR": {
           "TITLE": "Price Selector",
