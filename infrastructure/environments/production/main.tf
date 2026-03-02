@@ -62,3 +62,12 @@ module "proxy" {
   api_sg_id                      = module.api.api_sg_id
   vpn_sg_id                      = module.vpn.vpn_sg_id
 }
+
+module "grafana" {
+  source = "../../modules/grafana"
+
+  environment                = var.environment
+  vpc_id                     = module.network.vpc_id
+  private_subnets            = module.network.private_subnets
+  private_subnet_cidr_blocks = module.network.vpc_private_subnet_cidr_blocks
+}
