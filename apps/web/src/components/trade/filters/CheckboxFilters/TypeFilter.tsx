@@ -1,76 +1,65 @@
-import { Accordion, AccordionItem, CheckboxGroup } from "@heroui/react";
+import { cn } from "@heroui/react";
 import { useProductFiltersStore } from "@web/src/stores/productFilters";
 import { useProductsStore } from "@web/src/stores/products";
-import { useTranslations } from "next-intl";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import CheckboxFilterItem from "./CheckboxFilterItem";
+import { motion } from "framer-motion";
+import { memo, useCallback, useEffect, useRef, useState } from "react";
 
 interface TypeFilterProps {
   isRight?: boolean;
 }
 
-export default function TypeFilter({ isRight = false }: TypeFilterProps) {
-  // Get items from the store based on which side we're on
+/** Maps item type names to their vectorized SVG mask paths */
+const TYPE_MASK_SRCS: Record<string, string> = {
+  Gun: "/images/types/gun.svg",
+  Knife: "/images/types/knife.svg",
+  Misc: "/images/types/misc.svg",
+  Pet: "/images/types/pet.svg",
+};
+
+function TypeFilter({ isRight = false }: TypeFilterProps) {
   const items = useProductsStore((state) => (isRight ? state.allReceiveItems : state.allSendItems));
 
-  const t = useTranslations();
-
-  // Subscribe to the relevant filters directly from the store
   const typeFilters = useProductFiltersStore((state) =>
     isRight ? state.filters.receive.type : state.filters.send.type,
   );
 
-  // Local state for selected values
   const [selected, setSelected] = useState<string[]>(typeFilters);
   const setFilters = useProductFiltersStore((state) => state.setFilters);
-
-  // Reference to prevent circular updates
   const isUpdatingRef = useRef(false);
 
-  // Update local state when store changes
   useEffect(() => {
     if (isUpdatingRef.current) return;
     setSelected(typeFilters);
   }, [typeFilters]);
 
-  const handleTypeChange = useCallback(
-    (type: string[]) => {
-      // Set flag to prevent circular updates
+  const handleToggle = useCallback(
+    (type: string) => {
       isUpdatingRef.current = true;
 
-      // Update local state
-      setSelected(type);
+      const newSelected = selected.includes(type)
+        ? selected.filter((t) => t !== type)
+        : [...selected, type];
 
-      // Get current filters
+      setSelected(newSelected);
+
       const currentFilters = useProductFiltersStore.getState().filters;
-
-      // Create new filters object that only updates the relevant side
       const newFilters = { ...currentFilters };
 
       if (isRight) {
-        newFilters.receive = {
-          ...newFilters.receive,
-          type: type,
-        };
+        newFilters.receive = { ...newFilters.receive, type: newSelected };
       } else {
-        newFilters.send = {
-          ...newFilters.send,
-          type: type,
-        };
+        newFilters.send = { ...newFilters.send, type: newSelected };
       }
 
-      // Update store
       setFilters(newFilters);
 
-      // Reset flag
       setTimeout(() => {
         isUpdatingRef.current = false;
       }, 0);
     },
-    [isRight, setFilters],
+    [isRight, setFilters, selected],
   );
 
-  // Generate counts dynamically from the store items
   const counts: Record<string, number> =
     items.length > 0
       ? items.reduce((acc: Record<string, number>, item) => {
@@ -82,57 +71,89 @@ export default function TypeFilter({ isRight = false }: TypeFilterProps) {
         }, {})
       : {};
 
-  // Generate unique sorted types
-  const types = useMemo(
-    () => Array.from(new Set(items.map((i) => i.type).filter(Boolean))).sort(),
-    [items],
-  );
+  const ALL_TYPES = ["Gun", "Knife", "Misc", "Pet"] as const;
 
-  // Generate filter data array
-  const filterData = types.map((type) => ({
-    name: type,
-    value: type,
-    count: counts[type] || 0,
-  }));
+  const types = ALL_TYPES;
 
   return (
-    <Accordion className="px-0! bg-transparent" defaultExpandedKeys={["1"]}>
-      <AccordionItem
-        key="1"
-        aria-label="Type"
-        className="mt-5 rounded-lg shadow-none!"
-        classNames={{
-          heading: "font-semibold text-xs leading-4",
-          trigger: "!py-0 pb-2 justify-between data-[focus-visible=true]:outline-none",
-          indicator: "data-[open=true]:-rotate-90 transition",
-          content: "py-0 text-foreground-foreground text-left flex flex-col gap-2.5",
-          title: "text-white text-[14px] font-semibold ",
-          base: "p-2.5 mt-5 w-full !bg-dark-blue-two !shadow-custom-light rounded-md",
-        }}
-        HeadingComponent="div"
-        title={t("PAGES.VALUE_SHEET.FILTERS.TYPE")}
-      >
-        <div className="mt-2.5 w-full">
-          <CheckboxGroup
-            classNames={{
-              base: "w-full",
-              wrapper: "flex flex-col gap-0",
-            }}
-            value={selected}
-            onValueChange={handleTypeChange}
-          >
-            {filterData.map((item, index) => (
-              <CheckboxFilterItem
-                key={item.name}
-                count={item.count}
-                isLast={index === filterData.length - 1}
-                name={item.name}
-                value={item.value}
+    <div className="w-full mt-3">
+      <div className="grid grid-cols-4 gap-1.5">
+        {types.map((type) => {
+          const isActive = selected.includes(type);
+          const maskSrc = TYPE_MASK_SRCS[type];
+          const count = counts[type] || 0;
+
+          return (
+            <motion.button
+              key={type}
+              type="button"
+              whileTap={{ scale: 0.93 }}
+              className={cn(
+                "relative flex flex-col items-center justify-center gap-1 rounded-lg p-1.5 pt-2.5 pb-2 cursor-pointer transition-all duration-200",
+                "border",
+                isActive
+                  ? "bg-accent/10 border-accent/25 shadow-[0_0_10px_rgba(234,56,77,0.12)]"
+                  : "bg-white/3 border-white/6 hover:bg-white/6 hover:border-white/10",
+              )}
+              onClick={() => handleToggle(type)}
+            >
+              {/* Glow effect when active */}
+              {isActive && (
+                <div
+                  className="absolute inset-0 rounded-lg pointer-events-none"
+                  style={{
+                    background: "radial-gradient(circle at 50% 30%, rgba(234,56,77,0.08) 0%, transparent 70%)",
+                  }}
+                />
+              )}
+
+              {/* Masked icon — uses vectorized SVG as CSS mask */}
+              <div
+                className={cn(
+                  "w-6 h-6 transition-all duration-200",
+                  isActive ? "bg-accent" : "bg-white/25",
+                )}
+                style={maskSrc ? {
+                  maskImage: `url(${maskSrc})`,
+                  WebkitMaskImage: `url(${maskSrc})`,
+                  maskSize: "contain",
+                  WebkitMaskSize: "contain",
+                  maskRepeat: "no-repeat",
+                  WebkitMaskRepeat: "no-repeat",
+                  maskPosition: "center",
+                  WebkitMaskPosition: "center",
+                } : undefined}
               />
-            ))}
-          </CheckboxGroup>
-        </div>
-      </AccordionItem>
-    </Accordion>
+
+              {/* Label */}
+              <span
+                className={cn(
+                  "text-[9px] font-semibold uppercase tracking-wider transition-colors duration-200 leading-none",
+                  isActive ? "text-accent/90" : "text-white/30",
+                )}
+              >
+                {type}
+              </span>
+
+              {/* Count badge */}
+              {count > 0 && (
+                <span
+                  className={cn(
+                    "absolute -top-1 -right-1 min-w-3.5 h-3.5 flex items-center justify-center rounded-full text-[8px] font-bold px-0.5 transition-colors duration-200",
+                    isActive
+                      ? "bg-accent text-white"
+                      : "bg-white/8 text-white/35",
+                  )}
+                >
+                  {count > 99 ? "99+" : count}
+                </span>
+              )}
+            </motion.button>
+          );
+        })}
+      </div>
+    </div>
   );
 }
+
+export default memo(TypeFilter);

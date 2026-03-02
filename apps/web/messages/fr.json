@@ -12,6 +12,7 @@
     "KEEP": "Garder",
     "NEXT": "Suivant",
     "RESET": "Réinit",
+    "REFRESH": "Actualiser",
     "CANCEL": "Annuler",
     "HOW_IT_WORKS": "Fonctionnement",
     "CLICK": "Cliquer",
@@ -46,6 +47,23 @@
       "ROWS_PER_PAGE": "Lignes par page",
       "ROWS_LABEL": "rangs {count}",
       "SHOWING_RANGE": "Afficher {start}-{end} des éléments {total}"
+    }
+  },
+  "EARN_COINS_MODAL": {
+    "TITLE": "Gagnez des pièces",
+    "SUBTITLE": "Comment obtenir des pièces sur BloxSwaps",
+    "DISCORD": {
+      "TITLE": "Cadeaux Discord",
+      "DESCRIPTION": "Rejoignez notre Discord pour participer à des distributions régulières de cryptomonnaies et à des événements communautaires."
+    },
+    "CREATOR": {
+      "TITLE": "Programme d'affiliation",
+      "DESCRIPTION": "Appliquez un code créateur et effectuez des transactions pour atteindre des objectifs. Partagez votre propre lien pour gagner de l'argent grâce aux transactions des autres.",
+      "CREATE_CODE": "Ou créez votre propre code et gagnez de l'argent grâce aux transactions des autres."
+    },
+    "DEPOSIT": {
+      "TITLE": "Dépôt d'articles",
+      "DESCRIPTION": "Déposez des articles MM2 pour recevoir des pièces en fonction de leur valeur."
     }
   },
   "LOGIN_MODAL": {
@@ -113,6 +131,7 @@
         "CART": "Panier",
         "IMPORT_INVENTORY": "Importer<br></br> Inventaire",
         "OVERSTOCK": "Surstock",
+        "OUT_OF_STOCK": "Rupture de stock",
         "CLEAR_CART": "Vider Panier",
         "NET_ITEMS_VALUE": "{abbreviated, select, true {Net:} other {Valeur Nette}}",
         "IN_CART": "Dans Panier",
@@ -137,6 +156,7 @@
       },
       "SEARCH_CARD": {
         "PLACEHOLDER": "Recherchez vos articles...",
+        "PIN_FILTERS": "Épingler les filtres lors du rechargement",
         "SORT": {
           "PRICE_HIGH": "Prix : haut → bas",
           "PRICE_LOW": "Prix : Bas → Haut",
@@ -164,6 +184,10 @@
           }
         }
       },
+      "COOLDOWN_BANNER": {
+        "TITLE": "Temps de recharge actif",
+        "DESCRIPTION": "Vous pouvez démarrer une nouvelle transaction dans {seconds} secondes."
+      },
       "TRADE_GRID": {
         "ACTIVE_TRADE_IN_PROGRESS": "Échange Actif",
         "ACTIVE_TRADE_IN_PROGRESS_DESCRIPTION": "Terminez l'échange actuel avant d'en commencer un nouveau.",
@@ -176,6 +200,15 @@
         "FILTER_RECEIVE_ITEMS": "Filtrer Articles Reçus",
         "FILTER_SEND_ITEMS": "Filtrer Articles Envoyés",
         "TITLE": "Filtrer Articles",
+        "HIDE_OUT_OF_STOCK": "Masquer les produits en rupture de stock",
+        "HIDE_OVERSTOCK": "Masquer les stocks excédentaires",
+        "RESET_ALL_WARNING": "Cela réinitialisera les filtres des deux côtés.",
+        "FAVORITES": {
+          "ITEM_VISIBILITY": "Visibilité des articles",
+          "SHOW_FAVORITES_ONLY": "Afficher uniquement les favoris",
+          "FAVORITES_INFO": "Appuyez sur l'icône en forme de cœur sur les éléments pour les ajouter à vos favoris. Activez cette option pour n'afficher que les éléments ajoutés à vos favoris.",
+          "FAVORITES_INFO_DESKTOP": "Cliquez sur l'icône en forme de cœur sur les éléments pour les ajouter à vos favoris. Activez cette option pour n'afficher que les éléments ajoutés à vos favoris."
+        },
         "PRICE_SELECTOR": {
           "TITLE": "Sélecteur Prix",
           "DESCRIPTION": "Sélectionnez la gamme de prix."
@@ -227,7 +260,7 @@
           "TITLE": "Étape 1 : Trouvez & Rejoignez Bot",
           "BODY": "Trouvez et rejoignez notre bot dans MM2. Il scannera votre inventaire.",
           "TRADING_BOT_NAME": "Bot Échange",
-          "TRADING_BOT_DESCRIPTION": "Utilisez le bouton pour un lien direct ou trouvez le bot manuellement.",
+          "TRADING_BOT_DESCRIPTION": "Ajoutez le bot comme ami via son profil et rejoignez son jeu.",
           "TRADING_BOT_LINK": "Rejoindre Lobby Privé"
         },
         "STEP_2": {
@@ -241,25 +274,18 @@
           "BODY": "Après le scan, vous recevrez les articles souhaités."
         }
       },
+      "ADD_BOT_WARNING": {
+        "TITLE": "Vérifier avant d'ajouter",
+        "DESCRIPTION": "Méfiez-vous des escrocs et des imposteurs. Vérifiez toujours que vous ajoutez le bon bot et que vous négociez avec le bon compte.",
+        "VERIFY_BOT": "Vous êtes sur le point d'ajouter :",
+        "NEVER_SHOW_AGAIN": "Ne plus afficher ce message"
+      },
       "JOIN_TRADE_LOBBY": {
-        "RECOMMENDED_FOR_13_PLUS_PLAYERS": "Recommandé pour 13+",
-        "JOIN_VIA_PROFILE_OR_PRIVATE_SERVERS": "Rejoindre via profil ou serveurs privés",
-        "ADD_BOT_TO_FRIENDS": "Ajouter Bot {botName} aux Amis",
-        "JOIN_PRIVATE_LOBBY": "Rejoindre Lobby Privé",
-        "TRY_ANOTHER_VERSION": "Essayer autre version",
-        "I_VE_SENT_FRIEND_REQUEST": "Demande d'Ami Envoyée",
-        "ENSURE_YOU_ARE_TRADING_WITH_OUR_BOTS": "Assurez-vous d'échanger avec nos bots",
-        "JOIN_OR_ADD": {
-          "LIST": {
-            "1": "Envoyer Demande d'Ami",
-            "2": "Revenez et cliquez sur \"{friendRequest}\""
-          }
-        },
         "MOBILE_TRADE_BOTTOM_NAV": {
           "CANCEL_TRADE_LOADING": "Annulation..."
         },
-        "TITLE": "Envoyer Articles",
-        "DESCRIPTION": "2 options pour déposer. Si une ne fonctionne pas, essayez l'autre."
+        "TITLE": "Transaction en cours",
+        "DESCRIPTION": "Ajoutez le bot et acceptez la demande de transaction dans le jeu."
       },
       "VIEW_TRADE": {
         "TITLE": "Vue d'ensemble du commerce",
@@ -521,8 +547,12 @@
       }
     },
     "VALUE_SHEET": {
-      "TITLE": "Fiche de valeur",
+      "TITLE": "Liste des valeurs MM2",
       "SUBTITLE": "Valeurs en temps réel, disponibilité et informations sur le marché pour tous les articles.",
+      "SEO": {
+        "TITLE": "Liste des valeurs MM2 - Liste complète des éléments",
+        "DESC": "Vérifiez les valeurs actuelles de tous les articles MM2. Mise à jour des prix des couteaux, des armes à feu et des animaux de compagnie. Utilisez des valeurs précises pour effectuer des échanges équitables et agrandir votre collection."
+      },
       "FILTERS": {
         "SEARCH_PLACEHOLDER": "Recherche par nom...",
         "RARITY": "Rareté",

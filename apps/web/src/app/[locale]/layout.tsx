@@ -9,11 +9,11 @@ import { notFound } from "next/navigation";
 
 import { cn } from "@heroui/theme";
 import { isValidLocale } from "@web/src/i18n/utils";
-import { Rubik } from "next/font/google";
-// Define Rubik font at the module scope for optimal loading
-const rubik = Rubik({
+import { Cairo } from "next/font/google";
+// Define Cairo font at the module scope for optimal loading
+const cairo = Cairo({
   subsets: ["latin"],
-  variable: "--font-rubik",
+  variable: "--font-cairo",
   display: "swap",
   preload: true,
 });
@@ -81,7 +81,7 @@ export default async function Layout({ children, params }: LayoutProps<"/[locale
     return (
       <html
         className={cn(
-          rubik.variable,
+          cairo.variable,
           "font-sans",
           "subpixel-antialiased",
           "dark",
@@ -91,7 +91,7 @@ export default async function Layout({ children, params }: LayoutProps<"/[locale
         dir="ltr"
         lang={locale}
       >
-        <body className="min-h-screen bg-black/90 overflow-x-hidden" dir="ltr">
+        <body className="min-h-screen bg-black/90 overflow-x-hidden font-medium" dir="ltr">
           <Providers
             locale={isEnglishOnly && locale !== "en" ? ("en" as Locale) : (locale as Locale)}
             messages={messages}

@@ -9,7 +9,7 @@ export class BotService {
   /**
    * Choose bots ordered by least in-progress load
    */
-  async getBotsOrderedByLoad(): Promise<
+  async getBotsOrderedByLoad(tx?: Prisma.TransactionClient): Promise<
     (Prisma.BotGetPayload<{
       select: {
         id: true;
@@ -21,8 +21,9 @@ export class BotService {
       };
     }> & { load: number })[]
   > {
+    const client = tx || this.prisma;
     const [bots, inProgress] = await Promise.all([
-      this.prisma.bot.findMany({
+      client.bot.findMany({
         where: { enabled: true },
         select: {
           id: true,
@@ -35,7 +36,7 @@ export class BotService {
           },
         },
       }),
-      this.prisma.botTrade.findMany({
+      client.botTrade.findMany({
         where: { status: BotTradeStatus.IN_PROGRESS },
         select: { botId: true },
       }),

@@ -21,55 +21,14 @@ const itemVariants = {
     opacity: 1,
     scale: 1,
     y: 0,
-    transition: {
-      type: "spring",
-      stiffness: 300,
-      damping: 24,
-    },
+    transition: { type: "spring", stiffness: 300, damping: 24 },
   },
   exit: {
     opacity: 0,
     scale: 0.8,
     y: -20,
-    transition: {
-      duration: 0.2,
-    },
-  },
-};
-
-const emptyStateVariants = {
-  hidden: {
-    opacity: 0,
-    scale: 0.95,
     transition: { duration: 0.2 },
   },
-  visible: {
-    opacity: 1,
-    scale: 1,
-    transition: {
-      duration: 0.3,
-      staggerChildren: 0.1,
-    },
-  },
-  exit: {
-    opacity: 0,
-    scale: 0.95,
-    transition: { duration: 0.2 },
-  },
-};
-
-const emptyStateChildVariants = {
-  hidden: { opacity: 0, y: 20 },
-  visible: {
-    opacity: 1,
-    y: 0,
-    transition: {
-      type: "spring",
-      stiffness: 300,
-      damping: 30,
-    },
-  },
-  exit: { opacity: 0, y: -20 },
 };
 
 const useCartItems = (isRight: boolean) => {
@@ -144,26 +103,23 @@ const Counter = React.memo(function Counter({
 });
 
 const CartItemCardWrapper = React.memo(
-  ({ item, isRight, disabled }: { item: CartItem; isRight?: boolean; disabled?: boolean }) => {
-    return (
-      <motion.div
-        key={`${item.displayName}-${item.rarity}`}
-        layout
-        animate="visible"
-        className="h-full w-full"
-        exit="exit"
-        initial="hidden"
-        variants={itemVariants}
-      >
-        <CartItemCard disabled={disabled} isRight={isRight} item={item} />
-      </motion.div>
-    );
-  },
+  ({ item, isRight, disabled }: { item: CartItem; isRight?: boolean; disabled?: boolean }) => (
+    <motion.div
+      key={`${item.displayName}-${item.rarity}`}
+      layout
+      animate="visible"
+      className="h-full w-full"
+      exit="exit"
+      initial="hidden"
+      variants={itemVariants}
+    >
+      <CartItemCard disabled={disabled} isRight={isRight} item={item} />
+    </motion.div>
+  ),
 );
 CartItemCardWrapper.displayName = "CartItemCardWrapper";
 
 const EmptyState = React.memo(function EmptyState({
-  title,
   subtitle,
   body,
   isRight,
@@ -175,73 +131,27 @@ const EmptyState = React.memo(function EmptyState({
 }) {
   return (
     <motion.div
-      animate="visible"
+      animate={{ opacity: 1 }}
       className={cn(
-        "flex h-full z-10 relative w-full justify-center flex-col overflow-hidden px-7 select-none",
-        isRight ? "items-end" : "items-start",
+        "flex h-full w-full items-center justify-center relative select-none overflow-hidden",
       )}
-      exit="exit"
-      initial="hidden"
-      variants={emptyStateVariants}
+      exit={{ opacity: 0 }}
+      initial={{ opacity: 0 }}
+      transition={{ duration: 0.3 }}
     >
+      <div className={cn(
+        "flex flex-col gap-0.5 z-10",
+        isRight ? "items-end text-right pr-6" : "items-start text-left pl-6",
+      )}>
+        <p className="text-white/25 text-xs">{subtitle}</p>
+        <p className="text-white/15 text-[10px]">{body}</p>
+      </div>
       <motion.div
-        className="text-white text-lg font-bold text-center "
-        variants={emptyStateChildVariants}
-      >
-        {title}
-      </motion.div>
-      <motion.div
-        className="text-slate-500 text-xs font-medium "
-        variants={emptyStateChildVariants}
-      >
-        {subtitle}
-      </motion.div>
-      <motion.div
-        className="text-slate-500/60 text-xs font-normal "
-        variants={emptyStateChildVariants}
-      >
-        {body}
-      </motion.div>
-
-      <motion.div
-        animate={{ opacity: 1 }}
-        className={cn(
-          "bg-custom-radial absolute bottom-0 h-full w-[274px] opacity-100",
-          isRight ? "left-0 transform-gpu rotate-180" : "right-0",
-        )}
-        exit={{ opacity: 0 }}
-        initial={{ opacity: 0 }}
-        transition={{ duration: 0.3 }}
-      />
-
-      <motion.div
-        animate={{
-          x: 0,
-          opacity: 0.3,
-          scale: 1,
-          transition: {
-            type: "spring",
-            stiffness: 200,
-            damping: 20,
-            delay: 0.2,
-          },
-        }}
-        className="absolute bottom-[-85px] z-10"
-        exit={{
-          x: isRight ? -50 : 50,
-          opacity: 0,
-          scale: 0.8,
-          transition: { duration: 0.2 },
-        }}
-        initial={{
-          x: isRight ? 50 : -50,
-          opacity: 0,
-          scale: 0.8,
-        }}
-        style={{
-          right: !isRight ? "-16px" : "auto",
-          left: isRight ? "-16px" : "auto",
-        }}
+        animate={{ x: 0, opacity: 0.3, scale: 1, transition: { type: "spring", stiffness: 200, damping: 20, delay: 0.2 } }}
+        className="absolute bottom-[-85px] z-0"
+        exit={{ x: isRight ? -50 : 50, opacity: 0, scale: 0.8, transition: { duration: 0.2 } }}
+        initial={{ x: isRight ? 50 : -50, opacity: 0, scale: 0.8 }}
+        style={{ right: !isRight ? "-16px" : "auto", left: isRight ? "-16px" : "auto" }}
       >
         <Image
           priority
@@ -253,43 +163,30 @@ const EmptyState = React.memo(function EmptyState({
           width={268}
         />
       </motion.div>
-
-      <motion.div
-        animate={{ scaleX: 1 }}
-        className={cn(
-          "w-full h-[3px] bg-bright-red absolute bottom-0 left-0",
-          !isRight ? "rotate-0 rounded-b-md" : "rotate-180 rounded-t-md",
-        )}
-        exit={{ scaleX: 0 }}
-        initial={{ scaleX: 0 }}
-        transition={{ duration: 0.3 }}
-      />
     </motion.div>
   );
 });
 
 const CartItemsGrid = React.memo(
-  ({ items, isRight, disabled }: { items: CartItem[]; isRight?: boolean; disabled?: boolean }) => {
-    return (
-      <div
-        className={cn(
-          "h-full w-full grid grid-cols-[repeat(auto-fill,minmax(6rem,1fr))] auto-rows-[8rem] items-center gap-1 justify-center p-2",
-          disabled && "opacity-50 cursor-not-allowed pointer-events-none",
-        )}
-      >
-        <AnimatePresence mode="popLayout">
-          {items.map((item) => (
-            <CartItemCardWrapper
-              key={`${item.id}-${item.rarity}-cart`}
-              disabled={disabled}
-              isRight={isRight}
-              item={item}
-            />
-          ))}
-        </AnimatePresence>
-      </div>
-    );
-  },
+  ({ items, isRight, disabled }: { items: CartItem[]; isRight?: boolean; disabled?: boolean }) => (
+    <div
+      className={cn(
+        "h-full w-full grid grid-cols-[repeat(auto-fill,minmax(6rem,1fr))] auto-rows-[8rem] items-center gap-1 justify-center p-2",
+        disabled && "opacity-50 cursor-not-allowed pointer-events-none",
+      )}
+    >
+      <AnimatePresence mode="popLayout">
+        {items.map((item) => (
+          <CartItemCardWrapper
+            key={`${item.id}-${item.rarity}-cart`}
+            disabled={disabled}
+            isRight={isRight}
+            item={item}
+          />
+        ))}
+      </AnimatePresence>
+    </div>
+  ),
 );
 CartItemsGrid.displayName = "CartItemsGrid";
 
@@ -302,49 +199,37 @@ const CartHeader = React.memo(
     totalValue: number;
     totalQuantity: number;
     isRight?: boolean;
-  }) => {
-    return (
+  }) => (
+    <div
+      className={cn(
+        "flex items-center gap-2",
+        isRight ? "flex-row-reverse" : "flex-row",
+      )}
+    >
+      {totalQuantity > 0 && (
+        <div className="h-5 w-5 flex items-center justify-center rounded-full bg-accent text-white text-[10px] font-bold">
+          {totalQuantity}
+        </div>
+      )}
       <div
         className={cn(
-          "flex items-center justify-center gap-2.5",
-          isRight ? "flex-row-reverse" : "flex-row",
+          "flex items-center gap-1",
+          isRight ? "flex-row" : "flex-row-reverse",
         )}
       >
-        {totalQuantity > 0 && (
-          <div className="h-5 w-5 flex items-center justify-center rounded-full bg-accent">
-            <p className="text-center text-white text-xs font-bold flex items-center gap-1">
-              {totalQuantity}
-            </p>
-          </div>
-        )}
-
+        <IoMdCart className={cn("text-white/40", isRight && "scale-x-[-1]")} size={15} />
         <div
           className={cn(
-            "gap-[5px] flex items-center justify-center",
-            isRight ? "flex-row" : "flex-row-reverse",
+            "text-white/80 text-xs font-semibold inline-flex items-center gap-1",
+            isRight ? "flex-row-reverse" : "flex-row",
           )}
         >
-          <IoMdCart className={cn(isRight ? "scale-x-[-1]" : "")} size={18} />
-          <div
-            className={cn(
-              "text-right text-white text-sm font-semibold inline-flex items-center justify-center gap-1",
-              isRight ? "flex-row-reverse" : "flex-row",
-            )}
-          >
-            <Image alt="coin" className="w-4 h-4" height={16} src="/images/coin.png" width={16} />
-            <motion.div
-              className={cn(
-                "text-white text-sm font-semibold",
-                isRight ? "text-right" : "text-left",
-              )}
-            >
-              <Counter isRight={isRight} value={totalValue} />
-            </motion.div>
-          </div>
+          <Image alt="coin" className="w-3.5 h-3.5" height={14} src="/images/coin.png" width={14} />
+          <Counter isRight={isRight} value={totalValue} />
         </div>
       </div>
-    );
-  },
+    </div>
+  ),
 );
 CartHeader.displayName = "CartHeader";
 
@@ -364,11 +249,8 @@ export default function OfferTradeCard({
   const { activeTrade } = useTradeStore();
   const { siteInventory, userInventory } = useInventoryStore();
 
-  // Check if there's an active trade
   const hasActiveTrade = !!activeTrade;
 
-  // Call the custom hook to handle send inventory sync
-  // Pass the necessary props (ensure these are available in scope)
   useSendInventorySync({ activeTab: sendTradeActiveTab, siteInventory, userInventory });
 
   const items = useCartItems(!!isRight);
@@ -384,7 +266,7 @@ export default function OfferTradeCard({
   );
 
   const handleClearCart = useCallback(() => {
-    if (hasActiveTrade) return; // Don't allow clearing cart during an active trade
+    if (hasActiveTrade) return;
     clearCart();
   }, [clearCart, hasActiveTrade]);
 
@@ -397,7 +279,7 @@ export default function OfferTradeCard({
 
   return (
     <div className="w-full overflow-hidden">
-      <div className="bg-black w-full pt-2 px-4 min-[912px]:px-0">
+      <div className="w-full pt-2 px-4 min-[912px]:px-0">
         <Accordion
           isCompact
           className="px-0"
@@ -408,10 +290,13 @@ export default function OfferTradeCard({
             key={`${title}-${isRight}`}
             aria-label={title}
             classNames={{
-              base: "bg-dark rounded-b-md rounded-t-md min-[912px]:rounded-bl-0 min-[912px]:rounded-b-none min-[912px]:rounded-t-md px-0 relative",
+              base: cn(
+                "rounded-lg min-[912px]:rounded-b-none px-0 relative overflow-hidden",
+                "border border-white/6 bg-[#0c0f18]",
+              ),
               title: "px-0",
               trigger: cn(
-                "px-2 py-0 h-[50px] !shadow-lg !shadow-black/70",
+                "px-3 py-0 h-10 border-b border-accent/10",
                 isRight ? "flex-row" : "flex-row-reverse",
               ),
               content: "p-0",
@@ -424,19 +309,30 @@ export default function OfferTradeCard({
                   isRight ? "flex-row-reverse" : "flex-row",
                 )}
               >
-                <div
-                  className={cn(
-                    "text-white text-sm font-semibold ",
-                    isRight ? "flex-row-reverse" : "flex-row",
-                  )}
-                >
+                <span className="text-white/80 text-sm font-semibold tracking-wide">
                   {title}
-                </div>
+                </span>
                 {headerContent}
               </div>
             }
           >
-            <ScrollShadow hideScrollBar className="h-[168px]" offset={10} size={20}>
+            {/* Subtle dot grid pattern — fades outward so mascots stay clear */}
+            <div
+              className="absolute inset-0 pointer-events-none z-0"
+              style={{
+                backgroundImage: "radial-gradient(circle at 1px 1px, rgba(255,255,255,0.04) 1px, transparent 0)",
+                backgroundSize: "20px 20px",
+                maskImage: "radial-gradient(ellipse 50% 60% at 50% 50%, black 0%, transparent 100%)",
+                WebkitMaskImage: "radial-gradient(ellipse 50% 60% at 50% 50%, black 0%, transparent 100%)",
+              }}
+            />
+            {/* Side accent glow */}
+            <div className={cn(
+              "absolute top-0 bottom-0 w-px z-0",
+              isRight ? "right-0" : "left-0",
+              "bg-linear-to-b from-transparent via-accent/20 to-transparent",
+            )} />
+            <ScrollShadow hideScrollBar className="h-[168px] relative z-1" offset={10} size={20}>
               <AnimatePresence mode="wait">
                 {isEmpty ? (
                   <EmptyState body={body} isRight={isRight} subtitle={subtitle} title={title} />
@@ -445,18 +341,33 @@ export default function OfferTradeCard({
                 )}
               </AnimatePresence>
             </ScrollShadow>
-            {items.length > 0 ? (
-              <Button
-                className={`absolute bottom-0 right-0 w-fit h-7 bg-btn-grad rounded-tl-md rounded-tr-none rounded-bl-none rounded-br-md justify-center items-center flex border-roblox border-1 shadow-lg hover:shadow-[#D31027] transition-all saturate-0 ${
-                  hasActiveTrade ? "opacity-50 cursor-not-allowed" : ""
-                }`}
-                isDisabled={hasActiveTrade}
-                onPress={handleClearCart}
-              >
-                <FaTrash className="text-sm" />
-                {t("PAGES.TRADE.COMMON.CLEAR_CART")}
-              </Button>
-            ) : null}
+            <AnimatePresence>
+              {items.length > 0 && (
+                <motion.div
+                  initial={{ opacity: 0, y: 4 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: 4 }}
+                  transition={{ duration: 0.15 }}
+                  className="absolute bottom-1.5 right-1.5 z-10"
+                >
+                  <Button
+                    isIconOnly
+                    size="sm"
+                    className={cn(
+                      "min-w-7 h-7 w-7 rounded-lg cursor-pointer",
+                      "bg-white/5 text-white/30 hover:text-accent hover:bg-accent/10 border border-white/6 hover:border-accent/20",
+                      "transition-colors",
+                      hasActiveTrade && "opacity-40 cursor-not-allowed",
+                    )}
+                    aria-label={t("PAGES.TRADE.COMMON.CLEAR_CART")}
+                    isDisabled={hasActiveTrade}
+                    onPress={handleClearCart}
+                  >
+                    <FaTrash size={10} />
+                  </Button>
+                </motion.div>
+              )}
+            </AnimatePresence>
           </AccordionItem>
         </Accordion>
       </div>

@@ -5,6 +5,7 @@ import OfferTradeCard from "@web/src/components/trade/cards/OfferTradeCard";
 import TradeGrid from "@web/src/components/trade/grids/TradeGrid";
 import { useDeviceType } from "@web/src/hooks/util/useDeviceType";
 import { useFilteredItems } from "@web/src/hooks/util/useFilteredItems";
+import { useFavoritesStore } from "@web/src/stores/favorites";
 import { useProductFiltersStore } from "@web/src/stores/productFilters";
 import { useProductsStore } from "@web/src/stores/products";
 import { motion } from "framer-motion";
@@ -30,6 +31,21 @@ export default function ReceiveTrade({
   // Use the centralized hook for filtering
   const filteredData = useFilteredItems(items ?? allReceiveItems, receiveFilters);
 
+  // Apply favorites and visibility filters
+  const receiveFavorites = useFavoritesStore((state) => state.favorites.receive);
+  const showFavoritesOnly = useFavoritesStore((state) => state.showFavoritesOnly.receive);
+  const hideOutOfStock = useProductFiltersStore((state) => state.hideOutOfStock);
+  const finalData = useMemo(() => {
+    let result = filteredData;
+    if (showFavoritesOnly) {
+      result = result.filter((item) => receiveFavorites.includes(item.id));
+    }
+    if (hideOutOfStock) {
+      result = result.filter((item) => item.availableQuantity > 0);
+    }
+    return result;
+  }, [showFavoritesOnly, filteredData, receiveFavorites, hideOutOfStock]);
+
   const offerCardProps = useMemo(
     () => ({
       body: t("PAGES.TRADE.RECEIVE_TRADE.BODY"),
@@ -53,14 +69,15 @@ export default function ReceiveTrade({
           <OfferTradeCard {...offerCardProps} />
         </div>
       )}
-      <div className="flex-1 pt-2">
+      <div className="flex-1 pt-0.5">
         {React.createElement(TradeGrid, {
           animateItems: true,
-          data: filteredData,
+          data: finalData,
           isRight: true,
           usedKey: `receive-trade-${deviceType}`,
           error: siteItemsError,
           onRetry: onRetrySiteItems,
+          hasVisibilityFilters: showFavoritesOnly || hideOutOfStock,
         })}
       </div>
     </motion.div>

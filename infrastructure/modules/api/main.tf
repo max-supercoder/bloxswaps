@@ -169,8 +169,8 @@ module "ecs_service" {
   name        = "bloxswaps-${var.environment}-api-service"
   cluster_arn = var.cluster_arn
 
-  cpu    = 512
-  memory = 1024
+  cpu    = 1024
+  memory = 2048
 
   subnet_ids         = var.private_subnets
   security_group_ids = [aws_security_group.api.id]
@@ -193,6 +193,7 @@ module "ecs_service" {
       actions = ["secretsmanager:GetSecretValue"]
       resources = [
         var.db_secret_arn,
+        var.proxy_secret_arn,
         aws_secretsmanager_secret.session_secret.arn
       ]
     },
@@ -206,8 +207,8 @@ module "ecs_service" {
   container_definitions = {
     "bloxswaps-${var.environment}-api-container" = {
       image     = var.container_image
-      cpu       = 512
-      memory    = 1024
+      cpu       = 1024
+      memory    = 2048
       essential = true
 
       portMappings = [
@@ -239,6 +240,10 @@ module "ecs_service" {
         {
           name      = "SESSION_SECRET"
           valueFrom = "${aws_secretsmanager_secret.session_secret.arn}:secret::"
+        },
+        {
+          name      = "PROXY_KEY"
+          valueFrom = "${var.proxy_secret_arn}:key::"
         }
       ]
 

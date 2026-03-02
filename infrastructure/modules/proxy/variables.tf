@@ -13,47 +13,36 @@ variable "cluster_arn" {
   type        = string
 }
 
-variable "api_sg_id" {
-  description = "API security group ID"
-  type        = string
-}
-
-variable "vpn_sg_id" {
-  description = "VPN security group ID"
-  type        = string
-}
-
 variable "private_subnets" {
-  description = "The private subnets to place the DB in"
+  description = "The private subnets to place the proxy in"
   type        = list(string)
 }
 
-variable "service_discovery_namespace_id" {
-  description = "Service discovery namespace ID"
+variable "public_subnets" {
+  description = "List of public subnets for the ALB"
+  type        = list(string)
+}
+
+variable "certificate_arn" {
+  description = "SSL certificate ARN for proxy ALB"
   type        = string
 }
 
 variable "container_image" {
-  description = "Built image URI for API container"
+  description = "Built image URI for proxy container"
   type        = string
   # Placeholder image for first run
   default = "public.ecr.aws/nginx/nginx:latest"
 }
 
-variable "proxy_port" {
-  description = "The port of the proxy"
+variable "port" {
+  description = "Port to run the service on"
   type        = number
   default     = 80
 }
 
-variable "proxy_host" {
-  description = "The hostname of the proxy"
-  type        = string
-  default     = "p.webshare.io"
-}
-
-variable "port" {
-  description = "Port to run the service on"
+variable "proxy_refresh_interval" {
+  description = "How often to refresh proxies in milliseconds"
   type        = number
-  default     = 3000
+  default     = 300000
 }

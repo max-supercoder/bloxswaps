@@ -3,27 +3,47 @@ import {
   addToast,
   Avatar,
   Button,
+  Checkbox,
   cn,
   Popover,
   PopoverContent,
   PopoverTrigger,
+  ScrollShadow,
 } from "@heroui/react";
-import { ArrowRightIcon, CopyIcon, LinkSimpleIcon, UserPlusIcon } from "@phosphor-icons/react";
+import {
+  CaretLeftIcon,
+  CaretRightIcon,
+  CheckCircleIcon,
+  CopyIcon,
+  ShieldWarningIcon,
+  UserPlusIcon,
+  WarningCircleIcon,
+  XCircleIcon,
+} from "@phosphor-icons/react";
 import ModalContainer from "@web/src/components/ui/modals/ModalContainer";
+import {
+  getCancellationCooldownRemainingFromHistory,
+  getNextCancellationCooldownFromHistory,
+} from "@web/src/hooks/trade/cancellationCooldown";
 import { useCancelTrade } from "@web/src/hooks/trade/useTrade";
 import { useIsMobile } from "@web/src/hooks/util/useDeviceType";
+import { trades } from "@web/src/lib/api/trades";
+import { abbreviatePrice } from "@web/src/lib/utils";
+import { usePreferencesStore } from "@web/src/stores/preferences";
 import { useProductsStore } from "@web/src/stores/products";
 import { useTradeStore } from "@web/src/stores/trade";
-import { getItemCardStylings } from "@web/src/utils/itemStyles";
+import Decimal from "decimal.js";
 import { useTranslations } from "next-intl";
 import Image from "next/image";
-import { memo, useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { IoChevronDown, IoChevronUp } from "react-icons/io5";
+import { memo, useCallback, useEffect, useMemo, useState } from "react";
 import CoinIcon from "../../ui/icons/CoinIcon";
+import { getRarityColor, getRarityGradient } from "../cards/utils/color";
+
 interface IStartTradeModal {
   isDrawerOpened: boolean;
   onOpenChange: () => void;
   onClose: () => void;
+  onCancelCooldownResolved?: (seconds: number) => void;
 }
 
 type TradeRoleLiteral = "USER" | "APP";
@@ -40,62 +60,596 @@ interface TradeItemWithMeta {
   sellPrice: number;
 }
 
-type ItemStyleKey = Parameters<typeof getItemCardStylings>[0];
+const CHROMA_BORDER =
+  "linear-gradient(90deg, #D90000, #E0DA32, #01D803, #00D0DA, #3E0FD6, #DC06E0)";
 
-const ChooseLobby = ({ onClose }: { onClose: () => void }) => {
+/* ─── Stepper ─── */
+
+function StepIndicator({
+  step,
+  index,
+  total,
+  isViewed,
+  isActive,
+  isCompleted,
+  isFailed,
+  onClick,
+}: {
+  step: { executionOrder: number; bot: { name: string; image: string | null } };
+  index: number;
+  total: number;
+  isViewed: boolean;
+  isActive: boolean;
+  isCompleted: boolean;
+  isFailed: boolean;
+  onClick: () => void;
+}) {
+  return (
+    <div className="flex items-center shrink-0">
+      <button
+        className={cn(
+          "flex items-center gap-2 px-2.5 py-1.5 rounded-lg transition-colors cursor-pointer shrink-0",
+          isViewed ? "bg-white/6" : "hover:bg-white/4",
+        )}
+        type="button"
+        onClick={onClick}
+      >
+        {/* Step circle */}
+        <div
+          className={cn(
+            "w-6 h-6 rounded-full flex items-center justify-center text-[10px] font-bold shrink-0 transition-colors",
+            isCompleted
+              ? "bg-emerald-500/20 text-emerald-400"
+              : isFailed
+                ? "bg-[#EA384D]/20 text-[#EA384D]"
+                : isActive
+                  ? "bg-[#EA384D]/20 text-[#EA384D]"
+                  : "bg-white/6 text-white/30",
+          )}
+        >
+          {isCompleted ? (
+            <CheckCircleIcon size={14} weight="fill" />
+          ) : isFailed ? (
+            <XCircleIcon size={14} weight="fill" />
+          ) : (
+            step.executionOrder
+          )}
+        </div>
+        {/* Bot name */}
+        <span
+          className={cn(
+            "text-[11px] font-medium truncate max-w-[70px]",
+            isViewed
+              ? "text-white/80"
+              : isCompleted
+                ? "text-emerald-400/70"
+                : isFailed
+                  ? "text-[#EA384D]/70"
+                  : "text-white/30",
+          )}
+        >
+          {step.bot.name}
+        </span>
+      </button>
+      {/* Connecting line */}
+      {index < total - 1 && (
+        <div
+          className={cn("w-4 h-px mx-1 shrink-0", isCompleted ? "bg-emerald-500/20" : "bg-white/6")}
+        />
+      )}
+    </div>
+  );
+}
+
+/* ─── Step Content ─── */
+
+function StepContent({
+  step,
+  noItemsText,
+}: {
+  step: {
+    bot: { name: string; image: string | null; id: string };
+    giveItems: TradeItemWithMeta[];
+    receiveItems: TradeItemWithMeta[];
+    giveValue: number;
+    receiveValue: number;
+    status: BotTradeStatus;
+    executionOrder: number;
+  };
+  noItemsText: string;
+}) {
+  const totalGive = step.giveItems.reduce((a, i) => a + i.quantity, 0);
+  const totalReceive = step.receiveItems.reduce((a, i) => a + i.quantity, 0);
+
+  return (
+    <div className="space-y-3">
+      {/* Bot info */}
+      <div className="flex items-center gap-3">
+        <Avatar alt={step.bot.name} className="h-10 w-10 shrink-0" src={step.bot.image || ""} />
+        <div className="min-w-0">
+          <p className="text-white/90 text-sm font-semibold truncate">{step.bot.name}</p>
+          <p className="text-white/30 text-[11px]">Step {step.executionOrder}</p>
+        </div>
+      </div>
+
+      {/* Give items */}
+      <ItemSection
+        items={step.giveItems}
+        label="YOU PROVIDE"
+        count={totalGive}
+        totalValue={step.giveValue}
+        type="give"
+        emptyLabel={noItemsText}
+      />
+
+      {/* Receive items */}
+      <ItemSection
+        items={step.receiveItems}
+        label="YOU RECEIVE"
+        count={totalReceive}
+        totalValue={step.receiveValue}
+        type="receive"
+        emptyLabel={noItemsText}
+      />
+    </div>
+  );
+}
+
+/* ─── Item Section ─── */
+
+function ItemSection({
+  items,
+  label,
+  count,
+  totalValue,
+  type,
+  emptyLabel,
+}: {
+  items: TradeItemWithMeta[];
+  label: string;
+  count: number;
+  totalValue: number;
+  type: "give" | "receive";
+  emptyLabel: string;
+}) {
+  const accentClass = type === "give" ? "text-emerald-500" : "text-[#EA384D]";
+
+  return (
+    <div className="rounded-lg border border-white/6 overflow-hidden">
+      {/* Section header */}
+      <div className="flex items-center justify-between px-3 py-2 border-b border-white/6 bg-white/2">
+        <div className="flex items-center gap-2">
+          <span className={cn("text-[10px] font-semibold uppercase tracking-wider", accentClass)}>
+            {label}
+          </span>
+          <span className="text-[10px] text-white/25 bg-white/4 px-1.5 py-0.5 rounded">
+            {count} {count === 1 ? "item" : "items"}
+          </span>
+        </div>
+        <div className="flex items-center gap-1 text-[11px] text-white/40">
+          <CoinIcon />
+          <span>{formatNumber(totalValue)}</span>
+        </div>
+      </div>
+
+      {/* Item grid — mirrors the main trade page GridItemCard style */}
+      {items.length > 0 ? (
+        <div className="grid grid-cols-4 auto-rows-[6.5rem] gap-px bg-white/4">
+          {items.map((item, idx) => (
+            <MiniItemCard key={`${item.id}-${idx}`} item={item} type={type} />
+          ))}
+          {/* Dotted filler cells to complete the last row */}
+          {items.length % 4 !== 0 &&
+            Array.from({ length: 4 - (items.length % 4) }).map((_, i) => (
+              <div
+                key={`filler-${type}-${items.length}-${i}`}
+                className="h-full w-full bg-[#0c0f18] border border-dashed border-white/6 flex items-center justify-center"
+              >
+                <svg
+                  className="w-4 h-4 text-white/8"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="1.5"
+                  aria-hidden="true"
+                >
+                  <path d="M12 5v14M5 12h14" strokeLinecap="round" />
+                </svg>
+              </div>
+            ))}
+        </div>
+      ) : (
+        <p className="py-4 text-center text-xs text-white/25 italic">{emptyLabel}</p>
+      )}
+    </div>
+  );
+}
+
+/* ─── Mini Item Card (same visual language as GridItemCard) ─── */
+
+function MiniItemCard({ item, type }: { item: TradeItemWithMeta; type: "give" | "receive" }) {
+  const rarityColor = item.chroma ? "#FE02D3" : getRarityColor(item.rarity ?? "COMMON");
+  const rarityGradient = getRarityGradient(item.rarity ?? "COMMON");
+  const value = type === "give" ? item.buyPrice * item.quantity : item.sellPrice * item.quantity;
+  const priceDisplay = useMemo(() => {
+    const d = new Decimal(value);
+    if (d.gte(1000)) return abbreviatePrice(value.toString());
+    if (d.gte(1)) return d.toFixed(1);
+    return d.toFixed(0);
+  }, [value]);
+
+  return (
+    <div
+      className="relative h-full w-full overflow-hidden"
+      style={{
+        background: rarityGradient,
+        borderBottom: item.chroma ? "none" : `2px solid ${rarityColor}`,
+      }}
+    >
+      {item.chroma && (
+        <div
+          className="absolute bottom-0 left-0 right-0 h-0.5"
+          style={{ background: CHROMA_BORDER }}
+        />
+      )}
+
+      {item.quantity > 1 && (
+        <span className="absolute top-0.5 right-0.5 z-10 text-[9px] font-semibold text-white/80 bg-black/50 px-0.5 rounded">
+          x{item.quantity}
+        </span>
+      )}
+
+      <div className="flex flex-col h-full w-full p-1">
+        <div className="flex items-center justify-center flex-1">
+          <div className="relative w-11 h-11">
+            {item.image ? (
+              <Image
+                alt={item.displayName}
+                className="object-contain"
+                height={88}
+                src={item.image}
+                unoptimized
+                width={88}
+              />
+            ) : (
+              <div className="flex h-full w-full items-center justify-center text-xs font-semibold text-white/15">
+                {item.displayName.charAt(0).toUpperCase()}
+              </div>
+            )}
+          </div>
+        </div>
+
+        <div className="mt-auto">
+          <p className="text-[8px] font-medium text-white/80 line-clamp-1 leading-tight">
+            {item.displayName}
+          </p>
+          <div className="flex items-center mt-px">
+            <CoinIcon className="w-2.5 h-2.5" />
+            <span className="text-[9px] font-medium text-white/40 ml-0.5">{priceDisplay}</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/* ─── Cancel Trade Popover ─── */
+
+const CancelTradePopOver = function CancelTradePopOver({
+  onCancelTrade,
+  isCancelTradeLoading,
+  predictedCooldownSeconds,
+  isPredictingCooldown,
+}: {
+  onCancelTrade: () => void;
+  isCancelTradeLoading: boolean;
+  predictedCooldownSeconds: number | null;
+  isPredictingCooldown: boolean;
+}) {
   const t = useTranslations();
-  const { activeTrade, currentStep } = useTradeStore();
+  const [isOpen, setIsOpen] = useState(false);
+  const cooldownText = isPredictingCooldown
+    ? "..."
+    : predictedCooldownSeconds != null
+      ? `${predictedCooldownSeconds}s`
+      : "?";
+
+  return (
+    <Popover showArrow backdrop="blur" isOpen={isOpen} onOpenChange={setIsOpen}>
+      <PopoverTrigger>
+        <Button
+          className="h-9 px-4 bg-white/4 border border-white/8 text-white/60 text-xs font-semibold rounded-lg hover:bg-white/6 transition-colors"
+          isLoading={isCancelTradeLoading}
+          variant="flat"
+        >
+          {t("COMMON.CANCEL_TRADE")}
+        </Button>
+      </PopoverTrigger>
+      <PopoverContent className="bg-[#0c0f18] border border-white/8 px-4 py-3 flex flex-col gap-2.5 rounded-xl">
+        <p className="text-white/90 text-sm font-semibold">
+          {t("PAGES.TRADE.CANCEL.CONFIRM_CANCELLATION.TITLE")}
+        </p>
+        <p className="text-white/40 text-xs">
+          {t("PAGES.TRADE.CANCEL.CONFIRM_CANCELLATION.DESCRIPTION")}
+        </p>
+        <div className="rounded-lg border border-amber-500/15 bg-amber-500/5 p-2.5">
+          <div className="flex items-center gap-1.5">
+            <WarningCircleIcon className="text-amber-500/70 shrink-0" size={14} weight="fill" />
+            <p className="text-white/70 text-[11px] leading-snug">
+              After cancelling, you must wait{" "}
+              <span className="text-amber-400 font-bold">{cooldownText}</span> before starting a new
+              trade.
+            </p>
+          </div>
+        </div>
+        <div className="flex justify-end gap-2 mt-0.5">
+          <Button
+            className="h-8 px-3 text-xs bg-white/4 border border-white/8 text-white/50 rounded-lg"
+            variant="flat"
+            onPress={() => setIsOpen(false)}
+          >
+            {t("COMMON.CANCEL")}
+          </Button>
+          <Button
+            className="h-8 px-3 text-xs bg-[#EA384D] text-white font-semibold rounded-lg"
+            isLoading={isCancelTradeLoading}
+            variant="solid"
+            onPress={() => {
+              onCancelTrade();
+              setIsOpen(false);
+            }}
+          >
+            {t("COMMON.CONFIRM")}
+          </Button>
+        </div>
+      </PopoverContent>
+    </Popover>
+  );
+};
+
+/* ─── Add Bot Warning Popover ─── */
+
+const AddBotWarningPopover = function AddBotWarningPopover({
+  onConfirm,
+  isDisabled,
+  botName,
+}: {
+  onConfirm: () => void;
+  isDisabled: boolean;
+  botName?: string;
+}) {
+  const t = useTranslations();
+  const [isOpen, setIsOpen] = useState(false);
+  const [dontShowAgain, setDontShowAgain] = useState(false);
+  const hideAddBotWarning = usePreferencesStore((s) => s.hideAddBotWarning);
+  const setHideAddBotWarning = usePreferencesStore((s) => s.setHideAddBotWarning);
+
+  const handleConfirm = useCallback(() => {
+    if (dontShowAgain) {
+      setHideAddBotWarning(true);
+    }
+    setIsOpen(false);
+    onConfirm();
+  }, [dontShowAgain, onConfirm, setHideAddBotWarning]);
+
+  const buttonClassName = cn(
+    "h-9 px-4 text-xs font-semibold rounded-lg transition-colors",
+    !isDisabled
+      ? "bg-btn-grad text-white shadow-sm"
+      : "bg-white/2 border border-white/6 text-white/20 cursor-not-allowed",
+  );
+
+  const buttonContent = (
+    <span className="flex items-center gap-1.5">
+      <UserPlusIcon size={14} />
+      <span>Add Bot</span>
+    </span>
+  );
+
+  if (hideAddBotWarning) {
+    return (
+      <Button
+        aria-label="Add Bot"
+        className={buttonClassName}
+        disabled={isDisabled}
+        onPress={onConfirm}
+      >
+        {buttonContent}
+      </Button>
+    );
+  }
+
+  return (
+    <Popover showArrow backdrop="blur" isOpen={isOpen} onOpenChange={setIsOpen} placement="top">
+      <PopoverTrigger>
+        <Button
+          aria-label="Add Bot"
+          className={buttonClassName}
+          disabled={isDisabled}
+        >
+          {buttonContent}
+        </Button>
+      </PopoverTrigger>
+      <PopoverContent className="bg-[#0c0f18] border border-white/8 px-4 py-3 flex flex-col gap-2.5 rounded-xl max-w-[300px]">
+        {/* Header */}
+        <div className="flex items-center gap-2">
+          <div className="w-7 h-7 rounded-full bg-amber-500/10 flex items-center justify-center shrink-0">
+            <ShieldWarningIcon className="text-amber-500" size={16} weight="fill" />
+          </div>
+          <p className="text-white/90 text-sm font-semibold">
+            {t("PAGES.TRADE.ADD_BOT_WARNING.TITLE")}
+          </p>
+        </div>
+
+        {/* Warning body */}
+        <p className="text-white/40 text-xs leading-relaxed">
+          {t("PAGES.TRADE.ADD_BOT_WARNING.DESCRIPTION")}
+        </p>
+
+        {/* Bot name callout */}
+        {botName && (
+          <div className="rounded-lg border border-amber-500/15 bg-amber-500/5 p-2.5">
+            <div className="flex items-center gap-1.5">
+              <WarningCircleIcon className="text-amber-500/70 shrink-0" size={14} weight="fill" />
+              <p className="text-white/70 text-[11px] leading-snug">
+                {t("PAGES.TRADE.ADD_BOT_WARNING.VERIFY_BOT")}{" "}
+                <span className="text-amber-400 font-bold">{botName}</span>
+              </p>
+            </div>
+          </div>
+        )}
+
+        {/* Never show again */}
+        <Checkbox
+          size="sm"
+          isSelected={dontShowAgain}
+          onValueChange={setDontShowAgain}
+          classNames={{
+            base: "m-0 py-0.5",
+            wrapper:
+              "bg-transparent ring-white/15 ring-1 group-data-[selected=true]:ring-transparent rounded h-3.5 w-3.5 group-data-[selected=true]:bg-linear-to-r group-data-[selected=true]:from-[#D31027] group-data-[selected=true]:to-[#EA384D] after:rounded after:absolute after:w-full after:h-full after:bg-transparent",
+            label: "text-[11px] text-white/30 group-data-[selected=true]:text-white/60 transition-colors",
+            icon: "w-2 h-2 text-white",
+          }}
+        >
+          {t("PAGES.TRADE.ADD_BOT_WARNING.NEVER_SHOW_AGAIN")}
+        </Checkbox>
+
+        {/* Actions */}
+        <div className="flex justify-end gap-2 mt-0.5">
+          <Button
+            className="h-8 px-3 text-xs bg-white/4 border border-white/8 text-white/50 rounded-lg"
+            variant="flat"
+            onPress={() => setIsOpen(false)}
+          >
+            {t("COMMON.CANCEL")}
+          </Button>
+          <Button
+            className="h-8 px-3 text-xs bg-btn-grad text-white font-semibold rounded-lg"
+            variant="solid"
+            onPress={handleConfirm}
+          >
+            {t("COMMON.CONFIRM")}
+          </Button>
+        </div>
+      </PopoverContent>
+    </Popover>
+  );
+};
+
+/* ─── Helpers ─── */
+
+function formatNumber(value: number) {
+  if (!Number.isFinite(value)) return "0";
+  return new Intl.NumberFormat("en-US", { maximumFractionDigits: 2 }).format(value);
+}
+
+/* ─── Main Modal ─── */
+
+const JoinTradeLobbyModal = function JoinTradeLobbyModal({
+  isDrawerOpened,
+  onOpenChange,
+  onClose,
+  onCancelCooldownResolved,
+}: IStartTradeModal) {
+  const t = useTranslations();
+  const activeTrade = useTradeStore((state) => state.activeTrade);
+  const currentStep = useTradeStore((state) => state.currentStep);
+  const clearActiveTrade = useTradeStore((state) => state.clearActiveTrade);
+  const isTradeActive = Boolean(activeTrade);
+  const isModalOpen = isTradeActive || isDrawerOpened;
   const isMobile = useIsMobile();
   const { allItems } = useProductsStore();
+  const [predictedCooldownSeconds, setPredictedCooldownSeconds] = useState<number | null>(null);
+  const [isPredictingCooldown, setIsPredictingCooldown] = useState(false);
+
+  const handleClose = useCallback(() => {
+    if (!isTradeActive) {
+      onClose();
+    }
+  }, [isTradeActive, onClose]);
+
+  const handleOpenChange = useCallback(() => {
+    if (!isTradeActive) {
+      onOpenChange();
+    }
+  }, [isTradeActive, onOpenChange]);
+
+  useEffect(() => {
+    if (!isTradeActive && isDrawerOpened) {
+      onClose();
+    }
+  }, [isTradeActive, isDrawerOpened, onClose]);
+
+  // Pre-calculate cooldown when modal opens so it's ready instantly
+  useEffect(() => {
+    if (!isModalOpen) return;
+    let ignore = false;
+
+    setIsPredictingCooldown(true);
+    trades
+      .getPastTrades()
+      .then((tradeHistory) => {
+        if (ignore) return;
+        setPredictedCooldownSeconds(getNextCancellationCooldownFromHistory(tradeHistory));
+      })
+      .catch((error) => {
+        if (ignore) return;
+        console.error("Failed to calculate next cancellation cooldown", error);
+        setPredictedCooldownSeconds(null);
+      })
+      .finally(() => {
+        if (!ignore) setIsPredictingCooldown(false);
+      });
+
+    return () => {
+      ignore = true;
+    };
+  }, [isModalOpen]);
+
+  const { mutate: cancelTrade, isPending: isCancelTradeLoading } = useCancelTrade(
+    async () => {
+      handleClose();
+      clearActiveTrade();
+
+      if (!onCancelCooldownResolved) return;
+
+      try {
+        const tradeHistory = await trades.getPastTrades();
+        const cooldownRemaining = getCancellationCooldownRemainingFromHistory(tradeHistory);
+        if (cooldownRemaining > 0) {
+          onCancelCooldownResolved(cooldownRemaining);
+        }
+      } catch (error) {
+        console.error("Failed to fetch cooldown from trade history", error);
+      }
+    },
+    (error) => {
+      console.log("cancel trade error", error);
+      addToast({
+        title: t("PAGES.TRADE.CANCEL.ERROR.TITLE"),
+        description: t("PAGES.TRADE.CANCEL.ERROR.GENERIC.DESCRIPTION"),
+        color: "danger",
+      });
+    },
+  );
+
+  const handleCancelTrade = useCallback(() => {
+    cancelTrade();
+  }, [cancelTrade]);
+
+  /* ─── Data processing ─── */
+
+  const noItemsText = t("PAGES.TRADE.VIEW_TRADE.NO_ITEMS_SELECTED");
 
   const steps = useMemo(
     () => [...(activeTrade?.botTrades ?? [])].sort((a, b) => a.executionOrder - b.executionOrder),
     [activeTrade],
   );
 
-  const current = currentStep?.executionOrder;
-  const initialExpandedOrder = typeof current === "number" ? current : null;
-
-  const [expandedOrder, setExpandedOrder] = useState<number | null>(() => initialExpandedOrder);
-  const hasInitialised = useRef(false);
-
-  useEffect(() => {
-    hasInitialised.current = false;
-    setExpandedOrder(initialExpandedOrder);
-  }, [initialExpandedOrder]);
-
-  useEffect(() => {
-    if (typeof current === "number") {
-      setExpandedOrder(current);
-      hasInitialised.current = true;
-      return;
-    }
-
-    if (current == null) {
-      setExpandedOrder(null);
-    }
-  }, [current]);
-
-  useEffect(() => {
-    if (!hasInitialised.current && expandedOrder == null && steps.length > 0) {
-      const nextVisibleStep =
-        steps.find((step) => step.status === BotTradeStatus.IN_PROGRESS) ??
-        steps.find((step) => step.status !== BotTradeStatus.COMPLETED) ??
-        steps[0];
-
-      setExpandedOrder(nextVisibleStep?.executionOrder ?? null);
-      hasInitialised.current = true;
-    }
-  }, [expandedOrder, steps]);
-
-  const getJoinUrl = useCallback(
-    (linkCode?: string | null) => {
-      if (!linkCode) return null;
-      return isMobile
-        ? `roblox://experiences/start?placeId=142823291&linkCode=${linkCode}`
-        : `https://www.roblox.com/games/142823291/Murder-Mystery-2?privateServerLinkCode=${linkCode}#!/game-instances`;
-    },
-    [isMobile],
+  const getItemDetails = useCallback(
+    (itemDetailsId: string) => allItems.find((i) => i.id === itemDetailsId),
+    [allItems],
   );
 
   const getProfileUrl = useCallback(
@@ -106,21 +660,9 @@ const ChooseLobby = ({ onClose }: { onClose: () => void }) => {
     [isMobile],
   );
 
-  const getItemDetails = useCallback(
-    (itemDetailsId: string) => {
-      return allItems.find((i) => i.id === itemDetailsId);
-    },
-    [allItems],
-  );
-
-  const fallbackName = t("PAGES.TRADE.VIEW_TRADE.UNNAMED_ITEM");
-  const noItemsText = t("PAGES.TRADE.VIEW_TRADE.NO_ITEMS_SELECTED");
-  const qtyLabel = t("PAGES.TRADE.VIEW_TRADE.QTY");
-
   const decoratedSteps = useMemo(
     () =>
       steps.map((step) => {
-        const joinUrl = getJoinUrl(step.bot.linkCode ?? undefined);
         const addUrl = getProfileUrl(step.bot.id);
 
         const itemsWithDetails: TradeItemWithMeta[] = step.items.map((item) => {
@@ -132,7 +674,7 @@ const ChooseLobby = ({ onClose }: { onClose: () => void }) => {
             id: item.id,
             quantity,
             tradeRole: (item.tradeRole as TradeRoleLiteral) ?? "USER",
-            displayName: details?.displayName || fallbackName,
+            displayName: details?.displayName || "Unknown Item",
             image: details?.image ?? null,
             rarity: details?.rarity ?? null,
             chroma: details?.chroma ?? null,
@@ -156,7 +698,6 @@ const ChooseLobby = ({ onClose }: { onClose: () => void }) => {
 
         return {
           ...step,
-          joinUrl,
           addUrl,
           giveItems,
           receiveItems,
@@ -164,472 +705,27 @@ const ChooseLobby = ({ onClose }: { onClose: () => void }) => {
           receiveValue,
         };
       }),
-    [fallbackName, getItemDetails, getJoinUrl, getProfileUrl, steps],
+    [getItemDetails, getProfileUrl, steps],
   );
 
-  return (
-    <div className="flex w-full flex-col items-stretch gap-4 h-full">
-      {decoratedSteps.map((step) => {
-        const isExpanded = expandedOrder === step.executionOrder;
-        const isActive = step.executionOrder === current;
-        const isCompleted = step.status === BotTradeStatus.COMPLETED;
-        const isFailed =
-          step.status === BotTradeStatus.TIMED_OUT || step.status === BotTradeStatus.CANCELLED;
-        const disabled = !isActive;
-        const isJoinDisabled = disabled || !step.joinUrl;
-        const isAddDisabled = disabled || !step.addUrl;
-        const totalGiveCount = step.giveItems.reduce((acc, item) => acc + item.quantity, 0);
-        const totalReceiveCount = step.receiveItems.reduce((acc, item) => acc + item.quantity, 0);
+  /* ─── Pagination state ─── */
 
-        return (
-          <div
-            key={`${step.executionOrder}-${step.bot.id}`}
-            className={cn(
-              "w-full rounded-xl border bg-[#161A26]/80 backdrop-blur-sm transition-colors",
-              isActive
-                ? "border-[#EA384D]/40 shadow-lg shadow-[#EA384D]/10"
-                : isCompleted
-                  ? "border-emerald-500/40"
-                  : isFailed
-                    ? "border-[#EA384D]/40"
-                    : "border-[#323951]/40",
-            )}
-          >
-            <button
-              aria-expanded={isExpanded}
-              className="flex w-full items-center gap-3 border-b border-[#323951]/40 px-4 py-3 text-left transition-colors hover:bg-[#1A1D26]/70"
-              type="button"
-              onClick={() =>
-                setExpandedOrder((prev) =>
-                  prev === step.executionOrder ? null : step.executionOrder,
-                )
-              }
-            >
-              <Avatar
-                alt={step.bot.name}
-                className="h-9 w-9 shrink-0 object-cover"
-                src={step.bot.image || ""}
-              />
-              <div className="flex min-w-0 flex-col">
-                <span className="truncate text-sm font-semibold text-white">{step.bot.name}</span>
-                <span className="text-xs text-white/60">Step {step.executionOrder}</span>
-              </div>
-              <div className="ml-auto flex items-center gap-2">
-                <span
-                  className={cn(
-                    "text-[11px] font-medium uppercase tracking-wide",
-                    isActive
-                      ? "text-[#EA384D]"
-                      : isCompleted
-                        ? "text-emerald-400"
-                        : isFailed
-                          ? "text-[#EA384D]"
-                          : "text-white/50",
-                  )}
-                >
-                  {isActive ? "ACTIVE" : formatTradeStatus(step.status)}
-                </span>
-                {isExpanded ? (
-                  <IoChevronUp className="text-white/70" size={18} />
-                ) : (
-                  <IoChevronDown className="text-white/70" size={18} />
-                )}
-              </div>
-            </button>
+  const activeExecutionOrder = currentStep?.executionOrder ?? null;
 
-            <div
-              className={cn("space-y-3 bg-[#0C0E15]/60 px-4 py-3", isExpanded ? "hidden" : "block")}
-            >
-              <TradeSummaryRow
-                accentClass="text-emerald-500"
-                badge={t("COMMON.ITEM", { count: totalGiveCount })}
-                emptyLabel={noItemsText}
-                items={step.giveItems}
-                label={t("PAGES.TRADE.COMMON.YOU_PROVIDE").toUpperCase()}
-                totalValue={step.giveValue}
-              />
-              <TradeSummaryRow
-                accentClass="text-[#EA384D]"
-                badge={t("COMMON.ITEM", { count: totalReceiveCount })}
-                emptyLabel={noItemsText}
-                items={step.receiveItems}
-                label={t("PAGES.TRADE.COMMON.YOU_RECEIVE").toUpperCase()}
-                totalValue={step.receiveValue}
-              />
-            </div>
+  const [viewedIndex, setViewedIndex] = useState(0);
 
-            {isExpanded && (
-              <div className="space-y-4 px-4 pb-4">
-                <TradeDetailSection
-                  emptyLabel={noItemsText}
-                  items={step.giveItems}
-                  qtyLabel={qtyLabel}
-                  title={t("PAGES.TRADE.COMMON.YOU_PROVIDE").toUpperCase()}
-                  type="give"
-                  unnamedLabel={fallbackName}
-                />
-                <TradeDetailSection
-                  emptyLabel={noItemsText}
-                  items={step.receiveItems}
-                  qtyLabel={qtyLabel}
-                  title={t("PAGES.TRADE.COMMON.YOU_RECEIVE").toUpperCase()}
-                  type="receive"
-                  unnamedLabel={fallbackName}
-                />
-              </div>
-            )}
-
-            {!isJoinDisabled && (
-              <div className="flex flex-wrap items-center justify-end gap-3 border-t border-[#323951]/40 px-4 py-3">
-                <Button
-                  aria-label="Join Private Lobby"
-                  className={cn(
-                    "bg-btn-grad",
-                    "flex h-10 w-fit items-center justify-center gap-2 rounded-md px-[18px] font-semibold shadow",
-                  )}
-                  disabled={isJoinDisabled}
-                  onPress={() => {
-                    if (step.joinUrl) window.open(step.joinUrl, "_blank");
-                    onClose();
-                  }}
-                >
-                  <span className={cn("text-white", "flex items-center gap-2 text-[13px]")}>
-                    <LinkSimpleIcon className="text-current" size={16} />
-                    <span>Join Lobby</span>
-                  </span>
-                </Button>
-                <Button
-                  aria-label="Add Bot"
-                  className={cn(
-                    !isAddDisabled
-                      ? "border border-white"
-                      : "border border-zinc-500 cursor-not-allowed",
-                    "flex h-10 w-fit items-center justify-center gap-2 rounded-md px-[18px] font-semibold shadow",
-                  )}
-                  disabled={isAddDisabled}
-                  variant="bordered"
-                  onPress={() => {
-                    if (step.addUrl) window.open(step.addUrl, "_blank");
-                    onClose();
-                  }}
-                >
-                  <span
-                    className={cn(
-                      !isAddDisabled ? "text-white" : "text-white/70",
-                      "flex items-center gap-2 text-[13px]",
-                    )}
-                  >
-                    <UserPlusIcon className="text-current" size={16} />
-                    <span>Add Bot</span>
-                  </span>
-                </Button>
-              </div>
-            )}
-          </div>
-        );
-      })}
-    </div>
-  );
-};
-
-interface TradeSummaryRowProps {
-  label: string;
-  items: TradeItemWithMeta[];
-  badge: string;
-  accentClass: string;
-  totalValue: number;
-  emptyLabel: string;
-}
-
-function TradeSummaryRow({
-  label,
-  items,
-  badge,
-  accentClass,
-  totalValue,
-  emptyLabel,
-}: TradeSummaryRowProps) {
-  const hasItems = items.length > 0;
-  const previewLimit = 5;
-
-  return (
-    <div className="flex flex-col gap-2">
-      <div className="flex items-center text-xs uppercase">
-        <span className={cn("font-semibold", accentClass)}>{label}</span>
-        <span className="ml-2 rounded-full bg-[#0C0E15]/70 px-1.5 py-0.5 text-[10px] text-white/60">
-          {badge}
-        </span>
-        <div className="ml-auto flex items-center gap-1 text-[11px] text-white/60">
-          <CoinIcon />
-          <span>{formatNumber(totalValue)}</span>
-        </div>
-      </div>
-
-      <div className="flex gap-2 overflow-x-auto scrollbar-hide">
-        {hasItems ? (
-          <>
-            {items.slice(0, previewLimit).map((item, idx) => (
-              <LobbyItemPreview key={`${item.id}-${idx}`} item={item} />
-            ))}
-            {items.length > previewLimit && (
-              <div className="flex min-w-[42px] items-center justify-center rounded-md bg-[#0C0E15]/80 text-xs font-medium text-white/60">
-                +{items.length - previewLimit}
-              </div>
-            )}
-          </>
-        ) : (
-          <div className="w-full py-1.5 text-xs italic text-white/50">{emptyLabel}</div>
-        )}
-      </div>
-    </div>
-  );
-}
-
-interface TradeDetailSectionProps {
-  title: string;
-  items: TradeItemWithMeta[];
-  type: "give" | "receive";
-  emptyLabel: string;
-  qtyLabel: string;
-  unnamedLabel: string;
-}
-
-function TradeDetailSection({
-  title,
-  items,
-  type,
-  emptyLabel,
-  qtyLabel,
-  unnamedLabel,
-}: TradeDetailSectionProps) {
-  const hasItems = items.length > 0;
-
-  return (
-    <div className="rounded-lg border border-[#323951]/40 bg-[#0C0E15]/80">
-      <div className="flex items-center justify-between border-b border-[#323951]/40 px-3 py-2">
-        <span
-          className={cn(
-            "text-xs font-semibold uppercase tracking-wider",
-            type === "give" ? "text-emerald-500" : "text-[#EA384D]",
-          )}
-        >
-          {title}
-        </span>
-      </div>
-      <div className="space-y-2 p-2">
-        {hasItems ? (
-          items.map((item, idx) => (
-            <TradeDetailRow
-              key={`${item.id}-${idx}`}
-              item={item}
-              qtyLabel={qtyLabel}
-              type={type}
-              unnamedLabel={unnamedLabel}
-            />
-          ))
-        ) : (
-          <div className="py-3 text-center text-sm italic text-white/50">{emptyLabel}</div>
-        )}
-      </div>
-    </div>
-  );
-}
-
-interface TradeDetailRowProps {
-  item: TradeItemWithMeta;
-  type: "give" | "receive";
-  qtyLabel: string;
-  unnamedLabel: string;
-}
-
-function TradeDetailRow({ item, type, qtyLabel, unnamedLabel }: TradeDetailRowProps) {
-  const rarityKey = (item.chroma ? "CHROMA" : (item.rarity ?? "COMMON")) as ItemStyleKey;
-  const { typeColor } = getItemCardStylings(rarityKey);
-  const rarityLabel = item.chroma ? "CHROMA" : item.rarity;
-  const value = type === "give" ? item.buyPrice * item.quantity : item.sellPrice * item.quantity;
-
-  return (
-    <div className="flex items-center gap-3 rounded-lg border border-[#323951]/40 bg-[#1A1D26]/80 px-2 py-2">
-      <div className="relative h-10 w-10 overflow-hidden rounded-md bg-[#0C0E15]">
-        {item.image ? (
-          <Image
-            alt={item.displayName || unnamedLabel}
-            className="h-full w-full object-cover"
-            height={56}
-            src={item.image}
-            width={56}
-          />
-        ) : (
-          <div className="flex h-full w-full items-center justify-center bg-linear-to-br from-[#1A1D26] to-[#323951] text-sm font-semibold text-[#EA384D]">
-            {(item.displayName || unnamedLabel).charAt(0).toUpperCase()}
-          </div>
-        )}
-        {item.quantity > 1 && (
-          <span className="absolute right-0 top-0 rounded-bl bg-[#0C0E15]/80 px-1 text-[10px] text-white">
-            ×{item.quantity}
-          </span>
-        )}
-        <div className={`absolute bottom-0 left-0 h-1 w-full ${typeColor}`} />
-      </div>
-
-      <div className="min-w-0 flex-1">
-        <p className="truncate text-sm font-medium text-white">
-          {item.displayName || unnamedLabel}
-        </p>
-        <div className="flex items-center gap-2 text-[11px] text-white/50">
-          {rarityLabel && <span className={cn("font-semibold", typeColor)}>{rarityLabel}</span>}
-          {item.quantity > 1 && (
-            <span>
-              {qtyLabel}: {item.quantity}
-            </span>
-          )}
-        </div>
-      </div>
-
-      <div
-        className={cn(
-          "flex items-center gap-1 text-xs font-semibold",
-          type === "give" ? "text-emerald-500" : "text-[#EA384D]",
-        )}
-      >
-        <CoinIcon />
-        <span>{formatNumber(value)}</span>
-      </div>
-    </div>
-  );
-}
-
-function LobbyItemPreview({ item }: { item: TradeItemWithMeta }) {
-  const rarityKey = (item.chroma ? "CHROMA" : (item.rarity ?? "COMMON")) as ItemStyleKey;
-  const { typeColor } = getItemCardStylings(rarityKey);
-
-  return (
-    <div className="relative flex h-11 w-11 min-w-11 items-center justify-center overflow-hidden rounded-md bg-[#0C0E15]">
-      {item.image ? (
-        <Image
-          alt={item.displayName}
-          className="h-full w-full object-cover"
-          height={60}
-          src={item.image}
-          width={60}
-        />
-      ) : (
-        <div className="flex h-full w-full items-center justify-center bg-linear-to-br from-[#1A1D26] to-[#323951] text-xs font-semibold text-[#EA384D]">
-          {item.displayName.charAt(0).toUpperCase()}
-        </div>
-      )}
-      {item.quantity > 1 && (
-        <span className="absolute bottom-0 right-0 rounded-tl bg-[#0C0E15]/80 px-1 text-[10px] text-white">
-          {item.quantity}
-        </span>
-      )}
-      <div className={`absolute bottom-0 left-0 h-1 w-full ${typeColor}`} />
-    </div>
-  );
-}
-
-function formatTradeStatus(status?: string | null) {
-  if (!status) return "PENDING";
-  return status.replace(/_/g, " ").toUpperCase();
-}
-
-function formatNumber(value: number) {
-  if (!Number.isFinite(value)) return "0";
-  return new Intl.NumberFormat("en-US", { maximumFractionDigits: 2 }).format(value);
-}
-
-const CancelTradePopOver = function CancelTradePopOver({
-  onCancelTrade,
-  isCancelTradeLoading,
-}: {
-  onCancelTrade: () => void;
-  isCancelTradeLoading: boolean;
-}) {
-  const t = useTranslations();
-  const [isOpen, setIsOpen] = useState(false);
-
-  return (
-    <Popover showArrow backdrop="blur" isOpen={isOpen} onOpenChange={setIsOpen}>
-      <PopoverTrigger>
-        <Button
-          className="bg-btn-grad border-roblox border-1 text-white font-semibold"
-          isLoading={isCancelTradeLoading}
-        >
-          {t("COMMON.CANCEL_TRADE")}
-        </Button>
-      </PopoverTrigger>
-      <PopoverContent className="px-4 py-2 flex flex-col gap-2">
-        <p className="text-white font-semibold">
-          {t("PAGES.TRADE.CANCEL.CONFIRM_CANCELLATION.TITLE")}
-        </p>
-        <p className="text-white/70 text-sm font-normal">
-          {t("PAGES.TRADE.CANCEL.CONFIRM_CANCELLATION.DESCRIPTION")}
-        </p>
-        <div className="flex justify-end gap-2">
-          <Button
-            className="h-fit w-fit px-4 py-2 bg-btn-grad hover:to-black"
-            isLoading={isCancelTradeLoading}
-            variant="solid"
-            onPress={() => {
-              onCancelTrade();
-              setIsOpen(false);
-            }}
-          >
-            {t("COMMON.CONFIRM")}
-          </Button>
-        </div>
-      </PopoverContent>
-    </Popover>
-  );
-};
-
-const JoinTradeLobbyModal = function JoinTradeLobbyModal({
-  isDrawerOpened,
-  onOpenChange,
-  onClose,
-}: IStartTradeModal) {
-  const t = useTranslations();
-  const activeTrade = useTradeStore((state) => state.activeTrade);
-  const clearActiveTrade = useTradeStore((state) => state.clearActiveTrade);
-  const isTradeActive = Boolean(activeTrade);
-  const isModalOpen = isTradeActive || isDrawerOpened;
-
-  const handleClose = useCallback(() => {
-    if (!isTradeActive) {
-      onClose();
-    }
-  }, [isTradeActive, onClose]);
-
-  const handleOpenChange = useCallback(() => {
-    if (!isTradeActive) {
-      onOpenChange();
-    }
-  }, [isTradeActive, onOpenChange]);
-
+  // Sync viewed index to active step when it changes
   useEffect(() => {
-    if (!isTradeActive && isDrawerOpened) {
-      onClose();
+    if (activeExecutionOrder != null) {
+      const idx = decoratedSteps.findIndex((s) => s.executionOrder === activeExecutionOrder);
+      if (idx >= 0) setViewedIndex(idx);
     }
-  }, [isTradeActive, isDrawerOpened, onClose]);
+  }, [activeExecutionOrder, decoratedSteps]);
 
-  const { mutate: cancelTrade, isPending: isCancelTradeLoading } = useCancelTrade(
-    () => {
-      handleClose();
-      clearActiveTrade();
-    },
-    (error) => {
-      console.log("cancel trade error", error);
-      addToast({
-        title: t("PAGES.TRADE.CANCEL.ERROR.TITLE"),
-        description: t("PAGES.TRADE.CANCEL.ERROR.GENERIC.DESCRIPTION"),
-        color: "danger",
-      });
-    },
-  );
-
-  const handleCancelTrade = useCallback(() => {
-    cancelTrade();
-  }, [cancelTrade]);
+  const viewedStep = decoratedSteps[viewedIndex];
+  const isViewingActiveStep = viewedStep?.executionOrder === activeExecutionOrder;
+  const canGoPrev = viewedIndex > 0;
+  const canGoNext = viewedIndex < decoratedSteps.length - 1;
 
   return (
     <ModalContainer
@@ -641,53 +737,147 @@ const JoinTradeLobbyModal = function JoinTradeLobbyModal({
       onClose={handleClose}
       onOpenChange={handleOpenChange}
     >
-      <div className="w-full max-w-auto min-[786px]:max-w-[700px] h-fit p-4 min-[786px]:p-6 bg-gray-900 rounded-lg flex-col justify-center items-start gap-8 flex">
-        <div className="w-full grid justify-center items-start grid-cols-[1fr_22px] gap-4 min-[786px]:gap-16">
-          <div className="flex-col justify-start items-start gap-3 flex">
-            <p className="text-white text-lg font-bold ">
-              {t("PAGES.TRADE.JOIN_TRADE_LOBBY.TITLE")}
-            </p>
-            <p className="text-white/70 text-sm font-normal ">
-              {t("PAGES.TRADE.JOIN_TRADE_LOBBY.DESCRIPTION")}
-            </p>
+      <div className="w-full min-[786px]:w-[440px] bg-[#0c0f18] border border-white/8 rounded-xl overflow-hidden flex flex-col max-h-[85dvh]">
+        {/* Header */}
+        <div className="px-5 pt-5 pb-3">
+          <div className="flex items-start justify-between gap-3">
+            <div>
+              <p className="text-white/90 text-sm font-semibold">
+                {t("PAGES.TRADE.JOIN_TRADE_LOBBY.TITLE")}
+              </p>
+              <p className="text-white/30 text-xs mt-0.5">
+                {t("PAGES.TRADE.JOIN_TRADE_LOBBY.DESCRIPTION")}
+              </p>
+            </div>
+            {/* Trade ID chip */}
             {activeTrade?.id && (
               <button
-                className="flex items-center gap-2 px-3 py-1.5 rounded-md bg-[#1A1D26] border border-[#323951]/40 hover:bg-[#232837] transition-colors group"
+                className="flex items-center gap-1.5 px-2 py-1 rounded-md bg-white/4 border border-white/6 hover:bg-white/6 transition-colors shrink-0 cursor-pointer"
                 type="button"
                 onClick={() => {
                   navigator.clipboard.writeText(activeTrade.id);
-                  addToast({
-                    title: "Copied!",
-                    color: "success",
-                  });
+                  addToast({ title: "Copied!", color: "success" });
                 }}
               >
-                <span className="text-xs text-white/60">Trade ID:</span>
-                <span className="text-xs font-mono text-white/90">{activeTrade.id}</span>
-                <CopyIcon
-                  className="text-white/40 group-hover:text-white/70 transition-colors"
-                  size={14}
-                />
+                <span className="text-[10px] font-mono text-white/40 max-w-20 truncate">
+                  {activeTrade.id}
+                </span>
+                <CopyIcon className="text-white/25" size={11} />
               </button>
             )}
           </div>
-          <Button
-            aria-label="Close"
-            className="w-[22px] h-[22px] p-0 min-w-[22px] disabled:cursor-not-allowed disabled:opacity-50"
-            disabled={isTradeActive}
-            onPress={handleClose}
-          >
-            <ArrowRightIcon color="#ffffff" height={22} width={22} />
-          </Button>
         </div>
-        <div className="flex-1 w-full overflow-y-scroll max-h-[calc(100dvh-20rem)]">
-          <ChooseLobby onClose={handleClose} />
+
+        {/* Stepper */}
+        {decoratedSteps.length > 1 && (
+          <>
+            <div className="w-full h-px bg-white/5" />
+            <ScrollShadow
+              hideScrollBar={false}
+              className="px-5 py-2.5 flex items-center"
+              orientation="horizontal"
+            >
+              {decoratedSteps.map((step, index) => {
+                const isCompleted = step.status === BotTradeStatus.COMPLETED;
+                const isFailed =
+                  step.status === BotTradeStatus.TIMED_OUT ||
+                  step.status === BotTradeStatus.CANCELLED;
+                const isActive = step.executionOrder === activeExecutionOrder;
+                const isViewed = index === viewedIndex;
+
+                return (
+                  <StepIndicator
+                    key={`step-${step.executionOrder}`}
+                    index={index}
+                    isActive={isActive}
+                    isCompleted={isCompleted}
+                    isFailed={isFailed}
+                    isViewed={isViewed}
+                    onClick={() => setViewedIndex(index)}
+                    step={step}
+                    total={decoratedSteps.length}
+                  />
+                );
+              })}
+            </ScrollShadow>
+          </>
+        )}
+
+        <div className="w-full h-px bg-white/5" />
+
+        {/* Content — paginated, one step at a time */}
+        <div className="flex-1 overflow-y-auto px-5 py-4 min-h-0">
+          {viewedStep ? (
+            <StepContent step={viewedStep} noItemsText={noItemsText} />
+          ) : (
+            <p className="text-white/25 text-xs text-center py-8">No trade steps found.</p>
+          )}
         </div>
-        <div className="w-full flex justify-end">
+
+        {/* Pagination arrows (only if multiple steps) */}
+        {decoratedSteps.length > 1 && (
+          <>
+            <div className="w-full h-px bg-white/5" />
+            <div className="flex items-center justify-between px-5 py-2">
+              <button
+                className={cn(
+                  "flex items-center gap-1 text-[11px] transition-colors",
+                  canGoPrev
+                    ? "text-white/50 hover:text-white/80 cursor-pointer"
+                    : "text-white/15 cursor-default",
+                )}
+                disabled={!canGoPrev}
+                type="button"
+                onClick={() => canGoPrev && setViewedIndex((i) => i - 1)}
+              >
+                <CaretLeftIcon size={12} />
+                <span>Prev</span>
+              </button>
+              <span className="text-[11px] text-white/25">
+                {viewedIndex + 1} / {decoratedSteps.length}
+              </span>
+              <button
+                className={cn(
+                  "flex items-center gap-1 text-[11px] transition-colors",
+                  canGoNext
+                    ? "text-white/50 hover:text-white/80 cursor-pointer"
+                    : "text-white/15 cursor-default",
+                )}
+                disabled={!canGoNext}
+                type="button"
+                onClick={() => canGoNext && setViewedIndex((i) => i + 1)}
+              >
+                <span>Next</span>
+                <CaretRightIcon size={12} />
+              </button>
+            </div>
+          </>
+        )}
+
+        <div className="w-full h-px bg-white/5" />
+
+        {/* Footer — unified action bar */}
+        <div className="px-5 py-3 flex items-center justify-between gap-2">
           <CancelTradePopOver
             isCancelTradeLoading={isCancelTradeLoading}
+            isPredictingCooldown={isPredictingCooldown}
             onCancelTrade={handleCancelTrade}
+            predictedCooldownSeconds={predictedCooldownSeconds}
           />
+
+          <div className="flex items-center gap-2">
+            {/* Add Bot */}
+            <AddBotWarningPopover
+              isDisabled={!isViewingActiveStep || !viewedStep?.addUrl}
+              botName={viewedStep?.bot.name}
+              onConfirm={() => {
+                if (viewedStep?.addUrl) {
+                  window.open(viewedStep.addUrl, "_blank");
+                  handleClose();
+                }
+              }}
+            />
+          </div>
         </div>
       </div>
     </ModalContainer>

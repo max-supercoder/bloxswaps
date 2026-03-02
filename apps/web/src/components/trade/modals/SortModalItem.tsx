@@ -18,18 +18,18 @@ export default function SortModalItem({
   return (
     <div className="w-full">
       <Button
-        className={`w-full gap-1.5 flex justify-between rounded-none items-center p-4 ${
-          isSelected ? "bg-zinc-800" : ""
+        className={`w-full gap-1.5 flex justify-between rounded-none items-center p-4 transition-colors ${
+          isSelected ? "bg-white/5 text-white" : "bg-transparent text-white/50 hover:text-white/80"
         }`}
         onPress={onPress}
       >
-        <div className="flex items-center justify-center gap-2">
-          <Icon height={15} width={15} />
-          <p className="text-white text-sm font-medium">{title}</p>
+        <div className="flex items-center justify-center gap-2.5">
+          <Icon height={14} width={14} className={isSelected ? "text-accent" : ""} />
+          <p className="text-sm font-medium">{title}</p>
         </div>
-        {isSelected && <CheckCircleIcon className="h-5 w-5 text-ellipsis" />}
+        {isSelected && <CheckCircleIcon className="h-4 w-4 text-accent" weight="fill" />}
       </Button>
-      {!hideDivider && <Divider className="border-[#323951]" />}
+      {!hideDivider && <Divider className="border-white/5" />}
     </div>
   );
 }

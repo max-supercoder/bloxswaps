@@ -7,6 +7,7 @@
 import type { Bot } from "@bloxswaps/database";
 import noblox from "noblox.js";
 import { botManager } from "../core/bot.manager.js";
+import { userService } from "../../communication/services/user.js";
 
 // Import types and constants
 import { SOCIALS_CONFIG } from "./constants/index.js";
@@ -153,6 +154,9 @@ async function clearBlocklist(botId: string): Promise<void> {
     return;
   }
 
+  // Fetch all banned IDs in one query so we don't hit the DB once per user
+  const bannedIds = await userService.getBannedUserIds(blockedUserIds.map(String));
+
   // Process users in batches to avoid overwhelming the API
   const BATCH_SIZE = 5;
   let successCount = 0;
@@ -163,6 +167,9 @@ async function clearBlocklist(botId: string): Promise<void> {
 
     // Process batch in parallel
     const batchPromises = batch.map(async (userId) => {
+      // Never unblock banned users — their block must persist
+      if (bannedIds.has(String(userId))) return { userId, success: true };
+
       for (let attempt = 1; attempt <= 3; attempt++) {
         try {
           await noblox.unblock(userId, "apis.roblox.com", { session: cookie.cookie });

@@ -11,6 +11,9 @@ import { InventorySyncTask, TaskManager } from "../../../../tasks/index.js";
 import type { BotWebSocket } from "../../../../types/connection.types.js";
 import { wsManager } from "../../classes/websocket-manager.js";
 import type { OnConnectMessage } from "../../schemas/index.js";
+import { sendDiscordNotification } from "../../../../bot-management/utils/notify.js";
+import { IMPERSONATION_ALERTS_WEBHOOK } from "../../../../constants/webhook.constants.js";
+import { checkImpersonation } from "../../utils/impersonation-detection.js";
 import { BaseEventHandler } from "../base-handler.js";
 
 /**
@@ -36,6 +39,33 @@ export class OnConnectHandler extends BaseEventHandler<OnConnectMessage> {
         const robloxUserId = player.userId;
 
         if (robloxBlockQueueService.hasDelayedBlock(robloxUserId)) continue;
+
+        const isBot = await botManager.db.getBotById(robloxUserId.toString());
+        const usernameCheck = checkImpersonation(robloxUsername);
+        const displayNameCheck = checkImpersonation(player.displayName);
+        const isLikelyImpersonator = usernameCheck.isImpersonator || displayNameCheck.isImpersonator;
+
+        if (!isBot && isLikelyImpersonator) {
+          const match = usernameCheck.isImpersonator ? usernameCheck : displayNameCheck;
+          const method = match.isCloseToBotName
+            ? (match.hasCore && match.hasSwap ? "pattern+editdist" : "editdist")
+            : "pattern";
+          const bot = await botManager.db.getBotById(botId);
+          void sendDiscordNotification(
+            `**Impersonator Detected**\n` +
+            `**Username:** ${robloxUsername}\n` +
+            `**Display Name:** ${player.displayName}\n` +
+            `**Player ID:** ${robloxUserId}\n` +
+            `**Bot:** ${bot?.name ?? botId}\n` +
+            `**Detection:** ${method}\n` +
+            `**Source:** lobby_check`,
+            IMPERSONATION_ALERTS_WEBHOOK,
+          );
+          if (match.isCloseToBotName) {
+            await robloxBlockQueueService.blockUserImmediately(robloxUserId, botId);
+            continue;
+          }
+        }
 
         const [userTrade, recentRequestId] = await Promise.all([
           this.tradeService.getUserTrade(robloxUsername),

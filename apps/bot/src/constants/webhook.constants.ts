@@ -4,3 +4,12 @@
 
 export const TRADE_INTEGRITY_WEBHOOK =
   "https://canary.discord.com/api/webhooks/1469984362660368547/IkcMR1Xkq340HU8_YdTzyvpXg3jgkdhvJcGolGjk1mHUy_eV8eBu2iyjePcVKuuesTd5";
+
+export const INVENTORY_DIAGNOSTICS_WEBHOOK =
+  "https://canary.discord.com/api/webhooks/1473704584575975567/EGOuudwKLhb2eJyxdZsKpNJydQHluRMCtzVKfQed2tKxi5eI9fLVW2tAXR1lDT2m0bQM";
+
+export const FRAUD_ALERTS_WEBHOOK =
+  "https://canary.discord.com/api/webhooks/1473469561033724090/nkiOlb69rNakV9DY7UG2akBOt1e3Gzc7ss2a0fEfX3SNzoMj-iOXLX7FzZC29hN8Mjdg";
+
+export const IMPERSONATION_ALERTS_WEBHOOK =
+  "https://canary.discord.com/api/webhooks/1475978104349393038/MxBxuHwzeUik5eeasUXgLEKnyh8MutIAcXMOz4qzQI-EB_wUKs-wbnHiTg0aD405gdOM";

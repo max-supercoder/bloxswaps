@@ -60,6 +60,31 @@ local function executeTradeAction(actionName: string, tradeFunction: () -> ()): 
 	return success, err
 end
 
+local function resolvePlayerByUsername(playerName: string?): Player?
+	if type(playerName) ~= "string" or playerName == "" then
+		return nil
+	end
+
+	local normalizedName = string.lower(playerName)
+
+	if string.lower(LocalPlayer.Name) == normalizedName then
+		return LocalPlayer
+	end
+
+	local directPlayer = Players:FindFirstChild(playerName)
+	if directPlayer then
+		return directPlayer
+	end
+
+	for _, player in ipairs(Players:GetPlayers()) do
+		if string.lower(player.Name) == normalizedName then
+			return player
+		end
+	end
+
+	return nil
+end
+
 -- Action handlers table
 local actionHandlers = {
 
@@ -206,8 +231,9 @@ local actionHandlers = {
 		)
 		if getgenv().TradeHandlerModule and getgenv().TradeHandlerModule.getUserInventoryFromGame then
 			print("[BOT_ACTION] Trade handler module available, calling getUserInventoryFromGame")
-			local Player = Players:FindFirstChild(data.playerName)
+			local Player = resolvePlayerByUsername(data.playerName)
 			if Player then
+				print("[BOT_ACTION] Resolved inventory player as username:", Player.Name)
 				-- Wait for player to be fully loaded with timeout (inspired by mm2.lua)
 				print("[BOT_ACTION] Checking if " .. data.playerName .. " is loaded...")
 
@@ -252,7 +278,7 @@ local actionHandlers = {
 				sendResponse(messageId, false, {
 					action = "get_user_inventory",
 					playerName = data.playerName,
-				}, "Player not found: " .. tostring(data.playerName))
+				}, "Player not found by username: " .. tostring(data.playerName))
 			end
 		else
 			warn("[BOT_ACTION] Trade handler module not available")

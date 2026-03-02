@@ -117,6 +117,7 @@ model TradeItem {
 
   @@index([itemDetailsId])
   @@index([botTradeId])
+  @@index([tradeRole, itemDetailsId, botTradeId])
   @@map("trade_item")
 }
 
@@ -152,7 +153,7 @@ model User {
   id                      String                   @id @default(cuid())
   createdAt               DateTime                 @default(now()) @map("created_at")
   robloxUserId            String                   @unique @map("roblox_user_id")
-  robloxUsername          String                   @unique @map("roblox_username")
+  robloxUsername          String                   @unique @map("roblox_username") @db.Citext // Make case insensitive text for efficient lookups
   robloxDisplayName       String                   @map("roblox_display_name")
   siteBalance             Decimal                  @default(0) @map("site_balance") @db.Decimal(1000, 2)
   roles                   Role[]                   @default([])
@@ -196,6 +197,7 @@ model InventoryRequest {
   createdAt   DateTime  @default(now()) @map("created_at")
   completedAt DateTime? @map("completed_at")
 
+  @@index([userId, completedAt, createdAt])
   @@map("inventory_request")
 }
 
@@ -308,6 +310,7 @@ model AffiliateTrade {
   affiliateProfit Decimal       @default(0) @map("affiliate_profit") @db.Decimal(1000, 2)
   claimed         Boolean       @default(false) // Whether the affiliate code owner has claimed their profit from the trade 
 
+  @@index([userId, tradeGiveValue])
   @@map("affiliate_trade")
 }
 

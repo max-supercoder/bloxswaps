@@ -1,7 +1,7 @@
-import { Input, Modal, ModalContent } from "@heroui/react";
+import { Modal, ModalContent } from "@heroui/react";
 import { MagnifyingGlassIcon } from "@phosphor-icons/react";
 import { useTranslations } from "next-intl";
-import { useEffect, useRef } from "react";
+import { useCallback } from "react";
 
 export default function SearchModal({
   isOpen,
@@ -17,33 +17,25 @@ export default function SearchModal({
   onClose: () => void;
 }) {
   const t = useTranslations();
-  const inputRef = useRef<HTMLInputElement>(null);
 
-  // Focus input when modal opens
-  useEffect(() => {
-    if (isOpen && inputRef.current) {
-      // Small delay to ensure the modal is fully rendered
-      setTimeout(() => {
-        inputRef.current?.focus();
-
-        // For mobile: explicitly show keyboard by focusing
-        if (inputRef.current) {
-          // This helps ensure keyboard appears on mobile
-          inputRef.current.click();
-          inputRef.current.focus();
-        }
-      }, 100);
+  // Use callback ref to focus input immediately when it mounts in the DOM.
+  // Safari iOS won't open the keyboard with setTimeout-based focus because
+  // it breaks the user gesture chain. autoFocus + callback ref is more reliable.
+  const inputCallbackRef = useCallback((node: HTMLInputElement | null) => {
+    if (node) {
+      requestAnimationFrame(() => node.focus());
     }
-  }, [isOpen]);
+  }, []);
 
   return (
     <Modal
       backdrop="opaque"
       classNames={{
-        base: "bg-transparent",
-        body: "!border-none",
-        backdrop: "bg-gradient-to-b from-zinc-950 to-zinc-900/10",
+        base: "bg-transparent max-w-full! mx-0 px-3",
+        body: "border-none! p-0!",
+        backdrop: "bg-black/70",
         closeButton: "hidden",
+        wrapper: "items-start pt-3",
       }}
       closeButton={false}
       isOpen={isOpen}
@@ -51,26 +43,21 @@ export default function SearchModal({
       onClose={onClose}
       onOpenChange={onOpenChange}
     >
-      <ModalContent className="flex flex-col gap-4 rounded-t-md">
-        <Input
-          ref={inputRef}
-          autoFocus
-          classNames={{
-            base: "h-full w-full max-h-full rounded-t-md justify-start items-center gap-2.5 flex overflow-hidden",
-            mainWrapper: "h-full w-full",
-            inputWrapper: "min-h-full h-12 w-full rounded-md p-0",
-            input:
-              "h-full text-[11px] placeholder:text-[12px] px-1 placeholder:leading-4 leading-4 placeholder:text-white !outline-none",
-          }}
-          placeholder={t("PAGES.TRADE.SEARCH_CARD.PLACEHOLDER")}
-          startContent={
-            <div className="h-7 w-7 ml-1 flex items-center justify-center">
-              <MagnifyingGlassIcon height={15} width={15} />
-            </div>
-          }
-          value={search}
-          onChange={(e) => setSearch(e.target.value)}
-        />
+      <ModalContent className="rounded-none bg-transparent border-none shadow-none! overflow-hidden p-0!">
+        <div className="flex items-center h-12 w-full px-3 gap-2">
+          <div className="shrink-0 flex items-center justify-center text-white/25">
+            <MagnifyingGlassIcon height={16} width={16} />
+          </div>
+          <input
+            ref={inputCallbackRef}
+            className="flex-1 h-full bg-transparent text-sm text-white/80 placeholder:text-white/25 outline-none caret-white/40"
+            enterKeyHint="search"
+            placeholder={t("PAGES.TRADE.SEARCH_CARD.PLACEHOLDER")}
+            type="search"
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+          />
+        </div>
       </ModalContent>
     </Modal>
   );

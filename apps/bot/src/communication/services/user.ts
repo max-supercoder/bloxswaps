@@ -1,4 +1,4 @@
-import { prisma } from "@bloxswaps/database";
+import { prisma } from '@bloxswaps/database';
 
 export const userService = {
   /**
@@ -11,7 +11,6 @@ export const userService = {
       where: {
         robloxUsername: {
           equals: robloxUsername,
-          mode: "insensitive",
         },
       },
       select: {
@@ -41,11 +40,19 @@ export const userService = {
         },
       });
 
-      return user?.roles?.includes("ADMIN") || false;
+      return user?.roles?.includes('ADMIN') || false;
     } catch (error) {
-      console.error("Error checking admin status:", error);
+      console.error('Error checking admin status:', error);
       return false;
     }
+  },
+
+  isUser: async (robloxUserId: string): Promise<boolean> => {
+    const user = await prisma.user.findUnique({
+      where: { robloxUserId },
+      select: { id: true },
+    });
+    return user !== null;
   },
 
   isBanned: async (robloxUserId: string): Promise<boolean> => {
@@ -57,5 +64,18 @@ export const userService = {
       },
     });
     return ban !== null;
+  },
+
+  /**
+   * Return a Set of robloxUserIds (from the provided list) that are banned.
+   * Single query — use this instead of calling isBanned in a loop.
+   */
+  getBannedUserIds: async (robloxUserIds: string[]): Promise<Set<string>> => {
+    if (robloxUserIds.length === 0) return new Set();
+    const bans = await prisma.ban.findMany({
+      where: { user: { robloxUserId: { in: robloxUserIds } } },
+      select: { user: { select: { robloxUserId: true } } },
+    });
+    return new Set(bans.map((b) => b.user.robloxUserId));
   },
 };

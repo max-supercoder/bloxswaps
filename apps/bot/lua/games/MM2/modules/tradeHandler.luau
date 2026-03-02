@@ -22,8 +22,7 @@ local function findPlayerByName(playerName: string): Player?
 	local targetName = string.lower(playerName)
 	for _, player in ipairs(Players:GetPlayers()) do
 		local nameLower = string.lower(player.Name)
-		local displayLower = string.lower(player.DisplayName)
-		if nameLower == targetName or displayLower == targetName then
+		if nameLower == targetName then
 			return player
 		end
 	end
@@ -32,7 +31,7 @@ end
 type OfferItem = {
 	Name: string,
 	Quantity: number,
-	Type: "Weapons" | "Pets",
+	Type: "Weapons" | "Pets" | "Misc",
 }
 
 type TradePlayer = {
@@ -58,15 +57,12 @@ local botState = {
 }
 
 local itemsModule = nil
-local moduleLoadAttempted = false
 
 -- Load the item database module from the game
 local function loadItemsModule()
-	if moduleLoadAttempted then
+	if itemsModule then
 		return itemsModule
 	end
-
-	moduleLoadAttempted = true
 
 	local success, result = pcall(function()
 		local db = ReplicatedStorage:FindFirstChild("Database")
@@ -79,7 +75,7 @@ local function loadItemsModule()
 		return nil
 	end)
 
-	if success then
+	if success and result then
 		itemsModule = result
 	end
 
@@ -95,31 +91,80 @@ local function findItemType(itemName: string): string?
 	return nil
 end
 
--- Get user inventory from game
-local function getUserInventoryFromGame(player: Player): any?
+local function getUserInventorySnapshot(player: Player): (any?, any?)
 	local success, inventory = pcall(function()
 		return game:GetService("ReplicatedStorage").Remotes.Extras.GetFullInventory:InvokeServer(player.Name)
 	end)
 
 	if not success or not inventory then
-		return nil
+		return nil, nil
 	end
 
-	-- Convert to dictionary format
 	local formattedInventory = {}
+	local inventoryByKey = {}
+	local debugData = {
+		rawItems = {},
+		droppedUnknownType = {},
+	}
 
-	if inventory.Weapons and inventory.Weapons.Owned and inventory.Pets and inventory.Pets.Owned then
-		for itemName, quantity in pairs(inventory.Weapons.Owned) do
-			table.insert(
-				formattedInventory,
-				{ quantity = quantity, type = findItemType(itemName), inGameName = itemName }
-			)
+	local function addItem(itemName: string, itemType: string, quantity: number)
+		local key = itemName .. ":" .. itemType
+		local existing = inventoryByKey[key]
+		if existing then
+			existing.quantity += quantity
+			return
 		end
-		for itemName, quantity in pairs(inventory.Pets.Owned) do
-			table.insert(formattedInventory, { quantity = quantity, type = "Pet", inGameName = itemName })
+
+		local entry = { quantity = quantity, type = itemType, inGameName = itemName }
+		inventoryByKey[key] = entry
+		table.insert(formattedInventory, entry)
+	end
+
+	local function appendOwnedItems(ownedItems: any, forcedType: string?, sectionName: string)
+		if type(ownedItems) ~= "table" then
+			return
+		end
+
+		for itemName, quantity in pairs(ownedItems) do
+			if type(itemName) == "string" and type(quantity) == "number" and quantity > 0 then
+				table.insert(debugData.rawItems, {
+					name = itemName,
+					section = sectionName,
+					quantity = quantity,
+				})
+
+				local itemType = forcedType or findItemType(itemName)
+				if itemType then
+					addItem(itemName, itemType, quantity)
+				else
+					table.insert(debugData.droppedUnknownType, {
+						name = itemName,
+						section = sectionName,
+						quantity = quantity,
+					})
+				end
+			end
 		end
 	end
 
+	appendOwnedItems(inventory.Weapons and inventory.Weapons.Owned, nil, "Weapons")
+	appendOwnedItems(inventory.Pets and inventory.Pets.Owned, "Pet", "Pets")
+	appendOwnedItems(inventory.Misc and inventory.Misc.Owned, "Misc", "Misc")
+
+	for sectionName, sectionData in pairs(inventory) do
+		if sectionName ~= "Weapons" and sectionName ~= "Pets" and sectionName ~= "Misc" then
+			if type(sectionData) == "table" and sectionData.Owned then
+				appendOwnedItems(sectionData.Owned, nil, sectionName)
+			end
+		end
+	end
+
+	return formattedInventory, debugData
+end
+
+-- Get user inventory from game
+local function getUserInventoryFromGame(player: Player): any?
+	local formattedInventory = getUserInventorySnapshot(player)
 	return formattedInventory
 end
 
@@ -171,13 +216,17 @@ local function handleTradeStart(data: any)
 	-- Send trade start event to API with all relevant data
 	if getgenv().WebSocketModule then
 		print("[TRADE] Sending trade start event to API")
+		local userInventory = getUserInventoryFromGame(user)
+		local botInventory, botInventoryDebug = getUserInventorySnapshot(LocalPlayer)
+
 		getgenv().WebSocketModule.sendWSMessage("trade_started", {
 			botId = tostring(getgenv().botId),
 			userId = tostring(user.UserId),
 			username = user.Name,
 			gameData = {
-				userInventory = getUserInventoryFromGame(user),
-				botInventory = getUserInventoryFromGame(LocalPlayer),
+				userInventory = userInventory,
+				botInventory = botInventory,
+				botInventoryDebug = botInventoryDebug,
 			},
 		})
 	end

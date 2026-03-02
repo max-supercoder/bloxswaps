@@ -1,8 +1,10 @@
 import { botManager } from '../../../../bot-management/index.js';
+import { sendDiscordNotification } from '../../../../bot-management/utils/notify.js';
 import { BLOCK_WARN_MESSAGE } from '../../../../constants/bot.constants.js';
+import { IMPERSONATION_ALERTS_WEBHOOK } from '../../../../constants/webhook.constants.js';
 import { robloxBlockQueueService } from '../../../../services/roblox-block-queue.service.js';
 import type { PlayerJoinedMessage } from '../../schemas/index.js';
-import { isImpersonator } from '../../utils/impersonation-detection.js';
+import { checkImpersonation } from '../../utils/impersonation-detection.js';
 import { BaseEventHandler } from '../base-handler.js';
 
 /**
@@ -26,7 +28,9 @@ export class PlayerJoinedHandler extends BaseEventHandler<PlayerJoinedMessage> {
       // Check if user needs inventory request
       const { recentRequestId } = await this.inventoryService.recentInventoryRequest(username);
 
-      const isLikelyImpersonator = isImpersonator(username) || isImpersonator(displayName);
+      const usernameCheck = checkImpersonation(username);
+      const displayNameCheck = checkImpersonation(displayName);
+      const isLikelyImpersonator = usernameCheck.isImpersonator || displayNameCheck.isImpersonator;
 
       const isBot = await botManager.db.getBotById(playerId.toString());
 
@@ -34,8 +38,35 @@ export class PlayerJoinedHandler extends BaseEventHandler<PlayerJoinedMessage> {
 
       const hasNoTradeOrInventoryRequest = !userTrade && !recentRequestId;
 
+      if (!isBot && isLikelyImpersonator) {
+        const match = usernameCheck.isImpersonator ? usernameCheck : displayNameCheck;
+        const isHighConfidence = match.isCloseToBotName;
+        const method = match.isCloseToBotName
+          ? (match.hasCore && match.hasSwap ? 'pattern+editdist' : 'editdist')
+          : 'pattern';
+        const bot = await botManager.db.getBotById(botId);
+        void sendDiscordNotification(
+          `**Impersonator Detected**\n` +
+          `**Username:** ${username}\n` +
+          `**Display Name:** ${displayName}\n` +
+          `**Player ID:** ${playerId}\n` +
+          `**Bot:** ${bot?.name ?? botId}\n` +
+          `**Detection:** ${method}\n` +
+          `**BloxSwaps User:** ${user ? 'Yes' : 'No'}\n` +
+          `**Source:** player_joined`,
+          IMPERSONATION_ALERTS_WEBHOOK,
+        );
+        if (isHighConfidence) {
+          return robloxBlockQueueService.blockUserOnAllBots(playerId, true);
+        }
+        // Pattern-only + unregistered: block on this bot
+        if (!user) {
+          return robloxBlockQueueService.blockUserImmediately(playerId, botId);
+        }
+      }
+
       const isBlockable =
-        (hasNoTradeOrInventoryRequest || isLikelyImpersonator || isBanned || !user) && !isBot;
+        (hasNoTradeOrInventoryRequest || isBanned || !user) && !isBot;
 
       // If user has no active trade and no inventory request, block them (unless they're an admin or a bot)
       if (isBlockable) {
@@ -45,6 +76,11 @@ export class PlayerJoinedHandler extends BaseEventHandler<PlayerJoinedMessage> {
           playerId,
           isLikelyImpersonator,
         });
+
+        // Banned users get blocked on every bot so they can't enter any lobby
+        if (isBanned) {
+          return robloxBlockQueueService.blockUserOnAllBots(playerId);
+        }
 
         return robloxBlockQueueService.blockUser(playerId, botId);
       }

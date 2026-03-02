@@ -1,11 +1,65 @@
 resource "aws_secretsmanager_secret" "proxy_secret" {
   name        = "bloxswaps/${var.environment}/proxy-secret"
-  description = "Bloxswaps ${var.environment} proxy secret env variable"
+  description = "Bloxswaps ${var.environment} proxy secret"
+}
+
+resource "aws_security_group" "alb" {
+  name        = "bloxswaps-${var.environment}-proxy-alb-sg"
+  description = "Allow HTTP/HTTPS from the internet"
+
+  vpc_id = var.vpc_id
+
+  tags = {
+    Name = "bloxswaps-${var.environment}-proxy-alb-sg"
+  }
+}
+
+resource "aws_vpc_security_group_ingress_rule" "alb_http_ipv4" {
+  security_group_id = aws_security_group.alb.id
+  from_port         = 80
+  to_port           = 80
+  cidr_ipv4         = "0.0.0.0/0"
+  ip_protocol       = "tcp"
+  description       = "Allow IPv4 HTTP from internet"
+}
+
+resource "aws_vpc_security_group_ingress_rule" "alb_https_ipv4" {
+  security_group_id = aws_security_group.alb.id
+  from_port         = 443
+  to_port           = 443
+  cidr_ipv4         = "0.0.0.0/0"
+  ip_protocol       = "tcp"
+  description       = "Allow IPv4 HTTPS from internet"
+}
+
+resource "aws_vpc_security_group_ingress_rule" "alb_http_ipv6" {
+  security_group_id = aws_security_group.alb.id
+  from_port         = 80
+  to_port           = 80
+  cidr_ipv6         = "::/0"
+  ip_protocol       = "tcp"
+  description       = "Allow IPv6 HTTP from internet"
+}
+
+resource "aws_vpc_security_group_ingress_rule" "alb_https_ipv6" {
+  security_group_id = aws_security_group.alb.id
+  from_port         = 443
+  to_port           = 443
+  cidr_ipv6         = "::/0"
+  ip_protocol       = "tcp"
+  description       = "Allow IPv6 HTTPS from internet "
+}
+
+resource "aws_vpc_security_group_egress_rule" "alb_outbound" {
+  security_group_id = aws_security_group.alb.id
+  cidr_ipv4         = "0.0.0.0/0"
+  ip_protocol       = "-1"
+  description       = "Allow ALB to proxy targets"
 }
 
 resource "aws_security_group" "proxy" {
   name        = "bloxswaps-${var.environment}-proxy-fargate-sg"
-  description = "Allow traffic from VPN and API"
+  description = "Allow traffic from ALB"
 
   vpc_id = var.vpc_id
 
@@ -14,45 +68,80 @@ resource "aws_security_group" "proxy" {
   }
 }
 
-resource "aws_vpc_security_group_ingress_rule" "proxy_from_api" {
+resource "aws_vpc_security_group_ingress_rule" "proxy_from_alb" {
   security_group_id            = aws_security_group.proxy.id
-  referenced_security_group_id = var.api_sg_id
+  referenced_security_group_id = aws_security_group.alb.id
   from_port                    = var.port
   to_port                      = var.port
   ip_protocol                  = "tcp"
-  description                  = "Allow API to use proxy"
+  description                  = "Allow traffic from ALB"
 }
 
-resource "aws_vpc_security_group_ingress_rule" "proxy_from_vpn" {
-  security_group_id            = aws_security_group.proxy.id
-  referenced_security_group_id = var.vpn_sg_id
-  from_port                    = var.port
-  to_port                      = var.port
-  ip_protocol                  = "tcp"
-  description                  = "Allow VPN to use proxy"
-}
-
-resource "aws_vpc_security_group_egress_rule" "internet" {
+resource "aws_vpc_security_group_egress_rule" "proxy_outbound" {
   security_group_id = aws_security_group.proxy.id
   cidr_ipv4         = "0.0.0.0/0"
   ip_protocol       = "-1"
+  description       = "Allow traffic from proxy to anywhere"
 }
 
-resource "aws_service_discovery_service" "proxy" {
-  name = "proxy"
+module "alb" {
+  source  = "terraform-aws-modules/alb/aws"
+  version = "10.3.0"
 
-  dns_config {
-    namespace_id = var.service_discovery_namespace_id
+  name    = "bloxswaps-${var.environment}-proxy-alb"
+  vpc_id  = var.vpc_id
+  subnets = var.public_subnets
 
-    dns_records {
-      ttl  = 10
-      type = "A"
+  security_groups            = [aws_security_group.alb.id]
+  enable_deletion_protection = var.environment == "production"
+
+  listeners = {
+    proxy-http-https-redirect = {
+      port     = 80
+      protocol = "HTTP"
+      redirect = {
+        port        = "443"
+        protocol    = "HTTPS"
+        status_code = "HTTP_301"
+      }
     }
+    proxy-https = {
+      port            = 443
+      protocol        = "HTTPS"
+      certificate_arn = var.certificate_arn
+      forward = {
+        target_group_key = "proxy-tg"
+      }
+    }
+  }
 
-    routing_policy = "MULTIVALUE"
+  target_groups = {
+    proxy-tg = {
+      name              = "bloxswaps-${var.environment}-proxy-tg"
+      protocol          = "HTTP"
+      target_type       = "ip"
+      port              = var.port
+      create_attachment = false
+
+      health_check = {
+        enabled             = true
+        path                = "/health"
+        matcher             = "200"
+        interval            = 30
+        timeout             = 5
+        healthy_threshold   = 2
+        unhealthy_threshold = 2
+      }
+
+      deregistration_delay = 10
+    }
+  }
+
+  tags = {
+    Terraform   = "true"
+    Environment = var.environment
   }
 }
-
 
 module "ecs" {
   source  = "terraform-aws-modules/ecs/aws//modules/service"
@@ -94,8 +183,12 @@ module "ecs" {
     }
   ]
 
-  service_registries = {
-    registry_arn = aws_service_discovery_service.proxy.arn
+  load_balancer = {
+    service = {
+      target_group_arn = module.alb.target_groups["proxy-tg"].arn
+      container_name   = "bloxswaps-${var.environment}-proxy-container"
+      container_port   = var.port
+    }
   }
 
   container_definitions = {
@@ -114,24 +207,23 @@ module "ecs" {
       ]
 
       environment = [
-        { name = "PROXY_HOST", value = var.proxy_host },
-        { name = "PROXY_PORT", value = tostring(var.proxy_port) },
         { name = "PORT", value = tostring(var.port) },
-        { name = "NODE_ENV", value = var.environment }
+        { name = "NODE_ENV", value = var.environment },
+        { name = "PROXY_REFRESH_INTERVAL", value = tostring(var.proxy_refresh_interval) }
       ]
 
       secrets = [
         {
-          name      = "PROXY_USERNAME_BASE"
-          valueFrom = "${aws_secretsmanager_secret.proxy_secret.arn}:usernameBase::"
-        },
-        {
-          name      = "PROXY_PASSWORD"
-          valueFrom = "${aws_secretsmanager_secret.proxy_secret.arn}:password::"
-        },
-        {
           name      = "PROXY_COUNTRY"
           valueFrom = "${aws_secretsmanager_secret.proxy_secret.arn}:country::"
+        },
+        {
+          name      = "PROXY_KEY"
+          valueFrom = "${aws_secretsmanager_secret.proxy_secret.arn}:key::"
+        },
+        {
+          name      = "WEBSHARE_API_TOKEN"
+          valueFrom = "${aws_secretsmanager_secret.proxy_secret.arn}:webshareApiToken::"
         }
       ]
 

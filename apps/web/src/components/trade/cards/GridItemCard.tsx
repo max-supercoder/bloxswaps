@@ -1,11 +1,13 @@
 "use client";
 import { Button, NumberInput } from "@heroui/react";
-import { MinusIcon, PlusIcon, WarningOctagonIcon } from "@phosphor-icons/react";
+import { MinusIcon, PlusIcon, ProhibitIcon, WarningOctagonIcon } from "@phosphor-icons/react";
 import fallbackImage from "@web/public/images/fallbackItemImage.png";
 import type { InventoryItem } from "@web/src/@types/api.responses";
 import CoinIcon from "@web/src/components/ui/icons/CoinIcon";
+import HeartIcon from "@web/src/components/ui/icons/HeartIcon";
 import { abbreviatePrice } from "@web/src/lib/utils";
 import { useCartStore } from "@web/src/stores/cart";
+import { useFavoritesStore } from "@web/src/stores/favorites";
 import { useTradeStore } from "@web/src/stores/trade";
 import Decimal from "decimal.js";
 import { useTranslations } from "next-intl";
@@ -17,7 +19,7 @@ import { getRarityColor, getRarityGradient } from "./utils/color";
 
 function GridItemQuantity({ quantity }: { quantity: number }) {
   return (
-    <span className="absolute top-1 right-1 z-10 text-xs font-medium text-gray-300">
+    <span className="absolute top-1 right-1 z-10 text-[10px] font-semibold text-white/80 bg-black/40 px-1 rounded">
       x{quantity}
     </span>
   );
@@ -26,14 +28,14 @@ function GridItemQuantity({ quantity }: { quantity: number }) {
 function GridInCartOverlay({ isChroma, rarityColor }: { isChroma: boolean; rarityColor: string }) {
   const t = useTranslations();
   return (
-    <div className="absolute inset-0 bg-black/50 flex items-center justify-center">
+    <div className="absolute inset-0 bg-black/60 flex items-center justify-center">
       <div
-        className="bg-zinc-800 px-2 py-1 border-l-2"
+        className="bg-white/12 px-2.5 py-1 rounded border-l-2"
         style={{
           borderColor: isChroma ? "#FE02D3" : rarityColor,
         }}
       >
-        <span className="text-xs text-white">{t("PAGES.TRADE.COMMON.IN_CART")}</span>
+        <span className="text-[10px] font-semibold text-white uppercase tracking-wider">{t("PAGES.TRADE.COMMON.IN_CART")}</span>
       </div>
     </div>
   );
@@ -42,14 +44,26 @@ function GridInCartOverlay({ isChroma, rarityColor }: { isChroma: boolean; rarit
 function GridOverstockOverlay() {
   const t = useTranslations();
   return (
-    <div className="absolute inset-0 bg-black/60 flex items-center justify-center">
-      <div className="flex flex-col items-center justify-center">
-        <WarningOctagonIcon className="h-5 w-5 text-yellow-500 mb-1" />
-        <div className="bg-zinc-800/80 px-2 py-1 border-x-2 border-yellow-500/80 text-center">
-          <span className="text-xs text-white/90 font-medium tracking-wider uppercase">
-            {t("PAGES.TRADE.COMMON.OVERSTOCK")}
-          </span>
-        </div>
+    <div className="absolute inset-0 bg-black/65 flex flex-col items-center justify-center gap-1">
+      <WarningOctagonIcon className="h-4 w-4 text-yellow-500" />
+      <div className="bg-white/12 px-2.5 py-0.5 rounded border border-yellow-500/40 flex items-center justify-center">
+        <span className="text-[9px] text-white/90 font-semibold tracking-wider uppercase leading-none">
+          {t("PAGES.TRADE.COMMON.OVERSTOCK")}
+        </span>
+      </div>
+    </div>
+  );
+}
+
+function GridOutOfStockOverlay() {
+  const t = useTranslations();
+  return (
+    <div className="absolute inset-0 bg-black/65 flex flex-col items-center justify-center gap-1">
+      <ProhibitIcon className="h-4 w-4 text-red-400" />
+      <div className="bg-white/12 px-2.5 py-0.5 rounded border border-red-400/40 flex items-center justify-center">
+        <span className="text-[9px] text-white/90 font-semibold tracking-wider uppercase leading-none">
+          {t("PAGES.TRADE.COMMON.OUT_OF_STOCK")}
+        </span>
       </div>
     </div>
   );
@@ -77,10 +91,10 @@ function GridQuantityControls({
   }
 
   return (
-    <div className="bg-linear-to-r from-[#191D29] to-[#323A51] rounded-sm w-[90%] flex items-center h-6 outline outline-offset-0 outline-[#323A51]">
+    <div className="bg-[#0c0f18] rounded-lg w-[90%] flex items-center h-7 border border-white/8">
       <Button
         isIconOnly
-        className="h-full w-6 rounded-l-sm rounded-r-none flex items-center justify-center min-w-0 p-0"
+        className="h-full w-7 rounded-l-lg rounded-r-none flex items-center justify-center min-w-0 p-0 hover:bg-white/10 transition-colors"
         isDisabled={disabled}
         variant="light"
         onPress={onDecrease}
@@ -106,7 +120,7 @@ function GridQuantityControls({
 
       <Button
         isIconOnly
-        className="h-full w-6 rounded-l-none rounded-r-sm flex items-center justify-center min-w-0 p-0"
+        className="h-full w-7 rounded-l-none rounded-r-lg flex items-center justify-center min-w-0 p-0 hover:bg-white/10 transition-colors"
         isDisabled={disabled}
         variant="light"
         onPress={onIncrease}
@@ -142,17 +156,17 @@ function GridItemDetails({
   return (
     <div className="flex-1 flex flex-col justify-start w-full mt-0">
       {/* Type at top */}
-      <p className="text-xs font-medium truncate" style={{ color: rarityColor }}>
+      <p className="text-[10px] font-semibold truncate uppercase tracking-wide" style={{ color: rarityColor }}>
         {type}
       </p>
 
       {/* Name with line clamp */}
-      <p className="text-xs font-semibold text-white line-clamp-1 my-0">{name}</p>
+      <p className="text-[11px] font-semibold text-white/90 line-clamp-1 my-0">{name}</p>
 
       {/* Price below name */}
       <div className="flex items-center mt-0.5">
         <CoinIcon className="w-3 h-3" />
-        <span className="text-xs font-medium text-gray-400 ml-0.5">{displayPrice}</span>
+        <span className="text-[11px] font-medium text-white/50 ml-0.5">{displayPrice}</span>
       </div>
     </div>
   );
@@ -168,6 +182,7 @@ const GridItemCard = ({
   onClick,
   disabled = false,
   isOverstock = false,
+  isOutOfStock = false,
 }: {
   item: InventoryItem;
   isRight: boolean;
@@ -176,6 +191,7 @@ const GridItemCard = ({
   onClick?: (item: InventoryItem) => void;
   disabled?: boolean;
   isOverstock?: boolean;
+  isOutOfStock?: boolean;
 }) => {
   // Special chroma properties
   const chromaBorder =
@@ -204,6 +220,19 @@ const GridItemCard = ({
 
   const { activeTrade } = useTradeStore();
   const hasActiveTrade = !!activeTrade;
+
+  const favSide = isRight ? "receive" : "send";
+  const toggleFavorite = useFavoritesStore((state) => state.toggleFavorite);
+  const isFavorited = useFavoritesStore((state) => state.favorites[favSide].includes(item.id));
+
+  const handleFavoriteClick = useCallback(
+    (e: React.MouseEvent | React.PointerEvent) => {
+      e.stopPropagation();
+      e.preventDefault();
+      toggleFavorite(favSide, item.id);
+    },
+    [favSide, item.id, toggleFavorite],
+  );
 
   const selectedItem = useMemo(() => {
     const selectedItems = isRight ? selectedReceiveItems : selectedSendItems;
@@ -241,7 +270,7 @@ const GridItemCard = ({
   );
 
   const handleClick = useCallback(() => {
-    if (hasActiveTrade || disabled || isOverstock) return;
+    if (hasActiveTrade || disabled || isOverstock || isOutOfStock) return;
 
     if (!onClick) {
       if (isSelected) {
@@ -276,12 +305,13 @@ const GridItemCard = ({
     hasActiveTrade,
     disabled,
     isOverstock,
+    isOutOfStock,
   ]);
 
   return (
     <div
       className={`relative h-full w-full select-none ${
-        disabled || isOverstock ? "cursor-not-allowed opacity-70" : "cursor-pointer"
+        disabled || isOverstock || isOutOfStock ? "cursor-not-allowed opacity-70" : "cursor-pointer"
       }`}
     >
       <div
@@ -304,13 +334,32 @@ const GridItemCard = ({
         {/* Simple quantity indicator */}
         {quantity ? <GridItemQuantity quantity={quantity} /> : null}
 
+        {/* Favorite heart icon — top left */}
+        <button
+          type="button"
+          aria-label="favorite"
+          className="absolute top-1 left-1 z-10 p-0.5 cursor-pointer"
+          onClick={handleFavoriteClick}
+          onDoubleClick={(e) => e.stopPropagation()}
+        >
+          <HeartIcon
+            filled={isFavorited}
+            size={12}
+            className={isFavorited ? "text-accent" : "text-white/20 hover:text-white/40"}
+          />
+        </button>
+
         <button
           className={`h-full w-full text-start flex flex-col relative overflow-hidden ${
-            disabled || isOverstock ? "cursor-not-allowed opacity-70" : "cursor-pointer"
+            disabled || isOverstock || isOutOfStock ? "cursor-not-allowed opacity-70" : "cursor-pointer"
           }`}
           type="button"
-          disabled={disabled || hasActiveTrade || isOverstock}
+          disabled={disabled || hasActiveTrade || isOverstock || isOutOfStock}
           onClick={handleClick}
+          onDoubleClick={(e) => {
+            e.preventDefault();
+            toggleFavorite(favSide, item.id);
+          }}
         >
           <div className="h-full w-full flex flex-col p-1.5">
             {/* Image section - centered and larger */}
@@ -344,9 +393,12 @@ const GridItemCard = ({
         {/* Overstock overlay */}
         {isOverstock && <GridOverstockOverlay />}
 
+        {/* Out of stock overlay */}
+        {isOutOfStock && <GridOutOfStockOverlay />}
+
         {/* Quantity controls - only show when item is selected */}
-        {isSelected && !isInCart && !isOverstock && (
-          <div className="absolute inset-0 bg-black/60 flex flex-col items-center justify-center p-1">
+        {isSelected && !isInCart && !isOverstock && !isOutOfStock && (
+          <div className="absolute inset-0 bg-black/65 flex flex-col items-center justify-center p-1">
             <GridQuantityControls
               disabled={hasActiveTrade}
               maxQuantity={selectedMaxQuantity}

@@ -1,0 +1,76 @@
+import type { TradeResponseDto } from "@web/src/@types/api.responses";
+
+export const TRADE_CANCELLATION_COOLDOWN = 30;
+export const TRADE_CANCELLATION_WINDOW_SECONDS = 30 * 60;
+export const TRADE_CANCELLATION_STEP_SECONDS = 30;
+export const TRADE_CANCELLATION_MAX_SECONDS = 10 * 60;
+export const TRADE_USER_CANCEL_REASON = "Trade cancelled by user";
+
+const COUNTED_CANCELLATION_STATUSES = new Set(["CANCELLED", "PARTIALLY_COMPLETED"]);
+
+type CooldownTrade = Pick<TradeResponseDto, "status" | "reason" | "updatedAt">;
+
+function toValidTimestamp(value: Date | string | null | undefined): number | null {
+  if (!value) return null;
+  const timestamp = new Date(value).getTime();
+  return Number.isFinite(timestamp) ? timestamp : null;
+}
+
+export function getCancellationCooldownRemainingFromHistory(
+  trades: CooldownTrade[],
+  now = new Date(),
+): number {
+  const nowTimestamp = now.getTime();
+  const windowStartTimestamp = nowTimestamp - TRADE_CANCELLATION_WINDOW_SECONDS * 1000;
+
+  let cancellationCount = 0;
+  let latestCancellationTimestamp: number | null = null;
+
+  for (const trade of trades) {
+    if (!COUNTED_CANCELLATION_STATUSES.has(trade.status)) continue;
+    if (trade.reason !== TRADE_USER_CANCEL_REASON) continue;
+
+    const updatedAtTimestamp = toValidTimestamp(trade.updatedAt);
+    if (updatedAtTimestamp == null || updatedAtTimestamp < windowStartTimestamp) continue;
+
+    cancellationCount += 1;
+    if (latestCancellationTimestamp == null || updatedAtTimestamp > latestCancellationTimestamp) {
+      latestCancellationTimestamp = updatedAtTimestamp;
+    }
+  }
+
+  if (cancellationCount === 0 || latestCancellationTimestamp == null) return 0;
+
+  const cooldownSeconds = Math.min(
+    TRADE_CANCELLATION_MAX_SECONDS,
+    TRADE_CANCELLATION_COOLDOWN +
+      Math.max(0, cancellationCount - 1) * TRADE_CANCELLATION_STEP_SECONDS,
+  );
+  const elapsedSeconds = Math.floor((nowTimestamp - latestCancellationTimestamp) / 1000);
+  return Math.max(0, cooldownSeconds - elapsedSeconds);
+}
+
+export function getNextCancellationCooldownFromHistory(
+  trades: CooldownTrade[],
+  now = new Date(),
+): number {
+  const nowTimestamp = now.getTime();
+  const windowStartTimestamp = nowTimestamp - TRADE_CANCELLATION_WINDOW_SECONDS * 1000;
+
+  let cancellationCountInWindow = 0;
+
+  for (const trade of trades) {
+    if (!COUNTED_CANCELLATION_STATUSES.has(trade.status)) continue;
+    if (trade.reason !== TRADE_USER_CANCEL_REASON) continue;
+
+    const updatedAtTimestamp = toValidTimestamp(trade.updatedAt);
+    if (updatedAtTimestamp == null || updatedAtTimestamp < windowStartTimestamp) continue;
+
+    cancellationCountInWindow += 1;
+  }
+
+  return Math.min(
+    TRADE_CANCELLATION_MAX_SECONDS,
+    TRADE_CANCELLATION_COOLDOWN + cancellationCountInWindow * TRADE_CANCELLATION_STEP_SECONDS,
+  );
+}
