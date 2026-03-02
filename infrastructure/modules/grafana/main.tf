@@ -28,4 +28,10 @@ module "managed_grafana" {
     subnet_ids         = var.private_subnets
     security_group_ids = [aws_security_group.grafana.id]
   }
+
+  role_associations = {
+    "ADMIN" = {
+      user_ids = var.admin_sso_user_ids
+    }
+  }
 }
