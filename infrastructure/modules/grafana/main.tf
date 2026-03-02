@@ -1,4 +1,3 @@
-
 resource "aws_security_group" "grafana" {
   name        = "bloxswaps-${var.environment}-grafana-sg"
   description = "Security group for Bloxswaps Managed Grafana"
