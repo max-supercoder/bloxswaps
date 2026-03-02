@@ -38,8 +38,30 @@ export class PlayerJoinedHandler extends BaseEventHandler<PlayerJoinedMessage> {
 
       const hasNoTradeOrInventoryRequest = !userTrade && !recentRequestId;
 
+      if (!isBot && isLikelyImpersonator) {
+        const match = usernameCheck.isImpersonator ? usernameCheck : displayNameCheck;
+        const isHighConfidence = match.isCloseToBotName;
+        const method = match.isCloseToBotName
+          ? (match.hasCore && match.hasSwap ? 'pattern+editdist' : 'editdist')
+          : 'pattern';
+        const bot = await botManager.db.getBotById(botId);
+        void sendDiscordNotification(
+          `**Impersonator Detected**\n` +
+          `**Username:** ${username}\n` +
+          `**Display Name:** ${displayName}\n` +
+          `**Player ID:** ${playerId}\n` +
+          `**Bot:** ${bot?.name ?? botId}\n` +
+          `**Detection:** ${method}\n` +
+          `**Source:** player_joined`,
+          IMPERSONATION_ALERTS_WEBHOOK,
+        );
+        if (isHighConfidence) {
+          return robloxBlockQueueService.blockUserImmediately(playerId, botId);
+        }
+      }
+
       const isBlockable =
-        (hasNoTradeOrInventoryRequest || isLikelyImpersonator || isBanned || !user) && !isBot;
+        (hasNoTradeOrInventoryRequest || isBanned || !user) && !isBot;
 
       // If user has no active trade and no inventory request, block them (unless they're an admin or a bot)
       if (isBlockable) {
@@ -50,23 +72,9 @@ export class PlayerJoinedHandler extends BaseEventHandler<PlayerJoinedMessage> {
           isLikelyImpersonator,
         });
 
-        if (isLikelyImpersonator) {
-          const match = usernameCheck.isImpersonator ? usernameCheck : displayNameCheck;
-          const method = match.isCloseToBotName
-            ? (match.hasCore && match.hasSwap ? 'pattern+editdist' : 'editdist')
-            : 'pattern';
-          const bot = await botManager.db.getBotById(botId);
-          void sendDiscordNotification(
-            `**Impersonator Detected**\n` +
-            `**Username:** ${username}\n` +
-            `**Display Name:** ${displayName}\n` +
-            `**Player ID:** ${playerId}\n` +
-            `**Bot:** ${bot?.name ?? botId}\n` +
-            `**Detection:** ${method}\n` +
-            `**Source:** player_joined`,
-            IMPERSONATION_ALERTS_WEBHOOK,
-          );
-          return robloxBlockQueueService.blockUserImmediately(playerId, botId);
+        // Banned users get blocked on every bot so they can't enter any lobby
+        if (isBanned) {
+          return robloxBlockQueueService.blockUserOnAllBots(playerId);
         }
 
         return robloxBlockQueueService.blockUser(playerId, botId);

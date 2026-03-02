@@ -1,5 +1,5 @@
 import axios from 'axios';
-import crypto from 'crypto';
+import crypto from 'node:crypto';
 
 export interface WebshareProxy {
   id: string;
@@ -26,13 +26,17 @@ interface WebshareApiResponse {
 
 interface StickySession {
   proxy: WebshareProxy;
+  createdAt: number;
   lastUsed: number;
+  requestCount: number;
+  hit429Count: number;
+  lastUrl?: string;
 }
 
 // --- Pool state ---
-const WEBSHARE_API_TOKEN = process.env.WEBSHARE_API_TOKEN || '';
+const WEBSHARE_API_TOKEN = process.env.WEBSHARE_API_TOKEN;
 const PROXY_REFRESH_INTERVAL_MS = Number(process.env.PROXY_REFRESH_INTERVAL || 5 * 60 * 1000);
-const DEFAULT_PROXY_COUNTRY = process.env.PROXY_COUNTRY || 'CA';
+const DEFAULT_PROXY_COUNTRY = process.env.PROXY_COUNTRY;
 
 let proxyPool: WebshareProxy[] = [];
 let roundRobinIndex = 0;
@@ -42,6 +46,12 @@ let proxyRefreshTimer: ReturnType<typeof setInterval> | null = null;
 const SESSION_TTL_MS = 10 * 60 * 1000;
 const sessionMap = new Map<string, StickySession>();
 let sessionCleanupTimer: ReturnType<typeof setInterval> | null = null;
+
+// --- Failure tracking ---
+const FAILURE_THRESHOLD = 3;
+const failureMap = new Map<string, number>();
+const deadSet = new Set<string>();
+let onProxyDead: ((deadCount: number) => void) | null = null;
 
 let requestCount = 0;
 
@@ -55,11 +65,8 @@ export function incrementRequestCount() {
 
 function cleanStaleSessions() {
   const now = Date.now();
-  for (const [key, session] of sessionMap) {
-    if (now - session.lastUsed > SESSION_TTL_MS) {
-      sessionMap.delete(key);
-    }
-  }
+  for (const [key, session] of sessionMap)
+    if (now - session.lastUsed > SESSION_TTL_MS) sessionMap.delete(key);
 }
 
 /**
@@ -78,13 +85,17 @@ export function getSessionKey(cookieHeader?: string): string | undefined {
  */
 export function invalidateSession(sessionKey: string) {
   sessionMap.delete(sessionKey);
-  console.log(`Sticky session ${sessionKey.slice(0, 8)}… invalidated due to 429`);
+}
+
+export function trackSession429(sessionKey: string, url?: string) {
+  const session = sessionMap.get(sessionKey);
+  if (!session) return;
+  session.hit429Count++;
+  if (url) session.lastUrl = url;
 }
 
 async function fetchProxyList(): Promise<WebshareProxy[]> {
-  if (!WEBSHARE_API_TOKEN) {
-    throw new Error('WEBSHARE_API_TOKEN is not set.');
-  }
+  if (!WEBSHARE_API_TOKEN) throw new Error('WEBSHARE_API_TOKEN is not set.');
 
   const allProxies: WebshareProxy[] = [];
   let url: string | null =
@@ -128,11 +139,9 @@ async function refreshProxyPool(): Promise<void> {
     } else {
       console.warn('Webshare API returned zero valid proxies. Keeping existing pool.');
     }
-  } catch (error: any) {
-    console.error('Failed to refresh proxy pool:', error.message);
-    if (proxyPool.length === 0) {
-      console.error('CRITICAL: No proxies available and refresh failed.');
-    }
+  } catch (error: unknown) {
+    console.error('Failed to refresh proxy pool:', error instanceof Error ? error.message : error);
+    if (proxyPool.length === 0) console.error('CRITICAL: No proxies available and refresh failed.');
   }
 }
 
@@ -158,17 +167,13 @@ export function getProxyCount() {
  * If a sessionKey is provided, pins the session to a single proxy IP.
  */
 export function getNextProxy(countryCode?: string, sessionKey?: string) {
-  if (proxyPool.length === 0) {
-    throw new Error('No proxies available in the pool.');
-  }
+  if (proxyPool.length === 0) throw new Error('No proxies available in the pool.');
 
   if (sessionKey) {
     const existing = sessionMap.get(sessionKey);
     if (existing) {
       existing.lastUsed = Date.now();
-      console.log(
-        `Sticky session ${sessionKey.slice(0, 8)}… → proxy ${existing.proxy.proxy_address}:${existing.proxy.port} (${existing.proxy.country_code}) for request ${requestCount}`
-      );
+      existing.requestCount++;
       return {
         protocol: 'http' as const,
         host: existing.proxy.proxy_address,
@@ -178,33 +183,34 @@ export function getNextProxy(countryCode?: string, sessionKey?: string) {
     }
   }
 
-  let candidates = proxyPool;
-  const effectiveCountry =
-    countryCode && countryCode !== 'all' && countryCode !== ''
-      ? countryCode
-      : DEFAULT_PROXY_COUNTRY;
-  if (effectiveCountry) {
-    const cc = effectiveCountry.toUpperCase();
-    candidates = proxyPool.filter((p) => p.country_code.toUpperCase() === cc);
-    if (candidates.length === 0) {
-      console.warn(`No proxies found for country "${cc}". Falling back to full pool.`);
-      candidates = proxyPool;
-    }
+  let candidates = proxyPool.filter((p) => !deadSet.has(p.proxy_address));
+  if (candidates.length === 0) {
+    console.warn('[Pool] All proxies are dead. Using full pool as fallback.');
+    candidates = proxyPool;
   }
 
-  const index = roundRobinIndex % candidates.length;
+  // When countryCode is explicitly empty (from "all"), use entire pool — no country filter
+  const effectiveCountry = countryCode === '' ? undefined : countryCode || DEFAULT_PROXY_COUNTRY;
+  if (effectiveCountry) {
+    const cc = effectiveCountry.toUpperCase();
+    const filtered = candidates.filter((p) => p.country_code.toUpperCase() === cc);
+    if (filtered.length === 0)
+      console.warn(`No live proxies found for country "${cc}". Falling back to all live proxies.`);
+    else candidates = filtered;
+  }
+
+  const proxy = candidates[roundRobinIndex % candidates.length];
   roundRobinIndex++;
-  const proxy = candidates[index];
 
   if (sessionKey) {
-    sessionMap.set(sessionKey, { proxy, lastUsed: Date.now() });
-    console.log(
-      `New sticky session ${sessionKey.slice(0, 8)}… → proxy ${proxy.proxy_address}:${proxy.port} (${proxy.country_code}) for request ${requestCount}`
-    );
-  } else {
-    console.log(
-      `Using proxy ${proxy.proxy_address}:${proxy.port} (${proxy.country_code}) for request ${requestCount}`
-    );
+    const now = Date.now();
+    sessionMap.set(sessionKey, {
+      proxy,
+      createdAt: now,
+      lastUsed: now,
+      requestCount: 1,
+      hit429Count: 0,
+    });
   }
 
   return {
@@ -213,6 +219,40 @@ export function getNextProxy(countryCode?: string, sessionKey?: string) {
     port: proxy.port,
     auth: { username: proxy.username, password: proxy.password },
   };
+}
+
+/**
+ * Register a callback for when a proxy is marked dead.
+ */
+export function setOnProxyDead(callback: (deadCount: number) => void) {
+  onProxyDead = callback;
+}
+
+/**
+ * Increments failure count for a proxy IP. Marks it dead after FAILURE_THRESHOLD.
+ */
+export function markProxyFailure(ip: string): void {
+  const count = (failureMap.get(ip) || 0) + 1;
+  failureMap.set(ip, count);
+  if (count >= FAILURE_THRESHOLD && !deadSet.has(ip)) {
+    deadSet.add(ip);
+    console.log(`[Pool] Proxy ${ip} marked DEAD after ${count} consecutive failures.`);
+    if (onProxyDead) onProxyDead(deadSet.size);
+  }
+}
+
+/**
+ * Resets failure count on successful request through a proxy.
+ */
+export function markProxySuccess(ip: string): void {
+  if (failureMap.has(ip)) failureMap.delete(ip);
+}
+
+/**
+ * Returns full proxy details for all dead proxies.
+ */
+export function getDeadProxyDetails(): WebshareProxy[] {
+  return proxyPool.filter((p) => deadSet.has(p.proxy_address));
 }
 
 export function stopTimers() {
