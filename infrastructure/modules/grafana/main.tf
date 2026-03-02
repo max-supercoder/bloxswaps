@@ -20,6 +20,8 @@ module "managed_grafana" {
   name        = "bloxswaps-${var.environment}-grafana"
   description = "Bloxswaps Managed Grafana Instance"
 
+  associate_license = false
+
   create_security_group = false
 
   vpc_configuration = {
