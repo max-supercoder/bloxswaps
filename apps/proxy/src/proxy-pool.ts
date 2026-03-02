@@ -86,8 +86,6 @@ async function fetchProxyList(): Promise<WebshareProxy[]> {
     throw new Error('WEBSHARE_API_TOKEN is not set.');
   }
 
-  console.log(`Fetching proxy list (token: ${WEBSHARE_API_TOKEN.slice(0, 6)}...)`);
-
   const allProxies: WebshareProxy[] = [];
   let url: string | null =
     'https://proxy.webshare.io/api/v2/proxy/list/?mode=direct&page=1&page_size=100';
@@ -181,9 +179,10 @@ export function getNextProxy(countryCode?: string, sessionKey?: string) {
   }
 
   let candidates = proxyPool;
-  const effectiveCountry = countryCode && countryCode !== 'all' && countryCode !== ''
-    ? countryCode
-    : DEFAULT_PROXY_COUNTRY;
+  const effectiveCountry =
+    countryCode && countryCode !== 'all' && countryCode !== ''
+      ? countryCode
+      : DEFAULT_PROXY_COUNTRY;
   if (effectiveCountry) {
     const cc = effectiveCountry.toUpperCase();
     candidates = proxyPool.filter((p) => p.country_code.toUpperCase() === cc);
