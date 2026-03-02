@@ -46,3 +46,33 @@ variable "proxy_refresh_interval" {
   type        = number
   default     = 300000
 }
+
+variable "proxy_country" {
+  description = "Default country code for proxy selection"
+  type        = string
+  default     = "CA"
+}
+
+variable "timeout" {
+  description = "HTTP request timeout in milliseconds"
+  type        = number
+  default     = 120000
+}
+
+variable "retries" {
+  description = "Maximum retry attempts for proxy requests"
+  type        = number
+  default     = 10
+}
+
+variable "zenrows_host" {
+  description = "ZenRows proxy host address"
+  type        = string
+  default     = "superproxy.zenrows.com"
+}
+
+variable "zenrows_port" {
+  description = "ZenRows proxy port"
+  type        = number
+  default     = 1337
+}
