@@ -15,6 +15,7 @@ module "database" {
   vpc_id          = module.network.vpc_id
   vpn_sg_id       = module.vpn.vpn_sg_id
   api_sg_id       = module.api.api_sg_id
+  grafana_sg_id   = module.grafana.grafana_sg_id
   instance_class  = "db.t4g.small"
 }
 
@@ -62,4 +63,13 @@ module "proxy" {
   private_subnets = module.network.private_subnets
   public_subnets  = module.network.public_subnets
   certificate_arn = var.certificate_arn
+}
+
+module "grafana" {
+  source = "../../modules/grafana"
+
+  environment                = var.environment
+  vpc_id                     = module.network.vpc_id
+  private_subnets            = module.network.private_subnets
+  private_subnet_cidr_blocks = module.network.vpc_private_subnet_cidr_blocks
 }

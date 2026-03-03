@@ -44,5 +44,4 @@ variable "db_username" {
 variable "grafana_sg_id" {
   description = "Managed Grafana Security Group ID"
   type        = string
-  default     = "sg-0c21894f36a3e6d97"
 }
