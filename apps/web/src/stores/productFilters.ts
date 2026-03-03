@@ -167,7 +167,7 @@ export const useProductFiltersStore = create<ProductFiltersState & ProductFilter
       receiveLowestPrice: 1,
       pinFilters: { send: false, receive: false },
       hideOutOfStock: true,
-      hideOverstock: true,
+      hideOverstock: false,
       filters: {
         send: {
           ...DEFAULT_FILTER,
@@ -217,7 +217,7 @@ export const useProductFiltersStore = create<ProductFiltersState & ProductFilter
             },
             // Reset visibility toggles to defaults
             ...(side === "APP" ? { hideOutOfStock: true } : {}),
-            ...(side === "USER" ? { hideOverstock: true } : {}),
+            ...(side === "USER" ? { hideOverstock: false } : {}),
           };
         }),
       setSendHighestPrice: (price) =>
@@ -301,7 +301,7 @@ export const useProductFiltersStore = create<ProductFiltersState & ProductFilter
           ...current,
           pinFilters: pin,
           hideOutOfStock: (p.hideOutOfStock as boolean) ?? true,
-          hideOverstock: (p.hideOverstock as boolean) ?? true,
+          hideOverstock: (p.hideOverstock as boolean) ?? false,
         };
         const savedSend = p._sendFilter as ReturnType<typeof serializeFilter> | undefined;
         const savedReceive = p._receiveFilter as ReturnType<typeof serializeFilter> | undefined;
