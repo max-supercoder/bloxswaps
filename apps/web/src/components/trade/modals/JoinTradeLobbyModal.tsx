@@ -15,6 +15,7 @@ import {
   CaretRightIcon,
   CheckCircleIcon,
   CopyIcon,
+  LinkSimpleIcon,
   ShieldWarningIcon,
   UserPlusIcon,
   WarningCircleIcon,
@@ -435,7 +436,7 @@ const AddBotWarningPopover = function AddBotWarningPopover({
   const buttonClassName = cn(
     "h-9 px-4 text-xs font-semibold rounded-lg transition-colors",
     !isDisabled
-      ? "bg-btn-grad text-white shadow-sm"
+      ? "bg-white/6 border border-white/8 text-white/70 hover:bg-white/10"
       : "bg-white/2 border border-white/6 text-white/20 cursor-not-allowed",
   );
 
@@ -660,9 +661,20 @@ const JoinTradeLobbyModal = function JoinTradeLobbyModal({
     [isMobile],
   );
 
+  const getJoinUrl = useCallback(
+    (linkCode?: string | null) => {
+      if (!linkCode) return null;
+      return isMobile
+        ? `roblox://experiences/start?placeId=142823291&linkCode=${linkCode}`
+        : `https://www.roblox.com/games/142823291/Murder-Mystery-2?privateServerLinkCode=${linkCode}#!/game-instances`;
+    },
+    [isMobile],
+  );
+
   const decoratedSteps = useMemo(
     () =>
       steps.map((step) => {
+        const joinUrl = getJoinUrl(step.bot.linkCode ?? undefined);
         const addUrl = getProfileUrl(step.bot.id);
 
         const itemsWithDetails: TradeItemWithMeta[] = step.items.map((item) => {
@@ -698,6 +710,7 @@ const JoinTradeLobbyModal = function JoinTradeLobbyModal({
 
         return {
           ...step,
+          joinUrl,
           addUrl,
           giveItems,
           receiveItems,
@@ -705,7 +718,7 @@ const JoinTradeLobbyModal = function JoinTradeLobbyModal({
           receiveValue,
         };
       }),
-    [getItemDetails, getProfileUrl, steps],
+    [getItemDetails, getJoinUrl, getProfileUrl, steps],
   );
 
   /* ─── Pagination state ─── */
@@ -866,6 +879,28 @@ const JoinTradeLobbyModal = function JoinTradeLobbyModal({
           />
 
           <div className="flex items-center gap-2">
+            {/* Join Lobby */}
+            <Button
+              aria-label="Join Private Lobby"
+              className={cn(
+                "h-9 px-4 text-xs font-semibold rounded-lg transition-colors",
+                viewedStep?.joinUrl
+                  ? "bg-btn-grad text-white shadow-sm"
+                  : "bg-white/2 border border-white/6 text-white/20 cursor-not-allowed",
+              )}
+              disabled={!viewedStep?.joinUrl}
+              onPress={() => {
+                if (viewedStep?.joinUrl) {
+                  window.open(viewedStep.joinUrl, "_blank");
+                  handleClose();
+                }
+              }}
+            >
+              <span className="flex items-center gap-1.5">
+                <LinkSimpleIcon size={14} />
+                <span>Join Lobby</span>
+              </span>
+            </Button>
             {/* Add Bot */}
             <AddBotWarningPopover
               isDisabled={!isViewingActiveStep || !viewedStep?.addUrl}

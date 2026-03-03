@@ -18,6 +18,7 @@ import { useCreateTrade } from "@web/src/hooks/trade/useTrade";
 import { useTradePolling } from "@web/src/hooks/trade/useTradePolling";
 import { useDeviceType } from "@web/src/hooks/util/useDeviceType";
 import { apiService } from "@web/src/lib/api";
+import { trades } from "@web/src/lib/api/trades";
 import { useAuthStore } from "@web/src/stores/auth";
 import { useCartStore } from "@web/src/stores/cart";
 import { useInventoryStore } from "@web/src/stores/inventory";
@@ -25,7 +26,6 @@ import { useProductFiltersStore } from "@web/src/stores/productFilters";
 import { useProductsStore } from "@web/src/stores/products";
 import { useReferralStore } from "@web/src/stores/referral";
 import { useTradeStore } from "@web/src/stores/trade";
-import { trades } from "@web/src/lib/api/trades";
 import { isAxiosError } from "axios";
 import { AnimatePresence, motion } from "framer-motion";
 import { useTranslations } from "next-intl";
@@ -312,21 +312,17 @@ export default function Client() {
   }
 
   return (
-    <div
-      className="w-full h-dvh relative overflow-hidden bg-[#080b12] flex flex-col"
-      style={{
-        transform: "translate3d(0, 0, 0)",
-      }}
-    >
+    <div className="w-full h-dvh relative overflow-hidden bg-[#080b12] flex flex-col">
       {/* Subtle accent ambient glow */}
       <div
         className="absolute inset-0 pointer-events-none z-0"
         style={{
-          background: "radial-gradient(ellipse 60% 40% at 50% 0%, rgba(234,56,77,0.04) 0%, transparent 70%)",
+          background:
+            "radial-gradient(ellipse 60% 40% at 50% 0%, rgba(234,56,77,0.04) 0%, transparent 70%)",
         }}
       />
 
-      <div className="flex-1 min-h-0 relative z-1">
+      <div className="flex-1 min-h-0 relative">
         {isMobileOrTablet && (
           // Mobile/Tablet View
           <div className="h-full flex flex-col gap-2 relative">

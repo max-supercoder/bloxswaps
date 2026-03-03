@@ -1,13 +1,11 @@
-import { Modal, ModalContent } from "@heroui/react";
 import { MagnifyingGlassIcon } from "@phosphor-icons/react";
 import { useTranslations } from "next-intl";
-import { useCallback } from "react";
+import { useCallback, useEffect } from "react";
 
 export default function SearchModal({
   isOpen,
   search,
   setSearch,
-  onOpenChange,
   onClose,
 }: {
   search: string;
@@ -18,32 +16,36 @@ export default function SearchModal({
 }) {
   const t = useTranslations();
 
-  // Use callback ref to focus input immediately when it mounts in the DOM.
-  // Safari iOS won't open the keyboard with setTimeout-based focus because
-  // it breaks the user gesture chain. autoFocus + callback ref is more reliable.
+  // Direct ref-based focus — no portal, so the user-gesture chain from
+  // the search-button tap is preserved and iOS Safari opens the keyboard.
   const inputCallbackRef = useCallback((node: HTMLInputElement | null) => {
     if (node) {
-      requestAnimationFrame(() => node.focus());
+      node.focus();
     }
   }, []);
 
+  useEffect(() => {
+    if (!isOpen) return;
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") onClose();
+    };
+    document.addEventListener("keydown", handleKeyDown);
+    return () => document.removeEventListener("keydown", handleKeyDown);
+  }, [isOpen, onClose]);
+
+  if (!isOpen) return null;
+
   return (
-    <Modal
-      backdrop="opaque"
-      classNames={{
-        base: "bg-transparent max-w-full! mx-0 px-3",
-        body: "border-none! p-0!",
-        backdrop: "bg-black/70",
-        closeButton: "hidden",
-        wrapper: "items-start pt-3",
-      }}
-      closeButton={false}
-      isOpen={isOpen}
-      placement="top"
-      onClose={onClose}
-      onOpenChange={onOpenChange}
-    >
-      <ModalContent className="rounded-none bg-transparent border-none shadow-none! overflow-hidden p-0!">
+    <>
+      {/* Backdrop */}
+      <button
+        type="button"
+        className="fixed inset-0 z-100 bg-black/70 backdrop-blur-sm cursor-default"
+        onClick={onClose}
+        aria-label="Close search"
+      />
+      {/* Search overlay — gradient fades from dark to transparent */}
+      <div className="fixed inset-x-0 top-0 z-110 bg-linear-to-b from-[#0a0d15] to-transparent px-3 pt-3 pb-10">
         <div className="flex items-center h-12 w-full px-3 gap-2">
           <div className="shrink-0 flex items-center justify-center text-white/25">
             <MagnifyingGlassIcon height={16} width={16} />
@@ -58,7 +60,7 @@ export default function SearchModal({
             onChange={(e) => setSearch(e.target.value)}
           />
         </div>
-      </ModalContent>
-    </Modal>
+      </div>
+    </>
   );
 }

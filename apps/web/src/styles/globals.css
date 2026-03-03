@@ -13,12 +13,12 @@
 
 @theme {
   --font-sans:
-    var(--font-cairo), ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
+    var(--font-rubik), ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
     'Segoe UI Symbol', 'Noto Color Emoji';
   --font-primary:
-    var(--font-cairo), ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
+    var(--font-rubik), ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
     'Segoe UI Symbol', 'Noto Color Emoji';
-  --font-cairo: var(--font-cairo), sans-serif;
+  --font-rubik: var(--font-rubik), sans-serif;
 
   --breakpoint-xs: 23.4375rem;
   --breakpoint-3xl: 120rem;
@@ -76,12 +76,12 @@
 
 @layer base {
   html {
-    font-size: 18px;
+    font-size: 16px;
     font-weight: 500;
   }
 
   ::selection {
-    background-color: #EA384D;
+    background-color: #ea384d;
     color: white;
   }
 }

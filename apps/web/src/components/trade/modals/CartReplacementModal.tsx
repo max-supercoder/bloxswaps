@@ -67,6 +67,7 @@ const CartReplacementModal = () => {
         <div className="flex h-14 w-14 items-center justify-center rounded-md bg-[#141823]">
           {item.image ? (
             <Image
+              unoptimized
               alt={item.displayName || "Item"}
               className="object-cover"
               height={64}

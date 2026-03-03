@@ -53,7 +53,7 @@ const MobileTradeButton: React.FC<MobileTradeButtonProps> = ({
   );
 
   return (
-    <div className="flex justify-center items-center bg-transparent px-3 pb-2 absolute bottom-0 left-0 w-full h-18 z-50 will-change-transform">
+    <div className="flex justify-center items-center bg-transparent px-3 pb-2 absolute bottom-0 left-0 w-full h-18 z-30 will-change-transform">
       <div className="relative w-full h-full">
         {/* Animated pulsing ring */}
         <div
@@ -61,16 +61,16 @@ const MobileTradeButton: React.FC<MobileTradeButtonProps> = ({
             isCooldownActive ? "ring-white/15" : "ring-accent animate-pulse"
           }`}
         />
-        <div
-          className="mb-1 w-full rounded-lg h-full overflow-visible relative border border-white/8 bg-linear-to-r from-[#D31027] to-[#EA384D]"
-        >
+        <div className="mb-1 w-full rounded-lg h-full overflow-visible relative border border-white/8 bg-linear-to-r from-[#D31027] to-[#EA384D]">
           <div className="grid grid-cols-3 w-full h-full py-1.5 px-3">
             <button
               className="relative flex flex-col items-start text-xs justify-center w-full bg-transparent p-0 text-left cursor-pointer"
               type="button"
               onClick={() => handleOpenCartModal("you-offer")}
             >
-              <p className="text-white/60 text-[10px] uppercase tracking-wider font-medium">{t("PAGES.TRADE.COMMON.YOU_PROVIDE")}</p>
+              <p className="text-white/60 text-[10px] uppercase tracking-wider font-medium">
+                {t("PAGES.TRADE.COMMON.YOU_PROVIDE")}
+              </p>
               <div className="flex items-center gap-1.5 mt-0.5">
                 <span className="min-w-20 inline-block text-left">
                   <AnimatedNumber className="gap-1" prefix={<CoinIcon />} value={totalSendValue} />
@@ -105,7 +105,9 @@ const MobileTradeButton: React.FC<MobileTradeButtonProps> = ({
               ) : (
                 <>
                   <Logo className="text-white" />
-                  <p className="text-white text-[11px] font-semibold tracking-wide">{t("COMMON.START_TRADE")}</p>
+                  <p className="text-white text-[11px] font-semibold tracking-wide">
+                    {t("COMMON.START_TRADE")}
+                  </p>
                   <motion.div
                     animate={{
                       scale: [1, 1.2, 1],
@@ -129,7 +131,9 @@ const MobileTradeButton: React.FC<MobileTradeButtonProps> = ({
               type="button"
               onClick={() => handleOpenCartModal("you-receive")}
             >
-              <p className="text-white/60 text-[10px] uppercase tracking-wider font-medium">{t("PAGES.TRADE.COMMON.YOU_RECEIVE")}</p>
+              <p className="text-white/60 text-[10px] uppercase tracking-wider font-medium">
+                {t("PAGES.TRADE.COMMON.YOU_RECEIVE")}
+              </p>
               <div className="flex items-center gap-1.5 mt-0.5">
                 <div className="h-5 w-5 flex items-center justify-center rounded-full bg-black/30">
                   <p className="text-center text-white text-xs font-bold">
