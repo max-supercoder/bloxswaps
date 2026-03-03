@@ -296,6 +296,7 @@ const ItemPreview = ({ item }: { item: SelectableItem }) => {
     <div className="min-w-10 w-10 h-10 bg-[#0C0E15] rounded-md overflow-hidden flex flex-col items-center justify-center relative">
       {item.image ? (
         <Image
+          unoptimized
           alt={item.displayName || t("PAGES.TRADE.VIEW_TRADE.ITEM_ALT")}
           className="w-full h-full object-cover"
           height={64}
@@ -333,6 +334,7 @@ const TradeItemCard = ({ item, type }: TradeItemCardProps) => {
       <div className="w-10 h-10 bg-[#0C0E15] rounded-md overflow-hidden flex items-center justify-center">
         {item.image ? (
           <Image
+            unoptimized
             alt={item.displayName || t("PAGES.TRADE.VIEW_TRADE.ITEM_ALT")}
             className="w-full h-full object-cover"
             height={64}

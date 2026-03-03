@@ -3,6 +3,7 @@ import { Avatar, Button, cn } from "@heroui/react";
 import {
   ArrowSquareOutIcon,
   ArrowsClockwiseIcon,
+  LinkSimpleIcon,
   UserPlusIcon,
 } from "@phosphor-icons/react";
 import ModalContainer from "@web/src/components/ui/modals/ModalContainer";
@@ -34,9 +35,20 @@ export default function InventoryRequestModal({
       : `https://www.roblox.com/users/${botInfo.id}/profile`;
   }, [botInfo, isMobile]);
 
+  const joinLobbyLink = useMemo(() => {
+    if (!botInfo?.linkCode) return null;
+    return isMobile
+      ? `roblox://experiences/start?placeId=142823291&linkCode=${botInfo.linkCode}`
+      : `https://www.roblox.com/games/142823291/Murder-Mystery-2?privateServerLinkCode=${botInfo.linkCode}#!/game-instances`;
+  }, [botInfo, isMobile]);
+
   const handleViewBotProfile = useCallback(() => {
     if (botProfileLink) window.open(botProfileLink, "_blank");
   }, [botProfileLink]);
+
+  const handleJoinLobby = useCallback(() => {
+    if (joinLobbyLink) window.open(joinLobbyLink, "_blank");
+  }, [joinLobbyLink]);
 
   const handleRefreshPage = useCallback(() => {
     onClose(true);
@@ -145,21 +157,38 @@ export default function InventoryRequestModal({
             {t("COMMON.CLOSE")}
           </Button>
 
-          <Button
-            className={cn(
-              "h-9 px-4 text-xs font-semibold rounded-lg transition-colors",
-              botProfileLink
-                ? "bg-btn-grad text-white shadow-sm"
-                : "bg-white/2 border border-white/6 text-white/20 cursor-not-allowed",
-            )}
-            disabled={!botProfileLink}
-            onPress={handleViewBotProfile}
-          >
-            <span className="flex items-center gap-1.5">
-              <UserPlusIcon size={14} />
-              <span>Add Bot</span>
-            </span>
-          </Button>
+          <div className="flex items-center gap-2">
+            <Button
+              className={cn(
+                "h-9 px-4 text-xs font-semibold rounded-lg transition-colors",
+                joinLobbyLink
+                  ? "bg-btn-grad text-white shadow-sm"
+                  : "bg-white/2 border border-white/6 text-white/20 cursor-not-allowed",
+              )}
+              disabled={!joinLobbyLink}
+              onPress={handleJoinLobby}
+            >
+              <span className="flex items-center gap-1.5">
+                <LinkSimpleIcon size={14} />
+                <span>Join Lobby</span>
+              </span>
+            </Button>
+            <Button
+              className={cn(
+                "h-9 px-4 text-xs font-semibold rounded-lg transition-colors",
+                botProfileLink
+                  ? "bg-white/6 border border-white/8 text-white/70 hover:bg-white/10"
+                  : "bg-white/2 border border-white/6 text-white/20 cursor-not-allowed",
+              )}
+              disabled={!botProfileLink}
+              onPress={handleViewBotProfile}
+            >
+              <span className="flex items-center gap-1.5">
+                <UserPlusIcon size={14} />
+                <span>Add Bot</span>
+              </span>
+            </Button>
+          </div>
         </div>
       </div>
     </ModalContainer>
