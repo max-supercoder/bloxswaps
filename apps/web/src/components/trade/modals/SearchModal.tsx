@@ -40,12 +40,12 @@ export default function SearchModal({
       {/* Backdrop */}
       <button
         type="button"
-        className="fixed inset-0 z-40 bg-black/70 cursor-default"
+        className="fixed inset-0 z-100 bg-black/70 backdrop-blur-sm cursor-default"
         onClick={onClose}
         aria-label="Close search"
       />
       {/* Search overlay — gradient fades from dark to transparent */}
-      <div className="fixed inset-x-0 top-0 z-50 bg-linear-to-b from-[#0a0d15] to-transparent px-3 pt-3 pb-10">
+      <div className="fixed inset-x-0 top-0 z-110 bg-linear-to-b from-[#0a0d15] to-transparent px-3 pt-3 pb-10">
         <div className="flex items-center h-12 w-full px-3 gap-2">
           <div className="shrink-0 flex items-center justify-center text-white/25">
             <MagnifyingGlassIcon height={16} width={16} />
