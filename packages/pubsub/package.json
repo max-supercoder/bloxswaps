@@ -14,7 +14,7 @@
   "author": "",
   "license": "ISC",
   "dependencies": {
-    "node-redis": "^0.1.7",
+    "redis": "^5.11.0",
     "zod": "^4.3.6"
   }
 }
