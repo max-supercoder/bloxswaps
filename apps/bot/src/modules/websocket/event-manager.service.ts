@@ -1,0 +1,129 @@
+import { Injectable, Logger, type OnModuleInit } from "@nestjs/common";
+import type { BotWebSocket } from "../../common/types/connection.types";
+import type { EventType, WebSocketMessage } from "./schemas";
+import type { BaseEventHandler } from "./handlers/base.handler";
+import { ConnectionHandler } from "./handlers/connection/connection.handler";
+import { DisconnectModalHandler } from "./handlers/connection/disconnect-modal.handler";
+import { UpdateItemDetailsHandler } from "./handlers/inventory/update-item-details.handler";
+import { PlayerJoinedHandler } from "./handlers/player/player-joined.handler";
+import { PlayerLeftHandler } from "./handlers/player/player-left.handler";
+import { TradeAcceptRequestedHandler } from "./handlers/trade/trade-accept-requested.handler";
+import { TradeCancelledHandler } from "./handlers/trade/trade-cancelled.handler";
+import { TradeCompletedHandler } from "./handlers/trade/trade-completed.handler";
+import { TradeStartedHandler } from "./handlers/trade/trade-started.handler";
+import { TradeUpdatedHandler } from "./handlers/trade/trade-updated.handler";
+
+/**
+ * Modern Event Manager
+ * Clean, scalable event handling system with categorized handlers
+ */
+@Injectable()
+export class EventManagerService implements OnModuleInit {
+  private readonly logger = new Logger(EventManagerService.name);
+  private handlers = new Map<EventType, BaseEventHandler>();
+
+  constructor(
+    private readonly connectionHandler: ConnectionHandler,
+    private readonly tradeStartedHandler: TradeStartedHandler,
+    private readonly tradeUpdatedHandler: TradeUpdatedHandler,
+    private readonly tradeAcceptRequestedHandler: TradeAcceptRequestedHandler,
+    private readonly tradeCompletedHandler: TradeCompletedHandler,
+    private readonly tradeCancelledHandler: TradeCancelledHandler,
+    private readonly playerJoinedHandler: PlayerJoinedHandler,
+    private readonly playerLeftHandler: PlayerLeftHandler,
+    private readonly updateItemDetailsHandler: UpdateItemDetailsHandler,
+    private readonly disconnectModalHandler: DisconnectModalHandler,
+  ) {}
+
+  onModuleInit(): void {
+    this.registerHandlers();
+  }
+
+  /**
+   * Register all event handlers
+   */
+  private registerHandlers(): void {
+    // Connection events
+    this.registerHandler("on_connect", this.connectionHandler);
+
+    // Trade events
+    this.registerHandler("trade_started", this.tradeStartedHandler);
+    this.registerHandler("trade_updated", this.tradeUpdatedHandler);
+    this.registerHandler("trade_accept_requested", this.tradeAcceptRequestedHandler);
+    this.registerHandler("trade_completed", this.tradeCompletedHandler);
+    this.registerHandler("trade_cancelled", this.tradeCancelledHandler);
+
+    // Player events
+    this.registerHandler("player_joined", this.playerJoinedHandler);
+    this.registerHandler("player_left", this.playerLeftHandler);
+
+    // Inventory events
+    this.registerHandler("update_item_details", this.updateItemDetailsHandler);
+
+    // Bot lifecycle events
+    this.registerHandler("disconnect_modal", this.disconnectModalHandler);
+
+    this.logger.log(`Registered ${this.handlers.size} event handlers`);
+  }
+
+  /**
+   * Register a single event handler
+   */
+  private registerHandler(eventType: EventType, handler: BaseEventHandler): void {
+    this.handlers.set(eventType, handler);
+  }
+
+  /**
+   * Handle an incoming WebSocket event
+   */
+  async handleEvent(
+    eventType: EventType,
+    message: WebSocketMessage,
+    ws: BotWebSocket,
+  ): Promise<boolean> {
+    const handler = this.handlers.get(eventType);
+
+    if (!handler) {
+      this.logger.warn(`No handler found for event type: ${eventType}`);
+      return false;
+    }
+
+    try {
+      const isValid = await handler.validate(message);
+      if (!isValid) {
+        this.logger.warn(`Validation failed for ${eventType}`);
+        return false;
+      }
+
+      // Handle the event
+      await handler.handle(message, ws);
+
+      this.logger.log(`Successfully handled ${eventType} event`);
+      return true;
+    } catch (error) {
+      this.logger.error(`Error handling ${eventType} event:`, error);
+      return false;
+    }
+  }
+
+  /**
+   * Get list of registered event types
+   */
+  getRegisteredEvents(): EventType[] {
+    return Array.from(this.handlers.keys());
+  }
+
+  /**
+   * Check if an event type is supported
+   */
+  supportsEvent(eventType: string): boolean {
+    return this.handlers.has(eventType as EventType);
+  }
+
+  /**
+   * Get handler for a specific event type
+   */
+  getHandler(eventType: EventType): BaseEventHandler | undefined {
+    return this.handlers.get(eventType);
+  }
+}

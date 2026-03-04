@@ -1,0 +1,720 @@
+import { Injectable } from "@nestjs/common";
+import { type Bot, BotTradeStatus, type Prisma, TradeRole } from "@bloxswaps/database";
+import { MESSAGE_TYPES } from "../../../../constants/messaging.constants";
+import {
+  FRAUD_ALERTS_WEBHOOK,
+  INVENTORY_DIAGNOSTICS_WEBHOOK,
+} from "../../../../constants/webhook.constants";
+import type { TradeWithAllRelations } from "../../../trade/trade.types";
+import type { GameData, TradeStartedMessage } from "../../schemas";
+import type { TradeState } from "../../websocket.types";
+import type { TradeItem } from "../../schemas";
+import { performFraudCheck } from "../../utils/fraud-detection";
+import { BaseEventHandler } from "../base.handler";
+import { HandlerContext } from "../handler-context.service";
+import { TradeTimeoutService } from "../../../trade/trade-timeout.service";
+
+type TradeItemWithDetails = Prisma.TradeItemGetPayload<{
+  include: {
+    itemDetails: true;
+  };
+}>;
+
+type BotTradeFromTrade = TradeWithAllRelations["botTrades"][number];
+
+type InventoryItem = NonNullable<GameData["botInventory"]>[number];
+type InventoryDebug = NonNullable<GameData["botInventoryDebug"]>;
+type InventoryDebugEntry = InventoryDebug["rawItems"][number];
+
+type MissingItemDiagnostic = {
+  expectedName: string;
+  expectedType: string;
+  expectedQuantity: number;
+  availableQuantity: number;
+  totalQuantity: number;
+  snapshotAvailableQuantity: number;
+  snapshotTotalQuantity: number;
+  rawKeyMatches: InventoryDebugEntry[];
+  droppedUnknownTypeMatches: InventoryDebugEntry[];
+  sameNameDifferentType: Array<Pick<InventoryItem, "inGameName" | "type" | "quantity">>;
+  similarRawNames: string[];
+};
+
+/**
+ * Handles trade initiation events
+ */
+@Injectable()
+export class TradeStartedHandler extends BaseEventHandler<TradeStartedMessage> {
+  readonly eventName = "trade_started";
+  private readonly inventoryLogPrefix = "[TRADE_STARTED]";
+
+  constructor(
+    ctx: HandlerContext,
+    private readonly tradeTimeoutService: TradeTimeoutService,
+  ) {
+    super(ctx);
+  }
+
+  async handle(message: TradeStartedMessage): Promise<void> {
+    const { botId, userId } = message;
+    const { bot, userTrade, botTrade } = await this.resolveTradeContext(message);
+    await this.assertNoFraud(bot, userTrade, botTrade, message);
+    await this.assertExecutionOrder(bot, botTrade, userTrade, message);
+    const tradeState = this.initTradeState(botTrade, userTrade, message);
+    if (await this.validateUserInventory(botId, userTrade, tradeState, message)) return;
+    const botItemsToReceive = botTrade.items.filter((item) => item.tradeRole === TradeRole.APP);
+    if (await this.validateBotInventory(bot, userTrade, botItemsToReceive, tradeState, message)) return;
+    await this.addBotItemsAndNotify(bot, botId, botItemsToReceive, tradeState, message);
+    this.tradeTimeoutService.startTradeTimeout(
+      botTrade.id,
+      tradeState.userId,
+      botId,
+      this.ctx.gameSessionManager,
+    );
+    this.log("info", "Trade setup completed", {
+      tradeId: String(tradeState.tradeId),
+      botId,
+      userId,
+      expectedItems: String(tradeState.expectedItems.length),
+      botItemsAdded: String(tradeState.botItemsAdded),
+    });
+  }
+
+  private async resolveTradeContext(
+    message: TradeStartedMessage,
+  ): Promise<{ bot: Bot; userTrade: TradeWithAllRelations; botTrade: BotTradeFromTrade }> {
+    const { botId, username } = message;
+    const bot = await this.ctx.botService.database.getBotById(botId);
+    if (!bot) throw new Error(`Bot ${botId} not found`);
+
+    const userTrade = await this.ctx.tradeService.getUserTrade(username);
+    this.log("info", "Trade started - user trade", {
+      userTrade: userTrade ? String(userTrade.id) : "null",
+    });
+
+    if (!userTrade) {
+      await this.rejectTrade(botId);
+      throw new Error(`No active trade found for user ${username}`);
+    }
+
+    const botTrade = userTrade.botTrades.find((bt) => bt.status === BotTradeStatus.IN_PROGRESS);
+    if (!botTrade) throw new Error(`No active bot trade found for bot ${botId}`);
+
+    return { bot, userTrade, botTrade };
+  }
+
+  private async assertNoFraud(
+    bot: Bot,
+    userTrade: TradeWithAllRelations,
+    botTrade: BotTradeFromTrade,
+    message: TradeStartedMessage,
+  ): Promise<void> {
+    const { botId, userId, username } = message;
+    const { isFraud, reason, newBalance } = await performFraudCheck(
+      botTrade.items,
+      userTrade.user.siteBalance,
+    );
+    if (!isFraud) return;
+
+    this.log("info", "Fraud detected", {
+      botId,
+      botName: bot.name,
+      userId,
+      username,
+      reason: reason ?? "unknown",
+      newBalance: String(newBalance),
+    });
+    void this.ctx.notificationService.sendDiscordNotification(
+      `**Fraud Detected (Trade Started)**\n` +
+        `botId: ${botId}\n` +
+        `botName: ${bot.name}\n` +
+        `tradeId: ${userTrade.id}\n` +
+        `userId: ${userId}\n` +
+        `username: ${username}\n` +
+        `reason: ${reason}`,
+      FRAUD_ALERTS_WEBHOOK,
+    );
+    await this.rejectTrade(botId, userTrade.id, reason ?? "Fraud detected");
+    throw new Error(`Fraud detected for bot ${botId}: ${reason}`);
+  }
+
+  private async assertExecutionOrder(
+    bot: Bot,
+    botTrade: BotTradeFromTrade,
+    userTrade: TradeWithAllRelations,
+    message: TradeStartedMessage,
+  ): Promise<void> {
+    const { botId, userId, username } = message;
+    const nextPending = userTrade.botTrades
+      .sort((a, b) => a.executionOrder - b.executionOrder)
+      .find((bt) => bt.status === BotTradeStatus.IN_PROGRESS);
+
+    if (!nextPending || nextPending.botId === botId) return;
+
+    const nextBot = await this.ctx.botService.database.getBotById(nextPending.botId);
+    await Promise.all([
+      this.ctx.gameSessionManager.sendUserMessage(
+        botId,
+        MESSAGE_TYPES.CHAT_MESSAGE,
+        username,
+        `You should be trading with ${nextBot?.name} next, not ${bot.name}. Please trade with the next bot in the sequence.`,
+      ),
+      this.ctx.socialService
+        .sendFriendRequest(botTrade.botId, userId)
+        .then(() =>
+          this.ctx.gameSessionManager
+            .sendUserMessage(
+              botId,
+              MESSAGE_TYPES.CHAT_MESSAGE,
+              username,
+              `${nextBot?.name} tried sending you a connection request`,
+            )
+            .catch((e: unknown) =>
+              this.logger.error("Failed to send connection request message", e),
+            ),
+        )
+        .catch((e: unknown) => this.logger.error("Failed to send friend request", e)),
+      this.rejectTrade(botId),
+    ]);
+    throw new Error(`Execution order mismatch for bot ${botId}`);
+  }
+
+  private initTradeState(
+    botTrade: BotTradeFromTrade,
+    userTrade: TradeWithAllRelations,
+    message: TradeStartedMessage,
+  ): TradeState {
+    const { botId, username, gameData } = message;
+    const currentTradeState = this.ctx.gameSessionManager.getBotState(botId)?.currentTrade;
+    if (currentTradeState) {
+      this.log("info", "Trade already started for bot", {
+        botId,
+        tradeId: String(currentTradeState.tradeId),
+      });
+      this.log("info", "Clearing trade state for bot", {
+        tradeId: String(currentTradeState.tradeId),
+      });
+      this.ctx.gameSessionManager.clearBotTrade(botId);
+    }
+
+    const tradeState: TradeState = {
+      tradeId: botTrade.id,
+      userId: userTrade.user.id,
+      robloxUserId: userTrade.user.robloxUserId,
+      robloxUsername: username,
+      botItemsAdded: false,
+      userItems: [],
+      botItems: [],
+      expectedItems: botTrade.items
+        .filter((item) => item.tradeRole === TradeRole.USER)
+        .map((item) => ({
+          name: item.itemDetails.inGameName,
+          quantity: item.quantity,
+          category: item.itemDetails.type,
+        })),
+      expectedBotItems: botTrade.items
+        .filter((item) => item.tradeRole === TradeRole.APP)
+        .map((item) => ({
+          name: item.itemDetails.inGameName,
+          quantity: item.quantity,
+          category: item.itemDetails.type,
+        })),
+      gameData,
+    };
+
+    this.ctx.gameSessionManager.setBotTrade(botId, tradeState);
+    return tradeState;
+  }
+
+  private async validateUserInventory(
+    botId: string,
+    userTrade: TradeWithAllRelations,
+    tradeState: TradeState,
+    message: TradeStartedMessage,
+  ): Promise<boolean> {
+    const userInventory = message.gameData?.userInventory || [];
+    const userMissingItems = tradeState.expectedItems.filter((expectedItem) => {
+      const userQuantity = this.getInventoryQuantity(
+        userInventory,
+        expectedItem.name,
+        expectedItem.category,
+      );
+      return userQuantity < expectedItem.quantity;
+    });
+
+    if (userMissingItems.length === 0) return false;
+    await this.handleMissingItems(botId, userTrade, userMissingItems);
+    return true;
+  }
+
+  private async validateBotInventory(
+    bot: Bot,
+    userTrade: TradeWithAllRelations,
+    botItemsToReceive: TradeItemWithDetails[],
+    tradeState: TradeState,
+    message: TradeStartedMessage,
+  ): Promise<boolean> {
+    const { botId, username } = message;
+    if (botItemsToReceive.length === 0) return false;
+
+    let botInventory = message.gameData?.botInventory;
+
+    if (!botInventory || botInventory.length === 0) {
+      this.log("info", "Missing bot inventory snapshot in trade_started payload", {
+        botId,
+        tradeId: String(userTrade.id),
+        username,
+      });
+      botInventory = await this.requestLiveBotInventory(bot, userTrade.id, username);
+      if (botInventory?.length) this.ctx.gameSessionManager.setBotTrade(botId, { ...tradeState, gameData: { ...tradeState.gameData, botInventory } });
+    }
+
+    if (!botInventory || botInventory.length === 0) {
+      await this.handleBotInventoryUnavailable(bot, userTrade);
+      return true;
+    }
+
+    const botMissingItems = botItemsToReceive.filter((item) => {
+      const botQuantity = this.getInventoryQuantity(
+        botInventory,
+        item.itemDetails.inGameName,
+        item.itemDetails.type,
+      );
+      return botQuantity < item.quantity;
+    });
+
+    if (botMissingItems.length === 0) return false;
+
+    const botInventoryDebug = message.gameData?.botInventoryDebug;
+    const missingItemDiagnostics = this.buildMissingItemDiagnostics(
+      botMissingItems,
+      botInventory,
+      botInventoryDebug,
+    );
+
+    this.log("info", "Bot inventory mismatch before cancellation", {
+      botId,
+      botName: bot.name,
+      tradeId: String(userTrade.id),
+      username,
+      botInventoryCount: String(botInventory.length),
+    });
+    this.sendInventoryDiagnosticsText(
+      "Bot inventory mismatch before cancellation",
+      this.buildMismatchDiscordLines({
+        botId,
+        botName: bot.name,
+        tradeId: userTrade.id,
+        username,
+        botInventoryCount: botInventory.length,
+        diagnostics: missingItemDiagnostics,
+        botInventoryDebug,
+      }),
+    );
+
+    await this.handleBotMissingItems(bot, userTrade, botMissingItems, botInventory);
+    return true;
+  }
+
+  private async addBotItemsAndNotify(
+    bot: Bot,
+    botId: string,
+    botItemsToReceive: TradeItemWithDetails[],
+    tradeState: TradeState,
+    message: TradeStartedMessage,
+  ): Promise<void> {
+    const { username } = message;
+
+    if (botItemsToReceive.length > 0) {
+      const botItems = botItemsToReceive.map((item) => ({
+        name: item.itemDetails.inGameName,
+        quantity: item.quantity,
+        category: item.itemDetails.type,
+      }));
+
+      if (!tradeState.botItemsAdded) await Promise.all([this.ctx.gameSessionManager.addItemsToTrade(botId, botItems), this.ctx.gameSessionManager.setBotTrade(botId, { ...tradeState, botItemsAdded: true })]);
+    }
+
+    if (tradeState.expectedItems.length > 0) {
+      const itemsNeeded = tradeState.expectedItems
+        .map((item) => `${item.quantity}x${this.ctx.itemDetailsCache.getDisplayName(item.name)}`)
+        .join(", ");
+
+      this.ctx.gameSessionManager
+        .sendUserMessage(botId, MESSAGE_TYPES.ITEMS_NEEDED, username, itemsNeeded)
+        .catch((err: unknown) => this.logger.error("Failed to send items needed message", err));
+    }
+    this.ctx.gameSessionManager
+      .sendUserMessage(botId, MESSAGE_TYPES.GENERAL_MESSAGE, bot.name, "is now busy with a trade.")
+      .catch((err: unknown) => this.logger.error("Failed to send general message", err));
+  }
+
+  private normalizeInventoryField(value: string): string {
+    return value.trim().toLowerCase();
+  }
+
+  private getInventoryQuantity(
+    inventory: InventoryItem[],
+    expectedName: string,
+    expectedType: string,
+  ): number {
+    const normalizedName = this.normalizeInventoryField(expectedName);
+    const normalizedType = this.normalizeInventoryField(expectedType);
+
+    return inventory
+      .filter(
+        (item) =>
+          this.normalizeInventoryField(item.inGameName) === normalizedName &&
+          this.normalizeInventoryField(item.type) === normalizedType,
+      )
+      .reduce((total, item) => total + item.quantity, 0);
+  }
+
+  private getInventoryQuantityByName(inventory: InventoryItem[], expectedName: string): number {
+    const normalizedName = this.normalizeInventoryField(expectedName);
+
+    return inventory
+      .filter((item) => this.normalizeInventoryField(item.inGameName) === normalizedName)
+      .reduce((total, item) => total + item.quantity, 0);
+  }
+
+  private sendInventoryDiagnosticsLog(title: string, details: Record<string, unknown>): void {
+    const payload = JSON.stringify(details, null, 2);
+    const maxPayloadLength = 3000;
+    const truncatedPayload =
+      payload.length > maxPayloadLength ? `${payload.slice(0, maxPayloadLength)}\n...` : payload;
+
+    void this.ctx.notificationService.sendDiscordNotification(
+      `**${this.inventoryLogPrefix} ${title}**\n\`\`\`json\n${truncatedPayload}\n\`\`\``,
+      INVENTORY_DIAGNOSTICS_WEBHOOK,
+    );
+  }
+
+  private sendInventoryDiagnosticsText(title: string, lines: string[]): void {
+    const payload = lines.join("\n");
+    const maxPayloadLength = 3200;
+    const truncatedPayload =
+      payload.length > maxPayloadLength ? `${payload.slice(0, maxPayloadLength)}\n...` : payload;
+
+    void this.ctx.notificationService.sendDiscordNotification(
+      `**${this.inventoryLogPrefix} ${title}**\n${truncatedPayload}`,
+      INVENTORY_DIAGNOSTICS_WEBHOOK,
+    );
+  }
+
+  private normalizeForSimilarity(value: string): string {
+    return this.normalizeInventoryField(value).replace(/[^a-z0-9]/g, "");
+  }
+
+  private findSimilarRawNames(expectedName: string, rawItems: InventoryDebugEntry[]): string[] {
+    const expected = this.normalizeForSimilarity(expectedName);
+    if (!expected) return [];
+
+    const uniqueNames = Array.from(new Set(rawItems.map((entry) => entry.name)));
+    const similarNames = uniqueNames.filter((name) => {
+      const normalized = this.normalizeForSimilarity(name);
+      if (!normalized || normalized === expected) return false;
+      return normalized.includes(expected) || expected.includes(normalized);
+    });
+
+    return similarNames.slice(0, 3);
+  }
+
+  private buildMissingItemDiagnostics(
+    botMissingItems: TradeItemWithDetails[],
+    botInventory: InventoryItem[],
+    botInventoryDebug?: GameData["botInventoryDebug"],
+  ): MissingItemDiagnostic[] {
+    const rawItems = botInventoryDebug?.rawItems ?? [];
+    const droppedUnknownType = botInventoryDebug?.droppedUnknownType ?? [];
+
+    return botMissingItems.map((item) => {
+      const expectedName = item.itemDetails.inGameName;
+      const expectedType = item.itemDetails.type;
+      const normalizedExpectedName = this.normalizeInventoryField(expectedName);
+      const snapshotAvailableQuantity = this.getInventoryQuantity(
+        botInventory,
+        expectedName,
+        expectedType,
+      );
+
+      const rawKeyMatches = rawItems.filter(
+        (entry) => this.normalizeInventoryField(entry.name) === normalizedExpectedName,
+      );
+      const droppedUnknownTypeMatches = droppedUnknownType.filter(
+        (entry) => this.normalizeInventoryField(entry.name) === normalizedExpectedName,
+      );
+      const sameNameDifferentType = botInventory
+        .filter(
+          (inv) =>
+            this.normalizeInventoryField(inv.inGameName) === normalizedExpectedName &&
+            this.normalizeInventoryField(inv.type) !== this.normalizeInventoryField(expectedType),
+        )
+        .map((inv) => ({
+          inGameName: inv.inGameName,
+          type: inv.type,
+          quantity: inv.quantity,
+        }));
+      const rawTotalQuantity = rawKeyMatches.reduce((total, entry) => total + entry.quantity, 0);
+      const snapshotTotalQuantity =
+        rawItems.length > 0
+          ? rawTotalQuantity
+          : this.getInventoryQuantityByName(botInventory, expectedName);
+
+      return {
+        expectedName,
+        expectedType,
+        expectedQuantity: item.quantity,
+        availableQuantity: item.itemDetails.availableQuantity,
+        totalQuantity: item.itemDetails.totalQuantity,
+        snapshotAvailableQuantity,
+        snapshotTotalQuantity,
+        rawKeyMatches,
+        droppedUnknownTypeMatches,
+        sameNameDifferentType,
+        similarRawNames: this.findSimilarRawNames(expectedName, rawItems),
+      };
+    });
+  }
+
+  private formatDebugEntryList(entries: InventoryDebugEntry[], limit = 3): string {
+    if (entries.length === 0) return "none";
+
+    const shownEntries = entries
+      .slice(0, limit)
+      .map((entry) => `${entry.section}:${entry.name}x${entry.quantity}`);
+    const hiddenCount = entries.length - shownEntries.length;
+    if (hiddenCount > 0) shownEntries.push(`+${hiddenCount} more`);
+
+    return shownEntries.join(", ");
+  }
+
+  private formatTypeMismatchList(
+    entries: MissingItemDiagnostic["sameNameDifferentType"],
+    limit = 3,
+  ): string {
+    if (entries.length === 0) return "none";
+
+    const shownEntries = entries.slice(0, limit).map((entry) => `${entry.type}x${entry.quantity}`);
+    const hiddenCount = entries.length - shownEntries.length;
+    if (hiddenCount > 0) shownEntries.push(`+${hiddenCount} more`);
+
+    return shownEntries.join(", ");
+  }
+
+  private buildMismatchDiscordLines(params: {
+    botId: string;
+    botName: string;
+    tradeId: string;
+    username: string;
+    botInventoryCount: number;
+    diagnostics: MissingItemDiagnostic[];
+    botInventoryDebug?: GameData["botInventoryDebug"];
+  }): string[] {
+    const { botId, botName, tradeId, username, botInventoryCount, diagnostics, botInventoryDebug } =
+      params;
+
+    const lines = [
+      `botId: ${botId}`,
+      `botName: ${botName}`,
+      `tradeId: ${tradeId}`,
+      `username: ${username}`,
+      `snapshotItems: ${botInventoryCount}`,
+      `rawInventoryKeys: ${botInventoryDebug?.rawItems.length ?? 0}`,
+      `droppedUnknownType: ${botInventoryDebug?.droppedUnknownType.length ?? 0}`,
+      `missingItems: ${diagnostics.length}`,
+      "",
+      "missing diagnostics:",
+    ];
+
+    const maxItems = 5;
+    diagnostics.slice(0, maxItems).forEach((diagnostic) => {
+      lines.push(
+        `- ${diagnostic.expectedName} (${diagnostic.expectedType}) need ${diagnostic.expectedQuantity}, db available ${diagnostic.availableQuantity}, db total ${diagnostic.totalQuantity}, snapshot available ${diagnostic.snapshotAvailableQuantity}`,
+      );
+      lines.push(`  rawKeys: ${this.formatDebugEntryList(diagnostic.rawKeyMatches, 2)}`);
+      lines.push(
+        `  droppedUnknownType: ${this.formatDebugEntryList(diagnostic.droppedUnknownTypeMatches, 2)}`,
+      );
+      lines.push(
+        `  sameNameDifferentType: ${this.formatTypeMismatchList(diagnostic.sameNameDifferentType, 2)}`,
+      );
+      lines.push(
+        `  similarRawNames: ${
+          diagnostic.similarRawNames.length > 0 ? diagnostic.similarRawNames.join(", ") : "none"
+        }`,
+      );
+    });
+
+    if (diagnostics.length > maxItems) {
+      lines.push(`...and ${diagnostics.length - maxItems} more missing item(s)`);
+    }
+
+    return lines;
+  }
+
+  private async requestLiveBotInventory(
+    bot: Bot,
+    tradeId: string,
+    username: string,
+  ): Promise<InventoryItem[] | undefined> {
+    try {
+      const inventoryResponse = await this.ctx.gameSessionManager.getUserInventory(
+        bot.id,
+        bot.name,
+      );
+
+      if (!inventoryResponse.success || !inventoryResponse.data?.items) {
+        this.log("info", "Live bot inventory request failed during trade start", {
+          botId: bot.id,
+          botName: bot.name,
+          tradeId,
+          username,
+          success: String(inventoryResponse.success),
+          error: inventoryResponse.error ?? "missing inventory data",
+        });
+        this.sendInventoryDiagnosticsLog("Live inventory request failed", {
+          botId: bot.id,
+          botName: bot.name,
+          tradeId,
+          username,
+          success: inventoryResponse.success,
+          error: inventoryResponse.error ?? "missing inventory data",
+        });
+        return;
+      }
+
+      return inventoryResponse.data.items;
+    } catch (error) {
+      const errorMessage = error instanceof Error ? error.message : "Unknown error";
+      this.log("error", "Error requesting live bot inventory during trade start", {
+        botId: bot.id,
+        botName: bot.name,
+        tradeId,
+        username,
+        error: errorMessage,
+      });
+      this.sendInventoryDiagnosticsLog("Live inventory request threw", {
+        botId: bot.id,
+        botName: bot.name,
+        tradeId,
+        username,
+        error: errorMessage,
+      });
+      return;
+    }
+  }
+
+  private async handleMissingItems(
+    botId: string,
+    userTrade: TradeWithAllRelations,
+    missingItems: TradeItem[],
+  ): Promise<void> {
+    const missingItemsText = missingItems
+      .map((item) => `${item.quantity}x${this.ctx.itemDetailsCache.getDisplayName(item.name)}`)
+      .join(", ");
+
+    await Promise.all([
+      this.ctx.gameSessionManager.sendUserMessage(
+        botId,
+        MESSAGE_TYPES.MISSING_ITEMS,
+        userTrade.user.robloxUsername,
+        missingItemsText,
+      ),
+      this.rejectTrade(botId, userTrade.id, "User missing required items"),
+      this.fetchAndUpdateUserInventory(botId, userTrade.user.robloxUsername),
+    ]);
+  }
+
+  private async handleBotMissingItems(
+    bot: Bot,
+    userTrade: TradeWithAllRelations,
+    missingItems: TradeItemWithDetails[],
+    botInventorySnapshot?: InventoryItem[],
+  ): Promise<void> {
+    const missingItemsText = missingItems
+      .map(
+        (item) =>
+          `${item.quantity}x ${this.ctx.itemDetailsCache.getDisplayName(item.itemDetails.inGameName)}`,
+      )
+      .join(", ");
+
+    this.log("info", "Bot missing required items for trade", {
+      botId: bot.id,
+      botName: bot.name,
+      tradeId: String(userTrade.id),
+      missingItems: String(missingItems.length),
+      missingItemsText,
+    });
+
+    await Promise.all([
+      this.ctx.gameSessionManager.sendUserMessage(
+        bot.id,
+        MESSAGE_TYPES.CHAT_MESSAGE,
+        userTrade.user.robloxUsername,
+        `Sorry, I'm missing the following items: ${missingItemsText}`,
+      ),
+      this.rejectTrade(bot.id, userTrade.id, "Bot missing required items"),
+    ]);
+
+    if (botInventorySnapshot?.length) {
+      try {
+        await this.ctx.inventoryService.syncBotInventory({
+          id: bot.id,
+          name: bot.name,
+          items: botInventorySnapshot,
+          game: "MM2",
+        });
+      } catch (error) {
+        this.log("error", "Failed to sync bot inventory from trade snapshot", {
+          botId: bot.id,
+          tradeId: String(userTrade.id),
+          error: error instanceof Error ? error.message : String(error),
+        });
+        this.updateBotInventory(bot).catch((fallbackError: unknown) => {
+          this.log("error", "Failed to refresh bot inventory after snapshot sync failure", {
+            botId: bot.id,
+            tradeId: String(userTrade.id),
+            error: fallbackError instanceof Error ? fallbackError.message : String(fallbackError),
+          });
+        });
+      }
+      return;
+    }
+
+    this.updateBotInventory(bot).catch((error: unknown) => {
+      this.log("error", "Failed to get bot inventory for trade", {
+        botId: bot.id,
+        tradeId: String(userTrade.id),
+        error: error instanceof Error ? error.message : String(error),
+      });
+    });
+  }
+
+  private async handleBotInventoryUnavailable(
+    bot: Bot,
+    userTrade: TradeWithAllRelations,
+  ): Promise<void> {
+    this.log("info", "Bot inventory unavailable for trade start validation", {
+      botId: bot.id,
+      botName: bot.name,
+      tradeId: String(userTrade.id),
+    });
+    this.sendInventoryDiagnosticsLog("Bot inventory unavailable for trade start validation", {
+      botId: bot.id,
+      botName: bot.name,
+      tradeId: userTrade.id,
+      robloxUsername: userTrade.user.robloxUsername,
+    });
+
+    await Promise.all([
+      this.ctx.gameSessionManager.sendUserMessage(
+        bot.id,
+        MESSAGE_TYPES.CHAT_MESSAGE,
+        userTrade.user.robloxUsername,
+        "Sorry, I couldn't verify my inventory right now. Please retry in a moment.",
+      ),
+      this.rejectTrade(bot.id, userTrade.id, "Bot inventory unavailable"),
+    ]);
+  }
+}

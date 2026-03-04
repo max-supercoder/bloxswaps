@@ -1,0 +1,144 @@
+import { Logger } from "@nestjs/common";
+import { type Bot, BotTradeStatus } from "@bloxswaps/database";
+import { BLOCK_WARN_MESSAGE } from "../../../constants/bot.constants";
+import { MESSAGE_TYPES } from "../../../constants/messaging.constants";
+import type { BotWebSocket } from "../../../common/types/connection.types";
+import type { EventType, WebSocketMessage } from "../schemas";
+import type { TradeState } from "../websocket.types";
+import type { HandlerContext } from "./handler-context.service";
+
+export abstract class BaseEventHandler<TMessage extends WebSocketMessage = WebSocketMessage> {
+  protected readonly logger = new Logger(this.constructor.name);
+
+  abstract readonly eventName: EventType;
+
+  constructor(protected readonly ctx: HandlerContext) {}
+
+  public async fetchAndUpdateUserInventory(botId: string, username: string) {
+    return this.ctx.gameSessionManager
+      .getUserInventory(botId, username)
+      .then((inventoryResponse) => {
+        if (inventoryResponse.success && inventoryResponse.data?.items) {
+          this.ctx.inventoryService.updateUserInventory(username, inventoryResponse.data.items);
+        }
+      })
+      .catch((error: unknown) => {
+        this.log("error", "Failed to fetch and update user inventory", {
+          botId,
+          username,
+          error,
+        });
+      });
+  }
+
+  public async updateBotInventory(bot: Bot): Promise<void> {
+    const inventoryResponse = await this.ctx.gameSessionManager.getUserInventory(bot.id, bot.name);
+
+    if (!inventoryResponse.success) {
+      throw new Error(inventoryResponse.error || "Failed to fetch bot inventory from game");
+    }
+
+    if (!inventoryResponse.data?.items) {
+      throw new Error("Bot inventory response did not include items");
+    }
+
+    await this.ctx.inventoryService.syncBotInventory({
+      id: bot.id,
+      name: bot.name,
+      items: inventoryResponse.data.items,
+      game: "MM2",
+    });
+  }
+
+  abstract handle(message: TMessage, ctx?: BotWebSocket): Promise<void>;
+
+  async validate(_message: TMessage): Promise<boolean> {
+    return true;
+  }
+
+  protected async informIfMoreTrades(tradeState: TradeState, botId: Bot["id"]): Promise<void> {
+    const updatedTrade = await this.ctx.tradeService.getBotTradeById(tradeState.tradeId, true);
+    if (!updatedTrade) {
+      this.log("error", "Missing updated trade", { botId, tradeId: tradeState.tradeId });
+      return;
+    }
+    const parentTrade = await this.ctx.tradeService.getTradeById(updatedTrade.tradeId, true);
+    if (!parentTrade) {
+      this.log("error", "Missing parent trade", { botId, tradeId: updatedTrade.tradeId });
+      return;
+    }
+    const nextPending = parentTrade.botTrades.find(
+      (bt) =>
+        bt.executionOrder === updatedTrade.executionOrder + 1 &&
+        bt.status === BotTradeStatus.IN_PROGRESS,
+    );
+
+    this.log("info", "Next pending bot", { nextPending });
+
+    const username = parentTrade.user.robloxUsername ?? parentTrade.user.robloxDisplayName;
+
+    if (nextPending) {
+      const nextBot = await this.ctx.botService.database.getBotById(nextPending.botId);
+      const nextBotName = nextBot?.name || "the next bot";
+      await this.ctx.gameSessionManager.sendUserMessage(
+        botId,
+        MESSAGE_TYPES.CHAT_MESSAGE,
+        username,
+        `The next trade is with ${nextBotName}. Please join that bot next. `,
+      );
+      this.ctx.socialService.sendFriendRequest(nextPending.botId, parentTrade.user.robloxUserId)
+        .then(() =>
+          this.ctx.gameSessionManager
+            .sendUserMessage(
+              botId,
+              MESSAGE_TYPES.CHAT_MESSAGE,
+              username,
+              `${nextBotName} tried sending you a connection request`,
+            )
+            .catch((e: unknown) => this.logger.error("Failed to send connection request message", e)),
+        )
+        .catch((e: unknown) => this.logger.error("Failed to send friend request", e));
+    } else {
+      await this.ctx.gameSessionManager.sendUserMessage(
+        botId,
+        MESSAGE_TYPES.CHAT_MESSAGE,
+        username,
+        "The trade sequence is complete. Thank you for using BloxSwaps!",
+      );
+    }
+    await this.ctx.gameSessionManager.sendUserMessage(
+      botId,
+      MESSAGE_TYPES.CHAT_MESSAGE,
+      username,
+      BLOCK_WARN_MESSAGE,
+    );
+  }
+
+  protected async rejectTrade(botId: string, cancelTradeId?: string, cancelReason?: string): Promise<void> {
+    const ops: Promise<unknown>[] = [this.ctx.gameSessionManager.declineTrade(botId)];
+    if (cancelTradeId && cancelReason)
+      ops.push(this.ctx.tradeService.cancelEntireTrade(cancelTradeId, cancelReason));
+    await Promise.all(ops);
+    this.ctx.gameSessionManager.clearBotTrade(botId);
+  }
+
+  protected log(
+    level: "info" | "warn" | "error",
+    message: string,
+    data?: Record<string, unknown>,
+  ): void {
+    const prefix = `[${this.eventName.toUpperCase()}]`;
+
+    switch (level) {
+      case "info":
+        this.logger.log(`${prefix} ${message}`, data || "");
+        break;
+      case "warn":
+        this.logger.warn(`${prefix} ${message}`, data || "");
+        break;
+      case "error":
+        this.logger.error(`${prefix} ${message}`, data || "");
+        break;
+    }
+  }
+}
