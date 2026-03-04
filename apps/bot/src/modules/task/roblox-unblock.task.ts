@@ -1,5 +1,4 @@
 import { Logger } from "@nestjs/common";
-import { ROBLOX_BLOCK_DURATION } from "../../constants/bot.constants";
 import { type TaskContext, type TaskResult, TaskStatus } from "../../common/types/task.types";
 import { BaseTask } from "./base.task";
 import type { RobloxBlockQueueService } from "../roblox/roblox-block-queue.service";
@@ -8,7 +7,6 @@ import type { CookieManagerService } from "../social/cookie-manager.service";
 interface RobloxUnblockTaskContext extends TaskContext {
   botId: string;
   userId: number;
-  blockTimestamp: number;
 }
 
 interface RobloxUnblockTaskResult {
@@ -29,7 +27,6 @@ export class RobloxUnblockTask extends BaseTask<RobloxUnblockTaskContext, Roblox
   constructor(
     botId: string,
     userId: number,
-    blockTimestamp: number,
     robloxBlockQueueService: Pick<RobloxBlockQueueService, "unblockUser">,
     cookieManager: Pick<CookieManagerService, "getValidCookie">,
   ) {
@@ -39,7 +36,6 @@ export class RobloxUnblockTask extends BaseTask<RobloxUnblockTaskContext, Roblox
       createdAt: new Date(),
       botId,
       userId,
-      blockTimestamp,
     });
     this.robloxBlockQueueService = robloxBlockQueueService;
     this.cookieManager = cookieManager;
@@ -47,30 +43,7 @@ export class RobloxUnblockTask extends BaseTask<RobloxUnblockTaskContext, Roblox
 
   protected async executeTask(): Promise<TaskResult<RobloxUnblockTaskResult>> {
     try {
-      const { botId, userId, blockTimestamp } = this.context;
-      const now = Date.now();
-
-      if (now - blockTimestamp < ROBLOX_BLOCK_DURATION) {
-        const remainingTime = ROBLOX_BLOCK_DURATION - (now - blockTimestamp);
-        setTimeout(() => {
-          new RobloxUnblockTask(
-            botId,
-            userId,
-            blockTimestamp,
-            this.robloxBlockQueueService,
-            this.cookieManager,
-          );
-          this.logger.log(
-            `[RobloxUnblockTask] Rescheduling unblock for user ${userId} in ${remainingTime}ms`,
-          );
-        }, remainingTime);
-
-        return this.createSuccessResult({
-          userId,
-          botId,
-          unblocked: false,
-        });
-      }
+      const { botId, userId } = this.context;
 
       const cookie = await this.cookieManager.getValidCookie(botId);
 
