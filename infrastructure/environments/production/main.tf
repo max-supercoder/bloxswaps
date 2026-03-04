@@ -73,3 +73,12 @@ module "grafana" {
   private_subnets            = module.network.private_subnets
   private_subnet_cidr_blocks = module.network.vpc_private_subnet_cidr_blocks
 }
+
+module "redis" {
+  source = "../../modules/redis"
+
+  environment     = var.environment
+  private_subnets = module.network.private_subnets
+  vpc_id          = module.network.vpc_id
+  client_sg_ids   = [module.vpn.vpn_sg_id, module.api.api_sg_id]
+}
