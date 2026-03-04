@@ -37,6 +37,7 @@ import {
 } from 'src/constants/trade.constants';
 import { BotService } from '../bot/bot.service';
 import { PrismaService } from '../prisma/prisma.service';
+import { PubSubService } from '../pubsub/pubsub.service';
 import { SettingService } from '../setting/setting.service';
 import { UserService } from '../user/user.service';
 
@@ -44,6 +45,7 @@ import { UserService } from '../user/user.service';
 export class TradeService {
   constructor(
     private prisma: PrismaService,
+    private pubSub: PubSubService,
     private userService: UserService,
     private settingService: SettingService,
     private botService: BotService
@@ -303,7 +305,7 @@ export class TradeService {
 
     // Execute transaction - bot load query and allocation are inside
     // to prevent concurrent trades from seeing stale bot state
-    return await this.prisma.$transaction(async (tx) => {
+    const trade = await this.prisma.$transaction(async (tx) => {
       const botsByLoad = await this.botService.getBotsOrderedByLoad(tx);
       if (botsByLoad.length === 0)
         throw new InternalServerErrorException('No bots available to trade with');
@@ -422,6 +424,18 @@ export class TradeService {
         },
       });
     });
+
+    // Publish updated quantities after transaction commits
+    await Promise.all(
+      tradeMap.receiveItems.map((item) =>
+        this.pubSub.publish('item:quantity', {
+          itemDetailsId: item.id,
+          quantity: item.itemDetails.availableQuantity - item.quantity,
+        })
+      )
+    );
+
+    return trade;
   }
 
   /**
@@ -580,8 +594,8 @@ export class TradeService {
   async freeItemAvailibility(tradeItems: Pick<TradeMapEntry, 'id' | 'quantity'>[]) {
     // Increment up the available quantities
     await Promise.all(
-      tradeItems.map(({ id, quantity }) =>
-        this.prisma.itemDetails.update({
+      tradeItems.map(async ({ id, quantity }) => {
+        const updated = await this.prisma.itemDetails.update({
           where: {
             id,
           },
@@ -590,8 +604,13 @@ export class TradeService {
               increment: quantity,
             },
           },
-        })
-      )
+        });
+
+        await this.pubSub.publish('item:quantity', {
+          itemDetailsId: updated.id,
+          quantity: updated.availableQuantity,
+        });
+      })
     );
   }
 
