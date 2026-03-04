@@ -427,6 +427,15 @@ importers:
         specifier: ^5.8.3
         version: 5.8.3
 
+  packages/pubsub:
+    dependencies:
+      node-redis:
+        specifier: ^0.1.7
+        version: 0.1.7
+      zod:
+        specifier: ^4.3.6
+        version: 4.3.6
+
   packages/tsconfig: {}
 
 packages:
@@ -6198,6 +6207,10 @@ packages:
   node-int64@0.4.0:
     resolution: {integrity: sha512-O5lz91xSOeoXP6DulyHfllpq+Eg00MWitZIbtPfoSEvqIHdl5gfcY6hYzDWnj0qD5tz52PI08u9qUvSVeUBeHw==}
 
+  node-redis@0.1.7:
+    resolution: {integrity: sha512-OVxT8FuV3h+3XSEqtA1PKQkvDJ231R7GbgByj/DHzLhG2h2oQx7FjQFcDVy7JlVnecTJtVv7TTWrv3845DytWw==}
+    deprecated: Package no longer supported. Contact Support at https://www.npmjs.com/support for more info.
+
   node-releases@2.0.19:
     resolution: {integrity: sha512-xxOWJsBKtzAq7DY0J+DTzuz58K8e7sJbdgwkbMWQe8UYB6ekmsQ45q0M/tJDsGaZmbC+l7n57UV8Hl5tHxO9uw==}
 
@@ -7962,6 +7975,9 @@ packages:
 
   zod@3.24.2:
     resolution: {integrity: sha512-lY7CDW43ECgW9u1TcT3IoXHflywfVqDYze4waEz812jR/bZ8FHDsl7pFQoSZTz5N+2NqRXs8GBwnAwo3ZNxqhQ==}
+
+  zod@4.3.6:
+    resolution: {integrity: sha512-rftlrkhHZOcjDwkGlnUtZZkvaPHCsDATp4pGpuOOMDaTdDDXF91wuVDJoWoPsKX/3YPQ5fHuF3STjcYyKr+Qhg==}
 
   zustand@5.0.3:
     resolution: {integrity: sha512-14fwWQtU3pH4dE0dOpdMiWjddcH+QzKIgk1cl8epwSE7yag43k/AD/m4L6+K7DytAOr9gGBe3/EXj9g7cdostg==}
@@ -15004,6 +15020,8 @@ snapshots:
 
   node-int64@0.4.0: {}
 
+  node-redis@0.1.7: {}
+
   node-releases@2.0.19: {}
 
   nodemon@3.1.9:
@@ -16759,6 +16777,8 @@ snapshots:
   yoctocolors@2.1.1: {}
 
   zod@3.24.2: {}
+
+  zod@4.3.6: {}
 
   zustand@5.0.3(@types/react@19.0.12)(immer@11.1.4)(react@19.2.3)(use-sync-external-store@1.6.0(react@19.2.3)):
     optionalDependencies:

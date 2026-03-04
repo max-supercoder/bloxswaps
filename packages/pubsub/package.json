@@ -12,5 +12,9 @@
   },
   "keywords": [],
   "author": "",
-  "license": "ISC"
+  "license": "ISC",
+  "dependencies": {
+    "node-redis": "^0.1.7",
+    "zod": "^4.3.6"
+  }
 }
