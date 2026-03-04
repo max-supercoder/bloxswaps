@@ -1,13 +1,7 @@
 import { z } from "zod";
-import { ItemsMapSchema } from "../shared/common.schema.js";
+import { ItemsMapSchema } from "../shared/common.schema";
 
-// Updated UserInventorySchema to use the same dictionary base
-export const UserInventorySchema = z.object({
-  userId: z.string(),
-  items: ItemsMapSchema,
-});
-
-// Update the BotInventorySchema to match the actual data structure
+// BotInventorySchema to match the actual data structure
 export const BotInventorySchema = z.object({
   items: ItemsMapSchema,
   id: z.string(),

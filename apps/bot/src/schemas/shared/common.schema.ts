@@ -12,7 +12,7 @@ export const ItemDetailsSchema = z.object({
   image: z.string(),
 });
 
-export const ItemSchema = z.object({
+const ItemSchema = z.object({
   quantity: z.number().int().min(0),
   type: z.string(),
   inGameName: z.string(),

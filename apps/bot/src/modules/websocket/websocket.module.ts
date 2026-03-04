@@ -1,0 +1,58 @@
+import { Module, forwardRef } from "@nestjs/common";
+import { WebSocketGateway } from "./websocket.gateway";
+import { WebSocketManagerService } from "./websocket-manager.service";
+import { BotCommunicationManagerService } from "./bot-communication-manager.service";
+import { GameSessionManagerService } from "./game-session-manager.service";
+import { EventManagerService } from "./event-manager.service";
+import { ConnectionHandler } from "./handlers/connection/connection.handler";
+import { DisconnectModalHandler } from "./handlers/connection/disconnect-modal.handler";
+import { UpdateItemDetailsHandler } from "./handlers/inventory/update-item-details.handler";
+import { PlayerJoinedHandler } from "./handlers/player/player-joined.handler";
+import { PlayerLeftHandler } from "./handlers/player/player-left.handler";
+import { TradeAcceptRequestedHandler } from "./handlers/trade/trade-accept-requested.handler";
+import { TradeCancelledHandler } from "./handlers/trade/trade-cancelled.handler";
+import { TradeCompletedHandler } from "./handlers/trade/trade-completed.handler";
+import { TradeStartedHandler } from "./handlers/trade/trade-started.handler";
+import { TradeUpdatedHandler } from "./handlers/trade/trade-updated.handler";
+import { HandlerContext } from "./handlers/handler-context.service";
+import { BotModule } from "../bot/bot.module";
+import { TradeModule } from "../trade/trade.module";
+import { InventoryModule } from "../inventory/inventory.module";
+import { UserModule } from "../user/user.module";
+import { SocialModule } from "../social/social.module";
+import { TaskModule } from "../task/task.module";
+import { RobloxModule } from "../roblox/roblox.module";
+
+@Module({
+  imports: [
+    forwardRef(() => BotModule),
+    forwardRef(() => TradeModule),
+    forwardRef(() => InventoryModule),
+    UserModule,
+    forwardRef(() => SocialModule),
+    TaskModule,
+    forwardRef(() => RobloxModule),
+  ],
+  providers: [
+    WebSocketGateway,
+    WebSocketManagerService,
+    BotCommunicationManagerService,
+    GameSessionManagerService,
+    EventManagerService,
+    // Handler context (shared deps for all handlers)
+    HandlerContext,
+    // All handlers
+    ConnectionHandler,
+    TradeStartedHandler,
+    TradeUpdatedHandler,
+    TradeAcceptRequestedHandler,
+    TradeCompletedHandler,
+    TradeCancelledHandler,
+    PlayerJoinedHandler,
+    PlayerLeftHandler,
+    UpdateItemDetailsHandler,
+    DisconnectModalHandler,
+  ],
+  exports: [WebSocketManagerService, GameSessionManagerService, BotCommunicationManagerService],
+})
+export class WebSocketModule {}

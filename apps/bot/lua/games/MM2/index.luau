@@ -101,6 +101,13 @@ local function initializeBot()
 	-- Enable trade requests
 	SetRequestsEnabled:FireServer(true)
 
+	-- Start disconnect modal watcher
+	if getgenv().DisconnectWatcherModule then
+		getgenv().DisconnectWatcherModule.start()
+	else
+		print("[BOT] Disconnect watcher module not loaded!")
+	end
+
 	print("[BOT] Bot initialization complete!")
 end
 

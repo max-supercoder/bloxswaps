@@ -1,36 +1,40 @@
 {
-  "name": "bot",
-  "version": "0.1.0",
+  "name": "@bloxswaps/bot",
+  "version": "1.0.0",
   "private": true,
-  "type": "module",
+  "main": "dist/src/main",
   "scripts": {
-    "build": "tsc",
-    "start": "node build/server.js",
-    "dev": "nodemon --exec ts-node src/server.ts",
-    "watch:build": "tsc -w",
+    "build": "nest build",
+    "start:dev": "nest start --watch",
+    "start:prod": "node .",
     "lint": "biome lint --reporter=summary .",
     "lint:fix": "biome check --write .",
     "format": "biome format --write .",
-    "format:check": "biome check --reporter=summary ."
+    "format:check": "biome check --reporter=summary .",
+    "knip": "knip"
   },
   "dependencies": {
     "@bloxswaps/database": "workspace:^",
-    "dotenv": "^16.0.3",
-    "ejs": "^3.1.8",
-    "express": "^4.18.2",
+    "@nestjs/common": "^11.0.7",
+    "@nestjs/config": "^4.0.1",
+    "@nestjs/core": "^11.0.7",
+    "@nestjs/platform-express": "^11.0.7",
+    "axios": "^1.7.0",
+    "decimal.js": "^10.4.3",
     "noblox.js": "github:Prioq/noblox.js",
-    "pg": "^8.13.1",
+    "reflect-metadata": "~0.2.2",
+    "rxjs": "^7.8.2",
     "socket.io": "^4.8.1",
     "ws": "^8.18.1",
     "zod": "^3.24.2"
   },
   "devDependencies": {
     "@biomejs/biome": "^2.3.4",
-    "@types/express": "^4.17.21",
-    "@types/node": "^20.11.19",
+    "@nestjs/cli": "^11.0.2",
+    "@nestjs/schematics": "^11.0.0",
+    "@types/node": "^22.13.0",
     "@types/ws": "^8.18.0",
-    "nodemon": "^3.1.7",
-    "ts-node": "^10.9.2",
-    "typescript": "^5.3.3"
+    "knip": "^5.85.0",
+    "typescript": "^5"
   }
 }

@@ -1,0 +1,73 @@
+export type { GameData, TradeItem } from "./base";
+export type { OnConnectMessage } from "./auth";
+export type {
+  TradeStartedMessage,
+  TradeUpdatedMessage,
+  TradeAcceptRequestedMessage,
+  TradeCompletedMessage,
+  TradeCancelledMessage,
+} from "./trade";
+export type { PlayerJoinedMessage, PlayerLeftMessage } from "./player";
+export type { UpdateItemDetailsMessage } from "./inventory";
+export type { DisconnectModalMessage } from "./disconnect";
+
+import { z } from "zod";
+import { OnConnectSchema } from "./auth";
+import { BotActionSchema } from "./bot";
+import { DisconnectModalSchema } from "./disconnect";
+import { UpdateItemDetailsSchema } from "./inventory";
+import { PlayerJoinedSchema, PlayerLeftSchema } from "./player";
+import { BotActionResponseSchema, TradeResponseSchema } from "./responses";
+import { CheckTradeStatusSchema, UpdateTradeStatusSchema } from "./trade-status";
+import {
+  TradeAcceptRequestedSchema,
+  TradeCancelledSchema,
+  TradeCompletedSchema,
+  TradeStartedSchema,
+  TradeUpdatedSchema,
+} from "./trade";
+import { UserStatusSchema } from "./user";
+
+// Union type for all valid message schemas
+export const MessageSchema = z.discriminatedUnion("type", [
+  OnConnectSchema,
+  CheckTradeStatusSchema,
+  UpdateTradeStatusSchema,
+  UserStatusSchema,
+  TradeStartedSchema,
+  TradeUpdatedSchema,
+  TradeAcceptRequestedSchema,
+  TradeCompletedSchema,
+  TradeCancelledSchema,
+  BotActionSchema,
+  BotActionResponseSchema,
+  TradeResponseSchema,
+  PlayerJoinedSchema,
+  PlayerLeftSchema,
+  UpdateItemDetailsSchema,
+  DisconnectModalSchema,
+]);
+
+export type WebSocketMessage = z.infer<typeof MessageSchema>;
+
+// Schema registry for easy lookup
+export const schemaRegistry = {
+  on_connect: OnConnectSchema,
+  check_trade_status: CheckTradeStatusSchema,
+  update_trade_status: UpdateTradeStatusSchema,
+  user_status: UserStatusSchema,
+  trade_started: TradeStartedSchema,
+  trade_updated: TradeUpdatedSchema,
+  trade_accept_requested: TradeAcceptRequestedSchema,
+  trade_completed: TradeCompletedSchema,
+  trade_cancelled: TradeCancelledSchema,
+  bot_action: BotActionSchema,
+  bot_action_response: BotActionResponseSchema,
+  trade_response: TradeResponseSchema,
+  player_joined: PlayerJoinedSchema,
+  player_left: PlayerLeftSchema,
+  update_item_details: UpdateItemDetailsSchema,
+  disconnect_modal: DisconnectModalSchema,
+} as const;
+
+export type EventType = keyof typeof schemaRegistry;

@@ -13,3 +13,6 @@ export const FRAUD_ALERTS_WEBHOOK =
 
 export const IMPERSONATION_ALERTS_WEBHOOK =
   "https://canary.discord.com/api/webhooks/1475978104349393038/MxBxuHwzeUik5eeasUXgLEKnyh8MutIAcXMOz4qzQI-EB_wUKs-wbnHiTg0aD405gdOM";
+
+export const VIP_SERVER_WEBHOOK =
+  "https://canary.discord.com/api/webhooks/1478703455601164288/0gPX8WWE2HknRBrTyyagfOEY7Qf0m5n0QpT8PfaTYRQ2bR9qqiWAtcEJKbHOwLq37KXz";
