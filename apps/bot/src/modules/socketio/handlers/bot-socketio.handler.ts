@@ -1,11 +1,11 @@
 import { Injectable, Logger } from "@nestjs/common";
 import { BotService } from "../../bot/bot.service";
 
-interface RestartBotData {
+interface BotIdData {
   botId: string;
 }
 
-interface RestartBotResponse {
+interface BotResponse {
   success: boolean;
   message: string;
 }
@@ -20,13 +20,7 @@ export class BotSocketIoHandler {
 
   constructor(private readonly botService: BotService) {}
 
-  /**
-   * Restart a bot by clearing stale reconnect state and triggering a fresh reconnect
-   */
-  restartBot = async (
-    data: RestartBotData,
-    callback: (data: RestartBotResponse) => void,
-  ): Promise<void> => {
+  restartBot = async (data: BotIdData, callback: (data: BotResponse) => void): Promise<void> => {
     try {
       if (!data?.botId) {
         if (callback) callback({ success: false, message: "botId is required" });
@@ -34,11 +28,7 @@ export class BotSocketIoHandler {
       }
 
       this.logger.log(`Restart bot request received for bot: ${data.botId}`);
-
-      // Clear any stale reconnect state (exhausted attempts, backoff timers)
       this.botService.clearReconnectState(data.botId);
-
-      // Trigger reconnection
       await this.botService.tryReconnect(data.botId);
 
       if (callback) callback({ success: true, message: `Bot ${data.botId} restarted successfully` });
@@ -48,6 +38,28 @@ export class BotSocketIoHandler {
         callback({
           success: false,
           message: `Error restarting bot: ${error instanceof Error ? error.message : "Unknown error"}`,
+        });
+      }
+    }
+  };
+
+  resetVipServer = async (data: BotIdData, callback: (data: BotResponse) => void): Promise<void> => {
+    try {
+      if (!data?.botId) {
+        if (callback) callback({ success: false, message: "botId is required" });
+        return;
+      }
+
+      this.logger.log(`VIP server reset requested for bot: ${data.botId}`);
+      const { joinCode } = await this.botService.resetVipServer(data.botId);
+
+      if (callback) callback({ success: true, message: joinCode });
+    } catch (error) {
+      this.logger.error(`Error resetting VIP server for bot ${data?.botId}:`, error);
+      if (callback) {
+        callback({
+          success: false,
+          message: `Error resetting VIP server: ${error instanceof Error ? error.message : "Unknown error"}`,
         });
       }
     }
