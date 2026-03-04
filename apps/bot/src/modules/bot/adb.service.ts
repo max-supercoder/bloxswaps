@@ -1,6 +1,6 @@
 import { Injectable, Logger } from "@nestjs/common";
 import { ConfigService } from "@nestjs/config";
-import { exec } from "node:child_process";
+import { execFile } from "node:child_process";
 import { unlink, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -31,10 +31,11 @@ export class AdbService {
    */
   private async executeAdbCommand(command: string): Promise<string> {
     try {
-      const fullCommand = `${this.adbPath} ${command}`;
+      const args = command.match(/(?:[^\s"]+|"[^"]*")+/g)?.map((a) => a.replace(/^"|"$/g, "")) ?? [];
 
-      const { stdout } = await promisify(exec)(fullCommand, {
+      const { stdout } = await promisify(execFile)(this.adbPath, args, {
         env: { ...process.env, MSYS_NO_PATHCONV: "1" },
+        windowsHide: true,
       });
 
       return stdout.trim();
@@ -155,8 +156,9 @@ export class AdbService {
         "rm -f /sdcard/_inject.sql /sdcard/_run.sh",
       ].join("\n");
 
-      const localSql = join(tmpdir(), `_inject_${adbPort}.sql`);
-      const localSh = join(tmpdir(), `_run_${adbPort}.sh`);
+      const safeIp = ip.replace(/\./g, "_");
+      const localSql = join(tmpdir(), `_inject_${safeIp}_${adbPort}.sql`);
+      const localSh = join(tmpdir(), `_run_${safeIp}_${adbPort}.sh`);
 
       await writeFile(localSql, sql);
       await writeFile(localSh, sh);
