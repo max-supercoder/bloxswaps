@@ -17,11 +17,11 @@ export const MESSAGE_TEMPLATES = {
 } as const;
 
 export const ANTI_CENSORSHIP_VARIATIONS = {
-  ["Hi"]: ["H.i", "Hey", "To", "T.o"],
-  ["your"]: ["your", "ur", "yr"],
-  ["has been"]: ["has been", "is", "was"],
-  ["Please"]: ["Please", "Pls", "Plz"],
-  ["Thanks"]: ["Thanks", "Thx", "Thank you"],
+  Hi: ["H.i", "Hey", "To", "T.o"],
+  your: ["your", "ur", "yr"],
+  "has been": ["has been", "is", "was"],
+  Please: ["Please", "Pls", "Plz"],
+  Thanks: ["Thanks", "Thx", "Thank you"],
 } as const;
 
 export const MESSAGE_TYPES = {
