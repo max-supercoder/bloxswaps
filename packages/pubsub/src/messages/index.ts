@@ -1,1 +1,1 @@
-export * from './inventory-update.message';
+export * from './item-quantity.message';

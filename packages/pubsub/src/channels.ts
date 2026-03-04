@@ -1,7 +1,7 @@
-import { inventoryUpdateSchema } from './messages';
+import { itemQuantitySchema } from './messages';
 
 export const CHANNELS = {
-  'inventory:update': inventoryUpdateSchema,
+  'item:quantity': itemQuantitySchema,
 } as const;
 
 export type ChannelName = keyof typeof CHANNELS;
