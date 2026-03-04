@@ -17,7 +17,7 @@ import { PrismaService } from '../prisma/prisma.service';
 export class UserService {
   private USERS_API_PROXY_HEADERS = {
     hostname: 'users.roblox.com',
-    proxykey: this.configService.get('PROXY_KEY'),
+    proxykey: this.configService.getOrThrow('PROXY_KEY'),
     'x-country': 'ca',
   };
 
