@@ -210,6 +210,15 @@ export class BotService implements OnModuleInit, OnModuleDestroy {
     try {
       this.logger.log(`[RECONNECT] Starting attempt for bot ${botId} (${attempts + 1}/${this.maxReconnectAttempts})`);
 
+      if (attempts + 1 === this.maxReconnectAttempts) {
+        this.logger.log(`[RECONNECT] Last attempt for bot ${botId} — resetting VIP server`);
+        try {
+          await this.resetVipServer(botId);
+        } catch (err) {
+          this.logger.warn(`[RECONNECT] VIP server reset failed for bot ${botId}: ${err instanceof Error ? err.message : String(err)}`);
+        }
+      }
+
       await this.initializeBot(botId);
 
       this.logger.log(`[RECONNECT] Bot ${botId} launched, waiting for WebSocket...`);
@@ -263,22 +272,13 @@ export class BotService implements OnModuleInit, OnModuleDestroy {
 
     const cookies = await this.dbService.getBotCookies(bot.id);
     const cookie = cookies[0]?.cookie;
-    let activeLinkCode = linkCode;
+    const activeLinkCode = linkCode;
 
     if (!cookie) {
       this.logger.warn(`No cookies found for bot ${bot.name}, skipping cookie injection and VIP server reset`);
     } else {
       const injected = await this.adbService.injectCookie(ip, adbPort, cookie);
       if (!injected) this.logger.warn(`Cookie injection failed for bot ${bot.name}, proceeding anyway`);
-
-      try {
-        const vipServerId = await this.vipServerService.getVipServerId(placeId, bot.id, cookie);
-        const { joinCode } = await this.vipServerService.resetVipServer(bot.name, vipServerId, cookie);
-        await this.dbService.updateLinkCode(bot.id, joinCode);
-        activeLinkCode = joinCode;
-      } catch (err) {
-        this.logger.warn(`VIP server reset failed for bot ${bot.name}, using existing linkCode: ${err instanceof Error ? err.message : String(err)}`);
-      }
     }
 
     const launchedRoblox = await this.adbService.launchRoblox(ip, adbPort, placeId, activeLinkCode);
@@ -286,5 +286,23 @@ export class BotService implements OnModuleInit, OnModuleDestroy {
 
     const luaPushed = await this.adbService.pushLuaScript(ip, adbPort);
     if (!luaPushed) throw new Error(`Failed to push Lua script for bot ${bot.name}`);
+  }
+
+  async resetVipServer(botId: string): Promise<{ joinCode: string }> {
+    const bot = await this.dbService.getBotById(botId);
+    if (!bot) throw new Error(`Bot ${botId} not found`);
+
+    const validationResult = validateBotConnection(bot);
+    if (!validationResult.success) throw new Error(`Bot validation failed: ${validationResult.errors}`);
+
+    const { placeId } = validationResult.data;
+    const cookies = await this.dbService.getBotCookies(botId);
+    const cookie = cookies[0]?.cookie;
+    if (!cookie) throw new Error(`No cookie found for bot ${bot.name}`);
+
+    const vipServerId = await this.vipServerService.getVipServerId(placeId, botId, cookie);
+    const { joinCode } = await this.vipServerService.resetVipServer(bot.name, vipServerId, cookie);
+    await this.dbService.updateLinkCode(botId, joinCode);
+    return { joinCode };
   }
 }
