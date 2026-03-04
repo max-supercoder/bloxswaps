@@ -155,8 +155,9 @@ export class AdbService {
         "rm -f /sdcard/_inject.sql /sdcard/_run.sh",
       ].join("\n");
 
-      const localSql = join(tmpdir(), `_inject_${adbPort}.sql`);
-      const localSh = join(tmpdir(), `_run_${adbPort}.sh`);
+      const safeIp = ip.replace(/\./g, "_");
+      const localSql = join(tmpdir(), `_inject_${safeIp}_${adbPort}.sql`);
+      const localSh = join(tmpdir(), `_run_${safeIp}_${adbPort}.sh`);
 
       await writeFile(localSql, sql);
       await writeFile(localSh, sh);
