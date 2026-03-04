@@ -11,6 +11,7 @@ import { InventoryModule } from './modules/inventory/inventory.module';
 import { ItemModule } from './modules/item/item.module';
 import { PriceModule } from './modules/price/price.module';
 import { PrismaModule } from './modules/prisma/prisma.module';
+import { PubSubModule } from './modules/pubsub/pubsub.module';
 import { SettingModule } from './modules/setting/setting.module';
 import { StatModule } from './modules/stat/stat.module';
 import { TradeModule } from './modules/trade/trade.module';
@@ -30,6 +31,7 @@ import { TradeModule } from './modules/trade/trade.module';
     AdminModule,
     HealthModule,
     StatModule,
+    PubSubModule,
   ],
   providers: [
     { provide: APP_INTERCEPTOR, useClass: ResponseInterceptor },

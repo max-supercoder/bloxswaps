@@ -66,6 +66,9 @@ importers:
       '@bloxswaps/dto':
         specifier: workspace:^
         version: link:../../packages/dto
+      '@bloxswaps/pubsub':
+        specifier: workspace:^
+        version: link:../../packages/pubsub
       '@nestjs/common':
         specifier: ^11.0.7
         version: 11.0.12(class-transformer@0.5.1)(class-validator@0.14.1)(reflect-metadata@0.2.2)(rxjs@7.8.2)
