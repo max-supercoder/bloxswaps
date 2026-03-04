@@ -210,8 +210,8 @@ export class BotService implements OnModuleInit, OnModuleDestroy {
     try {
       this.logger.log(`[RECONNECT] Starting attempt for bot ${botId} (${attempts + 1}/${this.maxReconnectAttempts})`);
 
-      if (attempts + 1 === this.maxReconnectAttempts) {
-        this.logger.log(`[RECONNECT] Last attempt for bot ${botId} — resetting VIP server`);
+      if (attempts === 0 || attempts + 1 === this.maxReconnectAttempts) {
+        this.logger.log(`[RECONNECT] Attempt ${attempts + 1} for bot ${botId} — resetting VIP server`);
         try {
           await this.resetVipServer(botId);
         } catch (err) {
