@@ -453,7 +453,7 @@ export class RobloxBlockQueueService implements OnModuleInit, OnModuleDestroy {
       for (const user of expired) {
         if (bannedIds.has(String(user.userId))) continue; // never auto-unblock banned users
         if (user.permanent) continue; // never auto-unblock permanent blocks (impersonators)
-        this.scheduleUnblockTask(user.userId, user.botId, user.timestamp);
+        this.scheduleUnblockTask(user.userId, user.botId);
         this.blockedUsers.delete(user.userId);
       }
     }, UNBLOCK_SCHEDULER_INTERVAL);
@@ -462,8 +462,8 @@ export class RobloxBlockQueueService implements OnModuleInit, OnModuleDestroy {
   /**
    * Schedule an unblock task for a user
    */
-  private scheduleUnblockTask(userId: number, botId: string, blockTimestamp: number): void {
-    const unblockTask = new RobloxUnblockTask(botId, userId, blockTimestamp, this, this.cookieManager);
+  private scheduleUnblockTask(userId: number, botId: string): void {
+    const unblockTask = new RobloxUnblockTask(botId, userId, this, this.cookieManager);
     this.taskManager.executeTask(unblockTask);
     this.logger.log(
       `[RobloxBlockQueue] Scheduled unblock task for user ${userId} from bot ${botId}`,

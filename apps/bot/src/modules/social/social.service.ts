@@ -74,17 +74,15 @@ export class SocialService implements OnModuleInit, OnModuleDestroy {
       for (const ownerId of ownerIds) {
         this.activeBlocklistIntervals.add(ownerId);
 
-        try {
-          this.logger.log(`Clearing blocklist for bot ${ownerId}`);
-          await this.clearBlocklist(ownerId);
-        } catch (error) {
+        // Fire-and-forget: don't block module init waiting for blocklist clears
+        this.clearBlocklist(ownerId).catch(async (error) => {
           this.logger.error(`Error clearing blocklist for bot ${ownerId}:`, error);
           await this.socialErrorService.logError(
             error,
             { operation: "Initial Blocklist Clearing", botId: ownerId },
             "medium",
           );
-        }
+        });
 
         const intervalRef = setInterval(async () => {
           try {
@@ -436,17 +434,18 @@ export class SocialService implements OnModuleInit, OnModuleDestroy {
       if (!isLobbyOwner) return;
 
       await this.friendRequestService.setupAllListeners([botId]);
-      await this.cleanFriendsForBot(botId);
 
       if (!this.activeBlocklistIntervals.has(botId)) {
         const CLEAR_BLOCKLIST_INTERVAL = 1000 * 60 * 2;
         this.activeBlocklistIntervals.add(botId);
 
-        try {
-          await this.clearBlocklist(botId);
-        } catch (error) {
-          this.logger.error(`Error clearing blocklist for bot ${botId}:`, error);
-        }
+        // Run friend clean and blocklist clear in parallel
+        await Promise.all([
+          this.cleanFriendsForBot(botId),
+          this.clearBlocklist(botId).catch((error) => {
+            this.logger.error(`Error clearing blocklist for bot ${botId}:`, error);
+          }),
+        ]);
 
         const intervalRef = setInterval(async () => {
           try {
