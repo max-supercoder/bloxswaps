@@ -7,6 +7,7 @@ import {
   TradeRole,
   TradeStatus,
 } from '@bloxswaps/database';
+import { ItemQuantityMessage } from '@bloxswaps/pubsub';
 import { Injectable, Logger } from '@nestjs/common';
 import type { z } from 'zod';
 import {
@@ -767,7 +768,7 @@ export class InventoryService {
           }
         }
 
-        const itemsToPublish: { itemDetailsId: string; availableQuantity: number }[] = [];
+        const itemsToPublish: ItemQuantityMessage[] = [];
 
         // 2) Handle USER increments (botInventory + itemDetails)
         for (const [itemDetailsId, incQty] of incByItem) {
