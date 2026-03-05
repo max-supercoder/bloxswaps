@@ -60,6 +60,7 @@ export default function Client() {
     queryKey: ["trade-mm2", "site-items"],
     queryFn: () => apiService.inventory.getItems(),
     retry: 3,
+    staleTime: 30_000,
   });
 
   const userInventoryQuery = useQuery({

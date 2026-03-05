@@ -39,47 +39,47 @@ export const useActiveTradeQuery = () => {
       .filter((item): item is ActiveTradeItem => !!item);
   }, [allItems]);
 
+  // This query only recovers an active trade on page load.
+  // After that, trade state is managed by createTrade + polling.
   const queryResult = useQuery({
     queryKey: ['activeTrade'],
     queryFn: () => apiService.trades.getActive(),
     enabled: isAuthenticated,
     retry: false,
+    staleTime: Infinity,
+    refetchOnWindowFocus: false,
+    refetchOnReconnect: false,
   });
 
   useEffect(() => {
     const data = queryResult.data;
-    if (data) {
-      const botTrades = data.botTrades;
-      const tradeItems = parseTradeItems(botTrades.flatMap((bt) => bt.items));
-      setSelectedSendItems(tradeItems.filter((item) => item.tradeRole === TradeRole.USER));
-      setSelectedReceiveItems(tradeItems.filter((item) => item.tradeRole === TradeRole.APP));
-      setActiveTrade(data);
-      const currentStep = botTrades
-        .filter((bt) => bt.status === BotTradeStatus.IN_PROGRESS)
-        .sort((a, b) => a.executionOrder - b.executionOrder)
-        .at(0);
+    if (!data) return;
 
-      setCurrentStep(currentStep ?? null);
-    } else if (queryResult.isSuccess) {
-      setActiveTrade(null);
-      setCurrentStep(null);
-    }
+    // Only hydrate if the store doesn't already have an active trade
+    // (e.g. set by createTrade). This prevents stale query data from
+    // overwriting fresh state.
+    const existing = useTradeStore.getState().activeTrade;
+    if (existing) return;
+
+    const botTrades = data.botTrades;
+    const tradeItems = parseTradeItems(botTrades.flatMap((bt) => bt.items));
+    setSelectedSendItems(tradeItems.filter((item) => item.tradeRole === TradeRole.USER));
+    setSelectedReceiveItems(tradeItems.filter((item) => item.tradeRole === TradeRole.APP));
+    setActiveTrade(data);
+    const currentStep = botTrades
+      .filter((bt) => bt.status === BotTradeStatus.IN_PROGRESS)
+      .sort((a, b) => a.executionOrder - b.executionOrder)
+      .at(0);
+
+    setCurrentStep(currentStep ?? null);
   }, [
     parseTradeItems,
     queryResult.data,
-    queryResult.isSuccess,
     setActiveTrade,
     setCurrentStep,
     setSelectedReceiveItems,
     setSelectedSendItems,
   ]);
-
-  useEffect(() => {
-    if (queryResult.isError) {
-      setActiveTrade(null);
-      setCurrentStep(null);
-    }
-  }, [queryResult.isError, setActiveTrade, setCurrentStep]);
 
   return queryResult;
 };
