@@ -74,6 +74,19 @@ export class BotDatabaseService {
   }
 
   /**
+   * Disable a bot by setting enabled to false
+   */
+  async disableBot(botId: string): Promise<void> {
+    try {
+      await this.prisma.bot.update({ where: { id: botId }, data: { enabled: false } });
+      this.logger.warn(`Bot ${botId} has been disabled`);
+    } catch (error) {
+      this.logger.error(`Error disabling bot ${botId}:`, error);
+      throw error;
+    }
+  }
+
+  /**
    * Get all cookies for a specific bot
    * @param botId The ID of the bot
    * @returns Array of cookies associated with the bot
