@@ -184,6 +184,32 @@
           }
         }
       },
+      "CART_TOASTS": {
+        "MAX_ITEMS": {
+          "TITLE": "Máximo de itens atingidos",
+          "DESCRIPTION": "Já não tens mais este item no teu inventário"
+        },
+        "OVERSTOCK_LIMIT": {
+          "TITLE": "Limite de excesso de stock atingido",
+          "DESCRIPTION": "Só pode ter {stockLimit}x[{displayName} no seu carrinho"
+        },
+        "ALREADY_IN_OFFER": {
+          "TITLE": "Item já adicionado",
+          "DESCRIPTION": "{displayName} já está na sua oferta"
+        },
+        "ALREADY_IN_RECEIVE": {
+          "TITLE": "Item já adicionado",
+          "DESCRIPTION": "{displayName} já está na sua lista de receção"
+        },
+        "REMOVED_OUT_OF_STOCK": {
+          "TITLE": "Item removido do carrinho",
+          "DESCRIPTION": "{displayName} está fora de stock"
+        },
+        "QUANTITY_ADJUSTED": {
+          "TITLE": "Quantidade do carrinho ajustada",
+          "DESCRIPTION": "{displayName} reduzido para {availableQuantity} (stock limitado)"
+        }
+      },
       "COOLDOWN_BANNER": {
         "TITLE": "Arrefecimento ativo",
         "DESCRIPTION": "Pode iniciar uma nova transação em {seconds} segundos"

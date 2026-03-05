@@ -1,6 +1,24 @@
-import { addToast } from "@heroui/react";
+import type { ItemQuantityMessageDto } from "@bloxswaps/dto";
 import type { InventoryItem } from "@web/src/@types/api.responses";
+import {
+  ITEM_QUANTITY_UPDATE,
+} from "@web/src/hooks/inventory/useItemQuantityUpdates";
+import { dispatchLocalizedToast } from "@web/src/lib/toast-events";
 import { create } from "zustand";
+
+import type { Messages } from "@web/src/@types/i18n";
+
+type CartToastMessages = Messages["PAGES"]["TRADE"]["CART_TOASTS"];
+type CartToastKey = keyof CartToastMessages;
+
+function dispatchCartToast(key: CartToastKey, color: "danger" | "warning" | "success", values?: Record<string, string | number>) {
+  dispatchLocalizedToast({
+    titleKey: `PAGES.TRADE.CART_TOASTS.${key}.TITLE`,
+    descriptionKey: `PAGES.TRADE.CART_TOASTS.${key}.DESCRIPTION`,
+    values,
+    color,
+  });
+}
 
 export interface SelectableItem extends InventoryItem {
   maxQuantity: number;
@@ -84,20 +102,12 @@ const applyQuantityChange = (
 
   if (isSend) {
     if (normalizedQuantity > maxQuantity) {
-      addToast({
-        title: "Max items reached",
-        description: "You do not have any more of this item in your inventory",
-        color: "danger",
-      });
+      dispatchCartToast("MAX_ITEMS", "danger");
       return state;
     }
 
     if (normalizedQuantity > existingItem.stockLimit) {
-      addToast({
-        title: "Overstock limit reached",
-        description: `You can only have ${existingItem.stockLimit}x${existingItem.displayName} in your cart`,
-        color: "danger",
-      });
+      dispatchCartToast("OVERSTOCK_LIMIT", "danger", { stockLimit: existingItem.stockLimit, displayName: existingItem.displayName });
       return state;
     }
   } else if (normalizedQuantity > maxQuantity) {
@@ -168,11 +178,7 @@ export const useCartStore = create<CartState & CartActions>((set) => ({
     set((state) => {
       const exists = state.selectedSendItems.some((it) => it.id === item.id);
       if (exists) {
-        addToast({
-          title: "Item already added",
-          description: `${item.displayName} is already in your offer`,
-          color: "warning",
-        });
+        dispatchCartToast("ALREADY_IN_OFFER", "warning", { displayName: item.displayName });
         return state;
       }
 
@@ -190,11 +196,7 @@ export const useCartStore = create<CartState & CartActions>((set) => ({
     set((state) => {
       const exists = state.selectedReceiveItems.some((it) => it.id === item.id);
       if (exists) {
-        addToast({
-          title: "Item already added",
-          description: `${item.displayName} is already in your receive list`,
-          color: "warning",
-        });
+        dispatchCartToast("ALREADY_IN_RECEIVE", "warning", { displayName: item.displayName });
         return state;
       }
 
@@ -243,3 +245,45 @@ export const useCartStore = create<CartState & CartActions>((set) => ({
       };
     }),
 }));
+
+function clampReceiveItemQuantity(itemDetailsId: string, availableQuantity: number) {
+  useCartStore.setState((state) => {
+    const existing = state.selectedReceiveItems.find((item) => item.id === itemDetailsId);
+    if (!existing) return state;
+
+    if (availableQuantity <= 0) {
+      dispatchCartToast("REMOVED_OUT_OF_STOCK", "danger", { displayName: existing.displayName });
+      return {
+        selectedReceiveItems: state.selectedReceiveItems.filter((item) => item.id !== itemDetailsId),
+      };
+    }
+
+    if (existing.selectedQuantity > availableQuantity) {
+      dispatchCartToast("QUANTITY_ADJUSTED", "warning", { displayName: existing.displayName, availableQuantity });
+      return {
+        selectedReceiveItems: state.selectedReceiveItems.map((item) =>
+          item.id === itemDetailsId
+            ? { ...item, maxQuantity: availableQuantity, selectedQuantity: availableQuantity }
+            : item,
+        ),
+      };
+    }
+
+    if (existing.maxQuantity !== availableQuantity) {
+      return {
+        selectedReceiveItems: state.selectedReceiveItems.map((item) =>
+          item.id === itemDetailsId ? { ...item, maxQuantity: availableQuantity } : item,
+        ),
+      };
+    }
+
+    return state;
+  });
+}
+
+if (typeof window !== "undefined") {
+  window.addEventListener(ITEM_QUANTITY_UPDATE, (e) => {
+    const { itemDetailsId, availableQuantity } = (e as CustomEvent<ItemQuantityMessageDto>).detail;
+    clampReceiveItemQuantity(itemDetailsId, availableQuantity);
+  });
+}

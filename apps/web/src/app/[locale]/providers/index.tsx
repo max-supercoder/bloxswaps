@@ -8,6 +8,7 @@ import { GoogleAnalytics } from "nextjs-google-analytics";
 
 import MicrosoftClarity from "@web/src/components/analytics/Clarity";
 import CrispChat from "@web/src/components/layout/Crisp";
+import LocalizedToasts from "@web/src/components/layout/LocalizedToasts";
 import type { Locale } from "@web/src/i18n/request";
 import { type AbstractIntlMessages, NextIntlClientProvider } from "next-intl";
 import dynamic from "next/dynamic";
@@ -83,6 +84,7 @@ export default function Providers({ children, locale, messages }: ProvidersProps
                   shouldShowTimeoutProgress: true,
                 }}
               />
+              <LocalizedToasts />
               {children}
               <LoginModalNoSSR />
             </HeroUIProvider>

@@ -184,6 +184,32 @@
           }
         }
       },
+      "CART_TOASTS": {
+        "MAX_ITEMS": {
+          "TITLE": "Max items reached",
+          "DESCRIPTION": "You do not have any more of this item in your inventory"
+        },
+        "OVERSTOCK_LIMIT": {
+          "TITLE": "Overstock limit reached",
+          "DESCRIPTION": "You can only have {stockLimit}x{displayName} in your cart"
+        },
+        "ALREADY_IN_OFFER": {
+          "TITLE": "Item already added",
+          "DESCRIPTION": "{displayName} is already in your offer"
+        },
+        "ALREADY_IN_RECEIVE": {
+          "TITLE": "Item already added",
+          "DESCRIPTION": "{displayName} is already in your receive list"
+        },
+        "REMOVED_OUT_OF_STOCK": {
+          "TITLE": "Item removed from cart",
+          "DESCRIPTION": "{displayName} is now out of stock"
+        },
+        "QUANTITY_ADJUSTED": {
+          "TITLE": "Cart quantity adjusted",
+          "DESCRIPTION": "{displayName} reduced to {availableQuantity} (limited stock)"
+        }
+      },
       "COOLDOWN_BANNER": {
         "TITLE": "Cooldown Active",
         "DESCRIPTION": "You can start a new trade in {seconds} seconds"
