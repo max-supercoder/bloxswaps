@@ -2,6 +2,7 @@ import { Injectable, Logger, type OnModuleInit, type OnModuleDestroy } from "@ne
 import { BOT_CONNECTION_TIMEOUT_DURATION } from "../../constants/bot.constants";
 import { validateBotConnection } from "../../schemas/bot/bot.schema";
 import type { BotWebSocket } from "../../common/types/connection.types";
+import { QuantityCalculatorService } from "../inventory/quantity-calculator.service";
 import { NotificationService } from "../notification/notification.service";
 import { AdbService } from "./adb.service";
 import { BotDatabaseService } from "./bot-database.service";
@@ -36,6 +37,7 @@ export class BotService implements OnModuleInit, OnModuleDestroy {
     private readonly messagingService: MessagingService,
     readonly _notificationService: NotificationService,
     private readonly vipServerService: VipServerService,
+    private readonly quantityCalculator: QuantityCalculatorService,
   ) {}
 
   async onModuleInit(): Promise<void> {
@@ -199,7 +201,21 @@ export class BotService implements OnModuleInit, OnModuleDestroy {
     if (this.reconnecting.has(botId)) return;
 
     const attempts = this.reconnectAttempts.get(botId) || 0;
-    if (attempts >= this.maxReconnectAttempts) throw new Error(`Bot ${botId} exceeded max reconnect attempts (${this.maxReconnectAttempts})`);
+    if (attempts >= this.maxReconnectAttempts) {
+      this.logger.error(`Bot ${botId} exceeded max reconnect attempts (${this.maxReconnectAttempts}), disabling bot`);
+
+      await this.dbService.disableBot(botId);
+      this.clearReconnectState(botId);
+
+      const syncResult = await this.quantityCalculator.updateAllItemQuantities();
+      this.logger.log(`Inventory sync after disabling bot ${botId}: ${syncResult.itemsProcessed} items processed`);
+
+      this._notificationService.sendDiscordNotification(
+        `Bot ${botId} has been disabled after ${this.maxReconnectAttempts} failed reconnect attempts. Inventory quantities have been recalculated.`,
+      );
+
+      return;
+    }
 
     const backoffDelay = Math.min(700000, this.reconnectDelay * 2 ** attempts);
     if (Date.now() - (this.lastReconnectTime.get(botId) || 0) < backoffDelay) return;
