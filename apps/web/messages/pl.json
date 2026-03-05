@@ -184,6 +184,32 @@
           }
         }
       },
+      "CART_TOASTS": {
+        "MAX_ITEMS": {
+          "TITLE": "Osiągnięto maksymalną liczbę przedmiotów",
+          "DESCRIPTION": "Nie masz więcej tego przedmiotu w swoim ekwipunku"
+        },
+        "OVERSTOCK_LIMIT": {
+          "TITLE": "Osiągnięto limit zapasów",
+          "DESCRIPTION": "W koszyku może znajdować się tylko [[[P1]] x {displayName}"
+        },
+        "ALREADY_IN_OFFER": {
+          "TITLE": "Element już dodany",
+          "DESCRIPTION": "{displayName} jest już w twojej ofercie"
+        },
+        "ALREADY_IN_RECEIVE": {
+          "TITLE": "Element już dodany",
+          "DESCRIPTION": "{displayName} jest już na twojej liście odbiorczej"
+        },
+        "REMOVED_OUT_OF_STOCK": {
+          "TITLE": "Produkt usunięty z koszyka",
+          "DESCRIPTION": "{displayName} jest teraz niedostępny"
+        },
+        "QUANTITY_ADJUSTED": {
+          "TITLE": "Dostosowano ilość w koszyku",
+          "DESCRIPTION": "[[[P1]] zmniejszono do [[[P0]] (ograniczone zapasy)"
+        }
+      },
       "COOLDOWN_BANNER": {
         "TITLE": "Aktywny czas odnowienia",
         "DESCRIPTION": "Możesz rozpocząć nową transakcję w {seconds} sekundach"

@@ -12,6 +12,7 @@ import JoinTradeLobbyModal from "@web/src/components/trade/modals/JoinTradeLobby
 import CreatorProgressPopover from "@web/src/components/trade/referral/CreatorProgressPopover";
 import { useActiveInventoryRequestQuery } from "@web/src/hooks/inventory/useActiveInventoryRequestQuery";
 import { useInventoryRequestPolling } from "@web/src/hooks/inventory/useInventoryRequestPolling";
+import { useItemQuantityUpdates } from "@web/src/hooks/inventory/useItemQuantityUpdates";
 import { getCancellationCooldownRemainingFromHistory } from "@web/src/hooks/trade/cancellationCooldown";
 import { useActiveTradeQuery } from "@web/src/hooks/trade/useActiveTradeQuery";
 import { useCreateTrade } from "@web/src/hooks/trade/useTrade";
@@ -75,6 +76,7 @@ export default function Client() {
   );
 
   useActiveInventoryRequestQuery();
+  useItemQuantityUpdates();
 
   useEffect(() => {
     // Wait until auth state is fully initialized and not in a loading transition.
