@@ -146,17 +146,12 @@ export const useTradePolling = () => {
         return;
       }
 
-      setActiveTrade(tradeData);
-
-      const sortedBotTrades = [...(tradeData.botTrades ?? [])].sort(
-        (a, b) => a.executionOrder - b.executionOrder,
-      );
-
-      const activeBotTrade =
-        sortedBotTrades.find((step) => step.status === BotTradeStatus.IN_PROGRESS) ?? null;
-
-      setCurrentStep(activeBotTrade ?? null);
-
+      // Check terminal states BEFORE calling setActiveTrade. Previously,
+      // setActiveTrade(tradeData) ran first which briefly restored a
+      // cancelled trade into the store (null → tradeId). handleTradeEnd
+      // then cleared it (tradeId → null), and the activeTrade?.id change
+      // restarted the polling effect — causing an infinite loop of toasts
+      // and modal flicker.
       switch (tradeData.status) {
         case TradeStatus.COMPLETED:
           return await handleTradeEnd(
@@ -176,6 +171,17 @@ export const useTradePolling = () => {
         default:
           break;
       }
+
+      setActiveTrade(tradeData);
+
+      const sortedBotTrades = [...(tradeData.botTrades ?? [])].sort(
+        (a, b) => a.executionOrder - b.executionOrder,
+      );
+
+      const activeBotTrade =
+        sortedBotTrades.find((step) => step.status === BotTradeStatus.IN_PROGRESS) ?? null;
+
+      setCurrentStep(activeBotTrade ?? null);
     } catch (error) {
       console.error(`Failed to poll trade status for ${tradeId}:`, error);
     }

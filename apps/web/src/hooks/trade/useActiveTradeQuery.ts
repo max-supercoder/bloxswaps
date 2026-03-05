@@ -1,7 +1,7 @@
 import { BotTradeStatus, TradeRole } from '@bloxswaps/database';
 import type { BotTradeResponseDto } from '@bloxswaps/dto';
 import { useQuery } from '@tanstack/react-query';
-import { useCallback, useEffect } from 'react';
+import { useCallback, useEffect, useRef } from 'react';
 
 import { apiService } from '../../lib/api';
 import { useAuthStore } from '../../stores/auth';
@@ -51,20 +51,27 @@ export const useActiveTradeQuery = () => {
     refetchOnReconnect: false,
   });
 
+  // Guard: only hydrate once per mount. Without this, dependency changes
+  // (e.g. parseTradeItems updating after inventory refresh) re-run the
+  // effect, see activeTrade is null (just cleared by cancel/complete),
+  // and restore the stale cached trade — causing an infinite loop.
+  const hasHydrated = useRef(false);
+
   useEffect(() => {
     const data = queryResult.data;
-    if (!data) return;
+    if (!data || hasHydrated.current) return;
 
-    // Only hydrate if the store doesn't already have an active trade
-    // (e.g. set by createTrade). This prevents stale query data from
-    // overwriting fresh state.
     const existing = useTradeStore.getState().activeTrade;
-    if (existing) return;
+    if (existing) {
+      hasHydrated.current = true;
+      return;
+    }
 
     const botTrades = data.botTrades;
     const tradeItems = parseTradeItems(botTrades.flatMap((bt) => bt.items));
     setSelectedSendItems(tradeItems.filter((item) => item.tradeRole === TradeRole.USER));
     setSelectedReceiveItems(tradeItems.filter((item) => item.tradeRole === TradeRole.APP));
+    hasHydrated.current = true;
     setActiveTrade(data);
     const currentStep = botTrades
       .filter((bt) => bt.status === BotTradeStatus.IN_PROGRESS)
