@@ -16,7 +16,7 @@ export default function Balance() {
         className="relative h-9 rounded-lg bg-linear-to-r from-yellow-500/30 via-yellow-400/15 to-white/6 p-px transition-all duration-500 ease-in-out cursor-pointer hover:from-yellow-500/40 hover:via-yellow-400/20"
         onClick={onOpen}
       >
-        <div className="relative h-full px-3 bg-[#161720] rounded-[calc(0.5rem-1px)] justify-center items-center gap-1.5 flex overflow-hidden before:absolute before:inset-0 before:bg-radial-[70%_120%_at_0%_30%] before:from-yellow-500/25 before:to-transparent">
+        <div className="relative h-full px-3 bg-[#161720] rounded-[calc(0.5rem-1px)] justify-center items-center gap-1.5 flex before:absolute before:inset-0 before:bg-radial-[70%_120%_at_0%_30%] before:from-yellow-500/25 before:to-transparent">
           <AnimatedNumber
             scaleUpOnChange
             showChangeIndicator

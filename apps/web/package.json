@@ -16,7 +16,8 @@
     "scan": "cross-env NEXT_PUBLIC_REACT_SCAN=true next dev & npx react-scan@latest localhost:3000",
     "gql:codegen": "graphql-codegen --config ./src/lib/contentful/graphql-codegen.ts",
     "gql:watch": "graphql-codegen --config ./src/lib/contentful/graphql-codegen.ts --watch",
-    "sync:messages": "node ./scripts/mergeMessages.js"
+    "sync:messages": "node ./scripts/mergeMessages.js",
+    "setup:https": "powershell -ExecutionPolicy Bypass -File scripts/setup-https.ps1"
   },
   "engines": {
     "node": ">=22.18.0"
