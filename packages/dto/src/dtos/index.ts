@@ -7,6 +7,7 @@ export * from './inventory/inventory-item-details-response.dto';
 export * from './inventory/inventory-request-bot-response.dto';
 export * from './inventory/inventory-request-response.dto';
 export * from './item/item-details-response.dto';
+export * from './item/item-quantity-message.dto';
 export * from './price/price-response.dto';
 export * from './setting/setting-request-response.dto';
 export * from './stat/homepage-stats-response.dto';
