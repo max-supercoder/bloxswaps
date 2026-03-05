@@ -597,7 +597,8 @@ export class InventoryService {
 
       if (allAffectedItemIds.length > 0) {
         this.logger.log(`Updating quantities for ${allAffectedItemIds.length} affected items`);
-        const results = await this.quantityCalculator.updateMultipleItemQuantities(allAffectedItemIds);
+        const results =
+          await this.quantityCalculator.updateMultipleItemQuantities(allAffectedItemIds);
         this.logger.log('Quantity update completed for all affected items');
 
         await Promise.all(
@@ -722,8 +723,6 @@ export class InventoryService {
           throw new Error(`No valid items to process for botTradeId=${botTradeId}`);
         }
 
-        const itemsToPublish: { itemDetailsId: string; availableQuantity: number }[] = [];
-
         // 1) Handle APP decrements (botInventory + itemDetails)
         for (const [itemDetailsId, decQty] of decByItem) {
           // --- botInventory: decrement if possible, then delete if it hits 0
@@ -749,43 +748,26 @@ export class InventoryService {
             where: { botId, itemDetailsId, quantity: 0 },
           });
 
-          // --- itemDetails: decrement totalQuantity, clamp availableQuantity to >= 0
-          // Case A: enough available -> decrement both
-          const a = await tx.itemDetails.updateManyAndReturn({
+          // --- itemDetails: only decrement totalQuantity
+          // availableQuantity was already decremented when the trade was created
+          const updated = await tx.itemDetails.updateManyAndReturn({
             where: {
               id: itemDetailsId,
               totalQuantity: { gte: decQty },
-              availableQuantity: { gte: decQty },
             },
             data: {
               totalQuantity: { decrement: decQty },
-              availableQuantity: { decrement: decQty },
             },
           });
 
-          // Case B: not enough available (but enough total) -> decrement total, set available=0
-          const b = await tx.itemDetails.updateManyAndReturn({
-            where: {
-              id: itemDetailsId,
-              totalQuantity: { gte: decQty },
-              availableQuantity: { lt: decQty },
-            },
-            data: {
-              totalQuantity: { decrement: decQty },
-              availableQuantity: 0,
-            },
-          });
-
-          if (a.length + b.length === 0) {
+          if (updated.length === 0) {
             throw new Error(
               `Invariant failed: itemDetails insufficient totalQuantity for itemDetailsId=${itemDetailsId}, needed=${decQty}`
             );
           }
-
-          for (const record of [...a, ...b]) {
-            itemsToPublish.push({ itemDetailsId: record.id, availableQuantity: record.availableQuantity });
-          }
         }
+
+        const itemsToPublish: { itemDetailsId: string; availableQuantity: number }[] = [];
 
         // 2) Handle USER increments (botInventory + itemDetails)
         for (const [itemDetailsId, incQty] of incByItem) {
@@ -803,18 +785,17 @@ export class InventoryService {
             },
           });
 
-          itemsToPublish.push({ itemDetailsId: updated.id, availableQuantity: updated.availableQuantity });
+          itemsToPublish.push({
+            itemDetailsId: updated.id,
+            availableQuantity: updated.availableQuantity,
+          });
         }
 
         return itemsToPublish;
       });
 
       // Publish updated quantities after transaction commits
-      await Promise.all(
-        updatedItems.map((item) =>
-          this.pubSub.publish('item:quantity', item)
-        )
-      );
+      await Promise.all(updatedItems.map((item) => this.pubSub.publish('item:quantity', item)));
     } catch (error) {
       this.logger.error('Error revalidating trade items:', error);
     }
@@ -854,7 +835,10 @@ export class InventoryService {
           where: { id: itemDetailsId },
           data: { availableQuantity: { increment: qty } },
         });
-        updatedItems.push({ itemDetailsId: updated.id, availableQuantity: updated.availableQuantity });
+        updatedItems.push({
+          itemDetailsId: updated.id,
+          availableQuantity: updated.availableQuantity,
+        });
       }
 
       return updatedItems;
