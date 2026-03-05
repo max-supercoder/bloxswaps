@@ -131,6 +131,16 @@ export const useTradePolling = () => {
     try {
       const tradeData = await apiService.trades.getById(tradeId);
 
+      // After the async fetch, re-check whether this trade is still the active one.
+      // If clearActiveTrade() was called while we were waiting (e.g. manual cancel),
+      // bail out to avoid re-setting state and showing duplicate toasts / modal flicker.
+      // Check the store directly since the ref update via useEffect may lag behind.
+      const currentStoreTradeId = useTradeStore.getState().activeTrade?.id ?? null;
+      if (currentStoreTradeId !== tradeId) {
+        stopPolling();
+        return;
+      }
+
       if (!tradeData) {
         console.error(`Trade data not found for tradeId: ${tradeId}.`);
         return;

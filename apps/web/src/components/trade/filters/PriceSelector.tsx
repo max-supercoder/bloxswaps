@@ -21,6 +21,8 @@ export default function PriceSelector({
 
   // Ref for debounce timer
   const debounceTimerRef = useRef<NodeJS.Timeout | null>(null);
+  // Track whether the user is actively dragging/interacting to prevent external resets
+  const isInteractingRef = useRef(false);
 
   // Store access: select the specific filter price object and the setter
   const setFilters = useCallback(
@@ -34,39 +36,31 @@ export default function PriceSelector({
     ),
   );
 
-  // --- State Synchronization Effects ---
+  // --- State Synchronization ---
 
-  // Effect 1: Initialize local state FROM store ONCE on mount/side change
+  // Sync local state FROM store changes (e.g., after resetFilters).
+  // When bounds change (items update), clamp existing values instead of resetting.
+  // Never runs `value` as a dependency to avoid feedback loops during slider drag.
   useEffect(() => {
-    const initialMin = Math.min(storePriceFilter.min ?? lowestPrice, lowestPrice);
-    // Clamp initial max against the highestPrice prop passed during initialization
-    const initialMax = Math.min(storePriceFilter.max ?? highestPrice, highestPrice);
+    // Skip syncing while the user is actively dragging
+    if (isInteractingRef.current) return;
+
+    const storeMin = storePriceFilter.min ?? lowestPrice;
+    const storeMax = storePriceFilter.max ?? highestPrice;
+
+    // Clamp to current bounds
+    const clampedMin = Math.max(lowestPrice, Math.min(storeMin, highestPrice));
+    const clampedMax = Math.max(lowestPrice, Math.min(storeMax, highestPrice));
     // Ensure min <= max
-    const clampedInitialMin = Math.min(initialMin, initialMax - 1);
-    // Ensure value is not negative
-    const finalInitialMin = Math.max(1, clampedInitialMin);
-    const finalInitialMax = Math.max(1, initialMax);
+    const finalMin = Math.min(clampedMin, clampedMax);
+    const finalMax = Math.max(clampedMin, clampedMax);
 
-    setValue([finalInitialMin, finalInitialMax]);
-  }, [highestPrice, lowestPrice, storePriceFilter.max, storePriceFilter.min]); // Run only when the side changes
-
-  // Effect 2: Sync local state FROM store changes (e.g., after resetFilters) OR when highestPrice changes
-  useEffect(() => {
-    const storeMin = storePriceFilter.min ?? 1;
-    // Clamp store max against the current highestPrice prop
-    const storeMax = Math.min(storePriceFilter.max ?? highestPrice, highestPrice);
-    // Ensure min <= max and >= 0
-    const clampedStoreMin = Math.max(1, Math.min(storeMin, storeMax));
-    const clampedStoreMax = Math.max(1, storeMax); // Ensure max is not negative
-
-    // Update local state ONLY if it differs from the (clamped) store state
-    // Prevents loops and unnecessary re-renders
-    if (value[0] !== clampedStoreMin || value[1] !== clampedStoreMax) {
-      setValue([clampedStoreMin, clampedStoreMax]);
-    }
-    // Intentionally not depending on `value` here, as this effect syncs FROM store/props TO local state
+    setValue((prev) => {
+      if (prev[0] === finalMin && prev[1] === finalMax) return prev;
+      return [finalMin, finalMax];
+    });
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [storePriceFilter, highestPrice, value[0]]);
+  }, [storePriceFilter.min, storePriceFilter.max, lowestPrice, highestPrice]);
 
   // Debounced function to update the Zustand store
   const updateStore = useCallback(
@@ -103,6 +97,7 @@ export default function PriceSelector({
   const handleChange = useCallback(
     (sliderValue: number | number[]) => {
       if (!Array.isArray(sliderValue)) return;
+      isInteractingRef.current = true;
 
       // Clamp incoming slider values, providing defaults
       const newMin = Math.max(1, sliderValue[0] ?? lowestPrice, lowestPrice);
@@ -115,6 +110,7 @@ export default function PriceSelector({
       // Debounce store update
       if (debounceTimerRef.current) clearTimeout(debounceTimerRef.current);
       debounceTimerRef.current = setTimeout(() => {
+        isInteractingRef.current = false;
         updateStore(finalValue);
       }, 150); // Debounce for slider
     },
@@ -124,6 +120,7 @@ export default function PriceSelector({
   // Handle input changes -> Update local state immediately, debounce store update
   const handleInputChange = useCallback(
     (type: "min" | "max") => (event: ChangeEvent<HTMLInputElement>) => {
+      isInteractingRef.current = true;
       const inputVal = Number.isNaN(parseFloat(event.target.value))
         ? 1
         : parseFloat(event.target.value);
@@ -151,6 +148,7 @@ export default function PriceSelector({
       // Debounce store update
       if (debounceTimerRef.current) clearTimeout(debounceTimerRef.current);
       debounceTimerRef.current = setTimeout(() => {
+        isInteractingRef.current = false;
         // Pass the guaranteed number array
         updateStore(updatedValue);
       }, 300); // Longer debounce for inputs
