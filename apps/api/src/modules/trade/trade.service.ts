@@ -430,7 +430,7 @@ export class TradeService {
       tradeMap.receiveItems.map((item) =>
         this.pubSub.publish('item:quantity', {
           itemDetailsId: item.id,
-          quantity: item.itemDetails.availableQuantity - item.quantity,
+          availableQuantity: item.itemDetails.availableQuantity - item.quantity,
         })
       )
     );
@@ -608,7 +608,7 @@ export class TradeService {
 
         await this.pubSub.publish('item:quantity', {
           itemDetailsId: updated.id,
-          quantity: updated.availableQuantity,
+          availableQuantity: updated.availableQuantity,
         });
       })
     );
