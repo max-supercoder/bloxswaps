@@ -51,6 +51,8 @@ module "api" {
   db_port       = module.database.db_port
   db_secret_arn = module.database.db_secret_arn
 
+  redis_url = module.redis.redis_url
+
   proxy_secret_arn = module.proxy.proxy_secret_arn
 }
 
@@ -72,4 +74,13 @@ module "grafana" {
   vpc_id                     = module.network.vpc_id
   private_subnets            = module.network.private_subnets
   private_subnet_cidr_blocks = module.network.vpc_private_subnet_cidr_blocks
+}
+
+module "redis" {
+  source = "../../modules/redis"
+
+  environment     = var.environment
+  private_subnets = module.network.private_subnets
+  vpc_id          = module.network.vpc_id
+  client_sg_ids   = [module.vpn.vpn_sg_id, module.api.api_sg_id]
 }

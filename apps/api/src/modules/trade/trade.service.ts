@@ -5,6 +5,7 @@ import {
   Prisma,
   Role,
   Trade,
+  TradeItem,
   TradeRole,
   TradeStatus,
   User,
@@ -21,6 +22,7 @@ import { differenceInSeconds, subSeconds } from 'date-fns';
 import Decimal from 'decimal.js';
 import {
   Allocation,
+  ExpiredTrade,
   ItemInput,
   PricedItemDetails,
   TradeMap,
@@ -37,6 +39,7 @@ import {
 } from 'src/constants/trade.constants';
 import { BotService } from '../bot/bot.service';
 import { PrismaService } from '../prisma/prisma.service';
+import { PubSubService } from '../pubsub/pubsub.service';
 import { SettingService } from '../setting/setting.service';
 import { UserService } from '../user/user.service';
 
@@ -44,6 +47,7 @@ import { UserService } from '../user/user.service';
 export class TradeService {
   constructor(
     private prisma: PrismaService,
+    private pubSub: PubSubService,
     private userService: UserService,
     private settingService: SettingService,
     private botService: BotService
@@ -303,7 +307,7 @@ export class TradeService {
 
     // Execute transaction - bot load query and allocation are inside
     // to prevent concurrent trades from seeing stale bot state
-    return await this.prisma.$transaction(async (tx) => {
+    const trade = await this.prisma.$transaction(async (tx) => {
       const botsByLoad = await this.botService.getBotsOrderedByLoad(tx);
       if (botsByLoad.length === 0)
         throw new InternalServerErrorException('No bots available to trade with');
@@ -422,6 +426,18 @@ export class TradeService {
         },
       });
     });
+
+    // Publish updated quantities after transaction commits
+    await Promise.all(
+      tradeMap.receiveItems.map((item) =>
+        this.pubSub.publish('item:quantity', {
+          itemDetailsId: item.id,
+          availableQuantity: item.itemDetails.availableQuantity - item.quantity,
+        })
+      )
+    );
+
+    return trade;
   }
 
   /**
@@ -574,24 +590,39 @@ export class TradeService {
   }
 
   /**
+   * Get all the items that must be returned to the available pool from a trade
+   * Consists of all APP items from bot trades that didn't complete
+   */
+  getUncompletedAppItems(trade: ExpiredTrade) {
+    return trade.botTrades
+      .filter((botTrade) => botTrade.status !== BotTradeStatus.COMPLETED)
+      .flatMap((botTrade) => botTrade.items.filter((item) => item.tradeRole === TradeRole.APP));
+  }
+
+  /**
    * For the given trade items and quantities, increment each items available quantity,
    * returning them to the available trading pool
    */
-  async freeItemAvailibility(tradeItems: Pick<TradeMapEntry, 'id' | 'quantity'>[]) {
+  async freeItemAvailibility(tradeItems: Pick<TradeItem, 'itemDetailsId' | 'quantity'>[]) {
     // Increment up the available quantities
     await Promise.all(
-      tradeItems.map(({ id, quantity }) =>
-        this.prisma.itemDetails.update({
+      tradeItems.map(async ({ itemDetailsId, quantity }) => {
+        const updated = await this.prisma.itemDetails.update({
           where: {
-            id,
+            id: itemDetailsId,
           },
           data: {
             availableQuantity: {
               increment: quantity,
             },
           },
-        })
-      )
+        });
+
+        await this.pubSub.publish('item:quantity', {
+          itemDetailsId: updated.id,
+          availableQuantity: updated.availableQuantity,
+        });
+      })
     );
   }
 
@@ -622,15 +653,7 @@ export class TradeService {
     });
 
     // Return items back to the available pool
-    await this.freeItemAvailibility(
-      trades.flatMap((trade) =>
-        trade.botTrades
-          // Return items back to the available pool if the bot trade is not completed
-          .flatMap((bt) => (bt.status !== BotTradeStatus.COMPLETED ? bt.items : []))
-          .filter((item) => item.tradeRole === TradeRole.APP)
-          .map((item) => ({ id: item.itemDetailsId, quantity: item.quantity }))
-      )
-    );
+    await this.freeItemAvailibility(trades.flatMap((trade) => this.getUncompletedAppItems(trade)));
   }
 
   /**

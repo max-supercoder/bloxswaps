@@ -18,8 +18,8 @@
     "format:check": "biome check --reporter=summary .",
     "lint-format": "turbo run lint && pnpm format",
     "check-all": "pnpm lint && pnpm format:check",
-    "db:start:dev": "docker compose -f compose.dev.yaml up -d",
-    "db:stop:dev": "docker compose -f compose.dev.yaml down"
+    "infra:dev": "docker compose -f compose.dev.yaml up -d",
+    "infra:dev:stop": "docker compose -f compose.dev.yaml down"
   },
   "lint-staged": {
     "**/*.{js,jsx,ts,tsx,mjs,cjs,cts,mts,json,md,css,scss,vue}": [

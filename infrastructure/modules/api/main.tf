@@ -225,7 +225,8 @@ module "ecs_service" {
         { name = "DB_NAME", value = var.db_name },
         { name = "DB_ENGINE", value = var.db_engine },
         { name = "NODE_ENV", value = var.environment },
-        { name = "PORT", value = tostring(var.api_port) }
+        { name = "PORT", value = tostring(var.api_port) },
+        { name = "REDIS_URL", value = var.redis_url }
       ]
 
       secrets = [
