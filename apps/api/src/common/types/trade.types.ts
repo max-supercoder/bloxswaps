@@ -20,3 +20,7 @@ export type ItemInput = {
   itemDetailsId: string;
   priceId: number;
 };
+
+export type ExpiredTrade = Prisma.TradeGetPayload<{
+  include: { botTrades: { include: { items: true } } };
+}>;
