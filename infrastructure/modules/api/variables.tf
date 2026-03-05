@@ -70,3 +70,8 @@ variable "proxy_secret_arn" {
   description = "The proxy secret ARN"
   type        = string
 }
+
+variable "redis_url" {
+  description = "The Redis connection URL"
+  type        = string
+}

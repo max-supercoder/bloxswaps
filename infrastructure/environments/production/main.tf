@@ -51,6 +51,8 @@ module "api" {
   db_port       = module.database.db_port
   db_secret_arn = module.database.db_secret_arn
 
+  redis_url = module.redis.redis_url
+
   proxy_secret_arn = module.proxy.proxy_secret_arn
 }
 
