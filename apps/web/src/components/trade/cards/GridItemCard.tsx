@@ -12,14 +12,34 @@ import { useTradeStore } from "@web/src/stores/trade";
 import Decimal from "decimal.js";
 import { useTranslations } from "next-intl";
 import Image from "next/image";
-import { type FocusEvent, memo, useCallback, useMemo } from "react";
+import { type FocusEvent, memo, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { getRarityColor, getRarityGradient } from "./utils/color";
 
 // ===== Component Parts =====
 
 function GridItemQuantity({ quantity }: { quantity: number }) {
+  const prevQuantityRef = useRef(quantity);
+  const [flash, setFlash] = useState<"up" | "down" | false>(false);
+
+  useEffect(() => {
+    if (prevQuantityRef.current !== quantity) {
+      setFlash(quantity > prevQuantityRef.current ? "up" : "down");
+      prevQuantityRef.current = quantity;
+      const timeout = setTimeout(() => setFlash(false), 600);
+      return () => clearTimeout(timeout);
+    }
+  }, [quantity]);
+
   return (
-    <span className="absolute top-1 right-1 z-10 text-[10px] font-semibold text-white/80 bg-black/40 px-1 rounded">
+    <span
+      className={`absolute top-1 right-1 z-10 text-[10px] font-semibold px-1 rounded transition-colors duration-300 ${
+        flash === "up"
+          ? "bg-emerald-500/70 text-white scale-110"
+          : flash === "down"
+            ? "bg-red-500/70 text-white scale-110"
+            : "bg-black/40 text-white/80"
+      }`}
+    >
       x{quantity}
     </span>
   );

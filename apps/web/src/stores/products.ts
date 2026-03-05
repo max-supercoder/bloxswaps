@@ -13,6 +13,7 @@ interface ProductsActions {
   setAllItems: (items: InventoryItem[]) => void;
   setAllSendItems: (items: InventoryItem[]) => void;
   setAllReceiveItems: (items: InventoryItem[]) => void;
+  updateItemQuantity: (itemDetailsId: string, availableQuantity: number) => void;
 }
 
 const calculatePriceRanges = (items: InventoryItem[], priceField: "sellPrice" | "buyPrice") => {
@@ -64,5 +65,14 @@ export const useProductsStore = create<ProductsState & ProductsActions>((set) =>
       useProductFiltersStore.getState().setReceiveHighestPrice(newHighestPrice);
       useProductFiltersStore.getState().setReceiveLowestPrice(newLowestPrice);
       return { allReceiveItems: items };
+    }),
+  updateItemQuantity: (itemDetailsId, availableQuantity) =>
+    set((state) => {
+      const updateItem = (item: InventoryItem) =>
+        item.id === itemDetailsId ? { ...item, availableQuantity } : item;
+      return {
+        allItems: state.allItems.map(updateItem),
+        allReceiveItems: state.allReceiveItems.map(updateItem),
+      };
     }),
 }));

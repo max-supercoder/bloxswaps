@@ -18,6 +18,7 @@ interface InventoryActions {
   setSiteInventory: (inventory: InventoryItem[]) => void;
   setUserInventory: (inventory: InventoryItem[]) => void;
   setSendTradeActiveTab: (tab: InventoryViewMode) => void;
+  updateItemQuantity: (itemDetailsId: string, availableQuantity: number) => void;
   resetUserState: () => void;
 }
 
@@ -35,6 +36,12 @@ export const useInventoryStore = create<InventoryState & InventoryActions>()(
       setSiteInventory: (inventory) => set({ siteInventory: inventory }),
       setUserInventory: (inventory) => set({ userInventory: inventory }),
       setSendTradeActiveTab: (tab) => set({ sendTradeActiveTab: tab }),
+      updateItemQuantity: (itemDetailsId, availableQuantity) =>
+        set((state) => ({
+          siteInventory: state.siteInventory.map((item) =>
+            item.id === itemDetailsId ? { ...item, availableQuantity } : item,
+          ),
+        })),
       resetUserState: () =>
         set({
           userInventory: [],
