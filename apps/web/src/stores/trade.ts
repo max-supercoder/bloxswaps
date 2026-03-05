@@ -26,6 +26,6 @@ export const useTradeStore = create<TradeState & TradeActions>((set) => ({
     set({ currentStep: step });
   },
   clearActiveTrade: () => {
-    set({ activeTrade: null });
+    set({ activeTrade: null, currentStep: null });
   },
 }));
