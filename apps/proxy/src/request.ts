@@ -61,37 +61,23 @@ export async function requestHandler(
       }
     }
 
-    // auth.roblox.com → ZenRows with geo-rotation (CSRF token fetching needs geo diversity)
-    // Any other request with x-csrf-token (e.g. block API) → ZenRows, no geo lock (full global pool)
-    // Everything else → Webshare primary, ZenRows fallback
+    // All requests → Webshare first, ZenRows fallback
+    // auth.roblox.com uses geo-rotation on ZenRows fallback
     const isAuthEndpoint = hostname === "auth.roblox.com";
-    const hasCsrf = !!req.headers["x-csrf-token"];
 
     let response: AxiosResponse | undefined;
-    if (isAuthEndpoint || hasCsrf) {
+    try {
+      response = await makeWebshareRequest(
+        req,
+        targetUrl,
+        countryCode,
+        outgoingBody,
+        sessionKey,
+      );
+    } catch (webshareErr: unknown) {
       const geoCountry = isAuthEndpoint ? nextGeoCountry() : undefined;
       response = await makeZenRowsRequest(req, targetUrl, outgoingBody, geoCountry);
-      if (!response)
-        response = await makeWebshareRequest(
-          req,
-          targetUrl,
-          countryCode,
-          outgoingBody,
-          sessionKey,
-        );
-    } else {
-      try {
-        response = await makeWebshareRequest(
-          req,
-          targetUrl,
-          countryCode,
-          outgoingBody,
-          sessionKey,
-        );
-      } catch (webshareErr: unknown) {
-        response = await makeZenRowsRequest(req, targetUrl, outgoingBody);
-        if (!response) throw webshareErr;
-      }
+      if (!response) throw webshareErr;
     }
     incrementRequestCount();
 

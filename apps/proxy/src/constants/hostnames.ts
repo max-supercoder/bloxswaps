@@ -33,6 +33,7 @@ export function isValidHostname(hostname: string): boolean {
     "metrics.roblox.com",
     "search.roblox.com",
     "realtime.roblox.com",
+    "realtime-signalr.roblox.com",
     "accountinformation.roblox.com",
     "billing.roblox.com",
     "clientsettings.roblox.com",
