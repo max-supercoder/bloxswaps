@@ -1,0 +1,308 @@
+import { Injectable, Logger, type OnModuleInit, type OnModuleDestroy } from "@nestjs/common";
+import { BOT_CONNECTION_TIMEOUT_DURATION } from "../../constants/bot.constants";
+import { validateBotConnection } from "../../schemas/bot/bot.schema";
+import type { BotWebSocket } from "../../common/types/connection.types";
+import { NotificationService } from "../notification/notification.service";
+import { AdbService } from "./adb.service";
+import { BotDatabaseService } from "./bot-database.service";
+import { MessagingService } from "./messaging.service";
+import { VipServerService } from "./vip-server.service";
+
+/**
+ * Bot Manager Service - Handles bot connections and reconnections
+ */
+@Injectable()
+export class BotService implements OnModuleInit, OnModuleDestroy {
+  private readonly logger = new Logger(BotService.name);
+
+  // Active bot connections
+  private readonly activeBots = new Map<string, BotWebSocket>();
+
+  // Simple reconnection tracking
+  private readonly reconnecting = new Set<string>();
+  private readonly reconnectAttempts = new Map<string, number>();
+  private readonly lastReconnectTime = new Map<string, number>();
+
+  // Configuration
+  private readonly maxReconnectAttempts = 5;
+  private readonly reconnectDelay = 30000; // 30 seconds between reconnect attempts
+  private readonly checkIntervalMs = 30000; // 30 seconds between periodic checks
+
+  private checkIntervalRef: ReturnType<typeof setInterval> | null = null;
+
+  constructor(
+    private readonly dbService: BotDatabaseService,
+    private readonly adbService: AdbService,
+    private readonly messagingService: MessagingService,
+    readonly _notificationService: NotificationService,
+    private readonly vipServerService: VipServerService,
+  ) {}
+
+  async onModuleInit(): Promise<void> {
+    this.startPeriodicCheck();
+    this.startAllBots().catch((err) =>
+      this.logger.error("Failed to start all bots during init:", err),
+    );
+  }
+
+  onModuleDestroy(): void {
+    if (this.checkIntervalRef) {
+      clearInterval(this.checkIntervalRef);
+      this.checkIntervalRef = null;
+    }
+    this.logger.log("Bot manager shut down");
+  }
+
+  /**
+   * Public accessor for database service
+   */
+  get database(): BotDatabaseService {
+    return this.dbService;
+  }
+
+  /**
+   * Public accessor for ADB service
+   */
+  get adb(): AdbService {
+    return this.adbService;
+  }
+
+  /**
+   * Public accessor for messaging service
+   */
+  get messaging(): MessagingService {
+    return this.messagingService;
+  }
+
+  /**
+   * Get the active bots map
+   */
+  getActiveBots(): Map<string, BotWebSocket> {
+    return this.activeBots;
+  }
+
+  /**
+   * Handle bot connection success
+   * @param botId - The ID of the bot to handle connection for
+   * @param ws - The WebSocket connection for the bot
+   */
+  handleConnection(botId: string, ws?: BotWebSocket): void {
+    this.logger.log(`[HANDLE_CONNECTION] Called for bot ${botId}, ws provided: ${!!ws}`);
+
+    // Clear reconnection state
+    this.reconnecting.delete(botId);
+    this.reconnectAttempts.delete(botId);
+
+    // Set last reconnect time to now
+    this.lastReconnectTime.set(botId, Date.now());
+
+    // Update the activeBots map if a WebSocket is provided
+    if (ws) {
+      this.activeBots.set(botId, ws);
+      this.logger.log(
+        `[HANDLE_CONNECTION] Bot ${botId} WebSocket connection established and registered`,
+      );
+      this.logger.log(`[HANDLE_CONNECTION] Active bots count: ${this.activeBots.size}`);
+    } else {
+      // If no WebSocket is provided but we're being told the bot is connected,
+      // we need to wait for the WebSocket connection to be established
+      this.logger.log(
+        `[HANDLE_CONNECTION] Bot ${botId} connection reported but WebSocket not yet available`,
+      );
+    }
+  }
+
+  /**
+   * Handle bot disconnection
+   * @param botId - The ID of the bot to handle disconnection for
+   */
+  handleDisconnection(botId: string): void {
+    // Remove from active bots
+    if (this.activeBots.has(botId)) this.activeBots.delete(botId);
+
+    // Keep reconnection state for the reconnection attempt
+    this.logger.log(`Bot ${botId} disconnected`);
+  }
+
+  /**
+   * Start all bots from database
+   */
+  private async startAllBots(): Promise<void> {
+    try {
+      const bots = await this.dbService.getAllBots();
+      this.logger.log(`Found ${bots.length} bots in database`);
+
+      // Process bots with a delay between each
+      for (const bot of bots) {
+        this.tryReconnect(bot.id).catch((err) =>
+          this.logger.error(`Error reconnecting bot ${bot.id}:`, err),
+        );
+        await new Promise((r) => setTimeout(r, 5000)); // 5 second delay between bots
+      }
+    } catch (error) {
+      this.logger.error("Failed to start bots:", error);
+    }
+  }
+
+  /**
+   * Start periodic check
+   */
+  private startPeriodicCheck(): void {
+    // Run initial check
+    this.checkBots().catch((err) => this.logger.error("Error in initial bot check:", err));
+
+    // Set up interval
+    this.checkIntervalRef = setInterval(() => {
+      this.checkBots().catch((err) => this.logger.error("Error in periodic bot check:", err));
+    }, this.checkIntervalMs);
+  }
+
+  /**
+   * Check all bots and reconnect if needed
+   */
+  private async checkBots(): Promise<void> {
+    try {
+      const bots = await this.dbService.getAllBots();
+
+      for (const bot of bots) {
+        // Skip if already connected
+        if (this.activeBots.has(bot.id)) continue;
+
+        // Skip if currently reconnecting
+        if (this.reconnecting.has(bot.id)) continue;
+
+        // Try to reconnect
+        this.tryReconnect(bot.id).catch((err) =>
+          this.logger.error(`Error reconnecting bot ${bot.id}:`, err),
+        );
+      }
+    } catch (error) {
+      this.logger.error("Error checking bots:", error);
+    }
+  }
+
+  /**
+   * Clear all reconnection state for a bot, allowing a fresh restart
+   */
+  clearReconnectState(botId: string): void {
+    this.reconnecting.delete(botId);
+    this.reconnectAttempts.delete(botId);
+    this.lastReconnectTime.delete(botId);
+    this.logger.log(`[BOT_MANAGER] Cleared reconnect state for bot ${botId}`);
+  }
+
+  /**
+   * Try to reconnect a bot
+   * @param botId - The ID of the bot to reconnect
+   */
+  async tryReconnect(botId: string): Promise<void> {
+    if (this.reconnecting.has(botId)) return;
+
+    const attempts = this.reconnectAttempts.get(botId) || 0;
+    if (attempts >= this.maxReconnectAttempts) throw new Error(`Bot ${botId} exceeded max reconnect attempts (${this.maxReconnectAttempts})`);
+
+    const backoffDelay = Math.min(700000, this.reconnectDelay * 2 ** attempts);
+    if (Date.now() - (this.lastReconnectTime.get(botId) || 0) < backoffDelay) return;
+
+    this.reconnecting.add(botId);
+    this.lastReconnectTime.set(botId, Date.now());
+
+    try {
+      this.logger.log(`[RECONNECT] Starting attempt for bot ${botId} (${attempts + 1}/${this.maxReconnectAttempts})`);
+
+      if (attempts === 0 || attempts + 1 === this.maxReconnectAttempts) {
+        this.logger.log(`[RECONNECT] Attempt ${attempts + 1} for bot ${botId} — resetting VIP server`);
+        try {
+          await this.resetVipServer(botId);
+        } catch (err) {
+          this.logger.warn(`[RECONNECT] VIP server reset failed for bot ${botId}: ${err instanceof Error ? err.message : String(err)}`);
+        }
+      }
+
+      await this.initializeBot(botId);
+
+      this.logger.log(`[RECONNECT] Bot ${botId} launched, waiting for WebSocket...`);
+      await this.waitForConnection(botId);
+
+      this.reconnectAttempts.delete(botId);
+      this.logger.log(`[RECONNECT] Bot ${botId} successfully reconnected`);
+    } catch (error) {
+      this.reconnectAttempts.set(botId, attempts + 1);
+      throw error;
+    } finally {
+      this.reconnecting.delete(botId);
+    }
+  }
+
+  private waitForConnection(botId: string): Promise<void> {
+    return new Promise((resolve, reject) => {
+      const interval = setInterval(() => {
+        if (!this.activeBots.has(botId)) return;
+        clearInterval(interval);
+        clearTimeout(timeout);
+        resolve();
+      }, 1000);
+
+      const timeout = setTimeout(() => {
+        clearInterval(interval);
+        reject(new Error(`Bot ${botId} WebSocket connection timed out after ${BOT_CONNECTION_TIMEOUT_DURATION}ms`));
+      }, BOT_CONNECTION_TIMEOUT_DURATION);
+    });
+  }
+
+  /**
+   * Core reconnection logic
+   * @param botId - The ID of the bot to reconnect
+   * @returns True if the bot was successfully reconnected, false otherwise
+   */
+  private async initializeBot(botId: string): Promise<void> {
+    const bot = await this.dbService.getBotById(botId);
+    if (!bot) throw new Error(`Bot ${botId} not found in database`);
+
+    const attempts = this.reconnectAttempts.get(botId) || 0;
+    this.logger.log(`Reconnecting bot ${bot.name} (attempt ${attempts}/${this.maxReconnectAttempts})`);
+
+    const validationResult = validateBotConnection(bot);
+    if (!validationResult.success) throw new Error(`Bot ${bot.name} validation failed: ${validationResult.errors}`);
+
+    const { ip, adbPort, placeId, linkCode } = validationResult.data;
+
+    const connected = await this.adbService.connectToDevice(ip, adbPort);
+    if (!connected) throw new Error(`Failed to connect to ADB device for bot ${bot.name}`);
+
+    const cookies = await this.dbService.getBotCookies(bot.id);
+    const cookie = cookies[0]?.cookie;
+    const activeLinkCode = linkCode;
+
+    if (!cookie) {
+      this.logger.warn(`No cookies found for bot ${bot.name}, skipping cookie injection and VIP server reset`);
+    } else {
+      const injected = await this.adbService.injectCookie(ip, adbPort, cookie);
+      if (!injected) this.logger.warn(`Cookie injection failed for bot ${bot.name}, proceeding anyway`);
+    }
+
+    const launchedRoblox = await this.adbService.launchRoblox(ip, adbPort, placeId, activeLinkCode);
+    if (!launchedRoblox) throw new Error(`Failed to launch Roblox for bot ${bot.name}`);
+
+    const luaPushed = await this.adbService.pushLuaScript(ip, adbPort);
+    if (!luaPushed) throw new Error(`Failed to push Lua script for bot ${bot.name}`);
+  }
+
+  async resetVipServer(botId: string): Promise<{ joinCode: string }> {
+    const bot = await this.dbService.getBotById(botId);
+    if (!bot) throw new Error(`Bot ${botId} not found`);
+
+    const validationResult = validateBotConnection(bot);
+    if (!validationResult.success) throw new Error(`Bot validation failed: ${validationResult.errors}`);
+
+    const { placeId } = validationResult.data;
+    const cookies = await this.dbService.getBotCookies(botId);
+    const cookie = cookies[0]?.cookie;
+    if (!cookie) throw new Error(`No cookie found for bot ${bot.name}`);
+
+    const vipServerId = await this.vipServerService.getVipServerId(placeId, botId, cookie);
+    const { joinCode } = await this.vipServerService.resetVipServer(bot.name, vipServerId, cookie);
+    await this.dbService.updateLinkCode(botId, joinCode);
+    return { joinCode };
+  }
+}

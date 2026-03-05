@@ -1,0 +1,109 @@
+import type { z } from "zod";
+import type { ItemsMapSchema } from "../../schemas/shared/common.schema";
+import type { GameData, TradeItem } from "./schemas";
+
+export type MessageData = Record<string, unknown> | string | number | boolean | null;
+
+export type BotAction =
+  | "accept_trade"
+  | "decline_trade"
+  | "add_items_to_trade"
+  | "remove_items_from_trade"
+  | "update_trade"
+  | "cancel_trade"
+  | "complete_trade"
+  | "send_user_message"
+  | "get_user_inventory"
+  | "get_user_game_data"
+  | "get_all_players"
+  | "update_item_details"
+  | "send_trade_request";
+
+export interface TradeState {
+  tradeId: number; // this no longer refers to the trade id, but the bot trade id
+  userId: string; // this refers to the user id in the database
+  robloxUserId: string;
+  robloxUsername: string;
+  botItemsAdded: boolean;
+  userItems: TradeItem[];
+  botItems: TradeItem[];
+  expectedItems: TradeItem[];
+  expectedBotItems: TradeItem[];
+  gameData: GameData;
+}
+
+interface BaseMessage {
+  messageId: string;
+  botId: string;
+  type: string;
+  timestamp: number;
+}
+
+export interface BotActionRequest extends BaseMessage {
+  type: "bot_action";
+  action: BotAction;
+  data?: MessageData;
+}
+
+type Player = {
+  displayName: string;
+  username: string;
+  userId: number;
+  isLoaded: boolean;
+  Level?: number;
+  Prestige?: number;
+};
+
+type PreciseBotActionPayloads = {
+  cancel_trade: {
+    executionTime: number;
+    error?: string;
+  };
+  accept_trade: {
+    error?: string;
+  };
+  decline_trade: {
+    error?: string;
+  };
+  add_items_to_trade: {
+    itemsAdded: number;
+    itemsFailed: number;
+    totalItems: number;
+  };
+  send_user_message: {
+    error?: string;
+  };
+  get_user_inventory: {
+    items?: z.infer<typeof ItemsMapSchema>;
+    playerName: string;
+  };
+  get_all_players: {
+    players: Player[];
+  };
+  update_item_details: {
+    itemCount: number;
+    error?: string;
+  };
+  send_trade_request: {
+    playerName: string;
+    error?: string;
+  };
+};
+
+type GenericBotActionPayloads = {
+  [Action in Exclude<BotAction, keyof PreciseBotActionPayloads>]: Record<string, unknown>;
+};
+
+type BotActionResponsePayloadMap = PreciseBotActionPayloads & GenericBotActionPayloads;
+
+type BotActionResponseData<Action extends BotAction = BotAction> = {
+  action: Action;
+} & BotActionResponsePayloadMap[Action];
+
+export interface BotActionResponse<Action extends BotAction = BotAction> extends BaseMessage {
+  type: "bot_action_response";
+  success: boolean;
+  data?: BotActionResponseData<Action>;
+  error?: string;
+}
+
