@@ -8,6 +8,7 @@ import {
 } from "@bloxswaps/database";
 import { Decimal } from "decimal.js";
 import { PrismaService } from "../prisma/prisma.service";
+import { PubSubService } from "../pubsub/pubsub.service";
 import { InventoryService } from "../inventory/inventory.service";
 import { AFFILIATE_COMMISSION_RATE, PROGRESS_GOALS } from "../../constants/trade.constants";
 import type {
@@ -60,6 +61,7 @@ export class TradeService {
 
   constructor(
     private readonly prisma: PrismaService,
+    private readonly pubSub: PubSubService,
     @Inject(forwardRef(() => InventoryService)) inventoryService: InventoryService,
   ) {
     this.inventoryService = inventoryService;
@@ -181,16 +183,26 @@ export class TradeService {
    * Cancel the parent trade and mark all children botTrades as CANCELLED
    */
   async cancelEntireTrade(tradeId: string, reason?: string) {
-    await this.prisma.$transaction(async (tx) => {
+    const itemsToPublish = await this.prisma.$transaction(async (tx) => {
       const cancelledBotTrades = await tx.botTrade.updateManyAndReturn({
         where: { tradeId, status: BotTradeStatus.IN_PROGRESS },
         data: { status: BotTradeStatus.CANCELLED },
       });
 
+      const updatedItems: { itemDetailsId: string; availableQuantity: number }[] = [];
       for (const botTrade of cancelledBotTrades) {
-        await this.inventoryService.releaseReservedItems(tx, botTrade.id);
+        const released = await this.inventoryService.releaseReservedItems(tx, botTrade.id);
+        updatedItems.push(...released);
       }
+      return updatedItems;
     });
+
+    // Publish updated quantities after transaction commits
+    await Promise.all(
+      itemsToPublish.map((item) =>
+        this.pubSub.publish('item:quantity', item)
+      )
+    );
 
     // if some were completed, we need to update the trade status to PARTIALLY_COMPLETED
     const completedCount = await this.prisma.botTrade.count({

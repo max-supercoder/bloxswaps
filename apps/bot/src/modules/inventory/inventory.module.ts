@@ -5,9 +5,10 @@ import { AutomatedSyncService } from "./automated-sync.service";
 import { ItemDetailsCacheService } from "./item-details-cache.service";
 import { TradeModule } from "../trade/trade.module";
 import { SocialModule } from "../social/social.module";
+import { PubSubModule } from "../pubsub/pubsub.module";
 
 @Module({
-  imports: [forwardRef(() => TradeModule), SocialModule],
+  imports: [forwardRef(() => TradeModule), SocialModule, PubSubModule],
   providers: [InventoryService, QuantityCalculatorService, AutomatedSyncService, ItemDetailsCacheService],
   exports: [InventoryService, QuantityCalculatorService, AutomatedSyncService, ItemDetailsCacheService],
 })
