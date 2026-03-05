@@ -8,6 +8,7 @@ import { destroyAgents } from "./agents.js";
 import { initializeProxyPool, setOnProxyDead, stopTimers } from "./proxy-pool.js";
 import { scheduleReplacement } from "./proxy-replace.js";
 import { healthHandler, requestHandler } from "./request.js";
+import { handleUpgrade } from "./websocket.js";
 
 type RawBodyRequest = Request & { rawBody?: Buffer };
 
@@ -59,6 +60,8 @@ async function bootstrap() {
   server = app.listen(port, () => {
     console.log(`Server running on port ${port}`);
   });
+
+  handleUpgrade(server);
 
   server.on("error", (err: NodeJS.ErrnoException) => {
     if (err.code === "EADDRINUSE") {

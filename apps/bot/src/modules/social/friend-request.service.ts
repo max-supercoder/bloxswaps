@@ -65,8 +65,9 @@ export class FriendRequestService {
         await this.handleListenerError(lobbyOwnerId, "error", err.message);
       });
 
-      friendRequestEvent.on("close", async (code?: number) => {
-        await this.handleListenerError(lobbyOwnerId, "close", `code: ${code || "unknown"}`);
+      // "closed" fires when the SignalR connection fully stops (after all reconnect attempts)
+      friendRequestEvent.on("closed", async () => {
+        await this.handleListenerError(lobbyOwnerId, "closed", "connection fully terminated");
       });
 
       friendRequestEvent.on("connect", () => {
