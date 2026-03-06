@@ -265,12 +265,16 @@ export class TradeService {
   }
 
   /**
-   * Find the most recent non-completed bot trade for a given bot.
-   * Used as a fallback when in-memory trade state is missing.
+   * Find a non-completed bot trade for a given bot and roblox user.
+   * Used as a fallback when in-memory state and botTradeId are both missing.
    */
-  async getLatestBotTradeForBot(botId: string): Promise<BotTradeWithAllRelations | null> {
+  async getBotTradeByUser(botId: string, robloxUserId: string): Promise<BotTradeWithAllRelations | null> {
     return this.prisma.botTrade.findFirst({
-      where: { botId, status: { not: BotTradeStatus.COMPLETED } },
+      where: {
+        botId,
+        status: { not: BotTradeStatus.COMPLETED },
+        trade: { user: { robloxUserId } },
+      },
       include: this.botTradeInclude,
       orderBy: { id: "desc" },
     });

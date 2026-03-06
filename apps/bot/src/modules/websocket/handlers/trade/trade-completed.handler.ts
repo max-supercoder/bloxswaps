@@ -1,6 +1,6 @@
 import { Injectable } from "@nestjs/common";
+import { BotTradeStatus } from "@bloxswaps/database";
 import { TRADE_INTEGRITY_WEBHOOK } from "../../../../constants/webhook.constants";
-import type { BotTradeWithAllRelations } from "../../../trade/trade.types";
 import type { TradeCompletedMessage } from "../../schemas";
 import type { TradeState } from "../../websocket.types";
 import { BaseEventHandler } from "../base.handler";
@@ -8,10 +8,6 @@ import { HandlerContext } from "../handler-context.service";
 import { RobloxBlockQueueService } from "../../../roblox/roblox-block-queue.service";
 import { TradeTimeoutService } from "../../../trade/trade-timeout.service";
 
-/**
- * Handles trade completion events
- * Gets emitted when a trade is completed
- */
 @Injectable()
 export class TradeCompletedHandler extends BaseEventHandler<TradeCompletedMessage> {
   readonly eventName = "trade_completed";
@@ -28,130 +24,105 @@ export class TradeCompletedHandler extends BaseEventHandler<TradeCompletedMessag
     const { botId } = message;
 
     try {
-      this.log("info", "Trade completed", { botId });
+      this.log("info", "Trade completed", {
+        botId,
+        ...(message.userId && { userId: message.userId }),
+        ...(message.receivedItems && { receivedItems: JSON.stringify(message.receivedItems) }),
+        ...(message.tradeItems && {
+          userItems: JSON.stringify(message.tradeItems.userItems),
+          botItems: JSON.stringify(message.tradeItems.botItems),
+        }),
+      });
 
-      const botState = this.ctx.gameSessionManager.getBotState(botId);
-      const tradeState = botState?.currentTrade;
+      const tradeState = await this.resolveTradeState(botId, message);
+      if (!tradeState) return;
 
-      const botTradeId = message.botTradeId ?? tradeState?.tradeId;
+      this.tradeTimeoutService.cancelTradeTimeout(tradeState.tradeId);
 
-      if (botTradeId) this.tradeTimeoutService.cancelTradeTimeout(botTradeId);
+      await Promise.all([
+        this.ctx.tradeService
+          .completeBotTrade(tradeState.tradeId, botId)
+          .then(() => this.log("info", "Bot trade completed", { botId, tradeId: String(tradeState.tradeId), userId: tradeState.userId }))
+          .catch((error: unknown) => this.log("error", "Failed to complete bot trade", { botId, tradeId: String(tradeState.tradeId), error: error instanceof Error ? error.message : String(error) })),
+        this.fetchAndUpdateUserInventory(botId, tradeState.robloxUsername),
+        this.informIfMoreTrades(tradeState, botId),
+      ]);
 
-      if (tradeState) {
-        await this.completeWithState(botId, tradeState);
-      } else if (botTradeId) {
-        this.log("info", "Missing in-memory state, recovering via message botTradeId", {
-          botId,
-          botTradeId: String(botTradeId),
-        });
-        const botTrade = await this.ctx.tradeService.getBotTradeById(botTradeId);
-        if (botTrade) {
-          await this.completeFromDB(botId, botTrade, "message botTradeId");
-        } else {
-          this.log("error", "Bot trade not found in DB for message botTradeId", {
-            botId,
-            botTradeId: String(botTradeId),
-          });
-        }
-      } else {
-        this.log("info", "Missing state and botTradeId, attempting DB fallback", { botId });
-        const botTrade = await this.ctx.tradeService.getLatestBotTradeForBot(botId);
-        if (botTrade) {
-          this.tradeTimeoutService.cancelTradeTimeout(botTrade.id);
-          await this.completeFromDB(botId, botTrade, "DB fallback");
-        } else {
-          this.log("error", "No recoverable bot trade found for bot", { botId });
-        }
-      }
+      this.robloxBlockQueueService.addDelayedBlock(Number(tradeState.robloxUserId), botId);
     } finally {
+      await new Promise((r) => setTimeout(r, 1000));
       this.ctx.gameSessionManager.clearBotTrade(botId);
     }
   }
 
   /**
-   * Complete trade using in-memory state (existing flow).
+   * Resolve trade state: in-memory → botTradeId → snapshot userId → alert.
    */
-  private async completeWithState(botId: string, tradeState: TradeState): Promise<void> {
-    await Promise.all([
-      this.ctx.tradeService
-        .completeBotTrade(tradeState.tradeId, botId)
-        .then(() => {
-          this.log("info", "Bot trade completed", {
-            botId,
-            tradeId: String(tradeState.tradeId),
-            userId: tradeState.userId,
-          });
-        })
-        .catch((error: unknown) => {
-          this.log("error", "Failed to complete bot trade", {
-            botId,
-            tradeId: String(tradeState.tradeId),
-            userId: tradeState.userId,
-            error: error instanceof Error ? error.message : String(error),
-          });
-        }),
-      this.fetchAndUpdateUserInventory(botId, tradeState.robloxUsername),
-      this.informIfMoreTrades(tradeState, botId),
-    ]);
+  private async resolveTradeState(botId: string, message: TradeCompletedMessage): Promise<TradeState | null> {
+    // 1. In-memory state (happy path)
+    const inMemory = this.ctx.gameSessionManager.getBotState(botId)?.currentTrade;
+    if (inMemory) return inMemory;
 
-    this.robloxBlockQueueService.addDelayedBlock(Number(tradeState.robloxUserId), botId);
-  }
+    // 2. DB lookup by botTradeId or snapshot userId
+    const botTrade = message.botTradeId
+      ? await this.ctx.tradeService.getBotTradeById(message.botTradeId)
+      : message.userId
+        ? await this.ctx.tradeService.getBotTradeByUser(botId, message.userId)
+        : null;
 
-  /**
-   * Complete trade from DB when in-memory state is missing.
-   * Reconstructs minimal TradeState from DB data.
-   */
-  private async completeFromDB(
-    botId: string,
-    botTrade: BotTradeWithAllRelations,
-    recoverySource: string,
-  ): Promise<void> {
+    if (!botTrade) {
+      this.log("error", "CRITICAL: trade_completed with no matching DB record — items may have moved without tracking", { botId });
+      await this.alertDiscord(botId, "CRITICAL: Untracked Trade Completion", "trade_completed received but no matching trade found in any source. Items may have been deposited/withdrawn without tracking.", message);
+      return null;
+    }
+
+    if (botTrade.status === BotTradeStatus.COMPLETED) {
+      this.log("info", "Skipping recovery for already-completed trade", { botId, botTradeId: String(botTrade.id) });
+      return null;
+    }
+
+    const source = message.botTradeId ? "botTradeId" : "snapshot userId";
     const user = botTrade.trade.user;
-    const minimalTradeState: TradeState = {
+
+    await this.alertDiscord(botId, `Trade Completion Recovery (${source})`, "In-memory state was missing — recovered using message snapshot.", message, botTrade.id, user.robloxUsername, user.robloxUserId, botTrade.status);
+
+    return {
       tradeId: botTrade.id,
       userId: user.id,
       robloxUserId: user.robloxUserId,
       robloxUsername: user.robloxUsername,
       botItemsAdded: true,
-      userItems: [],
-      botItems: [],
+      userItems: message.tradeItems?.userItems ?? [],
+      botItems: message.tradeItems?.botItems ?? [],
       expectedItems: [],
       expectedBotItems: [],
       gameData: {},
     };
+  }
 
-    await Promise.all([
-      this.ctx.tradeService
-        .completeBotTrade(botTrade.id, botId)
-        .then(() => {
-          this.log("info", `Trade integrity: bot trade completed via ${recoverySource}`, {
-            botId,
-            botTradeId: String(botTrade.id),
-            userId: user.id,
-          });
-        })
-        .catch((error: unknown) => {
-          this.log("error", `Trade integrity: failed to complete bot trade via ${recoverySource}`, {
-            botId,
-            botTradeId: String(botTrade.id),
-            error: error instanceof Error ? error.message : String(error),
-          });
-        }),
-      this.fetchAndUpdateUserInventory(botId, user.robloxUsername),
-      this.informIfMoreTrades(minimalTradeState, botId),
-      this.ctx.notificationService.sendDiscordNotification(
-        `**Trade Completion Recovery (${recoverySource})**\n` +
-          `Trade completed but in-memory state was missing -- recovered from DB.\n` +
-          `- **Bot Trade ID:** ${botTrade.id}\n` +
-          `- **Bot ID:** ${botId}\n` +
-          `- **User:** ${user.robloxUsername} (${user.robloxUserId})\n` +
-          `- **User ID:** ${user.id}\n` +
-          `- **Previous Status:** ${botTrade.status}`,
-        TRADE_INTEGRITY_WEBHOOK,
-      ),
-    ]);
+  private async alertDiscord(
+    botId: string,
+    title: string,
+    description: string,
+    message: TradeCompletedMessage,
+    botTradeId?: number,
+    robloxUsername?: string,
+    robloxUserId?: string,
+    previousStatus?: string,
+  ): Promise<void> {
+    const lines = [
+      `**${title}**`,
+      description,
+      `- **Bot ID:** ${botId}`,
+      `- **botTradeId:** ${botTradeId ?? message.botTradeId ?? "missing"}`,
+    ];
+    if (robloxUsername) lines.push(`- **User:** ${robloxUsername} (${robloxUserId})`);
+    else if (message.userId) lines.push(`- **userId (snapshot):** ${message.userId}`);
+    if (previousStatus) lines.push(`- **Previous Status:** ${previousStatus}`);
+    if (message.tradeItems) lines.push(`- **Snapshot data:** yes`);
+    if (message.receivedItems) lines.push(`- **Received Items:** ${JSON.stringify(message.receivedItems)}`);
 
-    this.robloxBlockQueueService.addDelayedBlock(Number(user.robloxUserId), botId);
+    await this.ctx.notificationService.sendDiscordNotification(lines.join("\n"), TRADE_INTEGRITY_WEBHOOK);
   }
 
   async validate(message: TradeCompletedMessage): Promise<boolean> {
@@ -159,7 +130,6 @@ export class TradeCompletedHandler extends BaseEventHandler<TradeCompletedMessag
       this.log("info", "Missing botId in trade completed message");
       return false;
     }
-
     return true;
   }
 }

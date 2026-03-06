@@ -38,6 +38,14 @@ export const TradeCompletedSchema = BaseMessageSchema.extend({
   type: z.literal("trade_completed"),
   botId: z.string(),
   botTradeId: z.number(),
+  userId: z.string().optional(),
+  receivedItems: z.array(TradeItemSchema).optional(),
+  tradeItems: z
+    .object({
+      userItems: z.array(TradeItemSchema),
+      botItems: z.array(TradeItemSchema),
+    })
+    .optional(),
 });
 
 export type TradeCompletedMessage = z.infer<typeof TradeCompletedSchema>;
