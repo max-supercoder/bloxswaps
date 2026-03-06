@@ -101,7 +101,6 @@ export class GameSessionManagerService {
       shouldAcceptRequests?: boolean;
       autoAcceptEnabled?: boolean;
       currentBotTradeId?: number | null;
-      tradeNonce?: string | null;
     },
   ): Promise<void> {
     try {
@@ -128,7 +127,6 @@ export class GameSessionManagerService {
         shouldAcceptRequests: shouldAccept,
         autoAcceptEnabled: state.autoAcceptEnabled,
         currentBotTradeId: state.currentTrade?.tradeId ?? null,
-        tradeNonce: state.currentTrade?.tradeNonce ?? null,
       }).catch((err) => this.logger.error("Failed to send state update", err));
     }
   }

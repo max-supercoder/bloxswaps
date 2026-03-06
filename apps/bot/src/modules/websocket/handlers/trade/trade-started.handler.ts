@@ -199,7 +199,6 @@ export class TradeStartedHandler extends BaseEventHandler<TradeStartedMessage> {
 
     const tradeState: TradeState = {
       tradeId: botTrade.id,
-      tradeNonce: message.tradeNonce,
       userId: userTrade.user.id,
       robloxUserId: userTrade.user.robloxUserId,
       robloxUsername: username,

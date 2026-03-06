@@ -54,7 +54,6 @@ type TradeStatus = {
 local botState = {
 	shouldAcceptRequests = true,
 	currentBotTradeId = nil :: number?,
-	currentTradeNonce = nil :: string?,
 }
 
 -- Wait for botTradeId to be set by server (bot_state_update can arrive after game events)
@@ -62,7 +61,6 @@ local function waitForBotTradeId(): number?
 	if botState.currentBotTradeId then
 		return botState.currentBotTradeId
 	end
-	local capturedNonce = botState.currentTradeNonce
 	for _ = 1, 50 do
 		task.wait(0.1)
 		if botState.currentBotTradeId then
@@ -70,10 +68,9 @@ local function waitForBotTradeId(): number?
 		end
 	end
 	warn("[TRADE] Timed out waiting for botTradeId")
-	if getgenv().WebSocketModule and capturedNonce then
+	if getgenv().WebSocketModule then
 		getgenv().WebSocketModule.sendWSMessage("trade_id_timeout", {
 			botId = tostring(getgenv().botId),
-			tradeNonce = capturedNonce,
 		})
 	end
 	return nil
@@ -207,19 +204,12 @@ end
 
 -- Handle state updates from server
 local function handleStateUpdate(data)
-	print("[BOT_STATE] handleStateUpdate called:", data.type, "currentBotTradeId:", data.currentBotTradeId, "tradeNonce:", data.tradeNonce, "expected nonce:", botState.currentTradeNonce)
 	if data.type == "bot_state_update" then
 		if data.shouldAcceptRequests ~= nil then
 			botState.shouldAcceptRequests = data.shouldAcceptRequests
-			print("[BOT_STATE] Auto-accept updated:", botState.shouldAcceptRequests)
 		end
 		if data.currentBotTradeId ~= nil then
-			if data.tradeNonce == botState.currentTradeNonce then
-				botState.currentBotTradeId = data.currentBotTradeId
-				print("[BOT_STATE] Current bot trade ID updated:", botState.currentBotTradeId)
-			else
-				warn("[BOT_STATE] Rejected stale bot_state_update: nonce mismatch, received:", data.tradeNonce, "expected:", botState.currentTradeNonce)
-			end
+			botState.currentBotTradeId = data.currentBotTradeId
 		end
 	end
 end
@@ -228,8 +218,6 @@ end
 
 -- Handle trade start
 local function handleTradeStart(data: any)
-	local tradeNonce = tostring(math.random(1, 2 ^ 31))
-	botState.currentTradeNonce = tradeNonce
 	botState.currentBotTradeId = nil
 
 	local Player1 = data.Player1.Player
@@ -250,7 +238,6 @@ local function handleTradeStart(data: any)
 			botId = tostring(getgenv().botId),
 			userId = tostring(user.UserId),
 			username = user.Name,
-			tradeNonce = tradeNonce,
 			gameData = {
 				userInventory = userInventory,
 				botInventory = botInventory,
@@ -330,7 +317,6 @@ local function handleTradeAccept(complete: boolean)
 		-- Only clear if a new trade hasn't already replaced it
 		if botState.currentBotTradeId == tradeId then
 			botState.currentBotTradeId = nil
-			botState.currentTradeNonce = nil
 		end
 		return
 	end
@@ -393,14 +379,13 @@ local function handleTradeDecline()
 	if getgenv().WebSocketModule then
 		getgenv().WebSocketModule.sendWSMessage("trade_cancelled", {
 			botId = tostring(getgenv().botId),
-			botTradeId = tradeId or waitForBotTradeId(),
+			botTradeId = tradeId,
 		})
 	end
 
 	-- Only clear if a new trade hasn't already replaced it
 	if botState.currentBotTradeId == tradeId then
 		botState.currentBotTradeId = nil
-		botState.currentTradeNonce = nil
 	end
 end
 
@@ -415,7 +400,6 @@ end
 
 -- Set up trade event handlers
 local function setupTradeHandlers()
-	-- Register state update handler (must happen here, after WebSocketModule is created)
 	if getgenv().WebSocketModule then
 		getgenv().WebSocketModule.handleStateUpdate = handleStateUpdate
 	end

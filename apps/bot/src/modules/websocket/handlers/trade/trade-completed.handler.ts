@@ -109,7 +109,6 @@ export class TradeCompletedHandler extends BaseEventHandler<TradeCompletedMessag
     const user = botTrade.trade.user;
     const minimalTradeState: TradeState = {
       tradeId: botTrade.id,
-      tradeNonce: "db-recovery",
       userId: user.id,
       robloxUserId: user.robloxUserId,
       robloxUsername: user.robloxUsername,
