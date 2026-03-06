@@ -17,6 +17,12 @@ export class TradeIdTimeoutHandler extends BaseEventHandler<TradeIdTimeoutMessag
   async handle(message: TradeIdTimeoutMessage): Promise<void> {
     const { botId, tradeNonce } = message;
 
+    const botState = this.ctx.gameSessionManager.getBotState(botId);
+    if (botState?.currentTrade?.tradeNonce !== tradeNonce) {
+      this.log("info", "Trade ID timeout for already-resolved trade, ignoring", { botId, tradeNonce });
+      return;
+    }
+
     this.log("error", "Bot timed out waiting for botTradeId", { botId, tradeNonce });
 
     sendDiscordNotification(
