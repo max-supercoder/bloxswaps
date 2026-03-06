@@ -13,6 +13,8 @@ import { BotCommunicationManagerService } from "./bot-communication-manager.serv
 import { GameSessionManagerService } from "./game-session-manager.service";
 import { BotService } from "../bot/bot.service";
 import type { EventType } from "./schemas";
+import { sendDiscordNotification } from "../../common/utils/discord-notification";
+import { TRADE_INTEGRITY_WEBHOOK } from "../../constants/webhook.constants";
 
 /**
  * WebSocket Gateway for bot communication
@@ -90,6 +92,23 @@ export class WebSocketGateway implements OnModuleInit, OnModuleDestroy {
     }, 30000); // 30 seconds
   }
 
+  private handleCriticalValidationFailure(botId: string, messageType: string, error: string): void {
+    this.logger.error(`Critical trade validation failure for bot ${botId}: ${messageType} - ${error}`);
+
+    this.gameSessionManager.declineTrade(botId).catch((err) =>
+      this.logger.error(`Failed to decline trade for bot ${botId} after validation failure`, err),
+    );
+    this.gameSessionManager.clearBotTrade(botId);
+
+    sendDiscordNotification(
+      `**Zod Validation Failure — Trade Rejected**\n` +
+        `- **Event:** ${messageType}\n` +
+        `- **Bot ID:** ${botId}\n` +
+        `- **Error:** ${error}`,
+      TRADE_INTEGRITY_WEBHOOK,
+    );
+  }
+
   private setupMessageHandling(ws: BotWebSocket): void {
     ws.on("message", async (rawData: Buffer) => {
       try {
@@ -104,6 +123,7 @@ export class WebSocketGateway implements OnModuleInit, OnModuleDestroy {
 
           if (!validationResult.success) {
             const botId = parsedMessage.botId;
+            const messageType = parsedMessage.type;
             this.logger.error("VALIDATION_ERROR", {
               botId,
               error: validationResult.error,
@@ -112,6 +132,11 @@ export class WebSocketGateway implements OnModuleInit, OnModuleDestroy {
                 : undefined,
               parsedMessage,
             });
+
+            const criticalTradeEvents = ["trade_started", "trade_accept_requested", "trade_completed"];
+            if (botId && criticalTradeEvents.includes(messageType)) {
+              this.handleCriticalValidationFailure(botId, messageType, validationResult.error ?? "Unknown validation error");
+            }
             return;
           }
 

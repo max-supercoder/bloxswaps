@@ -54,7 +54,29 @@ type TradeStatus = {
 local botState = {
 	shouldAcceptRequests = true,
 	currentBotTradeId = nil :: number?,
+	currentTradeNonce = nil :: string?,
 }
+
+-- Wait for botTradeId to be set by server (bot_state_update can arrive after game events)
+local function waitForBotTradeId(): number?
+	if botState.currentBotTradeId then
+		return botState.currentBotTradeId
+	end
+	for _ = 1, 50 do
+		task.wait(0.1)
+		if botState.currentBotTradeId then
+			return botState.currentBotTradeId
+		end
+	end
+	warn("[TRADE] Timed out waiting for botTradeId")
+	if getgenv().WebSocketModule then
+		getgenv().WebSocketModule.sendWSMessage("trade_id_timeout", {
+			botId = tostring(getgenv().botId),
+			tradeNonce = botState.currentTradeNonce,
+		})
+	end
+	return nil
+end
 
 local itemsModule = nil
 
@@ -190,8 +212,12 @@ local function handleStateUpdate(data)
 			print("[BOT_STATE] Auto-accept updated:", botState.shouldAcceptRequests)
 		end
 		if data.currentBotTradeId ~= nil then
-			botState.currentBotTradeId = data.currentBotTradeId
-			print("[BOT_STATE] Current bot trade ID updated:", botState.currentBotTradeId)
+			if data.tradeNonce == botState.currentTradeNonce then
+				botState.currentBotTradeId = data.currentBotTradeId
+				print("[BOT_STATE] Current bot trade ID updated:", botState.currentBotTradeId)
+			else
+				warn("[BOT_STATE] Rejected stale bot_state_update: nonce mismatch, received:", data.tradeNonce, "expected:", botState.currentTradeNonce)
+			end
 		end
 	end
 end
@@ -205,6 +231,10 @@ end
 
 -- Handle trade start
 local function handleTradeStart(data: any)
+	local tradeNonce = tostring(math.random(1, 2 ^ 31))
+	botState.currentTradeNonce = tradeNonce
+	botState.currentBotTradeId = nil
+
 	local Player1 = data.Player1.Player
 	local Player2 = data.Player2.Player
 
@@ -223,6 +253,7 @@ local function handleTradeStart(data: any)
 			botId = tostring(getgenv().botId),
 			userId = tostring(user.UserId),
 			username = user.Name,
+			tradeNonce = tradeNonce,
 			gameData = {
 				userInventory = userInventory,
 				botInventory = botInventory,
@@ -275,7 +306,7 @@ local function handleTradeUpdate(data: any)
 	if getgenv().WebSocketModule then
 		getgenv().WebSocketModule.sendWSMessage("trade_updated", {
 			botId = tostring(getgenv().botId),
-			botTradeId = botState.currentBotTradeId,
+			botTradeId = waitForBotTradeId(),
 			userId = tostring(user.Player.UserId),
 			userItems = userItems,
 			botItems = botItems,
@@ -288,17 +319,22 @@ local function handleTradeAccept(complete: boolean)
 	if complete then
 		-- Trade completed
 		print("[TRADE] Trade completed")
+		local tradeId = botState.currentBotTradeId
 
 		-- Send trade completion event to API
 		print("[TRADE] Sending trade completion event to API")
-		print(getgenv().WebSocketModule)
 		if getgenv().WebSocketModule then
 			getgenv().WebSocketModule.sendWSMessage("trade_completed", {
 				botId = tostring(getgenv().botId),
-				botTradeId = botState.currentBotTradeId,
+				botTradeId = tradeId or waitForBotTradeId(),
 			})
 		end
-		botState.currentBotTradeId = nil
+
+		-- Only clear if a new trade hasn't already replaced it
+		if botState.currentBotTradeId == tradeId then
+			botState.currentBotTradeId = nil
+			botState.currentTradeNonce = nil
+		end
 		return
 	end
 
@@ -345,7 +381,7 @@ local function handleTradeAccept(complete: boolean)
 		}
 		getgenv().WebSocketModule.sendWSMessage("trade_accept_requested", {
 			botId = tostring(getgenv().botId),
-			botTradeId = botState.currentBotTradeId,
+			botTradeId = waitForBotTradeId(),
 			tradeItems = tradeItems,
 		})
 	end
@@ -354,15 +390,21 @@ end
 -- Handle trade decline
 local function handleTradeDecline()
 	print("[TRADE] Trade declined")
+	local tradeId = botState.currentBotTradeId
 
 	-- Send trade decline event to API
 	if getgenv().WebSocketModule then
 		getgenv().WebSocketModule.sendWSMessage("trade_cancelled", {
 			botId = tostring(getgenv().botId),
-			botTradeId = botState.currentBotTradeId,
+			botTradeId = tradeId or waitForBotTradeId(),
 		})
 	end
-	botState.currentBotTradeId = nil
+
+	-- Only clear if a new trade hasn't already replaced it
+	if botState.currentBotTradeId == tradeId then
+		botState.currentBotTradeId = nil
+		botState.currentTradeNonce = nil
+	end
 end
 
 local function sendTradeRequest(playerName: string): boolean
