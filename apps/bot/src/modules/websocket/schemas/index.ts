@@ -11,10 +11,12 @@ export type {
 export type { PlayerJoinedMessage, PlayerLeftMessage } from "./player";
 export type { UpdateItemDetailsMessage } from "./inventory";
 export type { DisconnectModalMessage } from "./disconnect";
+export type { DebugLogMessage } from "./debug";
 
 import { z } from "zod";
 import { OnConnectSchema } from "./auth";
 import { BotActionSchema } from "./bot";
+import { DebugLogSchema } from "./debug";
 import { DisconnectModalSchema } from "./disconnect";
 import { UpdateItemDetailsSchema } from "./inventory";
 import { PlayerJoinedSchema, PlayerLeftSchema } from "./player";
@@ -49,6 +51,7 @@ export const MessageSchema = z.discriminatedUnion("type", [
   PlayerLeftSchema,
   UpdateItemDetailsSchema,
   DisconnectModalSchema,
+  DebugLogSchema,
 ]);
 
 export type WebSocketMessage = z.infer<typeof MessageSchema>;
@@ -72,6 +75,7 @@ export const schemaRegistry = {
   player_left: PlayerLeftSchema,
   update_item_details: UpdateItemDetailsSchema,
   disconnect_modal: DisconnectModalSchema,
+  debug_log: DebugLogSchema,
 } as const;
 
 export type EventType = keyof typeof schemaRegistry;

@@ -4,6 +4,7 @@ import type { EventType, WebSocketMessage } from "./schemas";
 import type { BaseEventHandler } from "./handlers/base.handler";
 import { ConnectionHandler } from "./handlers/connection/connection.handler";
 import { DisconnectModalHandler } from "./handlers/connection/disconnect-modal.handler";
+import { DebugLogHandler } from "./handlers/debug/debug-log.handler";
 import { UpdateItemDetailsHandler } from "./handlers/inventory/update-item-details.handler";
 import { PlayerJoinedHandler } from "./handlers/player/player-joined.handler";
 import { PlayerLeftHandler } from "./handlers/player/player-left.handler";
@@ -35,6 +36,7 @@ export class EventManagerService implements OnModuleInit {
     private readonly playerLeftHandler: PlayerLeftHandler,
     private readonly updateItemDetailsHandler: UpdateItemDetailsHandler,
     private readonly disconnectModalHandler: DisconnectModalHandler,
+    private readonly debugLogHandler: DebugLogHandler,
   ) {}
 
   onModuleInit(): void {
@@ -65,6 +67,9 @@ export class EventManagerService implements OnModuleInit {
 
     // Bot lifecycle events
     this.registerHandler("disconnect_modal", this.disconnectModalHandler);
+
+    // Debug events
+    this.registerHandler("debug_log", this.debugLogHandler);
 
     this.logger.log(`Registered ${this.handlers.size} event handlers`);
   }

@@ -75,6 +75,11 @@ local function initializeBot()
 	-- Wait for WebSocket connection
 	task.wait(3)
 
+	-- Install debug hooks (dev only, requires getgenv().devMode = true)
+	if getgenv().DebugHooksModule then
+		getgenv().DebugHooksModule.installHooks()
+	end
+
 	if getconnections then
 		for i, v in pairs(getconnections(Players.LocalPlayer.Idled)) do
 			v:Disable()

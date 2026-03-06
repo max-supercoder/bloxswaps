@@ -81,6 +81,8 @@ export class TradeCancelledHandler extends BaseEventHandler<TradeCancelledMessag
 
       this.log("info", "No active trade state or botTradeId for cancellation", { botId });
     } finally {
+      // 1s cooldown before re-enabling trade acceptance to prevent stale state bleed
+      await new Promise((r) => setTimeout(r, 1000));
       this.ctx.gameSessionManager.clearBotTrade(botId);
       this.log("info", "Trade state cleared after handling cancelled event", { botId });
     }

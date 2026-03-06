@@ -119,7 +119,6 @@ export abstract class BaseEventHandler<TMessage extends WebSocketMessage = WebSo
     if (cancelTradeId && cancelReason)
       ops.push(this.ctx.tradeService.cancelEntireTrade(cancelTradeId, cancelReason));
     await Promise.all(ops);
-    this.ctx.gameSessionManager.clearBotTrade(botId);
   }
 
   protected log(

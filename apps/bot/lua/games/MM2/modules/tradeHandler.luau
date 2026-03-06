@@ -54,7 +54,7 @@ type TradeStatus = {
 local botState = {
 	shouldAcceptRequests = true,
 	currentBotTradeId = nil :: number?,
-	currentTradeNonce = nil :: string?,
+	lastTradeSnapshot = nil :: any?,
 }
 
 -- Wait for botTradeId to be set by server (bot_state_update can arrive after game events)
@@ -62,7 +62,6 @@ local function waitForBotTradeId(): number?
 	if botState.currentBotTradeId then
 		return botState.currentBotTradeId
 	end
-	local capturedNonce = botState.currentTradeNonce
 	for _ = 1, 50 do
 		task.wait(0.1)
 		if botState.currentBotTradeId then
@@ -70,10 +69,9 @@ local function waitForBotTradeId(): number?
 		end
 	end
 	warn("[TRADE] Timed out waiting for botTradeId")
-	if getgenv().WebSocketModule and capturedNonce then
+	if getgenv().WebSocketModule then
 		getgenv().WebSocketModule.sendWSMessage("trade_id_timeout", {
 			botId = tostring(getgenv().botId),
-			tradeNonce = capturedNonce,
 		})
 	end
 	return nil
@@ -207,19 +205,12 @@ end
 
 -- Handle state updates from server
 local function handleStateUpdate(data)
-	print("[BOT_STATE] handleStateUpdate called:", data.type, "currentBotTradeId:", data.currentBotTradeId, "tradeNonce:", data.tradeNonce, "expected nonce:", botState.currentTradeNonce)
 	if data.type == "bot_state_update" then
 		if data.shouldAcceptRequests ~= nil then
 			botState.shouldAcceptRequests = data.shouldAcceptRequests
-			print("[BOT_STATE] Auto-accept updated:", botState.shouldAcceptRequests)
 		end
 		if data.currentBotTradeId ~= nil then
-			if data.tradeNonce == botState.currentTradeNonce then
-				botState.currentBotTradeId = data.currentBotTradeId
-				print("[BOT_STATE] Current bot trade ID updated:", botState.currentBotTradeId)
-			else
-				warn("[BOT_STATE] Rejected stale bot_state_update: nonce mismatch, received:", data.tradeNonce, "expected:", botState.currentTradeNonce)
-			end
+			botState.currentBotTradeId = data.currentBotTradeId
 		end
 	end
 end
@@ -228,8 +219,6 @@ end
 
 -- Handle trade start
 local function handleTradeStart(data: any)
-	local tradeNonce = tostring(math.random(1, 2 ^ 31))
-	botState.currentTradeNonce = tradeNonce
 	botState.currentBotTradeId = nil
 
 	local Player1 = data.Player1.Player
@@ -250,7 +239,6 @@ local function handleTradeStart(data: any)
 			botId = tostring(getgenv().botId),
 			userId = tostring(user.UserId),
 			username = user.Name,
-			tradeNonce = tradeNonce,
 			gameData = {
 				userInventory = userInventory,
 				botInventory = botInventory,
@@ -258,6 +246,22 @@ local function handleTradeStart(data: any)
 			},
 		})
 	end
+end
+
+-- Format an offer array (e.g. from tradeState.Player1.Offer) into API shape
+local function formatOffer(offer: any): { any }
+	local items = {}
+	if offer then
+		for i = 1, #offer do
+			local item = offer[i]
+			items[i] = {
+				name = item[1],
+				quantity = item[2],
+				category = item[3],
+			}
+		end
+	end
+	return items
 end
 
 -- Handle trade updates
@@ -272,30 +276,16 @@ local function handleTradeUpdate(data: any)
 		bot = data.Player2
 	end
 
-	-- Convert user items to format for API
-	local userItems = {}
-	if user.Offer then
-		for i = 1, #user.Offer do
-			local item = user.Offer[i]
-			userItems[i] = {
-				name = item[1],
-				quantity = item[2],
-				category = item[3],
-			}
-		end
-	end
+	local userItems = formatOffer(user.Offer)
+	local botItems = formatOffer(bot.Offer)
 
-	local botItems = {}
-	if bot.Offer then
-		for i = 1, #bot.Offer do
-			local item = bot.Offer[i]
-			botItems[i] = {
-				name = item[1],
-				quantity = item[2],
-				category = item[3],
-			}
-		end
-	end
+	-- Cache latest state for use on completion (GetTradeStatus is unavailable then)
+	botState.lastTradeSnapshot = {
+		userId = tostring(user.Player.UserId),
+		username = user.Player.Name,
+		userItems = userItems,
+		botItems = botItems,
+	}
 
 	print("[TRADE] User updated trade with " .. #userItems .. " items")
 
@@ -312,25 +302,42 @@ local function handleTradeUpdate(data: any)
 end
 
 -- Handle trade accept
-local function handleTradeAccept(complete: boolean)
+local function handleTradeAccept(complete: boolean, receivedItems: any?)
 	if complete then
 		-- Trade completed
 		print("[TRADE] Trade completed")
+		-- Capture state before any yields (waitForBotTradeId can yield up to 5s)
 		local tradeId = botState.currentBotTradeId
+		local snapshot = botState.lastTradeSnapshot
 
 		-- Send trade completion event to API
 		print("[TRADE] Sending trade completion event to API")
 		if getgenv().WebSocketModule then
-			getgenv().WebSocketModule.sendWSMessage("trade_completed", {
+			local payload: any = {
 				botId = tostring(getgenv().botId),
 				botTradeId = tradeId or waitForBotTradeId(),
-			})
+			}
+
+			-- arg[2] contains items the bot received from the other player
+			if receivedItems then
+				payload.receivedItems = formatOffer(receivedItems)
+			end
+
+			-- Attach cached trade state (userId + both sides' offers from last trade_updated)
+			if snapshot then
+				payload.userId = snapshot.userId
+				payload.tradeItems = {
+					userItems = snapshot.userItems,
+					botItems = snapshot.botItems,
+				}
+			end
+
+			getgenv().WebSocketModule.sendWSMessage("trade_completed", payload)
 		end
 
-		-- Only clear if a new trade hasn't already replaced it
+		-- Only clear tradeId if a new trade hasn't already replaced it
 		if botState.currentBotTradeId == tradeId then
 			botState.currentBotTradeId = nil
-			botState.currentTradeNonce = nil
 		end
 		return
 	end
@@ -338,43 +345,16 @@ local function handleTradeAccept(complete: boolean)
 	-- Send trade accept event to API for decision
 	if getgenv().WebSocketModule then
 		local _getTradeStatus: string, tradeState: TradeStatus = GetTradeStatus:InvokeServer()
-		local user
-		local bot
+		local user, bot = tradeState.Player2, tradeState.Player1
 		if tradeState.Player1.Player.UserId == LocalPlayer.UserId then
-			user = tradeState.Player2
-			bot = tradeState.Player1
+			user, bot = tradeState.Player2, tradeState.Player1
 		else
-			user = tradeState.Player1
-			bot = tradeState.Player2
-		end
-
-		local userOfferedItems: { OfferItem } = user.Offer
-		local botOfferedItems: { OfferItem } = bot.Offer
-
-		local formattedUserOfferedItems = {}
-
-		for i = 1, #userOfferedItems do
-			local item = userOfferedItems[i]
-			formattedUserOfferedItems[i] = {
-				name = item[1],
-				quantity = item[2],
-				category = item[3],
-			}
-		end
-
-		local formattedBotOfferedItems = {}
-		for i = 1, #botOfferedItems do
-			local item = botOfferedItems[i]
-			formattedBotOfferedItems[i] = {
-				name = item[1],
-				quantity = item[2],
-				category = item[3],
-			}
+			user, bot = tradeState.Player1, tradeState.Player2
 		end
 
 		local tradeItems = {
-			userItems = formattedUserOfferedItems,
-			botItems = formattedBotOfferedItems,
+			userItems = formatOffer(user.Offer),
+			botItems = formatOffer(bot.Offer),
 		}
 		getgenv().WebSocketModule.sendWSMessage("trade_accept_requested", {
 			botId = tostring(getgenv().botId),
@@ -393,14 +373,13 @@ local function handleTradeDecline()
 	if getgenv().WebSocketModule then
 		getgenv().WebSocketModule.sendWSMessage("trade_cancelled", {
 			botId = tostring(getgenv().botId),
-			botTradeId = tradeId or waitForBotTradeId(),
+			botTradeId = tradeId,
 		})
 	end
 
-	-- Only clear if a new trade hasn't already replaced it
+	-- Only clear tradeId if a new trade hasn't already replaced it
 	if botState.currentBotTradeId == tradeId then
 		botState.currentBotTradeId = nil
-		botState.currentTradeNonce = nil
 	end
 end
 
@@ -415,7 +394,6 @@ end
 
 -- Set up trade event handlers
 local function setupTradeHandlers()
-	-- Register state update handler (must happen here, after WebSocketModule is created)
 	if getgenv().WebSocketModule then
 		getgenv().WebSocketModule.handleStateUpdate = handleStateUpdate
 	end
@@ -441,7 +419,15 @@ local function setupTradeHandlers()
 	-- Set up new handlers
 	StartTrade.OnClientEvent:Connect(handleTradeStart)
 	UpdateTrade.OnClientEvent:Connect(handleTradeUpdate)
-	AcceptTrade.OnClientEvent:Connect(handleTradeAccept)
+	AcceptTrade.OnClientEvent:Connect(function(...)
+		local n = select("#", ...)
+		print("[TRADE] AcceptTrade args count:", n)
+		for i = 1, n do
+			local v = select(i, ...)
+			print("[TRADE] AcceptTrade arg[" .. i .. "]:", typeof(v), v)
+		end
+		handleTradeAccept(...)
+	end)
 	DeclineTrade.OnClientEvent:Connect(handleTradeDecline)
 end
 
