@@ -313,7 +313,9 @@ export class InventoryService {
           const batchResults = await this.prisma.$transaction(async (tx) => {
             const batchPromises = batch.map(async (validItem) => {
               try {
-                // Use upsert to handle both create and update cases
+                const BLOCKED_IMAGE = 'https://t4.rbxcdn.com/180DAY-8bdcd57878e4ba66da6fad1b4c3b94f3';
+                const imageUrl = validItem.image === BLOCKED_IMAGE ? undefined : validItem.image;
+
                 const item = await tx.itemDetails.upsert({
                   where: {
                     inGameName_type: {
@@ -323,7 +325,7 @@ export class InventoryService {
                   },
                   update: {
                     assetId: validItem.assetId,
-                    image: validItem.image,
+                    image: imageUrl,
                   },
                   create: {
                     inGameName: validItem.inGameName,
