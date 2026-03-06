@@ -69,6 +69,7 @@ export default function TransactionsTab() {
   const [selectedReasons, setSelectedReasons] = useState<Set<string>>(new Set(ALL_REASONS));
   const [expandedRows, setExpandedRows] = useState<Set<string>>(new Set());
   const [copiedTradeId, setCopiedTradeId] = useState<string | null>(null);
+  const [expandedTradeRelatives, setExpandedTradeRelatives] = useState<Set<string>>(new Set());
 
   const toggleExpand = (txId: number, tradeId: string | null) => {
     if (!tradeId) return;
@@ -92,10 +93,41 @@ export default function TransactionsTab() {
     });
   };
 
+  const { primaryTxIds, relativeCountByTrade } = useMemo(() => {
+    if (!transactions) return { primaryTxIds: new Set<number>(), relativeCountByTrade: new Map<string, number>() };
+    const seen = new Set<string>();
+    const primaries = new Set<number>();
+    const counts = new Map<string, number>();
+    for (const tx of transactions) {
+      if (!selectedReasons.has(tx.reason)) continue;
+      if (!tx.tradeId) { primaries.add(tx.id); continue; }
+      if (!seen.has(tx.tradeId)) {
+        seen.add(tx.tradeId);
+        primaries.add(tx.id);
+      } else {
+        counts.set(tx.tradeId, (counts.get(tx.tradeId) ?? 0) + 1);
+      }
+    }
+    return { primaryTxIds: primaries, relativeCountByTrade: counts };
+  }, [transactions, selectedReasons]);
+
   const filteredTransactions = useMemo(() => {
     if (!transactions) return [];
-    return transactions.filter((t) => selectedReasons.has(t.reason));
-  }, [transactions, selectedReasons]);
+    return transactions.filter((t) => {
+      if (!selectedReasons.has(t.reason)) return false;
+      if (t.tradeId && !primaryTxIds.has(t.id) && !expandedTradeRelatives.has(t.tradeId)) return false;
+      return true;
+    });
+  }, [transactions, selectedReasons, primaryTxIds, expandedTradeRelatives]);
+
+  const toggleTradeRelatives = (tradeId: string) => {
+    setExpandedTradeRelatives((prev) => {
+      const next = new Set(prev);
+      if (next.has(tradeId)) next.delete(tradeId);
+      else next.add(tradeId);
+      return next;
+    });
+  };
 
   const sortedTransactions = useMemo(() => {
     return [...filteredTransactions].sort((a, b) => {
@@ -182,7 +214,6 @@ export default function TransactionsTab() {
           >
           <TableHeader>
             <TableColumn className="w-10"> </TableColumn>
-            <TableColumn className="w-16">{t("TRANSACTIONS.COLUMNS.ID")}</TableColumn>
             <TableColumn>
               <button
                 className="flex items-center gap-1 hover:text-white transition-colors"
@@ -234,8 +265,11 @@ export default function TransactionsTab() {
               const reasonColors = getReasonColor(tx.reason);
               const amountColor = getAmountColor(tx.amount);
               const tradeId = tx.tradeId;
+              const isMainTrade = !!tradeId && primaryTxIds.has(tx.id);
+              const isRelativeTrade = !!tradeId && !primaryTxIds.has(tx.id);
               const expandable = !!tradeId;
               const isExpanded = expandedRows.has(String(tx.id));
+              const relativeCount = tradeId ? (relativeCountByTrade.get(tradeId) ?? 0) : 0;
 
               const rows = [
                 <TableRow
@@ -244,18 +278,18 @@ export default function TransactionsTab() {
                   onClick={() => expandable && toggleExpand(tx.id, tradeId)}
                 >
                   <TableCell>
-                    {expandable ? (
-                      isExpanded ? (
-                        <CaretDownIcon className="text-gray-400" size={16} />
+                    <div className="flex items-center gap-1.5">
+                      <span className={`w-0.5 h-5 rounded-full shrink-0 ${isMainTrade ? "bg-blue-500" : isRelativeTrade ? "bg-white/8" : "bg-transparent"}`} />
+                      {expandable ? (
+                        isExpanded ? (
+                          <CaretDownIcon className="text-gray-400" size={16} />
+                        ) : (
+                          <CaretRightIcon className="text-gray-400" size={16} />
+                        )
                       ) : (
-                        <CaretRightIcon className="text-gray-400" size={16} />
-                      )
-                    ) : (
-                      <span className="w-4" />
-                    )}
-                  </TableCell>
-                  <TableCell>
-                    <span className="text-white font-mono text-xs">{tx.id}</span>
+                        <span className="w-4" />
+                      )}
+                    </div>
                   </TableCell>
                   <TableCell>
                     <span className="text-gray-400 text-xs">
@@ -294,22 +328,41 @@ export default function TransactionsTab() {
                     </div>
                   </TableCell>
                   <TableCell>
-                    {tradeId ? (
-                      <button
-                        className="text-gray-400 text-xs font-mono hover:text-white transition-colors cursor-copy"
-                        title={copiedTradeId === tradeId ? "Copied" : tradeId}
-                        type="button"
-                        onClick={(event) => {
-                          event.stopPropagation();
-                          void copyTradeId(tradeId);
-                        }}
-                      >
-                        {tradeId.slice(0, 8)}...
-                      </button>
-                    ) : tx.botTradeId ? (
-                      <span className="text-gray-400 text-xs font-mono">
-                        {t("TRANSACTIONS.RELATED_BOT", { id: String(tx.botTradeId) })}
-                      </span>
+                    {isMainTrade && tradeId ? (
+                      <div className="flex items-center gap-1.5">
+                        <button
+                          className="text-blue-400/70 text-xs font-mono hover:text-blue-300 transition-colors cursor-copy"
+                          title={copiedTradeId === tradeId ? "Copied" : tradeId}
+                          type="button"
+                          onClick={(event) => {
+                            event.stopPropagation();
+                            void copyTradeId(tradeId);
+                          }}
+                        >
+                          {tradeId.slice(0, 8)}...
+                        </button>
+                        {relativeCount > 0 && (
+                          <button
+                            className="px-1.5 py-0.5 rounded text-[10px] font-medium bg-white/5 text-gray-400 hover:text-white hover:bg-white/10 border border-white/10 transition-colors"
+                            type="button"
+                            onClick={(event) => {
+                              event.stopPropagation();
+                              toggleTradeRelatives(tradeId);
+                            }}
+                          >
+                            {expandedTradeRelatives.has(tradeId)
+                              ? "Hide related"
+                              : `${relativeCount} related`}
+                          </button>
+                        )}
+                      </div>
+                    ) : isRelativeTrade ? (
+                      <div className="flex items-center gap-1 text-gray-500">
+                        <span className="text-xs">↳</span>
+                        <span className="text-xs font-mono">
+                          {t("TRANSACTIONS.RELATED_BOT", { id: String(tx.botTradeId) })}
+                        </span>
+                      </div>
                     ) : (
                       <span className="text-gray-500 text-xs">{t("TRANSACTIONS.RELATED_NONE")}</span>
                     )}
@@ -320,8 +373,8 @@ export default function TransactionsTab() {
               if (isExpanded && tx.tradeId) {
                 rows.push(
                   <TableRow key={`${tx.id}-expanded`} className="bg-[#060607]">
-                    <TableCell className="p-0" colSpan={8}>
-                      <TransactionTradeDetails tradeId={tx.tradeId} />
+                    <TableCell className="p-0" colSpan={7}>
+                      <TransactionTradeDetails botTradeId={tx.botTradeId} tradeId={tx.tradeId} />
                     </TableCell>
                   </TableRow>,
                 );

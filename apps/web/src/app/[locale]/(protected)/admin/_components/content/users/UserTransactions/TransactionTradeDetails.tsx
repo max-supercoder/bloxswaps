@@ -7,9 +7,10 @@ import { BotTradeDetails } from "../../trades/UserTrades/BotTradeDetails";
 
 interface TransactionTradeDetailsProps {
   tradeId: string;
+  botTradeId?: number | null;
 }
 
-export function TransactionTradeDetails({ tradeId }: TransactionTradeDetailsProps) {
+export function TransactionTradeDetails({ tradeId, botTradeId }: TransactionTradeDetailsProps) {
   const { data: trade, isLoading, isError, error } = useTradeDetailsQuery(tradeId);
 
   if (isLoading) {
@@ -40,5 +41,6 @@ export function TransactionTradeDetails({ tradeId }: TransactionTradeDetailsProp
     );
   }
 
-  return <BotTradeDetails botTrades={trade.botTrades} />;
+  const botTrades = trade.botTrades ?? [];
+  return <BotTradeDetails botTrades={botTrades} highlightBotTradeId={botTradeId} />;
 }
