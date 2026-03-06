@@ -742,6 +742,7 @@ export class TradeService {
         userId,
         status: { not: TradeStatus.IN_PROGRESS },
       },
+      orderBy: { createdAt: 'desc' },
       include: {
         botTrades: { include: { items: { include: { price: true } }, bot: true } },
       },
