@@ -23,5 +23,5 @@ pnpm dev:api
 Or from this directory:
 
 ```bash
-pnpm start:dev
+pnpm dev
 ```

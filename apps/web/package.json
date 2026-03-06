@@ -1,5 +1,5 @@
 {
-  "name": "web",
+  "name": "@bloxswaps/web",
   "version": "0.1.0",
   "private": true,
   "scripts": {
@@ -9,10 +9,7 @@
     "build": "cd ../../packages/database && pnpm run db:generate && cd ../../apps/web && next build",
     "start": "next start",
     "start:https": "cross-env NODE_ENV=production node server.js",
-    "lint": "biome check",
     "typecheck": "tsc --noEmit --incremental false",
-    "format": "biome format --write",
-    "format:check": "biome check --reporter=summary .",
     "scan": "cross-env NEXT_PUBLIC_REACT_SCAN=true next dev & npx react-scan@latest localhost:3000",
     "gql:codegen": "graphql-codegen --config ./src/lib/contentful/graphql-codegen.ts",
     "gql:watch": "graphql-codegen --config ./src/lib/contentful/graphql-codegen.ts --watch",
@@ -57,7 +54,6 @@
     "zustand": "^5.0.3"
   },
   "devDependencies": {
-    "@biomejs/biome": "^2.3.4",
     "@graphql-codegen/cli": "^5.0.2",
     "@graphql-codegen/introspection": "^4.0.2",
     "@graphql-codegen/schema-ast": "^4.0.2",

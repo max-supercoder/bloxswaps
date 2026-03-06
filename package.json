@@ -9,29 +9,20 @@
     "dev:api": "pnpm --filter @bloxswaps/api dev",
     "dev:bot": "pnpm --filter @bloxswaps/bot dev",
     "dev:proxy": "pnpm --filter @bloxswaps/proxy dev",
-    "dev:web": "pnpm --filter web dev",
+    "dev:web": "pnpm --filter @bloxswaps/web dev",
     "build:api": "pnpm --filter @bloxswaps/api build",
     "build:bot": "pnpm --filter @bloxswaps/bot build",
     "build:proxy": "pnpm --filter @bloxswaps/proxy build",
-    "build:web": "pnpm --filter web build",
+    "build:web": "pnpm --filter @bloxswaps/web build",
     "start:api": "pnpm --filter @bloxswaps/api start",
     "start:bot": "pnpm --filter @bloxswaps/bot start",
     "start:proxy": "pnpm --filter @bloxswaps/proxy start",
-    "start:web": "pnpm --filter web start",
-    "format": "biome format --write .",
-    "format:check": "biome check --reporter=summary .",
+    "start:web": "pnpm --filter @bloxswaps/web start",
     "infra:up": "docker compose -f compose.dev.yaml up -d",
     "infra:down": "docker compose -f compose.dev.yaml down"
   },
-  "devDependencies": {
-    "@biomejs/biome": "^2.3.4",
-    "typescript": "^5.7.2"
-  },
   "packageManager": "pnpm@9.0.0",
   "engines": {
-    "node": ">=18.0.0"
-  },
-  "dependencies": {
-    "zod": "^3.23.8"
+    "node": ">=22.18.0"
   }
 }
