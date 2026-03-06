@@ -58,6 +58,8 @@ export class TradeStartedHandler extends BaseEventHandler<TradeStartedMessage> {
   async handle(message: TradeStartedMessage): Promise<void> {
     const { botId, userId } = message;
     const { bot, userTrade, botTrade } = await this.resolveTradeContext(message);
+    // Send botTradeId to Lua early so waitForBotTradeId() resolves before slower validation steps
+    void this.ctx.gameSessionManager.sendStateUpdate(botId, { currentBotTradeId: botTrade.id });
     await this.assertNoFraud(bot, userTrade, botTrade, message);
     await this.assertExecutionOrder(bot, botTrade, userTrade, message);
     const tradeState = this.initTradeState(botTrade, userTrade, message);
@@ -187,14 +189,13 @@ export class TradeStartedHandler extends BaseEventHandler<TradeStartedMessage> {
     const { botId, username, gameData } = message;
     const currentTradeState = this.ctx.gameSessionManager.getBotState(botId)?.currentTrade;
     if (currentTradeState) {
-      this.log("info", "Trade already started for bot", {
+      this.log("info", "Clearing stale trade state for bot", {
         botId,
         tradeId: String(currentTradeState.tradeId),
       });
-      this.log("info", "Clearing trade state for bot", {
-        tradeId: String(currentTradeState.tradeId),
-      });
-      this.ctx.gameSessionManager.clearBotTrade(botId);
+      // Silent clear — setBotTrade below sends the correct notification.
+      // Using clearBotTrade here would briefly broadcast shouldAcceptRequests: true.
+      this.ctx.gameSessionManager.updateBotState(botId, { currentTrade: null });
     }
 
     const tradeState: TradeState = {
