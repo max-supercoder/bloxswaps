@@ -39,6 +39,7 @@ export class SocketIoGateway implements OnModuleInit, OnModuleDestroy {
       transports: ["websocket", "polling"],
     });
 
+    this.setupAuthMiddleware();
     this.setupEventHandlers();
     this.logger.log("Socket.IO server initialized");
   }
@@ -48,6 +49,28 @@ export class SocketIoGateway implements OnModuleInit, OnModuleDestroy {
       this.io.close();
       this.logger.log("Socket.IO server closed");
     }
+  }
+
+  /**
+   * Authenticate Socket.IO connections using SITE_AUTH_KEY
+   */
+  private setupAuthMiddleware(): void {
+    const siteAuthKey = this.configService.get<string>("SITE_AUTH_KEY");
+    if (!siteAuthKey || siteAuthKey === "your_site_auth_key_here") {
+      this.logger.warn("SITE_AUTH_KEY is not configured — all Socket.IO connections will be rejected");
+    }
+
+    this.io.use((socket, next) => {
+      const key = socket.handshake.auth?.key;
+      if (!siteAuthKey || siteAuthKey === "your_site_auth_key_here") {
+        return next(new Error("Server auth not configured"));
+      }
+      if (key !== siteAuthKey) {
+        this.logger.warn(`Rejected Socket.IO connection from ${socket.id} — invalid auth key`);
+        return next(new Error("Unauthorized"));
+      }
+      next();
+    });
   }
 
   /**
