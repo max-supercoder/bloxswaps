@@ -121,12 +121,13 @@ export function TradesTable({ trades }: TradesTableProps) {
 
   return (
     <>
-      <div className="rounded-xl ring-1 ring-white/10 overflow-x-scroll">
+      <div className="rounded-xl ring-1 ring-white/10 overflow-hidden">
+        <div className="overflow-x-auto">
         <Table
           removeWrapper
           aria-label="User trades table"
           classNames={{
-            table: "min-w-screen md:min-w-full",
+            table: "min-w-[860px] md:min-w-full",
             tr: "rounded-none",
             th: "bg-white/5 text-white/80 rounded-none first:rounded-none last:rounded-none",
             thead: "rounded-none [&>tr]:first:rounded-none",
@@ -268,6 +269,7 @@ export function TradesTable({ trades }: TradesTableProps) {
             })}
           </TableBody>
         </Table>
+        </div>
       </div>
 
       {/* Pagination */}

@@ -5,6 +5,9 @@ import { TradeItemResponseDto } from './trade-item-response.dto';
 
 export class BotTradeResponseDto {
   @Expose()
+  id: number;
+
+  @Expose()
   executionOrder: number;
 
   @Expose()

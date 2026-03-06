@@ -9,9 +9,10 @@ import { BotTradeDetails } from "../../admin/_components/content/trades/UserTrad
 
 interface TransactionTradeDetailsProps {
   tradeId: string;
+  botTradeId?: number | null;
 }
 
-export default function TransactionTradeDetails({ tradeId }: TransactionTradeDetailsProps) {
+export default function TransactionTradeDetails({ tradeId, botTradeId }: TransactionTradeDetailsProps) {
   const t = useTranslations("PROFILE");
   const {
     data: trade,
@@ -54,5 +55,6 @@ export default function TransactionTradeDetails({ tradeId }: TransactionTradeDet
     );
   }
 
-  return <BotTradeDetails botTrades={trade.botTrades ?? []} />;
+  const botTrades = trade.botTrades ?? [];
+  return <BotTradeDetails botTrades={botTrades} highlightBotTradeId={botTradeId} />;
 }
