@@ -6,18 +6,8 @@
     "packages/*"
   ],
   "scripts": {
-    "build": "turbo build",
-    "dev": "turbo run dev --parallel",
-    "lint": "turbo run lint",
-    "start": "turbo run start",
-    "build:web": "turbo build --filter=web",
-    "dev:web": "turbo dev --filter=web",
-    "dev:api": "turbo dev --filter=api",
-    "start:web": "turbo start --filter=web",
     "format": "biome format --write .",
     "format:check": "biome check --reporter=summary .",
-    "lint-format": "turbo run lint && pnpm format",
-    "check-all": "pnpm lint && pnpm format:check",
     "infra:dev": "docker compose -f compose.dev.yaml up -d",
     "infra:dev:stop": "docker compose -f compose.dev.yaml down"
   },
