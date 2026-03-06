@@ -232,7 +232,7 @@ export class TradeService {
 
   /**
    * For each bot, get the total quantity of each item reserved by in-progress trades.
-   * Queries from bot_trade first (small set) to avoid scanning the large set from trade_item joined to bot_trade .
+   * Queries from bot_trade first (small set) to avoid scanning the large set from trade_item joined to bot_trade for active bot trades.
    */
   private async getInProgressReservationsByBotAndItem(
     tx: Prisma.TransactionClient,
