@@ -201,6 +201,7 @@ export class AdbService {
       const playerEventsModule = join(this.luaBasePath, "games/MM2/modules/playerEvents.luau");
       const botActionsModule = join(this.luaBasePath, "games/MM2/modules/botActions.luau");
       const disconnectWatcherModule = join(this.luaBasePath, "games/MM2/modules/disconnectWatcher.luau");
+      const debugHooksModule = join(this.luaBasePath, "games/MM2/modules/debugHooks.luau");
       const mainScript = join(this.luaBasePath, "games/MM2/index.luau");
 
       const DEST = "/storage/emulated/0/Delta/Autoexecute";
@@ -211,6 +212,7 @@ export class AdbService {
       await this.executeAdbCommand(`-s ${ip}:${adbPort} push "${playerEventsModule}" ${DEST}/playerEvents.luau`);
       await this.executeAdbCommand(`-s ${ip}:${adbPort} push "${botActionsModule}" ${DEST}/botActions.luau`);
       await this.executeAdbCommand(`-s ${ip}:${adbPort} push "${disconnectWatcherModule}" ${DEST}/disconnectWatcher.luau`);
+      await this.executeAdbCommand(`-s ${ip}:${adbPort} push "${debugHooksModule}" ${DEST}/debugHooks.luau`);
       await this.executeAdbCommand(`-s ${ip}:${adbPort} push "${mainScript}" ${DEST}/index.luau`);
       return true;
     } catch (error) {

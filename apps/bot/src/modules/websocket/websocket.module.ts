@@ -6,6 +6,7 @@ import { GameSessionManagerService } from "./game-session-manager.service";
 import { EventManagerService } from "./event-manager.service";
 import { ConnectionHandler } from "./handlers/connection/connection.handler";
 import { DisconnectModalHandler } from "./handlers/connection/disconnect-modal.handler";
+import { DebugLogHandler } from "./handlers/debug/debug-log.handler";
 import { UpdateItemDetailsHandler } from "./handlers/inventory/update-item-details.handler";
 import { PlayerJoinedHandler } from "./handlers/player/player-joined.handler";
 import { PlayerLeftHandler } from "./handlers/player/player-left.handler";
@@ -54,6 +55,7 @@ import { RobloxModule } from "../roblox/roblox.module";
     PlayerLeftHandler,
     UpdateItemDetailsHandler,
     DisconnectModalHandler,
+    DebugLogHandler,
   ],
   exports: [WebSocketManagerService, GameSessionManagerService, BotCommunicationManagerService],
 })
