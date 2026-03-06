@@ -6,10 +6,22 @@
     "packages/*"
   ],
   "scripts": {
+    "dev:api": "pnpm --filter @bloxswaps/api dev",
+    "dev:bot": "pnpm --filter @bloxswaps/bot dev",
+    "dev:proxy": "pnpm --filter @bloxswaps/proxy dev",
+    "dev:web": "pnpm --filter web dev",
+    "build:api": "pnpm --filter @bloxswaps/api build",
+    "build:bot": "pnpm --filter @bloxswaps/bot build",
+    "build:proxy": "pnpm --filter @bloxswaps/proxy build",
+    "build:web": "pnpm --filter web build",
+    "start:api": "pnpm --filter @bloxswaps/api start",
+    "start:bot": "pnpm --filter @bloxswaps/bot start",
+    "start:proxy": "pnpm --filter @bloxswaps/proxy start",
+    "start:web": "pnpm --filter web start",
     "format": "biome format --write .",
     "format:check": "biome check --reporter=summary .",
-    "infra:dev": "docker compose -f compose.dev.yaml up -d",
-    "infra:dev:stop": "docker compose -f compose.dev.yaml down"
+    "infra:up": "docker compose -f compose.dev.yaml up -d",
+    "infra:down": "docker compose -f compose.dev.yaml down"
   },
   "devDependencies": {
     "@biomejs/biome": "^2.3.4",
