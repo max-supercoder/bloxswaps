@@ -69,6 +69,12 @@ local function waitForBotTradeId(): number?
 		end
 	end
 	warn("[TRADE] Timed out waiting for botTradeId")
+	if getgenv().WebSocketModule then
+		getgenv().WebSocketModule.sendWSMessage("trade_id_timeout", {
+			botId = tostring(getgenv().botId),
+			tradeNonce = botState.currentTradeNonce,
+		})
+	end
 	return nil
 end
 
@@ -205,9 +211,13 @@ local function handleStateUpdate(data)
 			botState.shouldAcceptRequests = data.shouldAcceptRequests
 			print("[BOT_STATE] Auto-accept updated:", botState.shouldAcceptRequests)
 		end
-		if data.currentBotTradeId ~= nil and data.tradeNonce == botState.currentTradeNonce then
-			botState.currentBotTradeId = data.currentBotTradeId
-			print("[BOT_STATE] Current bot trade ID updated:", botState.currentBotTradeId)
+		if data.currentBotTradeId ~= nil then
+			if data.tradeNonce == botState.currentTradeNonce then
+				botState.currentBotTradeId = data.currentBotTradeId
+				print("[BOT_STATE] Current bot trade ID updated:", botState.currentBotTradeId)
+			else
+				warn("[BOT_STATE] Rejected stale bot_state_update: nonce mismatch, received:", data.tradeNonce, "expected:", botState.currentTradeNonce)
+			end
 		end
 	end
 end

@@ -11,6 +11,7 @@ import { TradeAcceptRequestedHandler } from "./handlers/trade/trade-accept-reque
 import { TradeCancelledHandler } from "./handlers/trade/trade-cancelled.handler";
 import { TradeCompletedHandler } from "./handlers/trade/trade-completed.handler";
 import { TradeStartedHandler } from "./handlers/trade/trade-started.handler";
+import { TradeIdTimeoutHandler } from "./handlers/trade/trade-id-timeout.handler";
 import { TradeUpdatedHandler } from "./handlers/trade/trade-updated.handler";
 
 /**
@@ -29,6 +30,7 @@ export class EventManagerService implements OnModuleInit {
     private readonly tradeAcceptRequestedHandler: TradeAcceptRequestedHandler,
     private readonly tradeCompletedHandler: TradeCompletedHandler,
     private readonly tradeCancelledHandler: TradeCancelledHandler,
+    private readonly tradeIdTimeoutHandler: TradeIdTimeoutHandler,
     private readonly playerJoinedHandler: PlayerJoinedHandler,
     private readonly playerLeftHandler: PlayerLeftHandler,
     private readonly updateItemDetailsHandler: UpdateItemDetailsHandler,
@@ -52,6 +54,7 @@ export class EventManagerService implements OnModuleInit {
     this.registerHandler("trade_accept_requested", this.tradeAcceptRequestedHandler);
     this.registerHandler("trade_completed", this.tradeCompletedHandler);
     this.registerHandler("trade_cancelled", this.tradeCancelledHandler);
+    this.registerHandler("trade_id_timeout", this.tradeIdTimeoutHandler);
 
     // Player events
     this.registerHandler("player_joined", this.playerJoinedHandler);

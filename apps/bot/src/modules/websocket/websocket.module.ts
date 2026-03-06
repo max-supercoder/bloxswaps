@@ -13,6 +13,7 @@ import { TradeAcceptRequestedHandler } from "./handlers/trade/trade-accept-reque
 import { TradeCancelledHandler } from "./handlers/trade/trade-cancelled.handler";
 import { TradeCompletedHandler } from "./handlers/trade/trade-completed.handler";
 import { TradeStartedHandler } from "./handlers/trade/trade-started.handler";
+import { TradeIdTimeoutHandler } from "./handlers/trade/trade-id-timeout.handler";
 import { TradeUpdatedHandler } from "./handlers/trade/trade-updated.handler";
 import { HandlerContext } from "./handlers/handler-context.service";
 import { BotModule } from "../bot/bot.module";
@@ -48,6 +49,7 @@ import { RobloxModule } from "../roblox/roblox.module";
     TradeAcceptRequestedHandler,
     TradeCompletedHandler,
     TradeCancelledHandler,
+    TradeIdTimeoutHandler,
     PlayerJoinedHandler,
     PlayerLeftHandler,
     UpdateItemDetailsHandler,

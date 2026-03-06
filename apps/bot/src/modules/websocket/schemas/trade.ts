@@ -50,3 +50,11 @@ export const TradeCancelledSchema = BaseMessageSchema.extend({
 });
 
 export type TradeCancelledMessage = z.infer<typeof TradeCancelledSchema>;
+
+export const TradeIdTimeoutSchema = BaseMessageSchema.extend({
+  type: z.literal("trade_id_timeout"),
+  botId: z.string(),
+  tradeNonce: z.string(),
+});
+
+export type TradeIdTimeoutMessage = z.infer<typeof TradeIdTimeoutSchema>;

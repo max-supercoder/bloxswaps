@@ -6,6 +6,7 @@ export type {
   TradeAcceptRequestedMessage,
   TradeCompletedMessage,
   TradeCancelledMessage,
+  TradeIdTimeoutMessage,
 } from "./trade";
 export type { PlayerJoinedMessage, PlayerLeftMessage } from "./player";
 export type { UpdateItemDetailsMessage } from "./inventory";
@@ -23,6 +24,7 @@ import {
   TradeAcceptRequestedSchema,
   TradeCancelledSchema,
   TradeCompletedSchema,
+  TradeIdTimeoutSchema,
   TradeStartedSchema,
   TradeUpdatedSchema,
 } from "./trade";
@@ -39,6 +41,7 @@ export const MessageSchema = z.discriminatedUnion("type", [
   TradeAcceptRequestedSchema,
   TradeCompletedSchema,
   TradeCancelledSchema,
+  TradeIdTimeoutSchema,
   BotActionSchema,
   BotActionResponseSchema,
   TradeResponseSchema,
@@ -61,6 +64,7 @@ export const schemaRegistry = {
   trade_accept_requested: TradeAcceptRequestedSchema,
   trade_completed: TradeCompletedSchema,
   trade_cancelled: TradeCancelledSchema,
+  trade_id_timeout: TradeIdTimeoutSchema,
   bot_action: BotActionSchema,
   bot_action_response: BotActionResponseSchema,
   trade_response: TradeResponseSchema,
