@@ -230,6 +230,10 @@ export class TradeService {
     return allocation;
   }
 
+  /**
+   * For each bot, get the total quantity of each item reserved by in-progress trades.
+   * Queries from bot_trade first (small set) to avoid scanning the large set from trade_item joined to bot_trade for active bot trades.
+   */
   private async getInProgressReservationsByBotAndItem(
     tx: Prisma.TransactionClient,
     itemDetailsIds: string[]
@@ -238,31 +242,29 @@ export class TradeService {
       return new Map<string, Map<string, number>>();
     }
 
-    const rows = await tx.tradeItem.findMany({
-      where: {
-        tradeRole: TradeRole.APP,
-        itemDetailsId: { in: itemDetailsIds },
-        botTrade: {
-          status: BotTradeStatus.IN_PROGRESS,
-        },
-      },
+    const inProgressBotTrades = await tx.botTrade.findMany({
+      where: { status: BotTradeStatus.IN_PROGRESS },
       select: {
-        itemDetailsId: true,
-        quantity: true,
-        botTrade: {
-          select: {
-            botId: true,
+        botId: true,
+        items: {
+          where: {
+            tradeRole: TradeRole.APP,
+            itemDetailsId: { in: itemDetailsIds },
           },
+          select: { itemDetailsId: true, quantity: true },
         },
       },
     });
 
+    // A map of bot ids to item ids and quantity reserved of that item by each bot
     const reservationsByBot = new Map<string, Map<string, number>>();
-    for (const row of rows) {
-      const botId = row.botTrade.botId;
-      const byItem = reservationsByBot.get(botId) ?? new Map<string, number>();
-      byItem.set(row.itemDetailsId, (byItem.get(row.itemDetailsId) ?? 0) + row.quantity);
-      reservationsByBot.set(botId, byItem);
+
+    for (const { botId, items } of inProgressBotTrades) {
+      for (const { itemDetailsId, quantity } of items) {
+        const byItem = reservationsByBot.get(botId) ?? new Map<string, number>();
+        byItem.set(itemDetailsId, (byItem.get(itemDetailsId) ?? 0) + quantity);
+        reservationsByBot.set(botId, byItem);
+      }
     }
 
     return reservationsByBot;
@@ -740,6 +742,7 @@ export class TradeService {
         userId,
         status: { not: TradeStatus.IN_PROGRESS },
       },
+      orderBy: { createdAt: 'desc' },
       include: {
         botTrades: { include: { items: { include: { price: true } }, bot: true } },
       },
