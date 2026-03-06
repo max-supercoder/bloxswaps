@@ -26,27 +26,31 @@ export class QuantityCalculatorService {
   ): Promise<number> {
     const client = transaction || this.prisma;
 
-    // Use a single transaction to get both values efficiently
-    const [botInventoryTotal, tradeQuantityTotal] = await Promise.all([
+    // Query bot_trade first (small IN_PROGRESS set) to avoid scanning the large trade_item table
+    const [botInventoryTotal, inProgressBotTrades] = await Promise.all([
       client.botInventory.aggregate({
         where: { itemDetailsId, bot: { enabled: true } },
         _sum: { quantity: true },
       }),
-      client.tradeItem.aggregate({
+      client.botTrade.findMany({
         where: {
-          itemDetailsId,
-          tradeRole: TradeRole.APP,
-          botTrade: {
-            status: BotTradeStatus.IN_PROGRESS,
-            trade: { status: TradeStatus.IN_PROGRESS },
+          status: BotTradeStatus.IN_PROGRESS,
+          trade: { status: TradeStatus.IN_PROGRESS },
+        },
+        select: {
+          items: {
+            where: { tradeRole: TradeRole.APP, itemDetailsId },
+            select: { quantity: true },
           },
         },
-        _sum: { quantity: true },
       }),
     ]);
 
     const totalInBots = botInventoryTotal._sum?.quantity || 0;
-    const totalInTrades = tradeQuantityTotal._sum?.quantity || 0;
+    const totalInTrades = inProgressBotTrades.reduce(
+      (sum, bt) => sum + bt.items.reduce((s, item) => s + item.quantity, 0),
+      0,
+    );
 
     return Math.max(0, totalInBots - totalInTrades);
   }
