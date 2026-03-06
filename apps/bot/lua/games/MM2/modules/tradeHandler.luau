@@ -62,6 +62,7 @@ local function waitForBotTradeId(): number?
 	if botState.currentBotTradeId then
 		return botState.currentBotTradeId
 	end
+	local capturedNonce = botState.currentTradeNonce
 	for _ = 1, 50 do
 		task.wait(0.1)
 		if botState.currentBotTradeId then
@@ -69,10 +70,10 @@ local function waitForBotTradeId(): number?
 		end
 	end
 	warn("[TRADE] Timed out waiting for botTradeId")
-	if getgenv().WebSocketModule then
+	if getgenv().WebSocketModule and capturedNonce then
 		getgenv().WebSocketModule.sendWSMessage("trade_id_timeout", {
 			botId = tostring(getgenv().botId),
-			tradeNonce = botState.currentTradeNonce,
+			tradeNonce = capturedNonce,
 		})
 	end
 	return nil
@@ -206,6 +207,7 @@ end
 
 -- Handle state updates from server
 local function handleStateUpdate(data)
+	print("[BOT_STATE] handleStateUpdate called:", data.type, "currentBotTradeId:", data.currentBotTradeId, "tradeNonce:", data.tradeNonce, "expected nonce:", botState.currentTradeNonce)
 	if data.type == "bot_state_update" then
 		if data.shouldAcceptRequests ~= nil then
 			botState.shouldAcceptRequests = data.shouldAcceptRequests
@@ -220,11 +222,6 @@ local function handleStateUpdate(data)
 			end
 		end
 	end
-end
-
--- Register state update handler
-if getgenv().WebSocketModule then
-	getgenv().WebSocketModule.handleStateUpdate = handleStateUpdate
 end
 
 -- Trade Event Handlers (Bot just reports events to API)
@@ -418,6 +415,11 @@ end
 
 -- Set up trade event handlers
 local function setupTradeHandlers()
+	-- Register state update handler (must happen here, after WebSocketModule is created)
+	if getgenv().WebSocketModule then
+		getgenv().WebSocketModule.handleStateUpdate = handleStateUpdate
+	end
+
 	-- Disconnect existing handlers
 	repeat
 		task.wait(0.1)
