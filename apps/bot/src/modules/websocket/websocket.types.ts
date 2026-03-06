@@ -21,6 +21,7 @@ export type BotAction =
 
 export interface TradeState {
   tradeId: number; // this no longer refers to the trade id, but the bot trade id
+  tradeNonce: string;
   userId: string; // this refers to the user id in the database
   robloxUserId: string;
   robloxUsername: string;
