@@ -60,15 +60,18 @@ local botState = {
 -- Wait for botTradeId to be set by server (bot_state_update can arrive after game events)
 local function waitForBotTradeId(): number?
 	if botState.currentBotTradeId then
+		print("[TRADE] waitForBotTradeId: found immediately = " .. tostring(botState.currentBotTradeId))
 		return botState.currentBotTradeId
 	end
-	for _ = 1, 50 do
+	print("[TRADE] waitForBotTradeId: not set yet, polling...")
+	for i = 1, 50 do
 		task.wait(0.1)
 		if botState.currentBotTradeId then
+			print("[TRADE] waitForBotTradeId: found after " .. (i * 0.1) .. "s = " .. tostring(botState.currentBotTradeId))
 			return botState.currentBotTradeId
 		end
 	end
-	warn("[TRADE] Timed out waiting for botTradeId")
+	warn("[TRADE] Timed out waiting for botTradeId (currentBotTradeId=" .. tostring(botState.currentBotTradeId) .. ")")
 	if getgenv().WebSocketModule then
 		getgenv().WebSocketModule.sendWSMessage("trade_id_timeout", {
 			botId = tostring(getgenv().botId),
@@ -206,11 +209,15 @@ end
 -- Handle state updates from server
 local function handleStateUpdate(data)
 	if data.type == "bot_state_update" then
+		print("[TRADE] bot_state_update received: currentBotTradeId=" .. tostring(data.currentBotTradeId) .. " (existing=" .. tostring(botState.currentBotTradeId) .. ")")
 		if data.shouldAcceptRequests ~= nil then
 			botState.shouldAcceptRequests = data.shouldAcceptRequests
 		end
 		if data.currentBotTradeId ~= nil then
 			botState.currentBotTradeId = data.currentBotTradeId
+			print("[TRADE] currentBotTradeId SET to " .. tostring(data.currentBotTradeId))
+		else
+			print("[TRADE] currentBotTradeId skipped (nil in message), preserved " .. tostring(botState.currentBotTradeId))
 		end
 	end
 end
@@ -219,6 +226,7 @@ end
 
 -- Handle trade start
 local function handleTradeStart(data: any)
+	print("[TRADE] handleTradeStart: clearing currentBotTradeId (was " .. tostring(botState.currentBotTradeId) .. ")")
 	botState.currentBotTradeId = nil
 
 	local Player1 = data.Player1.Player

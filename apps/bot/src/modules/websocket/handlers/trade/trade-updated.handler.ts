@@ -27,8 +27,8 @@ export class TradeUpdatedHandler extends BaseEventHandler<TradeUpdatedMessage> {
 
     const botState = this.ctx.gameSessionManager.getBotState(botId);
     if (!botState?.currentTrade) {
-      await this.rejectTrade(botId);
-      throw new Error(`No active trade found for bot ${botId}`);
+      this.log("info", "Trade update skipped — trade state not yet initialized", { botId });
+      return;
     }
 
     const updatedTradeState: TradeState = {
