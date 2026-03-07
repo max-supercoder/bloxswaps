@@ -146,7 +146,7 @@ export class WebSocketGateway implements OnModuleInit, OnModuleDestroy {
               this.gameSessionManager.recordTradeEvent(botId, `validation_fail:${messageType}`, { error: validationResult.error });
             }
 
-            const criticalTradeEvents = ["trade_started", "trade_accept_requested", "trade_completed"];
+            const criticalTradeEvents = ["trade_started", "trade_accept_requested"];
             if (botId && criticalTradeEvents.includes(messageType)) {
               this.handleCriticalValidationFailure(botId, messageType, validationResult.error ?? "Unknown validation error", parsedMessage);
             }
