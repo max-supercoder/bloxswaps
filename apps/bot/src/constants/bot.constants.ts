@@ -18,6 +18,6 @@ export const UNBLOCK_SCHEDULER_INTERVAL = 15000; // 15 seconds
 
 export const SECONDS_BEFORE_BLOCK_USER_IS_CONSIDERED = 15;
 
-export const LOBBY_CLEANING_INTERVAL = 15000;
+export const LOBBY_CLEANING_INTERVAL = 10000;
 
 export const BLOCK_WARN_MESSAGE = `Please leave to avoid getting blocked, you have ${SECONDS_BEFORE_BLOCK_USER_IS_CONSIDERED} seconds`;

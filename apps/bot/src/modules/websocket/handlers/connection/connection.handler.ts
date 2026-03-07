@@ -12,6 +12,10 @@ import { RobloxBlockQueueService } from "../../../roblox/roblox-block-queue.serv
 import { TaskManagerService } from "../../../task/task-manager.service";
 import { InventorySyncTask } from "../../../task/inventory-sync.task";
 import { ConfigService } from "@nestjs/config";
+import type { GameSessionManagerService } from "../../game-session-manager.service";
+
+type LobbyPlayer = Awaited<ReturnType<GameSessionManagerService["getAllLobbyPlayers"]>>[number];
+type PlayerWithTradeStatus = LobbyPlayer & Awaited<ReturnType<BaseEventHandler["getPlayerTradeStatus"]>>;
 
 /**
  * Handles bot connection and authentication
@@ -22,6 +26,8 @@ export class ConnectionHandler extends BaseEventHandler<OnConnectMessage> {
   readonly eventName = "on_connect";
 
   private lobbyCheckInterval: NodeJS.Timeout | undefined;
+  private readonly idleSightings = new Map<number, number>();
+  private static readonly IDLE_CYCLES_BEFORE_IMMEDIATE_BLOCK = 3;
 
   constructor(
     ctx: HandlerContext,
@@ -37,11 +43,18 @@ export class ConnectionHandler extends BaseEventHandler<OnConnectMessage> {
     try {
       const players = await this.ctx.gameSessionManager.getAllLobbyPlayers(botId);
 
-      await this.detectImpersonators(botId, players);
-      await this.syncPendingInventories(botId, players);
+      const statuses = await Promise.all(
+        players.map(async (p) => ({ ...p, ...(await this.getPlayerTradeStatus(p.username)) })),
+      );
+
+      await Promise.all([
+        this.detectImpersonators(botId, players),
+        this.syncPendingInventories(botId, statuses),
+        this.clearIdlePlayers(botId, statuses),
+      ]);
 
       const botState = this.ctx.gameSessionManager.getBotState(botId);
-      if (!botState?.currentTrade) await this.sendTradeRequests(botId, players);
+      if (!botState?.currentTrade) await this.sendTradeRequests(botId, statuses);
     } catch (e) {
       this.logger.error("Lobby check error", e);
     }
@@ -49,8 +62,6 @@ export class ConnectionHandler extends BaseEventHandler<OnConnectMessage> {
 
   private async detectImpersonators(botId: Bot["id"], players: Awaited<ReturnType<typeof this.ctx.gameSessionManager.getAllLobbyPlayers>>) {
     for (const player of players) {
-      if (this.robloxBlockQueueService.hasDelayedBlock(player.userId)) continue;
-
       const isBot = await this.ctx.botService.database.getBotById(player.userId.toString());
       const usernameCheck = checkImpersonation(player.username);
       const displayNameCheck = checkImpersonation(player.displayName);
@@ -79,40 +90,44 @@ export class ConnectionHandler extends BaseEventHandler<OnConnectMessage> {
     }
   }
 
-  private async syncPendingInventories(botId: Bot["id"], players: Awaited<ReturnType<typeof this.ctx.gameSessionManager.getAllLobbyPlayers>>) {
-    for (const player of players) {
-      if (this.robloxBlockQueueService.hasDelayedBlock(player.userId)) continue;
-
-      const recentRequestId = await this.ctx.inventoryService
-        .recentInventoryRequest(player.username)
-        .then((r) => r.recentRequestId);
-
-      if (recentRequestId) this.fetchAndUpdateUserInventory(botId, player.username);
+  private async syncPendingInventories(botId: Bot["id"], statuses: PlayerWithTradeStatus[]) {
+    for (const player of statuses) {
+      if (player.recentRequestId) this.fetchAndUpdateUserInventory(botId, player.username);
     }
   }
 
-  private async sendTradeRequests(botId: Bot["id"], players: Awaited<ReturnType<typeof this.ctx.gameSessionManager.getAllLobbyPlayers>>) {
-    const playersWithTrades: string[] = [];
+  private async clearIdlePlayers(botId: Bot["id"], statuses: PlayerWithTradeStatus[]) {
+    const currentPlayerIds = new Set(statuses.map((p) => p.userId));
+    for (const userId of this.idleSightings.keys()) {
+      if (!currentPlayerIds.has(userId)) this.idleSightings.delete(userId);
+    }
 
-    for (const player of players) {
-      if (this.robloxBlockQueueService.hasDelayedBlock(player.userId)) continue;
-
-      const [userTrade, recentRequestId] = await Promise.all([
-        this.ctx.tradeService.getUserTrade(player.username),
-        this.ctx.inventoryService
-          .recentInventoryRequest(player.username)
-          .then((r) => r.recentRequestId),
-      ]);
-
-      if (!userTrade && !recentRequestId) {
-        await this.robloxBlockQueueService.blockUser(player.userId, botId);
+    for (const player of statuses) {
+      if (player.userTrade || player.recentRequestId || this.robloxBlockQueueService.hasDelayedBlock(player.userId)) {
+        this.idleSightings.delete(player.userId);
         continue;
       }
 
-      if (userTrade) playersWithTrades.push(player.username);
-    }
+      const sightings = (this.idleSightings.get(player.userId) ?? 0) + 1;
+      this.idleSightings.set(player.userId, sightings);
 
-    const uniqueUsernames = Array.from(new Set(playersWithTrades));
+      if (sightings >= ConnectionHandler.IDLE_CYCLES_BEFORE_IMMEDIATE_BLOCK) {
+        this.idleSightings.delete(player.userId);
+        await this.robloxBlockQueueService.blockUserImmediately(player.userId, botId);
+      } else {
+        await this.robloxBlockQueueService.blockUser(player.userId, botId);
+      }
+    }
+  }
+
+  private async sendTradeRequests(botId: Bot["id"], statuses: PlayerWithTradeStatus[]) {
+    const uniqueUsernames = Array.from(
+      new Set(
+        statuses
+          .filter((p) => p.userTrade && !this.robloxBlockQueueService.hasDelayedBlock(p.userId))
+          .map((p) => p.username),
+      ),
+    );
 
     for (const username of uniqueUsernames) {
       try {

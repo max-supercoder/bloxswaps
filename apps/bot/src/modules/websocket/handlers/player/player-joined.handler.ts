@@ -32,8 +32,7 @@ export class PlayerJoinedHandler extends BaseEventHandler<PlayerJoinedMessage> {
     });
 
     const user = await this.ctx.userService.getUser(username);
-    const userTrade = await this.ctx.tradeService.getUserTrade(username);
-    const { recentRequestId } = await this.ctx.inventoryService.recentInventoryRequest(username);
+    const { userTrade, recentRequestId } = await this.getPlayerTradeStatus(username);
 
     const usernameCheck = checkImpersonation(username);
     const displayNameCheck = checkImpersonation(displayName);
