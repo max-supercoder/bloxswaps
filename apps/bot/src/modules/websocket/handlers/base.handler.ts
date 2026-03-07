@@ -50,6 +50,14 @@ export abstract class BaseEventHandler<TMessage extends WebSocketMessage = WebSo
     });
   }
 
+  protected async getPlayerTradeStatus(username: string) {
+    const [userTrade, recentRequestId] = await Promise.all([
+      this.ctx.tradeService.getUserTrade(username),
+      this.ctx.inventoryService.recentInventoryRequest(username).then((r) => r.recentRequestId),
+    ]);
+    return { userTrade, recentRequestId };
+  }
+
   abstract handle(message: TMessage, ctx?: BotWebSocket): Promise<void>;
 
   async validate(_message: TMessage): Promise<boolean> {
