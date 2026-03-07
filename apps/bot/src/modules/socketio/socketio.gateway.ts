@@ -123,6 +123,8 @@ export class SocketIoGateway implements OnModuleInit, OnModuleDestroy {
   private registerBotHandlers(socket: Socket): void {
     socket.on("restartBot", this.botSocketIoHandler.restartBot);
     socket.on("resetVipServer", this.botSocketIoHandler.resetVipServer);
+    socket.on("getLobbyPlayerStatuses", this.botSocketIoHandler.getLobbyPlayerStatuses);
+    socket.on("clearLobby", this.botSocketIoHandler.clearLobby);
 
     this.logger.log(`Registered bot handlers for ${socket.id}`);
   }

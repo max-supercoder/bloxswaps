@@ -2,6 +2,7 @@ import { Injectable, Logger, type OnModuleDestroy, type OnModuleInit } from "@ne
 import noblox from "noblox.js";
 import type { Bot } from "@bloxswaps/database";
 import {
+  BLOCK_QUEUE_PROCESS_INTERVAL,
   ROBLOX_BLOCK_DURATION,
   ROBLOX_BLOCK_RATE_LIMIT,
   ROBLOX_UNBLOCK_RATE_LIMIT,
@@ -109,7 +110,7 @@ export class RobloxBlockQueueService implements OnModuleInit, OnModuleDestroy {
   addDelayedBlock(robloxUserId: number, botId: Bot["id"]) {
     this.clearDelayedBlock(robloxUserId);
     this.delayedBlocks[robloxUserId] = setTimeout(() => {
-      this.blockUser(robloxUserId, botId);
+      void this.blockUserImmediately(robloxUserId, botId);
       delete this.delayedBlocks[robloxUserId];
     }, SECONDS_BEFORE_BLOCK_USER_IS_CONSIDERED * 1000);
   }
@@ -406,15 +407,15 @@ export class RobloxBlockQueueService implements OnModuleInit, OnModuleDestroy {
    * Start the queue processor
    */
   private startQueueProcessor(): void {
-    // Process block queue every 2 seconds
+    // Process block queue frequently for faster lobby cleanup
     this.blockQueueInterval = setInterval(() => {
-      this.processBlockQueue();
-    }, 2000);
+      void this.processBlockQueue();
+    }, BLOCK_QUEUE_PROCESS_INTERVAL);
 
-    // Process unblock queue every 2 seconds
+    // Process unblock queue at the same cadence
     this.unblockQueueInterval = setInterval(() => {
-      this.processUnblockQueue();
-    }, 2000);
+      void this.processUnblockQueue();
+    }, BLOCK_QUEUE_PROCESS_INTERVAL);
   }
 
   /**
