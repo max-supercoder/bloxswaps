@@ -12,7 +12,7 @@ import { isValidLocale } from "@web/src/i18n/utils";
 import { Rubik } from "next/font/google";
 // Define Rubik font at the module scope for optimal loading
 const rubik = Rubik({
-  subsets: ["latin"],
+  subsets: ["latin", "arabic"],
   variable: "--font-rubik",
   display: "swap",
   preload: true,
@@ -65,6 +65,7 @@ async function isEnglishOnlyRoute(params: LayoutProps<"/[locale]">["params"]): P
 
 export default async function Layout({ children, params }: LayoutProps<"/[locale]">) {
   const { locale } = await params;
+  const dir = locale === "ar" ? "rtl" : "ltr";
 
   if (!isValidLocale(locale)) {
     notFound();
@@ -88,10 +89,10 @@ export default async function Layout({ children, params }: LayoutProps<"/[locale
           "scroll-smooth",
           "overflow-x-hidden",
         )}
-        dir="ltr"
+        dir={dir}
         lang={locale}
       >
-        <body className="min-h-screen bg-black/90 overflow-x-hidden" dir="ltr">
+        <body className="min-h-screen bg-black/90 overflow-x-hidden" dir={dir}>
           <Providers
             locale={isEnglishOnly && locale !== "en" ? ("en" as Locale) : (locale as Locale)}
             messages={messages}

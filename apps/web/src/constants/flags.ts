@@ -1,3 +1,4 @@
+import ArabicFlag from "@web/public/svg/countries/arabic.svg";
 import FranceFlag from "@web/public/svg/countries/france.svg";
 import GermanyFlag from "@web/public/svg/countries/germany.svg";
 import PolandFlag from "@web/public/svg/countries/poland.svg";
@@ -26,7 +27,7 @@ const flags: Flag[] = [
   { locale: "fr", flag: FranceFlag, name: "Français" },
   { locale: "es", flag: SpainFlag, name: "Español" },
   { locale: "de", flag: GermanyFlag, name: "Deutsch" },
-  // { locale: 'ar', flag: ArabicFlag, name: 'العربية' },
+  { locale: "ar", flag: ArabicFlag, name: "Arabic" },
   { locale: "pl", flag: PolandFlag, name: "Polski" },
   { locale: "ru", flag: RussiaFlag, name: "Pусский" },
 ];
