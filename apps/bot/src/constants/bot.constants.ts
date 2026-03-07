@@ -11,10 +11,11 @@ export const BOT_INVENTORY_SYNC_MAX_RETRIES = 3;
 export const TRADE_TIMEOUT = 120;
 
 // Roblox API Rate Limits — confirmed from x-ratelimit-limit response headers is 20 but we're lowering below that
-export const ROBLOX_BLOCK_RATE_LIMIT = 10; // requests per 60s window
+export const ROBLOX_BLOCK_RATE_LIMIT = 20; // requests per 60s window
 export const ROBLOX_UNBLOCK_RATE_LIMIT = 60; // requests per minute
 export const ROBLOX_BLOCK_DURATION = 0.5 * 60 * 1000; // 0.5 minutes in milliseconds
 export const UNBLOCK_SCHEDULER_INTERVAL = 15000; // 15 seconds
+export const BLOCK_QUEUE_PROCESS_INTERVAL = 500;
 
 export const SECONDS_BEFORE_BLOCK_USER_IS_CONSIDERED = 15;
 
