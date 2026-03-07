@@ -35,88 +35,98 @@ export class ConnectionHandler extends BaseEventHandler<OnConnectMessage> {
 
   private async lobbyCheck(botId: Bot["id"]) {
     try {
+      const players = await this.ctx.gameSessionManager.getAllLobbyPlayers(botId);
+
+      await this.detectImpersonators(botId, players);
+      await this.syncPendingInventories(botId, players);
+
       const botState = this.ctx.gameSessionManager.getBotState(botId);
-      if (botState?.currentTrade) return;
-
-      const currentPlayers = await this.ctx.gameSessionManager.getAllLobbyPlayers(botId);
-
-      const playersToSendTradeRequestsTo: typeof currentPlayers = [];
-
-      for (const player of currentPlayers) {
-        const robloxUsername = player.username;
-        const robloxUserId = player.userId;
-
-        if (this.robloxBlockQueueService.hasDelayedBlock(robloxUserId)) continue;
-
-        const isBot = await this.ctx.botService.database.getBotById(robloxUserId.toString());
-        const usernameCheck = checkImpersonation(robloxUsername);
-        const displayNameCheck = checkImpersonation(player.displayName);
-        const isLikelyImpersonator =
-          usernameCheck.isImpersonator || displayNameCheck.isImpersonator;
-
-        if (!isBot && isLikelyImpersonator) {
-          const match = usernameCheck.isImpersonator ? usernameCheck : displayNameCheck;
-          const method = match.isCloseToBotName
-            ? match.hasCore && match.hasSwap
-              ? "pattern+editdist"
-              : "editdist"
-            : "pattern";
-          const bot = await this.ctx.botService.database.getBotById(botId);
-          void this.ctx.notificationService.sendDiscordNotification(
-            `**Impersonator Detected**\n` +
-              `**Username:** ${robloxUsername}\n` +
-              `**Display Name:** ${player.displayName}\n` +
-              `**Player ID:** ${robloxUserId}\n` +
-              `**Bot:** ${bot?.name ?? botId}\n` +
-              `**Detection:** ${method}\n` +
-              `**Source:** lobby_check`,
-            IMPERSONATION_ALERTS_WEBHOOK,
-          );
-          if (match.isCloseToBotName) {
-            await this.robloxBlockQueueService.blockUserImmediately(robloxUserId, botId);
-            continue;
-          }
-        }
-
-        const [userTrade, recentRequestId] = await Promise.all([
-          this.ctx.tradeService.getUserTrade(robloxUsername),
-          this.ctx.inventoryService
-            .recentInventoryRequest(robloxUsername)
-            .then((r) => r.recentRequestId),
-        ]);
-
-        if (!userTrade && !recentRequestId) {
-          await this.robloxBlockQueueService.blockUser(robloxUserId, botId);
-          continue;
-        }
-
-        if (recentRequestId) {
-          this.fetchAndUpdateUserInventory(botId, robloxUsername);
-        }
-
-        if (userTrade) playersToSendTradeRequestsTo.push(player);
-      }
-
-      const uniqueUsernames = Array.from(
-        new Set(playersToSendTradeRequestsTo.map((player) => player.username)),
-      );
-
-      for (const username of uniqueUsernames) {
-        try {
-          const botState = this.ctx.gameSessionManager.getBotState(botId);
-          if (botState?.currentTrade) break;
-          await this.ctx.gameSessionManager.sendTradeRequest(botId, username);
-          await new Promise((resolve) => setTimeout(resolve, 4000)); // give them a 4 second window to accept trade
-        } catch (error) {
-          this.log("info", "Failed to send trade request", {
-            botId,
-            username,
-            error: error instanceof Error ? error.message : String(error),
-          });
-        }
-      }
+      if (!botState?.currentTrade) await this.sendTradeRequests(botId, players);
     } catch (e) {
       this.logger.error("Lobby check error", e);
+    }
+  }
+
+  private async detectImpersonators(botId: Bot["id"], players: Awaited<ReturnType<typeof this.ctx.gameSessionManager.getAllLobbyPlayers>>) {
+    for (const player of players) {
+      if (this.robloxBlockQueueService.hasDelayedBlock(player.userId)) continue;
+
+      const isBot = await this.ctx.botService.database.getBotById(player.userId.toString());
+      const usernameCheck = checkImpersonation(player.username);
+      const displayNameCheck = checkImpersonation(player.displayName);
+      const isLikelyImpersonator = usernameCheck.isImpersonator || displayNameCheck.isImpersonator;
+
+      if (!isBot && isLikelyImpersonator) {
+        const match = usernameCheck.isImpersonator ? usernameCheck : displayNameCheck;
+        const method = match.isCloseToBotName
+          ? match.hasCore && match.hasSwap
+            ? "pattern+editdist"
+            : "editdist"
+          : "pattern";
+        const bot = await this.ctx.botService.database.getBotById(botId);
+        void this.ctx.notificationService.sendDiscordNotification(
+          `**Impersonator Detected**\n` +
+            `**Username:** ${player.username}\n` +
+            `**Display Name:** ${player.displayName}\n` +
+            `**Player ID:** ${player.userId}\n` +
+            `**Bot:** ${bot?.name ?? botId}\n` +
+            `**Detection:** ${method}\n` +
+            `**Source:** lobby_check`,
+          IMPERSONATION_ALERTS_WEBHOOK,
+        );
+        if (match.isCloseToBotName) await this.robloxBlockQueueService.blockUserImmediately(player.userId, botId);
+      }
+    }
+  }
+
+  private async syncPendingInventories(botId: Bot["id"], players: Awaited<ReturnType<typeof this.ctx.gameSessionManager.getAllLobbyPlayers>>) {
+    for (const player of players) {
+      if (this.robloxBlockQueueService.hasDelayedBlock(player.userId)) continue;
+
+      const recentRequestId = await this.ctx.inventoryService
+        .recentInventoryRequest(player.username)
+        .then((r) => r.recentRequestId);
+
+      if (recentRequestId) this.fetchAndUpdateUserInventory(botId, player.username);
+    }
+  }
+
+  private async sendTradeRequests(botId: Bot["id"], players: Awaited<ReturnType<typeof this.ctx.gameSessionManager.getAllLobbyPlayers>>) {
+    const playersWithTrades: string[] = [];
+
+    for (const player of players) {
+      if (this.robloxBlockQueueService.hasDelayedBlock(player.userId)) continue;
+
+      const [userTrade, recentRequestId] = await Promise.all([
+        this.ctx.tradeService.getUserTrade(player.username),
+        this.ctx.inventoryService
+          .recentInventoryRequest(player.username)
+          .then((r) => r.recentRequestId),
+      ]);
+
+      if (!userTrade && !recentRequestId) {
+        await this.robloxBlockQueueService.blockUser(player.userId, botId);
+        continue;
+      }
+
+      if (userTrade) playersWithTrades.push(player.username);
+    }
+
+    const uniqueUsernames = Array.from(new Set(playersWithTrades));
+
+    for (const username of uniqueUsernames) {
+      try {
+        const botState = this.ctx.gameSessionManager.getBotState(botId);
+        if (botState?.currentTrade) break;
+        await this.ctx.gameSessionManager.sendTradeRequest(botId, username);
+        await new Promise((resolve) => setTimeout(resolve, 4000));
+      } catch (error) {
+        this.log("info", "Failed to send trade request", {
+          botId,
+          username,
+          error: error instanceof Error ? error.message : String(error),
+        });
+      }
     }
   }
 
