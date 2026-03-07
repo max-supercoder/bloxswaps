@@ -25,7 +25,7 @@ type PlayerWithTradeStatus = LobbyPlayer & Awaited<ReturnType<BaseEventHandler["
 export class ConnectionHandler extends BaseEventHandler<OnConnectMessage> {
   readonly eventName = "on_connect";
 
-  private lobbyCheckInterval: NodeJS.Timeout | undefined;
+  private readonly lobbyCheckIntervals = new Map<string, NodeJS.Timeout>();
   private readonly idleSightings = new Map<number, number>();
   private static readonly IDLE_CYCLES_BEFORE_IMMEDIATE_BLOCK = 3;
 
@@ -194,14 +194,18 @@ export class ConnectionHandler extends BaseEventHandler<OnConnectMessage> {
       this.triggerInventorySync(botId);
 
       this.lobbyCheck(botId).catch((err: unknown) => this.logger.error("Lobby check failed", err));
-      if (!this.lobbyCheckInterval)
-        this.lobbyCheckInterval = setInterval(
+      const existingInterval = this.lobbyCheckIntervals.get(botId);
+      if (existingInterval) clearInterval(existingInterval);
+      this.lobbyCheckIntervals.set(
+        botId,
+        setInterval(
           () =>
             this.lobbyCheck(botId).catch((err: unknown) =>
               this.logger.error("Periodic lobby check failed", err),
             ),
           LOBBY_CLEANING_INTERVAL,
-        );
+        ),
+      );
 
       this.log("info", "Bot connected successfully", {
         botId,

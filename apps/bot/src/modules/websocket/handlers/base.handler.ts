@@ -9,17 +9,21 @@ import type { HandlerContext } from "./handler-context.service";
 
 export abstract class BaseEventHandler<TMessage extends WebSocketMessage = WebSocketMessage> {
   protected readonly logger = new Logger(this.constructor.name);
+  private static readonly pendingInventoryFetches = new Set<string>();
 
   abstract readonly eventName: EventType;
 
   constructor(protected readonly ctx: HandlerContext) {}
 
   public async fetchAndUpdateUserInventory(botId: string, username: string) {
+    if (BaseEventHandler.pendingInventoryFetches.has(username)) return;
+    BaseEventHandler.pendingInventoryFetches.add(username);
+
     return this.ctx.gameSessionManager
       .getUserInventory(botId, username)
       .then((inventoryResponse) => {
         if (inventoryResponse.success && inventoryResponse.data?.items) {
-          this.ctx.inventoryService.updateUserInventory(username, inventoryResponse.data.items);
+          return this.ctx.inventoryService.updateUserInventory(username, inventoryResponse.data.items);
         }
       })
       .catch((error: unknown) => {
@@ -28,6 +32,9 @@ export abstract class BaseEventHandler<TMessage extends WebSocketMessage = WebSo
           username,
           error,
         });
+      })
+      .finally(() => {
+        BaseEventHandler.pendingInventoryFetches.delete(username);
       });
   }
 
