@@ -135,14 +135,12 @@ export class WebSocketGateway implements OnModuleInit, OnModuleDestroy {
           if (!validationResult.success) {
             const botId = parsedMessage.botId;
             const messageType = parsedMessage.type;
-            this.logger.error("VALIDATION_ERROR", {
-              botId,
-              error: validationResult.error,
-              details: validationResult.details
-                ? formatValidationError(validationResult.details)
-                : undefined,
-              parsedMessage,
-            });
+            this.logger.error(
+              `VALIDATION_ERROR [${messageType}] bot=${botId}\n` +
+              `  Error: ${validationResult.error}\n` +
+              (validationResult.details ? `  Details: ${formatValidationError(validationResult.details)}\n` : "") +
+              `  Message: ${JSON.stringify(parsedMessage, null, 2)}`,
+            );
 
             if (botId && messageType?.startsWith("trade_")) {
               this.gameSessionManager.recordTradeEvent(botId, `validation_fail:${messageType}`, { error: validationResult.error });
