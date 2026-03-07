@@ -22,6 +22,14 @@ interface BotState {
   gameData: GameData | null;
 }
 
+export interface TradeHistoryEntry {
+  event: string;
+  ts: number;
+  meta?: Record<string, unknown>;
+}
+
+const MAX_TRADE_HISTORY = 20;
+
 /**
  * Game Session Manager
  * Manages the state and actions of bots during game sessions
@@ -30,12 +38,37 @@ interface BotState {
 export class GameSessionManagerService {
   private readonly logger = new Logger(GameSessionManagerService.name);
   private botStates: Map<string, BotState> = new Map();
+  private tradeHistory: Map<string, TradeHistoryEntry[]> = new Map();
   private readonly LOADING_TIMEOUT_MS = 45000;
 
   constructor(
     private readonly wsManager: WebSocketManagerService,
     private readonly messagingService: MessagingService,
   ) {}
+
+  recordTradeEvent(botId: string, event: string, meta?: Record<string, unknown>): void {
+    let history = this.tradeHistory.get(botId);
+    if (!history) {
+      history = [];
+      this.tradeHistory.set(botId, history);
+    }
+    history.push({ event, ts: Date.now(), meta });
+    if (history.length > MAX_TRADE_HISTORY) history.shift();
+  }
+
+  getTradeHistory(botId: string): TradeHistoryEntry[] {
+    return this.tradeHistory.get(botId) ?? [];
+  }
+
+  formatTradeHistory(botId: string): string {
+    const history = this.getTradeHistory(botId);
+    if (history.length === 0) return "No trade history";
+    return history.map((e) => {
+      const ago = ((Date.now() - e.ts) / 1000).toFixed(1);
+      const metaStr = e.meta ? ` ${JSON.stringify(e.meta)}` : "";
+      return `-${ago}s: ${e.event}${metaStr}`;
+    }).join("\n");
+  }
 
   getBotState(botId: string): BotState | null {
     return this.botStates.get(botId) || null;
@@ -64,10 +97,13 @@ export class GameSessionManagerService {
   }
 
   setBotTrade(botId: string, tradeState: TradeState): void {
+    this.recordTradeEvent(botId, "setBotTrade", { tradeId: tradeState.tradeId, user: tradeState.robloxUsername });
     this.updateBotStateAndNotify(botId, { currentTrade: tradeState });
   }
 
   clearBotTrade(botId: string): void {
+    const prev = this.getBotState(botId)?.currentTrade;
+    this.recordTradeEvent(botId, "clearBotTrade", prev ? { tradeId: prev.tradeId, user: prev.robloxUsername } : undefined);
     this.updateBotStateAndNotify(botId, { currentTrade: null });
   }
 
@@ -104,6 +140,7 @@ export class GameSessionManagerService {
     },
   ): Promise<void> {
     try {
+      this.recordTradeEvent(botId, "sendStateUpdate", { currentBotTradeId: updates.currentBotTradeId });
       await this.wsManager.sendMessage(botId, {
         type: "bot_state_update",
         ...updates,

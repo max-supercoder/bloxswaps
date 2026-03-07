@@ -92,21 +92,32 @@ export class WebSocketGateway implements OnModuleInit, OnModuleDestroy {
     }, 30000); // 30 seconds
   }
 
-  private handleCriticalValidationFailure(botId: string, messageType: string, error: string): void {
+  private handleCriticalValidationFailure(botId: string, messageType: string, error: string, rawMessage: Record<string, unknown>): void {
     this.logger.error(`Critical trade validation failure for bot ${botId}: ${messageType} - ${error}`);
+
+    const tradeState = this.gameSessionManager.getBotState(botId)?.currentTrade;
 
     this.gameSessionManager.declineTrade(botId).catch((err) =>
       this.logger.error(`Failed to decline trade for bot ${botId} after validation failure`, err),
     );
     this.gameSessionManager.clearBotTrade(botId);
 
-    sendDiscordNotification(
-      `**Zod Validation Failure — Trade Rejected**\n` +
-        `- **Event:** ${messageType}\n` +
-        `- **Bot ID:** ${botId}\n` +
-        `- **Error:** ${error}`,
-      TRADE_INTEGRITY_WEBHOOK,
-    );
+    const lines = [
+      `**Zod Validation Failure — Trade Rejected**`,
+      `- **Event:** ${messageType}`,
+      `- **Bot ID:** ${botId}`,
+    ];
+    if (tradeState) {
+      lines.push(`- **User:** ${tradeState.robloxUsername} (${tradeState.robloxUserId})`);
+      lines.push(`- **Bot Trade ID:** ${tradeState.tradeId}`);
+    }
+    if (rawMessage.botTradeId != null) lines.push(`- **Msg botTradeId:** ${rawMessage.botTradeId}`);
+    if (rawMessage.userId) lines.push(`- **Msg userId:** ${rawMessage.userId}`);
+    if (rawMessage.username) lines.push(`- **Msg username:** ${rawMessage.username}`);
+    lines.push(`- **Error:** ${error}`);
+    lines.push(`\`\`\`\n${this.gameSessionManager.formatTradeHistory(botId)}\n\`\`\``);
+
+    sendDiscordNotification(lines.join("\n"), TRADE_INTEGRITY_WEBHOOK);
   }
 
   private setupMessageHandling(ws: BotWebSocket): void {
@@ -133,9 +144,13 @@ export class WebSocketGateway implements OnModuleInit, OnModuleDestroy {
               parsedMessage,
             });
 
+            if (botId && messageType?.startsWith("trade_")) {
+              this.gameSessionManager.recordTradeEvent(botId, `validation_fail:${messageType}`, { error: validationResult.error });
+            }
+
             const criticalTradeEvents = ["trade_started", "trade_accept_requested", "trade_completed"];
             if (botId && criticalTradeEvents.includes(messageType)) {
-              this.handleCriticalValidationFailure(botId, messageType, validationResult.error ?? "Unknown validation error");
+              this.handleCriticalValidationFailure(botId, messageType, validationResult.error ?? "Unknown validation error", parsedMessage);
             }
             return;
           }
@@ -144,6 +159,15 @@ export class WebSocketGateway implements OnModuleInit, OnModuleDestroy {
         } catch (error: unknown) {
           this.logger.error("INVALID_MESSAGE", error);
           return;
+        }
+
+        // Record trade events for per-bot history
+        if (message.type.startsWith("trade_")) {
+          const meta: Record<string, unknown> = {};
+          if ("botTradeId" in message && message.botTradeId != null) meta.botTradeId = message.botTradeId;
+          if ("username" in message && message.username) meta.username = message.username;
+          if ("userId" in message && message.userId) meta.userId = message.userId;
+          this.gameSessionManager.recordTradeEvent(message.botId, `recv:${message.type}`, Object.keys(meta).length > 0 ? meta : undefined);
         }
 
         // Handle bot action responses with messageId FIRST (highest priority)
