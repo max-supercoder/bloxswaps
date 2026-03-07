@@ -40,6 +40,16 @@ export class ConnectionHandler extends BaseEventHandler<OnConnectMessage> {
   }
 
   private async lobbyCheck(botId: Bot["id"]) {
+    const botState = this.ctx.gameSessionManager.getBotState(botId);
+    if (!botState?.isConnected) {
+      const interval = this.lobbyCheckIntervals.get(botId);
+      if (interval) {
+        clearInterval(interval);
+        this.lobbyCheckIntervals.delete(botId);
+      }
+      return;
+    }
+
     try {
       const players = await this.ctx.gameSessionManager.getAllLobbyPlayers(botId);
 
@@ -53,8 +63,8 @@ export class ConnectionHandler extends BaseEventHandler<OnConnectMessage> {
         this.clearIdlePlayers(botId, statuses),
       ]);
 
-      const botState = this.ctx.gameSessionManager.getBotState(botId);
-      if (!botState?.currentTrade) await this.sendTradeRequests(botId, statuses);
+      const currentState = this.ctx.gameSessionManager.getBotState(botId);
+      if (!currentState?.currentTrade) await this.sendTradeRequests(botId, statuses);
     } catch (e) {
       this.logger.error("Lobby check error", e);
     }
