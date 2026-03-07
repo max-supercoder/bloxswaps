@@ -1,5 +1,6 @@
 import { Injectable } from "@nestjs/common";
-import { BotTradeStatus } from "@bloxswaps/database";
+import { BotTradeStatus, TradeRole } from "@bloxswaps/database";
+import type { BotTradeWithAllRelations } from "../../../trade/trade.types";
 import { TRADE_INTEGRITY_WEBHOOK } from "../../../../constants/webhook.constants";
 import type { TradeCompletedMessage } from "../../schemas";
 import type { TradeState } from "../../websocket.types";
@@ -63,28 +64,49 @@ export class TradeCompletedHandler extends BaseEventHandler<TradeCompletedMessag
     const inMemory = this.ctx.gameSessionManager.getBotState(botId)?.currentTrade;
     if (inMemory) return inMemory;
 
-    // 2. DB lookup by botTradeId or snapshot userId
-    const botTrade = message.botTradeId
-      ? await this.ctx.tradeService.getBotTradeById(message.botTradeId)
-      : message.userId
-        ? await this.ctx.tradeService.getBotTradeByUser(botId, message.userId)
-        : null;
+    // 2. DB lookup by botTradeId or snapshot userId + item verification
+    let botTrade: BotTradeWithAllRelations | null = null;
+    let resolvedVia: string;
+
+    if (message.botTradeId) {
+      botTrade = await this.ctx.tradeService.getBotTradeById(message.botTradeId);
+      resolvedVia = "botTradeId";
+    } else if (message.userId) {
+      const candidate = await this.ctx.tradeService.getBotTradeByUser(botId, message.userId);
+      if (candidate && message.tradeItems) {
+        if (this.itemsMatch(candidate.items, message.tradeItems)) {
+          botTrade = candidate;
+          resolvedVia = "userId + items verified";
+        } else {
+          this.log("warn", "userId match but items mismatch — rejecting candidate", { botId, candidateId: String(candidate.id) });
+          resolvedVia = "userId + items mismatch";
+        }
+      } else if (candidate) {
+        botTrade = candidate;
+        resolvedVia = "userId only (no items to verify)";
+      } else {
+        resolvedVia = "no match";
+      }
+    } else {
+      resolvedVia = "no identifiers";
+    }
 
     if (!botTrade) {
-      this.log("error", "CRITICAL: trade_completed with no matching DB record — items may have moved without tracking", { botId });
-      await this.alertDiscord(botId, "CRITICAL: Untracked Trade Completion", "trade_completed received but no matching trade found in any source. Items may have been deposited/withdrawn without tracking.", message);
+      this.log("error", "CRITICAL: trade_completed with no matching DB record — items may have moved without tracking", { botId, resolvedVia });
+      await this.alertDiscord(botId, "CRITICAL: Untracked Trade Completion", `No matching trade found. Resolved via: ${resolvedVia}`, message);
       return null;
     }
 
     if (botTrade.status === BotTradeStatus.COMPLETED) {
-      this.log("info", "Skipping recovery for already-completed trade", { botId, botTradeId: String(botTrade.id) });
+      const user = botTrade.trade.user;
+      this.log("info", "Skipping recovery for already-completed trade", { botId, botTradeId: String(botTrade.id), resolvedVia });
+      await this.alertDiscord(botId, "Trade Already Completed (no-op)", `Resolved via: ${resolvedVia}. Trade was already completed — skipping.`, message, botTrade.id, user.robloxUsername, user.robloxUserId, botTrade.status);
       return null;
     }
 
-    const source = message.botTradeId ? "botTradeId" : "snapshot userId";
     const user = botTrade.trade.user;
 
-    await this.alertDiscord(botId, `Trade Completion Recovery (${source})`, "In-memory state was missing — recovered using message snapshot.", message, botTrade.id, user.robloxUsername, user.robloxUserId, botTrade.status);
+    await this.alertDiscord(botId, `Trade Completion Recovery (${resolvedVia})`, "In-memory state was missing — recovered using message snapshot.", message, botTrade.id, user.robloxUsername, user.robloxUserId, botTrade.status);
 
     return {
       tradeId: botTrade.id,
@@ -123,6 +145,24 @@ export class TradeCompletedHandler extends BaseEventHandler<TradeCompletedMessag
     if (message.receivedItems) lines.push(`- **Received Items:** ${JSON.stringify(message.receivedItems)}`);
 
     await this.ctx.notificationService.sendDiscordNotification(lines.join("\n"), TRADE_INTEGRITY_WEBHOOK);
+  }
+
+  private itemsMatch(
+    dbItems: BotTradeWithAllRelations["items"],
+    messageItems: NonNullable<TradeCompletedMessage["tradeItems"]>,
+  ): boolean {
+    const itemKey = (name: string, quantity: number) => `${name}:${quantity}`;
+
+    const dbUserItems = new Set(dbItems.filter((item) => item.tradeRole === TradeRole.USER).map((item) => itemKey(item.itemDetails.inGameName, item.quantity)));
+    const dbBotItems = new Set(dbItems.filter((item) => item.tradeRole === TradeRole.APP).map((item) => itemKey(item.itemDetails.inGameName, item.quantity)));
+
+    const messageUserItems = new Set(messageItems.userItems.map((item) => itemKey(item.name, item.quantity)));
+    const messageBotItems = new Set(messageItems.botItems.map((item) => itemKey(item.name, item.quantity)));
+
+    if (dbUserItems.size !== messageUserItems.size || dbBotItems.size !== messageBotItems.size) return false;
+    for (const key of messageUserItems) if (!dbUserItems.has(key)) return false;
+    for (const key of messageBotItems) if (!dbBotItems.has(key)) return false;
+    return true;
   }
 
   async validate(message: TradeCompletedMessage): Promise<boolean> {

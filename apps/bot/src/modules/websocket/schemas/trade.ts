@@ -37,7 +37,7 @@ export type TradeAcceptRequestedMessage = z.infer<typeof TradeAcceptRequestedSch
 export const TradeCompletedSchema = BaseMessageSchema.extend({
   type: z.literal("trade_completed"),
   botId: z.string(),
-  botTradeId: z.number(),
+  botTradeId: z.number().optional(),
   userId: z.string().optional(),
   receivedItems: z.array(TradeItemSchema).optional(),
   tradeItems: z
