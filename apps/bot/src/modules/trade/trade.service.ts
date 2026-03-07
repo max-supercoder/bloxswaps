@@ -281,6 +281,21 @@ export class TradeService {
   }
 
   /**
+   * Get roblox user IDs that have active (IN_PROGRESS) bot trades for a specific bot
+   */
+  async getActiveTradeUserIds(botId: string): Promise<Set<number>> {
+    const botTrades = await this.prisma.botTrade.findMany({
+      where: {
+        botId,
+        status: { not: BotTradeStatus.COMPLETED },
+        trade: { status: TradeStatus.IN_PROGRESS },
+      },
+      select: { trade: { select: { user: { select: { robloxUserId: true } } } } },
+    });
+    return new Set(botTrades.map((bt) => Number(bt.trade.user.robloxUserId)));
+  }
+
+  /**
    * Get trade details for a specific user
    * @param robloxUsername - The Roblox username of the user to get the trade for
    * @returns The trade with all relations if found, otherwise null

@@ -13,6 +13,7 @@ import { SocialErrorService } from "./social-error.service";
 import { SocialHttpService } from "./social-http.service";
 import { SocialNotificationService } from "./social-notification.service";
 import { ThumbnailService } from "./thumbnail.service";
+import { TradeService } from "../trade/trade.service";
 
 /**
  * Socials Module - Main Orchestrator
@@ -45,6 +46,7 @@ export class SocialService implements OnModuleInit, OnModuleDestroy {
     private readonly thumbnailService: ThumbnailService,
     private readonly botService: BotService,
     private readonly userService: UserService,
+    private readonly tradeService: TradeService,
   ) {}
 
   async onModuleInit(): Promise<void> {
@@ -174,6 +176,8 @@ export class SocialService implements OnModuleInit, OnModuleDestroy {
    * Clean friends for a single bot
    */
   private async cleanFriendsForBot(botId: string): Promise<void> {
+    const activeTradeUserIds = await this.tradeService.getActiveTradeUserIds(botId);
+
     const success = await this.cookieManager.executeWithCookieRetry(botId, async (cookie) => {
       const friends = await noblox.getFriends(Number(botId), "friends.roblox.com", {
         session: cookie.cookie,
@@ -182,6 +186,8 @@ export class SocialService implements OnModuleInit, OnModuleDestroy {
       if (!friends.data || friends.data.length === 0) return true;
 
       for (const friend of friends.data) {
+        if (activeTradeUserIds.has(friend.id)) continue;
+
         try {
           await noblox.removeFriend(friend.id, "friends.roblox.com", {
             session: cookie.cookie,
