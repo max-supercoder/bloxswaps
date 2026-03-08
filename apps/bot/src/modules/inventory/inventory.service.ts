@@ -14,7 +14,7 @@ import {
   INVENTORY_BATCH_SIZE,
   INVENTORY_DETAILS_BATCH_SIZE,
 } from '../../constants/trade.constants';
-import { BotInventorySchema, ItemDetailsSchema, type ItemsMapSchema } from '../../schemas';
+import { BotInventorySchema, ItemDetailsSchema, ItemsMapSchema } from '../../schemas';
 import { PrismaService } from '../prisma/prisma.service';
 import { PubSubService } from '../pubsub/pubsub.service';
 import { ThumbnailService } from '../social/thumbnail.service';
@@ -372,6 +372,8 @@ export class InventoryService {
    */
   async updateUserInventory(robloxUsername: string, items: z.infer<typeof ItemsMapSchema>) {
     try {
+      const validatedItems = ItemsMapSchema.parse(items);
+
       // Find the user by robloxUsername (case-insensitive)
       const user = await this.prisma.user.findFirst({
         where: {
@@ -406,7 +408,7 @@ export class InventoryService {
         async (tx) => {
           const weaponsAndMiscItems: string[] = [];
           const pets: string[] = [];
-          for (const item of items) {
+          for (const item of validatedItems) {
             if (item.type === 'Pet') {
               pets.push(item.inGameName);
             } else {
@@ -442,7 +444,7 @@ export class InventoryService {
         userId: string;
         quantity: number;
       }> = [];
-      for (const item of items || []) {
+      for (const item of validatedItems) {
         // Skip if item doesn't exist
         const existsInPets = existingPets.some((pet) => pet.inGameName === item.inGameName);
         const existsInWeaponsAndMiscItems = existingWeaponsAndMiscItems.some(
