@@ -23,7 +23,7 @@ export class PlayerLeftHandler extends BaseEventHandler<PlayerLeftMessage> {
 
     this.log("info", "Player left", { botId, playerId: String(playerId) });
 
-    this.robloxBlockQueueService.clearDelayedBlock(playerId);
+    this.robloxBlockQueueService.clearDelayedBlock(playerId, botId);
 
     const botState = this.ctx.gameSessionManager.getBotState(botId);
     if (!botState?.currentTrade) {
