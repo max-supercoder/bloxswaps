@@ -1,4 +1,4 @@
-import { Injectable, Logger } from "@nestjs/common";
+import { Injectable, Logger, type OnModuleInit } from "@nestjs/common";
 import type { Bot } from "@bloxswaps/database";
 import type { MessageType } from "../../constants/messaging.constants";
 import type { GameData } from "./schemas";
@@ -10,6 +10,7 @@ import {
 } from "./utils/communication";
 import { WebSocketManagerService } from "./websocket-manager.service";
 import { MessagingService } from "../bot/messaging.service";
+import { RobloxBlockQueueService } from "../roblox/roblox-block-queue.service";
 
 // Bot State Management Types
 interface BotState {
@@ -35,7 +36,7 @@ const MAX_TRADE_HISTORY = 20;
  * Manages the state and actions of bots during game sessions
  */
 @Injectable()
-export class GameSessionManagerService {
+export class GameSessionManagerService implements OnModuleInit {
   private readonly logger = new Logger(GameSessionManagerService.name);
   private botStates: Map<string, BotState> = new Map();
   private tradeHistory: Map<string, TradeHistoryEntry[]> = new Map();
@@ -44,7 +45,12 @@ export class GameSessionManagerService {
   constructor(
     private readonly wsManager: WebSocketManagerService,
     private readonly messagingService: MessagingService,
+    private readonly robloxBlockQueueService: RobloxBlockQueueService,
   ) {}
+
+  onModuleInit(): void {
+    this.robloxBlockQueueService.setGameSessionManager(this);
+  }
 
   recordTradeEvent(botId: string, event: string, meta?: Record<string, unknown>): void {
     let history = this.tradeHistory.get(botId);

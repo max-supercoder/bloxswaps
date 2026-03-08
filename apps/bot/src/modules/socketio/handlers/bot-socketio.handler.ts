@@ -23,6 +23,8 @@ interface LobbyPlayerStatus {
   hasTrade: boolean;
   hasRecentInventoryRequest: boolean;
   hasDelayedBlock: boolean;
+  hasPendingBlock: boolean;
+  isBlocked: boolean;
   isIdle: boolean;
 }
 
@@ -133,8 +135,16 @@ export class BotSocketIoHandler {
 
           const hasTrade = Boolean(userTrade);
           const hasRecentInventoryRequest = Boolean(recentRequest.recentRequestId);
-          const hasDelayedBlock = this.robloxBlockQueueService.hasDelayedBlock(player.userId);
-          const isIdle = !isBot && !hasTrade && !hasRecentInventoryRequest && !hasDelayedBlock;
+          const hasDelayedBlock = this.robloxBlockQueueService.hasDelayedBlock(player.userId, botId);
+          const hasPendingBlock = this.robloxBlockQueueService.hasPendingBlock(player.userId, botId);
+          const isBlocked = this.robloxBlockQueueService.isUserBlocked(player.userId, botId);
+          const isIdle =
+            !isBot &&
+            !hasTrade &&
+            !hasRecentInventoryRequest &&
+            !hasDelayedBlock &&
+            !hasPendingBlock &&
+            !isBlocked;
 
           return {
             userId: player.userId,
@@ -144,6 +154,8 @@ export class BotSocketIoHandler {
             hasTrade,
             hasRecentInventoryRequest,
             hasDelayedBlock,
+            hasPendingBlock,
+            isBlocked,
             isIdle,
           };
         }),
@@ -205,7 +217,7 @@ export class BotSocketIoHandler {
           continue;
         }
 
-        this.robloxBlockQueueService.clearDelayedBlock(player.userId);
+        this.robloxBlockQueueService.clearDelayedBlock(player.userId, botId);
         await this.robloxBlockQueueService.blockUserImmediately(player.userId, botId);
         attemptedImmediateBlocks += 1;
       }

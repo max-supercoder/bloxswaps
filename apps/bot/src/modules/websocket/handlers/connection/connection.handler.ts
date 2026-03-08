@@ -15,7 +15,10 @@ import { ConfigService } from "@nestjs/config";
 import type { GameSessionManagerService } from "../../game-session-manager.service";
 
 type LobbyPlayer = Awaited<ReturnType<GameSessionManagerService["getAllLobbyPlayers"]>>[number];
-type PlayerWithTradeStatus = LobbyPlayer & Awaited<ReturnType<BaseEventHandler["getPlayerTradeStatus"]>>;
+type PlayerWithTradeStatus = LobbyPlayer &
+  Awaited<ReturnType<BaseEventHandler["getPlayerTradeStatus"]>> & {
+    isBot: boolean;
+  };
 
 /**
  * Handles bot connection and authentication
@@ -26,7 +29,8 @@ export class ConnectionHandler extends BaseEventHandler<OnConnectMessage> {
   readonly eventName = "on_connect";
 
   private readonly lobbyCheckIntervals = new Map<string, NodeJS.Timeout>();
-  private readonly idleSightings = new Map<number, number>();
+  private readonly lobbyChecksInFlight = new Set<string>();
+  private readonly idleSightings = new Map<string, Map<number, number>>();
   private static readonly IDLE_CYCLES_BEFORE_IMMEDIATE_BLOCK = 3;
 
   constructor(
@@ -39,26 +43,59 @@ export class ConnectionHandler extends BaseEventHandler<OnConnectMessage> {
     super(ctx);
   }
 
+  private getIdleSightings(botId: string): Map<number, number> {
+    const existing = this.idleSightings.get(botId);
+    if (existing) return existing;
+
+    const created = new Map<number, number>();
+    this.idleSightings.set(botId, created);
+    return created;
+  }
+
+  private clearIdleSighting(botId: string, userId: number): void {
+    const sightings = this.idleSightings.get(botId);
+    if (!sightings) return;
+
+    sightings.delete(userId);
+    if (sightings.size === 0) this.idleSightings.delete(botId);
+  }
+
   private async lobbyCheck(botId: Bot["id"]) {
-    const botState = this.ctx.gameSessionManager.getBotState(botId);
-    if (!botState?.isConnected) {
-      const interval = this.lobbyCheckIntervals.get(botId);
-      if (interval) {
-        clearInterval(interval);
-        this.lobbyCheckIntervals.delete(botId);
-      }
-      return;
-    }
+    if (this.lobbyChecksInFlight.has(botId)) return;
+    this.lobbyChecksInFlight.add(botId);
 
     try {
+      const botState = this.ctx.gameSessionManager.getBotState(botId);
+      if (!botState?.isConnected) {
+        const interval = this.lobbyCheckIntervals.get(botId);
+        if (interval) {
+          clearInterval(interval);
+          this.lobbyCheckIntervals.delete(botId);
+        }
+        this.idleSightings.delete(botId);
+        return;
+      }
+
       const players = await this.ctx.gameSessionManager.getAllLobbyPlayers(botId);
 
       const statuses = await Promise.all(
-        players.map(async (p) => ({ ...p, ...(await this.getPlayerTradeStatus(p.username)) })),
+        players.map(async (player) => {
+          const [{ userTrade, recentRequestId }, bot] = await Promise.all([
+            this.getPlayerTradeStatus(player.username),
+            this.ctx.botService.database.getBotById(player.userId.toString()),
+          ]);
+
+          return {
+            ...player,
+            userTrade,
+            recentRequestId,
+            isBot: Boolean(bot),
+          };
+        }),
       );
 
       await Promise.all([
-        this.detectImpersonators(botId, players),
+        this.detectImpersonators(botId, statuses),
         this.syncPendingInventories(botId, statuses),
         this.clearIdlePlayers(botId, statuses),
       ]);
@@ -67,17 +104,18 @@ export class ConnectionHandler extends BaseEventHandler<OnConnectMessage> {
       if (!currentState?.currentTrade) await this.sendTradeRequests(botId, statuses);
     } catch (e) {
       this.logger.error("Lobby check error", e);
+    } finally {
+      this.lobbyChecksInFlight.delete(botId);
     }
   }
 
-  private async detectImpersonators(botId: Bot["id"], players: Awaited<ReturnType<typeof this.ctx.gameSessionManager.getAllLobbyPlayers>>) {
+  private async detectImpersonators(botId: Bot["id"], players: PlayerWithTradeStatus[]) {
     for (const player of players) {
-      const isBot = await this.ctx.botService.database.getBotById(player.userId.toString());
       const usernameCheck = checkImpersonation(player.username);
       const displayNameCheck = checkImpersonation(player.displayName);
       const isLikelyImpersonator = usernameCheck.isImpersonator || displayNameCheck.isImpersonator;
 
-      if (!isBot && isLikelyImpersonator) {
+      if (!player.isBot && isLikelyImpersonator) {
         const match = usernameCheck.isImpersonator ? usernameCheck : displayNameCheck;
         const method = match.isCloseToBotName
           ? match.hasCore && match.hasSwap
@@ -107,22 +145,29 @@ export class ConnectionHandler extends BaseEventHandler<OnConnectMessage> {
   }
 
   private async clearIdlePlayers(botId: Bot["id"], statuses: PlayerWithTradeStatus[]) {
+    const idleSightings = this.getIdleSightings(botId);
     const currentPlayerIds = new Set(statuses.map((p) => p.userId));
-    for (const userId of this.idleSightings.keys()) {
-      if (!currentPlayerIds.has(userId)) this.idleSightings.delete(userId);
+    for (const userId of idleSightings.keys()) {
+      if (!currentPlayerIds.has(userId)) this.clearIdleSighting(botId, userId);
     }
 
     for (const player of statuses) {
-      if (player.userTrade || player.recentRequestId || this.robloxBlockQueueService.hasDelayedBlock(player.userId)) {
-        this.idleSightings.delete(player.userId);
+      if (
+        player.isBot ||
+        player.userTrade ||
+        player.recentRequestId ||
+        this.robloxBlockQueueService.hasDelayedBlock(player.userId, botId) ||
+        this.robloxBlockQueueService.isUserBlocked(player.userId, botId)
+      ) {
+        this.clearIdleSighting(botId, player.userId);
         continue;
       }
 
-      const sightings = (this.idleSightings.get(player.userId) ?? 0) + 1;
-      this.idleSightings.set(player.userId, sightings);
+      const sightings = (idleSightings.get(player.userId) ?? 0) + 1;
+      idleSightings.set(player.userId, sightings);
 
       if (sightings >= ConnectionHandler.IDLE_CYCLES_BEFORE_IMMEDIATE_BLOCK) {
-        this.idleSightings.delete(player.userId);
+        this.clearIdleSighting(botId, player.userId);
         await this.robloxBlockQueueService.blockUserImmediately(player.userId, botId);
       } else {
         await this.robloxBlockQueueService.blockUser(player.userId, botId);
@@ -134,7 +179,7 @@ export class ConnectionHandler extends BaseEventHandler<OnConnectMessage> {
     const uniqueUsernames = Array.from(
       new Set(
         statuses
-          .filter((p) => p.userTrade && !this.robloxBlockQueueService.hasDelayedBlock(p.userId))
+          .filter((p) => p.userTrade && !this.robloxBlockQueueService.hasDelayedBlock(p.userId, botId))
           .map((p) => p.username),
       ),
     );
