@@ -2,6 +2,7 @@ import { ItemRarity } from "@bloxswaps/database";
 import { z } from "zod";
 
 const NUMERIC_KEY_PATTERN = /^\d+$/;
+const INTEGER_EPSILON = 1e-9;
 
 const isRecord = (value: unknown): value is Record<string, unknown> =>
   typeof value === "object" && value !== null && !Array.isArray(value);
@@ -27,6 +28,16 @@ export function normalizeLuaArrayLike(value: unknown): unknown {
   return entries
     .sort(([left], [right]) => Number(left) - Number(right))
     .map(([, entry]) => entry);
+}
+
+export function normalizeInventoryQuantity(value: unknown): unknown {
+  if (typeof value !== "number" || !Number.isFinite(value)) return value;
+  if (Number.isInteger(value)) return value;
+
+  const rounded = Math.round(value);
+  if (Math.abs(value - rounded) < INTEGER_EPSILON) return rounded;
+  if (value >= 0) return Math.floor(value);
+  return value;
 }
 
 function normalizeInventoryItems(value: unknown): unknown {
@@ -60,7 +71,7 @@ export const ItemDetailsSchema = z.object({
 });
 
 const ItemSchema = z.object({
-  quantity: z.number().int().min(0),
+  quantity: z.preprocess(normalizeInventoryQuantity, z.number().int().min(0)),
   type: z.string(),
   inGameName: z.string(),
 });

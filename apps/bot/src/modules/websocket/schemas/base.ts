@@ -1,5 +1,9 @@
 import { z } from "zod";
-import { ItemsMapSchema, normalizeLuaArrayLike } from "../../../schemas/shared/common.schema";
+import {
+  ItemsMapSchema,
+  normalizeInventoryQuantity,
+  normalizeLuaArrayLike,
+} from "../../../schemas/shared/common.schema";
 
 // Base message schema that all messages must have
 export const BaseMessageSchema = z.object({
@@ -13,7 +17,7 @@ export const BaseMessageSchema = z.object({
 const InventoryDebugEntrySchema = z.object({
   name: z.string(),
   section: z.string(),
-  quantity: z.number().int().positive(),
+  quantity: z.preprocess(normalizeInventoryQuantity, z.number().int().positive()),
 });
 
 const InventoryDebugSchema = z.object({
