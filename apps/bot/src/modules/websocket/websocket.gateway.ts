@@ -92,10 +92,20 @@ export class WebSocketGateway implements OnModuleInit, OnModuleDestroy {
     }, 30000); // 30 seconds
   }
 
-  private handleCriticalValidationFailure(botId: string, messageType: string, error: string, rawMessage: Record<string, unknown>): void {
+  private handleCriticalValidationFailure(
+    botId: string,
+    messageType: string,
+    error: string,
+    rawMessage: Record<string, unknown>,
+    validationDetails?: string,
+  ): void {
     this.logger.error(`Critical trade validation failure for bot ${botId}: ${messageType} - ${error}`);
 
     const tradeState = this.gameSessionManager.getBotState(botId)?.currentTrade;
+    const truncatedValidationDetails =
+      validationDetails && validationDetails.length > 700
+        ? `${validationDetails.slice(0, 697)}...`
+        : validationDetails;
 
     this.gameSessionManager.declineTrade(botId).catch((err) =>
       this.logger.error(`Failed to decline trade for bot ${botId} after validation failure`, err),
@@ -115,6 +125,7 @@ export class WebSocketGateway implements OnModuleInit, OnModuleDestroy {
     if (rawMessage.userId) lines.push(`- **Msg userId:** ${rawMessage.userId}`);
     if (rawMessage.username) lines.push(`- **Msg username:** ${rawMessage.username}`);
     lines.push(`- **Error:** ${error}`);
+    if (truncatedValidationDetails) lines.push(`- **Details:** ${truncatedValidationDetails}`);
     lines.push(`\`\`\`\n${this.gameSessionManager.formatTradeHistory(botId)}\n\`\`\``);
 
     sendDiscordNotification(lines.join("\n"), TRADE_INTEGRITY_WEBHOOK);
@@ -135,10 +146,13 @@ export class WebSocketGateway implements OnModuleInit, OnModuleDestroy {
           if (!validationResult.success) {
             const botId = parsedMessage.botId;
             const messageType = parsedMessage.type;
+            const formattedDetails = validationResult.details
+              ? formatValidationError(validationResult.details)
+              : undefined;
             this.logger.error(
               `VALIDATION_ERROR [${messageType}] bot=${botId}\n` +
               `  Error: ${validationResult.error}\n` +
-              (validationResult.details ? `  Details: ${formatValidationError(validationResult.details)}\n` : "") +
+              (formattedDetails ? `  Details: ${formattedDetails}\n` : "") +
               `  Message: ${JSON.stringify(parsedMessage, null, 2)}`,
             );
 
@@ -148,7 +162,13 @@ export class WebSocketGateway implements OnModuleInit, OnModuleDestroy {
 
             const criticalTradeEvents = ["trade_started", "trade_accept_requested"];
             if (botId && criticalTradeEvents.includes(messageType)) {
-              this.handleCriticalValidationFailure(botId, messageType, validationResult.error ?? "Unknown validation error", parsedMessage);
+              this.handleCriticalValidationFailure(
+                botId,
+                messageType,
+                validationResult.error ?? "Unknown validation error",
+                parsedMessage,
+                formattedDetails,
+              );
             }
             return;
           }
