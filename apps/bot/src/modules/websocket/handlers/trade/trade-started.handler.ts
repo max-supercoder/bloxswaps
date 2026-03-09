@@ -1,5 +1,5 @@
 import { Injectable } from "@nestjs/common";
-import { type Bot, BotTradeStatus, type Prisma, TradeRole } from "@bloxswaps/database";
+import { type Bot, BotTradeStatus, type Prisma, TradeCancelReason, TradeRole } from "@bloxswaps/database";
 import { MESSAGE_TYPES } from "../../../../constants/messaging.constants";
 import {
   FRAUD_ALERTS_WEBHOOK,
@@ -184,7 +184,7 @@ export class TradeStartedHandler extends BaseEventHandler<TradeStartedMessage> {
         `reason: ${reason}`,
       FRAUD_ALERTS_WEBHOOK,
     );
-    await this.rejectTrade(botId, userTrade.id, reason ?? "Fraud detected");
+    await this.rejectTrade(botId, userTrade.id, TradeCancelReason.FRAUD_DETECTED);
     throw new Error(`Fraud detected for bot ${botId}: ${reason}`);
   }
 
@@ -721,7 +721,7 @@ export class TradeStartedHandler extends BaseEventHandler<TradeStartedMessage> {
         userTrade.user.robloxUsername,
         missingItemsText,
       ),
-      this.rejectTrade(botId, userTrade.id, "User missing required items"),
+      this.rejectTrade(botId, userTrade.id, TradeCancelReason.USER_MISSING_ITEMS),
       this.fetchAndUpdateUserInventory(botId, userTrade.user.robloxUsername),
     ]);
   }
@@ -764,7 +764,7 @@ export class TradeStartedHandler extends BaseEventHandler<TradeStartedMessage> {
         userTrade.user.robloxUsername,
         `Sorry, I'm missing the following items: ${missingItemsText}`,
       ),
-      this.rejectTrade(bot.id, userTrade.id, "Bot missing required items"),
+      this.rejectTrade(bot.id, userTrade.id, TradeCancelReason.BOT_MISSING_ITEMS),
     ]);
 
     if (botInventorySnapshot?.length) {
@@ -827,7 +827,7 @@ export class TradeStartedHandler extends BaseEventHandler<TradeStartedMessage> {
         userTrade.user.robloxUsername,
         "Sorry, I couldn't verify my inventory right now. Please retry in a moment.",
       ),
-      this.rejectTrade(bot.id, userTrade.id, "Bot inventory unavailable"),
+      this.rejectTrade(bot.id, userTrade.id, TradeCancelReason.BOT_INVENTORY_UNAVAILABLE),
     ]);
   }
 }

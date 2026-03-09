@@ -3,6 +3,7 @@ import {
   BotTradeStatus,
   type Prisma,
   SiteBalanceTransactionReason,
+  TradeCancelReason,
   TradeRole,
   TradeStatus,
 } from "@bloxswaps/database";
@@ -13,7 +14,6 @@ import { InventoryService } from "../inventory/inventory.service";
 import {
   AFFILIATE_COMMISSION_RATE,
   PROGRESS_GOALS,
-  TRADE_CANCELLED_FALLBACK_REASON,
 } from "../../constants/trade.constants";
 import type {
   BotTradeWithAllRelations,
@@ -91,14 +91,14 @@ export class TradeService {
   }
 
   private resolveTradeStatusReason(
-    currentReason: string | null | undefined,
+    currentReason: TradeCancelReason | null | undefined,
     nextStatus: TradeStatus,
-    nextReason?: string,
-  ): string | undefined {
+    nextReason?: TradeCancelReason,
+  ): TradeCancelReason | undefined {
     if (nextStatus !== TradeStatus.CANCELLED && nextStatus !== TradeStatus.PARTIALLY_COMPLETED)
       return nextReason;
     if (!nextReason) return currentReason ?? undefined;
-    if (nextReason === TRADE_CANCELLED_FALLBACK_REASON) return currentReason ?? nextReason;
+    if (nextReason === TradeCancelReason.DECLINED_IN_GAME) return currentReason ?? nextReason;
     return nextReason;
   }
 
@@ -198,7 +198,7 @@ export class TradeService {
   /**
    * Cancel the parent trade and mark all children botTrades as CANCELLED
    */
-  async cancelEntireTrade(tradeId: string, reason?: string) {
+  async cancelEntireTrade(tradeId: string, reason?: TradeCancelReason) {
     const itemsToPublish = await this.prisma.$transaction(async (tx) => {
       const cancelledBotTrades = await tx.botTrade.updateManyAndReturn({
         where: { tradeId, status: BotTradeStatus.IN_PROGRESS },

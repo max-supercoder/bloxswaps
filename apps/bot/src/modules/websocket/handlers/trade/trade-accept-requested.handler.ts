@@ -1,4 +1,4 @@
-import { TradeRole, type Bot } from "@bloxswaps/database";
+import { TradeCancelReason, TradeRole, type Bot } from "@bloxswaps/database";
 import { Injectable } from "@nestjs/common";
 import { MESSAGE_TYPES } from "../../../../constants/messaging.constants";
 import { FRAUD_ALERTS_WEBHOOK } from "../../../../constants/webhook.constants";
@@ -99,7 +99,7 @@ export class TradeAcceptRequestedHandler extends BaseEventHandler<TradeAcceptReq
 
     const parentTrade = await this.ctx.tradeService.getTradeById(botTrade.trade.id, true);
     if (!parentTrade) {
-      await this.rejectTrade(botId, botTrade.trade.id, "Parent trade no longer active in database");
+      await this.rejectTrade(botId, botTrade.trade.id, TradeCancelReason.PARENT_TRADE_INACTIVE);
       throw new Error(`Parent trade ${botTrade.trade.id} no longer active for bot ${botId}`);
     }
 
@@ -195,7 +195,7 @@ export class TradeAcceptRequestedHandler extends BaseEventHandler<TradeAcceptReq
         `reason: ${reason}`,
       FRAUD_ALERTS_WEBHOOK,
     );
-    await this.rejectTrade(bot.id, botTrade.trade.id, reason ?? "Fraud detected");
+    await this.rejectTrade(bot.id, botTrade.trade.id, TradeCancelReason.FRAUD_DETECTED);
     throw new Error(`Fraud detected for bot ${bot.id}: ${reason}`);
   }
 
@@ -229,7 +229,7 @@ export class TradeAcceptRequestedHandler extends BaseEventHandler<TradeAcceptReq
       tradeState.robloxUsername,
       "Bot items mismatched",
     );
-    await this.rejectTrade(botId, botTrade.trade.id, "Bot items mismatched");
+    await this.rejectTrade(botId, botTrade.trade.id, TradeCancelReason.BOT_ITEMS_MISMATCHED);
     throw new Error(`Bot items mismatched for trade ${tradeState.tradeId} on bot ${botId}`);
   }
 

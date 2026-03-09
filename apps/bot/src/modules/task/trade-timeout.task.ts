@@ -1,5 +1,5 @@
 import { Logger } from "@nestjs/common";
-import { BotTradeStatus, TradeStatus } from "@bloxswaps/database";
+import { BotTradeStatus, TradeCancelReason, TradeStatus } from "@bloxswaps/database";
 import { TRADE_TIMEOUT } from "../../constants/bot.constants";
 import {
   type TaskResult,
@@ -175,6 +175,7 @@ export class TradeTimeoutTask extends BaseTask<TradeTimeoutContext, boolean> {
           await this.tradeService.updateTradeStatus({
             id: current.trade.id,
             status: outcome.parentStatus,
+            reason: TradeCancelReason.BOT_TIMEOUT,
           });
           return { cancelled: true, reason: "Trade timed out" };
         }
