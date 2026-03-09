@@ -1,5 +1,5 @@
-import { Injectable, Logger } from "@nestjs/common";
 import type { Bot, BotCookie } from "@bloxswaps/database";
+import { Injectable, Logger } from "@nestjs/common";
 import { PrismaService } from "../prisma/prisma.service";
 
 /**
@@ -66,7 +66,10 @@ export class BotDatabaseService {
    */
   async updateLinkCode(botId: string, linkCode: string): Promise<void> {
     try {
-      await this.prisma.bot.update({ where: { id: botId }, data: { linkCode } });
+      await this.prisma.bot.update({
+        where: { id: botId },
+        data: { linkCode },
+      });
     } catch (error) {
       this.logger.error(`Error updating link code for bot ${botId}:`, error);
       throw error;
@@ -78,7 +81,10 @@ export class BotDatabaseService {
    */
   async disableBot(botId: string): Promise<void> {
     try {
-      await this.prisma.bot.update({ where: { id: botId }, data: { enabled: false } });
+      await this.prisma.bot.update({
+        where: { id: botId },
+        data: { enabled: false },
+      });
       this.logger.warn(`Bot ${botId} has been disabled`);
     } catch (error) {
       this.logger.error(`Error disabling bot ${botId}:`, error);

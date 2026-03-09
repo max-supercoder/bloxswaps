@@ -1,5 +1,9 @@
 import type { z } from "zod";
-import { type EventType, schemaRegistry, type WebSocketMessage } from "../schemas/index";
+import {
+  type EventType,
+  schemaRegistry,
+  type WebSocketMessage,
+} from "../schemas/index";
 
 interface ValidationResult<T = WebSocketMessage> {
   success: boolean;

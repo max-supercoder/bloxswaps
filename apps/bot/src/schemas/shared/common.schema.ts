@@ -52,11 +52,14 @@ function normalizeInventoryItems(value: unknown): unknown {
 
   if (!isInventoryDictionary) return value;
 
-  return (entries as Array<[string, InventoryEntryLike]>).map(([inGameName, entry]) => ({
-    inGameName: typeof entry.inGameName === "string" ? entry.inGameName : inGameName,
-    quantity: entry.quantity,
-    type: entry.type,
-  }));
+  return (entries as Array<[string, InventoryEntryLike]>).map(
+    ([inGameName, entry]) => ({
+      inGameName:
+        typeof entry.inGameName === "string" ? entry.inGameName : inGameName,
+      quantity: entry.quantity,
+      type: entry.type,
+    }),
+  );
 }
 
 export const ItemDetailsSchema = z.object({
@@ -76,4 +79,7 @@ const ItemSchema = z.object({
   inGameName: z.string(),
 });
 
-export const ItemsMapSchema = z.preprocess(normalizeInventoryItems, z.array(ItemSchema));
+export const ItemsMapSchema = z.preprocess(
+  normalizeInventoryItems,
+  z.array(ItemSchema),
+);

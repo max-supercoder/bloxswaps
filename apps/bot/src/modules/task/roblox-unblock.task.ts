@@ -1,8 +1,12 @@
 import { Logger } from "@nestjs/common";
-import { type TaskContext, type TaskResult, TaskStatus } from "../../common/types/task.types";
-import { BaseTask } from "./base.task";
+import {
+  type TaskContext,
+  type TaskResult,
+  TaskStatus,
+} from "../../common/types/task.types";
 import type { RobloxBlockQueueService } from "../roblox/roblox-block-queue.service";
 import type { CookieManagerService } from "../social/cookie-manager.service";
+import { BaseTask } from "./base.task";
 
 interface RobloxUnblockTaskContext extends TaskContext {
   botId: string;
@@ -18,10 +22,16 @@ interface RobloxUnblockTaskResult {
 /**
  * Task to automatically unblock users after the specified duration
  */
-export class RobloxUnblockTask extends BaseTask<RobloxUnblockTaskContext, RobloxUnblockTaskResult> {
+export class RobloxUnblockTask extends BaseTask<
+  RobloxUnblockTaskContext,
+  RobloxUnblockTaskResult
+> {
   protected override readonly logger = new Logger(RobloxUnblockTask.name);
 
-  private readonly robloxBlockQueueService: Pick<RobloxBlockQueueService, "unblockUser">;
+  private readonly robloxBlockQueueService: Pick<
+    RobloxBlockQueueService,
+    "unblockUser"
+  >;
   private readonly cookieManager: Pick<CookieManagerService, "getValidCookie">;
 
   constructor(
@@ -48,8 +58,12 @@ export class RobloxUnblockTask extends BaseTask<RobloxUnblockTaskContext, Roblox
       const cookie = await this.cookieManager.getValidCookie(botId);
 
       if (!cookie) {
-        this.logger.error(`[RobloxUnblockTask] No valid cookie found for bot ${botId}`);
-        return this.createFailureResult(`No valid cookie found for bot ${botId}`);
+        this.logger.error(
+          `[RobloxUnblockTask] No valid cookie found for bot ${botId}`,
+        );
+        return this.createFailureResult(
+          `No valid cookie found for bot ${botId}`,
+        );
       }
 
       await this.robloxBlockQueueService.unblockUser(userId, botId);
@@ -64,8 +78,12 @@ export class RobloxUnblockTask extends BaseTask<RobloxUnblockTaskContext, Roblox
         unblocked: true,
       });
     } catch (error) {
-      const errorMessage = error instanceof Error ? error.message : "Unknown error occurred";
-      this.logger.error(`[RobloxUnblockTask] Error unblocking user ${this.context.userId}:`, error);
+      const errorMessage =
+        error instanceof Error ? error.message : "Unknown error occurred";
+      this.logger.error(
+        `[RobloxUnblockTask] Error unblocking user ${this.context.userId}:`,
+        error,
+      );
       return this.createFailureResult(errorMessage);
     }
   }

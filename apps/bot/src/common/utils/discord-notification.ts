@@ -30,6 +30,9 @@ export async function sendDiscordNotification(
       ],
     });
   } catch (error) {
-    console.error("[discord-notification] Failed to send webhook:", error instanceof Error ? error.message : error);
+    console.error(
+      "[discord-notification] Failed to send webhook:",
+      error instanceof Error ? error.message : error,
+    );
   }
 }

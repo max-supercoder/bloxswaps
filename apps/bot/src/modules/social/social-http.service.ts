@@ -1,6 +1,10 @@
 import { Injectable, Logger } from "@nestjs/common";
 import axios, { type AxiosRequestConfig, type AxiosResponse } from "axios";
-import { DEFAULTS, ROBLOX_ENDPOINTS, SOCIALS_CONFIG } from "./constants/social.constants";
+import {
+  DEFAULTS,
+  ROBLOX_ENDPOINTS,
+  SOCIALS_CONFIG,
+} from "./constants/social.constants";
 import { RetryService } from "./retry.service";
 
 /**
@@ -144,8 +148,15 @@ export class SocialHttpService {
 
     try {
       // Process in batches to avoid URL length limits
-      for (let i = 0; i < assetIds.length; i += SOCIALS_CONFIG.concurrency.thumbnailBatchSize) {
-        const batch = assetIds.slice(i, i + SOCIALS_CONFIG.concurrency.thumbnailBatchSize);
+      for (
+        let i = 0;
+        i < assetIds.length;
+        i += SOCIALS_CONFIG.concurrency.thumbnailBatchSize
+      ) {
+        const batch = assetIds.slice(
+          i,
+          i + SOCIALS_CONFIG.concurrency.thumbnailBatchSize,
+        );
 
         try {
           const response = await this.makeRequest<ThumbnailResponse>({
@@ -176,7 +187,10 @@ export class SocialHttpService {
    * @param cookie Authentication cookie
    * @returns Private server data
    */
-  async fetchPrivateServers(placeId: string, cookie: string): Promise<PrivateServerResponse> {
+  async fetchPrivateServers(
+    placeId: string,
+    cookie: string,
+  ): Promise<PrivateServerResponse> {
     return await this.makeAuthenticatedRequest<PrivateServerResponse>(
       `${ROBLOX_ENDPOINTS.privateServers}/${placeId}/private-servers?cursor=&sortOrder=Desc&excludeFullGames=false`,
       cookie,
@@ -190,21 +204,30 @@ export class SocialHttpService {
    * @param cookie Authentication cookie
    * @returns True if bot is found in any server
    */
-  async isBotInLobby(placeId: string, botId: string, cookie: string): Promise<boolean> {
+  async isBotInLobby(
+    placeId: string,
+    botId: string,
+    cookie: string,
+  ): Promise<boolean> {
     try {
       const response = await this.fetchPrivateServers(placeId, cookie);
       const botNumericId = Number(botId);
 
       for (const server of response.data) {
         if (server.players && Array.isArray(server.players)) {
-          const isBotInServer = server.players.some((player) => player.id === botNumericId);
+          const isBotInServer = server.players.some(
+            (player) => player.id === botNumericId,
+          );
           if (isBotInServer) return true;
         }
       }
 
       return false;
     } catch (error) {
-      this.logger.error(`Error checking bot presence in lobby for ${botId}:`, error);
+      this.logger.error(
+        `Error checking bot presence in lobby for ${botId}:`,
+        error,
+      );
       throw error;
     }
   }

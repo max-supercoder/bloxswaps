@@ -1,11 +1,11 @@
 import { Injectable } from "@nestjs/common";
 import { BLOCK_WARN_MESSAGE } from "../../../../constants/bot.constants";
 import { IMPERSONATION_ALERTS_WEBHOOK } from "../../../../constants/webhook.constants";
+import { RobloxBlockQueueService } from "../../../roblox/roblox-block-queue.service";
 import type { PlayerJoinedMessage } from "../../schemas";
 import { checkImpersonation } from "../../utils/impersonation-detection";
 import { BaseEventHandler } from "../base.handler";
 import { HandlerContext } from "../handler-context.service";
-import { RobloxBlockQueueService } from "../../../roblox/roblox-block-queue.service";
 
 /**
  * Handles player join events in the game
@@ -32,18 +32,24 @@ export class PlayerJoinedHandler extends BaseEventHandler<PlayerJoinedMessage> {
     });
 
     const user = await this.ctx.userService.getUser(username);
-    const { userTrade, recentRequestId } = await this.getPlayerTradeStatus(username);
+    const { userTrade, recentRequestId } =
+      await this.getPlayerTradeStatus(username);
 
     const usernameCheck = checkImpersonation(username);
     const displayNameCheck = checkImpersonation(displayName);
-    const isLikelyImpersonator = usernameCheck.isImpersonator || displayNameCheck.isImpersonator;
+    const isLikelyImpersonator =
+      usernameCheck.isImpersonator || displayNameCheck.isImpersonator;
 
-    const isBot = await this.ctx.botService.database.getBotById(playerId.toString());
+    const isBot = await this.ctx.botService.database.getBotById(
+      playerId.toString(),
+    );
     const isBanned = await this.ctx.userService.isBanned(playerId.toString());
     const hasNoTradeOrInventoryRequest = !userTrade && !recentRequestId;
 
     if (!isBot && isLikelyImpersonator) {
-      const match = usernameCheck.isImpersonator ? usernameCheck : displayNameCheck;
+      const match = usernameCheck.isImpersonator
+        ? usernameCheck
+        : displayNameCheck;
       const isHighConfidence = match.isCloseToBotName;
       const method = match.isCloseToBotName
         ? match.hasCore && match.hasSwap
@@ -62,11 +68,17 @@ export class PlayerJoinedHandler extends BaseEventHandler<PlayerJoinedMessage> {
           `**Source:** player_joined`,
         IMPERSONATION_ALERTS_WEBHOOK,
       );
-      if (isHighConfidence) return this.robloxBlockQueueService.blockUserOnAllBots(playerId, true);
-      if (!user) return this.robloxBlockQueueService.blockUserImmediately(playerId, botId);
+      if (isHighConfidence)
+        return this.robloxBlockQueueService.blockUserOnAllBots(playerId, true);
+      if (!user)
+        return this.robloxBlockQueueService.blockUserImmediately(
+          playerId,
+          botId,
+        );
     }
 
-    const isBlockable = (hasNoTradeOrInventoryRequest || isBanned || !user) && !isBot;
+    const isBlockable =
+      (hasNoTradeOrInventoryRequest || isBanned || !user) && !isBot;
 
     if (isBlockable) {
       this.log("info", "Checking if user should be blocked", {
@@ -76,12 +88,15 @@ export class PlayerJoinedHandler extends BaseEventHandler<PlayerJoinedMessage> {
         isLikelyImpersonator: String(isLikelyImpersonator),
       });
 
-      if (isBanned) return this.robloxBlockQueueService.blockUserOnAllBots(playerId);
+      if (isBanned)
+        return this.robloxBlockQueueService.blockUserOnAllBots(playerId);
       return this.robloxBlockQueueService.blockUser(playerId, botId);
     }
 
     if (recentRequestId) {
-      this.log("info", "Requesting inventory for user", { robloxUsername: username });
+      this.log("info", "Requesting inventory for user", {
+        robloxUsername: username,
+      });
 
       await this.fetchAndUpdateUserInventory(botId, username);
       if (!userTrade) {
@@ -99,17 +114,27 @@ export class PlayerJoinedHandler extends BaseEventHandler<PlayerJoinedMessage> {
                     `Your inventory has been fetched. ${BLOCK_WARN_MESSAGE}`,
                   )
                   .catch((err: unknown) =>
-                    this.logger.error("Failed to send inventory fetched message", err),
+                    this.logger.error(
+                      "Failed to send inventory fetched message",
+                      err,
+                    ),
                   );
             })
-            .catch((err: unknown) => this.logger.error("Failed to get lobby players", err));
+            .catch((err: unknown) =>
+              this.logger.error("Failed to get lobby players", err),
+            );
         }, 10000);
       }
     }
   }
 
   async validate(message: PlayerJoinedMessage): Promise<boolean> {
-    if (!message.botId || !message.playerId || !message.displayName || !message.username) {
+    if (
+      !message.botId ||
+      !message.playerId ||
+      !message.displayName ||
+      !message.username
+    ) {
       this.log("info", "Missing required fields in player joined message", {
         hasBotId: String(!!message.botId),
         hasPlayerId: String(!!message.playerId),

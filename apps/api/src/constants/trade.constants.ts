@@ -2,7 +2,7 @@
 export const TRADE_VALIDITY_TIMEOUT = 15 * 60;
 
 // Poll DB to cleanup expired trades every 10 seconds
-export const CLEANUP_INTERVAL_CRON_EXPRESSION = '*/10 * * * * *';
+export const CLEANUP_INTERVAL_CRON_EXPRESSION = "*/10 * * * * *";
 
 // The receive items value threshold at which we require a user to import their inventory before trading
 export const INVENTORY_VERIFY_THRESHOLD = 1000;
@@ -19,3 +19,5 @@ export const TRADE_CANCELLATION_STEP_SECONDS = 30;
 // Maximum cancellation cooldown
 export const TRADE_CANCELLATION_MAX_SECONDS = 10 * 60;
 
+// Canonical reason stored when a user manually cancels a trade
+export const TRADE_USER_CANCEL_REASON = "Trade cancelled by user";

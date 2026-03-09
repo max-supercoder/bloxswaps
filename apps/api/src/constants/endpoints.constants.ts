@@ -1,27 +1,27 @@
-import { ItemRarity } from '@bloxswaps/database';
+import { ItemRarity } from "@bloxswaps/database";
 
-export const ROBLOX_USER_API_ROOT_ENDPOINT = 'https://users.roproxy.com/v1/';
-export const BLOXSWAPS_PROXY_URL = 'https://proxy.bloxswaps.com/';
+export const ROBLOX_USER_API_ROOT_ENDPOINT = "https://users.roproxy.com/v1/";
+export const BLOXSWAPS_PROXY_URL = "https://proxy.bloxswaps.com/";
 
-export const PROXIED_USERNAME_LOOKUP_ENDPOINT = BLOXSWAPS_PROXY_URL + 'v1/usernames/users/';
-export const PROXIED_USER_ID_LOOKUP_ENDPOINT = BLOXSWAPS_PROXY_URL + 'v1/users/';
+export const PROXIED_USERNAME_LOOKUP_ENDPOINT = `${BLOXSWAPS_PROXY_URL}v1/usernames/users/`;
+export const PROXIED_USER_ID_LOOKUP_ENDPOINT = `${BLOXSWAPS_PROXY_URL}v1/users/`;
 
 // POST this endpoint with an array of usernames in the body {usernames: [...]} to get details
-export const ROBLOX_USERNAME_LOOKUP_ENDPOINT = ROBLOX_USER_API_ROOT_ENDPOINT + 'usernames/users/';
+export const ROBLOX_USERNAME_LOOKUP_ENDPOINT = `${ROBLOX_USER_API_ROOT_ENDPOINT}usernames/users/`;
 
 // GET this endpoint with an :id URL parameter to get user details
-export const ROBLOX_USER_ID_LOOKUP_ENDPOINT = ROBLOX_USER_API_ROOT_ENDPOINT + 'users/';
+export const ROBLOX_USER_ID_LOOKUP_ENDPOINT = `${ROBLOX_USER_API_ROOT_ENDPOINT}users/`;
 
-export const SUPREME_VALUES_BASE_URL = 'https://supremevalues.com/mm2/';
-export const UNIQUES_ITEM_ENDPOINT = SUPREME_VALUES_BASE_URL + 'uniques';
-export const ANCIENTS_ITEM_ENDPOINT = SUPREME_VALUES_BASE_URL + 'ancients';
-export const VINTAGES_ITEM_ENDPOINT = SUPREME_VALUES_BASE_URL + 'vintages';
-export const GODLIES_ITEM_ENDPOINT = SUPREME_VALUES_BASE_URL + 'godlies';
-export const LEGENDARIES_ITEM_ENDPOINT = SUPREME_VALUES_BASE_URL + 'legendaries';
-export const RARES_ITEM_ENDPOINT = SUPREME_VALUES_BASE_URL + 'rares';
-export const UNCOMMONS_ITEM_ENDPOINT = SUPREME_VALUES_BASE_URL + 'uncommons';
-export const COMMONS_ITEM_ENDPOINT = SUPREME_VALUES_BASE_URL + 'commons';
-export const CHROMAS_ITEM_ENDPOINT = SUPREME_VALUES_BASE_URL + 'chromas';
+export const SUPREME_VALUES_BASE_URL = "https://supremevalues.com/mm2/";
+export const UNIQUES_ITEM_ENDPOINT = `${SUPREME_VALUES_BASE_URL}uniques`;
+export const ANCIENTS_ITEM_ENDPOINT = `${SUPREME_VALUES_BASE_URL}ancients`;
+export const VINTAGES_ITEM_ENDPOINT = `${SUPREME_VALUES_BASE_URL}vintages`;
+export const GODLIES_ITEM_ENDPOINT = `${SUPREME_VALUES_BASE_URL}godlies`;
+export const LEGENDARIES_ITEM_ENDPOINT = `${SUPREME_VALUES_BASE_URL}legendaries`;
+export const RARES_ITEM_ENDPOINT = `${SUPREME_VALUES_BASE_URL}rares`;
+export const UNCOMMONS_ITEM_ENDPOINT = `${SUPREME_VALUES_BASE_URL}uncommons`;
+export const COMMONS_ITEM_ENDPOINT = `${SUPREME_VALUES_BASE_URL}commons`;
+export const CHROMAS_ITEM_ENDPOINT = `${SUPREME_VALUES_BASE_URL}chromas`;
 
 export const ITEM_ENDPOINT_DETAILS = [
   {
