@@ -1,15 +1,13 @@
 "use client";
 
 import { Button, Card, Divider, Input, Spinner, addToast } from "@heroui/react";
-import { MagnifyingGlassIcon, ClipboardTextIcon, WarningCircleIcon } from "@phosphor-icons/react";
+import { ClipboardTextIcon, MagnifyingGlassIcon, WarningCircleIcon } from "@phosphor-icons/react";
 import { useTradeDetailsQuery } from "@web/src/hooks/admin/useTradeDetailsQuery";
 import { motion } from "framer-motion";
 import { useState } from "react";
 
 import { ADMIN_INPUT_CLASSNAMES } from "../../constants";
 import { TradesTable } from "./UserTrades/TradesTable";
-
-const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 export default function SearchTradeById() {
   const [inputValue, setInputValue] = useState("");
@@ -18,10 +16,10 @@ export default function SearchTradeById() {
   const { data: trade, isFetching, isError, error } = useTradeDetailsQuery(searchId);
 
   const trimmed = inputValue.trim();
-  const isValidUuid = UUID_REGEX.test(trimmed);
+  const isValidId = trimmed.length > 0;
 
   const handleSearch = () => {
-    if (!isValidUuid) return;
+    if (!isValidId) return;
     setSearchId(trimmed);
   };
 
@@ -30,7 +28,7 @@ export default function SearchTradeById() {
       const text = await navigator.clipboard.readText();
       const pasted = text.trim();
       setInputValue(pasted);
-      if (UUID_REGEX.test(pasted)) {
+      if (pasted.length > 0) {
         setSearchId(pasted);
       }
     } catch {
@@ -59,7 +57,7 @@ export default function SearchTradeById() {
         <div className="mb-4">
           <h3 className="text-white text-sm font-bold mb-1">Search Trade by ID</h3>
           <p className="text-xs text-gray-400">
-            Enter a trade ID (UUID) to look up its details directly
+            Enter a trade ID to look up its details directly
           </p>
         </div>
 
@@ -67,7 +65,7 @@ export default function SearchTradeById() {
           <Input
             classNames={ADMIN_INPUT_CLASSNAMES}
             label="Trade ID"
-            placeholder="e.g. 3f2a1b4c-5d6e-7f8a-9b0c-1d2e3f4a5b6c"
+            placeholder="e.g. cmmftd9h20b3rmb01fbkfcxn0"
             value={inputValue}
             onKeyDown={handleKeyDown}
             onValueChange={setInputValue}
@@ -86,7 +84,7 @@ export default function SearchTradeById() {
 
           <Button
             className="bg-linear-to-r from-[#EA384D] to-[#D31027] rounded-md justify-center items-center flex border-roblox border-1 shadow-lg hover:shadow-[#D31027] transition-all h-10 shrink-0"
-            isDisabled={!isValidUuid}
+            isDisabled={!isValidId}
             isLoading={isFetching}
             radius="sm"
             startContent={!isFetching && <MagnifyingGlassIcon size={16} />}
@@ -97,12 +95,6 @@ export default function SearchTradeById() {
           </Button>
         </div>
 
-        {trimmed.length > 0 && !isValidUuid && (
-          <p className="text-xs text-danger mt-2 flex items-center gap-1">
-            <WarningCircleIcon size={14} />
-            Enter a valid UUID format
-          </p>
-        )}
 
         <Divider className="my-5 bg-[#1A1A1D]/50" />
 
