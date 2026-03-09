@@ -8,7 +8,7 @@ export const CLEANUP_INTERVAL_CRON_EXPRESSION = '*/10 * * * * *';
 export const INVENTORY_VERIFY_THRESHOLD = 1000;
 
 // The number of seconds that a user has to wait before creating a new trade
-export const TRADE_CANCELLATION_COOLDOWN = 30;
+export const TRADE_CANCELLATION_COOLDOWN = 60;
 
 // The lookback window for counting frequent user-initiated cancellations
 export const TRADE_CANCELLATION_WINDOW_SECONDS = 30 * 60;
