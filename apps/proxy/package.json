@@ -6,7 +6,9 @@
   "scripts": {
     "build": "tsc",
     "dev": "tsc --watch",
-    "start": "node dist/index.js"
+    "start": "node dist/index.js",
+    "lint": "biome check .",
+    "lint:fix": "biome check --write ."
   },
   "author": "",
   "license": "ISC",
