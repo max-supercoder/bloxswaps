@@ -38,6 +38,11 @@ export const TRADE_TAB_ITEMS: TabItem[] = [
     title: 'User Trades',
     allowedRoles: [Role.ADMIN, Role.MODERATOR],
   },
+  {
+    key: TradeTab.SEARCH,
+    title: 'Search by ID',
+    allowedRoles: [Role.ADMIN, Role.MODERATOR],
+  },
 ];
 
 export const USER_TAB_ITEMS: TabItem[] = [
