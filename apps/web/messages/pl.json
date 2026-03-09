@@ -328,6 +328,75 @@
         "SITE_NAME": "BloxSwaps",
         "OG_IMAGE_ALT_SUFFIX": "Główny obraz"
       },
+      "TRADE_RESULT": {
+        "COMPLETED": {
+          "TITLE": "Handel zakończony",
+          "DESCRIPTION": "Twoje przedmioty zostały pomyślnie wymienione.",
+          "YOU_GAVE": "Dałeś",
+          "YOU_RECEIVED": "Otrzymałeś",
+          "NET_VALUE": "Wartość netto",
+          "DONE": "Gotowe",
+          "NO_ITEMS": "Brak elementów"
+        },
+        "CANCELLED": {
+          "TITLE": "Transakcja anulowana",
+          "PARTIALLY_COMPLETED_TITLE": "Handel częściowo zakończony",
+          "DESCRIPTION": "Twoja transakcja nie mogła zostać zakończona.",
+          "PARTIALLY_COMPLETED_DESCRIPTION": "Niektóre przedmioty zostały wymienione, ale transakcja nie mogła zostać w pełni zakończona. Otrzymałeś monety za zakończone transakcje.",
+          "GOT_IT": "Gotowe",
+          "REASON_LABEL": "Powód"
+        },
+        "CANCEL_REASONS": {
+          "UNKNOWN": {
+            "TITLE": "Coś poszło nie tak",
+            "DESCRIPTION": "Twoja transakcja została nieoczekiwanie anulowana. Spróbuj rozpocząć nową transakcję - jeśli sytuacja będzie się powtarzać, skontaktuj się z nami na Discordzie."
+          },
+          "USER_CANCELLED": {
+            "TITLE": "Transakcja została anulowana",
+            "DESCRIPTION": "Transakcja została anulowana z poziomu witryny."
+          },
+          "DECLINED_IN_GAME": {
+            "TITLE": "Handel odrzucony w grze",
+            "DESCRIPTION": "Transakcja została odrzucona lub nie mogła zostać ukończona w oknie transakcji MM2. Upewnij się, że wysłałeś do bota żądanie transakcji i ukończyłeś je."
+          },
+          "PLAYER_LEFT": {
+            "TITLE": "Opuściłeś grę",
+            "DESCRIPTION": "Opuściłeś serwer bota przed zakończeniem transakcji. Pozostań w grze, dopóki bot nie zakończy z tobą transakcji."
+          },
+          "PARENT_TRADE_INACTIVE": {
+            "TITLE": "Poprzednia transakcja została anulowana",
+            "DESCRIPTION": "Wcześniejsza część transakcji została anulowana, więc pozostałe części również zostały zatrzymane. Rozpocznij nową transakcję, aby spróbować ponownie."
+          },
+          "FRAUD_DETECTED": {
+            "TITLE": "Oznaczone przez zabezpieczenia",
+            "DESCRIPTION": "Nasz system wykrył podejrzaną zmianę salda podczas tej transakcji. Jeśli uważasz, że to błąd, skontaktuj się z nami na Discordzie."
+          },
+          "BOT_ITEMS_MISMATCHED": {
+            "TITLE": "Elementy nie pasowały",
+            "DESCRIPTION": "Bot dodał niewłaściwe przedmioty do okna transakcji. Zostało to automatycznie wychwycone, aby chronić Twoją transakcję. Spróbuj ponownie."
+          },
+          "USER_MISSING_ITEMS": {
+            "TITLE": "Brakuje elementów",
+            "DESCRIPTION": "Niektóre przedmioty z Twojej oferty nie zostały znalezione w Twoim ekwipunku MM2. Twoje zasoby synchronizują się automatycznie."
+          },
+          "BOT_MISSING_ITEMS": {
+            "TITLE": "Botowi brakuje elementów",
+            "DESCRIPTION": "Bot nie mógł znaleźć wymaganych przedmiotów w swoim ekwipunku. Może się to zdarzyć, jeśli inna transakcja została zakończona w tym samym czasie. Spróbuj ponownie."
+          },
+          "BOT_INVENTORY_UNAVAILABLE": {
+            "TITLE": "Bot nie mógł załadować ekwipunku",
+            "DESCRIPTION": "Bot nie był w stanie załadować swojego ekwipunku. Zwykle jest to tymczasowe - spróbuj ponownie za chwilę."
+          },
+          "BOT_TIMEOUT": {
+            "TITLE": "Transakcja zakończona przed czasem",
+            "DESCRIPTION": "Okno handlu było otwarte zbyt długo, ale nie zostało ukończone. Upewnij się, że przedmioty są gotowe i szybko potwierdź transakcję."
+          },
+          "TRADE_EXPIRED": {
+            "TITLE": "Handel wygasł",
+            "DESCRIPTION": "Ta transakcja wygasła przed jej zakończeniem. Rozpocznij nową transakcję, gdy będziesz gotowy."
+          }
+        }
+      },
       "SEO_CONTENT": {
         "TITLE": "Handel przedmiotami MM2",
         "FAQ_ITEMS": {
@@ -957,7 +1026,6 @@
       "STATUS": {
         "COMPLETED": "Zakończone",
         "CANCELLED": "Anulowane",
-        "TIMED_OUT": "Limit czasu",
         "PARTIALLY_COMPLETED": "Częściowe",
         "IN_PROGRESS": "W toku"
       }

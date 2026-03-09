@@ -1,10 +1,6 @@
 import { Injectable } from "@nestjs/common";
-import { BotTradeStatus } from "@bloxswaps/database";
+import { BotTradeStatus, TradeCancelReason } from "@bloxswaps/database";
 import { MESSAGE_TYPES } from "../../../../constants/messaging.constants";
-import {
-  TRADE_CANCELLED_FALLBACK_REASON,
-  TRADE_CANCELLED_REASON_PLAYER_LEFT,
-} from "../../../../constants/trade.constants";
 import { TRADE_INTEGRITY_WEBHOOK } from "../../../../constants/webhook.constants";
 import type { BotTradeWithAllRelations } from "../../../trade/trade.types";
 import type { TradeCancelledMessage } from "../../schemas";
@@ -504,7 +500,7 @@ export class TradeCancelledHandler extends BaseEventHandler<TradeCancelledMessag
     }
 
     await Promise.all([
-      this.ctx.tradeService.cancelEntireTrade(botTrade.trade.id, TRADE_CANCELLED_FALLBACK_REASON),
+      this.ctx.tradeService.cancelEntireTrade(botTrade.trade.id, TradeCancelReason.DECLINED_IN_GAME),
       this.ctx.gameSessionManager.sendUserMessage(
         botId,
         MESSAGE_TYPES.TRADE_CANCELLED,
@@ -854,8 +850,8 @@ export class TradeCancelledHandler extends BaseEventHandler<TradeCancelledMessag
     return "Live inventories showed some movement for the expected trade items, but not a fully matched settlement.";
   }
 
-  private resolveCancellationReason(tradeState?: TradeState | null): string {
-    return tradeState?.cancellationReason ?? TRADE_CANCELLED_FALLBACK_REASON;
+  private resolveCancellationReason(tradeState?: TradeState | null): TradeCancelReason {
+    return tradeState?.cancellationReason ?? TradeCancelReason.DECLINED_IN_GAME;
   }
 
   private shouldNotifyTradeIntegrityAssessment(
@@ -888,7 +884,7 @@ export class TradeCancelledHandler extends BaseEventHandler<TradeCancelledMessag
     tradeState: TradeState,
     settlementAssessment: TradeSettlementAssessment,
   ): boolean {
-    if (tradeState.cancellationReason !== TRADE_CANCELLED_REASON_PLAYER_LEFT) return false;
+    if (tradeState.cancellationReason !== TradeCancelReason.PLAYER_LEFT) return false;
     if (settlementAssessment.outcome !== "verification_failed") return false;
     if (!settlementAssessment.error) return false;
 

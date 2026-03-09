@@ -8,10 +8,10 @@ import { useTradeStore } from "../../stores/trade";
 import { useFetchUserInventory } from "../inventory/useInventory";
 import { useUserBalance } from "../user/useUserBalance";
 
-import { BotTradeStatus, TradeStatus } from "@bloxswaps/database";
+import { BotTradeStatus, TradeCancelReason, TradeStatus } from "@bloxswaps/database";
+import type { TradeResponseDto } from "@bloxswaps/dto";
 import { addToast } from "@heroui/react";
-// Helper type for cleaner toast messages
-type ToastType = "success" | "foreground" | "danger" | "warning";
+import { useTradeResultStore, type TradeResultType } from "../../stores/tradeResult";
 
 export const useTradePolling = () => {
   const pollingIntervalRef = useRef<NodeJS.Timeout | null>(null);
@@ -72,20 +72,19 @@ export const useTradePolling = () => {
 
   // Function to handle final trade states (Completed, Cancelled) - memoized
   const handleTradeEnd = useCallback(
-    async (message: string, details: string, type: ToastType) => {
-      // console.log(`Handling trade end: ${message}`); // Uncomment for debugging
+    async (tradeData: TradeResponseDto, resultType: TradeResultType) => {
       stopPolling();
-      addToast({
-        title: message,
-        description: details,
-        color: type,
-      });
 
-      // Clear selections - potential state updates
+      // Show result modal (skip for user-initiated cancellations)
+      if (!(resultType === TradeStatus.CANCELLED && tradeData.cancelReason === TradeCancelReason.USER_CANCELLED)) {
+        useTradeResultStore.getState().setTradeResult(tradeData, resultType);
+      }
+
+      // Clear selections
       clearSelectedSendItems();
       clearSelectedReceiveItems();
 
-      // Clear active trade state - potential state updates
+      // Clear active trade state
       setActiveTrade(null);
       setCurrentStep(null);
 
@@ -93,12 +92,9 @@ export const useTradePolling = () => {
       try {
         await updateInventories();
 
-        // Only update balance on successful completion
-        if (type === "success") {
+        if (resultType === TradeStatus.COMPLETED) {
           await updateUserBalance();
         }
-
-        // console.log('Inventories and balance updated after trade end.'); // Uncomment for debugging
       } catch (error) {
         console.error("Error during post-trade updates:", error);
         addToast({
@@ -115,7 +111,7 @@ export const useTradePolling = () => {
       setActiveTrade,
       setCurrentStep,
       updateInventories,
-      updateUserBalance, // Ensure this dependency is included
+      updateUserBalance,
     ],
   );
 
@@ -154,20 +150,11 @@ export const useTradePolling = () => {
       // and modal flicker.
       switch (tradeData.status) {
         case TradeStatus.COMPLETED:
-          return await handleTradeEnd(
-            "Trade completed",
-            "Your trade has completed successfully",
-            "success",
-          );
+          return await handleTradeEnd(tradeData, TradeStatus.COMPLETED);
         case TradeStatus.CANCELLED:
-          return await handleTradeEnd(
-            "Trade cancelled",
-            "Your trade has been cancelled",
-            "foreground",
-          );
+          return await handleTradeEnd(tradeData, TradeStatus.CANCELLED);
         case TradeStatus.PARTIALLY_COMPLETED:
-        case TradeStatus.TIMED_OUT:
-          return await handleTradeEnd("Trade timed out", "Your trade has timed out", "foreground");
+          return await handleTradeEnd(tradeData, TradeStatus.PARTIALLY_COMPLETED);
         default:
           break;
       }

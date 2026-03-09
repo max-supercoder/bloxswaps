@@ -1,3 +1,4 @@
+import type { TradeCancelReason } from "@bloxswaps/database";
 import type { z } from "zod";
 import type { ItemsMapSchema } from "../../schemas/shared/common.schema";
 import type { GameData, TradeItem } from "./schemas";
@@ -24,7 +25,7 @@ export interface TradeState {
   userId: string; // this refers to the user id in the database
   robloxUserId: string;
   robloxUsername: string;
-  cancellationReason?: string;
+  cancellationReason?: TradeCancelReason;
   botItemsAdded: boolean;
   userItems: TradeItem[];
   botItems: TradeItem[];

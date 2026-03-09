@@ -1,5 +1,5 @@
 import { Logger } from "@nestjs/common";
-import { type Bot, BotTradeStatus } from "@bloxswaps/database";
+import { type Bot, BotTradeStatus, type TradeCancelReason } from "@bloxswaps/database";
 import { BLOCK_WARN_MESSAGE } from "../../../constants/bot.constants";
 import { MESSAGE_TYPES } from "../../../constants/messaging.constants";
 import type { BotWebSocket } from "../../../common/types/connection.types";
@@ -145,7 +145,7 @@ export abstract class BaseEventHandler<TMessage extends WebSocketMessage = WebSo
   protected async rejectTrade(
     botId: string,
     cancelTradeId?: string,
-    cancelReason?: string,
+    cancelReason?: TradeCancelReason,
   ): Promise<void> {
     const ops: Promise<unknown>[] = [this.ctx.gameSessionManager.declineTrade(botId)];
     if (cancelTradeId && cancelReason)

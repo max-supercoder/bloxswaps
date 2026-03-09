@@ -328,6 +328,75 @@
         "SITE_NAME": "BloxSwaps",
         "OG_IMAGE_ALT_SUFFIX": "Imagem principal"
       },
+      "TRADE_RESULT": {
+        "COMPLETED": {
+          "TITLE": "Negociação concluída",
+          "DESCRIPTION": "Os seus itens foram trocados com sucesso.",
+          "YOU_GAVE": "Você deu",
+          "YOU_RECEIVED": "Recebeu",
+          "NET_VALUE": "Valor Líquido",
+          "DONE": "Feito",
+          "NO_ITEMS": "Nenhum item"
+        },
+        "CANCELLED": {
+          "TITLE": "Negociação cancelada",
+          "PARTIALLY_COMPLETED_TITLE": "Negociação Parcialmente Concluída",
+          "DESCRIPTION": "A sua transação não pôde ser concluída.",
+          "PARTIALLY_COMPLETED_DESCRIPTION": "Alguns itens foram trocados, mas a troca não pôde ser totalmente concluída. Recebeu moedas para as trocas que foram concluídas.",
+          "GOT_IT": "Entendi",
+          "REASON_LABEL": "Motivo"
+        },
+        "CANCEL_REASONS": {
+          "UNKNOWN": {
+            "TITLE": "Algo deu errado",
+            "DESCRIPTION": "Sua negociação foi cancelada inesperadamente. Tente iniciar uma nova negociação - se isto continuar a acontecer, contacte-nos no Discord."
+          },
+          "USER_CANCELLED": {
+            "TITLE": "Cancelou a transação",
+            "DESCRIPTION": "Cancelou esta transação a partir do site."
+          },
+          "DECLINED_IN_GAME": {
+            "TITLE": "Negociação recusada no jogo",
+            "DESCRIPTION": "A negociação foi recusada ou não pôde ser concluída na janela de negociação da MM2. Certifique-se de enviar ao bot uma solicitação de negociação e concluí-la."
+          },
+          "PLAYER_LEFT": {
+            "TITLE": "Deixaste o jogo",
+            "DESCRIPTION": "Deixou o servidor do bot antes de a troca terminar. Permaneça no jogo até que o bot conclua a troca com você."
+          },
+          "PARENT_TRADE_INACTIVE": {
+            "TITLE": "A negociação anterior foi cancelada",
+            "DESCRIPTION": "Uma parte anterior da sua negociação foi cancelada, pelo que as restantes partes também foram interrompidas. Inicie uma nova negociação para tentar novamente."
+          },
+          "FRAUD_DETECTED": {
+            "TITLE": "Marcado por segurança",
+            "DESCRIPTION": "O nosso sistema detectou uma alteração de saldo suspeita durante esta troca. Se você acha que isso é um erro, entre em contato pelo Discord."
+          },
+          "BOT_ITEMS_MISMATCHED": {
+            "TITLE": "Os itens não coincidem",
+            "DESCRIPTION": "O bot adicionou os itens errados à janela de negociação. Isto foi detectado automaticamente para proteger a sua negociação. Tente novamente."
+          },
+          "USER_MISSING_ITEMS": {
+            "TITLE": "Estão a faltar itens",
+            "DESCRIPTION": "Alguns itens da sua oferta não foram encontrados no seu inventário da MM2. O seu inventário é sincronizado automaticamente."
+          },
+          "BOT_MISSING_ITEMS": {
+            "TITLE": "Faltam itens no Bot",
+            "DESCRIPTION": "O bot não conseguiu encontrar os itens necessários no seu inventário. Isso pode acontecer se outra negociação for concluída ao mesmo tempo. Tente novamente."
+          },
+          "BOT_INVENTORY_UNAVAILABLE": {
+            "TITLE": "O bot não conseguia carregar o inventário",
+            "DESCRIPTION": "O bot não foi capaz de carregar o seu inventário. Isso geralmente é temporário - tente novamente em um momento."
+          },
+          "BOT_TIMEOUT": {
+            "TITLE": "A negociação expirou",
+            "DESCRIPTION": "A janela de troca ficou aberta demasiado tempo sem ser concluída. Certifique-se de que os seus itens estão prontos e confirme a troca rapidamente."
+          },
+          "TRADE_EXPIRED": {
+            "TITLE": "Negociação expirada",
+            "DESCRIPTION": "Esta negociação expirou antes de poder ser concluída. Inicie uma nova negociação quando estiver pronto."
+          }
+        }
+      },
       "SEO_CONTENT": {
         "TITLE": "Negociar itens de MM2",
         "FAQ_ITEMS": {
@@ -957,7 +1026,6 @@
       "STATUS": {
         "COMPLETED": "Concluído",
         "CANCELLED": "Cancelado",
-        "TIMED_OUT": "Tempo esgotado",
         "PARTIALLY_COMPLETED": "Parcial",
         "IN_PROGRESS": "Em andamento"
       }

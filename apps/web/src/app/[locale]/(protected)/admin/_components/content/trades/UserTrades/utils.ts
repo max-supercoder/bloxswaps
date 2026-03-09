@@ -13,7 +13,6 @@ export const getTradeStatusColor = (status: string) => {
     case 'IN_PROGRESS':
       return { bg: 'bg-blue-900/30', border: 'border-blue-500/30', text: 'text-blue-400' };
     case 'CANCELLED':
-    case 'TIMED_OUT':
       return { bg: 'bg-red-900/30', border: 'border-red-500/30', text: 'text-red-400' };
     default:
       return { bg: 'bg-gray-900/30', border: 'border-gray-500/30', text: 'text-gray-400' };
@@ -27,7 +26,6 @@ export const getBotTradeStatusColor = (status: string) => {
     case 'IN_PROGRESS':
       return 'primary';
     case 'CANCELLED':
-    case 'TIMED_OUT':
       return 'danger';
     default:
       return 'default';
@@ -43,6 +41,5 @@ export const ALL_STATUSES = [
   'IN_PROGRESS',
   'PARTIALLY_COMPLETED',
   'COMPLETED',
-  'TIMED_OUT',
   'CANCELLED',
 ] as const;

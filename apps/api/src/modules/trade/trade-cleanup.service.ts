@@ -2,7 +2,7 @@ import {
   CLEANUP_INTERVAL_CRON_EXPRESSION,
   TRADE_VALIDITY_TIMEOUT,
 } from '@api/src/constants/trade.constants';
-import { BotTradeStatus, TradeStatus } from '@bloxswaps/database';
+import { BotTradeStatus, TradeCancelReason, TradeStatus } from '@bloxswaps/database';
 import { Injectable } from '@nestjs/common';
 import { Cron } from '@nestjs/schedule';
 import { subSeconds } from 'date-fns';
@@ -45,10 +45,10 @@ export class TradeCleanupService {
    * and return untraded app items to the available pool
    */
   private async expireTrade(trade: ExpiredTrade) {
-    // Updat all the bot trade statuses to timed out
+    // Cancel all in-progress bot trades for this expired trade
     await this.prisma.botTrade.updateMany({
       where: { tradeId: trade.id, status: BotTradeStatus.IN_PROGRESS },
-      data: { status: BotTradeStatus.TIMED_OUT },
+      data: { status: BotTradeStatus.CANCELLED },
     });
 
     // Free up untraded app items - returning them to the available pool
@@ -66,7 +66,8 @@ export class TradeCleanupService {
         status: TradeStatus.IN_PROGRESS,
       },
       data: {
-        status: hasCompletedBotTrades ? TradeStatus.PARTIALLY_COMPLETED : TradeStatus.TIMED_OUT,
+        status: hasCompletedBotTrades ? TradeStatus.PARTIALLY_COMPLETED : TradeStatus.CANCELLED,
+        cancelReason: TradeCancelReason.TRADE_EXPIRED,
       },
     });
   }
