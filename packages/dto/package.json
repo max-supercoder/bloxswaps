@@ -9,9 +9,7 @@
   ],
   "scripts": {
     "prepare": "pnpm dto:build",
-    "dto:build": "pnpm tsc",
-    "lint": "biome check .",
-    "lint:fix": "biome check --write ."
+    "dto:build": "pnpm tsc"
   },
   "keywords": [],
   "athor": "",

@@ -15,9 +15,7 @@
     "db:migrate": "prisma migrate dev",
     "db:deploy": "prisma migrate deploy",
     "db:studio": "prisma studio",
-    "db:build-scripts": "tsc ./scripts/*.ts --skipLibCheck --esModuleInterop",
-    "lint": "biome check .",
-    "lint:fix": "biome check --write ."
+    "db:build-scripts": "tsc ./scripts/*.ts --skipLibCheck --esModuleInterop"
   },
   "devDependencies": {
     "@types/node": "^22.13.0",

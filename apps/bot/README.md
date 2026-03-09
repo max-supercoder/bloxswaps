@@ -125,24 +125,19 @@ Click on any of the linked values above to navigate to the section explaining ho
 
 ### 7. Starting the Bot
 
-1. Install dependencies (from repo root):
+1. Install dependencies:
    ```
-   pnpm install
+   npm install
    ```
 
 2. Build the project:
    ```
-   pnpm build:bot
+   npm run build
    ```
 
-3. Start the bot in dev mode:
+3. Start the bot:
    ```
-   pnpm dev:bot
-   ```
-
-   Or for production:
-   ```
-   pnpm start:bot
+   npm start
    ```
 
 ## Troubleshooting

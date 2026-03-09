@@ -1,24 +1,19 @@
+import { Injectable, Logger, type OnModuleInit, type OnModuleDestroy } from "@nestjs/common";
 import type { Bot } from "@bloxswaps/database";
-import {
-  Injectable,
-  Logger,
-  type OnModuleDestroy,
-  type OnModuleInit,
-} from "@nestjs/common";
 import noblox from "noblox.js";
 import { BotService } from "../bot/bot.service";
-import { TradeService } from "../trade/trade.service";
 import { UserService } from "../user/user.service";
-import { ConcurrencyManagerService } from "./concurrency-manager.service";
 import { SOCIALS_CONFIG } from "./constants/social.constants";
+import { CacheInstance } from "./social-cache.service";
+import { ConcurrencyManagerService } from "./concurrency-manager.service";
 import { CookieManagerService } from "./cookie-manager.service";
 import { FriendRequestService } from "./friend-request.service";
-import { CacheInstance } from "./social-cache.service";
 import { SocialDatabaseService } from "./social-database.service";
 import { SocialErrorService } from "./social-error.service";
 import { SocialHttpService } from "./social-http.service";
 import { SocialNotificationService } from "./social-notification.service";
 import { ThumbnailService } from "./thumbnail.service";
+import { TradeService } from "../trade/trade.service";
 
 /**
  * Socials Module - Main Orchestrator
@@ -31,21 +26,14 @@ export class SocialService implements OnModuleInit, OnModuleDestroy {
 
   // Track active blocklist clearing intervals per bot to prevent duplicates
   private readonly activeBlocklistIntervals = new Set<string>();
-  private readonly blocklistIntervalRefs = new Map<
-    string,
-    ReturnType<typeof setInterval>
-  >();
+  private readonly blocklistIntervalRefs = new Map<string, ReturnType<typeof setInterval>>();
 
   // Cache for lobby owners
-  private readonly lobbyOwnersCache = new CacheInstance<Bot[]>(
-    SOCIALS_CONFIG.cache.lobbyOwners,
-  );
+  private readonly lobbyOwnersCache = new CacheInstance<Bot[]>(SOCIALS_CONFIG.cache.lobbyOwners);
 
   // Interval references for cleanup
-  private friendCleanupIntervalRef: ReturnType<typeof setInterval> | null =
-    null;
-  private lobbyStatusPollingIntervalRef: ReturnType<typeof setInterval> | null =
-    null;
+  private friendCleanupIntervalRef: ReturnType<typeof setInterval> | null = null;
+  private lobbyStatusPollingIntervalRef: ReturnType<typeof setInterval> | null = null;
 
   constructor(
     private readonly cookieManager: CookieManagerService,
@@ -58,7 +46,7 @@ export class SocialService implements OnModuleInit, OnModuleDestroy {
     private readonly thumbnailService: ThumbnailService,
     private readonly botService: BotService,
     private readonly userService: UserService,
-    readonly _tradeService: TradeService,
+    private readonly tradeService: TradeService,
   ) {}
 
   async onModuleInit(): Promise<void> {
@@ -72,9 +60,7 @@ export class SocialService implements OnModuleInit, OnModuleDestroy {
 
       this.friendRequestService
         .setupAllListeners(ownerIds)
-        .catch((err) =>
-          this.logger.error("Error setting up friend request listeners:", err),
-        );
+        .catch((err) => this.logger.error("Error setting up friend request listeners:", err));
       this.friendRequestService.startRefreshInterval(() =>
         this.getLobbyOwners().then((owners) => owners.map((o) => o.id)),
       );
@@ -92,10 +78,7 @@ export class SocialService implements OnModuleInit, OnModuleDestroy {
 
         // Fire-and-forget: don't block module init waiting for blocklist clears
         this.clearBlocklist(ownerId).catch(async (error) => {
-          this.logger.error(
-            `Error clearing blocklist for bot ${ownerId}:`,
-            error,
-          );
+          this.logger.error(`Error clearing blocklist for bot ${ownerId}:`, error);
           await this.socialErrorService.logError(
             error,
             { operation: "Initial Blocklist Clearing", botId: ownerId },
@@ -107,10 +90,7 @@ export class SocialService implements OnModuleInit, OnModuleDestroy {
           try {
             await this.clearBlocklist(ownerId);
           } catch (error) {
-            this.logger.error(
-              `Error in periodic blocklist clearing for bot ${ownerId}:`,
-              error,
-            );
+            this.logger.error(`Error in periodic blocklist clearing for bot ${ownerId}:`, error);
             await this.socialErrorService.logError(
               error,
               { operation: "Periodic Blocklist Clearing", botId: ownerId },
@@ -124,14 +104,8 @@ export class SocialService implements OnModuleInit, OnModuleDestroy {
     } catch (error) {
       this.logger.error("Error in socials initialization:", error);
       this.socialErrorService
-        .logError(
-          error,
-          { operation: "Socials Module Initialization" },
-          "critical",
-        )
-        .catch((err) =>
-          this.logger.error("Error logging initialization failure:", err),
-        );
+        .logError(error, { operation: "Socials Module Initialization" }, "critical")
+        .catch((err) => this.logger.error("Error logging initialization failure:", err));
     }
   }
 
@@ -202,37 +176,34 @@ export class SocialService implements OnModuleInit, OnModuleDestroy {
    * Clean friends for a single bot
    */
   private async cleanFriendsForBot(botId: string): Promise<void> {
-    const success = await this.cookieManager.executeWithCookieRetry(
-      botId,
-      async (cookie) => {
-        const friends = await noblox.getFriends(
-          Number(botId),
-          "friends.roblox.com",
-          {
+    const activeTradeUserIds = await this.tradeService.getActiveTradeUserIds(botId);
+
+    const success = await this.cookieManager.executeWithCookieRetry(botId, async (cookie) => {
+      const friends = await noblox.getFriends(Number(botId), "friends.roblox.com", {
+        session: cookie.cookie,
+      });
+
+      if (!friends.data || friends.data.length === 0) return true;
+
+      for (const friend of friends.data) {
+        if (activeTradeUserIds.has(friend.id)) continue;
+
+        try {
+          await noblox.removeFriend(friend.id, "friends.roblox.com", {
             session: cookie.cookie,
-          },
-        );
-
-        if (!friends.data || friends.data.length === 0) return true;
-
-        for (const friend of friends.data) {
-          try {
-            await noblox.removeFriend(friend.id, "friends.roblox.com", {
-              session: cookie.cookie,
-            });
-          } catch (error) {
-            await this.socialErrorService.logError(
-              error,
-              { operation: "Remove Friend", botId, friendId: friend.id },
-              "low",
-              false,
-            );
-          }
+          });
+        } catch (error) {
+          await this.socialErrorService.logError(
+            error,
+            { operation: "Remove Friend", botId, friendId: friend.id },
+            "low",
+            false,
+          );
         }
+      }
 
-        return true;
-      },
-    );
+      return true;
+    });
 
     if (!success) {
       await this.socialErrorService.logError(
@@ -254,11 +225,7 @@ export class SocialService implements OnModuleInit, OnModuleDestroy {
         await this.cleanFriendsForBot(owner.id);
       });
     } catch (error) {
-      await this.socialErrorService.logError(
-        error,
-        { operation: "Friend Cleanup Batch" },
-        "high",
-      );
+      await this.socialErrorService.logError(error, { operation: "Friend Cleanup Batch" }, "high");
     }
   }
 
@@ -273,17 +240,11 @@ export class SocialService implements OnModuleInit, OnModuleDestroy {
     let blockedUserIds: number[] = [];
     for (let attempt = 1; attempt <= 3; attempt++) {
       try {
-        const result = await noblox.getBlockedUsers(
-          undefined,
-          "apis.roblox.com",
-          {
-            session: cookie.cookie,
-          },
-        );
+        const result = await noblox.getBlockedUsers(undefined, "apis.roblox.com", {
+          session: cookie.cookie,
+        });
         blockedUserIds = result.blockedUserIds;
-        this.logger.log(
-          `Found ${blockedUserIds.length} blocked users for bot ${botId}`,
-        );
+        this.logger.log(`Found ${blockedUserIds.length} blocked users for bot ${botId}`);
         break;
       } catch (error) {
         if (attempt === 3) {
@@ -298,9 +259,7 @@ export class SocialService implements OnModuleInit, OnModuleDestroy {
     if (blockedUserIds.length === 0) return;
 
     // Fetch all banned IDs in one query so we don't hit the DB once per user
-    const bannedIds = await this.userService.getBannedUserIds(
-      blockedUserIds.map(String),
-    );
+    const bannedIds = await this.userService.getBannedUserIds(blockedUserIds.map(String));
 
     // Process users in batches to avoid overwhelming the API
     const BATCH_SIZE = 5;
@@ -317,9 +276,7 @@ export class SocialService implements OnModuleInit, OnModuleDestroy {
 
         for (let attempt = 1; attempt <= 3; attempt++) {
           try {
-            await noblox.unblock(userId, "apis.roblox.com", {
-              session: cookie.cookie,
-            });
+            await noblox.unblock(userId, "apis.roblox.com", { session: cookie.cookie });
             return { userId, success: true };
           } catch (error) {
             if (attempt === 3) {
@@ -387,38 +344,31 @@ export class SocialService implements OnModuleInit, OnModuleDestroy {
       return;
     }
 
-    const result = await this.cookieManager.executeWithCookieRetry(
-      owner.id,
-      async (cookie) => {
-        // placeId is guaranteed non-null by the guard clause above
-        const placeId = owner.placeId as string;
-        const isBotInLobby = await this.socialHttpService.isBotInLobby(
-          placeId,
-          owner.id,
-          cookie.cookie,
+    const result = await this.cookieManager.executeWithCookieRetry(owner.id, async (cookie) => {
+      // placeId is guaranteed non-null by the guard clause above
+      const placeId = owner.placeId as string;
+      const isBotInLobby = await this.socialHttpService.isBotInLobby(
+        placeId,
+        owner.id,
+        cookie.cookie,
+      );
+
+      if (!isBotInLobby) {
+        await this.socialErrorService.logError(
+          new Error("Bot not found in lobby"),
+          { operation: "Lobby Check", botId: owner.id, placeId: owner.placeId },
+          "high",
         );
 
-        if (!isBotInLobby) {
-          await this.socialErrorService.logError(
-            new Error("Bot not found in lobby"),
-            {
-              operation: "Lobby Check",
-              botId: owner.id,
-              placeId: owner.placeId,
-            },
-            "high",
-          );
+        await this.socialNotificationService.sendAlertNotification(
+          `Lobby Check: Bot ${owner.id} NOT found in the lobby for game ${owner.placeId}! Initiating reconnect or requires check.`,
+        );
 
-          await this.socialNotificationService.sendAlertNotification(
-            `Lobby Check: Bot ${owner.id} NOT found in the lobby for game ${owner.placeId}! Initiating reconnect or requires check.`,
-          );
+        this.botService.handleDisconnection(owner.id);
+      }
 
-          this.botService.handleDisconnection(owner.id);
-        }
-
-        return true;
-      },
-    );
+      return true;
+    });
 
     if (!result) {
       await this.socialErrorService.logError(
@@ -451,29 +401,17 @@ export class SocialService implements OnModuleInit, OnModuleDestroy {
    * @param targetUserId User ID to send friend request to
    * @returns Boolean indicating if friend request was sent
    */
-  async sendFriendRequest(
-    botId: string,
-    targetUserId: string,
-  ): Promise<boolean> {
-    const result = await this.cookieManager.executeWithCookieRetry(
-      botId,
-      async (cookie) => {
-        await noblox.sendFriendRequest(
-          Number(targetUserId),
-          "friends.roblox.com",
-          {
-            session: cookie.cookie,
-          },
-        );
-        return true;
-      },
-    );
+  async sendFriendRequest(botId: string, targetUserId: string): Promise<boolean> {
+    const result = await this.cookieManager.executeWithCookieRetry(botId, async (cookie) => {
+      await noblox.sendFriendRequest(Number(targetUserId), "friends.roblox.com", {
+        session: cookie.cookie,
+      });
+      return true;
+    });
 
     if (!result) {
       await this.socialErrorService.logError(
-        new Error(
-          "Failed to send friend request after trying multiple cookies",
-        ),
+        new Error("Failed to send friend request after trying multiple cookies"),
         { operation: "Send Friend Request", botId, targetUserId },
         "medium",
       );
@@ -511,10 +449,7 @@ export class SocialService implements OnModuleInit, OnModuleDestroy {
         await Promise.all([
           this.cleanFriendsForBot(botId),
           this.clearBlocklist(botId).catch((error) => {
-            this.logger.error(
-              `Error clearing blocklist for bot ${botId}:`,
-              error,
-            );
+            this.logger.error(`Error clearing blocklist for bot ${botId}:`, error);
           }),
         ]);
 
@@ -522,10 +457,7 @@ export class SocialService implements OnModuleInit, OnModuleDestroy {
           try {
             await this.clearBlocklist(botId);
           } catch (error) {
-            this.logger.error(
-              `Error in periodic blocklist clearing for bot ${botId}:`,
-              error,
-            );
+            this.logger.error(`Error in periodic blocklist clearing for bot ${botId}:`, error);
           }
         }, CLEAR_BLOCKLIST_INTERVAL);
         this.blocklistIntervalRefs.set(botId, intervalRef);

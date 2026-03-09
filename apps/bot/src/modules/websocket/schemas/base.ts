@@ -13,19 +13,15 @@ export const BaseMessageSchema = z.object({
   timestamp: z.number().optional(),
 });
 
+
 const InventoryDebugEntrySchema = z.object({
   name: z.string(),
   section: z.string(),
-  quantity: z.preprocess(
-    normalizeInventoryQuantity,
-    z.number().int().positive(),
-  ),
+  quantity: z.preprocess(normalizeInventoryQuantity, z.number().int().positive()),
 });
 
 const InventoryDebugSchema = z.object({
-  rawItems: z
-    .preprocess(normalizeLuaArrayLike, z.array(InventoryDebugEntrySchema))
-    .default([]),
+  rawItems: z.preprocess(normalizeLuaArrayLike, z.array(InventoryDebugEntrySchema)).default([]),
   droppedUnknownType: z
     .preprocess(normalizeLuaArrayLike, z.array(InventoryDebugEntrySchema))
     .default([]),

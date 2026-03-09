@@ -1,10 +1,10 @@
-import { Role } from "@bloxswaps/database";
+import { Role } from '@bloxswaps/database';
 import {
   BanUserRequestDto,
   IncrementUserBalanceRequestDto,
   UserBalanceResponseDto,
   UserResponseDto,
-} from "@bloxswaps/dto";
+} from '@bloxswaps/dto';
 import {
   Body,
   Controller,
@@ -14,47 +14,47 @@ import {
   Post,
   SerializeOptions,
   ValidationPipe,
-} from "@nestjs/common";
-import Decimal from "decimal.js";
-import { Roles } from "../auth/role.decorator";
-import { UserService } from "../user/user.service";
+} from '@nestjs/common';
+import Decimal from 'decimal.js';
+import { Roles } from '../auth/role.decorator';
+import { UserService } from '../user/user.service';
 
-@Controller("/admin/users")
+@Controller('/admin/users')
 @Roles(Role.ADMIN)
 export class UserAdminController {
   constructor(private userService: UserService) {}
 
-  @Get(":robloxUsername/balance")
+  @Get(':robloxUsername/balance')
   @Roles(Role.ADMIN, Role.MODERATOR)
   @SerializeOptions({ type: UserBalanceResponseDto })
-  async getUserSiteBalance(@Param("robloxUsername") robloxUsername: string) {
+  async getUserSiteBalance(@Param('robloxUsername') robloxUsername: string) {
     return await this.userService.getUserByRobloxUsername(robloxUsername);
   }
 
-  @Patch(":robloxUsername/increment-balance")
+  @Patch(':robloxUsername/increment-balance')
   @SerializeOptions({ type: UserBalanceResponseDto })
   async incrementUserBalance(
-    @Param("robloxUsername") robloxUsername: string,
-    @Body(new ValidationPipe()) args: IncrementUserBalanceRequestDto,
+    @Param('robloxUsername') robloxUsername: string,
+    @Body(new ValidationPipe()) args: IncrementUserBalanceRequestDto
   ): Promise<UserResponseDto> {
     return await this.userService.incrementUserBalanceByRobloxUsername(
       robloxUsername,
-      new Decimal(args.siteBalanceIncrement),
+      new Decimal(args.siteBalanceIncrement)
     );
   }
 
-  @Post(":robloxUsername/ban")
+  @Post(':robloxUsername/ban')
   @Roles(Role.ADMIN, Role.MODERATOR)
   async banUser(
-    @Param("robloxUsername") robloxUsername: string,
-    @Body(new ValidationPipe()) args: BanUserRequestDto,
+    @Param('robloxUsername') robloxUsername: string,
+    @Body(new ValidationPipe()) args: BanUserRequestDto
   ) {
     await this.userService.banUser(robloxUsername, args.reason);
   }
 
-  @Post(":robloxUsername/unban")
+  @Post(':robloxUsername/unban')
   @Roles(Role.ADMIN, Role.MODERATOR)
-  async unbanUser(@Param("robloxUsername") robloxUsername: string) {
+  async unbanUser(@Param('robloxUsername') robloxUsername: string) {
     await this.userService.unbanUser(robloxUsername);
   }
 }

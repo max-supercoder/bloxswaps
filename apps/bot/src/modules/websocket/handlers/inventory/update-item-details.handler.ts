@@ -16,9 +16,7 @@ export class UpdateItemDetailsHandler extends BaseEventHandler<UpdateItemDetails
     const itemCount = Object.keys(message.items || {}).length;
 
     if (itemCount === 0) {
-      this.log("info", "Received empty item details payload", {
-        botId: message.botId,
-      });
+      this.log("info", "Received empty item details payload", { botId: message.botId });
       return;
     }
 

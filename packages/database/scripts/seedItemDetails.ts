@@ -1,6 +1,6 @@
-import * as fs from "node:fs";
-import path from "node:path";
-import { ItemRarity, PrismaClient } from "../generated/client";
+import path from 'path';
+import { ItemRarity, PrismaClient } from '../generated/client';
+import * as fs from 'fs';
 
 const prisma = new PrismaClient();
 
@@ -26,7 +26,7 @@ interface Item {
 }
 
 function getItemRarity(item: Item): ItemRarity {
-  if (item.Rarity === "Classic") {
+  if (item.Rarity === 'Classic') {
     return ItemRarity.VINTAGE;
   }
   return (item.Rarity.toUpperCase() as ItemRarity) || undefined;
@@ -35,8 +35,8 @@ function getItemRarity(item: Item): ItemRarity {
 async function main() {
   // Read JSON file
   const rawData = fs.readFileSync(
-    path.join(process.cwd(), "data", "item-details-seed.json"),
-    "utf8",
+    path.join(process.cwd(), 'data', 'item-details-seed.json'),
+    'utf8'
   );
   const jsonData = JSON.parse(rawData);
 
@@ -58,7 +58,7 @@ async function main() {
             !item.Rarity ||
             !getItemRarity(item)
           )
-        ),
+        )
     )
     .map(([inGameName, item]) => {
       return {
@@ -85,13 +85,13 @@ async function main() {
     skipDuplicates: true, // Avoid inserting duplicates
   });
 
-  console.log("Data inserted successfully!");
+  console.log('Data inserted successfully!');
 }
 
 // Execute and close Prisma connection
 main()
   .catch((error) => {
-    console.error("Error inserting data:", error);
+    console.error('Error inserting data:', error);
   })
   .finally(async () => {
     await prisma.$disconnect();

@@ -1,7 +1,7 @@
-import { Global, Module } from "@nestjs/common";
-import { ConfigModule } from "@nestjs/config";
-import { UserModule } from "../user/user.module";
-import { PrismaService } from "./prisma.service";
+import { Global, Module } from '@nestjs/common';
+import { ConfigModule } from '@nestjs/config';
+import { PrismaService } from './prisma.service';
+import { UserModule } from '../user/user.module';
 
 @Global()
 @Module({

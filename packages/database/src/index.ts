@@ -1,2 +1,2 @@
-export * from "../generated/client";
-export { prisma } from "./client";
+export { prisma } from './client';
+export * from '../generated/client';

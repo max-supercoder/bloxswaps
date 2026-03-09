@@ -15,8 +15,7 @@ export class TradeTimeoutService {
   private readonly taskManager: TaskManagerService;
 
   constructor(
-    @Inject(forwardRef(() => TaskManagerService))
-    taskManager: TaskManagerService,
+    @Inject(forwardRef(() => TaskManagerService)) taskManager: TaskManagerService,
     private readonly tradeService: TradeService,
     private readonly prisma: PrismaService,
   ) {
@@ -33,9 +32,7 @@ export class TradeTimeoutService {
     gameSessionManager: GameSessionManagerService,
   ): Promise<void> {
     try {
-      this.logger.log(
-        `Starting timeout monitoring for bot trade ${botTradeId}`,
-      );
+      this.logger.log(`Starting timeout monitoring for bot trade ${botTradeId}`);
 
       const timeoutTask = TradeTimeoutTask.createForTrade(
         botTradeId,
@@ -48,18 +45,12 @@ export class TradeTimeoutService {
 
       // Execute the timeout task in the background (don't await)
       this.taskManager.executeTask(timeoutTask).catch((error) => {
-        this.logger.error(
-          `Trade timeout task execution error for bot trade ${botTradeId}:`,
-          error,
-        );
+        this.logger.error(`Trade timeout task execution error for bot trade ${botTradeId}:`, error);
       });
 
       this.logger.log(`Trade timeout task created for bot trade ${botTradeId}`);
     } catch (error) {
-      this.logger.error(
-        `Error starting trade timeout for bot trade ${botTradeId}:`,
-        error,
-      );
+      this.logger.error(`Error starting trade timeout for bot trade ${botTradeId}:`, error);
     }
   }
 
@@ -72,13 +63,9 @@ export class TradeTimeoutService {
     const cancelled = this.taskManager.cancelTask(taskId);
 
     if (cancelled) {
-      this.logger.log(
-        `Trade timeout cancelled for completed trade ${botTradeId}`,
-      );
+      this.logger.log(`Trade timeout cancelled for completed trade ${botTradeId}`);
     } else {
-      this.logger.log(
-        `Trade timeout task for ${botTradeId} was not found or already completed`,
-      );
+      this.logger.log(`Trade timeout task for ${botTradeId} was not found or already completed`);
     }
 
     return cancelled;
@@ -92,8 +79,6 @@ export class TradeTimeoutService {
       taskId.startsWith("trade-timeout-"),
     );
 
-    this.logger.log(
-      `Trade timeout service shutdown: cancelled ${cancelled} timeout tasks`,
-    );
+    this.logger.log(`Trade timeout service shutdown: cancelled ${cancelled} timeout tasks`);
   }
 }

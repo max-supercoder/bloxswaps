@@ -14,9 +14,7 @@ async function sendWebhook(payload: object): Promise<void> {
   try {
     await axios.post(DISCORD_WEBHOOK_URL, payload, { timeout: 10000 });
   } catch (err: unknown) {
-    console.error(
-      `[Discord] Failed to send webhook: ${err instanceof Error ? err.message : err}`,
-    );
+    console.error(`[Discord] Failed to send webhook: ${err instanceof Error ? err.message : err}`);
   }
 }
 
@@ -24,9 +22,7 @@ export async function sendProxyDeadAlert(
   deadProxies: DeadProxyInfo[],
   totalDead: number,
 ): Promise<void> {
-  const lines = deadProxies
-    .map((p) => `\`${p.ip}:${p.port}\` (${p.country})`)
-    .join("\n");
+  const lines = deadProxies.map((p) => `\`${p.ip}:${p.port}\` (${p.country})`).join("\n");
 
   await sendWebhook({
     embeds: [

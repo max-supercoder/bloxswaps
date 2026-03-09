@@ -18,8 +18,7 @@ export class TradeUpdatedHandler extends BaseEventHandler<TradeUpdatedMessage> {
 
   async handle(message: TradeUpdatedMessage): Promise<void> {
     const { botId, userItems, botItems } = message;
-    const currentTradeState =
-      this.ctx.gameSessionManager.getBotState(botId)?.currentTrade;
+    const currentTradeState = this.ctx.gameSessionManager.getBotState(botId)?.currentTrade;
 
     this.log(
       "info",

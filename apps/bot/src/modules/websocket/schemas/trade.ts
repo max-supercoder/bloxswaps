@@ -32,9 +32,7 @@ export const TradeAcceptRequestedSchema = BaseMessageSchema.extend({
   }),
 });
 
-export type TradeAcceptRequestedMessage = z.infer<
-  typeof TradeAcceptRequestedSchema
->;
+export type TradeAcceptRequestedMessage = z.infer<typeof TradeAcceptRequestedSchema>;
 
 export const TradeCompletedSchema = BaseMessageSchema.extend({
   type: z.literal("trade_completed"),

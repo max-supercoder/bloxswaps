@@ -1,10 +1,5 @@
-import {
-  BotTradeStatus,
-  type Prisma,
-  TradeRole,
-  TradeStatus,
-} from "@bloxswaps/database";
 import { Injectable, Logger } from "@nestjs/common";
+import { BotTradeStatus, type Prisma, TradeRole, TradeStatus } from "@bloxswaps/database";
 import { PrismaService } from "../prisma/prisma.service";
 
 /**
@@ -93,13 +88,10 @@ export class QuantityCalculatorService {
       ]);
 
       // Validation: Ensure quantities are non-negative
-      if (totalQuantity < 0)
-        throw new Error(`Total quantity cannot be negative: ${totalQuantity}`);
+      if (totalQuantity < 0) throw new Error(`Total quantity cannot be negative: ${totalQuantity}`);
 
       if (availableQuantity < 0)
-        throw new Error(
-          `Available quantity cannot be negative: ${availableQuantity}`,
-        );
+        throw new Error(`Available quantity cannot be negative: ${availableQuantity}`);
 
       // Validation: Available quantity should never exceed total quantity
       if (availableQuantity > totalQuantity)
@@ -127,11 +119,7 @@ export class QuantityCalculatorService {
   async updateMultipleItemQuantities(itemDetailsIds: string[]) {
     // Process items in batches to avoid overwhelming the connection pool
     const BATCH_SIZE = 10;
-    const results: Array<{
-      itemId: string;
-      totalQuantity: number;
-      availableQuantity: number;
-    }> = [];
+    const results: Array<{ itemId: string; totalQuantity: number; availableQuantity: number }> = [];
 
     for (let i = 0; i < itemDetailsIds.length; i += BATCH_SIZE) {
       const batch = itemDetailsIds.slice(i, i + BATCH_SIZE);
@@ -146,14 +134,10 @@ export class QuantityCalculatorService {
 
           // Validation: Ensure quantities are non-negative
           if (totalQuantity < 0)
-            throw new Error(
-              `Total quantity cannot be negative: ${totalQuantity}`,
-            );
+            throw new Error(`Total quantity cannot be negative: ${totalQuantity}`);
 
           if (availableQuantity < 0)
-            throw new Error(
-              `Available quantity cannot be negative: ${availableQuantity}`,
-            );
+            throw new Error(`Available quantity cannot be negative: ${availableQuantity}`);
 
           // Validation: Available quantity should never exceed total quantity
           if (availableQuantity > totalQuantity)
@@ -193,13 +177,9 @@ export class QuantityCalculatorService {
       });
 
       // Update all items using optimized batch processing
-      const results = await this.updateMultipleItemQuantities(
-        allItems.map((item) => item.id),
-      );
+      const results = await this.updateMultipleItemQuantities(allItems.map((item) => item.id));
 
-      this.logger.log(
-        `Full quantity recalculation completed. ${results.length} items processed.`,
-      );
+      this.logger.log(`Full quantity recalculation completed. ${results.length} items processed.`);
 
       return {
         success: true,
@@ -210,8 +190,7 @@ export class QuantityCalculatorService {
       this.logger.error("Failed to update all item quantities:", error);
       return {
         success: false,
-        error:
-          error instanceof Error ? error.message : "Unknown error occurred",
+        error: error instanceof Error ? error.message : "Unknown error occurred",
         itemsProcessed: 0,
         results: [],
       };

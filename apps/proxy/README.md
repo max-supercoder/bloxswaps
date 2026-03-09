@@ -23,7 +23,7 @@ pnpm dev:proxy
 Or from this directory:
 
 ```bash
-pnpm dev
+pnpm start:dev
 ```
 
 ## Environment Variables

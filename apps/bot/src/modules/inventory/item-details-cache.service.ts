@@ -34,9 +34,6 @@ export class ItemDetailsCacheService implements OnModuleInit {
   getDisplayName(inGameName: string): string {
     const itemDetails = this.itemDetailsMap.get(inGameName);
     const isChroma = itemDetails?.chroma ? " (Chroma) " : "";
-    return (
-      (isChroma + itemDetails?.displayName)?.toLowerCase() ||
-      inGameName.toLowerCase()
-    );
+    return (isChroma + itemDetails?.displayName)?.toLowerCase() || inGameName.toLowerCase();
   }
 }

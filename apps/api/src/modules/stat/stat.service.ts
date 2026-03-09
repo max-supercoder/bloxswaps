@@ -1,30 +1,30 @@
-import { DataCache } from "@api/src/common/utils/data-cache";
-import { roundDownTo } from "@api/src/common/utils/number-utils";
-import { ItemDetails, TradeStatus } from "@bloxswaps/database";
-import { Injectable } from "@nestjs/common";
-import { ItemService } from "../item/item.service";
-import { PrismaService } from "../prisma/prisma.service";
-import { HomePageStats } from "./stat.interface";
+import { DataCache } from '@api/src/common/utils/data-cache';
+import { NumberUtils } from '@api/src/common/utils/number-utils';
+import { ItemDetails, TradeStatus } from '@bloxswaps/database';
+import { Injectable } from '@nestjs/common';
+import { ItemService } from '../item/item.service';
+import { PrismaService } from '../prisma/prisma.service';
+import { HomePageStats } from './stat.interface';
 
 @Injectable()
 export class StatService {
   private TOP_ITEMS_COUNT = 30;
   private DAY_MS = 24 * 60 * 60 * 1000;
-  private topItemIdsCache = new DataCache<ItemDetails["id"][]>(
+  private topItemIdsCache = new DataCache<ItemDetails['id'][]>(
     async () => this.fetchTopItemIds(),
     this.DAY_MS,
-    true,
+    true
   );
 
   private homePageStatsCache = new DataCache<HomePageStats>(
     async () => this.fetchHomePageStats(),
     this.DAY_MS,
-    true,
+    true
   );
 
   constructor(
     private prisma: PrismaService,
-    private itemService: ItemService,
+    private itemService: ItemService
   ) {}
 
   /**
@@ -90,8 +90,8 @@ export class StatService {
     ]);
 
     return {
-      totalUsers: roundDownTo(totalUsers, 10000),
-      totalCompletedTrades: roundDownTo(totalCompletedTrades, 10000),
+      totalUsers: NumberUtils.roundDownTo(totalUsers, 10000),
+      totalCompletedTrades: NumberUtils.roundDownTo(totalCompletedTrades, 10000),
     };
   }
 

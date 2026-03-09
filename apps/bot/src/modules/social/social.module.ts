@@ -5,12 +5,12 @@ import { ConcurrencyManagerService } from "./concurrency-manager.service";
 import { CookieManagerService } from "./cookie-manager.service";
 import { FriendRequestService } from "./friend-request.service";
 import { RetryService } from "./retry.service";
-import { SocialService } from "./social.service";
 import { SocialCacheService } from "./social-cache.service";
 import { SocialDatabaseService } from "./social-database.service";
 import { SocialErrorService } from "./social-error.service";
 import { SocialHttpService } from "./social-http.service";
 import { SocialNotificationService } from "./social-notification.service";
+import { SocialService } from "./social.service";
 import { ThumbnailService } from "./thumbnail.service";
 
 @Module({
@@ -28,11 +28,6 @@ import { ThumbnailService } from "./thumbnail.service";
     FriendRequestService,
     ThumbnailService,
   ],
-  exports: [
-    SocialService,
-    CookieManagerService,
-    ThumbnailService,
-    SocialDatabaseService,
-  ],
+  exports: [SocialService, CookieManagerService, ThumbnailService, SocialDatabaseService],
 })
 export class SocialModule {}

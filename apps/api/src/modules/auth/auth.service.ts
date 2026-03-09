@@ -2,25 +2,18 @@ import {
   PASSPHRASE_LENGTH,
   PASSPHRASE_TTL,
   PASSPHRASE_WORDS,
-} from "@api/src/constants/auth.constants";
-import { User } from "@bloxswaps/database";
-import {
-  Injectable,
-  InternalServerErrorException,
-  UnauthorizedException,
-} from "@nestjs/common";
-import { addMilliseconds } from "date-fns";
-import { PrismaService } from "../prisma/prisma.service";
-import { UserService } from "../user/user.service";
+} from '@api/src/constants/auth.constants';
+import { User } from '@bloxswaps/database';
+import { Injectable, InternalServerErrorException, UnauthorizedException } from '@nestjs/common';
+import { addMilliseconds } from 'date-fns';
+import { PrismaService } from '../prisma/prisma.service';
+import { UserService } from '../user/user.service';
 
 @Injectable()
 export class AuthService {
-  constructor(
-    private prisma: PrismaService,
-    private userService: UserService,
-  ) {}
+  constructor(private prisma: PrismaService, private userService: UserService) {}
 
-  async createPassphrase(robloxUsername: User["robloxUsername"]) {
+  async createPassphrase(robloxUsername: User['robloxUsername']) {
     try {
       const passphrase = this.generatePassphrase();
 
@@ -42,14 +35,12 @@ export class AuthService {
       return {
         passphrase,
       };
-    } catch (_e) {
-      throw new InternalServerErrorException(
-        "An error occurred generating your passphrase",
-      );
+    } catch (e) {
+      throw new InternalServerErrorException('An error occurred generating your passphrase');
     }
   }
 
-  async verifyLogin(robloxUsername: User["robloxUsername"]) {
+  async verifyLogin(robloxUsername: User['robloxUsername']) {
     // Get their passphrase and check if it is expired
     const passphrase = await this.prisma.passphrase.findUnique({
       where: {
@@ -58,17 +49,11 @@ export class AuthService {
     });
 
     // Check that the passphrase exists, and if so hasn't expired
-    if (
-      !passphrase ||
-      new Date() > addMilliseconds(passphrase.createdAt, PASSPHRASE_TTL)
-    ) {
-      throw new UnauthorizedException(
-        "Passphrase has expired or doesn't exist",
-      );
+    if (!passphrase || new Date() > addMilliseconds(passphrase.createdAt, PASSPHRASE_TTL)) {
+      throw new UnauthorizedException("Passphrase has expired or doesn't exist");
     }
 
-    const robloxUser =
-      await this.userService.getRobloxUserByUsername(robloxUsername);
+    const robloxUser = await this.userService.getRobloxUserByUsername(robloxUsername);
 
     // Check if user exists in the db / has logged in with us before. Must identify by roblox ID as username can change.
     // If not found, create a user with the given roblox user id
@@ -91,16 +76,14 @@ export class AuthService {
     if (robloxUser.description.includes(passphrase.passphrase)) {
       return user;
     } else {
-      throw new UnauthorizedException(
-        "Login failed. Check that the passphrase is in your bio",
-      );
+      throw new UnauthorizedException('Login failed. Check that the passphrase is in your bio');
     }
   }
 
   // Generate a sequence of random words to use for login verification
   private generatePassphrase(
     words: string[] = PASSPHRASE_WORDS,
-    count: number = PASSPHRASE_LENGTH,
+    count: number = PASSPHRASE_LENGTH
   ) {
     const shuffled = [...words];
 
@@ -109,6 +92,6 @@ export class AuthService {
       [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
     }
 
-    return shuffled.slice(0, count).join(" ");
+    return shuffled.slice(0, count).join(' ');
   }
 }

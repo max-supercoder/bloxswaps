@@ -1,0 +1,64 @@
+{
+  "$schema": "https://turbo.build/schema.json",
+  "globalDependencies": [
+    "**/.env.*local",
+    ".env*",
+    "VERCEL_ENV",
+    "NEXT_PUBLIC_API_BASE_URI",
+    "NODE_ENV",
+    "NEXT_PUBLIC_SHOW_LOGGER",
+    "NEXT_PUBLIC_SITE_DOMAIN",
+    "NEXT_PUBLIC_SITE_NAME",
+    "NEXT_PUBLIC_SITE_DESCRIPTION",
+    "NEXT_PUBLIC_SITE_TITLE",
+    "NEXT_PUBLIC_SITE_TWITTER",
+    "NEXT_PUBLIC_API_HOST",
+    "NEXT_PUBLIC_CRISP_WEBSITE_ID",
+    "CONTENTFUL_SPACE_ID",
+    "CONTENTFUL_ACCESS_TOKEN",
+    "CONTENTFUL_ENVIRONMENT",
+    "CONTENTFUL_PREVIEW_ACCESS_TOKEN",
+    "CONTENTFUL_PREVIEW_SECRET",
+    "REVALIDATE_SECRET",
+    "ROBLOX_PROXY_URL",
+    "ROBLOX_PROXY_KEY"
+  ],
+  "globalEnv": [
+    "NODE_ENV",
+    "VERCEL_ENV",
+    "JWT_ACCESS_TOKEN_SECRET",
+    "PORT",
+    "SESSION_SECRET",
+    "CONTENTFUL_SPACE_ID",
+    "CONTENTFUL_ACCESS_TOKEN",
+    "CONTENTFUL_ENVIRONMENT",
+    "CONTENTFUL_PREVIEW_ACCESS_TOKEN",
+    "CONTENTFUL_PREVIEW_SECRET",
+    "REVALIDATE_SECRET",
+    "ROBLOX_PROXY_URL",
+    "ROBLOX_PROXY_KEY"
+  ],
+  "tasks": {
+    "build": {
+      "dependsOn": [
+        "^build",
+        "^db:generate"
+      ],
+      "outputs": [
+        ".next/**",
+        "!.next/cache/**"
+      ]
+    },
+    "lint": {
+      "outputs": []
+    },
+    "dev": {
+      "cache": false,
+      "persistent": true
+    },
+    "start": {},
+    "db:generate": {
+      "cache": false
+    }
+  }
+}
