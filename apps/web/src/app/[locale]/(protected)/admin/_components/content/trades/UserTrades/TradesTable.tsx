@@ -221,7 +221,7 @@ export function TradesTable({ trades }: TradesTableProps) {
                     </span>
                   </TableCell>
                   <TableCell>
-                    <span className="text-gray-400 text-xs">{trade.reason ?? "—"}</span>
+                    <span className="text-gray-400 text-xs">{trade.cancelReason ?? "—"}</span>
                   </TableCell>
                   <TableCell>
                     <span className="text-gray-400 text-xs">

@@ -957,7 +957,6 @@
       "STATUS": {
         "COMPLETED": "Completado.",
         "CANCELLED": "Cancelado",
-        "TIMED_OUT": "Tiempo agotado",
         "PARTIALLY_COMPLETED": "Parcial",
         "IN_PROGRESS": "En curso"
       }

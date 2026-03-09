@@ -166,7 +166,6 @@ export const useTradePolling = () => {
             "foreground",
           );
         case TradeStatus.PARTIALLY_COMPLETED:
-        case TradeStatus.TIMED_OUT:
           return await handleTradeEnd("Trade timed out", "Your trade has timed out", "foreground");
         default:
           break;

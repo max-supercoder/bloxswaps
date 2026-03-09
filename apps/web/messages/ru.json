@@ -957,7 +957,6 @@
       "STATUS": {
         "COMPLETED": "Завершено",
         "CANCELLED": "Отменено",
-        "TIMED_OUT": "Вышел срок",
         "PARTIALLY_COMPLETED": "Частично",
         "IN_PROGRESS": "В работе"
       }

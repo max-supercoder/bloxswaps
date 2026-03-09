@@ -792,9 +792,7 @@ const JoinTradeLobbyModal = function JoinTradeLobbyModal({
             >
               {decoratedSteps.map((step, index) => {
                 const isCompleted = step.status === BotTradeStatus.COMPLETED;
-                const isFailed =
-                  step.status === BotTradeStatus.TIMED_OUT ||
-                  step.status === BotTradeStatus.CANCELLED;
+                const isFailed = step.status === BotTradeStatus.CANCELLED;
                 const isActive = step.executionOrder === activeExecutionOrder;
                 const isViewed = index === viewedIndex;
 
