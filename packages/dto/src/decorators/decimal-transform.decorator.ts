@@ -1,6 +1,6 @@
-import { Transform, Type } from 'class-transformer';
-import Decimal from 'decimal.js';
-import { applyDecorators } from '../utils';
+import { Transform, Type } from "class-transformer";
+import Decimal from "decimal.js";
+import { applyDecorators } from "../utils";
 
 export const DecimalTransform = () => {
   return applyDecorators(
@@ -14,7 +14,7 @@ export const DecimalTransform = () => {
           return null; // or throw new Error('Invalid decimal value')
         }
       },
-      { toClassOnly: true }
-    )
+      { toClassOnly: true },
+    ),
   );
 };
