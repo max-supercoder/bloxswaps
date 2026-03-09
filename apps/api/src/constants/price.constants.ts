@@ -1,4 +1,4 @@
-import Decimal from 'decimal.js';
+import Decimal from "decimal.js";
 
 export const PRICE_SPREAD = new Decimal(0.05);
 export const MIN_BUY_PRICE = new Decimal(1);

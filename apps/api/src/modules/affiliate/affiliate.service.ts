@@ -1,8 +1,15 @@
-import { Prisma, PrismaClient, SiteBalanceTransactionReason } from '@bloxswaps/database';
-import { AffiliateProgressResponseDto, AffiliateStatsResponseDto } from '@bloxswaps/dto';
-import { BadRequestException, Injectable } from '@nestjs/common';
-import Decimal from 'decimal.js';
-import { PrismaService } from '../prisma/prisma.service';
+import {
+  Prisma,
+  PrismaClient,
+  SiteBalanceTransactionReason,
+} from "@bloxswaps/database";
+import {
+  AffiliateProgressResponseDto,
+  AffiliateStatsResponseDto,
+} from "@bloxswaps/dto";
+import { BadRequestException, Injectable } from "@nestjs/common";
+import Decimal from "decimal.js";
+import { PrismaService } from "../prisma/prisma.service";
 
 @Injectable()
 export class AffiliateService {
@@ -25,7 +32,9 @@ export class AffiliateService {
         },
       });
     } catch {
-      throw new BadRequestException('This code is taken, or you already have an affiliate code');
+      throw new BadRequestException(
+        "This code is taken, or you already have an affiliate code",
+      );
     }
   }
 
@@ -48,9 +57,10 @@ export class AffiliateService {
       where: { code: code.toLocaleLowerCase() },
     });
 
-    if (!affiliateCode) throw new BadRequestException('Affiliate code does not exist');
-    if (affiliateCode.ownerUserId == applierUserId)
-      throw new BadRequestException('Cannot apply own affiliate code');
+    if (!affiliateCode)
+      throw new BadRequestException("Affiliate code does not exist");
+    if (affiliateCode.ownerUserId === applierUserId)
+      throw new BadRequestException("Cannot apply own affiliate code");
 
     try {
       return (
@@ -72,14 +82,16 @@ export class AffiliateService {
         })
       ).appliedAffiliateCode;
     } catch {
-      throw new BadRequestException('An affiliate code is already applied');
+      throw new BadRequestException("An affiliate code is already applied");
     }
   }
 
   /**
    * Get the progress (total trade give value) that a user has traded with an affiliate code applied
    */
-  async getAffiliateProgress(userId: string): Promise<AffiliateProgressResponseDto> {
+  async getAffiliateProgress(
+    userId: string,
+  ): Promise<AffiliateProgressResponseDto> {
     const totalTradeValue =
       (
         await this.prisma.affiliateTrade.aggregate({
@@ -98,7 +110,7 @@ export class AffiliateService {
   async getTotalUnclaimedProfit(
     userId: string,
     tx: PrismaClient | Prisma.TransactionClient = this.prisma,
-    cutoffDate?: Date
+    cutoffDate?: Date,
   ): Promise<Decimal> {
     return (
       (
@@ -147,7 +159,11 @@ export class AffiliateService {
       // while we are claiming from all trades. Means we don't have to store the IDs of all trades we wish to claim
       // affiliate profits from while meaning that if new affiliate trades are created while executing a claim they aren't claimed.
       const cutoffDate = new Date();
-      const totalUnclaimedProfit = await this.getTotalUnclaimedProfit(userId, tx, cutoffDate);
+      const totalUnclaimedProfit = await this.getTotalUnclaimedProfit(
+        userId,
+        tx,
+        cutoffDate,
+      );
 
       if (totalUnclaimedProfit.equals(0)) return;
 
