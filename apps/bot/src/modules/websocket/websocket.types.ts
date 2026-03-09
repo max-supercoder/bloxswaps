@@ -24,6 +24,7 @@ export interface TradeState {
   userId: string; // this refers to the user id in the database
   robloxUserId: string;
   robloxUsername: string;
+  cancellationReason?: string;
   botItemsAdded: boolean;
   userItems: TradeItem[];
   botItems: TradeItem[];
@@ -106,4 +107,3 @@ export interface BotActionResponse<Action extends BotAction = BotAction> extends
   data?: BotActionResponseData<Action>;
   error?: string;
 }
-
