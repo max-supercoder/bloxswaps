@@ -1,14 +1,14 @@
-import { Injectable } from "@nestjs/common";
 import { BotTradeStatus } from "@bloxswaps/database";
+import { Injectable } from "@nestjs/common";
 import { MESSAGE_TYPES } from "../../../../constants/messaging.constants";
 import { TRADE_INTEGRITY_WEBHOOK } from "../../../../constants/webhook.constants";
-import type { TradeCancelledMessage } from "../../schemas";
-import type { TradeState } from "../../websocket.types";
-import { verifyItemsMovement } from "../../utils/inventory-verification";
-import { BaseEventHandler } from "../base.handler";
-import { HandlerContext } from "../handler-context.service";
 import { RobloxBlockQueueService } from "../../../roblox/roblox-block-queue.service";
 import { TradeTimeoutService } from "../../../trade/trade-timeout.service";
+import type { TradeCancelledMessage } from "../../schemas";
+import { verifyItemsMovement } from "../../utils/inventory-verification";
+import type { TradeState } from "../../websocket.types";
+import { BaseEventHandler } from "../base.handler";
+import { HandlerContext } from "../handler-context.service";
 
 /**
  * Handles trade cancellation events
@@ -47,44 +47,63 @@ export class TradeCancelledHandler extends BaseEventHandler<TradeCancelledMessag
         const itemsMoved = await this.checkIfItemsMoved(botId, tradeState);
 
         if (itemsMoved) {
-          this.log("info", "Trade integrity: items moved despite cancellation, completing trade", {
-            botId,
-            tradeId: String(botTradeId),
-            userId: tradeState.userId,
-          });
+          this.log(
+            "info",
+            "Trade integrity: items moved despite cancellation, completing trade",
+            {
+              botId,
+              tradeId: String(botTradeId),
+              userId: tradeState.userId,
+            },
+          );
           await this.handleAsCompletion(botId, tradeState, botTradeId);
         } else {
           await this.handleAsCancellation(botId, tradeState, botTradeId);
         }
 
-        this.robloxBlockQueueService.addDelayedBlock(Number(tradeState.robloxUserId), botId);
+        this.robloxBlockQueueService.addDelayedBlock(
+          Number(tradeState.robloxUserId),
+          botId,
+        );
         return;
       }
 
       if (botTradeId) {
         if (tradeState && tradeState.tradeId !== botTradeId) {
-          this.log("info", "Trade state mismatch on cancellation, using message botTradeId", {
-            botId,
-            stateTradeId: String(tradeState.tradeId),
-            messageBotTradeId: String(botTradeId),
-          });
+          this.log(
+            "info",
+            "Trade state mismatch on cancellation, using message botTradeId",
+            {
+              botId,
+              stateTradeId: String(tradeState.tradeId),
+              messageBotTradeId: String(botTradeId),
+            },
+          );
         } else {
-          this.log("info", "No active trade state, handling cancellation via message botTradeId", {
-            botId,
-            botTradeId: String(botTradeId),
-          });
+          this.log(
+            "info",
+            "No active trade state, handling cancellation via message botTradeId",
+            {
+              botId,
+              botTradeId: String(botTradeId),
+            },
+          );
         }
 
         await this.handleAsCancellationWithoutState(botId, botTradeId);
         return;
       }
 
-      this.log("info", "No active trade state or botTradeId for cancellation", { botId });
+      this.log("info", "No active trade state or botTradeId for cancellation", {
+        botId,
+      });
     } finally {
       // 1s cooldown before re-enabling trade acceptance to prevent stale state bleed
       await new Promise((r) => setTimeout(r, 1000));
       this.ctx.gameSessionManager.clearBotTrade(botId);
-      this.log("info", "Trade state cleared after handling cancelled event", { botId });
+      this.log("info", "Trade state cleared after handling cancelled event", {
+        botId,
+      });
     }
   }
 
@@ -93,21 +112,29 @@ export class TradeCancelledHandler extends BaseEventHandler<TradeCancelledMessag
    * Returns true if items appear to have moved, false otherwise.
    * Returns false on any error (safe fallback to cancellation).
    */
-  private async checkIfItemsMoved(botId: string, tradeState: TradeState): Promise<boolean> {
+  private async checkIfItemsMoved(
+    botId: string,
+    tradeState: TradeState,
+  ): Promise<boolean> {
     try {
       const initialInventory = tradeState.gameData?.userInventory;
       if (!initialInventory || initialInventory.length === 0) {
-        this.log("info", "Trade integrity: no initial inventory snapshot, skipping verification", {
-          botId,
-          tradeId: String(tradeState.tradeId),
-        });
+        this.log(
+          "info",
+          "Trade integrity: no initial inventory snapshot, skipping verification",
+          {
+            botId,
+            tradeId: String(tradeState.tradeId),
+          },
+        );
         return false;
       }
 
-      const inventoryResponse = await this.ctx.gameSessionManager.getUserInventory(
-        botId,
-        tradeState.robloxUsername,
-      );
+      const inventoryResponse =
+        await this.ctx.gameSessionManager.getUserInventory(
+          botId,
+          tradeState.robloxUsername,
+        );
 
       if (!inventoryResponse.success || !inventoryResponse.data?.items) {
         this.log(
@@ -162,11 +189,16 @@ export class TradeCancelledHandler extends BaseEventHandler<TradeCancelledMessag
   ): Promise<void> {
     const botTrade = await this.ctx.tradeService.getBotTradeById(botTradeId);
     if (!botTrade) {
-      throw Error(`No bot trade found in the database for trade BOT TRADE ID: ${botTradeId}`);
+      throw Error(
+        `No bot trade found in the database for trade BOT TRADE ID: ${botTradeId}`,
+      );
     }
 
     await Promise.all([
-      this.ctx.tradeService.cancelEntireTrade(botTrade.trade.id, "Trade cancelled/declined"),
+      this.ctx.tradeService.cancelEntireTrade(
+        botTrade.trade.id,
+        "Trade cancelled/declined",
+      ),
       this.ctx.gameSessionManager.sendUserMessage(
         botId,
         MESSAGE_TYPES.TRADE_CANCELLED,
@@ -194,11 +226,15 @@ export class TradeCancelledHandler extends BaseEventHandler<TradeCancelledMessag
       this.ctx.tradeService
         .completeBotTrade(botTradeId, botId)
         .then(() => {
-          this.log("info", "Trade integrity: bot trade completed (was cancelled)", {
-            botId,
-            tradeId: String(botTradeId),
-            userId: tradeState.userId,
-          });
+          this.log(
+            "info",
+            "Trade integrity: bot trade completed (was cancelled)",
+            {
+              botId,
+              tradeId: String(botTradeId),
+              userId: tradeState.userId,
+            },
+          );
         })
         .catch((error: unknown) => {
           this.log("error", "Trade integrity: failed to complete bot trade", {
@@ -225,7 +261,10 @@ export class TradeCancelledHandler extends BaseEventHandler<TradeCancelledMessag
   /**
    * Cancellation flow when in-memory state is missing.
    */
-  private async handleAsCancellationWithoutState(botId: string, botTradeId: number): Promise<void> {
+  private async handleAsCancellationWithoutState(
+    botId: string,
+    botTradeId: number,
+  ): Promise<void> {
     const botTrade = await this.ctx.tradeService.getBotTradeById(botTradeId);
     if (!botTrade) {
       this.log("error", "No bot trade found for cancellation without state", {
@@ -238,16 +277,26 @@ export class TradeCancelledHandler extends BaseEventHandler<TradeCancelledMessag
     const user = botTrade.trade.user;
 
     if (botTrade.status === BotTradeStatus.COMPLETED) {
-      this.log("info", "Ignoring cancelled event for already completed bot trade", {
+      this.log(
+        "info",
+        "Ignoring cancelled event for already completed bot trade",
+        {
+          botId,
+          botTradeId: String(botTradeId),
+        },
+      );
+      this.robloxBlockQueueService.addDelayedBlock(
+        Number(user.robloxUserId),
         botId,
-        botTradeId: String(botTradeId),
-      });
-      this.robloxBlockQueueService.addDelayedBlock(Number(user.robloxUserId), botId);
+      );
       return;
     }
 
     await Promise.all([
-      this.ctx.tradeService.cancelEntireTrade(botTrade.trade.id, "Trade cancelled/declined"),
+      this.ctx.tradeService.cancelEntireTrade(
+        botTrade.trade.id,
+        "Trade cancelled/declined",
+      ),
       this.ctx.gameSessionManager.sendUserMessage(
         botId,
         MESSAGE_TYPES.TRADE_CANCELLED,
@@ -255,7 +304,10 @@ export class TradeCancelledHandler extends BaseEventHandler<TradeCancelledMessag
       ),
     ]);
 
-    this.robloxBlockQueueService.addDelayedBlock(Number(user.robloxUserId), botId);
+    this.robloxBlockQueueService.addDelayedBlock(
+      Number(user.robloxUserId),
+      botId,
+    );
 
     this.log("info", "Trade declined and cancelled without in-memory state", {
       tradeId: String(botTrade.trade.id),

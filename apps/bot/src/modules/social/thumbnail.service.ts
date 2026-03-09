@@ -55,7 +55,10 @@ export class ThumbnailService {
     }
 
     try {
-      const thumbnailMap = await this.httpService.fetchUserAvatars([botId], size);
+      const thumbnailMap = await this.httpService.fetchUserAvatars(
+        [botId],
+        size,
+      );
       const imageUrl = thumbnailMap.get(botId);
 
       if (imageUrl) {
@@ -108,7 +111,10 @@ export class ThumbnailService {
     // Fetch uncached thumbnails
     if (uncachedBotIds.length > 0) {
       try {
-        const thumbnailMap = await this.httpService.fetchUserAvatars(uncachedBotIds, size);
+        const thumbnailMap = await this.httpService.fetchUserAvatars(
+          uncachedBotIds,
+          size,
+        );
 
         for (const [botId, imageUrl] of thumbnailMap.entries()) {
           results.set(botId, imageUrl);
@@ -120,7 +126,11 @@ export class ThumbnailService {
       } catch (error) {
         await this.errorService.logError(
           error,
-          { operation: "Get Bot Avatars Batch", botCount: uncachedBotIds.length, size },
+          {
+            operation: "Get Bot Avatars Batch",
+            botCount: uncachedBotIds.length,
+            size,
+          },
           "medium",
         );
       }
@@ -150,7 +160,10 @@ export class ThumbnailService {
         };
       }
 
-      const success = await this.databaseService.updateBotImage(botId, imageUrl);
+      const success = await this.databaseService.updateBotImage(
+        botId,
+        imageUrl,
+      );
 
       return {
         botId,
@@ -206,7 +219,8 @@ export class ThumbnailService {
       }
 
       // Update database in batch
-      const successCount = await this.databaseService.updateBotImagesBatch(updates);
+      const successCount =
+        await this.databaseService.updateBotImagesBatch(updates);
 
       // Create results for successful updates
       let successIndex = 0;
@@ -223,7 +237,11 @@ export class ThumbnailService {
     } catch (error) {
       await this.errorService.logError(
         error,
-        { operation: "Update Bot Avatars Batch", botCount: botIds.length, size },
+        {
+          operation: "Update Bot Avatars Batch",
+          botCount: botIds.length,
+          size,
+        },
         "high",
       );
 
@@ -254,12 +272,19 @@ export class ThumbnailService {
   ): Promise<Map<number, string> | undefined> {
     if (assetIds.length > 0) {
       try {
-        const thumbnailMap = await this.httpService.fetchAssetThumbnails(assetIds, size);
+        const thumbnailMap = await this.httpService.fetchAssetThumbnails(
+          assetIds,
+          size,
+        );
         return thumbnailMap;
       } catch (error) {
         await this.errorService.logError(
           error,
-          { operation: "Get Asset Thumbnails", assetCount: assetIds.length, size },
+          {
+            operation: "Get Asset Thumbnails",
+            assetCount: assetIds.length,
+            size,
+          },
           "medium",
         );
       }

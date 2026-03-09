@@ -75,13 +75,24 @@ export function verifyItemsMovement(
   const initialMap = createInventoryMap(initialInventory);
   const currentMap = createInventoryMap(currentInventory);
 
-  const userItemChanges = buildItemChanges(expectedUserItems, initialMap, currentMap, "decrease");
-  const botItemChanges = buildItemChanges(expectedBotItems, initialMap, currentMap, "increase");
+  const userItemChanges = buildItemChanges(
+    expectedUserItems,
+    initialMap,
+    currentMap,
+    "decrease",
+  );
+  const botItemChanges = buildItemChanges(
+    expectedBotItems,
+    initialMap,
+    currentMap,
+    "increase",
+  );
 
   const userGaveItems = hasExpectedChange(userItemChanges);
   const botGaveItems = hasExpectedChange(botItemChanges);
 
-  const hasExpectedMovement = userItemChanges.length > 0 || botItemChanges.length > 0;
+  const hasExpectedMovement =
+    userItemChanges.length > 0 || botItemChanges.length > 0;
   const itemsMoved = hasExpectedMovement && userGaveItems && botGaveItems;
 
   return {

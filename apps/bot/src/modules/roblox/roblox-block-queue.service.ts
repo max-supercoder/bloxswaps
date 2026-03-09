@@ -1,6 +1,11 @@
-import { Injectable, Logger, type OnModuleDestroy, type OnModuleInit } from "@nestjs/common";
-import noblox from "noblox.js";
 import type { Bot } from "@bloxswaps/database";
+import {
+  Injectable,
+  Logger,
+  type OnModuleDestroy,
+  type OnModuleInit,
+} from "@nestjs/common";
+import noblox from "noblox.js";
 import {
   ROBLOX_BLOCK_DURATION,
   ROBLOX_BLOCK_RATE_LIMIT,
@@ -12,9 +17,9 @@ import { IMPERSONATION_ALERTS_WEBHOOK } from "../../constants/webhook.constants"
 import { NotificationService } from "../notification/notification.service";
 import { CookieManagerService } from "../social/cookie-manager.service";
 import { SocialDatabaseService } from "../social/social-database.service";
-import { UserService } from "../user/user.service";
-import { TaskManagerService } from "../task/task-manager.service";
 import { RobloxUnblockTask } from "../task/roblox-unblock.task";
+import { TaskManagerService } from "../task/task-manager.service";
+import { UserService } from "../user/user.service";
 
 interface BlockRequest {
   userId: number;
@@ -27,9 +32,11 @@ type QueueType = "block" | "unblock";
 
 // Interface for the GameSessionManager dependency (injected later, not at construction)
 interface GameSessionManagerLike {
-  getAllLobbyPlayers(
-    botId: string,
-  ): Promise<Array<{ userId: number; displayName: string; username: string }> | null>;
+  getAllLobbyPlayers(botId: string): Promise<Array<{
+    userId: number;
+    displayName: string;
+    username: string;
+  }> | null>;
 }
 
 /**
@@ -43,8 +50,10 @@ export class RobloxBlockQueueService implements OnModuleInit, OnModuleDestroy {
   private gameSessionManager: GameSessionManagerLike | null = null;
   private blockQueue: BlockRequest[] = [];
   private unblockQueue: BlockRequest[] = [];
-  private blockedUsers: Map<number, { timestamp: number; botId: string; permanent?: boolean }> =
-    new Map();
+  private blockedUsers: Map<
+    number,
+    { timestamp: number; botId: string; permanent?: boolean }
+  > = new Map();
   private isProcessingBlocks = false;
   private isProcessingUnblocks = false;
   // Per-bot counters so each account's budget is tracked independently
@@ -152,7 +161,8 @@ export class RobloxBlockQueueService implements OnModuleInit, OnModuleDestroy {
       await this.checkBlockPreconditions(userId, botId);
 
       // Deduplicate: skip if already queued for this bot
-      if (this.blockQueue.some((r) => r.userId === userId && r.botId === botId)) return;
+      if (this.blockQueue.some((r) => r.userId === userId && r.botId === botId))
+        return;
 
       const cookieInfo = await this.cookieManager.getValidCookie(botId);
       const blockRequest = {
@@ -186,19 +196,27 @@ export class RobloxBlockQueueService implements OnModuleInit, OnModuleDestroy {
 
           for (let attempt = 1; attempt <= 3; attempt++) {
             try {
-              const isBlocked = await noblox.isBlocked(userId, "apis.roblox.com", {
-                session: cookieInfo.cookie,
-              });
+              const isBlocked = await noblox.isBlocked(
+                userId,
+                "apis.roblox.com",
+                {
+                  session: cookieInfo.cookie,
+                },
+              );
               if (isBlocked) break;
 
-              await noblox.block(userId, "apis.roblox.com", { session: cookieInfo.cookie });
+              await noblox.block(userId, "apis.roblox.com", {
+                session: cookieInfo.cookie,
+              });
               this.logger.log(
                 `[RobloxBlockQueue] Immediately blocked user ${userId} on bot ${owner.id}`,
               );
               break;
             } catch (error) {
               if (attempt < 3) {
-                await new Promise((resolve) => setTimeout(resolve, 1000 * attempt));
+                await new Promise((resolve) =>
+                  setTimeout(resolve, 1000 * attempt),
+                );
               } else {
                 this.logger.error(
                   `[RobloxBlockQueue] Failed to block user ${userId} on bot ${owner.id} after 3 attempts:`,
@@ -219,7 +237,10 @@ export class RobloxBlockQueueService implements OnModuleInit, OnModuleDestroy {
         });
       }
     } catch (error) {
-      this.logger.error(`[RobloxBlockQueue] Failed to cross-bot block user ${userId}:`, error);
+      this.logger.error(
+        `[RobloxBlockQueue] Failed to cross-bot block user ${userId}:`,
+        error,
+      );
     }
   }
 
@@ -227,7 +248,12 @@ export class RobloxBlockQueueService implements OnModuleInit, OnModuleDestroy {
    * Immediately block a user, bypassing the queue.
    * Still auto-unblocks after ROBLOX_BLOCK_DURATION.
    */
-  async blockUserImmediately(userId: number, botId: string, maxRetries = 3, permanent = false) {
+  async blockUserImmediately(
+    userId: number,
+    botId: string,
+    maxRetries = 3,
+    permanent = false,
+  ) {
     try {
       await this.checkBlockPreconditions(userId, botId);
 
@@ -240,7 +266,9 @@ export class RobloxBlockQueueService implements OnModuleInit, OnModuleDestroy {
           });
 
           if (isBlocked) {
-            this.logger.log(`[RobloxBlockQueue] User ${userId} already blocked on bot ${botId}`);
+            this.logger.log(
+              `[RobloxBlockQueue] User ${userId} already blocked on bot ${botId}`,
+            );
             break;
           }
 
@@ -248,7 +276,9 @@ export class RobloxBlockQueueService implements OnModuleInit, OnModuleDestroy {
             session: cookieInfo.cookie,
           });
 
-          this.logger.log(`[RobloxBlockQueue] Immediately blocked user ${userId} on bot ${botId}`);
+          this.logger.log(
+            `[RobloxBlockQueue] Immediately blocked user ${userId} on bot ${botId}`,
+          );
           break;
         } catch (error) {
           this.logger.error(
@@ -270,9 +300,16 @@ export class RobloxBlockQueueService implements OnModuleInit, OnModuleDestroy {
         }
       }
 
-      this.blockedUsers.set(userId, { timestamp: Date.now(), botId, permanent });
+      this.blockedUsers.set(userId, {
+        timestamp: Date.now(),
+        botId,
+        permanent,
+      });
     } catch (error) {
-      this.logger.error(`[RobloxBlockQueue] Failed to immediately block user ${userId}:`, error);
+      this.logger.error(
+        `[RobloxBlockQueue] Failed to immediately block user ${userId}:`,
+        error,
+      );
     }
   }
 
@@ -302,7 +339,8 @@ export class RobloxBlockQueueService implements OnModuleInit, OnModuleDestroy {
    * Rate limiting is tracked per botId so each account's independent budget is respected.
    */
   private async processQueue(type: QueueType): Promise<void> {
-    const isProcessing = type === "block" ? this.isProcessingBlocks : this.isProcessingUnblocks;
+    const isProcessing =
+      type === "block" ? this.isProcessingBlocks : this.isProcessingUnblocks;
     const queue = type === "block" ? this.blockQueue : this.unblockQueue;
 
     if (isProcessing || queue.length === 0) return;
@@ -314,9 +352,12 @@ export class RobloxBlockQueueService implements OnModuleInit, OnModuleDestroy {
     }
 
     try {
-      const rateLimit = type === "block" ? ROBLOX_BLOCK_RATE_LIMIT : ROBLOX_UNBLOCK_RATE_LIMIT;
-      const countMap = type === "block" ? this.blockCountByBot : this.unblockCountByBot;
-      const resetMap = type === "block" ? this.blockResetByBot : this.unblockResetByBot;
+      const rateLimit =
+        type === "block" ? ROBLOX_BLOCK_RATE_LIMIT : ROBLOX_UNBLOCK_RATE_LIMIT;
+      const countMap =
+        type === "block" ? this.blockCountByBot : this.unblockCountByBot;
+      const resetMap =
+        type === "block" ? this.blockResetByBot : this.unblockResetByBot;
       const now = Date.now();
 
       // Find the first queued request whose bot still has budget in the current window
@@ -344,9 +385,13 @@ export class RobloxBlockQueueService implements OnModuleInit, OnModuleDestroy {
       const request = queue.splice(requestIdx, 1)[0];
 
       try {
-        const isBlocked = await noblox.isBlocked(request.userId, "apis.roblox.com", {
-          session: request.cookie,
-        });
+        const isBlocked = await noblox.isBlocked(
+          request.userId,
+          "apis.roblox.com",
+          {
+            session: request.cookie,
+          },
+        );
         if (type === "block") {
           if (!isBlocked) {
             await noblox.block(request.userId, "apis.roblox.com", {
@@ -377,7 +422,10 @@ export class RobloxBlockQueueService implements OnModuleInit, OnModuleDestroy {
           }
         }
       } catch (error) {
-        this.logger.error(`[RobloxBlockQueue] Failed to ${type} user ${request.userId}:`, error);
+        this.logger.error(
+          `[RobloxBlockQueue] Failed to ${type} user ${request.userId}:`,
+          error,
+        );
       }
     } finally {
       if (type === "block") {
@@ -463,7 +511,12 @@ export class RobloxBlockQueueService implements OnModuleInit, OnModuleDestroy {
    * Schedule an unblock task for a user
    */
   private scheduleUnblockTask(userId: number, botId: string): void {
-    const unblockTask = new RobloxUnblockTask(botId, userId, this, this.cookieManager);
+    const unblockTask = new RobloxUnblockTask(
+      botId,
+      userId,
+      this,
+      this.cookieManager,
+    );
     this.taskManager.executeTask(unblockTask);
     this.logger.log(
       `[RobloxBlockQueue] Scheduled unblock task for user ${userId} from bot ${botId}`,
@@ -480,7 +533,8 @@ export class RobloxBlockQueueService implements OnModuleInit, OnModuleDestroy {
     blockRequestCount: number;
     unblockRequestCount: number;
   } {
-    const sum = (map: Map<string, number>) => [...map.values()].reduce((a, b) => a + b, 0);
+    const sum = (map: Map<string, number>) =>
+      [...map.values()].reduce((a, b) => a + b, 0);
     return {
       blockQueueLength: this.blockQueue.length,
       unblockQueueLength: this.unblockQueue.length,

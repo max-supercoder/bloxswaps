@@ -1,13 +1,15 @@
-import { Logger } from "@nestjs/common";
 import { type Bot, BotTradeStatus } from "@bloxswaps/database";
+import { Logger } from "@nestjs/common";
+import type { BotWebSocket } from "../../../common/types/connection.types";
 import { BLOCK_WARN_MESSAGE } from "../../../constants/bot.constants";
 import { MESSAGE_TYPES } from "../../../constants/messaging.constants";
-import type { BotWebSocket } from "../../../common/types/connection.types";
 import type { EventType, WebSocketMessage } from "../schemas";
 import type { TradeState } from "../websocket.types";
 import type { HandlerContext } from "./handler-context.service";
 
-export abstract class BaseEventHandler<TMessage extends WebSocketMessage = WebSocketMessage> {
+export abstract class BaseEventHandler<
+  TMessage extends WebSocketMessage = WebSocketMessage,
+> {
   protected readonly logger = new Logger(this.constructor.name);
 
   abstract readonly eventName: EventType;
@@ -19,7 +21,10 @@ export abstract class BaseEventHandler<TMessage extends WebSocketMessage = WebSo
       .getUserInventory(botId, username)
       .then((inventoryResponse) => {
         if (inventoryResponse.success && inventoryResponse.data?.items) {
-          this.ctx.inventoryService.updateUserInventory(username, inventoryResponse.data.items);
+          this.ctx.inventoryService.updateUserInventory(
+            username,
+            inventoryResponse.data.items,
+          );
         }
       })
       .catch((error: unknown) => {
@@ -32,10 +37,13 @@ export abstract class BaseEventHandler<TMessage extends WebSocketMessage = WebSo
   }
 
   public async updateBotInventory(bot: Bot): Promise<void> {
-    const inventoryResponse = await this.ctx.gameSessionManager.getUserInventory(bot.id, bot.name);
+    const inventoryResponse =
+      await this.ctx.gameSessionManager.getUserInventory(bot.id, bot.name);
 
     if (!inventoryResponse.success) {
-      throw new Error(inventoryResponse.error || "Failed to fetch bot inventory from game");
+      throw new Error(
+        inventoryResponse.error || "Failed to fetch bot inventory from game",
+      );
     }
 
     if (!inventoryResponse.data?.items) {
@@ -56,15 +64,30 @@ export abstract class BaseEventHandler<TMessage extends WebSocketMessage = WebSo
     return true;
   }
 
-  protected async informIfMoreTrades(tradeState: TradeState, botId: Bot["id"]): Promise<void> {
-    const updatedTrade = await this.ctx.tradeService.getBotTradeById(tradeState.tradeId, true);
+  protected async informIfMoreTrades(
+    tradeState: TradeState,
+    botId: Bot["id"],
+  ): Promise<void> {
+    const updatedTrade = await this.ctx.tradeService.getBotTradeById(
+      tradeState.tradeId,
+      true,
+    );
     if (!updatedTrade) {
-      this.log("error", "Missing updated trade", { botId, tradeId: tradeState.tradeId });
+      this.log("error", "Missing updated trade", {
+        botId,
+        tradeId: tradeState.tradeId,
+      });
       return;
     }
-    const parentTrade = await this.ctx.tradeService.getTradeById(updatedTrade.tradeId, true);
+    const parentTrade = await this.ctx.tradeService.getTradeById(
+      updatedTrade.tradeId,
+      true,
+    );
     if (!parentTrade) {
-      this.log("error", "Missing parent trade", { botId, tradeId: updatedTrade.tradeId });
+      this.log("error", "Missing parent trade", {
+        botId,
+        tradeId: updatedTrade.tradeId,
+      });
       return;
     }
     const nextPending = parentTrade.botTrades.find(
@@ -75,10 +98,13 @@ export abstract class BaseEventHandler<TMessage extends WebSocketMessage = WebSo
 
     this.log("info", "Next pending bot", { nextPending });
 
-    const username = parentTrade.user.robloxUsername ?? parentTrade.user.robloxDisplayName;
+    const username =
+      parentTrade.user.robloxUsername ?? parentTrade.user.robloxDisplayName;
 
     if (nextPending) {
-      const nextBot = await this.ctx.botService.database.getBotById(nextPending.botId);
+      const nextBot = await this.ctx.botService.database.getBotById(
+        nextPending.botId,
+      );
       const nextBotName = nextBot?.name || "the next bot";
       await this.ctx.gameSessionManager.sendUserMessage(
         botId,
@@ -86,7 +112,8 @@ export abstract class BaseEventHandler<TMessage extends WebSocketMessage = WebSo
         username,
         `The next trade is with ${nextBotName}. Please join that bot next. `,
       );
-      this.ctx.socialService.sendFriendRequest(nextPending.botId, parentTrade.user.robloxUserId)
+      this.ctx.socialService
+        .sendFriendRequest(nextPending.botId, parentTrade.user.robloxUserId)
         .then(() =>
           this.ctx.gameSessionManager
             .sendUserMessage(
@@ -95,9 +122,13 @@ export abstract class BaseEventHandler<TMessage extends WebSocketMessage = WebSo
               username,
               `${nextBotName} tried sending you a connection request`,
             )
-            .catch((e: unknown) => this.logger.error("Failed to send connection request message", e)),
+            .catch((e: unknown) =>
+              this.logger.error("Failed to send connection request message", e),
+            ),
         )
-        .catch((e: unknown) => this.logger.error("Failed to send friend request", e));
+        .catch((e: unknown) =>
+          this.logger.error("Failed to send friend request", e),
+        );
     } else {
       await this.ctx.gameSessionManager.sendUserMessage(
         botId,
@@ -114,10 +145,18 @@ export abstract class BaseEventHandler<TMessage extends WebSocketMessage = WebSo
     );
   }
 
-  protected async rejectTrade(botId: string, cancelTradeId?: string, cancelReason?: string): Promise<void> {
-    const ops: Promise<unknown>[] = [this.ctx.gameSessionManager.declineTrade(botId)];
+  protected async rejectTrade(
+    botId: string,
+    cancelTradeId?: string,
+    cancelReason?: string,
+  ): Promise<void> {
+    const ops: Promise<unknown>[] = [
+      this.ctx.gameSessionManager.declineTrade(botId),
+    ];
     if (cancelTradeId && cancelReason)
-      ops.push(this.ctx.tradeService.cancelEntireTrade(cancelTradeId, cancelReason));
+      ops.push(
+        this.ctx.tradeService.cancelEntireTrade(cancelTradeId, cancelReason),
+      );
     await Promise.all(ops);
   }
 

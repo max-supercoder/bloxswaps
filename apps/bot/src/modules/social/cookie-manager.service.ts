@@ -1,8 +1,8 @@
 import { Injectable } from "@nestjs/common";
 import { BotDatabaseService } from "../bot/bot-database.service";
 import { SOCIALS_CONFIG } from "./constants/social.constants";
-import type { CookieInfo } from "./types/social.types";
 import { CacheInstance } from "./social-cache.service";
+import type { CookieInfo } from "./types/social.types";
 
 /**
  * Enhanced Cookie Management System
@@ -64,7 +64,8 @@ export class CookieManagerService {
 
       // Reset index if needed
       const currentIndex = this.currentIndexes.get(owner) || 0;
-      if (currentIndex >= filteredCookies.length) this.currentIndexes.set(owner, 0);
+      if (currentIndex >= filteredCookies.length)
+        this.currentIndexes.set(owner, 0);
 
       // Clear from cache
       this.validCookieCache.delete(owner);

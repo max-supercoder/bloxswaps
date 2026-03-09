@@ -1,6 +1,6 @@
 import { Injectable } from "@nestjs/common";
-import { TRADE_INTEGRITY_WEBHOOK } from "../../../../constants/webhook.constants";
 import { sendDiscordNotification } from "../../../../common/utils/discord-notification";
+import { TRADE_INTEGRITY_WEBHOOK } from "../../../../constants/webhook.constants";
 import type { TradeIdTimeoutMessage } from "../../schemas";
 import { BaseEventHandler } from "../base.handler";
 import { HandlerContext } from "../handler-context.service";
@@ -19,7 +19,11 @@ export class TradeIdTimeoutHandler extends BaseEventHandler<TradeIdTimeoutMessag
 
     const botState = this.ctx.gameSessionManager.getBotState(botId);
     if (!botState?.currentTrade) {
-      this.log("info", "Trade ID timeout for already-resolved trade, ignoring", { botId });
+      this.log(
+        "info",
+        "Trade ID timeout for already-resolved trade, ignoring",
+        { botId },
+      );
       return;
     }
 

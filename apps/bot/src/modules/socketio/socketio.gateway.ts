@@ -1,7 +1,12 @@
-import { Injectable, Logger, type OnModuleInit, type OnModuleDestroy } from "@nestjs/common";
-import { HttpAdapterHost } from "@nestjs/core";
+import {
+  Injectable,
+  Logger,
+  type OnModuleDestroy,
+  type OnModuleInit,
+} from "@nestjs/common";
 import { ConfigService } from "@nestjs/config";
-import { Server as SocketIOServer, type Socket } from "socket.io";
+import { HttpAdapterHost } from "@nestjs/core";
+import { type Socket, Server as SocketIOServer } from "socket.io";
 import { BotSocketIoHandler } from "./handlers/bot-socketio.handler";
 import { InventorySocketIoHandler } from "./handlers/inventory-socketio.handler";
 
@@ -27,7 +32,11 @@ export class SocketIoGateway implements OnModuleInit, OnModuleDestroy {
     const allowedOriginsRaw = this.configService.get<string>("ALLOWED_ORIGINS");
     const allowedOrigins = allowedOriginsRaw
       ? allowedOriginsRaw.split(",")
-      : ["http://localhost:3000", "http://localhost:5173", "https://firecamp.dev"];
+      : [
+          "http://localhost:3000",
+          "http://localhost:5173",
+          "https://firecamp.dev",
+        ];
 
     this.io = new SocketIOServer(server, {
       cors: {
@@ -63,7 +72,9 @@ export class SocketIoGateway implements OnModuleInit, OnModuleDestroy {
 
       // Handle disconnection
       socket.on("disconnect", (reason: string) => {
-        this.logger.log(`Admin client disconnected: ${socket.id}, reason: ${reason}`);
+        this.logger.log(
+          `Admin client disconnected: ${socket.id}, reason: ${reason}`,
+        );
       });
 
       // Handle errors
@@ -79,17 +90,38 @@ export class SocketIoGateway implements OnModuleInit, OnModuleDestroy {
   private registerInventoryHandlers(socket: Socket): void {
     // Bot inventory management
     socket.on("getBotInventory", this.inventorySocketIoHandler.getBotInventory);
-    socket.on("syncBotInventory", this.inventorySocketIoHandler.syncBotInventory);
-    socket.on("syncAllBotInventories", this.inventorySocketIoHandler.syncAllBotInventories);
-    socket.on("syncAvailableQuantity", this.inventorySocketIoHandler.syncAvailableQuantity);
-    socket.on("triggerItemDetailsSync", this.inventorySocketIoHandler.triggerItemDetailsSync);
+    socket.on(
+      "syncBotInventory",
+      this.inventorySocketIoHandler.syncBotInventory,
+    );
+    socket.on(
+      "syncAllBotInventories",
+      this.inventorySocketIoHandler.syncAllBotInventories,
+    );
+    socket.on(
+      "syncAvailableQuantity",
+      this.inventorySocketIoHandler.syncAvailableQuantity,
+    );
+    socket.on(
+      "triggerItemDetailsSync",
+      this.inventorySocketIoHandler.triggerItemDetailsSync,
+    );
 
     // User inventory management
-    socket.on("getUserInventory", this.inventorySocketIoHandler.getUserInventory);
+    socket.on(
+      "getUserInventory",
+      this.inventorySocketIoHandler.getUserInventory,
+    );
 
     // Automated sync
-    socket.on("getAutomatedSyncStatus", this.inventorySocketIoHandler.getAutomatedSyncStatus);
-    socket.on("toggleAutomatedSync", this.inventorySocketIoHandler.toggleAutomatedSync);
+    socket.on(
+      "getAutomatedSyncStatus",
+      this.inventorySocketIoHandler.getAutomatedSyncStatus,
+    );
+    socket.on(
+      "toggleAutomatedSync",
+      this.inventorySocketIoHandler.toggleAutomatedSync,
+    );
 
     this.logger.log(`Registered inventory handlers for ${socket.id}`);
   }

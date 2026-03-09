@@ -1,20 +1,24 @@
-import { Injectable, Logger, type OnModuleInit, type OnModuleDestroy } from "@nestjs/common";
+import {
+  Injectable,
+  Logger,
+  type OnModuleDestroy,
+  type OnModuleInit,
+} from "@nestjs/common";
 import { HttpAdapterHost } from "@nestjs/core";
 import { WebSocket, WebSocketServer } from "ws";
 import type { BotWebSocket } from "../../common/types/connection.types";
-import type { WebSocketMessage } from "./schemas";
+import { sendDiscordNotification } from "../../common/utils/discord-notification";
+import { TRADE_INTEGRITY_WEBHOOK } from "../../constants/webhook.constants";
+import { BotService } from "../bot/bot.service";
+import { BotCommunicationManagerService } from "./bot-communication-manager.service";
+import { EventManagerService } from "./event-manager.service";
+import { GameSessionManagerService } from "./game-session-manager.service";
+import type { EventType, WebSocketMessage } from "./schemas";
 import {
   formatValidationError,
   validateMessageUnion,
 } from "./utils/websocket-validation";
 import { WebSocketManagerService } from "./websocket-manager.service";
-import { EventManagerService } from "./event-manager.service";
-import { BotCommunicationManagerService } from "./bot-communication-manager.service";
-import { GameSessionManagerService } from "./game-session-manager.service";
-import { BotService } from "../bot/bot.service";
-import type { EventType } from "./schemas";
-import { sendDiscordNotification } from "../../common/utils/discord-notification";
-import { TRADE_INTEGRITY_WEBHOOK } from "../../constants/webhook.constants";
 
 /**
  * WebSocket Gateway for bot communication
@@ -81,9 +85,13 @@ export class WebSocketGateway implements OnModuleInit, OnModuleDestroy {
       try {
         this.botCommunicationManager.cleanupExpiredOperations();
 
-        const pendingCount = this.botCommunicationManager.getPendingOperationsCount();
+        const pendingCount =
+          this.botCommunicationManager.getPendingOperationsCount();
         // Only log if there are many pending operations or in development
-        if (pendingCount > 20 || (process.env.NODE_ENV === "development" && pendingCount > 5)) {
+        if (
+          pendingCount > 20 ||
+          (process.env.NODE_ENV === "development" && pendingCount > 5)
+        ) {
           this.logger.log(`${pendingCount} pending operations remaining`);
         }
       } catch (error) {
@@ -92,12 +100,23 @@ export class WebSocketGateway implements OnModuleInit, OnModuleDestroy {
     }, 30000); // 30 seconds
   }
 
-  private handleCriticalValidationFailure(botId: string, messageType: string, error: string): void {
-    this.logger.error(`Critical trade validation failure for bot ${botId}: ${messageType} - ${error}`);
-
-    this.gameSessionManager.declineTrade(botId).catch((err) =>
-      this.logger.error(`Failed to decline trade for bot ${botId} after validation failure`, err),
+  private handleCriticalValidationFailure(
+    botId: string,
+    messageType: string,
+    error: string,
+  ): void {
+    this.logger.error(
+      `Critical trade validation failure for bot ${botId}: ${messageType} - ${error}`,
     );
+
+    this.gameSessionManager
+      .declineTrade(botId)
+      .catch((err) =>
+        this.logger.error(
+          `Failed to decline trade for bot ${botId} after validation failure`,
+          err,
+        ),
+      );
     this.gameSessionManager.clearBotTrade(botId);
 
     sendDiscordNotification(
@@ -133,9 +152,17 @@ export class WebSocketGateway implements OnModuleInit, OnModuleDestroy {
               parsedMessage,
             });
 
-            const criticalTradeEvents = ["trade_started", "trade_accept_requested", "trade_completed"];
+            const criticalTradeEvents = [
+              "trade_started",
+              "trade_accept_requested",
+              "trade_completed",
+            ];
             if (botId && criticalTradeEvents.includes(messageType)) {
-              this.handleCriticalValidationFailure(botId, messageType, validationResult.error ?? "Unknown validation error");
+              this.handleCriticalValidationFailure(
+                botId,
+                messageType,
+                validationResult.error ?? "Unknown validation error",
+              );
             }
             return;
           }
@@ -148,7 +175,10 @@ export class WebSocketGateway implements OnModuleInit, OnModuleDestroy {
 
         // Handle bot action responses with messageId FIRST (highest priority)
         if (message.messageId && message.type === "bot_action_response") {
-          this.botCommunicationManager.handleResponse(message.messageId, message);
+          this.botCommunicationManager.handleResponse(
+            message.messageId,
+            message,
+          );
           return;
         }
 
@@ -192,7 +222,9 @@ export class WebSocketGateway implements OnModuleInit, OnModuleDestroy {
     // Handle connection close
     ws.on("close", async (code: number, reason: string) => {
       if (ws.id) {
-        this.logger.log(`Bot ${ws.id} disconnected with code ${code}: ${reason}`);
+        this.logger.log(
+          `Bot ${ws.id} disconnected with code ${code}: ${reason}`,
+        );
 
         // Update in-memory game session state to reflect disconnection
         this.gameSessionManager.updateBotState(ws.id, {
@@ -207,7 +239,9 @@ export class WebSocketGateway implements OnModuleInit, OnModuleDestroy {
         // Notify the BotManager of disconnection
         this.botService.handleDisconnection(ws.id);
       } else {
-        this.logger.log(`Unidentified connection closed with code ${code}: ${reason}`);
+        this.logger.log(
+          `Unidentified connection closed with code ${code}: ${reason}`,
+        );
       }
     });
   }

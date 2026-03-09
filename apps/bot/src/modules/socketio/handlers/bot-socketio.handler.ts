@@ -20,10 +20,14 @@ export class BotSocketIoHandler {
 
   constructor(private readonly botService: BotService) {}
 
-  restartBot = async (data: BotIdData, callback: (data: BotResponse) => void): Promise<void> => {
+  restartBot = async (
+    data: BotIdData,
+    callback: (data: BotResponse) => void,
+  ): Promise<void> => {
     try {
       if (!data?.botId) {
-        if (callback) callback({ success: false, message: "botId is required" });
+        if (callback)
+          callback({ success: false, message: "botId is required" });
         return;
       }
 
@@ -31,7 +35,11 @@ export class BotSocketIoHandler {
       this.botService.clearReconnectState(data.botId);
       await this.botService.tryReconnect(data.botId);
 
-      if (callback) callback({ success: true, message: `Bot ${data.botId} restarted successfully` });
+      if (callback)
+        callback({
+          success: true,
+          message: `Bot ${data.botId} restarted successfully`,
+        });
     } catch (error) {
       this.logger.error(`Error restarting bot ${data?.botId}:`, error);
       if (callback) {
@@ -43,10 +51,14 @@ export class BotSocketIoHandler {
     }
   };
 
-  resetVipServer = async (data: BotIdData, callback: (data: BotResponse) => void): Promise<void> => {
+  resetVipServer = async (
+    data: BotIdData,
+    callback: (data: BotResponse) => void,
+  ): Promise<void> => {
     try {
       if (!data?.botId) {
-        if (callback) callback({ success: false, message: "botId is required" });
+        if (callback)
+          callback({ success: false, message: "botId is required" });
         return;
       }
 
@@ -55,7 +67,10 @@ export class BotSocketIoHandler {
 
       if (callback) callback({ success: true, message: joinCode });
     } catch (error) {
-      this.logger.error(`Error resetting VIP server for bot ${data?.botId}:`, error);
+      this.logger.error(
+        `Error resetting VIP server for bot ${data?.botId}:`,
+        error,
+      );
       if (callback) {
         callback({
           success: false,

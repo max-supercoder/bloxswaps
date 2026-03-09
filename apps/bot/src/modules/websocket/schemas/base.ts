@@ -9,7 +9,6 @@ export const BaseMessageSchema = z.object({
   timestamp: z.number().optional(),
 });
 
-
 const InventoryDebugEntrySchema = z.object({
   name: z.string(),
   section: z.string(),

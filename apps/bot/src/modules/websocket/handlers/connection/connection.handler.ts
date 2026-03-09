@@ -1,17 +1,17 @@
-import { Injectable } from "@nestjs/common";
 import type { Bot } from "@bloxswaps/database";
-import { LOBBY_CLEANING_INTERVAL } from "../../../../constants/bot.constants";
+import { Injectable } from "@nestjs/common";
+import { ConfigService } from "@nestjs/config";
 import type { BotWebSocket } from "../../../../common/types/connection.types";
-import type { OnConnectMessage } from "../../schemas";
+import { LOBBY_CLEANING_INTERVAL } from "../../../../constants/bot.constants";
 import { IMPERSONATION_ALERTS_WEBHOOK } from "../../../../constants/webhook.constants";
+import { RobloxBlockQueueService } from "../../../roblox/roblox-block-queue.service";
+import { InventorySyncTask } from "../../../task/inventory-sync.task";
+import { TaskManagerService } from "../../../task/task-manager.service";
+import type { OnConnectMessage } from "../../schemas";
 import { checkImpersonation } from "../../utils/impersonation-detection";
+import { WebSocketManagerService } from "../../websocket-manager.service";
 import { BaseEventHandler } from "../base.handler";
 import { HandlerContext } from "../handler-context.service";
-import { WebSocketManagerService } from "../../websocket-manager.service";
-import { RobloxBlockQueueService } from "../../../roblox/roblox-block-queue.service";
-import { TaskManagerService } from "../../../task/task-manager.service";
-import { InventorySyncTask } from "../../../task/inventory-sync.task";
-import { ConfigService } from "@nestjs/config";
 
 /**
  * Handles bot connection and authentication
@@ -38,7 +38,8 @@ export class ConnectionHandler extends BaseEventHandler<OnConnectMessage> {
       const botState = this.ctx.gameSessionManager.getBotState(botId);
       if (botState?.currentTrade) return;
 
-      const currentPlayers = await this.ctx.gameSessionManager.getAllLobbyPlayers(botId);
+      const currentPlayers =
+        await this.ctx.gameSessionManager.getAllLobbyPlayers(botId);
 
       const playersToSendTradeRequestsTo: typeof currentPlayers = [];
 
@@ -46,16 +47,21 @@ export class ConnectionHandler extends BaseEventHandler<OnConnectMessage> {
         const robloxUsername = player.username;
         const robloxUserId = player.userId;
 
-        if (this.robloxBlockQueueService.hasDelayedBlock(robloxUserId)) continue;
+        if (this.robloxBlockQueueService.hasDelayedBlock(robloxUserId))
+          continue;
 
-        const isBot = await this.ctx.botService.database.getBotById(robloxUserId.toString());
+        const isBot = await this.ctx.botService.database.getBotById(
+          robloxUserId.toString(),
+        );
         const usernameCheck = checkImpersonation(robloxUsername);
         const displayNameCheck = checkImpersonation(player.displayName);
         const isLikelyImpersonator =
           usernameCheck.isImpersonator || displayNameCheck.isImpersonator;
 
         if (!isBot && isLikelyImpersonator) {
-          const match = usernameCheck.isImpersonator ? usernameCheck : displayNameCheck;
+          const match = usernameCheck.isImpersonator
+            ? usernameCheck
+            : displayNameCheck;
           const method = match.isCloseToBotName
             ? match.hasCore && match.hasSwap
               ? "pattern+editdist"
@@ -73,7 +79,10 @@ export class ConnectionHandler extends BaseEventHandler<OnConnectMessage> {
             IMPERSONATION_ALERTS_WEBHOOK,
           );
           if (match.isCloseToBotName) {
-            await this.robloxBlockQueueService.blockUserImmediately(robloxUserId, botId);
+            await this.robloxBlockQueueService.blockUserImmediately(
+              robloxUserId,
+              botId,
+            );
             continue;
           }
         }
@@ -124,7 +133,10 @@ export class ConnectionHandler extends BaseEventHandler<OnConnectMessage> {
     try {
       const { id: botId, authToken } = message;
 
-      this.log("info", "Bot connection attempt", { botId, hasToken: !!authToken });
+      this.log("info", "Bot connection attempt", {
+        botId,
+        hasToken: !!authToken,
+      });
 
       // Validate auth token
       if (!this.isValidAuthToken(authToken)) {
@@ -168,7 +180,9 @@ export class ConnectionHandler extends BaseEventHandler<OnConnectMessage> {
       // Trigger inventory sync immediately upon successful authentication
       this.triggerInventorySync(botId);
 
-      this.lobbyCheck(botId).catch((err: unknown) => this.logger.error("Lobby check failed", err));
+      this.lobbyCheck(botId).catch((err: unknown) =>
+        this.logger.error("Lobby check failed", err),
+      );
       if (!this.lobbyCheckInterval)
         this.lobbyCheckInterval = setInterval(
           () =>
@@ -214,7 +228,9 @@ export class ConnectionHandler extends BaseEventHandler<OnConnectMessage> {
    */
   private async triggerInventorySync(botId: string): Promise<void> {
     try {
-      this.log("info", "Triggering inventory sync for newly connected bot", { botId });
+      this.log("info", "Triggering inventory sync for newly connected bot", {
+        botId,
+      });
 
       const syncTask = new InventorySyncTask(
         botId,
@@ -228,7 +244,9 @@ export class ConnectionHandler extends BaseEventHandler<OnConnectMessage> {
         .executeTask(syncTask)
         .then((result) => {
           if (result) {
-            this.log("info", "Inventory sync completed successfully", { botId });
+            this.log("info", "Inventory sync completed successfully", {
+              botId,
+            });
           } else {
             this.log("error", "Inventory sync failed", { botId });
 
@@ -244,7 +262,9 @@ export class ConnectionHandler extends BaseEventHandler<OnConnectMessage> {
               this.log("info", "Retrying inventory sync", { botId });
               this.taskManagerService
                 .executeTask(retryTask)
-                .catch((err: unknown) => this.logger.error("Retry inventory sync failed", err));
+                .catch((err: unknown) =>
+                  this.logger.error("Retry inventory sync failed", err),
+                );
             }
           }
         })
