@@ -13,17 +13,22 @@ type ItemChange = {
   actual: number;
 };
 
+type VerificationSignal = boolean | null;
+
 interface InventoryVerificationResult {
+  verificationMode: "full" | "bot_only" | "user_only";
   tradeSettled: boolean;
   details: {
     hasExpectedUserItems: boolean;
     hasExpectedBotItems: boolean;
-    userLostExpectedItems: boolean;
-    botReceivedExpectedUserItems: boolean;
-    botLostExpectedItems: boolean;
-    userReceivedExpectedBotItems: boolean;
-    userToBotSettled: boolean;
-    botToUserSettled: boolean;
+    hasCurrentUserInventory: boolean;
+    hasCurrentBotInventory: boolean;
+    userLostExpectedItems: VerificationSignal;
+    botReceivedExpectedUserItems: VerificationSignal;
+    botLostExpectedItems: VerificationSignal;
+    userReceivedExpectedBotItems: VerificationSignal;
+    userToBotSettled: VerificationSignal;
+    botToUserSettled: VerificationSignal;
     userLossChanges: ItemChange[];
     botReceiptChanges: ItemChange[];
     botLossChanges: ItemChange[];
@@ -74,11 +79,22 @@ function hasExpectedChange(changes: ItemChange[]): boolean {
   return changes.every((change) => change.actual >= change.expected);
 }
 
+function resolveLegSettlement(
+  hasExpectedItems: boolean,
+  leftSignal: VerificationSignal,
+  rightSignal: VerificationSignal,
+): VerificationSignal {
+  if (!hasExpectedItems) return true;
+  if (leftSignal === false || rightSignal === false) return false;
+  if (leftSignal === true && rightSignal === true) return true;
+  return null;
+}
+
 export function verifyTradeSettlement(params: {
   initialUserInventory: InventoryItem[];
-  currentUserInventory: InventoryItem[];
+  currentUserInventory?: InventoryItem[] | null;
   initialBotInventory: InventoryItem[];
-  currentBotInventory: InventoryItem[];
+  currentBotInventory?: InventoryItem[] | null;
   expectedUserItems: TradeItem[];
   expectedBotItems: TradeItem[];
 }): InventoryVerificationResult {
@@ -92,55 +108,71 @@ export function verifyTradeSettlement(params: {
   } = params;
 
   const initialUserMap = createInventoryMap(initialUserInventory);
-  const currentUserMap = createInventoryMap(currentUserInventory);
   const initialBotMap = createInventoryMap(initialBotInventory);
-  const currentBotMap = createInventoryMap(currentBotInventory);
-
-  const userLossChanges = buildItemChanges(
-    expectedUserItems,
-    initialUserMap,
-    currentUserMap,
-    "decrease",
-  );
-  const botReceiptChanges = buildItemChanges(
-    expectedUserItems,
-    initialBotMap,
-    currentBotMap,
-    "increase",
-  );
-  const botLossChanges = buildItemChanges(
-    expectedBotItems,
-    initialBotMap,
-    currentBotMap,
-    "decrease",
-  );
-  const userReceiptChanges = buildItemChanges(
-    expectedBotItems,
-    initialUserMap,
-    currentUserMap,
-    "increase",
-  );
-
+  const hasCurrentUserInventory = !!currentUserInventory;
+  const hasCurrentBotInventory = !!currentBotInventory;
+  const currentUserMap = hasCurrentUserInventory
+    ? createInventoryMap(currentUserInventory)
+    : undefined;
+  const currentBotMap = hasCurrentBotInventory
+    ? createInventoryMap(currentBotInventory)
+    : undefined;
   const hasExpectedUserItems = expectedUserItems.length > 0;
   const hasExpectedBotItems = expectedBotItems.length > 0;
 
-  const userLostExpectedItems = hasExpectedUserItems && hasExpectedChange(userLossChanges);
-  const botReceivedExpectedUserItems = hasExpectedUserItems && hasExpectedChange(botReceiptChanges);
-  const botLostExpectedItems = hasExpectedBotItems && hasExpectedChange(botLossChanges);
-  const userReceivedExpectedBotItems = hasExpectedBotItems && hasExpectedChange(userReceiptChanges);
+  const userLossChanges =
+    hasExpectedUserItems && currentUserMap
+      ? buildItemChanges(expectedUserItems, initialUserMap, currentUserMap, "decrease")
+      : [];
+  const botReceiptChanges =
+    hasExpectedUserItems && currentBotMap
+      ? buildItemChanges(expectedUserItems, initialBotMap, currentBotMap, "increase")
+      : [];
+  const botLossChanges =
+    hasExpectedBotItems && currentBotMap
+      ? buildItemChanges(expectedBotItems, initialBotMap, currentBotMap, "decrease")
+      : [];
+  const userReceiptChanges =
+    hasExpectedBotItems && currentUserMap
+      ? buildItemChanges(expectedBotItems, initialUserMap, currentUserMap, "increase")
+      : [];
 
-  const userToBotSettled =
-    !hasExpectedUserItems || (userLostExpectedItems && botReceivedExpectedUserItems);
-  const botToUserSettled =
-    !hasExpectedBotItems || (botLostExpectedItems && userReceivedExpectedBotItems);
+  const userLostExpectedItems =
+    hasExpectedUserItems && hasCurrentUserInventory ? hasExpectedChange(userLossChanges) : null;
+  const botReceivedExpectedUserItems =
+    hasExpectedUserItems && hasCurrentBotInventory ? hasExpectedChange(botReceiptChanges) : null;
+  const botLostExpectedItems =
+    hasExpectedBotItems && hasCurrentBotInventory ? hasExpectedChange(botLossChanges) : null;
+  const userReceivedExpectedBotItems =
+    hasExpectedBotItems && hasCurrentUserInventory ? hasExpectedChange(userReceiptChanges) : null;
+
+  const userToBotSettled = resolveLegSettlement(
+    hasExpectedUserItems,
+    userLostExpectedItems,
+    botReceivedExpectedUserItems,
+  );
+  const botToUserSettled = resolveLegSettlement(
+    hasExpectedBotItems,
+    botLostExpectedItems,
+    userReceivedExpectedBotItems,
+  );
   const hasExpectedMovement = hasExpectedUserItems || hasExpectedBotItems;
-  const tradeSettled = hasExpectedMovement && userToBotSettled && botToUserSettled;
+  const tradeSettled =
+    hasExpectedMovement && userToBotSettled === true && botToUserSettled === true;
 
   return {
+    verificationMode:
+      hasCurrentUserInventory && hasCurrentBotInventory
+        ? "full"
+        : hasCurrentBotInventory
+          ? "bot_only"
+          : "user_only",
     tradeSettled,
     details: {
       hasExpectedUserItems,
       hasExpectedBotItems,
+      hasCurrentUserInventory,
+      hasCurrentBotInventory,
       userLostExpectedItems,
       botReceivedExpectedUserItems,
       botLostExpectedItems,

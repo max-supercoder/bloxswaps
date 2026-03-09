@@ -31,7 +31,11 @@ type TradeSettlementAssessment = {
   initialBotInventoryEntries?: number;
   currentBotInventoryEntries?: number;
   error?: string;
+  userInventoryError?: string;
+  botInventoryError?: string;
 };
+
+type InventorySnapshot = Array<{ quantity: number; type: string; inGameName: string }>;
 
 const MAX_TRADE_HISTORY_ALERT_ENTRIES = 8;
 const MAX_TRADE_HISTORY_META_LENGTH = 220;
@@ -183,10 +187,35 @@ export class TradeCancelledHandler extends BaseEventHandler<TradeCancelledMessag
     }
 
     try {
-      const { currentUserInventory, currentBotInventory } = await this.loadCurrentTradeInventories(
-        botId,
-        tradeState,
-      );
+      const { currentUserInventory, currentBotInventory, userInventoryError, botInventoryError } =
+        await this.loadCurrentTradeInventories(botId, tradeState);
+
+      if (!currentUserInventory && !currentBotInventory) {
+        const errorMessage =
+          [userInventoryError, botInventoryError].filter(Boolean).join(" | ") ||
+          "Failed to fetch live user and bot inventories";
+
+        this.log(
+          "error",
+          "Trade integrity: inventory verification failed, defaulting to cancellation",
+          {
+            botId,
+            botTradeId: tradeState.tradeId,
+            databaseUserId: tradeState.userId,
+            robloxUserId: tradeState.robloxUserId,
+            robloxUsername: tradeState.robloxUsername,
+            error: errorMessage,
+          },
+        );
+        return {
+          outcome: "verification_failed",
+          error: errorMessage,
+          userInventoryError,
+          botInventoryError,
+          initialUserInventoryEntries: initialUserInventory.length,
+          initialBotInventoryEntries: initialBotInventory.length,
+        };
+      }
 
       const verification = verifyTradeSettlement({
         initialUserInventory,
@@ -205,9 +234,9 @@ export class TradeCancelledHandler extends BaseEventHandler<TradeCancelledMessag
             : "clean_cancel",
         verification,
         initialUserInventoryEntries: initialUserInventory.length,
-        currentUserInventoryEntries: currentUserInventory.length,
+        currentUserInventoryEntries: currentUserInventory?.length,
         initialBotInventoryEntries: initialBotInventory.length,
-        currentBotInventoryEntries: currentBotInventory.length,
+        currentBotInventoryEntries: currentBotInventory?.length,
       };
 
       this.log("info", "Trade integrity verification result", {
@@ -216,6 +245,7 @@ export class TradeCancelledHandler extends BaseEventHandler<TradeCancelledMessag
         databaseUserId: tradeState.userId,
         robloxUserId: tradeState.robloxUserId,
         robloxUsername: tradeState.robloxUsername,
+        verificationMode: verification.verificationMode,
         integrityOutcome: assessment.outcome,
         tradeSettled: verification.tradeSettled,
         userLostExpectedItems: verification.details.userLostExpectedItems,
@@ -231,26 +261,40 @@ export class TradeCancelledHandler extends BaseEventHandler<TradeCancelledMessag
         userLossChanges: this.formatItemChanges(
           verification.details.userLossChanges,
           verification.details.hasExpectedUserItems,
+          verification.details.hasCurrentUserInventory,
+          "user inventory unavailable",
         ),
         botReceiptChanges: this.formatItemChanges(
           verification.details.botReceiptChanges,
           verification.details.hasExpectedUserItems,
+          verification.details.hasCurrentBotInventory,
+          "bot inventory unavailable",
         ),
         botLossChanges: this.formatItemChanges(
           verification.details.botLossChanges,
           verification.details.hasExpectedBotItems,
+          verification.details.hasCurrentBotInventory,
+          "bot inventory unavailable",
         ),
         userReceiptChanges: this.formatItemChanges(
           verification.details.userReceiptChanges,
           verification.details.hasExpectedBotItems,
+          verification.details.hasCurrentUserInventory,
+          "user inventory unavailable",
         ),
         initialUserInventoryEntries: assessment.initialUserInventoryEntries,
         currentUserInventoryEntries: assessment.currentUserInventoryEntries,
         initialBotInventoryEntries: assessment.initialBotInventoryEntries,
         currentBotInventoryEntries: assessment.currentBotInventoryEntries,
+        userInventoryError,
+        botInventoryError,
       });
 
-      return assessment;
+      return {
+        ...assessment,
+        userInventoryError,
+        botInventoryError,
+      };
     } catch (error) {
       const errorMessage = error instanceof Error ? error.message : String(error);
       this.log(
@@ -277,11 +321,11 @@ export class TradeCancelledHandler extends BaseEventHandler<TradeCancelledMessag
   private hasPartialSettlementSignals(verification: TradeSettlementVerification): boolean {
     return (
       (verification.details.hasExpectedUserItems &&
-        (verification.details.userLostExpectedItems ||
-          verification.details.botReceivedExpectedUserItems)) ||
+        (verification.details.userLostExpectedItems === true ||
+          verification.details.botReceivedExpectedUserItems === true)) ||
       (verification.details.hasExpectedBotItems &&
-        (verification.details.botLostExpectedItems ||
-          verification.details.userReceivedExpectedBotItems))
+        (verification.details.botLostExpectedItems === true ||
+          verification.details.userReceivedExpectedBotItems === true))
     );
   }
 
@@ -289,36 +333,57 @@ export class TradeCancelledHandler extends BaseEventHandler<TradeCancelledMessag
     botId: string,
     tradeState: TradeState,
   ): Promise<{
-    currentUserInventory: Array<{ quantity: number; type: string; inGameName: string }>;
-    currentBotInventory: Array<{ quantity: number; type: string; inGameName: string }>;
+    currentUserInventory?: InventorySnapshot;
+    currentBotInventory?: InventorySnapshot;
+    userInventoryError?: string;
+    botInventoryError?: string;
   }> {
     const bot = await this.ctx.botService.database.getBotById(botId);
     if (!bot) throw new Error(`Bot ${botId} not found in database`);
 
-    const [userInventoryResponse, botInventoryResponse] = await Promise.all([
-      this.ctx.gameSessionManager.getUserInventory(botId, tradeState.robloxUsername),
-      this.ctx.gameSessionManager.getUserInventory(botId, bot.name),
+    const [userInventory, botInventory] = await Promise.all([
+      this.loadCurrentUserInventory(botId, tradeState.robloxUsername),
+      this.loadCurrentBotInventory(botId, bot.name),
     ]);
 
-    if (!userInventoryResponse.success || !userInventoryResponse.data?.items) {
-      throw new Error(
-        `Failed to fetch live user inventory for ${tradeState.robloxUsername}: ${
-          userInventoryResponse.error ?? "missing inventory data"
-        }`,
-      );
-    }
+    return {
+      ...userInventory,
+      ...botInventory,
+    };
+  }
 
-    if (!botInventoryResponse.success || !botInventoryResponse.data?.items) {
-      throw new Error(
-        `Failed to fetch live bot inventory for ${bot.name}: ${
-          botInventoryResponse.error ?? "missing inventory data"
-        }`,
-      );
+  private async loadCurrentUserInventory(
+    botId: string,
+    username: string,
+  ): Promise<{ currentUserInventory?: InventorySnapshot; userInventoryError?: string }> {
+    const userInventoryResponse = await this.ctx.gameSessionManager.getUserInventory(
+      botId,
+      username,
+    );
+    if (userInventoryResponse.success && userInventoryResponse.data?.items) {
+      return { currentUserInventory: userInventoryResponse.data.items };
     }
 
     return {
-      currentUserInventory: userInventoryResponse.data.items,
-      currentBotInventory: botInventoryResponse.data.items,
+      userInventoryError: `Failed to fetch live user inventory for ${username}: ${
+        userInventoryResponse.error ?? "missing inventory data"
+      }`,
+    };
+  }
+
+  private async loadCurrentBotInventory(
+    botId: string,
+    botName: string,
+  ): Promise<{ currentBotInventory?: InventorySnapshot; botInventoryError?: string }> {
+    const botInventoryResponse = await this.ctx.gameSessionManager.getUserInventory(botId, botName);
+    if (botInventoryResponse.success && botInventoryResponse.data?.items) {
+      return { currentBotInventory: botInventoryResponse.data.items };
+    }
+
+    return {
+      botInventoryError: `Failed to fetch live bot inventory for ${botName}: ${
+        botInventoryResponse.error ?? "missing inventory data"
+      }`,
     };
   }
 
@@ -493,6 +558,7 @@ export class TradeCancelledHandler extends BaseEventHandler<TradeCancelledMessag
       const { details } = settlementAssessment.verification;
       lines.push("");
       lines.push("**Settlement Check**");
+      lines.push(`- **Verification Mode:** ${settlementAssessment.verification.verificationMode}`);
       lines.push(`- **tradeSettled:** ${settlementAssessment.verification.tradeSettled}`);
       lines.push(
         `- **User -> Bot:** ${this.formatSettlementLegStatus(
@@ -519,6 +585,8 @@ export class TradeCancelledHandler extends BaseEventHandler<TradeCancelledMessag
         `- **User Inventory Loss Deltas:** ${this.formatItemChanges(
           details.userLossChanges,
           details.hasExpectedUserItems,
+          details.hasCurrentUserInventory,
+          "user inventory unavailable",
           MAX_ITEM_CHANGE_ALERT_ENTRIES,
         )}`,
       );
@@ -526,6 +594,8 @@ export class TradeCancelledHandler extends BaseEventHandler<TradeCancelledMessag
         `- **Bot Inventory Receipt Deltas:** ${this.formatItemChanges(
           details.botReceiptChanges,
           details.hasExpectedUserItems,
+          details.hasCurrentBotInventory,
+          "bot inventory unavailable",
           MAX_ITEM_CHANGE_ALERT_ENTRIES,
         )}`,
       );
@@ -533,6 +603,8 @@ export class TradeCancelledHandler extends BaseEventHandler<TradeCancelledMessag
         `- **Bot Inventory Loss Deltas:** ${this.formatItemChanges(
           details.botLossChanges,
           details.hasExpectedBotItems,
+          details.hasCurrentBotInventory,
+          "bot inventory unavailable",
           MAX_ITEM_CHANGE_ALERT_ENTRIES,
         )}`,
       );
@@ -540,6 +612,8 @@ export class TradeCancelledHandler extends BaseEventHandler<TradeCancelledMessag
         `- **User Inventory Receipt Deltas:** ${this.formatItemChanges(
           details.userReceiptChanges,
           details.hasExpectedBotItems,
+          details.hasCurrentUserInventory,
+          "user inventory unavailable",
           MAX_ITEM_CHANGE_ALERT_ENTRIES,
         )}`,
       );
@@ -547,6 +621,17 @@ export class TradeCancelledHandler extends BaseEventHandler<TradeCancelledMessag
       const observations = this.buildTradeIntegrityObservations(details);
       if (observations.length > 0) {
         lines.push(`- **Observations:** ${observations.join(" | ")}`);
+      }
+    }
+
+    if (settlementAssessment.userInventoryError || settlementAssessment.botInventoryError) {
+      lines.push("");
+      lines.push("**Verification Gaps**");
+      if (settlementAssessment.userInventoryError) {
+        lines.push(`- **User Inventory:** ${settlementAssessment.userInventoryError}`);
+      }
+      if (settlementAssessment.botInventoryError) {
+        lines.push(`- **Bot Inventory:** ${settlementAssessment.botInventoryError}`);
       }
     }
 
@@ -596,11 +681,17 @@ export class TradeCancelledHandler extends BaseEventHandler<TradeCancelledMessag
       settlementAssessment.verification
     ) {
       const { details } = settlementAssessment.verification;
-      if (details.userLostExpectedItems && !details.botReceivedExpectedUserItems) {
+      if (details.userLostExpectedItems === true && details.botReceivedExpectedUserItems !== true) {
         return "Trade Integrity Warning: User Loss Signal";
       }
-      if (details.botLostExpectedItems && !details.userReceivedExpectedBotItems) {
+      if (details.botReceivedExpectedUserItems === true && details.userLostExpectedItems !== true) {
+        return "Trade Integrity Warning: Bot Receipt Signal";
+      }
+      if (details.botLostExpectedItems === true && details.userReceivedExpectedBotItems !== true) {
         return "Trade Integrity Warning: Bot Loss Signal";
+      }
+      if (details.userReceivedExpectedBotItems === true && details.botLostExpectedItems !== true) {
+        return "Trade Integrity Warning: User Receipt Signal";
       }
     }
 
@@ -645,8 +736,8 @@ export class TradeCancelledHandler extends BaseEventHandler<TradeCancelledMessag
 
     if (
       details.hasExpectedUserItems &&
-      details.userLostExpectedItems &&
-      !details.botReceivedExpectedUserItems
+      details.userLostExpectedItems === true &&
+      details.botReceivedExpectedUserItems === false
     ) {
       observations.push(
         "User appears to have lost expected user items, but bot inventory did not gain them",
@@ -654,17 +745,35 @@ export class TradeCancelledHandler extends BaseEventHandler<TradeCancelledMessag
     }
     if (
       details.hasExpectedUserItems &&
-      !details.userLostExpectedItems &&
-      details.botReceivedExpectedUserItems
+      details.userLostExpectedItems === false &&
+      details.botReceivedExpectedUserItems === true
     ) {
       observations.push(
         "Bot inventory gained expected user items, but user inventory did not show matching loss",
       );
     }
     if (
+      details.hasExpectedUserItems &&
+      details.userLostExpectedItems === null &&
+      details.botReceivedExpectedUserItems === true
+    ) {
+      observations.push(
+        "Bot inventory gained expected user items, but user inventory was unavailable for verification",
+      );
+    }
+    if (
+      details.hasExpectedUserItems &&
+      details.userLostExpectedItems === true &&
+      details.botReceivedExpectedUserItems === null
+    ) {
+      observations.push(
+        "User inventory lost expected user items, but bot inventory was unavailable for verification",
+      );
+    }
+    if (
       details.hasExpectedBotItems &&
-      details.botLostExpectedItems &&
-      !details.userReceivedExpectedBotItems
+      details.botLostExpectedItems === true &&
+      details.userReceivedExpectedBotItems === false
     ) {
       observations.push(
         "Bot appears to have lost expected bot items, but user inventory did not gain them",
@@ -672,26 +781,44 @@ export class TradeCancelledHandler extends BaseEventHandler<TradeCancelledMessag
     }
     if (
       details.hasExpectedBotItems &&
-      !details.botLostExpectedItems &&
-      details.userReceivedExpectedBotItems
+      details.botLostExpectedItems === false &&
+      details.userReceivedExpectedBotItems === true
     ) {
       observations.push(
         "User inventory gained expected bot items, but bot inventory did not show matching loss",
       );
     }
     if (
+      details.hasExpectedBotItems &&
+      details.botLostExpectedItems === true &&
+      details.userReceivedExpectedBotItems === null
+    ) {
+      observations.push(
+        "Bot inventory lost expected bot items, but user inventory was unavailable for verification",
+      );
+    }
+    if (
+      details.hasExpectedBotItems &&
+      details.botLostExpectedItems === null &&
+      details.userReceivedExpectedBotItems === true
+    ) {
+      observations.push(
+        "User inventory gained expected bot items, but bot inventory was unavailable for verification",
+      );
+    }
+    if (
       details.hasExpectedUserItems &&
       details.hasExpectedBotItems &&
-      details.userToBotSettled &&
-      !details.botToUserSettled
+      details.userToBotSettled === true &&
+      details.botToUserSettled === false
     ) {
       observations.push("User-to-bot leg appears settled, but bot-to-user leg does not");
     }
     if (
       details.hasExpectedUserItems &&
       details.hasExpectedBotItems &&
-      !details.userToBotSettled &&
-      details.botToUserSettled
+      details.userToBotSettled === false &&
+      details.botToUserSettled === true
     ) {
       observations.push("Bot-to-user leg appears settled, but user-to-bot leg does not");
     }
@@ -786,22 +913,25 @@ export class TradeCancelledHandler extends BaseEventHandler<TradeCancelledMessag
   private formatSettlementLegStatus(
     hasExpectedItems: boolean,
     leftLabel: string,
-    leftValue: boolean,
+    leftValue: boolean | null,
     rightLabel: string,
-    rightValue: boolean,
-    settled: boolean,
+    rightValue: boolean | null,
+    settled: boolean | null,
   ): string {
     if (!hasExpectedItems) return "n/a (no expected items)";
 
-    return `${leftLabel}=${leftValue ? "yes" : "no"} | ${rightLabel}=${rightValue ? "yes" : "no"} | settled=${settled ? "yes" : "no"}`;
+    return `${leftLabel}=${this.formatVerificationSignal(leftValue)} | ${rightLabel}=${this.formatVerificationSignal(rightValue)} | settled=${this.formatVerificationSignal(settled)}`;
   }
 
   private formatItemChanges(
     changes: Array<{ name: string; category: string; expected: number; actual: number }>,
     hasExpectedItems: boolean,
+    isAvailable: boolean,
+    unavailableLabel: string,
     limit = changes.length,
   ): string {
     if (!hasExpectedItems) return "n/a (no expected items)";
+    if (!isAvailable) return `unavailable (${unavailableLabel})`;
     if (changes.length === 0) return "none";
 
     const visibleChanges = changes
@@ -842,6 +972,11 @@ export class TradeCancelledHandler extends BaseEventHandler<TradeCancelledMessag
     );
 
     return lines.join("\n");
+  }
+
+  private formatVerificationSignal(signal: boolean | null): string {
+    if (signal === null) return "unknown";
+    return signal ? "yes" : "no";
   }
 
   async validate(message: TradeCancelledMessage): Promise<boolean> {
