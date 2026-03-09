@@ -1,5 +1,5 @@
 import { DataCache } from "@api/src/common/utils/data-cache";
-import { NumberUtils } from "@api/src/common/utils/number-utils";
+import { roundDownTo } from "@api/src/common/utils/number-utils";
 import { ItemDetails, TradeStatus } from "@bloxswaps/database";
 import { Injectable } from "@nestjs/common";
 import { ItemService } from "../item/item.service";
@@ -90,11 +90,8 @@ export class StatService {
     ]);
 
     return {
-      totalUsers: NumberUtils.roundDownTo(totalUsers, 10000),
-      totalCompletedTrades: NumberUtils.roundDownTo(
-        totalCompletedTrades,
-        10000,
-      ),
+      totalUsers: roundDownTo(totalUsers, 10000),
+      totalCompletedTrades: roundDownTo(totalCompletedTrades, 10000),
     };
   }
 
