@@ -1,10 +1,10 @@
+import { TradeCancelReason } from "@bloxswaps/database";
 import type { TradeResponseDto } from "@web/src/@types/api.responses";
 
 export const TRADE_CANCELLATION_COOLDOWN = 30;
 export const TRADE_CANCELLATION_WINDOW_SECONDS = 30 * 60;
 export const TRADE_CANCELLATION_STEP_SECONDS = 30;
 export const TRADE_CANCELLATION_MAX_SECONDS = 10 * 60;
-export const TRADE_USER_CANCEL_REASON = "Trade cancelled by user";
 
 const COUNTED_CANCELLATION_STATUSES = new Set(["CANCELLED", "PARTIALLY_COMPLETED"]);
 
@@ -28,7 +28,7 @@ export function getCancellationCooldownRemainingFromHistory(
 
   for (const trade of trades) {
     if (!COUNTED_CANCELLATION_STATUSES.has(trade.status)) continue;
-    if (trade.reason !== TRADE_USER_CANCEL_REASON) continue;
+    if (trade.reason !== TradeCancelReason.USER_CANCELLED) continue;
 
     const updatedAtTimestamp = toValidTimestamp(trade.updatedAt);
     if (updatedAtTimestamp == null || updatedAtTimestamp < windowStartTimestamp) continue;
@@ -61,7 +61,7 @@ export function getNextCancellationCooldownFromHistory(
 
   for (const trade of trades) {
     if (!COUNTED_CANCELLATION_STATUSES.has(trade.status)) continue;
-    if (trade.reason !== TRADE_USER_CANCEL_REASON) continue;
+    if (trade.reason !== TradeCancelReason.USER_CANCELLED) continue;
 
     const updatedAtTimestamp = toValidTimestamp(trade.updatedAt);
     if (updatedAtTimestamp == null || updatedAtTimestamp < windowStartTimestamp) continue;
