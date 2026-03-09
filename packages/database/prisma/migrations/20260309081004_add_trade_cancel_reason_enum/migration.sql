@@ -40,3 +40,6 @@ ALTER TABLE "bot_trade" ALTER COLUMN "status" TYPE TEXT USING "status"::text;
 ALTER TABLE "bot_trade" ALTER COLUMN "status" TYPE "BotTradeStatus" USING "status"::"BotTradeStatus";
 ALTER TABLE "bot_trade" ALTER COLUMN "status" SET DEFAULT 'IN_PROGRESS'::"BotTradeStatus";
 DROP TYPE "BotTradeStatus_old";
+
+-- Rename reason column to cancel_reason
+ALTER TABLE "trade" RENAME COLUMN "reason" TO "cancel_reason";

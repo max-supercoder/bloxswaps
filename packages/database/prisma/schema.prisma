@@ -87,7 +87,7 @@ model Trade {
   status                  TradeStatus              @default(IN_PROGRESS)
   createdAt               DateTime                 @default(now()) @map("created_at") // When the trade was created from the front-end
   updatedAt               DateTime?                @updatedAt @map("updated_at") // When the trade was last updated
-  cancelReason            TradeCancelReason?       @map("reason") // The reason for the trade cancellation
+  cancelReason            TradeCancelReason?       @map("cancel_reason") // The reason for the trade cancellation
   userItemsValue          Decimal                  @map("user_items_value") @db.Decimal(1000, 2) // The total value of the items the user gives in the trade based on buy price
   appItemsValue           Decimal                  @map("app_items_value") @db.Decimal(1000, 2) // The total value of the items the user receives in the trade based on sell price
   netValue                Decimal                  @map("net_value") @db.Decimal(1000, 2) // The net value of the trade based on the above two fields
