@@ -2,7 +2,7 @@ import {
   CLEANUP_INTERVAL_CRON_EXPRESSION,
   TRADE_VALIDITY_TIMEOUT,
 } from '@api/src/constants/trade.constants';
-import { BotTradeStatus, TradeStatus } from '@bloxswaps/database';
+import { BotTradeStatus, TradeCancelReason, TradeStatus } from '@bloxswaps/database';
 import { Injectable } from '@nestjs/common';
 import { Cron } from '@nestjs/schedule';
 import { subSeconds } from 'date-fns';
@@ -67,6 +67,7 @@ export class TradeCleanupService {
       },
       data: {
         status: hasCompletedBotTrades ? TradeStatus.PARTIALLY_COMPLETED : TradeStatus.TIMED_OUT,
+        reason: TradeCancelReason.TRADE_EXPIRED,
       },
     });
   }

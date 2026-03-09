@@ -19,5 +19,3 @@ export const TRADE_CANCELLATION_STEP_SECONDS = 30;
 // Maximum cancellation cooldown
 export const TRADE_CANCELLATION_MAX_SECONDS = 10 * 60;
 
-// Canonical reason stored when a user manually cancels a trade
-export const TRADE_USER_CANCEL_REASON = 'Trade cancelled by user';
