@@ -468,7 +468,7 @@ export class TradeService {
     const recentUserCancellations = await this.prisma.trade.findMany({
       where: {
         userId,
-        reason: TradeCancelReason.USER_CANCELLED,
+        cancelReason: TradeCancelReason.USER_CANCELLED,
         status: {
           in: [TradeStatus.CANCELLED, TradeStatus.PARTIALLY_COMPLETED],
         },
@@ -650,7 +650,7 @@ export class TradeService {
       data: {
         status,
         updatedAt: new Date(),
-        reason: TradeCancelReason.USER_CANCELLED,
+        cancelReason: TradeCancelReason.USER_CANCELLED,
       },
     });
 
