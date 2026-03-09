@@ -39,6 +39,20 @@ enum BotTradeStatus {
   CANCELLED // The trade was manually cancelled
 }
 
+enum TradeCancelReason {
+  USER_CANCELLED // User cancelled from the web app
+  DECLINED_IN_GAME // In-game trade declined/cancelled with no specific reason (fallback)
+  PLAYER_LEFT // Player left the game during a trade
+  PARENT_TRADE_INACTIVE // Parent trade no longer IN_PROGRESS when bot tried to proceed
+  FRAUD_DETECTED // Trade would result in a negative site balance for the user
+  BOT_ITEMS_MISMATCHED // Bot's items in the in-game trade don't match what the DB says it should offer
+  USER_MISSING_ITEMS // User didn't have the required items in the in-game trade
+  BOT_MISSING_ITEMS // Bot didn't have the required items in the in-game trade
+  BOT_INVENTORY_UNAVAILABLE // Bot inventory couldn't be fetched/verified before trading
+  BOT_TIMEOUT // User held the bot in-game for too long without completing (120s limit)
+  TRADE_EXPIRED // Trade not completed within 15min, cleaned up by backend
+}
+
 enum TradeRole {
   USER
   APP
@@ -75,7 +89,7 @@ model Trade {
   status                  TradeStatus              @default(IN_PROGRESS)
   createdAt               DateTime                 @default(now()) @map("created_at") // When the trade was created from the front-end
   updatedAt               DateTime?                @updatedAt @map("updated_at") // When the trade was last updated
-  reason                  String?                  @map("reason") // The reason for the trade
+  reason                  TradeCancelReason?       @map("reason") // The reason for the trade cancellation
   userItemsValue          Decimal                  @map("user_items_value") @db.Decimal(1000, 2) // The total value of the items the user gives in the trade based on buy price
   appItemsValue           Decimal                  @map("app_items_value") @db.Decimal(1000, 2) // The total value of the items the user receives in the trade based on sell price
   netValue                Decimal                  @map("net_value") @db.Decimal(1000, 2) // The net value of the trade based on the above two fields
