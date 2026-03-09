@@ -44,5 +44,5 @@ export type BotTradeWithAllRelations = Prisma.BotTradeGetPayload<{
 export type TradeCompleteData = {
   id: string;
   status: TradeStatus;
-  reason?: TradeCancelReason;
+  cancelReason?: TradeCancelReason;
 };

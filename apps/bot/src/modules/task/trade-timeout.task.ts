@@ -135,7 +135,7 @@ export class TradeTimeoutTask extends BaseTask<TradeTimeoutContext, boolean> {
 
         await tx.botTrade.updateMany({
           where: { id: botTradeId, status: BotTradeStatus.IN_PROGRESS },
-          data: { status: BotTradeStatus.TIMED_OUT },
+          data: { status: BotTradeStatus.CANCELLED },
         });
 
         await tx.botTrade.updateMany({
@@ -152,7 +152,7 @@ export class TradeTimeoutTask extends BaseTask<TradeTimeoutContext, boolean> {
         });
 
         const parentStatus =
-          completedCount > 0 ? TradeStatus.PARTIALLY_COMPLETED : TradeStatus.TIMED_OUT;
+          completedCount > 0 ? TradeStatus.PARTIALLY_COMPLETED : TradeStatus.CANCELLED;
 
         return {
           cancelled: true,
@@ -171,11 +171,11 @@ export class TradeTimeoutTask extends BaseTask<TradeTimeoutContext, boolean> {
         if (current.trade.userId !== userId)
           return { cancelled: false, reason: "Trade user mismatch" };
 
-        if (current.status === BotTradeStatus.TIMED_OUT) {
+        if (current.status === BotTradeStatus.CANCELLED) {
           await this.tradeService.updateTradeStatus({
             id: current.trade.id,
             status: outcome.parentStatus,
-            reason: TradeCancelReason.BOT_TIMEOUT,
+            cancelReason: TradeCancelReason.BOT_TIMEOUT,
           });
           return { cancelled: true, reason: "Trade timed out" };
         }
