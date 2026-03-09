@@ -12,6 +12,7 @@ export enum MainTab {
 export enum TradeTab {
   RECENT = 'recent-trades',
   USER = 'user-trades',
+  SEARCH = 'search-trade',
 }
 
 export enum UserTab {
