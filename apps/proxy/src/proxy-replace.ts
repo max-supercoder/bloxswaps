@@ -24,4 +24,3 @@ export function scheduleReplacement(deadCount: number): void {
     void sendProxyDeadAlert(proxies, deadCount);
   }, ALERT_DEBOUNCE_MS);
 }
-

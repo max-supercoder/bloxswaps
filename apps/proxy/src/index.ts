@@ -5,7 +5,11 @@ import type http from "http";
 import morgan from "morgan";
 
 import { destroyAgents } from "./agents.js";
-import { initializeProxyPool, setOnProxyDead, stopTimers } from "./proxy-pool.js";
+import {
+  initializeProxyPool,
+  setOnProxyDead,
+  stopTimers,
+} from "./proxy-pool.js";
 import { scheduleReplacement } from "./proxy-replace.js";
 import { healthHandler, requestHandler } from "./request.js";
 import { handleUpgrade } from "./websocket.js";
@@ -36,7 +40,8 @@ app.use(
 );
 app.use(express.urlencoded({ extended: true, limit: "50mb" }));
 app.use((req: Request, _res: Response, next: NextFunction) => {
-  if (!(req as RawBodyRequest).rawBody) (req as RawBodyRequest).rawBody = Buffer.alloc(0);
+  if (!(req as RawBodyRequest).rawBody)
+    (req as RawBodyRequest).rawBody = Buffer.alloc(0);
   next();
 });
 app.use(morgan("combined"));
