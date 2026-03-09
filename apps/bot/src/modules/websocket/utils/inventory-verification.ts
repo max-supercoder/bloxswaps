@@ -16,6 +16,8 @@ type ItemChange = {
 interface InventoryVerificationResult {
   tradeSettled: boolean;
   details: {
+    hasExpectedUserItems: boolean;
+    hasExpectedBotItems: boolean;
     userLostExpectedItems: boolean;
     botReceivedExpectedUserItems: boolean;
     botLostExpectedItems: boolean;
@@ -119,19 +121,26 @@ export function verifyTradeSettlement(params: {
     "increase",
   );
 
-  const userLostExpectedItems = hasExpectedChange(userLossChanges);
-  const botReceivedExpectedUserItems = hasExpectedChange(botReceiptChanges);
-  const botLostExpectedItems = hasExpectedChange(botLossChanges);
-  const userReceivedExpectedBotItems = hasExpectedChange(userReceiptChanges);
+  const hasExpectedUserItems = expectedUserItems.length > 0;
+  const hasExpectedBotItems = expectedBotItems.length > 0;
 
-  const userToBotSettled = userLostExpectedItems && botReceivedExpectedUserItems;
-  const botToUserSettled = botLostExpectedItems && userReceivedExpectedBotItems;
-  const hasExpectedMovement = expectedUserItems.length > 0 || expectedBotItems.length > 0;
+  const userLostExpectedItems = hasExpectedUserItems && hasExpectedChange(userLossChanges);
+  const botReceivedExpectedUserItems = hasExpectedUserItems && hasExpectedChange(botReceiptChanges);
+  const botLostExpectedItems = hasExpectedBotItems && hasExpectedChange(botLossChanges);
+  const userReceivedExpectedBotItems = hasExpectedBotItems && hasExpectedChange(userReceiptChanges);
+
+  const userToBotSettled =
+    !hasExpectedUserItems || (userLostExpectedItems && botReceivedExpectedUserItems);
+  const botToUserSettled =
+    !hasExpectedBotItems || (botLostExpectedItems && userReceivedExpectedBotItems);
+  const hasExpectedMovement = hasExpectedUserItems || hasExpectedBotItems;
   const tradeSettled = hasExpectedMovement && userToBotSettled && botToUserSettled;
 
   return {
     tradeSettled,
     details: {
+      hasExpectedUserItems,
+      hasExpectedBotItems,
       userLostExpectedItems,
       botReceivedExpectedUserItems,
       botLostExpectedItems,

@@ -45,6 +45,7 @@ export function buildTradeStateLogContext(tradeState?: TradeState | null): Recor
     tradeUserId: tradeState.userId,
     tradeRobloxUserId: tradeState.robloxUserId,
     tradeUsername: tradeState.robloxUsername,
+    tradeCancellationReason: tradeState.cancellationReason,
     botItemsAdded: tradeState.botItemsAdded,
     expectedUserItemsCount: countItems(tradeState.expectedItems),
     expectedUserItems: formatTradeItems(tradeState.expectedItems),

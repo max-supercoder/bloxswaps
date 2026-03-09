@@ -273,6 +273,7 @@ export class TradeStartedHandler extends BaseEventHandler<TradeStartedMessage> {
       userId: userTrade.user.id,
       robloxUserId: userTrade.user.robloxUserId,
       robloxUsername: username,
+      cancellationReason: undefined,
       botItemsAdded: false,
       userItems: [],
       botItems: [],

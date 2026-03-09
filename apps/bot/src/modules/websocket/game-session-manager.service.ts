@@ -105,6 +105,7 @@ export class GameSessionManagerService implements OnModuleInit {
     this.recordTradeEvent(botId, "setBotTrade", {
       tradeId: tradeState.tradeId,
       user: tradeState.robloxUsername,
+      cancellationReason: tradeState.cancellationReason,
     });
     this.updateBotStateAndNotify(botId, { currentTrade: tradeState });
   }

@@ -1,7 +1,10 @@
 import { Injectable } from "@nestjs/common";
 import { BotTradeStatus } from "@bloxswaps/database";
 import { MESSAGE_TYPES } from "../../../../constants/messaging.constants";
-import { TRADE_CANCELLED_FALLBACK_REASON } from "../../../../constants/trade.constants";
+import {
+  TRADE_CANCELLED_FALLBACK_REASON,
+  TRADE_CANCELLED_REASON_PLAYER_LEFT,
+} from "../../../../constants/trade.constants";
 import { TRADE_INTEGRITY_WEBHOOK } from "../../../../constants/webhook.constants";
 import type { BotTradeWithAllRelations } from "../../../trade/trade.types";
 import type { TradeCancelledMessage } from "../../schemas";
@@ -225,10 +228,22 @@ export class TradeCancelledHandler extends BaseEventHandler<TradeCancelledMessag
         expectedBotItems: this.formatTradeItems(tradeState.expectedBotItems),
         lastSeenUserOffer: this.formatTradeItems(tradeState.userItems),
         lastSeenBotOffer: this.formatTradeItems(tradeState.botItems),
-        userLossChanges: this.formatItemChanges(verification.details.userLossChanges),
-        botReceiptChanges: this.formatItemChanges(verification.details.botReceiptChanges),
-        botLossChanges: this.formatItemChanges(verification.details.botLossChanges),
-        userReceiptChanges: this.formatItemChanges(verification.details.userReceiptChanges),
+        userLossChanges: this.formatItemChanges(
+          verification.details.userLossChanges,
+          verification.details.hasExpectedUserItems,
+        ),
+        botReceiptChanges: this.formatItemChanges(
+          verification.details.botReceiptChanges,
+          verification.details.hasExpectedUserItems,
+        ),
+        botLossChanges: this.formatItemChanges(
+          verification.details.botLossChanges,
+          verification.details.hasExpectedBotItems,
+        ),
+        userReceiptChanges: this.formatItemChanges(
+          verification.details.userReceiptChanges,
+          verification.details.hasExpectedBotItems,
+        ),
         initialUserInventoryEntries: assessment.initialUserInventoryEntries,
         currentUserInventoryEntries: assessment.currentUserInventoryEntries,
         initialBotInventoryEntries: assessment.initialBotInventoryEntries,
@@ -261,10 +276,12 @@ export class TradeCancelledHandler extends BaseEventHandler<TradeCancelledMessag
 
   private hasPartialSettlementSignals(verification: TradeSettlementVerification): boolean {
     return (
-      verification.details.userLostExpectedItems ||
-      verification.details.botReceivedExpectedUserItems ||
-      verification.details.botLostExpectedItems ||
-      verification.details.userReceivedExpectedBotItems
+      (verification.details.hasExpectedUserItems &&
+        (verification.details.userLostExpectedItems ||
+          verification.details.botReceivedExpectedUserItems)) ||
+      (verification.details.hasExpectedBotItems &&
+        (verification.details.botLostExpectedItems ||
+          verification.details.userReceivedExpectedBotItems))
     );
   }
 
@@ -314,8 +331,10 @@ export class TradeCancelledHandler extends BaseEventHandler<TradeCancelledMessag
     botTrade: BotTradeWithAllRelations,
     settlementAssessment: TradeSettlementAssessment,
   ): Promise<void> {
+    const cancellationReason = this.resolveCancellationReason(tradeState);
+
     await Promise.all([
-      this.ctx.tradeService.cancelEntireTrade(botTrade.trade.id, TRADE_CANCELLED_FALLBACK_REASON),
+      this.ctx.tradeService.cancelEntireTrade(botTrade.trade.id, cancellationReason),
       this.ctx.gameSessionManager.sendUserMessage(
         botId,
         MESSAGE_TYPES.TRADE_CANCELLED,
@@ -330,10 +349,25 @@ export class TradeCancelledHandler extends BaseEventHandler<TradeCancelledMessag
       databaseUserId: tradeState.userId,
       robloxUserId: tradeState.robloxUserId,
       robloxUsername: tradeState.robloxUsername,
+      cancellationReason,
       integrityOutcome: settlementAssessment.outcome,
     });
 
-    if (settlementAssessment.outcome === "clean_cancel") return;
+    if (!this.shouldNotifyTradeIntegrityAssessment(tradeState, settlementAssessment)) {
+      this.log("info", "Trade integrity alert suppressed", {
+        botId,
+        parentTradeId: botTrade.trade.id,
+        botTradeId: botTrade.id,
+        databaseUserId: tradeState.userId,
+        robloxUserId: tradeState.robloxUserId,
+        robloxUsername: tradeState.robloxUsername,
+        cancellationReason,
+        integrityOutcome: settlementAssessment.outcome,
+        integrityError: settlementAssessment.error,
+      });
+      return;
+    }
+
     await this.notifyTradeIntegrityAssessment(botId, tradeState, botTrade, settlementAssessment);
   }
 
@@ -438,6 +472,7 @@ export class TradeCancelledHandler extends BaseEventHandler<TradeCancelledMessag
       "**Summary**",
       `- **Assessment:** ${this.getTradeIntegritySummary(settlementAssessment)}`,
       `- **Route:** ${this.getTradeIntegrityRouteLabel(settlementAssessment.outcome)}`,
+      `- **Cancellation Reason:** ${this.resolveCancellationReason(tradeState)}`,
       "",
       "**Context**",
       `- **Bot ID:** ${botId}`,
@@ -461,6 +496,7 @@ export class TradeCancelledHandler extends BaseEventHandler<TradeCancelledMessag
       lines.push(`- **tradeSettled:** ${settlementAssessment.verification.tradeSettled}`);
       lines.push(
         `- **User -> Bot:** ${this.formatSettlementLegStatus(
+          details.hasExpectedUserItems,
           "userLost",
           details.userLostExpectedItems,
           "botReceived",
@@ -470,6 +506,7 @@ export class TradeCancelledHandler extends BaseEventHandler<TradeCancelledMessag
       );
       lines.push(
         `- **Bot -> User:** ${this.formatSettlementLegStatus(
+          details.hasExpectedBotItems,
           "botLost",
           details.botLostExpectedItems,
           "userReceived",
@@ -481,24 +518,28 @@ export class TradeCancelledHandler extends BaseEventHandler<TradeCancelledMessag
       lines.push(
         `- **User Inventory Loss Deltas:** ${this.formatItemChanges(
           details.userLossChanges,
+          details.hasExpectedUserItems,
           MAX_ITEM_CHANGE_ALERT_ENTRIES,
         )}`,
       );
       lines.push(
         `- **Bot Inventory Receipt Deltas:** ${this.formatItemChanges(
           details.botReceiptChanges,
+          details.hasExpectedUserItems,
           MAX_ITEM_CHANGE_ALERT_ENTRIES,
         )}`,
       );
       lines.push(
         `- **Bot Inventory Loss Deltas:** ${this.formatItemChanges(
           details.botLossChanges,
+          details.hasExpectedBotItems,
           MAX_ITEM_CHANGE_ALERT_ENTRIES,
         )}`,
       );
       lines.push(
         `- **User Inventory Receipt Deltas:** ${this.formatItemChanges(
           details.userReceiptChanges,
+          details.hasExpectedBotItems,
           MAX_ITEM_CHANGE_ALERT_ENTRIES,
         )}`,
       );
@@ -602,30 +643,56 @@ export class TradeCancelledHandler extends BaseEventHandler<TradeCancelledMessag
   ): string[] {
     const observations: string[] = [];
 
-    if (details.userLostExpectedItems && !details.botReceivedExpectedUserItems) {
+    if (
+      details.hasExpectedUserItems &&
+      details.userLostExpectedItems &&
+      !details.botReceivedExpectedUserItems
+    ) {
       observations.push(
         "User appears to have lost expected user items, but bot inventory did not gain them",
       );
     }
-    if (!details.userLostExpectedItems && details.botReceivedExpectedUserItems) {
+    if (
+      details.hasExpectedUserItems &&
+      !details.userLostExpectedItems &&
+      details.botReceivedExpectedUserItems
+    ) {
       observations.push(
         "Bot inventory gained expected user items, but user inventory did not show matching loss",
       );
     }
-    if (details.botLostExpectedItems && !details.userReceivedExpectedBotItems) {
+    if (
+      details.hasExpectedBotItems &&
+      details.botLostExpectedItems &&
+      !details.userReceivedExpectedBotItems
+    ) {
       observations.push(
         "Bot appears to have lost expected bot items, but user inventory did not gain them",
       );
     }
-    if (!details.botLostExpectedItems && details.userReceivedExpectedBotItems) {
+    if (
+      details.hasExpectedBotItems &&
+      !details.botLostExpectedItems &&
+      details.userReceivedExpectedBotItems
+    ) {
       observations.push(
         "User inventory gained expected bot items, but bot inventory did not show matching loss",
       );
     }
-    if (details.userToBotSettled && !details.botToUserSettled) {
+    if (
+      details.hasExpectedUserItems &&
+      details.hasExpectedBotItems &&
+      details.userToBotSettled &&
+      !details.botToUserSettled
+    ) {
       observations.push("User-to-bot leg appears settled, but bot-to-user leg does not");
     }
-    if (!details.userToBotSettled && details.botToUserSettled) {
+    if (
+      details.hasExpectedUserItems &&
+      details.hasExpectedBotItems &&
+      !details.userToBotSettled &&
+      details.botToUserSettled
+    ) {
       observations.push("Bot-to-user leg appears settled, but user-to-bot leg does not");
     }
 
@@ -660,6 +727,49 @@ export class TradeCancelledHandler extends BaseEventHandler<TradeCancelledMessag
     return "Live inventories showed some movement for the expected trade items, but not a fully matched settlement.";
   }
 
+  private resolveCancellationReason(tradeState?: TradeState | null): string {
+    return tradeState?.cancellationReason ?? TRADE_CANCELLED_FALLBACK_REASON;
+  }
+
+  private shouldNotifyTradeIntegrityAssessment(
+    tradeState: TradeState,
+    settlementAssessment: TradeSettlementAssessment,
+  ): boolean {
+    switch (settlementAssessment.outcome) {
+      case "trade_settled":
+      case "partial_settlement":
+        return true;
+      case "clean_cancel":
+        return false;
+      case "skipped_no_user_snapshot":
+      case "skipped_no_bot_snapshot":
+        return this.hasObservedTradeOffers(tradeState);
+      case "verification_failed":
+        if (this.isExpectedPlayerLeftVerificationBlindSpot(tradeState, settlementAssessment)) {
+          return false;
+        }
+
+        return this.hasObservedTradeOffers(tradeState);
+    }
+  }
+
+  private hasObservedTradeOffers(tradeState: TradeState): boolean {
+    return tradeState.userItems.length > 0 || tradeState.botItems.length > 0;
+  }
+
+  private isExpectedPlayerLeftVerificationBlindSpot(
+    tradeState: TradeState,
+    settlementAssessment: TradeSettlementAssessment,
+  ): boolean {
+    if (tradeState.cancellationReason !== TRADE_CANCELLED_REASON_PLAYER_LEFT) return false;
+    if (settlementAssessment.outcome !== "verification_failed") return false;
+    if (!settlementAssessment.error) return false;
+
+    return settlementAssessment.error.includes(
+      `Player not found by username: ${tradeState.robloxUsername}`,
+    );
+  }
+
   private getTradeIntegrityRouteLabel(outcome: TradeSettlementAssessment["outcome"]): string {
     switch (outcome) {
       case "trade_settled":
@@ -674,19 +784,24 @@ export class TradeCancelledHandler extends BaseEventHandler<TradeCancelledMessag
   }
 
   private formatSettlementLegStatus(
+    hasExpectedItems: boolean,
     leftLabel: string,
     leftValue: boolean,
     rightLabel: string,
     rightValue: boolean,
     settled: boolean,
   ): string {
+    if (!hasExpectedItems) return "n/a (no expected items)";
+
     return `${leftLabel}=${leftValue ? "yes" : "no"} | ${rightLabel}=${rightValue ? "yes" : "no"} | settled=${settled ? "yes" : "no"}`;
   }
 
   private formatItemChanges(
     changes: Array<{ name: string; category: string; expected: number; actual: number }>,
+    hasExpectedItems: boolean,
     limit = changes.length,
   ): string {
+    if (!hasExpectedItems) return "n/a (no expected items)";
     if (changes.length === 0) return "none";
 
     const visibleChanges = changes

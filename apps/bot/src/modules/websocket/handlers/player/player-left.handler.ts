@@ -1,4 +1,5 @@
 import { Injectable } from "@nestjs/common";
+import { TRADE_CANCELLED_REASON_PLAYER_LEFT } from "../../../../constants/trade.constants";
 import type { PlayerLeftMessage } from "../../schemas";
 import { BaseEventHandler } from "../base.handler";
 import { HandlerContext } from "../handler-context.service";
@@ -39,6 +40,17 @@ export class PlayerLeftHandler extends BaseEventHandler<PlayerLeftMessage> {
     }
 
     if (currentTradeState.robloxUserId === playerId.toString()) {
+      const updatedTradeState = {
+        ...currentTradeState,
+        cancellationReason: TRADE_CANCELLED_REASON_PLAYER_LEFT,
+      };
+
+      this.ctx.gameSessionManager.recordTradeEvent(botId, "markTradeCancellationReason", {
+        tradeId: currentTradeState.tradeId,
+        reason: TRADE_CANCELLED_REASON_PLAYER_LEFT,
+      });
+      this.ctx.gameSessionManager.updateBotState(botId, { currentTrade: updatedTradeState });
+
       this.log("info", "Player involved in trade left the game", {
         botId,
         playerId,
@@ -46,6 +58,7 @@ export class PlayerLeftHandler extends BaseEventHandler<PlayerLeftMessage> {
         databaseUserId: currentTradeState.userId,
         robloxUserId: currentTradeState.robloxUserId,
         robloxUsername: currentTradeState.robloxUsername,
+        cancellationReason: TRADE_CANCELLED_REASON_PLAYER_LEFT,
       });
 
       this.ctx.gameSessionManager
