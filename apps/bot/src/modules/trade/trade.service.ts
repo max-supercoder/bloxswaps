@@ -10,7 +10,11 @@ import { Decimal } from "decimal.js";
 import { PrismaService } from "../prisma/prisma.service";
 import { PubSubService } from "../pubsub/pubsub.service";
 import { InventoryService } from "../inventory/inventory.service";
-import { AFFILIATE_COMMISSION_RATE, PROGRESS_GOALS } from "../../constants/trade.constants";
+import {
+  AFFILIATE_COMMISSION_RATE,
+  PROGRESS_GOALS,
+  TRADE_CANCELLED_FALLBACK_REASON,
+} from "../../constants/trade.constants";
 import type {
   BotTradeWithAllRelations,
   TradeCompleteData,
@@ -84,6 +88,18 @@ export class TradeService {
 
       return release;
     });
+  }
+
+  private resolveTradeStatusReason(
+    currentReason: string | null | undefined,
+    nextStatus: TradeStatus,
+    nextReason?: string,
+  ): string | undefined {
+    if (nextStatus !== TradeStatus.CANCELLED && nextStatus !== TradeStatus.PARTIALLY_COMPLETED)
+      return nextReason;
+    if (!nextReason) return currentReason ?? undefined;
+    if (nextReason === TRADE_CANCELLED_FALLBACK_REASON) return currentReason ?? nextReason;
+    return nextReason;
   }
 
   /**
@@ -198,11 +214,7 @@ export class TradeService {
     });
 
     // Publish updated quantities after transaction commits
-    await Promise.all(
-      itemsToPublish.map((item) =>
-        this.pubSub.publish('item:quantity', item)
-      )
-    );
+    await Promise.all(itemsToPublish.map((item) => this.pubSub.publish("item:quantity", item)));
 
     // if some were completed, we need to update the trade status to PARTIALLY_COMPLETED
     const completedCount = await this.prisma.botTrade.count({
@@ -268,7 +280,10 @@ export class TradeService {
    * Find a non-completed bot trade for a given bot and roblox user.
    * Used as a fallback when in-memory state and botTradeId are both missing.
    */
-  async getBotTradeByUser(botId: string, robloxUserId: string): Promise<BotTradeWithAllRelations | null> {
+  async getBotTradeByUser(
+    botId: string,
+    robloxUserId: string,
+  ): Promise<BotTradeWithAllRelations | null> {
     return this.prisma.botTrade.findFirst({
       where: {
         botId,
@@ -339,10 +354,11 @@ export class TradeService {
       // Separate items by role (flatten across bot trades)
       const flatItems = trade.botTrades.flatMap((bt) => bt.items);
       const userItems = flatItems.filter((item) => item.tradeRole === TradeRole.USER);
+      const resolvedReason = this.resolveTradeStatusReason(trade.reason, status, reason);
 
       await this.prisma.trade.update({
         where: { id },
-        data: { status: status, reason },
+        data: { status, reason: resolvedReason },
       });
 
       if (trade.user.appliedAffiliateCode && status === TradeStatus.COMPLETED) {
@@ -423,7 +439,7 @@ export class TradeService {
           // Update the trade status
           await tx.trade.update({
             where: { id },
-            data: { status: status, reason },
+            data: { status, reason: resolvedReason },
           });
         });
       }

@@ -8,3 +8,6 @@ export const AFFILIATE_COMMISSION_RATE = 0.1; // 10% of profit goes to affiliate
 
 export const INVENTORY_BATCH_SIZE = 20;
 export const INVENTORY_DETAILS_BATCH_SIZE = 15;
+
+// Used only when an in-game decline reaches the backend without a more specific server-side reason.
+export const TRADE_CANCELLED_FALLBACK_REASON = "Trade declined in-game";

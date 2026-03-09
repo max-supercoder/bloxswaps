@@ -1,6 +1,7 @@
 import { Injectable } from "@nestjs/common";
 import { BotTradeStatus } from "@bloxswaps/database";
 import { MESSAGE_TYPES } from "../../../../constants/messaging.constants";
+import { TRADE_CANCELLED_FALLBACK_REASON } from "../../../../constants/trade.constants";
 import { TRADE_INTEGRITY_WEBHOOK } from "../../../../constants/webhook.constants";
 import type { BotTradeWithAllRelations } from "../../../trade/trade.types";
 import type { TradeCancelledMessage } from "../../schemas";
@@ -314,7 +315,7 @@ export class TradeCancelledHandler extends BaseEventHandler<TradeCancelledMessag
     settlementAssessment: TradeSettlementAssessment,
   ): Promise<void> {
     await Promise.all([
-      this.ctx.tradeService.cancelEntireTrade(botTrade.trade.id, "Trade cancelled/declined"),
+      this.ctx.tradeService.cancelEntireTrade(botTrade.trade.id, TRADE_CANCELLED_FALLBACK_REASON),
       this.ctx.gameSessionManager.sendUserMessage(
         botId,
         MESSAGE_TYPES.TRADE_CANCELLED,
@@ -404,7 +405,7 @@ export class TradeCancelledHandler extends BaseEventHandler<TradeCancelledMessag
     }
 
     await Promise.all([
-      this.ctx.tradeService.cancelEntireTrade(botTrade.trade.id, "Trade cancelled/declined"),
+      this.ctx.tradeService.cancelEntireTrade(botTrade.trade.id, TRADE_CANCELLED_FALLBACK_REASON),
       this.ctx.gameSessionManager.sendUserMessage(
         botId,
         MESSAGE_TYPES.TRADE_CANCELLED,
