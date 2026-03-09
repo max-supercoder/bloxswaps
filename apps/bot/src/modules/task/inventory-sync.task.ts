@@ -1,16 +1,16 @@
 import { Logger } from "@nestjs/common";
+import { sendDiscordNotification } from "../../common/utils/discord-notification";
+import { BOT_INVENTORY_SYNC_MAX_RETRIES } from "../../constants/bot.constants";
+import { INVENTORY_DIAGNOSTICS_WEBHOOK } from "../../constants/webhook.constants";
 import {
   type InventorySyncContext,
   type TaskResult,
   TaskStatus,
 } from "../../common/types/task.types";
-import { sendDiscordNotification } from "../../common/utils/discord-notification";
-import { BOT_INVENTORY_SYNC_MAX_RETRIES } from "../../constants/bot.constants";
-import { INVENTORY_DIAGNOSTICS_WEBHOOK } from "../../constants/webhook.constants";
-import type { BotDatabaseService } from "../bot/bot-database.service";
-import type { InventoryService } from "../inventory/inventory.service";
-import type { GameSessionManagerService } from "../websocket/game-session-manager.service";
 import { BaseTask } from "./base.task";
+import type { BotDatabaseService } from "../bot/bot-database.service";
+import type { GameSessionManagerService } from "../websocket/game-session-manager.service";
+import type { InventoryService } from "../inventory/inventory.service";
 
 /**
  * Bot Inventory Sync Task
@@ -20,10 +20,7 @@ export class InventorySyncTask extends BaseTask<InventorySyncContext, boolean> {
   protected override readonly logger = new Logger(InventorySyncTask.name);
 
   private readonly botManagerDb: Pick<BotDatabaseService, "getBotById">;
-  private readonly gameSessionManager: Pick<
-    GameSessionManagerService,
-    "getUserInventory"
-  >;
+  private readonly gameSessionManager: Pick<GameSessionManagerService, "getUserInventory">;
   private readonly inventoryService: Pick<InventoryService, "syncBotInventory">;
 
   constructor(
@@ -80,9 +77,7 @@ export class InventorySyncTask extends BaseTask<InventorySyncContext, boolean> {
       return this.createSuccessResult(true);
     } catch (error) {
       const errorMessage =
-        error instanceof Error
-          ? error.message
-          : "Unknown error during inventory sync";
+        error instanceof Error ? error.message : "Unknown error during inventory sync";
 
       if (errorMessage.includes("cancelled")) {
         return this.createFailureResult(errorMessage);
@@ -105,9 +100,9 @@ export class InventorySyncTask extends BaseTask<InventorySyncContext, boolean> {
     }
   }
 
-  private async requestBotInventory(botId: string): Promise<{
-    items?: Array<{ quantity: number; type: string; inGameName: string }>;
-  }> {
+  private async requestBotInventory(
+    botId: string,
+  ): Promise<{ items?: Array<{ quantity: number; type: string; inGameName: string }> }> {
     try {
       this.logger.log(`Requesting fresh inventory from bot ${botId}...`);
 
@@ -119,32 +114,23 @@ export class InventorySyncTask extends BaseTask<InventorySyncContext, boolean> {
         throw new Error(`Bot ${botId} not found in database`);
       }
 
-      const inventoryResponse = await this.gameSessionManager.getUserInventory(
-        botId,
-        bot.name,
-      );
+      const inventoryResponse = await this.gameSessionManager.getUserInventory(botId, bot.name);
 
       this.checkCancellation();
 
       const data = inventoryResponse.data;
       if (inventoryResponse.success && data?.items) {
-        this.logger.log(
-          `Successfully retrieved fresh inventory for bot ${botId}`,
-        );
+        this.logger.log(`Successfully retrieved fresh inventory for bot ${botId}`);
         return data;
       } else {
         throw new Error(
           `Bot ${botId} inventory request failed: ${
-            inventoryResponse.error ||
-            "unsuccessful response or missing inventory data"
+            inventoryResponse.error || "unsuccessful response or missing inventory data"
           }`,
         );
       }
     } catch (error) {
-      this.logger.error(
-        `Error requesting fresh inventory for bot ${botId}:`,
-        error,
-      );
+      this.logger.error(`Error requesting fresh inventory for bot ${botId}:`, error);
       throw error;
     }
   }

@@ -1,24 +1,23 @@
-import { ItemDetails } from "@bloxswaps/database";
-import { Injectable, OnModuleDestroy, OnModuleInit } from "@nestjs/common";
-import { Subject } from "rxjs";
-import { PrismaService } from "../prisma/prisma.service";
-import { PubSubService } from "../pubsub/pubsub.service";
-import { ItemQuantityMessageEvent } from "./item-quantity-message-event.interface";
+import { ItemDetails } from '@bloxswaps/database';
+import { Injectable, OnModuleDestroy, OnModuleInit } from '@nestjs/common';
+import { Subject } from 'rxjs';
+import { PrismaService } from '../prisma/prisma.service';
+import { PubSubService } from '../pubsub/pubsub.service';
+import { ItemQuantityMessageEvent } from './item-quantity-message-event.interface';
 
 @Injectable()
 export class ItemService implements OnModuleInit, OnModuleDestroy {
-  private readonly itemQuantityUpdates =
-    new Subject<ItemQuantityMessageEvent>();
+  private readonly itemQuantityUpdates = new Subject<ItemQuantityMessageEvent>();
   private unsubscribe?: () => Promise<void>;
 
   constructor(
     private readonly prisma: PrismaService,
-    private readonly pubSub: PubSubService,
+    private readonly pubSub: PubSubService
   ) {}
 
   async onModuleInit() {
-    this.unsubscribe = await this.pubSub.subscribe("item:quantity", (message) =>
-      this.itemQuantityUpdates.next({ data: message }),
+    this.unsubscribe = await this.pubSub.subscribe('item:quantity', (message) =>
+      this.itemQuantityUpdates.next({ data: message })
     );
   }
 
@@ -37,7 +36,7 @@ export class ItemService implements OnModuleInit, OnModuleDestroy {
       include: {
         prices: {
           orderBy: {
-            createdAt: "desc",
+            createdAt: 'desc',
           },
           take: 1,
         },
@@ -45,7 +44,7 @@ export class ItemService implements OnModuleInit, OnModuleDestroy {
     });
   }
 
-  async getItemsWithPricesByIds(itemIds: ItemDetails["id"][]) {
+  async getItemsWithPricesByIds(itemIds: ItemDetails['id'][]) {
     return await this.prisma.itemDetails.findMany({
       where: {
         id: {
@@ -55,7 +54,7 @@ export class ItemService implements OnModuleInit, OnModuleDestroy {
       include: {
         prices: {
           orderBy: {
-            createdAt: "desc",
+            createdAt: 'desc',
           },
           take: 1,
         },

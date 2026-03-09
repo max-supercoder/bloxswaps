@@ -1,10 +1,10 @@
-import { Module } from "@nestjs/common";
-import { APP_GUARD } from "@nestjs/core";
-import { UserModule } from "../user/user.module";
-import { AuthController } from "./auth.controller";
-import { AuthGuard } from "./auth.guard";
-import { AuthService } from "./auth.service";
-import { RoleGuard } from "./role.guard";
+import { Module } from '@nestjs/common';
+import { UserModule } from '../user/user.module';
+import { AuthController } from './auth.controller';
+import { AuthService } from './auth.service';
+import { APP_GUARD } from '@nestjs/core';
+import { AuthGuard } from './auth.guard';
+import { RoleGuard } from './role.guard';
 
 @Module({
   imports: [UserModule],

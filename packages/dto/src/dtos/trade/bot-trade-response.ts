@@ -1,9 +1,12 @@
-import type { BotTradeStatus } from "@bloxswaps/database";
-import { Expose, Type } from "class-transformer";
-import { BotResponseDto } from "../bot/bot-response.dto";
-import { TradeItemResponseDto } from "./trade-item-response.dto";
+import { BotTradeStatus } from '@bloxswaps/database';
+import { Expose, Type } from 'class-transformer';
+import { BotResponseDto } from '../bot/bot-response.dto';
+import { TradeItemResponseDto } from './trade-item-response.dto';
 
 export class BotTradeResponseDto {
+  @Expose()
+  id: number;
+
   @Expose()
   executionOrder: number;
 

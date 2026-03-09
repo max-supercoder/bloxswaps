@@ -2,11 +2,7 @@
 // MESSAGE GENERATION UTILITIES
 // ============================================================================
 
-import type {
-  BotAction,
-  BotActionRequest,
-  MessageData,
-} from "../websocket.types";
+import type { BotAction, BotActionRequest, MessageData } from "../websocket.types";
 
 /**
  * Generate a unique message ID for WebSocket communication

@@ -1,4 +1,4 @@
-import type { Prisma, TradeStatus } from "@bloxswaps/database";
+import type { Prisma, TradeCancelReason, TradeStatus } from "@bloxswaps/database";
 
 const tradeInclude = {
   botTrades: {
@@ -35,9 +35,7 @@ const botTradeInclude = {
   },
 } as const;
 
-export type TradeWithAllRelations = Prisma.TradeGetPayload<{
-  include: typeof tradeInclude;
-}>;
+export type TradeWithAllRelations = Prisma.TradeGetPayload<{ include: typeof tradeInclude }>;
 
 export type BotTradeWithAllRelations = Prisma.BotTradeGetPayload<{
   include: typeof botTradeInclude;
@@ -46,5 +44,5 @@ export type BotTradeWithAllRelations = Prisma.BotTradeGetPayload<{
 export type TradeCompleteData = {
   id: string;
   status: TradeStatus;
-  reason?: string;
+  cancelReason?: TradeCancelReason;
 };

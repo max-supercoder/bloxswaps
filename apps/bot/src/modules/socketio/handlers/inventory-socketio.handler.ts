@@ -3,9 +3,9 @@ import { BotService } from "../../bot/bot.service";
 import { AutomatedSyncService } from "../../inventory/automated-sync.service";
 import { InventoryService } from "../../inventory/inventory.service";
 import { QuantityCalculatorService } from "../../inventory/quantity-calculator.service";
+import { WebSocketManagerService } from "../../websocket/websocket-manager.service";
 import { GameSessionManagerService } from "../../websocket/game-session-manager.service";
 import { createBotActionRequest } from "../../websocket/utils/communication";
-import { WebSocketManagerService } from "../../websocket/websocket-manager.service";
 
 interface BotIdData {
   botId: string;
@@ -35,12 +35,7 @@ interface SuccessMessageResponse {
 
 interface SyncAllResponse {
   success: boolean;
-  results: Array<{
-    botId: string;
-    success: boolean;
-    message?: string;
-    error?: string;
-  }>;
+  results: Array<{ botId: string; success: boolean; message?: string; error?: string }>;
   totalBots: number;
 }
 
@@ -87,9 +82,7 @@ export class InventorySocketIoHandler {
     callback: (data: SuccessDataResponse) => void,
   ): Promise<void> => {
     try {
-      this.logger.log(
-        `Get bot inventory request received for bot: ${data.botId}`,
-      );
+      this.logger.log(`Get bot inventory request received for bot: ${data.botId}`);
 
       const result = await this.inventoryService.getBotInventory(data.botId);
 
@@ -118,9 +111,7 @@ export class InventorySocketIoHandler {
     callback: (data: SuccessMessageResponse) => void,
   ): Promise<void> => {
     try {
-      this.logger.log(
-        `Sync bot inventory request received for bot: ${data.botId}`,
-      );
+      this.logger.log(`Sync bot inventory request received for bot: ${data.botId}`);
 
       const bot = await this.botService.database.getBotById(data.botId);
       if (!bot) {
@@ -133,10 +124,7 @@ export class InventorySocketIoHandler {
         return;
       }
 
-      const invRequest = await this.gameSessionManager.getUserInventory(
-        data.botId,
-        bot.name,
-      );
+      const invRequest = await this.gameSessionManager.getUserInventory(data.botId, bot.name);
       if (!invRequest.success) {
         if (callback) {
           callback({
@@ -174,9 +162,7 @@ export class InventorySocketIoHandler {
   /**
    * Sync all bot inventories
    */
-  syncAllBotInventories = async (
-    callback: (data: SyncAllResponse) => void,
-  ): Promise<void> => {
+  syncAllBotInventories = async (callback: (data: SyncAllResponse) => void): Promise<void> => {
     try {
       this.logger.log("Sync all bot inventories request received");
 
@@ -196,10 +182,7 @@ export class InventorySocketIoHandler {
             continue;
           }
 
-          const invRequest = await this.gameSessionManager.getUserInventory(
-            botId,
-            bot.name,
-          );
+          const invRequest = await this.gameSessionManager.getUserInventory(botId, bot.name);
           if (!invRequest.success) {
             results.push({
               botId,
@@ -251,9 +234,7 @@ export class InventorySocketIoHandler {
   /**
    * Sync available quantity for all items
    */
-  syncAvailableQuantity = async (
-    callback: (data: SyncQuantityResponse) => void,
-  ): Promise<void> => {
+  syncAvailableQuantity = async (callback: (data: SyncQuantityResponse) => void): Promise<void> => {
     try {
       this.logger.log("Sync available quantity request received");
       const result = await this.quantityCalculator.updateAllItemQuantities();
@@ -295,9 +276,7 @@ export class InventorySocketIoHandler {
     callback: (data: SuccessDataResponse) => void,
   ): Promise<void> => {
     try {
-      this.logger.log(
-        `Get user inventory request received for user: ${data.userId}`,
-      );
+      this.logger.log(`Get user inventory request received for user: ${data.userId}`);
 
       const result = await this.inventoryService.getUserInventory(data.userId);
 
@@ -321,9 +300,7 @@ export class InventorySocketIoHandler {
   /**
    * Get automated sync status
    */
-  getAutomatedSyncStatus = async (
-    callback: (data: SuccessDataResponse) => void,
-  ): Promise<void> => {
+  getAutomatedSyncStatus = async (callback: (data: SuccessDataResponse) => void): Promise<void> => {
     try {
       const status = this.automatedSync.getStatus();
 
@@ -352,9 +329,7 @@ export class InventorySocketIoHandler {
     callback: (data: ToggleSyncResponse) => void,
   ): Promise<void> => {
     try {
-      this.logger.log(
-        `Toggle automated sync request received: ${data.enabled}`,
-      );
+      this.logger.log(`Toggle automated sync request received: ${data.enabled}`);
 
       if (data.enabled) {
         this.automatedSync.start();
@@ -394,17 +369,13 @@ export class InventorySocketIoHandler {
       if (!targetBotId) {
         const available = await this.wsManager.getAvailableBot();
         if (!available) {
-          if (callback)
-            callback({ success: false, error: "No connected bots available" });
+          if (callback) callback({ success: false, error: "No connected bots available" });
           return;
         }
         targetBotId = available.botId;
       }
 
-      const request = createBotActionRequest(
-        "update_item_details",
-        targetBotId,
-      );
+      const request = createBotActionRequest("update_item_details", targetBotId);
 
       const response = await this.wsManager.sendMessage(
         targetBotId,

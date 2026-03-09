@@ -18,46 +18,44 @@ export class TradeUpdatedHandler extends BaseEventHandler<TradeUpdatedMessage> {
 
   async handle(message: TradeUpdatedMessage): Promise<void> {
     const { botId, userItems, botItems } = message;
+    const currentTradeState = this.ctx.gameSessionManager.getBotState(botId)?.currentTrade;
 
-    this.log("info", "Trade updated", {
-      botId,
-      userItemsCount: String(userItems?.length || 0),
-      botItemsCount: String(botItems?.length || 0),
-    });
+    this.log(
+      "info",
+      "Trade updated",
+      this.buildLogContext({
+        message,
+        tradeState: currentTradeState,
+      }),
+    );
 
-    const botState = this.ctx.gameSessionManager.getBotState(botId);
-    if (!botState?.currentTrade) {
+    if (!currentTradeState) {
       this.log(
         "info",
-        "Trade update skipped — trade state not yet initialized",
-        { botId },
+        "Trade update skipped - trade state not yet initialized",
+        this.buildLogContext({ message }),
       );
       return;
     }
 
     const updatedTradeState: TradeState = {
-      ...botState.currentTrade,
+      ...currentTradeState,
       botItems: botItems || [],
       userItems: userItems || [],
     };
 
     this.ctx.gameSessionManager.setBotTrade(botId, updatedTradeState);
-    this.log("info", "Trade state updated", {
-      tradeId: String(updatedTradeState.tradeId),
-      botId,
-      expectedItems: updatedTradeState.expectedItems
-        .map(
-          (item) =>
-            `${this.ctx.itemDetailsCache.getDisplayName(item.name)} (${item.name}) x ${item.quantity}`,
-        )
-        .join(", "),
-      userItems: updatedTradeState.userItems
-        .map(
-          (item) =>
-            `${this.ctx.itemDetailsCache.getDisplayName(item.name)} (${item.name}) x ${item.quantity}`,
-        )
-        .join(", "),
-    });
+    this.log(
+      "info",
+      "Trade state updated",
+      this.buildLogContext({
+        message,
+        tradeState: updatedTradeState,
+        extra: {
+          botTradeId: updatedTradeState.tradeId,
+        },
+      }),
+    );
   }
 
   async validate(message: TradeUpdatedMessage): Promise<boolean> {

@@ -1,8 +1,8 @@
 import { Injectable, Logger } from "@nestjs/common";
 import noblox from "noblox.js";
 import { UserService } from "../user/user.service";
-import { ConcurrencyManagerService } from "./concurrency-manager.service";
 import { SOCIALS_CONFIG } from "./constants/social.constants";
+import { ConcurrencyManagerService } from "./concurrency-manager.service";
 import { CookieManagerService } from "./cookie-manager.service";
 import { RetryService } from "./retry.service";
 import { SocialNotificationService } from "./social-notification.service";
@@ -52,9 +52,7 @@ export class FriendRequestService {
     }
 
     try {
-      const friendRequestEvent = noblox.onFriendRequest({
-        session: cookie.cookie,
-      });
+      const friendRequestEvent = noblox.onFriendRequest({ session: cookie.cookie });
       this.activeListeners.set(lobbyOwnerId, friendRequestEvent);
 
       // Handle new friend requests
@@ -69,23 +67,14 @@ export class FriendRequestService {
 
       // "closed" fires when the SignalR connection fully stops (after all reconnect attempts)
       friendRequestEvent.on("closed", async () => {
-        await this.handleListenerError(
-          lobbyOwnerId,
-          "closed",
-          "connection fully terminated",
-        );
+        await this.handleListenerError(lobbyOwnerId, "closed", "connection fully terminated");
       });
 
       friendRequestEvent.on("connect", () => {
-        this.logger.log(
-          `Friend request listener for ${lobbyOwnerId} connected`,
-        );
+        this.logger.log(`Friend request listener for ${lobbyOwnerId} connected`);
       });
     } catch (error) {
-      this.logger.error(
-        `Failed to set up friend request listener for ${lobbyOwnerId}:`,
-        error,
-      );
+      this.logger.error(`Failed to set up friend request listener for ${lobbyOwnerId}:`, error);
       await this.socialNotificationService.sendErrorNotification(
         "Friend request listener setup",
         error,
@@ -107,10 +96,7 @@ export class FriendRequestService {
    * @param lobbyOwnerId Owner ID
    * @param userId User ID who sent the friend request
    */
-  private async handleFriendRequest(
-    lobbyOwnerId: string,
-    userId: number,
-  ): Promise<void> {
+  private async handleFriendRequest(lobbyOwnerId: string, userId: number): Promise<void> {
     if (!userId) {
       this.logger.error("Could not determine requester ID from data:", userId);
       return;
@@ -118,9 +104,7 @@ export class FriendRequestService {
 
     const isRegistered = await this.userService.isUser(userId.toString());
     if (!isRegistered) {
-      this.logger.log(
-        `[FriendRequest] Ignoring friend request from non-user ${userId}`,
-      );
+      this.logger.log(`[FriendRequest] Ignoring friend request from non-user ${userId}`);
       return;
     }
 
@@ -147,10 +131,7 @@ export class FriendRequestService {
         );
       }
     } catch (error) {
-      this.logger.error(
-        `Failed to accept friend request for ${lobbyOwnerId}:`,
-        error,
-      );
+      this.logger.error(`Failed to accept friend request for ${lobbyOwnerId}:`, error);
     }
   }
 
@@ -165,12 +146,8 @@ export class FriendRequestService {
     eventType: string,
     details: string,
   ): Promise<void> {
-    this.logger.error(
-      `Friend request listener for ${lobbyOwnerId} ${eventType}: ${details}`,
-    );
-    await this.socialNotificationService.sendNotification(
-      "friends down reconnecting",
-    );
+    this.logger.error(`Friend request listener for ${lobbyOwnerId} ${eventType}: ${details}`);
+    await this.socialNotificationService.sendNotification("friends down reconnecting");
 
     // Remove from active listeners and retry
     if (this.activeListeners.has(lobbyOwnerId)) {
@@ -187,17 +164,12 @@ export class FriendRequestService {
    * @param lobbyOwnerId Owner ID
    */
   private cleanupListener(lobbyOwnerId: string): void {
-    const listener = this.activeListeners.get(lobbyOwnerId) as
-      | { close: () => void }
-      | undefined;
+    const listener = this.activeListeners.get(lobbyOwnerId) as { close: () => void } | undefined;
     if (listener) {
       try {
         listener.close();
       } catch (err) {
-        this.logger.error(
-          `Error closing friend request listener for ${lobbyOwnerId}:`,
-          err,
-        );
+        this.logger.error(`Error closing friend request listener for ${lobbyOwnerId}:`, err);
       }
       this.activeListeners.delete(lobbyOwnerId);
     }
@@ -210,10 +182,7 @@ export class FriendRequestService {
   private async updateBotImage(ownerId: string): Promise<void> {
     const result = await this.thumbnailService.updateBotAvatar(ownerId);
     if (!result.success) {
-      this.logger.error(
-        `Failed to update image for bot ${ownerId}:`,
-        result.error,
-      );
+      this.logger.error(`Failed to update image for bot ${ownerId}:`, result.error);
     }
   }
 
@@ -223,16 +192,13 @@ export class FriendRequestService {
    */
   async setupAllListeners(lobbyOwners: string[]): Promise<void> {
     try {
-      await this.concurrencyManager.processBatch(
-        lobbyOwners,
-        async (ownerId) => {
-          // Update bot image
-          await this.updateBotImage(ownerId);
+      await this.concurrencyManager.processBatch(lobbyOwners, async (ownerId) => {
+        // Update bot image
+        await this.updateBotImage(ownerId);
 
-          // Set up friend request listener
-          return await this.setupListener(ownerId);
-        },
-      );
+        // Set up friend request listener
+        return await this.setupListener(ownerId);
+      });
     } catch (error) {
       this.logger.error("Error setting up friend request listeners:", error);
       await this.socialNotificationService.sendErrorNotification(

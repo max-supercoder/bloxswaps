@@ -19,10 +19,7 @@ export class ConcurrencyManagerService {
    * @param processFn Function to process each item
    * @returns Array of results in the same order as input items
    */
-  async processBatch<T, R>(
-    items: T[],
-    processFn: (item: T) => Promise<R>,
-  ): Promise<R[]> {
+  async processBatch<T, R>(items: T[], processFn: (item: T) => Promise<R>): Promise<R[]> {
     const results: R[] = [];
 
     // Process in batches of maxConcurrent size
@@ -91,10 +88,7 @@ export class ConcurrencyManagerService {
    * @param processFn Function to process each item
    * @returns Array of results
    */
-  async processSequentially<T, R>(
-    items: T[],
-    processFn: (item: T) => Promise<R>,
-  ): Promise<R[]> {
+  async processSequentially<T, R>(items: T[], processFn: (item: T) => Promise<R>): Promise<R[]> {
     const results: R[] = [];
 
     for (const item of items) {

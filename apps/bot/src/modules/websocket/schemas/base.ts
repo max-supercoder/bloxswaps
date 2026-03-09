@@ -1,5 +1,9 @@
 import { z } from "zod";
-import { ItemsMapSchema } from "../../../schemas/shared/common.schema";
+import {
+  ItemsMapSchema,
+  normalizeInventoryQuantity,
+  normalizeLuaArrayLike,
+} from "../../../schemas/shared/common.schema";
 
 // Base message schema that all messages must have
 export const BaseMessageSchema = z.object({
@@ -9,15 +13,18 @@ export const BaseMessageSchema = z.object({
   timestamp: z.number().optional(),
 });
 
+
 const InventoryDebugEntrySchema = z.object({
   name: z.string(),
   section: z.string(),
-  quantity: z.number().int().positive(),
+  quantity: z.preprocess(normalizeInventoryQuantity, z.number().int().positive()),
 });
 
 const InventoryDebugSchema = z.object({
-  rawItems: z.array(InventoryDebugEntrySchema).default([]),
-  droppedUnknownType: z.array(InventoryDebugEntrySchema).default([]),
+  rawItems: z.preprocess(normalizeLuaArrayLike, z.array(InventoryDebugEntrySchema)).default([]),
+  droppedUnknownType: z
+    .preprocess(normalizeLuaArrayLike, z.array(InventoryDebugEntrySchema))
+    .default([]),
 });
 
 // GameData schema that matches the actual Lua data format

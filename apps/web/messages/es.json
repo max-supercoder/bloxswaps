@@ -328,6 +328,75 @@
         "SITE_NAME": "BloxSwaps",
         "OG_IMAGE_ALT_SUFFIX": "Imagen principal"
       },
+      "TRADE_RESULT": {
+        "COMPLETED": {
+          "TITLE": "Operación completada.",
+          "DESCRIPTION": "Sus artículos se han intercambiado correctamente.",
+          "YOU_GAVE": "Usted dio",
+          "YOU_RECEIVED": "Has recibido",
+          "NET_VALUE": "Valor neto",
+          "DONE": "Hecho.",
+          "NO_ITEMS": "Sin elementos."
+        },
+        "CANCELLED": {
+          "TITLE": "Operación cancelada.",
+          "PARTIALLY_COMPLETED_TITLE": "Operación parcialmente completada.",
+          "DESCRIPTION": "No se ha podido completar su operación.",
+          "PARTIALLY_COMPLETED_DESCRIPTION": "Se han intercambiado algunos artículos, pero la operación no se ha completado en su totalidad. Ha recibido monedas por las operaciones que se han completado.",
+          "GOT_IT": "Entendido.",
+          "REASON_LABEL": "Motivo"
+        },
+        "CANCEL_REASONS": {
+          "UNKNOWN": {
+            "TITLE": "Algo salió mal.",
+            "DESCRIPTION": "Tu operación se ha cancelado inesperadamente. Intenta iniciar una nueva operación. Si esto sigue ocurriendo, ponte en contacto con nosotros a través de Discord."
+          },
+          "USER_CANCELLED": {
+            "TITLE": "Has cancelado la operación.",
+            "DESCRIPTION": "Has cancelado esta operación desde el sitio web."
+          },
+          "DECLINED_IN_GAME": {
+            "TITLE": "Operación rechazada en el juego.",
+            "DESCRIPTION": "La operación ha sido rechazada o no se ha podido completar en la ventana de operaciones MM2. Asegúrese de enviar al bot una solicitud de operación y completarla."
+          },
+          "PLAYER_LEFT": {
+            "TITLE": "Has abandonado el juego.",
+            "DESCRIPTION": "Ha abandonado el servidor del bot antes de que finalizara la operación. Permanezca en el juego hasta que el bot complete la operación con usted."
+          },
+          "PARENT_TRADE_INACTIVE": {
+            "TITLE": "La operación anterior fue cancelada.",
+            "DESCRIPTION": "Una parte anterior de su operación ha sido cancelada, por lo que las partes restantes también se han detenido. Inicie una nueva operación para volver a intentarlo."
+          },
+          "FRAUD_DETECTED": {
+            "TITLE": "Señalado por seguridad.",
+            "DESCRIPTION": "Nuestro sistema ha detectado un cambio sospechoso en el saldo durante esta operación. Si cree que se trata de un error, póngase en contacto con nosotros a través de Discord."
+          },
+          "BOT_ITEMS_MISMATCHED": {
+            "TITLE": "Los artículos no coincidían.",
+            "DESCRIPTION": "El bot ha añadido elementos incorrectos a la ventana de operaciones. Esto se ha detectado automáticamente para proteger su operación. Inténtelo de nuevo."
+          },
+          "USER_MISSING_ITEMS": {
+            "TITLE": "Te faltan elementos.",
+            "DESCRIPTION": "Algunos artículos de su oferta no se encontraron en su inventario MM2. Su inventario se sincroniza automáticamente."
+          },
+          "BOT_MISSING_ITEMS": {
+            "TITLE": "Al bot le faltan elementos.",
+            "DESCRIPTION": "El bot no ha podido encontrar los artículos necesarios en su inventario. Esto puede ocurrir si se ha completado otra operación al mismo tiempo. Inténtalo de nuevo."
+          },
+          "BOT_INVENTORY_UNAVAILABLE": {
+            "TITLE": "El bot no pudo cargar el inventario.",
+            "DESCRIPTION": "El bot no ha podido cargar su inventario. Suele ser algo temporal, inténtalo de nuevo en unos momentos."
+          },
+          "BOT_TIMEOUT": {
+            "TITLE": "Tiempo de negociación agotado.",
+            "DESCRIPTION": "La ventana de intercambio ha estado abierta demasiado tiempo sin completarse. Asegúrate de que tus artículos estén listos y confirma el intercambio rápidamente."
+          },
+          "TRADE_EXPIRED": {
+            "TITLE": "Operación caducada.",
+            "DESCRIPTION": "Esta operación ha caducado antes de poder completarse. Inicie una nueva operación cuando esté listo."
+          }
+        }
+      },
       "SEO_CONTENT": {
         "TITLE": "Intercambia artículos MM2",
         "FAQ_ITEMS": {
@@ -957,7 +1026,6 @@
       "STATUS": {
         "COMPLETED": "Completado.",
         "CANCELLED": "Cancelado",
-        "TIMED_OUT": "Tiempo agotado",
         "PARTIALLY_COMPLETED": "Parcial",
         "IN_PROGRESS": "En curso"
       }

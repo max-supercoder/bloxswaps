@@ -1,7 +1,7 @@
-import type { Bot } from "@bloxswaps/database";
 import { Injectable, Logger } from "@nestjs/common";
-import { BotDatabaseService } from "../bot/bot-database.service";
+import type { Bot } from "@bloxswaps/database";
 import { PrismaService } from "../prisma/prisma.service";
+import { BotDatabaseService } from "../bot/bot-database.service";
 import { SocialNotificationService } from "./social-notification.service";
 
 /**
@@ -42,13 +42,9 @@ export class SocialDatabaseService {
       return bot;
     } catch (error) {
       this.logger.error(`Failed to get bot ${botId}:`, error);
-      await this.socialNotificationService.sendErrorNotification(
-        "Database - Get Bot",
-        error,
-        {
-          botId,
-        },
-      );
+      await this.socialNotificationService.sendErrorNotification("Database - Get Bot", error, {
+        botId,
+      });
       return null;
     }
   }
@@ -75,9 +71,7 @@ export class SocialDatabaseService {
    * @param botId Bot ID to get cookies for
    * @returns Array of cookie information
    */
-  async getBotCookies(
-    botId: string,
-  ): Promise<Array<{ id: string; cookie: string }>> {
+  async getBotCookies(botId: string): Promise<Array<{ id: string; cookie: string }>> {
     try {
       return await this.botDatabaseService.getBotCookies(botId);
     } catch (error) {
@@ -108,14 +102,10 @@ export class SocialDatabaseService {
       return updatedBot;
     } catch (error) {
       this.logger.error(`Failed to update bot ${botId}:`, error);
-      await this.socialNotificationService.sendErrorNotification(
-        "Database - Update Bot",
-        error,
-        {
-          botId,
-          updateData: data,
-        },
-      );
+      await this.socialNotificationService.sendErrorNotification("Database - Update Bot", error, {
+        botId,
+        updateData: data,
+      });
       return null;
     }
   }
@@ -141,9 +131,7 @@ export class SocialDatabaseService {
    * @param updates Array of bot ID and image URL pairs
    * @returns Number of successful updates
    */
-  async updateBotImagesBatch(
-    updates: Array<{ botId: string; imageUrl: string }>,
-  ): Promise<number> {
+  async updateBotImagesBatch(updates: Array<{ botId: string; imageUrl: string }>): Promise<number> {
     let successCount = 0;
 
     for (const { botId, imageUrl } of updates) {
@@ -244,10 +232,7 @@ export class SocialDatabaseService {
       return true;
     } catch (error) {
       this.logger.error("Database health check failed:", error);
-      await this.socialNotificationService.sendErrorNotification(
-        "Database Health Check",
-        error,
-      );
+      await this.socialNotificationService.sendErrorNotification("Database Health Check", error);
       return false;
     }
   }

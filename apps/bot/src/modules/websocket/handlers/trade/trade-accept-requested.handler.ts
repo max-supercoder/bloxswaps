@@ -1,4 +1,4 @@
-import { type Bot, TradeRole } from "@bloxswaps/database";
+import { TradeCancelReason, TradeRole, type Bot } from "@bloxswaps/database";
 import { Injectable } from "@nestjs/common";
 import { MESSAGE_TYPES } from "../../../../constants/messaging.constants";
 import { FRAUD_ALERTS_WEBHOOK } from "../../../../constants/webhook.constants";
@@ -7,32 +7,60 @@ import type { TradeAcceptRequestedMessage, TradeItem } from "../../schemas";
 import { performFraudCheck } from "../../utils/fraud-detection";
 import type { TradeState } from "../../websocket.types";
 import { BaseEventHandler } from "../base.handler";
+import { HandlerContext } from "../handler-context.service";
 
 @Injectable()
 export class TradeAcceptRequestedHandler extends BaseEventHandler<TradeAcceptRequestedMessage> {
   readonly eventName = "trade_accept_requested";
 
+  // biome-ignore lint/complexity/noUselessConstructor: Nest needs subclass constructor metadata for DI.
+  constructor(ctx: HandlerContext) {
+    super(ctx);
+  }
+
   async handle(message: TradeAcceptRequestedMessage): Promise<void> {
     const { botId, tradeItems } = message;
-    this.log("info", "Trade accept requested", { botId });
+    const currentTradeState = this.ctx.gameSessionManager.getBotState(botId)?.currentTrade;
+    this.log(
+      "info",
+      "Trade accept requested",
+      this.buildLogContext({
+        message,
+        tradeState: currentTradeState,
+      }),
+    );
 
     const { bot, tradeState, botTrade } = await this.resolveTradeContext(botId);
-    if (
-      await this.notifyItemIssues(
-        botId,
-        botTrade,
-        tradeState,
-        tradeItems.userItems || [],
-      )
-    )
+    this.log("info", "Resolved trade context for accept request", {
+      botId,
+      parentTradeId: botTrade.trade.id,
+      botTradeId: botTrade.id,
+      databaseUserId: tradeState.userId,
+      robloxUserId: tradeState.robloxUserId,
+      robloxUsername: tradeState.robloxUsername,
+      expectedUserItems: this.formatTradeItems(
+        botTrade.items
+          .filter((item) => item.tradeRole === TradeRole.USER)
+          .map((item) => ({
+            name: item.itemDetails.inGameName,
+            quantity: item.quantity,
+            category: item.itemDetails.type,
+          })),
+      ),
+      expectedBotItems: this.formatTradeItems(
+        botTrade.items
+          .filter((item) => item.tradeRole === TradeRole.APP)
+          .map((item) => ({
+            name: item.itemDetails.inGameName,
+            quantity: item.quantity,
+            category: item.itemDetails.type,
+          })),
+      ),
+    });
+    if (await this.notifyItemIssues(botId, botTrade, tradeState, tradeItems.userItems || []))
       return;
     await this.assertNoFraud(bot, botTrade, tradeState);
-    await this.assertBotItemsMatch(
-      botId,
-      botTrade,
-      tradeState,
-      tradeItems.botItems || [],
-    );
+    await this.assertBotItemsMatch(botId, botTrade, tradeState, tradeItems.botItems || []);
 
     await this.ctx.gameSessionManager.acceptTrade(botId);
   }
@@ -58,10 +86,7 @@ export class TradeAcceptRequestedHandler extends BaseEventHandler<TradeAcceptReq
 
     const tradeState = botState.currentTrade;
 
-    const botTrade = await this.ctx.tradeService.getBotTradeById(
-      tradeState.tradeId,
-      true,
-    );
+    const botTrade = await this.ctx.tradeService.getBotTradeById(tradeState.tradeId, true);
     if (!botTrade) {
       await this.rejectTrade(botId);
       await this.ctx.gameSessionManager.sendUserMessage(
@@ -69,24 +94,13 @@ export class TradeAcceptRequestedHandler extends BaseEventHandler<TradeAcceptReq
         MESSAGE_TYPES.TRADE_CANCELLED,
         tradeState.robloxUsername,
       );
-      throw new Error(
-        `Trade ${tradeState.tradeId} no longer active for bot ${botId}`,
-      );
+      throw new Error(`Trade ${tradeState.tradeId} no longer active for bot ${botId}`);
     }
 
-    const parentTrade = await this.ctx.tradeService.getTradeById(
-      botTrade.trade.id,
-      true,
-    );
+    const parentTrade = await this.ctx.tradeService.getTradeById(botTrade.trade.id, true);
     if (!parentTrade) {
-      await this.rejectTrade(
-        botId,
-        botTrade.trade.id,
-        "Parent trade no longer active in database",
-      );
-      throw new Error(
-        `Parent trade ${botTrade.trade.id} no longer active for bot ${botId}`,
-      );
+      await this.rejectTrade(botId, botTrade.trade.id, TradeCancelReason.PARENT_TRADE_INACTIVE);
+      throw new Error(`Parent trade ${botTrade.trade.id} no longer active for bot ${botId}`);
     }
 
     return { bot, tradeState, botTrade };
@@ -98,15 +112,21 @@ export class TradeAcceptRequestedHandler extends BaseEventHandler<TradeAcceptReq
     tradeState: TradeState,
     userItems: TradeItem[],
   ): Promise<boolean> {
-    const expectedUserItems = botTrade.items.filter(
-      (item) => item.tradeRole === TradeRole.USER,
-    );
+    const expectedUserItems = botTrade.items.filter((item) => item.tradeRole === TradeRole.USER);
 
     const missingItems = this.findMissingItems(expectedUserItems, userItems);
     if (missingItems) {
       this.log("info", "Items needed to complete the trade", {
         botId,
-        tradeId: String(tradeState.tradeId),
+        parentTradeId: botTrade.trade.id,
+        botTradeId: tradeState.tradeId,
+        robloxUsername: tradeState.robloxUsername,
+        missingItems: this.formatTradeItems(
+          missingItems.map((item) => ({
+            ...item,
+            category: "unknown",
+          })),
+        ),
       });
       await this.ctx.gameSessionManager.sendUserMessage(
         botId,
@@ -119,6 +139,18 @@ export class TradeAcceptRequestedHandler extends BaseEventHandler<TradeAcceptReq
 
     const extraItems = this.findExtraItems(expectedUserItems, userItems);
     if (extraItems) {
+      this.log("info", "Extra items present at accept request", {
+        botId,
+        parentTradeId: botTrade.trade.id,
+        botTradeId: tradeState.tradeId,
+        robloxUsername: tradeState.robloxUsername,
+        extraItems: this.formatTradeItems(
+          extraItems.map((item) => ({
+            ...item,
+            category: "unknown",
+          })),
+        ),
+      });
       await this.ctx.gameSessionManager.sendUserMessage(
         botId,
         MESSAGE_TYPES.EXTRA_ITEMS,
@@ -144,6 +176,12 @@ export class TradeAcceptRequestedHandler extends BaseEventHandler<TradeAcceptReq
 
     this.log("info", "Fraud detected", {
       botId: bot.id,
+      parentTradeId: botTrade.trade.id,
+      botTradeId: botTrade.id,
+      botName: bot.name,
+      databaseUserId: tradeState.userId,
+      robloxUserId: tradeState.robloxUserId,
+      robloxUsername: tradeState.robloxUsername,
       reason: reason ?? "unknown",
       newBalance: String(newBalance),
     });
@@ -157,11 +195,7 @@ export class TradeAcceptRequestedHandler extends BaseEventHandler<TradeAcceptReq
         `reason: ${reason}`,
       FRAUD_ALERTS_WEBHOOK,
     );
-    await this.rejectTrade(
-      bot.id,
-      botTrade.trade.id,
-      reason ?? "Fraud detected",
-    );
+    await this.rejectTrade(bot.id, botTrade.trade.id, TradeCancelReason.FRAUD_DETECTED);
     throw new Error(`Fraud detected for bot ${bot.id}: ${reason}`);
   }
 
@@ -171,10 +205,23 @@ export class TradeAcceptRequestedHandler extends BaseEventHandler<TradeAcceptReq
     tradeState: TradeState,
     botItems: TradeItem[],
   ): Promise<void> {
-    const expectedBotItems = botTrade.items.filter(
-      (item) => item.tradeRole === TradeRole.APP,
-    );
+    const expectedBotItems = botTrade.items.filter((item) => item.tradeRole === TradeRole.APP);
     if (!this.hasBotItemsMismatch(botItems, expectedBotItems)) return;
+
+    this.log("warn", "Bot items mismatched at accept request", {
+      botId,
+      parentTradeId: botTrade.trade.id,
+      botTradeId: tradeState.tradeId,
+      robloxUsername: tradeState.robloxUsername,
+      expectedBotItems: this.formatTradeItems(
+        expectedBotItems.map((item) => ({
+          name: item.itemDetails.inGameName,
+          quantity: item.quantity,
+          category: item.itemDetails.type,
+        })),
+      ),
+      observedBotItems: this.formatTradeItems(botItems),
+    });
 
     await this.ctx.gameSessionManager.sendUserMessage(
       botId,
@@ -182,18 +229,13 @@ export class TradeAcceptRequestedHandler extends BaseEventHandler<TradeAcceptReq
       tradeState.robloxUsername,
       "Bot items mismatched",
     );
-    await this.rejectTrade(botId, botTrade.trade.id, "Bot items mismatched");
-    throw new Error(
-      `Bot items mismatched for trade ${tradeState.tradeId} on bot ${botId}`,
-    );
+    await this.rejectTrade(botId, botTrade.trade.id, TradeCancelReason.BOT_ITEMS_MISMATCHED);
+    throw new Error(`Bot items mismatched for trade ${tradeState.tradeId} on bot ${botId}`);
   }
 
   private formatItemList(items: { name: string; quantity: number }[]): string {
     return items
-      .map(
-        (i) =>
-          `${i.quantity}x${this.ctx.itemDetailsCache.getDisplayName(i.name)}`,
-      )
+      .map((i) => `${i.quantity}x${this.ctx.itemDetailsCache.getDisplayName(i.name)}`)
       .join(", ");
   }
 
@@ -203,9 +245,7 @@ export class TradeAcceptRequestedHandler extends BaseEventHandler<TradeAcceptReq
   ): { name: string; quantity: number }[] | null {
     const missing = expectedItems
       .map((expected) => {
-        const userItem = userItems.find(
-          (i) => i.name === expected.itemDetails.inGameName,
-        );
+        const userItem = userItems.find((i) => i.name === expected.itemDetails.inGameName);
         if (userItem && userItem.quantity >= expected.quantity) return null;
         return {
           name: expected.itemDetails.inGameName,
@@ -225,21 +265,17 @@ export class TradeAcceptRequestedHandler extends BaseEventHandler<TradeAcceptReq
         (item) =>
           !expectedItems.some(
             (expected) =>
-              expected.itemDetails.inGameName === item.name &&
-              expected.quantity === item.quantity,
+              expected.itemDetails.inGameName === item.name && expected.quantity === item.quantity,
           ),
       )
       .map((item) => {
         const expectedQuantity = expectedItems.find(
           (expected) =>
-            expected.itemDetails.inGameName === item.name &&
-            expected.quantity < item.quantity,
+            expected.itemDetails.inGameName === item.name && expected.quantity < item.quantity,
         )?.quantity;
         return {
           name: item.name,
-          quantity: expectedQuantity
-            ? item.quantity - expectedQuantity
-            : item.quantity,
+          quantity: expectedQuantity ? item.quantity - expectedQuantity : item.quantity,
         };
       });
     return extras.length > 0 ? extras : null;
@@ -255,8 +291,7 @@ export class TradeAcceptRequestedHandler extends BaseEventHandler<TradeAcceptReq
         (item) =>
           !expectedBotItems.some(
             (expected) =>
-              expected.itemDetails.inGameName === item.name &&
-              expected.quantity === item.quantity,
+              expected.itemDetails.inGameName === item.name && expected.quantity === item.quantity,
           ),
       )
     );

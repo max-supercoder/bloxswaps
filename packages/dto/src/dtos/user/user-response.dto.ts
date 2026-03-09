@@ -1,15 +1,15 @@
-import type { Role, User } from "@bloxswaps/database";
-import { Expose } from "class-transformer";
+import { Role, User } from '@bloxswaps/database';
+import { Expose } from 'class-transformer';
 
 export class UserResponseDto implements Partial<User> {
   @Expose()
-  id: User["id"];
+  id: User['id'];
   @Expose()
-  robloxUsername: User["robloxUsername"];
+  robloxUsername: User['robloxUsername'];
   @Expose()
-  robloxDisplayName: User["robloxDisplayName"];
+  robloxDisplayName: User['robloxDisplayName'];
   @Expose()
-  robloxUserId: User["robloxUserId"];
+  robloxUserId: User['robloxUserId'];
   @Expose()
   roles: Role[];
 }

@@ -1,18 +1,11 @@
 import { Logger } from "@nestjs/common";
-import {
-  type TaskContext,
-  type TaskResult,
-  TaskStatus,
-} from "../../common/types/task.types";
+import { type TaskContext, type TaskResult, TaskStatus } from "../../common/types/task.types";
 
 /**
  * Abstract base class for all tasks
  * Provides common functionality for task execution, cancellation, and status management
  */
-export abstract class BaseTask<
-  TContext extends TaskContext = TaskContext,
-  TResult = unknown,
-> {
+export abstract class BaseTask<TContext extends TaskContext = TaskContext, TResult = unknown> {
   protected context: TContext;
   protected readonly logger = new Logger(this.constructor.name);
   private isExecuting = false;
@@ -36,10 +29,7 @@ export abstract class BaseTask<
   async execute(): Promise<TaskResult<TResult>> {
     // Prevent multiple executions
     if (this.isExecuting) {
-      return (
-        this.completionPromise ||
-        this.createFailureResult("Task is already executing")
-      );
+      return this.completionPromise || this.createFailureResult("Task is already executing");
     }
 
     // Check if task was cancelled before execution
@@ -56,15 +46,12 @@ export abstract class BaseTask<
       const result = await this.completionPromise;
 
       // Update context status based on result
-      this.context.status = result.success
-        ? TaskStatus.COMPLETED
-        : TaskStatus.FAILED;
+      this.context.status = result.success ? TaskStatus.COMPLETED : TaskStatus.FAILED;
 
       return result;
     } catch (error) {
       this.context.status = TaskStatus.FAILED;
-      const errorMessage =
-        error instanceof Error ? error.message : "Unknown error occurred";
+      const errorMessage = error instanceof Error ? error.message : "Unknown error occurred";
       return this.createFailureResult(errorMessage);
     } finally {
       this.isExecuting = false;
@@ -76,10 +63,7 @@ export abstract class BaseTask<
    * Returns true if cancellation was successful, false if task already completed/failed
    */
   cancel(): boolean {
-    if (
-      this.context.status === TaskStatus.COMPLETED ||
-      this.context.status === TaskStatus.FAILED
-    ) {
+    if (this.context.status === TaskStatus.COMPLETED || this.context.status === TaskStatus.FAILED) {
       return false; // Cannot cancel completed tasks
     }
 
@@ -128,11 +112,9 @@ export abstract class BaseTask<
    * Check if task is in a terminal state (completed, failed, or cancelled)
    */
   isTerminal(): boolean {
-    return [
-      TaskStatus.COMPLETED,
-      TaskStatus.FAILED,
-      TaskStatus.CANCELLED,
-    ].includes(this.context.status);
+    return [TaskStatus.COMPLETED, TaskStatus.FAILED, TaskStatus.CANCELLED].includes(
+      this.context.status,
+    );
   }
 
   /**

@@ -1,12 +1,7 @@
-import {
-  Injectable,
-  Logger,
-  type OnModuleDestroy,
-  type OnModuleInit,
-} from "@nestjs/common";
-import { ConfigService } from "@nestjs/config";
+import { Injectable, Logger, type OnModuleInit, type OnModuleDestroy } from "@nestjs/common";
 import { HttpAdapterHost } from "@nestjs/core";
-import { type Socket, Server as SocketIOServer } from "socket.io";
+import { ConfigService } from "@nestjs/config";
+import { Server as SocketIOServer, type Socket } from "socket.io";
 import { BotSocketIoHandler } from "./handlers/bot-socketio.handler";
 import { InventorySocketIoHandler } from "./handlers/inventory-socketio.handler";
 
@@ -32,11 +27,7 @@ export class SocketIoGateway implements OnModuleInit, OnModuleDestroy {
     const allowedOriginsRaw = this.configService.get<string>("ALLOWED_ORIGINS");
     const allowedOrigins = allowedOriginsRaw
       ? allowedOriginsRaw.split(",")
-      : [
-          "http://localhost:3000",
-          "http://localhost:5173",
-          "https://firecamp.dev",
-        ];
+      : ["http://localhost:3000", "http://localhost:5173", "https://firecamp.dev"];
 
     this.io = new SocketIOServer(server, {
       cors: {
@@ -48,6 +39,7 @@ export class SocketIoGateway implements OnModuleInit, OnModuleDestroy {
       transports: ["websocket", "polling"],
     });
 
+    this.setupAuthMiddleware();
     this.setupEventHandlers();
     this.logger.log("Socket.IO server initialized");
   }
@@ -57,6 +49,28 @@ export class SocketIoGateway implements OnModuleInit, OnModuleDestroy {
       this.io.close();
       this.logger.log("Socket.IO server closed");
     }
+  }
+
+  /**
+   * Authenticate Socket.IO connections using SITE_AUTH_KEY
+   */
+  private setupAuthMiddleware(): void {
+    const siteAuthKey = this.configService.get<string>("SITE_AUTH_KEY");
+    if (!siteAuthKey || siteAuthKey === "your_site_auth_key_here") {
+      this.logger.warn("SITE_AUTH_KEY is not configured — all Socket.IO connections will be rejected");
+    }
+
+    this.io.use((socket, next) => {
+      const key = socket.handshake.auth?.key;
+      if (!siteAuthKey || siteAuthKey === "your_site_auth_key_here") {
+        return next(new Error("Server auth not configured"));
+      }
+      if (key !== siteAuthKey) {
+        this.logger.warn(`Rejected Socket.IO connection from ${socket.id} — invalid auth key`);
+        return next(new Error("Unauthorized"));
+      }
+      next();
+    });
   }
 
   /**
@@ -72,9 +86,7 @@ export class SocketIoGateway implements OnModuleInit, OnModuleDestroy {
 
       // Handle disconnection
       socket.on("disconnect", (reason: string) => {
-        this.logger.log(
-          `Admin client disconnected: ${socket.id}, reason: ${reason}`,
-        );
+        this.logger.log(`Admin client disconnected: ${socket.id}, reason: ${reason}`);
       });
 
       // Handle errors
@@ -90,38 +102,17 @@ export class SocketIoGateway implements OnModuleInit, OnModuleDestroy {
   private registerInventoryHandlers(socket: Socket): void {
     // Bot inventory management
     socket.on("getBotInventory", this.inventorySocketIoHandler.getBotInventory);
-    socket.on(
-      "syncBotInventory",
-      this.inventorySocketIoHandler.syncBotInventory,
-    );
-    socket.on(
-      "syncAllBotInventories",
-      this.inventorySocketIoHandler.syncAllBotInventories,
-    );
-    socket.on(
-      "syncAvailableQuantity",
-      this.inventorySocketIoHandler.syncAvailableQuantity,
-    );
-    socket.on(
-      "triggerItemDetailsSync",
-      this.inventorySocketIoHandler.triggerItemDetailsSync,
-    );
+    socket.on("syncBotInventory", this.inventorySocketIoHandler.syncBotInventory);
+    socket.on("syncAllBotInventories", this.inventorySocketIoHandler.syncAllBotInventories);
+    socket.on("syncAvailableQuantity", this.inventorySocketIoHandler.syncAvailableQuantity);
+    socket.on("triggerItemDetailsSync", this.inventorySocketIoHandler.triggerItemDetailsSync);
 
     // User inventory management
-    socket.on(
-      "getUserInventory",
-      this.inventorySocketIoHandler.getUserInventory,
-    );
+    socket.on("getUserInventory", this.inventorySocketIoHandler.getUserInventory);
 
     // Automated sync
-    socket.on(
-      "getAutomatedSyncStatus",
-      this.inventorySocketIoHandler.getAutomatedSyncStatus,
-    );
-    socket.on(
-      "toggleAutomatedSync",
-      this.inventorySocketIoHandler.toggleAutomatedSync,
-    );
+    socket.on("getAutomatedSyncStatus", this.inventorySocketIoHandler.getAutomatedSyncStatus);
+    socket.on("toggleAutomatedSync", this.inventorySocketIoHandler.toggleAutomatedSync);
 
     this.logger.log(`Registered inventory handlers for ${socket.id}`);
   }
@@ -132,6 +123,8 @@ export class SocketIoGateway implements OnModuleInit, OnModuleDestroy {
   private registerBotHandlers(socket: Socket): void {
     socket.on("restartBot", this.botSocketIoHandler.restartBot);
     socket.on("resetVipServer", this.botSocketIoHandler.resetVipServer);
+    socket.on("getLobbyPlayerStatuses", this.botSocketIoHandler.getLobbyPlayerStatuses);
+    socket.on("clearLobby", this.botSocketIoHandler.clearLobby);
 
     this.logger.log(`Registered bot handlers for ${socket.id}`);
   }

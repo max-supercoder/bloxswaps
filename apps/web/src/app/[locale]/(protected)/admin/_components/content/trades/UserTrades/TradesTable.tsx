@@ -23,7 +23,9 @@ import {
   FunnelIcon,
   PackageIcon,
 } from "@phosphor-icons/react";
+import type { TradeCancelReason } from "@bloxswaps/database";
 import type { TradeResponseDto } from "@web/src/@types/api.responses";
+import { useTranslations } from "next-intl";
 import { useMemo, useState } from "react";
 
 import { BotTradeDetails } from "./BotTradeDetails";
@@ -36,6 +38,7 @@ interface TradesTableProps {
 }
 
 export function TradesTable({ trades }: TradesTableProps) {
+  const t = useTranslations("PAGES.TRADE.TRADE_RESULT");
   const [expandedRows, setExpandedRows] = useState<Set<string>>(new Set());
   const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = useState(10);
@@ -121,12 +124,13 @@ export function TradesTable({ trades }: TradesTableProps) {
 
   return (
     <>
-      <div className="rounded-xl ring-1 ring-white/10 overflow-x-scroll">
+      <div className="rounded-xl ring-1 ring-white/10 overflow-hidden">
+        <div className="overflow-x-auto">
         <Table
           removeWrapper
           aria-label="User trades table"
           classNames={{
-            table: "min-w-screen md:min-w-full",
+            table: "min-w-[860px] md:min-w-full",
             tr: "rounded-none",
             th: "bg-white/5 text-white/80 rounded-none first:rounded-none last:rounded-none",
             thead: "rounded-none [&>tr]:first:rounded-none",
@@ -220,7 +224,11 @@ export function TradesTable({ trades }: TradesTableProps) {
                     </span>
                   </TableCell>
                   <TableCell>
-                    <span className="text-gray-400 text-xs">{trade.reason ?? "—"}</span>
+                    <span className="text-gray-400 text-xs">
+                      {trade.cancelReason
+                        ? t(`CANCEL_REASONS.${trade.cancelReason as TradeCancelReason}.TITLE`)
+                        : "—"}
+                    </span>
                   </TableCell>
                   <TableCell>
                     <span className="text-gray-400 text-xs">
@@ -268,6 +276,7 @@ export function TradesTable({ trades }: TradesTableProps) {
             })}
           </TableBody>
         </Table>
+        </div>
       </div>
 
       {/* Pagination */}

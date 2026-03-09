@@ -10,6 +10,7 @@ export const TradeResponseSchema = BaseMessageSchema.extend({
   error: z.string().optional(),
 });
 
+
 export const BotActionResponseSchema = BaseMessageSchema.extend({
   type: z.literal("bot_action_response"),
   messageId: z.string(),

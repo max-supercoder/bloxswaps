@@ -1,5 +1,5 @@
-import crypto from "node:crypto";
-import axios from "axios";
+import axios from 'axios';
+import crypto from 'node:crypto';
 
 export interface WebshareProxy {
   id: string;
@@ -35,9 +35,7 @@ interface StickySession {
 
 // --- Pool state ---
 const WEBSHARE_API_TOKEN = process.env.WEBSHARE_API_TOKEN;
-const PROXY_REFRESH_INTERVAL_MS = Number(
-  process.env.PROXY_REFRESH_INTERVAL || 5 * 60 * 1000,
-);
+const PROXY_REFRESH_INTERVAL_MS = Number(process.env.PROXY_REFRESH_INTERVAL || 5 * 60 * 1000);
 const DEFAULT_PROXY_COUNTRY = process.env.PROXY_COUNTRY;
 
 let proxyPool: WebshareProxy[] = [];
@@ -79,11 +77,7 @@ export function getSessionKey(cookieHeader?: string): string | undefined {
   if (!cookieHeader) return undefined;
   const match = cookieHeader.match(/(?:^|;\s*)rbx-ip2=([^;]*)/i);
   if (match) return match[1];
-  return crypto
-    .createHash("sha256")
-    .update(cookieHeader)
-    .digest("hex")
-    .slice(0, 16);
+  return crypto.createHash('sha256').update(cookieHeader).digest('hex').slice(0, 16);
 }
 
 /**
@@ -101,11 +95,11 @@ export function trackSession429(sessionKey: string, url?: string) {
 }
 
 async function fetchProxyList(): Promise<WebshareProxy[]> {
-  if (!WEBSHARE_API_TOKEN) throw new Error("WEBSHARE_API_TOKEN is not set.");
+  if (!WEBSHARE_API_TOKEN) throw new Error('WEBSHARE_API_TOKEN is not set.');
 
   const allProxies: WebshareProxy[] = [];
   let url: string | null =
-    "https://proxy.webshare.io/api/v2/proxy/list/?mode=direct&page=1&page_size=100";
+    'https://proxy.webshare.io/api/v2/proxy/list/?mode=direct&page=1&page_size=100';
 
   while (url) {
     try {
@@ -115,23 +109,22 @@ async function fetchProxyList(): Promise<WebshareProxy[]> {
       });
       allProxies.push(...response.data.results);
       url = response.data.next;
-    } catch (error: unknown) {
-      if (axios.isAxiosError(error)) {
-        console.error("Webshare API request failed:", {
-          url,
-          code: error.code,
-          message: error.message,
-          status: error.response?.status,
-          statusText: error.response?.statusText,
-        });
-      }
+    } catch (error: any) {
+      console.error('Webshare API request failed:', {
+        url,
+        code: error.code,
+        message: error.message,
+        status: error.response?.status,
+        statusText: error.response?.statusText,
+        isAxiosError: axios.isAxiosError(error),
+      });
       throw error;
     }
   }
 
   const validProxies = allProxies.filter((p) => p.valid);
   console.log(
-    `Fetched ${allProxies.length} proxies from Webshare API, ${validProxies.length} are valid.`,
+    `Fetched ${allProxies.length} proxies from Webshare API, ${validProxies.length} are valid.`
   );
   return validProxies;
 }
@@ -142,21 +135,13 @@ async function refreshProxyPool(): Promise<void> {
     if (freshList.length > 0) {
       proxyPool = freshList;
       roundRobinIndex = roundRobinIndex % proxyPool.length;
-      console.log(
-        `Proxy pool refreshed: ${proxyPool.length} proxies available.`,
-      );
+      console.log(`Proxy pool refreshed: ${proxyPool.length} proxies available.`);
     } else {
-      console.warn(
-        "Webshare API returned zero valid proxies. Keeping existing pool.",
-      );
+      console.warn('Webshare API returned zero valid proxies. Keeping existing pool.');
     }
   } catch (error: unknown) {
-    console.error(
-      "Failed to refresh proxy pool:",
-      error instanceof Error ? error.message : error,
-    );
-    if (proxyPool.length === 0)
-      console.error("CRITICAL: No proxies available and refresh failed.");
+    console.error('Failed to refresh proxy pool:', error instanceof Error ? error.message : error);
+    if (proxyPool.length === 0) console.error('CRITICAL: No proxies available and refresh failed.');
   }
 }
 
@@ -164,15 +149,13 @@ export async function initializeProxyPool(): Promise<void> {
   await refreshProxyPool();
 
   if (proxyPool.length === 0) {
-    console.error("FATAL: Could not load any proxies on startup. Exiting.");
+    console.error('FATAL: Could not load any proxies on startup. Exiting.');
     process.exit(1);
   }
 
   proxyRefreshTimer = setInterval(refreshProxyPool, PROXY_REFRESH_INTERVAL_MS);
   sessionCleanupTimer = setInterval(cleanStaleSessions, 60000);
-  console.log(
-    `Proxy refresh scheduled every ${PROXY_REFRESH_INTERVAL_MS / 1000}s.`,
-  );
+  console.log(`Proxy refresh scheduled every ${PROXY_REFRESH_INTERVAL_MS / 1000}s.`);
 }
 
 export function getProxyCount() {
@@ -184,8 +167,7 @@ export function getProxyCount() {
  * If a sessionKey is provided, pins the session to a single proxy IP.
  */
 export function getNextProxy(countryCode?: string, sessionKey?: string) {
-  if (proxyPool.length === 0)
-    throw new Error("No proxies available in the pool.");
+  if (proxyPool.length === 0) throw new Error('No proxies available in the pool.');
 
   if (sessionKey) {
     const existing = sessionMap.get(sessionKey);
@@ -193,35 +175,27 @@ export function getNextProxy(countryCode?: string, sessionKey?: string) {
       existing.lastUsed = Date.now();
       existing.requestCount++;
       return {
-        protocol: "http" as const,
+        protocol: 'http' as const,
         host: existing.proxy.proxy_address,
         port: existing.proxy.port,
-        auth: {
-          username: existing.proxy.username,
-          password: existing.proxy.password,
-        },
+        auth: { username: existing.proxy.username, password: existing.proxy.password },
       };
     }
   }
 
   let candidates = proxyPool.filter((p) => !deadSet.has(p.proxy_address));
   if (candidates.length === 0) {
-    console.warn("[Pool] All proxies are dead. Using full pool as fallback.");
+    console.warn('[Pool] All proxies are dead. Using full pool as fallback.');
     candidates = proxyPool;
   }
 
   // When countryCode is explicitly empty (from "all"), use entire pool — no country filter
-  const effectiveCountry =
-    countryCode === "" ? undefined : countryCode || DEFAULT_PROXY_COUNTRY;
+  const effectiveCountry = countryCode === '' ? undefined : countryCode || DEFAULT_PROXY_COUNTRY;
   if (effectiveCountry) {
     const cc = effectiveCountry.toUpperCase();
-    const filtered = candidates.filter(
-      (p) => p.country_code.toUpperCase() === cc,
-    );
+    const filtered = candidates.filter((p) => p.country_code.toUpperCase() === cc);
     if (filtered.length === 0)
-      console.warn(
-        `No live proxies found for country "${cc}". Falling back to all live proxies.`,
-      );
+      console.warn(`No live proxies found for country "${cc}". Falling back to all live proxies.`);
     else candidates = filtered;
   }
 
@@ -240,7 +214,7 @@ export function getNextProxy(countryCode?: string, sessionKey?: string) {
   }
 
   return {
-    protocol: "http" as const,
+    protocol: 'http' as const,
     host: proxy.proxy_address,
     port: proxy.port,
     auth: { username: proxy.username, password: proxy.password },
@@ -262,9 +236,7 @@ export function markProxyFailure(ip: string): void {
   failureMap.set(ip, count);
   if (count >= FAILURE_THRESHOLD && !deadSet.has(ip)) {
     deadSet.add(ip);
-    console.log(
-      `[Pool] Proxy ${ip} marked DEAD after ${count} consecutive failures.`,
-    );
+    console.log(`[Pool] Proxy ${ip} marked DEAD after ${count} consecutive failures.`);
     if (onProxyDead) onProxyDead(deadSet.size);
   }
 }

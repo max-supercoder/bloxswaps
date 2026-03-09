@@ -94,7 +94,6 @@ export default function OverviewTab() {
     () => ({
       COMPLETED: { label: t("OVERVIEW.STATUS.COMPLETED"), color: "#22c55e" },
       CANCELLED: { label: t("OVERVIEW.STATUS.CANCELLED"), color: "#ef4444" },
-      TIMED_OUT: { label: t("OVERVIEW.STATUS.TIMED_OUT"), color: "#eab308" },
       PARTIALLY_COMPLETED: { label: t("OVERVIEW.STATUS.PARTIALLY_COMPLETED"), color: "#f97316" },
       IN_PROGRESS: { label: t("OVERVIEW.STATUS.IN_PROGRESS"), color: "#3b82f6" },
     }),

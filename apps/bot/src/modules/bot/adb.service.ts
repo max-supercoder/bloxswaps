@@ -1,10 +1,10 @@
+import { Injectable, Logger } from "@nestjs/common";
+import { ConfigService } from "@nestjs/config";
 import { execFile } from "node:child_process";
 import { unlink, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { promisify } from "node:util";
-import { Injectable, Logger } from "@nestjs/common";
-import { ConfigService } from "@nestjs/config";
 import { LuaConfigService } from "./lua-config.service";
 
 /**
@@ -31,10 +31,7 @@ export class AdbService {
    */
   private async executeAdbCommand(command: string): Promise<string> {
     try {
-      const args =
-        command
-          .match(/(?:[^\s"]+|"[^"]*")+/g)
-          ?.map((a) => a.replace(/^"|"$/g, "")) ?? [];
+      const args = command.match(/(?:[^\s"]+|"[^"]*")+/g)?.map((a) => a.replace(/^"|"$/g, "")) ?? [];
 
       const { stdout } = await promisify(execFile)(this.adbPath, args, {
         env: { ...process.env, MSYS_NO_PATHCONV: "1" },
@@ -62,10 +59,7 @@ export class AdbService {
 
       const isConnected = devices
         .split("\n")
-        .some(
-          (line) =>
-            line.startsWith(`${ip}:${adbPort}`) && line.includes("device"),
-        );
+        .some((line) => line.startsWith(`${ip}:${adbPort}`) && line.includes("device"));
       if (isConnected) return true;
 
       // Not connected, try to connect
@@ -75,10 +69,7 @@ export class AdbService {
       const result = await this.executeAdbCommand("devices");
       return result.includes(`${ip}:${adbPort}`);
     } catch (error) {
-      this.logger.error(
-        `Failed to connect to device on ${ip}:${adbPort}:`,
-        error,
-      );
+      this.logger.error(`Failed to connect to device on ${ip}:${adbPort}:`, error);
       return false;
     }
   }
@@ -98,9 +89,7 @@ export class AdbService {
     linkCode: string,
   ): Promise<boolean> {
     try {
-      await this.executeAdbCommand(
-        `-s ${ip}:${adbPort} shell am force-stop com.roblox.client`,
-      );
+      await this.executeAdbCommand(`-s ${ip}:${adbPort} shell am force-stop com.roblox.client`);
 
       await new Promise((resolve) => setTimeout(resolve, 3000));
 
@@ -123,27 +112,18 @@ export class AdbService {
    * @param cookie The .ROBLOSECURITY cookie value
    * @returns True if injection was successful
    */
-  async injectCookie(
-    ip: string,
-    adbPort: number,
-    cookie: string,
-  ): Promise<boolean> {
-    const COOKIE_DB =
-      "/data/data/com.roblox.client/app_webview/Default/Cookies";
+  async injectCookie(ip: string, adbPort: number, cookie: string): Promise<boolean> {
+    const COOKIE_DB = "/data/data/com.roblox.client/app_webview/Default/Cookies";
 
     try {
-      await this.executeAdbCommand(
-        `-s ${ip}:${adbPort} shell am force-stop com.roblox.client`,
-      );
+      await this.executeAdbCommand(`-s ${ip}:${adbPort} shell am force-stop com.roblox.client`);
 
       // Restart adbd as root so we can access app-private storage without su
       try {
         await this.executeAdbCommand(`-s ${ip}:${adbPort} root`);
         await new Promise((resolve) => setTimeout(resolve, 1500));
       } catch {
-        this.logger.warn(
-          `adb root not available for ${ip}:${adbPort}, continuing without it`,
-        );
+        this.logger.warn(`adb root not available for ${ip}:${adbPort}, continuing without it`);
       }
 
       // Probe schema — .schema has no special chars so no quoting issues
@@ -183,19 +163,13 @@ export class AdbService {
       await writeFile(localSql, sql);
       await writeFile(localSh, sh);
 
-      await this.executeAdbCommand(
-        `-s ${ip}:${adbPort} push "${localSql}" /sdcard/_inject.sql`,
-      );
-      await this.executeAdbCommand(
-        `-s ${ip}:${adbPort} push "${localSh}" /sdcard/_run.sh`,
-      );
+      await this.executeAdbCommand(`-s ${ip}:${adbPort} push "${localSql}" /sdcard/_inject.sql`);
+      await this.executeAdbCommand(`-s ${ip}:${adbPort} push "${localSh}" /sdcard/_run.sh`);
 
       await unlink(localSql);
       await unlink(localSh);
 
-      await this.executeAdbCommand(
-        `-s ${ip}:${adbPort} shell sh /sdcard/_run.sh`,
-      );
+      await this.executeAdbCommand(`-s ${ip}:${adbPort} shell sh /sdcard/_run.sh`);
 
       this.logger.log(`Cookie injected for ${ip}:${adbPort}`);
       return true;
@@ -221,70 +195,28 @@ export class AdbService {
       await writeFile(configFile, configScript);
 
       // Push modular bot files
-      const websocketModule = join(
-        this.luaBasePath,
-        "games/MM2/modules/websocket.luau",
-      );
-      const tradeHandlerModule = join(
-        this.luaBasePath,
-        "games/MM2/modules/tradeHandler.luau",
-      );
-      const messagingModule = join(
-        this.luaBasePath,
-        "games/MM2/modules/messaging.luau",
-      );
-      const playerEventsModule = join(
-        this.luaBasePath,
-        "games/MM2/modules/playerEvents.luau",
-      );
-      const botActionsModule = join(
-        this.luaBasePath,
-        "games/MM2/modules/botActions.luau",
-      );
-      const disconnectWatcherModule = join(
-        this.luaBasePath,
-        "games/MM2/modules/disconnectWatcher.luau",
-      );
-      const debugHooksModule = join(
-        this.luaBasePath,
-        "games/MM2/modules/debugHooks.luau",
-      );
+      const websocketModule = join(this.luaBasePath, "games/MM2/modules/websocket.luau");
+      const tradeHandlerModule = join(this.luaBasePath, "games/MM2/modules/tradeHandler.luau");
+      const messagingModule = join(this.luaBasePath, "games/MM2/modules/messaging.luau");
+      const playerEventsModule = join(this.luaBasePath, "games/MM2/modules/playerEvents.luau");
+      const botActionsModule = join(this.luaBasePath, "games/MM2/modules/botActions.luau");
+      const disconnectWatcherModule = join(this.luaBasePath, "games/MM2/modules/disconnectWatcher.luau");
+      const debugHooksModule = join(this.luaBasePath, "games/MM2/modules/debugHooks.luau");
       const mainScript = join(this.luaBasePath, "games/MM2/index.luau");
 
       const DEST = "/storage/emulated/0/Delta/Autoexecute";
-      await this.executeAdbCommand(
-        `-s ${ip}:${adbPort} push "${configFile}" ${DEST}/config.lua`,
-      );
-      await this.executeAdbCommand(
-        `-s ${ip}:${adbPort} push "${websocketModule}" ${DEST}/websocket.luau`,
-      );
-      await this.executeAdbCommand(
-        `-s ${ip}:${adbPort} push "${tradeHandlerModule}" ${DEST}/tradeHandler.luau`,
-      );
-      await this.executeAdbCommand(
-        `-s ${ip}:${adbPort} push "${messagingModule}" ${DEST}/messaging.luau`,
-      );
-      await this.executeAdbCommand(
-        `-s ${ip}:${adbPort} push "${playerEventsModule}" ${DEST}/playerEvents.luau`,
-      );
-      await this.executeAdbCommand(
-        `-s ${ip}:${adbPort} push "${botActionsModule}" ${DEST}/botActions.luau`,
-      );
-      await this.executeAdbCommand(
-        `-s ${ip}:${adbPort} push "${disconnectWatcherModule}" ${DEST}/disconnectWatcher.luau`,
-      );
-      await this.executeAdbCommand(
-        `-s ${ip}:${adbPort} push "${debugHooksModule}" ${DEST}/debugHooks.luau`,
-      );
-      await this.executeAdbCommand(
-        `-s ${ip}:${adbPort} push "${mainScript}" ${DEST}/index.luau`,
-      );
+      await this.executeAdbCommand(`-s ${ip}:${adbPort} push "${configFile}" ${DEST}/config.lua`);
+      await this.executeAdbCommand(`-s ${ip}:${adbPort} push "${websocketModule}" ${DEST}/websocket.luau`);
+      await this.executeAdbCommand(`-s ${ip}:${adbPort} push "${tradeHandlerModule}" ${DEST}/tradeHandler.luau`);
+      await this.executeAdbCommand(`-s ${ip}:${adbPort} push "${messagingModule}" ${DEST}/messaging.luau`);
+      await this.executeAdbCommand(`-s ${ip}:${adbPort} push "${playerEventsModule}" ${DEST}/playerEvents.luau`);
+      await this.executeAdbCommand(`-s ${ip}:${adbPort} push "${botActionsModule}" ${DEST}/botActions.luau`);
+      await this.executeAdbCommand(`-s ${ip}:${adbPort} push "${disconnectWatcherModule}" ${DEST}/disconnectWatcher.luau`);
+      await this.executeAdbCommand(`-s ${ip}:${adbPort} push "${debugHooksModule}" ${DEST}/debugHooks.luau`);
+      await this.executeAdbCommand(`-s ${ip}:${adbPort} push "${mainScript}" ${DEST}/index.luau`);
       return true;
     } catch (error) {
-      this.logger.error(
-        `Failed to push Lua file to device on adbPort ${adbPort}:`,
-        error,
-      );
+      this.logger.error(`Failed to push Lua file to device on adbPort ${adbPort}:`, error);
       return false;
     }
   }

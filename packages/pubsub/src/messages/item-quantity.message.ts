@@ -1,4 +1,4 @@
-import { z } from "zod";
+import { z } from 'zod';
 
 export const itemQuantityMessageSchema = z.object({
   itemDetailsId: z.string().min(1),

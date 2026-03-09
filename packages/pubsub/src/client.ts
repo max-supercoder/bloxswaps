@@ -1,6 +1,6 @@
-import { createClient } from "redis";
-import type { z } from "zod";
-import { CHANNELS, type ChannelName } from "./channels";
+import { createClient } from 'redis';
+import { z } from 'zod';
+import { CHANNELS, type ChannelName } from './channels';
 
 type RedisClient = ReturnType<typeof createClient>;
 type MessageType<C extends ChannelName> = z.infer<(typeof CHANNELS)[C]>;
@@ -43,10 +43,7 @@ export class PubSubClient {
   /**
    * Publish a message to a channel
    */
-  async publish<C extends ChannelName>(
-    channel: C,
-    data: MessageType<C>,
-  ): Promise<void> {
+  async publish<C extends ChannelName>(channel: C, data: MessageType<C>): Promise<void> {
     const schema = CHANNELS[channel];
     const validated = schema.parse(data);
     const client = await this.getPublisher();
@@ -60,7 +57,7 @@ export class PubSubClient {
    */
   async subscribe<C extends ChannelName>(
     channel: C,
-    handler: (data: MessageType<C>) => void,
+    handler: (data: MessageType<C>) => void
   ): Promise<() => Promise<void>> {
     const client = await this.getSubscriber();
     // Keep a reference here so that we can do per listener unsubscribe if we want to.

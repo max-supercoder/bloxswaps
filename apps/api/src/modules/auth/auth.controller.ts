@@ -1,6 +1,6 @@
-import { PartialSession } from "@api/src/common/types/session.types";
-import { SESSION_COOKIE_NAME } from "@api/src/constants/auth.constants";
-import { RobloxUsernameRequestDto, SessionResponseDto } from "@bloxswaps/dto";
+import { PartialSession } from '@api/src/common/types/session.types';
+import { SESSION_COOKIE_NAME } from '@api/src/constants/auth.constants';
+import { RobloxUsernameRequestDto, SessionResponseDto } from '@bloxswaps/dto';
 import {
   BadRequestException,
   Body,
@@ -11,27 +11,27 @@ import {
   SerializeOptions,
   Session,
   ValidationPipe,
-} from "@nestjs/common";
-import type { Response } from "express";
-import { AuthService } from "./auth.service";
-import { Public } from "./public.decorator";
+} from '@nestjs/common';
+import type { Response } from 'express';
+import { AuthService } from './auth.service';
+import { Public } from './public.decorator';
 
-@Controller("auth")
+@Controller('auth')
 export class AuthController {
   constructor(private authService: AuthService) {}
 
-  @Post("passphrase")
+  @Post('passphrase')
   @Public()
   createPassphrase(@Body(new ValidationPipe()) args: RobloxUsernameRequestDto) {
     return this.authService.createPassphrase(args.robloxUsername);
   }
 
-  @Post("login")
+  @Post('login')
   @Public()
   @SerializeOptions({ type: SessionResponseDto })
   async login(
     @Body(new ValidationPipe()) args: RobloxUsernameRequestDto,
-    @Session() session: PartialSession,
+    @Session() session: PartialSession
   ) {
     // If the user already has a valid session, just return that don't create another.
     if (session.user) return session;
@@ -43,14 +43,11 @@ export class AuthController {
     return session;
   }
 
-  @Post("logout")
-  async logout(
-    @Res({ passthrough: true }) response: Response,
-    @Session() session: PartialSession,
-  ) {
+  @Post('logout')
+  async logout(@Res({ passthrough: true }) response: Response, @Session() session: PartialSession) {
     await new Promise<void>((resolve, reject) => {
       session.destroy((err) => {
-        if (err) reject(new BadRequestException("Logout failed"));
+        if (err) reject(new BadRequestException('Logout failed'));
         else {
           response.clearCookie(SESSION_COOKIE_NAME);
           resolve();
@@ -59,7 +56,7 @@ export class AuthController {
     });
   }
 
-  @Get("session")
+  @Get('session')
   @SerializeOptions({ type: SessionResponseDto })
   getSession(@Session() session: PartialSession) {
     return session;

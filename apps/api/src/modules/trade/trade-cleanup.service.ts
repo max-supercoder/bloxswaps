@@ -1,20 +1,20 @@
 import {
   CLEANUP_INTERVAL_CRON_EXPRESSION,
   TRADE_VALIDITY_TIMEOUT,
-} from "@api/src/constants/trade.constants";
-import { BotTradeStatus, TradeStatus } from "@bloxswaps/database";
-import { Injectable } from "@nestjs/common";
-import { Cron } from "@nestjs/schedule";
-import { subSeconds } from "date-fns";
-import { ExpiredTrade } from "src/common/types/trade.types";
-import { PrismaService } from "../prisma/prisma.service";
-import { TradeService } from "./trade.service";
+} from '@api/src/constants/trade.constants';
+import { BotTradeStatus, TradeCancelReason, TradeStatus } from '@bloxswaps/database';
+import { Injectable } from '@nestjs/common';
+import { Cron } from '@nestjs/schedule';
+import { subSeconds } from 'date-fns';
+import { ExpiredTrade } from 'src/common/types/trade.types';
+import { PrismaService } from '../prisma/prisma.service';
+import { TradeService } from './trade.service';
 
 @Injectable()
 export class TradeCleanupService {
   constructor(
     private readonly prisma: PrismaService,
-    private readonly tradeService: TradeService,
+    private readonly tradeService: TradeService
   ) {}
 
   /**
@@ -45,20 +45,18 @@ export class TradeCleanupService {
    * and return untraded app items to the available pool
    */
   private async expireTrade(trade: ExpiredTrade) {
-    // Updat all the bot trade statuses to timed out
+    // Cancel all in-progress bot trades for this expired trade
     await this.prisma.botTrade.updateMany({
       where: { tradeId: trade.id, status: BotTradeStatus.IN_PROGRESS },
-      data: { status: BotTradeStatus.TIMED_OUT },
+      data: { status: BotTradeStatus.CANCELLED },
     });
 
     // Free up untraded app items - returning them to the available pool
-    await this.tradeService.freeItemAvailibility(
-      this.tradeService.getUncompletedAppItems(trade),
-    );
+    await this.tradeService.freeItemAvailibility(this.tradeService.getUncompletedAppItems(trade));
 
     // If any of the bot trades for this expired trade were completed
     const hasCompletedBotTrades = trade.botTrades.some(
-      (botTrade) => botTrade.status === BotTradeStatus.COMPLETED,
+      (botTrade) => botTrade.status === BotTradeStatus.COMPLETED
     );
 
     // Update overall trade status based on whether any of the bot trades were completed
@@ -68,9 +66,8 @@ export class TradeCleanupService {
         status: TradeStatus.IN_PROGRESS,
       },
       data: {
-        status: hasCompletedBotTrades
-          ? TradeStatus.PARTIALLY_COMPLETED
-          : TradeStatus.TIMED_OUT,
+        status: hasCompletedBotTrades ? TradeStatus.PARTIALLY_COMPLETED : TradeStatus.CANCELLED,
+        cancelReason: TradeCancelReason.TRADE_EXPIRED,
       },
     });
   }

@@ -1,5 +1,6 @@
 import { Injectable, Logger, type OnModuleInit } from "@nestjs/common";
 import type { BotWebSocket } from "../../common/types/connection.types";
+import type { EventType, WebSocketMessage } from "./schemas";
 import type { BaseEventHandler } from "./handlers/base.handler";
 import { ConnectionHandler } from "./handlers/connection/connection.handler";
 import { DisconnectModalHandler } from "./handlers/connection/disconnect-modal.handler";
@@ -10,10 +11,10 @@ import { PlayerLeftHandler } from "./handlers/player/player-left.handler";
 import { TradeAcceptRequestedHandler } from "./handlers/trade/trade-accept-requested.handler";
 import { TradeCancelledHandler } from "./handlers/trade/trade-cancelled.handler";
 import { TradeCompletedHandler } from "./handlers/trade/trade-completed.handler";
-import { TradeIdTimeoutHandler } from "./handlers/trade/trade-id-timeout.handler";
 import { TradeStartedHandler } from "./handlers/trade/trade-started.handler";
+import { TradeIdTimeoutHandler } from "./handlers/trade/trade-id-timeout.handler";
 import { TradeUpdatedHandler } from "./handlers/trade/trade-updated.handler";
-import type { EventType, WebSocketMessage } from "./schemas";
+import { buildMessageLogContext } from "./utils/trade-logging";
 
 /**
  * Modern Event Manager
@@ -53,10 +54,7 @@ export class EventManagerService implements OnModuleInit {
     // Trade events
     this.registerHandler("trade_started", this.tradeStartedHandler);
     this.registerHandler("trade_updated", this.tradeUpdatedHandler);
-    this.registerHandler(
-      "trade_accept_requested",
-      this.tradeAcceptRequestedHandler,
-    );
+    this.registerHandler("trade_accept_requested", this.tradeAcceptRequestedHandler);
     this.registerHandler("trade_completed", this.tradeCompletedHandler);
     this.registerHandler("trade_cancelled", this.tradeCancelledHandler);
     this.registerHandler("trade_id_timeout", this.tradeIdTimeoutHandler);
@@ -80,10 +78,7 @@ export class EventManagerService implements OnModuleInit {
   /**
    * Register a single event handler
    */
-  private registerHandler(
-    eventType: EventType,
-    handler: BaseEventHandler,
-  ): void {
+  private registerHandler(eventType: EventType, handler: BaseEventHandler): void {
     this.handlers.set(eventType, handler);
   }
 
@@ -103,19 +98,23 @@ export class EventManagerService implements OnModuleInit {
     }
 
     try {
+      const messageContext = buildMessageLogContext(message);
       const isValid = await handler.validate(message);
       if (!isValid) {
-        this.logger.warn(`Validation failed for ${eventType}`);
+        this.logger.warn(`Validation failed for ${eventType}`, messageContext);
         return false;
       }
 
       // Handle the event
       await handler.handle(message, ws);
 
-      this.logger.log(`Successfully handled ${eventType} event`);
+      this.logger.log(`Successfully handled ${eventType} event`, messageContext);
       return true;
     } catch (error) {
-      this.logger.error(`Error handling ${eventType} event:`, error);
+      this.logger.error(`Error handling ${eventType} event`, {
+        ...buildMessageLogContext(message),
+        error: error instanceof Error ? error.message : String(error),
+      });
       return false;
     }
   }

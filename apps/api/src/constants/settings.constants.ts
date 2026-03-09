@@ -1,19 +1,16 @@
-import { z } from "zod";
+import { z } from 'zod';
 
 // How long it takes for the config cache in the cache service to timeout in ms
 export const SETTINGS_CACHE_TTL = 60 * 1000;
 
 const transformers = {
   string: z.string(),
-  boolean: z.preprocess(
-    (val) => String(val).toLowerCase() === "true",
-    z.boolean(),
-  ),
+  boolean: z.preprocess((val) => String(val).toLowerCase() === 'true', z.boolean()),
   number: z.preprocess((val) => Number(val), z.number().finite()),
   date: z.preprocess((val) => new Date(String(val)), z.date()),
 };
 
 // Default values for updatedable config. The keys of this object are all valid config keys. If we don't want a default, make it default null
 export const settingsSchema = z.object({
-  "trade.active": transformers.boolean.default(true),
+  'trade.active': transformers.boolean.default(true),
 });

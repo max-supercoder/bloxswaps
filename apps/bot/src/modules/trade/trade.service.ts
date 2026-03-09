@@ -1,19 +1,20 @@
+import { forwardRef, Inject, Injectable, Logger } from "@nestjs/common";
 import {
   BotTradeStatus,
   type Prisma,
   SiteBalanceTransactionReason,
+  TradeCancelReason,
   TradeRole,
   TradeStatus,
 } from "@bloxswaps/database";
-import { forwardRef, Inject, Injectable, Logger } from "@nestjs/common";
 import { Decimal } from "decimal.js";
+import { PrismaService } from "../prisma/prisma.service";
+import { PubSubService } from "../pubsub/pubsub.service";
+import { InventoryService } from "../inventory/inventory.service";
 import {
   AFFILIATE_COMMISSION_RATE,
   PROGRESS_GOALS,
 } from "../../constants/trade.constants";
-import { InventoryService } from "../inventory/inventory.service";
-import { PrismaService } from "../prisma/prisma.service";
-import { PubSubService } from "../pubsub/pubsub.service";
 import type {
   BotTradeWithAllRelations,
   TradeCompleteData,
@@ -65,8 +66,7 @@ export class TradeService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly pubSub: PubSubService,
-    @Inject(forwardRef(() => InventoryService))
-    inventoryService: InventoryService,
+    @Inject(forwardRef(() => InventoryService)) inventoryService: InventoryService,
   ) {
     this.inventoryService = inventoryService;
   }
@@ -83,100 +83,97 @@ export class TradeService {
     );
     return prev.then(() => {
       if (!release) {
-        throw new Error(
-          `Trade lock release callback was not initialized for ${tradeId}`,
-        );
+        throw new Error(`Trade lock release callback was not initialized for ${tradeId}`);
       }
 
       return release;
     });
   }
 
+  private resolveTradeStatusReason(
+    currentReason: TradeCancelReason | null | undefined,
+    nextStatus: TradeStatus,
+    nextReason?: TradeCancelReason,
+  ): TradeCancelReason | undefined {
+    if (nextStatus !== TradeStatus.CANCELLED && nextStatus !== TradeStatus.PARTIALLY_COMPLETED)
+      return nextReason;
+    if (!nextReason) return currentReason ?? undefined;
+    if (nextReason === TradeCancelReason.DECLINED_IN_GAME) return currentReason ?? nextReason;
+    return nextReason;
+  }
+
   /**
    * Mark current bot's trade as completed; if all botTrades completed, complete parent trade
    */
   async completeBotTrade(botTradeId: number, botId: string) {
-    const { shouldCompleteParent, parentTradeId } =
-      await this.prisma.$transaction(async (tx) => {
-        // Load items for this botTrade
-        const botTrade = await tx.botTrade.findFirst({
-          where: { id: botTradeId, botId },
-          include: { items: { include: { price: true } }, trade: true },
-        });
+    const { shouldCompleteParent, parentTradeId } = await this.prisma.$transaction(async (tx) => {
+      // Load items for this botTrade
+      const botTrade = await tx.botTrade.findFirst({
+        where: { id: botTradeId, botId },
+        include: { items: { include: { price: true } }, trade: true },
+      });
 
-        if (!botTrade) {
-          throw new Error(
-            `Bot trade not found for bot ${botId} and bot trade id ${botTradeId}`,
+      if (!botTrade) {
+        throw new Error(`Bot trade not found for bot ${botId} and bot trade id ${botTradeId}`);
+      }
+
+      const parent = botTrade.trade;
+
+      // transition the botTrade status to COMPLETED
+      const updated = await tx.botTrade.updateMany({
+        where: { id: botTrade.id, status: { not: BotTradeStatus.COMPLETED } },
+        data: { status: BotTradeStatus.COMPLETED },
+      });
+
+      // Check if all botTrades are completed
+      const incompleteBotTradesCount = await tx.botTrade.count({
+        where: { tradeId: parent.id, status: { not: BotTradeStatus.COMPLETED } },
+      });
+
+      // only settle user balance if this botTrade was actually updated
+      if (updated.count > 0) {
+        // settle user balance
+        const givenItemsValue = botTrade.items
+          .filter((i) => i.tradeRole === TradeRole.USER)
+          .reduce(
+            (acc, i) => acc.plus(new Decimal(i.price.buyPrice).times(i.quantity)),
+            new Decimal(0),
           );
-        }
+        const receivedItemsValue = botTrade.items
+          .filter((i) => i.tradeRole === TradeRole.APP)
+          .reduce(
+            (acc, i) => acc.plus(new Decimal(i.price.sellPrice).times(i.quantity)),
+            new Decimal(0),
+          );
 
-        const parent = botTrade.trade;
+        const net = givenItemsValue
+          .minus(receivedItemsValue)
+          .toDecimalPlaces(2, Decimal.ROUND_HALF_UP);
 
-        // transition the botTrade status to COMPLETED
-        const updated = await tx.botTrade.updateMany({
-          where: { id: botTrade.id, status: { not: BotTradeStatus.COMPLETED } },
-          data: { status: BotTradeStatus.COMPLETED },
+        this.logger.log(`Net value for bot trade ${botTrade.id}: ${net.toString()}`);
+
+        const { siteBalance: endingSiteBalance } = await tx.user.update({
+          where: { id: parent.userId },
+          data: { siteBalance: { increment: net } },
         });
 
-        // Check if all botTrades are completed
-        const incompleteBotTradesCount = await tx.botTrade.count({
-          where: {
-            tradeId: parent.id,
-            status: { not: BotTradeStatus.COMPLETED },
+        await tx.siteBalanceTransaction.create({
+          data: {
+            userId: parent.userId,
+            amount: net,
+            startingSiteBalance: endingSiteBalance
+              .minus(net)
+              .toDecimalPlaces(2, Decimal.ROUND_HALF_UP),
+            endingSiteBalance,
+            tradeId: botTrade.tradeId,
+            botTradeId: botTrade.id,
+            reason: SiteBalanceTransactionReason.TRADE,
           },
         });
+      }
 
-        // only settle user balance if this botTrade was actually updated
-        if (updated.count > 0) {
-          // settle user balance
-          const givenItemsValue = botTrade.items
-            .filter((i) => i.tradeRole === TradeRole.USER)
-            .reduce(
-              (acc, i) =>
-                acc.plus(new Decimal(i.price.buyPrice).times(i.quantity)),
-              new Decimal(0),
-            );
-          const receivedItemsValue = botTrade.items
-            .filter((i) => i.tradeRole === TradeRole.APP)
-            .reduce(
-              (acc, i) =>
-                acc.plus(new Decimal(i.price.sellPrice).times(i.quantity)),
-              new Decimal(0),
-            );
-
-          const net = givenItemsValue
-            .minus(receivedItemsValue)
-            .toDecimalPlaces(2, Decimal.ROUND_HALF_UP);
-
-          this.logger.log(
-            `Net value for bot trade ${botTrade.id}: ${net.toString()}`,
-          );
-
-          const { siteBalance: endingSiteBalance } = await tx.user.update({
-            where: { id: parent.userId },
-            data: { siteBalance: { increment: net } },
-          });
-
-          await tx.siteBalanceTransaction.create({
-            data: {
-              userId: parent.userId,
-              amount: net,
-              startingSiteBalance: endingSiteBalance
-                .minus(net)
-                .toDecimalPlaces(2, Decimal.ROUND_HALF_UP),
-              endingSiteBalance,
-              tradeId: botTrade.tradeId,
-              botTradeId: botTrade.id,
-              reason: SiteBalanceTransactionReason.TRADE,
-            },
-          });
-        }
-
-        return {
-          shouldCompleteParent: incompleteBotTradesCount === 0,
-          parentTradeId: parent.id,
-        };
-      });
+      return { shouldCompleteParent: incompleteBotTradesCount === 0, parentTradeId: parent.id };
+    });
 
     if (shouldCompleteParent) {
       await this.updateTradeStatus({
@@ -188,14 +185,11 @@ export class TradeService {
     this.inventoryService
       .settleTradeItemQuantitiesOnComplete(botTradeId)
       .catch((error: unknown) => {
-        this.logger.error(
-          `Failed to revalidate trade item quantities after trade`,
-          {
-            botId,
-            tradeId: botTradeId,
-            error,
-          },
-        );
+        this.logger.error(`Failed to revalidate trade item quantities after trade`, {
+          botId,
+          tradeId: botTradeId,
+          error,
+        });
       });
 
     return { success: true };
@@ -204,31 +198,23 @@ export class TradeService {
   /**
    * Cancel the parent trade and mark all children botTrades as CANCELLED
    */
-  async cancelEntireTrade(tradeId: string, reason?: string) {
+  async cancelEntireTrade(tradeId: string, cancelReason?: TradeCancelReason) {
     const itemsToPublish = await this.prisma.$transaction(async (tx) => {
       const cancelledBotTrades = await tx.botTrade.updateManyAndReturn({
         where: { tradeId, status: BotTradeStatus.IN_PROGRESS },
         data: { status: BotTradeStatus.CANCELLED },
       });
 
-      const updatedItems: {
-        itemDetailsId: string;
-        availableQuantity: number;
-      }[] = [];
+      const updatedItems: { itemDetailsId: string; availableQuantity: number }[] = [];
       for (const botTrade of cancelledBotTrades) {
-        const released = await this.inventoryService.releaseReservedItems(
-          tx,
-          botTrade.id,
-        );
+        const released = await this.inventoryService.releaseReservedItems(tx, botTrade.id);
         updatedItems.push(...released);
       }
       return updatedItems;
     });
 
     // Publish updated quantities after transaction commits
-    await Promise.all(
-      itemsToPublish.map((item) => this.pubSub.publish("item:quantity", item)),
-    );
+    await Promise.all(itemsToPublish.map((item) => this.pubSub.publish("item:quantity", item)));
 
     // if some were completed, we need to update the trade status to PARTIALLY_COMPLETED
     const completedCount = await this.prisma.botTrade.count({
@@ -237,11 +223,8 @@ export class TradeService {
 
     await this.updateTradeStatus({
       id: tradeId,
-      status:
-        completedCount > 0
-          ? TradeStatus.PARTIALLY_COMPLETED
-          : TradeStatus.CANCELLED,
-      reason,
+      status: completedCount > 0 ? TradeStatus.PARTIALLY_COMPLETED : TradeStatus.CANCELLED,
+      cancelReason,
     });
 
     return { success: true };
@@ -313,13 +296,26 @@ export class TradeService {
   }
 
   /**
+   * Get roblox user IDs that have active (IN_PROGRESS) bot trades for a specific bot
+   */
+  async getActiveTradeUserIds(botId: string): Promise<Set<number>> {
+    const botTrades = await this.prisma.botTrade.findMany({
+      where: {
+        botId,
+        status: { not: BotTradeStatus.COMPLETED },
+        trade: { status: TradeStatus.IN_PROGRESS },
+      },
+      select: { trade: { select: { user: { select: { robloxUserId: true } } } } },
+    });
+    return new Set(botTrades.map((bt) => Number(bt.trade.user.robloxUserId)));
+  }
+
+  /**
    * Get trade details for a specific user
    * @param robloxUsername - The Roblox username of the user to get the trade for
    * @returns The trade with all relations if found, otherwise null
    */
-  async getUserTrade(
-    robloxUsername: string,
-  ): Promise<TradeWithAllRelations | null> {
+  async getUserTrade(robloxUsername: string): Promise<TradeWithAllRelations | null> {
     try {
       const trade = await this.prisma.trade.findFirst({
         where: {
@@ -335,10 +331,7 @@ export class TradeService {
 
       return trade;
     } catch (error) {
-      this.logger.error(
-        `Failed to get trade for user ${robloxUsername}:`,
-        error,
-      );
+      this.logger.error(`Failed to get trade for user ${robloxUsername}:`, error);
       return null;
     }
   }
@@ -348,7 +341,7 @@ export class TradeService {
    * @param data The trade data
    */
   async updateTradeStatus(data: TradeCompleteData) {
-    const { id, status, reason } = data;
+    const { id, status, cancelReason } = data;
     const releaseLock = await this.acquireTradeLock(id);
     try {
       // Get the trade with its items
@@ -360,13 +353,12 @@ export class TradeService {
 
       // Separate items by role (flatten across bot trades)
       const flatItems = trade.botTrades.flatMap((bt) => bt.items);
-      const userItems = flatItems.filter(
-        (item) => item.tradeRole === TradeRole.USER,
-      );
+      const userItems = flatItems.filter((item) => item.tradeRole === TradeRole.USER);
+      const resolvedReason = this.resolveTradeStatusReason(trade.cancelReason, status, cancelReason);
 
       await this.prisma.trade.update({
         where: { id },
-        data: { status: status, reason },
+        data: { status, cancelReason: resolvedReason },
       });
 
       if (trade.user.appliedAffiliateCode && status === TradeStatus.COMPLETED) {
@@ -391,9 +383,7 @@ export class TradeService {
 
           const givenItemsValue =
             userItems?.reduce((total, item) => {
-              const itemValue = new Decimal(item.price.buyPrice).times(
-                item.quantity,
-              );
+              const itemValue = new Decimal(item.price.buyPrice).times(item.quantity);
               return total.plus(itemValue);
             }, new Decimal(0)) || new Decimal(0);
 
@@ -410,24 +400,21 @@ export class TradeService {
                 })
               )._sum.tradeGiveValue || new Decimal(0);
 
-            const newTotalTradeValue =
-              previousTotalTradeValue.plus(givenItemsValue);
+            const newTotalTradeValue = previousTotalTradeValue.plus(givenItemsValue);
 
             for (const goal of PROGRESS_GOALS) {
               if (
                 previousTotalTradeValue.lessThan(goal.amount) &&
                 newTotalTradeValue.greaterThanOrEqualTo(goal.amount)
               ) {
-                const { siteBalance: endingSiteBalance } = await tx.user.update(
-                  {
-                    where: { id: user.id },
-                    data: {
-                      siteBalance: {
-                        increment: goal.reward,
-                      },
+                const { siteBalance: endingSiteBalance } = await tx.user.update({
+                  where: { id: user.id },
+                  data: {
+                    siteBalance: {
+                      increment: goal.reward,
                     },
                   },
-                );
+                });
 
                 await tx.siteBalanceTransaction.create({
                   data: {
@@ -447,25 +434,19 @@ export class TradeService {
             }
           }
 
-          await this.handleAffiliateCalculations(
-            tx,
-            trade,
-            totalProfit,
-            givenItemsValue,
-          );
+          await this.handleAffiliateCalculations(tx, trade, totalProfit, givenItemsValue);
 
           // Update the trade status
           await tx.trade.update({
             where: { id },
-            data: { status: status, reason },
+            data: { status, cancelReason: resolvedReason },
           });
         });
       }
 
       return { success: true };
     } catch (error: unknown) {
-      const errorMessage =
-        error instanceof Error ? error.message : "Unknown error";
+      const errorMessage = error instanceof Error ? error.message : "Unknown error";
       this.logger.error("Trade status update error:", error);
       return { success: false, error: errorMessage };
     } finally {

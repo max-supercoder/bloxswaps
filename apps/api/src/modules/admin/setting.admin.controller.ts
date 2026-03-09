@@ -1,17 +1,10 @@
-import { Role } from "@bloxswaps/database";
-import { SettingRequestResponseDto } from "@bloxswaps/dto";
-import {
-  Body,
-  Controller,
-  Get,
-  Patch,
-  SerializeOptions,
-  ValidationPipe,
-} from "@nestjs/common";
-import { Roles } from "../auth/role.decorator";
-import { SettingService } from "../setting/setting.service";
+import { Role } from '@bloxswaps/database';
+import { SettingRequestResponseDto } from '@bloxswaps/dto';
+import { Body, Controller, Get, Patch, SerializeOptions, ValidationPipe } from '@nestjs/common';
+import { Roles } from '../auth/role.decorator';
+import { SettingService } from '../setting/setting.service';
 
-@Controller("admin/settings")
+@Controller('admin/settings')
 @Roles(Role.ADMIN)
 export class SettingAdminController {
   constructor(private settingService: SettingService) {}
@@ -30,9 +23,9 @@ export class SettingAdminController {
         whitelist: true,
         forbidNonWhitelisted: true,
         transform: true,
-      }),
+      })
     )
-    args: SettingRequestResponseDto,
+    args: SettingRequestResponseDto
   ) {
     await this.settingService.updateSettings(args);
   }

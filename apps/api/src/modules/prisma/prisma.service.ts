@@ -1,5 +1,5 @@
-import { PrismaClient } from "@bloxswaps/database";
-import { Injectable, OnModuleInit } from "@nestjs/common";
+import { Injectable, OnModuleInit } from '@nestjs/common';
+import { PrismaClient } from '@bloxswaps/database';
 
 @Injectable()
 export class PrismaService extends PrismaClient implements OnModuleInit {

@@ -1,9 +1,9 @@
-import { AuthenticatedSession } from "@api/src/common/types/session.types";
-import { TransactionResponseDto } from "@bloxswaps/dto";
-import { Controller, Get, SerializeOptions, Session } from "@nestjs/common";
-import { TransactionService } from "./transaction.service";
+import { AuthenticatedSession } from '@api/src/common/types/session.types';
+import { TransactionResponseDto } from '@bloxswaps/dto';
+import { Controller, Get, SerializeOptions, Session } from '@nestjs/common';
+import { TransactionService } from './transaction.service';
 
-@Controller("transactions")
+@Controller('transactions')
 export class TransactionController {
   constructor(private transactionService: TransactionService) {}
 
@@ -13,3 +13,4 @@ export class TransactionController {
     return await this.transactionService.getUserTransactions(session.user.id);
   }
 }
+ 

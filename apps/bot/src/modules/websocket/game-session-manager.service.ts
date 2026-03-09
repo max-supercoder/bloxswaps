@@ -1,18 +1,13 @@
+import { Injectable, Logger, type OnModuleInit } from "@nestjs/common";
 import type { Bot } from "@bloxswaps/database";
-import { Injectable, Logger } from "@nestjs/common";
 import type { MessageType } from "../../constants/messaging.constants";
-import { MessagingService } from "../bot/messaging.service";
-import type { GameData, TradeItem } from "./schemas";
-import {
-  createBotActionRequest,
-  generateMessageId,
-} from "./utils/communication";
-import type {
-  BotAction,
-  BotActionResponse,
-  TradeState,
-} from "./websocket.types";
+import type { GameData } from "./schemas";
+import type { BotAction, BotActionResponse, TradeState } from "./websocket.types";
+import type { TradeItem } from "./schemas";
+import { createBotActionRequest, generateMessageId } from "./utils/communication";
 import { WebSocketManagerService } from "./websocket-manager.service";
+import { MessagingService } from "../bot/messaging.service";
+import { RobloxBlockQueueService } from "../roblox/roblox-block-queue.service";
 
 // Bot State Management Types
 interface BotState {
@@ -25,20 +20,60 @@ interface BotState {
   gameData: GameData | null;
 }
 
+export interface TradeHistoryEntry {
+  event: string;
+  ts: number;
+  meta?: Record<string, unknown>;
+}
+
+const MAX_TRADE_HISTORY = 20;
+
 /**
  * Game Session Manager
  * Manages the state and actions of bots during game sessions
  */
 @Injectable()
-export class GameSessionManagerService {
+export class GameSessionManagerService implements OnModuleInit {
   private readonly logger = new Logger(GameSessionManagerService.name);
   private botStates: Map<string, BotState> = new Map();
+  private tradeHistory: Map<string, TradeHistoryEntry[]> = new Map();
   private readonly LOADING_TIMEOUT_MS = 45000;
 
   constructor(
     private readonly wsManager: WebSocketManagerService,
     private readonly messagingService: MessagingService,
+    private readonly robloxBlockQueueService: RobloxBlockQueueService,
   ) {}
+
+  onModuleInit(): void {
+    this.robloxBlockQueueService.setGameSessionManager(this);
+  }
+
+  recordTradeEvent(botId: string, event: string, meta?: Record<string, unknown>): void {
+    let history = this.tradeHistory.get(botId);
+    if (!history) {
+      history = [];
+      this.tradeHistory.set(botId, history);
+    }
+    history.push({ event, ts: Date.now(), meta });
+    if (history.length > MAX_TRADE_HISTORY) history.shift();
+  }
+
+  getTradeHistory(botId: string): TradeHistoryEntry[] {
+    return this.tradeHistory.get(botId) ?? [];
+  }
+
+  formatTradeHistory(botId: string): string {
+    const history = this.getTradeHistory(botId);
+    if (history.length === 0) return "No trade history";
+    return history
+      .map((e) => {
+        const at = new Date(e.ts).toISOString();
+        const metaStr = e.meta ? ` ${JSON.stringify(e.meta)}` : "";
+        return `${at} ${e.event}${metaStr}`;
+      })
+      .join("\n");
+  }
 
   getBotState(botId: string): BotState | null {
     return this.botStates.get(botId) || null;
@@ -67,10 +102,21 @@ export class GameSessionManagerService {
   }
 
   setBotTrade(botId: string, tradeState: TradeState): void {
+    this.recordTradeEvent(botId, "setBotTrade", {
+      tradeId: tradeState.tradeId,
+      user: tradeState.robloxUsername,
+      cancellationReason: tradeState.cancellationReason,
+    });
     this.updateBotStateAndNotify(botId, { currentTrade: tradeState });
   }
 
   clearBotTrade(botId: string): void {
+    const prev = this.getBotState(botId)?.currentTrade;
+    this.recordTradeEvent(
+      botId,
+      "clearBotTrade",
+      prev ? { tradeId: prev.tradeId, user: prev.robloxUsername } : undefined,
+    );
     this.updateBotStateAndNotify(botId, { currentTrade: null });
   }
 
@@ -107,6 +153,9 @@ export class GameSessionManagerService {
     },
   ): Promise<void> {
     try {
+      this.recordTradeEvent(botId, "sendStateUpdate", {
+        currentBotTradeId: updates.currentBotTradeId,
+      });
       await this.wsManager.sendMessage(botId, {
         type: "bot_state_update",
         ...updates,
@@ -144,10 +193,7 @@ export class GameSessionManagerService {
       const response = await this.sendBotAction(botId, action, data, timeoutMs);
       return response as T;
     } catch (error) {
-      this.logger.error(
-        `Failed to execute bot action ${action} for bot ${botId}:`,
-        error,
-      );
+      this.logger.error(`Failed to execute bot action ${action} for bot ${botId}:`, error);
       throw error;
     }
   }
@@ -166,35 +212,19 @@ export class GameSessionManagerService {
   }
 
   async acceptTrade(botId: string): Promise<BotActionResponse<"accept_trade">> {
-    return this.executeBotAction<BotActionResponse<"accept_trade">>(
-      botId,
-      "accept_trade",
-    );
+    return this.executeBotAction<BotActionResponse<"accept_trade">>(botId, "accept_trade");
   }
 
-  async declineTrade(
-    botId: string,
-  ): Promise<BotActionResponse<"decline_trade">> {
-    return this.executeBotAction<BotActionResponse<"decline_trade">>(
-      botId,
-      "decline_trade",
-    );
+  async declineTrade(botId: string): Promise<BotActionResponse<"decline_trade">> {
+    return this.executeBotAction<BotActionResponse<"decline_trade">>(botId, "decline_trade");
   }
 
-  async completeTrade(
-    botId: string,
-  ): Promise<BotActionResponse<"complete_trade">> {
-    return this.executeBotAction<BotActionResponse<"complete_trade">>(
-      botId,
-      "complete_trade",
-    );
+  async completeTrade(botId: string): Promise<BotActionResponse<"complete_trade">> {
+    return this.executeBotAction<BotActionResponse<"complete_trade">>(botId, "complete_trade");
   }
 
   async cancelTrade(botId: string): Promise<BotActionResponse<"cancel_trade">> {
-    return this.executeBotAction<BotActionResponse<"cancel_trade">>(
-      botId,
-      "cancel_trade",
-    );
+    return this.executeBotAction<BotActionResponse<"cancel_trade">>(botId, "cancel_trade");
   }
 
   async addItemsToTrade(botId: string, items: TradeItem[]) {
@@ -212,11 +242,7 @@ export class GameSessionManagerService {
     extraData?: string,
   ) {
     try {
-      const message = this.messagingService.generateMessage(
-        messageType,
-        playerName,
-        extraData,
-      );
+      const message = this.messagingService.generateMessage(messageType, playerName, extraData);
 
       return this.executeBotAction<BotActionResponse<"send_user_message">>(
         botId,
@@ -245,12 +271,8 @@ export class GameSessionManagerService {
 
   async getAllLobbyPlayers(botId: Bot["id"]) {
     return (
-      (
-        await this.executeBotAction<BotActionResponse<"get_all_players">>(
-          botId,
-          "get_all_players",
-        )
-      ).data?.players || []
+      (await this.executeBotAction<BotActionResponse<"get_all_players">>(botId, "get_all_players"))
+        .data?.players || []
     );
   }
 }

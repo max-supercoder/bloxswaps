@@ -13,13 +13,26 @@ type ItemChange = {
   actual: number;
 };
 
+type VerificationSignal = boolean | null;
+
 interface InventoryVerificationResult {
-  itemsMoved: boolean;
+  verificationMode: "full" | "bot_only" | "user_only";
+  tradeSettled: boolean;
   details: {
-    userGaveItems: boolean;
-    botGaveItems: boolean;
-    userItemChanges: ItemChange[];
-    botItemChanges: ItemChange[];
+    hasExpectedUserItems: boolean;
+    hasExpectedBotItems: boolean;
+    hasCurrentUserInventory: boolean;
+    hasCurrentBotInventory: boolean;
+    userLostExpectedItems: VerificationSignal;
+    botReceivedExpectedUserItems: VerificationSignal;
+    botLostExpectedItems: VerificationSignal;
+    userReceivedExpectedBotItems: VerificationSignal;
+    userToBotSettled: VerificationSignal;
+    botToUserSettled: VerificationSignal;
+    userLossChanges: ItemChange[];
+    botReceiptChanges: ItemChange[];
+    botLossChanges: ItemChange[];
+    userReceiptChanges: ItemChange[];
   };
 }
 
@@ -66,42 +79,110 @@ function hasExpectedChange(changes: ItemChange[]): boolean {
   return changes.every((change) => change.actual >= change.expected);
 }
 
-export function verifyItemsMovement(
-  initialInventory: InventoryItem[],
-  currentInventory: InventoryItem[],
-  expectedUserItems: TradeItem[],
-  expectedBotItems: TradeItem[],
-): InventoryVerificationResult {
-  const initialMap = createInventoryMap(initialInventory);
-  const currentMap = createInventoryMap(currentInventory);
+function resolveLegSettlement(
+  hasExpectedItems: boolean,
+  leftSignal: VerificationSignal,
+  rightSignal: VerificationSignal,
+): VerificationSignal {
+  if (!hasExpectedItems) return true;
+  if (leftSignal === false || rightSignal === false) return false;
+  if (leftSignal === true && rightSignal === true) return true;
+  return null;
+}
 
-  const userItemChanges = buildItemChanges(
+export function verifyTradeSettlement(params: {
+  initialUserInventory: InventoryItem[];
+  currentUserInventory?: InventoryItem[] | null;
+  initialBotInventory: InventoryItem[];
+  currentBotInventory?: InventoryItem[] | null;
+  expectedUserItems: TradeItem[];
+  expectedBotItems: TradeItem[];
+}): InventoryVerificationResult {
+  const {
+    initialUserInventory,
+    currentUserInventory,
+    initialBotInventory,
+    currentBotInventory,
     expectedUserItems,
-    initialMap,
-    currentMap,
-    "decrease",
-  );
-  const botItemChanges = buildItemChanges(
     expectedBotItems,
-    initialMap,
-    currentMap,
-    "increase",
+  } = params;
+
+  const initialUserMap = createInventoryMap(initialUserInventory);
+  const initialBotMap = createInventoryMap(initialBotInventory);
+  const hasCurrentUserInventory = !!currentUserInventory;
+  const hasCurrentBotInventory = !!currentBotInventory;
+  const currentUserMap = hasCurrentUserInventory
+    ? createInventoryMap(currentUserInventory)
+    : undefined;
+  const currentBotMap = hasCurrentBotInventory
+    ? createInventoryMap(currentBotInventory)
+    : undefined;
+  const hasExpectedUserItems = expectedUserItems.length > 0;
+  const hasExpectedBotItems = expectedBotItems.length > 0;
+
+  const userLossChanges =
+    hasExpectedUserItems && currentUserMap
+      ? buildItemChanges(expectedUserItems, initialUserMap, currentUserMap, "decrease")
+      : [];
+  const botReceiptChanges =
+    hasExpectedUserItems && currentBotMap
+      ? buildItemChanges(expectedUserItems, initialBotMap, currentBotMap, "increase")
+      : [];
+  const botLossChanges =
+    hasExpectedBotItems && currentBotMap
+      ? buildItemChanges(expectedBotItems, initialBotMap, currentBotMap, "decrease")
+      : [];
+  const userReceiptChanges =
+    hasExpectedBotItems && currentUserMap
+      ? buildItemChanges(expectedBotItems, initialUserMap, currentUserMap, "increase")
+      : [];
+
+  const userLostExpectedItems =
+    hasExpectedUserItems && hasCurrentUserInventory ? hasExpectedChange(userLossChanges) : null;
+  const botReceivedExpectedUserItems =
+    hasExpectedUserItems && hasCurrentBotInventory ? hasExpectedChange(botReceiptChanges) : null;
+  const botLostExpectedItems =
+    hasExpectedBotItems && hasCurrentBotInventory ? hasExpectedChange(botLossChanges) : null;
+  const userReceivedExpectedBotItems =
+    hasExpectedBotItems && hasCurrentUserInventory ? hasExpectedChange(userReceiptChanges) : null;
+
+  const userToBotSettled = resolveLegSettlement(
+    hasExpectedUserItems,
+    userLostExpectedItems,
+    botReceivedExpectedUserItems,
   );
-
-  const userGaveItems = hasExpectedChange(userItemChanges);
-  const botGaveItems = hasExpectedChange(botItemChanges);
-
-  const hasExpectedMovement =
-    userItemChanges.length > 0 || botItemChanges.length > 0;
-  const itemsMoved = hasExpectedMovement && userGaveItems && botGaveItems;
+  const botToUserSettled = resolveLegSettlement(
+    hasExpectedBotItems,
+    botLostExpectedItems,
+    userReceivedExpectedBotItems,
+  );
+  const hasExpectedMovement = hasExpectedUserItems || hasExpectedBotItems;
+  const tradeSettled =
+    hasExpectedMovement && userToBotSettled === true && botToUserSettled === true;
 
   return {
-    itemsMoved,
+    verificationMode:
+      hasCurrentUserInventory && hasCurrentBotInventory
+        ? "full"
+        : hasCurrentBotInventory
+          ? "bot_only"
+          : "user_only",
+    tradeSettled,
     details: {
-      userGaveItems,
-      botGaveItems,
-      userItemChanges,
-      botItemChanges,
+      hasExpectedUserItems,
+      hasExpectedBotItems,
+      hasCurrentUserInventory,
+      hasCurrentBotInventory,
+      userLostExpectedItems,
+      botReceivedExpectedUserItems,
+      botLostExpectedItems,
+      userReceivedExpectedBotItems,
+      userToBotSettled,
+      botToUserSettled,
+      userLossChanges,
+      botReceiptChanges,
+      botLossChanges,
+      userReceiptChanges,
     },
   };
 }

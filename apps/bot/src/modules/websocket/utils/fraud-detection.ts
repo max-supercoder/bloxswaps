@@ -26,12 +26,8 @@ export async function performFraudCheck(
 ): Promise<FraudCheckResult> {
   try {
     // Separate items by trade role
-    const userItems = botTradeItems.filter(
-      (item) => item.tradeRole === TradeRole.USER,
-    );
-    const appItems = botTradeItems.filter(
-      (item) => item.tradeRole === TradeRole.APP,
-    );
+    const userItems = botTradeItems.filter((item) => item.tradeRole === TradeRole.USER);
+    const appItems = botTradeItems.filter((item) => item.tradeRole === TradeRole.APP);
 
     // Calculate the total value of items being given (user gives to us at buy price)
     const userItemsValue = userItems.reduce((total, item) => {

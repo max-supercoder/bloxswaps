@@ -41,9 +41,7 @@ export class SocialErrorService {
   private errorCounts = new Map<string, number>();
   private lastErrors = new Map<string, Date>();
 
-  constructor(
-    private readonly socialNotificationService: SocialNotificationService,
-  ) {}
+  constructor(private readonly socialNotificationService: SocialNotificationService) {}
 
   /**
    * Log an error with context and optional notification
@@ -58,11 +56,7 @@ export class SocialErrorService {
     severity: ErrorSeverity = "medium",
     sendNotification = true,
   ): Promise<void> {
-    const structuredError = this.createStructuredError(
-      error,
-      context,
-      severity,
-    );
+    const structuredError = this.createStructuredError(error, context, severity);
 
     // Log to console with structured format
     this.logToConsole(structuredError);
@@ -89,8 +83,7 @@ export class SocialErrorService {
     severity: ErrorSeverity,
   ): StructuredError {
     const message = error instanceof Error ? error.message : String(error);
-    const code =
-      ((error as Record<string, unknown>)?.code as string) || "UNKNOWN_ERROR";
+    const code = ((error as Record<string, unknown>)?.code as string) || "UNKNOWN_ERROR";
     const stack = error instanceof Error ? error.stack : undefined;
 
     return {
@@ -125,13 +118,9 @@ export class SocialErrorService {
     const botInfo = context.botId ? ` Bot:${context.botId}` : "";
     const userInfo = context.userId ? ` User:${context.userId}` : "";
     const attemptInfo =
-      context.attempt && context.maxAttempts
-        ? ` (${context.attempt}/${context.maxAttempts})`
-        : "";
+      context.attempt && context.maxAttempts ? ` (${context.attempt}/${context.maxAttempts})` : "";
 
-    this.logger.error(
-      `${prefix}${operation}${botInfo}${userInfo}${attemptInfo}: ${message}`,
-    );
+    this.logger.error(`${prefix}${operation}${botInfo}${userInfo}${attemptInfo}: ${message}`);
 
     if (code && code !== "UNKNOWN_ERROR") this.logger.error(`  Code: ${code}`);
 
@@ -204,9 +193,7 @@ export class SocialErrorService {
    * Send error notification via Discord
    * @param structuredError Structured error object
    */
-  private async sendErrorNotification(
-    structuredError: StructuredError,
-  ): Promise<void> {
+  private async sendErrorNotification(structuredError: StructuredError): Promise<void> {
     const { message, severity, context } = structuredError;
     const operation = context.operation || "Unknown Operation";
 
@@ -222,15 +209,10 @@ export class SocialErrorService {
           context as Record<string, unknown>,
         );
       } else {
-        await this.socialNotificationService.sendWarningNotification(
-          `${operation}: ${message}`,
-        );
+        await this.socialNotificationService.sendWarningNotification(`${operation}: ${message}`);
       }
     } catch (notificationError) {
-      this.logger.error(
-        "Failed to send error notification:",
-        notificationError,
-      );
+      this.logger.error("Failed to send error notification:", notificationError);
     }
   }
 
@@ -241,11 +223,7 @@ export class SocialErrorService {
    * @param context Additional context
    * @returns Formatted error message
    */
-  formatErrorMessage(
-    operation: string,
-    error: unknown,
-    context: ErrorContext = {},
-  ): string {
+  formatErrorMessage(operation: string, error: unknown, context: ErrorContext = {}): string {
     const message = error instanceof Error ? error.message : String(error);
     const botInfo = context.botId ? ` (Bot: ${context.botId})` : "";
     const userInfo = context.userId ? ` (User: ${context.userId})` : "";
@@ -283,11 +261,7 @@ export class SocialErrorService {
       recentErrors: Array.from(this.lastErrors.entries())
         .sort(([, a], [, b]) => b.getTime() - a.getTime())
         .slice(0, 10)
-        .map(([type, time]) => ({
-          type,
-          time,
-          count: this.errorCounts.get(type) || 0,
-        })),
+        .map(([type, time]) => ({ type, time, count: this.errorCounts.get(type) || 0 })),
     };
   }
 

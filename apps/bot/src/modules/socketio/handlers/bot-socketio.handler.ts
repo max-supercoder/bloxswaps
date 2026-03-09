@@ -1,13 +1,47 @@
 import { Injectable, Logger } from "@nestjs/common";
 import { BotService } from "../../bot/bot.service";
+import { TradeService } from "../../trade/trade.service";
+import { InventoryService } from "../../inventory/inventory.service";
+import { GameSessionManagerService } from "../../websocket/game-session-manager.service";
+import { RobloxBlockQueueService } from "../../roblox/roblox-block-queue.service";
+import { WebSocketManagerService } from "../../websocket/websocket-manager.service";
 
 interface BotIdData {
-  botId: string;
+  botId?: string;
 }
 
 interface BotResponse {
   success: boolean;
   message: string;
+}
+
+interface LobbyPlayerStatus {
+  userId: number;
+  username: string;
+  displayName: string;
+  isBot: boolean;
+  hasTrade: boolean;
+  hasRecentInventoryRequest: boolean;
+  hasDelayedBlock: boolean;
+  hasPendingBlock: boolean;
+  isBlocked: boolean;
+  isIdle: boolean;
+}
+
+interface LobbyPlayersResponse extends BotResponse {
+  botId?: string;
+  totalPlayers?: number;
+  idlePlayers?: number;
+  delayedBlocks?: number;
+  players?: LobbyPlayerStatus[];
+}
+
+interface ClearLobbyResponse extends BotResponse {
+  botId?: string;
+  totalPlayers?: number;
+  attemptedImmediateBlocks?: number;
+  skippedBots?: number;
+  skippedTradeOrRequest?: number;
 }
 
 /**
@@ -18,16 +52,28 @@ interface BotResponse {
 export class BotSocketIoHandler {
   private readonly logger = new Logger(BotSocketIoHandler.name);
 
-  constructor(private readonly botService: BotService) {}
+  constructor(
+    private readonly botService: BotService,
+    private readonly tradeService: TradeService,
+    private readonly inventoryService: InventoryService,
+    private readonly gameSessionManager: GameSessionManagerService,
+    private readonly robloxBlockQueueService: RobloxBlockQueueService,
+    private readonly wsManager: WebSocketManagerService,
+  ) {}
 
-  restartBot = async (
-    data: BotIdData,
-    callback: (data: BotResponse) => void,
-  ): Promise<void> => {
+  private async resolveTargetBotId(data: BotIdData | undefined): Promise<string> {
+    if (data?.botId) return data.botId;
+
+    const availableBot = await this.wsManager.getAvailableBot();
+    if (!availableBot) throw new Error("No connected bot available");
+
+    return availableBot.botId;
+  }
+
+  restartBot = async (data: BotIdData, callback: (data: BotResponse) => void): Promise<void> => {
     try {
       if (!data?.botId) {
-        if (callback)
-          callback({ success: false, message: "botId is required" });
+        if (callback) callback({ success: false, message: "botId is required" });
         return;
       }
 
@@ -35,11 +81,7 @@ export class BotSocketIoHandler {
       this.botService.clearReconnectState(data.botId);
       await this.botService.tryReconnect(data.botId);
 
-      if (callback)
-        callback({
-          success: true,
-          message: `Bot ${data.botId} restarted successfully`,
-        });
+      if (callback) callback({ success: true, message: `Bot ${data.botId} restarted successfully` });
     } catch (error) {
       this.logger.error(`Error restarting bot ${data?.botId}:`, error);
       if (callback) {
@@ -51,14 +93,10 @@ export class BotSocketIoHandler {
     }
   };
 
-  resetVipServer = async (
-    data: BotIdData,
-    callback: (data: BotResponse) => void,
-  ): Promise<void> => {
+  resetVipServer = async (data: BotIdData, callback: (data: BotResponse) => void): Promise<void> => {
     try {
       if (!data?.botId) {
-        if (callback)
-          callback({ success: false, message: "botId is required" });
+        if (callback) callback({ success: false, message: "botId is required" });
         return;
       }
 
@@ -67,14 +105,140 @@ export class BotSocketIoHandler {
 
       if (callback) callback({ success: true, message: joinCode });
     } catch (error) {
-      this.logger.error(
-        `Error resetting VIP server for bot ${data?.botId}:`,
-        error,
-      );
+      this.logger.error(`Error resetting VIP server for bot ${data?.botId}:`, error);
       if (callback) {
         callback({
           success: false,
           message: `Error resetting VIP server: ${error instanceof Error ? error.message : "Unknown error"}`,
+        });
+      }
+    }
+  };
+
+  getLobbyPlayerStatuses = async (
+    data: BotIdData | undefined,
+    callback: (data: LobbyPlayersResponse) => void,
+  ): Promise<void> => {
+    try {
+      const botId = await this.resolveTargetBotId(data);
+
+      this.logger.log(`Lobby status request received for bot: ${botId}`);
+      const lobbyPlayers = await this.gameSessionManager.getAllLobbyPlayers(botId);
+
+      const players = await Promise.all(
+        lobbyPlayers.map(async (player): Promise<LobbyPlayerStatus> => {
+          const [userTrade, recentRequest, isBot] = await Promise.all([
+            this.tradeService.getUserTrade(player.username),
+            this.inventoryService.recentInventoryRequest(player.username),
+            this.botService.database.getBotById(player.userId.toString()),
+          ]);
+
+          const hasTrade = Boolean(userTrade);
+          const hasRecentInventoryRequest = Boolean(recentRequest.recentRequestId);
+          const hasDelayedBlock = this.robloxBlockQueueService.hasDelayedBlock(player.userId, botId);
+          const hasPendingBlock = this.robloxBlockQueueService.hasPendingBlock(player.userId, botId);
+          const isBlocked = this.robloxBlockQueueService.isUserBlocked(player.userId, botId);
+          const isIdle =
+            !isBot &&
+            !hasTrade &&
+            !hasRecentInventoryRequest &&
+            !hasDelayedBlock &&
+            !hasPendingBlock &&
+            !isBlocked;
+
+          return {
+            userId: player.userId,
+            username: player.username,
+            displayName: player.displayName,
+            isBot: Boolean(isBot),
+            hasTrade,
+            hasRecentInventoryRequest,
+            hasDelayedBlock,
+            hasPendingBlock,
+            isBlocked,
+            isIdle,
+          };
+        }),
+      );
+
+      const idlePlayers = players.filter((player) => player.isIdle).length;
+      const delayedBlocks = players.filter((player) => player.hasDelayedBlock).length;
+
+      if (callback) {
+        callback({
+          success: true,
+          message: `Lobby status fetched for bot ${botId}`,
+          botId,
+          players,
+          totalPlayers: players.length,
+          idlePlayers,
+          delayedBlocks,
+        });
+      }
+    } catch (error) {
+      this.logger.error(`Error getting lobby status for bot ${data?.botId}:`, error);
+      if (callback) {
+        callback({
+          success: false,
+          message: `Error getting lobby status: ${error instanceof Error ? error.message : "Unknown error"}`,
+        });
+      }
+    }
+  };
+
+  clearLobby = async (
+    data: BotIdData | undefined,
+    callback: (data: ClearLobbyResponse) => void,
+  ): Promise<void> => {
+    try {
+      const botId = await this.resolveTargetBotId(data);
+      this.logger.log(`Manual lobby clear requested for bot: ${botId}`);
+
+      const lobbyPlayers = await this.gameSessionManager.getAllLobbyPlayers(botId);
+
+      let attemptedImmediateBlocks = 0;
+      let skippedBots = 0;
+      let skippedTradeOrRequest = 0;
+
+      for (const player of lobbyPlayers) {
+        const [userTrade, recentRequest, isBot] = await Promise.all([
+          this.tradeService.getUserTrade(player.username),
+          this.inventoryService.recentInventoryRequest(player.username),
+          this.botService.database.getBotById(player.userId.toString()),
+        ]);
+
+        if (isBot) {
+          skippedBots += 1;
+          continue;
+        }
+
+        if (userTrade || recentRequest.recentRequestId) {
+          skippedTradeOrRequest += 1;
+          continue;
+        }
+
+        this.robloxBlockQueueService.clearDelayedBlock(player.userId, botId);
+        await this.robloxBlockQueueService.blockUserImmediately(player.userId, botId);
+        attemptedImmediateBlocks += 1;
+      }
+
+      if (callback) {
+        callback({
+          success: true,
+          message: `Lobby clear completed for bot ${botId}`,
+          botId,
+          totalPlayers: lobbyPlayers.length,
+          attemptedImmediateBlocks,
+          skippedBots,
+          skippedTradeOrRequest,
+        });
+      }
+    } catch (error) {
+      this.logger.error(`Error clearing lobby for bot ${data?.botId}:`, error);
+      if (callback) {
+        callback({
+          success: false,
+          message: `Error clearing lobby: ${error instanceof Error ? error.message : "Unknown error"}`,
         });
       }
     }

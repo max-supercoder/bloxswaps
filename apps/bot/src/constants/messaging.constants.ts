@@ -11,8 +11,7 @@ export const MESSAGE_TEMPLATES = {
   THANK_YOU: "Hi %s | Thanks you for using BloxSwaps!",
   ITEMS_NEEDED: "Hi %s | Items needed: %s",
   MISSING_ITEMS: "Hi %s | You don't have the required items: %s",
-  BOT_BUSY:
-    "Hi %s | I'm busy with another trade, please send me a trade request in a few minutes",
+  BOT_BUSY: "Hi %s | I'm busy with another trade, please send me a trade request in a few minutes",
   CHAT_MESSAGE: "Hi %s | %s",
   GENERAL_MESSAGE: "%s %s",
 } as const;
