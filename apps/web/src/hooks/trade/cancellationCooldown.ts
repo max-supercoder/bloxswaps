@@ -7,6 +7,10 @@ export const TRADE_CANCELLATION_STEP_SECONDS = 30;
 export const TRADE_CANCELLATION_MAX_SECONDS = 10 * 60;
 
 const COUNTED_CANCELLATION_STATUSES = new Set(["CANCELLED", "PARTIALLY_COMPLETED"]);
+const PUNISHED_CANCEL_REASONS = new Set<TradeCancelReason>([
+  TradeCancelReason.USER_CANCELLED,
+  TradeCancelReason.DECLINED_IN_GAME,
+]);
 
 type CooldownTrade = Pick<TradeResponseDto, "status" | "cancelReason" | "updatedAt">;
 
@@ -28,7 +32,7 @@ export function getCancellationCooldownRemainingFromHistory(
 
   for (const trade of trades) {
     if (!COUNTED_CANCELLATION_STATUSES.has(trade.status)) continue;
-    if (trade.cancelReason !== TradeCancelReason.USER_CANCELLED) continue;
+    if (!trade.cancelReason || !PUNISHED_CANCEL_REASONS.has(trade.cancelReason)) continue;
 
     const updatedAtTimestamp = toValidTimestamp(trade.updatedAt);
     if (updatedAtTimestamp == null || updatedAtTimestamp < windowStartTimestamp) continue;
@@ -61,7 +65,7 @@ export function getNextCancellationCooldownFromHistory(
 
   for (const trade of trades) {
     if (!COUNTED_CANCELLATION_STATUSES.has(trade.status)) continue;
-    if (trade.cancelReason !== TradeCancelReason.USER_CANCELLED) continue;
+    if (!trade.cancelReason || !PUNISHED_CANCEL_REASONS.has(trade.cancelReason)) continue;
 
     const updatedAtTimestamp = toValidTimestamp(trade.updatedAt);
     if (updatedAtTimestamp == null || updatedAtTimestamp < windowStartTimestamp) continue;
