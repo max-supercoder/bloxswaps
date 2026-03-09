@@ -4,10 +4,7 @@ import type { MessageType } from "../../constants/messaging.constants";
 import type { GameData } from "./schemas";
 import type { BotAction, BotActionResponse, TradeState } from "./websocket.types";
 import type { TradeItem } from "./schemas";
-import {
-  createBotActionRequest,
-  generateMessageId,
-} from "./utils/communication";
+import { createBotActionRequest, generateMessageId } from "./utils/communication";
 import { WebSocketManagerService } from "./websocket-manager.service";
 import { MessagingService } from "../bot/messaging.service";
 import { RobloxBlockQueueService } from "../roblox/roblox-block-queue.service";
@@ -69,11 +66,13 @@ export class GameSessionManagerService implements OnModuleInit {
   formatTradeHistory(botId: string): string {
     const history = this.getTradeHistory(botId);
     if (history.length === 0) return "No trade history";
-    return history.map((e) => {
-      const ago = ((Date.now() - e.ts) / 1000).toFixed(1);
-      const metaStr = e.meta ? ` ${JSON.stringify(e.meta)}` : "";
-      return `-${ago}s: ${e.event}${metaStr}`;
-    }).join("\n");
+    return history
+      .map((e) => {
+        const at = new Date(e.ts).toISOString();
+        const metaStr = e.meta ? ` ${JSON.stringify(e.meta)}` : "";
+        return `${at} ${e.event}${metaStr}`;
+      })
+      .join("\n");
   }
 
   getBotState(botId: string): BotState | null {
@@ -103,13 +102,20 @@ export class GameSessionManagerService implements OnModuleInit {
   }
 
   setBotTrade(botId: string, tradeState: TradeState): void {
-    this.recordTradeEvent(botId, "setBotTrade", { tradeId: tradeState.tradeId, user: tradeState.robloxUsername });
+    this.recordTradeEvent(botId, "setBotTrade", {
+      tradeId: tradeState.tradeId,
+      user: tradeState.robloxUsername,
+    });
     this.updateBotStateAndNotify(botId, { currentTrade: tradeState });
   }
 
   clearBotTrade(botId: string): void {
     const prev = this.getBotState(botId)?.currentTrade;
-    this.recordTradeEvent(botId, "clearBotTrade", prev ? { tradeId: prev.tradeId, user: prev.robloxUsername } : undefined);
+    this.recordTradeEvent(
+      botId,
+      "clearBotTrade",
+      prev ? { tradeId: prev.tradeId, user: prev.robloxUsername } : undefined,
+    );
     this.updateBotStateAndNotify(botId, { currentTrade: null });
   }
 
@@ -146,7 +152,9 @@ export class GameSessionManagerService implements OnModuleInit {
     },
   ): Promise<void> {
     try {
-      this.recordTradeEvent(botId, "sendStateUpdate", { currentBotTradeId: updates.currentBotTradeId });
+      this.recordTradeEvent(botId, "sendStateUpdate", {
+        currentBotTradeId: updates.currentBotTradeId,
+      });
       await this.wsManager.sendMessage(botId, {
         type: "bot_state_update",
         ...updates,

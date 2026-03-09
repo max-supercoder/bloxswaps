@@ -6,9 +6,16 @@ import type { BotWebSocket } from "../../../common/types/connection.types";
 import type { EventType, WebSocketMessage } from "../schemas";
 import type { TradeState } from "../websocket.types";
 import type { HandlerContext } from "./handler-context.service";
+import {
+  buildMessageLogContext,
+  buildTradeStateLogContext,
+  formatTradeItems as formatTradeItemsForLog,
+  mergeLogContext,
+} from "../utils/trade-logging";
 
 export abstract class BaseEventHandler<TMessage extends WebSocketMessage = WebSocketMessage> {
   protected readonly logger = new Logger(this.constructor.name);
+  protected readonly formatTradeItems = formatTradeItemsForLog;
   private static readonly pendingInventoryFetches = new Set<string>();
 
   abstract readonly eventName: EventType;
@@ -23,7 +30,10 @@ export abstract class BaseEventHandler<TMessage extends WebSocketMessage = WebSo
       .getUserInventory(botId, username)
       .then((inventoryResponse) => {
         if (inventoryResponse.success && inventoryResponse.data?.items) {
-          return this.ctx.inventoryService.updateUserInventory(username, inventoryResponse.data.items);
+          return this.ctx.inventoryService.updateUserInventory(
+            username,
+            inventoryResponse.data.items,
+          );
         }
       })
       .catch((error: unknown) => {
@@ -101,7 +111,8 @@ export abstract class BaseEventHandler<TMessage extends WebSocketMessage = WebSo
         username,
         `The next trade is with ${nextBotName}. Please join that bot next. `,
       );
-      this.ctx.socialService.sendFriendRequest(nextPending.botId, parentTrade.user.robloxUserId)
+      this.ctx.socialService
+        .sendFriendRequest(nextPending.botId, parentTrade.user.robloxUserId)
         .then(() =>
           this.ctx.gameSessionManager
             .sendUserMessage(
@@ -110,7 +121,9 @@ export abstract class BaseEventHandler<TMessage extends WebSocketMessage = WebSo
               username,
               `${nextBotName} tried sending you a connection request`,
             )
-            .catch((e: unknown) => this.logger.error("Failed to send connection request message", e)),
+            .catch((e: unknown) =>
+              this.logger.error("Failed to send connection request message", e),
+            ),
         )
         .catch((e: unknown) => this.logger.error("Failed to send friend request", e));
     } else {
@@ -129,11 +142,27 @@ export abstract class BaseEventHandler<TMessage extends WebSocketMessage = WebSo
     );
   }
 
-  protected async rejectTrade(botId: string, cancelTradeId?: string, cancelReason?: string): Promise<void> {
+  protected async rejectTrade(
+    botId: string,
+    cancelTradeId?: string,
+    cancelReason?: string,
+  ): Promise<void> {
     const ops: Promise<unknown>[] = [this.ctx.gameSessionManager.declineTrade(botId)];
     if (cancelTradeId && cancelReason)
       ops.push(this.ctx.tradeService.cancelEntireTrade(cancelTradeId, cancelReason));
     await Promise.all(ops);
+  }
+
+  protected buildLogContext(params: {
+    message?: WebSocketMessage;
+    tradeState?: TradeState | null;
+    extra?: Record<string, unknown>;
+  }): Record<string, unknown> {
+    return mergeLogContext(
+      params.message ? buildMessageLogContext(params.message) : undefined,
+      buildTradeStateLogContext(params.tradeState),
+      params.extra,
+    );
   }
 
   protected log(
