@@ -14,12 +14,18 @@ type ItemChange = {
 };
 
 interface InventoryVerificationResult {
-  itemsMoved: boolean;
+  tradeSettled: boolean;
   details: {
-    userGaveItems: boolean;
-    botGaveItems: boolean;
-    userItemChanges: ItemChange[];
-    botItemChanges: ItemChange[];
+    userLostExpectedItems: boolean;
+    botReceivedExpectedUserItems: boolean;
+    botLostExpectedItems: boolean;
+    userReceivedExpectedBotItems: boolean;
+    userToBotSettled: boolean;
+    botToUserSettled: boolean;
+    userLossChanges: ItemChange[];
+    botReceiptChanges: ItemChange[];
+    botLossChanges: ItemChange[];
+    userReceiptChanges: ItemChange[];
   };
 }
 
@@ -66,31 +72,76 @@ function hasExpectedChange(changes: ItemChange[]): boolean {
   return changes.every((change) => change.actual >= change.expected);
 }
 
-export function verifyItemsMovement(
-  initialInventory: InventoryItem[],
-  currentInventory: InventoryItem[],
-  expectedUserItems: TradeItem[],
-  expectedBotItems: TradeItem[],
-): InventoryVerificationResult {
-  const initialMap = createInventoryMap(initialInventory);
-  const currentMap = createInventoryMap(currentInventory);
+export function verifyTradeSettlement(params: {
+  initialUserInventory: InventoryItem[];
+  currentUserInventory: InventoryItem[];
+  initialBotInventory: InventoryItem[];
+  currentBotInventory: InventoryItem[];
+  expectedUserItems: TradeItem[];
+  expectedBotItems: TradeItem[];
+}): InventoryVerificationResult {
+  const {
+    initialUserInventory,
+    currentUserInventory,
+    initialBotInventory,
+    currentBotInventory,
+    expectedUserItems,
+    expectedBotItems,
+  } = params;
 
-  const userItemChanges = buildItemChanges(expectedUserItems, initialMap, currentMap, "decrease");
-  const botItemChanges = buildItemChanges(expectedBotItems, initialMap, currentMap, "increase");
+  const initialUserMap = createInventoryMap(initialUserInventory);
+  const currentUserMap = createInventoryMap(currentUserInventory);
+  const initialBotMap = createInventoryMap(initialBotInventory);
+  const currentBotMap = createInventoryMap(currentBotInventory);
 
-  const userGaveItems = hasExpectedChange(userItemChanges);
-  const botGaveItems = hasExpectedChange(botItemChanges);
+  const userLossChanges = buildItemChanges(
+    expectedUserItems,
+    initialUserMap,
+    currentUserMap,
+    "decrease",
+  );
+  const botReceiptChanges = buildItemChanges(
+    expectedUserItems,
+    initialBotMap,
+    currentBotMap,
+    "increase",
+  );
+  const botLossChanges = buildItemChanges(
+    expectedBotItems,
+    initialBotMap,
+    currentBotMap,
+    "decrease",
+  );
+  const userReceiptChanges = buildItemChanges(
+    expectedBotItems,
+    initialUserMap,
+    currentUserMap,
+    "increase",
+  );
 
-  const hasExpectedMovement = userItemChanges.length > 0 || botItemChanges.length > 0;
-  const itemsMoved = hasExpectedMovement && userGaveItems && botGaveItems;
+  const userLostExpectedItems = hasExpectedChange(userLossChanges);
+  const botReceivedExpectedUserItems = hasExpectedChange(botReceiptChanges);
+  const botLostExpectedItems = hasExpectedChange(botLossChanges);
+  const userReceivedExpectedBotItems = hasExpectedChange(userReceiptChanges);
+
+  const userToBotSettled = userLostExpectedItems && botReceivedExpectedUserItems;
+  const botToUserSettled = botLostExpectedItems && userReceivedExpectedBotItems;
+  const hasExpectedMovement = expectedUserItems.length > 0 || expectedBotItems.length > 0;
+  const tradeSettled = hasExpectedMovement && userToBotSettled && botToUserSettled;
 
   return {
-    itemsMoved,
+    tradeSettled,
     details: {
-      userGaveItems,
-      botGaveItems,
-      userItemChanges,
-      botItemChanges,
+      userLostExpectedItems,
+      botReceivedExpectedUserItems,
+      botLostExpectedItems,
+      userReceivedExpectedBotItems,
+      userToBotSettled,
+      botToUserSettled,
+      userLossChanges,
+      botReceiptChanges,
+      botLossChanges,
+      userReceiptChanges,
     },
   };
 }

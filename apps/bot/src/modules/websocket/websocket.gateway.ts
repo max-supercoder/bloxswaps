@@ -3,10 +3,7 @@ import { HttpAdapterHost } from "@nestjs/core";
 import { WebSocket, WebSocketServer } from "ws";
 import type { BotWebSocket } from "../../common/types/connection.types";
 import type { WebSocketMessage } from "./schemas";
-import {
-  formatValidationError,
-  validateMessageUnion,
-} from "./utils/websocket-validation";
+import { formatValidationError, validateMessageUnion } from "./utils/websocket-validation";
 import { WebSocketManagerService } from "./websocket-manager.service";
 import { EventManagerService } from "./event-manager.service";
 import { BotCommunicationManagerService } from "./bot-communication-manager.service";
@@ -15,6 +12,7 @@ import { BotService } from "../bot/bot.service";
 import type { EventType } from "./schemas";
 import { sendDiscordNotification } from "../../common/utils/discord-notification";
 import { TRADE_INTEGRITY_WEBHOOK } from "../../constants/webhook.constants";
+import { buildTradeHistoryMeta } from "./utils/trade-logging";
 
 /**
  * WebSocket Gateway for bot communication
@@ -99,7 +97,9 @@ export class WebSocketGateway implements OnModuleInit, OnModuleDestroy {
     rawMessage: Record<string, unknown>,
     validationDetails?: string,
   ): void {
-    this.logger.error(`Critical trade validation failure for bot ${botId}: ${messageType} - ${error}`);
+    this.logger.error(
+      `Critical trade validation failure for bot ${botId}: ${messageType} - ${error}`,
+    );
 
     const tradeState = this.gameSessionManager.getBotState(botId)?.currentTrade;
     const truncatedValidationDetails =
@@ -107,9 +107,11 @@ export class WebSocketGateway implements OnModuleInit, OnModuleDestroy {
         ? `${validationDetails.slice(0, 697)}...`
         : validationDetails;
 
-    this.gameSessionManager.declineTrade(botId).catch((err) =>
-      this.logger.error(`Failed to decline trade for bot ${botId} after validation failure`, err),
-    );
+    this.gameSessionManager
+      .declineTrade(botId)
+      .catch((err) =>
+        this.logger.error(`Failed to decline trade for bot ${botId} after validation failure`, err),
+      );
     this.gameSessionManager.clearBotTrade(botId);
 
     const lines = [
@@ -151,13 +153,15 @@ export class WebSocketGateway implements OnModuleInit, OnModuleDestroy {
               : undefined;
             this.logger.error(
               `VALIDATION_ERROR [${messageType}] bot=${botId}\n` +
-              `  Error: ${validationResult.error}\n` +
-              (formattedDetails ? `  Details: ${formattedDetails}\n` : "") +
-              `  Message: ${JSON.stringify(parsedMessage, null, 2)}`,
+                `  Error: ${validationResult.error}\n` +
+                (formattedDetails ? `  Details: ${formattedDetails}\n` : "") +
+                `  Message: ${JSON.stringify(parsedMessage, null, 2)}`,
             );
 
             if (botId && messageType?.startsWith("trade_")) {
-              this.gameSessionManager.recordTradeEvent(botId, `validation_fail:${messageType}`, { error: validationResult.error });
+              this.gameSessionManager.recordTradeEvent(botId, `validation_fail:${messageType}`, {
+                error: validationResult.error,
+              });
             }
 
             const criticalTradeEvents = ["trade_started", "trade_accept_requested"];
@@ -181,11 +185,12 @@ export class WebSocketGateway implements OnModuleInit, OnModuleDestroy {
 
         // Record trade events for per-bot history
         if (message.type.startsWith("trade_")) {
-          const meta: Record<string, unknown> = {};
-          if ("botTradeId" in message && message.botTradeId != null) meta.botTradeId = message.botTradeId;
-          if ("username" in message && message.username) meta.username = message.username;
-          if ("userId" in message && message.userId) meta.userId = message.userId;
-          this.gameSessionManager.recordTradeEvent(message.botId, `recv:${message.type}`, Object.keys(meta).length > 0 ? meta : undefined);
+          const meta = buildTradeHistoryMeta(message);
+          this.gameSessionManager.recordTradeEvent(
+            message.botId,
+            `recv:${message.type}`,
+            Object.keys(meta).length > 0 ? meta : undefined,
+          );
         }
 
         // Handle bot action responses with messageId FIRST (highest priority)

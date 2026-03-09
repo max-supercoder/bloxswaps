@@ -14,6 +14,7 @@ import { TradeCompletedHandler } from "./handlers/trade/trade-completed.handler"
 import { TradeStartedHandler } from "./handlers/trade/trade-started.handler";
 import { TradeIdTimeoutHandler } from "./handlers/trade/trade-id-timeout.handler";
 import { TradeUpdatedHandler } from "./handlers/trade/trade-updated.handler";
+import { buildMessageLogContext } from "./utils/trade-logging";
 
 /**
  * Modern Event Manager
@@ -97,19 +98,23 @@ export class EventManagerService implements OnModuleInit {
     }
 
     try {
+      const messageContext = buildMessageLogContext(message);
       const isValid = await handler.validate(message);
       if (!isValid) {
-        this.logger.warn(`Validation failed for ${eventType}`);
+        this.logger.warn(`Validation failed for ${eventType}`, messageContext);
         return false;
       }
 
       // Handle the event
       await handler.handle(message, ws);
 
-      this.logger.log(`Successfully handled ${eventType} event`);
+      this.logger.log(`Successfully handled ${eventType} event`, messageContext);
       return true;
     } catch (error) {
-      this.logger.error(`Error handling ${eventType} event:`, error);
+      this.logger.error(`Error handling ${eventType} event`, {
+        ...buildMessageLogContext(message),
+        error: error instanceof Error ? error.message : String(error),
+      });
       return false;
     }
   }

@@ -20,25 +20,32 @@ export class PlayerLeftHandler extends BaseEventHandler<PlayerLeftMessage> {
 
   async handle(message: PlayerLeftMessage): Promise<void> {
     const { botId, playerId } = message;
+    const currentTradeState = this.ctx.gameSessionManager.getBotState(botId)?.currentTrade;
 
-    this.log("info", "Player left", { botId, playerId: String(playerId) });
+    this.log(
+      "info",
+      "Player left",
+      this.buildLogContext({
+        message,
+        tradeState: currentTradeState,
+      }),
+    );
 
     this.robloxBlockQueueService.clearDelayedBlock(playerId, botId);
 
-    const botState = this.ctx.gameSessionManager.getBotState(botId);
-    if (!botState?.currentTrade) {
+    if (!currentTradeState) {
       this.log("info", "No active trade for bot", { botId });
       return;
     }
 
-    const tradeState = botState.currentTrade;
-
-    if (tradeState.robloxUserId === playerId.toString()) {
+    if (currentTradeState.robloxUserId === playerId.toString()) {
       this.log("info", "Player involved in trade left the game", {
         botId,
-        playerId: String(playerId),
-        tradeId: String(tradeState.tradeId),
-        username: tradeState.robloxUsername,
+        playerId,
+        botTradeId: currentTradeState.tradeId,
+        databaseUserId: currentTradeState.userId,
+        robloxUserId: currentTradeState.robloxUserId,
+        robloxUsername: currentTradeState.robloxUsername,
       });
 
       this.ctx.gameSessionManager
@@ -47,8 +54,10 @@ export class PlayerLeftHandler extends BaseEventHandler<PlayerLeftMessage> {
     } else {
       this.log("info", "Player left but not involved in current trade", {
         botId,
-        playerId: String(playerId),
-        tradeUserId: tradeState.robloxUserId,
+        playerId,
+        currentBotTradeId: currentTradeState.tradeId,
+        tradeRobloxUserId: currentTradeState.robloxUserId,
+        tradeUsername: currentTradeState.robloxUsername,
       });
     }
   }

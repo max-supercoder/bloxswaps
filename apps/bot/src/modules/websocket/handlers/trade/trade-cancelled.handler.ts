@@ -2,20 +2,44 @@ import { Injectable } from "@nestjs/common";
 import { BotTradeStatus } from "@bloxswaps/database";
 import { MESSAGE_TYPES } from "../../../../constants/messaging.constants";
 import { TRADE_INTEGRITY_WEBHOOK } from "../../../../constants/webhook.constants";
+import type { BotTradeWithAllRelations } from "../../../trade/trade.types";
 import type { TradeCancelledMessage } from "../../schemas";
 import type { TradeState } from "../../websocket.types";
-import { verifyItemsMovement } from "../../utils/inventory-verification";
+import { verifyTradeSettlement } from "../../utils/inventory-verification";
 import { BaseEventHandler } from "../base.handler";
 import { HandlerContext } from "../handler-context.service";
 import { RobloxBlockQueueService } from "../../../roblox/roblox-block-queue.service";
 import { TradeTimeoutService } from "../../../trade/trade-timeout.service";
 
+type TradeSettlementVerification = ReturnType<typeof verifyTradeSettlement>;
+
+type TradeSettlementAssessment = {
+  outcome:
+    | "trade_settled"
+    | "partial_settlement"
+    | "clean_cancel"
+    | "skipped_no_user_snapshot"
+    | "skipped_no_bot_snapshot"
+    | "verification_failed";
+  verification?: TradeSettlementVerification;
+  initialUserInventoryEntries?: number;
+  currentUserInventoryEntries?: number;
+  initialBotInventoryEntries?: number;
+  currentBotInventoryEntries?: number;
+  error?: string;
+};
+
+const MAX_TRADE_HISTORY_ALERT_ENTRIES = 8;
+const MAX_TRADE_HISTORY_META_LENGTH = 220;
+const MAX_ITEM_CHANGE_ALERT_ENTRIES = 6;
+
 /**
  * Handles trade cancellation events
  * Gets emitted when a trade is cancelled/declined
  *
- * Before cancelling, verifies whether items actually moved
- * by comparing inventory snapshots. If items moved, routes to completion instead.
+ * Before cancelling, verifies whether the expected trade settlement happened
+ * by comparing game inventory snapshots for both the user and the bot.
+ * If it did, routes to completion instead.
  */
 @Injectable()
 export class TradeCancelledHandler extends BaseEventHandler<TradeCancelledMessage> {
@@ -31,30 +55,50 @@ export class TradeCancelledHandler extends BaseEventHandler<TradeCancelledMessag
 
   async handle(message: TradeCancelledMessage): Promise<void> {
     const { botId } = message;
+    const currentTradeState = this.ctx.gameSessionManager.getBotState(botId)?.currentTrade;
 
     try {
-      this.log("info", "Trade cancelled", { botId });
+      this.log(
+        "info",
+        "Trade cancelled",
+        this.buildLogContext({
+          message,
+          tradeState: currentTradeState,
+          extra: {
+            resolvedBotTradeId: message.botTradeId ?? currentTradeState?.tradeId,
+          },
+        }),
+      );
 
-      const botState = this.ctx.gameSessionManager.getBotState(botId);
-      const tradeState = botState?.currentTrade;
+      const tradeState = currentTradeState;
       const botTradeId = message.botTradeId ?? tradeState?.tradeId;
 
-      if (botTradeId) {
-        this.tradeTimeoutService.cancelTradeTimeout(botTradeId);
-      }
+      if (botTradeId) this.tradeTimeoutService.cancelTradeTimeout(botTradeId);
 
       if (tradeState && botTradeId && tradeState.tradeId === botTradeId) {
-        const itemsMoved = await this.checkIfItemsMoved(botId, tradeState);
+        const botTrade = await this.ctx.tradeService.getBotTradeById(botTradeId);
+        if (!botTrade) {
+          throw new Error(`No bot trade found in the database for BOT TRADE ID: ${botTradeId}`);
+        }
 
-        if (itemsMoved) {
-          this.log("info", "Trade integrity: items moved despite cancellation, completing trade", {
-            botId,
-            tradeId: String(botTradeId),
-            userId: tradeState.userId,
-          });
-          await this.handleAsCompletion(botId, tradeState, botTradeId);
+        const settlementAssessment = await this.assessTradeSettlement(botId, tradeState);
+
+        if (settlementAssessment.outcome === "trade_settled") {
+          this.log(
+            "info",
+            "Trade integrity: expected trade settlement detected after cancellation, completing trade",
+            {
+              botId,
+              parentTradeId: botTrade.trade.id,
+              botTradeId,
+              databaseUserId: tradeState.userId,
+              robloxUserId: tradeState.robloxUserId,
+              robloxUsername: tradeState.robloxUsername,
+            },
+          );
+          await this.handleAsCompletion(botId, tradeState, botTrade, settlementAssessment);
         } else {
-          await this.handleAsCancellation(botId, tradeState, botTradeId);
+          await this.handleAsCancellation(botId, tradeState, botTrade, settlementAssessment);
         }
 
         this.robloxBlockQueueService.addDelayedBlock(Number(tradeState.robloxUserId), botId);
@@ -65,13 +109,16 @@ export class TradeCancelledHandler extends BaseEventHandler<TradeCancelledMessag
         if (tradeState && tradeState.tradeId !== botTradeId) {
           this.log("info", "Trade state mismatch on cancellation, using message botTradeId", {
             botId,
-            stateTradeId: String(tradeState.tradeId),
-            messageBotTradeId: String(botTradeId),
+            currentBotTradeId: tradeState.tradeId,
+            messageBotTradeId: botTradeId,
+            databaseUserId: tradeState.userId,
+            robloxUserId: tradeState.robloxUserId,
+            robloxUsername: tradeState.robloxUsername,
           });
         } else {
           this.log("info", "No active trade state, handling cancellation via message botTradeId", {
             botId,
-            botTradeId: String(botTradeId),
+            messageBotTradeId: botTradeId,
           });
         }
 
@@ -81,90 +128,191 @@ export class TradeCancelledHandler extends BaseEventHandler<TradeCancelledMessag
 
       this.log("info", "No active trade state or botTradeId for cancellation", { botId });
     } finally {
-      // 1s cooldown before re-enabling trade acceptance to prevent stale state bleed
       await new Promise((r) => setTimeout(r, 1000));
       this.ctx.gameSessionManager.clearBotTrade(botId);
-      this.log("info", "Trade state cleared after handling cancelled event", { botId });
+      this.log("info", "Trade state cleared after handling cancelled event", {
+        botId,
+        clearedBotTradeId: currentTradeState?.tradeId,
+        clearedTradeUsername: currentTradeState?.robloxUsername,
+      });
     }
   }
 
   /**
-   * Fetches current user inventory and compares with snapshot from trade start.
-   * Returns true if items appear to have moved, false otherwise.
-   * Returns false on any error (safe fallback to cancellation).
+   * Fetches current user + bot inventories from the game and compares them
+   * against the trade start snapshots.
    */
-  private async checkIfItemsMoved(botId: string, tradeState: TradeState): Promise<boolean> {
-    try {
-      const initialInventory = tradeState.gameData?.userInventory;
-      if (!initialInventory || initialInventory.length === 0) {
-        this.log("info", "Trade integrity: no initial inventory snapshot, skipping verification", {
+  private async assessTradeSettlement(
+    botId: string,
+    tradeState: TradeState,
+  ): Promise<TradeSettlementAssessment> {
+    const initialUserInventory = tradeState.gameData?.userInventory;
+    if (!initialUserInventory?.length) {
+      this.log(
+        "info",
+        "Trade integrity: no initial user inventory snapshot, skipping verification",
+        {
           botId,
-          tradeId: String(tradeState.tradeId),
-        });
-        return false;
-      }
+          botTradeId: tradeState.tradeId,
+          databaseUserId: tradeState.userId,
+          robloxUserId: tradeState.robloxUserId,
+          robloxUsername: tradeState.robloxUsername,
+        },
+      );
+      return { outcome: "skipped_no_user_snapshot" };
+    }
 
-      const inventoryResponse = await this.ctx.gameSessionManager.getUserInventory(
+    const initialBotInventory = tradeState.gameData?.botInventory;
+    if (!initialBotInventory?.length) {
+      this.log(
+        "info",
+        "Trade integrity: no initial bot inventory snapshot, skipping verification",
+        {
+          botId,
+          botTradeId: tradeState.tradeId,
+          databaseUserId: tradeState.userId,
+          robloxUserId: tradeState.robloxUserId,
+          robloxUsername: tradeState.robloxUsername,
+        },
+      );
+      return { outcome: "skipped_no_bot_snapshot" };
+    }
+
+    try {
+      const { currentUserInventory, currentBotInventory } = await this.loadCurrentTradeInventories(
         botId,
-        tradeState.robloxUsername,
+        tradeState,
       );
 
-      if (!inventoryResponse.success || !inventoryResponse.data?.items) {
-        this.log(
-          "info",
-          "Trade integrity: failed to fetch current inventory, assuming no movement",
-          {
-            botId,
-            tradeId: String(tradeState.tradeId),
-            success: String(inventoryResponse.success),
-          },
-        );
-        return false;
-      }
+      const verification = verifyTradeSettlement({
+        initialUserInventory,
+        currentUserInventory,
+        initialBotInventory,
+        currentBotInventory,
+        expectedUserItems: tradeState.expectedItems,
+        expectedBotItems: tradeState.expectedBotItems ?? [],
+      });
 
-      const currentInventory = inventoryResponse.data.items;
-
-      const result = verifyItemsMovement(
-        initialInventory,
-        currentInventory,
-        tradeState.expectedItems,
-        tradeState.expectedBotItems ?? [],
-      );
+      const assessment: TradeSettlementAssessment = {
+        outcome: verification.tradeSettled
+          ? "trade_settled"
+          : this.hasPartialSettlementSignals(verification)
+            ? "partial_settlement"
+            : "clean_cancel",
+        verification,
+        initialUserInventoryEntries: initialUserInventory.length,
+        currentUserInventoryEntries: currentUserInventory.length,
+        initialBotInventoryEntries: initialBotInventory.length,
+        currentBotInventoryEntries: currentBotInventory.length,
+      };
 
       this.log("info", "Trade integrity verification result", {
         botId,
-        tradeId: String(tradeState.tradeId),
-        itemsMoved: String(result.itemsMoved),
+        botTradeId: tradeState.tradeId,
+        databaseUserId: tradeState.userId,
+        robloxUserId: tradeState.robloxUserId,
+        robloxUsername: tradeState.robloxUsername,
+        integrityOutcome: assessment.outcome,
+        tradeSettled: verification.tradeSettled,
+        userLostExpectedItems: verification.details.userLostExpectedItems,
+        botReceivedExpectedUserItems: verification.details.botReceivedExpectedUserItems,
+        botLostExpectedItems: verification.details.botLostExpectedItems,
+        userReceivedExpectedBotItems: verification.details.userReceivedExpectedBotItems,
+        userToBotSettled: verification.details.userToBotSettled,
+        botToUserSettled: verification.details.botToUserSettled,
+        expectedUserItems: this.formatTradeItems(tradeState.expectedItems),
+        expectedBotItems: this.formatTradeItems(tradeState.expectedBotItems),
+        lastSeenUserOffer: this.formatTradeItems(tradeState.userItems),
+        lastSeenBotOffer: this.formatTradeItems(tradeState.botItems),
+        userLossChanges: this.formatItemChanges(verification.details.userLossChanges),
+        botReceiptChanges: this.formatItemChanges(verification.details.botReceiptChanges),
+        botLossChanges: this.formatItemChanges(verification.details.botLossChanges),
+        userReceiptChanges: this.formatItemChanges(verification.details.userReceiptChanges),
+        initialUserInventoryEntries: assessment.initialUserInventoryEntries,
+        currentUserInventoryEntries: assessment.currentUserInventoryEntries,
+        initialBotInventoryEntries: assessment.initialBotInventoryEntries,
+        currentBotInventoryEntries: assessment.currentBotInventoryEntries,
       });
 
-      return result.itemsMoved;
+      return assessment;
     } catch (error) {
+      const errorMessage = error instanceof Error ? error.message : String(error);
       this.log(
         "error",
         "Trade integrity: inventory verification failed, defaulting to cancellation",
         {
           botId,
-          tradeId: String(tradeState.tradeId),
-          error: error instanceof Error ? error.message : String(error),
+          botTradeId: tradeState.tradeId,
+          databaseUserId: tradeState.userId,
+          robloxUserId: tradeState.robloxUserId,
+          robloxUsername: tradeState.robloxUsername,
+          error: errorMessage,
         },
       );
-      return false;
+      return {
+        outcome: "verification_failed",
+        error: errorMessage,
+        initialUserInventoryEntries: initialUserInventory.length,
+        initialBotInventoryEntries: initialBotInventory.length,
+      };
     }
   }
 
+  private hasPartialSettlementSignals(verification: TradeSettlementVerification): boolean {
+    return (
+      verification.details.userLostExpectedItems ||
+      verification.details.botReceivedExpectedUserItems ||
+      verification.details.botLostExpectedItems ||
+      verification.details.userReceivedExpectedBotItems
+    );
+  }
+
+  private async loadCurrentTradeInventories(
+    botId: string,
+    tradeState: TradeState,
+  ): Promise<{
+    currentUserInventory: Array<{ quantity: number; type: string; inGameName: string }>;
+    currentBotInventory: Array<{ quantity: number; type: string; inGameName: string }>;
+  }> {
+    const bot = await this.ctx.botService.database.getBotById(botId);
+    if (!bot) throw new Error(`Bot ${botId} not found in database`);
+
+    const [userInventoryResponse, botInventoryResponse] = await Promise.all([
+      this.ctx.gameSessionManager.getUserInventory(botId, tradeState.robloxUsername),
+      this.ctx.gameSessionManager.getUserInventory(botId, bot.name),
+    ]);
+
+    if (!userInventoryResponse.success || !userInventoryResponse.data?.items) {
+      throw new Error(
+        `Failed to fetch live user inventory for ${tradeState.robloxUsername}: ${
+          userInventoryResponse.error ?? "missing inventory data"
+        }`,
+      );
+    }
+
+    if (!botInventoryResponse.success || !botInventoryResponse.data?.items) {
+      throw new Error(
+        `Failed to fetch live bot inventory for ${bot.name}: ${
+          botInventoryResponse.error ?? "missing inventory data"
+        }`,
+      );
+    }
+
+    return {
+      currentUserInventory: userInventoryResponse.data.items,
+      currentBotInventory: botInventoryResponse.data.items,
+    };
+  }
+
   /**
-   * Normal cancellation flow (items did NOT move).
+   * Normal cancellation flow.
    */
   private async handleAsCancellation(
     botId: string,
     tradeState: TradeState,
-    botTradeId: number,
+    botTrade: BotTradeWithAllRelations,
+    settlementAssessment: TradeSettlementAssessment,
   ): Promise<void> {
-    const botTrade = await this.ctx.tradeService.getBotTradeById(botTradeId);
-    if (!botTrade) {
-      throw Error(`No bot trade found in the database for trade BOT TRADE ID: ${botTradeId}`);
-    }
-
     await Promise.all([
       this.ctx.tradeService.cancelEntireTrade(botTrade.trade.id, "Trade cancelled/declined"),
       this.ctx.gameSessionManager.sendUserMessage(
@@ -175,50 +323,55 @@ export class TradeCancelledHandler extends BaseEventHandler<TradeCancelledMessag
     ]);
 
     this.log("info", "Trade declined and cancelled", {
-      tradeId: String(botTrade.trade.id),
-      botTradeId: String(botTradeId),
       botId,
-      userId: tradeState.userId,
+      parentTradeId: botTrade.trade.id,
+      botTradeId: botTrade.id,
+      databaseUserId: tradeState.userId,
+      robloxUserId: tradeState.robloxUserId,
+      robloxUsername: tradeState.robloxUsername,
+      integrityOutcome: settlementAssessment.outcome,
     });
+
+    if (settlementAssessment.outcome === "clean_cancel") return;
+    await this.notifyTradeIntegrityAssessment(botId, tradeState, botTrade, settlementAssessment);
   }
 
   /**
-   * Completion flow (items DID move despite cancellation signal).
+   * Completion flow (full expected trade settlement detected despite cancellation signal).
    */
   private async handleAsCompletion(
     botId: string,
     tradeState: TradeState,
-    botTradeId: number,
+    botTrade: BotTradeWithAllRelations,
+    settlementAssessment: TradeSettlementAssessment,
   ): Promise<void> {
     await Promise.all([
       this.ctx.tradeService
-        .completeBotTrade(botTradeId, botId)
+        .completeBotTrade(botTrade.id, botId)
         .then(() => {
-          this.log("info", "Trade integrity: bot trade completed (was cancelled)", {
+          this.log("info", "Trade integrity: bot trade completed after cancelled signal", {
             botId,
-            tradeId: String(botTradeId),
-            userId: tradeState.userId,
+            parentTradeId: botTrade.trade.id,
+            botTradeId: botTrade.id,
+            databaseUserId: tradeState.userId,
+            robloxUserId: tradeState.robloxUserId,
+            robloxUsername: tradeState.robloxUsername,
           });
         })
         .catch((error: unknown) => {
           this.log("error", "Trade integrity: failed to complete bot trade", {
             botId,
-            tradeId: String(botTradeId),
-            userId: tradeState.userId,
+            parentTradeId: botTrade.trade.id,
+            botTradeId: botTrade.id,
+            databaseUserId: tradeState.userId,
+            robloxUserId: tradeState.robloxUserId,
+            robloxUsername: tradeState.robloxUsername,
             error: error instanceof Error ? error.message : String(error),
           });
         }),
       this.fetchAndUpdateUserInventory(botId, tradeState.robloxUsername),
       this.informIfMoreTrades(tradeState, botId),
-      this.ctx.notificationService.sendDiscordNotification(
-        `**Trade Integrity Recovery**\n` +
-          `Trade was cancelled but items moved - completed instead.\n` +
-          `- **Bot Trade ID:** ${botTradeId}\n` +
-          `- **Bot ID:** ${botId}\n` +
-          `- **User:** ${tradeState.robloxUsername} (${tradeState.robloxUserId})\n` +
-          `- **User ID:** ${tradeState.userId}`,
-        TRADE_INTEGRITY_WEBHOOK,
-      ),
+      this.notifyTradeIntegrityAssessment(botId, tradeState, botTrade, settlementAssessment),
     ]);
   }
 
@@ -230,7 +383,7 @@ export class TradeCancelledHandler extends BaseEventHandler<TradeCancelledMessag
     if (!botTrade) {
       this.log("error", "No bot trade found for cancellation without state", {
         botId,
-        botTradeId: String(botTradeId),
+        botTradeId,
       });
       return;
     }
@@ -240,7 +393,11 @@ export class TradeCancelledHandler extends BaseEventHandler<TradeCancelledMessag
     if (botTrade.status === BotTradeStatus.COMPLETED) {
       this.log("info", "Ignoring cancelled event for already completed bot trade", {
         botId,
-        botTradeId: String(botTradeId),
+        parentTradeId: botTrade.trade.id,
+        botTradeId,
+        databaseUserId: user.id,
+        robloxUserId: user.robloxUserId,
+        robloxUsername: user.robloxUsername,
       });
       this.robloxBlockQueueService.addDelayedBlock(Number(user.robloxUserId), botId);
       return;
@@ -258,11 +415,317 @@ export class TradeCancelledHandler extends BaseEventHandler<TradeCancelledMessag
     this.robloxBlockQueueService.addDelayedBlock(Number(user.robloxUserId), botId);
 
     this.log("info", "Trade declined and cancelled without in-memory state", {
-      tradeId: String(botTrade.trade.id),
-      botTradeId: String(botTradeId),
       botId,
-      userId: user.id,
+      parentTradeId: botTrade.trade.id,
+      botTradeId,
+      databaseUserId: user.id,
+      robloxUserId: user.robloxUserId,
+      robloxUsername: user.robloxUsername,
     });
+  }
+
+  private async notifyTradeIntegrityAssessment(
+    botId: string,
+    tradeState: TradeState,
+    botTrade: BotTradeWithAllRelations,
+    settlementAssessment: TradeSettlementAssessment,
+  ): Promise<void> {
+    const lines = [
+      `**${this.getTradeIntegrityAlertTitle(settlementAssessment)}**`,
+      this.getTradeIntegrityAlertDescription(settlementAssessment),
+      "",
+      "**Summary**",
+      `- **Assessment:** ${this.getTradeIntegritySummary(settlementAssessment)}`,
+      `- **Route:** ${this.getTradeIntegrityRouteLabel(settlementAssessment.outcome)}`,
+      "",
+      "**Context**",
+      `- **Bot ID:** ${botId}`,
+      `- **Parent Trade ID:** ${botTrade.trade.id}`,
+      `- **Bot Trade ID:** ${botTrade.id}`,
+      `- **User:** ${tradeState.robloxUsername} (${tradeState.robloxUserId})`,
+      `- **User ID:** ${tradeState.userId}`,
+      `- **Outcome:** ${settlementAssessment.outcome}`,
+      "",
+      "**Trade Items**",
+      `- **Expected User Items:** ${this.formatTradeItems(tradeState.expectedItems)}`,
+      `- **Expected Bot Items:** ${this.formatTradeItems(tradeState.expectedBotItems)}`,
+      `- **Last Seen User Offer:** ${this.formatTradeItems(tradeState.userItems)}`,
+      `- **Last Seen Bot Offer:** ${this.formatTradeItems(tradeState.botItems)}`,
+    ];
+
+    if (settlementAssessment.verification) {
+      const { details } = settlementAssessment.verification;
+      lines.push("");
+      lines.push("**Settlement Check**");
+      lines.push(`- **tradeSettled:** ${settlementAssessment.verification.tradeSettled}`);
+      lines.push(
+        `- **User -> Bot:** ${this.formatSettlementLegStatus(
+          "userLost",
+          details.userLostExpectedItems,
+          "botReceived",
+          details.botReceivedExpectedUserItems,
+          details.userToBotSettled,
+        )}`,
+      );
+      lines.push(
+        `- **Bot -> User:** ${this.formatSettlementLegStatus(
+          "botLost",
+          details.botLostExpectedItems,
+          "userReceived",
+          details.userReceivedExpectedBotItems,
+          details.botToUserSettled,
+        )}`,
+      );
+
+      lines.push(
+        `- **User Inventory Loss Deltas:** ${this.formatItemChanges(
+          details.userLossChanges,
+          MAX_ITEM_CHANGE_ALERT_ENTRIES,
+        )}`,
+      );
+      lines.push(
+        `- **Bot Inventory Receipt Deltas:** ${this.formatItemChanges(
+          details.botReceiptChanges,
+          MAX_ITEM_CHANGE_ALERT_ENTRIES,
+        )}`,
+      );
+      lines.push(
+        `- **Bot Inventory Loss Deltas:** ${this.formatItemChanges(
+          details.botLossChanges,
+          MAX_ITEM_CHANGE_ALERT_ENTRIES,
+        )}`,
+      );
+      lines.push(
+        `- **User Inventory Receipt Deltas:** ${this.formatItemChanges(
+          details.userReceiptChanges,
+          MAX_ITEM_CHANGE_ALERT_ENTRIES,
+        )}`,
+      );
+
+      const observations = this.buildTradeIntegrityObservations(details);
+      if (observations.length > 0) {
+        lines.push(`- **Observations:** ${observations.join(" | ")}`);
+      }
+    }
+
+    if (settlementAssessment.error) {
+      lines.push("");
+      lines.push("**Failure**");
+      lines.push(`- **Error:** ${settlementAssessment.error}`);
+    }
+
+    if (settlementAssessment.initialUserInventoryEntries !== undefined) {
+      if (!lines.includes("**Inventory Footprint**")) {
+        lines.push("");
+        lines.push("**Inventory Footprint**");
+      }
+      lines.push(
+        `- **User Inventory Entries:** ${settlementAssessment.initialUserInventoryEntries} -> ${
+          settlementAssessment.currentUserInventoryEntries ?? "n/a"
+        }`,
+      );
+    }
+
+    if (settlementAssessment.initialBotInventoryEntries !== undefined) {
+      if (!lines.includes("**Inventory Footprint**")) {
+        lines.push("");
+        lines.push("**Inventory Footprint**");
+      }
+      lines.push(
+        `- **Bot Inventory Entries:** ${settlementAssessment.initialBotInventoryEntries} -> ${
+          settlementAssessment.currentBotInventoryEntries ?? "n/a"
+        }`,
+      );
+    }
+
+    lines.push("");
+    lines.push("**Recent Bot Timeline**");
+    lines.push(`\`\`\`\n${this.formatTradeHistoryForDiscord(botId)}\n\`\`\``);
+
+    await this.ctx.notificationService.sendDiscordNotification(
+      lines.join("\n"),
+      TRADE_INTEGRITY_WEBHOOK,
+    );
+  }
+
+  private getTradeIntegrityAlertTitle(settlementAssessment: TradeSettlementAssessment): string {
+    if (
+      settlementAssessment.outcome === "partial_settlement" &&
+      settlementAssessment.verification
+    ) {
+      const { details } = settlementAssessment.verification;
+      if (details.userLostExpectedItems && !details.botReceivedExpectedUserItems) {
+        return "Trade Integrity Warning: User Loss Signal";
+      }
+      if (details.botLostExpectedItems && !details.userReceivedExpectedBotItems) {
+        return "Trade Integrity Warning: Bot Loss Signal";
+      }
+    }
+
+    switch (settlementAssessment.outcome) {
+      case "trade_settled":
+        return "Trade Integrity Recovery";
+      case "partial_settlement":
+        return "Trade Integrity Warning";
+      case "skipped_no_user_snapshot":
+      case "skipped_no_bot_snapshot":
+        return "Trade Integrity Blind Spot";
+      case "verification_failed":
+        return "Trade Integrity Verification Failed";
+      case "clean_cancel":
+        return "Trade Cancelled Cleanly";
+    }
+  }
+
+  private getTradeIntegrityAlertDescription(
+    settlementAssessment: TradeSettlementAssessment,
+  ): string {
+    switch (settlementAssessment.outcome) {
+      case "trade_settled":
+        return "trade_cancelled arrived, but live game inventories show the expected settlement. Completing trade instead.";
+      case "partial_settlement":
+        return "trade_cancelled resolved as cancellation, but partial settlement signals were detected in live game inventories.";
+      case "skipped_no_user_snapshot":
+        return "trade_cancelled could not be verified because the initial user inventory snapshot was missing.";
+      case "skipped_no_bot_snapshot":
+        return "trade_cancelled could not be verified because the initial bot inventory snapshot was missing.";
+      case "verification_failed":
+        return "trade_cancelled could not be verified because live inventory loading or comparison failed.";
+      case "clean_cancel":
+        return "trade_cancelled resolved as a clean cancellation with no settlement signals.";
+    }
+  }
+
+  private buildTradeIntegrityObservations(
+    details: TradeSettlementVerification["details"],
+  ): string[] {
+    const observations: string[] = [];
+
+    if (details.userLostExpectedItems && !details.botReceivedExpectedUserItems) {
+      observations.push(
+        "User appears to have lost expected user items, but bot inventory did not gain them",
+      );
+    }
+    if (!details.userLostExpectedItems && details.botReceivedExpectedUserItems) {
+      observations.push(
+        "Bot inventory gained expected user items, but user inventory did not show matching loss",
+      );
+    }
+    if (details.botLostExpectedItems && !details.userReceivedExpectedBotItems) {
+      observations.push(
+        "Bot appears to have lost expected bot items, but user inventory did not gain them",
+      );
+    }
+    if (!details.botLostExpectedItems && details.userReceivedExpectedBotItems) {
+      observations.push(
+        "User inventory gained expected bot items, but bot inventory did not show matching loss",
+      );
+    }
+    if (details.userToBotSettled && !details.botToUserSettled) {
+      observations.push("User-to-bot leg appears settled, but bot-to-user leg does not");
+    }
+    if (!details.userToBotSettled && details.botToUserSettled) {
+      observations.push("Bot-to-user leg appears settled, but user-to-bot leg does not");
+    }
+
+    return observations;
+  }
+
+  private getTradeIntegritySummary(settlementAssessment: TradeSettlementAssessment): string {
+    const verification = settlementAssessment.verification;
+    if (!verification) {
+      switch (settlementAssessment.outcome) {
+        case "skipped_no_user_snapshot":
+          return "Initial user inventory snapshot was missing, so this cancellation could not be verified.";
+        case "skipped_no_bot_snapshot":
+          return "Initial bot inventory snapshot was missing, so this cancellation could not be verified.";
+        case "verification_failed":
+          return "Live inventory verification failed, so the trade was kept on the cancellation path.";
+        case "clean_cancel":
+          return "No settlement verification signals were recorded for the expected trade items.";
+        case "partial_settlement":
+        case "trade_settled":
+          return "Verification details were not available.";
+      }
+    }
+
+    if (verification.tradeSettled) {
+      return "Live user and bot inventories both matched the expected settlement for this trade.";
+    }
+
+    const observations = this.buildTradeIntegrityObservations(verification.details);
+    if (observations.length > 0) return observations[0];
+
+    return "Live inventories showed some movement for the expected trade items, but not a fully matched settlement.";
+  }
+
+  private getTradeIntegrityRouteLabel(outcome: TradeSettlementAssessment["outcome"]): string {
+    switch (outcome) {
+      case "trade_settled":
+        return "trade_cancelled signal recovered as completion";
+      case "clean_cancel":
+      case "partial_settlement":
+      case "skipped_no_user_snapshot":
+      case "skipped_no_bot_snapshot":
+      case "verification_failed":
+        return "trade_cancelled kept on cancellation path";
+    }
+  }
+
+  private formatSettlementLegStatus(
+    leftLabel: string,
+    leftValue: boolean,
+    rightLabel: string,
+    rightValue: boolean,
+    settled: boolean,
+  ): string {
+    return `${leftLabel}=${leftValue ? "yes" : "no"} | ${rightLabel}=${rightValue ? "yes" : "no"} | settled=${settled ? "yes" : "no"}`;
+  }
+
+  private formatItemChanges(
+    changes: Array<{ name: string; category: string; expected: number; actual: number }>,
+    limit = changes.length,
+  ): string {
+    if (changes.length === 0) return "none";
+
+    const visibleChanges = changes
+      .slice(0, limit)
+      .map(
+        (change) =>
+          `${change.name} [${change.category}] expected ${change.expected}, actual ${change.actual}`,
+      );
+    const hiddenChangeCount = changes.length - visibleChanges.length;
+    if (hiddenChangeCount > 0) visibleChanges.push(`+${hiddenChangeCount} more`);
+
+    return visibleChanges.map((change) => change).join("; ");
+  }
+
+  private formatTradeHistoryForDiscord(botId: string): string {
+    const history = this.ctx.gameSessionManager.getTradeHistory(botId);
+    if (history.length === 0) return "No trade history";
+
+    const recentHistory = history.slice(-MAX_TRADE_HISTORY_ALERT_ENTRIES);
+    const lines =
+      history.length > recentHistory.length
+        ? [`... ${history.length - recentHistory.length} older events omitted`]
+        : [];
+
+    lines.push(
+      ...recentHistory.map((entry) => {
+        const at = new Date(entry.ts).toISOString();
+        const meta = entry.meta ? JSON.stringify(entry.meta) : "";
+        const metaSuffix =
+          meta.length > MAX_TRADE_HISTORY_META_LENGTH
+            ? ` ${meta.slice(0, MAX_TRADE_HISTORY_META_LENGTH - 3)}...`
+            : meta
+              ? ` ${meta}`
+              : "";
+
+        return `${at} ${entry.event}${metaSuffix}`;
+      }),
+    );
+
+    return lines.join("\n");
   }
 
   async validate(message: TradeCancelledMessage): Promise<boolean> {
