@@ -1,32 +1,32 @@
-import { SiteBalanceTransaction } from '@bloxswaps/database';
-import { Expose } from 'class-transformer';
-import { DecimalTransform } from '../../decorators/decimal-transform.decorator';
+import type { SiteBalanceTransaction } from "@bloxswaps/database";
+import { Expose } from "class-transformer";
+import { DecimalTransform } from "../../decorators/decimal-transform.decorator";
 
 export class TransactionResponseDto implements Partial<SiteBalanceTransaction> {
   @Expose()
-  id: SiteBalanceTransaction['id'];
+  id: SiteBalanceTransaction["id"];
 
   @Expose()
-  tradeId: SiteBalanceTransaction['tradeId'];
+  tradeId: SiteBalanceTransaction["tradeId"];
 
   @Expose()
-  botTradeId: SiteBalanceTransaction['botTradeId'];
+  botTradeId: SiteBalanceTransaction["botTradeId"];
 
   @Expose()
-  createdAt: SiteBalanceTransaction['createdAt'];
-
-  @Expose()
-  @DecimalTransform()
-  amount: SiteBalanceTransaction['amount'];
+  createdAt: SiteBalanceTransaction["createdAt"];
 
   @Expose()
   @DecimalTransform()
-  startingSiteBalance: SiteBalanceTransaction['startingSiteBalance'];
+  amount: SiteBalanceTransaction["amount"];
 
   @Expose()
   @DecimalTransform()
-  endingSiteBalance: SiteBalanceTransaction['endingSiteBalance'];
+  startingSiteBalance: SiteBalanceTransaction["startingSiteBalance"];
 
   @Expose()
-  reason: SiteBalanceTransaction['reason'];
+  @DecimalTransform()
+  endingSiteBalance: SiteBalanceTransaction["endingSiteBalance"];
+
+  @Expose()
+  reason: SiteBalanceTransaction["reason"];
 }

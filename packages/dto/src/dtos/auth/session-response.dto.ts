@@ -1,5 +1,5 @@
-import { Expose, Type } from 'class-transformer';
-import { UserResponseDto } from '../';
+import { Expose, Type } from "class-transformer";
+import { UserResponseDto } from "../";
 
 export class SessionResponseDto {
   @Expose()

@@ -1,4 +1,4 @@
-import { ItemRarity } from '@bloxswaps/database';
+import { ItemRarity } from "@bloxswaps/database";
 
 export interface ScrapedPrice {
   displayName?: string;

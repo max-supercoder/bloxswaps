@@ -1,9 +1,9 @@
-import { Injectable, Logger } from "@nestjs/common";
 import type { Bot } from "@bloxswaps/database";
+import { Injectable, Logger } from "@nestjs/common";
 import * as WebSocket from "ws";
 import type { BotWebSocket } from "../../common/types/connection.types";
-import { BotCommunicationManagerService } from "./bot-communication-manager.service";
 import { BotService } from "../bot/bot.service";
+import { BotCommunicationManagerService } from "./bot-communication-manager.service";
 import { Resolvable } from "./resolvable";
 
 // Send options interface
@@ -56,7 +56,10 @@ export class WebSocketManagerService {
   }
 
   // Get available bot - eliminates repetitive code pattern in handlers
-  async getAvailableBot(): Promise<{ botId: string; connection: WebSocket | BotWebSocket } | null> {
+  async getAvailableBot(): Promise<{
+    botId: string;
+    connection: WebSocket | BotWebSocket;
+  } | null> {
     try {
       // Get all MM2 bots from the database
       const bots = await this.botService.database.getAllBots();
@@ -116,7 +119,10 @@ export class WebSocketManagerService {
           const resolvable = new Resolvable(timeoutMs, messageId);
 
           // Add to pending operations
-          this.botCommunicationManager.addPendingOperation(messageId, resolvable);
+          this.botCommunicationManager.addPendingOperation(
+            messageId,
+            resolvable,
+          );
 
           try {
             // Send the message

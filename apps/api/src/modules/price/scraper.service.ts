@@ -1,17 +1,21 @@
-import { ITEM_ENDPOINT_DETAILS } from '@api/src/constants/endpoints.constants';
-import { MIN_BUY_PRICE, MIN_SELL_PRICE, PRICE_SPREAD } from '@api/src/constants/price.constants';
+import { ITEM_ENDPOINT_DETAILS } from "@api/src/constants/endpoints.constants";
+import {
+  MIN_BUY_PRICE,
+  MIN_SELL_PRICE,
+  PRICE_SPREAD,
+} from "@api/src/constants/price.constants";
 import {
   PAGE_SCRAPE_DELAY,
   PAGE_SCRAPE_RETRIES,
   USER_AGENTS,
-} from '@api/src/constants/scraper.constants';
-import { ItemRarity } from '@bloxswaps/database';
-import { Injectable, Logger } from '@nestjs/common';
-import { Cron, CronExpression } from '@nestjs/schedule';
-import * as cheerio from 'cheerio';
-import Decimal from 'decimal.js';
-import { PrismaService } from '../prisma/prisma.service';
-import { ScrapedPrice } from './price.interface';
+} from "@api/src/constants/scraper.constants";
+import { ItemRarity } from "@bloxswaps/database";
+import { Injectable, Logger } from "@nestjs/common";
+import { Cron, CronExpression } from "@nestjs/schedule";
+import * as cheerio from "cheerio";
+import Decimal from "decimal.js";
+import { PrismaService } from "../prisma/prisma.service";
+import { ScrapedPrice } from "./price.interface";
 
 @Injectable()
 export class ScraperService {
@@ -30,15 +34,16 @@ export class ScraperService {
   private getCheerioRequestOptions(): cheerio.CheerioRequestOptions {
     return {
       requestOptions: {
-        method: 'GET',
+        method: "GET",
         maxRedirections: 5,
         throwOnError: true,
         headers: {
-          accept: 'text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8',
-          'accept-language': 'en-US,en;q=0.9',
-          connection: 'close',
-          referer: 'https://www.google.com/',
-          'user-agent': this.getRandomUserAgent(),
+          accept:
+            "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
+          "accept-language": "en-US,en;q=0.9",
+          connection: "close",
+          referer: "https://www.google.com/",
+          "user-agent": this.getRandomUserAgent(),
         },
       },
     };
@@ -58,26 +63,29 @@ export class ScraperService {
   }): Promise<ScrapedPrice[]> {
     try {
       this.logger.log(`Fetching ${endpoint}`);
-      const $ = await cheerio.fromURL(endpoint, this.getCheerioRequestOptions());
+      const $ = await cheerio.fromURL(
+        endpoint,
+        this.getCheerioRequestOptions(),
+      );
       this.logger.log(`Fetched ${endpoint} successfully`);
 
       const { prices }: { prices: Partial<ScrapedPrice>[] } = $.extract({
         prices: [
           {
-            selector: '.itemcell',
+            selector: ".itemcell",
             value: {
               displayName: {
-                selector: '.itemhead',
+                selector: ".itemhead",
                 value: (el) =>
                   $(el)
                     .text()
-                    .replace(/\(.*\)/, '') // Remove type if in brackets
-                    .replace(/\d{4}/, '') // Remove year if given
-                    .replace(/Chroma\s|(C\.)/, '') // Remove chroma indicators to get just the display name
+                    .replace(/\(.*\)/, "") // Remove type if in brackets
+                    .replace(/\d{4}/, "") // Remove year if given
+                    .replace(/Chroma\s|(C\.)/, "") // Remove chroma indicators to get just the display name
                     .trim(), // Remove trailing whitespace
               },
               type: {
-                selector: '.itemhead',
+                selector: ".itemhead",
                 value: (el) => {
                   const match = $(el)
                     .text()
@@ -86,14 +94,14 @@ export class ScraperService {
                 },
               },
               marketPrice: {
-                selector: '.itemvalue',
+                selector: ".itemvalue",
                 value: (el) => {
-                  const price = Number($(el).text().replaceAll(',', '')); // Remove commas then parse to number, is sometimes NaN
-                  return isNaN(price) ? undefined : price;
+                  const price = Number($(el).text().replaceAll(",", "")); // Remove commas then parse to number, is sometimes NaN
+                  return Number.isNaN(price) ? undefined : price;
                 },
               },
               year: {
-                selector: '.itemorigin',
+                selector: ".itemorigin",
                 value: (el) => {
                   const match = $(el)
                     .text()
@@ -102,7 +110,7 @@ export class ScraperService {
                 },
               },
               demand: {
-                selector: '.itembody',
+                selector: ".itembody",
                 value: (el) => {
                   const match = $(el)
                     .text()
@@ -132,11 +140,11 @@ export class ScraperService {
     return {
       buyPrice: Decimal.max(
         midPrice.times(new Decimal(1).minus(spreadModifier)).toDP(2),
-        MIN_BUY_PRICE
+        MIN_BUY_PRICE,
       ),
       sellPrice: Decimal.max(
         midPrice.times(new Decimal(1).plus(spreadModifier)).toDP(2),
-        MIN_SELL_PRICE
+        MIN_SELL_PRICE,
       ),
       marketPrice: midPrice.toDP(2),
     };
@@ -159,20 +167,27 @@ export class ScraperService {
       },
       include: {
         prices: {
-          orderBy: { createdAt: 'desc' },
+          orderBy: { createdAt: "desc" },
           take: 1,
         },
       },
     });
 
     if (matchingItems.length === 0) {
-      throw new Error(`No matching item details found for: ${JSON.stringify(scrapedPrice)}`);
+      throw new Error(
+        `No matching item details found for: ${JSON.stringify(scrapedPrice)}`,
+      );
     }
     if (matchingItems.length > 1) {
-      throw new Error(`Multiple matching items found: ${JSON.stringify(matchingItems)}`);
+      throw new Error(
+        `Multiple matching items found: ${JSON.stringify(matchingItems)}`,
+      );
     }
 
-    return { matchingItemDetails: matchingItems[0], mostRecentPrices: matchingItems[0].prices[0] };
+    return {
+      matchingItemDetails: matchingItems[0],
+      mostRecentPrices: matchingItems[0].prices[0],
+    };
   }
 
   /**
@@ -180,12 +195,15 @@ export class ScraperService {
    */
   private async updateFromScrapedPrice(scrapedPrice: ScrapedPrice) {
     if (!scrapedPrice.marketPrice || !scrapedPrice.displayName) {
-      this.logger.log(`Could not scrape price for: ${scrapedPrice.displayName}`);
+      this.logger.log(
+        `Could not scrape price for: ${scrapedPrice.displayName}`,
+      );
       return;
     }
 
     try {
-      const { matchingItemDetails, mostRecentPrices } = await this.getMatchAndPrices(scrapedPrice);
+      const { matchingItemDetails, mostRecentPrices } =
+        await this.getMatchAndPrices(scrapedPrice);
       const newPrices = this.getPrices(scrapedPrice.marketPrice);
 
       // To update the price we must have new prices, and there must be either no existing prices
@@ -196,14 +214,14 @@ export class ScraperService {
           !mostRecentPrices.marketPrice.equals(newPrices.marketPrice) ||
           !mostRecentPrices.buyPrice.equals(newPrices.buyPrice) ||
           !mostRecentPrices.sellPrice.equals(newPrices.sellPrice) ||
-          mostRecentPrices.demand != scrapedPrice.demand)
+          mostRecentPrices.demand !== scrapedPrice.demand)
       ) {
         this.logger.log(
           `Updating price for: ${JSON.stringify(scrapedPrice)}
   Old Prices: ${JSON.stringify(mostRecentPrices)}
-  Old Demand: ${mostRecentPrices ? mostRecentPrices.demand : 'undefined'}
-  New Prices: ${newPrices ? JSON.stringify(newPrices) : 'undefined'}
-  New Demand: ${scrapedPrice ? scrapedPrice.demand : 'undefined'}`
+  Old Demand: ${mostRecentPrices ? mostRecentPrices.demand : "undefined"}
+  New Prices: ${newPrices ? JSON.stringify(newPrices) : "undefined"}
+  New Demand: ${scrapedPrice ? scrapedPrice.demand : "undefined"}`,
         );
         await this.prisma.price.create({
           data: {
@@ -231,7 +249,7 @@ export class ScraperService {
   private async randomSequentialStaggerWithRetries<T>(
     funcs: Array<() => Promise<T>>,
     delay: number,
-    retries: number = PAGE_SCRAPE_RETRIES
+    retries: number = PAGE_SCRAPE_RETRIES,
   ): Promise<T[]> {
     const results: Array<T> = [];
     for (const fn of funcs) {
@@ -257,14 +275,16 @@ export class ScraperService {
     const scrapedPrices = (
       await this.randomSequentialStaggerWithRetries(
         ITEM_ENDPOINT_DETAILS.map(
-          (endpointDetails) => () => this.getScrapedPrices(endpointDetails)
+          (endpointDetails) => () => this.getScrapedPrices(endpointDetails),
         ),
-        PAGE_SCRAPE_DELAY
+        PAGE_SCRAPE_DELAY,
       )
     ).flat();
 
     await Promise.all(
-      scrapedPrices.map((scrapedPrice) => this.updateFromScrapedPrice(scrapedPrice))
+      scrapedPrices.map((scrapedPrice) =>
+        this.updateFromScrapedPrice(scrapedPrice),
+      ),
     );
   }
 }

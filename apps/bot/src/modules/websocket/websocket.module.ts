@@ -1,29 +1,29 @@
-import { Module, forwardRef } from "@nestjs/common";
-import { WebSocketGateway } from "./websocket.gateway";
-import { WebSocketManagerService } from "./websocket-manager.service";
+import { forwardRef, Module } from "@nestjs/common";
+import { BotModule } from "../bot/bot.module";
+import { InventoryModule } from "../inventory/inventory.module";
+import { RobloxModule } from "../roblox/roblox.module";
+import { SocialModule } from "../social/social.module";
+import { TaskModule } from "../task/task.module";
+import { TradeModule } from "../trade/trade.module";
+import { UserModule } from "../user/user.module";
 import { BotCommunicationManagerService } from "./bot-communication-manager.service";
-import { GameSessionManagerService } from "./game-session-manager.service";
 import { EventManagerService } from "./event-manager.service";
+import { GameSessionManagerService } from "./game-session-manager.service";
 import { ConnectionHandler } from "./handlers/connection/connection.handler";
 import { DisconnectModalHandler } from "./handlers/connection/disconnect-modal.handler";
 import { DebugLogHandler } from "./handlers/debug/debug-log.handler";
+import { HandlerContext } from "./handlers/handler-context.service";
 import { UpdateItemDetailsHandler } from "./handlers/inventory/update-item-details.handler";
 import { PlayerJoinedHandler } from "./handlers/player/player-joined.handler";
 import { PlayerLeftHandler } from "./handlers/player/player-left.handler";
 import { TradeAcceptRequestedHandler } from "./handlers/trade/trade-accept-requested.handler";
 import { TradeCancelledHandler } from "./handlers/trade/trade-cancelled.handler";
 import { TradeCompletedHandler } from "./handlers/trade/trade-completed.handler";
-import { TradeStartedHandler } from "./handlers/trade/trade-started.handler";
 import { TradeIdTimeoutHandler } from "./handlers/trade/trade-id-timeout.handler";
+import { TradeStartedHandler } from "./handlers/trade/trade-started.handler";
 import { TradeUpdatedHandler } from "./handlers/trade/trade-updated.handler";
-import { HandlerContext } from "./handlers/handler-context.service";
-import { BotModule } from "../bot/bot.module";
-import { TradeModule } from "../trade/trade.module";
-import { InventoryModule } from "../inventory/inventory.module";
-import { UserModule } from "../user/user.module";
-import { SocialModule } from "../social/social.module";
-import { TaskModule } from "../task/task.module";
-import { RobloxModule } from "../roblox/roblox.module";
+import { WebSocketGateway } from "./websocket.gateway";
+import { WebSocketManagerService } from "./websocket-manager.service";
 
 @Module({
   imports: [
@@ -57,6 +57,10 @@ import { RobloxModule } from "../roblox/roblox.module";
     DisconnectModalHandler,
     DebugLogHandler,
   ],
-  exports: [WebSocketManagerService, GameSessionManagerService, BotCommunicationManagerService],
+  exports: [
+    WebSocketManagerService,
+    GameSessionManagerService,
+    BotCommunicationManagerService,
+  ],
 })
 export class WebSocketModule {}

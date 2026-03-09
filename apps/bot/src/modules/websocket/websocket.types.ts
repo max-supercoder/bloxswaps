@@ -3,7 +3,12 @@ import type { z } from "zod";
 import type { ItemsMapSchema } from "../../schemas/shared/common.schema";
 import type { GameData, TradeItem } from "./schemas";
 
-export type MessageData = Record<string, unknown> | string | number | boolean | null;
+export type MessageData =
+  | Record<string, unknown>
+  | string
+  | number
+  | boolean
+  | null;
 
 export type BotAction =
   | "accept_trade"
@@ -93,16 +98,21 @@ type PreciseBotActionPayloads = {
 };
 
 type GenericBotActionPayloads = {
-  [Action in Exclude<BotAction, keyof PreciseBotActionPayloads>]: Record<string, unknown>;
+  [Action in Exclude<BotAction, keyof PreciseBotActionPayloads>]: Record<
+    string,
+    unknown
+  >;
 };
 
-type BotActionResponsePayloadMap = PreciseBotActionPayloads & GenericBotActionPayloads;
+type BotActionResponsePayloadMap = PreciseBotActionPayloads &
+  GenericBotActionPayloads;
 
 type BotActionResponseData<Action extends BotAction = BotAction> = {
   action: Action;
 } & BotActionResponsePayloadMap[Action];
 
-export interface BotActionResponse<Action extends BotAction = BotAction> extends BaseMessage {
+export interface BotActionResponse<Action extends BotAction = BotAction>
+  extends BaseMessage {
   type: "bot_action_response";
   success: boolean;
   data?: BotActionResponseData<Action>;

@@ -5,13 +5,10 @@
   "main": "dist/src/main",
   "scripts": {
     "build": "nest build",
-    "start:dev": "nest start --watch",
-    "start:prod": "node .",
-    "lint": "biome lint --reporter=summary .",
-    "lint:fix": "biome check --write .",
-    "format": "biome format --write .",
-    "format:check": "biome check --reporter=summary .",
-    "knip": "knip"
+    "dev": "nest start --watch",
+    "start": "node .",
+    "lint": "biome check .",
+    "lint:fix": "biome check --write ."
   },
   "dependencies": {
     "@bloxswaps/database": "workspace:^",
@@ -30,12 +27,10 @@
     "zod": "^3.24.2"
   },
   "devDependencies": {
-    "@biomejs/biome": "^2.3.4",
     "@nestjs/cli": "^11.0.2",
     "@nestjs/schematics": "^11.0.0",
     "@types/node": "^22.13.0",
     "@types/ws": "^8.18.0",
-    "knip": "^5.85.0",
     "typescript": "^5"
   }
 }

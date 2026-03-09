@@ -1,4 +1,8 @@
-import axios, { type AxiosInstance, type AxiosRequestConfig, type AxiosResponse } from "axios";
+import axios, {
+  type AxiosInstance,
+  type AxiosRequestConfig,
+  type AxiosResponse,
+} from "axios";
 import type { Request } from "express";
 
 import {
@@ -42,7 +46,10 @@ const HEADERS_TO_STRIP = [
   "forwarded",
 ];
 
-function createJsonInstance(countryCode?: string, sessionKey?: string): AxiosInstance {
+function createJsonInstance(
+  countryCode?: string,
+  sessionKey?: string,
+): AxiosInstance {
   return axios.create({
     timeout,
     httpAgent,
@@ -55,7 +62,10 @@ function createJsonInstance(countryCode?: string, sessionKey?: string): AxiosIns
   });
 }
 
-function createStreamInstance(countryCode?: string, sessionKey?: string): AxiosInstance {
+function createStreamInstance(
+  countryCode?: string,
+  sessionKey?: string,
+): AxiosInstance {
   return axios.create({
     timeout,
     httpAgent,
@@ -79,8 +89,10 @@ function buildHeaders(req: Request): Record<string, string> {
     headers["user-agent"] =
       "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36";
   if (!headers.accept) headers.accept = "application/json, text/plain, */*";
-  if (!headers["accept-language"]) headers["accept-language"] = "en-US,en;q=0.9";
-  headers["sec-ch-ua"] = '"Not_A Brand";v="8", "Chromium";v="120", "Google Chrome";v="120"';
+  if (!headers["accept-language"])
+    headers["accept-language"] = "en-US,en;q=0.9";
+  headers["sec-ch-ua"] =
+    '"Not_A Brand";v="8", "Chromium";v="120", "Google Chrome";v="120"';
   headers["sec-ch-ua-mobile"] = "?0";
   headers["sec-ch-ua-platform"] = '"Windows"';
   headers["sec-fetch-dest"] = "empty";
@@ -130,11 +142,14 @@ export async function makeWebshareRequest(
     };
 
     const proxyObj =
-      axiosInstance?.defaults?.proxy && typeof axiosInstance.defaults.proxy === "object"
+      axiosInstance?.defaults?.proxy &&
+      typeof axiosInstance.defaults.proxy === "object"
         ? axiosInstance.defaults.proxy
         : null;
     const proxyIp = proxyObj?.host;
-    const proxyHost = proxyObj ? `${proxyObj.host}:${proxyObj.port}` : "unknown";
+    const proxyHost = proxyObj
+      ? `${proxyObj.host}:${proxyObj.port}`
+      : "unknown";
 
     try {
       if (!axiosInstance) throw new Error("Axios instance not initialized");
@@ -185,7 +200,10 @@ export async function makeWebshareRequest(
       }
 
       if (attempt >= retries) {
-        console.error(`Max retries reached for ${targetUrl}. Final error:`, err.message);
+        console.error(
+          `Max retries reached for ${targetUrl}. Final error:`,
+          err.message,
+        );
         throw error;
       }
 
