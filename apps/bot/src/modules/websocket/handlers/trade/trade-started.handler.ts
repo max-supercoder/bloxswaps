@@ -5,6 +5,7 @@ import {
   FRAUD_ALERTS_WEBHOOK,
   INVENTORY_DIAGNOSTICS_WEBHOOK,
 } from "../../../../constants/webhook.constants";
+import { calculateTradeTimeout } from "../../../../constants/bot.constants";
 import type { TradeWithAllRelations } from "../../../trade/trade.types";
 import type { GameData, TradeStartedMessage } from "../../schemas";
 import type { TradeState } from "../../websocket.types";
@@ -68,10 +69,14 @@ export class TradeStartedHandler extends BaseEventHandler<TradeStartedMessage> {
     if (await this.validateBotInventory(bot, userTrade, botItemsToReceive, tradeState, message))
       return;
     await this.addBotItemsAndNotify(bot, botId, botItemsToReceive, tradeState, message);
+    const userItemCount = tradeState.expectedItems.reduce((sum, item) => sum + item.quantity, 0);
+    const inventorySize = message.gameData?.userInventory?.length ?? 0;
+    const timeoutSeconds = calculateTradeTimeout(userItemCount, inventorySize);
     this.tradeTimeoutService.startTradeTimeout(
       botTrade.id,
       tradeState.userId,
       botId,
+      timeoutSeconds,
       this.ctx.gameSessionManager,
     );
     this.log(
