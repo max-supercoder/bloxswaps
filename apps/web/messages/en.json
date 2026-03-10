@@ -328,6 +328,75 @@
         "SITE_NAME": "BloxSwaps",
         "OG_IMAGE_ALT_SUFFIX": "Main Image"
       },
+      "TRADE_RESULT": {
+        "COMPLETED": {
+          "TITLE": "Trade Completed",
+          "DESCRIPTION": "Your items have been exchanged successfully.",
+          "YOU_GAVE": "You Gave",
+          "YOU_RECEIVED": "You Received",
+          "NET_VALUE": "Net Value",
+          "DONE": "Done",
+          "NO_ITEMS": "No items"
+        },
+        "CANCELLED": {
+          "TITLE": "Trade Cancelled",
+          "PARTIALLY_COMPLETED_TITLE": "Trade Partially Completed",
+          "DESCRIPTION": "Your trade could not be completed.",
+          "PARTIALLY_COMPLETED_DESCRIPTION": "Some items were exchanged, but the trade could not fully complete. You've received coins for the trades that were completed.",
+          "GOT_IT": "Got it",
+          "REASON_LABEL": "Reason"
+        },
+        "CANCEL_REASONS": {
+          "UNKNOWN": {
+            "TITLE": "Something went wrong",
+            "DESCRIPTION": "Your trade was cancelled unexpectedly. Try starting a new trade — if this keeps happening, contact us on Discord."
+          },
+          "USER_CANCELLED": {
+            "TITLE": "You cancelled the trade",
+            "DESCRIPTION": "You cancelled this trade from the site."
+          },
+          "DECLINED_IN_GAME": {
+            "TITLE": "Trade declined in-game",
+            "DESCRIPTION": "The trade was declined or couldn't be completed in the MM2 trade window. Make sure to send the bot a trade request and complete it."
+          },
+          "PLAYER_LEFT": {
+            "TITLE": "You left the game",
+            "DESCRIPTION": "You left the bot's server before the trade finished. Stay in the game until the bot completes the trade with you."
+          },
+          "PARENT_TRADE_INACTIVE": {
+            "TITLE": "Previous trade was cancelled",
+            "DESCRIPTION": "An earlier part of your trade was cancelled, so the remaining parts were stopped too. Start a new trade to try again."
+          },
+          "FRAUD_DETECTED": {
+            "TITLE": "Flagged by security",
+            "DESCRIPTION": "Our system detected a suspicious balance change during this trade. If you think this is a mistake, reach out on Discord."
+          },
+          "BOT_ITEMS_MISMATCHED": {
+            "TITLE": "Items didn't match",
+            "DESCRIPTION": "The bot added the wrong items to the trade window. This was caught automatically to protect your trade. Try again."
+          },
+          "USER_MISSING_ITEMS": {
+            "TITLE": "You're missing items",
+            "DESCRIPTION": "Some items from your offer weren't found in your MM2 inventory. Your inventory syncs automatically."
+          },
+          "BOT_MISSING_ITEMS": {
+            "TITLE": "Bot is missing items",
+            "DESCRIPTION": "The bot couldn't find the required items in its inventory. This can happen if another trade completed at the same time. Try again."
+          },
+          "BOT_INVENTORY_UNAVAILABLE": {
+            "TITLE": "Bot couldn't load inventory",
+            "DESCRIPTION": "The bot wasn't able to load its inventory. This is usually temporary — try again in a moment."
+          },
+          "BOT_TIMEOUT": {
+            "TITLE": "Trade timed out",
+            "DESCRIPTION": "The trade window was open too long without being completed. Make sure your items are ready and confirm the trade quickly."
+          },
+          "TRADE_EXPIRED": {
+            "TITLE": "Trade expired",
+            "DESCRIPTION": "This trade expired before it could be completed. Start a new trade when you're ready."
+          }
+        }
+      },
       "SEO_CONTENT": {
         "TITLE": "Trade MM2 Items",
         "FAQ_ITEMS": {
@@ -957,7 +1026,6 @@
       "STATUS": {
         "COMPLETED": "Completed",
         "CANCELLED": "Cancelled",
-        "TIMED_OUT": "Timed Out",
         "PARTIALLY_COMPLETED": "Partial",
         "IN_PROGRESS": "In Progress"
       }

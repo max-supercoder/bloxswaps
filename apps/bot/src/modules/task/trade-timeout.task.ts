@@ -1,6 +1,5 @@
 import { Logger } from "@nestjs/common";
-import { BotTradeStatus, TradeStatus } from "@bloxswaps/database";
-import { TRADE_TIMEOUT } from "../../constants/bot.constants";
+import { BotTradeStatus, TradeCancelReason, TradeStatus } from "@bloxswaps/database";
 import {
   type TaskResult,
   TaskStatus,
@@ -19,6 +18,7 @@ import type { PrismaService } from "../prisma/prisma.service";
 export class TradeTimeoutTask extends BaseTask<TradeTimeoutContext, boolean> {
   protected override readonly logger = new Logger(TradeTimeoutTask.name);
 
+  private readonly timeoutSeconds: number;
   private readonly tradeService: Pick<TradeService, "updateTradeStatus">;
   private readonly gameSessionManager: Pick<GameSessionManagerService, "cancelTrade">;
   private readonly prisma: PrismaService;
@@ -27,6 +27,7 @@ export class TradeTimeoutTask extends BaseTask<TradeTimeoutContext, boolean> {
     botTradeId: number,
     userId: string,
     botId: string,
+    timeoutSeconds: number,
     tradeService: Pick<TradeService, "updateTradeStatus">,
     gameSessionManager: Pick<GameSessionManagerService, "cancelTrade">,
     prisma: PrismaService,
@@ -41,6 +42,7 @@ export class TradeTimeoutTask extends BaseTask<TradeTimeoutContext, boolean> {
     };
 
     super(context);
+    this.timeoutSeconds = timeoutSeconds;
     this.tradeService = tradeService;
     this.gameSessionManager = gameSessionManager;
     this.prisma = prisma;
@@ -50,7 +52,7 @@ export class TradeTimeoutTask extends BaseTask<TradeTimeoutContext, boolean> {
     const { botTradeId, userId } = this.context;
 
     try {
-      this.logger.log(`Starting trade timeout monitoring for bot trade ${botTradeId}`);
+      this.logger.log(`Starting trade timeout monitoring for bot trade ${botTradeId} (${this.timeoutSeconds}s)`);
 
       // Wait for the timeout period
       await this.waitForTimeout();
@@ -98,7 +100,7 @@ export class TradeTimeoutTask extends BaseTask<TradeTimeoutContext, boolean> {
 
   private async waitForTimeout(): Promise<void> {
     const startTime = Date.now();
-    const timeoutMs = TRADE_TIMEOUT * 1000;
+    const timeoutMs = this.timeoutSeconds * 1000;
     const checkInterval = 5000;
 
     while (Date.now() - startTime < timeoutMs) {
@@ -135,7 +137,7 @@ export class TradeTimeoutTask extends BaseTask<TradeTimeoutContext, boolean> {
 
         await tx.botTrade.updateMany({
           where: { id: botTradeId, status: BotTradeStatus.IN_PROGRESS },
-          data: { status: BotTradeStatus.TIMED_OUT },
+          data: { status: BotTradeStatus.CANCELLED },
         });
 
         await tx.botTrade.updateMany({
@@ -152,7 +154,7 @@ export class TradeTimeoutTask extends BaseTask<TradeTimeoutContext, boolean> {
         });
 
         const parentStatus =
-          completedCount > 0 ? TradeStatus.PARTIALLY_COMPLETED : TradeStatus.TIMED_OUT;
+          completedCount > 0 ? TradeStatus.PARTIALLY_COMPLETED : TradeStatus.CANCELLED;
 
         return {
           cancelled: true,
@@ -171,10 +173,11 @@ export class TradeTimeoutTask extends BaseTask<TradeTimeoutContext, boolean> {
         if (current.trade.userId !== userId)
           return { cancelled: false, reason: "Trade user mismatch" };
 
-        if (current.status === BotTradeStatus.TIMED_OUT) {
+        if (current.status === BotTradeStatus.CANCELLED) {
           await this.tradeService.updateTradeStatus({
             id: current.trade.id,
             status: outcome.parentStatus,
+            cancelReason: TradeCancelReason.BOT_TIMEOUT,
           });
           return { cancelled: true, reason: "Trade timed out" };
         }
@@ -199,6 +202,7 @@ export class TradeTimeoutTask extends BaseTask<TradeTimeoutContext, boolean> {
     botTradeId: number,
     userId: string,
     botId: string,
+    timeoutSeconds: number,
     tradeService: Pick<TradeService, "updateTradeStatus">,
     gameSessionManager: Pick<GameSessionManagerService, "cancelTrade">,
     prisma: PrismaService,
@@ -207,6 +211,7 @@ export class TradeTimeoutTask extends BaseTask<TradeTimeoutContext, boolean> {
       botTradeId,
       userId,
       botId,
+      timeoutSeconds,
       tradeService,
       gameSessionManager,
       prisma,

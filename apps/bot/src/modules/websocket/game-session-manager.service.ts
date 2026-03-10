@@ -1,15 +1,13 @@
-import { Injectable, Logger } from "@nestjs/common";
+import { Injectable, Logger, type OnModuleInit } from "@nestjs/common";
 import type { Bot } from "@bloxswaps/database";
 import type { MessageType } from "../../constants/messaging.constants";
 import type { GameData } from "./schemas";
 import type { BotAction, BotActionResponse, TradeState } from "./websocket.types";
 import type { TradeItem } from "./schemas";
-import {
-  createBotActionRequest,
-  generateMessageId,
-} from "./utils/communication";
+import { createBotActionRequest, generateMessageId } from "./utils/communication";
 import { WebSocketManagerService } from "./websocket-manager.service";
 import { MessagingService } from "../bot/messaging.service";
+import { RobloxBlockQueueService } from "../roblox/roblox-block-queue.service";
 
 // Bot State Management Types
 interface BotState {
@@ -22,20 +20,60 @@ interface BotState {
   gameData: GameData | null;
 }
 
+export interface TradeHistoryEntry {
+  event: string;
+  ts: number;
+  meta?: Record<string, unknown>;
+}
+
+const MAX_TRADE_HISTORY = 20;
+
 /**
  * Game Session Manager
  * Manages the state and actions of bots during game sessions
  */
 @Injectable()
-export class GameSessionManagerService {
+export class GameSessionManagerService implements OnModuleInit {
   private readonly logger = new Logger(GameSessionManagerService.name);
   private botStates: Map<string, BotState> = new Map();
+  private tradeHistory: Map<string, TradeHistoryEntry[]> = new Map();
   private readonly LOADING_TIMEOUT_MS = 45000;
 
   constructor(
     private readonly wsManager: WebSocketManagerService,
     private readonly messagingService: MessagingService,
+    private readonly robloxBlockQueueService: RobloxBlockQueueService,
   ) {}
+
+  onModuleInit(): void {
+    this.robloxBlockQueueService.setGameSessionManager(this);
+  }
+
+  recordTradeEvent(botId: string, event: string, meta?: Record<string, unknown>): void {
+    let history = this.tradeHistory.get(botId);
+    if (!history) {
+      history = [];
+      this.tradeHistory.set(botId, history);
+    }
+    history.push({ event, ts: Date.now(), meta });
+    if (history.length > MAX_TRADE_HISTORY) history.shift();
+  }
+
+  getTradeHistory(botId: string): TradeHistoryEntry[] {
+    return this.tradeHistory.get(botId) ?? [];
+  }
+
+  formatTradeHistory(botId: string): string {
+    const history = this.getTradeHistory(botId);
+    if (history.length === 0) return "No trade history";
+    return history
+      .map((e) => {
+        const at = new Date(e.ts).toISOString();
+        const metaStr = e.meta ? ` ${JSON.stringify(e.meta)}` : "";
+        return `${at} ${e.event}${metaStr}`;
+      })
+      .join("\n");
+  }
 
   getBotState(botId: string): BotState | null {
     return this.botStates.get(botId) || null;
@@ -64,10 +102,21 @@ export class GameSessionManagerService {
   }
 
   setBotTrade(botId: string, tradeState: TradeState): void {
+    this.recordTradeEvent(botId, "setBotTrade", {
+      tradeId: tradeState.tradeId,
+      user: tradeState.robloxUsername,
+      cancellationReason: tradeState.cancellationReason,
+    });
     this.updateBotStateAndNotify(botId, { currentTrade: tradeState });
   }
 
   clearBotTrade(botId: string): void {
+    const prev = this.getBotState(botId)?.currentTrade;
+    this.recordTradeEvent(
+      botId,
+      "clearBotTrade",
+      prev ? { tradeId: prev.tradeId, user: prev.robloxUsername } : undefined,
+    );
     this.updateBotStateAndNotify(botId, { currentTrade: null });
   }
 
@@ -104,6 +153,9 @@ export class GameSessionManagerService {
     },
   ): Promise<void> {
     try {
+      this.recordTradeEvent(botId, "sendStateUpdate", {
+        currentBotTradeId: updates.currentBotTradeId,
+      });
       await this.wsManager.sendMessage(botId, {
         type: "bot_state_update",
         ...updates,

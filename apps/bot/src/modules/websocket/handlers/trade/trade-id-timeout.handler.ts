@@ -25,10 +25,14 @@ export class TradeIdTimeoutHandler extends BaseEventHandler<TradeIdTimeoutMessag
 
     this.log("error", "Bot timed out waiting for botTradeId", { botId });
 
+    const tradeState = botState.currentTrade;
+    const history = this.ctx.gameSessionManager.formatTradeHistory(botId);
+
     sendDiscordNotification(
       `**Trade ID Timeout**\n` +
         `- **Bot ID:** ${botId}\n` +
-        `Bot never received a matching botTradeId via bot_state_update. Trade may be stuck.`,
+        (tradeState ? `- **User:** ${tradeState.robloxUsername} (${tradeState.robloxUserId})\n- **Bot Trade ID:** ${tradeState.tradeId}\n` : "") +
+        `Bot never received a matching botTradeId via bot_state_update. Trade may be stuck.\n\`\`\`\n${history}\n\`\`\``,
       TRADE_INTEGRITY_WEBHOOK,
     );
   }

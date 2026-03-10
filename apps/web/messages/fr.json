@@ -328,6 +328,75 @@
         "SITE_NAME": "BloxSwaps",
         "OG_IMAGE_ALT_SUFFIX": "Image principale"
       },
+      "TRADE_RESULT": {
+        "COMPLETED": {
+          "TITLE": "Transaction terminée",
+          "DESCRIPTION": "Vos articles ont été échangés avec succès.",
+          "YOU_GAVE": "Vous avez donné",
+          "YOU_RECEIVED": "Vous avez reçu",
+          "NET_VALUE": "Valeur nette",
+          "DONE": "Terminé",
+          "NO_ITEMS": "Aucun élément"
+        },
+        "CANCELLED": {
+          "TITLE": "Transaction annulée",
+          "PARTIALLY_COMPLETED_TITLE": "Transaction partiellement effectuée",
+          "DESCRIPTION": "Votre transaction n'a pas pu être effectuée.",
+          "PARTIALLY_COMPLETED_DESCRIPTION": "Certains éléments ont été échangés, mais la transaction n'a pas pu être entièrement effectuée. Vous avez reçu des pièces pour les transactions qui ont été effectuées.",
+          "GOT_IT": "Compris.",
+          "REASON_LABEL": "Raison"
+        },
+        "CANCEL_REASONS": {
+          "UNKNOWN": {
+            "TITLE": "Une erreur s'est produite",
+            "DESCRIPTION": "Votre transaction a été annulée de manière inattendue. Essayez de lancer une nouvelle transaction. Si le problème persiste, contactez-nous sur Discord."
+          },
+          "USER_CANCELLED": {
+            "TITLE": "Vous avez annulé la transaction.",
+            "DESCRIPTION": "Vous avez annulé cette transaction depuis le site."
+          },
+          "DECLINED_IN_GAME": {
+            "TITLE": "Transaction refusée dans le jeu",
+            "DESCRIPTION": "La transaction a été refusée ou n'a pas pu être effectuée dans la fenêtre de transaction MM2. Assurez-vous d'envoyer une demande de transaction au bot et de la mener à bien."
+          },
+          "PLAYER_LEFT": {
+            "TITLE": "Vous avez quitté le jeu.",
+            "DESCRIPTION": "Vous avez quitté le serveur du bot avant la fin de la transaction. Restez dans le jeu jusqu'à ce que le bot ait terminé la transaction avec vous."
+          },
+          "PARENT_TRADE_INACTIVE": {
+            "TITLE": "La transaction précédente a été annulée.",
+            "DESCRIPTION": "Une partie antérieure de votre transaction a été annulée, les parties restantes ont donc également été interrompues. Lancez une nouvelle transaction pour réessayer."
+          },
+          "FRAUD_DETECTED": {
+            "TITLE": "Signalé par la sécurité",
+            "DESCRIPTION": "Notre système a détecté un changement de solde suspect lors de cette transaction. Si vous pensez qu'il s'agit d'une erreur, contactez-nous sur Discord."
+          },
+          "BOT_ITEMS_MISMATCHED": {
+            "TITLE": "Les éléments ne correspondent pas.",
+            "DESCRIPTION": "Le bot a ajouté les mauvais éléments à la fenêtre de trading. Cela a été détecté automatiquement afin de protéger votre transaction. Veuillez réessayer."
+          },
+          "USER_MISSING_ITEMS": {
+            "TITLE": "Il vous manque des éléments.",
+            "DESCRIPTION": "Certains articles de votre offre n'ont pas été trouvés dans votre inventaire MM2. Votre inventaire se synchronise automatiquement."
+          },
+          "BOT_MISSING_ITEMS": {
+            "TITLE": "Il manque des éléments au bot.",
+            "DESCRIPTION": "Le bot n'a pas trouvé les éléments requis dans son inventaire. Cela peut se produire si une autre transaction a été effectuée au même moment. Réessayez."
+          },
+          "BOT_INVENTORY_UNAVAILABLE": {
+            "TITLE": "Le bot n'a pas pu charger l'inventaire.",
+            "DESCRIPTION": "Le bot n'a pas pu charger son inventaire. Ce problème est généralement temporaire. Veuillez réessayer dans quelques instants."
+          },
+          "BOT_TIMEOUT": {
+            "TITLE": "Délai d'expiration de la transaction",
+            "DESCRIPTION": "La fenêtre de transaction est restée ouverte trop longtemps sans être finalisée. Assurez-vous que vos articles sont prêts et confirmez rapidement la transaction."
+          },
+          "TRADE_EXPIRED": {
+            "TITLE": "Transaction expirée",
+            "DESCRIPTION": "Cette transaction a expiré avant d'avoir pu être effectuée. Lancez une nouvelle transaction lorsque vous êtes prêt."
+          }
+        }
+      },
       "SEO_CONTENT": {
         "TITLE": "Échanger des objets MM2",
         "FAQ_ITEMS": {
@@ -957,7 +1026,6 @@
       "STATUS": {
         "COMPLETED": "Terminé",
         "CANCELLED": "Annulé",
-        "TIMED_OUT": "Délai expiré",
         "PARTIALLY_COMPLETED": "Partiel",
         "IN_PROGRESS": "En cours"
       }

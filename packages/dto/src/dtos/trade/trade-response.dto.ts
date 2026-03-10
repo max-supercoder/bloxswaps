@@ -20,7 +20,7 @@ export class TradeResponseDto implements Partial<Trade> {
   updatedAt: Trade['updatedAt'];
 
   @Expose()
-  reason: Trade['reason'];
+  cancelReason: Trade['cancelReason'];
 
   @Expose()
   @DecimalTransform()

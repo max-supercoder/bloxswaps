@@ -1,5 +1,6 @@
 import { forwardRef, Module } from "@nestjs/common";
 import { BotModule } from "../bot/bot.module";
+import { TradeModule } from "../trade/trade.module";
 import { ConcurrencyManagerService } from "./concurrency-manager.service";
 import { CookieManagerService } from "./cookie-manager.service";
 import { FriendRequestService } from "./friend-request.service";
@@ -13,7 +14,7 @@ import { SocialService } from "./social.service";
 import { ThumbnailService } from "./thumbnail.service";
 
 @Module({
-  imports: [forwardRef(() => BotModule)],
+  imports: [forwardRef(() => BotModule), forwardRef(() => TradeModule)],
   providers: [
     SocialService,
     SocialCacheService,

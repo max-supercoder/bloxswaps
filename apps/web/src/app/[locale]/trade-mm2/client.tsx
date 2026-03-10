@@ -9,6 +9,8 @@ import TradeTabs from "@web/src/components/trade/MobileTradeTabs";
 import CartModal from "@web/src/components/trade/modals/CartModal";
 import CartReplacementModal from "@web/src/components/trade/modals/CartReplacementModal";
 import JoinTradeLobbyModal from "@web/src/components/trade/modals/JoinTradeLobbyModal";
+import TradeCancelledModal from "@web/src/components/trade/modals/TradeCancelledModal";
+import TradeCompletedModal from "@web/src/components/trade/modals/TradeCompletedModal";
 import CreatorProgressPopover from "@web/src/components/trade/referral/CreatorProgressPopover";
 import { useActiveInventoryRequestQuery } from "@web/src/hooks/inventory/useActiveInventoryRequestQuery";
 import { useInventoryRequestPolling } from "@web/src/hooks/inventory/useInventoryRequestPolling";
@@ -403,6 +405,10 @@ export default function Client() {
         onClose={onJoinTradeLobbyModalClose}
         onOpenChange={onJoinTradeLobbyModalOpen}
       />
+
+      {/* Post-trade result modals */}
+      <TradeCompletedModal />
+      <TradeCancelledModal />
     </div>
   );
 }

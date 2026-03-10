@@ -5,6 +5,7 @@ import {
   Prisma,
   Role,
   Trade,
+  TradeCancelReason,
   TradeItem,
   TradeRole,
   TradeStatus,
@@ -34,7 +35,6 @@ import {
   TRADE_CANCELLATION_MAX_SECONDS,
   TRADE_CANCELLATION_STEP_SECONDS,
   TRADE_CANCELLATION_WINDOW_SECONDS,
-  TRADE_USER_CANCEL_REASON,
   TRADE_VALIDITY_TIMEOUT,
 } from 'src/constants/trade.constants';
 import { BotService } from '../bot/bot.service';
@@ -468,7 +468,9 @@ export class TradeService {
     const recentUserCancellations = await this.prisma.trade.findMany({
       where: {
         userId,
-        reason: TRADE_USER_CANCEL_REASON,
+        cancelReason: {
+          in: [TradeCancelReason.USER_CANCELLED, TradeCancelReason.DECLINED_IN_GAME],
+        },
         status: {
           in: [TradeStatus.CANCELLED, TradeStatus.PARTIALLY_COMPLETED],
         },
@@ -650,7 +652,7 @@ export class TradeService {
       data: {
         status,
         updatedAt: new Date(),
-        reason: TRADE_USER_CANCEL_REASON,
+        cancelReason: TradeCancelReason.USER_CANCELLED,
       },
     });
 

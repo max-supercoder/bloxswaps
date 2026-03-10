@@ -29,15 +29,17 @@ export class TradeTimeoutService {
     botTradeId: number,
     userId: string,
     botId: string,
+    timeoutSeconds: number,
     gameSessionManager: GameSessionManagerService,
   ): Promise<void> {
     try {
-      this.logger.log(`Starting timeout monitoring for bot trade ${botTradeId}`);
+      this.logger.log(`Starting timeout monitoring for bot trade ${botTradeId} (${timeoutSeconds}s)`);
 
       const timeoutTask = TradeTimeoutTask.createForTrade(
         botTradeId,
         userId,
         botId,
+        timeoutSeconds,
         this.tradeService,
         gameSessionManager,
         this.prisma,
