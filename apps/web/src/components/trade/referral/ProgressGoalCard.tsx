@@ -9,7 +9,10 @@ export const ProgressGoalCard: React.FC<ProgressGoalCardProps> = ({
   isCurrent,
 }) => {
   const t = useTranslations("REFERRAL.PROGRESS");
-  const progressToThisGoal = Math.min((currentProgress / goal.amount) * 100, 100);
+  const progressToThisGoal = Math.min(
+    (currentProgress / goal.amount) * 100,
+    100,
+  );
 
   return (
     <Card
@@ -31,7 +34,9 @@ export const ProgressGoalCard: React.FC<ProgressGoalCardProps> = ({
                   : "bg-gray-700/50"
               }`}
             >
-              <div style={{ color: isCompleted ? goal.color : "#6B7280" }}>{goal.icon}</div>
+              <div style={{ color: isCompleted ? goal.color : "#6B7280" }}>
+                {goal.icon}
+              </div>
             </div>
             <div>
               <div className="flex items-center gap-2">
@@ -43,12 +48,20 @@ export const ProgressGoalCard: React.FC<ProgressGoalCardProps> = ({
                   {goal.amount.toLocaleString()} {t("UNITS.COINS")}
                 </span>
                 {isCompleted && (
-                  <Badge className="bg-yellow-400 text-black" size="sm" variant="solid">
+                  <Badge
+                    className="bg-yellow-400 text-black"
+                    size="sm"
+                    variant="solid"
+                  >
                     ✓
                   </Badge>
                 )}
               </div>
-              <Chip className="bg-gray-700/50 text-gray-300" size="sm" variant="flat">
+              <Chip
+                className="bg-gray-700/50 text-gray-300"
+                size="sm"
+                variant="flat"
+              >
                 {t("STATUS.REWARD")} {goal.reward} {t("UNITS.BONUS_COINS")}
               </Chip>
             </div>
@@ -59,17 +72,24 @@ export const ProgressGoalCard: React.FC<ProgressGoalCardProps> = ({
         {!isCompleted && isCurrent && (
           <div className="mt-2">
             <Progress
-              aria-label={t("ARIA_LABELS.PROGRESS_TO_AMOUNT", { amount: goal.amount.toString() })}
+              aria-label={t("ARIA_LABELS.PROGRESS_TO_AMOUNT", {
+                amount: goal.amount.toString(),
+              })}
               classNames={{
                 base: "w-full",
                 track: "h-1 bg-gray-700/50 rounded-full overflow-hidden",
-                indicator: "bg-gradient-to-r from-yellow-400/60 to-amber-500/60 rounded-full",
+                indicator:
+                  "bg-gradient-to-r from-yellow-400/60 to-amber-500/60 rounded-full",
               }}
               value={progressToThisGoal}
             />
             <div className="flex justify-between text-xs mt-1">
-              <span className="text-gray-500">{currentProgress.toLocaleString()}</span>
-              <span className="text-gray-500">{goal.amount.toLocaleString()}</span>
+              <span className="text-gray-500">
+                {currentProgress.toLocaleString()}
+              </span>
+              <span className="text-gray-500">
+                {goal.amount.toLocaleString()}
+              </span>
             </div>
           </div>
         )}

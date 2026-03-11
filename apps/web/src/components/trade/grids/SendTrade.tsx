@@ -17,8 +17,8 @@ import { useProductFiltersStore } from "@web/src/stores/productFilters";
 import { useProductsStore } from "@web/src/stores/products";
 import { Decimal } from "decimal.js";
 import { motion } from "framer-motion";
-import { useTranslations } from "next-intl";
 import Image from "next/image";
+import { useTranslations } from "next-intl";
 import React, { useMemo } from "react";
 import MobileImportCard from "../cards/ImportCard";
 
@@ -43,49 +43,54 @@ const TradeGridSkeletonItem = React.memo(function TradeGridSkeletonItem() {
 });
 TradeGridSkeletonItem.displayName = "TradeGridSkeletonItem";
 
-const TradeGridBackgroundSkeleton = React.memo(function TradeGridBackgroundSkeleton() {
-  const deviceType = useDeviceType();
+const TradeGridBackgroundSkeleton = React.memo(
+  function TradeGridBackgroundSkeleton() {
+    const deviceType = useDeviceType();
 
-  const gridConfig = React.useMemo(() => {
-    let columnsClass = "";
-    let rowHeightClass = "";
-    let itemCount = 20; // Default item count
+    const gridConfig = React.useMemo(() => {
+      let columnsClass = "";
+      let rowHeightClass = "";
+      let itemCount = 20; // Default item count
 
-    if (deviceType === "mobile") {
-      columnsClass = "grid-cols-3 xs:grid-cols-4";
-      rowHeightClass = "[grid-auto-rows:11rem]";
-      itemCount = 10;
-    } else if (deviceType === "tablet") {
-      columnsClass = "grid-cols-5 md:grid-cols-6";
-      rowHeightClass = "[grid-auto-rows:11rem]";
-      itemCount = 15;
-    } else {
-      // Desktop
-      columnsClass = "grid-cols-4 2xl:grid-cols-5 3xl:grid-cols-6 4xl:grid-cols-7 5xl:grid-cols-8";
-      rowHeightClass = "[grid-auto-rows:11rem]";
-    }
-    return { columnsClass, rowHeightClass, itemCount };
-  }, [deviceType]);
+      if (deviceType === "mobile") {
+        columnsClass = "grid-cols-3 xs:grid-cols-4";
+        rowHeightClass = "[grid-auto-rows:11rem]";
+        itemCount = 10;
+      } else if (deviceType === "tablet") {
+        columnsClass = "grid-cols-5 md:grid-cols-6";
+        rowHeightClass = "[grid-auto-rows:11rem]";
+        itemCount = 15;
+      } else {
+        // Desktop
+        columnsClass =
+          "grid-cols-4 2xl:grid-cols-5 3xl:grid-cols-6 4xl:grid-cols-7 5xl:grid-cols-8";
+        rowHeightClass = "[grid-auto-rows:11rem]";
+      }
+      return { columnsClass, rowHeightClass, itemCount };
+    }, [deviceType]);
 
-  return (
-    <div className="absolute inset-0 z-0 overflow-hidden pointer-events-none">
-      <div
-        className={cn(
-          "grid w-full h-full",
-          gridConfig.columnsClass,
-          gridConfig.rowHeightClass,
-          "gap-px", // Minimal gap for background
-          "opacity-25", // Overall opacity for the background effect
-        )}
-      >
-        {Array.from({ length: gridConfig.itemCount }).map((_, index) => (
-          // biome-ignore lint/suspicious/noArrayIndexKey: <it's ok here cuz it's just skeletons>
-          <TradeGridSkeletonItem key={`trade-item-skeleton-loading-${index}`} />
-        ))}
+    return (
+      <div className="absolute inset-0 z-0 overflow-hidden pointer-events-none">
+        <div
+          className={cn(
+            "grid w-full h-full",
+            gridConfig.columnsClass,
+            gridConfig.rowHeightClass,
+            "gap-px", // Minimal gap for background
+            "opacity-25", // Overall opacity for the background effect
+          )}
+        >
+          {Array.from({ length: gridConfig.itemCount }).map((_, index) => (
+            // biome-ignore lint/suspicious/noArrayIndexKey: <it's ok here cuz it's just skeletons>
+            <TradeGridSkeletonItem
+              key={`trade-item-skeleton-loading-${index}`}
+            />
+          ))}
+        </div>
       </div>
-    </div>
-  );
-});
+    );
+  },
+);
 TradeGridBackgroundSkeleton.displayName = "TradeGridBackgroundSkeleton";
 
 const LoginButton = React.memo(function LoginButton() {
@@ -186,15 +191,27 @@ const TradeView = React.memo(function TradeView({
   const sourceInventory = useMemo(() => {
     const resolvedSite = siteItems ?? storeSiteInventory;
     const resolvedUser = userItems ?? storeUserInventory;
-    return sendTradeActiveTab === InventoryViewMode.SITE ? resolvedSite : resolvedUser;
-  }, [sendTradeActiveTab, siteItems, userItems, storeSiteInventory, storeUserInventory]);
+    return sendTradeActiveTab === InventoryViewMode.SITE
+      ? resolvedSite
+      : resolvedUser;
+  }, [
+    sendTradeActiveTab,
+    siteItems,
+    userItems,
+    storeSiteInventory,
+    storeUserInventory,
+  ]);
 
   // Use the centralized hook for filtering the selected source data (use buyPrice on send side)
-  const filteredData = useFilteredItems(sourceInventory, filters.send, { priceField: "buyPrice" });
+  const filteredData = useFilteredItems(sourceInventory, filters.send, {
+    priceField: "buyPrice",
+  });
 
   // Apply favorites filter if enabled
   const sendFavorites = useFavoritesStore((state) => state.favorites.send);
-  const showFavoritesOnly = useFavoritesStore((state) => state.showFavoritesOnly.send);
+  const showFavoritesOnly = useFavoritesStore(
+    (state) => state.showFavoritesOnly.send,
+  );
   const hideOverstock = useProductFiltersStore((state) => state.hideOverstock);
   const finalData = useMemo(() => {
     let result = filteredData;
@@ -220,9 +237,13 @@ const TradeView = React.memo(function TradeView({
   );
 
   const activeError =
-    sendTradeActiveTab === InventoryViewMode.USER ? userInventoryError : siteItemsError;
+    sendTradeActiveTab === InventoryViewMode.USER
+      ? userInventoryError
+      : siteItemsError;
   const activeRetry =
-    sendTradeActiveTab === InventoryViewMode.USER ? onRetryUserInventory : onRetrySiteItems;
+    sendTradeActiveTab === InventoryViewMode.USER
+      ? onRetryUserInventory
+      : onRetrySiteItems;
 
   return (
     <div className="flex-1 pt-0.5">

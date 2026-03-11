@@ -105,7 +105,9 @@ export default function ErrorDisplay({
               transition={{ delay: 0.3, duration: 0.5 }}
             >
               <div className="bg-gray-900/50 backdrop-blur-sm p-4 rounded-md overflow-x-auto text-left max-h-40 sm:max-h-60 overflow-y-auto border border-[#EA384D]/10">
-                <pre className="text-sm text-gray-400">{JSON.stringify(error, null, 2)}</pre>
+                <pre className="text-sm text-gray-400">
+                  {JSON.stringify(error, null, 2)}
+                </pre>
               </div>
             </motion.div>
           )}

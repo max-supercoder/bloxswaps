@@ -21,7 +21,11 @@ export default function TradePageLoader() {
       >
         <motion.div
           animate={{ rotate: 360 }}
-          transition={{ duration: 2.6, ease: "linear", repeat: Number.POSITIVE_INFINITY }}
+          transition={{
+            duration: 2.6,
+            ease: "linear",
+            repeat: Number.POSITIVE_INFINITY,
+          }}
         >
           <Image
             alt="BloxSwaps loading"
@@ -32,7 +36,9 @@ export default function TradePageLoader() {
             width={56}
           />
         </motion.div>
-        <p className="text-sm font-semibold text-white/60 uppercase tracking-wider">Loading all the godlies</p>
+        <p className="text-sm font-semibold text-white/60 uppercase tracking-wider">
+          Loading all the godlies
+        </p>
       </motion.div>
     </motion.div>
   );

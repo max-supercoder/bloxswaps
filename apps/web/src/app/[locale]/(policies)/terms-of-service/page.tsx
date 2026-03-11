@@ -31,9 +31,9 @@ export default function TermsOfServicePage() {
 
         <div className="bg-dark-blue-two rounded-xl border border-[#EA384D]/10 p-6 sm:p-8 md:p-10 backdrop-blur-sm text-white/90 shadow-lg">
           <p className="mb-6 text-zinc-300">
-            Welcome to Bloxswaps. By accessing or using our website, you agree to comply with and be
-            bound by the following Terms of Service. If you do not agree, please do not use the
-            site.
+            Welcome to Bloxswaps. By accessing or using our website, you agree
+            to comply with and be bound by the following Terms of Service. If
+            you do not agree, please do not use the site.
           </p>
 
           <div className="space-y-8">
@@ -44,13 +44,15 @@ export default function TermsOfServicePage() {
                 </span>
               </h2>
               <p className="text-zinc-300">
-                Bloxswaps is an independent automated trading platform designed for players of the
-                Roblox game Murder Mystery 2 (MM2). Our service facilitates item trading in a
-                structured, user-friendly environment.
+                Bloxswaps is an independent automated trading platform designed
+                for players of the Roblox game Murder Mystery 2 (MM2). Our
+                service facilitates item trading in a structured, user-friendly
+                environment.
               </p>
               <p className="mt-3 text-zinc-300 font-semibold">
-                Important: Bloxswaps is not affiliated with, endorsed by, or operated by Roblox
-                Corporation, Murder Mystery 2, or any associated developers.
+                Important: Bloxswaps is not affiliated with, endorsed by, or
+                operated by Roblox Corporation, Murder Mystery 2, or any
+                associated developers.
               </p>
             </div>
 
@@ -61,9 +63,9 @@ export default function TermsOfServicePage() {
                 </span>
               </h2>
               <p className="text-zinc-300">
-                Murder Mystery 2 requires you to be 13+ unless you have a parent's permission. The
-                same applies to Bloxswaps. If you are under 18, you must have permission from a
-                parent or guardian.
+                Murder Mystery 2 requires you to be 13+ unless you have a
+                parent's permission. The same applies to Bloxswaps. If you are
+                under 18, you must have permission from a parent or guardian.
               </p>
             </div>
 
@@ -74,16 +76,24 @@ export default function TermsOfServicePage() {
                 </span>
               </h2>
               <p className="mb-3 text-zinc-300">
-                You are responsible for your Roblox account and any activity conducted via
-                Bloxswaps. You recognise that Bloxswaps DOES not access your Roblox account, and the
-                safety of your account is your responsibility.
+                You are responsible for your Roblox account and any activity
+                conducted via Bloxswaps. You recognise that Bloxswaps DOES not
+                access your Roblox account, and the safety of your account is
+                your responsibility.
               </p>
 
               <p className="mb-3 text-zinc-300">You agree not to:</p>
               <ul className="list-disc pl-8 mb-4 text-zinc-300 space-y-1">
-                <li>Attempt to exploit, hack, or reverse-engineer the platform.</li>
-                <li>Use automated tools (bots/scripts) that disrupt the service.</li>
-                <li>Engage in scamming, deceptive behavior, or abuse of other users.</li>
+                <li>
+                  Attempt to exploit, hack, or reverse-engineer the platform.
+                </li>
+                <li>
+                  Use automated tools (bots/scripts) that disrupt the service.
+                </li>
+                <li>
+                  Engage in scamming, deceptive behavior, or abuse of other
+                  users.
+                </li>
               </ul>
             </div>
 
@@ -94,15 +104,16 @@ export default function TermsOfServicePage() {
                 </span>
               </h2>
               <p className="mb-3 text-zinc-300">
-                Bloxswaps facilitates trades using in-game mechanics but cannot guarantee the
-                availability, value, or permanence of in-game items.
+                Bloxswaps facilitates trades using in-game mechanics but cannot
+                guarantee the availability, value, or permanence of in-game
+                items.
               </p>
 
               <ul className="list-disc pl-8 mb-4 text-zinc-300 space-y-1">
                 <li>All trades are final once processed.</li>
                 <li>
-                  We are not responsible for in-game changes or bans related to Roblox or MM2's
-                  policies.
+                  We are not responsible for in-game changes or bans related to
+                  Roblox or MM2's policies.
                 </li>
               </ul>
             </div>
@@ -130,8 +141,9 @@ export default function TermsOfServicePage() {
                 </span>
               </h2>
               <p className="text-zinc-300">
-                We reserve the right to update or modify these Terms at any time. Continued use of
-                the service indicates acceptance of the revised terms.
+                We reserve the right to update or modify these Terms at any
+                time. Continued use of the service indicates acceptance of the
+                revised terms.
               </p>
             </div>
 
@@ -142,7 +154,8 @@ export default function TermsOfServicePage() {
                 </span>
               </h2>
               <p className="mb-3 text-zinc-300">
-                To the maximum extent permitted by law, Bloxswaps is not liable for:
+                To the maximum extent permitted by law, Bloxswaps is not liable
+                for:
               </p>
               <ul className="list-disc pl-8 mb-4 text-zinc-300 space-y-1">
                 <li>Lost virtual items</li>

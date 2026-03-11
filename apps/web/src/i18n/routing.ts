@@ -1,5 +1,5 @@
-import config from '@web/data/i18n-shared.config';
-import { defineRouting } from 'next-intl/routing';
+import config from "@web/data/i18n-shared.config";
+import { defineRouting } from "next-intl/routing";
 
 export const routing = defineRouting({
   // A list of all locales that are supported
@@ -7,23 +7,23 @@ export const routing = defineRouting({
 
   // Used when no locale matches
   defaultLocale: config.defaultLocale,
-  localePrefix: 'as-needed',
+  localePrefix: "as-needed",
 
   pathnames: {
-    '/trade-mm2': '/trade-mm2',
-    '/': '/',
-    '/faq': '/faq',
-    '/admin': '/admin',
-    '/admin/users': '/admin/users',
-    '/admin/trades': '/admin/trades',
-    '/admin/system': '/admin/system',
-    '/blog': '/blog',
-    '/terms-of-service': '/terms-of-service',
-    '/privacy-policy': '/privacy-policy',
-    '/refund-policy': '/refund-policy',
-    '/affiliate': '/affiliate',
-    '/profile': '/profile',
-    '/values': '/values',
-    '/mm2-trade-checker': '/mm2-trade-checker',
+    "/trade-mm2": "/trade-mm2",
+    "/": "/",
+    "/faq": "/faq",
+    "/admin": "/admin",
+    "/admin/users": "/admin/users",
+    "/admin/trades": "/admin/trades",
+    "/admin/system": "/admin/system",
+    "/blog": "/blog",
+    "/terms-of-service": "/terms-of-service",
+    "/privacy-policy": "/privacy-policy",
+    "/refund-policy": "/refund-policy",
+    "/affiliate": "/affiliate",
+    "/profile": "/profile",
+    "/values": "/values",
+    "/mm2-trade-checker": "/mm2-trade-checker",
   },
 });

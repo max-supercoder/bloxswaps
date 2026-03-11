@@ -1,12 +1,12 @@
-'use client';
+"use client";
 
-import { Button, Card, Divider, Spinner } from '@heroui/react';
-import { CurrencyCircleDollarIcon } from '@phosphor-icons/react';
-import { useUserTransactionsQuery } from '@web/src/hooks/admin/useUserTransactionsQuery';
-import { useAdminStore } from '@web/src/stores/admin';
-import { motion } from 'framer-motion';
+import { Button, Card, Divider, Spinner } from "@heroui/react";
+import { CurrencyCircleDollarIcon } from "@phosphor-icons/react";
+import { useUserTransactionsQuery } from "@web/src/hooks/admin/useUserTransactionsQuery";
+import { useAdminStore } from "@web/src/stores/admin";
+import { motion } from "framer-motion";
 
-import { TransactionsTable } from './TransactionsTable';
+import { TransactionsTable } from "./TransactionsTable";
 
 const containerVariants = {
   hidden: { opacity: 0 },
@@ -20,19 +20,32 @@ const containerVariants = {
 
 export default function UserTransactions() {
   const { selectedUser } = useAdminStore();
-  const { data: transactions, isFetching, isFetched, refetch } = useUserTransactionsQuery();
+  const {
+    data: transactions,
+    isFetching,
+    isFetched,
+    refetch,
+  } = useUserTransactionsQuery();
 
   const handleFetchTransactions = () => {
     refetch();
   };
 
   return (
-    <motion.div animate="show" className="space-y-6" initial="hidden" variants={containerVariants}>
+    <motion.div
+      animate="show"
+      className="space-y-6"
+      initial="hidden"
+      variants={containerVariants}
+    >
       <Card className="bg-[#0A0A0B] p-5 border border-[#1A1A1D]/50">
         <div className="mb-4">
-          <h3 className="text-white text-sm font-bold mb-1">Transaction History</h3>
+          <h3 className="text-white text-sm font-bold mb-1">
+            Transaction History
+          </h3>
           <p className="text-xs text-gray-400">
-            View balance transaction history for {selectedUser?.username || 'selected user'}
+            View balance transaction history for{" "}
+            {selectedUser?.username || "selected user"}
           </p>
         </div>
 
@@ -47,7 +60,9 @@ export default function UserTransactions() {
             Fetch Transactions
           </Button>
           {transactions && transactions.length > 0 && (
-            <span className="text-xs text-gray-400">{transactions.length} transaction(s) found</span>
+            <span className="text-xs text-gray-400">
+              {transactions.length} transaction(s) found
+            </span>
           )}
         </div>
 
@@ -61,17 +76,27 @@ export default function UserTransactions() {
           <TransactionsTable transactions={transactions} />
         ) : isFetched ? (
           <div className="text-center py-14 px-6 bg-[#060607] rounded-md border border-[#1A1A1D]/30">
-            <CurrencyCircleDollarIcon className="mx-auto text-gray-500 mb-3" size={32} />
+            <CurrencyCircleDollarIcon
+              className="mx-auto text-gray-500 mb-3"
+              size={32}
+            />
             <p className="text-gray-400 mb-1">No transactions found</p>
-            <p className="text-xs text-gray-500">This user has no balance transaction history</p>
+            <p className="text-xs text-gray-500">
+              This user has no balance transaction history
+            </p>
           </div>
         ) : (
           <div className="text-center py-14 px-6 bg-[#060607] rounded-md border border-[#1A1A1D]/30">
-            <CurrencyCircleDollarIcon className="mx-auto text-gray-500 mb-3" size={32} />
+            <CurrencyCircleDollarIcon
+              className="mx-auto text-gray-500 mb-3"
+              size={32}
+            />
             <p className="text-gray-400 mb-1">
               Click &quot;Fetch Transactions&quot; to load transaction history
             </p>
-            <p className="text-xs text-gray-500">Transaction data will appear here</p>
+            <p className="text-xs text-gray-500">
+              Transaction data will appear here
+            </p>
           </div>
         )}
       </Card>

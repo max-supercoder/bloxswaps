@@ -2,7 +2,10 @@
 
 import { Button, Card, Textarea } from "@heroui/react";
 import { ProhibitIcon, ShieldCheckIcon } from "@phosphor-icons/react";
-import { useBanUser, useUnbanUser } from "@web/src/hooks/admin/useAdminMutations";
+import {
+  useBanUser,
+  useUnbanUser,
+} from "@web/src/hooks/admin/useAdminMutations";
 import { motion } from "framer-motion";
 import { useState } from "react";
 
@@ -47,7 +50,12 @@ export default function UserActions() {
       "shadow-lg",
       "shadow-black/10",
     ],
-    input: ["text-white", "placeholder:text-gray-500/70", "text-sm", "border-none"],
+    input: [
+      "text-white",
+      "placeholder:text-gray-500/70",
+      "text-sm",
+      "border-none",
+    ],
     description: "text-xs text-gray-400 mt-1.5",
   };
 
@@ -66,14 +74,22 @@ export default function UserActions() {
   };
 
   return (
-    <motion.div animate="show" className="space-y-6" initial="hidden" variants={containerVariants}>
+    <motion.div
+      animate="show"
+      className="space-y-6"
+      initial="hidden"
+      variants={containerVariants}
+    >
       <motion.div variants={cardVariants}>
         <Card className="bg-linear-to-br from-[#0A0A0B] to-[#1A1A1D]/20 border border-[#1A1A1D]/50 shadow-2xl shadow-black/25">
           <div className="p-6 space-y-6">
             <div className="flex items-center justify-between gap-4 flex-wrap">
               <div className="flex items-center gap-3">
                 <div className="p-2 bg-linear-to-r from-[#EA384D]/20 to-[#D31027]/20 rounded-lg">
-                  <ShieldCheckIcon className="text-[#EA384D] text-xl" size={24} />
+                  <ShieldCheckIcon
+                    className="text-[#EA384D] text-xl"
+                    size={24}
+                  />
                 </div>
                 <div>
                   <h3 className="text-white text-lg font-bold">User Actions</h3>
@@ -98,11 +114,12 @@ export default function UserActions() {
                   <span>Moderation Notes</span>
                 </div>
                 <p className="text-xs text-gray-400">
-                  Bans apply instantly and prevent the user from accessing trading features until
-                  they are unbanned.
+                  Bans apply instantly and prevent the user from accessing
+                  trading features until they are unbanned.
                 </p>
                 <p className="text-xs text-gray-500">
-                  Reasons help the team keep track of enforcement history but are not required.
+                  Reasons help the team keep track of enforcement history but
+                  are not required.
                 </p>
               </div>
             </div>

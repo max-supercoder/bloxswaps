@@ -1,7 +1,20 @@
-import { Accordion, AccordionItem, cn, Divider, Input, Slider } from "@heroui/react";
+import {
+  Accordion,
+  AccordionItem,
+  cn,
+  Divider,
+  Input,
+  Slider,
+} from "@heroui/react";
 import { useProductFiltersStore } from "@web/src/stores/productFilters";
 import { useTranslations } from "next-intl";
-import { type ChangeEvent, useCallback, useEffect, useRef, useState } from "react";
+import {
+  type ChangeEvent,
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+} from "react";
 import AnimatedImage from "../../ui/common/AnimatedImage";
 
 interface PriceSelectorProps {
@@ -31,7 +44,8 @@ export default function PriceSelector({
   );
   const storePriceFilter = useProductFiltersStore(
     useCallback(
-      (state) => (isRight ? state.filters.receive.price : state.filters.send.price),
+      (state) =>
+        isRight ? state.filters.receive.price : state.filters.send.price,
       [isRight],
     ),
   );
@@ -72,10 +86,15 @@ export default function PriceSelector({
       const clampedMax = Math.min(Math.max(min, max), highestPrice); // Ensure max <= highestPrice
 
       const currentFilters = useProductFiltersStore.getState().filters;
-      const targetFilter = isRight ? currentFilters.receive : currentFilters.send;
+      const targetFilter = isRight
+        ? currentFilters.receive
+        : currentFilters.send;
 
       // Update store only if values actually changed
-      if (targetFilter.price.min !== clampedMin || targetFilter.price.max !== clampedMax) {
+      if (
+        targetFilter.price.min !== clampedMin ||
+        targetFilter.price.max !== clampedMax
+      ) {
         const newFilters = { ...currentFilters };
         if (isRight) {
           newFilters.receive = {
@@ -83,7 +102,10 @@ export default function PriceSelector({
             price: { min: clampedMin, max: clampedMax },
           };
         } else {
-          newFilters.send = { ...newFilters.send, price: { min: clampedMin, max: clampedMax } };
+          newFilters.send = {
+            ...newFilters.send,
+            price: { min: clampedMin, max: clampedMax },
+          };
         }
         setFilters(newFilters);
       }
@@ -134,7 +156,10 @@ export default function PriceSelector({
 
       if (type === "min") {
         // Clamp new min: >= lowestPrice, <= currentMax, <= highestPrice
-        newMin = Math.max(lowestPrice, Math.min(inputVal, currentMax, highestPrice));
+        newMin = Math.max(
+          lowestPrice,
+          Math.min(inputVal, currentMax, highestPrice),
+        );
       } else {
         // type === 'max'
         // Clamp new max: >= currentMin, <= highestPrice
@@ -174,7 +199,8 @@ export default function PriceSelector({
         className="mt-5 rounded-lg shadow-none!"
         classNames={{
           heading: "font-semibold text-xs leading-4",
-          trigger: "!py-0 pb-2 justify-between data-[focus-visible=true]:outline-none",
+          trigger:
+            "!py-0 pb-2 justify-between data-[focus-visible=true]:outline-none",
           indicator: "data-[open=true]:-rotate-90 transition text-white/30",
           content: "py-0 text-left flex flex-col gap-2.5",
           title: "text-white/80 text-[13px] font-semibold tracking-wide",
@@ -190,7 +216,8 @@ export default function PriceSelector({
               input:
                 "outline-none! border-none! ring-0! placeholder:text-white/30 h-7 px-1! text-xs no-spinners caret-white/50",
               innerWrapper: "h-full",
-              inputWrapper: "h-full min-h-7 pl-2 pr-1 bg-white/4! border border-white/6 rounded-lg shadow-none! after:hidden! group-data-[focus=true]:border-white/10!",
+              inputWrapper:
+                "h-full min-h-7 pl-2 pr-1 bg-white/4! border border-white/6 rounded-lg shadow-none! after:hidden! group-data-[focus=true]:border-white/10!",
             }}
             id="min-input"
             max={highestPrice}
@@ -198,7 +225,12 @@ export default function PriceSelector({
             placeholder="1"
             startContent={
               <div className="pointer-events-none flex h-full items-center">
-                <AnimatedImage alt="coin" height={16} src="/images/coin.png" width={16} />
+                <AnimatedImage
+                  alt="coin"
+                  height={16}
+                  src="/images/coin.png"
+                  width={16}
+                />
               </div>
             }
             step={1}
@@ -213,7 +245,8 @@ export default function PriceSelector({
               input:
                 "outline-none! border-none! ring-0! placeholder:text-white/30 h-7 px-1! text-xs no-spinners caret-white/50",
               innerWrapper: "h-full",
-              inputWrapper: "h-full min-h-7 pl-2 pr-1 bg-white/4! border border-white/6 rounded-lg shadow-none! after:hidden! group-data-[focus=true]:border-white/10!",
+              inputWrapper:
+                "h-full min-h-7 pl-2 pr-1 bg-white/4! border border-white/6 rounded-lg shadow-none! after:hidden! group-data-[focus=true]:border-white/10!",
             }}
             id="max-input"
             max={highestPrice}
@@ -221,7 +254,12 @@ export default function PriceSelector({
             placeholder="1"
             startContent={
               <div className="pointer-events-none flex h-full items-center">
-                <AnimatedImage alt="coin" height={16} src="/images/coin.png" width={16} />
+                <AnimatedImage
+                  alt="coin"
+                  height={16}
+                  src="/images/coin.png"
+                  width={16}
+                />
               </div>
             }
             step={1}
@@ -236,7 +274,8 @@ export default function PriceSelector({
           classNames={{
             trackWrapper: "w-full p-0",
             track: "w-full px-0 h-[5px] bg-white/10 rounded-full border-x-0",
-            filler: "w-full bg-linear-to-r from-[#D31027] to-[#EA384D] transition-transform rounded-full",
+            filler:
+              "w-full bg-linear-to-r from-[#D31027] to-[#EA384D] transition-transform rounded-full",
           }}
           isDisabled={highestPrice === 0}
           maxValue={highestPrice}

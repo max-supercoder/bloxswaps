@@ -10,8 +10,8 @@ import {
 } from "@heroui/react";
 import { CaretDownIcon } from "@phosphor-icons/react";
 import {
-  Header as NavigationData,
   type NavDropdownItem,
+  Header as NavigationData,
   type NavigationItem,
 } from "@web/data/Navigation";
 import { useGetAppliedAffiliateCode } from "@web/src/hooks/user/useAffiliateQueries";
@@ -44,7 +44,10 @@ const itemVariants: Variants = {
 function DropdownNav({
   item,
   onDrawerClose,
-}: { item: NavDropdownItem; onDrawerClose?: () => void }) {
+}: {
+  item: NavDropdownItem;
+  onDrawerClose?: () => void;
+}) {
   const hasActiveChild = item.children.some((child) => child.isActive);
 
   return (
@@ -61,12 +64,16 @@ function DropdownNav({
           )}
           startContent={
             item.icon ? (
-              <span className={cn(hasActiveChild ? "text-white" : "text-white/70")}>
+              <span
+                className={cn(hasActiveChild ? "text-white" : "text-white/70")}
+              >
                 {item.icon}
               </span>
             ) : undefined
           }
-          endContent={<CaretDownIcon size={14} weight="bold" className="text-white/50" />}
+          endContent={
+            <CaretDownIcon size={14} weight="bold" className="text-white/50" />
+          }
           variant="light"
         >
           {item.name}
@@ -81,9 +88,7 @@ function DropdownNav({
         {item.children.map((child) => (
           <DropdownItem
             key={child.path as string}
-            startContent={
-              <span className="text-white/70">{child.icon}</span>
-            }
+            startContent={<span className="text-white/70">{child.icon}</span>}
             href={child.path as string}
             onPress={() => onDrawerClose?.()}
             className={cn(child.isActive && "font-semibold")}
@@ -96,7 +101,10 @@ function DropdownNav({
   );
 }
 
-export default function Navigation({ onDrawerClose, mode = "expanded" }: Props) {
+export default function Navigation({
+  onDrawerClose,
+  mode = "expanded",
+}: Props) {
   const pathname = usePathname();
   const t = useTranslations();
   const locale = useLocale();
@@ -142,7 +150,12 @@ export default function Navigation({ onDrawerClose, mode = "expanded" }: Props) 
 
         if (item.kind === "dropdown") {
           return (
-            <motion.li key={key} className="list-none w-fit" exit="exit" variants={itemVariants}>
+            <motion.li
+              key={key}
+              className="list-none w-fit"
+              exit="exit"
+              variants={itemVariants}
+            >
               <DropdownNav item={item} onDrawerClose={onDrawerClose} />
             </motion.li>
           );
@@ -150,7 +163,12 @@ export default function Navigation({ onDrawerClose, mode = "expanded" }: Props) 
 
         if (item.kind === "action") {
           return (
-            <motion.li key={key} className="list-none w-fit" exit="exit" variants={itemVariants}>
+            <motion.li
+              key={key}
+              className="list-none w-fit"
+              exit="exit"
+              variants={itemVariants}
+            >
               <Button
                 className={cn(
                   "h-9 min-w-0 rounded-md px-3 text-sm font-medium",
@@ -171,7 +189,12 @@ export default function Navigation({ onDrawerClose, mode = "expanded" }: Props) 
         }
 
         return (
-          <motion.li key={key} className="list-none w-max" exit="exit" variants={itemVariants}>
+          <motion.li
+            key={key}
+            className="list-none w-max"
+            exit="exit"
+            variants={itemVariants}
+          >
             <Link
               aria-current={item.isActive ? "page" : undefined}
               className={cn(
@@ -183,7 +206,12 @@ export default function Navigation({ onDrawerClose, mode = "expanded" }: Props) 
               href={item.path}
               onClick={() => onDrawerClose?.()}
             >
-              <span className={cn("text-base", item.isActive ? "text-white" : "text-white/70")}>
+              <span
+                className={cn(
+                  "text-base",
+                  item.isActive ? "text-white" : "text-white/70",
+                )}
+              >
                 {item.icon}
               </span>
               <span>{item.name}</span>

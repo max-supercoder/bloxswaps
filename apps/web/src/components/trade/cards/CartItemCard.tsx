@@ -6,8 +6,8 @@ import { abbreviatePrice } from "@web/src/lib/utils";
 import { type SelectableItem, useCartStore } from "@web/src/stores/cart";
 import { useTradeStore } from "@web/src/stores/trade";
 import Decimal from "decimal.js";
-import { useTranslations } from "next-intl";
 import Image from "next/image";
+import { useTranslations } from "next-intl";
 import { memo, useCallback, useMemo } from "react";
 import { IoMdCart } from "react-icons/io";
 import { getRarityColor, getRarityGradient } from "./utils/color";
@@ -22,7 +22,13 @@ function CartItemQuantity({ quantity }: { quantity: number }) {
   );
 }
 
-function CartItemHoverOverlay({ onClick, clearText }: { onClick: () => void; clearText: string }) {
+function CartItemHoverOverlay({
+  onClick,
+  clearText,
+}: {
+  onClick: () => void;
+  clearText: string;
+}) {
   return (
     <button
       type="button"
@@ -47,7 +53,12 @@ interface CartItemCardProps {
   onRemove?: (item: SelectableItem) => void;
 }
 
-const CartItemCard = ({ item, isRight = false, disabled = false, onRemove }: CartItemCardProps) => {
+const CartItemCard = ({
+  item,
+  isRight = false,
+  disabled = false,
+  onRemove,
+}: CartItemCardProps) => {
   const t = useTranslations();
 
   // Special chroma properties
@@ -59,13 +70,19 @@ const CartItemCard = ({ item, isRight = false, disabled = false, onRemove }: Car
     [item.rarity, item.chroma],
   );
 
-  const rarityGradient = useMemo(() => getRarityGradient(item.rarity), [item.rarity]);
+  const rarityGradient = useMemo(
+    () => getRarityGradient(item.rarity),
+    [item.rarity],
+  );
 
   const itemPrice = isRight
     ? item.currentPrices?.sellPrice?.toString() || "0"
     : item.currentPrices?.buyPrice?.toString() || "0";
 
-  const { removeItemFromSelectedSendItems, removeItemFromSelectedReceiveItems } = useCartStore();
+  const {
+    removeItemFromSelectedSendItems,
+    removeItemFromSelectedReceiveItems,
+  } = useCartStore();
   const { activeTrade } = useTradeStore();
   const hasActiveTrade = !!activeTrade;
 
@@ -154,7 +171,10 @@ const CartItemCard = ({ item, isRight = false, disabled = false, onRemove }: Car
 
         {/* Hover overlay for removal */}
         {!disabled && !hasActiveTrade && (
-          <CartItemHoverOverlay clearText={t("PAGES.TRADE.COMMON.REMOVE")} onClick={handleRemove} />
+          <CartItemHoverOverlay
+            clearText={t("PAGES.TRADE.COMMON.REMOVE")}
+            onClick={handleRemove}
+          />
         )}
       </div>
     </div>

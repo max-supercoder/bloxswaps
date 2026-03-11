@@ -8,7 +8,11 @@ interface HeartIconProps {
   className?: string;
 }
 
-export default function HeartIcon({ filled = false, size = 14, className = "" }: HeartIconProps) {
+export default function HeartIcon({
+  filled = false,
+  size = 14,
+  className = "",
+}: HeartIconProps) {
   return (
     <motion.svg
       xmlns="http://www.w3.org/2000/svg"

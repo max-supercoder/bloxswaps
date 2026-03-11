@@ -19,29 +19,40 @@ const MobileTradeButton: React.FC<MobileTradeButtonProps> = ({
   cancelCooldownRemainingSeconds,
   cancelCooldownInitialSeconds,
 }) => {
-  const { selectedSendItems, selectedReceiveItems, setMobileCartTab } = useCartStore();
+  const { selectedSendItems, selectedReceiveItems, setMobileCartTab } =
+    useCartStore();
   const t = useTranslations();
   const isCooldownActive = cancelCooldownRemainingSeconds != null;
   const totalSendValue = useMemo(() => {
     return selectedSendItems.reduce(
-      (acc, item) => acc + (Number(item.currentPrices.buyPrice) || 0) * item.selectedQuantity,
+      (acc, item) =>
+        acc +
+        (Number(item.currentPrices.buyPrice) || 0) * item.selectedQuantity,
       0,
     );
   }, [selectedSendItems]);
 
   const totalReceiveValue = useMemo(() => {
     return selectedReceiveItems.reduce(
-      (acc, item) => acc + (Number(item.currentPrices.sellPrice) || 0) * item.selectedQuantity,
+      (acc, item) =>
+        acc +
+        (Number(item.currentPrices.sellPrice) || 0) * item.selectedQuantity,
       0,
     );
   }, [selectedReceiveItems]);
 
   const totalSendItemCount = useMemo(() => {
-    return selectedSendItems.reduce((acc, item) => acc + item.selectedQuantity, 0);
+    return selectedSendItems.reduce(
+      (acc, item) => acc + item.selectedQuantity,
+      0,
+    );
   }, [selectedSendItems]);
 
   const totalReceiveItemCount = useMemo(() => {
-    return selectedReceiveItems.reduce((acc, item) => acc + item.selectedQuantity, 0);
+    return selectedReceiveItems.reduce(
+      (acc, item) => acc + item.selectedQuantity,
+      0,
+    );
   }, [selectedReceiveItems]);
 
   const handleOpenCartModal = useCallback(
@@ -73,10 +84,16 @@ const MobileTradeButton: React.FC<MobileTradeButtonProps> = ({
               </p>
               <div className="flex items-center gap-1.5 mt-0.5">
                 <span className="min-w-20 inline-block text-left">
-                  <AnimatedNumber className="gap-1" prefix={<CoinIcon />} value={totalSendValue} />
+                  <AnimatedNumber
+                    className="gap-1"
+                    prefix={<CoinIcon />}
+                    value={totalSendValue}
+                  />
                 </span>
                 <div className="h-5 w-5 flex items-center justify-center rounded-full bg-black/30">
-                  <p className="text-center text-white text-xs font-bold">{totalSendItemCount}</p>
+                  <p className="text-center text-white text-xs font-bold">
+                    {totalSendItemCount}
+                  </p>
                 </div>
               </div>
               {/* Divider line */}
@@ -85,7 +102,9 @@ const MobileTradeButton: React.FC<MobileTradeButtonProps> = ({
 
             <button
               className={`flex flex-col items-center justify-center w-full min-w-0 bg-transparent p-0 ${
-                isCooldownActive ? "cursor-not-allowed opacity-65" : "cursor-pointer"
+                isCooldownActive
+                  ? "cursor-not-allowed opacity-65"
+                  : "cursor-pointer"
               }`}
               disabled={isCooldownActive}
               type="button"
@@ -99,7 +118,11 @@ const MobileTradeButton: React.FC<MobileTradeButtonProps> = ({
                   seconds={cancelCooldownRemainingSeconds ?? 0}
                   size={30}
                   strokeWidth={3}
-                  totalSeconds={cancelCooldownInitialSeconds ?? cancelCooldownRemainingSeconds ?? 1}
+                  totalSeconds={
+                    cancelCooldownInitialSeconds ??
+                    cancelCooldownRemainingSeconds ??
+                    1
+                  }
                   valueClassName="text-[8px]"
                 />
               ) : (

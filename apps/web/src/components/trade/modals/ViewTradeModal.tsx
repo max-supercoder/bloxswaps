@@ -3,10 +3,16 @@ import { useTradeCalculations } from "@web/src/hooks/trade/useTradeCalculations"
 import type { SelectableItem } from "@web/src/stores/cart";
 import { useTradeStore } from "@web/src/stores/trade";
 import { getItemCardStylings } from "@web/src/utils/itemStyles";
-import { useTranslations } from "next-intl";
 import Image from "next/image";
+import { useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
-import { IoArrowDown, IoArrowUp, IoChevronDown, IoChevronUp, IoClose } from "react-icons/io5";
+import {
+  IoArrowDown,
+  IoArrowUp,
+  IoChevronDown,
+  IoChevronUp,
+  IoClose,
+} from "react-icons/io5";
 import CoinIcon from "../../ui/icons/CoinIcon";
 
 interface ViewTradeModalProps {
@@ -16,7 +22,12 @@ interface ViewTradeModalProps {
   receiveItems: SelectableItem[];
 }
 
-const ViewTradeModal = ({ isOpen, onClose, sendItems, receiveItems }: ViewTradeModalProps) => {
+const ViewTradeModal = ({
+  isOpen,
+  onClose,
+  sendItems,
+  receiveItems,
+}: ViewTradeModalProps) => {
   const { activeTrade } = useTradeStore();
   const [showSendItems, setShowSendItems] = useState(false);
   const [showReceiveItems, setShowReceiveItems] = useState(false);
@@ -125,7 +136,9 @@ const ViewTradeModal = ({ isOpen, onClose, sendItems, receiveItems }: ViewTradeM
                 </span>
                 <div className="flex items-center mt-1">
                   <CoinIcon />
-                  <span className="ml-1 font-bold">{String(netTradeValue)}</span>
+                  <span className="ml-1 font-bold">
+                    {String(netTradeValue)}
+                  </span>
                   {Number(netTradeValue) >= 0 ? (
                     <IoArrowUp className="text-emerald-500 ml-0.5" size={14} />
                   ) : (
@@ -152,7 +165,9 @@ const ViewTradeModal = ({ isOpen, onClose, sendItems, receiveItems }: ViewTradeM
                 </span>
                 <div className="flex items-center">
                   <CoinIcon />
-                  <span className="ml-1 text-white font-medium">{String(amountNeeded)}</span>
+                  <span className="ml-1 text-white font-medium">
+                    {String(amountNeeded)}
+                  </span>
                 </div>
               </div>
             )}
@@ -173,7 +188,10 @@ const ViewTradeModal = ({ isOpen, onClose, sendItems, receiveItems }: ViewTradeM
                   </h4>
                   <span className="ml-2 text-xs text-gray-400 px-1.5 py-0.5 rounded-full bg-[#0C0E15]/70">
                     {t("COMMON.ITEM", {
-                      count: sendItems.reduce((acc, item) => acc + item.selectedQuantity, 0),
+                      count: sendItems.reduce(
+                        (acc, item) => acc + item.selectedQuantity,
+                        0,
+                      ),
                     })}
                   </span>
                 </div>
@@ -190,7 +208,10 @@ const ViewTradeModal = ({ isOpen, onClose, sendItems, receiveItems }: ViewTradeM
                     sortedSendItems
                       .slice(0, 5)
                       .map((item, idx) => (
-                        <ItemPreview key={`send-preview-${item.id}-${idx}`} item={item} />
+                        <ItemPreview
+                          key={`send-preview-${item.id}-${idx}`}
+                          item={item}
+                        />
                       ))
                   ) : (
                     <div className="text-center py-2 text-gray-400 italic text-xs w-full">
@@ -207,7 +228,11 @@ const ViewTradeModal = ({ isOpen, onClose, sendItems, receiveItems }: ViewTradeM
                 <div className="max-h-[200px] overflow-y-auto p-2 space-y-2">
                   {sortedSendItems.length > 0 ? (
                     sortedSendItems.map((item, idx) => (
-                      <TradeItemCard key={`send-${item.id}-${idx}`} item={item} type="send" />
+                      <TradeItemCard
+                        key={`send-${item.id}-${idx}`}
+                        item={item}
+                        type="send"
+                      />
                     ))
                   ) : (
                     <div className="text-center py-4 text-gray-400 italic">
@@ -231,7 +256,10 @@ const ViewTradeModal = ({ isOpen, onClose, sendItems, receiveItems }: ViewTradeM
                   </h4>
                   <span className="ml-2 text-xs text-gray-400 px-1.5 py-0.5 rounded-full bg-[#0C0E15]/70">
                     {t("COMMON.ITEM", {
-                      count: receiveItems.reduce((acc, item) => acc + item.selectedQuantity, 0),
+                      count: receiveItems.reduce(
+                        (acc, item) => acc + item.selectedQuantity,
+                        0,
+                      ),
                     })}
                   </span>
                 </div>
@@ -248,7 +276,10 @@ const ViewTradeModal = ({ isOpen, onClose, sendItems, receiveItems }: ViewTradeM
                     sortedReceiveItems
                       .slice(0, 5)
                       .map((item, idx) => (
-                        <ItemPreview key={`receive-preview-${item.id}-${idx}`} item={item} />
+                        <ItemPreview
+                          key={`receive-preview-${item.id}-${idx}`}
+                          item={item}
+                        />
                       ))
                   ) : (
                     <div className="text-center py-2 text-gray-400 italic text-xs w-full">
@@ -265,7 +296,11 @@ const ViewTradeModal = ({ isOpen, onClose, sendItems, receiveItems }: ViewTradeM
                 <div className="max-h-[200px] overflow-y-auto p-2 space-y-2">
                   {sortedReceiveItems.length > 0 ? (
                     sortedReceiveItems.map((item, idx) => (
-                      <TradeItemCard key={`receive-${item.id}-${idx}`} item={item} type="receive" />
+                      <TradeItemCard
+                        key={`receive-${item.id}-${idx}`}
+                        item={item}
+                        type="receive"
+                      />
                     ))
                   ) : (
                     <div className="text-center py-4 text-gray-400 italic">
@@ -290,7 +325,9 @@ const ViewTradeModal = ({ isOpen, onClose, sendItems, receiveItems }: ViewTradeM
 // Compact preview for items
 const ItemPreview = ({ item }: { item: SelectableItem }) => {
   const t = useTranslations();
-  const { typeColor } = getItemCardStylings(item.chroma ? "CHROMA" : item.rarity);
+  const { typeColor } = getItemCardStylings(
+    item.chroma ? "CHROMA" : item.rarity,
+  );
 
   return (
     <div className="min-w-10 w-10 h-10 bg-[#0C0E15] rounded-md overflow-hidden flex flex-col items-center justify-center relative">
@@ -326,7 +363,9 @@ interface TradeItemCardProps {
 const TradeItemCard = ({ item, type }: TradeItemCardProps) => {
   const t = useTranslations();
   // Helper function to get color class based on rarity
-  const { typeColor } = getItemCardStylings(item.chroma ? "CHROMA" : item.rarity);
+  const { typeColor } = getItemCardStylings(
+    item.chroma ? "CHROMA" : item.rarity,
+  );
 
   return (
     <div className="flex items-center p-2 rounded-lg bg-[#1A1D26]/80 hover:bg-[#1A1D26] border border-[#323951]/50 transition-all">

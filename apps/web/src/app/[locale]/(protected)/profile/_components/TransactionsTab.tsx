@@ -2,6 +2,7 @@
 
 import { SiteBalanceTransactionReason } from "@bloxswaps/database";
 import {
+  addToast,
   Checkbox,
   Pagination,
   Popover,
@@ -16,9 +17,13 @@ import {
   TableColumn,
   TableHeader,
   TableRow,
-  addToast,
 } from "@heroui/react";
-import { CaretDownIcon, CaretRightIcon, CaretUpDownIcon, FunnelIcon } from "@phosphor-icons/react";
+import {
+  CaretDownIcon,
+  CaretRightIcon,
+  CaretUpDownIcon,
+  FunnelIcon,
+} from "@phosphor-icons/react";
 import CoinIcon from "@web/src/components/ui/icons/CoinIcon";
 import { useUserTransactionsQuery } from "@web/src/hooks/user/useTransactionsQuery";
 import { motion } from "framer-motion";
@@ -30,7 +35,8 @@ const ALL_REASONS = Object.values(SiteBalanceTransactionReason);
 
 const PAGE_SIZE_OPTIONS = [10, 25, 50];
 
-const formatDate = (date: Date | string, locale: string) => new Date(date).toLocaleString(locale);
+const formatDate = (date: Date | string, locale: string) =>
+  new Date(date).toLocaleString(locale);
 
 const formatAmount = (amount: string | number | { toString(): string }) => {
   const num = parseFloat(String(amount));
@@ -45,15 +51,35 @@ const getAmountColor = (amount: string | number | { toString(): string }) => {
 const getReasonColor = (reason: string) => {
   switch (reason) {
     case "TRADE":
-      return { bg: "bg-blue-900/30", border: "border-blue-500/30", text: "text-blue-400" };
+      return {
+        bg: "bg-blue-900/30",
+        border: "border-blue-500/30",
+        text: "text-blue-400",
+      };
     case "AFFILIATE":
-      return { bg: "bg-purple-900/30", border: "border-purple-500/30", text: "text-purple-400" };
+      return {
+        bg: "bg-purple-900/30",
+        border: "border-purple-500/30",
+        text: "text-purple-400",
+      };
     case "ADMIN":
-      return { bg: "bg-yellow-900/30", border: "border-yellow-500/30", text: "text-yellow-400" };
+      return {
+        bg: "bg-yellow-900/30",
+        border: "border-yellow-500/30",
+        text: "text-yellow-400",
+      };
     case "BONUS":
-      return { bg: "bg-green-900/30", border: "border-green-500/30", text: "text-green-400" };
+      return {
+        bg: "bg-green-900/30",
+        border: "border-green-500/30",
+        text: "text-green-400",
+      };
     default:
-      return { bg: "bg-gray-900/30", border: "border-gray-500/30", text: "text-gray-400" };
+      return {
+        bg: "bg-gray-900/30",
+        border: "border-gray-500/30",
+        text: "text-gray-400",
+      };
   }
 };
 
@@ -66,7 +92,9 @@ export default function TransactionsTab() {
   const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = useState(10);
   const [sortDir, setSortDir] = useState<SortDir>("desc");
-  const [selectedReasons, setSelectedReasons] = useState<Set<string>>(new Set(ALL_REASONS));
+  const [selectedReasons, setSelectedReasons] = useState<Set<string>>(
+    new Set(ALL_REASONS),
+  );
   const [expandedRows, setExpandedRows] = useState<Set<string>>(new Set());
   const [copiedTradeId, setCopiedTradeId] = useState<string | null>(null);
 
@@ -81,7 +109,8 @@ export default function TransactionsTab() {
     });
   };
 
-  const toggleSort = () => setSortDir((prev) => (prev === "asc" ? "desc" : "asc"));
+  const toggleSort = () =>
+    setSortDir((prev) => (prev === "asc" ? "desc" : "asc"));
 
   const toggleReason = (reason: string, checked: boolean) => {
     setSelectedReasons((prev) => {
@@ -115,7 +144,10 @@ export default function TransactionsTab() {
     });
   }, [filteredTransactions, sortDir]);
 
-  const pageCount = Math.max(1, Math.ceil(sortedTransactions.length / pageSize));
+  const pageCount = Math.max(
+    1,
+    Math.ceil(sortedTransactions.length / pageSize),
+  );
 
   const pagedTransactions = useMemo(() => {
     const start = (page - 1) * pageSize;
@@ -225,7 +257,9 @@ export default function TransactionsTab() {
                           classNames={{ label: "text-xs text-white" }}
                           isSelected={selectedReasons.has(reason)}
                           size="sm"
-                          onValueChange={(checked) => toggleReason(reason, checked)}
+                          onValueChange={(checked) =>
+                            toggleReason(reason, checked)
+                          }
                         >
                           {reason}
                         </Checkbox>
@@ -245,7 +279,9 @@ export default function TransactionsTab() {
                 const tradeId = tx.tradeId;
                 const expandable = !!tradeId;
                 const isExpanded = expandedRows.has(String(tx.id));
-                const siblingCount = tradeId ? (siblingCountByTrade.get(tradeId) ?? 0) : 0;
+                const siblingCount = tradeId
+                  ? (siblingCountByTrade.get(tradeId) ?? 0)
+                  : 0;
 
                 const rows = [
                   <TableRow
@@ -260,9 +296,15 @@ export default function TransactionsTab() {
                         />
                         {expandable ? (
                           isExpanded ? (
-                            <CaretDownIcon className="text-gray-400" size={16} />
+                            <CaretDownIcon
+                              className="text-gray-400"
+                              size={16}
+                            />
                           ) : (
-                            <CaretRightIcon className="text-gray-400" size={16} />
+                            <CaretRightIcon
+                              className="text-gray-400"
+                              size={16}
+                            />
                           )
                         ) : (
                           <span className="w-4" />
@@ -277,7 +319,9 @@ export default function TransactionsTab() {
                     <TableCell>
                       <div className="flex items-center gap-1">
                         <CoinIcon className="w-4 h-4" />
-                        <span className={`font-mono text-sm font-medium ${amountColor}`}>
+                        <span
+                          className={`font-mono text-sm font-medium ${amountColor}`}
+                        >
                           {formatAmount(tx.amount)}
                         </span>
                       </div>
@@ -293,7 +337,9 @@ export default function TransactionsTab() {
                       <div className="flex items-center gap-1">
                         <CoinIcon className="w-3 h-3 opacity-60" />
                         <span className="text-gray-400 text-xs font-mono">
-                          {parseFloat(String(tx.startingSiteBalance)).toFixed(2)}
+                          {parseFloat(String(tx.startingSiteBalance)).toFixed(
+                            2,
+                          )}
                         </span>
                       </div>
                     </TableCell>
@@ -310,7 +356,9 @@ export default function TransactionsTab() {
                         <div className="flex items-center gap-1.5">
                           <button
                             className="text-blue-400/70 text-xs font-mono hover:text-blue-300 transition-colors cursor-copy"
-                            title={copiedTradeId === tradeId ? "Copied" : tradeId}
+                            title={
+                              copiedTradeId === tradeId ? "Copied" : tradeId
+                            }
                             type="button"
                             onClick={(event) => {
                               event.stopPropagation();
@@ -336,9 +384,15 @@ export default function TransactionsTab() {
 
                 if (isExpanded && tx.tradeId) {
                   rows.push(
-                    <TableRow key={`${tx.id}-expanded`} className="bg-[#060607]">
+                    <TableRow
+                      key={`${tx.id}-expanded`}
+                      className="bg-[#060607]"
+                    >
                       <TableCell className="p-0" colSpan={7}>
-                        <TransactionTradeDetails botTradeId={tx.botTradeId} tradeId={tx.tradeId} />
+                        <TransactionTradeDetails
+                          botTradeId={tx.botTradeId}
+                          tradeId={tx.tradeId}
+                        />
                       </TableCell>
                     </TableRow>,
                   );
@@ -361,7 +415,9 @@ export default function TransactionsTab() {
           })}
           {sortedTransactions.length !== transactions.length && (
             <span className="text-gray-500 ml-1">
-              {t("TRANSACTIONS.SHOWING_TOTAL", { total: String(transactions.length) })}
+              {t("TRANSACTIONS.SHOWING_TOTAL", {
+                total: String(transactions.length),
+              })}
             </span>
           )}
         </div>
@@ -378,7 +434,8 @@ export default function TransactionsTab() {
             }}
             popoverProps={{
               shouldCloseOnScroll: false,
-              portalContainer: typeof window !== "undefined" ? document.body : undefined,
+              portalContainer:
+                typeof window !== "undefined" ? document.body : undefined,
             }}
             selectedKeys={new Set([String(pageSize)])}
             selectionMode="single"

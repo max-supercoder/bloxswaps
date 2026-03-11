@@ -1,7 +1,7 @@
 import type { InventoryItem } from "@web/src/@types/api.responses";
 import Client from "@web/src/app/[locale]/(static)/mm2-trade-checker/client";
-import { getSiteItemsCached } from "@web/src/lib/api/inventory";
 import { routing } from "@web/src/i18n/routing";
+import { getSiteItemsCached } from "@web/src/lib/api/inventory";
 import generateSEO, {
   generateCanonicalUrl,
   generateHreflangAlternates,
@@ -14,11 +14,24 @@ export const revalidate = 3600;
 
 export const generateMetadata = async ({
   params,
-}: { params: Promise<{ locale: Locale }> }) => {
+}: {
+  params: Promise<{ locale: Locale }>;
+}) => {
   const { locale } = await params;
-  const t = await getTranslations({ locale, namespace: "PAGES.TRADE_CHECKER.SEO" });
-  const canonical = generateCanonicalUrl("/mm2-trade-checker", locale, routing.defaultLocale);
-  const languages = generateHreflangAlternates("/mm2-trade-checker", routing.locales, routing.defaultLocale);
+  const t = await getTranslations({
+    locale,
+    namespace: "PAGES.TRADE_CHECKER.SEO",
+  });
+  const canonical = generateCanonicalUrl(
+    "/mm2-trade-checker",
+    locale,
+    routing.defaultLocale,
+  );
+  const languages = generateHreflangAlternates(
+    "/mm2-trade-checker",
+    routing.locales,
+    routing.defaultLocale,
+  );
 
   return generateSEO({
     title: t("TITLE"),

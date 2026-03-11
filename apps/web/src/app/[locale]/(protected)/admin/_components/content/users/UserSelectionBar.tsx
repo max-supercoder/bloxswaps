@@ -14,7 +14,9 @@ interface UserSelectionBarProps {
   onOpenSearch: () => void;
 }
 
-export default function UserSelectionBar({ onOpenSearch }: UserSelectionBarProps) {
+export default function UserSelectionBar({
+  onOpenSearch,
+}: UserSelectionBarProps) {
   const { selectedUser, clearSelectedUser } = useAdminStore();
 
   const { data: balanceData, isPending: isLoadingBalance } = useQuery({
@@ -24,7 +26,7 @@ export default function UserSelectionBar({ onOpenSearch }: UserSelectionBarProps
       return admin.getUserBalance(selectedUser.username);
     },
     enabled: !!selectedUser,
-    staleTime: 30 * 1000
+    staleTime: 30 * 1000,
   });
 
   const balance = Number(balanceData?.data?.siteBalance || 0);
@@ -40,17 +42,29 @@ export default function UserSelectionBar({ onOpenSearch }: UserSelectionBarProps
           variants={ADMIN_ANIMATION_VARIANTS.listItem}
         >
           <div className="flex flex-wrap items-center gap-4 min-w-0">
-            <Avatar className="w-12 h-12 shrink-0" radius="md" src={selectedUser.avatarUrl} />
+            <Avatar
+              className="w-12 h-12 shrink-0"
+              radius="md"
+              src={selectedUser.avatarUrl}
+            />
             <div className="flex flex-col min-w-0">
-              <span className="text-white font-semibold truncate">{selectedUser.displayName}</span>
-              <span className="text-sm text-gray-400 truncate">@{selectedUser.username}</span>
+              <span className="text-white font-semibold truncate">
+                {selectedUser.displayName}
+              </span>
+              <span className="text-sm text-gray-400 truncate">
+                @{selectedUser.username}
+              </span>
             </div>
             <div className="flex items-center gap-2">
               <span className="text-sm text-gray-400">Balance:</span>
               {isLoadingBalance ? (
                 <Spinner color="current" size="sm" />
               ) : (
-                <AnimatedNumber className="gap-1" prefix={<CoinIcon />} value={balance} />
+                <AnimatedNumber
+                  className="gap-1"
+                  prefix={<CoinIcon />}
+                  value={balance}
+                />
               )}
             </div>
           </div>

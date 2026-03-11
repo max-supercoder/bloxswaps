@@ -12,7 +12,9 @@ export async function fetchWithRetry(
   const response = await fetch(url, options);
 
   if (response.status === 429 && retries > 0) {
-    console.warn(`Received 429 from ${url}. Retrying in ${delay}ms... (${retries} retries left)`);
+    console.warn(
+      `Received 429 from ${url}. Retrying in ${delay}ms... (${retries} retries left)`,
+    );
     await new Promise((resolve) => setTimeout(resolve, delay));
     return fetchWithRetry(url, options, retries - 1, delay * 2);
   }
@@ -37,7 +39,9 @@ export const fetchRobloxAvatar = async (userId: string): Promise<string> => {
   return "";
 };
 
-export const fetchRobloxIdentity = async (userId: string): Promise<RobloxIdentityResponse> => {
+export const fetchRobloxIdentity = async (
+  userId: string,
+): Promise<RobloxIdentityResponse> => {
   if (!userId) throw new Error("User ID is required");
 
   try {

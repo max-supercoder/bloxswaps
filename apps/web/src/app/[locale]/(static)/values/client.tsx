@@ -1,7 +1,10 @@
 "use client";
 
 import type { InventoryItem } from "@web/src/@types/api.responses";
-import FiltersBar, { type SortDir, type SortKey } from "@web/src/components/value-sheet/FiltersBar";
+import FiltersBar, {
+  type SortDir,
+  type SortKey,
+} from "@web/src/components/value-sheet/FiltersBar";
 import ItemsTable from "@web/src/components/value-sheet/ItemsTable";
 import PageHeader from "@web/src/components/value-sheet/PageHeader";
 import PaginationFooter from "@web/src/components/value-sheet/PaginationFooter";
@@ -30,7 +33,8 @@ export default function Client({ items }: Props) {
     [items],
   );
   const rarities = useMemo(
-    () => Array.from(new Set(items.map((i) => i.rarity).filter(Boolean))).sort(),
+    () =>
+      Array.from(new Set(items.map((i) => i.rarity).filter(Boolean))).sort(),
     [items],
   );
 
@@ -45,7 +49,9 @@ export default function Client({ items }: Props) {
       out = out.filter((i) => raritySet.has((i.rarity || "").toLowerCase()));
     }
     if (type) {
-      out = out.filter((i) => (i.type || "").toLowerCase() === type.toLowerCase());
+      out = out.filter(
+        (i) => (i.type || "").toLowerCase() === type.toLowerCase(),
+      );
     }
 
     const marketValue = (i: InventoryItem) =>

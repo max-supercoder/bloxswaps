@@ -42,7 +42,9 @@ function SidePanel({
         </span>
         <div className="flex items-center gap-1">
           <CoinIcon className="w-3 h-3 sm:w-3.5 sm:h-3.5" />
-          <span className="text-xs sm:text-sm font-semibold text-gray-300">{displayTotal}</span>
+          <span className="text-xs sm:text-sm font-semibold text-gray-300">
+            {displayTotal}
+          </span>
         </div>
       </div>
 

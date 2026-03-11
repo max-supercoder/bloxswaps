@@ -14,7 +14,11 @@ interface Props {
   isRight?: boolean;
 }
 
-export default function MobileFilter({ isDrawerOpened, onClose, isRight = false }: Props) {
+export default function MobileFilter({
+  isDrawerOpened,
+  onClose,
+  isRight = false,
+}: Props) {
   const t = useTranslations();
   const {
     receiveHighestPrice,
@@ -23,7 +27,9 @@ export default function MobileFilter({ isDrawerOpened, onClose, isRight = false 
     sendLowestPrice,
     resetFilters,
   } = useProductFiltersStore();
-  const setShowFavoritesOnly = useFavoritesStore((state) => state.setShowFavoritesOnly);
+  const setShowFavoritesOnly = useFavoritesStore(
+    (state) => state.setShowFavoritesOnly,
+  );
 
   const highestPrice = useMemo(() => {
     return isRight ? receiveHighestPrice : sendHighestPrice;
@@ -34,11 +40,18 @@ export default function MobileFilter({ isDrawerOpened, onClose, isRight = false 
   }, [isRight, receiveLowestPrice, sendLowestPrice]);
 
   return (
-    <Modal isOpen={isDrawerOpened} scrollBehavior="inside" size="full" onClose={onClose}>
+    <Modal
+      isOpen={isDrawerOpened}
+      scrollBehavior="inside"
+      size="full"
+      onClose={onClose}
+    >
       <ModalContent className="border-transparent outline-none max-h-dvh!">
         <div className="z-50 bg-dark w-full h-dvh flex flex-col overflow-hidden">
           <div className="w-full flex justify-between items-center p-4 border-b-1 border-[#161A26]">
-            <p className="text-white text-lg font-bold ">{t("PAGES.TRADE.FILTERS.TITLE")}</p>
+            <p className="text-white text-lg font-bold ">
+              {t("PAGES.TRADE.FILTERS.TITLE")}
+            </p>
             <Button
               aria-label={isDrawerOpened ? "Close Menu" : "Open Menu"}
               className="min-w-0 w-fit h-fit p-0"

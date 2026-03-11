@@ -21,7 +21,10 @@ interface UserSearchModalProps {
   onOpenChange: (isOpen: boolean) => void;
 }
 
-export default function UserSearchModal({ isOpen, onOpenChange }: UserSearchModalProps) {
+export default function UserSearchModal({
+  isOpen,
+  onOpenChange,
+}: UserSearchModalProps) {
   const { setSelectedUser } = useAdminStore();
   const [searchQuery, setSearchQuery] = useState("");
   const [debouncedQuery, setDebouncedQuery] = useState("");
@@ -70,7 +73,13 @@ export default function UserSearchModal({ isOpen, onOpenChange }: UserSearchModa
       "shadow-lg",
       "shadow-black/10",
     ],
-    input: ["text-white", "placeholder:text-gray-500/70", "text-xs", "border-none", "text-[16px]"],
+    input: [
+      "text-white",
+      "placeholder:text-gray-500/70",
+      "text-xs",
+      "border-none",
+      "text-[16px]",
+    ],
     description: "text-xs text-gray-400 mt-1.5",
     errorMessage: "text-tiny text-danger mt-1",
   };
@@ -129,7 +138,9 @@ export default function UserSearchModal({ isOpen, onOpenChange }: UserSearchModa
           </div>
           <div>
             <h3 className="text-white text-lg font-bold">User Search</h3>
-            <p className="text-sm text-gray-400 font-normal">Search for any user on Roblox</p>
+            <p className="text-sm text-gray-400 font-normal">
+              Search for any user on Roblox
+            </p>
           </div>
         </ModalHeader>
         <ModalBody className="py-6">
@@ -137,7 +148,8 @@ export default function UserSearchModal({ isOpen, onOpenChange }: UserSearchModa
             classNames={{
               base: "w-full",
               listbox: "bg-[#0A0A0B] border-[#1A1A1D]/50 rounded-lg shadow-2xl",
-              popoverContent: "bg-[#0A0A0B] border-[#1A1A1D]/50 rounded-lg shadow-2xl",
+              popoverContent:
+                "bg-[#0A0A0B] border-[#1A1A1D]/50 rounded-lg shadow-2xl",
             }}
             defaultItems={searchResults}
             inputProps={{
@@ -149,11 +161,18 @@ export default function UserSearchModal({ isOpen, onOpenChange }: UserSearchModa
             }}
             items={searchResults}
             placeholder="Start searching for a user..."
-            startContent={<MagnifyingGlassIcon className="text-[#EA384D] text-xl" size={24} />}
+            startContent={
+              <MagnifyingGlassIcon
+                className="text-[#EA384D] text-xl"
+                size={24}
+              />
+            }
             onInputChange={setSearchQuery}
             onSelectionChange={(key) => {
               if (key) {
-                const user = searchResults.find((u) => `${u.id}-${u.username}` === key.toString());
+                const user = searchResults.find(
+                  (u) => `${u.id}-${u.username}` === key.toString(),
+                );
                 if (user) {
                   handleUserSelect(user);
                 }
@@ -173,8 +192,12 @@ export default function UserSearchModal({ isOpen, onOpenChange }: UserSearchModa
                 textValue={item.username}
               >
                 <div className="flex flex-col">
-                  <span className="font-bold text-white">{item.displayName}</span>
-                  <span className="text-xs text-gray-400">@{item.username}</span>
+                  <span className="font-bold text-white">
+                    {item.displayName}
+                  </span>
+                  <span className="text-xs text-gray-400">
+                    @{item.username}
+                  </span>
                 </div>
               </AutocompleteItem>
             )}

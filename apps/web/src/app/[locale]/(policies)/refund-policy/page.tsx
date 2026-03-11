@@ -32,19 +32,21 @@ export default function RefundPolicyPage() {
             </p>
 
             <p className="text-zinc-300 mb-4">
-              Bloxswaps is a trading platform which allows users to instantly buy and sell their
-              favourite MM2 items. As soon as you complete a trade, your items are then listed on
-              the site, making it possible for other users to trade for them.
+              Bloxswaps is a trading platform which allows users to instantly
+              buy and sell their favourite MM2 items. As soon as you complete a
+              trade, your items are then listed on the site, making it possible
+              for other users to trade for them.
             </p>
 
             <p className="text-zinc-300 mb-4">
-              This makes it impossible for you to reverse your trade, as your items might have
-              already been sold.
+              This makes it impossible for you to reverse your trade, as your
+              items might have already been sold.
             </p>
 
             <div className="p-4 bg-[#EA384D]/10 rounded-lg border border-[#EA384D]/20 mt-8">
               <p className="text-zinc-300 font-semibold">
-                Before completing a trade, please do your research and make sure you are satisfied!
+                Before completing a trade, please do your research and make sure
+                you are satisfied!
               </p>
             </div>
           </div>
@@ -56,7 +58,8 @@ export default function RefundPolicyPage() {
               </span>
             </h2>
             <p className="text-zinc-300">
-              If you have any questions about our refund policy, please contact us at:{" "}
+              If you have any questions about our refund policy, please contact
+              us at:{" "}
               <a
                 className="text-[#EA384D] hover:text-[#EA384D]/80 hover:underline transition-all"
                 href="mailto:Support@bloxswaps.com"

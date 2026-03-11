@@ -17,14 +17,24 @@ async function fetchAllBlogPosts(locale: string) {
   }
 }
 
-async function fetchBlogPost(slug: string, locale: string): Promise<BlogPageItem | null> {
+async function fetchBlogPost(
+  slug: string,
+  locale: string,
+): Promise<BlogPageItem | null> {
   const client = getContentfulClient({ preview: false });
-  const result = await client.GetBlogPostBySlug({ slug, preview: false, locale });
+  const result = await client.GetBlogPostBySlug({
+    slug,
+    preview: false,
+    locale,
+  });
   const post = result.blogCollection?.items?.[0];
   return (post as BlogPageItem | null) ?? null;
 }
 
-async function fetchLatestPosts(locale: string, currentPostSlug: string): Promise<BlogPageItem[]> {
+async function fetchLatestPosts(
+  locale: string,
+  currentPostSlug: string,
+): Promise<BlogPageItem[]> {
   const client = getContentfulClient({ preview: false });
   try {
     const result = await client.GetBlogPostCollection({
@@ -38,7 +48,10 @@ async function fetchLatestPosts(locale: string, currentPostSlug: string): Promis
         .slice(0, 3) || [];
     return filteredPosts as BlogPageItem[];
   } catch (error) {
-    console.error(`Error fetching latest blog posts (locale: ${locale}):`, error);
+    console.error(
+      `Error fetching latest blog posts (locale: ${locale}):`,
+      error,
+    );
     return [];
   }
 }
@@ -68,7 +81,10 @@ async function fetchCategoryPosts(categorySlug: string, locale: string) {
       locale,
       limit: 12,
     });
-    return result.categoryCollection?.items?.[0]?.linkedFrom?.entryCollection?.items || [];
+    return (
+      result.categoryCollection?.items?.[0]?.linkedFrom?.entryCollection
+        ?.items || []
+    );
   } catch (error) {
     console.error(`Error fetching category posts:`, error);
     return [];
@@ -98,19 +114,29 @@ const cachedGetLatestPosts = unstable_cache(
 const cachedGetCategory = unstable_cache(
   fetchCategory,
   ["contentful-category"],
-  { tags: ["contentful", "contentful-categories"], revalidate: REVALIDATE_PERIOD },
+  {
+    tags: ["contentful", "contentful-categories"],
+    revalidate: REVALIDATE_PERIOD,
+  },
 );
 
 const cachedGetCategoryPosts = unstable_cache(
   fetchCategoryPosts,
   ["contentful-category-posts"],
-  { tags: ["contentful", "contentful-blogs", "contentful-categories"], revalidate: REVALIDATE_PERIOD },
+  {
+    tags: ["contentful", "contentful-blogs", "contentful-categories"],
+    revalidate: REVALIDATE_PERIOD,
+  },
 );
 
 const getAllBlogPosts = async (locale: string, preview = false) => {
   if (preview) {
     const client = getContentfulClient({ preview: true });
-    const result = await client.GetBlogPostCollection({ limit: 100, preview: true, locale });
+    const result = await client.GetBlogPostCollection({
+      limit: 100,
+      preview: true,
+      locale,
+    });
     return result.blogCollection?.items?.filter((item) => !!item) || [];
   }
   return cachedGetAllBlogPosts(locale);
@@ -123,7 +149,11 @@ const getBlogPost = async (
 ): Promise<BlogPageItem | null> => {
   if (preview) {
     const client = getContentfulClient({ preview: true });
-    const result = await client.GetBlogPostBySlug({ slug, preview: true, locale });
+    const result = await client.GetBlogPostBySlug({
+      slug,
+      preview: true,
+      locale,
+    });
     const post = result.blogCollection?.items?.[0];
     return (post as BlogPageItem | null) ?? null;
   }
@@ -137,7 +167,11 @@ const getLatestPosts = async (
 ): Promise<BlogPageItem[]> => {
   if (preview) {
     const client = getContentfulClient({ preview: true });
-    const result = await client.GetBlogPostCollection({ limit: 4, preview: true, locale });
+    const result = await client.GetBlogPostCollection({
+      limit: 4,
+      preview: true,
+      locale,
+    });
     return (
       (result.blogCollection?.items
         ?.filter((item) => item?.slug !== currentPostSlug && !!item)
@@ -147,16 +181,28 @@ const getLatestPosts = async (
   return cachedGetLatestPosts(locale, currentPostSlug);
 };
 
-const getCategory = async (categorySlug: string, locale: string, preview = false) => {
+const getCategory = async (
+  categorySlug: string,
+  locale: string,
+  preview = false,
+) => {
   if (preview) {
     const client = getContentfulClient({ preview: true });
-    const result = await client.GetCategoryBySlug({ slug: categorySlug, preview: true, locale });
+    const result = await client.GetCategoryBySlug({
+      slug: categorySlug,
+      preview: true,
+      locale,
+    });
     return result.categoryCollection?.items?.[0] ?? null;
   }
   return cachedGetCategory(categorySlug, locale);
 };
 
-const getCategoryPosts = async (categorySlug: string, locale: string, preview = false) => {
+const getCategoryPosts = async (
+  categorySlug: string,
+  locale: string,
+  preview = false,
+) => {
   if (preview) {
     const client = getContentfulClient({ preview: true });
     const result = await client.GetBlogPostsByCategory({
@@ -165,9 +211,18 @@ const getCategoryPosts = async (categorySlug: string, locale: string, preview = 
       locale,
       limit: 12,
     });
-    return result.categoryCollection?.items?.[0]?.linkedFrom?.entryCollection?.items || [];
+    return (
+      result.categoryCollection?.items?.[0]?.linkedFrom?.entryCollection
+        ?.items || []
+    );
   }
   return cachedGetCategoryPosts(categorySlug, locale);
 };
 
-export { getAllBlogPosts, getBlogPost, getCategory, getCategoryPosts, getLatestPosts };
+export {
+  getAllBlogPosts,
+  getBlogPost,
+  getCategory,
+  getCategoryPosts,
+  getLatestPosts,
+};

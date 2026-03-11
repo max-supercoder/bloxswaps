@@ -8,7 +8,7 @@ import type {
   TransactionResponseDto,
   UserBalanceResponseDto,
   UserResponseDto,
-} from '@bloxswaps/dto';
+} from "@bloxswaps/dto";
 
 export type InventoryItem = InventoryItemDetailsResponseDto;
 
@@ -18,7 +18,7 @@ export interface ApiResponse<T> {
   data: T;
 }
 
-export type BotResponse = BotTradeResponseDto['bot'];
+export type BotResponse = BotTradeResponseDto["bot"];
 
 export type SessionResponse = SessionResponseDto;
 export type UserInventoryItem = InventoryItemDetailsResponseDto;
@@ -39,8 +39,10 @@ export type SessionApiResponse = ApiResponse<SessionResponse>;
 export type UserInventoryApiResponse = ApiResponse<UserInventoryItem[]>;
 export type SiteInventoryApiResponse = ApiResponse<SiteInventoryResponse>;
 export type TradePollApiResponse = ApiResponse<TradePollResponse>;
-export type InventoryRequestApiResponse = ApiResponse<InventoryRequestBotResponseDto>;
-export type InventoryRequestPollApiResponse = ApiResponse<InventoryRequestResponseDto>;
+export type InventoryRequestApiResponse =
+  ApiResponse<InventoryRequestBotResponseDto>;
+export type InventoryRequestPollApiResponse =
+  ApiResponse<InventoryRequestResponseDto>;
 export type UserBalanceApiResponse = ApiResponse<UserBalanceResponseDto>;
 
 export interface PassphraseResponse {

@@ -1,5 +1,8 @@
 import { TradeRole } from "@bloxswaps/database";
-import type { ItemDetailsResponseDto, TradeItemResponseDto } from "@bloxswaps/dto";
+import type {
+  ItemDetailsResponseDto,
+  TradeItemResponseDto,
+} from "@bloxswaps/dto";
 import { cn } from "@heroui/react";
 import { abbreviatePrice } from "@web/src/lib/utils";
 import Decimal from "decimal.js";
@@ -13,7 +16,9 @@ export type TradeItemWithMeta = TradeItemResponseDto &
   Pick<ItemDetailsResponseDto, "displayName" | "image" | "rarity" | "chroma">;
 
 export function MiniItemCard({ item }: { item: TradeItemWithMeta }) {
-  const rarityColor = item.chroma ? "#FE02D3" : getRarityColor(item.rarity ?? "COMMON");
+  const rarityColor = item.chroma
+    ? "#FE02D3"
+    : getRarityColor(item.rarity ?? "COMMON");
   const rarityGradient = getRarityGradient(item.rarity ?? "COMMON");
   const value =
     item.tradeRole === TradeRole.USER
@@ -73,7 +78,9 @@ export function MiniItemCard({ item }: { item: TradeItemWithMeta }) {
           </p>
           <div className="flex items-center mt-px">
             <CoinIcon className="w-2.5 h-2.5" />
-            <span className="text-[9px] font-medium text-white/40 ml-0.5">{priceDisplay}</span>
+            <span className="text-[9px] font-medium text-white/40 ml-0.5">
+              {priceDisplay}
+            </span>
           </div>
         </div>
       </div>
@@ -96,14 +103,20 @@ export function ItemSection({
   tradeRole: TradeRole;
   emptyLabel: string;
 }) {
-  const accentClass = tradeRole === TradeRole.USER ? "text-emerald-500" : "text-[#EA384D]";
+  const accentClass =
+    tradeRole === TradeRole.USER ? "text-emerald-500" : "text-[#EA384D]";
 
   return (
     <div className="rounded-lg border border-white/6 overflow-hidden">
       {/* Section header */}
       <div className="flex items-center justify-between px-3 py-2 border-b border-white/6 bg-white/2">
         <div className="flex items-center gap-2">
-          <span className={cn("text-[10px] font-semibold uppercase tracking-wider", accentClass)}>
+          <span
+            className={cn(
+              "text-[10px] font-semibold uppercase tracking-wider",
+              accentClass,
+            )}
+          >
             {label}
           </span>
           <span className="text-[10px] text-white/25 bg-white/4 px-1.5 py-0.5 rounded">
@@ -142,7 +155,9 @@ export function ItemSection({
             ))}
         </div>
       ) : (
-        <p className="py-4 text-center text-xs text-white/25 italic">{emptyLabel}</p>
+        <p className="py-4 text-center text-xs text-white/25 italic">
+          {emptyLabel}
+        </p>
       )}
     </div>
   );

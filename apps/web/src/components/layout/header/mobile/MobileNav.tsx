@@ -1,11 +1,14 @@
 "use client";
 
+import { cn } from "@heroui/theme";
 import { ShieldIcon } from "@phosphor-icons/react";
-import { Header as NavigationData, type NavigationItem } from "@web/data/Navigation";
+import {
+  Header as NavigationData,
+  type NavigationItem,
+} from "@web/data/Navigation";
 import { Link, usePathname } from "@web/src/i18n/navigation";
 import { useAuthStore } from "@web/src/stores/auth";
 import { useReferralStore } from "@web/src/stores/referral";
-import { cn } from "@heroui/theme";
 import { useLocale, useTranslations } from "next-intl";
 import { useCallback, useMemo } from "react";
 
@@ -29,7 +32,14 @@ export default function MobileNav({ onDrawerClose }: Props) {
   }, [isAuthenticated, isLoading, onCodeModalOpen, openLoginModal]);
 
   const baseNavigationItems = useMemo(
-    () => NavigationData(pathname, freeGodlyOnClick, !!user?.appliedCode, t, locale),
+    () =>
+      NavigationData(
+        pathname,
+        freeGodlyOnClick,
+        !!user?.appliedCode,
+        t,
+        locale,
+      ),
     [pathname, freeGodlyOnClick, user?.appliedCode, t, locale],
   );
 
@@ -45,7 +55,9 @@ export default function MobileNav({ onDrawerClose }: Props) {
         kind: "link",
       } as const satisfies NavigationItem;
 
-      const tradeIndex = items.findIndex((item) => item.name === t("COMMON.TRADE"));
+      const tradeIndex = items.findIndex(
+        (item) => item.name === t("COMMON.TRADE"),
+      );
       if (tradeIndex !== -1) {
         items.splice(tradeIndex + 1, 0, adminNavItem);
       } else {
@@ -131,7 +143,12 @@ function NavLink({ item, onDrawerClose }: NavLinkProps) {
         prefetch={item.path === "/trade-mm2"}
         onClick={onDrawerClose}
       >
-        <span className={cn("text-base", item.isActive ? "text-white" : "text-white/65")}>
+        <span
+          className={cn(
+            "text-base",
+            item.isActive ? "text-white" : "text-white/65",
+          )}
+        >
           {item.icon}
         </span>
         <span className="text-sm font-medium">{item.name}</span>

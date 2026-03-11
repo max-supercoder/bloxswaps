@@ -67,7 +67,9 @@ export const handleError = (error: unknown, message?: string): ApiError => {
     const errorMessage =
       message && error.response?.data?.message
         ? `${message}: ${error.response.data.message}`
-        : error.response?.data?.message || message || "An unknown API error occurred";
+        : error.response?.data?.message ||
+          message ||
+          "An unknown API error occurred";
 
     return new ApiError(errorMessage, error.response?.status);
   }

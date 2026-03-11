@@ -1,5 +1,8 @@
 import { Link } from "@web/src/i18n/navigation";
-import { type BreadcrumbItemSchema, generateBreadcrumbListSchema } from "@web/src/utils/seo";
+import {
+  type BreadcrumbItemSchema,
+  generateBreadcrumbListSchema,
+} from "@web/src/utils/seo";
 import type { Locale } from "../i18n/request";
 import JsonLd from "./JsonLd";
 
@@ -9,7 +12,11 @@ interface BreadcrumbsProps {
   renderSchema?: boolean;
 }
 
-export function Breadcrumbs({ items, locale, renderSchema = true }: BreadcrumbsProps) {
+export function Breadcrumbs({
+  items,
+  locale,
+  renderSchema = true,
+}: BreadcrumbsProps) {
   // Generate JSON-LD structured data using the new function
   const jsonLd = generateBreadcrumbListSchema(items, locale);
 

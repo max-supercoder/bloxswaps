@@ -1,22 +1,27 @@
-import { ContentfulRichText } from "@web/src/app/[locale]/(static)/blog/_components/RichText";
-import { routing } from "@web/src/i18n/routing";
-import { generateBreadcrumbListSchema } from "@web/src/utils/seo"; // Import for breadcrumbs
 // Assuming your seo utils are here
 import type { Href } from "@web/data/Navigation";
 import env from "@web/env.mjs";
+import { ContentfulRichText } from "@web/src/app/[locale]/(static)/blog/_components/RichText";
 import { Breadcrumbs } from "@web/src/components/Breadcrumbs";
 import JsonLd from "@web/src/components/JsonLd";
 import { permanentRedirect } from "@web/src/i18n/navigation";
 import type { Locale } from "@web/src/i18n/request";
+import { routing } from "@web/src/i18n/routing";
 import type { BreadcrumbItem } from "@web/src/types/breadcrumbs";
+import { generateBreadcrumbListSchema } from "@web/src/utils/seo"; // Import for breadcrumbs
 import type { Metadata } from "next";
-import { hasLocale } from "next-intl";
-import { getTranslations } from "next-intl/server"; // Import getTranslations
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { hasLocale } from "next-intl";
+import { getTranslations } from "next-intl/server"; // Import getTranslations
 import { getAllBlogPosts, getBlogPost, getLatestPosts } from "../_utils";
-import { extractHeadings, isRTL, richTextOptions, TableOfContents } from "../_utils/BlogRenderer";
+import {
+  extractHeadings,
+  isRTL,
+  richTextOptions,
+  TableOfContents,
+} from "../_utils/BlogRenderer";
 
 export const revalidate = 86400;
 export const dynamicParams = true;
@@ -25,9 +30,13 @@ export async function generateMetadata({
   params,
 }: PageProps<"/[locale]/blog/[slug]">): Promise<Metadata> {
   const { slug, locale } = await params;
-  if (!hasLocale(routing.locales as readonly Locale[], locale)) return notFound();
+  if (!hasLocale(routing.locales as readonly Locale[], locale))
+    return notFound();
 
-  const t = await getTranslations({ locale, namespace: "PAGES.BLOG_POST.METADATA" });
+  const t = await getTranslations({
+    locale,
+    namespace: "PAGES.BLOG_POST.METADATA",
+  });
   const post = await getBlogPost(slug, locale, false);
 
   if (!post) {
@@ -104,10 +113,13 @@ export async function generateStaticParams() {
   }
 }
 
-export default async function BlogPostPage({ params }: PageProps<"/[locale]/blog/[slug]">) {
+export default async function BlogPostPage({
+  params,
+}: PageProps<"/[locale]/blog/[slug]">) {
   const { slug, locale } = await params;
 
-  if (!hasLocale(routing.locales as readonly Locale[], locale)) return notFound();
+  if (!hasLocale(routing.locales as readonly Locale[], locale))
+    return notFound();
 
   const post = await getBlogPost(slug, locale, false);
 
@@ -117,9 +129,18 @@ export default async function BlogPostPage({ params }: PageProps<"/[locale]/blog
 
   const latestPosts = await getLatestPosts(locale, slug, false);
   const { title, sys, image, body, author, category, description } = post;
-  const tContent = await getTranslations({ locale, namespace: "PAGES.BLOG_POST.CONTENT" });
-  const tBreadcrumbs = await getTranslations({ locale, namespace: "PAGES.BLOG_POST.BREADCRUMBS" });
-  const tToc = await getTranslations({ locale, namespace: "PAGES.BLOG_POST.TABLE_OF_CONTENTS" });
+  const tContent = await getTranslations({
+    locale,
+    namespace: "PAGES.BLOG_POST.CONTENT",
+  });
+  const tBreadcrumbs = await getTranslations({
+    locale,
+    namespace: "PAGES.BLOG_POST.BREADCRUMBS",
+  });
+  const tToc = await getTranslations({
+    locale,
+    namespace: "PAGES.BLOG_POST.TABLE_OF_CONTENTS",
+  });
 
   const headings = body?.json ? extractHeadings(body.json) : [];
 
@@ -134,10 +155,19 @@ export default async function BlogPostPage({ params }: PageProps<"/[locale]/blog
           },
         ]
       : []),
-    { label: title || tBreadcrumbs("UNTITLED_POST"), href: `/blog/${slug}` as Href },
-  ].map((item) => ({ ...item, label: item.label || tBreadcrumbs("UNTITLED_POST") }));
+    {
+      label: title || tBreadcrumbs("UNTITLED_POST"),
+      href: `/blog/${slug}` as Href,
+    },
+  ].map((item) => ({
+    ...item,
+    label: item.label || tBreadcrumbs("UNTITLED_POST"),
+  }));
 
-  const breadcrumbSchema = generateBreadcrumbListSchema(breadcrumbItemsForSchema, locale);
+  const breadcrumbSchema = generateBreadcrumbListSchema(
+    breadcrumbItemsForSchema,
+    locale,
+  );
 
   // Generate JSON-LD structured data
   const blogPostingSchema = {
@@ -184,7 +214,10 @@ export default async function BlogPostPage({ params }: PageProps<"/[locale]/blog
           },
         ]
       : []),
-    { label: title || tBreadcrumbs("UNTITLED_POST"), href: `/blog/${slug}` as Href },
+    {
+      label: title || tBreadcrumbs("UNTITLED_POST"),
+      href: `/blog/${slug}` as Href,
+    },
   ].map((item) => ({
     ...item,
     label: item.label || tBreadcrumbs("UNTITLED_POST"), // Fallback again just in case
@@ -199,7 +232,11 @@ export default async function BlogPostPage({ params }: PageProps<"/[locale]/blog
           {/* Structured Data */}
           <JsonLd data={jsonLd} />
 
-          <Breadcrumbs items={breadcrumbItemsForVisual} locale={locale} renderSchema={false} />
+          <Breadcrumbs
+            items={breadcrumbItemsForVisual}
+            locale={locale}
+            renderSchema={false}
+          />
 
           <Link
             className="inline-flex items-center text-primary-400 hover:text-primary-300 transition-colors mb-8 group text-sm font-medium"
@@ -227,7 +264,9 @@ export default async function BlogPostPage({ params }: PageProps<"/[locale]/blog
             <div className="relative w-full h-64 md:h-[400px] lg:h-[500px] mb-8 rounded-xl overflow-hidden">
               <Image
                 fill
-                alt={image.title || title || tContent("DEFAULT_COVER_IMAGE_ALT")}
+                alt={
+                  image.title || title || tContent("DEFAULT_COVER_IMAGE_ALT")
+                }
                 className="object-cover"
                 loading="eager"
                 src={image.url}
@@ -247,7 +286,9 @@ export default async function BlogPostPage({ params }: PageProps<"/[locale]/blog
                   <div className="flex items-center mr-6 mb-2">
                     <div className="w-9 h-9 rounded-full overflow-hidden border-2 border-primary-500/30 mr-3 shrink-0">
                       <Image
-                        alt={author.name || tContent("DEFAULT_AUTHOR_IMAGE_ALT")}
+                        alt={
+                          author.name || tContent("DEFAULT_AUTHOR_IMAGE_ALT")
+                        }
                         className="object-cover w-full h-full"
                         height={40}
                         src={author.profileImage.url || ""}
@@ -280,12 +321,18 @@ export default async function BlogPostPage({ params }: PageProps<"/[locale]/blog
                         strokeWidth={2}
                       />
                     </svg>
-                    <time className="text-white/80" dateTime={sys.firstPublishedAt}>
-                      {new Date(sys.firstPublishedAt).toLocaleDateString(locale, {
-                        year: "numeric",
-                        month: "long",
-                        day: "numeric",
-                      })}
+                    <time
+                      className="text-white/80"
+                      dateTime={sys.firstPublishedAt}
+                    >
+                      {new Date(sys.firstPublishedAt).toLocaleDateString(
+                        locale,
+                        {
+                          year: "numeric",
+                          month: "long",
+                          day: "numeric",
+                        },
+                      )}
                     </time>
                   </p>
                 )}
@@ -293,7 +340,9 @@ export default async function BlogPostPage({ params }: PageProps<"/[locale]/blog
 
               <div className="flex flex-col lg:flex-row gap-10">
                 {/* Main Content */}
-                <div className={`${isRTL(locale) ? "lg:order-2" : ""} flex-1 prose-lg max-w-none`}>
+                <div
+                  className={`${isRTL(locale) ? "lg:order-2" : ""} flex-1 prose-lg max-w-none`}
+                >
                   {body?.json && (
                     <ContentfulRichText
                       json={body.json}
@@ -326,7 +375,9 @@ export default async function BlogPostPage({ params }: PageProps<"/[locale]/blog
                               .map((e) => ({
                                 __typename: e.__typename,
                                 sys: e.sys,
-                                ...(e.__typename === "Cta" && "url" in e && "content" in e
+                                ...(e.__typename === "Cta" &&
+                                "url" in e &&
+                                "content" in e
                                   ? {
                                       url: e.url ?? undefined,
                                       content: e.content ?? undefined,
@@ -341,10 +392,16 @@ export default async function BlogPostPage({ params }: PageProps<"/[locale]/blog
                 </div>
 
                 {/* Sidebar with Table of Contents */}
-                <aside className={`${isRTL(locale) ? "lg:order-1" : ""} lg:w-72 shrink-0`}>
+                <aside
+                  className={`${isRTL(locale) ? "lg:order-1" : ""} lg:w-72 shrink-0`}
+                >
                   <div className="lg:sticky lg:top-24 lg:will-change-transform">
                     {headings.length > 0 && (
-                      <TableOfContents headings={headings} locale={locale} translations={tToc} />
+                      <TableOfContents
+                        headings={headings}
+                        locale={locale}
+                        translations={tToc}
+                      />
                     )}
                   </div>
                 </aside>
@@ -375,90 +432,95 @@ export default async function BlogPostPage({ params }: PageProps<"/[locale]/blog
             </div>
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
               {/* Display recommended posts if available, otherwise show latest posts */}
-              {latestPosts.map((recPost: Awaited<ReturnType<typeof getBlogPost>>) => {
-                // Skip items that are not valid blog posts
-                if (!recPost || !("sys" in recPost) || !("slug" in recPost)) return null;
+              {latestPosts.map(
+                (recPost: Awaited<ReturnType<typeof getBlogPost>>) => {
+                  // Skip items that are not valid blog posts
+                  if (!recPost || !("sys" in recPost) || !("slug" in recPost))
+                    return null;
 
-                // Type guard to check if it's a blog post
-                const isBlogPost =
-                  recPost.__typename === "Blog" || ("slug" in recPost && "title" in recPost);
+                  // Type guard to check if it's a blog post
+                  const isBlogPost =
+                    recPost.__typename === "Blog" ||
+                    ("slug" in recPost && "title" in recPost);
 
-                if (!isBlogPost) return null;
+                  if (!isBlogPost) return null;
 
-                return (
-                  <Link
-                    key={recPost.sys.id}
-                    className="block group"
-                    href={`/${locale === "en" ? "" : `${locale}/`}blog/${recPost.slug}`}
-                  >
-                    <article className="h-full flex flex-col overflow-hidden bg-dark-blue-two rounded-xl transition-all duration-300 hover:shadow-[0_0_20px_rgba(234,56,77,0.15)] border border-blueGrey/10 hover:border-primary-500/20 group-hover:-translate-y-1">
-                      {recPost.image?.url && (
-                        <div className="relative w-full h-44 overflow-hidden">
-                          <Image
-                            fill
-                            alt={
-                              recPost.image.title ||
-                              recPost.title ||
-                              tContent("DEFAULT_RELATED_POST_IMAGE_ALT")
-                            }
-                            className="object-contain transition-transform duration-500 group-hover:scale-105"
-                            loading="lazy"
-                            src={recPost.image.url}
-                          />
-                          <div className="absolute inset-0 bg-linear-to-t from-black/60 to-transparent opacity-70" />
+                  return (
+                    <Link
+                      key={recPost.sys.id}
+                      className="block group"
+                      href={`/${locale === "en" ? "" : `${locale}/`}blog/${recPost.slug}`}
+                    >
+                      <article className="h-full flex flex-col overflow-hidden bg-dark-blue-two rounded-xl transition-all duration-300 hover:shadow-[0_0_20px_rgba(234,56,77,0.15)] border border-blueGrey/10 hover:border-primary-500/20 group-hover:-translate-y-1">
+                        {recPost.image?.url && (
+                          <div className="relative w-full h-44 overflow-hidden">
+                            <Image
+                              fill
+                              alt={
+                                recPost.image.title ||
+                                recPost.title ||
+                                tContent("DEFAULT_RELATED_POST_IMAGE_ALT")
+                              }
+                              className="object-contain transition-transform duration-500 group-hover:scale-105"
+                              loading="lazy"
+                              src={recPost.image.url}
+                            />
+                            <div className="absolute inset-0 bg-linear-to-t from-black/60 to-transparent opacity-70" />
 
-                          {/* Category badge */}
-                          <div className="absolute top-3 left-3 z-10">
-                            <span className="px-2 py-1 bg-primary-500/90 text-white text-xs uppercase tracking-wider rounded-full font-medium">
-                              {tContent("ARTICLE_BADGE")}
-                            </span>
+                            {/* Category badge */}
+                            <div className="absolute top-3 left-3 z-10">
+                              <span className="px-2 py-1 bg-primary-500/90 text-white text-xs uppercase tracking-wider rounded-full font-medium">
+                                {tContent("ARTICLE_BADGE")}
+                              </span>
+                            </div>
                           </div>
-                        </div>
-                      )}
-                      <div className="grow p-5 flex flex-col">
-                        {recPost?.sys && (
-                          <p className="text-xs text-primary-400 mb-2 font-medium flex items-center">
-                            <time dateTime={String(recPost.sys.firstPublishedAt)}>
-                              {new Date(String(recPost.sys.firstPublishedAt)).toLocaleDateString(
-                                locale,
-                                {
+                        )}
+                        <div className="grow p-5 flex flex-col">
+                          {recPost?.sys && (
+                            <p className="text-xs text-primary-400 mb-2 font-medium flex items-center">
+                              <time
+                                dateTime={String(recPost.sys.firstPublishedAt)}
+                              >
+                                {new Date(
+                                  String(recPost.sys.firstPublishedAt),
+                                ).toLocaleDateString(locale, {
                                   year: "numeric",
                                   month: "long",
                                   day: "numeric",
-                                },
-                              )}
-                            </time>
-                          </p>
-                        )}
+                                })}
+                              </time>
+                            </p>
+                          )}
 
-                        <h3 className="text-lg font-bold mb-3 text-white group-hover:text-primary-400 transition-colors duration-300">
-                          {recPost.title}
-                        </h3>
-                        <div className="mt-auto pt-3 flex items-center">
-                          <span className="text-primary-500 font-medium group-hover:text-primary-400 transition-all duration-300 flex items-center text-sm">
-                            {tContent("READ_ARTICLE_LINK")}
-                            <svg
-                              className="w-3.5 h-3.5 ml-2 transition-transform duration-300 group-hover:translate-x-1"
-                              fill="none"
-                              stroke="currentColor"
-                              viewBox="0 0 24 24"
-                              xmlns="http://www.w3.org/2000/svg"
-                            >
-                              <title>Read article arrow</title>
-                              <path
-                                d="M14 5l7 7m0 0l-7 7m7-7H3"
-                                strokeLinecap="round"
-                                strokeLinejoin="round"
-                                strokeWidth={2}
-                              />
-                            </svg>
-                          </span>
+                          <h3 className="text-lg font-bold mb-3 text-white group-hover:text-primary-400 transition-colors duration-300">
+                            {recPost.title}
+                          </h3>
+                          <div className="mt-auto pt-3 flex items-center">
+                            <span className="text-primary-500 font-medium group-hover:text-primary-400 transition-all duration-300 flex items-center text-sm">
+                              {tContent("READ_ARTICLE_LINK")}
+                              <svg
+                                className="w-3.5 h-3.5 ml-2 transition-transform duration-300 group-hover:translate-x-1"
+                                fill="none"
+                                stroke="currentColor"
+                                viewBox="0 0 24 24"
+                                xmlns="http://www.w3.org/2000/svg"
+                              >
+                                <title>Read article arrow</title>
+                                <path
+                                  d="M14 5l7 7m0 0l-7 7m7-7H3"
+                                  strokeLinecap="round"
+                                  strokeLinejoin="round"
+                                  strokeWidth={2}
+                                />
+                              </svg>
+                            </span>
+                          </div>
                         </div>
-                      </div>
-                    </article>
-                  </Link>
-                );
-              })}
+                      </article>
+                    </Link>
+                  );
+                },
+              )}
             </div>
           </section>
         )}

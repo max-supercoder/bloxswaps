@@ -18,11 +18,13 @@ export const inventory = {
     return response.data.data;
   },
   request: async () => {
-    const response = await api.post<InventoryRequestApiResponse>("/inventory/request");
+    const response =
+      await api.post<InventoryRequestApiResponse>("/inventory/request");
     return response.data.data;
   },
   getRequest: async () => {
-    const response = await api.get<InventoryRequestApiResponse>("/inventory/request");
+    const response =
+      await api.get<InventoryRequestApiResponse>("/inventory/request");
     return response.data.data;
   },
   getRequestById: async (requestId: string) => {
@@ -33,7 +35,9 @@ export const inventory = {
   },
 };
 
-export async function getSiteItemsCached(revalidateSeconds = 3600): Promise<InventoryItem[]> {
+export async function getSiteItemsCached(
+  revalidateSeconds = 3600,
+): Promise<InventoryItem[]> {
   const res = await fetch(`${env.NEXT_PUBLIC_API_BASE_URI}/items`, {
     next: { revalidate: revalidateSeconds },
     cache: "force-cache",

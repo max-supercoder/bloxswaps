@@ -39,7 +39,10 @@ interface FAQCategoriesProps {
   setSearchTerm: (searchTerm: string) => void;
 }
 
-export const FAQCategories = ({ searchTerm, setSearchTerm }: FAQCategoriesProps) => {
+export const FAQCategories = ({
+  searchTerm,
+  setSearchTerm,
+}: FAQCategoriesProps) => {
   const t = useTranslations("PAGES.FAQ");
   const [selectedCategory, setSelectedCategory] = useState("general");
 
@@ -133,10 +136,7 @@ export const FAQCategories = ({ searchTerm, setSearchTerm }: FAQCategoriesProps)
       (item) =>
         item.question.toLowerCase().includes(lowerCaseSearchTerm) ||
         // Simple check on answer string; consider parsing HTML for more robust search
-        item.answer
-          .toString()
-          .toLowerCase()
-          .includes(lowerCaseSearchTerm),
+        item.answer.toString().toLowerCase().includes(lowerCaseSearchTerm),
     );
   }, [searchTerm, allFaqItems]);
 
@@ -169,7 +169,8 @@ export const FAQCategories = ({ searchTerm, setSearchTerm }: FAQCategoriesProps)
     "py-3 sm:py-4 px-4 sm:px-6 mb-3 sm:mb-4 bg-dark-blue-two rounded-lg border border-grey/20 relative overflow-hidden";
   const accordionTitleClass =
     "text-white/90 text-base sm:text-lg md:text-xl font-medium relative z-10";
-  const accordionContentClass = "faq-answer text-sm sm:text-base text-zinc-400 relative z-10";
+  const accordionContentClass =
+    "faq-answer text-sm sm:text-base text-zinc-400 relative z-10";
 
   return (
     <section className="py-8 sm:py-10 md:py-12">
@@ -186,7 +187,9 @@ export const FAQCategories = ({ searchTerm, setSearchTerm }: FAQCategoriesProps)
               <h2 className="text-xl sm:text-2xl md:text-3xl font-bold text-white mb-2 sm:mb-3 md:mb-4">
                 {t("ALL_QUESTIONS_TITLE")}
               </h2>
-              <p className="text-sm sm:text-base text-zinc-400">{t("BROWSE_BY_CATEGORY")}</p>
+              <p className="text-sm sm:text-base text-zinc-400">
+                {t("BROWSE_BY_CATEGORY")}
+              </p>
             </div>
 
             <div className="mb-6 sm:mb-8 md:mb-10">
@@ -208,7 +211,9 @@ export const FAQCategories = ({ searchTerm, setSearchTerm }: FAQCategoriesProps)
                 {categories.map((category) => (
                   <Tab
                     key={category.key}
-                    title={<div className="flex items-center">{category.label}</div>}
+                    title={
+                      <div className="flex items-center">{category.label}</div>
+                    }
                   >
                     <div className="mt-2">
                       <Accordion className="p-0" showDivider={false}>
@@ -219,9 +224,15 @@ export const FAQCategories = ({ searchTerm, setSearchTerm }: FAQCategoriesProps)
                               key={`faq-${category.key}-${index}`}
                               aria-label={item.question}
                               className={accordionItemClass}
-                              title={<p className={accordionTitleClass}>{item.question}</p>}
+                              title={
+                                <p className={accordionTitleClass}>
+                                  {item.question}
+                                </p>
+                              }
                             >
-                              <div className={accordionContentClass}>{item.answer}</div>
+                              <div className={accordionContentClass}>
+                                {item.answer}
+                              </div>
                             </AccordionItem>
                           ))}
                       </Accordion>
@@ -260,7 +271,9 @@ export const FAQCategories = ({ searchTerm, setSearchTerm }: FAQCategoriesProps)
                     key={item.question}
                     aria-label={item.question}
                     className={accordionItemClass}
-                    title={<p className={accordionTitleClass}>{item.question}</p>}
+                    title={
+                      <p className={accordionTitleClass}>{item.question}</p>
+                    }
                   >
                     <div className={accordionContentClass}>{item.answer}</div>
                   </AccordionItem>
@@ -268,7 +281,9 @@ export const FAQCategories = ({ searchTerm, setSearchTerm }: FAQCategoriesProps)
               </Accordion>
             ) : (
               <div className="text-center py-8 sm:py-10">
-                <p className="text-zinc-400 text-sm sm:text-base mb-4">{t("NO_RESULTS_FOUND")}</p>
+                <p className="text-zinc-400 text-sm sm:text-base mb-4">
+                  {t("NO_RESULTS_FOUND")}
+                </p>
                 <Button
                   className="text-accent bg-accent/10 hover:bg-accent/20"
                   color="primary"

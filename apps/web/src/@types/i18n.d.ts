@@ -1,6 +1,8 @@
 import type { Locale } from "../i18n/request";
 type RawMessages = typeof import("../../messages/en.json");
-export type Messages = RawMessages extends { default: infer T } ? T : RawMessages;
+export type Messages = RawMessages extends { default: infer T }
+  ? T
+  : RawMessages;
 
 // Inform use-intl (basis for next-intl typing) about Messages & Locale
 declare module "use-intl" {

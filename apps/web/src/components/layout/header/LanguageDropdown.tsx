@@ -6,13 +6,13 @@ import {
   DropdownTrigger,
   Tooltip,
 } from "@heroui/react";
+import { CaretDown as CaretDownIcon } from "@phosphor-icons/react";
 import flags, { DEFAULT_FLAG } from "@web/src/constants/flags";
 import { permanentRedirect, usePathname } from "@web/src/i18n/navigation";
 import type { Locale } from "@web/src/i18n/request";
 import { useLocaleStore } from "@web/src/stores/locale";
-import { CaretDown as CaretDownIcon } from "@phosphor-icons/react";
-import { useLocale, useTranslations } from "next-intl";
 import Image from "next/image";
+import { useLocale, useTranslations } from "next-intl";
 import { useEffect, useMemo, useState } from "react";
 
 // Wrap in tooltip if English-only
@@ -24,7 +24,8 @@ export default function LanguageDropdown() {
   const t = useTranslations("COMMON");
 
   // Connect to our locale store
-  const { setPreferredLocale, isEnglishOnlyRoute, switchToLocale } = useLocaleStore();
+  const { setPreferredLocale, isEnglishOnlyRoute, switchToLocale } =
+    useLocaleStore();
 
   // Check if current route is English-only
   const isEnglishOnly = isEnglishOnlyRoute(pathname);
@@ -82,7 +83,9 @@ export default function LanguageDropdown() {
       <Button
         aria-label="Select language"
         className={`w-fit h-9 min-h-9 flex gap-1.5 px-3 ${
-          isEnglishOnly ? "opacity-50 cursor-not-allowed" : "cursor-pointer hover:bg-white/8"
+          isEnglishOnly
+            ? "opacity-50 cursor-not-allowed"
+            : "cursor-pointer hover:bg-white/8"
         } bg-white/4 border border-white/6 rounded-lg items-center justify-center transition-colors`}
         disabled={isEnglishOnly}
       >
@@ -102,14 +105,20 @@ export default function LanguageDropdown() {
   return (
     <>
       {isEnglishOnly ? (
-        <Tooltip content={t("ENGLISH_ONLY_TOOLTIP") || "This page is only available in English"}>
+        <Tooltip
+          content={
+            t("ENGLISH_ONLY_TOOLTIP") ||
+            "This page is only available in English"
+          }
+        >
           {renderLanguageButton()}
         </Tooltip>
       ) : (
         <Dropdown
           shouldBlockScroll={false}
           classNames={{
-            content: "bg-[#0c0f18] border border-white/6 rounded-lg p-1 min-w-[160px]",
+            content:
+              "bg-[#0c0f18] border border-white/6 rounded-lg p-1 min-w-[160px]",
           }}
         >
           <DropdownTrigger>{renderLanguageButton()}</DropdownTrigger>

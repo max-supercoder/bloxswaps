@@ -97,7 +97,9 @@ export default function InventoryRequestModal({
                   src={botAvatar}
                 />
                 <div className="flex-1 min-w-0 text-left">
-                  <p className="text-white/90 text-sm font-semibold truncate">{botName}</p>
+                  <p className="text-white/90 text-sm font-semibold truncate">
+                    {botName}
+                  </p>
                   <p className="text-white/30 text-[11px]">
                     {t("PAGES.TRADE.INVENTORY_REQUEST.STEP_1.TRADING_BOT_NAME")}
                   </p>
@@ -110,7 +112,9 @@ export default function InventoryRequestModal({
               </button>
 
               <p className="text-white/30 text-[11px] leading-snug">
-                {t("PAGES.TRADE.INVENTORY_REQUEST.STEP_1.TRADING_BOT_DESCRIPTION")}
+                {t(
+                  "PAGES.TRADE.INVENTORY_REQUEST.STEP_1.TRADING_BOT_DESCRIPTION",
+                )}
               </p>
             </div>
           </div>
@@ -138,7 +142,11 @@ export default function InventoryRequestModal({
               >
                 <span className="flex items-center gap-1.5">
                   <ArrowsClockwiseIcon size={14} />
-                  <span>{t("PAGES.TRADE.INVENTORY_REQUEST.STEP_2.REFRESH_INVENTORY")}</span>
+                  <span>
+                    {t(
+                      "PAGES.TRADE.INVENTORY_REQUEST.STEP_2.REFRESH_INVENTORY",
+                    )}
+                  </span>
                 </span>
               </Button>
             </div>

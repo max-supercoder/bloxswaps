@@ -1,11 +1,16 @@
-import type { HomepageStatsResponseDto, ItemDetailsResponseDto } from "@bloxswaps/dto";
+import type {
+  HomepageStatsResponseDto,
+  ItemDetailsResponseDto,
+} from "@bloxswaps/dto";
 import env from "@web/env.mjs";
 import { api, handleError } from "./instance";
 
 export const stats = {
   getHomepageStats: async () => {
     try {
-      const response = await api.get<{ data: HomepageStatsResponseDto }>("/stats/homepage");
+      const response = await api.get<{ data: HomepageStatsResponseDto }>(
+        "/stats/homepage",
+      );
       return response.data.data;
     } catch (error) {
       throw handleError(error, "Failed to fetch homepage stats");
@@ -34,7 +39,8 @@ export async function getHomepageStatsCached(): Promise<HomepageStats> {
     const json = (await res.json()) as { data: HomepageStatsResponseDto };
 
     return {
-      totalCompletedTrades: json.data?.totalCompletedTrades ?? FALLBACK_STATS.totalCompletedTrades,
+      totalCompletedTrades:
+        json.data?.totalCompletedTrades ?? FALLBACK_STATS.totalCompletedTrades,
       totalUsers: json.data?.totalUsers ?? FALLBACK_STATS.totalUsers,
     };
   } catch {

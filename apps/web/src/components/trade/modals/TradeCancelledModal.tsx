@@ -15,7 +15,9 @@ export default function TradeCancelledModal() {
   const clearTradeResult = useTradeResultStore((s) => s.clearTradeResult);
 
   const isOpen =
-    (resultType === TradeStatus.CANCELLED || resultType === TradeStatus.PARTIALLY_COMPLETED) && endedTrade !== null;
+    (resultType === TradeStatus.CANCELLED ||
+      resultType === TradeStatus.PARTIALLY_COMPLETED) &&
+    endedTrade !== null;
 
   const isPartial = resultType === TradeStatus.PARTIALLY_COMPLETED;
   const reasonKey = endedTrade?.cancelReason ?? ("UNKNOWN" as const);
@@ -51,10 +53,19 @@ export default function TradeCancelledModal() {
               <motion.div
                 initial={{ scale: 0 }}
                 animate={{ scale: 1 }}
-                transition={{ delay: 0.1, type: "spring", stiffness: 250, damping: 18 }}
+                transition={{
+                  delay: 0.1,
+                  type: "spring",
+                  stiffness: 250,
+                  damping: 18,
+                }}
                 className="w-10 h-10 rounded-full bg-amber-500/10 flex items-center justify-center shrink-0"
               >
-                <WarningCircleIcon size={22} weight="fill" className="text-amber-500" />
+                <WarningCircleIcon
+                  size={22}
+                  weight="fill"
+                  className="text-amber-500"
+                />
               </motion.div>
 
               <div className="flex-1 min-w-0">
@@ -75,7 +86,6 @@ export default function TradeCancelledModal() {
                   {subtitle}
                 </motion.p>
               </div>
-
             </div>
 
             <div className="w-full h-px bg-white/5" />

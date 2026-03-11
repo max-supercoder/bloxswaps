@@ -1,29 +1,29 @@
-import type { Role } from '@bloxswaps/database';
-import type { ReactNode } from 'react';
+import type { Role } from "@bloxswaps/database";
+import type { ReactNode } from "react";
 
 // Tab types for main categories
 export enum MainTab {
-  TRADES = 'trades',
-  USERS = 'users',
-  SYSTEM = 'system',
+  TRADES = "trades",
+  USERS = "users",
+  SYSTEM = "system",
 }
 
 // Subtab types for each main tab
 export enum TradeTab {
-  RECENT = 'recent-trades',
-  USER = 'user-trades',
-  SEARCH = 'search-trade',
+  RECENT = "recent-trades",
+  USER = "user-trades",
+  SEARCH = "search-trade",
 }
 
 export enum UserTab {
-  BALANCE = 'balance-management',
-  TRANSACTIONS = 'transactions',
-  ACTIONS = 'user-actions',
+  BALANCE = "balance-management",
+  TRANSACTIONS = "transactions",
+  ACTIONS = "user-actions",
 }
 
 export enum SystemTab {
-  TRADING = 'trading',
-  PRICES = 'price-management',
+  TRADING = "trading",
+  PRICES = "price-management",
 }
 
 // Navigation item interface

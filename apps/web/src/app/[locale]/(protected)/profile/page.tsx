@@ -10,7 +10,8 @@ import ProfileClient from "./client";
 export const generateMetadata = async () => {
   return generateSEO({
     title: "Profile - BloxSwaps",
-    description: "View your BloxSwaps profile, trade history, affiliate stats, and transactions.",
+    description:
+      "View your BloxSwaps profile, trade history, affiliate stats, and transactions.",
     robots: {
       index: false,
       follow: false,
@@ -34,7 +35,12 @@ export default async function ProfilePage({ params }: PageProps) {
       if (error.response?.status === 403) {
         return unauthorized();
       }
-      return <ErrorPage error={error} reset={() => redirect({ href: "/", locale })} />;
+      return (
+        <ErrorPage
+          error={error}
+          reset={() => redirect({ href: "/", locale })}
+        />
+      );
     }
     throw error;
   }
@@ -44,7 +50,12 @@ export default async function ProfilePage({ params }: PageProps) {
     return <ProfileClient affiliateCode={affiliateCode || ""} />;
   } catch (error) {
     if (isAxiosError(error)) {
-      return <ErrorPage error={error} reset={() => redirect({ href: "/", locale })} />;
+      return (
+        <ErrorPage
+          error={error}
+          reset={() => redirect({ href: "/", locale })}
+        />
+      );
     }
     return <ProfileClient affiliateCode="" />;
   }

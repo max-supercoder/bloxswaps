@@ -9,7 +9,12 @@ import {
   PopoverTrigger,
   useDisclosure,
 } from "@heroui/react";
-import { CaretDownIcon, ShieldIcon, SignOutIcon, UserIcon } from "@phosphor-icons/react";
+import {
+  CaretDownIcon,
+  ShieldIcon,
+  SignOutIcon,
+  UserIcon,
+} from "@phosphor-icons/react";
 import { Link } from "@web/src/i18n/navigation";
 import { useAuthStore } from "@web/src/stores/auth";
 import { AnimatePresence, motion } from "framer-motion";
@@ -51,7 +56,11 @@ export default function UserSection() {
   const isUserLoading = storeLoading && !user;
 
   const { onClose: closeLogout } = useDisclosure();
-  const { isOpen: isUserMenuOpen, onOpen: openUserMenu, onClose: closeUserMenu } = useDisclosure();
+  const {
+    isOpen: isUserMenuOpen,
+    onOpen: openUserMenu,
+    onClose: closeUserMenu,
+  } = useDisclosure();
   const t = useTranslations("HEADER");
   const locale = useLocale();
 
@@ -130,7 +139,10 @@ export default function UserSection() {
               }
             }}
           >
-            <div data-content-section className="flex items-center h-full w-full">
+            <div
+              data-content-section
+              className="flex items-center h-full w-full"
+            >
               {!isUserLoading && (
                 <div className="hidden lg:block mr-2 opacity-100">
                   <Balance />
@@ -184,7 +196,9 @@ export default function UserSection() {
                       exit: "exit",
                     }}
                     placement="bottom-end"
-                    onOpenChange={(open) => (open ? openUserMenu() : closeUserMenu())}
+                    onOpenChange={(open) =>
+                      open ? openUserMenu() : closeUserMenu()
+                    }
                   >
                     <PopoverTrigger>
                       <motion.div
@@ -234,7 +248,9 @@ export default function UserSection() {
                             <p className="text-white text-sm font-semibold">
                               {user?.robloxDisplayName || user?.robloxUsername}
                             </p>
-                            <p className="text-slate-400 text-xs">@{user?.robloxUsername}</p>
+                            <p className="text-slate-400 text-xs">
+                              @{user?.robloxUsername}
+                            </p>
                           </div>
                         </div>
 

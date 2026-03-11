@@ -8,9 +8,13 @@ import { AdminCard } from "./AdminLayout";
 /**
  * Admin header component that displays current section information
  */
-export default function AdminHeader({ activeTab, navigationItems }: AdminHeaderProps) {
+export default function AdminHeader({
+  activeTab,
+  navigationItems,
+}: AdminHeaderProps) {
   const currentItem = navigationItems.find((item) => item.key === activeTab);
-  const description = TAB_DESCRIPTIONS[activeTab as keyof typeof TAB_DESCRIPTIONS] || "";
+  const description =
+    TAB_DESCRIPTIONS[activeTab as keyof typeof TAB_DESCRIPTIONS] || "";
 
   if (!currentItem) {
     return null;
@@ -23,8 +27,14 @@ export default function AdminHeader({ activeTab, navigationItems }: AdminHeaderP
           {currentItem.icon}
         </div>
         <div>
-          <h1 className="text-lg md:text-xl font-bold text-white">{currentItem.label}</h1>
-          {description && <p className="text-gray-400 text-xs mt-0.5 md:mt-1">{description}</p>}
+          <h1 className="text-lg md:text-xl font-bold text-white">
+            {currentItem.label}
+          </h1>
+          {description && (
+            <p className="text-gray-400 text-xs mt-0.5 md:mt-1">
+              {description}
+            </p>
+          )}
         </div>
       </div>
     </AdminCard>
@@ -41,20 +51,31 @@ interface AdminPageTitleProps {
   actions?: ReactNode;
 }
 
-export function AdminPageTitle({ title, subtitle, icon, actions }: AdminPageTitleProps) {
+export function AdminPageTitle({
+  title,
+  subtitle,
+  icon,
+  actions,
+}: AdminPageTitleProps) {
   return (
     <AdminCard className="mb-4 md:mb-6">
       <div className="flex items-center justify-between">
         <div className="flex items-center">
           {icon && (
-            <div className="bg-accent/20 p-2 md:p-2.5 rounded-md mr-3 text-accent">{icon}</div>
+            <div className="bg-accent/20 p-2 md:p-2.5 rounded-md mr-3 text-accent">
+              {icon}
+            </div>
           )}
           <div>
             <h1 className="text-lg md:text-xl font-bold text-white">{title}</h1>
-            {subtitle && <p className="text-gray-400 text-xs mt-0.5 md:mt-1">{subtitle}</p>}
+            {subtitle && (
+              <p className="text-gray-400 text-xs mt-0.5 md:mt-1">{subtitle}</p>
+            )}
           </div>
         </div>
-        {actions && <div className="flex items-center space-x-2">{actions}</div>}
+        {actions && (
+          <div className="flex items-center space-x-2">{actions}</div>
+        )}
       </div>
     </AdminCard>
   );
@@ -74,11 +95,17 @@ interface AdminBreadcrumbProps {
   separator?: ReactNode;
 }
 
-export function AdminBreadcrumb({ items, separator = "/" }: AdminBreadcrumbProps) {
+export function AdminBreadcrumb({
+  items,
+  separator = "/",
+}: AdminBreadcrumbProps) {
   return (
     <nav className="flex items-center space-x-2 text-sm text-gray-400 mb-4">
       {items.map((item, index) => (
-        <div key={`${item.label}-admin-breadcrumb`} className="flex items-center space-x-2">
+        <div
+          key={`${item.label}-admin-breadcrumb`}
+          className="flex items-center space-x-2"
+        >
           {index > 0 && <span className="text-gray-600">{separator}</span>}
           <span
             className={`
@@ -139,7 +166,11 @@ export function AdminStatsCard({
             </div>
           )}
         </div>
-        {icon && <div className="bg-accent/20 p-2 rounded-md text-accent ml-3">{icon}</div>}
+        {icon && (
+          <div className="bg-accent/20 p-2 rounded-md text-accent ml-3">
+            {icon}
+          </div>
+        )}
       </div>
     </AdminCard>
   );

@@ -26,7 +26,9 @@ export const useFavoritesStore = create<FavoritesState & FavoritesActions>()(
           return {
             favorites: {
               ...state.favorites,
-              [side]: exists ? current.filter((id) => id !== itemId) : [...current, itemId],
+              [side]: exists
+                ? current.filter((id) => id !== itemId)
+                : [...current, itemId],
             },
           };
         }),

@@ -70,7 +70,8 @@ export default function FiltersBar(props: Props) {
           mainWrapper: "h-10",
           inputWrapper:
             "h-10 rounded-md bg-[#191D29B3] border border-[#FFFFFF14] data-[hover=true]:border-[#FFFFFF26] data-[focus=true]:border-[#ea384d80] shadow-none",
-          input: "text-white placeholder:text-white/40 border-none text-[14px] md:text-[16px]",
+          input:
+            "text-white placeholder:text-white/40 border-none text-[14px] md:text-[16px]",
         }}
         placeholder={t("FILTERS.SEARCH_PLACEHOLDER")}
         value={query}

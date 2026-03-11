@@ -27,8 +27,12 @@ export const useInventoryRequestPolling = () => {
     stopPolling();
 
     const poll = async () => {
-      const { inventoryRequest, setSendTradeActiveTab, setUserInventory, setInventoryRequest } =
-        latestDependencies.current;
+      const {
+        inventoryRequest,
+        setSendTradeActiveTab,
+        setUserInventory,
+        setInventoryRequest,
+      } = latestDependencies.current;
 
       if (!inventoryRequest?.inventoryRequest.id) {
         stopPolling();
@@ -53,7 +57,8 @@ export const useInventoryRequestPolling = () => {
             color: "success",
           });
           setSendTradeActiveTab(InventoryViewMode.USER);
-          const userInventoryResponseData = await latestDependencies.current.fetchUserInventory();
+          const userInventoryResponseData =
+            await latestDependencies.current.fetchUserInventory();
           if (userInventoryResponseData.data) {
             setUserInventory(userInventoryResponseData.data);
           }

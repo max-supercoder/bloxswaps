@@ -1,29 +1,36 @@
-import type { TradeResponseDto, UserBalanceResponseDto } from '@bloxswaps/dto';
-import type { ApiResponse, TradeHistoryResponse, UserTransactionsApiResponse } from '@web/src/@types/api.responses';
-import { api, handleError } from './instance';
+import type { TradeResponseDto, UserBalanceResponseDto } from "@bloxswaps/dto";
+import type {
+  ApiResponse,
+  TradeHistoryResponse,
+  UserTransactionsApiResponse,
+} from "@web/src/@types/api.responses";
+import { api, handleError } from "./instance";
 
-const incrementUserBalance = async (robloxUsername: string, siteBalanceIncrement: number) => {
+const incrementUserBalance = async (
+  robloxUsername: string,
+  siteBalanceIncrement: number,
+) => {
   try {
     const { data } = await api.patch<ApiResponse<UserBalanceResponseDto>>(
       `/admin/users/${robloxUsername}/increment-balance`,
       {
         siteBalanceIncrement,
-      }
+      },
     );
     return data;
   } catch (error) {
-    throw handleError(error, 'Failed to increment user balance');
+    throw handleError(error, "Failed to increment user balance");
   }
 };
 
 const getUserBalance = async (robloxUsername: string) => {
   try {
     const { data } = await api.get<ApiResponse<UserBalanceResponseDto>>(
-      `/admin/users/${robloxUsername}/balance`
+      `/admin/users/${robloxUsername}/balance`,
     );
     return data;
   } catch (error) {
-    throw handleError(error, 'Failed to get user balance');
+    throw handleError(error, "Failed to get user balance");
   }
 };
 const banUser = async (robloxUsername: string, reason?: string) => {
@@ -32,7 +39,7 @@ const banUser = async (robloxUsername: string, reason?: string) => {
       reason,
     });
   } catch (error) {
-    throw handleError(error, 'Failed to ban user');
+    throw handleError(error, "Failed to ban user");
   }
 };
 
@@ -40,61 +47,68 @@ const unbanUser = async (robloxUsername: string) => {
   try {
     await api.post(`/admin/users/${robloxUsername}/unban`);
   } catch (error) {
-    throw handleError(error, 'Failed to unban user');
+    throw handleError(error, "Failed to unban user");
   }
 };
 
 const rescrapePrices = async () => {
   try {
-    await api.post('/admin/prices/rescrape');
+    await api.post("/admin/prices/rescrape");
   } catch (error) {
-    throw handleError(error, 'Failed to rescrape prices');
+    throw handleError(error, "Failed to rescrape prices");
   }
 };
 
 const fetchUserTrades = async (robloxUsername: string) => {
   try {
-    const { data } = await api.get<TradeHistoryResponse>(`/admin/trades/user/${robloxUsername}`);
+    const { data } = await api.get<TradeHistoryResponse>(
+      `/admin/trades/user/${robloxUsername}`,
+    );
     return data.data;
   } catch (error) {
-    throw handleError(error, 'Failed to fetch user trades');
+    throw handleError(error, "Failed to fetch user trades");
   }
 };
 
 const fetchUserTransactions = async (robloxUsername: string) => {
   try {
     const { data } = await api.get<UserTransactionsApiResponse>(
-      `/admin/transactions/user/${robloxUsername}`
+      `/admin/transactions/user/${robloxUsername}`,
     );
     return data.data;
   } catch (error) {
-    throw handleError(error, 'Failed to fetch user transactions');
+    throw handleError(error, "Failed to fetch user transactions");
   }
 };
 
 const fetchTradeById = async (tradeId: string) => {
   try {
-    const { data } = await api.get<ApiResponse<TradeResponseDto>>(`/admin/trades/${tradeId}`);
+    const { data } = await api.get<ApiResponse<TradeResponseDto>>(
+      `/admin/trades/${tradeId}`,
+    );
     return data.data;
   } catch (error) {
-    throw handleError(error, 'Failed to fetch trade details');
+    throw handleError(error, "Failed to fetch trade details");
   }
 };
 
 const getSettings = async () => {
   try {
-    const { data } = await api.get<ApiResponse<{ 'trade.active': boolean }>>('/admin/settings');
+    const { data } =
+      await api.get<ApiResponse<{ "trade.active": boolean }>>(
+        "/admin/settings",
+      );
     return data;
   } catch (error) {
-    throw handleError(error, 'Failed to fetch settings');
+    throw handleError(error, "Failed to fetch settings");
   }
 };
 
-const updateSettings = async (settings: { 'trade.active'?: boolean }) => {
+const updateSettings = async (settings: { "trade.active"?: boolean }) => {
   try {
-    await api.patch('/admin/settings', settings);
+    await api.patch("/admin/settings", settings);
   } catch (error) {
-    throw handleError(error, 'Failed to update settings');
+    throw handleError(error, "Failed to update settings");
   }
 };
 

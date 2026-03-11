@@ -23,7 +23,10 @@ export async function GET(
     const userId = searchParams.get("userId");
 
     if (!username && !userId) {
-      return NextResponse.json({ error: "Either username or userId is required" }, { status: 400 });
+      return NextResponse.json(
+        { error: "Either username or userId is required" },
+        { status: 400 },
+      );
     }
 
     let userData: {
@@ -34,20 +37,23 @@ export async function GET(
 
     if (username) {
       // Get user data by username
-      const userResponse = await fetchWithRetry(`${env.ROBLOX_PROXY_URL}/v1/usernames/users`, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          Accept: "application/json",
-          proxykey: env.ROBLOX_PROXY_KEY,
-          hostname: "users.roblox.com",
-          "x-country": "ca",
+      const userResponse = await fetchWithRetry(
+        `${env.ROBLOX_PROXY_URL}/v1/usernames/users`,
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            Accept: "application/json",
+            proxykey: env.ROBLOX_PROXY_KEY,
+            hostname: "users.roblox.com",
+            "x-country": "ca",
+          },
+          body: JSON.stringify({
+            usernames: [username],
+            excludeBannedUsers: false,
+          }),
         },
-        body: JSON.stringify({
-          usernames: [username],
-          excludeBannedUsers: false,
-        }),
-      });
+      );
 
       if (!userResponse.ok) {
         return NextResponse.json(
@@ -68,7 +74,8 @@ export async function GET(
           },
           {
             headers: {
-              "Cache-Control": "public, s-maxage=3600, stale-while-revalidate=59",
+              "Cache-Control":
+                "public, s-maxage=3600, stale-while-revalidate=59",
             },
           },
         );
@@ -77,14 +84,17 @@ export async function GET(
       userData = responseData.data[0];
     } else if (userId) {
       // Get user data by ID
-      const userResponse = await fetchWithRetry(`${env.ROBLOX_PROXY_URL}/v1/users/${userId}`, {
-        headers: {
-          Accept: "application/json",
-          proxykey: env.ROBLOX_PROXY_KEY,
-          hostname: "users.roblox.com",
-          "x-country": "ca",
+      const userResponse = await fetchWithRetry(
+        `${env.ROBLOX_PROXY_URL}/v1/users/${userId}`,
+        {
+          headers: {
+            Accept: "application/json",
+            proxykey: env.ROBLOX_PROXY_KEY,
+            hostname: "users.roblox.com",
+            "x-country": "ca",
+          },
         },
-      });
+      );
 
       if (!userResponse.ok) {
         return NextResponse.json(
@@ -119,7 +129,10 @@ export async function GET(
     }
 
     if (!resolvedUsername || !resolvedUserId || !displayName) {
-      return NextResponse.json({ error: "Failed to fetch user from Roblox API" }, { status: 500 });
+      return NextResponse.json(
+        { error: "Failed to fetch user from Roblox API" },
+        { status: 500 },
+      );
     }
 
     return NextResponse.json(
@@ -137,6 +150,9 @@ export async function GET(
     );
   } catch (error) {
     console.error("Error proxying Roblox identity:", error);
-    return NextResponse.json({ error: "Internal server error" }, { status: 500 });
+    return NextResponse.json(
+      { error: "Internal server error" },
+      { status: 500 },
+    );
   }
 }

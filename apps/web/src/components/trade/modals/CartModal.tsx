@@ -1,17 +1,28 @@
-import { Button, cn, Modal, ModalBody, ModalContent, ModalHeader } from "@heroui/react";
+import {
+  Button,
+  cn,
+  Modal,
+  ModalBody,
+  ModalContent,
+  ModalHeader,
+} from "@heroui/react";
 import { SwapIcon, TrashIcon } from "@phosphor-icons/react";
 import Logo3D from "@web/public/images/tradeArrows.png";
-import AnimatedNumber from "@web/src/components/ui/common/AnimatedNumber";
 import CooldownCircle from "@web/src/components/trade/CooldownCircle";
+import AnimatedNumber from "@web/src/components/ui/common/AnimatedNumber";
 import CoinIcon from "@web/src/components/ui/icons/CoinIcon";
 import { useTradeCalculations } from "@web/src/hooks/trade/useTradeCalculations";
 import { useAuthStore } from "@web/src/stores/auth";
-import { type MobileCartTab, type SelectableItem, useCartStore } from "@web/src/stores/cart";
+import {
+  type MobileCartTab,
+  type SelectableItem,
+  useCartStore,
+} from "@web/src/stores/cart";
 import { useTradeStore } from "@web/src/stores/trade";
 import { getItemCardStylings } from "@web/src/utils/itemStyles";
 import type Decimal from "decimal.js";
-import { useTranslations } from "next-intl";
 import Image from "next/image";
+import { useTranslations } from "next-intl";
 import { memo, useCallback, useEffect, useMemo, useState } from "react";
 import { FaBoxOpen } from "react-icons/fa";
 import { PiHandTapDuotone } from "react-icons/pi";
@@ -31,7 +42,9 @@ const EmptyState = memo(function EmptyState({ message }: { message: string }) {
       <div className="w-16 h-16 rounded-2xl bg-white/5 border border-white/6 flex items-center justify-center">
         <FaBoxOpen className="text-3xl text-white/20" />
       </div>
-      <p className="text-white/50 text-base font-medium leading-tight text-center max-w-xs">{message}</p>
+      <p className="text-white/50 text-base font-medium leading-tight text-center max-w-xs">
+        {message}
+      </p>
     </div>
   );
 });
@@ -65,7 +78,12 @@ const ItemGrid = memo(function ItemGrid({
         reduceSendItemQuantity(item);
       }
     },
-    [isRight, reduceSendItemQuantity, reduceReceiveItemQuantity, hasActiveTrade],
+    [
+      isRight,
+      reduceSendItemQuantity,
+      reduceReceiveItemQuantity,
+      hasActiveTrade,
+    ],
   );
 
   const handleIncreaseQty = useCallback(
@@ -78,14 +96,21 @@ const ItemGrid = memo(function ItemGrid({
         increaseSendItemQuantity(item);
       }
     },
-    [isRight, increaseSendItemQuantity, increaseReceiveItemQuantity, hasActiveTrade],
+    [
+      isRight,
+      increaseSendItemQuantity,
+      increaseReceiveItemQuantity,
+      hasActiveTrade,
+    ],
   );
 
   // The main container that holds all items
   return (
     <div className="h-full w-full overflow-y-auto p-2">
       {items.map((item) => {
-        const { typeColor } = getItemCardStylings(item.chroma ? "CHROMA" : item.rarity);
+        const { typeColor } = getItemCardStylings(
+          item.chroma ? "CHROMA" : item.rarity,
+        );
 
         return (
           <div
@@ -122,14 +147,18 @@ const ItemGrid = memo(function ItemGrid({
                   </span>
                 )}
                 {item.selectedQuantity && item.selectedQuantity > 1 && (
-                  <span className="text-white/70 text-[10px]">Qty: {item.selectedQuantity}</span>
+                  <span className="text-white/70 text-[10px]">
+                    Qty: {item.selectedQuantity}
+                  </span>
                 )}
               </div>
             </div>
 
             {/* Item Price */}
             <div className="text-right ml-2">
-              <p className={`font-bold text-xs ${isRight ? "text-[#EA384D]" : "text-emerald-500"}`}>
+              <p
+                className={`font-bold text-xs ${isRight ? "text-[#EA384D]" : "text-emerald-500"}`}
+              >
                 {!isRight && item.currentPrices?.buyPrice && (
                   <span className="flex items-center gap-1">
                     <CoinIcon />
@@ -166,7 +195,12 @@ const ItemGrid = memo(function ItemGrid({
                   xmlns="http://www.w3.org/2000/svg"
                 >
                   <title>Decrease quantity</title>
-                  <path d="M20 12H4" strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} />
+                  <path
+                    d="M20 12H4"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    strokeWidth={2}
+                  />
                 </svg>
               </button>
 
@@ -239,14 +273,20 @@ interface TabValueProps {
   count: number;
 }
 
-const TabValue = memo(function TabValue({ title, value, count }: TabValueProps) {
+const TabValue = memo(function TabValue({
+  title,
+  value,
+  count,
+}: TabValueProps) {
   return (
     <div className="flex flex-col items-center">
       <div className="text-inherit font-medium">{title}</div>
       <div className="flex items-center gap-1 text-[10px] font-medium">
         <CoinIcon />
         <span>{value.toFixed(2)}</span>
-        <span className="px-1.5 rounded-full text-[8px] bg-black/30 text-white/80 font-semibold">{count}</span>
+        <span className="px-1.5 rounded-full text-[8px] bg-black/30 text-white/80 font-semibold">
+          {count}
+        </span>
       </div>
     </div>
   );
@@ -304,7 +344,9 @@ const TooltipContent = ({
       </div>
 
       {/* Net Trade Value */}
-      <div className={`flex justify-between items-center gap-2 ${netValueColor}`}>
+      <div
+        className={`flex justify-between items-center gap-2 ${netValueColor}`}
+      >
         <span>
           {t("PAGES.TRADE.COMMON.NET_ITEMS_VALUE", {
             abbreviated: String(false),
@@ -385,7 +427,8 @@ const CartModal = function CartModal({
   const { activeTrade } = useTradeStore();
   const t = useTranslations();
   const hasActiveTrade = !!activeTrade;
-  const hasItems = selectedSendItems.length > 0 || selectedReceiveItems.length > 0;
+  const hasItems =
+    selectedSendItems.length > 0 || selectedReceiveItems.length > 0;
 
   const {
     siteBalance,
@@ -445,11 +488,17 @@ const CartModal = function CartModal({
     } else if (selectedTab === "you-receive") {
       clearSelectedReceiveItems();
     }
-  }, [selectedTab, clearSelectedSendItems, clearSelectedReceiveItems, hasActiveTrade]);
+  }, [
+    selectedTab,
+    clearSelectedSendItems,
+    clearSelectedReceiveItems,
+    hasActiveTrade,
+  ]);
 
   const modalClassNames = useMemo(
     () => ({
-      closeButton: "right-2 top-2 h-10 w-10 text-3xl text-white/40 hover:text-white",
+      closeButton:
+        "right-2 top-2 h-10 w-10 text-3xl text-white/40 hover:text-white",
       base: "bg-[#06080D]/95",
     }),
     [],
@@ -486,7 +535,9 @@ const CartModal = function CartModal({
       <ModalContent className="h-full w-full bg-[#06080D]">
         <ModalHeader>
           <div className="flex justify-between items-center">
-            <span className="text-white/90 font-semibold">{t("PAGES.TRADE.COMMON.CART")}</span>
+            <span className="text-white/90 font-semibold">
+              {t("PAGES.TRADE.COMMON.CART")}
+            </span>
             {hasItems && (
               <div className="flex items-center gap-2 ml-4">
                 <div
@@ -517,7 +568,10 @@ const CartModal = function CartModal({
           <div className="grow flex flex-col overflow-hidden">
             <div
               className="w-full min-h-8 flex rounded-xl p-1 mb-1 border border-white/6"
-              style={{ background: "linear-gradient(180deg, rgba(14,17,27,0.9) 0%, rgba(10,13,20,0.95) 100%)" }}
+              style={{
+                background:
+                  "linear-gradient(180deg, rgba(14,17,27,0.9) 0%, rgba(10,13,20,0.95) 100%)",
+              }}
             >
               <button
                 className={`flex-1 h-full min-h-7 p-1 rounded-lg relative transition-colors ${
@@ -530,7 +584,8 @@ const CartModal = function CartModal({
                   <div
                     className="absolute inset-0 rounded-lg z-0"
                     style={{
-                      background: "linear-gradient(135deg, #D31027 0%, #EA384D 100%)",
+                      background:
+                        "linear-gradient(135deg, #D31027 0%, #EA384D 100%)",
                       boxShadow: "0 4px 15px rgba(211,16,39,0.3)",
                     }}
                   />
@@ -550,7 +605,8 @@ const CartModal = function CartModal({
                   <div
                     className="absolute inset-0 rounded-lg z-0"
                     style={{
-                      background: "linear-gradient(135deg, #D31027 0%, #EA384D 100%)",
+                      background:
+                        "linear-gradient(135deg, #D31027 0%, #EA384D 100%)",
                       boxShadow: "0 4px 15px rgba(211,16,39,0.3)",
                     }}
                   />
@@ -562,7 +618,9 @@ const CartModal = function CartModal({
             </div>
 
             <div className="grow overflow-auto p-0">
-              <div className={`h-full ${selectedTab === "you-offer" ? "block" : "hidden"}`}>
+              <div
+                className={`h-full ${selectedTab === "you-offer" ? "block" : "hidden"}`}
+              >
                 {selectedSendItems.length > 0 ? (
                   <ItemGrid
                     isRight={false}
@@ -570,10 +628,14 @@ const CartModal = function CartModal({
                     onItemClick={removeItemFromSelectedSendItems}
                   />
                 ) : (
-                  <EmptyState message={t("PAGES.TRADE.SEND_TRADE.MOBILE_EMPTY_STATE")} />
+                  <EmptyState
+                    message={t("PAGES.TRADE.SEND_TRADE.MOBILE_EMPTY_STATE")}
+                  />
                 )}
               </div>
-              <div className={`h-full ${selectedTab === "you-receive" ? "block" : "hidden"}`}>
+              <div
+                className={`h-full ${selectedTab === "you-receive" ? "block" : "hidden"}`}
+              >
                 {selectedReceiveItems.length > 0 ? (
                   <ItemGrid
                     isRight={true}
@@ -581,7 +643,9 @@ const CartModal = function CartModal({
                     onItemClick={removeItemFromSelectedReceiveItems}
                   />
                 ) : (
-                  <EmptyState message={t("PAGES.TRADE.RECEIVE_TRADE.MOBILE_EMPTY_STATE")} />
+                  <EmptyState
+                    message={t("PAGES.TRADE.RECEIVE_TRADE.MOBILE_EMPTY_STATE")}
+                  />
                 )}
               </div>
             </div>
@@ -606,7 +670,9 @@ const CartModal = function CartModal({
                   </div>
                 </div>
                 <div className="justify-center items-center gap-1.5 inline-flex">
-                  <p className="text-white text-xs leading-3 font-medium">{labelText}</p>
+                  <p className="text-white text-xs leading-3 font-medium">
+                    {labelText}
+                  </p>
                   <PiHandTapDuotone className="text-blue-300" size={14} />
                 </div>
               </div>
@@ -659,7 +725,8 @@ const CartModal = function CartModal({
                 isAuthenticated
                   ? "bg-linear-to-r from-[#D31027] to-[#EA384D] hover:shadow-[0_8px_30px_rgba(211,16,39,0.3)]"
                   : "bg-white/10",
-                (isDisabled || isCooldownActive) && "opacity-50 cursor-not-allowed",
+                (isDisabled || isCooldownActive) &&
+                  "opacity-50 cursor-not-allowed",
               )}
               disabled={isDisabled || isCooldownActive}
               type="button"
@@ -675,10 +742,16 @@ const CartModal = function CartModal({
                     seconds={cancelCooldownRemainingSeconds ?? 0}
                     size={28}
                     strokeWidth={3}
-                    totalSeconds={cancelCooldownInitialSeconds ?? cancelCooldownRemainingSeconds ?? 1}
+                    totalSeconds={
+                      cancelCooldownInitialSeconds ??
+                      cancelCooldownRemainingSeconds ??
+                      1
+                    }
                     valueClassName="text-[8px]"
                   />
-                  <span className="hidden min-[360px]:inline text-white/90">{t("COMMON.START_TRADE")}</span>
+                  <span className="hidden min-[360px]:inline text-white/90">
+                    {t("COMMON.START_TRADE")}
+                  </span>
                 </>
               ) : (
                 <>

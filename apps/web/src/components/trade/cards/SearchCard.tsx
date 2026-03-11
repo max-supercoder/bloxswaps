@@ -16,6 +16,7 @@ import {
   SortAscendingIcon,
   XIcon,
 } from "@phosphor-icons/react";
+import { useQueryClient } from "@tanstack/react-query";
 import ItemVisibilityModal from "@web/src/components/trade/modals/ItemVisibilityModal";
 import MobileFilter from "@web/src/components/trade/modals/MobileFilter";
 import SortModal from "@web/src/components/trade/modals/SortModal";
@@ -30,10 +31,18 @@ import {
   type SortOption,
   useProductFiltersStore,
 } from "@web/src/stores/productFilters";
-import { useQueryClient } from "@tanstack/react-query";
 import { motion } from "framer-motion";
 import { useTranslations } from "next-intl";
-import { type ChangeEvent, memo, useCallback, useEffect, useMemo, useRef, useState, useTransition } from "react";
+import {
+  type ChangeEvent,
+  memo,
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  useTransition,
+} from "react";
 import SearchModal from "../modals/SearchModal";
 
 interface Props {
@@ -64,7 +73,12 @@ const SearchInput = ({ searchText, handleSearchChange }: SearchInputProps) => {
       }}
       endContent={
         searchText && (
-          <Button isIconOnly size="sm" className="min-w-5 w-5 h-5 bg-transparent! text-white/30 hover:text-white/60" onPress={() => handleSearchChange("")}>
+          <Button
+            isIconOnly
+            size="sm"
+            className="min-w-5 w-5 h-5 bg-transparent! text-white/30 hover:text-white/60"
+            onPress={() => handleSearchChange("")}
+          >
             <XIcon height={12} width={12} />
           </Button>
         )
@@ -97,7 +111,11 @@ function SearchCard({ isRight, tabs, activeTab, onTabChange }: Props) {
   const { siteInventory, userInventory } = useInventoryStore();
   const queryClient = useQueryClient();
   const t = useTranslations();
-  const { isOpen: isOpenFilter, onOpen: onOpenFilter, onClose: onCloseFilter } = useDisclosure();
+  const {
+    isOpen: isOpenFilter,
+    onOpen: onOpenFilter,
+    onClose: onCloseFilter,
+  } = useDisclosure();
   const {
     isOpen: isOpenSort,
     onOpenChange: onOpenChangeSort,
@@ -148,7 +166,9 @@ function SearchCard({ isRight, tabs, activeTab, onTabChange }: Props) {
     setPinFilters(side, !isPinned);
   }, [setPinFilters, side, isPinned]);
   const displayedSearchQuery = useProductFiltersStore((state) =>
-    isRight ? state.filters.receive.displayedSearchQuery : state.filters.send.displayedSearchQuery,
+    isRight
+      ? state.filters.receive.displayedSearchQuery
+      : state.filters.send.displayedSearchQuery,
   );
 
   // Only update the specific side's filter to prevent both sides from re-rendering
@@ -283,7 +303,9 @@ function SearchCard({ isRight, tabs, activeTab, onTabChange }: Props) {
   }, []);
 
   const selectedSortOptionLabel = useMemo(() => {
-    const labelKey = SORT_OPTIONS.find((option) => option.id === sortBy.id)?.labelKey;
+    const labelKey = SORT_OPTIONS.find(
+      (option) => option.id === sortBy.id,
+    )?.labelKey;
     return labelKey ? t(labelKey) : "";
   }, [sortBy.id, t]);
 
@@ -309,7 +331,9 @@ function SearchCard({ isRight, tabs, activeTab, onTabChange }: Props) {
                     key={tab}
                     type="button"
                     className={`h-full flex-1 px-1.5 text-[10px] font-medium rounded-sm transition-colors cursor-pointer whitespace-nowrap truncate ${
-                      activeTab === index ? "bg-white/10 text-white/80" : "text-white/30"
+                      activeTab === index
+                        ? "bg-white/10 text-white/80"
+                        : "text-white/30"
                     }`}
                     onClick={() => handleTabChange(index)}
                   >
@@ -323,7 +347,10 @@ function SearchCard({ isRight, tabs, activeTab, onTabChange }: Props) {
 
         {/* Desktop: search input blends into bar */}
         <div className="hidden min-[912px]:flex justify-start items-center h-full flex-1 w-full">
-          <SearchInput handleSearchChange={handleSearchChange} searchText={displayedSearchQuery} />
+          <SearchInput
+            handleSearchChange={handleSearchChange}
+            searchText={displayedSearchQuery}
+          />
         </div>
 
         {/* Desktop: divider */}
@@ -333,7 +360,11 @@ function SearchCard({ isRight, tabs, activeTab, onTabChange }: Props) {
           className="hidden min-[912px]:flex justify-end items-center gap-0.5 h-full"
           transition={{ duration: 0.3, ease: "easeInOut" }}
         >
-          <MobileFilter isDrawerOpened={isOpenFilter} isRight={isRight} onClose={onCloseFilter} />
+          <MobileFilter
+            isDrawerOpened={isOpenFilter}
+            isRight={isRight}
+            onClose={onCloseFilter}
+          />
 
           {!isRight && (
             <div className="hidden min-[912px]:flex items-center h-6 rounded-md bg-white/5 p-0.5 gap-px">
@@ -342,7 +373,9 @@ function SearchCard({ isRight, tabs, activeTab, onTabChange }: Props) {
                   key={tab}
                   type="button"
                   className={`h-full px-2 text-[10px] font-medium rounded-sm transition-colors cursor-pointer whitespace-nowrap ${
-                    activeTab === index ? "bg-white/10 text-white/80" : "text-white/30 hover:text-white/50"
+                    activeTab === index
+                      ? "bg-white/10 text-white/80"
+                      : "text-white/30 hover:text-white/50"
                   }`}
                   onClick={() => handleTabChange(index)}
                 >
@@ -357,7 +390,8 @@ function SearchCard({ isRight, tabs, activeTab, onTabChange }: Props) {
             shouldCloseOnScroll
             classNames={{
               base: "min-[912px]:block",
-              content: "p-1 rounded-lg bg-[#0c0f18] border border-white/6 w-full min-w-[175px]",
+              content:
+                "p-1 rounded-lg bg-[#0c0f18] border border-white/6 w-full min-w-[175px]",
               trigger: "hidden min-[912px]:flex justify-between items-center",
             }}
             shouldBlockScroll={false}
@@ -384,10 +418,16 @@ function SearchCard({ isRight, tabs, activeTab, onTabChange }: Props) {
                 const ItemIcon = option.icon ?? SortAscendingIcon;
                 const label = t(option.labelKey);
                 return (
-                  <DropdownItem key={option.id} aria-label={label} onPress={() => updateSortOption(option)}>
+                  <DropdownItem
+                    key={option.id}
+                    aria-label={label}
+                    onPress={() => updateSortOption(option)}
+                  >
                     <div className="flex items-center justify-start gap-2">
                       <ItemIcon size={13} className="text-white/40" />
-                      <p className="text-white/80 text-xs font-medium">{label}</p>
+                      <p className="text-white/80 text-xs font-medium">
+                        {label}
+                      </p>
                     </div>
                   </DropdownItem>
                 );
@@ -396,7 +436,10 @@ function SearchCard({ isRight, tabs, activeTab, onTabChange }: Props) {
           </Dropdown>
 
           {/* Desktop item visibility */}
-          <Tooltip content={t("PAGES.TRADE.FILTERS.FAVORITES.ITEM_VISIBILITY")} delay={400}>
+          <Tooltip
+            content={t("PAGES.TRADE.FILTERS.FAVORITES.ITEM_VISIBILITY")}
+            delay={400}
+          >
             <button
               type="button"
               aria-label="item visibility settings"
@@ -408,14 +451,20 @@ function SearchCard({ isRight, tabs, activeTab, onTabChange }: Props) {
           </Tooltip>
 
           {/* Desktop pin filters */}
-          <Tooltip content={t("PAGES.TRADE.SEARCH_CARD.PIN_FILTERS")} delay={400}>
+          <Tooltip
+            content={t("PAGES.TRADE.SEARCH_CARD.PIN_FILTERS")}
+            delay={400}
+          >
             <button
               type="button"
               aria-label="pin filters"
               className={`hidden min-[912px]:flex h-7 w-7 items-center justify-center rounded-lg transition-colors cursor-pointer ${isPinned ? "text-accent" : "text-white/20 hover:text-white/50"}`}
               onClick={handleTogglePin}
             >
-              <PushPinIcon className="h-3 w-3" weight={isPinned ? "fill" : "regular"} />
+              <PushPinIcon
+                className="h-3 w-3"
+                weight={isPinned ? "fill" : "regular"}
+              />
             </button>
           </Tooltip>
 
@@ -427,7 +476,9 @@ function SearchCard({ isRight, tabs, activeTab, onTabChange }: Props) {
               className="hidden min-[912px]:flex h-7 w-7 items-center justify-center rounded-lg text-white/20 hover:text-white/50 transition-colors cursor-pointer"
               onClick={handleReloadItems}
             >
-              <ArrowsClockwiseIcon className={`h-3 w-3 transition-transform duration-700 ${isReloading ? "animate-spin" : ""}`} />
+              <ArrowsClockwiseIcon
+                className={`h-3 w-3 transition-transform duration-700 ${isReloading ? "animate-spin" : ""}`}
+              />
             </button>
           </Tooltip>
         </motion.div>
@@ -456,7 +507,10 @@ function SearchCard({ isRight, tabs, activeTab, onTabChange }: Props) {
             className="h-10 w-9 flex items-center justify-center text-white/20 active:text-white/50 transition-colors cursor-pointer"
             onClick={handleReloadItems}
           >
-            <ArrowsClockwiseIcon size={14} className={isReloading ? "animate-spin" : ""} />
+            <ArrowsClockwiseIcon
+              size={14}
+              className={isReloading ? "animate-spin" : ""}
+            />
           </button>
           <button
             type="button"

@@ -1,12 +1,22 @@
 "use client";
 
 import { Button, Card, Input } from "@heroui/react";
-import { ArrowCircleDownIcon, ArrowCircleUpIcon, WalletIcon } from "@phosphor-icons/react";
+import {
+  ArrowCircleDownIcon,
+  ArrowCircleUpIcon,
+  WalletIcon,
+} from "@phosphor-icons/react";
 import CoinIcon from "@web/src/components/ui/icons/CoinIcon";
-import { useAddBalance, useSubtractBalance } from "@web/src/hooks/admin/useAdminMutations";
+import {
+  useAddBalance,
+  useSubtractBalance,
+} from "@web/src/hooks/admin/useAdminMutations";
 import { useAdminStore } from "@web/src/stores/admin";
 import { motion } from "framer-motion";
-import { ADMIN_ANIMATION_VARIANTS, ADMIN_INPUT_CLASSNAMES } from "../../constants";
+import {
+  ADMIN_ANIMATION_VARIANTS,
+  ADMIN_INPUT_CLASSNAMES,
+} from "../../constants";
 
 export default function BalanceManagement() {
   const { balanceAmount, setBalanceAmount } = useAdminStore();
@@ -34,8 +44,12 @@ export default function BalanceManagement() {
                 <WalletIcon className="text-[#EA384D] text-xl" size={24} />
               </div>
               <div>
-                <h3 className="text-white text-lg font-bold">Balance Management</h3>
-                <p className="text-sm text-gray-400">Add or subtract funds from user accounts</p>
+                <h3 className="text-white text-lg font-bold">
+                  Balance Management
+                </h3>
+                <p className="text-sm text-gray-400">
+                  Add or subtract funds from user accounts
+                </p>
               </div>
             </div>
           </div>
@@ -75,7 +89,9 @@ export default function BalanceManagement() {
                 radius="md"
                 size="lg"
                 startContent={<ArrowCircleDownIcon size={20} />}
-                onPress={() => subtractBalance.mutate(parseFloat(balanceAmount))}
+                onPress={() =>
+                  subtractBalance.mutate(parseFloat(balanceAmount))
+                }
               >
                 Subtract
               </Button>

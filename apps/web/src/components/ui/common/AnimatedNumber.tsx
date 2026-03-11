@@ -52,7 +52,8 @@ export default function AnimatedNumber({
   // Capture initial color
   useEffect(() => {
     if (countupRef.current && !initialColor.current) {
-      initialColor.current = window.getComputedStyle(countupRef.current).color || "inherit";
+      initialColor.current =
+        window.getComputedStyle(countupRef.current).color || "inherit";
     }
   }, []);
 
@@ -82,7 +83,11 @@ export default function AnimatedNumber({
         options.formattingFn = formatter;
       }
 
-      countUpAnim.current = new countUpModule.CountUp(countupRef.current, value, options);
+      countUpAnim.current = new countUpModule.CountUp(
+        countupRef.current,
+        value,
+        options,
+      );
 
       if (!countUpAnim.current.error) {
         countUpAnim.current.start();
@@ -107,7 +112,8 @@ export default function AnimatedNumber({
     let indicatorTimeoutId: NodeJS.Timeout | null = null;
 
     if (direction) {
-      const targetColor = direction === "increase" ? "rgb(34 197 94)" : "rgb(239 68 68)";
+      const targetColor =
+        direction === "increase" ? "rgb(34 197 94)" : "rgb(239 68 68)";
       const targetShadow =
         direction === "increase"
           ? "0 0 10px rgba(34, 197, 94, 1)"
@@ -117,8 +123,15 @@ export default function AnimatedNumber({
       if (scaleUpOnChange) {
         const changeAbs = Math.abs(change);
         const relativeChange =
-          oldValue === 0 ? (changeAbs > 0 ? 1 : 0) : changeAbs / Math.abs(oldValue);
-        const scaleIncrease = Math.min(0.3, Math.log1p(relativeChange * 5) * 0.2);
+          oldValue === 0
+            ? changeAbs > 0
+              ? 1
+              : 0
+            : changeAbs / Math.abs(oldValue);
+        const scaleIncrease = Math.min(
+          0.3,
+          Math.log1p(relativeChange * 5) * 0.2,
+        );
         const targetScale = 1 + scaleIncrease;
         if (targetScale > 1.01) {
           scaleAnimation = { scale: [1, targetScale, 1] };
@@ -136,12 +149,19 @@ export default function AnimatedNumber({
       controls.start({
         ...scaleAnimation,
         ...colorAnimation,
-        transition: { duration: duration * 0.8, ease: "easeOut", times: [0, 0.5, 1] },
+        transition: {
+          duration: duration * 0.8,
+          ease: "easeOut",
+          times: [0, 0.5, 1],
+        },
       });
 
       if (showChangeIndicator) {
         setChangeInfo({ amount: change, direction });
-        indicatorTimeoutId = setTimeout(() => setChangeInfo(null), changeIndicatorDuration * 1000);
+        indicatorTimeoutId = setTimeout(
+          () => setChangeInfo(null),
+          changeIndicatorDuration * 1000,
+        );
       }
     }
 
@@ -185,13 +205,19 @@ export default function AnimatedNumber({
       : { bottom: "-1.6em", textShadow: "0 1px 2px rgba(0,0,0,0.5)" };
 
   return (
-    <div className="relative inline-flex items-center" style={{ fontSize: "inherit" }}>
+    <div
+      className="relative inline-flex items-center"
+      style={{ fontSize: "inherit" }}
+    >
       <motion.span
         animate={controls}
         className={cn("inline-flex font-medium items-center", className)}
         style={{
           color: initialColor.current ?? "inherit",
-          willChange: scaleUpOnChange || glowOnChange ? "transform, color, text-shadow" : "auto",
+          willChange:
+            scaleUpOnChange || glowOnChange
+              ? "transform, color, text-shadow"
+              : "auto",
         }}
       >
         {prefix}

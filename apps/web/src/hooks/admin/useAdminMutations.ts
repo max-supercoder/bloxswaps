@@ -113,7 +113,8 @@ export function useRescrapePrices() {
     onSuccess: () => {
       addToast({
         title: "Action successful",
-        description: "Prices are going be rescraped and refreshed within a few minutes",
+        description:
+          "Prices are going be rescraped and refreshed within a few minutes",
         color: "success",
       });
     },
@@ -123,11 +124,14 @@ export function useRescrapePrices() {
 
 export function useToggleTradingStatus() {
   return useMutation({
-    mutationFn: (active: boolean) => admin.updateSettings({ "trade.active": active }),
+    mutationFn: (active: boolean) =>
+      admin.updateSettings({ "trade.active": active }),
     onSuccess: (_, active) => {
       addToast({
         title: "Trading status updated",
-        description: active ? "Trading has been enabled" : "Trading has been disabled",
+        description: active
+          ? "Trading has been enabled"
+          : "Trading has been disabled",
         color: "success",
       });
     },

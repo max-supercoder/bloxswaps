@@ -17,9 +17,20 @@ import { SiRoblox } from "react-icons/si";
 import CoinIcon from "../../../ui/icons/CoinIcon";
 
 export default function MobileUserSection() {
-  const { user, isAuthenticated, logout, isLoading, openLoginModal, siteBalance, avatarUrl } =
-    useAuthStore();
-  const { isOpen: isLogoutOpen, onOpen: openLogout, onClose: closeLogout } = useDisclosure();
+  const {
+    user,
+    isAuthenticated,
+    logout,
+    isLoading,
+    openLoginModal,
+    siteBalance,
+    avatarUrl,
+  } = useAuthStore();
+  const {
+    isOpen: isLogoutOpen,
+    onOpen: openLogout,
+    onClose: closeLogout,
+  } = useDisclosure();
   const t = useTranslations();
   const locale = useLocale();
 
@@ -45,7 +56,9 @@ export default function MobileUserSection() {
             }}
           >
             <SiRoblox className="h-5 w-5" />
-            <span className="text-white font-semibold">Sign in with Roblox</span>
+            <span className="text-white font-semibold">
+              Sign in with Roblox
+            </span>
           </Button>
         </div>
       </div>
@@ -94,7 +107,9 @@ export default function MobileUserSection() {
                 <h3 className="text-white font-semibold text-sm truncate">
                   {user?.robloxDisplayName || user?.robloxUsername}
                 </h3>
-                <p className="text-gray-400 text-xs truncate">@{user?.robloxUsername}</p>
+                <p className="text-gray-400 text-xs truncate">
+                  @{user?.robloxUsername}
+                </p>
                 <p className="text-accent text-[11px] mt-0.5 inline-flex items-center gap-1">
                   <UserIcon className="h-3 w-3" />
                   {t("HEADER.VIEW_ROBLOX_PROFILE")}
@@ -108,7 +123,8 @@ export default function MobileUserSection() {
             showArrow
             backdrop="opaque"
             classNames={{
-              content: "bg-[#171b2d] border border-red-500/20 rounded-xl overflow-hidden shadow-xl",
+              content:
+                "bg-[#171b2d] border border-red-500/20 rounded-xl overflow-hidden shadow-xl",
               base: "z-50",
               arrow: "border-red-500/20",
             }}
@@ -122,13 +138,19 @@ export default function MobileUserSection() {
                 className="h-auto flex items-center justify-center gap-2 bg-[#1A1D26]/80 hover:bg-[#1A1D26] text-red-500 hover:text-red-400 p-3 rounded-lg border border-white/5 hover:border-red-500/20 transition-all duration-300"
                 startContent={<SignOutIcon className="h-5 w-5" />}
               >
-                <span className="text-xs font-medium">{t("HEADER.LOGOUT")}</span>
+                <span className="text-xs font-medium">
+                  {t("HEADER.LOGOUT")}
+                </span>
               </Button>
             </PopoverTrigger>
             <PopoverContent className="p-3">
               <div className="text-center">
-                <h4 className="text-white font-medium mb-2">{t("HEADER.LOGOUT")}</h4>
-                <p className="text-gray-400 text-sm mb-3">Are you sure you want to logout?</p>
+                <h4 className="text-white font-medium mb-2">
+                  {t("HEADER.LOGOUT")}
+                </h4>
+                <p className="text-gray-400 text-sm mb-3">
+                  Are you sure you want to logout?
+                </p>
                 <div className="flex gap-2">
                   <Button
                     className="flex-1 bg-transparent hover:bg-[#1A1D26] text-white border border-white/10 hover:border-white/20 p-2 rounded-lg"

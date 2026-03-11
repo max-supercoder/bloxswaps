@@ -1,7 +1,7 @@
 import type { Options } from "@contentful/rich-text-react-renderer";
 import {
-  type Block,
   BLOCKS,
+  type Block,
   type Document,
   type Inline,
   type Text,
@@ -23,8 +23,13 @@ function extractHeadings(richTextJson: Document) {
       "content" in node &&
       Array.isArray(node.content)
     ) {
-      const headingLevel = parseInt(node.nodeType.toString().split("-")[1] || "0", 10);
-      const text = node.content.map((child) => ("value" in child ? child.value : "")).join("");
+      const headingLevel = parseInt(
+        node.nodeType.toString().split("-")[1] || "0",
+        10,
+      );
+      const text = node.content
+        .map((child) => ("value" in child ? child.value : ""))
+        .join("");
       // Create ID from heading text (slug-like format)
       const id = text
         .toLowerCase()
@@ -61,7 +66,9 @@ function TableOfContents({
 }: {
   headings: { id: string; text: string; level: number }[];
   locale: string;
-  translations: Awaited<ReturnType<typeof getTranslations<"PAGES.BLOG_POST.TABLE_OF_CONTENTS">>>;
+  translations: Awaited<
+    ReturnType<typeof getTranslations<"PAGES.BLOG_POST.TABLE_OF_CONTENTS">>
+  >;
 }) {
   if (headings.length === 0) {
     return null;
@@ -86,7 +93,9 @@ function TableOfContents({
 
   return (
     <div className="hidden lg:block bg-dark-blue-two border border-blueGrey/10 rounded-xl p-6 max-h-[calc(100vh-10rem)] overflow-y-auto">
-      <div className="text-xl font-bold mb-4 text-white">{translations("TITLE")}</div>
+      <div className="text-xl font-bold mb-4 text-white">
+        {translations("TITLE")}
+      </div>
       <ul className={`space-y-2 ${rtl ? "text-right" : "text-left"}`}>
         {headings.map((heading) => (
           <li key={heading.id} className={`${getPaddingClass(heading.level)}`}>
@@ -109,7 +118,9 @@ const richTextOptions: {
 } = {
   renderNode: {
     [BLOCKS.HEADING_1]: (node, children) => {
-      const text = node.content.map((child) => ("value" in child ? child.value : "")).join("");
+      const text = node.content
+        .map((child) => ("value" in child ? child.value : ""))
+        .join("");
       const id = text
         .toLowerCase()
         .replace(/[^\w\s]/g, "")
@@ -122,7 +133,9 @@ const richTextOptions: {
     },
     [BLOCKS.HEADING_2]: (node, children) => {
       const text =
-        node.content?.map((child) => ("value" in child ? child.value : "")).join("") || "";
+        node.content
+          ?.map((child) => ("value" in child ? child.value : ""))
+          .join("") || "";
       const id = text
         .toLowerCase()
         .replace(/[^\w\s]/g, "")
@@ -135,7 +148,9 @@ const richTextOptions: {
     },
     [BLOCKS.HEADING_3]: (node, children) => {
       const text =
-        node.content?.map((child) => ("value" in child ? child.value : "")).join("") || "";
+        node.content
+          ?.map((child) => ("value" in child ? child.value : ""))
+          .join("") || "";
       const id = text
         .toLowerCase()
         .replace(/[^\w\s]/g, "")
@@ -148,7 +163,9 @@ const richTextOptions: {
     },
     [BLOCKS.HEADING_4]: (node, children) => {
       const text =
-        node.content?.map((child) => ("value" in child ? child.value : "")).join("") || "";
+        node.content
+          ?.map((child) => ("value" in child ? child.value : ""))
+          .join("") || "";
       const id = text
         .toLowerCase()
         .replace(/[^\w\s]/g, "")
@@ -161,7 +178,9 @@ const richTextOptions: {
     },
     [BLOCKS.HEADING_5]: (node, children) => {
       const text =
-        node.content?.map((child) => ("value" in child ? child.value : "")).join("") || "";
+        node.content
+          ?.map((child) => ("value" in child ? child.value : ""))
+          .join("") || "";
       const id = text
         .toLowerCase()
         .replace(/[^\w\s]/g, "")
@@ -174,7 +193,9 @@ const richTextOptions: {
     },
     [BLOCKS.HEADING_6]: (node, children) => {
       const text =
-        node.content?.map((child) => ("value" in child ? child.value : "")).join("") || "";
+        node.content
+          ?.map((child) => ("value" in child ? child.value : ""))
+          .join("") || "";
       const id = text
         .toLowerCase()
         .replace(/[^\w\s]/g, "")

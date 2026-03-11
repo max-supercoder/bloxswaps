@@ -10,14 +10,24 @@ interface TransactionTradeDetailsProps {
   botTradeId?: number | null;
 }
 
-export function TransactionTradeDetails({ tradeId, botTradeId }: TransactionTradeDetailsProps) {
-  const { data: trade, isLoading, isError, error } = useTradeDetailsQuery(tradeId);
+export function TransactionTradeDetails({
+  tradeId,
+  botTradeId,
+}: TransactionTradeDetailsProps) {
+  const {
+    data: trade,
+    isLoading,
+    isError,
+    error,
+  } = useTradeDetailsQuery(tradeId);
 
   if (isLoading) {
     return (
       <div className="flex justify-center items-center py-8 bg-[#060607]">
         <Spinner color="danger" size="sm" />
-        <span className="ml-2 text-gray-400 text-xs">Loading trade details...</span>
+        <span className="ml-2 text-gray-400 text-xs">
+          Loading trade details...
+        </span>
       </div>
     );
   }
@@ -42,5 +52,7 @@ export function TransactionTradeDetails({ tradeId, botTradeId }: TransactionTrad
   }
 
   const botTrades = trade.botTrades ?? [];
-  return <BotTradeDetails botTrades={botTrades} highlightBotTradeId={botTradeId} />;
+  return (
+    <BotTradeDetails botTrades={botTrades} highlightBotTradeId={botTradeId} />
+  );
 }
