@@ -17,7 +17,7 @@ pnpm install
 ### 2. Start local infrastructure
 
 ```bash
-pnpm infra:dev
+pnpm infra:up
 ```
 
 This starts all local services defined in `compose.dev.yaml` (PostgreSQL 17 on port `5432`, Redis on port `6379`).
@@ -25,10 +25,22 @@ This starts all local services defined in `compose.dev.yaml` (PostgreSQL 17 on p
 To stop them:
 
 ```bash
-pnpm infra:dev:stop
+pnpm infra:down
 ```
 
 ### App-specific setup
 
 - [apps/api/README.md](apps/api/README.md) — API environment and dev server
 - [packages/database/README.md](packages/database/README.md) — migrations and seeding
+
+## Linting
+
+```bash
+pnpm lint
+```
+
+To auto-fix:
+
+```bash
+pnpm lint:fix
+```

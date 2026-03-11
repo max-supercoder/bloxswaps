@@ -8,8 +8,8 @@
     "dist"
   ],
   "scripts": {
-    "prepare": "pnpm dto:build",
-    "dto:build": "pnpm tsc",
+    "prepare": "pnpm build",
+    "build": "tsc",
     "lint": "biome check .",
     "lint:fix": "biome check --write ."
   },
@@ -26,6 +26,6 @@
   },
   "devDependencies": {
     "tsx": "^4.19.3",
-    "typescript": "^5.8.3"
+    "typescript": "catalog:"
   }
 }

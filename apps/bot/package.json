@@ -31,6 +31,6 @@
     "@nestjs/schematics": "^11.0.0",
     "@types/node": "^22.13.0",
     "@types/ws": "^8.18.0",
-    "typescript": "^5"
+    "typescript": "catalog:"
   }
 }

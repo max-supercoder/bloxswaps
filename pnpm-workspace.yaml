@@ -4,3 +4,5 @@ packages:
 catalogs:
   prisma:
     prisma: 6.5.0
+  default:
+    typescript: ^5.8.3
