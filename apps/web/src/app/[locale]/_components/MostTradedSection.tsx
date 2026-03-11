@@ -7,13 +7,15 @@ import { MOST_TRADED_ITEM_DATA } from "@web/src/constants/most-traded-items";
 import { useIsMobile } from "@web/src/hooks/util/useDeviceType";
 import { Link } from "@web/src/i18n/navigation";
 import { motion, type PanInfo } from "framer-motion";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { MdChevronLeft, MdChevronRight } from "react-icons/md";
 import RadialGlow from "./common/RadialGlow";
 
 export default function MostTradedSection({ items }: { items?: ItemDetailsResponseDto[] }) {
   const t = useTranslations("PAGES.HOME_PAGE.MOST_TRADED_SECTION");
+  const locale = useLocale();
+  const isRTL = locale === "ar";
   const scrollRef = useRef<HTMLDivElement>(null);
   const [isDragging, setIsDragging] = useState(false);
   const [isAtStart, setIsAtStart] = useState(true);
@@ -28,11 +30,12 @@ export default function MostTradedSection({ items }: { items?: ItemDetailsRespon
 
     const element = scrollRef.current;
     const maxScroll = element.scrollWidth - element.clientWidth;
-    const currentScroll = element.scrollLeft;
+    // In RTL, Chrome uses negative scrollLeft (0 at start, -maxScroll at end)
+    const normalizedScroll = isRTL ? -element.scrollLeft : element.scrollLeft;
 
-    setIsAtStart(currentScroll <= 0);
-    setIsAtEnd(currentScroll >= maxScroll - 1); // -1 for floating point tolerance
-  }, []);
+    setIsAtStart(normalizedScroll <= 0);
+    setIsAtEnd(normalizedScroll >= maxScroll - 1);
+  }, [isRTL]);
 
   // Listen for scroll events and window resize
   useEffect(() => {
@@ -53,8 +56,9 @@ export default function MostTradedSection({ items }: { items?: ItemDetailsRespon
   const scroll = (direction: "left" | "right") => {
     if (scrollRef.current) {
       const scrollAmount = 220;
+      const actualDirection = isRTL ? (direction === "left" ? "right" : "left") : direction;
       scrollRef.current.scrollBy({
-        left: direction === "left" ? -scrollAmount : scrollAmount,
+        left: actualDirection === "left" ? -scrollAmount : scrollAmount,
         behavior: "smooth",
       });
     }
@@ -76,10 +80,14 @@ export default function MostTradedSection({ items }: { items?: ItemDetailsRespon
       const element = scrollRef.current;
       const dragDelta = dragStartX.current - info.point.x;
       console.log(dragDelta);
-      const newScrollLeft = scrollStartLeft.current + dragDelta;
       const maxScroll = element.scrollWidth - element.clientWidth;
-
-      element.scrollLeft = Math.max(0, Math.min(newScrollLeft, maxScroll));
+      if (isRTL) {
+        const newScrollLeft = scrollStartLeft.current - dragDelta;
+        element.scrollLeft = Math.min(0, Math.max(newScrollLeft, -maxScroll));
+      } else {
+        const newScrollLeft = scrollStartLeft.current + dragDelta;
+        element.scrollLeft = Math.max(0, Math.min(newScrollLeft, maxScroll));
+      }
     }
   };
 
@@ -97,7 +105,7 @@ export default function MostTradedSection({ items }: { items?: ItemDetailsRespon
     const momentumScroll = velocity * 0.3;
 
     scrollRef.current.scrollBy({
-      left: -momentumScroll,
+      left: isRTL ? momentumScroll : -momentumScroll,
       behavior: "smooth",
     });
   };
@@ -146,7 +154,7 @@ export default function MostTradedSection({ items }: { items?: ItemDetailsRespon
             isIconOnly
             isDisabled={isAtStart}
           >
-            <MdChevronLeft size={24} />
+            <MdChevronLeft className="rtl:rotate-180" size={24} />
           </Button>
           <Button
             onPress={() => scroll("right")}
@@ -154,7 +162,7 @@ export default function MostTradedSection({ items }: { items?: ItemDetailsRespon
             isIconOnly
             isDisabled={isAtEnd}
           >
-            <MdChevronRight size={24} />
+            <MdChevronRight className="rtl:rotate-180" size={24} />
           </Button>
         </div>
       </div>

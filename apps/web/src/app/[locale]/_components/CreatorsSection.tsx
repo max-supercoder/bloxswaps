@@ -98,7 +98,7 @@ export default function CreatorsSection() {
     <section className="h-fit w-full px-9 sm:px-16 py-6 xl:px-56 2xl:px-72 relative overflow-visible">
       <Header />
 
-      <div className="py-4 overflow-hidden">
+      <div className="py-4 overflow-hidden" dir="ltr">
         <div className="flex flex-col gap-4 overflow-visible">
           <LogoLoop
             logos={logos}

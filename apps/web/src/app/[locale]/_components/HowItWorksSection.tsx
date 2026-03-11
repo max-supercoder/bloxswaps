@@ -9,7 +9,7 @@ import {
   UserIcon,
 } from "@phosphor-icons/react";
 import { HandshakeIcon } from "@phosphor-icons/react/dist/ssr";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { type CSSProperties, memo, type SVGProps, useEffect, useState } from "react";
 import RadialGlow from "./common/RadialGlow";
 
@@ -102,8 +102,11 @@ const VideoPlayer = memo(() => {
 const PROGRESS_CHECKPOINTS = [10, 45, 75];
 
 const HowItWorksStepsCheckpoints = (props: { progress: number }) => {
+  const locale = useLocale();
+  const isRTL = locale === "ar";
+
   return (
-    <div className="flex flex-col w-4 h-full -translate-x-0.5 justify-start relative">
+    <div className={cn("flex flex-col w-4 h-full justify-start relative", isRTL ? "translate-x-0.5" : "-translate-x-0.5")}>
       {PROGRESS_CHECKPOINTS.map((percentage) => {
         const triangleDimensions = {
           height: 23,
@@ -119,7 +122,7 @@ const HowItWorksStepsCheckpoints = (props: { progress: number }) => {
             style={{
               position: "absolute",
               top: topPosition,
-              translate: "0 -60%",
+              transform: isRTL ? "translateY(-60%) scaleX(-1)" : "translateY(-60%)",
             }}
             className={cn(
               isActive ? "text-accent" : "text-[#1F222A]",
@@ -134,12 +137,17 @@ const HowItWorksStepsCheckpoints = (props: { progress: number }) => {
 
 const HowItWorksStepsProgressBar = (props: { progress: number }) => {
   const t = useTranslations("PAGES.HOME_PAGE.HOW_IT_WORKS_SECTION");
+  const locale = useLocale();
+  const isRTL = locale === "ar";
 
   return (
     <div className="h-full w-2 relative">
       <Progress
         classNames={{
-          base: "w-[650px] h-2 absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 rotate-90 origin-center",
+          base: cn(
+            "w-[650px] h-2 absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 rotate-90 origin-center",
+            isRTL && "scale-x-[-1]",
+          ),
           track: "drop-shadow-md border border-default bg-default-100 bg-[#8A95AC2E]",
           indicator: "bg-accent transition-all duration-[10ms] ease-linear",
           label: "hidden",
