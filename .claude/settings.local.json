@@ -1,9 +1,5 @@
 {
   "permissions": {
-    "allow": [
-      "Bash(find:*)",
-      "Bash(git mv:*)",
-      "Bash(npx tsc:*)"
-    ]
+    "allow": ["Bash(find:*)", "Bash(git mv:*)", "Bash(npx tsc:*)"]
   }
 }
