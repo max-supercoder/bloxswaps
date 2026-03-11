@@ -9,7 +9,7 @@
   ],
   "scripts": {
     "prepare": "pnpm build",
-    "build": "pnpm tsc",
+    "build": "tsc",
     "lint": "biome check .",
     "lint:fix": "biome check --write ."
   },

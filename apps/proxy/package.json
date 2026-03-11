@@ -17,11 +17,7 @@
     "axios": "^1.7.7",
     "dotenv": "^16.4.5",
     "express": "^4.21.1",
-    "http": "^0.0.1-security",
-    "https": "^1.0.0",
-    "morgan": "^1.10.0",
-    "postman-request": "^2.88.1-postman.40",
-    "util": "^0.12.5"
+    "morgan": "^1.10.0"
   },
   "devDependencies": {
     "@types/express": "^5.0.0",
