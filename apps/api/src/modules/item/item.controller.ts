@@ -1,11 +1,11 @@
-import { ItemDetailsResponseDto } from '@bloxswaps/dto';
-import { Controller, Get, SerializeOptions, Sse } from '@nestjs/common';
-import { Observable } from 'rxjs';
-import { Public } from '../auth/public.decorator';
-import { ItemQuantityMessageEvent } from './item-quantity-message-event.interface';
-import { ItemService } from './item.service';
+import { ItemDetailsResponseDto } from "@bloxswaps/dto";
+import { Controller, Get, SerializeOptions, Sse } from "@nestjs/common";
+import { Observable } from "rxjs";
+import { Public } from "../auth/public.decorator";
+import { ItemService } from "./item.service";
+import { ItemQuantityMessageEvent } from "./item-quantity-message-event.interface";
 
-@Controller('items')
+@Controller("items")
 export class ItemController {
   constructor(private itemsService: ItemService) {}
 
@@ -16,7 +16,7 @@ export class ItemController {
     return await this.itemsService.getItemsWithPrices();
   }
 
-  @Sse('updates')
+  @Sse("updates")
   @Public()
   getItemQuantityUpdates(): Observable<ItemQuantityMessageEvent> {
     return this.itemsService.getItemQuantityUpdates();

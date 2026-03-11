@@ -1,13 +1,18 @@
-import type { Prisma, TradeRole } from '@bloxswaps/database';
-import { TradeItemRequestDto } from '@bloxswaps/dto';
+import type { Prisma, TradeRole } from "@bloxswaps/database";
+import { TradeItemRequestDto } from "@bloxswaps/dto";
 
-export type PricedItemDetails = Prisma.ItemDetailsGetPayload<{ include: { prices: true } }>;
+export type PricedItemDetails = Prisma.ItemDetailsGetPayload<{
+  include: { prices: true };
+}>;
 
 export type TradeMapEntry = TradeItemRequestDto & {
   itemDetails: PricedItemDetails;
 };
 
-export type TradeMap = { giveItems: TradeMapEntry[]; receiveItems: TradeMapEntry[] };
+export type TradeMap = {
+  giveItems: TradeMapEntry[];
+  receiveItems: TradeMapEntry[];
+};
 
 export type Allocation = Record<
   string,

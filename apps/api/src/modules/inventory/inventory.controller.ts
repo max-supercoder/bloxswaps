@@ -1,35 +1,49 @@
-import { AuthenticatedSession } from '@api/src/common/types/session.types';
-import { Controller, Get, Param, Post, SerializeOptions, Session } from '@nestjs/common';
-import { InventoryService } from './inventory.service';
+import { AuthenticatedSession } from "@api/src/common/types/session.types";
 import {
   InventoryItemDetailsResponseDto,
   InventoryRequestBotResponseDto,
   InventoryRequestResponseDto,
-} from '@bloxswaps/dto';
+} from "@bloxswaps/dto";
+import {
+  Controller,
+  Get,
+  Param,
+  Post,
+  SerializeOptions,
+  Session,
+} from "@nestjs/common";
+import { InventoryService } from "./inventory.service";
 
-@Controller('inventory')
+@Controller("inventory")
 export class InventoryController {
   constructor(private userInventoryService: InventoryService) {}
 
-  @Post('request')
+  @Post("request")
   @SerializeOptions({ type: InventoryRequestBotResponseDto })
   async createInventoryRequest(@Session() session: AuthenticatedSession) {
-    return await this.userInventoryService.createInventoryRequest(session.user.id);
+    return await this.userInventoryService.createInventoryRequest(
+      session.user.id,
+    );
   }
 
-  @Get('request')
+  @Get("request")
   @SerializeOptions({ type: InventoryRequestBotResponseDto })
   async getActiveInventoryRequest(@Session() session: AuthenticatedSession) {
-    return await this.userInventoryService.getActiveInventoryRequest(session.user.id);
+    return await this.userInventoryService.getActiveInventoryRequest(
+      session.user.id,
+    );
   }
 
-  @Get('request/:requestId')
+  @Get("request/:requestId")
   @SerializeOptions({ type: InventoryRequestResponseDto })
   async getUserInventoryRequest(
-    @Param('requestId') requestId: string,
-    @Session() session: AuthenticatedSession
+    @Param("requestId") requestId: string,
+    @Session() session: AuthenticatedSession,
   ) {
-    return await this.userInventoryService.getUserInventoryRequest(requestId, session.user.id);
+    return await this.userInventoryService.getUserInventoryRequest(
+      requestId,
+      session.user.id,
+    );
   }
 
   @Get()
