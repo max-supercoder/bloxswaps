@@ -1,16 +1,16 @@
-import { Expose } from 'class-transformer';
-import { Bot } from '@bloxswaps/database';
+import type { Bot } from "@bloxswaps/database";
+import { Expose } from "class-transformer";
 
 export class BotResponseDto {
   @Expose()
-  id: Bot['id'];
+  id: Bot["id"];
 
   @Expose()
-  linkCode: Bot['linkCode'];
+  linkCode: Bot["linkCode"];
 
   @Expose()
-  name: Bot['name'];
+  name: Bot["name"];
 
   @Expose()
-  image: Bot['image'];
+  image: Bot["image"];
 }

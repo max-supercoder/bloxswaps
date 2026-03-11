@@ -1,9 +1,9 @@
-import { Expose } from 'class-transformer';
-import { IsBoolean, IsOptional } from 'class-validator';
+import { Expose } from "class-transformer";
+import { IsBoolean, IsOptional } from "class-validator";
 
 export class SettingRequestResponseDto {
   @IsOptional()
   @IsBoolean()
   @Expose()
-  'trade.active': boolean;
+  "trade.active": boolean;
 }
