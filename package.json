@@ -1,33 +1,33 @@
 {
-	"name": "bloxswaps",
-	"private": true,
-	"workspaces": [
-		"apps/*",
-		"packages/*"
-	],
-	"scripts": {
-		"dev:api": "pnpm --filter @bloxswaps/api dev",
-		"dev:bot": "pnpm --filter @bloxswaps/bot dev",
-		"dev:proxy": "pnpm --filter @bloxswaps/proxy dev",
-		"dev:web": "pnpm --filter @bloxswaps/web dev",
-		"build:api": "pnpm --filter @bloxswaps/api build",
-		"build:bot": "pnpm --filter @bloxswaps/bot build",
-		"build:proxy": "pnpm --filter @bloxswaps/proxy build",
-		"build:web": "pnpm --filter @bloxswaps/web build",
-		"start:api": "pnpm --filter @bloxswaps/api start",
-		"start:bot": "pnpm --filter @bloxswaps/bot start",
-		"start:proxy": "pnpm --filter @bloxswaps/proxy start",
-		"start:web": "pnpm --filter @bloxswaps/web start",
-		"lint": "biome check .",
-		"lint:fix": "biome check --write .",
-		"infra:up": "docker compose -f compose.dev.yaml up -d",
-		"infra:down": "docker compose -f compose.dev.yaml down"
-	},
-	"packageManager": "pnpm@10.32.1",
-	"engines": {
-		"node": ">=22.18.0"
-	},
-	"devDependencies": {
-		"@biomejs/biome": "2.4.6"
-	}
+  "name": "bloxswaps",
+  "private": true,
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "dev:api": "pnpm --filter @bloxswaps/api dev",
+    "dev:bot": "pnpm --filter @bloxswaps/bot dev",
+    "dev:proxy": "pnpm --filter @bloxswaps/proxy dev",
+    "dev:web": "pnpm --filter @bloxswaps/web dev",
+    "build:api": "pnpm --filter @bloxswaps/api build",
+    "build:bot": "pnpm --filter @bloxswaps/bot build",
+    "build:proxy": "pnpm --filter @bloxswaps/proxy build",
+    "build:web": "pnpm --filter @bloxswaps/web build",
+    "start:api": "pnpm --filter @bloxswaps/api start",
+    "start:bot": "pnpm --filter @bloxswaps/bot start",
+    "start:proxy": "pnpm --filter @bloxswaps/proxy start",
+    "start:web": "pnpm --filter @bloxswaps/web start",
+    "lint": "biome check .",
+    "lint:fix": "biome check --write .",
+    "infra:up": "docker compose -f compose.dev.yaml up -d",
+    "infra:down": "docker compose -f compose.dev.yaml down"
+  },
+  "packageManager": "pnpm@10.32.1",
+  "engines": {
+    "node": ">=22.18.0"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "2.4.6"
+  }
 }

@@ -21,7 +21,8 @@ export function getZenRowsStats() {
     attempts,
     success: successes,
     failure: failures,
-    successRate: attempts > 0 ? `${Math.round((successes / attempts) * 100)}%` : null,
+    successRate:
+      attempts > 0 ? `${Math.round((successes / attempts) * 100)}%` : null,
   };
 }
 
@@ -80,8 +81,10 @@ function buildHeaders(req: Request): Record<string, string> {
     headers["user-agent"] =
       "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36";
   if (!headers.accept) headers.accept = "application/json, text/plain, */*";
-  if (!headers["accept-language"]) headers["accept-language"] = "en-US,en;q=0.9";
-  headers["sec-ch-ua"] = '"Not_A Brand";v="8", "Chromium";v="120", "Google Chrome";v="120"';
+  if (!headers["accept-language"])
+    headers["accept-language"] = "en-US,en;q=0.9";
+  headers["sec-ch-ua"] =
+    '"Not_A Brand";v="8", "Chromium";v="120", "Google Chrome";v="120"';
   headers["sec-ch-ua-mobile"] = "?0";
   headers["sec-ch-ua-platform"] = '"Windows"';
   headers["sec-fetch-dest"] = "empty";
@@ -111,7 +114,12 @@ export async function makeZenRowsRequest(
 
   const instance = axios.create({
     timeout,
-    proxy: { host, port, auth: { username: user, password: pass }, protocol: "http" },
+    proxy: {
+      host,
+      port,
+      auth: { username: user, password: pass },
+      protocol: "http",
+    },
     decompress: true,
     responseType: "json",
     maxContentLength: Infinity,
@@ -131,8 +139,14 @@ export async function makeZenRowsRequest(
       });
 
       if (response.status === 429) {
-        const resetSecs = parseInt((response.headers["x-ratelimit-reset"] as string) || "1", 10);
-        if (resetSecs <= RATE_LIMIT_INLINE_RETRY_MAX_RESET_S && attempt < RATE_LIMIT_MAX_RETRIES) {
+        const resetSecs = parseInt(
+          (response.headers["x-ratelimit-reset"] as string) || "1",
+          10,
+        );
+        if (
+          resetSecs <= RATE_LIMIT_INLINE_RETRY_MAX_RESET_S &&
+          attempt < RATE_LIMIT_MAX_RETRIES
+        ) {
           const jitterMs = Math.floor(Math.random() * 300);
           const waitMs = resetSecs * 1000 + jitterMs;
           console.log(
@@ -151,11 +165,15 @@ export async function makeZenRowsRequest(
       return response;
     } catch (err: unknown) {
       failures++;
-      console.error(`[ZenRows] Failed: ${err instanceof Error ? err.message : String(err)}`);
+      console.error(
+        `[ZenRows] Failed: ${err instanceof Error ? err.message : String(err)}`,
+      );
       return undefined;
     }
   }
 
-  console.warn(`[ZenRows] Rate limit retries exhausted for ${req.method} ${targetUrl}`);
+  console.warn(
+    `[ZenRows] Rate limit retries exhausted for ${req.method} ${targetUrl}`,
+  );
   return lastResponse;
 }

@@ -10,7 +10,11 @@ import {
   incrementRequestCount,
 } from "./proxy-pool.js";
 import { makeWebshareRequest } from "./webshare.js";
-import { getZenRowsStats, makeZenRowsRequest, nextGeoCountry } from "./zenrows.js";
+import {
+  getZenRowsStats,
+  makeZenRowsRequest,
+  nextGeoCountry,
+} from "./zenrows.js";
 
 type RawBodyRequest = Request & { rawBody?: Buffer };
 
@@ -29,8 +33,10 @@ export async function requestHandler(
       return void res.status(407).send("Missing or invalid PROXYKEY header.");
 
     const hostname = req.headers.hostname as string | undefined;
-    if (!hostname) return void res.status(400).send("Missing 'hostname' header.");
-    if (!isValidHostname(hostname)) return void res.status(400).send("Invalid 'hostname' header.");
+    if (!hostname)
+      return void res.status(400).send("Missing 'hostname' header.");
+    if (!isValidHostname(hostname))
+      return void res.status(400).send("Invalid 'hostname' header.");
 
     const countryHeader = req.headers["x-country"] as string | undefined;
     if (countryHeader) {
@@ -40,7 +46,9 @@ export async function requestHandler(
     }
 
     const sessionKey = getSessionKey(req.headers.cookie);
-    const query = req.url.includes("?") ? req.url.substring(req.url.indexOf("?")) : "";
+    const query = req.url.includes("?")
+      ? req.url.substring(req.url.indexOf("?"))
+      : "";
     targetUrl = `https://${hostname}${req.path}${query}`;
 
     const rawReq = req as RawBodyRequest;
@@ -76,7 +84,12 @@ export async function requestHandler(
       );
     } catch (webshareErr: unknown) {
       const geoCountry = isAuthEndpoint ? nextGeoCountry() : undefined;
-      response = await makeZenRowsRequest(req, targetUrl, outgoingBody, geoCountry);
+      response = await makeZenRowsRequest(
+        req,
+        targetUrl,
+        outgoingBody,
+        geoCountry,
+      );
       if (!response) throw webshareErr;
     }
     incrementRequestCount();
@@ -101,7 +114,9 @@ export async function requestHandler(
       res.set(responseHeaders);
 
       const validStatus =
-        typeof response.status === "number" && response.status >= 100 && response.status <= 599
+        typeof response.status === "number" &&
+        response.status >= 100 &&
+        response.status <= 599
           ? response.status
           : 502;
       if (validStatus !== response.status)
