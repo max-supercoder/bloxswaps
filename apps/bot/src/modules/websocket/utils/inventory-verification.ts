@@ -122,29 +122,57 @@ export function verifyTradeSettlement(params: {
 
   const userLossChanges =
     hasExpectedUserItems && currentUserMap
-      ? buildItemChanges(expectedUserItems, initialUserMap, currentUserMap, "decrease")
+      ? buildItemChanges(
+          expectedUserItems,
+          initialUserMap,
+          currentUserMap,
+          "decrease",
+        )
       : [];
   const botReceiptChanges =
     hasExpectedUserItems && currentBotMap
-      ? buildItemChanges(expectedUserItems, initialBotMap, currentBotMap, "increase")
+      ? buildItemChanges(
+          expectedUserItems,
+          initialBotMap,
+          currentBotMap,
+          "increase",
+        )
       : [];
   const botLossChanges =
     hasExpectedBotItems && currentBotMap
-      ? buildItemChanges(expectedBotItems, initialBotMap, currentBotMap, "decrease")
+      ? buildItemChanges(
+          expectedBotItems,
+          initialBotMap,
+          currentBotMap,
+          "decrease",
+        )
       : [];
   const userReceiptChanges =
     hasExpectedBotItems && currentUserMap
-      ? buildItemChanges(expectedBotItems, initialUserMap, currentUserMap, "increase")
+      ? buildItemChanges(
+          expectedBotItems,
+          initialUserMap,
+          currentUserMap,
+          "increase",
+        )
       : [];
 
   const userLostExpectedItems =
-    hasExpectedUserItems && hasCurrentUserInventory ? hasExpectedChange(userLossChanges) : null;
+    hasExpectedUserItems && hasCurrentUserInventory
+      ? hasExpectedChange(userLossChanges)
+      : null;
   const botReceivedExpectedUserItems =
-    hasExpectedUserItems && hasCurrentBotInventory ? hasExpectedChange(botReceiptChanges) : null;
+    hasExpectedUserItems && hasCurrentBotInventory
+      ? hasExpectedChange(botReceiptChanges)
+      : null;
   const botLostExpectedItems =
-    hasExpectedBotItems && hasCurrentBotInventory ? hasExpectedChange(botLossChanges) : null;
+    hasExpectedBotItems && hasCurrentBotInventory
+      ? hasExpectedChange(botLossChanges)
+      : null;
   const userReceivedExpectedBotItems =
-    hasExpectedBotItems && hasCurrentUserInventory ? hasExpectedChange(userReceiptChanges) : null;
+    hasExpectedBotItems && hasCurrentUserInventory
+      ? hasExpectedChange(userReceiptChanges)
+      : null;
 
   const userToBotSettled = resolveLegSettlement(
     hasExpectedUserItems,
@@ -158,7 +186,9 @@ export function verifyTradeSettlement(params: {
   );
   const hasExpectedMovement = hasExpectedUserItems || hasExpectedBotItems;
   const tradeSettled =
-    hasExpectedMovement && userToBotSettled === true && botToUserSettled === true;
+    hasExpectedMovement &&
+    userToBotSettled === true &&
+    botToUserSettled === true;
 
   return {
     verificationMode:

@@ -36,7 +36,9 @@ export class AutomatedSyncService implements OnModuleDestroy {
       return;
     }
 
-    this.logger.log(`Starting automated quantity sync every ${intervalMinutes} minutes`);
+    this.logger.log(
+      `Starting automated quantity sync every ${intervalMinutes} minutes`,
+    );
 
     // Run immediately on start
     this.runSync();
@@ -78,10 +80,13 @@ export class AutomatedSyncService implements OnModuleDestroy {
       this.logger.log("[AutoSync] Starting automated quantity validation...");
 
       // First check for discrepancies
-      const discrepancies = await this.quantityCalculator.getQuantityDiscrepancies();
+      const discrepancies =
+        await this.quantityCalculator.getQuantityDiscrepancies();
 
       if (discrepancies.length === 0) {
-        this.logger.log("[AutoSync] No quantity discrepancies found - system is consistent");
+        this.logger.log(
+          "[AutoSync] No quantity discrepancies found - system is consistent",
+        );
         return;
       }
 
@@ -107,9 +112,13 @@ export class AutomatedSyncService implements OnModuleDestroy {
       const result = await this.quantityCalculator.updateAllItemQuantities();
 
       if (result.success) {
-        this.logger.log(`[AutoSync] Successfully corrected ${discrepancies.length} discrepancies`);
+        this.logger.log(
+          `[AutoSync] Successfully corrected ${discrepancies.length} discrepancies`,
+        );
       } else {
-        this.logger.error(`[AutoSync] Failed to correct discrepancies: ${result.error}`);
+        this.logger.error(
+          `[AutoSync] Failed to correct discrepancies: ${result.error}`,
+        );
       }
     } catch (error) {
       this.logger.error("[AutoSync] Error during automated sync:", error);
@@ -123,7 +132,9 @@ export class AutomatedSyncService implements OnModuleDestroy {
     return {
       isRunning: this.isRunning,
       intervalId: this.intervalId !== null,
-      nextRunEstimate: this.intervalId ? "Running periodically" : "Not scheduled",
+      nextRunEstimate: this.intervalId
+        ? "Running periodically"
+        : "Not scheduled",
     };
   }
 

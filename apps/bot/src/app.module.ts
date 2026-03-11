@@ -1,17 +1,17 @@
 import { Module } from "@nestjs/common";
 import { ConfigModule } from "@nestjs/config";
-import { HealthModule } from "./modules/health/health.module";
-import { PrismaModule } from "./modules/prisma/prisma.module";
-import { NotificationModule } from "./modules/notification/notification.module";
-import { UserModule } from "./modules/user/user.module";
 import { BotModule } from "./modules/bot/bot.module";
+import { HealthModule } from "./modules/health/health.module";
+import { InventoryModule } from "./modules/inventory/inventory.module";
+import { NotificationModule } from "./modules/notification/notification.module";
+import { PrismaModule } from "./modules/prisma/prisma.module";
+import { RobloxModule } from "./modules/roblox/roblox.module";
 import { SocialModule } from "./modules/social/social.module";
+import { SocketIoModule } from "./modules/socketio/socketio.module";
 import { TaskModule } from "./modules/task/task.module";
 import { TradeModule } from "./modules/trade/trade.module";
-import { InventoryModule } from "./modules/inventory/inventory.module";
-import { RobloxModule } from "./modules/roblox/roblox.module";
+import { UserModule } from "./modules/user/user.module";
 import { WebSocketModule } from "./modules/websocket/websocket.module";
-import { SocketIoModule } from "./modules/socketio/socketio.module";
 
 @Module({
   imports: [

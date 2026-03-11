@@ -1,8 +1,8 @@
 import { Injectable } from "@nestjs/common";
 import {
-  SOCIALS_CONFIG,
   RETRIABLE_ERROR_CODES,
   RETRIABLE_ERROR_MESSAGES,
+  SOCIALS_CONFIG,
 } from "./constants/social.constants";
 
 /**
@@ -36,7 +36,10 @@ export class RetryService {
           throw lastError;
         }
 
-        const delay = Math.min(initialDelay * 2 ** attempt, SOCIALS_CONFIG.retry.maxDelay);
+        const delay = Math.min(
+          initialDelay * 2 ** attempt,
+          SOCIALS_CONFIG.retry.maxDelay,
+        );
         await new Promise((resolve) => setTimeout(resolve, delay));
       }
     }
@@ -50,7 +53,10 @@ export class RetryService {
    * @param timeoutMs Timeout in milliseconds
    * @returns Result of the operation
    */
-  async withTimeout<T>(operation: () => Promise<T>, timeoutMs: number): Promise<T> {
+  async withTimeout<T>(
+    operation: () => Promise<T>,
+    timeoutMs: number,
+  ): Promise<T> {
     const timeoutPromise = new Promise<never>((_, reject) => {
       setTimeout(() => reject(new Error("Operation timeout")), timeoutMs);
     });
@@ -70,8 +76,12 @@ export class RetryService {
     const errorMessage = (errorObj.message as string) || "";
     const errorCode = (errorObj.code as string) || "";
 
-    const isRetriableCode = (RETRIABLE_ERROR_CODES as readonly string[]).includes(errorCode);
-    const isRetriableMessage = RETRIABLE_ERROR_MESSAGES.some((msg) => errorMessage.includes(msg));
+    const isRetriableCode = (
+      RETRIABLE_ERROR_CODES as readonly string[]
+    ).includes(errorCode);
+    const isRetriableMessage = RETRIABLE_ERROR_MESSAGES.some((msg) =>
+      errorMessage.includes(msg),
+    );
 
     return isRetriableCode || isRetriableMessage;
   }

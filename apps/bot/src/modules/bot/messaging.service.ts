@@ -29,7 +29,10 @@ export class MessagingService {
     for (let i = 0; i < Math.min(numChanges, keys.length); i++) {
       const key = keys[i];
       if (message.includes(key)) {
-        const options = ANTI_CENSORSHIP_VARIATIONS[key as keyof typeof ANTI_CENSORSHIP_VARIATIONS];
+        const options =
+          ANTI_CENSORSHIP_VARIATIONS[
+            key as keyof typeof ANTI_CENSORSHIP_VARIATIONS
+          ];
         const replacement = options[Math.floor(Math.random() * options.length)];
         message = message.replace(key, replacement);
       }
@@ -45,13 +48,23 @@ export class MessagingService {
    * @param extraData - Optional extra data for messages that need it
    * @returns The formatted message with anti-censorship variations
    */
-  generateMessage(messageType: MessageType, playerName: string, extraData?: string): string {
-    if (!playerName) throw new Error(`No player name provided for message type: ${messageType}`);
+  generateMessage(
+    messageType: MessageType,
+    playerName: string,
+    extraData?: string,
+  ): string {
+    if (!playerName)
+      throw new Error(
+        `No player name provided for message type: ${messageType}`,
+      );
 
     // Ensure player name is always lowercase
     playerName = playerName.toLowerCase();
 
-    const template = MESSAGE_TEMPLATES[messageType.toUpperCase() as keyof typeof MESSAGE_TEMPLATES];
+    const template =
+      MESSAGE_TEMPLATES[
+        messageType.toUpperCase() as keyof typeof MESSAGE_TEMPLATES
+      ];
     if (!template) throw new Error(`Unknown message type: ${messageType}`);
 
     // Apply variations and format message

@@ -25,7 +25,9 @@ export class Resolvable<T = unknown> {
     // Set timeout
     if (timeoutMs > 0) {
       this.timeoutId = setTimeout(() => {
-        logger.error(`TIMEOUT for messageId: ${this.messageId} after ${timeoutMs}ms`);
+        logger.error(
+          `TIMEOUT for messageId: ${this.messageId} after ${timeoutMs}ms`,
+        );
         this.reject(new Error(`Operation timed out after ${timeoutMs}ms`));
       }, timeoutMs);
     }

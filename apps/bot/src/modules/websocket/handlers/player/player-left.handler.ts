@@ -1,9 +1,9 @@
-import { Injectable } from "@nestjs/common";
 import { TradeCancelReason } from "@bloxswaps/database";
+import { Injectable } from "@nestjs/common";
+import { RobloxBlockQueueService } from "../../../roblox/roblox-block-queue.service";
 import type { PlayerLeftMessage } from "../../schemas";
 import { BaseEventHandler } from "../base.handler";
 import { HandlerContext } from "../handler-context.service";
-import { RobloxBlockQueueService } from "../../../roblox/roblox-block-queue.service";
 
 /**
  * Handles player leave events in the game
@@ -21,7 +21,8 @@ export class PlayerLeftHandler extends BaseEventHandler<PlayerLeftMessage> {
 
   async handle(message: PlayerLeftMessage): Promise<void> {
     const { botId, playerId } = message;
-    const currentTradeState = this.ctx.gameSessionManager.getBotState(botId)?.currentTrade;
+    const currentTradeState =
+      this.ctx.gameSessionManager.getBotState(botId)?.currentTrade;
 
     this.log(
       "info",
@@ -45,11 +46,17 @@ export class PlayerLeftHandler extends BaseEventHandler<PlayerLeftMessage> {
         cancellationReason: TradeCancelReason.PLAYER_LEFT,
       };
 
-      this.ctx.gameSessionManager.recordTradeEvent(botId, "markTradeCancellationReason", {
-        tradeId: currentTradeState.tradeId,
-        reason: TradeCancelReason.PLAYER_LEFT,
+      this.ctx.gameSessionManager.recordTradeEvent(
+        botId,
+        "markTradeCancellationReason",
+        {
+          tradeId: currentTradeState.tradeId,
+          reason: TradeCancelReason.PLAYER_LEFT,
+        },
+      );
+      this.ctx.gameSessionManager.updateBotState(botId, {
+        currentTrade: updatedTradeState,
       });
-      this.ctx.gameSessionManager.updateBotState(botId, { currentTrade: updatedTradeState });
 
       this.log("info", "Player involved in trade left the game", {
         botId,
@@ -63,7 +70,9 @@ export class PlayerLeftHandler extends BaseEventHandler<PlayerLeftMessage> {
 
       this.ctx.gameSessionManager
         .sendBotAction(botId, "cancel_trade")
-        .catch((err: unknown) => this.logger.error("Failed to send cancel_trade action", err));
+        .catch((err: unknown) =>
+          this.logger.error("Failed to send cancel_trade action", err),
+        );
     } else {
       this.log("info", "Player left but not involved in current trade", {
         botId,

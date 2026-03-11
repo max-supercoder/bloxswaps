@@ -8,7 +8,6 @@ export const CheckTradeStatusSchema = BaseMessageSchema.extend({
   tradeId: z.string(),
 });
 
-
 export const UpdateTradeStatusSchema = BaseMessageSchema.extend({
   type: z.literal("update_trade_status"),
   tradeId: z.string(),
