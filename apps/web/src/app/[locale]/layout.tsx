@@ -1,15 +1,15 @@
+import { cn } from "@heroui/theme";
 import ENGLISH_ONLY_ROUTES from "@web/data/englishOnlyRoutes";
 import Providers from "@web/src/app/[locale]/providers";
 import { ContentLayout } from "@web/src/components/layout/ContentLayout";
 import ErrorDisplay from "@web/src/components/ui/common/ErrorDisplay";
 import type { Locale } from "@web/src/i18n/request";
 import { routing } from "@web/src/i18n/routing";
-import { getMessages, setRequestLocale } from "next-intl/server";
-import { notFound } from "next/navigation";
-
-import { cn } from "@heroui/theme";
 import { isValidLocale } from "@web/src/i18n/utils";
 import { Rubik } from "next/font/google";
+import { notFound } from "next/navigation";
+import { getMessages, setRequestLocale } from "next-intl/server";
+
 // Define Rubik font at the module scope for optimal loading
 const rubik = Rubik({
   subsets: ["latin", "arabic"],
@@ -29,14 +29,18 @@ export const dynamicParams = false;
 // This is used to verify if the locale is supported
 
 // Check if the current path is in the English-only list
-async function isEnglishOnlyRoute(params: LayoutProps<"/[locale]">["params"]): Promise<boolean> {
+async function isEnglishOnlyRoute(
+  params: LayoutProps<"/[locale]">["params"],
+): Promise<boolean> {
   try {
     const resolvedParams = await params;
     // Get the current pathname from params if available
     let pathname = "";
 
     // Check if there are segments in params that might indicate the current route
-    const segments = Object.keys(resolvedParams).filter((key) => key !== "locale");
+    const segments = Object.keys(resolvedParams).filter(
+      (key) => key !== "locale",
+    );
     if (segments.length > 0) {
       pathname = `/${segments[0]}`;
     }
@@ -63,7 +67,10 @@ async function isEnglishOnlyRoute(params: LayoutProps<"/[locale]">["params"]): P
   }
 }
 
-export default async function Layout({ children, params }: LayoutProps<"/[locale]">) {
+export default async function Layout({
+  children,
+  params,
+}: LayoutProps<"/[locale]">) {
   const { locale } = await params;
   const dir = locale === "ar" ? "rtl" : "ltr";
 
@@ -94,7 +101,11 @@ export default async function Layout({ children, params }: LayoutProps<"/[locale
       >
         <body className="min-h-screen bg-black/90 overflow-x-hidden" dir={dir}>
           <Providers
-            locale={isEnglishOnly && locale !== "en" ? ("en" as Locale) : (locale as Locale)}
+            locale={
+              isEnglishOnly && locale !== "en"
+                ? ("en" as Locale)
+                : (locale as Locale)
+            }
             messages={messages}
           >
             <ContentLayout>{children}</ContentLayout>

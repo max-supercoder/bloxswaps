@@ -1,5 +1,2 @@
-export class NumberUtils {
-  static roundDownTo(num: number, unit: number) {
-    return Math.floor(num / unit) * unit;
-  }
-}
+export const roundDownTo = (num: number, unit: number) =>
+  Math.floor(num / unit) * unit;

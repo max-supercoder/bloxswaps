@@ -1,25 +1,37 @@
 "use client";
 
 import { Role } from "@bloxswaps/database";
+import { cn } from "@heroui/theme";
 import { ListIcon, XIcon } from "@phosphor-icons/react";
-import { motion } from "framer-motion";
-import { useEffect, useMemo, useRef } from "react";
-
 import { useAdminStore } from "@web/src/stores/admin";
 import { useAuthStore } from "@web/src/stores/auth";
+import { motion } from "framer-motion";
 import { usePathname, useRouter } from "next/navigation";
-
-import { cn } from "@heroui/theme";
-import Sidebar from "../Sidebar";
-import { DEFAULT_VALUES, MAIN_NAVIGATION_ITEMS, MOBILE_BUTTON_CONFIG, Z_INDEX } from "../constants";
+import { useEffect, useMemo, useRef } from "react";
+import {
+  DEFAULT_VALUES,
+  MAIN_NAVIGATION_ITEMS,
+  MOBILE_BUTTON_CONFIG,
+  Z_INDEX,
+} from "../constants";
 import { filterByRoles } from "../permissions";
+import Sidebar from "../Sidebar";
 import type { MainTab } from "../types";
 import AdminHeader from "./AdminHeader";
 
-export default function AdminLayoutClient({ children }: { children: React.ReactNode }) {
+export default function AdminLayoutClient({
+  children,
+}: {
+  children: React.ReactNode;
+}) {
   const { user, isAuthenticated } = useAuthStore();
-  const { sidebarCollapsed, mobileMenuOpen, toggleSidebar, toggleMobileMenu, setMobileMenuOpen } =
-    useAdminStore();
+  const {
+    sidebarCollapsed,
+    mobileMenuOpen,
+    toggleSidebar,
+    toggleMobileMenu,
+    setMobileMenuOpen,
+  } = useAdminStore();
   const router = useRouter();
   const pathname = usePathname();
   const constraintsRef = useRef<HTMLDivElement>(null);
@@ -29,7 +41,9 @@ export default function AdminLayoutClient({ children }: { children: React.ReactN
     [userRoles],
   );
 
-  const hasPanelAccess = userRoles.some((role) => role === Role.ADMIN || role === Role.MODERATOR);
+  const hasPanelAccess = userRoles.some(
+    (role) => role === Role.ADMIN || role === Role.MODERATOR,
+  );
 
   // Client-side auth guard
   useEffect(() => {
@@ -67,7 +81,10 @@ export default function AdminLayoutClient({ children }: { children: React.ReactN
 
   // Redirect to first allowed section if current path is not permitted
   useEffect(() => {
-    if (!navigationItems.some((item) => item.key === requestedTab) && navigationItems[0]) {
+    if (
+      !navigationItems.some((item) => item.key === requestedTab) &&
+      navigationItems[0]
+    ) {
       router.replace(`/admin/${navigationItems[0].key}`);
     }
   }, [
@@ -165,7 +182,10 @@ export default function AdminLayoutClient({ children }: { children: React.ReactN
               sidebarCollapsed ? "md:pl-24" : "md:pl-64",
             )}
           >
-            <AdminHeader activeTab={activeTab as MainTab} navigationItems={navigationItems} />
+            <AdminHeader
+              activeTab={activeTab as MainTab}
+              navigationItems={navigationItems}
+            />
             {children}
           </div>
         </div>

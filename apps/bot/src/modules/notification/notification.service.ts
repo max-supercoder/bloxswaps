@@ -19,7 +19,10 @@ export class NotificationService {
    * @param message Message to send
    * @param webhookUrl Optional override webhook URL
    */
-  async sendDiscordNotification(message: string, webhookUrl?: string): Promise<void> {
+  async sendDiscordNotification(
+    message: string,
+    webhookUrl?: string,
+  ): Promise<void> {
     const url = webhookUrl || this.webhookUrl;
     if (!url) {
       this.logger.log("Discord webhook URL not configured");

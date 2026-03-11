@@ -27,7 +27,9 @@ export const useUserBalance = () => {
           setSiteBalance(userBalance.toNumber());
           return returnBalance ? userBalance : undefined;
         } else {
-          console.warn("Failed to update balance: Missing session data or user balance.");
+          console.warn(
+            "Failed to update balance: Missing session data or user balance.",
+          );
           return returnBalance ? null : undefined;
         }
       } catch (error) {

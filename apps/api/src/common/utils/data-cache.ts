@@ -1,5 +1,5 @@
-import { Logger } from '@nestjs/common';
-import { differenceInMilliseconds } from 'date-fns';
+import { Logger } from "@nestjs/common";
+import { differenceInMilliseconds } from "date-fns";
 
 type Fetcher<T> = () => Promise<T>;
 
@@ -20,7 +20,11 @@ export class DataCache<T> {
   // Active request for the cached data
   private activeRequest: Promise<T> | null = null;
 
-  constructor(fetcher: Fetcher<T>, ttlMs: number, staleWhileRefresh: boolean = false) {
+  constructor(
+    fetcher: Fetcher<T>,
+    ttlMs: number,
+    staleWhileRefresh: boolean = false,
+  ) {
     this.fetcher = fetcher;
     this.ttlMs = ttlMs;
     this.staleWhileRefresh = staleWhileRefresh;
@@ -34,7 +38,8 @@ export class DataCache<T> {
   async get(): Promise<T> {
     const now = new Date();
     const isExpired =
-      !this.lastRefresh || differenceInMilliseconds(new Date(), this.lastRefresh) > this.ttlMs;
+      !this.lastRefresh ||
+      differenceInMilliseconds(new Date(), this.lastRefresh) > this.ttlMs;
 
     // We have data, and it is not expired, return the data
     if (this.data && !isExpired) return this.data;
@@ -44,7 +49,9 @@ export class DataCache<T> {
       // Kick off a refresh if one isn't already happening
       if (!this.activeRequest)
         // Catch the error here to avoid unhandled promise rejection
-        this.fetchAndRefresh(now).catch((err) => this.logger.error('Failed to refresh cache', err));
+        this.fetchAndRefresh(now).catch((err) =>
+          this.logger.error("Failed to refresh cache", err),
+        );
       // Return the current (stale) data
       return this.data;
     }

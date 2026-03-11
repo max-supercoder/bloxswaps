@@ -3,7 +3,10 @@ import { CrownIcon } from "@phosphor-icons/react";
 import { useTranslations } from "next-intl";
 import type { ProgressHeaderProps } from "./types/progress.types";
 
-export const ProgressHeader: React.FC<ProgressHeaderProps> = ({ title, subtitle }) => {
+export const ProgressHeader: React.FC<ProgressHeaderProps> = ({
+  title,
+  subtitle,
+}) => {
   const t = useTranslations("REFERRAL.PROGRESS.HEADER");
 
   const displayTitle = title || t("DEFAULT_TITLE");

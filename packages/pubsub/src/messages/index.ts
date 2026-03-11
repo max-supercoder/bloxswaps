@@ -1,1 +1,1 @@
-export * from './item-quantity.message';
+export * from "./item-quantity.message";

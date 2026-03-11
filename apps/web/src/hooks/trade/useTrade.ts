@@ -17,7 +17,10 @@ export function useCreateTrade(
   });
 }
 
-export function useCancelTrade(onSuccess: () => void, onError: (error: Error) => void) {
+export function useCancelTrade(
+  onSuccess: () => void,
+  onError: (error: Error) => void,
+) {
   return useMutation({
     mutationFn: async () => {
       const data = await apiService.trades.cancel();

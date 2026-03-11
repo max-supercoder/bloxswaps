@@ -5,7 +5,9 @@ import { Suspense } from "react";
 import TradePageLoader from "./_components/TradePageLoader";
 import TradeSEOContent from "./_components/TradeSEOContent";
 
-export const generateMetadata = async ({ params }: PageProps<"/[locale]/trade-mm2">) => {
+export const generateMetadata = async ({
+  params,
+}: PageProps<"/[locale]/trade-mm2">) => {
   const t = await getTranslations("PAGES.TRADE.SEO");
   const { locale } = await params;
   return generateSEO({

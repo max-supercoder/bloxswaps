@@ -18,7 +18,9 @@ function determineDeviceType(): DeviceType {
 
   // Use regex to identify tablets, similar to the original middleware logic.
   // This helps correctly identify devices like iPads.
-  const isTabletUA = /(tablet|ipad|playbook|silk)|(android(?!.*mobi))/i.test(ua);
+  const isTabletUA = /(tablet|ipad|playbook|silk)|(android(?!.*mobi))/i.test(
+    ua,
+  );
 
   // If screen width is very small, it's definitely a mobile device.
   if (width < BREAKPOINTS.MOBILE) {
@@ -36,7 +38,9 @@ function determineDeviceType(): DeviceType {
 }
 
 export function useDeviceType(): DeviceType | undefined {
-  const [currentDeviceType, setCurrentDeviceType] = useState<DeviceType | undefined>(undefined);
+  const [currentDeviceType, setCurrentDeviceType] = useState<
+    DeviceType | undefined
+  >(undefined);
 
   useEffect(() => {
     // This check ensures the device detection logic only runs in the browser.
@@ -47,13 +51,16 @@ export function useDeviceType(): DeviceType | undefined {
     const calculateAndSetCurrentDeviceType = () => {
       const newDeviceType = determineDeviceType();
       // Only update state if the device type has changed to avoid unnecessary re-renders.
-      setCurrentDeviceType((prev) => (prev === newDeviceType ? prev : newDeviceType));
+      setCurrentDeviceType((prev) =>
+        prev === newDeviceType ? prev : newDeviceType,
+      );
     };
 
     calculateAndSetCurrentDeviceType(); // Set the initial device type
 
     window.addEventListener("resize", calculateAndSetCurrentDeviceType);
-    return () => window.removeEventListener("resize", calculateAndSetCurrentDeviceType);
+    return () =>
+      window.removeEventListener("resize", calculateAndSetCurrentDeviceType);
   }, []); // Empty dependency array ensures this runs once after the component mounts
 
   return currentDeviceType;

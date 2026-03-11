@@ -1,7 +1,11 @@
 "use client";
 
-import { Button, Card, Divider, Input, Spinner, addToast } from "@heroui/react";
-import { ClipboardTextIcon, MagnifyingGlassIcon, WarningCircleIcon } from "@phosphor-icons/react";
+import { addToast, Button, Card, Divider, Input, Spinner } from "@heroui/react";
+import {
+  ClipboardTextIcon,
+  MagnifyingGlassIcon,
+  WarningCircleIcon,
+} from "@phosphor-icons/react";
 import { useTradeDetailsQuery } from "@web/src/hooks/admin/useTradeDetailsQuery";
 import { motion } from "framer-motion";
 import { useState } from "react";
@@ -13,7 +17,12 @@ export default function SearchTradeById() {
   const [inputValue, setInputValue] = useState("");
   const [searchId, setSearchId] = useState<string | undefined>(undefined);
 
-  const { data: trade, isFetching, isError, error } = useTradeDetailsQuery(searchId);
+  const {
+    data: trade,
+    isFetching,
+    isError,
+    error,
+  } = useTradeDetailsQuery(searchId);
 
   const trimmed = inputValue.trim();
   const isValidId = trimmed.length > 0;
@@ -55,7 +64,9 @@ export default function SearchTradeById() {
     >
       <Card className="bg-[#0A0A0B] p-5 border border-[#1A1A1D]/50">
         <div className="mb-4">
-          <h3 className="text-white text-sm font-bold mb-1">Search Trade by ID</h3>
+          <h3 className="text-white text-sm font-bold mb-1">
+            Search Trade by ID
+          </h3>
           <p className="text-xs text-gray-400">
             Enter a trade ID to look up its details directly
           </p>
@@ -95,7 +106,6 @@ export default function SearchTradeById() {
           </Button>
         </div>
 
-
         <Divider className="my-5 bg-[#1A1A1D]/50" />
 
         {isFetching ? (
@@ -107,14 +117,19 @@ export default function SearchTradeById() {
             <WarningCircleIcon className="mx-auto text-danger mb-3" size={32} />
             <p className="text-gray-400 mb-1">Trade not found</p>
             <p className="text-xs text-gray-500">
-              {error instanceof Error ? error.message : "No trade exists with that ID"}
+              {error instanceof Error
+                ? error.message
+                : "No trade exists with that ID"}
             </p>
           </div>
         ) : trade ? (
           <TradesTable trades={[trade]} />
         ) : (
           <div className="text-center py-14 px-6 bg-[#060607] rounded-md border border-[#1A1A1D]/30">
-            <MagnifyingGlassIcon className="mx-auto text-gray-500 mb-3" size={32} />
+            <MagnifyingGlassIcon
+              className="mx-auto text-gray-500 mb-3"
+              size={32}
+            />
             <p className="text-gray-400 mb-1">Search for a trade</p>
             <p className="text-xs text-gray-500">
               Paste or type a trade ID above to view its details

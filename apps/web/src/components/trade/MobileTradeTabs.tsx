@@ -5,7 +5,15 @@ import SendTrade from "@web/src/components/trade/grids/SendTrade";
 import type { InventoryViewMode } from "@web/src/hooks/inventory/useSendInventorySync";
 import { useInventoryStore } from "@web/src/stores/inventory";
 import { useTranslations } from "next-intl";
-import React, { type Key, memo, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import React, {
+  type Key,
+  memo,
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 import SearchCard from "./cards/SearchCard";
 
 interface MobileTradeTabsProps {
@@ -64,7 +72,9 @@ const MobileTradeTabs = ({
     if (snappedTab !== selectedTab) {
       isUserSwiping.current = true;
       setSelectedTab(snappedTab);
-      setTimeout(() => { isUserSwiping.current = false; }, 100);
+      setTimeout(() => {
+        isUserSwiping.current = false;
+      }, 100);
     }
   }, [selectedTab]);
 
@@ -86,9 +96,7 @@ const MobileTradeTabs = ({
   return (
     <div className="w-full h-full flex flex-col gap-0 relative">
       <div className="w-full px-4 mt-2">
-        <div
-          className="w-full h-11 rounded-lg p-1.5 flex items-center justify-around relative border border-white/5 bg-[#0c0f18]"
-        >
+        <div className="w-full h-11 rounded-lg p-1.5 flex items-center justify-around relative border border-white/5 bg-[#0c0f18]">
           <div
             className="absolute h-8 w-[calc(50%-0.375rem)] rounded-md z-0 left-1.5 transition-transform duration-300 ease-out bg-linear-to-r from-[#D31027] to-[#EA384D]"
             style={{
@@ -117,7 +125,10 @@ const MobileTradeTabs = ({
       {React.createElement(SearchCard, {
         activeTab: sendTradeActiveTab,
         isRight: selectedTab === "you-receive",
-        tabs: [t("PAGES.TRADE.COMMON.MY_SKINS"), t("PAGES.TRADE.COMMON.ALL_SKINS")],
+        tabs: [
+          t("PAGES.TRADE.COMMON.MY_SKINS"),
+          t("PAGES.TRADE.COMMON.ALL_SKINS"),
+        ],
         onTabChange: (index: number) => {
           handleViewChange(index);
         },

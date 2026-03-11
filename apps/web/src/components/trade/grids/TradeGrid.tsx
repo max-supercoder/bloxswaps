@@ -2,9 +2,13 @@
 
 import type { InventoryRequestBotResponseDto } from "@bloxswaps/dto";
 import type { BotResponseDto } from "@bloxswaps/dto/dist/dtos/bot/bot-response.dto";
-import { Button, Card, CardBody, CardHeader, addToast } from "@heroui/react";
+import { addToast, Button, Card, CardBody, CardHeader } from "@heroui/react";
 import { cn } from "@heroui/theme";
-import { ArrowClockwiseIcon, ArrowSquareOutIcon, WarningOctagonIcon } from "@phosphor-icons/react";
+import {
+  ArrowClockwiseIcon,
+  ArrowSquareOutIcon,
+  WarningOctagonIcon,
+} from "@phosphor-icons/react";
 import type { InventoryItem } from "@web/src/@types/api.responses";
 import { useMakeInventoryRequest } from "@web/src/hooks/inventory/useInventory";
 import { useInventoryRequestPolling } from "@web/src/hooks/inventory/useInventoryRequestPolling";
@@ -45,7 +49,9 @@ function RequestUserInventoryStepper() {
   const { inventoryRequest, setInventoryRequest } = useInventoryStore();
   const { startPolling } = useInventoryRequestPolling();
   const isMobile = useIsMobile();
-  const [botInfo, setBotInfo] = useState<BotResponseDto | null>(inventoryRequest?.bot ?? null);
+  const [botInfo, setBotInfo] = useState<BotResponseDto | null>(
+    inventoryRequest?.bot ?? null,
+  );
   useEffect(() => {
     if (inventoryRequest?.bot) {
       setBotInfo(inventoryRequest.bot);
@@ -81,7 +87,9 @@ function RequestUserInventoryStepper() {
   const handleError = useCallback((error: Error) => {
     addToast({
       title: "Failed to make inventory request",
-      description: isAxiosError(error) ? error.response?.data.message : error.message,
+      description: isAxiosError(error)
+        ? error.response?.data.message
+        : error.message,
       color: "danger",
     });
   }, []);
@@ -91,7 +99,10 @@ function RequestUserInventoryStepper() {
     handleError,
   );
 
-  const profileLink = useMemo(() => buildProfileLink(botInfo), [botInfo, buildProfileLink]);
+  const profileLink = useMemo(
+    () => buildProfileLink(botInfo),
+    [botInfo, buildProfileLink],
+  );
 
   const handleRequestInventory = useCallback(() => {
     makeInventoryRequest();
@@ -131,7 +142,9 @@ function RequestUserInventoryStepper() {
                     {t("PAGES.TRADE.INVENTORY_REQUEST.STEP_2.BODY")}
                   </p>
                   <p className="text-xs text-white/60">
-                    {t("PAGES.TRADE.INVENTORY_REQUEST.STEP_1.TRADING_BOT_DESCRIPTION")}
+                    {t(
+                      "PAGES.TRADE.INVENTORY_REQUEST.STEP_1.TRADING_BOT_DESCRIPTION",
+                    )}
                   </p>
                 </div>
               </div>
@@ -151,7 +164,9 @@ function RequestUserInventoryStepper() {
                   variant="bordered"
                   fullWidth
                   className="border-white/20 bg-white/5 text-white min-w-fit"
-                  startContent={<ArrowSquareOutIcon size={16} className="shrink-0" />}
+                  startContent={
+                    <ArrowSquareOutIcon size={16} className="shrink-0" />
+                  }
                   onPress={() => openLink(profileLink)}
                 >
                   {t("LOGIN_MODAL.OPEN_ROBLOX_PROFILE")}
@@ -193,7 +208,9 @@ function TradeGrid(props: TradeGridProps): React.ReactNode {
     hasVisibilityFilters = false,
   } = props;
   const activeTrade = useTradeStore((state) => state.activeTrade);
-  const sendTradeActiveTab = useInventoryStore((state) => state.sendTradeActiveTab);
+  const sendTradeActiveTab = useInventoryStore(
+    (state) => state.sendTradeActiveTab,
+  );
   const isFiltered = useProductFiltersStore((state) => state.isFiltered);
   const deviceType = useDeviceType();
   const t = useTranslations();
@@ -247,7 +264,8 @@ function TradeGrid(props: TradeGridProps): React.ReactNode {
     }
     // For desktop with mobile layout
     return {
-      cssClasses: "grid-cols-3 md:grid-cols-4 lg:grid-cols-5 2xl:grid-cols-6 3xl:grid-cols-7",
+      cssClasses:
+        "grid-cols-3 md:grid-cols-4 lg:grid-cols-5 2xl:grid-cols-6 3xl:grid-cols-7",
     };
   }, [deviceType]);
 
@@ -290,7 +308,8 @@ function TradeGrid(props: TradeGridProps): React.ReactNode {
 
   const renderItem = useCallback(
     (index: number) => {
-      const { hasFirstItem, dataIndex, itemData, isCustomFirst } = resolveItemAtIndex(index);
+      const { hasFirstItem, dataIndex, itemData, isCustomFirst } =
+        resolveItemAtIndex(index);
 
       if (isCustomFirst) {
         return customFirstItem;
@@ -313,7 +332,9 @@ function TradeGrid(props: TradeGridProps): React.ReactNode {
       const isOutOfStock = isRight && itemData.availableQuantity === 0;
 
       const userSideQuantity =
-        sendTradeActiveTab === InventoryViewMode.USER ? userQuantity : allSkinsQuantity;
+        sendTradeActiveTab === InventoryViewMode.USER
+          ? userQuantity
+          : allSkinsQuantity;
 
       const shownQuantity = isRight ? availableQuantity : userSideQuantity;
 
@@ -367,13 +388,26 @@ function TradeGrid(props: TradeGridProps): React.ReactNode {
         </div>
       );
     },
-    [customFirstItem, resolveItemAtIndex, isRight, sendTradeActiveTab, columnCount, items.length],
+    [
+      customFirstItem,
+      resolveItemAtIndex,
+      isRight,
+      sendTradeActiveTab,
+      columnCount,
+      items.length,
+    ],
   );
 
   // Use a simple div for the scroller
   const ScrollerComponent = useCallback(
     (props: ScrollerProps) => {
-      return <CustomScroller className="scrollbar-default" {...props} isRight={isRight} />;
+      return (
+        <CustomScroller
+          className="scrollbar-default"
+          {...props}
+          isRight={isRight}
+        />
+      );
     },
     [isRight],
   );
@@ -395,12 +429,19 @@ function TradeGrid(props: TradeGridProps): React.ReactNode {
   }, []);
 
   const isEmpty = items.length === 0;
-  const hasActiveFilters = isFiltered(isRight ? "APP" : "USER") || hasVisibilityFilters;
+  const hasActiveFilters =
+    isFiltered(isRight ? "APP" : "USER") || hasVisibilityFilters;
   const isEmptyUserInventory =
-    !isRight && sendTradeActiveTab === InventoryViewMode.USER && isEmpty && !hasActiveFilters;
+    !isRight &&
+    sendTradeActiveTab === InventoryViewMode.USER &&
+    isEmpty &&
+    !hasActiveFilters;
 
   return (
-    <div key={`trade-grid-${usedKey.length > 0 ? usedKey : "default"}`} className="relative h-full">
+    <div
+      key={`trade-grid-${usedKey.length > 0 ? usedKey : "default"}`}
+      className="relative h-full"
+    >
       {error ? (
         <div className="h-full w-full flex flex-col items-center justify-center rounded-xl">
           <div className="p-8 text-center flex flex-col items-center justify-center">
@@ -446,7 +487,8 @@ function TradeGrid(props: TradeGridProps): React.ReactNode {
             components={{
               Scroller: ScrollerComponent,
               Footer: () => {
-                if (deviceType !== "mobile" && deviceType !== "tablet") return null;
+                if (deviceType !== "mobile" && deviceType !== "tablet")
+                  return null;
                 return (
                   <div className="h-20">
                     <div className="h-20" />
@@ -455,13 +497,22 @@ function TradeGrid(props: TradeGridProps): React.ReactNode {
               },
             }}
             computeItemKey={(index) => {
-              const { dataIndex, isCustomFirst, itemData } = resolveItemAtIndex(index);
+              const { dataIndex, isCustomFirst, itemData } =
+                resolveItemAtIndex(index);
               if (isCustomFirst) return `custom-first-${isRight ? "r" : "l"}`;
-              return itemData ? `${itemData.id}-${isRight ? "r" : "l"}` : `fallback-${dataIndex}`;
+              return itemData
+                ? `${itemData.id}-${isRight ? "r" : "l"}`
+                : `fallback-${dataIndex}`;
             }}
             itemClassName={`h-full w-full ${isLocked ? "pointer-events-none opacity-70" : ""}`}
             itemContent={renderItem}
-            listClassName={cn("grid", gridColumns, gridRowHeight, "place-items-start", "gap-0.5")}
+            listClassName={cn(
+              "grid",
+              gridColumns,
+              gridRowHeight,
+              "place-items-start",
+              "gap-0.5",
+            )}
             overscan={overscanCount}
             totalCount={totalCount}
           />

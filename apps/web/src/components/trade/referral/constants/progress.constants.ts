@@ -48,6 +48,7 @@ export const MOBILE_TRIGGER_CONFIG = {
     TOP: "50%",
     RIGHT: "20px",
   },
-  SHADOW: "0 8px 25px -5px rgba(250, 204, 21, 0.4), 0 10px 10px -5px rgba(0, 0, 0, 0.04)",
+  SHADOW:
+    "0 8px 25px -5px rgba(250, 204, 21, 0.4), 0 10px 10px -5px rgba(0, 0, 0, 0.04)",
   Z_INDEX: 9999,
 } as const;

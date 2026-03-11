@@ -1,15 +1,15 @@
-import { Injectable } from "@nestjs/common";
 import { BotTradeStatus, TradeCancelReason } from "@bloxswaps/database";
+import { Injectable } from "@nestjs/common";
 import { MESSAGE_TYPES } from "../../../../constants/messaging.constants";
 import { TRADE_INTEGRITY_WEBHOOK } from "../../../../constants/webhook.constants";
+import { RobloxBlockQueueService } from "../../../roblox/roblox-block-queue.service";
 import type { BotTradeWithAllRelations } from "../../../trade/trade.types";
+import { TradeTimeoutService } from "../../../trade/trade-timeout.service";
 import type { TradeCancelledMessage } from "../../schemas";
-import type { TradeState } from "../../websocket.types";
 import { verifyTradeSettlement } from "../../utils/inventory-verification";
+import type { TradeState } from "../../websocket.types";
 import { BaseEventHandler } from "../base.handler";
 import { HandlerContext } from "../handler-context.service";
-import { RobloxBlockQueueService } from "../../../roblox/roblox-block-queue.service";
-import { TradeTimeoutService } from "../../../trade/trade-timeout.service";
 
 type TradeSettlementVerification = ReturnType<typeof verifyTradeSettlement>;
 
@@ -31,7 +31,11 @@ type TradeSettlementAssessment = {
   botInventoryError?: string;
 };
 
-type InventorySnapshot = Array<{ quantity: number; type: string; inGameName: string }>;
+type InventorySnapshot = Array<{
+  quantity: number;
+  type: string;
+  inGameName: string;
+}>;
 
 const MAX_TRADE_HISTORY_ALERT_ENTRIES = 8;
 const MAX_TRADE_HISTORY_META_LENGTH = 220;
@@ -59,7 +63,8 @@ export class TradeCancelledHandler extends BaseEventHandler<TradeCancelledMessag
 
   async handle(message: TradeCancelledMessage): Promise<void> {
     const { botId } = message;
-    const currentTradeState = this.ctx.gameSessionManager.getBotState(botId)?.currentTrade;
+    const currentTradeState =
+      this.ctx.gameSessionManager.getBotState(botId)?.currentTrade;
 
     try {
       this.log(
@@ -69,7 +74,8 @@ export class TradeCancelledHandler extends BaseEventHandler<TradeCancelledMessag
           message,
           tradeState: currentTradeState,
           extra: {
-            resolvedBotTradeId: message.botTradeId ?? currentTradeState?.tradeId,
+            resolvedBotTradeId:
+              message.botTradeId ?? currentTradeState?.tradeId,
           },
         }),
       );
@@ -80,12 +86,18 @@ export class TradeCancelledHandler extends BaseEventHandler<TradeCancelledMessag
       if (botTradeId) this.tradeTimeoutService.cancelTradeTimeout(botTradeId);
 
       if (tradeState && botTradeId && tradeState.tradeId === botTradeId) {
-        const botTrade = await this.ctx.tradeService.getBotTradeById(botTradeId);
+        const botTrade =
+          await this.ctx.tradeService.getBotTradeById(botTradeId);
         if (!botTrade) {
-          throw new Error(`No bot trade found in the database for BOT TRADE ID: ${botTradeId}`);
+          throw new Error(
+            `No bot trade found in the database for BOT TRADE ID: ${botTradeId}`,
+          );
         }
 
-        const settlementAssessment = await this.assessTradeSettlement(botId, tradeState);
+        const settlementAssessment = await this.assessTradeSettlement(
+          botId,
+          tradeState,
+        );
 
         if (settlementAssessment.outcome === "trade_settled") {
           this.log(
@@ -100,37 +112,60 @@ export class TradeCancelledHandler extends BaseEventHandler<TradeCancelledMessag
               robloxUsername: tradeState.robloxUsername,
             },
           );
-          await this.handleAsCompletion(botId, tradeState, botTrade, settlementAssessment);
+          await this.handleAsCompletion(
+            botId,
+            tradeState,
+            botTrade,
+            settlementAssessment,
+          );
         } else {
-          await this.handleAsCancellation(botId, tradeState, botTrade, settlementAssessment);
+          await this.handleAsCancellation(
+            botId,
+            tradeState,
+            botTrade,
+            settlementAssessment,
+          );
         }
 
-        this.robloxBlockQueueService.addDelayedBlock(Number(tradeState.robloxUserId), botId);
+        this.robloxBlockQueueService.addDelayedBlock(
+          Number(tradeState.robloxUserId),
+          botId,
+        );
         return;
       }
 
       if (botTradeId) {
         if (tradeState && tradeState.tradeId !== botTradeId) {
-          this.log("info", "Trade state mismatch on cancellation, using message botTradeId", {
-            botId,
-            currentBotTradeId: tradeState.tradeId,
-            messageBotTradeId: botTradeId,
-            databaseUserId: tradeState.userId,
-            robloxUserId: tradeState.robloxUserId,
-            robloxUsername: tradeState.robloxUsername,
-          });
+          this.log(
+            "info",
+            "Trade state mismatch on cancellation, using message botTradeId",
+            {
+              botId,
+              currentBotTradeId: tradeState.tradeId,
+              messageBotTradeId: botTradeId,
+              databaseUserId: tradeState.userId,
+              robloxUserId: tradeState.robloxUserId,
+              robloxUsername: tradeState.robloxUsername,
+            },
+          );
         } else {
-          this.log("info", "No active trade state, handling cancellation via message botTradeId", {
-            botId,
-            messageBotTradeId: botTradeId,
-          });
+          this.log(
+            "info",
+            "No active trade state, handling cancellation via message botTradeId",
+            {
+              botId,
+              messageBotTradeId: botTradeId,
+            },
+          );
         }
 
         await this.handleAsCancellationWithoutState(botId, botTradeId);
         return;
       }
 
-      this.log("info", "No active trade state or botTradeId for cancellation", { botId });
+      this.log("info", "No active trade state or botTradeId for cancellation", {
+        botId,
+      });
     } finally {
       await new Promise((r) => setTimeout(r, 1000));
       this.ctx.gameSessionManager.clearBotTrade(botId);
@@ -183,8 +218,12 @@ export class TradeCancelledHandler extends BaseEventHandler<TradeCancelledMessag
     }
 
     try {
-      const { currentUserInventory, currentBotInventory, userInventoryError, botInventoryError } =
-        await this.loadCurrentTradeInventories(botId, tradeState);
+      const {
+        currentUserInventory,
+        currentBotInventory,
+        userInventoryError,
+        botInventoryError,
+      } = await this.loadCurrentTradeInventories(botId, tradeState);
 
       if (!currentUserInventory && !currentBotInventory) {
         const errorMessage =
@@ -245,9 +284,11 @@ export class TradeCancelledHandler extends BaseEventHandler<TradeCancelledMessag
         integrityOutcome: assessment.outcome,
         tradeSettled: verification.tradeSettled,
         userLostExpectedItems: verification.details.userLostExpectedItems,
-        botReceivedExpectedUserItems: verification.details.botReceivedExpectedUserItems,
+        botReceivedExpectedUserItems:
+          verification.details.botReceivedExpectedUserItems,
         botLostExpectedItems: verification.details.botLostExpectedItems,
-        userReceivedExpectedBotItems: verification.details.userReceivedExpectedBotItems,
+        userReceivedExpectedBotItems:
+          verification.details.userReceivedExpectedBotItems,
         userToBotSettled: verification.details.userToBotSettled,
         botToUserSettled: verification.details.botToUserSettled,
         expectedUserItems: this.formatTradeItems(tradeState.expectedItems),
@@ -292,7 +333,8 @@ export class TradeCancelledHandler extends BaseEventHandler<TradeCancelledMessag
         botInventoryError,
       };
     } catch (error) {
-      const errorMessage = error instanceof Error ? error.message : String(error);
+      const errorMessage =
+        error instanceof Error ? error.message : String(error);
       this.log(
         "error",
         "Trade integrity: inventory verification failed, defaulting to cancellation",
@@ -314,7 +356,9 @@ export class TradeCancelledHandler extends BaseEventHandler<TradeCancelledMessag
     }
   }
 
-  private hasPartialSettlementSignals(verification: TradeSettlementVerification): boolean {
+  private hasPartialSettlementSignals(
+    verification: TradeSettlementVerification,
+  ): boolean {
     return (
       (verification.details.hasExpectedUserItems &&
         (verification.details.userLostExpectedItems === true ||
@@ -351,11 +395,12 @@ export class TradeCancelledHandler extends BaseEventHandler<TradeCancelledMessag
   private async loadCurrentUserInventory(
     botId: string,
     username: string,
-  ): Promise<{ currentUserInventory?: InventorySnapshot; userInventoryError?: string }> {
-    const userInventoryResponse = await this.ctx.gameSessionManager.getUserInventory(
-      botId,
-      username,
-    );
+  ): Promise<{
+    currentUserInventory?: InventorySnapshot;
+    userInventoryError?: string;
+  }> {
+    const userInventoryResponse =
+      await this.ctx.gameSessionManager.getUserInventory(botId, username);
     if (userInventoryResponse.success && userInventoryResponse.data?.items) {
       return { currentUserInventory: userInventoryResponse.data.items };
     }
@@ -370,8 +415,12 @@ export class TradeCancelledHandler extends BaseEventHandler<TradeCancelledMessag
   private async loadCurrentBotInventory(
     botId: string,
     botName: string,
-  ): Promise<{ currentBotInventory?: InventorySnapshot; botInventoryError?: string }> {
-    const botInventoryResponse = await this.ctx.gameSessionManager.getUserInventory(botId, botName);
+  ): Promise<{
+    currentBotInventory?: InventorySnapshot;
+    botInventoryError?: string;
+  }> {
+    const botInventoryResponse =
+      await this.ctx.gameSessionManager.getUserInventory(botId, botName);
     if (botInventoryResponse.success && botInventoryResponse.data?.items) {
       return { currentBotInventory: botInventoryResponse.data.items };
     }
@@ -395,7 +444,10 @@ export class TradeCancelledHandler extends BaseEventHandler<TradeCancelledMessag
     const cancellationReason = this.resolveCancellationReason(tradeState);
 
     await Promise.all([
-      this.ctx.tradeService.cancelEntireTrade(botTrade.trade.id, cancellationReason),
+      this.ctx.tradeService.cancelEntireTrade(
+        botTrade.trade.id,
+        cancellationReason,
+      ),
       this.ctx.gameSessionManager.sendUserMessage(
         botId,
         MESSAGE_TYPES.TRADE_CANCELLED,
@@ -414,7 +466,12 @@ export class TradeCancelledHandler extends BaseEventHandler<TradeCancelledMessag
       integrityOutcome: settlementAssessment.outcome,
     });
 
-    if (!this.shouldNotifyTradeIntegrityAssessment(tradeState, settlementAssessment)) {
+    if (
+      !this.shouldNotifyTradeIntegrityAssessment(
+        tradeState,
+        settlementAssessment,
+      )
+    ) {
       this.log("info", "Trade integrity alert suppressed", {
         botId,
         parentTradeId: botTrade.trade.id,
@@ -429,7 +486,12 @@ export class TradeCancelledHandler extends BaseEventHandler<TradeCancelledMessag
       return;
     }
 
-    await this.notifyTradeIntegrityAssessment(botId, tradeState, botTrade, settlementAssessment);
+    await this.notifyTradeIntegrityAssessment(
+      botId,
+      tradeState,
+      botTrade,
+      settlementAssessment,
+    );
   }
 
   /**
@@ -445,14 +507,18 @@ export class TradeCancelledHandler extends BaseEventHandler<TradeCancelledMessag
       this.ctx.tradeService
         .completeBotTrade(botTrade.id, botId)
         .then(() => {
-          this.log("info", "Trade integrity: bot trade completed after cancelled signal", {
-            botId,
-            parentTradeId: botTrade.trade.id,
-            botTradeId: botTrade.id,
-            databaseUserId: tradeState.userId,
-            robloxUserId: tradeState.robloxUserId,
-            robloxUsername: tradeState.robloxUsername,
-          });
+          this.log(
+            "info",
+            "Trade integrity: bot trade completed after cancelled signal",
+            {
+              botId,
+              parentTradeId: botTrade.trade.id,
+              botTradeId: botTrade.id,
+              databaseUserId: tradeState.userId,
+              robloxUserId: tradeState.robloxUserId,
+              robloxUsername: tradeState.robloxUsername,
+            },
+          );
         })
         .catch((error: unknown) => {
           this.log("error", "Trade integrity: failed to complete bot trade", {
@@ -467,14 +533,22 @@ export class TradeCancelledHandler extends BaseEventHandler<TradeCancelledMessag
         }),
       this.fetchAndUpdateUserInventory(botId, tradeState.robloxUsername),
       this.informIfMoreTrades(tradeState, botId),
-      this.notifyTradeIntegrityAssessment(botId, tradeState, botTrade, settlementAssessment),
+      this.notifyTradeIntegrityAssessment(
+        botId,
+        tradeState,
+        botTrade,
+        settlementAssessment,
+      ),
     ]);
   }
 
   /**
    * Cancellation flow when in-memory state is missing.
    */
-  private async handleAsCancellationWithoutState(botId: string, botTradeId: number): Promise<void> {
+  private async handleAsCancellationWithoutState(
+    botId: string,
+    botTradeId: number,
+  ): Promise<void> {
     const botTrade = await this.ctx.tradeService.getBotTradeById(botTradeId);
     if (!botTrade) {
       this.log("error", "No bot trade found for cancellation without state", {
@@ -487,20 +561,30 @@ export class TradeCancelledHandler extends BaseEventHandler<TradeCancelledMessag
     const user = botTrade.trade.user;
 
     if (botTrade.status === BotTradeStatus.COMPLETED) {
-      this.log("info", "Ignoring cancelled event for already completed bot trade", {
+      this.log(
+        "info",
+        "Ignoring cancelled event for already completed bot trade",
+        {
+          botId,
+          parentTradeId: botTrade.trade.id,
+          botTradeId,
+          databaseUserId: user.id,
+          robloxUserId: user.robloxUserId,
+          robloxUsername: user.robloxUsername,
+        },
+      );
+      this.robloxBlockQueueService.addDelayedBlock(
+        Number(user.robloxUserId),
         botId,
-        parentTradeId: botTrade.trade.id,
-        botTradeId,
-        databaseUserId: user.id,
-        robloxUserId: user.robloxUserId,
-        robloxUsername: user.robloxUsername,
-      });
-      this.robloxBlockQueueService.addDelayedBlock(Number(user.robloxUserId), botId);
+      );
       return;
     }
 
     await Promise.all([
-      this.ctx.tradeService.cancelEntireTrade(botTrade.trade.id, TradeCancelReason.DECLINED_IN_GAME),
+      this.ctx.tradeService.cancelEntireTrade(
+        botTrade.trade.id,
+        TradeCancelReason.DECLINED_IN_GAME,
+      ),
       this.ctx.gameSessionManager.sendUserMessage(
         botId,
         MESSAGE_TYPES.TRADE_CANCELLED,
@@ -508,7 +592,10 @@ export class TradeCancelledHandler extends BaseEventHandler<TradeCancelledMessag
       ),
     ]);
 
-    this.robloxBlockQueueService.addDelayedBlock(Number(user.robloxUserId), botId);
+    this.robloxBlockQueueService.addDelayedBlock(
+      Number(user.robloxUserId),
+      botId,
+    );
 
     this.log("info", "Trade declined and cancelled without in-memory state", {
       botId,
@@ -554,8 +641,12 @@ export class TradeCancelledHandler extends BaseEventHandler<TradeCancelledMessag
       const { details } = settlementAssessment.verification;
       lines.push("");
       lines.push("**Settlement Check**");
-      lines.push(`- **Verification Mode:** ${settlementAssessment.verification.verificationMode}`);
-      lines.push(`- **tradeSettled:** ${settlementAssessment.verification.tradeSettled}`);
+      lines.push(
+        `- **Verification Mode:** ${settlementAssessment.verification.verificationMode}`,
+      );
+      lines.push(
+        `- **tradeSettled:** ${settlementAssessment.verification.tradeSettled}`,
+      );
       lines.push(
         `- **User -> Bot:** ${this.formatSettlementLegStatus(
           details.hasExpectedUserItems,
@@ -620,14 +711,21 @@ export class TradeCancelledHandler extends BaseEventHandler<TradeCancelledMessag
       }
     }
 
-    if (settlementAssessment.userInventoryError || settlementAssessment.botInventoryError) {
+    if (
+      settlementAssessment.userInventoryError ||
+      settlementAssessment.botInventoryError
+    ) {
       lines.push("");
       lines.push("**Verification Gaps**");
       if (settlementAssessment.userInventoryError) {
-        lines.push(`- **User Inventory:** ${settlementAssessment.userInventoryError}`);
+        lines.push(
+          `- **User Inventory:** ${settlementAssessment.userInventoryError}`,
+        );
       }
       if (settlementAssessment.botInventoryError) {
-        lines.push(`- **Bot Inventory:** ${settlementAssessment.botInventoryError}`);
+        lines.push(
+          `- **Bot Inventory:** ${settlementAssessment.botInventoryError}`,
+        );
       }
     }
 
@@ -671,22 +769,36 @@ export class TradeCancelledHandler extends BaseEventHandler<TradeCancelledMessag
     );
   }
 
-  private getTradeIntegrityAlertTitle(settlementAssessment: TradeSettlementAssessment): string {
+  private getTradeIntegrityAlertTitle(
+    settlementAssessment: TradeSettlementAssessment,
+  ): string {
     if (
       settlementAssessment.outcome === "partial_settlement" &&
       settlementAssessment.verification
     ) {
       const { details } = settlementAssessment.verification;
-      if (details.userLostExpectedItems === true && details.botReceivedExpectedUserItems !== true) {
+      if (
+        details.userLostExpectedItems === true &&
+        details.botReceivedExpectedUserItems !== true
+      ) {
         return "Trade Integrity Warning: User Loss Signal";
       }
-      if (details.botReceivedExpectedUserItems === true && details.userLostExpectedItems !== true) {
+      if (
+        details.botReceivedExpectedUserItems === true &&
+        details.userLostExpectedItems !== true
+      ) {
         return "Trade Integrity Warning: Bot Receipt Signal";
       }
-      if (details.botLostExpectedItems === true && details.userReceivedExpectedBotItems !== true) {
+      if (
+        details.botLostExpectedItems === true &&
+        details.userReceivedExpectedBotItems !== true
+      ) {
         return "Trade Integrity Warning: Bot Loss Signal";
       }
-      if (details.userReceivedExpectedBotItems === true && details.botLostExpectedItems !== true) {
+      if (
+        details.userReceivedExpectedBotItems === true &&
+        details.botLostExpectedItems !== true
+      ) {
         return "Trade Integrity Warning: User Receipt Signal";
       }
     }
@@ -808,7 +920,9 @@ export class TradeCancelledHandler extends BaseEventHandler<TradeCancelledMessag
       details.userToBotSettled === true &&
       details.botToUserSettled === false
     ) {
-      observations.push("User-to-bot leg appears settled, but bot-to-user leg does not");
+      observations.push(
+        "User-to-bot leg appears settled, but bot-to-user leg does not",
+      );
     }
     if (
       details.hasExpectedUserItems &&
@@ -816,13 +930,17 @@ export class TradeCancelledHandler extends BaseEventHandler<TradeCancelledMessag
       details.userToBotSettled === false &&
       details.botToUserSettled === true
     ) {
-      observations.push("Bot-to-user leg appears settled, but user-to-bot leg does not");
+      observations.push(
+        "Bot-to-user leg appears settled, but user-to-bot leg does not",
+      );
     }
 
     return observations;
   }
 
-  private getTradeIntegritySummary(settlementAssessment: TradeSettlementAssessment): string {
+  private getTradeIntegritySummary(
+    settlementAssessment: TradeSettlementAssessment,
+  ): string {
     const verification = settlementAssessment.verification;
     if (!verification) {
       switch (settlementAssessment.outcome) {
@@ -844,13 +962,17 @@ export class TradeCancelledHandler extends BaseEventHandler<TradeCancelledMessag
       return "Live user and bot inventories both matched the expected settlement for this trade.";
     }
 
-    const observations = this.buildTradeIntegrityObservations(verification.details);
+    const observations = this.buildTradeIntegrityObservations(
+      verification.details,
+    );
     if (observations.length > 0) return observations[0];
 
     return "Live inventories showed some movement for the expected trade items, but not a fully matched settlement.";
   }
 
-  private resolveCancellationReason(tradeState?: TradeState | null): TradeCancelReason {
+  private resolveCancellationReason(
+    tradeState?: TradeState | null,
+  ): TradeCancelReason {
     return tradeState?.cancellationReason ?? TradeCancelReason.DECLINED_IN_GAME;
   }
 
@@ -868,7 +990,12 @@ export class TradeCancelledHandler extends BaseEventHandler<TradeCancelledMessag
       case "skipped_no_bot_snapshot":
         return this.hasObservedTradeOffers(tradeState);
       case "verification_failed":
-        if (this.isExpectedPlayerLeftVerificationBlindSpot(tradeState, settlementAssessment)) {
+        if (
+          this.isExpectedPlayerLeftVerificationBlindSpot(
+            tradeState,
+            settlementAssessment,
+          )
+        ) {
           return false;
         }
 
@@ -884,7 +1011,8 @@ export class TradeCancelledHandler extends BaseEventHandler<TradeCancelledMessag
     tradeState: TradeState,
     settlementAssessment: TradeSettlementAssessment,
   ): boolean {
-    if (tradeState.cancellationReason !== TradeCancelReason.PLAYER_LEFT) return false;
+    if (tradeState.cancellationReason !== TradeCancelReason.PLAYER_LEFT)
+      return false;
     if (settlementAssessment.outcome !== "verification_failed") return false;
     if (!settlementAssessment.error) return false;
 
@@ -893,7 +1021,9 @@ export class TradeCancelledHandler extends BaseEventHandler<TradeCancelledMessag
     );
   }
 
-  private getTradeIntegrityRouteLabel(outcome: TradeSettlementAssessment["outcome"]): string {
+  private getTradeIntegrityRouteLabel(
+    outcome: TradeSettlementAssessment["outcome"],
+  ): string {
     switch (outcome) {
       case "trade_settled":
         return "trade_cancelled signal recovered as completion";
@@ -920,7 +1050,12 @@ export class TradeCancelledHandler extends BaseEventHandler<TradeCancelledMessag
   }
 
   private formatItemChanges(
-    changes: Array<{ name: string; category: string; expected: number; actual: number }>,
+    changes: Array<{
+      name: string;
+      category: string;
+      expected: number;
+      actual: number;
+    }>,
     hasExpectedItems: boolean,
     isAvailable: boolean,
     unavailableLabel: string,
@@ -937,7 +1072,8 @@ export class TradeCancelledHandler extends BaseEventHandler<TradeCancelledMessag
           `${change.name} [${change.category}] expected ${change.expected}, actual ${change.actual}`,
       );
     const hiddenChangeCount = changes.length - visibleChanges.length;
-    if (hiddenChangeCount > 0) visibleChanges.push(`+${hiddenChangeCount} more`);
+    if (hiddenChangeCount > 0)
+      visibleChanges.push(`+${hiddenChangeCount} more`);
 
     return visibleChanges.map((change) => change).join("; ");
   }

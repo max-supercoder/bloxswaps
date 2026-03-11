@@ -14,7 +14,9 @@ interface LocaleState {
   persistLocalePreference: boolean;
 }
 
-export function isPathname(value: string): value is keyof typeof routing.pathnames {
+export function isPathname(
+  value: string,
+): value is keyof typeof routing.pathnames {
   return value in routing.pathnames;
 }
 
@@ -55,11 +57,15 @@ export const useLocaleStore = create<LocaleState & LocaleActions>()(
 
       isEnglishOnlyRoute: (pathname: string) => {
         // Normalize the pathname to handle locale prefixes
-        const pathnameWithoutLocale = pathname.replace(/^\/[a-z]{2}(?:\/|$)/, "/");
+        const pathnameWithoutLocale = pathname.replace(
+          /^\/[a-z]{2}(?:\/|$)/,
+          "/",
+        );
 
         return ENGLISH_ONLY_ROUTES.some(
           (route) =>
-            pathnameWithoutLocale === route || pathnameWithoutLocale.startsWith(`${route}/`),
+            pathnameWithoutLocale === route ||
+            pathnameWithoutLocale.startsWith(`${route}/`),
         );
       },
 
@@ -76,7 +82,9 @@ export const useLocaleStore = create<LocaleState & LocaleActions>()(
       },
 
       togglePersistLocalePreference: () =>
-        set((state) => ({ persistLocalePreference: !state.persistLocalePreference })),
+        set((state) => ({
+          persistLocalePreference: !state.persistLocalePreference,
+        })),
 
       // Unified method for switching locales
       switchToLocale: (locale: Locale, pathname: Pathname) => {
@@ -93,9 +101,13 @@ export const useLocaleStore = create<LocaleState & LocaleActions>()(
         // For English (default locale), we need special handling
         if (locale === "en") {
           // Get the path without the locale prefix
-          const pathWithoutLocale = pathname.replace(/^\/[a-z]{2}(?:\/|$)/, "/");
+          const pathWithoutLocale = pathname.replace(
+            /^\/[a-z]{2}(?:\/|$)/,
+            "/",
+          );
           // If we're at the root with just the locale, navigate to '/'
-          const targetPath = pathWithoutLocale === "/" ? "/" : pathWithoutLocale;
+          const targetPath =
+            pathWithoutLocale === "/" ? "/" : pathWithoutLocale;
 
           // Set cookies with proper attributes
           if (typeof document !== "undefined") {

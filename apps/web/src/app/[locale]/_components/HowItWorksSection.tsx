@@ -170,12 +170,24 @@ const HowItWorksStepsParagraphs = () => {
       description: t("STEP_1.DESCRIPTION"),
     },
     {
-      icon: <CursorClickIcon className="text-accent" size={ICON_SIZE} weight="fill" />,
+      icon: (
+        <CursorClickIcon
+          className="text-accent"
+          size={ICON_SIZE}
+          weight="fill"
+        />
+      ),
       heading: t("STEP_2.HEADING"),
       description: t("STEP_2.DESCRIPTION"),
     },
     {
-      icon: <ArrowsLeftRightIcon className="text-accent" size={ICON_SIZE} weight="fill" />,
+      icon: (
+        <ArrowsLeftRightIcon
+          className="text-accent"
+          size={ICON_SIZE}
+          weight="fill"
+        />
+      ),
       heading: t("STEP_3.HEADING"),
       description: t("STEP_3.DESCRIPTION"),
     },
@@ -205,7 +217,10 @@ const HowItWorksStepsParagraphs = () => {
             <div className="font-semibold text-xl uppercase">
               {heading.split(" ").map((word, index, wordsArray) =>
                 progressIndex !== PROGRESS_CHECKPOINTS.length - 1 ? (
-                  <span key={`highlited-${word}`} className={`${index === 0 && "text-accent"} `}>
+                  <span
+                    key={`highlited-${word}`}
+                    className={`${index === 0 && "text-accent"} `}
+                  >
                     {word}{" "}
                   </span>
                 ) : (
@@ -218,7 +233,10 @@ const HowItWorksStepsParagraphs = () => {
                 ),
               )}
             </div>
-            <p className="whitespace-normal text-md text-gray-500"> {description}</p>
+            <p className="whitespace-normal text-md text-gray-500">
+              {" "}
+              {description}
+            </p>
           </div>
         );
       })}
@@ -231,7 +249,8 @@ const Body = () => {
 
   useEffect(() => {
     const initPlayer = async () => {
-      const player: YouTubePlayerElement | null = document.querySelector("lite-youtube");
+      const player: YouTubePlayerElement | null =
+        document.querySelector("lite-youtube");
 
       if (!player) return setTimeout(initPlayer, 50);
       if (!("getYTPlayer" in player)) return setTimeout(initPlayer, 50);
@@ -241,7 +260,11 @@ const Body = () => {
       ytPlayer.playVideo();
 
       setInterval(() => {
-        setVideoProgress(Math.round((ytPlayer.getCurrentTime() / ytPlayer.getDuration()) * 100));
+        setVideoProgress(
+          Math.round(
+            (ytPlayer.getCurrentTime() / ytPlayer.getDuration()) * 100,
+          ),
+        );
       }, 10);
     };
 

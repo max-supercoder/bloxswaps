@@ -1,10 +1,10 @@
 import {
   Button,
+  cn,
   Popover,
   PopoverContent,
   PopoverTrigger,
   ScrollShadow,
-  cn,
 } from "@heroui/react";
 import { ArrowCounterClockwiseIcon } from "@phosphor-icons/react";
 import CooldownCircle from "@web/src/components/trade/CooldownCircle";
@@ -41,7 +41,9 @@ function MidFilters({
   const { selectedReceiveItems, selectedSendItems } = useCartStore();
   const { activeTrade } = useTradeStore();
   const resetFilters = useProductFiltersStore((state) => state.resetFilters);
-  const setShowFavoritesOnly = useFavoritesStore((state) => state.setShowFavoritesOnly);
+  const setShowFavoritesOnly = useFavoritesStore(
+    (state) => state.setShowFavoritesOnly,
+  );
   const isCooldownActive = cancelCooldownRemainingSeconds != null;
   const [isResetPopoverOpen, setIsResetPopoverOpen] = useState(false);
 
@@ -56,7 +58,8 @@ function MidFilters({
   const shouldShowTradeCalculations = useMemo(() => {
     return (
       // if there is no active trade and the user has selected items
-      !activeTrade && (selectedReceiveItems.length > 0 || selectedSendItems.length > 0)
+      !activeTrade &&
+      (selectedReceiveItems.length > 0 || selectedSendItems.length > 0)
     );
   }, [activeTrade, selectedReceiveItems, selectedSendItems]);
 
@@ -105,7 +108,9 @@ function MidFilters({
                         size={30}
                         strokeWidth={3}
                         totalSeconds={
-                          cancelCooldownInitialSeconds ?? cancelCooldownRemainingSeconds ?? 1
+                          cancelCooldownInitialSeconds ??
+                          cancelCooldownRemainingSeconds ??
+                          1
                         }
                       />
                     ) : (
@@ -154,8 +159,12 @@ function MidFilters({
         <motion.div layout className="flex flex-col flex-1 min-h-0">
           <div className="w-full px-3.5">
             <PriceSelector
-              highestPrice={useProductFiltersStore((state) => state.receiveHighestPrice)}
-              lowestPrice={useProductFiltersStore((state) => state.receiveLowestPrice)}
+              highestPrice={useProductFiltersStore(
+                (state) => state.receiveHighestPrice,
+              )}
+              lowestPrice={useProductFiltersStore(
+                (state) => state.receiveLowestPrice,
+              )}
               isRight={true}
             />
           </div>
@@ -178,7 +187,8 @@ function MidFilters({
             onOpenChange={setIsResetPopoverOpen}
             placement="top"
             classNames={{
-              content: "bg-[#0c0f18] border border-white/10 shadow-xl rounded-lg p-3",
+              content:
+                "bg-[#0c0f18] border border-white/10 shadow-xl rounded-lg p-3",
             }}
           >
             <PopoverTrigger>

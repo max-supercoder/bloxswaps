@@ -1,9 +1,11 @@
 "use client";
 
 import { cn } from "@heroui/theme";
-import LogoLoop, { type LogoItem } from "@web/src/components/ui/common/LogoLoop";
-import { useTranslations } from "next-intl";
+import LogoLoop, {
+  type LogoItem,
+} from "@web/src/components/ui/common/LogoLoop";
 import Image from "next/image";
+import { useTranslations } from "next-intl";
 
 interface Creator {
   name: string;

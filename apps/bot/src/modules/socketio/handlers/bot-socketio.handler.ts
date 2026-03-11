@@ -1,9 +1,9 @@
 import { Injectable, Logger } from "@nestjs/common";
 import { BotService } from "../../bot/bot.service";
-import { TradeService } from "../../trade/trade.service";
 import { InventoryService } from "../../inventory/inventory.service";
-import { GameSessionManagerService } from "../../websocket/game-session-manager.service";
 import { RobloxBlockQueueService } from "../../roblox/roblox-block-queue.service";
+import { TradeService } from "../../trade/trade.service";
+import { GameSessionManagerService } from "../../websocket/game-session-manager.service";
 import { WebSocketManagerService } from "../../websocket/websocket-manager.service";
 
 interface BotIdData {
@@ -61,7 +61,9 @@ export class BotSocketIoHandler {
     private readonly wsManager: WebSocketManagerService,
   ) {}
 
-  private async resolveTargetBotId(data: BotIdData | undefined): Promise<string> {
+  private async resolveTargetBotId(
+    data: BotIdData | undefined,
+  ): Promise<string> {
     if (data?.botId) return data.botId;
 
     const availableBot = await this.wsManager.getAvailableBot();
@@ -70,10 +72,14 @@ export class BotSocketIoHandler {
     return availableBot.botId;
   }
 
-  restartBot = async (data: BotIdData, callback: (data: BotResponse) => void): Promise<void> => {
+  restartBot = async (
+    data: BotIdData,
+    callback: (data: BotResponse) => void,
+  ): Promise<void> => {
     try {
       if (!data?.botId) {
-        if (callback) callback({ success: false, message: "botId is required" });
+        if (callback)
+          callback({ success: false, message: "botId is required" });
         return;
       }
 
@@ -81,7 +87,11 @@ export class BotSocketIoHandler {
       this.botService.clearReconnectState(data.botId);
       await this.botService.tryReconnect(data.botId);
 
-      if (callback) callback({ success: true, message: `Bot ${data.botId} restarted successfully` });
+      if (callback)
+        callback({
+          success: true,
+          message: `Bot ${data.botId} restarted successfully`,
+        });
     } catch (error) {
       this.logger.error(`Error restarting bot ${data?.botId}:`, error);
       if (callback) {
@@ -93,10 +103,14 @@ export class BotSocketIoHandler {
     }
   };
 
-  resetVipServer = async (data: BotIdData, callback: (data: BotResponse) => void): Promise<void> => {
+  resetVipServer = async (
+    data: BotIdData,
+    callback: (data: BotResponse) => void,
+  ): Promise<void> => {
     try {
       if (!data?.botId) {
-        if (callback) callback({ success: false, message: "botId is required" });
+        if (callback)
+          callback({ success: false, message: "botId is required" });
         return;
       }
 
@@ -105,7 +119,10 @@ export class BotSocketIoHandler {
 
       if (callback) callback({ success: true, message: joinCode });
     } catch (error) {
-      this.logger.error(`Error resetting VIP server for bot ${data?.botId}:`, error);
+      this.logger.error(
+        `Error resetting VIP server for bot ${data?.botId}:`,
+        error,
+      );
       if (callback) {
         callback({
           success: false,
@@ -123,7 +140,8 @@ export class BotSocketIoHandler {
       const botId = await this.resolveTargetBotId(data);
 
       this.logger.log(`Lobby status request received for bot: ${botId}`);
-      const lobbyPlayers = await this.gameSessionManager.getAllLobbyPlayers(botId);
+      const lobbyPlayers =
+        await this.gameSessionManager.getAllLobbyPlayers(botId);
 
       const players = await Promise.all(
         lobbyPlayers.map(async (player): Promise<LobbyPlayerStatus> => {
@@ -134,10 +152,21 @@ export class BotSocketIoHandler {
           ]);
 
           const hasTrade = Boolean(userTrade);
-          const hasRecentInventoryRequest = Boolean(recentRequest.recentRequestId);
-          const hasDelayedBlock = this.robloxBlockQueueService.hasDelayedBlock(player.userId, botId);
-          const hasPendingBlock = this.robloxBlockQueueService.hasPendingBlock(player.userId, botId);
-          const isBlocked = this.robloxBlockQueueService.isUserBlocked(player.userId, botId);
+          const hasRecentInventoryRequest = Boolean(
+            recentRequest.recentRequestId,
+          );
+          const hasDelayedBlock = this.robloxBlockQueueService.hasDelayedBlock(
+            player.userId,
+            botId,
+          );
+          const hasPendingBlock = this.robloxBlockQueueService.hasPendingBlock(
+            player.userId,
+            botId,
+          );
+          const isBlocked = this.robloxBlockQueueService.isUserBlocked(
+            player.userId,
+            botId,
+          );
           const isIdle =
             !isBot &&
             !hasTrade &&
@@ -162,7 +191,9 @@ export class BotSocketIoHandler {
       );
 
       const idlePlayers = players.filter((player) => player.isIdle).length;
-      const delayedBlocks = players.filter((player) => player.hasDelayedBlock).length;
+      const delayedBlocks = players.filter(
+        (player) => player.hasDelayedBlock,
+      ).length;
 
       if (callback) {
         callback({
@@ -176,7 +207,10 @@ export class BotSocketIoHandler {
         });
       }
     } catch (error) {
-      this.logger.error(`Error getting lobby status for bot ${data?.botId}:`, error);
+      this.logger.error(
+        `Error getting lobby status for bot ${data?.botId}:`,
+        error,
+      );
       if (callback) {
         callback({
           success: false,
@@ -194,7 +228,8 @@ export class BotSocketIoHandler {
       const botId = await this.resolveTargetBotId(data);
       this.logger.log(`Manual lobby clear requested for bot: ${botId}`);
 
-      const lobbyPlayers = await this.gameSessionManager.getAllLobbyPlayers(botId);
+      const lobbyPlayers =
+        await this.gameSessionManager.getAllLobbyPlayers(botId);
 
       let attemptedImmediateBlocks = 0;
       let skippedBots = 0;
@@ -218,7 +253,10 @@ export class BotSocketIoHandler {
         }
 
         this.robloxBlockQueueService.clearDelayedBlock(player.userId, botId);
-        await this.robloxBlockQueueService.blockUserImmediately(player.userId, botId);
+        await this.robloxBlockQueueService.blockUserImmediately(
+          player.userId,
+          botId,
+        );
         attemptedImmediateBlocks += 1;
       }
 

@@ -33,20 +33,35 @@ const cardVariants = {
 
 interface CustomTooltipProps {
   active?: boolean;
-  payload?: Array<{ name: string; value: number; payload: { percentage: string } }>;
+  payload?: Array<{
+    name: string;
+    value: number;
+    payload: { percentage: string };
+  }>;
   statusConfig: Record<string, { label: string; color: string }>;
   tradesLabel: string;
 }
 
-function CustomTooltip({ active, payload, statusConfig, tradesLabel }: CustomTooltipProps) {
+function CustomTooltip({
+  active,
+  payload,
+  statusConfig,
+  tradesLabel,
+}: CustomTooltipProps) {
   const data = active ? payload?.[0] : undefined;
   if (!data) return null;
-  const config = statusConfig[data.name] || { label: data.name, color: "#6b7280" };
+  const config = statusConfig[data.name] || {
+    label: data.name,
+    color: "#6b7280",
+  };
 
   return (
     <div className="bg-[#0A0A0B] border border-[#1A1A1D]/50 rounded-lg px-3 py-2 shadow-xl">
       <div className="flex items-center gap-2">
-        <div className="w-2.5 h-2.5 rounded-full" style={{ backgroundColor: config.color }} />
+        <div
+          className="w-2.5 h-2.5 rounded-full"
+          style={{ backgroundColor: config.color }}
+        />
         <span className="text-white text-sm font-medium">{config.label}</span>
       </div>
       <p className="text-gray-400 text-xs mt-1">
@@ -94,8 +109,14 @@ export default function OverviewTab() {
     () => ({
       COMPLETED: { label: t("OVERVIEW.STATUS.COMPLETED"), color: "#22c55e" },
       CANCELLED: { label: t("OVERVIEW.STATUS.CANCELLED"), color: "#ef4444" },
-      PARTIALLY_COMPLETED: { label: t("OVERVIEW.STATUS.PARTIALLY_COMPLETED"), color: "#f97316" },
-      IN_PROGRESS: { label: t("OVERVIEW.STATUS.IN_PROGRESS"), color: "#3b82f6" },
+      PARTIALLY_COMPLETED: {
+        label: t("OVERVIEW.STATUS.PARTIALLY_COMPLETED"),
+        color: "#f97316",
+      },
+      IN_PROGRESS: {
+        label: t("OVERVIEW.STATUS.IN_PROGRESS"),
+        color: "#3b82f6",
+      },
     }),
     [t],
   );
@@ -116,7 +137,11 @@ export default function OverviewTab() {
     for (const trade of trades) {
       counts[trade.status] = (counts[trade.status] || 0) + 1;
       if (trade.userItemsValue) {
-        if (trade.status !== "COMPLETED" && trade.status !== "PARTIALLY_COMPLETED") continue;
+        if (
+          trade.status !== "COMPLETED" &&
+          trade.status !== "PARTIALLY_COMPLETED"
+        )
+          continue;
         totalValue = totalValue.add(new Decimal(String(trade.userItemsValue)));
       }
     }
@@ -163,7 +188,9 @@ export default function OverviewTab() {
                 <LinkSimpleIcon className="h-4 w-4 text-accent" />
               </div>
               <div>
-                <p className="text-xs text-gray-400">{t("OVERVIEW.APPLIED_AFFILIATE_CODE")}</p>
+                <p className="text-xs text-gray-400">
+                  {t("OVERVIEW.APPLIED_AFFILIATE_CODE")}
+                </p>
                 <p className="text-white font-medium font-mono">
                   {user?.appliedCode || t("OVERVIEW.NO_CODE_APPLIED")}
                 </p>
@@ -180,7 +207,9 @@ export default function OverviewTab() {
               className="text-2xl font-bold text-white mt-1"
               decimals={2}
               duration={1}
-              prefix={<CoinIcon className="h-5 w-5 text-[#EA384D] inline mr-1" />}
+              prefix={
+                <CoinIcon className="h-5 w-5 text-[#EA384D] inline mr-1" />
+              }
               value={totalInventoryValue}
             />
           </Card>
@@ -208,7 +237,9 @@ export default function OverviewTab() {
               <LinkSimpleIcon className="h-4 w-4 text-accent" />
             </div>
             <div>
-              <p className="text-xs text-gray-400">{t("OVERVIEW.APPLIED_AFFILIATE_CODE")}</p>
+              <p className="text-xs text-gray-400">
+                {t("OVERVIEW.APPLIED_AFFILIATE_CODE")}
+              </p>
               <p className="text-white font-medium font-mono">
                 {user?.appliedCode || t("OVERVIEW.NO_CODE_APPLIED")}
               </p>
@@ -224,7 +255,9 @@ export default function OverviewTab() {
       >
         <motion.div className="will-change-transform" variants={cardVariants}>
           <Card className="p-5 bg-[#1F2937]/40 backdrop-blur-sm rounded-xl border-t border-white/5">
-            <p className="text-gray-400 text-xs font-medium">{t("OVERVIEW.TOTAL_TRADES")}</p>
+            <p className="text-gray-400 text-xs font-medium">
+              {t("OVERVIEW.TOTAL_TRADES")}
+            </p>
             <AnimatedNumber
               className="text-2xl font-bold text-white mt-1"
               decimals={0}
@@ -237,7 +270,9 @@ export default function OverviewTab() {
 
         <motion.div className="will-change-transform" variants={cardVariants}>
           <Card className="p-5 bg-[#1F2937]/40 backdrop-blur-sm rounded-xl border-t border-white/5">
-            <p className="text-gray-400 text-xs font-medium">{t("OVERVIEW.COMPLETION_RATE")}</p>
+            <p className="text-gray-400 text-xs font-medium">
+              {t("OVERVIEW.COMPLETION_RATE")}
+            </p>
             <AnimatedNumber
               className="text-2xl font-bold text-white mt-1"
               decimals={1}
@@ -251,12 +286,16 @@ export default function OverviewTab() {
 
         <motion.div className="will-change-transform" variants={cardVariants}>
           <Card className="p-5 bg-[#1F2937]/40 backdrop-blur-sm rounded-xl border-t border-white/5">
-            <p className="text-gray-400 text-xs font-medium">{t("OVERVIEW.TOTAL_VALUE_TRADED")}</p>
+            <p className="text-gray-400 text-xs font-medium">
+              {t("OVERVIEW.TOTAL_VALUE_TRADED")}
+            </p>
             <AnimatedNumber
               className="text-2xl font-bold text-white mt-1"
               decimals={2}
               duration={1}
-              prefix={<CoinIcon className="h-5 w-5 text-[#EA384D] inline mr-1" />}
+              prefix={
+                <CoinIcon className="h-5 w-5 text-[#EA384D] inline mr-1" />
+              }
               value={stats.totalValue}
             />
           </Card>
@@ -271,7 +310,9 @@ export default function OverviewTab() {
               className="text-2xl font-bold text-white mt-1"
               decimals={2}
               duration={1}
-              prefix={<CoinIcon className="h-5 w-5 text-[#EA384D] inline mr-1" />}
+              prefix={
+                <CoinIcon className="h-5 w-5 text-[#EA384D] inline mr-1" />
+              }
               value={totalInventoryValue}
             />
           </Card>
@@ -281,7 +322,9 @@ export default function OverviewTab() {
       {/* Pie Chart + Legend */}
       <motion.div className="will-change-transform" variants={cardVariants}>
         <Card className="p-5 bg-[#1F2937]/40 backdrop-blur-sm rounded-xl border-t border-white/5">
-          <h3 className="text-white font-medium mb-4">{t("OVERVIEW.TRADE_STATUS_BREAKDOWN")}</h3>
+          <h3 className="text-white font-medium mb-4">
+            {t("OVERVIEW.TRADE_STATUS_BREAKDOWN")}
+          </h3>
           <div className="flex flex-col md:flex-row items-center gap-6">
             <div className="w-full md:w-1/2 h-[220px]">
               <ResponsiveContainer height="100%" width="100%">
@@ -298,7 +341,10 @@ export default function OverviewTab() {
                     strokeWidth={0}
                   >
                     {stats.breakdown.map((entry) => (
-                      <Cell key={entry.name} fill={statusConfig[entry.name]?.color || "#6b7280"} />
+                      <Cell
+                        key={entry.name}
+                        fill={statusConfig[entry.name]?.color || "#6b7280"}
+                      />
                     ))}
                   </Pie>
                   <Tooltip
@@ -329,10 +375,14 @@ export default function OverviewTab() {
                         className="w-3 h-3 rounded-full"
                         style={{ backgroundColor: config.color }}
                       />
-                      <span className="text-sm text-gray-300">{config.label}</span>
+                      <span className="text-sm text-gray-300">
+                        {config.label}
+                      </span>
                     </div>
                     <div className="flex items-center gap-3">
-                      <span className="text-sm text-white font-medium">{entry.value}</span>
+                      <span className="text-sm text-white font-medium">
+                        {entry.value}
+                      </span>
                       <span className="text-xs text-gray-500 w-12 text-right">
                         {entry.percentage}
                       </span>

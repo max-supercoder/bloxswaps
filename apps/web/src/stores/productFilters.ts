@@ -1,6 +1,10 @@
 import type { TradeRole } from "@bloxswaps/database";
 import type { Icon } from "@phosphor-icons/react";
-import { SortAscendingIcon, SortDescendingIcon, SquaresFourIcon } from "@phosphor-icons/react";
+import {
+  SortAscendingIcon,
+  SortDescendingIcon,
+  SquaresFourIcon,
+} from "@phosphor-icons/react";
 import type { InventoryItem } from "@web/src/@types/api.responses";
 import Decimal from "decimal.js";
 
@@ -40,8 +44,12 @@ export const createSortOptions = (isBuyingSide = false): SortOption[] =>
       icon: SortAscendingIcon,
       sortFn: (a, b) => {
         const priceField = isBuyingSide ? "buyPrice" : "sellPrice";
-        const priceA = new Decimal(a.currentPrices ? a.currentPrices[priceField] : 0);
-        const priceB = new Decimal(b.currentPrices ? b.currentPrices[priceField] : 0);
+        const priceA = new Decimal(
+          a.currentPrices ? a.currentPrices[priceField] : 0,
+        );
+        const priceB = new Decimal(
+          b.currentPrices ? b.currentPrices[priceField] : 0,
+        );
         return priceB.comparedTo(priceA);
       },
     },
@@ -51,8 +59,12 @@ export const createSortOptions = (isBuyingSide = false): SortOption[] =>
       icon: SortDescendingIcon,
       sortFn: (a, b) => {
         const priceField = isBuyingSide ? "buyPrice" : "sellPrice";
-        const priceA = new Decimal(a.currentPrices ? a.currentPrices[priceField] : 0);
-        const priceB = new Decimal(b.currentPrices ? b.currentPrices[priceField] : 0);
+        const priceA = new Decimal(
+          a.currentPrices ? a.currentPrices[priceField] : 0,
+        );
+        const priceB = new Decimal(
+          b.currentPrices ? b.currentPrices[priceField] : 0,
+        );
         return priceA.comparedTo(priceB);
       },
     },
@@ -73,8 +85,10 @@ export const createSortOptions = (isBuyingSide = false): SortOption[] =>
       labelKey: "PAGES.TRADE.SEARCH_CARD.SORT.STOCK_HIGH",
       icon: SquaresFourIcon,
       sortFn: (a, b) => {
-        const quantityA = typeof a.availableQuantity === "number" ? a.availableQuantity : 0;
-        const quantityB = typeof b.availableQuantity === "number" ? b.availableQuantity : 0;
+        const quantityA =
+          typeof a.availableQuantity === "number" ? a.availableQuantity : 0;
+        const quantityB =
+          typeof b.availableQuantity === "number" ? b.availableQuantity : 0;
         if (quantityA === quantityB) {
           return 0;
         }
@@ -86,8 +100,10 @@ export const createSortOptions = (isBuyingSide = false): SortOption[] =>
       labelKey: "PAGES.TRADE.SEARCH_CARD.SORT.STOCK_LOW",
       icon: SquaresFourIcon,
       sortFn: (a, b) => {
-        const quantityA = typeof a.availableQuantity === "number" ? a.availableQuantity : 0;
-        const quantityB = typeof b.availableQuantity === "number" ? b.availableQuantity : 0;
+        const quantityA =
+          typeof a.availableQuantity === "number" ? a.availableQuantity : 0;
+        const quantityB =
+          typeof b.availableQuantity === "number" ? b.availableQuantity : 0;
         if (quantityA === quantityB) {
           return 0;
         }
@@ -149,16 +165,21 @@ const serializeFilter = (filter: Filter) => ({
   sortById: filter.sortBy.id,
 });
 
-const deserializeFilter = (saved: ReturnType<typeof serializeFilter>): Filter => ({
+const deserializeFilter = (
+  saved: ReturnType<typeof serializeFilter>,
+): Filter => ({
   rarity: saved.rarity ?? [],
   type: saved.type ?? [],
   price: saved.price ?? { min: 1, max: 100 },
   searchQuery: saved.searchQuery ?? "",
   displayedSearchQuery: saved.displayedSearchQuery ?? "",
-  sortBy: SORT_OPTIONS.find((o) => o.id === saved.sortById) ?? DEFAULT_SORT_OPTION,
+  sortBy:
+    SORT_OPTIONS.find((o) => o.id === saved.sortById) ?? DEFAULT_SORT_OPTION,
 });
 
-export const useProductFiltersStore = create<ProductFiltersState & ProductFiltersActions>()(
+export const useProductFiltersStore = create<
+  ProductFiltersState & ProductFiltersActions
+>()(
   persist(
     (set, get) => ({
       sendHighestPrice: 100,
@@ -197,8 +218,14 @@ export const useProductFiltersStore = create<ProductFiltersState & ProductFilter
             rarity: [],
             type: [],
             price: {
-              min: side === "APP" ? state.receiveLowestPrice : state.sendLowestPrice,
-              max: side === "APP" ? state.receiveHighestPrice : state.sendHighestPrice,
+              min:
+                side === "APP"
+                  ? state.receiveLowestPrice
+                  : state.sendLowestPrice,
+              max:
+                side === "APP"
+                  ? state.receiveHighestPrice
+                  : state.sendHighestPrice,
             },
             searchQuery: "",
             sortBy: DEFAULT_SORT_OPTION,
@@ -264,8 +291,14 @@ export const useProductFiltersStore = create<ProductFiltersState & ProductFilter
           rarity: [],
           type: [],
           price: {
-            min: side === "APP" ? currentState.receiveLowestPrice : currentState.sendLowestPrice,
-            max: side === "APP" ? currentState.receiveHighestPrice : currentState.sendHighestPrice,
+            min:
+              side === "APP"
+                ? currentState.receiveLowestPrice
+                : currentState.sendLowestPrice,
+            max:
+              side === "APP"
+                ? currentState.receiveHighestPrice
+                : currentState.sendHighestPrice,
           },
           searchQuery: "",
           sortBy: DEFAULT_SORT_OPTION,
@@ -273,7 +306,9 @@ export const useProductFiltersStore = create<ProductFiltersState & ProductFilter
         };
 
         const filtersToCheck =
-          side === "APP" ? currentState.filters.receive : currentState.filters.send;
+          side === "APP"
+            ? currentState.filters.receive
+            : currentState.filters.send;
 
         return JSON.stringify(filtersToCheck) !== JSON.stringify(resetState);
       },
@@ -285,7 +320,9 @@ export const useProductFiltersStore = create<ProductFiltersState & ProductFilter
         pinFilters: state.pinFilters,
         hideOutOfStock: state.hideOutOfStock,
         hideOverstock: state.hideOverstock,
-        ...(state.pinFilters.send ? { _sendFilter: serializeFilter(state.filters.send) } : {}),
+        ...(state.pinFilters.send
+          ? { _sendFilter: serializeFilter(state.filters.send) }
+          : {}),
         ...(state.pinFilters.receive
           ? { _receiveFilter: serializeFilter(state.filters.receive) }
           : {}),
@@ -303,12 +340,21 @@ export const useProductFiltersStore = create<ProductFiltersState & ProductFilter
           hideOutOfStock: (p.hideOutOfStock as boolean) ?? true,
           hideOverstock: (p.hideOverstock as boolean) ?? false,
         };
-        const savedSend = p._sendFilter as ReturnType<typeof serializeFilter> | undefined;
-        const savedReceive = p._receiveFilter as ReturnType<typeof serializeFilter> | undefined;
+        const savedSend = p._sendFilter as
+          | ReturnType<typeof serializeFilter>
+          | undefined;
+        const savedReceive = p._receiveFilter as
+          | ReturnType<typeof serializeFilter>
+          | undefined;
         result.filters = {
-          send: pin.send && savedSend ? deserializeFilter(savedSend) : current.filters.send,
+          send:
+            pin.send && savedSend
+              ? deserializeFilter(savedSend)
+              : current.filters.send,
           receive:
-            pin.receive && savedReceive ? deserializeFilter(savedReceive) : current.filters.receive,
+            pin.receive && savedReceive
+              ? deserializeFilter(savedReceive)
+              : current.filters.receive,
         };
         return result as ProductFiltersState & ProductFiltersActions;
       },

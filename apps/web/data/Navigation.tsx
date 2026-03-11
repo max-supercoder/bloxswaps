@@ -45,7 +45,9 @@ export const Header = (
   locale: Locale,
 ) => {
   const isPathActive = (segment: string) =>
-    locale === "en" ? path.split("/")[1] === segment : path.split("/")[2] === segment;
+    locale === "en"
+      ? path.split("/")[1] === segment
+      : path.split("/")[2] === segment;
 
   const navItems: NavigationItem[] = [
     {

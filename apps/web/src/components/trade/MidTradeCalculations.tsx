@@ -4,8 +4,8 @@ import Logo3D from "@web/public/images/tradeArrows.png";
 import CoinIcon from "@web/src/components/ui/icons/CoinIcon";
 import { useTradeCalculations } from "@web/src/hooks/trade/useTradeCalculations";
 import type Decimal from "decimal.js";
-import { useTranslations } from "next-intl";
 import Image from "next/image";
+import { useTranslations } from "next-intl";
 import { useMemo } from "react";
 import AnimatedNumber from "../ui/common/AnimatedNumber";
 
@@ -38,14 +38,18 @@ const TooltipContent = ({
     <div className="flex flex-col gap-2 p-3 text-xs text-white/80 rounded-lg w-64">
       {/* Items Values */}
       <div className="flex justify-between items-center gap-2">
-        <span className="text-white/50">{t("PAGES.TRADE.TRADE_CALCULATIONS.YOUR_OFFER")}:</span>
+        <span className="text-white/50">
+          {t("PAGES.TRADE.TRADE_CALCULATIONS.YOUR_OFFER")}:
+        </span>
         <span className="font-semibold flex items-center gap-1 text-white/90">
           <CoinIcon />
           {giveItemsValue.toFixed(2)}
         </span>
       </div>
       <div className="flex justify-between items-center gap-2">
-        <span className="text-white/50">{t("PAGES.TRADE.TRADE_CALCULATIONS.YOU_RECEIVE")}:</span>
+        <span className="text-white/50">
+          {t("PAGES.TRADE.TRADE_CALCULATIONS.YOU_RECEIVE")}:
+        </span>
         <span className="font-semibold flex items-center gap-1 text-white/90">
           <CoinIcon />
           {receiveItemsValue.toFixed(2)}
@@ -53,8 +57,12 @@ const TooltipContent = ({
       </div>
 
       {/* Net Trade Value */}
-      <div className={`flex justify-between items-center gap-2 ${netValueColor}`}>
-        <span>{t("PAGES.TRADE.COMMON.NET_ITEMS_VALUE", { abbreviated: "false" })}</span>
+      <div
+        className={`flex justify-between items-center gap-2 ${netValueColor}`}
+      >
+        <span>
+          {t("PAGES.TRADE.COMMON.NET_ITEMS_VALUE", { abbreviated: "false" })}
+        </span>
         <span className="font-semibold flex items-center gap-1">
           <CoinIcon />
           {netTradeValue.isPositive() ? "+" : ""}
@@ -66,7 +74,9 @@ const TooltipContent = ({
 
       {/* Balance Info */}
       <div className="flex justify-between items-center gap-2">
-        <span className="text-white/50">{t("PAGES.TRADE.TRADE_CALCULATIONS.CURRENT_BALANCE")}:</span>
+        <span className="text-white/50">
+          {t("PAGES.TRADE.TRADE_CALCULATIONS.CURRENT_BALANCE")}:
+        </span>
         <span className="font-semibold flex items-center gap-1 text-white/90">
           <CoinIcon />
           {siteBalance.toFixed(2)}
@@ -133,9 +143,7 @@ export default function MidTradeCalculation() {
       }
       placement="bottom"
     >
-      <div
-        className="w-full h-full px-4 py-2.5 rounded-lg border border-white/6 bg-white/2 justify-between items-center flex cursor-pointer transition-colors hover:border-white/10"
-      >
+      <div className="w-full h-full px-4 py-2.5 rounded-lg border border-white/6 bg-white/2 justify-between items-center flex cursor-pointer transition-colors hover:border-white/10">
         <div className="flex-col justify-start items-start inline-flex gap-0.5">
           <div className="flex items-center gap-2">
             <div className="text-white/90 text-[15px] leading-4 font-bold flex text-center gap-2">
@@ -147,11 +155,19 @@ export default function MidTradeCalculation() {
             </div>
           </div>
           <div className="justify-center items-center gap-1.5 inline-flex">
-            <p className="text-white/50 text-xs leading-3 font-medium">{labelText}</p>
+            <p className="text-white/50 text-xs leading-3 font-medium">
+              {labelText}
+            </p>
             <QuestionIcon className="text-white/30" height={12} width={12} />
           </div>
         </div>
-        <Image alt="logo-3d" className="opacity-80" height={36} src={Logo3D} width={36} />
+        <Image
+          alt="logo-3d"
+          className="opacity-80"
+          height={36}
+          src={Logo3D}
+          width={36}
+        />
       </div>
     </Tooltip>
   );

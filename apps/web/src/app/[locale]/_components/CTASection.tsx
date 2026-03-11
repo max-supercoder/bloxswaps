@@ -1,7 +1,7 @@
 import { cn } from "@heroui/theme";
 import CTACharacter from "@web/public/images/homepage/cta-character.png";
-import CTAGingerscopeBehindCharacter from "@web/public/images/homepage/cta-gingerscope-2.png";
 import CTAGingerscope from "@web/public/images/homepage/cta-gingerscope.png";
+import CTAGingerscopeBehindCharacter from "@web/public/images/homepage/cta-gingerscope-2.png";
 import { Link } from "@web/src/i18n/navigation";
 import { getLocale, getTranslations } from "next-intl/server";
 import Image from "next/image";

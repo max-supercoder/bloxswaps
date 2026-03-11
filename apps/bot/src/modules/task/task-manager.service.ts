@@ -1,4 +1,9 @@
-import { Injectable, Logger, type OnModuleDestroy, type OnModuleInit } from "@nestjs/common";
+import {
+  Injectable,
+  Logger,
+  type OnModuleDestroy,
+  type OnModuleInit,
+} from "@nestjs/common";
 import type { TaskStatus } from "../../common/types/task.types";
 import type { BaseTask } from "./base.task";
 
@@ -29,7 +34,9 @@ export class TaskManagerService implements OnModuleInit, OnModuleDestroy {
 
     // Check if task already exists
     if (this.tasks.has(taskId)) {
-      this.logger.warn(`Task ${taskId} already exists, cancelling existing task`);
+      this.logger.warn(
+        `Task ${taskId} already exists, cancelling existing task`,
+      );
       this.cancelTask(taskId);
     }
 
@@ -66,7 +73,9 @@ export class TaskManagerService implements OnModuleInit, OnModuleDestroy {
   /**
    * Cancel all tasks matching a pattern or condition
    */
-  cancelTasksMatching(predicate: (taskId: string, task: BaseTask) => boolean): number {
+  cancelTasksMatching(
+    predicate: (taskId: string, task: BaseTask) => boolean,
+  ): number {
     let cancelledCount = 0;
 
     for (const [taskId, task] of this.tasks.entries()) {

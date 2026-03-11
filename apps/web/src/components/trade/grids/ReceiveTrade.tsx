@@ -26,15 +26,26 @@ export default function ReceiveTrade({
   const t = useTranslations();
   // Selectively subscribe to only the receive filters
   const { allReceiveItems } = useProductsStore();
-  const receiveFilters = useProductFiltersStore((state) => state.filters.receive);
+  const receiveFilters = useProductFiltersStore(
+    (state) => state.filters.receive,
+  );
 
   // Use the centralized hook for filtering
-  const filteredData = useFilteredItems(items ?? allReceiveItems, receiveFilters);
+  const filteredData = useFilteredItems(
+    items ?? allReceiveItems,
+    receiveFilters,
+  );
 
   // Apply favorites and visibility filters
-  const receiveFavorites = useFavoritesStore((state) => state.favorites.receive);
-  const showFavoritesOnly = useFavoritesStore((state) => state.showFavoritesOnly.receive);
-  const hideOutOfStock = useProductFiltersStore((state) => state.hideOutOfStock);
+  const receiveFavorites = useFavoritesStore(
+    (state) => state.favorites.receive,
+  );
+  const showFavoritesOnly = useFavoritesStore(
+    (state) => state.showFavoritesOnly.receive,
+  );
+  const hideOutOfStock = useProductFiltersStore(
+    (state) => state.hideOutOfStock,
+  );
   const finalData = useMemo(() => {
     let result = filteredData;
     if (showFavoritesOnly) {

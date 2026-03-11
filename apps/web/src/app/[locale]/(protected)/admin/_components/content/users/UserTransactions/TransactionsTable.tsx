@@ -16,7 +16,12 @@ import {
   TableHeader,
   TableRow,
 } from "@heroui/react";
-import { CaretDownIcon, CaretRightIcon, CaretUpDownIcon, FunnelIcon } from "@phosphor-icons/react";
+import {
+  CaretDownIcon,
+  CaretRightIcon,
+  CaretUpDownIcon,
+  FunnelIcon,
+} from "@phosphor-icons/react";
 import type { TransactionResponseDto } from "@web/src/@types/api.responses";
 import CoinIcon from "@web/src/components/ui/icons/CoinIcon";
 import { useMemo, useState } from "react";
@@ -41,10 +46,14 @@ export function TransactionsTable({ transactions }: TransactionsTableProps) {
   const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = useState(10);
   const [sortDir, setSortDir] = useState<SortDir>("desc");
-  const [selectedReasons, setSelectedReasons] = useState<Set<string>>(new Set(ALL_REASONS));
+  const [selectedReasons, setSelectedReasons] = useState<Set<string>>(
+    new Set(ALL_REASONS),
+  );
   const [expandedRows, setExpandedRows] = useState<Set<string>>(new Set());
   const [copiedTradeId, setCopiedTradeId] = useState<string | null>(null);
-  const [expandedTradeRelatives, setExpandedTradeRelatives] = useState<Set<string>>(new Set());
+  const [expandedTradeRelatives, setExpandedTradeRelatives] = useState<
+    Set<string>
+  >(new Set());
 
   const toggleExpand = (txId: number, tradeId: string | null) => {
     if (!tradeId) return;
@@ -99,7 +108,11 @@ export function TransactionsTable({ transactions }: TransactionsTableProps) {
   const filteredTransactions = useMemo(() => {
     return transactions.filter((t) => {
       if (!selectedReasons.has(t.reason)) return false;
-      if (t.tradeId && !primaryTxIds.has(t.id) && !expandedTradeRelatives.has(t.tradeId))
+      if (
+        t.tradeId &&
+        !primaryTxIds.has(t.id) &&
+        !expandedTradeRelatives.has(t.tradeId)
+      )
         return false;
       return true;
     });
@@ -122,7 +135,10 @@ export function TransactionsTable({ transactions }: TransactionsTableProps) {
     });
   }, [filteredTransactions, sortDir]);
 
-  const pageCount = Math.max(1, Math.ceil(sortedTransactions.length / pageSize));
+  const pageCount = Math.max(
+    1,
+    Math.ceil(sortedTransactions.length / pageSize),
+  );
 
   const pagedTransactions = useMemo(() => {
     const start = (page - 1) * pageSize;
@@ -198,7 +214,9 @@ export function TransactionsTable({ transactions }: TransactionsTableProps) {
                   </PopoverTrigger>
                   <PopoverContent className="bg-[#0B0F17] border border-[#1A1A1D] p-3">
                     <div className="flex flex-col gap-2">
-                      <span className="text-xs text-gray-400 mb-1">Filter by reason</span>
+                      <span className="text-xs text-gray-400 mb-1">
+                        Filter by reason
+                      </span>
                       {ALL_REASONS.map((reason) => (
                         <Checkbox
                           key={reason}
@@ -207,7 +225,9 @@ export function TransactionsTable({ transactions }: TransactionsTableProps) {
                           }}
                           isSelected={selectedReasons.has(reason)}
                           size="sm"
-                          onValueChange={(checked) => toggleReason(reason, checked)}
+                          onValueChange={(checked) =>
+                            toggleReason(reason, checked)
+                          }
                         >
                           {reason}
                         </Checkbox>
@@ -229,7 +249,9 @@ export function TransactionsTable({ transactions }: TransactionsTableProps) {
                 const isRelativeTrade = !!tradeId && !primaryTxIds.has(tx.id);
                 const expandable = !!tradeId;
                 const isExpanded = expandedRows.has(String(tx.id));
-                const relativeCount = tradeId ? (relativeCountByTrade.get(tradeId) ?? 0) : 0;
+                const relativeCount = tradeId
+                  ? (relativeCountByTrade.get(tradeId) ?? 0)
+                  : 0;
 
                 const rows = [
                   <TableRow
@@ -244,9 +266,15 @@ export function TransactionsTable({ transactions }: TransactionsTableProps) {
                         />
                         {expandable ? (
                           isExpanded ? (
-                            <CaretDownIcon className="text-gray-400" size={16} />
+                            <CaretDownIcon
+                              className="text-gray-400"
+                              size={16}
+                            />
                           ) : (
-                            <CaretRightIcon className="text-gray-400" size={16} />
+                            <CaretRightIcon
+                              className="text-gray-400"
+                              size={16}
+                            />
                           )
                         ) : (
                           <span className="w-4" />
@@ -254,12 +282,16 @@ export function TransactionsTable({ transactions }: TransactionsTableProps) {
                       </div>
                     </TableCell>
                     <TableCell>
-                      <span className="text-gray-400 text-xs">{formatDate(tx.createdAt)}</span>
+                      <span className="text-gray-400 text-xs">
+                        {formatDate(tx.createdAt)}
+                      </span>
                     </TableCell>
                     <TableCell>
                       <div className="flex items-center gap-1">
                         <CoinIcon className="w-4 h-4" />
-                        <span className={`font-mono text-sm font-medium ${amountColor}`}>
+                        <span
+                          className={`font-mono text-sm font-medium ${amountColor}`}
+                        >
                           {formatAmount(tx.amount)}
                         </span>
                       </div>
@@ -275,7 +307,9 @@ export function TransactionsTable({ transactions }: TransactionsTableProps) {
                       <div className="flex items-center gap-1">
                         <CoinIcon className="w-3 h-3 opacity-60" />
                         <span className="text-gray-400 text-xs font-mono">
-                          {parseFloat(String(tx.startingSiteBalance)).toFixed(2)}
+                          {parseFloat(String(tx.startingSiteBalance)).toFixed(
+                            2,
+                          )}
                         </span>
                       </div>
                     </TableCell>
@@ -292,7 +326,9 @@ export function TransactionsTable({ transactions }: TransactionsTableProps) {
                         <div className="flex items-center gap-1.5">
                           <button
                             className="text-blue-400/70 text-xs font-mono hover:text-blue-300 transition-colors cursor-copy"
-                            title={copiedTradeId === tradeId ? "Copied" : tradeId}
+                            title={
+                              copiedTradeId === tradeId ? "Copied" : tradeId
+                            }
                             type="button"
                             onClick={(event) => {
                               event.stopPropagation();
@@ -319,7 +355,9 @@ export function TransactionsTable({ transactions }: TransactionsTableProps) {
                       ) : isRelativeTrade ? (
                         <div className="flex items-center gap-1 text-gray-500">
                           <span className="text-xs">↳</span>
-                          <span className="text-xs font-mono">Bot #{tx.botTradeId}</span>
+                          <span className="text-xs font-mono">
+                            Bot #{tx.botTradeId}
+                          </span>
                         </div>
                       ) : (
                         <span className="text-gray-500 text-xs">-</span>
@@ -330,9 +368,15 @@ export function TransactionsTable({ transactions }: TransactionsTableProps) {
 
                 if (isExpanded && tx.tradeId) {
                   rows.push(
-                    <TableRow key={`${tx.id}-expanded`} className="bg-[#060607]">
+                    <TableRow
+                      key={`${tx.id}-expanded`}
+                      className="bg-[#060607]"
+                    >
                       <TableCell className="p-0" colSpan={7}>
-                        <TransactionTradeDetails botTradeId={tx.botTradeId} tradeId={tx.tradeId} />
+                        <TransactionTradeDetails
+                          botTradeId={tx.botTradeId}
+                          tradeId={tx.tradeId}
+                        />
                       </TableCell>
                     </TableRow>,
                   );
@@ -349,9 +393,12 @@ export function TransactionsTable({ transactions }: TransactionsTableProps) {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mt-4 text-xs text-white/60">
         <div>
           Showing {(page - 1) * pageSize + 1} -{" "}
-          {Math.min(page * pageSize, sortedTransactions.length)} of {sortedTransactions.length}
+          {Math.min(page * pageSize, sortedTransactions.length)} of{" "}
+          {sortedTransactions.length}
           {sortedTransactions.length !== transactions.length && (
-            <span className="text-gray-500 ml-1">({transactions.length} total)</span>
+            <span className="text-gray-500 ml-1">
+              ({transactions.length} total)
+            </span>
           )}
         </div>
         <div className="flex items-center gap-3 flex-col sm:flex-row">
@@ -367,7 +414,8 @@ export function TransactionsTable({ transactions }: TransactionsTableProps) {
             }}
             popoverProps={{
               shouldCloseOnScroll: false,
-              portalContainer: typeof window !== "undefined" ? document.body : undefined,
+              portalContainer:
+                typeof window !== "undefined" ? document.body : undefined,
             }}
             selectedKeys={new Set([String(pageSize)])}
             selectionMode="single"

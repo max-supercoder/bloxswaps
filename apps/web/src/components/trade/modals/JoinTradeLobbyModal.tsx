@@ -1,7 +1,7 @@
 import { BotTradeStatus, TradeRole } from "@bloxswaps/database";
 import {
-  addToast,
   Avatar,
+  addToast,
   Button,
   Checkbox,
   cn,
@@ -114,7 +114,10 @@ function StepIndicator({
       {/* Connecting line */}
       {index < total - 1 && (
         <div
-          className={cn("w-4 h-px mx-1 shrink-0", isCompleted ? "bg-emerald-500/20" : "bg-white/6")}
+          className={cn(
+            "w-4 h-px mx-1 shrink-0",
+            isCompleted ? "bg-emerald-500/20" : "bg-white/6",
+          )}
         />
       )}
     </div>
@@ -145,10 +148,18 @@ function StepContent({
     <div className="space-y-3">
       {/* Bot info */}
       <div className="flex items-center gap-3">
-        <Avatar alt={step.bot.name} className="h-10 w-10 shrink-0" src={step.bot.image || ""} />
+        <Avatar
+          alt={step.bot.name}
+          className="h-10 w-10 shrink-0"
+          src={step.bot.image || ""}
+        />
         <div className="min-w-0">
-          <p className="text-white/90 text-sm font-semibold truncate">{step.bot.name}</p>
-          <p className="text-white/30 text-[11px]">Step {step.executionOrder}</p>
+          <p className="text-white/90 text-sm font-semibold truncate">
+            {step.bot.name}
+          </p>
+          <p className="text-white/30 text-[11px]">
+            Step {step.executionOrder}
+          </p>
         </div>
       </div>
 
@@ -216,11 +227,15 @@ const CancelTradePopOver = function CancelTradePopOver({
         </p>
         <div className="rounded-lg border border-amber-500/15 bg-amber-500/5 p-2.5">
           <div className="flex items-center gap-1.5">
-            <WarningCircleIcon className="text-amber-500/70 shrink-0" size={14} weight="fill" />
+            <WarningCircleIcon
+              className="text-amber-500/70 shrink-0"
+              size={14}
+              weight="fill"
+            />
             <p className="text-white/70 text-[11px] leading-snug">
               After cancelling, you must wait{" "}
-              <span className="text-amber-400 font-bold">{cooldownText}</span> before starting a new
-              trade.
+              <span className="text-amber-400 font-bold">{cooldownText}</span>{" "}
+              before starting a new trade.
             </p>
           </div>
         </div>
@@ -264,7 +279,9 @@ const AddBotWarningPopover = function AddBotWarningPopover({
   const [isOpen, setIsOpen] = useState(false);
   const [dontShowAgain, setDontShowAgain] = useState(false);
   const hideAddBotWarning = usePreferencesStore((s) => s.hideAddBotWarning);
-  const setHideAddBotWarning = usePreferencesStore((s) => s.setHideAddBotWarning);
+  const setHideAddBotWarning = usePreferencesStore(
+    (s) => s.setHideAddBotWarning,
+  );
 
   const handleConfirm = useCallback(() => {
     if (dontShowAgain) {
@@ -302,7 +319,13 @@ const AddBotWarningPopover = function AddBotWarningPopover({
   }
 
   return (
-    <Popover showArrow backdrop="blur" isOpen={isOpen} onOpenChange={setIsOpen} placement="top">
+    <Popover
+      showArrow
+      backdrop="blur"
+      isOpen={isOpen}
+      onOpenChange={setIsOpen}
+      placement="top"
+    >
       <PopoverTrigger>
         <Button
           aria-label="Add Bot"
@@ -316,7 +339,11 @@ const AddBotWarningPopover = function AddBotWarningPopover({
         {/* Header */}
         <div className="flex items-center gap-2">
           <div className="w-7 h-7 rounded-full bg-amber-500/10 flex items-center justify-center shrink-0">
-            <ShieldWarningIcon className="text-amber-500" size={16} weight="fill" />
+            <ShieldWarningIcon
+              className="text-amber-500"
+              size={16}
+              weight="fill"
+            />
           </div>
           <p className="text-white/90 text-sm font-semibold">
             {t("PAGES.TRADE.ADD_BOT_WARNING.TITLE")}
@@ -332,7 +359,11 @@ const AddBotWarningPopover = function AddBotWarningPopover({
         {botName && (
           <div className="rounded-lg border border-amber-500/15 bg-amber-500/5 p-2.5">
             <div className="flex items-center gap-1.5">
-              <WarningCircleIcon className="text-amber-500/70 shrink-0" size={14} weight="fill" />
+              <WarningCircleIcon
+                className="text-amber-500/70 shrink-0"
+                size={14}
+                weight="fill"
+              />
               <p className="text-white/70 text-[11px] leading-snug">
                 {t("PAGES.TRADE.ADD_BOT_WARNING.VERIFY_BOT")}{" "}
                 <span className="text-amber-400 font-bold">{botName}</span>
@@ -350,7 +381,8 @@ const AddBotWarningPopover = function AddBotWarningPopover({
             base: "m-0 py-0.5",
             wrapper:
               "bg-transparent ring-white/15 ring-1 group-data-[selected=true]:ring-transparent rounded h-3.5 w-3.5 group-data-[selected=true]:bg-linear-to-r group-data-[selected=true]:from-[#D31027] group-data-[selected=true]:to-[#EA384D] after:rounded after:absolute after:w-full after:h-full after:bg-transparent",
-            label: "text-[11px] text-white/30 group-data-[selected=true]:text-white/60 transition-colors",
+            label:
+              "text-[11px] text-white/30 group-data-[selected=true]:text-white/60 transition-colors",
             icon: "w-2 h-2 text-white",
           }}
         >
@@ -395,7 +427,9 @@ const JoinTradeLobbyModal = function JoinTradeLobbyModal({
   const isModalOpen = isTradeActive || isDrawerOpened;
   const isMobile = useIsMobile();
   const { allItems } = useProductsStore();
-  const [predictedCooldownSeconds, setPredictedCooldownSeconds] = useState<number | null>(null);
+  const [predictedCooldownSeconds, setPredictedCooldownSeconds] = useState<
+    number | null
+  >(null);
   const [isPredictingCooldown, setIsPredictingCooldown] = useState(false);
 
   const handleClose = useCallback(() => {
@@ -426,7 +460,9 @@ const JoinTradeLobbyModal = function JoinTradeLobbyModal({
       .getPastTrades()
       .then((tradeHistory) => {
         if (ignore) return;
-        setPredictedCooldownSeconds(getNextCancellationCooldownFromHistory(tradeHistory));
+        setPredictedCooldownSeconds(
+          getNextCancellationCooldownFromHistory(tradeHistory),
+        );
       })
       .catch((error) => {
         if (ignore) return;
@@ -442,32 +478,34 @@ const JoinTradeLobbyModal = function JoinTradeLobbyModal({
     };
   }, [isModalOpen]);
 
-  const { mutate: cancelTrade, isPending: isCancelTradeLoading } = useCancelTrade(
-    async () => {
-      handleClose();
-      clearActiveTrade();
+  const { mutate: cancelTrade, isPending: isCancelTradeLoading } =
+    useCancelTrade(
+      async () => {
+        handleClose();
+        clearActiveTrade();
 
-      if (!onCancelCooldownResolved) return;
+        if (!onCancelCooldownResolved) return;
 
-      try {
-        const tradeHistory = await trades.getPastTrades();
-        const cooldownRemaining = getCancellationCooldownRemainingFromHistory(tradeHistory);
-        if (cooldownRemaining > 0) {
-          onCancelCooldownResolved(cooldownRemaining);
+        try {
+          const tradeHistory = await trades.getPastTrades();
+          const cooldownRemaining =
+            getCancellationCooldownRemainingFromHistory(tradeHistory);
+          if (cooldownRemaining > 0) {
+            onCancelCooldownResolved(cooldownRemaining);
+          }
+        } catch (error) {
+          console.error("Failed to fetch cooldown from trade history", error);
         }
-      } catch (error) {
-        console.error("Failed to fetch cooldown from trade history", error);
-      }
-    },
-    (error) => {
-      console.log("cancel trade error", error);
-      addToast({
-        title: t("PAGES.TRADE.CANCEL.ERROR.TITLE"),
-        description: t("PAGES.TRADE.CANCEL.ERROR.GENERIC.DESCRIPTION"),
-        color: "danger",
-      });
-    },
-  );
+      },
+      (error) => {
+        console.log("cancel trade error", error);
+        addToast({
+          title: t("PAGES.TRADE.CANCEL.ERROR.TITLE"),
+          description: t("PAGES.TRADE.CANCEL.ERROR.GENERIC.DESCRIPTION"),
+          color: "danger",
+        });
+      },
+    );
 
   const handleCancelTrade = useCallback(() => {
     cancelTrade();
@@ -478,7 +516,10 @@ const JoinTradeLobbyModal = function JoinTradeLobbyModal({
   const noItemsText = t("PAGES.TRADE.VIEW_TRADE.NO_ITEMS_SELECTED");
 
   const steps = useMemo(
-    () => [...(activeTrade?.botTrades ?? [])].sort((a, b) => a.executionOrder - b.executionOrder),
+    () =>
+      [...(activeTrade?.botTrades ?? [])].sort(
+        (a, b) => a.executionOrder - b.executionOrder,
+      ),
     [activeTrade],
   );
 
@@ -514,7 +555,8 @@ const JoinTradeLobbyModal = function JoinTradeLobbyModal({
         const itemsWithDetails: TradeItemWithMeta[] = step.items.map((item) => {
           const details = getItemDetails(item.itemDetailsId);
           const quantityRaw = Number(item.quantity ?? 1);
-          const quantity = Number.isNaN(quantityRaw) || quantityRaw <= 0 ? 1 : quantityRaw;
+          const quantity =
+            Number.isNaN(quantityRaw) || quantityRaw <= 0 ? 1 : quantityRaw;
 
           return {
             ...item,
@@ -531,7 +573,9 @@ const JoinTradeLobbyModal = function JoinTradeLobbyModal({
           .sort((a, b) => Number(b.price.buyPrice) - Number(a.price.buyPrice));
         const receiveItems = itemsWithDetails
           .filter((item) => item.tradeRole === TradeRole.APP)
-          .sort((a, b) => Number(b.price.sellPrice) - Number(a.price.sellPrice));
+          .sort(
+            (a, b) => Number(b.price.sellPrice) - Number(a.price.sellPrice),
+          );
 
         const giveValue = giveItems.reduce(
           (acc, item) => acc + Number(item.price.buyPrice) * item.quantity,
@@ -564,13 +608,16 @@ const JoinTradeLobbyModal = function JoinTradeLobbyModal({
   // Sync viewed index to active step when it changes
   useEffect(() => {
     if (activeExecutionOrder != null) {
-      const idx = decoratedSteps.findIndex((s) => s.executionOrder === activeExecutionOrder);
+      const idx = decoratedSteps.findIndex(
+        (s) => s.executionOrder === activeExecutionOrder,
+      );
       if (idx >= 0) setViewedIndex(idx);
     }
   }, [activeExecutionOrder, decoratedSteps]);
 
   const viewedStep = decoratedSteps[viewedIndex];
-  const isViewingActiveStep = viewedStep?.executionOrder === activeExecutionOrder;
+  const isViewingActiveStep =
+    viewedStep?.executionOrder === activeExecutionOrder;
   const canGoPrev = viewedIndex > 0;
   const canGoNext = viewedIndex < decoratedSteps.length - 1;
 
@@ -655,7 +702,9 @@ const JoinTradeLobbyModal = function JoinTradeLobbyModal({
           {viewedStep ? (
             <StepContent step={viewedStep} noItemsText={noItemsText} />
           ) : (
-            <p className="text-white/25 text-xs text-center py-8">No trade steps found.</p>
+            <p className="text-white/25 text-xs text-center py-8">
+              No trade steps found.
+            </p>
           )}
         </div>
 

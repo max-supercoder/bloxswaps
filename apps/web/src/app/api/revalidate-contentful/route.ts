@@ -23,7 +23,8 @@ export async function POST(request: Request) {
       revalidatePath("/sitemap.xml");
       return NextResponse.json({
         revalidated: true,
-        message: "All Contentful cache and blog index pages revalidated due to deleted content",
+        message:
+          "All Contentful cache and blog index pages revalidated due to deleted content",
       });
     } catch (error) {
       return NextResponse.json(
@@ -34,17 +35,14 @@ export async function POST(request: Request) {
   }
 
   const slug =
-    body.fields?.slug?.["en-US"] ??
-    body.fields?.slug?.en ??
-    body.sys?.slug;
+    body.fields?.slug?.["en-US"] ?? body.fields?.slug?.en ?? body.sys?.slug;
   const locale =
-    body.fields?.locale?.["en-US"] ??
-    body.fields?.locale?.en ??
-    "en";
+    body.fields?.locale?.["en-US"] ?? body.fields?.locale?.en ?? "en";
 
   if (slug) {
     try {
-      const path = locale === "en" ? `/blog/${slug}` : `/${locale}/blog/${slug}`;
+      const path =
+        locale === "en" ? `/blog/${slug}` : `/${locale}/blog/${slug}`;
 
       revalidatePath(path);
       revalidatePath(`/${locale === "en" ? "" : `${locale}/`}blog`);
@@ -68,7 +66,8 @@ export async function POST(request: Request) {
 
     return NextResponse.json({
       revalidated: true,
-      message: "All Contentful cache and blog pages revalidated (slug not in webhook payload)",
+      message:
+        "All Contentful cache and blog pages revalidated (slug not in webhook payload)",
     });
   } catch (error) {
     return NextResponse.json(

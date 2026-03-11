@@ -27,7 +27,10 @@ function CooldownCircle({
 
   return (
     <div
-      className={cn("relative inline-flex items-center justify-center shrink-0", className)}
+      className={cn(
+        "relative inline-flex items-center justify-center shrink-0",
+        className,
+      )}
       style={{ height: size, width: size }}
     >
       <div className="absolute inset-0 rounded-full bg-[#EA384D]/30 ring-1 ring-[#EA384D]/60 shadow-[0_1px_4px_rgba(0,0,0,0.45)]" />

@@ -2,8 +2,8 @@
 
 import { Spinner } from "@heroui/react";
 import { WarningIcon } from "@phosphor-icons/react";
-import { trades } from "@web/src/lib/api/trades";
 import { useQuery } from "@tanstack/react-query";
+import { trades } from "@web/src/lib/api/trades";
 import { useTranslations } from "next-intl";
 import { BotTradeDetails } from "../../admin/_components/content/trades/UserTrades/BotTradeDetails";
 
@@ -12,7 +12,10 @@ interface TransactionTradeDetailsProps {
   botTradeId?: number | null;
 }
 
-export default function TransactionTradeDetails({ tradeId, botTradeId }: TransactionTradeDetailsProps) {
+export default function TransactionTradeDetails({
+  tradeId,
+  botTradeId,
+}: TransactionTradeDetailsProps) {
   const t = useTranslations("PROFILE");
   const {
     data: trade,
@@ -28,7 +31,9 @@ export default function TransactionTradeDetails({ tradeId, botTradeId }: Transac
     return (
       <div className="flex justify-center items-center py-6 bg-[#060607]">
         <Spinner color="danger" size="sm" />
-        <span className="ml-2 text-gray-400 text-xs">{t("TRANSACTION_DETAILS.LOADING")}</span>
+        <span className="ml-2 text-gray-400 text-xs">
+          {t("TRANSACTION_DETAILS.LOADING")}
+        </span>
       </div>
     );
   }
@@ -40,7 +45,9 @@ export default function TransactionTradeDetails({ tradeId, botTradeId }: Transac
         <span className="text-xs">
           {t("TRANSACTION_DETAILS.FAILED", {
             message:
-              error instanceof Error ? error.message : t("TRANSACTION_DETAILS.UNKNOWN_ERROR"),
+              error instanceof Error
+                ? error.message
+                : t("TRANSACTION_DETAILS.UNKNOWN_ERROR"),
           })}
         </span>
       </div>
@@ -56,5 +63,7 @@ export default function TransactionTradeDetails({ tradeId, botTradeId }: Transac
   }
 
   const botTrades = trade.botTrades ?? [];
-  return <BotTradeDetails botTrades={botTrades} highlightBotTradeId={botTradeId} />;
+  return (
+    <BotTradeDetails botTrades={botTrades} highlightBotTradeId={botTradeId} />
+  );
 }

@@ -15,7 +15,7 @@ The defaults match the local Docker database — no changes needed for local dev
 ### 2. Run migrations
 
 ```bash
-pnpm db:migrate
+pnpm migrate
 ```
 
 After running migrations, re-run `pnpm install`. This rebuilds the generated Prisma client and its TypeScript types, ensuring all packages that depend on `@bloxswaps/database` (such as the API) pick up the latest schema changes.
@@ -37,5 +37,5 @@ cd scripts && node seedItemDetails.js
 If you make changes to `scripts/seedItemDetails.ts`, recompile it before running:
 
 ```bash
-pnpm db:build-scripts
+pnpm build:scripts
 ```

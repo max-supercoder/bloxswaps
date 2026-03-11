@@ -12,8 +12,8 @@ import {
 } from "@heroui/react";
 import {
   ArrowRightIcon,
-  ArrowsClockwiseIcon,
   ArrowSquareOutIcon,
+  ArrowsClockwiseIcon,
   CopyIcon,
   SignOutIcon,
   UserIcon,
@@ -23,8 +23,8 @@ import { useIsMobile } from "@web/src/hooks/util/useDeviceType";
 import { useRouter } from "@web/src/i18n/navigation";
 import { useAuthStore } from "@web/src/stores/auth";
 import { motion } from "framer-motion";
-import { useLocale, useTranslations } from "next-intl";
 import { useSearchParams } from "next/navigation";
+import { useLocale, useTranslations } from "next-intl";
 import { useCallback, useEffect, useState } from "react";
 import { ImCheckmark } from "react-icons/im";
 import { SiRoblox } from "react-icons/si";
@@ -85,7 +85,9 @@ export default function LoginModal() {
             userId: data.userId || "",
           };
         } else {
-          setDisplayedError(t("FETCH_IDENTITY_ERROR", { status: response.status.toString() }));
+          setDisplayedError(
+            t("FETCH_IDENTITY_ERROR", { status: response.status.toString() }),
+          );
           return null;
         }
       } catch (error) {
@@ -178,16 +180,30 @@ export default function LoginModal() {
     } catch (error) {
       console.error("Error verifying login:", error);
     }
-  }, [userIdentity, verifyLogin, setIdentity, closeLoginModal, router, searchParams, locale]);
+  }, [
+    userIdentity,
+    verifyLogin,
+    setIdentity,
+    closeLoginModal,
+    router,
+    searchParams,
+    locale,
+  ]);
 
   const isMobile = useIsMobile();
 
   const openRobloxProfile = useCallback(() => {
     if (userIdentity?.userId) {
       if (isMobile) {
-        window.open(`roblox://navigation/profile_card?userId=${userIdentity.userId}`, "_blank");
+        window.open(
+          `roblox://navigation/profile_card?userId=${userIdentity.userId}`,
+          "_blank",
+        );
       } else {
-        window.open(`https://www.roblox.com/users/${userIdentity.userId}/profile`, "_blank");
+        window.open(
+          `https://www.roblox.com/users/${userIdentity.userId}/profile`,
+          "_blank",
+        );
       }
     } else {
       // If we don't have the ID, fall back to the general profile page
@@ -242,7 +258,14 @@ export default function LoginModal() {
         }
       }
     },
-    [step, username, userIdentity, handleUsernameSubmit, handleConfirmIdentity, handleVerifyLogin],
+    [
+      step,
+      username,
+      userIdentity,
+      handleUsernameSubmit,
+      handleConfirmIdentity,
+      handleVerifyLogin,
+    ],
   );
 
   // Set up keyboard listener when modal is open
@@ -308,11 +331,18 @@ export default function LoginModal() {
               className="flex flex-col gap-6"
               initial={{ opacity: 0, y: 10 }}
             >
-              <span className="text-slate-300 text-sm">{t("ENTER_USERNAME")}</span>
+              <span className="text-slate-300 text-sm">
+                {t("ENTER_USERNAME")}
+              </span>
 
               <div className="flex flex-col gap-2">
-                <label className="text-sm font-medium text-slate-300" htmlFor="roblox-username">
-                  <span className="text-white text-sm">{t("ROBLOX_USERNAME")}</span>
+                <label
+                  className="text-sm font-medium text-slate-300"
+                  htmlFor="roblox-username"
+                >
+                  <span className="text-white text-sm">
+                    {t("ROBLOX_USERNAME")}
+                  </span>
                 </label>
                 <div className="relative">
                   <div className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400">
@@ -335,7 +365,10 @@ export default function LoginModal() {
                 <div className="hidden lg:flex justify-end mt-1">
                   <div className="flex items-center gap-1 text-xs text-slate-400">
                     <span>{t("PRESS_ENTER_TO_CONTINUE")}</span>
-                    <Kbd className="bg-slate-800/60 border-slate-700 text-[#fa4257]" keys="enter" />
+                    <Kbd
+                      className="bg-slate-800/60 border-slate-700 text-[#fa4257]"
+                      keys="enter"
+                    />
                   </div>
                 </div>
               </div>
@@ -400,7 +433,10 @@ export default function LoginModal() {
                 <div className="hidden lg:flex justify-center mt-1">
                   <div className="flex items-center gap-1 text-xs text-slate-400">
                     <span>{t("PRESS_ENTER_TO_CONFIRM")}</span>
-                    <Kbd className="bg-slate-800/60 border-slate-700 text-[#fa4257]" keys="enter" />
+                    <Kbd
+                      className="bg-slate-800/60 border-slate-700 text-[#fa4257]"
+                      keys="enter"
+                    />
                   </div>
                 </div>
               </div>
@@ -518,7 +554,10 @@ export default function LoginModal() {
                 <div className="hidden lg:flex justify-center mt-3">
                   <div className="flex items-center gap-1 text-xs text-slate-400">
                     <span>{t("PRESS_ENTER_TO_VERIFY")}</span>
-                    <Kbd className="bg-slate-800/60 border-slate-700 text-[#fa4257]" keys="enter" />
+                    <Kbd
+                      className="bg-slate-800/60 border-slate-700 text-[#fa4257]"
+                      keys="enter"
+                    />
                   </div>
                 </div>
               </div>

@@ -39,7 +39,9 @@ export default function ViewModal({
                 className={cn(
                   "flex justify-between items-center border-b border-zinc-800",
                   sendTradeActiveTab === index && "bg-zinc-800",
-                  views.length - 1 === index ? "rounded-b-lg rounded-t-none" : "rounded-none",
+                  views.length - 1 === index
+                    ? "rounded-b-lg rounded-t-none"
+                    : "rounded-none",
                 )}
                 onPress={() => {
                   setSendTradeActiveTab(index);

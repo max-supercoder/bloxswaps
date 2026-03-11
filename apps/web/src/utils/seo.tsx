@@ -48,9 +48,12 @@ export function generateBreadcrumbListSchema(
     "@context": "https://schema.org",
     "@type": "BreadcrumbList",
     itemListElement: items.map((item, index) => {
-      const itemHref = item.href.toString().startsWith("/") ? item.href : `/${item.href}`;
+      const itemHref = item.href.toString().startsWith("/")
+        ? item.href
+        : `/${item.href}`;
 
-      const path = itemHref === "/" ? localePrefix || "/" : `${localePrefix}${itemHref}`;
+      const path =
+        itemHref === "/" ? localePrefix || "/" : `${localePrefix}${itemHref}`;
 
       return {
         "@type": "ListItem",
@@ -123,15 +126,21 @@ export default function generateSEO(props: Metadata = {}): Metadata {
     ...defaultSEO.openGraph,
     ...seo.openGraph,
     title: (seo.title || defaultSEO.title || undefined) as string | undefined,
-    description: (seo.description || defaultSEO.description || undefined) as string | undefined,
+    description: (seo.description || defaultSEO.description || undefined) as
+      | string
+      | undefined,
   };
 
   // Populate Twitter with fallbacks
   seo.twitter = {
     ...defaultSEO.twitter,
     ...seo.twitter,
-    title: (seo.openGraph?.title || seo.title || undefined) as string | undefined,
-    description: (seo.openGraph?.description || seo.description || undefined) as string | undefined,
+    title: (seo.openGraph?.title || seo.title || undefined) as
+      | string
+      | undefined,
+    description: (seo.openGraph?.description || seo.description || undefined) as
+      | string
+      | undefined,
     images: seo.openGraph?.images,
   };
 

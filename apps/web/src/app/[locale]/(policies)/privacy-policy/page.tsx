@@ -30,8 +30,8 @@ export default function PrivacyPolicyPage() {
 
         <div className="bg-dark-blue-two rounded-xl border border-[#EA384D]/10 p-6 sm:p-8 md:p-10 backdrop-blur-sm text-white/90 shadow-lg">
           <p className="mb-6 text-zinc-300">
-            At Bloxswaps, your privacy is important to us. This Privacy Policy outlines how we
-            collect, use, and protect your information.
+            At Bloxswaps, your privacy is important to us. This Privacy Policy
+            outlines how we collect, use, and protect your information.
           </p>
 
           <div className="space-y-8">
@@ -41,7 +41,9 @@ export default function PrivacyPolicyPage() {
                   1. What We Collect
                 </span>
               </h2>
-              <p className="mb-3 text-zinc-300">We may collect the following information:</p>
+              <p className="mb-3 text-zinc-300">
+                We may collect the following information:
+              </p>
               <ul className="list-disc pl-8 mb-4 text-zinc-300 space-y-1">
                 <li>Your Roblox username</li>
                 <li>Your IP address</li>
@@ -80,14 +82,17 @@ export default function PrivacyPolicyPage() {
                   3. Cookies
                 </span>
               </h2>
-              <p className="mb-3 text-zinc-300">Bloxswaps may use cookies to:</p>
+              <p className="mb-3 text-zinc-300">
+                Bloxswaps may use cookies to:
+              </p>
               <ul className="list-disc pl-8 mb-4 text-zinc-300 space-y-1">
                 <li>Store session information</li>
                 <li>Track site usage for improvements</li>
               </ul>
 
               <p className="text-zinc-300">
-                You may disable cookies in your browser, but some features may not work properly.
+                You may disable cookies in your browser, but some features may
+                not work properly.
               </p>
             </div>
 
@@ -98,8 +103,9 @@ export default function PrivacyPolicyPage() {
                 </span>
               </h2>
               <p className="text-zinc-300">
-                We take reasonable steps to protect your data using industry-standard security
-                practices. However, no method of transmission over the internet is 100% secure.
+                We take reasonable steps to protect your data using
+                industry-standard security practices. However, no method of
+                transmission over the internet is 100% secure.
               </p>
             </div>
 
@@ -110,8 +116,8 @@ export default function PrivacyPolicyPage() {
                 </span>
               </h2>
               <p className="text-zinc-300">
-                Our service may contain links to external sites. We are not responsible for the
-                content or privacy practices of those sites.
+                Our service may contain links to external sites. We are not
+                responsible for the content or privacy practices of those sites.
               </p>
             </div>
 
@@ -122,8 +128,8 @@ export default function PrivacyPolicyPage() {
                 </span>
               </h2>
               <p className="text-zinc-300">
-                We do not knowingly collect information from children under 13. If we become aware
-                of such collection, we will delete it.
+                We do not knowingly collect information from children under 13.
+                If we become aware of such collection, we will delete it.
               </p>
             </div>
 
@@ -134,8 +140,8 @@ export default function PrivacyPolicyPage() {
                 </span>
               </h2>
               <p className="text-zinc-300">
-                We may update this policy periodically. Continued use of the service implies
-                acceptance of the updated policy.
+                We may update this policy periodically. Continued use of the
+                service implies acceptance of the updated policy.
               </p>
             </div>
 

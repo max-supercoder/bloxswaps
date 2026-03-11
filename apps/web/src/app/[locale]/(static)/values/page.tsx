@@ -10,7 +10,9 @@ export const revalidate = 3600;
 
 export const generateMetadata = async () => {
   const tValueSheet = await getTranslations("PAGES.VALUE_SHEET");
-  const title = tValueSheet.has("SEO.TITLE") ? tValueSheet("SEO.TITLE") : tValueSheet("TITLE");
+  const title = tValueSheet.has("SEO.TITLE")
+    ? tValueSheet("SEO.TITLE")
+    : tValueSheet("TITLE");
   const description = tValueSheet.has("SEO.DESC")
     ? tValueSheet("SEO.DESC")
     : tValueSheet("SUBTITLE");

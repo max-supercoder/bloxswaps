@@ -1,8 +1,16 @@
-import { documentToReactComponents, type Options } from "@contentful/rich-text-react-renderer";
-import { BLOCKS, INLINES, MARKS, type Document } from "@contentful/rich-text-types";
-import env from "@web/env.mjs";
+import {
+  documentToReactComponents,
+  type Options,
+} from "@contentful/rich-text-react-renderer";
+import {
+  BLOCKS,
+  type Document,
+  INLINES,
+  MARKS,
+} from "@contentful/rich-text-types";
 // Use SSR-compatible icon variant to avoid React context on the server
 import { LinkSimpleIcon } from "@phosphor-icons/react/ssr";
+import env from "@web/env.mjs";
 import Image from "next/image";
 import { default as Link, default as NextLink } from "next/link";
 import type React from "react";
@@ -44,20 +52,30 @@ interface RichTextProps {
   options?: Partial<Options>;
 }
 
-function getAsset(id: string, links?: RichTextProps["links"]): AssetLink | undefined {
+function getAsset(
+  id: string,
+  links?: RichTextProps["links"],
+): AssetLink | undefined {
   return links?.assets?.block?.find((asset) => asset.sys.id === id);
 }
 
-function getEntry(id: string, links?: RichTextProps["links"]): EntryLink | undefined {
+function getEntry(
+  id: string,
+  links?: RichTextProps["links"],
+): EntryLink | undefined {
   return links?.entries?.block?.find((entry) => entry.sys.id === id);
 }
 
 const defaultOptions = (links?: RichTextProps["links"]): Options => ({
   renderMark: {
-    [MARKS.BOLD]: (text) => <strong className="font-bold text-white">{text}</strong>,
+    [MARKS.BOLD]: (text) => (
+      <strong className="font-bold text-white">{text}</strong>
+    ),
     [MARKS.ITALIC]: (text) => <em className="italic text-white/90">{text}</em>,
     [MARKS.UNDERLINE]: (text) => (
-      <u className="underline text-white/90 decoration-primary-500/50">{text}</u>
+      <u className="underline text-white/90 decoration-primary-500/50">
+        {text}
+      </u>
     ),
     [MARKS.CODE]: (text) => (
       <code className="bg-blueGrey/30 text-primary-300 p-1.5 rounded text-sm font-mono">
@@ -68,7 +86,8 @@ const defaultOptions = (links?: RichTextProps["links"]): Options => ({
   renderNode: {
     [INLINES.HYPERLINK]: (node, children) => {
       const uri = node.data.uri;
-      const isInternal = uri.startsWith("/") || uri.startsWith(env.NEXT_PUBLIC_SITE_DOMAIN);
+      const isInternal =
+        uri.startsWith("/") || uri.startsWith(env.NEXT_PUBLIC_SITE_DOMAIN);
       if (isInternal) {
         return (
           <Link
@@ -76,7 +95,8 @@ const defaultOptions = (links?: RichTextProps["links"]): Options => ({
             href={uri}
             rel="dofollow"
           >
-            {children} <LinkSimpleIcon className="w-4 h-4 inline-block" weight="duotone" />
+            {children}{" "}
+            <LinkSimpleIcon className="w-4 h-4 inline-block" weight="duotone" />
           </Link>
         );
       }
@@ -92,28 +112,42 @@ const defaultOptions = (links?: RichTextProps["links"]): Options => ({
       );
     },
     [BLOCKS.HEADING_1]: (_node, children) => (
-      <h1 className="text-4xl font-bold my-6 text-white/95 leading-tight">{children}</h1>
+      <h1 className="text-4xl font-bold my-6 text-white/95 leading-tight">
+        {children}
+      </h1>
     ),
     [BLOCKS.HEADING_2]: (_node, children) => (
-      <h2 className="text-3xl font-bold my-5 text-white/95 leading-tight">{children}</h2>
+      <h2 className="text-3xl font-bold my-5 text-white/95 leading-tight">
+        {children}
+      </h2>
     ),
     [BLOCKS.HEADING_3]: (_node, children) => (
-      <h3 className="text-2xl font-bold my-4 text-white/90 leading-tight">{children}</h3>
+      <h3 className="text-2xl font-bold my-4 text-white/90 leading-tight">
+        {children}
+      </h3>
     ),
     [BLOCKS.HEADING_4]: (_node, children) => (
-      <h4 className="text-xl font-bold my-3 text-white/90 leading-tight">{children}</h4>
+      <h4 className="text-xl font-bold my-3 text-white/90 leading-tight">
+        {children}
+      </h4>
     ),
     [BLOCKS.HEADING_5]: (_node, children) => (
-      <h5 className="text-lg font-bold my-2 text-white/85 leading-tight">{children}</h5>
+      <h5 className="text-lg font-bold my-2 text-white/85 leading-tight">
+        {children}
+      </h5>
     ),
     [BLOCKS.HEADING_6]: (_node, children) => (
-      <h6 className="text-base font-bold my-2 text-white/85 leading-tight">{children}</h6>
+      <h6 className="text-base font-bold my-2 text-white/85 leading-tight">
+        {children}
+      </h6>
     ),
     [BLOCKS.PARAGRAPH]: (_node, children) => (
       <p className="my-4 leading-relaxed text-white/80">{children}</p>
     ),
     [BLOCKS.UL_LIST]: (_node, children) => (
-      <ul className="list-disc list-inside my-4 pl-4 text-white/80">{children}</ul>
+      <ul className="list-disc list-inside my-4 pl-4 text-white/80">
+        {children}
+      </ul>
     ),
     [BLOCKS.OL_LIST]: (node, children) => {
       // Contentful lets you set `start` and `type` on an ordered-list node
@@ -190,7 +224,9 @@ const defaultOptions = (links?: RichTextProps["links"]): Options => ({
       <tr className="border-b border-blueGrey/30">{children}</tr>
     ),
     [BLOCKS.TABLE_CELL]: (_node, children) => (
-      <td className="p-3 border-r border-blueGrey/30 text-white/80">{children}</td>
+      <td className="p-3 border-r border-blueGrey/30 text-white/80">
+        {children}
+      </td>
     ),
     [BLOCKS.TABLE_HEADER_CELL]: (_node, children) => (
       <th className="p-3 border-r border-blueGrey/30 font-bold text-white bg-blueGrey/20">
@@ -218,7 +254,11 @@ const defaultOptions = (links?: RichTextProps["links"]): Options => ({
   },
 });
 
-export const ContentfulRichText: React.FC<RichTextProps> = ({ json, links, options }) => {
+export const ContentfulRichText: React.FC<RichTextProps> = ({
+  json,
+  links,
+  options,
+}) => {
   if (!json) {
     return null;
   }

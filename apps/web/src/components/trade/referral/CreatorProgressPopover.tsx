@@ -29,18 +29,19 @@ import { MAX_PROGRESS } from "./constants/progress.constants";
 import type { CheckpointData } from "./types/progress.types";
 import { getProgressGoals } from "./utils/progress.utils";
 
+// Stable reference — no need to recreate on every render
+const PROGRESS_GOALS = getProgressGoals();
+
 export default function CreatorProgressPopover() {
   const { user } = useAuthStore();
-  const { data: progressData, isPending: isProgressLoading } = useAffiliateProgressQuery();
+  const { data: progressData, isPending: isProgressLoading } =
+    useAffiliateProgressQuery();
   const { updateProgress } = useReferralStore();
   const { updateUserBalance } = useUserBalance();
   const [isDesktopExpanded, setIsDesktopExpanded] = useState(false);
   const [isMobileExpanded, setIsMobileExpanded] = useState(false);
   const t = useTranslations("REFERRAL.PROGRESS");
   const isMobile = useIsMobile();
-
-  // Get progress goals from utility
-  const PROGRESS_GOALS = getProgressGoals();
 
   // Animation system
   const {
@@ -81,17 +82,22 @@ export default function CreatorProgressPopover() {
   // Track progress changes and trigger animations
   useEffect(() => {
     if (currentProgress > 0) {
-      const { progressGained, checkpointReached } = updateProgress(currentProgress);
+      const { progressGained, checkpointReached } =
+        updateProgress(currentProgress);
 
       // Check if all checkpoints are completed for finale
       const allCheckpointsCompleted = PROGRESS_GOALS.every(
         (goal) => currentProgress >= goal.amount,
       );
-      const checkpointPositions = PROGRESS_GOALS.map((goal) => (goal.amount / MAX_PROGRESS) * 100);
+      const checkpointPositions = PROGRESS_GOALS.map(
+        (goal) => (goal.amount / MAX_PROGRESS) * 100,
+      );
 
       // Trigger animations with slight delays for better UX
       if (checkpointReached) {
-        const checkpointGoal = PROGRESS_GOALS.find((goal) => goal.amount === checkpointReached);
+        const checkpointGoal = PROGRESS_GOALS.find(
+          (goal) => goal.amount === checkpointReached,
+        );
         const checkpointPosition = checkpointGoal
           ? (checkpointGoal.amount / MAX_PROGRESS) * 100
           : 50;
@@ -102,7 +108,8 @@ export default function CreatorProgressPopover() {
         // If this completes all checkpoints, trigger finale
         if (
           allCheckpointsCompleted &&
-          checkpointReached === PROGRESS_GOALS[PROGRESS_GOALS.length - 1]?.amount
+          checkpointReached ===
+            PROGRESS_GOALS[PROGRESS_GOALS.length - 1]?.amount
         ) {
           setTimeout(() => {
             triggerFinaleAnimation(checkpointPositions);
@@ -120,31 +127,25 @@ export default function CreatorProgressPopover() {
         }, 200);
       }
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [
     currentProgress,
-    PROGRESS_GOALS.every,
-    PROGRESS_GOALS.find,
-    PROGRESS_GOALS.length,
-    PROGRESS_GOALS.map,
-    PROGRESS_GOALS[PROGRESS_GOALS.length - 1]?.amount,
     triggerCheckpointAnimation,
     triggerFinaleAnimation,
     triggerProgressAnimation,
-    updateProgress, // Update user balance when checkpoint is reached
+    updateProgress,
     updateUserBalance,
-  ]); // Only depend on currentProgress to avoid infinite loops
+  ]);
 
   const currentGoal = useMemo(() => {
     return (
       PROGRESS_GOALS.find((goal) => currentProgress < goal.amount) ||
       PROGRESS_GOALS[PROGRESS_GOALS.length - 1]
     );
-  }, [currentProgress, PROGRESS_GOALS]);
+  }, [currentProgress]);
 
   const completedGoals = useMemo(() => {
     return PROGRESS_GOALS.filter((goal) => currentProgress >= goal.amount);
-  }, [currentProgress, PROGRESS_GOALS]);
+  }, [currentProgress]);
 
   const overallProgressPercentage = useMemo(() => {
     return Math.min((currentProgress / MAX_PROGRESS) * 100, 100);
@@ -162,7 +163,7 @@ export default function CreatorProgressPopover() {
       isCompleted: currentProgress >= goal.amount,
       isActive: currentGoal?.amount === goal.amount,
     }));
-  }, [currentProgress, currentGoal, PROGRESS_GOALS]);
+  }, [currentProgress, currentGoal]);
 
   // this is a typeguard to ensure that the user is not null
   if (!user) return null;
@@ -242,7 +243,9 @@ export default function CreatorProgressPopover() {
 
                 {/* Detailed Goals */}
                 <div className="space-y-3 mt-4">
-                  <h4 className="text-white font-semibold text-sm mb-3">{t("TRADING_GOALS")}</h4>
+                  <h4 className="text-white font-semibold text-sm mb-3">
+                    {t("TRADING_GOALS")}
+                  </h4>
                   {PROGRESS_GOALS.map((goal) => {
                     const isCompleted = currentProgress >= goal.amount;
                     const isCurrent = currentGoal?.amount === goal.amount;
@@ -319,7 +322,9 @@ export default function CreatorProgressPopover() {
 
               <ModalBody className="px-4 pb-6">
                 <div className="space-y-3">
-                  <h4 className="text-white font-semibold text-sm mb-3">{t("TRADING_GOALS")}</h4>
+                  <h4 className="text-white font-semibold text-sm mb-3">
+                    {t("TRADING_GOALS")}
+                  </h4>
                   {PROGRESS_GOALS.map((goal) => {
                     const isCompleted = currentProgress >= goal.amount;
                     const isCurrent = currentGoal?.amount === goal.amount;

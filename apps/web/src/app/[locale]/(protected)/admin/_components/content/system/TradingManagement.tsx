@@ -44,13 +44,19 @@ export default function TradingManagement() {
     <motion.div animate="show" className="space-y-6">
       <Card className="bg-[#0A0A0B] p-5 border border-[#1A1A1D]/50">
         <div className="mb-6 border-b border-[#1A1A1D]/50 pb-3">
-          <h3 className="text-white text-base font-semibold mb-1">Trading Controls</h3>
-          <p className="text-xs text-gray-400">Manage platform trading availability</p>
+          <h3 className="text-white text-base font-semibold mb-1">
+            Trading Controls
+          </h3>
+          <p className="text-xs text-gray-400">
+            Manage platform trading availability
+          </p>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
           <motion.div className="bg-[#0F0F11] rounded-md p-5 border border-[#1A1A1D]/30 transition-all hover:border-[#1A1A1D]/70 hover:shadow-[0_0_15px_rgba(10,10,11,0.5)]">
-            <h4 className="text-white text-sm font-medium mb-4">Trading Status</h4>
+            <h4 className="text-white text-sm font-medium mb-4">
+              Trading Status
+            </h4>
 
             <div className="bg-[#060607] rounded-md p-4 mb-5 flex items-center">
               {isLoadingSettings ? (
@@ -108,7 +114,9 @@ export default function TradingManagement() {
               <WarningCircleIcon className="text-[#EA384D]" size={24} />
             </div>
             <div>
-              <h3 className="text-white text-lg font-bold">Confirm Trading Status Change</h3>
+              <h3 className="text-white text-lg font-bold">
+                Confirm Trading Status Change
+              </h3>
               <p className="text-sm text-gray-400 font-normal">
                 You are about to {tradingEnabled ? "disable" : "enable"} trading
               </p>
@@ -123,11 +131,13 @@ export default function TradingManagement() {
               </p>
               {tradingEnabled && (
                 <p className="text-amber-400 bg-amber-500/10 border border-amber-500/20 rounded-md p-3">
-                  Users with trades currently in progress will still be able to complete their
-                  ongoing trades with the bot.
+                  Users with trades currently in progress will still be able to
+                  complete their ongoing trades with the bot.
                 </p>
               )}
-              <p className="text-xs text-gray-500">This change takes effect immediately.</p>
+              <p className="text-xs text-gray-500">
+                This change takes effect immediately.
+              </p>
             </div>
           </ModalBody>
           <ModalFooter className="flex justify-end gap-2">

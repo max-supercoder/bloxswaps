@@ -9,8 +9,8 @@ import WeaponsImage from "@web/public/images/homepage/Weapons.png";
 import CountUp from "@web/src/components/ui/common/Count";
 import { Link } from "@web/src/i18n/navigation";
 import type { HomepageStats } from "@web/src/lib/api/stats";
-import { getTranslations } from "next-intl/server";
 import Image from "next/image";
+import { getTranslations } from "next-intl/server";
 import { SiRoblox } from "react-icons/si";
 import RadialGlow from "./common/RadialGlow";
 
@@ -121,9 +121,15 @@ const HeroStats = async ({ stats }: { stats: HomepageStats }) => {
             {item.icon}
             <div className="xl:min-w-40 text-start col-span-2">
               <div className="text-white text-2xl xl:text-3xl font-bold w-full">
-                {typeof item.value === "number" ? <CountUp to={item.value} /> : item.value}
+                {typeof item.value === "number" ? (
+                  <CountUp to={item.value} />
+                ) : (
+                  item.value
+                )}
               </div>
-              <p className="text-gray-400 text-sm xl:text-base row-span-1">{item.label}</p>
+              <p className="text-gray-400 text-sm xl:text-base row-span-1">
+                {item.label}
+              </p>
             </div>
           </div>
         ))}
@@ -145,15 +151,21 @@ export default async function HeroSection({ stats }: { stats: HomepageStats }) {
           <div className="w-full xl:w-1/2 max-w-lg z-10 h-full self-start lg:self-center">
             <h1 className="text-white text-4xl md:text-5xl font-extrabold leading-[120%]">
               {t.rich("HEADING", {
-                accent: (chunks) => <span className="text-accent">{chunks}</span>,
+                accent: (chunks) => (
+                  <span className="text-accent">{chunks}</span>
+                ),
               })}
             </h1>
             <p className="text-white">
               {t.rich("SUBTITLE", {
-                accent: (chunks) => <span className="text-accent underline">{chunks}</span>,
+                accent: (chunks) => (
+                  <span className="text-accent underline">{chunks}</span>
+                ),
               })}
             </p>
-            <p className="mt-2 text-gray-500 font-normal mb-18">{t("DESCRIPTION")}</p>
+            <p className="mt-2 text-gray-500 font-normal mb-18">
+              {t("DESCRIPTION")}
+            </p>
 
             {/* base: "relative before:absolute before:inset-0 before:p-[1px] before:rounded-full before:bg-gradient-to-b before:from-[#7289DA]/50 before:via-[#7289DA]/25 to-[#7289DA]/15 before:-z-10 after:absolute after:inset-[1px] after:rounded-full after:bg-black/90 after:-z-[5] bg-[#7289DA]/15 text-[#7289DA] hover:before:opacity-75 transition-all p-2 flex items-center justify-center cursor-pointer", // Adjusted Discord colors
                   content: "flex items-center justify-center uppercase font-bold text-xs", */}

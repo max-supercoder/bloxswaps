@@ -8,7 +8,9 @@ import { useCallback } from "react";
 
 const ResetFiltersButton = ({ side = "APP" }: { side?: TradeRole }) => {
   const resetFilters = useProductFiltersStore((state) => state.resetFilters);
-  const setShowFavoritesOnly = useFavoritesStore((state) => state.setShowFavoritesOnly);
+  const setShowFavoritesOnly = useFavoritesStore(
+    (state) => state.setShowFavoritesOnly,
+  );
   const t = useTranslations();
 
   const handleReset = useCallback(() => {

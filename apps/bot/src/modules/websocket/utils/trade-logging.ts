@@ -7,7 +7,10 @@ function countItems(items?: TradeItem[] | null): number {
   return items?.reduce((total, item) => total + item.quantity, 0) ?? 0;
 }
 
-export function formatTradeItems(items?: TradeItem[] | null, limit = 6): string {
+export function formatTradeItems(
+  items?: TradeItem[] | null,
+  limit = 6,
+): string {
   if (!items || items.length === 0) return "none";
 
   const formatted = items.slice(0, limit).map((item) => {
@@ -37,7 +40,9 @@ export function mergeLogContext(
   return merged;
 }
 
-export function buildTradeStateLogContext(tradeState?: TradeState | null): Record<string, unknown> {
+export function buildTradeStateLogContext(
+  tradeState?: TradeState | null,
+): Record<string, unknown> {
   if (!tradeState) return {};
 
   return {
@@ -58,14 +63,17 @@ export function buildTradeStateLogContext(tradeState?: TradeState | null): Recor
   };
 }
 
-export function buildMessageLogContext(message: WebSocketMessage): Record<string, unknown> {
+export function buildMessageLogContext(
+  message: WebSocketMessage,
+): Record<string, unknown> {
   const baseContext: Record<string, unknown> = {
     eventType: message.type,
     botId: message.botId,
   };
 
   if (message.messageId) baseContext.messageId = message.messageId;
-  if (message.timestamp !== undefined) baseContext.messageTimestamp = message.timestamp;
+  if (message.timestamp !== undefined)
+    baseContext.messageTimestamp = message.timestamp;
 
   switch (message.type) {
     case "trade_started":
@@ -121,11 +129,16 @@ export function buildMessageLogContext(message: WebSocketMessage): Record<string
   }
 }
 
-export function buildTradeHistoryMeta(message: WebSocketMessage): Record<string, unknown> {
+export function buildTradeHistoryMeta(
+  message: WebSocketMessage,
+): Record<string, unknown> {
   const context = buildMessageLogContext(message);
   const entries = Object.entries(context).filter(
     ([key]) =>
-      key !== "eventType" && key !== "botId" && key !== "messageId" && key !== "messageTimestamp",
+      key !== "eventType" &&
+      key !== "botId" &&
+      key !== "messageId" &&
+      key !== "messageTimestamp",
   );
 
   return Object.fromEntries(entries);

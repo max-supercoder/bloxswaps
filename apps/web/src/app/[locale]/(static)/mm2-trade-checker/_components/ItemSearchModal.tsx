@@ -10,15 +10,15 @@ import {
 import { MagnifyingGlassIcon, PencilSimpleIcon } from "@phosphor-icons/react";
 import fallbackImage from "@web/public/images/fallbackItemImage.png";
 import type { InventoryItem } from "@web/src/@types/api.responses";
-import CoinIcon from "@web/src/components/ui/icons/CoinIcon";
 import {
   getRarityColor,
   getRarityGradient,
 } from "@web/src/components/trade/cards/utils/color";
+import CoinIcon from "@web/src/components/ui/icons/CoinIcon";
 import { abbreviatePrice } from "@web/src/lib/utils";
 import Decimal from "decimal.js";
-import { useTranslations } from "next-intl";
 import Image from "next/image";
+import { useTranslations } from "next-intl";
 import { useMemo, useState } from "react";
 import { useDebounce } from "use-debounce";
 

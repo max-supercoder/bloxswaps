@@ -2,8 +2,8 @@
 
 import { Spinner } from "@heroui/react";
 import { ChartBarIcon } from "@phosphor-icons/react";
-import { TradesTable } from "@web/src/app/[locale]/(protected)/admin/_components/content/trades/UserTrades/TradesTable";
 import { useQuery } from "@tanstack/react-query";
+import { TradesTable } from "@web/src/app/[locale]/(protected)/admin/_components/content/trades/UserTrades/TradesTable";
 import { trades } from "@web/src/lib/api/trades";
 import { motion } from "framer-motion";
 

@@ -31,17 +31,23 @@ import { useReferralStore } from "@web/src/stores/referral";
 import { useTradeStore } from "@web/src/stores/trade";
 import { isAxiosError } from "axios";
 import { AnimatePresence, motion } from "framer-motion";
-import { useTranslations } from "next-intl";
 import dynamic from "next/dynamic";
 import { useSearchParams } from "next/navigation";
+import { useTranslations } from "next-intl";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import TradePageLoader from "./_components/TradePageLoader";
 
-const ReceiveTrade = dynamic(() => import("@web/src/components/trade/grids/ReceiveTrade"));
+const ReceiveTrade = dynamic(
+  () => import("@web/src/components/trade/grids/ReceiveTrade"),
+);
 
-const SendTrade = dynamic(() => import("@web/src/components/trade/grids/SendTrade"));
+const SendTrade = dynamic(
+  () => import("@web/src/components/trade/grids/SendTrade"),
+);
 
-const MidFilters = dynamic(() => import("@web/src/components/trade/filters/MidFilters"));
+const MidFilters = dynamic(
+  () => import("@web/src/components/trade/filters/MidFilters"),
+);
 const EMPTY_ITEMS: InventoryItem[] = [];
 
 export default function Client() {
@@ -52,11 +58,15 @@ export default function Client() {
 
   const openReferralModal = useReferralStore((state) => state.openModal);
 
-  const { isAuthenticated, openLoginModal, isInitialized, user } = useAuthStore();
-  const { setSiteInventory, setUserInventory, userInventory } = useInventoryStore();
-  const { setAllReceiveItems, setAllItems, allItems, allReceiveItems } = useProductsStore();
+  const { isAuthenticated, openLoginModal, isInitialized, user } =
+    useAuthStore();
+  const { setSiteInventory, setUserInventory, userInventory } =
+    useInventoryStore();
+  const { setAllReceiveItems, setAllItems, allItems, allReceiveItems } =
+    useProductsStore();
   const { startPolling: startTradePolling } = useTradePolling();
-  const { startPolling: startInventoryRequestPolling } = useInventoryRequestPolling();
+  const { startPolling: startInventoryRequestPolling } =
+    useInventoryRequestPolling();
 
   const siteItemsQuery = useQuery({
     queryKey: ["trade-mm2", "site-items"],
@@ -72,7 +82,10 @@ export default function Client() {
     retry: 3,
   });
 
-  const siteItems = useMemo(() => siteItemsQuery.data ?? EMPTY_ITEMS, [siteItemsQuery.data]);
+  const siteItems = useMemo(
+    () => siteItemsQuery.data ?? EMPTY_ITEMS,
+    [siteItemsQuery.data],
+  );
   const fetchedUserInventory = useMemo(
     () => userInventoryQuery.data ?? EMPTY_ITEMS,
     [userInventoryQuery.data],
@@ -92,7 +105,13 @@ export default function Client() {
     } else {
       openLoginModal();
     }
-  }, [refCode, isAuthenticated, isInitialized, openReferralModal, openLoginModal]);
+  }, [
+    refCode,
+    isAuthenticated,
+    isInitialized,
+    openReferralModal,
+    openLoginModal,
+  ]);
 
   // Initialize receive filters from search query param (e.g. from homepage carousel)
   useEffect(() => {
@@ -109,7 +128,9 @@ export default function Client() {
     }
   }, [searchQuery]);
 
-  const hideOutOfStock = useProductFiltersStore((state) => state.hideOutOfStock);
+  const hideOutOfStock = useProductFiltersStore(
+    (state) => state.hideOutOfStock,
+  );
 
   useEffect(() => {
     setSiteInventory(siteItems);
@@ -119,7 +140,13 @@ export default function Client() {
         .filter((item) => (hideOutOfStock ? item.availableQuantity > 0 : true))
         .filter((item) => item.currentPrices.sellPrice),
     );
-  }, [setAllItems, setAllReceiveItems, setSiteInventory, siteItems, hideOutOfStock]);
+  }, [
+    setAllItems,
+    setAllReceiveItems,
+    setSiteInventory,
+    siteItems,
+    hideOutOfStock,
+  ]);
 
   const {
     isOpen: isJoinTradeLobbyModalOpen,
@@ -135,12 +162,10 @@ export default function Client() {
 
   const { selectedReceiveItems, selectedSendItems } = useCartStore();
   const { activeTrade, setActiveTrade, setCurrentStep } = useTradeStore();
-  const [cancelCooldownRemainingSeconds, setCancelCooldownRemainingSeconds] = useState<
-    number | null
-  >(null);
-  const [cancelCooldownInitialSeconds, setCancelCooldownInitialSeconds] = useState<number | null>(
-    null,
-  );
+  const [cancelCooldownRemainingSeconds, setCancelCooldownRemainingSeconds] =
+    useState<number | null>(null);
+  const [cancelCooldownInitialSeconds, setCancelCooldownInitialSeconds] =
+    useState<number | null>(null);
 
   useActiveTradeQuery();
 
@@ -197,7 +222,8 @@ export default function Client() {
         const tradeHistory = await trades.getPastTrades();
         if (ignore) return;
 
-        const cooldownRemaining = getCancellationCooldownRemainingFromHistory(tradeHistory);
+        const cooldownRemaining =
+          getCancellationCooldownRemainingFromHistory(tradeHistory);
         if (cooldownRemaining > 0) {
           setCancelCooldownInitialSeconds(cooldownRemaining);
           setCancelCooldownRemainingSeconds(cooldownRemaining);
@@ -208,7 +234,10 @@ export default function Client() {
         setCancelCooldownRemainingSeconds(null);
       } catch (error) {
         if (ignore) return;
-        console.error("Failed to initialize trade cancellation cooldown", error);
+        console.error(
+          "Failed to initialize trade cancellation cooldown",
+          error,
+        );
       }
     };
 
@@ -229,10 +258,15 @@ export default function Client() {
     allReceiveItems.length > 0
       ? allReceiveItems
       : currentItems
-          .filter((item) => (hideOutOfStock ? item.availableQuantity > 0 : true))
+          .filter((item) =>
+            hideOutOfStock ? item.availableQuantity > 0 : true,
+          )
           .filter((item) => item.currentPrices.sellPrice);
 
-  const receiveItems = useMemo(() => currentReceiveItems, [currentReceiveItems]);
+  const receiveItems = useMemo(
+    () => currentReceiveItems,
+    [currentReceiveItems],
+  );
 
   const siteItemsError = siteItemsQuery.error ?? null;
   const userInventoryError = userInventoryQuery.error ?? null;
@@ -240,48 +274,50 @@ export default function Client() {
   const onRetryUserInventory = () => userInventoryQuery.refetch();
 
   const shouldShowInitialLoader =
-    (siteItemsQuery.isPending || siteItemsQuery.isFetching) && currentItems.length === 0;
+    (siteItemsQuery.isPending || siteItemsQuery.isFetching) &&
+    currentItems.length === 0;
 
-  const { mutate: createTrade, isPending: isCreateTradeLoading } = useCreateTrade(
-    async (responseData) => {
-      // On success
-      addToast({
-        title: t("PAGES.TRADE.CREATE.SUCCESS.TITLE"),
-        description: t("PAGES.TRADE.CREATE.SUCCESS.DESCRIPTION"),
-        color: "success",
-      });
-      const currentStep = responseData.botTrades
-        .filter((bt) => bt.status === BotTradeStatus.IN_PROGRESS)
-        .sort((a, b) => a.executionOrder - b.executionOrder) // sort by execution order in ascending order
-        .at(0);
-
-      setActiveTrade(responseData);
-      setCurrentStep(currentStep ?? null);
-      startTradePolling();
-      onJoinTradeLobbyModalOpen();
-    },
-    (error) => {
-      // On error
-      console.log(error);
-
-      if (isAxiosError(error)) {
-        const errorMessage = Array.isArray(error.response?.data.message)
-          ? error.response?.data.message.join("\n")
-          : error.response?.data.message;
+  const { mutate: createTrade, isPending: isCreateTradeLoading } =
+    useCreateTrade(
+      async (responseData) => {
+        // On success
         addToast({
-          title: t("PAGES.TRADE.CREATE.ERROR.TITLE"),
-          description: errorMessage,
-          color: "danger",
+          title: t("PAGES.TRADE.CREATE.SUCCESS.TITLE"),
+          description: t("PAGES.TRADE.CREATE.SUCCESS.DESCRIPTION"),
+          color: "success",
         });
-      } else {
-        addToast({
-          title: t("PAGES.TRADE.CREATE.ERROR.GENERIC.TITLE"),
-          description: error.message,
-          color: "danger",
-        });
-      }
-    },
-  );
+        const currentStep = responseData.botTrades
+          .filter((bt) => bt.status === BotTradeStatus.IN_PROGRESS)
+          .sort((a, b) => a.executionOrder - b.executionOrder) // sort by execution order in ascending order
+          .at(0);
+
+        setActiveTrade(responseData);
+        setCurrentStep(currentStep ?? null);
+        startTradePolling();
+        onJoinTradeLobbyModalOpen();
+      },
+      (error) => {
+        // On error
+        console.log(error);
+
+        if (isAxiosError(error)) {
+          const errorMessage = Array.isArray(error.response?.data.message)
+            ? error.response?.data.message.join("\n")
+            : error.response?.data.message;
+          addToast({
+            title: t("PAGES.TRADE.CREATE.ERROR.TITLE"),
+            description: errorMessage,
+            color: "danger",
+          });
+        } else {
+          addToast({
+            title: t("PAGES.TRADE.CREATE.ERROR.GENERIC.TITLE"),
+            description: error.message,
+            color: "danger",
+          });
+        }
+      },
+    );
 
   const onStartTrade = () => {
     if (cancelCooldownRemainingSeconds != null && !isAdmin) return;

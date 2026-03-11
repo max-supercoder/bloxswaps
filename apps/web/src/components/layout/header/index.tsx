@@ -1,6 +1,8 @@
 "use client";
 
 import {
+  addToast,
+  cn,
   Navbar,
   NavbarBrand,
   NavbarContent,
@@ -8,15 +10,13 @@ import {
   NavbarMenu,
   NavbarMenuItem,
   NavbarMenuToggle,
-  addToast,
-  cn,
 } from "@heroui/react";
 import { usePathname } from "@web/src/i18n/navigation";
 import { useAuthStore } from "@web/src/stores/auth";
 import { useReferralStore } from "@web/src/stores/referral";
 import { isAxiosError } from "axios";
-import { useLocale, useTranslations } from "next-intl";
 import dynamic from "next/dynamic";
+import { useLocale, useTranslations } from "next-intl";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import CodeRedemptionModal from "../../ui/modals/CodeRedemptionModal";
 import Balance from "./Balance";
@@ -31,9 +31,12 @@ const MobileLogo = dynamic(() => import("./mobile/MobileLogo"), {
   ssr: false,
 });
 
-const LanguageDropdown = dynamic(() => import("./LanguageDropdown").then((mod) => mod.default), {
-  ssr: false,
-});
+const LanguageDropdown = dynamic(
+  () => import("./LanguageDropdown").then((mod) => mod.default),
+  {
+    ssr: false,
+  },
+);
 
 type HeaderMode = "compact" | "expanded";
 
@@ -43,7 +46,8 @@ const resolveHeaderMode = (pathname: string, locale: string): HeaderMode => {
   const [normalizedPathname = ""] = pathname.split("?");
   const segments = normalizedPathname.split("/").filter(Boolean);
   const routeStartIndex = segments[0] === locale ? 1 : 0;
-  return segments[routeStartIndex] && EXPANDED_SEGMENTS.includes(segments[routeStartIndex])
+  return segments[routeStartIndex] &&
+    EXPANDED_SEGMENTS.includes(segments[routeStartIndex])
     ? "expanded"
     : "compact";
 };
@@ -69,9 +73,15 @@ export default function Header() {
     initializeUser();
   }, [initializeUser]);
 
-  const headerMode = useMemo(() => resolveHeaderMode(pathname, locale), [pathname, locale]);
+  const headerMode = useMemo(
+    () => resolveHeaderMode(pathname, locale),
+    [pathname, locale],
+  );
   const isExpanded = headerMode === "expanded";
-  const isAdminPanel = useMemo(() => isAdminPath(pathname, locale), [pathname, locale]);
+  const isAdminPanel = useMemo(
+    () => isAdminPath(pathname, locale),
+    [pathname, locale],
+  );
 
   const {
     isModalOpen: isReferralModalOpen,
@@ -161,17 +171,25 @@ export default function Header() {
         </NavbarContent>
 
         <NavbarContent className="xl:hidden" justify="end">
-          <NavbarMenuToggle aria-label={isMenuOpen ? t("COMMON.CLOSE") : t("COMMON.MENU")} />
+          <NavbarMenuToggle
+            aria-label={isMenuOpen ? t("COMMON.CLOSE") : t("COMMON.MENU")}
+          />
         </NavbarContent>
 
-        <NavbarContent className="hidden xl:flex items-center gap-6 xl:gap-2" justify="start">
+        <NavbarContent
+          className="hidden xl:flex items-center gap-6 xl:gap-2"
+          justify="start"
+        >
           <NavbarBrand className="mr-4 grow-0 shrink-0 basis-auto w-max">
             <MobileLogo />
           </NavbarBrand>
           <Navigation mode={headerMode} onDrawerClose={handleMenuClose} />
         </NavbarContent>
 
-        <NavbarContent className="hidden xl:flex items-center gap-2" justify="end">
+        <NavbarContent
+          className="hidden xl:flex items-center gap-2"
+          justify="end"
+        >
           {isExpanded && (
             <NavbarItem>
               <DiscordChip />

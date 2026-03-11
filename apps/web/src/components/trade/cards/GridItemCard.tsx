@@ -1,6 +1,11 @@
 "use client";
 import { Button, NumberInput } from "@heroui/react";
-import { MinusIcon, PlusIcon, ProhibitIcon, WarningOctagonIcon } from "@phosphor-icons/react";
+import {
+  MinusIcon,
+  PlusIcon,
+  ProhibitIcon,
+  WarningOctagonIcon,
+} from "@phosphor-icons/react";
 import fallbackImage from "@web/public/images/fallbackItemImage.png";
 import type { InventoryItem } from "@web/src/@types/api.responses";
 import CoinIcon from "@web/src/components/ui/icons/CoinIcon";
@@ -10,9 +15,17 @@ import { useCartStore } from "@web/src/stores/cart";
 import { useFavoritesStore } from "@web/src/stores/favorites";
 import { useTradeStore } from "@web/src/stores/trade";
 import Decimal from "decimal.js";
-import { useTranslations } from "next-intl";
 import Image from "next/image";
-import { type FocusEvent, memo, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useTranslations } from "next-intl";
+import {
+  type FocusEvent,
+  memo,
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 import { getRarityColor, getRarityGradient } from "./utils/color";
 
 // ===== Component Parts =====
@@ -45,7 +58,13 @@ function GridItemQuantity({ quantity }: { quantity: number }) {
   );
 }
 
-function GridInCartOverlay({ isChroma, rarityColor }: { isChroma: boolean; rarityColor: string }) {
+function GridInCartOverlay({
+  isChroma,
+  rarityColor,
+}: {
+  isChroma: boolean;
+  rarityColor: string;
+}) {
   const t = useTranslations();
   return (
     <div className="absolute inset-0 bg-black/60 flex items-center justify-center">
@@ -55,7 +74,9 @@ function GridInCartOverlay({ isChroma, rarityColor }: { isChroma: boolean; rarit
           borderColor: isChroma ? "#FE02D3" : rarityColor,
         }}
       >
-        <span className="text-[10px] font-semibold text-white uppercase tracking-wider">{t("PAGES.TRADE.COMMON.IN_CART")}</span>
+        <span className="text-[10px] font-semibold text-white uppercase tracking-wider">
+          {t("PAGES.TRADE.COMMON.IN_CART")}
+        </span>
       </div>
     </div>
   );
@@ -130,7 +151,8 @@ function GridQuantityControls({
         classNames={{
           base: "flex-1 flex items-center justify-center z-10 min-w-0 w-full h-full",
           innerWrapper: "w-full h-full",
-          input: "w-full h-full !leading-0 text-[16px] !ring-0 !outline-0 text-center",
+          input:
+            "w-full h-full !leading-0 text-[16px] !ring-0 !outline-0 text-center",
           inputWrapper: "w-full p-0 h-full !ring-0 !outline-0 min-h-full p-0",
           mainWrapper: "h-full items-center justify-center",
         }}
@@ -176,17 +198,24 @@ function GridItemDetails({
   return (
     <div className="flex-1 flex flex-col justify-start w-full mt-0">
       {/* Type at top */}
-      <p className="text-[10px] font-semibold truncate uppercase tracking-wide" style={{ color: rarityColor }}>
+      <p
+        className="text-[10px] font-semibold truncate uppercase tracking-wide"
+        style={{ color: rarityColor }}
+      >
         {type}
       </p>
 
       {/* Name with line clamp */}
-      <p className="text-[11px] font-semibold text-white/90 line-clamp-1 my-0">{name}</p>
+      <p className="text-[11px] font-semibold text-white/90 line-clamp-1 my-0">
+        {name}
+      </p>
 
       {/* Price below name */}
       <div className="flex items-center mt-0.5">
         <CoinIcon className="w-3 h-3" />
-        <span className="text-[11px] font-medium text-white/50 ml-0.5">{displayPrice}</span>
+        <span className="text-[11px] font-medium text-white/50 ml-0.5">
+          {displayPrice}
+        </span>
       </div>
     </div>
   );
@@ -222,7 +251,10 @@ const GridItemCard = ({
     [item.rarity, item.chroma],
   );
 
-  const rarityGradient = useMemo(() => getRarityGradient(item.rarity), [item.rarity]);
+  const rarityGradient = useMemo(
+    () => getRarityGradient(item.rarity),
+    [item.rarity],
+  );
 
   const itemPrice = isRight
     ? item.currentPrices?.sellPrice?.toString() || "0"
@@ -243,7 +275,9 @@ const GridItemCard = ({
 
   const favSide = isRight ? "receive" : "send";
   const toggleFavorite = useFavoritesStore((state) => state.toggleFavorite);
-  const isFavorited = useFavoritesStore((state) => state.favorites[favSide].includes(item.id));
+  const isFavorited = useFavoritesStore((state) =>
+    state.favorites[favSide].includes(item.id),
+  );
 
   const handleFavoriteClick = useCallback(
     (e: React.MouseEvent | React.PointerEvent) => {
@@ -265,20 +299,33 @@ const GridItemCard = ({
       return selectedItem.maxQuantity;
     }
     return isRight ? item.availableQuantity : item.userQuantity;
-  }, [isRight, item.availableQuantity, item.userQuantity, selectedItem?.maxQuantity]);
+  }, [
+    isRight,
+    item.availableQuantity,
+    item.userQuantity,
+    selectedItem?.maxQuantity,
+  ]);
 
   const handleReduceQty = useCallback(() => {
     if (hasActiveTrade) return;
     if (!selectedItem) return;
 
-    setItemQuantity(isRight ? "receive" : "send", item, selectedItem.selectedQuantity - 1);
+    setItemQuantity(
+      isRight ? "receive" : "send",
+      item,
+      selectedItem.selectedQuantity - 1,
+    );
   }, [isRight, item, selectedItem, setItemQuantity, hasActiveTrade]);
 
   const handleIncreaseQty = useCallback(() => {
     if (hasActiveTrade) return;
     if (!selectedItem) return;
 
-    setItemQuantity(isRight ? "receive" : "send", item, selectedItem.selectedQuantity + 1);
+    setItemQuantity(
+      isRight ? "receive" : "send",
+      item,
+      selectedItem.selectedQuantity + 1,
+    );
   }, [isRight, item, selectedItem, setItemQuantity, hasActiveTrade]);
 
   const handleSetQty = useCallback(
@@ -331,7 +378,9 @@ const GridItemCard = ({
   return (
     <div
       className={`relative h-full w-full select-none ${
-        disabled || isOverstock || isOutOfStock ? "cursor-not-allowed opacity-70" : "cursor-pointer"
+        disabled || isOverstock || isOutOfStock
+          ? "cursor-not-allowed opacity-70"
+          : "cursor-pointer"
       }`}
     >
       <div
@@ -365,13 +414,17 @@ const GridItemCard = ({
           <HeartIcon
             filled={isFavorited}
             size={12}
-            className={isFavorited ? "text-accent" : "text-white/20 hover:text-white/40"}
+            className={
+              isFavorited ? "text-accent" : "text-white/20 hover:text-white/40"
+            }
           />
         </button>
 
         <button
           className={`h-full w-full text-start flex flex-col relative overflow-hidden ${
-            disabled || isOverstock || isOutOfStock ? "cursor-not-allowed opacity-70" : "cursor-pointer"
+            disabled || isOverstock || isOutOfStock
+              ? "cursor-not-allowed opacity-70"
+              : "cursor-pointer"
           }`}
           type="button"
           disabled={disabled || hasActiveTrade || isOverstock || isOutOfStock}
@@ -408,7 +461,9 @@ const GridItemCard = ({
         </button>
 
         {/* In cart overlay */}
-        {isInCart && <GridInCartOverlay isChroma={item.chroma} rarityColor={rarityColor} />}
+        {isInCart && (
+          <GridInCartOverlay isChroma={item.chroma} rarityColor={rarityColor} />
+        )}
 
         {/* Overstock overlay */}
         {isOverstock && <GridOverstockOverlay />}

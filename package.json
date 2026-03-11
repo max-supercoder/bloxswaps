@@ -6,48 +6,28 @@
     "packages/*"
   ],
   "scripts": {
-    "build": "turbo build",
-    "dev": "turbo run dev --parallel",
-    "lint": "turbo run lint",
-    "start": "turbo run start",
-    "build:web": "turbo build --filter=web",
-    "dev:web": "turbo dev --filter=web",
-    "dev:api": "turbo dev --filter=api",
-    "start:web": "turbo start --filter=web",
-    "format": "biome format --write .",
-    "format:check": "biome check --reporter=summary .",
-    "lint-format": "turbo run lint && pnpm format",
-    "check-all": "pnpm lint && pnpm format:check",
-    "infra:dev": "docker compose -f compose.dev.yaml up -d",
-    "infra:dev:stop": "docker compose -f compose.dev.yaml down"
+    "dev:api": "pnpm --filter @bloxswaps/api dev",
+    "dev:bot": "pnpm --filter @bloxswaps/bot dev",
+    "dev:proxy": "pnpm --filter @bloxswaps/proxy dev",
+    "dev:web": "pnpm --filter @bloxswaps/web dev",
+    "build:api": "pnpm --filter @bloxswaps/api build",
+    "build:bot": "pnpm --filter @bloxswaps/bot build",
+    "build:proxy": "pnpm --filter @bloxswaps/proxy build",
+    "build:web": "pnpm --filter @bloxswaps/web build",
+    "start:api": "pnpm --filter @bloxswaps/api start",
+    "start:bot": "pnpm --filter @bloxswaps/bot start",
+    "start:proxy": "pnpm --filter @bloxswaps/proxy start",
+    "start:web": "pnpm --filter @bloxswaps/web start",
+    "lint": "biome check .",
+    "lint:fix": "biome check --write .",
+    "infra:up": "docker compose -f compose.dev.yaml up -d",
+    "infra:down": "docker compose -f compose.dev.yaml down"
   },
-  "lint-staged": {
-    "**/*.{js,jsx,ts,tsx,mjs,cjs,cts,mts,json,md,css,scss,vue}": [
-      "pnpm exec biome check --write"
-    ]
+  "packageManager": "pnpm@10.32.1",
+  "engines": {
+    "node": ">=22.18.0"
   },
   "devDependencies": {
-    "@babel/parser": "^7.26.9",
-    "@biomejs/biome": "^2.3.4",
-    "@commitlint/cli": "^18.6.1",
-    "@commitlint/config-conventional": "^18.6.3",
-    "@semantic-release/changelog": "^6.0.3",
-    "@semantic-release/commit-analyzer": "^11.1.0",
-    "@semantic-release/git": "^10.0.1",
-    "@semantic-release/github": "^9.2.6",
-    "@semantic-release/npm": "^11.0.3",
-    "@semantic-release/release-notes-generator": "^12.1.0",
-    "semantic-release": "^23.1.1",
-    "superjson": "^2.2.2",
-    "turbo": "^2.3.3",
-    "typescript": "^5.7.2"
-  },
-  "packageManager": "pnpm@10.32.0",
-  "engines": {
-    "node": ">=18.0.0"
-  },
-  "dependencies": {
-    "lint-staged": "^12.5.0",
-    "zod": "^3.23.8"
+    "@biomejs/biome": "2.4.6"
   }
 }

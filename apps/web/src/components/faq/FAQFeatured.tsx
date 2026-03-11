@@ -18,7 +18,8 @@ interface FAQFeaturedProps {
 
 // Large watermark icons
 const WatermarkIcon = ({ type }: { type: "info" | "chart" | "shield" }) => {
-  const iconSize = "w-[140px] h-[140px] sm:w-[160px] sm:h-[160px] md:w-[180px] md:h-[180px]";
+  const iconSize =
+    "w-[140px] h-[140px] sm:w-[160px] sm:h-[160px] md:w-[180px] md:h-[180px]";
   const iconClasses = `${iconSize} opacity-[0.25] stroke-[1.2] text-accent`;
 
   switch (type) {
@@ -33,7 +34,11 @@ const WatermarkIcon = ({ type }: { type: "info" | "chart" | "shield" }) => {
   }
 };
 
-const FeaturedQuestion = ({ title, content, iconType }: FeaturedQuestionProps) => {
+const FeaturedQuestion = ({
+  title,
+  content,
+  iconType,
+}: FeaturedQuestionProps) => {
   return (
     <Card className="bg-dark-blue-two hover:bg-dark-blue-two/80 border-grey/20 transition-all duration-300 h-full relative overflow-hidden">
       {/* Background watermark icon */}
@@ -42,8 +47,12 @@ const FeaturedQuestion = ({ title, content, iconType }: FeaturedQuestionProps) =
       </div>
 
       <CardBody className="p-4 sm:p-5 md:p-6 relative z-10">
-        <h3 className="text-lg sm:text-xl font-semibold text-white mb-2 sm:mb-3">{title}</h3>
-        <div className="text-sm sm:text-base text-zinc-400 line-clamp-6">{content}</div>
+        <h3 className="text-lg sm:text-xl font-semibold text-white mb-2 sm:mb-3">
+          {title}
+        </h3>
+        <div className="text-sm sm:text-base text-zinc-400 line-clamp-6">
+          {content}
+        </div>
       </CardBody>
     </Card>
   );
@@ -121,7 +130,9 @@ export const FAQFeatured = ({ searchTerm }: FAQFeaturedProps) => {
             <h2 className="text-xl sm:text-2xl md:text-3xl font-bold text-white mb-2 sm:mb-3 md:mb-4">
               {t("POPULAR_QUESTIONS_TITLE")}
             </h2>
-            <p className="text-sm sm:text-base text-zinc-400">{t("POPULAR_QUESTIONS_SUBTITLE")}</p>
+            <p className="text-sm sm:text-base text-zinc-400">
+              {t("POPULAR_QUESTIONS_SUBTITLE")}
+            </p>
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6">
             {featuredQuestions.map((question) => (

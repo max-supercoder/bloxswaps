@@ -12,8 +12,8 @@ import { useRouter } from "@web/src/i18n/navigation";
 import { useAuthStore } from "@web/src/stores/auth";
 import { motion } from "framer-motion";
 import Image from "next/image";
-import { useTranslations } from "next-intl";
 import { useSearchParams } from "next/navigation";
+import { useTranslations } from "next-intl";
 import { Suspense, useMemo } from "react";
 import AffiliateTab from "./_components/AffiliateTab";
 import OverviewTab from "./_components/OverviewTab";
@@ -115,7 +115,9 @@ function ProfileContent({ affiliateCode }: { affiliateCode: string }) {
           <div>
             <div className="flex items-center gap-2">
               <h1 className="text-2xl font-bold text-white">
-                {user?.robloxDisplayName || user?.robloxUsername || t("HEADER.TITLE_FALLBACK")}
+                {user?.robloxDisplayName ||
+                  user?.robloxUsername ||
+                  t("HEADER.TITLE_FALLBACK")}
               </h1>
               <Button
                 isIconOnly
@@ -135,7 +137,9 @@ function ProfileContent({ affiliateCode }: { affiliateCode: string }) {
             {user?.appliedCode && (
               <p className="text-xs text-gray-400 mt-0.5">
                 {t("HEADER.APPLIED_CODE_LABEL")}{" "}
-                <span className="text-accent font-medium">{user.appliedCode}</span>
+                <span className="text-accent font-medium">
+                  {user.appliedCode}
+                </span>
               </p>
             )}
           </div>
@@ -147,8 +151,10 @@ function ProfileContent({ affiliateCode }: { affiliateCode: string }) {
             aria-label={t("TAB_ARIA")}
             classNames={{
               base: "w-full",
-              tabList: "bg-[#0A0A0B] p-1 rounded-md gap-2 border border-[#1A1A1D]/30",
-              cursor: "bg-accent/20 rounded-md shadow-[0_0_10px_rgba(234,56,77,0.2)]",
+              tabList:
+                "bg-[#0A0A0B] p-1 rounded-md gap-2 border border-[#1A1A1D]/30",
+              cursor:
+                "bg-accent/20 rounded-md shadow-[0_0_10px_rgba(234,56,77,0.2)]",
               tab: "text-gray-300 data-[selected=true]:text-white data-[selected=true]:font-medium py-1.5 px-4 rounded-md transition-all duration-200",
             }}
             color="primary"
@@ -177,14 +183,20 @@ function ProfileContent({ affiliateCode }: { affiliateCode: string }) {
           {activeTab === "overview" && <OverviewTab />}
           {activeTab === "transactions" && <TransactionsTab />}
           {activeTab === "trade-history" && <TradeHistoryTab />}
-          {activeTab === "affiliate" && <AffiliateTab affiliateCode={affiliateCode} />}
+          {activeTab === "affiliate" && (
+            <AffiliateTab affiliateCode={affiliateCode} />
+          )}
         </motion.div>
       </motion.div>
     </div>
   );
 }
 
-export default function ProfileClient({ affiliateCode }: { affiliateCode: string }) {
+export default function ProfileClient({
+  affiliateCode,
+}: {
+  affiliateCode: string;
+}) {
   return (
     <Suspense>
       <ProfileContent affiliateCode={affiliateCode} />

@@ -8,7 +8,10 @@ import { type NextRequest, NextResponse } from "next/server";
  * @param params The route parameters with the userId
  * @returns The image URL from Roblox
  */
-export async function GET(_request: NextRequest, props: { params: Promise<{ userId: string }> }) {
+export async function GET(
+  _request: NextRequest,
+  props: { params: Promise<{ userId: string }> },
+) {
   const params = await props.params;
   try {
     const { userId } = params;
@@ -55,6 +58,9 @@ export async function GET(_request: NextRequest, props: { params: Promise<{ user
     }
   } catch (error) {
     console.error("Error proxying Roblox avatar:", error);
-    return NextResponse.json({ error: "Internal server error" }, { status: 500 });
+    return NextResponse.json(
+      { error: "Internal server error" },
+      { status: 500 },
+    );
   }
 }

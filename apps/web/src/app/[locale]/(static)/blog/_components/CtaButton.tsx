@@ -28,7 +28,9 @@ export function CtaButton({ url, content }: CtaButtonProps) {
         href={url}
         className="bg-btn-grad text-white font-semibold px-8 py-3 text-lg hover:opacity-90 transition-opacity duration-200 shadow-lg hover:shadow-xl"
         size="lg"
-        {...(isExternal ? { target: "_blank", rel: "noopener noreferrer" } : {})}
+        {...(isExternal
+          ? { target: "_blank", rel: "noopener noreferrer" }
+          : {})}
       >
         {content?.json ? (
           <ContentfulRichText

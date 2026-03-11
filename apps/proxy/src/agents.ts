@@ -1,5 +1,5 @@
-import http from "http";
-import https from "https";
+import http from "node:http";
+import https from "node:https";
 
 // Chrome 120 TLS 1.2 cipher list — fixed order to match Chrome's JA3 fingerprint.
 // Node.js always prepends TLS 1.3 ciphers (TLS_AES_*) to this list automatically.

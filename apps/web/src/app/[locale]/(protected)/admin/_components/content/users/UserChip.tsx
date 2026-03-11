@@ -10,7 +10,14 @@ interface UserChipProps {
   onRemove?: () => void;
   isRemovable?: boolean;
   size?: "sm" | "md" | "lg";
-  variant?: "flat" | "solid" | "bordered" | "light" | "faded" | "shadow" | "dot";
+  variant?:
+    | "flat"
+    | "solid"
+    | "bordered"
+    | "light"
+    | "faded"
+    | "shadow"
+    | "dot";
 }
 
 /**
@@ -66,7 +73,10 @@ export default function UserChip({
               onClick={onRemove}
               type="button"
             >
-              <XIcon weight="light" size={size === "sm" ? 10 : size === "md" ? 12 : 14} />
+              <XIcon
+                weight="light"
+                size={size === "sm" ? 10 : size === "md" ? 12 : 14}
+              />
             </button>
           )
         }
@@ -74,7 +84,9 @@ export default function UserChip({
         avatar={
           <Avatar
             className={`${avatarSizes[size]} border border-[#EA384D]/20`}
-            fallback={<UserIcon size={size === "sm" ? 12 : size === "md" ? 16 : 20} />}
+            fallback={
+              <UserIcon size={size === "sm" ? 12 : size === "md" ? 16 : 20} />
+            }
             src={avatarUrl}
           />
         }
@@ -82,7 +94,9 @@ export default function UserChip({
       >
         <div className="flex flex-col items-start">
           <span className="font-medium">{displayName}</span>
-          {displayName !== username && <span className="text-xs text-gray-400">@{username}</span>}
+          {displayName !== username && (
+            <span className="text-xs text-gray-400">@{username}</span>
+          )}
         </div>
       </Chip>
     </motion.div>

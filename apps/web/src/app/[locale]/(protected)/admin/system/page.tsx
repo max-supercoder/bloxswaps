@@ -1,27 +1,32 @@
-'use client';
+"use client";
 
-import { Role } from '@bloxswaps/database';
-import { useMemo } from 'react';
-import { useSearchParams, useRouter } from 'next/navigation';
-import { useAuthStore } from '@web/src/stores/auth';
-
-import TabNavigation from '../_components/TabNavigation';
-import { SYSTEM_TAB_ITEMS } from '../_components/constants';
-import { filterByRoles } from '../_components/permissions';
-import { SystemTab } from '../_components/types';
-
-import TradingManagement from '../_components/content/system/TradingManagement';
-import PriceManagement from '../_components/content/system/PriceManagement';
+import type { Role } from "@bloxswaps/database";
+import { useAuthStore } from "@web/src/stores/auth";
+import { useRouter, useSearchParams } from "next/navigation";
+import { useMemo } from "react";
+import { SYSTEM_TAB_ITEMS } from "../_components/constants";
+import PriceManagement from "../_components/content/system/PriceManagement";
+import TradingManagement from "../_components/content/system/TradingManagement";
+import { filterByRoles } from "../_components/permissions";
+import TabNavigation from "../_components/TabNavigation";
+import { SystemTab } from "../_components/types";
 
 export default function SystemPage() {
   const searchParams = useSearchParams();
   const router = useRouter();
   const { user } = useAuthStore();
   const userRoles = (user?.roles || []) as Role[];
-  const tabs = useMemo(() => filterByRoles(SYSTEM_TAB_ITEMS, userRoles), [userRoles]);
+  const tabs = useMemo(
+    () => filterByRoles(SYSTEM_TAB_ITEMS, userRoles),
+    [userRoles],
+  );
 
-  const requestedTab = (searchParams.get('tab') as SystemTab) || SystemTab.PRICES;
-  const activeTab = tabs.find((tab) => tab.key === requestedTab)?.key || tabs[0]?.key || requestedTab;
+  const requestedTab =
+    (searchParams.get("tab") as SystemTab) || SystemTab.PRICES;
+  const activeTab =
+    tabs.find((tab) => tab.key === requestedTab)?.key ||
+    tabs[0]?.key ||
+    requestedTab;
 
   const handleTabChange = (tab: string) => {
     router.push(`/admin/system?tab=${tab}`);

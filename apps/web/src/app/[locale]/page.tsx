@@ -1,6 +1,9 @@
 import env from "@web/env.mjs";
 import { routing } from "@web/src/i18n/routing";
-import { getHomepageStatsCached, getTopItemsCached } from "@web/src/lib/api/stats";
+import {
+  getHomepageStatsCached,
+  getTopItemsCached,
+} from "@web/src/lib/api/stats";
 import generateSEO from "@web/src/utils/seo";
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
@@ -13,7 +16,9 @@ import MostTradedSection from "./_components/MostTradedSection";
 
 export const revalidate = 3600;
 
-export const generateMetadata = async ({ params }: PageProps<"/[locale]">): Promise<Metadata> => {
+export const generateMetadata = async ({
+  params,
+}: PageProps<"/[locale]">): Promise<Metadata> => {
   const t = await getTranslations("PAGES");
   const { locale } = await params;
   const currentLocale = locale;
@@ -28,7 +33,10 @@ export const generateMetadata = async ({ params }: PageProps<"/[locale]">): Prom
   const ogImageUrl = `${siteDomain}/images/og.jpg`;
 
   const languages = Object.fromEntries(
-    routing.locales.map((lang) => [lang, `${siteDomain}${getLocalePath(lang)}`]),
+    routing.locales.map((lang) => [
+      lang,
+      `${siteDomain}${getLocalePath(lang)}`,
+    ]),
   );
 
   const title = t("HOME_PAGE.SEO.TITLE");
@@ -72,7 +80,10 @@ export const generateMetadata = async ({ params }: PageProps<"/[locale]">): Prom
 };
 
 export default async function HomePage() {
-  const [stats, topItems] = await Promise.all([getHomepageStatsCached(), getTopItemsCached()]);
+  const [stats, topItems] = await Promise.all([
+    getHomepageStatsCached(),
+    getTopItemsCached(),
+  ]);
 
   return (
     <div className="h-full w-full flex flex-col items-center justify-center gap-16">

@@ -35,10 +35,14 @@ export const MobileProgressTrigger: React.FC<MobileProgressTriggerProps> = ({
   };
 
   // Calculate milestone indicators
-  const milestoneCount = PROGRESS_GOALS.filter((goal) => currentProgress >= goal.amount).length;
+  const milestoneCount = PROGRESS_GOALS.filter(
+    (goal) => currentProgress >= goal.amount,
+  ).length;
   const hasActiveProgress = currentProgress > 0;
   const currentMilestone =
-    milestoneCount < PROGRESS_GOALS.length ? milestoneCount + 1 : PROGRESS_GOALS.length;
+    milestoneCount < PROGRESS_GOALS.length
+      ? milestoneCount + 1
+      : PROGRESS_GOALS.length;
 
   // Calculate progress towards current active milestone
   const getCurrentMilestoneProgress = () => {
@@ -52,7 +56,8 @@ export const MobileProgressTrigger: React.FC<MobileProgressTriggerProps> = ({
       return 0;
     }
 
-    const previousGoal = milestoneCount > 0 ? PROGRESS_GOALS[milestoneCount - 1] : null;
+    const previousGoal =
+      milestoneCount > 0 ? PROGRESS_GOALS[milestoneCount - 1] : null;
     const baseAmount = previousGoal ? previousGoal.amount : 0;
     const targetAmount = currentGoal.amount;
     const progressInCurrentTier = currentProgress - baseAmount;
@@ -128,7 +133,9 @@ export const MobileProgressTrigger: React.FC<MobileProgressTriggerProps> = ({
             <div className="relative">
               <CrownIcon
                 className={`w-4 h-4 transition-all duration-300 ${
-                  hasActiveProgress ? "text-yellow-300 drop-shadow-sm" : "text-yellow-500/60"
+                  hasActiveProgress
+                    ? "text-yellow-300 drop-shadow-sm"
+                    : "text-yellow-500/60"
                 }`}
               />
               {hasActiveProgress && (

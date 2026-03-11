@@ -9,19 +9,21 @@
     "generated"
   ],
   "scripts": {
-    "prepare": "pnpm db:build",
-    "db:build": "pnpm db:generate && tsc",
-    "db:generate": "prisma generate",
-    "db:migrate": "prisma migrate dev",
-    "db:deploy": "prisma migrate deploy",
-    "db:studio": "prisma studio",
-    "db:build-scripts": "tsc ./scripts/*.ts --skipLibCheck --esModuleInterop"
+    "prepare": "pnpm build",
+    "build": "pnpm generate && tsc",
+    "generate": "prisma generate",
+    "migrate": "prisma migrate dev",
+    "deploy": "prisma migrate deploy",
+    "studio": "prisma studio",
+    "build:scripts": "tsc ./scripts/*.ts --skipLibCheck --esModuleInterop",
+    "lint": "biome check .",
+    "lint:fix": "biome check --write ."
   },
   "devDependencies": {
     "@types/node": "^22.13.0",
     "prisma": "catalog:prisma",
     "tsx": "^4.19.3",
-    "typescript": "^5.8.2"
+    "typescript": "catalog:"
   },
   "keywords": [],
   "author": "",

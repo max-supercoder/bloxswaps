@@ -18,7 +18,10 @@ interface InventoryActions {
   setSiteInventory: (inventory: InventoryItem[]) => void;
   setUserInventory: (inventory: InventoryItem[]) => void;
   setSendTradeActiveTab: (tab: InventoryViewMode) => void;
-  updateItemQuantity: (itemDetailsId: string, availableQuantity: number) => void;
+  updateItemQuantity: (
+    itemDetailsId: string,
+    availableQuantity: number,
+  ) => void;
   resetUserState: () => void;
 }
 

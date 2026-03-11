@@ -8,15 +8,14 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { useMemo } from "react";
 
 import { TRADE_TAB_ITEMS } from "../_components/constants";
-import { filterByRoles } from "../_components/permissions";
-import TabNavigation from "../_components/TabNavigation";
-import { TradeTab } from "../_components/types";
-
 import SearchTradeById from "../_components/content/trades/SearchTradeById";
 import UserTrades from "../_components/content/trades/UserTrades";
 import NoUserSelected from "../_components/content/users/NoUserSelected";
 import UserSearchModal from "../_components/content/users/UserSearchModal";
 import UserSelectionBar from "../_components/content/users/UserSelectionBar";
+import { filterByRoles } from "../_components/permissions";
+import TabNavigation from "../_components/TabNavigation";
+import { TradeTab } from "../_components/types";
 
 export default function TradesPage() {
   const searchParams = useSearchParams();
@@ -25,11 +24,16 @@ export default function TradesPage() {
   const { selectedUser } = useAdminStore();
   const { user } = useAuthStore();
   const userRoles = (user?.roles || []) as Role[];
-  const tabs = useMemo(() => filterByRoles(TRADE_TAB_ITEMS, userRoles), [userRoles]);
+  const tabs = useMemo(
+    () => filterByRoles(TRADE_TAB_ITEMS, userRoles),
+    [userRoles],
+  );
 
   const requestedTab = (searchParams.get("tab") as TradeTab) || TradeTab.USER;
   const activeTab =
-    tabs.find((tab) => tab.key === requestedTab)?.key || tabs[0]?.key || requestedTab;
+    tabs.find((tab) => tab.key === requestedTab)?.key ||
+    tabs[0]?.key ||
+    requestedTab;
 
   const handleTabChange = (tab: string) => {
     router.push(`/admin/trades?tab=${tab}`);
@@ -58,7 +62,10 @@ export default function TradesPage() {
         (selectedUser ? (
           <UserTrades />
         ) : (
-          <NoUserSelected message="Select a user to view their trades" onOpenSearch={onOpen} />
+          <NoUserSelected
+            message="Select a user to view their trades"
+            onOpenSearch={onOpen}
+          />
         ))}
 
       {activeTab === TradeTab.SEARCH && <SearchTradeById />}

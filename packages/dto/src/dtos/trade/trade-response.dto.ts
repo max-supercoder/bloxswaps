@@ -1,34 +1,34 @@
-import type { Trade } from '@bloxswaps/database';
-import { Expose, Type } from 'class-transformer';
-import { DecimalTransform } from '../../decorators/decimal-transform.decorator';
-import { BotTradeResponseDto } from './bot-trade-response';
+import type { Trade } from "@bloxswaps/database";
+import { Expose, Type } from "class-transformer";
+import { DecimalTransform } from "../../decorators/decimal-transform.decorator";
+import { BotTradeResponseDto } from "./bot-trade-response";
 
 export class TradeResponseDto implements Partial<Trade> {
   @Expose()
-  id: Trade['id'];
+  id: Trade["id"];
 
   @Expose()
-  userId: Trade['userId'];
+  userId: Trade["userId"];
 
   @Expose()
-  status: Trade['status'];
+  status: Trade["status"];
 
   @Expose()
-  createdAt: Trade['createdAt'];
+  createdAt: Trade["createdAt"];
 
   @Expose()
-  updatedAt: Trade['updatedAt'];
+  updatedAt: Trade["updatedAt"];
 
   @Expose()
-  cancelReason: Trade['cancelReason'];
-
-  @Expose()
-  @DecimalTransform()
-  userItemsValue: Trade['userItemsValue'];
+  cancelReason: Trade["cancelReason"];
 
   @Expose()
   @DecimalTransform()
-  appItemsValue: Trade['appItemsValue'];
+  userItemsValue: Trade["userItemsValue"];
+
+  @Expose()
+  @DecimalTransform()
+  appItemsValue: Trade["appItemsValue"];
 
   @Expose()
   @Type(() => BotTradeResponseDto)

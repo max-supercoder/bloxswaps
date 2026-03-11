@@ -116,7 +116,7 @@
 
 .logoloop--fade::before,
 .logoloop--fade::after {
-  content: '';
+  content: "";
   position: absolute;
   top: 0;
   bottom: 0;
@@ -173,11 +173,11 @@
 
 @media (prefers-reduced-motion: reduce) {
   .logoloop__track {
-    transform: translate3d(0, 0, 0) !important;
+    transform: translate3d(0, 0, 0);
   }
 
   .logoloop__item img,
   .logoloop__node {
-    transition: none !important;
+    transition: none;
   }
 }

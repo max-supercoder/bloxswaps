@@ -6,7 +6,11 @@ query GetBlogPostsByCategory(
   $skip: Int
   $locale: String
 ) {
-  categoryCollection(where: { slug: $categorySlug, locale: $locale }, limit: 1, preview: $preview) {
+  categoryCollection(
+    where: { slug: $categorySlug, locale: $locale }
+    limit: 1
+    preview: $preview
+  ) {
     items {
       sys {
         id
