@@ -89,7 +89,9 @@ export default function TradeResult({
       <div
         className={`px-4 py-1.5 rounded-md border ${style.bg} ${style.border}`}
       >
-        <span className={`text-sm font-bold tracking-wide uppercase ${style.text}`}>
+        <span
+          className={`text-sm font-bold tracking-wide uppercase ${style.text}`}
+        >
           {result === "WIN" && t("RESULT.WIN")}
           {result === "FAIR" && t("RESULT.FAIR")}
           {result === "LOSS" && t("RESULT.LOSS")}

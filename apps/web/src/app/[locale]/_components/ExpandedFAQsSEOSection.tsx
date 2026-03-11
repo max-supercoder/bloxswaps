@@ -9,14 +9,24 @@ export default async function ExpandedFAQsSEOSection() {
       <div className="mx-auto max-w-7xl">
         <div className="font-rubik text-base leading-[100%] space-y-8">
           <div className="space-y-6">
-            <h2 className="font-semibold text-white">{t("WHAT_IS_BLOXSWAPS.TITLE")}</h2>
-            <p className="font-normal text-[#CEDDFF]/66">{t("WHAT_IS_BLOXSWAPS.PARAGRAPH_1")}</p>
-            <p className="font-normal text-[#CEDDFF]/66">{t("WHAT_IS_BLOXSWAPS.PARAGRAPH_2")}</p>
+            <h2 className="font-semibold text-white">
+              {t("WHAT_IS_BLOXSWAPS.TITLE")}
+            </h2>
+            <p className="font-normal text-[#CEDDFF]/66">
+              {t("WHAT_IS_BLOXSWAPS.PARAGRAPH_1")}
+            </p>
+            <p className="font-normal text-[#CEDDFF]/66">
+              {t("WHAT_IS_BLOXSWAPS.PARAGRAPH_2")}
+            </p>
           </div>
 
           <div className="space-y-6">
-            <h2 className="font-semibold text-white">{t("HOW_CAN_I_USE_BLOXSWAPS.TITLE")}</h2>
-            <p className="font-normal text-[#CEDDFF]/66">{t("HOW_CAN_I_USE_BLOXSWAPS.INTRO")}</p>
+            <h2 className="font-semibold text-white">
+              {t("HOW_CAN_I_USE_BLOXSWAPS.TITLE")}
+            </h2>
+            <p className="font-normal text-[#CEDDFF]/66">
+              {t("HOW_CAN_I_USE_BLOXSWAPS.INTRO")}
+            </p>
             <ol className="list-decimal list-inside space-y-4 text-[#CEDDFF]/66">
               <li>
                 {t.rich("HOW_CAN_I_USE_BLOXSWAPS.STEPS.1", {
@@ -35,7 +45,9 @@ export default async function ExpandedFAQsSEOSection() {
               <li>{t("HOW_CAN_I_USE_BLOXSWAPS.STEPS.7")}</li>
               <li>{t("HOW_CAN_I_USE_BLOXSWAPS.STEPS.8")}</li>
             </ol>
-            <p className="font-normal text-[#CEDDFF]/66">{t("HOW_CAN_I_USE_BLOXSWAPS.OUTRO")}</p>
+            <p className="font-normal text-[#CEDDFF]/66">
+              {t("HOW_CAN_I_USE_BLOXSWAPS.OUTRO")}
+            </p>
           </div>
 
           <div className="space-y-6">
@@ -60,19 +72,33 @@ export default async function ExpandedFAQsSEOSection() {
           </div>
 
           <div className="space-y-6">
-            <h2 className="font-semibold text-white">{t("IS_BLOXSWAPS_SAFE.TITLE")}</h2>
-            <p className="font-normal text-[#CEDDFF]/66">{t("IS_BLOXSWAPS_SAFE.PARAGRAPH_1")}</p>
+            <h2 className="font-semibold text-white">
+              {t("IS_BLOXSWAPS_SAFE.TITLE")}
+            </h2>
+            <p className="font-normal text-[#CEDDFF]/66">
+              {t("IS_BLOXSWAPS_SAFE.PARAGRAPH_1")}
+            </p>
           </div>
 
           <div className="space-y-6">
-            <h2 className="font-semibold text-white">{t("TRADE_HELP.TITLE")}</h2>
-            <p className="font-normal text-[#CEDDFF]/66">{t("TRADE_HELP.PARAGRAPH_1")}</p>
+            <h2 className="font-semibold text-white">
+              {t("TRADE_HELP.TITLE")}
+            </h2>
+            <p className="font-normal text-[#CEDDFF]/66">
+              {t("TRADE_HELP.PARAGRAPH_1")}
+            </p>
           </div>
 
           <div className="space-y-6">
-            <h2 className="font-semibold text-white">{t("VALUE_LIST.TITLE")}</h2>
-            <p className="font-normal text-[#CEDDFF]/66">{t("VALUE_LIST.PARAGRAPH_1")}</p>
-            <p className="font-normal text-[#CEDDFF]/66">{t("VALUE_LIST.PARAGRAPH_2")}</p>
+            <h2 className="font-semibold text-white">
+              {t("VALUE_LIST.TITLE")}
+            </h2>
+            <p className="font-normal text-[#CEDDFF]/66">
+              {t("VALUE_LIST.PARAGRAPH_1")}
+            </p>
+            <p className="font-normal text-[#CEDDFF]/66">
+              {t("VALUE_LIST.PARAGRAPH_2")}
+            </p>
           </div>
         </div>
       </div>

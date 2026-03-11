@@ -29,8 +29,12 @@ function calculateTotal(slots: (TradeSlotItem | null)[]): Decimal {
 export default function Client({ items }: Props) {
   const t = useTranslations("PAGES.TRADE_CHECKER");
 
-  const [yourOffer, setYourOffer] = useState<(TradeSlotItem | null)[]>([...EMPTY_SLOTS]);
-  const [theirOffer, setTheirOffer] = useState<(TradeSlotItem | null)[]>([...EMPTY_SLOTS]);
+  const [yourOffer, setYourOffer] = useState<(TradeSlotItem | null)[]>([
+    ...EMPTY_SLOTS,
+  ]);
+  const [theirOffer, setTheirOffer] = useState<(TradeSlotItem | null)[]>([
+    ...EMPTY_SLOTS,
+  ]);
 
   // Modal state
   const {
@@ -51,12 +55,17 @@ export default function Client({ items }: Props) {
   // Calculations
   const yourTotal = useMemo(() => calculateTotal(yourOffer), [yourOffer]);
   const theirTotal = useMemo(() => calculateTotal(theirOffer), [theirOffer]);
-  const result = useMemo(() => getTradeResult(yourTotal, theirTotal), [yourTotal, theirTotal]);
+  const result = useMemo(
+    () => getTradeResult(yourTotal, theirTotal),
+    [yourTotal, theirTotal],
+  );
 
   // Existing item IDs for current side (to prevent duplicates)
   const existingItemIds = useMemo(() => {
     const slots = activeSide === "your" ? yourOffer : theirOffer;
-    return new Set(slots.filter((s): s is TradeSlotItem => s !== null).map((s) => s.item.id));
+    return new Set(
+      slots.filter((s): s is TradeSlotItem => s !== null).map((s) => s.item.id),
+    );
   }, [activeSide, yourOffer, theirOffer]);
 
   // Active slot for edit modal
@@ -133,15 +142,20 @@ export default function Client({ items }: Props) {
     setTheirOffer([...EMPTY_SLOTS]);
   }, []);
 
-  const hasItems = yourOffer.some((s) => s !== null) || theirOffer.some((s) => s !== null);
+  const hasItems =
+    yourOffer.some((s) => s !== null) || theirOffer.some((s) => s !== null);
 
   return (
     <div className="px-4 sm:px-6 lg:px-16 py-6 sm:py-10 mx-auto max-w-3xl mt-10 min-h-screen flex flex-col items-center justify-center">
       {/* Header */}
       <div className="flex items-start justify-between mb-4 sm:mb-6 w-full">
         <div className="min-w-0">
-          <h1 className="text-xl sm:text-2xl md:text-3xl font-bold text-white">{t("TITLE")}</h1>
-          <p className="text-xs sm:text-sm text-white/50 mt-0.5 sm:mt-1">{t("SUBTITLE")}</p>
+          <h1 className="text-xl sm:text-2xl md:text-3xl font-bold text-white">
+            {t("TITLE")}
+          </h1>
+          <p className="text-xs sm:text-sm text-white/50 mt-0.5 sm:mt-1">
+            {t("SUBTITLE")}
+          </p>
         </div>
         {hasItems && (
           <Button
@@ -170,7 +184,11 @@ export default function Client({ items }: Props) {
         <div className="w-full h-px bg-white/10 my-4" />
 
         {/* Result */}
-        <TradeResult yourTotal={yourTotal} theirTotal={theirTotal} result={result} />
+        <TradeResult
+          yourTotal={yourTotal}
+          theirTotal={theirTotal}
+          result={result}
+        />
       </div>
 
       {/* Modals */}

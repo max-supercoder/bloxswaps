@@ -25,7 +25,8 @@ function ItemRow({
   itemsMap: Map<string, InventoryItem>;
 }) {
   const itemDetails = itemsMap.get(item.itemDetailsId);
-  const price = item.tradeRole === "APP" ? item.price?.sellPrice : item.price?.buyPrice;
+  const price =
+    item.tradeRole === "APP" ? item.price?.sellPrice : item.price?.buyPrice;
 
   return (
     <li className="flex items-center gap-2 py-1">
@@ -41,14 +42,19 @@ function ItemRow({
           {itemDetails?.displayName || item.itemDetailsId}
         </span>
         {itemDetails?.rarity && (
-          <span className="text-[10px]" style={{ color: getRarityColor(itemDetails.rarity) }}>
+          <span
+            className="text-[10px]"
+            style={{ color: getRarityColor(itemDetails.rarity) }}
+          >
             {itemDetails.rarity}
           </span>
         )}
       </div>
       <CoinIcon />
       <div className="text-right shrink-0 ">
-        <span className="text-gray-400 text-xs">{price?.toString() || "-"}</span>
+        <span className="text-gray-400 text-xs">
+          {price?.toString() || "-"}
+        </span>
         <span className="text-gray-500 text-xs ml-1">x{item.quantity}</span>
       </div>
     </li>
@@ -64,8 +70,12 @@ function BotTradeCard({
   isHighlighted: boolean;
   itemsMap: Map<string, InventoryItem>;
 }) {
-  const userItems = (botTrade.items ?? []).filter((item) => item.tradeRole === "USER");
-  const appItems = (botTrade.items ?? []).filter((item) => item.tradeRole === "APP");
+  const userItems = (botTrade.items ?? []).filter(
+    (item) => item.tradeRole === "USER",
+  );
+  const appItems = (botTrade.items ?? []).filter(
+    (item) => item.tradeRole === "APP",
+  );
 
   return (
     <div
@@ -79,8 +89,12 @@ function BotTradeCard({
             src={botTrade.bot.image || "/images/roblox-placeholder.png"}
           />
           <div>
-            <span className="text-white text-sm font-medium">{botTrade.bot.name}</span>
-            <span className="text-gray-500 text-xs ml-2">#{botTrade.executionOrder}</span>
+            <span className="text-white text-sm font-medium">
+              {botTrade.bot.name}
+            </span>
+            <span className="text-gray-500 text-xs ml-2">
+              #{botTrade.executionOrder}
+            </span>
           </div>
         </div>
         <div className="flex items-center gap-2">
@@ -89,7 +103,11 @@ function BotTradeCard({
               This transaction
             </span>
           )}
-          <Chip color={getBotTradeStatusColor(botTrade.status)} size="sm" variant="flat">
+          <Chip
+            color={getBotTradeStatusColor(botTrade.status)}
+            size="sm"
+            variant="flat"
+          >
             {botTrade.status}
           </Chip>
         </div>
@@ -132,19 +150,31 @@ function BotTradeCard({
   );
 }
 
-export function BotTradeDetails({ botTrades, highlightBotTradeId }: BotTradeDetailsProps) {
+export function BotTradeDetails({
+  botTrades,
+  highlightBotTradeId,
+}: BotTradeDetailsProps) {
   const [showAll, setShowAll] = useState(false);
   const { data: items = EMPTY_ITEMS } = useQuery({
     queryKey: ["trade-details", "site-items"],
     queryFn: inventory.getItems,
     staleTime: 1000 * 60 * 5,
   });
-  const itemsMap = useMemo(() => new Map(items.map((item) => [item.id, item])), [items]);
+  const itemsMap = useMemo(
+    () => new Map(items.map((item) => [item.id, item])),
+    [items],
+  );
 
-  const sorted = botTrades.slice().sort((a, b) => a.executionOrder - b.executionOrder);
+  const sorted = botTrades
+    .slice()
+    .sort((a, b) => a.executionOrder - b.executionOrder);
   const hasHighlight = highlightBotTradeId != null;
-  const highlightedTrade = hasHighlight ? sorted.find((bt) => bt.id === highlightBotTradeId) : null;
-  const otherTrades = hasHighlight ? sorted.filter((bt) => bt.id !== highlightBotTradeId) : [];
+  const highlightedTrade = hasHighlight
+    ? sorted.find((bt) => bt.id === highlightBotTradeId)
+    : null;
+  const otherTrades = hasHighlight
+    ? sorted.filter((bt) => bt.id !== highlightBotTradeId)
+    : [];
 
   if (!hasHighlight) {
     return (
@@ -176,17 +206,20 @@ export function BotTradeDetails({ botTrades, highlightBotTradeId }: BotTradeDeta
           type="button"
           onClick={() => setShowAll((prev) => !prev)}
         >
-          {showAll ? "Hide other bot trades" : `Show ${otherTrades.length} other bot trade${otherTrades.length > 1 ? "s" : ""}`}
+          {showAll
+            ? "Hide other bot trades"
+            : `Show ${otherTrades.length} other bot trade${otherTrades.length > 1 ? "s" : ""}`}
         </button>
       )}
-      {showAll && otherTrades.map((botTrade, index) => (
-        <BotTradeCard
-          key={`${botTrade.bot.id}-${index}`}
-          botTrade={botTrade}
-          isHighlighted={false}
-          itemsMap={itemsMap}
-        />
-      ))}
+      {showAll &&
+        otherTrades.map((botTrade, index) => (
+          <BotTradeCard
+            key={`${botTrade.bot.id}-${index}`}
+            botTrade={botTrade}
+            isHighlighted={false}
+            itemsMap={itemsMap}
+          />
+        ))}
     </div>
   );
 }

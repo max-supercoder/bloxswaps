@@ -97,7 +97,11 @@ const AnimatedImage = ({
         loading={priority ? "eager" : "lazy"}
         priority={priority}
         quality={quality}
-        sizes={fill ? "100vw" : `(max-width: 768px) ${width}px, ${Math.min(width * 1.2, 400)}px`}
+        sizes={
+          fill
+            ? "100vw"
+            : `(max-width: 768px) ${width}px, ${Math.min(width * 1.2, 400)}px`
+        }
         src={src}
         unoptimized={unoptimized}
         width={width}

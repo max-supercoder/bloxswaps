@@ -48,7 +48,14 @@ interface SidebarProps {
   onToggleCollapse: () => void;
 }
 
-const SidebarItem = ({ icon, label, isActive, collapsed, disabled, onClick }: SidebarItemProps) => (
+const SidebarItem = ({
+  icon,
+  label,
+  isActive,
+  collapsed,
+  disabled,
+  onClick,
+}: SidebarItemProps) => (
   <motion.div
     className={cn(
       "flex items-center cursor-pointer p-3 my-1 rounded-md overflow-hidden whitespace-nowrap relative",
@@ -73,7 +80,9 @@ const SidebarItem = ({ icon, label, isActive, collapsed, disabled, onClick }: Si
       `}
     >
       {icon}
-      {isActive && <div className="absolute -inset-2 bg-accent/15 rounded-full -z-10" />}
+      {isActive && (
+        <div className="absolute -inset-2 bg-accent/15 rounded-full -z-10" />
+      )}
     </div>
 
     <motion.span
@@ -133,7 +142,11 @@ export default function Sidebar({
           size="sm"
           onPress={onToggleCollapse}
         >
-          {collapsed ? <CaretRightIcon size={14} /> : <CaretLeftIcon size={14} />}
+          {collapsed ? (
+            <CaretRightIcon size={14} />
+          ) : (
+            <CaretLeftIcon size={14} />
+          )}
         </Button>
       </div>
     </motion.div>

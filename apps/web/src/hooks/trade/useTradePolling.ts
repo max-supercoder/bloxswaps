@@ -1,3 +1,10 @@
+import {
+  BotTradeStatus,
+  TradeCancelReason,
+  TradeStatus,
+} from "@bloxswaps/database";
+import type { TradeResponseDto } from "@bloxswaps/dto";
+import { addToast } from "@heroui/react";
 import { useCallback, useEffect, useRef } from "react";
 import { getItems } from "../../app/actions";
 import { apiService } from "../../lib/api";
@@ -5,13 +12,12 @@ import { useCartStore } from "../../stores/cart";
 import { useInventoryStore } from "../../stores/inventory";
 import { useProductsStore } from "../../stores/products";
 import { useTradeStore } from "../../stores/trade";
+import {
+  type TradeResultType,
+  useTradeResultStore,
+} from "../../stores/tradeResult";
 import { useFetchUserInventory } from "../inventory/useInventory";
 import { useUserBalance } from "../user/useUserBalance";
-
-import { BotTradeStatus, TradeCancelReason, TradeStatus } from "@bloxswaps/database";
-import type { TradeResponseDto } from "@bloxswaps/dto";
-import { addToast } from "@heroui/react";
-import { useTradeResultStore, type TradeResultType } from "../../stores/tradeResult";
 
 export const useTradePolling = () => {
   const pollingIntervalRef = useRef<NodeJS.Timeout | null>(null);
@@ -76,7 +82,12 @@ export const useTradePolling = () => {
       stopPolling();
 
       // Show result modal (skip for user-initiated cancellations)
-      if (!(resultType === TradeStatus.CANCELLED && tradeData.cancelReason === TradeCancelReason.USER_CANCELLED)) {
+      if (
+        !(
+          resultType === TradeStatus.CANCELLED &&
+          tradeData.cancelReason === TradeCancelReason.USER_CANCELLED
+        )
+      ) {
         useTradeResultStore.getState().setTradeResult(tradeData, resultType);
       }
 
@@ -131,7 +142,8 @@ export const useTradePolling = () => {
       // If clearActiveTrade() was called while we were waiting (e.g. manual cancel),
       // bail out to avoid re-setting state and showing duplicate toasts / modal flicker.
       // Check the store directly since the ref update via useEffect may lag behind.
-      const currentStoreTradeId = useTradeStore.getState().activeTrade?.id ?? null;
+      const currentStoreTradeId =
+        useTradeStore.getState().activeTrade?.id ?? null;
       if (currentStoreTradeId !== tradeId) {
         stopPolling();
         return;
@@ -154,7 +166,10 @@ export const useTradePolling = () => {
         case TradeStatus.CANCELLED:
           return await handleTradeEnd(tradeData, TradeStatus.CANCELLED);
         case TradeStatus.PARTIALLY_COMPLETED:
-          return await handleTradeEnd(tradeData, TradeStatus.PARTIALLY_COMPLETED);
+          return await handleTradeEnd(
+            tradeData,
+            TradeStatus.PARTIALLY_COMPLETED,
+          );
         default:
           break;
       }
@@ -166,7 +181,9 @@ export const useTradePolling = () => {
       );
 
       const activeBotTrade =
-        sortedBotTrades.find((step) => step.status === BotTradeStatus.IN_PROGRESS) ?? null;
+        sortedBotTrades.find(
+          (step) => step.status === BotTradeStatus.IN_PROGRESS,
+        ) ?? null;
 
       setCurrentStep(activeBotTrade ?? null);
     } catch (error) {

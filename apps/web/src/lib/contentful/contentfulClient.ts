@@ -16,7 +16,9 @@ export function getContentfulClient(options?: Options): Sdk {
   const accessToken = isPreview ? PREVIEW_ACCESS_TOKEN : PUBLIC_ACCESS_TOKEN;
 
   if (!accessToken) {
-    throw new Error(`Contentful access token is not defined. Preview: ${isPreview}`);
+    throw new Error(
+      `Contentful access token is not defined. Preview: ${isPreview}`,
+    );
   }
   if (!SPACE_ID) {
     throw new Error("Contentful Space ID is not defined.");

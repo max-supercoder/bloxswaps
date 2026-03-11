@@ -19,8 +19,15 @@ const pageSizeOptions = [
 ];
 
 export default function PaginationFooter(props: Props) {
-  const { page, pageCount, pageSize, pagedCount, filteredCount, onPageChange, onPageSizeChange } =
-    props;
+  const {
+    page,
+    pageCount,
+    pageSize,
+    pagedCount,
+    filteredCount,
+    onPageChange,
+    onPageSizeChange,
+  } = props;
   const t = useTranslations("COMMON");
 
   return (
@@ -46,7 +53,8 @@ export default function PaginationFooter(props: Props) {
           popoverProps={{
             // Ensure popover stays open and interactive
             shouldCloseOnScroll: false,
-            portalContainer: typeof window !== "undefined" ? document.body : undefined,
+            portalContainer:
+              typeof window !== "undefined" ? document.body : undefined,
           }}
           selectedKeys={new Set([String(pageSize)])}
           selectionMode="single"
@@ -59,7 +67,9 @@ export default function PaginationFooter(props: Props) {
           }}
         >
           {pageSizeOptions.map((n) => (
-            <SelectItem key={n.key}>{t("PAGINATION.ROWS_LABEL", { count: n.key })}</SelectItem>
+            <SelectItem key={n.key}>
+              {t("PAGINATION.ROWS_LABEL", { count: n.key })}
+            </SelectItem>
           ))}
         </Select>
         <Pagination

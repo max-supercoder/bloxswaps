@@ -1,4 +1,10 @@
-import { Accordion, AccordionItem, Button, cn, ScrollShadow } from "@heroui/react";
+import {
+  Accordion,
+  AccordionItem,
+  Button,
+  cn,
+  ScrollShadow,
+} from "@heroui/react";
 import LeftTradeMascot from "@web/public/images/offer-trade-bg.png";
 import RightTradeMascot from "@web/public/images/receive-trade-bg.png";
 import CartItemCard from "@web/src/components/trade/cards/CartItemCard";
@@ -8,9 +14,9 @@ import { type SelectableItem, useCartStore } from "@web/src/stores/cart";
 import { useInventoryStore } from "@web/src/stores/inventory";
 import { useTradeStore } from "@web/src/stores/trade";
 import Decimal from "decimal.js";
-import { animate, AnimatePresence, motion } from "framer-motion";
-import { useTranslations } from "next-intl";
+import { AnimatePresence, animate, motion } from "framer-motion";
 import Image from "next/image";
+import { useTranslations } from "next-intl";
 import React, { useCallback, useEffect, useMemo, useRef } from "react";
 import { FaTrash } from "react-icons/fa";
 import { IoMdCart } from "react-icons/io";
@@ -32,7 +38,9 @@ const itemVariants = {
 };
 
 const useCartItems = (isRight: boolean) => {
-  return useCartStore((state) => (isRight ? state.selectedReceiveItems : state.selectedSendItems));
+  return useCartStore((state) =>
+    isRight ? state.selectedReceiveItems : state.selectedSendItems,
+  );
 };
 
 const useClearCart = (isRight: boolean) => {
@@ -50,10 +58,12 @@ const useCartCalculations = (items: CartItem[], isRight: boolean) => {
           (acc: number, item: CartItem) =>
             isRight
               ? acc +
-                (new Decimal(item.currentPrices.sellPrice || 0).toNumber() || 0) *
+                (new Decimal(item.currentPrices.sellPrice || 0).toNumber() ||
+                  0) *
                   item.selectedQuantity
               : acc +
-                (new Decimal(item.currentPrices.buyPrice || 0).toNumber() || 0) *
+                (new Decimal(item.currentPrices.buyPrice || 0).toNumber() ||
+                  0) *
                   item.selectedQuantity,
           0,
         )
@@ -62,7 +72,10 @@ const useCartCalculations = (items: CartItem[], isRight: boolean) => {
 
   const totalQuantity = useMemo(() => {
     return items.length > 0
-      ? items.reduce((acc: number, item: CartItem) => acc + item.selectedQuantity, 0)
+      ? items.reduce(
+          (acc: number, item: CartItem) => acc + item.selectedQuantity,
+          0,
+        )
       : 0;
   }, [items]);
 
@@ -95,7 +108,10 @@ const Counter = React.memo(function Counter({
   return (
     <div
       ref={nodeRef}
-      className={cn("max-w-[70px] min-w-10", isRight ? "text-right" : "text-left")}
+      className={cn(
+        "max-w-[70px] min-w-10",
+        isRight ? "text-right" : "text-left",
+      )}
     >
       0.00
     </div>
@@ -103,7 +119,15 @@ const Counter = React.memo(function Counter({
 });
 
 const CartItemCardWrapper = React.memo(
-  ({ item, isRight, disabled }: { item: CartItem; isRight?: boolean; disabled?: boolean }) => (
+  ({
+    item,
+    isRight,
+    disabled,
+  }: {
+    item: CartItem;
+    isRight?: boolean;
+    disabled?: boolean;
+  }) => (
     <motion.div
       key={`${item.displayName}-${item.rarity}`}
       layout
@@ -139,19 +163,39 @@ const EmptyState = React.memo(function EmptyState({
       initial={{ opacity: 0 }}
       transition={{ duration: 0.3 }}
     >
-      <div className={cn(
-        "flex flex-col gap-0.5 z-10",
-        isRight ? "items-end text-right pr-6" : "items-start text-left pl-6",
-      )}>
+      <div
+        className={cn(
+          "flex flex-col gap-0.5 z-10",
+          isRight ? "items-end text-right pr-6" : "items-start text-left pl-6",
+        )}
+      >
         <p className="text-white/25 text-xs">{subtitle}</p>
         <p className="text-white/15 text-[10px]">{body}</p>
       </div>
       <motion.div
-        animate={{ x: 0, opacity: 0.3, scale: 1, transition: { type: "spring", stiffness: 200, damping: 20, delay: 0.2 } }}
+        animate={{
+          x: 0,
+          opacity: 0.3,
+          scale: 1,
+          transition: {
+            type: "spring",
+            stiffness: 200,
+            damping: 20,
+            delay: 0.2,
+          },
+        }}
         className="absolute bottom-[-85px] z-0"
-        exit={{ x: isRight ? -50 : 50, opacity: 0, scale: 0.8, transition: { duration: 0.2 } }}
+        exit={{
+          x: isRight ? -50 : 50,
+          opacity: 0,
+          scale: 0.8,
+          transition: { duration: 0.2 },
+        }}
         initial={{ x: isRight ? 50 : -50, opacity: 0, scale: 0.8 }}
-        style={{ right: !isRight ? "-16px" : "auto", left: isRight ? "-16px" : "auto" }}
+        style={{
+          right: !isRight ? "-16px" : "auto",
+          left: isRight ? "-16px" : "auto",
+        }}
       >
         <Image
           priority
@@ -168,7 +212,15 @@ const EmptyState = React.memo(function EmptyState({
 });
 
 const CartItemsGrid = React.memo(
-  ({ items, isRight, disabled }: { items: CartItem[]; isRight?: boolean; disabled?: boolean }) => (
+  ({
+    items,
+    isRight,
+    disabled,
+  }: {
+    items: CartItem[];
+    isRight?: boolean;
+    disabled?: boolean;
+  }) => (
     <div
       className={cn(
         "h-full w-full grid grid-cols-[repeat(auto-fill,minmax(6rem,1fr))] auto-rows-[8rem] items-center gap-1 justify-center p-2",
@@ -217,14 +269,23 @@ const CartHeader = React.memo(
           isRight ? "flex-row" : "flex-row-reverse",
         )}
       >
-        <IoMdCart className={cn("text-white/40", isRight && "scale-x-[-1]")} size={15} />
+        <IoMdCart
+          className={cn("text-white/40", isRight && "scale-x-[-1]")}
+          size={15}
+        />
         <div
           className={cn(
             "text-white/80 text-xs font-semibold inline-flex items-center gap-1",
             isRight ? "flex-row-reverse" : "flex-row",
           )}
         >
-          <Image alt="coin" className="w-3.5 h-3.5" height={14} src="/images/coin.png" width={14} />
+          <Image
+            alt="coin"
+            className="w-3.5 h-3.5"
+            height={14}
+            src="/images/coin.png"
+            width={14}
+          />
           <Counter isRight={isRight} value={totalValue} />
         </div>
       </div>
@@ -251,7 +312,11 @@ export default function OfferTradeCard({
 
   const hasActiveTrade = !!activeTrade;
 
-  useSendInventorySync({ activeTab: sendTradeActiveTab, siteInventory, userInventory });
+  useSendInventorySync({
+    activeTab: sendTradeActiveTab,
+    siteInventory,
+    userInventory,
+  });
 
   const items = useCartItems(!!isRight);
   const clearCart = useClearCart(!!isRight);
@@ -273,7 +338,13 @@ export default function OfferTradeCard({
   const isEmpty = items.length === 0;
 
   const headerContent = useMemo(
-    () => <CartHeader isRight={isRight} totalQuantity={totalQuantity} totalValue={totalValue} />,
+    () => (
+      <CartHeader
+        isRight={isRight}
+        totalQuantity={totalQuantity}
+        totalValue={totalValue}
+      />
+    ),
     [totalValue, totalQuantity, isRight],
   );
 
@@ -320,24 +391,43 @@ export default function OfferTradeCard({
             <div
               className="absolute inset-0 pointer-events-none z-0"
               style={{
-                backgroundImage: "radial-gradient(circle at 1px 1px, rgba(255,255,255,0.04) 1px, transparent 0)",
+                backgroundImage:
+                  "radial-gradient(circle at 1px 1px, rgba(255,255,255,0.04) 1px, transparent 0)",
                 backgroundSize: "20px 20px",
-                maskImage: "radial-gradient(ellipse 50% 60% at 50% 50%, black 0%, transparent 100%)",
-                WebkitMaskImage: "radial-gradient(ellipse 50% 60% at 50% 50%, black 0%, transparent 100%)",
+                maskImage:
+                  "radial-gradient(ellipse 50% 60% at 50% 50%, black 0%, transparent 100%)",
+                WebkitMaskImage:
+                  "radial-gradient(ellipse 50% 60% at 50% 50%, black 0%, transparent 100%)",
               }}
             />
             {/* Side accent glow */}
-            <div className={cn(
-              "absolute top-0 bottom-0 w-px z-0",
-              isRight ? "right-0" : "left-0",
-              "bg-linear-to-b from-transparent via-accent/20 to-transparent",
-            )} />
-            <ScrollShadow hideScrollBar className="h-[168px] relative z-1" offset={10} size={20}>
+            <div
+              className={cn(
+                "absolute top-0 bottom-0 w-px z-0",
+                isRight ? "right-0" : "left-0",
+                "bg-linear-to-b from-transparent via-accent/20 to-transparent",
+              )}
+            />
+            <ScrollShadow
+              hideScrollBar
+              className="h-[168px] relative z-1"
+              offset={10}
+              size={20}
+            >
               <AnimatePresence mode="wait">
                 {isEmpty ? (
-                  <EmptyState body={body} isRight={isRight} subtitle={subtitle} title={title} />
+                  <EmptyState
+                    body={body}
+                    isRight={isRight}
+                    subtitle={subtitle}
+                    title={title}
+                  />
                 ) : (
-                  <CartItemsGrid disabled={hasActiveTrade} isRight={isRight} items={items} />
+                  <CartItemsGrid
+                    disabled={hasActiveTrade}
+                    isRight={isRight}
+                    items={items}
+                  />
                 )}
               </AnimatePresence>
             </ScrollShadow>
@@ -375,7 +465,10 @@ export default function OfferTradeCard({
       {React.createElement(SearchCard, {
         activeTab: sendTradeActiveTab,
         isRight,
-        tabs: [t("PAGES.TRADE.COMMON.MY_SKINS"), t("PAGES.TRADE.COMMON.ALL_SKINS")],
+        tabs: [
+          t("PAGES.TRADE.COMMON.MY_SKINS"),
+          t("PAGES.TRADE.COMMON.ALL_SKINS"),
+        ],
         onTabChange: handleTabChange,
       })}
     </div>

@@ -10,7 +10,9 @@ export function useTradeCalculations() {
   const giveItemsValue = useMemo(() => {
     return selectedSendItems.reduce(
       (acc, item: SelectableItem) =>
-        acc.plus(new Decimal(item.currentPrices.buyPrice).times(item.selectedQuantity)),
+        acc.plus(
+          new Decimal(item.currentPrices.buyPrice).times(item.selectedQuantity),
+        ),
       new Decimal(0),
     );
   }, [selectedSendItems]);
@@ -18,7 +20,11 @@ export function useTradeCalculations() {
   const receiveItemsValue = useMemo(() => {
     return selectedReceiveItems.reduce(
       (acc, item: SelectableItem) =>
-        acc.plus(new Decimal(item.currentPrices.sellPrice).times(item.selectedQuantity)),
+        acc.plus(
+          new Decimal(item.currentPrices.sellPrice).times(
+            item.selectedQuantity,
+          ),
+        ),
       new Decimal(0),
     );
   }, [selectedReceiveItems]);

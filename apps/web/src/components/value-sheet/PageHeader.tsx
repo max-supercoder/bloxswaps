@@ -27,8 +27,12 @@ export default function PageHeader({ locale }: Props) {
 
       <div className="flex items-end flex-wrap gap-3">
         <div className="mr-auto">
-          <h1 className="text-xl sm:text-2xl font-semibold text-white leading-6">{t("TITLE")}</h1>
-          <p className="text-xs sm:text-sm text-white/60 leading-6">{t("SUBTITLE")}</p>
+          <h1 className="text-xl sm:text-2xl font-semibold text-white leading-6">
+            {t("TITLE")}
+          </h1>
+          <p className="text-xs sm:text-sm text-white/60 leading-6">
+            {t("SUBTITLE")}
+          </p>
         </div>
       </div>
     </>

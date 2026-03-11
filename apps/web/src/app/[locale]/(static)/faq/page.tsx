@@ -27,12 +27,16 @@ interface FAQQuestionSchema {
 const generateFaqSchema = async (locale: Locale) => {
   const t = await getTranslations({ locale, namespace: "PAGES.FAQ.QUESTIONS" });
   const messages = await getMessages({ locale }); // Get all messages for the locale
-  const faqMessages = messages.PAGES?.FAQ.QUESTIONS as Record<string, string> | undefined; // Access the FAQ namespace
+  const faqMessages = messages.PAGES?.FAQ.QUESTIONS as
+    | Record<string, string>
+    | undefined; // Access the FAQ namespace
 
   const mainEntity: FAQQuestionSchema[] = [];
 
   if (!faqMessages) {
-    console.warn(`FAQ schema: PAGES.FAQ namespace not found in messages for locale ${locale}.`);
+    console.warn(
+      `FAQ schema: PAGES.FAQ namespace not found in messages for locale ${locale}.`,
+    );
     return null;
   }
 
@@ -40,9 +44,16 @@ const generateFaqSchema = async (locale: Locale) => {
     const questionKey = `Q${i}`;
     const answerKey = `A${i}`;
 
-    if (Object.hasOwn(faqMessages, questionKey) && Object.hasOwn(faqMessages, answerKey)) {
-      const question = t(questionKey as keyof Messages["PAGES"]["FAQ"]["QUESTIONS"]);
-      const rawAnswer = t.raw(answerKey as keyof Messages["PAGES"]["FAQ"]["QUESTIONS"]);
+    if (
+      Object.hasOwn(faqMessages, questionKey) &&
+      Object.hasOwn(faqMessages, answerKey)
+    ) {
+      const question = t(
+        questionKey as keyof Messages["PAGES"]["FAQ"]["QUESTIONS"],
+      );
+      const rawAnswer = t.raw(
+        answerKey as keyof Messages["PAGES"]["FAQ"]["QUESTIONS"],
+      );
 
       mainEntity.push({
         "@type": "Question",
@@ -69,7 +80,11 @@ const generateFaqSchema = async (locale: Locale) => {
   };
 };
 
-export const generateMetadata = async ({ params }: { params: Promise<{ locale: Locale }> }) => {
+export const generateMetadata = async ({
+  params,
+}: {
+  params: Promise<{ locale: Locale }>;
+}) => {
   const { locale } = await params;
   // Fetch translations for metadata
   const t = await getTranslations({ locale, namespace: "PAGES.FAQ" });
@@ -86,7 +101,11 @@ export const generateMetadata = async ({ params }: { params: Promise<{ locale: L
   return baseMetadata;
 };
 
-export default async function FAQPageWrapper({ params }: { params: Promise<{ locale: Locale }> }) {
+export default async function FAQPageWrapper({
+  params,
+}: {
+  params: Promise<{ locale: Locale }>;
+}) {
   const { locale } = await params;
   const faqSchema = await generateFaqSchema(locale);
   return <FAQPageClient faqSchema={faqSchema} />;

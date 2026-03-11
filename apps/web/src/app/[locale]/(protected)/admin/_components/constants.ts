@@ -1,25 +1,32 @@
-﻿import { Role } from '@bloxswaps/database';
-import { ChartBarIcon, GearIcon, UserIcon } from '@phosphor-icons/react';
-import { createElement } from 'react';
-import { MainTab, type NavigationItem, SystemTab, type TabItem, TradeTab, UserTab } from './types';
+﻿import { Role } from "@bloxswaps/database";
+import { ChartBarIcon, GearIcon, UserIcon } from "@phosphor-icons/react";
+import { createElement } from "react";
+import {
+  MainTab,
+  type NavigationItem,
+  SystemTab,
+  type TabItem,
+  TradeTab,
+  UserTab,
+} from "./types";
 
 // Navigation configuration
 export const MAIN_NAVIGATION_ITEMS: NavigationItem[] = [
   {
     key: MainTab.TRADES,
-    label: 'Trades',
+    label: "Trades",
     icon: createElement(ChartBarIcon, { size: 20 }),
     allowedRoles: [Role.ADMIN, Role.MODERATOR],
   },
   {
     key: MainTab.USERS,
-    label: 'Users',
+    label: "Users",
     icon: createElement(UserIcon, { size: 20 }),
     allowedRoles: [Role.ADMIN, Role.MODERATOR],
   },
   {
     key: MainTab.SYSTEM,
-    label: 'System',
+    label: "System",
     icon: createElement(GearIcon, { size: 20 }),
     allowedRoles: [Role.ADMIN],
   },
@@ -29,18 +36,18 @@ export const MAIN_NAVIGATION_ITEMS: NavigationItem[] = [
 export const TRADE_TAB_ITEMS: TabItem[] = [
   {
     key: TradeTab.RECENT,
-    title: 'Recent Trades',
+    title: "Recent Trades",
     disabled: true,
     allowedRoles: [Role.ADMIN, Role.MODERATOR],
   },
   {
     key: TradeTab.USER,
-    title: 'User Trades',
+    title: "User Trades",
     allowedRoles: [Role.ADMIN, Role.MODERATOR],
   },
   {
     key: TradeTab.SEARCH,
-    title: 'Search by ID',
+    title: "Search by ID",
     allowedRoles: [Role.ADMIN, Role.MODERATOR],
   },
 ];
@@ -48,17 +55,17 @@ export const TRADE_TAB_ITEMS: TabItem[] = [
 export const USER_TAB_ITEMS: TabItem[] = [
   {
     key: UserTab.BALANCE,
-    title: 'Balance Management',
+    title: "Balance Management",
     allowedRoles: [Role.ADMIN],
   },
   {
     key: UserTab.TRANSACTIONS,
-    title: 'Transactions',
+    title: "Transactions",
     allowedRoles: [Role.ADMIN, Role.MODERATOR],
   },
   {
     key: UserTab.ACTIONS,
-    title: 'User Actions',
+    title: "User Actions",
     allowedRoles: [Role.ADMIN, Role.MODERATOR],
   },
 ];
@@ -66,21 +73,21 @@ export const USER_TAB_ITEMS: TabItem[] = [
 export const SYSTEM_TAB_ITEMS: TabItem[] = [
   {
     key: SystemTab.TRADING,
-    title: 'Trading',
+    title: "Trading",
     allowedRoles: [Role.ADMIN],
   },
   {
     key: SystemTab.PRICES,
-    title: 'Price Management',
+    title: "Price Management",
     allowedRoles: [Role.ADMIN],
   },
 ];
 
 // Tab descriptions
 export const TAB_DESCRIPTIONS: Record<MainTab, string> = {
-  [MainTab.TRADES]: 'Manage and view trade activity on the platform',
-  [MainTab.USERS]: 'Find users and manage their account details',
-  [MainTab.SYSTEM]: 'Control bot settings and system operations',
+  [MainTab.TRADES]: "Manage and view trade activity on the platform",
+  [MainTab.USERS]: "Find users and manage their account details",
+  [MainTab.SYSTEM]: "Control bot settings and system operations",
 };
 
 // Default values
@@ -92,17 +99,17 @@ export const DEFAULT_VALUES = {
   SIDEBAR_COLLAPSED: false,
   MOBILE_MENU_OPEN: false,
   TRADING_ENABLED: true,
-  SEARCH_USERNAME: '',
-  USER_ID: '',
-  BALANCE_AMOUNT: '',
+  SEARCH_USERNAME: "",
+  USER_ID: "",
+  BALANCE_AMOUNT: "",
   AUTH_CHECK_DELAY: 100,
 } as const;
 
 // Animation configuration
 export const ANIMATION_CONFIG = {
   SIDEBAR: {
-    EXPANDED_WIDTH: '240px',
-    COLLAPSED_WIDTH: '70px',
+    EXPANDED_WIDTH: "240px",
+    COLLAPSED_WIDTH: "70px",
   },
   TEXT: {
     SHOW_DELAY: 0.1,
@@ -140,7 +147,7 @@ export const ADMIN_ANIMATION_VARIANTS = {
       opacity: 1,
       y: 0,
       transition: {
-        type: 'spring',
+        type: "spring",
         stiffness: 180,
         damping: 20,
       },
@@ -153,7 +160,7 @@ export const ADMIN_ANIMATION_VARIANTS = {
       y: 0,
       scale: 1,
       transition: {
-        type: 'spring',
+        type: "spring",
         stiffness: 300,
         damping: 24,
       },
@@ -171,20 +178,20 @@ export const ADMIN_ANIMATION_VARIANTS = {
 
 // Shared input class name presets
 export const ADMIN_INPUT_CLASSNAMES = {
-  base: 'w-full',
-  label: 'text-white text-xs font-bold mb-1.5',
+  base: "w-full",
+  label: "text-white text-xs font-bold mb-1.5",
   inputWrapper: [
-    'bg-[#060607]',
-    'border-[#1A1A1D]/50 border-1',
-    'data-[hover=true]:border-[#1A1A1D]/80',
-    'group-data-[focus=true]:border-accent/70',
-    'rounded-md',
-    'shadow-lg',
-    'shadow-black/10',
+    "bg-[#060607]",
+    "border-[#1A1A1D]/50 border-1",
+    "data-[hover=true]:border-[#1A1A1D]/80",
+    "group-data-[focus=true]:border-accent/70",
+    "rounded-md",
+    "shadow-lg",
+    "shadow-black/10",
   ],
-  input: ['text-white', 'placeholder:text-gray-500/70', 'border-none'],
-  description: 'text-xs text-gray-400 mt-1.5',
-  errorMessage: 'text-tiny text-danger mt-1',
+  input: ["text-white", "placeholder:text-gray-500/70", "border-none"],
+  description: "text-xs text-gray-400 mt-1.5",
+  errorMessage: "text-tiny text-danger mt-1",
 };
 // Responsive breakpoints
 export const BREAKPOINTS = {
@@ -201,43 +208,44 @@ export const Z_INDEX = {
 
 // Error messages
 export const ERROR_MESSAGES = {
-  UNAUTHORIZED: 'You are not authorized to access this page',
-  FETCH_TRADES_FAILED: 'Failed to fetch recent trades',
-  USER_NOT_FOUND: 'User not found',
-  INVALID_USERNAME: 'Please enter a username',
-  INVALID_USER_ID: 'Please find a user first or enter a user ID',
-  INVALID_AMOUNT: 'Please enter a valid amount',
-  BALANCE_ADD_FAILED: 'Failed to add balance',
-  BALANCE_SUBTRACT_FAILED: 'Failed to subtract balance',
-  TOGGLE_TRADING_FAILED: 'Failed to toggle trading status',
-  RESTART_BOT_FAILED: 'Failed to restart bot',
-  FETCH_USER_TRADES_FAILED: 'Failed to fetch user trades',
-  FETCH_USER_TRANSACTIONS_FAILED: 'Failed to fetch user transactions',
-  API_ENDPOINT_NOT_FOUND: 'API endpoint not implemented yet',
-  DEVELOPMENT_MODE_NOTICE: 'Using mock data in development mode',
-  BAN_USER_FAILED: 'Failed to ban user',
-  UNBAN_USER_FAILED: 'Failed to unban user',
-  RESCRAPE_PRICES_FAILED: 'Failed to rescrape prices',
+  UNAUTHORIZED: "You are not authorized to access this page",
+  FETCH_TRADES_FAILED: "Failed to fetch recent trades",
+  USER_NOT_FOUND: "User not found",
+  INVALID_USERNAME: "Please enter a username",
+  INVALID_USER_ID: "Please find a user first or enter a user ID",
+  INVALID_AMOUNT: "Please enter a valid amount",
+  BALANCE_ADD_FAILED: "Failed to add balance",
+  BALANCE_SUBTRACT_FAILED: "Failed to subtract balance",
+  TOGGLE_TRADING_FAILED: "Failed to toggle trading status",
+  RESTART_BOT_FAILED: "Failed to restart bot",
+  FETCH_USER_TRADES_FAILED: "Failed to fetch user trades",
+  FETCH_USER_TRANSACTIONS_FAILED: "Failed to fetch user transactions",
+  API_ENDPOINT_NOT_FOUND: "API endpoint not implemented yet",
+  DEVELOPMENT_MODE_NOTICE: "Using mock data in development mode",
+  BAN_USER_FAILED: "Failed to ban user",
+  UNBAN_USER_FAILED: "Failed to unban user",
+  RESCRAPE_PRICES_FAILED: "Failed to rescrape prices",
 } as const;
 
 // Success messages
 export const SUCCESS_MESSAGES = {
-  TRADES_LOADED: 'Recent trades loaded',
-  TRADES_LOADED_MOCK: 'Recent trades loaded (mock data)',
+  TRADES_LOADED: "Recent trades loaded",
+  TRADES_LOADED_MOCK: "Recent trades loaded (mock data)",
   USER_FOUND: (username: string) => `User found: ${username}`,
   USER_FOUND_MOCK: (username: string) => `User found: ${username} (mock data)`,
   BALANCE_ADDED: (amount: string) => `Added ${amount} to user balance`,
-  BALANCE_SUBTRACTED: (amount: string) => `Subtracted ${amount} from user balance`,
+  BALANCE_SUBTRACTED: (amount: string) =>
+    `Subtracted ${amount} from user balance`,
   BALANCE_OPERATION_MOCK: (operation: string, amount: string) =>
     `${operation} ${amount} (simulated)`,
-  TRADING_ENABLED: 'Trading enabled',
-  TRADING_DISABLED: 'Trading disabled',
+  TRADING_ENABLED: "Trading enabled",
+  TRADING_DISABLED: "Trading disabled",
   TRADING_STATUS_MOCK: (status: string) => `Trading ${status} (simulated)`,
-  BOT_RESTART_INITIATED: 'Bot restart initiated',
-  BOT_RESTART_MOCK: 'Bot restart initiated (simulated)',
+  BOT_RESTART_INITIATED: "Bot restart initiated",
+  BOT_RESTART_MOCK: "Bot restart initiated (simulated)",
   USER_BANNED: (username: string) => `${username} has been banned`,
   USER_UNBANNED: (username: string) => `${username} has been unbanned`,
-  PRICES_SCRAPE_STARTED: 'Started price rescrape',
+  PRICES_SCRAPE_STARTED: "Started price rescrape",
 } as const;
 
 // Validation rules
@@ -255,22 +263,22 @@ export const VALIDATION_RULES = {
 // Component styling constants
 export const STYLES = {
   SIDEBAR: {
-    BACKGROUND: '#0A0A0B',
-    BORDER: '#1A1A1D]/30',
+    BACKGROUND: "#0A0A0B",
+    BORDER: "#1A1A1D]/30",
   },
   CONTENT: {
-    BACKGROUND: '#030304',
-    CARD_BACKGROUND: '#0A0A0B',
-    CARD_BORDER: '#1A1A1D]/30',
+    BACKGROUND: "#030304",
+    CARD_BACKGROUND: "#0A0A0B",
+    CARD_BORDER: "#1A1A1D]/30",
   },
   BUTTON: {
-    PRIMARY: 'bg-btn-grad',
-    ACCENT: 'border-accent',
+    PRIMARY: "bg-btn-grad",
+    ACCENT: "border-accent",
   },
   TEXT: {
-    PRIMARY: 'text-white',
-    SECONDARY: 'text-gray-400',
-    ACCENT: 'text-accent',
+    PRIMARY: "text-white",
+    SECONDARY: "text-gray-400",
+    ACCENT: "text-accent",
   },
 } as const;
 
@@ -279,10 +287,11 @@ export const MOBILE_BUTTON_CONFIG = {
   SIZE: 60,
   BORDER_RADIUS: 30,
   POSITION: {
-    TOP: '50%',
-    RIGHT: '0%',
+    TOP: "50%",
+    RIGHT: "0%",
   },
-  SHADOW: '0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06)',
+  SHADOW:
+    "0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06)",
 } as const;
 
 // Loading state initial values

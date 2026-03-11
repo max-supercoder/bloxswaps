@@ -57,7 +57,9 @@ function isObject(value) {
 
 function loadJson(localesDir, locale) {
   const filePath = path.join(localesDir, `${locale}.json`);
-  return fs.existsSync(filePath) ? JSON.parse(fs.readFileSync(filePath, "utf8")) : {};
+  return fs.existsSync(filePath)
+    ? JSON.parse(fs.readFileSync(filePath, "utf8"))
+    : {};
 }
 
 function writeJson(localesDir, locale, data) {
@@ -81,7 +83,12 @@ function getMissingStringEntries(base, target, pathParts = [], out = []) {
     const nextPath = pathParts.concat(key);
 
     if (isObject(baseValue)) {
-      getMissingStringEntries(baseValue, isObject(targetValue) ? targetValue : {}, nextPath, out);
+      getMissingStringEntries(
+        baseValue,
+        isObject(targetValue) ? targetValue : {},
+        nextPath,
+        out,
+      );
       continue;
     }
 
@@ -147,7 +154,10 @@ function mergeByBaseShape(base, target) {
     const targetValue = target?.[key];
 
     if (isObject(baseValue)) {
-      result[key] = mergeByBaseShape(baseValue, isObject(targetValue) ? targetValue : {});
+      result[key] = mergeByBaseShape(
+        baseValue,
+        isObject(targetValue) ? targetValue : {},
+      );
       continue;
     }
 
@@ -203,7 +213,9 @@ function protectText(text) {
     return id;
   };
 
-  const curlySegments = findCurlySegments(output).sort((a, b) => b.start - a.start);
+  const curlySegments = findCurlySegments(output).sort(
+    (a, b) => b.start - a.start,
+  );
   for (const segment of curlySegments) {
     const value = output.slice(segment.start, segment.end);
     const token = toToken(value);
@@ -299,7 +311,9 @@ async function requestDeepL(payload, apiKey) {
         RETRY_CONFIG.maxDelayMs,
       );
 
-      console.warn(`Retrying DeepL request in ${delay}ms (attempt ${attempt + 1}/${RETRY_CONFIG.maxRetries + 1})`);
+      console.warn(
+        `Retrying DeepL request in ${delay}ms (attempt ${attempt + 1}/${RETRY_CONFIG.maxRetries + 1})`,
+      );
       await sleep(delay);
     }
   }
@@ -333,12 +347,7 @@ async function translateBatch(texts, targetLang, apiKey) {
   });
 }
 
-async function syncLocale({
-  locale,
-  baseMessages,
-  localesDir,
-  apiKey,
-}) {
+async function syncLocale({ locale, baseMessages, localesDir, apiKey }) {
   const targetLang = resolveTargetLang(locale);
   const targetMessages = loadJson(localesDir, locale);
   const missingEntries = getMissingStringEntries(baseMessages, targetMessages);
@@ -352,7 +361,9 @@ async function syncLocale({
     return;
   }
 
-  console.log(`- ${locale}: translating ${missingEntries.length} missing keys (target: ${targetLang})`);
+  console.log(
+    `- ${locale}: translating ${missingEntries.length} missing keys (target: ${targetLang})`,
+  );
 
   let translatedCount = 0;
   const chunks = chunkArray(missingEntries, BATCH_SIZE);
@@ -369,7 +380,10 @@ async function syncLocale({
       translatedCount += 1;
     }
 
-    if (translatedCount % 10 === 0 || translatedCount === missingEntries.length) {
+    if (
+      translatedCount % 10 === 0 ||
+      translatedCount === missingEntries.length
+    ) {
       console.log(`  progress: ${translatedCount}/${missingEntries.length}`);
     }
   }
@@ -385,7 +399,9 @@ async function main() {
   const deeplApiKey = process.env.DEEPL_API_KEY;
 
   if (!deeplApiKey) {
-    console.error("DEEPL_API_KEY is missing. Add it to apps/web/.env or apps/web/.env.local.");
+    console.error(
+      "DEEPL_API_KEY is missing. Add it to apps/web/.env or apps/web/.env.local.",
+    );
     process.exit(1);
   }
 

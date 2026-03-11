@@ -6,13 +6,17 @@ import { Link } from "@web/src/i18n/navigation";
 import { routing } from "@web/src/i18n/routing";
 import { motion } from "framer-motion";
 import type { Metadata } from "next";
+import Image from "next/image";
 import { hasLocale, type Locale, useTranslations } from "next-intl";
 import { getTranslations } from "next-intl/server";
-import Image from "next/image";
 
-export async function generateMetadata({ params }: PageProps<"/[locale]">): Promise<Metadata> {
+export async function generateMetadata({
+  params,
+}: PageProps<"/[locale]">): Promise<Metadata> {
   const { locale: localeParam } = await params;
-  const locale = hasLocale(routing.locales as readonly Locale[], localeParam) ? localeParam : "en";
+  const locale = hasLocale(routing.locales as readonly Locale[], localeParam)
+    ? localeParam
+    : "en";
   const t = await getTranslations({ locale });
   return {
     title: t("PAGES.NOT_FOUND.ERROR_CODE"),

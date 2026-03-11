@@ -2,8 +2,8 @@
 
 import { Modal, ModalContent } from "@heroui/react";
 import {
-  ArrowUpRight as ExternalIcon,
   DiscordLogo as DiscordIcon,
+  ArrowUpRight as ExternalIcon,
   Gift as GiftIcon,
   Package as PackageIcon,
 } from "@phosphor-icons/react";
@@ -17,7 +17,10 @@ interface EarnCoinsModalProps {
   onClose: () => void;
 }
 
-export default function EarnCoinsModal({ isOpen, onClose }: EarnCoinsModalProps) {
+export default function EarnCoinsModal({
+  isOpen,
+  onClose,
+}: EarnCoinsModalProps) {
   const t = useTranslations("EARN_COINS_MODAL");
 
   return (
@@ -54,10 +57,17 @@ export default function EarnCoinsModal({ isOpen, onClose }: EarnCoinsModalProps)
               <DiscordIcon className="text-[#5865F2]" size={16} weight="fill" />
             </div>
             <div className="flex-1 min-w-0">
-              <p className="text-white/80 text-xs font-medium">{t("DISCORD.TITLE")}</p>
-              <p className="text-white/25 text-[11px] leading-snug mt-px">{t("DISCORD.DESCRIPTION")}</p>
+              <p className="text-white/80 text-xs font-medium">
+                {t("DISCORD.TITLE")}
+              </p>
+              <p className="text-white/25 text-[11px] leading-snug mt-px">
+                {t("DISCORD.DESCRIPTION")}
+              </p>
             </div>
-            <ExternalIcon className="shrink-0 text-white/15 group-hover:text-white/30 transition-colors" size={13} />
+            <ExternalIcon
+              className="shrink-0 text-white/15 group-hover:text-white/30 transition-colors"
+              size={13}
+            />
           </a>
 
           <div className="mx-2 h-px bg-white/4" />
@@ -68,11 +78,19 @@ export default function EarnCoinsModal({ isOpen, onClose }: EarnCoinsModalProps)
             href={{ pathname: "/profile", query: { tab: "affiliate" } }}
           >
             <div className="shrink-0 w-8 h-8 rounded-lg bg-yellow-500/8 flex items-center justify-center mt-px">
-              <GiftIcon className="text-yellow-500/70" size={16} weight="fill" />
+              <GiftIcon
+                className="text-yellow-500/70"
+                size={16}
+                weight="fill"
+              />
             </div>
             <div className="flex-1 min-w-0">
-              <p className="text-white/80 text-xs font-medium">{t("CREATOR.TITLE")}</p>
-              <p className="text-white/25 text-[11px] leading-snug mt-px">{t("CREATOR.DESCRIPTION")}</p>
+              <p className="text-white/80 text-xs font-medium">
+                {t("CREATOR.TITLE")}
+              </p>
+              <p className="text-white/25 text-[11px] leading-snug mt-px">
+                {t("CREATOR.DESCRIPTION")}
+              </p>
               {/* Milestones as compact inline chips */}
               <div className="flex flex-wrap gap-1 mt-1.5">
                 {[
@@ -84,13 +102,20 @@ export default function EarnCoinsModal({ isOpen, onClose }: EarnCoinsModalProps)
                     key={m.amount}
                     className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-white/3 text-[10px] text-white/30"
                   >
-                    <AnimatedImage alt="coin" height={10} src="/images/coin.png" width={10} />
+                    <AnimatedImage
+                      alt="coin"
+                      height={10}
+                      src="/images/coin.png"
+                      width={10}
+                    />
                     {m.amount}
                     <span className="text-yellow-500/50">+{m.reward}</span>
                   </span>
                 ))}
               </div>
-              <p className="text-white/25 text-[11px] leading-snug mt-1.5">{t("CREATOR.CREATE_CODE")}</p>
+              <p className="text-white/25 text-[11px] leading-snug mt-1.5">
+                {t("CREATOR.CREATE_CODE")}
+              </p>
             </div>
           </Link>
 
@@ -107,10 +132,17 @@ export default function EarnCoinsModal({ isOpen, onClose }: EarnCoinsModalProps)
               <PackageIcon className="text-white/40" size={16} weight="fill" />
             </div>
             <div className="flex-1 min-w-0">
-              <p className="text-white/80 text-xs font-medium">{t("DEPOSIT.TITLE")}</p>
-              <p className="text-white/25 text-[11px] leading-snug mt-px">{t("DEPOSIT.DESCRIPTION")}</p>
+              <p className="text-white/80 text-xs font-medium">
+                {t("DEPOSIT.TITLE")}
+              </p>
+              <p className="text-white/25 text-[11px] leading-snug mt-px">
+                {t("DEPOSIT.DESCRIPTION")}
+              </p>
             </div>
-            <ExternalIcon className="shrink-0 text-white/15 group-hover:text-white/30 transition-colors" size={13} />
+            <ExternalIcon
+              className="shrink-0 text-white/15 group-hover:text-white/30 transition-colors"
+              size={13}
+            />
           </a>
         </div>
 

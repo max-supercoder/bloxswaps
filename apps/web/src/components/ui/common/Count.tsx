@@ -11,6 +11,13 @@ export default function CountUp({ to }: { to: number }) {
   }, [to]);
 
   return (
-    <AnimatedNumber scaleUpOnChange value={count} decimals={0} prefix="" suffix="+" duration={1} />
+    <AnimatedNumber
+      scaleUpOnChange
+      value={count}
+      decimals={0}
+      prefix=""
+      suffix="+"
+      duration={1}
+    />
   );
 }

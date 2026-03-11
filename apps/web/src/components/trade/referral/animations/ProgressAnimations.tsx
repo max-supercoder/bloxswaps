@@ -34,7 +34,9 @@ export const useProgressAnimations = () => {
   const particlesRef = useRef<Particle[]>([]);
   const coinImageRef = useRef<HTMLImageElement | undefined>(undefined);
   const startTimeRef = useRef<number>(0);
-  const animationTypeRef = useRef<"progress" | "checkpoint" | "finale" | null>(null);
+  const animationTypeRef = useRef<"progress" | "checkpoint" | "finale" | null>(
+    null,
+  );
   const animationDataRef = useRef<AnimationData | null>(null);
   const staggerTimeoutRefs = useRef<NodeJS.Timeout[]>([]);
 
@@ -48,7 +50,11 @@ export const useProgressAnimations = () => {
   }, []);
 
   const createProgressParticles = useCallback(
-    (amount: number, canvas: HTMLCanvasElement, position?: { x: number; y: number }) => {
+    (
+      amount: number,
+      canvas: HTMLCanvasElement,
+      position?: { x: number; y: number },
+    ) => {
       const particles: Particle[] = [];
       const centerX = position?.x ?? canvas.width / 2;
       const centerY = position?.y ?? canvas.height / 2;
@@ -91,7 +97,11 @@ export const useProgressAnimations = () => {
   );
 
   const createCheckpointParticles = useCallback(
-    (checkpoint: number, canvas: HTMLCanvasElement, position?: { x: number; y: number }) => {
+    (
+      checkpoint: number,
+      canvas: HTMLCanvasElement,
+      position?: { x: number; y: number },
+    ) => {
       const particles: Particle[] = [];
       const centerX = position?.x ?? canvas.width / 2;
       const centerY = position?.y ?? canvas.height / 2;
@@ -155,7 +165,10 @@ export const useProgressAnimations = () => {
   );
 
   const createFinaleParticles = useCallback(
-    (canvas: HTMLCanvasElement, checkpointPositions: { x: number; y: number }[]) => {
+    (
+      canvas: HTMLCanvasElement,
+      checkpointPositions: { x: number; y: number }[],
+    ) => {
       const particles: Particle[] = [];
 
       // Create massive explosion from each checkpoint position
@@ -339,7 +352,11 @@ export const useProgressAnimations = () => {
 
         animationTypeRef.current = "progress";
         animationDataRef.current = { amount, position };
-        particlesRef.current = createProgressParticles(amount, canvas, position);
+        particlesRef.current = createProgressParticles(
+          amount,
+          canvas,
+          position,
+        );
         startTimeRef.current = 0;
 
         if (animationRef.current) {
@@ -376,7 +393,11 @@ export const useProgressAnimations = () => {
 
         animationTypeRef.current = "checkpoint";
         animationDataRef.current = { checkpoint, position };
-        particlesRef.current = createCheckpointParticles(checkpoint, canvas, position);
+        particlesRef.current = createCheckpointParticles(
+          checkpoint,
+          canvas,
+          position,
+        );
         startTimeRef.current = 0;
 
         animationRef.current = requestAnimationFrame(animate);
@@ -480,9 +501,9 @@ interface ProgressAnimationCanvasProps {
   className?: string;
 }
 
-export const ProgressAnimationCanvas: React.FC<ProgressAnimationCanvasProps> = ({
-  className = "",
-}) => {
+export const ProgressAnimationCanvas: React.FC<
+  ProgressAnimationCanvasProps
+> = ({ className = "" }) => {
   const { canvasRef } = useProgressAnimations();
   const containerRef = useRef<HTMLDivElement>(null);
 
@@ -504,8 +525,15 @@ export const ProgressAnimationCanvas: React.FC<ProgressAnimationCanvasProps> = (
   }, [canvasRef]);
 
   return (
-    <div ref={containerRef} className={`absolute inset-0 pointer-events-none ${className}`}>
-      <canvas ref={canvasRef} className="w-full h-full" style={{ imageRendering: "auto" }} />
+    <div
+      ref={containerRef}
+      className={`absolute inset-0 pointer-events-none ${className}`}
+    >
+      <canvas
+        ref={canvasRef}
+        className="w-full h-full"
+        style={{ imageRendering: "auto" }}
+      />
     </div>
   );
 };

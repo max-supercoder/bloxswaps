@@ -1,9 +1,9 @@
 import { env } from "@web/env.mjs";
-import { unstable_cache } from "next/cache";
 import type { MetadataRoute } from "next";
+import { unstable_cache } from "next/cache";
 import EnglishOnlyRoutes from "../../data/englishOnlyRoutes.js";
 import { routing } from "../i18n/routing";
-import type { Blog, Category, Sdk } from "../lib/contentful/__generated/sdk";
+import type { Blog, Category } from "../lib/contentful/__generated/sdk";
 import { getContentfulClient } from "../lib/contentful/contentfulClient";
 
 export const revalidate = 86400;
@@ -27,7 +27,9 @@ async function fetchCategories(locale: string) {
         skip,
       });
       categories.push(
-        ...(result.categoryCollection?.items?.filter((item) => !!item) as unknown as Category[]),
+        ...(result.categoryCollection?.items?.filter(
+          (item) => !!item,
+        ) as unknown as Category[]),
       );
       const fetchedItems = result.categoryCollection?.items;
       if (!fetchedItems || fetchedItems.length < limit) {
@@ -37,7 +39,10 @@ async function fetchCategories(locale: string) {
     }
     return categories;
   } catch (error) {
-    console.error(`Error fetching categories for sitemap (locale: ${locale}):`, error);
+    console.error(
+      `Error fetching categories for sitemap (locale: ${locale}):`,
+      error,
+    );
     return [];
   }
 }
@@ -56,7 +61,11 @@ async function fetchBlogs(locale: string) {
         locale,
         skip,
       });
-      blogs.push(...(result.blogCollection?.items?.filter((item) => !!item) as unknown as Blog[]));
+      blogs.push(
+        ...(result.blogCollection?.items?.filter(
+          (item) => !!item,
+        ) as unknown as Blog[]),
+      );
       const fetchedBlogItems = result.blogCollection?.items;
       if (!fetchedBlogItems || fetchedBlogItems.length < limit) {
         hasMore = false;
@@ -65,7 +74,10 @@ async function fetchBlogs(locale: string) {
     }
     return blogs;
   } catch (error) {
-    console.error(`Error fetching blogs for sitemap (locale: ${locale}):`, error);
+    console.error(
+      `Error fetching blogs for sitemap (locale: ${locale}):`,
+      error,
+    );
     return [];
   }
 }
@@ -76,11 +88,10 @@ const cachedGetCategories = unstable_cache(
   { tags: ["contentful", "contentful-categories"], revalidate: 86400 },
 );
 
-const cachedGetBlogs = unstable_cache(
-  fetchBlogs,
-  ["sitemap-blogs"],
-  { tags: ["contentful", "contentful-blogs"], revalidate: 86400 },
-);
+const cachedGetBlogs = unstable_cache(fetchBlogs, ["sitemap-blogs"], {
+  tags: ["contentful", "contentful-blogs"],
+  revalidate: 86400,
+});
 
 export default async function sitemap(props: {
   id: Promise<string>;
@@ -120,7 +131,9 @@ export default async function sitemap(props: {
 
   const pathsToProcess = [
     ...new Set(
-      Object.values(routing.pathnames).filter((routePath) => !isExcludedFromSitemap(routePath)),
+      Object.values(routing.pathnames).filter(
+        (routePath) => !isExcludedFromSitemap(routePath),
+      ),
     ),
   ];
 
@@ -128,7 +141,8 @@ export default async function sitemap(props: {
     if (isRouteEnglishOnly(routePath)) {
       if (locale !== "en") continue;
 
-      let changeFrequency: MetadataRoute.Sitemap[0]["changeFrequency"] = "yearly";
+      let changeFrequency: MetadataRoute.Sitemap[0]["changeFrequency"] =
+        "yearly";
       let priority = 0.3;
       let lastModified = new Date("2025-05-29");
 
@@ -154,7 +168,8 @@ export default async function sitemap(props: {
         priority,
       });
     } else {
-      let changeFrequency: MetadataRoute.Sitemap[0]["changeFrequency"] = "weekly";
+      let changeFrequency: MetadataRoute.Sitemap[0]["changeFrequency"] =
+        "weekly";
       let priority = 0.8;
       let lastModified = new Date();
 

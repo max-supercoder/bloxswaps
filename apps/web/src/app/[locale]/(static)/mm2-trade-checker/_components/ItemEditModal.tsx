@@ -1,10 +1,5 @@
 "use client";
 
-import { MinusIcon, PlusIcon } from "@phosphor-icons/react";
-import fallbackImage from "@web/public/images/fallbackItemImage.png";
-import CoinIcon from "@web/src/components/ui/icons/CoinIcon";
-import { getRarityColor } from "@web/src/components/trade/cards/utils/color";
-import { abbreviatePrice } from "@web/src/lib/utils";
 import {
   Button,
   Modal,
@@ -13,9 +8,14 @@ import {
   ModalHeader,
   NumberInput,
 } from "@heroui/react";
+import { MinusIcon, PlusIcon } from "@phosphor-icons/react";
+import fallbackImage from "@web/public/images/fallbackItemImage.png";
+import { getRarityColor } from "@web/src/components/trade/cards/utils/color";
+import CoinIcon from "@web/src/components/ui/icons/CoinIcon";
+import { abbreviatePrice } from "@web/src/lib/utils";
 import Decimal from "decimal.js";
-import { useTranslations } from "next-intl";
 import Image from "next/image";
+import { useTranslations } from "next-intl";
 import { useMemo } from "react";
 import type { TradeSlotItem } from "./TradeSlot";
 
@@ -163,12 +163,7 @@ function ItemEditContent({
       </div>
 
       {/* Remove button */}
-      <Button
-        fullWidth
-        color="danger"
-        variant="flat"
-        onPress={onRemove}
-      >
+      <Button fullWidth color="danger" variant="flat" onPress={onRemove}>
         {t("EDIT_MODAL.REMOVE")}
       </Button>
     </div>

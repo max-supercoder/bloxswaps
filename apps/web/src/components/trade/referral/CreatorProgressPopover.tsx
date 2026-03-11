@@ -31,7 +31,8 @@ import { getProgressGoals } from "./utils/progress.utils";
 
 export default function CreatorProgressPopover() {
   const { user } = useAuthStore();
-  const { data: progressData, isPending: isProgressLoading } = useAffiliateProgressQuery();
+  const { data: progressData, isPending: isProgressLoading } =
+    useAffiliateProgressQuery();
   const { updateProgress } = useReferralStore();
   const { updateUserBalance } = useUserBalance();
   const [isDesktopExpanded, setIsDesktopExpanded] = useState(false);
@@ -81,17 +82,22 @@ export default function CreatorProgressPopover() {
   // Track progress changes and trigger animations
   useEffect(() => {
     if (currentProgress > 0) {
-      const { progressGained, checkpointReached } = updateProgress(currentProgress);
+      const { progressGained, checkpointReached } =
+        updateProgress(currentProgress);
 
       // Check if all checkpoints are completed for finale
       const allCheckpointsCompleted = PROGRESS_GOALS.every(
         (goal) => currentProgress >= goal.amount,
       );
-      const checkpointPositions = PROGRESS_GOALS.map((goal) => (goal.amount / MAX_PROGRESS) * 100);
+      const checkpointPositions = PROGRESS_GOALS.map(
+        (goal) => (goal.amount / MAX_PROGRESS) * 100,
+      );
 
       // Trigger animations with slight delays for better UX
       if (checkpointReached) {
-        const checkpointGoal = PROGRESS_GOALS.find((goal) => goal.amount === checkpointReached);
+        const checkpointGoal = PROGRESS_GOALS.find(
+          (goal) => goal.amount === checkpointReached,
+        );
         const checkpointPosition = checkpointGoal
           ? (checkpointGoal.amount / MAX_PROGRESS) * 100
           : 50;
@@ -102,7 +108,8 @@ export default function CreatorProgressPopover() {
         // If this completes all checkpoints, trigger finale
         if (
           allCheckpointsCompleted &&
-          checkpointReached === PROGRESS_GOALS[PROGRESS_GOALS.length - 1]?.amount
+          checkpointReached ===
+            PROGRESS_GOALS[PROGRESS_GOALS.length - 1]?.amount
         ) {
           setTimeout(() => {
             triggerFinaleAnimation(checkpointPositions);
@@ -131,8 +138,9 @@ export default function CreatorProgressPopover() {
     triggerCheckpointAnimation,
     triggerFinaleAnimation,
     triggerProgressAnimation,
-    updateProgress, // Update user balance when checkpoint is reached
+    updateProgress,
     updateUserBalance,
+    PROGRESS_GOALS,
   ]); // Only depend on currentProgress to avoid infinite loops
 
   const currentGoal = useMemo(() => {
@@ -242,7 +250,9 @@ export default function CreatorProgressPopover() {
 
                 {/* Detailed Goals */}
                 <div className="space-y-3 mt-4">
-                  <h4 className="text-white font-semibold text-sm mb-3">{t("TRADING_GOALS")}</h4>
+                  <h4 className="text-white font-semibold text-sm mb-3">
+                    {t("TRADING_GOALS")}
+                  </h4>
                   {PROGRESS_GOALS.map((goal) => {
                     const isCompleted = currentProgress >= goal.amount;
                     const isCurrent = currentGoal?.amount === goal.amount;
@@ -319,7 +329,9 @@ export default function CreatorProgressPopover() {
 
               <ModalBody className="px-4 pb-6">
                 <div className="space-y-3">
-                  <h4 className="text-white font-semibold text-sm mb-3">{t("TRADING_GOALS")}</h4>
+                  <h4 className="text-white font-semibold text-sm mb-3">
+                    {t("TRADING_GOALS")}
+                  </h4>
                   {PROGRESS_GOALS.map((goal) => {
                     const isCompleted = currentProgress >= goal.amount;
                     const isCurrent = currentGoal?.amount === goal.amount;

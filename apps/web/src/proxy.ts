@@ -1,7 +1,6 @@
 import { routing } from "@web/src/i18n/routing";
-import createMiddleware from "next-intl/middleware";
-
 import { type NextRequest, NextResponse } from "next/server";
+import createMiddleware from "next-intl/middleware";
 import type { Locale } from "./i18n/request";
 import { isValidLocale } from "./i18n/utils";
 
@@ -9,8 +8,12 @@ const intlMiddleware = createMiddleware(routing);
 
 export function proxy(request: NextRequest) {
   const hasSessionCookie = request.cookies.has("bloxswaps.sid");
-  const hasNextRouterPrefetchHeader = request.headers.has("next-router-prefetch");
-  const hasSegmentPrefetchHeader = request.headers.has("next-router-segment-prefetch");
+  const hasNextRouterPrefetchHeader = request.headers.has(
+    "next-router-prefetch",
+  );
+  const hasSegmentPrefetchHeader = request.headers.has(
+    "next-router-segment-prefetch",
+  );
   const purposeHeader = request.headers.get("purpose");
   const acceptHeader = request.headers.get("accept") ?? "";
 
@@ -19,22 +22,27 @@ export function proxy(request: NextRequest) {
     hasSegmentPrefetchHeader ||
     purposeHeader?.toLowerCase() === "prefetch";
   const isRsc = request.headers.has("rsc");
-  const isDocumentNavigation = acceptHeader.includes("text/html") && !isPrefetch && !isRsc;
+  const isDocumentNavigation =
+    acceptHeader.includes("text/html") && !isPrefetch && !isRsc;
 
   const pathname = request.nextUrl.pathname;
 
   const pathParts = pathname.split("/").filter(Boolean);
   const firstPart = pathParts[0];
 
-  const locale: Locale = firstPart && isValidLocale(firstPart) ? firstPart : "en";
+  const locale: Locale =
+    firstPart && isValidLocale(firstPart) ? firstPart : "en";
 
   const pathWithoutLocale =
     firstPart && isValidLocale(firstPart)
-      ? "/" + (pathParts.slice(1).join("/") || "")
-      : "/" + (pathParts.join("/") || "");
+      ? `/${pathParts.slice(1).join("/") || ""}`
+      : `/${pathParts.join("/") || ""}`;
 
   if (hasSessionCookie && pathWithoutLocale === "/") {
-    const tradeUrl = new URL(`${locale === "en" ? "" : `/${locale}`}/trade-mm2`, request.url);
+    const tradeUrl = new URL(
+      `${locale === "en" ? "" : `/${locale}`}/trade-mm2`,
+      request.url,
+    );
     return NextResponse.redirect(tradeUrl, { status: 301 });
   }
 

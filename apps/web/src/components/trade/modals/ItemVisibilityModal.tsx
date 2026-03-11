@@ -1,4 +1,10 @@
-import { Modal, ModalBody, ModalContent, ModalHeader, Switch } from "@heroui/react";
+import {
+  Modal,
+  ModalBody,
+  ModalContent,
+  ModalHeader,
+  Switch,
+} from "@heroui/react";
 import GearIcon from "@web/src/components/ui/icons/GearIcon";
 import { useFavoritesStore } from "@web/src/stores/favorites";
 import { useProductFiltersStore } from "@web/src/stores/productFilters";
@@ -10,15 +16,29 @@ interface ItemVisibilityModalProps {
   isRight: boolean;
 }
 
-export default function ItemVisibilityModal({ isOpen, onOpenChange, isRight }: ItemVisibilityModalProps) {
+export default function ItemVisibilityModal({
+  isOpen,
+  onOpenChange,
+  isRight,
+}: ItemVisibilityModalProps) {
   const t = useTranslations();
-  const hideOutOfStock = useProductFiltersStore((state) => state.hideOutOfStock);
-  const setHideOutOfStock = useProductFiltersStore((state) => state.setHideOutOfStock);
+  const hideOutOfStock = useProductFiltersStore(
+    (state) => state.hideOutOfStock,
+  );
+  const setHideOutOfStock = useProductFiltersStore(
+    (state) => state.setHideOutOfStock,
+  );
   const hideOverstock = useProductFiltersStore((state) => state.hideOverstock);
-  const setHideOverstock = useProductFiltersStore((state) => state.setHideOverstock);
+  const setHideOverstock = useProductFiltersStore(
+    (state) => state.setHideOverstock,
+  );
   const favSide = isRight ? "receive" : "send";
-  const showFavoritesOnly = useFavoritesStore((state) => state.showFavoritesOnly[favSide]);
-  const setShowFavoritesOnly = useFavoritesStore((state) => state.setShowFavoritesOnly);
+  const showFavoritesOnly = useFavoritesStore(
+    (state) => state.showFavoritesOnly[favSide],
+  );
+  const setShowFavoritesOnly = useFavoritesStore(
+    (state) => state.setShowFavoritesOnly,
+  );
 
   return (
     <Modal
@@ -38,7 +58,12 @@ export default function ItemVisibilityModal({ isOpen, onOpenChange, isRight }: I
       <ModalContent>
         <ModalHeader className="flex items-center gap-2.5">
           <div className="p-1.5 bg-white/5 rounded-lg border border-white/6">
-            <GearIcon size={16} color="currentColor" strokeWidth={1.5} className="text-white/50" />
+            <GearIcon
+              size={16}
+              color="currentColor"
+              strokeWidth={1.5}
+              className="text-white/50"
+            />
           </div>
           <span className="text-white/80 text-sm font-semibold tracking-wide">
             {t("PAGES.TRADE.FILTERS.FAVORITES.ITEM_VISIBILITY")}
@@ -59,7 +84,8 @@ export default function ItemVisibilityModal({ isOpen, onOpenChange, isRight }: I
                     isSelected={hideOutOfStock}
                     onValueChange={setHideOutOfStock}
                     classNames={{
-                      wrapper: "bg-white/10 group-data-[selected=true]:bg-accent",
+                      wrapper:
+                        "bg-white/10 group-data-[selected=true]:bg-accent",
                     }}
                   />
                 </div>
@@ -80,7 +106,8 @@ export default function ItemVisibilityModal({ isOpen, onOpenChange, isRight }: I
                     isSelected={hideOverstock}
                     onValueChange={setHideOverstock}
                     classNames={{
-                      wrapper: "bg-white/10 group-data-[selected=true]:bg-accent",
+                      wrapper:
+                        "bg-white/10 group-data-[selected=true]:bg-accent",
                     }}
                   />
                 </div>

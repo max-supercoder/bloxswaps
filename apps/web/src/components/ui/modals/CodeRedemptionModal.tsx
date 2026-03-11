@@ -54,13 +54,16 @@ export default function CodeRedemptionModal({
               <SparkleIcon className="mr-1 h-5 w-5 text-[#EA384D]" />
               {t("TITLE")}
             </h1>
-            <p className="text-gray-400 text-sm font-medium text-center">{t("DESCRIPTION")}</p>
+            <p className="text-gray-400 text-sm font-medium text-center">
+              {t("DESCRIPTION")}
+            </p>
           </div>
           <div className="w-full flex flex-col items-center justify-start gap-6">
             <Input
               classNames={{
                 input: "bg-black/50 border-none text-center",
-                inputWrapper: "bg-white/5 shadow-sm shadow-black/50 rounded-md px-1",
+                inputWrapper:
+                  "bg-white/5 shadow-sm shadow-black/50 rounded-md px-1",
                 innerWrapper: "border-none",
               }}
               placeholder={t("INPUT_PLACEHOLDER")}

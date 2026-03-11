@@ -46,7 +46,11 @@ export default function FooterItems() {
       colLabel: t("SUPPORT"),
       items: [
         { kind: "internal", href: "/faq", label: t("ROUTES.FAQ") },
-        { kind: "external", url: env.NEXT_PUBLIC_SITE_DISCORD, label: t("SOCIALS.DISCORD") },
+        {
+          kind: "external",
+          url: env.NEXT_PUBLIC_SITE_DISCORD,
+          label: t("SOCIALS.DISCORD"),
+        },
       ],
     },
     {
@@ -54,7 +58,11 @@ export default function FooterItems() {
       items: [
         { kind: "internal", href: "/blog", label: t("ROUTES.BLOG") },
         { kind: "internal", href: "/trade-mm2", label: t("ROUTES.TRADE") },
-        { kind: "internal", href: "/mm2-trade-checker", label: t("ROUTES.TRADE_CHECKER") },
+        {
+          kind: "internal",
+          href: "/mm2-trade-checker",
+          label: t("ROUTES.TRADE_CHECKER"),
+        },
       ],
     },
   ];

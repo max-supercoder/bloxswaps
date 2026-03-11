@@ -72,7 +72,11 @@ export function useFilteredItems(
           const title = (item.displayName || "").toLowerCase();
           const type = (item.type || "").toLowerCase();
           const itemRarity = (item.rarity || "").toLowerCase();
-          if (!title.includes(query) && !type.includes(query) && !itemRarity.includes(query)) {
+          if (
+            !title.includes(query) &&
+            !type.includes(query) &&
+            !itemRarity.includes(query)
+          ) {
             return false;
           }
         }

@@ -9,7 +9,9 @@ interface PreferencesActions {
   setHideAddBotWarning: (hide: boolean) => void;
 }
 
-export const usePreferencesStore = create<PreferencesState & PreferencesActions>()(
+export const usePreferencesStore = create<
+  PreferencesState & PreferencesActions
+>()(
   persist(
     (set) => ({
       hideAddBotWarning: false,

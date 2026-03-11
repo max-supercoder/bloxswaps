@@ -16,7 +16,11 @@ const config: CodegenConfig = {
   overwrite: true,
   generates: {
     "src/lib/contentful/__generated/sdk.ts": {
-      plugins: ["typescript", "typescript-operations", "typescript-graphql-request"],
+      plugins: [
+        "typescript",
+        "typescript-operations",
+        "typescript-graphql-request",
+      ],
       config: {
         rawRequest: false,
       },

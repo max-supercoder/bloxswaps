@@ -44,7 +44,10 @@ interface RecentTradesProps {
   onRefresh: () => void;
 }
 
-export default function RecentTrades({ isLoading, onRefresh }: RecentTradesProps) {
+export default function RecentTrades({
+  isLoading,
+  onRefresh,
+}: RecentTradesProps) {
   // Format date for display
   // const formatDate = (dateString: string) => {
   //   const date = new Date(dateString);
@@ -64,10 +67,17 @@ export default function RecentTrades({ isLoading, onRefresh }: RecentTradesProps
   // };
 
   return (
-    <motion.div animate="show" className="space-y-6" initial="hidden" variants={containerVariants}>
+    <motion.div
+      animate="show"
+      className="space-y-6"
+      initial="hidden"
+      variants={containerVariants}
+    >
       <div className="flex justify-between items-center mb-4 flex-col sm:flex-row gap-4 sm:gap-0">
         <div>
-          <h2 className="text-lg font-semibold text-white">Recent Site Trades</h2>
+          <h2 className="text-lg font-semibold text-white">
+            Recent Site Trades
+          </h2>
           <p className="text-xs text-gray-400 mt-1">
             Displaying the most recent trades across the platform
           </p>

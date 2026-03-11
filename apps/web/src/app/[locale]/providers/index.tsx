@@ -2,21 +2,27 @@
 
 import { HeroUIProvider, ToastProvider } from "@heroui/react";
 import { IconContext, XIcon } from "@phosphor-icons/react";
-import { hydrate, QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { ReactScanInit } from "@web/src/components/core/ReactScanInit";
-import { GoogleAnalytics } from "nextjs-google-analytics";
-
+import {
+  hydrate,
+  QueryClient,
+  QueryClientProvider,
+} from "@tanstack/react-query";
 import MicrosoftClarity from "@web/src/components/analytics/Clarity";
+import { ReactScanInit } from "@web/src/components/core/ReactScanInit";
 import CrispChat from "@web/src/components/layout/Crisp";
 import LocalizedToasts from "@web/src/components/layout/LocalizedToasts";
 import type { Locale } from "@web/src/i18n/request";
-import { type AbstractIntlMessages, NextIntlClientProvider } from "next-intl";
 import dynamic from "next/dynamic";
+import { type AbstractIntlMessages, NextIntlClientProvider } from "next-intl";
+import { GoogleAnalytics } from "nextjs-google-analytics";
 import { useEffect, useMemo, useState } from "react";
 
-const LoginModalNoSSR = dynamic(() => import("@web/src/components/ui/modals/LoginModal"), {
-  ssr: false,
-});
+const LoginModalNoSSR = dynamic(
+  () => import("@web/src/components/ui/modals/LoginModal"),
+  {
+    ssr: false,
+  },
+);
 
 export interface ProvidersProps {
   children: React.ReactNode;
@@ -24,7 +30,11 @@ export interface ProvidersProps {
   messages: AbstractIntlMessages;
 }
 
-export default function Providers({ children, locale, messages }: ProvidersProps) {
+export default function Providers({
+  children,
+  locale,
+  messages,
+}: ProvidersProps) {
   const [isMobile, setIsMobile] = useState(false);
 
   // Memoize the QueryClient to prevent unnecessary re-creations

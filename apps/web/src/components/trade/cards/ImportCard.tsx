@@ -1,3 +1,5 @@
+// eslint-disable-next-line unused-imports/no-unused-imports
+import type { BotResponseDto } from "@bloxswaps/dto/dist/dtos/bot/bot-response.dto";
 import { addToast } from "@heroui/react";
 import { cn } from "@heroui/theme";
 import RightTradeMascot from "@web/public/images/receive-trade-bg.png";
@@ -7,10 +9,8 @@ import { useMakeInventoryRequest } from "@web/src/hooks/inventory/useInventory";
 import { useInventoryStore } from "@web/src/stores/inventory";
 import { isAxiosError } from "axios";
 import Image from "next/image";
-import { useEffect, useState } from "react";
-// eslint-disable-next-line unused-imports/no-unused-imports
-import type { BotResponseDto } from "@bloxswaps/dto/dist/dtos/bot/bot-response.dto";
 import { useTranslations } from "next-intl";
+import { useEffect, useState } from "react";
 
 interface IMobileImportCard {
   onClick?: () => void;
@@ -49,7 +49,9 @@ export default function MobileImportCard({ onClick }: IMobileImportCard) {
     (error) => {
       addToast({
         title: "Failed to make inventory request",
-        description: isAxiosError(error) ? error.response?.data.message : error.message,
+        description: isAxiosError(error)
+          ? error.response?.data.message
+          : error.message,
         color: "danger",
       });
     },
@@ -75,7 +77,8 @@ export default function MobileImportCard({ onClick }: IMobileImportCard) {
           isPending && "opacity-70 cursor-wait",
         )}
         style={{
-          background: "linear-gradient(to right top, rgba(215,3,8,0.9), transparent, black)",
+          background:
+            "linear-gradient(to right top, rgba(215,3,8,0.9), transparent, black)",
           borderBottom: "2px solid #D70308",
         }}
         type="button"
@@ -114,7 +117,11 @@ export default function MobileImportCard({ onClick }: IMobileImportCard) {
         </div>
       </button>
 
-      <InventoryRequestModal botInfo={botInfo} isOpen={isModalOpen} onClose={handleCloseModal} />
+      <InventoryRequestModal
+        botInfo={botInfo}
+        isOpen={isModalOpen}
+        onClose={handleCloseModal}
+      />
     </>
   );
 }

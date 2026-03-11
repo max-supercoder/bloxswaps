@@ -1,6 +1,6 @@
 import { Injectable, Logger } from "@nestjs/common";
-import type { WebSocketMessage } from "./schemas";
 import type { Resolvable } from "./resolvable";
+import type { WebSocketMessage } from "./schemas";
 
 /**
  * Bot communication manager using Resolvable
@@ -22,7 +22,9 @@ export class BotCommunicationManagerService {
     } else {
       // Only log warnings in development
       if (process.env.NODE_ENV === "development") {
-        this.logger.warn(`No pending operation found for messageId: ${messageId}`);
+        this.logger.warn(
+          `No pending operation found for messageId: ${messageId}`,
+        );
       }
     }
   }
@@ -37,7 +39,9 @@ export class BotCommunicationManagerService {
     } else {
       // Only log warnings in development
       if (process.env.NODE_ENV === "development") {
-        this.logger.warn(`No pending operation found for messageId: ${messageId}`);
+        this.logger.warn(
+          `No pending operation found for messageId: ${messageId}`,
+        );
       }
     }
   }
@@ -58,7 +62,8 @@ export class BotCommunicationManagerService {
     // Only log if there are many operations or in development
     if (
       removedCount > 0 ||
-      (process.env.NODE_ENV === "development" && this.pendingOperations.size > 5)
+      (process.env.NODE_ENV === "development" &&
+        this.pendingOperations.size > 5)
     ) {
       this.logger.log(
         `Cleanup: removed ${removedCount}, remaining: ${this.pendingOperations.size}`,

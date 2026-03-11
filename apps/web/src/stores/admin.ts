@@ -1,5 +1,5 @@
-import type { AdminSearchResultRobloxUser } from '@web/src/types/admin';
-import { create } from 'zustand';
+import type { AdminSearchResultRobloxUser } from "@web/src/types/admin";
+import { create } from "zustand";
 
 interface AdminState {
   sidebarCollapsed: boolean;
@@ -24,15 +24,17 @@ export const useAdminStore = create<AdminState & AdminActions>((set) => ({
   sidebarCollapsed: false,
   mobileMenuOpen: false,
   selectedUser: null,
-  balanceAmount: '',
+  balanceAmount: "",
   tradingEnabled: false,
 
   setSidebarCollapsed: (collapsed) => set({ sidebarCollapsed: collapsed }),
-  toggleSidebar: () => set((state) => ({ sidebarCollapsed: !state.sidebarCollapsed })),
+  toggleSidebar: () =>
+    set((state) => ({ sidebarCollapsed: !state.sidebarCollapsed })),
   setMobileMenuOpen: (open) => set({ mobileMenuOpen: open }),
-  toggleMobileMenu: () => set((state) => ({ mobileMenuOpen: !state.mobileMenuOpen })),
+  toggleMobileMenu: () =>
+    set((state) => ({ mobileMenuOpen: !state.mobileMenuOpen })),
   setSelectedUser: (user) => set({ selectedUser: user }),
-  clearSelectedUser: () => set({ selectedUser: null, balanceAmount: '' }),
+  clearSelectedUser: () => set({ selectedUser: null, balanceAmount: "" }),
   setBalanceAmount: (amount) => set({ balanceAmount: amount }),
   setTradingEnabled: (enabled) => set({ tradingEnabled: enabled }),
 }));

@@ -1,5 +1,9 @@
 query GetCategoryBySlug($slug: String!, $preview: Boolean, $locale: String) {
-  categoryCollection(where: { slug: $slug, locale: $locale }, limit: 1, preview: $preview) {
+  categoryCollection(
+    where: { slug: $slug, locale: $locale }
+    limit: 1
+    preview: $preview
+  ) {
     items {
       ... on Category {
         title

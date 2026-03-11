@@ -11,7 +11,9 @@ const messagesCache: Record<string, ReturnType<typeof useMessagesType>> = {};
 async function preloadMessages() {
   for (const locale of routing.locales) {
     if (!messagesCache[locale]) {
-      messagesCache[locale] = (await import(`../../messages/${locale}.json`)).default;
+      messagesCache[locale] = (
+        await import(`../../messages/${locale}.json`)
+      ).default;
     }
   }
 }
@@ -22,7 +24,9 @@ preloadMessages();
 // Add a function to explicitly preload a specific locale
 export async function preloadLocale(locale: Locale) {
   if (!messagesCache[locale]) {
-    messagesCache[locale] = (await import(`../../messages/${locale}.json`)).default;
+    messagesCache[locale] = (
+      await import(`../../messages/${locale}.json`)
+    ).default;
   }
   return messagesCache[locale];
 }
@@ -36,7 +40,9 @@ export default getRequestConfig(async ({ requestLocale }) => {
 
   // Use cached messages if available, otherwise load and cache them
   if (!messagesCache[locale]) {
-    messagesCache[locale] = (await import(`../../messages/${locale}.json`)).default;
+    messagesCache[locale] = (
+      await import(`../../messages/${locale}.json`)
+    ).default;
   }
 
   return {

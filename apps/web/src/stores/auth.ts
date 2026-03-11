@@ -1,14 +1,18 @@
-import { isAxiosError } from 'axios';
-import { create } from 'zustand';
-import { createJSONStorage, persist, type StateStorage } from 'zustand/middleware';
-import type { AuthUser } from '../@types/auth';
-import { deleteAuthCookie } from '../app/actions';
-import { apiService } from '../lib/api';
-import { affiliate } from '../lib/api/affiliate';
-import { auth } from '../lib/api/auth';
-import { user as userApi } from '../lib/api/user';
-import { fetchRobloxAvatar } from '../utils/roblox';
-import { useInventoryStore } from './inventory';
+import { isAxiosError } from "axios";
+import { create } from "zustand";
+import {
+  createJSONStorage,
+  persist,
+  type StateStorage,
+} from "zustand/middleware";
+import type { AuthUser } from "../@types/auth";
+import { deleteAuthCookie } from "../app/actions";
+import { apiService } from "../lib/api";
+import { affiliate } from "../lib/api/affiliate";
+import { auth } from "../lib/api/auth";
+import { user as userApi } from "../lib/api/user";
+import { fetchRobloxAvatar } from "../utils/roblox";
+import { useInventoryStore } from "./inventory";
 
 interface AuthState {
   user: AuthUser | null;
@@ -31,7 +35,7 @@ interface AuthActions {
   verifyLogin: (username: string) => Promise<boolean>;
   logout: () => Promise<void>;
   updateBalance: () => Promise<void>;
-  setUser: (user: Omit<AuthUser, 'avatar'> | null) => void;
+  setUser: (user: Omit<AuthUser, "avatar"> | null) => void;
   setSiteBalance: (siteBalance: number) => void;
   clearUser: () => void;
   fetchAvatar: () => Promise<string | undefined>;
@@ -112,13 +116,18 @@ export const useAuthStore = create<AuthState & AuthActions>()(
         try {
           const passphraseValue = await auth.getPassphrase(username);
           if (!passphraseValue) {
-            throw new Error('No passphrase received from server');
+            throw new Error("No passphrase received from server");
           }
           set({ isPassphraseLoading: false, passphrase: passphraseValue });
           return passphraseValue;
         } catch (error: unknown) {
           console.error(error);
-          set({ error: error instanceof Error ? error.message : 'Failed to get passphrase' });
+          set({
+            error:
+              error instanceof Error
+                ? error.message
+                : "Failed to get passphrase",
+          });
           throw error;
         } finally {
           set({ isPassphraseLoading: false });
@@ -145,7 +154,12 @@ export const useAuthStore = create<AuthState & AuthActions>()(
             // siteBalance: balance ?? new Decimal(0),
             appliedCode: appliedCode ? appliedCode.code : undefined,
           };
-          set({ user, siteBalance: balance.toNumber(), isAuthenticated: true, passphrase: null });
+          set({
+            user,
+            siteBalance: balance.toNumber(),
+            isAuthenticated: true,
+            passphrase: null,
+          });
 
           if (user.robloxUserId) {
             const avatarUrl = await fetchRobloxAvatar(user.robloxUserId);
@@ -154,7 +168,10 @@ export const useAuthStore = create<AuthState & AuthActions>()(
           return true;
         } catch (error: unknown) {
           set({
-            error: error instanceof Error ? error.message : 'Login verification failed',
+            error:
+              error instanceof Error
+                ? error.message
+                : "Login verification failed",
             isAuthenticated: false,
           });
           throw error;
@@ -171,7 +188,10 @@ export const useAuthStore = create<AuthState & AuthActions>()(
           await deleteAuthCookie();
           get().clearUser();
         } catch (error: unknown) {
-          set({ error: error instanceof Error ? error.message : 'Unknown logout error' });
+          set({
+            error:
+              error instanceof Error ? error.message : "Unknown logout error",
+          });
         } finally {
           set({ isLoading: false });
         }
@@ -184,7 +204,7 @@ export const useAuthStore = create<AuthState & AuthActions>()(
           const siteBalance = (await apiService.user.getBalance()).toNumber();
           set({ siteBalance });
         } catch (error) {
-          console.error('Failed to update balance', error);
+          console.error("Failed to update balance", error);
         }
       },
 
@@ -196,9 +216,9 @@ export const useAuthStore = create<AuthState & AuthActions>()(
           const avatarUrl: string = await fetch(
             `https://thumbnails.roproxy.com/v1/users/avatar-headshot?userIds=${user.robloxUserId}&size=150x150&format=Png&isCircular=false`,
             {
-              method: 'GET',
-              referrerPolicy: 'no-referrer',
-            }
+              method: "GET",
+              referrerPolicy: "no-referrer",
+            },
           )
             .then(async (response) => {
               return (await response.json()).data[0].imageUrl;
@@ -232,13 +252,16 @@ export const useAuthStore = create<AuthState & AuthActions>()(
           const updatedUser: AuthUser = {
             ...user,
             robloxUsername: identity.username || user.robloxUsername,
-            robloxDisplayName: identity.displayName || user.robloxDisplayName || identity.username,
-            robloxUserId: identity.userId || user.robloxUserId || '',
+            robloxDisplayName:
+              identity.displayName ||
+              user.robloxDisplayName ||
+              identity.username,
+            robloxUserId: identity.userId || user.robloxUserId || "",
           };
           set({
             user: updatedUser,
             isAuthenticated: true,
-            avatarUrl: identity.avatarUrl || get().avatarUrl || '',
+            avatarUrl: identity.avatarUrl || get().avatarUrl || "",
           });
           return true;
         } catch (_error) {
@@ -249,7 +272,7 @@ export const useAuthStore = create<AuthState & AuthActions>()(
       },
       initializeUser: async () => {
         const isInitialized = get().isInitialized;
-        const isClient = typeof window !== 'undefined';
+        const isClient = typeof window !== "undefined";
 
         if (isInitialized || !isClient) return;
         try {
@@ -281,9 +304,9 @@ export const useAuthStore = create<AuthState & AuthActions>()(
       },
     }),
     {
-      name: 'auth',
+      name: "auth",
       storage: createJSONStorage(() =>
-        typeof window !== 'undefined' ? sessionStorage : createNoopStorage()
+        typeof window !== "undefined" ? sessionStorage : createNoopStorage(),
       ),
       partialize: ({ isAuthenticated, user, siteBalance, avatarUrl }) => ({
         user,
@@ -291,6 +314,6 @@ export const useAuthStore = create<AuthState & AuthActions>()(
         siteBalance,
         avatarUrl,
       }),
-    }
-  )
+    },
+  ),
 );

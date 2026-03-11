@@ -1,23 +1,37 @@
-import { Button, Modal, ModalBody, ModalContent, ModalFooter, ModalHeader } from "@heroui/react";
+import {
+  Button,
+  Modal,
+  ModalBody,
+  ModalContent,
+  ModalFooter,
+  ModalHeader,
+} from "@heroui/react";
 import CoinIcon from "@web/src/components/ui/icons/CoinIcon";
 import { type SelectableItem, useCartStore } from "@web/src/stores/cart";
-import { useTranslations } from "next-intl";
 import Image from "next/image";
+import { useTranslations } from "next-intl";
 import { useCallback, useEffect, useRef, useState } from "react";
 
 type CartSide = "send" | "receive";
 
 const getItemPrice = (item: SelectableItem, side: CartSide): number => {
-  const price = side === "send" ? item.currentPrices?.buyPrice : item.currentPrices?.sellPrice;
+  const price =
+    side === "send"
+      ? item.currentPrices?.buyPrice
+      : item.currentPrices?.sellPrice;
   return Number(price ?? 0);
 };
 
 const CartReplacementModal = () => {
   const replacementPrompt = useCartStore((state) => state.replacementPrompt);
   const selectedSendItems = useCartStore((state) => state.selectedSendItems);
-  const selectedReceiveItems = useCartStore((state) => state.selectedReceiveItems);
+  const selectedReceiveItems = useCartStore(
+    (state) => state.selectedReceiveItems,
+  );
   const replaceItem = useCartStore((state) => state.replaceItem);
-  const closeReplacementPrompt = useCartStore((state) => state.closeReplacementPrompt);
+  const closeReplacementPrompt = useCartStore(
+    (state) => state.closeReplacementPrompt,
+  );
 
   const tCartLimit = useTranslations("PAGES.TRADE.CART_LIMIT_MODAL");
   const tCommon = useTranslations("COMMON");
@@ -36,7 +50,9 @@ const CartReplacementModal = () => {
   }, [replacementPrompt]);
 
   const isOpen = !!replacementPrompt;
-  const side: CartSide | null = replacementPrompt ? replacementPrompt.side : null;
+  const side: CartSide | null = replacementPrompt
+    ? replacementPrompt.side
+    : null;
   const items = side === "send" ? selectedSendItems : selectedReceiveItems;
   const newItem = replacementPrompt?.newItem ?? null;
 
@@ -54,7 +70,8 @@ const CartReplacementModal = () => {
     return null;
   }
 
-  const sideLabel = side === "send" ? tTradeCommon("YOUR_OFFER") : tTradeCommon("YOU_RECEIVE");
+  const sideLabel =
+    side === "send" ? tTradeCommon("YOUR_OFFER") : tTradeCommon("YOU_RECEIVE");
   const description = tCartLimit("DESCRIPTION", { sideLabel });
   const incomingLabel = tCartLimit("INCOMING_ITEM_LABEL");
   const replacePromptLabel = tCartLimit("REPLACE_PROMPT");
@@ -119,7 +136,9 @@ const CartReplacementModal = () => {
         </ModalHeader>
         <ModalBody className="space-y-4">
           <div>
-            <p className="mb-2 text-xs uppercase tracking-wide text-gray-400">{incomingLabel}</p>
+            <p className="mb-2 text-xs uppercase tracking-wide text-gray-400">
+              {incomingLabel}
+            </p>
             <div className="rounded-lg border border-[#1E2435] bg-[#101523] p-3">
               {renderItemPreview(newItem, side)}
             </div>
@@ -158,7 +177,11 @@ const CartReplacementModal = () => {
           </div>
         </ModalBody>
         <ModalFooter className="flex justify-end gap-2">
-          <Button className="bg-transparent text-gray-300" variant="flat" onPress={handleClose}>
+          <Button
+            className="bg-transparent text-gray-300"
+            variant="flat"
+            onPress={handleClose}
+          >
             {tCommon("CANCEL")}
           </Button>
           <Button

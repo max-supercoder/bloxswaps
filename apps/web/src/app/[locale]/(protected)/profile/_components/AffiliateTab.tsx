@@ -64,7 +64,11 @@ const cardVariants = {
   },
 };
 
-export default function AffiliateTab({ affiliateCode }: { affiliateCode: string }) {
+export default function AffiliateTab({
+  affiliateCode,
+}: {
+  affiliateCode: string;
+}) {
   const t = useTranslations("AFFILIATE");
   const tProfile = useTranslations("PROFILE");
   const { data: stats } = useAffiliateStats();
@@ -73,7 +77,8 @@ export default function AffiliateTab({ affiliateCode }: { affiliateCode: string 
   const locale = useLocale();
 
   const { mutate: claim, isPending: isClaiming } = useClaimAffiliate();
-  const { mutate: updateCode, isPending: isUpdating } = useUpdateAffiliateCode();
+  const { mutate: updateCode, isPending: isUpdating } =
+    useUpdateAffiliateCode();
   const [isCopied, setIsCopied] = useState(false);
   const [isEditing, setIsEditing] = useState(false);
   const [referralCode, setReferralCode] = useState(affiliateCode);
@@ -95,7 +100,8 @@ export default function AffiliateTab({ affiliateCode }: { affiliateCode: string 
   const validateCode = (code: string): string | null => {
     if (!code.trim()) return t("REFERRAL_LINK.VALIDATION.EMPTY_ERROR");
     if (code.length > 25) return t("REFERRAL_LINK.VALIDATION.LENGTH_ERROR");
-    if (!/^[a-zA-Z0-9]+$/.test(code)) return t("REFERRAL_LINK.VALIDATION.INVALID_CHARS_ERROR");
+    if (!/^[a-zA-Z0-9]+$/.test(code))
+      return t("REFERRAL_LINK.VALIDATION.INVALID_CHARS_ERROR");
     return null;
   };
 
@@ -149,7 +155,10 @@ export default function AffiliateTab({ affiliateCode }: { affiliateCode: string 
         setShowSaveConfirmation(false);
         addToast({
           title: t("TOASTS.CREATE_ERROR.TITLE"),
-          description: error instanceof Error ? error.message : t("TOASTS.CREATE_ERROR.DESCRIPTION"),
+          description:
+            error instanceof Error
+              ? error.message
+              : t("TOASTS.CREATE_ERROR.DESCRIPTION"),
           color: "danger",
         });
       },
@@ -179,7 +188,10 @@ export default function AffiliateTab({ affiliateCode }: { affiliateCode: string 
       onError: (error: unknown) => {
         addToast({
           title: t("TOASTS.CLAIM_ERROR.TITLE"),
-          description: error instanceof Error ? error.message : t("TOASTS.CLAIM_ERROR.DESCRIPTION"),
+          description:
+            error instanceof Error
+              ? error.message
+              : t("TOASTS.CLAIM_ERROR.DESCRIPTION"),
           color: "danger",
         });
       },
@@ -211,8 +223,12 @@ export default function AffiliateTab({ affiliateCode }: { affiliateCode: string 
                 <LinkSimpleIcon className="h-4 w-4 text-accent" />
               </div>
               <div>
-                <p className="text-xs text-gray-400">{tProfile("OVERVIEW.APPLIED_AFFILIATE_CODE")}</p>
-                <p className="text-white font-medium font-mono">{user.appliedCode}</p>
+                <p className="text-xs text-gray-400">
+                  {tProfile("OVERVIEW.APPLIED_AFFILIATE_CODE")}
+                </p>
+                <p className="text-white font-medium font-mono">
+                  {user.appliedCode}
+                </p>
               </div>
             </div>
           </Card>
@@ -227,13 +243,19 @@ export default function AffiliateTab({ affiliateCode }: { affiliateCode: string 
         <motion.div className="will-change-transform" variants={cardVariants}>
           <Card className="p-5 bg-[#1F2937]/40 backdrop-blur-sm rounded-xl border-t border-white/5">
             <div className="flex flex-col">
-              <p className="text-gray-400 text-xs font-medium">{t("STATS.TOTAL_TRADES")}</p>
+              <p className="text-gray-400 text-xs font-medium">
+                {t("STATS.TOTAL_TRADES")}
+              </p>
               <AnimatedNumber
                 className="text-2xl font-bold text-white mt-1"
                 decimals={0}
                 duration={1.2}
                 prefix=""
-                value={stats?.totalTrades ? new Decimal(stats.totalTrades).toNumber() : 0}
+                value={
+                  stats?.totalTrades
+                    ? new Decimal(stats.totalTrades).toNumber()
+                    : 0
+                }
               />
             </div>
           </Card>
@@ -242,13 +264,21 @@ export default function AffiliateTab({ affiliateCode }: { affiliateCode: string 
         <motion.div className="will-change-transform" variants={cardVariants}>
           <Card className="p-5 bg-[#1F2937]/40 backdrop-blur-sm rounded-xl border-t border-white/5">
             <div className="flex flex-col">
-              <p className="text-gray-400 text-xs font-medium">{t("STATS.TOTAL_PROFIT")}</p>
+              <p className="text-gray-400 text-xs font-medium">
+                {t("STATS.TOTAL_PROFIT")}
+              </p>
               <AnimatedNumber
                 className="text-2xl font-bold text-white mt-1"
                 decimals={2}
                 duration={1.2}
-                prefix={<CoinIcon className="h-5 w-5 text-[#EA384D] inline mr-1" />}
-                value={stats?.totalProfit ? new Decimal(stats.totalProfit).toNumber() : 0}
+                prefix={
+                  <CoinIcon className="h-5 w-5 text-[#EA384D] inline mr-1" />
+                }
+                value={
+                  stats?.totalProfit
+                    ? new Decimal(stats.totalProfit).toNumber()
+                    : 0
+                }
               />
             </div>
           </Card>
@@ -257,14 +287,18 @@ export default function AffiliateTab({ affiliateCode }: { affiliateCode: string 
         <motion.div className="will-change-transform" variants={cardVariants}>
           <Card className="p-5 bg-[#1F2937]/40 backdrop-blur-sm rounded-xl border-t border-white/5">
             <div className="flex flex-col">
-              <p className="text-gray-400 text-xs font-medium">{t("STATS.UNCLAIMED_PROFIT")}</p>
+              <p className="text-gray-400 text-xs font-medium">
+                {t("STATS.UNCLAIMED_PROFIT")}
+              </p>
               <div className="flex items-center gap-2 mt-1">
                 <div className="w-[140px]">
                   <AnimatedNumber
                     className="text-2xl font-bold text-white flex items-center"
                     decimals={2}
                     duration={1.2}
-                    prefix={<CoinIcon className="h-5 w-5 text-[#EA384D] inline mr-1" />}
+                    prefix={
+                      <CoinIcon className="h-5 w-5 text-[#EA384D] inline mr-1" />
+                    }
                     value={
                       stats?.totalUnclaimedProfit
                         ? new Decimal(stats.totalUnclaimedProfit).toNumber()
@@ -376,8 +410,12 @@ export default function AffiliateTab({ affiliateCode }: { affiliateCode: string 
                     <LockIcon className="h-5 w-5 text-accent" />
                   </div>
                   <div>
-                    <h3 className="text-lg font-semibold text-white">{t("CONFIRMATION_MODAL.TITLE")}</h3>
-                    <p className="text-sm text-slate-400 font-normal">{t("CONFIRMATION_MODAL.SUBTITLE")}</p>
+                    <h3 className="text-lg font-semibold text-white">
+                      {t("CONFIRMATION_MODAL.TITLE")}
+                    </h3>
+                    <p className="text-sm text-slate-400 font-normal">
+                      {t("CONFIRMATION_MODAL.SUBTITLE")}
+                    </p>
                   </div>
                 </ModalHeader>
                 <ModalBody>
@@ -393,7 +431,9 @@ export default function AffiliateTab({ affiliateCode }: { affiliateCode: string 
                           </h4>
                           <p className="text-slate-300 text-sm">
                             bloxswaps.com/r/
-                            <span className="text-white font-mono">{referralCode}</span>
+                            <span className="text-white font-mono">
+                              {referralCode}
+                            </span>
                           </p>
                         </div>
                       </div>
@@ -439,7 +479,9 @@ export default function AffiliateTab({ affiliateCode }: { affiliateCode: string 
                 <div className="flex items-start gap-2">
                   <LockIcon className="h-4 w-4 text-accent mt-0.5 shrink-0" />
                   <div className="text-sm">
-                    <p className="text-white font-medium mb-1">{t("CODE_LOCKED_NOTICE.TITLE")}</p>
+                    <p className="text-white font-medium mb-1">
+                      {t("CODE_LOCKED_NOTICE.TITLE")}
+                    </p>
                     <p className="text-slate-300 text-xs leading-relaxed">
                       {t("CODE_LOCKED_NOTICE.DESCRIPTION")}
                     </p>
@@ -463,7 +505,8 @@ export default function AffiliateTab({ affiliateCode }: { affiliateCode: string 
                       "border-green-500/40 [&:hover:not(:has(button:hover))]:border-green-500/60":
                         isCodeValid && isEditing,
                       "border-accent/40 [&:hover:not(:has(button:hover))]:border-accent/60":
-                        (isEditing && !validationError && !isCodeValid) || !isEditing,
+                        (isEditing && !validationError && !isCodeValid) ||
+                        !isEditing,
                       "border-slate-700 [&:hover:not(:has(button:hover))]:border-slate-600":
                         !isEditing && !validationError && !isCodeValid,
                     },
@@ -493,8 +536,13 @@ export default function AffiliateTab({ affiliateCode }: { affiliateCode: string 
                 }
                 endContent={
                   <div className="text-xs text-slate-400 pr-1 flex items-center gap-1">
-                    <span className="hidden sm:inline">{referralCode?.length || 0}/25</span>
-                    <Divider className="mx-2 h-4 hidden sm:block" orientation="vertical" />
+                    <span className="hidden sm:inline">
+                      {referralCode?.length || 0}/25
+                    </span>
+                    <Divider
+                      className="mx-2 h-4 hidden sm:block"
+                      orientation="vertical"
+                    />
                     <motion.div
                       animate={{ opacity: 1, x: 0 }}
                       className="flex items-center gap-1 will-change-transform"
@@ -644,7 +692,8 @@ export default function AffiliateTab({ affiliateCode }: { affiliateCode: string 
                 spellCheck="false"
                 startContent={
                   <div className="flex-none pl-2 sm:pl-3 pr-2 text-slate-500 font-mono text-xs sm:text-sm border-r border-slate-700 py-1.5">
-                    bloxswaps.com{locale === "en" ? "" : `/${locale}`}/trade-mm2?ref=
+                    bloxswaps.com{locale === "en" ? "" : `/${locale}`}
+                    /trade-mm2?ref=
                   </div>
                 }
                 validate={isEditing ? validateCode : undefined}

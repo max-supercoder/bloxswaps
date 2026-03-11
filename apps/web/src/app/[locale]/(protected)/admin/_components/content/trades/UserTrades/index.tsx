@@ -27,7 +27,12 @@ export default function UserTrades() {
   };
 
   return (
-    <motion.div animate="show" className="space-y-6" initial="hidden" variants={containerVariants}>
+    <motion.div
+      animate="show"
+      className="space-y-6"
+      initial="hidden"
+      variants={containerVariants}
+    >
       <Card className="bg-[#0A0A0B] p-5 border border-[#1A1A1D]/50">
         <div className="mb-4">
           <h3 className="text-white text-sm font-bold mb-1">Trade History</h3>
@@ -47,7 +52,9 @@ export default function UserTrades() {
             Fetch Trades
           </Button>
           {trades && trades.length > 0 && (
-            <span className="text-xs text-gray-400">{trades.length} trade(s) found</span>
+            <span className="text-xs text-gray-400">
+              {trades.length} trade(s) found
+            </span>
           )}
         </div>
 
@@ -63,7 +70,9 @@ export default function UserTrades() {
           <div className="text-center py-14 px-6 bg-[#060607] rounded-md border border-[#1A1A1D]/30">
             <ChartBarIcon className="mx-auto text-gray-500 mb-3" size={32} />
             <p className="text-gray-400 mb-1">No trades found</p>
-            <p className="text-xs text-gray-500">This user has no trade history</p>
+            <p className="text-xs text-gray-500">
+              This user has no trade history
+            </p>
           </div>
         ) : (
           <div className="text-center py-14 px-6 bg-[#060607] rounded-md border border-[#1A1A1D]/30">

@@ -17,7 +17,9 @@ const TYPE_MASK_SRCS: Record<string, string> = {
 };
 
 function TypeFilter({ isRight = false }: TypeFilterProps) {
-  const items = useProductsStore((state) => (isRight ? state.allReceiveItems : state.allSendItems));
+  const items = useProductsStore((state) =>
+    isRight ? state.allReceiveItems : state.allSendItems,
+  );
 
   const typeFilters = useProductFiltersStore((state) =>
     isRight ? state.filters.receive.type : state.filters.send.type,
@@ -102,7 +104,8 @@ function TypeFilter({ isRight = false }: TypeFilterProps) {
                 <div
                   className="absolute inset-0 rounded-lg pointer-events-none"
                   style={{
-                    background: "radial-gradient(circle at 50% 30%, rgba(234,56,77,0.08) 0%, transparent 70%)",
+                    background:
+                      "radial-gradient(circle at 50% 30%, rgba(234,56,77,0.08) 0%, transparent 70%)",
                   }}
                 />
               )}
@@ -113,16 +116,20 @@ function TypeFilter({ isRight = false }: TypeFilterProps) {
                   "w-6 h-6 transition-all duration-200",
                   isActive ? "bg-accent" : "bg-white/25",
                 )}
-                style={maskSrc ? {
-                  maskImage: `url(${maskSrc})`,
-                  WebkitMaskImage: `url(${maskSrc})`,
-                  maskSize: "contain",
-                  WebkitMaskSize: "contain",
-                  maskRepeat: "no-repeat",
-                  WebkitMaskRepeat: "no-repeat",
-                  maskPosition: "center",
-                  WebkitMaskPosition: "center",
-                } : undefined}
+                style={
+                  maskSrc
+                    ? {
+                        maskImage: `url(${maskSrc})`,
+                        WebkitMaskImage: `url(${maskSrc})`,
+                        maskSize: "contain",
+                        WebkitMaskSize: "contain",
+                        maskRepeat: "no-repeat",
+                        WebkitMaskRepeat: "no-repeat",
+                        maskPosition: "center",
+                        WebkitMaskPosition: "center",
+                      }
+                    : undefined
+                }
               />
 
               {/* Label */}

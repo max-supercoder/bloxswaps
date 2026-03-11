@@ -1,6 +1,6 @@
 import type { ItemQuantityMessageDto } from "@bloxswaps/dto";
-import type { InventoryItem } from "@web/src/@types/api.responses";
 import { useQueryClient } from "@tanstack/react-query";
+import type { InventoryItem } from "@web/src/@types/api.responses";
 import { useEffect, useRef } from "react";
 
 const SSE_URL = `${process.env.NEXT_PUBLIC_API_BASE_URI}/items/updates`;
@@ -11,7 +11,9 @@ export const ITEM_QUANTITY_UPDATE = "item:quantity-update";
 export function useItemQuantityUpdates() {
   const queryClient = useQueryClient();
   const eventSourceRef = useRef<EventSource | null>(null);
-  const reconnectTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const reconnectTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(
+    null,
+  );
 
   useEffect(() => {
     function connect() {
@@ -21,13 +23,16 @@ export function useItemQuantityUpdates() {
       es.onmessage = (event) => {
         try {
           const parsed = JSON.parse(event.data);
-          const { itemDetailsId, availableQuantity }: ItemQuantityMessageDto = parsed.data ?? parsed;
+          const { itemDetailsId, availableQuantity }: ItemQuantityMessageDto =
+            parsed.data ?? parsed;
 
           queryClient.setQueryData<InventoryItem[]>(
             ["trade-mm2", "site-items"],
             (old) =>
               old?.map((item) =>
-                item.id === itemDetailsId ? { ...item, availableQuantity } : item,
+                item.id === itemDetailsId
+                  ? { ...item, availableQuantity }
+                  : item,
               ),
           );
 

@@ -1,13 +1,19 @@
-import { Injectable, Logger, type OnModuleInit } from "@nestjs/common";
 import type { Bot } from "@bloxswaps/database";
+import { Injectable, Logger, type OnModuleInit } from "@nestjs/common";
 import type { MessageType } from "../../constants/messaging.constants";
-import type { GameData } from "./schemas";
-import type { BotAction, BotActionResponse, TradeState } from "./websocket.types";
-import type { TradeItem } from "./schemas";
-import { createBotActionRequest, generateMessageId } from "./utils/communication";
-import { WebSocketManagerService } from "./websocket-manager.service";
 import { MessagingService } from "../bot/messaging.service";
 import { RobloxBlockQueueService } from "../roblox/roblox-block-queue.service";
+import type { GameData, TradeItem } from "./schemas";
+import {
+  createBotActionRequest,
+  generateMessageId,
+} from "./utils/communication";
+import type {
+  BotAction,
+  BotActionResponse,
+  TradeState,
+} from "./websocket.types";
+import { WebSocketManagerService } from "./websocket-manager.service";
 
 // Bot State Management Types
 interface BotState {
@@ -49,7 +55,11 @@ export class GameSessionManagerService implements OnModuleInit {
     this.robloxBlockQueueService.setGameSessionManager(this);
   }
 
-  recordTradeEvent(botId: string, event: string, meta?: Record<string, unknown>): void {
+  recordTradeEvent(
+    botId: string,
+    event: string,
+    meta?: Record<string, unknown>,
+  ): void {
     let history = this.tradeHistory.get(botId);
     if (!history) {
       history = [];
@@ -193,7 +203,10 @@ export class GameSessionManagerService implements OnModuleInit {
       const response = await this.sendBotAction(botId, action, data, timeoutMs);
       return response as T;
     } catch (error) {
-      this.logger.error(`Failed to execute bot action ${action} for bot ${botId}:`, error);
+      this.logger.error(
+        `Failed to execute bot action ${action} for bot ${botId}:`,
+        error,
+      );
       throw error;
     }
   }
@@ -212,19 +225,35 @@ export class GameSessionManagerService implements OnModuleInit {
   }
 
   async acceptTrade(botId: string): Promise<BotActionResponse<"accept_trade">> {
-    return this.executeBotAction<BotActionResponse<"accept_trade">>(botId, "accept_trade");
+    return this.executeBotAction<BotActionResponse<"accept_trade">>(
+      botId,
+      "accept_trade",
+    );
   }
 
-  async declineTrade(botId: string): Promise<BotActionResponse<"decline_trade">> {
-    return this.executeBotAction<BotActionResponse<"decline_trade">>(botId, "decline_trade");
+  async declineTrade(
+    botId: string,
+  ): Promise<BotActionResponse<"decline_trade">> {
+    return this.executeBotAction<BotActionResponse<"decline_trade">>(
+      botId,
+      "decline_trade",
+    );
   }
 
-  async completeTrade(botId: string): Promise<BotActionResponse<"complete_trade">> {
-    return this.executeBotAction<BotActionResponse<"complete_trade">>(botId, "complete_trade");
+  async completeTrade(
+    botId: string,
+  ): Promise<BotActionResponse<"complete_trade">> {
+    return this.executeBotAction<BotActionResponse<"complete_trade">>(
+      botId,
+      "complete_trade",
+    );
   }
 
   async cancelTrade(botId: string): Promise<BotActionResponse<"cancel_trade">> {
-    return this.executeBotAction<BotActionResponse<"cancel_trade">>(botId, "cancel_trade");
+    return this.executeBotAction<BotActionResponse<"cancel_trade">>(
+      botId,
+      "cancel_trade",
+    );
   }
 
   async addItemsToTrade(botId: string, items: TradeItem[]) {
@@ -242,7 +271,11 @@ export class GameSessionManagerService implements OnModuleInit {
     extraData?: string,
   ) {
     try {
-      const message = this.messagingService.generateMessage(messageType, playerName, extraData);
+      const message = this.messagingService.generateMessage(
+        messageType,
+        playerName,
+        extraData,
+      );
 
       return this.executeBotAction<BotActionResponse<"send_user_message">>(
         botId,
@@ -271,8 +304,12 @@ export class GameSessionManagerService implements OnModuleInit {
 
   async getAllLobbyPlayers(botId: Bot["id"]) {
     return (
-      (await this.executeBotAction<BotActionResponse<"get_all_players">>(botId, "get_all_players"))
-        .data?.players || []
+      (
+        await this.executeBotAction<BotActionResponse<"get_all_players">>(
+          botId,
+          "get_all_players",
+        )
+      ).data?.players || []
     );
   }
 }

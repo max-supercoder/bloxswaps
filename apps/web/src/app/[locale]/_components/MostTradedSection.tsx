@@ -12,7 +12,11 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { MdChevronLeft, MdChevronRight } from "react-icons/md";
 import RadialGlow from "./common/RadialGlow";
 
-export default function MostTradedSection({ items }: { items?: ItemDetailsResponseDto[] }) {
+export default function MostTradedSection({
+  items,
+}: {
+  items?: ItemDetailsResponseDto[];
+}) {
   const t = useTranslations("PAGES.HOME_PAGE.MOST_TRADED_SECTION");
   const scrollRef = useRef<HTMLDivElement>(null);
   const [isDragging, setIsDragging] = useState(false);
@@ -60,7 +64,10 @@ export default function MostTradedSection({ items }: { items?: ItemDetailsRespon
     }
   };
 
-  const handleDragStart = (e: MouseEvent | TouchEvent | PointerEvent, info: PanInfo) => {
+  const handleDragStart = (
+    e: MouseEvent | TouchEvent | PointerEvent,
+    info: PanInfo,
+  ) => {
     e.preventDefault();
     setIsDragging(true);
     if (scrollRef.current) {
@@ -70,7 +77,10 @@ export default function MostTradedSection({ items }: { items?: ItemDetailsRespon
     }
   };
 
-  const handleDrag = (e: MouseEvent | TouchEvent | PointerEvent, info: PanInfo) => {
+  const handleDrag = (
+    e: MouseEvent | TouchEvent | PointerEvent,
+    info: PanInfo,
+  ) => {
     e.preventDefault();
     if (scrollRef.current) {
       const element = scrollRef.current;
@@ -83,7 +93,10 @@ export default function MostTradedSection({ items }: { items?: ItemDetailsRespon
     }
   };
 
-  const handleDragEnd = (e: MouseEvent | TouchEvent | PointerEvent, info: PanInfo) => {
+  const handleDragEnd = (
+    e: MouseEvent | TouchEvent | PointerEvent,
+    info: PanInfo,
+  ) => {
     e.preventDefault();
     setIsDragging(false);
     dragEndTimestamp.current = Date.now();
@@ -169,7 +182,9 @@ export default function MostTradedSection({ items }: { items?: ItemDetailsRespon
         orientation="horizontal"
       >
         {isMobile ? (
-          <div className="flex items-center gap-1 py-2 w-fit">{mapMostTradedItems()}</div>
+          <div className="flex items-center gap-1 py-2 w-fit">
+            {mapMostTradedItems()}
+          </div>
         ) : (
           <motion.div
             drag="x"

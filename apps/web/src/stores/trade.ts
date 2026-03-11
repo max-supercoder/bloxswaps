@@ -1,5 +1,5 @@
-import type { BotTradeResponseDto, TradeResponseDto } from '@bloxswaps/dto';
-import { create } from 'zustand';
+import type { BotTradeResponseDto, TradeResponseDto } from "@bloxswaps/dto";
+import { create } from "zustand";
 
 // State
 interface TradeState {

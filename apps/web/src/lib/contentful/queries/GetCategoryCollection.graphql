@@ -1,5 +1,15 @@
-query GetCategoryCollection($limit: Int, $preview: Boolean, $locale: String!, $skip: Int) {
-  categoryCollection(limit: $limit, preview: $preview, where: { locale: $locale }, skip: $skip) {
+query GetCategoryCollection(
+  $limit: Int
+  $preview: Boolean
+  $locale: String!
+  $skip: Int
+) {
+  categoryCollection(
+    limit: $limit
+    preview: $preview
+    where: { locale: $locale }
+    skip: $skip
+  ) {
     items {
       sys {
         id

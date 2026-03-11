@@ -23,45 +23,60 @@ export default function TradeCompletedModal() {
 
   const isOpen = resultType === TradeStatus.COMPLETED && endedTrade !== null;
 
-  const { giveItems, receiveItems, giveValue, receiveValue, netValue } = useMemo(() => {
-    if (!endedTrade) {
-      return { giveItems: [] as TradeItemWithMeta[], receiveItems: [] as TradeItemWithMeta[], giveValue: 0, receiveValue: 0, netValue: 0 };
-    }
-
-    const allTradeItems: TradeItemWithMeta[] = (endedTrade.botTrades ?? []).flatMap((bt) =>
-      bt.items.map((item) => {
-        const details = allItems.find((i) => i.id === item.itemDetailsId);
-
+  const { giveItems, receiveItems, giveValue, receiveValue, netValue } =
+    useMemo(() => {
+      if (!endedTrade) {
         return {
-          ...item,
-          displayName: details?.displayName || "Unknown Item",
-          image: details?.image ?? "",
-          rarity: details?.rarity ?? "COMMON",
-          chroma: details?.chroma ?? false,
+          giveItems: [] as TradeItemWithMeta[],
+          receiveItems: [] as TradeItemWithMeta[],
+          giveValue: 0,
+          receiveValue: 0,
+          netValue: 0,
         };
-      }),
-    );
+      }
 
-    const give = allTradeItems
-      .filter((i) => i.tradeRole === TradeRole.USER)
-      .sort((a, b) => Number(b.price.buyPrice) - Number(a.price.buyPrice));
-    const receive = allTradeItems
-      .filter((i) => i.tradeRole === TradeRole.APP)
-      .sort((a, b) => Number(b.price.sellPrice) - Number(a.price.sellPrice));
+      const allTradeItems: TradeItemWithMeta[] = (
+        endedTrade.botTrades ?? []
+      ).flatMap((bt) =>
+        bt.items.map((item) => {
+          const details = allItems.find((i) => i.id === item.itemDetailsId);
 
-    const gv = give.reduce((acc, i) => acc + Number(i.price.buyPrice) * i.quantity, 0);
-    const rv = receive.reduce((acc, i) => acc + Number(i.price.sellPrice) * i.quantity, 0);
+          return {
+            ...item,
+            displayName: details?.displayName || "Unknown Item",
+            image: details?.image ?? "",
+            rarity: details?.rarity ?? "COMMON",
+            chroma: details?.chroma ?? false,
+          };
+        }),
+      );
 
-    return {
-      giveItems: give,
-      receiveItems: receive,
-      giveValue: gv,
-      receiveValue: rv,
-      netValue: new Decimal(endedTrade.userItemsValue ?? gv)
-        .minus(new Decimal(endedTrade.appItemsValue ?? rv))
-        .toNumber(),
-    };
-  }, [endedTrade, allItems]);
+      const give = allTradeItems
+        .filter((i) => i.tradeRole === TradeRole.USER)
+        .sort((a, b) => Number(b.price.buyPrice) - Number(a.price.buyPrice));
+      const receive = allTradeItems
+        .filter((i) => i.tradeRole === TradeRole.APP)
+        .sort((a, b) => Number(b.price.sellPrice) - Number(a.price.sellPrice));
+
+      const gv = give.reduce(
+        (acc, i) => acc + Number(i.price.buyPrice) * i.quantity,
+        0,
+      );
+      const rv = receive.reduce(
+        (acc, i) => acc + Number(i.price.sellPrice) * i.quantity,
+        0,
+      );
+
+      return {
+        giveItems: give,
+        receiveItems: receive,
+        giveValue: gv,
+        receiveValue: rv,
+        netValue: new Decimal(endedTrade.userItemsValue ?? gv)
+          .minus(new Decimal(endedTrade.appItemsValue ?? rv))
+          .toNumber(),
+      };
+    }, [endedTrade, allItems]);
 
   const totalGive = giveItems.reduce((a, i) => a + i.quantity, 0);
   const totalReceive = receiveItems.reduce((a, i) => a + i.quantity, 0);
@@ -98,7 +113,12 @@ export default function TradeCompletedModal() {
               <motion.div
                 initial={{ scale: 0, rotate: -180 }}
                 animate={{ scale: 1, rotate: 0 }}
-                transition={{ delay: 0.1, type: "spring", stiffness: 200, damping: 15 }}
+                transition={{
+                  delay: 0.1,
+                  type: "spring",
+                  stiffness: 200,
+                  damping: 15,
+                }}
                 className="relative w-12 h-12 rounded-full bg-emerald-500/15 flex items-center justify-center mb-3"
               >
                 <CheckCircleIcon
@@ -143,7 +163,9 @@ export default function TradeCompletedModal() {
                   </span>
                   <div className="flex items-center gap-1 mt-1.5">
                     <CoinIcon className="w-3.5 h-3.5" />
-                    <span className="text-xs font-medium text-white/70">{formatNumber(giveValue)}</span>
+                    <span className="text-xs font-medium text-white/70">
+                      {formatNumber(giveValue)}
+                    </span>
                   </div>
                 </div>
 

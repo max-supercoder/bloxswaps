@@ -22,18 +22,23 @@ export default function PriceManagement() {
               <SparkleIcon className="text-[#EA384D]" size={20} />
             </div>
             <div>
-              <h3 className="text-white text-lg font-semibold">Price Management</h3>
-              <p className="text-sm text-gray-400">Trigger a fresh scrape of item values.</p>
+              <h3 className="text-white text-lg font-semibold">
+                Price Management
+              </h3>
+              <p className="text-sm text-gray-400">
+                Trigger a fresh scrape of item values.
+              </p>
             </div>
           </div>
 
           <div className="bg-[#060607] border border-[#1A1A1D]/40 rounded-md p-5 space-y-3 text-sm text-gray-300">
             <p>
-              Launching a rescrape will queue the price scraper to fetch the latest item values.
-              This can take several minutes.
+              Launching a rescrape will queue the price scraper to fetch the
+              latest item values. This can take several minutes.
             </p>
             <p className="text-xs text-gray-500">
-              While the scraper is running, existing prices remain available to users.
+              While the scraper is running, existing prices remain available to
+              users.
             </p>
           </div>
 
@@ -41,7 +46,11 @@ export default function PriceManagement() {
             className="bg-linear-to-r from-accent to-red-600 h-11 text-white font-medium border border-accent/30 shadow-lg hover:shadow-accent/30 transition-all"
             isLoading={rescrapePrices.isPending}
             radius="sm"
-            startContent={!rescrapePrices.isPending && <ArrowCounterClockwiseIcon size={18} />}
+            startContent={
+              !rescrapePrices.isPending && (
+                <ArrowCounterClockwiseIcon size={18} />
+              )
+            }
             onPress={() => rescrapePrices.mutate()}
           >
             {!rescrapePrices.isPending && "Rescrape Prices"}

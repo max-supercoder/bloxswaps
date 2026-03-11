@@ -1,6 +1,8 @@
 "use client";
 
+import type { TradeCancelReason } from "@bloxswaps/database";
 import {
+  addToast,
   Checkbox,
   Pagination,
   Popover,
@@ -14,7 +16,6 @@ import {
   TableColumn,
   TableHeader,
   TableRow,
-  addToast,
 } from "@heroui/react";
 import {
   CaretDownIcon,
@@ -23,13 +24,17 @@ import {
   FunnelIcon,
   PackageIcon,
 } from "@phosphor-icons/react";
-import type { TradeCancelReason } from "@bloxswaps/database";
 import type { TradeResponseDto } from "@web/src/@types/api.responses";
 import { useTranslations } from "next-intl";
 import { useMemo, useState } from "react";
 
 import { BotTradeDetails } from "./BotTradeDetails";
-import { ALL_STATUSES, formatDate, getTradeStatusColor, PAGE_SIZE_OPTIONS } from "./utils";
+import {
+  ALL_STATUSES,
+  formatDate,
+  getTradeStatusColor,
+  PAGE_SIZE_OPTIONS,
+} from "./utils";
 
 type SortDir = "asc" | "desc";
 
@@ -43,7 +48,9 @@ export function TradesTable({ trades }: TradesTableProps) {
   const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = useState(10);
   const [sortDir, setSortDir] = useState<SortDir>("desc");
-  const [selectedStatuses, setSelectedStatuses] = useState<Set<string>>(new Set(ALL_STATUSES));
+  const [selectedStatuses, setSelectedStatuses] = useState<Set<string>>(
+    new Set(ALL_STATUSES),
+  );
   const [copiedTradeId, setCopiedTradeId] = useState<string | null>(null);
 
   const toggleSort = () => {
@@ -126,163 +133,181 @@ export function TradesTable({ trades }: TradesTableProps) {
     <>
       <div className="rounded-xl ring-1 ring-white/10 overflow-hidden">
         <div className="overflow-x-auto">
-        <Table
-          removeWrapper
-          aria-label="User trades table"
-          classNames={{
-            table: "min-w-[860px] md:min-w-full",
-            tr: "rounded-none",
-            th: "bg-white/5 text-white/80 rounded-none first:rounded-none last:rounded-none",
-            thead: "rounded-none [&>tr]:first:rounded-none",
-          }}
-        >
-          <TableHeader>
-            <TableColumn className="w-10"> </TableColumn>
-            <TableColumn>Trade ID</TableColumn>
-            <TableColumn>
-              <Popover placement="bottom-start">
-                <PopoverTrigger>
-                  <button
-                    className="flex items-center gap-1 hover:text-white transition-colors"
-                    type="button"
-                  >
-                    Status
-                    <FunnelIcon size={12} />
-                  </button>
-                </PopoverTrigger>
-                <PopoverContent className="bg-[#0B0F17] border border-[#1A1A1D] p-3">
-                  <div className="flex flex-col gap-2">
-                    <span className="text-xs text-gray-400 mb-1">Filter by status</span>
-                    {ALL_STATUSES.map((status) => (
-                      <Checkbox
-                        key={status}
-                        classNames={{
-                          label: "text-xs text-white",
-                        }}
-                        isSelected={selectedStatuses.has(status)}
-                        size="sm"
-                        onValueChange={(checked) => toggleStatus(status, checked)}
-                      >
-                        {status.replace("_", " ")}
-                      </Checkbox>
-                    ))}
-                  </div>
-                </PopoverContent>
-              </Popover>
-            </TableColumn>
-            <TableColumn>Reason</TableColumn>
-            <TableColumn>
-              <button
-                className="flex items-center gap-1 hover:text-white transition-colors"
-                type="button"
-                onClick={toggleSort}
-              >
-                Updated
-                <CaretUpDownIcon className="text-accent" size={14} />
-              </button>
-            </TableColumn>
-            <TableColumn className="text-right">User Items Value</TableColumn>
-            <TableColumn className="text-right">App Items Value</TableColumn>
-            <TableColumn className="text-center">Bot Trades</TableColumn>
-          </TableHeader>
-          <TableBody>
-            {pagedTrades.flatMap((trade) => {
-              const isExpanded = expandedRows.has(trade.id);
-              const statusColors = getTradeStatusColor(trade.status);
-
-              const rows = [
-                <TableRow
-                  key={trade.id}
-                  className="hover:bg-white/5 cursor-pointer"
-                  onClick={() => toggleExpand(trade.id)}
-                >
-                  <TableCell>
-                    {isExpanded ? (
-                      <CaretDownIcon className="text-gray-400" size={16} />
-                    ) : (
-                      <CaretRightIcon className="text-gray-400" size={16} />
-                    )}
-                  </TableCell>
-                  <TableCell>
+          <Table
+            removeWrapper
+            aria-label="User trades table"
+            classNames={{
+              table: "min-w-[860px] md:min-w-full",
+              tr: "rounded-none",
+              th: "bg-white/5 text-white/80 rounded-none first:rounded-none last:rounded-none",
+              thead: "rounded-none [&>tr]:first:rounded-none",
+            }}
+          >
+            <TableHeader>
+              <TableColumn className="w-10"> </TableColumn>
+              <TableColumn>Trade ID</TableColumn>
+              <TableColumn>
+                <Popover placement="bottom-start">
+                  <PopoverTrigger>
                     <button
-                      className="text-white font-mono text-xs hover:text-accent transition-colors cursor-copy"
-                      title={copiedTradeId === trade.id ? "Copied" : trade.id}
+                      className="flex items-center gap-1 hover:text-white transition-colors"
                       type="button"
-                      onClick={(event) => {
-                        event.stopPropagation();
-                        void copyTradeId(trade.id);
-                      }}
                     >
-                      {trade.id.slice(0, 12)}...
+                      Status
+                      <FunnelIcon size={12} />
                     </button>
-                  </TableCell>
-                  <TableCell>
-                    <span
-                      className={`px-2 py-1 rounded-full text-xs font-medium ${statusColors.bg} ${statusColors.border} border ${statusColors.text}`}
-                    >
-                      {trade.status}
-                    </span>
-                  </TableCell>
-                  <TableCell>
-                    <span className="text-gray-400 text-xs">
-                      {trade.cancelReason
-                        ? t(`CANCEL_REASONS.${trade.cancelReason as TradeCancelReason}.TITLE`)
-                        : "—"}
-                    </span>
-                  </TableCell>
-                  <TableCell>
-                    <span className="text-gray-400 text-xs">
-                      {formatDate(trade.updatedAt ?? trade.createdAt)}
-                    </span>
-                  </TableCell>
-                  <TableCell className="text-right">
-                    <span className="text-white text-xs">
-                      {trade.userItemsValue != null
-                        ? Number(trade.userItemsValue).toLocaleString(undefined, {
-                            maximumFractionDigits: 2,
-                          })
-                        : "—"}
-                    </span>
-                  </TableCell>
-                  <TableCell className="text-right">
-                    <span className="text-white text-xs">
-                      {trade.appItemsValue != null
-                        ? Number(trade.appItemsValue).toLocaleString(undefined, {
-                            maximumFractionDigits: 2,
-                          })
-                        : "—"}
-                    </span>
-                  </TableCell>
-                  <TableCell className="text-center">
-                    <div className="flex items-center justify-center gap-1">
-                      <PackageIcon className="text-gray-500" size={14} />
-                      <span className="text-white text-xs">{trade.botTrades.length}</span>
+                  </PopoverTrigger>
+                  <PopoverContent className="bg-[#0B0F17] border border-[#1A1A1D] p-3">
+                    <div className="flex flex-col gap-2">
+                      <span className="text-xs text-gray-400 mb-1">
+                        Filter by status
+                      </span>
+                      {ALL_STATUSES.map((status) => (
+                        <Checkbox
+                          key={status}
+                          classNames={{
+                            label: "text-xs text-white",
+                          }}
+                          isSelected={selectedStatuses.has(status)}
+                          size="sm"
+                          onValueChange={(checked) =>
+                            toggleStatus(status, checked)
+                          }
+                        >
+                          {status.replace("_", " ")}
+                        </Checkbox>
+                      ))}
                     </div>
-                  </TableCell>
-                </TableRow>,
-              ];
+                  </PopoverContent>
+                </Popover>
+              </TableColumn>
+              <TableColumn>Reason</TableColumn>
+              <TableColumn>
+                <button
+                  className="flex items-center gap-1 hover:text-white transition-colors"
+                  type="button"
+                  onClick={toggleSort}
+                >
+                  Updated
+                  <CaretUpDownIcon className="text-accent" size={14} />
+                </button>
+              </TableColumn>
+              <TableColumn className="text-right">User Items Value</TableColumn>
+              <TableColumn className="text-right">App Items Value</TableColumn>
+              <TableColumn className="text-center">Bot Trades</TableColumn>
+            </TableHeader>
+            <TableBody>
+              {pagedTrades.flatMap((trade) => {
+                const isExpanded = expandedRows.has(trade.id);
+                const statusColors = getTradeStatusColor(trade.status);
 
-              if (isExpanded) {
-                rows.push(
-                  <TableRow key={`${trade.id}-expanded`} className="bg-[#060607]">
-                    <TableCell className="p-0" colSpan={8}>
-                      <BotTradeDetails botTrades={trade.botTrades} />
+                const rows = [
+                  <TableRow
+                    key={trade.id}
+                    className="hover:bg-white/5 cursor-pointer"
+                    onClick={() => toggleExpand(trade.id)}
+                  >
+                    <TableCell>
+                      {isExpanded ? (
+                        <CaretDownIcon className="text-gray-400" size={16} />
+                      ) : (
+                        <CaretRightIcon className="text-gray-400" size={16} />
+                      )}
+                    </TableCell>
+                    <TableCell>
+                      <button
+                        className="text-white font-mono text-xs hover:text-accent transition-colors cursor-copy"
+                        title={copiedTradeId === trade.id ? "Copied" : trade.id}
+                        type="button"
+                        onClick={(event) => {
+                          event.stopPropagation();
+                          void copyTradeId(trade.id);
+                        }}
+                      >
+                        {trade.id.slice(0, 12)}...
+                      </button>
+                    </TableCell>
+                    <TableCell>
+                      <span
+                        className={`px-2 py-1 rounded-full text-xs font-medium ${statusColors.bg} ${statusColors.border} border ${statusColors.text}`}
+                      >
+                        {trade.status}
+                      </span>
+                    </TableCell>
+                    <TableCell>
+                      <span className="text-gray-400 text-xs">
+                        {trade.cancelReason
+                          ? t(
+                              `CANCEL_REASONS.${trade.cancelReason as TradeCancelReason}.TITLE`,
+                            )
+                          : "—"}
+                      </span>
+                    </TableCell>
+                    <TableCell>
+                      <span className="text-gray-400 text-xs">
+                        {formatDate(trade.updatedAt ?? trade.createdAt)}
+                      </span>
+                    </TableCell>
+                    <TableCell className="text-right">
+                      <span className="text-white text-xs">
+                        {trade.userItemsValue != null
+                          ? Number(trade.userItemsValue).toLocaleString(
+                              undefined,
+                              {
+                                maximumFractionDigits: 2,
+                              },
+                            )
+                          : "—"}
+                      </span>
+                    </TableCell>
+                    <TableCell className="text-right">
+                      <span className="text-white text-xs">
+                        {trade.appItemsValue != null
+                          ? Number(trade.appItemsValue).toLocaleString(
+                              undefined,
+                              {
+                                maximumFractionDigits: 2,
+                              },
+                            )
+                          : "—"}
+                      </span>
+                    </TableCell>
+                    <TableCell className="text-center">
+                      <div className="flex items-center justify-center gap-1">
+                        <PackageIcon className="text-gray-500" size={14} />
+                        <span className="text-white text-xs">
+                          {trade.botTrades.length}
+                        </span>
+                      </div>
                     </TableCell>
                   </TableRow>,
-                );
-              }
+                ];
 
-              return rows;
-            })}
-          </TableBody>
-        </Table>
+                if (isExpanded) {
+                  rows.push(
+                    <TableRow
+                      key={`${trade.id}-expanded`}
+                      className="bg-[#060607]"
+                    >
+                      <TableCell className="p-0" colSpan={8}>
+                        <BotTradeDetails botTrades={trade.botTrades} />
+                      </TableCell>
+                    </TableRow>,
+                  );
+                }
+
+                return rows;
+              })}
+            </TableBody>
+          </Table>
         </div>
       </div>
 
       {/* Pagination */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mt-4 text-xs text-white/60">
         <div>
-          Showing {(page - 1) * pageSize + 1} - {Math.min(page * pageSize, sortedTrades.length)} of{" "}
+          Showing {(page - 1) * pageSize + 1} -{" "}
+          {Math.min(page * pageSize, sortedTrades.length)} of{" "}
           {sortedTrades.length}
           {sortedTrades.length !== trades.length && (
             <span className="text-gray-500 ml-1">({trades.length} total)</span>
@@ -301,7 +326,8 @@ export function TradesTable({ trades }: TradesTableProps) {
             }}
             popoverProps={{
               shouldCloseOnScroll: false,
-              portalContainer: typeof window !== "undefined" ? document.body : undefined,
+              portalContainer:
+                typeof window !== "undefined" ? document.body : undefined,
             }}
             selectedKeys={new Set([String(pageSize)])}
             selectionMode="single"

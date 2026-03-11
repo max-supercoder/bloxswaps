@@ -16,7 +16,9 @@ export default function RarityFilter({ isRight = false }: RarityFiltersProps) {
     isRight ? state.filters.receive.rarity : state.filters.send.rarity,
   );
 
-  const items = useProductsStore((state) => (isRight ? state.allReceiveItems : state.allSendItems));
+  const items = useProductsStore((state) =>
+    isRight ? state.allReceiveItems : state.allSendItems,
+  );
 
   const [selected, setSelected] = useState<string[]>(rarityFilters);
   const setFilters = useProductFiltersStore((state) => state.setFilters);
@@ -129,7 +131,8 @@ export default function RarityFilter({ isRight = false }: RarityFiltersProps) {
         className="mt-5 rounded-lg shadow-none!"
         classNames={{
           heading: "font-semibold text-xs leading-4",
-          trigger: "!py-0 pb-2 justify-between data-[focus-visible=true]:outline-none",
+          trigger:
+            "!py-0 pb-2 justify-between data-[focus-visible=true]:outline-none",
           indicator: "data-[open=true]:-rotate-90 transition text-white/30",
           content: "py-0 text-left flex flex-col gap-2.5",
           title: "text-white/80 text-[13px] font-semibold tracking-wide",

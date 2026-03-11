@@ -4,14 +4,16 @@ import { Chip, Progress, Tooltip } from "@heroui/react";
 import { CaretDownIcon, CaretUpIcon, SparkleIcon } from "@phosphor-icons/react";
 import CoinPile from "@web/public/images/coinPile.png";
 import { motion } from "framer-motion";
-import { useTranslations } from "next-intl";
 import Image from "next/image";
+import { useTranslations } from "next-intl";
 import React from "react";
 import type { DesktopProgressTriggerProps } from "./types/progress.types";
 
 export const DesktopProgressTrigger = React.forwardRef<
   HTMLDivElement,
-  DesktopProgressTriggerProps & { onClick?: React.MouseEventHandler<HTMLDivElement> }
+  DesktopProgressTriggerProps & {
+    onClick?: React.MouseEventHandler<HTMLDivElement>;
+  }
 >(
   (
     {
@@ -146,7 +148,9 @@ export const DesktopProgressTrigger = React.forwardRef<
                         <div className="px-2 py-1.5 bg-gradient-to-br from-[#1A1D26] to-[#0F121C] border border-yellow-500/30 rounded-lg shadow-xl">
                           <div className="flex items-center gap-1.5 mb-0.5">
                             <div className="p-0.5 rounded bg-gradient-to-br from-yellow-400/20 to-amber-600/20">
-                              <div style={{ color: checkpoint.color }}>{checkpoint.icon}</div>
+                              <div style={{ color: checkpoint.color }}>
+                                {checkpoint.icon}
+                              </div>
                             </div>
                             <span className="text-yellow-400 font-semibold text-xs">
                               {checkpoint.amount.toLocaleString()}
@@ -178,11 +182,15 @@ export const DesktopProgressTrigger = React.forwardRef<
                         }}
                       >
                         {checkpoint.isCompleted ? (
-                          <span className="text-black text-[10px] font-bold">✓</span>
+                          <span className="text-black text-[10px] font-bold">
+                            ✓
+                          </span>
                         ) : (
                           <div
                             style={{
-                              color: checkpoint.isActive ? checkpoint.color : "#6B7280",
+                              color: checkpoint.isActive
+                                ? checkpoint.color
+                                : "#6B7280",
                             }}
                           >
                             {checkpoint.icon}

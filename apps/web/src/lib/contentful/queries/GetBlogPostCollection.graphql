@@ -1,4 +1,9 @@
-query GetBlogPostCollection($limit: Int, $preview: Boolean, $locale: String!, $skip: Int) {
+query GetBlogPostCollection(
+  $limit: Int
+  $preview: Boolean
+  $locale: String!
+  $skip: Int
+) {
   blogCollection(
     limit: $limit
     preview: $preview
