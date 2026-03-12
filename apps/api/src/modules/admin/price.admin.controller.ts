@@ -10,7 +10,7 @@ export class PriceAdminController {
 
   @Post("rescrape")
   @HttpCode(HttpStatus.NO_CONTENT)
-  async rescrape() {
-    await this.scraperService.scrapeAndUpdatePrices();
+  rescrape() {
+    void this.scraperService.scrapeAndUpdatePrices();
   }
 }
