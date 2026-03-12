@@ -1,7 +1,7 @@
 import { AuthenticatedSession } from "@api/src/common/types/session.types";
 import {
   PublicProfileResponseDto,
-  TogglePublicProfileRequestDto,
+  UpdatePublicProfileRequestDto,
   UserBalanceResponseDto,
 } from "@bloxswaps/dto";
 import {
@@ -37,7 +37,7 @@ export class AccountController {
   @SerializeOptions({ type: PublicProfileResponseDto })
   async updatePublicProfile(
     @Session() session: AuthenticatedSession,
-    @Body(ValidationPipe) body: TogglePublicProfileRequestDto,
+    @Body(ValidationPipe) body: UpdatePublicProfileRequestDto,
   ) {
     return await this.userService.updatePublicProfile(
       session.user.id,

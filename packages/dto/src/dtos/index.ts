@@ -10,7 +10,7 @@ export * from "./item/item-details-response.dto";
 export * from "./item/item-quantity-message.dto";
 export * from "./price/price-response.dto";
 export * from "./profile/public-profile-response.dto";
-export * from "./profile/toggle-public-profile-request.dto";
+export * from "./profile/update-public-profile-request.dto";
 export * from "./profile/user-profile-response.dto";
 export * from "./setting/setting-request-response.dto";
 export * from "./stat/homepage-stats-response.dto";
