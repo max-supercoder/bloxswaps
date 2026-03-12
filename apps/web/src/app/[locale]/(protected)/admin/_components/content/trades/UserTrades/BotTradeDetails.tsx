@@ -6,8 +6,8 @@ import type { InventoryItem } from "@web/src/@types/api.responses";
 import { getRarityColor } from "@web/src/components/trade/cards/utils/color";
 import CoinIcon from "@web/src/components/ui/icons/CoinIcon";
 import { inventory } from "@web/src/lib/api/inventory";
-import { useTranslations } from "next-intl";
 import Image from "next/image";
+import { useTranslations } from "next-intl";
 import { useMemo, useState } from "react";
 import { getBotTradeStatusColor } from "./utils";
 
@@ -128,7 +128,9 @@ function BotTradeCard({
               ))}
             </ul>
           ) : (
-            <span className="text-xs text-gray-500 italic">{t("BOT_TRADE.NO_ITEMS")}</span>
+            <span className="text-xs text-gray-500 italic">
+              {t("BOT_TRADE.NO_ITEMS")}
+            </span>
           )}
         </div>
 
@@ -144,7 +146,9 @@ function BotTradeCard({
               ))}
             </ul>
           ) : (
-            <span className="text-xs text-gray-500 italic">{t("BOT_TRADE.NO_ITEMS")}</span>
+            <span className="text-xs text-gray-500 italic">
+              {t("BOT_TRADE.NO_ITEMS")}
+            </span>
           )}
         </div>
       </div>
@@ -182,9 +186,9 @@ export function BotTradeDetails({
   if (!hasHighlight) {
     return (
       <div className="space-y-3 p-4 bg-[#060607] rounded-lg">
-        {sorted.map((botTrade, index) => (
+        {sorted.map((botTrade) => (
           <BotTradeCard
-            key={`${botTrade.bot.id}-${index}`}
+            key={`${botTrade.bot.id}-${botTrade.executionOrder}`}
             botTrade={botTrade}
             isHighlighted={false}
             itemsMap={itemsMap}
@@ -212,14 +216,18 @@ export function BotTradeDetails({
           {showAll
             ? t("BOT_TRADE.HIDE_OTHER_TRADES")
             : otherTrades.length > 1
-              ? t("BOT_TRADE.SHOW_OTHER_TRADES_MANY", { count: otherTrades.length })
-              : t("BOT_TRADE.SHOW_OTHER_TRADES_ONE", { count: otherTrades.length })}
+              ? t("BOT_TRADE.SHOW_OTHER_TRADES_MANY", {
+                  count: otherTrades.length,
+                })
+              : t("BOT_TRADE.SHOW_OTHER_TRADES_ONE", {
+                  count: otherTrades.length,
+                })}
         </button>
       )}
       {showAll &&
-        otherTrades.map((botTrade, index) => (
+        otherTrades.map((botTrade) => (
           <BotTradeCard
-            key={`${botTrade.bot.id}-${index}`}
+            key={`${botTrade.bot.id}-${botTrade.executionOrder}`}
             botTrade={botTrade}
             isHighlighted={false}
             itemsMap={itemsMap}

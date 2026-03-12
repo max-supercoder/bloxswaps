@@ -193,9 +193,15 @@ export function TradesTable({ trades }: TradesTableProps) {
                   <CaretUpDownIcon className="text-accent" size={14} />
                 </button>
               </TableColumn>
-              <TableColumn className="text-right">{tTable("COLUMNS.USER_ITEMS_VALUE")}</TableColumn>
-              <TableColumn className="text-right">{tTable("COLUMNS.APP_ITEMS_VALUE")}</TableColumn>
-              <TableColumn className="text-center">{tTable("COLUMNS.BOT_TRADES")}</TableColumn>
+              <TableColumn className="text-right">
+                {tTable("COLUMNS.USER_ITEMS_VALUE")}
+              </TableColumn>
+              <TableColumn className="text-right">
+                {tTable("COLUMNS.APP_ITEMS_VALUE")}
+              </TableColumn>
+              <TableColumn className="text-center">
+                {tTable("COLUMNS.BOT_TRADES")}
+              </TableColumn>
             </TableHeader>
             <TableBody>
               {pagedTrades.flatMap((trade) => {
@@ -345,7 +351,9 @@ export function TradesTable({ trades }: TradesTableProps) {
             }}
           >
             {PAGE_SIZE_OPTIONS.map((n) => (
-              <SelectItem key={n.key}>{tTable("ROWS_LABEL", { count: n.key })}</SelectItem>
+              <SelectItem key={n.key}>
+                {tTable("ROWS_LABEL", { count: n.key })}
+              </SelectItem>
             ))}
           </Select>
           <Pagination

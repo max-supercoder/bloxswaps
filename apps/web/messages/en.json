@@ -45,8 +45,8 @@
     },
     "PAGINATION": {
       "ROWS_PER_PAGE": "Rows per page",
-      "ROWS_LABEL": "{count} rows",
-      "SHOWING_RANGE": "Showing {start}–{end} of {total} items"
+      "ROWS_LABEL": "{count, number, precise} rows",
+      "SHOWING_RANGE": "Showing {start, number, precise}–{end, number, precise} of {total, number, precise} items"
     }
   },
   "EARN_COINS_MODAL": {
@@ -1098,8 +1098,8 @@
         "NO_ITEMS": "No items",
         "THIS_TRANSACTION": "This transaction",
         "HIDE_OTHER_TRADES": "Hide other bot trades",
-        "SHOW_OTHER_TRADES_ONE": "Show {count} other bot trade",
-        "SHOW_OTHER_TRADES_MANY": "Show {count} other bot trades"
+        "SHOW_OTHER_TRADES_ONE": "Show {count, number, percise} other bot trade",
+        "SHOW_OTHER_TRADES_MANY": "Show {count, number, percise} other bot trades"
       }
     },
     "SETTINGS": {
