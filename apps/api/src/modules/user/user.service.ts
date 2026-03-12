@@ -184,49 +184,50 @@ export class UserService {
     if (!user.publicProfile)
       throw new ForbiddenException("This profile is private");
 
-    const [inventory, tradeCount, tradeValue, inventoryValueRows] =
-      await Promise.all([
-        this.inventoryService.getUserInventory(user.id),
-        this.prisma.trade.aggregate({
-          _count: true,
-          where: {
-            userId: user.id,
-            status: {
-              in: [TradeStatus.COMPLETED, TradeStatus.PARTIALLY_COMPLETED],
-            },
-          },
-        }),
-        this.prisma.trade.aggregate({
-          _sum: { userItemsValue: true },
-          where: {
-            userId: user.id,
-            status: {
-              in: [TradeStatus.COMPLETED, TradeStatus.PARTIALLY_COMPLETED],
-            },
-          },
-        }),
-        this.prisma.$queryRaw<Array<{ total_inventory_value: Decimal | null }>>`
-          SELECT SUM(ui.quantity * p.sell_price) AS total_inventory_value
-          FROM "user_inventory" ui
-          JOIN LATERAL (
-            SELECT sell_price
-            FROM "price"
-            WHERE item_details_id = ui.item_details_id
-            ORDER BY created_at DESC
-            LIMIT 1
-          ) p ON true
-          WHERE ui.user_id = ${user.id}
-        `,
-      ]);
+    return this.buildProfileResponse(user);
+  }
 
-    const totalInventoryValue =
-      inventoryValueRows[0]?.total_inventory_value ?? new Decimal(0);
+  async getUserProfile(userId: User["id"]) {
+    const user = await this.prisma.user.findUniqueOrThrow({
+      where: { id: userId },
+    });
+
+    return this.buildProfileResponse(user);
+  }
+
+  private async buildProfileResponse(user: User) {
+    const [inventory, tradeStats, inventoryValueRows] = await Promise.all([
+      this.inventoryService.getUserInventory(user.id),
+      this.prisma.trade.aggregate({
+        _count: true,
+        _sum: { userItemsValue: true },
+        where: {
+          userId: user.id,
+          status: {
+            in: [TradeStatus.COMPLETED, TradeStatus.PARTIALLY_COMPLETED],
+          },
+        },
+      }),
+      this.prisma.$queryRaw<Array<{ total_inventory_value: Decimal | null }>>`
+        SELECT SUM(ui.quantity * p.sell_price) AS total_inventory_value
+        FROM "user_inventory" ui
+        JOIN LATERAL (
+          SELECT sell_price
+          FROM "price"
+          WHERE item_details_id = ui.item_details_id
+          ORDER BY created_at DESC
+          LIMIT 1
+        ) p ON true
+        WHERE ui.user_id = ${user.id}
+      `,
+    ]);
 
     return {
       ...user,
-      totalInventoryValue,
-      totalCompletedTrades: tradeCount._count,
-      totalValueTraded: tradeValue._sum.userItemsValue ?? new Decimal(0),
+      totalInventoryValue:
+        inventoryValueRows[0]?.total_inventory_value ?? new Decimal(0),
+      totalCompletedTrades: tradeStats._count,
+      totalValueTraded: tradeStats._sum.userItemsValue ?? new Decimal(0),
       inventory,
     };
   }

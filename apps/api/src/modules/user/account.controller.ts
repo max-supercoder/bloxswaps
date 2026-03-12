@@ -3,6 +3,7 @@ import {
   PublicProfileResponseDto,
   UpdatePublicProfileRequestDto,
   UserBalanceResponseDto,
+  UserProfileResponseDto,
 } from "@bloxswaps/dto";
 import {
   Body,
@@ -43,5 +44,11 @@ export class AccountController {
       session.user.id,
       body.publicProfile,
     );
+  }
+
+  @Get("profile")
+  @SerializeOptions({ type: UserProfileResponseDto })
+  async getOwnProfile(@Session() session: AuthenticatedSession) {
+    return await this.userService.getUserProfile(session.user.id);
   }
 }
