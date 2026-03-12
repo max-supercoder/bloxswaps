@@ -15,14 +15,11 @@ COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
 COPY apps/api/package.json apps/api/
 COPY packages/ ./packages
 
-# Install BE deps (--ignore-scripts skips root lefthook postinstall which needs .git)
-RUN --mount=type=cache,id=pnpm,target=/pnpm/store pnpm install --frozen-lockfile --ignore-scripts --filter @bloxswaps/api...
+# Install BE deps
+RUN --mount=type=cache,id=pnpm,target=/pnpm/store pnpm install --frozen-lockfile --filter @bloxswaps/api...
 
 # Copy source code
 COPY . .
-
-# Build workspace packages skipped by --ignore-scripts (prisma generate, dto tsc)
-RUN pnpm --filter @bloxswaps/database build && pnpm --filter @bloxswaps/dto build && pnpm --filter @bloxswaps/pubsub build
 
 # Build
 RUN pnpm --filter=@bloxswaps/api build
