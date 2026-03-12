@@ -16,14 +16,14 @@ COPY apps/api/package.json apps/api/
 COPY packages/ ./packages
 
 # Install BE deps
-RUN --mount=type=cache,id=pnpm,target=/pnpm/store pnpm install --frozen-lockfile --filter @bloxswaps/api
+RUN --mount=type=cache,id=pnpm,target=/pnpm/store pnpm install --frozen-lockfile --filter @bloxswaps/api...
 
 # Copy source code
 COPY . .
 
 # Build
 RUN pnpm --filter=@bloxswaps/api build
-RUN pnpm --filter=@bloxswaps/api deploy --prod /app/api
+RUN pnpm --filter=@bloxswaps/api deploy --legacy --prod /app/api
 
 FROM node:22-slim AS runtime
 

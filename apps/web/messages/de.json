@@ -1004,7 +1004,8 @@
       "OVERVIEW": "Übersicht",
       "TRANSACTIONS": "Transaktionen",
       "TRADE_HISTORY": "Trade History",
-      "AFFILIATE": "Partner"
+      "AFFILIATE": "Partner",
+      "SETTINGS": "Einstellungen"
     },
     "HEADER": {
       "AVATAR_ALT": "Avatar",
@@ -1055,6 +1056,34 @@
       "FAILED": "Fehler beim Laden des Handels: {message}",
       "UNKNOWN_ERROR": "Unbekannter Fehler",
       "NOT_FOUND": "Handel nicht gefunden"
+    },
+    "SETTINGS": {
+      "PUBLIC_PROFILE": "Öffentliches Profil",
+      "PUBLIC_PROFILE_DESCRIPTION": "Erlauben Sie anderen, Ihr Profil, Ihr Inventar und Ihre Handelsstatistiken einzusehen.",
+      "SHARE_LINK": "Link teilen",
+      "COPY_LINK": "Link kopieren",
+      "LINK_COPIED": "Link kopiert!"
+    }
+  },
+  "PUBLIC_PROFILE": {
+    "PRIVATE_TITLE": "Privates Profil",
+    "PRIVATE_DESCRIPTION": "Dieser Benutzer hat sich dafür entschieden, sein Profil privat zu halten.",
+    "USER_NOT_FOUND": "Benutzer nicht gefunden",
+    "USER_NOT_FOUND_DESCRIPTION": "Wir konnten keinen Benutzer mit diesem Benutzernamen finden.",
+    "INVENTORY": "Bestand",
+    "NO_INVENTORY": "Keine Artikel im Inventar",
+    "STATS": {
+      "TOTAL_INVENTORY_VALUE": "Gesamtwert des Bestands",
+      "COMPLETED_TRADES": "Abgeschlossene Trades",
+      "TOTAL_VALUE_TRADED": "Gesamtwert des Handelsvolumens"
+    },
+    "HEADER": {
+      "AVATAR_ALT": "{name}s Avatar",
+      "OPEN_ROBLOX_PROFILE": "Roblox-Profil anzeigen"
+    },
+    "SEO": {
+      "TITLE": "{username}s Profil – BloxSwaps",
+      "DESCRIPTION": "Zeigen Sie {username}s MM2-Bestand, Handelsstatistiken und Profil auf BloxSwaps an."
     }
   }
 }

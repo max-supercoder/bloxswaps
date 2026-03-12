@@ -2,15 +2,21 @@ import {
   PROXIED_USER_ID_LOOKUP_ENDPOINT,
   PROXIED_USERNAME_LOOKUP_ENDPOINT,
 } from "@api/src/constants/endpoints.constants";
-import { SiteBalanceTransactionReason, User } from "@bloxswaps/database";
+import {
+  SiteBalanceTransactionReason,
+  TradeStatus,
+  User,
+} from "@bloxswaps/database";
 import {
   BadRequestException,
+  ForbiddenException,
   Injectable,
   InternalServerErrorException,
   NotFoundException,
 } from "@nestjs/common";
 import { ConfigService } from "@nestjs/config";
 import Decimal from "decimal.js";
+import { InventoryService } from "../inventory/inventory.service";
 import { PrismaService } from "../prisma/prisma.service";
 
 @Injectable()
@@ -24,6 +30,7 @@ export class UserService {
   constructor(
     private prisma: PrismaService,
     private configService: ConfigService,
+    private inventoryService: InventoryService,
   ) {}
 
   async getRobloxUserByUsername(
@@ -170,6 +177,69 @@ export class UserService {
     } catch {
       throw new BadRequestException("Could not find user");
     }
+  }
+
+  async getPublicProfile(username: User["robloxUsername"]) {
+    const user = await this.getUserByRobloxUsername(username);
+    if (!user.publicProfile)
+      throw new ForbiddenException("This profile is private");
+
+    return this.getProfileData(user);
+  }
+
+  async getProfileData(user: User) {
+    const [inventory, tradeStats, inventoryValueRows] = await Promise.all([
+      this.inventoryService.getUserInventory(user.id),
+      this.prisma.trade.aggregate({
+        _count: true,
+        _sum: { userItemsValue: true },
+        where: {
+          userId: user.id,
+          status: {
+            in: [TradeStatus.COMPLETED, TradeStatus.PARTIALLY_COMPLETED],
+          },
+        },
+      }),
+      this.prisma.$queryRaw<Array<{ total_inventory_value: Decimal | null }>>`
+        SELECT SUM(ui.quantity * p.sell_price) AS total_inventory_value
+        FROM "user_inventory" ui
+        JOIN LATERAL (
+          SELECT sell_price
+          FROM "price"
+          WHERE item_details_id = ui.item_details_id
+          ORDER BY created_at DESC
+          LIMIT 1
+        ) p ON true
+        WHERE ui.user_id = ${user.id}
+      `,
+    ]);
+
+    return {
+      ...user,
+      totalInventoryValue:
+        inventoryValueRows[0]?.total_inventory_value ?? new Decimal(0),
+      totalCompletedTrades: tradeStats._count,
+      totalValueTraded: tradeStats._sum.userItemsValue ?? new Decimal(0),
+      inventory,
+    };
+  }
+
+  async updatePublicProfile(
+    userId: User["id"],
+    publicProfile: User["publicProfile"],
+  ) {
+    await this.prisma.user.update({
+      where: { id: userId },
+      data: { publicProfile },
+    });
+    return { publicProfile };
+  }
+
+  async getPublicProfileSettings(userId: User["id"]) {
+    return this.prisma.user.findUniqueOrThrow({
+      where: { id: userId },
+      select: { publicProfile: true },
+    });
   }
 
   private checkForUserFetchError(response: Response) {

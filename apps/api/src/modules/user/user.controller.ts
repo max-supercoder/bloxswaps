@@ -1,18 +1,17 @@
-import { AuthenticatedSession } from "@api/src/common/types/session.types";
-import { UserBalanceResponseDto } from "@bloxswaps/dto";
-import { Controller, Get, SerializeOptions, Session } from "@nestjs/common";
+import { User } from "@bloxswaps/database";
+import { UserProfileResponseDto } from "@bloxswaps/dto";
+import { Controller, Get, Param, SerializeOptions } from "@nestjs/common";
+import { Public } from "../auth/public.decorator";
 import { UserService } from "./user.service";
-@Controller("user")
+
+@Public()
+@Controller("users")
 export class UserController {
   constructor(private userService: UserService) {}
 
-  @Get("balance")
-  @SerializeOptions({ type: UserBalanceResponseDto })
-  async getUserSiteBalance(
-    @Session() session: AuthenticatedSession,
-  ): Promise<UserBalanceResponseDto> {
-    return {
-      siteBalance: await this.userService.getUserSiteBalance(session.user.id),
-    };
+  @Get(":username")
+  @SerializeOptions({ type: UserProfileResponseDto })
+  async getPublicProfile(@Param("username") username: User["robloxUsername"]) {
+    return await this.userService.getPublicProfile(username);
   }
 }

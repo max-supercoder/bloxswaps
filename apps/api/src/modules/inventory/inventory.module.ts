@@ -6,6 +6,7 @@ import { InventoryService } from "./inventory.service";
 @Module({
   imports: [BotModule],
   providers: [InventoryService],
+  exports: [InventoryService],
   controllers: [InventoryController],
 })
 export class InventoryModule {}
