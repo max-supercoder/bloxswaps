@@ -184,18 +184,10 @@ export class UserService {
     if (!user.publicProfile)
       throw new ForbiddenException("This profile is private");
 
-    return this.buildProfileResponse(user);
+    return this.getProfileData(user);
   }
 
-  async getUserProfile(userId: User["id"]) {
-    const user = await this.prisma.user.findUniqueOrThrow({
-      where: { id: userId },
-    });
-
-    return this.buildProfileResponse(user);
-  }
-
-  private async buildProfileResponse(user: User) {
+  async getProfileData(user: User) {
     const [inventory, tradeStats, inventoryValueRows] = await Promise.all([
       this.inventoryService.getUserInventory(user.id),
       this.prisma.trade.aggregate({

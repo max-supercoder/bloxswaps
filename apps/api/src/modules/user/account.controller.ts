@@ -49,6 +49,6 @@ export class AccountController {
   @Get("profile")
   @SerializeOptions({ type: UserProfileResponseDto })
   async getOwnProfile(@Session() session: AuthenticatedSession) {
-    return await this.userService.getUserProfile(session.user.id);
+    return await this.userService.getProfileData(session.user);
   }
 }
