@@ -26,7 +26,7 @@ RUN pnpm --filter @bloxswaps/database build && pnpm --filter @bloxswaps/dto buil
 
 # Build
 RUN pnpm --filter=@bloxswaps/api build
-RUN pnpm --filter=@bloxswaps/api deploy --prod /app/api
+RUN pnpm --filter=@bloxswaps/api deploy --legacy --prod /app/api
 
 FROM node:22-slim AS runtime
 
