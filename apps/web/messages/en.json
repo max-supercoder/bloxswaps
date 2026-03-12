@@ -170,7 +170,9 @@
         "TITLE": "Cancel Trade",
         "CONFIRM_CANCELLATION": {
           "TITLE": "Confirm Cancellation",
-          "DESCRIPTION": "Are you sure you want to cancel your trade?"
+          "DESCRIPTION": "Are you sure you want to cancel your trade?",
+          "COOLDOWN_PREFIX": "After cancelling, you must wait",
+          "COOLDOWN_SUFFIX": "before starting a new trade."
         },
         "SUCCESS": {
           "TITLE": "Trade Cancelled",
@@ -311,7 +313,15 @@
           "CANCEL_TRADE_LOADING": "Cancelling..."
         },
         "TITLE": "Active Trade",
-        "DESCRIPTION": "Add the bot and accept the trade request in-game."
+        "DESCRIPTION": "Add the bot and accept the trade request in-game.",
+        "YOU_PROVIDE": "YOU PROVIDE",
+        "YOU_RECEIVE": "YOU RECEIVE",
+        "ADD_BOT": "Add Bot",
+        "JOIN_LOBBY": "Join Lobby",
+        "STEP": "Step {order}",
+        "NO_STEPS_FOUND": "No trade steps found.",
+        "PREV": "Prev",
+        "NEXT": "Next"
       },
       "VIEW_TRADE": {
         "TITLE": "Trade Overview",
@@ -1055,6 +1065,41 @@
       "FAILED": "Failed to load trade: {message}",
       "UNKNOWN_ERROR": "Unknown error",
       "NOT_FOUND": "Trade not found"
+    },
+    "TRADE_HISTORY_TABLE": {
+      "COLUMNS": {
+        "TRADE_ID": "Trade ID",
+        "STATUS": "Status",
+        "REASON": "Reason",
+        "UPDATED": "Updated",
+        "USER_ITEMS_VALUE": "User Items Value",
+        "APP_ITEMS_VALUE": "App Items Value",
+        "BOT_TRADES": "Bot Trades"
+      },
+      "FILTER_BY_STATUS": "Filter by status",
+      "STATUSES": {
+        "COMPLETED": "Completed",
+        "CANCELLED": "Cancelled",
+        "PARTIALLY_COMPLETED": "Partially Completed",
+        "IN_PROGRESS": "In Progress"
+      },
+      "COPY_SUCCESS_TITLE": "Copied!",
+      "COPY_SUCCESS_DESC": "Trade ID copied to clipboard.",
+      "COPY_FAILED_TITLE": "Copy failed",
+      "COPY_FAILED_DESC": "Unable to copy trade ID.",
+      "SHOWING_RANGE": "Showing {start} - {end} of {total}",
+      "SHOWING_TOTAL": "({total} total)",
+      "ROWS_PER_PAGE_ARIA": "Rows per page",
+      "ROWS_LABEL": "{count} rows",
+      "BOT_TRADE": {
+        "USER_GAVE": "User Gave",
+        "USER_RECEIVED": "User Received",
+        "NO_ITEMS": "No items",
+        "THIS_TRANSACTION": "This transaction",
+        "HIDE_OTHER_TRADES": "Hide other bot trades",
+        "SHOW_OTHER_TRADES_ONE": "Show {count} other bot trade",
+        "SHOW_OTHER_TRADES_MANY": "Show {count} other bot trades"
+      }
     }
   }
 }

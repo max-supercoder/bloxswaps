@@ -122,7 +122,7 @@ export default function AdminLayoutClient({
   };
 
   return (
-    <div className="min-h-screen bg-[#06080D]">
+    <div dir="ltr" className="min-h-screen bg-[#06080D]">
       <div className="flex flex-col md:flex-row min-h-screen bg-[#030304] overflow-hidden">
         {/* Floating draggable button for mobile */}
         <motion.div

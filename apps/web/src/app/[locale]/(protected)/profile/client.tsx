@@ -13,7 +13,7 @@ import { useAuthStore } from "@web/src/stores/auth";
 import { motion } from "framer-motion";
 import Image from "next/image";
 import { useSearchParams } from "next/navigation";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { Suspense, useMemo } from "react";
 import AffiliateTab from "./_components/AffiliateTab";
 import OverviewTab from "./_components/OverviewTab";
@@ -69,6 +69,8 @@ function ProfileContent({ affiliateCode }: { affiliateCode: string }) {
   const searchParams = useSearchParams();
   const router = useRouter();
   const t = useTranslations("PROFILE");
+  const locale = useLocale();
+  const isRTL = locale === "ar";
   const { user, avatarUrl } = useAuthStore();
 
   const activeTab = useMemo(() => {
@@ -150,7 +152,7 @@ function ProfileContent({ affiliateCode }: { affiliateCode: string }) {
           <Tabs
             aria-label={t("TAB_ARIA")}
             classNames={{
-              base: "w-full",
+              base: `w-full${isRTL ? " flex justify-end" : ""}`,
               tabList:
                 "bg-[#0A0A0B] p-1 rounded-md gap-2 border border-[#1A1A1D]/30",
               cursor:
@@ -158,17 +160,18 @@ function ProfileContent({ affiliateCode }: { affiliateCode: string }) {
               tab: "text-gray-300 data-[selected=true]:text-white data-[selected=true]:font-medium py-1.5 px-4 rounded-md transition-all duration-200",
             }}
             color="primary"
+            dir="ltr"
             radius="lg"
             selectedKey={activeTab}
             size="sm"
             variant="light"
             onSelectionChange={(key) => handleTabChange(key as string)}
           >
-            {PROFILE_TABS.map((tab) => (
+            {(isRTL ? [...PROFILE_TABS].reverse() : PROFILE_TABS).map((tab) => (
               <Tab
                 key={tab.key}
                 title={
-                  <div className="flex items-center gap-1.5">
+                  <div className={`flex items-center gap-1.5${isRTL ? " flex-row-reverse" : ""}`}>
                     {tab.icon}
                     <span className="hidden sm:inline">{t(tab.titleKey)}</span>
                   </div>

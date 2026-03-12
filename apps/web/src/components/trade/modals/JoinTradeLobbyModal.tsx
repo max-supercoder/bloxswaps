@@ -141,6 +141,7 @@ function StepContent({
   };
   noItemsText: string;
 }) {
+  const t = useTranslations();
   const totalGive = step.giveItems.reduce((a, i) => a + i.quantity, 0);
   const totalReceive = step.receiveItems.reduce((a, i) => a + i.quantity, 0);
 
@@ -158,7 +159,7 @@ function StepContent({
             {step.bot.name}
           </p>
           <p className="text-white/30 text-[11px]">
-            Step {step.executionOrder}
+            {t("PAGES.TRADE.JOIN_TRADE_LOBBY.STEP", { order: step.executionOrder })}
           </p>
         </div>
       </div>
@@ -166,7 +167,7 @@ function StepContent({
       {/* Give items */}
       <ItemSection
         items={step.giveItems}
-        label="YOU PROVIDE"
+        label={t("PAGES.TRADE.JOIN_TRADE_LOBBY.YOU_PROVIDE")}
         count={totalGive}
         totalValue={step.giveValue}
         tradeRole={TradeRole.USER}
@@ -176,7 +177,7 @@ function StepContent({
       {/* Receive items */}
       <ItemSection
         items={step.receiveItems}
-        label="YOU RECEIVE"
+        label={t("PAGES.TRADE.JOIN_TRADE_LOBBY.YOU_RECEIVE")}
         count={totalReceive}
         totalValue={step.receiveValue}
         tradeRole={TradeRole.APP}
@@ -233,9 +234,9 @@ const CancelTradePopOver = function CancelTradePopOver({
               weight="fill"
             />
             <p className="text-white/70 text-[11px] leading-snug">
-              After cancelling, you must wait{" "}
+              {t("PAGES.TRADE.CANCEL.CONFIRM_CANCELLATION.COOLDOWN_PREFIX")}{" "}
               <span className="text-amber-400 font-bold">{cooldownText}</span>{" "}
-              before starting a new trade.
+              {t("PAGES.TRADE.CANCEL.CONFIRM_CANCELLATION.COOLDOWN_SUFFIX")}
             </p>
           </div>
         </div>
@@ -298,17 +299,18 @@ const AddBotWarningPopover = function AddBotWarningPopover({
       : "bg-white/2 border border-white/6 text-white/20 cursor-not-allowed",
   );
 
+  const addBotLabel = t("PAGES.TRADE.JOIN_TRADE_LOBBY.ADD_BOT");
   const buttonContent = (
     <span className="flex items-center gap-1.5">
       <UserPlusIcon size={14} />
-      <span>Add Bot</span>
+      <span>{addBotLabel}</span>
     </span>
   );
 
   if (hideAddBotWarning) {
     return (
       <Button
-        aria-label="Add Bot"
+        aria-label={addBotLabel}
         className={buttonClassName}
         disabled={isDisabled}
         onPress={onConfirm}
@@ -328,7 +330,7 @@ const AddBotWarningPopover = function AddBotWarningPopover({
     >
       <PopoverTrigger>
         <Button
-          aria-label="Add Bot"
+          aria-label={addBotLabel}
           className={buttonClassName}
           disabled={isDisabled}
         >
@@ -703,7 +705,7 @@ const JoinTradeLobbyModal = function JoinTradeLobbyModal({
             <StepContent step={viewedStep} noItemsText={noItemsText} />
           ) : (
             <p className="text-white/25 text-xs text-center py-8">
-              No trade steps found.
+              {t("PAGES.TRADE.JOIN_TRADE_LOBBY.NO_STEPS_FOUND")}
             </p>
           )}
         </div>
@@ -725,7 +727,7 @@ const JoinTradeLobbyModal = function JoinTradeLobbyModal({
                 onClick={() => canGoPrev && setViewedIndex((i) => i - 1)}
               >
                 <CaretLeftIcon size={12} />
-                <span>Prev</span>
+                <span>{t("PAGES.TRADE.JOIN_TRADE_LOBBY.PREV")}</span>
               </button>
               <span className="text-[11px] text-white/25">
                 {viewedIndex + 1} / {decoratedSteps.length}
@@ -741,7 +743,7 @@ const JoinTradeLobbyModal = function JoinTradeLobbyModal({
                 type="button"
                 onClick={() => canGoNext && setViewedIndex((i) => i + 1)}
               >
-                <span>Next</span>
+                <span>{t("PAGES.TRADE.JOIN_TRADE_LOBBY.NEXT")}</span>
                 <CaretRightIcon size={12} />
               </button>
             </div>
@@ -779,7 +781,7 @@ const JoinTradeLobbyModal = function JoinTradeLobbyModal({
             >
               <span className="flex items-center gap-1.5">
                 <LinkSimpleIcon size={14} />
-                <span>Join Lobby</span>
+                <span>{t("PAGES.TRADE.JOIN_TRADE_LOBBY.JOIN_LOBBY")}</span>
               </span>
             </Button>
             {/* Add Bot */}

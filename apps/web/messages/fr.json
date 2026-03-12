@@ -170,7 +170,9 @@
         "TITLE": "Annuler Échange",
         "CONFIRM_CANCELLATION": {
           "TITLE": "Confirmer Annulation",
-          "DESCRIPTION": "Êtes-vous sûr d'annuler l'échange ?"
+          "DESCRIPTION": "Êtes-vous sûr d'annuler l'échange ?",
+          "COOLDOWN_PREFIX": "Après l'annulation, vous devez attendre",
+          "COOLDOWN_SUFFIX": "avant de commencer une nouvelle transaction."
         },
         "SUCCESS": {
           "TITLE": "Commerce annulé",
@@ -311,7 +313,15 @@
           "CANCEL_TRADE_LOADING": "Annulation..."
         },
         "TITLE": "Transaction en cours",
-        "DESCRIPTION": "Ajoutez le bot et acceptez la demande de transaction dans le jeu."
+        "DESCRIPTION": "Ajoutez le bot et acceptez la demande de transaction dans le jeu.",
+        "YOU_PROVIDE": "VOUS FOURNISSEZ",
+        "YOU_RECEIVE": "VOUS RECEVEZ",
+        "ADD_BOT": "Ajouter un bot",
+        "JOIN_LOBBY": "Rejoindre le lobby",
+        "STEP": "Étape {order}",
+        "NO_STEPS_FOUND": "Aucune étape de trading trouvée.",
+        "PREV": "Précédent",
+        "NEXT": "Suivant"
       },
       "VIEW_TRADE": {
         "TITLE": "Vue d'ensemble du commerce",
@@ -1055,6 +1065,41 @@
       "FAILED": "Échec du chargement de la transaction : {message}",
       "UNKNOWN_ERROR": "Erreur inconnue",
       "NOT_FOUND": "Transaction introuvable"
+    },
+    "TRADE_HISTORY_TABLE": {
+      "COLUMNS": {
+        "TRADE_ID": "Identifiant de transaction",
+        "STATUS": "Statut",
+        "REASON": "Raison",
+        "UPDATED": "Mis à jour",
+        "USER_ITEMS_VALUE": "Valeur des éléments utilisateur",
+        "APP_ITEMS_VALUE": "Valeur des articles de l'application",
+        "BOT_TRADES": "Transactions par bot"
+      },
+      "FILTER_BY_STATUS": "Filtrer par statut",
+      "STATUSES": {
+        "COMPLETED": "Terminé",
+        "CANCELLED": "Annulé",
+        "PARTIALLY_COMPLETED": "Partiellement terminé",
+        "IN_PROGRESS": "En cours"
+      },
+      "COPY_SUCCESS_TITLE": "Copié !",
+      "COPY_SUCCESS_DESC": "Identifiant de transaction copié dans le presse-papiers.",
+      "COPY_FAILED_TITLE": "Échec de la copie",
+      "COPY_FAILED_DESC": "Impossible de copier l'identifiant de transaction.",
+      "SHOWING_RANGE": "Affichage de {start} - {end} de {total}",
+      "SHOWING_TOTAL": "({total} total)",
+      "ROWS_PER_PAGE_ARIA": "Lignes par page",
+      "ROWS_LABEL": "{count} lignes",
+      "BOT_TRADE": {
+        "USER_GAVE": "Utilisateur Gave",
+        "USER_RECEIVED": "Utilisateur reçu",
+        "NO_ITEMS": "Aucun élément",
+        "THIS_TRANSACTION": "Cette transaction",
+        "HIDE_OTHER_TRADES": "Masquer les autres transactions du bot",
+        "SHOW_OTHER_TRADES_ONE": "Afficher {count} autres transactions du bot",
+        "SHOW_OTHER_TRADES_MANY": "Afficher {count} autres transactions du bot"
+      }
     }
   }
 }

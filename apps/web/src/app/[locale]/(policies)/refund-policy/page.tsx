@@ -10,7 +10,7 @@ export const generateMetadata = async () => {
 
 export default function RefundPolicyPage() {
   return (
-    <main className="bg-primary min-h-screen pb-16 px-0 md:px-4 lg:px-8 relative">
+    <main dir="ltr" className="bg-primary min-h-screen pb-16 px-0 md:px-4 lg:px-8 relative">
       {/* Background elements */}
       <div className="absolute inset-0 bg-custom-radial opacity-50 z-0" />
       <div className="absolute bottom-0 left-0 right-0 h-1/2 bg-linear-to-t from-primary to-transparent z-0" />

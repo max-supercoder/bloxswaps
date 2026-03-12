@@ -112,7 +112,7 @@ export default function UserSection() {
           >
             <div data-loading-skeleton className="flex items-center gap-3">
               {/* Balance skeleton - hidden on mobile, visible on lg screens */}
-              <div className="hidden lg:block mr-2">
+              <div className="hidden lg:block me-4">
                 <div className="w-20 h-8 bg-slate-800/60 rounded-md animate-pulse" />
               </div>
 
@@ -144,7 +144,7 @@ export default function UserSection() {
               className="flex items-center h-full w-full"
             >
               {!isUserLoading && (
-                <div className="hidden lg:block mr-2 opacity-100">
+                <div className="hidden lg:block me-4 opacity-100">
                   <Balance />
                 </div>
               )}
@@ -220,11 +220,11 @@ export default function UserSection() {
                           src={avatarUrl}
                         />
                         {showRealUsername && user?.robloxUsername && (
-                          <span className="text-white text-sm font-medium ml-2">
+                          <span className="text-white text-sm font-medium ms-2">
                             {user.robloxUsername}
                           </span>
                         )}
-                        <CaretDownIcon className="h-4 w-4 ml-1" />
+                        <CaretDownIcon className="h-4 w-4 ms-1" />
                       </motion.div>
                     </PopoverTrigger>
                     <PopoverContent className="bg-[#1A1D26]/40 backdrop-blur-sm">

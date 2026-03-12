@@ -365,7 +365,7 @@ const TooltipContent = ({
 
       {/* Balance Info */}
       <div className="flex justify-between items-center gap-2">
-        <span>Current Balance:</span>
+        <span>{t("PAGES.TRADE.TRADE_CALCULATIONS.CURRENT_BALANCE")}:</span>
         <span className="font-semibold flex items-center gap-1">
           <CoinIcon />
           {siteBalance.toFixed(2)}

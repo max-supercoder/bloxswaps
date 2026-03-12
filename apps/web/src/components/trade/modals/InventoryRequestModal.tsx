@@ -178,7 +178,7 @@ export default function InventoryRequestModal({
             >
               <span className="flex items-center gap-1.5">
                 <LinkSimpleIcon size={14} />
-                <span>Join Lobby</span>
+                <span>{t("PAGES.TRADE.JOIN_TRADE_LOBBY.JOIN_LOBBY")}</span>
               </span>
             </Button>
             <Button
@@ -193,7 +193,7 @@ export default function InventoryRequestModal({
             >
               <span className="flex items-center gap-1.5">
                 <UserPlusIcon size={14} />
-                <span>Add Bot</span>
+                <span>{t("PAGES.TRADE.JOIN_TRADE_LOBBY.ADD_BOT")}</span>
               </span>
             </Button>
           </div>

@@ -170,7 +170,9 @@
         "TITLE": "Anuluj Handel",
         "CONFIRM_CANCELLATION": {
           "TITLE": "Potwierdź Anulowanie",
-          "DESCRIPTION": "Czy na pewno chcesz anulować swój handel?"
+          "DESCRIPTION": "Czy na pewno chcesz anulować swój handel?",
+          "COOLDOWN_PREFIX": "Po anulowaniu musisz poczekać",
+          "COOLDOWN_SUFFIX": "przed rozpoczęciem nowej transakcji."
         },
         "SUCCESS": {
           "TITLE": "Handel anulowany",
@@ -311,7 +313,15 @@
           "CANCEL_TRADE_LOADING": "Anulowanie..."
         },
         "TITLE": "Aktywny handel",
-        "DESCRIPTION": "Dodaj bota i zaakceptuj żądanie handlu w grze."
+        "DESCRIPTION": "Dodaj bota i zaakceptuj żądanie handlu w grze.",
+        "YOU_PROVIDE": "ZAPEWNIASZ",
+        "YOU_RECEIVE": "OTRZYMUJESZ",
+        "ADD_BOT": "Dodaj bota",
+        "JOIN_LOBBY": "Dołącz do lobby",
+        "STEP": "Krok {order}",
+        "NO_STEPS_FOUND": "Nie znaleziono kroków handlowych.",
+        "PREV": "Prev",
+        "NEXT": "Następny"
       },
       "VIEW_TRADE": {
         "TITLE": "Przegląd handlu",
@@ -1055,6 +1065,41 @@
       "FAILED": "Nie udało się załadować transakcji: {message}",
       "UNKNOWN_ERROR": "Nieznany błąd",
       "NOT_FOUND": "Nie znaleziono transakcji"
+    },
+    "TRADE_HISTORY_TABLE": {
+      "COLUMNS": {
+        "TRADE_ID": "Identyfikator transakcji",
+        "STATUS": "Status",
+        "REASON": "Powód",
+        "UPDATED": "Aktualizacja",
+        "USER_ITEMS_VALUE": "Wartość elementów użytkownika",
+        "APP_ITEMS_VALUE": "Wartość elementów aplikacji",
+        "BOT_TRADES": "Transakcje botów"
+      },
+      "FILTER_BY_STATUS": "Filtruj według statusu",
+      "STATUSES": {
+        "COMPLETED": "Zakończone",
+        "CANCELLED": "Anulowane",
+        "PARTIALLY_COMPLETED": "Częściowo ukończone",
+        "IN_PROGRESS": "W toku"
+      },
+      "COPY_SUCCESS_TITLE": "Skopiowane!",
+      "COPY_SUCCESS_DESC": "Identyfikator transakcji skopiowany do schowka.",
+      "COPY_FAILED_TITLE": "Kopiowanie nie powiodło się",
+      "COPY_FAILED_DESC": "Nie można skopiować identyfikatora transakcji.",
+      "SHOWING_RANGE": "Wyświetlanie [[[P2]] - [[[P1]] z [[[P0]]",
+      "SHOWING_TOTAL": "([[P0]]] total)",
+      "ROWS_PER_PAGE_ARIA": "Wiersze na stronę",
+      "ROWS_LABEL": "wiersze {count}",
+      "BOT_TRADE": {
+        "USER_GAVE": "Użytkownik dał",
+        "USER_RECEIVED": "Użytkownik otrzymał",
+        "NO_ITEMS": "Brak elementów",
+        "THIS_TRANSACTION": "Ta transakcja",
+        "HIDE_OTHER_TRADES": "Ukryj inne transakcje bota",
+        "SHOW_OTHER_TRADES_ONE": "Pokaż {count} innego bota handlowego",
+        "SHOW_OTHER_TRADES_MANY": "Pokaż {count} inne transakcje bota"
+      }
     }
   }
 }

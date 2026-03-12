@@ -253,6 +253,7 @@ const CartHeader = React.memo(
     isRight?: boolean;
   }) => (
     <div
+      dir="ltr"
       className={cn(
         "flex items-center gap-2",
         isRight ? "flex-row-reverse" : "flex-row",

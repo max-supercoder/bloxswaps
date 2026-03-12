@@ -13,7 +13,7 @@ import {
 } from "@phosphor-icons/react";
 import { env } from "@web/env.mjs";
 import { AnimatePresence, motion } from "framer-motion";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { useMemo, useState } from "react";
 import { FaDiscord } from "react-icons/fa";
 
@@ -44,6 +44,12 @@ export const FAQCategories = ({
   setSearchTerm,
 }: FAQCategoriesProps) => {
   const t = useTranslations("PAGES.FAQ");
+  const locale = useLocale();
+  const dir = locale === "ar" ? "rtl" : "ltr";
+  const isRTL = locale === "ar";
+  const textStyle = isRTL
+    ? { direction: "rtl" as const, textAlign: "right" as const }
+    : {};
   const [selectedCategory, setSelectedCategory] = useState("general");
 
   const categories = useMemo(
@@ -173,7 +179,7 @@ export const FAQCategories = ({
     "faq-answer text-sm sm:text-base text-zinc-400 relative z-10";
 
   return (
-    <section className="py-8 sm:py-10 md:py-12">
+    <section className="py-8 sm:py-10 md:py-12" dir={dir}>
       <AnimatePresence mode="wait">
         {!searchTerm || searchTerm.trim().length === 0 ? (
           <motion.div
@@ -225,12 +231,12 @@ export const FAQCategories = ({
                               aria-label={item.question}
                               className={accordionItemClass}
                               title={
-                                <p className={accordionTitleClass}>
+                                <p className={accordionTitleClass} style={textStyle}>
                                   {item.question}
                                 </p>
                               }
                             >
-                              <div className={accordionContentClass}>
+                              <div className={accordionContentClass} style={textStyle}>
                                 {item.answer}
                               </div>
                             </AccordionItem>
@@ -253,7 +259,7 @@ export const FAQCategories = ({
             <div className="mb-6 sm:mb-8 md:mb-10">
               <h2 className="text-xl sm:text-2xl md:text-3xl font-bold text-white mb-2 sm:mb-3 md:mb-4">
                 <div className="flex items-center">
-                  <MagnifyingGlassIcon className="mr-3 h-5 w-5 text-accent" />
+                  <MagnifyingGlassIcon className="me-3 h-5 w-5 text-accent" />
                   {t("SEARCH_RESULTS_TITLE")}
                 </div>
               </h2>
@@ -272,10 +278,10 @@ export const FAQCategories = ({
                     aria-label={item.question}
                     className={accordionItemClass}
                     title={
-                      <p className={accordionTitleClass}>{item.question}</p>
+                      <p className={accordionTitleClass} style={textStyle}>{item.question}</p>
                     }
                   >
-                    <div className={accordionContentClass}>{item.answer}</div>
+                    <div className={accordionContentClass} style={textStyle}>{item.answer}</div>
                   </AccordionItem>
                 ))}
               </Accordion>
@@ -303,10 +309,10 @@ export const FAQCategories = ({
       <div className="mt-10 sm:mt-12 md:mt-16 p-4 sm:p-6 bg-linear-to-r from-[#5865F2]/80 to-[#404EED]/80 rounded-xl border border-[#5865F2]/30 relative overflow-hidden">
         <div className="relative z-10 flex flex-col md:flex-row items-center justify-between gap-4 sm:gap-6">
           <div>
-            <h3 className="text-lg sm:text-xl md:text-2xl font-bold text-white mb-1 sm:mb-2 text-center md:text-left">
+            <h3 className="text-lg sm:text-xl md:text-2xl font-bold text-white mb-1 sm:mb-2 text-center md:text-start">
               {t("DISCORD_SUPPORT_TITLE")}
             </h3>
-            <p className="text-sm sm:text-base text-zinc-200 text-center md:text-left">
+            <p className="text-sm sm:text-base text-zinc-200 text-center md:text-start">
               {t("DISCORD_SUPPORT_PROMPT")}
             </p>
           </div>

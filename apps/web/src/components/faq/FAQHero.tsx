@@ -23,7 +23,7 @@ export const FAQHero = ({ searchTerm, setSearchTerm }: FAQHeroProps) => {
           <h1 className="text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-bold text-white mb-3 sm:mb-4 md:mb-6 tracking-tight">
             {t("TITLE")}
           </h1>
-          <p className="text-base sm:text-lg text-zinc-400 max-w-2xl mx-auto px-2 sm:px-0">
+          <p className="text-base sm:text-lg text-zinc-400 max-w-2xl mx-auto px-2 sm:px-0 text-pretty">
             {t("HERO_SUBTITLE")}
           </p>
 

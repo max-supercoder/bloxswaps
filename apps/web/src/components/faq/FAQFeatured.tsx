@@ -3,13 +3,14 @@
 import { Card, CardBody } from "@heroui/react";
 import { ChartBarIcon, InfoIcon, ShieldCheckIcon } from "@phosphor-icons/react";
 import { AnimatePresence, motion } from "framer-motion";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import type { ReactNode } from "react";
 
 interface FeaturedQuestionProps {
   title: string;
   content: ReactNode;
   iconType: "info" | "chart" | "shield";
+  dir?: "ltr" | "rtl";
 }
 
 interface FAQFeaturedProps {
@@ -38,20 +39,31 @@ const FeaturedQuestion = ({
   title,
   content,
   iconType,
+  dir,
 }: FeaturedQuestionProps) => {
+  const isRTL = dir === "rtl";
   return (
     <Card className="bg-dark-blue-two hover:bg-dark-blue-two/80 border-grey/20 transition-all duration-300 h-full relative overflow-hidden">
       {/* Background watermark icon */}
-      <div className="absolute right-0 bottom-0 z-0 transform translate-x-1/4 translate-y-1/4">
+      <div
+        className={`absolute bottom-0 z-0 transform translate-y-1/4 ${isRTL ? "left-0 -translate-x-1/4" : "right-0 translate-x-1/4"}`}
+      >
         <WatermarkIcon type={iconType} />
       </div>
 
       <CardBody className="p-4 sm:p-5 md:p-6 relative z-10">
-        <h3 className="text-lg sm:text-xl font-semibold text-white mb-2 sm:mb-3">
-          {title}
-        </h3>
-        <div className="text-sm sm:text-base text-zinc-400 line-clamp-6">
-          {content}
+        <div
+          style={{
+            direction: dir,
+            textAlign: isRTL ? "right" : "left",
+          }}
+        >
+          <h3 className="text-lg sm:text-xl font-semibold text-white mb-2 sm:mb-3">
+            {title}
+          </h3>
+          <div className="text-sm sm:text-base text-zinc-400 line-clamp-6">
+            {content}
+          </div>
         </div>
       </CardBody>
     </Card>
@@ -60,6 +72,8 @@ const FeaturedQuestion = ({
 
 export const FAQFeatured = ({ searchTerm }: FAQFeaturedProps) => {
   const t = useTranslations("PAGES.FAQ");
+  const locale = useLocale();
+  const dir = locale === "ar" ? "rtl" : "ltr";
 
   const featuredQuestions = [
     {
@@ -122,6 +136,7 @@ export const FAQFeatured = ({ searchTerm }: FAQFeaturedProps) => {
         <motion.section
           animate="visible"
           className="overflow-hidden"
+          dir={dir}
           exit="exit"
           initial="hidden"
           variants={containerVariants}
@@ -139,6 +154,7 @@ export const FAQFeatured = ({ searchTerm }: FAQFeaturedProps) => {
               <FeaturedQuestion
                 key={question.title}
                 content={question.content}
+                dir={dir}
                 iconType={question.iconType}
                 title={question.title}
               />

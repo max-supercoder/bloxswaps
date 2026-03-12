@@ -170,7 +170,9 @@
         "TITLE": "Cancelar Troca",
         "CONFIRM_CANCELLATION": {
           "TITLE": "Confirmar Cancelamento",
-          "DESCRIPTION": "Tem certeza de que deseja cancelar sua troca?"
+          "DESCRIPTION": "Tem certeza de que deseja cancelar sua troca?",
+          "COOLDOWN_PREFIX": "Após o cancelamento, é necessário aguardar",
+          "COOLDOWN_SUFFIX": "antes de iniciar uma nova negociação."
         },
         "SUCCESS": {
           "TITLE": "Comércio cancelado",
@@ -311,7 +313,15 @@
           "CANCEL_TRADE_LOADING": "Cancelando..."
         },
         "TITLE": "Comércio ativo",
-        "DESCRIPTION": "Adicione o bot e aceite o pedido de troca no jogo."
+        "DESCRIPTION": "Adicione o bot e aceite o pedido de troca no jogo.",
+        "YOU_PROVIDE": "VOCÊ FORNECE",
+        "YOU_RECEIVE": "VOCÊ RECEBE",
+        "ADD_BOT": "Adicionar Bot",
+        "JOIN_LOBBY": "Junte-se ao lobby",
+        "STEP": "Passo [[[P0]]",
+        "NO_STEPS_FOUND": "Não foram encontradas etapas de negociação.",
+        "PREV": "Anterior",
+        "NEXT": "Próximo"
       },
       "VIEW_TRADE": {
         "TITLE": "Visão geral do comércio",
@@ -1055,6 +1065,41 @@
       "FAILED": "Falha ao carregar a transação: {message}",
       "UNKNOWN_ERROR": "Erro desconhecido",
       "NOT_FOUND": "Negociação não encontrada"
+    },
+    "TRADE_HISTORY_TABLE": {
+      "COLUMNS": {
+        "TRADE_ID": "ID da negociação",
+        "STATUS": "Status",
+        "REASON": "Motivo",
+        "UPDATED": "Atualizado",
+        "USER_ITEMS_VALUE": "Valor dos itens do utilizador",
+        "APP_ITEMS_VALUE": "Valor dos itens da aplicação",
+        "BOT_TRADES": "Negociações de bots"
+      },
+      "FILTER_BY_STATUS": "Filtrar por estado",
+      "STATUSES": {
+        "COMPLETED": "Concluído",
+        "CANCELLED": "Cancelado",
+        "PARTIALLY_COMPLETED": "Parcialmente concluído",
+        "IN_PROGRESS": "Em andamento"
+      },
+      "COPY_SUCCESS_TITLE": "Copiado!",
+      "COPY_SUCCESS_DESC": "ID de negociação copiado para a área de transferência.",
+      "COPY_FAILED_TITLE": "A cópia falhou",
+      "COPY_FAILED_DESC": "Não é possível copiar o ID da negociação.",
+      "SHOWING_RANGE": "Mostrando [[[P2]] - {end} de [[[P0]]",
+      "SHOWING_TOTAL": "({total} total)",
+      "ROWS_PER_PAGE_ARIA": "Linhas por página",
+      "ROWS_LABEL": "linhas {count}",
+      "BOT_TRADE": {
+        "USER_GAVE": "O utilizador deu",
+        "USER_RECEIVED": "Utilizador Recebido",
+        "NO_ITEMS": "Nenhum item",
+        "THIS_TRANSACTION": "Esta transação",
+        "HIDE_OTHER_TRADES": "Ocultar outras negociações de bots",
+        "SHOW_OTHER_TRADES_ONE": "Mostrar {count} outro bot de negociação",
+        "SHOW_OTHER_TRADES_MANY": "Mostrar {count} outros negócios de bots"
+      }
     }
   }
 }
