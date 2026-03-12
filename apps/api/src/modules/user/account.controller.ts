@@ -1,6 +1,6 @@
 import { AuthenticatedSession } from "@api/src/common/types/session.types";
 import {
-  PublicProfileSettingsResponseDto,
+  PublicProfileResponseDto,
   TogglePublicProfileRequestDto,
   UserBalanceResponseDto,
 } from "@bloxswaps/dto";
@@ -27,19 +27,19 @@ export class AccountController {
     };
   }
 
-  @Get("public-profile")
-  @SerializeOptions({ type: PublicProfileSettingsResponseDto })
+  @Get("profile/public")
+  @SerializeOptions({ type: PublicProfileResponseDto })
   async getPublicProfileSetting(@Session() session: AuthenticatedSession) {
     return await this.userService.getPublicProfileSettings(session.user.id);
   }
 
-  @Patch("public-profile")
-  @SerializeOptions({ type: PublicProfileSettingsResponseDto })
-  async togglePublicProfile(
+  @Patch("profile/public")
+  @SerializeOptions({ type: PublicProfileResponseDto })
+  async updatePublicProfile(
     @Session() session: AuthenticatedSession,
     @Body(ValidationPipe) body: TogglePublicProfileRequestDto,
   ) {
-    return await this.userService.togglePublicProfile(
+    return await this.userService.updatePublicProfile(
       session.user.id,
       body.publicProfile,
     );

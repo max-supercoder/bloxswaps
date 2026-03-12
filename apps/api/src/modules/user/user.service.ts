@@ -231,7 +231,7 @@ export class UserService {
     };
   }
 
-  async togglePublicProfile(
+  async updatePublicProfile(
     userId: User["id"],
     publicProfile: User["publicProfile"],
   ) {
