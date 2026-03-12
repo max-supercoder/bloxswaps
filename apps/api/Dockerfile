@@ -16,7 +16,7 @@ COPY apps/api/package.json apps/api/
 COPY packages/ ./packages
 
 # Install BE deps
-RUN --mount=type=cache,id=pnpm,target=/pnpm/store pnpm install --frozen-lockfile --ignore-scripts --filter @bloxswaps/api
+RUN --mount=type=cache,id=pnpm,target=/pnpm/store pnpm install --frozen-lockfile --filter @bloxswaps/api
 
 # Copy source code
 COPY . .
