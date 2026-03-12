@@ -99,7 +99,7 @@
   },
   "NAV": {
     "FAQ": "الأسئلة الشائعة",
-    "CREATOR_CODE": "رمز الصانع",
+    "CREATOR_CODE": "كود صانع المحتوى",
     "VALUES": "القيم",
     "TRADE_CHECKER": "مدقق التبادل"
   },
@@ -862,7 +862,7 @@
     },
     "PROGRESS": {
       "HEADER": {
-        "DEFAULT_TITLE": "تقدم رمز الصانع",
+        "DEFAULT_TITLE": "تقدم كود صانع المحتوى",
         "DEFAULT_SUBTITLE": "تتبع أهدافك في التريد"
       },
       "TRADING_GOALS": "أهداف التريد",
@@ -881,7 +881,7 @@
         "TOTAL_REWARDS_EARNED": "إجمالي المكافآت المكتسبة"
       },
       "ARIA_LABELS": {
-        "CREATOR_CODE_PROGRESS": "تقدم رمز الصانع",
+        "CREATOR_CODE_PROGRESS": "تقدم كود صانع المحتوى",
         "CURRENT_MILESTONE_PROGRESS": "تقدم الإنجاز الحالي",
         "PROGRESS_TO_AMOUNT": "التقدم نحو {amount} عملة"
       }
