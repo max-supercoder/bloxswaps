@@ -1,6 +1,6 @@
 "use client";
 
-import { Button, Spinner, Switch } from "@heroui/react";
+import { Button, Card, Spinner, Switch } from "@heroui/react";
 import { cn } from "@heroui/theme";
 import { CheckIcon, CopyIcon, EyeIcon, LinkIcon } from "@phosphor-icons/react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -78,25 +78,17 @@ export default function SettingsTab() {
     >
       {/* Public Profile Toggle */}
       <motion.div className="will-change-transform" variants={cardVariants}>
-        <div
-          className={cn(
-            "relative p-6 rounded-xl",
-            "bg-linear-to-b from-white/[0.05] to-accent/[0.03]",
-            "before:content-[''] before:absolute before:inset-0 before:bg-linear-to-b before:from-white/[0.05] before:to-[#06080D]/5 before:rounded-xl before:-z-10",
-            "after:content-[''] after:w-full after:scale-50 after:h-0.5 after:absolute after:bottom-0 after:translate-y-px after:bg-accent after:-z-15 after:rounded-full",
-            "border border-white/[0.06]",
-          )}
-        >
+        <Card className="p-5 bg-[#1F2937]/40 backdrop-blur-sm rounded-xl border-t border-white/5">
           <div className="flex items-center justify-between gap-6">
-            <div className="flex items-center gap-4">
-              <div className="flex items-center justify-center w-10 h-10 rounded-xl bg-linear-to-b from-white/10 to-white/[0.02] border border-white/10">
-                <EyeIcon className="h-5 w-5 text-accent" weight="duotone" />
+            <div className="flex items-center gap-3">
+              <div className="flex items-center justify-center w-9 h-9 rounded-lg bg-accent/10 border border-accent/20 shrink-0">
+                <EyeIcon className="h-4 w-4 text-accent" weight="duotone" />
               </div>
               <div>
-                <h3 className="text-white font-semibold">
+                <h3 className="text-white font-medium">
                   {t("PUBLIC_PROFILE")}
                 </h3>
-                <p className="text-[#CEDDFF]/40 text-sm mt-0.5">
+                <p className="text-gray-400 text-sm mt-0.5">
                   {t("PUBLIC_PROFILE_DESCRIPTION")}
                 </p>
               </div>
@@ -118,27 +110,21 @@ export default function SettingsTab() {
               onValueChange={(value) => mutation.mutate(value)}
             />
           </div>
-        </div>
+        </Card>
       </motion.div>
 
       {/* Share Link */}
       {isPublic && shareUrl && (
         <motion.div className="will-change-transform" variants={cardVariants}>
-          <div
-            className={cn(
-              "relative p-6 rounded-xl",
-              "bg-linear-to-b from-white/[0.04] to-transparent",
-              "border border-white/[0.06]",
-            )}
-          >
+          <Card className="p-5 bg-[#1F2937]/40 backdrop-blur-sm rounded-xl border-t border-white/5">
             <div className="flex items-center gap-2 mb-3">
               <LinkIcon className="h-4 w-4 text-accent" weight="duotone" />
-              <p className="text-[#CEDDFF]/50 text-xs font-semibold uppercase tracking-wider">
+              <p className="text-gray-400 text-xs font-medium">
                 {t("SHARE_LINK")}
               </p>
             </div>
             <div className="flex items-center gap-2">
-              <div className="flex-1 bg-[#0A0A0B] border border-white/[0.06] rounded-lg px-4 py-2.5 font-mono text-sm text-white/70 truncate">
+              <div className="flex-1 bg-black/20 border border-slate-700 rounded-lg px-4 py-2.5 font-mono text-sm text-white/70 truncate">
                 {shareUrl}
               </div>
               <Button
@@ -162,7 +148,7 @@ export default function SettingsTab() {
                 {copied ? t("LINK_COPIED") : t("COPY_LINK")}
               </Button>
             </div>
-          </div>
+          </Card>
         </motion.div>
       )}
     </motion.div>
