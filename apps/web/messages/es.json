@@ -45,8 +45,8 @@
     },
     "PAGINATION": {
       "ROWS_PER_PAGE": "Filas por página",
-      "ROWS_LABEL": "{count} filas",
-      "SHOWING_RANGE": "Mostrar {start}-{end} de {total} artículos"
+      "ROWS_LABEL": "{count, number} filas",
+      "SHOWING_RANGE": "Mostrar {start, number}-{end, number} de {total, number} artículos"
     }
   },
   "EARN_COINS_MODAL": {
@@ -1056,10 +1056,10 @@
       "FILTER_BY_REASON": "Filtrar por motivo",
       "RELATED_BOT": "Bot #{id}",
       "RELATED_NONE": "-",
-      "SHOWING_RANGE": "Mostrando {start} - {end} de {total}",
-      "SHOWING_TOTAL": "({total} total)",
+      "SHOWING_RANGE": "Mostrando {start, number} - {end, number} de {total, number}",
+      "SHOWING_TOTAL": "({total, number} total)",
       "ROWS_PER_PAGE_ARIA": "Filas por página",
-      "ROWS_LABEL": "{count} filas"
+      "ROWS_LABEL": "{count, number} filas"
     },
     "TRANSACTION_DETAILS": {
       "LOADING": "Cargando detalles de la operación...",
@@ -1088,18 +1088,18 @@
       "COPY_SUCCESS_DESC": "ID de operación copiado al portapapeles.",
       "COPY_FAILED_TITLE": "Error al copiar.",
       "COPY_FAILED_DESC": "No se puede copiar el ID de la operación.",
-      "SHOWING_RANGE": "Mostrando {start} - {end} de {total}",
-      "SHOWING_TOTAL": "({total} total)",
+      "SHOWING_RANGE": "Mostrando {start, number} - {end, number} de {total, number}",
+      "SHOWING_TOTAL": "({total, number} total)",
       "ROWS_PER_PAGE_ARIA": "Filas por página",
-      "ROWS_LABEL": "{count} filas",
+      "ROWS_LABEL": "{count, number} filas",
       "BOT_TRADE": {
         "USER_GAVE": "Usuario Gave",
         "USER_RECEIVED": "Usuario recibido",
         "NO_ITEMS": "Sin elementos",
         "THIS_TRANSACTION": "Esta transacción",
         "HIDE_OTHER_TRADES": "Ocultar otras operaciones del bot.",
-        "SHOW_OTHER_TRADES_ONE": "Mostrar {count} otras operaciones del bot.",
-        "SHOW_OTHER_TRADES_MANY": "Mostrar {count} otras operaciones del bot."
+        "SHOW_OTHER_TRADES_ONE": "Mostrar {count, number} otras operaciones del bot.",
+        "SHOW_OTHER_TRADES_MANY": "Mostrar {count, number} otras operaciones del bot."
       }
     },
     "SETTINGS": {

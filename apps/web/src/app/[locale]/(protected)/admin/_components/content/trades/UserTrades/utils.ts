@@ -1,9 +1,3 @@
-export const PAGE_SIZE_OPTIONS = [
-  { key: "10", label: "10 rows" },
-  { key: "25", label: "25 rows" },
-  { key: "50", label: "50 rows" },
-];
-
 export const getTradeStatusColor = (status: string) => {
   switch (status) {
     case "COMPLETED":

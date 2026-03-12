@@ -45,8 +45,8 @@
     },
     "PAGINATION": {
       "ROWS_PER_PAGE": "Wiersze na stronę",
-      "ROWS_LABEL": "{count} wierszy",
-      "SHOWING_RANGE": "Wyświetlanie {start}-{end} z {total} pozycji"
+      "ROWS_LABEL": "{count, number} wierszy",
+      "SHOWING_RANGE": "Wyświetlanie {start, number}-{end, number} z {total, number} pozycji"
     }
   },
   "EARN_COINS_MODAL": {
@@ -1056,10 +1056,10 @@
       "FILTER_BY_REASON": "Filtruj według powodu",
       "RELATED_BOT": "Bot #{id}",
       "RELATED_NONE": "-",
-      "SHOWING_RANGE": "Wyświetlanie {start} - {end} z {total}",
-      "SHOWING_TOTAL": "({total} total)",
+      "SHOWING_RANGE": "Wyświetlanie {start, number} - {end, number} z {total, number}",
+      "SHOWING_TOTAL": "({total, number} total)",
       "ROWS_PER_PAGE_ARIA": "Wiersze na stronę",
-      "ROWS_LABEL": "{count} wierszy"
+      "ROWS_LABEL": "{count, number} wierszy"
     },
     "TRANSACTION_DETAILS": {
       "LOADING": "Ładowanie szczegółów transakcji...",
@@ -1088,18 +1088,18 @@
       "COPY_SUCCESS_DESC": "Identyfikator transakcji skopiowany do schowka.",
       "COPY_FAILED_TITLE": "Kopiowanie nie powiodło się",
       "COPY_FAILED_DESC": "Nie można skopiować identyfikatora transakcji.",
-      "SHOWING_RANGE": "Wyświetlanie [[[P2]] - [[[P1]] z [[[P0]]",
-      "SHOWING_TOTAL": "([[P0]]] total)",
+      "SHOWING_RANGE": "Wyświetlanie {start, number} - {end, number} z {total, number}",
+      "SHOWING_TOTAL": "({total, number} total)",
       "ROWS_PER_PAGE_ARIA": "Wiersze na stronę",
-      "ROWS_LABEL": "wiersze {count}",
+      "ROWS_LABEL": "{count, number} wierszy",
       "BOT_TRADE": {
         "USER_GAVE": "Użytkownik dał",
         "USER_RECEIVED": "Użytkownik otrzymał",
         "NO_ITEMS": "Brak elementów",
         "THIS_TRANSACTION": "Ta transakcja",
         "HIDE_OTHER_TRADES": "Ukryj inne transakcje bota",
-        "SHOW_OTHER_TRADES_ONE": "Pokaż {count} innego bota handlowego",
-        "SHOW_OTHER_TRADES_MANY": "Pokaż {count} inne transakcje bota"
+        "SHOW_OTHER_TRADES_ONE": "Pokaż {count, number} innego bota handlowego",
+        "SHOW_OTHER_TRADES_MANY": "Pokaż {count, number} inne transakcje bota"
       }
     },
     "SETTINGS": {

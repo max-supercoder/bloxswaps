@@ -1014,7 +1014,8 @@
       "OVERVIEW": "نظرة عامة",
       "TRANSACTIONS": "المعاملات",
       "TRADE_HISTORY": "سجل التبادلات",
-      "AFFILIATE": "تسويق"
+      "AFFILIATE": "تسويق",
+      "SETTINGS": "الإعدادات"
     },
     "HEADER": {
       "AVATAR_ALT": "الصورة الرمزية",
@@ -1101,6 +1102,34 @@
         "SHOW_OTHER_TRADES_ONE": "اعرض {count} تريد الروبوتات الأخرى",
         "SHOW_OTHER_TRADES_MANY": "اعرض {count} صفقات الروبوت الأخرى"
       }
+    },
+    "SETTINGS": {
+      "PUBLIC_PROFILE": "الملف الشخصي العام",
+      "PUBLIC_PROFILE_DESCRIPTION": "اسمح للآخرين بمشاهدة ملفك الشخصي، والمخزون، وإحصائيات التداول.",
+      "SHARE_LINK": "رابط المشاركة",
+      "COPY_LINK": "نسخ الرابط",
+      "LINK_COPIED": "تم نسخ الرابط"
+    }
+  },
+  "PUBLIC_PROFILE": {
+    "PRIVATE_TITLE": "الملف الشخصي الخاص",
+    "PRIVATE_DESCRIPTION": "اختار هذا المستخدم الحفاظ على خصوصية ملفه الشخصي.",
+    "USER_NOT_FOUND": "المستخدم غير موجود",
+    "USER_NOT_FOUND_DESCRIPTION": "لم نتمكن من العثور على مستخدم باسم المستخدم هذا.",
+    "INVENTORY": "المخزون",
+    "NO_INVENTORY": "لا توجد عناصر في المخزون",
+    "STATS": {
+      "TOTAL_INVENTORY_VALUE": "إجمالي قيمة المخزون",
+      "COMPLETED_TRADES": "التداولات المكتملة",
+      "TOTAL_VALUE_TRADED": "إجمالي القيمة المتداولة"
+    },
+    "HEADER": {
+      "AVATAR_ALT": "الصورة الرمزية لـ {name}",
+      "OPEN_ROBLOX_PROFILE": "عرض الملف الشخصي لروبلوكس"
+    },
+    "SEO": {
+      "TITLE": "ملف {username} - BloxSwaps",
+      "DESCRIPTION": "اعرض مخزون {username} MM2 الخاص بـ {username} وإحصائيات التداول والملف الشخصي على BloxSwaps."
     }
   }
 }

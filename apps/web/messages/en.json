@@ -45,8 +45,8 @@
     },
     "PAGINATION": {
       "ROWS_PER_PAGE": "Rows per page",
-      "ROWS_LABEL": "{count, number, precise} rows",
-      "SHOWING_RANGE": "Showing {start, number, precise}–{end, number, precise} of {total, number, precise} items"
+      "ROWS_LABEL": "{count, number} rows",
+      "SHOWING_RANGE": "Showing {start, number}–{end, number} of {total, number} items"
     }
   },
   "EARN_COINS_MODAL": {
@@ -318,7 +318,7 @@
         "YOU_RECEIVE": "YOU RECEIVE",
         "ADD_BOT": "Add Bot",
         "JOIN_LOBBY": "Join Lobby",
-        "STEP": "Step {order}",
+        "STEP": "Step {order, number}",
         "NO_STEPS_FOUND": "No trade steps found.",
         "PREV": "Prev",
         "NEXT": "Next"
@@ -1056,10 +1056,10 @@
       "FILTER_BY_REASON": "Filter by reason",
       "RELATED_BOT": "Bot #{id}",
       "RELATED_NONE": "-",
-      "SHOWING_RANGE": "Showing {start} - {end} of {total}",
-      "SHOWING_TOTAL": "({total} total)",
+      "SHOWING_RANGE": "Showing {start, number} - {end, number} of {total, number}",
+      "SHOWING_TOTAL": "({total, number} total)",
       "ROWS_PER_PAGE_ARIA": "Rows per page",
-      "ROWS_LABEL": "{count} rows"
+      "ROWS_LABEL": "{count, number} rows"
     },
     "TRANSACTION_DETAILS": {
       "LOADING": "Loading trade details...",
@@ -1088,18 +1088,18 @@
       "COPY_SUCCESS_DESC": "Trade ID copied to clipboard.",
       "COPY_FAILED_TITLE": "Copy failed",
       "COPY_FAILED_DESC": "Unable to copy trade ID.",
-      "SHOWING_RANGE": "Showing {start} - {end} of {total}",
-      "SHOWING_TOTAL": "({total} total)",
+      "SHOWING_RANGE": "Showing {start, number} - {end, number} of {total, number}",
+      "SHOWING_TOTAL": "({total, number} total)",
       "ROWS_PER_PAGE_ARIA": "Rows per page",
-      "ROWS_LABEL": "{count} rows",
+      "ROWS_LABEL": "{count, number} rows",
       "BOT_TRADE": {
         "USER_GAVE": "User Gave",
         "USER_RECEIVED": "User Received",
         "NO_ITEMS": "No items",
         "THIS_TRANSACTION": "This transaction",
         "HIDE_OTHER_TRADES": "Hide other bot trades",
-        "SHOW_OTHER_TRADES_ONE": "Show {count, number, percise} other bot trade",
-        "SHOW_OTHER_TRADES_MANY": "Show {count, number, percise} other bot trades"
+        "SHOW_OTHER_TRADES_ONE": "Show {count, number} other bot trade",
+        "SHOW_OTHER_TRADES_MANY": "Show {count, number} other bot trades"
       }
     },
     "SETTINGS": {

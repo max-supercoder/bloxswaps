@@ -45,8 +45,8 @@
     },
     "PAGINATION": {
       "ROWS_PER_PAGE": "Строки на странице",
-      "ROWS_LABEL": "{count} рядов",
-      "SHOWING_RANGE": "Показывать {start}-{end} из {total} элементов"
+      "ROWS_LABEL": "{count, number} рядов",
+      "SHOWING_RANGE": "Показывать {start, number}-{end, number} из {total, number} элементов"
     }
   },
   "EARN_COINS_MODAL": {
@@ -1056,10 +1056,10 @@
       "FILTER_BY_REASON": "Фильтр по причине",
       "RELATED_BOT": "Бот #{id}",
       "RELATED_NONE": "-",
-      "SHOWING_RANGE": "Показывая {start} - {end} из {total}",
-      "SHOWING_TOTAL": "({total} всего)",
+      "SHOWING_RANGE": "Показывая {start, number} - {end, number} из {total, number}",
+      "SHOWING_TOTAL": "({total, number} всего)",
       "ROWS_PER_PAGE_ARIA": "Строки на странице",
-      "ROWS_LABEL": "{count} рядов"
+      "ROWS_LABEL": "{count, number} рядов"
     },
     "TRANSACTION_DETAILS": {
       "LOADING": "Загрузка информации о сделке...",
@@ -1088,18 +1088,18 @@
       "COPY_SUCCESS_DESC": "Торговый идентификатор скопирован в буфер обмена.",
       "COPY_FAILED_TITLE": "Копирование не удалось",
       "COPY_FAILED_DESC": "Невозможно скопировать торговый идентификатор.",
-      "SHOWING_RANGE": "Показывая [[[P2]] - [[[P1]] из [[[P0]]",
-      "SHOWING_TOTAL": "({total} всего)",
+      "SHOWING_RANGE": "Показывая {start, number} - {end, number} из {total, number}",
+      "SHOWING_TOTAL": "({total, number} всего)",
       "ROWS_PER_PAGE_ARIA": "Строки на странице",
-      "ROWS_LABEL": "[[[P0]] ряды",
+      "ROWS_LABEL": "{count, number} рядов",
       "BOT_TRADE": {
         "USER_GAVE": "Пользователь дал",
         "USER_RECEIVED": "Пользователь получен",
         "NO_ITEMS": "Нет элементов",
         "THIS_TRANSACTION": "Эта сделка",
         "HIDE_OTHER_TRADES": "Скрыть другие торговые операции бота",
-        "SHOW_OTHER_TRADES_ONE": "Показать [[[P0]] другие торговые боты",
-        "SHOW_OTHER_TRADES_MANY": "Показать [[[P0]] другие сделки бота"
+        "SHOW_OTHER_TRADES_ONE": "Показать {count, number} другие торговые боты",
+        "SHOW_OTHER_TRADES_MANY": "Показать {count, number} другие сделки бота"
       }
     },
     "SETTINGS": {

@@ -45,8 +45,8 @@
     },
     "PAGINATION": {
       "ROWS_PER_PAGE": "Linhas por página",
-      "ROWS_LABEL": "{count} linhas",
-      "SHOWING_RANGE": "Mostrar {start}-{end} de {total} itens"
+      "ROWS_LABEL": "{count, number} linhas",
+      "SHOWING_RANGE": "Mostrar {start, number}-{end, number} de {total, number} itens"
     }
   },
   "EARN_COINS_MODAL": {
@@ -1056,10 +1056,10 @@
       "FILTER_BY_REASON": "Filtrar por motivo",
       "RELATED_BOT": "Bot #{id}",
       "RELATED_NONE": "-",
-      "SHOWING_RANGE": "Mostrando {start} - {end} de {total}",
-      "SHOWING_TOTAL": "({total} total)",
+      "SHOWING_RANGE": "Mostrando {start, number} - {end, number} de {total, number}",
+      "SHOWING_TOTAL": "({total, number} total)",
       "ROWS_PER_PAGE_ARIA": "Linhas por página",
-      "ROWS_LABEL": "{count} linhas"
+      "ROWS_LABEL": "{count, number} linhas"
     },
     "TRANSACTION_DETAILS": {
       "LOADING": "Carregando detalhes da negociação...",
@@ -1088,18 +1088,18 @@
       "COPY_SUCCESS_DESC": "ID de negociação copiado para a área de transferência.",
       "COPY_FAILED_TITLE": "A cópia falhou",
       "COPY_FAILED_DESC": "Não é possível copiar o ID da negociação.",
-      "SHOWING_RANGE": "Mostrando [[[P2]] - {end} de [[[P0]]",
-      "SHOWING_TOTAL": "({total} total)",
+      "SHOWING_RANGE": "Mostrando {start, number} - {end, number} de {total, number}",
+      "SHOWING_TOTAL": "({total, number} total)",
       "ROWS_PER_PAGE_ARIA": "Linhas por página",
-      "ROWS_LABEL": "linhas {count}",
+      "ROWS_LABEL": "{count, number} linhas",
       "BOT_TRADE": {
         "USER_GAVE": "O utilizador deu",
         "USER_RECEIVED": "Utilizador Recebido",
         "NO_ITEMS": "Nenhum item",
         "THIS_TRANSACTION": "Esta transação",
         "HIDE_OTHER_TRADES": "Ocultar outras negociações de bots",
-        "SHOW_OTHER_TRADES_ONE": "Mostrar {count} outro bot de negociação",
-        "SHOW_OTHER_TRADES_MANY": "Mostrar {count} outros negócios de bots"
+        "SHOW_OTHER_TRADES_ONE": "Mostrar {count, number} outro bot de negociação",
+        "SHOW_OTHER_TRADES_MANY": "Mostrar {count, number} outros negócios de bots"
       }
     },
     "SETTINGS": {

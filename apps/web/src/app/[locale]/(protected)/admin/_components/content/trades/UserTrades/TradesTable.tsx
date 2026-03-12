@@ -25,16 +25,11 @@ import {
   PackageIcon,
 } from "@phosphor-icons/react";
 import type { TradeResponseDto } from "@web/src/@types/api.responses";
+import { PAGE_SIZE_OPTIONS } from "@web/src/lib/constants";
 import { useTranslations } from "next-intl";
 import { useMemo, useState } from "react";
-
 import { BotTradeDetails } from "./BotTradeDetails";
-import {
-  ALL_STATUSES,
-  formatDate,
-  getTradeStatusColor,
-  PAGE_SIZE_OPTIONS,
-} from "./utils";
+import { ALL_STATUSES, formatDate, getTradeStatusColor } from "./utils";
 
 type SortDir = "asc" | "desc";
 
@@ -351,8 +346,8 @@ export function TradesTable({ trades }: TradesTableProps) {
             }}
           >
             {PAGE_SIZE_OPTIONS.map((n) => (
-              <SelectItem key={n.key}>
-                {tTable("ROWS_LABEL", { count: n.key })}
+              <SelectItem key={n}>
+                {tTable("ROWS_LABEL", { count: n })}
               </SelectItem>
             ))}
           </Select>
