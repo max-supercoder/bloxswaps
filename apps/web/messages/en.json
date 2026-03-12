@@ -1014,7 +1014,8 @@
       "OVERVIEW": "Overview",
       "TRANSACTIONS": "Transactions",
       "TRADE_HISTORY": "Trade History",
-      "AFFILIATE": "Affiliate"
+      "AFFILIATE": "Affiliate",
+      "SETTINGS": "Settings"
     },
     "HEADER": {
       "AVATAR_ALT": "Avatar",
@@ -1100,6 +1101,34 @@
         "SHOW_OTHER_TRADES_ONE": "Show {count} other bot trade",
         "SHOW_OTHER_TRADES_MANY": "Show {count} other bot trades"
       }
+    },
+    "SETTINGS": {
+      "PUBLIC_PROFILE": "Public Profile",
+      "PUBLIC_PROFILE_DESCRIPTION": "Allow others to view your profile, inventory, and trade stats.",
+      "SHARE_LINK": "Share Link",
+      "COPY_LINK": "Copy Link",
+      "LINK_COPIED": "Link copied!"
+    }
+  },
+  "PUBLIC_PROFILE": {
+    "PRIVATE_TITLE": "Private Profile",
+    "PRIVATE_DESCRIPTION": "This user has chosen to keep their profile private.",
+    "USER_NOT_FOUND": "User not found",
+    "USER_NOT_FOUND_DESCRIPTION": "We couldn't find a user with that username.",
+    "INVENTORY": "Inventory",
+    "NO_INVENTORY": "No items in inventory",
+    "STATS": {
+      "TOTAL_INVENTORY_VALUE": "Total Inventory Value",
+      "COMPLETED_TRADES": "Completed Trades",
+      "TOTAL_VALUE_TRADED": "Total Value Traded"
+    },
+    "HEADER": {
+      "AVATAR_ALT": "{name}'s avatar",
+      "OPEN_ROBLOX_PROFILE": "View Roblox profile"
+    },
+    "SEO": {
+      "TITLE": "{username}'s Profile - BloxSwaps",
+      "DESCRIPTION": "View {username}'s MM2 inventory, trade stats, and profile on BloxSwaps."
     }
   }
 }

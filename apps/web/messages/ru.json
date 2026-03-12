@@ -1014,7 +1014,8 @@
       "OVERVIEW": "Обзор",
       "TRANSACTIONS": "Сделки",
       "TRADE_HISTORY": "Trade History",
-      "AFFILIATE": "Партнер"
+      "AFFILIATE": "Партнер",
+      "SETTINGS": "Настройки"
     },
     "HEADER": {
       "AVATAR_ALT": "Аватар",
@@ -1100,6 +1101,34 @@
         "SHOW_OTHER_TRADES_ONE": "Показать [[[P0]] другие торговые боты",
         "SHOW_OTHER_TRADES_MANY": "Показать [[[P0]] другие сделки бота"
       }
+    },
+    "SETTINGS": {
+      "PUBLIC_PROFILE": "Публичный профиль",
+      "PUBLIC_PROFILE_DESCRIPTION": "Разрешите другим просматривать ваш профиль, инвентарь и торговую статистику.",
+      "SHARE_LINK": "Поделиться ссылкой",
+      "COPY_LINK": "Копировать ссылку",
+      "LINK_COPIED": "Ссылка скопирована!"
+    }
+  },
+  "PUBLIC_PROFILE": {
+    "PRIVATE_TITLE": "Личный профиль",
+    "PRIVATE_DESCRIPTION": "Этот пользователь решил сохранить свой профиль в тайне.",
+    "USER_NOT_FOUND": "Пользователь не найден",
+    "USER_NOT_FOUND_DESCRIPTION": "Мы не смогли найти пользователя с таким именем пользователя.",
+    "INVENTORY": "Инвентарь",
+    "NO_INVENTORY": "Нет предметов в инвентаре",
+    "STATS": {
+      "TOTAL_INVENTORY_VALUE": "Общая стоимость инвентаря",
+      "COMPLETED_TRADES": "Завершенные сделки",
+      "TOTAL_VALUE_TRADED": "Общая стоимость сделок"
+    },
+    "HEADER": {
+      "AVATAR_ALT": "аватар [[[P0]]",
+      "OPEN_ROBLOX_PROFILE": "Посмотреть профиль Roblox"
+    },
+    "SEO": {
+      "TITLE": "{username}'s Profile - BloxSwaps",
+      "DESCRIPTION": "Посмотреть инвентарь, торговую статистику и профиль [[[P0]] в MM2 на BloxSwaps."
     }
   }
 }

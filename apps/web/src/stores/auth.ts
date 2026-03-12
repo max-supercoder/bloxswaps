@@ -213,19 +213,7 @@ export const useAuthStore = create<AuthState & AuthActions>()(
         if (!user || !user.robloxUserId) return;
         set({ isLoading: true });
         try {
-          const avatarUrl: string = await fetch(
-            `https://thumbnails.roproxy.com/v1/users/avatar-headshot?userIds=${user.robloxUserId}&size=150x150&format=Png&isCircular=false`,
-            {
-              method: "GET",
-              referrerPolicy: "no-referrer",
-            },
-          )
-            .then(async (response) => {
-              return (await response.json()).data[0].imageUrl;
-            })
-            .catch((e: Error) => {
-              throw Error(e.message);
-            });
+          const avatarUrl = await fetchRobloxAvatar(user.robloxUserId);
 
           if (avatarUrl) {
             set({ avatarUrl });
