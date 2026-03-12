@@ -15,8 +15,8 @@ COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
 COPY apps/api/package.json apps/api/
 COPY packages/ ./packages
 
-# Install BE deps (LEFTHOOK=0 skips the lefthook postinstall since there's no .git in Docker)
-RUN --mount=type=cache,id=pnpm,target=/pnpm/store LEFTHOOK=0 pnpm install --frozen-lockfile --filter @bloxswaps/api...
+# Install BE deps
+RUN --mount=type=cache,id=pnpm,target=/pnpm/store pnpm install --frozen-lockfile --filter @bloxswaps/api...
 
 # Copy source code
 COPY . .

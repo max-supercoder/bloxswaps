@@ -22,7 +22,7 @@
     "lint:fix": "biome check --write .",
     "infra:up": "docker compose -f compose.dev.yaml up -d",
     "infra:down": "docker compose -f compose.dev.yaml down",
-    "postinstall": "lefthook install"
+    "postinstall": "lefthook install || true"
   },
   "packageManager": "pnpm@10.32.1",
   "engines": {
