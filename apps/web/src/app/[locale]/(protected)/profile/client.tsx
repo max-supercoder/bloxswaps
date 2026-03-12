@@ -6,6 +6,7 @@ import {
   ChartBarIcon,
   ChartPieIcon,
   ClockCounterClockwiseIcon,
+  GearIcon,
   UsersIcon,
 } from "@phosphor-icons/react";
 import { useRouter } from "@web/src/i18n/navigation";
@@ -17,6 +18,7 @@ import { useTranslations } from "next-intl";
 import { Suspense, useMemo } from "react";
 import AffiliateTab from "./_components/AffiliateTab";
 import OverviewTab from "./_components/OverviewTab";
+import SettingsTab from "./_components/SettingsTab";
 import TradeHistoryTab from "./_components/TradeHistoryTab";
 import TransactionsTab from "./_components/TransactionsTab";
 
@@ -40,6 +42,11 @@ const PROFILE_TABS = [
     key: "affiliate",
     titleKey: "TABS.AFFILIATE",
     icon: <UsersIcon size={16} weight="duotone" />,
+  },
+  {
+    key: "settings",
+    titleKey: "TABS.SETTINGS",
+    icon: <GearIcon size={16} weight="duotone" />,
   },
 ] as const;
 
@@ -186,6 +193,7 @@ function ProfileContent({ affiliateCode }: { affiliateCode: string }) {
           {activeTab === "affiliate" && (
             <AffiliateTab affiliateCode={affiliateCode} />
           )}
+          {activeTab === "settings" && <SettingsTab />}
         </motion.div>
       </motion.div>
     </div>
