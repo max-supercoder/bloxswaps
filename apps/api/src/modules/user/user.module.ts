@@ -1,11 +1,13 @@
 import { Module } from "@nestjs/common";
 import { ConfigModule } from "@nestjs/config";
-import { UserController } from "./user.controller";
+import { InventoryModule } from "../inventory/inventory.module";
+import { AccountController } from "./account.controller";
+import { ProfileController } from "./profile.controller";
 import { UserService } from "./user.service";
 @Module({
-  imports: [ConfigModule],
+  imports: [ConfigModule, InventoryModule],
   providers: [UserService],
   exports: [UserService],
-  controllers: [UserController],
+  controllers: [AccountController, ProfileController],
 })
 export class UserModule {}
