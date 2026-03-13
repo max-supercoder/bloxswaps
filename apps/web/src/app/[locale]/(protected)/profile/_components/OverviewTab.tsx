@@ -191,7 +191,7 @@ export default function OverviewTab() {
               decimals={2}
               duration={1}
               prefix={
-                <CoinIcon className="h-5 w-5 text-[#EA384D] inline mr-1" />
+                <CoinIcon className="h-5 w-5 text-[#EA384D] inline me-1" />
               }
               value={totalValueTraded}
             />
@@ -208,7 +208,7 @@ export default function OverviewTab() {
               decimals={2}
               duration={1}
               prefix={
-                <CoinIcon className="h-5 w-5 text-[#EA384D] inline mr-1" />
+                <CoinIcon className="h-5 w-5 text-[#EA384D] inline me-1" />
               }
               value={totalInventoryValue}
             />

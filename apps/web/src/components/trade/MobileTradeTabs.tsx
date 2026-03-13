@@ -3,6 +3,7 @@ import type { InventoryItem } from "@web/src/@types/api.responses";
 import ReceiveTrade from "@web/src/components/trade/grids/ReceiveTrade";
 import SendTrade from "@web/src/components/trade/grids/SendTrade";
 import type { InventoryViewMode } from "@web/src/hooks/inventory/useSendInventorySync";
+import { useIsRTL } from "@web/src/hooks/util/useIsRTL";
 import { useInventoryStore } from "@web/src/stores/inventory";
 import { useTranslations } from "next-intl";
 import React, {
@@ -41,6 +42,7 @@ const MobileTradeTabs = ({
   const { setSendTradeActiveTab, sendTradeActiveTab } = useInventoryStore();
   const scrollContainerRef = useRef<HTMLDivElement>(null);
   const t = useTranslations();
+  const isRTL = useIsRTL();
 
   const handleTabChange = (tab: Key) => {
     setSelectedTab(tab);
@@ -56,18 +58,23 @@ const MobileTradeTabs = ({
     if (isUserSwiping.current) return;
     if (scrollContainerRef.current) {
       const containerWidth = scrollContainerRef.current.offsetWidth;
-      const scrollPosition = selectedTab === "you-offer" ? 0 : containerWidth;
+      const scrollPosition =
+        selectedTab === "you-offer"
+          ? 0
+          : isRTL
+            ? -containerWidth
+            : containerWidth;
       scrollContainerRef.current.scrollTo({
         left: scrollPosition,
         behavior: "smooth",
       });
     }
-  }, [selectedTab]);
+  }, [selectedTab, isRTL]);
 
   const handleScrollEnd = useCallback(() => {
     const container = scrollContainerRef.current;
     if (!container) return;
-    const scrollRatio = container.scrollLeft / container.offsetWidth;
+    const scrollRatio = Math.abs(container.scrollLeft) / container.offsetWidth;
     const snappedTab = scrollRatio > 0.5 ? "you-receive" : "you-offer";
     if (snappedTab !== selectedTab) {
       isUserSwiping.current = true;
@@ -98,9 +105,9 @@ const MobileTradeTabs = ({
       <div className="w-full px-4 mt-2">
         <div className="w-full h-11 rounded-lg p-1.5 flex items-center justify-around relative border border-white/5 bg-[#0c0f18]">
           <div
-            className="absolute h-8 w-[calc(50%-0.375rem)] rounded-md z-0 left-1.5 transition-transform duration-300 ease-out bg-linear-to-r from-[#D31027] to-[#EA384D]"
+            className="absolute h-8 w-[calc(50%-0.375rem)] rounded-md z-0 start-1.5 transition-transform duration-300 ease-out bg-linear-to-r from-[#D31027] to-[#EA384D]"
             style={{
-              transform: `translateX(${selectedTab === "you-offer" ? "0" : "100%"})`,
+              transform: `translateX(${selectedTab === "you-offer" ? "0" : isRTL ? "-100%" : "100%"})`,
             }}
           />
           <Button

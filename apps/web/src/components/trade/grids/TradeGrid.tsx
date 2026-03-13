@@ -14,6 +14,7 @@ import { useMakeInventoryRequest } from "@web/src/hooks/inventory/useInventory";
 import { useInventoryRequestPolling } from "@web/src/hooks/inventory/useInventoryRequestPolling";
 import { InventoryViewMode } from "@web/src/hooks/inventory/useSendInventorySync";
 import { useDeviceType, useIsMobile } from "@web/src/hooks/util/useDeviceType";
+import { useIsRTL } from "@web/src/hooks/util/useIsRTL";
 import { useInventoryStore } from "@web/src/stores/inventory";
 import { useProductFiltersStore } from "@web/src/stores/productFilters";
 import { useTradeStore } from "@web/src/stores/trade";
@@ -214,6 +215,7 @@ function TradeGrid(props: TradeGridProps): React.ReactNode {
   const isFiltered = useProductFiltersStore((state) => state.isFiltered);
   const deviceType = useDeviceType();
   const t = useTranslations();
+  const isRTL = useIsRTL();
   const isLocked = !!activeTrade; // Lock the grid if there's an active trade
 
   const items = data;
@@ -345,8 +347,8 @@ function TradeGrid(props: TradeGridProps): React.ReactNode {
 
       const isTopRow = row === 0;
       const isBottomRow = row >= totalRows - 1;
-      const isLeftCol = col === 0;
-      const isRightCol = col === columnCount - 1;
+      const isLeftCol = isRTL ? col === columnCount - 1 : col === 0;
+      const isRightCol = isRTL ? col === 0 : col === columnCount - 1;
 
       let positionType = "center";
       if (isTopRow && isLeftCol) positionType = "top-left";
@@ -392,6 +394,7 @@ function TradeGrid(props: TradeGridProps): React.ReactNode {
       customFirstItem,
       resolveItemAtIndex,
       isRight,
+      isRTL,
       sendTradeActiveTab,
       columnCount,
       items.length,

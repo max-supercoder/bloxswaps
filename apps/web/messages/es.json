@@ -45,8 +45,8 @@
     },
     "PAGINATION": {
       "ROWS_PER_PAGE": "Filas por página",
-      "ROWS_LABEL": "{count} filas",
-      "SHOWING_RANGE": "Mostrar {start}-{end} de {total} artículos"
+      "ROWS_LABEL": "{count, number} filas",
+      "SHOWING_RANGE": "Mostrar {start, number}-{end, number} de {total, number} artículos"
     }
   },
   "EARN_COINS_MODAL": {
@@ -154,6 +154,9 @@
           }
         }
       },
+      "LOADER": {
+        "LOADING_TEXT": "Cargando todas las divinidades"
+      },
       "SEARCH_CARD": {
         "PLACEHOLDER": "Busca tus artículos...",
         "PIN_FILTERS": "Filtros de fijación al recargar.",
@@ -170,7 +173,9 @@
         "TITLE": "Cancelar Intercambio",
         "CONFIRM_CANCELLATION": {
           "TITLE": "Confirmar Cancelación",
-          "DESCRIPTION": "¿Estás seguro de que deseas cancelar tu intercambio?"
+          "DESCRIPTION": "¿Estás seguro de que deseas cancelar tu intercambio?",
+          "COOLDOWN_PREFIX": "Después de cancelar, debe esperar.",
+          "COOLDOWN_SUFFIX": "antes de iniciar una nueva operación."
         },
         "SUCCESS": {
           "TITLE": "Comercio cancelado",
@@ -311,7 +316,15 @@
           "CANCEL_TRADE_LOADING": "Cancelando..."
         },
         "TITLE": "Operación activa",
-        "DESCRIPTION": "Añada el bot y acepte la solicitud de intercambio en el juego."
+        "DESCRIPTION": "Añada el bot y acepte la solicitud de intercambio en el juego.",
+        "YOU_PROVIDE": "USTED PROPORCIONA",
+        "YOU_RECEIVE": "USTED RECIBE",
+        "ADD_BOT": "Añadir bot",
+        "JOIN_LOBBY": "Unirse al vestíbulo",
+        "STEP": "Paso {order}",
+        "NO_STEPS_FOUND": "No se han encontrado pasos de negociación.",
+        "PREV": "Anterior",
+        "NEXT": "Siguiente"
       },
       "VIEW_TRADE": {
         "TITLE": "Panorama comercial",
@@ -1046,16 +1059,51 @@
       "FILTER_BY_REASON": "Filtrar por motivo",
       "RELATED_BOT": "Bot #{id}",
       "RELATED_NONE": "-",
-      "SHOWING_RANGE": "Mostrando {start} - {end} de {total}",
-      "SHOWING_TOTAL": "({total} total)",
+      "SHOWING_RANGE": "Mostrando {start, number} - {end, number} de {total, number}",
+      "SHOWING_TOTAL": "({total, number} total)",
       "ROWS_PER_PAGE_ARIA": "Filas por página",
-      "ROWS_LABEL": "{count} filas"
+      "ROWS_LABEL": "{count, number} filas"
     },
     "TRANSACTION_DETAILS": {
       "LOADING": "Cargando detalles de la operación...",
       "FAILED": "Error al cargar la operación: {message}",
       "UNKNOWN_ERROR": "Error desconocido",
       "NOT_FOUND": "Operación no encontrada."
+    },
+    "TRADE_HISTORY_TABLE": {
+      "COLUMNS": {
+        "TRADE_ID": "ID de operación",
+        "STATUS": "Estado",
+        "REASON": "Motivo",
+        "UPDATED": "Actualizado",
+        "USER_ITEMS_VALUE": "Valor de los artículos del usuario",
+        "APP_ITEMS_VALUE": "Valor de los artículos de la aplicación",
+        "BOT_TRADES": "Operaciones con bots"
+      },
+      "FILTER_BY_STATUS": "Filtrar por estado",
+      "STATUSES": {
+        "COMPLETED": "Completado.",
+        "CANCELLED": "Cancelado",
+        "PARTIALLY_COMPLETED": "Parcialmente completado.",
+        "IN_PROGRESS": "En curso"
+      },
+      "COPY_SUCCESS_TITLE": "¡Copiado!",
+      "COPY_SUCCESS_DESC": "ID de operación copiado al portapapeles.",
+      "COPY_FAILED_TITLE": "Error al copiar.",
+      "COPY_FAILED_DESC": "No se puede copiar el ID de la operación.",
+      "SHOWING_RANGE": "Mostrando {start, number} - {end, number} de {total, number}",
+      "SHOWING_TOTAL": "({total, number} total)",
+      "ROWS_PER_PAGE_ARIA": "Filas por página",
+      "ROWS_LABEL": "{count, number} filas",
+      "BOT_TRADE": {
+        "USER_GAVE": "Usuario Gave",
+        "USER_RECEIVED": "Usuario recibido",
+        "NO_ITEMS": "Sin elementos",
+        "THIS_TRANSACTION": "Esta transacción",
+        "HIDE_OTHER_TRADES": "Ocultar otras operaciones del bot.",
+        "SHOW_OTHER_TRADES_ONE": "Mostrar {count, number} otras operaciones del bot.",
+        "SHOW_OTHER_TRADES_MANY": "Mostrar {count, number} otras operaciones del bot."
+      }
     },
     "SETTINGS": {
       "PUBLIC_PROFILE": "Perfil público",

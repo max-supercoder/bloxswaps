@@ -192,7 +192,7 @@ export default async function HeroSection({ stats }: { stats: HomepageStats }) {
                 "hover:before:opacity-75 transition-all max-w-[250px]",
               )}
             >
-              <SiRoblox className="mr-2 -translate-y-0.5" size={21} />
+              <SiRoblox className="me-2 -translate-y-0.5" size={21} />
               {t("CTA_BUTTON")}
             </Link>
             <RadialGlow />

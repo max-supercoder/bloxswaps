@@ -1,3 +1,5 @@
+import { useIsRTL } from "@web/src/hooks/util/useIsRTL";
+
 type ScrollerProps = React.ComponentPropsWithRef<"div"> & {
   isRight?: boolean;
   "data-virtuoso-scroller"?: boolean;
@@ -11,6 +13,8 @@ type ScrollerProps = React.ComponentPropsWithRef<"div"> & {
  */
 const CustomScroller = (props: ScrollerProps) => {
   const { isRight = false, ...restProps } = props;
+  const isRTL = useIsRTL();
+  const effectiveIsRight = isRTL ? !isRight : isRight;
 
   return (
     <div className="relative w-full h-full">
@@ -20,14 +24,14 @@ const CustomScroller = (props: ScrollerProps) => {
         style={{
           ...restProps.style,
           scrollbarWidth: "thin",
-          scrollbarColor: isRight
-            ? "#EA384D80 transparent"
-            : "#EA384D80 transparent",
+          scrollbarColor: "#EA384D80 transparent",
           overflow: "auto",
-          direction: isRight ? "ltr" : "rtl",
+          direction: effectiveIsRight ? "ltr" : "rtl",
         }}
       >
-        <div style={{ direction: "ltr" }}>{restProps.children}</div>
+        <div style={{ direction: isRTL ? "rtl" : "ltr" }}>
+          {restProps.children}
+        </div>
       </div>
     </div>
   );

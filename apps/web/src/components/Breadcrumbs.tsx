@@ -29,7 +29,7 @@ export function Breadcrumbs({
             <li key={item.href.toString()} className="flex items-center">
               {index > 0 && (
                 <svg
-                  className="w-4 h-4 mx-2 text-white/40"
+                  className="w-4 h-4 mx-2 text-white/40 rtl:rotate-180"
                   fill="none"
                   stroke="currentColor"
                   viewBox="0 0 24 24"

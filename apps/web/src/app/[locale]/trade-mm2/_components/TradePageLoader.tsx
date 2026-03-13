@@ -3,8 +3,11 @@
 import Logo3D from "@web/public/images/tradeArrows.png";
 import { motion } from "framer-motion";
 import Image from "next/image";
+import { useTranslations } from "next-intl";
 
 export default function TradePageLoader() {
+  const t = useTranslations("PAGES.TRADE.LOADER");
+
   return (
     <motion.div
       animate={{ opacity: 1 }}
@@ -37,7 +40,7 @@ export default function TradePageLoader() {
           />
         </motion.div>
         <p className="text-sm font-semibold text-white/60 uppercase tracking-wider">
-          Loading all the godlies
+          {t("LOADING_TEXT")}
         </p>
       </motion.div>
     </motion.div>

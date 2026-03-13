@@ -25,16 +25,11 @@ import {
   PackageIcon,
 } from "@phosphor-icons/react";
 import type { TradeResponseDto } from "@web/src/@types/api.responses";
+import { PAGE_SIZE_OPTIONS } from "@web/src/lib/constants";
 import { useTranslations } from "next-intl";
 import { useMemo, useState } from "react";
-
 import { BotTradeDetails } from "./BotTradeDetails";
-import {
-  ALL_STATUSES,
-  formatDate,
-  getTradeStatusColor,
-  PAGE_SIZE_OPTIONS,
-} from "./utils";
+import { ALL_STATUSES, formatDate, getTradeStatusColor } from "./utils";
 
 type SortDir = "asc" | "desc";
 
@@ -44,6 +39,7 @@ interface TradesTableProps {
 
 export function TradesTable({ trades }: TradesTableProps) {
   const t = useTranslations("PAGES.TRADE.TRADE_RESULT");
+  const tTable = useTranslations("PROFILE.TRADE_HISTORY_TABLE");
   const [expandedRows, setExpandedRows] = useState<Set<string>>(new Set());
   const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = useState(10);
@@ -111,8 +107,8 @@ export function TradesTable({ trades }: TradesTableProps) {
     try {
       await navigator.clipboard.writeText(tradeId);
       addToast({
-        title: "Copied!",
-        description: "Trade ID copied to clipboard.",
+        title: tTable("COPY_SUCCESS_TITLE"),
+        description: tTable("COPY_SUCCESS_DESC"),
         color: "success",
       });
       setCopiedTradeId(tradeId);
@@ -122,8 +118,8 @@ export function TradesTable({ trades }: TradesTableProps) {
     } catch (error) {
       console.error("Failed to copy trade ID:", error);
       addToast({
-        title: "Copy failed",
-        description: "Unable to copy trade ID.",
+        title: tTable("COPY_FAILED_TITLE"),
+        description: tTable("COPY_FAILED_DESC"),
         color: "danger",
       });
     }
@@ -145,7 +141,7 @@ export function TradesTable({ trades }: TradesTableProps) {
           >
             <TableHeader>
               <TableColumn className="w-10"> </TableColumn>
-              <TableColumn>Trade ID</TableColumn>
+              <TableColumn>{tTable("COLUMNS.TRADE_ID")}</TableColumn>
               <TableColumn>
                 <Popover placement="bottom-start">
                   <PopoverTrigger>
@@ -153,14 +149,14 @@ export function TradesTable({ trades }: TradesTableProps) {
                       className="flex items-center gap-1 hover:text-white transition-colors"
                       type="button"
                     >
-                      Status
+                      {tTable("COLUMNS.STATUS")}
                       <FunnelIcon size={12} />
                     </button>
                   </PopoverTrigger>
                   <PopoverContent className="bg-[#0B0F17] border border-[#1A1A1D] p-3">
                     <div className="flex flex-col gap-2">
                       <span className="text-xs text-gray-400 mb-1">
-                        Filter by status
+                        {tTable("FILTER_BY_STATUS")}
                       </span>
                       {ALL_STATUSES.map((status) => (
                         <Checkbox
@@ -174,27 +170,33 @@ export function TradesTable({ trades }: TradesTableProps) {
                             toggleStatus(status, checked)
                           }
                         >
-                          {status.replace("_", " ")}
+                          {tTable(`STATUSES.${status}`)}
                         </Checkbox>
                       ))}
                     </div>
                   </PopoverContent>
                 </Popover>
               </TableColumn>
-              <TableColumn>Reason</TableColumn>
+              <TableColumn>{tTable("COLUMNS.REASON")}</TableColumn>
               <TableColumn>
                 <button
                   className="flex items-center gap-1 hover:text-white transition-colors"
                   type="button"
                   onClick={toggleSort}
                 >
-                  Updated
+                  {tTable("COLUMNS.UPDATED")}
                   <CaretUpDownIcon className="text-accent" size={14} />
                 </button>
               </TableColumn>
-              <TableColumn className="text-right">User Items Value</TableColumn>
-              <TableColumn className="text-right">App Items Value</TableColumn>
-              <TableColumn className="text-center">Bot Trades</TableColumn>
+              <TableColumn className="text-right">
+                {tTable("COLUMNS.USER_ITEMS_VALUE")}
+              </TableColumn>
+              <TableColumn className="text-right">
+                {tTable("COLUMNS.APP_ITEMS_VALUE")}
+              </TableColumn>
+              <TableColumn className="text-center">
+                {tTable("COLUMNS.BOT_TRADES")}
+              </TableColumn>
             </TableHeader>
             <TableBody>
               {pagedTrades.flatMap((trade) => {
@@ -231,7 +233,7 @@ export function TradesTable({ trades }: TradesTableProps) {
                       <span
                         className={`px-2 py-1 rounded-full text-xs font-medium ${statusColors.bg} ${statusColors.border} border ${statusColors.text}`}
                       >
-                        {trade.status}
+                        {tTable(`STATUSES.${trade.status}`)}
                       </span>
                     </TableCell>
                     <TableCell>
@@ -306,17 +308,21 @@ export function TradesTable({ trades }: TradesTableProps) {
       {/* Pagination */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mt-4 text-xs text-white/60">
         <div>
-          Showing {(page - 1) * pageSize + 1} -{" "}
-          {Math.min(page * pageSize, sortedTrades.length)} of{" "}
-          {sortedTrades.length}
+          {tTable("SHOWING_RANGE", {
+            start: (page - 1) * pageSize + 1,
+            end: Math.min(page * pageSize, sortedTrades.length),
+            total: sortedTrades.length,
+          })}
           {sortedTrades.length !== trades.length && (
-            <span className="text-gray-500 ml-1">({trades.length} total)</span>
+            <span className="text-gray-500 ml-1">
+              {tTable("SHOWING_TOTAL", { total: trades.length })}
+            </span>
           )}
         </div>
         <div className="flex items-center gap-3 flex-col sm:flex-row">
           <Select
             disallowEmptySelection
-            aria-label="Rows per page"
+            aria-label={tTable("ROWS_PER_PAGE_ARIA")}
             className="w-full sm:w-36"
             classNames={{
               trigger:
@@ -340,7 +346,9 @@ export function TradesTable({ trades }: TradesTableProps) {
             }}
           >
             {PAGE_SIZE_OPTIONS.map((n) => (
-              <SelectItem key={n.key}>{n.label}</SelectItem>
+              <SelectItem key={n}>
+                {tTable("ROWS_LABEL", { count: n })}
+              </SelectItem>
             ))}
           </Select>
           <Pagination

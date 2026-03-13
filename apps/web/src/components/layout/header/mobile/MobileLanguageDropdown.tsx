@@ -80,7 +80,7 @@ export default function MobileLanguageDropdown() {
   return (
     <div className="w-full">
       <div className="mb-4">
-        <h2 className="text-white font-semibold text-lg">Language</h2>
+        <h2 className="text-white font-semibold text-lg">{t("LANGUAGE")}</h2>
       </div>
 
       <div className="bg-gradient-to-r from-[#1A1D26]/70 to-[#1A1D26]/20 rounded-xl backdrop-blur-sm border border-accent/10 p-3">
@@ -134,7 +134,7 @@ export default function MobileLanguageDropdown() {
                     {currentLanguage?.name || "English"}
                   </span>
                 </div>
-                <span className="text-xs text-white/60">Change</span>
+                <span className="text-xs text-white/60">{t("CHANGE")}</span>
               </Button>
             </DropdownTrigger>
             <DropdownMenu

@@ -26,14 +26,13 @@ import {
 } from "@phosphor-icons/react";
 import CoinIcon from "@web/src/components/ui/icons/CoinIcon";
 import { useUserTransactionsQuery } from "@web/src/hooks/user/useTransactionsQuery";
+import { PAGE_SIZE_OPTIONS } from "@web/src/lib/constants";
 import { motion } from "framer-motion";
 import { useLocale, useTranslations } from "next-intl";
 import { useMemo, useState } from "react";
 import TransactionTradeDetails from "./TransactionTradeDetails";
 
 const ALL_REASONS = Object.values(SiteBalanceTransactionReason);
-
-const PAGE_SIZE_OPTIONS = [10, 25, 50];
 
 const formatDate = (date: Date | string, locale: string) =>
   new Date(date).toLocaleString(locale);
@@ -409,14 +408,14 @@ export default function TransactionsTab() {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs text-white/60">
         <div>
           {t("TRANSACTIONS.SHOWING_RANGE", {
-            start: String((page - 1) * pageSize + 1),
-            end: String(Math.min(page * pageSize, sortedTransactions.length)),
-            total: String(sortedTransactions.length),
+            start: (page - 1) * pageSize + 1,
+            end: Math.min(page * pageSize, sortedTransactions.length),
+            total: sortedTransactions.length,
           })}
           {sortedTransactions.length !== transactions.length && (
             <span className="text-gray-500 ml-1">
               {t("TRANSACTIONS.SHOWING_TOTAL", {
-                total: String(transactions.length),
+                total: transactions.length,
               })}
             </span>
           )}
@@ -448,8 +447,8 @@ export default function TransactionsTab() {
             }}
           >
             {PAGE_SIZE_OPTIONS.map((count) => (
-              <SelectItem key={String(count)}>
-                {t("TRANSACTIONS.ROWS_LABEL", { count: String(count) })}
+              <SelectItem key={count}>
+                {t("TRANSACTIONS.ROWS_LABEL", { count })}
               </SelectItem>
             ))}
           </Select>

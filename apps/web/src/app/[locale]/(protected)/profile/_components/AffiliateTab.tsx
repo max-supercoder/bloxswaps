@@ -272,7 +272,7 @@ export default function AffiliateTab({
                 decimals={2}
                 duration={1.2}
                 prefix={
-                  <CoinIcon className="h-5 w-5 text-[#EA384D] inline mr-1" />
+                  <CoinIcon className="h-5 w-5 text-[#EA384D] inline me-1" />
                 }
                 value={
                   stats?.totalProfit
@@ -297,7 +297,7 @@ export default function AffiliateTab({
                     decimals={2}
                     duration={1.2}
                     prefix={
-                      <CoinIcon className="h-5 w-5 text-[#EA384D] inline mr-1" />
+                      <CoinIcon className="h-5 w-5 text-[#EA384D] inline me-1" />
                     }
                     value={
                       stats?.totalUnclaimedProfit
@@ -308,7 +308,7 @@ export default function AffiliateTab({
                 </div>
               </div>
               <Button
-                className="h-6 w-24 absolute right-2 bottom-2 px-3 bg-[#EA384D] text-white text-xs font-medium shadow-lg hover:bg-[#EA384D]/80 disabled:opacity-50 disabled:cursor-not-allowed"
+                className="h-6 w-24 absolute end-2 bottom-2 px-3 bg-[#EA384D] text-white text-xs font-medium shadow-lg hover:bg-[#EA384D]/80 disabled:opacity-50 disabled:cursor-not-allowed"
                 isDisabled={
                   (stats?.totalUnclaimedProfit
                     ? new Decimal(stats.totalUnclaimedProfit).toNumber()

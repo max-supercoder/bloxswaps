@@ -154,7 +154,7 @@ const CartReplacementModal = () => {
                 return (
                   <button
                     key={item.id}
-                    className={`w-full rounded-lg border p-3 text-left transition-colors ${
+                    className={`w-full rounded-lg border p-3 text-start transition-colors ${
                       isSelected
                         ? "border-[#EA384D] bg-[#191F30]"
                         : "border-[#1E2435] bg-[#101523] hover:border-[#293147]"

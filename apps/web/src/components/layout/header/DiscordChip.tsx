@@ -20,7 +20,7 @@ export default function DiscordChip() {
             "flex items-center justify-center uppercase font-bold text-xs",
         }}
       >
-        <FaDiscord className="mr-1 h-4 w-4" />
+        <FaDiscord className="me-1 h-4 w-4" />
         Discord
       </Chip>
     </Link>

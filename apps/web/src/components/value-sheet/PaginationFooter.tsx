@@ -1,6 +1,7 @@
 "use client";
 
 import { Pagination, Select, SelectItem } from "@heroui/react";
+import { PAGE_SIZE_OPTIONS } from "@web/src/lib/constants";
 import { useTranslations } from "next-intl";
 
 type Props = {
@@ -12,11 +13,6 @@ type Props = {
   onPageChange: (page: number) => void;
   onPageSizeChange: (size: number) => void;
 };
-
-const pageSizeOptions = [
-  { key: "25", label: "25 rows" },
-  { key: "50", label: "50 rows" },
-];
 
 export default function PaginationFooter(props: Props) {
   const {
@@ -34,9 +30,9 @@ export default function PaginationFooter(props: Props) {
     <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs text-white/60">
       <div>
         {t("PAGINATION.SHOWING_RANGE", {
-          start: ((page - 1) * pageSize + (pagedCount > 0 ? 1 : 0)).toString(),
-          end: ((page - 1) * pageSize + pagedCount).toString(),
-          total: filteredCount.toString(),
+          start: (page - 1) * pageSize + (pagedCount > 0 ? 1 : 0),
+          end: (page - 1) * pageSize + pagedCount,
+          total: filteredCount,
         })}
       </div>
       <div className="flex items-center gap-3 flex-col sm:flex-row">
@@ -66,9 +62,9 @@ export default function PaginationFooter(props: Props) {
             onPageSizeChange(Number.isFinite(v) ? v : 50);
           }}
         >
-          {pageSizeOptions.map((n) => (
-            <SelectItem key={n.key}>
-              {t("PAGINATION.ROWS_LABEL", { count: n.key })}
+          {PAGE_SIZE_OPTIONS.map((n) => (
+            <SelectItem key={n}>
+              {t("PAGINATION.ROWS_LABEL", { count: n })}
             </SelectItem>
           ))}
         </Select>

@@ -7,6 +7,7 @@ import { getRarityColor } from "@web/src/components/trade/cards/utils/color";
 import CoinIcon from "@web/src/components/ui/icons/CoinIcon";
 import { inventory } from "@web/src/lib/api/inventory";
 import Image from "next/image";
+import { useTranslations } from "next-intl";
 import { useMemo, useState } from "react";
 import { getBotTradeStatusColor } from "./utils";
 
@@ -70,6 +71,7 @@ function BotTradeCard({
   isHighlighted: boolean;
   itemsMap: Map<string, InventoryItem>;
 }) {
+  const t = useTranslations("PROFILE.TRADE_HISTORY_TABLE");
   const userItems = (botTrade.items ?? []).filter(
     (item) => item.tradeRole === "USER",
   );
@@ -100,7 +102,7 @@ function BotTradeCard({
         <div className="flex items-center gap-2">
           {isHighlighted && (
             <span className="text-[10px] font-medium text-blue-400 bg-blue-500/10 border border-blue-500/30 rounded-full px-2 py-0.5">
-              This transaction
+              {t("BOT_TRADE.THIS_TRANSACTION")}
             </span>
           )}
           <Chip
@@ -108,7 +110,7 @@ function BotTradeCard({
             size="sm"
             variant="flat"
           >
-            {botTrade.status}
+            {t(`STATUSES.${botTrade.status}`)}
           </Chip>
         </div>
       </div>
@@ -117,7 +119,7 @@ function BotTradeCard({
         <div className="bg-[#060607] rounded-md p-2">
           <div className="text-xs text-red-400 mb-2 font-medium flex items-center">
             <ArrowCircleUpIcon className="mr-1.5" size={14} />
-            User Gave
+            {t("BOT_TRADE.USER_GAVE")}
           </div>
           {userItems.length > 0 ? (
             <ul className="space-y-1">
@@ -126,14 +128,16 @@ function BotTradeCard({
               ))}
             </ul>
           ) : (
-            <span className="text-xs text-gray-500 italic">No items</span>
+            <span className="text-xs text-gray-500 italic">
+              {t("BOT_TRADE.NO_ITEMS")}
+            </span>
           )}
         </div>
 
         <div className="bg-[#060607] rounded-md p-2">
           <div className="text-xs text-green-400 mb-2 font-medium flex items-center">
             <ArrowCircleDownIcon className="mr-1.5" size={14} />
-            User Received
+            {t("BOT_TRADE.USER_RECEIVED")}
           </div>
           {appItems.length > 0 ? (
             <ul className="space-y-1">
@@ -142,7 +146,9 @@ function BotTradeCard({
               ))}
             </ul>
           ) : (
-            <span className="text-xs text-gray-500 italic">No items</span>
+            <span className="text-xs text-gray-500 italic">
+              {t("BOT_TRADE.NO_ITEMS")}
+            </span>
           )}
         </div>
       </div>
@@ -154,6 +160,7 @@ export function BotTradeDetails({
   botTrades,
   highlightBotTradeId,
 }: BotTradeDetailsProps) {
+  const t = useTranslations("PROFILE.TRADE_HISTORY_TABLE");
   const [showAll, setShowAll] = useState(false);
   const { data: items = EMPTY_ITEMS } = useQuery({
     queryKey: ["trade-details", "site-items"],
@@ -179,9 +186,9 @@ export function BotTradeDetails({
   if (!hasHighlight) {
     return (
       <div className="space-y-3 p-4 bg-[#060607] rounded-lg">
-        {sorted.map((botTrade, index) => (
+        {sorted.map((botTrade) => (
           <BotTradeCard
-            key={`${botTrade.bot.id}-${index}`}
+            key={`${botTrade.bot.id}-${botTrade.executionOrder}`}
             botTrade={botTrade}
             isHighlighted={false}
             itemsMap={itemsMap}
@@ -207,14 +214,20 @@ export function BotTradeDetails({
           onClick={() => setShowAll((prev) => !prev)}
         >
           {showAll
-            ? "Hide other bot trades"
-            : `Show ${otherTrades.length} other bot trade${otherTrades.length > 1 ? "s" : ""}`}
+            ? t("BOT_TRADE.HIDE_OTHER_TRADES")
+            : otherTrades.length > 1
+              ? t("BOT_TRADE.SHOW_OTHER_TRADES_MANY", {
+                  count: otherTrades.length,
+                })
+              : t("BOT_TRADE.SHOW_OTHER_TRADES_ONE", {
+                  count: otherTrades.length,
+                })}
         </button>
       )}
       {showAll &&
-        otherTrades.map((botTrade, index) => (
+        otherTrades.map((botTrade) => (
           <BotTradeCard
-            key={`${botTrade.bot.id}-${index}`}
+            key={`${botTrade.bot.id}-${botTrade.executionOrder}`}
             botTrade={botTrade}
             isHighlighted={false}
             itemsMap={itemsMap}

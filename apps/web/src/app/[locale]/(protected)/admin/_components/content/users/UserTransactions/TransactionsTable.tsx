@@ -24,16 +24,16 @@ import {
 } from "@phosphor-icons/react";
 import type { TransactionResponseDto } from "@web/src/@types/api.responses";
 import CoinIcon from "@web/src/components/ui/icons/CoinIcon";
+import { PAGE_SIZE_OPTIONS } from "@web/src/lib/constants";
+import { useTranslations } from "next-intl";
 import { useMemo, useState } from "react";
 import { TransactionTradeDetails } from "./TransactionTradeDetails";
-
 import {
   ALL_REASONS,
   formatAmount,
   formatDate,
   getAmountColor,
   getReasonColor,
-  PAGE_SIZE_OPTIONS,
 } from "./utils";
 
 type SortDir = "asc" | "desc";
@@ -43,6 +43,7 @@ interface TransactionsTableProps {
 }
 
 export function TransactionsTable({ transactions }: TransactionsTableProps) {
+  const t = useTranslations("COMMON");
   const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = useState(10);
   const [sortDir, setSortDir] = useState<SortDir>("desc");
@@ -428,7 +429,9 @@ export function TransactionsTable({ transactions }: TransactionsTableProps) {
             }}
           >
             {PAGE_SIZE_OPTIONS.map((n) => (
-              <SelectItem key={n.key}>{n.label}</SelectItem>
+              <SelectItem key={n}>
+                {t("PAGINATION.ROWS_LABEL", { count: n })}
+              </SelectItem>
             ))}
           </Select>
           <Pagination

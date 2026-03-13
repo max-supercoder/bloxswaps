@@ -45,8 +45,8 @@
     },
     "PAGINATION": {
       "ROWS_PER_PAGE": "Строки на странице",
-      "ROWS_LABEL": "{count} рядов",
-      "SHOWING_RANGE": "Показывать {start}-{end} из {total} элементов"
+      "ROWS_LABEL": "{count, number} рядов",
+      "SHOWING_RANGE": "Показывать {start, number}-{end, number} из {total, number} элементов"
     }
   },
   "EARN_COINS_MODAL": {
@@ -154,6 +154,9 @@
           }
         }
       },
+      "LOADER": {
+        "LOADING_TEXT": "Загрузка всех божественных"
+      },
       "SEARCH_CARD": {
         "PLACEHOLDER": "Поиск ваших предметов...",
         "PIN_FILTERS": "Закрепление фильтров при перезагрузке",
@@ -170,7 +173,9 @@
         "TITLE": "Отменить торговлю",
         "CONFIRM_CANCELLATION": {
           "TITLE": "Подтвердите отмену",
-          "DESCRIPTION": "Вы уверены, что хотите отменить вашу торговлю?"
+          "DESCRIPTION": "Вы уверены, что хотите отменить вашу торговлю?",
+          "COOLDOWN_PREFIX": "После отмены сделки необходимо подождать",
+          "COOLDOWN_SUFFIX": "перед началом новой сделки."
         },
         "SUCCESS": {
           "TITLE": "Торговля отменена",
@@ -311,7 +316,15 @@
           "CANCEL_TRADE_LOADING": "Отмена..."
         },
         "TITLE": "Активная торговля",
-        "DESCRIPTION": "Добавьте бота и примите запрос на торговлю в игре."
+        "DESCRIPTION": "Добавьте бота и примите запрос на торговлю в игре.",
+        "YOU_PROVIDE": "ВЫ ПРЕДОСТАВЛЯЕТЕ",
+        "YOU_RECEIVE": "ВЫ ПОЛУЧАЕТЕ",
+        "ADD_BOT": "Добавить бота",
+        "JOIN_LOBBY": "Присоединиться к лобби",
+        "STEP": "Шаг [[[P0]]",
+        "NO_STEPS_FOUND": "Торговые шаги не найдены.",
+        "PREV": "Prev",
+        "NEXT": "Далее"
       },
       "VIEW_TRADE": {
         "TITLE": "Обзор торговли",
@@ -1046,16 +1059,51 @@
       "FILTER_BY_REASON": "Фильтр по причине",
       "RELATED_BOT": "Бот #{id}",
       "RELATED_NONE": "-",
-      "SHOWING_RANGE": "Показывая {start} - {end} из {total}",
-      "SHOWING_TOTAL": "({total} всего)",
+      "SHOWING_RANGE": "Показывая {start, number} - {end, number} из {total, number}",
+      "SHOWING_TOTAL": "({total, number} всего)",
       "ROWS_PER_PAGE_ARIA": "Строки на странице",
-      "ROWS_LABEL": "{count} рядов"
+      "ROWS_LABEL": "{count, number} рядов"
     },
     "TRANSACTION_DETAILS": {
       "LOADING": "Загрузка информации о сделке...",
       "FAILED": "Не удалось загрузить сделку: {message}",
       "UNKNOWN_ERROR": "Неизвестная ошибка",
       "NOT_FOUND": "Торговля не найдена"
+    },
+    "TRADE_HISTORY_TABLE": {
+      "COLUMNS": {
+        "TRADE_ID": "Торговый идентификатор",
+        "STATUS": "Статус",
+        "REASON": "Причина",
+        "UPDATED": "Обновленный",
+        "USER_ITEMS_VALUE": "Значение пользовательских элементов",
+        "APP_ITEMS_VALUE": "Значение элементов приложения",
+        "BOT_TRADES": "Торговые боты"
+      },
+      "FILTER_BY_STATUS": "Фильтр по статусу",
+      "STATUSES": {
+        "COMPLETED": "Завершено",
+        "CANCELLED": "Отменено",
+        "PARTIALLY_COMPLETED": "Частично завершено",
+        "IN_PROGRESS": "В работе"
+      },
+      "COPY_SUCCESS_TITLE": "Скопировано!",
+      "COPY_SUCCESS_DESC": "Торговый идентификатор скопирован в буфер обмена.",
+      "COPY_FAILED_TITLE": "Копирование не удалось",
+      "COPY_FAILED_DESC": "Невозможно скопировать торговый идентификатор.",
+      "SHOWING_RANGE": "Показывая {start, number} - {end, number} из {total, number}",
+      "SHOWING_TOTAL": "({total, number} всего)",
+      "ROWS_PER_PAGE_ARIA": "Строки на странице",
+      "ROWS_LABEL": "{count, number} рядов",
+      "BOT_TRADE": {
+        "USER_GAVE": "Пользователь дал",
+        "USER_RECEIVED": "Пользователь получен",
+        "NO_ITEMS": "Нет элементов",
+        "THIS_TRANSACTION": "Эта сделка",
+        "HIDE_OTHER_TRADES": "Скрыть другие торговые операции бота",
+        "SHOW_OTHER_TRADES_ONE": "Показать {count, number} другие торговые боты",
+        "SHOW_OTHER_TRADES_MANY": "Показать {count, number} другие сделки бота"
+      }
     },
     "SETTINGS": {
       "PUBLIC_PROFILE": "Публичный профиль",

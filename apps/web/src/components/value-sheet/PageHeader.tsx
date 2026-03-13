@@ -26,7 +26,7 @@ export default function PageHeader({ locale }: Props) {
       <Breadcrumbs items={breadcrumbItems} locale={locale} />
 
       <div className="flex items-end flex-wrap gap-3">
-        <div className="mr-auto">
+        <div className="me-auto">
           <h1 className="text-xl sm:text-2xl font-semibold text-white leading-6">
             {t("TITLE")}
           </h1>
