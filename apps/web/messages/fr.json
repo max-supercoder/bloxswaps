@@ -154,6 +154,9 @@
           }
         }
       },
+      "LOADER": {
+        "LOADING_TEXT": "Chargement de tous les divins"
+      },
       "SEARCH_CARD": {
         "PLACEHOLDER": "Recherchez vos articles...",
         "PIN_FILTERS": "Épingler les filtres lors du rechargement",

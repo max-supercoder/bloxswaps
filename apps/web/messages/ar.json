@@ -17,6 +17,8 @@
     "HOW_IT_WORKS": "كيف يعمل",
     "CLICK": "اضغط",
     "ENGLISH_ONLY_TOOLTIP": "هذه الصفحة متاحة باللغة الإنجليزية فقط",
+    "LANGUAGE": "اللغة",
+    "CHANGE": "تغيير",
     "LOADING": "جارٍ التحميل",
     "SUCCESS": "نجاح",
     "ERROR": "خطأ",
@@ -153,6 +155,9 @@
             "DESCRIPTION": "حدث خطأ أثناء إنشاء التبادل. يرجى المحاولة مجدداً."
           }
         }
+      },
+      "LOADER": {
+        "LOADING_TEXT": "جارٍ تحميل جميع الجودليز"
       },
       "SEARCH_CARD": {
         "PLACEHOLDER": "ابحث عن أغراضك...",
@@ -890,7 +895,8 @@
   "HEADER": {
     "VIEW_ROBLOX_PROFILE": "الملف الشخصي",
     "LOGOUT": "تسجيل الخروج",
-    "START_TRADING": "ابدأ التريد"
+    "START_TRADING": "ابدأ التريد",
+    "BALANCE": "الرصيد"
   },
   "FOOTER": {
     "COMPANY_DESCRIPTION": "BloxSwaps هي منصة موثوقة لجميع احتياجات التريد لديك مع معاملات آمنة ودعم عملاء استثنائي.",

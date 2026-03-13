@@ -75,7 +75,7 @@ const MobileTradeButton: React.FC<MobileTradeButtonProps> = ({
         <div className="mb-1 w-full rounded-lg h-full overflow-visible relative border border-white/8 bg-linear-to-r from-[#D31027] to-[#EA384D]">
           <div className="grid grid-cols-3 w-full h-full py-1.5 px-3">
             <button
-              className="relative flex flex-col items-start text-xs justify-center w-full bg-transparent p-0 text-left cursor-pointer"
+              className="relative flex flex-col items-start text-xs justify-center w-full bg-transparent p-0 text-start cursor-pointer"
               type="button"
               onClick={() => handleOpenCartModal("you-offer")}
             >
@@ -83,7 +83,7 @@ const MobileTradeButton: React.FC<MobileTradeButtonProps> = ({
                 {t("PAGES.TRADE.COMMON.YOU_PROVIDE")}
               </p>
               <div className="flex items-center gap-1.5 mt-0.5">
-                <span className="min-w-20 inline-block text-left">
+                <span className="min-w-20 inline-block text-start">
                   <AnimatedNumber
                     className="gap-1"
                     prefix={<CoinIcon />}
@@ -97,7 +97,7 @@ const MobileTradeButton: React.FC<MobileTradeButtonProps> = ({
                 </div>
               </div>
               {/* Divider line */}
-              <div className="absolute -translate-y-1/2 top-1/2 right-0 h-8 w-px bg-white/20" />
+              <div className="absolute -translate-y-1/2 top-1/2 end-0 h-8 w-px bg-white/20" />
             </button>
 
             <button
@@ -150,7 +150,7 @@ const MobileTradeButton: React.FC<MobileTradeButtonProps> = ({
             </button>
 
             <button
-              className="relative flex flex-col items-end text-xs justify-center w-full bg-transparent p-0 text-right cursor-pointer"
+              className="relative flex flex-col items-end text-xs justify-center w-full bg-transparent p-0 text-end cursor-pointer"
               type="button"
               onClick={() => handleOpenCartModal("you-receive")}
             >
@@ -163,7 +163,7 @@ const MobileTradeButton: React.FC<MobileTradeButtonProps> = ({
                     {totalReceiveItemCount}
                   </p>
                 </div>
-                <span className="min-w-20 inline-block text-right">
+                <span className="min-w-20 inline-block text-end">
                   <AnimatedNumber
                     className="gap-1"
                     prefix={null}
@@ -173,7 +173,7 @@ const MobileTradeButton: React.FC<MobileTradeButtonProps> = ({
                 </span>
               </div>
               {/* Divider line */}
-              <div className="absolute -translate-y-1/2 top-1/2 left-0 h-8 w-px bg-white/20" />
+              <div className="absolute -translate-y-1/2 top-1/2 start-0 h-8 w-px bg-white/20" />
             </button>
           </div>
         </div>

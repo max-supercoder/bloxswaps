@@ -30,7 +30,9 @@ const CustomScroller = (props: ScrollerProps) => {
           direction: effectiveIsRight ? "ltr" : "rtl",
         }}
       >
-        <div style={{ direction: "ltr" }}>{restProps.children}</div>
+        <div style={{ direction: isRTL ? "rtl" : "ltr" }}>
+          {restProps.children}
+        </div>
       </div>
     </div>
   );

@@ -154,6 +154,9 @@
           }
         }
       },
+      "LOADER": {
+        "LOADING_TEXT": "Ładowanie wszystkich boskości"
+      },
       "SEARCH_CARD": {
         "PLACEHOLDER": "Szukaj swoich przedmiotów...",
         "PIN_FILTERS": "Przypinanie filtrów przy przeładowaniu",

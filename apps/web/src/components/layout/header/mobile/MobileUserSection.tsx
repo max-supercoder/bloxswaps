@@ -175,7 +175,9 @@ export default function MobileUserSection() {
         <div className="mt-3 grid grid-cols-1 gap-2">
           <div className="flex items-center justify-between bg-linear-to-r from-accent/5 to-transparent p-3 rounded-lg">
             <div className="flex items-center gap-2">
-              <span className="text-white text-sm font-medium">Balance</span>
+              <span className="text-white text-sm font-medium">
+                {t("HEADER.BALANCE")}
+              </span>
             </div>
             <span className="text-white text-sm font-bold flex items-center gap-2">
               <CoinIcon />

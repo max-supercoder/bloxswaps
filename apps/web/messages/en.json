@@ -17,6 +17,8 @@
     "HOW_IT_WORKS": "How it works",
     "CLICK": "Click",
     "ENGLISH_ONLY_TOOLTIP": "This page is only available in English",
+    "LANGUAGE": "Language",
+    "CHANGE": "Change",
     "LOADING": "Loading",
     "SUCCESS": "Success",
     "ERROR": "Error",
@@ -153,6 +155,9 @@
             "DESCRIPTION": "An error occurred while creating the trade. Please try again."
           }
         }
+      },
+      "LOADER": {
+        "LOADING_TEXT": "Loading all the godlies"
       },
       "SEARCH_CARD": {
         "PLACEHOLDER": "Search for your items...",
@@ -890,7 +895,8 @@
   "HEADER": {
     "VIEW_ROBLOX_PROFILE": "Profile",
     "LOGOUT": "Logout",
-    "START_TRADING": "Start Trading"
+    "START_TRADING": "Start Trading",
+    "BALANCE": "Balance"
   },
   "FOOTER": {
     "COMPANY_DESCRIPTION": "BloxSwaps is a trusted platform for all your trading needs with secure transactions and exceptional customer support.",

@@ -154,6 +154,9 @@
           }
         }
       },
+      "LOADER": {
+        "LOADING_TEXT": "Alle Göttlichen werden geladen"
+      },
       "SEARCH_CARD": {
         "PLACEHOLDER": "Suchen Sie nach Ihren Artikeln...",
         "PIN_FILTERS": "Filter beim Neuladen fixieren",

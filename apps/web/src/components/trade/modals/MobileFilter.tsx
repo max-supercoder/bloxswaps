@@ -41,6 +41,7 @@ export default function MobileFilter({
 
   return (
     <Modal
+      isDismissable={false}
       isOpen={isDrawerOpened}
       scrollBehavior="inside"
       size="full"

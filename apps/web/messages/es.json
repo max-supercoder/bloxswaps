@@ -154,6 +154,9 @@
           }
         }
       },
+      "LOADER": {
+        "LOADING_TEXT": "Cargando todas las divinidades"
+      },
       "SEARCH_CARD": {
         "PLACEHOLDER": "Busca tus artículos...",
         "PIN_FILTERS": "Filtros de fijación al recargar.",
