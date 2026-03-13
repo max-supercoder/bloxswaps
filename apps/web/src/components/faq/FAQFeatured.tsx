@@ -2,8 +2,9 @@
 
 import { Card, CardBody } from "@heroui/react";
 import { ChartBarIcon, InfoIcon, ShieldCheckIcon } from "@phosphor-icons/react";
+import { useIsRTL } from "@web/src/hooks/util/useIsRTL";
 import { AnimatePresence, motion } from "framer-motion";
-import { useLocale, useTranslations } from "next-intl";
+import { useTranslations } from "next-intl";
 import type { ReactNode } from "react";
 
 interface FeaturedQuestionProps {
@@ -41,7 +42,7 @@ const FeaturedQuestion = ({
   iconType,
   dir,
 }: FeaturedQuestionProps) => {
-  const isRTL = dir === "rtl";
+  const isRTL = useIsRTL();
   return (
     <Card className="bg-dark-blue-two hover:bg-dark-blue-two/80 border-grey/20 transition-all duration-300 h-full relative overflow-hidden">
       {/* Background watermark icon */}
@@ -72,8 +73,8 @@ const FeaturedQuestion = ({
 
 export const FAQFeatured = ({ searchTerm }: FAQFeaturedProps) => {
   const t = useTranslations("PAGES.FAQ");
-  const locale = useLocale();
-  const dir = locale === "ar" ? "rtl" : "ltr";
+  const isRTL = useIsRTL();
+  const dir = isRTL ? "rtl" : "ltr";
 
   const featuredQuestions = [
     {

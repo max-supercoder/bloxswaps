@@ -1,4 +1,4 @@
-import { useLocale } from "next-intl";
+import { useIsRTL } from "@web/src/hooks/util/useIsRTL";
 
 type ScrollerProps = React.ComponentPropsWithRef<"div"> & {
   isRight?: boolean;
@@ -13,8 +13,7 @@ type ScrollerProps = React.ComponentPropsWithRef<"div"> & {
  */
 const CustomScroller = (props: ScrollerProps) => {
   const { isRight = false, ...restProps } = props;
-  const locale = useLocale();
-  const isRTL = locale === "ar";
+  const isRTL = useIsRTL();
   const effectiveIsRight = isRTL ? !isRight : isRight;
 
   return (

@@ -5,9 +5,10 @@ import type { InventoryItem } from "@web/src/@types/api.responses";
 import GridItemCard from "@web/src/components/trade/cards/GridItemCard";
 import { MOST_TRADED_ITEM_DATA } from "@web/src/constants/most-traded-items";
 import { useIsMobile } from "@web/src/hooks/util/useDeviceType";
+import { useIsRTL } from "@web/src/hooks/util/useIsRTL";
 import { Link } from "@web/src/i18n/navigation";
 import { motion, type PanInfo } from "framer-motion";
-import { useLocale, useTranslations } from "next-intl";
+import { useTranslations } from "next-intl";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { MdChevronLeft, MdChevronRight } from "react-icons/md";
 import RadialGlow from "./common/RadialGlow";
@@ -18,8 +19,7 @@ export default function MostTradedSection({
   items?: ItemDetailsResponseDto[];
 }) {
   const t = useTranslations("PAGES.HOME_PAGE.MOST_TRADED_SECTION");
-  const locale = useLocale();
-  const isRTL = locale === "ar";
+  const isRTL = useIsRTL();
   const scrollRef = useRef<HTMLDivElement>(null);
   const [isDragging, setIsDragging] = useState(false);
   const [isAtStart, setIsAtStart] = useState(true);
@@ -60,7 +60,11 @@ export default function MostTradedSection({
   const scroll = (direction: "left" | "right") => {
     if (scrollRef.current) {
       const scrollAmount = 220;
-      const actualDirection = isRTL ? (direction === "left" ? "right" : "left") : direction;
+      const actualDirection = isRTL
+        ? direction === "left"
+          ? "right"
+          : "left"
+        : direction;
       scrollRef.current.scrollBy({
         left: actualDirection === "left" ? -scrollAmount : scrollAmount,
         behavior: "smooth",

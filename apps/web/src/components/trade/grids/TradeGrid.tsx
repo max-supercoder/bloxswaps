@@ -14,12 +14,13 @@ import { useMakeInventoryRequest } from "@web/src/hooks/inventory/useInventory";
 import { useInventoryRequestPolling } from "@web/src/hooks/inventory/useInventoryRequestPolling";
 import { InventoryViewMode } from "@web/src/hooks/inventory/useSendInventorySync";
 import { useDeviceType, useIsMobile } from "@web/src/hooks/util/useDeviceType";
+import { useIsRTL } from "@web/src/hooks/util/useIsRTL";
 import { useInventoryStore } from "@web/src/stores/inventory";
 import { useProductFiltersStore } from "@web/src/stores/productFilters";
 import { useTradeStore } from "@web/src/stores/trade";
 import { isAxiosError } from "axios";
 import { Decimal } from "decimal.js";
-import { useLocale, useTranslations } from "next-intl";
+import { useTranslations } from "next-intl";
 import type React from "react";
 import { memo, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { type ScrollerProps, VirtuosoGrid } from "react-virtuoso";
@@ -214,8 +215,7 @@ function TradeGrid(props: TradeGridProps): React.ReactNode {
   const isFiltered = useProductFiltersStore((state) => state.isFiltered);
   const deviceType = useDeviceType();
   const t = useTranslations();
-  const locale = useLocale();
-  const isRTL = locale === "ar";
+  const isRTL = useIsRTL();
   const isLocked = !!activeTrade; // Lock the grid if there's an active trade
 
   const items = data;

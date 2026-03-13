@@ -9,12 +9,13 @@ import {
   GearIcon,
   UsersIcon,
 } from "@phosphor-icons/react";
+import { useIsRTL } from "@web/src/hooks/util/useIsRTL";
 import { useRouter } from "@web/src/i18n/navigation";
 import { useAuthStore } from "@web/src/stores/auth";
 import { motion } from "framer-motion";
 import Image from "next/image";
 import { useSearchParams } from "next/navigation";
-import { useLocale, useTranslations } from "next-intl";
+import { useTranslations } from "next-intl";
 import { Suspense, useMemo } from "react";
 import AffiliateTab from "./_components/AffiliateTab";
 import OverviewTab from "./_components/OverviewTab";
@@ -76,8 +77,7 @@ function ProfileContent({ affiliateCode }: { affiliateCode: string }) {
   const searchParams = useSearchParams();
   const router = useRouter();
   const t = useTranslations("PROFILE");
-  const locale = useLocale();
-  const isRTL = locale === "ar";
+  const isRTL = useIsRTL();
   const { user, avatarUrl } = useAuthStore();
 
   const activeTab = useMemo(() => {
@@ -178,7 +178,9 @@ function ProfileContent({ affiliateCode }: { affiliateCode: string }) {
               <Tab
                 key={tab.key}
                 title={
-                  <div className={`flex items-center gap-1.5${isRTL ? " flex-row-reverse" : ""}`}>
+                  <div
+                    className={`flex items-center gap-1.5${isRTL ? " flex-row-reverse" : ""}`}
+                  >
                     {tab.icon}
                     <span className="hidden sm:inline">{t(tab.titleKey)}</span>
                   </div>

@@ -12,8 +12,9 @@ import {
   ShieldCheckIcon,
 } from "@phosphor-icons/react";
 import { env } from "@web/env.mjs";
+import { useIsRTL } from "@web/src/hooks/util/useIsRTL";
 import { AnimatePresence, motion } from "framer-motion";
-import { useLocale, useTranslations } from "next-intl";
+import { useTranslations } from "next-intl";
 import { useMemo, useState } from "react";
 import { FaDiscord } from "react-icons/fa";
 
@@ -44,9 +45,8 @@ export const FAQCategories = ({
   setSearchTerm,
 }: FAQCategoriesProps) => {
   const t = useTranslations("PAGES.FAQ");
-  const locale = useLocale();
-  const dir = locale === "ar" ? "rtl" : "ltr";
-  const isRTL = locale === "ar";
+  const isRTL = useIsRTL();
+  const dir = isRTL ? "rtl" : "ltr";
   const textStyle = isRTL
     ? { direction: "rtl" as const, textAlign: "right" as const }
     : {};
@@ -225,18 +225,24 @@ export const FAQCategories = ({
                       <Accordion className="p-0" showDivider={false}>
                         {allFaqItems
                           .filter((item) => item.categoryKey === category.key)
-                          .map((item, index) => (
+                          .map((item) => (
                             <AccordionItem
-                              key={`faq-${category.key}-${index}`}
+                              key={`faq-${category.key}-${item.question}`}
                               aria-label={item.question}
                               className={accordionItemClass}
                               title={
-                                <p className={accordionTitleClass} style={textStyle}>
+                                <p
+                                  className={accordionTitleClass}
+                                  style={textStyle}
+                                >
                                   {item.question}
                                 </p>
                               }
                             >
-                              <div className={accordionContentClass} style={textStyle}>
+                              <div
+                                className={accordionContentClass}
+                                style={textStyle}
+                              >
                                 {item.answer}
                               </div>
                             </AccordionItem>
@@ -278,10 +284,14 @@ export const FAQCategories = ({
                     aria-label={item.question}
                     className={accordionItemClass}
                     title={
-                      <p className={accordionTitleClass} style={textStyle}>{item.question}</p>
+                      <p className={accordionTitleClass} style={textStyle}>
+                        {item.question}
+                      </p>
                     }
                   >
-                    <div className={accordionContentClass} style={textStyle}>{item.answer}</div>
+                    <div className={accordionContentClass} style={textStyle}>
+                      {item.answer}
+                    </div>
                   </AccordionItem>
                 ))}
               </Accordion>

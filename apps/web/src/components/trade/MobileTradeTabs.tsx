@@ -3,8 +3,9 @@ import type { InventoryItem } from "@web/src/@types/api.responses";
 import ReceiveTrade from "@web/src/components/trade/grids/ReceiveTrade";
 import SendTrade from "@web/src/components/trade/grids/SendTrade";
 import type { InventoryViewMode } from "@web/src/hooks/inventory/useSendInventorySync";
+import { useIsRTL } from "@web/src/hooks/util/useIsRTL";
 import { useInventoryStore } from "@web/src/stores/inventory";
-import { useLocale, useTranslations } from "next-intl";
+import { useTranslations } from "next-intl";
 import React, {
   type Key,
   memo,
@@ -41,8 +42,7 @@ const MobileTradeTabs = ({
   const { setSendTradeActiveTab, sendTradeActiveTab } = useInventoryStore();
   const scrollContainerRef = useRef<HTMLDivElement>(null);
   const t = useTranslations();
-  const locale = useLocale();
-  const isRTL = locale === "ar";
+  const isRTL = useIsRTL();
 
   const handleTabChange = (tab: Key) => {
     setSelectedTab(tab);
