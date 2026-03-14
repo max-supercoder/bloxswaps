@@ -1,3 +1,7 @@
+locals {
+  bot_ws_url = "ws://${aws_service_discovery_service.bot_api.name}.${var.environment}.internal:${var.port}${var.bot_ws_path}"
+}
+
 resource "aws_secretsmanager_secret" "bot_api_secret" {
   name        = "bloxswaps/${var.environment}/bot-api-secret"
   description = "Bloxswaps ${var.environment} bot API secret"
@@ -116,7 +120,8 @@ module "ecs" {
         { name = "DB_ENGINE", value = var.db_engine },
         { name = "REDIS_URL", value = var.redis_url },
         { name = "PROXY_URL", value = var.proxy_url },
-        { name = "PROXY_ENABLED", value = tostring(var.proxy_enabled) }
+        { name = "PROXY_ENABLED", value = tostring(var.proxy_enabled) },
+        { name = "BOT_WS_URL", value = local.bot_ws_url }
       ]
 
       secrets = [
@@ -135,6 +140,14 @@ module "ecs" {
         {
           name      = "DISCORD_WEBHOOK_URL"
           valueFrom = "${aws_secretsmanager_secret.bot_api_secret.arn}:discordWebhookUrl::"
+        },
+        {
+          name      = "SITE_AUTH_KEY"
+          valueFrom = "${aws_secretsmanager_secret.bot_api_secret.arn}:siteAuthKey::"
+        },
+        {
+          name      = "BOT_AUTH_TOKEN"
+          valueFrom = "${aws_secretsmanager_secret.bot_api_secret.arn}:botAuthToken::"
         }
       ]
 

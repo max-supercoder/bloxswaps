@@ -86,3 +86,9 @@ variable "proxy_enabled" {
   type        = bool
   default     = true
 }
+
+variable "bot_ws_path" {
+  description = "WebSocket path that Lua bots connect to"
+  type        = string
+  default     = "/bot"
+}
