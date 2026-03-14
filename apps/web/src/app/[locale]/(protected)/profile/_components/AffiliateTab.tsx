@@ -535,7 +535,7 @@ export default function AffiliateTab({
                       : t("REFERRAL_LINK.INPUT.DESCRIPTION_CREATE")
                 }
                 endContent={
-                  <div className="text-xs text-slate-400 pr-1 flex items-center gap-1">
+                  <div className="text-xs text-slate-400 pe-1 flex items-center gap-1">
                     <span className="hidden sm:inline">
                       {referralCode?.length || 0}/25
                     </span>
@@ -691,7 +691,7 @@ export default function AffiliateTab({
                 radius="lg"
                 spellCheck="false"
                 startContent={
-                  <div className="flex-none pl-2 sm:pl-3 pr-2 text-slate-500 font-mono text-xs sm:text-sm border-r border-slate-700 py-1.5">
+                  <div className="flex-none ps-2 sm:ps-3 pe-2 text-slate-500 font-mono text-xs sm:text-sm border-e border-slate-700 py-1.5">
                     bloxswaps.com{locale === "en" ? "" : `/${locale}`}
                     /trade-mm2?ref=
                   </div>
