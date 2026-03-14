@@ -18,3 +18,6 @@ export const TRADE_CANCELLATION_STEP_SECONDS = 30;
 
 // Maximum cancellation cooldown
 export const TRADE_CANCELLATION_MAX_SECONDS = 10 * 60;
+
+// The number of MS before the DB transaction to create a trade times out
+export const TRADE_TRANSACTION_TIMEOUT_MS = 10000;
