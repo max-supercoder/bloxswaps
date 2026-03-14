@@ -83,7 +83,11 @@ module "redis" {
   environment     = var.environment
   private_subnets = module.network.private_subnets
   vpc_id          = module.network.vpc_id
-  client_sg_ids   = [module.vpn.vpn_sg_id, module.api.api_sg_id, module.bot_api.bot_api_sg_id]
+  client_sg_ids = {
+    vpn     = module.vpn.vpn_sg_id
+    api     = module.api.api_sg_id
+    bot_api = module.bot_api.bot_api_sg_id
+  }
 }
 
 module "bot_api" {
