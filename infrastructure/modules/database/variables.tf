@@ -45,3 +45,8 @@ variable "grafana_sg_id" {
   description = "Managed Grafana Security Group ID"
   type        = string
 }
+
+variable "bot_api_sg_id" {
+  description = "The security group ID for the bot API service"
+  type        = string
+}

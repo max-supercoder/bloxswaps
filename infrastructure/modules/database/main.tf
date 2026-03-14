@@ -28,6 +28,16 @@ resource "aws_vpc_security_group_ingress_rule" "db_from_vpn" {
   description                  = "Allow PostgreSQL access from VPN"
 }
 
+resource "aws_vpc_security_group_ingress_rule" "db_from_bot_api" {
+  security_group_id = aws_security_group.db.id
+
+  referenced_security_group_id = var.bot_api_sg_id
+  from_port                    = 5432
+  to_port                      = 5432
+  ip_protocol                  = "tcp"
+  description                  = "Allow PostgreSQL access from bot API ECS Service"
+}
+
 resource "aws_vpc_security_group_ingress_rule" "db_from_grafana" {
   security_group_id = aws_security_group.db.id
 
