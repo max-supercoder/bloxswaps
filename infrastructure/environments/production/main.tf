@@ -16,6 +16,7 @@ module "database" {
   vpn_sg_id       = module.vpn.vpn_sg_id
   api_sg_id       = module.api.api_sg_id
   grafana_sg_id   = module.grafana.grafana_sg_id
+  bot_api_sg_id   = module.bot_api.bot_api_sg_id
   instance_class  = "db.t4g.small"
 }
 
@@ -82,5 +83,30 @@ module "redis" {
   environment     = var.environment
   private_subnets = module.network.private_subnets
   vpc_id          = module.network.vpc_id
-  client_sg_ids   = [module.vpn.vpn_sg_id, module.api.api_sg_id]
+  client_sg_ids = {
+    vpn     = module.vpn.vpn_sg_id
+    api     = module.api.api_sg_id
+    bot_api = module.bot_api.bot_api_sg_id
+  }
+}
+
+module "bot_api" {
+  source = "../../modules/bot-api"
+
+  environment                    = var.environment
+  cluster_arn                    = module.cluster.cluster_arn
+  vpc_id                         = module.network.vpc_id
+  vpn_sg_id                      = module.vpn.vpn_sg_id
+  private_subnets                = module.network.private_subnets
+  service_discovery_namespace_id = module.cluster.service_discovery_namespace_id
+
+  db_address    = module.database.db_address
+  db_engine     = module.database.db_engine
+  db_name       = module.database.db_name
+  db_port       = module.database.db_port
+  db_secret_arn = module.database.db_secret_arn
+
+  redis_url = module.redis.redis_url
+
+  proxy_secret_arn = module.proxy.proxy_secret_arn
 }

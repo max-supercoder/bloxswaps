@@ -9,6 +9,11 @@ module "ecr_api" {
   name   = "bloxswaps-api"
 }
 
+module "ecr_bot_api" {
+  source = "../../modules/ecr"
+  name   = "bloxswaps-bot-api"
+}
+
 module "iam_roles" {
   source = "../../modules/iam"
 }

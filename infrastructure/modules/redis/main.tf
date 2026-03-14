@@ -9,7 +9,7 @@ resource "aws_security_group" "redis" {
 }
 
 resource "aws_vpc_security_group_ingress_rule" "redis_from_clients" {
-  for_each = toset(var.client_sg_ids)
+  for_each = var.client_sg_ids
 
   security_group_id            = aws_security_group.redis.id
   referenced_security_group_id = each.value

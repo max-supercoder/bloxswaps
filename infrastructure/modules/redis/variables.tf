@@ -15,7 +15,7 @@ variable "private_subnets" {
 
 variable "client_sg_ids" {
   description = "Security group IDs allowed to connect to Redis"
-  type        = list(string)
+  type        = map(string)
 }
 
 variable "node_type" {
