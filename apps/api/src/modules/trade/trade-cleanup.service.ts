@@ -66,7 +66,7 @@ export class TradeCleanupService {
     );
 
     // Update overall trade status based on whether any of the bot trades were completed
-    await this.prisma.trade.update({
+    await this.prisma.trade.updateMany({
       where: {
         id: trade.id,
         status: TradeStatus.IN_PROGRESS,
