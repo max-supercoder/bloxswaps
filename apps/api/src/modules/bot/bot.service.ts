@@ -9,20 +9,9 @@ export class BotService {
   /**
    * Choose bots ordered by least in-progress load
    */
-  async getBotsOrderedByLoad(tx?: Prisma.TransactionClient): Promise<
-    (Prisma.BotGetPayload<{
-      select: {
-        id: true;
-        name: true;
-        linkCode: true;
-        image: true;
-        createdAt: true;
-        inventories: { select: { itemDetailsId: true; quantity: true } };
-      };
-    }> & { load: number })[]
-  > {
+  async getBotsOrderedByLoad(tx?: Prisma.TransactionClient) {
     const client = tx || this.prisma;
-    const [bots, inProgress] = await Promise.all([
+    const [bots, loadCounts] = await Promise.all([
       client.bot.findMany({
         where: { enabled: true },
         select: {
@@ -31,27 +20,19 @@ export class BotService {
           linkCode: true,
           image: true,
           createdAt: true,
-          inventories: {
-            select: { itemDetailsId: true, quantity: true },
-          },
         },
       }),
-      client.botTrade.findMany({
+      client.botTrade.groupBy({
+        by: ["botId"],
         where: { status: BotTradeStatus.IN_PROGRESS },
-        select: { botId: true },
+        _count: { botId: true },
       }),
     ]);
 
-    const loadMap = new Map<string, number>();
-    for (const row of inProgress) {
-      loadMap.set(row.botId, (loadMap.get(row.botId) ?? 0) + 1);
-    }
+    const loadMap = new Map(loadCounts.map((r) => [r.botId, r._count.botId]));
 
-    return bots
-      .map((b) => ({
-        ...b,
-        load: loadMap.get(b.id) ?? 0,
-      }))
-      .sort((a, b) => a.load - b.load);
+    return bots.sort(
+      (a, b) => (loadMap.get(a.id) ?? 0) - (loadMap.get(b.id) ?? 0),
+    );
   }
 }
