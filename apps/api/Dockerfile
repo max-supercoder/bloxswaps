@@ -29,8 +29,8 @@ FROM node:22-slim AS runtime
 
 WORKDIR /usr/src/app
 
-# Install openssl to make prisma happy (needed for slim image) - also remove cache for image size
-RUN apt-get update -y && apt-get install -y openssl && rm -rf /var/lib/apt/lists/*
+# Install openssl to make prisma happy (needed for slim image) and curl for health checks - also remove cache for image size
+RUN apt-get update -y && apt-get install -y openssl curl && rm -rf /var/lib/apt/lists/*
 
 # Copy over the lean mean BE build files, leaving out everything else
 COPY --from=build /app/api/node_modules/ ./node_modules

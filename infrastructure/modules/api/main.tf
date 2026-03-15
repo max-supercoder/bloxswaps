@@ -219,6 +219,14 @@ module "ecs_service" {
         }
       ]
 
+      healthCheck = {
+        command     = ["CMD-SHELL", "curl -f http://localhost:${var.api_port}/health || exit 1"]
+        interval    = 30
+        timeout     = 5
+        retries     = 2
+        startPeriod = 60
+      }
+
       environment = [
         { name = "DB_HOST", value = var.db_address },
         { name = "DB_PORT", value = tostring(var.db_port) },

@@ -27,6 +27,9 @@ FROM node:24-slim AS runtime
 
 WORKDIR /usr/src/app
 
+# Install curl for health checks - also remove cache for image size
+RUN apt-get update -y && apt-get install -y curl && rm -rf /var/lib/apt/lists/*
+
 COPY --from=build /app/proxy/node_modules/ ./node_modules
 COPY --from=build /app/proxy/dist/ ./dist
 
