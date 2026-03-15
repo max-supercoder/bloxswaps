@@ -111,6 +111,14 @@ module "ecs" {
         }
       ]
 
+      healthCheck = {
+        command     = ["CMD-SHELL", "curl -f http://localhost:${var.port}/health || exit 1"]
+        interval    = 30
+        timeout     = 5
+        retries     = 2
+        startPeriod = 60
+      }
+
       environment = [
         { name = "PORT", value = tostring(var.port) },
         { name = "NODE_ENV", value = var.environment },

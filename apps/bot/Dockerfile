@@ -28,8 +28,8 @@ FROM node:22-slim AS runtime
 
 WORKDIR /usr/src/app
 
-# Install openssl to make prisma happy and adb for bot emulator communication
-RUN apt-get update -y && apt-get install -y openssl adb && rm -rf /var/lib/apt/lists/*
+# Install openssl to make prisma happy, adb for bot emulator communication, and curl for health checks - also remove cache for image size
+RUN apt-get update -y && apt-get install -y openssl adb curl && rm -rf /var/lib/apt/lists/*
 
 # Copy over the lean build files
 COPY --from=build /app/bot/node_modules/ ./node_modules
