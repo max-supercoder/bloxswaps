@@ -330,22 +330,38 @@ export class TradeService {
     // to prevent concurrent trades from seeing stale bot state
     const trade = await this.prisma.$transaction(
       async (tx) => {
-        const botsByLoad = await this.botService.getBotsOrderedByLoad(tx);
+        const receiveItemDetailsIds = [
+          ...new Set(tradeMap.receiveItems.map((item) => item.itemDetails.id)),
+        ];
+
+        const [botsByLoad, reservationsByBot, botInventories] =
+          await Promise.all([
+            this.botService.getBotsOrderedByLoad(tx),
+            this.getInProgressReservationsByBotAndItem(
+              tx,
+              receiveItemDetailsIds,
+            ),
+            tx.botInventory.findMany({
+              where: { itemDetailsId: { in: receiveItemDetailsIds } },
+              select: { botId: true, itemDetailsId: true, quantity: true },
+            }),
+          ]);
+
         if (botsByLoad.length === 0)
           throw new InternalServerErrorException(
             "No bots available to trade with",
           );
 
-        const receiveItemDetailsIds = [
-          ...new Set(tradeMap.receiveItems.map((item) => item.itemDetails.id)),
-        ];
-        const reservationsByBot =
-          await this.getInProgressReservationsByBotAndItem(
-            tx,
-            receiveItemDetailsIds,
-          );
+        const botsWithInventory = botsByLoad.map((bot) => ({
+          ...bot,
+          inventories: botInventories.filter((inv) => inv.botId === bot.id),
+        }));
+
         const botsWithEffectiveInventory =
-          this.applyReservationsToBotInventories(botsByLoad, reservationsByBot);
+          this.applyReservationsToBotInventories(
+            botsWithInventory,
+            reservationsByBot,
+          );
 
         // Choose the least loaded bot to give the items to
         const giveBot = botsByLoad[0];
