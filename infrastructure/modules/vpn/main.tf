@@ -199,6 +199,10 @@ resource "aws_instance" "vpn" {
 
               chmod +x /usr/local/bin/create_vpn_user
               EOF
+  lifecycle {
+    ignore_changes = [ami]
+  }
+
   tags = {
     Name = "bloxswaps-${var.environment}-vpn"
   }
