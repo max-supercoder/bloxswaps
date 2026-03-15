@@ -10,7 +10,7 @@ WORKDIR /usr/src/app
 
 # First install all dependencies - do this by copying package.jsons
 # Done before copying src code to take advantage of docker layer optimisations
-COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
+COPY package.json pnpm-lock.yaml pnpm-workspace.yaml .npmrc ./
 COPY apps/bot/package.json apps/bot/
 COPY packages/ ./packages
 
@@ -22,7 +22,7 @@ COPY . .
 
 # Build
 RUN pnpm --filter=@bloxswaps/bot build
-RUN pnpm --filter=@bloxswaps/bot deploy --legacy --prod /app/bot
+RUN pnpm --filter=@bloxswaps/bot deploy --prod /app/bot
 
 FROM node:22-slim AS runtime
 

@@ -10,7 +10,7 @@ WORKDIR /usr/src/app
 
 # First install all BE dependencies - do this by copying package.jsons
 # Done before copying src code to take advantage of docker layer optimisations
-COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
+COPY package.json pnpm-lock.yaml pnpm-workspace.yaml .npmrc ./
 COPY apps/proxy/package.json apps/proxy/
 
 # Install Proxy deps

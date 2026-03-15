@@ -11,7 +11,7 @@ WORKDIR /usr/src/app
 
 # First install all BE dependencies - do this by copying package.jsons
 # Done before copying src code to take advantage of docker layer optimisations
-COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
+COPY package.json pnpm-lock.yaml pnpm-workspace.yaml .npmrc ./
 COPY apps/api/package.json apps/api/
 COPY packages/ ./packages
 
@@ -23,7 +23,7 @@ COPY . .
 
 # Build
 RUN pnpm --filter=@bloxswaps/api build
-RUN pnpm --filter=@bloxswaps/api deploy --legacy --prod /app/api
+RUN pnpm --filter=@bloxswaps/api deploy --prod /app/api
 
 FROM node:22-slim AS runtime
 
