@@ -98,10 +98,11 @@ module "ecs" {
 
   container_definitions = {
     "bloxswaps-${var.environment}-bot-api-container" = {
-      image     = var.container_image
-      cpu       = 256
-      memory    = 512
-      essential = true
+      image                  = var.container_image
+      cpu                    = 256
+      memory                 = 512
+      essential              = true
+      readonlyRootFilesystem = false
 
       portMappings = [
         {
