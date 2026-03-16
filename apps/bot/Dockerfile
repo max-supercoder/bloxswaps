@@ -34,6 +34,7 @@ RUN apt-get update -y && apt-get install -y openssl adb curl && rm -rf /var/lib/
 # Copy over the lean build files
 COPY --from=build /app/bot/node_modules/ ./node_modules
 COPY --from=build /app/bot/dist/ ./dist
+COPY --from=build /usr/src/app/apps/bot/lua/ ./lua
 
 # Copy over the entrypoint script and make it executable
 COPY apps/bot/entrypoint.sh /usr/local/bin/entrypoint.sh
