@@ -86,17 +86,33 @@ export class TradeCompletedHandler extends BaseEventHandler<TradeCompletedMessag
   ): Promise<TradeState | null> {
     const inMemory =
       this.ctx.gameSessionManager.getBotState(botId)?.currentTrade;
-    if (inMemory) return inMemory;
+    if (
+      inMemory &&
+      (!message.userId || message.userId === inMemory.robloxUserId)
+    )
+      return inMemory;
 
     let botTrade: BotTradeWithAllRelations | null = null;
     let resolvedVia: string;
 
     if (message.botTradeId) {
-      botTrade = await this.ctx.tradeService.getBotTradeById(
+      const candidate = await this.ctx.tradeService.getBotTradeById(
         message.botTradeId,
       );
-      resolvedVia = "botTradeId";
-    } else if (message.userId) {
+      if (
+        candidate &&
+        (!message.userId ||
+          candidate.trade.user.robloxUserId === message.userId)
+      ) {
+        botTrade = candidate;
+        resolvedVia = "botTradeId";
+      } else {
+        resolvedVia = candidate
+          ? "botTradeId user mismatch"
+          : "botTradeId not found";
+      }
+    }
+    if (!botTrade && message.userId) {
       const candidate = await this.ctx.tradeService.getBotTradeByUser(
         botId,
         message.userId,
