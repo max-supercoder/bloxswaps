@@ -1,5 +1,6 @@
 locals {
-  bot_ws_url = "ws://${aws_service_discovery_service.bot_api.name}.${var.environment}.internal:${var.port}${var.bot_ws_path}"
+  # bot_ws_url = "ws://${aws_service_discovery_service.bot_api.name}.${var.environment}.internal:${var.port}${var.bot_ws_path}"
+  bot_ws_url = "ws://10.8.0.4:80/bot"
 }
 
 resource "aws_secretsmanager_secret" "bot_api_secret" {
