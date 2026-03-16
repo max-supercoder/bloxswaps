@@ -53,7 +53,7 @@ resource "aws_instance" "vpn" {
   associate_public_ip_address = true
 
   source_dest_check           = false
-  user_data_replace_on_change = true
+  user_data_replace_on_change = false
 
   user_data = <<-EOF
               #!/bin/bash
@@ -119,8 +119,7 @@ resource "aws_instance" "vpn" {
               topology subnet
               server 10.8.0.0 255.255.255.0
               push "redirect-gateway def1 bypass-dhcp"
-              push "dhcp-option DNS 8.8.8.8"
-              push "dhcp-option DNS 8.8.4.4"
+              push "dhcp-option DNS ${cidrhost(var.vpc_cidr, 2)}"
               keepalive 10 120
               cipher AES-256-GCM
               auth SHA256
