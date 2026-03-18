@@ -130,14 +130,23 @@ export class BotService implements OnModuleInit, OnModuleDestroy {
    * @param botId - The ID of the bot to handle disconnection for
    */
   handleDisconnection(botId: string): void {
-    // Remove from active bots
     if (this.activeBots.has(botId)) this.activeBots.delete(botId);
-
     this.logger.log(`Bot ${botId} disconnected`);
-    this._notificationService.sendDiscordNotification(
-      `**Bot Disconnected** — ${botId} lost WebSocket connection, will attempt reconnect.`,
-      VIP_SERVER_WEBHOOK,
-    );
+
+    this.dbService
+      .getBotById(botId)
+      .then((bot) => {
+        if (!bot?.enabled) return;
+        this._notificationService.sendBotNotification(
+          bot,
+          "Lost WebSocket connection, will attempt reconnect.",
+          VIP_SERVER_WEBHOOK,
+          0xed4245,
+        );
+      })
+      .catch((err) =>
+        this.logger.error("Failed to send disconnect notification", err),
+      );
   }
 
   /**
@@ -274,10 +283,19 @@ export class BotService implements OnModuleInit, OnModuleDestroy {
 
       this.reconnectAttempts.delete(botId);
       this.logger.log(`[RECONNECT] Bot ${botId} successfully reconnected`);
-      this._notificationService.sendDiscordNotification(
-        `**Bot Reconnected** — ${botId} is back online.`,
-        VIP_SERVER_WEBHOOK,
-      );
+
+      this.dbService
+        .getBotById(botId)
+        .then((bot) => {
+          if (!bot) return;
+          this._notificationService.sendBotNotification(
+            bot,
+            "Successfully reconnected and back online.",
+            VIP_SERVER_WEBHOOK,
+            0x57f287,
+          );
+        })
+        .catch(() => {});
     } catch (error) {
       this.reconnectAttempts.set(botId, attempts + 1);
       throw error;
