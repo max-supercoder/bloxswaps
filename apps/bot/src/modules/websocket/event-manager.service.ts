@@ -24,6 +24,7 @@ import { buildMessageLogContext } from "./utils/trade-logging";
 export class EventManagerService implements OnModuleInit {
   private readonly logger = new Logger(EventManagerService.name);
   private handlers = new Map<EventType, BaseEventHandler>();
+  private readonly botEventQueues = new Map<string, Promise<void>>();
 
   constructor(
     private readonly connectionHandler: ConnectionHandler,
@@ -89,7 +90,9 @@ export class EventManagerService implements OnModuleInit {
   }
 
   /**
-   * Handle an incoming WebSocket event
+   * Handle an incoming WebSocket event.
+   * Trade events are serialized per-bot to prevent overlapping handlers
+   * from racing on shared in-memory state.
    */
   async handleEvent(
     eventType: EventType,
@@ -97,12 +100,53 @@ export class EventManagerService implements OnModuleInit {
     ws: BotWebSocket,
   ): Promise<boolean> {
     const handler = this.handlers.get(eventType);
-
     if (!handler) {
       this.logger.warn(`No handler found for event type: ${eventType}`);
       return false;
     }
 
+    if (this.requiresBotSerialization(eventType))
+      return this.enqueueForBot(message.botId, eventType, handler, message, ws);
+
+    return this.executeHandler(eventType, handler, message, ws);
+  }
+
+  private requiresBotSerialization(eventType: EventType): boolean {
+    return (
+      eventType.startsWith("trade_") ||
+      eventType === "player_left" ||
+      eventType === "on_connect"
+    );
+  }
+
+  private async enqueueForBot(
+    botId: string,
+    eventType: EventType,
+    handler: BaseEventHandler,
+    message: WebSocketMessage,
+    ws: BotWebSocket,
+  ): Promise<boolean> {
+    const prev = this.botEventQueues.get(botId) ?? Promise.resolve();
+    const next = prev.then(() =>
+      this.executeHandler(eventType, handler, message, ws),
+    );
+    // Swallow rejections so the queue chain never breaks for subsequent events
+    this.botEventQueues.set(
+      botId,
+      next.then(
+        () => {},
+        () => {},
+      ),
+    );
+    return next;
+  }
+
+  private async executeHandler(
+    eventType: EventType,
+    handler: BaseEventHandler,
+    message: WebSocketMessage,
+    ws: BotWebSocket,
+  ): Promise<boolean> {
     try {
       const messageContext = buildMessageLogContext(message);
       const isValid = await handler.validate(message);
@@ -111,7 +155,6 @@ export class EventManagerService implements OnModuleInit {
         return false;
       }
 
-      // Handle the event
       await handler.handle(message, ws);
 
       this.logger.log(

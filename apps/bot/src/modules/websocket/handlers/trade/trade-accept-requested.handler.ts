@@ -31,7 +31,10 @@ export class TradeAcceptRequestedHandler extends BaseEventHandler<TradeAcceptReq
       }),
     );
 
-    const { bot, tradeState, botTrade } = await this.resolveTradeContext(botId);
+    const { bot, tradeState, botTrade } = await this.resolveTradeContext(
+      botId,
+      message.botTradeId,
+    );
     this.log("info", "Resolved trade context for accept request", {
       botId,
       parentTradeId: botTrade.trade.id,
@@ -89,7 +92,7 @@ export class TradeAcceptRequestedHandler extends BaseEventHandler<TradeAcceptReq
     return true;
   }
 
-  private async resolveTradeContext(botId: string) {
+  private async resolveTradeContext(botId: string, messageBotTradeId: number) {
     const botState = this.ctx.gameSessionManager.getBotState(botId);
     const bot = await this.ctx.botService.database.getBotById(botId);
     if (!botState?.currentTrade || !bot) {
@@ -99,8 +102,13 @@ export class TradeAcceptRequestedHandler extends BaseEventHandler<TradeAcceptReq
 
     const tradeState = botState.currentTrade;
 
+    if (tradeState.tradeId !== messageBotTradeId)
+      throw new Error(
+        `Stale trade_accept_requested for bot ${botId}: in-memory ${tradeState.tradeId}, message ${messageBotTradeId}`,
+      );
+
     const botTrade = await this.ctx.tradeService.getBotTradeById(
-      tradeState.tradeId,
+      messageBotTradeId,
       true,
     );
     if (!botTrade) {

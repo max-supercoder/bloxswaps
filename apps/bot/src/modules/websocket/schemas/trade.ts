@@ -15,6 +15,7 @@ export type TradeStartedMessage = z.infer<typeof TradeStartedSchema>;
 export const TradeUpdatedSchema = BaseMessageSchema.extend({
   type: z.literal("trade_updated"),
   botId: z.string(),
+  botTradeId: z.number().optional(),
   userId: z.string(),
   userItems: z.array(TradeItemSchema),
   botItems: z.array(TradeItemSchema),

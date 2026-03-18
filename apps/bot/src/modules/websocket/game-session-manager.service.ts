@@ -120,12 +120,16 @@ export class GameSessionManagerService implements OnModuleInit {
     this.updateBotStateAndNotify(botId, { currentTrade: tradeState });
   }
 
-  clearBotTrade(botId: string): void {
-    const prev = this.getBotState(botId)?.currentTrade;
+  clearBotTrade(botId: string, expectedTradeId?: number): void {
+    const current = this.getBotState(botId)?.currentTrade;
+    if (expectedTradeId != null && current?.tradeId !== expectedTradeId) return;
+
     this.recordTradeEvent(
       botId,
       "clearBotTrade",
-      prev ? { tradeId: prev.tradeId, user: prev.robloxUsername } : undefined,
+      current
+        ? { tradeId: current.tradeId, user: current.robloxUsername }
+        : undefined,
     );
     this.updateBotStateAndNotify(botId, { currentTrade: null });
   }
