@@ -67,28 +67,52 @@ export class TradeStartedHandler extends BaseEventHandler<TradeStartedMessage> {
     const { botId, userId } = message;
     const { bot, userTrade, botTrade } =
       await this.resolveTradeContext(message);
-    // Send botTradeId to Lua early so waitForBotTradeId() resolves before slower validation steps
+
+    // Fast guards first — if these throw (fraud, wrong bot), Lua never gets
+    // a botTradeId, so the resulting trade_cancelled is a no-op on the parent.
+    await Promise.all([
+      this.assertNoFraud(bot, userTrade, botTrade, message),
+      this.assertExecutionOrder(bot, botTrade, userTrade, message),
+    ]);
+
+    // Send botTradeId to Lua after fast guards pass so waitForBotTradeId()
+    // resolves before the slower inventory checks below.
     void this.ctx.gameSessionManager.sendStateUpdate(botId, {
       currentBotTradeId: botTrade.id,
     });
-    await this.assertNoFraud(bot, userTrade, botTrade, message);
-    await this.assertExecutionOrder(bot, botTrade, userTrade, message);
-    const tradeState = this.initTradeState(botTrade, userTrade, message);
-    if (await this.validateUserInventory(botId, userTrade, tradeState, message))
-      return;
+
+    const expectedUserItems = botTrade.items
+      .filter((item) => item.tradeRole === TradeRole.USER)
+      .map((item) => ({
+        name: item.itemDetails.inGameName,
+        quantity: item.quantity,
+        category: item.itemDetails.type,
+      }));
+    await this.assertUserInventory(
+      botId,
+      userTrade,
+      expectedUserItems,
+      message,
+    );
+
     const botItemsToReceive = botTrade.items.filter(
       (item) => item.tradeRole === TradeRole.APP,
     );
-    if (
-      await this.validateBotInventory(
-        bot,
-        userTrade,
-        botItemsToReceive,
-        tradeState,
-        message,
-      )
-    )
-      return;
+    const liveBotInventory = await this.assertBotInventory(
+      bot,
+      userTrade,
+      botTrade.id,
+      botItemsToReceive,
+      message,
+    );
+
+    // All guards passed — now set in-memory state and notify Lua
+    const tradeState = this.initTradeState(
+      botTrade,
+      userTrade,
+      message,
+      liveBotInventory,
+    );
     await this.addBotItemsAndNotify(
       bot,
       botId,
@@ -96,7 +120,7 @@ export class TradeStartedHandler extends BaseEventHandler<TradeStartedMessage> {
       tradeState,
       message,
     );
-    const userItemCount = tradeState.expectedItems.reduce(
+    const userItemCount = expectedUserItems.reduce(
       (sum, item) => sum + item.quantity,
       0,
     );
@@ -270,7 +294,7 @@ export class TradeStartedHandler extends BaseEventHandler<TradeStartedMessage> {
         `You should be trading with ${nextBot?.name} next, not ${bot.name}. Please trade with the next bot in the sequence.`,
       ),
       this.ctx.socialService
-        .sendFriendRequest(botTrade.botId, userId)
+        .sendFriendRequest(nextPending.botId, userId)
         .then(() =>
           this.ctx.gameSessionManager
             .sendUserMessage(
@@ -295,6 +319,7 @@ export class TradeStartedHandler extends BaseEventHandler<TradeStartedMessage> {
     botTrade: BotTradeFromTrade,
     userTrade: TradeWithAllRelations,
     message: TradeStartedMessage,
+    liveBotInventory?: InventoryItem[],
   ): TradeState {
     const { botId, username, gameData } = message;
     const currentTradeState =
@@ -315,6 +340,10 @@ export class TradeStartedHandler extends BaseEventHandler<TradeStartedMessage> {
       // Using clearBotTrade here would briefly broadcast shouldAcceptRequests: true.
       this.ctx.gameSessionManager.updateBotState(botId, { currentTrade: null });
     }
+
+    const mergedGameData = liveBotInventory
+      ? { ...gameData, botInventory: liveBotInventory }
+      : gameData;
 
     const tradeState: TradeState = {
       tradeId: botTrade.id,
@@ -339,21 +368,21 @@ export class TradeStartedHandler extends BaseEventHandler<TradeStartedMessage> {
           quantity: item.quantity,
           category: item.itemDetails.type,
         })),
-      gameData,
+      gameData: mergedGameData,
     };
 
     this.ctx.gameSessionManager.setBotTrade(botId, tradeState);
     return tradeState;
   }
 
-  private async validateUserInventory(
+  private async assertUserInventory(
     botId: string,
     userTrade: TradeWithAllRelations,
-    tradeState: TradeState,
+    expectedUserItems: TradeItem[],
     message: TradeStartedMessage,
-  ): Promise<boolean> {
+  ): Promise<void> {
     const userInventory = message.gameData?.userInventory || [];
-    const userMissingItems = tradeState.expectedItems.filter((expectedItem) => {
+    const userMissingItems = expectedUserItems.filter((expectedItem) => {
       const userQuantity = this.getInventoryQuantity(
         userInventory,
         expectedItem.name,
@@ -362,20 +391,22 @@ export class TradeStartedHandler extends BaseEventHandler<TradeStartedMessage> {
       return userQuantity < expectedItem.quantity;
     });
 
-    if (userMissingItems.length === 0) return false;
+    if (userMissingItems.length === 0) return;
     await this.handleMissingItems(botId, userTrade, userMissingItems);
-    return true;
+    throw new Error(
+      `User missing ${userMissingItems.length} required item(s) for trade on bot ${botId}`,
+    );
   }
 
-  private async validateBotInventory(
+  private async assertBotInventory(
     bot: Bot,
     userTrade: TradeWithAllRelations,
+    botTradeId: number,
     botItemsToReceive: TradeItemWithDetails[],
-    tradeState: TradeState,
     message: TradeStartedMessage,
-  ): Promise<boolean> {
+  ): Promise<InventoryItem[] | undefined> {
     const { botId, username } = message;
-    if (botItemsToReceive.length === 0) return false;
+    if (botItemsToReceive.length === 0) return;
 
     let botInventory = message.gameData?.botInventory;
 
@@ -387,7 +418,7 @@ export class TradeStartedHandler extends BaseEventHandler<TradeStartedMessage> {
           botId,
           parentTradeId: userTrade.id,
           eventUsername: username,
-          botTradeId: tradeState.tradeId,
+          botTradeId,
         },
       );
       botInventory = await this.requestLiveBotInventory(
@@ -395,16 +426,13 @@ export class TradeStartedHandler extends BaseEventHandler<TradeStartedMessage> {
         userTrade.id,
         username,
       );
-      if (botInventory?.length)
-        this.ctx.gameSessionManager.setBotTrade(botId, {
-          ...tradeState,
-          gameData: { ...tradeState.gameData, botInventory },
-        });
     }
 
     if (!botInventory || botInventory.length === 0) {
       await this.handleBotInventoryUnavailable(bot, userTrade);
-      return true;
+      throw new Error(
+        `Bot inventory unavailable for trade validation on bot ${botId}`,
+      );
     }
 
     const botMissingItems = botItemsToReceive.filter((item) => {
@@ -416,7 +444,8 @@ export class TradeStartedHandler extends BaseEventHandler<TradeStartedMessage> {
       return botQuantity < item.quantity;
     });
 
-    if (botMissingItems.length === 0) return false;
+    if (botMissingItems.length === 0)
+      return message.gameData?.botInventory ? undefined : botInventory;
 
     const botInventoryDebug = message.gameData?.botInventoryDebug;
     const missingItemDiagnostics = this.buildMissingItemDiagnostics(
@@ -430,10 +459,9 @@ export class TradeStartedHandler extends BaseEventHandler<TradeStartedMessage> {
       "Bot inventory mismatch before cancellation",
       this.buildLogContext({
         message,
-        tradeState,
         extra: {
           parentTradeId: userTrade.id,
-          botTradeId: tradeState.tradeId,
+          botTradeId,
           botName: bot.name,
           eventUsername: username,
           botInventoryCount: botInventory.length,
@@ -459,7 +487,9 @@ export class TradeStartedHandler extends BaseEventHandler<TradeStartedMessage> {
       botMissingItems,
       botInventory,
     );
-    return true;
+    throw new Error(
+      `Bot ${botId} missing ${botMissingItems.length} required item(s) for trade`,
+    );
   }
 
   private async addBotItemsAndNotify(

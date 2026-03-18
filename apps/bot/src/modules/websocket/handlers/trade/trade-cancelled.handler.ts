@@ -65,6 +65,8 @@ export class TradeCancelledHandler extends BaseEventHandler<TradeCancelledMessag
     const { botId } = message;
     const currentTradeState =
       this.ctx.gameSessionManager.getBotState(botId)?.currentTrade;
+    const tradeState = currentTradeState;
+    const botTradeId = message.botTradeId ?? tradeState?.tradeId;
 
     try {
       this.log(
@@ -74,14 +76,10 @@ export class TradeCancelledHandler extends BaseEventHandler<TradeCancelledMessag
           message,
           tradeState: currentTradeState,
           extra: {
-            resolvedBotTradeId:
-              message.botTradeId ?? currentTradeState?.tradeId,
+            resolvedBotTradeId: botTradeId,
           },
         }),
       );
-
-      const tradeState = currentTradeState;
-      const botTradeId = message.botTradeId ?? tradeState?.tradeId;
 
       if (botTradeId) this.tradeTimeoutService.cancelTradeTimeout(botTradeId);
 
@@ -167,11 +165,11 @@ export class TradeCancelledHandler extends BaseEventHandler<TradeCancelledMessag
         botId,
       });
     } finally {
-      await new Promise((r) => setTimeout(r, 1000));
-      this.ctx.gameSessionManager.clearBotTrade(botId);
+      if (botTradeId != null)
+        this.ctx.gameSessionManager.clearBotTrade(botId, botTradeId);
       this.log("info", "Trade state cleared after handling cancelled event", {
         botId,
-        clearedBotTradeId: currentTradeState?.tradeId,
+        clearedBotTradeId: botTradeId,
         clearedTradeUsername: currentTradeState?.robloxUsername,
       });
     }
@@ -530,6 +528,17 @@ export class TradeCancelledHandler extends BaseEventHandler<TradeCancelledMessag
             robloxUsername: tradeState.robloxUsername,
             error: error instanceof Error ? error.message : String(error),
           });
+          this.ctx.notificationService.sendDiscordNotification(
+            [
+              `**CRITICAL: Settlement Recovery Failed — Items Moved But DB Not Updated**`,
+              `- **Bot ID:** ${botId}`,
+              `- **Parent Trade ID:** ${botTrade.trade.id}`,
+              `- **Bot Trade ID:** ${botTrade.id}`,
+              `- **User:** ${tradeState.robloxUsername} (${tradeState.robloxUserId})`,
+              `- **Error:** ${error instanceof Error ? error.message : String(error)}`,
+            ].join("\n"),
+            TRADE_INTEGRITY_WEBHOOK,
+          );
         }),
       this.fetchAndUpdateUserInventory(botId, tradeState.robloxUsername),
       this.informIfMoreTrades(tradeState, botId),

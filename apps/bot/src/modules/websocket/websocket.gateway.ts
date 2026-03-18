@@ -118,15 +118,23 @@ export class WebSocketGateway implements OnModuleInit, OnModuleDestroy {
         ? `${validationDetails.slice(0, 697)}...`
         : validationDetails;
 
-    this.gameSessionManager
-      .declineTrade(botId)
-      .catch((err) =>
-        this.logger.error(
-          `Failed to decline trade for bot ${botId} after validation failure`,
-          err,
-        ),
-      );
-    this.gameSessionManager.clearBotTrade(botId);
+    const messageBotTradeId = rawMessage.botTradeId as number | undefined;
+    const isCurrentTrade =
+      tradeState &&
+      messageBotTradeId != null &&
+      messageBotTradeId === tradeState.tradeId;
+
+    if (isCurrentTrade) {
+      this.gameSessionManager
+        .declineTrade(botId)
+        .catch((err) =>
+          this.logger.error(
+            `Failed to decline trade for bot ${botId} after validation failure`,
+            err,
+          ),
+        );
+      this.gameSessionManager.clearBotTrade(botId, tradeState.tradeId);
+    }
 
     const lines = [
       `**Zod Validation Failure — Trade Rejected**`,

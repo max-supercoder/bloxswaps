@@ -177,13 +177,13 @@ local function connectWebSocket()
 		handleWebSocketMessage(msg)
 	end)
 
-	-- Set up close handler
+	-- Set up close handler — close the game so the bot restarts with clean state
 	ws.OnClose:Connect(function()
 		getgenv().SocketConfig.isConnected = false
 		getgenv().SocketConfig.isAuthenticated = false
 
-		-- Reconnect after delay
-		task.delay(10, connectWebSocket)
+		print("[WS] Connection lost, closing game for clean restart")
+		game:Shutdown()
 	end)
 
 	-- Authenticate bot after connection

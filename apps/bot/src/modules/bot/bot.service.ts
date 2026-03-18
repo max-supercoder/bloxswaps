@@ -4,8 +4,10 @@ import {
   type OnModuleDestroy,
   type OnModuleInit,
 } from "@nestjs/common";
+import noblox from "noblox.js";
 import type { BotWebSocket } from "../../common/types/connection.types";
 import { BOT_CONNECTION_TIMEOUT_DURATION } from "../../constants/bot.constants";
+import { VIP_SERVER_WEBHOOK } from "../../constants/webhook.constants";
 import { validateBotConnection } from "../../schemas/bot/bot.schema";
 import { QuantityCalculatorService } from "../inventory/quantity-calculator.service";
 import { NotificationService } from "../notification/notification.service";
@@ -131,8 +133,11 @@ export class BotService implements OnModuleInit, OnModuleDestroy {
     // Remove from active bots
     if (this.activeBots.has(botId)) this.activeBots.delete(botId);
 
-    // Keep reconnection state for the reconnection attempt
     this.logger.log(`Bot ${botId} disconnected`);
+    this._notificationService.sendDiscordNotification(
+      `**Bot Disconnected** — ${botId} lost WebSocket connection, will attempt reconnect.`,
+      VIP_SERVER_WEBHOOK,
+    );
   }
 
   /**
@@ -269,6 +274,10 @@ export class BotService implements OnModuleInit, OnModuleDestroy {
 
       this.reconnectAttempts.delete(botId);
       this.logger.log(`[RECONNECT] Bot ${botId} successfully reconnected`);
+      this._notificationService.sendDiscordNotification(
+        `**Bot Reconnected** — ${botId} is back online.`,
+        VIP_SERVER_WEBHOOK,
+      );
     } catch (error) {
       this.reconnectAttempts.set(botId, attempts + 1);
       throw error;
@@ -328,10 +337,20 @@ export class BotService implements OnModuleInit, OnModuleDestroy {
     const activeLinkCode = linkCode;
 
     if (!cookie) {
-      this.logger.warn(
-        `No cookies found for bot ${bot.name}, skipping cookie injection and VIP server reset`,
+      this._notificationService.sendDiscordNotification(
+        `**Bot Cookie Missing** — ${bot.name} (${bot.id}) has no cookie in the database.`,
+        VIP_SERVER_WEBHOOK,
       );
-    } else {
+      throw new Error(
+        `No cookies found for bot ${bot.name}, cannot authenticate`,
+      );
+    }
+
+    const cookieValid = await this.validateCookie(cookie, bot.name, bot.id);
+    if (!cookieValid)
+      throw new Error(`Cookie expired or invalid for bot ${bot.name}`);
+
+    {
       const injected = await this.adbService.injectCookie(ip, adbPort, cookie);
       if (!injected)
         this.logger.warn(
@@ -378,5 +397,30 @@ export class BotService implements OnModuleInit, OnModuleDestroy {
     );
     await this.dbService.updateLinkCode(botId, joinCode);
     return { joinCode };
+  }
+
+  private async validateCookie(
+    cookie: string,
+    botName: string,
+    botId: string,
+  ): Promise<boolean> {
+    try {
+      await noblox.getAuthenticatedUser({ session: cookie });
+      return true;
+    } catch (error) {
+      const errorMessage =
+        error instanceof Error ? error.message : String(error);
+      this.logger.error(
+        `Cookie validation failed for bot ${botName}: ${errorMessage}`,
+      );
+      this._notificationService.sendDiscordNotification(
+        [
+          `**Bot Cookie Expired/Invalid** — ${botName} (${botId})`,
+          `- **Error:** ${errorMessage}`,
+        ].join("\n"),
+        VIP_SERVER_WEBHOOK,
+      );
+      return false;
+    }
   }
 }
