@@ -51,4 +51,40 @@ export class NotificationService {
       );
     }
   }
+
+  async sendBotNotification(
+    bot: { name: string; image?: string | null },
+    description: string,
+    webhookUrl?: string,
+    color?: number,
+  ): Promise<void> {
+    const url = webhookUrl || this.webhookUrl;
+    if (!url) return;
+
+    try {
+      const truncated =
+        description.length > MAX_EMBED_DESCRIPTION_LENGTH
+          ? `${description.slice(0, MAX_EMBED_DESCRIPTION_LENGTH - 3)}...`
+          : description;
+
+      await axios.post(url, {
+        embeds: [
+          {
+            description: truncated,
+            color: color ?? DEFAULT_EMBED_COLOR,
+            author: {
+              name: bot.name,
+              icon_url: bot.image ?? undefined,
+            },
+            timestamp: new Date().toISOString(),
+          },
+        ],
+      });
+    } catch (error) {
+      this.logger.error(
+        "Failed to send Discord notification:",
+        error instanceof Error ? error.message : "Unknown error",
+      );
+    }
+  }
 }
