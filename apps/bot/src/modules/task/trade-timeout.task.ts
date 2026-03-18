@@ -24,7 +24,7 @@ export class TradeTimeoutTask extends BaseTask<TradeTimeoutContext, boolean> {
   private readonly tradeService: Pick<TradeService, "cancelEntireTrade">;
   private readonly gameSessionManager: Pick<
     GameSessionManagerService,
-    "cancelTrade"
+    "cancelTrade" | "clearBotTrade"
   >;
   private readonly prisma: PrismaService;
 
@@ -34,7 +34,10 @@ export class TradeTimeoutTask extends BaseTask<TradeTimeoutContext, boolean> {
     botId: string,
     timeoutSeconds: number,
     tradeService: Pick<TradeService, "cancelEntireTrade">,
-    gameSessionManager: Pick<GameSessionManagerService, "cancelTrade">,
+    gameSessionManager: Pick<
+      GameSessionManagerService,
+      "cancelTrade" | "clearBotTrade"
+    >,
     prisma: PrismaService,
   ) {
     const context: TradeTimeoutContext = {
@@ -87,6 +90,8 @@ export class TradeTimeoutTask extends BaseTask<TradeTimeoutContext, boolean> {
             error instanceof Error ? error.message : "Unknown error",
           );
         }
+        // Clear in-memory trade state directly — don't rely on Lua round-trip
+        this.gameSessionManager.clearBotTrade(this.context.botId, botTradeId);
         return this.createSuccessResult(true);
       } else {
         this.logger.log(
@@ -193,7 +198,10 @@ export class TradeTimeoutTask extends BaseTask<TradeTimeoutContext, boolean> {
     botId: string,
     timeoutSeconds: number,
     tradeService: Pick<TradeService, "cancelEntireTrade">,
-    gameSessionManager: Pick<GameSessionManagerService, "cancelTrade">,
+    gameSessionManager: Pick<
+      GameSessionManagerService,
+      "cancelTrade" | "clearBotTrade"
+    >,
     prisma: PrismaService,
   ): TradeTimeoutTask {
     return new TradeTimeoutTask(
