@@ -201,6 +201,16 @@ export class ConnectionHandler extends BaseEventHandler<OnConnectMessage> {
         continue;
       }
 
+      // Pending block stuck in rate-limited queue — escalate to immediate
+      if (this.robloxBlockQueueService.hasPendingBlock(player.userId, botId)) {
+        this.clearIdleSighting(botId, player.userId);
+        await this.robloxBlockQueueService.blockUserImmediately(
+          player.userId,
+          botId,
+        );
+        continue;
+      }
+
       const sightings = (idleSightings.get(player.userId) ?? 0) + 1;
       idleSightings.set(player.userId, sightings);
 
