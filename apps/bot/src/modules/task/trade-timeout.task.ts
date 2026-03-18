@@ -9,6 +9,8 @@ import {
   TaskStatus,
   type TradeTimeoutContext,
 } from "../../common/types/task.types";
+import { sendDiscordNotification } from "../../common/utils/discord-notification";
+import { TRADE_INTEGRITY_WEBHOOK } from "../../constants/webhook.constants";
 import type { PrismaService } from "../prisma/prisma.service";
 import type { TradeService } from "../trade/trade.service";
 import type { GameSessionManagerService } from "../websocket/game-session-manager.service";
@@ -219,6 +221,17 @@ export class TradeTimeoutTask extends BaseTask<TradeTimeoutContext, boolean> {
       this.logger.error(
         `Database error during trade cancellation for bot trade ${botTradeId}:`,
         errorMessage,
+      );
+
+      sendDiscordNotification(
+        [
+          `**CRITICAL: Trade Timeout Cancellation Failed**`,
+          `- **Bot ID:** ${botId}`,
+          `- **Bot Trade ID:** ${botTradeId}`,
+          `- **User ID:** ${userId}`,
+          `- **Error:** ${errorMessage}`,
+        ].join("\n"),
+        TRADE_INTEGRITY_WEBHOOK,
       );
 
       return {
