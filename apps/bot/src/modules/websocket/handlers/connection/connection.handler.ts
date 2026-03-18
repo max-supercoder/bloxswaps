@@ -1,4 +1,4 @@
-import type { Bot } from "@bloxswaps/database";
+import { type Bot, BotTradeStatus } from "@bloxswaps/database";
 import { Injectable } from "@nestjs/common";
 import { ConfigService } from "@nestjs/config";
 import type { BotWebSocket } from "../../../../common/types/connection.types";
@@ -173,14 +173,41 @@ export class ConnectionHandler extends BaseEventHandler<OnConnectMessage> {
     }
 
     for (const player of statuses) {
+      if (player.isBot) {
+        this.clearIdleSighting(botId, player.userId);
+        continue;
+      }
+
+      // Player has a trade with a different bot — wrong lobby, kick them
       if (
-        player.isBot ||
+        player.userTrade &&
+        !player.userTrade.botTrades.some(
+          (bt) =>
+            bt.botId === botId && bt.status === BotTradeStatus.IN_PROGRESS,
+        )
+      ) {
+        this.clearIdleSighting(botId, player.userId);
+        await this.robloxBlockQueueService.blockUser(player.userId, botId);
+        continue;
+      }
+
+      if (
         player.userTrade ||
         player.recentRequestId ||
         this.robloxBlockQueueService.hasDelayedBlock(player.userId, botId) ||
         this.robloxBlockQueueService.isUserBlocked(player.userId, botId)
       ) {
         this.clearIdleSighting(botId, player.userId);
+        continue;
+      }
+
+      // Pending block stuck in rate-limited queue — escalate to immediate
+      if (this.robloxBlockQueueService.hasPendingBlock(player.userId, botId)) {
+        this.clearIdleSighting(botId, player.userId);
+        await this.robloxBlockQueueService.blockUserImmediately(
+          player.userId,
+          botId,
+        );
         continue;
       }
 
@@ -208,7 +235,11 @@ export class ConnectionHandler extends BaseEventHandler<OnConnectMessage> {
         statuses
           .filter(
             (p) =>
-              p.userTrade &&
+              p.userTrade?.botTrades.some(
+                (bt) =>
+                  bt.botId === botId &&
+                  bt.status === BotTradeStatus.IN_PROGRESS,
+              ) &&
               !this.robloxBlockQueueService.hasDelayedBlock(p.userId, botId),
           )
           .map((p) => p.username),

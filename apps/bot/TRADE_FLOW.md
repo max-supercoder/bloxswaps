@@ -185,6 +185,12 @@ initTradeState               ← in-memory state set HERE, not before
 
 If any guard fails, `initTradeState` never runs. No in-memory state to clean up.
 
+### Rejection paths are non-blocking
+
+When a guard fails, `rejectTrade` fire-and-forgets the Lua `declineTrade` (don't block the queue for a 30s WebSocket ack) but still awaits `cancelEntireTrade` when a `cancelTradeId` is provided (DB mutation must commit before the next queued handler reads state). Informational Lua/API calls (`sendUserMessage`, `sendFriendRequest`) in `assertExecutionOrder`, `handleMissingItems`, `handleBotMissingItems`, and `handleBotInventoryUnavailable` are also fire-and-forget — they're best-effort UX, not correctness-critical.
+
+This keeps rejected-trade handler time at ~100ms (DB lookup + cancel) instead of 30-60s (waiting for Lua ack + Roblox API), preventing queue stalls that cascade into `trade_id_timeout` for legitimate trades.
+
 ### completeBotTrade before informIfMoreTrades
 
 The user must NOT be told to go to the next bot until the DB confirms completion. These run sequentially:
@@ -240,7 +246,7 @@ USER                    LUA                         API                         
 
 **Why the timeout matters:** `assessTradeSettlement` fetches live inventories from the game via two WebSocket round-trips through Lua. In production, these can take 30-50 seconds if the game is slow. Without the timeout, this blocks the per-bot queue — the next `trade_started` can't run, Lua's `waitForBotTradeId` expires, and the user gets stuck. The 5-second bound keeps the queue stall within Lua's tolerance.
 
-**No races:** Everything runs synchronously inside the queue. The handler either completes or cancels the trade — never both, never concurrently with other handlers for the same bot. No background fire-and-forget, no TOCTOU windows.
+**No races:** Everything runs synchronously inside the queue. The handler either completes or cancels the trade — never both, never concurrently with other handlers for the same bot. Rejection paths fire-and-forget the Lua decline and chat messages (best-effort UX), but always await DB mutations (`cancelEntireTrade`) before returning — so the next queued handler sees committed state. No TOCTOU windows.
 
 **No balance duplication:** `completeBotTrade` uses `updateMany({ where: { status: { not: COMPLETED } } })`. If it already ran, a second call matches 0 rows and skips balance settlement.
 
@@ -276,11 +282,12 @@ If the user goes to bot B before bot A:
 trade_started on bot B
   → resolveTradeContext finds parent trade
   → assertExecutionOrder: nextPending is bot A, current is bot B → MISMATCH
-  → rejectTrade(botId) sends declineTrade to Lua (no cancelTradeId)
+  → fire-and-forget: declineTrade + sendUserMessage + sendFriendRequest (best-effort UX)
   → throws BEFORE sendStateUpdate
   → Lua has no botTradeId → trade_cancelled sent with nil botTradeId
   → Cancelled handler: no botTradeId → does nothing
   → Parent trade SURVIVES — user can go to bot A and continue
+  → Handler returns in ~100ms (DB lookup only), queue stays clear
 ```
 
 ---

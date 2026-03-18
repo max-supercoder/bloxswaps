@@ -1,3 +1,4 @@
+import { BotTradeStatus } from "@bloxswaps/database";
 import { Injectable, Logger } from "@nestjs/common";
 import { BotService } from "../../bot/bot.service";
 import { InventoryService } from "../../inventory/inventory.service";
@@ -26,6 +27,7 @@ interface LobbyPlayerStatus {
   hasPendingBlock: boolean;
   isBlocked: boolean;
   isIdle: boolean;
+  isWrongLobby: boolean;
 }
 
 interface LobbyPlayersResponse extends BotResponse {
@@ -152,6 +154,12 @@ export class BotSocketIoHandler {
           ]);
 
           const hasTrade = Boolean(userTrade);
+          const isWrongLobby =
+            !!userTrade &&
+            !userTrade.botTrades.some(
+              (bt) =>
+                bt.botId === botId && bt.status === BotTradeStatus.IN_PROGRESS,
+            );
           const hasRecentInventoryRequest = Boolean(
             recentRequest.recentRequestId,
           );
@@ -186,6 +194,7 @@ export class BotSocketIoHandler {
             hasPendingBlock,
             isBlocked,
             isIdle,
+            isWrongLobby,
           };
         }),
       );
