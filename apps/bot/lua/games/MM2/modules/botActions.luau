@@ -43,8 +43,6 @@ local function sendResponse(messageId: string, success: boolean, responseData: a
 		-- Use the original messageId for response tracking
 		response.messageId = messageId
 		getgenv().WebSocketModule.sendWSMessage("bot_action_response", response)
-	else
-		warn("[BOT_ACTION] No messageId found in data:", messageId)
 	end
 end
 
@@ -52,10 +50,8 @@ end
 local function executeTradeAction(actionName: string, tradeFunction: () -> ()): (boolean, string?)
 	local success, err = pcall(tradeFunction)
 
-	if success then
-		print("[BOT_ACTION] " .. actionName .. " successful")
-	else
-		warn("[BOT_ACTION] Failed to " .. actionName .. ":", err)
+	if not success and getgenv().WebSocketModule then
+		getgenv().WebSocketModule.logEvent("warn", "[BOT_ACTION] Failed to " .. actionName .. ":", tostring(err))
 	end
 
 	return success, err
@@ -139,7 +135,9 @@ local actionHandlers = {
 					and tradeState.Player2 or tradeState.Player1
 				if otherPlayer.Player.UserId ~= targetUserId then break end
 				stuckWithTarget = true
-				warn("[BOT_ACTION] decline_trade: still in trade with target user, retrying (" .. attempt .. "/3)")
+				if getgenv().WebSocketModule then
+					getgenv().WebSocketModule.logEvent("warn", "[BOT_ACTION] decline_trade: still in trade with target user, retrying (" .. attempt .. "/3)")
+				end
 				pcall(function() DeclineTrade:FireServer() end)
 			end
 			if stuckWithTarget then
@@ -179,7 +177,9 @@ local actionHandlers = {
 						successCount = successCount + 1
 					else
 						errorCount = errorCount + 1
-						warn("[BOT_ACTION] Failed to add item:", itemName, err)
+						if getgenv().WebSocketModule then
+							getgenv().WebSocketModule.logEvent("warn", "[BOT_ACTION] Failed to add item:", itemName, tostring(err))
+						end
 					end
 				end
 			end
@@ -191,9 +191,11 @@ local actionHandlers = {
 				totalItems = successCount + errorCount,
 			})
 
-			print("[BOT_ACTION] Added items to trade - Success:", successCount, "Failed:", errorCount)
+			if errorCount > 0 and getgenv().WebSocketModule then
+				getgenv().WebSocketModule.logEvent("warn", "[BOT_ACTION] add_items_to_trade: " .. errorCount .. " failed, " .. successCount .. " succeeded")
+			end
 		else
-			warn("[BOT_ACTION] No items provided for add_items_to_trade")
+			if getgenv().WebSocketModule then getgenv().WebSocketModule.logEvent("warn", "[BOT_ACTION] No items provided for add_items_to_trade") end
 			sendResponse(messageId, false, {}, "No items provided for add_items_to_trade")
 		end
 	end,
@@ -209,13 +211,11 @@ local actionHandlers = {
 				error = not success and err or nil,
 			})
 
-			if success then
-				print("[BOT_ACTION] Sent user message")
-			else
-				warn("[BOT_ACTION] Failed to send user message:", err)
+			if not success and getgenv().WebSocketModule then
+				getgenv().WebSocketModule.logEvent("warn", "[BOT_ACTION] Failed to send user message:", tostring(err))
 			end
 		else
-			warn("[BOT_ACTION] Messaging module not available")
+			if getgenv().WebSocketModule then getgenv().WebSocketModule.logEvent("warn", "[BOT_ACTION] Messaging module not available") end
 			sendResponse(messageId, false, {}, "Messaging module not available")
 		end
 	end,
@@ -252,71 +252,31 @@ local actionHandlers = {
 	end,
 
 	get_user_inventory = function(messageId: string, data: any)
-		print("[BOT_ACTION] Getting user inventory for player:", data.playerName)
-		print("[BOT_ACTION] Message ID (WebSocket):", data.messageId)
-		print("[BOT_ACTION] Bot ID:", getgenv().botId)
-		print(
-			"[BOT_ACTION] Trade handler module available:",
-			getgenv().TradeHandlerModule and getgenv().TradeHandlerModule.getUserInventoryFromGame
-		)
-		if getgenv().TradeHandlerModule and getgenv().TradeHandlerModule.getUserInventoryFromGame then
-			print("[BOT_ACTION] Trade handler module available, calling getUserInventoryFromGame")
-			local Player = resolvePlayerByUsername(data.playerName)
-			if Player then
-				print("[BOT_ACTION] Resolved inventory player as username:", Player.Name)
-				-- Wait for player to be fully loaded with timeout (inspired by mm2.lua)
-				print("[BOT_ACTION] Checking if " .. data.playerName .. " is loaded...")
-
-				if Player:GetAttribute("ClientLoaded") ~= true then
-					print("[BOT_ACTION] " .. data.playerName .. " not loaded yet, waiting...")
-
-					-- Wait up to 30 seconds for client to load (optimized with faster checks)
-					local WAIT_TIME = 30
-					local waitStart = tick()
-					while Player:GetAttribute("ClientLoaded") ~= true and (tick() - waitStart) < WAIT_TIME do
-						task.wait(0.2) -- Reduced from 0.5s to 0.2s for faster response
-
-						-- Early success check - if player loaded, break immediately
-						if Player:GetAttribute("ClientLoaded") == true then
-							break
-						end
-					end
-
-					if Player:GetAttribute("ClientLoaded") ~= true then
-						print("[BOT_ACTION] " .. data.playerName .. " failed to load within 30 seconds")
-						sendResponse(messageId, false, {
-							action = "get_user_inventory",
-							playerName = data.playerName,
-						}, "Player failed to load within 30 seconds")
-						return
-					end
-
-					print("[BOT_ACTION] " .. data.playerName .. " is now loaded")
-				else
-					print("[BOT_ACTION] " .. data.playerName .. " is already loaded")
-				end
-
-				local inventory = getgenv().TradeHandlerModule.getUserInventoryFromGame(Player)
-				print("[BOT_ACTION] Got inventory:", inventory)
-
-				sendResponse(messageId, true, {
-					action = "get_user_inventory",
-					items = inventory,
-					playerName = data.playerName,
-				})
-			else
-				sendResponse(messageId, false, {
-					action = "get_user_inventory",
-					playerName = data.playerName,
-				}, "Player not found by username: " .. tostring(data.playerName))
-			end
-		else
-			warn("[BOT_ACTION] Trade handler module not available")
-			sendResponse(messageId, false, {
-				action = "get_user_inventory",
-				playerName = data.playerName,
-			}, "Trade handler module not available")
+		if not getgenv().TradeHandlerModule or not getgenv().TradeHandlerModule.getUserInventoryFromGame then
+			sendResponse(messageId, false, { action = "get_user_inventory", playerName = data.playerName }, "Trade handler module not available")
+			return
 		end
+
+		local Player = resolvePlayerByUsername(data.playerName)
+		if not Player then
+			sendResponse(messageId, false, { action = "get_user_inventory", playerName = data.playerName }, "Player not found by username: " .. tostring(data.playerName))
+			return
+		end
+
+		if Player:GetAttribute("ClientLoaded") ~= true then
+			local WAIT_TIME = 30
+			local waitStart = tick()
+			while Player:GetAttribute("ClientLoaded") ~= true and (tick() - waitStart) < WAIT_TIME do
+				task.wait(0.2)
+			end
+			if Player:GetAttribute("ClientLoaded") ~= true then
+				sendResponse(messageId, false, { action = "get_user_inventory", playerName = data.playerName }, "Player failed to load within 30 seconds")
+				return
+			end
+		end
+
+		local inventory = getgenv().TradeHandlerModule.getUserInventoryFromGame(Player)
+		sendResponse(messageId, true, { action = "get_user_inventory", items = inventory, playerName = data.playerName })
 	end,
 
 	get_inventory_quantities = function(messageId: string, data: any)
@@ -448,7 +408,7 @@ local actionHandlers = {
 				}
 				count += 1
 			else
-				warn("[BOT_ACTION] Unknown item type:", itemType, "for item:", inGameName)
+				-- Unknown item type, skip silently (common for new/untyped items)
 			end
 		end
 
@@ -463,16 +423,15 @@ local actionHandlers = {
 
 -- Main bot action handler
 local function handleBotAction(action: BotAction, messageId: string, data: any)
-	print("[BOT_ACTION] Executing action:", action)
-	print("[BOT_ACTION] Message ID (WebSocket):", messageId)
-
 	local handler = actionHandlers[action]
 	if handler then
 		task.spawn(function()
 			handler(messageId, data)
 		end)
 	else
-		warn("[BOT_ACTION] Unknown action:", action)
+		if getgenv().WebSocketModule then
+			getgenv().WebSocketModule.logEvent("warn", "[BOT_ACTION] Unknown action:", tostring(action))
+		end
 		sendResponse(messageId, false, {}, "Unknown action: " .. tostring(action))
 	end
 end
