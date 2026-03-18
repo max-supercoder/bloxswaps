@@ -151,10 +151,15 @@ export class TradeTimeoutTask extends BaseTask<TradeTimeoutContext, boolean> {
           reason: `Bot trade already ${current.status.toLowerCase()}`,
         };
 
-      await this.tradeService.cancelEntireTrade(
+      const result = await this.tradeService.cancelEntireTrade(
         current.trade.id,
         TradeCancelReason.BOT_TIMEOUT,
       );
+      if (result.cancelledCount === 0)
+        return {
+          cancelled: false,
+          reason: "Trade already completed or cancelled",
+        };
       return { cancelled: true, reason: "Trade timed out" };
     } catch (error) {
       const errorMessage =

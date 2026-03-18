@@ -234,25 +234,33 @@ export class TradeService {
    * Cancel the parent trade and mark all children botTrades as CANCELLED
    */
   async cancelEntireTrade(tradeId: string, cancelReason?: TradeCancelReason) {
-    const itemsToPublish = await this.prisma.$transaction(async (tx) => {
-      const cancelledBotTrades = await tx.botTrade.updateManyAndReturn({
-        where: { tradeId, status: BotTradeStatus.IN_PROGRESS },
-        data: { status: BotTradeStatus.CANCELLED },
-      });
+    const { itemsToPublish, cancelledCount } = await this.prisma.$transaction(
+      async (tx) => {
+        const cancelledBotTrades = await tx.botTrade.updateManyAndReturn({
+          where: { tradeId, status: BotTradeStatus.IN_PROGRESS },
+          data: { status: BotTradeStatus.CANCELLED },
+        });
 
-      const updatedItems: {
-        itemDetailsId: string;
-        availableQuantity: number;
-      }[] = [];
-      for (const botTrade of cancelledBotTrades) {
-        const released = await this.inventoryService.releaseReservedItems(
-          tx,
-          botTrade.id,
-        );
-        updatedItems.push(...released);
-      }
-      return updatedItems;
-    });
+        const updatedItems: {
+          itemDetailsId: string;
+          availableQuantity: number;
+        }[] = [];
+        for (const botTrade of cancelledBotTrades) {
+          const released = await this.inventoryService.releaseReservedItems(
+            tx,
+            botTrade.id,
+          );
+          updatedItems.push(...released);
+        }
+        return {
+          itemsToPublish: updatedItems,
+          cancelledCount: cancelledBotTrades.length,
+        };
+      },
+    );
+
+    // Nothing was cancelled — trade already completed or was already cancelled
+    if (cancelledCount === 0) return { success: true, cancelledCount: 0 };
 
     // Publish updated quantities after transaction commits
     await Promise.all(
@@ -273,7 +281,7 @@ export class TradeService {
       cancelReason,
     });
 
-    return { success: true };
+    return { success: true, cancelledCount };
   }
 
   /**
