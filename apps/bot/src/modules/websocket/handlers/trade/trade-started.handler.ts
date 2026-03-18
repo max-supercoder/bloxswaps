@@ -174,7 +174,7 @@ export class TradeStartedHandler extends BaseEventHandler<TradeStartedMessage> {
     }
 
     const botTrade = userTrade.botTrades.find(
-      (bt) => bt.status === BotTradeStatus.IN_PROGRESS,
+      (bt) => bt.botId === botId && bt.status === BotTradeStatus.IN_PROGRESS,
     );
     if (!botTrade) {
       this.log(
