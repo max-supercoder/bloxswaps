@@ -40,6 +40,7 @@ type InventorySnapshot = Array<{
 const MAX_TRADE_HISTORY_ALERT_ENTRIES = 8;
 const MAX_TRADE_HISTORY_META_LENGTH = 220;
 const MAX_ITEM_CHANGE_ALERT_ENTRIES = 6;
+const SETTLEMENT_VERIFICATION_TIMEOUT_MS = 5000;
 
 /**
  * Handles trade cancellation events
@@ -92,10 +93,19 @@ export class TradeCancelledHandler extends BaseEventHandler<TradeCancelledMessag
           );
         }
 
-        const settlementAssessment = await this.assessTradeSettlement(
-          botId,
-          tradeState,
-        );
+        const settlementAssessment = await Promise.race([
+          this.assessTradeSettlement(botId, tradeState),
+          new Promise<TradeSettlementAssessment>((resolve) =>
+            setTimeout(
+              () =>
+                resolve({
+                  outcome: "verification_failed",
+                  error: "Settlement verification timed out",
+                }),
+              SETTLEMENT_VERIFICATION_TIMEOUT_MS,
+            ),
+          ),
+        ]);
 
         if (settlementAssessment.outcome === "trade_settled") {
           this.log(
