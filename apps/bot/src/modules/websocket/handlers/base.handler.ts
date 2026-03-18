@@ -3,6 +3,15 @@ import {
   BotTradeStatus,
   type TradeCancelReason,
 } from "@bloxswaps/database";
+
+type RejectTradeOptions =
+  | {
+      cancelTradeId: string;
+      cancelReason: TradeCancelReason;
+      targetUserId?: string;
+    }
+  | { cancelTradeId?: never; cancelReason?: never; targetUserId?: string };
+
 import { Logger } from "@nestjs/common";
 import type { BotWebSocket } from "../../../common/types/connection.types";
 import { BLOCK_WARN_MESSAGE } from "../../../constants/bot.constants";
@@ -173,23 +182,27 @@ export abstract class BaseEventHandler<
 
   protected async rejectTrade(
     botId: string,
-    cancelTradeId?: string,
-    cancelReason?: TradeCancelReason,
-    targetUserId?: string,
+    options: RejectTradeOptions = {},
   ): Promise<void> {
     // Fire-and-forget the Lua decline — don't block the queue for a 30s ack
     void this.ctx.gameSessionManager
-      .declineTrade(botId, targetUserId)
+      .declineTrade(botId, options.targetUserId)
+      .then((result) => {
+        if (!result.success)
+          this.logger.warn(
+            `declineTrade returned failure for bot ${botId}: ${result.error ?? "unknown"}`,
+          );
+      })
       .catch((e: unknown) =>
         this.logger.warn(
           `Fire-and-forget declineTrade failed for bot ${botId}`,
           e,
         ),
       );
-    if (cancelTradeId && cancelReason)
+    if ("cancelTradeId" in options && options.cancelTradeId)
       await this.ctx.tradeService.cancelEntireTrade(
-        cancelTradeId,
-        cancelReason,
+        options.cancelTradeId,
+        options.cancelReason,
       );
   }
 

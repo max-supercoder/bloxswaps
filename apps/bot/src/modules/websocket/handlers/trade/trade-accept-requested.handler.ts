@@ -96,7 +96,9 @@ export class TradeAcceptRequestedHandler extends BaseEventHandler<TradeAcceptReq
     const botState = this.ctx.gameSessionManager.getBotState(botId);
     const bot = await this.ctx.botService.database.getBotById(botId);
     if (!botState?.currentTrade || !bot) {
-      await this.rejectTrade(botId);
+      await this.rejectTrade(botId, {
+        targetUserId: botState?.currentTrade?.robloxUserId,
+      });
       throw new Error(`No active trade found for bot ${botId}`);
     }
 
@@ -112,7 +114,7 @@ export class TradeAcceptRequestedHandler extends BaseEventHandler<TradeAcceptReq
       true,
     );
     if (!botTrade) {
-      await this.rejectTrade(botId);
+      await this.rejectTrade(botId, { targetUserId: tradeState.robloxUserId });
       await this.ctx.gameSessionManager.sendUserMessage(
         botId,
         MESSAGE_TYPES.TRADE_CANCELLED,
@@ -128,11 +130,11 @@ export class TradeAcceptRequestedHandler extends BaseEventHandler<TradeAcceptReq
       true,
     );
     if (!parentTrade) {
-      await this.rejectTrade(
-        botId,
-        botTrade.trade.id,
-        TradeCancelReason.PARENT_TRADE_INACTIVE,
-      );
+      await this.rejectTrade(botId, {
+        cancelTradeId: botTrade.trade.id,
+        cancelReason: TradeCancelReason.PARENT_TRADE_INACTIVE,
+        targetUserId: tradeState.robloxUserId,
+      });
       throw new Error(
         `Parent trade ${botTrade.trade.id} no longer active for bot ${botId}`,
       );
@@ -232,11 +234,11 @@ export class TradeAcceptRequestedHandler extends BaseEventHandler<TradeAcceptReq
         `reason: ${reason}`,
       FRAUD_ALERTS_WEBHOOK,
     );
-    await this.rejectTrade(
-      bot.id,
-      botTrade.trade.id,
-      TradeCancelReason.FRAUD_DETECTED,
-    );
+    await this.rejectTrade(bot.id, {
+      cancelTradeId: botTrade.trade.id,
+      cancelReason: TradeCancelReason.FRAUD_DETECTED,
+      targetUserId: tradeState.robloxUserId,
+    });
     throw new Error(`Fraud detected for bot ${bot.id}: ${reason}`);
   }
 
@@ -272,11 +274,11 @@ export class TradeAcceptRequestedHandler extends BaseEventHandler<TradeAcceptReq
       tradeState.robloxUsername,
       "Bot items mismatched",
     );
-    await this.rejectTrade(
-      botId,
-      botTrade.trade.id,
-      TradeCancelReason.BOT_ITEMS_MISMATCHED,
-    );
+    await this.rejectTrade(botId, {
+      cancelTradeId: botTrade.trade.id,
+      cancelReason: TradeCancelReason.BOT_ITEMS_MISMATCHED,
+      targetUserId: tradeState.robloxUserId,
+    });
     throw new Error(
       `Bot items mismatched for trade ${tradeState.tradeId} on bot ${botId}`,
     );
