@@ -66,8 +66,6 @@ local function waitForBotTradeId(): number?
 	end
 	if getgenv().WebSocketModule then
 		getgenv().WebSocketModule.logEvent("warn", "[TRADE] Timed out waiting for botTradeId")
-	end
-	if getgenv().WebSocketModule then
 		getgenv().WebSocketModule.sendWSMessage("trade_id_timeout", {
 			botId = tostring(getgenv().botId),
 		})
