@@ -68,12 +68,10 @@ export class TradeStartedHandler extends BaseEventHandler<TradeStartedMessage> {
     const { bot, userTrade, botTrade } =
       await this.resolveTradeContext(message);
 
-    // Fast guards first — if these throw (fraud, wrong bot), Lua never gets
-    // a botTradeId, so the resulting trade_cancelled is a no-op on the parent.
-    await Promise.all([
-      this.assertNoFraud(bot, userTrade, botTrade, message),
-      this.assertExecutionOrder(bot, botTrade, userTrade, message),
-    ]);
+    // Execution order must be checked first — if the user is on the wrong bot,
+    // the fraud check would see incomplete items and produce false positives.
+    await this.assertExecutionOrder(bot, botTrade, userTrade, message);
+    await this.assertNoFraud(bot, userTrade, botTrade, message);
 
     // Send botTradeId to Lua after fast guards pass so waitForBotTradeId()
     // resolves before the slower inventory checks below.
