@@ -176,14 +176,20 @@ export abstract class BaseEventHandler<
     cancelTradeId?: string,
     cancelReason?: TradeCancelReason,
   ): Promise<void> {
-    const ops: Promise<unknown>[] = [
-      this.ctx.gameSessionManager.declineTrade(botId),
-    ];
-    if (cancelTradeId && cancelReason)
-      ops.push(
-        this.ctx.tradeService.cancelEntireTrade(cancelTradeId, cancelReason),
+    // Fire-and-forget the Lua decline — don't block the queue for a 30s ack
+    void this.ctx.gameSessionManager
+      .declineTrade(botId)
+      .catch((e: unknown) =>
+        this.logger.warn(
+          `Fire-and-forget declineTrade failed for bot ${botId}`,
+          e,
+        ),
       );
-    await Promise.all(ops);
+    if (cancelTradeId && cancelReason)
+      await this.ctx.tradeService.cancelEntireTrade(
+        cancelTradeId,
+        cancelReason,
+      );
   }
 
   protected buildLogContext(params: {

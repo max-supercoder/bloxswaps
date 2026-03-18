@@ -284,7 +284,8 @@ export class TradeStartedHandler extends BaseEventHandler<TradeStartedMessage> {
         },
       }),
     );
-    await Promise.all([
+    // Fire-and-forget all Lua/API calls — no DB mutation in this path
+    void Promise.all([
       this.ctx.gameSessionManager.sendUserMessage(
         botId,
         MESSAGE_TYPES.CHAT_MESSAGE,
@@ -309,7 +310,9 @@ export class TradeStartedHandler extends BaseEventHandler<TradeStartedMessage> {
           this.logger.error("Failed to send friend request", e),
         ),
       this.rejectTrade(botId),
-    ]);
+    ]).catch((e: unknown) =>
+      this.logger.warn("Fire-and-forget execution order rejection failed", e),
+    );
     throw new Error(`Execution order mismatch for bot ${botId}`);
   }
 
@@ -876,20 +879,29 @@ export class TradeStartedHandler extends BaseEventHandler<TradeStartedMessage> {
       missingItemsText,
     });
 
-    await Promise.all([
-      this.ctx.gameSessionManager.sendUserMessage(
+    // Fire-and-forget Lua messages and inventory refresh
+    void this.ctx.gameSessionManager
+      .sendUserMessage(
         botId,
         MESSAGE_TYPES.MISSING_ITEMS,
         userTrade.user.robloxUsername,
         missingItemsText,
-      ),
-      this.rejectTrade(
-        botId,
-        userTrade.id,
-        TradeCancelReason.USER_MISSING_ITEMS,
-      ),
-      this.fetchAndUpdateUserInventory(botId, userTrade.user.robloxUsername),
-    ]);
+      )
+      .catch((e: unknown) =>
+        this.logger.warn("Failed to send missing items message", e),
+      );
+    void this.fetchAndUpdateUserInventory(
+      botId,
+      userTrade.user.robloxUsername,
+    ).catch((e: unknown) =>
+      this.logger.warn("Failed to refresh user inventory", e),
+    );
+    // Await only the DB cancellation
+    await this.rejectTrade(
+      botId,
+      userTrade.id,
+      TradeCancelReason.USER_MISSING_ITEMS,
+    );
   }
 
   private async handleBotMissingItems(
@@ -923,19 +935,23 @@ export class TradeStartedHandler extends BaseEventHandler<TradeStartedMessage> {
       missingItemsText,
     });
 
-    await Promise.all([
-      this.ctx.gameSessionManager.sendUserMessage(
+    // Fire-and-forget Lua message
+    void this.ctx.gameSessionManager
+      .sendUserMessage(
         bot.id,
         MESSAGE_TYPES.CHAT_MESSAGE,
         userTrade.user.robloxUsername,
         `Sorry, I'm missing the following items: ${missingItemsText}`,
-      ),
-      this.rejectTrade(
-        bot.id,
-        userTrade.id,
-        TradeCancelReason.BOT_MISSING_ITEMS,
-      ),
-    ]);
+      )
+      .catch((e: unknown) =>
+        this.logger.warn("Failed to send bot missing items message", e),
+      );
+    // Await only the DB cancellation
+    await this.rejectTrade(
+      bot.id,
+      userTrade.id,
+      TradeCancelReason.BOT_MISSING_ITEMS,
+    );
 
     if (botInventorySnapshot?.length) {
       try {
@@ -1000,18 +1016,22 @@ export class TradeStartedHandler extends BaseEventHandler<TradeStartedMessage> {
       },
     );
 
-    await Promise.all([
-      this.ctx.gameSessionManager.sendUserMessage(
+    // Fire-and-forget Lua message
+    void this.ctx.gameSessionManager
+      .sendUserMessage(
         bot.id,
         MESSAGE_TYPES.CHAT_MESSAGE,
         userTrade.user.robloxUsername,
         "Sorry, I couldn't verify my inventory right now. Please retry in a moment.",
-      ),
-      this.rejectTrade(
-        bot.id,
-        userTrade.id,
-        TradeCancelReason.BOT_INVENTORY_UNAVAILABLE,
-      ),
-    ]);
+      )
+      .catch((e: unknown) =>
+        this.logger.warn("Failed to send inventory unavailable message", e),
+      );
+    // Await only the DB cancellation
+    await this.rejectTrade(
+      bot.id,
+      userTrade.id,
+      TradeCancelReason.BOT_INVENTORY_UNAVAILABLE,
+    );
   }
 }
