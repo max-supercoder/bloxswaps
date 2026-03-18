@@ -111,13 +111,6 @@ export class TradeStartedHandler extends BaseEventHandler<TradeStartedMessage> {
       message,
       liveBotInventory,
     );
-    await this.addBotItemsAndNotify(
-      bot,
-      botId,
-      botItemsToReceive,
-      tradeState,
-      message,
-    );
     const userItemCount = expectedUserItems.reduce(
       (sum, item) => sum + item.quantity,
       0,
@@ -130,6 +123,13 @@ export class TradeStartedHandler extends BaseEventHandler<TradeStartedMessage> {
       botId,
       timeoutSeconds,
       this.ctx.gameSessionManager,
+    );
+    await this.addBotItemsAndNotify(
+      bot,
+      botId,
+      botItemsToReceive,
+      tradeState,
+      message,
     );
     this.log(
       "info",
@@ -167,7 +167,7 @@ export class TradeStartedHandler extends BaseEventHandler<TradeStartedMessage> {
           },
         }),
       );
-      await this.rejectTrade(botId);
+      await this.rejectTrade(botId, undefined, undefined, message.userId);
       throw new Error(`No active trade found for user ${username}`);
     }
 
@@ -249,6 +249,7 @@ export class TradeStartedHandler extends BaseEventHandler<TradeStartedMessage> {
       botId,
       userTrade.id,
       TradeCancelReason.FRAUD_DETECTED,
+      message.userId,
     );
     throw new Error(`Fraud detected for bot ${botId}: ${reason}`);
   }
@@ -309,7 +310,7 @@ export class TradeStartedHandler extends BaseEventHandler<TradeStartedMessage> {
         .catch((e: unknown) =>
           this.logger.error("Failed to send friend request", e),
         ),
-      this.rejectTrade(botId),
+      this.rejectTrade(botId, undefined, undefined, message.userId),
     ]).catch((e: unknown) =>
       this.logger.warn("Fire-and-forget execution order rejection failed", e),
     );
@@ -901,6 +902,7 @@ export class TradeStartedHandler extends BaseEventHandler<TradeStartedMessage> {
       botId,
       userTrade.id,
       TradeCancelReason.USER_MISSING_ITEMS,
+      userTrade.user.robloxUserId,
     );
   }
 
@@ -951,6 +953,7 @@ export class TradeStartedHandler extends BaseEventHandler<TradeStartedMessage> {
       bot.id,
       userTrade.id,
       TradeCancelReason.BOT_MISSING_ITEMS,
+      userTrade.user.robloxUserId,
     );
 
     if (botInventorySnapshot?.length) {
@@ -1032,6 +1035,7 @@ export class TradeStartedHandler extends BaseEventHandler<TradeStartedMessage> {
       bot.id,
       userTrade.id,
       TradeCancelReason.BOT_INVENTORY_UNAVAILABLE,
+      userTrade.user.robloxUserId,
     );
   }
 }

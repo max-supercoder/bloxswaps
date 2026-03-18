@@ -23,6 +23,7 @@ export type BotAction =
 	| "get_user_game_data"
 	| "update_item_details"
 	| "send_trade_request"
+	| "get_inventory_quantities"
 
 -- Clean communication types
 type MessageId = string -- WebSocket message ID for async communication
@@ -122,9 +123,38 @@ local actionHandlers = {
 	end,
 
 	decline_trade = function(messageId: string, data: any)
+		local targetUserId = data and data.targetUserId or nil
 		local success, err = executeTradeAction("decline trade", function()
 			DeclineTrade:FireServer()
 		end)
+
+		-- Verify the trade actually closed; retry if still trading the same user
+		if success and targetUserId then
+			local stuckWithTarget = false
+			for attempt = 1, 3 do
+				task.wait(0.3)
+				local ok, _status, tradeState = pcall(GetTradeStatus.InvokeServer, GetTradeStatus)
+				if not ok or not tradeState or not tradeState.Player1 then break end
+				local otherPlayer = tradeState.Player1.Player.UserId == LocalPlayer.UserId
+					and tradeState.Player2 or tradeState.Player1
+				if otherPlayer.Player.UserId ~= targetUserId then break end
+				stuckWithTarget = true
+				warn("[BOT_ACTION] decline_trade: still in trade with target user, retrying (" .. attempt .. "/3)")
+				pcall(function() DeclineTrade:FireServer() end)
+			end
+			if stuckWithTarget then
+				-- Check one final time after last retry
+				local ok, _status, tradeState = pcall(GetTradeStatus.InvokeServer, GetTradeStatus)
+				if ok and tradeState and tradeState.Player1 then
+					local otherPlayer = tradeState.Player1.Player.UserId == LocalPlayer.UserId
+						and tradeState.Player2 or tradeState.Player1
+					if otherPlayer.Player.UserId == targetUserId then
+						success = false
+						err = "Trade window still open with target user after 3 retries"
+					end
+				end
+			end
+		end
 
 		sendResponse(messageId, success, {
 			action = "decline_trade",
@@ -286,6 +316,46 @@ local actionHandlers = {
 				action = "get_user_inventory",
 				playerName = data.playerName,
 			}, "Trade handler module not available")
+		end
+	end,
+
+	get_inventory_quantities = function(messageId: string, data: any)
+		if not data or not data.items or type(data.items) ~= "table" then
+			sendResponse(messageId, false, { action = "get_inventory_quantities" }, "No items provided")
+			return
+		end
+
+		local success, result = pcall(function()
+			-- Reuse tradeHandler's inventory snapshot (same normalization, no drift)
+			local snapshot = getgenv().TradeHandlerModule.getUserInventoryFromGame(LocalPlayer)
+			if not snapshot then error("Failed to fetch bot inventory") end
+
+			-- Index snapshot entries by name:category for fast lookup
+			local byKey: { [string]: number } = {}
+			for _, entry in ipairs(snapshot) do
+				local key = entry.inGameName .. ":" .. entry.type
+				byKey[key] = (byKey[key] or 0) + entry.quantity
+			end
+
+			-- Return quantities for only the requested items
+			local quantities: { [string]: number } = {}
+			for _, item in ipairs(data.items) do
+				local key = item.name .. ":" .. item.category
+				quantities[key] = byKey[key] or 0
+			end
+
+			return quantities
+		end)
+
+		if success then
+			sendResponse(messageId, true, {
+				action = "get_inventory_quantities",
+				quantities = result,
+			})
+		else
+			sendResponse(messageId, false, {
+				action = "get_inventory_quantities",
+			}, tostring(result))
 		end
 	end,
 

@@ -237,10 +237,12 @@ export class GameSessionManagerService implements OnModuleInit {
 
   async declineTrade(
     botId: string,
+    targetUserId?: string,
   ): Promise<BotActionResponse<"decline_trade">> {
     return this.executeBotAction<BotActionResponse<"decline_trade">>(
       botId,
       "decline_trade",
+      targetUserId ? { targetUserId: Number(targetUserId) } : undefined,
     );
   }
 
@@ -303,6 +305,17 @@ export class GameSessionManagerService implements OnModuleInit {
       botId,
       "send_trade_request",
       { playerName },
+    );
+  }
+
+  async getBotInventoryQuantities(
+    botId: string,
+    items: Array<{ name: string; category: string }>,
+  ): Promise<BotActionResponse<"get_inventory_quantities">> {
+    return this.executeBotAction<BotActionResponse<"get_inventory_quantities">>(
+      botId,
+      "get_inventory_quantities",
+      { items },
     );
   }
 

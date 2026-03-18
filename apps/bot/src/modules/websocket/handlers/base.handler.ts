@@ -175,10 +175,11 @@ export abstract class BaseEventHandler<
     botId: string,
     cancelTradeId?: string,
     cancelReason?: TradeCancelReason,
+    targetUserId?: string,
   ): Promise<void> {
     // Fire-and-forget the Lua decline — don't block the queue for a 30s ack
     void this.ctx.gameSessionManager
-      .declineTrade(botId)
+      .declineTrade(botId, targetUserId)
       .catch((e: unknown) =>
         this.logger.warn(
           `Fire-and-forget declineTrade failed for bot ${botId}`,

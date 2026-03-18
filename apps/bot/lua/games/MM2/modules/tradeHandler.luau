@@ -213,12 +213,9 @@ local function handleStateUpdate(data)
 		if data.shouldAcceptRequests ~= nil then
 			botState.shouldAcceptRequests = data.shouldAcceptRequests
 		end
-		if data.currentBotTradeId ~= nil then
-			botState.currentBotTradeId = data.currentBotTradeId
-			print("[TRADE] currentBotTradeId SET to " .. tostring(data.currentBotTradeId))
-		else
-			print("[TRADE] currentBotTradeId skipped (nil in message), preserved " .. tostring(botState.currentBotTradeId))
-		end
+		-- Assign unconditionally: JSON null becomes Lua nil, which clears the field
+		botState.currentBotTradeId = data.currentBotTradeId
+		print("[TRADE] currentBotTradeId SET to " .. tostring(data.currentBotTradeId))
 	end
 end
 
@@ -347,6 +344,8 @@ local function handleTradeAccept(complete: boolean, receivedItems: any?)
 		if botState.currentBotTradeId == tradeId then
 			botState.currentBotTradeId = nil
 		end
+		-- Local self-heal: re-enable accepts in case the server→Lua state update is lost
+		botState.shouldAcceptRequests = true
 		return
 	end
 
@@ -389,6 +388,8 @@ local function handleTradeDecline()
 	if botState.currentBotTradeId == tradeId then
 		botState.currentBotTradeId = nil
 	end
+	-- Local self-heal: re-enable accepts in case the server→Lua state update is lost
+	botState.shouldAcceptRequests = true
 end
 
 local function sendTradeRequest(playerName: string): boolean

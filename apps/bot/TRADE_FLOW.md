@@ -16,6 +16,75 @@ Lua (Roblox game)  <--WebSocket-->  API (Node.js)  <--Prisma-->  Database
 
 ---
 
+## Platform Limitations
+
+The trade system is built around Roblox/MM2 constraints, not around an ideal API.
+
+- **One live trade window at a time per player** - a bot can only be in one in-game trade at once. If the old window does not close cleanly, the next legitimate trade is blocked or collides with stale UI state.
+- **Four item slots per side** - one MM2 trade can only carry a small number of distinct item stacks per participant. Large orders must be split into multiple `BotTrade` legs, sometimes across multiple bots.
+- **Inbound trade-request signals are not reliable enough to be the source of truth** - the bot cannot depend on a single "someone requested a trade" connection to catch every real request. That is why Lua keeps an optimistic `AcceptRequest:FireServer()` loop and the API validates only after `trade_started`.
+- **The game UI is not a transactional system** - Roblox gives us client-side remotes and snapshots, not a durable server-owned trade transaction. Some calls are unavailable or incomplete at exactly the moments we care about most, especially during completion, cancellation, loading, disconnects, and shutdown.
+- **WebSocket delivery between Lua and the API is best-effort** - messages can be delayed, dropped, duplicated, or arrive after reconnect. A single message is never treated as enough to prove the full state transition happened everywhere.
+
+### What "wrong" or misleading events means here
+
+When this doc talks about wrong, stale, or misleading events, it does not necessarily mean Roblox is broken. It means the signal is wrong for our backend state machine.
+
+Common examples:
+
+- `trade_started` can be real in-game, but still be the wrong trade for the website flow because the user is on the wrong bot, the execution order is wrong, or fast guards fail before we adopt the trade.
+- `trade_cancelled` can arrive even though items actually moved, which is why cancellation runs settlement verification instead of assuming nothing happened.
+- `trade_completed` can arrive with missing in-memory context after an API restart, reconnect, or earlier handler failure, which is why completion has recovery logic.
+- `trade_updated` or `trade_accept_requested` can show up for a trade the API never accepted as live, or after a later trade already replaced the old one.
+- `GetTradeStatus` can be unavailable or stale during close/complete transitions, so the system cannot rely on one last perfect snapshot at the end.
+- A Lua event can be valid locally but become useless by the time it reaches the API because the bot reconnected, the game shut down, the player left, or a timeout already resolved the trade.
+
+### Why some constraints force odd behavior
+
+- The bot accepts broadly first and validates later because missing a real request is worse than briefly opening the wrong trade window.
+- The API does not trust a trade just because the UI opened. It only adopts the trade after DB lookup, fraud checks, execution-order checks, and inventory guards pass.
+- Large trades are decomposed into multiple legs because the game UI cannot express the whole order in one window.
+
+---
+
+## Why So Many Fallbacks Exist
+
+The system has a large number of fallbacks because three separate state machines must agree:
+
+1. Lua state in the live Roblox client
+2. API in-memory `BotState`
+3. Database `BotTrade` / parent `Trade`
+
+Any one of those layers can be ahead, behind, missing data, or temporarily disconnected. The fallbacks exist to keep one bad signal from permanently wedging the bot or settling the wrong trade.
+
+### The failure model we design for
+
+We assume all of the following can happen in production:
+
+- a legitimate inbound trade request is never observed by the dedicated request listener
+- the API declines the wrong trade, but the decline remote does not land immediately
+- a terminal Lua event never reaches the API
+- the API clears the trade, but the `bot_state_update` back to Lua is lost
+- the API restarts or reconnects between `trade_started` and `trade_completed`
+- a timeout races with a late completion or cancellation
+- the user leaves, the server shuts down, or the game round changes while the trade UI is open
+- a late event for trade A arrives after trade B has already started
+
+### How that shows up in the code
+
+- **Optimistic auto-accept in Lua** exists because intake events are unreliable.
+- **Fast guards before `initTradeState`** exist so obviously wrong trades can be rejected without poisoning in-memory trade state.
+- **Per-bot event serialization** exists so trade handlers do not race each other on the same bot.
+- **Timeout tasks** exist because terminal events are not guaranteed to arrive.
+- **`clearBotTrade(botId, expectedTradeId)`** is guarded so a late handler for trade A cannot clear trade B.
+- **Cancellation settlement verification** exists because "cancelled" does not always mean "no items moved".
+- **Completion recovery** exists because the API may need to reconstruct context after restarts or missed earlier state.
+- **Best-effort chat, decline, and state-update calls** exist because UX should not stall the correctness-critical queue.
+
+The short version: the fallbacks are not accidental complexity. They are compensating controls around a game UI that can only express one small trade at a time, does not emit perfectly reliable lifecycle events, and is bridged to our backend over another unreliable transport.
+
+---
+
 ## How a Trade Works (User Perspective)
 
 The web app creates a parent Trade with one or more BotTrades. Each BotTrade specifies which items the user gives and which items the bot gives. The user then joins the bot's Roblox game server and initiates the in-game trade.
@@ -225,11 +294,12 @@ USER                    LUA                         API                         
  │                       │  trade_cancelled ────────>│  QUEUED                      │
  │                       │                           │                              │
  │                       │                           │  assessTradeSettlement        │
- │                       │                           │  ─ fetches live inventories   │
- │                       │                           │  ─ compares vs snapshots      │
- │                       │                           │  ─ 5 second timeout           │
+ │                       │  get_inventory_quantities │  ─ targeted bot-only lookup   │
+ │                       │  <────────────────────────│  ─ checks only trade items    │
+ │                       │  { quantities }           │  ─ compares vs bot snapshot   │
+ │                       │  ─────────────────────────>  ─ 5 second timeout           │
  │                       │                           │                              │
- │                       │                           │  IF items actually moved:     │
+ │                       │                           │  IF all deltas satisfied:     │
  │                       │                           │    handleAsCompletion ────────│──> BotTrade=COMPLETED
  │                       │                           │    (settles user balance)     │    user.siteBalance += net
  │                       │                           │    informIfMoreTrades         │
@@ -244,15 +314,35 @@ USER                    LUA                         API                         
  │                       │                           │  Discord alert (if needed)    │
 ```
 
-**Why the timeout matters:** `assessTradeSettlement` fetches live inventories from the game via two WebSocket round-trips through Lua. In production, these can take 30-50 seconds if the game is slow. Without the timeout, this blocks the per-bot queue — the next `trade_started` can't run, Lua's `waitForBotTradeId` expires, and the user gets stuck. The 5-second bound keeps the queue stall within Lua's tolerance.
+### How settlement verification works
+
+Verification is **bot-only** using **quantity deltas** — it never fetches the user's inventory.
+
+1. Collect all items involved in the trade (both `expectedUserItems` and `expectedBotItems`)
+2. Send a targeted `get_inventory_quantities` action to Lua with just those items
+3. Lua reuses `tradeHandler.getUserInventoryFromGame(LocalPlayer)` to get the bot's inventory, then returns quantities for only the requested items (keyed by `name:category`)
+4. Compare current quantities against the initial bot snapshot captured at `trade_started`:
+   - **Bot gains** (`expectedUserItems`): bot's quantity should have INCREASED by the expected amount
+   - **Bot losses** (`expectedBotItems`): bot's quantity should have DECREASED by the expected amount
+5. Outcome:
+   - `trade_settled` — ALL expected deltas satisfied → promote to completion
+   - `partial_settlement` — SOME movement detected → cancel + Discord alert
+   - `clean_cancel` — no movement → silent cancel
+   - `verification_failed` — lookup errored/timed out → cancel + Discord alert (fail closed)
+
+**Why bot-only:** The bot is always the local player in-game, so its inventory loads instantly. The old approach also fetched the user's inventory, which required a remote player lookup (30-50s if the player is still loading or has left). Removing the user fetch is what makes this fast enough for the 5s window.
+
+**Why quantity deltas, not presence checks:** If the bot started with 3 Snowstorms and should give 1, we check that the count decreased by 1 (3→2), not that "the bot doesn't have a Snowstorm." This handles stacked items correctly.
+
+**Why the timeout still matters:** `get_inventory_quantities` calls `GetFullInventory:InvokeServer` for the bot's own inventory. This is fast under normal conditions (local player), but the 5s timeout remains as a safety net in case the Roblox remote is slow or the game is shutting down.
 
 **No races:** Everything runs synchronously inside the queue. The handler either completes or cancels the trade — never both, never concurrently with other handlers for the same bot. Rejection paths fire-and-forget the Lua decline and chat messages (best-effort UX), but always await DB mutations (`cancelEntireTrade`) before returning — so the next queued handler sees committed state. No TOCTOU windows.
 
 **No balance duplication:** `completeBotTrade` uses `updateMany({ where: { status: { not: COMPLETED } } })`. If it already ran, a second call matches 0 rows and skips balance settlement.
 
-**No free items:** If verification times out, the trade is cancelled and a Discord alert fires. If items actually moved but verification couldn't detect it (player left, game unresponsive), the `trade_completed` event from Lua (if it arrives) will still process — the queue is released, and `completeBotTrade` can promote CANCELLED → COMPLETED.
+**No free items:** If verification times out, the trade is cancelled and a Discord alert fires. If items actually moved but verification couldn't detect it (game unresponsive), the `trade_completed` event from Lua (if it arrives) will still process — the queue is released, and `completeBotTrade` can promote CANCELLED → COMPLETED.
 
-**When `trade_completed` never arrives:** This is the one case where items move without DB tracking. It's pre-existing (happened in production before our changes). The Discord alert on verification timeout/failure is the safety net for manual recovery.
+**When `trade_completed` never arrives:** This is the one case where items move without DB tracking. The Discord alert on verification timeout/failure is the safety net for manual recovery.
 
 ---
 
