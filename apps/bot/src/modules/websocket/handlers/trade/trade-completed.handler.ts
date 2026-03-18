@@ -85,8 +85,9 @@ export class TradeCompletedHandler extends BaseEventHandler<TradeCompletedMessag
         botId,
       );
     } finally {
-      if (resolvedTradeId != null)
-        this.ctx.gameSessionManager.clearBotTrade(botId, resolvedTradeId);
+      const clearId = resolvedTradeId ?? message.botTradeId;
+      if (clearId != null)
+        this.ctx.gameSessionManager.clearBotTrade(botId, clearId);
     }
   }
 

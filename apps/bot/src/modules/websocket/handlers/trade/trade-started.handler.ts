@@ -111,13 +111,6 @@ export class TradeStartedHandler extends BaseEventHandler<TradeStartedMessage> {
       message,
       liveBotInventory,
     );
-    await this.addBotItemsAndNotify(
-      bot,
-      botId,
-      botItemsToReceive,
-      tradeState,
-      message,
-    );
     const userItemCount = expectedUserItems.reduce(
       (sum, item) => sum + item.quantity,
       0,
@@ -130,6 +123,13 @@ export class TradeStartedHandler extends BaseEventHandler<TradeStartedMessage> {
       botId,
       timeoutSeconds,
       this.ctx.gameSessionManager,
+    );
+    await this.addBotItemsAndNotify(
+      bot,
+      botId,
+      botItemsToReceive,
+      tradeState,
+      message,
     );
     this.log(
       "info",
@@ -167,7 +167,7 @@ export class TradeStartedHandler extends BaseEventHandler<TradeStartedMessage> {
           },
         }),
       );
-      await this.rejectTrade(botId);
+      await this.rejectTrade(botId, { targetUserId: message.userId });
       throw new Error(`No active trade found for user ${username}`);
     }
 
@@ -245,11 +245,11 @@ export class TradeStartedHandler extends BaseEventHandler<TradeStartedMessage> {
         `reason: ${reason}`,
       FRAUD_ALERTS_WEBHOOK,
     );
-    await this.rejectTrade(
-      botId,
-      userTrade.id,
-      TradeCancelReason.FRAUD_DETECTED,
-    );
+    await this.rejectTrade(botId, {
+      cancelTradeId: userTrade.id,
+      cancelReason: TradeCancelReason.FRAUD_DETECTED,
+      targetUserId: message.userId,
+    });
     throw new Error(`Fraud detected for bot ${botId}: ${reason}`);
   }
 
@@ -309,7 +309,7 @@ export class TradeStartedHandler extends BaseEventHandler<TradeStartedMessage> {
         .catch((e: unknown) =>
           this.logger.error("Failed to send friend request", e),
         ),
-      this.rejectTrade(botId),
+      this.rejectTrade(botId, { targetUserId: message.userId }),
     ]).catch((e: unknown) =>
       this.logger.warn("Fire-and-forget execution order rejection failed", e),
     );
@@ -897,11 +897,11 @@ export class TradeStartedHandler extends BaseEventHandler<TradeStartedMessage> {
       this.logger.warn("Failed to refresh user inventory", e),
     );
     // Await only the DB cancellation
-    await this.rejectTrade(
-      botId,
-      userTrade.id,
-      TradeCancelReason.USER_MISSING_ITEMS,
-    );
+    await this.rejectTrade(botId, {
+      cancelTradeId: userTrade.id,
+      cancelReason: TradeCancelReason.USER_MISSING_ITEMS,
+      targetUserId: userTrade.user.robloxUserId,
+    });
   }
 
   private async handleBotMissingItems(
@@ -947,11 +947,11 @@ export class TradeStartedHandler extends BaseEventHandler<TradeStartedMessage> {
         this.logger.warn("Failed to send bot missing items message", e),
       );
     // Await only the DB cancellation
-    await this.rejectTrade(
-      bot.id,
-      userTrade.id,
-      TradeCancelReason.BOT_MISSING_ITEMS,
-    );
+    await this.rejectTrade(bot.id, {
+      cancelTradeId: userTrade.id,
+      cancelReason: TradeCancelReason.BOT_MISSING_ITEMS,
+      targetUserId: userTrade.user.robloxUserId,
+    });
 
     if (botInventorySnapshot?.length) {
       try {
@@ -1028,10 +1028,10 @@ export class TradeStartedHandler extends BaseEventHandler<TradeStartedMessage> {
         this.logger.warn("Failed to send inventory unavailable message", e),
       );
     // Await only the DB cancellation
-    await this.rejectTrade(
-      bot.id,
-      userTrade.id,
-      TradeCancelReason.BOT_INVENTORY_UNAVAILABLE,
-    );
+    await this.rejectTrade(bot.id, {
+      cancelTradeId: userTrade.id,
+      cancelReason: TradeCancelReason.BOT_INVENTORY_UNAVAILABLE,
+      targetUserId: userTrade.user.robloxUserId,
+    });
   }
 }

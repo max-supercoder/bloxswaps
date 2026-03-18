@@ -36,6 +36,7 @@ describe("TradeAcceptRequestedHandler", () => {
 
     expect(setup.mocks.gameSessionManager.declineTrade).toHaveBeenCalledWith(
       "bot-1",
+      undefined,
     );
     expect(setup.mocks.gameSessionManager.acceptTrade).not.toHaveBeenCalled();
   });

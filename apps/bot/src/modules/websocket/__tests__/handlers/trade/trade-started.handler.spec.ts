@@ -174,6 +174,7 @@ describe("TradeStartedHandler", () => {
     expect(setup.mocks.gameSessionManager.setBotTrade).not.toHaveBeenCalled();
     expect(setup.mocks.gameSessionManager.declineTrade).toHaveBeenCalledWith(
       "bot-1",
+      expect.anything(),
     );
     expect(setup.mocks.tradeService.cancelEntireTrade).toHaveBeenCalledWith(
       userTrade.id,
@@ -200,6 +201,7 @@ describe("TradeStartedHandler", () => {
 
     expect(setup.mocks.gameSessionManager.declineTrade).toHaveBeenCalledWith(
       "bot-1",
+      expect.anything(),
     );
     expect(setup.mocks.gameSessionManager.setBotTrade).not.toHaveBeenCalled();
   });
@@ -256,6 +258,7 @@ describe("TradeStartedHandler", () => {
     ).not.toHaveBeenCalled();
     expect(setup.mocks.gameSessionManager.declineTrade).toHaveBeenCalledWith(
       "bot-1",
+      expect.anything(),
     );
     expect(setup.mocks.tradeService.cancelEntireTrade).not.toHaveBeenCalled();
     expect(setup.mocks.socialService.sendFriendRequest).toHaveBeenCalledWith(

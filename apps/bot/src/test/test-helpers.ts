@@ -350,6 +350,10 @@ export function createHandlerContextMock(): {
     sendUserMessage: vi.fn().mockResolvedValue({ success: true }),
     sendTradeRequest: vi.fn().mockResolvedValue({ success: true }),
     getAllLobbyPlayers: vi.fn().mockResolvedValue([]),
+    getBotInventoryQuantities: vi.fn().mockResolvedValue({
+      success: true,
+      data: { quantities: {} },
+    }),
     shouldBotAcceptRequests: vi.fn().mockReturnValue(true),
     createBotState: vi.fn(),
     sendBotAction: vi.fn().mockResolvedValue({ success: true }),
