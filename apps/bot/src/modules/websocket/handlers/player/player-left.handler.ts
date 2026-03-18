@@ -1,5 +1,6 @@
 import { TradeCancelReason } from "@bloxswaps/database";
 import { Injectable } from "@nestjs/common";
+import { PLAYER_STATS_WEBHOOK } from "../../../../constants/webhook.constants";
 import { RobloxBlockQueueService } from "../../../roblox/roblox-block-queue.service";
 import type { PlayerLeftMessage } from "../../schemas";
 import { BaseEventHandler } from "../base.handler";
@@ -20,7 +21,7 @@ export class PlayerLeftHandler extends BaseEventHandler<PlayerLeftMessage> {
   }
 
   async handle(message: PlayerLeftMessage): Promise<void> {
-    const { botId, playerId } = message;
+    const { botId, playerId, username, displayName } = message;
     const currentTradeState =
       this.ctx.gameSessionManager.getBotState(botId)?.currentTrade;
 
@@ -31,6 +32,15 @@ export class PlayerLeftHandler extends BaseEventHandler<PlayerLeftMessage> {
         message,
         tradeState: currentTradeState,
       }),
+    );
+
+    const bot = await this.ctx.botService.database.getBotById(botId);
+    void this.ctx.notificationService.sendDiscordNotification(
+      `**Player Left**\n` +
+        `**Player:** ${username} (${displayName})\n` +
+        `**Player ID:** ${playerId}\n` +
+        `**Bot:** ${bot?.name ?? botId}`,
+      PLAYER_STATS_WEBHOOK,
     );
 
     this.robloxBlockQueueService.clearDelayedBlock(playerId, botId);

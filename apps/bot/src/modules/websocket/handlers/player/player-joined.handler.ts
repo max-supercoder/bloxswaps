@@ -1,6 +1,9 @@
 import { Injectable } from "@nestjs/common";
 import { BLOCK_WARN_MESSAGE } from "../../../../constants/bot.constants";
-import { IMPERSONATION_ALERTS_WEBHOOK } from "../../../../constants/webhook.constants";
+import {
+  IMPERSONATION_ALERTS_WEBHOOK,
+  PLAYER_STATS_WEBHOOK,
+} from "../../../../constants/webhook.constants";
 import { RobloxBlockQueueService } from "../../../roblox/roblox-block-queue.service";
 import type { PlayerJoinedMessage } from "../../schemas";
 import { checkImpersonation } from "../../utils/impersonation-detection";
@@ -30,6 +33,15 @@ export class PlayerJoinedHandler extends BaseEventHandler<PlayerJoinedMessage> {
       username,
       playerId: String(playerId),
     });
+
+    const bot = await this.ctx.botService.database.getBotById(botId);
+    void this.ctx.notificationService.sendDiscordNotification(
+      `**Player Joined**\n` +
+        `**Player:** ${username} (${displayName})\n` +
+        `**Player ID:** ${playerId}\n` +
+        `**Bot:** ${bot?.name ?? botId}`,
+      PLAYER_STATS_WEBHOOK,
+    );
 
     const user = await this.ctx.userService.getUser(username);
     const { userTrade, recentRequestId } =
