@@ -301,8 +301,8 @@ IF timeout fires:
   → IF nothing was cancelled (trade already completed/cancelled):
       → No-op — does NOT send cancel_trade to Lua
   → IF trades were cancelled:
-      → Sends cancel_trade to Lua
-      → Lua cancels in-game → trade_cancelled arrives → handler cleans up in-memory
+      → Sends cancel_trade to Lua (best-effort, swallowed on failure)
+      → Calls clearBotTrade(botId, botTradeId) directly — does NOT rely on Lua round-trip
 ```
 
 Note: The timeout task runs outside the per-bot queue. It uses `cancelEntireTrade` which handles DB cancellation, item release, and parent status atomically. If the trade completed between the pre-check and the cancel call, `cancelEntireTrade` finds 0 IN_PROGRESS trades and returns without modifying anything.
