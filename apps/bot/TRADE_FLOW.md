@@ -208,6 +208,8 @@ await informIfMoreTrades(tradeState, botId);                         // AFTER co
 
 ## Cancellation Flow
 
+Settlement verification runs **synchronously in the queue** with a 5-second timeout to prevent queue stalls.
+
 ```
 USER                    LUA                         API                            DATABASE
  │                       │                           │                              │
@@ -219,17 +221,32 @@ USER                    LUA                         API                         
  │                       │                           │  assessTradeSettlement        │
  │                       │                           │  ─ fetches live inventories   │
  │                       │                           │  ─ compares vs snapshots      │
+ │                       │                           │  ─ 5 second timeout           │
  │                       │                           │                              │
  │                       │                           │  IF items actually moved:     │
  │                       │                           │    handleAsCompletion ────────│──> BotTrade=COMPLETED
+ │                       │                           │    (settles user balance)     │    user.siteBalance += net
+ │                       │                           │    informIfMoreTrades         │
  │                       │                           │                              │
- │                       │                           │  IF clean cancel:             │
- │                       │                           │    cancelEntireTrade ─────────│──> BotTrade=CANCELLED
- │                       │                           │                              │    releases reserved items
+ │                       │                           │  IF clean cancel OR timeout:  │
+ │                       │                           │    handleAsCancellation ──────│──> BotTrade=CANCELLED
+ │                       │                           │    cancelEntireTrade          │    releases reserved items
+ │                       │                           │    sends cancel message       │    parent = CANCELLED
  │                       │                           │                              │
  │                       │                           │  clearBotTrade(botId, X)      │
  │                       │  bot_state_update <───────│  shouldAcceptRequests=true    │
+ │                       │                           │  Discord alert (if needed)    │
 ```
+
+**Why the timeout matters:** `assessTradeSettlement` fetches live inventories from the game via two WebSocket round-trips through Lua. In production, these can take 30-50 seconds if the game is slow. Without the timeout, this blocks the per-bot queue — the next `trade_started` can't run, Lua's `waitForBotTradeId` expires, and the user gets stuck. The 5-second bound keeps the queue stall within Lua's tolerance.
+
+**No races:** Everything runs synchronously inside the queue. The handler either completes or cancels the trade — never both, never concurrently with other handlers for the same bot. No background fire-and-forget, no TOCTOU windows.
+
+**No balance duplication:** `completeBotTrade` uses `updateMany({ where: { status: { not: COMPLETED } } })`. If it already ran, a second call matches 0 rows and skips balance settlement.
+
+**No free items:** If verification times out, the trade is cancelled and a Discord alert fires. If items actually moved but verification couldn't detect it (player left, game unresponsive), the `trade_completed` event from Lua (if it arrives) will still process — the queue is released, and `completeBotTrade` can promote CANCELLED → COMPLETED.
+
+**When `trade_completed` never arrives:** This is the one case where items move without DB tracking. It's pre-existing (happened in production before our changes). The Discord alert on verification timeout/failure is the safety net for manual recovery.
 
 ---
 
