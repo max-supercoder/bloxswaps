@@ -279,13 +279,16 @@ IF trade completes/cancels before timeout:
   → cancelTradeTimeout(botTradeId) stops the task
 
 IF timeout fires:
-  → Atomically cancels botTrade in DB (prisma.$transaction)
-  → Cancels all other IN_PROGRESS botTrades for the parent
-  → Sends cancel_trade to Lua
-  → Lua cancels in-game → trade_cancelled arrives → handler cleans up in-memory
+  → Checks botTrade is still IN_PROGRESS
+  → Calls cancelEntireTrade (cancels bot trades, releases reserved items, updates parent)
+  → IF nothing was cancelled (trade already completed/cancelled):
+      → No-op — does NOT send cancel_trade to Lua
+  → IF trades were cancelled:
+      → Sends cancel_trade to Lua
+      → Lua cancels in-game → trade_cancelled arrives → handler cleans up in-memory
 ```
 
-Note: The timeout task runs outside the per-bot queue. It modifies DB directly and sends actions to Lua independently.
+Note: The timeout task runs outside the per-bot queue. It uses `cancelEntireTrade` which handles DB cancellation, item release, and parent status atomically. If the trade completed between the pre-check and the cancel call, `cancelEntireTrade` finds 0 IN_PROGRESS trades and returns without modifying anything.
 
 ---
 
