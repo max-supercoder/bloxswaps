@@ -98,6 +98,7 @@ export class EventManagerService implements OnModuleInit {
     eventType: EventType,
     message: WebSocketMessage,
     ws: BotWebSocket,
+    receivedAt?: number,
   ): Promise<boolean> {
     const handler = this.handlers.get(eventType);
     if (!handler) {
@@ -106,7 +107,14 @@ export class EventManagerService implements OnModuleInit {
     }
 
     if (this.requiresBotSerialization(eventType))
-      return this.enqueueForBot(message.botId, eventType, handler, message, ws);
+      return this.enqueueForBot(
+        message.botId,
+        eventType,
+        handler,
+        message,
+        ws,
+        receivedAt,
+      );
 
     return this.executeHandler(eventType, handler, message, ws);
   }
@@ -125,11 +133,25 @@ export class EventManagerService implements OnModuleInit {
     handler: BaseEventHandler,
     message: WebSocketMessage,
     ws: BotWebSocket,
+    receivedAt?: number,
   ): Promise<boolean> {
+    const enqueuedAt = Date.now();
     const prev = this.botEventQueues.get(botId) ?? Promise.resolve();
-    const next = prev.then(() =>
-      this.executeHandler(eventType, handler, message, ws),
-    );
+    const next = prev.then(() => {
+      const handlerStartAt = Date.now();
+      const queueWaitMs = handlerStartAt - enqueuedAt;
+      const totalWaitMs = receivedAt
+        ? handlerStartAt - receivedAt
+        : queueWaitMs;
+
+      if (queueWaitMs > 1000) {
+        this.logger.warn(
+          `[QUEUE_STALL] ${eventType} for bot ${botId} waited ${queueWaitMs}ms in queue (${totalWaitMs}ms since gateway receive)`,
+        );
+      }
+
+      return this.executeHandler(eventType, handler, message, ws);
+    });
     // Swallow rejections so the queue chain never breaks for subsequent events
     this.botEventQueues.set(
       botId,
@@ -147,6 +169,7 @@ export class EventManagerService implements OnModuleInit {
     message: WebSocketMessage,
     ws: BotWebSocket,
   ): Promise<boolean> {
+    const startAt = Date.now();
     try {
       const messageContext = buildMessageLogContext(message);
       const isValid = await handler.validate(message);
@@ -168,6 +191,12 @@ export class EventManagerService implements OnModuleInit {
         error: error instanceof Error ? error.message : String(error),
       });
       return false;
+    } finally {
+      const runtimeMs = Date.now() - startAt;
+      if (runtimeMs > 1000)
+        this.logger.warn(
+          `[SLOW_HANDLER] ${eventType} for bot ${message.botId} ran for ${runtimeMs}ms`,
+        );
     }
   }
 

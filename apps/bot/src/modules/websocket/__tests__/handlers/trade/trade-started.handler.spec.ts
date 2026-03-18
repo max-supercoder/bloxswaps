@@ -7,6 +7,8 @@ import { Decimal } from "decimal.js";
 import { describe, expect, it, vi } from "vitest";
 import {
   createHandlerContextMock,
+  deferred,
+  flushPromises,
   makeBotTrade,
   makeBotTradeItem,
   makeTradeStartedMessage,
@@ -322,6 +324,91 @@ describe("TradeStartedHandler", () => {
       TradeCancelReason.BOT_INVENTORY_UNAVAILABLE,
     );
     expect(setup.mocks.gameSessionManager.setBotTrade).not.toHaveBeenCalled();
+  });
+
+  it("publishes botTradeId before a slow live bot inventory check resolves", async () => {
+    const setup = createHandlerContextMock();
+    const tradeTimeoutService = {
+      startTradeTimeout: vi.fn(),
+    };
+    const handler = new TradeStartedHandler(
+      setup.ctx,
+      tradeTimeoutService as never,
+    );
+    const gate = deferred<void>();
+    const botTrade = makeBotTrade({
+      id: 321,
+      status: BotTradeStatus.IN_PROGRESS,
+      items: [
+        makeBotTradeItem({
+          name: "Seer",
+          quantity: 1,
+          role: TradeRole.USER,
+        }),
+        makeBotTradeItem({
+          name: "Laser",
+          quantity: 1,
+          role: TradeRole.APP,
+        }),
+      ],
+    });
+    const userTrade = makeUserTrade({
+      botTrades: [botTrade],
+      siteBalance: new Decimal(1000),
+    });
+
+    setup.mocks.botService.database.getBotById.mockResolvedValue({
+      id: "bot-1",
+      name: "BotOne",
+    });
+    setup.mocks.tradeService.getUserTrade.mockResolvedValue(userTrade);
+    setup.mocks.gameSessionManager.getUserInventory.mockImplementation(
+      async () => {
+        await gate.promise;
+        return {
+          success: true,
+          data: {
+            items: [{ inGameName: "Laser", quantity: 1, type: "Weapons" }],
+          },
+        };
+      },
+    );
+
+    const handlePromise = handler.handle(
+      makeTradeStartedMessage({
+        botId: "bot-1",
+        username: "TraderOne",
+        gameData: {
+          userInventory: [
+            {
+              inGameName: "Seer",
+              quantity: 1,
+              type: "Weapons",
+            },
+          ],
+          botInventory: [],
+        },
+      }),
+    );
+
+    await flushPromises();
+
+    expect(setup.mocks.gameSessionManager.sendStateUpdate).toHaveBeenCalledWith(
+      "bot-1",
+      { currentBotTradeId: 321 },
+    );
+    expect(setup.mocks.gameSessionManager.setBotTrade).not.toHaveBeenCalled();
+
+    gate.resolve();
+    await handlePromise;
+
+    expect(setup.mocks.gameSessionManager.setBotTrade).toHaveBeenCalledWith(
+      "bot-1",
+      expect.objectContaining({
+        tradeId: 321,
+        robloxUsername: "TraderOne",
+      }),
+    );
   });
 
   it("silently clears stale trade state before initializing the next trade", async () => {

@@ -98,7 +98,6 @@ export abstract class BaseEventHandler<
   ): Promise<void> {
     const updatedTrade = await this.ctx.tradeService.getBotTradeById(
       tradeState.tradeId,
-      true,
     );
     if (!updatedTrade) {
       this.log("error", "Missing updated trade", {
@@ -109,7 +108,6 @@ export abstract class BaseEventHandler<
     }
     const parentTrade = await this.ctx.tradeService.getTradeById(
       updatedTrade.tradeId,
-      true,
     );
     if (!parentTrade) {
       this.log("error", "Missing parent trade", {

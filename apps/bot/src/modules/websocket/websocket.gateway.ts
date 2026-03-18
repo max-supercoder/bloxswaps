@@ -257,6 +257,7 @@ export class WebSocketGateway implements OnModuleInit, OnModuleDestroy {
             message.type as EventType,
             message,
             ws,
+            Date.now(),
           );
           if (!handled && process.env.NODE_ENV === "development") {
             this.logger.warn(`Unhandled event type: ${message.type}`);
