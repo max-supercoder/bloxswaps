@@ -1,5 +1,10 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { makeTradeState } from "../../../test/test-helpers";
+import {
+  deferred,
+  makeTradeIdTimeoutMessage,
+  makeTradeStartedMessage,
+  makeTradeState,
+} from "../../../test/test-helpers";
 import { WebSocketGateway } from "../websocket.gateway";
 
 const { sendDiscordNotification } = vi.hoisted(() => ({
@@ -11,6 +16,9 @@ vi.mock("../../../common/utils/discord-notification", () => ({
 }));
 
 describe("WebSocketGateway", () => {
+  const eventManager = {
+    handleEvent: vi.fn().mockResolvedValue(true),
+  };
   const gameSessionManager = {
     getBotState: vi.fn(),
     declineTrade: vi.fn().mockResolvedValue(undefined),
@@ -23,17 +31,20 @@ describe("WebSocketGateway", () => {
   const gateway = new WebSocketGateway(
     {} as never,
     {} as never,
-    {} as never,
+    eventManager as never,
     {} as never,
     gameSessionManager as never,
     {} as never,
   );
 
   beforeEach(() => {
+    eventManager.handleEvent.mockReset();
+    eventManager.handleEvent.mockResolvedValue(true);
     gameSessionManager.getBotState.mockReset();
     gameSessionManager.declineTrade.mockClear();
     gameSessionManager.clearBotTrade.mockClear();
     gameSessionManager.formatTradeHistory.mockClear();
+    gameSessionManager.recordTradeEvent.mockClear();
     sendDiscordNotification.mockClear();
   });
 
@@ -102,5 +113,47 @@ describe("WebSocketGateway", () => {
     expect(gameSessionManager.declineTrade).not.toHaveBeenCalled();
     expect(gameSessionManager.clearBotTrade).not.toHaveBeenCalled();
     expect(sendDiscordNotification).toHaveBeenCalledOnce();
+  });
+
+  it("records raw recv trade events before earlier handler work finishes", async () => {
+    const gate = deferred<void>();
+    const listeners = new Map<string, (data: Buffer) => Promise<void>>();
+    const ws = {
+      id: "bot-1",
+      readyState: 1,
+      close: vi.fn(),
+      on: vi.fn((event: string, handler: (data: Buffer) => Promise<void>) => {
+        listeners.set(event, handler);
+      }),
+    };
+
+    eventManager.handleEvent
+      .mockImplementationOnce(async () => {
+        await gate.promise;
+        return true;
+      })
+      .mockResolvedValue(true);
+
+    gateway["setupMessageHandling"](ws as never);
+
+    const onMessage = listeners.get("message");
+    expect(onMessage).toBeDefined();
+
+    const firstMessage = onMessage!(
+      Buffer.from(JSON.stringify(makeTradeStartedMessage({ botId: "bot-1" }))),
+    );
+    const secondMessage = onMessage!(
+      Buffer.from(
+        JSON.stringify(makeTradeIdTimeoutMessage({ botId: "bot-1" })),
+      ),
+    );
+
+    expect(gameSessionManager.recordTradeEvent.mock.calls).toEqual([
+      ["bot-1", "recv:trade_started", expect.any(Object)],
+      ["bot-1", "recv:trade_id_timeout", undefined],
+    ]);
+
+    gate.resolve();
+    await Promise.all([firstMessage, secondMessage]);
   });
 });

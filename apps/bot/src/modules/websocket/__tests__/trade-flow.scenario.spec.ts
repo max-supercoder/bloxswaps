@@ -332,14 +332,14 @@ describe("Trade Flow Scenarios", () => {
     );
 
     expect(cancelledResult).toBe(true);
+    expect(h.tradeTimeoutService.cancelTradeTimeout).toHaveBeenCalledWith(123);
+    expect(h.botState.currentTrade).toBeNull();
     expect(h.setup.mocks.tradeService.cancelEntireTrade).toHaveBeenCalledWith(
       h.parentTrade.id,
       expect.anything(),
     );
     expect(h.setup.mocks.tradeService.completeBotTrade).not.toHaveBeenCalled();
-    expect(h.tradeTimeoutService.cancelTradeTimeout).toHaveBeenCalledWith(123);
     expect(h.botTrade.status).toBe(BotTradeStatus.CANCELLED);
     expect(h.parentTrade.status).toBe(TradeStatus.CANCELLED);
-    expect(h.botState.currentTrade).toBeNull();
   });
 });

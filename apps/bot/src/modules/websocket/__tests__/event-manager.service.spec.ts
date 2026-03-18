@@ -5,6 +5,7 @@ import {
   makeOnConnectMessage,
   makePlayerLeftMessage,
   makeTradeAcceptMessage,
+  makeTradeCancelledMessage,
   makeTradeStartedMessage,
   makeWs,
 } from "../../../test/test-helpers";
@@ -54,6 +55,8 @@ function createEventManager() {
       connectionHandler,
       tradeStartedHandler,
       tradeAcceptRequestedHandler,
+      tradeCancelledHandler,
+      tradeIdTimeoutHandler,
       playerLeftHandler,
     },
   };
@@ -226,5 +229,52 @@ describe("EventManagerService", () => {
     await Promise.all([startPromise, playerLeftPromise]);
 
     expect(sequence).toEqual(["start:begin", "start:end", "player_left"]);
+  });
+
+  it("serializes a new trade_started behind a slow trade_cancelled for the same bot", async () => {
+    const { service, handlers } = createEventManager();
+    const gate = deferred<void>();
+    const sequence: string[] = [];
+
+    handlers.tradeCancelledHandler.handle.mockImplementation(async () => {
+      sequence.push("cancel:begin");
+      await gate.promise;
+      sequence.push("cancel:end");
+    });
+    handlers.tradeStartedHandler.handle.mockImplementation(async () => {
+      sequence.push("start");
+    });
+    handlers.tradeIdTimeoutHandler.handle.mockImplementation(async () => {
+      sequence.push("timeout");
+    });
+
+    const cancelPromise = service.handleEvent(
+      "trade_cancelled",
+      makeTradeCancelledMessage({ botId: "bot-1", botTradeId: 123 }),
+      makeWs(),
+    );
+    const startPromise = service.handleEvent(
+      "trade_started",
+      makeTradeStartedMessage({ botId: "bot-1" }),
+      makeWs(),
+    );
+    const timeoutPromise = service.handleEvent(
+      "trade_id_timeout",
+      { type: "trade_id_timeout", botId: "bot-1" },
+      makeWs(),
+    );
+
+    await flushPromises();
+    expect(sequence).toEqual(["cancel:begin"]);
+
+    gate.resolve();
+    await Promise.all([cancelPromise, startPromise, timeoutPromise]);
+
+    expect(sequence).toEqual([
+      "cancel:begin",
+      "cancel:end",
+      "start",
+      "timeout",
+    ]);
   });
 });
