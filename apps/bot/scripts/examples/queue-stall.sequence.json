@@ -1,0 +1,49 @@
+{
+  "messages": [
+    {
+      "delayMs": 0,
+      "payload": {
+        "type": "trade_cancelled",
+        "botId": "{{BOT_ID}}",
+        "botTradeId": 999
+      }
+    },
+    {
+      "delayMs": 100,
+      "payload": {
+        "type": "trade_started",
+        "botId": "{{BOT_ID}}",
+        "userId": "{{USER_ID}}",
+        "username": "{{USERNAME}}",
+        "gameData": {
+          "userInventory": [],
+          "botInventory": []
+        }
+      }
+    },
+    {
+      "delayMs": 5000,
+      "payload": {
+        "type": "trade_id_timeout",
+        "botId": "{{BOT_ID}}"
+      }
+    },
+    {
+      "delayMs": 0,
+      "payload": {
+        "type": "trade_updated",
+        "botId": "{{BOT_ID}}",
+        "userId": "{{USER_ID}}",
+        "userItems": [
+          {
+            "name": "Deathshard",
+            "quantity": 1,
+            "category": "Weapons"
+          }
+        ],
+        "botItems": []
+      }
+    }
+  ],
+  "settleMs": 4000
+}

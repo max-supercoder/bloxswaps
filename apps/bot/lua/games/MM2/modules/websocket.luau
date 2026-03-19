@@ -37,7 +37,9 @@ local function handleWebSocketMessage(msg: string)
 	-- Optimized JSON decoding with better error handling
 	local success, msgData = pcall(HttpService.JSONDecode, HttpService, msg)
 	if not success then
-		print("[WS] Failed to decode message: " .. tostring(msgData))
+		if getgenv().WebSocketModule then
+			getgenv().WebSocketModule.logEvent("warn", "[WS] Failed to decode message: " .. tostring(msgData))
+		end
 		return
 	end
 
@@ -108,7 +110,7 @@ local function sendWSMessage(
 	end)
 
 	if not success then
-		print("[WS] Send failed: " .. tostring(error))
+		warn("[WS] Send failed: " .. tostring(error))
 		if messageId then
 			-- Remove callback if send failed
 			WebSocketCallbacks[messageId] = nil
@@ -140,7 +142,6 @@ local function authenticateBot()
 		ReplicatedStorage.Remotes.Extras.ChangeLastDevice:FireServer("Tablet")
 		ReplicatedStorage.Remotes.Extras.LoadedCompletely:FireServer()
 		ReplicatedFirst.ClientLoaded:FireServer("Teleport")
-		print("done")
 	end)
 end
 
@@ -163,7 +164,7 @@ local function connectWebSocket()
 	end)
 
 	if not success or not ws then
-		print("[WS] Failed to connect, retrying in 10 seconds")
+		warn("[WS] Failed to connect, retrying in 10 seconds")
 		task.delay(10, connectWebSocket)
 		return
 	end
@@ -177,19 +178,30 @@ local function connectWebSocket()
 		handleWebSocketMessage(msg)
 	end)
 
-	-- Set up close handler
+	-- Set up close handler — close the game so the bot restarts with clean state
 	ws.OnClose:Connect(function()
 		getgenv().SocketConfig.isConnected = false
 		getgenv().SocketConfig.isAuthenticated = false
 
-		-- Reconnect after delay
-		task.delay(10, connectWebSocket)
+		warn("[WS] Connection lost, closing game for clean restart")
+		game:Shutdown()
 	end)
 
 	-- Authenticate bot after connection
 	task.wait(1)
-	print("[WS] Sending authentication")
+	-- Verbose only: print("[WS] Sending authentication")
 	authenticateBot()
+end
+
+-- Structured log: always sent regardless of devMode, for high-signal events only
+local function logEvent(level: string, ...: any)
+	if not getgenv().SocketConfig or not getgenv().SocketConfig.isConnected then return end
+	local n = select("#", ...)
+	local args = table.create(n)
+	for i = 1, n do
+		args[i] = tostring(select(i, ...))
+	end
+	pcall(sendWSMessage, "debug_log", { level = level, args = args })
 end
 
 -- Export functions
@@ -197,4 +209,5 @@ getgenv().WebSocketModule = {
 	sendWSMessage = sendWSMessage,
 	connectWebSocket = connectWebSocket,
 	handleWebSocketMessage = handleWebSocketMessage,
+	logEvent = logEvent,
 }

@@ -15,6 +15,7 @@ export type TradeStartedMessage = z.infer<typeof TradeStartedSchema>;
 export const TradeUpdatedSchema = BaseMessageSchema.extend({
   type: z.literal("trade_updated"),
   botId: z.string(),
+  botTradeId: z.number().optional(),
   userId: z.string(),
   userItems: z.array(TradeItemSchema),
   botItems: z.array(TradeItemSchema),
@@ -26,6 +27,7 @@ export const TradeAcceptRequestedSchema = BaseMessageSchema.extend({
   type: z.literal("trade_accept_requested"),
   botId: z.string(),
   botTradeId: z.number(),
+  userId: z.string().optional(),
   tradeItems: z.object({
     userItems: z.array(TradeItemSchema),
     botItems: z.array(TradeItemSchema),
@@ -63,6 +65,7 @@ export type TradeCancelledMessage = z.infer<typeof TradeCancelledSchema>;
 export const TradeIdTimeoutSchema = BaseMessageSchema.extend({
   type: z.literal("trade_id_timeout"),
   botId: z.string(),
+  userId: z.string().optional(),
 });
 
 export type TradeIdTimeoutMessage = z.infer<typeof TradeIdTimeoutSchema>;

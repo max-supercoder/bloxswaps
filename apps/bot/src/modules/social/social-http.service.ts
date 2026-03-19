@@ -1,4 +1,5 @@
 import { Injectable, Logger } from "@nestjs/common";
+import { ConfigService } from "@nestjs/config";
 import axios, { type AxiosRequestConfig, type AxiosResponse } from "axios";
 import {
   DEFAULTS,
@@ -47,8 +48,32 @@ interface PrivateServerResponse {
 @Injectable()
 export class SocialHttpService {
   private readonly logger = new Logger(SocialHttpService.name);
+  private readonly proxyUrl: string;
+  private readonly proxyKey: string;
+  private readonly proxyEnabled: boolean;
 
-  constructor(private readonly retryService: RetryService) {}
+  constructor(
+    private readonly retryService: RetryService,
+    private readonly configService: ConfigService,
+  ) {
+    this.proxyUrl = this.configService.get<string>(
+      "PROXY_URL",
+      "https://proxy.bloxswaps.com",
+    );
+    this.proxyKey = this.configService.get<string>("PROXY_KEY", "");
+    this.proxyEnabled =
+      this.configService.get<string>("PROXY_ENABLED") === "true";
+  }
+
+  private buildProxyUrl(host: string, path: string): string {
+    if (this.proxyEnabled) return `${this.proxyUrl}${path}`;
+    return `https://${host}${path}`;
+  }
+
+  private buildProxyHeaders(host: string): Record<string, string> {
+    if (!this.proxyEnabled) return {};
+    return { hostname: host, PROXYKEY: this.proxyKey };
+  }
 
   /**
    * Make a basic HTTP request with optional retry logic
@@ -91,14 +116,15 @@ export class SocialHttpService {
     cookie: string,
     config: HttpRequestConfig = {},
   ): Promise<T> {
+    const { headers: extraHeaders, ...restConfig } = config;
     return await this.makeRequest<T>({
       url,
+      ...restConfig,
       headers: {
         Cookie: `.ROBLOSECURITY=${cookie}`,
         Accept: "application/json",
-        ...config.headers,
+        ...extraHeaders,
       },
-      ...config,
     });
   }
 
@@ -191,9 +217,12 @@ export class SocialHttpService {
     placeId: string,
     cookie: string,
   ): Promise<PrivateServerResponse> {
+    const host = "games.roblox.com";
+    const path = `/v1/games/${placeId}/private-servers?cursor=&sortOrder=Desc&excludeFullGames=false`;
     return await this.makeAuthenticatedRequest<PrivateServerResponse>(
-      `${ROBLOX_ENDPOINTS.privateServers}/${placeId}/private-servers?cursor=&sortOrder=Desc&excludeFullGames=false`,
+      this.buildProxyUrl(host, path),
       cookie,
+      { headers: this.buildProxyHeaders(host) },
     );
   }
 

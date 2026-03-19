@@ -168,6 +168,18 @@ export async function makeWebshareRequest(
         continue;
       }
 
+      if (response.status >= 500) {
+        console.error(
+          `[ERR] ${req.method} ${targetUrl} via ${proxyHost} — HTTP ${response.status} (attempt ${attempt}/${retries})`,
+        );
+        if (proxyIp) markProxyFailure(proxyIp);
+        if (sessionKey) invalidateSession(sessionKey);
+        recreateHttpsAgentIfNeeded();
+        needsNewInstance = true;
+        attempt++;
+        continue;
+      }
+
       if (proxyIp) markProxySuccess(proxyIp);
       cleanIdleSockets();
       return response;

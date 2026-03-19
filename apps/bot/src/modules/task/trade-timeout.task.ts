@@ -1,14 +1,12 @@
-import {
-  BotTradeStatus,
-  TradeCancelReason,
-  TradeStatus,
-} from "@bloxswaps/database";
+import { BotTradeStatus, TradeCancelReason } from "@bloxswaps/database";
 import { Logger } from "@nestjs/common";
 import {
   type TaskResult,
   TaskStatus,
   type TradeTimeoutContext,
 } from "../../common/types/task.types";
+import { sendDiscordNotification } from "../../common/utils/discord-notification";
+import { TRADE_INTEGRITY_WEBHOOK } from "../../constants/webhook.constants";
 import type { PrismaService } from "../prisma/prisma.service";
 import type { TradeService } from "../trade/trade.service";
 import type { GameSessionManagerService } from "../websocket/game-session-manager.service";
@@ -21,12 +19,13 @@ import { BaseTask } from "./base.task";
  */
 export class TradeTimeoutTask extends BaseTask<TradeTimeoutContext, boolean> {
   protected override readonly logger = new Logger(TradeTimeoutTask.name);
+  private static readonly POST_ACCEPT_GRACE_MS = 10_000;
 
   private readonly timeoutSeconds: number;
-  private readonly tradeService: Pick<TradeService, "updateTradeStatus">;
+  private readonly tradeService: Pick<TradeService, "cancelEntireTrade">;
   private readonly gameSessionManager: Pick<
     GameSessionManagerService,
-    "cancelTrade"
+    "cancelTrade" | "clearBotTrade" | "getBotState"
   >;
   private readonly prisma: PrismaService;
 
@@ -35,8 +34,11 @@ export class TradeTimeoutTask extends BaseTask<TradeTimeoutContext, boolean> {
     userId: string,
     botId: string,
     timeoutSeconds: number,
-    tradeService: Pick<TradeService, "updateTradeStatus">,
-    gameSessionManager: Pick<GameSessionManagerService, "cancelTrade">,
+    tradeService: Pick<TradeService, "cancelEntireTrade">,
+    gameSessionManager: Pick<
+      GameSessionManagerService,
+      "cancelTrade" | "clearBotTrade" | "getBotState"
+    >,
     prisma: PrismaService,
   ) {
     const context: TradeTimeoutContext = {
@@ -69,6 +71,8 @@ export class TradeTimeoutTask extends BaseTask<TradeTimeoutContext, boolean> {
       // Check for cancellation after timeout (trade might have completed)
       this.checkCancellation();
 
+      await this.waitForPostAcceptGrace();
+
       // Attempt to cancel the trade with race condition protection
       const cancelResult = await this.attemptTradeCancellation(
         botTradeId,
@@ -89,6 +93,8 @@ export class TradeTimeoutTask extends BaseTask<TradeTimeoutContext, boolean> {
             error instanceof Error ? error.message : "Unknown error",
           );
         }
+        // Clear in-memory trade state directly — don't rely on Lua round-trip
+        this.gameSessionManager.clearBotTrade(this.context.botId, botTradeId);
         return this.createSuccessResult(true);
       } else {
         this.logger.log(
@@ -116,6 +122,42 @@ export class TradeTimeoutTask extends BaseTask<TradeTimeoutContext, boolean> {
     }
   }
 
+  private async waitForPostAcceptGrace(): Promise<void> {
+    const currentTrade = this.gameSessionManager.getBotState(
+      this.context.botId,
+    )?.currentTrade;
+
+    if (
+      !currentTrade ||
+      currentTrade.tradeId !== this.context.botTradeId ||
+      !currentTrade.acceptRequestedAt
+    )
+      return;
+
+    const remainingMs =
+      currentTrade.acceptRequestedAt +
+      TradeTimeoutTask.POST_ACCEPT_GRACE_MS -
+      Date.now();
+
+    if (remainingMs <= 0) return;
+
+    this.logger.log(
+      `Applying post-accept grace (${remainingMs}ms) for bot trade ${this.context.botTradeId}`,
+    );
+
+    const checkIntervalMs = 1000;
+    const deadline = Date.now() + remainingMs;
+
+    while (Date.now() < deadline) {
+      this.checkCancellation();
+
+      const waitMs = Math.min(checkIntervalMs, deadline - Date.now());
+      if (waitMs > 0) {
+        await new Promise((resolve) => setTimeout(resolve, waitMs));
+      }
+    }
+  }
+
   private async waitForTimeout(): Promise<void> {
     const startTime = Date.now();
     const timeoutMs = this.timeoutSeconds * 1000;
@@ -137,88 +179,49 @@ export class TradeTimeoutTask extends BaseTask<TradeTimeoutContext, boolean> {
     botTradeId: number,
     userId: string,
     botId: string,
-  ): Promise<{
-    cancelled: boolean;
-    reason: string;
-    parentStatus?: TradeStatus;
-  }> {
+  ): Promise<{ cancelled: boolean; reason: string }> {
     try {
-      const outcome = await this.prisma.$transaction(async (tx) => {
-        const current = await tx.botTrade.findFirst({
-          where: { id: botTradeId, botId },
-          include: { trade: { select: { userId: true } } },
-        });
-
-        if (!current)
-          return { cancelled: false, reason: "Bot trade not found" };
-        if (current.trade.userId !== userId)
-          return { cancelled: false, reason: "Trade user mismatch" };
-        if (current.status !== BotTradeStatus.IN_PROGRESS)
-          return {
-            cancelled: false,
-            reason: `Bot trade already ${current.status.toLowerCase()}`,
-          };
-
-        const { tradeId } = current;
-
-        await tx.botTrade.updateMany({
-          where: { id: botTradeId, status: BotTradeStatus.IN_PROGRESS },
-          data: { status: BotTradeStatus.CANCELLED },
-        });
-
-        await tx.botTrade.updateMany({
-          where: {
-            tradeId,
-            status: BotTradeStatus.IN_PROGRESS,
-            id: { not: botTradeId },
-          },
-          data: { status: BotTradeStatus.CANCELLED },
-        });
-
-        const completedCount = await tx.botTrade.count({
-          where: { tradeId, status: BotTradeStatus.COMPLETED },
-        });
-
-        const parentStatus =
-          completedCount > 0
-            ? TradeStatus.PARTIALLY_COMPLETED
-            : TradeStatus.CANCELLED;
-
-        return {
-          cancelled: true,
-          reason: "Trade chain cancelled due to timeout",
-          parentStatus,
-        };
+      const current = await this.prisma.botTrade.findFirst({
+        where: { id: botTradeId, botId },
+        include: { trade: { select: { id: true, userId: true } } },
       });
 
-      if (outcome.cancelled && outcome.parentStatus) {
-        const current = await this.prisma.botTrade.findFirst({
-          where: { id: botTradeId, botId },
-          include: { trade: { select: { id: true, userId: true } } },
-        });
+      if (!current) return { cancelled: false, reason: "Bot trade not found" };
+      if (current.trade.userId !== userId)
+        return { cancelled: false, reason: "Trade user mismatch" };
+      if (current.status !== BotTradeStatus.IN_PROGRESS)
+        return {
+          cancelled: false,
+          reason: `Bot trade already ${current.status.toLowerCase()}`,
+        };
 
-        if (!current)
-          return { cancelled: false, reason: "Bot trade not found" };
-        if (current.trade.userId !== userId)
-          return { cancelled: false, reason: "Trade user mismatch" };
-
-        if (current.status === BotTradeStatus.CANCELLED) {
-          await this.tradeService.updateTradeStatus({
-            id: current.trade.id,
-            status: outcome.parentStatus,
-            cancelReason: TradeCancelReason.BOT_TIMEOUT,
-          });
-          return { cancelled: true, reason: "Trade timed out" };
-        }
-      }
-
-      return { cancelled: outcome.cancelled, reason: outcome.reason };
+      const result = await this.tradeService.cancelEntireTrade(
+        current.trade.id,
+        TradeCancelReason.BOT_TIMEOUT,
+      );
+      if (result.cancelledCount === 0)
+        return {
+          cancelled: false,
+          reason: "Trade already completed or cancelled",
+        };
+      return { cancelled: true, reason: "Trade timed out" };
     } catch (error) {
       const errorMessage =
         error instanceof Error ? error.message : "Unknown database error";
       this.logger.error(
         `Database error during trade cancellation for bot trade ${botTradeId}:`,
         errorMessage,
+      );
+
+      sendDiscordNotification(
+        [
+          `**CRITICAL: Trade Timeout Cancellation Failed**`,
+          `- **Bot ID:** ${botId}`,
+          `- **Bot Trade ID:** ${botTradeId}`,
+          `- **User ID:** ${userId}`,
+          `- **Error:** ${errorMessage}`,
+        ].join("\n"),
+        TRADE_INTEGRITY_WEBHOOK,
       );
 
       return {
@@ -233,8 +236,11 @@ export class TradeTimeoutTask extends BaseTask<TradeTimeoutContext, boolean> {
     userId: string,
     botId: string,
     timeoutSeconds: number,
-    tradeService: Pick<TradeService, "updateTradeStatus">,
-    gameSessionManager: Pick<GameSessionManagerService, "cancelTrade">,
+    tradeService: Pick<TradeService, "cancelEntireTrade">,
+    gameSessionManager: Pick<
+      GameSessionManagerService,
+      "cancelTrade" | "clearBotTrade" | "getBotState"
+    >,
     prisma: PrismaService,
   ): TradeTimeoutTask {
     return new TradeTimeoutTask(

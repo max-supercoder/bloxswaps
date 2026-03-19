@@ -16,3 +16,6 @@ export const IMPERSONATION_ALERTS_WEBHOOK =
 
 export const VIP_SERVER_WEBHOOK =
   "https://canary.discord.com/api/webhooks/1478703455601164288/0gPX8WWE2HknRBrTyyagfOEY7Qf0m5n0QpT8PfaTYRQ2bR9qqiWAtcEJKbHOwLq37KXz";
+
+export const PLAYER_STATS_WEBHOOK =
+  "https://canary.discord.com/api/webhooks/1483705765230411867/d7plTL0gL2nXGGsDH5oH6HSf8OUtSNtDLyG9W-hclGvtqxEDS0QYG-QsshRR0in5JRl4";
