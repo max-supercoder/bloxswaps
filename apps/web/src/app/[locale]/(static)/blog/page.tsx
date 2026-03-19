@@ -1,4 +1,5 @@
 import env from "@web/env.mjs";
+import { Breadcrumbs } from "@web/src/components/Breadcrumbs";
 import JsonLd from "@web/src/components/JsonLd";
 import { routing } from "@web/src/i18n/routing";
 import type { BreadcrumbItem } from "@web/src/types/breadcrumbs";
@@ -223,16 +224,25 @@ export default async function BlogIndexPage({
           {/* Header section with enhanced visuals */}
           <div className="relative mb-16">
             <div className="absolute inset-0 bg-custom-radial opacity-30 z-0" />
-            <div className="relative z-10 max-w-4xl mx-auto text-center">
-              <h1 className="text-4xl md:text-5xl lg:text-6xl font-bold text-center text-white mb-6 leading-tight">
-                {tHeadings("MAIN_TITLE_PART_1")}{" "}
-                <span className="text-primary-500">
-                  {tHeadings("MAIN_TITLE_PART_2")}
-                </span>
-              </h1>
-              <p className="text-lg md:text-xl text-center max-w-3xl mx-auto text-white/70 leading-relaxed">
-                {tHeadings("MAIN_SUBTITLE")}
-              </p>
+            <div className="relative z-10">
+              <div className="w-full max-w-6xl mx-auto">
+                <Breadcrumbs
+                  items={breadcrumbItems}
+                  locale={locale}
+                  renderSchema={false}
+                />
+              </div>
+              <div className="max-w-4xl mx-auto text-center mt-4">
+                <h1 className="text-4xl md:text-5xl lg:text-6xl font-bold text-center text-white mb-6 leading-tight">
+                  {tHeadings("MAIN_TITLE_PART_1")}{" "}
+                  <span className="text-primary-500">
+                    {tHeadings("MAIN_TITLE_PART_2")}
+                  </span>
+                </h1>
+                <p className="text-lg md:text-xl text-center max-w-3xl mx-auto text-white/70 leading-relaxed">
+                  {tHeadings("MAIN_SUBTITLE")}
+                </p>
+              </div>
             </div>
           </div>
 

@@ -39,7 +39,9 @@ export function generateBreadcrumbListSchema(
   locale: Locale,
 ): object {
   const siteUrl = env.NEXT_PUBLIC_SITE_DOMAIN
-    ? `https://${env.NEXT_PUBLIC_SITE_DOMAIN}`
+    ? env.NEXT_PUBLIC_SITE_DOMAIN.startsWith("http")
+      ? env.NEXT_PUBLIC_SITE_DOMAIN
+      : `https://${env.NEXT_PUBLIC_SITE_DOMAIN}`
     : "http://localhost:3000";
 
   const localePrefix = locale === "en" || !locale ? "" : `/${locale}`;
