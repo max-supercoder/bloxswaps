@@ -20,6 +20,9 @@ export const generateMetadata = async () => {
   return generateSEO({
     title,
     description,
+    alternates: {
+      canonical: `${env.NEXT_PUBLIC_SITE_DOMAIN}/values`,
+    },
     robots: {
       index: true,
       follow: true,
@@ -66,6 +69,7 @@ export default async function ValueSheetPage() {
   return (
     <>
       <JsonLd data={jsonLd} />
+      {/* TODO: Add page content here */}
       <Client items={items} />
     </>
   );
