@@ -115,6 +115,52 @@ describe("WebSocketGateway", () => {
     expect(sendDiscordNotification).toHaveBeenCalledOnce();
   });
 
+  it("issues targeted decline for orphan trade_accept_requested with missing botTradeId but present userId", () => {
+    gameSessionManager.getBotState.mockReturnValue({
+      currentTrade: makeTradeState({ tradeId: 123 }),
+    });
+
+    gateway["handleCriticalValidationFailure"](
+      "bot-1",
+      "trade_accept_requested",
+      "botTradeId: Required",
+      {
+        type: "trade_accept_requested",
+        botId: "bot-1",
+        userId: "9001",
+      },
+      "details",
+    );
+
+    expect(gameSessionManager.declineTrade).toHaveBeenCalledWith(
+      "bot-1",
+      "9001",
+    );
+    expect(gameSessionManager.clearBotTrade).not.toHaveBeenCalled();
+    expect(sendDiscordNotification).toHaveBeenCalledOnce();
+  });
+
+  it("does not decline for orphan trade_accept_requested when userId is also missing", () => {
+    gameSessionManager.getBotState.mockReturnValue({
+      currentTrade: makeTradeState({ tradeId: 123 }),
+    });
+
+    gateway["handleCriticalValidationFailure"](
+      "bot-1",
+      "trade_accept_requested",
+      "botTradeId: Required",
+      {
+        type: "trade_accept_requested",
+        botId: "bot-1",
+      },
+      "details",
+    );
+
+    expect(gameSessionManager.declineTrade).not.toHaveBeenCalled();
+    expect(gameSessionManager.clearBotTrade).not.toHaveBeenCalled();
+    expect(sendDiscordNotification).toHaveBeenCalledOnce();
+  });
+
   it("records raw recv trade events before earlier handler work finishes", async () => {
     const gate = deferred<void>();
     const listeners = new Map<string, (data: Buffer) => Promise<void>>();

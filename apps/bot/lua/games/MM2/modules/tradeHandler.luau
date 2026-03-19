@@ -57,6 +57,37 @@ local botState = {
 	lastTradeSnapshot = nil :: any?,
 }
 
+-- Attempt to close a stuck orphan trade window with bounded retries and verification
+local ORPHAN_CLOSE_MAX_RETRIES = 3
+local ORPHAN_CLOSE_RETRY_DELAY = 0.3
+
+local function closeOrphanTrade(): boolean
+	for attempt = 1, ORPHAN_CLOSE_MAX_RETRIES do
+		pcall(function() DeclineTrade:FireServer() end)
+		task.wait(ORPHAN_CLOSE_RETRY_DELAY)
+		local ok, _status, tradeState = pcall(GetTradeStatus.InvokeServer, GetTradeStatus)
+		if ok then
+			if not tradeState or not tradeState.Player1 then
+				-- Confirmed: no active trade window
+				return true
+			end
+			-- Still in trade
+			if getgenv().WebSocketModule then
+				getgenv().WebSocketModule.logEvent("warn", "[TRADE] closeOrphanTrade: still in trade after attempt " .. attempt .. "/" .. ORPHAN_CLOSE_MAX_RETRIES)
+			end
+		else
+			-- GetTradeStatus call failed — indeterminate, keep retrying rather than assuming closed
+			if getgenv().WebSocketModule then
+				getgenv().WebSocketModule.logEvent("warn", "[TRADE] closeOrphanTrade: GetTradeStatus failed on attempt " .. attempt .. "/" .. ORPHAN_CLOSE_MAX_RETRIES .. ", retrying")
+			end
+		end
+	end
+	if getgenv().WebSocketModule then
+		getgenv().WebSocketModule.logEvent("error", "[TRADE] closeOrphanTrade: failed to close trade window after " .. ORPHAN_CLOSE_MAX_RETRIES .. " retries")
+	end
+	return false
+end
+
 -- Wait for botTradeId to be set by server (bot_state_update can arrive after game events)
 local function waitForBotTradeId(): number?
 	if botState.currentBotTradeId then return botState.currentBotTradeId end
@@ -68,7 +99,13 @@ local function waitForBotTradeId(): number?
 		getgenv().WebSocketModule.logEvent("warn", "[TRADE] Timed out waiting for botTradeId")
 		getgenv().WebSocketModule.sendWSMessage("trade_id_timeout", {
 			botId = tostring(getgenv().botId),
+			userId = botState.lastTradeSnapshot and botState.lastTradeSnapshot.userId or nil,
 		})
+	end
+	-- Proactive orphan cleanup: close the stuck trade window so the user is not left waiting
+	local closed = closeOrphanTrade()
+	if closed then
+		botState.shouldAcceptRequests = true
 	end
 	return nil
 end
@@ -225,6 +262,7 @@ end
 -- Handle trade start
 local function handleTradeStart(data: any)
 	botState.currentBotTradeId = nil
+	botState.lastTradeSnapshot = nil -- discard any snapshot from the previous trade
 
 	local Player1 = data.Player1.Player
 	local Player2 = data.Player2.Player
@@ -339,6 +377,7 @@ local function handleTradeAccept(complete: boolean, receivedItems: any?)
 		if botState.currentBotTradeId == tradeId then
 			botState.currentBotTradeId = nil
 		end
+		botState.lastTradeSnapshot = nil
 		-- Local self-heal: re-enable accepts in case the server→Lua state update is lost
 		botState.shouldAcceptRequests = true
 		return
@@ -354,13 +393,30 @@ local function handleTradeAccept(complete: boolean, receivedItems: any?)
 			user, bot = tradeState.Player1, tradeState.Player2
 		end
 
+		local userId = tostring(user.Player.UserId)
 		local tradeItems = {
 			userItems = formatOffer(user.Offer),
 			botItems = formatOffer(bot.Offer),
 		}
+
+		local botTradeId = waitForBotTradeId()
+		if not botTradeId then
+			-- Orphan trade: accept was attempted but server never adopted this trade.
+			-- Close the window locally rather than sending an unroutable message.
+			getgenv().WebSocketModule.logEvent("warn", "[TRADE] Orphan trade: accept attempted without botTradeId for userId=" .. userId .. ". Closing trade window.")
+			local closed = closeOrphanTrade()
+			if closed then
+				botState.shouldAcceptRequests = true
+			else
+				getgenv().WebSocketModule.logEvent("error", "[TRADE] closeOrphanTrade failed: trade window may still be open for userId=" .. userId)
+			end
+			return
+		end
+
 		getgenv().WebSocketModule.sendWSMessage("trade_accept_requested", {
 			botId = tostring(getgenv().botId),
-			botTradeId = waitForBotTradeId(),
+			botTradeId = botTradeId,
+			userId = userId,
 			tradeItems = tradeItems,
 		})
 	end
@@ -383,6 +439,7 @@ local function handleTradeDecline()
 	if botState.currentBotTradeId == tradeId then
 		botState.currentBotTradeId = nil
 	end
+	botState.lastTradeSnapshot = nil
 	-- Local self-heal: re-enable accepts in case the server→Lua state update is lost
 	botState.shouldAcceptRequests = true
 end

@@ -134,6 +134,23 @@ export class WebSocketGateway implements OnModuleInit, OnModuleDestroy {
           ),
         );
       this.gameSessionManager.clearBotTrade(botId, tradeState.tradeId);
+    } else if (
+      messageType === "trade_accept_requested" &&
+      messageBotTradeId == null &&
+      rawMessage.userId
+    ) {
+      // botTradeId missing but userId present — orphan accept. Ask Lua to
+      // decline that specific user so the window closes even if Lua's own
+      // closeOrphanTrade() didn't fire (e.g. very fast accept before timeout).
+      const rawUserId = rawMessage.userId as string;
+      this.gameSessionManager
+        .declineTrade(botId, rawUserId)
+        .catch((err) =>
+          this.logger.error(
+            `Failed to decline orphan trade for bot ${botId} userId ${rawUserId}`,
+            err,
+          ),
+        );
     }
 
     const lines = [
