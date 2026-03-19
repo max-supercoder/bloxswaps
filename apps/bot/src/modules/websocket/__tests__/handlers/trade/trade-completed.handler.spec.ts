@@ -18,6 +18,7 @@ describe("TradeCompletedHandler", () => {
       cancelTradeTimeout: vi.fn(),
     };
     const currentTrade = makeTradeState({ tradeId: 123 });
+    const botTrade = makeBotTrade({ id: 123 });
     const exactHandler = new TradeCompletedHandler(
       setup.ctx,
       { addDelayedBlock: vi.fn() } as never,
@@ -33,6 +34,11 @@ describe("TradeCompletedHandler", () => {
 
     setup.mocks.gameSessionManager.getBotState.mockReturnValue({
       currentTrade,
+    });
+    setup.mocks.tradeService.getBotTradeById.mockResolvedValue(botTrade);
+    setup.mocks.gameSessionManager.getBotInventoryQuantities.mockResolvedValue({
+      success: true,
+      data: { quantities: { "Seer:Weapons": 1 } },
     });
 
     await exactHandler.handle(
@@ -57,6 +63,7 @@ describe("TradeCompletedHandler", () => {
     };
     const completeGate = deferred<void>();
     const currentTrade = makeTradeState({ tradeId: 123 });
+    const botTrade = makeBotTrade({ id: 123 });
     const handler = new TradeCompletedHandler(
       setup.ctx,
       { addDelayedBlock: vi.fn() } as never,
@@ -72,6 +79,11 @@ describe("TradeCompletedHandler", () => {
 
     setup.mocks.gameSessionManager.getBotState.mockReturnValue({
       currentTrade,
+    });
+    setup.mocks.tradeService.getBotTradeById.mockResolvedValue(botTrade);
+    setup.mocks.gameSessionManager.getBotInventoryQuantities.mockResolvedValue({
+      success: true,
+      data: { quantities: { "Seer:Weapons": 1 } },
     });
     setup.mocks.tradeService.completeBotTrade.mockImplementation(async () => {
       await completeGate.promise;
@@ -108,21 +120,14 @@ describe("TradeCompletedHandler", () => {
     const candidate = makeBotTrade({
       id: 456,
       status: BotTradeStatus.CANCELLED,
-      items: [
-        makeBotTradeItem({ name: "Seer", quantity: 1 }),
-        makeBotTradeItem({
-          name: "Laser",
-          quantity: 1,
-          role: TradeRole.APP,
-        }),
-      ],
+      items: [makeBotTradeItem({ name: "Seer", quantity: 1 })],
     });
     const message = makeTradeCompletedMessage({
       botTradeId: undefined,
       userId: "1001",
       tradeItems: {
         userItems: [{ name: "Seer", quantity: 1, category: "Weapons" }],
-        botItems: [{ name: "Laser", quantity: 1, category: "Weapons" }],
+        botItems: [],
       },
     });
 
@@ -137,6 +142,10 @@ describe("TradeCompletedHandler", () => {
       currentTrade: null,
     });
     setup.mocks.tradeService.getBotTradesByUser.mockResolvedValue([candidate]);
+    setup.mocks.gameSessionManager.getBotInventoryQuantities.mockResolvedValue({
+      success: true,
+      data: { quantities: { "Seer:Weapons": 1 } },
+    });
 
     await recoveryHandler.handle(message);
 
@@ -179,6 +188,10 @@ describe("TradeCompletedHandler", () => {
       currentTrade: null,
     });
     setup.mocks.tradeService.getBotTradeById.mockResolvedValue(candidate);
+    setup.mocks.gameSessionManager.getBotInventoryQuantities.mockResolvedValue({
+      success: true,
+      data: { quantities: { "Seer:Weapons": 1 } },
+    });
 
     await recoveryHandler.handle(
       makeTradeCompletedMessage({ botTradeId: 456, userId: "1001" }),
@@ -314,6 +327,154 @@ describe("TradeCompletedHandler", () => {
       setup.mocks.notificationService.sendDiscordNotification,
     ).toHaveBeenCalledWith(
       expect.stringContaining("CRITICAL: Untracked Trade Completion"),
+      expect.anything(),
+    );
+  });
+
+  it("recovers the older trade when the completion snapshot user conflicts with the active trade", async () => {
+    const setup = createHandlerContextMock();
+    const handler = new TradeCompletedHandler(
+      setup.ctx,
+      { addDelayedBlock: vi.fn() } as never,
+      { cancelTradeTimeout: vi.fn() } as never,
+    );
+    const activeTrade = makeTradeState({
+      tradeId: 2769052,
+      robloxUserId: "3425473937",
+      robloxUsername: "wPhO2n1x",
+      gameData: {
+        userInventory: [],
+        botInventory: [],
+      },
+    });
+    const recoveredTrade = makeBotTrade({
+      id: 2769139,
+      tradeId: "trade-old",
+      robloxUserId: "2054102683",
+      robloxUsername: "bacemxd1621",
+      items: [
+        makeBotTradeItem({
+          name: "Icewing",
+          quantity: 4,
+          role: TradeRole.USER,
+        }),
+      ],
+    });
+
+    vi.spyOn(handler, "fetchAndUpdateUserInventory").mockResolvedValue(
+      undefined,
+    );
+    vi.spyOn(handler as any, "informIfMoreTrades").mockResolvedValue(undefined);
+
+    setup.mocks.gameSessionManager.getBotState.mockReturnValue({
+      currentTrade: activeTrade,
+    });
+    setup.mocks.tradeService.getBotTradesByUser.mockResolvedValue([
+      recoveredTrade,
+    ]);
+    setup.mocks.tradeService.getBotTradeById.mockResolvedValue(
+      makeBotTrade({
+        id: 2769052,
+        robloxUserId: "3425473937",
+        robloxUsername: "wPhO2n1x",
+        items: [
+          makeBotTradeItem({
+            name: "Latte_K_2023",
+            role: TradeRole.APP,
+            category: "Weapons",
+          }),
+        ],
+      }),
+    );
+    setup.mocks.gameSessionManager.getBotInventoryQuantities.mockResolvedValue({
+      success: true,
+      data: { quantities: { "Icewing:Weapons": 4 } },
+    });
+
+    await handler.handle(
+      makeTradeCompletedMessage({
+        botTradeId: 2769052,
+        userId: "2054102683",
+        receivedItems: [{ name: "Icewing", quantity: 4, category: "Weapons" }],
+        tradeItems: {
+          userItems: [{ name: "Icewing", quantity: 4, category: "Weapons" }],
+          botItems: [],
+        },
+      }),
+    );
+
+    expect(setup.mocks.tradeService.completeBotTrade).toHaveBeenCalledWith(
+      2769139,
+      "bot-1",
+    );
+    expect(setup.mocks.gameSessionManager.clearBotTrade).toHaveBeenCalledWith(
+      "bot-1",
+      2769139,
+    );
+  });
+
+  it("blocks suspicious completion when expected inventory movement is missing", async () => {
+    const setup = createHandlerContextMock();
+    const handler = new TradeCompletedHandler(
+      setup.ctx,
+      { addDelayedBlock: vi.fn() } as never,
+      { cancelTradeTimeout: vi.fn() } as never,
+    );
+    const tradeState = makeTradeState({
+      tradeId: 123,
+      gameData: {
+        userInventory: [],
+        botInventory: [
+          {
+            inGameName: "Latte_K_2023",
+            quantity: 1,
+            type: "Weapons",
+          },
+        ],
+      },
+    });
+    const botTrade = makeBotTrade({
+      id: 123,
+      items: [
+        makeBotTradeItem({
+          name: "Latte_K_2023",
+          quantity: 1,
+          role: TradeRole.APP,
+        }),
+      ],
+    });
+
+    vi.spyOn(handler, "fetchAndUpdateUserInventory").mockResolvedValue(
+      undefined,
+    );
+
+    setup.mocks.gameSessionManager.getBotState.mockReturnValue({
+      currentTrade: tradeState,
+    });
+    setup.mocks.tradeService.getBotTradeById.mockResolvedValue(botTrade);
+    setup.mocks.gameSessionManager.getBotInventoryQuantities.mockResolvedValue({
+      success: true,
+      data: { quantities: { "Latte_K_2023:Weapons": 1 } },
+    });
+
+    await expect(
+      handler.handle(
+        makeTradeCompletedMessage({
+          botTradeId: 123,
+          userId: "1001",
+          tradeItems: {
+            userItems: [],
+            botItems: [],
+          },
+        }),
+      ),
+    ).rejects.toThrow("Trade completion verification failed");
+
+    expect(setup.mocks.tradeService.completeBotTrade).not.toHaveBeenCalled();
+    expect(
+      setup.mocks.notificationService.sendDiscordNotification,
+    ).toHaveBeenCalledWith(
+      expect.stringContaining("Suspicious Trade Completion Blocked"),
       expect.anything(),
     );
   });

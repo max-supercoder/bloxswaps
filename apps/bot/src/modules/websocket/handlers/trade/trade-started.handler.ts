@@ -163,6 +163,8 @@ export class TradeStartedHandler extends BaseEventHandler<TradeStartedMessage> {
         this.buildLogContext({
           message,
           extra: {
+            botName: bot.name,
+            eventRobloxUserId: message.userId,
             lookupUsername: username,
           },
         }),
@@ -181,6 +183,8 @@ export class TradeStartedHandler extends BaseEventHandler<TradeStartedMessage> {
         this.buildLogContext({
           message,
           extra: {
+            botName: bot.name,
+            eventRobloxUserId: message.userId,
             parentTradeId: userTrade.id,
             totalBotTrades: userTrade.botTrades.length,
           },

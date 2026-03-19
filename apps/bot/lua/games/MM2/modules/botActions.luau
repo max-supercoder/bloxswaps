@@ -92,6 +92,30 @@ local actionHandlers = {
 			DeclineTrade:FireServer()
 		end)
 
+		-- Verify the trade actually closed; retry if still in a trade
+		if success then
+			local retriedClose = false
+			for attempt = 1, 3 do
+				task.wait(0.3)
+				local ok, _status, tradeState = pcall(GetTradeStatus.InvokeServer, GetTradeStatus)
+				-- Only break when confirmed closed (ok + no active Player1).
+				-- A failed pcall is indeterminate — keep retrying rather than assuming closed.
+				if ok and (not tradeState or not tradeState.Player1) then break end
+				retriedClose = true
+				if getgenv().WebSocketModule then
+					getgenv().WebSocketModule.logEvent("warn", "[BOT_ACTION] cancel_trade: trade still open after decline, retrying (" .. attempt .. "/3)")
+				end
+				pcall(function() DeclineTrade:FireServer() end)
+			end
+			if retriedClose then
+				local ok, _status, tradeState = pcall(GetTradeStatus.InvokeServer, GetTradeStatus)
+				if ok and tradeState and tradeState.Player1 then
+					success = false
+					err = "Trade window still open after 3 retries"
+				end
+			end
+		end
+
 		local executionTime = os.clock() - startTime
 
 		sendResponse(messageId, success, {

@@ -77,6 +77,16 @@ export class TradeAcceptRequestedHandler extends BaseEventHandler<TradeAcceptReq
       tradeState,
       tradeItems.botItems || [],
     );
+    this.ctx.gameSessionManager.updateBotState(botId, {
+      currentTrade: {
+        ...tradeState,
+        acceptRequestedAt: Date.now(),
+      },
+    });
+    this.ctx.gameSessionManager.recordTradeEvent(botId, "acceptRequested", {
+      tradeId: tradeState.tradeId,
+      user: tradeState.robloxUsername,
+    });
 
     await this.ctx.gameSessionManager.acceptTrade(botId);
   }
