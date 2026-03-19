@@ -1,7 +1,6 @@
 import { getAllBlogPosts } from "@web/src/app/[locale]/(static)/blog/_utils";
-import { routing } from "@web/src/i18n/routing";
+import { Link } from "@web/src/i18n/navigation";
 import Image from "next/image";
-import Link from "next/link";
 import { getLocale, getTranslations } from "next-intl/server";
 import LatestBlogsSectionArrows from "./LatestBlogsSectionArrows";
 
@@ -28,8 +27,6 @@ export default async function LatestBlogsSection() {
 
   const t = await getTranslations("PAGES.HOME_PAGE.LATEST_BLOGS_SECTION");
 
-  const localePrefix = locale === routing.defaultLocale ? "" : `${locale}/`;
-
   return (
     <section className="h-fit w-full px-9 sm:px-16 xl:px-56 2xl:px-72 relative">
       {/* Header row: centered title, arrows pinned right */}
@@ -53,14 +50,18 @@ export default async function LatestBlogsSection() {
         <div id={CAROUSEL_ID} className="overflow-x-auto no-scrollbar pb-2">
           <div className="flex gap-5 px-9 sm:px-16 xl:px-20 2xl:px-24">
             {latestPosts
-              .filter((post) => post?.sys?.id && post.title && post.slug)
+              .filter(
+                (post): post is typeof post & { slug: string; title: string } =>
+                  Boolean(post?.sys?.id && post.title && post.slug),
+              )
               .map((post) => {
-                const href = `/${localePrefix}blog/${post.slug}`;
-
                 return (
                   <Link
                     key={post.sys.id}
-                    href={href}
+                    href={{
+                      pathname: "/blog/[slug]",
+                      params: { slug: post.slug },
+                    }}
                     className="block group shrink-0 w-[300px] sm:w-[340px]"
                   >
                     <article className="transition-transform duration-300 group-hover:-translate-y-1">
@@ -120,7 +121,7 @@ export default async function LatestBlogsSection() {
       {/* View All */}
       <div className="flex justify-center mt-8">
         <Link
-          href={`/${localePrefix}blog`}
+          href="/blog"
           className="group flex items-center gap-2 px-6 py-2.5 rounded-lg border border-white/10 text-white/60 hover:text-white hover:border-white/20 transition-all duration-300 text-sm font-medium"
         >
           {t("VIEW_ALL")}

@@ -18,6 +18,7 @@ export const routing = defineRouting({
     "/admin/trades": "/admin/trades",
     "/admin/system": "/admin/system",
     "/blog": "/blog",
+    "/blog/[slug]": "/blog/[slug]",
     "/terms-of-service": "/terms-of-service",
     "/privacy-policy": "/privacy-policy",
     "/refund-policy": "/refund-policy",

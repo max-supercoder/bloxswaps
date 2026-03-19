@@ -5,6 +5,7 @@ import { create } from "zustand";
 import { persist } from "zustand/middleware";
 
 type Pathname = keyof typeof routing.pathnames;
+type StaticPathname = Exclude<Pathname, `${string}[${string}`>;
 
 // State
 interface LocaleState {
@@ -26,7 +27,7 @@ interface LocaleActions {
   getEffectiveLocale: (pathname: Pathname) => Locale;
   isEnglishOnlyRoute: (pathname: Pathname) => boolean;
   togglePersistLocalePreference: () => void;
-  switchToLocale: (locale: Locale, pathname: Pathname) => Pathname;
+  switchToLocale: (locale: Locale, pathname: Pathname) => StaticPathname;
 }
 
 export const useLocaleStore = create<LocaleState & LocaleActions>()(
@@ -87,12 +88,19 @@ export const useLocaleStore = create<LocaleState & LocaleActions>()(
         })),
 
       // Unified method for switching locales
-      switchToLocale: (locale: Locale, pathname: Pathname) => {
+      switchToLocale: (locale: Locale, pathname: Pathname): StaticPathname => {
         const { setPreferredLocale, isEnglishOnlyRoute } = get();
+
+        // Dynamic route patterns (e.g. "/blog/[slug]") can't be used as redirect
+        // targets without their params — fall back to the homepage.
+        if (pathname.includes("[")) {
+          setPreferredLocale(locale);
+          return "/";
+        }
 
         // Don't allow switching if on English-only route
         if (isEnglishOnlyRoute(pathname)) {
-          return pathname;
+          return pathname as StaticPathname;
         }
 
         // Update the store state
@@ -116,12 +124,12 @@ export const useLocaleStore = create<LocaleState & LocaleActions>()(
           }
 
           if (isPathname(targetPath)) {
-            return targetPath as Pathname;
+            return targetPath as StaticPathname;
           }
         }
 
         // For non-English locales, return the current path (router will handle locale)
-        return pathname;
+        return pathname as StaticPathname;
       },
     }),
     {
