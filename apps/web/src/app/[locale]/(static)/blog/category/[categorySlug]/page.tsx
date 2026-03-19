@@ -65,8 +65,8 @@ export async function generateMetadata({
     title,
     description,
     robots: {
-      index: false,
-      follow: false,
+      index: true,
+      follow: true,
     },
     alternates: {
       canonical: url,
@@ -144,9 +144,43 @@ export default async function CategoryPage({
     locale,
   );
 
+  const categoryUrl = `${env.NEXT_PUBLIC_SITE_DOMAIN}/${
+    locale === "en" ? "" : `${locale}/`
+  }blog/category/${categorySlug}`;
+
+  const collectionPageSchema = {
+    "@type": "CollectionPage",
+    "@id": categoryUrl,
+    name: category.title,
+    description: category.description || undefined,
+    url: categoryUrl,
+    inLanguage: locale,
+    isPartOf: {
+      "@type": "WebSite",
+      name: env.NEXT_PUBLIC_SITE_NAME,
+      url: env.NEXT_PUBLIC_SITE_DOMAIN,
+    },
+    ...(category.featuredImage?.url && {
+      image: {
+        "@type": "ImageObject",
+        url: category.featuredImage.url,
+      },
+    }),
+    hasPart: (posts as BlogPost[]).filter(Boolean).map((post) => ({
+      "@type": "BlogPosting",
+      headline: post.title,
+      url: `${env.NEXT_PUBLIC_SITE_DOMAIN}/${
+        post.locale === "en" ? "" : `${post.locale}/`
+      }blog/${post.slug}`,
+      ...(post.sys.firstPublishedAt && {
+        datePublished: post.sys.firstPublishedAt,
+      }),
+    })),
+  };
+
   const jsonLd = {
     "@context": "https://schema.org",
-    "@graph": [breadcrumbSchema],
+    "@graph": [breadcrumbSchema, collectionPageSchema],
   };
 
   return (
