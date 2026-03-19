@@ -420,9 +420,9 @@ export default async function BlogIndexPage({ params }: BlogIndexPageProps) {
                                   </p>
                                 )}
 
-                                <h2 className="text-lg font-bold mb-3 text-white group-hover:text-primary-400 transition-colors duration-300 leading-tight">
+                                <h3 className="text-lg font-bold mb-3 text-white group-hover:text-primary-400 transition-colors duration-300 leading-tight">
                                   {post.title}
-                                </h2>
+                                </h3>
 
                                 <div className="inline-block mt-2 px-4 py-1.5 rounded-lg bg-primary-500/30 text-white group-hover:bg-primary-500 transition-all duration-300 text-xs font-medium">
                                   {tPostCard("READ_ARTICLE")}
