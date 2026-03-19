@@ -1483,7 +1483,12 @@ export type GetBlogPostBySlugQuery = {
           }
         | { __typename?: "Cta" }
         | null;
-      sys: { __typename?: "Sys"; id: string; firstPublishedAt?: any | null };
+      sys: {
+        __typename?: "Sys";
+        id: string;
+        firstPublishedAt?: any | null;
+        publishedAt?: any | null;
+      };
     } | null>;
   } | null;
 };
@@ -1505,7 +1510,12 @@ export type GetBlogPostCollectionQuery = {
       description?: string | null;
       slug?: string | null;
       locale?: string | null;
-      sys: { __typename?: "Sys"; id: string; firstPublishedAt?: any | null };
+      sys: {
+        __typename?: "Sys";
+        id: string;
+        firstPublishedAt?: any | null;
+        publishedAt?: any | null;
+      };
       category?:
         | { __typename?: "Author" }
         | { __typename?: "Blog" }
@@ -1695,6 +1705,7 @@ export const GetBlogPostBySlugDocument = gql`
       sys {
         id
         firstPublishedAt
+        publishedAt
       }
       ... on Blog {
         title
@@ -1787,6 +1798,7 @@ export const GetBlogPostCollectionDocument = gql`
       sys {
         id
         firstPublishedAt
+        publishedAt
       }
       title
       description

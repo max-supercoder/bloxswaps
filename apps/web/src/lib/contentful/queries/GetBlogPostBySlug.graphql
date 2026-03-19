@@ -9,6 +9,7 @@ query GetBlogPostBySlug($slug: String!, $preview: Boolean, $locale: String!) {
       sys {
         id
         firstPublishedAt
+        publishedAt
       }
       ... on Blog {
         title

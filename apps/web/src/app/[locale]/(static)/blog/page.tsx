@@ -195,6 +195,7 @@ export default async function BlogIndexPage({
           "@type": "BlogPosting",
           headline: post.title,
           datePublished: post.sys.firstPublishedAt,
+          dateModified: post.sys.publishedAt ?? post.sys.firstPublishedAt,
           image: post.image?.url,
           url: generateCanonicalUrl(
             `/blog/${post.slug}`,

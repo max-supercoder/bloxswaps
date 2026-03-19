@@ -15,6 +15,7 @@ query GetBlogPostCollection(
       sys {
         id
         firstPublishedAt
+        publishedAt
       }
       title
       description
