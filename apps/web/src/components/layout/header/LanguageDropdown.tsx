@@ -95,7 +95,7 @@ export default function LanguageDropdown() {
           src={currentFlag.flag}
         />
         <span className="text-white/80 text-xs font-semibold tracking-wide">
-          {currentFlag.name.substring(0, 3).toUpperCase()}
+          {currentFlag.abbr}
         </span>
         <CaretDownIcon className="h-2.5 w-2.5 text-white/30" />
       </Button>
