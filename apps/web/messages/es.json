@@ -788,6 +788,12 @@
           }
         }
       },
+      "LATEST_BLOGS_SECTION": {
+        "HEADING": "LO ÚLTIMO DE NUESTRO <accent>BLOG</accent>",
+        "SUBTITLE": "Consejos, guías y actualizaciones para ayudarte a tradear con más inteligencia.",
+        "READ_ARTICLE": "Leer artículo",
+        "VIEW_ALL": "Ver todos los artículos"
+      },
       "CTA_SECTION": {
         "HEADING_LINE_1": "EMPIEZA MEJORA",
         "HEADING_LINE_2": "TU INVENTARIO",

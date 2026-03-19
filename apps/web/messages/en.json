@@ -790,6 +790,12 @@
           }
         }
       },
+      "LATEST_BLOGS_SECTION": {
+        "HEADING": "LATEST FROM OUR <accent>BLOG</accent>",
+        "SUBTITLE": "Tips, guides, and updates to help you trade smarter.",
+        "READ_ARTICLE": "Read Article",
+        "VIEW_ALL": "View All Articles"
+      },
       "CTA_SECTION": {
         "HEADING_LINE_1": "START UPGRADING",
         "HEADING_LINE_2": "YOUR INVENTORY",

@@ -790,6 +790,12 @@
           }
         }
       },
+      "LATEST_BLOGS_SECTION": {
+        "HEADING": "أحدث مقالات <accent>مدونتنا</accent>",
+        "SUBTITLE": "نصائح وأدلة وتحديثات لمساعدتك على التريد بشكل أذكى.",
+        "READ_ARTICLE": "اقرأ المقال",
+        "VIEW_ALL": "عرض جميع المقالات"
+      },
       "CTA_SECTION": {
         "HEADING_LINE_1": "ابدأ ترقية",
         "HEADING_LINE_2": "مخزونك",
