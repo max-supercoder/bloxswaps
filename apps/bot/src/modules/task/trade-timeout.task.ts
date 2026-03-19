@@ -19,12 +19,13 @@ import { BaseTask } from "./base.task";
  */
 export class TradeTimeoutTask extends BaseTask<TradeTimeoutContext, boolean> {
   protected override readonly logger = new Logger(TradeTimeoutTask.name);
+  private static readonly POST_ACCEPT_GRACE_MS = 10_000;
 
   private readonly timeoutSeconds: number;
   private readonly tradeService: Pick<TradeService, "cancelEntireTrade">;
   private readonly gameSessionManager: Pick<
     GameSessionManagerService,
-    "cancelTrade" | "clearBotTrade"
+    "cancelTrade" | "clearBotTrade" | "getBotState"
   >;
   private readonly prisma: PrismaService;
 
@@ -36,7 +37,7 @@ export class TradeTimeoutTask extends BaseTask<TradeTimeoutContext, boolean> {
     tradeService: Pick<TradeService, "cancelEntireTrade">,
     gameSessionManager: Pick<
       GameSessionManagerService,
-      "cancelTrade" | "clearBotTrade"
+      "cancelTrade" | "clearBotTrade" | "getBotState"
     >,
     prisma: PrismaService,
   ) {
@@ -69,6 +70,8 @@ export class TradeTimeoutTask extends BaseTask<TradeTimeoutContext, boolean> {
 
       // Check for cancellation after timeout (trade might have completed)
       this.checkCancellation();
+
+      await this.waitForPostAcceptGrace();
 
       // Attempt to cancel the trade with race condition protection
       const cancelResult = await this.attemptTradeCancellation(
@@ -116,6 +119,42 @@ export class TradeTimeoutTask extends BaseTask<TradeTimeoutContext, boolean> {
         errorMessage,
       );
       return this.createFailureResult(errorMessage);
+    }
+  }
+
+  private async waitForPostAcceptGrace(): Promise<void> {
+    const currentTrade = this.gameSessionManager.getBotState(
+      this.context.botId,
+    )?.currentTrade;
+
+    if (
+      !currentTrade ||
+      currentTrade.tradeId !== this.context.botTradeId ||
+      !currentTrade.acceptRequestedAt
+    )
+      return;
+
+    const remainingMs =
+      currentTrade.acceptRequestedAt +
+      TradeTimeoutTask.POST_ACCEPT_GRACE_MS -
+      Date.now();
+
+    if (remainingMs <= 0) return;
+
+    this.logger.log(
+      `Applying post-accept grace (${remainingMs}ms) for bot trade ${this.context.botTradeId}`,
+    );
+
+    const checkIntervalMs = 1000;
+    const deadline = Date.now() + remainingMs;
+
+    while (Date.now() < deadline) {
+      this.checkCancellation();
+
+      const waitMs = Math.min(checkIntervalMs, deadline - Date.now());
+      if (waitMs > 0) {
+        await new Promise((resolve) => setTimeout(resolve, waitMs));
+      }
     }
   }
 
@@ -200,7 +239,7 @@ export class TradeTimeoutTask extends BaseTask<TradeTimeoutContext, boolean> {
     tradeService: Pick<TradeService, "cancelEntireTrade">,
     gameSessionManager: Pick<
       GameSessionManagerService,
-      "cancelTrade" | "clearBotTrade"
+      "cancelTrade" | "clearBotTrade" | "getBotState"
     >,
     prisma: PrismaService,
   ): TradeTimeoutTask {

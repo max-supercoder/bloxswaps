@@ -32,6 +32,7 @@ export interface TradeState {
   robloxUserId: string;
   robloxUsername: string;
   cancellationReason?: TradeCancelReason;
+  acceptRequestedAt?: number;
   botItemsAdded: boolean;
   userItems: TradeItem[];
   botItems: TradeItem[];
