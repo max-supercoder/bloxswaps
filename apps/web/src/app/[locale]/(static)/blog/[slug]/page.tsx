@@ -176,7 +176,10 @@ export default async function BlogPostPage({
     headline: title,
     image: image?.url ? [image.url] : [],
     datePublished: sys.firstPublishedAt,
-    dateModified: sys.publishedAt ?? sys.firstPublishedAt,
+    ...(sys.publishedAt &&
+      sys.publishedAt !== sys.firstPublishedAt && {
+        dateModified: sys.publishedAt,
+      }),
     author: author
       ? {
           "@type": "Person",
