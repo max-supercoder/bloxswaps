@@ -647,11 +647,16 @@
       "POSTS_SECTION": {
         "TITLE_PREFIX": "Посты в",
         "DEFAULT_POST_IMAGE_ALT": "Разместить изображение",
-        "READ_ARTICLE_LINK": "Читать статью"
+        "READ_ARTICLE_LINK": "Читать статью",
+        "UNKNOWN_DATE": "Неизвестная дата"
       },
       "NO_POSTS": {
         "MESSAGE": "В этой категории не найдено ни одного сообщения.",
         "BACK_TO_BLOG_LINK": "Назад к блогу"
+      },
+      "PAGINATION": {
+        "PREVIOUS": "Предыдущий",
+        "NEXT": "Следующий"
       }
     },
     "VALUE_SHEET": {

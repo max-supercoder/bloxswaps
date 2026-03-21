@@ -647,11 +647,16 @@
       "POSTS_SECTION": {
         "TITLE_PREFIX": "Puestos en",
         "DEFAULT_POST_IMAGE_ALT": "Publicar imagen",
-        "READ_ARTICLE_LINK": "Leer el artículo"
+        "READ_ARTICLE_LINK": "Leer el artículo",
+        "UNKNOWN_DATE": "Fecha desconocida"
       },
       "NO_POSTS": {
         "MESSAGE": "No se han encontrado entradas en esta categoría.",
         "BACK_TO_BLOG_LINK": "Volver al blog"
+      },
+      "PAGINATION": {
+        "PREVIOUS": "Anterior",
+        "NEXT": "Siguiente"
       }
     },
     "VALUE_SHEET": {

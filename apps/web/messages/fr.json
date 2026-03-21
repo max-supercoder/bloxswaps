@@ -647,11 +647,16 @@
       "POSTS_SECTION": {
         "TITLE_PREFIX": "Postes en",
         "DEFAULT_POST_IMAGE_ALT": "Image de publication",
-        "READ_ARTICLE_LINK": "Lire l'article"
+        "READ_ARTICLE_LINK": "Lire l'article",
+        "UNKNOWN_DATE": "Date inconnue"
       },
       "NO_POSTS": {
         "MESSAGE": "Aucun poste n'a été trouvé dans cette catégorie.",
         "BACK_TO_BLOG_LINK": "Retour au blog"
+      },
+      "PAGINATION": {
+        "PREVIOUS": "Précédent",
+        "NEXT": "Suivant"
       }
     },
     "VALUE_SHEET": {

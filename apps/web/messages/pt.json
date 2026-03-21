@@ -647,11 +647,16 @@
       "POSTS_SECTION": {
         "TITLE_PREFIX": "Mensagens em",
         "DEFAULT_POST_IMAGE_ALT": "Publicar imagem",
-        "READ_ARTICLE_LINK": "Ler o artigo"
+        "READ_ARTICLE_LINK": "Ler o artigo",
+        "UNKNOWN_DATE": "Data desconhecida"
       },
       "NO_POSTS": {
         "MESSAGE": "Não foram encontradas mensagens nesta categoria.",
         "BACK_TO_BLOG_LINK": "Voltar ao Blogue"
+      },
+      "PAGINATION": {
+        "PREVIOUS": "Anterior",
+        "NEXT": "Seguinte"
       }
     },
     "VALUE_SHEET": {

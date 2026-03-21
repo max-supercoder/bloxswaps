@@ -647,11 +647,16 @@
       "POSTS_SECTION": {
         "TITLE_PREFIX": "Beiträge in",
         "DEFAULT_POST_IMAGE_ALT": "Bild posten",
-        "READ_ARTICLE_LINK": "Artikel lesen"
+        "READ_ARTICLE_LINK": "Artikel lesen",
+        "UNKNOWN_DATE": "Unbekanntes Datum"
       },
       "NO_POSTS": {
         "MESSAGE": "Es wurden keine Beiträge in dieser Kategorie gefunden.",
         "BACK_TO_BLOG_LINK": "Zurück zu Blog"
+      },
+      "PAGINATION": {
+        "PREVIOUS": "Vorherige",
+        "NEXT": "Weiter"
       }
     },
     "VALUE_SHEET": {

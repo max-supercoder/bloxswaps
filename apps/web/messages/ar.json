@@ -649,11 +649,16 @@
       "POSTS_SECTION": {
         "TITLE_PREFIX": "المقالات في",
         "DEFAULT_POST_IMAGE_ALT": "صورة المقال",
-        "READ_ARTICLE_LINK": "قراءة المقال"
+        "READ_ARTICLE_LINK": "قراءة المقال",
+        "UNKNOWN_DATE": "تاريخ غير معروف"
       },
       "NO_POSTS": {
         "MESSAGE": "لا توجد مقالات في هذه الفئة.",
         "BACK_TO_BLOG_LINK": "العودة إلى المدونة"
+      },
+      "PAGINATION": {
+        "PREVIOUS": "السابق",
+        "NEXT": "التالي"
       }
     },
     "VALUE_SHEET": {

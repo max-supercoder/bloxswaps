@@ -649,11 +649,16 @@
       "POSTS_SECTION": {
         "TITLE_PREFIX": "Posts in",
         "DEFAULT_POST_IMAGE_ALT": "Post image",
-        "READ_ARTICLE_LINK": "Read article"
+        "READ_ARTICLE_LINK": "Read article",
+        "UNKNOWN_DATE": "Unknown date"
       },
       "NO_POSTS": {
         "MESSAGE": "No posts found in this category.",
         "BACK_TO_BLOG_LINK": "Back to Blog"
+      },
+      "PAGINATION": {
+        "PREVIOUS": "Previous",
+        "NEXT": "Next"
       }
     },
     "VALUE_SHEET": {

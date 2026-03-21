@@ -647,11 +647,16 @@
       "POSTS_SECTION": {
         "TITLE_PREFIX": "Posty w",
         "DEFAULT_POST_IMAGE_ALT": "Obraz pocztowy",
-        "READ_ARTICLE_LINK": "Przeczytaj artykuł"
+        "READ_ARTICLE_LINK": "Przeczytaj artykuł",
+        "UNKNOWN_DATE": "Nieznana data"
       },
       "NO_POSTS": {
         "MESSAGE": "Nie znaleziono żadnych postów w tej kategorii.",
         "BACK_TO_BLOG_LINK": "Powrót do bloga"
+      },
+      "PAGINATION": {
+        "PREVIOUS": "Poprzedni",
+        "NEXT": "Następny"
       }
     },
     "VALUE_SHEET": {

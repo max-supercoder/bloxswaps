@@ -16,6 +16,8 @@ import { hasLocale, type Locale } from "next-intl";
 import { getTranslations } from "next-intl/server";
 import { getCategory, getCategoryPosts } from "../../_utils";
 
+const POSTS_PER_PAGE = 15;
+
 interface BlogPost extends Blog {
   sys: {
     id: string;
@@ -30,12 +32,17 @@ export const dynamicParams = true;
 
 interface CategoryPageProps {
   params: Promise<{ categorySlug: string; locale: Locale }>;
+  searchParams: Promise<{ page?: string }>;
 }
 
 export async function generateMetadata({
   params,
+  searchParams,
 }: CategoryPageProps): Promise<Metadata> {
   const { categorySlug, locale } = await params;
+  const { page: pageParam } = await searchParams;
+  const currentPage = Math.max(1, parseInt(String(pageParam || "1"), 10));
+
   const t = await getTranslations({
     locale,
     namespace: "PAGES.BLOG_CATEGORY.METADATA",
@@ -64,10 +71,10 @@ export async function generateMetadata({
   return {
     title,
     description,
-    robots: {
-      index: true,
-      follow: true,
-    },
+    robots:
+      currentPage > 1
+        ? { index: false, follow: true }
+        : { index: true, follow: true },
     alternates: {
       canonical: url,
     },
@@ -96,8 +103,14 @@ export async function generateMetadata({
 
 export default async function CategoryPage({
   params,
-}: PageProps<"/[locale]/blog/category/[categorySlug]">) {
+  searchParams,
+}: PageProps<"/[locale]/blog/category/[categorySlug]"> & {
+  searchParams: Promise<{ page?: string }>;
+}) {
   const { categorySlug, locale } = await params;
+  const { page: pageParam } = await searchParams;
+  const currentPage = Math.max(1, parseInt(String(pageParam || "1"), 10));
+
   if (!hasLocale(routing.locales as readonly Locale[], locale))
     return notFound();
 
@@ -117,6 +130,10 @@ export default async function CategoryPage({
     locale,
     namespace: "PAGES.BLOG_CATEGORY.NO_POSTS",
   });
+  const tPagination = await getTranslations({
+    locale,
+    namespace: "PAGES.BLOG_CATEGORY.PAGINATION",
+  });
 
   const category = await getCategory(categorySlug, locale, false);
 
@@ -129,6 +146,35 @@ export default async function CategoryPage({
   if (posts.length === 0) {
     return permanentRedirect({ href: "/blog", locale });
   }
+
+  // Sort posts by publication date (newest first)
+  const sortedPosts = [...(posts as BlogPost[])].sort((a, b) => {
+    const dateA = a?.sys?.firstPublishedAt
+      ? new Date(a.sys.firstPublishedAt).getTime()
+      : 0;
+    const dateB = b?.sys?.firstPublishedAt
+      ? new Date(b.sys.firstPublishedAt).getTime()
+      : 0;
+    return dateB - dateA;
+  });
+
+  const totalPosts = sortedPosts.length;
+  const totalPages = Math.max(1, Math.ceil(totalPosts / POSTS_PER_PAGE));
+  const safePage = Math.min(currentPage, totalPages);
+  const pageStart = (safePage - 1) * POSTS_PER_PAGE;
+  const pagePosts = sortedPosts.slice(pageStart, pageStart + POSTS_PER_PAGE);
+
+  const localePrefix = locale === routing.defaultLocale ? "" : `${locale}/`;
+
+  const categoryHref = (
+    page: number,
+  ): { pathname: string; query?: { page: number } } =>
+    page === 1
+      ? { pathname: `/${localePrefix}blog/category/${categorySlug}` }
+      : {
+          pathname: `/${localePrefix}blog/category/${categorySlug}`,
+          query: { page },
+        };
 
   const breadcrumbItems: BreadcrumbItem[] = [
     { label: tBreadcrumbs("HOME"), href: "/" },
@@ -166,7 +212,7 @@ export default async function CategoryPage({
         url: category.featuredImage.url,
       },
     }),
-    hasPart: (posts as BlogPost[]).filter(Boolean).map((post) => ({
+    hasPart: sortedPosts.filter(Boolean).map((post) => ({
       "@type": "BlogPosting",
       headline: post.title,
       url: `${env.NEXT_PUBLIC_SITE_DOMAIN}/${
@@ -234,7 +280,7 @@ export default async function CategoryPage({
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-8">
-            {(posts as BlogPost[]).map((post) => {
+            {pagePosts.map((post) => {
               if (!post) return null;
               return (
                 <Link
@@ -242,7 +288,7 @@ export default async function CategoryPage({
                   className="block group"
                   href={`/${post.locale === "en" ? "" : `${post.locale}/`}blog/${post.slug}`}
                 >
-                  <article className="h-full flex flex-col overflow-hidden bg-dark-blue-two rounded-xl transition-all duration-300 hover:shadow-[0_0_20px_rgba(234,56,77,0.15)] border border-blueGrey/10 hover:border-primary-500/20 group-hover:translate-y-[-4px]">
+                  <article className="h-full flex flex-col overflow-hidden bg-dark-blue-two rounded-xl transition-all duration-300 hover:shadow-[0_0_20px_rgba(234,56,77,0.15)] border border-blueGrey/10 hover:border-primary-500/20 group-hover:-translate-y-1">
                     {post.image?.url && (
                       <div className="relative aspect-square w-full overflow-hidden">
                         <Image
@@ -256,7 +302,7 @@ export default async function CategoryPage({
                           loading="lazy"
                           src={post.image.url}
                         />
-                        <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent opacity-70" />
+                        <div className="absolute inset-0 bg-linear-to-t from-black/60 to-transparent opacity-70" />
 
                         {/* Category badge */}
                         <div className="absolute top-3 left-3 z-10">
@@ -266,7 +312,7 @@ export default async function CategoryPage({
                         </div>
                       </div>
                     )}
-                    <div className="flex-grow p-5 flex flex-col">
+                    <div className="grow p-5 flex flex-col">
                       {post.sys.firstPublishedAt && (
                         <p className="text-xs text-primary-400 mb-2 font-medium">
                           <time dateTime={post.sys.firstPublishedAt}>
@@ -313,6 +359,97 @@ export default async function CategoryPage({
               );
             })}
           </div>
+
+          {/* Pagination */}
+          {totalPages > 1 && (
+            <div className="flex items-center justify-center gap-4 pt-12">
+              {safePage > 1 ? (
+                <Link
+                  href={categoryHref(safePage - 1)}
+                  className="flex items-center gap-2 px-5 py-2.5 rounded-lg bg-dark-blue-two border border-blueGrey/20 text-white hover:border-primary-500/40 hover:text-primary-400 transition-all duration-200 text-sm font-medium"
+                >
+                  <svg
+                    className="w-4 h-4"
+                    fill="none"
+                    stroke="currentColor"
+                    viewBox="0 0 24 24"
+                  >
+                    <title>Previous page</title>
+                    <path
+                      d="M10 19l-7-7m0 0l7-7m-7 7h18"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      strokeWidth={2}
+                    />
+                  </svg>
+                  {tPagination("PREVIOUS")}
+                </Link>
+              ) : (
+                <span className="flex items-center gap-2 px-5 py-2.5 rounded-lg bg-dark-blue-two border border-blueGrey/10 text-white/30 text-sm font-medium cursor-not-allowed">
+                  <svg
+                    className="w-4 h-4"
+                    fill="none"
+                    stroke="currentColor"
+                    viewBox="0 0 24 24"
+                  >
+                    <title>Previous page disabled</title>
+                    <path
+                      d="M10 19l-7-7m0 0l7-7m-7 7h18"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      strokeWidth={2}
+                    />
+                  </svg>
+                  {tPagination("PREVIOUS")}
+                </span>
+              )}
+
+              <span className="text-white/50 text-sm">
+                {safePage} / {totalPages}
+              </span>
+
+              {safePage < totalPages ? (
+                <Link
+                  href={categoryHref(safePage + 1)}
+                  className="flex items-center gap-2 px-5 py-2.5 rounded-lg bg-dark-blue-two border border-blueGrey/20 text-white hover:border-primary-500/40 hover:text-primary-400 transition-all duration-200 text-sm font-medium"
+                >
+                  {tPagination("NEXT")}
+                  <svg
+                    className="w-4 h-4"
+                    fill="none"
+                    stroke="currentColor"
+                    viewBox="0 0 24 24"
+                  >
+                    <title>Next page</title>
+                    <path
+                      d="M14 5l7 7m0 0l-7 7m7-7H3"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      strokeWidth={2}
+                    />
+                  </svg>
+                </Link>
+              ) : (
+                <span className="flex items-center gap-2 px-5 py-2.5 rounded-lg bg-dark-blue-two border border-blueGrey/10 text-white/30 text-sm font-medium cursor-not-allowed">
+                  {tPagination("NEXT")}
+                  <svg
+                    className="w-4 h-4"
+                    fill="none"
+                    stroke="currentColor"
+                    viewBox="0 0 24 24"
+                  >
+                    <title>Next page disabled</title>
+                    <path
+                      d="M14 5l7 7m0 0l-7 7m7-7H3"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      strokeWidth={2}
+                    />
+                  </svg>
+                </span>
+              )}
+            </div>
+          )}
 
           {posts.length === 0 && (
             <div className="flex flex-col items-center justify-center py-20 bg-blueGrey/5 rounded-xl border border-blueGrey/10">
