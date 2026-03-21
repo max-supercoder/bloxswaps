@@ -227,6 +227,20 @@ export function authorNameToSlug(name: string): string {
     .replace(/[^a-z0-9-]/g, "");
 }
 
+export function sortPostsByDate<
+  T extends { sys?: { firstPublishedAt?: string | null } | null },
+>(posts: T[]): T[] {
+  return [...posts].sort((a, b) => {
+    const dateA = a?.sys?.firstPublishedAt
+      ? new Date(a.sys.firstPublishedAt).getTime()
+      : 0;
+    const dateB = b?.sys?.firstPublishedAt
+      ? new Date(b.sys.firstPublishedAt).getTime()
+      : 0;
+    return dateB - dateA;
+  });
+}
+
 export {
   getAllBlogPosts,
   getBlogPost,

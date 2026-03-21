@@ -15,6 +15,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { hasLocale } from "next-intl";
 import { getTranslations } from "next-intl/server"; // Import getTranslations
+import BlogPostCard from "../_components/BlogPostCard";
 import {
   authorNameToSlug,
   getAllBlogPosts,
@@ -149,7 +150,7 @@ export default async function BlogPostPage({
 
   const headings = body?.json ? extractHeadings(body.json) : [];
 
-  const breadcrumbItemsForSchema: BreadcrumbItem[] = [
+  const breadcrumbItems: BreadcrumbItem[] = [
     { label: tBreadcrumbs("HOME"), href: "/" as Href },
     { label: tBreadcrumbs("BLOG"), href: "/blog" as Href },
     ...(category && "title" in category && "slug" in category && category.slug
@@ -170,11 +171,10 @@ export default async function BlogPostPage({
   }));
 
   const breadcrumbSchema = generateBreadcrumbListSchema(
-    breadcrumbItemsForSchema,
+    breadcrumbItems,
     locale,
   );
 
-  // Generate JSON-LD structured data
   const blogPostingSchema = {
     "@context": "https://schema.org", // Context might be redundant if part of a graph, but good for standalone
     "@type": "BlogPosting",
@@ -212,26 +212,6 @@ export default async function BlogPostPage({
     "@graph": [blogPostingSchema, breadcrumbSchema],
   };
 
-  const breadcrumbItemsForVisual: BreadcrumbItem[] = [
-    { label: tBreadcrumbs("HOME"), href: "/" as Href },
-    { label: tBreadcrumbs("BLOG"), href: "/blog" as Href },
-    ...(category && "title" in category && "slug" in category
-      ? [
-          {
-            label: category.title || tBreadcrumbs("UNTITLED_CATEGORY"),
-            href: `/blog/category/${category.slug}` as Href,
-          },
-        ]
-      : []),
-    {
-      label: title || tBreadcrumbs("UNTITLED_POST"),
-      href: `/blog/${slug}` as Href,
-    },
-  ].map((item) => ({
-    ...item,
-    label: item.label || tBreadcrumbs("UNTITLED_POST"), // Fallback again just in case
-  }));
-
   return (
     <div className="min-h-screen py-24 mt-10">
       <div className="lg:container mx-auto px-0 sm:px-6 relative">
@@ -242,7 +222,7 @@ export default async function BlogPostPage({
           <JsonLd data={jsonLd} />
 
           <Breadcrumbs
-            items={breadcrumbItemsForVisual}
+            items={breadcrumbItems}
             locale={locale}
             renderSchema={false}
           />
@@ -447,93 +427,37 @@ export default async function BlogPostPage({
               )}
             </div>
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-              {/* Display recommended posts if available, otherwise show latest posts */}
               {latestPosts.map(
                 (recPost: Awaited<ReturnType<typeof getBlogPost>>) => {
-                  // Skip items that are not valid blog posts
                   if (!recPost || !("sys" in recPost) || !("slug" in recPost))
                     return null;
-
-                  // Type guard to check if it's a blog post
                   const isBlogPost =
                     recPost.__typename === "Blog" ||
                     ("slug" in recPost && "title" in recPost);
-
                   if (!isBlogPost) return null;
-
                   return (
-                    <Link
+                    <BlogPostCard
                       key={recPost.sys.id}
-                      className="block group"
                       href={`/${locale === "en" ? "" : `${locale}/`}blog/${recPost.slug}`}
-                    >
-                      <article className="h-full flex flex-col overflow-hidden bg-dark-blue-two rounded-xl transition-all duration-300 hover:shadow-[0_0_20px_rgba(234,56,77,0.15)] border border-blueGrey/10 hover:border-primary-500/20 group-hover:-translate-y-1">
-                        {recPost.image?.url && (
-                          <div className="relative w-full h-44 overflow-hidden">
-                            <Image
-                              fill
-                              alt={
-                                recPost.image.title ||
-                                recPost.title ||
-                                tContent("DEFAULT_RELATED_POST_IMAGE_ALT")
-                              }
-                              className="object-contain transition-transform duration-500 group-hover:scale-105"
-                              loading="lazy"
-                              src={recPost.image.url}
-                            />
-                            <div className="absolute inset-0 bg-linear-to-t from-black/60 to-transparent opacity-70" />
-
-                            {/* Category badge */}
-                            <div className="absolute top-3 left-3 z-10">
-                              <span className="px-2 py-1 bg-primary-500/90 text-white text-xs uppercase tracking-wider rounded-full font-medium">
-                                {tContent("ARTICLE_BADGE")}
-                              </span>
-                            </div>
-                          </div>
-                        )}
-                        <div className="grow p-5 flex flex-col">
-                          {recPost?.sys && (
-                            <p className="text-xs text-primary-400 mb-2 font-medium flex items-center">
-                              <time
-                                dateTime={String(recPost.sys.firstPublishedAt)}
-                              >
-                                {new Date(
-                                  String(recPost.sys.firstPublishedAt),
-                                ).toLocaleDateString(locale, {
-                                  year: "numeric",
-                                  month: "long",
-                                  day: "numeric",
-                                })}
-                              </time>
-                            </p>
-                          )}
-
-                          <h3 className="text-lg font-bold mb-3 text-white group-hover:text-primary-400 transition-colors duration-300">
-                            {recPost.title}
-                          </h3>
-                          <div className="mt-auto pt-3 flex items-center">
-                            <span className="text-primary-500 font-medium group-hover:text-primary-400 transition-all duration-300 flex items-center text-sm">
-                              {tContent("READ_ARTICLE_LINK")}
-                              <svg
-                                className="w-3.5 h-3.5 ml-2 transition-transform duration-300 group-hover:translate-x-1"
-                                fill="none"
-                                stroke="currentColor"
-                                viewBox="0 0 24 24"
-                                xmlns="http://www.w3.org/2000/svg"
-                              >
-                                <title>Read article arrow</title>
-                                <path
-                                  d="M14 5l7 7m0 0l-7 7m7-7H3"
-                                  strokeLinecap="round"
-                                  strokeLinejoin="round"
-                                  strokeWidth={2}
-                                />
-                              </svg>
-                            </span>
-                          </div>
-                        </div>
-                      </article>
-                    </Link>
+                      title={recPost.title}
+                      imageUrl={recPost.image?.url}
+                      imageAlt={
+                        recPost.image?.title ||
+                        recPost.title ||
+                        tContent("DEFAULT_RELATED_POST_IMAGE_ALT")
+                      }
+                      imageContainerClass="h-44"
+                      imageObjectFit="object-contain"
+                      badge={tContent("ARTICLE_BADGE")}
+                      date={
+                        recPost.sys.firstPublishedAt
+                          ? String(recPost.sys.firstPublishedAt)
+                          : undefined
+                      }
+                      locale={locale}
+                      readMoreLabel={tContent("READ_ARTICLE_LINK")}
+                      showDescription={false}
+                    />
                   );
                 },
               )}

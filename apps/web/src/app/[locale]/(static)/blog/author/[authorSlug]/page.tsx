@@ -11,7 +11,6 @@ import {
 } from "@web/src/utils/seo";
 import type { Metadata } from "next";
 import Image from "next/image";
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import { hasLocale, type Locale } from "next-intl";
 import { getTranslations } from "next-intl/server";
@@ -24,7 +23,14 @@ import {
   FaYoutube,
 } from "react-icons/fa6";
 import { FiGlobe } from "react-icons/fi";
-import { authorNameToSlug, getAllBlogPosts } from "../../_utils";
+import BlogPagination from "../../_components/BlogPagination";
+import BlogPostCard from "../../_components/BlogPostCard";
+import NoPostsEmptyState from "../../_components/NoPostsEmptyState";
+import {
+  authorNameToSlug,
+  getAllBlogPosts,
+  sortPostsByDate,
+} from "../../_utils";
 
 const RobloxIcon = ({ className }: { className?: string }) => (
   <svg
@@ -175,15 +181,7 @@ export default async function AuthorPage({
   }
 
   // Sort newest first
-  const sortedPosts = [...authorPosts].sort((a, b) => {
-    const dateA = a?.sys?.firstPublishedAt
-      ? new Date(a.sys.firstPublishedAt).getTime()
-      : 0;
-    const dateB = b?.sys?.firstPublishedAt
-      ? new Date(b.sys.firstPublishedAt).getTime()
-      : 0;
-    return dateB - dateA;
-  });
+  const sortedPosts = sortPostsByDate(authorPosts);
 
   const totalPosts = sortedPosts.length;
   const totalPages = Math.max(1, Math.ceil(totalPosts / POSTS_PER_PAGE));
@@ -383,193 +381,41 @@ export default async function AuthorPage({
               {pagePosts.map((post) => {
                 if (!post?.sys?.id || !post.slug) return null;
                 return (
-                  <Link
+                  <BlogPostCard
                     key={post.sys.id}
-                    className="block group"
                     href={`/${localePrefix}blog/${post.slug}`}
-                  >
-                    <article className="h-full flex flex-col overflow-hidden bg-dark-blue-two rounded-xl transition-all duration-300 hover:shadow-[0_0_20px_rgba(234,56,77,0.15)] border border-blueGrey/10 hover:border-primary-500/20 group-hover:-translate-y-1">
-                      {post.image?.url && (
-                        <div className="relative aspect-video w-full overflow-hidden">
-                          <Image
-                            fill
-                            alt={
-                              post.image.title ||
-                              post.title ||
-                              tPostsSection("DEFAULT_POST_IMAGE_ALT")
-                            }
-                            className="object-cover transition-transform duration-500 group-hover:scale-105"
-                            loading="lazy"
-                            src={post.image.url}
-                          />
-                          <div className="absolute inset-0 bg-linear-to-t from-black/60 to-transparent opacity-70" />
-                        </div>
-                      )}
-                      <div className="grow p-5 flex flex-col">
-                        {post.sys.firstPublishedAt && (
-                          <p className="text-xs text-primary-400 mb-2 font-medium">
-                            <time dateTime={post.sys.firstPublishedAt}>
-                              {new Date(
-                                post.sys.firstPublishedAt,
-                              ).toLocaleDateString(locale, {
-                                year: "numeric",
-                                month: "long",
-                                day: "numeric",
-                              })}
-                            </time>
-                          </p>
-                        )}
-                        <h3 className="text-lg font-bold mb-3 text-white group-hover:text-primary-400 transition-colors duration-300">
-                          {post.title}
-                        </h3>
-                        {post.description && (
-                          <p className="text-sm text-white/60 mb-4 line-clamp-2">
-                            {post.description}
-                          </p>
-                        )}
-                        <div className="mt-auto pt-3">
-                          <span className="text-primary-500 font-medium group-hover:text-primary-400 transition-all duration-300 flex items-center text-sm">
-                            {tPostsSection("READ_ARTICLE_LINK")}
-                            <svg
-                              className="w-3.5 h-3.5 ml-2 transition-transform duration-300 group-hover:translate-x-1"
-                              fill="none"
-                              stroke="currentColor"
-                              viewBox="0 0 24 24"
-                            >
-                              <title>Read article arrow</title>
-                              <path
-                                d="M14 5l7 7m0 0l-7 7m7-7H3"
-                                strokeLinecap="round"
-                                strokeLinejoin="round"
-                                strokeWidth={2}
-                              />
-                            </svg>
-                          </span>
-                        </div>
-                      </div>
-                    </article>
-                  </Link>
+                    title={post.title}
+                    description={post.description}
+                    imageUrl={post.image?.url}
+                    imageAlt={
+                      post.image?.title ||
+                      post.title ||
+                      tPostsSection("DEFAULT_POST_IMAGE_ALT")
+                    }
+                    imageContainerClass="aspect-video"
+                    date={post.sys.firstPublishedAt}
+                    locale={locale}
+                    readMoreLabel={tPostsSection("READ_ARTICLE_LINK")}
+                  />
                 );
               })}
             </div>
           ) : (
-            <div className="flex flex-col items-center justify-center py-20 bg-blueGrey/5 rounded-xl border border-blueGrey/10">
-              <p className="text-xl text-white/70 mb-4">
-                {tNoPosts("MESSAGE")}
-              </p>
-              <Link
-                className="text-primary-400 hover:text-primary-300 transition-colors flex items-center"
-                href={`/${localePrefix}blog`}
-              >
-                <svg
-                  className="w-4 h-4 mr-2"
-                  fill="none"
-                  stroke="currentColor"
-                  viewBox="0 0 24 24"
-                >
-                  <title>Back to blog arrow</title>
-                  <path
-                    d="M10 19l-7-7m0 0l7-7m-7 7h18"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    strokeWidth={2}
-                  />
-                </svg>
-                {tNoPosts("BACK_TO_BLOG_LINK")}
-              </Link>
-            </div>
+            <NoPostsEmptyState
+              message={tNoPosts("MESSAGE")}
+              backLabel={tNoPosts("BACK_TO_BLOG_LINK")}
+              backHref={`/${localePrefix}blog`}
+            />
           )}
 
-          {/* Pagination */}
-          {totalPages > 1 && (
-            <div className="flex items-center justify-center gap-4 pt-12">
-              {safePage > 1 ? (
-                <Link
-                  href={authorHref(safePage - 1)}
-                  className="flex items-center gap-2 px-5 py-2.5 rounded-lg bg-dark-blue-two border border-blueGrey/20 text-white hover:border-primary-500/40 hover:text-primary-400 transition-all duration-200 text-sm font-medium"
-                >
-                  <svg
-                    className="w-4 h-4"
-                    fill="none"
-                    stroke="currentColor"
-                    viewBox="0 0 24 24"
-                  >
-                    <title>Previous page</title>
-                    <path
-                      d="M10 19l-7-7m0 0l7-7m-7 7h18"
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      strokeWidth={2}
-                    />
-                  </svg>
-                  {tPagination("PREVIOUS")}
-                </Link>
-              ) : (
-                <span className="flex items-center gap-2 px-5 py-2.5 rounded-lg bg-dark-blue-two border border-blueGrey/10 text-white/30 text-sm font-medium cursor-not-allowed">
-                  <svg
-                    className="w-4 h-4"
-                    fill="none"
-                    stroke="currentColor"
-                    viewBox="0 0 24 24"
-                  >
-                    <title>Previous page disabled</title>
-                    <path
-                      d="M10 19l-7-7m0 0l7-7m-7 7h18"
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      strokeWidth={2}
-                    />
-                  </svg>
-                  {tPagination("PREVIOUS")}
-                </span>
-              )}
-
-              <span className="text-white/50 text-sm">
-                {safePage} / {totalPages}
-              </span>
-
-              {safePage < totalPages ? (
-                <Link
-                  href={authorHref(safePage + 1)}
-                  className="flex items-center gap-2 px-5 py-2.5 rounded-lg bg-dark-blue-two border border-blueGrey/20 text-white hover:border-primary-500/40 hover:text-primary-400 transition-all duration-200 text-sm font-medium"
-                >
-                  {tPagination("NEXT")}
-                  <svg
-                    className="w-4 h-4"
-                    fill="none"
-                    stroke="currentColor"
-                    viewBox="0 0 24 24"
-                  >
-                    <title>Next page</title>
-                    <path
-                      d="M14 5l7 7m0 0l-7 7m7-7H3"
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      strokeWidth={2}
-                    />
-                  </svg>
-                </Link>
-              ) : (
-                <span className="flex items-center gap-2 px-5 py-2.5 rounded-lg bg-dark-blue-two border border-blueGrey/10 text-white/30 text-sm font-medium cursor-not-allowed">
-                  {tPagination("NEXT")}
-                  <svg
-                    className="w-4 h-4"
-                    fill="none"
-                    stroke="currentColor"
-                    viewBox="0 0 24 24"
-                  >
-                    <title>Next page disabled</title>
-                    <path
-                      d="M14 5l7 7m0 0l-7 7m7-7H3"
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      strokeWidth={2}
-                    />
-                  </svg>
-                </span>
-              )}
-            </div>
-          )}
+          <BlogPagination
+            safePage={safePage}
+            totalPages={totalPages}
+            prevHref={authorHref(safePage - 1)}
+            nextHref={authorHref(safePage + 1)}
+            previousLabel={tPagination("PREVIOUS")}
+            nextLabel={tPagination("NEXT")}
+          />
         </div>
       </div>
     </div>

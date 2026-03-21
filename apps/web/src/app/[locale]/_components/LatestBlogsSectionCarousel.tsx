@@ -9,7 +9,7 @@ interface Post {
   slug: string;
   title: string;
   description?: string | null;
-  image?: { url: string; title?: string | null } | null;
+  image?: { url?: string | null; title?: string | null } | null;
   author?: { name?: string | null } | null;
 }
 

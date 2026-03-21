@@ -1,4 +1,7 @@
-import { getAllBlogPosts } from "@web/src/app/[locale]/(static)/blog/_utils";
+import {
+  getAllBlogPosts,
+  sortPostsByDate,
+} from "@web/src/app/[locale]/(static)/blog/_utils";
 import { getLocale, getTranslations } from "next-intl/server";
 import LatestBlogsSectionCarousel from "./LatestBlogsSectionCarousel";
 
@@ -8,16 +11,7 @@ export default async function LatestBlogsSection() {
 
   const allPosts = await getAllBlogPosts(locale, false);
 
-  const latestPosts = [...allPosts]
-    .sort((a, b) => {
-      const dateA = a?.sys?.firstPublishedAt
-        ? new Date(a.sys.firstPublishedAt).getTime()
-        : 0;
-      const dateB = b?.sys?.firstPublishedAt
-        ? new Date(b.sys.firstPublishedAt).getTime()
-        : 0;
-      return dateB - dateA;
-    })
+  const latestPosts = sortPostsByDate(allPosts)
     .slice(0, 9)
     .filter((post): post is typeof post & { slug: string; title: string } =>
       Boolean(post?.sys?.id && post.title && post.slug),
