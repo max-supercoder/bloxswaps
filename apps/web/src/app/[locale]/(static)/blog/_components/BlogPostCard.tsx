@@ -1,8 +1,9 @@
+import { Link } from "@web/src/i18n/navigation";
 import Image from "next/image";
-import Link from "next/link";
+import type { ComponentProps } from "react";
 
 interface BlogPostCardProps {
-  href: string;
+  href: ComponentProps<typeof Link>["href"];
   title: string | null | undefined;
   description?: string | null;
   imageUrl?: string | null;

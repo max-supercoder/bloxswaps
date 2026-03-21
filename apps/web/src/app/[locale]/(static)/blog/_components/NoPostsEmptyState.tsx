@@ -1,9 +1,10 @@
-import Link from "next/link";
+import { Link } from "@web/src/i18n/navigation";
+import type { ComponentProps } from "react";
 
 interface NoPostsEmptyStateProps {
   message: string;
   backLabel: string;
-  backHref: string;
+  backHref: ComponentProps<typeof Link>["href"];
 }
 
 export default function NoPostsEmptyState({

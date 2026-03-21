@@ -275,11 +275,14 @@ export default async function CategoryPage({
 
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-8">
             {pagePosts.map((post) => {
-              if (!post) return null;
+              if (!post?.slug) return null;
               return (
                 <BlogPostCard
                   key={post.sys.id}
-                  href={`/${post.locale === "en" ? "" : `${post.locale}/`}blog/${post.slug}`}
+                  href={{
+                    pathname: "/blog/[slug]",
+                    params: { slug: post.slug },
+                  }}
                   title={post.title}
                   description={post.description}
                   imageUrl={post.image?.url}
@@ -311,7 +314,7 @@ export default async function CategoryPage({
             <NoPostsEmptyState
               message={tNoPosts("MESSAGE")}
               backLabel={tNoPosts("BACK_TO_BLOG_LINK")}
-              backHref={`/${locale === "en" ? "" : `${locale}/`}blog`}
+              backHref="/blog"
             />
           )}
         </div>
@@ -328,9 +331,9 @@ export async function generateStaticParams() {
       preview: false,
       locale: "en",
     });
-    const slugs = (result.categoryCollection?.items ?? [])
-      .filter((c): c is NonNullable<typeof c> => !!c?.slug)
-      .map((c) => c.slug!);
+    const slugs = (result.categoryCollection?.items ?? []).flatMap((c) =>
+      c?.slug ? [c.slug] : [],
+    );
     return routing.locales.flatMap((locale) =>
       slugs.map((categorySlug) => ({ locale, categorySlug })),
     );

@@ -383,7 +383,10 @@ export default async function AuthorPage({
                 return (
                   <BlogPostCard
                     key={post.sys.id}
-                    href={`/${localePrefix}blog/${post.slug}`}
+                    href={{
+                      pathname: "/blog/[slug]",
+                      params: { slug: post.slug },
+                    }}
                     title={post.title}
                     description={post.description}
                     imageUrl={post.image?.url}
@@ -404,7 +407,7 @@ export default async function AuthorPage({
             <NoPostsEmptyState
               message={tNoPosts("MESSAGE")}
               backLabel={tNoPosts("BACK_TO_BLOG_LINK")}
-              backHref={`/${localePrefix}blog`}
+              backHref="/blog"
             />
           )}
 

@@ -429,7 +429,7 @@ export default async function BlogPostPage({
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
               {latestPosts.map(
                 (recPost: Awaited<ReturnType<typeof getBlogPost>>) => {
-                  if (!recPost || !("sys" in recPost) || !("slug" in recPost))
+                  if (!recPost || !("sys" in recPost) || !recPost.slug)
                     return null;
                   const isBlogPost =
                     recPost.__typename === "Blog" ||
@@ -438,7 +438,10 @@ export default async function BlogPostPage({
                   return (
                     <BlogPostCard
                       key={recPost.sys.id}
-                      href={`/${locale === "en" ? "" : `${locale}/`}blog/${recPost.slug}`}
+                      href={{
+                        pathname: "/blog/[slug]",
+                        params: { slug: recPost.slug },
+                      }}
                       title={recPost.title}
                       imageUrl={recPost.image?.url}
                       imageAlt={
