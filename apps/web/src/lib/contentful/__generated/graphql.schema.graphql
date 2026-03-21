@@ -47,6 +47,12 @@ type AssetCollection {
   total: Int!
 }
 
+type AssetCursorCollection {
+  items: [Asset]!
+  limit: Int!
+  pages: CursorPages!
+}
+
 input AssetFilter {
   AND: [AssetFilter]
   OR: [AssetFilter]
@@ -124,6 +130,14 @@ type AssetLinkingCollections {
     skip: Int = 0
     useFallbackLocale: Boolean
   ): AuthorCollection
+  authorCursorCollection(
+    limit: Int = 100
+    locale: String
+    pageNext: String
+    pagePrev: String
+    preview: Boolean
+    useFallbackLocale: Boolean
+  ): AuthorCursorCollection
   blogCollection(
     limit: Int = 100
     locale: String
@@ -131,6 +145,14 @@ type AssetLinkingCollections {
     skip: Int = 0
     useFallbackLocale: Boolean
   ): BlogCollection
+  blogCursorCollection(
+    limit: Int = 100
+    locale: String
+    pageNext: String
+    pagePrev: String
+    preview: Boolean
+    useFallbackLocale: Boolean
+  ): BlogCursorCollection
   categoryCollection(
     limit: Int = 100
     locale: String
@@ -138,6 +160,14 @@ type AssetLinkingCollections {
     skip: Int = 0
     useFallbackLocale: Boolean
   ): CategoryCollection
+  categoryCursorCollection(
+    limit: Int = 100
+    locale: String
+    pageNext: String
+    pagePrev: String
+    preview: Boolean
+    useFallbackLocale: Boolean
+  ): CategoryCursorCollection
   entryCollection(
     limit: Int = 100
     locale: String
@@ -145,6 +175,14 @@ type AssetLinkingCollections {
     skip: Int = 0
     useFallbackLocale: Boolean
   ): EntryCollection
+  entryCursorCollection(
+    limit: Int = 100
+    locale: String
+    pageNext: String
+    pagePrev: String
+    preview: Boolean
+    useFallbackLocale: Boolean
+  ): EntryCursorCollection
 }
 
 enum AssetOrder {
@@ -175,7 +213,9 @@ enum AssetOrder {
 """
 type Author implements Entry & _Node {
   _id: ID!
+  bio(locale: String, useFallbackLocale: Boolean): String
   contentfulMetadata: ContentfulMetadata!
+  jobTitle(locale: String, useFallbackLocale: Boolean): String
   linkedFrom(allowedLocales: [String]): AuthorLinkingCollections
   name(locale: String, useFallbackLocale: Boolean): String
   profileImage(
@@ -183,6 +223,7 @@ type Author implements Entry & _Node {
     preview: Boolean
     useFallbackLocale: Boolean
   ): Asset
+  socialLinks(locale: String, useFallbackLocale: Boolean): [String]
   sys: Sys!
 }
 
@@ -193,10 +234,30 @@ type AuthorCollection {
   total: Int!
 }
 
+type AuthorCursorCollection {
+  items: [Author]!
+  limit: Int!
+  pages: CursorPages!
+}
+
 input AuthorFilter {
   AND: [AuthorFilter]
   OR: [AuthorFilter]
+  bio: String
+  bio_contains: String
+  bio_exists: Boolean
+  bio_in: [String]
+  bio_not: String
+  bio_not_contains: String
+  bio_not_in: [String]
   contentfulMetadata: ContentfulMetadataFilter
+  jobTitle: String
+  jobTitle_contains: String
+  jobTitle_exists: Boolean
+  jobTitle_in: [String]
+  jobTitle_not: String
+  jobTitle_not_contains: String
+  jobTitle_not_in: [String]
   name: String
   name_contains: String
   name_exists: Boolean
@@ -205,6 +266,10 @@ input AuthorFilter {
   name_not_contains: String
   name_not_in: [String]
   profileImage_exists: Boolean
+  socialLinks_contains_all: [String]
+  socialLinks_contains_none: [String]
+  socialLinks_contains_some: [String]
+  socialLinks_exists: Boolean
   sys: SysFilter
 }
 
@@ -217,6 +282,15 @@ type AuthorLinkingCollections {
     skip: Int = 0
     useFallbackLocale: Boolean
   ): BlogCollection
+  blogCursorCollection(
+    limit: Int = 100
+    locale: String
+    order: [AuthorLinkingCollectionsBlogCursorCollectionOrder]
+    pageNext: String
+    pagePrev: String
+    preview: Boolean
+    useFallbackLocale: Boolean
+  ): BlogCursorCollection
   entryCollection(
     limit: Int = 100
     locale: String
@@ -224,6 +298,14 @@ type AuthorLinkingCollections {
     skip: Int = 0
     useFallbackLocale: Boolean
   ): EntryCollection
+  entryCursorCollection(
+    limit: Int = 100
+    locale: String
+    pageNext: String
+    pagePrev: String
+    preview: Boolean
+    useFallbackLocale: Boolean
+  ): EntryCursorCollection
 }
 
 enum AuthorLinkingCollectionsBlogCollectionOrder {
@@ -245,7 +327,30 @@ enum AuthorLinkingCollectionsBlogCollectionOrder {
   title_DESC
 }
 
+enum AuthorLinkingCollectionsBlogCursorCollectionOrder {
+  description_ASC
+  description_DESC
+  locale_ASC
+  locale_DESC
+  slug_ASC
+  slug_DESC
+  sys_firstPublishedAt_ASC
+  sys_firstPublishedAt_DESC
+  sys_id_ASC
+  sys_id_DESC
+  sys_publishedAt_ASC
+  sys_publishedAt_DESC
+  sys_publishedVersion_ASC
+  sys_publishedVersion_DESC
+  title_ASC
+  title_DESC
+}
+
 enum AuthorOrder {
+  bio_ASC
+  bio_DESC
+  jobTitle_ASC
+  jobTitle_DESC
   name_ASC
   name_DESC
   sys_firstPublishedAt_ASC
@@ -328,6 +433,12 @@ type BlogCollection {
   total: Int!
 }
 
+type BlogCursorCollection {
+  items: [Blog]!
+  limit: Int!
+  pages: CursorPages!
+}
+
 input BlogFilter {
   AND: [BlogFilter]
   OR: [BlogFilter]
@@ -378,6 +489,14 @@ type BlogLinkingCollections {
     skip: Int = 0
     useFallbackLocale: Boolean
   ): EntryCollection
+  entryCursorCollection(
+    limit: Int = 100
+    locale: String
+    pageNext: String
+    pagePrev: String
+    preview: Boolean
+    useFallbackLocale: Boolean
+  ): EntryCursorCollection
 }
 
 enum BlogOrder {
@@ -431,6 +550,12 @@ type CategoryCollection {
   limit: Int!
   skip: Int!
   total: Int!
+}
+
+type CategoryCursorCollection {
+  items: [Category]!
+  limit: Int!
+  pages: CursorPages!
 }
 
 input CategoryFilter {
@@ -494,6 +619,15 @@ type CategoryLinkingCollections {
     skip: Int = 0
     useFallbackLocale: Boolean
   ): CategoryCollection
+  categoryCursorCollection(
+    limit: Int = 100
+    locale: String
+    order: [CategoryLinkingCollectionsCategoryCursorCollectionOrder]
+    pageNext: String
+    pagePrev: String
+    preview: Boolean
+    useFallbackLocale: Boolean
+  ): CategoryCursorCollection
   entryCollection(
     limit: Int = 100
     locale: String
@@ -501,9 +635,36 @@ type CategoryLinkingCollections {
     skip: Int = 0
     useFallbackLocale: Boolean
   ): EntryCollection
+  entryCursorCollection(
+    limit: Int = 100
+    locale: String
+    pageNext: String
+    pagePrev: String
+    preview: Boolean
+    useFallbackLocale: Boolean
+  ): EntryCursorCollection
 }
 
 enum CategoryLinkingCollectionsCategoryCollectionOrder {
+  locale_ASC
+  locale_DESC
+  seoMetaTitle_ASC
+  seoMetaTitle_DESC
+  slug_ASC
+  slug_DESC
+  sys_firstPublishedAt_ASC
+  sys_firstPublishedAt_DESC
+  sys_id_ASC
+  sys_id_DESC
+  sys_publishedAt_ASC
+  sys_publishedAt_DESC
+  sys_publishedVersion_ASC
+  sys_publishedVersion_DESC
+  title_ASC
+  title_DESC
+}
+
+enum CategoryLinkingCollectionsCategoryCursorCollectionOrder {
   locale_ASC
   locale_DESC
   seoMetaTitle_ASC
@@ -640,6 +801,12 @@ type CtaContentResourcesInline implements ResourceLink {
   sys: ResourceSys!
 }
 
+type CtaCursorCollection {
+  items: [Cta]!
+  limit: Int!
+  pages: CursorPages!
+}
+
 input CtaFilter {
   AND: [CtaFilter]
   OR: [CtaFilter]
@@ -665,6 +832,14 @@ type CtaLinkingCollections {
     skip: Int = 0
     useFallbackLocale: Boolean
   ): EntryCollection
+  entryCursorCollection(
+    limit: Int = 100
+    locale: String
+    pageNext: String
+    pagePrev: String
+    preview: Boolean
+    useFallbackLocale: Boolean
+  ): EntryCursorCollection
 }
 
 enum CtaOrder {
@@ -678,6 +853,11 @@ enum CtaOrder {
   sys_publishedVersion_DESC
   url_ASC
   url_DESC
+}
+
+type CursorPages {
+  next: String
+  prev: String
 }
 
 """
@@ -703,6 +883,12 @@ type EntryCollection {
   limit: Int!
   skip: Int!
   total: Int!
+}
+
+type EntryCursorCollection {
+  items: [Entry]!
+  limit: Int!
+  pages: CursorPages!
 }
 
 input EntryFilter {
@@ -939,6 +1125,16 @@ type Query {
     useFallbackLocale: Boolean
     where: AssetFilter
   ): AssetCollection
+  assetCursorCollection(
+    limit: Int = 100
+    locale: String
+    order: [AssetOrder]
+    pageNext: String
+    pagePrev: String
+    preview: Boolean
+    useFallbackLocale: Boolean
+    where: AssetFilter
+  ): AssetCursorCollection
   author(
     id: String!
     locale: String
@@ -954,6 +1150,16 @@ type Query {
     useFallbackLocale: Boolean
     where: AuthorFilter
   ): AuthorCollection
+  authorCursorCollection(
+    limit: Int = 100
+    locale: String
+    order: [AuthorOrder]
+    pageNext: String
+    pagePrev: String
+    preview: Boolean
+    useFallbackLocale: Boolean
+    where: AuthorFilter
+  ): AuthorCursorCollection
   blog(
     id: String!
     locale: String
@@ -969,6 +1175,16 @@ type Query {
     useFallbackLocale: Boolean
     where: BlogFilter
   ): BlogCollection
+  blogCursorCollection(
+    limit: Int = 100
+    locale: String
+    order: [BlogOrder]
+    pageNext: String
+    pagePrev: String
+    preview: Boolean
+    useFallbackLocale: Boolean
+    where: BlogFilter
+  ): BlogCursorCollection
   category(
     id: String!
     locale: String
@@ -984,6 +1200,16 @@ type Query {
     useFallbackLocale: Boolean
     where: CategoryFilter
   ): CategoryCollection
+  categoryCursorCollection(
+    limit: Int = 100
+    locale: String
+    order: [CategoryOrder]
+    pageNext: String
+    pagePrev: String
+    preview: Boolean
+    useFallbackLocale: Boolean
+    where: CategoryFilter
+  ): CategoryCursorCollection
   cta(
     id: String!
     locale: String
@@ -999,6 +1225,16 @@ type Query {
     useFallbackLocale: Boolean
     where: CtaFilter
   ): CtaCollection
+  ctaCursorCollection(
+    limit: Int = 100
+    locale: String
+    order: [CtaOrder]
+    pageNext: String
+    pagePrev: String
+    preview: Boolean
+    useFallbackLocale: Boolean
+    where: CtaFilter
+  ): CtaCursorCollection
   entryCollection(
     limit: Int = 100
     locale: String
@@ -1008,6 +1244,16 @@ type Query {
     useFallbackLocale: Boolean
     where: EntryFilter
   ): EntryCollection
+  entryCursorCollection(
+    limit: Int = 100
+    locale: String
+    order: [EntryOrder]
+    pageNext: String
+    pagePrev: String
+    preview: Boolean
+    useFallbackLocale: Boolean
+    where: EntryFilter
+  ): EntryCursorCollection
 }
 
 interface ResourceLink {
@@ -1097,7 +1343,21 @@ interface _Node {
 input cfAuthorNestedFilter {
   AND: [cfAuthorNestedFilter]
   OR: [cfAuthorNestedFilter]
+  bio: String
+  bio_contains: String
+  bio_exists: Boolean
+  bio_in: [String]
+  bio_not: String
+  bio_not_contains: String
+  bio_not_in: [String]
   contentfulMetadata: ContentfulMetadataFilter
+  jobTitle: String
+  jobTitle_contains: String
+  jobTitle_exists: Boolean
+  jobTitle_in: [String]
+  jobTitle_not: String
+  jobTitle_not_contains: String
+  jobTitle_not_in: [String]
   name: String
   name_contains: String
   name_exists: Boolean
@@ -1106,6 +1366,10 @@ input cfAuthorNestedFilter {
   name_not_contains: String
   name_not_in: [String]
   profileImage_exists: Boolean
+  socialLinks_contains_all: [String]
+  socialLinks_contains_none: [String]
+  socialLinks_contains_some: [String]
+  socialLinks_exists: Boolean
   sys: SysFilter
 }
 

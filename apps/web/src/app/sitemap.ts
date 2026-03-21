@@ -5,6 +5,7 @@ import EnglishOnlyRoutes from "../../data/englishOnlyRoutes.js";
 import { routing } from "../i18n/routing";
 import type { Blog, Category } from "../lib/contentful/__generated/sdk";
 import { getContentfulClient } from "../lib/contentful/contentfulClient";
+import { authorNameToSlug } from "./[locale]/(static)/blog/_utils";
 
 export const revalidate = 86400;
 
@@ -242,6 +243,26 @@ export default async function sitemap(props: {
       priority: 0.1,
       alternates: {
         languages: buildAlternates(categoryRoutePath),
+      },
+    });
+  }
+
+  const allAuthorSlugs = new Set<string>();
+  for (const blog of blogs) {
+    if (blog.author?.name) {
+      allAuthorSlugs.add(authorNameToSlug(blog.author.name));
+    }
+  }
+
+  for (const authorSlug of allAuthorSlugs) {
+    const authorRoutePath = `/blog/author/${authorSlug}`;
+    sitemapEntries.push({
+      url: buildUrl(locale, authorRoutePath),
+      lastModified: new Date(),
+      changeFrequency: "weekly",
+      priority: 0.6,
+      alternates: {
+        languages: buildAlternates(authorRoutePath),
       },
     });
   }

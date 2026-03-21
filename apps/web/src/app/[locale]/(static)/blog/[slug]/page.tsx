@@ -15,7 +15,12 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { hasLocale } from "next-intl";
 import { getTranslations } from "next-intl/server"; // Import getTranslations
-import { getAllBlogPosts, getBlogPost, getLatestPosts } from "../_utils";
+import {
+  authorNameToSlug,
+  getAllBlogPosts,
+  getBlogPost,
+  getLatestPosts,
+} from "../_utils";
 import {
   extractHeadings,
   isRTL,
@@ -288,23 +293,30 @@ export default async function BlogPostPage({
               <div className="flex flex-wrap items-center text-sm text-white/60 mb-8 pb-8 border-b border-blueGrey/20">
                 {author?.profileImage && (
                   <div className="flex items-center mr-6 mb-2">
-                    <div className="w-9 h-9 rounded-full overflow-hidden border-2 border-primary-500/30 mr-3 shrink-0">
-                      <Image
-                        alt={
-                          author.name || tContent("DEFAULT_AUTHOR_IMAGE_ALT")
-                        }
-                        className="object-cover w-full h-full"
-                        height={40}
-                        src={author.profileImage.url || ""}
-                        width={40}
-                      />
-                    </div>
-                    {author?.name && (
-                      <p className="font-medium text-white/80">
-                        {tContent("BY_AUTHOR_PREFIX")}
-                        {author.name}
-                      </p>
-                    )}
+                    <Link
+                      className="flex items-center group/author"
+                      href={`/${locale === "en" ? "" : `${locale}/`}blog/author/${authorNameToSlug(author.name ?? "")}`}
+                    >
+                      <div className="w-9 h-9 rounded-full overflow-hidden border-2 border-primary-500/30 mr-3 shrink-0">
+                        <Image
+                          alt={
+                            author.name || tContent("DEFAULT_AUTHOR_IMAGE_ALT")
+                          }
+                          className="object-cover w-full h-full"
+                          height={40}
+                          src={author.profileImage.url || ""}
+                          width={40}
+                        />
+                      </div>
+                      {author?.name && (
+                        <div>
+                          <p className="font-medium text-white/80 group-hover/author:text-primary-400 transition-colors duration-200">
+                            {tContent("BY_AUTHOR_PREFIX")}
+                            {author.name}
+                          </p>
+                        </div>
+                      )}
+                    </Link>
                   </div>
                 )}
 

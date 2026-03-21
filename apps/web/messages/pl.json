@@ -659,6 +659,36 @@
         "NEXT": "Następny"
       }
     },
+    "BLOG_AUTHOR": {
+      "METADATA": {
+        "AUTHOR_NOT_FOUND_TITLE": "Autor nie znaleziony",
+        "AUTHOR_NOT_FOUND_DESCRIPTION": "Szukany autor nie został znaleziony.",
+        "TITLE_PREFIX": "Artykuły autora",
+        "DESCRIPTION_PREFIX": "Przeczytaj wszystkie artykuły napisane przez"
+      },
+      "BREADCRUMBS": {
+        "HOME": "Główna",
+        "BLOG": "Blog"
+      },
+      "HERO": {
+        "DEFAULT_AUTHOR_IMAGE_ALT": "Zdjęcie profilowe autora",
+        "ARTICLE_SINGULAR": "artykuł",
+        "ARTICLE_PLURAL": "artykułów"
+      },
+      "POSTS_SECTION": {
+        "TITLE_PREFIX": "Artykuły autora",
+        "DEFAULT_POST_IMAGE_ALT": "Obraz artykułu",
+        "READ_ARTICLE_LINK": "Przeczytaj artykuł"
+      },
+      "NO_POSTS": {
+        "MESSAGE": "Nie znaleziono artykułów tego autora.",
+        "BACK_TO_BLOG_LINK": "Powrót do bloga"
+      },
+      "PAGINATION": {
+        "PREVIOUS": "Poprzedni",
+        "NEXT": "Następny"
+      }
+    },
     "VALUE_SHEET": {
       "TITLE": "Lista wartości MM2",
       "SUBTITLE": "Aktualne wartości, dostępność i informacje rynkowe dla wszystkich produktów.",

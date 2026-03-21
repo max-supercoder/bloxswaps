@@ -79,7 +79,7 @@ async function fetchCategoryPosts(categorySlug: string, locale: string) {
       categorySlug,
       preview: false,
       locale,
-      limit: 12,
+      limit: 1000,
     });
     return (
       result.categoryCollection?.items?.[0]?.linkedFrom?.entryCollection
@@ -209,7 +209,7 @@ const getCategoryPosts = async (
       categorySlug,
       preview: true,
       locale,
-      limit: 12,
+      limit: 1000,
     });
     return (
       result.categoryCollection?.items?.[0]?.linkedFrom?.entryCollection
@@ -218,6 +218,14 @@ const getCategoryPosts = async (
   }
   return cachedGetCategoryPosts(categorySlug, locale);
 };
+
+export function authorNameToSlug(name: string): string {
+  return name
+    .toLowerCase()
+    .trim()
+    .replace(/\s+/g, "-")
+    .replace(/[^a-z0-9-]/g, "");
+}
 
 export {
   getAllBlogPosts,

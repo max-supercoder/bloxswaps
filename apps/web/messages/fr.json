@@ -659,6 +659,36 @@
         "NEXT": "Suivant"
       }
     },
+    "BLOG_AUTHOR": {
+      "METADATA": {
+        "AUTHOR_NOT_FOUND_TITLE": "Auteur introuvable",
+        "AUTHOR_NOT_FOUND_DESCRIPTION": "L'auteur que vous recherchez est introuvable.",
+        "TITLE_PREFIX": "Articles de",
+        "DESCRIPTION_PREFIX": "Lisez tous les articles écrits par"
+      },
+      "BREADCRUMBS": {
+        "HOME": "Accueil",
+        "BLOG": "Blog"
+      },
+      "HERO": {
+        "DEFAULT_AUTHOR_IMAGE_ALT": "Photo de profil de l'auteur",
+        "ARTICLE_SINGULAR": "article",
+        "ARTICLE_PLURAL": "articles"
+      },
+      "POSTS_SECTION": {
+        "TITLE_PREFIX": "Articles de",
+        "DEFAULT_POST_IMAGE_ALT": "Image de l'article",
+        "READ_ARTICLE_LINK": "Lire l'article"
+      },
+      "NO_POSTS": {
+        "MESSAGE": "Aucun article trouvé pour cet auteur.",
+        "BACK_TO_BLOG_LINK": "Retour au blog"
+      },
+      "PAGINATION": {
+        "PREVIOUS": "Précédent",
+        "NEXT": "Suivant"
+      }
+    },
     "VALUE_SHEET": {
       "TITLE": "Liste des valeurs MM2",
       "SUBTITLE": "Valeurs en temps réel, disponibilité et informations sur le marché pour tous les articles.",

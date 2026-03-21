@@ -659,6 +659,36 @@
         "NEXT": "Weiter"
       }
     },
+    "BLOG_AUTHOR": {
+      "METADATA": {
+        "AUTHOR_NOT_FOUND_TITLE": "Autor nicht gefunden",
+        "AUTHOR_NOT_FOUND_DESCRIPTION": "Der gesuchte Autor konnte nicht gefunden werden.",
+        "TITLE_PREFIX": "Artikel von",
+        "DESCRIPTION_PREFIX": "Alle Artikel von"
+      },
+      "BREADCRUMBS": {
+        "HOME": "Startseite",
+        "BLOG": "Blog"
+      },
+      "HERO": {
+        "DEFAULT_AUTHOR_IMAGE_ALT": "Profilbild des Autors",
+        "ARTICLE_SINGULAR": "Artikel",
+        "ARTICLE_PLURAL": "Artikel"
+      },
+      "POSTS_SECTION": {
+        "TITLE_PREFIX": "Artikel von",
+        "DEFAULT_POST_IMAGE_ALT": "Artikelbild",
+        "READ_ARTICLE_LINK": "Artikel lesen"
+      },
+      "NO_POSTS": {
+        "MESSAGE": "Keine Artikel für diesen Autor gefunden.",
+        "BACK_TO_BLOG_LINK": "Zurück zu Blog"
+      },
+      "PAGINATION": {
+        "PREVIOUS": "Vorherige",
+        "NEXT": "Weiter"
+      }
+    },
     "VALUE_SHEET": {
       "TITLE": "Wertblatt",
       "SUBTITLE": "Live-Werte, Verfügbarkeit und Marktübersicht für alle Artikel.",

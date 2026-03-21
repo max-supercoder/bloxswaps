@@ -661,6 +661,36 @@
         "NEXT": "التالي"
       }
     },
+    "BLOG_AUTHOR": {
+      "METADATA": {
+        "AUTHOR_NOT_FOUND_TITLE": "الكاتب غير موجود",
+        "AUTHOR_NOT_FOUND_DESCRIPTION": "الكاتب الذي تبحث عنه غير موجود.",
+        "TITLE_PREFIX": "مقالات",
+        "DESCRIPTION_PREFIX": "اقرأ جميع المقالات المكتوبة بقلم"
+      },
+      "BREADCRUMBS": {
+        "HOME": "الرئيسية",
+        "BLOG": "المدونة"
+      },
+      "HERO": {
+        "DEFAULT_AUTHOR_IMAGE_ALT": "صورة الملف الشخصي للكاتب",
+        "ARTICLE_SINGULAR": "مقالة",
+        "ARTICLE_PLURAL": "مقالات"
+      },
+      "POSTS_SECTION": {
+        "TITLE_PREFIX": "مقالات",
+        "DEFAULT_POST_IMAGE_ALT": "صورة المقال",
+        "READ_ARTICLE_LINK": "قراءة المقال"
+      },
+      "NO_POSTS": {
+        "MESSAGE": "لم يتم العثور على مقالات لهذا الكاتب.",
+        "BACK_TO_BLOG_LINK": "العودة إلى المدونة"
+      },
+      "PAGINATION": {
+        "PREVIOUS": "السابق",
+        "NEXT": "التالي"
+      }
+    },
     "VALUE_SHEET": {
       "TITLE": "قائمة قيم MM2",
       "SUBTITLE": "قيم حية وتوافر ورؤى سوقية لجميع الأغراض.",

@@ -661,6 +661,36 @@
         "NEXT": "Next"
       }
     },
+    "BLOG_AUTHOR": {
+      "METADATA": {
+        "AUTHOR_NOT_FOUND_TITLE": "Author Not Found",
+        "AUTHOR_NOT_FOUND_DESCRIPTION": "The author you are looking for could not be found.",
+        "TITLE_PREFIX": "Articles by",
+        "DESCRIPTION_PREFIX": "Read all articles written by"
+      },
+      "BREADCRUMBS": {
+        "HOME": "Home",
+        "BLOG": "Blog"
+      },
+      "HERO": {
+        "DEFAULT_AUTHOR_IMAGE_ALT": "Author profile image",
+        "ARTICLE_SINGULAR": "article",
+        "ARTICLE_PLURAL": "articles"
+      },
+      "POSTS_SECTION": {
+        "TITLE_PREFIX": "Articles by",
+        "DEFAULT_POST_IMAGE_ALT": "Post image",
+        "READ_ARTICLE_LINK": "Read article"
+      },
+      "NO_POSTS": {
+        "MESSAGE": "No articles found for this author.",
+        "BACK_TO_BLOG_LINK": "Back to Blog"
+      },
+      "PAGINATION": {
+        "PREVIOUS": "Previous",
+        "NEXT": "Next"
+      }
+    },
     "VALUE_SHEET": {
       "TITLE": "MM2 Value List",
       "SUBTITLE": "Live values, availability, and market insights for all items.",

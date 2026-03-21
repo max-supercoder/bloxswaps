@@ -659,6 +659,36 @@
         "NEXT": "Следующий"
       }
     },
+    "BLOG_AUTHOR": {
+      "METADATA": {
+        "AUTHOR_NOT_FOUND_TITLE": "Автор не найден",
+        "AUTHOR_NOT_FOUND_DESCRIPTION": "Искомый автор не найден.",
+        "TITLE_PREFIX": "Статьи от",
+        "DESCRIPTION_PREFIX": "Читайте все статьи, написанные"
+      },
+      "BREADCRUMBS": {
+        "HOME": "Главная",
+        "BLOG": "Блог"
+      },
+      "HERO": {
+        "DEFAULT_AUTHOR_IMAGE_ALT": "Фото профиля автора",
+        "ARTICLE_SINGULAR": "статья",
+        "ARTICLE_PLURAL": "статей"
+      },
+      "POSTS_SECTION": {
+        "TITLE_PREFIX": "Статьи от",
+        "DEFAULT_POST_IMAGE_ALT": "Изображение статьи",
+        "READ_ARTICLE_LINK": "Читать статью"
+      },
+      "NO_POSTS": {
+        "MESSAGE": "Для этого автора статьи не найдены.",
+        "BACK_TO_BLOG_LINK": "Назад к блогу"
+      },
+      "PAGINATION": {
+        "PREVIOUS": "Предыдущий",
+        "NEXT": "Следующий"
+      }
+    },
     "VALUE_SHEET": {
       "TITLE": "Список значений MM2",
       "SUBTITLE": "Живая стоимость, наличие и информация о рынке для всех предметов.",

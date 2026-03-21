@@ -36,6 +36,9 @@ query GetBlogPostCollection(
       }
       author {
         name
+        bio
+        jobTitle
+        socialLinks
         profileImage {
           url
           title
