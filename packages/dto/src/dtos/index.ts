@@ -8,6 +8,7 @@ export * from "./inventory/inventory-request-bot-response.dto";
 export * from "./inventory/inventory-request-response.dto";
 export * from "./item/item-details-response.dto";
 export * from "./item/item-quantity-message.dto";
+export * from "./item/update-item-manual-price-request.dto";
 export * from "./price/price-response.dto";
 export * from "./profile/public-profile-response.dto";
 export * from "./profile/update-public-profile-request.dto";
