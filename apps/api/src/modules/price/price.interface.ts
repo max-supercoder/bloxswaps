@@ -1,4 +1,6 @@
-import { ItemRarity } from "@bloxswaps/database";
+import { ItemRarity, Price } from "@bloxswaps/database";
+
+export type Prices = Pick<Price, "buyPrice" | "sellPrice" | "marketPrice">;
 
 export interface ScrapedPrice {
   displayName?: string;
