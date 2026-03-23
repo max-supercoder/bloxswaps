@@ -40,6 +40,9 @@ export async function generateMetadata({
   const { page: pageParam } = await searchParams;
   const currentPage = Math.max(1, parseInt(String(pageParam || "1"), 10));
 
+  if (!hasLocale(routing.locales as readonly Locale[], locale))
+    return notFound();
+
   const t = await getTranslations({
     locale,
     namespace: "PAGES.BLOG_CATEGORY.METADATA",

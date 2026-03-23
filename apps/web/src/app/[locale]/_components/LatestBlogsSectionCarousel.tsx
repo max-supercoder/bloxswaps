@@ -7,7 +7,7 @@ import { useEffect, useRef, useState } from "react";
 import { MdChevronLeft, MdChevronRight } from "react-icons/md";
 
 interface Props {
-  posts: BlogCollectionItem[];
+  posts: (BlogCollectionItem & { slug: string; title: string })[];
   locale: string;
   viewAllLabel: string;
 }
