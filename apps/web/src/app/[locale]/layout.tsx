@@ -109,7 +109,7 @@ export default async function Layout({
             messages={messages}
           >
             <ContentLayout>{children}</ContentLayout>
-            <div className="absolute inset-0 h-screen w-full pointer-events-none overflow-auto no-scrollbar">
+            <div className="absolute inset-0 h-screen w-full pointer-events-none overflow-auto scrollbar-none">
               <div className="absolute inset-0 h-fit w-fit" id="portal-root" />
             </div>
           </Providers>

@@ -21,6 +21,12 @@ export function isPathname(
   return value in routing.pathnames;
 }
 
+export function isStaticPathname(
+  pathname: Pathname,
+): pathname is StaticPathname {
+  return !pathname.includes("[");
+}
+
 // Actions
 interface LocaleActions {
   setPreferredLocale: (locale: Locale) => void;
@@ -93,14 +99,14 @@ export const useLocaleStore = create<LocaleState & LocaleActions>()(
 
         // Dynamic route patterns (e.g. "/blog/[slug]") can't be used as redirect
         // targets without their params — fall back to the homepage.
-        if (pathname.includes("[")) {
+        if (!isStaticPathname(pathname)) {
           setPreferredLocale(locale);
           return "/";
         }
 
         // Don't allow switching if on English-only route
         if (isEnglishOnlyRoute(pathname)) {
-          return pathname as StaticPathname;
+          return pathname;
         }
 
         // Update the store state
@@ -123,13 +129,13 @@ export const useLocaleStore = create<LocaleState & LocaleActions>()(
             document.cookie = `locale-preference=; path=/; max-age=0; SameSite=Lax`;
           }
 
-          if (isPathname(targetPath)) {
-            return targetPath as StaticPathname;
+          if (isPathname(targetPath) && isStaticPathname(targetPath)) {
+            return targetPath;
           }
         }
 
         // For non-English locales, return the current path (router will handle locale)
-        return pathname as StaticPathname;
+        return pathname;
       },
     }),
     {

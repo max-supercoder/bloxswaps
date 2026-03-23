@@ -664,7 +664,8 @@
         "AUTHOR_NOT_FOUND_TITLE": "Auteur introuvable",
         "AUTHOR_NOT_FOUND_DESCRIPTION": "L'auteur que vous recherchez est introuvable.",
         "TITLE_PREFIX": "Articles de",
-        "DESCRIPTION_PREFIX": "Lisez tous les articles écrits par"
+        "DESCRIPTION_PREFIX": "Lisez tous les articles écrits par",
+        "DESCRIPTION": "Parcourez tous les articles BloxSwaps écrits par {name}. Actualités Roblox, guides MM2, conseils de trading et analyses de la valeur des objets MM2."
       },
       "BREADCRUMBS": {
         "HOME": "Accueil",

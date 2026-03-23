@@ -664,7 +664,8 @@
         "AUTHOR_NOT_FOUND_TITLE": "Autor nicht gefunden",
         "AUTHOR_NOT_FOUND_DESCRIPTION": "Der gesuchte Autor konnte nicht gefunden werden.",
         "TITLE_PREFIX": "Artikel von",
-        "DESCRIPTION_PREFIX": "Alle Artikel von"
+        "DESCRIPTION_PREFIX": "Alle Artikel von",
+        "DESCRIPTION": "Alle BloxSwaps-Artikel von {name}. Roblox-News, MM2-Guides, Trading-Tipps und Analysen der MM2-Gegenstandswerte."
       },
       "BREADCRUMBS": {
         "HOME": "Startseite",

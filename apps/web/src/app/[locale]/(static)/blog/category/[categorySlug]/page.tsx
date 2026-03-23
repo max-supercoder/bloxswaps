@@ -32,15 +32,10 @@ interface BlogPost extends Blog {
 export const revalidate = 86400;
 export const dynamicParams = true;
 
-interface CategoryPageProps {
-  params: Promise<{ categorySlug: string; locale: Locale }>;
-  searchParams: Promise<{ page?: string }>;
-}
-
 export async function generateMetadata({
   params,
   searchParams,
-}: CategoryPageProps): Promise<Metadata> {
+}: PageProps<"/[locale]/blog/category/[categorySlug]">): Promise<Metadata> {
   const { categorySlug, locale } = await params;
   const { page: pageParam } = await searchParams;
   const currentPage = Math.max(1, parseInt(String(pageParam || "1"), 10));

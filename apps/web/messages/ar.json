@@ -666,7 +666,8 @@
         "AUTHOR_NOT_FOUND_TITLE": "الكاتب غير موجود",
         "AUTHOR_NOT_FOUND_DESCRIPTION": "الكاتب الذي تبحث عنه غير موجود.",
         "TITLE_PREFIX": "مقالات",
-        "DESCRIPTION_PREFIX": "اقرأ جميع المقالات المكتوبة بقلم"
+        "DESCRIPTION_PREFIX": "اقرأ جميع المقالات المكتوبة بقلم",
+        "DESCRIPTION": "اقرأ جميع مقالات BloxSwaps المكتوبة بقلم {name}. أخبار Roblox، أدلة MM2، نصائح التداول وتحليلات قيمة عناصر MM2."
       },
       "BREADCRUMBS": {
         "HOME": "الرئيسية",

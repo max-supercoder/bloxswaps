@@ -1,20 +1,13 @@
 "use client";
 
+import type { BlogCollectionItem } from "@web/src/app/[locale]/(static)/blog/_utils/types";
 import { Link } from "@web/src/i18n/navigation";
 import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
-
-interface Post {
-  sys: { id: string; firstPublishedAt?: string | null };
-  slug: string;
-  title: string;
-  description?: string | null;
-  image?: { url?: string | null; title?: string | null } | null;
-  author?: { name?: string | null } | null;
-}
+import { MdChevronLeft, MdChevronRight } from "react-icons/md";
 
 interface Props {
-  posts: Post[];
+  posts: BlogCollectionItem[];
   locale: string;
   viewAllLabel: string;
 }
@@ -28,42 +21,6 @@ function getConfig(windowWidth: number): {
   if (windowWidth >= 1024) return { cardsPerView: 3, cardWidth: 380 };
   if (windowWidth >= 640) return { cardsPerView: 2, cardWidth: 340 };
   return { cardsPerView: 1, cardWidth: Math.min(windowWidth - 96, 380) };
-}
-
-function ChevronLeft() {
-  return (
-    <svg
-      width="20"
-      height="20"
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth={2.5}
-      strokeLinecap="round"
-      strokeLinejoin="round"
-    >
-      <title>Previous</title>
-      <path d="M15 18l-6-6 6-6" />
-    </svg>
-  );
-}
-
-function ChevronRight() {
-  return (
-    <svg
-      width="20"
-      height="20"
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth={2.5}
-      strokeLinecap="round"
-      strokeLinejoin="round"
-    >
-      <title>Next</title>
-      <path d="M9 18l6-6-6-6" />
-    </svg>
-  );
 }
 
 export default function LatestBlogsSectionCarousel({
@@ -105,7 +62,7 @@ export default function LatestBlogsSectionCarousel({
           aria-label="Previous articles"
           className="h-10 w-10 shrink-0 bg-[#23283A] rounded-md flex items-center justify-center text-white transition-colors hover:bg-[#2a3044] disabled:opacity-30 disabled:cursor-not-allowed"
         >
-          <ChevronLeft />
+          <MdChevronLeft size={20} />
         </button>
 
         {/* Viewport — swipeable on touch devices */}
@@ -200,7 +157,7 @@ export default function LatestBlogsSectionCarousel({
           aria-label="Next articles"
           className="h-10 w-10 shrink-0 bg-[#23283A] rounded-md flex items-center justify-center text-white transition-colors hover:bg-[#2a3044] disabled:opacity-30 disabled:cursor-not-allowed"
         >
-          <ChevronRight />
+          <MdChevronRight size={20} />
         </button>
       </div>
 

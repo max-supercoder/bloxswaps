@@ -23,6 +23,7 @@ import {
   FaYoutube,
 } from "react-icons/fa6";
 import { FiGlobe } from "react-icons/fi";
+import { SiRoblox } from "react-icons/si";
 import BlogPagination from "../../_components/BlogPagination";
 import BlogPostCard from "../../_components/BlogPostCard";
 import NoPostsEmptyState from "../../_components/NoPostsEmptyState";
@@ -32,24 +33,7 @@ import {
   sortPostsByDate,
 } from "../../_utils";
 
-const RobloxIcon = ({ className }: { className?: string }) => (
-  <svg
-    className={className}
-    fill="currentColor"
-    viewBox="0 0 18 18"
-    xmlns="http://www.w3.org/2000/svg"
-  >
-    <title>Roblox</title>
-    <path d="M14.1945 18L0 14.1699L3.80625 0L18 3.83014L14.1945 18ZM11.511 7.56726L7.5495 6.47733L6.489 10.4327L10.4505 11.5227L11.511 7.56726Z" />
-  </svg>
-);
-
 const POSTS_PER_PAGE = 15;
-
-interface AuthorPageProps {
-  params: Promise<{ authorSlug: string; locale: Locale }>;
-  searchParams: Promise<{ page?: string }>;
-}
 
 export const revalidate = 86400;
 export const dynamicParams = true;
@@ -57,7 +41,7 @@ export const dynamicParams = true;
 export async function generateMetadata({
   params,
   searchParams,
-}: AuthorPageProps): Promise<Metadata> {
+}: PageProps<"/[locale]/blog/author/[authorSlug]">): Promise<Metadata> {
   const { authorSlug, locale } = await params;
   const { page: pageParam } = await searchParams;
   const currentPage = Math.max(1, parseInt(String(pageParam || "1"), 10));
@@ -72,16 +56,15 @@ export async function generateMetadata({
     .map((p) => p?.author)
     .find((a) => a?.name && authorNameToSlug(a.name) === authorSlug);
 
-  if (!author?.name) {
+  if (!author?.name)
     return {
       title: t("AUTHOR_NOT_FOUND_TITLE"),
       description: t("AUTHOR_NOT_FOUND_DESCRIPTION"),
       robots: { index: false, follow: false },
     };
-  }
 
   const title = `${author.name} | ${env.NEXT_PUBLIC_SITE_NAME}`;
-  const description = `Browse all BloxSwaps articles by ${author.name}. Read their Roblox news, MM2 guides, trading tips, and MM2 item value breakdowns.`;
+  const description = t("DESCRIPTION", { name: author.name });
   const canonicalUrl = generateCanonicalUrl(
     `/blog/author/${authorSlug}`,
     locale,
@@ -122,9 +105,7 @@ export async function generateStaticParams() {
     for (const locale of routing.locales) {
       const posts = await getAllBlogPosts(locale, false);
       for (const post of posts) {
-        if (post?.author?.name) {
-          slugSet.add(authorNameToSlug(post.author.name));
-        }
+        if (post?.author?.name) slugSet.add(authorNameToSlug(post.author.name));
       }
     }
     return routing.locales.flatMap((locale) =>
@@ -138,7 +119,7 @@ export async function generateStaticParams() {
 export default async function AuthorPage({
   params,
   searchParams,
-}: AuthorPageProps) {
+}: PageProps<"/[locale]/blog/author/[authorSlug]">) {
   const { authorSlug, locale } = await params;
   const { page: pageParam } = await searchParams;
   const currentPage = Math.max(1, parseInt(String(pageParam || "1"), 10));
@@ -146,25 +127,9 @@ export default async function AuthorPage({
   if (!hasLocale(routing.locales as readonly Locale[], locale))
     return notFound();
 
-  const tBreadcrumbs = await getTranslations({
+  const tAuthorPage = await getTranslations({
     locale,
-    namespace: "PAGES.BLOG_AUTHOR.BREADCRUMBS",
-  });
-  const tHero = await getTranslations({
-    locale,
-    namespace: "PAGES.BLOG_AUTHOR.HERO",
-  });
-  const tPostsSection = await getTranslations({
-    locale,
-    namespace: "PAGES.BLOG_AUTHOR.POSTS_SECTION",
-  });
-  const tNoPosts = await getTranslations({
-    locale,
-    namespace: "PAGES.BLOG_AUTHOR.NO_POSTS",
-  });
-  const tPagination = await getTranslations({
-    locale,
-    namespace: "PAGES.BLOG_AUTHOR.PAGINATION",
+    namespace: "PAGES.BLOG_AUTHOR",
   });
 
   const allPosts = await getAllBlogPosts(locale, false);
@@ -176,9 +141,7 @@ export default async function AuthorPage({
 
   const author = authorPosts[0]?.author;
 
-  if (!author?.name) {
-    return permanentRedirect({ href: "/blog", locale });
-  }
+  if (!author?.name) return permanentRedirect({ href: "/blog", locale });
 
   // Sort newest first
   const sortedPosts = sortPostsByDate(authorPosts);
@@ -202,8 +165,8 @@ export default async function AuthorPage({
         };
 
   const breadcrumbItems: BreadcrumbItem[] = [
-    { label: tBreadcrumbs("HOME"), href: "/" },
-    { label: tBreadcrumbs("BLOG"), href: "/blog" },
+    { label: tAuthorPage("BREADCRUMBS.HOME"), href: "/" },
+    { label: tAuthorPage("BREADCRUMBS.BLOG"), href: "/blog" },
     { label: author.name, href: `/blog/author/${authorSlug}` as Href },
   ];
 
@@ -266,7 +229,7 @@ export default async function AuthorPage({
                       alt={
                         author.profileImage.title ||
                         author.name ||
-                        tHero("DEFAULT_AUTHOR_IMAGE_ALT")
+                        tAuthorPage("HERO.DEFAULT_AUTHOR_IMAGE_ALT")
                       }
                       className="object-cover w-full h-full"
                       height={112}
@@ -324,7 +287,7 @@ export default async function AuthorPage({
                         "github.com": { label: "GitHub", Icon: FaGithub },
                         "youtube.com": { label: "YouTube", Icon: FaYoutube },
                         "tiktok.com": { label: "TikTok", Icon: FaTiktok },
-                        "roblox.com": { label: "Roblox", Icon: RobloxIcon },
+                        "roblox.com": { label: "Roblox", Icon: SiRoblox },
                       };
 
                       const platform = platformMap[hostname] ?? {
@@ -371,7 +334,7 @@ export default async function AuthorPage({
 
           {/* Posts section heading */}
           <div className="text-2xl font-bold text-white mb-8 pb-2 border-b border-blueGrey/20">
-            {tPostsSection("TITLE_PREFIX")}{" "}
+            {tAuthorPage("POSTS_SECTION.TITLE_PREFIX")}{" "}
             <span className="text-primary-500">{author.name}</span>
           </div>
 
@@ -393,20 +356,22 @@ export default async function AuthorPage({
                     imageAlt={
                       post.image?.title ||
                       post.title ||
-                      tPostsSection("DEFAULT_POST_IMAGE_ALT")
+                      tAuthorPage("POSTS_SECTION.DEFAULT_POST_IMAGE_ALT")
                     }
                     imageContainerClass="aspect-video"
                     date={post.sys.firstPublishedAt}
                     locale={locale}
-                    readMoreLabel={tPostsSection("READ_ARTICLE_LINK")}
+                    readMoreLabel={tAuthorPage(
+                      "POSTS_SECTION.READ_ARTICLE_LINK",
+                    )}
                   />
                 );
               })}
             </div>
           ) : (
             <NoPostsEmptyState
-              message={tNoPosts("MESSAGE")}
-              backLabel={tNoPosts("BACK_TO_BLOG_LINK")}
+              message={tAuthorPage("NO_POSTS.MESSAGE")}
+              backLabel={tAuthorPage("NO_POSTS.BACK_TO_BLOG_LINK")}
               backHref="/blog"
             />
           )}
@@ -416,8 +381,8 @@ export default async function AuthorPage({
             totalPages={totalPages}
             prevHref={authorHref(safePage - 1)}
             nextHref={authorHref(safePage + 1)}
-            previousLabel={tPagination("PREVIOUS")}
-            nextLabel={tPagination("NEXT")}
+            previousLabel={tAuthorPage("PAGINATION.PREVIOUS")}
+            nextLabel={tAuthorPage("PAGINATION.NEXT")}
           />
         </div>
       </div>

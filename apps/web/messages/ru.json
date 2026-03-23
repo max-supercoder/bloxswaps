@@ -664,7 +664,8 @@
         "AUTHOR_NOT_FOUND_TITLE": "Автор не найден",
         "AUTHOR_NOT_FOUND_DESCRIPTION": "Искомый автор не найден.",
         "TITLE_PREFIX": "Статьи от",
-        "DESCRIPTION_PREFIX": "Читайте все статьи, написанные"
+        "DESCRIPTION_PREFIX": "Читайте все статьи, написанные",
+        "DESCRIPTION": "Читайте все статьи, написанные {name}. Новости Roblox, руководства по MM2, советы по торговле и анализ стоимости предметов MM2."
       },
       "BREADCRUMBS": {
         "HOME": "Главная",

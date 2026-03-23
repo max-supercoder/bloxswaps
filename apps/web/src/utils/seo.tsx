@@ -38,11 +38,12 @@ export function generateBreadcrumbListSchema(
   items: BreadcrumbItemSchema[],
   locale: Locale,
 ): object {
-  const siteUrl = env.NEXT_PUBLIC_SITE_DOMAIN
-    ? env.NEXT_PUBLIC_SITE_DOMAIN.startsWith("http")
+  let siteUrl = "http://localhost:3000";
+  if (env.NEXT_PUBLIC_SITE_DOMAIN) {
+    siteUrl = env.NEXT_PUBLIC_SITE_DOMAIN.startsWith("http")
       ? env.NEXT_PUBLIC_SITE_DOMAIN
-      : `https://${env.NEXT_PUBLIC_SITE_DOMAIN}`
-    : "http://localhost:3000";
+      : `https://${env.NEXT_PUBLIC_SITE_DOMAIN}`;
+  }
 
   const localePrefix = locale === "en" || !locale ? "" : `/${locale}`;
 

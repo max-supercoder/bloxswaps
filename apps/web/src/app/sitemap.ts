@@ -249,9 +249,8 @@ export default async function sitemap(props: {
 
   const allAuthorSlugs = new Set<string>();
   for (const blog of blogs) {
-    if (blog.author?.name) {
+    if (blog.author?.name)
       allAuthorSlugs.add(authorNameToSlug(blog.author.name));
-    }
   }
 
   for (const authorSlug of allAuthorSlugs) {

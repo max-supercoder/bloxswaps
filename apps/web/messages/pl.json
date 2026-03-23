@@ -664,7 +664,8 @@
         "AUTHOR_NOT_FOUND_TITLE": "Autor nie znaleziony",
         "AUTHOR_NOT_FOUND_DESCRIPTION": "Szukany autor nie został znaleziony.",
         "TITLE_PREFIX": "Artykuły autora",
-        "DESCRIPTION_PREFIX": "Przeczytaj wszystkie artykuły napisane przez"
+        "DESCRIPTION_PREFIX": "Przeczytaj wszystkie artykuły napisane przez",
+        "DESCRIPTION": "Przeczytaj wszystkie artykuły BloxSwaps napisane przez {name}. Aktualności Roblox, poradniki MM2, porady dotyczące handlu i analizy wartości przedmiotów MM2."
       },
       "BREADCRUMBS": {
         "HOME": "Główna",
