@@ -204,6 +204,14 @@ export class ScraperService {
     try {
       const { matchingItemDetails, mostRecentPrices } =
         await this.getMatchAndPrices(scrapedPrice);
+
+      if (matchingItemDetails.manualPrice) {
+        this.logger.log(
+          `Skipping price update for manually priced item: ${scrapedPrice.displayName}`,
+        );
+        return;
+      }
+
       const newPrices = this.getPrices(scrapedPrice.marketPrice);
 
       // To update the price we must have new prices, and there must be either no existing prices
