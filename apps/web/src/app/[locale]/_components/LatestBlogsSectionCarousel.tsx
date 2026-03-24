@@ -60,14 +60,14 @@ export default function LatestBlogsSectionCarousel({
           onClick={() => go(-1)}
           disabled={!canPrev}
           aria-label="Previous articles"
-          className="h-10 w-10 shrink-0 bg-[#23283A] rounded-md flex items-center justify-center text-white transition-colors hover:bg-[#2a3044] disabled:opacity-30 disabled:cursor-not-allowed"
+          className="h-10 w-10 shrink-0 bg-[#23283A] rounded-md flex items-center justify-center text-white transition-colors hover:bg-[#2a3044] disabled:opacity-30 disabled:cursor-not-allowed cursor-pointer"
         >
           <MdChevronLeft size={20} />
         </button>
 
         {/* Viewport — swipeable on touch devices */}
         <div
-          className="overflow-hidden"
+          className="overflow-hidden py-4"
           style={{ width: `${viewportWidth}px` }}
           onTouchStart={(e) => {
             touchStartX.current = e.touches[0]?.clientX ?? null;
@@ -155,7 +155,7 @@ export default function LatestBlogsSectionCarousel({
           onClick={() => go(1)}
           disabled={!canNext}
           aria-label="Next articles"
-          className="h-10 w-10 shrink-0 bg-[#23283A] rounded-md flex items-center justify-center text-white transition-colors hover:bg-[#2a3044] disabled:opacity-30 disabled:cursor-not-allowed"
+          className="h-10 w-10 shrink-0 bg-[#23283A] rounded-md flex items-center justify-center text-white transition-colors hover:bg-[#2a3044] disabled:opacity-30 disabled:cursor-not-allowed cursor-pointer"
         >
           <MdChevronRight size={20} />
         </button>
