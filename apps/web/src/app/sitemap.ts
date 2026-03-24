@@ -86,11 +86,11 @@ async function fetchBlogs(locale: string) {
 const cachedGetCategories = unstable_cache(
   fetchCategories,
   ["sitemap-categories"],
-  { tags: ["contentful", "contentful-categories"], revalidate: 86400 },
+  { tags: ["contentful-categories"], revalidate: 86400 },
 );
 
 const cachedGetBlogs = unstable_cache(fetchBlogs, ["sitemap-blogs"], {
-  tags: ["contentful", "contentful-blogs"],
+  tags: ["contentful-blog-list"],
   revalidate: 86400,
 });
 
@@ -124,7 +124,13 @@ export default async function sitemap(props: {
 
   const sitemapEntries: MetadataRoute.Sitemap = [];
 
-  const excludedRoutePrefixes = ["/admin", "/affiliate", "/profile", "/profit"];
+  const excludedRoutePrefixes = [
+    "/admin",
+    "/affiliate",
+    "/profile",
+    "/profit",
+    "/translate-blog",
+  ];
   const isExcludedFromSitemap = (routePath: string) =>
     excludedRoutePrefixes.some(
       (prefix) => routePath === prefix || routePath.startsWith(`${prefix}/`),

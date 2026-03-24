@@ -5,7 +5,32 @@ import createMiddleware from "next-intl/middleware";
 
 const intlMiddleware = createMiddleware(routing);
 
+function basicAuth(request: NextRequest): NextResponse | null {
+  const auth = request.headers.get("authorization");
+  if (auth) {
+    const [scheme, encoded] = auth.split(" ");
+    if (scheme === "Basic" && encoded) {
+      const [, password] = atob(encoded).split(":");
+      if (password === process.env.REVALIDATE_SECRET) return null;
+    }
+  }
+  return new NextResponse("Unauthorized", {
+    status: 401,
+    headers: { "WWW-Authenticate": 'Basic realm="Translate Blog"' },
+  });
+}
+
 export function proxy(request: NextRequest) {
+  // Protect /translate-blog with Basic Auth
+  const rawPath = request.nextUrl.pathname.replace(
+    /^\/(en|es|fr|de|pt|ru|pl|ar)\//,
+    "/",
+  );
+  if (rawPath === "/translate-blog" || rawPath.startsWith("/translate-blog/")) {
+    const denied = basicAuth(request);
+    if (denied) return denied;
+  }
+
   const hasSessionCookie = request.cookies.has("bloxswaps.sid");
   const hasNextRouterPrefetchHeader = request.headers.has(
     "next-router-prefetch",

@@ -26,5 +26,6 @@ export const routing = defineRouting({
     "/profile": "/profile",
     "/values": "/values",
     "/mm2-trade-checker": "/mm2-trade-checker",
+    "/translate-blog": "/translate-blog",
   },
 });
