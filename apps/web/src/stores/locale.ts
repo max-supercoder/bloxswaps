@@ -5,7 +5,6 @@ import { persist } from "zustand/middleware";
 import type { Locale } from "../i18n/utils";
 
 type Pathname = keyof typeof routing.pathnames;
-type StaticPathname = Exclude<Pathname, `${string}[${string}`>;
 
 // State
 interface LocaleState {
@@ -21,19 +20,13 @@ export function isPathname(
   return value in routing.pathnames;
 }
 
-export function isStaticPathname(
-  pathname: Pathname,
-): pathname is StaticPathname {
-  return !pathname.includes("[");
-}
-
 // Actions
 interface LocaleActions {
   setPreferredLocale: (locale: Locale) => void;
   getEffectiveLocale: (pathname: Pathname) => Locale;
   isEnglishOnlyRoute: (pathname: Pathname) => boolean;
   togglePersistLocalePreference: () => void;
-  switchToLocale: (locale: Locale, pathname: Pathname) => StaticPathname;
+  switchToLocale: (locale: Locale, pathname: Pathname) => Pathname;
 }
 
 export const useLocaleStore = create<LocaleState & LocaleActions>()(
@@ -94,20 +87,11 @@ export const useLocaleStore = create<LocaleState & LocaleActions>()(
         })),
 
       // Unified method for switching locales
-      switchToLocale: (locale: Locale, pathname: Pathname): StaticPathname => {
+      switchToLocale: (locale: Locale, pathname: Pathname): Pathname => {
         const { setPreferredLocale, isEnglishOnlyRoute } = get();
 
-        // Dynamic route patterns (e.g. "/blog/[slug]") can't be used as redirect
-        // targets without their params — fall back to the homepage.
-        if (!isStaticPathname(pathname)) {
-          setPreferredLocale(locale);
-          return "/";
-        }
-
         // Don't allow switching if on English-only route
-        if (isEnglishOnlyRoute(pathname)) {
-          return pathname;
-        }
+        if (isEnglishOnlyRoute(pathname)) return pathname;
 
         // Update the store state
         setPreferredLocale(locale);
@@ -129,7 +113,7 @@ export const useLocaleStore = create<LocaleState & LocaleActions>()(
             document.cookie = `locale-preference=; path=/; max-age=0; SameSite=Lax`;
           }
 
-          if (isPathname(targetPath) && isStaticPathname(targetPath)) {
+          if (isPathname(targetPath)) {
             return targetPath;
           }
         }
