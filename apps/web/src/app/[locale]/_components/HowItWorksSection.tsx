@@ -9,6 +9,7 @@ import {
   UserIcon,
 } from "@phosphor-icons/react";
 import { HandshakeIcon } from "@phosphor-icons/react/dist/ssr";
+import env from "@web/env.mjs";
 import { useIsRTL } from "@web/src/hooks/util/useIsRTL";
 import { useTranslations } from "next-intl";
 import {
@@ -78,7 +79,7 @@ const youtubeEmbedParamsMap = {
   controls: false,
   disablekb: true,
   loop: true,
-  playlist: "mA2AcTbuTzI",
+  playlist: env.NEXT_PUBLIC_TUTORIAL_YOUTUBE_VIDEO_ID,
   rel: false,
   modestbranding: false,
   playsinline: true,
@@ -98,7 +99,7 @@ const VideoPlayer = memo(() => {
     <div className="bg-[#131522] flex justify-center items-center relative aspect-video w-xs sm:w-xl md:w-3xl p-2 rounded-xl shrink-0 z-10 pointer-events-none">
       <YouTubeEmbed
         style="position: absolute; inset: 0rem; margin: 1rem; max-width: 100%;"
-        videoid="mA2AcTbuTzI"
+        videoid="VkbpQqy6n1s"
         params={videoParams}
         js-api
       />

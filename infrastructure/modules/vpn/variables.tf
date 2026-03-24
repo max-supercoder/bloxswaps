@@ -24,3 +24,8 @@ variable "allowed_ssh_cidr" {
   type        = string
   default     = "0.0.0.0/0"
 }
+
+variable "vpc_cidr" {
+  description = "The CIDR block of the VPC, used to derive the AWS DNS resolver address"
+  type        = string
+}

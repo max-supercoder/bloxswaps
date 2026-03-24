@@ -25,6 +25,7 @@ module "vpn" {
 
   environment   = var.environment
   vpc_id        = module.network.vpc_id
+  vpc_cidr      = var.vpc_cidr
   ssh_key_name  = var.ssh_key_name
   public_subnet = module.network.public_subnets[0]
 }

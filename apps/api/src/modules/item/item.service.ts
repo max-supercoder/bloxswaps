@@ -66,4 +66,14 @@ export class ItemService implements OnModuleInit, OnModuleDestroy {
   getItemQuantityUpdates() {
     return this.itemQuantityUpdates.asObservable();
   }
+
+  async updateItemManualPrice(
+    itemDetailsId: ItemDetails["id"],
+    manualPrice: boolean,
+  ) {
+    return await this.prisma.itemDetails.update({
+      where: { id: itemDetailsId },
+      data: { manualPrice },
+    });
+  }
 }
