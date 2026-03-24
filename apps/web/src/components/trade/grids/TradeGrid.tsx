@@ -4,11 +4,13 @@ import type { InventoryRequestBotResponseDto } from "@bloxswaps/dto";
 import type { BotResponseDto } from "@bloxswaps/dto/dist/dtos/bot/bot-response.dto";
 import { addToast, Button, Card, CardBody, CardHeader } from "@heroui/react";
 import { cn } from "@heroui/theme";
+import { YouTubeEmbed } from "@next/third-parties/google";
 import {
   ArrowClockwiseIcon,
   ArrowSquareOutIcon,
   WarningOctagonIcon,
 } from "@phosphor-icons/react";
+import env from "@web/env.mjs";
 import type { InventoryItem } from "@web/src/@types/api.responses";
 import { useMakeInventoryRequest } from "@web/src/hooks/inventory/useInventory";
 import { useInventoryRequestPolling } from "@web/src/hooks/inventory/useInventoryRequestPolling";
@@ -151,11 +153,8 @@ function RequestUserInventoryStepper() {
               </div>
 
               <div className="w-full h-full grow">
-                <iframe
-                  src={process.env.NEXT_PUBLIC_TUTORIAL_VIDEO_URL}
-                  title="Trading bot tutorial"
-                  className="w-full h-full"
-                  allowFullScreen
+                <YouTubeEmbed
+                  videoid={env.NEXT_PUBLIC_TUTORIAL_YOUTUBE_VIDEO_ID}
                 />
               </div>
 
