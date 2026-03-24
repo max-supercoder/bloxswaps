@@ -266,7 +266,7 @@ export default async function CategoryPage({
                   imageContainerClass="aspect-square"
                   badge={category.title || undefined}
                   date={post.sys.firstPublishedAt}
-                  locale={locale}
+                  locale={(post.locale as string) ?? locale}
                   readMoreLabel={t("POSTS_SECTION.READ_ARTICLE_LINK")}
                 />
               );
