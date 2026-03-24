@@ -11,7 +11,7 @@ import {
 import { GlobeIcon } from "@phosphor-icons/react";
 import flags from "@web/src/constants/flags";
 import { usePathname } from "@web/src/i18n/navigation";
-import type { Locale } from "@web/src/i18n/request";
+import type { Locale } from "@web/src/i18n/utils";
 import { useLocaleStore } from "@web/src/stores/locale";
 import { AnimatePresence, motion } from "framer-motion";
 import Image from "next/image";

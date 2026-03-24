@@ -11,8 +11,9 @@ import generateSEO, {
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
-import type { Locale } from "next-intl";
-import { getTranslations } from "next-intl/server";
+import { notFound } from "next/navigation";
+import { hasLocale } from "next-intl";
+import { getTranslations, setRequestLocale } from "next-intl/server";
 import { getAllBlogPosts } from "./_utils";
 
 const POSTS_PER_PAGE = 15;
@@ -20,10 +21,14 @@ const POSTS_PER_PAGE = 15;
 export async function generateMetadata({
   params,
   searchParams,
-}: BlogIndexPageProps): Promise<Metadata> {
+}: PageProps<"/[locale]/blog">): Promise<Metadata> {
   const { locale } = await params;
   const { page: pageParam } = await searchParams;
   const currentPage = Math.max(1, parseInt(String(pageParam || "1"), 10));
+
+  if (!hasLocale(routing.locales, locale)) notFound();
+
+  setRequestLocale(locale);
 
   const t = await getTranslations({
     locale,
@@ -97,43 +102,22 @@ export function generateStaticParams() {
 
 export const revalidate = 86400;
 
-interface BlogIndexPageProps {
-  params: Promise<{ locale: Locale }>;
-  searchParams: Promise<{ page?: string }>;
-}
-
 export default async function BlogIndexPage({
   params,
   searchParams,
-}: BlogIndexPageProps) {
+}: PageProps<"/[locale]/blog">) {
   const { locale } = await params;
   const { page: pageParam } = await searchParams;
   const currentPage = Math.max(1, parseInt(String(pageParam || "1"), 10));
 
-  const tHeadings = await getTranslations({
-    locale,
-    namespace: "PAGES.BLOG_INDEX.HEADINGS",
-  });
-  const tNoPosts = await getTranslations({
-    locale,
-    namespace: "PAGES.BLOG_INDEX.NO_POSTS",
-  });
-  const tPostCard = await getTranslations({
-    locale,
-    namespace: "PAGES.BLOG_INDEX.POST_CARD",
-  });
-  const tBreadcrumbs = await getTranslations({
-    locale,
-    namespace: "PAGES.BLOG_INDEX.BREADCRUMBS",
-  });
-  const tPagination = await getTranslations({
-    locale,
-    namespace: "PAGES.BLOG_INDEX.PAGINATION",
-  });
+  if (!hasLocale(routing.locales, locale)) notFound();
+
+  const tBlog = await getTranslations("PAGES.BLOG_INDEX");
 
   // Get all posts (static, no preview mode)
   const allPosts = await getAllBlogPosts(locale, false);
 
+  setRequestLocale(locale);
   // Sort posts by publication date (newest first)
   const sortedPosts = [...allPosts].sort((a, b) => {
     const dateA = a?.sys?.firstPublishedAt
@@ -170,8 +154,8 @@ export default async function BlogIndexPage({
 
   // Generate JSON-LD structured data
   const breadcrumbItems: BreadcrumbItem[] = [
-    { label: tBreadcrumbs("HOME"), href: "/" },
-    { label: tBreadcrumbs("BLOG"), href: "/blog" },
+    { label: tBlog("BREADCRUMBS.HOME"), href: "/" },
+    { label: tBlog("BREADCRUMBS.BLOG"), href: "/blog" },
   ];
   const breadcrumbSchema = generateBreadcrumbListSchema(
     breadcrumbItems,
@@ -234,13 +218,13 @@ export default async function BlogIndexPage({
               </div>
               <div className="max-w-4xl mx-auto text-center mt-4">
                 <h1 className="text-4xl md:text-5xl lg:text-6xl font-bold text-center text-white mb-6 leading-tight">
-                  {tHeadings("MAIN_TITLE_PART_1")}{" "}
+                  {tBlog("HEADINGS.MAIN_TITLE_PART_1")}{" "}
                   <span className="text-primary-500">
-                    {tHeadings("MAIN_TITLE_PART_2")}
+                    {tBlog("HEADINGS.MAIN_TITLE_PART_2")}
                   </span>
                 </h1>
                 <p className="text-lg md:text-xl text-center max-w-3xl mx-auto text-white/70 leading-relaxed">
-                  {tHeadings("MAIN_SUBTITLE")}
+                  {tBlog("HEADINGS.MAIN_SUBTITLE")}
                 </p>
               </div>
             </div>
@@ -249,9 +233,9 @@ export default async function BlogIndexPage({
           {allPosts.length === 0 ? (
             <div className="flex flex-col items-center justify-center py-20 bg-blueGrey/5 rounded-xl border border-blueGrey/10">
               <p className="text-xl text-white/70 mb-4">
-                {tNoPosts("MESSAGE")}
+                {tBlog("NO_POSTS.MESSAGE")}
               </p>
-              <p className="text-primary-400">{tNoPosts("CHECK_BACK")}</p>
+              <p className="text-primary-400">{tBlog("NO_POSTS.CHECK_BACK")}</p>
             </div>
           ) : (
             <div className="flex flex-col space-y-16">
@@ -259,9 +243,9 @@ export default async function BlogIndexPage({
               {featuredPost && (
                 <div className="w-full max-w-6xl mx-auto">
                   <h2 className="text-2xl font-bold text-white mb-8 pb-2 border-b border-blueGrey/20">
-                    {tHeadings("LATEST_POST_TITLE_PART_1")}{" "}
+                    {tBlog("HEADINGS.LATEST_POST_TITLE_PART_1")}{" "}
                     <span className="text-primary-500">
-                      {tHeadings("LATEST_POST_TITLE_PART_2")}
+                      {tBlog("HEADINGS.LATEST_POST_TITLE_PART_2")}
                     </span>
                   </h2>
                   <div className="bg-dark-blue-two rounded-xl overflow-hidden border border-blueGrey/10 hover:border-primary-500/20 transition-all duration-300 shadow-lg hover:shadow-[0_0_20px_rgba(234,56,77,0.15)]">
@@ -354,7 +338,7 @@ export default async function BlogIndexPage({
                                 </span>
                               )}
                               <span className="text-white/80">
-                                {tPostCard("BY_AUTHOR_PREFIX")}
+                                {tBlog("POST_CARD.BY_AUTHOR_PREFIX")}
                                 {featuredPost.author.name}
                               </span>
                             </p>
@@ -377,7 +361,7 @@ export default async function BlogIndexPage({
 
                           <div className="mt-auto">
                             <span className="inline-flex items-center text-primary-500 font-medium group-hover:text-primary-400 transition-all duration-300">
-                              {tPostCard("READ_ARTICLE")}
+                              {tBlog("POST_CARD.READ_ARTICLE")}
                               <svg
                                 className="w-4 h-4 ml-2 transition-transform duration-300 group-hover:translate-x-1"
                                 fill="none"
@@ -406,12 +390,12 @@ export default async function BlogIndexPage({
                 <div className="w-full max-w-6xl mx-auto">
                   <h2 className="text-2xl font-bold text-white mb-8 pb-2 border-b border-blueGrey/20">
                     {isFirstPage
-                      ? tHeadings("MORE_ARTICLES_TITLE_PART_1")
-                      : tHeadings("PAGE_ARTICLES_TITLE_PART_1")}{" "}
+                      ? tBlog("HEADINGS.MORE_ARTICLES_TITLE_PART_1")
+                      : tBlog("HEADINGS.PAGE_ARTICLES_TITLE_PART_1")}{" "}
                     <span className="text-primary-500">
                       {isFirstPage
-                        ? tHeadings("MORE_ARTICLES_TITLE_PART_2")
-                        : tHeadings("PAGE_ARTICLES_TITLE_PART_2")}
+                        ? tBlog("HEADINGS.MORE_ARTICLES_TITLE_PART_2")
+                        : tBlog("HEADINGS.PAGE_ARTICLES_TITLE_PART_2")}
                     </span>
                   </h2>
                   <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
@@ -465,7 +449,7 @@ export default async function BlogIndexPage({
                                 </h3>
 
                                 <div className="inline-block mt-2 px-4 py-1.5 rounded-lg bg-primary-500/30 text-white group-hover:bg-primary-500 transition-all duration-300 text-xs font-medium">
-                                  {tPostCard("READ_ARTICLE")}
+                                  {tBlog("POST_CARD.READ_ARTICLE")}
                                 </div>
                               </div>
                             </div>
@@ -499,7 +483,7 @@ export default async function BlogIndexPage({
                           strokeWidth={2}
                         />
                       </svg>
-                      {tPagination("PREVIOUS")}
+                      {tBlog("PAGINATION.PREVIOUS")}
                     </Link>
                   ) : (
                     <span className="flex items-center gap-2 px-5 py-2.5 rounded-lg bg-dark-blue-two border border-blueGrey/10 text-white/30 text-sm font-medium cursor-not-allowed">
@@ -517,7 +501,7 @@ export default async function BlogIndexPage({
                           strokeWidth={2}
                         />
                       </svg>
-                      {tPagination("PREVIOUS")}
+                      {tBlog("PAGINATION.PREVIOUS")}
                     </span>
                   )}
 
@@ -530,7 +514,7 @@ export default async function BlogIndexPage({
                       href={blogHref(safePage + 1)}
                       className="flex items-center gap-2 px-5 py-2.5 rounded-lg bg-dark-blue-two border border-blueGrey/20 text-white hover:border-primary-500/40 hover:text-primary-400 transition-all duration-200 text-sm font-medium"
                     >
-                      {tPagination("NEXT")}
+                      {tBlog("PAGINATION.NEXT")}
                       <svg
                         className="w-4 h-4"
                         fill="none"
@@ -548,7 +532,7 @@ export default async function BlogIndexPage({
                     </Link>
                   ) : (
                     <span className="flex items-center gap-2 px-5 py-2.5 rounded-lg bg-dark-blue-two border border-blueGrey/10 text-white/30 text-sm font-medium cursor-not-allowed">
-                      {tPagination("NEXT")}
+                      {tBlog("PAGINATION.NEXT")}
                       <svg
                         className="w-4 h-4"
                         fill="none"

@@ -127,8 +127,7 @@ export default async function AuthorPage({
   const { page: pageParam } = await searchParams;
   const currentPage = Math.max(1, parseInt(String(pageParam || "1"), 10));
 
-  if (!hasLocale(routing.locales as readonly Locale[], locale))
-    return notFound();
+  if (!hasLocale(routing.locales, locale)) return notFound();
 
   const tAuthorPage = await getTranslations({
     locale,

@@ -1,5 +1,5 @@
-import config from "@web/data/i18n-shared.config";
 import { env } from "@web/env.mjs";
+import { routing } from "@web/src/i18n/routing";
 import { revalidatePath, revalidateTag } from "next/cache";
 import { NextResponse } from "next/server";
 
@@ -17,7 +17,7 @@ export async function POST(request: Request) {
 
   if (isDeleted) {
     try {
-      for (const locale of config.locales) {
+      for (const locale of routing.locales) {
         revalidatePath(`/${locale === "en" ? "" : `${locale}/`}blog`);
       }
       revalidatePath("/sitemap.xml");
@@ -59,7 +59,7 @@ export async function POST(request: Request) {
   }
 
   try {
-    for (const locale of config.locales) {
+    for (const locale of routing.locales) {
       revalidatePath(`/${locale === "en" ? "" : `${locale}/`}blog`);
     }
     revalidatePath("/sitemap.xml");

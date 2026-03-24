@@ -6,7 +6,7 @@ import {
   SwapIcon,
 } from "@phosphor-icons/react";
 import type { Link } from "@web/src/i18n/navigation";
-import type { Locale } from "@web/src/i18n/request";
+import type { Locale } from "@web/src/i18n/utils";
 import type { ComponentProps } from "react";
 export type Href = ComponentProps<typeof Link>["href"];
 

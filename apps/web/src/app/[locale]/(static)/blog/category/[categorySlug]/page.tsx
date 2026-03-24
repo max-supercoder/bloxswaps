@@ -20,15 +20,6 @@ import { getCategory, getCategoryPosts, sortPostsByDate } from "../../_utils";
 
 const POSTS_PER_PAGE = 15;
 
-interface BlogPost extends Blog {
-  sys: {
-    id: string;
-    firstPublishedAt: string;
-    environmentId: string;
-    spaceId: string;
-  };
-}
-
 export const revalidate = 86400;
 export const dynamicParams = true;
 
@@ -111,28 +102,11 @@ export default async function CategoryPage({
   const { page: pageParam } = await searchParams;
   const currentPage = Math.max(1, parseInt(String(pageParam || "1"), 10));
 
-  if (!hasLocale(routing.locales as readonly Locale[], locale))
-    return notFound();
+  if (!hasLocale(routing.locales, locale)) return notFound();
 
-  const tBreadcrumbs = await getTranslations({
+  const t = await getTranslations({
     locale,
-    namespace: "PAGES.BLOG_CATEGORY.BREADCRUMBS",
-  });
-  const tHero = await getTranslations({
-    locale,
-    namespace: "PAGES.BLOG_CATEGORY.HERO",
-  });
-  const tPostsSection = await getTranslations({
-    locale,
-    namespace: "PAGES.BLOG_CATEGORY.POSTS_SECTION",
-  });
-  const tNoPosts = await getTranslations({
-    locale,
-    namespace: "PAGES.BLOG_CATEGORY.NO_POSTS",
-  });
-  const tPagination = await getTranslations({
-    locale,
-    namespace: "PAGES.BLOG_CATEGORY.PAGINATION",
+    namespace: "PAGES.BLOG_CATEGORY",
   });
 
   const category = await getCategory(categorySlug, locale, false);
@@ -148,7 +122,7 @@ export default async function CategoryPage({
   }
 
   // Sort posts by publication date (newest first)
-  const sortedPosts = sortPostsByDate(posts as BlogPost[]);
+  const sortedPosts = sortPostsByDate(posts as Blog[]);
 
   const totalPosts = sortedPosts.length;
   const totalPages = Math.max(1, Math.ceil(totalPosts / POSTS_PER_PAGE));
@@ -169,10 +143,10 @@ export default async function CategoryPage({
         };
 
   const breadcrumbItems: BreadcrumbItem[] = [
-    { label: tBreadcrumbs("HOME"), href: "/" },
-    { label: tBreadcrumbs("BLOG"), href: "/blog" },
+    { label: t("BREADCRUMBS.HOME"), href: "/" },
+    { label: t("BREADCRUMBS.BLOG"), href: "/blog" },
     {
-      label: category.title || tBreadcrumbs("DEFAULT_CATEGORY_TITLE"),
+      label: category.title || t("BREADCRUMBS.DEFAULT_CATEGORY_TITLE"),
       href: `/blog/category/${categorySlug}` as Href,
     },
   ];
@@ -236,7 +210,7 @@ export default async function CategoryPage({
               alt={
                 category.featuredImage.title ||
                 category.title ||
-                tHero("DEFAULT_CATEGORY_IMAGE_ALT")
+                t("HERO.DEFAULT_CATEGORY_IMAGE_ALT")
               }
               className="object-cover"
               src={category.featuredImage.url}
@@ -266,7 +240,7 @@ export default async function CategoryPage({
 
           <div className="text-2xl font-bold text-white mb-8 pb-2 border-b border-blueGrey/20 mt-8">
             <span>
-              {tPostsSection("TITLE_PREFIX")}{" "}
+              {t("POSTS_SECTION.TITLE_PREFIX")}{" "}
               <span className="text-primary-500">{category.title}</span>
             </span>
           </div>
@@ -287,13 +261,13 @@ export default async function CategoryPage({
                   imageAlt={
                     post.image?.title ||
                     post.title ||
-                    tPostsSection("DEFAULT_POST_IMAGE_ALT")
+                    t("POSTS_SECTION.DEFAULT_POST_IMAGE_ALT")
                   }
                   imageContainerClass="aspect-square"
                   badge={category.title || undefined}
                   date={post.sys.firstPublishedAt}
                   locale={locale}
-                  readMoreLabel={tPostsSection("READ_ARTICLE_LINK")}
+                  readMoreLabel={t("POSTS_SECTION.READ_ARTICLE_LINK")}
                 />
               );
             })}
@@ -304,14 +278,14 @@ export default async function CategoryPage({
             totalPages={totalPages}
             prevHref={categoryHref(safePage - 1)}
             nextHref={categoryHref(safePage + 1)}
-            previousLabel={tPagination("PREVIOUS")}
-            nextLabel={tPagination("NEXT")}
+            previousLabel={t("PAGINATION.PREVIOUS")}
+            nextLabel={t("PAGINATION.NEXT")}
           />
 
           {posts.length === 0 && (
             <NoPostsEmptyState
-              message={tNoPosts("MESSAGE")}
-              backLabel={tNoPosts("BACK_TO_BLOG_LINK")}
+              message={t("NO_POSTS.MESSAGE")}
+              backLabel={t("NO_POSTS.BACK_TO_BLOG_LINK")}
               backHref="/blog"
             />
           )}

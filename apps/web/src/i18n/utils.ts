@@ -1,6 +1,4 @@
-import type { Locale } from "next-intl";
-import { routing } from "./routing";
+import type { routing } from "./routing";
 
-export function isValidLocale(locale: string): locale is Locale {
-  return routing.locales.includes(locale);
-}
+export type Locale = (typeof routing.locales)[number];
+// => "en" | "es" | "fr" | "de" | "pt" | "ru" | "pl" | "ar"

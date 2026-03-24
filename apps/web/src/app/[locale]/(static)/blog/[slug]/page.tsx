@@ -5,7 +5,7 @@ import { ContentfulRichText } from "@web/src/app/[locale]/(static)/blog/_compone
 import { Breadcrumbs } from "@web/src/components/Breadcrumbs";
 import JsonLd from "@web/src/components/JsonLd";
 import { permanentRedirect } from "@web/src/i18n/navigation";
-import type { Locale } from "@web/src/i18n/request";
+
 import { routing } from "@web/src/i18n/routing";
 import type { BreadcrumbItem } from "@web/src/types/breadcrumbs";
 import { generateBreadcrumbListSchema } from "@web/src/utils/seo"; // Import for breadcrumbs
@@ -36,8 +36,7 @@ export async function generateMetadata({
   params,
 }: PageProps<"/[locale]/blog/[slug]">): Promise<Metadata> {
   const { slug, locale } = await params;
-  if (!hasLocale(routing.locales as readonly Locale[], locale))
-    return notFound();
+  if (!hasLocale(routing.locales, locale)) return notFound();
 
   const t = await getTranslations({
     locale,
@@ -124,8 +123,7 @@ export default async function BlogPostPage({
 }: PageProps<"/[locale]/blog/[slug]">) {
   const { slug, locale } = await params;
 
-  if (!hasLocale(routing.locales as readonly Locale[], locale))
-    return notFound();
+  if (!hasLocale(routing.locales, locale)) return notFound();
 
   const post = await getBlogPost(slug, locale, false);
 

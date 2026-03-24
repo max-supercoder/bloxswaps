@@ -3,11 +3,10 @@ import ENGLISH_ONLY_ROUTES from "@web/data/englishOnlyRoutes";
 import Providers from "@web/src/app/[locale]/providers";
 import { ContentLayout } from "@web/src/components/layout/ContentLayout";
 import ErrorDisplay from "@web/src/components/ui/common/ErrorDisplay";
-import type { Locale } from "@web/src/i18n/request";
 import { routing } from "@web/src/i18n/routing";
-import { isValidLocale } from "@web/src/i18n/utils";
 import { Rubik } from "next/font/google";
 import { notFound } from "next/navigation";
+import { hasLocale, type Locale } from "next-intl";
 import { getMessages, setRequestLocale } from "next-intl/server";
 
 // Define Rubik font at the module scope for optimal loading
@@ -74,9 +73,7 @@ export default async function Layout({
   const { locale } = await params;
   const dir = locale === "ar" ? "rtl" : "ltr";
 
-  if (!isValidLocale(locale)) {
-    notFound();
-  }
+  if (!hasLocale(routing.locales, locale)) notFound();
 
   // Set the locale for requests - using next-intl 4.0.2
   setRequestLocale(locale);

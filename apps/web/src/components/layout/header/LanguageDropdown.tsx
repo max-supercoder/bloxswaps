@@ -9,7 +9,7 @@ import {
 import { CaretDown as CaretDownIcon } from "@phosphor-icons/react";
 import flags, { DEFAULT_FLAG } from "@web/src/constants/flags";
 import { permanentRedirect, usePathname } from "@web/src/i18n/navigation";
-import type { Locale } from "@web/src/i18n/request";
+import type { Locale } from "@web/src/i18n/utils";
 import { useLocaleStore } from "@web/src/stores/locale";
 import Image from "next/image";
 import { useLocale, useTranslations } from "next-intl";

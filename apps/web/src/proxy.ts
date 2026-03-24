@@ -1,8 +1,7 @@
 import { routing } from "@web/src/i18n/routing";
 import { type NextRequest, NextResponse } from "next/server";
+import { hasLocale } from "next-intl";
 import createMiddleware from "next-intl/middleware";
-import type { Locale } from "./i18n/request";
-import { isValidLocale } from "./i18n/utils";
 
 const intlMiddleware = createMiddleware(routing);
 
@@ -30,11 +29,11 @@ export function proxy(request: NextRequest) {
   const pathParts = pathname.split("/").filter(Boolean);
   const firstPart = pathParts[0];
 
-  const locale: Locale =
-    firstPart && isValidLocale(firstPart) ? firstPart : "en";
+  const locale =
+    firstPart && hasLocale(routing.locales, firstPart) ? firstPart : "en";
 
   const pathWithoutLocale =
-    firstPart && isValidLocale(firstPart)
+    firstPart && hasLocale(routing.locales, firstPart)
       ? `/${pathParts.slice(1).join("/") || ""}`
       : `/${pathParts.join("/") || ""}`;
 

@@ -1,8 +1,8 @@
 import ENGLISH_ONLY_ROUTES from "@web/data/englishOnlyRoutes";
-import type { Locale } from "@web/src/i18n/request";
 import { routing } from "@web/src/i18n/routing";
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
+import type { Locale } from "../i18n/utils";
 
 type Pathname = keyof typeof routing.pathnames;
 type StaticPathname = Exclude<Pathname, `${string}[${string}`>;

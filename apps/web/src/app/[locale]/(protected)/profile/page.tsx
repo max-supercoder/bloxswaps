@@ -1,5 +1,5 @@
 import { redirect } from "@web/src/i18n/navigation";
-import type { Locale } from "@web/src/i18n/request";
+import type { Locale } from "@web/src/i18n/utils";
 import generateSEO from "@web/src/utils/seo";
 import { isAxiosError } from "axios";
 import { unauthorized } from "next/navigation";
