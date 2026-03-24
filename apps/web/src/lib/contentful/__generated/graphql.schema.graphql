@@ -368,6 +368,25 @@ enum AuthorOrder {
 """
 type Blog implements Entry & _Node {
   _id: ID!
+  alternatesCollection(
+    limit: Int = 100
+    locale: String
+    order: [BlogAlternatesCollectionOrder]
+    preview: Boolean
+    skip: Int = 0
+    useFallbackLocale: Boolean
+    where: BlogFilter
+  ): BlogAlternatesCollection
+  alternatesCursorCollection(
+    limit: Int = 100
+    locale: String
+    order: [BlogAlternatesCursorCollectionOrder]
+    pageNext: String
+    pagePrev: String
+    preview: Boolean
+    useFallbackLocale: Boolean
+    where: BlogFilter
+  ): BlogAlternatesCursorCollection
   author(
     locale: String
     preview: Boolean
@@ -384,6 +403,57 @@ type Blog implements Entry & _Node {
   slug(locale: String, useFallbackLocale: Boolean): String
   sys: Sys!
   title(locale: String, useFallbackLocale: Boolean): String
+}
+
+type BlogAlternatesCollection {
+  items: [Blog]!
+  limit: Int!
+  skip: Int!
+  total: Int!
+}
+
+enum BlogAlternatesCollectionOrder {
+  description_ASC
+  description_DESC
+  locale_ASC
+  locale_DESC
+  slug_ASC
+  slug_DESC
+  sys_firstPublishedAt_ASC
+  sys_firstPublishedAt_DESC
+  sys_id_ASC
+  sys_id_DESC
+  sys_publishedAt_ASC
+  sys_publishedAt_DESC
+  sys_publishedVersion_ASC
+  sys_publishedVersion_DESC
+  title_ASC
+  title_DESC
+}
+
+type BlogAlternatesCursorCollection {
+  items: [Blog]!
+  limit: Int!
+  pages: CursorPages!
+}
+
+enum BlogAlternatesCursorCollectionOrder {
+  description_ASC
+  description_DESC
+  locale_ASC
+  locale_DESC
+  slug_ASC
+  slug_DESC
+  sys_firstPublishedAt_ASC
+  sys_firstPublishedAt_DESC
+  sys_id_ASC
+  sys_id_DESC
+  sys_publishedAt_ASC
+  sys_publishedAt_DESC
+  sys_publishedVersion_ASC
+  sys_publishedVersion_DESC
+  title_ASC
+  title_DESC
 }
 
 type BlogBody {
@@ -442,6 +512,8 @@ type BlogCursorCollection {
 input BlogFilter {
   AND: [BlogFilter]
   OR: [BlogFilter]
+  alternates: cfBlogNestedFilter
+  alternatesCollection_exists: Boolean
   author: cfAuthorNestedFilter
   author_exists: Boolean
   body_contains: String
@@ -482,6 +554,23 @@ input BlogFilter {
 }
 
 type BlogLinkingCollections {
+  blogCollection(
+    limit: Int = 100
+    locale: String
+    order: [BlogLinkingCollectionsBlogCollectionOrder]
+    preview: Boolean
+    skip: Int = 0
+    useFallbackLocale: Boolean
+  ): BlogCollection
+  blogCursorCollection(
+    limit: Int = 100
+    locale: String
+    order: [BlogLinkingCollectionsBlogCursorCollectionOrder]
+    pageNext: String
+    pagePrev: String
+    preview: Boolean
+    useFallbackLocale: Boolean
+  ): BlogCursorCollection
   entryCollection(
     limit: Int = 100
     locale: String
@@ -497,6 +586,44 @@ type BlogLinkingCollections {
     preview: Boolean
     useFallbackLocale: Boolean
   ): EntryCursorCollection
+}
+
+enum BlogLinkingCollectionsBlogCollectionOrder {
+  description_ASC
+  description_DESC
+  locale_ASC
+  locale_DESC
+  slug_ASC
+  slug_DESC
+  sys_firstPublishedAt_ASC
+  sys_firstPublishedAt_DESC
+  sys_id_ASC
+  sys_id_DESC
+  sys_publishedAt_ASC
+  sys_publishedAt_DESC
+  sys_publishedVersion_ASC
+  sys_publishedVersion_DESC
+  title_ASC
+  title_DESC
+}
+
+enum BlogLinkingCollectionsBlogCursorCollectionOrder {
+  description_ASC
+  description_DESC
+  locale_ASC
+  locale_DESC
+  slug_ASC
+  slug_DESC
+  sys_firstPublishedAt_ASC
+  sys_firstPublishedAt_DESC
+  sys_id_ASC
+  sys_id_DESC
+  sys_publishedAt_ASC
+  sys_publishedAt_DESC
+  sys_publishedVersion_ASC
+  sys_publishedVersion_DESC
+  title_ASC
+  title_DESC
 }
 
 enum BlogOrder {
@@ -1371,6 +1498,48 @@ input cfAuthorNestedFilter {
   socialLinks_contains_some: [String]
   socialLinks_exists: Boolean
   sys: SysFilter
+}
+
+input cfBlogNestedFilter {
+  AND: [cfBlogNestedFilter]
+  OR: [cfBlogNestedFilter]
+  alternatesCollection_exists: Boolean
+  author_exists: Boolean
+  body_contains: String
+  body_exists: Boolean
+  body_not_contains: String
+  category_exists: Boolean
+  contentfulMetadata: ContentfulMetadataFilter
+  description: String
+  description_contains: String
+  description_exists: Boolean
+  description_in: [String]
+  description_not: String
+  description_not_contains: String
+  description_not_in: [String]
+  image_exists: Boolean
+  locale: String
+  locale_contains: String
+  locale_exists: Boolean
+  locale_in: [String]
+  locale_not: String
+  locale_not_contains: String
+  locale_not_in: [String]
+  slug: String
+  slug_contains: String
+  slug_exists: Boolean
+  slug_in: [String]
+  slug_not: String
+  slug_not_contains: String
+  slug_not_in: [String]
+  sys: SysFilter
+  title: String
+  title_contains: String
+  title_exists: Boolean
+  title_in: [String]
+  title_not: String
+  title_not_contains: String
+  title_not_in: [String]
 }
 
 input cfCategoryNestedFilter {

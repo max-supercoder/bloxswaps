@@ -86,6 +86,17 @@ query GetBlogPostBySlug($slug: String!, $preview: Boolean, $locale: String!) {
             }
           }
         }
+        alternatesCollection(limit: 10) {
+          items {
+            ... on Blog {
+              sys {
+                id
+              }
+              slug
+              locale
+            }
+          }
+        }
       }
     }
   }

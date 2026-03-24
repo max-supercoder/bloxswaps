@@ -4,7 +4,7 @@ import env from "@web/env.mjs";
 import { ContentfulRichText } from "@web/src/app/[locale]/(static)/blog/_components/RichText";
 import { Breadcrumbs } from "@web/src/components/Breadcrumbs";
 import JsonLd from "@web/src/components/JsonLd";
-import { permanentRedirect } from "@web/src/i18n/navigation";
+import { redirect } from "@web/src/i18n/navigation";
 
 import { routing } from "@web/src/i18n/routing";
 import type { BreadcrumbItem } from "@web/src/types/breadcrumbs";
@@ -15,6 +15,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { hasLocale } from "next-intl";
 import { getTranslations } from "next-intl/server"; // Import getTranslations
+import BlogAlternatesSetter from "../_components/BlogAlternatesSetter";
 import BlogPostCard from "../_components/BlogPostCard";
 import {
   authorNameToSlug,
@@ -35,7 +36,8 @@ export const dynamicParams = true;
 export async function generateMetadata({
   params,
 }: PageProps<"/[locale]/blog/[slug]">): Promise<Metadata> {
-  const { slug, locale } = await params;
+  const { slug: rawSlug, locale } = await params;
+  const slug = decodeURIComponent(rawSlug);
   if (!hasLocale(routing.locales, locale)) return notFound();
 
   const t = await getTranslations({
@@ -62,11 +64,23 @@ export async function generateMetadata({
   const publishedTime = post.sys.firstPublishedAt;
   const authorName = post.author?.name;
 
+  // Build hreflang alternates from Contentful alternates field
+  const languages: Record<string, string> = { [locale]: url };
+  const alternates = post.alternatesCollection?.items;
+  if (alternates) {
+    for (const alt of alternates) {
+      if (!alt?.slug || !alt.locale) continue;
+      const altUrl = `${env.NEXT_PUBLIC_SITE_DOMAIN}/${alt.locale === "en" ? "" : `${alt.locale}/`}blog/${alt.slug}`;
+      languages[alt.locale] = altUrl;
+    }
+  }
+
   return {
     title,
     description,
     alternates: {
       canonical: url,
+      languages,
     },
     robots: {
       index: true,
@@ -121,14 +135,15 @@ export async function generateStaticParams() {
 export default async function BlogPostPage({
   params,
 }: PageProps<"/[locale]/blog/[slug]">) {
-  const { slug, locale } = await params;
+  const { slug: rawSlug, locale } = await params;
+  const slug = decodeURIComponent(rawSlug);
 
   if (!hasLocale(routing.locales, locale)) return notFound();
 
   const post = await getBlogPost(slug, locale, false);
 
   if (!post) {
-    return permanentRedirect({ href: "/blog", locale });
+    return redirect({ href: "/blog", locale });
   }
 
   const latestPosts = await getLatestPosts(locale, slug, false);
@@ -218,6 +233,16 @@ export default async function BlogPostPage({
         <article className="relative z-10 max-w-full lg:max-w-6xl mx-auto px-4">
           {/* Structured Data */}
           <JsonLd data={jsonLd} />
+          <BlogAlternatesSetter
+            alternates={Object.fromEntries([
+              [locale, slug],
+              ...(post.alternatesCollection?.items ?? [])
+                .filter(
+                  (a): a is NonNullable<typeof a> => !!a?.slug && !!a.locale,
+                )
+                .map((a) => [a.locale, a.slug]),
+            ])}
+          />
 
           <Breadcrumbs
             items={breadcrumbItems}
