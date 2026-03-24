@@ -1,5 +1,6 @@
 locals {
-  bot_ws_url = "ws://${aws_service_discovery_service.bot_api.name}.${var.environment}.internal:${var.port}${var.bot_ws_path}"
+  # bot_ws_url = "ws://${aws_service_discovery_service.bot_api.name}.${var.environment}.internal:${var.port}${var.bot_ws_path}"
+  bot_ws_url = "ws://10.8.0.4:80/bot"
 }
 
 resource "aws_secretsmanager_secret" "bot_api_secret" {
@@ -98,10 +99,11 @@ module "ecs" {
 
   container_definitions = {
     "bloxswaps-${var.environment}-bot-api-container" = {
-      image     = var.container_image
-      cpu       = 256
-      memory    = 512
-      essential = true
+      image                  = var.container_image
+      cpu                    = 256
+      memory                 = 512
+      essential              = true
+      readonlyRootFilesystem = false
 
       portMappings = [
         {

@@ -242,6 +242,7 @@ model ItemDetails {
   chroma            Boolean         @default(false)
   year              Int?
   stockLimit        Int             @map("stock_limit")
+  manualPrice       Boolean         @default(false) @map("manual_price")
   botInventories    BotInventory[]
   tradeItems        TradeItem[]
   prices            Price[]

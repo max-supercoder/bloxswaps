@@ -1,9 +1,5 @@
 import { ITEM_ENDPOINT_DETAILS } from "@api/src/constants/endpoints.constants";
-import {
-  MIN_BUY_PRICE,
-  MIN_SELL_PRICE,
-  PRICE_SPREAD,
-} from "@api/src/constants/price.constants";
+import { PRICE_SPREAD } from "@api/src/constants/price.constants";
 import {
   PAGE_SCRAPE_DELAY,
   PAGE_SCRAPE_RETRIES,
@@ -16,12 +12,16 @@ import * as cheerio from "cheerio";
 import Decimal from "decimal.js";
 import { PrismaService } from "../prisma/prisma.service";
 import { ScrapedPrice } from "./price.interface";
+import { PriceService } from "./price.service";
 
 @Injectable()
 export class ScraperService {
   private readonly logger = new Logger(ScraperService.name);
 
-  constructor(private prisma: PrismaService) {}
+  constructor(
+    private prisma: PrismaService,
+    private priceService: PriceService,
+  ) {}
 
   private getRandomUserAgent() {
     const index = Math.floor(Math.random() * USER_AGENTS.length);
@@ -131,23 +131,16 @@ export class ScraperService {
   }
 
   /**
-   * Calculates buy and sell prices based on market price.
+   * Calculates buy and sell prices based on market price using spread, then clamps.
    */
   private getPrices(marketPrice: number) {
     const spreadModifier = PRICE_SPREAD.div(2);
     const midPrice = new Decimal(marketPrice);
-    // Do DP conversion here to avoid Postgres Banker's rounding
-    return {
-      buyPrice: Decimal.max(
-        midPrice.times(new Decimal(1).minus(spreadModifier)).toDP(2),
-        MIN_BUY_PRICE,
-      ),
-      sellPrice: Decimal.max(
-        midPrice.times(new Decimal(1).plus(spreadModifier)).toDP(2),
-        MIN_SELL_PRICE,
-      ),
-      marketPrice: midPrice.toDP(2),
-    };
+    return this.priceService.clampPrices({
+      buyPrice: midPrice.times(new Decimal(1).minus(spreadModifier)),
+      sellPrice: midPrice.times(new Decimal(1).plus(spreadModifier)),
+      marketPrice: midPrice,
+    });
   }
 
   /**
@@ -204,6 +197,14 @@ export class ScraperService {
     try {
       const { matchingItemDetails, mostRecentPrices } =
         await this.getMatchAndPrices(scrapedPrice);
+
+      if (matchingItemDetails.manualPrice) {
+        this.logger.log(
+          `Skipping price update for manually priced item: ${scrapedPrice.displayName}`,
+        );
+        return;
+      }
+
       const newPrices = this.getPrices(scrapedPrice.marketPrice);
 
       // To update the price we must have new prices, and there must be either no existing prices
@@ -223,12 +224,10 @@ export class ScraperService {
   New Prices: ${newPrices ? JSON.stringify(newPrices) : "undefined"}
   New Demand: ${scrapedPrice ? scrapedPrice.demand : "undefined"}`,
         );
-        await this.prisma.price.create({
-          data: {
-            itemDetails: { connect: { id: matchingItemDetails.id } },
-            demand: scrapedPrice.demand,
-            ...newPrices,
-          },
+        await this.priceService.createPrice({
+          itemDetailsId: matchingItemDetails.id,
+          demand: scrapedPrice.demand,
+          ...newPrices,
         });
       } else {
         this.logger.log(`Price unchanged for: ${JSON.stringify(scrapedPrice)}`);
