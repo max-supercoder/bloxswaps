@@ -96,35 +96,32 @@ const REVALIDATE_PERIOD = 86400;
 const cachedGetAllBlogPosts = unstable_cache(
   fetchAllBlogPosts,
   ["contentful-all-blog-posts"],
-  { tags: ["contentful", "contentful-blogs"], revalidate: REVALIDATE_PERIOD },
+  { tags: ["contentful-blog-list"], revalidate: REVALIDATE_PERIOD },
 );
 
 const cachedGetBlogPost = unstable_cache(
-  fetchBlogPost,
+  (slug: string, locale: string) => fetchBlogPost(slug, locale),
   ["contentful-blog-post"],
-  { tags: ["contentful", "contentful-blogs"], revalidate: REVALIDATE_PERIOD },
+  { tags: ["contentful-blog-list"], revalidate: REVALIDATE_PERIOD },
 );
 
 const cachedGetLatestPosts = unstable_cache(
   fetchLatestPosts,
   ["contentful-latest-posts"],
-  { tags: ["contentful", "contentful-blogs"], revalidate: REVALIDATE_PERIOD },
+  { tags: ["contentful-blog-list"], revalidate: REVALIDATE_PERIOD },
 );
 
 const cachedGetCategory = unstable_cache(
   fetchCategory,
   ["contentful-category"],
-  {
-    tags: ["contentful", "contentful-categories"],
-    revalidate: REVALIDATE_PERIOD,
-  },
+  { tags: ["contentful-categories"], revalidate: REVALIDATE_PERIOD },
 );
 
 const cachedGetCategoryPosts = unstable_cache(
   fetchCategoryPosts,
   ["contentful-category-posts"],
   {
-    tags: ["contentful", "contentful-blogs", "contentful-categories"],
+    tags: ["contentful-blog-list", "contentful-categories"],
     revalidate: REVALIDATE_PERIOD,
   },
 );
@@ -157,7 +154,7 @@ const getBlogPost = async (
     const post = result.blogCollection?.items?.[0];
     return (post as BlogPageItem | null) ?? null;
   }
-  return cachedGetBlogPost(slug, locale);
+  return (await cachedGetBlogPost(slug, locale)) ?? fetchBlogPost(slug, locale);
 };
 
 const getLatestPosts = async (
