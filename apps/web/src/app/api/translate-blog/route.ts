@@ -1,6 +1,6 @@
 import { env } from "@web/env.mjs";
 import { translateBlogEntry } from "@web/src/lib/contentful/translate-blog";
-import { revalidateTag } from "next/cache";
+import { revalidatePath, revalidateTag } from "next/cache";
 import { NextResponse } from "next/server";
 
 export async function POST(request: Request) {
@@ -25,6 +25,11 @@ export async function POST(request: Request) {
   try {
     const result = await translateBlogEntry(entryId);
     revalidateTag("contentful-blog-list", { expire: 0 });
+
+    for (const t of result.translated) {
+      revalidatePath(`/${t.locale}/blog/${t.slug}`);
+    }
+
     return NextResponse.json({ success: true, ...result });
   } catch (error) {
     console.error("Blog translation failed:", error);
