@@ -32,7 +32,7 @@ export default function BlogPostCard({
   showDescription = true,
 }: BlogPostCardProps) {
   return (
-    <Link className="block group" href={href}>
+    <Link className="block group" href={href} locale={locale}>
       <article className="h-full flex flex-col overflow-hidden bg-dark-blue-two rounded-xl transition-all duration-300 hover:shadow-[0_0_20px_rgba(234,56,77,0.15)] border border-blueGrey/10 hover:border-primary-500/20 group-hover:-translate-y-1">
         {imageUrl && (
           <div

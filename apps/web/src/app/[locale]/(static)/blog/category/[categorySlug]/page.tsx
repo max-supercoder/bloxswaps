@@ -2,7 +2,7 @@ import type { Href } from "@web/data/Navigation";
 import env from "@web/env.mjs";
 import { Breadcrumbs } from "@web/src/components/Breadcrumbs";
 import JsonLd from "@web/src/components/JsonLd";
-import { permanentRedirect } from "@web/src/i18n/navigation";
+import { redirect } from "@web/src/i18n/navigation";
 import { routing } from "@web/src/i18n/routing";
 import type { Blog } from "@web/src/lib/contentful/__generated/sdk";
 import { getContentfulClient } from "@web/src/lib/contentful/contentfulClient";
@@ -112,13 +112,13 @@ export default async function CategoryPage({
   const category = await getCategory(categorySlug, locale, false);
 
   if (!category) {
-    return permanentRedirect({ href: "/blog", locale });
+    return redirect({ href: "/blog", locale });
   }
 
   const posts = await getCategoryPosts(categorySlug, locale, false);
 
   if (posts.length === 0) {
-    return permanentRedirect({ href: "/blog", locale });
+    return redirect({ href: "/blog", locale });
   }
 
   // Sort posts by publication date (newest first)
@@ -266,7 +266,7 @@ export default async function CategoryPage({
                   imageContainerClass="aspect-square"
                   badge={category.title || undefined}
                   date={post.sys.firstPublishedAt}
-                  locale={locale}
+                  locale={(post.locale as string) ?? locale}
                   readMoreLabel={t("POSTS_SECTION.READ_ARTICLE_LINK")}
                 />
               );

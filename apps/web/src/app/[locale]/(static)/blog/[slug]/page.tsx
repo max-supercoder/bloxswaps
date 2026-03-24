@@ -5,7 +5,6 @@ import { ContentfulRichText } from "@web/src/app/[locale]/(static)/blog/_compone
 import { Breadcrumbs } from "@web/src/components/Breadcrumbs";
 import JsonLd from "@web/src/components/JsonLd";
 import { redirect } from "@web/src/i18n/navigation";
-
 import { routing } from "@web/src/i18n/routing";
 import type { BreadcrumbItem } from "@web/src/types/breadcrumbs";
 import { generateBreadcrumbListSchema } from "@web/src/utils/seo"; // Import for breadcrumbs
