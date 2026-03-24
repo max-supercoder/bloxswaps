@@ -14,7 +14,7 @@ const RETRY_CONFIG = {
   maxDelayMs: 15000,
   backoffMultiplier: 2,
 };
-const SEGMENT_SEPARATOR = "⟪⟫";
+const SEGMENT_SEPARATOR = "<bsep/>";
 const MAX_CONSTRAINED_RETRIES = 3;
 const CUSTOM_INSTRUCTIONS_LANGS = new Set(["DE", "ES", "FR"]);
 
