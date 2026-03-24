@@ -48,14 +48,14 @@ export default function MobileLanguageDropdown() {
   }, [locale, pathname, setPreferredLocale, isEnglishOnlyRoute]);
 
   const changeLanguage = useCallback(
-    (newLocale: string) => {
+    (newLocale: Locale) => {
       // Immediately update the local state
-      setSelectedLocale(newLocale as Locale);
+      setSelectedLocale(newLocale);
 
       // Use the unified switchToLocale method
       const targetPath = useLocaleStore
         .getState()
-        .switchToLocale(newLocale as Locale, pathname);
+        .switchToLocale(newLocale, pathname);
 
       // For English, we need to force a page reload
       // if (newLocale === 'en') {
