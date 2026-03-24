@@ -2,10 +2,10 @@
 
 import { Modal, ModalContent } from "@heroui/react";
 import {
-  DiscordLogo as DiscordIcon,
-  ArrowUpRight as ExternalIcon,
-  Gift as GiftIcon,
-  Package as PackageIcon,
+  ArrowUpIcon,
+  DiscordLogoIcon,
+  GiftIcon,
+  PackageIcon,
 } from "@phosphor-icons/react";
 import env from "@web/env.mjs";
 import AnimatedImage from "@web/src/components/ui/common/AnimatedImage";
@@ -54,7 +54,11 @@ export default function EarnCoinsModal({
             target="_blank"
           >
             <div className="shrink-0 w-8 h-8 rounded-lg bg-[#5865F2]/10 flex items-center justify-center">
-              <DiscordIcon className="text-[#5865F2]" size={16} weight="fill" />
+              <DiscordLogoIcon
+                className="text-[#5865F2]"
+                size={16}
+                weight="fill"
+              />
             </div>
             <div className="flex-1 min-w-0">
               <p className="text-white/80 text-xs font-medium">
@@ -64,7 +68,7 @@ export default function EarnCoinsModal({
                 {t("DISCORD.DESCRIPTION")}
               </p>
             </div>
-            <ExternalIcon
+            <ArrowUpIcon
               className="shrink-0 text-white/15 group-hover:text-white/30 transition-colors"
               size={13}
             />
@@ -124,7 +128,7 @@ export default function EarnCoinsModal({
           {/* Deposit */}
           <a
             className="flex items-center gap-3 px-2 py-2.5 rounded-lg hover:bg-white/4 transition-colors group cursor-pointer"
-            href={env.NEXT_PUBLIC_TUTORIAL_VIDEO_URL ?? "#"}
+            href={`https://youtu.be/${env.NEXT_PUBLIC_TUTORIAL_YOUTUBE_VIDEO_ID}`}
             rel="noopener noreferrer"
             target="_blank"
           >
@@ -139,7 +143,7 @@ export default function EarnCoinsModal({
                 {t("DEPOSIT.DESCRIPTION")}
               </p>
             </div>
-            <ExternalIcon
+            <ArrowUpIcon
               className="shrink-0 text-white/15 group-hover:text-white/30 transition-colors"
               size={13}
             />

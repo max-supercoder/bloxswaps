@@ -9,6 +9,7 @@ import {
   UserIcon,
 } from "@phosphor-icons/react";
 import { HandshakeIcon } from "@phosphor-icons/react/dist/ssr";
+import env from "@web/env.mjs";
 import { useIsRTL } from "@web/src/hooks/util/useIsRTL";
 import { useTranslations } from "next-intl";
 import {
@@ -78,7 +79,7 @@ const youtubeEmbedParamsMap = {
   controls: false,
   disablekb: true,
   loop: true,
-  playlist: "VkbpQqy6n1s",
+  playlist: env.NEXT_PUBLIC_TUTORIAL_YOUTUBE_VIDEO_ID,
   rel: false,
   modestbranding: false,
   playsinline: true,

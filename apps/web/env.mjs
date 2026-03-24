@@ -27,7 +27,7 @@ export const env = createEnv({
     NEXT_PUBLIC_GA_MEASUREMENT_ID: z.string().optional(),
     NEXT_PUBLIC_CLARITY_PROJECT_ID: z.string().optional(),
     NEXT_PUBLIC_CRISP_WEBSITE_ID: z.string().optional(),
-    NEXT_PUBLIC_TUTORIAL_VIDEO_URL: z.string().url().optional(),
+    NEXT_PUBLIC_TUTORIAL_YOUTUBE_VIDEO_ID: z.string(),
   },
   runtimeEnv: {
     NEXT_PUBLIC_SITE_NAME: process.env.NEXT_PUBLIC_SITE_NAME,
@@ -52,6 +52,8 @@ export const env = createEnv({
     REVALIDATE_SECRET: process.env.REVALIDATE_SECRET,
     NEXT_PUBLIC_CLARITY_PROJECT_ID: process.env.NEXT_PUBLIC_CLARITY_PROJECT_ID,
     NEXT_PUBLIC_CRISP_WEBSITE_ID: process.env.NEXT_PUBLIC_CRISP_WEBSITE_ID,
+    NEXT_PUBLIC_TUTORIAL_YOUTUBE_VIDEO_ID:
+      process.env.NEXT_PUBLIC_TUTORIAL_YOUTUBE_VIDEO_ID,
   },
 });
 
