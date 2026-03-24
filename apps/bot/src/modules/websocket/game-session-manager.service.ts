@@ -120,12 +120,16 @@ export class GameSessionManagerService implements OnModuleInit {
     this.updateBotStateAndNotify(botId, { currentTrade: tradeState });
   }
 
-  clearBotTrade(botId: string): void {
-    const prev = this.getBotState(botId)?.currentTrade;
+  clearBotTrade(botId: string, expectedTradeId?: number): void {
+    const current = this.getBotState(botId)?.currentTrade;
+    if (expectedTradeId != null && current?.tradeId !== expectedTradeId) return;
+
     this.recordTradeEvent(
       botId,
       "clearBotTrade",
-      prev ? { tradeId: prev.tradeId, user: prev.robloxUsername } : undefined,
+      current
+        ? { tradeId: current.tradeId, user: current.robloxUsername }
+        : undefined,
     );
     this.updateBotStateAndNotify(botId, { currentTrade: null });
   }
@@ -233,10 +237,12 @@ export class GameSessionManagerService implements OnModuleInit {
 
   async declineTrade(
     botId: string,
+    targetUserId?: string,
   ): Promise<BotActionResponse<"decline_trade">> {
     return this.executeBotAction<BotActionResponse<"decline_trade">>(
       botId,
       "decline_trade",
+      targetUserId ? { targetUserId: Number(targetUserId) } : undefined,
     );
   }
 
@@ -299,6 +305,17 @@ export class GameSessionManagerService implements OnModuleInit {
       botId,
       "send_trade_request",
       { playerName },
+    );
+  }
+
+  async getBotInventoryQuantities(
+    botId: string,
+    items: Array<{ name: string; category: string }>,
+  ): Promise<BotActionResponse<"get_inventory_quantities">> {
+    return this.executeBotAction<BotActionResponse<"get_inventory_quantities">>(
+      botId,
+      "get_inventory_quantities",
+      { items },
     );
   }
 

@@ -118,15 +118,40 @@ export class WebSocketGateway implements OnModuleInit, OnModuleDestroy {
         ? `${validationDetails.slice(0, 697)}...`
         : validationDetails;
 
-    this.gameSessionManager
-      .declineTrade(botId)
-      .catch((err) =>
-        this.logger.error(
-          `Failed to decline trade for bot ${botId} after validation failure`,
-          err,
-        ),
-      );
-    this.gameSessionManager.clearBotTrade(botId);
+    const messageBotTradeId = rawMessage.botTradeId as number | undefined;
+    const isCurrentTrade =
+      tradeState &&
+      messageBotTradeId != null &&
+      messageBotTradeId === tradeState.tradeId;
+
+    if (isCurrentTrade) {
+      this.gameSessionManager
+        .declineTrade(botId)
+        .catch((err) =>
+          this.logger.error(
+            `Failed to decline trade for bot ${botId} after validation failure`,
+            err,
+          ),
+        );
+      this.gameSessionManager.clearBotTrade(botId, tradeState.tradeId);
+    } else if (
+      messageType === "trade_accept_requested" &&
+      messageBotTradeId == null &&
+      rawMessage.userId
+    ) {
+      // botTradeId missing but userId present — orphan accept. Ask Lua to
+      // decline that specific user so the window closes even if Lua's own
+      // closeOrphanTrade() didn't fire (e.g. very fast accept before timeout).
+      const rawUserId = rawMessage.userId as string;
+      this.gameSessionManager
+        .declineTrade(botId, rawUserId)
+        .catch((err) =>
+          this.logger.error(
+            `Failed to decline orphan trade for bot ${botId} userId ${rawUserId}`,
+            err,
+          ),
+        );
+    }
 
     const lines = [
       `**Zod Validation Failure — Trade Rejected**`,
@@ -249,6 +274,7 @@ export class WebSocketGateway implements OnModuleInit, OnModuleDestroy {
             message.type as EventType,
             message,
             ws,
+            Date.now(),
           );
           if (!handled && process.env.NODE_ENV === "development") {
             this.logger.warn(`Unhandled event type: ${message.type}`);

@@ -13,23 +13,25 @@ export interface Flag {
   locale: Locale;
   flag: StaticImport;
   name: string;
+  abbr: string;
 }
 
-export const DEFAULT_FLAG = {
+export const DEFAULT_FLAG: Flag = {
   locale: "en",
   flag: USFlag,
   name: "English",
+  abbr: "EN",
 };
 
 const flags: Flag[] = [
-  { locale: "en", flag: USFlag, name: "English" },
-  { locale: "pt", flag: PortugalFlag, name: "Português" },
-  { locale: "fr", flag: FranceFlag, name: "Français" },
-  { locale: "es", flag: SpainFlag, name: "Español" },
-  { locale: "de", flag: GermanyFlag, name: "Deutsch" },
-  { locale: "ar", flag: ArabicFlag, name: "Arabic" },
-  { locale: "pl", flag: PolandFlag, name: "Polski" },
-  { locale: "ru", flag: RussiaFlag, name: "Pусский" },
+  { locale: "en", flag: USFlag, name: "English", abbr: "EN" },
+  { locale: "pt", flag: PortugalFlag, name: "Português", abbr: "PT" },
+  { locale: "fr", flag: FranceFlag, name: "Français", abbr: "FR" },
+  { locale: "es", flag: SpainFlag, name: "Español", abbr: "ES" },
+  { locale: "de", flag: GermanyFlag, name: "Deutsch", abbr: "DE" },
+  { locale: "ar", flag: ArabicFlag, name: "عربي", abbr: "عربي" },
+  { locale: "pl", flag: PolandFlag, name: "Polski", abbr: "PL" },
+  { locale: "ru", flag: RussiaFlag, name: "Pусский", abbr: "RU" },
 ];
 
 export default flags;

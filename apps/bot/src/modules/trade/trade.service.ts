@@ -8,10 +8,12 @@ import {
 } from "@bloxswaps/database";
 import { forwardRef, Inject, Injectable, Logger } from "@nestjs/common";
 import { Decimal } from "decimal.js";
+import { sendDiscordNotification } from "../../common/utils/discord-notification";
 import {
   AFFILIATE_COMMISSION_RATE,
   PROGRESS_GOALS,
 } from "../../constants/trade.constants";
+import { TRADE_INTEGRITY_WEBHOOK } from "../../constants/webhook.constants";
 import { InventoryService } from "../inventory/inventory.service";
 import { PrismaService } from "../prisma/prisma.service";
 import { PubSubService } from "../pubsub/pubsub.service";
@@ -213,6 +215,16 @@ export class TradeService {
             error,
           },
         );
+        sendDiscordNotification(
+          [
+            `**WARNING: Inventory Quantity Settlement Failed**`,
+            `- **Bot ID:** ${botId}`,
+            `- **Bot Trade ID:** ${botTradeId}`,
+            `- **Parent Trade ID:** ${parentTradeId}`,
+            `- **Error:** ${error instanceof Error ? error.message : String(error)}`,
+          ].join("\n"),
+          TRADE_INTEGRITY_WEBHOOK,
+        );
       });
 
     return { success: true };
@@ -222,25 +234,33 @@ export class TradeService {
    * Cancel the parent trade and mark all children botTrades as CANCELLED
    */
   async cancelEntireTrade(tradeId: string, cancelReason?: TradeCancelReason) {
-    const itemsToPublish = await this.prisma.$transaction(async (tx) => {
-      const cancelledBotTrades = await tx.botTrade.updateManyAndReturn({
-        where: { tradeId, status: BotTradeStatus.IN_PROGRESS },
-        data: { status: BotTradeStatus.CANCELLED },
-      });
+    const { itemsToPublish, cancelledCount } = await this.prisma.$transaction(
+      async (tx) => {
+        const cancelledBotTrades = await tx.botTrade.updateManyAndReturn({
+          where: { tradeId, status: BotTradeStatus.IN_PROGRESS },
+          data: { status: BotTradeStatus.CANCELLED },
+        });
 
-      const updatedItems: {
-        itemDetailsId: string;
-        availableQuantity: number;
-      }[] = [];
-      for (const botTrade of cancelledBotTrades) {
-        const released = await this.inventoryService.releaseReservedItems(
-          tx,
-          botTrade.id,
-        );
-        updatedItems.push(...released);
-      }
-      return updatedItems;
-    });
+        const updatedItems: {
+          itemDetailsId: string;
+          availableQuantity: number;
+        }[] = [];
+        for (const botTrade of cancelledBotTrades) {
+          const released = await this.inventoryService.releaseReservedItems(
+            tx,
+            botTrade.id,
+          );
+          updatedItems.push(...released);
+        }
+        return {
+          itemsToPublish: updatedItems,
+          cancelledCount: cancelledBotTrades.length,
+        };
+      },
+    );
+
+    // Nothing was cancelled — trade already completed or was already cancelled
+    if (cancelledCount === 0) return { success: true, cancelledCount: 0 };
 
     // Publish updated quantities after transaction commits
     await Promise.all(
@@ -261,7 +281,7 @@ export class TradeService {
       cancelReason,
     });
 
-    return { success: true };
+    return { success: true, cancelledCount };
   }
 
   /**
@@ -311,14 +331,15 @@ export class TradeService {
   }
 
   /**
-   * Find a non-completed bot trade for a given bot and roblox user.
-   * Used as a fallback when in-memory state and botTradeId are both missing.
+   * Find non-completed bot trades for a given bot and roblox user.
+   * Returns all candidates (IN_PROGRESS and CANCELLED) so the caller
+   * can decide whether identity is unambiguous before recovering.
    */
-  async getBotTradeByUser(
+  async getBotTradesByUser(
     botId: string,
     robloxUserId: string,
-  ): Promise<BotTradeWithAllRelations | null> {
-    return this.prisma.botTrade.findFirst({
+  ): Promise<BotTradeWithAllRelations[]> {
+    return this.prisma.botTrade.findMany({
       where: {
         botId,
         status: { not: BotTradeStatus.COMPLETED },
@@ -506,6 +527,16 @@ export class TradeService {
       const errorMessage =
         error instanceof Error ? error.message : "Unknown error";
       this.logger.error("Trade status update error:", error);
+      sendDiscordNotification(
+        [
+          `**CRITICAL: updateTradeStatus Failed**`,
+          `- **Trade ID:** ${id}`,
+          `- **Target Status:** ${status}`,
+          `- **Cancel Reason:** ${cancelReason ?? "none"}`,
+          `- **Error:** ${errorMessage}`,
+        ].join("\n"),
+        TRADE_INTEGRITY_WEBHOOK,
+      );
       return { success: false, error: errorMessage };
     } finally {
       releaseLock();

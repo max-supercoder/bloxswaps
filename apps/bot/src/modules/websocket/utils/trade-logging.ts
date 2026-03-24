@@ -92,6 +92,7 @@ export function buildMessageLogContext(
     case "trade_accept_requested":
       return mergeLogContext(baseContext, {
         messageBotTradeId: message.botTradeId,
+        eventRobloxUserId: message.userId,
         messageUserItemsCount: countItems(message.tradeItems.userItems),
         messageUserItems: formatTradeItems(message.tradeItems.userItems),
         messageBotItemsCount: countItems(message.tradeItems.botItems),
@@ -113,7 +114,9 @@ export function buildMessageLogContext(
         messageBotTradeId: message.botTradeId,
       });
     case "trade_id_timeout":
-      return baseContext;
+      return mergeLogContext(baseContext, {
+        eventRobloxUserId: message.userId,
+      });
     case "player_joined":
       return mergeLogContext(baseContext, {
         eventUsername: message.username,

@@ -24,6 +24,7 @@ import { buildMessageLogContext } from "./utils/trade-logging";
 export class EventManagerService implements OnModuleInit {
   private readonly logger = new Logger(EventManagerService.name);
   private handlers = new Map<EventType, BaseEventHandler>();
+  private readonly botEventQueues = new Map<string, Promise<void>>();
 
   constructor(
     private readonly connectionHandler: ConnectionHandler,
@@ -89,20 +90,86 @@ export class EventManagerService implements OnModuleInit {
   }
 
   /**
-   * Handle an incoming WebSocket event
+   * Handle an incoming WebSocket event.
+   * Trade events are serialized per-bot to prevent overlapping handlers
+   * from racing on shared in-memory state.
    */
   async handleEvent(
     eventType: EventType,
     message: WebSocketMessage,
     ws: BotWebSocket,
+    receivedAt?: number,
   ): Promise<boolean> {
     const handler = this.handlers.get(eventType);
-
     if (!handler) {
       this.logger.warn(`No handler found for event type: ${eventType}`);
       return false;
     }
 
+    if (this.requiresBotSerialization(eventType))
+      return this.enqueueForBot(
+        message.botId,
+        eventType,
+        handler,
+        message,
+        ws,
+        receivedAt,
+      );
+
+    return this.executeHandler(eventType, handler, message, ws);
+  }
+
+  private requiresBotSerialization(eventType: EventType): boolean {
+    return (
+      eventType.startsWith("trade_") ||
+      eventType === "player_left" ||
+      eventType === "on_connect"
+    );
+  }
+
+  private async enqueueForBot(
+    botId: string,
+    eventType: EventType,
+    handler: BaseEventHandler,
+    message: WebSocketMessage,
+    ws: BotWebSocket,
+    receivedAt?: number,
+  ): Promise<boolean> {
+    const enqueuedAt = Date.now();
+    const prev = this.botEventQueues.get(botId) ?? Promise.resolve();
+    const next = prev.then(() => {
+      const handlerStartAt = Date.now();
+      const queueWaitMs = handlerStartAt - enqueuedAt;
+      const totalWaitMs = receivedAt
+        ? handlerStartAt - receivedAt
+        : queueWaitMs;
+
+      if (queueWaitMs > 1000) {
+        this.logger.warn(
+          `[QUEUE_STALL] ${eventType} for bot ${botId} waited ${queueWaitMs}ms in queue (${totalWaitMs}ms since gateway receive)`,
+        );
+      }
+
+      return this.executeHandler(eventType, handler, message, ws);
+    });
+    // Swallow rejections so the queue chain never breaks for subsequent events
+    this.botEventQueues.set(
+      botId,
+      next.then(
+        () => {},
+        () => {},
+      ),
+    );
+    return next;
+  }
+
+  private async executeHandler(
+    eventType: EventType,
+    handler: BaseEventHandler,
+    message: WebSocketMessage,
+    ws: BotWebSocket,
+  ): Promise<boolean> {
+    const startAt = Date.now();
     try {
       const messageContext = buildMessageLogContext(message);
       const isValid = await handler.validate(message);
@@ -111,7 +178,6 @@ export class EventManagerService implements OnModuleInit {
         return false;
       }
 
-      // Handle the event
       await handler.handle(message, ws);
 
       this.logger.log(
@@ -125,6 +191,12 @@ export class EventManagerService implements OnModuleInit {
         error: error instanceof Error ? error.message : String(error),
       });
       return false;
+    } finally {
+      const runtimeMs = Date.now() - startAt;
+      if (runtimeMs > 1000)
+        this.logger.warn(
+          `[SLOW_HANDLER] ${eventType} for bot ${message.botId} ran for ${runtimeMs}ms`,
+        );
     }
   }
 

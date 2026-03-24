@@ -17,7 +17,7 @@ export class TradeUpdatedHandler extends BaseEventHandler<TradeUpdatedMessage> {
   }
 
   async handle(message: TradeUpdatedMessage): Promise<void> {
-    const { botId, userItems, botItems } = message;
+    const { botId, botTradeId, userItems, botItems } = message;
     const currentTradeState =
       this.ctx.gameSessionManager.getBotState(botId)?.currentTrade;
 
@@ -35,6 +35,19 @@ export class TradeUpdatedHandler extends BaseEventHandler<TradeUpdatedMessage> {
         "info",
         "Trade update skipped - trade state not yet initialized",
         this.buildLogContext({ message }),
+      );
+      return;
+    }
+
+    if (botTradeId == null || botTradeId !== currentTradeState.tradeId) {
+      this.log(
+        "warn",
+        "Trade update skipped - botTradeId missing or mismatch",
+        {
+          botId,
+          messageBotTradeId: botTradeId,
+          currentBotTradeId: currentTradeState.tradeId,
+        },
       );
       return;
     }

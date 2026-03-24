@@ -5,9 +5,18 @@ import { RobloxBlockQueueService } from "../../../roblox/roblox-block-queue.serv
 import type { BotTradeWithAllRelations } from "../../../trade/trade.types";
 import { TradeTimeoutService } from "../../../trade/trade-timeout.service";
 import type { TradeCompletedMessage } from "../../schemas";
+import {
+  getInventoryKey,
+  verifyTradeSettlement,
+} from "../../utils/inventory-verification";
 import type { TradeState } from "../../websocket.types";
 import { BaseEventHandler } from "../base.handler";
 import { HandlerContext } from "../handler-context.service";
+
+interface ResolvedCompletedTrade {
+  tradeState: TradeState;
+  botTrade: BotTradeWithAllRelations;
+}
 
 @Injectable()
 export class TradeCompletedHandler extends BaseEventHandler<TradeCompletedMessage> {
@@ -25,6 +34,7 @@ export class TradeCompletedHandler extends BaseEventHandler<TradeCompletedMessag
     const { botId } = message;
     const currentTradeState =
       this.ctx.gameSessionManager.getBotState(botId)?.currentTrade;
+    let resolvedTradeId: number | undefined;
 
     try {
       this.log(
@@ -36,44 +46,59 @@ export class TradeCompletedHandler extends BaseEventHandler<TradeCompletedMessag
         }),
       );
 
-      const tradeState = await this.resolveTradeState(botId, message);
-      if (!tradeState) return;
+      const resolved = await this.resolveTradeState(botId, message);
+      if (!resolved) {
+        resolvedTradeId = message.botTradeId;
+        return;
+      }
+      const { tradeState, botTrade } = resolved;
+      resolvedTradeId = tradeState.tradeId;
 
       this.tradeTimeoutService.cancelTradeTimeout(tradeState.tradeId);
+      await this.assertTradeSettlement(botId, tradeState, botTrade, message);
 
-      await Promise.all([
-        this.ctx.tradeService
-          .completeBotTrade(tradeState.tradeId, botId)
-          .then(() =>
-            this.log("info", "Bot trade completed", {
-              botId,
-              botTradeId: tradeState.tradeId,
-              databaseUserId: tradeState.userId,
-              robloxUserId: tradeState.robloxUserId,
-              robloxUsername: tradeState.robloxUsername,
-            }),
-          )
-          .catch((error: unknown) =>
-            this.log("error", "Failed to complete bot trade", {
-              botId,
-              botTradeId: tradeState.tradeId,
-              databaseUserId: tradeState.userId,
-              robloxUserId: tradeState.robloxUserId,
-              robloxUsername: tradeState.robloxUsername,
-              error: error instanceof Error ? error.message : String(error),
-            }),
-          ),
-        this.fetchAndUpdateUserInventory(botId, tradeState.robloxUsername),
-        this.informIfMoreTrades(tradeState, botId),
-      ]);
+      // completeBotTrade must finish before informIfMoreTrades — the user
+      // should not be told to proceed until the DB confirms completion.
+      // Inventory fetch is independent and can run in parallel.
+      try {
+        await Promise.all([
+          this.fetchAndUpdateUserInventory(botId, tradeState.robloxUsername),
+          this.ctx.tradeService.completeBotTrade(tradeState.tradeId, botId),
+        ]);
+      } catch (error) {
+        const errorMessage =
+          error instanceof Error ? error.message : String(error);
+        await this.ctx.notificationService.sendDiscordNotification(
+          [
+            `**CRITICAL: completeBotTrade Failed — Items Moved Without DB Settlement**`,
+            `- **Bot ID:** ${botId}`,
+            `- **Bot Trade ID:** ${tradeState.tradeId}`,
+            `- **User:** ${tradeState.robloxUsername} (${tradeState.robloxUserId})`,
+            `- **Error:** ${errorMessage}`,
+          ].join("\n"),
+          TRADE_INTEGRITY_WEBHOOK,
+        );
+        throw error;
+      }
+
+      this.log("info", "Bot trade completed", {
+        botId,
+        botTradeId: tradeState.tradeId,
+        databaseUserId: tradeState.userId,
+        robloxUserId: tradeState.robloxUserId,
+        robloxUsername: tradeState.robloxUsername,
+      });
+
+      await this.informIfMoreTrades(tradeState, botId);
 
       this.robloxBlockQueueService.addDelayedBlock(
         Number(tradeState.robloxUserId),
         botId,
       );
     } finally {
-      await new Promise((r) => setTimeout(r, 1000));
-      this.ctx.gameSessionManager.clearBotTrade(botId);
+      const clearId = resolvedTradeId ?? message.botTradeId;
+      if (clearId != null)
+        this.ctx.gameSessionManager.clearBotTrade(botId, clearId);
     }
   }
 
@@ -83,91 +108,112 @@ export class TradeCompletedHandler extends BaseEventHandler<TradeCompletedMessag
   private async resolveTradeState(
     botId: string,
     message: TradeCompletedMessage,
-  ): Promise<TradeState | null> {
+  ): Promise<ResolvedCompletedTrade | null> {
     const inMemory =
       this.ctx.gameSessionManager.getBotState(botId)?.currentTrade;
-    if (inMemory) return inMemory;
 
+    // Only trust in-memory when botTradeId confirms identity
+    if (
+      inMemory &&
+      message.botTradeId != null &&
+      inMemory.tradeId === message.botTradeId
+    ) {
+      if (message.userId && message.userId !== inMemory.robloxUserId) {
+        this.log(
+          "warn",
+          "trade_completed snapshot userId conflicts with active trade, attempting recovery",
+          {
+            botId,
+            activeBotTradeId: inMemory.tradeId,
+            activeRobloxUserId: inMemory.robloxUserId,
+            snapshotRobloxUserId: message.userId,
+          },
+        );
+      } else {
+        const botTrade = await this.ctx.tradeService.getBotTradeById(
+          inMemory.tradeId,
+        );
+        if (!botTrade) {
+          await this.alertDiscord(
+            botId,
+            "CRITICAL: Active Trade Missing During Completion",
+            "In-memory trade matched the message botTradeId, but no DB record was found.",
+            message,
+            inMemory.tradeId,
+            inMemory.robloxUsername,
+            inMemory.robloxUserId,
+          );
+          throw new Error(
+            `trade_completed for bot ${botId} matched in-memory trade ${inMemory.tradeId}, but the DB record is missing`,
+          );
+        }
+        return { tradeState: inMemory, botTrade };
+      }
+    }
+
+    // No botTradeId or mismatch — fall back to DB recovery
     let botTrade: BotTradeWithAllRelations | null = null;
-    let resolvedVia: string;
+    let resolvedVia = "no identifiers";
 
     if (message.botTradeId) {
-      botTrade = await this.ctx.tradeService.getBotTradeById(
+      const candidate = await this.ctx.tradeService.getBotTradeById(
         message.botTradeId,
       );
-      resolvedVia = "botTradeId";
-    } else if (message.userId) {
-      const candidate = await this.ctx.tradeService.getBotTradeByUser(
+      if (
+        candidate &&
+        (!message.userId ||
+          candidate.trade.user.robloxUserId === message.userId)
+      ) {
+        botTrade = candidate;
+        resolvedVia = "botTradeId";
+      } else {
+        resolvedVia = candidate
+          ? "botTradeId user mismatch"
+          : "botTradeId not found";
+      }
+    }
+    if (!botTrade && message.userId && message.tradeItems) {
+      const candidates = await this.ctx.tradeService.getBotTradesByUser(
         botId,
         message.userId,
       );
-      if (candidate && message.tradeItems) {
-        if (this.itemsMatch(candidate.items, message.tradeItems)) {
-          botTrade = candidate;
-          resolvedVia = "userId + items verified";
-        } else {
-          this.log(
-            "warn",
-            "userId match but items mismatch - rejecting candidate",
-            {
-              botId,
-              candidateBotTradeId: candidate.id,
-              candidateParentTradeId: candidate.trade.id,
-              snapshotRobloxUserId: message.userId,
-              expectedUserItems: this.formatTradeItems(
-                candidate.items
-                  .filter((item) => item.tradeRole === TradeRole.USER)
-                  .map((item) => ({
-                    name: item.itemDetails.inGameName,
-                    quantity: item.quantity,
-                    category: item.itemDetails.type,
-                  })),
-              ),
-              expectedBotItems: this.formatTradeItems(
-                candidate.items
-                  .filter((item) => item.tradeRole === TradeRole.APP)
-                  .map((item) => ({
-                    name: item.itemDetails.inGameName,
-                    quantity: item.quantity,
-                    category: item.itemDetails.type,
-                  })),
-              ),
-              snapshotUserItems: this.formatTradeItems(
-                message.tradeItems.userItems,
-              ),
-              snapshotBotItems: this.formatTradeItems(
-                message.tradeItems.botItems,
-              ),
-            },
-          );
-          resolvedVia = "userId + items mismatch";
-        }
-      } else if (candidate) {
-        botTrade = candidate;
-        resolvedVia = "userId only (no items to verify)";
+      const tradeItems = message.tradeItems;
+      const matches = candidates.filter((c) =>
+        this.itemsMatch(c.items, tradeItems),
+      );
+      if (matches.length === 1) {
+        botTrade = matches[0];
+        resolvedVia = "userId + items verified (single match)";
+      } else if (matches.length > 1) {
+        resolvedVia = `userId + items ambiguous (${matches.length} matches)`;
+      } else if (candidates.length > 0) {
+        this.log("warn", "userId match but items mismatch on all candidates", {
+          botId,
+          candidateCount: candidates.length,
+          snapshotRobloxUserId: message.userId,
+          snapshotUserItems: this.formatTradeItems(
+            message.tradeItems.userItems,
+          ),
+          snapshotBotItems: this.formatTradeItems(message.tradeItems.botItems),
+        });
+        resolvedVia = "userId + items mismatch";
       } else {
         resolvedVia = "no match";
       }
-    } else {
-      resolvedVia = "no identifiers";
+    } else if (!botTrade) {
+      resolvedVia = message.userId ? "no items to verify" : "no identifiers";
     }
 
     if (!botTrade) {
-      this.log(
-        "error",
-        "CRITICAL: trade_completed with no matching DB record - items may have moved without tracking",
-        {
-          ...this.buildLogContext({ message }),
-          resolvedVia,
-        },
-      );
       await this.alertDiscord(
         botId,
         "CRITICAL: Untracked Trade Completion",
         `No matching trade found. Resolved via: ${resolvedVia}`,
         message,
       );
-      return null;
+      throw new Error(
+        `trade_completed with no matching DB record for bot ${botId} - items may have moved without tracking (resolved via: ${resolvedVia})`,
+      );
     }
 
     if (botTrade.status === BotTradeStatus.COMPLETED) {
@@ -217,17 +263,159 @@ export class TradeCompletedHandler extends BaseEventHandler<TradeCompletedMessag
     );
 
     return {
-      tradeId: botTrade.id,
-      userId: user.id,
-      robloxUserId: user.robloxUserId,
-      robloxUsername: user.robloxUsername,
-      botItemsAdded: true,
-      userItems: message.tradeItems?.userItems ?? [],
-      botItems: message.tradeItems?.botItems ?? [],
-      expectedItems: [],
-      expectedBotItems: [],
-      gameData: {},
+      tradeState: {
+        tradeId: botTrade.id,
+        userId: user.id,
+        robloxUserId: user.robloxUserId,
+        robloxUsername: user.robloxUsername,
+        botItemsAdded: true,
+        userItems: message.tradeItems?.userItems ?? [],
+        botItems: message.tradeItems?.botItems ?? [],
+        expectedItems: [],
+        expectedBotItems: [],
+        gameData: {
+          userInventory: [],
+          botInventory: [],
+        },
+      },
+      botTrade,
     };
+  }
+
+  private async assertTradeSettlement(
+    botId: string,
+    tradeState: TradeState,
+    botTrade: BotTradeWithAllRelations,
+    message: TradeCompletedMessage,
+  ): Promise<void> {
+    const expectedUserItems = botTrade.items
+      .filter((item) => item.tradeRole === TradeRole.USER)
+      .map((item) => ({
+        name: item.itemDetails.inGameName,
+        quantity: item.quantity,
+        category: item.itemDetails.type,
+      }));
+    const expectedBotItems = botTrade.items
+      .filter((item) => item.tradeRole === TradeRole.APP)
+      .map((item) => ({
+        name: item.itemDetails.inGameName,
+        quantity: item.quantity,
+        category: item.itemDetails.type,
+      }));
+
+    const initialBotInventory = tradeState.gameData.botInventory ?? [];
+    if (expectedBotItems.length > 0 && initialBotInventory.length === 0) {
+      await this.ctx.notificationService.sendDiscordNotification(
+        [
+          `**CRITICAL: Completion Verification Missing Baseline**`,
+          `- **Bot ID:** ${botId}`,
+          `- **Parent Trade ID:** ${botTrade.trade.id}`,
+          `- **Bot Trade ID:** ${botTrade.id}`,
+          `- **User:** ${tradeState.robloxUsername} (${tradeState.robloxUserId})`,
+          `- **Reason:** Expected bot-item loss could not be verified because the initial bot inventory snapshot was missing.`,
+          `- **Snapshot User Items:** ${this.formatTradeItems(message.tradeItems?.userItems ?? [])}`,
+          `- **Snapshot Bot Items:** ${this.formatTradeItems(message.tradeItems?.botItems ?? [])}`,
+        ].join("\n"),
+        TRADE_INTEGRITY_WEBHOOK,
+      );
+      throw new Error(
+        `Missing initial bot inventory snapshot for completion verification on bot trade ${botTrade.id}`,
+      );
+    }
+
+    const itemsToCheck = this.collectItemsToCheck(
+      expectedUserItems,
+      expectedBotItems,
+    );
+    const response =
+      await this.ctx.gameSessionManager.getBotInventoryQuantities(
+        botId,
+        itemsToCheck,
+      );
+
+    if (!response.success || !response.data?.quantities) {
+      const errorMessage =
+        response.error ?? "Targeted inventory lookup returned no data";
+      await this.ctx.notificationService.sendDiscordNotification(
+        [
+          `**CRITICAL: Completion Verification Failed**`,
+          `- **Bot ID:** ${botId}`,
+          `- **Parent Trade ID:** ${botTrade.trade.id}`,
+          `- **Bot Trade ID:** ${botTrade.id}`,
+          `- **User:** ${tradeState.robloxUsername} (${tradeState.robloxUserId})`,
+          `- **Error:** ${errorMessage}`,
+        ].join("\n"),
+        TRADE_INTEGRITY_WEBHOOK,
+      );
+      throw new Error(
+        `Inventory verification failed for completed bot trade ${botTrade.id}: ${errorMessage}`,
+      );
+    }
+
+    const verification = verifyTradeSettlement({
+      initialBotInventory,
+      currentBotQuantities: response.data.quantities,
+      expectedUserItems,
+      expectedBotItems,
+    });
+
+    this.log("info", "Completion settlement verification result", {
+      botId,
+      parentTradeId: botTrade.trade.id,
+      botTradeId: botTrade.id,
+      databaseUserId: tradeState.userId,
+      robloxUserId: tradeState.robloxUserId,
+      robloxUsername: tradeState.robloxUsername,
+      tradeSettled: verification.tradeSettled,
+      botReceivedExpectedUserItems:
+        verification.details.botReceivedExpectedUserItems,
+      botLostExpectedItems: verification.details.botLostExpectedItems,
+      userToBotSettled: verification.details.userToBotSettled,
+      botToUserSettled: verification.details.botToUserSettled,
+      expectedUserItems: this.formatTradeItems(expectedUserItems),
+      expectedBotItems: this.formatTradeItems(expectedBotItems),
+      currentBotQuantities: JSON.stringify(response.data.quantities),
+    });
+
+    if (verification.tradeSettled) return;
+
+    await this.ctx.notificationService.sendDiscordNotification(
+      [
+        `**CRITICAL: Suspicious Trade Completion Blocked**`,
+        `- **Bot ID:** ${botId}`,
+        `- **Parent Trade ID:** ${botTrade.trade.id}`,
+        `- **Bot Trade ID:** ${botTrade.id}`,
+        `- **User:** ${tradeState.robloxUsername} (${tradeState.robloxUserId})`,
+        `- **Expected User Items:** ${this.formatTradeItems(expectedUserItems)}`,
+        `- **Expected Bot Items:** ${this.formatTradeItems(expectedBotItems)}`,
+        `- **Snapshot User Items:** ${this.formatTradeItems(message.tradeItems?.userItems ?? [])}`,
+        `- **Snapshot Bot Items:** ${this.formatTradeItems(message.tradeItems?.botItems ?? [])}`,
+        `- **Received Items:** ${this.formatTradeItems(message.receivedItems)}`,
+        `- **Bot Received Expected User Items:** ${String(verification.details.botReceivedExpectedUserItems)}`,
+        `- **Bot Lost Expected Items:** ${String(verification.details.botLostExpectedItems)}`,
+      ].join("\n"),
+      TRADE_INTEGRITY_WEBHOOK,
+    );
+    throw new Error(
+      `Trade completion verification failed for bot trade ${botTrade.id}`,
+    );
+  }
+
+  private collectItemsToCheck(
+    expectedUserItems: Array<{ name: string; category: string }>,
+    expectedBotItems: Array<{ name: string; category: string }>,
+  ): Array<{ name: string; category: string }> {
+    const seen = new Set<string>();
+    const items: Array<{ name: string; category: string }> = [];
+
+    for (const item of [...expectedUserItems, ...expectedBotItems]) {
+      const key = getInventoryKey(item.name, item.category);
+      if (seen.has(key)) continue;
+      seen.add(key);
+      items.push({ name: item.name, category: item.category });
+    }
+
+    return items;
   }
 
   private async alertDiscord(

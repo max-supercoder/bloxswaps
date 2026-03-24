@@ -3,6 +3,15 @@ import {
   BotTradeStatus,
   type TradeCancelReason,
 } from "@bloxswaps/database";
+
+type RejectTradeOptions =
+  | {
+      cancelTradeId: string;
+      cancelReason: TradeCancelReason;
+      targetUserId?: string;
+    }
+  | { cancelTradeId?: never; cancelReason?: never; targetUserId?: string };
+
 import { Logger } from "@nestjs/common";
 import type { BotWebSocket } from "../../../common/types/connection.types";
 import { BLOCK_WARN_MESSAGE } from "../../../constants/bot.constants";
@@ -98,7 +107,6 @@ export abstract class BaseEventHandler<
   ): Promise<void> {
     const updatedTrade = await this.ctx.tradeService.getBotTradeById(
       tradeState.tradeId,
-      true,
     );
     if (!updatedTrade) {
       this.log("error", "Missing updated trade", {
@@ -109,7 +117,6 @@ export abstract class BaseEventHandler<
     }
     const parentTrade = await this.ctx.tradeService.getTradeById(
       updatedTrade.tradeId,
-      true,
     );
     if (!parentTrade) {
       this.log("error", "Missing parent trade", {
@@ -175,17 +182,28 @@ export abstract class BaseEventHandler<
 
   protected async rejectTrade(
     botId: string,
-    cancelTradeId?: string,
-    cancelReason?: TradeCancelReason,
+    options: RejectTradeOptions = {},
   ): Promise<void> {
-    const ops: Promise<unknown>[] = [
-      this.ctx.gameSessionManager.declineTrade(botId),
-    ];
-    if (cancelTradeId && cancelReason)
-      ops.push(
-        this.ctx.tradeService.cancelEntireTrade(cancelTradeId, cancelReason),
+    // Fire-and-forget the Lua decline — don't block the queue for a 30s ack
+    void this.ctx.gameSessionManager
+      .declineTrade(botId, options.targetUserId)
+      .then((result) => {
+        if (!result.success)
+          this.logger.warn(
+            `declineTrade returned failure for bot ${botId}: ${result.error ?? "unknown"}`,
+          );
+      })
+      .catch((e: unknown) =>
+        this.logger.warn(
+          `Fire-and-forget declineTrade failed for bot ${botId}`,
+          e,
+        ),
       );
-    await Promise.all(ops);
+    if ("cancelTradeId" in options && options.cancelTradeId)
+      await this.ctx.tradeService.cancelEntireTrade(
+        options.cancelTradeId,
+        options.cancelReason,
+      );
   }
 
   protected buildLogContext(params: {

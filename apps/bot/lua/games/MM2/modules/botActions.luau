@@ -23,6 +23,7 @@ export type BotAction =
 	| "get_user_game_data"
 	| "update_item_details"
 	| "send_trade_request"
+	| "get_inventory_quantities"
 
 -- Clean communication types
 type MessageId = string -- WebSocket message ID for async communication
@@ -42,8 +43,6 @@ local function sendResponse(messageId: string, success: boolean, responseData: a
 		-- Use the original messageId for response tracking
 		response.messageId = messageId
 		getgenv().WebSocketModule.sendWSMessage("bot_action_response", response)
-	else
-		warn("[BOT_ACTION] No messageId found in data:", messageId)
 	end
 end
 
@@ -51,10 +50,8 @@ end
 local function executeTradeAction(actionName: string, tradeFunction: () -> ()): (boolean, string?)
 	local success, err = pcall(tradeFunction)
 
-	if success then
-		print("[BOT_ACTION] " .. actionName .. " successful")
-	else
-		warn("[BOT_ACTION] Failed to " .. actionName .. ":", err)
+	if not success and getgenv().WebSocketModule then
+		getgenv().WebSocketModule.logEvent("warn", "[BOT_ACTION] Failed to " .. actionName .. ":", tostring(err))
 	end
 
 	return success, err
@@ -95,6 +92,30 @@ local actionHandlers = {
 			DeclineTrade:FireServer()
 		end)
 
+		-- Verify the trade actually closed; retry if still in a trade
+		if success then
+			local retriedClose = false
+			for attempt = 1, 3 do
+				task.wait(0.3)
+				local ok, _status, tradeState = pcall(GetTradeStatus.InvokeServer, GetTradeStatus)
+				-- Only break when confirmed closed (ok + no active Player1).
+				-- A failed pcall is indeterminate — keep retrying rather than assuming closed.
+				if ok and (not tradeState or not tradeState.Player1) then break end
+				retriedClose = true
+				if getgenv().WebSocketModule then
+					getgenv().WebSocketModule.logEvent("warn", "[BOT_ACTION] cancel_trade: trade still open after decline, retrying (" .. attempt .. "/3)")
+				end
+				pcall(function() DeclineTrade:FireServer() end)
+			end
+			if retriedClose then
+				local ok, _status, tradeState = pcall(GetTradeStatus.InvokeServer, GetTradeStatus)
+				if ok and tradeState and tradeState.Player1 then
+					success = false
+					err = "Trade window still open after 3 retries"
+				end
+			end
+		end
+
 		local executionTime = os.clock() - startTime
 
 		sendResponse(messageId, success, {
@@ -122,9 +143,40 @@ local actionHandlers = {
 	end,
 
 	decline_trade = function(messageId: string, data: any)
+		local targetUserId = data and data.targetUserId or nil
 		local success, err = executeTradeAction("decline trade", function()
 			DeclineTrade:FireServer()
 		end)
+
+		-- Verify the trade actually closed; retry if still trading the same user
+		if success and targetUserId then
+			local stuckWithTarget = false
+			for attempt = 1, 3 do
+				task.wait(0.3)
+				local ok, _status, tradeState = pcall(GetTradeStatus.InvokeServer, GetTradeStatus)
+				if not ok or not tradeState or not tradeState.Player1 then break end
+				local otherPlayer = tradeState.Player1.Player.UserId == LocalPlayer.UserId
+					and tradeState.Player2 or tradeState.Player1
+				if otherPlayer.Player.UserId ~= targetUserId then break end
+				stuckWithTarget = true
+				if getgenv().WebSocketModule then
+					getgenv().WebSocketModule.logEvent("warn", "[BOT_ACTION] decline_trade: still in trade with target user, retrying (" .. attempt .. "/3)")
+				end
+				pcall(function() DeclineTrade:FireServer() end)
+			end
+			if stuckWithTarget then
+				-- Check one final time after last retry
+				local ok, _status, tradeState = pcall(GetTradeStatus.InvokeServer, GetTradeStatus)
+				if ok and tradeState and tradeState.Player1 then
+					local otherPlayer = tradeState.Player1.Player.UserId == LocalPlayer.UserId
+						and tradeState.Player2 or tradeState.Player1
+					if otherPlayer.Player.UserId == targetUserId then
+						success = false
+						err = "Trade window still open with target user after 3 retries"
+					end
+				end
+			end
+		end
 
 		sendResponse(messageId, success, {
 			action = "decline_trade",
@@ -149,7 +201,9 @@ local actionHandlers = {
 						successCount = successCount + 1
 					else
 						errorCount = errorCount + 1
-						warn("[BOT_ACTION] Failed to add item:", itemName, err)
+						if getgenv().WebSocketModule then
+							getgenv().WebSocketModule.logEvent("warn", "[BOT_ACTION] Failed to add item:", itemName, tostring(err))
+						end
 					end
 				end
 			end
@@ -161,9 +215,11 @@ local actionHandlers = {
 				totalItems = successCount + errorCount,
 			})
 
-			print("[BOT_ACTION] Added items to trade - Success:", successCount, "Failed:", errorCount)
+			if errorCount > 0 and getgenv().WebSocketModule then
+				getgenv().WebSocketModule.logEvent("warn", "[BOT_ACTION] add_items_to_trade: " .. errorCount .. " failed, " .. successCount .. " succeeded")
+			end
 		else
-			warn("[BOT_ACTION] No items provided for add_items_to_trade")
+			if getgenv().WebSocketModule then getgenv().WebSocketModule.logEvent("warn", "[BOT_ACTION] No items provided for add_items_to_trade") end
 			sendResponse(messageId, false, {}, "No items provided for add_items_to_trade")
 		end
 	end,
@@ -179,13 +235,11 @@ local actionHandlers = {
 				error = not success and err or nil,
 			})
 
-			if success then
-				print("[BOT_ACTION] Sent user message")
-			else
-				warn("[BOT_ACTION] Failed to send user message:", err)
+			if not success and getgenv().WebSocketModule then
+				getgenv().WebSocketModule.logEvent("warn", "[BOT_ACTION] Failed to send user message:", tostring(err))
 			end
 		else
-			warn("[BOT_ACTION] Messaging module not available")
+			if getgenv().WebSocketModule then getgenv().WebSocketModule.logEvent("warn", "[BOT_ACTION] Messaging module not available") end
 			sendResponse(messageId, false, {}, "Messaging module not available")
 		end
 	end,
@@ -222,70 +276,70 @@ local actionHandlers = {
 	end,
 
 	get_user_inventory = function(messageId: string, data: any)
-		print("[BOT_ACTION] Getting user inventory for player:", data.playerName)
-		print("[BOT_ACTION] Message ID (WebSocket):", data.messageId)
-		print("[BOT_ACTION] Bot ID:", getgenv().botId)
-		print(
-			"[BOT_ACTION] Trade handler module available:",
-			getgenv().TradeHandlerModule and getgenv().TradeHandlerModule.getUserInventoryFromGame
-		)
-		if getgenv().TradeHandlerModule and getgenv().TradeHandlerModule.getUserInventoryFromGame then
-			print("[BOT_ACTION] Trade handler module available, calling getUserInventoryFromGame")
-			local Player = resolvePlayerByUsername(data.playerName)
-			if Player then
-				print("[BOT_ACTION] Resolved inventory player as username:", Player.Name)
-				-- Wait for player to be fully loaded with timeout (inspired by mm2.lua)
-				print("[BOT_ACTION] Checking if " .. data.playerName .. " is loaded...")
+		if not getgenv().TradeHandlerModule or not getgenv().TradeHandlerModule.getUserInventoryFromGame then
+			sendResponse(messageId, false, { action = "get_user_inventory", playerName = data.playerName }, "Trade handler module not available")
+			return
+		end
 
-				if Player:GetAttribute("ClientLoaded") ~= true then
-					print("[BOT_ACTION] " .. data.playerName .. " not loaded yet, waiting...")
+		local Player = resolvePlayerByUsername(data.playerName)
+		if not Player then
+			sendResponse(messageId, false, { action = "get_user_inventory", playerName = data.playerName }, "Player not found by username: " .. tostring(data.playerName))
+			return
+		end
 
-					-- Wait up to 30 seconds for client to load (optimized with faster checks)
-					local WAIT_TIME = 30
-					local waitStart = tick()
-					while Player:GetAttribute("ClientLoaded") ~= true and (tick() - waitStart) < WAIT_TIME do
-						task.wait(0.2) -- Reduced from 0.5s to 0.2s for faster response
-
-						-- Early success check - if player loaded, break immediately
-						if Player:GetAttribute("ClientLoaded") == true then
-							break
-						end
-					end
-
-					if Player:GetAttribute("ClientLoaded") ~= true then
-						print("[BOT_ACTION] " .. data.playerName .. " failed to load within 30 seconds")
-						sendResponse(messageId, false, {
-							action = "get_user_inventory",
-							playerName = data.playerName,
-						}, "Player failed to load within 30 seconds")
-						return
-					end
-
-					print("[BOT_ACTION] " .. data.playerName .. " is now loaded")
-				else
-					print("[BOT_ACTION] " .. data.playerName .. " is already loaded")
-				end
-
-				local inventory = getgenv().TradeHandlerModule.getUserInventoryFromGame(Player)
-				print("[BOT_ACTION] Got inventory:", inventory)
-
-				sendResponse(messageId, true, {
-					action = "get_user_inventory",
-					items = inventory,
-					playerName = data.playerName,
-				})
-			else
-				sendResponse(messageId, false, {
-					action = "get_user_inventory",
-					playerName = data.playerName,
-				}, "Player not found by username: " .. tostring(data.playerName))
+		if Player:GetAttribute("ClientLoaded") ~= true then
+			local WAIT_TIME = 30
+			local waitStart = tick()
+			while Player:GetAttribute("ClientLoaded") ~= true and (tick() - waitStart) < WAIT_TIME do
+				task.wait(0.2)
 			end
+			if Player:GetAttribute("ClientLoaded") ~= true then
+				sendResponse(messageId, false, { action = "get_user_inventory", playerName = data.playerName }, "Player failed to load within 30 seconds")
+				return
+			end
+		end
+
+		local inventory = getgenv().TradeHandlerModule.getUserInventoryFromGame(Player)
+		sendResponse(messageId, true, { action = "get_user_inventory", items = inventory, playerName = data.playerName })
+	end,
+
+	get_inventory_quantities = function(messageId: string, data: any)
+		if not data or not data.items or type(data.items) ~= "table" then
+			sendResponse(messageId, false, { action = "get_inventory_quantities" }, "No items provided")
+			return
+		end
+
+		local success, result = pcall(function()
+			-- Reuse tradeHandler's inventory snapshot (same normalization, no drift)
+			local snapshot = getgenv().TradeHandlerModule.getUserInventoryFromGame(LocalPlayer)
+			if not snapshot then error("Failed to fetch bot inventory") end
+
+			-- Index snapshot entries by name:category for fast lookup
+			local byKey: { [string]: number } = {}
+			for _, entry in ipairs(snapshot) do
+				local key = entry.inGameName .. ":" .. entry.type
+				byKey[key] = (byKey[key] or 0) + entry.quantity
+			end
+
+			-- Return quantities for only the requested items
+			local quantities: { [string]: number } = {}
+			for _, item in ipairs(data.items) do
+				local key = item.name .. ":" .. item.category
+				quantities[key] = byKey[key] or 0
+			end
+
+			return quantities
+		end)
+
+		if success then
+			sendResponse(messageId, true, {
+				action = "get_inventory_quantities",
+				quantities = result,
+			})
 		else
-			warn("[BOT_ACTION] Trade handler module not available")
 			sendResponse(messageId, false, {
-				action = "get_user_inventory",
-				playerName = data.playerName,
-			}, "Trade handler module not available")
+				action = "get_inventory_quantities",
+			}, tostring(result))
 		end
 	end,
 
@@ -378,7 +432,7 @@ local actionHandlers = {
 				}
 				count += 1
 			else
-				warn("[BOT_ACTION] Unknown item type:", itemType, "for item:", inGameName)
+				-- Unknown item type, skip silently (common for new/untyped items)
 			end
 		end
 
@@ -393,16 +447,15 @@ local actionHandlers = {
 
 -- Main bot action handler
 local function handleBotAction(action: BotAction, messageId: string, data: any)
-	print("[BOT_ACTION] Executing action:", action)
-	print("[BOT_ACTION] Message ID (WebSocket):", messageId)
-
 	local handler = actionHandlers[action]
 	if handler then
 		task.spawn(function()
 			handler(messageId, data)
 		end)
 	else
-		warn("[BOT_ACTION] Unknown action:", action)
+		if getgenv().WebSocketModule then
+			getgenv().WebSocketModule.logEvent("warn", "[BOT_ACTION] Unknown action:", tostring(action))
+		end
 		sendResponse(messageId, false, {}, "Unknown action: " .. tostring(action))
 	end
 end
