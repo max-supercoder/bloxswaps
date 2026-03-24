@@ -8,7 +8,7 @@ import FiltersBar, {
 import ItemsTable from "@web/src/components/value-sheet/ItemsTable";
 import PageHeader from "@web/src/components/value-sheet/PageHeader";
 import PaginationFooter from "@web/src/components/value-sheet/PaginationFooter";
-import type { Locale } from "@web/src/i18n/request";
+import type { Locale } from "@web/src/i18n/utils";
 import Decimal from "decimal.js";
 import { useLocale } from "next-intl";
 import { useEffect, useMemo, useRef, useState } from "react";

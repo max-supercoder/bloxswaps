@@ -5,6 +5,7 @@ import EnglishOnlyRoutes from "../../data/englishOnlyRoutes.js";
 import { routing } from "../i18n/routing";
 import type { Blog, Category } from "../lib/contentful/__generated/sdk";
 import { getContentfulClient } from "../lib/contentful/contentfulClient";
+import { authorNameToSlug } from "./[locale]/(static)/blog/_utils";
 
 export const revalidate = 86400;
 
@@ -85,11 +86,11 @@ async function fetchBlogs(locale: string) {
 const cachedGetCategories = unstable_cache(
   fetchCategories,
   ["sitemap-categories"],
-  { tags: ["contentful", "contentful-categories"], revalidate: 86400 },
+  { tags: ["contentful-categories"], revalidate: 86400 },
 );
 
 const cachedGetBlogs = unstable_cache(fetchBlogs, ["sitemap-blogs"], {
-  tags: ["contentful", "contentful-blogs"],
+  tags: ["contentful-blog-list"],
   revalidate: 86400,
 });
 
@@ -123,7 +124,13 @@ export default async function sitemap(props: {
 
   const sitemapEntries: MetadataRoute.Sitemap = [];
 
-  const excludedRoutePrefixes = ["/admin", "/affiliate", "/profile", "/profit"];
+  const excludedRoutePrefixes = [
+    "/admin",
+    "/affiliate",
+    "/profile",
+    "/profit",
+    "/translate-blog",
+  ];
   const isExcludedFromSitemap = (routePath: string) =>
     excludedRoutePrefixes.some(
       (prefix) => routePath === prefix || routePath.startsWith(`${prefix}/`),
@@ -242,6 +249,25 @@ export default async function sitemap(props: {
       priority: 0.1,
       alternates: {
         languages: buildAlternates(categoryRoutePath),
+      },
+    });
+  }
+
+  const allAuthorSlugs = new Set<string>();
+  for (const blog of blogs) {
+    if (blog.author?.name)
+      allAuthorSlugs.add(authorNameToSlug(blog.author.name));
+  }
+
+  for (const authorSlug of allAuthorSlugs) {
+    const authorRoutePath = `/blog/author/${authorSlug}`;
+    sitemapEntries.push({
+      url: buildUrl(locale, authorRoutePath),
+      lastModified: new Date(),
+      changeFrequency: "weekly",
+      priority: 0.6,
+      alternates: {
+        languages: buildAlternates(authorRoutePath),
       },
     });
   }

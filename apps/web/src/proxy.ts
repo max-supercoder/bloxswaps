@@ -1,12 +1,36 @@
 import { routing } from "@web/src/i18n/routing";
 import { type NextRequest, NextResponse } from "next/server";
+import { hasLocale } from "next-intl";
 import createMiddleware from "next-intl/middleware";
-import type { Locale } from "./i18n/request";
-import { isValidLocale } from "./i18n/utils";
 
 const intlMiddleware = createMiddleware(routing);
 
+function basicAuth(request: NextRequest): NextResponse | null {
+  const auth = request.headers.get("authorization");
+  if (auth) {
+    const [scheme, encoded] = auth.split(" ");
+    if (scheme === "Basic" && encoded) {
+      const [, password] = atob(encoded).split(":");
+      if (password === process.env.REVALIDATE_SECRET) return null;
+    }
+  }
+  return new NextResponse("Unauthorized", {
+    status: 401,
+    headers: { "WWW-Authenticate": 'Basic realm="Translate Blog"' },
+  });
+}
+
 export function proxy(request: NextRequest) {
+  // Protect /translate-blog with Basic Auth
+  const rawPath = request.nextUrl.pathname.replace(
+    /^\/(en|es|fr|de|pt|ru|pl|ar)\//,
+    "/",
+  );
+  if (rawPath === "/translate-blog" || rawPath.startsWith("/translate-blog/")) {
+    const denied = basicAuth(request);
+    if (denied) return denied;
+  }
+
   const hasSessionCookie = request.cookies.has("bloxswaps.sid");
   const hasNextRouterPrefetchHeader = request.headers.has(
     "next-router-prefetch",
@@ -30,11 +54,11 @@ export function proxy(request: NextRequest) {
   const pathParts = pathname.split("/").filter(Boolean);
   const firstPart = pathParts[0];
 
-  const locale: Locale =
-    firstPart && isValidLocale(firstPart) ? firstPart : "en";
+  const locale =
+    firstPart && hasLocale(routing.locales, firstPart) ? firstPart : "en";
 
   const pathWithoutLocale =
-    firstPart && isValidLocale(firstPart)
+    firstPart && hasLocale(routing.locales, firstPart)
       ? `/${pathParts.slice(1).join("/") || ""}`
       : `/${pathParts.join("/") || ""}`;
 

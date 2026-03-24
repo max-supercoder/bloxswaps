@@ -2,7 +2,7 @@
 
 import type { Href } from "@web/data/Navigation";
 import { Breadcrumbs } from "@web/src/components/Breadcrumbs";
-import type { Locale } from "@web/src/i18n/request";
+import type { Locale } from "@web/src/i18n/utils";
 import { useTranslations } from "next-intl";
 import { useMemo } from "react";
 

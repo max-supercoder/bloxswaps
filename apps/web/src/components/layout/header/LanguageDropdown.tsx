@@ -8,8 +8,9 @@ import {
 } from "@heroui/react";
 import { CaretDown as CaretDownIcon } from "@phosphor-icons/react";
 import flags, { DEFAULT_FLAG } from "@web/src/constants/flags";
-import { permanentRedirect, usePathname } from "@web/src/i18n/navigation";
-import type { Locale } from "@web/src/i18n/request";
+import { usePathname } from "@web/src/i18n/navigation";
+import type { Locale } from "@web/src/i18n/utils";
+import { useBlogAlternatesStore } from "@web/src/stores/blogAlternates";
 import { useLocaleStore } from "@web/src/stores/locale";
 import Image from "next/image";
 import { useLocale, useTranslations } from "next-intl";
@@ -57,25 +58,26 @@ export default function LanguageDropdown() {
     // Immediately update the local state
     setSelectedLocale(locale);
 
-    // Use the unified switchToLocale method
-    const href = switchToLocale(locale, pathname);
+    switchToLocale(locale, pathname);
 
-    // For English, we need to force a page reload
-    // if (locale === 'en') {
-    //   console.log('Switching to English, targetPath:', targetPath);
-    //   console.log('Cookies before navigation:', document.cookie);
+    // If on a blog post, use alternates to navigate to the correct slug
+    const blogAlternates = useBlogAlternatesStore.getState().alternates;
+    const isBlogPost = Object.keys(blogAlternates).length > 0;
+    if (isBlogPost) {
+      const altSlug = blogAlternates[locale];
+      const path = altSlug ? `/blog/${altSlug}` : "/blog";
+      window.location.href = locale === "en" ? path : `/${locale}${path}`;
+      return;
+    }
 
-    //   // Force a full page reload to ensure the locale change takes effect
-    //   window.location.href = targetPath;
-    // } else {
-    //   // For non-English locales, use the standard approach
-    //   router.push(pathname, { locale });
-    // }
-    // we do this because we want to fully reload cuz of the server components (e.g. footer) not being updated
-    permanentRedirect({
-      href,
-      locale,
-    });
+    const withoutLocale = window.location.pathname.replace(
+      /^\/(en|es|fr|de|pt|ru|pl|ar)(\/|$)/,
+      "/",
+    );
+    const target =
+      locale === "en" ? withoutLocale : `/${locale}${withoutLocale}`;
+    if (window.location.pathname === target) window.location.reload();
+    else window.location.href = target;
   };
 
   const renderLanguageButton = function languageButton() {

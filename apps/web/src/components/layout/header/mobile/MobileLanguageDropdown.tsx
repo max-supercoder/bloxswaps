@@ -11,7 +11,8 @@ import {
 import { GlobeIcon } from "@phosphor-icons/react";
 import flags from "@web/src/constants/flags";
 import { usePathname } from "@web/src/i18n/navigation";
-import type { Locale } from "@web/src/i18n/request";
+import type { Locale } from "@web/src/i18n/utils";
+import { useBlogAlternatesStore } from "@web/src/stores/blogAlternates";
 import { useLocaleStore } from "@web/src/stores/locale";
 import { AnimatePresence, motion } from "framer-motion";
 import Image from "next/image";
@@ -48,14 +49,12 @@ export default function MobileLanguageDropdown() {
   }, [locale, pathname, setPreferredLocale, isEnglishOnlyRoute]);
 
   const changeLanguage = useCallback(
-    (newLocale: string) => {
+    (newLocale: Locale) => {
       // Immediately update the local state
-      setSelectedLocale(newLocale as Locale);
+      setSelectedLocale(newLocale);
 
-      // Use the unified switchToLocale method
-      const targetPath = useLocaleStore
-        .getState()
-        .switchToLocale(newLocale as Locale, pathname);
+      // Update cookies/preferences
+      useLocaleStore.getState().switchToLocale(newLocale, pathname);
 
       // For English, we need to force a page reload
       // if (newLocale === 'en') {
@@ -65,8 +64,25 @@ export default function MobileLanguageDropdown() {
       //   // For non-English locales, use the standard approach
       //   router.push(pathname, { locale: newLocale as Locale });
       // }
-      // we do this because we want to fully reload cuz of the server components (e.g. footer) not being updated
-      window.location.href = targetPath;
+      // If on a blog post, use alternates to navigate to the correct slug
+      const blogAlternates = useBlogAlternatesStore.getState().alternates;
+      const isBlogPost = Object.keys(blogAlternates).length > 0;
+      if (isBlogPost) {
+        const altSlug = blogAlternates[newLocale];
+        const path = altSlug ? `/blog/${altSlug}` : "/blog";
+        window.location.href =
+          newLocale === "en" ? path : `/${newLocale}${path}`;
+        return;
+      }
+
+      const withoutLocale = window.location.pathname.replace(
+        /^\/(en|es|fr|de|pt|ru|pl|ar)(\/|$)/,
+        "/",
+      );
+      const target =
+        newLocale === "en" ? withoutLocale : `/${newLocale}${withoutLocale}`;
+      if (window.location.pathname === target) window.location.reload();
+      else window.location.href = target;
     },
     [pathname],
   );

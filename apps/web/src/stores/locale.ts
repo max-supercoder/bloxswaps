@@ -1,8 +1,8 @@
 import ENGLISH_ONLY_ROUTES from "@web/data/englishOnlyRoutes";
-import type { Locale } from "@web/src/i18n/request";
 import { routing } from "@web/src/i18n/routing";
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
+import type { Locale } from "../i18n/utils";
 
 type Pathname = keyof typeof routing.pathnames;
 
@@ -87,13 +87,11 @@ export const useLocaleStore = create<LocaleState & LocaleActions>()(
         })),
 
       // Unified method for switching locales
-      switchToLocale: (locale: Locale, pathname: Pathname) => {
+      switchToLocale: (locale: Locale, pathname: Pathname): Pathname => {
         const { setPreferredLocale, isEnglishOnlyRoute } = get();
 
         // Don't allow switching if on English-only route
-        if (isEnglishOnlyRoute(pathname)) {
-          return pathname;
-        }
+        if (isEnglishOnlyRoute(pathname)) return pathname;
 
         // Update the store state
         setPreferredLocale(locale);
@@ -116,7 +114,7 @@ export const useLocaleStore = create<LocaleState & LocaleActions>()(
           }
 
           if (isPathname(targetPath)) {
-            return targetPath as Pathname;
+            return targetPath;
           }
         }
 

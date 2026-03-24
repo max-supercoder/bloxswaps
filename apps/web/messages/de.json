@@ -647,11 +647,47 @@
       "POSTS_SECTION": {
         "TITLE_PREFIX": "Beiträge in",
         "DEFAULT_POST_IMAGE_ALT": "Bild posten",
-        "READ_ARTICLE_LINK": "Artikel lesen"
+        "READ_ARTICLE_LINK": "Artikel lesen",
+        "UNKNOWN_DATE": "Unbekanntes Datum"
       },
       "NO_POSTS": {
         "MESSAGE": "Es wurden keine Beiträge in dieser Kategorie gefunden.",
         "BACK_TO_BLOG_LINK": "Zurück zu Blog"
+      },
+      "PAGINATION": {
+        "PREVIOUS": "Vorherige",
+        "NEXT": "Weiter"
+      }
+    },
+    "BLOG_AUTHOR": {
+      "METADATA": {
+        "AUTHOR_NOT_FOUND_TITLE": "Autor nicht gefunden",
+        "AUTHOR_NOT_FOUND_DESCRIPTION": "Der gesuchte Autor konnte nicht gefunden werden.",
+        "TITLE_PREFIX": "Artikel von",
+        "DESCRIPTION_PREFIX": "Alle Artikel von",
+        "DESCRIPTION": "Alle BloxSwaps-Artikel von {name}. Roblox-News, MM2-Guides, Trading-Tipps und Analysen der MM2-Gegenstandswerte."
+      },
+      "BREADCRUMBS": {
+        "HOME": "Startseite",
+        "BLOG": "Blog"
+      },
+      "HERO": {
+        "DEFAULT_AUTHOR_IMAGE_ALT": "Profilbild des Autors",
+        "ARTICLE_SINGULAR": "Artikel",
+        "ARTICLE_PLURAL": "Artikel"
+      },
+      "POSTS_SECTION": {
+        "TITLE_PREFIX": "Artikel von",
+        "DEFAULT_POST_IMAGE_ALT": "Artikelbild",
+        "READ_ARTICLE_LINK": "Artikel lesen"
+      },
+      "NO_POSTS": {
+        "MESSAGE": "Keine Artikel für diesen Autor gefunden.",
+        "BACK_TO_BLOG_LINK": "Zurück zu Blog"
+      },
+      "PAGINATION": {
+        "PREVIOUS": "Vorherige",
+        "NEXT": "Weiter"
       }
     },
     "VALUE_SHEET": {
@@ -691,7 +727,7 @@
         "TITLE": "MM2 Trade Checker | Murder Mystery 2 Trade Calculator",
         "DESC": "Überprüfen Sie MM2-Handelswerte sofort. Vergleichen Sie Artikel, prüfen Sie, ob die Geschäfte fair sind, und vermeiden Sie Verluste mit unserem präzisen Murder Mystery 2-Handelsprüfer."
       },
-      "TITLE": "MM2 Trade Checker",
+      "TITLE": "MM2 Handelsprüfer",
       "SUBTITLE": "MM2-Wertrechner – Überprüfen Sie sofort, ob Trades fair sind.",
       "YOUR_OFFER": "Ihr Angebot",
       "THEIR_OFFER": "Ihr Angebot",
@@ -730,7 +766,7 @@
         "PARAGRAPH_2_OUTRO": "Sobald Sie beide Werte sehen, vergleichen Sie sie, um festzustellen, ob sich der Handel lohnt. Wenn Ihre Seite einen niedrigeren Wert als die andere Seite aufweist, gewinnen Sie den Handel. Wenn beide Werte gleich oder sehr ähnlich sind, handelt es sich um ein faires Geschäft. Wenn Ihre Seite einen höheren Wert aufweist, verlieren Sie und sollten den Handel überdenken oder um bessere Gegenstände verhandeln. Nutzen Sie diese Informationen, bevor Sie einen Handel akzeptieren, um zu vermeiden, dass Sie wertvolle Gegenstände unter ihrem Wert abgeben.",
         "HEADING_3": "So überprüfen Sie Artikelwerte",
         "PARAGRAPH_3": "Die Werte der Artikel geben an, wie viel ein Artikel in der MM2-Handelsgemeinschaft wert ist. Diese Werte werden von Websites in Handelsprüfern verwendet, um Handelsgeschäfte zu vergleichen und zu berechnen. Die Werte werden durch mehrere Faktoren bestimmt, darunter Seltenheit, Nachfrage, Angebot und die Schwierigkeit, den Artikel zu erwerben.",
-        "PARAGRAPH_3B": "Begehrte Gegenstände mit begrenzter Verfügbarkeit haben einen höheren Wert, während gewöhnliche Gegenstände, die leicht zu bekommen sind, einen geringeren Wert haben. Spieler können die BloxSwaps MM2-Werteliste nutzen, um sich über aktuelle Markttrends auf dem Laufenden zu halten und den Wert eines bestimmten Gegenstands zu überprüfen. Die Liste wird regelmäßig aktualisiert, um die tatsächlichen Handelsaktivitäten widerzuspiegeln, sodass Sie zuverlässige Informationen erhalten."
+        "PARAGRAPH_3B": "Begehrte Gegenstände mit begrenzter Verfügbarkeit haben einen höheren Wert, während gewöhnliche Gegenstände, die leicht zu bekommen sind, einen geringeren Wert haben. Spieler können die <valuesLink>BloxSwaps MM2-Werteliste</valuesLink> nutzen, um sich über aktuelle Markttrends auf dem Laufenden zu halten und den Wert eines bestimmten Gegenstands zu überprüfen. Die Liste wird regelmäßig aktualisiert, um die tatsächlichen Handelsaktivitäten widerzuspiegeln, sodass Sie zuverlässige Informationen erhalten."
       }
     },
     "HOME_PAGE": {

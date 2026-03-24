@@ -647,11 +647,47 @@
       "POSTS_SECTION": {
         "TITLE_PREFIX": "Mensagens em",
         "DEFAULT_POST_IMAGE_ALT": "Publicar imagem",
-        "READ_ARTICLE_LINK": "Ler o artigo"
+        "READ_ARTICLE_LINK": "Ler o artigo",
+        "UNKNOWN_DATE": "Data desconhecida"
       },
       "NO_POSTS": {
         "MESSAGE": "Não foram encontradas mensagens nesta categoria.",
         "BACK_TO_BLOG_LINK": "Voltar ao Blogue"
+      },
+      "PAGINATION": {
+        "PREVIOUS": "Anterior",
+        "NEXT": "Seguinte"
+      }
+    },
+    "BLOG_AUTHOR": {
+      "METADATA": {
+        "AUTHOR_NOT_FOUND_TITLE": "Autor não encontrado",
+        "AUTHOR_NOT_FOUND_DESCRIPTION": "O autor que procura não foi encontrado.",
+        "TITLE_PREFIX": "Artigos de",
+        "DESCRIPTION_PREFIX": "Leia todos os artigos escritos por",
+        "DESCRIPTION": "Leia todos os artigos BloxSwaps escritos por {name}. Notícias Roblox, guias MM2, dicas de troca e análises de valor de itens MM2."
+      },
+      "BREADCRUMBS": {
+        "HOME": "Início",
+        "BLOG": "Blog"
+      },
+      "HERO": {
+        "DEFAULT_AUTHOR_IMAGE_ALT": "Imagem de perfil do autor",
+        "ARTICLE_SINGULAR": "artigo",
+        "ARTICLE_PLURAL": "artigos"
+      },
+      "POSTS_SECTION": {
+        "TITLE_PREFIX": "Artigos de",
+        "DEFAULT_POST_IMAGE_ALT": "Imagem do artigo",
+        "READ_ARTICLE_LINK": "Ler o artigo"
+      },
+      "NO_POSTS": {
+        "MESSAGE": "Nenhum artigo encontrado para este autor.",
+        "BACK_TO_BLOG_LINK": "Voltar ao Blogue"
+      },
+      "PAGINATION": {
+        "PREVIOUS": "Anterior",
+        "NEXT": "Seguinte"
       }
     },
     "VALUE_SHEET": {
@@ -730,7 +766,7 @@
         "PARAGRAPH_2_OUTRO": "Quando vir os dois valores, compare-os para determinar se a troca vale a pena. Se o seu lado mostrar um valor mais baixo do que o lado deles, está a ganhar a troca. Se ambos os valores forem iguais ou muito próximos, é um negócio justo. Se o seu lado apresentar um valor mais elevado, está a perder e deve reconsiderar ou negociar artigos melhores. Utilize esta informação antes de aceitar qualquer troca para evitar dar objectos valiosos por menos do que valem.",
         "HEADING_3": "Como verificar os valores dos itens",
         "PARAGRAPH_3": "Os valores dos itens representam o quanto um item vale na comunidade de trocas da MM2. Esses valores são o que os sites usam nos verificadores de comércio para comparar e calcular os negócios. Os valores são determinados por vários factores, incluindo a raridade, a procura, a oferta e a dificuldade de obtenção do item.",
-        "PARAGRAPH_3B": "Os itens de alta demanda com disponibilidade limitada terão valores mais altos, enquanto os itens comuns que são fáceis de obter terão valores mais baixos. Os jogadores podem usar a lista de valores do BloxSwaps MM2 para se manterem actualizados com as tendências actuais do mercado e verificar o valor de um determinado item. A lista é actualizada regularmente para refletir a atividade comercial real, dando-lhe informações fiáveis."
+        "PARAGRAPH_3B": "Os itens de alta demanda com disponibilidade limitada terão valores mais altos, enquanto os itens comuns que são fáceis de obter terão valores mais baixos. Os jogadores podem usar a <valuesLink>lista de valores do BloxSwaps MM2</valuesLink> para se manterem actualizados com as tendências actuais do mercado e verificar o valor de um determinado item. A lista é actualizada regularmente para refletir a atividade comercial real, dando-lhe informações fiáveis."
       }
     },
     "HOME_PAGE": {
@@ -787,6 +823,12 @@
             "DESCRIPTION": "Não perca tempo à procura de pessoas com quem negociar. O nosso sistema funciona automaticamente 24 horas por dia, 7 dias por semana. Receberá os seus novos itens assim que clicar no botão."
           }
         }
+      },
+      "LATEST_BLOGS_SECTION": {
+        "HEADING": "O MAIS RECENTE DO NOSSO <accent>BLOG</accent>",
+        "SUBTITLE": "Dicas, guias e atualizações para ajudá-lo a tradear de forma mais inteligente.",
+        "READ_ARTICLE": "Ler artigo",
+        "VIEW_ALL": "Ver todos os artigos"
       },
       "CTA_SECTION": {
         "HEADING_LINE_1": "COMECE A ATUALIZAR",

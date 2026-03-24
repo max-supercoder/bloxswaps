@@ -1,12 +1,12 @@
-import config from "@web/data/i18n-shared.config";
+import { defaultLocale, locales } from "@web/data/i18n-shared.config";
 import { defineRouting } from "next-intl/routing";
 
 export const routing = defineRouting({
   // A list of all locales that are supported
-  locales: config.locales,
+  locales: locales,
 
   // Used when no locale matches
-  defaultLocale: config.defaultLocale,
+  defaultLocale: defaultLocale,
   localePrefix: "as-needed",
 
   pathnames: {
@@ -18,6 +18,7 @@ export const routing = defineRouting({
     "/admin/trades": "/admin/trades",
     "/admin/system": "/admin/system",
     "/blog": "/blog",
+    "/blog/[slug]": "/blog/[slug]",
     "/terms-of-service": "/terms-of-service",
     "/privacy-policy": "/privacy-policy",
     "/refund-policy": "/refund-policy",
@@ -25,5 +26,6 @@ export const routing = defineRouting({
     "/profile": "/profile",
     "/values": "/values",
     "/mm2-trade-checker": "/mm2-trade-checker",
+    "/translate-blog": "/translate-blog",
   },
 });

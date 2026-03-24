@@ -15,6 +15,7 @@ query GetBlogPostCollection(
       sys {
         id
         firstPublishedAt
+        publishedAt
       }
       title
       description
@@ -35,6 +36,9 @@ query GetBlogPostCollection(
       }
       author {
         name
+        bio
+        jobTitle
+        socialLinks
         profileImage {
           url
           title

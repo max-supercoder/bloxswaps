@@ -647,11 +647,47 @@
       "POSTS_SECTION": {
         "TITLE_PREFIX": "Postes en",
         "DEFAULT_POST_IMAGE_ALT": "Image de publication",
-        "READ_ARTICLE_LINK": "Lire l'article"
+        "READ_ARTICLE_LINK": "Lire l'article",
+        "UNKNOWN_DATE": "Date inconnue"
       },
       "NO_POSTS": {
         "MESSAGE": "Aucun poste n'a été trouvé dans cette catégorie.",
         "BACK_TO_BLOG_LINK": "Retour au blog"
+      },
+      "PAGINATION": {
+        "PREVIOUS": "Précédent",
+        "NEXT": "Suivant"
+      }
+    },
+    "BLOG_AUTHOR": {
+      "METADATA": {
+        "AUTHOR_NOT_FOUND_TITLE": "Auteur introuvable",
+        "AUTHOR_NOT_FOUND_DESCRIPTION": "L'auteur que vous recherchez est introuvable.",
+        "TITLE_PREFIX": "Articles de",
+        "DESCRIPTION_PREFIX": "Lisez tous les articles écrits par",
+        "DESCRIPTION": "Parcourez tous les articles BloxSwaps écrits par {name}. Actualités Roblox, guides MM2, conseils de trading et analyses de la valeur des objets MM2."
+      },
+      "BREADCRUMBS": {
+        "HOME": "Accueil",
+        "BLOG": "Blog"
+      },
+      "HERO": {
+        "DEFAULT_AUTHOR_IMAGE_ALT": "Photo de profil de l'auteur",
+        "ARTICLE_SINGULAR": "article",
+        "ARTICLE_PLURAL": "articles"
+      },
+      "POSTS_SECTION": {
+        "TITLE_PREFIX": "Articles de",
+        "DEFAULT_POST_IMAGE_ALT": "Image de l'article",
+        "READ_ARTICLE_LINK": "Lire l'article"
+      },
+      "NO_POSTS": {
+        "MESSAGE": "Aucun article trouvé pour cet auteur.",
+        "BACK_TO_BLOG_LINK": "Retour au blog"
+      },
+      "PAGINATION": {
+        "PREVIOUS": "Précédent",
+        "NEXT": "Suivant"
       }
     },
     "VALUE_SHEET": {
@@ -691,7 +727,7 @@
         "TITLE": "MM2 Trade Checker | Calculateur de transactions Murder Mystery 2",
         "DESC": "Vérifiez instantanément les valeurs des transactions MM2. Comparez les articles, vérifiez l'équité des échanges et évitez les pertes grâce à notre outil de vérification des transactions Murder Mystery 2."
       },
-      "TITLE": "MM2 Trade Checker",
+      "TITLE": "Vérificateur de Transactions MM2",
       "SUBTITLE": "Calculateur de valeur MM2 - Vérifiez instantanément si les transactions sont équitables.",
       "YOUR_OFFER": "Votre offre",
       "THEIR_OFFER": "Leur offre",
@@ -730,7 +766,7 @@
         "PARAGRAPH_2_OUTRO": "Une fois que vous voyez les deux valeurs, comparez-les pour déterminer si l'échange en vaut la peine. Si votre côté affiche une valeur inférieure à celle de l'autre côté, vous gagnez l'échange. Si les deux valeurs sont égales ou très proches, c'est un échange équitable. Si votre côté affiche une valeur supérieure, vous perdez et devriez reconsidérer ou négocier pour obtenir de meilleurs objets. Utilisez ces informations avant d'accepter tout échange afin d'éviter de céder des objets de valeur pour moins que leur valeur réelle.",
         "HEADING_3": "Comment vérifier la valeur des articles",
         "PARAGRAPH_3": "Les valeurs des articles représentent la valeur d'un article dans la communauté commerciale MM2. Ces valeurs sont utilisées par les sites web dans les vérificateurs commerciaux pour comparer et calculer les transactions. Les valeurs sont déterminées par plusieurs facteurs, notamment la rareté, la demande, l'offre et la difficulté à obtenir l'article.",
-        "PARAGRAPH_3B": "Les objets rares très recherchés auront une valeur plus élevée, tandis que les objets courants faciles à obtenir auront une valeur plus faible. Les joueurs peuvent utiliser la liste des valeurs BloxSwaps MM2 pour se tenir informés des tendances actuelles du marché et vérifier la valeur d'un objet particulier. La liste est régulièrement mise à jour afin de refléter l'activité réelle du marché, vous fournissant ainsi des informations fiables."
+        "PARAGRAPH_3B": "Les objets rares très recherchés auront une valeur plus élevée, tandis que les objets courants faciles à obtenir auront une valeur plus faible. Les joueurs peuvent utiliser la <valuesLink>liste des valeurs BloxSwaps MM2</valuesLink> pour se tenir informés des tendances actuelles du marché et vérifier la valeur d'un objet particulier. La liste est régulièrement mise à jour afin de refléter l'activité réelle du marché, vous fournissant ainsi des informations fiables."
       }
     },
     "HOME_PAGE": {

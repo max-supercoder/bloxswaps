@@ -1,6 +1,6 @@
 import env from "@web/env.mjs";
 import type { Messages } from "@web/src/@types/i18n";
-import type { Locale } from "@web/src/i18n/request";
+import type { Locale } from "@web/src/i18n/utils";
 import generateSEO from "@web/src/utils/seo";
 import { getMessages, getTranslations } from "next-intl/server";
 import FAQPageClient from "./client"; // Renamed import for clarity

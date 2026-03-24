@@ -1,7 +1,9 @@
 import type { Href } from "@web/data/Navigation";
 import { env } from "@web/env.mjs";
-import type { Locale } from "@web/src/i18n/request";
+import { routing } from "@web/src/i18n/routing";
 import type { Metadata } from "next";
+import { hasLocale } from "next-intl";
+import type { Locale } from "../i18n/utils";
 
 const defaultSEO: Metadata = {
   metadataBase: new URL(env.NEXT_PUBLIC_SITE_DOMAIN ?? "http://localhost:3000"),
@@ -38,11 +40,18 @@ export function generateBreadcrumbListSchema(
   items: BreadcrumbItemSchema[],
   locale: Locale,
 ): object {
-  const siteUrl = env.NEXT_PUBLIC_SITE_DOMAIN
-    ? `https://${env.NEXT_PUBLIC_SITE_DOMAIN}`
-    : "http://localhost:3000";
+  const locales = routing.locales;
+  let siteUrl = "http://localhost:3000";
+  if (env.NEXT_PUBLIC_SITE_DOMAIN) {
+    siteUrl = env.NEXT_PUBLIC_SITE_DOMAIN.startsWith("http")
+      ? env.NEXT_PUBLIC_SITE_DOMAIN
+      : `https://${env.NEXT_PUBLIC_SITE_DOMAIN}`;
+  }
 
-  const localePrefix = locale === "en" || !locale ? "" : `/${locale}`;
+  const localePrefix =
+    (hasLocale(locales, locale) && locale === "en") || !locale
+      ? ""
+      : `/${locale}`;
 
   return {
     "@context": "https://schema.org",
@@ -74,7 +83,7 @@ export function generateBreadcrumbListSchema(
  */
 export function generateHreflangAlternates(
   pathname: string,
-  locales: string[],
+  locales: typeof routing.locales,
   defaultLocale = "en",
 ): Record<string, string> {
   const baseUrl = env.NEXT_PUBLIC_SITE_DOMAIN?.startsWith("http")

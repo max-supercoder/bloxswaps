@@ -3,7 +3,7 @@ import {
   type BreadcrumbItemSchema,
   generateBreadcrumbListSchema,
 } from "@web/src/utils/seo";
-import type { Locale } from "../i18n/request";
+import type { Locale } from "../i18n/utils";
 import JsonLd from "./JsonLd";
 
 interface BreadcrumbsProps {

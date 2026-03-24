@@ -649,11 +649,47 @@
       "POSTS_SECTION": {
         "TITLE_PREFIX": "المقالات في",
         "DEFAULT_POST_IMAGE_ALT": "صورة المقال",
-        "READ_ARTICLE_LINK": "قراءة المقال"
+        "READ_ARTICLE_LINK": "قراءة المقال",
+        "UNKNOWN_DATE": "تاريخ غير معروف"
       },
       "NO_POSTS": {
         "MESSAGE": "لا توجد مقالات في هذه الفئة.",
         "BACK_TO_BLOG_LINK": "العودة إلى المدونة"
+      },
+      "PAGINATION": {
+        "PREVIOUS": "السابق",
+        "NEXT": "التالي"
+      }
+    },
+    "BLOG_AUTHOR": {
+      "METADATA": {
+        "AUTHOR_NOT_FOUND_TITLE": "الكاتب غير موجود",
+        "AUTHOR_NOT_FOUND_DESCRIPTION": "الكاتب الذي تبحث عنه غير موجود.",
+        "TITLE_PREFIX": "مقالات",
+        "DESCRIPTION_PREFIX": "اقرأ جميع المقالات المكتوبة بقلم",
+        "DESCRIPTION": "اقرأ جميع مقالات BloxSwaps المكتوبة بقلم {name}. أخبار Roblox، أدلة MM2، نصائح التداول وتحليلات قيمة عناصر MM2."
+      },
+      "BREADCRUMBS": {
+        "HOME": "الرئيسية",
+        "BLOG": "المدونة"
+      },
+      "HERO": {
+        "DEFAULT_AUTHOR_IMAGE_ALT": "صورة الملف الشخصي للكاتب",
+        "ARTICLE_SINGULAR": "مقالة",
+        "ARTICLE_PLURAL": "مقالات"
+      },
+      "POSTS_SECTION": {
+        "TITLE_PREFIX": "مقالات",
+        "DEFAULT_POST_IMAGE_ALT": "صورة المقال",
+        "READ_ARTICLE_LINK": "قراءة المقال"
+      },
+      "NO_POSTS": {
+        "MESSAGE": "لم يتم العثور على مقالات لهذا الكاتب.",
+        "BACK_TO_BLOG_LINK": "العودة إلى المدونة"
+      },
+      "PAGINATION": {
+        "PREVIOUS": "السابق",
+        "NEXT": "التالي"
       }
     },
     "VALUE_SHEET": {
@@ -789,6 +825,12 @@
             "DESCRIPTION": "لا تضيع الوقت في البحث عن أشخاص للتريد معهم. نظامنا يعمل تلقائياً 24/7. تحصل على أغراضك الجديدة فور الضغط على الزر."
           }
         }
+      },
+      "LATEST_BLOGS_SECTION": {
+        "HEADING": "أحدث مقالات <accent>مدونتنا</accent>",
+        "SUBTITLE": "نصائح وأدلة وتحديثات لمساعدتك على التريد بشكل أذكى.",
+        "READ_ARTICLE": "اقرأ المقال",
+        "VIEW_ALL": "عرض جميع المقالات"
       },
       "CTA_SECTION": {
         "HEADING_LINE_1": "ابدأ ترقية",

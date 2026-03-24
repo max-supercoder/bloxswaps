@@ -12,6 +12,7 @@ import CTASection from "./_components/CTASection";
 import ExpandedFAQsSEOSection from "./_components/ExpandedFAQsSEOSection";
 import HeroSection from "./_components/HeroSection";
 import HowItWorksSection from "./_components/HowItWorksSection";
+import LatestBlogsSection from "./_components/LatestBlogsSection";
 import MostTradedSection from "./_components/MostTradedSection";
 
 export const revalidate = 3600;
@@ -92,6 +93,7 @@ export default async function HomePage() {
       <MostTradedSection items={topItems} />
       <HowItWorksSection />
       <CreatorsSection />
+      <LatestBlogsSection />
       <CTASection />
       <ExpandedFAQsSEOSection />
     </div>

@@ -11,9 +11,12 @@ import MicrosoftClarity from "@web/src/components/analytics/Clarity";
 import { ReactScanInit } from "@web/src/components/core/ReactScanInit";
 import CrispChat from "@web/src/components/layout/Crisp";
 import LocalizedToasts from "@web/src/components/layout/LocalizedToasts";
-import type { Locale } from "@web/src/i18n/request";
 import dynamic from "next/dynamic";
-import { type AbstractIntlMessages, NextIntlClientProvider } from "next-intl";
+import {
+  type AbstractIntlMessages,
+  type Locale,
+  NextIntlClientProvider,
+} from "next-intl";
 import { GoogleAnalytics } from "nextjs-google-analytics";
 import { useEffect, useMemo, useState } from "react";
 

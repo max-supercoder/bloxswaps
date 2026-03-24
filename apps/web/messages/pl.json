@@ -647,11 +647,47 @@
       "POSTS_SECTION": {
         "TITLE_PREFIX": "Posty w",
         "DEFAULT_POST_IMAGE_ALT": "Obraz pocztowy",
-        "READ_ARTICLE_LINK": "Przeczytaj artykuł"
+        "READ_ARTICLE_LINK": "Przeczytaj artykuł",
+        "UNKNOWN_DATE": "Nieznana data"
       },
       "NO_POSTS": {
         "MESSAGE": "Nie znaleziono żadnych postów w tej kategorii.",
         "BACK_TO_BLOG_LINK": "Powrót do bloga"
+      },
+      "PAGINATION": {
+        "PREVIOUS": "Poprzedni",
+        "NEXT": "Następny"
+      }
+    },
+    "BLOG_AUTHOR": {
+      "METADATA": {
+        "AUTHOR_NOT_FOUND_TITLE": "Autor nie znaleziony",
+        "AUTHOR_NOT_FOUND_DESCRIPTION": "Szukany autor nie został znaleziony.",
+        "TITLE_PREFIX": "Artykuły autora",
+        "DESCRIPTION_PREFIX": "Przeczytaj wszystkie artykuły napisane przez",
+        "DESCRIPTION": "Przeczytaj wszystkie artykuły BloxSwaps napisane przez {name}. Aktualności Roblox, poradniki MM2, porady dotyczące handlu i analizy wartości przedmiotów MM2."
+      },
+      "BREADCRUMBS": {
+        "HOME": "Główna",
+        "BLOG": "Blog"
+      },
+      "HERO": {
+        "DEFAULT_AUTHOR_IMAGE_ALT": "Zdjęcie profilowe autora",
+        "ARTICLE_SINGULAR": "artykuł",
+        "ARTICLE_PLURAL": "artykułów"
+      },
+      "POSTS_SECTION": {
+        "TITLE_PREFIX": "Artykuły autora",
+        "DEFAULT_POST_IMAGE_ALT": "Obraz artykułu",
+        "READ_ARTICLE_LINK": "Przeczytaj artykuł"
+      },
+      "NO_POSTS": {
+        "MESSAGE": "Nie znaleziono artykułów tego autora.",
+        "BACK_TO_BLOG_LINK": "Powrót do bloga"
+      },
+      "PAGINATION": {
+        "PREVIOUS": "Poprzedni",
+        "NEXT": "Następny"
       }
     },
     "VALUE_SHEET": {
@@ -691,7 +727,7 @@
         "TITLE": "MM2 Trade Checker | Kalkulator handlowy Murder Mystery 2",
         "DESC": "Natychmiastowe sprawdzanie wartości transakcji MM2. Porównuj przedmioty, sprawdzaj, czy transakcje są uczciwe i unikaj strat dzięki naszemu dokładnemu narzędziu do sprawdzania transakcji Murder Mystery 2."
       },
-      "TITLE": "MM2 Trade Checker",
+      "TITLE": "Sprawdzacz Handlowy MM2",
       "SUBTITLE": "Kalkulator wartości MM2 - natychmiast sprawdź, czy transakcje są uczciwe",
       "YOUR_OFFER": "Twoja oferta",
       "THEIR_OFFER": "Ich oferta",
@@ -730,7 +766,7 @@
         "PARAGRAPH_2_OUTRO": "Gdy zobaczysz obie wartości, porównaj je, aby określić, czy transakcja jest tego warta. Jeśli Twoja strona pokazuje niższą wartość niż ich strona, wygrywasz transakcję. Jeśli obie wartości są równe lub bardzo zbliżone, jest to uczciwa transakcja. Jeśli twoja strona pokazuje wyższą wartość, przegrywasz i powinieneś ponownie rozważyć lub negocjować lepsze przedmioty. Skorzystaj z tych informacji przed zaakceptowaniem jakiejkolwiek transakcji, aby uniknąć oddawania cennych przedmiotów za mniej niż są warte.",
         "HEADING_3": "Jak sprawdzić wartości pozycji",
         "PARAGRAPH_3": "Wartości przedmiotów reprezentują wartość przedmiotu w społeczności handlowej MM2. Wartości te są używane przez strony internetowe w narzędziach do sprawdzania transakcji w celu porównywania i obliczania transakcji. Wartości są określane przez kilka czynników, w tym rzadkość, popyt, podaż i trudność zdobycia przedmiotu.",
-        "PARAGRAPH_3B": "Boginie o wysokim popycie i ograniczonej dostępności będą miały wyższe wartości, podczas gdy powszechne przedmioty, które są łatwe do zdobycia, będą miały niższe wartości. Gracze mogą korzystać z listy wartości BloxSwaps MM2, aby być na bieżąco z aktualnymi trendami rynkowymi i sprawdzać, ile warte są poszczególne przedmioty. Lista jest regularnie aktualizowana, aby odzwierciedlić rzeczywistą aktywność handlową, zapewniając wiarygodne informacje."
+        "PARAGRAPH_3B": "Boginie o wysokim popycie i ograniczonej dostępności będą miały wyższe wartości, podczas gdy powszechne przedmioty, które są łatwe do zdobycia, będą miały niższe wartości. Gracze mogą korzystać z <valuesLink>listy wartości BloxSwaps MM2</valuesLink>, aby być na bieżąco z aktualnymi trendami rynkowymi i sprawdzać, ile warte są poszczególne przedmioty. Lista jest regularnie aktualizowana, aby odzwierciedlić rzeczywistą aktywność handlową, zapewniając wiarygodne informacje."
       }
     },
     "HOME_PAGE": {

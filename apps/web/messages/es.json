@@ -647,11 +647,47 @@
       "POSTS_SECTION": {
         "TITLE_PREFIX": "Puestos en",
         "DEFAULT_POST_IMAGE_ALT": "Publicar imagen",
-        "READ_ARTICLE_LINK": "Leer el artículo"
+        "READ_ARTICLE_LINK": "Leer el artículo",
+        "UNKNOWN_DATE": "Fecha desconocida"
       },
       "NO_POSTS": {
         "MESSAGE": "No se han encontrado entradas en esta categoría.",
         "BACK_TO_BLOG_LINK": "Volver al blog"
+      },
+      "PAGINATION": {
+        "PREVIOUS": "Anterior",
+        "NEXT": "Siguiente"
+      }
+    },
+    "BLOG_AUTHOR": {
+      "METADATA": {
+        "AUTHOR_NOT_FOUND_TITLE": "Autor no encontrado",
+        "AUTHOR_NOT_FOUND_DESCRIPTION": "El autor que buscas no pudo ser encontrado.",
+        "TITLE_PREFIX": "Artículos de",
+        "DESCRIPTION_PREFIX": "Lee todos los artículos escritos por",
+        "DESCRIPTION": "Lee todos los artículos de BloxSwaps escritos por {name}. Noticias de Roblox, guías de MM2, consejos de intercambio y análisis del valor de objetos MM2."
+      },
+      "BREADCRUMBS": {
+        "HOME": "Inicio",
+        "BLOG": "Blog"
+      },
+      "HERO": {
+        "DEFAULT_AUTHOR_IMAGE_ALT": "Imagen de perfil del autor",
+        "ARTICLE_SINGULAR": "artículo",
+        "ARTICLE_PLURAL": "artículos"
+      },
+      "POSTS_SECTION": {
+        "TITLE_PREFIX": "Artículos de",
+        "DEFAULT_POST_IMAGE_ALT": "Imagen del artículo",
+        "READ_ARTICLE_LINK": "Leer el artículo"
+      },
+      "NO_POSTS": {
+        "MESSAGE": "No se encontraron artículos para este autor.",
+        "BACK_TO_BLOG_LINK": "Volver al blog"
+      },
+      "PAGINATION": {
+        "PREVIOUS": "Anterior",
+        "NEXT": "Siguiente"
       }
     },
     "VALUE_SHEET": {
@@ -691,7 +727,7 @@
         "TITLE": "MM2 Trade Checker | Calculadora de operaciones de Murder Mystery 2",
         "DESC": "Comprueba al instante los valores de las transacciones de MM2. Compara artículos, verifica que las transacciones sean justas y evita pérdidas con nuestro preciso verificador de transacciones de Murder Mystery 2."
       },
-      "TITLE": "MM2 Trade Checker",
+      "TITLE": "Comprobador de Operaciones MM2",
       "SUBTITLE": "Calculadora de valor MM2: comprueba al instante si las operaciones son justas.",
       "YOUR_OFFER": "Tu oferta",
       "THEIR_OFFER": "Su oferta",
@@ -730,7 +766,7 @@
         "PARAGRAPH_2_OUTRO": "Una vez que veas ambos valores, compáralos para determinar si el intercambio vale la pena. Si tu lado muestra un valor inferior al de ellos, estás ganando el intercambio. Si ambos valores son iguales o muy similares, es un trato justo. Si tu lado muestra un valor superior, estás perdiendo y deberías reconsiderar o negociar para obtener mejores artículos. Utiliza esta información antes de aceptar cualquier intercambio para evitar regalar artículos valiosos por menos de lo que valen.",
         "HEADING_3": "Cómo comprobar los valores de los artículos",
         "PARAGRAPH_3": "Los valores de los artículos representan cuánto vale un artículo en la comunidad comercial MM2. Estos valores son los que utilizan los sitios web en los verificadores comerciales para comparar y calcular las transacciones. Los valores se determinan en función de varios factores, entre los que se incluyen la rareza, la demanda, la oferta y la dificultad para obtener el artículo.",
-        "PARAGRAPH_3B": "Los artículos Godly muy demandados y con disponibilidad limitada tendrán un valor más alto, mientras que los artículos comunes y fáciles de conseguir tendrán un valor más bajo. Los jugadores pueden utilizar la lista de valores de BloxSwaps MM2 para mantenerse al día de las tendencias actuales del mercado y comprobar cuánto vale un artículo en concreto. La lista se actualiza periódicamente para reflejar la actividad comercial real, lo que le proporciona información fiable."
+        "PARAGRAPH_3B": "Los artículos Godly muy demandados y con disponibilidad limitada tendrán un valor más alto, mientras que los artículos comunes y fáciles de conseguir tendrán un valor más bajo. Los jugadores pueden utilizar la <valuesLink>lista de valores de BloxSwaps MM2</valuesLink> para mantenerse al día de las tendencias actuales del mercado y comprobar cuánto vale un artículo en concreto. La lista se actualiza periódicamente para reflejar la actividad comercial real, lo que le proporciona información fiable."
       }
     },
     "HOME_PAGE": {
@@ -787,6 +823,12 @@
             "DESCRIPTION": "No pierdas tiempo buscando personas con las que comerciar. Nuestro sistema funciona automáticamente las 24 horas del día, los 7 días de la semana. Obtendrás tus nuevos artículos tan pronto como pulses el botón."
           }
         }
+      },
+      "LATEST_BLOGS_SECTION": {
+        "HEADING": "LO ÚLTIMO DE NUESTRO <accent>BLOG</accent>",
+        "SUBTITLE": "Consejos, guías y actualizaciones para ayudarte a tradear con más inteligencia.",
+        "READ_ARTICLE": "Leer artículo",
+        "VIEW_ALL": "Ver todos los artículos"
       },
       "CTA_SECTION": {
         "HEADING_LINE_1": "EMPIEZA MEJORA",
