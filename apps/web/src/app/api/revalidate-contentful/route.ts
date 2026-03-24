@@ -1,74 +1,80 @@
 import { env } from "@web/env.mjs";
 import { routing } from "@web/src/i18n/routing";
+import { translateBlogEntry } from "@web/src/lib/contentful/translate-blog";
 import { revalidatePath, revalidateTag } from "next/cache";
 import { NextResponse } from "next/server";
 
+function blogPath(locale: string, slug: string) {
+  return locale === "en" ? `/blog/${slug}` : `/${locale}/blog/${slug}`;
+}
+
+function blogIndexPath(locale: string) {
+  return locale === "en" ? "/blog" : `/${locale}/blog`;
+}
+
 export async function POST(request: Request) {
   const secret = request.headers.get("secret");
-  if (secret !== env.REVALIDATE_SECRET) {
+  if (secret !== env.REVALIDATE_SECRET)
     return NextResponse.json({ message: "Unauthorized" }, { status: 401 });
-  }
 
   const body = await request.json();
-
-  revalidateTag("contentful", { expire: 0 });
-
+  const contentType = body.sys?.contentType?.sys?.id;
   const isDeleted = body.sys?.type === "DeletedEntry";
-
-  if (isDeleted) {
-    try {
-      for (const locale of routing.locales) {
-        revalidatePath(`/${locale === "en" ? "" : `${locale}/`}blog`);
-      }
-      revalidatePath("/sitemap.xml");
-      return NextResponse.json({
-        revalidated: true,
-        message:
-          "All Contentful cache and blog index pages revalidated due to deleted content",
-      });
-    } catch (error) {
-      return NextResponse.json(
-        { message: "Revalidation error", error: (error as Error).message },
-        { status: 500 },
-      );
-    }
-  }
-
-  const slug =
-    body.fields?.slug?.["en-US"] ?? body.fields?.slug?.en ?? body.sys?.slug;
+  const slug = body.fields?.slug?.["en-US"] ?? body.fields?.slug?.en;
   const locale =
     body.fields?.locale?.["en-US"] ?? body.fields?.locale?.en ?? "en";
-
-  if (slug) {
-    try {
-      const path =
-        locale === "en" ? `/blog/${slug}` : `/${locale}/blog/${slug}`;
-
-      revalidatePath(path);
-      revalidatePath(`/${locale === "en" ? "" : `${locale}/`}blog`);
-      revalidatePath("/sitemap.xml");
-
-      return NextResponse.json({
-        revalidated: true,
-        path,
-        source: "webhook-payload",
-      });
-    } catch (error) {
-      console.error("Failed to revalidate specific path:", error);
-    }
-  }
+  const entryId = body.sys?.id;
+  const revalidated: string[] = [];
 
   try {
-    for (const locale of routing.locales) {
-      revalidatePath(`/${locale === "en" ? "" : `${locale}/`}blog`);
-    }
-    revalidatePath("/sitemap.xml");
+    if (isDeleted) {
+      // Deleted entry: invalidate blog list + all index pages + sitemap
+      revalidateTag("contentful-blog-list", { expire: 0 });
+      revalidated.push("tag:contentful-blog-list");
+      for (const loc of routing.locales) {
+        revalidatePath(blogIndexPath(loc));
+        revalidated.push(`path:${blogIndexPath(loc)}`);
+      }
+      revalidatePath("/sitemap.xml");
+      revalidated.push("path:/sitemap.xml");
+    } else if (contentType === "blog" && slug) {
+      // Blog updated: invalidate the specific post path + the blog list for that locale
+      revalidatePath(blogPath(locale, slug));
+      revalidated.push(`path:${blogPath(locale, slug)}`);
 
-    return NextResponse.json({
-      revalidated: true,
-      message:
-        "All Contentful cache and blog pages revalidated (slug not in webhook payload)",
-    });
+      // Blog list needs refresh (title/description may have changed in listings)
+      revalidateTag("contentful-blog-list", { expire: 0 });
+      revalidated.push("tag:contentful-blog-list");
+
+      // Blog index for this locale
+      revalidatePath(blogIndexPath(locale));
+      revalidated.push(`path:${blogIndexPath(locale)}`);
+
+      revalidatePath("/sitemap.xml");
+      revalidated.push("path:/sitemap.xml");
+
+      // Auto-translate English blogs
+      if (
+        locale === "en" &&
+        entryId &&
+        env.DEEPL_API_KEY &&
+        env.CONTENTFUL_MANAGEMENT_TOKEN
+      ) {
+        translateBlogEntry(entryId).catch((err) =>
+          console.error(`Auto-translate failed for ${entryId}:`, err),
+        );
+      }
+    } else if (contentType === "category") {
+      // Category updated: only invalidate category caches
+      revalidateTag("contentful-categories", { expire: 0 });
+      revalidated.push("tag:contentful-categories");
+    } else {
+      // Unknown content type: conservative invalidation of blog list only
+      revalidateTag("contentful-blog-list", { expire: 0 });
+      revalidated.push("tag:contentful-blog-list");
+    }
+
+    return NextResponse.json({ revalidated: true, targets: revalidated });
   } catch (error) {
     return NextResponse.json(
       { message: "Revalidation error", error: (error as Error).message },

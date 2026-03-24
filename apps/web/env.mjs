@@ -10,6 +10,8 @@ export const env = createEnv({
     CONTENTFUL_PREVIEW_ACCESS_TOKEN: z.string(),
     CONTENTFUL_PREVIEW_SECRET: z.string(),
     REVALIDATE_SECRET: z.string(),
+    DEEPL_API_KEY: z.string().optional(),
+    CONTENTFUL_MANAGEMENT_TOKEN: z.string().optional(),
     ROBLOX_PROXY_URL: z.string(),
     ROBLOX_PROXY_KEY: z.string(),
   },
@@ -47,6 +49,8 @@ export const env = createEnv({
     CONTENTFUL_PREVIEW_ACCESS_TOKEN:
       process.env.CONTENTFUL_PREVIEW_ACCESS_TOKEN,
     CONTENTFUL_PREVIEW_SECRET: process.env.CONTENTFUL_PREVIEW_SECRET,
+    DEEPL_API_KEY: process.env.DEEPL_API_KEY,
+    CONTENTFUL_MANAGEMENT_TOKEN: process.env.CONTENTFUL_MANAGEMENT_TOKEN,
     ROBLOX_PROXY_URL: process.env.ROBLOX_PROXY_URL,
     ROBLOX_PROXY_KEY: process.env.ROBLOX_PROXY_KEY,
     REVALIDATE_SECRET: process.env.REVALIDATE_SECRET,
