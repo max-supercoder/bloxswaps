@@ -4,15 +4,13 @@ import env from "@web/env.mjs";
 import { ContentfulRichText } from "@web/src/app/[locale]/(static)/blog/_components/RichText";
 import { Breadcrumbs } from "@web/src/components/Breadcrumbs";
 import JsonLd from "@web/src/components/JsonLd";
-import { redirect } from "@web/src/i18n/navigation";
-
 import { routing } from "@web/src/i18n/routing";
 import type { BreadcrumbItem } from "@web/src/types/breadcrumbs";
 import { generateBreadcrumbListSchema } from "@web/src/utils/seo"; // Import for breadcrumbs
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { hasLocale } from "next-intl";
 import { getTranslations } from "next-intl/server"; // Import getTranslations
 import BlogAlternatesSetter from "../_components/BlogAlternatesSetter";
@@ -143,7 +141,7 @@ export default async function BlogPostPage({
   const post = await getBlogPost(slug, locale, false);
 
   if (!post) {
-    return redirect({ href: "/blog", locale });
+    return redirect(locale === "en" ? "/blog" : `/${locale}/blog`);
   }
 
   const latestPosts = await getLatestPosts(locale, slug, false);

@@ -154,7 +154,7 @@ const getBlogPost = async (
     const post = result.blogCollection?.items?.[0];
     return (post as BlogPageItem | null) ?? null;
   }
-  return (await cachedGetBlogPost(slug, locale)) ?? fetchBlogPost(slug, locale);
+  return cachedGetBlogPost(slug, locale);
 };
 
 const getLatestPosts = async (
