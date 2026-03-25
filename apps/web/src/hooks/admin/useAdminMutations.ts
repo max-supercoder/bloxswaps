@@ -122,6 +122,48 @@ export function useRescrapePrices() {
   });
 }
 
+export function useUpdateManualPrice() {
+  return useMutation({
+    mutationFn: ({
+      itemDetailsId,
+      manualPrice,
+    }: {
+      itemDetailsId: string;
+      manualPrice: boolean;
+    }) => admin.updateItemManualPrice(itemDetailsId, manualPrice),
+    onSuccess: (_, { manualPrice }) => {
+      addToast({
+        title: "Manual price updated",
+        description: manualPrice
+          ? "Item will no longer be updated by scrapes"
+          : "Item will be updated by the next scrape",
+        color: "success",
+      });
+    },
+    onError,
+  });
+}
+
+export function useCreatePrice() {
+  return useMutation({
+    mutationFn: (data: {
+      itemDetailsId: string;
+      marketPrice: number;
+      buyPrice: number;
+      sellPrice: number;
+      demand: number;
+    }) => admin.createPrice(data),
+    onSuccess: () => {
+      addToast({
+        title: "Price created",
+        description: "New price has been set for this item",
+        color: "success",
+      });
+    },
+    onError,
+  });
+}
+
 export function useToggleTradingStatus() {
   return useMutation({
     mutationFn: (active: boolean) =>
