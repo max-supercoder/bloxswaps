@@ -277,8 +277,8 @@ function TradeGrid(props: TradeGridProps): React.ReactNode {
     if (!gridRef.current) return;
     const gridElement = gridRef.current.querySelector(".grid");
     if (!gridElement) return;
-    const computedStyle = window.getComputedStyle(gridElement);
-    const gridTemplateColumns = computedStyle.gridTemplateColumns;
+    const gridTemplateColumns =
+      window.getComputedStyle(gridElement).gridTemplateColumns;
     if (gridTemplateColumns && gridTemplateColumns !== "none") {
       const newColumnCount = gridTemplateColumns.split(" ").length;
       if (newColumnCount !== columnCount && newColumnCount > 0) {
@@ -289,9 +289,16 @@ function TradeGrid(props: TradeGridProps): React.ReactNode {
 
   useEffect(() => {
     calculateColumnCount();
-    const handleResize = () => calculateColumnCount();
+    let rafId: number;
+    const handleResize = () => {
+      cancelAnimationFrame(rafId);
+      rafId = requestAnimationFrame(calculateColumnCount);
+    };
     window.addEventListener("resize", handleResize);
-    return () => window.removeEventListener("resize", handleResize);
+    return () => {
+      window.removeEventListener("resize", handleResize);
+      cancelAnimationFrame(rafId);
+    };
   }, [calculateColumnCount]);
 
   // Memoize the renderItem function to prevent re-renders
@@ -361,7 +368,7 @@ function TradeGrid(props: TradeGridProps): React.ReactNode {
 
       return (
         <div
-          className="h-full w-full transition-all duration-300 relative z-10
+          className="h-full w-full transition-[transform,box-shadow] duration-300 relative z-10 will-change-transform
                      md:hover:scale-105 md:hover:z-50 md:hover:shadow-[0_25px_50px_rgba(255,255,255,0.05)]
                      md:hover:before:absolute md:hover:before:inset-0 md:hover:before:-z-10
                      md:hover:before:bg-black/40 md:hover:before:backdrop-blur-sm md:hover:before:rounded-md
@@ -445,7 +452,7 @@ function TradeGrid(props: TradeGridProps): React.ReactNode {
       className="relative h-full"
     >
       {error ? (
-        <div className="h-full w-full flex flex-col items-center justify-center rounded-xl">
+        <div className="h-full w-full flex flex-col items-center justify-center rounded-xl animate-slide-fade-in">
           <div className="p-8 text-center flex flex-col items-center justify-center">
             <div className="w-14 h-14 rounded-2xl bg-red-500/10 border border-red-500/20 flex items-center justify-center mb-4">
               <WarningOctagonIcon className="h-7 w-7 text-red-500" />
@@ -453,7 +460,7 @@ function TradeGrid(props: TradeGridProps): React.ReactNode {
             <h3 className="text-lg font-semibold text-white/90 mb-1">
               {t("PAGES.TRADE.TRADE_GRID.FAILED_TO_LOAD")}
             </h3>
-            <p className="text-white/40 text-sm mb-5">{error.message}</p>
+            <p className="text-white/60 text-sm mb-5">{error.message}</p>
             {onRetry && (
               <Button
                 className="bg-linear-to-r from-[#D31027] to-[#EA384D] text-white font-medium px-6 rounded-lg border border-white/10"
@@ -466,7 +473,7 @@ function TradeGrid(props: TradeGridProps): React.ReactNode {
           </div>
         </div>
       ) : isEmpty && hasActiveFilters ? (
-        <div className="h-full w-full flex flex-col items-center justify-center rounded-xl">
+        <div className="h-full w-full flex flex-col items-center justify-center rounded-xl animate-slide-fade-in">
           <div className="p-8 text-center flex flex-col items-center justify-center">
             <div className="w-14 h-14 rounded-2xl bg-yellow-500/10 border border-yellow-500/20 flex items-center justify-center mb-4">
               <WarningOctagonIcon className="h-7 w-7 text-yellow-500" />
@@ -474,7 +481,7 @@ function TradeGrid(props: TradeGridProps): React.ReactNode {
             <h3 className="text-lg font-semibold text-white/90 mb-1">
               {t("PAGES.TRADE.TRADE_GRID.NO_ITEMS_FOUND")}
             </h3>
-            <p className="text-white/40 text-sm mb-5">
+            <p className="text-white/60 text-sm mb-5">
               {t("PAGES.TRADE.TRADE_GRID.TRY_ADJUSTING_FILTERS")}
             </p>
             <ResetFiltersButton side={isRight ? "APP" : "USER"} />
@@ -521,12 +528,12 @@ function TradeGrid(props: TradeGridProps): React.ReactNode {
         </div>
       ) : null}
       {isLocked && (
-        <div className="absolute inset-0 flex items-center justify-center bg-black/40">
-          <div className="p-6 rounded-lg text-center border border-white/8 bg-[#0c0f18] max-w-xs mx-4">
+        <div className="absolute inset-0 flex items-center justify-center bg-black/40 animate-fade-in">
+          <div className="p-6 rounded-lg text-center border border-white/8 bg-[#0c0f18] max-w-xs mx-4 animate-fade-scale-in">
             <h3 className="text-lg font-semibold text-white mb-1.5">
               {t("PAGES.TRADE.TRADE_GRID.ACTIVE_TRADE_IN_PROGRESS")}
             </h3>
-            <p className="text-white/50 text-sm">
+            <p className="text-white/70 text-sm">
               {t("PAGES.TRADE.TRADE_GRID.ACTIVE_TRADE_IN_PROGRESS_DESCRIPTION")}
             </p>
           </div>

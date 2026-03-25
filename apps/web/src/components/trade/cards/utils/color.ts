@@ -1,5 +1,12 @@
 import { ItemRarity } from "@web/src/utils/constants";
 
+/** Shared chroma rainbow border gradient */
+export const CHROMA_BORDER =
+  "linear-gradient(90deg, #D90000, #E0DA32, #01D803, #00D0DA, #3E0FD6, #DC06E0)";
+
+/** Chroma accent color */
+export const CHROMA_COLOR = "#FE02D3";
+
 export const getRarityGradient = (rarity: string): string => {
   switch (rarity) {
     case ItemRarity.UNIQUE:

@@ -42,7 +42,7 @@ const EmptyState = memo(function EmptyState({ message }: { message: string }) {
       <div className="w-16 h-16 rounded-2xl bg-white/5 border border-white/6 flex items-center justify-center">
         <FaBoxOpen className="text-3xl text-white/20" />
       </div>
-      <p className="text-white/50 text-base font-medium leading-tight text-center max-w-xs">
+      <p className="text-white/70 text-base font-medium leading-tight text-center max-w-xs">
         {message}
       </p>
     </div>
@@ -121,10 +121,10 @@ const ItemGrid = memo(function ItemGrid({
             <div className="w-10 h-10 bg-[#0a0d15] rounded-lg overflow-hidden flex items-center justify-center border border-white/5">
               {item.image ? (
                 <Image
-                  unoptimized
                   alt={item.displayName || "Item"}
                   className="w-full h-full object-cover"
                   height={64}
+                  sizes="40px"
                   src={item.image}
                   width={64}
                 />
@@ -157,7 +157,7 @@ const ItemGrid = memo(function ItemGrid({
             {/* Item Price */}
             <div className="text-right ml-2">
               <p
-                className={`font-bold text-xs ${isRight ? "text-[#EA384D]" : "text-emerald-500"}`}
+                className={`font-bold text-xs ${isRight ? "text-accent" : "text-emerald-500"}`}
               >
                 {!isRight && item.currentPrices?.buyPrice && (
                   <span className="flex items-center gap-1">
@@ -549,7 +549,7 @@ const CartModal = function CartModal({
                         : "bg-red-500/10 border-red-500/20 text-red-400"
                   }`}
                 >
-                  <span className="text-white/40 mr-0.5 text-[10px] uppercase tracking-wider">
+                  <span className="text-white/60 mr-0.5 text-[10px] uppercase tracking-wider">
                     {t("PAGES.TRADE.COMMON.NET_ITEMS_VALUE", {
                       abbreviated: String(true),
                     })}
@@ -574,9 +574,11 @@ const CartModal = function CartModal({
               }}
             >
               <button
+                aria-selected={selectedTab === "you-offer"}
                 className={`flex-1 h-full min-h-7 p-1 rounded-lg relative transition-colors ${
-                  selectedTab === "you-offer" ? "text-white" : "text-white/40"
+                  selectedTab === "you-offer" ? "text-white" : "text-white/60"
                 }`}
+                role="tab"
                 type="button"
                 onClick={() => handleTabClick("you-offer")}
               >
@@ -595,9 +597,11 @@ const CartModal = function CartModal({
                 </div>
               </button>
               <button
+                aria-selected={selectedTab === "you-receive"}
                 className={`flex-1 h-full min-h-7 p-1 rounded-lg relative transition-colors ${
-                  selectedTab === "you-receive" ? "text-white" : "text-white/40"
+                  selectedTab === "you-receive" ? "text-white" : "text-white/60"
                 }`}
+                role="tab"
                 type="button"
                 onClick={() => handleTabClick("you-receive")}
               >
@@ -620,6 +624,7 @@ const CartModal = function CartModal({
             <div className="grow overflow-auto p-0">
               <div
                 className={`h-full ${selectedTab === "you-offer" ? "block" : "hidden"}`}
+                role="tabpanel"
               >
                 {selectedSendItems.length > 0 ? (
                   <ItemGrid
@@ -635,6 +640,7 @@ const CartModal = function CartModal({
               </div>
               <div
                 className={`h-full ${selectedTab === "you-receive" ? "block" : "hidden"}`}
+                role="tabpanel"
               >
                 {selectedReceiveItems.length > 0 ? (
                   <ItemGrid
@@ -676,7 +682,12 @@ const CartModal = function CartModal({
                   <PiHandTapDuotone className="text-blue-300" size={14} />
                 </div>
               </div>
-              <Image alt="logo-3d" height={40} src={Logo3D} width={40} />
+              <Image
+                alt="Trade value details"
+                height={40}
+                src={Logo3D}
+                width={40}
+              />
             </button>
           )}
 

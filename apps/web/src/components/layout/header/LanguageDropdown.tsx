@@ -92,7 +92,7 @@ export default function LanguageDropdown() {
         disabled={isEnglishOnly}
       >
         <Image
-          alt={currentFlag.locale}
+          alt={currentFlag.name}
           className="h-4 w-4 rounded-sm"
           src={currentFlag.flag}
         />
@@ -138,7 +138,7 @@ export default function LanguageDropdown() {
                 key={item.locale}
                 startContent={
                   <Image
-                    alt={item.locale}
+                    alt={item.name}
                     className="w-4 h-4 rounded-sm"
                     src={item.flag}
                   />

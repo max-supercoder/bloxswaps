@@ -26,7 +26,12 @@ import {
   useRef,
   useState,
 } from "react";
-import { getRarityColor, getRarityGradient } from "./utils/color";
+import {
+  CHROMA_BORDER,
+  CHROMA_COLOR,
+  getRarityColor,
+  getRarityGradient,
+} from "./utils/color";
 
 // ===== Component Parts =====
 
@@ -45,7 +50,7 @@ function GridItemQuantity({ quantity }: { quantity: number }) {
 
   return (
     <span
-      className={`absolute top-1 right-1 z-10 text-[10px] font-semibold px-1 rounded transition-colors duration-300 ${
+      className={`absolute top-1 right-1 z-10 text-[10px] font-semibold px-1 rounded transition-all duration-300 ${
         flash === "up"
           ? "bg-emerald-500/70 text-white scale-110"
           : flash === "down"
@@ -67,11 +72,11 @@ function GridInCartOverlay({
 }) {
   const t = useTranslations();
   return (
-    <div className="absolute inset-0 bg-black/60 flex items-center justify-center">
+    <div className="absolute inset-0 bg-black/60 flex items-center justify-center animate-fade-in">
       <div
         className="bg-white/12 px-2.5 py-1 rounded border-l-2"
         style={{
-          borderColor: isChroma ? "#FE02D3" : rarityColor,
+          borderColor: isChroma ? CHROMA_COLOR : rarityColor,
         }}
       >
         <span className="text-[10px] font-semibold text-white uppercase tracking-wider">
@@ -85,7 +90,7 @@ function GridInCartOverlay({
 function GridOverstockOverlay() {
   const t = useTranslations();
   return (
-    <div className="absolute inset-0 bg-black/65 flex flex-col items-center justify-center gap-1">
+    <div className="absolute inset-0 bg-black/65 flex flex-col items-center justify-center gap-1 animate-fade-in">
       <WarningOctagonIcon className="h-4 w-4 text-yellow-500" />
       <div className="bg-white/12 px-2.5 py-0.5 rounded border border-yellow-500/40 flex items-center justify-center">
         <span className="text-[9px] text-white/90 font-semibold tracking-wider uppercase leading-none">
@@ -99,7 +104,7 @@ function GridOverstockOverlay() {
 function GridOutOfStockOverlay() {
   const t = useTranslations();
   return (
-    <div className="absolute inset-0 bg-black/65 flex flex-col items-center justify-center gap-1">
+    <div className="absolute inset-0 bg-black/65 flex flex-col items-center justify-center gap-1 animate-fade-in">
       <ProhibitIcon className="h-4 w-4 text-red-400" />
       <div className="bg-white/12 px-2.5 py-0.5 rounded border border-red-400/40 flex items-center justify-center">
         <span className="text-[9px] text-white/90 font-semibold tracking-wider uppercase leading-none">
@@ -213,7 +218,7 @@ function GridItemDetails({
       {/* Price below name */}
       <div className="flex items-center mt-0.5">
         <CoinIcon className="w-3 h-3" />
-        <span className="text-[11px] font-medium text-white/50 ml-0.5">
+        <span className="text-[11px] font-medium text-white/70 ml-0.5">
           {displayPrice}
         </span>
       </div>
@@ -242,12 +247,8 @@ const GridItemCard = ({
   isOverstock?: boolean;
   isOutOfStock?: boolean;
 }) => {
-  // Special chroma properties
-  const chromaBorder =
-    "linear-gradient(90deg, #D90000, #E0DA32, #01D803, #00D0DA, #3E0FD6, #DC06E0)";
-
   const rarityColor = useMemo(
-    () => (item.chroma ? "#FE02D3" : getRarityColor(item.rarity)),
+    () => (item.chroma ? CHROMA_COLOR : getRarityColor(item.rarity)),
     [item.rarity, item.chroma],
   );
 
@@ -394,9 +395,7 @@ const GridItemCard = ({
         {item.chroma && (
           <div
             className="absolute bottom-0 left-0 right-0 h-0.5"
-            style={{
-              background: chromaBorder,
-            }}
+            style={{ background: CHROMA_BORDER }}
           />
         )}
 
@@ -406,8 +405,10 @@ const GridItemCard = ({
         {/* Favorite heart icon — top left */}
         <button
           type="button"
-          aria-label="favorite"
-          className="absolute top-1 left-1 z-10 p-0.5 cursor-pointer"
+          aria-label={
+            isFavorited ? "Remove from favorites" : "Add to favorites"
+          }
+          className="absolute top-1 left-1 z-10 p-2 -m-1.5 cursor-pointer transition-transform duration-150 active:scale-150"
           onClick={handleFavoriteClick}
           onDoubleClick={(e) => e.stopPropagation()}
         >
@@ -439,11 +440,11 @@ const GridItemCard = ({
             <div className="flex justify-center items-center grow-0 mb-0.5 w-full">
               <div className="relative w-16 h-16">
                 <Image
-                  unoptimized
                   alt={item.displayName}
                   className="object-contain"
                   height={200}
                   quality={70}
+                  sizes="64px"
                   src={item.image || fallbackImage}
                   width={200}
                 />
@@ -473,7 +474,7 @@ const GridItemCard = ({
 
         {/* Quantity controls - only show when item is selected */}
         {isSelected && !isInCart && !isOverstock && !isOutOfStock && (
-          <div className="absolute inset-0 bg-black/65 flex flex-col items-center justify-center p-1">
+          <div className="absolute inset-0 bg-black/65 flex flex-col items-center justify-center p-1 animate-fade-scale-in">
             <GridQuantityControls
               disabled={hasActiveTrade}
               maxQuantity={selectedMaxQuantity}

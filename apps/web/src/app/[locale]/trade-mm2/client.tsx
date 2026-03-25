@@ -138,7 +138,7 @@ export default function Client() {
     setAllReceiveItems(
       siteItems
         .filter((item) => (hideOutOfStock ? item.availableQuantity > 0 : true))
-        .filter((item) => item.currentPrices.sellPrice),
+        .filter((item) => item.currentPrices?.sellPrice),
     );
   }, [
     setAllItems,
@@ -261,7 +261,7 @@ export default function Client() {
           .filter((item) =>
             hideOutOfStock ? item.availableQuantity > 0 : true,
           )
-          .filter((item) => item.currentPrices.sellPrice);
+          .filter((item) => item.currentPrices?.sellPrice);
 
   const receiveItems = useMemo(
     () => currentReceiveItems,

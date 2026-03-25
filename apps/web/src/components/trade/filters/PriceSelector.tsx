@@ -214,7 +214,7 @@ export default function PriceSelector({
             classNames={{
               base: "rounded-lg text-white/80 h-7 flex-1 min-w-0",
               input:
-                "outline-none! border-none! ring-0! placeholder:text-white/30 h-7 px-1! text-xs no-spinners caret-white/50",
+                "outline-none! border-none! ring-0! placeholder:text-white/50 h-7 px-1! text-xs no-spinners caret-white/50",
               innerWrapper: "h-full",
               inputWrapper:
                 "h-full min-h-7 pl-2 pr-1 bg-white/4! border border-white/6 rounded-lg shadow-none! after:hidden! group-data-[focus=true]:border-white/10!",
@@ -243,7 +243,7 @@ export default function PriceSelector({
             classNames={{
               base: "rounded-lg text-white/80 h-7 flex-1 min-w-0",
               input:
-                "outline-none! border-none! ring-0! placeholder:text-white/30 h-7 px-1! text-xs no-spinners caret-white/50",
+                "outline-none! border-none! ring-0! placeholder:text-white/50 h-7 px-1! text-xs no-spinners caret-white/50",
               innerWrapper: "h-full",
               inputWrapper:
                 "h-full min-h-7 pl-2 pr-1 bg-white/4! border border-white/6 rounded-lg shadow-none! after:hidden! group-data-[focus=true]:border-white/10!",

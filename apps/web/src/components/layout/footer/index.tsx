@@ -26,8 +26,8 @@ export default async function Footer() {
               <div className="group relative overflow-hidden">
                 <Link className="inline-block" href="/">
                   <Image
-                    priority
                     alt="bloxswaps footer logo"
+                    loading="lazy"
                     className="w-auto h-auto"
                     height={70}
                     src={Logo}

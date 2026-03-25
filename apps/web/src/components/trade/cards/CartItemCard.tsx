@@ -10,7 +10,12 @@ import Image from "next/image";
 import { useTranslations } from "next-intl";
 import { memo, useCallback, useMemo } from "react";
 import { IoMdCart } from "react-icons/io";
-import { getRarityColor, getRarityGradient } from "./utils/color";
+import {
+  CHROMA_BORDER,
+  CHROMA_COLOR,
+  getRarityColor,
+  getRarityGradient,
+} from "./utils/color";
 
 // ===== Component Parts =====
 
@@ -32,7 +37,8 @@ function CartItemHoverOverlay({
   return (
     <button
       type="button"
-      className="absolute inset-0 bg-black/70 flex flex-col items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity duration-200 cursor-pointer z-20 group-hover:backdrop-blur-sm"
+      aria-label="Remove item from cart"
+      className="absolute inset-0 bg-black/75 flex flex-col items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity duration-200 cursor-pointer z-20"
       onClick={(e) => {
         e.stopPropagation();
         onClick();
@@ -61,12 +67,8 @@ const CartItemCard = ({
 }: CartItemCardProps) => {
   const t = useTranslations();
 
-  // Special chroma properties
-  const chromaBorder =
-    "linear-gradient(90deg, #D90000, #E0DA32, #01D803, #00D0DA, #3E0FD6, #DC06E0)";
-
   const rarityColor = useMemo(
-    () => (item.chroma ? "#FE02D3" : getRarityColor(item.rarity)),
+    () => (item.chroma ? CHROMA_COLOR : getRarityColor(item.rarity)),
     [item.rarity, item.chroma],
   );
 
@@ -121,9 +123,7 @@ const CartItemCard = ({
         {item.chroma && (
           <div
             className="absolute bottom-0 left-0 right-0 h-0.5"
-            style={{
-              background: chromaBorder,
-            }}
+            style={{ background: CHROMA_BORDER }}
           />
         )}
 
@@ -139,8 +139,8 @@ const CartItemCard = ({
                 alt={item.displayName}
                 className="object-contain"
                 height={200}
+                sizes="64px"
                 src={item.image || fallbackImage}
-                unoptimized
                 width={200}
               />
             </div>

@@ -17,6 +17,7 @@ interface ProductsActions {
     itemDetailsId: string,
     availableQuantity: number,
   ) => void;
+  batchUpdateQuantities: (updates: Map<string, number>) => void;
 }
 
 const calculatePriceRanges = (
@@ -59,20 +60,31 @@ export const useProductsStore = create<ProductsState & ProductsActions>(
     setAllItems: (items: InventoryItem[]) => set(() => ({ allItems: items })),
     setAllSendItems: (items: InventoryItem[]) =>
       set(() => {
-        const { highestPrice: newHighestPrice, lowestPrice: newLowestPrice } =
+        const { highestPrice: newHigh, lowestPrice: newLow } =
           calculatePriceRanges(items, "buyPrice");
-        useProductFiltersStore.getState().setSendHighestPrice(newHighestPrice);
-        useProductFiltersStore.getState().setSendLowestPrice(newLowestPrice);
+        const filterState = useProductFiltersStore.getState();
+        // Only update filter store when the price bounds actually changed.
+        // The setters overwrite the user's active filter selection, so calling
+        // them unnecessarily (e.g. on SSE quantity updates) resets filters.
+        if (newHigh !== filterState.sendHighestPrice) {
+          filterState.setSendHighestPrice(newHigh);
+        }
+        if (newLow !== filterState.sendLowestPrice) {
+          filterState.setSendLowestPrice(newLow);
+        }
         return { allSendItems: items };
       }),
     setAllReceiveItems: (items: InventoryItem[]) =>
       set(() => {
-        const { highestPrice: newHighestPrice, lowestPrice: newLowestPrice } =
+        const { highestPrice: newHigh, lowestPrice: newLow } =
           calculatePriceRanges(items, "sellPrice");
-        useProductFiltersStore
-          .getState()
-          .setReceiveHighestPrice(newHighestPrice);
-        useProductFiltersStore.getState().setReceiveLowestPrice(newLowestPrice);
+        const filterState = useProductFiltersStore.getState();
+        if (newHigh !== filterState.receiveHighestPrice) {
+          filterState.setReceiveHighestPrice(newHigh);
+        }
+        if (newLow !== filterState.receiveLowestPrice) {
+          filterState.setReceiveLowestPrice(newLow);
+        }
         return { allReceiveItems: items };
       }),
     updateItemQuantity: (itemDetailsId, availableQuantity) =>
@@ -81,7 +93,24 @@ export const useProductsStore = create<ProductsState & ProductsActions>(
           item.id === itemDetailsId ? { ...item, availableQuantity } : item;
         return {
           allItems: state.allItems.map(updateItem),
+          allSendItems: state.allSendItems.map(updateItem),
           allReceiveItems: state.allReceiveItems.map(updateItem),
+        };
+      }),
+    batchUpdateQuantities: (updates) =>
+      set((state) => {
+        if (updates.size === 0) return state;
+        const mapItems = (items: InventoryItem[]) =>
+          items.map((item) => {
+            const qty = updates.get(item.id);
+            return qty !== undefined
+              ? { ...item, availableQuantity: qty }
+              : item;
+          });
+        return {
+          allItems: mapItems(state.allItems),
+          allSendItems: mapItems(state.allSendItems),
+          allReceiveItems: mapItems(state.allReceiveItems),
         };
       }),
   }),
