@@ -32,6 +32,8 @@ const config = new Config({
         pathname: "/**",
       },
       { protocol: "https", hostname: "*.rbxcdn.com" },
+      { protocol: "http", hostname: "www.roblox.com" },
+      { protocol: "https", hostname: "www.roblox.com" },
     ],
   },
 

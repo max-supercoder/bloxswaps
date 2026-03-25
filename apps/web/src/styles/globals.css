@@ -47,6 +47,7 @@
   --color-inputColor: #151824;
   --color-custom-gray: rgba(25, 29, 41, 0.45);
   --color-grey: #323a51;
+  --color-discord: #5865F2;
 
   --background-image-custom-radial: radial-gradient(
     47.97% 135.63% at 82.56% 100%,
@@ -83,6 +84,56 @@
   ::selection {
     background-color: #ea384d;
     color: white;
+  }
+}
+
+@utility animate-fade-in {
+  animation: fade-in 200ms cubic-bezier(0.25, 1, 0.5, 1) both;
+}
+
+@utility animate-fade-scale-in {
+  animation: fade-scale-in 200ms cubic-bezier(0.25, 1, 0.5, 1) both;
+}
+
+@utility animate-slide-fade-in {
+  animation: slide-fade-in 400ms cubic-bezier(0.25, 1, 0.5, 1) both;
+}
+
+@utility animate-grid-pop-in {
+  animation: grid-pop-in 100ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes fade-scale-in {
+  from { opacity: 0; transform: scale(0.92); }
+  to { opacity: 1; transform: scale(1); }
+}
+
+@keyframes slide-fade-in {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes grid-pop-in {
+  from {
+    opacity: 0;
+    transform: scale(0.93);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-fade-in,
+  .animate-fade-scale-in,
+  .animate-slide-fade-in {
+    animation: none !important;
   }
 }
 
