@@ -112,6 +112,33 @@ const updateSettings = async (settings: { "trade.active"?: boolean }) => {
   }
 };
 
+const updateItemManualPrice = async (
+  itemDetailsId: string,
+  manualPrice: boolean,
+) => {
+  try {
+    await api.patch(`/admin/items/${itemDetailsId}/manual-price`, {
+      manualPrice,
+    });
+  } catch (error) {
+    throw handleError(error, "Failed to update manual price");
+  }
+};
+
+const createPrice = async (data: {
+  itemDetailsId: string;
+  marketPrice: number;
+  buyPrice: number;
+  sellPrice: number;
+  demand: number;
+}) => {
+  try {
+    await api.post("/admin/prices", data);
+  } catch (error) {
+    throw handleError(error, "Failed to create price");
+  }
+};
+
 export const admin = {
   incrementUserBalance,
   banUser,
@@ -123,4 +150,6 @@ export const admin = {
   fetchTradeById,
   getSettings,
   updateSettings,
+  updateItemManualPrice,
+  createPrice,
 };
