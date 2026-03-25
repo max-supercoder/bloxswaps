@@ -9,15 +9,20 @@ import Decimal from "decimal.js";
 import Image from "next/image";
 import { useMemo } from "react";
 import CoinIcon from "../../ui/icons/CoinIcon";
-import { getRarityColor, getRarityGradient } from "../cards/utils/color";
-import { CHROMA_BORDER, formatNumber } from "./shared";
+import {
+  CHROMA_BORDER,
+  CHROMA_COLOR,
+  getRarityColor,
+  getRarityGradient,
+} from "../cards/utils/color";
+import { formatNumber } from "./shared";
 
 export type TradeItemWithMeta = TradeItemResponseDto &
   Pick<ItemDetailsResponseDto, "displayName" | "image" | "rarity" | "chroma">;
 
 export function MiniItemCard({ item }: { item: TradeItemWithMeta }) {
   const rarityColor = item.chroma
-    ? "#FE02D3"
+    ? CHROMA_COLOR
     : getRarityColor(item.rarity ?? "COMMON");
   const rarityGradient = getRarityGradient(item.rarity ?? "COMMON");
   const value =
@@ -60,8 +65,8 @@ export function MiniItemCard({ item }: { item: TradeItemWithMeta }) {
                 alt={item.displayName}
                 className="object-contain"
                 height={88}
+                sizes="44px"
                 src={item.image}
-                unoptimized
                 width={88}
               />
             ) : (
@@ -78,7 +83,7 @@ export function MiniItemCard({ item }: { item: TradeItemWithMeta }) {
           </p>
           <div className="flex items-center mt-px">
             <CoinIcon className="w-2.5 h-2.5" />
-            <span className="text-[9px] font-medium text-white/40 ml-0.5">
+            <span className="text-[9px] font-medium text-white/60 ml-0.5">
               {priceDisplay}
             </span>
           </div>
@@ -104,7 +109,7 @@ export function ItemSection({
   emptyLabel: string;
 }) {
   const accentClass =
-    tradeRole === TradeRole.USER ? "text-emerald-500" : "text-[#EA384D]";
+    tradeRole === TradeRole.USER ? "text-emerald-500" : "text-accent";
 
   return (
     <div className="rounded-lg border border-white/6 overflow-hidden">
@@ -119,11 +124,11 @@ export function ItemSection({
           >
             {label}
           </span>
-          <span className="text-[10px] text-white/25 bg-white/4 px-1.5 py-0.5 rounded">
+          <span className="text-[10px] text-white/50 bg-white/4 px-1.5 py-0.5 rounded">
             {count} {count === 1 ? "item" : "items"}
           </span>
         </div>
-        <div className="flex items-center gap-1 text-[11px] text-white/40">
+        <div className="flex items-center gap-1 text-[11px] text-white/60">
           <CoinIcon />
           <span>{formatNumber(totalValue)}</span>
         </div>
@@ -132,12 +137,13 @@ export function ItemSection({
       {/* Item grid */}
       {items.length > 0 ? (
         <div className="grid grid-cols-4 auto-rows-[6.5rem] gap-px bg-white/4">
-          {items.map((item, idx) => (
-            <MiniItemCard key={`${item.id}-${idx}`} item={item} />
+          {items.map((item) => (
+            <MiniItemCard key={item.id} item={item} />
           ))}
           {items.length % 4 !== 0 &&
             Array.from({ length: 4 - (items.length % 4) }).map((_, i) => (
               <div
+                // biome-ignore lint/suspicious/noArrayIndexKey: static filler elements with fixed order
                 key={`filler-${tradeRole}-${items.length}-${i}`}
                 className="h-full w-full bg-[#0c0f18] border border-dashed border-white/6 flex items-center justify-center"
               >
@@ -155,7 +161,7 @@ export function ItemSection({
             ))}
         </div>
       ) : (
-        <p className="py-4 text-center text-xs text-white/25 italic">
+        <p className="py-4 text-center text-xs text-white/50 italic">
           {emptyLabel}
         </p>
       )}

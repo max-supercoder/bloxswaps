@@ -140,7 +140,7 @@ export default function TradeCompletedModal() {
                 initial={{ opacity: 0, y: 6 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: 0.25 }}
-                className="text-white/30 text-xs mt-1"
+                className="text-white/60 text-xs mt-1"
               >
                 {t("COMPLETED.DESCRIPTION")}
               </motion.p>
@@ -170,13 +170,13 @@ export default function TradeCompletedModal() {
                 </div>
 
                 <div className="flex flex-col items-center border-x border-white/6">
-                  <span className="text-[10px] font-semibold uppercase tracking-wider text-white/40">
+                  <span className="text-[10px] font-semibold uppercase tracking-wider text-white/60">
                     {t("COMPLETED.NET_VALUE")}
                   </span>
                   <div className="flex items-center gap-1 mt-1.5">
                     <CoinIcon className="w-3.5 h-3.5" />
                     <span
-                      className={`text-xs font-bold ${isNetPositive ? "text-emerald-400" : "text-[#EA384D]"}`}
+                      className={`text-xs font-bold ${isNetPositive ? "text-emerald-400" : "text-accent"}`}
                     >
                       {isNetPositive ? "+" : ""}
                       {formatNumber(netValue)}
@@ -185,7 +185,7 @@ export default function TradeCompletedModal() {
                 </div>
 
                 <div className="flex flex-col items-center">
-                  <span className="text-[10px] font-semibold uppercase tracking-wider text-[#EA384D]">
+                  <span className="text-[10px] font-semibold uppercase tracking-wider text-accent">
                     {t("COMPLETED.YOU_RECEIVED")}
                   </span>
                   <div className="flex items-center gap-1 mt-1.5">

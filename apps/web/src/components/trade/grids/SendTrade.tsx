@@ -80,12 +80,10 @@ const TradeGridBackgroundSkeleton = React.memo(
             "opacity-25", // Overall opacity for the background effect
           )}
         >
-          {Array.from({ length: gridConfig.itemCount }).map((_, index) => (
-            // biome-ignore lint/suspicious/noArrayIndexKey: <it's ok here cuz it's just skeletons>
-            <TradeGridSkeletonItem
-              key={`trade-item-skeleton-loading-${index}`}
-            />
-          ))}
+          {Array.from({ length: gridConfig.itemCount }).map((_, index) => {
+            const key = `trade-item-skeleton-loading-${index}`;
+            return <TradeGridSkeletonItem key={key} />;
+          })}
         </div>
       </div>
     );
@@ -114,36 +112,20 @@ const LoginButton = React.memo(function LoginButton() {
 const LogInView = React.memo(function LogInView() {
   const t = useTranslations();
 
-  const deviceType = useDeviceType();
-  const isMobileOrTablet = deviceType === "mobile" || deviceType === "tablet";
-
   return (
     <div className="w-full h-full pt-2">
       <div className="w-full h-full flex items-center max-h-auto min-[912px]:py-0 py-5 relative">
-        <div
-          className={`${
-            isMobileOrTablet ? "w-[90%]" : "w-[75%]"
-          } m-auto flex flex-col gap-3.5 items-center justify-center z-10 relative`}
-        >
+        <div className="w-[90%] md:w-[75%] m-auto flex flex-col gap-3.5 items-center justify-center z-10 relative">
           <Image
-            alt="bloxswaps-logo"
-            className={`object-cover ${isMobileOrTablet ? "h-8 w-[187px]" : "h-10 w-[234px]"}`}
+            alt="BloxSwaps logo"
+            className="object-cover h-8 w-[187px] md:h-10 md:w-[234px]"
             loading="lazy"
-            unoptimized
             src={Logo}
           />
-          <p
-            className={`text-center text-white/90 ${
-              isMobileOrTablet ? "text-lg" : "text-xl"
-            } font-bold`}
-          >
+          <p className="text-center text-white/90 text-lg md:text-xl font-bold">
             {t("PAGES.TRADE.SEND_TRADE.LOGIN_VIEW.TITLE")}
           </p>
-          <p
-            className={`text-center text-white/40 ${
-              isMobileOrTablet ? "text-xs px-4" : "text-sm"
-            } font-normal max-w-sm`}
-          >
+          <p className="text-center text-white/60 text-xs px-4 md:text-sm md:px-0 font-normal max-w-sm">
             {t("PAGES.TRADE.SEND_TRADE.LOGIN_VIEW.SUBTITLE")}
           </p>
           <LoginButton />
