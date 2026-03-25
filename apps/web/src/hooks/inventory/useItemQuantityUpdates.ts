@@ -1,21 +1,45 @@
 import type { ItemQuantityMessageDto } from "@bloxswaps/dto";
-import { useQueryClient } from "@tanstack/react-query";
-import type { InventoryItem } from "@web/src/@types/api.responses";
+import { useProductsStore } from "@web/src/stores/products";
 import { useEffect, useRef } from "react";
 
 const SSE_URL = `${process.env.NEXT_PUBLIC_API_BASE_URI}/items/updates`;
 const RECONNECT_DELAY_MS = 3000;
+/** Batch SSE updates over this window to avoid per-message re-renders */
+const BATCH_FLUSH_MS = 100;
 
 export const ITEM_QUANTITY_UPDATE = "item:quantity-update";
 
 export function useItemQuantityUpdates() {
-  const queryClient = useQueryClient();
   const eventSourceRef = useRef<EventSource | null>(null);
   const reconnectTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(
     null,
   );
+  const pendingUpdates = useRef<Map<string, number>>(new Map());
+  const flushTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   useEffect(() => {
+    function flushUpdates() {
+      const updates = pendingUpdates.current;
+      if (updates.size === 0) return;
+
+      // Update Zustand stores directly in one pass — much cheaper than going
+      // through TanStack Query → useEffect → setAll* which rebuilds entire
+      // arrays, recalculates price ranges, and triggers full grid re-renders.
+      useProductsStore.getState().batchUpdateQuantities(updates);
+
+      // Dispatch events for cart clamping (lightweight listeners)
+      for (const [itemDetailsId, availableQuantity] of updates) {
+        window.dispatchEvent(
+          new CustomEvent(ITEM_QUANTITY_UPDATE, {
+            detail: { itemDetailsId, availableQuantity },
+          }),
+        );
+      }
+
+      updates.clear();
+      flushTimerRef.current = null;
+    }
+
     function connect() {
       const es = new EventSource(SSE_URL);
       eventSourceRef.current = es;
@@ -26,27 +50,21 @@ export function useItemQuantityUpdates() {
           const { itemDetailsId, availableQuantity }: ItemQuantityMessageDto =
             parsed.data ?? parsed;
 
-          queryClient.setQueryData<InventoryItem[]>(
-            ["trade-mm2", "site-items"],
-            (old) =>
-              old?.map((item) =>
-                item.id === itemDetailsId
-                  ? { ...item, availableQuantity }
-                  : item,
-              ),
-          );
+          // Collect into batch instead of applying immediately
+          pendingUpdates.current.set(itemDetailsId, availableQuantity);
 
-          window.dispatchEvent(
-            new CustomEvent(ITEM_QUANTITY_UPDATE, {
-              detail: { itemDetailsId, availableQuantity },
-            }),
-          );
+          // Schedule a single flush for the batch window
+          if (!flushTimerRef.current) {
+            flushTimerRef.current = setTimeout(flushUpdates, BATCH_FLUSH_MS);
+          }
         } catch {
           // Ignore malformed messages
         }
       };
 
       es.onerror = () => {
+        // Flush any pending updates before reconnecting
+        flushUpdates();
         es.close();
         eventSourceRef.current = null;
         reconnectTimeoutRef.current = setTimeout(connect, RECONNECT_DELAY_MS);
@@ -56,6 +74,12 @@ export function useItemQuantityUpdates() {
     connect();
 
     return () => {
+      // Flush remaining updates on cleanup
+      if (flushTimerRef.current) {
+        clearTimeout(flushTimerRef.current);
+        flushTimerRef.current = null;
+      }
+      flushUpdates();
       eventSourceRef.current?.close();
       eventSourceRef.current = null;
       if (reconnectTimeoutRef.current) {
@@ -63,5 +87,5 @@ export function useItemQuantityUpdates() {
         reconnectTimeoutRef.current = null;
       }
     };
-  }, [queryClient]);
+  }, []);
 }
