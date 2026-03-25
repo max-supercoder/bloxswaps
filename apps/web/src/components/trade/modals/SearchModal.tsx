@@ -52,7 +52,8 @@ export default function SearchModal({
           </div>
           <input
             ref={inputCallbackRef}
-            className="flex-1 h-full bg-transparent text-sm text-white/80 placeholder:text-white/25 outline-none caret-white/40"
+            aria-label="Search items"
+            className="flex-1 h-full bg-transparent text-sm text-white/80 placeholder:text-white/50 outline-none caret-white/40"
             enterKeyHint="search"
             placeholder={t("PAGES.TRADE.SEARCH_CARD.PLACEHOLDER")}
             type="search"
