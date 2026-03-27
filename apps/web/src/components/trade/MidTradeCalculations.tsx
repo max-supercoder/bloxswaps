@@ -129,9 +129,40 @@ export default function MidTradeCalculation() {
   }, [isTradeEligible, t]);
 
   return (
-    <Tooltip
-      showArrow
-      content={
+    <Tooltip>
+      <Tooltip.Trigger>
+        <div className="flex h-full w-full cursor-pointer items-center justify-between rounded-lg border border-white/6 bg-white/2 px-4 py-2.5 transition-colors hover:border-white/10">
+          <div className="flex items-center gap-3">
+            <div className="inline-flex flex-col items-start gap-0.5">
+              <AnimatedNumber
+                className="flex gap-2"
+                prefix={<CoinIcon />}
+                value={displayValue.toNumber()}
+              />
+              <div className="inline-flex items-center gap-1.5">
+                <p className="text-xs leading-3 font-medium text-white/50">
+                  {labelText}
+                </p>
+                <QuestionIcon
+                  className="text-white/30"
+                  height={12}
+                  width={12}
+                />
+              </div>
+            </div>
+          </div>
+
+          <Image
+            alt="logo-3d"
+            className="opacity-80"
+            height={36}
+            src={Logo3D}
+            width={36}
+          />
+        </div>
+      </Tooltip.Trigger>
+      <Tooltip.Content placement="bottom" showArrow>
+        <Tooltip.Arrow />
         <TooltipContent
           amountNeeded={amountNeeded}
           giveItemsValue={giveItemsValue}
@@ -140,35 +171,7 @@ export default function MidTradeCalculation() {
           siteBalance={siteBalance}
           siteBalanceAfterTrade={siteBalanceAfterTrade}
         />
-      }
-      placement="bottom"
-    >
-      <div className="w-full h-full px-4 py-2.5 rounded-lg border border-white/6 bg-white/2 justify-between items-center flex cursor-pointer transition-colors hover:border-white/10">
-        <div className="flex-col justify-start items-start inline-flex gap-0.5">
-          <div className="flex items-center gap-2">
-            <div className="text-white/90 text-[15px] leading-4 font-bold flex text-center gap-2">
-              <AnimatedNumber
-                className="flex gap-2"
-                prefix={<CoinIcon />}
-                value={displayValue.toNumber()}
-              />
-            </div>
-          </div>
-          <div className="justify-center items-center gap-1.5 inline-flex">
-            <p className="text-white/50 text-xs leading-3 font-medium">
-              {labelText}
-            </p>
-            <QuestionIcon className="text-white/30" height={12} width={12} />
-          </div>
-        </div>
-        <Image
-          alt="logo-3d"
-          className="opacity-80"
-          height={36}
-          src={Logo3D}
-          width={36}
-        />
-      </div>
+      </Tooltip.Content>
     </Tooltip>
   );
 }

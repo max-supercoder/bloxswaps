@@ -38,7 +38,7 @@ export const getBotTradeStatusColor = (status: string) => {
     case "COMPLETED":
       return "success";
     case "IN_PROGRESS":
-      return "primary";
+      return "accent";
     case "CANCELLED":
       return "danger";
     default:

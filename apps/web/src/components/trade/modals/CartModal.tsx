@@ -1,11 +1,4 @@
-import {
-  Button,
-  cn,
-  Modal,
-  ModalBody,
-  ModalContent,
-  ModalHeader,
-} from "@heroui/react";
+import { Button, cn, Modal } from "@heroui/react";
 import { SwapIcon, TrashIcon } from "@phosphor-icons/react";
 import Logo3D from "@web/public/images/tradeArrows.png";
 import CooldownCircle from "@web/src/components/trade/CooldownCircle";
@@ -30,7 +23,6 @@ import { PiHandTapDuotone } from "react-icons/pi";
 interface CartModalProps {
   isOpen: boolean;
   onClose: () => void;
-  onOpenChange: () => void;
   onStartTrade: () => void;
   cancelCooldownRemainingSeconds: number | null;
   cancelCooldownInitialSeconds: number | null;
@@ -407,7 +399,6 @@ const TooltipContent = ({
 const CartModal = function CartModal({
   isOpen,
   onClose,
-  onOpenChange,
   onStartTrade,
   cancelCooldownRemainingSeconds,
   cancelCooldownInitialSeconds,
@@ -495,12 +486,9 @@ const CartModal = function CartModal({
     hasActiveTrade,
   ]);
 
-  const modalClassNames = useMemo(
-    () => ({
-      closeButton:
-        "right-2 top-2 h-10 w-10 text-3xl text-white/40 hover:text-white",
-      base: "bg-[#06080D]/95",
-    }),
+  const modalClassName = useMemo(
+    () =>
+      "bg-[#06080D]/95 [&_.modal__close-button]:right-2 [&_.modal__close-button]:top-2 [&_.modal__close-button]:h-10 [&_.modal__close-button]:w-10 [&_.modal__close-button]:text-3xl [&_.modal__close-button]:text-white/40 [&_.modal__close-button]:hover:text-white",
     [],
   );
 
@@ -523,257 +511,273 @@ const CartModal = function CartModal({
   const isCooldownActive = cancelCooldownRemainingSeconds != null;
 
   return (
-    <Modal
-      backdrop="transparent"
-      classNames={modalClassNames}
-      isDismissable={false}
-      isOpen={isOpen}
-      size="full"
-      onClose={onClose}
-      onOpenChange={onOpenChange}
-    >
-      <ModalContent className="h-full w-full bg-[#06080D]">
-        <ModalHeader>
-          <div className="flex justify-between items-center">
-            <span className="text-white/90 font-semibold">
-              {t("PAGES.TRADE.COMMON.CART")}
-            </span>
-            {hasItems && (
-              <div className="flex items-center gap-2 ml-4">
-                <div
-                  className={`text-xs px-2.5 py-1 rounded-lg flex items-center gap-1 border ${
-                    netTradeValue.isPositive()
-                      ? "bg-emerald-500/10 border-emerald-500/20 text-emerald-400"
-                      : netTradeValue.isZero()
-                        ? "bg-white/5 border-white/10 text-white/60"
-                        : "bg-red-500/10 border-red-500/20 text-red-400"
-                  }`}
-                >
-                  <span className="text-white/60 mr-0.5 text-[10px] uppercase tracking-wider">
-                    {t("PAGES.TRADE.COMMON.NET_ITEMS_VALUE", {
-                      abbreviated: String(true),
-                    })}
-                  </span>
-                  <CoinIcon className="w-3 h-3" />
-                  <span className="font-semibold">
-                    {netTradeValue.isPositive() ? "+" : ""}
-                    {netTradeValue.toFixed(2)}
-                  </span>
-                </div>
-              </div>
+    <Modal>
+      <Modal.Backdrop
+        isOpen={isOpen}
+        isDismissable={false}
+        onOpenChange={(nextOpen) => {
+          if (!nextOpen) {
+            onClose();
+          }
+        }}
+        variant="transparent"
+      >
+        <Modal.Container size="full">
+          <Modal.Dialog
+            className={cn(
+              modalClassName,
+              "relative h-full w-full bg-[#06080D]",
             )}
-          </div>
-        </ModalHeader>
-        <ModalBody className="h-full w-full flex flex-col">
-          <div className="grow flex flex-col overflow-hidden">
-            <div
-              className="w-full min-h-8 flex rounded-xl p-1 mb-1 border border-white/6"
-              style={{
-                background:
-                  "linear-gradient(180deg, rgba(14,17,27,0.9) 0%, rgba(10,13,20,0.95) 100%)",
-              }}
-            >
-              <button
-                aria-selected={selectedTab === "you-offer"}
-                className={`flex-1 h-full min-h-7 p-1 rounded-lg relative transition-colors ${
-                  selectedTab === "you-offer" ? "text-white" : "text-white/60"
-                }`}
-                role="tab"
-                type="button"
-                onClick={() => handleTabClick("you-offer")}
-              >
-                {selectedTab === "you-offer" && (
-                  <div
-                    className="absolute inset-0 rounded-lg z-0"
-                    style={{
-                      background:
-                        "linear-gradient(135deg, #D31027 0%, #EA384D 100%)",
-                      boxShadow: "0 4px 15px rgba(211,16,39,0.3)",
-                    }}
-                  />
-                )}
-                <div className="relative z-1 text-[10px] font-medium leading-tight">
-                  {yourOfferTabTitle}
-                </div>
-              </button>
-              <button
-                aria-selected={selectedTab === "you-receive"}
-                className={`flex-1 h-full min-h-7 p-1 rounded-lg relative transition-colors ${
-                  selectedTab === "you-receive" ? "text-white" : "text-white/60"
-                }`}
-                role="tab"
-                type="button"
-                onClick={() => handleTabClick("you-receive")}
-              >
-                {selectedTab === "you-receive" && (
-                  <div
-                    className="absolute inset-0 rounded-lg z-0"
-                    style={{
-                      background:
-                        "linear-gradient(135deg, #D31027 0%, #EA384D 100%)",
-                      boxShadow: "0 4px 15px rgba(211,16,39,0.3)",
-                    }}
-                  />
-                )}
-                <div className="relative z-1 text-[10px] font-medium leading-tight">
-                  {youReceiveTabTitle}
-                </div>
-              </button>
-            </div>
-
-            <div className="grow overflow-auto p-0">
-              <div
-                className={`h-full ${selectedTab === "you-offer" ? "block" : "hidden"}`}
-                role="tabpanel"
-              >
-                {selectedSendItems.length > 0 ? (
-                  <ItemGrid
-                    isRight={false}
-                    items={selectedSendItems}
-                    onItemClick={removeItemFromSelectedSendItems}
-                  />
-                ) : (
-                  <EmptyState
-                    message={t("PAGES.TRADE.SEND_TRADE.MOBILE_EMPTY_STATE")}
-                  />
+          >
+            <Modal.Header>
+              <div className="flex justify-between items-center">
+                <Modal.Heading className="text-white/90 font-semibold">
+                  {t("PAGES.TRADE.COMMON.CART")}
+                </Modal.Heading>
+                {hasItems && (
+                  <div className="flex items-center gap-2 ml-4">
+                    <div
+                      className={`text-xs px-2.5 py-1 rounded-lg flex items-center gap-1 border ${
+                        netTradeValue.isPositive()
+                          ? "bg-emerald-500/10 border-emerald-500/20 text-emerald-400"
+                          : netTradeValue.isZero()
+                            ? "bg-white/5 border-white/10 text-white/60"
+                            : "bg-red-500/10 border-red-500/20 text-red-400"
+                      }`}
+                    >
+                      <span className="text-white/60 mr-0.5 text-[10px] uppercase tracking-wider">
+                        {t("PAGES.TRADE.COMMON.NET_ITEMS_VALUE", {
+                          abbreviated: String(true),
+                        })}
+                      </span>
+                      <CoinIcon className="w-3 h-3" />
+                      <span className="font-semibold">
+                        {netTradeValue.isPositive() ? "+" : ""}
+                        {netTradeValue.toFixed(2)}
+                      </span>
+                    </div>
+                  </div>
                 )}
               </div>
-              <div
-                className={`h-full ${selectedTab === "you-receive" ? "block" : "hidden"}`}
-                role="tabpanel"
-              >
-                {selectedReceiveItems.length > 0 ? (
-                  <ItemGrid
-                    isRight={true}
-                    items={selectedReceiveItems}
-                    onItemClick={removeItemFromSelectedReceiveItems}
-                  />
-                ) : (
-                  <EmptyState
-                    message={t("PAGES.TRADE.RECEIVE_TRADE.MOBILE_EMPTY_STATE")}
-                  />
-                )}
-              </div>
-            </div>
-          </div>
+              <Modal.CloseTrigger className="absolute right-4 top-4 flex h-10 w-10 items-center justify-center rounded-[12px] text-2xl text-white/50 transition-colors hover:bg-white/5 hover:text-white" />
+            </Modal.Header>
+            <Modal.Body className="h-full w-full flex flex-col">
+              <div className="grow flex flex-col overflow-hidden">
+                <div
+                  className="w-full min-h-8 flex rounded-xl p-1 mb-1 border border-white/6"
+                  style={{
+                    background:
+                      "linear-gradient(180deg, rgba(14,17,27,0.9) 0%, rgba(10,13,20,0.95) 100%)",
+                  }}
+                >
+                  <button
+                    aria-selected={selectedTab === "you-offer"}
+                    className={`flex-1 h-full min-h-7 p-1 rounded-lg relative transition-colors ${
+                      selectedTab === "you-offer"
+                        ? "text-white"
+                        : "text-white/60"
+                    }`}
+                    role="tab"
+                    type="button"
+                    onClick={() => handleTabClick("you-offer")}
+                  >
+                    {selectedTab === "you-offer" && (
+                      <div
+                        className="absolute inset-0 rounded-lg z-0"
+                        style={{
+                          background:
+                            "linear-gradient(135deg, #D31027 0%, #EA384D 100%)",
+                          boxShadow: "0 4px 15px rgba(211,16,39,0.3)",
+                        }}
+                      />
+                    )}
+                    <div className="relative z-1 text-[10px] font-medium leading-tight">
+                      {yourOfferTabTitle}
+                    </div>
+                  </button>
+                  <button
+                    aria-selected={selectedTab === "you-receive"}
+                    className={`flex-1 h-full min-h-7 p-1 rounded-lg relative transition-colors ${
+                      selectedTab === "you-receive"
+                        ? "text-white"
+                        : "text-white/60"
+                    }`}
+                    role="tab"
+                    type="button"
+                    onClick={() => handleTabClick("you-receive")}
+                  >
+                    {selectedTab === "you-receive" && (
+                      <div
+                        className="absolute inset-0 rounded-lg z-0"
+                        style={{
+                          background:
+                            "linear-gradient(135deg, #D31027 0%, #EA384D 100%)",
+                          boxShadow: "0 4px 15px rgba(211,16,39,0.3)",
+                        }}
+                      />
+                    )}
+                    <div className="relative z-1 text-[10px] font-medium leading-tight">
+                      {youReceiveTabTitle}
+                    </div>
+                  </button>
+                </div>
 
-          <div className="h-px bg-linear-to-r from-transparent via-white/8 to-transparent my-1" />
-
-          {hasItems && (
-            <button
-              className="w-full h-[60px] px-[15px] py-2.5 bg-grad-1 shadow-custom rounded-xl mb-2 justify-between items-center flex cursor-pointer relative overflow-hidden border border-white/5"
-              type="button"
-              onClick={() => setShowDetailsModal(true)}
-            >
-              <div className="flex-col justify-start items-start inline-flex gap-0.5">
-                <div className="flex items-center gap-2">
-                  <div className="text-white text-[15px] leading-4 font-bold flex text-center gap-2">
-                    <AnimatedNumber
-                      className="flex gap-2"
-                      prefix={<CoinIcon />}
-                      value={displayValue.toNumber()}
-                    />
+                <div className="grow overflow-auto p-0">
+                  <div
+                    className={`h-full ${selectedTab === "you-offer" ? "block" : "hidden"}`}
+                    role="tabpanel"
+                  >
+                    {selectedSendItems.length > 0 ? (
+                      <ItemGrid
+                        isRight={false}
+                        items={selectedSendItems}
+                        onItemClick={removeItemFromSelectedSendItems}
+                      />
+                    ) : (
+                      <EmptyState
+                        message={t("PAGES.TRADE.SEND_TRADE.MOBILE_EMPTY_STATE")}
+                      />
+                    )}
+                  </div>
+                  <div
+                    className={`h-full ${selectedTab === "you-receive" ? "block" : "hidden"}`}
+                    role="tabpanel"
+                  >
+                    {selectedReceiveItems.length > 0 ? (
+                      <ItemGrid
+                        isRight={true}
+                        items={selectedReceiveItems}
+                        onItemClick={removeItemFromSelectedReceiveItems}
+                      />
+                    ) : (
+                      <EmptyState
+                        message={t(
+                          "PAGES.TRADE.RECEIVE_TRADE.MOBILE_EMPTY_STATE",
+                        )}
+                      />
+                    )}
                   </div>
                 </div>
-                <div className="justify-center items-center gap-1.5 inline-flex">
-                  <p className="text-white text-xs leading-3 font-medium">
-                    {labelText}
-                  </p>
-                  <PiHandTapDuotone className="text-blue-300" size={14} />
-                </div>
               </div>
-              <Image
-                alt="Trade value details"
-                height={40}
-                src={Logo3D}
-                width={40}
-              />
-            </button>
-          )}
 
-          {hasItems && (
-            <Modal
-              backdrop="opaque"
-              classNames={{
-                base: "bg-[#0e111b]/95 border border-white/6 rounded-xl",
-                body: "p-4",
-              }}
-              isOpen={showDetailsModal}
-              placement="center"
-              size="xs"
-              onOpenChange={() => setShowDetailsModal(false)}
-            >
-              <ModalContent className="py-3">
-                <ModalBody>
-                  <TooltipContent
-                    amountNeeded={amountNeeded}
-                    giveItemsValue={giveItemsValue}
-                    netTradeValue={netTradeValue}
-                    receiveItemsValue={receiveItemsValue}
-                    siteBalance={siteBalance}
-                    siteBalanceAfterTrade={siteBalanceAfterTrade}
-                    onClose={() => setShowDetailsModal(false)}
-                  />
-                </ModalBody>
-              </ModalContent>
-            </Modal>
-          )}
+              <div className="h-px bg-linear-to-r from-transparent via-white/8 to-transparent my-1" />
 
-          <div className="w-full grid grid-cols-3 gap-1.5">
-            <button
-              className={`w-full py-3 bg-white/5 border border-white/8 flex justify-center items-center gap-1.5 text-white/70 rounded-xl hover:bg-white/8 transition-colors text-sm font-medium ${
-                hasActiveTrade ? "opacity-50 cursor-not-allowed" : ""
-              }`}
-              type="button"
-              onClick={clearSelectedItems}
-            >
-              <TrashIcon size={16} weight="duotone" />
-              {t("PAGES.TRADE.COMMON.CLEAR_CART")}
-            </button>
-            <button
-              className={cn(
-                "w-full py-3 flex justify-center items-center gap-1.5 text-white col-span-2 rounded-xl text-sm font-semibold border border-white/10 transition-all",
-                isAuthenticated
-                  ? "bg-linear-to-r from-[#D31027] to-[#EA384D] hover:shadow-[0_8px_30px_rgba(211,16,39,0.3)]"
-                  : "bg-white/10",
-                (isDisabled || isCooldownActive) &&
-                  "opacity-50 cursor-not-allowed",
-              )}
-              disabled={isDisabled || isCooldownActive}
-              type="button"
-              onClick={() => {
-                if (isCooldownActive) return;
-                onClose();
-                onStartTrade();
-              }}
-            >
-              {isCooldownActive ? (
-                <>
-                  <CooldownCircle
-                    seconds={cancelCooldownRemainingSeconds ?? 0}
-                    size={28}
-                    strokeWidth={3}
-                    totalSeconds={
-                      cancelCooldownInitialSeconds ??
-                      cancelCooldownRemainingSeconds ??
-                      1
-                    }
-                    valueClassName="text-[8px]"
+              {hasItems && (
+                <button
+                  className="mb-2 flex h-[60px] w-full cursor-pointer items-center justify-between rounded-[12px] border border-white/5 bg-grad-1 px-[15px] py-2.5 shadow-custom relative overflow-hidden"
+                  type="button"
+                  onClick={() => setShowDetailsModal(true)}
+                >
+                  <div className="flex-col justify-start items-start inline-flex gap-0.5">
+                    <div className="flex items-center gap-2">
+                      <div className="text-white text-[15px] leading-4 font-bold flex text-center gap-2">
+                        <AnimatedNumber
+                          className="flex gap-2"
+                          prefix={<CoinIcon />}
+                          value={displayValue.toNumber()}
+                        />
+                      </div>
+                    </div>
+                    <div className="justify-center items-center gap-1.5 inline-flex">
+                      <p className="text-white text-xs leading-3 font-medium">
+                        {labelText}
+                      </p>
+                      <PiHandTapDuotone className="text-blue-300" size={14} />
+                    </div>
+                  </div>
+                  <Image
+                    alt="Trade value details"
+                    height={40}
+                    src={Logo3D}
+                    width={40}
                   />
-                  <span className="hidden min-[360px]:inline text-white/90">
-                    {t("COMMON.START_TRADE")}
-                  </span>
-                </>
-              ) : (
-                <>
-                  <SwapIcon size={18} weight="duotone" />
-                  {t("COMMON.START_TRADE")}
-                </>
+                </button>
               )}
-            </button>
-          </div>
-        </ModalBody>
-      </ModalContent>
+
+              {hasItems && (
+                <Modal>
+                  <Modal.Backdrop
+                    isOpen={showDetailsModal}
+                    onOpenChange={setShowDetailsModal}
+                    variant="opaque"
+                  >
+                    <Modal.Container placement="center" size="xs">
+                      <Modal.Dialog className="relative rounded-[14px] border border-white/6 bg-[#0e111b]/95 shadow-xl">
+                        <Modal.CloseTrigger className="absolute right-3 top-3 flex h-10 w-10 items-center justify-center rounded-[12px] text-2xl text-white/50 transition-colors hover:bg-white/5 hover:text-white" />
+                        <Modal.Body className="p-4">
+                          <TooltipContent
+                            amountNeeded={amountNeeded}
+                            giveItemsValue={giveItemsValue}
+                            netTradeValue={netTradeValue}
+                            receiveItemsValue={receiveItemsValue}
+                            siteBalance={siteBalance}
+                            siteBalanceAfterTrade={siteBalanceAfterTrade}
+                            onClose={() => setShowDetailsModal(false)}
+                          />
+                        </Modal.Body>
+                      </Modal.Dialog>
+                    </Modal.Container>
+                  </Modal.Backdrop>
+                </Modal>
+              )}
+
+              <div className="w-full grid grid-cols-3 gap-1.5">
+                <button
+                  className={`w-full py-3 bg-white/5 border border-white/8 flex justify-center items-center gap-1.5 text-white/70 rounded-[12px] hover:bg-white/8 transition-colors text-sm font-medium ${
+                    hasActiveTrade ? "opacity-50 cursor-not-allowed" : ""
+                  }`}
+                  type="button"
+                  onClick={clearSelectedItems}
+                >
+                  <TrashIcon size={16} weight="duotone" />
+                  {t("PAGES.TRADE.COMMON.CLEAR_CART")}
+                </button>
+                <button
+                  className={cn(
+                    "w-full py-3 flex justify-center items-center gap-1.5 text-white col-span-2 rounded-[12px] text-sm font-semibold border border-white/10 transition-all",
+                    isAuthenticated
+                      ? "bg-linear-to-r from-[#D31027] to-[#EA384D] hover:shadow-[0_8px_30px_rgba(211,16,39,0.3)]"
+                      : "bg-white/10",
+                    (isDisabled || isCooldownActive) &&
+                      "opacity-50 cursor-not-allowed",
+                  )}
+                  disabled={isDisabled || isCooldownActive}
+                  type="button"
+                  onClick={() => {
+                    if (isCooldownActive) return;
+                    onClose();
+                    onStartTrade();
+                  }}
+                >
+                  {isCooldownActive ? (
+                    <>
+                      <CooldownCircle
+                        seconds={cancelCooldownRemainingSeconds ?? 0}
+                        size={28}
+                        strokeWidth={3}
+                        totalSeconds={
+                          cancelCooldownInitialSeconds ??
+                          cancelCooldownRemainingSeconds ??
+                          1
+                        }
+                        valueClassName="text-[8px]"
+                      />
+                      <span className="hidden min-[360px]:inline text-white/90">
+                        {t("COMMON.START_TRADE")}
+                      </span>
+                    </>
+                  ) : (
+                    <>
+                      <SwapIcon size={18} weight="duotone" />
+                      {t("COMMON.START_TRADE")}
+                    </>
+                  )}
+                </button>
+              </div>
+            </Modal.Body>
+          </Modal.Dialog>
+        </Modal.Container>
+      </Modal.Backdrop>
     </Modal>
   );
 };

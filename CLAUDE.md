@@ -23,7 +23,7 @@ grafana/        → Monitoring dashboards
 
 - **Runtime:** Node ≥22.18, pnpm 10.32
 - **API + Bot:** NestJS 11, Prisma 6.5, PostgreSQL 17, Redis 8
-- **Web:** Next.js 16 (App Router), React 19, HeroUI, Tailwind 4, Zustand, TanStack Query, next-intl, Contentful CMS (GraphQL)
+- **Web:** Next.js 16 (App Router), React 19, HeroUI v3, Tailwind 4.2, Zustand, TanStack Query, next-intl 4.8, Contentful CMS (GraphQL)
 - **Proxy:** Express 4, plain TypeScript
 - **Linter:** Biome 2.4 (not ESLint) — `biome check .` / `biome check --write .`
 - **Hooks:** Lefthook — pre-commit runs `biome check --write --staged`, commit-msg runs `commitlint`
@@ -86,6 +86,20 @@ All use `workspace:^` protocol. Web depends on `dto`. API depends on `database`,
 - **State (web):** Zustand for client state, TanStack Query for server state. No Redux.
 - **CMS:** Contentful via `graphql-request`. Types auto-generated — run `pnpm gql:codegen` after schema changes.
 - **Env validation (web):** Uses `@t3-oss/env-nextjs` + Zod for type-safe env vars.
+- **UI (web):** HeroUI v3 compound components — no `HeroUIProvider`, no framer-motion. CSS-first theming via `@heroui/styles`. Use the HeroUI MCP server (`heroui-react`) for component docs.
+- **Animations (web):** CSS keyframes and Tailwind utilities only. framer-motion kept only for drag interactions (`MostTradedSection.tsx`).
+
+## MCP Servers
+
+Shared (`.mcp.json` — works on all platforms):
+- **Contentful** — CMS content management (OAuth, authenticates in browser)
+- **HeroUI Migration** — v2 → v3 migration docs
+
+Local (registered per-machine via setup script):
+- **HeroUI React** — v3 component docs, source code, theme variables
+- **Next.js DevTools** — Error detection, routes, live state (requires `pnpm dev:web` running)
+
+First-time setup: `node scripts/setup-mcp.mjs` — detects OS and registers local servers correctly.
 
 ## Guardrails
 

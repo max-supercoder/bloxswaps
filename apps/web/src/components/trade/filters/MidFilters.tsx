@@ -15,7 +15,7 @@ import { useCartStore } from "@web/src/stores/cart";
 import { useFavoritesStore } from "@web/src/stores/favorites";
 import { useProductFiltersStore } from "@web/src/stores/productFilters";
 import { useTradeStore } from "@web/src/stores/trade";
-import { AnimatePresence, motion } from "framer-motion";
+
 import { useTranslations } from "next-intl";
 import { memo, useCallback, useMemo, useState } from "react";
 import { ImEnter } from "react-icons/im";
@@ -64,11 +64,8 @@ function MidFilters({
   }, [activeTrade, selectedReceiveItems, selectedSendItems]);
 
   return (
-    <motion.div
+    <div
       key="DesktopMidFilters"
-      initial={{ opacity: 0, translateY: 100 }}
-      animate={{ opacity: 1, translateY: 0 }}
-      exit={{ opacity: 0, translateY: 100 }}
       className="
         hidden
         min-[912px]:flex
@@ -95,33 +92,31 @@ function MidFilters({
                 isCooldownActive && "opacity-60 saturate-75 cursor-not-allowed",
               )}
               isDisabled={isCooldownActive}
-              isLoading={startTradeLoading}
+              isPending={startTradeLoading}
               onPress={onStartTrade}
             >
-              <AnimatePresence mode="wait">
-                {!startTradeLoading && (
-                  <>
-                    {isCooldownActive ? (
-                      <CooldownCircle
-                        className="mr-1"
-                        seconds={cancelCooldownRemainingSeconds ?? 0}
-                        size={30}
-                        strokeWidth={3}
-                        totalSeconds={
-                          cancelCooldownInitialSeconds ??
-                          cancelCooldownRemainingSeconds ??
-                          1
-                        }
-                      />
-                    ) : (
-                      <Logo />
-                    )}
-                    <div className="text-white text-sm leading-4 font-bold tracking-wide">
-                      {t("COMMON.START_TRADE")}
-                    </div>
-                  </>
-                )}
-              </AnimatePresence>
+              {!startTradeLoading && (
+                <>
+                  {isCooldownActive ? (
+                    <CooldownCircle
+                      className="mr-1"
+                      seconds={cancelCooldownRemainingSeconds ?? 0}
+                      size={30}
+                      strokeWidth={3}
+                      totalSeconds={
+                        cancelCooldownInitialSeconds ??
+                        cancelCooldownRemainingSeconds ??
+                        1
+                      }
+                    />
+                  ) : (
+                    <Logo />
+                  )}
+                  <div className="text-white text-sm leading-4 font-bold tracking-wide">
+                    {t("COMMON.START_TRADE")}
+                  </div>
+                </>
+              )}
             </Button>
           )}
 
@@ -140,23 +135,15 @@ function MidFilters({
         </div>
 
         {/* Trade Calculations */}
-        <AnimatePresence mode="popLayout">
-          {shouldShowTradeCalculations ? (
-            <motion.div
-              layout
-              animate={{ opacity: 1, y: 0 }}
-              className="w-full h-16 px-3.5 mt-2.5"
-              exit={{ opacity: 0, y: -10, transition: { duration: 0.2 } }}
-              initial={{ opacity: 0, y: -20 }}
-              transition={{ type: "spring", stiffness: 300, damping: 20 }}
-            >
-              <MidTradeCalculation />
-            </motion.div>
-          ) : null}
-        </AnimatePresence>
+
+        {shouldShowTradeCalculations ? (
+          <div className="w-full h-16 px-3.5 mt-2.5">
+            <MidTradeCalculation />
+          </div>
+        ) : null}
 
         {/* Filters section */}
-        <motion.div layout className="flex flex-col flex-1 min-h-0">
+        <div className="flex flex-col flex-1 min-h-0">
           <div className="w-full px-3.5">
             <PriceSelector
               highestPrice={useProductFiltersStore(
@@ -177,7 +164,7 @@ function MidFilters({
           <ScrollShadow hideScrollBar className="min-h-0 px-3.5 pb-1 flex-1">
             <RarityFilter isRight={true} />
           </ScrollShadow>
-        </motion.div>
+        </div>
 
         {/* Bottom divider + reset */}
         <div className="px-3.5 pb-3">
@@ -185,11 +172,6 @@ function MidFilters({
           <Popover
             isOpen={isResetPopoverOpen}
             onOpenChange={setIsResetPopoverOpen}
-            placement="top"
-            classNames={{
-              content:
-                "bg-[#0c0f18] border border-white/10 shadow-xl rounded-lg p-3",
-            }}
           >
             <PopoverTrigger>
               <Button className="rounded-lg flex justify-center items-center mb-4 w-full bg-white/5 border border-white/8 text-white/60 hover:text-white hover:bg-white/8 transition-all text-xs font-medium tracking-wide">
@@ -197,7 +179,10 @@ function MidFilters({
                 {t("PAGES.TRADE.COMMON.RESET_FILTERS")}
               </Button>
             </PopoverTrigger>
-            <PopoverContent>
+            <PopoverContent
+              placement="top"
+              className="rounded-lg border border-white/10 bg-[#0c0f18] p-3 shadow-xl"
+            >
               <div className="flex flex-col gap-2">
                 <p className="text-white/60 text-xs text-center">
                   {t("PAGES.TRADE.FILTERS.RESET_ALL_WARNING")}
@@ -223,7 +208,7 @@ function MidFilters({
           </Popover>
         </div>
       </div>
-    </motion.div>
+    </div>
   );
 }
 

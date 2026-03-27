@@ -2,7 +2,7 @@
 "use server";
 
 import type { AffiliateCodeResponseDto } from "@bloxswaps/dto";
-import env from "@web/env.mjs";
+import env from "@web/env.mts";
 import type {
   InventoryItem,
   ItemResponseApiResponse,

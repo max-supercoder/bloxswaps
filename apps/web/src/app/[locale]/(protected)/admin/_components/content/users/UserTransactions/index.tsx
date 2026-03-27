@@ -1,22 +1,11 @@
 "use client";
 
-import { Button, Card, Divider, Spinner } from "@heroui/react";
+import { Button, Card, Separator, Spinner } from "@heroui/react";
 import { CurrencyCircleDollarIcon } from "@phosphor-icons/react";
 import { useUserTransactionsQuery } from "@web/src/hooks/admin/useUserTransactionsQuery";
 import { useAdminStore } from "@web/src/stores/admin";
-import { motion } from "framer-motion";
 
 import { TransactionsTable } from "./TransactionsTable";
-
-const containerVariants = {
-  hidden: { opacity: 0 },
-  show: {
-    opacity: 1,
-    transition: {
-      staggerChildren: 0.1,
-    },
-  },
-};
 
 export default function UserTransactions() {
   const { selectedUser } = useAdminStore();
@@ -32,12 +21,7 @@ export default function UserTransactions() {
   };
 
   return (
-    <motion.div
-      animate="show"
-      className="space-y-6"
-      initial="hidden"
-      variants={containerVariants}
-    >
+    <div className="space-y-6">
       <Card className="bg-[#0A0A0B] p-5 border border-[#1A1A1D]/50">
         <div className="mb-4">
           <h3 className="text-white text-sm font-bold mb-1">
@@ -52,12 +36,11 @@ export default function UserTransactions() {
         <div className="flex items-center gap-3">
           <Button
             className="bg-linear-to-r from-[#EA384D] to-[#D31027] rounded-md justify-center items-center flex border-roblox border-1 shadow-lg hover:shadow-[#D31027] transition-all h-10"
-            isLoading={isFetching}
-            radius="sm"
-            variant="shadow"
+            isPending={isFetching}
+            variant="primary"
             onPress={handleFetchTransactions}
           >
-            Fetch Transactions
+            {isFetching ? "Fetching..." : "Fetch Transactions"}
           </Button>
           {transactions && transactions.length > 0 && (
             <span className="text-xs text-gray-400">
@@ -66,7 +49,7 @@ export default function UserTransactions() {
           )}
         </div>
 
-        <Divider className="my-5 bg-[#1A1A1D]/50" />
+        <Separator className="my-5 bg-[#1A1A1D]/50" />
 
         {isFetching ? (
           <div className="flex justify-center items-center py-12">
@@ -100,6 +83,6 @@ export default function UserTransactions() {
           </div>
         )}
       </Card>
-    </motion.div>
+    </div>
   );
 }

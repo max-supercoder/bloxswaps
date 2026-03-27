@@ -1,8 +1,7 @@
-@source "../../../../node_modules/@heroui/theme/dist/**/*.{js,ts,jsx,tsx}";
 @import 'tailwindcss';
+@import '@heroui/styles';
 
-@plugin '../../plugins/hero.mjs';
-@plugin '../../plugins/forms.mjs';
+@plugin '../../plugins/forms.mts';
 @plugin '@tailwindcss/typography';
 
 @custom-variant dark (&:is(.dark &));
@@ -11,6 +10,54 @@
 @custom-variant 4xl (@media (min-width: 160rem));
 @custom-variant 5xl (@media (min-width: 240rem));
 
+/* ── BloxSwaps dark theme overrides (OKLCH conversions of original hero.mjs hex) ── */
+.dark,
+[data-theme='dark'] {
+  --background: oklch(13.43% 0.0122 264.69);
+  --foreground: var(--snow);
+
+  --accent: oklch(61.94% 0.2122 20.10);
+  --accent-foreground: var(--snow);
+  --focus: oklch(61.94% 0.2122 20.10);
+
+  --surface: oklch(17.96% 0.0213 271.26);
+  --surface-foreground: var(--foreground);
+  --surface-secondary: oklch(21.19% 0.0243 273.33);
+  --surface-secondary-foreground: var(--foreground);
+  --surface-tertiary: oklch(24.17% 0.0298 269.88);
+  --surface-tertiary-foreground: var(--foreground);
+  --overlay: oklch(17.96% 0.0213 271.26);
+  --overlay-foreground: var(--foreground);
+
+  --muted: oklch(70.5% 0.015 286.067);
+  --scrollbar: oklch(70.5% 0.015 286.067);
+  --default: transparent;
+  --default-foreground: var(--snow);
+
+  --field-background: oklch(21.19% 0.0243 273.33);
+  --field-foreground: var(--foreground);
+  --field-placeholder: var(--muted);
+  --field-border: transparent;
+
+  --success: oklch(0.7329 0.1935 150.81);
+  --success-foreground: var(--eclipse);
+  --warning: oklch(0.8203 0.1388 76.34);
+  --warning-foreground: var(--eclipse);
+  --danger: oklch(0.594 0.1967 24.63);
+  --danger-foreground: var(--snow);
+
+  --segment: oklch(0.3964 0.01 285.93);
+  --segment-foreground: var(--foreground);
+  --border: oklch(24.17% 0.0298 269.88);
+  --separator: oklch(24.17% 0.0298 269.88);
+  --link: var(--foreground);
+
+  --surface-shadow: 0 0 0 0 transparent inset;
+  --overlay-shadow: 0 0 1px 0 rgba(255, 255, 255, 0.3) inset;
+  --field-shadow: 0 0 0 0 transparent inset;
+}
+
+/* ── App-specific tokens (not part of HeroUI) ── */
 @theme {
   --font-sans:
     var(--font-rubik), ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
@@ -25,21 +72,8 @@
   --breakpoint-4xl: 160rem;
   --breakpoint-5xl: 240rem;
 
-  --color-primary-50: #ffedf0;
-  --color-primary-100: #ffdbf1;
-  --color-primary-200: #ffb3c0;
-  --color-primary-300: #ff8a9b;
-  --color-primary-400: #f75e73;
-  --color-primary-500: #ea384d;
-  --color-primary-600: #cf3345;
-  --color-primary-700: #ab2a38;
-  --color-primary-800: #88222d;
-  --color-primary-900: #6e1c25;
-  --color-primary: #06080d;
-
   --color-black: #06080d;
   --color-dark: #0f121c;
-  --color-accent: #ea384d;
   --color-roblox: #fa4257;
   --color-darkBlue: #0e111b;
   --color-dark-blue-two: #11141e;
@@ -87,6 +121,7 @@
   }
 }
 
+/* ── Animation utilities ── */
 @utility animate-fade-in {
   animation: fade-in 200ms cubic-bezier(0.25, 1, 0.5, 1) both;
 }
@@ -101,6 +136,15 @@
 
 @utility animate-grid-pop-in {
   animation: grid-pop-in 100ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@utility no-spinners {
+  -moz-appearance: textfield;
+  &::-webkit-outer-spin-button,
+  &::-webkit-inner-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+  }
 }
 
 @keyframes fade-in {
@@ -119,55 +163,17 @@
 }
 
 @keyframes grid-pop-in {
-  from {
-    opacity: 0;
-    transform: scale(0.93);
-  }
-  to {
-    opacity: 1;
-    transform: scale(1);
-  }
+  from { opacity: 0; transform: scale(0.9); }
+  to { opacity: 1; transform: scale(1); }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .animate-fade-in,
-  .animate-fade-scale-in,
-  .animate-slide-fade-in {
-    animation: none !important;
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
   }
 }
-
-@utility no-spinners {
-  &::-webkit-outer-spin-button,
-  &::-webkit-inner-spin-button {
-    -webkit-appearance: none;
-    appearance: none;
-    margin: 0;
-  }
-  -moz-appearance: textfield;
-  appearance: textfield;
-}
-
-.dotted-pattern-circular-grid-bg::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background-image: url('/svg/patterns/dotted-pattern-circular-grid.svg');
-  background-repeat: no-repeat;
-  background-size: cover;
-  background-position: center;
-}
-.lines-grid-diamonds-bg {
-  background-image: url('/svg/patterns/lines-grid-diamonds.svg');
-  background-repeat: repeat;
-  background-size: cover;
-  background-position: center;
-}
-
-/* .hero-right-image {
-  background-image: url('/images/homepage/hero-right-image.png');
-  background-repeat: no-repeat;
-  background-size: contain;
-  background-position: center;
-} */
-

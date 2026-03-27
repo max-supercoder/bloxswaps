@@ -1,9 +1,8 @@
 "use client";
 
 import { Button, Chip, cn } from "@heroui/react";
-import { motion } from "framer-motion";
+
 import Image from "next/image";
-import Link from "next/link";
 import type { PropsWithChildren } from "react";
 
 interface ErrorDisplayProps {
@@ -29,23 +28,16 @@ export default function ErrorDisplay({
   children,
 }: PropsWithChildren<ErrorDisplayProps>) {
   // Use either Link or Button depending on whether onClick is provided
+  const actionClassName =
+    "mt-6 inline-flex items-center justify-center rounded-md bg-btn-grad px-8 py-2 text-lg font-medium text-white transition-opacity hover:opacity-90";
   const ActionButton = onClick ? (
-    <Button
-      className="bg-btn-grad text-white font-medium mt-6 hover:opacity-90 transition-opacity px-8 py-1"
-      size="lg"
-      onPress={onClick}
-    >
+    <Button className={actionClassName} size="lg" onPress={onClick}>
       {returnText}
     </Button>
   ) : (
-    <Button
-      as={Link}
-      className="bg-btn-grad text-white font-medium mt-6 hover:opacity-90 transition-opacity px-8 py-1"
-      href={returnLink}
-      size="lg"
-    >
+    <a className={actionClassName} href={returnLink}>
       {returnText}
-    </Button>
+    </a>
   );
 
   return (
@@ -65,62 +57,32 @@ export default function ErrorDisplay({
       <div className="relative z-10 w-full max-w-6xl mx-auto flex flex-col md:flex-row items-center md:items-start justify-between">
         {/* Left side - error content */}
         <div className="md:w-1/2 flex flex-col items-center md:items-start text-center md:text-left md:pr-8 order-2 md:order-1">
-          <motion.h1
-            animate={{ y: 0, opacity: 1 }}
-            className="text-2xl sm:text-3xl md:text-4xl font-bold text-white mb-6 md:mb-8"
-            initial={{ y: -20, opacity: 0 }}
-            transition={{ duration: 0.5 }}
-          >
+          <h1 className="text-2xl sm:text-3xl md:text-4xl font-bold text-white mb-6 md:mb-8">
             {title}
-          </motion.h1>
+          </h1>
 
-          <motion.div
-            animate={{ scale: 1, opacity: 1 }}
-            className="mb-4"
-            initial={{ scale: 0.8, opacity: 0 }}
-            transition={{ delay: 0.1, duration: 0.5 }}
-          >
+          <div className="mb-4">
             <Chip className="bg-[#EA384D]/15 text-[#EA384D] before:absolute before:inset-0 before:p-px before:rounded-full before:bg-linear-to-b before:from-[#EA384D]/50 before:via-[#EA384D]/25 to-[#EA384D]/15 before:-z-10">
               {/* This should be translated when used in a component with translations */}
               Error Encountered
             </Chip>
-          </motion.div>
+          </div>
 
-          <motion.p
-            animate={{ y: 0, opacity: 1 }}
-            className="text-gray-400 mb-6"
-            initial={{ y: 20, opacity: 0 }}
-            transition={{ delay: 0.2, duration: 0.5 }}
-          >
-            {message}
-          </motion.p>
+          <p className="text-gray-400 mb-6">{message}</p>
 
           {children}
 
           {showDetails && error instanceof Error && (
-            <motion.div
-              animate={{ opacity: 1 }}
-              className="my-6 w-full"
-              initial={{ opacity: 0 }}
-              transition={{ delay: 0.3, duration: 0.5 }}
-            >
+            <div className="my-6 w-full">
               <div className="bg-gray-900/50 backdrop-blur-sm p-4 rounded-md overflow-x-auto text-left max-h-40 sm:max-h-60 overflow-y-auto border border-[#EA384D]/10">
                 <pre className="text-sm text-gray-400">
                   {JSON.stringify(error, null, 2)}
                 </pre>
               </div>
-            </motion.div>
+            </div>
           )}
 
-          <motion.div
-            animate={{ y: 0, opacity: 1 }}
-            initial={{ y: 20, opacity: 0 }}
-            transition={{ delay: 0.4, duration: 0.5 }}
-            whileHover={{ scale: 1.05 }}
-            whileTap={{ scale: 0.95 }}
-          >
-            {ActionButton}
-          </motion.div>
+          <div>{ActionButton}</div>
         </div>
 
         {/* Right side - mascot image */}

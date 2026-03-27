@@ -1,5 +1,5 @@
 "use client";
-import { Button, NumberInput } from "@heroui/react";
+import { Button } from "@heroui/react";
 import {
   MinusIcon,
   PlusIcon,
@@ -142,34 +142,30 @@ function GridQuantityControls({
         isIconOnly
         className="h-full w-7 rounded-l-lg rounded-r-none flex items-center justify-center min-w-0 p-0 hover:bg-white/10 transition-colors"
         isDisabled={disabled}
-        variant="light"
+        variant="tertiary"
         onPress={onDecrease}
       >
         <MinusIcon className="h-3 w-3" weight="bold" />
       </Button>
-      <NumberInput
-        isDisabled={disabled}
+      <input
+        className="z-10 h-full min-w-0 flex-1 bg-transparent text-center text-[16px] text-white outline-none [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
+        disabled={disabled}
+        max={maxQuantity}
+        min={0}
+        type="number"
         value={quantity}
-        hideStepper
-        minValue={0}
-        maxValue={maxQuantity}
-        classNames={{
-          base: "flex-1 flex items-center justify-center z-10 min-w-0 w-full h-full",
-          innerWrapper: "w-full h-full",
-          input:
-            "w-full h-full !leading-0 text-[16px] !ring-0 !outline-0 text-center",
-          inputWrapper: "w-full p-0 h-full !ring-0 !outline-0 min-h-full p-0",
-          mainWrapper: "h-full items-center justify-center",
+        onChange={(event) => {
+          const nextValue = Number.parseInt(event.target.value, 10);
+          onValueChange(Number.isFinite(nextValue) ? nextValue : 0);
         }}
         onFocusCapture={putCursorAtEnd}
-        onValueChange={onValueChange}
       />
 
       <Button
         isIconOnly
         className="h-full w-7 rounded-l-none rounded-r-lg flex items-center justify-center min-w-0 p-0 hover:bg-white/10 transition-colors"
         isDisabled={disabled}
-        variant="light"
+        variant="tertiary"
         onPress={onIncrease}
       >
         <PlusIcon className="h-3 w-3" weight="bold" />

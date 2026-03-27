@@ -1,14 +1,13 @@
 "use client";
 
-import { Avatar, Button, Spinner } from "@heroui/react";
+import { Button, Spinner } from "@heroui/react";
 import { MagnifyingGlassIcon, XIcon } from "@phosphor-icons/react";
 import { useQuery } from "@tanstack/react-query";
 import AnimatedNumber from "@web/src/components/ui/common/AnimatedNumber";
+import RobloxAvatar from "@web/src/components/ui/common/RobloxAvatar";
 import CoinIcon from "@web/src/components/ui/icons/CoinIcon";
 import { admin } from "@web/src/lib/api/admin";
 import { useAdminStore } from "@web/src/stores/admin";
-import { AnimatePresence, motion } from "framer-motion";
-import { ADMIN_ANIMATION_VARIANTS } from "../../constants";
 
 interface UserSelectionBarProps {
   onOpenSearch: () => void;
@@ -32,19 +31,13 @@ export default function UserSelectionBar({
   const balance = Number(balanceData?.data?.siteBalance || 0);
 
   return (
-    <AnimatePresence>
+    <>
       {selectedUser && (
-        <motion.div
-          animate="show"
-          className="flex flex-wrap items-center justify-between gap-4 p-4 bg-linear-to-r from-[#0A0A0B] to-[#1A1A1D]/20 border border-[#1A1A1D]/50 rounded-lg mb-6"
-          exit="hidden"
-          initial="hidden"
-          variants={ADMIN_ANIMATION_VARIANTS.listItem}
-        >
+        <div className="flex flex-wrap items-center justify-between gap-4 p-4 bg-linear-to-r from-[#0A0A0B] to-[#1A1A1D]/20 border border-[#1A1A1D]/50 rounded-lg mb-6 animate-fade-in">
           <div className="flex flex-wrap items-center gap-4 min-w-0">
-            <Avatar
-              className="w-12 h-12 shrink-0"
-              radius="md"
+            <RobloxAvatar
+              alt={selectedUser.username}
+              className="h-12 w-12 shrink-0 rounded-md"
               src={selectedUser.avatarUrl}
             />
             <div className="flex flex-col min-w-0">
@@ -73,24 +66,22 @@ export default function UserSelectionBar({
             <Button
               className="bg-linear-to-r from-[#EA384D]/10 to-[#D31027]/10 border border-[#EA384D]/30 text-white hover:border-[#EA384D]/50"
               size="sm"
-              startContent={<MagnifyingGlassIcon size={16} />}
-              variant="bordered"
               onPress={onOpenSearch}
             >
+              <MagnifyingGlassIcon size={16} />
               Change User
             </Button>
             <Button
               isIconOnly
               className="border border-[#1A1A1D]/50 text-gray-400 hover:text-white hover:border-[#1A1A1D]"
               size="sm"
-              variant="bordered"
               onPress={clearSelectedUser}
             >
               <XIcon size={16} />
             </Button>
           </div>
-        </motion.div>
+        </div>
       )}
-    </AnimatePresence>
+    </>
   );
 }

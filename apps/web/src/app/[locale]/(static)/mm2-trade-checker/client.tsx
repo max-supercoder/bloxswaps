@@ -1,6 +1,6 @@
 "use client";
 
-import { Button, useDisclosure } from "@heroui/react";
+import { Button, useOverlayState } from "@heroui/react";
 import { TrashIcon } from "@phosphor-icons/react";
 import type { InventoryItem } from "@web/src/@types/api.responses";
 import Decimal from "decimal.js";
@@ -37,17 +37,8 @@ export default function Client({ items }: Props) {
   ]);
 
   // Modal state
-  const {
-    isOpen: isSearchOpen,
-    onOpen: onSearchOpen,
-    onClose: onSearchClose,
-    onOpenChange: onSearchOpenChange,
-  } = useDisclosure();
-  const {
-    isOpen: isEditOpen,
-    onOpen: onEditOpen,
-    onOpenChange: onEditOpenChange,
-  } = useDisclosure();
+  const { isOpen: isSearchOpen, setOpen: setSearchOpen } = useOverlayState();
+  const { isOpen: isEditOpen, setOpen: setEditOpen } = useOverlayState();
 
   const [activeSide, setActiveSide] = useState<"your" | "their">("your");
   const [activeSlotIndex, setActiveSlotIndex] = useState(0);
@@ -80,12 +71,12 @@ export default function Client({ items }: Props) {
       setActiveSlotIndex(index);
       const slots = side === "your" ? yourOffer : theirOffer;
       if (slots[index] === null) {
-        onSearchOpen();
+        setSearchOpen(true);
       } else {
-        onEditOpen();
+        setEditOpen(true);
       }
     },
-    [yourOffer, theirOffer, onSearchOpen, onEditOpen],
+    [yourOffer, theirOffer, setSearchOpen, setEditOpen],
   );
 
   const handleSelectItem = useCallback(
@@ -96,9 +87,9 @@ export default function Client({ items }: Props) {
         next[activeSlotIndex] = { item, quantity: 1 };
         return next;
       });
-      onSearchClose();
+      setSearchOpen(false);
     },
-    [activeSide, activeSlotIndex, onSearchClose],
+    [activeSide, activeSlotIndex, setSearchOpen],
   );
 
   const handleQuantityChange = useCallback(
@@ -131,10 +122,10 @@ export default function Client({ items }: Props) {
       const slotIndex = slots.findIndex((s) => s?.item.id === itemId);
       if (slotIndex === -1) return;
       setActiveSlotIndex(slotIndex);
-      onSearchClose();
-      onEditOpen();
+      setSearchOpen(false);
+      setEditOpen(true);
     },
-    [activeSide, yourOffer, theirOffer, onSearchClose, onEditOpen],
+    [activeSide, yourOffer, theirOffer, setSearchOpen, setEditOpen],
   );
 
   const handleClearAll = useCallback(() => {
@@ -160,11 +151,11 @@ export default function Client({ items }: Props) {
         {hasItems && (
           <Button
             size="sm"
-            variant="flat"
+            variant="ghost"
             className="bg-white/5 text-white/60 hover:text-white shrink-0 ml-2"
-            startContent={<TrashIcon className="h-4 w-4" />}
             onPress={handleClearAll}
           >
+            <TrashIcon className="h-4 w-4" />
             {t("CLEAR_ALL")}
           </Button>
         )}
@@ -194,7 +185,7 @@ export default function Client({ items }: Props) {
       {/* Modals */}
       <ItemSearchModal
         isOpen={isSearchOpen}
-        onOpenChange={onSearchOpenChange}
+        onOpenChange={setSearchOpen}
         items={items}
         existingItemIds={existingItemIds}
         onSelect={handleSelectItem}
@@ -202,7 +193,7 @@ export default function Client({ items }: Props) {
       />
       <ItemEditModal
         isOpen={isEditOpen}
-        onOpenChange={onEditOpenChange}
+        onOpenChange={setEditOpen}
         slot={activeSlot}
         onQuantityChange={handleQuantityChange}
         onRemove={handleRemoveItem}

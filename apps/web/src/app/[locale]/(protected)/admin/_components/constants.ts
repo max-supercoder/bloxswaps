@@ -176,23 +176,9 @@ export const ADMIN_ANIMATION_VARIANTS = {
   },
 };
 
-// Shared input class name presets
-export const ADMIN_INPUT_CLASSNAMES = {
-  base: "w-full",
-  label: "text-white text-xs font-bold mb-1.5",
-  inputWrapper: [
-    "bg-[#060607]",
-    "border-[#1A1A1D]/50 border-1",
-    "data-[hover=true]:border-[#1A1A1D]/80",
-    "group-data-[focus=true]:border-accent/70",
-    "rounded-md",
-    "shadow-lg",
-    "shadow-black/10",
-  ],
-  input: ["text-white", "placeholder:text-gray-500/70", "border-none"],
-  description: "text-xs text-gray-400 mt-1.5",
-  errorMessage: "text-tiny text-danger mt-1",
-};
+// Shared input class name presets (BEM-targeted for HeroUI v3)
+export const ADMIN_INPUT_CLASSNAMES =
+  "w-full [&_.input__label]:text-white [&_.input__label]:text-xs [&_.input__label]:font-bold [&_.input__label]:mb-1.5 [&_.input__input-wrapper]:bg-[#060607] [&_.input__input-wrapper]:border-[#1A1A1D]/50 [&_.input__input-wrapper]:border-1 [&_.input__input-wrapper]:data-[hover=true]:border-[#1A1A1D]/80 [&_.input__input-wrapper]:group-data-[focus=true]:border-accent/70 [&_.input__input-wrapper]:rounded-md [&_.input__input-wrapper]:shadow-lg [&_.input__input-wrapper]:shadow-black/10 [&_.input__input]:text-white [&_.input__input]:placeholder:text-gray-500/70 [&_.input__input]:border-none [&_.input__description]:text-xs [&_.input__description]:text-gray-400 [&_.input__description]:mt-1.5 [&_.input__error-message]:text-xs [&_.input__error-message]:text-danger [&_.input__error-message]:mt-1";
 // Responsive breakpoints
 export const BREAKPOINTS = {
   MOBILE: 768,

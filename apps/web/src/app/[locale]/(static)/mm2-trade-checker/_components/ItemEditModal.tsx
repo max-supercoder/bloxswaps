@@ -1,13 +1,6 @@
 "use client";
 
-import {
-  Button,
-  Modal,
-  ModalBody,
-  ModalContent,
-  ModalHeader,
-  NumberInput,
-} from "@heroui/react";
+import { Button, Modal } from "@heroui/react";
 import { MinusIcon, PlusIcon } from "@phosphor-icons/react";
 import fallbackImage from "@web/public/images/fallbackItemImage.png";
 import { getRarityColor } from "@web/src/components/trade/cards/utils/color";
@@ -41,35 +34,39 @@ export default function ItemEditModal({
   const { item, quantity } = slot;
 
   return (
-    <Modal
-      isOpen={isOpen}
-      onOpenChange={onOpenChange}
-      size="sm"
-      backdrop="blur"
-      classNames={{
-        base: "bg-[#0F1219] border border-white/10",
-        closeButton: "text-white/60 hover:text-white",
-      }}
-    >
-      <ModalContent>
-        <ModalHeader>
-          <h3 className="text-lg font-bold text-white">
-            {t("EDIT_MODAL.TITLE")}
-          </h3>
-        </ModalHeader>
-        <ModalBody className="pb-5">
-          <ItemEditContent
-            item={item}
-            quantity={quantity}
-            onQuantityChange={onQuantityChange}
-            onRemove={() => {
-              onRemove();
-              onOpenChange(false);
-            }}
-            t={t}
-          />
-        </ModalBody>
-      </ModalContent>
+    <Modal>
+      <Modal.Backdrop
+        isOpen={isOpen}
+        onOpenChange={onOpenChange}
+        variant="blur"
+      >
+        <Modal.Container
+          className="w-full max-w-sm"
+          placement="center"
+          size="sm"
+        >
+          <Modal.Dialog className="relative w-full overflow-hidden rounded-[14px] border border-white/10 bg-[#0F1219] shadow-xl">
+            <Modal.CloseTrigger className="absolute right-4 top-4 flex h-10 w-10 items-center justify-center rounded-[12px] text-2xl text-white/50 transition-colors hover:bg-white/5 hover:text-white" />
+            <Modal.Header className="px-6 py-4">
+              <Modal.Heading className="text-lg font-bold text-white">
+                {t("EDIT_MODAL.TITLE")}
+              </Modal.Heading>
+            </Modal.Header>
+            <Modal.Body className="px-6 pb-6">
+              <ItemEditContent
+                item={item}
+                quantity={quantity}
+                onQuantityChange={onQuantityChange}
+                onRemove={() => {
+                  onRemove();
+                  onOpenChange(false);
+                }}
+                t={t}
+              />
+            </Modal.Body>
+          </Modal.Dialog>
+        </Modal.Container>
+      </Modal.Backdrop>
     </Modal>
   );
 }
@@ -98,9 +95,8 @@ function ItemEditContent({
 
   return (
     <div className="flex flex-col items-center gap-4">
-      {/* Item preview */}
-      <div className="flex items-center gap-3 w-full bg-white/5 rounded-lg p-3">
-        <div className="relative w-14 h-14 shrink-0">
+      <div className="flex w-full items-center gap-3 rounded-[12px] bg-white/5 p-3">
+        <div className="relative h-14 w-14 shrink-0">
           <Image
             unoptimized
             alt={item.displayName}
@@ -109,52 +105,54 @@ function ItemEditContent({
             src={item.image || fallbackImage}
           />
         </div>
-        <div className="flex-1 min-w-0">
-          <p className="text-sm font-semibold text-white truncate">
+        <div className="min-w-0 flex-1">
+          <p className="truncate text-sm font-semibold text-white">
             {item.displayName}
           </p>
           <p className="text-xs font-medium" style={{ color: rarityColor }}>
             {item.type}
           </p>
-          <div className="flex items-center gap-1 mt-0.5">
-            <CoinIcon className="w-3 h-3" />
+          <div className="mt-0.5 flex items-center gap-1">
+            <CoinIcon className="h-3 w-3" />
             <span className="text-xs text-gray-400">{marketPrice}</span>
           </div>
         </div>
       </div>
 
-      {/* Quantity controls */}
       <div className="w-full">
-        <span className="text-xs font-medium text-white/60 mb-1.5 block">
+        <span className="mb-1.5 block text-xs font-medium text-white/60">
           {t("EDIT_MODAL.QUANTITY")}
         </span>
         <div className="flex items-center gap-2">
           <Button
             isIconOnly
-            size="sm"
-            variant="flat"
             className="bg-white/10 text-white"
             isDisabled={quantity <= 1}
+            size="sm"
+            variant="ghost"
             onPress={() => onQuantityChange(quantity - 1)}
           >
             <MinusIcon className="h-4 w-4" weight="bold" />
           </Button>
-          <NumberInput
+
+          <input
+            className="h-10 flex-1 rounded-[12px] border border-white/10 bg-white/5 px-3 text-center text-base text-white outline-none transition-colors focus:border-accent/70"
+            min={1}
+            type="number"
             value={quantity}
-            minValue={1}
-            hideStepper
-            onValueChange={onQuantityChange}
-            classNames={{
-              base: "flex-1",
-              inputWrapper: "bg-white/5 border border-white/10",
-              input: "text-center text-white text-base",
+            onChange={(e) => {
+              const nextQuantity = parseInt(e.target.value, 10);
+              onQuantityChange(
+                Number.isFinite(nextQuantity) ? nextQuantity : 1,
+              );
             }}
           />
+
           <Button
             isIconOnly
-            size="sm"
-            variant="flat"
             className="bg-white/10 text-white"
+            size="sm"
+            variant="ghost"
             onPress={() => onQuantityChange(quantity + 1)}
           >
             <PlusIcon className="h-4 w-4" weight="bold" />
@@ -162,8 +160,12 @@ function ItemEditContent({
         </div>
       </div>
 
-      {/* Remove button */}
-      <Button fullWidth color="danger" variant="flat" onPress={onRemove}>
+      <Button
+        className="h-10 rounded-[12px]"
+        fullWidth
+        variant="danger"
+        onPress={onRemove}
+      >
         {t("EDIT_MODAL.REMOVE")}
       </Button>
     </div>

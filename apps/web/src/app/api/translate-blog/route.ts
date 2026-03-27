@@ -1,4 +1,4 @@
-import { env } from "@web/env.mjs";
+import { env } from "@web/env.mts";
 import { translateBlogEntry } from "@web/src/lib/contentful/translate-blog";
 import { revalidatePath, revalidateTag } from "next/cache";
 import { NextResponse } from "next/server";

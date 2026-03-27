@@ -1,31 +1,13 @@
 "use client";
 
-import { Button, Card, Spinner, Switch } from "@heroui/react";
-import { cn } from "@heroui/theme";
+import { Button, Card, cn, Spinner, Switch } from "@heroui/react";
 import { CheckIcon, CopyIcon, EyeIcon, LinkIcon } from "@phosphor-icons/react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { user } from "@web/src/lib/api/user";
 import { useAuthStore } from "@web/src/stores/auth";
-import { motion } from "framer-motion";
+
 import { useTranslations } from "next-intl";
 import { useCallback, useState } from "react";
-
-const containerVariants = {
-  hidden: { opacity: 0 },
-  show: {
-    opacity: 1,
-    transition: { staggerChildren: 0.1 },
-  },
-};
-
-const cardVariants = {
-  hidden: { opacity: 0, y: 16 },
-  show: {
-    opacity: 1,
-    y: 0,
-    transition: { type: "spring", duration: 0.5 },
-  },
-};
 
 export default function SettingsTab() {
   const t = useTranslations("PROFILE.SETTINGS");
@@ -70,14 +52,9 @@ export default function SettingsTab() {
   const isPublic = settings?.publicProfile ?? false;
 
   return (
-    <motion.div
-      animate="show"
-      className="flex flex-col gap-4 will-change-[opacity]"
-      initial="hidden"
-      variants={containerVariants}
-    >
+    <div className="flex flex-col gap-4 will-change-[opacity]">
       {/* Public Profile Toggle */}
-      <motion.div className="will-change-transform" variants={cardVariants}>
+      <div className="will-change-transform">
         <Card className="p-5 bg-[#1F2937]/40 backdrop-blur-sm rounded-xl border-t border-white/5">
           <div className="flex items-center justify-between gap-6">
             <div className="flex items-center gap-3">
@@ -94,28 +71,30 @@ export default function SettingsTab() {
               </div>
             </div>
             <Switch
-              classNames={{
-                wrapper: cn(
-                  "bg-[#1A1A2E] border-2 border-white/10",
-                  "group-data-[selected=true]:bg-accent group-data-[selected=true]:border-accent/50",
-                ),
-                thumb: cn(
-                  "bg-white/60 shadow-md",
-                  "group-data-[selected=true]:bg-white",
-                ),
-              }}
+              className={cn("items-center")}
               isDisabled={mutation.isPending}
               isSelected={isPublic}
               size="lg"
-              onValueChange={(value) => mutation.mutate(value)}
-            />
+              onChange={(value) => mutation.mutate(value)}
+            >
+              {({ isSelected }) => (
+                <Switch.Control
+                  className={cn(
+                    "border-2 border-white/10 bg-[#1A1A2E] transition-colors",
+                    isSelected && "border-accent/50 bg-accent",
+                  )}
+                >
+                  <Switch.Thumb className="bg-white shadow-md" />
+                </Switch.Control>
+              )}
+            </Switch>
           </div>
         </Card>
-      </motion.div>
+      </div>
 
       {/* Share Link */}
       {isPublic && shareUrl && (
-        <motion.div className="will-change-transform" variants={cardVariants}>
+        <div className="will-change-transform">
           <Card className="p-5 bg-[#1F2937]/40 backdrop-blur-sm rounded-xl border-t border-white/5">
             <div className="flex items-center gap-2 mb-3">
               <LinkIcon className="h-4 w-4 text-accent" weight="duotone" />
@@ -135,22 +114,20 @@ export default function SettingsTab() {
                     : "bg-accent/10 border border-accent/30 text-accent hover:bg-accent/20",
                 )}
                 size="sm"
-                startContent={
-                  copied ? (
-                    <CheckIcon size={14} weight="bold" />
-                  ) : (
-                    <CopyIcon size={14} />
-                  )
-                }
-                variant="flat"
+                variant="ghost"
                 onPress={handleCopy}
               >
+                {copied ? (
+                  <CheckIcon size={14} weight="bold" />
+                ) : (
+                  <CopyIcon size={14} />
+                )}
                 {copied ? t("LINK_COPIED") : t("COPY_LINK")}
               </Button>
             </div>
           </Card>
-        </motion.div>
+        </div>
       )}
-    </motion.div>
+    </div>
   );
 }

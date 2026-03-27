@@ -1,14 +1,6 @@
 "use client";
 
-import {
-  Modal,
-  ModalBody,
-  ModalContent,
-  ModalHeader,
-  Popover,
-  PopoverContent,
-  PopoverTrigger,
-} from "@heroui/react";
+import { Modal, Popover } from "@heroui/react";
 import { useAffiliateProgressQuery } from "@web/src/hooks/user/useAffiliateQueries";
 import { useUserBalance } from "@web/src/hooks/user/useUserBalance";
 import { useIsMobile } from "@web/src/hooks/util/useDeviceType";
@@ -183,65 +175,28 @@ export default function CreatorProgressPopover() {
       {!isMobile && (
         <div className="fixed bottom-4 right-4 z-40">
           <Popover
-            isDismissable
-            shouldCloseOnBlur
-            showArrow
-            backdrop="blur"
-            classNames={{
-              content:
-                "bg-gradient-to-br from-[#1A1D26]/95 to-[#0F121C]/95 border border-yellow-500/20 rounded-2xl overflow-hidden shadow-2xl backdrop-blur-sm",
-              base: "z-50",
-              arrow: "border-yellow-500/30",
-            }}
             isOpen={isDesktopExpanded}
-            motionProps={{
-              variants: {
-                enter: {
-                  y: 0,
-                  opacity: 1,
-                  scale: 1,
-                  transition: {
-                    duration: 0.3,
-                    ease: "easeOut",
-                  },
-                },
-                exit: {
-                  y: 10,
-                  opacity: 0,
-                  scale: 0.95,
-                  transition: {
-                    duration: 0.2,
-                    ease: "easeIn",
-                  },
-                },
-              },
-              initial: "exit",
-              animate: "enter",
-              exit: "exit",
-            }}
-            offset={12}
-            placement="top-end"
             onOpenChange={setIsDesktopExpanded}
           >
-            <PopoverTrigger asChild>
-              <div>
-                <DesktopProgressTrigger
-                  canvasRef={canvasRef}
-                  checkpoints={checkpoints}
-                  currentProgress={currentProgress}
-                  isExpanded={isDesktopExpanded}
-                  overallProgressPercentage={overallProgressPercentage}
-                  totalRewardsEarned={totalRewardsEarned}
-                />
-              </div>
-            </PopoverTrigger>
+            <Popover.Trigger>
+              <DesktopProgressTrigger
+                canvasRef={canvasRef}
+                checkpoints={checkpoints}
+                currentProgress={currentProgress}
+                isExpanded={isDesktopExpanded}
+                overallProgressPercentage={overallProgressPercentage}
+                totalRewardsEarned={totalRewardsEarned}
+              />
+            </Popover.Trigger>
 
-            <PopoverContent className="p-0 w-80">
-              <div className="p-4">
-                {/* Header */}
+            <Popover.Content
+              className="w-80 overflow-hidden rounded-2xl border border-yellow-500/20 bg-gradient-to-br from-[#1A1D26]/95 to-[#0F121C]/95 p-0 shadow-2xl backdrop-blur-sm"
+              offset={12}
+              placement="top"
+            >
+              <Popover.Dialog className="p-4">
                 <ProgressHeader />
 
-                {/* Detailed Goals */}
                 <div className="space-y-3 mt-4">
                   <h4 className="text-white font-semibold text-sm mb-3">
                     {t("TRADING_GOALS")}
@@ -262,12 +217,11 @@ export default function CreatorProgressPopover() {
                   })}
                 </div>
 
-                {/* Summary */}
                 <div className="mt-4">
                   <ProgressSummary totalRewardsEarned={totalRewardsEarned} />
                 </div>
-              </div>
-            </PopoverContent>
+              </Popover.Dialog>
+            </Popover.Content>
           </Popover>
         </div>
       )}
@@ -281,70 +235,54 @@ export default function CreatorProgressPopover() {
             onOpen={() => setIsMobileExpanded(true)}
           />
 
-          <Modal
-            backdrop="blur"
-            classNames={{
-              wrapper: "z-50",
-              base: "bg-gradient-to-br from-[#1A1D26]/95 to-[#0F121C]/95 border-t border-yellow-500/20 shadow-2xl backdrop-blur-sm mx-0 mb-0 mt-16 rounded-t-2xl max-h-[85vh]",
-              backdrop: "bg-black/50",
-              closeButton: "hidden",
-            }}
-            isOpen={isMobileExpanded}
-            motionProps={{
-              variants: {
-                enter: {
-                  y: 0,
-                  opacity: 1,
-                  transition: {
-                    duration: 0.3,
-                    ease: "easeOut",
-                  },
-                },
-                exit: {
-                  y: "100%",
-                  opacity: 0,
-                  transition: {
-                    duration: 0.2,
-                    ease: "easeIn",
-                  },
-                },
-              },
-            }}
-            placement="bottom"
-            scrollBehavior="inside"
-            size="5xl"
-            onOpenChange={setIsMobileExpanded}
-          >
-            <ModalContent>
-              <ModalHeader className="p-4 pb-2">
-                <ProgressHeader />
-              </ModalHeader>
+          <Modal>
+            <Modal.Backdrop
+              className="bg-black/50"
+              isOpen={isMobileExpanded}
+              onOpenChange={setIsMobileExpanded}
+              variant="blur"
+            >
+              <Modal.Container
+                className="mx-0 mb-0 mt-16 w-full max-w-full"
+                placement="bottom"
+                scroll="inside"
+                size="full"
+              >
+                <Modal.Dialog className="relative max-h-[85vh] rounded-t-2xl border-t border-yellow-500/20 bg-gradient-to-br from-[#1A1D26]/95 to-[#0F121C]/95 shadow-2xl backdrop-blur-sm">
+                  <Modal.CloseTrigger className="absolute right-4 top-4 flex h-10 w-10 items-center justify-center rounded-[12px] text-2xl text-white/50 transition-colors hover:bg-white/5 hover:text-white" />
+                  <Modal.Header className="p-4 pb-2">
+                    <ProgressHeader />
+                  </Modal.Header>
 
-              <ModalBody className="px-4 pb-6">
-                <div className="space-y-3">
-                  <h4 className="text-white font-semibold text-sm mb-3">
-                    {t("TRADING_GOALS")}
-                  </h4>
-                  {PROGRESS_GOALS.map((goal) => {
-                    const isCompleted = currentProgress >= goal.amount;
-                    const isCurrent = currentGoal?.amount === goal.amount;
+                  <Modal.Body className="px-4 pb-6">
+                    <div className="space-y-3">
+                      <h4 className="text-white font-semibold text-sm mb-3">
+                        {t("TRADING_GOALS")}
+                      </h4>
+                      {PROGRESS_GOALS.map((goal) => {
+                        const isCompleted = currentProgress >= goal.amount;
+                        const isCurrent = currentGoal?.amount === goal.amount;
 
-                    return (
-                      <ProgressGoalCard
-                        key={goal.amount}
-                        currentProgress={currentProgress}
-                        goal={goal}
-                        isCompleted={isCompleted}
-                        isCurrent={isCurrent}
+                        return (
+                          <ProgressGoalCard
+                            key={goal.amount}
+                            currentProgress={currentProgress}
+                            goal={goal}
+                            isCompleted={isCompleted}
+                            isCurrent={isCurrent}
+                          />
+                        );
+                      })}
+
+                      {/* Mobile Summary */}
+                      <ProgressSummary
+                        totalRewardsEarned={totalRewardsEarned}
                       />
-                    );
-                  })}
-
-                  {/* Mobile Summary */}
-                  <ProgressSummary totalRewardsEarned={totalRewardsEarned} />
-                </div>
-              </ModalBody>
-            </ModalContent>
+                    </div>
+                  </Modal.Body>
+                </Modal.Dialog>
+              </Modal.Container>
+            </Modal.Backdrop>
           </Modal>
         </>
       )}

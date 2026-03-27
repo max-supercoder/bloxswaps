@@ -1,14 +1,12 @@
 import { BotTradeStatus, TradeRole } from "@bloxswaps/database";
 import {
-  Avatar,
-  addToast,
   Button,
   Checkbox,
   cn,
+  Label,
   Popover,
-  PopoverContent,
-  PopoverTrigger,
   ScrollShadow,
+  toast,
 } from "@heroui/react";
 import {
   CaretLeftIcon,
@@ -21,6 +19,7 @@ import {
   WarningCircleIcon,
   XCircleIcon,
 } from "@phosphor-icons/react";
+import RobloxAvatar from "@web/src/components/ui/common/RobloxAvatar";
 import ModalContainer from "@web/src/components/ui/modals/ModalContainer";
 import {
   getCancellationCooldownRemainingFromHistory,
@@ -38,7 +37,6 @@ import { ItemSection, type TradeItemWithMeta } from "./TradeItems";
 
 interface IStartTradeModal {
   isDrawerOpened: boolean;
-  onOpenChange: () => void;
   onClose: () => void;
   onCancelCooldownResolved?: (seconds: number) => void;
 }
@@ -149,7 +147,7 @@ function StepContent({
     <div className="space-y-3">
       {/* Bot info */}
       <div className="flex items-center gap-3">
-        <Avatar
+        <RobloxAvatar
           alt={step.bot.name}
           className="h-10 w-10 shrink-0"
           src={step.bot.image || ""}
@@ -159,7 +157,9 @@ function StepContent({
             {step.bot.name}
           </p>
           <p className="text-white/30 text-[11px]">
-            {t("PAGES.TRADE.JOIN_TRADE_LOBBY.STEP", { order: step.executionOrder })}
+            {t("PAGES.TRADE.JOIN_TRADE_LOBBY.STEP", {
+              order: step.executionOrder,
+            })}
           </p>
         </div>
       </div>
@@ -209,58 +209,60 @@ const CancelTradePopOver = function CancelTradePopOver({
       : "?";
 
   return (
-    <Popover showArrow backdrop="blur" isOpen={isOpen} onOpenChange={setIsOpen}>
-      <PopoverTrigger>
+    <Popover isOpen={isOpen} onOpenChange={setIsOpen}>
+      <Popover.Trigger>
         <Button
-          className="h-9 px-4 bg-white/4 border border-white/8 text-white/60 text-xs font-semibold rounded-lg hover:bg-white/6 transition-colors"
-          isLoading={isCancelTradeLoading}
-          variant="flat"
+          className="h-10 rounded-[12px] border border-white/8 bg-white/4 px-4 text-xs font-semibold text-white/60 transition-colors hover:bg-white/6"
+          isPending={isCancelTradeLoading}
+          variant="ghost"
         >
           {t("COMMON.CANCEL_TRADE")}
         </Button>
-      </PopoverTrigger>
-      <PopoverContent className="bg-[#0c0f18] border border-white/8 px-4 py-3 flex flex-col gap-2.5 rounded-xl">
-        <p className="text-white/90 text-sm font-semibold">
-          {t("PAGES.TRADE.CANCEL.CONFIRM_CANCELLATION.TITLE")}
-        </p>
-        <p className="text-white/40 text-xs">
-          {t("PAGES.TRADE.CANCEL.CONFIRM_CANCELLATION.DESCRIPTION")}
-        </p>
-        <div className="rounded-lg border border-amber-500/15 bg-amber-500/5 p-2.5">
-          <div className="flex items-center gap-1.5">
-            <WarningCircleIcon
-              className="text-amber-500/70 shrink-0"
-              size={14}
-              weight="fill"
-            />
-            <p className="text-white/70 text-[11px] leading-snug">
-              {t("PAGES.TRADE.CANCEL.CONFIRM_CANCELLATION.COOLDOWN_PREFIX")}{" "}
-              <span className="text-amber-400 font-bold">{cooldownText}</span>{" "}
-              {t("PAGES.TRADE.CANCEL.CONFIRM_CANCELLATION.COOLDOWN_SUFFIX")}
-            </p>
+      </Popover.Trigger>
+      <Popover.Content className="rounded-[14px] border border-white/8 bg-[#0c0f18] px-4 py-3">
+        <Popover.Dialog className="flex flex-col gap-2.5">
+          <p className="text-white/90 text-sm font-semibold">
+            {t("PAGES.TRADE.CANCEL.CONFIRM_CANCELLATION.TITLE")}
+          </p>
+          <p className="text-white/40 text-xs">
+            {t("PAGES.TRADE.CANCEL.CONFIRM_CANCELLATION.DESCRIPTION")}
+          </p>
+          <div className="rounded-lg border border-amber-500/15 bg-amber-500/5 p-2.5">
+            <div className="flex items-center gap-1.5">
+              <WarningCircleIcon
+                className="text-amber-500/70 shrink-0"
+                size={14}
+                weight="fill"
+              />
+              <p className="text-white/70 text-[11px] leading-snug">
+                {t("PAGES.TRADE.CANCEL.CONFIRM_CANCELLATION.COOLDOWN_PREFIX")}{" "}
+                <span className="text-amber-400 font-bold">{cooldownText}</span>{" "}
+                {t("PAGES.TRADE.CANCEL.CONFIRM_CANCELLATION.COOLDOWN_SUFFIX")}
+              </p>
+            </div>
           </div>
-        </div>
-        <div className="flex justify-end gap-2 mt-0.5">
-          <Button
-            className="h-8 px-3 text-xs bg-white/4 border border-white/8 text-white/50 rounded-lg"
-            variant="flat"
-            onPress={() => setIsOpen(false)}
-          >
-            {t("COMMON.CANCEL")}
-          </Button>
-          <Button
-            className="h-8 px-3 text-xs bg-[#EA384D] text-white font-semibold rounded-lg"
-            isLoading={isCancelTradeLoading}
-            variant="solid"
-            onPress={() => {
-              onCancelTrade();
-              setIsOpen(false);
-            }}
-          >
-            {t("COMMON.CONFIRM")}
-          </Button>
-        </div>
-      </PopoverContent>
+          <div className="flex justify-end gap-2 mt-0.5">
+            <Button
+              className="h-10 rounded-[12px] border border-white/8 bg-white/4 px-4 text-xs text-white/50"
+              variant="ghost"
+              onPress={() => setIsOpen(false)}
+            >
+              {t("COMMON.CANCEL")}
+            </Button>
+            <Button
+              className="h-10 rounded-[12px] bg-[#EA384D] px-4 text-xs font-semibold text-white"
+              isPending={isCancelTradeLoading}
+              variant="primary"
+              onPress={() => {
+                onCancelTrade();
+                setIsOpen(false);
+              }}
+            >
+              {t("COMMON.CONFIRM")}
+            </Button>
+          </div>
+        </Popover.Dialog>
+      </Popover.Content>
     </Popover>
   );
 };
@@ -293,7 +295,7 @@ const AddBotWarningPopover = function AddBotWarningPopover({
   }, [dontShowAgain, onConfirm, setHideAddBotWarning]);
 
   const buttonClassName = cn(
-    "h-9 px-4 text-xs font-semibold rounded-lg transition-colors",
+    "h-10 rounded-[12px] px-4 text-xs font-semibold transition-colors",
     !isDisabled
       ? "bg-white/6 border border-white/8 text-white/70 hover:bg-white/10"
       : "bg-white/2 border border-white/6 text-white/20 cursor-not-allowed",
@@ -312,7 +314,7 @@ const AddBotWarningPopover = function AddBotWarningPopover({
       <Button
         aria-label={addBotLabel}
         className={buttonClassName}
-        disabled={isDisabled}
+        isDisabled={isDisabled}
         onPress={onConfirm}
       >
         {buttonContent}
@@ -321,94 +323,103 @@ const AddBotWarningPopover = function AddBotWarningPopover({
   }
 
   return (
-    <Popover
-      showArrow
-      backdrop="blur"
-      isOpen={isOpen}
-      onOpenChange={setIsOpen}
-      placement="top"
-    >
-      <PopoverTrigger>
+    <Popover isOpen={isOpen} onOpenChange={setIsOpen}>
+      <Popover.Trigger>
         <Button
           aria-label={addBotLabel}
           className={buttonClassName}
-          disabled={isDisabled}
+          isDisabled={isDisabled}
         >
           {buttonContent}
         </Button>
-      </PopoverTrigger>
-      <PopoverContent className="bg-[#0c0f18] border border-white/8 px-4 py-3 flex flex-col gap-2.5 rounded-xl max-w-[300px]">
-        {/* Header */}
-        <div className="flex items-center gap-2">
-          <div className="w-7 h-7 rounded-full bg-amber-500/10 flex items-center justify-center shrink-0">
-            <ShieldWarningIcon
-              className="text-amber-500"
-              size={16}
-              weight="fill"
-            />
-          </div>
-          <p className="text-white/90 text-sm font-semibold">
-            {t("PAGES.TRADE.ADD_BOT_WARNING.TITLE")}
-          </p>
-        </div>
-
-        {/* Warning body */}
-        <p className="text-white/40 text-xs leading-relaxed">
-          {t("PAGES.TRADE.ADD_BOT_WARNING.DESCRIPTION")}
-        </p>
-
-        {/* Bot name callout */}
-        {botName && (
-          <div className="rounded-lg border border-amber-500/15 bg-amber-500/5 p-2.5">
-            <div className="flex items-center gap-1.5">
-              <WarningCircleIcon
-                className="text-amber-500/70 shrink-0"
-                size={14}
+      </Popover.Trigger>
+      <Popover.Content
+        className="max-w-[300px] rounded-[14px] border border-white/8 bg-[#0c0f18] px-4 py-3"
+        placement="top"
+      >
+        <Popover.Dialog className="flex flex-col gap-2.5">
+          <div className="flex items-center gap-2">
+            <div className="w-7 h-7 rounded-full bg-amber-500/10 flex items-center justify-center shrink-0">
+              <ShieldWarningIcon
+                className="text-amber-500"
+                size={16}
                 weight="fill"
               />
-              <p className="text-white/70 text-[11px] leading-snug">
-                {t("PAGES.TRADE.ADD_BOT_WARNING.VERIFY_BOT")}{" "}
-                <span className="text-amber-400 font-bold">{botName}</span>
-              </p>
             </div>
+            <p className="text-white/90 text-sm font-semibold">
+              {t("PAGES.TRADE.ADD_BOT_WARNING.TITLE")}
+            </p>
           </div>
-        )}
 
-        {/* Never show again */}
-        <Checkbox
-          size="sm"
-          isSelected={dontShowAgain}
-          onValueChange={setDontShowAgain}
-          classNames={{
-            base: "m-0 py-0.5",
-            wrapper:
-              "bg-transparent ring-white/15 ring-1 group-data-[selected=true]:ring-transparent rounded h-3.5 w-3.5 group-data-[selected=true]:bg-linear-to-r group-data-[selected=true]:from-[#D31027] group-data-[selected=true]:to-[#EA384D] after:rounded after:absolute after:w-full after:h-full after:bg-transparent",
-            label:
-              "text-[11px] text-white/30 group-data-[selected=true]:text-white/60 transition-colors",
-            icon: "w-2 h-2 text-white",
-          }}
-        >
-          {t("PAGES.TRADE.ADD_BOT_WARNING.NEVER_SHOW_AGAIN")}
-        </Checkbox>
+          <p className="text-white/40 text-xs leading-relaxed">
+            {t("PAGES.TRADE.ADD_BOT_WARNING.DESCRIPTION")}
+          </p>
 
-        {/* Actions */}
-        <div className="flex justify-end gap-2 mt-0.5">
-          <Button
-            className="h-8 px-3 text-xs bg-white/4 border border-white/8 text-white/50 rounded-lg"
-            variant="flat"
-            onPress={() => setIsOpen(false)}
+          {botName && (
+            <div className="rounded-lg border border-amber-500/15 bg-amber-500/5 p-2.5">
+              <div className="flex items-center gap-1.5">
+                <WarningCircleIcon
+                  className="text-amber-500/70 shrink-0"
+                  size={14}
+                  weight="fill"
+                />
+                <p className="text-white/70 text-[11px] leading-snug">
+                  {t("PAGES.TRADE.ADD_BOT_WARNING.VERIFY_BOT")}{" "}
+                  <span className="text-amber-400 font-bold">{botName}</span>
+                </p>
+              </div>
+            </div>
+          )}
+
+          <Checkbox
+            isSelected={dontShowAgain}
+            onChange={(isSelected) => {
+              if (typeof isSelected === "boolean") {
+                setDontShowAgain(isSelected);
+              }
+            }}
+            className="m-0 flex w-full flex-row-reverse items-center justify-between gap-3 rounded-md px-1 py-0.5 transition-colors hover:bg-white/3"
           >
-            {t("COMMON.CANCEL")}
-          </Button>
-          <Button
-            className="h-8 px-3 text-xs bg-btn-grad text-white font-semibold rounded-lg"
-            variant="solid"
-            onPress={handleConfirm}
-          >
-            {t("COMMON.CONFIRM")}
-          </Button>
-        </div>
-      </PopoverContent>
+            <Checkbox.Control
+              className={cn(
+                "size-3.5 shrink-0 rounded border border-white/15 transition-colors",
+                dontShowAgain
+                  ? "border-transparent bg-linear-to-r from-[#D31027] to-[#EA384D]"
+                  : "bg-transparent",
+              )}
+            >
+              <Checkbox.Indicator className="text-white" />
+            </Checkbox.Control>
+            <Checkbox.Content className="flex min-w-0 flex-1 items-center">
+              <Label
+                className={cn(
+                  "text-[11px] transition-colors",
+                  dontShowAgain ? "text-white/60" : "text-white/30",
+                )}
+              >
+                {t("PAGES.TRADE.ADD_BOT_WARNING.NEVER_SHOW_AGAIN")}
+              </Label>
+            </Checkbox.Content>
+          </Checkbox>
+
+          <div className="flex justify-end gap-2 mt-0.5">
+            <Button
+              className="h-10 rounded-[12px] border border-white/8 bg-white/4 px-4 text-xs text-white/50"
+              variant="ghost"
+              onPress={() => setIsOpen(false)}
+            >
+              {t("COMMON.CANCEL")}
+            </Button>
+            <Button
+              className="h-10 rounded-[12px] bg-btn-grad px-4 text-xs font-semibold text-white"
+              variant="primary"
+              onPress={handleConfirm}
+            >
+              {t("COMMON.CONFIRM")}
+            </Button>
+          </div>
+        </Popover.Dialog>
+      </Popover.Content>
     </Popover>
   );
 };
@@ -417,7 +428,6 @@ const AddBotWarningPopover = function AddBotWarningPopover({
 
 const JoinTradeLobbyModal = function JoinTradeLobbyModal({
   isDrawerOpened,
-  onOpenChange,
   onClose,
   onCancelCooldownResolved,
 }: IStartTradeModal) {
@@ -439,12 +449,6 @@ const JoinTradeLobbyModal = function JoinTradeLobbyModal({
       onClose();
     }
   }, [isTradeActive, onClose]);
-
-  const handleOpenChange = useCallback(() => {
-    if (!isTradeActive) {
-      onOpenChange();
-    }
-  }, [isTradeActive, onOpenChange]);
 
   useEffect(() => {
     if (!isTradeActive && isDrawerOpened) {
@@ -501,10 +505,8 @@ const JoinTradeLobbyModal = function JoinTradeLobbyModal({
       },
       (error) => {
         console.log("cancel trade error", error);
-        addToast({
-          title: t("PAGES.TRADE.CANCEL.ERROR.TITLE"),
+        toast.danger(t("PAGES.TRADE.CANCEL.ERROR.TITLE"), {
           description: t("PAGES.TRADE.CANCEL.ERROR.GENERIC.DESCRIPTION"),
-          color: "danger",
         });
       },
     );
@@ -631,11 +633,10 @@ const JoinTradeLobbyModal = function JoinTradeLobbyModal({
       isDismissable={false}
       isDrawerOpened={isModalOpen}
       onClose={handleClose}
-      onOpenChange={handleOpenChange}
     >
-      <div className="w-full min-[786px]:w-[440px] bg-[#0c0f18] border border-white/8 rounded-xl overflow-hidden flex flex-col max-h-[85dvh]">
+      <div className="flex max-h-[85dvh] w-full min-[786px]:w-[440px] flex-col overflow-hidden rounded-[14px] border border-white/8 bg-[#0c0f18] shadow-xl">
         {/* Header */}
-        <div className="px-5 pt-5 pb-3">
+        <div className="px-6 pt-6 pb-4">
           <div className="flex items-start justify-between gap-3">
             <div>
               <p className="text-white/90 text-sm font-semibold">
@@ -648,11 +649,11 @@ const JoinTradeLobbyModal = function JoinTradeLobbyModal({
             {/* Trade ID chip */}
             {activeTrade?.id && (
               <button
-                className="flex items-center gap-1.5 px-2 py-1 rounded-md bg-white/4 border border-white/6 hover:bg-white/6 transition-colors shrink-0 cursor-pointer"
+                className="flex shrink-0 cursor-pointer items-center gap-1.5 rounded-[12px] border border-white/6 bg-white/4 px-2 py-1 transition-colors hover:bg-white/6"
                 type="button"
                 onClick={() => {
                   navigator.clipboard.writeText(activeTrade.id);
-                  addToast({ title: "Copied!", color: "success" });
+                  toast.success("Copied!");
                 }}
               >
                 <span className="text-[10px] font-mono text-white/40 max-w-20 truncate">
@@ -670,7 +671,7 @@ const JoinTradeLobbyModal = function JoinTradeLobbyModal({
             <div className="w-full h-px bg-white/5" />
             <ScrollShadow
               hideScrollBar={false}
-              className="px-5 py-2.5 flex items-center"
+              className="flex items-center px-6 py-3"
               orientation="horizontal"
             >
               {decoratedSteps.map((step, index) => {
@@ -700,7 +701,7 @@ const JoinTradeLobbyModal = function JoinTradeLobbyModal({
         <div className="w-full h-px bg-white/5" />
 
         {/* Content — paginated, one step at a time */}
-        <div className="flex-1 overflow-y-auto px-5 py-4 min-h-0">
+        <div className="flex-1 min-h-0 overflow-y-auto px-6 py-4">
           {viewedStep ? (
             <StepContent step={viewedStep} noItemsText={noItemsText} />
           ) : (
@@ -714,7 +715,7 @@ const JoinTradeLobbyModal = function JoinTradeLobbyModal({
         {decoratedSteps.length > 1 && (
           <>
             <div className="w-full h-px bg-white/5" />
-            <div className="flex items-center justify-between px-5 py-2">
+            <div className="flex items-center justify-between px-6 py-3">
               <button
                 className={cn(
                   "flex items-center gap-1 text-[11px] transition-colors",
@@ -753,7 +754,7 @@ const JoinTradeLobbyModal = function JoinTradeLobbyModal({
         <div className="w-full h-px bg-white/5" />
 
         {/* Footer — unified action bar */}
-        <div className="px-5 py-3 flex items-center justify-between gap-2">
+        <div className="flex items-center justify-between gap-2 px-6 py-4">
           <CancelTradePopOver
             isCancelTradeLoading={isCancelTradeLoading}
             isPredictingCooldown={isPredictingCooldown}
@@ -766,12 +767,12 @@ const JoinTradeLobbyModal = function JoinTradeLobbyModal({
             <Button
               aria-label="Join Private Lobby"
               className={cn(
-                "h-9 px-4 text-xs font-semibold rounded-lg transition-colors",
+                "h-10 rounded-[12px] px-4 text-xs font-semibold transition-colors",
                 viewedStep?.joinUrl
                   ? "bg-btn-grad text-white shadow-sm"
                   : "bg-white/2 border border-white/6 text-white/20 cursor-not-allowed",
               )}
-              disabled={!viewedStep?.joinUrl}
+              isDisabled={!viewedStep?.joinUrl}
               onPress={() => {
                 if (viewedStep?.joinUrl) {
                   window.open(viewedStep.joinUrl, "_blank");

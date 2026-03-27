@@ -1,7 +1,7 @@
 "use client";
 
 import type { Role } from "@bloxswaps/database";
-import { useDisclosure } from "@heroui/react";
+import { useOverlayState } from "@heroui/react";
 import { useAdminStore } from "@web/src/stores/admin";
 import { useAuthStore } from "@web/src/stores/auth";
 import { useRouter, useSearchParams } from "next/navigation";
@@ -20,7 +20,7 @@ import { TradeTab } from "../_components/types";
 export default function TradesPage() {
   const searchParams = useSearchParams();
   const router = useRouter();
-  const { isOpen, onOpen, onOpenChange } = useDisclosure();
+  const { isOpen, setOpen } = useOverlayState();
   const { selectedUser } = useAdminStore();
   const { user } = useAuthStore();
   const userRoles = (user?.roles || []) as Role[];
@@ -41,7 +41,7 @@ export default function TradesPage() {
 
   return (
     <>
-      <UserSelectionBar onOpenSearch={onOpen} />
+      <UserSelectionBar onOpenSearch={() => setOpen(true)} />
 
       <TabNavigation
         ariaLabel="Trade options"
@@ -64,13 +64,13 @@ export default function TradesPage() {
         ) : (
           <NoUserSelected
             message="Select a user to view their trades"
-            onOpenSearch={onOpen}
+            onOpenSearch={() => setOpen(true)}
           />
         ))}
 
       {activeTab === TradeTab.SEARCH && <SearchTradeById />}
 
-      <UserSearchModal isOpen={isOpen} onOpenChange={onOpenChange} />
+      <UserSearchModal isOpen={isOpen} onOpenChange={setOpen} />
     </>
   );
 }

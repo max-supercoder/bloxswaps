@@ -1,20 +1,12 @@
 "use client";
 
-import {
-  Button,
-  Dropdown,
-  DropdownItem,
-  DropdownMenu,
-  DropdownTrigger,
-  Tooltip,
-} from "@heroui/react";
+import { Button, Dropdown } from "@heroui/react";
 import { GlobeIcon } from "@phosphor-icons/react";
 import flags from "@web/src/constants/flags";
 import { usePathname } from "@web/src/i18n/navigation";
 import type { Locale } from "@web/src/i18n/utils";
 import { useBlogAlternatesStore } from "@web/src/stores/blogAlternates";
 import { useLocaleStore } from "@web/src/stores/locale";
-import { AnimatePresence, motion } from "framer-motion";
 import Image from "next/image";
 import { useLocale, useTranslations } from "next-intl";
 import { useCallback, useEffect, useMemo, useState } from "react";
@@ -24,25 +16,20 @@ export default function MobileLanguageDropdown() {
   const pathname = usePathname();
   const [selectedLocale, setSelectedLocale] = useState<Locale>(locale);
 
-  // Connect to our locale store
   const { setPreferredLocale, isEnglishOnlyRoute } = useLocaleStore();
 
-  // Determine the effective locale based on the path
   const effectiveLocale = isEnglishOnlyRoute(pathname)
     ? ("en" as Locale)
     : selectedLocale;
 
-  // Get the current language display information
   const currentLanguage = useMemo(() => {
     const found = flags.find((l) => l.locale === effectiveLocale);
     return found || flags.find((l) => l.locale === "en");
   }, [effectiveLocale]);
 
-  // Update local state when the URL locale changes
   useEffect(() => {
     setSelectedLocale(locale);
 
-    // Update the store if not on English-only route
     if (!isEnglishOnlyRoute(pathname)) {
       setPreferredLocale(locale);
     }
@@ -50,21 +37,10 @@ export default function MobileLanguageDropdown() {
 
   const changeLanguage = useCallback(
     (newLocale: Locale) => {
-      // Immediately update the local state
       setSelectedLocale(newLocale);
 
-      // Update cookies/preferences
       useLocaleStore.getState().switchToLocale(newLocale, pathname);
 
-      // For English, we need to force a page reload
-      // if (newLocale === 'en') {
-      //   // Force a full page reload to ensure the locale change takes effect
-      //   window.location.href = targetPath;
-      // } else {
-      //   // For non-English locales, use the standard approach
-      //   router.push(pathname, { locale: newLocale as Locale });
-      // }
-      // If on a blog post, use alternates to navigate to the correct slug
       const blogAlternates = useBlogAlternatesStore.getState().alternates;
       const isBlogPost = Object.keys(blogAlternates).length > 0;
       if (isBlogPost) {
@@ -87,36 +63,28 @@ export default function MobileLanguageDropdown() {
     [pathname],
   );
 
-  // Add translation hook
   const t = useTranslations("COMMON");
-
-  // Check if current route is English-only
   const isEnglishOnly = isEnglishOnlyRoute(pathname);
 
   return (
-    <div className="w-full">
-      <div className="mb-4">
-        <h2 className="text-white font-semibold text-lg">{t("LANGUAGE")}</h2>
-      </div>
+    <div className="w-full space-y-2">
+      <p className="px-1 text-[11px] uppercase tracking-[0.14em] text-white/45">
+        {t("LANGUAGE")}
+      </p>
 
-      <div className="bg-gradient-to-r from-[#1A1D26]/70 to-[#1A1D26]/20 rounded-xl backdrop-blur-sm border border-accent/10 p-3">
+      <div className="rounded-xl border border-white/10 bg-[#0A0E17]/80 p-1.5">
         {isEnglishOnly ? (
-          <Tooltip
-            content={
-              t("ENGLISH_ONLY_TOOLTIP") ||
-              "This page is only available in English"
-            }
-          >
+          <div className="space-y-2">
             <Button
-              disabled
-              className="flex items-center justify-between w-full bg-[#1A1D26]/80 text-white/70 p-3 rounded-lg border border-white/5 opacity-70 cursor-not-allowed"
-              variant="flat"
+              isDisabled
+              className="flex h-12 w-full items-center justify-between rounded-lg border border-white/5 bg-[#1A1D26]/80 px-3 text-white/90 opacity-70"
+              variant="ghost"
             >
-              <div className="flex items-center gap-2">
+              <span className="flex items-center gap-2">
                 {currentLanguage?.flag ? (
                   <Image
                     alt={currentLanguage.name}
-                    className="w-full h-full object-cover max-w-6 max-h-6"
+                    className="h-6 w-6 object-cover"
                     src={currentLanguage.flag}
                   />
                 ) : (
@@ -125,70 +93,71 @@ export default function MobileLanguageDropdown() {
                 <span className="text-sm font-medium">
                   {currentLanguage?.name || "English"}
                 </span>
-              </div>
+              </span>
               <span className="text-xs text-white/60">English Only</span>
             </Button>
-          </Tooltip>
+            <p className="px-1 text-[11px] leading-relaxed text-white/35">
+              {t("ENGLISH_ONLY_TOOLTIP") ||
+                "This page is only available in English"}
+            </p>
+          </div>
         ) : (
-          <Dropdown placement="bottom-start">
-            <DropdownTrigger>
-              <Button
-                className="flex items-center justify-between w-full bg-[#1A1D26]/80 hover:bg-[#1A1D26] text-white/90 hover:text-white p-3 rounded-lg border border-white/5 hover:border-accent/20 transition-all duration-300"
-                variant="flat"
-              >
-                <div className="flex items-center gap-2">
-                  {currentLanguage?.flag ? (
-                    <Image
-                      alt={currentLanguage.name}
-                      className="w-full h-full object-cover max-w-6 max-h-6"
-                      src={currentLanguage.flag}
-                    />
-                  ) : (
-                    <GlobeIcon className="h-5 w-5" />
-                  )}
-                  <span className="text-sm font-medium">
-                    {currentLanguage?.name || "English"}
-                  </span>
-                </div>
-                <span className="text-xs text-white/60">{t("CHANGE")}</span>
-              </Button>
-            </DropdownTrigger>
-            <DropdownMenu
-              aria-label="Language options"
-              className="bg-black/90 backdrop-blur-md border border-accent/20 shadow-lg shadow-accent/5 rounded-xl min-w-44 z-50"
+          <Dropdown>
+            <Button
+              className="flex h-12 w-full items-center justify-between rounded-lg border border-white/5 bg-[#1A1D26]/80 px-3 text-white/90 transition-colors hover:border-accent/20 hover:bg-[#1A1D26]"
+              variant="ghost"
             >
-              {flags.map((item) => (
-                <DropdownItem
-                  key={item.locale}
-                  className={`
-                    flex items-center gap-2 px-3 py-2 text-white/80 hover:text-white hover:bg-accent/10 rounded-lg transition-all duration-300
-                    ${effectiveLocale === item.locale ? "bg-accent/10 text-accent" : ""}
-                  `}
-                  textValue={item.name}
-                  onPress={() => changeLanguage(item.locale)}
-                >
-                  <AnimatePresence initial={false} mode="wait">
-                    <motion.div
-                      key={item.locale}
-                      animate={{ opacity: 1, y: 0 }}
-                      className="flex items-center gap-2 w-full"
-                      exit={{ opacity: 0, y: 5 }}
-                      initial={{ opacity: 0, y: -5 }}
-                      transition={{ duration: 0.2 }}
-                    >
-                      <div className="relative w-6 h-6 overflow-hidden rounded-full border border-gray-700/30">
+              <span className="flex items-center gap-2">
+                {currentLanguage?.flag ? (
+                  <Image
+                    alt={currentLanguage.name}
+                    className="h-6 w-6 object-cover"
+                    src={currentLanguage.flag}
+                  />
+                ) : (
+                  <GlobeIcon className="h-5 w-5" />
+                )}
+                <span className="text-sm font-medium">
+                  {currentLanguage?.name || "English"}
+                </span>
+              </span>
+              <span className="text-xs text-white/60">{t("CHANGE")}</span>
+            </Button>
+            <Dropdown.Popover
+              className="z-50 min-w-44 rounded-xl border border-accent/20 bg-black/90 shadow-lg shadow-accent/5 backdrop-blur-md"
+              placement="bottom start"
+            >
+              <Dropdown.Menu
+                aria-label="Language options"
+                onAction={(key) => {
+                  changeLanguage(key as Locale);
+                }}
+              >
+                {flags.map((item) => (
+                  <Dropdown.Item
+                    key={item.locale}
+                    className={`rounded-lg px-3 py-2 text-white/80 transition-colors hover:bg-accent/10 hover:text-white ${
+                      effectiveLocale === item.locale
+                        ? "bg-accent/10 text-accent"
+                        : ""
+                    }`}
+                    id={item.locale}
+                    textValue={item.name}
+                  >
+                    <div className="flex w-full items-center gap-2">
+                      <div className="relative h-6 w-6 overflow-hidden rounded-full border border-gray-700/30">
                         <Image
                           alt={item.name}
-                          className="w-full h-full object-cover"
+                          className="h-full w-full object-cover"
                           src={item.flag}
                         />
                       </div>
                       <span className="text-sm font-medium">{item.name}</span>
-                    </motion.div>
-                  </AnimatePresence>
-                </DropdownItem>
-              ))}
-            </DropdownMenu>
+                    </div>
+                  </Dropdown.Item>
+                ))}
+              </Dropdown.Menu>
+            </Dropdown.Popover>
           </Dropdown>
         )}
       </div>

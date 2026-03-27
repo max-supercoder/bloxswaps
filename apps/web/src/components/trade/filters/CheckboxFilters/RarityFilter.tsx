@@ -1,4 +1,4 @@
-import { Accordion, AccordionItem, CheckboxGroup } from "@heroui/react";
+import { Accordion } from "@heroui/react";
 import { useProductFiltersStore } from "@web/src/stores/productFilters";
 import { useProductsStore } from "@web/src/stores/products";
 import { ItemRarity } from "@web/src/utils/constants";
@@ -59,6 +59,17 @@ export default function RarityFilter({ isRight = false }: RarityFiltersProps) {
       }, 0);
     },
     [isRight, setFilters],
+  );
+
+  const handleRarityToggle = useCallback(
+    (rarity: string, checked: boolean) => {
+      const nextSelection = checked
+        ? [...selected, rarity]
+        : selected.filter((currentRarity) => currentRarity !== rarity);
+
+      handleRarityChange(nextSelection);
+    },
+    [handleRarityChange, selected],
   );
 
   const counts: Record<string, number> =
@@ -124,44 +135,39 @@ export default function RarityFilter({ isRight = false }: RarityFiltersProps) {
   ];
 
   return (
-    <Accordion className="px-0! bg-transparent" defaultExpandedKeys={["1"]}>
-      <AccordionItem
-        key="1"
-        aria-label="Rarity"
-        className="mt-5 rounded-lg shadow-none!"
-        classNames={{
-          heading: "font-semibold text-xs leading-4",
-          trigger:
-            "!py-0 pb-2 justify-between data-[focus-visible=true]:outline-none",
-          indicator: "data-[open=true]:-rotate-90 transition text-white/30",
-          content: "py-0 text-left flex flex-col gap-2.5",
-          title: "text-white/80 text-[13px] font-semibold tracking-wide",
-          base: "p-2.5 mt-5 w-full rounded-lg bg-transparent! shadow-none!",
-        }}
-        HeadingComponent="div"
-        title={t("RARITY")}
-      >
-        <div className="mt-2.5 w-full">
-          <CheckboxGroup
-            classNames={{
-              base: "w-full",
-              wrapper: "flex flex-col gap-0",
-            }}
-            value={selected}
-            onValueChange={handleRarityChange}
-          >
-            {filterData.map((item, index) => (
-              <CheckboxFilterItem
-                key={item.name}
-                count={item.count}
-                isLast={index === filterData.length - 1}
-                name={item.name}
-                value={item.value}
-              />
-            ))}
-          </CheckboxGroup>
-        </div>
-      </AccordionItem>
+    <Accordion
+      className="mt-3 w-full"
+      defaultExpandedKeys={["rarity"]}
+      hideSeparator
+    >
+      <Accordion.Item id="rarity" className="rounded-lg bg-transparent">
+        <Accordion.Heading>
+          <Accordion.Trigger className="px-0 py-2.5 text-[13px] font-semibold tracking-wide text-white/80">
+            {t("RARITY")}
+            <Accordion.Indicator className="text-white/30" />
+          </Accordion.Trigger>
+        </Accordion.Heading>
+        <Accordion.Panel>
+          <Accordion.Body className="px-0 pt-2.5 pb-0">
+            <div className="flex w-full flex-col gap-0">
+              {filterData.map((item, index) => (
+                <CheckboxFilterItem
+                  id={`${isRight ? "receive" : "send"}-rarity-${item.value}`}
+                  key={item.name}
+                  count={item.count}
+                  isLast={index === filterData.length - 1}
+                  isSelected={selected.includes(item.value)}
+                  name={item.name}
+                  value={item.value}
+                  onChange={(checked) =>
+                    handleRarityToggle(item.value, checked)
+                  }
+                />
+              ))}
+            </div>
+          </Accordion.Body>
+        </Accordion.Panel>
+      </Accordion.Item>
     </Accordion>
   );
 }

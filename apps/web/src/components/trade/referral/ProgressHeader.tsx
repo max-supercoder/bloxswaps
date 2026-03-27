@@ -1,4 +1,4 @@
-import { Card, CardBody } from "@heroui/react";
+import { Card } from "@heroui/react";
 import { CrownIcon } from "@phosphor-icons/react";
 import { useTranslations } from "next-intl";
 import type { ProgressHeaderProps } from "./types/progress.types";
@@ -14,7 +14,7 @@ export const ProgressHeader: React.FC<ProgressHeaderProps> = ({
 
   return (
     <Card className="bg-linear-to-r from-yellow-400/5 to-amber-600/5 border-yellow-500/20">
-      <CardBody className="p-4">
+      <Card.Content className="p-4">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
             <div className="p-2 rounded-lg bg-linear-to-br from-yellow-400/20 to-amber-600/20">
@@ -26,7 +26,7 @@ export const ProgressHeader: React.FC<ProgressHeaderProps> = ({
             </div>
           </div>
         </div>
-      </CardBody>
+      </Card.Content>
     </Card>
   );
 };

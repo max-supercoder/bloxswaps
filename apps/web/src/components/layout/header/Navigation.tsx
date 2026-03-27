@@ -1,13 +1,6 @@
 "use client";
 
-import {
-  Button,
-  cn,
-  Dropdown,
-  DropdownItem,
-  DropdownMenu,
-  DropdownTrigger,
-} from "@heroui/react";
+import { Button, cn, Dropdown } from "@heroui/react";
 import { CaretDownIcon } from "@phosphor-icons/react";
 import {
   type NavDropdownItem,
@@ -18,7 +11,7 @@ import { useGetAppliedAffiliateCode } from "@web/src/hooks/user/useAffiliateQuer
 import { Link, usePathname } from "@web/src/i18n/navigation";
 import { useAuthStore } from "@web/src/stores/auth";
 import { useReferralStore } from "@web/src/stores/referral";
-import { AnimatePresence, motion, type Variants } from "framer-motion";
+
 import { useLocale, useTranslations } from "next-intl";
 import { useCallback, useMemo } from "react";
 
@@ -26,20 +19,6 @@ interface Props {
   onDrawerClose?: () => void;
   mode?: "compact" | "expanded";
 }
-
-const itemVariants: Variants = {
-  hidden: { opacity: 0, y: -20 },
-  visible: {
-    opacity: 1,
-    y: 0,
-    transition: { duration: 0.22, ease: "easeIn" },
-  },
-  exit: {
-    opacity: 0,
-    y: -20,
-    transition: { duration: 0.16, ease: "easeIn" },
-  },
-};
 
 function DropdownNav({
   item,
@@ -52,51 +31,48 @@ function DropdownNav({
 
   return (
     <Dropdown>
-      <DropdownTrigger>
-        <Button
-          disableRipple
-          className={cn(
-            "h-9 min-w-0 rounded-md px-3 text-sm font-medium gap-1",
-            "bg-transparent data-[hover=true]:bg-transparent",
-            hasActiveChild
-              ? "font-semibold text-white"
-              : "text-white/80 hover:text-white",
-          )}
-          startContent={
-            item.icon ? (
-              <span
-                className={cn(hasActiveChild ? "text-white" : "text-white/70")}
-              >
-                {item.icon}
-              </span>
-            ) : undefined
-          }
-          endContent={
-            <CaretDownIcon size={14} weight="bold" className="text-white/50" />
-          }
-          variant="light"
-        >
-          {item.name}
-        </Button>
-      </DropdownTrigger>
-      <DropdownMenu
-        aria-label={item.name}
-        itemClasses={{
-          base: "gap-3",
-        }}
+      <Button
+        className={cn(
+          "inline-flex h-9 items-center rounded-md px-3 text-sm font-medium gap-1 cursor-pointer bg-transparent",
+          hasActiveChild
+            ? "font-semibold text-white"
+            : "text-white/80 hover:text-white",
+        )}
+        variant="ghost"
       >
-        {item.children.map((child) => (
-          <DropdownItem
-            key={child.path as string}
-            startContent={<span className="text-white/70">{child.icon}</span>}
-            href={child.path as string}
-            onPress={() => onDrawerClose?.()}
-            className={cn(child.isActive && "font-semibold")}
-          >
-            {child.name}
-          </DropdownItem>
-        ))}
-      </DropdownMenu>
+        {item.icon ? (
+          <span className={cn(hasActiveChild ? "text-white" : "text-white/70")}>
+            {item.icon}
+          </span>
+        ) : null}
+        {item.name}
+        <CaretDownIcon size={14} weight="bold" className="text-white/50" />
+      </Button>
+      <Dropdown.Popover
+        className="rounded-lg border border-white/6 bg-[#0c0f18] p-1"
+        placement="bottom start"
+      >
+        <Dropdown.Menu aria-label={item.name} className="min-w-[180px]">
+          {item.children.map((child) => (
+            <Dropdown.Item
+              key={child.path as string}
+              className={cn(
+                "rounded-md px-3 py-2 text-sm text-white/80 transition-colors hover:bg-white/5 hover:text-white",
+                child.isActive && "font-semibold text-white",
+              )}
+              href={child.path as string}
+              id={child.path as string}
+              textValue={child.name}
+              onPress={() => onDrawerClose?.()}
+            >
+              <div className="flex items-center gap-3">
+                <span className="text-white/70">{child.icon}</span>
+                <span>{child.name}</span>
+              </div>
+            </Dropdown.Item>
+          ))}
+        </Dropdown.Menu>
+      </Dropdown.Popover>
     </Dropdown>
   );
 }
@@ -141,39 +117,30 @@ export default function Navigation({
   }, [baseNavigationItems, mode, isHomePage]);
 
   return (
-    <AnimatePresence initial={false}>
-      {navigationItems.map((item: NavigationItem, index: number) => {
+    <>
+      {navigationItems.map((item: NavigationItem) => {
         const key =
           item.kind === "dropdown"
-            ? `dropdown-${item.name}-${index}`
-            : `${item.kind}-${item.kind === "link" ? item.path : item.name}-${index}`;
+            ? `dropdown-${item.name}`
+            : `${item.kind}-${item.kind === "link" ? item.path : item.name}`;
 
         if (item.kind === "dropdown") {
           return (
-            <motion.li
-              key={key}
-              className="list-none w-fit"
-              exit="exit"
-              variants={itemVariants}
-            >
+            <li key={key} className="list-none w-fit">
               <DropdownNav item={item} onDrawerClose={onDrawerClose} />
-            </motion.li>
+            </li>
           );
         }
 
         if (item.kind === "action") {
           return (
-            <motion.li
-              key={key}
-              className="list-none w-fit"
-              exit="exit"
-              variants={itemVariants}
-            >
+            <li key={key} className="list-none w-fit">
               <Button
                 className={cn(
                   "h-9 min-w-0 rounded-md px-3 text-sm font-medium",
                   "bg-transparent text-white/80 hover:bg-transparent hover:text-white",
                 )}
+                variant="ghost"
                 onPress={() => {
                   item.onClick();
                   onDrawerClose?.();
@@ -184,17 +151,12 @@ export default function Navigation({
                   <span>{item.name}</span>
                 </span>
               </Button>
-            </motion.li>
+            </li>
           );
         }
 
         return (
-          <motion.li
-            key={key}
-            className="list-none w-max"
-            exit="exit"
-            variants={itemVariants}
-          >
+          <li key={key} className="list-none w-max">
             <Link
               aria-current={item.isActive ? "page" : undefined}
               className={cn(
@@ -216,9 +178,9 @@ export default function Navigation({
               </span>
               <span>{item.name}</span>
             </Link>
-          </motion.li>
+          </li>
         );
       })}
-    </AnimatePresence>
+    </>
   );
 }

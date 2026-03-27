@@ -31,9 +31,9 @@ packages/
 |------------|-------------------------------------------------------------|
 | Runtime    | Node ≥22.18, pnpm 10.32, Turborepo                         |
 | API + Bot  | NestJS 11, Prisma 6.5, PostgreSQL 17, Redis 8               |
-| Web        | Next.js 16 (App Router), React 19, Tailwind 4, HeroUI      |
+| Web        | Next.js 16 (App Router), React 19, Tailwind 4.2, HeroUI v3 |
 | Web state  | Zustand (client), TanStack Query (server)                   |
-| Web i18n   | next-intl                                                   |
+| Web i18n   | next-intl 4.8                                               |
 | Web CMS    | Contentful (graphql-request, codegen)                       |
 | Proxy      | Express 4, TypeScript                                       |
 | Linter     | Biome 2.4 (NOT ESLint)                                     |
@@ -77,10 +77,12 @@ packages/
 ### Next.js (web)
 - App Router with `src/app/` directory.
 - Zustand for client state, TanStack Query for server state.
-- HeroUI component library. Tailwind 4 for custom styling.
-- next-intl for i18n (messages in `src/i18n/`).
+- HeroUI v3 compound components. No HeroUIProvider, no framer-motion. CSS-first theming via `@heroui/styles`.
+- Tailwind 4.2 for custom styling. Config via CSS, not tailwind.config.js.
+- next-intl 4.8 for i18n (messages in `src/i18n/`).
 - Contentful CMS with auto-generated GraphQL types.
 - Env validation via `@t3-oss/env-nextjs` + Zod.
+- Animations via CSS keyframes and Tailwind utilities only — no JS animation libraries.
 
 ### Prisma
 - Single schema at `packages/database/prisma/schema.prisma`.

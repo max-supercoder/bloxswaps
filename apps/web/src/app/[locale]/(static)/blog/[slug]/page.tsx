@@ -1,6 +1,6 @@
 // Assuming your seo utils are here
 import type { Href } from "@web/data/Navigation";
-import env from "@web/env.mjs";
+import env from "@web/env.mts";
 import { ContentfulRichText } from "@web/src/app/[locale]/(static)/blog/_components/RichText";
 import { Breadcrumbs } from "@web/src/components/Breadcrumbs";
 import JsonLd from "@web/src/components/JsonLd";
@@ -250,7 +250,7 @@ export default async function BlogPostPage({
           />
 
           <Link
-            className="inline-flex items-center text-primary-400 hover:text-primary-300 transition-colors mb-8 group text-sm font-medium"
+            className="inline-flex items-center text-accent-hover hover:text-accent-hover transition-colors mb-8 group text-sm font-medium"
             href={`/${locale === "en" ? "" : `${locale}/`}blog`}
           >
             <svg
@@ -299,7 +299,7 @@ export default async function BlogPostPage({
                       className="flex items-center group/author"
                       href={`/${locale === "en" ? "" : `${locale}/`}blog/author/${authorNameToSlug(author.name ?? "")}`}
                     >
-                      <div className="w-9 h-9 rounded-full overflow-hidden border-2 border-primary-500/30 mr-3 shrink-0">
+                      <div className="w-9 h-9 rounded-full overflow-hidden border-2 border-accent/30 mr-3 shrink-0">
                         <Image
                           alt={
                             author.name || tContent("DEFAULT_AUTHOR_IMAGE_ALT")
@@ -312,7 +312,7 @@ export default async function BlogPostPage({
                       </div>
                       {author?.name && (
                         <div>
-                          <p className="font-medium text-white/80 group-hover/author:text-primary-400 transition-colors duration-200">
+                          <p className="font-medium text-white/80 group-hover/author:text-accent-hover transition-colors duration-200">
                             {tContent("BY_AUTHOR_PREFIX")}
                             {author.name}
                           </p>
@@ -325,7 +325,7 @@ export default async function BlogPostPage({
                 {sys.firstPublishedAt && (
                   <p className="flex items-center mb-2">
                     <svg
-                      className="w-4 h-4 mr-2 text-primary-500"
+                      className="w-4 h-4 mr-2 text-accent"
                       fill="none"
                       stroke="currentColor"
                       viewBox="0 0 24 24"
@@ -435,14 +435,14 @@ export default async function BlogPostPage({
               {latestPosts.length ? (
                 <>
                   {tContent("RECOMMENDED_POSTS_TITLE_PREFIX")}
-                  <span className="text-primary-500">
+                  <span className="text-accent">
                     {tContent("RECOMMENDED_POSTS_TITLE_HIGHLIGHT")}
                   </span>
                 </>
               ) : (
                 <>
                   {tContent("LATEST_ARTICLES_TITLE_PREFIX")}
-                  <span className="text-primary-500">
+                  <span className="text-accent">
                     {tContent("LATEST_ARTICLES_TITLE_HIGHLIGHT")}
                   </span>
                 </>

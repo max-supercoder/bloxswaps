@@ -1,4 +1,4 @@
-import env from "@web/env.mjs";
+import env from "@web/env.mts";
 import type { Messages } from "@web/src/@types/i18n";
 import type { Locale } from "@web/src/i18n/utils";
 import generateSEO from "@web/src/utils/seo";

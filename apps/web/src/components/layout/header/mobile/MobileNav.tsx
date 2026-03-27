@@ -1,6 +1,6 @@
 "use client";
 
-import { cn } from "@heroui/theme";
+import { Button, cn } from "@heroui/react";
 import { ShieldIcon } from "@phosphor-icons/react";
 import {
   Header as NavigationData,
@@ -73,13 +73,13 @@ export default function MobileNav({ onDrawerClose }: Props) {
         {t("COMMON.NAVIGATION")}
       </p>
 
-      <div className="rounded-lg border border-white/10 bg-[#0A0E17]/80 p-1.5">
-        <div className="grid grid-cols-1 gap-1">
-          {navigationItems.flatMap((item: NavigationItem, index: number) => {
+      <div className="rounded-xl border border-white/10 bg-[#0A0E17]/80 p-1.5">
+        <div className="flex flex-col gap-1">
+          {navigationItems.flatMap((item: NavigationItem) => {
             if (item.kind === "dropdown") {
-              return item.children.map((child, childIndex) => (
+              return item.children.map((child) => (
                 <NavLink
-                  key={`nav-dropdown-${child.path}-${childIndex}`}
+                  key={`nav-dropdown-${String(child.path)}`}
                   item={child}
                   onDrawerClose={onDrawerClose}
                 />
@@ -87,7 +87,7 @@ export default function MobileNav({ onDrawerClose }: Props) {
             }
             return (
               <NavLink
-                key={`nav-${item.kind === "link" ? item.path : item.name}-${index}`}
+                key={`nav-${item.kind === "link" ? item.path : item.name}`}
                 item={item}
                 onDrawerClose={onDrawerClose}
               />
@@ -107,21 +107,22 @@ interface NavLinkProps {
 function NavLink({ item, onDrawerClose }: NavLinkProps) {
   if (item.kind === "action") {
     return (
-      <button
+      <Button
         className={cn(
-          "w-full rounded-md px-3 py-2.5 text-left transition-colors",
-          "inline-flex items-center gap-2.5",
+          "w-full justify-start rounded-md px-3 py-2.5 transition-colors",
           "text-white/85 hover:bg-white/5 hover:text-white",
         )}
-        onClick={() => {
+        variant="ghost"
+        onPress={() => {
           item.onClick();
           onDrawerClose();
         }}
-        type="button"
       >
-        <span className="text-base text-white/65">{item.icon}</span>
-        <span className="text-sm font-medium">{item.name}</span>
-      </button>
+        <span className="inline-flex items-center gap-2.5">
+          <span className="text-base text-white/65">{item.icon}</span>
+          <span className="text-sm font-medium">{item.name}</span>
+        </span>
+      </Button>
     );
   }
 

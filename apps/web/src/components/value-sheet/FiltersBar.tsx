@@ -1,6 +1,6 @@
 "use client";
 
-import { Input, Select, SelectItem } from "@heroui/react";
+import { ListBox, SearchField, Select } from "@heroui/react";
 import { useTranslations } from "next-intl";
 
 import type { Key } from "react";
@@ -48,112 +48,140 @@ export default function FiltersBar(props: Props) {
 
   const t = useTranslations("PAGES.VALUE_SHEET");
 
-  const handleRaritySelectionChange = (keys: "all" | Set<Key>) => {
-    if (keys === "all") {
-      onRarityChange([...rarities]);
-      return;
-    }
-
-    const normalized = new Set(Array.from(keys, (key) => String(key)));
+  const handleRarityChange = (keys: Key | Key[] | null) => {
+    const selectedKeys = Array.isArray(keys) ? keys : keys ? [keys] : [];
+    const normalized = new Set(selectedKeys.map((key) => String(key)));
     const values = rarities.filter((r) => normalized.has(r));
     onRarityChange(values);
   };
 
+  const selectTriggerClassName =
+    "flex h-10 items-center rounded-md border border-[#FFFFFF14] bg-[#191D29B3] text-white transition-colors data-[hover=true]:border-[#FFFFFF26] data-[focus-visible=true]:ring-0 data-[focus=true]:border-[#ea384d80]";
+  const selectValueClassName = "text-white";
+  const selectIndicatorClassName = "text-white/60";
+  const selectPopoverClassName =
+    "border border-[#FFFFFF12] bg-[#0B0F17] text-white";
+  const listBoxClassName = "text-white";
+
   return (
     <div className="flex items-end flex-wrap gap-3">
-      <Input
-        isClearable
-        aria-label={t("FILTERS.SEARCH_PLACEHOLDER")}
-        className="w-full sm:w-72"
-        classNames={{
-          base: "h-10",
-          mainWrapper: "h-10",
-          inputWrapper:
-            "h-10 rounded-md bg-[#191D29B3] border border-[#FFFFFF14] data-[hover=true]:border-[#FFFFFF26] data-[focus=true]:border-[#ea384d80] shadow-none",
-          input:
-            "text-white placeholder:text-white/40 border-none text-[14px] md:text-[16px]",
-        }}
-        placeholder={t("FILTERS.SEARCH_PLACEHOLDER")}
-        value={query}
-        variant="bordered"
-        onValueChange={onQueryChange}
-      />
+      <div className="w-full sm:w-72">
+        <SearchField
+          aria-label={t("FILTERS.SEARCH_PLACEHOLDER")}
+          value={query}
+          onChange={onQueryChange}
+        >
+          <SearchField.Group className="flex h-10 items-center rounded-md border border-[#FFFFFF14] bg-[#191D29B3] transition-colors focus-within:border-[#ea384d80]">
+            <SearchField.SearchIcon className="ms-3 h-4 w-4 text-white/40" />
+            <SearchField.Input
+              className="min-w-0 flex-1 bg-transparent px-3 text-[14px] text-white placeholder:text-white/40 outline-none md:text-[16px]"
+              placeholder={t("FILTERS.SEARCH_PLACEHOLDER")}
+            />
+            {query ? (
+              <SearchField.ClearButton
+                aria-label="Clear search"
+                className="me-2 h-6 w-6 rounded text-white/50 transition-colors hover:text-white"
+                onPress={() => onQueryChange("")}
+              />
+            ) : null}
+          </SearchField.Group>
+        </SearchField>
+      </div>
 
       <Select
         fullWidth
-        isClearable
         aria-label={t("FILTERS.RARITY")}
         className="w-full sm:w-52"
-        classNames={{
-          trigger:
-            "min-h-10 rounded-md bg-[#191D29B3] border border-[#FFFFFF14] data-[hover=true]:border-[#FFFFFF26] data-[focus-visible=true]:ring-0 data-[focus=true]:border-[#ea384d80] text-white max-w-50",
-          value: "text-white",
-          listbox: "text-white",
-          popoverContent: "bg-[#0B0F17] border border-[#FFFFFF12]",
-        }}
         placeholder={t("FILTERS.RARITY")}
-        selectedKeys={selectedRarities ? new Set(selectedRarities) : new Set()}
         selectionMode="multiple"
-        variant="bordered"
-        onSelectionChange={handleRaritySelectionChange}
+        value={selectedRarities}
+        variant="secondary"
+        onChange={handleRarityChange}
       >
-        {rarities.map((r) => (
-          <SelectItem key={r} textValue={formatEnumLabel(r)}>
-            {formatEnumLabel(r)}
-          </SelectItem>
-        ))}
+        <Select.Trigger className={selectTriggerClassName}>
+          <Select.Value className={selectValueClassName} />
+          <Select.Indicator className={selectIndicatorClassName} />
+        </Select.Trigger>
+        <Select.Popover className={selectPopoverClassName}>
+          <ListBox className={listBoxClassName}>
+            {rarities.map((r) => (
+              <ListBox.Item key={r} id={r} textValue={formatEnumLabel(r)}>
+                {formatEnumLabel(r)}
+              </ListBox.Item>
+            ))}
+          </ListBox>
+        </Select.Popover>
       </Select>
 
       <Select
         fullWidth
-        isClearable
         aria-label={t("FILTERS.TYPE")}
         className="w-full sm:w-40"
-        classNames={{
-          trigger:
-            "h-10 rounded-md bg-[#191D29B3] border border-[#FFFFFF14] data-[hover=true]:border-[#FFFFFF26] data-[focus-visible=true]:ring-0 data-[focus=true]:border-[#ea384d80] text-white",
-          value: "text-white",
-          listbox: "text-white",
-          popoverContent: "bg-[#0B0F17] border border-[#FFFFFF12]",
-        }}
         placeholder={t("FILTERS.TYPE")}
-        selectedKeys={selectedType ? [selectedType] : []}
+        value={selectedType}
         selectionMode="single"
-        variant="bordered"
-        onChange={(e) => onTypeChange(e.target.value || null)}
+        variant="secondary"
+        onChange={(key) => {
+          const selectedKey = Array.isArray(key) ? key[0] : key;
+          onTypeChange(selectedKey ? String(selectedKey) : null);
+        }}
       >
-        {types.map((t) => (
-          <SelectItem key={t}>{t}</SelectItem>
-        ))}
+        <Select.Trigger className={selectTriggerClassName}>
+          <Select.Value className={selectValueClassName} />
+          <Select.Indicator className={selectIndicatorClassName} />
+        </Select.Trigger>
+        <Select.Popover className={selectPopoverClassName}>
+          <ListBox className={listBoxClassName}>
+            {types.map((tp) => (
+              <ListBox.Item key={tp} id={tp} textValue={tp}>
+                {tp}
+              </ListBox.Item>
+            ))}
+          </ListBox>
+        </Select.Popover>
       </Select>
 
       <Select
         aria-label={t("FILTERS.SORT")}
         className="w-full sm:w-44"
-        classNames={{
-          trigger:
-            "h-10 rounded-md bg-[#191D29B3] border border-[#FFFFFF14] data-[hover=true]:border-[#FFFFFF26] data-[focus-visible=true]:ring-0 data-[focus=true]:border-[#ea384d80] text-white",
-          value: "text-white",
-          listbox: "text-white",
-          popoverContent: "bg-[#0B0F17] border border-[#FFFFFF12]",
-        }}
         placeholder={t("FILTERS.SORT")}
-        selectedKeys={[`${sort}:${dir}`]}
+        value={`${sort}:${dir}`}
         selectionMode="single"
-        variant="bordered"
-        onChange={(e) => {
-          const v = e.target.value as string;
-          const [s, d] = (v || "").split(":") as [SortKey, SortDir];
+        variant="secondary"
+        onChange={(key) => {
+          const selectedKey = Array.isArray(key) ? key[0] : key;
+          const v = String(selectedKey ?? "");
+          const [s, d] = v.split(":") as [SortKey, SortDir];
           if (s) onSortChange(s);
           if (d === "asc" || d === "desc") onDirChange(d);
         }}
       >
-        <SelectItem key="market:desc">{t("SORT.MARKET_DESC")}</SelectItem>
-        <SelectItem key="market:asc">{t("SORT.MARKET_ASC")}</SelectItem>
-        <SelectItem key="demand:desc">{t("SORT.DEMAND_DESC")}</SelectItem>
-        <SelectItem key="demand:asc">{t("SORT.DEMAND_ASC")}</SelectItem>
-        <SelectItem key="name:asc">{t("SORT.NAME_ASC")}</SelectItem>
-        <SelectItem key="name:desc">{t("SORT.NAME_DESC")}</SelectItem>
+        <Select.Trigger className={selectTriggerClassName}>
+          <Select.Value className={selectValueClassName} />
+          <Select.Indicator className={selectIndicatorClassName} />
+        </Select.Trigger>
+        <Select.Popover className={selectPopoverClassName}>
+          <ListBox className={listBoxClassName}>
+            <ListBox.Item id="market:desc" textValue={t("SORT.MARKET_DESC")}>
+              {t("SORT.MARKET_DESC")}
+            </ListBox.Item>
+            <ListBox.Item id="market:asc" textValue={t("SORT.MARKET_ASC")}>
+              {t("SORT.MARKET_ASC")}
+            </ListBox.Item>
+            <ListBox.Item id="demand:desc" textValue={t("SORT.DEMAND_DESC")}>
+              {t("SORT.DEMAND_DESC")}
+            </ListBox.Item>
+            <ListBox.Item id="demand:asc" textValue={t("SORT.DEMAND_ASC")}>
+              {t("SORT.DEMAND_ASC")}
+            </ListBox.Item>
+            <ListBox.Item id="name:asc" textValue={t("SORT.NAME_ASC")}>
+              {t("SORT.NAME_ASC")}
+            </ListBox.Item>
+            <ListBox.Item id="name:desc" textValue={t("SORT.NAME_DESC")}>
+              {t("SORT.NAME_DESC")}
+            </ListBox.Item>
+          </ListBox>
+        </Select.Popover>
       </Select>
     </div>
   );

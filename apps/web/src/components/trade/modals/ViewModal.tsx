@@ -1,4 +1,4 @@
-import { Button, cn, Modal, ModalContent } from "@heroui/react";
+import { Button, cn, Modal } from "@heroui/react";
 import { CheckCircleIcon } from "@phosphor-icons/react";
 import { useInventoryStore } from "@web/src/stores/inventory";
 
@@ -20,47 +20,54 @@ export default function ViewModal({
   const { sendTradeActiveTab, setSendTradeActiveTab } = useInventoryStore();
 
   return (
-    <Modal
-      classNames={{
-        closeButton: "hidden",
-        base: "bg-transparent",
-      }}
-      closeButton={false}
-      isOpen={isOpen}
-      onClose={onClose}
-      onOpenChange={onOpenChange}
-    >
-      <ModalContent>
-        <div className="flex flex-col gap-4">
-          <div className="flex flex-col gap-0 bg-zinc-950 rounded-lg">
-            {views.map((view, index) => (
+    <Modal>
+      <Modal.Backdrop
+        isOpen={isOpen}
+        onOpenChange={(open) => {
+          if (!open) {
+            onClose();
+          }
+          onOpenChange(open);
+        }}
+      >
+        <Modal.Container className="w-full max-w-md" placement="center">
+          <Modal.Dialog className="relative w-full overflow-hidden rounded-[14px] border border-white/8 bg-zinc-950 shadow-xl">
+            <Modal.CloseTrigger className="absolute right-4 top-4 flex h-10 w-10 items-center justify-center rounded-[12px] text-2xl text-white/50 transition-colors hover:bg-white/5 hover:text-white" />
+            <div className="flex flex-col gap-4 px-6 py-6">
+              <div className="flex flex-col gap-0 overflow-hidden rounded-[12px] bg-zinc-950">
+                {views.map((view, index) => (
+                  <Button
+                    key={view}
+                    className={cn(
+                      "flex items-center justify-between border-b border-zinc-800 px-4 py-3",
+                      sendTradeActiveTab === index && "bg-zinc-800",
+                      views.length - 1 === index
+                        ? "rounded-b-[12px] rounded-t-none"
+                        : "rounded-none",
+                    )}
+                    onPress={() => {
+                      setSendTradeActiveTab(index);
+                      onClose();
+                      onViewChange(index);
+                    }}
+                  >
+                    {view}
+                    {sendTradeActiveTab === index && (
+                      <CheckCircleIcon className="h-5 w-5 text-ellipsis" />
+                    )}
+                  </Button>
+                ))}
+              </div>
               <Button
-                key={view}
-                className={cn(
-                  "flex justify-between items-center border-b border-zinc-800",
-                  sendTradeActiveTab === index && "bg-zinc-800",
-                  views.length - 1 === index
-                    ? "rounded-b-lg rounded-t-none"
-                    : "rounded-none",
-                )}
-                onPress={() => {
-                  setSendTradeActiveTab(index);
-                  onClose();
-                  onViewChange(index);
-                }}
+                className="h-10 rounded-[12px] bg-zinc-950 px-4"
+                onPress={onClose}
               >
-                {view}
-                {sendTradeActiveTab === index && (
-                  <CheckCircleIcon className="h-5 w-5 text-ellipsis" />
-                )}
+                Close
               </Button>
-            ))}
-          </div>
-          <Button className="bg-zinc-950" onPress={onClose}>
-            Close
-          </Button>
-        </div>
-      </ModalContent>
+            </div>
+          </Modal.Dialog>
+        </Modal.Container>
+      </Modal.Backdrop>
     </Modal>
   );
 }

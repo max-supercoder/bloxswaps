@@ -2,15 +2,14 @@
 
 import type { InventoryRequestBotResponseDto } from "@bloxswaps/dto";
 import type { BotResponseDto } from "@bloxswaps/dto/dist/dtos/bot/bot-response.dto";
-import { addToast, Button, Card, CardBody, CardHeader } from "@heroui/react";
-import { cn } from "@heroui/theme";
+import { Button, Card, cn, toast } from "@heroui/react";
 import { YouTubeEmbed } from "@next/third-parties/google";
 import {
   ArrowClockwiseIcon,
   ArrowSquareOutIcon,
   WarningOctagonIcon,
 } from "@phosphor-icons/react";
-import env from "@web/env.mjs";
+import env from "@web/env.mts";
 import type { InventoryItem } from "@web/src/@types/api.responses";
 import { useMakeInventoryRequest } from "@web/src/hooks/inventory/useInventory";
 import { useInventoryRequestPolling } from "@web/src/hooks/inventory/useInventoryRequestPolling";
@@ -88,12 +87,10 @@ function RequestUserInventoryStepper() {
   );
 
   const handleError = useCallback((error: Error) => {
-    addToast({
-      title: "Failed to make inventory request",
+    toast.danger("Failed to make inventory request", {
       description: isAxiosError(error)
         ? error.response?.data.message
         : error.message,
-      color: "danger",
     });
   }, []);
 
@@ -114,7 +111,7 @@ function RequestUserInventoryStepper() {
   return (
     <div className="h-full w-full flex items-center justify-center px-4 pb-20 lg:p-4">
       <Card className="w-full h-full max-w-5xl border border-white/10 bg-[#0c0f18]">
-        <CardHeader className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <Card.Header className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex items-center justify-start gap-3 w-full">
             <div className="flex h-11 w-11 items-center justify-center rounded-2xl border border-roblox/40 bg-roblox/15 text-roblox">
               <MobileLogo showSiteName={false} />
@@ -125,9 +122,9 @@ function RequestUserInventoryStepper() {
               </h3>
             </div>
           </div>
-        </CardHeader>
+        </Card.Header>
 
-        <CardBody className="w-full h-full px-4">
+        <Card.Content className="w-full h-full px-4">
           <div className="flex flex-col gap-4 h-full w-full">
             <div className="flex flex-col w-full h-full items-center gap-3 space-y-4">
               <div className="flex items-center gap-3">
@@ -161,20 +158,17 @@ function RequestUserInventoryStepper() {
               <div className="flex self-center lg:self-end gap-2 w-full max-w-xs">
                 <Button
                   isDisabled={!profileLink}
-                  variant="bordered"
-                  fullWidth
                   className="border-white/20 bg-white/5 text-white min-w-fit"
-                  startContent={
-                    <ArrowSquareOutIcon size={16} className="shrink-0" />
-                  }
+                  fullWidth
                   onPress={() => openLink(profileLink)}
                 >
+                  <ArrowSquareOutIcon size={16} className="shrink-0" />
                   {t("LOGIN_MODAL.OPEN_ROBLOX_PROFILE")}
                 </Button>
                 <Button
                   className="bg-btn-grad border border-roblox/70 text-white shadow-[0_12px_45px_rgba(215,3,8,0.35)]"
                   fullWidth
-                  isLoading={isPending}
+                  isPending={isPending}
                   onPress={handleRequestInventory}
                 >
                   {t("PAGES.TRADE.INVENTORY_REQUEST.STEP_1.TRADING_BOT_LINK")}
@@ -182,7 +176,7 @@ function RequestUserInventoryStepper() {
               </div>
             </div>
           </div>
-        </CardBody>
+        </Card.Content>
       </Card>
     </div>
   );
@@ -465,8 +459,8 @@ function TradeGrid(props: TradeGridProps): React.ReactNode {
               <Button
                 className="bg-linear-to-r from-[#D31027] to-[#EA384D] text-white font-medium px-6 rounded-lg border border-white/10"
                 onPress={onRetry}
-                startContent={<ArrowClockwiseIcon size={16} />}
               >
+                <ArrowClockwiseIcon size={16} />
                 {t("PAGES.TRADE.TRADE_GRID.TRY_AGAIN")}
               </Button>
             )}

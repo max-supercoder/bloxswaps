@@ -1,4 +1,4 @@
-import { Badge, Card, CardBody, Chip, Progress } from "@heroui/react";
+import { Badge, Card, Chip, ProgressBar } from "@heroui/react";
 import { useTranslations } from "next-intl";
 import type { ProgressGoalCardProps } from "./types/progress.types";
 
@@ -24,7 +24,7 @@ export const ProgressGoalCard: React.FC<ProgressGoalCardProps> = ({
             : "bg-gray-800/30 border-gray-700/30"
       }`}
     >
-      <CardBody className="p-4">
+      <Card.Content className="p-4">
         <div className="flex items-center justify-between mb-2">
           <div className="flex items-center gap-3">
             <div
@@ -48,20 +48,12 @@ export const ProgressGoalCard: React.FC<ProgressGoalCardProps> = ({
                   {goal.amount.toLocaleString()} {t("UNITS.COINS")}
                 </span>
                 {isCompleted && (
-                  <Badge
-                    className="bg-yellow-400 text-black"
-                    size="sm"
-                    variant="solid"
-                  >
+                  <Badge className="bg-yellow-400 text-black" size="sm">
                     ✓
                   </Badge>
                 )}
               </div>
-              <Chip
-                className="bg-gray-700/50 text-gray-300"
-                size="sm"
-                variant="flat"
-              >
+              <Chip className="bg-gray-700/50 text-gray-300" size="sm">
                 {t("STATUS.REWARD")} {goal.reward} {t("UNITS.BONUS_COINS")}
               </Chip>
             </div>
@@ -71,16 +63,11 @@ export const ProgressGoalCard: React.FC<ProgressGoalCardProps> = ({
         {/* Individual goal progress - only show for current goal */}
         {!isCompleted && isCurrent && (
           <div className="mt-2">
-            <Progress
+            <ProgressBar
               aria-label={t("ARIA_LABELS.PROGRESS_TO_AMOUNT", {
                 amount: goal.amount.toString(),
               })}
-              classNames={{
-                base: "w-full",
-                track: "h-1 bg-gray-700/50 rounded-full overflow-hidden",
-                indicator:
-                  "bg-gradient-to-r from-yellow-400/60 to-amber-500/60 rounded-full",
-              }}
+              className="w-full [&_[data-slot=progress-bar-track]]:h-1 [&_[data-slot=progress-bar-track]]:overflow-hidden [&_[data-slot=progress-bar-track]]:rounded-full [&_[data-slot=progress-bar-track]]:bg-gray-700/50 [&_[data-slot=progress-bar-fill]]:rounded-full [&_[data-slot=progress-bar-fill]]:bg-gradient-to-r [&_[data-slot=progress-bar-fill]]:from-yellow-400/60 [&_[data-slot=progress-bar-fill]]:to-amber-500/60"
               value={progressToThisGoal}
             />
             <div className="flex justify-between text-xs mt-1">
@@ -93,7 +80,7 @@ export const ProgressGoalCard: React.FC<ProgressGoalCardProps> = ({
             </div>
           </div>
         )}
-      </CardBody>
+      </Card.Content>
     </Card>
   );
 };

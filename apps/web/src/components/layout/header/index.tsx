@@ -1,23 +1,14 @@
 "use client";
 
-import {
-  addToast,
-  cn,
-  Navbar,
-  NavbarBrand,
-  NavbarContent,
-  NavbarItem,
-  NavbarMenu,
-  NavbarMenuItem,
-  NavbarMenuToggle,
-} from "@heroui/react";
+import { Button, cn, toast } from "@heroui/react";
+import { ListIcon, XIcon } from "@phosphor-icons/react";
 import { usePathname } from "@web/src/i18n/navigation";
 import { useAuthStore } from "@web/src/stores/auth";
 import { useReferralStore } from "@web/src/stores/referral";
 import { isAxiosError } from "axios";
 import dynamic from "next/dynamic";
 import { useLocale, useTranslations } from "next-intl";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import CodeRedemptionModal from "../../ui/modals/CodeRedemptionModal";
 import Balance from "./Balance";
 import DiscordChip from "./DiscordChip";
@@ -46,6 +37,7 @@ const resolveHeaderMode = (pathname: string, locale: string): HeaderMode => {
   const [normalizedPathname = ""] = pathname.split("?");
   const segments = normalizedPathname.split("/").filter(Boolean);
   const routeStartIndex = segments[0] === locale ? 1 : 0;
+
   return segments[routeStartIndex] &&
     EXPANDED_SEGMENTS.includes(segments[routeStartIndex])
     ? "expanded"
@@ -59,9 +51,11 @@ const isAdminPath = (pathname: string, locale: string): boolean => {
   return segments[routeStartIndex] === "admin";
 };
 
-export default function Header() {
+export default function SiteHeader() {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [isScrolled, setIsScrolled] = useState(false);
+  const [isHeaderHidden, setIsHeaderHidden] = useState(false);
+  const lastScrollYRef = useRef(0);
 
   const pathname = usePathname();
   const locale = useLocale();
@@ -95,44 +89,64 @@ export default function Header() {
     if (!pathname) {
       return;
     }
+
     setIsMenuOpen(false);
   }, [pathname]);
 
+  useEffect(() => {
+    const handleScroll = () => {
+      const currentScrollY = window.scrollY;
+
+      setIsScrolled(currentScrollY > 8);
+
+      if (isAdminPanel) {
+        setIsHeaderHidden(false);
+        lastScrollYRef.current = currentScrollY;
+        return;
+      }
+
+      setIsHeaderHidden(
+        currentScrollY > lastScrollYRef.current && currentScrollY > 64,
+      );
+      lastScrollYRef.current = currentScrollY;
+    };
+
+    handleScroll();
+    window.addEventListener("scroll", handleScroll, { passive: true });
+
+    return () => window.removeEventListener("scroll", handleScroll);
+  }, [isAdminPanel]);
+
+  useEffect(() => {
+    document.body.style.overflow = isMenuOpen ? "hidden" : "";
+
+    return () => {
+      document.body.style.overflow = "";
+    };
+  }, [isMenuOpen]);
+
   const handleMenuClose = useCallback(() => {
     setIsMenuOpen(false);
-  }, []);
-
-  const handleScrollPositionChange = useCallback((scrollY: number) => {
-    setIsScrolled((prev) => {
-      const next = scrollY > 8;
-      return prev === next ? prev : next;
-    });
   }, []);
 
   const handleSubmitReferralCode = async () => {
     try {
       await submitReferralCode();
       closeReferralModal();
-      addToast({
-        title: t("REFERRAL.SUCCESS.TITLE"),
+      toast.success(t("REFERRAL.SUCCESS.TITLE"), {
         description: t("REFERRAL.SUCCESS.DESCRIPTION"),
-        color: "success",
       });
     } catch (error) {
       if (isAxiosError(error)) {
         const errorMessage = Array.isArray(error.response?.data.message)
           ? error.response?.data.message.join("\n")
           : error.response?.data.message;
-        addToast({
-          title: t("REFERRAL.ERROR.TITLE"),
+        toast.danger(t("REFERRAL.ERROR.TITLE"), {
           description: errorMessage,
-          color: "danger",
         });
       } else {
-        addToast({
-          title: t("REFERRAL.ERROR.TITLE"),
+        toast.danger(t("REFERRAL.ERROR.TITLE"), {
           description: t("REFERRAL.ERROR.DESCRIPTION"),
-          color: "danger",
         });
       }
     }
@@ -140,81 +154,70 @@ export default function Header() {
 
   return (
     <>
-      <Navbar
-        position="static"
-        shouldHideOnScroll={!isAdminPanel}
-        className={cn("h-full transition-all duration-300 ease-out")}
-        classNames={{
-          base: cn(
-            "shadow-none backdrop-saturate-100 fixed top-0 inset-x-0 w-full !h-16 z-50 transition-all duration-300 ease-out px-8 md:px-4",
+      <header
+        className={cn(
+          "fixed inset-x-0 top-0 z-50 transition-transform duration-300 ease-out",
+          isHeaderHidden ? "-translate-y-full" : "translate-y-0",
+        )}
+      >
+        <div
+          className={cn(
+            "w-full px-4 md:px-8",
             isScrolled
               ? "bg-black/45 backdrop-blur-md supports-[backdrop-filter]:bg-black/35"
               : "bg-transparent backdrop-blur-none",
             !isExpanded && "sm:px-16 xl:px-56 2xl:px-72",
-          ),
-          wrapper: cn("h-20 max-w-full px-0 py-4"),
-          toggle: "text-white",
-          toggleIcon: "text-white",
-        }}
-        isMenuOpen={isMenuOpen}
-        onMenuOpenChange={setIsMenuOpen}
-        onScrollPositionChange={handleScrollPositionChange}
-      >
-        <NavbarContent className="xl:hidden" justify="start">
-          <NavbarBrand className="m-0">
-            <MobileLogo showSiteName={false} />
-          </NavbarBrand>
-        </NavbarContent>
-
-        <NavbarContent className="flex-1 lg:hidden" justify="center">
-          {isAuthenticated && <Balance />}
-        </NavbarContent>
-
-        <NavbarContent className="xl:hidden" justify="end">
-          <NavbarMenuToggle
-            aria-label={isMenuOpen ? t("COMMON.CLOSE") : t("COMMON.MENU")}
-          />
-        </NavbarContent>
-
-        <NavbarContent
-          className="hidden xl:flex items-center gap-6 xl:gap-2"
-          justify="start"
-        >
-          <NavbarBrand className="mr-4 grow-0 shrink-0 basis-auto w-max">
-            <MobileLogo />
-          </NavbarBrand>
-          <Navigation mode={headerMode} onDrawerClose={handleMenuClose} />
-        </NavbarContent>
-
-        <NavbarContent
-          className="hidden xl:flex items-center gap-2"
-          justify="end"
-        >
-          {isExpanded && (
-            <NavbarItem>
-              <DiscordChip />
-            </NavbarItem>
           )}
-          <NavbarItem>
-            <LanguageDropdown />
-          </NavbarItem>
-          <NavbarItem>
-            <UserSection />
-          </NavbarItem>
-        </NavbarContent>
+        >
+          <div className="mx-auto flex h-16 max-w-full items-center gap-4 py-3">
+            <div className="flex items-center xl:hidden">
+              <MobileLogo showSiteName={false} />
+            </div>
 
-        <NavbarMenu className="flex flex-col items-start justify-start gap-3 bg-black h-[calc(100dvh-var(--navbar-height))]! pt-4 xl:hidden">
-          <NavbarMenuItem className="w-full">
+            <div className="flex flex-1 items-center justify-center xl:hidden">
+              {isAuthenticated ? <Balance /> : null}
+            </div>
+
+            <div className="flex items-center xl:hidden">
+              <Button
+                isIconOnly
+                aria-expanded={isMenuOpen}
+                aria-label={isMenuOpen ? t("COMMON.CLOSE") : t("COMMON.MENU")}
+                className="h-10 w-10 rounded-md text-white transition-colors hover:bg-white/5"
+                variant="ghost"
+                onPress={() => setIsMenuOpen((prev) => !prev)}
+              >
+                {isMenuOpen ? <XIcon size={20} /> : <ListIcon size={20} />}
+              </Button>
+            </div>
+
+            <div className="hidden items-center gap-6 xl:flex xl:gap-2">
+              <div className="mr-4 shrink-0">
+                <MobileLogo />
+              </div>
+              <ul className="flex items-center gap-2">
+                <Navigation mode={headerMode} onDrawerClose={handleMenuClose} />
+              </ul>
+            </div>
+
+            <div className="hidden flex-1 items-center justify-end gap-2 xl:flex">
+              {isExpanded ? <DiscordChip /> : null}
+              <LanguageDropdown />
+              <UserSection />
+            </div>
+          </div>
+        </div>
+      </header>
+
+      {isMenuOpen ? (
+        <div className="fixed inset-x-0 top-16 bottom-0 z-40 overflow-y-auto border-t border-white/8 bg-black px-4 py-4 xl:hidden">
+          <div className="flex flex-col gap-3">
             <MobileUserSection />
-          </NavbarMenuItem>
-          <NavbarMenuItem className="w-full">
             <MobileNav onDrawerClose={handleMenuClose} />
-          </NavbarMenuItem>
-          <NavbarMenuItem className="w-full">
             <MobileLanguageDropdown />
-          </NavbarMenuItem>
-        </NavbarMenu>
-      </Navbar>
+          </div>
+        </div>
+      ) : null}
 
       <CodeRedemptionModal
         code={code}

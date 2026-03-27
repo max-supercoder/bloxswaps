@@ -1,7 +1,6 @@
 "use client";
 
-import { Button, Chip, Input } from "@heroui/react";
-import { MagnifyingGlassIcon, XIcon } from "@phosphor-icons/react";
+import { Chip, SearchField } from "@heroui/react";
 import { useTranslations } from "next-intl";
 import type { Dispatch, SetStateAction } from "react";
 
@@ -28,36 +27,27 @@ export const FAQHero = ({ searchTerm, setSearchTerm }: FAQHeroProps) => {
           </p>
 
           <div className="mt-6 sm:mt-8 md:mt-10 relative px-2 sm:px-4">
-            <Input
-              classNames={{
-                base: "max-w-full h-auto",
-                mainWrapper: "h-auto",
-                innerWrapper:
-                  "bg-inputColor border-grey/20 hover:border-grey/50 focus-within:border-accent rounded-xl px-4 py-2 h-14",
-                input:
-                  "text-white placeholder:text-zinc-500 text-sm sm:text-base border-none h-full",
-              }}
-              endContent={
-                searchTerm && (
-                  <Button
-                    isIconOnly
-                    aria-label={t("CLEAR_SEARCH_BUTTON_TEXT")}
-                    className="text-zinc-400 hover:text-white p-0"
-                    size="sm"
-                    variant="light"
-                    onPress={() => setSearchTerm("")}
-                  >
-                    <XIcon className="w-4 h-4" />
-                  </Button>
-                )
-              }
-              placeholder={t("SEARCH_PLACEHOLDER")}
-              startContent={
-                <MagnifyingGlassIcon className="text-zinc-500 w-4 h-4 sm:w-5 sm:h-5 shrink-0" />
-              }
+            <SearchField
+              aria-label={t("SEARCH_PLACEHOLDER")}
+              className="mx-auto w-full max-w-full"
+              fullWidth
               value={searchTerm}
-              onChange={(e) => setSearchTerm(e.target.value)}
-            />
+              variant="secondary"
+              onChange={setSearchTerm}
+            >
+              <SearchField.Group className="mx-auto flex h-14 items-center rounded-xl border border-grey/20 bg-inputColor px-4 transition-colors hover:border-grey/50 focus-within:border-accent">
+                <SearchField.SearchIcon className="h-4 w-4 shrink-0 text-zinc-500 sm:h-5 sm:w-5" />
+                <SearchField.Input
+                  className="h-full flex-1 bg-transparent px-3 text-sm text-white outline-none placeholder:text-zinc-500 sm:text-base"
+                  placeholder={t("SEARCH_PLACEHOLDER")}
+                />
+                <SearchField.ClearButton
+                  aria-label={t("CLEAR_SEARCH_BUTTON_TEXT")}
+                  className="h-7 w-7 rounded text-zinc-400 transition-colors hover:text-white"
+                  onPress={() => setSearchTerm("")}
+                />
+              </SearchField.Group>
+            </SearchField>
           </div>
         </div>
       </div>

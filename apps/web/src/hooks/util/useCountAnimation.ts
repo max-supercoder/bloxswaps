@@ -1,18 +1,47 @@
-import { useMotionValue, useSpring } from "framer-motion";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 export const useCountAnimation = (endValue: number) => {
   const [currentValue, setCurrentValue] = useState(0);
-  const motionValue = useMotionValue(0);
-  const springValue = useSpring(motionValue, { damping: 50, stiffness: 100 });
+  const rafRef = useRef<number | null>(null);
+  const startTimeRef = useRef<number | null>(null);
+  const currentValueRef = useRef(0);
 
   useEffect(() => {
-    motionValue.set(endValue);
-    const unsubscribe = springValue.on("change", (latest) => {
-      setCurrentValue(Math.round(latest));
-    });
-    return () => unsubscribe();
-  }, [endValue, motionValue, springValue]);
+    currentValueRef.current = currentValue;
+  });
+
+  useEffect(() => {
+    const startValue = currentValueRef.current;
+    startTimeRef.current = null;
+
+    const duration = 600; // ms
+
+    const step = (timestamp: number) => {
+      if (startTimeRef.current === null) {
+        startTimeRef.current = timestamp;
+      }
+
+      const elapsed = timestamp - startTimeRef.current;
+      const progress = Math.min(elapsed / duration, 1);
+      // easeOutExpo
+      const eased = progress === 1 ? 1 : 1 - 2 ** (-10 * progress);
+      const value = Math.round(startValue + (endValue - startValue) * eased);
+
+      setCurrentValue(value);
+
+      if (progress < 1) {
+        rafRef.current = requestAnimationFrame(step);
+      }
+    };
+
+    rafRef.current = requestAnimationFrame(step);
+
+    return () => {
+      if (rafRef.current !== null) {
+        cancelAnimationFrame(rafRef.current);
+      }
+    };
+  }, [endValue]);
 
   return currentValue;
 };

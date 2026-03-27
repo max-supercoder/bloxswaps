@@ -1,9 +1,10 @@
 import type { BotTradeResponseDto } from "@bloxswaps/dto";
-import { Avatar, Chip } from "@heroui/react";
+import { Chip } from "@heroui/react";
 import { ArrowCircleDownIcon, ArrowCircleUpIcon } from "@phosphor-icons/react";
 import { useQuery } from "@tanstack/react-query";
 import type { InventoryItem } from "@web/src/@types/api.responses";
 import { getRarityColor } from "@web/src/components/trade/cards/utils/color";
+import RobloxAvatar from "@web/src/components/ui/common/RobloxAvatar";
 import CoinIcon from "@web/src/components/ui/icons/CoinIcon";
 import { inventory } from "@web/src/lib/api/inventory";
 import Image from "next/image";
@@ -85,7 +86,7 @@ function BotTradeCard({
     >
       <div className="flex items-center justify-between mb-3">
         <div className="flex items-center gap-3">
-          <Avatar
+          <RobloxAvatar
             alt={botTrade.bot.name}
             className="w-8 h-8"
             src={botTrade.bot.image || "/images/roblox-placeholder.png"}
@@ -105,11 +106,7 @@ function BotTradeCard({
               {t("BOT_TRADE.THIS_TRANSACTION")}
             </span>
           )}
-          <Chip
-            color={getBotTradeStatusColor(botTrade.status)}
-            size="sm"
-            variant="flat"
-          >
+          <Chip color={getBotTradeStatusColor(botTrade.status)} size="sm">
             {t(`STATUSES.${botTrade.status}`)}
           </Chip>
         </div>

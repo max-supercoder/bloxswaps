@@ -28,9 +28,9 @@ export default function NoUserSelected({
       <Button
         className="bg-linear-to-r from-[#EA384D] to-[#D31027] text-white font-medium shadow-lg hover:shadow-[#EA384D]/30 transition-all"
         size="lg"
-        startContent={<MagnifyingGlassIcon size={20} />}
         onPress={onOpenSearch}
       >
+        <MagnifyingGlassIcon size={20} />
         Search for a User
       </Button>
     </div>

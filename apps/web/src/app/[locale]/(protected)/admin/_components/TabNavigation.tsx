@@ -1,5 +1,4 @@
-import { Tab, Tabs } from "@heroui/react";
-import { motion } from "framer-motion";
+import { Tabs } from "@heroui/react";
 
 interface TabNavigationProps {
   tabs: Array<{
@@ -20,34 +19,34 @@ export default function TabNavigation({
   disabledKeys,
 }: TabNavigationProps) {
   return (
-    <motion.div
-      animate={{ opacity: 1, y: 0 }}
-      className="mb-5"
-      initial={{ opacity: 0, y: -10 }}
-      transition={{ duration: 0.3 }}
-    >
+    <div className="mb-5">
       <Tabs
-        aria-label={ariaLabel}
-        classNames={{
-          base: "w-full",
-          tabList:
-            "bg-[#0A0A0B] p-1 rounded-md gap-2 border border-[#1A1A1D]/30",
-          cursor:
-            "bg-accent/20 rounded-md shadow-[0_0_10px_rgba(234,56,77,0.2)]",
-          tab: "text-gray-300 data-[selected=true]:text-white data-[selected=true]:font-medium py-1.5 px-4 rounded-md transition-all duration-200",
-        }}
-        color="primary"
+        className="w-full"
         disabledKeys={disabledKeys}
-        radius="lg"
         selectedKey={selectedKey}
-        size="sm"
-        variant="light"
+        variant="secondary"
         onSelectionChange={(key) => onSelectionChange(key as string)}
       >
+        <Tabs.ListContainer className="rounded-md border border-[#1A1A1D]/30 bg-[#0A0A0B] p-1">
+          <Tabs.List aria-label={ariaLabel} className="flex w-full gap-2">
+            {tabs.map((tab) => (
+              <Tabs.Tab
+                key={tab.key}
+                className="rounded-md px-4 py-1.5 text-sm text-gray-300 transition-all duration-200 data-[selected=true]:font-medium data-[selected=true]:text-white"
+                id={tab.key}
+              >
+                {tab.title}
+                <Tabs.Indicator className="rounded-md bg-accent/20 shadow-[0_0_10px_rgba(234,56,77,0.2)]" />
+              </Tabs.Tab>
+            ))}
+          </Tabs.List>
+        </Tabs.ListContainer>
         {tabs.map((tab) => (
-          <Tab key={tab.key} title={tab.title} />
+          <Tabs.Panel key={`${tab.key}-panel`} className="hidden" id={tab.key}>
+            <span />
+          </Tabs.Panel>
         ))}
       </Tabs>
-    </motion.div>
+    </div>
   );
 }

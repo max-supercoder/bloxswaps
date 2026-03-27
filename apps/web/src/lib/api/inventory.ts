@@ -1,4 +1,4 @@
-import env from "@web/env.mjs";
+import env from "@web/env.mts";
 import type {
   InventoryItem,
   InventoryRequestApiResponse,

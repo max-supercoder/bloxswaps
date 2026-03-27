@@ -11,7 +11,9 @@
 
 - Feature-based folders in `src/components/` — `trade/`, `layout/`, `ui/`, `faq/`, etc.
 - Split large components into sub-components in the same file when they're only used together.
-- Use HeroUI components (`Card`, `Button`, `NumberInput`, etc.) before building custom ones.
+- Use HeroUI v3 components (`Card`, `Button`, `NumberField`, `Separator`, etc.) before building custom ones. Use the HeroUI MCP server (`get_component_docs`) to check available props.
+- HeroUI v3 uses compound component patterns — no hooks like `useSwitch` or `useInput`.
+- Collection components (`Select`, `Dropdown`, `Accordion`, `Tabs`) require `id` and `textValue` props on items.
 - Only extract a reusable component if it's used in 2+ places. Otherwise, inline it.
 
 ```tsx
@@ -181,18 +183,21 @@ const tradeKeys = {
 
 ## Environment Variables
 
-- Validated via `@t3-oss/env-nextjs` + Zod in `env.mjs`.
+- Validated via `@t3-oss/env-nextjs` + Zod in `env.mts`.
 - Server vars (secrets): no prefix. Client vars: `NEXT_PUBLIC_` prefix.
 - Never hardcode secrets — always use `env.VARIABLE_NAME`.
 
 ## Styling
 
-- Tailwind 4 with `@tailwindcss/postcss`. Config via CSS, not `tailwind.config.js`.
+- Tailwind 4.2 with `@tailwindcss/postcss`. Config via CSS in `globals.css`, not `tailwind.config.js`.
+- HeroUI v3 styles via `@import "@heroui/styles"` in globals.css. No `heroui()` plugin.
+- Theming via CSS variables (OKLCH color space). Custom colors defined in globals.css under `:root` / `.dark`.
 - RTL support via `rtl:` prefix classes.
-- Dark mode via `dark:` prefix (class strategy, always dark).
+- Dark mode via `dark:` prefix (class strategy, always dark). Set `class="dark"` on `<html>`.
 - Opacity shorthand: `text-white/60`, `bg-black/90`.
 - For long class strings, extract a React component — not `@apply`.
-- Use `clsx` or a `cn()` helper for conditional classes.
+- Use `cn()` helper for conditional classes.
+- No framer-motion except for drag interactions. Use CSS keyframes and Tailwind animation utilities for all animations.
 
 ## Types
 

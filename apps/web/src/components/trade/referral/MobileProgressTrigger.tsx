@@ -1,8 +1,8 @@
 "use client";
 
-import { Progress } from "@heroui/react";
+import { ProgressBar } from "@heroui/react";
 import { CrownIcon } from "@phosphor-icons/react";
-import { motion } from "framer-motion";
+
 import { useTranslations } from "next-intl";
 import { useRef, useState } from "react";
 import { MOBILE_TRIGGER_CONFIG } from "./constants/progress.constants";
@@ -69,18 +69,15 @@ export const MobileProgressTrigger: React.FC<MobileProgressTriggerProps> = ({
   const currentMilestoneProgress = getCurrentMilestoneProgress();
 
   return (
-    <motion.div
+    <div
       ref={constraintsRef}
       className="h-3/4 w-screen fixed mt-16"
       style={constraintStyles}
     >
-      <motion.div
-        drag
+      {/* biome-ignore lint/a11y/noStaticElementInteractions: drag target requires div */}
+      {/* biome-ignore lint/a11y/useKeyWithClickEvents: drag target requires div */}
+      <div
         className="absolute cursor-pointer pointer-events-auto top-1/2 right-5 -translate-y-1/2"
-        dragConstraints={constraintsRef}
-        dragElastic={0.1}
-        whileHover={{ scale: 1.05 }}
-        whileTap={{ scale: 0.95 }}
         onClick={onOpen}
         onDrag={() => {
           if (!isDragging) {
@@ -97,32 +94,15 @@ export const MobileProgressTrigger: React.FC<MobileProgressTriggerProps> = ({
         <div className="relative w-20 h-12 bg-gradient-to-r from-[#1A1D26] via-[#0F121C] to-[#1A1D26] rounded-full border border-yellow-500/30 shadow-xl">
           {/* Animated Background Glow */}
           {hasActiveProgress && (
-            <motion.div
-              animate={{
-                opacity: [0.3, 0.6, 0.3],
-                scale: [1, 1.05, 1],
-              }}
-              className="absolute inset-0 bg-gradient-to-r from-yellow-400/20 via-amber-500/30 to-yellow-400/20 rounded-full blur-sm"
-              transition={{
-                duration: 3,
-                repeat: Infinity,
-                ease: "easeInOut",
-              }}
-            />
+            <div className="absolute inset-0 bg-gradient-to-r from-yellow-400/20 via-amber-500/30 to-yellow-400/20 rounded-full blur-sm animate-pulse" />
           )}
 
           {/* HeroUI Progress Bar Background */}
           <div className="absolute inset-0.5">
-            <Progress
+            <ProgressBar
               aria-label={t("ARIA_LABELS.CURRENT_MILESTONE_PROGRESS")}
-              classNames={{
-                base: "w-full h-full",
-                track: "bg-gray-800/50 rounded-full h-full",
-                indicator:
-                  "bg-gradient-to-r from-yellow-400/40 via-amber-500/50 to-yellow-600/40 rounded-full transition-all duration-700 ease-out",
-              }}
+              className="h-full w-full [&_[data-slot=progress-bar-track]]:h-full [&_[data-slot=progress-bar-track]]:rounded-full [&_[data-slot=progress-bar-track]]:bg-gray-800/50 [&_[data-slot=progress-bar-fill]]:rounded-full [&_[data-slot=progress-bar-fill]]:bg-gradient-to-r [&_[data-slot=progress-bar-fill]]:from-yellow-400/40 [&_[data-slot=progress-bar-fill]]:via-amber-500/50 [&_[data-slot=progress-bar-fill]]:to-yellow-600/40 [&_[data-slot=progress-bar-fill]]:transition-all [&_[data-slot=progress-bar-fill]]:duration-700 [&_[data-slot=progress-bar-fill]]:ease-out"
               formatOptions={{ style: "percent" }}
-              showValueLabel={false}
               size="sm"
               value={currentMilestoneProgress}
             />
@@ -139,13 +119,9 @@ export const MobileProgressTrigger: React.FC<MobileProgressTriggerProps> = ({
                 }`}
               />
               {hasActiveProgress && (
-                <motion.div
-                  animate={{ scale: [1, 1.2, 1], opacity: [0, 1, 0] }}
-                  className="absolute inset-0"
-                  transition={{ duration: 2, repeat: Infinity }}
-                >
+                <div className="absolute inset-0">
                   <CrownIcon className="w-4 h-4 text-yellow-200/50" />
-                </motion.div>
+                </div>
               )}
             </div>
           </div>
@@ -158,9 +134,8 @@ export const MobileProgressTrigger: React.FC<MobileProgressTriggerProps> = ({
                 const isActive = currentMilestone === index + 1;
 
                 return (
-                  <motion.div
+                  <div
                     key={goal.amount}
-                    animate={{ scale: 1 }}
                     className={`w-1.5 h-1.5 rounded-full transition-all duration-300 ${
                       isCompleted
                         ? "bg-green-400 shadow-sm shadow-green-400/50"
@@ -168,9 +143,6 @@ export const MobileProgressTrigger: React.FC<MobileProgressTriggerProps> = ({
                           ? "bg-yellow-400 animate-pulse"
                           : "bg-gray-600/50"
                     }`}
-                    initial={{ scale: 0 }}
-                    transition={{ delay: index * 0.1 }}
-                    whileHover={{ scale: 1.3 }}
                   />
                 );
               })}
@@ -179,31 +151,19 @@ export const MobileProgressTrigger: React.FC<MobileProgressTriggerProps> = ({
 
           {/* Completion Crown */}
           {milestoneCount === PROGRESS_GOALS.length && (
-            <motion.div
-              animate={{ rotate: [0, 10, -10, 0] }}
-              className="absolute -top-1.5 -right-1.5 w-5 h-5 bg-gradient-to-br from-green-500 to-emerald-600 rounded-full flex items-center justify-center border-2 border-[#1A1D26] shadow-lg"
-              transition={{ duration: 2, repeat: Infinity }}
-            >
+            <div className="absolute -top-1.5 -right-1.5 w-5 h-5 bg-gradient-to-br from-green-500 to-emerald-600 rounded-full flex items-center justify-center border-2 border-[#1A1D26] shadow-lg">
               <CrownIcon className="w-2.5 h-2.5 text-white" />
-            </motion.div>
+            </div>
           )}
 
           {/* Active Pulse Ring */}
           {hasActiveProgress && !isDragging && (
-            <motion.div
-              animate={{ scale: [1, 1.15, 1], opacity: [0.6, 0.2, 0.6] }}
-              className="absolute -inset-1 border border-yellow-400/40 rounded-full"
-              transition={{ duration: 2, repeat: Infinity, ease: "easeInOut" }}
-            />
+            <div className="absolute -inset-1 border border-yellow-400/40 rounded-full" />
           )}
 
           {/* Interaction Feedback */}
           {isOpen && (
-            <motion.div
-              animate={{ scale: [1, 1.1, 1], opacity: [0.8, 0.3, 0.8] }}
-              className="absolute -inset-0.5 border-2 border-yellow-400 rounded-full"
-              transition={{ duration: 1.5, repeat: Infinity }}
-            />
+            <div className="absolute -inset-0.5 border-2 border-yellow-400 rounded-full" />
           )}
 
           {/* Drag Feedback */}
@@ -211,7 +171,7 @@ export const MobileProgressTrigger: React.FC<MobileProgressTriggerProps> = ({
             <div className="absolute -inset-2 bg-yellow-400/10 rounded-full animate-ping border border-yellow-400/30" />
           )}
         </div>
-      </motion.div>
-    </motion.div>
+      </div>
+    </div>
   );
 };

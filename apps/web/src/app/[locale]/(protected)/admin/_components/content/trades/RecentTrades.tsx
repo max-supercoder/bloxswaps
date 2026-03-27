@@ -1,7 +1,6 @@
 import type { Prisma } from "@bloxswaps/database";
 import { Button } from "@heroui/react";
 import { ArrowsClockwiseIcon } from "@phosphor-icons/react";
-import { motion } from "framer-motion";
 
 type TradeWithItemDetails = Prisma.TradeGetPayload<{
   include: {
@@ -16,27 +15,8 @@ type TradeWithItemDetails = Prisma.TradeGetPayload<{
 }>;
 
 // Animation variants
-const containerVariants = {
-  hidden: { opacity: 0 },
-  show: {
-    opacity: 1,
-    transition: {
-      staggerChildren: 0.1,
-    },
-  },
-};
 
-// const itemVariants = {
-//   hidden: { opacity: 0, y: 20 },
-//   show: {
-//     opacity: 1,
-//     y: 0,
-//     transition: {
-//       type: "spring",
-//       duration: 0.5,
-//     },
-//   },
-// };
+//
 
 interface RecentTradesProps {
   trades: TradeWithItemDetails[];
@@ -67,12 +47,7 @@ export default function RecentTrades({
   // };
 
   return (
-    <motion.div
-      animate="show"
-      className="space-y-6"
-      initial="hidden"
-      variants={containerVariants}
-    >
+    <div className="space-y-6">
       <div className="flex justify-between items-center mb-4 flex-col sm:flex-row gap-4 sm:gap-0">
         <div>
           <h2 className="text-lg font-semibold text-white">
@@ -84,15 +59,17 @@ export default function RecentTrades({
         </div>
         <Button
           className="bg-linear-to-r from-[#EA384D] to-[#D31027] w-full sm:w-auto"
-          endContent={!isLoading && <ArrowsClockwiseIcon size={16} />}
-          isLoading={isLoading}
-          radius="sm"
+          isPending={isLoading}
           size="sm"
-          spinner={<ArrowsClockwiseIcon className="animate-spin" size={16} />}
-          variant="shadow"
+          variant="primary"
           onPress={onRefresh}
         >
-          Refresh
+          {({ isPending }) => (
+            <>
+              {isPending ? null : <ArrowsClockwiseIcon size={16} />}
+              Refresh
+            </>
+          )}
         </Button>
       </div>
 
@@ -102,10 +79,9 @@ export default function RecentTrades({
             const statusColors = getStatusColors(trade.status);
             const botTrades = trade.botTrades || [];
             return (
-              <motion.div
+              <div
                 key={trade.id}
                 className="bg-[#0A0A0B] rounded-md p-4 shadow-md border border-[#1A1A1D]/30"
-                variants={itemVariants}
               >
                 <div className="flex flex-col md:flex-row justify-between items-start md:items-center mb-3">
                   <div className="flex flex-col">
@@ -126,7 +102,7 @@ export default function RecentTrades({
                     {trade.status}
                   </div>
                 </div>
-                <Divider className="my-3 bg-[#1A1A1D]/30" />
+                <Separator className="my-3 bg-[#1A1A1D]/30" />
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mt-3">
                   <div className="bg-[#060607] rounded-md p-3">
                     <div className="text-xs text-green-400 mb-2 font-medium flex items-center">
@@ -165,7 +141,7 @@ export default function RecentTrades({
                     )}
                   </div>
                 </div>
-              </motion.div>
+              </div>
             );
           })}
         </div>
@@ -179,6 +155,6 @@ export default function RecentTrades({
           </Button>
         </div>
       )} */}
-    </motion.div>
+    </div>
   );
 }

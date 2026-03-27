@@ -1,11 +1,11 @@
 "use client";
 
 import { Role } from "@bloxswaps/database";
-import { cn } from "@heroui/theme";
+import { cn } from "@heroui/react";
 import { ListIcon, XIcon } from "@phosphor-icons/react";
 import { useAdminStore } from "@web/src/stores/admin";
 import { useAuthStore } from "@web/src/stores/auth";
-import { motion } from "framer-motion";
+
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef } from "react";
 import {
@@ -125,16 +125,14 @@ export default function AdminLayoutClient({
     <div dir="ltr" className="min-h-screen bg-[#06080D]">
       <div className="flex flex-col md:flex-row min-h-screen bg-[#030304] overflow-hidden">
         {/* Floating draggable button for mobile */}
-        <motion.div
+        <div
           ref={constraintsRef}
           className="h-3/4 w-screen fixed mt-16 z-10 md:hidden pointer-events-none"
           style={{ zIndex: Z_INDEX.MOBILE_BUTTON_CONTAINER }}
         >
-          <motion.div
-            drag
+          <button
+            type="button"
             className="bg-btn-grad border-2 border-accent"
-            dragConstraints={constraintsRef}
-            dragElastic={0.1}
             style={buttonStyles}
             onClick={toggleMobileMenu}
           >
@@ -143,8 +141,8 @@ export default function AdminLayoutClient({
             ) : (
               <ListIcon color="#fff" size={24} />
             )}
-          </motion.div>
-        </motion.div>
+          </button>
+        </div>
 
         {/* Mobile menu overlay */}
         {mobileMenuOpen && (
