@@ -9,9 +9,9 @@ import React from "react";
 import type { DesktopProgressTriggerProps } from "./types/progress.types";
 
 export const DesktopProgressTrigger = React.forwardRef<
-  HTMLDivElement,
+  HTMLButtonElement,
   DesktopProgressTriggerProps & {
-    onClick?: React.MouseEventHandler<HTMLDivElement>;
+    onClick?: React.MouseEventHandler<HTMLButtonElement>;
   }
 >(
   (
