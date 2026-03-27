@@ -13,7 +13,7 @@ export default function Balance() {
         <button
           type="button"
           aria-label="View balance and earn coins"
-          className="relative h-9 min-h-11 min-w-11 cursor-pointer rounded-lg bg-linear-to-r from-yellow-500/30 via-yellow-400/15 to-white/6 p-px transition-all duration-500 ease-in-out hover:from-yellow-500/40 hover:via-yellow-400/20 focus-visible:ring-2 focus-visible:ring-accent/60 focus-visible:ring-offset-2 focus-visible:ring-offset-black"
+          className="relative h-9 min-h-9 min-w-11 cursor-pointer rounded-lg bg-linear-to-r from-yellow-500/30 via-yellow-400/15 to-white/6 p-px transition-all duration-500 ease-in-out hover:from-yellow-500/40 hover:via-yellow-400/20 focus-visible:ring-2 focus-visible:ring-accent/60 focus-visible:ring-offset-2 focus-visible:ring-offset-black"
         >
           <div className="relative flex h-full items-center justify-center gap-1.5 rounded-[calc(0.5rem-1px)] bg-[#161720] px-3 before:absolute before:inset-0 before:bg-radial-[70%_120%_at_0%_30%] before:from-yellow-500/25 before:to-transparent">
             <AnimatedNumber

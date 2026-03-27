@@ -153,7 +153,7 @@ export default function UserSection() {
                       <div className="flex flex-col gap-1 mt-1 w-full">
                         {/* Profile option */}
                         <Link
-                          className="flex w-full items-center justify-start gap-2 rounded-md px-3 py-1.5 text-xs text-slate-300 transition-colors hover:bg-white/5 hover:text-white"
+                          className="flex w-full items-center justify-start gap-2 rounded-md px-3 py-2.5 text-xs text-slate-300 no-underline transition-colors hover:bg-white/5 hover:text-white"
                           href="/profile"
                           locale={locale}
                           onClick={() => setUserMenuOpen(false)}
@@ -163,18 +163,19 @@ export default function UserSection() {
                         </Link>
 
                         {user?.roles?.length ? (
-                          <a
-                            className="flex w-full items-center justify-start gap-2 rounded-md px-3 py-1.5 text-xs text-amber-400 transition-colors hover:bg-white/5 hover:text-amber-300"
+                          <Link
+                            className="flex w-full items-center justify-start gap-2 rounded-md px-3 py-2.5 text-xs text-amber-400 no-underline transition-colors hover:bg-white/5 hover:text-amber-300"
                             href="/admin"
                           >
                             <ShieldIcon className="h-3.5 w-3.5" />
                             <span>Admin Panel</span>
-                          </a>
+                          </Link>
                         ) : null}
 
                         {/* Logout option */}
                         <Button
-                          className="flex items-center justify-start gap-2 text-roblox hover:text-roblox/80 text-xs py-1.5 transition-colors hover:bg-white/5 w-full"
+                          className="flex h-auto min-h-0 w-full items-center justify-start gap-2 rounded-md bg-transparent px-3 py-2.5 text-xs text-roblox transition-colors hover:bg-white/5 hover:text-roblox/80"
+                          variant="ghost"
                           onPress={handleLogout}
                         >
                           <SignOutIcon className="h-3.5 w-3.5" />

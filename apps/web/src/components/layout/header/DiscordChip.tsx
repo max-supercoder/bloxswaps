@@ -12,9 +12,11 @@ export default function DiscordChip() {
       rel="noopener noreferrer"
       target="_blank"
     >
-      <Chip className="relative before:absolute before:inset-0 before:p-[1px] before:rounded-full before:bg-gradient-to-b before:from-[#7289DA]/50 before:via-[#7289DA]/25 to-[#7289DA]/15 before:-z-10 after:absolute after:inset-[1px] after:rounded-full after:bg-black/90 after:-z-[5] bg-[#7289DA]/15 text-[#7289DA] hover:before:opacity-75 transition-all p-2 flex items-center justify-center cursor-pointer [&_.chip__content]:flex [&_.chip__content]:items-center [&_.chip__content]:justify-center [&_.chip__content]:uppercase [&_.chip__content]:font-bold [&_.chip__content]:text-xs">
+      <Chip className="relative cursor-pointer p-2 transition-all before:absolute before:inset-0 before:-z-10 before:rounded-full before:bg-gradient-to-b before:from-[#7289DA]/50 before:via-[#7289DA]/25 before:to-[#7289DA]/15 before:p-px after:absolute after:inset-px after:-z-[5] after:rounded-full after:bg-black/90 bg-[#7289DA]/15 text-[#7289DA] hover:before:opacity-75">
         <FaDiscord className="me-1 h-4 w-4" />
-        Discord
+        <Chip.Label className="flex items-center justify-center text-xs font-bold uppercase">
+          Discord
+        </Chip.Label>
       </Chip>
     </Link>
   );
