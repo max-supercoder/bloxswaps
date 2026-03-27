@@ -167,6 +167,29 @@
   to { opacity: 1; transform: scale(1); }
 }
 
+/* ── HeroUI v3 Modal overrides (match BloxSwaps design) ──
+   Placed in @layer components so element-level Tailwind utilities (bg-*, p-*, etc.) can override. */
+@layer components {
+  .modal__dialog {
+    border-radius: 14px;
+    padding: 0;
+    box-shadow: none;
+    background-color: transparent;
+  }
+
+  .modal__body {
+    color: inherit;
+    font-size: inherit;
+    line-height: inherit;
+  }
+
+  .modal__header + .modal__body,
+  .modal__body + .modal__footer,
+  .modal__header + .modal__footer {
+    margin-top: 0;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

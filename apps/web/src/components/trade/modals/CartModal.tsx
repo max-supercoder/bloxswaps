@@ -486,11 +486,7 @@ const CartModal = function CartModal({
     hasActiveTrade,
   ]);
 
-  const modalClassName = useMemo(
-    () =>
-      "bg-[#06080D]/95 [&_.modal__close-button]:right-2 [&_.modal__close-button]:top-2 [&_.modal__close-button]:h-10 [&_.modal__close-button]:w-10 [&_.modal__close-button]:text-3xl [&_.modal__close-button]:text-white/40 [&_.modal__close-button]:hover:text-white",
-    [],
-  );
+  const modalClassName = "bg-[#06080D]";
 
   const [showDetailsModal, setShowDetailsModal] = useState(false);
 
@@ -529,7 +525,7 @@ const CartModal = function CartModal({
               "relative h-full w-full bg-[#06080D]",
             )}
           >
-            <Modal.Header>
+            <Modal.Header className="px-4 pt-4 pb-2">
               <div className="flex justify-between items-center">
                 <Modal.Heading className="text-white/90 font-semibold">
                   {t("PAGES.TRADE.COMMON.CART")}
@@ -561,7 +557,7 @@ const CartModal = function CartModal({
               </div>
               <Modal.CloseTrigger className="absolute right-4 top-4 flex h-10 w-10 items-center justify-center rounded-[12px] text-2xl text-white/50 transition-colors hover:bg-white/5 hover:text-white" />
             </Modal.Header>
-            <Modal.Body className="h-full w-full flex flex-col">
+            <Modal.Body className="h-full w-full flex flex-col px-4 pb-4">
               <div className="grow flex flex-col overflow-hidden">
                 <div
                   className="w-full min-h-8 flex rounded-xl p-1 mb-1 border border-white/6"
