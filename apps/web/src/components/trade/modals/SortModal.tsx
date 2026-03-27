@@ -39,9 +39,8 @@ export default function SortModal({
           placement="bottom"
           size="lg"
         >
-          <Modal.Dialog className="relative m-0 border-transparent bg-transparent shadow-none outline-none">
-            <Modal.CloseTrigger className="absolute right-4 top-4 flex h-10 w-10 items-center justify-center rounded-[12px] text-2xl text-white/50 transition-colors hover:bg-white/5 hover:text-white" />
-            <div className="bg-[#0c0f18] border border-white/6 h-fit w-full self-stretch flex-col justify-center items-center flex rounded-[14px] overflow-hidden">
+          <Modal.Dialog className="relative mt-auto border-transparent bg-transparent shadow-none outline-none">
+            <div className="bg-[#0c0f18] border border-white/6 h-fit w-full self-stretch flex-col justify-center items-center flex rounded-lg overflow-hidden">
               {sortOptions.map((option, index) => (
                 <SortModalItem
                   key={option.id}
@@ -57,7 +56,7 @@ export default function SortModal({
               ))}
             </div>
             <Button
-              className="gap-1.5 flex justify-center items-center p-4 mt-2 bg-[#0c0f18] border border-white/6 w-full rounded-[12px] text-white/60 hover:text-white transition-colors"
+              className="gap-1.5 flex justify-center items-center p-4 mt-2 bg-[#0c0f18] border border-white/6 w-full rounded-lg text-white/60 hover:text-white transition-colors"
               onPress={onClose}
             >
               <p className="text-sm font-medium">{t("COMMON.CANCEL")}</p>

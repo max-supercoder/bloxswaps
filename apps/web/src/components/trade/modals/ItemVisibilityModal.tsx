@@ -68,37 +68,34 @@ export default function ItemVisibilityModal({
   return (
     <Modal>
       <Modal.Backdrop
+        className="bg-black/60"
         isOpen={isOpen}
         onOpenChange={onOpenChange}
         variant="opaque"
       >
-        <Modal.Container
-          className="flex h-[100dvh] w-full max-w-full justify-center overflow-y-hidden p-2 min-[912px]:hidden"
-          placement="bottom"
-          size="lg"
-        >
-          <Modal.Dialog className="relative m-0 border-transparent bg-transparent shadow-none outline-none">
-            <div className="w-full overflow-hidden rounded-[14px] border border-white/6 bg-[#0c0f18]">
-              <Modal.Header className="flex items-center gap-2.5 border-b border-white/6 px-4 py-4">
-                <div className="rounded-[12px] border border-white/6 bg-white/5 p-1.5">
-                  <GearIcon
-                    className="text-white/50"
-                    color="currentColor"
-                    size={16}
-                    strokeWidth={1.5}
-                  />
-                </div>
-                <Modal.Heading className="text-sm font-semibold tracking-wide text-white/80">
-                  {t("PAGES.TRADE.FILTERS.FAVORITES.ITEM_VISIBILITY")}
-                </Modal.Heading>
-                <Modal.CloseTrigger className="ms-auto flex h-10 w-10 items-center justify-center rounded-[12px] text-2xl text-white/50 transition-colors hover:bg-white/5 hover:text-white" />
-              </Modal.Header>
+        <Modal.Container placement="center" size="xs">
+          <Modal.Dialog className="my-auto overflow-hidden rounded-[14px] border border-white/8 bg-[#0c0f18]">
+            <Modal.CloseTrigger className="absolute right-3 top-3 flex h-8 w-8 items-center justify-center rounded-lg text-white/30 transition-colors hover:text-white/60" />
+            <Modal.Header className="flex items-center gap-2.5 border-b border-white/5 px-5 pb-3 pt-4">
+              <div className="rounded-lg border border-white/6 bg-white/5 p-1.5">
+                <GearIcon
+                  className="text-white/50"
+                  color="currentColor"
+                  size={16}
+                  strokeWidth={1.5}
+                />
+              </div>
+              <Modal.Heading className="text-sm font-semibold tracking-wide text-white/80">
+                {t("PAGES.TRADE.FILTERS.FAVORITES.ITEM_VISIBILITY")}
+              </Modal.Heading>
+            </Modal.Header>
 
-              <Modal.Body className="p-0">
-                <div className="flex flex-col">
-                  {isRight ? (
-                    <div className="flex items-center justify-between gap-4 px-4 py-4">
-                      <span className="text-sm font-medium text-white/70">
+            <Modal.Body className="px-5 py-4">
+              <div className="flex flex-col gap-4">
+                {isRight ? (
+                  <>
+                    <div className="flex w-full items-center justify-between">
+                      <span className="text-xs font-medium text-white/45">
                         {t("PAGES.TRADE.FILTERS.HIDE_OUT_OF_STOCK")}
                       </span>
                       <VisibilitySwitch
@@ -107,9 +104,12 @@ export default function ItemVisibilityModal({
                         onChange={setHideOutOfStock}
                       />
                     </div>
-                  ) : (
-                    <div className="flex items-center justify-between gap-4 px-4 py-4">
-                      <span className="text-sm font-medium text-white/70">
+                    <div className="h-px bg-white/5" />
+                  </>
+                ) : (
+                  <>
+                    <div className="flex w-full items-center justify-between">
+                      <span className="text-xs font-medium text-white/45">
                         {t("PAGES.TRADE.FILTERS.HIDE_OVERSTOCK")}
                       </span>
                       <VisibilitySwitch
@@ -118,31 +118,31 @@ export default function ItemVisibilityModal({
                         onChange={setHideOverstock}
                       />
                     </div>
-                  )}
-                  <div className="mx-4 h-px bg-white/6" />
+                    <div className="h-px bg-white/5" />
+                  </>
+                )}
 
-                  <div className="flex items-start justify-between gap-4 px-4 py-4">
-                    <div className="flex flex-1 flex-col gap-1.5">
-                      <span className="text-sm font-medium text-white/70">
-                        {t("PAGES.TRADE.FILTERS.FAVORITES.SHOW_FAVORITES_ONLY")}
-                      </span>
-                      <p className="max-w-[18rem] text-[11px] leading-relaxed text-white/30">
-                        {t(
-                          isRight
-                            ? "PAGES.TRADE.FILTERS.FAVORITES.FAVORITES_INFO_DESKTOP"
-                            : "PAGES.TRADE.FILTERS.FAVORITES.FAVORITES_INFO",
-                        )}
-                      </p>
-                    </div>
+                <div className="flex flex-col gap-1.5">
+                  <div className="flex w-full items-center justify-between">
+                    <span className="text-xs font-medium text-white/45">
+                      {t("PAGES.TRADE.FILTERS.FAVORITES.SHOW_FAVORITES_ONLY")}
+                    </span>
                     <VisibilitySwitch
                       ariaLabel="Show favorites only"
                       isSelected={showFavoritesOnly}
                       onChange={(value) => setShowFavoritesOnly(favSide, value)}
                     />
                   </div>
+                  <p className="text-[10px] leading-relaxed text-white/20">
+                    {t(
+                      isRight
+                        ? "PAGES.TRADE.FILTERS.FAVORITES.FAVORITES_INFO_DESKTOP"
+                        : "PAGES.TRADE.FILTERS.FAVORITES.FAVORITES_INFO",
+                    )}
+                  </p>
                 </div>
-              </Modal.Body>
-            </div>
+              </div>
+            </Modal.Body>
           </Modal.Dialog>
         </Modal.Container>
       </Modal.Backdrop>
