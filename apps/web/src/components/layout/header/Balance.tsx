@@ -5,7 +5,7 @@ import { useAuthStore } from "@web/src/stores/auth";
 import EarnCoinsModal from "./EarnCoinsModal";
 
 export default function Balance() {
-  const { siteBalance } = useAuthStore();
+  const siteBalance = useAuthStore((s) => s.siteBalance);
 
   return (
     <EarnCoinsModal

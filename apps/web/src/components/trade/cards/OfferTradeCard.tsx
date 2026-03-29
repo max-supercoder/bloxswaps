@@ -302,10 +302,14 @@ export default function OfferTradeCard({
   body: string;
   isRight?: boolean;
 }) {
-  const { sendTradeActiveTab, setSendTradeActiveTab } = useInventoryStore();
+  const sendTradeActiveTab = useInventoryStore((s) => s.sendTradeActiveTab);
+  const setSendTradeActiveTab = useInventoryStore(
+    (s) => s.setSendTradeActiveTab,
+  );
   const t = useTranslations();
-  const { activeTrade } = useTradeStore();
-  const { siteInventory, userInventory } = useInventoryStore();
+  const activeTrade = useTradeStore((s) => s.activeTrade);
+  const siteInventory = useInventoryStore((s) => s.siteInventory);
+  const userInventory = useInventoryStore((s) => s.userInventory);
 
   const hasActiveTrade = !!activeTrade;
 

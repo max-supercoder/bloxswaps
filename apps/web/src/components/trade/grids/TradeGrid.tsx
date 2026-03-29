@@ -48,7 +48,8 @@ const TABLET_OVERSCAN = 16;
 
 function RequestUserInventoryStepper() {
   const t = useTranslations();
-  const { inventoryRequest, setInventoryRequest } = useInventoryStore();
+  const inventoryRequest = useInventoryStore((s) => s.inventoryRequest);
+  const setInventoryRequest = useInventoryStore((s) => s.setInventoryRequest);
   const { startPolling } = useInventoryRequestPolling();
   const isMobile = useIsMobile();
   const [botInfo, setBotInfo] = useState<BotResponseDto | null>(

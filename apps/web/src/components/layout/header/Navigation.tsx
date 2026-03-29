@@ -99,7 +99,9 @@ export default function Navigation({
   const t = useTranslations();
   const locale = useLocale();
   const { openModal: onCodeModalOpen } = useReferralStore();
-  const { isAuthenticated, isLoading, openLoginModal } = useAuthStore();
+  const isAuthenticated = useAuthStore((s) => s.isAuthenticated);
+  const isLoading = useAuthStore((s) => s.isLoading);
+  const openLoginModal = useAuthStore((s) => s.openLoginModal);
   const code = useGetAppliedAffiliateCode();
 
   const freeGodlyOnClick = useCallback(() => {

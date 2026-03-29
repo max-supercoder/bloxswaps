@@ -50,14 +50,18 @@ const ItemGrid = memo(function ItemGrid({
   onItemClick: (item: SelectableItem) => void;
   isRight: boolean;
 }) {
-  const {
-    reduceSendItemQuantity,
-    reduceReceiveItemQuantity,
-    increaseSendItemQuantity,
-    increaseReceiveItemQuantity,
-  } = useCartStore();
+  const reduceSendItemQuantity = useCartStore((s) => s.reduceSendItemQuantity);
+  const reduceReceiveItemQuantity = useCartStore(
+    (s) => s.reduceReceiveItemQuantity,
+  );
+  const increaseSendItemQuantity = useCartStore(
+    (s) => s.increaseSendItemQuantity,
+  );
+  const increaseReceiveItemQuantity = useCartStore(
+    (s) => s.increaseReceiveItemQuantity,
+  );
 
-  const { activeTrade } = useTradeStore();
+  const activeTrade = useTradeStore((s) => s.activeTrade);
   const hasActiveTrade = !!activeTrade;
 
   const handleReduceQty = useCallback(
@@ -403,19 +407,23 @@ const CartModal = function CartModal({
   cancelCooldownRemainingSeconds,
   cancelCooldownInitialSeconds,
 }: CartModalProps) {
-  const {
-    selectedSendItems,
-    selectedReceiveItems,
-    removeItemFromSelectedSendItems,
-    removeItemFromSelectedReceiveItems,
-    clearSelectedSendItems,
-    clearSelectedReceiveItems,
-    mobileCartTab,
-    setMobileCartTab,
-  } = useCartStore();
+  const selectedSendItems = useCartStore((s) => s.selectedSendItems);
+  const selectedReceiveItems = useCartStore((s) => s.selectedReceiveItems);
+  const removeItemFromSelectedSendItems = useCartStore(
+    (s) => s.removeItemFromSelectedSendItems,
+  );
+  const removeItemFromSelectedReceiveItems = useCartStore(
+    (s) => s.removeItemFromSelectedReceiveItems,
+  );
+  const clearSelectedSendItems = useCartStore((s) => s.clearSelectedSendItems);
+  const clearSelectedReceiveItems = useCartStore(
+    (s) => s.clearSelectedReceiveItems,
+  );
+  const mobileCartTab = useCartStore((s) => s.mobileCartTab);
+  const setMobileCartTab = useCartStore((s) => s.setMobileCartTab);
 
-  const { isAuthenticated } = useAuthStore();
-  const { activeTrade } = useTradeStore();
+  const isAuthenticated = useAuthStore((s) => s.isAuthenticated);
+  const activeTrade = useTradeStore((s) => s.activeTrade);
   const t = useTranslations();
   const hasActiveTrade = !!activeTrade;
   const hasItems =

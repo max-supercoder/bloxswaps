@@ -80,7 +80,8 @@ const SearchInput = ({ searchText, handleSearchChange }: SearchInputProps) => {
 function SearchCard({ isRight, tabs, activeTab, onTabChange }: Props) {
   // Local state for input value - completely decoupled from store initially
   const debounceTimerRef = useRef<NodeJS.Timeout | null>(null);
-  const { siteInventory, userInventory } = useInventoryStore();
+  const siteInventory = useInventoryStore((s) => s.siteInventory);
+  const userInventory = useInventoryStore((s) => s.userInventory);
   const queryClient = useQueryClient();
   const t = useTranslations();
   const { isOpen: isOpenFilter, setOpen: setFilterOpen } = useOverlayState();

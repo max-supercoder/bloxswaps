@@ -61,7 +61,8 @@ export default function SiteHeader() {
   const locale = useLocale();
   const t = useTranslations();
 
-  const { isAuthenticated, initializeUser } = useAuthStore();
+  const isAuthenticated = useAuthStore((s) => s.isAuthenticated);
+  const initializeUser = useAuthStore((s) => s.initializeUser);
 
   useEffect(() => {
     initializeUser();

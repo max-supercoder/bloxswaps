@@ -20,7 +20,10 @@ export default function MobileNav({ onDrawerClose }: Props) {
   const pathname = usePathname();
   const t = useTranslations();
   const locale = useLocale();
-  const { user, isAuthenticated, isLoading, openLoginModal } = useAuthStore();
+  const user = useAuthStore((s) => s.user);
+  const isAuthenticated = useAuthStore((s) => s.isAuthenticated);
+  const isLoading = useAuthStore((s) => s.isLoading);
+  const openLoginModal = useAuthStore((s) => s.openLoginModal);
   const { openModal: onCodeModalOpen } = useReferralStore();
 
   const freeGodlyOnClick = useCallback(() => {
