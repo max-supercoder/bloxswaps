@@ -197,7 +197,7 @@ const tradeKeys = {
 - Opacity shorthand: `text-white/60`, `bg-black/90`.
 - For long class strings, extract a React component — not `@apply`.
 - Use `cn()` helper for conditional classes.
-- No framer-motion except for drag interactions. Use CSS keyframes and Tailwind animation utilities for all animations.
+- `motion` (formerly framer-motion) for entrance animations, layout transitions, drag interactions, and spring physics. Import from `"motion/react"`. CSS keyframes and Tailwind utilities for simple animations (e.g. pulse, spin).
 
 ## Types
 
