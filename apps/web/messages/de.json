@@ -1095,10 +1095,19 @@
       "FILTER_BY_REASON": "Nach Grund filtern",
       "RELATED_BOT": "Bot #{id}",
       "RELATED_NONE": "-",
+      "RELATED_COUNT": "{count, plural, one {# verknüpft} other {# verknüpft}}",
+      "HIDE_RELATED": "Verknüpfte ausblenden",
+      "OTHER_COUNT": "{count, plural, one {# weitere} other {# weitere}}",
+      "COPY_SUCCESS_TITLE": "Kopiert!",
+      "COPY_SUCCESS_DESC": "Handels-ID in die Zwischenablage kopiert.",
+      "COPY_FAILED_TITLE": "Kopie fehlgeschlagen",
+      "COPY_FAILED_DESC": "Die Handels-ID kann nicht kopiert werden.",
       "SHOWING_RANGE": "Anzeige von {start, number} – {end, number} von {total, number}",
       "SHOWING_TOTAL": "({total, number} insgesamt)",
       "ROWS_PER_PAGE_ARIA": "Zeilen pro Seite",
-      "ROWS_LABEL": "{count, number} Zeilen"
+      "ROWS_LABEL": "{count, number} Zeilen",
+      "PREVIOUS": "Zurück",
+      "NEXT": "Weiter"
     },
     "TRANSACTION_DETAILS": {
       "LOADING": "Handelsdetails werden geladen...",
@@ -1107,6 +1116,7 @@
       "NOT_FOUND": "Handel nicht gefunden"
     },
     "TRADE_HISTORY_TABLE": {
+      "TABLE_ARIA": "Tabelle des Handelsverlaufs",
       "COLUMNS": {
         "TRADE_ID": "Handels-ID",
         "STATUS": "Status",
@@ -1127,10 +1137,13 @@
       "COPY_SUCCESS_DESC": "Handels-ID in die Zwischenablage kopiert.",
       "COPY_FAILED_TITLE": "Kopie fehlgeschlagen",
       "COPY_FAILED_DESC": "Die Handels-ID kann nicht kopiert werden.",
+      "EMPTY_VALUE": "-",
       "SHOWING_RANGE": "Anzeige von {start, number} – {end, number} von {total, number}",
       "SHOWING_TOTAL": "({total, number} insgesamt)",
       "ROWS_PER_PAGE_ARIA": "Zeilen pro Seite",
       "ROWS_LABEL": "{count, number} Zeilen",
+      "PREVIOUS": "Zurück",
+      "NEXT": "Weiter",
       "BOT_TRADE": {
         "USER_GAVE": "Benutzer Gave",
         "USER_RECEIVED": "Benutzer erhalten",

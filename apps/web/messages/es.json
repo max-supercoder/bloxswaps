@@ -1101,10 +1101,19 @@
       "FILTER_BY_REASON": "Filtrar por motivo",
       "RELATED_BOT": "Bot #{id}",
       "RELATED_NONE": "-",
+      "RELATED_COUNT": "{count, plural, one {# relacionada} other {# relacionadas}}",
+      "HIDE_RELATED": "Ocultar relacionadas",
+      "OTHER_COUNT": "{count, plural, one {# más} other {# más}}",
+      "COPY_SUCCESS_TITLE": "¡Copiado!",
+      "COPY_SUCCESS_DESC": "ID del intercambio copiado al portapapeles.",
+      "COPY_FAILED_TITLE": "Error al copiar",
+      "COPY_FAILED_DESC": "No se pudo copiar el ID del intercambio.",
       "SHOWING_RANGE": "Mostrando {start, number} - {end, number} de {total, number}",
       "SHOWING_TOTAL": "({total, number} total)",
       "ROWS_PER_PAGE_ARIA": "Filas por página",
-      "ROWS_LABEL": "{count, number} filas"
+      "ROWS_LABEL": "{count, number} filas",
+      "PREVIOUS": "Anterior",
+      "NEXT": "Siguiente"
     },
     "TRANSACTION_DETAILS": {
       "LOADING": "Cargando detalles de la operación...",
@@ -1113,6 +1122,7 @@
       "NOT_FOUND": "Operación no encontrada."
     },
     "TRADE_HISTORY_TABLE": {
+      "TABLE_ARIA": "Tabla del historial de intercambios",
       "COLUMNS": {
         "TRADE_ID": "ID de operación",
         "STATUS": "Estado",
@@ -1133,10 +1143,13 @@
       "COPY_SUCCESS_DESC": "ID de operación copiado al portapapeles.",
       "COPY_FAILED_TITLE": "Error al copiar.",
       "COPY_FAILED_DESC": "No se puede copiar el ID de la operación.",
+      "EMPTY_VALUE": "-",
       "SHOWING_RANGE": "Mostrando {start, number} - {end, number} de {total, number}",
       "SHOWING_TOTAL": "({total, number} total)",
       "ROWS_PER_PAGE_ARIA": "Filas por página",
       "ROWS_LABEL": "{count, number} filas",
+      "PREVIOUS": "Anterior",
+      "NEXT": "Siguiente",
       "BOT_TRADE": {
         "USER_GAVE": "Usuario Gave",
         "USER_RECEIVED": "Usuario recibido",

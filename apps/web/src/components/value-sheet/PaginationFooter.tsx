@@ -1,6 +1,7 @@
 "use client";
 
 import { ListBox, Pagination, Select } from "@heroui/react";
+import { generatePageNumbers } from "@web/src/components/ui/pagination/pagination-utils";
 import { PAGE_SIZE_OPTIONS } from "@web/src/lib/constants";
 import { useTranslations } from "next-intl";
 import { useMemo } from "react";
@@ -14,27 +15,6 @@ type Props = {
   onPageChange: (page: number) => void;
   onPageSizeChange: (size: number) => void;
 };
-
-type PageEntry =
-  | { type: "page"; value: number }
-  | { type: "ellipsis"; key: string };
-
-function generatePageNumbers(page: number, pageCount: number): PageEntry[] {
-  if (pageCount <= 7)
-    return Array.from({ length: pageCount }, (_, i) => ({
-      type: "page" as const,
-      value: i + 1,
-    }));
-  const pages: PageEntry[] = [{ type: "page", value: 1 }];
-  if (page > 3) pages.push({ type: "ellipsis", key: "start-ellipsis" });
-  const start = Math.max(2, page - 1);
-  const end = Math.min(pageCount - 1, page + 1);
-  for (let i = start; i <= end; i++) pages.push({ type: "page", value: i });
-  if (page < pageCount - 2)
-    pages.push({ type: "ellipsis", key: "end-ellipsis" });
-  if (pageCount > 1) pages.push({ type: "page", value: pageCount });
-  return pages;
-}
 
 export default function PaginationFooter(props: Props) {
   const {

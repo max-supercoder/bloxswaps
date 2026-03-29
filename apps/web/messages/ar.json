@@ -1105,10 +1105,19 @@
       "FILTER_BY_REASON": "تصفية حسب السبب",
       "RELATED_BOT": "بوت #{id}",
       "RELATED_NONE": "-",
+      "RELATED_COUNT": "{count, plural, one {# مرتبطة} other {# مرتبطة}}",
+      "HIDE_RELATED": "إخفاء المرتبط",
+      "OTHER_COUNT": "{count, plural, one {# أخرى} other {# أخرى}}",
+      "COPY_SUCCESS_TITLE": "تم النسخ",
+      "COPY_SUCCESS_DESC": "تم نسخ معرّف التداول إلى الحافظة.",
+      "COPY_FAILED_TITLE": "فشل النسخ",
+      "COPY_FAILED_DESC": "غير قادر على نسخ معرّف التداول.",
       "SHOWING_RANGE": "عرض {start} - {end} من {total}",
       "SHOWING_TOTAL": "({total} إجمالي)",
       "ROWS_PER_PAGE_ARIA": "صفوف لكل صفحة",
-      "ROWS_LABEL": "{count} صفوف"
+      "ROWS_LABEL": "{count} صفوف",
+      "PREVIOUS": "السابق",
+      "NEXT": "التالي"
     },
     "TRANSACTION_DETAILS": {
       "LOADING": "جارٍ تحميل تفاصيل الصفقة...",
@@ -1117,6 +1126,7 @@
       "NOT_FOUND": "الصفقة غير موجودة"
     },
     "TRADE_HISTORY_TABLE": {
+      "TABLE_ARIA": "جدول سجل التداول",
       "COLUMNS": {
         "TRADE_ID": "معرّف التريد",
         "STATUS": "الحالة",
@@ -1137,10 +1147,13 @@
       "COPY_SUCCESS_DESC": "نسخ معرّف التريد إلى الحافظة.",
       "COPY_FAILED_TITLE": "فشل النسخ",
       "COPY_FAILED_DESC": "غير قادر على نسخ معرّف التريد.",
+      "EMPTY_VALUE": "-",
       "SHOWING_RANGE": "إظهار {start} - {end} من {total}",
       "SHOWING_TOTAL": "({total} إجمالاً)",
       "ROWS_PER_PAGE_ARIA": "الصفوف في كل صفحة",
       "ROWS_LABEL": "{count} صفوف",
+      "PREVIOUS": "السابق",
+      "NEXT": "التالي",
       "BOT_TRADE": {
         "USER_GAVE": "أعطى المستخدم",
         "USER_RECEIVED": "تم استلام المستخدم",

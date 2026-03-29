@@ -1,23 +1,30 @@
 "use client";
 
-import {
-  Checkbox,
-  ListBox,
-  Popover,
-  PopoverContent,
-  PopoverTrigger,
-  Select,
-  Table,
-  toast,
-} from "@heroui/react";
-import {
-  CaretDownIcon,
-  CaretRightIcon,
-  CaretUpDownIcon,
-  FunnelIcon,
-} from "@phosphor-icons/react";
+import type { SortDescriptor } from "@heroui/react";
+import { ListBox, Pagination, Select, Table, toast } from "@heroui/react";
+import { CaretDownIcon, CaretRightIcon } from "@phosphor-icons/react";
 import type { TransactionResponseDto } from "@web/src/@types/api.responses";
 import CoinIcon from "@web/src/components/ui/icons/CoinIcon";
+import { generatePageNumbers } from "@web/src/components/ui/pagination/pagination-utils";
+import { TableFilterPopover } from "@web/src/components/ui/table/table-filter-popover";
+import { TableSortableColumnHeader } from "@web/src/components/ui/table/table-sortable-column-header";
+import {
+  tableExpandedRowClassName,
+  tableFooterClassName,
+  tableFooterControlsClassName,
+  tableFooterLayoutClassName,
+  tableHeaderColumnClassName,
+  tableMetaMutedClassName,
+  tableMetaTextClassName,
+  tableSelectItemClassName,
+  tableSelectPopoverClassName,
+  tableSelectTriggerClassName,
+  tableSurfaceClassName,
+} from "@web/src/components/ui/table/table-styles";
+import {
+  buildTransactionGrouping,
+  getTransactionGroupKey,
+} from "@web/src/components/ui/table/transaction-grouping";
 import { PAGE_SIZE_OPTIONS } from "@web/src/lib/constants";
 import { useTranslations } from "next-intl";
 import { useMemo, useState } from "react";
@@ -30,23 +37,24 @@ import {
   getReasonColor,
 } from "./utils";
 
-type SortDir = "asc" | "desc";
-
 interface TransactionsTableProps {
   transactions: TransactionResponseDto[];
 }
 
 export function TransactionsTable({ transactions }: TransactionsTableProps) {
-  const t = useTranslations("COMMON");
+  const t = useTranslations("PROFILE.TRANSACTIONS");
   const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = useState(10);
-  const [sortDir, setSortDir] = useState<SortDir>("desc");
+  const [sortDescriptor, setSortDescriptor] = useState<SortDescriptor>({
+    column: "createdAt",
+    direction: "descending",
+  });
   const [selectedReasons, setSelectedReasons] = useState<Set<string>>(
     new Set(ALL_REASONS),
   );
   const [expandedRows, setExpandedRows] = useState<Set<string>>(new Set());
   const [copiedTradeId, setCopiedTradeId] = useState<string | null>(null);
-  const [expandedTradeRelatives, setExpandedTradeRelatives] = useState<
+  const [expandedRelativeGroups, setExpandedRelativeGroups] = useState<
     Set<string>
   >(new Set());
 
@@ -64,10 +72,6 @@ export function TransactionsTable({ transactions }: TransactionsTableProps) {
     });
   };
 
-  const toggleSort = () => {
-    setSortDir((prev) => (prev === "asc" ? "desc" : "asc"));
-  };
-
   const toggleReason = (reason: string, checked: boolean) => {
     setSelectedReasons((prev) => {
       const next = new Set(prev);
@@ -80,60 +84,52 @@ export function TransactionsTable({ transactions }: TransactionsTableProps) {
     });
   };
 
-  const { primaryTxIds, relativeCountByTrade } = useMemo(() => {
-    const seen = new Set<string>();
-    const primaries = new Set<number>();
-    const counts = new Map<string, number>();
-    for (const tx of transactions) {
-      if (!selectedReasons.has(tx.reason)) continue;
-      if (!tx.tradeId) {
-        primaries.add(tx.id);
-        continue;
-      }
-      if (!seen.has(tx.tradeId)) {
-        seen.add(tx.tradeId);
-        primaries.add(tx.id);
-      } else {
-        counts.set(tx.tradeId, (counts.get(tx.tradeId) ?? 0) + 1);
-      }
-    }
-    return { primaryTxIds: primaries, relativeCountByTrade: counts };
+  const toggleRelativeGroup = (groupKey: string) => {
+    setExpandedRelativeGroups((prev) => {
+      const next = new Set(prev);
+      if (next.has(groupKey)) next.delete(groupKey);
+      else next.add(groupKey);
+      return next;
+    });
+  };
+
+  const { primaryTxIds, relativeCountByGroup } = useMemo(() => {
+    return buildTransactionGrouping(transactions, selectedReasons);
   }, [transactions, selectedReasons]);
 
   const filteredTransactions = useMemo(() => {
     return transactions.filter((tx) => {
       if (!selectedReasons.has(tx.reason)) return false;
+      const groupKey = getTransactionGroupKey(tx);
       if (
         tx.tradeId &&
         !primaryTxIds.has(tx.id) &&
-        !expandedTradeRelatives.has(tx.tradeId)
+        !expandedRelativeGroups.has(groupKey)
       ) {
         return false;
       }
       return true;
     });
-  }, [transactions, selectedReasons, primaryTxIds, expandedTradeRelatives]);
-
-  const toggleTradeRelatives = (tradeId: string) => {
-    setExpandedTradeRelatives((prev) => {
-      const next = new Set(prev);
-      if (next.has(tradeId)) next.delete(tradeId);
-      else next.add(tradeId);
-      return next;
-    });
-  };
+  }, [transactions, selectedReasons, primaryTxIds, expandedRelativeGroups]);
 
   const sortedTransactions = useMemo(() => {
     return [...filteredTransactions].sort((a, b) => {
       const aVal = new Date(a.createdAt ?? 0).getTime();
       const bVal = new Date(b.createdAt ?? 0).getTime();
-      return sortDir === "asc" ? aVal - bVal : bVal - aVal;
+      return sortDescriptor.direction === "ascending"
+        ? aVal - bVal
+        : bVal - aVal;
     });
-  }, [filteredTransactions, sortDir]);
+  }, [filteredTransactions, sortDescriptor]);
 
   const pageCount = Math.max(
     1,
     Math.ceil(sortedTransactions.length / pageSize),
+  );
+
+  const pageNumbers = useMemo(
+    () => generatePageNumbers(page, pageCount),
+    [page, pageCount],
   );
 
   const pagedTransactions = useMemo(() => {
@@ -146,13 +142,19 @@ export function TransactionsTable({ transactions }: TransactionsTableProps) {
     setPage(1);
   };
 
+  const handleSortChange = (descriptor: SortDescriptor) => {
+    if (descriptor.column === "createdAt") {
+      setSortDescriptor(descriptor);
+    }
+  };
+
   const copyTradeId = async (tradeId: string) => {
     if (!navigator.clipboard) return;
 
     try {
       await navigator.clipboard.writeText(tradeId);
-      toast.success("Copied!", {
-        description: "Trade ID copied to clipboard.",
+      toast.success(t("COPY_SUCCESS_TITLE"), {
+        description: t("COPY_SUCCESS_DESC"),
       });
       setCopiedTradeId(tradeId);
       window.setTimeout(() => {
@@ -160,296 +162,326 @@ export function TransactionsTable({ transactions }: TransactionsTableProps) {
       }, 1500);
     } catch (error) {
       console.error("Failed to copy trade ID:", error);
-      toast.danger("Copy failed", {
-        description: "Unable to copy trade ID.",
+      toast.danger(t("COPY_FAILED_TITLE"), {
+        description: t("COPY_FAILED_DESC"),
       });
     }
   };
 
-  return (
-    <>
-      <div className="rounded-xl ring-1 ring-white/10 overflow-hidden">
-        <Table>
-          <Table.ScrollContainer>
-            <Table.Content aria-label="User transactions table">
-              <Table.Header className="[&>tr]:first:rounded-none">
-                <Table.Column className="w-10 bg-white/5 text-white/80 rounded-none" />
-                <Table.Column className="bg-white/5 text-white/80 rounded-none">
-                  <button
-                    className="flex items-center gap-1 hover:text-white transition-colors"
-                    type="button"
-                    onClick={toggleSort}
-                  >
-                    Date
-                    <CaretUpDownIcon className="text-accent" size={14} />
-                  </button>
-                </Table.Column>
-                <Table.Column className="bg-white/5 text-white/80 rounded-none">
-                  Amount
-                </Table.Column>
-                <Table.Column className="bg-white/5 text-white/80 rounded-none">
-                  <Popover>
-                    <PopoverTrigger>
-                      <button
-                        className="flex items-center gap-1 hover:text-white transition-colors"
-                        type="button"
-                      >
-                        Reason
-                        <FunnelIcon size={12} />
-                      </button>
-                    </PopoverTrigger>
-                    <PopoverContent
-                      className="bg-[#0B0F17] border border-[#1A1A1D] p-3"
-                      placement="bottom start"
-                    >
-                      <div className="flex flex-col gap-2">
-                        <span className="text-xs text-gray-400 mb-1">
-                          Filter by reason
-                        </span>
-                        {ALL_REASONS.map((reason) => (
-                          <Checkbox
-                            key={reason}
-                            className="[&_.checkbox__label]:text-xs [&_.checkbox__label]:text-white"
-                            isSelected={selectedReasons.has(reason)}
-                            onChange={(checked) =>
-                              toggleReason(reason, checked)
-                            }
-                          >
-                            {reason}
-                          </Checkbox>
-                        ))}
-                      </div>
-                    </PopoverContent>
-                  </Popover>
-                </Table.Column>
-                <Table.Column className="bg-white/5 text-white/80 rounded-none">
-                  Starting
-                </Table.Column>
-                <Table.Column className="bg-white/5 text-white/80 rounded-none">
-                  Ending
-                </Table.Column>
-                <Table.Column className="bg-white/5 text-white/80 rounded-none">
-                  Related
-                </Table.Column>
-              </Table.Header>
-              <Table.Body>
-                {pagedTransactions.flatMap((tx) => {
-                  const reasonColors = getReasonColor(tx.reason);
-                  const amountColor = getAmountColor(tx.amount);
-                  const tradeId = tx.tradeId;
-                  const isMainTrade = !!tradeId && primaryTxIds.has(tx.id);
-                  const isRelativeTrade = !!tradeId && !primaryTxIds.has(tx.id);
-                  const expandable = !!tradeId;
-                  const isExpanded = expandedRows.has(String(tx.id));
-                  const relativeCount = tradeId
-                    ? (relativeCountByTrade.get(tradeId) ?? 0)
-                    : 0;
+  const reasonOptions = useMemo(
+    () =>
+      ALL_REASONS.map((reason) => ({
+        key: reason,
+        label: reason,
+        accentClassName: getReasonColor(reason).text.replace("text-", "bg-"),
+      })),
+    [],
+  );
 
-                  const rows = [
-                    <Table.Row
-                      key={tx.id}
-                      className={`hover:bg-white/5 rounded-none ${expandable ? "cursor-pointer" : ""}`}
-                      onClick={() => expandable && toggleExpand(tx.id, tradeId)}
-                    >
-                      <Table.Cell>
-                        <div className="flex items-center gap-1.5">
-                          <span
-                            className={`w-0.5 h-5 rounded-full shrink-0 ${isMainTrade ? "bg-blue-500" : isRelativeTrade ? "bg-white/8" : "bg-transparent"}`}
-                          />
-                          {expandable ? (
-                            isExpanded ? (
-                              <CaretDownIcon
-                                className="text-gray-400"
-                                size={16}
-                              />
-                            ) : (
-                              <CaretRightIcon
-                                className="text-gray-400"
-                                size={16}
-                              />
-                            )
-                          ) : (
-                            <span className="w-4" />
-                          )}
-                        </div>
-                      </Table.Cell>
-                      <Table.Cell>
-                        <span className="text-gray-400 text-xs">
-                          {formatDate(tx.createdAt)}
-                        </span>
-                      </Table.Cell>
-                      <Table.Cell>
-                        <div className="flex items-center gap-1">
-                          <CoinIcon className="w-4 h-4" />
-                          <span
-                            className={`font-mono text-sm font-medium ${amountColor}`}
-                          >
-                            {formatAmount(tx.amount)}
-                          </span>
-                        </div>
-                      </Table.Cell>
-                      <Table.Cell>
-                        <span
-                          className={`px-2 py-1 rounded-full text-xs font-medium ${reasonColors.bg} ${reasonColors.border} border ${reasonColors.text}`}
-                        >
-                          {tx.reason}
-                        </span>
-                      </Table.Cell>
-                      <Table.Cell>
-                        <div className="flex items-center gap-1">
-                          <CoinIcon className="w-3 h-3 opacity-60" />
-                          <span className="text-gray-400 text-xs font-mono">
-                            {parseFloat(String(tx.startingSiteBalance)).toFixed(
-                              2,
-                            )}
-                          </span>
-                        </div>
-                      </Table.Cell>
-                      <Table.Cell>
-                        <div className="flex items-center gap-1">
-                          <CoinIcon className="w-3 h-3 opacity-60" />
-                          <span className="text-gray-400 text-xs font-mono">
-                            {parseFloat(String(tx.endingSiteBalance)).toFixed(
-                              2,
-                            )}
-                          </span>
-                        </div>
-                      </Table.Cell>
-                      <Table.Cell>
-                        {isMainTrade && tradeId ? (
-                          <div className="flex items-center gap-1.5">
-                            <button
-                              className="text-blue-400/70 text-xs font-mono hover:text-blue-300 transition-colors cursor-copy"
-                              title={
-                                copiedTradeId === tradeId ? "Copied" : tradeId
-                              }
-                              type="button"
-                              onClick={(event) => {
-                                event.stopPropagation();
-                                void copyTradeId(tradeId);
-                              }}
-                            >
-                              {tradeId.slice(0, 8)}...
-                            </button>
-                            {relativeCount > 0 && (
-                              <button
-                                className="px-1.5 py-0.5 rounded text-[10px] font-medium bg-white/5 text-gray-400 hover:text-white hover:bg-white/10 border border-white/10 transition-colors"
-                                type="button"
-                                onClick={(event) => {
-                                  event.stopPropagation();
-                                  toggleTradeRelatives(tradeId);
-                                }}
-                              >
-                                {expandedTradeRelatives.has(tradeId)
-                                  ? "Hide related"
-                                  : `${relativeCount} related`}
-                              </button>
-                            )}
-                          </div>
-                        ) : isRelativeTrade ? (
-                          <div className="flex items-center gap-1 text-gray-500">
-                            <span className="text-xs">-&gt;</span>
-                            <span className="text-xs font-mono">
-                              Bot #{tx.botTradeId}
-                            </span>
-                          </div>
-                        ) : (
-                          <span className="text-gray-500 text-xs">-</span>
-                        )}
-                      </Table.Cell>
-                    </Table.Row>,
-                  ];
+  const buildRows = () => {
+    const rows: React.ReactElement[] = [];
 
-                  if (isExpanded && tx.tradeId) {
-                    rows.push(
-                      <Table.Row
-                        key={`${tx.id}-expanded`}
-                        className="bg-[#060607] rounded-none"
-                      >
-                        <Table.Cell className="p-0" colSpan={7}>
-                          <TransactionTradeDetails
-                            botTradeId={tx.botTradeId}
-                            tradeId={tx.tradeId}
-                          />
-                        </Table.Cell>
-                      </Table.Row>,
-                    );
+    for (const tx of pagedTransactions) {
+      const reasonColors = getReasonColor(tx.reason);
+      const amountColor = getAmountColor(tx.amount);
+      const tradeId = tx.tradeId;
+      const groupKey = getTransactionGroupKey(tx);
+      const isMainTrade = !!tradeId && primaryTxIds.has(tx.id);
+      const isRelativeTrade = !!tradeId && !primaryTxIds.has(tx.id);
+      const expandable = !!tradeId;
+      const isExpanded = expandedRows.has(String(tx.id));
+      const relativeCount = tradeId
+        ? (relativeCountByGroup.get(groupKey) ?? 0)
+        : 0;
+
+      rows.push(
+        <Table.Row
+          key={tx.id}
+          className={`transition-colors hover:bg-white/[0.03] ${expandable ? "cursor-pointer" : ""}`}
+          onClick={() => {
+            if (expandable) {
+              toggleExpand(tx.id, tradeId);
+            }
+          }}
+        >
+          <Table.Cell>
+            <div className="flex items-center gap-1.5">
+              <span
+                className={`w-0.5 h-5 rounded-full shrink-0 ${isMainTrade ? "bg-blue-500" : isRelativeTrade ? "bg-white/8" : "bg-transparent"}`}
+              />
+              {expandable ? (
+                <button
+                  className="flex items-center cursor-pointer text-gray-400 hover:text-white transition-colors"
+                  type="button"
+                  onClick={(event) => {
+                    event.stopPropagation();
+                    toggleExpand(tx.id, tradeId);
+                  }}
+                >
+                  {isExpanded ? (
+                    <CaretDownIcon size={16} />
+                  ) : (
+                    <CaretRightIcon size={16} />
+                  )}
+                </button>
+              ) : (
+                <span className="w-4" />
+              )}
+            </div>
+          </Table.Cell>
+          <Table.Cell>
+            <span className="text-gray-400 text-xs">
+              {formatDate(tx.createdAt)}
+            </span>
+          </Table.Cell>
+          <Table.Cell>
+            <div className="flex items-center gap-1">
+              <CoinIcon className="w-4 h-4" />
+              <span className={`font-mono text-sm font-medium ${amountColor}`}>
+                {formatAmount(tx.amount)}
+              </span>
+            </div>
+          </Table.Cell>
+          <Table.Cell>
+            <span
+              className={`rounded-full border px-2.5 py-1 text-[11px] font-semibold ${reasonColors.bg} ${reasonColors.border} ${reasonColors.text}`}
+            >
+              {tx.reason}
+            </span>
+          </Table.Cell>
+          <Table.Cell>
+            <div className="flex items-center gap-1">
+              <CoinIcon className="w-3 h-3 opacity-60" />
+              <span className="text-gray-400 text-xs font-mono">
+                {Number.parseFloat(String(tx.startingSiteBalance)).toFixed(2)}
+              </span>
+            </div>
+          </Table.Cell>
+          <Table.Cell>
+            <div className="flex items-center gap-1">
+              <CoinIcon className="w-3 h-3 opacity-60" />
+              <span className="text-gray-400 text-xs font-mono">
+                {Number.parseFloat(String(tx.endingSiteBalance)).toFixed(2)}
+              </span>
+            </div>
+          </Table.Cell>
+          <Table.Cell>
+            {isMainTrade && tradeId ? (
+              <div className="flex items-center gap-1.5">
+                <button
+                  className="cursor-copy font-mono text-xs text-accent/80 transition-colors hover:text-accent"
+                  title={
+                    copiedTradeId === tradeId
+                      ? t("COPY_SUCCESS_TITLE")
+                      : tradeId
                   }
-
-                  return rows;
-                })}
-              </Table.Body>
-            </Table.Content>
-          </Table.ScrollContainer>
-        </Table>
-      </div>
-
-      {/* Pagination */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mt-4 text-xs text-white/60">
-        <div>
-          Showing {(page - 1) * pageSize + 1} -{" "}
-          {Math.min(page * pageSize, sortedTransactions.length)} of{" "}
-          {sortedTransactions.length}
-          {sortedTransactions.length !== transactions.length && (
-            <span className="text-gray-500 ml-1">
-              ({transactions.length} total)
-            </span>
-          )}
-        </div>
-        <div className="flex items-center gap-3 flex-col sm:flex-row">
-          <Select
-            aria-label={t("PAGINATION.ROWS_PER_PAGE")}
-            className="w-full sm:w-36"
-            value={String(pageSize)}
-            onChange={(value) => {
-              const selectedValue = Array.isArray(value) ? value[0] : value;
-              const parsed = parseInt(String(selectedValue ?? pageSize), 10);
-              handlePageSizeChange(Number.isFinite(parsed) ? parsed : 10);
-            }}
-          >
-            <Select.Trigger className="h-10 rounded-md bg-[#191D29B3] border border-[#FFFFFF14] data-[hover=true]:border-[#FFFFFF26] data-[focus-visible=true]:ring-0 data-[focus=true]:border-[#ea384d80] text-white">
-              <Select.Value className="text-white" />
-              <Select.Indicator className="text-white" />
-            </Select.Trigger>
-            <Select.Popover className="bg-[#0B0F17] border border-[#FFFFFF12]">
-              <ListBox>
-                {PAGE_SIZE_OPTIONS.map((n) => (
-                  <ListBox.Item
-                    key={n}
-                    id={String(n)}
-                    textValue={t("PAGINATION.ROWS_LABEL", { count: n })}
+                  type="button"
+                  onClick={(event) => {
+                    event.stopPropagation();
+                    void copyTradeId(tradeId);
+                  }}
+                >
+                  {tradeId.slice(0, 8)}...
+                </button>
+                {tx.botTradeId != null && (
+                  <span className="rounded-full border border-white/10 bg-white/[0.04] px-2 py-1 text-[10px] font-semibold text-white/52">
+                    {t("RELATED_BOT", {
+                      id: String(tx.botTradeId),
+                    })}
+                  </span>
+                )}
+                {relativeCount > 0 && (
+                  <button
+                    className="rounded-full border border-white/10 bg-white/[0.04] px-2 py-1 text-[10px] font-semibold text-white/52 transition-colors hover:border-white/[0.18] hover:bg-white/[0.08] hover:text-white"
+                    type="button"
+                    onClick={(event) => {
+                      event.stopPropagation();
+                      toggleRelativeGroup(groupKey);
+                    }}
                   >
-                    {t("PAGINATION.ROWS_LABEL", { count: n })}
-                  </ListBox.Item>
-                ))}
-              </ListBox>
-            </Select.Popover>
-          </Select>
-          <div className="flex items-center gap-2">
-            <button
-              className="rounded-md border border-[#FFFFFF14] bg-[#191D29B3] px-3 py-2 text-white/70 transition-colors hover:border-[#FFFFFF26] hover:text-white disabled:cursor-not-allowed disabled:opacity-40"
-              disabled={page === 1}
-              type="button"
-              onClick={() => setPage((current) => Math.max(1, current - 1))}
+                    {expandedRelativeGroups.has(groupKey)
+                      ? t("HIDE_RELATED")
+                      : t("RELATED_COUNT", { count: relativeCount })}
+                  </button>
+                )}
+              </div>
+            ) : isRelativeTrade ? (
+              <div className="flex items-center gap-1 text-white/36">
+                <span className="text-xs">-&gt;</span>
+                <span className="text-xs font-mono">
+                  {tx.botTradeId != null
+                    ? t("RELATED_BOT", { id: String(tx.botTradeId) })
+                    : tradeId
+                      ? tradeId.slice(0, 8)
+                      : t("RELATED_NONE")}
+                </span>
+              </div>
+            ) : (
+              <span className="text-xs text-white/36">{t("RELATED_NONE")}</span>
+            )}
+          </Table.Cell>
+        </Table.Row>,
+      );
+
+      if (isExpanded && tx.tradeId) {
+        rows.push(
+          <Table.Row
+            key={`${tx.id}-expanded`}
+            className={tableExpandedRowClassName}
+          >
+            <Table.Cell className="p-0" colSpan={7}>
+              <TransactionTradeDetails
+                botTradeId={tx.botTradeId}
+                tradeId={tx.tradeId}
+              />
+            </Table.Cell>
+          </Table.Row>,
+        );
+      }
+    }
+
+    return rows;
+  };
+
+  return (
+    <Table className={tableSurfaceClassName} variant="primary">
+      <Table.ScrollContainer>
+        <Table.Content
+          aria-label={t("TABLE_ARIA")}
+          sortDescriptor={sortDescriptor}
+          onSortChange={handleSortChange}
+        >
+          <Table.Header>
+            <Table.Column className={`w-10 ${tableHeaderColumnClassName}`} />
+            <Table.Column
+              isRowHeader
+              allowsSorting
+              className={tableHeaderColumnClassName}
+              id="createdAt"
             >
-              Previous
-            </button>
-            <span className="min-w-16 text-center text-white/70">
-              {page} / {pageCount}
-            </span>
-            <button
-              className="rounded-md border border-[#FFFFFF14] bg-[#191D29B3] px-3 py-2 text-white/70 transition-colors hover:border-[#FFFFFF26] hover:text-white disabled:cursor-not-allowed disabled:opacity-40"
-              disabled={page === pageCount}
-              type="button"
-              onClick={() =>
-                setPage((current) => Math.min(pageCount, current + 1))
-              }
+              {({ sortDirection }) => (
+                <TableSortableColumnHeader sortDirection={sortDirection}>
+                  {t("COLUMNS.DATE")}
+                </TableSortableColumnHeader>
+              )}
+            </Table.Column>
+            <Table.Column className={tableHeaderColumnClassName}>
+              {t("COLUMNS.AMOUNT")}
+            </Table.Column>
+            <Table.Column className={tableHeaderColumnClassName}>
+              <TableFilterPopover
+                label={t("COLUMNS.REASON")}
+                options={reasonOptions}
+                selectedKeys={selectedReasons}
+                title={t("FILTER_BY_REASON")}
+                onToggle={toggleReason}
+              />
+            </Table.Column>
+            <Table.Column className={tableHeaderColumnClassName}>
+              {t("COLUMNS.STARTING")}
+            </Table.Column>
+            <Table.Column className={tableHeaderColumnClassName}>
+              {t("COLUMNS.ENDING")}
+            </Table.Column>
+            <Table.Column className={tableHeaderColumnClassName}>
+              {t("COLUMNS.RELATED")}
+            </Table.Column>
+          </Table.Header>
+          <Table.Body>{buildRows()}</Table.Body>
+        </Table.Content>
+      </Table.ScrollContainer>
+      <Table.Footer className={tableFooterClassName}>
+        <div className={tableFooterLayoutClassName}>
+          <div className={tableMetaTextClassName}>
+            {t("SHOWING_RANGE", {
+              start: (page - 1) * pageSize + 1,
+              end: Math.min(page * pageSize, sortedTransactions.length),
+              total: sortedTransactions.length,
+            })}
+            {sortedTransactions.length !== transactions.length && (
+              <span className={tableMetaMutedClassName}>
+                {t("SHOWING_TOTAL", {
+                  total: transactions.length,
+                })}
+              </span>
+            )}
+          </div>
+          <div className={tableFooterControlsClassName}>
+            <Select
+              aria-label={t("ROWS_PER_PAGE_ARIA")}
+              className="w-full sm:w-36"
+              value={String(pageSize)}
+              onChange={(value) => {
+                const selectedValue = Array.isArray(value) ? value[0] : value;
+                const parsed = Number.parseInt(
+                  String(selectedValue ?? pageSize),
+                  10,
+                );
+                handlePageSizeChange(Number.isFinite(parsed) ? parsed : 10);
+              }}
             >
-              Next
-            </button>
+              <Select.Trigger className={tableSelectTriggerClassName}>
+                <Select.Value className="text-white/82" />
+                <Select.Indicator className="text-white/62" />
+              </Select.Trigger>
+              <Select.Popover className={tableSelectPopoverClassName}>
+                <ListBox className="p-1">
+                  {PAGE_SIZE_OPTIONS.map((n) => (
+                    <ListBox.Item
+                      key={n}
+                      className={tableSelectItemClassName}
+                      id={String(n)}
+                      textValue={t("ROWS_LABEL", { count: n })}
+                    >
+                      {t("ROWS_LABEL", {
+                        count: n,
+                      })}
+                    </ListBox.Item>
+                  ))}
+                </ListBox>
+              </Select.Popover>
+            </Select>
+            <Pagination size="sm">
+              <Pagination.Content>
+                <Pagination.Item>
+                  <Pagination.Previous
+                    isDisabled={page <= 1}
+                    onPress={() => setPage((p) => Math.max(1, p - 1))}
+                  >
+                    <Pagination.PreviousIcon />
+                    <span>{t("PREVIOUS")}</span>
+                  </Pagination.Previous>
+                </Pagination.Item>
+                {pageNumbers.map((entry) =>
+                  entry.type === "ellipsis" ? (
+                    <Pagination.Item key={entry.key}>
+                      <Pagination.Ellipsis />
+                    </Pagination.Item>
+                  ) : (
+                    <Pagination.Item key={entry.value}>
+                      <Pagination.Link
+                        isActive={entry.value === page}
+                        onPress={() => setPage(entry.value)}
+                      >
+                        {entry.value}
+                      </Pagination.Link>
+                    </Pagination.Item>
+                  ),
+                )}
+                <Pagination.Item>
+                  <Pagination.Next
+                    isDisabled={page >= pageCount}
+                    onPress={() => setPage((p) => Math.min(pageCount, p + 1))}
+                  >
+                    <span>{t("NEXT")}</span>
+                    <Pagination.NextIcon />
+                  </Pagination.Next>
+                </Pagination.Item>
+              </Pagination.Content>
+            </Pagination>
           </div>
         </div>
-      </div>
-    </>
+      </Table.Footer>
+    </Table>
   );
 }

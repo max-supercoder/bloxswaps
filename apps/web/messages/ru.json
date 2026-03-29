@@ -1095,10 +1095,19 @@
       "FILTER_BY_REASON": "Фильтр по причине",
       "RELATED_BOT": "Бот #{id}",
       "RELATED_NONE": "-",
+      "RELATED_COUNT": "{count, plural, one {# связанная} other {# связанных}}",
+      "HIDE_RELATED": "Скрыть связанные",
+      "OTHER_COUNT": "{count, plural, one {# другая} other {# других}}",
+      "COPY_SUCCESS_TITLE": "Скопировано!",
+      "COPY_SUCCESS_DESC": "Торговый идентификатор скопирован в буфер обмена.",
+      "COPY_FAILED_TITLE": "Копирование не удалось",
+      "COPY_FAILED_DESC": "Невозможно скопировать торговый идентификатор.",
       "SHOWING_RANGE": "Показывая {start, number} - {end, number} из {total, number}",
       "SHOWING_TOTAL": "({total, number} всего)",
       "ROWS_PER_PAGE_ARIA": "Строки на странице",
-      "ROWS_LABEL": "{count, number} рядов"
+      "ROWS_LABEL": "{count, number} рядов",
+      "PREVIOUS": "Предыдущая",
+      "NEXT": "Следующая"
     },
     "TRANSACTION_DETAILS": {
       "LOADING": "Загрузка информации о сделке...",
@@ -1107,6 +1116,7 @@
       "NOT_FOUND": "Торговля не найдена"
     },
     "TRADE_HISTORY_TABLE": {
+      "TABLE_ARIA": "Таблица истории сделок",
       "COLUMNS": {
         "TRADE_ID": "Торговый идентификатор",
         "STATUS": "Статус",
@@ -1127,10 +1137,13 @@
       "COPY_SUCCESS_DESC": "Торговый идентификатор скопирован в буфер обмена.",
       "COPY_FAILED_TITLE": "Копирование не удалось",
       "COPY_FAILED_DESC": "Невозможно скопировать торговый идентификатор.",
+      "EMPTY_VALUE": "-",
       "SHOWING_RANGE": "Показывая {start, number} - {end, number} из {total, number}",
       "SHOWING_TOTAL": "({total, number} всего)",
       "ROWS_PER_PAGE_ARIA": "Строки на странице",
       "ROWS_LABEL": "{count, number} рядов",
+      "PREVIOUS": "Предыдущая",
+      "NEXT": "Следующая",
       "BOT_TRADE": {
         "USER_GAVE": "Пользователь дал",
         "USER_RECEIVED": "Пользователь получен",

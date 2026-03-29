@@ -27,16 +27,15 @@ export default function TabNavigation({
         variant="secondary"
         onSelectionChange={(key) => onSelectionChange(key as string)}
       >
-        <Tabs.ListContainer className="rounded-md border border-[#1A1A1D]/30 bg-[#0A0A0B] p-1">
+        <Tabs.ListContainer className="rounded-md border border-transparent bg-transparent p-1">
           <Tabs.List aria-label={ariaLabel} className="flex w-full gap-2">
             {tabs.map((tab) => (
               <Tabs.Tab
                 key={tab.key}
-                className="rounded-md px-4 py-1.5 text-sm text-gray-300 transition-all duration-200 data-[selected=true]:font-medium data-[selected=true]:text-white"
+                className="relative -mb-px rounded-none border-b-2 border-transparent px-4 py-1.5 text-sm text-gray-300 transition-[color,border-color,opacity] duration-200 data-[selected=true]:border-accent data-[selected=true]:font-medium data-[selected=true]:text-white"
                 id={tab.key}
               >
                 {tab.title}
-                <Tabs.Indicator className="rounded-md bg-accent/20 shadow-[0_0_10px_rgba(234,56,77,0.2)]" />
               </Tabs.Tab>
             ))}
           </Tabs.List>

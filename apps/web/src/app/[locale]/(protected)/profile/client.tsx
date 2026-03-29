@@ -10,13 +10,12 @@ import {
   UsersIcon,
 } from "@phosphor-icons/react";
 import { useIsRTL } from "@web/src/hooks/util/useIsRTL";
-import { useRouter } from "@web/src/i18n/navigation";
 import { useAuthStore } from "@web/src/stores/auth";
 import { motion } from "motion/react";
 import Image from "next/image";
-import { useSearchParams } from "next/navigation";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useTranslations } from "next-intl";
-import { Suspense, useMemo } from "react";
+import { Suspense, useCallback, useMemo } from "react";
 import AffiliateTab from "./_components/AffiliateTab";
 import OverviewTab from "./_components/OverviewTab";
 import SettingsTab from "./_components/SettingsTab";
@@ -53,6 +52,29 @@ const PROFILE_TABS = [
 
 type ProfileTab = (typeof PROFILE_TABS)[number]["key"];
 
+const PROFILE_TAB_KEYS = new Set<string>(PROFILE_TABS.map((t) => t.key));
+
+function isProfileTab(value: string): value is ProfileTab {
+  return PROFILE_TAB_KEYS.has(value);
+}
+
+function renderProfileTabContent(tab: ProfileTab, affiliateCode: string) {
+  switch (tab) {
+    case "overview":
+      return <OverviewTab />;
+    case "transactions":
+      return <TransactionsTab />;
+    case "trade-history":
+      return <TradeHistoryTab />;
+    case "affiliate":
+      return <AffiliateTab affiliateCode={affiliateCode} />;
+    case "settings":
+      return <SettingsTab />;
+    default:
+      return null;
+  }
+}
+
 const pageVariants = {
   hidden: { opacity: 0 },
   show: {
@@ -73,25 +95,49 @@ const itemVariants = {
   },
 } as const;
 
-function ProfileContent({ affiliateCode }: { affiliateCode: string }) {
-  const searchParams = useSearchParams();
+function ProfileContent({
+  affiliateCode,
+  initialTab,
+}: {
+  affiliateCode: string;
+  initialTab: ProfileTab;
+}) {
+  const pathname = usePathname();
   const router = useRouter();
+  const searchParams = useSearchParams();
   const t = useTranslations("PROFILE");
   const isRTL = useIsRTL();
   const { user, avatarUrl } = useAuthStore();
+  const renderedTabs = useMemo(
+    () => (isRTL ? [...PROFILE_TABS].reverse() : PROFILE_TABS),
+    [isRTL],
+  );
 
   const activeTab = useMemo(() => {
-    const tab = searchParams.get("tab") as ProfileTab | null;
-    return tab && PROFILE_TABS.some((t) => t.key === tab) ? tab : "overview";
-  }, [searchParams]);
+    const tab = searchParams.get("tab");
+    return tab && isProfileTab(tab) ? tab : initialTab;
+  }, [initialTab, searchParams]);
 
-  const handleTabChange = (key: string) => {
-    if (key === "overview") {
-      router.push({ pathname: "/profile" });
-    } else {
-      router.push({ pathname: "/profile", query: { tab: key } });
-    }
-  };
+  const handleTabChange = useCallback(
+    (key: string) => {
+      if (!isProfileTab(key) || key === activeTab) return;
+
+      const params = new URLSearchParams(searchParams.toString());
+
+      if (key === "overview") {
+        params.delete("tab");
+      } else {
+        params.set("tab", key);
+      }
+
+      const query = params.toString();
+      router.replace(query ? `${pathname}?${query}` : pathname, {
+        scroll: false,
+      });
+    },
+    [activeTab, pathname, router, searchParams],
+  );
+
   const robloxProfileUrl = useMemo(() => {
     if (user?.robloxUserId) {
       return `https://www.roblox.com/users/${user.robloxUserId}/profile`;
@@ -130,7 +176,7 @@ function ProfileContent({ affiliateCode }: { affiliateCode: string }) {
               </h1>
               <a
                 aria-label={t("HEADER.OPEN_ROBLOX_PROFILE_ARIA")}
-                className="h-7 w-7 min-w-7 bg-accent/10 border border-accent/30 text-accent hover:bg-accent/20"
+                className="inline-flex items-center justify-center h-7 w-7 min-w-7 rounded-md bg-accent/10 border border-accent/30 text-accent hover:bg-accent-soft-hover transition-colors"
                 href={robloxProfileUrl}
                 rel="noreferrer"
                 target="_blank"
@@ -159,53 +205,35 @@ function ProfileContent({ affiliateCode }: { affiliateCode: string }) {
             variant="secondary"
             onSelectionChange={(key) => handleTabChange(key as string)}
           >
-            <Tabs.ListContainer className="rounded-md border border-[#1A1A1D]/30 bg-[#0A0A0B] p-1">
+            <Tabs.ListContainer className="rounded-md border-none p-1">
               <Tabs.List
                 aria-label={t("TAB_ARIA")}
                 className="flex w-full gap-2"
               >
-                {(isRTL ? [...PROFILE_TABS].reverse() : PROFILE_TABS).map(
-                  (tab) => (
-                    <Tabs.Tab
-                      key={tab.key}
-                      className="rounded-md px-4 py-1.5 text-sm text-gray-300 transition-all duration-200 data-[selected=true]:font-medium data-[selected=true]:text-white"
-                      id={tab.key}
+                {renderedTabs.map((tab) => (
+                  <Tabs.Tab
+                    key={tab.key}
+                    className="relative -mb-px rounded-none border-b-2 border-transparent px-4 py-1.5 text-sm text-gray-300 transition-[color,border-color,opacity] duration-200 data-[selected=true]:border-accent data-[selected=true]:font-medium data-[selected=true]:text-white"
+                    id={tab.key}
+                  >
+                    <div
+                      className={`flex items-center gap-1.5${isRTL ? " flex-row-reverse" : ""}`}
                     >
-                      <div
-                        className={`flex items-center gap-1.5${isRTL ? " flex-row-reverse" : ""}`}
-                      >
-                        {tab.icon}
-                        <span className="hidden sm:inline">
-                          {t(tab.titleKey)}
-                        </span>
-                      </div>
-                      <Tabs.Indicator className="rounded-md bg-accent/20 shadow-[0_0_10px_rgba(234,56,77,0.2)]" />
-                    </Tabs.Tab>
-                  ),
-                )}
+                      {tab.icon}
+                      <span className="hidden sm:inline">
+                        {t(tab.titleKey)}
+                      </span>
+                    </div>
+                  </Tabs.Tab>
+                ))}
               </Tabs.List>
             </Tabs.ListContainer>
-            {(isRTL ? [...PROFILE_TABS].reverse() : PROFILE_TABS).map((tab) => (
-              <Tabs.Panel
-                key={`${tab.key}-panel`}
-                className="hidden"
-                id={tab.key}
-              >
-                <span />
+            {renderedTabs.map((tab) => (
+              <Tabs.Panel key={tab.key} className="pt-5" id={tab.key}>
+                {renderProfileTabContent(tab.key, affiliateCode)}
               </Tabs.Panel>
             ))}
           </Tabs>
-        </motion.div>
-
-        {/* Tab Content */}
-        <motion.div className="will-change-transform" variants={itemVariants}>
-          {activeTab === "overview" && <OverviewTab />}
-          {activeTab === "transactions" && <TransactionsTab />}
-          {activeTab === "trade-history" && <TradeHistoryTab />}
-          {activeTab === "affiliate" && (
-            <AffiliateTab affiliateCode={affiliateCode} />
-          )}
-          {activeTab === "settings" && <SettingsTab />}
         </motion.div>
       </motion.div>
     </div>
@@ -214,12 +242,14 @@ function ProfileContent({ affiliateCode }: { affiliateCode: string }) {
 
 export default function ProfileClient({
   affiliateCode,
+  initialTab,
 }: {
   affiliateCode: string;
+  initialTab: ProfileTab;
 }) {
   return (
     <Suspense>
-      <ProfileContent affiliateCode={affiliateCode} />
+      <ProfileContent affiliateCode={affiliateCode} initialTab={initialTab} />
     </Suspense>
   );
 }

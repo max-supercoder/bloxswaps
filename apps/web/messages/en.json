@@ -1104,10 +1104,19 @@
       "FILTER_BY_REASON": "Filter by reason",
       "RELATED_BOT": "Bot #{id}",
       "RELATED_NONE": "-",
+      "RELATED_COUNT": "{count, plural, one {# related} other {# related}}",
+      "HIDE_RELATED": "Hide related",
+      "OTHER_COUNT": "{count, plural, one {# other} other {# others}}",
+      "COPY_SUCCESS_TITLE": "Copied!",
+      "COPY_SUCCESS_DESC": "Trade ID copied to clipboard.",
+      "COPY_FAILED_TITLE": "Copy failed",
+      "COPY_FAILED_DESC": "Unable to copy trade ID.",
       "SHOWING_RANGE": "Showing {start, number} - {end, number} of {total, number}",
       "SHOWING_TOTAL": "({total, number} total)",
       "ROWS_PER_PAGE_ARIA": "Rows per page",
-      "ROWS_LABEL": "{count, number} rows"
+      "ROWS_LABEL": "{count, number} rows",
+      "PREVIOUS": "Previous",
+      "NEXT": "Next"
     },
     "TRANSACTION_DETAILS": {
       "LOADING": "Loading trade details...",
@@ -1116,6 +1125,7 @@
       "NOT_FOUND": "Trade not found"
     },
     "TRADE_HISTORY_TABLE": {
+      "TABLE_ARIA": "Trade history table",
       "COLUMNS": {
         "TRADE_ID": "Trade ID",
         "STATUS": "Status",
@@ -1136,10 +1146,13 @@
       "COPY_SUCCESS_DESC": "Trade ID copied to clipboard.",
       "COPY_FAILED_TITLE": "Copy failed",
       "COPY_FAILED_DESC": "Unable to copy trade ID.",
+      "EMPTY_VALUE": "-",
       "SHOWING_RANGE": "Showing {start, number} - {end, number} of {total, number}",
       "SHOWING_TOTAL": "({total, number} total)",
       "ROWS_PER_PAGE_ARIA": "Rows per page",
       "ROWS_LABEL": "{count, number} rows",
+      "PREVIOUS": "Previous",
+      "NEXT": "Next",
       "BOT_TRADE": {
         "USER_GAVE": "User Gave",
         "USER_RECEIVED": "User Received",

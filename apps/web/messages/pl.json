@@ -1095,10 +1095,19 @@
       "FILTER_BY_REASON": "Filtruj według powodu",
       "RELATED_BOT": "Bot #{id}",
       "RELATED_NONE": "-",
+      "RELATED_COUNT": "{count, plural, one {# powiązana} other {# powiązane}}",
+      "HIDE_RELATED": "Ukryj powiązane",
+      "OTHER_COUNT": "{count, plural, one {# inna} other {# inne}}",
+      "COPY_SUCCESS_TITLE": "Skopiowane!",
+      "COPY_SUCCESS_DESC": "Identyfikator transakcji skopiowany do schowka.",
+      "COPY_FAILED_TITLE": "Kopiowanie nie powiodło się",
+      "COPY_FAILED_DESC": "Nie można skopiować identyfikatora transakcji.",
       "SHOWING_RANGE": "Wyświetlanie {start, number} - {end, number} z {total, number}",
       "SHOWING_TOTAL": "({total, number} total)",
       "ROWS_PER_PAGE_ARIA": "Wiersze na stronę",
-      "ROWS_LABEL": "{count, number} wierszy"
+      "ROWS_LABEL": "{count, number} wierszy",
+      "PREVIOUS": "Poprzednia",
+      "NEXT": "Następna"
     },
     "TRANSACTION_DETAILS": {
       "LOADING": "Ładowanie szczegółów transakcji...",
@@ -1107,6 +1116,7 @@
       "NOT_FOUND": "Nie znaleziono transakcji"
     },
     "TRADE_HISTORY_TABLE": {
+      "TABLE_ARIA": "Tabela historii transakcji",
       "COLUMNS": {
         "TRADE_ID": "Identyfikator transakcji",
         "STATUS": "Status",
@@ -1127,10 +1137,13 @@
       "COPY_SUCCESS_DESC": "Identyfikator transakcji skopiowany do schowka.",
       "COPY_FAILED_TITLE": "Kopiowanie nie powiodło się",
       "COPY_FAILED_DESC": "Nie można skopiować identyfikatora transakcji.",
+      "EMPTY_VALUE": "-",
       "SHOWING_RANGE": "Wyświetlanie {start, number} - {end, number} z {total, number}",
       "SHOWING_TOTAL": "({total, number} total)",
       "ROWS_PER_PAGE_ARIA": "Wiersze na stronę",
       "ROWS_LABEL": "{count, number} wierszy",
+      "PREVIOUS": "Poprzednia",
+      "NEXT": "Następna",
       "BOT_TRADE": {
         "USER_GAVE": "Użytkownik dał",
         "USER_RECEIVED": "Użytkownik otrzymał",

@@ -1095,10 +1095,19 @@
       "FILTER_BY_REASON": "Filtrer par motif",
       "RELATED_BOT": "Bot #{id}",
       "RELATED_NONE": "-",
+      "RELATED_COUNT": "{count, plural, one {# associée} other {# associées}}",
+      "HIDE_RELATED": "Masquer les associées",
+      "OTHER_COUNT": "{count, plural, one {# autre} other {# autres}}",
+      "COPY_SUCCESS_TITLE": "Copié !",
+      "COPY_SUCCESS_DESC": "L'identifiant de l'échange a été copié dans le presse-papiers.",
+      "COPY_FAILED_TITLE": "Échec de la copie",
+      "COPY_FAILED_DESC": "Impossible de copier l'identifiant de l'échange.",
       "SHOWING_RANGE": "Affichage de {start, number} - {end, number} de {total, number}",
       "SHOWING_TOTAL": "({total, number} total)",
       "ROWS_PER_PAGE_ARIA": "Lignes par page",
-      "ROWS_LABEL": "{count, number} lignes"
+      "ROWS_LABEL": "{count, number} lignes",
+      "PREVIOUS": "Précédent",
+      "NEXT": "Suivant"
     },
     "TRANSACTION_DETAILS": {
       "LOADING": "Chargement des détails de la transaction...",
@@ -1107,6 +1116,7 @@
       "NOT_FOUND": "Transaction introuvable"
     },
     "TRADE_HISTORY_TABLE": {
+      "TABLE_ARIA": "Tableau de l'historique des échanges",
       "COLUMNS": {
         "TRADE_ID": "Identifiant de transaction",
         "STATUS": "Statut",
@@ -1127,10 +1137,13 @@
       "COPY_SUCCESS_DESC": "Identifiant de transaction copié dans le presse-papiers.",
       "COPY_FAILED_TITLE": "Échec de la copie",
       "COPY_FAILED_DESC": "Impossible de copier l'identifiant de transaction.",
+      "EMPTY_VALUE": "-",
       "SHOWING_RANGE": "Affichage de {start, number} - {end, number} de {total, number}",
       "SHOWING_TOTAL": "({total, number} total)",
       "ROWS_PER_PAGE_ARIA": "Lignes par page",
       "ROWS_LABEL": "{count, number} lignes",
+      "PREVIOUS": "Précédent",
+      "NEXT": "Suivant",
       "BOT_TRADE": {
         "USER_GAVE": "Utilisateur Gave",
         "USER_RECEIVED": "Utilisateur reçu",

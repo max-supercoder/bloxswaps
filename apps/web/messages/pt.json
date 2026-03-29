@@ -1101,10 +1101,19 @@
       "FILTER_BY_REASON": "Filtrar por motivo",
       "RELATED_BOT": "Bot #{id}",
       "RELATED_NONE": "-",
+      "RELATED_COUNT": "{count, plural, one {# relacionada} other {# relacionadas}}",
+      "HIDE_RELATED": "Ocultar relacionadas",
+      "OTHER_COUNT": "{count, plural, one {# outra} other {# outras}}",
+      "COPY_SUCCESS_TITLE": "Copiado!",
+      "COPY_SUCCESS_DESC": "ID da negociação copiado para a área de transferência.",
+      "COPY_FAILED_TITLE": "A cópia falhou",
+      "COPY_FAILED_DESC": "Não é possível copiar o ID da negociação.",
       "SHOWING_RANGE": "Mostrando {start, number} - {end, number} de {total, number}",
       "SHOWING_TOTAL": "({total, number} total)",
       "ROWS_PER_PAGE_ARIA": "Linhas por página",
-      "ROWS_LABEL": "{count, number} linhas"
+      "ROWS_LABEL": "{count, number} linhas",
+      "PREVIOUS": "Anterior",
+      "NEXT": "Seguinte"
     },
     "TRANSACTION_DETAILS": {
       "LOADING": "Carregando detalhes da negociação...",
@@ -1113,6 +1122,7 @@
       "NOT_FOUND": "Negociação não encontrada"
     },
     "TRADE_HISTORY_TABLE": {
+      "TABLE_ARIA": "Tabela do histórico de negociações",
       "COLUMNS": {
         "TRADE_ID": "ID da negociação",
         "STATUS": "Status",
@@ -1133,10 +1143,13 @@
       "COPY_SUCCESS_DESC": "ID de negociação copiado para a área de transferência.",
       "COPY_FAILED_TITLE": "A cópia falhou",
       "COPY_FAILED_DESC": "Não é possível copiar o ID da negociação.",
+      "EMPTY_VALUE": "-",
       "SHOWING_RANGE": "Mostrando {start, number} - {end, number} de {total, number}",
       "SHOWING_TOTAL": "({total, number} total)",
       "ROWS_PER_PAGE_ARIA": "Linhas por página",
       "ROWS_LABEL": "{count, number} linhas",
+      "PREVIOUS": "Anterior",
+      "NEXT": "Seguinte",
       "BOT_TRADE": {
         "USER_GAVE": "O utilizador deu",
         "USER_RECEIVED": "Utilizador Recebido",
