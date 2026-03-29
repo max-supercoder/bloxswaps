@@ -21,17 +21,9 @@ import {
 import { useUserBalance } from "@web/src/hooks/user/useUserBalance";
 import { useAuthStore } from "@web/src/stores/auth";
 import { Decimal } from "decimal.js";
-import { AnimatePresence, motion } from "motion/react";
+import { motion } from "motion/react";
 import { useLocale, useTranslations } from "next-intl";
 import { useEffect, useMemo, useState } from "react";
-
-const IconWrapper = motion.div;
-
-const iconVariants = {
-  initial: { opacity: 0, scale: 0.5 },
-  animate: { opacity: 1, scale: 1 },
-  exit: { opacity: 0, scale: 0.5 },
-} as const;
 
 const containerVariants = {
   hidden: { opacity: 0 },
