@@ -142,7 +142,7 @@ export default function RarityFilter({ isRight = false }: RarityFiltersProps) {
     >
       <Accordion.Item id="rarity" className="rounded-lg bg-transparent">
         <Accordion.Heading>
-          <Accordion.Trigger className="px-0 py-2.5 text-[13px] font-semibold tracking-wide text-white/80">
+          <Accordion.Trigger className="px-0 py-2.5 text-[13px] font-semibold tracking-wide text-white/80 hover:bg-transparent! data-[hovered=true]:bg-transparent! data-[pressed=true]:bg-transparent!">
             {t("RARITY")}
             <Accordion.Indicator className="text-white/30" />
           </Accordion.Trigger>
