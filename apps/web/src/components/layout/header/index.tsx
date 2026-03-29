@@ -1,6 +1,6 @@
 "use client";
 
-import { Button, cn, toast } from "@heroui/react";
+import { Button, cn, Drawer, toast } from "@heroui/react";
 import { ListIcon, XIcon } from "@phosphor-icons/react";
 import { usePathname } from "@web/src/i18n/navigation";
 import { useAuthStore } from "@web/src/stores/auth";
@@ -118,14 +118,6 @@ export default function SiteHeader() {
     return () => window.removeEventListener("scroll", handleScroll);
   }, [isAdminPanel]);
 
-  useEffect(() => {
-    document.body.style.overflow = isMenuOpen ? "hidden" : "";
-
-    return () => {
-      document.body.style.overflow = "";
-    };
-  }, [isMenuOpen]);
-
   const handleMenuClose = useCallback(() => {
     setIsMenuOpen(false);
   }, []);
@@ -210,15 +202,24 @@ export default function SiteHeader() {
         </div>
       </header>
 
-      {isMenuOpen ? (
-        <div className="fixed inset-x-0 top-16 bottom-0 z-40 overflow-y-auto border-t border-white/8 bg-black px-4 py-4 xl:hidden">
-          <div className="flex flex-col gap-3">
-            <MobileUserSection />
-            <MobileNav onDrawerClose={handleMenuClose} />
-            <MobileLanguageDropdown />
-          </div>
-        </div>
-      ) : null}
+      <Drawer.Backdrop
+        isOpen={isMenuOpen}
+        onOpenChange={setIsMenuOpen}
+        variant="transparent"
+        className="xl:hidden"
+      >
+        <Drawer.Content placement="top">
+          <Drawer.Dialog className="mt-16 border-t border-white/8 bg-black">
+            <Drawer.Body className="px-4 py-4">
+              <div className="flex flex-col gap-3">
+                <MobileUserSection />
+                <MobileNav onDrawerClose={handleMenuClose} />
+                <MobileLanguageDropdown />
+              </div>
+            </Drawer.Body>
+          </Drawer.Dialog>
+        </Drawer.Content>
+      </Drawer.Backdrop>
 
       <CodeRedemptionModal
         code={code}

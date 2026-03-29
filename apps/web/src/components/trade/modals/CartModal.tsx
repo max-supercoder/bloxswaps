@@ -533,37 +533,35 @@ const CartModal = function CartModal({
               "relative h-full w-full bg-[#06080D]",
             )}
           >
-            <Modal.Header className="px-4 pt-4 pb-2">
-              <div className="flex justify-between items-center">
+            <Modal.Header className="px-4 pt-6 pb-3">
+              <div className="flex items-center gap-2">
                 <Modal.Heading className="text-white/90 font-semibold">
                   {t("PAGES.TRADE.COMMON.CART")}
                 </Modal.Heading>
                 {hasItems && (
-                  <div className="flex items-center gap-2 ml-4">
-                    <div
-                      className={`text-xs px-2.5 py-1 rounded-lg flex items-center gap-1 border ${
-                        netTradeValue.isPositive()
-                          ? "bg-emerald-500/10 border-emerald-500/20 text-emerald-400"
-                          : netTradeValue.isZero()
-                            ? "bg-white/5 border-white/10 text-white/60"
-                            : "bg-red-500/10 border-red-500/20 text-red-400"
-                      }`}
-                    >
-                      <span className="text-white/60 mr-0.5 text-[10px] uppercase tracking-wider">
-                        {t("PAGES.TRADE.COMMON.NET_ITEMS_VALUE", {
-                          abbreviated: String(true),
-                        })}
-                      </span>
-                      <CoinIcon className="w-3 h-3" />
-                      <span className="font-semibold">
-                        {netTradeValue.isPositive() ? "+" : ""}
-                        {netTradeValue.toFixed(2)}
-                      </span>
-                    </div>
+                  <div
+                    className={`text-xs px-2.5 py-1 rounded-lg flex items-center gap-1 border ${
+                      netTradeValue.isPositive()
+                        ? "bg-emerald-500/10 border-emerald-500/20 text-emerald-400"
+                        : netTradeValue.isZero()
+                          ? "bg-white/5 border-white/10 text-white/60"
+                          : "bg-red-500/10 border-red-500/20 text-red-400"
+                    }`}
+                  >
+                    <span className="text-white/60 me-0.5 text-[10px] uppercase tracking-wider">
+                      {t("PAGES.TRADE.COMMON.NET_ITEMS_VALUE", {
+                        abbreviated: String(true),
+                      })}
+                    </span>
+                    <CoinIcon className="w-3 h-3" />
+                    <span className="font-semibold">
+                      {netTradeValue.isPositive() ? "+" : ""}
+                      {netTradeValue.toFixed(2)}
+                    </span>
                   </div>
                 )}
+                <Modal.CloseTrigger className="ms-auto flex h-10 w-10 shrink-0 items-center justify-center rounded-3xl text-2xl text-white/50 transition-colors hover:bg-white/5 hover:text-white" />
               </div>
-              <Modal.CloseTrigger className="absolute right-4 top-4 flex h-10 w-10 items-center justify-center rounded-[12px] text-2xl text-white/50 transition-colors hover:bg-white/5 hover:text-white" />
             </Modal.Header>
             <Modal.Body className="h-full w-full flex flex-col px-4 pb-4">
               <div className="grow flex flex-col overflow-hidden">
