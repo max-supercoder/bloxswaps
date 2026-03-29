@@ -1,11 +1,11 @@
 "use client";
 
-import { Button, useOverlayState } from "@heroui/react";
+import { Button } from "@heroui/react";
 import { TrashIcon } from "@phosphor-icons/react";
 import type { InventoryItem } from "@web/src/@types/api.responses";
 import Decimal from "decimal.js";
 import { useTranslations } from "next-intl";
-import { useCallback, useMemo, useState } from "react";
+import { useState } from "react";
 import ItemEditModal from "./_components/ItemEditModal";
 import ItemSearchModal from "./_components/ItemSearchModal";
 import TradeCheckerBoard from "./_components/TradeCheckerBoard";
@@ -35,111 +35,86 @@ export default function Client({ items }: Props) {
   const [theirOffer, setTheirOffer] = useState<(TradeSlotItem | null)[]>([
     ...EMPTY_SLOTS,
   ]);
-
-  // Modal state
-  const { isOpen: isSearchOpen, setOpen: setSearchOpen } = useOverlayState();
-  const { isOpen: isEditOpen, setOpen: setEditOpen } = useOverlayState();
-
+  const [isSearchOpen, setIsSearchOpen] = useState(false);
+  const [isEditOpen, setIsEditOpen] = useState(false);
   const [activeSide, setActiveSide] = useState<"your" | "their">("your");
   const [activeSlotIndex, setActiveSlotIndex] = useState(0);
+  const yourTotal = calculateTotal(yourOffer);
+  const theirTotal = calculateTotal(theirOffer);
+  const result = getTradeResult(yourTotal, theirTotal);
 
-  // Calculations
-  const yourTotal = useMemo(() => calculateTotal(yourOffer), [yourOffer]);
-  const theirTotal = useMemo(() => calculateTotal(theirOffer), [theirOffer]);
-  const result = useMemo(
-    () => getTradeResult(yourTotal, theirTotal),
-    [yourTotal, theirTotal],
+  const activeSlots = activeSide === "your" ? yourOffer : theirOffer;
+  const existingItemIds = new Set(
+    activeSlots
+      .filter((s): s is TradeSlotItem => s !== null)
+      .map((s) => s.item.id),
   );
+  const activeSlot = activeSlots[activeSlotIndex] ?? null;
 
-  // Existing item IDs for current side (to prevent duplicates)
-  const existingItemIds = useMemo(() => {
-    const slots = activeSide === "your" ? yourOffer : theirOffer;
-    return new Set(
-      slots.filter((s): s is TradeSlotItem => s !== null).map((s) => s.item.id),
-    );
-  }, [activeSide, yourOffer, theirOffer]);
+  const handleSlotClick = (side: "your" | "their", index: number) => {
+    setActiveSide(side);
+    setActiveSlotIndex(index);
 
-  // Active slot for edit modal
-  const activeSlot = useMemo(() => {
-    const slots = activeSide === "your" ? yourOffer : theirOffer;
-    return slots[activeSlotIndex] ?? null;
-  }, [activeSide, activeSlotIndex, yourOffer, theirOffer]);
+    const slots = side === "your" ? yourOffer : theirOffer;
+    if (slots[index] === null) {
+      setIsSearchOpen(true);
+      return;
+    }
 
-  const handleSlotClick = useCallback(
-    (side: "your" | "their", index: number) => {
-      setActiveSide(side);
-      setActiveSlotIndex(index);
-      const slots = side === "your" ? yourOffer : theirOffer;
-      if (slots[index] === null) {
-        setSearchOpen(true);
-      } else {
-        setEditOpen(true);
+    setIsEditOpen(true);
+  };
+
+  const handleSelectItem = (item: InventoryItem) => {
+    const setter = activeSide === "your" ? setYourOffer : setTheirOffer;
+    setter((prev) => {
+      const next = [...prev];
+      next[activeSlotIndex] = { item, quantity: 1 };
+      return next;
+    });
+    setIsSearchOpen(false);
+  };
+
+  const handleQuantityChange = (quantity: number) => {
+    const setter = activeSide === "your" ? setYourOffer : setTheirOffer;
+    setter((prev) => {
+      const next = [...prev];
+      const slot = next[activeSlotIndex];
+      if (slot) {
+        next[activeSlotIndex] = { ...slot, quantity };
       }
-    },
-    [yourOffer, theirOffer, setSearchOpen, setEditOpen],
-  );
+      return next;
+    });
+  };
 
-  const handleSelectItem = useCallback(
-    (item: InventoryItem) => {
-      const setter = activeSide === "your" ? setYourOffer : setTheirOffer;
-      setter((prev) => {
-        const next = [...prev];
-        next[activeSlotIndex] = { item, quantity: 1 };
-        return next;
-      });
-      setSearchOpen(false);
-    },
-    [activeSide, activeSlotIndex, setSearchOpen],
-  );
-
-  const handleQuantityChange = useCallback(
-    (quantity: number) => {
-      const setter = activeSide === "your" ? setYourOffer : setTheirOffer;
-      setter((prev) => {
-        const next = [...prev];
-        const slot = next[activeSlotIndex];
-        if (slot) {
-          next[activeSlotIndex] = { ...slot, quantity };
-        }
-        return next;
-      });
-    },
-    [activeSide, activeSlotIndex],
-  );
-
-  const handleRemoveItem = useCallback(() => {
+  const handleRemoveItem = () => {
     const setter = activeSide === "your" ? setYourOffer : setTheirOffer;
     setter((prev) => {
       const next = [...prev];
       next[activeSlotIndex] = null;
       return next;
     });
-  }, [activeSide, activeSlotIndex]);
+  };
 
-  const handleEditExisting = useCallback(
-    (itemId: string) => {
-      const slots = activeSide === "your" ? yourOffer : theirOffer;
-      const slotIndex = slots.findIndex((s) => s?.item.id === itemId);
-      if (slotIndex === -1) return;
-      setActiveSlotIndex(slotIndex);
-      setSearchOpen(false);
-      setEditOpen(true);
-    },
-    [activeSide, yourOffer, theirOffer, setSearchOpen, setEditOpen],
-  );
+  const handleEditExisting = (itemId: string) => {
+    const slotIndex = activeSlots.findIndex((s) => s?.item.id === itemId);
+    if (slotIndex === -1) return;
 
-  const handleClearAll = useCallback(() => {
+    setActiveSlotIndex(slotIndex);
+    setIsSearchOpen(false);
+    setIsEditOpen(true);
+  };
+
+  const handleClearAll = () => {
     setYourOffer([...EMPTY_SLOTS]);
     setTheirOffer([...EMPTY_SLOTS]);
-  }, []);
+  };
 
   const hasItems =
     yourOffer.some((s) => s !== null) || theirOffer.some((s) => s !== null);
 
   return (
-    <div className="px-4 sm:px-6 lg:px-16 py-6 sm:py-10 mx-auto max-w-3xl mt-10 min-h-screen flex flex-col items-center justify-center">
-      {/* Header */}
-      <div className="flex items-start justify-between mb-4 sm:mb-6 w-full">
+    <div className="mx-auto mt-10 flex min-h-screen max-w-3xl flex-col items-center justify-center px-4 py-6 sm:px-6 sm:py-10 lg:px-16">
+      <div className="mb-4 flex w-full items-start justify-between sm:mb-6">
         <div className="min-w-0">
           <h1 className="text-xl sm:text-2xl md:text-3xl font-bold text-white">
             {t("TITLE")}
@@ -161,8 +136,7 @@ export default function Client({ items }: Props) {
         )}
       </div>
 
-      {/* Board */}
-      <div className="bg-white/2 border border-white/6 rounded-xl p-3 sm:p-4 md:p-6 w-full">
+      <div className="w-full rounded-xl border border-white/6 bg-white/2 p-3 sm:p-4 md:p-6">
         <TradeCheckerBoard
           yourOffer={yourOffer}
           theirOffer={theirOffer}
@@ -171,10 +145,8 @@ export default function Client({ items }: Props) {
           onSlotClick={handleSlotClick}
         />
 
-        {/* Divider */}
         <div className="w-full h-px bg-white/10 my-4" />
 
-        {/* Result */}
         <TradeResult
           yourTotal={yourTotal}
           theirTotal={theirTotal}
@@ -182,10 +154,9 @@ export default function Client({ items }: Props) {
         />
       </div>
 
-      {/* Modals */}
       <ItemSearchModal
         isOpen={isSearchOpen}
-        onOpenChange={setSearchOpen}
+        onOpenChange={setIsSearchOpen}
         items={items}
         existingItemIds={existingItemIds}
         onSelect={handleSelectItem}
@@ -193,7 +164,7 @@ export default function Client({ items }: Props) {
       />
       <ItemEditModal
         isOpen={isEditOpen}
-        onOpenChange={setEditOpen}
+        onOpenChange={setIsEditOpen}
         slot={activeSlot}
         onQuantityChange={handleQuantityChange}
         onRemove={handleRemoveItem}

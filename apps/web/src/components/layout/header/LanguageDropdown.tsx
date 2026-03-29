@@ -7,37 +7,23 @@ import { useBlogAlternatesStore } from "@web/src/stores/blogAlternates";
 import { useLocaleStore } from "@web/src/stores/locale";
 import Image from "next/image";
 import { useLocale, useTranslations } from "next-intl";
-import { useEffect, useMemo, useState } from "react";
-
-// Wrap in tooltip if English-only
+import { useEffect, useState } from "react";
 
 export default function LanguageDropdown() {
   const pathname = usePathname();
   const currentLocale = useLocale() as Locale;
   const [selectedLocale, setSelectedLocale] = useState<Locale>(currentLocale);
   const t = useTranslations("COMMON");
-
-  // Connect to our locale store
   const { setPreferredLocale, isEnglishOnlyRoute, switchToLocale } =
     useLocaleStore();
-
-  // Check if current route is English-only
   const isEnglishOnly = isEnglishOnlyRoute(pathname);
-
-  // Calculate the effective locale
   const effectiveLocale = isEnglishOnly ? ("en" as Locale) : selectedLocale;
+  const currentFlag =
+    flags.find((flag) => flag.locale === effectiveLocale) ?? DEFAULT_FLAG;
 
-  // Memoize the current flag to prevent unnecessary re-renders
-  const currentFlag = useMemo(
-    () => flags.find((flag) => flag.locale === effectiveLocale) ?? DEFAULT_FLAG,
-    [effectiveLocale],
-  );
-
-  // Update local state when the URL locale changes
   useEffect(() => {
     setSelectedLocale(currentLocale);
 
-    // Update the store if not on English-only route
     if (!isEnglishOnly) {
       setPreferredLocale(currentLocale);
     }
@@ -47,13 +33,10 @@ export default function LanguageDropdown() {
     if (isEnglishOnly) return;
 
     const locale = key as Locale;
-
-    // Immediately update the local state
     setSelectedLocale(locale);
 
     switchToLocale(locale, pathname);
 
-    // If on a blog post, use alternates to navigate to the correct slug
     const blogAlternates = useBlogAlternatesStore.getState().alternates;
     const isBlogPost = Object.keys(blogAlternates).length > 0;
     if (isBlogPost) {

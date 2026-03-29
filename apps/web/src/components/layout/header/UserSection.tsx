@@ -1,6 +1,6 @@
 "use client";
 
-import { Button, Popover, Separator, useOverlayState } from "@heroui/react";
+import { Button, Popover, Separator } from "@heroui/react";
 import {
   CaretDownIcon,
   ShieldIcon,
@@ -11,7 +11,7 @@ import { Link } from "@web/src/i18n/navigation";
 import { useAuthStore } from "@web/src/stores/auth";
 import { AnimatePresence, motion } from "motion/react";
 import { useLocale, useTranslations } from "next-intl";
-import { useCallback, useMemo } from "react";
+import { useState } from "react";
 import { SiRoblox } from "react-icons/si";
 import RobloxAvatar from "../../ui/common/RobloxAvatar";
 import Balance from "./Balance";
@@ -48,26 +48,16 @@ export default function UserSection() {
   } = useAuthStore();
   const isUserLoading = storeLoading && !user;
 
-  const { setOpen: setLogoutOpen } = useOverlayState();
-  const { isOpen: isUserMenuOpen, setOpen: setUserMenuOpen } =
-    useOverlayState();
+  const [isUserMenuOpen, setIsUserMenuOpen] = useState(false);
   const t = useTranslations("HEADER");
   const locale = useLocale();
-
-  const showRealUsername = useMemo(() => {
-    if (!user) return false;
-    return user.robloxUsername;
-  }, [user]);
-
-  const handleLogout = useCallback(async () => {
+  const showRealUsername = Boolean(user?.robloxUsername);
+  const handleLogout = async () => {
     try {
       await logout();
-      setLogoutOpen(false);
-      setUserMenuOpen(false);
-    } catch (_error) {
-      // Error handled by auth store
-    }
-  }, [logout, setLogoutOpen, setUserMenuOpen]);
+      setIsUserMenuOpen(false);
+    } catch {}
+  };
 
   const loginButton = (
     <Button
@@ -95,15 +85,12 @@ export default function UserSection() {
             transition={{ duration: 0.15 }}
           >
             <div className="flex items-center gap-3">
-              {/* Balance skeleton - hidden on mobile, visible on lg screens */}
               <div className="hidden lg:block me-4">
                 <div className="w-20 h-8 bg-slate-800/60 rounded-md animate-pulse" />
               </div>
 
-              {/* Avatar skeleton */}
               <div className="w-6 h-6 rounded-full bg-slate-800/60 animate-pulse" />
 
-              {/* Username skeleton */}
               <div className="w-24 h-4 bg-slate-800/60 rounded animate-pulse" />
             </div>
           </motion.div>
@@ -132,7 +119,7 @@ export default function UserSection() {
                 <div>
                   <Popover
                     isOpen={isUserMenuOpen}
-                    onOpenChange={setUserMenuOpen}
+                    onOpenChange={setIsUserMenuOpen}
                   >
                     <Popover.Trigger>
                       <motion.div
@@ -194,12 +181,11 @@ export default function UserSection() {
                         <Separator className="w-full" />
 
                         <div className="flex flex-col gap-1 mt-1 w-full">
-                          {/* Profile option */}
                           <Link
                             className="flex w-full items-center justify-start gap-2 rounded-md px-3 py-2.5 text-xs text-slate-300 no-underline transition-colors hover:bg-white/5 hover:text-white"
                             href="/profile"
                             locale={locale}
-                            onClick={() => setUserMenuOpen(false)}
+                            onClick={() => setIsUserMenuOpen(false)}
                           >
                             <UserIcon className="h-3.5 w-3.5" />
                             <span>{t("VIEW_ROBLOX_PROFILE")}</span>
@@ -215,7 +201,6 @@ export default function UserSection() {
                             </Link>
                           ) : null}
 
-                          {/* Logout option */}
                           <Button
                             className="flex h-auto min-h-0 w-full items-center justify-start gap-2 rounded-md bg-transparent px-3 py-2.5 text-xs text-roblox transition-colors hover:bg-white/5 hover:text-roblox/80"
                             variant="ghost"

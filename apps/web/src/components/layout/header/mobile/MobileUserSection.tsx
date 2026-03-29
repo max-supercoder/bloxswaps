@@ -1,11 +1,11 @@
 "use client";
 
-import { Button, Popover, useOverlayState } from "@heroui/react";
+import { Button, Popover } from "@heroui/react";
 import { ArrowRightIcon, SignOutIcon, UserIcon } from "@phosphor-icons/react";
 import { Link } from "@web/src/i18n/navigation";
 import { useAuthStore } from "@web/src/stores/auth";
 import { useLocale, useTranslations } from "next-intl";
-import { useCallback } from "react";
+import { useState } from "react";
 import { SiRoblox } from "react-icons/si";
 import RobloxAvatar from "../../../ui/common/RobloxAvatar";
 import CoinIcon from "../../../ui/icons/CoinIcon";
@@ -21,21 +21,18 @@ export default function MobileUserSection() {
   const openLoginModal = useAuthStore((s) => s.openLoginModal);
   const siteBalance = useAuthStore((s) => s.siteBalance);
   const avatarUrl = useAuthStore((s) => s.avatarUrl);
-  const _hasHydrated = useAuthStore((s) => s._hasHydrated);
-  const { isOpen: isLogoutOpen, setOpen: setLogoutOpen } = useOverlayState();
+  const hasHydrated = useAuthStore((s) => s._hasHydrated);
+  const [isLogoutOpen, setIsLogoutOpen] = useState(false);
   const t = useTranslations();
   const locale = useLocale();
-
-  const handleLogout = useCallback(async () => {
+  const handleLogout = async () => {
     try {
       await logout();
-      setLogoutOpen(false);
-    } catch (_error) {
-      // Error handled by auth store
-    }
-  }, [logout, setLogoutOpen]);
+      setIsLogoutOpen(false);
+    } catch {}
+  };
 
-  if (!_hasHydrated) return null;
+  if (!hasHydrated) return null;
 
   if (!isAuthenticated) {
     return (
@@ -99,7 +96,7 @@ export default function MobileUserSection() {
             </div>
           </Link>
 
-          <Popover isOpen={isLogoutOpen} onOpenChange={setLogoutOpen}>
+          <Popover isOpen={isLogoutOpen} onOpenChange={setIsLogoutOpen}>
             <Popover.Trigger>
               <Button
                 aria-label={t("HEADER.LOGOUT")}
@@ -126,7 +123,7 @@ export default function MobileUserSection() {
                   <Button
                     className="flex-1 rounded-lg border border-white/10 bg-transparent p-2 text-white hover:border-white/20 hover:bg-[#1A1D26]"
                     size="sm"
-                    onPress={() => setLogoutOpen(false)}
+                    onPress={() => setIsLogoutOpen(false)}
                   >
                     Cancel
                   </Button>

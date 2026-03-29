@@ -13,7 +13,6 @@ import { useAuthStore } from "@web/src/stores/auth";
 import { useReferralStore } from "@web/src/stores/referral";
 import { AnimatePresence, motion, type Variants } from "motion/react";
 import { useLocale, useTranslations } from "next-intl";
-import { useCallback, useMemo } from "react";
 
 interface Props {
   onDrawerClose?: () => void;
@@ -104,33 +103,29 @@ export default function Navigation({
   const openLoginModal = useAuthStore((s) => s.openLoginModal);
   const code = useGetAppliedAffiliateCode();
 
-  const freeGodlyOnClick = useCallback(() => {
+  const freeGodlyOnClick = () => {
     if (isAuthenticated && !isLoading) {
       onCodeModalOpen();
     } else {
       openLoginModal();
     }
-  }, [isAuthenticated, isLoading, onCodeModalOpen, openLoginModal]);
+  };
 
-  const baseNavigationItems = useMemo(
-    () => NavigationData(pathname, freeGodlyOnClick, !!code, t, locale),
-    [pathname, freeGodlyOnClick, code, t, locale],
+  const baseNavigationItems = NavigationData(
+    pathname,
+    freeGodlyOnClick,
+    !!code,
+    t,
+    locale,
   );
 
-  const isHomePage = useMemo(() => {
-    const [normalizedPathname = ""] = pathname.split("?");
-    const segments = normalizedPathname.split("/").filter(Boolean);
-    const routeStartIndex = segments[0] === locale ? 1 : 0;
-    return segments[routeStartIndex] == null;
-  }, [pathname, locale]);
+  const [normalizedPathname = ""] = pathname.split("?");
+  const segments = normalizedPathname.split("/").filter(Boolean);
+  const routeStartIndex = segments[0] === locale ? 1 : 0;
+  const isHomePage = segments[routeStartIndex] == null;
 
-  const navigationItems = useMemo(() => {
-    if (mode === "compact" && isHomePage) {
-      return [];
-    }
-
-    return baseNavigationItems;
-  }, [baseNavigationItems, mode, isHomePage]);
+  const navigationItems =
+    mode === "compact" && isHomePage ? [] : baseNavigationItems;
 
   return (
     <AnimatePresence initial={false}>

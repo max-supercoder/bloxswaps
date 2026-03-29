@@ -15,7 +15,7 @@ export default function TradingManagement() {
     staleTime: 30 * 1000,
   });
 
-  const tradingEnabled = settingsData?.data?.["trade.active"] ?? true;
+  const tradingEnabled = settingsData?.["trade.active"] ?? true;
   const toggleTrading = useToggleTradingStatus();
 
   const handleToggleConfirm = (close: () => void) => {

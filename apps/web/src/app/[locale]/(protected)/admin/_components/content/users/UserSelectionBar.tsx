@@ -30,7 +30,7 @@ export default function UserSelectionBar({
     staleTime: 30 * 1000,
   });
 
-  const balance = Number(balanceData?.data?.siteBalance || 0);
+  const balance = Number(balanceData?.siteBalance || 0);
 
   return (
     <AnimatePresence>

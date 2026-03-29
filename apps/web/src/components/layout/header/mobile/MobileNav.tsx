@@ -10,7 +10,6 @@ import { Link, usePathname } from "@web/src/i18n/navigation";
 import { useAuthStore } from "@web/src/stores/auth";
 import { useReferralStore } from "@web/src/stores/referral";
 import { useLocale, useTranslations } from "next-intl";
-import { useCallback, useMemo } from "react";
 
 interface Props {
   onDrawerClose: () => void;
@@ -26,49 +25,42 @@ export default function MobileNav({ onDrawerClose }: Props) {
   const openLoginModal = useAuthStore((s) => s.openLoginModal);
   const { openModal: onCodeModalOpen } = useReferralStore();
 
-  const freeGodlyOnClick = useCallback(() => {
+  const freeGodlyOnClick = () => {
     if (isAuthenticated && !isLoading) {
       onCodeModalOpen();
     } else {
       openLoginModal();
     }
-  }, [isAuthenticated, isLoading, onCodeModalOpen, openLoginModal]);
+  };
 
-  const baseNavigationItems = useMemo(
-    () =>
-      NavigationData(
-        pathname,
-        freeGodlyOnClick,
-        !!user?.appliedCode,
-        t,
-        locale,
-      ),
-    [pathname, freeGodlyOnClick, user?.appliedCode, t, locale],
+  const baseNavigationItems = NavigationData(
+    pathname,
+    freeGodlyOnClick,
+    !!user?.appliedCode,
+    t,
+    locale,
   );
 
-  const navigationItems = useMemo(() => {
-    const items = [...baseNavigationItems];
-    if (user?.roles?.length) {
-      const adminNavItem = {
-        name: "Admin Panel",
-        path: "/admin",
-        icon: <ShieldIcon className="h-4 w-4" />,
-        isActive: pathname.startsWith("/admin"),
-        perms: 1,
-        kind: "link",
-      } as const satisfies NavigationItem;
+  const navigationItems = [...baseNavigationItems];
+  if (user?.roles?.length) {
+    const adminNavItem = {
+      name: "Admin Panel",
+      path: "/admin",
+      icon: <ShieldIcon className="h-4 w-4" />,
+      isActive: pathname.startsWith("/admin"),
+      perms: 1,
+      kind: "link",
+    } as const satisfies NavigationItem;
 
-      const tradeIndex = items.findIndex(
-        (item) => item.name === t("COMMON.TRADE"),
-      );
-      if (tradeIndex !== -1) {
-        items.splice(tradeIndex + 1, 0, adminNavItem);
-      } else {
-        items.push(adminNavItem);
-      }
+    const tradeIndex = navigationItems.findIndex(
+      (item) => item.name === t("COMMON.TRADE"),
+    );
+    if (tradeIndex !== -1) {
+      navigationItems.splice(tradeIndex + 1, 0, adminNavItem);
+    } else {
+      navigationItems.push(adminNavItem);
     }
-    return items;
-  }, [baseNavigationItems, user, pathname, t]);
+  }
 
   return (
     <div className="w-full">

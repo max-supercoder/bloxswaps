@@ -2,7 +2,7 @@
 
 import { Button, Dropdown } from "@heroui/react";
 import { GlobeIcon } from "@phosphor-icons/react";
-import flags from "@web/src/constants/flags";
+import flags, { DEFAULT_FLAG } from "@web/src/constants/flags";
 import { usePathname } from "@web/src/i18n/navigation";
 import type { Locale } from "@web/src/i18n/utils";
 import { useBlogAlternatesStore } from "@web/src/stores/blogAlternates";
@@ -10,7 +10,7 @@ import { useLocaleStore } from "@web/src/stores/locale";
 import { AnimatePresence, motion } from "motion/react";
 import Image from "next/image";
 import { useLocale, useTranslations } from "next-intl";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 
 export default function MobileLanguageDropdown() {
   const locale = useLocale() as Locale;
@@ -22,11 +22,8 @@ export default function MobileLanguageDropdown() {
   const effectiveLocale = isEnglishOnlyRoute(pathname)
     ? ("en" as Locale)
     : selectedLocale;
-
-  const currentLanguage = useMemo(() => {
-    const found = flags.find((l) => l.locale === effectiveLocale);
-    return found || flags.find((l) => l.locale === "en");
-  }, [effectiveLocale]);
+  const currentLanguage =
+    flags.find((flag) => flag.locale === effectiveLocale) ?? DEFAULT_FLAG;
 
   useEffect(() => {
     setSelectedLocale(locale);
@@ -36,33 +33,29 @@ export default function MobileLanguageDropdown() {
     }
   }, [locale, pathname, setPreferredLocale, isEnglishOnlyRoute]);
 
-  const changeLanguage = useCallback(
-    (newLocale: Locale) => {
-      setSelectedLocale(newLocale);
+  const changeLanguage = (newLocale: Locale) => {
+    setSelectedLocale(newLocale);
 
-      useLocaleStore.getState().switchToLocale(newLocale, pathname);
+    useLocaleStore.getState().switchToLocale(newLocale, pathname);
 
-      const blogAlternates = useBlogAlternatesStore.getState().alternates;
-      const isBlogPost = Object.keys(blogAlternates).length > 0;
-      if (isBlogPost) {
-        const altSlug = blogAlternates[newLocale];
-        const path = altSlug ? `/blog/${altSlug}` : "/blog";
-        window.location.href =
-          newLocale === "en" ? path : `/${newLocale}${path}`;
-        return;
-      }
+    const blogAlternates = useBlogAlternatesStore.getState().alternates;
+    const isBlogPost = Object.keys(blogAlternates).length > 0;
+    if (isBlogPost) {
+      const altSlug = blogAlternates[newLocale];
+      const path = altSlug ? `/blog/${altSlug}` : "/blog";
+      window.location.href = newLocale === "en" ? path : `/${newLocale}${path}`;
+      return;
+    }
 
-      const withoutLocale = window.location.pathname.replace(
-        /^\/(en|es|fr|de|pt|ru|pl|ar)(\/|$)/,
-        "/",
-      );
-      const target =
-        newLocale === "en" ? withoutLocale : `/${newLocale}${withoutLocale}`;
-      if (window.location.pathname === target) window.location.reload();
-      else window.location.href = target;
-    },
-    [pathname],
-  );
+    const withoutLocale = window.location.pathname.replace(
+      /^\/(en|es|fr|de|pt|ru|pl|ar)(\/|$)/,
+      "/",
+    );
+    const target =
+      newLocale === "en" ? withoutLocale : `/${newLocale}${withoutLocale}`;
+    if (window.location.pathname === target) window.location.reload();
+    else window.location.href = target;
+  };
 
   const t = useTranslations("COMMON");
   const isEnglishOnly = isEnglishOnlyRoute(pathname);

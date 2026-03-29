@@ -8,7 +8,7 @@ import { useReferralStore } from "@web/src/stores/referral";
 import { isAxiosError } from "axios";
 import dynamic from "next/dynamic";
 import { useLocale, useTranslations } from "next-intl";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import CodeRedemptionModal from "../../ui/modals/CodeRedemptionModal";
 import Balance from "./Balance";
 import DiscordChip from "./DiscordChip";
@@ -68,15 +68,9 @@ export default function SiteHeader() {
     initializeUser();
   }, [initializeUser]);
 
-  const headerMode = useMemo(
-    () => resolveHeaderMode(pathname, locale),
-    [pathname, locale],
-  );
+  const headerMode = resolveHeaderMode(pathname, locale);
   const isExpanded = headerMode === "expanded";
-  const isAdminPanel = useMemo(
-    () => isAdminPath(pathname, locale),
-    [pathname, locale],
-  );
+  const isAdminPanel = isAdminPath(pathname, locale);
 
   const {
     isModalOpen: isReferralModalOpen,
@@ -118,9 +112,9 @@ export default function SiteHeader() {
     return () => window.removeEventListener("scroll", handleScroll);
   }, [isAdminPanel]);
 
-  const handleMenuClose = useCallback(() => {
+  const handleMenuClose = () => {
     setIsMenuOpen(false);
-  }, []);
+  };
 
   const handleSubmitReferralCode = async () => {
     try {

@@ -5,6 +5,8 @@ import { useAuthStore } from "@web/src/stores/auth";
 const affiliateKeys = {
   all: ["affiliate"] as const,
   stats: () => [...affiliateKeys.all, "stats"] as const,
+  progress: () => [...affiliateKeys.all, "progress"] as const,
+  appliedCode: () => [...affiliateKeys.all, "appliedCode"] as const,
 };
 
 export const useAffiliateStats = () => {
@@ -38,11 +40,11 @@ export const useAffiliateProgressQuery = () => {
   const { isAuthenticated } = useAuthStore();
 
   return useQuery({
-    queryKey: ["affiliateProgress"],
+    queryKey: affiliateKeys.progress(),
     queryFn: affiliate.getProgress,
     enabled: isAuthenticated,
     refetchOnWindowFocus: false,
-    staleTime: 60 * 1000, // 1 minute
+    staleTime: 60 * 1000,
   });
 };
 
@@ -50,11 +52,11 @@ export const useGetAppliedAffiliateCode = () => {
   const { isAuthenticated } = useAuthStore();
 
   const { data } = useQuery({
-    queryKey: ["affiliateCode"],
+    queryKey: affiliateKeys.appliedCode(),
     queryFn: affiliate.getAppliedCode,
     enabled: isAuthenticated,
     refetchOnWindowFocus: false,
-    staleTime: 60 * 1000, // 1 minute
+    staleTime: 60 * 1000,
   });
 
   return data?.code;

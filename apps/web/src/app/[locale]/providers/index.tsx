@@ -38,7 +38,6 @@ export default function Providers({
   locale,
   messages,
 }: ProvidersProps) {
-  // Memoize the QueryClient to prevent unnecessary re-creations
   const queryClient = useMemo(
     () =>
       new QueryClient({

@@ -1,11 +1,10 @@
 "use client";
 
 import type { Role } from "@bloxswaps/database";
-import { useOverlayState } from "@heroui/react";
 import { useAdminStore } from "@web/src/stores/admin";
 import { useAuthStore } from "@web/src/stores/auth";
 import { useRouter, useSearchParams } from "next/navigation";
-import { useMemo } from "react";
+import { useState } from "react";
 import { USER_TAB_ITEMS } from "../_components/constants";
 import BalanceManagement from "../_components/content/users/BalanceManagement";
 import NoUserSelected from "../_components/content/users/NoUserSelected";
@@ -20,14 +19,11 @@ import { UserTab } from "../_components/types";
 export default function UsersPage() {
   const searchParams = useSearchParams();
   const router = useRouter();
-  const { isOpen, setOpen } = useOverlayState();
+  const [isSearchOpen, setIsSearchOpen] = useState(false);
   const { selectedUser } = useAdminStore();
   const { user } = useAuthStore();
   const userRoles = (user?.roles || []) as Role[];
-  const tabs = useMemo(
-    () => filterByRoles(USER_TAB_ITEMS, userRoles),
-    [userRoles],
-  );
+  const tabs = filterByRoles(USER_TAB_ITEMS, userRoles);
 
   const requestedTab = (searchParams.get("tab") as UserTab) || UserTab.BALANCE;
   const activeTab =
@@ -41,7 +37,7 @@ export default function UsersPage() {
 
   return (
     <>
-      <UserSelectionBar onOpenSearch={() => setOpen(true)} />
+      <UserSelectionBar onOpenSearch={() => setIsSearchOpen(true)} />
 
       <TabNavigation
         ariaLabel="User options"
@@ -57,7 +53,7 @@ export default function UsersPage() {
         ) : (
           <NoUserSelected
             message="Select a user to manage their balance"
-            onOpenSearch={() => setOpen(true)}
+            onOpenSearch={() => setIsSearchOpen(true)}
           />
         ))}
 
@@ -67,7 +63,7 @@ export default function UsersPage() {
         ) : (
           <NoUserSelected
             message="Select a user to view their transactions"
-            onOpenSearch={() => setOpen(true)}
+            onOpenSearch={() => setIsSearchOpen(true)}
           />
         ))}
 
@@ -77,11 +73,11 @@ export default function UsersPage() {
         ) : (
           <NoUserSelected
             message="Select a user to manage their account"
-            onOpenSearch={() => setOpen(true)}
+            onOpenSearch={() => setIsSearchOpen(true)}
           />
         ))}
 
-      <UserSearchModal isOpen={isOpen} onOpenChange={setOpen} />
+      <UserSearchModal isOpen={isSearchOpen} onOpenChange={setIsSearchOpen} />
     </>
   );
 }

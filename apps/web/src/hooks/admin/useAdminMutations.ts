@@ -1,6 +1,6 @@
+import type { UserBalanceResponseDto } from "@bloxswaps/dto";
 import { toast } from "@heroui/react";
 import { useMutation } from "@tanstack/react-query";
-import type { UserBalanceApiResponse } from "@web/src/@types/api.responses";
 import { admin } from "@web/src/lib/api/admin";
 import { useAdminStore } from "@web/src/stores/admin";
 
@@ -12,7 +12,7 @@ const onError = (error: unknown) => {
 };
 
 type OnBalanceUpdateSuccessParams = {
-  updatedSiteBalance: UserBalanceApiResponse["data"]["siteBalance"];
+  updatedSiteBalance: UserBalanceResponseDto["siteBalance"];
   setBalanceAmount: (string) => void;
   selectedUserName: string;
 };
@@ -39,7 +39,7 @@ export function useAddBalance() {
       onBalanceUpdateSuccess({
         selectedUserName: selectedUser?.username,
         setBalanceAmount: setBalanceAmount,
-        updatedSiteBalance: data.data.siteBalance,
+        updatedSiteBalance: data.siteBalance,
       });
     },
     onError,
@@ -58,7 +58,7 @@ export function useSubtractBalance() {
       onBalanceUpdateSuccess({
         selectedUserName: selectedUser?.username,
         setBalanceAmount: setBalanceAmount,
-        updatedSiteBalance: data.data.siteBalance,
+        updatedSiteBalance: data.siteBalance,
       });
     },
     onError,
