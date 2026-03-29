@@ -16,7 +16,6 @@ import { SiRoblox } from "react-icons/si";
 import RobloxAvatar from "../../ui/common/RobloxAvatar";
 import Balance from "./Balance";
 
-// Animation variants with more robust configurations
 const containerVariants = {
   hidden: { opacity: 0 },
   visible: {
@@ -45,6 +44,7 @@ export default function UserSection() {
     isInitialized,
     user,
     avatarUrl,
+    _hasHydrated,
   } = useAuthStore();
   const isUserLoading = storeLoading && !user;
 
@@ -79,6 +79,7 @@ export default function UserSection() {
     </Button>
   );
 
+  if (!_hasHydrated) return null;
   if (!storeLoading && isInitialized && !user) return loginButton;
 
   return (
@@ -88,19 +89,12 @@ export default function UserSection() {
           <motion.div
             key="loading"
             animate={{ opacity: 1 }}
-            className="flex items-center h-full w-full opacity-100"
+            className="flex items-center h-full w-full"
             exit={{ opacity: 0 }}
             initial={{ opacity: 0 }}
             transition={{ duration: 0.15 }}
-            onAnimationComplete={() => {
-              // Ensure final opacity is set
-              const element = document.querySelector("[data-loading-skeleton]");
-              if (element) {
-                (element as HTMLElement).style.opacity = "1";
-              }
-            }}
           >
-            <div data-loading-skeleton className="flex items-center gap-3">
+            <div className="flex items-center gap-3">
               {/* Balance skeleton - hidden on mobile, visible on lg screens */}
               <div className="hidden lg:block me-4">
                 <div className="w-20 h-8 bg-slate-800/60 rounded-md animate-pulse" />
@@ -117,49 +111,32 @@ export default function UserSection() {
           <motion.div
             key="content"
             animate={{ opacity: 1 }}
-            className="flex items-center h-full w-full opacity-100"
+            className="flex items-center h-full w-full"
             exit={{ opacity: 0 }}
             initial={{ opacity: 0 }}
             transition={{ duration: 0.2 }}
-            onAnimationComplete={() => {
-              // Ensure final opacity is set
-              const element = document.querySelector("[data-content-section]");
-              if (element) {
-                (element as HTMLElement).style.opacity = "1";
-              }
-            }}
           >
-            <div
-              data-content-section
-              className="flex items-center h-full w-full"
-            >
+            <div className="flex items-center h-full w-full">
               {!isUserLoading && (
-                <div className="hidden lg:block me-4 opacity-100">
+                <div className="hidden lg:block me-4">
                   <Balance />
                 </div>
               )}
 
               <motion.div
                 animate="visible"
-                className="flex items-center h-full opacity-100"
+                className="flex items-center h-full"
                 initial="hidden"
                 variants={containerVariants}
-                onAnimationComplete={() => {
-                  // Ensure final opacity is set
-                  const element = document.querySelector("[data-user-menu]");
-                  if (element) {
-                    (element as HTMLElement).style.opacity = "1";
-                  }
-                }}
               >
-                <div data-user-menu className="opacity-100">
+                <div>
                   <Popover
                     isOpen={isUserMenuOpen}
                     onOpenChange={setUserMenuOpen}
                   >
                     <Popover.Trigger>
                       <motion.div
-                        className="flex items-center h-full cursor-pointer hover:opacity-90 opacity-100"
+                        className="flex items-center h-full cursor-pointer hover:opacity-90"
                         variants={itemVariants}
                       >
                         <RobloxAvatar
@@ -185,7 +162,7 @@ export default function UserSection() {
                       </motion.div>
                     </Popover.Trigger>
                     <Popover.Content
-                      className="z-50 overflow-hidden rounded-xl border border-[#fa4257]/20 bg-darkBlue p-2 backdrop-blur-sm shadow-xl"
+                      className="z-50 overflow-hidden rounded-xl border border-roblox/20 bg-darkBlue p-2 backdrop-blur-sm shadow-xl"
                       placement="bottom end"
                     >
                       <div className="flex flex-col items-center relative z-10 p-1 w-full">

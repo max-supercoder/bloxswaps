@@ -14,15 +14,14 @@ const shellClassName =
   "rounded-xl border border-white/10 bg-[#0A0E17]/80 p-1.5";
 
 export default function MobileUserSection() {
-  const {
-    user,
-    isAuthenticated,
-    logout,
-    isLoading,
-    openLoginModal,
-    siteBalance,
-    avatarUrl,
-  } = useAuthStore();
+  const user = useAuthStore((s) => s.user);
+  const isAuthenticated = useAuthStore((s) => s.isAuthenticated);
+  const logout = useAuthStore((s) => s.logout);
+  const isLoading = useAuthStore((s) => s.isLoading);
+  const openLoginModal = useAuthStore((s) => s.openLoginModal);
+  const siteBalance = useAuthStore((s) => s.siteBalance);
+  const avatarUrl = useAuthStore((s) => s.avatarUrl);
+  const _hasHydrated = useAuthStore((s) => s._hasHydrated);
   const { isOpen: isLogoutOpen, setOpen: setLogoutOpen } = useOverlayState();
   const t = useTranslations();
   const locale = useLocale();
@@ -35,6 +34,8 @@ export default function MobileUserSection() {
       // Error handled by auth store
     }
   }, [logout, setLogoutOpen]);
+
+  if (!_hasHydrated) return null;
 
   if (!isAuthenticated) {
     return (

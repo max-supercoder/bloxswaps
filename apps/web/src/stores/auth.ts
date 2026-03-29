@@ -25,6 +25,7 @@ interface AuthState {
   passphrase: string | null;
   isPassphraseLoading: boolean;
   isInitialized: boolean;
+  _hasHydrated: boolean;
 }
 
 // Actions
@@ -70,6 +71,7 @@ export const useAuthStore = create<AuthState & AuthActions>()(
       passphrase: null,
       isPassphraseLoading: false,
       isInitialized: false,
+      _hasHydrated: false,
 
       // Actions
       openLoginModal: () => set({ isLoginModalOpen: true }),
@@ -305,3 +307,14 @@ export const useAuthStore = create<AuthState & AuthActions>()(
     },
   ),
 );
+
+// Must be registered after store creation — onRehydrateStorage can't setState during create()
+const unsub = useAuthStore.persist.onFinishHydration(() => {
+  useAuthStore.setState({ _hasHydrated: true });
+  unsub();
+});
+
+// If hydration already completed synchronously before the listener registered
+if (useAuthStore.persist.hasHydrated()) {
+  useAuthStore.setState({ _hasHydrated: true });
+}
