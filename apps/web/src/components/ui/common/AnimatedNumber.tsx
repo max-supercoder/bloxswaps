@@ -30,7 +30,7 @@ export default function AnimatedNumber({
   scaleUpOnChange = false,
   glowOnChange = false,
   showChangeIndicator = false,
-  changeIndicatorDuration = 0.8,
+  changeIndicatorDuration = 0.4,
   indicatorDirection = "up",
   prefix = "$",
   suffix = "",

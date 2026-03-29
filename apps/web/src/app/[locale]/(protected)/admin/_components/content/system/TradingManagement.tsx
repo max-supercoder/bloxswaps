@@ -5,7 +5,6 @@ import { PowerIcon, WarningCircleIcon } from "@phosphor-icons/react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useToggleTradingStatus } from "@web/src/hooks/admin/useAdminMutations";
 import { admin } from "@web/src/lib/api/admin";
-import { motion } from "motion/react";
 
 export default function TradingManagement() {
   const queryClient = useQueryClient();
@@ -29,7 +28,7 @@ export default function TradingManagement() {
   };
 
   return (
-    <motion.div animate="show" className="space-y-6">
+    <div className="space-y-6">
       <Card className="border border-[#1A1A1D]/50 bg-[#0A0A0B] p-5">
         <div className="mb-6 border-b border-[#1A1A1D]/50 pb-3">
           <h3 className="mb-1 text-base font-semibold text-white">
@@ -41,7 +40,7 @@ export default function TradingManagement() {
         </div>
 
         <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
-          <motion.div className="rounded-md border border-[#1A1A1D]/30 bg-[#0F0F11] p-5 transition-all hover:border-[#1A1A1D]/70 hover:shadow-[0_0_15px_rgba(10,10,11,0.5)]">
+          <div className="rounded-md border border-[#1A1A1D]/30 bg-[#0F0F11] p-5 transition-all hover:border-[#1A1A1D]/70 hover:shadow-[0_0_15px_rgba(10,10,11,0.5)]">
             <h4 className="mb-4 text-sm font-medium text-white">
               Trading Status
             </h4>
@@ -154,9 +153,9 @@ export default function TradingManagement() {
                 </Modal.Container>
               </Modal.Backdrop>
             </Modal>
-          </motion.div>
+          </div>
         </div>
       </Card>
-    </motion.div>
+    </div>
   );
 }
